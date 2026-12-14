@@ -348,7 +348,7 @@ const rangeP=()=>({bow:4.2,staff:3.4}[wKind()]||1.35),atkCdP=()=>({bow:.85,staff
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
 const xpNext=()=>P.lv<5?20*P.lv*P.lv+20*P.lv:400*2**(P.lv-4);
 const SKEY='ashen-frontier-proto-v1';
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.spot!=null)P.spot=s.spot;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(CLS[s.cls])P.cls=s.cls;
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.spot!=null)P.spot=s.spot;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 P.hp=maxHp();P.mp=maxMp();
@@ -358,7 +358,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
 const BASE_SPEED=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul;
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1;for(const b of P.buffs){b.t-=dt;if(b.kind=='speed'&&b.t>0)m*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify({lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,mpot:P.mpot,tp:P.tp,ret:P.ret,gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,spot:P.spot,buffs:P.buffs,inv:INV}))}catch(e){}if(typeof setName=='function')setName()}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify({lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,mpot:P.mpot,tp:P.tp,ret:P.ret,gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}}))}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -785,7 +785,7 @@ function update(dt){
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!uiOpen&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
     P.mvK+=((P.moving?1:0)-P.mvK)*Math.min(1,dt*10);
-    P.last+=dt;
+    P.last+=dt;P.saveT=(P.saveT||0)+dt;if(P.saveT>4){P.saveT=0;save()}
     if(P.last>4)P.hp=Math.min(maxHp(),P.hp+maxHp()*(town(P.x,P.y)?.08:.02)*dt);
     P.mp=Math.min(maxMp(),P.mp+(town(P.x,P.y)?4:1.2)*dt);
     SND.setZone(town(P.x,P.y)?'village':(P.y>=64&&P.x<62)?'dark':'field');const z=zoneOf(P.x,P.y);if(z!=lastZone){if(lastZone&&started)toast(z,true);lastZone=z;$('zone').textContent=z}
@@ -1528,6 +1528,7 @@ function hud(){
 let prev=performance.now();
 function loop(now){const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);draw();drawMini();hud();requestAnimationFrame(loop)}
 
+addEventListener('pagehide',()=>{if(started)save()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)save()});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});
 $('goBtn').focus();

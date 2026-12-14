@@ -744,6 +744,11 @@ let ZM=1;function calcZoom(){const pc=!document.body.classList.contains('touch')
 function setUZ(v){UZ=Math.max(.8,Math.min(1.6,v));try{localStorage.setItem(ZKEY,UZ)}catch(e){}toast('화면 확대 '+Math.round(UZ*100)+'%')}
 /* Ctrl + wheel zooms the game (the browser's own page zoom is blocked); plain wheel over the field casts the wheel skill */
 addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(document.body.classList.contains('touch')||!started)return;setUZ(UZ*(e.deltaY>0?.93:1.075))},{passive:false});
+/* plain wheel inside a window (shops, bag, skills...): scroll gently, under one row per notch, so no item gets skipped */
+addEventListener('wheel',e=>{if(e.ctrlKey||e.target===cv)return;let el=e.target instanceof Element?e.target:null;
+  while(el&&el!==document.body){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)break;el=el.parentElement}
+  if(!el||el===document.body)return;e.preventDefault();const d=e.deltaY*(e.deltaMode==1?16:e.deltaMode==2?el.clientHeight:1);
+  el.scrollTop+=Math.sign(d)*Math.min(Math.abs(d)*.4,40)},{passive:false});
 /* plain wheel over the field: step the wheel-button action left/right through the hotbar (skills and HP/MP potions) */
 let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(!started||document.body.classList.contains('touch'))return;const now=performance.now();if(now-wStepT<110)return;wStepT=now;
   const L=[],ORD=[10,11,12,13,14,15,16,17,18,19,20,21,0,1,2,3,4,5,6,7,8,9,22,23,24];for(const q of ORD){const v=P.hot[q];if(v&&wOK(v)&&!L.includes(v))L.push(v)}if(!L.length)return;let i=L.indexOf(wsk);i=i<0?0:(i+(e.deltaY>0?1:-1)+L.length)%L.length;

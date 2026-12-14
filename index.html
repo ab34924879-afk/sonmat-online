@@ -259,7 +259,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 80</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 81</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -459,9 +459,9 @@ const ITEMS={
   a_practice:{slot:'a',name:'수련 갑옷',def:1,price:0,desc:'솜을 누벼 만든 견습 기사의 누비옷. 가죽 어깨받이를 덧댔다'},
   a_leather:{slot:'a',name:'가죽 갑옷',def:3,price:60,desc:'단단히 무두질한 가죽 흉갑과 어깨받이'},
   a_mail:{slot:'a',name:'사슬 갑옷',def:6,price:250,desc:'철 고리를 엮은 사슬 갑옷과 붉은 겉옷'},
-  a_plate:{slot:'a',cls:'knight',name:'강철 판금 갑옷',def:8,price:520,desc:'기사 전용 · 큰 어깨갑과 판금 흉갑, 정강이 보호대'},
-  a_sylph:{slot:'a',cls:'elf',name:'창공 경갑',def:5,price:380,desc:'요정 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
-  a_robe:{slot:'a',cls:'mage',name:'하늘빛 로브',def:3,hp:20,price:360,desc:'마법사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
+  a_plate:{slot:'a',cls:'knight',set:'guard',name:'수호 갑옷',def:8,price:520,desc:'기사 전용 · 큰 어깨갑과 판금 흉갑, 정강이 보호대'},
+  a_sylph:{slot:'a',cls:'elf',set:'sylv',name:'바람숲 갑옷',def:5,price:380,desc:'요정 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
+  a_robe:{slot:'a',cls:'mage',set:'star',name:'별무리 갑옷',def:3,hp:20,price:360,desc:'마법사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
   s_cotton:{slot:'s',name:'무명 티셔츠',hp:10,price:20,desc:'갑옷 안에 받쳐 입는 무명 셔츠'},
   s_silk:{slot:'s',name:'비단 티셔츠',hp:25,price:90,desc:'가볍고 질긴 푸른 비단 셔츠'},
   p_cloth:{slot:'p',name:'천 바지',def:1,price:25,desc:'두툼한 천으로 지은 바지'},
@@ -496,12 +496,12 @@ const ITEMS={
 };
 const SLOTS={w:'무기',sh:'방패',h:'투구',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지 (왼손)',r2:'반지 (오른손)',n:'목걸이',e:'귀걸이'};
 /* accessory sets: ring + necklace + earring of the same family; 2 pieces give a small bonus, all 3 the full one */
-const SETS={sylv:{name:'바람숲',3:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',3:{atk:3,hpf:3,mpf:3}},guard:{name:'수호',3:{atk:3,hpf:3,mpf:3}},pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
+const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mpf:3}},guard:{name:'수호',max:4,4:{atk:3,hpf:3,mpf:3}},pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
 const BAG_MAX=30;
 const INV={bag:[],eq:{w:'w_practice',sh:null,h:null,a:'a_practice',s:null,p:null,g:null,b:null,r1:null,r2:null,n:null,e:null}};
 const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITEMS[baseK(k)]:null,nameK=k=>(enhK(k)?'+'+enhK(k)+' ':'')+IT(k).name;
-const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
-const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
+const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b','a']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
+const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=it[k];if(k=='def'&&it&&!it.dmg&&it.def&&it.slot!='r'&&it.slot!='s'&&it.slot!='n'&&it.slot!='e')t+=enhK(INV.eq[s])}return t+setBonus(k)};
 
 /* ---------- monsters ---------- */
@@ -852,7 +852,7 @@ let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.pre
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);$('bSpin').addEventListener('pointerdown',e=>{if(document.body.classList.contains('touch'))tHold={v:'sk:main',id:e.pointerId,x:e.clientX,y:e.clientY,t:wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 80`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 81`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -1037,7 +1037,7 @@ function showTip(){if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsW
   const cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:`#invCons [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
   let h='';if(sel.startsWith('b:')){const k=INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
     const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);
-    const sb=it.set?`<br><span class="sx">${[2,3].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:'';
+    const sb=it.set?`<br><span class="sx">${[2,3,4].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:'';
     const cl=it.cls?` · ${CLS[it.cls].t} 전용`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts"><button data-tip="eq">착용</button><button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">상점가 ${c.price} 금화</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>사용</button><button data-tip="x" class="poor">닫기</button></div>`}
@@ -1050,8 +1050,8 @@ itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)
   else if(t=='x')sel=null;
   if(uiOpen=='invOv')renderInv();else itTip.hidden=true});
 function renderEq(){
-  $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),sc=it&&it.set?setCount()[it.set]||0:0;e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b><small class="st">${stat(it,enhK(k)).split(' · ').filter(x=>!/세트$/.test(x)).join('<br>')}${it.set?`<br><em class="${SETS[it.set][Math.min(3,sc)]?'son':''}">${SETS[it.set].name} 세트 ${Math.min(3,sc)}/3${SETS[it.set][Math.min(3,sc)]?' 적용':''}</em>`:''}</small>`:'<i>비어 있음</i>'}`});
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(3,c[k])}/3`).join('')})();
+  $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),sc=it&&it.set?setCount()[it.set]||0:0;e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b><small class="st">${stat(it,enhK(k)).split(' · ').filter(x=>!/세트$/.test(x)).join('<br>')}${it.set?`<br><em class="${SETS[it.set][Math.min(SETS[it.set].max||3,sc)]?'son':''}">${SETS[it.set].name} 세트 ${Math.min(SETS[it.set].max||3,sc)}/${SETS[it.set].max||3}${SETS[it.set][Math.min(SETS[it.set].max||3,sc)]?' 적용':''}</em>`:''}</small>`:'<i>비어 있음</i>'}`});
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
@@ -2426,7 +2426,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 80 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 81 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t;FPSW.t=FPSW.n=0;
     if(fps<(LQ==0?32:42)&&LQ<2){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

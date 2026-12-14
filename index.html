@@ -190,7 +190,7 @@ body.dock #hot svg{width:20px;height:20px}body.dock #hot #skN{font-size:9px;whit
     <div class="bar hp"><i id="hpb"></i><span id="hpt"></span></div>
     <div class="bar mp"><i id="mpb"></i><span id="mpt"></span></div>
     <div class="bar xp"><i id="xpb"></i></div>
-    <div class="eq"><div title="무기"><svg viewBox="0 0 16 16"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#c89260"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#6b4a2b"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#d9cfb8"/></svg><span id="eqWn">수련용 검</span><em id="eqWs">공+2</em></div><div title="갑옷"><svg viewBox="0 0 16 16"><path d="M4 2h8l2 3-2 1v8H4V6L2 5z" fill="#b89a6a"/><path d="M6 6v7M10 6v7M4 9h8" stroke="#8a6f46" stroke-width=".8"/></svg><span id="eqAn">수련 갑옷</span><em id="eqAs">방+1</em></div></div>
+    <div class="eq"><div title="무기"><svg viewBox="0 0 16 16"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#c89260"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#6b4a2b"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#d9cfb8"/></svg><span id="eqWn">수련용 검</span><em id="eqWs">공+2</em></div><div title="갑옷"><svg viewBox="0 0 16 16"><path d="M4 2h8l2 3-2 1v8H4V6L2 5z" fill="#b89a6a"/><path d="M6 6v7M10 6v7M4 9h8" stroke="#8a6f46" stroke-width=".8"/></svg><span id="eqAn">수련 갑옷</span><em id="eqAs">AC -1</em></div></div>
   </div>
   <div id="buffs"></div>
   <div class="card" id="tgt" hidden>
@@ -205,7 +205,7 @@ body.dock #hot svg{width:20px;height:20px}body.dock #hot #skN{font-size:9px;whit
 <div id="toast"></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
-  <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="마우스 휠에 등록된 스킬 (스킬창에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠<b id="dkWh"></b></div></div>
+  <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
  </div>
  <div id="dkC"><div id="dkTop"><div class="dbar hp"><i id="dkHp"></i><span id="dkHpt"></span></div><div id="dkCrest"><svg viewBox="0 0 60 48" aria-hidden="true"><defs><linearGradient id="dkg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c07a"/><stop offset=".5" stop-color="#8a6534"/><stop offset="1" stop-color="#3a2812"/></linearGradient><radialGradient id="dkg2" cx=".5" cy=".65" r=".6"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#ff9a2e"/><stop offset="1" stop-color="#7a1c08"/></radialGradient></defs><path d="M1 27L15 17l3 8z" fill="url(#dkg1)" stroke="#120c06"/><path d="M59 27L45 17l-3 8z" fill="url(#dkg1)" stroke="#120c06"/><path d="M30 2l17 9.5v21L30 46 13 32.5v-21z" fill="url(#dkg1)" stroke="#120c06" stroke-width="1.5"/><path d="M30 7.5l12.5 7v16L30 40.5l-12.5-10v-16z" fill="#1a120b" stroke="#5a4020"/><path d="M30 12c5 7 8.5 11 5.5 18.5-2 4.5-9 4.5-11 0C21.5 24 26.5 19.5 30 12z" fill="url(#dkg2)"/><path d="M30 21.5c2 3.5 3.2 6 1.2 9-1 1.3-2.4.8-2.8-.4-.6-2.4.4-5.2 1.6-8.6z" fill="#fff3c4"/><circle cx="30" cy="5.2" r="1.3" fill="#f3d98a"/></svg></div><div class="dbar mp"><i id="dkMp"></i><span id="dkMpt"></span></div></div><div id="dkLog" tabindex="0" aria-label="메시지 창"></div><form id="dkChat" autocomplete="off"><span>대화</span><input id="chatIn" maxlength="80" placeholder="Enter 키를 누르고 할 말을 입력하세요" aria-label="대화 입력" enterkeyhint="send"><button type="submit">보내기</button></form></div>
  <div id="dkR"><div id="dkTabs"><button data-pg="n" title="숫자키 1~0 · E R T">1~0 · ERT</button><button data-pg="f" title="F1~F12">F1~F12</button></div></div>
@@ -256,7 +256,7 @@ body.dock #hot svg{width:20px;height:20px}body.dock #hot #skN{font-size:9px;whit
 <div class="ov side" id="skOv" hidden><div class="pnl"><div class="ph"><h3>스킬</h3><button class="x" id="skX" aria-label="닫기">닫기</button></div><div id="skL"></div></div></div>
 <div class="ov" id="codeOv" hidden><div class="pnl"><div class="ph"><h3 id="codeT">저장 코드</h3><button class="x" id="codeX" aria-label="닫기">닫기</button></div><p class="say" id="codeSay"></p><textarea id="codeTx" spellcheck="false" autocomplete="off"></textarea><div class="codeRow"><button id="codeGo">불러오기</button></div></div></div>
 <div class="ov" id="clsOv" hidden><div class="pnl"><div class="ph"><h3>전직</h3><button class="x" id="clsX" aria-label="닫기">닫기</button></div><p class="say">레벨 5가 되었어요. 한 번 고르면 바꿀 수 없어요. 요정과 마법사는 전용 무기를 받아요.</p>
-<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>기사</b><small>검과 방패의 전사. 체력 +40, 방어력 +2. 빠른 근접 공격(0.5초), 회전베기.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>요정</b><small>사냥꾼 활 지급. 사거리 4칸, 공격 0.85초, 치명타 20%, 연속 사격.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>마법사</b><small>참나무 지팡이 지급. 마력탄 사거리 3.4칸, 공격 1초, MP +50, 화염구.</small></button></div></div></div>
+<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>기사</b><small>검과 방패의 전사. 체력 +40, AC -2. 빠른 근접 공격(0.5초), 회전베기.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>요정</b><small>사냥꾼 활 지급. 사거리 4칸, 공격 0.85초, 치명타 20%, 연속 사격.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>마법사</b><small>참나무 지팡이 지급. 마력탄 사거리 3.4칸, 공격 1초, MP +50, 화염구.</small></button></div></div></div>
 
 <div class="ov" id="start">
   <div class="box">
@@ -281,7 +281,7 @@ body.dock #hot svg{width:20px;height:20px}body.dock #hot #skN{font-size:9px;whit
       <dt>C</dt><dd>장비 창</dd>
       <dt>Tab (또는 I)</dt><dd>가방 열기/닫기</dd>
       <dt>X</dt><dd>가까운 대상 바꾸기</dd>
-      <dt>Ctrl + 휠 / + −</dt><dd>PC에서 화면 확대·축소</dd><dt>마우스 휠</dt><dd>스킬창에서 고른 스킬 연속 사용 (MP 소모)</dd>
+      <dt>Ctrl + 휠 / + −</dt><dd>PC에서 화면 확대·축소</dd><dt>휠 버튼 누르고 있기</dt><dd>클릭해서 고른 스킬·물약 연속 사용</dd>
       <dt>M</dt><dd>배경음악 켜기/끄기 (미니맵 아래 버튼으로도 조절)</dd>
     </dl>
     <button class="go" id="goBtn">모험 시작</button>
@@ -679,7 +679,10 @@ let ZM=1;function calcZoom(){const pc=!document.body.classList.contains('touch')
 function setUZ(v){UZ=Math.max(.8,Math.min(1.6,v));try{localStorage.setItem(ZKEY,UZ)}catch(e){}toast('화면 확대 '+Math.round(UZ*100)+'%')}
 /* Ctrl + wheel zooms the game (the browser's own page zoom is blocked); plain wheel over the field casts the wheel skill */
 addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(document.body.classList.contains('touch')||!started)return;setUZ(UZ*(e.deltaY>0?.93:1.075))},{passive:false});
-let wheelT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey||document.body.classList.contains('touch'))return;e.preventDefault();if(!started||P.dead||uiOpen&&uiOpen!='invOv'&&uiOpen!='skOv')return;const n=performance.now();if(n-wheelT<90)return;wheelT=n;castWheel()},{passive:false});
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)e.preventDefault()},{passive:false});
+/* hold the middle (wheel) button: repeats the chosen skill or potion with no cooldown; the browser's autoscroll is blocked */
+let midHeld=false,midT=0;addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;midHeld=true;midT=0},true);
+addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;midHeld=true;midT=0},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
 function mobAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=26;for(const m of mobs){if(m.dead)continue;const[X,Y]=iso(m.x,m.y);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.4));if(d<bd){bd=d;b=m}}return b}
 cv.addEventListener('pointerdown',e=>{
@@ -733,7 +736,7 @@ const COLOR={bw_hunt:'#9a6a40',bw_elven:'#d8e4ea',st_oak:'#6ac0f0',st_star:'#f0d
   a_practice:'#d8c08f',a_leather:'#9a6a40',a_mail:'#aab4be',s_cotton:'#f2eee4',s_silk:'#86acd6',p_cloth:'#7d8ea0',p_leather:'#8e5e36',g_leather:'#7a5434',g_iron:'#d8dee4',b_leather:'#7a5030',b_iron:'#c4ccd4',r_power:'#e0405a',r_guard:'#4c8fe2',r_life:'#4cc070'};
 const icon=k=>{const it=IT(k),e=enhK(k);const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return `<svg viewBox="0 0 32 32">${SV[key].replaceAll('CL',COLOR[baseK(k)])}</svg>`+(e?`<i class="en">+${e}</i>`:'')};
 const cicon=k=>`<svg viewBox="0 0 32 32">${SV[k]}</svg>`;
-const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.kind=='bow'?'사거리 중간 · 느린 공격':it.kind=='staff'?'근거리 마법 · 느린 공격':'',it.atk?`공격력 +${it.atk}`:'',it.def?`방어력 +${it.def}`:'',it.hp?`체력 +${it.hp}`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
+const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.kind=='bow'?'사거리 중간 · 느린 공격':it.kind=='staff'?'근거리 마법 · 느린 공격':'',it.atk?`공격력 +${it.atk}`:'',it.def?`AC -${it.def}`:'',it.hp?`체력 +${it.hp}`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
 const CONS={hp:{name:'체력 물약',price:20,desc:'최대 체력의 40% 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   mp:{name:'마나 물약',price:25,desc:'최대 MP의 50% 회복',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
   tp:{name:'순간이동 주문서',price:30,desc:'들판이나 숲의 아무 곳으로 순간이동',key:'3',get:()=>P.tp,add:n=>P.tp+=n,use:()=>useTeleport()},
@@ -798,7 +801,7 @@ function renderInv(){
 }
 function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b>`:'<i>비어 있음</i>'}`});
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · 방어력 ${defP()} · 최대 체력 ${maxHp()}`;
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()}`;
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
@@ -854,10 +857,11 @@ const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale'];const SKL={'sk:atk':()=>
   'sk:gale':()=>({ic:SKI.gale,name:'바람걸음',short:'바람걸음',desc:'90초 동안 이동 속도 +25%. 속도 물약과 함께 쓰면 곱해져요(약 1.6배). 공격 속도는 그대로예요. 요정 전용.',cost:'MP 15',use:doGale})};
 function openSk(){renderSk();showUI('skOv');fitSk()}
 function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px'}
-let wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk))wsk='sk:main';
-function setWheel(k){if(!knows(k))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}SND.play('equip');toast(`마우스 휠에 ${SKL[k]().name} 등록 · 휠을 굴리면 바로 나가요`)}
-function castWheel(){if(wsk=='sk:atk')doAttack();else if(!knows(wsk)){wsk='sk:main';doSpin(true)}else SKL[wsk]().use(true)}
-function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>!SKSHOP[k]||SKSHOP[k].cls==P.cls).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${CL().t} 스킬이에요. 클릭하면 마우스 휠에 등록돼요. 휠을 굴릴 때마다 재사용 대기 없이 바로 나가고 MP만 들어요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
+const WCONS=['hp','mp'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:k=='hp'?'체력 물약':'마나 물약';
+let wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
+function setWheel(k){if(!wOK(k)||wsk==k)return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · 휠 버튼을 누르고 있으면 계속 나가요`)}
+function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(wsk=='mp'){if(P.mp<maxMp()||P.mpot<=0)drinkMp();return}if(wsk=='sk:atk')doAttack();else if(!knows(wsk)){wsk='sk:main';doSpin(true)}else SKL[wsk]().use(true)}
+function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>!SKSHOP[k]||SKSHOP[k].cls==P.cls).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있는 동안 재사용 대기 없이 계속 나가고 MP만 들어요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r)dragStart(e,r.dataset.sk,null)});
 $('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
 $('skX').onclick=closeUI;
@@ -879,7 +883,8 @@ $('chatIn').addEventListener('focus',()=>keys.clear());
 $('dkChat').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null}});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
 document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k)});
-  b.addEventListener('click',e=>{if(dragJust)return;useHot(+b.dataset.hs)})});
+  b.addEventListener('click',e=>{if(dragJust)return;const v=P.hot[+b.dataset.hs];useHot(+b.dataset.hs);if(v)setWheel(v)})});
+$('bSpin').addEventListener('click',()=>setWheel('sk:main'));
 function openEq(){sel=null;renderEq();showUI('eqOv')}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'요정':Q.cls=='knight'?'기사':'마법사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
@@ -891,7 +896,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.b!=null){const s='b:'+b.dataset.b;if(sel==s){equipFromBag(+b.dataset.b);sel=null}else sel=s}
-  else if(b.dataset.c){const s='c:'+b.dataset.c;if(sel==s){CONS[b.dataset.c].use();if(b.dataset.c=='tp'||b.dataset.c=='ret')closeUI()}else sel=s}
+  else if(b.dataset.c){const s='c:'+b.dataset.c;setWheel(b.dataset.c);if(sel==s){CONS[b.dataset.c].use();if(b.dataset.c=='tp'||b.dataset.c=='ret')closeUI()}else sel=s}
   else if(b.dataset.act=='eq'){equipFromBag(+sel.slice(2));sel=null}
   else if(b.dataset.act=='use'){const k=sel.slice(2);CONS[k].use();if(k=='tp'||k=='ret')closeUI()}
   if(uiOpen=='invOv')renderInv()});
@@ -926,7 +931,7 @@ function setName(){$('pname').textContent=`${CL().t} ${P.nm||defName()}`;$('name
   $('skN').textContent=wKind()=='bow'?'연속사격':wKind()=='staff'?'화염구':'회전베기'}
 $('nameIn').addEventListener('input',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 5: knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
-const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 체력 +40, 방어력 +2. 빠른 근접 공격(0.5초)과 회전베기.'},
+const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 체력 +40, AC -2. 빠른 근접 공격(0.5초)과 회전베기.'},
   elf:{w:'bw_hunt',txt:'숲의 궁수. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.85초, 치명타 20%, 스킬 연속 사격.'},
   mage:{w:'st_oak',txt:'마력의 학자. 기본 마법 마력탄 사거리 3.4칸. 공격 간격 1초, MP +50, 스킬 화염구(범위).'}};
 function openCls(){if(P.lv<5){toast('전직은 레벨 5부터 가능해요');return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}
@@ -1790,15 +1795,15 @@ function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD()}
   $('mpb').style.width=(P.mp/mp*100)+'%';$('mpt').textContent=`${Math.floor(P.mp)} / ${mp}`;
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';$('lv').textContent=P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`;
   $('gold').textContent='금화 '+P.gold;renderHot();
-  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef','+'+defP());setT('dkGold',fmtN(P.gold));setT('dkWh',SKL[wsk]().short)}
+  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef','AC -'+defP());setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale')return `<div title="바람걸음">${SKI.gale}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
-  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'방+'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
+  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster
   if(t){$('tgn').textContent=t.t.name;$('tgl').textContent='Lv '+t.t.lv;$('tgb').style.width=(t.hp/t.t.hp*100)+'%'}
 }
 
 let prev=performance.now();
-function loop(now){const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);drawZ();drawMini();hud();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;castWheel()}}drawZ();drawMini();hud();requestAnimationFrame(loop)}
 
 addEventListener('pagehide',()=>{if(started)save()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)save()});
 requestAnimationFrame(loop);

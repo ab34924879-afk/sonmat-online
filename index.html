@@ -35,7 +35,7 @@ body{display:grid;place-items:center}
 .xp{height:9px}.xp i{background:linear-gradient(#f4d27a,#b88917)}
 .bar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:16px;text-shadow:0 1px 2px #000}
 #tgt .bar{height:10px}
-#mapwrap{position:absolute;right:10px;top:10px;z-index:1}#mapbox{position:relative;padding:6px 6px 4px;zoom:calc(var(--mz,1)*var(--ms,1));background:rgba(14,18,16,calc(.8*var(--mo,1)));border-color:rgba(240,195,90,calc(.35*var(--mo,1)))}#mm{opacity:var(--mo,1)}
+#mapwrap{position:absolute;right:0;top:0;z-index:1}#mapbox{position:relative;padding:6px 6px 4px;zoom:calc(var(--mz,1)*var(--ms,1));background:rgba(14,18,16,calc(.8*var(--mo,1)));border-color:rgba(240,195,90,calc(.35*var(--mo,1)))}#mm{opacity:var(--mo,1)}
 #mmCtl{display:none}body:not(.touch) #mmCtl{display:flex;align-items:center;gap:3px;margin:-2px 0 4px;opacity:.35;transition:opacity .2s}body:not(.touch) #mapwrap:hover #mmCtl,#mmCtl:focus-within{opacity:1}
 #mmCtl button{font:inherit;font-size:12px;line-height:1;width:20px;height:18px;padding:0;border-radius:4px;border:1px solid var(--line);background:#0008;color:var(--ink);cursor:pointer}#mmGrip{cursor:move;color:var(--gold);font-size:13px;padding:0 3px;user-select:none;touch-action:none}#mmOp{flex:1;min-width:0;width:60px;height:12px;accent-color:#f0c35a}#mapbox.drag{cursor:move;outline:1px dashed var(--gold)}
 #mm{display:block;width:150px;height:80px}body.dock #gold{display:none}
@@ -143,7 +143,7 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 .slot span{font-size:12px;color:#b9ae98}.slot svg{width:40px;height:40px}.slot em{font-style:normal;color:#9fd48a;font-size:13px}
 @media (max-height:540px){.sub{display:none}.pill{margin-bottom:8px}.keys{font-size:13px;gap:2px 10px;margin-bottom:10px}h1{font-size:32px}.eq{display:none}}
 @media (max-height:450px){body.touch #log{bottom:auto;top:108px;width:min(300px,40%)}}
-#top{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}#mapwrap{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
+#top{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}#mapwrap{right:env(safe-area-inset-right,0px);top:env(safe-area-inset-top,0px)}
 body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}body.touch #pad{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
 @media (max-height:450px){body.touch #hot{grid-template-columns:repeat(6,46px);gap:4px;bottom:calc(6px + env(safe-area-inset-bottom))}body.touch #hot button{width:46px;height:46px;font-size:9.5px;white-space:nowrap;letter-spacing:-.4px;gap:0}body.touch #hot .atk{height:96px}body.touch #hot svg{width:20px;height:20px}body.touch #hot kbd{font-size:9px}body.touch #hot .n{font-size:10px}
   #mapbox{padding:3px}#mm{width:84px;height:45px}#zone,#gold{font-size:9.5px;margin-top:0}#sndRow{margin-top:2px}#sndRow button{font-size:8.5px;padding:1px}
@@ -1039,6 +1039,8 @@ addEventListener('pointermove',e=>{if(!drag||!drag.on)return;const tb=document.e
 $('dkNm').onclick=()=>$('me').click();
 /* minimap: drag to move, -/+ to resize, slider for opacity; saved per browser */
 {const MK='ashen-frontier-map',wrap=$('mapwrap'),box=$('mapbox');let M={s:1,o:1,x:null,y:null};try{Object.assign(M,JSON.parse(localStorage.getItem(MK)||'{}'))}catch(e){}
+  /* every start: the map goes back to the top-right corner (its size and transparency are kept) */
+  M.x=M.y=null;
   const keep=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
   const place=()=>{box.style.setProperty('--ms',M.s);box.style.setProperty('--mo',M.o);$('mmOp').value=Math.round(M.o*100);
     if(M.x==null){wrap.style.left=wrap.style.top='';wrap.style.right='';return}const r=wrap.getBoundingClientRect(),W2=innerWidth,H2=innerHeight;M.x=Math.max(0,Math.min(W2-Math.min(r.width,W2),M.x));M.y=Math.max(0,Math.min(H2-Math.min(r.height,H2),M.y));wrap.style.right='auto';wrap.style.left=M.x+'px';wrap.style.top=M.y+'px'};

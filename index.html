@@ -308,7 +308,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),mm=$('mm'),mx=mm.getContext('2d');let ctx=cv.getContext('2d');
 const HW=32,HH=16,N=88,C=32,RU={x:51,y:12},OC={x:77,y:30},DK={x:30,y:77}; // map grown to 88x88: orc field to the east, dark ground to the south
 let W=0,H=0,DPR=1;const game=$('game');
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);mm.width=150*DPR;mm.height=80*DPR}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
 addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(resize,120));addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
 
 /* ---------- random & noise ---------- */
@@ -1849,14 +1849,27 @@ function draw(){
 }
 
 /* ---------- minimap ---------- */
-const mmBase=document.createElement('canvas');
-function buildMini(){const s=150/(2*N);mmBase.width=150*DPR;mmBase.height=80*DPR;const b=mmBase.getContext('2d');b.setTransform(s*DPR,s/2*DPR,-s*DPR,s/2*DPR,75*DPR,2*DPR);
-  const col=['#4c7a3a','#8a6a43','#2a6c8e','#a7a49b','#c8b27a','#5b5866','#a8964e','#3a3446'];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=id(i,j);b.fillStyle=O[q]==1?'#24452a':O[q]==20?'#221c2a':O[q]==18?'#7a5634':col[T[q]];b.fillRect(i,j,1.05,1.05)}}
-buildMini();addEventListener('resize',buildMini);
-function drawMini(){const s=150/(2*N);mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,mm.width,mm.height);mx.drawImage(mmBase,0,0);mx.setTransform(DPR,0,0,DPR,0,0);
+const mmBase=document.createElement('canvas');let MK=0;
+/* minimap backing store follows its on-screen size (CSS zoom x size buttons x device pixels) so it never gets upscaled */
+function mmK(){const r=mm.getBoundingClientRect().width,cw=mm.clientWidth||150;const box=$('mapbox');const z=(parseFloat(getComputedStyle(box).getPropertyValue('--mz'))||1)*(parseFloat(box.style.getPropertyValue('--ms'))||1);
+  const css=Math.max(r,cw*z);return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
+function buildMini(){const k=mmK();MK=k;const s=150/(2*N);mm.width=mmBase.width=Math.round(150*k);mm.height=mmBase.height=Math.round(80*k);const b=mmBase.getContext('2d');
+  b.setTransform(1,0,0,1,0,0);b.fillStyle='#0c110e';b.fillRect(0,0,mmBase.width,mmBase.height);b.setTransform(s*k,s/2*k,-s*k,s/2*k,75*k,2*k);
+  const col=['#5f9a45','#a07b4c','#2f86b8','#b9b5aa','#dcc283','#6d6a7a','#bba452','#4a4258'];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=id(i,j);b.fillStyle=O[q]==1?'#2b5a31':O[q]==20?'#2a2234':O[q]==18?'#8f653a':col[T[q]];b.fillRect(i-.02,j-.02,1.04,1.04)}
+  /* map edge */
+  b.strokeStyle='#f0c35a99';b.lineWidth=.6;b.strokeRect(0,0,N,N);
+  b.setTransform(k,0,0,k,0,0);const pt=(x,y)=>[(x-y)*s+75,(x+y)*s/2+2];
+  /* village ring */
+  {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
+  const lab=(t,x,y,fc,sz,dy=0)=>{const[a,c]=pt(x,y);b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2.4;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
+  lab('오크 벌판',OC.x,OC.y,'#ffb08a',7);lab('어둠의 사냥터',DK.x,DK.y,'#d8b8ff',7);lab('감시탑',RU.x,RU.y,'#e8e2d2',6.4);
+  lab('솔빛 마을',C,C,'#ffe08a',8,-8)}
+buildMini();addEventListener('resize',buildMini);document.fonts?.ready.then(buildMini);
+let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;if(mmK()!=MK)buildMini()}const k=MK,s=150/(2*N);mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,mm.width,mm.height);mx.drawImage(mmBase,0,0);mx.setTransform(k,0,0,k,0,0);
   const pt=(x,y)=>[(x-y)*s+75,(x+y)*s/2+2];
-  for(const m of mobs){if(m.dead)continue;const[a,b]=pt(m.x,m.y);mx.fillStyle=m==target?'#ffcf4a':'#e2574c';mx.fillRect(a-1,b-1,2,2)}
-  const[a,b]=pt(P.x,P.y);mx.fillStyle='#fff';mx.beginPath();mx.arc(a,b,2.6,0,6.283);mx.fill();mx.strokeStyle='#000';mx.lineWidth=1;mx.stroke()}
+  for(const m of mobs){if(m.dead)continue;const[a,b]=pt(m.x,m.y);mx.fillStyle=m==target?'#ffcf4a':'#ff5a4c';mx.beginPath();mx.arc(a,b,m==target?1.3:.85,0,6.283);mx.fill()}
+  for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
+  const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */
 let dockPx=0;const setT=(i,v)=>{const e=$(i);if(e.textContent!=v)e.textContent=v};

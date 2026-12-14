@@ -94,6 +94,8 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 .x{font:inherit;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#2a3530;color:var(--ink);cursor:pointer}
 .say{font-size:13px;color:#cfc4ad;margin:8px 0}
 .pnl h4{margin:12px 0 4px;font-size:14px;color:#bfe6a8;font-weight:400}
+.swap{display:flex;flex-direction:column;gap:5px;margin-top:8px}.swap button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:13px;min-height:44px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#0006;color:var(--ink);cursor:pointer;position:relative}.swap button:hover{background:#3a3010}.swap button svg{width:30px;height:30px;flex:none}.swap button span{display:flex;flex-direction:column}.swap em{font-style:normal;color:#9fd48a;font-size:12px}.swap button.lock{opacity:.5}.swap .en{display:none}
+.tabs{display:flex;gap:6px;margin:6px 0 2px}.tabs button{flex:1;font:inherit;font-size:14px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:#0006;color:#cfc4ad;cursor:pointer}.tabs button.on{background:var(--gold);color:#2a1d05;border-color:var(--gold)}.it button.sell{background:#7fc38a;color:#10240f}.it button.arm{background:#e2574c;color:#fff}
 .it{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:#0005;margin-top:6px}
 .it .ic svg{width:34px;height:34px;display:block}.it .tx{flex:1}.it .tx b{font-weight:400}.it .tx em{font-style:normal;color:#9fd48a;font-size:13px}.it .tx small{display:block;color:#b9ae98;font-size:12px}
 .it .rt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -160,7 +162,7 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
 
 <div id="pad"><div id="knob"></div></div>
 
-<div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div id="shopL"></div></div></div>
+<div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
 <div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="b" style="grid-area:b"></div><canvas id="pv" style="grid-area:pv"></canvas></div>
 <p class="say" id="eqStats"></p><div class="info" id="eqInfo"></div></div></div>
@@ -642,20 +644,30 @@ function closeUI(){if(!uiOpen)return;SND.play('click');$(uiOpen).hidden=true;uiO
 function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
 const SHOPCAT={smith:[['w','무기 (검)'],['bow','요정 활'],['staff','마법사 지팡이'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발']],potion:[['cons','물약·주문서'],['s','티셔츠'],['r','반지']]};
+/* selling: 40% of the shop price (5 gold for starter gear), plus 25 gold per enhancement step */
+let shopTab='buy',sellArm=-1;
+const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};
+function renderSell(){let h='<h4>가방의 장비 팔기</h4>';
+  if(!INV.bag.length)h+='<p class="say">가방이 비어 있어요. 착용 중인 장비는 장비 창(C)에서 벗으면 여기서 팔 수 있어요.</p>';
+  INV.bag.forEach((k,i)=>{const it=IT(k);if(!it)return;const v=sellPrice(k);h+=row(icon(k),nameK(k),stat(it,enhK(k)),it.desc,sellArm==i?`<button data-sell="${i}" class="arm">정말 팔기 · ${v}</button>`:`<button data-sell="${i}" class="sell">${v} 금화에 팔기</button>`)});
+  h+='<p class="say">착용 중인 장비는 팔 수 없어요. 먼저 장비 창에서 벗어 주세요. 버튼을 한 번 더 눌러야 팔려요.</p>';return h}
 function renderShop(kind){
   $('shopT').textContent=kind=='smith'?'무기·방어구 상점':'물약·잡화 상점';$('shopG').textContent=`보유 금화 ${P.gold} · 가방 ${INV.bag.length}/${BAG_MAX}`;
-  $('shopW').textContent=kind=='smith'?'"산 장비는 가방에 들어가오. 인벤토리에서 눌러 착용하시오."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
+  $('shopW').textContent=kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
+  $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
+  if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   let h='';for(const[cat,label]of SHOPCAT[kind]){h+=`<h4>${label}</h4>`;
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))h+=row(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc} (단축키 ${c.key})`,`<button data-cons="${k}" data-n="1" ${P.gold<c.price?'class="poor"':''}>1개 · ${c.price}</button><button data-cons="${k}" data-n="5" ${P.gold<c.price*5?'class="poor"':''}>5개 · ${c.price*5}</button>`)}
     else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(cat=='bow'||cat=='staff'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword'))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
       h+=row(icon(k),it.name,stat(it),it.desc+(n?` · 보유 ${n}`:''),`<button data-buy="${k}" ${P.gold<it.price?'class="poor"':''}>${it.price} 금화</button>`)}}
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
-function openShop(n){renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'?'어서 오시오, 견습 기사.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm=-1;SND.play('click');renderShop($('shopOv').dataset.kind)};
+function openShop(n){shopTab='buy';sellArm=-1;renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'?'어서 오시오, 견습 기사.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
-function equipFromBag(i){const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
+function equipFromBag(i,force){const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(it.cls&&it.cls!=P.cls){toast(`${CLS[it.cls].t} 전용 무기예요${P.lv<5?' (레벨 5에 전직)':''}`);return}
-  if(slot=='r')slot=!INV.eq.r1?'r1':!INV.eq.r2?'r2':'r1';
+  if(slot=='r')slot=force=='r1'||force=='r2'?force:!INV.eq.r1?'r1':!INV.eq.r2?'r2':'r1';
   if(slot=='sh'&&INV.eq.w&&IT(INV.eq.w).hands==2){toast('양손 무기를 든 상태에서는 방패를 들 수 없어요');return}
   INV.bag.splice(i,1);const prev=INV.eq[slot];INV.eq[slot]=k;if(prev)INV.bag.push(prev);
   if(slot=='w'&&it.hands==2&&INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null;log('양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a')}
@@ -675,13 +687,19 @@ function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b>`:'<i>비어 있음</i>'}`});
   $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · 방어력 ${defP()} · 최대 체력 ${maxHp()}`;
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
-  if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}}
+  if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
+    if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
+    /* gear in the bag that fits this slot: tap to wear or swap */
+    const fit=INV.bag.map((b,i)=>[b,i]).filter(([b])=>{const t=IT(b);return t&&(t.slot==s||(t.slot=='r'&&(s=='r1'||s=='r2')))});
+    info+=fit.length?`<div class="swap"><small>가방에서 바꿔 끼우기</small>${fit.map(([b,i])=>{const t=IT(b),lock=t.cls&&t.cls!=P.cls;return `<button data-wear="${i}" ${lock?'class="lock"':''}>${icon(b)}<span>${nameK(b)}<em>${stat(t,enhK(b))}</em></span></button>`}).join('')}</div>`:'<div class="swap"><small>가방에 이 칸에 맞는 장비가 없어요. 상점에서 사 오세요.</small></div>'}
   $('eqInfo').innerHTML=info;
 }
 function openInv(){sel=null;renderInv();showUI('invOv')}
 function openEq(){sel=null;renderEq();showUI('eqOv')}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
+  else if(b.dataset.sell!=null){const i=+b.dataset.sell,k=INV.bag[i];if(!k)return;if(sellArm!=i){sellArm=i;renderShop(kind);return}
+    const v=sellPrice(k);INV.bag.splice(i,1);P.gold+=v;sellArm=-1;SND.play('coin');log(`${nameK(k)}을(를) 팔았습니다. (+${v} 금화)`,'#f0c35a');save()}
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -691,7 +709,8 @@ $('invOv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.act=='use'){const k=sel.slice(2);CONS[k].use();if(k=='tp'||k=='ret')closeUI()}
   if(uiOpen=='invOv')renderInv()});
 $('eqOv').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(sl){sel='e:'+sl.dataset.s;renderEq();return}
-  const b=e.target.closest('button');if(b&&b.dataset.act=='off'){unequip(sel.slice(2));sel=null;renderEq()}});
+  const b=e.target.closest('button');if(b&&b.dataset.act=='off'){unequip(sel.slice(2));renderEq()}
+  else if(b&&b.dataset.wear!=null){equipFromBag(+b.dataset.wear,sel.slice(2));renderEq()}});
 for(const id of['shopX','eqX','invX','clsX'])$(id).onclick=closeUI;
 for(const id of['shopOv','eqOv','invOv','clsOv'])$(id).addEventListener('pointerdown',e=>{if(e.target.id==id)closeUI()});
 $('me').addEventListener('click',e=>{if(e.target.closest('#clsBtn'))openCls();else openEq()});

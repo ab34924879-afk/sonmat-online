@@ -75,6 +75,7 @@ body.touch #hot .more{display:none}
 #invOv .pnl{pointer-events:auto;margin:0;width:min(380px,48vw);padding:10px 12px}#invOv .cell{touch-action:none}
 #invOv #invCons,#invOv #invGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 #invOv .cell{padding:2px 2px 13px;align-content:center}#invOv .cell svg{width:min(32px,70%);height:auto;aspect-ratio:1;margin-top:2px}#invOv .cell .nm{position:absolute;left:1px;right:1px;bottom:1px;font-style:normal;font-size:10px;line-height:12px;color:#e9dfc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;letter-spacing:-.3px}#invOv .cell span{bottom:auto;top:1px;right:3px;font-size:11px;color:#fff;text-shadow:0 0 3px #000}#invOv .cell .en{top:1px;right:3px}
+body.touch #mapbox .rsz{display:none!important}body:not(.touch) #mapbox{padding-bottom:13px!important}#mapbox .rsz{width:13px!important;height:13px!important;right:2px!important;bottom:1px!important}#mapbox .rsz,#eqOv .rsz,#invOv .rsz,#skOv .rsz,#enOv .rsz{position:absolute;right:3px;bottom:3px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 0 50%,#f0c35a99 50% 58%,transparent 58% 68%,#f0c35a99 68% 76%,transparent 76% 86%,#f0c35a99 86% 94%,transparent 94%);border-radius:0 0 8px 0;z-index:2}
 button.x.wz{min-height:30px;width:30px;padding:0;font-size:16px}
 #itTip{position:fixed;z-index:30;width:250px;background:linear-gradient(#232d28,#151c19);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;box-shadow:0 12px 40px #000c;font-size:13px;color:#e9dfc8;pointer-events:auto}#itTip .tt{display:flex;align-items:center;gap:8px}#itTip .tt svg{width:36px;height:36px;flex:none}#itTip b{color:#ffe9a8;font-size:15px}#itTip .ln{color:#9fd48a;margin-top:6px;line-height:1.45}#itTip .ln .sx{color:#e8c0ff}#itTip small{display:block;color:#b9ae98;margin-top:6px}#itTip .pr{color:#f0c35a;margin-top:6px;font-size:12px}#itTip .acts button{flex:1}
 .hint{font-size:11.5px;color:#b9ae98;margin:4px 0 0}
@@ -834,6 +835,11 @@ $('enGo').onclick=()=>enhance();
   const put=(pn,id)=>{const o=WP[id];pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:''};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};
   for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=WP[id]=WP[id]||{x:0,y:0};o.z=Math.round(Math.max(.6,Math.min(1.3,(o.z||1)+dz))*100)/100;put(pn,id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게')}
+    {/* corner grip: drag to resize the whole window (scales its contents, 60%~130%) */
+      const g=document.createElement('div');g.className='rsz';g.title='끌어서 창 크기 조절';pn.style.position='relative';pn.appendChild(g);let rz=null;
+      g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();const o=WP[id]||{};rz={sx:e.clientX,sy:e.clientY,z:o.z||1,w:pn.getBoundingClientRect().width,id:e.pointerId};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
+      g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;const dd=((e.clientX-rz.sx)+(e.clientY-rz.sy))/2;const o=WP[id]=WP[id]||{x:0,y:0};o.z=Math.round(Math.max(.6,Math.min(1.3,rz.z*(rz.w+dd)/rz.w))*100)/100;put(pn,id)});
+      const up2=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;pn.classList.remove('drg');sv()};g.addEventListener('pointerup',up2);g.addEventListener('pointercancel',up2)}
     put(pn,id);let d=null;
     ph.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input'))return;e.preventDefault();const o=WP[id]||{x:0,y:0},r=pn.getBoundingClientRect();o.x=o.x||0;o.y=o.y||0;d={sx:e.clientX,sy:e.clientY,ox:o.x,oy:o.y,r,id:e.pointerId};pn.classList.add('drg');ph.setPointerCapture(e.pointerId)});
     ph.addEventListener('pointermove',e=>{if(!d||e.pointerId!=d.id)return;let dx=e.clientX-d.sx,dy=e.clientY-d.sy;dx=Math.max(-d.r.left,Math.min(innerWidth-d.r.right,dx));dy=Math.max(-d.r.top,Math.min(innerHeight-40-d.r.top,dy));WP[id]={...(WP[id]||{}),x:d.ox+dx,y:d.oy+dy};put(pn,id)});
@@ -1010,6 +1016,10 @@ $('dkNm').onclick=()=>$('me').click();
   let dr=null;box.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,input'))return;if(e.target.id=='mm'&&!e.target.closest('#mmGrip')&&e.pointerType!='mouse')return;e.preventDefault();e.stopPropagation();const r=wrap.getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId,moved:false};box.setPointerCapture(e.pointerId)});
   box.addEventListener('pointermove',e=>{if(!dr||e.pointerId!=dr.id)return;dr.moved=true;box.classList.add('drag');M.x=e.clientX-dr.dx;M.y=e.clientY-dr.dy;place()});
   const up=e=>{if(!dr||e.pointerId!=dr.id)return;box.classList.remove('drag');if(dr.moved)keep();dr=null};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  {const g=document.createElement('div');g.className='rsz';g.title='끌어서 지도 크기 조절';box.appendChild(g);let rz=null;
+    g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();rz={sx:e.clientX,sy:e.clientY,s:M.s,w:box.getBoundingClientRect().width,id:e.pointerId};g.setPointerCapture(e.pointerId)});
+    g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;e.stopPropagation();const dd=((e.clientX-rz.sx)+(e.clientY-rz.sy))/2;M.s=Math.round(Math.max(.6,Math.min(2.4,rz.s*(rz.w+dd)/rz.w))*100)/100;place()});
+    const up=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;keep()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}
   addEventListener('resize',place);place()}
 /* chat: local for now (no server yet); the line goes to the log and floats over the character */
 $('chatIn').addEventListener('focus',()=>keys.clear());

@@ -531,7 +531,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){float(P.x,P.y,'MP 부족','#7fb6ff');return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'몬스터를 먼저 클릭','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9)}},k*110);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9)}},k*170);return}
   if(kind=='staff'){if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
     const rg=rangeP(),m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'몬스터를 먼저 클릭','#ddd');return}
     P.mp-=15;P.skCd=free?cdS:3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.7);return}
@@ -963,7 +963,9 @@ function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=docu
 const WCONS=['hp','mp'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:k=='hp'?'체력 물약':'마나 물약';
 var wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
 function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · 휠 버튼을 누르고 있으면 계속 나가요`)}
-function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(wsk=='mp'){if(P.mp<maxMp()||P.mpot<=0)drinkMp();return}if(wsk=='sk:atk')doAttack();else if(!knows(wsk)){wsk='sk:main';doSpin(true)}else SKL[wsk]().use(true)}
+function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(wsk=='mp'){if(P.mp<maxMp()||P.mpot<=0)drinkMp();return}if(wsk=='sk:atk')doAttack();else if(!knows(wsk)){wsk='sk:main';doSpin(true)}else SKL[wsk]().use(true);
+  /* 연속사격: a 3-arrow burst (0.17s apart), then a short breather before the next burst */
+  if(wsk=='sk:main'&&wKind()=='bow')return .9}
 function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>!SKSHOP[k]||SKSHOP[k].cls==P.cls).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있는 동안 재사용 대기 없이 계속 나가고 MP만 들어요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r)dragStart(e,r.dataset.sk,null)});
 $('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
@@ -2054,7 +2056,7 @@ function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD()}
 }
 
 let prev=performance.now();
-function loop(now){const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;castWheel()}}drawZ();drawMini();hud();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}drawZ();drawMini();hud();requestAnimationFrame(loop)}
 
 addEventListener('pagehide',()=>{if(started)save()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)save()});
 requestAnimationFrame(loop);

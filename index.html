@@ -103,6 +103,8 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #toast{position:absolute;left:0;right:0;top:20%;text-align:center;font:700 32px 'Gowun Batang',serif;color:var(--gold);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 2px 12px #000;z-index:3}
 #toast.on{opacity:1}
+#escOv{align-items:center;justify-content:center}.escP{width:min(340px,100%);text-align:center}.escB{display:flex;flex-direction:column;gap:10px;margin:12px 0 6px}.escB .go{width:100%}.escB .go.alt{background:#2a3631;color:var(--ink);border:1px solid var(--line)}.escB .go.alt:hover{background:#34433c}.escK{font-size:12px;opacity:.7;margin:6px 0 0}
+
 #toast.sm{left:50%;right:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(70vw,360px);font:13px 'Gowun Dodum',sans-serif;color:#f3ead7;background:#0b120fdd;border:1px solid var(--line);border-radius:8px;padding:5px 12px;text-shadow:none}
 #me{cursor:pointer}
 #hot button{width:58px;height:58px;font-size:11.5px}
@@ -260,6 +262,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 
 <div id="pad"><div id="knob"></div></div>
 
+<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave">저장</button><button class="go alt" id="escQuit">저장 후 나가기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
 <div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="e" style="grid-area:e"></div><canvas id="pv" style="grid-area:pv"></canvas></div>
@@ -731,6 +734,7 @@ addEventListener('keydown',e=>{
   if(!started){if(c=='Enter'||c=='Space'){e.preventDefault();begin()}return}
   if(uiOpen&&isFloatUI()&&(c=='Escape'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyK'&&uiOpen=='skOv')||(c=='KeyC'&&uiOpen=='eqOv'))){e.preventDefault();closeUI();return}
   if(uiOpen&&!isFloatUI()){if(c=='Tab')e.preventDefault();if(c=='Escape'||c=='KeyF'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyC'&&uiOpen=='eqOv')){e.preventDefault();closeUI()}else if(c=='KeyI'||c=='Tab'){openInv()}else if(c=='KeyC'){openEq()}else if(c=='KeyV'&&uiOpen=='clsOv')closeUI();else if(c=='KeyK'){uiOpen=='skOv'?closeUI():openSk()}return}
+  if(c=='Escape'&&!uiOpen){e.preventDefault();openEsc();return}
   if((c=='Enter'||c=='NumpadEnter')&&document.body.classList.contains('dock')){e.preventDefault();keys.clear();$('chatIn').focus();return}
   if(['Space','Tab',...MOVEK].includes(c))e.preventDefault();
   if(e.repeat)return; keys.add(c);
@@ -776,6 +780,11 @@ const bind=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f
 let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;doAttack()});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
+/* ESC game menu: resume / save / save and go back to the title screen */
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv}`;$('escResume').focus()}
+$('escX').onclick=$('escResume').onclick=()=>closeUI();
+$('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
+$('escQuit').onclick=()=>{save();started=false;toast('저장했어요. 처음 화면으로 돌아갑니다');setTimeout(()=>location.reload(),700)};
 $('goBtn').onclick=begin;$('revBtn').onclick=revive;
 function begin(){if(started)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true);P.nm=cleanName($('nameIn').value)||P.nm||defName();if(P.nm.length<2)P.nm=defName();started=true;setName();save();$('start').hidden=true;cv.focus?.();log('초보자 마을 솔빛에 도착했습니다. 대장간과 약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
 // touch joystick

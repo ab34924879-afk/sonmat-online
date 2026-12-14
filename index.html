@@ -556,13 +556,13 @@ function drink(){
   if(!started||P.dead)return;
   if(P.pot<=0){log('물약이 없습니다.','#e9a');return}
   if(P.hp>=maxHp()){float(P.x,P.y,'체력 가득','#bdf');return}
-  P.pot--;SND.play('potion');const v=Math.round(maxHp()*.4);P.hp=Math.min(maxHp(),P.hp+v);float(P.x,P.y,'+'+v,'#7dff8a',true);save()
+  P.pot--;SND.play('potion');const v=30+Math.floor(R()*21);P.hp=Math.min(maxHp(),P.hp+v);float(P.x,P.y,'+'+v,'#7dff8a',true);save()
 }
 function drinkMp(){
   if(!started||P.dead)return;
   if(P.mpot<=0){log('마나 물약이 없습니다.','#9bf');return}
   if(P.mp>=maxMp()){float(P.x,P.y,'MP 가득','#bdf');return}
-  P.mpot--;SND.play('potion');const v=Math.round(maxMp()*.5);P.mp=Math.min(maxMp(),P.mp+v);float(P.x,P.y,'+'+v+' MP','#7fb6ff',true);save()
+  P.mpot--;SND.play('potion');const v=30+Math.floor(R()*21);P.mp=Math.min(maxMp(),P.mp+v);float(P.x,P.y,'+'+v+' MP','#7fb6ff',true);save()
 }
 function hit(m,mult){
   const[da,db]=wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+atkBonus())*mult)-m.t.def;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);dmg=Math.max(1,dmg);
@@ -792,8 +792,8 @@ const COLOR={a_plate:'#dfe6ec',a_sylph:'#6a8ccc',a_robe:'#eef2f8',b_elf:'#5a5a68
 const icon=k=>{const it=IT(k),e=enhK(k);const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return `<svg viewBox="0 0 32 32">${SV[key].replaceAll('CL',COLOR[baseK(k)])}</svg>`+(e?`<i class="en">+${e}</i>`:'')};
 const cicon=k=>`<svg viewBox="0 0 32 32">${SV[k]}</svg>`;
 const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.kind=='bow'?'사거리 중간 · 느린 공격':it.kind=='staff'?'근거리 마법 · 느린 공격':'',it.atk?`공격력 +${it.atk}`:'',it.def?`AC -${it.def+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',it.hp?`체력 +${it.hp}`:'',it.mp?`MP +${it.mp}`:'',it.hpr?`체력 회복 속도 +${it.hpr}%`:'',it.mpr?`MP 회복 속도 +${it.mpr}%`:'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
-const CONS={hp:{name:'체력 물약',price:20,desc:'최대 체력의 40% 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
-  mp:{name:'마나 물약',price:25,desc:'최대 MP의 50% 회복',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
+const CONS={hp:{name:'체력 물약',price:20,desc:'체력을 30~50 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
+  mp:{name:'마나 물약',price:25,desc:'MP를 30~50 사이로 랜덤 회복',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
   tp:{name:'순간이동 주문서',price:30,desc:'들판이나 숲의 아무 곳으로 순간이동',key:'3',get:()=>P.tp,add:n=>P.tp+=n,use:()=>useTeleport()},
   ret:{name:'마을 귀환 주문서',price:25,desc:'솔빛 마을 모닥불 곁으로 돌아감',key:'4',get:()=>P.ret,add:n=>P.ret+=n,use:()=>useReturn()},
   spd:{name:'속도 향상 물약',price:50,desc:'5분 동안 이동 속도와 공격 속도 10% 증가',key:'6',get:()=>P.spot,add:n=>P.spot+=n,use:()=>drinkSpd()},

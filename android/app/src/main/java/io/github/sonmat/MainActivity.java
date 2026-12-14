@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (u.toString().startsWith(HOME)) return false;
+                if (u.toString().startsWith(HOME)) return false; // 같은 사이트는 앱 안에서
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
                 return true;
             }
@@ -57,7 +57,9 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
         hideBars();
-        if (b != null) web.restoreState(b); else web.loadUrl(HOME);
+        // 매번 최신 배포본: 앱 캐시를 비우고, CDN 캐시도 피하도록 주소에 실행 시각을 붙인다.
+        web.clearCache(true);
+        web.loadUrl(HOME + "?app=" + System.currentTimeMillis());
     }
 
     private void hideBars() {

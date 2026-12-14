@@ -1,5 +1,5 @@
 // 손맛 온라인: 항상 서버에서 최신 버전을 먼저 확인하고, 오프라인일 때만 저장해 둔 사본을 씁니다.
-const CACHE='sonmat-v2';
+const CACHE='sonmat-v3';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -8,5 +8,5 @@ self.addEventListener('fetch',e=>{
   const same=new URL(r.url).origin===location.origin;
   // 같은 사이트 파일은 브라우저 HTTP 캐시도 건너뛰고(ETag로 확인) 최신본을 받습니다.
   const net=same?fetch(r,{cache:'no-cache'}):fetch(r);
-  e.respondWith(net.then(res=>{if(res.ok&&(res.type==='basic'||res.type==='cors')){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):Response.error()))));
+  e.respondWith(net.then(res=>{if(res.ok&&(res.type==='basic'||res.type==='cors')){const cp=res.clone();const key=r.mode==='navigate'?'./index.html':r;caches.open(CACHE).then(c=>c.put(key,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):Response.error()))));
 });

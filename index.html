@@ -2424,5 +2424,8 @@ if(ACCT)$('goBtn').focus();
 <script>
 (()=>{const A=window.AndroidApp,pwa=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;if((A&&A.exit)||!pwa)return;const q=document.getElementById("escQuit");if(!q)return;q.textContent="저장 후 종료";q.addEventListener("click",e=>{e.stopImmediatePropagation();e.preventDefault();try{document.getElementById("escSave").click()}catch(_){}setTimeout(()=>window.close(),400)},true)})();
 </script>
+<script>
+(()=>{const k=document.querySelector(".escK");if(!k)return;const A=window.AndroidApp;const ua=/SonmatApp/.test(navigator.userAgent);const m=(A&&typeof A.exit=="function")?"안드로이드 앱 (종료 연결됨)":ua?"안드로이드 앱 (종료 연결 안 됨)":(matchMedia("(display-mode: standalone)").matches?"홈 화면 웹앱 (APK 아님)":"브라우저");const p=document.createElement("p");p.className="sub";p.style.cssText="font-size:11px;opacity:.6;margin-top:4px";p.textContent="실행 환경: "+m;k.after(p)})();
+</script>
 </body>
 </html>

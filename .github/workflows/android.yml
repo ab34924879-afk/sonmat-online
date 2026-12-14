@@ -1,0 +1,33 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build APK
+        working-directory: android
+        env: { VERSION_CODE: '${{ github.run_number }}' }
+        run: gradle --no-daemon assembleRelease
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk sonmat-online.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: sonmat-online-apk, path: sonmat-online.apk }
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android
+          name: 손맛 온라인 안드로이드 앱
+          body: 핸드폰에서 sonmat-online.apk를 받아 설치하세요. 게임 내용은 항상 최신 웹 버전을 불러옵니다.
+          files: sonmat-online.apk
+          make_latest: true

@@ -2358,5 +2358,8 @@ if(ACCT)$('goBtn').focus();
 <script>
 (()=>{if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));let ev=null;const row=document.getElementById("instRow"),b=document.getElementById("instBtn");addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!matchMedia("(display-mode: standalone)").matches)row.hidden=false});b.onclick=async e=>{e.stopPropagation();if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;row.hidden=true};addEventListener("appinstalled",()=>{row.hidden=true})})();
 </script>
+<script>
+(()=>{const A=window.AndroidApp;if(!A||!A.exit)return;const q=document.getElementById("escQuit");if(!q)return;q.textContent="저장 후 종료";q.addEventListener("click",e=>{e.stopImmediatePropagation();e.preventDefault();try{document.getElementById("escSave").click()}catch(_){}setTimeout(()=>A.exit(),400)},true)})();
+</script>
 </body>
 </html>

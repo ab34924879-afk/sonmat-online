@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -53,6 +54,7 @@ public class MainActivity extends Activity {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(HOME, OFFLINE, "text/html", "utf-8", null);
             }
         });
+        web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
         hideBars();
         if (b != null) web.restoreState(b); else web.loadUrl(HOME);
@@ -74,5 +76,11 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         web.evaluateJavascript("(function(){var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true};"
             + "document.dispatchEvent(new KeyboardEvent('keydown',o));document.dispatchEvent(new KeyboardEvent('keyup',o));})()", null);
+    }
+
+    /** 게임에서 window.AndroidApp.exit()로 앱을 완전히 닫는다. */
+    private class Bridge {
+        @JavascriptInterface public void exit() { runOnUiThread(() -> finishAndRemoveTask()); }
+        @JavascriptInterface public boolean isApp() { return true; }
     }
 }

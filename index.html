@@ -104,6 +104,7 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #toast{position:absolute;left:0;right:0;top:20%;text-align:center;font:700 32px 'Gowun Batang',serif;color:var(--gold);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 2px 12px #000;z-index:3}
 #toast.on{opacity:1}
+#errBox{position:absolute;left:4px;top:16px;z-index:9;max-width:70vw;font:11px/1.3 system-ui,sans-serif;color:#fff;background:#a01818e0;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre-wrap}
 #ver{position:absolute;left:calc(4px + env(safe-area-inset-left));top:calc(2px + env(safe-area-inset-top));z-index:9;font:10px/1 system-ui,sans-serif;color:#fff;opacity:.45;pointer-events:none;text-shadow:0 1px 2px #000}
 #escOv{align-items:center;justify-content:center}.escP{width:min(340px,100%);text-align:center}.escB{display:flex;flex-direction:column;gap:10px;margin:12px 0 6px}.escB .go{width:100%}.escB .go.alt{background:#2a3631;color:var(--ink);border:1px solid var(--line)}.escB .go.alt:hover{background:#34433c}.escK{font-size:12px;opacity:.7;margin:6px 0 0}
 
@@ -258,7 +259,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver">빌드 64</div>
+<div id="toast"></div><div id="ver">빌드 65</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -374,7 +375,8 @@ const HW=32,HH=16,N=112,C=32,RU={x:51,y:12},OC={x:80,y:30},DK={x:30,y:80},DS={x:
 let W=0,H=0,DPR=1;const game=$('game');
 /* render quality: 0 full (PC), 1 light (phones: no per-sprite grading pass, DPR<=1.5), 2 lowest (DPR 1, fewer particles).
    Phones start at 1; any device steps down by itself when the frame rate stays low. */
-let LQ=matchMedia('(pointer:coarse)').matches?1:0;
+const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let LQ=MOBILE?1:0;
 function resize(){DPR=Math.min(LQ>=2?1:LQ>=1?1.5:2,window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
 addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(resize,120));addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
 
@@ -839,7 +841,7 @@ let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.pre
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · ${$('ver').textContent}`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 65`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 $('escQuit').onclick=()=>{save();started=false;toast('저장했어요. 처음 화면으로 돌아갑니다');setTimeout(()=>location.reload(),700)};
@@ -1294,7 +1296,7 @@ function rad(g,x,y,r0,r1,st,x1,y1){const q=g.createRadialGradient(x,y,r0,x1??x,y
 /* --- pre-rendered ground --- */
 const OX=N*HW,ground=document.createElement('canvas'),GW=N*HW*2,GH=N*HH*2+24;let GS=1;
 function buildGround(){
-  GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(6.6e7/(GW*GH))*10)/10):(matchMedia('(pointer:coarse)').matches||document.body.classList.contains('touch'))?.7:1;ground.width=GW*GS;ground.height=GH*GS;let g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS);const r=rng(404);
+  GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(6.6e7/(GW*GH))*10)/10):MOBILE?.7:1;ground.width=GW*GS;ground.height=GH*GS;let g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS);const r=rng(404);
   const isW=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&T[id(i,j)]==WATER;
   const dep=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(!isW(i,j))continue;let d=1;while(d<4){let near=false;for(let a=-d;a<=d&&!near;a++)for(let b=-d;b<=d;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&!isW(x,y)){near=true;break}}if(near)break;d++}dep[id(i,j)]=d}
   const dia=(X,Y,s=0)=>{g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+HW+s*2,Y+HH);g.lineTo(X,Y+2*HH+s);g.lineTo(X-HW-s*2,Y+HH);g.closePath()};
@@ -1861,10 +1863,14 @@ const TREES=[broadleaf(11,false),broadleaf(23,false),broadleaf(31,false),broadle
 buildGround();
 /* split the huge ground canvas into 1024px tiles: one giant canvas is wider than a phone GPU's texture limit and
    makes every frame's ground copy fall back to slow software drawing */
-const GT=[],GTS=1024;{const gw=ground.width,gh=ground.height;for(let ty=0;ty<gh;ty+=GTS)for(let tx=0;tx<gw;tx+=GTS){const c=document.createElement('canvas');c.width=Math.min(GTS+2,gw-tx);c.height=Math.min(GTS+2,gh-ty);c.getContext('2d').drawImage(ground,tx,ty,c.width,c.height,0,0,c.width,c.height);GT.push({c,x:tx,y:ty})}
-  /* phones: keep the CPU-side master copy (small at GS .7) so tiles can be refilled if the GPU drops canvas memory */
-  if(GS>=1||!matchMedia('(pointer:coarse)').matches)ground.width=ground.height=1;
-  else for(const t of GT){t.c.addEventListener('contextlost',()=>{t.lost=true});t.c.addEventListener('contextrestored',()=>{if(ground.width>1)t.c.getContext('2d').drawImage(ground,t.x,t.y,t.c.width,t.c.height,0,0,t.c.width,t.c.height);t.lost=false})}}
+const GT=[],GTS=1024,GC=new Map(),GCS=512;
+/* PC: split the ground into 1024px GPU tiles once. Phones: GPU memory in a WebView is small, so the ground stays in
+   one CPU-side canvas and only the ~10-20 tiles around the camera are uploaded, recycled as you walk */
+if(!MOBILE){const gw=ground.width,gh=ground.height;for(let ty=0;ty<gh;ty+=GTS)for(let tx=0;tx<gw;tx+=GTS){const c=document.createElement('canvas');c.width=Math.min(GTS+2,gw-tx);c.height=Math.min(GTS+2,gh-ty);c.getContext('2d').drawImage(ground,tx,ty,c.width,c.height,0,0,c.width,c.height);GT.push({c,x:tx,y:ty})}ground.width=ground.height=1}
+function gTile(ix,iy){const k=ix*1000+iy;let t=GC.get(k);if(t){GC.delete(k);GC.set(k,t);return t}
+  const x=ix*GCS,y=iy*GCS,c=document.createElement('canvas');c.width=Math.min(GCS+2,ground.width-x);c.height=Math.min(GCS+2,ground.height-y);if(c.width<=0||c.height<=0)return null;
+  c.getContext('2d').drawImage(ground,x,y,c.width,c.height,0,0,c.width,c.height);t={c,x,y};GC.set(k,t);
+  if(GC.size>24){const[k0,t0]=GC.entries().next().value;GC.delete(k0);t0.c.width=t0.c.height=0}return t}
 
 function drawWaterFx(){ // animated sparkles on visible water and foam lapping at the banks
   const isWt=(a,b)=>a<0||b<0||a>=N||b>=N||T[id(a,b)]==WATER;
@@ -2252,8 +2258,10 @@ function draw(){
   // ground image (visible part only)
   const sx=Math.max(0,camX+OX),sy=Math.max(0,camY),ex=Math.min(GW,camX+OX+W),ey=Math.min(GH,camY+H);
   if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ?'low':'high';const a0=sx*GS,b0=sy*GS,a1=ex*GS,b1=ey*GS;
-    for(const t of GT){if(t.x>=a1||t.y>=b1||t.x+GTS<=a0||t.y+GTS<=b0)continue;const x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+GTS+1),y1=Math.min(b1,t.y+t.c.height,t.y+GTS+1);if(x1<=x0||y1<=y0)continue;
-      if(t.lost&&ground.width>1)ctx.drawImage(ground,x0,y0,x1-x0,y1-y0,x0/GS-OX-camX,y0/GS-camY,(x1-x0)/GS,(y1-y0)/GS);else ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/GS-OX-camX,y0/GS-camY,(x1-x0)/GS,(y1-y0)/GS)}}
+    const blit=(t,S)=>{const x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
+      ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/GS-OX-camX,y0/GS-camY,(x1-x0)/GS,(y1-y0)/GS)};
+    if(GT.length){for(const t of GT){if(t.x>=a1||t.y>=b1||t.x+GTS<=a0||t.y+GTS<=b0)continue;blit(t,GTS)}}
+    else{for(let iy=Math.floor(b0/GCS);iy*GCS<b1;iy++)for(let ix=Math.floor(a0/GCS);ix*GCS<a1;ix++){const t=gTile(ix,iy);if(t)blit(t,GCS)}}}
   drawWaterFx();
   list.length=0;lights.length=0;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10)continue;const[X,Y]=iso(i,j),m=o==9?130:60;if(X+m<0||X-m>W||Y-200>H||Y+60<0)continue;
@@ -2337,7 +2345,7 @@ function setPg(pg){$('hot').dataset.pg=pg;document.querySelectorAll('#dkTabs but
 /* the bottom dock is used on every device now. On phones the big attack / spin buttons float above it on the right
    (next to the joystick on the left), and bag / skills / gear sit in the dock's left column */
 function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),h=$('hot'),cb=$('clsBtn');document.body.classList.toggle('dock',on);
-  document.body.classList.toggle('port',(W&&H)?H>W*1.05:matchMedia('(orientation:portrait)').matches);
+  document.body.classList.toggle('port',innerHeight>innerWidth*1.05&&innerHeight>520);
   if(on&&h.parentNode!=$('dkR'))$('dkR').appendChild(h);
   if(on&&cb.parentNode!=$('dkL'))$('dkL').appendChild(cb);
   if(tc&&$('bAtk').parentNode!=$('tCtl')){$('tCtl').append($('bSpin'),$('bAtk'));$('dkMenu').append($('bInv'),$('bSk'),$('bEq'))}
@@ -2359,11 +2367,17 @@ function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD()}
 
 let prev=performance.now();
 const FPSW={t:0,n:0,bad:0};
-function loop(now){const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
+const ERRS=[];function showErr(m){m=String(m).slice(0,160);if(ERRS.includes(m))return;ERRS.push(m);if(ERRS.length>4)ERRS.shift();const b=$('errBox');b.textContent='오류: '+ERRS.join('\n');b.hidden=false}
+addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno:'')));addEventListener('unhandledrejection',e=>showErr('promise: '+(e.reason&&e.reason.message||e.reason)));
+cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
+let verT=0;function verDiag(now){if(now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
+  try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
+  const lost=0;$('ver').textContent=`빌드 65 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+function loop(now){verDiag(now);const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t;FPSW.t=FPSW.n=0;
     if(fps<(LQ==0?32:42)&&LQ<2){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
   if(LQ&&parts.length>(LQ>=2?40:90))parts.splice(0,parts.length-(LQ>=2?40:90));
-  prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}drawZ();drawMini();hud();requestAnimationFrame(loop)}
+  prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}hud();requestAnimationFrame(loop)}
 
 addEventListener('pagehide',()=>{if(started)save()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)save()});
 requestAnimationFrame(loop);

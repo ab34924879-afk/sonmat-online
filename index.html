@@ -74,6 +74,8 @@ body.touch #hot .more{display:none}
 #invOv{background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px 8px}
 #invOv .pnl{pointer-events:auto;margin:0;width:min(380px,48vw);padding:10px 12px}#invOv .cell{touch-action:none}
 #invOv #invCons,#invOv #invGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#invOv .cell{padding:2px 2px 13px;align-content:center}#invOv .cell svg{width:min(32px,70%);height:auto;aspect-ratio:1;margin-top:2px}#invOv .cell .nm{position:absolute;left:1px;right:1px;bottom:1px;font-style:normal;font-size:10px;line-height:12px;color:#e9dfc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;letter-spacing:-.3px}#invOv .cell span{bottom:auto;top:1px;right:3px;font-size:11px;color:#fff;text-shadow:0 0 3px #000}#invOv .cell .en{top:1px;right:3px}
+#itTip{position:fixed;z-index:30;width:250px;background:linear-gradient(#232d28,#151c19);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;box-shadow:0 12px 40px #000c;font-size:13px;color:#e9dfc8;pointer-events:auto}#itTip .tt{display:flex;align-items:center;gap:8px}#itTip .tt svg{width:36px;height:36px;flex:none}#itTip b{color:#ffe9a8;font-size:15px}#itTip .ln{color:#9fd48a;margin-top:6px;line-height:1.45}#itTip .ln .sx{color:#e8c0ff}#itTip small{display:block;color:#b9ae98;margin-top:6px}#itTip .pr{color:#f0c35a;margin-top:6px;font-size:12px}#itTip .acts button{flex:1}
 .hint{font-size:11.5px;color:#b9ae98;margin:4px 0 0}
 @media (orientation:portrait) and (max-width:600px){#invOv .pnl,#skOv .pnl{width:calc(100vw - 16px)}}
 #tag{position:absolute;right:10px;bottom:12px;font-size:12px;color:#f3ead7aa;text-align:right;pointer-events:none}
@@ -831,7 +833,7 @@ function enhance(){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){to
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
   save();renderEnh();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
 const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp;
-function closeUI(){if(!uiOpen)return;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;cv.focus?.()}
+function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;cv.focus?.()}
 function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
 const SHOPCAT={skill:[],smith:[['w','무기 (검)'],['bow','요정 활'],['staff','마법사 지팡이'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발']],potion:[['cons','물약·주문서'],['s','티셔츠']],acc:[['r','반지'],['n','목걸이'],['e','귀걸이']]};
@@ -873,14 +875,33 @@ function equipFromBag(i,force){const k=INV.bag[i],it=IT(k);if(!it)return;let slo
 function unequip(slot){const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
   $('invG').textContent=`금화 ${P.gold} · ${INV.bag.length}/${BAG_MAX}칸`;
-  $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd></button>`).join('');
-  let h='';for(let i=0;i<BAG_MAX;i++){const k=INV.bag[i];h+=k?`<button class="cell${sel=='b:'+i?' on':''}" data-b="${i}" title="${nameK(k)}">${icon(k)}</button>`:'<div class="cell empty"></div>'}
+  $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd><em class="nm">${shortN(c.name)}</em></button>`).join('');
+  let h='';for(let i=0;i<BAG_MAX;i++){const k=INV.bag[i];h+=k?`<button class="cell${sel=='b:'+i?' on':''}" data-b="${i}" title="${nameK(k)}">${icon(k)}<em class="nm">${shortN(IT(k).name)}</em></button>`:'<div class="cell empty"></div>'}
   $('invGrid').innerHTML=h;
-  let info='아이템을 눌러 정보를 보고, 장비는 착용, 물약과 주문서는 사용할 수 있어요.';
-  if(sel&&sel.startsWith('b:')){const k=INV.bag[+sel.slice(2)];if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc} · ${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비</small><div class="acts"><button data-act="eq">착용</button></div>`}}
-  else if(sel&&sel.startsWith('c:')){const c=CONS[sel.slice(2)];info=`<b>${c.name}</b> <em>보유 ${c.get()}개</em><br><small>${c.desc} · 단축키 ${c.key}</small><div class="acts"><button data-act="use">사용</button></div>`}
-  $('invInfo').innerHTML=info;
+  let info='아이템을 클릭하면 정보 창이 떠요. 더블클릭하면 장비는 착용, 물약·주문서는 바로 사용해요.';
+  if(false&&sel&&sel.startsWith('b:')){const k=INV.bag[+sel.slice(2)];if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc} · ${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비</small><div class="acts"><button data-act="eq">착용</button></div>`}}
+  else if(false&&sel&&sel.startsWith('c:')){const c=CONS[sel.slice(2)];info=`<b>${c.name}</b> <em>보유 ${c.get()}개</em><br><small>${c.desc} · 단축키 ${c.key}</small><div class="acts"><button data-act="use">사용</button></div>`}
+  $('invInfo').innerHTML=info;showTip();
 }
+const shortN=n=>n.replace(/ 주문서$/,'').replace(' 물약','').replace('무기 강화 안전','무기 안전').replace('방어구 강화 안전','방어구 안전');
+/* item info popup next to the clicked inventory cell */
+var itTip=document.createElement('div');itTip.id='itTip';itTip.hidden=true;document.body.appendChild(itTip);
+function showTip(){if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsWith('c:'))){itTip.hidden=true;return}
+  const cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:`#invCons [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
+  let h='';if(sel.startsWith('b:')){const k=INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
+    const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);
+    const sb=it.set?`<br><span class="sx">세트 2개: ${Object.entries(SETS[it.set][2]).map(([a,v])=>BN[a](v)).join(', ')}<br>세트 3개: ${Object.entries(SETS[it.set][3]).map(([a,v])=>BN[a](v)).join(', ')}</span>`:'';
+    const cl=it.cls?` · ${CLS[it.cls].t} 전용`:'';
+    h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts"><button data-tip="eq">착용</button><button data-tip="x" class="poor">닫기</button></div>`}
+  else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">상점가 ${c.price} 금화</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>사용</button><button data-tip="x" class="poor">닫기</button></div>`}
+  itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
+  let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
+const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`};
+itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
+  if(t=='eq'&&sel&&sel.startsWith('b:')){equipFromBag(+sel.slice(2));sel=null}
+  else if(t=='use'&&sel&&sel.startsWith('c:')){const k=sel.slice(2);CONS[k].use();if(k=='tp'||k=='ret'){sel=null;closeUI()}}
+  else if(t=='x')sel=null;
+  if(uiOpen=='invOv')renderInv();else itTip.hidden=true});
 function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),sc=it&&it.set?setCount()[it.set]||0:0;e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b><small class="st">${stat(it,enhK(k)).split(' · ').filter(x=>!/세트$/.test(x)).join('<br>')}${it.set?`<br><em class="${sc>=2?'son':''}">${SETS[it.set].name} 세트 ${Math.min(3,sc)}/3${sc>=2?' 적용':''}</em>`:''}</small>`:'<i>비어 있음</i>'}`});
   $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(3,c[k])}/3`).join('')})();
@@ -990,8 +1011,8 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.b!=null){const s='b:'+b.dataset.b;if(sel==s){equipFromBag(+b.dataset.b);sel=null}else sel=s}
-  else if(b.dataset.c){const s='c:'+b.dataset.c;setWheel(b.dataset.c);if(sel==s){CONS[b.dataset.c].use();if(b.dataset.c=='tp'||b.dataset.c=='ret')closeUI()}else sel=s}
+  if(b.dataset.b!=null){const s='b:'+b.dataset.b;sel=sel==s&&e.detail<2?null:s;if(e.detail>=2){equipFromBag(+b.dataset.b);sel=null}}
+  else if(b.dataset.c){const s='c:'+b.dataset.c;setWheel(b.dataset.c);sel=sel==s&&e.detail<2?null:s;if(e.detail>=2){sel=null;CONS[b.dataset.c].use();if(b.dataset.c=='tp'||b.dataset.c=='ret')closeUI()}}
   else if(b.dataset.act=='eq'){equipFromBag(+sel.slice(2));sel=null}
   else if(b.dataset.act=='use'){const k=sel.slice(2);CONS[k].use();if(k=='tp'||k=='ret')closeUI()}
   if(uiOpen=='invOv')renderInv()});
@@ -1927,6 +1948,8 @@ function graded(X,Y,w,h,ox,oy,fn){const T0=ctx.getTransform(),k=T0.a;const cw=Ma
   const t=GTMP.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,cw+2,ch+2);t.drawImage(GOFF,0,0);t.globalCompositeOperation='destination-out';const sh=Math.max(1,k*.9);t.drawImage(GOFF,sh,sh);
   t.globalCompositeOperation='source-in';t.fillStyle='rgba(255,218,170,.7)';t.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-atop';g.drawImage(GTMP,0,0);g.globalCompositeOperation='source-over';
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GOFF,0,0,cw,ch,Math.round((T0.e+X*k)-ox*k),Math.round((T0.f+Y*k)-oy*k),cw,ch);ctx.restore()}
+/* overhead stack (bottom to top): head, name, HP bar, speech bubble */
+const pHpTop=Y=>Y-50-(P.warp?0:12.5/ZM+3);
 function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(255,255,250,${(warpFlash*.6).toFixed(3)})`;ctx.fillRect(0,0,W,H);warpFlash=Math.max(0,warpFlash-frameDt*3.2)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
@@ -1974,11 +1997,11 @@ function draw(){
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=22/z,lh=fs*1.25,pd=9/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
     if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>290/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
     /* the bubble sits right on top of the overhead HP bar */
-    const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=5/z,bot=Y-50-tip,x0=X-w/2,y0=bot-h;
+    const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=5/z,bot=pHpTop(Y)-tip,x0=X-w/2,y0=bot-h;
     ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,8/z);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(X-tip,bot-.3/z);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot-.3/z);ctx.fill();ctx.beginPath();ctx.moveTo(X-tip,bot);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot);ctx.stroke();
     ctx.fillStyle='#120a02';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
-  if(!P.dead){const[X,Y]=iso(P.x,P.y),top=Y-50,x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);if(!P.warp){const nm=P.nm||defName(),fz=12.5/ZM;ctx.font=`bold ${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';ctx.lineJoin='round';ctx.lineWidth=3/ZM;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(nm,X,top+7.5);ctx.fillStyle='#f4f0e2';ctx.fillText(nm,X,top+7.5);ctx.textBaseline='alphabetic'}}
+  if(!P.dead){const[X,Y]=iso(P.x,P.y),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);if(!P.warp){const nm=P.nm||defName(),fz=12.5/ZM;ctx.font=`bold ${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';ctx.lineJoin='round';ctx.lineWidth=3/ZM;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(nm,X,top+7.2);ctx.fillStyle='#f4f0e2';ctx.fillText(nm,X,top+7.2);ctx.textBaseline='alphabetic'}}
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34;ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;

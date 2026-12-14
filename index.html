@@ -470,17 +470,19 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 /* ---------- log & toast ---------- */
 function log(msg,col){const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;const L=$('log');L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();const D=$('dkLog');if(D){const near=D.scrollHeight-D.scrollTop-D.clientHeight<40;D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
 let toastT=0;function toast(t,big){const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
-function float(x,y,txt,col,big){floats.push({x,y,txt,col,big,t:0,ox:(R()-.5)*14})}
+function float(x,y,txt,col,big){if(typeof txt=='string'&&!/^[+-]?\d/.test(txt)&&floats.some(f=>f.txt===txt&&f.t<.5))return;floats.push({x,y,txt,col,big,t:0,ox:(R()-.5)*14})}
 
 /* ---------- combat ---------- */
 const proj=[];
 function faceTo(m){const dx=m.x-P.x,dy=m.y-P.y;P.fx=dx-dy;P.fy=(dx+dy)/2}
 function nearest(r){let b=null,bd=r;for(const m of mobs){if(m.dead)continue;const d=dist(P,m);if(d<=bd){bd=d;b=m}}return b}
 function setTarget(m){target=m}
+/* a chosen live target is never swapped for another monster: out of range means no shot */
+function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg)return target;float(P.x,P.y,'사거리 밖','#ddd');return false}return strict?null:nearest(rg)}
 function doAttack(){
   if(!started||P.dead||P.atkCd>0)return;
   const rg=rangeP(),kind=wKind();P.atkCd=atkCdP();
-  const m=(target&&!target.dead&&dist(P,target)<=rg)?target:nearest(rg);
+  const m0=pickT(rg,false);if(m0===false&&kind!='sword'){P.atkCd=0;return}const m=m0||null;
   if(kind=='sword'){P.swingT=.28;if(time-P.lastAtk>1.2)P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%3;P.lastAtk=time;if(m){faceTo(m);setTarget(m);hit(m,1)}return}
   P.shotT=.32;if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
@@ -501,10 +503,10 @@ function doSpin(free){
   const kind=wKind();
   if(kind=='bow'){if(P.mp<10){float(P.x,P.y,'MP 부족','#7fb6ff');return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
-    const rg=rangeP(),m=(target&&!target.dead&&dist(P,target)<=rg)?target:nearest(rg);if(!m){float(P.x,P.y,'대상 없음','#ddd');return}
+    const rg=rangeP(),m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'몬스터를 먼저 클릭','#ddd');return}
     P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9)}},k*110);return}
   if(kind=='staff'){if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-    const rg=rangeP(),m=(target&&!target.dead&&dist(P,target)<=rg)?target:nearest(rg);if(!m){float(P.x,P.y,'대상 없음','#ddd');return}
+    const rg=rangeP(),m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'몬스터를 먼저 클릭','#ddd');return}
     P.mp-=15;P.skCd=free?cdS:3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.7);return}
   if(P.mp<12){float(P.x,P.y,'MP 부족','#7fb6ff');return}
   P.mp-=12;P.skCd=free?cdS:3;P.spinT=.4;let n=0;SND.play('spin');
@@ -849,7 +851,7 @@ const SKSHOP={'sk:rain':{cls:'elf',lv:12,price:900},'sk:gale':{cls:'elf',lv:8,pr
 const knows=k=>!SKSHOP[k]||(P.learn.includes(k)&&SKSHOP[k].cls==P.cls);
 function doRain(free){if(!started||P.dead)return;if(!knows('sk:rain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-  const rg=rangeP()+.8,m=(target&&!target.dead&&dist(P,target)<=rg)?target:nearest(rg);if(!m){float(P.x,P.y,'대상 없음','#ddd');return}
+  const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'몬스터를 먼저 클릭','#ddd');return}
   P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;faceTo(m);setTarget(m);SND.play('bow');const cx=m.x,cy=m.y,RR=2.3;
   for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');for(let k=0;k<16;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;parts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:0,vy:0,z:70+R()*30,vz:-220,t:0,life:.42,col:'#e8dcb0',ln:1})}
     for(let k=0;k<20;k++)parts.push({x:cx+Math.cos(k/20*6.283)*RR,y:cy+Math.sin(k/20*6.283)*RR,vx:0,vy:0,z:2,t:0,life:.35,col:'#ffe08a'});
@@ -1805,13 +1807,13 @@ function draw(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   for(const m of mobs)drawLabel(m);
   for(const n of NPCS)drawNPCLabel(n);
-  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=10/z,lh=fs*1.25,pd=3/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`${fs}px "Gowun Dodum",sans-serif`;
-    if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>130/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
+  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=12/z,lh=fs*1.25,pd=3.5/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
+    if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>150/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
     /* the bubble sits right on top of the overhead HP bar */
     const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=3/z,bot=Y-50-tip,x0=X-w/2,y0=bot-h;
     ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,4/z);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(X-tip,bot-.3/z);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot-.3/z);ctx.fill();ctx.beginPath();ctx.moveTo(X-tip,bot);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot);ctx.stroke();
-    ctx.fillStyle='#2a1d0e';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
+    ctx.fillStyle='#120a02';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
   if(!P.dead){const[X,Y]=iso(P.x,P.y),top=Y-50,x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4)}
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34;ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}

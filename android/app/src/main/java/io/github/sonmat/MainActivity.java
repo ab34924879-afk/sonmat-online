@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -54,7 +55,11 @@ public class MainActivity extends Activity {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(HOME, OFFLINE, "text/html", "utf-8", null);
             }
         });
-        web.addJavascriptInterface(new Bridge(), "AndroidApp");
+        web.addJavascriptInterface(new Bridge(this), "AndroidApp");
+        // window.close()도 앱 종료로 처리
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onCloseWindow(WebView w) { closeApp(); }
+        });
         setContentView(web);
         hideBars();
         // 매번 최신 배포본: 앱 캐시를 비우고, CDN 캐시도 피하도록 주소에 실행 시각을 붙인다.
@@ -80,9 +85,18 @@ public class MainActivity extends Activity {
             + "document.dispatchEvent(new KeyboardEvent('keydown',o));document.dispatchEvent(new KeyboardEvent('keyup',o));})()", null);
     }
 
+    void closeApp() {
+        runOnUiThread(() -> {
+            try { web.stopLoading(); } catch (Exception ignored) { }
+            if (Build.VERSION.SDK_INT >= 21) finishAndRemoveTask(); else finish();
+        });
+    }
+
     /** 게임에서 window.AndroidApp.exit()로 앱을 완전히 닫는다. */
-    private class Bridge {
-        @JavascriptInterface public void exit() { runOnUiThread(() -> finishAndRemoveTask()); }
+    public static final class Bridge {
+        private final MainActivity a;
+        Bridge(MainActivity a) { this.a = a; }
+        @JavascriptInterface public void exit() { a.closeApp(); }
         @JavascriptInterface public boolean isApp() { return true; }
     }
 }

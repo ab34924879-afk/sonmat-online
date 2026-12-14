@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c2c3a">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}</style>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A playable browser prototype of an original 2.5D isometric (quarter-view) fantasy MMORPG. Pick a male or female squire knight and move smoothly in eight directions through a fenced beginner village with a smithy and a general store, then out into fields, forest and ruins to fight moss slimes, spiked boars and hooded wardens by hand. An inventory bag and a paper-doll equipment window hold ten gear slots: weapon, shield, helmet, armour, shirt, pants, gloves, boots and two rings, with one-handed and two-handed swords (a two-handed sword frees the shield slot). Players name their character, grow base attack with level, roll weapon damage ranges, raise weapons with enhancement scrolls, and at level 5 change class to knight, elf archer or mage, with slower mid-range bow shots and short-range spells. Beyond the starter fields lie an orc steppe with tents and totems (orcs, orc warriors, dwarves) and a cursed dark hunting ground with graves and dead trees (zombies, flaming skulls, skeletons, wraiths, dark warriors). Teleport and town-return scrolls, potions, a minimap and a hotbar, with original synthesised sound effects and village and field music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -198,6 +205,7 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
       <dt>M</dt><dd>배경음악 켜기/끄기 (미니맵 아래 버튼으로도 조절)</dd>
     </dl>
     <button class="go" id="goBtn">모험 시작</button>
+    <div class="codeRow" id="instRow" hidden><button id="instBtn">바탕화면에 앱 설치</button></div>
     <div class="codeRow"><button id="codeCopyS">저장 코드 복사</button><button id="codeLoadS">저장 코드 불러오기</button></div>
   </div>
 </div>
@@ -1541,6 +1549,9 @@ requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});
 $('goBtn').focus();
 }
+</script>
+<script>
+(()=>{if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));let ev=null;const row=document.getElementById("instRow"),b=document.getElementById("instBtn");addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!matchMedia("(display-mode: standalone)").matches)row.hidden=false});b.onclick=async e=>{e.stopPropagation();if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;row.hidden=true};addEventListener("appinstalled",()=>{row.hidden=true})})();
 </script>
 </body>
 </html>

@@ -595,6 +595,7 @@ const SND=(()=>{
     coin:()=>{tone(1318,.09,{type:'triangle',v:.2});tone(1976,.22,{type:'triangle',v:.18,t:now()+.07,wet:.3})},
     buy:()=>{for(let k=0;k<3;k++)tone([1046,1318,1568][k],.12,{type:'triangle',v:.16,t:now()+k*.05,wet:.2})},
     potion:()=>{for(let k=0;k<5;k++)tone(rnd(380,900),.06,{to:rnd(500,1200),v:.12,t:now()+k*.06});tone(180,.16,{to:120,v:.2,t:now()+.33})},
+    teleIn:()=>{[1568,1318,1046,784,659].forEach((f,k)=>tone(f,.35,{v:.11,t:now()+k*.045,wet:.7}));noise(.45,{f:6000,to:900,q:2,v:.07,a:.02});tone(110,.4,{v:.12,t:now()})},
     tele:()=>{[523,659,784,1046,1318,1568].forEach((f,k)=>tone(f,.3,{v:.12,t:now()+k*.05,wet:.6}));noise(.5,{f:1200,to:5000,q:3,v:.06,a:.1})},
     lvl:()=>{[523,659,784,1046].forEach((f,k)=>tone(f,k==3?.7:.18,{type:'triangle',v:.2,t:now()+k*.11,wet:.5}));[1318,1568].forEach(f=>tone(f,.8,{v:.08,t:now()+.33,wet:.6}))},
     enhOk:()=>{tone(2093,.5,{type:'triangle',v:.16,wet:.6});tone(1568,.35,{type:'triangle',v:.12,t:now()+.08,wet:.5});noise(.12,{ft:'highpass',f:5000,v:.12})},
@@ -759,7 +760,7 @@ function enhance(){if(!started||P.dead)return;if(P.enh<=0){log('무기 강화 �
   const e=enhK(k);if(e>=9){toast('이미 최대 강화(+9)입니다');return}P.enh--;
   if(R()<ENH_RATE[e]){INV.eq.w=baseK(k)+'+'+(e+1);SND.play('enhOk');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,'강화 성공! +'+(e+1),'#ffd23f',true);log(`${nameK(INV.eq.w)} 강화 성공! 데미지 +1`,'#ffd23f')}
   else{SND.play('enhFail');float(P.x,P.y,'강화 실패','#aab',true);log(`강화에 실패했습니다. 무기는 ${nameK(k)} 그대로예요.`,'#aab')}save();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
-const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv';const blockUI=()=>!!uiOpen&&!isFloatUI();
+const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp;
 function closeUI(){if(!uiOpen)return;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;cv.focus?.()}
 function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
@@ -937,7 +938,29 @@ function drawPreview(){const s=2;pv.width=160*s;pv.height=190*s;const save=ctx;c
   drawPlayer(80,168,{sc:2.3,fx:.6,fy:.55});ctx=save}
 /* scrolls */
 function scrollFx(x,y,col){for(let k=0;k<26;k++)parts.push({x,y,vx:Math.cos(k/26*6.28)*1.6,vy:Math.sin(k/26*6.28)*1.6,z:4,vz:70,t:0,life:.8,col})}
-function teleportTo(x,y,col){SND.play('tele');scrollFx(P.x,P.y,col);P.x=x;P.y=y;P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;scrollFx(x,y,col)}
+/* teleport: gather light -> lift and stretch into a pillar -> white flash -> drop in at the destination */
+const WOUT=.62,WIN=.55;let warpFlash=0;
+function teleportTo(x,y,col){if(P.warp)return;SND.play('tele');P.warp={t:0,x,y,col,moved:false};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;
+  for(let k=0;k<30;k++){const a=R()*6.283,r=1.2+R()*.8;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:-Math.cos(a)*r/.55,vy:-Math.sin(a)*r/.55,z:2+R()*30,t:0,life:.55,col:k%3?col:'#ffffff'})}}
+function tickWarp(dt){const w=P.warp;if(!w)return;w.t+=dt;P.vx=P.vy=0;P.mv=null;
+  if(w.t>=WOUT&&!w.moved){w.moved=true;for(let k=0;k<18;k++)parts.push({x:P.x+(R()-.5)*.3,y:P.y+(R()-.5)*.3,vx:0,vy:0,z:20+R()*60,vz:160+R()*120,t:0,life:.5,col:k%2?w.col:'#fff'});
+    P.x=w.x;P.y=w.y;camFX=null;warpFlash=1;SND.play('teleIn');
+    for(let k=0;k<32;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/32*6.283)*3.4,vy:Math.sin(k/32*6.283)*3.4,z:3,vz:30,t:0,life:.6,col:k%2?w.col:'#ffffff'})}
+  if(w.t>=WOUT+WIN){P.warp=null;P.mv=null}}
+function warpF(){const w=P.warp;if(!w)return 0;return w.t<WOUT?Math.pow(w.t/WOUT,1.6):1-Math.min(1,(w.t-WOUT)/WIN)}
+function drawWarpFx(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,k=out?w.t/WOUT:(w.t-WOUT)/WIN,a=out?Math.min(1,k*1.6):1-k;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  /* rune circle */
+  ctx.translate(X,Y);ctx.scale(1,.5);ctx.rotate(time*3*(out?1:-1));ctx.globalAlpha=a*.9;ctx.strokeStyle=w.col;ctx.lineWidth=2;const rr=out?26+k*6:34-k*10;
+  ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();ctx.beginPath();ctx.arc(0,0,rr*.7,0,6.283);ctx.stroke();
+  for(let i=0;i<6;i++){const q=i/6*6.283;ctx.beginPath();ctx.moveTo(Math.cos(q)*rr*.7,Math.sin(q)*rr*.7);ctx.lineTo(Math.cos(q+2.094)*rr*.7,Math.sin(q+2.094)*rr*.7);ctx.stroke()}
+  ctx.setTransform(ctx.getTransform().a/ctx.getTransform().a*1,0,0,1,0,0);ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';
+  /* light pillar */
+  const pw=(out?10+k*18:28-k*20),ph=240,gl=ctx.createLinearGradient(0,Y-ph,0,Y);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.6,w.col);gl.addColorStop(1,'#ffffff');
+  ctx.globalAlpha=a*.75;ctx.fillStyle=gl;ctx.beginPath();ctx.ellipse(X,Y-ph/2,pw/2,ph/2,0,0,6.283);ctx.fill();
+  ctx.globalAlpha=a*.55;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(X,Y-ph/2+20,pw/7,ph/2-20,0,0,6.283);ctx.fill();
+  const g2=ctx.createRadialGradient(X,Y-30,0,X,Y-30,70);g2.addColorStop(0,'rgba(255,255,255,.9)');g2.addColorStop(.35,w.col);g2.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a*.55;ctx.fillStyle=g2;ctx.fillRect(X-70,Y-100,140,140);
+  ctx.restore()}
 function useTeleport(){if(!started||P.dead)return;if(P.tp<=0){log('순간이동 주문서가 없습니다.','#c9a');return}
   let p=null;for(let k=0;k<400&&!p;k++){const x=2.5+Math.floor(R()*(N-4)),y=2.5+Math.floor(R()*(N-4));if(Math.hypot(x-C,y-C)>VR+3&&free(x,y,.3,true)&&(P.lv>=8||(x<62&&y<62))&&(P.lv>=13||!(y>=64&&x<62)))p={x,y}}
   if(!p)return;P.tp--;teleportTo(p.x,p.y,'#b78cff');log('순간이동 주문서를 읽었습니다.','#c9b0ff');save()}
@@ -978,7 +1001,7 @@ function update(dt){
     const k=c=>keys.has(c)?1:0;
     let sx=k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft')+joy.x, sy=k('KeyS')+k('ArrowDown')-k('KeyW')-k('ArrowUp')+joy.y;
     let dx=0,dy=0;
-    tickBuffs(dt);
+    tickBuffs(dt);tickWarp(dt);
     const manual=!blockUI()&&Math.abs(sx)+Math.abs(sy)>.05;
     if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP()-.05;if(manual){if(inR&&P.atkCd<=0)doAttack()}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}
@@ -1790,7 +1813,7 @@ function graded(X,Y,w,h,ox,oy,fn){const T0=ctx.getTransform(),k=T0.a;const cw=Ma
   const t=GTMP.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,cw+2,ch+2);t.drawImage(GOFF,0,0);t.globalCompositeOperation='destination-out';const sh=Math.max(1,k*.9);t.drawImage(GOFF,sh,sh);
   t.globalCompositeOperation='source-in';t.fillStyle='rgba(255,218,170,.7)';t.fillRect(0,0,cw,ch);g.globalCompositeOperation='source-atop';g.drawImage(GTMP,0,0);g.globalCompositeOperation='source-over';
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(GOFF,0,0,cw,ch,Math.round((T0.e+X*k)-ox*k),Math.round((T0.f+Y*k)-oy*k),cw,ch);ctx.restore()}
-function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}}
+function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(255,255,250,${(warpFlash*.6).toFixed(3)})`;ctx.fillRect(0,0,W,H);warpFlash=Math.max(0,warpFlash-frameDt*3.2)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY}
@@ -1815,7 +1838,7 @@ function draw(){
       if((it.o==1||it.o==3||it.o==18||it.o==20)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,150,130,75,110,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);graded(X,Y,120,110,60,92,(x,y)=>drawPlayer(x,y))}
+    else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,150,130,75,110,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();if(f<=0)graded(X,Y,120,110,60,92,(x,y)=>drawPlayer(x,y));else if(f<.98){const lift=f*(P.warp.t<WOUT?34:60);ctx.save();ctx.globalAlpha=1-f;ctx.translate(X,Y-lift);ctx.scale(1-.75*f,1+.9*f);try{drawPlayer(0,0)}finally{ctx.restore()}}drawWarpFx(X,Y)}
     else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
   // cloud shadows drifting over the land
@@ -1834,11 +1857,11 @@ function draw(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   for(const m of mobs)drawLabel(m);
   for(const n of NPCS)drawNPCLabel(n);
-  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=14.5/z,lh=fs*1.3,pd=6/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
-    if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>200/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
+  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=22/z,lh=fs*1.25,pd=9/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
+    if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>290/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
     /* the bubble sits right on top of the overhead HP bar */
-    const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=4/z,bot=Y-50-tip,x0=X-w/2,y0=bot-h;
-    ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,6/z);ctx.fill();ctx.stroke();
+    const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=5/z,bot=Y-50-tip,x0=X-w/2,y0=bot-h;
+    ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,8/z);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(X-tip,bot-.3/z);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot-.3/z);ctx.fill();ctx.beginPath();ctx.moveTo(X-tip,bot);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot);ctx.stroke();
     ctx.fillStyle='#120a02';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
   if(!P.dead){const[X,Y]=iso(P.x,P.y),top=Y-50,x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4)}

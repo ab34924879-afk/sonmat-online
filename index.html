@@ -69,6 +69,8 @@ body.touch #hot .more{display:none}
 #enSlots{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 4px}#enSlots .es{position:relative;width:74px;height:74px;border-radius:10px;border:2px dashed #f0c35a55;background:#0009;display:grid;place-items:center;cursor:pointer;color:#cfc4ad;font:inherit;font-size:11px;padding:4px}#enSlots .es.on{border-style:solid;border-color:var(--gold);background:#2a2410}#enSlots .es.safe.on{border-color:#7fc4ff;background:#102030}#enSlots .es svg{width:44px;height:44px}#enSlots .es b{position:absolute;left:0;right:0;bottom:-17px;font-weight:400;font-size:11px;color:#b9ae98;white-space:nowrap}#enSlots .es i.n{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:11px;color:#fff;text-shadow:0 0 3px #000}#enSlots .pl{color:#f0c35a;font-size:18px}#enSlots .es .en{position:absolute;right:5px;top:3px;font-style:normal;font-size:12px;color:#ffd36a;text-shadow:0 0 3px #000}
 #enRate{margin-top:22px;font-size:13px;text-align:center;line-height:1.5}#enRate .bad{color:#ff8a7a}#enRate .ok{color:#9fd48a}#enRate .sf{color:#9fd0ff}#enGo{display:block;margin:8px auto 2px;font:inherit;font-size:16px;padding:8px 40px;border-radius:999px;border:0;background:var(--gold);color:#2a1d05;cursor:pointer}#enGo:disabled{background:#4a443a;color:#9a917e;cursor:default}
 #enPick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}#enPick .cell.eqd::after{content:'착용';position:absolute;left:3px;bottom:2px;font-size:9px;color:#9fd48a}
+#eqOv{background:none;pointer-events:none;align-items:flex-start;justify-content:center;padding-top:calc(16px + env(safe-area-inset-top))}#eqOv .pnl{pointer-events:auto;margin:0;max-height:calc(100% - 8px)}
+.ov .pnl .ph{cursor:move;touch-action:none}.ov .pnl.drg{box-shadow:0 0 0 1px var(--gold),0 20px 60px #000c}
 #invOv{background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px 8px}
 #invOv .pnl{pointer-events:auto;margin:0;width:min(380px,48vw);padding:10px 12px}#invOv .cell{touch-action:none}
 #invOv #invCons,#invOv #invGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
@@ -117,7 +119,7 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 .cell span{position:absolute;right:4px;bottom:2px;font-size:12px}.cell kbd{position:absolute;left:4px;top:2px;font:11px 'Gowun Dodum',sans-serif;color:var(--gold)}
 #doll{display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-template-areas:"w h sh" "s pv a" "g pv p" "r1 b r2" "n . e";gap:6px;margin-top:8px}
 #doll .slot{position:relative;min-height:74px;padding:6px;cursor:pointer;text-align:center;font-size:12px}#doll .slot.on{border-color:var(--gold);background:#3a3010}
-#doll .slot svg{width:30px;height:30px}#doll .slot b{font-weight:400;font-size:12px}#doll .slot i{font-style:normal;color:#8a826e;font-size:12px}
+#doll .slot svg{width:30px;height:30px}#doll .slot b{font-weight:400;font-size:12px}#doll .slot i{font-style:normal;color:#8a826e;font-size:12px}#doll .slot .st{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:#9fd48a}#doll .slot .st em{font-style:normal;color:#9a917e}#doll .slot .st em.son{color:#e8c0ff}
 #pv{width:100%;height:auto;aspect-ratio:160/190;border-radius:10px;border:1px solid #f0c35a30}
 .pnl{width:min(520px,100%);max-height:100%;overflow:auto;background:linear-gradient(#1f2a25,#141b18);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 20px 60px #000c}
 .ph{display:flex;align-items:center;gap:10px}.ph h3{margin:0;font:700 22px 'Gowun Batang',serif;color:var(--gold);flex:1}.ph span{font-size:14px;color:#f0c35a}
@@ -695,7 +697,7 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.id=='chatIn'){if(c=='Escape'){e.preventDefault();e.target.value='';e.target.blur();cv.focus?.()}return}
   if(e.target&&(e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA')){if(e.target.tagName=='TEXTAREA')return;if(c=='Enter'&&!started){e.preventDefault();begin()}return}
   if(!started){if(c=='Enter'||c=='Space'){e.preventDefault();begin()}return}
-  if(uiOpen&&isFloatUI()&&(c=='Escape'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyK'&&uiOpen=='skOv'))){e.preventDefault();closeUI();return}
+  if(uiOpen&&isFloatUI()&&(c=='Escape'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyK'&&uiOpen=='skOv')||(c=='KeyC'&&uiOpen=='eqOv'))){e.preventDefault();closeUI();return}
   if(uiOpen&&!isFloatUI()){if(c=='Tab')e.preventDefault();if(c=='Escape'||c=='KeyF'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyC'&&uiOpen=='eqOv')){e.preventDefault();closeUI()}else if(c=='KeyI'||c=='Tab'){openInv()}else if(c=='KeyC'){openEq()}else if(c=='KeyV'&&uiOpen=='clsOv')closeUI();else if(c=='KeyK'){uiOpen=='skOv'?closeUI():openSk()}return}
   if((c=='Enter'||c=='NumpadEnter')&&document.body.classList.contains('dock')){e.preventDefault();keys.clear();$('chatIn').focus();return}
   if(['Space','Tab',...MOVEK].includes(c))e.preventDefault();
@@ -808,7 +810,15 @@ $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data
   else if(b.dataset.es=='sc'){if(!enRefKey(EN.ref))toast('먼저 강화할 장비를 고르세요');else{EN.scroll=!EN.scroll;if(EN.scroll&&CONS[enhType(enRefKey(EN.ref))=='a'?'aenh':'enh'].get()<=0)toast('강화 주문서가 없어요')}}
   else if(b.dataset.es=='sf'){const k=enRefKey(EN.ref);if(!k)toast('먼저 강화할 장비를 고르세요');else{const sf=enhType(k)=='a'?'asafe':'wsafe';if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요 (약초상에서 구입)');else EN.safe=!EN.safe}}
   renderEnh()});
-$('enGo').onclick=()=>enhance();$('enX').onclick=closeUI;
+$('enGo').onclick=()=>enhance();
+/* floating windows (equipment, bag, skills, enhance) can be dragged by their title bar; the offset is remembered */
+{const WK='ashen-frontier-win';let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
+  const put=(pn,id)=>{const o=WP[id];pn.style.transform=o?`translate(${o.x}px,${o.y}px)`:''};
+  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');put(pn,id);let d=null;
+    ph.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input'))return;e.preventDefault();const o=WP[id]||{x:0,y:0},r=pn.getBoundingClientRect();d={sx:e.clientX,sy:e.clientY,ox:o.x,oy:o.y,r,id:e.pointerId};pn.classList.add('drg');ph.setPointerCapture(e.pointerId)});
+    ph.addEventListener('pointermove',e=>{if(!d||e.pointerId!=d.id)return;let dx=e.clientX-d.sx,dy=e.clientY-d.sy;dx=Math.max(-d.r.left,Math.min(innerWidth-d.r.right,dx));dy=Math.max(-d.r.top,Math.min(innerHeight-40-d.r.top,dy));WP[id]={x:d.ox+dx,y:d.oy+dy};put(pn,id)});
+    const up=e=>{if(!d||e.pointerId!=d.id)return;d=null;pn.classList.remove('drg');try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};ph.addEventListener('pointerup',up);ph.addEventListener('pointercancel',up);
+    ph.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete WP[id];put(pn,id);try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}})}}$('enX').onclick=closeUI;
 function enhance(){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){toast('강화할 장비를 고르세요');return}const t=enhType(k),e=enhK(k),sk=t=='a'?'aenh':'enh',sf=t=='a'?'asafe':'wsafe';
   if(e>=9){toast('이미 최대 강화(+9)입니다');return}if(!EN.scroll||CONS[sk].get()<=0){toast(CONS[sk].name+'를 넣어 주세요');return}
   CONS[sk].add(-1);const useSafe=EN.safe&&e>=3&&CONS[sf].get()>0;if(useSafe)CONS[sf].add(-1);const what=t=='a'?'AC -1':'데미지 +1';
@@ -817,7 +827,7 @@ function enhance(){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){to
   else{SND.play('enhFail');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);log(`강화 실패! ${nameK(k)}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
   save();renderEnh();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
-const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp;
+const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp;
 function closeUI(){if(!uiOpen)return;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;cv.focus?.()}
 function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
@@ -869,7 +879,7 @@ function renderInv(){
   $('invInfo').innerHTML=info;
 }
 function renderEq(){
-  $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b>`:'<i>비어 있음</i>'}`});
+  $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),sc=it&&it.set?setCount()[it.set]||0:0;e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b><small class="st">${stat(it,enhK(k)).split(' · ').filter(x=>!/세트$/.test(x)).join('<br>')}${it.set?`<br><em class="${sc>=2?'son':''}">${SETS[it.set].name} 세트 ${Math.min(3,sc)}/3${sc>=2?' 적용':''}</em>`:''}</small>`:'<i>비어 있음</i>'}`});
   $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(3,c[k])}/3`).join('')})();
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];

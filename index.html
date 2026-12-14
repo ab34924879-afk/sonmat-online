@@ -38,7 +38,7 @@ body{display:grid;place-items:center}
 #mapwrap{position:absolute;right:10px;top:10px;z-index:1}#mapbox{position:relative;padding:6px 6px 4px;zoom:calc(var(--mz,1)*var(--ms,1));background:rgba(14,18,16,calc(.8*var(--mo,1)));border-color:rgba(240,195,90,calc(.35*var(--mo,1)))}#mm{opacity:var(--mo,1)}
 #mmCtl{display:none}body:not(.touch) #mmCtl{display:flex;align-items:center;gap:3px;margin:-2px 0 4px;opacity:.35;transition:opacity .2s}body:not(.touch) #mapwrap:hover #mmCtl,#mmCtl:focus-within{opacity:1}
 #mmCtl button{font:inherit;font-size:12px;line-height:1;width:20px;height:18px;padding:0;border-radius:4px;border:1px solid var(--line);background:#0008;color:var(--ink);cursor:pointer}#mmGrip{cursor:move;color:var(--gold);font-size:13px;padding:0 3px;user-select:none;touch-action:none}#mmOp{flex:1;min-width:0;width:60px;height:12px;accent-color:#f0c35a}#mapbox.drag{cursor:move;outline:1px dashed var(--gold)}
-#mm{display:block;width:150px;height:80px}
+#mm{display:block;width:150px;height:80px}body.dock #gold{display:none}
 #zone{text-align:center;font-size:13px;color:var(--gold);margin-top:2px}
 #gold{text-align:center;font-size:13px;margin-top:2px}
 #sndRow{display:flex;gap:4px;margin-top:4px}#sndRow button{flex:1;font:inherit;font-size:11px;padding:3px 2px;border-radius:6px;border:1px solid var(--line);background:#0006;color:var(--ink);cursor:pointer;white-space:nowrap}#sndRow button.off{color:#8a8478;text-decoration:line-through}

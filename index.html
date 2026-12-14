@@ -722,7 +722,10 @@ addEventListener('pointerdown',()=>{if(fsWant&&!fsEl()&&!fsBlocked){fsWant=false
 const keys=new Set(),joy={x:0,y:0};
 const MOVEK=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
-  const c=e.code;if(started&&/^F([1-9]|1[0-2])$/.test(c))e.preventDefault();
+  const c=e.code;
+  /* browser shortcuts (Ctrl/Alt/Cmd + key, e.g. Ctrl+Shift+R, Ctrl+F5) never trigger game actions */
+  if(e.ctrlKey||e.altKey||e.metaKey){keys.clear();return}
+  if(started&&/^F([1-9]|1[0-2])$/.test(c))e.preventDefault();
   if(e.target&&e.target.id=='chatIn'){if(c=='Escape'){e.preventDefault();e.target.value='';e.target.blur();cv.focus?.()}return}
   if(e.target&&(e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA')){if(e.target.tagName=='TEXTAREA')return;if(c=='Enter'&&!started){e.preventDefault();begin()}return}
   if(!started){if(c=='Enter'||c=='Space'){e.preventDefault();begin()}return}

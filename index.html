@@ -58,7 +58,8 @@ body:not(.touch) #hot button{width:50px;height:50px;font-size:10px;gap:0}body:no
 body:not(.touch) #hot .atk{grid-row:1/3;grid-column:1;height:104px}body:not(.touch) #hot #bSpin{grid-row:2;grid-column:2}body:not(.touch) #hot .num{grid-row:2}body:not(.touch) #hot .fk{grid-row:1}
 body:not(.touch) #hot .ek{grid-row:2}body:not(.touch) #hot #bInv{grid-row:2;grid-column:16}body:not(.touch) #hot #bSk{grid-row:1;grid-column:17}body:not(.touch) #hot #bEq{grid-row:2;grid-column:17}
 body:not(.touch) #hot .hs .hl{font-size:9.5px}
-body:not(.touch) #log{bottom:128px}
+body:not(.touch) #hot{left:auto;right:calc(10px + env(safe-area-inset-right));bottom:10px;transform:none}
+body:not(.touch) #log{bottom:10px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#0b120f99;border:1px solid var(--line);border-radius:10px;padding:6px 8px;box-sizing:border-box}body:not(.touch) #log div{background:none;padding:0 2px;margin-top:2px}body:not(.touch) #log{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}body:not(.touch) #tag{display:none}
 body.touch #hot .more{display:none}
 #dragGhost{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:8px;border:1px solid var(--gold);background:#1d2723e6;display:grid;place-items:center;pointer-events:none;z-index:50;transform:translate(-50%,-50%)}#dragGhost svg{width:34px;height:34px}
 #skOv{background:none;pointer-events:none;justify-content:flex-end;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px 8px}#skOv .pnl{pointer-events:auto;margin:0;width:min(380px,48vw);padding:10px 12px}.skr{cursor:grab;touch-action:none}.skr .ic svg{width:34px;height:34px}
@@ -143,8 +144,39 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
 #me .eq{margin-top:5px;gap:4px;font-size:10.5px}#me .eq div{padding:2px 4px}#me .eq svg{width:12px;height:12px}#clsBtn{font-size:11px;padding:3px;margin-top:4px}
 #mapbox{padding:4px 4px 3px}#mm{width:116px;height:62px}#zone,#gold{font-size:11px;margin-top:1px}#sndRow{margin-top:3px;gap:3px}#sndRow button{font-size:10px;padding:2px 1px}
 @media (orientation:portrait) and (max-width:600px){#top{width:min(160px,44%)}#me{padding:4px 6px}#me .nm{font-size:11px}#me .bar{height:11px}#me .bar span{font-size:9.5px;line-height:11px}#me .eq{font-size:9.5px}#mm{width:92px;height:49px}#zone,#gold{font-size:10px}#sndRow button{font-size:9px}}
-@media (pointer:fine) and (min-width:1100px) and (min-height:680px){body:not(.touch) #top,body:not(.touch) #mapbox,body:not(.touch) #log{zoom:1.3}body:not(.touch) #hot{zoom:1.25}body:not(.touch) #toast{zoom:1.2}}
-@media (pointer:fine) and (min-width:1600px) and (min-height:900px){body:not(.touch) #top,body:not(.touch) #mapbox,body:not(.touch) #log{zoom:1.55}body:not(.touch) #hot{zoom:1.45}}
+@media (pointer:fine) and (min-width:1100px) and (min-height:680px){body:not(.touch) #top,body:not(.touch) #mapbox{zoom:1.3}body:not(.touch) #hot{zoom:1.1}body:not(.touch) #log{font-size:14px}body:not(.touch) #toast{zoom:1.2}}
+@media (pointer:fine) and (min-width:1600px) and (min-height:900px){body:not(.touch) #top,body:not(.touch) #mapbox{zoom:1.55}body:not(.touch) #hot{zoom:1.3}body:not(.touch) #log{font-size:15.5px}}
+#dock{display:none}body.dock #log,body.dock #me{display:none}
+body.dock #dock{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;font-size:12px}
+#dkFrame{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:196px minmax(0,1fr) auto;gap:10px;padding:10px 12px calc(9px + env(safe-area-inset-bottom));border-radius:10px 10px 0 0;
+ background:repeating-linear-gradient(35deg,#ffffff06 0 2px,transparent 2px 6px),repeating-linear-gradient(-55deg,#00000014 0 1px,transparent 1px 4px),linear-gradient(#3b352d,#24201b 10px,#1b1814 60%,#12100e);
+ box-shadow:inset 0 1px 0 #b08a50,inset 0 2px 0 #000,inset 0 3px 0 #5e4a30,inset 1px 0 0 #5e4a30,inset -1px 0 0 #5e4a30,0 -6px 20px #000b;border:1px solid #000;border-bottom:0}
+.dkIn,#dkLog,.dkLv,.dkRow,.dkNm{background:#0d0c0b;border:1px solid #000;box-shadow:inset 0 0 0 1px #4b3a24,inset 0 2px 6px #000c;border-radius:3px}
+#dkL{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dkNm{padding:3px 8px;color:var(--gold);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.dkLv{display:flex;justify-content:space-between;align-items:baseline;padding:3px 8px}.dkLv b{color:#f3d98a}.dkLv span{color:#e8dcc0;font-variant-numeric:tabular-nums}
+.dkXpBar{height:6px;background:#000;border:1px solid #3a2c1a;border-radius:2px;overflow:hidden;margin-top:-2px}.dkXpBar i{display:block;height:100%;background:linear-gradient(#ffe48a,#c98a1c);transition:width .2s}
+.dkSt{display:grid;grid-template-columns:1fr 1fr;gap:4px}.dkRow{display:flex;align-items:center;gap:4px;padding:2px 5px;min-width:0}.dkRow svg{width:15px;height:15px;flex:none}.dkRow b{font-weight:400;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe4c8;font-variant-numeric:tabular-nums}
+#dkL #clsBtn{font:inherit;font-size:12px;padding:3px;border-radius:4px;border:1px solid var(--gold);background:#3a2c10;color:var(--gold);cursor:pointer}
+#dkC{display:flex;flex-direction:column;gap:6px;min-width:0}
+#dkTop{display:flex;align-items:center;margin-top:-26px}
+.dbar{flex:1;height:20px;position:relative;background:#0a0807;border:1px solid #000;box-shadow:inset 0 0 0 1px #6d5230,0 0 0 1px #2a2016;border-radius:3px;overflow:hidden}
+.dbar i{position:absolute;left:0;top:0;bottom:0;transition:width .15s}.dbar i::after{content:"";position:absolute;left:0;right:0;top:1px;height:35%;background:#ffffff2a}
+.dbar.hp i{background:linear-gradient(#e8604e,#a8231a 55%,#6a0f0a)}.dbar.mp i{background:linear-gradient(#86a8ff,#2e4cbc 55%,#182866)}
+.dbar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:18px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;letter-spacing:.3px}
+#dkCrest{width:64px;height:52px;flex:none;margin:0 -6px;position:relative;z-index:1;filter:drop-shadow(0 2px 3px #000)}#dkCrest svg{width:100%;height:100%}
+#dkLog{flex:none;height:126px;overflow-y:auto;padding:4px 10px;font-size:13px;line-height:1.5;color:#e9e0cc;scrollbar-width:thin;scrollbar-color:#8a6a3a #0c0b0a;overscroll-behavior:contain}
+#dkLog div{text-shadow:0 1px 1px #000}
+#dkR{display:flex;flex-direction:column;gap:3px}
+#dkTabs{display:flex;gap:3px}#dkTabs button{flex:1;font:inherit;font-size:11px;height:20px;padding:0;border-radius:3px 3px 0 0;border:1px solid #000;box-shadow:inset 0 0 0 1px #4b3a24;background:#1a1714;color:#a99c80;cursor:pointer}#dkTabs button.on{background:linear-gradient(#5a4528,#2e2416);color:#f3d98a;box-shadow:inset 0 0 0 1px #a8854a}
+body.dock #hot{position:static;transform:none;zoom:1;display:grid;grid-template-columns:repeat(7,44px);grid-auto-rows:44px;gap:3px;padding:0;background:none;border:0;border-radius:0}
+body.dock #hot button{width:44px;height:44px;border-radius:4px;border:1px solid #000;background:linear-gradient(#28231d,#151210);box-shadow:inset 0 0 0 1px #57452e,inset 0 2px 4px #0008;font-size:9.5px}
+body.dock #hot button:hover{box-shadow:inset 0 0 0 1px #c9a25a}body.dock #hot .hs.empty{opacity:.7;border-style:solid}
+body.dock #hot .hs{grid-row:auto;grid-column:auto}body.dock #hot[data-pg=n] .fk,body.dock #hot[data-pg=f] .num,body.dock #hot[data-pg=f] .ek{display:none}
+body.dock #hot .atk,body.dock #hot #bSpin,body.dock #hot #bInv,body.dock #hot #bSk,body.dock #hot #bEq{grid-row:3;grid-column:auto;height:44px;width:auto}body.dock #hot .atk{grid-column:span 3;flex-direction:row;gap:4px;font-size:12px;background:linear-gradient(#5a2a1c,#2a120c)}
+body.dock #hot svg{width:20px;height:20px}body.dock #hot #skN{font-size:9px;white-space:nowrap;letter-spacing:-.5px}.dkWh{grid-column:1/3;color:#bfe2ff}.dkWh b{color:#f3d98a!important}#skL .skr.wh{outline:2px solid var(--gold)}#skL .whb{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--gold);color:#2a1d05;font-size:11px;font-style:normal}body.dock #hot kbd{font-size:9px;left:3px;top:1px}body.dock #hot .n{font-size:9.5px}
+@media (pointer:fine) and (min-width:1600px) and (min-height:900px){body.dock #dock{zoom:1.25}}
+@media (max-width:900px){#dkFrame{grid-template-columns:minmax(0,1fr) auto}#dkL{display:none}}
 @media (prefers-reduced-motion:reduce){#log div{animation:none}.bar i{transition:none}}
 </style>
 </head>
@@ -171,6 +203,13 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
 
 <div id="log"></div>
 <div id="toast"></div>
+<div id="dock" aria-label="인터페이스"><div id="dkFrame">
+ <div id="dkL"><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
+  <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="마우스 휠에 등록된 스킬 (스킬창에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠<b id="dkWh"></b></div></div>
+ </div>
+ <div id="dkC"><div id="dkTop"><div class="dbar hp"><i id="dkHp"></i><span id="dkHpt"></span></div><div id="dkCrest"><svg viewBox="0 0 60 48" aria-hidden="true"><defs><linearGradient id="dkg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c07a"/><stop offset=".5" stop-color="#8a6534"/><stop offset="1" stop-color="#3a2812"/></linearGradient><radialGradient id="dkg2" cx=".5" cy=".65" r=".6"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#ff9a2e"/><stop offset="1" stop-color="#7a1c08"/></radialGradient></defs><path d="M1 27L15 17l3 8z" fill="url(#dkg1)" stroke="#120c06"/><path d="M59 27L45 17l-3 8z" fill="url(#dkg1)" stroke="#120c06"/><path d="M30 2l17 9.5v21L30 46 13 32.5v-21z" fill="url(#dkg1)" stroke="#120c06" stroke-width="1.5"/><path d="M30 7.5l12.5 7v16L30 40.5l-12.5-10v-16z" fill="#1a120b" stroke="#5a4020"/><path d="M30 12c5 7 8.5 11 5.5 18.5-2 4.5-9 4.5-11 0C21.5 24 26.5 19.5 30 12z" fill="url(#dkg2)"/><path d="M30 21.5c2 3.5 3.2 6 1.2 9-1 1.3-2.4.8-2.8-.4-.6-2.4.4-5.2 1.6-8.6z" fill="#fff3c4"/><circle cx="30" cy="5.2" r="1.3" fill="#f3d98a"/></svg></div><div class="dbar mp"><i id="dkMp"></i><span id="dkMpt"></span></div></div><div id="dkLog" tabindex="0" aria-label="메시지 창"></div></div>
+ <div id="dkR"><div id="dkTabs"><button data-pg="n" title="숫자키 1~0 · E R T">1~0 · ERT</button><button data-pg="f" title="F1~F12">F1~F12</button></div></div>
+</div></div>
 
 <div class="card" id="hot">
   <button class="atk" id="bAtk" aria-label="공격"><kbd>Space</kbd><svg viewBox="0 0 32 32"><path d="M26 4l2 2-13 13-3-3z" fill="#e6edf2"/><path d="M9 17l6 6-2 2-6-6z" fill="#c9a227"/><path d="M8 22l2 2-5 5-2-2z" fill="#6b4a2b"/></svg>공격</button>
@@ -242,7 +281,7 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
       <dt>C</dt><dd>장비 창</dd>
       <dt>Tab (또는 I)</dt><dd>가방 열기/닫기</dd>
       <dt>X</dt><dd>가까운 대상 바꾸기</dd>
-      <dt>마우스 휠 / + −</dt><dd>PC에서 화면 확대·축소</dd>
+      <dt>Ctrl + 휠 / + −</dt><dd>PC에서 화면 확대·축소</dd><dt>마우스 휠</dt><dd>스킬창에서 고른 스킬 연속 사용 (MP 소모)</dd>
       <dt>M</dt><dd>배경음악 켜기/끄기 (미니맵 아래 버튼으로도 조절)</dd>
     </dl>
     <button class="go" id="goBtn">모험 시작</button>
@@ -422,7 +461,7 @@ const floats=[],drops=[],parts=[];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
 /* ---------- log & toast ---------- */
-function log(msg,col){const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;const L=$('log');L.appendChild(d);while(L.children.length>7)L.firstChild.remove()}
+function log(msg,col){const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;const L=$('log');L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();const D=$('dkLog');if(D){const near=D.scrollHeight-D.scrollTop-D.clientHeight<40;D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
 let toastT=0;function toast(t,big){const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 function float(x,y,txt,col,big){floats.push({x,y,txt,col,big,t:0,ox:(R()-.5)*14})}
 
@@ -449,19 +488,19 @@ function stepProj(dt){for(let i=proj.length-1;i>=0;i--){const q=proj[i];q.t+=dt;
   if(q.k!='arrow'&&R()<.7)parts.push({x:q.x,y:q.y,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:22,t:0,life:.3,col:q.k=='fire'?'#ffb347':'#9fd8ff'});
   if(hitM){if(q.k=='fire'){SND.play('boom');for(const m of mobs)if(!m.dead&&dist(m,hitM)<1.6)hit(m,q.mult);for(let k=0;k<22;k++)parts.push({x:hitM.x,y:hitM.y,vx:Math.cos(k/22*6.28)*2.6,vy:Math.sin(k/22*6.28)*2.6,z:14,vz:40,t:0,life:.5,col:k%2?'#ff7a2a':'#ffd36a'})}else hit(hitM,q.mult);proj.splice(i,1)}
   else if(q.t>q.life)proj.splice(i,1)}}
-function doSpin(){
+function doSpin(free){
   if(!started||P.dead)return;
-  if(P.skCd>0)return;
+  if(P.skCd>0&&!free)return;const cdS=P.skCd;
   const kind=wKind();
   if(kind=='bow'){if(P.mp<10){float(P.x,P.y,'MP 부족','#7fb6ff');return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=(target&&!target.dead&&dist(P,target)<=rg)?target:nearest(rg);if(!m){float(P.x,P.y,'대상 없음','#ddd');return}
-    P.mp-=10;P.skCd=3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9)}},k*110);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9)}},k*110);return}
   if(kind=='staff'){if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
     const rg=rangeP(),m=(target&&!target.dead&&dist(P,target)<=rg)?target:nearest(rg);if(!m){float(P.x,P.y,'대상 없음','#ddd');return}
-    P.mp-=15;P.skCd=3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.7);return}
+    P.mp-=15;P.skCd=free?cdS:3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.7);return}
   if(P.mp<12){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-  P.mp-=12;P.skCd=3;P.spinT=.4;let n=0;SND.play('spin');
+  P.mp-=12;P.skCd=free?cdS:3;P.spinT=.4;let n=0;SND.play('spin');
   for(const m of mobs)if(!m.dead&&dist(P,m)<1.9){hit(m,1.25);n++}
   for(let k=0;k<14;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/14*6.28)*3,vy:Math.sin(k/14*6.28)*3,z:20,t:0,life:.4,col:'#9fe0ff'});
 }
@@ -636,7 +675,9 @@ addEventListener('blur',()=>keys.clear());
 const ZKEY='ashen-frontier-zoom';let UZ=1;try{UZ=Math.max(.8,Math.min(1.6,+localStorage.getItem(ZKEY)||1))}catch(e){}
 let ZM=1;function calcZoom(){const pc=!document.body.classList.contains('touch');const auto=pc?Math.max(1,Math.min(2.2,Math.min(W/900,H/520))):1;ZM=auto*(pc?UZ:1)}
 function setUZ(v){UZ=Math.max(.8,Math.min(1.6,v));try{localStorage.setItem(ZKEY,UZ)}catch(e){}toast('화면 확대 '+Math.round(UZ*100)+'%')}
-cv.addEventListener('wheel',e=>{if(document.body.classList.contains('touch'))return;e.preventDefault();setUZ(UZ*(e.deltaY>0?.93:1.075))},{passive:false});
+/* Ctrl + wheel zooms the game (the browser's own page zoom is blocked); plain wheel over the field casts the wheel skill */
+addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(document.body.classList.contains('touch')||!started)return;setUZ(UZ*(e.deltaY>0?.93:1.075))},{passive:false});
+let wheelT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey||document.body.classList.contains('touch'))return;e.preventDefault();if(!started||P.dead||uiOpen&&uiOpen!='invOv'&&uiOpen!='skOv')return;const n=performance.now();if(n-wheelT<90)return;wheelT=n;castWheel()},{passive:false});
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
 function mobAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=26;for(const m of mobs){if(m.dead)continue;const[X,Y]=iso(m.x,m.y);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.4));if(d<bd){bd=d;b=m}}return b}
 cv.addEventListener('pointerdown',e=>{
@@ -758,7 +799,7 @@ function renderEq(){
   $('eqInfo').innerHTML=info;
 }
 function openInv(){sel=null;renderInv();showUI('invOv');fitInv()}
-function fitInv(){const pn=$('invOv').querySelector('.pnl'),r=$('hot').getBoundingClientRect(),touch=document.body.classList.contains('touch');
+function fitInv(){const pn=$('invOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');
   /* keep the window clear of the hotbar: above it on phones (hotbar sits bottom right), full height on PC (hotbar sits bottom centre) */
   pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px'}
 addEventListener('resize',()=>{if(uiOpen=='invOv')fitInv()});
@@ -784,15 +825,18 @@ const SKI={atk:'<svg viewBox="0 0 32 32"><path d="M26 4l2 2-13 13-3-3z" fill="#d
   spin:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#7fd3ff" stroke-width="3" stroke-dasharray="14 6"/><path d="M16 6l3 4h-6z" fill="#7fd3ff"/></svg>',
   multi:'<svg viewBox="0 0 32 32"><g stroke="#4a3020" stroke-width="1.6"><path d="M4 10h20M4 16h22M4 22h20"/></g><g fill="#c8d0d8"><path d="M26 10l-4-2v4z"/><path d="M28 16l-4-2v4z"/><path d="M26 22l-4-2v4z"/></g></svg>',
   fire:'<svg viewBox="0 0 32 32"><path d="M16 4c3 6 9 8 9 15a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 6-1-5 0-9 2-13z" fill="#ff8a3a" stroke="#1e140c"/><path d="M16 15c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7z" fill="#ffd36a"/></svg>'};
-const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:k=='staff'?SKI.bolt:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'마력탄':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`사거리 ${rangeP()}칸 마력탄 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
+const SKL_KEYS=['sk:atk','sk:main'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:k=='staff'?SKI.bolt:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'마력탄':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`사거리 ${rangeP()}칸 마력탄 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
   'sk:main':()=>{const k=wKind();return k=='bow'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
     :k=='staff'?{ic:SKI.fire,name:'화염구',short:'화염구',desc:'대상에게 화염구를 던져 주변까지 불태웁니다.',cost:'MP 15 · 재사용 3초',use:doSpin}
     :{ic:SKI.spin,name:'회전베기',short:'회전베기',desc:'몸을 돌려 주변의 모든 적을 벱니다.',cost:'MP 12 · 재사용 3초',use:doSpin}}};
 function openSk(){renderSk();showUI('skOv');fitSk()}
-function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=$('hot').getBoundingClientRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px'}
-function renderSk(){$('skL').innerHTML=Object.keys(SKL).map(k=>{const S=SKL[k]();return `<div class="it skr" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${CL().t} 스킬이에요. 끌어다 단축키 칸에 놓으면 등록되고, 눌러서 바로 쓸 수도 있어요.</p>`}
+function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px'}
+let wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk))wsk='sk:main';
+function setWheel(k){wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}SND.play('equip');toast(`마우스 휠에 ${SKL[k]().name} 등록 · 휠을 굴리면 바로 나가요`)}
+function castWheel(){if(wsk=='sk:main')doSpin(true);else doAttack()}
+function renderSk(){$('skL').innerHTML=Object.keys(SKL).map(k=>{const S=SKL[k]();return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${CL().t} 스킬이에요. 클릭하면 마우스 휠에 등록돼요. 휠을 굴릴 때마다 재사용 대기 없이 바로 나가고 MP만 들어요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r)dragStart(e,r.dataset.sk,null)});
-$('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){closeUI();SKL[r.dataset.sk]().use()}});
+$('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
 $('skX').onclick=closeUI;
 function dragStart(e,val,from){if(e.button>0)return;drag={val,from,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}}
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;
@@ -803,7 +847,10 @@ function dragEnd(e){if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null
   if(t){const k=+t.dataset.hs;if(d.from!=null){const o=P.hot[k];P.hot[k]=P.hot[d.from];P.hot[d.from]=o}else{for(let q=0;q<25;q++)if(P.hot[q]==d.val)P.hot[q]=null;P.hot[k]=d.val}SND.play('equip');toast(`단축키 ${HK[k]}에 등록했어요`)}
   else if(d.from!=null){P.hot[d.from]=null;SND.play('click');toast(`단축키 ${HK[d.from]}을(를) 비웠어요`)}
   hotSig='';renderHot();save()}
-addEventListener('pointerup',dragEnd);addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
+addEventListener('pointerup',dragEnd);
+document.querySelectorAll('#dkTabs button').forEach(b=>b.onclick=()=>{setPg(b.dataset.pg);SND.play('click')});{let pg='n';try{pg=localStorage.getItem('ashen-frontier-hotpg')||'n'}catch(e){}setPg(pg)}
+addEventListener('pointermove',e=>{if(!drag||!drag.on)return;const tb=document.elementFromPoint(e.clientX,e.clientY)?.closest('#dkTabs button');if(tb&&$('hot').dataset.pg!=tb.dataset.pg)setPg(tb.dataset.pg)},{passive:true});
+$('dkNm').onclick=()=>$('me').click();addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
 document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k)});
   b.addEventListener('click',e=>{if(dragJust)return;useHot(+b.dataset.hs)})});
@@ -1623,7 +1670,7 @@ function graded(X,Y,w,h,ox,oy,fn){const T0=ctx.getTransform(),k=T0.a;const cw=Ma
 function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
-  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY}
+  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY}
   ctx.fillStyle='#0b1611';ctx.fillRect(0,0,W,H);
   // ground image (visible part only)
   const sx=Math.max(0,camX+OX),sy=Math.max(0,camY),ex=Math.min(ground.width,camX+OX+W),ey=Math.min(ground.height,camY+H);
@@ -1682,12 +1729,21 @@ function drawMini(){const s=150/(2*N);mx.setTransform(1,0,0,1,0,0);mx.clearRect(
   const[a,b]=pt(P.x,P.y);mx.fillStyle='#fff';mx.beginPath();mx.arc(a,b,2.6,0,6.283);mx.fill();mx.strokeStyle='#000';mx.lineWidth=1;mx.stroke()}
 
 /* ---------- HUD ---------- */
-function hud(){
+let dockPx=0;const setT=(i,v)=>{const e=$(i);if(e.textContent!=v)e.textContent=v};
+function hudRect(){return(document.body.classList.contains('dock')?$('dock'):$('hot')).getBoundingClientRect()}
+function setPg(pg){$('hot').dataset.pg=pg;document.querySelectorAll('#dkTabs button').forEach(b=>b.classList.toggle('on',b.dataset.pg==pg));try{localStorage.setItem('ashen-frontier-hotpg',pg)}catch(e){}}
+function layoutHUD(){const on=!document.body.classList.contains('touch'),h=$('hot'),cb=$('clsBtn');document.body.classList.toggle('dock',on);
+  if(on&&h.parentNode!=$('dkR'))$('dkR').appendChild(h);else if(!on&&h.parentNode==$('dkR'))$('dock').after(h);
+  if(on&&cb.parentNode!=$('dkL'))$('dkL').appendChild(cb);else if(!on&&cb.parentNode==$('dkL'))$('me').querySelector('.nm').after(cb);
+  dockPx=on?$('dock').getBoundingClientRect().height:0;const lg=$('log');lg.style.height=lg.style.width='';lg.style.display=''}
+let hudT=0;
+function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD()}
   const mh=maxHp(),mp=maxMp();
   $('hpb').style.width=(P.hp/mh*100)+'%';$('hpt').textContent=`${Math.ceil(P.hp)} / ${mh}`;
   $('mpb').style.width=(P.mp/mp*100)+'%';$('mpt').textContent=`${Math.floor(P.mp)} / ${mp}`;
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';$('lv').textContent=P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`;
   $('gold').textContent='금화 '+P.gold;renderHot();
+  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef','+'+defP());setT('dkGold',fmtN(P.gold));setT('dkWh',SKL[wsk]().short)}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
   {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'방+'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster

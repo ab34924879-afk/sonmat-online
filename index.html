@@ -1805,10 +1805,10 @@ function draw(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   for(const m of mobs)drawLabel(m);
   for(const n of NPCS)drawNPCLabel(n);
-  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=11.5/z,lh=fs*1.3,pd=4/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`${fs}px "Gowun Dodum",sans-serif`;
-    if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>150/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
+  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=10/z,lh=fs*1.25,pd=3/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`${fs}px "Gowun Dodum",sans-serif`;
+    if(!P.say.L||P.say.z!=z){P.say.z=z;const L=[];let cur='';for(const ch of P.say.txt){if(ctx.measureText(cur+ch).width>130/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);P.say.L=L.slice(0,4);if(L.length>4)P.say.L[3]=P.say.L[3].slice(0,-1)+'…'}
     /* the bubble sits right on top of the overhead HP bar */
-    const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=3.5/z,bot=Y-50-.6-tip,x0=X-w/2,y0=bot-h;
+    const L=P.say.L,w=Math.max(...L.map(l=>ctx.measureText(l).width))+pd*2,h=L.length*lh+pd*1.2,tip=3/z,bot=Y-50-tip,x0=X-w/2,y0=bot-h;
     ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,4/z);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(X-tip,bot-.3/z);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot-.3/z);ctx.fill();ctx.beginPath();ctx.moveTo(X-tip,bot);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot);ctx.stroke();
     ctx.fillStyle='#2a1d0e';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}

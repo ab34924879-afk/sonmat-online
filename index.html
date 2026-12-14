@@ -259,7 +259,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 78</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 79</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -470,7 +470,15 @@ const ITEMS={
   g_iron:{slot:'g',name:'철 건틀릿',def:2,atk:1,price:120,desc:'철판을 이어 붙인 전투 장갑'},
   b_leather:{slot:'b',name:'가죽 장화',def:1,price:30,desc:'무릎까지 오는 승마용 장화'},
   b_iron:{slot:'b',name:'철 장화',def:2,price:110,desc:'정강이 보호대가 달린 철 장화'},
-  b_elf:{slot:'b',cls:'elf',name:'은테 긴장화',def:2,price:120,desc:'요정 전용 · 무릎까지 오는 은테 두른 장화'},
+  b_elf:{slot:'b',cls:'elf',set:'sylv',name:'은테 긴장화',def:2,price:120,desc:'요정 전용 · 무릎까지 오는 은테 두른 장화'},
+  h_sylv:{slot:'h',cls:'elf',set:'sylv',name:'바람숲 머리띠',def:2,price:160,desc:'요정 전용 · 녹옥 잎새를 단 은빛 머리띠'},
+  g_sylv:{slot:'g',cls:'elf',set:'sylv',name:'바람숲 장갑',def:1,atk:1,price:140,desc:'요정 전용 · 활시위를 당기기 좋은 얇은 가죽 장갑'},
+  h_star:{slot:'h',cls:'mage',set:'star',name:'별무리 고깔',def:2,price:160,desc:'마법사 전용 · 금별 장식을 단 보랏빛 고깔모자'},
+  g_star:{slot:'g',cls:'mage',set:'star',name:'별무리 장갑',def:1,atk:1,price:140,desc:'마법사 전용 · 금실로 별을 수놓은 비단 장갑'},
+  b_star:{slot:'b',cls:'mage',set:'star',name:'별무리 신발',def:2,price:130,desc:'마법사 전용 · 발끝이 살짝 말린 보랏빛 신발'},
+  h_guard:{slot:'h',cls:'knight',set:'guard',name:'수호 투구',def:3,price:180,desc:'기사 전용 · 푸른 깃장식을 단 은빛 투구'},
+  g_guard:{slot:'g',cls:'knight',set:'guard',name:'수호 건틀릿',def:2,atk:1,price:160,desc:'기사 전용 · 푸른 테를 두른 은빛 건틀릿'},
+  b_guard:{slot:'b',cls:'knight',set:'guard',name:'수호 장화',def:3,price:150,desc:'기사 전용 · 무릎 보호대가 달린 은빛 판금 장화'},
   r_power:{slot:'r',name:'힘의 반지',atk:2,price:120,desc:'붉은 보석이 박힌 반지'},
   r_guard:{slot:'r',name:'수호의 반지',def:2,price:120,desc:'푸른 보석이 박힌 반지'},
   r_life:{slot:'r',name:'생명의 반지',hp:30,price:150,desc:'초록 보석이 박힌 반지'},
@@ -488,11 +496,11 @@ const ITEMS={
 };
 const SLOTS={w:'무기',sh:'방패',h:'투구',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지 (왼손)',r2:'반지 (오른손)',n:'목걸이',e:'귀걸이'};
 /* accessory sets: ring + necklace + earring of the same family; 2 pieces give a small bonus, all 3 the full one */
-const SETS={pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
+const SETS={sylv:{name:'바람숲',3:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',3:{atk:3,hpf:3,mpf:3}},guard:{name:'수호',3:{atk:3,hpf:3,mpf:3}},pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
 const BAG_MAX=30;
 const INV={bag:[],eq:{w:'w_practice',sh:null,h:null,a:'a_practice',s:null,p:null,g:null,b:null,r1:null,r2:null,n:null,e:null}};
 const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITEMS[baseK(k)]:null,nameK=k=>(enhK(k)?'+'+enhK(k)+' ':'')+IT(k).name;
-const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e']){const it=IT(INV.eq[s]);if(it&&it.set){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
+const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=it[k];if(k=='def'&&it&&!it.dmg&&it.def&&it.slot!='r'&&it.slot!='s'&&it.slot!='n'&&it.slot!='e')t+=enhK(INV.eq[s])}return t+setBonus(k)};
 
@@ -844,7 +852,7 @@ let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.pre
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);$('bSpin').addEventListener('pointerdown',e=>{if(document.body.classList.contains('touch'))tHold={v:'sk:main',id:e.pointerId,x:e.clientX,y:e.clientY,t:wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 78`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 79`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -898,7 +906,7 @@ const SV={n:'<path d="M7 5q9 16 18 0" fill="none" stroke="#d8c070" stroke-width=
   enh:'<rect x="6" y="6" width="20" height="20" rx="2" fill="#efe2bf" stroke="#1e140c"/><path d="M20 9l2 2-8 8-2-2z" fill="#8a96a2"/><path d="M11 18l3 3-1.5 1.5-3-3z" fill="#c9a227"/><path d="M21 17l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#e0a020"/>',
   bow:'<path d="M8 4q20 12 0 24" fill="none" stroke="CL" stroke-width="3"/><path d="M8 4v24" stroke="#eee" stroke-width=".8"/><path d="M4 16h22" stroke="#6b4a2b" stroke-width="1.6"/><path d="M26 16l-4-2.5v5z" fill="#cfd8e0"/>',
   staff:'<path d="M8 29L22 9" stroke="#6b4a2b" stroke-width="3"/><circle cx="23" cy="8" r="4.5" fill="CL" stroke="#1e140c"/><circle cx="21.6" cy="6.6" r="1.3" fill="#fff"/>'};
-const COLOR={a_plate:'#dfe6ec',a_sylph:'#6a8ccc',a_robe:'#eef2f8',b_elf:'#5a5a68',bw_hunt:'#9a6a40',bw_elven:'#d8e4ea',st_oak:'#6ac0f0',st_star:'#f0d060',w_practice:'#c89260',w_iron:'#cfd8e0',w_knight:'#f6f9ff',w_great:'#b8c2cc',w_claymore:'#f0f4ff',sh_wood:'#b07a48',sh_kite:'#dfe6ec',h_leather:'#a87444',h_iron:'#d0d8e0',
+const COLOR={h_sylv:'#dfe8ee',g_sylv:'#6a9a7a',h_star:'#7a5ac8',g_star:'#8a6ad8',b_star:'#6a4ac0',h_guard:'#eef2f6',g_guard:'#d8e0e8',b_guard:'#c8d0dc',a_plate:'#dfe6ec',a_sylph:'#6a8ccc',a_robe:'#eef2f8',b_elf:'#5a5a68',bw_hunt:'#9a6a40',bw_elven:'#d8e4ea',st_oak:'#6ac0f0',st_star:'#f0d060',w_practice:'#c89260',w_iron:'#cfd8e0',w_knight:'#f6f9ff',w_great:'#b8c2cc',w_claymore:'#f0f4ff',sh_wood:'#b07a48',sh_kite:'#dfe6ec',h_leather:'#a87444',h_iron:'#d0d8e0',
   a_practice:'#d8c08f',a_leather:'#9a6a40',a_mail:'#aab4be',s_cotton:'#f2eee4',s_silk:'#86acd6',p_cloth:'#7d8ea0',p_leather:'#8e5e36',g_leather:'#7a5434',g_iron:'#d8dee4',b_leather:'#7a5030',b_iron:'#c4ccd4',r_power:'#e0405a',r_guard:'#4c8fe2',r_life:'#4cc070',n_bone:'#e8dcc0',e_copper:'#c87a40',r_pulse:'#3ad07a',n_pulse:'#3ad07a',e_pulse:'#3ad07a',r_fury:'#ff3a4a',n_fury:'#ff3a4a',e_fury:'#ff3a4a',r_spring:'#3aa8ff',n_spring:'#3aa8ff',e_spring:'#3aa8ff'};
 const icon=k=>{const it=IT(k),e=enhK(k);const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return `<svg viewBox="0 0 32 32">${SV[key].replaceAll('CL',COLOR[baseK(k)])}</svg>`+(e?`<i class="en">+${e}</i>`:'')};
 const cicon=k=>`<svg viewBox="0 0 32 32">${SV[k]}</svg>`;
@@ -1022,20 +1030,20 @@ function showTip(){if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsW
   const cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:`#invCons [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
   let h='';if(sel.startsWith('b:')){const k=INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
     const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);
-    const sb=it.set?`<br><span class="sx">세트 2개: ${Object.entries(SETS[it.set][2]).map(([a,v])=>BN[a](v)).join(', ')}<br>세트 3개: ${Object.entries(SETS[it.set][3]).map(([a,v])=>BN[a](v)).join(', ')}</span>`:'';
+    const sb=it.set?`<br><span class="sx">${[2,3].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:'';
     const cl=it.cls?` · ${CLS[it.cls].t} 전용`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts"><button data-tip="eq">착용</button><button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">상점가 ${c.price} 금화</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>사용</button><button data-tip="x" class="poor">닫기</button></div>`}
   itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
-const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`};
+const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`마나 회복 +${v}/초`};
 itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
   if(t=='eq'&&sel&&sel.startsWith('b:')){equipFromBag(+sel.slice(2));sel=null}
   else if(t=='use'&&sel&&sel.startsWith('c:')){const k=sel.slice(2);CONS[k].use();if(k=='tp'||k=='ret'){sel=null;closeUI()}}
   else if(t=='x')sel=null;
   if(uiOpen=='invOv')renderInv();else itTip.hidden=true});
 function renderEq(){
-  $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),sc=it&&it.set?setCount()[it.set]||0:0;e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b><small class="st">${stat(it,enhK(k)).split(' · ').filter(x=>!/세트$/.test(x)).join('<br>')}${it.set?`<br><em class="${sc>=2?'son':''}">${SETS[it.set].name} 세트 ${Math.min(3,sc)}/3${sc>=2?' 적용':''}</em>`:''}</small>`:'<i>비어 있음</i>'}`});
+  $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),sc=it&&it.set?setCount()[it.set]||0:0;e.innerHTML=`<span>${SLOTS[s]}</span>${k?icon(k)+`<b>${nameK(k)}</b><small class="st">${stat(it,enhK(k)).split(' · ').filter(x=>!/세트$/.test(x)).join('<br>')}${it.set?`<br><em class="${SETS[it.set][Math.min(3,sc)]?'son':''}">${SETS[it.set].name} 세트 ${Math.min(3,sc)}/3${SETS[it.set][Math.min(3,sc)]?' 적용':''}</em>`:''}</small>`:'<i>비어 있음</i>'}`});
   $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(3,c[k])}/3`).join('')})();
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
@@ -1258,8 +1266,8 @@ function update(dt){
     if(!blockUI()&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
     P.mvK+=((P.moving?1:0)-P.mvK)*Math.min(1,dt*10);
     P.last+=dt;P.saveT=(P.saveT||0)+dt;if(P.saveT>4){P.saveT=0;save()}
-    if(P.last>4)P.hp=Math.min(maxHp(),P.hp+maxHp()*(town(P.x,P.y)?.08:.02)*(1+gearSum('hpr')/100)*dt);
-    P.mp=Math.min(maxMp(),P.mp+(town(P.x,P.y)?4:1.2)*(1+gearSum('mpr')/100)*dt);
+    if(P.last>4)P.hp=Math.min(maxHp(),P.hp+maxHp()*(town(P.x,P.y)?.08:.02)*(1+gearSum('hpr')/100)*dt+gearSum('hpf')*dt);
+    P.mp=Math.min(maxMp(),P.mp+(town(P.x,P.y)?4:1.2)*(1+gearSum('mpr')/100)*dt+gearSum('mpf')*dt);
     SND.setZone(town(P.x,P.y)?'village':(P.y>=64&&P.x<62)?'dark':'field');const z=zoneOf(P.x,P.y);if(z!=lastZone){if(lastZone&&started)toast(z,true);lastZone=z;$('zone').textContent=z}
   }
   // monsters
@@ -1514,9 +1522,9 @@ const WEAPON_LOOK={
   bw_hunt:{type:'bow',wood:['#7a5838','#3e2a16'],str:'#cfc6b2'},bw_elven:{type:'bow',wood:['#c8ccd0','#6e7880'],str:'#c8d8e0',gem:'#3a8a5a'},
   st_oak:{type:'staff',wood:['#6a4a2e','#2e1c0e'],orb:['#d8f0ff','#5aa0d0','#163e60'],glow:'110,180,240'},st_star:{type:'staff',wood:['#bdb4a2','#5e5444'],orb:['#fff6d0','#d8b450','#7a5410'],glow:'240,200,110'}};
 const PANTS_LOOK={none:[['#4e4840','#26221c'],['#3a352f','#1a1713']],p_cloth:[['#5a6470','#2a3038'],['#434b55','#1c2128']],p_leather:[['#6a4a30','#2a1a0c'],['#4e3622','#1c1208']]};
-const BOOT_LOOK={none:null,b_elf:[['#5a5a68','#2a2a34'],['#484856','#20202a']],b_leather:[['#5a3e26','#24160a'],['#432e1c','#180e06']],b_iron:[['#b8bec4','#50575e'],['#8a9198','#353b41']]};
-const GLOVE_LOOK={none:['#e0b090','#a87a58'],g_leather:['#5e4430','#2a1c10'],g_iron:['#c4cad0','#555c63']};
-const HELM_LOOK={h_leather:{t:'cap',c:['#7a5a3a','#3a2614']},h_iron:{t:'helm',c:['#d0d5da','#7c848c','#33393f']}};
+const BOOT_LOOK={none:null,b_elf:[['#5a5a68','#2a2a34'],['#484856','#20202a']],b_leather:[['#5a3e26','#24160a'],['#432e1c','#180e06']],b_iron:[['#b8bec4','#50575e'],['#8a9198','#353b41']],b_star:[['#6a4ac0','#2a1460'],['#54389e','#1e0e48']],b_guard:[['#dfe5ec','#4a5a7a'],['#aab2be','#2a3450']]};
+const GLOVE_LOOK={none:['#e0b090','#a87a58'],g_leather:['#5e4430','#2a1c10'],g_iron:['#c4cad0','#555c63'],g_sylv:['#7aa88a','#2f5a3e'],g_star:['#8a6ad8','#3a2280'],g_guard:['#e8edf2','#4a5a8a']};
+const HELM_LOOK={h_leather:{t:'cap',c:['#7a5a3a','#3a2614']},h_iron:{t:'helm',c:['#d0d5da','#7c848c','#33393f']},h_sylv:{t:'circ',c:['#f4f8fa','#9ab0bc'],gem:'#3aa860'},h_star:{t:'hat',c:['#8a6ad8','#4a2a98','#1e0c50'],gem:'#f4d060'},h_guard:{t:'helm',c:['#f4f7fa','#9aa4b0','#2f3e7a'],crest:'#2f5ad6'}};
 const SHIELD_LOOK={sh_wood:{t:'round',c:['#7a5a3a','#43301c'],rim:'#6e757c'},sh_kite:{t:'kite',c:['#b8bec4','#5e666e'],rim:'#9c8350',em:'#5a1a1a'}};
 function lookOf(o){const e=(o&&o.eq)||INV.eq,B=baseK,ar=e.a?ARMOR_LOOK[B(e.a)]:ARMOR_LOOK[B(e.s)||'none'],wl=e.w?WEAPON_LOOK[B(e.w)]:null;
   return{ar,wl,two:e.w?IT(e.w).hands==2&&!wl.type:false,pl:PANTS_LOOK[B(e.p)||'none'],bt:BOOT_LOOK[B(e.b)||'none'],tall:B(e.b)=='b_elf',gl:GLOVE_LOOK[B(e.g)||'none'],hl:e.h?HELM_LOOK[B(e.h)]:null,belt:!!(e.a||e.p),noPants:!e.p,sh:e.sh?SHIELD_LOOK[B(e.sh)]:null,f:((o&&o.g)||P.gender)=='f',cls:(o&&o.cls)||P.cls}}
@@ -1976,7 +1984,7 @@ function drawPlayer(px,py,o){
   const mixC=(a,c)=>{const h=t=>parseInt(t,16),q=k=>Math.round((h(a.substr(k,2))+h(c.substr(k,2)))/2).toString(16).padStart(2,'0');return'#'+q(1)+q(3)+q(5)};
   const leg=(x,ang,lift,dk,sg)=>{const ls=sg*sw,lc=sg*cw,th=ls*.55,bend=.06+.12*mk+Math.max(0,lc)*.85,shn=th-bend,xs=.18+fwd*.82;
     const hx0=x,hy0=-23.5-LX+b,kx=hx0+Math.sin(th)*LG*xs,ky=hy0+Math.cos(th)*LG,fx=kx+Math.sin(shn)*LG*xs,fy=ky+Math.cos(shn)*LG;
-    const pc=L.pl[dk?1:0],skin=dk?'#cf946a':'#eab890',pcol=L.noPants?(dk?'#6e6252':'#8c7e68'):mixC(pc[0],pc[1]),ironB=L.bt===BOOT_LOOK.b_iron;
+    const pc=L.pl[dk?1:0],skin=dk?'#cf946a':'#eab890',pcol=L.noPants?(dk?'#6e6252':'#8c7e68'):mixC(pc[0],pc[1]),ironB=L.bt===BOOT_LOOK.b_iron||L.bt===BOOT_LOOK.b_guard;
     limb(hx0,hy0,kx,ky,6.4,pcol);limb(kx,ky,fx,fy,5.4,pcol);
     if(ironB){ctx.fillStyle=rad(ctx,kx-1,ky-1,0,4,['#ffffff','#b4bcc4','#5c646c']);ctx.beginPath();ctx.ellipse(kx,ky,3.2,2.8,0,0,6.283);ctx.fill();ctx.stroke();ctx.strokeStyle=TR;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(kx,ky,2.3,1.9,0,0,6.283);ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle=OL}
     else if(L.noPants){ctx.fillStyle=lin(ctx,-3,0,3,0,dk?['#cfc4aa','#9a8e74']:['#efe6d2','#bfb296']);ctx.beginPath();ctx.roundRect(hx0-3.4,hy0-1,6.8,5.5,1.6);ctx.fill();ctx.stroke()}
@@ -2143,9 +2151,11 @@ function drawPlayer(px,py,o){
   else if(v==6){ear(-5.6);ear(5.6)}
   else if(v==7){ear(3.6)}
   // helmet
-  if(L.hl){const H=L.hl;ctx.fillStyle=lin(ctx,hc-6,-62,hc+6,-50,H.c);ctx.beginPath();ctx.ellipse(hc,-55+b,6.5,6.4,0,Math.PI,0);ctx.lineTo(hc+6.8,-53.4+b);ctx.lineTo(hc-6.8,-53.4+b);ctx.closePath();ctx.fill();ctx.stroke();
+  if(L.hl&&L.hl.t=='circ'){const H=L.hl;ctx.strokeStyle=OL;ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(hc,-56.5+b,6.2,2.2,0,backV?Math.PI*1.02:-.02,backV?Math.PI*1.98:Math.PI*1.02);ctx.stroke();ctx.strokeStyle=lin(ctx,hc-6,0,hc+6,0,H.c);ctx.lineWidth=1.5;ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle=OL;if(!backV){const gx=hc+(v==2?0:v==1?2:3.4);ctx.fillStyle='#d8ecd8';for(const s2 of[-1,1]){ctx.beginPath();ctx.ellipse(gx+s2*1.9,-55.6+b,1.6,.8,s2*.5,0,6.283);ctx.fill();ctx.stroke()}ctx.fillStyle=rad(ctx,gx-.4,-55.4+b,.2,1.8,['#c8ffd8',H.gem,'#0e4a22']);ctx.beginPath();ctx.ellipse(gx,-54.6+b,1.3,1.6,0,0,6.283);ctx.fill();ctx.stroke()}}
+  else if(L.hl&&L.hl.t=='hat'){const H=L.hl;ctx.fillStyle=lin(ctx,hc-9,0,hc+9,0,H.c);ctx.beginPath();ctx.ellipse(hc,-56+b,9.4,2.8,0,0,6.283);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(hc-5.6,-56.6+b);ctx.quadraticCurveTo(hc-3,-64+b,hc+1,-68+b);ctx.quadraticCurveTo(hc+3.6,-70+b,hc+7.4,-67.5+b);ctx.quadraticCurveTo(hc+3.6,-67+b,hc+3,-64+b);ctx.quadraticCurveTo(hc+4.6,-60+b,hc+5.6,-56.6+b);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#d8b450';ctx.beginPath();ctx.moveTo(hc-5.4,-57.8+b);ctx.quadraticCurveTo(hc,-56.4+b,hc+5.4,-57.8+b);ctx.lineTo(hc+5.6,-56.4+b);ctx.quadraticCurveTo(hc,-55+b,hc-5.6,-56.4+b);ctx.closePath();ctx.fill();if(!backV){const sx2=hc+(v==2?0:2);ctx.fillStyle=H.gem;ctx.beginPath();for(let k=0;k<10;k++){const r2=k%2?1:2.4,a2=-Math.PI/2+k*Math.PI/5;ctx.lineTo(sx2+Math.cos(a2)*r2,-62+b+Math.sin(a2)*r2)}ctx.closePath();ctx.fill();ctx.lineWidth=.6;ctx.stroke();ctx.lineWidth=1}ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(hc-2.4,-61+b,1.2,3,-.3,0,6.283);ctx.fill()}
+  else if(L.hl){const H=L.hl;ctx.fillStyle=lin(ctx,hc-6,-62,hc+6,-50,H.c);ctx.beginPath();ctx.ellipse(hc,-55+b,6.5,6.4,0,Math.PI,0);ctx.lineTo(hc+6.8,-53.4+b);ctx.lineTo(hc-6.8,-53.4+b);ctx.closePath();ctx.fill();ctx.stroke();
     if(H.t=='helm'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,250,235,.5)';ctx.beginPath();ctx.ellipse(hc-2.4,-58+b,1.6,2.6,-.6,0,6.283);ctx.fill();ctx.restore();ctx.fillStyle=H.c[2];ctx.fillRect(hc-7,-54.6+b,14,2.2);ctx.strokeRect(hc-7,-54.6+b,14,2.2);if(!backV){const nx=v==2?0:v==1?2.4:3.6;ctx.fillStyle=H.c[1];ctx.fillRect(hc+nx-.9,-54+b,1.8,5);ctx.strokeRect(hc+nx-.9,-54+b,1.8,5)}
-      ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(hc,-55+b,4.8,Math.PI*1.15,Math.PI*1.45);ctx.stroke();ctx.strokeStyle=OL}
+      ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(hc,-55+b,4.8,Math.PI*1.15,Math.PI*1.45);ctx.stroke();ctx.strokeStyle=OL;if(H.crest){ctx.fillStyle=lin(ctx,0,-70,0,-60,['#6a8cff',H.crest,'#14286a']);ctx.beginPath();ctx.moveTo(hc-1,-61+b);ctx.quadraticCurveTo(hc-2,-68+b,hc-7,-70+b);ctx.quadraticCurveTo(hc-2,-71+b,hc+1.5,-61.2+b);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#d8b450';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(hc,-54.6+b+1.1,7,.4,0,0,6.283);ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle=OL}}
     else{ctx.strokeStyle='rgba(255,220,170,.55)';ctx.setLineDash([1.2,1.2]);ctx.beginPath();ctx.moveTo(hc,-61.2+b);ctx.lineTo(hc,-54+b);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle=OL}}
   ctx.restore();
   if(!backV){if(front<.5)swordArm();else{offArm();shield();swordArm()}}
@@ -2407,7 +2417,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 78 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 79 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t;FPSW.t=FPSW.n=0;
     if(fps<(LQ==0?32:42)&&LQ<2){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

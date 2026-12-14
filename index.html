@@ -259,7 +259,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 84</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 85</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -570,7 +570,7 @@ const SKEY0='ashen-frontier-proto-v1',AKEY='ashen-frontier-accounts';
 const ACCTS=(()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'{}')||{}}catch(e){return{}}})();
 const ACCT=(()=>{const a=sessionStorage.getItem('af-acct');return a&&ACCTS[a]?a:null})();
 const SKEY=ACCT?SKEY0+':'+ACCT:SKEY0;
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 P.hp=maxHp();P.mp=maxMp();
@@ -580,7 +580,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
 const BASE_SPEED=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed')m*=b.mul;else if(b.kind=='gale')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify({hot:P.hot,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,mpot:P.mpot,tp:P.tp,ret:P.ret,gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}}))}catch(e){}if(typeof setName=='function')setName()}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify({hot:P.hot,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,mpot:P.mpot,tp:P.tp,ret:P.ret,gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}}))}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -852,7 +852,7 @@ let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.pre
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);$('bSpin').addEventListener('pointerdown',e=>{if(document.body.classList.contains('touch'))tHold={v:'sk:main',id:e.pointerId,x:e.clientX,y:e.clientY,t:wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 84`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 85`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -904,6 +904,8 @@ const SV={n:'<path d="M7 5q9 16 18 0" fill="none" stroke="#d8c070" stroke-width=
   wsafe:'<rect x="6" y="6" width="20" height="20" rx="2" fill="#dfeaf6" stroke="#1e140c"/><circle cx="16" cy="16" r="8" fill="#7fc4ff55" stroke="#3a7ac0"/><path d="M20 9l2 2-8 8-2-2z" fill="#8a96a2"/><path d="M11 18l3 3-1.5 1.5-3-3z" fill="#c9a227"/>',
   asafe:'<rect x="6" y="6" width="20" height="20" rx="2" fill="#dfeaf6" stroke="#1e140c"/><circle cx="16" cy="16" r="8" fill="#7fc4ff55" stroke="#3a7ac0"/><path d="M16 10l5 1.6v4c0 3.2-2.4 4.8-5 5.6-2.6-.8-5-2.4-5-5.6v-4z" fill="#8a96a2" stroke="#1e140c" stroke-width=".8"/>',
   enh:'<rect x="6" y="6" width="20" height="20" rx="2" fill="#efe2bf" stroke="#1e140c"/><path d="M20 9l2 2-8 8-2-2z" fill="#8a96a2"/><path d="M11 18l3 3-1.5 1.5-3-3z" fill="#c9a227"/><path d="M21 17l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#e0a020"/>',
+  benh:'<rect x="6" y="6" width="20" height="20" rx="2" fill="#efe2bf" stroke="#1e140c"/><path d="M20 9l2 2-8 8-2-2z" fill="#8a96a2"/><path d="M11 18l3 3-1.5 1.5-3-3z" fill="#c9a227"/><path d="M21 17l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#e0a020"/><circle cx="16" cy="16" r="14" fill="none" stroke="#ffe27a" stroke-width="2" stroke-dasharray="3 2"/><path d="M25 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff3b0"/>',
+  baenh:'<rect x="6" y="6" width="20" height="20" rx="2" fill="#efe2bf" stroke="#1e140c"/><path d="M16 9l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7v-5z" fill="#8a96a2" stroke="#1e140c" stroke-width=".8"/><path d="M22 17l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#e0a020"/><circle cx="16" cy="16" r="14" fill="none" stroke="#ffe27a" stroke-width="2" stroke-dasharray="3 2"/><path d="M25 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff3b0"/>',
   bow:'<path d="M8 4q20 12 0 24" fill="none" stroke="CL" stroke-width="3"/><path d="M8 4v24" stroke="#eee" stroke-width=".8"/><path d="M4 16h22" stroke="#6b4a2b" stroke-width="1.6"/><path d="M26 16l-4-2.5v5z" fill="#cfd8e0"/>',
   staff:'<path d="M8 29L22 9" stroke="#6b4a2b" stroke-width="3"/><circle cx="23" cy="8" r="4.5" fill="CL" stroke="#1e140c"/><circle cx="21.6" cy="6.6" r="1.3" fill="#fff"/>'};
 const COLOR={h_sylv:'#dfe8ee',g_sylv:'#6a9a7a',h_star:'#7a5ac8',g_star:'#8a6ad8',b_star:'#6a4ac0',h_guard:'#eef2f6',g_guard:'#d8e0e8',b_guard:'#c8d0dc',a_plate:'#dfe6ec',a_sylph:'#6a8ccc',a_robe:'#eef2f8',b_elf:'#5a5a68',bw_hunt:'#9a6a40',bw_elven:'#d8e4ea',st_oak:'#6ac0f0',st_star:'#f0d060',w_practice:'#c89260',w_iron:'#cfd8e0',w_knight:'#f6f9ff',w_great:'#b8c2cc',w_claymore:'#f0f4ff',sh_wood:'#b07a48',sh_kite:'#dfe6ec',h_leather:'#a87444',h_iron:'#d0d8e0',
@@ -916,29 +918,32 @@ const CONS={hp:{name:'체력 물약',price:20,desc:'체력을 30~50 사이로 �
   tp:{name:'순간이동 주문서',price:30,desc:'들판이나 숲의 아무 곳으로 순간이동',key:'3',get:()=>P.tp,add:n=>P.tp+=n,use:()=>useTeleport()},
   ret:{name:'마을 귀환 주문서',price:25,desc:'솔빛 마을 모닥불 곁으로 돌아감',key:'4',get:()=>P.ret,add:n=>P.ret+=n,use:()=>useReturn()},
   spd:{name:'속도 향상 물약',price:50,desc:'5분 동안 이동 속도와 공격 속도 10% 증가',key:'6',get:()=>P.spot,add:n=>P.spot+=n,use:()=>drinkSpd()},
-  enh:{name:'무기 강화 주문서',price:60,desc:'무기 데미지 +1 · +3까지 100% 성공, +4부터 실패하면 증발',key:'5',get:()=>P.enh,add:n=>P.enh+=n,use:()=>startPick('w')},
-  aenh:{name:'방어구 강화 주문서',price:60,desc:'방어구 AC -1 · +3까지 100% 성공, +4부터 실패하면 증발',key:'',get:()=>P.aenh,add:n=>P.aenh+=n,use:()=>startPick('a')},
+  enh:{name:'무기 강화 주문서',price:60,desc:'무기 데미지 +1 · +4까지 100% 성공, +5부터 실패하면 증발',key:'5',get:()=>P.enh,add:n=>P.enh+=n,use:()=>startPick('w')},
+  aenh:{name:'방어구 강화 주문서',price:60,desc:'방어구 AC -1 · +4까지 100% 성공, +5부터 실패하면 증발',key:'',get:()=>P.aenh,add:n=>P.aenh+=n,use:()=>startPick('a')},
   wsafe:{name:'무기 강화 안전 주문서',price:400,desc:'강화창에 함께 넣으면 무기 강화가 실패해도 증발하지 않음',key:'',get:()=>P.wsafe,add:n=>P.wsafe+=n,use:()=>openEnh('w')},
-  asafe:{name:'방어구 강화 안전 주문서',price:400,desc:'강화창에 함께 넣으면 방어구 강화가 실패해도 증발하지 않음',key:'',get:()=>P.asafe,add:n=>P.asafe+=n,use:()=>openEnh('a')}};
-P.enh=P.enh||0;P.aenh=P.aenh||0;P.wsafe=P.wsafe||0;P.asafe=P.asafe||0;
+  asafe:{name:'방어구 강화 안전 주문서',price:400,desc:'강화창에 함께 넣으면 방어구 강화가 실패해도 증발하지 않음',key:'',get:()=>P.asafe,add:n=>P.asafe+=n,use:()=>openEnh('a')},
+  benh:{name:'축복받은 무기 강화 주문서',price:240,desc:'무기를 +1~+3 무작위로 강화 · +5부터는 단계마다 실패하면 증발',key:'',get:()=>P.benh,add:n=>P.benh+=n,use:()=>startPick('w',1)},
+  baenh:{name:'축복받은 방어구 강화 주문서',price:240,desc:'방어구를 +1~+3 무작위로 강화 · +5부터는 단계마다 실패하면 증발',key:'',get:()=>P.baenh,add:n=>P.baenh+=n,use:()=>startPick('a',1)}};
+P.benh=P.benh||0;P.baenh=P.baenh||0;P.enh=P.enh||0;P.aenh=P.aenh||0;P.wsafe=P.wsafe||0;P.asafe=P.asafe||0;
 /* success chance by current level: +0~+2 -> +3 always succeed, from +3 -> +4 it drops hard and a failure destroys the item */
-const ENH_RATE=[1,1,1,.5,.35,.25,.15,.1,.05];
+/* +1~+4 always succeed; from +5 a failure destroys the item (unless a safe scroll is used) */
+const ENH_RATE=[1,1,1,1,.6,.45,.3,.2,.1];
 const isArmorIt=it=>!!it&&!it.dmg&&!!it.def&&!['r','s','n','e'].includes(it.slot);
 const enhType=k=>{const it=IT(k);return !it?null:it.slot=='w'?'w':isArmorIt(it)?'a':null};
 let EN={ref:null,scroll:false,safe:false,want:'w',pick:null};
 /* scroll first, then the item: clicking an enhance scroll enters pick mode; the next weapon/armour clicked (bag or worn) is enhanced */
-function startPick(t){if(!started||P.dead)return;const sk=t=='a'?'aenh':'enh';if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요 (대장간·약초상에서 구입)');return}
-  if(EN.pick==t){EN.pick=null;toast('강화를 취소했어요');if(uiOpen=='invOv')renderInv();return}
-  EN.pick=t;if(uiOpen!='invOv')openInv();else renderInv();toast(`강화할 ${t=='a'?'방어구':'무기'}를 고르세요 · 주문서를 다시 누르거나 ESC로 취소`)}
+function startPick(t,bl){if(!started||P.dead)return;bl=bl?1:0;const sk=bl?(t=='a'?'baenh':'benh'):(t=='a'?'aenh':'enh');if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요 (대장간·약초상에서 구입)');return}
+  if(EN.pick==t&&EN.bless==bl){EN.pick=null;toast('강화를 취소했어요');if(uiOpen=='invOv')renderInv();return}
+  EN.pick=t;EN.bless=bl;if(uiOpen!='invOv')openInv();else renderInv();toast(`강화할 ${t=='a'?'방어구':'무기'}를 고르세요 · 주문서를 다시 누르거나 ESC로 취소`)}
 function doPick(ref){const t=EN.pick,k=enRefKey(ref);if(!k)return;if(enhType(k)!=t){toast(t=='a'?'방어구 강화 주문서는 방어구에만 쓸 수 있어요':'무기 강화 주문서는 무기에만 쓸 수 있어요');return}
-  EN.ref=ref;EN.want=t;EN.scroll=true;EN.safe=false;EN.pick=null;enhance();if(uiOpen=='invOv')renderInv()}
+  EN.ref=ref;EN.want=t;EN.scroll=true;EN.safe=false;EN.pick=null;const bl=EN.bless;EN.bless=bl;enhance(bl);EN.bless=0;if(uiOpen=='invOv')renderInv()}
 function enRefKey(r){return !r?null:r.eq?INV.eq[r.eq]:INV.bag[r.b]}
 function enSet(r,k){if(r.eq)INV.eq[r.eq]=k;else if(k)INV.bag[r.b]=k;else INV.bag.splice(r.b,1)}
 function openEnh(want){if(!started||P.dead)return;EN.want=want||EN.want;if(!enRefKey(EN.ref)||enhType(enRefKey(EN.ref))!=EN.want){EN.ref=null;const sl=EN.want=='w'?['w']:['a','sh','h','p','g','b'];for(const q of sl)if(INV.eq[q]&&enhType(INV.eq[q])==EN.want){EN.ref={eq:q};break}}
   EN.scroll=!!EN.ref;EN.safe=false;renderEnh();if(uiOpen!='enOv')showUI('enOv')}
 function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k),e=enhK(k),sk=t=='a'?'aenh':'enh',sf=t=='a'?'asafe':'wsafe',hv=CONS[sk].get(),hs=CONS[sf].get();
   if(!k){EN.scroll=false;EN.safe=false}if(EN.scroll&&hv<=0)EN.scroll=false;if(EN.safe&&hs<=0)EN.safe=false;
-  const risky=k&&e>=3;
+  const risky=k&&e>=4;
   $('enSlots').innerHTML=`<button class="es${k?' on':''}" data-es="it">${k?icon(k):'장비'}<b>${k?nameK(k):'장비 칸'}</b></button><span class="pl">+</span>`+
     `<button class="es${EN.scroll?' on':''}" data-es="sc">${cicon(k?sk:'enh')}<i class="n">${k?hv:''}</i><b>${k?CONS[sk].name.replace(' 주문서',''):'강화 주문서'}</b></button><span class="pl">+</span>`+
     `<button class="es safe${EN.safe?' on':''}" data-es="sf" style="${EN.safe?'':'opacity:.7'}">${cicon(k?sf:'wsafe')}<i class="n">${k?hs:''}</i><b>안전 (선택)</b></button>`;
@@ -970,12 +975,16 @@ $('enGo').onclick=()=>enhance();
     ph.addEventListener('pointermove',e=>{if(!d||e.pointerId!=d.id)return;let dx=e.clientX-d.sx,dy=e.clientY-d.sy;dx=Math.max(-d.r.left,Math.min(innerWidth-d.r.right,dx));dy=Math.max(-d.r.top,Math.min(innerHeight-40-d.r.top,dy));WP[id]={...(WP[id]||{}),x:d.ox+dx,y:d.oy+dy};put(pn,id)});
     const up=e=>{if(!d||e.pointerId!=d.id)return;d=null;pn.classList.remove('drg');try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};ph.addEventListener('pointerup',up);ph.addEventListener('pointercancel',up);
     ph.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete WP[id];put(pn,id);try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}})}}$('enX').onclick=closeUI;
-function enhance(){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){toast('강화할 장비를 고르세요');return}const t=enhType(k),e=enhK(k),sk=t=='a'?'aenh':'enh',sf=t=='a'?'asafe':'wsafe';
+function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){toast('강화할 장비를 고르세요');return}const t=enhType(k),e=enhK(k),sk=bl?(t=='a'?'baenh':'benh'):(t=='a'?'aenh':'enh'),sf=t=='a'?'asafe':'wsafe';
   if(e>=9){toast('이미 최대 강화(+9)입니다');return}if(!EN.scroll||CONS[sk].get()<=0){toast(CONS[sk].name+'를 넣어 주세요');return}
-  CONS[sk].add(-1);const useSafe=EN.safe&&e>=3&&CONS[sf].get()>0;if(useSafe)CONS[sf].add(-1);const what=t=='a'?'AC -1':'데미지 +1';
-  if(R()<ENH_RATE[e]){enSet(EN.ref,baseK(k)+'+'+(e+1));SND.play('enhOk');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,'강화 성공! +'+(e+1),'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what}`,'#ffd23f')}
-  else if(e<3||useSafe){SND.play('enhFail');float(P.x,P.y,'강화 실패','#aab',true);log(useSafe?`강화에 실패했지만 안전 주문서 덕분에 ${nameK(k)}이(가) 무사합니다.`:`강화에 실패했습니다. ${nameK(k)} 그대로예요.`,useSafe?'#9fd0ff':'#aab')}
-  else{SND.play('enhFail');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);log(`강화 실패! ${nameK(k)}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
+  CONS[sk].add(-1);const what=t=='a'?'AC':'데미지';
+  /* normal scroll: one step; blessed: 1~3 steps, each step from +4 upward rolls ENH_RATE and can destroy the item */
+  const steps=bl?1+Math.floor(R()*3):1;let cur=e,safeUsed=false,boom=false,failed=false;
+  for(let q=0;q<steps&&cur<9;q++){if(R()<ENH_RATE[cur]){cur++;continue}
+    if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}boom=true;break}
+  if(boom){SND.play('enhFail');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
+  else{if(cur>e){enSet(EN.ref,baseK(k)+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
+    if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패','#aab',true);log(`강화에 실패했지만 안전 주문서 덕분에 장비가 무사합니다.`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
   save();renderEnh();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
 const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp;
@@ -1024,13 +1033,13 @@ function renderInv(){
   $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd><em class="nm">${shortN(c.name)}</em></button>`).join('');
   let h='';const PK=EN.pick,cls2=k=>PK?(enhType(k)==PK?' pk':' dim'):'';
   for(const q of['w','sh','h','a','s','p','g','b','r1','r2','n','e']){const k=INV.eq[q];if(!k)continue;h+=`<button class="cell worn${sel=='w:'+q?' on':''}${cls2(k)}" data-pe="${q}" title="${nameK(k)} (착용 중)">${icon(k)}<em class="nm wrn">착용</em></button>`}
-  for(const[k,c]of Object.entries(CONS)){if(c.get()<=0)continue;h+=`<button class="cell${sel=='c:'+k?' on':''}${PK?(k==(PK=='a'?'aenh':'enh')?' on':' dim'):''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd><em class="nm">${shortN(c.name)}</em></button>`}
+  for(const[k,c]of Object.entries(CONS)){if(c.get()<=0)continue;h+=`<button class="cell${sel=='c:'+k?' on':''}${PK?(k==(EN.bless?(PK=='a'?'baenh':'benh'):(PK=='a'?'aenh':'enh'))?' on':' dim'):''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd><em class="nm">${shortN(c.name)}</em></button>`}
   for(let i=0;i<BAG_MAX;i++){const k=INV.bag[i];h+=k?`<button class="cell${sel=='b:'+i?' on':''}${cls2(k)}" data-b="${i}" title="${nameK(k)}">${icon(k)}<em class="nm">${shortN(IT(k).name)}</em></button>`:'<div class="cell empty"></div>'}
   $('invGrid').innerHTML=h;
   let info='아이템을 클릭하면 정보 창이 떠요. 더블클릭하면 장비는 착용, 물약·주문서는 바로 사용해요.';
   if(false&&sel&&sel.startsWith('b:')){const k=INV.bag[+sel.slice(2)];if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc} · ${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비</small><div class="acts"><button data-act="eq">착용</button></div>`}}
   else if(false&&sel&&sel.startsWith('c:')){const c=CONS[sel.slice(2)];info=`<b>${c.name}</b> <em>보유 ${c.get()}개</em><br><small>${c.desc} · 단축키 ${c.key}</small><div class="acts"><button data-act="use">사용</button></div>`}
-  if(EN.pick){const t=EN.pick,sl=t=='w'?['w']:['a','sh','h','p','g','b'],worn=sl.filter(q=>INV.eq[q]&&enhType(INV.eq[q])==t);info=`<b class="pkT">✦ 강화할 ${t=='a'?'방어구':'무기'}를 고르세요</b> <small>(${CONS[t=='a'?'aenh':'enh'].name} ${CONS[t=='a'?'aenh':'enh'].get()}개)</small><br><small>가방에서 빛나는 장비를 누르세요. 착용 중인 장비도 고를 수 있어요.</small><div class="acts"><button data-pc="1">취소</button></div>`}
+  if(EN.pick){const t=EN.pick,sl=t=='w'?['w']:['a','sh','h','p','g','b'],worn=sl.filter(q=>INV.eq[q]&&enhType(INV.eq[q])==t);info=`<b class="pkT">✦ 강화할 ${t=='a'?'방어구':'무기'}를 고르세요</b> <small>(${CONS[EN.bless?(t=='a'?'baenh':'benh'):(t=='a'?'aenh':'enh')].name} ${CONS[EN.bless?(t=='a'?'baenh':'benh'):(t=='a'?'aenh':'enh')].get()}개)</small><br><small>가방에서 빛나는 장비를 누르세요. 착용 중인 장비도 고를 수 있어요.</small><div class="acts"><button data-pc="1">취소</button></div>`}
   $('invInfo').innerHTML=info;showTip();
 }
 const shortN=n=>n.replace(/ 주문서$/,'').replace(' 물약','').replace('무기 강화 안전','무기 안전').replace('방어구 강화 안전','방어구 안전');
@@ -1074,7 +1083,7 @@ P.hot=(P.hot||['hp','mp','tp','ret','enh','spd']).concat(Array(25).fill(null)).s
 function hotItem(v){if(!v)return null;if(SKL[v]){const S=SKL[v]();return{ic:S.ic,n:'',name:S.short}}if(CONS[v])return{ic:cicon(v),n:CONS[v].get(),name:CONS[v].name.replace(/ 주문서| 물약/,'').replace('체력','물약').replace('무기 강화 안전','무기안전').replace('방어구 강화 안전','방어안전').replace('방어구 강화','방어강화').replace('무기 강화','강화').replace('속도 향상','속도').replace('마을 귀환','귀환')};
   const it=IT(v);if(!it)return null;const own=INV.bag.includes(v)||Object.values(INV.eq).includes(v);return{ic:icon(v),n:own?'':'0',name:it.name,gear:true}}
 let hotSig='';
-function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.pot,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.spot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;
+function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.pot,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.spot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?h.ic:'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?h.name:'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)})}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${HK[k]}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){SKL[v]().use();return}
@@ -1172,7 +1181,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c=='enh'||b.dataset.c=='aenh'){sel=null;startPick(b.dataset.c=='aenh'?'a':'w');return}
+  if(['enh','aenh','benh','baenh'].includes(b.dataset.c)){sel=null;const c=b.dataset.c;startPick(c=='aenh'||c=='baenh'?'a':'w',c[0]=='b');return}
   if(EN.pick){if(b.dataset.pe){doPick({eq:b.dataset.pe});return}if(b.dataset.b!=null){doPick({b:+b.dataset.b});return}if(b.dataset.pc!=null){EN.pick=null;toast('강화를 취소했어요');renderInv();return}EN.pick=null}
   if(b.dataset.pe){const s='w:'+b.dataset.pe;sel=sel==s&&e.detail<2?null:s;if(e.detail>=2){unequip(b.dataset.pe);sel=null}}
   else if(b.dataset.b!=null){const s='b:'+b.dataset.b;sel=sel==s&&e.detail<2?null:s;if(e.detail>=2){equipFromBag(+b.dataset.b);sel=null}}
@@ -2433,7 +2442,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 84 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 85 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t;FPSW.t=FPSW.n=0;
     if(fps<(LQ==0?32:42)&&LQ<2){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

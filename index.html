@@ -218,8 +218,19 @@ body.touch.dock.port #dkC{order:1}body.touch.dock.port #dkR{order:2}body.touch.d
 body.touch.dock.port #dkL .dkXpBar{grid-column:1/3;margin:0}body.touch.dock.port #dkMenu{grid-row:1/3;grid-column:3}
 body.touch.dock.port #dkLog{height:40px}
 body.touch.dock.port #tCtl #bAtk{width:78px;height:78px}
+/* landscape phone: one thin strip — Lv + menu | HP·MP + log lines | one swipeable row of slots */
+body.touch.dock:not(.port) #dkFrame{grid-template-columns:132px minmax(0,1fr) minmax(0,1.35fr);gap:5px;padding:3px 5px calc(2px + env(safe-area-inset-bottom)) calc(5px + env(safe-area-inset-left))}
+body.touch.dock:not(.port) .dkNm,body.touch.dock:not(.port) .dkXpBar{display:none}body.touch.dock:not(.port) #dkL{gap:2px}body.touch.dock:not(.port) .dkLv{font-size:10px;padding:0 4px;line-height:15px}
+body.touch.dock:not(.port) #dkMenu button{height:28px;font-size:8.5px}body.touch.dock:not(.port) #dkMenu svg{width:14px;height:14px}
+body.touch.dock:not(.port) #dkC{gap:2px}body.touch.dock:not(.port) .dbar{height:14px}body.touch.dock:not(.port) .dbar span{font-size:9.5px;line-height:12px}body.touch.dock:not(.port) #dkCrest{width:28px;height:24px}
+body.touch.dock:not(.port) #dkLog{height:28px;font-size:10px;line-height:1.35;padding:1px 5px}body.touch.dock:not(.port) #dkChat{display:none}
+body.touch.dock:not(.port) #dkR{gap:2px}body.touch.dock:not(.port) #dkTabs button{height:13px;font-size:9px;line-height:11px}
+body.touch.dock:not(.port) #hot{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:calc((100% - 18px)/7);grid-template-rows:31px;grid-auto-rows:31px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+body.touch.dock:not(.port) #hot::-webkit-scrollbar{display:none}body.touch.dock:not(.port) #hot button{height:31px}body.touch.dock:not(.port) #hot .hs{grid-row:1}
+body.touch.dock:not(.port) #tCtl #bAtk{width:74px;height:74px}body.touch.dock:not(.port) #tCtl #bSpin{width:52px;height:52px;margin-bottom:26px}
+body.touch.dock:not(.port) #pad{width:120px!important;height:120px!important}
 body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-columns:repeat(13,minmax(0,1fr))}body.dock #dkR.wide #hot .hs{display:flex!important}body.dock #dkR.wide #hot .fk{grid-row:1}body.dock #dkR.wide #hot .num,body.dock #dkR.wide #hot .ek{grid-row:2}body.dock #dkR.wide #hot .atk{grid-column:span 5}body.dock #dkR.wide #hot #bSpin,body.dock #dkR.wide #hot #bInv,body.dock #dkR.wide #hot #bSk,body.dock #dkR.wide #hot #bEq{grid-column:span 2}body.dock #dkR.wide #hot{grid-auto-rows:40px}body.dock #dkR.wide #hot button{height:40px}
-@media (max-width:900px){#dkFrame{grid-template-columns:minmax(0,1fr) 330px}#dkL{display:none}}
+@media (max-width:900px){body:not(.touch) #dkFrame{grid-template-columns:minmax(0,1fr) 330px}body:not(.touch) #dkL{display:none}}
 @media (prefers-reduced-motion:reduce){#log div{animation:none}.bar i{transition:none}}
 </style>
 </head>
@@ -1281,7 +1292,7 @@ function rad(g,x,y,r0,r1,st,x1,y1){const q=g.createRadialGradient(x,y,r0,x1??x,y
 /* --- pre-rendered ground --- */
 const OX=N*HW,ground=document.createElement('canvas'),GW=N*HW*2,GH=N*HH*2+24;let GS=1;
 function buildGround(){
-  GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(6.6e7/(GW*GH))*10)/10):1;ground.width=GW*GS;ground.height=GH*GS;let g=ground.getContext('2d');if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d')}g.scale(GS,GS);const r=rng(404);
+  GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(6.6e7/(GW*GH))*10)/10):(matchMedia('(pointer:coarse)').matches||document.body.classList.contains('touch'))?.7:1;ground.width=GW*GS;ground.height=GH*GS;let g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS);const r=rng(404);
   const isW=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&T[id(i,j)]==WATER;
   const dep=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(!isW(i,j))continue;let d=1;while(d<4){let near=false;for(let a=-d;a<=d&&!near;a++)for(let b=-d;b<=d;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&!isW(x,y)){near=true;break}}if(near)break;d++}dep[id(i,j)]=d}
   const dia=(X,Y,s=0)=>{g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+HW+s*2,Y+HH);g.lineTo(X,Y+2*HH+s);g.lineTo(X-HW-s*2,Y+HH);g.closePath()};
@@ -1848,7 +1859,10 @@ const TREES=[broadleaf(11,false),broadleaf(23,false),broadleaf(31,false),broadle
 buildGround();
 /* split the huge ground canvas into 1024px tiles: one giant canvas is wider than a phone GPU's texture limit and
    makes every frame's ground copy fall back to slow software drawing */
-const GT=[],GTS=1024;{const gw=ground.width,gh=ground.height;for(let ty=0;ty<gh;ty+=GTS)for(let tx=0;tx<gw;tx+=GTS){const c=document.createElement('canvas');c.width=Math.min(GTS+2,gw-tx);c.height=Math.min(GTS+2,gh-ty);c.getContext('2d').drawImage(ground,tx,ty,c.width,c.height,0,0,c.width,c.height);GT.push({c,x:tx,y:ty})}ground.width=ground.height=1}
+const GT=[],GTS=1024;{const gw=ground.width,gh=ground.height;for(let ty=0;ty<gh;ty+=GTS)for(let tx=0;tx<gw;tx+=GTS){const c=document.createElement('canvas');c.width=Math.min(GTS+2,gw-tx);c.height=Math.min(GTS+2,gh-ty);c.getContext('2d').drawImage(ground,tx,ty,c.width,c.height,0,0,c.width,c.height);GT.push({c,x:tx,y:ty})}
+  /* phones: keep the CPU-side master copy (small at GS .7) so tiles can be refilled if the GPU drops canvas memory */
+  if(GS>=1||!matchMedia('(pointer:coarse)').matches)ground.width=ground.height=1;
+  else for(const t of GT)t.c.addEventListener('contextrestored',()=>{if(ground.width>1)t.c.getContext('2d').drawImage(ground,t.x,t.y,t.c.width,t.c.height,0,0,t.c.width,t.c.height)})}
 
 function drawWaterFx(){ // animated sparkles on visible water and foam lapping at the banks
   const isWt=(a,b)=>a<0||b<0||a>=N||b>=N||T[id(a,b)]==WATER;
@@ -2321,7 +2335,7 @@ function setPg(pg){$('hot').dataset.pg=pg;document.querySelectorAll('#dkTabs but
 /* the bottom dock is used on every device now. On phones the big attack / spin buttons float above it on the right
    (next to the joystick on the left), and bag / skills / gear sit in the dock's left column */
 function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),h=$('hot'),cb=$('clsBtn');document.body.classList.toggle('dock',on);
-  document.body.classList.toggle('port',innerHeight>innerWidth);
+  document.body.classList.toggle('port',(W&&H)?H>W*1.05:matchMedia('(orientation:portrait)').matches);
   if(on&&h.parentNode!=$('dkR'))$('dkR').appendChild(h);
   if(on&&cb.parentNode!=$('dkL'))$('dkL').appendChild(cb);
   if(tc&&$('bAtk').parentNode!=$('tCtl')){$('tCtl').append($('bSpin'),$('bAtk'));$('dkMenu').append($('bInv'),$('bSk'),$('bEq'))}

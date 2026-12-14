@@ -1662,7 +1662,7 @@ $('goBtn').focus();
 }
 </script>
 <script>
-(()=>{if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));let ev=null;const row=document.getElementById("instRow"),b=document.getElementById("instBtn");addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!matchMedia("(display-mode: standalone)").matches)row.hidden=false});b.onclick=async e=>{e.stopPropagation();if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;row.hidden=true};addEventListener("appinstalled",()=>{row.hidden=true})})();
+(()=>{if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));let ev=null;const row=document.getElementById("instRow"),b=document.getElementById("instBtn");addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!matchMedia("(display-mode: standalone)").matches)row.hidden=false});b.onclick=async e=>{e.stopPropagation();if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;row.hidden=true};addEventListener("appinstalled",()=>{row.hidden=true})})();
 </script>
 </body>
 </html>

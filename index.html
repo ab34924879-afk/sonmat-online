@@ -260,7 +260,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 108</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 109</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -1082,36 +1082,36 @@ const ITEMS={
   g_guard:{slot:'g',cls:'knight',set:'guard',name:'수호 건틀릿',def:2,atk:1,price:160,desc:'기사 전용 · 푸른 테를 두른 은빛 건틀릿'},
   b_guard:{slot:'b',cls:'knight',set:'guard',name:'수호 장화',def:3,price:150,desc:'기사 전용 · 무릎 보호대가 달린 은빛 판금 장화'},
   /* class gear, tier 2 and tier 3 (above 수호 / 바람숲 / 별무리) */
-  a_valor:{slot:'a',cls:'knight',set:'valor',name:'용맹 갑옷',def:11,hp:20,price:1100,desc:'기사 전용 · 푸른 강철 판금, 수호 갑옷보다 한 단계 위'},
-  h_valor:{slot:'h',cls:'knight',set:'valor',name:'용맹 투구',def:4,price:420,desc:'기사 전용 · 푸른 강철 깃장식 투구'},
-  g_valor:{slot:'g',cls:'knight',set:'valor',name:'용맹 건틀릿',def:3,atk:2,price:380,desc:'기사 전용 · 푸른 강철 건틀릿'},
-  b_valor:{slot:'b',cls:'knight',set:'valor',name:'용맹 장화',def:4,price:360,desc:'기사 전용 · 푸른 강철 판금 장화'},
-  a_dragon:{slot:'a',cls:'knight',set:'dragon',name:'용린 갑옷',def:15,hp:40,price:2600,desc:'기사 전용 · 붉은 용비늘을 덧댄 최상급 판금'},
-  h_dragon:{slot:'h',cls:'knight',set:'dragon',name:'용린 투구',def:6,price:900,desc:'기사 전용 · 붉은 비늘 투구'},
-  g_dragon:{slot:'g',cls:'knight',set:'dragon',name:'용린 건틀릿',def:4,atk:3,price:820,desc:'기사 전용 · 붉은 비늘 건틀릿'},
-  b_dragon:{slot:'b',cls:'knight',set:'dragon',name:'용린 장화',def:5,price:780,desc:'기사 전용 · 붉은 비늘 장화'},
-  a_gale:{slot:'a',cls:'elf',set:'gale',name:'질풍 갑옷',def:7,hp:15,price:1000,desc:'요정 전용 · 청록빛 경갑, 바람숲 갑옷보다 한 단계 위'},
-  h_gale:{slot:'h',cls:'elf',set:'gale',name:'질풍 머리띠',def:3,price:400,desc:'요정 전용 · 청록 잎새 머리띠'},
-  g_gale:{slot:'g',cls:'elf',set:'gale',name:'질풍 장갑',def:2,atk:2,price:380,desc:'요정 전용 · 청록 가죽 궁수 장갑'},
-  b_gale:{slot:'b',cls:'elf',set:'gale',name:'질풍 긴장화',def:3,price:340,desc:'요정 전용 · 청록 테를 두른 긴장화'},
-  a_moon:{slot:'a',cls:'elf',set:'moon',name:'월광 갑옷',def:10,hp:30,price:2400,desc:'요정 전용 · 달빛 은실로 엮은 최상급 경갑'},
-  h_moon:{slot:'h',cls:'elf',set:'moon',name:'월광 머리띠',def:4,price:850,desc:'요정 전용 · 달빛 보석 머리띠'},
-  g_moon:{slot:'g',cls:'elf',set:'moon',name:'월광 장갑',def:3,atk:3,price:800,desc:'요정 전용 · 은실 궁수 장갑'},
-  b_moon:{slot:'b',cls:'elf',set:'moon',name:'월광 긴장화',def:4,price:720,desc:'요정 전용 · 은빛 긴장화'},
-  a_aurora:{slot:'a',cls:'mage',set:'aurora',name:'극광 갑옷',def:5,hp:40,mp:20,price:1050,desc:'마법사 전용 · 오로라빛 로브, 별무리 갑옷보다 한 단계 위'},
-  h_aurora:{slot:'h',cls:'mage',set:'aurora',name:'극광 고깔',def:3,mp:10,price:400,desc:'마법사 전용 · 오로라빛 고깔모자'},
-  g_aurora:{slot:'g',cls:'mage',set:'aurora',name:'극광 장갑',def:2,atk:2,price:380,desc:'마법사 전용 · 오로라빛 비단 장갑'},
-  b_aurora:{slot:'b',cls:'mage',set:'aurora',name:'극광 신발',def:3,price:340,desc:'마법사 전용 · 오로라빛 신발'},
-  a_astral:{slot:'a',cls:'mage',set:'astral',name:'성운 갑옷',def:7,hp:70,mp:40,price:2500,desc:'마법사 전용 · 성운을 수놓은 최상급 로브'},
-  h_astral:{slot:'h',cls:'mage',set:'astral',name:'성운 고깔',def:4,mp:20,price:850,desc:'마법사 전용 · 성운빛 고깔모자'},
-  g_astral:{slot:'g',cls:'mage',set:'astral',name:'성운 장갑',def:3,atk:3,price:800,desc:'마법사 전용 · 성운빛 비단 장갑'},
-  b_astral:{slot:'b',cls:'mage',set:'astral',name:'성운 신발',def:4,price:720,desc:'마법사 전용 · 성운빛 신발'},
+  a_valor:{slot:'a',cls:'knight',set:'valor',name:'용맹 갑옷',def:11,hp:20,hpr:15,mpr:5,price:1100,desc:'기사 전용 · 푸른 강철 판금, 수호 갑옷보다 한 단계 위'},
+  h_valor:{slot:'h',cls:'knight',set:'valor',name:'용맹 투구',def:4,hpr:10,mpr:5,price:420,desc:'기사 전용 · 푸른 강철 깃장식 투구'},
+  g_valor:{slot:'g',cls:'knight',set:'valor',name:'용맹 건틀릿',def:3,atk:2,hpr:10,mpr:5,price:380,desc:'기사 전용 · 푸른 강철 건틀릿'},
+  b_valor:{slot:'b',cls:'knight',set:'valor',name:'용맹 장화',def:4,hpr:10,mpr:5,price:360,desc:'기사 전용 · 푸른 강철 판금 장화'},
+  a_dragon:{slot:'a',cls:'knight',set:'dragon',name:'용린 갑옷',def:15,hp:40,hpr:25,mpr:8,price:2600,desc:'기사 전용 · 붉은 용비늘을 덧댄 최상급 판금'},
+  h_dragon:{slot:'h',cls:'knight',set:'dragon',name:'용린 투구',def:6,hpr:15,mpr:8,price:900,desc:'기사 전용 · 붉은 비늘 투구'},
+  g_dragon:{slot:'g',cls:'knight',set:'dragon',name:'용린 건틀릿',def:4,atk:3,hpr:15,mpr:8,price:820,desc:'기사 전용 · 붉은 비늘 건틀릿'},
+  b_dragon:{slot:'b',cls:'knight',set:'dragon',name:'용린 장화',def:5,hpr:15,mpr:8,price:780,desc:'기사 전용 · 붉은 비늘 장화'},
+  a_gale:{slot:'a',cls:'elf',set:'gale',name:'질풍 갑옷',def:7,hp:15,hpr:12,mpr:12,price:1000,desc:'요정 전용 · 청록빛 경갑, 바람숲 갑옷보다 한 단계 위'},
+  h_gale:{slot:'h',cls:'elf',set:'gale',name:'질풍 머리띠',def:3,hpr:8,mpr:8,price:400,desc:'요정 전용 · 청록 잎새 머리띠'},
+  g_gale:{slot:'g',cls:'elf',set:'gale',name:'질풍 장갑',def:2,atk:2,hpr:8,mpr:8,price:380,desc:'요정 전용 · 청록 가죽 궁수 장갑'},
+  b_gale:{slot:'b',cls:'elf',set:'gale',name:'질풍 긴장화',def:3,hpr:8,mpr:8,price:340,desc:'요정 전용 · 청록 테를 두른 긴장화'},
+  a_moon:{slot:'a',cls:'elf',set:'moon',name:'월광 갑옷',def:10,hp:30,hpr:20,mpr:20,price:2400,desc:'요정 전용 · 달빛 은실로 엮은 최상급 경갑'},
+  h_moon:{slot:'h',cls:'elf',set:'moon',name:'월광 머리띠',def:4,hpr:12,mpr:12,price:850,desc:'요정 전용 · 달빛 보석 머리띠'},
+  g_moon:{slot:'g',cls:'elf',set:'moon',name:'월광 장갑',def:3,atk:3,hpr:12,mpr:12,price:800,desc:'요정 전용 · 은실 궁수 장갑'},
+  b_moon:{slot:'b',cls:'elf',set:'moon',name:'월광 긴장화',def:4,hpr:12,mpr:12,price:720,desc:'요정 전용 · 은빛 긴장화'},
+  a_aurora:{slot:'a',cls:'mage',set:'aurora',name:'극광 갑옷',def:5,hp:40,mp:20,hpr:5,mpr:15,price:1050,desc:'마법사 전용 · 오로라빛 로브, 별무리 갑옷보다 한 단계 위'},
+  h_aurora:{slot:'h',cls:'mage',set:'aurora',name:'극광 고깔',def:3,mp:10,hpr:5,mpr:10,price:400,desc:'마법사 전용 · 오로라빛 고깔모자'},
+  g_aurora:{slot:'g',cls:'mage',set:'aurora',name:'극광 장갑',def:2,atk:2,hpr:5,mpr:10,price:380,desc:'마법사 전용 · 오로라빛 비단 장갑'},
+  b_aurora:{slot:'b',cls:'mage',set:'aurora',name:'극광 신발',def:3,hpr:5,mpr:10,price:340,desc:'마법사 전용 · 오로라빛 신발'},
+  a_astral:{slot:'a',cls:'mage',set:'astral',name:'성운 갑옷',def:7,hp:70,mp:40,hpr:8,mpr:25,price:2500,desc:'마법사 전용 · 성운을 수놓은 최상급 로브'},
+  h_astral:{slot:'h',cls:'mage',set:'astral',name:'성운 고깔',def:4,mp:20,hpr:8,mpr:15,price:850,desc:'마법사 전용 · 성운빛 고깔모자'},
+  g_astral:{slot:'g',cls:'mage',set:'astral',name:'성운 장갑',def:3,atk:3,hpr:8,mpr:15,price:800,desc:'마법사 전용 · 성운빛 비단 장갑'},
+  b_astral:{slot:'b',cls:'mage',set:'astral',name:'성운 신발',def:4,hpr:8,mpr:15,price:720,desc:'마법사 전용 · 성운빛 신발'},
   w_rune:{slot:'w',hands:1,kind:'sword',cls:'knight',name:'룬 기사검',dmg:[7,13],price:1100,desc:'기사 전용 · 푸른 룬이 빛나는 한손 기사검'},
-  w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[9,19],price:2500,desc:'기사 전용 · 붉은 용비늘 손잡이의 양손 대검'},
+  w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[9,19],price:2500,desc:'기사 전용 · +6 강화부터 공격 시 확률로 하늘에서 벼락이 떨어져요 · 붉은 용비늘 손잡이의 양손 대검'},
   bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'질풍 장궁',dmg:[8,16],price:1100,desc:'요정 전용 · 바람을 머금은 청록 장궁'},
-  bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[11,22],price:2500,desc:'요정 전용 · 달빛 은시위를 건 신궁'},
+  bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[11,22],price:2500,desc:'요정 전용 · 달빛 은시위를 건 신궁 · +6 강화부터 활을 쏠 때 확률로 바람이 몰아쳐요'},
   st_aurora:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[9,18],price:1150,desc:'마법사 전용 · 오로라 수정을 박은 지팡이'},
-  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[12,25],price:2600,desc:'마법사 전용 · 성운을 가둔 보주 지팡이'},
+  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[12,25],price:2600,desc:'마법사 전용 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
   r_power:{slot:'r',name:'힘의 반지',atk:2,price:120,desc:'붉은 보석이 박힌 반지'},
   r_guard:{slot:'r',name:'수호의 반지',def:2,price:120,desc:'푸른 보석이 박힌 반지'},
   r_life:{slot:'r',name:'생명의 반지',hp:30,price:150,desc:'초록 보석이 박힌 반지'},
@@ -1379,21 +1379,31 @@ function hit(m,mult){
 /* +6 and higher weapons: a chance per hit to call down lightning (swords, staves) or a gale (bows, staves).
    Chance 8% at +6, +1.5% per level, up to 20%. Lightning: +50% damage (+8% per level over +6) and it chains to 2 nearby monsters at 60%.
    Gale: the same bonus on the target, half of it on every monster around it, and it blows them back. */
-const BOLTS=[],GUSTS=[];let procLock=false;const procChance=e=>e<6?0:Math.min(.2,.08+(e-6)*.015);
-function weaponProc(m,dmg){const e=enhK(INV.eq.w);if(procLock||R()>=procChance(e))return;procLock=true;const kd=wKind(),wind=kd=='bow'||(kd=='staff'&&R()<.5),bonus=Math.max(1,Math.round(dmg*(.5+(e-6)*.08)));
+const BOLTS=[],GUSTS=[],FIRES=[];let procLock=false;
+/* only each class's top weapon carries an element, from +6: knight's 용린 대검 calls lightning down from the sky, elf's 월광 신궁 a gale, mage's 성운 지팡이 a fire burst */
+const PROCW={w_dragon:'bolt',bw_moon:'wind',st_astral:'fire'},procKind=()=>{const w=INV.eq.w;return w?PROCW[String(w).split('+')[0]]||null:null};const procChance=e=>e<6?0:Math.min(.2,.08+(e-6)*.015);
+function weaponProc(m,dmg){const e=enhK(INV.eq.w),pk=procKind();if(!pk||procLock||R()>=procChance(e))return;procLock=true;const wind=pk=='wind',bonus=Math.max(1,Math.round(dmg*(.5+(e-6)*.08)));
   const dmgT=(t,d,tag,col)=>{t.hp-=d;t.fl=.12;t.aggro=true;t.st='chase';float(t.x,t.y,tag+' '+d,col,true);if(t.hp<=0&&t!==m&&!t.dead)kill(t)};
-  if(!wind){const tg=[m,...mobs.filter(x=>x!==m&&!x.dead&&dist(x,m)<3).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,2)];let pv=null;
-    tg.forEach((t,i)=>{BOLTS.push({x0:pv?pv.x:t.x,y0:pv?pv.y:t.y,z0:pv?30:230,x1:t.x,y1:t.y,t:0});dmgT(t,i?Math.round(bonus*.6):bonus,'번개','#a8ecff');pv=t});SND.play('zap');shake=Math.max(shake||0,.12)}
+  if(pk=='bolt'){const tg=[m,...mobs.filter(x=>x!==m&&!x.dead&&dist(x,m)<3).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,2)];
+    tg.forEach((t,i)=>{BOLTS.push({x0:t.x+(R()-.5)*.6,y0:t.y-.4,z0:320,x1:t.x,y1:t.y,t:-i*.07});dmgT(t,i?Math.round(bonus*.6):bonus,'벼락','#a8ecff')});SND.play('zap');shake=Math.max(shake||0,.16)}
+  else if(pk=='fire'){for(const t of mobs){if(t.dead||dist(t,m)>1.7)continue;dmgT(t,t===m?bonus:Math.round(bonus*.5),'화염','#ffb070')}FIRES.push({x:m.x,y:m.y,t:0});SND.play('zap')}
   else{for(const t of mobs){if(t.dead||dist(t,m)>1.8)continue;dmgT(t,t===m?bonus:Math.round(bonus*.5),'바람','#c8ffe0');const k2=.8/Math.max(.3,dist(t,P));move(t,(t.x-P.x)*k2,(t.y-P.y)*k2,.3,true)}GUSTS.push({x:m.x,y:m.y,t:0});SND.play('swing',2)}
   procLock=false}
-function drawProcFx(){
-  for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.t+=frameDt;if(b.t>.28){BOLTS.splice(i,1);continue}const[X0,Y0]=iso(b.x0,b.y0),[X1,Y1]=iso(b.x1,b.y1),y0=Y0-b.z0,y1=Y1-28,a=1-b.t/.28;
+function drawProcFx(){drawFires();
+  for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.t+=frameDt;if(b.t>.28){BOLTS.splice(i,1);continue}if(b.t<0)continue;const[X0,Y0]=iso(b.x0,b.y0),[X1,Y1]=iso(b.x1,b.y1),y0=Y0-b.z0,y1=Y1-28,a=1-b.t/.28;
     lights.push([X1,y1,110,'150,220,255',.6*a]);ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
     for(const[w,c]of[[7,`rgba(90,170,255,${.35*a})`],[3,`rgba(170,230,255,${.8*a})`],[1.2,`rgba(255,255,255,${a})`]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(X0,y0);const n=7;for(let k=1;k<n;k++){const u=k/n;ctx.lineTo(X0+(X1-X0)*u+(Math.sin(b.t*90+k*7.3)*11),y0+(y1-y0)*u+(Math.cos(b.t*70+k*3.1)*5))}ctx.lineTo(X1,y1);ctx.stroke()}
     ctx.fillStyle=rad(ctx,X1,y1,0,26,[`rgba(220,245,255,${a})`,'rgba(120,200,255,0)']);ctx.fillRect(X1-26,y1-26,52,52);ctx.restore()}
   for(let i=GUSTS.length-1;i>=0;i--){const g=GUSTS[i];g.t+=frameDt;if(g.t>.45){GUSTS.splice(i,1);continue}const[X,Y]=iso(g.x,g.y),u=g.t/.45,a=1-u;ctx.save();ctx.lineCap='round';
     for(let k=0;k<4;k++){const r=18+u*58+k*7,st=u*7+k*1.6;ctx.strokeStyle=`rgba(${k%2?'200,255,225':'235,255,245'},${.75*a})`;ctx.lineWidth=2.6-k*.4;ctx.beginPath();ctx.ellipse(X,Y-16-k*6,r,r*.42,0,st,st+2.4);ctx.stroke()}
     for(let k=0;k<5;k++){const an=u*9+k*1.25,r=14+u*50;ctx.fillStyle=`rgba(150,230,120,${.8*a})`;ctx.beginPath();ctx.ellipse(X+Math.cos(an)*r,Y-20-k*5+Math.sin(an)*r*.4,3,1.4,an,0,6.283);ctx.fill()}ctx.restore()}}
+function drawFires(){for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t+=frameDt;if(f.t>.6){FIRES.splice(i,1);continue}const[X,Y]=iso(f.x,f.y),u=f.t/.6,a=1-u;
+    lights.push([X,Y-20,130,'255,140,50',.7*a]);ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.strokeStyle=`rgba(255,150,60,${.8*a})`;ctx.lineWidth=4*a+1;ctx.beginPath();ctx.ellipse(X,Y,14+u*52,(14+u*52)*.42,0,0,6.283);ctx.stroke();
+    ctx.fillStyle=rad(ctx,X,Y-18,0,46,[`rgba(255,230,150,${.85*a})`,`rgba(255,110,30,${.5*a})`,'rgba(255,60,10,0)']);ctx.beginPath();ctx.ellipse(X,Y-18,46,40,0,0,6.283);ctx.fill();
+    for(let k=0;k<9;k++){const an=k*.7+f.x,r=8+u*30*(.5+(k%3)*.25),x=X+Math.cos(an)*r,y=Y+Math.sin(an)*r*.42,h=(26+(k%4)*10)*(1-u*.6);
+      ctx.fillStyle=`rgba(${k%2?'255,120,30':'255,200,90'},${.85*a})`;ctx.beginPath();ctx.moveTo(x-5,y);ctx.quadraticCurveTo(x-6,y-h*.5,x+Math.sin(f.t*20+k)*3,y-h);ctx.quadraticCurveTo(x+6,y-h*.5,x+5,y);ctx.closePath();ctx.fill()}
+    ctx.restore()}}
 function kill(m){
   m.dead=true;m.act=null;m.jz=0;m.die=.6;m.resp=m.t.resp;SND.play('die',{slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   P.xp+=m.t.xp;float(P.x,P.y,'+'+fmtN(m.t.xp)+' XP','#f4d27a');
@@ -1665,7 +1675,7 @@ let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.pre
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);$('bSpin').addEventListener('pointerdown',e=>{if(document.body.classList.contains('touch'))tHold={v:'sk:main',id:e.pointerId,x:e.clientX,y:e.clientY,t:wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 108`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 109`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -2196,7 +2206,7 @@ function update(dt){
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
     P.mvK+=((P.moving?1:0)-P.mvK)*Math.min(1,dt*10);
-    if(enhK(INV.eq.w)>=6&&R()<dt*(2+enhK(INV.eq.w)-6)){const bw=wKind()=='bow';parts.push({x:P.x+(R()-.5)*.35,y:P.y+(R()-.5)*.35,vx:(R()-.5)*.4,vy:(R()-.5)*.4,z:14+R()*26,vz:bw?10:30,t:0,life:.45,col:bw?'#c8ffe0':R()<.5?'#bfefff':'#ffffff'})}
+    if(procKind()&&enhK(INV.eq.w)>=6&&R()<dt*(2+enhK(INV.eq.w)-6)){const pk=procKind();parts.push({x:P.x+(R()-.5)*.35,y:P.y+(R()-.5)*.35,vx:(R()-.5)*.4,vy:(R()-.5)*.4,z:14+R()*26,vz:pk=='wind'?10:30,t:0,life:.45,col:pk=='wind'?'#c8ffe0':pk=='fire'?(R()<.5?'#ffb050':'#ffe090'):R()<.5?'#bfefff':'#ffffff'})}
     P.last+=dt;P.saveT=(P.saveT||0)+dt;if(P.saveT>4){P.saveT=0;save()}
     if(P.last>4)P.hp=Math.min(maxHp(),P.hp+maxHp()*(town(P.x,P.y)?.08:.02)*(1+gearSum('hpr')/100)*dt+gearSum('hpf')*dt);
     P.mp=Math.min(maxMp(),P.mp+(town(P.x,P.y)?4:1.2)*(1+gearSum('mpr')/100)*dt+gearSum('mpf')*dt);
@@ -3686,7 +3696,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 108 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 109 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='sword'?['idle','walk','sA','sB','sC','hit']:['idle','walk','shot','hit']);{const ft=now-prev;if(ft<21||HERO3D.busy()&&!(heroPW%3))HERO3D.pump(ft<21?(MOBILE?3:4):1.5)}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&!gfxLock){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

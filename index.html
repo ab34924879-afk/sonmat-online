@@ -166,7 +166,11 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
 #top{width:min(210px,34%);gap:6px}#me{padding:5px 8px}#me .nm{font-size:12px;margin-bottom:2px}#me .bar{height:12px;margin-top:3px}#me .bar span{font-size:10px;line-height:12px}#me .xp{height:5px}
 #me .eq{margin-top:5px;gap:4px;font-size:10.5px}#me .eq div{padding:2px 4px}#me .eq svg{width:12px;height:12px}#clsBtn{font-size:11px;padding:3px;margin-top:4px}
 #mapbox{padding:4px 4px 3px}#mm{width:116px;height:62px}#zone,#gold{font-size:11px;margin-top:1px}#sndRow{margin-top:3px;gap:3px}#sndRow button{font-size:10px;padding:2px 1px}
-@media (orientation:portrait) and (max-width:600px){#top{width:min(160px,44%)}#me{padding:4px 6px}#me .nm{font-size:11px}#me .bar{height:11px}#me .bar span{font-size:9.5px;line-height:11px}#me .eq{font-size:9.5px}#mm{width:92px;height:49px}#zone,#gold{font-size:10px}#sndRow button{font-size:9px}}
+/* phones in portrait: top HUD pulled up to the screen edge, bigger minimap */
+@media (orientation:portrait){body.touch #top{top:calc(4px + env(safe-area-inset-top)*.2)!important}body.touch #mapwrap{top:calc(env(safe-area-inset-top)*.2)!important}}
+/* phones in landscape: a bigger minimap that fills its card (it used to be narrower than the sound buttons) */
+@media (max-height:500px) and (orientation:landscape){body.touch #mm{width:170px;height:90px;display:block}body.touch #tCtl #bTs1{width:48px;height:48px;bottom:calc(100% + 2px);right:12px}body.touch #mapbox{padding:4px}body.touch #sndRow button{font-size:10px;padding:2px 1px}body.touch #zone{font-size:11.5px}}
+@media (orientation:portrait) and (max-width:600px){#top{width:min(160px,44%)}#me{padding:4px 6px}#me .nm{font-size:11px}#me .bar{height:11px}#me .bar span{font-size:9.5px;line-height:11px}#me .eq{font-size:9.5px}#mm{width:92px;height:49px}#zone,#gold{font-size:10px}#sndRow button{font-size:9px}body.touch #mm{width:150px;height:80px;display:block}}
 @media (pointer:fine) and (min-width:1100px) and (min-height:680px){body:not(.touch) #top{zoom:1.3}body:not(.touch) #mapbox{--mz:1.3}body:not(.touch) #hot{zoom:1.1}body:not(.touch) #log{font-size:14px}body:not(.touch) #toast{zoom:1.2}}
 @media (pointer:fine) and (min-width:1600px) and (min-height:900px){body:not(.touch) #top{zoom:1.55}body:not(.touch) #mapbox{--mz:1.55}body:not(.touch) #hot{zoom:1.3}body:not(.touch) #log{font-size:15.5px}}
 #dock{display:none}body.dock #log,body.dock #me{display:none}
@@ -215,7 +219,7 @@ body.touch.dock #tCtl{display:flex;align-items:flex-end;gap:10px;position:absolu
 body.touch.dock #tCtl button{position:relative;border-radius:50%;border:2px solid #c9a25a;color:#f3e6c4;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 14px #000a,inset 0 0 0 2px #000;touch-action:none;-webkit-tap-highlight-color:transparent}
 body.touch.dock #tCtl #bAtk{width:84px;height:84px;background:radial-gradient(circle at 40% 35%,#8a3a24,#4a160c 70%);font-size:13px;font-weight:700}body.touch.dock #tCtl #bAtk svg{width:34px;height:34px}
 body.touch.dock #tCtl #bSpin{width:60px;height:60px;background:radial-gradient(circle at 40% 35%,#2e4a5e,#121e28 70%);margin-bottom:34px}body.touch.dock #tCtl #bSpin svg{width:24px;height:24px}body.touch.dock #tCtl #skN{font-size:9.5px;white-space:nowrap}
-body.touch.dock #tCtl kbd{display:none}body.touch.dock #tCtl button:active{filter:brightness(1.3)}
+body.touch.dock #tCtl kbd{display:none}#tCtl{position:absolute}#tCtl #bTs1{position:absolute;right:8px;bottom:calc(100% + 10px);width:56px;height:56px;background:radial-gradient(circle at 40% 35%,#4a3e6a,#1a142c 70%)}#tCtl #bTs1 .ti svg,#tCtl #bSpin .ti svg{width:24px;height:24px}#tCtl #bTs1 .tn{font-size:9.5px;white-space:nowrap;max-width:54px;overflow:hidden}#tCtl #bTs1.empty{border-style:dashed;opacity:.75}#tCtl #bTs1.empty .ti{font-size:22px;line-height:1;color:#c9a25a}.dragging .ov *{pointer-events:none!important}.dragging .ov{pointer-events:none!important;opacity:.4;transition:opacity .15s}.dragging #tCtl{z-index:9}.tsk.drop{box-shadow:0 0 0 3px #ffd36a,0 0 16px #ffd36a!important}body.touch.dock #tCtl button:active{filter:brightness(1.3)}
 body.touch.dock #pad{bottom:calc(var(--dockH,0px) + 12px)!important;left:calc(16px + env(safe-area-inset-left))!important}
 /* portrait phone: everything stacks — bars, hotbar, log, then name/menu */
 body.touch.dock.port #dkFrame{grid-template-columns:1fr;gap:4px}
@@ -261,7 +265,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 127</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 128</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -272,7 +276,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 
 <div class="card" id="hot">
   <button class="atk" id="bAtk" aria-label="공격"><kbd>Space</kbd><svg viewBox="0 0 32 32"><path d="M26 4l2 2-13 13-3-3z" fill="#e6edf2"/><path d="M9 17l6 6-2 2-6-6z" fill="#c9a227"/><path d="M8 22l2 2-5 5-2-2z" fill="#6b4a2b"/></svg>공격</button>
-  <button id="bSpin" aria-label="회전베기"><kbd>Q</kbd><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#7fd3ff" stroke-width="3" stroke-dasharray="14 6"/><path d="M16 6l3 4h-6z" fill="#7fd3ff"/></svg><span id="skN">회전베기</span><i class="cd" id="spinCd"></i></button>
+  <button id="bSpin" class="tsk" data-ts="0" aria-label="스킬 칸 1"><kbd>Q</kbd><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#7fd3ff" stroke-width="3" stroke-dasharray="14 6"/><path d="M16 6l3 4h-6z" fill="#7fd3ff"/></svg><span id="skN">회전베기</span><i class="cd" id="spinCd"></i></button>
   <button class="hs num" data-hs="0" aria-label="단축키 1"><kbd>1</kbd><span class="hi"></span><b class="hl"></b><span class="n"></span></button>
   <button class="hs num" data-hs="1" aria-label="단축키 2"><kbd>2</kbd><span class="hi"></span><b class="hl"></b><span class="n"></span></button>
   <button class="hs num" data-hs="2" aria-label="단축키 3"><kbd>3</kbd><span class="hi"></span><b class="hl"></b><span class="n"></span></button>
@@ -304,7 +308,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 </div>
 <span id="enhN" hidden></span><div id="tag">자동사냥 없음 · 공격 버튼을 누르는 동안만 공격</div>
 
-<div id="pad"><div id="knob"></div></div><div id="tCtl"></div>
+<div id="pad"><div id="knob"></div></div><div id="tCtl"><button id="bTs1" class="tsk" data-ts="1" aria-label="스킬 칸 2"><span class="ti"></span><span class="tn"></span></button></div>
 
 <div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave">저장</button><button class="go alt" id="escQuit">저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escDiag">진단 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div><div id="qtyBox" hidden><div class="qb"><div class="qh"><div class="ic" id="qtyIc"></div><div><b id="qtyN"></b><small id="qtyP"></small></div></div><div class="qr"><button data-qd="-10">-10</button><button data-qd="-1">−</button><input id="qtyV" type="number" min="1" value="1" inputmode="numeric"><button data-qd="1">+</button><button data-qd="10">+10</button><button data-qd="max">최대</button></div><p id="qtyT"></p><div class="qa"><button id="qtyNo">취소</button><button id="qtyOk">구매</button></div></div></div></div></div>
@@ -1430,7 +1434,7 @@ const CLOUD=(()=>{
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
   return{on,grab,get S(){return S},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(Array.isArray(s.tsk))P.tsk=[s.tsk[0]??null,s.tsk[1]??null];if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 P.hp=maxHp();P.mp=maxMp();
@@ -1443,7 +1447,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
 const BASE_SPEED=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed')m*=b.mul;else if(b.kind=='gale')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,ticket:(P.ticket||0)+(P.voy&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,ticket:(P.ticket||0)+(P.voy&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -1773,11 +1777,11 @@ const SND=(()=>{
   /* music: two original generative pieces, a calm village theme in D major and an uneasy field theme in A minor */
   const mtof=m=>440*2**((m-69)/12);
   /* both themes are bright and hopeful: village in D major (I-V-vi-IV), field in C major (I-IV-V-vi... ) with a light march pulse */
-  const TR={village:{bpm:100,bars:[[50,54,57,62],[45,49,52,57],[47,50,54,59],[43,47,50,55]],scale:[62,64,66,69,71,74,76,78,81],drum:false},
+  const TR={village:{bpm:116,bars:[[50,54,57,62],[45,49,52,57],[47,50,54,59],[43,47,50,55]],scale:[62,64,66,69,71,74,76,78,81],drum:false},
             /* hunting themes: original heroic battle pieces (brass pads, string ostinato, war drums, horn melody), 8-bar loops */
-            dark:{bpm:116,epic:true,dark:true,bars:[[38,50,53,57],[34,46,50,53],[43,46,50,55],[33,45,49,52],[38,50,53,57],[34,46,50,53],[43,46,50,55],[33,45,49,52]],
+            dark:{bpm:138,epic:true,dark:true,bars:[[38,50,53,57],[34,46,50,53],[43,46,50,55],[33,45,49,52],[38,50,53,57],[34,46,50,53],[43,46,50,55],[33,45,49,52]],
               mel:[[[0,74,4],[4,72,2],[6,74,2]],[[0,77,4],[4,74,4]],[[0,70,3],[3,72,1],[4,74,4]],[[0,73,6],[6,76,2]],[[0,74,2],[2,77,2],[4,81,4]],[[0,82,3],[3,81,1],[4,77,4]],[[0,79,2],[2,77,2],[4,74,4]],[[0,73,8]]]},
-            field:{bpm:132,epic:true,bars:[[34,46,50,53],[36,48,52,55],[38,50,53,57],[41,53,57,60],[34,46,50,53],[36,48,52,55],[33,45,49,52],[38,50,53,57]],
+            field:{bpm:152,epic:true,bars:[[34,46,50,53],[36,48,52,55],[38,50,53,57],[41,53,57,60],[34,46,50,53],[36,48,52,55],[33,45,49,52],[38,50,53,57]],
               mel:[[[0,74,3],[3,77,1],[4,81,4]],[[0,79,2],[2,77,1],[3,76,1],[4,72,4]],[[0,74,3],[3,76,1],[4,77,2],[6,79,2]],[[0,81,6],[6,79,1],[7,77,1]],[[0,82,3],[3,81,1],[4,77,4]],[[0,79,3],[3,77,1],[4,76,2],[6,72,2]],[[0,73,2],[2,76,2],[4,81,4]],[[0,74,8]]]}};
   /* one eighth-note step of an epic track: ls counts steps since the track started */
   function epicStep(T,t,e,ls){const bi=Math.floor(ls/8)%8,bar=T.bars[bi],s8=ls%8,cyc=Math.floor(ls/64),B=musBus,dk=!!T.dark;
@@ -1793,7 +1797,7 @@ const SND=(()=>{
     if(s8==0||s8==3||s8==4){tone(dk?62:72,.32,{to:38,v:.32,t,bus:B});noise(.12,{ft:'lowpass',f:420,v:.18,t,bus:B})}
     if(s8==2||s8==6){noise(.14,{ft:'bandpass',f:1700,q:.7,v:.11,t,bus:B,wet:.25});tone(190,.08,{to:140,v:.06,t,bus:B})}
     if(bi%4==3&&s8>=4){for(let h=0;h<2;h++)noise(.07,{ft:'bandpass',f:1300+s8*120,q:.8,v:.05+s8*.008,t:t+h*e/2,bus:B})}
-    if(s8%2==1)noise(.03,{ft:'highpass',f:8000,v:.022,t,bus:B});
+    if(s8%2==1)noise(.03,{ft:'highpass',f:8000,v:.022,t,bus:B});noise(.018,{ft:'highpass',f:9500,v:.012,t:t+e/2,bus:B});
     /* horn melody (enters after the first 4 bars, then plays every cycle; second cycle adds a harmony a third below) */
     if(ls>=32||cyc>0)for(const[p,m,d]of T.mel[bi])if(p==s8){const dur=e*d*.95;
       tone(mtof(m),dur,{type:'sawtooth',v:.05,a:.04,t,bus:B,wet:.5,vib:4,lp:dk?1500:1900});tone(mtof(m-12),dur,{type:'triangle',v:.035,a:.04,t,bus:B,wet:.4});
@@ -1873,7 +1877,7 @@ addEventListener('keydown',e=>{
   if((c=='Enter'||c=='NumpadEnter')&&document.body.classList.contains('dock')){e.preventDefault();keys.clear();$('chatIn').focus();return}
   if(['Space','Tab',...MOVEK].includes(c))e.preventDefault();
   if(e.repeat)return; keys.add(c);
-  if(c=='Space'||c=='KeyJ')doAttack();else if(c=='KeyQ')doSpin();else if(c=='KeyK')openSk();else if(/^Digit[0-9]$/.test(c))useHot((+c.slice(5)+9)%10);else if(/^F([1-9]|1[0-2])$/.test(c))useHot(9+ +c.slice(1));else if(c=='KeyI')openInv();else if(c=='KeyC')openEq();else if(c=='KeyF'){const n=nearNPC();if(n)openShop(n)}else if(c=='KeyE')useHot(22);else if(c=='KeyR')useHot(23);else if(c=='Tab')openInv();else if(c=='KeyT')useHot(24);else if(c=='KeyX')cycleTarget();else if(c=='KeyV')openCls();else if(c=='KeyM'){SND.init();SND.setBgm(!SND.pref.bgm);sndUI()}else if(c=='Equal'||c=='NumpadAdd')setUZ(UZ*1.1);else if(c=='Minus'||c=='NumpadSubtract')setUZ(UZ/1.1);
+  if(c=='Space'||c=='KeyJ')doAttack();else if(c=='KeyQ')useTsk(0);else if(c=='KeyK')openSk();else if(/^Digit[0-9]$/.test(c))useHot((+c.slice(5)+9)%10);else if(/^F([1-9]|1[0-2])$/.test(c))useHot(9+ +c.slice(1));else if(c=='KeyI')openInv();else if(c=='KeyC')openEq();else if(c=='KeyF'){const n=nearNPC();if(n)openShop(n)}else if(c=='KeyE')useHot(22);else if(c=='KeyR')useHot(23);else if(c=='Tab')openInv();else if(c=='KeyT')useHot(24);else if(c=='KeyX')cycleTarget();else if(c=='KeyV')openCls();else if(c=='KeyM'){SND.init();SND.setBgm(!SND.pref.bgm);sndUI()}else if(c=='Equal'||c=='NumpadAdd')setUZ(UZ*1.1);else if(c=='Minus'||c=='NumpadSubtract')setUZ(UZ/1.1);
   else if((c=='Enter')&&P.dead)revive();
 });
 addEventListener('keyup',e=>keys.delete(e.code));
@@ -1914,9 +1918,10 @@ cv.addEventListener('pointermove',e=>{if(groundHold)holdPos={x:e.offsetX,y:e.off
 const bind=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;doAttack()});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
-addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);$('bSpin').addEventListener('pointerdown',e=>{if(document.body.classList.contains('touch'))tHold={v:'sk:main',id:e.pointerId,x:e.clientX,y:e.clientY,t:wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
+addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
+  dragStart(e,v,null);if(drag)drag.ts=i;useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 127`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 128`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -2210,7 +2215,14 @@ P.hot=(P.hot||['hp','mp','tp','ret','enh','spd']).concat(Array(25).fill(null)).s
 function hotItem(v){if(!v)return null;if(SKL[v]){const S=SKL[v]();return{ic:S.ic,n:'',name:S.short}}if(CONS[v])return{ic:cicon(v),n:CONS[v].get(),name:CONS[v].name.replace(/ 주문서| 물약/,'').replace('체력','물약').replace('무기 강화 안전','무기안전').replace('방어구 강화 안전','방어안전').replace('방어구 강화','방어강화').replace('무기 강화','강화').replace('속도 향상','속도').replace('마을 귀환','귀환')};
   const it=IT(v);if(!it)return null;const own=INV.bag.includes(v)||Object.values(INV.eq).includes(v);return{ic:icon(v),n:own?'':'0',name:it.name,gear:true}}
 let hotSig='';
-function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.pot,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;
+/* the two round skill buttons on touch screens: anything from the skill window (or a hp/mp potion) can be dragged onto them */
+P.tsk=P.tsk||['sk:main',null];let spinSvg=null;
+function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}SKL[v]().use()}else if(CONS[v])CONS[v].use()}
+function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
+  const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
+  ic.innerHTML=v0=='sk:main'?spinSvg:h0?h0.ic:'+';$('skN').textContent=v0=='sk:main'?(wKind()=='bow'?'연속사격':wKind()=='staff'?'화염구':'회전베기'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'?'':'none';b0.classList.toggle('empty',!h0);
+  const b1=$('bTs1'),v1=P.tsk[1],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?h1.ic:'+';b1.querySelector('.tn').textContent=h1?(h1.n!==''&&h1.n!=null?h1.name+' '+h1.n:h1.name):'스킬 칸';b1.classList.toggle('empty',!h1)}
+function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.tsk,P.pot,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?h.ic:'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?h.name:'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)})}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${HK[k]}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){SKL[v]().use();return}
@@ -2253,17 +2265,19 @@ function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localSt
 function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(wsk=='mp'){if(P.mp<maxMp()||P.mpot<=0)drinkMp();return}if(wsk=='sk:atk')doAttack();else if(!knows(wsk)){wsk='sk:main';doSpin(true)}else SKL[wsk]().use(true);
   /* 연속사격: a 3-arrow burst (0.17s apart), then a short breather before the next burst */
   if(wsk=='sk:main'&&wKind()=='bow')return .9}
-function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>!SKSHOP[k]||SKSHOP[k].cls==P.cls).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있는 동안 재사용 대기 없이 계속 나가고 MP만 들어요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
+function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>!SKSHOP[k]||SKSHOP[k].cls==P.cls).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 옆 동그란 칸 두 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. ':''}${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있는 동안 재사용 대기 없이 계속 나가고 MP만 들어요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r)dragStart(e,r.dataset.sk,null)});
 $('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
 $('skX').onclick=closeUI;
 function dragStart(e,val,from){if(e.button>0)return;drag={val,from,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}}
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;
-  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;const g=document.createElement('div');g.id='dragGhost';g.innerHTML=SKL[drag.val]?SKL[drag.val]().ic:CONS[drag.val]?cicon(drag.val):icon(drag.val);document.body.appendChild(g);drag.g=g}
-  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hs');document.querySelectorAll('#hot .hs.drop').forEach(b=>b!=t&&b.classList.remove('drop'));if(t)t.classList.add('drop')},{passive:true});
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;const g=document.createElement('div');g.id='dragGhost';g.innerHTML=SKL[drag.val]?SKL[drag.val]().ic:CONS[drag.val]?cicon(drag.val):icon(drag.val);document.body.appendChild(g);drag.g=g;document.body.classList.add('dragging')}
+  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hs,.tsk');document.querySelectorAll('.hs.drop,.tsk.drop').forEach(b=>b!=t&&b.classList.remove('drop'));if(t)t.classList.add('drop')},{passive:true});
 function dragEnd(e){if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.on)return;d.g.remove();dragJust=true;setTimeout(()=>dragJust=false,50);
-  document.querySelectorAll('#hot .hs.drop').forEach(b=>b.classList.remove('drop'));const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hs');
-  if(t){const k=+t.dataset.hs;if(d.from!=null){const o=P.hot[k];P.hot[k]=P.hot[d.from];P.hot[d.from]=o}else{for(let q=0;q<25;q++)if(P.hot[q]==d.val)P.hot[q]=null;P.hot[k]=d.val}SND.play('equip');toast(`단축키 ${HK[k]}에 등록했어요`)}
+  document.querySelectorAll('.hs.drop,.tsk.drop').forEach(b=>b.classList.remove('drop'));const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hs,.tsk');document.body.classList.remove('dragging');
+  if(t&&t.classList.contains('tsk')){const i=+t.dataset.ts;if(!wOK(d.val))toast('이 칸에는 배운 스킬이나 체력·마나 물약만 놓을 수 있어요');else{if(d.ts!=null&&d.ts!=i)P.tsk[d.ts]=P.tsk[i];P.tsk[i]=d.val;SND.play('equip');toast(`${wName(d.val)}을(를) ${i?'공격 버튼 위':'왼쪽'} 스킬 칸에 등록했어요`)}renderTs()}
+  else if(!t&&d.ts!=null){P.tsk[d.ts]=null;SND.play('click');toast('스킬 칸을 비웠어요');renderTs()}
+  else if(t){const k=+t.dataset.hs;if(d.from!=null){const o=P.hot[k];P.hot[k]=P.hot[d.from];P.hot[d.from]=o}else{for(let q=0;q<25;q++)if(P.hot[q]==d.val)P.hot[q]=null;P.hot[k]=d.val}SND.play('equip');toast(`단축키 ${HK[k]}에 등록했어요`)}
   else if(d.from!=null){P.hot[d.from]=null;SND.play('click');toast(`단축키 ${HK[d.from]}을(를) 비웠어요`)}
   hotSig='';renderHot();save()}
 addEventListener('pointerup',dragEnd);
@@ -2297,7 +2311,7 @@ document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdow
   /* touch: use the slot on pointerup, because browsers send no click for a second finger while the joystick is held */
   b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
   b.addEventListener('click',e=>{if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
-$('bSpin').addEventListener('click',()=>setWheel('sk:main'));
+$('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
 function openEq(){sel=null;renderEq();showUI('eqOv')}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'요정':Q.cls=='knight'?'기사':'마법사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
@@ -2398,7 +2412,7 @@ for(const g of['m','f'])$('pick'+g).onclick=()=>{P.gender=g;drawPick();setName()
 const defName=()=>P.gender=='f'?'리아':'리온';
 function cleanName(v){return (v||'').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'').slice(0,8)}
 function setName(){$('pname').textContent=`${CL().t} ${P.nm||defName()}`;$('nameIn').placeholder=defName();$('clsBtn').hidden=!(P.lv>=5&&P.cls=='squire');
-  $('skN').textContent=wKind()=='bow'?'연속사격':wKind()=='staff'?'화염구':'회전베기'}
+  renderTs()}
 $('nameIn').addEventListener('input',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 5: knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
 const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 체력 +40, AC -2. 빠른 근접 공격(0.5초)과 회전베기.'},
@@ -3917,9 +3931,9 @@ function buildMini(){const k=mmK();MK=k;const s=150/(2*N);mm.width=mmBase.width=
   b.setTransform(k,0,0,k,0,0);const pt=(x,y)=>[(x-y)*s+75,(x+y)*s/2+2];
   /* village ring */
   {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
-  const lab=(t,x,y,fc,sz,dy=0)=>{const[a,c]=pt(x,y);b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2.4;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
-  lab('오크 벌판',OC.x,OC.y,'#ffb08a',7);lab('어둠의 사냥터',DK.x,DK.y,'#d8b8ff',7);lab('감시탑',RU.x,RU.y,'#e8e2d2',6.4);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',7);lab('거인족 무덤',GB.x,GB.y,'#bfe8ff',7);lab('골렘 공방',GF.x,GF.y,'#ffc890',7);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6.6,-6);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',7);lab('솔빛 마을',C,C,'#ffe08a',8,-8);
+  const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
+  lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('어둠의 사냥터',DK.x,DK.y,'#d8b8ff',6.6);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('거인족 무덤',GB.x,GB.y,'#bfe8ff',6.2,0,-9);lab('골렘 공방',GF.x,GF.y,'#ffc890',6.2,4,2);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);
   /* soft vignette and a double gold frame */
   {const W2=150,H2=80,g=b.createRadialGradient(W2/2,H2/2,H2*.35,W2/2,H2/2,W2*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');b.fillStyle=g;b.fillRect(0,0,W2,H2);
    b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,W2-2,H2-2);b.strokeStyle='#e8c060';b.lineWidth=.8;b.strokeRect(1.6,1.6,W2-3.2,H2-3.2);b.strokeStyle='#e8c06055';b.lineWidth=.5;b.strokeRect(3.2,3.2,W2-6.4,H2-6.4);
@@ -3971,7 +3985,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 127 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 128 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='sword'?['idle','walk','sA','sB','sC','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;if(HERO3D.busy()){if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?(MOBILE?3:4):1)}else if(!(heroPW%(ft<21?3:6)))HERO3D.pump(.5,true)}else if(!act&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&!gfxLock){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

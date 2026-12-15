@@ -904,7 +904,7 @@ const fmtN=n=>n>=1e12?(n/1e12).toFixed(n>=1e13?0:1)+'조':n>=1e8?(n/1e8).toFixed
 const SKEY0='ashen-frontier-proto-v1',AKEY='ashen-frontier-accounts';
 const ACCTS=(()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'{}')||{}}catch(e){return{}}})();
 /* Firebase project for cloud saves (public web config, safe to ship). Empty = device-only saves like before. */
-const FB={apiKey:'',projectId:''};
+const FB={apiKey:'AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',projectId:'sonmat-online'};
 const ACCT=(()=>{const a=sessionStorage.getItem('af-acct');if(!a||!ACCTS[a])return null;
   /* with the server on, a session must come from a server login (or an explicit offline fallback) */
   if(FB.apiKey&&FB.projectId&&!sessionStorage.getItem('af-cloud')&&!sessionStorage.getItem('af-offline'))return null;return a})();

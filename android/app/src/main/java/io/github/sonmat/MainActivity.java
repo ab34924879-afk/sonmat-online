@@ -74,22 +74,52 @@ public class MainActivity extends Activity {
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
-    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
-    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); web.evaluateJavascript("try{dispatchEvent(new Event('pagehide'))}catch(e){}", null); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && web != null) hideBars(); }
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); if (web != null) web.saveState(o); }
+    private boolean closing = false;
+
+    // 백그라운드로 가면 저장 신호를 보낸 뒤 웹뷰(음악·타이머)를 멈추고, 돌아오면 다시 켠다.
+    @Override protected void onPause() {
+        super.onPause();
+        if (web == null) return;
+        web.evaluateJavascript("try{dispatchEvent(new Event('pagehide'))}catch(e){}", null);
+        web.onPause();
+        web.pauseTimers();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (web == null) return;
+        web.resumeTimers();
+        web.onResume();
+    }
 
     /** 뒤로 가기 = 게임의 ESC(메뉴 열기/창 닫기). 앱 종료는 홈 버튼으로. */
     @Override
     public void onBackPressed() {
+        if (web == null) return;
         web.evaluateJavascript("(function(){var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true};"
             + "document.dispatchEvent(new KeyboardEvent('keydown',o));document.dispatchEvent(new KeyboardEvent('keyup',o));})()", null);
     }
 
+    /** 앱을 완전히 끈다: 웹뷰(음악 포함)를 멈추고 없앤 뒤, 작업을 지우고 프로세스까지 끝낸다. */
     void closeApp() {
         runOnUiThread(() -> {
-            try { web.stopLoading(); } catch (Exception ignored) { }
-            if (Build.VERSION.SDK_INT >= 21) finishAndRemoveTask(); else finish();
+            if (closing) return;
+            closing = true;
+            if (web != null) {
+                try { web.stopLoading(); } catch (Exception ignored) { }
+                try { web.onPause(); web.pauseTimers(); } catch (Exception ignored) { }
+                try { web.loadUrl("about:blank"); } catch (Exception ignored) { }
+                try {
+                    if (web.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) web.getParent()).removeView(web);
+                    web.removeAllViews();
+                    web.destroy();
+                } catch (Exception ignored) { }
+                web = null;
+            }
+            if (Build.VERSION.SDK_INT >= 21) finishAndRemoveTask(); else finishAffinity();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                () -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
         });
     }
 

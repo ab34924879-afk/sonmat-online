@@ -274,7 +274,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 136</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 137</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -479,28 +479,27 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
   ell(H.head,skin,fem?.1:.103,fem?.118:.124,fem?.106:.11,0,.12,0);                  // skull
   ell(H.head,skin,fem?.07:.076,.07,.08,0,.055,.022);                                   // jaw, a little sharp
   for(const s of[-1,1]){                                                                // face
-    /* eyes: white, big two-tone iris, pupil, two catch-lights, dark upper lash line (reads clearly even when small) */
-    const EZ=.1,ex=s*.04,ey=.118;
-    const wh=ell(H.head,M(0xfdfbf6,{roughness:.3,emissive:0x3a3a36}),fem?.029:.027,fem?.025:.02,.008,ex,ey,EZ);wh.rotation.z=-s*.08;
-    ell(H.head,M(fem?0x3a86e0:0x2f6fb8,{roughness:.2,emissive:fem?0x0c3a78:0x0a2c58}),.017,fem?.021:.017,.006,ex-s*.002,ey-.001,EZ+.0045);
-    ell(H.head,M(fem?0x8fd0ff:0x7ab8ec,{roughness:.2,emissive:0x2a6aa8}),.0095,.007,.004,ex-s*.002,ey-.009,EZ+.0075);
-    ell(H.head,M(0x0a0e18,{roughness:.2}),.0068,fem?.0085:.0072,.004,ex-s*.002,ey+.001,EZ+.008);
-    ell(H.head,M(0xffffff,{emissive:0xffffff}),.0042,.0042,.003,ex-s*.007,ey+.006,EZ+.011);
-    ell(H.head,M(0xffffff,{emissive:0xffffff}),.0022,.0022,.002,ex+s*.004,ey-.005,EZ+.011);
-    const lid=rbox(H.head,M(0x141a26,{roughness:.4}),.06,.0055,.012,ex,ey+(fem?.025:.02),EZ+.002);lid.rotation.z=-s*.1;
-    const low=rbox(H.head,M(0x8a6a66,{roughness:.6}),.026,.002,.008,ex,ey-(fem?.025:.02),EZ+.001);low.rotation.z=s*.08;
-    const br=rbox(H.head,M(0x2e5880,{roughness:.6}),fem?.042:.05,fem?.005:.008,.012,s*.043,fem?.158:.152,.099);br.rotation.z=s*(fem?.1:.18);
+    /* eyes: small almond eyes set under the brow, shaded socket, dark iris with one tiny glint, thin lash line */
+    const EZ=.1,ex=s*.039,ey=.12;
+    ell(H.head,M(0xc9987e,{roughness:.9}),.03,.016,.012,ex,ey+.006,EZ-.004);
+    const wh=ell(H.head,M(0xeee6dc,{roughness:.5}),.021,fem?.011:.0098,.007,ex,ey,EZ);wh.rotation.z=-s*.1;
+    ell(H.head,M(0x2a4a6e,{roughness:.3,emissive:0x081828}),.0085,fem?.0088:.008,.005,ex-s*.002,ey,EZ+.004);
+    ell(H.head,M(0x070a10,{roughness:.2}),.0045,.0048,.004,ex-s*.002,ey,EZ+.0065);
+    ell(H.head,M(0xffffff,{emissive:0xffffff}),.0018,.0018,.0015,ex-s*.005,ey+.003,EZ+.0085);
+    const lid=rbox(H.head,M(0x1a1410,{roughness:.5}),.044,fem?.0042:.0034,.01,ex,ey+(fem?.0095:.0085),EZ+.002);lid.rotation.z=-s*(fem?.14:.06);
+    const br=rbox(H.head,M(0x2c4a68,{roughness:.7}),fem?.04:.048,fem?.0055:.0085,.014,s*.043,fem?.145:.141,.1);br.rotation.z=s*(fem?.08:.04);
     if(cls=='elf'){const ear=fem?cone(H.head,skin,.022,.11,s*.108,.135,-.005,8):cone(H.head,skin,.026,.19,s*.118,.145,-.01,8);ear.rotation.z=-s*(fem?1.15:1.25);ear.rotation.x=-.3}
     else ell(H.head,skin2,.016,.03,.02,s*.103,.112,0)}
-  ell(H.head,skin2,.011,.016,.012,0,.09,.113);ell(H.head,M(0xffe6d2,{roughness:.5}),.004,.012,.004,0,.1,.118);                                          // nose
-  {const mo=rbox(H.head,M(fem?0xc06a68:0xa0605a),.03,.005,.006,0,.058,.103);mo.rotation.z=-.18}
-  if(fem){for(const s of[-1,1]){const la=rbox(H.head,M(0x1e2433),.038,.007,.01,s*.045,.134,.104);la.rotation.z=s*-.22;const lt=rbox(H.head,M(0x1e2433),.012,.005,.008,s*.068,.14,.098);lt.rotation.z=s*-.7}
-    const lip=rbox(H.head,M(0xd8606e,{roughness:.35}),.026,.006,.006,0,.058,.105);for(const s of[-1,1])ell(H.head,M(0xf0a0a0,{roughness:.9,transparent:true,opacity:.45}),.022,.014,.006,s*.06,.085,.095)}
-  else{ell(H.head,skin,.084,.05,.074,0,.045,.018);ell(H.head,M(0x9c8a82,{roughness:1,transparent:true,opacity:.28}),.07,.034,.05,0,.04,.05)}   // slanted smile
-  /* arms and legs */
-  for(const s of[-1,1]){const sh=piv(H.torso,s*sw,.42,0);ell(sh,skin,.052,.05,.05,0,-.005,0);
-    limb(sh,skin,.046,.23);ell(sh,skin,fem?.05:.056,.075,fem?.048:.054,0,-.13,.008);ell(sh,skin,.062,.07,.06,s*.006,-.03,0);const el=piv(sh,0,-.29,0);ell(el,skin,.043,.043,.043,0,0,0);limb(el,skin,.04,.2);ell(el,skin,fem?.043:.048,.07,.042,0,-.07,.004);const hand=piv(el,0,-.27,0);ell(hand,skin,.036,.05,.028,0,-.01,0);{const th2=ell(hand,skin,.014,.03,.014,-s*.03,.0,.018);th2.rotation.z=s*.5}
-    const th=piv(H.hips,s*(fem?.085:.082),-.05,0);limb(th,skin,fem?.07:.066,.36);ell(th,skin,fem?.074:.072,.13,.074,0,-.16,.012);const kn=piv(th,0,-.44,0);ell(kn,skin,.055,.055,.055,0,0,0);limb(kn,skin,.052,.36);ell(kn,skin,.056,.1,.058,0,-.12,-.014);const ft=piv(kn,0,-.44,0);ell(ft,skin,.045,.035,.1,0,-.005,.035);
+  ell(H.head,skin2,.011,.016,.012,0,.09,.113);ell(H.head,M(0xb58670,{roughness:.9}),.006,.003,.004,0,.079,.112);                                          // nose
+  {const mo=rbox(H.head,M(fem?0x9a5a56:0x7e5048),.026,.0035,.006,0,.058,.103);mo.rotation.z=0}
+  if(fem){for(const s of[-1,1]){const lt=rbox(H.head,M(0x1a1410),.01,.0035,.008,s*.061,.131,.098);lt.rotation.z=s*-.5}
+    rbox(H.head,M(0xb86a66,{roughness:.5}),.022,.004,.005,0,.059,.104)}
+  else{ell(H.head,skin,.084,.05,.074,0,.045,.018)}   // slanted smile
+  /* arms and legs, dressed in plain dark linen with leather shoes (armour pieces sit on top) */
+  const CL=TM(fem?0x3e3a44:0x3a3630,'cloth'),SH=TM(0x4a3524,'leather');
+  for(const s of[-1,1]){const sh=piv(H.torso,s*sw,.42,0);ell(sh,CL,.052,.05,.05,0,-.005,0);
+    limb(sh,CL,.046,.23);ell(sh,CL,fem?.05:.056,.075,fem?.048:.054,0,-.13,.008);ell(sh,CL,.062,.07,.06,s*.006,-.03,0);const el=piv(sh,0,-.29,0);ell(el,CL,.043,.043,.043,0,0,0);limb(el,CL,.04,.2);ell(el,CL,fem?.043:.048,.07,.042,0,-.07,.004);const hand=piv(el,0,-.27,0);ell(hand,skin,.036,.05,.028,0,-.01,0);{const th2=ell(hand,skin,.014,.03,.014,-s*.03,.0,.018);th2.rotation.z=s*.5}
+    const th=piv(H.hips,s*(fem?.085:.082),-.05,0);limb(th,CL,fem?.07:.066,.36);ell(th,CL,fem?.074:.072,.13,.074,0,-.16,.012);const kn=piv(th,0,-.44,0);ell(kn,CL,.055,.055,.055,0,0,0);limb(kn,CL,.052,.36);ell(kn,CL,.056,.1,.058,0,-.12,-.014);const ft=piv(kn,0,-.44,0);ell(ft,SH,.045,.035,.1,0,-.005,.035);
     Object.assign(H,s<0?{shR:sh,elR:el,handR:hand,thR:th,knR:kn,ftR:ft}:{shL:sh,elL:el,handL:hand,thL:th,knL:kn,ftL:ft})}
   /* the bracelet: silver band, magic-blue stone */
   torus(H.elR,MET(0xc9d3de),.047,.01,0,-.22,0).rotation.x=Math.PI/2;ell(H.elR,M(0x3fa9f5,{emissive:0x1a70c0,emissiveIntensity:.9,roughness:.15}),.014,.014,.01,0,-.22,.048);
@@ -606,7 +605,7 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
       mesh(geo('kite',()=>new TH.ExtrudeGeometry(s2,{depth:.03,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2})),MET(0xdfe6ec),sd,0,0,-.02);const em=mesh(geo('oct',()=>new TH.OctahedronGeometry(.07,0)),M(0x2e4a7e,{roughness:.4}),sd,0,-.02,.03);em.scale.set(.7,1.3,.4)}}
   /* male elf: a slimmer, lighter frame (narrow shoulders and hips, thinner limbs), head kept at its own size */
   if(cls=='elf'&&!fem){H.hips.scale.set(.86,1,.88);H.head.scale.set(.95/.86,1.02,.95/.88);for(const k of['thL','thR'])H[k].scale.set(.94,1,.94);H.slim=1}
-  H.root.scale.setScalar(fem?.96:1.04);H.head.scale.multiplyScalar(1.07);if(!fem&&!H.slim)for(const k of['shL','shR'])H[k]&&H[k].scale.set(1.1,1,1.1);
+  H.root.scale.setScalar(fem?.96:1.04);H.head.scale.multiplyScalar(.93);if(!fem&&!H.slim)for(const k of['shL','shR'])H[k]&&H[k].scale.set(1.1,1,1.1);
   H.root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
   return H}
 
@@ -1988,7 +1987,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 136`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 137`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -4153,7 +4152,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 136 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 137 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='sword'?['idle','walk','sA','sB','sC','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;if(HERO3D.busy()){if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?(MOBILE?3:4):1)}else if(!(heroPW%(ft<21?3:6)))HERO3D.pump(.5,true)}else if(!act&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&!gfxLock){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

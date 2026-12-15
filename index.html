@@ -152,7 +152,7 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
 @media (max-height:450px){body.touch #hot{grid-template-columns:repeat(6,46px);gap:4px;bottom:calc(6px + env(safe-area-inset-bottom))}body.touch #hot button{width:46px;height:46px;font-size:9.5px;white-space:nowrap;letter-spacing:-.4px;gap:0}body.touch #hot .atk{height:96px}body.touch #hot svg{width:20px;height:20px}body.touch #hot kbd{font-size:9px}body.touch #hot .n{font-size:10px}
   #mapbox{padding:3px}#mm{width:84px;height:45px}#zone,#gold{font-size:9.5px;margin-top:0}#sndRow{margin-top:2px}#sndRow button{font-size:8.5px;padding:1px}
   body.touch #pad{width:112px;height:112px;bottom:calc(12px + env(safe-area-inset-bottom))}#knob{transform:scale(.85)}}
-#buffs{display:flex;gap:4px}#buffs div{display:flex;align-items:center;gap:3px;background:var(--panel);border:1px solid #4cd07a88;border-radius:7px;padding:2px 6px 2px 3px;font-size:11px;color:#bff5cf}#buffs svg{width:18px;height:18px}
+#zTag{align-self:flex-start;padding:2px 10px;border-radius:999px;background:rgba(14,18,16,.72);border:1px solid #f0c35a55;color:#f4d27a;font-size:12px;font-weight:700;letter-spacing:.3px;text-shadow:0 1px 2px #000;white-space:nowrap}#zTag:empty{display:none}#buffs{display:flex;gap:4px}#buffs div{display:flex;align-items:center;gap:3px;background:var(--panel);border:1px solid #4cd07a88;border-radius:7px;padding:2px 6px 2px 3px;font-size:11px;color:#bff5cf}#buffs svg{width:18px;height:18px}
 #slotOv{z-index:7;align-items:center;justify-content:center}#slotOv .box{width:min(440px,100%);margin:auto;text-align:center}#slotL{display:grid;gap:10px;margin:16px 0}.slotC{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid #f0c35a55;background:#000a;color:#f3ead7;font:inherit;text-align:left;cursor:pointer;width:100%}.slotC:hover,.slotC:focus-visible{border-color:#f0c35a;background:#f0c35a1c}.slotC .n{font-size:22px;width:26px;text-align:center;color:#f0c35a;font-weight:700}.slotC b{font-size:17px;color:#f4d27a}.slotC small{display:block;opacity:.8;margin-top:2px}.slotC.empty b{color:#bfe6a8}.slotC .del{margin-left:auto;padding:6px 10px;border-radius:8px;border:1px solid #c8584a88;background:#3a1410aa;color:#ffb8a8;font:inherit;font-size:12px;cursor:pointer}.slotC .del.arm{background:#a8301e;color:#fff}.slotC.pend{border-color:#c8584a;background:#2a0e0caa}.slotC.pend b{text-decoration:line-through;opacity:.7}#slotWho button,.lgWho button{margin-left:8px}
 #login{z-index:7;align-items:center;justify-content:center}#login .box{width:min(380px,100%);margin:auto;text-align:center}
 .lgL{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;margin:8px 0;font-size:13px;color:#d8cfb8}.lgL input{font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0009;color:#fff;outline:0}.lgL input:focus{border-color:var(--gold)}
@@ -255,7 +255,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
     <div class="bar xp"><i id="xpb"></i></div>
     <div class="eq"><div title="무기"><svg viewBox="0 0 16 16"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#c89260"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#6b4a2b"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#d9cfb8"/></svg><span id="eqWn">수련용 검</span><em id="eqWs">공+2</em></div><div title="갑옷"><svg viewBox="0 0 16 16"><path d="M4 2h8l2 3-2 1v8H4V6L2 5z" fill="#b89a6a"/><path d="M6 6v7M10 6v7M4 9h8" stroke="#8a6f46" stroke-width=".8"/></svg><span id="eqAn">수련 갑옷</span><em id="eqAs">AC -1</em></div></div>
   </div>
-  <div id="buffs"></div>
+  <div id="zTag"></div><div id="buffs"></div>
   <div class="card" id="tgt" hidden>
     <div class="nm"><span id="tgn"></span><span id="tgl"></span></div>
     <div class="bar hp"><i id="tgb"></i></div>
@@ -265,7 +265,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 130</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 131</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -1950,7 +1950,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   dragStart(e,v,null);if(drag)drag.ts=i;useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 130`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 131`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -2470,7 +2470,7 @@ function pickCls(c){P.cls=c;const w=CLS_INFO[c].w;
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */
-let lastZone='';
+let lastZone='';const zSeen=new Set();
 function update(dt){
   time+=dt;
   // player
@@ -2509,7 +2509,7 @@ function update(dt){
     P.last+=dt;P.saveT=(P.saveT||0)+dt;if(P.saveT>4){P.saveT=0;save()}
     if(P.last>4)P.hp=Math.min(maxHp(),P.hp+maxHp()*(town(P.x,P.y)?.08:.02)*(1+gearSum('hpr')/100)*dt+gearSum('hpf')*dt);
     P.mp=Math.min(maxMp(),P.mp+(town(P.x,P.y)?4:1.2)*(1+gearSum('mpr')/100)*dt+gearSum('mpf')*dt);
-    SND.setZone(town(P.x,P.y)?'village':((P.y>=64&&P.x<62)||P.x>=113&&P.y>=31)?'dark':'field');const z=zoneOf(P.x,P.y);if(z!=lastZone){if(lastZone&&started)toast(z,true);lastZone=z;$('zone').textContent=z}
+    SND.setZone(town(P.x,P.y)?'village':((P.y>=64&&P.x<62)||P.x>=113&&P.y>=31)?'dark':'field');const z=zoneOf(P.x,P.y);if(z!=lastZone){/* the big centre banner only the first time a zone is entered this session; the corner tag always shows where you are */if(lastZone&&started&&!zSeen.has(z))toast(z,true);zSeen.add(z);lastZone=z;$('zone').textContent=z;$('zTag').textContent=z}
   }
   // monsters
   const safe=town(P.x,P.y)||!!P.voy;
@@ -4027,7 +4027,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 130 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 131 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='sword'?['idle','walk','sA','sB','sC','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;if(HERO3D.busy()){if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?(MOBILE?3:4):1)}else if(!(heroPW%(ft<21?3:6)))HERO3D.pump(.5,true)}else if(!act&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&!gfxLock){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

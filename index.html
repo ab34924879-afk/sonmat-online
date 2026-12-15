@@ -152,6 +152,7 @@ body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px +
   #mapbox{padding:3px}#mm{width:84px;height:45px}#zone,#gold{font-size:9.5px;margin-top:0}#sndRow{margin-top:2px}#sndRow button{font-size:8.5px;padding:1px}
   body.touch #pad{width:112px;height:112px;bottom:calc(12px + env(safe-area-inset-bottom))}#knob{transform:scale(.85)}}
 #buffs{display:flex;gap:4px}#buffs div{display:flex;align-items:center;gap:3px;background:var(--panel);border:1px solid #4cd07a88;border-radius:7px;padding:2px 6px 2px 3px;font-size:11px;color:#bff5cf}#buffs svg{width:18px;height:18px}
+#slotOv{z-index:7;align-items:center;justify-content:center}#slotOv .box{width:min(440px,100%);margin:auto;text-align:center}#slotL{display:grid;gap:10px;margin:16px 0}.slotC{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid #f0c35a55;background:#000a;color:#f3ead7;font:inherit;text-align:left;cursor:pointer;width:100%}.slotC:hover,.slotC:focus-visible{border-color:#f0c35a;background:#f0c35a1c}.slotC .n{font-size:22px;width:26px;text-align:center;color:#f0c35a;font-weight:700}.slotC b{font-size:17px;color:#f4d27a}.slotC small{display:block;opacity:.8;margin-top:2px}.slotC.empty b{color:#bfe6a8}.slotC .del{margin-left:auto;padding:6px 10px;border-radius:8px;border:1px solid #c8584a88;background:#3a1410aa;color:#ffb8a8;font:inherit;font-size:12px;cursor:pointer}.slotC .del.arm{background:#a8301e;color:#fff}#slotWho button,.lgWho button{margin-left:8px}
 #login{z-index:7;align-items:center;justify-content:center}#login .box{width:min(380px,100%);margin:auto;text-align:center}
 .lgL{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;margin:8px 0;font-size:13px;color:#d8cfb8}.lgL input{font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0009;color:#fff;outline:0}.lgL input:focus{border-color:var(--gold)}
 .cell.pk{box-shadow:0 0 0 2px #ffd36a,0 0 10px #ffd36a88!important}.cell.dim{opacity:.35}.pkW{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pkW .cell{width:52px;height:52px}.pkT{color:#ffd36a}.lgMsg{min-height:20px;margin:4px 0;font-size:13px;color:#ff9a80}.lgMsg.ok{color:#9fe39a}#lgExit[hidden]{display:none!important}.lgB{display:flex;flex-direction:column;gap:8px;margin-top:6px}.lgB .go{width:100%}.go.alt{background:#2a3631;color:var(--ink);border:1px solid var(--line)}.lgNote{font-size:11.5px;opacity:.75;margin-top:12px}
@@ -259,7 +260,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 103</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 104</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -304,7 +305,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 
 <div id="pad"><div id="knob"></div></div><div id="tCtl"></div>
 
-<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave">저장</button><button class="go alt" id="escQuit">저장 후 나가기</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escDiag">진단 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
+<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave">저장</button><button class="go alt" id="escQuit">저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escDiag">진단 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
 <div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="e" style="grid-area:e"></div><canvas id="pv" style="grid-area:pv"></canvas></div>
@@ -326,6 +327,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
     <div class="lgB"><button class="go" id="lgIn" type="submit">로그인</button><button class="go alt" id="lgNew" type="button">회원가입</button><button class="go alt" id="lgExit" type="button" hidden>나가기</button></div>
     <p class="sub lgNote" id="lgNote">이 계정은 지금 쓰는 기기(브라우저·앱) 안에만 저장돼요. 다른 기기에서 같은 계정으로 이어서 하려면 서버가 필요해서, 지금은 저장 코드 복사/불러오기로 옮길 수 있어요.</p>
   </form></div>
+<div class="ov" id="slotOv" hidden><div class="box"><h2>캐릭터 선택</h2><p class="sub" id="slotWho"></p><div id="slotL"></div><p class="sub">한 계정에 캐릭터를 3개까지 키울 수 있어요. 기사·요정·마법사를 하나씩 키워 보세요.</p></div></div>
 <div class="ov" id="start">
   <div class="box">
     <h1>손맛 온라인</h1>
@@ -949,6 +951,12 @@ const ACCT=(()=>{const a=sessionStorage.getItem('af-acct');if(!a||!ACCTS[a])retu
   /* with the server on, a session must come from a server login (or an explicit offline fallback) */
   if(FB.apiKey&&FB.projectId&&!sessionStorage.getItem('af-cloud')&&!sessionStorage.getItem('af-offline'))return null;return a})();
 const SKEY=ACCT?SKEY0+':'+ACCT:SKEY0;
+/* character slots: one account keeps up to 3 characters in one save box {v:2,slots:[a,b,c]}.
+   Slot 1 is also mirrored at the top level so an older build still finds its character. A plain old save becomes slot 1. */
+const SLOT=(()=>{const v=sessionStorage.getItem('af-slot');return ACCT&&v!=null&&/^[012]$/.test(v)?+v:null})();
+function readBox(raw){let o=null;try{o=JSON.parse(raw!==undefined?raw:localStorage.getItem(SKEY)||'null')}catch(e){}
+  if(o&&Array.isArray(o.slots))return{v:2,slots:[0,1,2].map(k=>o.slots[k]&&o.slots[k].lv?o.slots[k]:null)};return{v:2,slots:[o&&o.lv?o:null,null,null]}}
+function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots});localStorage.setItem(SKEY,JSON.stringify(o))}
 /* cloud save: Firebase Auth (email/password) + Firestore over plain REST, so PC and phone share one account.
    Stays off until FB.apiKey and FB.projectId are filled in; then the game still keeps a local copy and works offline. */
 const CLOUD=(()=>{
@@ -970,7 +978,7 @@ const CLOUD=(()=>{
     const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime}};
   let busy=false,timer=0,halted=false,last=0;const hooks={conflict:null,saved:null};
   /* what counts as progress: everything but position and buff timers, so a game left open on another screen does not keep writing */
-  const sig=raw=>{try{const o=JSON.parse(raw);delete o.pos;delete o.buffs;return JSON.stringify(o)}catch(e){return raw}};
+  const sig=raw=>{try{const o=JSON.parse(raw);delete o.pos;delete o.buffs;for(const x of o.slots||[])if(x){delete x.pos;delete x.buffs}return JSON.stringify(o)}catch(e){return raw}};
   let sent=null;try{if(S&&!dirty(S.id))sent=sig(LS.getItem(SKEY0+':'+S.id)||'')}catch(e){}
   /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
   const push=async(ka,force)=>{if(!on||!S||halted||busy)return false;const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;clearTimeout(timer);timer=0;
@@ -994,7 +1002,7 @@ const CLOUD=(()=>{
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
   return{on,grab,get S(){return S},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 P.hp=maxHp();P.mp=maxMp();
@@ -1004,7 +1012,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
 const BASE_SPEED=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed')m*=b.mul;else if(b.kind=='gale')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify({hot:P.hot,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,mpot:P.mpot,tp:P.tp,ret:P.ret,ticket:(P.ticket||0)+(P.voy&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}}));if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,mpot:P.mpot,tp:P.tp,ret:P.ret,ticket:(P.ticket||0)+(P.voy&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,buffs:P.buffs,inv:INV,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -1288,12 +1296,12 @@ sndUI();
 /* save code: move a character between browsers (each browser keeps its own save) */
 const enc=o=>'AF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^AF1:/,'')))));
 function codeOpen(mode){const ov=$('codeOv');if(started){showUI('codeOv')}else{ov.hidden=false}ov.dataset.mode=mode;const tx=$('codeTx');$('codeGo').hidden=mode!='load';
-  if(mode=='copy'){if(started)save();const raw=localStorage.getItem(SKEY);if(!raw){toast('아직 저장된 캐릭터가 없어요');codeClose();return}const c=enc(JSON.parse(raw));tx.value=c;tx.readOnly=true;$('codeT').textContent='저장 코드 복사';
+  if(mode=='copy'){if(started)save();const sv=SLOT==null?null:readBox().slots[SLOT];if(!sv){toast('아직 저장된 캐릭터가 없어요');codeClose();return}const c=enc(sv);tx.value=c;tx.readOnly=true;$('codeT').textContent='저장 코드 복사';
     $('codeSay').textContent='이 코드를 다른 브라우저의 "저장 코드 불러오기"에 붙여 넣으면 캐릭터가 그대로 옮겨져요.';setTimeout(()=>{tx.focus();tx.select()},50);
     (navigator.clipboard?.writeText(c)||Promise.reject()).then(()=>toast('저장 코드를 복사했어요')).catch(()=>toast('코드를 길게 눌러 복사해 주세요'))}
   else{tx.value='';tx.readOnly=false;$('codeT').textContent='저장 코드 불러오기';$('codeSay').textContent='복사한 저장 코드를 붙여 넣으세요. 이 브라우저의 지금 캐릭터는 덮어써져요.';setTimeout(()=>tx.focus(),50)}}
 function codeClose(){if(uiOpen=='codeOv')closeUI();else $('codeOv').hidden=true}
-$('codeGo').onclick=()=>{try{const o=dec($('codeTx').value);if(!o||!o.lv||!o.inv)throw 0;localStorage.setItem(SKEY,JSON.stringify(o));toast('불러왔어요. 다시 시작합니다');setTimeout(()=>hardReload(),600)}catch(e){toast('올바른 저장 코드가 아니에요')}};
+$('codeGo').onclick=()=>{try{const o=dec($('codeTx').value);if(!o||!o.lv||!o.inv||SLOT==null)throw 0;const bx=readBox();bx.slots[SLOT]=o;writeBox(bx);if(ACCT)CLOUD.mark();toast('불러왔어요. 다시 시작합니다');setTimeout(()=>hardReload(),600)}catch(e){toast('올바른 저장 코드가 아니에요')}};
 $('codeX').onclick=codeClose;$('codeOv').addEventListener('pointerdown',e=>{if(e.target.id=='codeOv')codeClose()});
 for(const[id,m]of[['codeCopy','copy'],['codeLoad','load'],['codeCopyS','copy'],['codeLoadS','load']])$(id).onclick=e=>{e.stopPropagation();codeOpen(m)};
 /* fullscreen: button, plus an automatic try on the first touch after turning the phone sideways (browsers need a tap to allow it) */
@@ -1370,13 +1378,13 @@ let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.pre
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('blur',()=>btnHeld=false);bind('bSpin',doSpin);$('bSpin').addEventListener('pointerdown',e=>{if(document.body.classList.contains('touch'))tHold={v:'sk:main',id:e.pointerId,x:e.clientX,y:e.clientY,t:wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 103`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 104`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
 const cloudFlush=()=>Promise.race([CLOUD.push(true),new Promise(r=>setTimeout(r,2500))]);
 $('escQuit').onclick=e=>{try{save()}catch(er){}if(INAPP||PWA){e&&e.stopImmediatePropagation&&e.stopImmediatePropagation();toast('저장했어요. 게임을 종료합니다');cloudFlush().then(()=>setTimeout(()=>appExit(),150));return}started=false;toast('저장했어요. 처음 화면으로 돌아갑니다');cloudFlush().then(()=>setTimeout(()=>hardReload(),300))};
-$('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');cloudFlush().then(()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');CLOUD.out();setTimeout(()=>hardReload(),200)})};
+$('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');cloudFlush().then(()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();setTimeout(()=>hardReload(),200)})};
 /* login screen */
 {const msg=(t,ok)=>{const m=$('lgMsg');m.textContent=t;m.classList.toggle('ok',!!ok)};
   const H=async(pw,salt)=>{const d=new TextEncoder().encode(salt+'|'+pw);if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(const x of d){h^=x;h=Math.imul(h,16777619)>>>0}return'f'+h.toString(16)};
@@ -1392,7 +1400,7 @@ $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');clo
   const btns=on=>['lgIn','lgNew'].forEach(k=>$(k).disabled=on);
   /* logged in on the server: mirror the password locally (for offline play), line up the save, then enter */
   const cloudEnter=async(id,pw,isNew)=>{await keepAcct(id,pw);if(isNew)try{claimLegacy(id)}catch(e){}msg('저장 기록 맞추는 중...',true);
-    const how=await CLOUD.sync(id);sessionStorage.removeItem('af-offline');msg(how=='down'?'서버에 있는 캐릭터를 불러왔어요':how=='up'?'이 기기의 캐릭터를 서버에 올렸어요':isNew?'가입 완료! 접속합니다':'접속합니다',true);setTimeout(()=>enter(id),how=='new'?0:500)};
+    const how=await CLOUD.sync(id);sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');msg(how=='down'?'서버에 있는 캐릭터를 불러왔어요':how=='up'?'이 기기의 캐릭터를 서버에 올렸어요':isNew?'가입 완료! 접속합니다':'접속합니다',true);setTimeout(()=>enter(id),how=='new'?0:500)};
   $('loginF').onsubmit=async e=>{e.preventDefault();const id=$('lgId').value.trim().toLowerCase(),pw=$('lgPw').value;if(!id||!pw){msg('아이디와 비밀번호를 입력하세요');return}
     const a=ACCTS[id],okLocal=!!a&&await H(pw,a.salt)===a.h;
     if(!CLOUD.on){if(!a){msg('없는 아이디예요. 처음이라면 회원가입을 눌러 주세요');return}if(!okLocal){msg('비밀번호가 맞지 않아요');$('lgPw').value='';return}enter(id);return}
@@ -1414,7 +1422,7 @@ $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');clo
     finally{btns(false)}};
   if(CLOUD.on)$('lgNote').textContent='계정과 캐릭터는 서버에 저장돼요. PC와 폰에서 같은 아이디로 로그인하면 이어서 할 수 있어요. 예전에 이 기기에서 만든 아이디는 처음 로그인할 때 서버로 옮겨져요.';
   if(!ACCT){$('login').hidden=false;$('start').hidden=true;try{$('lgId').value=localStorage.getItem('ashen-frontier-lastid')||''}catch(e){}setTimeout(()=>($('lgId').value?$('lgPw'):$('lgId')).focus(),50)}
-  else{$('lgWho').innerHTML='';$('lgWho').append(`접속 계정: ${ACCT}`);const b=document.createElement('button');b.textContent='로그아웃';b.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');CLOUD.out();hardReload()};$('lgWho').append(b);if(CLOUD.on)$('lgWho').append(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장(오프라인)')}}
+  else{$('lgWho').innerHTML='';$('lgWho').append(`접속 계정: ${ACCT}`);const b=document.createElement('button');b.textContent='로그아웃';b.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();hardReload()};$('lgWho').append(b);if(CLOUD.on)$('lgWho').append(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장(오프라인)')}}
 /* cloud: another device saved since this one last synced -> load that copy instead of overwriting it */
 if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeout(()=>hardReload(),1200)};
   CLOUD.hooks.conflict=()=>{CLOUD.grab().then(ok=>ok&&swap('다른 기기에서 더 진행한 기록이 있어 그 기록을 불러옵니다'))};
@@ -1422,6 +1430,19 @@ if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeo
   const look=()=>CLOUD.check().then(c=>{if(c){CLOUD.take(c);swap('다른 기기에서 진행한 기록을 불러옵니다')}});look();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(()=>{if(!document.hidden)look()},45000)}
 $('goBtn').onclick=begin;$('revBtn').onclick=revive;
+/* character select: shown after login until a slot is picked; picking reloads into that character */
+function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').hidden=true;$('slotOv').hidden=false;
+  $('slotWho').textContent=`접속 계정: ${ACCT}`+(CLOUD.on?(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장(오프라인)'):'');const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();hardReload()};$('slotWho').append(lo);
+  bx.slots.forEach((sv,k)=>{const c=document.createElement('button');c.className='slotC'+(sv?'':' empty');
+    c.innerHTML=sv?`<span class="n">${k+1}</span><span><b></b><small></small></span>`:`<span class="n">${k+1}</span><span><b>빈 슬롯</b><small>새 캐릭터 만들기</small></span>`;
+    if(sv){c.querySelector('b').textContent=sv.nm||'이름 없음';c.querySelector('small').textContent=`${(CLS[sv.cls]||CLS.squire).t} · Lv ${sv.lv} · ${sv.gender=='f'?'여성':'남성'}`;
+      const d=document.createElement('span');d.className='del';d.textContent='삭제';d.onclick=e=>{e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{d.classList.remove('arm');d.textContent='삭제'},3000);return}
+        const b2=readBox();try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(b2.slots[k]))}catch(er){}b2.slots[k]=null;writeBox(b2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots()};c.append(d)}
+    c.onclick=()=>{sessionStorage.setItem('af-slot',String(k));hardReload()};L.append(c)});
+  setTimeout(()=>L.querySelector('.slotC')?.focus(),50)}
+$('escChar').onclick=()=>{try{save()}catch(e){}started=false;toast('캐릭터 선택 화면으로 갑니다');cloudFlush().then(()=>{sessionStorage.removeItem('af-slot');setTimeout(()=>hardReload(),150)})};
+if(ACCT&&SLOT==null)showSlots();
+else if(ACCT){const b=document.createElement('button');b.textContent='캐릭터 선택';b.onclick=()=>{sessionStorage.removeItem('af-slot');hardReload()};$('lgWho').append(b)}
 function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true);P.nm=cleanName($('nameIn').value)||P.nm||defName();if(P.nm.length<2)P.nm=defName();started=true;setName();save();$('start').hidden=true;cv.focus?.();log('초보자 마을 솔빛에 도착했습니다. 대장간과 약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
 // touch joystick
 const pad=$('pad'),knob=$('knob');let padId=null;
@@ -3356,7 +3377,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 103 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 104 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='sword'?['idle','walk','sA','sB','sC','hit']:['idle','walk','shot','hit']);{const ft=now-prev;if(ft<21||HERO3D.busy()&&!(heroPW%8))HERO3D.pump(ft<21?(MOBILE?2.5:3.5):.5)}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&!gfxLock){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

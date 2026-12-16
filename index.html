@@ -289,7 +289,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 189</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 190</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -1094,23 +1094,43 @@ Object.assign(MDEF,{
       H.torso.scale.setScalar(1.3);for(let k=0;k<7;k++){const t=torus(H.hips,C(k%2?0xe0c080:0xc8a060,'fur',{transparent:true,opacity:.85}),.36-k*.04,.06-k*.005,Math.sin(k)*.02,-.08-k*.1,Math.cos(k)*.02);t.rotation.x=Math.PI/2+Math.sin(k*1.7)*.15;t.rotation.y=k}
       for(const e of[H.elL,H.elR])torus(e,MT2(0xf0c040),.05,.014,0,-.18,0).rotation.x=Math.PI/2;ell(H.torso,MT2(0xf0c040),.05,.06,.02,0,.36,.13);ell(H.torso,GL(0x40e0ff,1.6),.025,.025,.015,0,.36,.15)},
     head:(p,H)=>{const s=C(0xc89050,null,{roughness:.55});ell(p,s,.1,.12,.11,0,.12,0);for(const x of[-1,1])ell(p,GL(0x40e0ff,2.4),.02,.01,.008,x*.04,.13,.1);for(let k=0;k<6;k++){const c=cone(p,C(0xe0c080,'fur',{transparent:true,opacity:.85}),.05-k*.006,.14,Math.sin(k*1.2)*.02,.24+k*.06,-.03-k*.02,6);c.rotation.x=-.4}}}),
-  gtroll:()=>hum({sk:C(0x5c6c56,'hide',{roughness:.8}),am:C(0x56664f,'hide'),lm:C(0x56664f,'hide'),hm:C(0x4a5844,'hide'),fm:C(0x4a5844,'hide'),bw:1.2,lr:1,ua:1.25,fa:1.45,ha:1.5,tr:1.15,cr:.85,fw:1.2,arm:1.55,hunch:.6,leg:.82,belly:1.25,hs:1.3,atk:'claw',claws:C(0x2a2418),two:0,
-    head:(p,H)=>{/* long-nosed troll head: sloped skull, heavy brow, drooping nose, swept ears, under-bite tusks, stringy hair */
-      const sk=C(0x5c6c56,'hide'),dk=C(0x3a4636,'hide'),bone=MM(0xe0d4b4,'bone');p.position.z+=.06;
-      ell(p,sk,.13,.12,.14,0,.02,-.01);ell(p,dk,.14,.04,.1,0,.09,.05);
-      const ns=cone(p,sk,.045,.2,0,-.02,.2,7);ns.rotation.x=1.9;ell(p,sk,.04,.035,.04,0,-.08,.27);
-      const jw=ell(p,sk,.11,.06,.1,0,-.08,.06);for(const x of[-1,1]){const tk=cone(p,bone,.016,.09,x*.06,-.06,.13,5);tk.rotation.z=x*.25;
-        ell(p,GL(0xffb020,2.2),.018,.012,.01,x*.05,.04,.13);const er=cone(p,sk,.045,.2,x*.14,.04,-.02,5);er.rotation.z=-x*1.25;er.rotation.y=x*.3;
-        for(let k=0;k<4;k++){const hr=tube(p,C(0x22261e,'fur'),.008,.004,.24,x*(.03+k*.025),-.02,-.11,4);hr.rotation.x=-.25;hr.rotation.z=x*.15}}
-      for(let k=0;k<4;k++){const w=ell(p,dk,.018,.014,.014,Math.cos(k*2.1)*.08,.06+Math.sin(k*1.7)*.04,.1);}},
-    dress:H=>{H.body.scale.setScalar(1.45);const sk=C(0x5c6c56,'hide'),dk=C(0x3a4636,'hide'),moss=C(0x4a7a2a,'fur'),bone=C(0xd8ccb0,'bone');
-      ell(H.torso,sk,.24,.18,.2,0,.42,-.08);ell(H.torso,moss,.16,.06,.12,0,.55,-.14);for(let k=0;k<5;k++){const c=cone(H.torso,dk,.03,.08,0,.52-k*.08,-.2+k*.01,5);c.rotation.x=-1.2}
-      for(let k=0;k<9;k++)ell(H.torso,dk,.022,.016,.016,Math.cos(k*2.3)*.16,.18+((k*37)%30)/100,.12+Math.sin(k*1.9)*.02);
-      loin(H,0x3a3424,'rag');torus(H.hips,C(0x2a1e14,'leather'),.17,.014,0,.03,0).rotation.x=Math.PI/2;
-      torus(H.torso,C(0x2a1e14,'leather'),.13,.01,0,.5,.06).rotation.x=Math.PI/2-.5;for(let k=0;k<5;k++){const a=(k/4-.5)*1.8,c=cone(H.torso,bone,.014,.06,Math.sin(a)*.13,.45,.13+Math.cos(a)*.02,5);c.rotation.x=Math.PI}
-      for(const s of[H.shL,H.shR]){ell(s,moss,.07,.03,.06,0,.05,0);for(const x of[-1,1])cone(s,bone,.018,.1,x*.04,.1,0,5)}
-      for(const el of[H.elL,H.elR])torus(el,C(0x3a2a1a,'leather'),.05,.012,0,-.17,0).rotation.x=Math.PI/2;
-      H.wpn=club(H.handR,.85,.085,bone)}}),
+  gtroll:()=>hum({sk:C(0x667a78,'hide',{roughness:.78}),am:C(0x66767c,'hide',{roughness:.78}),lm:C(0x5e6d72,'hide',{roughness:.78}),hm:C(0x56646a,'hide',{roughness:.78}),fm:C(0x4e5b60,'hide',{roughness:.78}),bw:1.12,lr:1,ua:1.15,fa:1.55,ha:1.9,tr:1.35,cr:1.15,fw:1.45,arm:1.62,hunch:.75,leg:.64,belly:.85,hs:1.4,hz:.15,atk:'claw',claws:C(0x1c1814),two:0,
+    head:(p,H)=>{/* barrow troll head (original): one sloped skull pushed forward, heavy brow over small cyan grave-glow eyes, long hooked nose, wide under-bite jaw with upturned tusks, long swept ears with bone rings, lank pale locks */
+      const sk=C(0x6c7c82,'hide',{roughness:.78}),dk=C(0x4a5860,'hide',{roughness:.78}),pale=C(0x8e9a98,'hide',{roughness:.78}),bone=MM(0xe6dcc0,'bone'),hair=C(0x6e6a5c,'fur'),eye=GL(0x8fe6ff,2.8);p.position.z+=.1;p.position.y+=.07;const q=piv(p);q.rotation.x=-.5;
+      ell(q,sk,.115,.1,.125,0,.03,-.02);ell(q,sk,.1,.035,.06,0,.065,.085);
+      const nb=ell(q,sk,.032,.06,.07,0,-.005,.17);nb.rotation.x=-.5;ell(q,sk,.042,.045,.045,0,-.055,.225);ell(q,dk,.01,.007,.008,-.017,-.08,.235);ell(q,dk,.01,.007,.008,.017,-.08,.235);
+      ell(q,pale,.11,.055,.095,0,-.08,.055);ell(q,dk,.085,.01,.015,0,-.06,.14);
+      for(const x of[-1,1]){const tk=cone(q,bone,.017,.085,x*.068,-.035,.125,6);tk.rotation.z=-x*.3;tk.rotation.x=-.2;
+        ell(q,MM(0x0a0c0e),.022,.014,.01,x*.045,.035,.12);ell(q,eye,.013,.009,.008,x*.045,.035,.127);
+        const er=ell(q,sk,.095,.045,.02,x*.14,.04,-.03);er.rotation.z=x*.45;er.rotation.y=-x*.45;ell(q,dk,.07,.026,.008,x*.14,.04,-.02).rotation.set(0,-x*.45,x*.45);torus(q,bone,.018,.005,x*.2,.0,-.07).rotation.y=Math.PI/2;
+        for(let k=0;k<3;k++){const l=ell(q,hair,.022,.09,.01,x*(.03+k*.03),.06-k*.02,-.12-k*.01);l.rotation.x=-.6;l.rotation.z=x*(.15+k*.12)}}
+      for(let k=0;k<5;k++)ell(q,dk,.014,.011,.011,Math.cos(k*2.1)*.07,.0+Math.sin(k*1.7)*.05,.11)},
+    dress:H=>{H.body.scale.setScalar(1.15);const sk=C(0x6c7c82,'hide',{roughness:.78}),dk=C(0x44525a,'hide',{roughness:.78}),pale=C(0x8e9a98,'hide',{roughness:.78}),moss=C(0x55743a,'fur'),bone=C(0xdcd2b6,'bone'),hair=C(0xcfcbb8,'fur'),
+      rope=C(0x5a4a30,'leather'),iron=MM(0x3a3a3e,null,{metalness:.7,roughness:.45}),shroud=C(0x3c3a36,'rag'),stone=C(0x8a8e8c,'stone');
+      /* hunched trapezius hump, pecs, lean waist, pale belly, warts and moss */
+      ell(H.torso,C(0x55666a,'hide',{roughness:.78}),.2,.13,.14,0,.4,-.13);for(const x of[-1,1])for(let k=0;k<3;k++){const st=rbox(H.torso,MM(0xd8d4c4,null,{roughness:.9}),.012,.07,.01,x*(.05+k*.03),.3,.155-k*.01);st.rotation.z=x*.25}
+      for(const x of[-1,1]){ell(H.torso,sk,.1,.075,.06,x*.085,.38,.1);ell(H.torso,sk,.07,.05,.06,x*.16,.48,-.03)}
+      ell(H.torso,pale,.1,.11,.06,0,.17,.085);for(let k=0;k<3;k++)ell(H.torso,dk,.05,.008,.02,0,.12+k*.06,.13);
+      
+      for(let k=0;k<10;k++)ell(H.torso,dk,.02,.015,.015,Math.cos(k*2.3)*.18,.22+((k*37)%34)/100,.09+Math.sin(k*1.9)*.03);
+      /* burial shroud loincloth, rope belt with bone fetishes */
+      for(const z of[1,-1]){const b=rbox(H.hips,shroud,.17,.3,.012,0,-.16,z*.105);b.rotation.x=z*.08;for(let k=0;k<3;k++){const t=rbox(H.hips,shroud,.04,.08,.01,(k-1)*.055,-.33-(k%2)*.03,z*.11);t.rotation.z=(k-1)*.2}}
+      torus(H.hips,rope,.165,.016,0,.03,0).rotation.x=Math.PI/2;for(let k=0;k<3;k++){const a=(k-1)*.7;const s=ell(H.hips,bone,.026,.03,.026,Math.sin(a)*.17,-.02,Math.cos(a)*.15);ell(H.hips,MM(0x111111),.006,.006,.004,Math.sin(a)*.17-.008,-.015,Math.cos(a)*.15+.022);ell(H.hips,MM(0x111111),.006,.006,.004,Math.sin(a)*.17+.008,-.015,Math.cos(a)*.15+.022)}
+      /* shoulder mass, biceps and forearm bulges */
+      for(const s of[H.shL,H.shR]){ell(s,sk,.085,.075,.08,0,.0,0);ell(s,C(0x66767c,'hide',{roughness:.78}),.095,.11,.085,0,-.14,.02)}
+      for(const el of[H.elL,H.elR]){ell(el,C(0x66767c,'hide',{roughness:.78}),.105,.14,.09,0,-.13,.01);torus(el,rope,.06,.01,0,-.2,0).rotation.x=Math.PI/2}
+      /* broken shackle with dangling chain on the left wrist */
+      torus(H.elL,iron,.065,.016,0,-.24,0).rotation.x=Math.PI/2;for(let k=0;k<3;k++){const l=torus(H.elL,iron,.022,.007,.05,-.28-k*.035,0);l.rotation.y=k%2?Math.PI/2:0}
+      /* knuckles and thick fingers */
+      for(const h of[H.handL,H.handR])for(let f=0;f<3;f++){const fg=tube(h,C(0x56646a,'hide',{roughness:.78}),.016,.013,.07,(f-1)*.03,-.06,.02,6);fg.rotation.x=-.2}
+      /* knees and splayed toes */
+      for(const kn of[H.knL,H.knR])ell(kn,dk,.06,.05,.055,0,.0,.03);
+      for(const ft of[H.ftL,H.ftR])for(let t=0;t<3;t++){ell(ft,C(0x4e5b60,'hide',{roughness:.78}),.024,.022,.04,(t-1)*.042,-.015,.14);cone(ft,C(0x1c1814),.01,.03,(t-1)*.042,-.02,.18,5).rotation.x=Math.PI/2}
+      /* weapon: a broken grave slab lashed to a bone haft */
+      const g=piv(H.handR,0,-.02,.01);g.rotation.x=1.3;tube(g,bone,.03,.022,.72,0,.3,0,8);ell(g,bone,.045,.04,.045,0,-.06,0);
+      const sl=rbox(g,stone,.22,.3,.07,0,.62,0);sl.rotation.z=.08;rbox(g,C(0x6a6e6c,'stone'),.16,.012,.074,0,.66,0);rbox(g,C(0x6a6e6c,'stone'),.012,.14,.074,0,.6,0);
+      const ch=cone(g,stone,.1,.12,.06,.79,0,4);ch.rotation.z=.5;ell(g,C(0x46603a,'fur'),.05,.02,.04,-.05,.76,0);
+      for(let k=0;k<3;k++)torus(g,rope,.05,.012,0,.44+k*.03,0).rotation.x=Math.PI/2;H.wpn=g}}),
   garch:()=>hum({sk:C(0x9a8070,'hide'),bw:1.3,lr:1.25,head:(p,H)=>{HEAD.giant(0x9a8070,0x5a4a3a,{eye:0x80d0ff})(p,H);const h=mesh(HSPH(),C(0x4a5a3a,'rag'),p,0,.13,-.01);h.scale.set(.145,.17,.15);h.material.side=TH.DoubleSide},atk:'shot',lm:C(0x5a4a3a,'leather'),
     dress:H=>{H.body.scale.setScalar(1.85);chestM(H,C(0x6a5038,'leather'),1.32);const c=rbox(H.torso,C(0x3a4a2a,'rag'),.36,.8,.02,0,.1,-.18);c.rotation.x=.12;belt(H);
       const q=tube(H.torso,C(0x6a4a2a,'leather'),.06,.06,.5,.08,.3,-.17,8);q.rotation.z=.4;for(let k=0;k<5;k++){const a=tube(H.torso,C(0xd8c8a0),.007,.007,.25,.15+k*.015,.6,-.19,4);a.rotation.z=.4}H.bow=bow(H.handL,C(0xd8ccb0,'bone'));H.bow.scale.setScalar(1.3)}}),
@@ -1639,7 +1659,7 @@ const MT={
   banshee:{name:'통곡하는 묘지 마녀',lv:18,hp:220,atk:76,def:6,xp:0,gold:[32,60],spd:1.8,aggro:5.5,cd:1.9,pot:.42,resp:18,h:62,ranged:5.5,bolt:true},
   sworm:{name:'모래 아귀 벌레',lv:24,hp:460,atk:112,def:16,xp:0,gold:[66,120],spd:1.5,aggro:5,cd:1.6,pot:.45,resp:20,h:66},
   djinn:{name:'모래바람 정령',lv:25,hp:340,atk:118,def:12,xp:0,gold:[70,125],spd:1.8,aggro:5.5,cd:1.9,pot:.45,resp:20,h:72,ranged:5.5,bolt:true},
-  gtroll:{name:'무덤 트롤',lv:29,hp:640,atk:140,def:24,xp:0,gold:[95,165],spd:1.5,aggro:5,cd:1.6,pot:.5,resp:22,h:82},
+  gtroll:{name:'무덤 트롤',lv:29,hp:640,atk:140,def:24,xp:0,gold:[95,165],spd:1.5,aggro:5,cd:1.6,pot:.5,resp:22,h:68},
   garch:{name:'거인족 궁수',lv:30,hp:470,atk:148,def:16,xp:0,gold:[100,175],spd:1.5,aggro:5.5,cd:1.9,pot:.5,resp:22,h:66,ranged:6},
   bscorp:{name:'청동 태엽 전갈',lv:33,hp:620,atk:164,def:40,xp:0,gold:[125,210],spd:1.6,aggro:5,cd:1.6,pot:.5,resp:24,h:56},
   igolem:{name:'강철 골렘',lv:36,hp:860,atk:190,def:46,xp:0,gold:[150,250],spd:1.15,aggro:5,cd:1.9,pot:.55,resp:26,h:90},
@@ -1975,20 +1995,20 @@ function drawGust(g){const D=3,t=g.t,[X,Y]=iso(g.x,g.y),a=Math.min(1,t/.18)*Math
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   /* incoming wind streak from the archer */
   if(g.sx!=null&&t<.3){const[SX,SY]=iso(g.sx,g.sy),u=t/.3,e=1-(1-u)*(1-u),hx=SX+(X-SX)*Math.min(1,e*1.6),hy=SY-30+(Y-H*.45-SY+30)*Math.min(1,e*1.6),tx=SX+(X-SX)*Math.max(0,e*1.6-.55),ty=SY-30+(Y-H*.45-SY+30)*Math.max(0,e*1.6-.55);
-    for(const[w,c]of[[9,`rgba(90,190,255,${.35*(1-u)})`],[4,`rgba(255,215,110,${.7*(1-u)})`],[1.5,`rgba(255,255,255,${.95*(1-u)})`]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(tx,ty);ctx.quadraticCurveTo((tx+hx)/2,(ty+hy)/2-14,hx,hy);ctx.stroke()}}
+    for(const[w,c]of[[4,`rgba(90,190,255,${.35*(1-u)})`],[1.8,`rgba(255,215,110,${.7*(1-u)})`],[.8,`rgba(255,255,255,${.95*(1-u)})`]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(tx,ty);ctx.quadraticCurveTo((tx+hx)/2,(ty+hy)/2-14,hx,hy);ctx.stroke()}}
   /* burst ring and flash at the start */
-  if(t<.5){const u=t/.5,R0=14+u*62;ctx.strokeStyle=`rgba(200,240,255,${.8*(1-u)})`;ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(X,Y,R0,R0*.4,0,0,6.283);ctx.stroke();
-    ctx.strokeStyle=`rgba(255,210,100,${.7*(1-u)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,R0*.72,R0*.29,0,0,6.283);ctx.stroke();
+  if(t<.5){const u=t/.5,R0=14+u*62;ctx.strokeStyle=`rgba(200,240,255,${.8*(1-u)})`;ctx.lineWidth=2.4*(1-u)+.7;ctx.beginPath();ctx.ellipse(X,Y,R0,R0*.4,0,0,6.283);ctx.stroke();
+    ctx.strokeStyle=`rgba(255,210,100,${.7*(1-u)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(X,Y,R0*.72,R0*.29,0,0,6.283);ctx.stroke();
     ctx.fillStyle=rad(ctx,X,Y-H*.45,0,48,[`rgba(255,255,255,${.5*(1-u)})`,`rgba(150,215,255,${.3*(1-u)})`,'rgba(120,200,255,0)']);ctx.fillRect(X-48,Y-H*.45-48,96,96)}
   /* spiral ground sigil */
   const gs=t*-3.4,GR=(26+6*Math.sin(t*4))*grow;ctx.fillStyle=rad(ctx,X,Y,0,GR*1.3,[`rgba(150,220,255,${.32*a})`,`rgba(255,200,90,${.12*a})`,'rgba(0,0,0,0)']);ctx.beginPath();ctx.ellipse(X,Y,GR*1.3,GR*.52,0,0,6.283);ctx.fill();
-  for(let k=0;k<(lo?3:4);k++){const st=gs+k*6.283/(lo?3:4);ctx.strokeStyle=k%2?`rgba(255,205,90,${.75*a})`:`rgba(140,215,255,${.8*a})`;ctx.lineWidth=2.2;ctx.beginPath();
+  for(let k=0;k<(lo?3:4);k++){const st=gs+k*6.283/(lo?3:4);ctx.strokeStyle=k%2?`rgba(255,205,90,${.75*a})`:`rgba(140,215,255,${.8*a})`;ctx.lineWidth=1.1;ctx.beginPath();
     for(let q=0;q<=10;q++){const u=q/10,an=st+u*2.4,rr=GR*(.18+u*.95);q?ctx.lineTo(X+Math.cos(an)*rr,Y+Math.sin(an)*rr*.4):ctx.moveTo(X+Math.cos(an)*rr,Y+Math.sin(an)*rr*.4)}ctx.stroke()}
   /* funnel: tapered ribbons, wider and slower toward the top */
-  const LV=lo?4:7;for(let k=0;k<LV;k++){const f=k/(LV-1),yy=Y-4-f*H*grow-fall*f*18,r=(9+Math.pow(f,1.35)*30)*(.55+.45*grow)*(1+fall*.5),sp=t*(9.5-f*4)+k*.9,w=(2.6+f*2.6)*(1-fall*.6);
+  const LV=lo?4:7;for(let k=0;k<LV;k++){const f=k/(LV-1),yy=Y-4-f*H*grow-fall*f*18,r=(9+Math.pow(f,1.35)*30)*(.55+.45*grow)*(1+fall*.5),sp=t*(9.5-f*4)+k*.9,w=(1+f*1.1)*(1-fall*.6);
     for(let j=0;j<2;j++){const gold=(k+j)%2==0,st=sp+j*Math.PI;ctx.globalCompositeOperation='source-over';gustRib(X,yy+1,r,st-.05,2.35,w*1.15,gold?`rgba(150,90,10,${.35*a})`:`rgba(10,60,130,${.35*a})`);gustRib(X,yy,r,st,2.3,w,gold?`rgba(240,170,30,${.82*a})`:`rgba(40,150,240,${.8*a})`);ctx.globalCompositeOperation='lighter';gustRib(X,yy-w*.25,r,st+.35,1.5,w*.45,gold?`rgba(255,240,170,${.8*a})`:`rgba(200,240,255,${.8*a})`)}}
   /* speed lines */
-  ctx.lineWidth=1.3;for(let k=0;k<(lo?3:6);k++){const f=((k*.37+t*.45)%1),yy=Y-8-f*H*1.05,r=(22+f*28+(k%2)*8)*grow,st=t*(12-k*.6)+k*2.1;ctx.strokeStyle=`rgba(225,245,255,${.75*a*Math.sin(f*Math.PI)})`;ctx.beginPath();ctx.ellipse(X,yy,r,r*.36,0,st,st+1.1);ctx.stroke()}
+  ctx.lineWidth=.8;for(let k=0;k<(lo?3:6);k++){const f=((k*.37+t*.45)%1),yy=Y-8-f*H*1.05,r=(22+f*28+(k%2)*8)*grow,st=t*(12-k*.6)+k*2.1;ctx.strokeStyle=`rgba(225,245,255,${.75*a*Math.sin(f*Math.PI)})`;ctx.beginPath();ctx.ellipse(X,yy,r,r*.36,0,st,st+1.1);ctx.stroke()}
   /* leaves and sparks rising in the funnel */
   ctx.globalCompositeOperation='source-over';for(let k=0;k<(lo?5:10);k++){const f=((k*.173+t*.55)%1),an=t*(8-f*3)+k*2.4,r=(10+f*30)*grow,x=X+Math.cos(an)*r,y=Y-6-f*H*1.1+Math.sin(an)*r*.36,la=a*Math.min(1,(1-f)*3)*Math.min(1,f*6);
     ctx.save();ctx.translate(x,y);ctx.rotate(an*2+k);ctx.globalAlpha=la;if(k%3==2){ctx.fillStyle='#fff6d0';ctx.beginPath();ctx.arc(0,0,1.6,0,6.283);ctx.fill()}
@@ -2370,7 +2390,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 189`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 190`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -4984,7 +5004,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 189 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 190 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);fpsTick(now);const _l0=performance.now();if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},MOBILE?(wKind()=='sword'?['idle','walk','sA']:['idle','walk','shot']):wKind()=='sword'?['idle','walk','sA','sB','sC','sD','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */
   if(HERO3D.busy()){if(MOBILE){const gap=act?Math.max(60,Math.min(300,bakeMS*9)):Math.max(30,Math.min(110,bakeMS*6));if(ft<24&&now-bakeAT>gap){bakeAT=now;const b0=performance.now();HERO3D.pump(.5,act);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if(!MOBILE&&!act&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;

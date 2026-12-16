@@ -276,7 +276,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 175</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 177</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -2266,7 +2266,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 175`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 177`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -2832,7 +2832,7 @@ function useTeleport(){if(!started||P.dead)return;if(P.voy){toast('배 위에서
 function useReturn(){if(!started||P.dead)return;if(P.voy){toast('배 위에서는 주문서를 쓸 수 없어요');return}if(P.ret<=0){log('마을 귀환 주문서가 없습니다.','#9c9');return}
   P.ret--;teleportTo(C+1.5,C+2.5,'#7fe0a0');log('마을 귀환 주문서를 읽고 솔빛 마을로 돌아왔습니다.','#9fe0b0');save()}
 /* ---------- ferry: Baram harbour <-> volcano island on a 30-minute real-time cycle (docks at :00 and :30) ---------- */
-const FCY=1800,FDK=150,FSAIL=180;let FOFF=0,FERRY=null,fWarn=0,fHold=0;
+const FCY=1800,FDK=150,FSAIL=100;let FOFF=0,FERRY=null,fWarn=0,fHold=0;
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const FROUTE=(()=>{const W=[[HB.x,HB.y],[121+WS,10+WS],[126+WS,2.4+WS],[140+WS,2.2+WS],[148+WS,8.5+WS],[148.2+WS,22+WS],[141+WS,28.6+WS],[IB.x,IB.y]],pts=[];
   for(let k=0;k<W.length-1;k++){const p0=W[Math.max(0,k-1)],p1=W[k],p2=W[k+1],p3=W[Math.min(W.length-1,k+2)];for(let q=0;q<16;q++){const t=q/16,t2=t*t,t3=t2*t;pts.push([0,1].map(c=>.5*(2*p1[c]+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t2+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t3)))}}
@@ -2854,10 +2854,10 @@ function ferryStep(dt,manual){const b=FERRY=boatNow();fWarn=Math.max(0,fWarn-dt)
   if(!v){const atH=Math.hypot(P.x-HPE.x,P.y-HPE.y)<1.3,atI=Math.hypot(P.x-IPE.x,P.y-IPE.y)<1.3;if(!atH&&!atI){fHold=0;return false}if(fHold)return false;
     if(b.st!=(atH?'dockH':'dockI')){if(!fWarn){fWarn=8;toast(`배가 아직 없어요 · ${mmss(nextArr(atI))} 뒤 입항`)}return false}
     if(P.ticket<=0){if(!fWarn){fWarn=8;toast('배표가 있어야 배에 탈 수 있어요 · 선착장의 뱃사공에게 배표를 사세요');log('배표가 없어 배에 오를 수 없습니다.','#ffb080')}return false}
-    P.ticket--;P.voy={dir:atH?0:1,sail:false};SND.play('buy');toast(`배에 올랐어요 · ${mmss(b.left)} 뒤 출항`);log(`배표 1장을 내고 배에 올랐습니다. (남은 배표 ${P.ticket}장)`,'#9fd8ff');save();return true}
-  const lift=(15-boatBob())/(2*HH);
+    P.ticket--;P.voy={dir:atH?0:1,sail:false};/* the ship casts off a few seconds after you board */{const ph=fphase(),go=(atH?FDK:2*FDK+FSAIL)-4;if(b.left>4)FOFF+=go-ph}SND.play('buy');toast('배에 올랐어요 · 곧 출항합니다 (도착할 때까지 내릴 수 없어요)');log(`배표 1장을 내고 배에 올랐습니다. (남은 배표 ${P.ticket}장)`,'#9fd8ff');save();return true}
+  const lift=(17*BS-boatBob())/(2*HH);
   if(b.st=='sail'&&b.dir==v.dir){v.sail=true;P.x=b.x-lift;P.y=b.y-lift;return true}
-  if(!v.sail&&b.st==(v.dir?'dockI':'dockH')){if(manual){const e=v.dir?IPE:HPE;P.voy=null;P.ticket++;fHold=1;P.x=e.x-(v.dir?0:.9);P.y=e.y-(v.dir?.9:0);toast('배에서 내렸어요 · 배표를 돌려받았어요');save();return false}P.x=b.x-lift;P.y=b.y-lift;return true}
+  if(!v.sail&&b.st==(v.dir?'dockI':'dockH')){if(manual&&!fWarn){fWarn=3;toast('출항 준비 중이에요 · 도착할 때까지 배에서 내릴 수 없어요')}P.x=b.x-lift;P.y=b.y-lift;return true}
   const to=voyPos(),arr=v.sail;P.voy=null;fHold=1;P.x=to.x;P.y=to.y;
   if(arr){toast(v.dir?'바람항에 도착했어요':'화염의 섬에 도착했어요 · 용암을 조심하세요',true);log(v.dir?'바람항 선착장에 내렸습니다.':'화염의 섬 선착장에 내렸습니다.','#9fd8ff')}save();return false}
 /* village gate guards: two per road gate, standing just inside the palisade. They attack players marked as PK (P.pk>0 or anyone in PK_TARGETS) */
@@ -3866,29 +3866,71 @@ function drawVolcano(X,Y,a){ctx.globalAlpha=a;ctx.drawImage(VOLC.c,X-VOLC.ax,Y-V
   ctx.globalAlpha=a;if(R()<.12)parts.push({x:VC.x+.5+(R()-.5)*.8,y:VC.y+.5+(R()-.5)*.8,vx:(R()-.5)*1.2,vy:(R()-.5)*1.2,z:176,vz:80+R()*60,t:0,life:1.2,col:R()<.5?'#ffb040':'#ff6020'})}
 /* the ferry: an iso hull built from its heading, deck, mast and a square sail; bobs on the swell and leaves a wake */
 const boatBob=()=>Math.sin(time*1.6)*1.6;
-function drawBoat(b){const[X0,Y0]=iso(b.x,b.y);if(X0<-280||X0>W+280||Y0<-200||Y0>H+120)return;const Y=Y0+boatBob(),X=X0,L=Math.hypot(b.hx,b.hy)||1,ux=b.hx/L,uy=b.hy/L,vx=-uy,vy=ux;
-  const P2=(u,v,z=0)=>{const tx=ux*u+vx*v,ty=uy*u+vy*v;return[X+(tx-ty)*HW,Y+(tx+ty)*HH-z]};
+/* the ferry: a two-tone carrack-style sailing ship drawn in local boat space (u forward, v to port, z up in px), scaled by BS.
+   Only the hull faces that turn toward the viewer are painted, each shaded by its facing, so it reads as a solid ship from any heading. */
+const BS=1.7;
+function drawBoat(b){const[X0,Y0]=iso(b.x,b.y);if(X0<-420||X0>W+420||Y0<-360||Y0>H+200)return;const Y=Y0+boatBob(),X=X0,L=Math.hypot(b.hx,b.hy)||1,ux=b.hx/L,uy=b.hy/L,vx=-uy,vy=ux;
+  const P2=(u,v,z=0)=>{u*=BS;v*=BS;z*=BS;const tx=ux*u+vx*v,ty=uy*u+vy*v;return[X+(tx-ty)*HW,Y+(tx+ty)*HH-z]};
   const poly=(pts,f,st,lw)=>{ctx.beginPath();pts.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(st){ctx.strokeStyle=st;ctx.lineWidth=lw||1;ctx.stroke()}};
-  ctx.save();ctx.globalAlpha=b.al??1;ctx.lineJoin='round';
-  if(b.st=='sail'){ctx.lineWidth=1.8;for(const sd of[-1,1])for(let k=0;k<4;k++){const[a1,b1]=P2(-1.5-k*.6,sd*(.5+k*.28),0),[a2,b2]=P2(-2.1-k*.6,sd*(.78+k*.28),0);ctx.strokeStyle=`rgba(235,250,255,${.5-k*.11})`;ctx.beginPath();ctx.moveTo(a1,b1);ctx.lineTo(a2,b2);ctx.stroke()}
-    for(let k=0;k<6;k++){const u=-1.8-((time*1.4+k*.37)%2.4),[a,c]=P2(u,Math.sin(k*2.3)*.3*(-u-1.5),0);ctx.fillStyle=`rgba(240,250,255,${.45*(1+u/4.2)})`;ctx.beginPath();ctx.ellipse(a,c,3,1.4,0,0,6.283);ctx.fill()}
-    const[fa,fb]=P2(2,0,0);ctx.strokeStyle='rgba(240,250,255,.6)';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(fa,fb,7,3,0,0,6.283);ctx.stroke()}
-  const hull=[[1.95,0],[1.4,.52],[.2,.68],[-1.2,.62],[-1.65,.4],[-1.72,0],[-1.65,-.4],[-1.2,-.62],[.2,-.68],[1.4,-.52]];
-  const top=hull.map(([u,v])=>P2(u,v,15)),bot=hull.map(([u,v])=>P2(u*.9,v*.74,-1)),mid=hull.map(([u,v])=>P2(u,v,10.5));
-  poly(hull.map(([u,v])=>P2(u*1.05,v*1.1,-3)),'rgba(0,25,40,.35)');
-  for(let k=0;k<hull.length;k++){const n=(k+1)%hull.length;poly([top[k],top[n],bot[n],bot[k]],k%2?'#4e3018':'#5a3a1e','#1e120a',1);poly([top[k],top[n],mid[n],mid[k]],'#9a2e1e')}
-  poly(top,'#2e1c0c');poly(hull.map(([u,v])=>P2(u*.9,v*.8,15)),lin(ctx,X-40,Y-30,X+40,Y,['#c8a070','#9a7448']));
-  ctx.strokeStyle='rgba(60,36,14,.5)';ctx.lineWidth=.8;ctx.beginPath();for(let k=-2;k<=2;k++){const[a1,b1]=P2(-1.5,k*.13,15),[a2,b2]=P2(1.6,k*.1,15);ctx.moveTo(a1,b1);ctx.lineTo(a2,b2)}ctx.stroke();
-  poly(top,null,'#3a2412',2);
-  {const[a,c]=P2(1.55,0,15);lights.push([a,c-14,80,'255,200,120',.3]);ctx.fillStyle='#2a1a0c';ctx.fillRect(a-1,c-16,2,16);ctx.fillStyle='#ffd890';ctx.fillRect(a-2.5,c-21,5,6)}
-  const sl=b.st=='sail'?1:.12,flap=Math.sin(time*3)*.04,[mx,my]=P2(-.55,0,15),[tx,ty]=P2(-.55,0,104),Y1=P2(-.55,-1.1,90),Y2=P2(-.55,1.1,90),B1=P2(-.55+.45*sl,-1,40),B2=P2(-.55+.45*sl,1,40),C1=P2(-.55+(.7+flap)*sl,0,66);
-  ctx.strokeStyle='#2a1a0c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(tx,ty);ctx.stroke();ctx.strokeStyle='#7a5430';ctx.lineWidth=2.4;ctx.stroke();
-  ctx.strokeStyle='rgba(40,26,12,.7)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(...P2(1.9,0,16));ctx.moveTo(tx,ty);ctx.lineTo(...P2(-1.7,0,16));ctx.stroke();
-  if(b.st=='sail'){ctx.fillStyle=lin(ctx,Y1[0],Y1[1],B2[0],B2[1],['#f4ecd8','#d8ccb0','#b8a888']);ctx.strokeStyle='#4a3a2a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...Y1);ctx.quadraticCurveTo(C1[0]+(Y1[0]-Y2[0])*.0,C1[1]-12,Y2[0],Y2[1]);ctx.lineTo(...B2);ctx.quadraticCurveTo(C1[0],C1[1]+18,B1[0],B1[1]);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.strokeStyle='#a8301e';ctx.lineWidth=4;const m1=P2(-.55+.2,-1,64),m2=P2(-.55+.2,1,64);ctx.beginPath();ctx.moveTo(...m1);ctx.quadraticCurveTo(C1[0],C1[1]+2,m2[0],m2[1]);ctx.stroke()}
-  else{ctx.strokeStyle='#d8ccb0';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...Y1);ctx.lineTo(...Y2);ctx.stroke()}
-  ctx.strokeStyle='#3a2412';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...Y1);ctx.lineTo(...Y2);ctx.stroke();
-  ctx.fillStyle='#c8302a';ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+14,ty+3+Math.sin(time*6)*2);ctx.lineTo(tx,ty+7);ctx.closePath();ctx.fill();
+  const line=(a,c,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()};
+  const face=(nu,nv)=>{const tx=ux*nu+vx*nv,ty=uy*nu+vy*nv;return{vis:tx+ty>-.05,lit:Math.max(0,Math.min(1,.5+.5*(tx*.35+ty*.94)))}};
+  const mix=(c1,c2,k)=>{const a=parseInt(c1.slice(1),16),c=parseInt(c2.slice(1),16),f=(s)=>Math.round(((a>>s)&255)*(1-k)+((c>>s)&255)*k);return`rgb(${f(16)},${f(8)},${f(0)})`};
+  const sail=b.st=='sail';ctx.save();ctx.globalAlpha=b.al??1;ctx.lineJoin='round';ctx.lineCap='round';
+  /* water: soft shadow, a ring of lapping foam, and when under way a bow wave and a long wake */
+  const hull=[[2.15,0],[1.75,.42],[1.1,.66],[.2,.74],[-.8,.72],[-1.45,.64],[-1.78,.44],[-1.86,0],[-1.78,-.44],[-1.45,-.64],[-.8,-.72],[.2,-.74],[1.1,-.66],[1.75,-.42]];
+  poly(hull.map(([u,v])=>P2(u*1.08,v*1.18,-2)),'rgba(0,22,40,.38)');
+  {const t=time*1.6;ctx.lineWidth=1.4;for(let k=0;k<hull.length;k++){const n=(k+1)%hull.length,[a1,b1]=P2(hull[k][0]*1.06,hull[k][1]*1.14,-1),[a2,b2]=P2(hull[n][0]*1.06,hull[n][1]*1.14,-1);ctx.strokeStyle=`rgba(235,250,255,${.25+.2*Math.sin(t+k)})`;ctx.beginPath();ctx.moveTo(a1,b1);ctx.lineTo(a2,b2);ctx.stroke()}}
+  if(sail){ctx.lineWidth=2;for(const sd of[-1,1])for(let k=0;k<6;k++){const[a1,b1]=P2(-1.7-k*.55,sd*(.6+k*.3),0),[a2,b2]=P2(-2.2-k*.55,sd*(.85+k*.3),0);ctx.strokeStyle=`rgba(235,250,255,${.55-k*.085})`;ctx.beginPath();ctx.moveTo(a1,b1);ctx.lineTo(a2,b2);ctx.stroke()}
+    for(let k=0;k<10;k++){const u=-1.9-((time*1.4+k*.37)%3.4),[a,c]=P2(u,Math.sin(k*2.3)*.3*(-u-1.6),0);ctx.fillStyle=`rgba(240,250,255,${.5*(1+u/5.4)})`;ctx.beginPath();ctx.ellipse(a,c,4,1.8,0,0,6.283);ctx.fill()}
+    for(const sd of[-1,1]){const p=[P2(2.15,0,0),P2(1.6,sd*.62,0),P2(1.1,sd*.86,0)];ctx.strokeStyle='rgba(245,252,255,.75)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(...p[0]);ctx.quadraticCurveTo(...p[1],...p[2]);ctx.stroke()}}
+  /* hull: sides from the gunwale (z 17) down to the waterline, each face shaded; a painted band and strakes run along it */
+  const ZT=17,top=hull.map(([u,v])=>P2(u,v,ZT)),bot=hull.map(([u,v])=>P2(u*.9,v*.72,-1));
+  const zs=z=>hull.map(([u,v])=>{const k=(z+1)/(ZT+1);return P2(u*(.9+.1*k),v*(.72+.28*k),z)});const band=zs(13.5),band2=zs(10.5),st1=zs(6.5),st2=zs(3);
+  for(let k=0;k<hull.length;k++){const n=(k+1)%hull.length,du=hull[n][0]-hull[k][0],dv=hull[n][1]-hull[k][1],f=face(dv,-du);if(!f.vis)continue;
+    const g=lin(ctx,top[k][0],top[k][1],bot[k][0],bot[k][1],[mix('#3a2412','#9a6a3c',f.lit),mix('#24160a','#6a4422',f.lit)]);poly([top[k],top[n],bot[n],bot[k]],g);
+    poly([band[k],band[n],band2[n],band2[k]],mix('#4a120c','#b83a24',f.lit));
+    poly([top[k],top[n],zs(15.3)[n],zs(15.3)[k]],mix('#2a1a0c','#5a3a1c',f.lit));
+    ctx.strokeStyle='rgba(20,10,4,.55)';ctx.lineWidth=.8;ctx.beginPath();for(const s of[st1,st2]){ctx.moveTo(...s[k]);ctx.lineTo(...s[n])}ctx.stroke();
+    ctx.strokeStyle='rgba(255,220,170,.18)';ctx.beginPath();ctx.moveTo(...band[k]);ctx.lineTo(...band[n]);ctx.stroke();
+    if(k%2==0&&Math.abs(hull[k][1])>.6){const m=[(top[k][0]+top[n][0])/2,(top[k][1]+top[n][1])/2],s=[(band2[k][0]+band2[n][0])/2,(band2[k][1]+band2[n][1])/2+5*BS];ctx.fillStyle='#d8b060';ctx.beginPath();ctx.arc(s[0],s[1],1.3*BS,0,6.283);ctx.fill();ctx.fillStyle='#1a0e06';ctx.beginPath();ctx.arc(s[0],s[1],.7*BS,0,6.283);ctx.fill()}}
+  /* deck: planks inside the rail, a cargo hatch, barrels and a coil of rope */
+  const dk=hull.map(([u,v])=>P2(u*.93,v*.86,ZT));poly(top,'#2a1a0c');poly(dk,lin(ctx,X-60,Y-60,X+60,Y,['#d4ac78','#a87c4c']));
+  ctx.strokeStyle='rgba(70,42,16,.45)';ctx.lineWidth=.9;ctx.beginPath();for(let k=-4;k<=4;k++){const a=P2(-1.65,k*.14,ZT),c=P2(1.9-Math.abs(k)*.08,k*.08,ZT);ctx.moveTo(...a);ctx.lineTo(...c)}ctx.stroke();
+  ctx.strokeStyle='rgba(70,42,16,.3)';ctx.beginPath();for(let u=-1.2;u<1.8;u+=.55){const a=P2(u,-.6,ZT),c=P2(u,.6,ZT);ctx.moveTo(...a);ctx.lineTo(...c)}ctx.stroke();
+  poly([P2(.55,-.28,ZT+1),P2(1.05,-.28,ZT+1),P2(1.05,.28,ZT+1),P2(.55,.28,ZT+1)],'#6a4626','#3a2412',1.2);
+  ctx.strokeStyle='rgba(40,24,10,.6)';ctx.lineWidth=.8;ctx.beginPath();for(let k=1;k<4;k++){const a=P2(.55+k*.125,-.28,ZT+1),c=P2(.55+k*.125,.28,ZT+1);ctx.moveTo(...a);ctx.lineTo(...c)}ctx.stroke();
+  for(const[u,v]of[[1.35,.32],[1.45,.08],[1.3,-.25]]){const[a,c]=P2(u,v,ZT);ctx.fillStyle='#5a3a1c';ctx.fillRect(a-4*BS,c-9*BS,8*BS,9*BS);ctx.fillStyle='#7a5430';ctx.beginPath();ctx.ellipse(a,c-9*BS,4*BS,1.8*BS,0,0,6.283);ctx.fill();ctx.strokeStyle='#2a1a0c';ctx.lineWidth=1;ctx.strokeRect(a-4*BS,c-9*BS,8*BS,9*BS);ctx.fillStyle='#3a3a3e';ctx.fillRect(a-4*BS,c-6.5*BS,8*BS,1.2*BS);ctx.fillRect(a-4*BS,c-2.5*BS,8*BS,1.2*BS)}
+  {const[a,c]=P2(.25,.45,ZT);ctx.strokeStyle='#c8a868';ctx.lineWidth=1.6*BS;for(let r=1;r<=3;r++){ctx.beginPath();ctx.ellipse(a,c-r*.8,r*2.6,r*1.2,0,0,6.283);ctx.stroke()}}
+  /* rail posts and the handrail along the gunwale */
+  {const rail=hull.map(([u,v])=>P2(u*.97,v*.95,ZT+8));for(let k=0;k<hull.length;k++){if(k==0)continue;const b0=P2(hull[k][0]*.97,hull[k][1]*.95,ZT);line(b0,rail[k],'#3a2412',1.6*BS*.8)}
+    ctx.strokeStyle='#6a4626';ctx.lineWidth=1.8*BS*.8;ctx.beginPath();rail.forEach((p,k)=>{if(k==0)return;k==1?ctx.moveTo(...p):ctx.lineTo(...p)});ctx.stroke()}
+  /* stern castle: a raised cabin with a lit window and a door, a lantern on the taffrail */
+  {const c=[[-1.05,.56],[-1.72,.4],[-1.72,-.4],[-1.05,-.56]],Z0=ZT,Z1=ZT+24,cb=c.map(([u,v])=>P2(u,v,Z0)),ct=c.map(([u,v])=>P2(u,v,Z1));
+    for(let k=0;k<4;k++){const n=(k+1)%4,du=c[n][0]-c[k][0],dv=c[n][1]-c[k][1],f=face(dv,-du);if(!f.vis)continue;poly([cb[k],cb[n],ct[n],ct[k]],mix('#4a2e16','#a8784a',f.lit),'#2a1a0c',1);
+      ctx.strokeStyle='rgba(40,24,10,.45)';ctx.lineWidth=.8;ctx.beginPath();for(let h=6;h<24;h+=6){const a=P2(c[k][0],c[k][1],Z0+h),e=P2(c[n][0],c[n][1],Z0+h);ctx.moveTo(...a);ctx.lineTo(...e)}ctx.stroke();
+      const mu=(c[k][0]+c[n][0])/2,mv=(c[k][1]+c[n][1])/2;if(k==3){poly([P2(mu,mv-.14,Z0),P2(mu,mv+.14,Z0),P2(mu,mv+.14,Z0+15),P2(mu,mv-.14,Z0+15)],'#2a1608','#1a0e04',1)}
+      else{const w=[P2(mu-du*.18,mv-dv*.18,Z0+10),P2(mu+du*.18,mv+dv*.18,Z0+10),P2(mu+du*.18,mv+dv*.18,Z0+17),P2(mu-du*.18,mv-dv*.18,Z0+17)];poly(w,'#ffcf70','#3a2412',1.2);lights.push([(w[0][0]+w[2][0])/2,(w[0][1]+w[2][1])/2,40,'255,190,100',.25])}}
+    const rf=c.map(([u,v])=>P2(u*1.04,v*1.12,Z1));poly(rf,'#6a2a1a','#2a120a',1.2);const rp=P2(-1.38,0,Z1+8);for(let k=0;k<4;k++){const n=(k+1)%4;poly([rf[k],rf[n],rp],k%2?'#7a3220':'#8e3a24','#2a120a',1)}
+    const[la,lc]=P2(-1.86,0,ZT+12);ctx.fillStyle='#2a1a0c';ctx.fillRect(la-1,lc-2,2,14);ctx.fillStyle='#ffe0a0';ctx.fillRect(la-3*BS*.8,lc-10,6*BS*.8,8);lights.push([la,lc-6,90,'255,200,120',.32])}
+  /* bowsprit, figurehead and bow lantern */
+  const bs0=P2(1.9,0,ZT+3),bs1=P2(2.95,0,ZT+16);line(bs0,bs1,'#2a1a0c',3.6);line(bs0,bs1,'#8a5c30',2.2);
+  {const[a,c]=P2(2.12,0,ZT-2);ctx.fillStyle='#d8b060';ctx.beginPath();ctx.ellipse(a,c,3*BS,4*BS,0,0,6.283);ctx.fill();ctx.strokeStyle='#5a3a10';ctx.lineWidth=1;ctx.stroke()}
+  {const[a,c]=P2(1.7,0,ZT);lights.push([a,c-14,80,'255,200,120',.28]);ctx.fillStyle='#2a1a0c';ctx.fillRect(a-1,c-16,2,16);ctx.fillStyle='#ffd890';ctx.fillRect(a-2.5,c-21,5,6)}
+  /* mast with a crow's nest; yard and boom; square sail with stripes, full when under way and furled at the dock; jib on the bowsprit; rigging */
+  const MU=.1,mt=P2(MU,0,150),mb=P2(MU,0,ZT),fl=Math.sin(time*3)*.05,sl=sail?1:.1;
+  const Y1=P2(MU,-1.25,128),Y2=P2(MU,1.25,128),B1=P2(MU+.5*sl,-1.15,52),B2=P2(MU+.5*sl,1.15,52),C1=P2(MU+(.85+fl)*sl,0,92);
+  ctx.strokeStyle='rgba(40,26,12,.75)';ctx.lineWidth=.9;ctx.beginPath();for(const p of[bs1,P2(-1.86,0,ZT+8),P2(MU,-.74,ZT+6),P2(MU,.74,ZT+6),P2(MU-.6,-.72,ZT+6),P2(MU-.6,.72,ZT+6)]){ctx.moveTo(...mt);ctx.lineTo(...p)}ctx.stroke();
+  line(mb,mt,'#2a1a0c',6);line(mb,mt,'#8a5c30',3.8);line([mb[0]-1,mb[1]],[mt[0]-1,mt[1]],'rgba(255,220,170,.35)',1);
+  {const nst=[0,1,2,3,4,5].map(k=>{const a=k/6*6.283;return P2(MU+Math.cos(a)*.18,Math.sin(a)*.18,136)}),nsb=[0,1,2,3,4,5].map(k=>{const a=k/6*6.283;return P2(MU+Math.cos(a)*.15,Math.sin(a)*.15,128)});for(let k=0;k<6;k++){const n=(k+1)%6;poly([nst[k],nst[n],nsb[n],nsb[k]],k%2?'#5a3a1c':'#6a4626','#2a1a0c',.8)}}
+  if(sail){const jb=[P2(MU,0,118),bs1,P2(1.6,0,ZT+8)];ctx.fillStyle=lin(ctx,jb[0][0],jb[0][1],jb[2][0],jb[2][1],['#f6eedc','#d4c6a4']);ctx.strokeStyle='#4a3a2a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...jb[0]);ctx.quadraticCurveTo(...P2(1.7+fl,0,70),...jb[1]);ctx.lineTo(...jb[2]);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.moveTo(...Y1);ctx.quadraticCurveTo(C1[0],C1[1]-16,Y2[0],Y2[1]);ctx.lineTo(...B2);ctx.quadraticCurveTo(C1[0],C1[1]+26,B1[0],B1[1]);ctx.closePath();ctx.fillStyle=lin(ctx,Y1[0],Y1[1],B2[0],B2[1],['#fbf3e0','#e2d4b4','#bcaa86']);ctx.fill();ctx.clip();
+      ctx.strokeStyle='rgba(168,48,30,.85)';ctx.lineWidth=7*BS;for(const k of[-.62,0,.62]){const a=P2(MU,k,140),c=P2(MU+.6*sl,k,40);ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...P2(MU+.95*sl,k,90),...c);ctx.stroke()}
+      ctx.strokeStyle='rgba(90,70,50,.25)';ctx.lineWidth=1;for(let h=60;h<128;h+=17){const a=P2(MU,-1.3,h),c=P2(MU,1.3,h);ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...P2(MU+.9*sl,0,h-8),...c);ctx.stroke()}
+      {const[a,c]=P2(MU+.62,0,92);ctx.fillStyle='rgba(240,180,60,.9)';ctx.beginPath();ctx.arc(a,c,7*BS,0,6.283);ctx.fill();ctx.strokeStyle='rgba(120,60,20,.9)';ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle='rgba(200,60,30,.9)';ctx.beginPath();ctx.moveTo(a,c-5*BS);ctx.quadraticCurveTo(a+4*BS,c,a,c+4*BS);ctx.quadraticCurveTo(a-4*BS,c,a,c-5*BS);ctx.fill()}
+    ctx.restore();ctx.strokeStyle='#4a3a2a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(...Y1);ctx.quadraticCurveTo(C1[0],C1[1]-16,Y2[0],Y2[1]);ctx.lineTo(...B2);ctx.quadraticCurveTo(C1[0],C1[1]+26,B1[0],B1[1]);ctx.closePath();ctx.stroke()}
+  else{for(const z of[128,52]){const a=P2(MU,-1.15,z),c=P2(MU,1.15,z);line(a,c,'#d8ccb0',7);line(a,c,'#b8a888',3);ctx.strokeStyle='#8a1a10';ctx.lineWidth=1.4;ctx.beginPath();for(let k=-3;k<=3;k++){const p=P2(MU,k*.32,z);ctx.moveTo(p[0]-1,p[1]-4);ctx.lineTo(p[0]+1,p[1]+4)}ctx.stroke()}}
+  line(Y1,Y2,'#3a2412',3);line(P2(MU,-1.15,52),P2(MU,1.15,52),'#3a2412',2.4);
+  ctx.fillStyle='#c8302a';ctx.beginPath();ctx.moveTo(...mt);ctx.lineTo(mt[0]+22,mt[1]+4+Math.sin(time*6)*3);ctx.lineTo(mt[0]+16,mt[1]+7);ctx.lineTo(mt[0]+22,mt[1]+10+Math.sin(time*6+1)*3);ctx.lineTo(mt[0],mt[1]+12);ctx.closePath();ctx.fill();
   ctx.restore()}
 function drawWaterFx(){ // animated sparkles on visible water and foam lapping at the banks
   const isWt=(a,b)=>a<0||b<0||a>=N||b>=N||T[id(a,b)]==WATER;
@@ -4453,7 +4495,7 @@ function draw(){
   ctx.fillStyle='#0b1611';ctx.fillRect(0,0,W,H);
   // ground image (visible part only)
   const sx=Math.max(0,camX+OX),sy=Math.max(0,camY),ex=Math.min(GW,camX+OX+W),ey=Math.min(GH,camY+H);
-  if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ?'low':'high';const a0=sx*GS,b0=sy*GS,a1=ex*GS,b1=ey*GS;
+  if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ||MOBILE?'low':'high';const a0=sx*GS,b0=sy*GS,a1=ex*GS,b1=ey*GS;
     const blit=(t,S)=>{const x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
       ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/GS-OX-camX,y0/GS-camY,(x1-x0)/GS,(y1-y0)/GS)};
     if(GT.length){for(const t of GT){if(t.x>=a1||t.y>=b1||t.x+GTS<=a0||t.y+GTS<=b0)continue;blit(t,GTS)}}
@@ -4463,7 +4505,7 @@ function draw(){
   drawTele();
   {const[i0,i1,j0,j1]=visR(360,480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30)continue;const[X,Y]=iso(i,j),m=o==9?130:o==25?200:o==29?330:60;if(X+m<0||X-m>W||Y-(o==29?440:200)>H||Y+60<0)continue;
     if(o==9){const bd=bldAt[id(i,j)];list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
-  }for(const n of NPCS)list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-1.3,k:6,e:FERRY});
+  }for(const n of NPCS)list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
   if(target){const[X,Y]=iso(target.x,target.y);ctx.strokeStyle='#ffcf4a';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-time*20;ctx.beginPath();ctx.ellipse(X,Y,20,9,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
   for(const d of drops)list.push({d:d.x+d.y-.1,k:1,e:d});
@@ -4476,7 +4518,7 @@ function draw(){
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==6)drawBoat(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else if(f<.98){const lift=f*(P.warp.t<WOUT?34:60);ctx.save();ctx.globalAlpha=1-f;ctx.translate(X,Y-lift);ctx.scale(1-.75*f,1+.9*f);try{drawPlayer(0,0)}finally{ctx.restore()}}drawWarpFx(X,Y)}
+    else if(it.k==6)drawBoat(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else if(f<.98){const lift=f*(P.warp.t<WOUT?34:60);ctx.save();ctx.globalAlpha=1-f;ctx.translate(X,Y-lift);ctx.scale(1-.75*f,1+.9*f);try{drawPlayer(0,0)}finally{ctx.restore()}}drawWarpFx(X,Y)}
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=iso(P.x,P.y),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.27*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
@@ -4512,7 +4554,7 @@ function draw(){
   for(const p of parts){const[X,Y]=iso(p.x,p.y);ctx.globalAlpha=1-p.t/p.life;if(p.ln){if(p.z<0)continue;ctx.strokeStyle=p.col;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(X,Y-p.z-11);ctx.lineTo(X,Y-p.z);ctx.stroke();continue}ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(X,Y-p.z,2.2,0,6.283);ctx.fill()}
   for(const m of motes){const x=((m.x*W+Math.sin(time*.3+m.p)*40-camX*.15*m.s)%W+W)%W,y=((m.y*H-time*8*m.s-camY*.15*m.s)%H+H)%H,a=.25+.25*Math.sin(time*2+m.p);ctx.globalAlpha=a*.9;ctx.drawImage(lightSpr('255,240,180'),x-4*m.s,y-4*m.s,8*m.s,8*m.s)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  if(LQ==0){if(!VIG||VIG.w!=W||VIG.h!=H){VIG={w:W,h:H,g:rad(ctx,W/2,H*.46,Math.min(W,H)*.42,Math.max(W,H)*.78,['rgba(0,0,0,0)','rgba(6,4,12,.42)'])}}ctx.fillStyle=VIG.g;ctx.fillRect(0,0,W,H)}
+  if(LQ==0&&!MOBILE){if(!VIG||VIG.w!=W||VIG.h!=H){VIG={w:W,h:H,g:rad(ctx,W/2,H*.46,Math.min(W,H)*.42,Math.max(W,H)*.78,['rgba(0,0,0,0)','rgba(6,4,12,.42)'])}}ctx.fillStyle=VIG.g;ctx.fillRect(0,0,W,H)}
   for(const m of mobs)drawLabel(m);
   for(const n of NPCS)drawNPCLabel(n);
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y),z=ZM,fs=22/z,lh=fs*1.25,pd=9/z;ctx.save();ctx.globalAlpha=Math.min(1,P.say.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
@@ -4527,7 +4569,7 @@ function draw(){
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34;ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;
   const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.38,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,10,8,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  if(P.voy&&FERRY){const b=FERRY,t=b.st=='sail'?`${P.voy.dir?'바람항':'화염의 섬'}으로 항해 중 · 도착까지 ${mmss(b.left)}`:`배 위에서 출항을 기다리는 중 · ${mmss(b.left)} 뒤 출항 (움직이면 내려요)`,fz=15/ZM;ctx.font=`bold ${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+26/ZM,y0=74/ZM;
+  if(P.voy&&FERRY){const b=FERRY,t=b.st=='sail'?`${P.voy.dir?'바람항':'화염의 섬'}으로 항해 중 · 도착까지 ${mmss(b.left)}`:`배 위에서 출항을 기다리는 중 · ${mmss(b.left)} 뒤 출항 (도착할 때까지 내릴 수 없어요)`,fz=15/ZM;ctx.font=`bold ${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+26/ZM,y0=74/ZM;
     ctx.fillStyle='rgba(8,18,30,.75)';ctx.beginPath();ctx.roundRect(W/2-w/2,y0,w,fz*1.9,8/ZM);ctx.fill();ctx.strokeStyle='rgba(150,210,255,.5)';ctx.lineWidth=1/ZM;ctx.stroke();ctx.fillStyle='#cfeeff';ctx.fillText(t,W/2,y0+fz*.95);ctx.textBaseline='alphabetic'}
 }
 
@@ -4620,13 +4662,13 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 175 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 177 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);fpsTick(now);const _l0=performance.now();if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},MOBILE?(wKind()=='sword'?['idle','walk','sA']:['idle','walk','shot']):wKind()=='sword'?['idle','walk','sA','sB','sC','sD','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */
   if(HERO3D.busy()){if(MOBILE){const gap=act?Math.max(60,Math.min(300,bakeMS*9)):Math.max(30,Math.min(110,bakeMS*6));if(ft<24&&now-bakeAT>gap){bakeAT=now;const b0=performance.now();HERO3D.pump(.5,act);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if(!MOBILE&&!act&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     if(MOBILE&&LQ==0){const d0=DRS;if(fps<50||sp>=4)DRS=Math.max(.74,DRS-.1);else if(fps>58&&sp<1&&DRS<1)DRS=Math.min(1,DRS+.05);if(DRS!=d0)resize()}
-    if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&!gfxLock&&!(MOBILE&&LQ==0&&DRS>.75)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
-  if(LQ&&parts.length>(LQ>=2?40:90))parts.splice(0,parts.length-(LQ>=2?40:90));
+    if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=.75))&&!(MOBILE&&LQ==0&&DRS>.75)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
+  {const pc=LQ>=2?40:LQ||MOBILE?90:1e9;if(parts.length>pc)parts.splice(0,parts.length-pc)}
   prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(tHold&&(!started||P.dead||drag&&drag.on))tHold=null;if(!(drag&&drag.on)&&document.body.classList.contains('dragging')){document.body.classList.remove('dragging');document.getElementById('dragGhost')?.remove()}if(tHold){tHold.t-=dt;if(tHold.t<=0){const o=wsk;wsk=tHold.v;let wd;try{wd=castWheel()}finally{wsk=o}tHold.rep=true;tHold.t=wd||.15}}if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}const _l1=performance.now();try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}hud();if(FPSM.on){const e=performance.now();FPSM.js+=e-_l0;FPSM.dr+=e-_l1;FPSM.k++}requestAnimationFrame(loop)}
 
 addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){try{SND.pause()}catch(e){}if(started)save();CLOUD.push(true)}else{try{SND.wake()}catch(e){}}});addEventListener('pagehide',()=>{try{SND.pause()}catch(e){}});

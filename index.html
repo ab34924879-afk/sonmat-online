@@ -289,7 +289,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 190</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 191</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -1408,6 +1408,7 @@ const PIER=[];let HPE,IPE,HB,IB,FNP,FIP,FSH,FSI,FIP2;
   FIP2={x:VC.x+3.1,y:ie-.5};
   for(const[x,y]of[[FNP.x,FNP.y],[FIP.x,FIP.y],[FSH[0]+.5,FSH[1]+.5],[ci-1.5,j0-.5],[ci-1.5,j0+2.5],[ci-2.5,j0+2.5]]){const q=id(Math.floor(x),Math.floor(y));if(T[q]==WATER){T[q]=SAND;SEA[q]=0}O[q]=0}
   {const q=id(FSI[0],FSI[1]);T[q]=ASH;O[q]=28;const q2=id(Math.floor(FIP2.x),Math.floor(FIP2.y));if(O[q2]!=30){O[q2]=0;if(T[q2]==LAVA)T[q2]=ASH}}
+  for(let j=j0-3;j<=j0-1;j++)for(let i=ci;i<=ci+1;i++){const q=id(i,j);if(T[q]==WATER&&!PIERM[q]){T[q]=SAND;SEA[q]=0;O[q]=0}}
   O[id(FSH[0],FSH[1])]=28;for(const[a,b,o]of[[ci-3,j0+2,12],[ci-3,j0+3,17],[ci-3,j0-1,12]]){const q=id(a,b);if(T[q]!=WATER&&!PIERM[q])O[q]=o}}
 for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j);if(T[q]==WATER||O[q]||ISL[q]||T[q]==STONE)continue;const w=(a,b)=>T[id(a,b)]==WATER&&!SEA[id(a,b)];
   if((w(i+1,j)||w(i-1,j)||w(i,j+1)||w(i,j-1))&&hash(i+4,j+6)<.4)O[q]=14}
@@ -1509,7 +1510,7 @@ const LAVAL=[];for(let q=0;q<N*N;q++)if(T[q]==LAVA)LAVAL.push(q);
 for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(a,b)]!=STONE)T[id(a,b)]=DIRT}
 for(let q=0;q<N*N;q++){const i=q%N,j=(q/N)|0,h=hash(i*3,j*5);
   TC[q]=[`hsl(${88+h*16},${36+h*8}%,${30+h*7}%)`,'hsl(32,32%,'+(36+h*5)+'%)','#2a6c8e','hsl(40,6%,'+(55+h*8)+'%)','hsl(43,42%,'+(62+h*6)+'%)','hsl(255,7%,'+(34+h*7)+'%)','hsl(46,36%,'+(42+h*4)+'%)','hsl(265,10%,'+(20+h*4)+'%)','#d8501c','hsl(18,8%,'+(17+h*5)+'%)','hsl(255,8%,'+(8+h*3)+'%)'][T[q]]}
-const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,1,1,1,0,0,1,1];
+const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1];
 function solid(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23)return Math.hypot(x-i-.5,y-j-.5)<.2;return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
 const town=(x,y)=>Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1;
 function free(x,y,r,mob){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
@@ -2390,7 +2391,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 190`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 191`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -3324,12 +3325,39 @@ function conifer(seed){return spr(86,152,43,144,g=>{const r=rng(seed);
     for(let n=0;n<34;n++){const t=r(),ex=(t*2-1)*w*.96,ey=by-1+Math.sin(t*Math.PI)*3,sx2=ex*.3,sy2=top+(by-top)*.3;g.strokeStyle=ex<w*.1?`rgba(160,220,150,${.18+r()*.28})`:`rgba(4,22,10,${.25+r()*.25})`;g.lineWidth=.8;g.beginPath();g.moveTo(sx2+(ex-sx2)*.45,sy2+(ey-sy2)*.45);g.lineTo(ex,ey);g.stroke()}
     g.strokeStyle='rgba(200,240,190,.35)';g.lineWidth=1;g.beginPath();g.moveTo(0,top+2);g.quadraticCurveTo(-w*.35,by-12,-w*.75,by-3);g.stroke()}
   if(r()<.6)for(let k=0;k<4;k++){const y=-30-r()*60,x=(r()-.5)*(20-(-y-30)*.2);g.fillStyle='#8a5a32';g.beginPath();g.ellipse(x,y,1.6,2.6,0,0,6.283);g.fill()}})}
-function rock(seed){return spr(44,34,22,28,g=>{const r=rng(seed),s=.85+r()*.3;g.scale(s,s);
-  g.strokeStyle='#2c2a26';g.lineWidth=1.2;
-  const P1=[[-16,0],[-13,-12],[-3,-19],[9,-16],[16,-6],[15,0]];g.fillStyle='#55524c';g.beginPath();P1.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke();
-  g.fillStyle=lin(g,-13,-18,4,-6,['#b9b5ac','#8e8a82']);g.beginPath();g.moveTo(-13,-12);g.lineTo(-3,-19);g.lineTo(9,-16);g.lineTo(3,-8);g.lineTo(-9,-6);g.closePath();g.fill();
-  g.fillStyle='#6f6b64';g.beginPath();g.moveTo(3,-8);g.lineTo(9,-16);g.lineTo(16,-6);g.lineTo(15,0);g.lineTo(4,0);g.closePath();g.fill();
-  g.fillStyle='rgba(98,140,62,.8)';g.beginPath();g.ellipse(-5,-16,6,2.5,-.3,0,6.283);g.fill();g.fillStyle='rgba(150,190,90,.6)';g.beginPath();g.ellipse(-6,-17,3,1.2,-.3,0,6.283);g.fill()})}
+function rock(seed){return spr(66,50,33,40,g=>{const r=rng(seed*7+1);g.lineJoin='round';g.lineCap='round';
+  /* natural boulder cluster: noisy outlines, light from the upper left, speckle grain, cracks, soft moss caps, contact shadow, grass and pebbles at the foot */
+  const warm=r()<.5,tone=warm?[[176,168,152],[128,120,108],[84,78,70],[52,48,44]]:[[170,172,168],[122,124,122],[80,82,82],[48,50,52]],rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const B=[{x:0,y:0,R:12+r()*4,H:.95+r()*.35}];if(r()<.85)B.push({x:-13+r()*3,y:2+r()*2,R:6+r()*3,H:.8+r()*.3});if(r()<.6)B.push({x:12+r()*3,y:3,R:4.5+r()*2.5,H:.75+r()*.3});
+  B.sort((a,b)=>a.y-b.y);
+  g.fillStyle=rad(g,1,1,0,26,['rgba(10,12,6,.55)','rgba(10,12,6,.25)','rgba(0,0,0,0)']);g.beginPath();g.ellipse(1,1,26,8,0,0,6.283);g.fill();
+  for(const b of B){const n=18,pts=[],ph=r()*6.283,cy=b.y-b.R*b.H*.55;
+    for(let k=0;k<n;k++){const a=Math.PI+k/(n-1)*Math.PI,j=1+Math.sin(a*3+ph)*.08+Math.sin(a*5+ph*2)*.05+(r()-.5)*.07;pts.push([b.x+Math.cos(a)*b.R*j,cy+Math.sin(a)*b.R*b.H*j])}
+    pts.push([b.x+b.R*.98,b.y-.5],[b.x+b.R*.5,b.y+1.6],[b.x-b.R*.4,b.y+1.8],[b.x-b.R*.98,b.y-.3]);
+    const path=()=>{g.beginPath();pts.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
+    path();g.fillStyle=lin(g,b.x-b.R,cy-b.R,b.x+b.R*.8,b.y+2,[rgb(tone[0]),rgb(tone[1]),rgb(tone[2])]);g.fill();
+    g.save();path();g.clip();
+    /* facets: a lit top plane and a shaded right plane */
+    g.fillStyle=rgb(tone[0],.55);g.beginPath();g.moveTo(b.x-b.R*.9,cy-b.R*.2);g.lineTo(b.x-b.R*.35,cy-b.R*b.H*.95);g.lineTo(b.x+b.R*.45,cy-b.R*b.H*.8);g.lineTo(b.x+b.R*.15,cy-b.R*.05);g.lineTo(b.x-b.R*.5,cy+b.R*.12);g.closePath();g.fill();
+    g.fillStyle=rgb(tone[3],.45);g.beginPath();g.moveTo(b.x+b.R*.15,cy-b.R*.05);g.lineTo(b.x+b.R*.45,cy-b.R*b.H*.8);g.lineTo(b.x+b.R*1.1,cy);g.lineTo(b.x+b.R,b.y+2);g.lineTo(b.x+b.R*.1,b.y+2);g.closePath();g.fill();
+    /* grain */
+    for(let k=0;k<b.R*7;k++){const x=b.x+(r()-.5)*b.R*2,y=cy+(r()-.5)*b.R*2.2,l=r()<.5;g.fillStyle=l?'rgba(235,230,215,.22)':'rgba(20,18,16,.25)';g.fillRect(x,y,.7+r()*.8,.6+r()*.6)}
+    /* cracks with a lit lip */
+    for(let c=0;c<(b.R>9?2:1);c++){let x=b.x+(r()-.3)*b.R,y=cy-b.R*b.H*(.2+r()*.5);g.beginPath();g.moveTo(x,y);const pp=[[x,y]];for(let q=0;q<3;q++){x+=(r()-.3)*4;y+=2+r()*3;g.lineTo(x,y);pp.push([x,y])}
+      g.strokeStyle='rgba(25,22,20,.7)';g.lineWidth=.8;g.stroke();g.beginPath();pp.forEach(([px,py],k)=>k?g.lineTo(px-.7,py-.4):g.moveTo(px-.7,py-.4));g.strokeStyle='rgba(230,225,210,.3)';g.lineWidth=.5;g.stroke()}
+    /* ambient occlusion at the foot */
+    g.fillStyle=lin(g,0,b.y-5,0,b.y+2,['rgba(0,0,0,0)','rgba(10,10,6,.55)']);g.fillRect(b.x-b.R-2,b.y-6,b.R*2+4,9);
+    /* moss on the top, soft-edged and patchy */
+    if(r()<.8){const mx=b.x-b.R*.2+(r()-.5)*b.R*.4,my=cy-b.R*b.H*.7;for(let k=0;k<14;k++){const a=r()*6.283,d=r()*b.R*.55;g.fillStyle=`rgba(${[86,104,70][k%3]},${[122,140,104][k%3]},${[50,62,44][k%3]},${.35+r()*.35})`;g.beginPath();g.ellipse(mx+Math.cos(a)*d,my+Math.sin(a)*d*.45,1.5+r()*2.6,.9+r()*1.3,0,0,6.283);g.fill()}
+      for(let k=0;k<10;k++){g.fillStyle='rgba(180,205,120,.45)';g.fillRect(mx+(r()-.5)*b.R*.9,my+(r()-.6)*b.R*.35,.8,.8)}
+      g.fillStyle='rgba(70,100,50,.45)';for(let k=0;k<3;k++){const x=mx+(r()-.5)*b.R*.6;g.beginPath();g.ellipse(x,my+b.R*.25+r()*3,.9,2+r()*2,0,0,6.283);g.fill()}}
+    g.restore();
+    /* rim light on the upper-left edge and a soft outline */
+    g.beginPath();pts.slice(0,9).forEach(([x,y],k)=>k?g.lineTo(x+.4,y+.4):g.moveTo(x+.4,y+.4));g.strokeStyle=rgb([240,236,222],.35);g.lineWidth=.8;g.stroke();
+    path();g.strokeStyle='rgba(28,26,22,.75)';g.lineWidth=.9;g.stroke()}
+  /* pebbles and grass tufts around the foot */
+  for(let k=0;k<5;k++){const x=(r()-.5)*44,y=2+r()*4;g.fillStyle=rgb(tone[r()<.5?1:2]);g.beginPath();g.ellipse(x,y,1+r()*1.6,.8+r()*.8,0,0,6.283);g.fill();g.fillStyle='rgba(255,250,235,.25)';g.fillRect(x-.6,y-.7,.8,.5)}
+  for(let k=0;k<7;k++){const x=(r()-.5)*42,y=1+r()*4,n=3+(r()*3|0);for(let q=0;q<n;q++){const h=3+r()*5,lean=(r()-.5)*4;g.strokeStyle=['#4e6e2a','#6c8c36','#8aa44a'][q%3];g.lineWidth=.8;g.beginPath();g.moveTo(x+q*.7-n*.35,y);g.quadraticCurveTo(x+q*.7-n*.35+lean*.3,y-h*.6,x+q*.7-n*.35+lean,y-h);g.stroke()}}})}
 function pillar(seed){return spr(48,104,24,96,g=>{const r=rng(seed),hh=36+r()*30,R=9;g.lineJoin='round';
   g.fillStyle=rad(g,2,1,0,20,['rgba(0,0,0,.5)','rgba(0,0,0,0)']);g.beginPath();g.ellipse(3,1,20,7,0,0,6.283);g.fill();
   /* square plinth: lit top, two shaded sides */
@@ -4001,7 +4029,7 @@ function megalith(seed){return spr(48,80,24,70,g=>{const r=rng(seed),hh=36+r()*2
 const MEGAS=[megalith(4),megalith(9),megalith(17),megalith(23)];
 const TOMBS=[tomb(3),tomb(8),tomb(15)];
 
-const TREES=[broadleaf(11,false),broadleaf(23,false),broadleaf(31,false),broadleaf(37,true),conifer(7),conifer(5),conifer(9)],ROCKS=[rock(3),rock(8),rock(14)],PILLARS=[pillar(2),pillar(6),pillar(10)];
+const TREES=[broadleaf(11,false),broadleaf(23,false),broadleaf(31,false),broadleaf(37,true),conifer(7),conifer(5),conifer(9)],ROCKS=[rock(3),rock(8),rock(14),rock(21),rock(27),rock(33)],PILLARS=[pillar(2),pillar(6),pillar(10)];
 buildGround();
 /* split the huge ground canvas into 1024px tiles: one giant canvas is wider than a phone GPU's texture limit and
    makes every frame's ground copy fall back to slow software drawing */
@@ -4330,7 +4358,7 @@ function drawStairs(o,i,j,X,Y){const P3=(u,v,z=0)=>[X+(u-v)*HW,Y+(u+v)*HH-z];
 function drawObj(o,i,j,X,Y,a){
   ctx.globalAlpha=a;const h=hash(i+2,j+9);
   if(o==1){const s=TREES[Math.floor(h*TREES.length)],sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}
-  else if(o==2){const s=ROCKS[Math.floor(h*3)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
+  else if(o==2){const s=ROCKS[Math.floor(h*6)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
   else if(o==3){const s=PILLARS[Math.floor(h*3)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
   else if(o==31||o==32)drawStairs(o,i,j,X,Y);
   else if(o==33)drawTower(i,j,X,Y);
@@ -5004,7 +5032,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 190 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 191 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);fpsTick(now);const _l0=performance.now();if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},MOBILE?(wKind()=='sword'?['idle','walk','sA']:['idle','walk','shot']):wKind()=='sword'?['idle','walk','sA','sB','sC','sD','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */
   if(HERO3D.busy()){if(MOBILE){const gap=act?Math.max(60,Math.min(300,bakeMS*9)):Math.max(30,Math.min(110,bakeMS*6));if(ft<24&&now-bakeAT>gap){bakeAT=now;const b0=performance.now();HERO3D.pump(.5,act);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if(!MOBILE&&!act&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;

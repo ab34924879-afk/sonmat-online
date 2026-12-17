@@ -409,7 +409,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 219</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 220</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -5862,39 +5862,101 @@ function toTrianglesDrawMode( geometry, drawMode ) {
  */
 })();
 </script>
-<script>
-/* QM: real 3D character models (CC0: Quaternius Universal Base Characters, Modular Outfits, Universal Animation Library; Modular Weapons).
+<script>/* QM: real 3D character models (CC0: Quaternius Universal Base Characters, Modular Outfits, Universal Animation Library; Modular Weapons).
    Loaded on demand from models/, composed on one shared skeleton, posed with real animation clips, rendered to portraits. */
 (function(){const TH=window.THREE;if(!TH||!window.GLTFLoader){window.QM=null;return}
 /* models ship as .js files (base64 glTF binary) so any static host, and the artifact page, can serve them */
 const BASE='models/',ld=new GLTFLoader(),GC={},get=f=>GC[f]||(GC[f]=new Promise((ok,no)=>{const n=f.replace(/\.glb$/,''),D=()=>window.QM_D&&window.QM_D[n];
   const go=()=>{try{const s=atob(D()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.QM_D[n]=null;ld.parse(u.buffer,'',ok,no)}catch(e){no(e)}};if(D())return go();
   const sc=document.createElement('script');sc.src=BASE+n+'.js?v=1';sc.onload=()=>D()?go():no(new Error('no data '+n));sc.onerror=()=>no(new Error('load '+n));document.head.appendChild(sc)}));
-
 let R=null,S,cam,LT,freeT=0;
 function setup(){if(R)return;const c=document.createElement('canvas');R=new TH.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});R.setPixelRatio(1);R.outputEncoding=TH.sRGBEncoding;R.toneMapping=TH.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.setClearColor(0,0);
   S=new TH.Scene();cam=new TH.PerspectiveCamera(20,.62,.1,40);cam.position.set(0,1.55,7.2);cam.lookAt(0,.93,0);
   const key=new TH.DirectionalLight(0xfff0dc,2.7);key.position.set(.9,5,3);S.add(key);const rim=new TH.DirectionalLight(0x9fb8ff,1.4);rim.position.set(-2.2,2.6,-3.4);S.add(rim);const rim2=new TH.DirectionalLight(0xffc890,.7);rim2.position.set(2.6,1.6,-2.6);S.add(rim2);
-  const fill=new TH.DirectionalLight(0xffe0c8,.35);fill.position.set(-3,1,3);S.add(fill);S.add(new TH.HemisphereLight(0xcfd8ff,0x2a2018,.32))}
+  const fill=new TH.DirectionalLight(0xffe0c8,.35);fill.position.set(-3,1,3);S.add(fill);S.add(new TH.HemisphereLight(0xcfd8ff,0x2a2018,.32));const fr=new TH.DirectionalLight(0xfff2e6,.3);fr.position.set(0,1.7,8);S.add(fr)}
 /* class looks: outfit, hood, recolour of the outfit's green cloth, hair, hand items */
-const LOOK={knight:{o:'ranger',hood:0,tint:0x4a5f8c,hair:{m:['hair_short',0x2a2420,'beard'],f:['hair_long',0x6a4030]},w:'w_claymore',sh:'w_shield'},
+const LOOK={knight:{o:'ranger',hood:0,tint:0x4a5f8c,hair:{m:['hair_short',0x3a2416],f:['hair_long',0x6a4030]},w:'w_claymore',sh:'w_shield'},
   elf:{o:'ranger',hood:1,tint:0,hair:{m:['hair_short',0xd8c08a],f:['hair_long',0xf0e0b0]},w:'w_bow'},
-  mage:{o:'ranger',hood:1,tint:0x5a2e86,hair:{m:['hair_short',0xd8d0c0,'beard'],f:['hair_buns',0x7a48a8]},w:'staff'},
+  mage:{o:'ranger',hood:1,tint:0x5a2e86,hair:{m:['hair_short',0xc8c0d8],f:['hair_buns',0x7a48a8]},w:'staff'},
   squire:{o:'peasant',hood:0,tint:0,hair:{m:['hair_short',0x3a2a1e],f:['hair_long',0x5a3a22]},w:null}};
 const GI=['getX','getY','getZ','getW'];
-function keepHead(m){const g=m.geometry=m.geometry.clone(),si=g.attributes.skinIndex,sw=g.attributes.skinWeight,H=new Set();m.skeleton.bones.forEach((b,i)=>{if(/head|neck|eye|jaw|brow/i.test(b.name))H.add(i)});
+function keepHead(m,neck){const g=m.geometry=m.geometry.clone(),si=g.attributes.skinIndex,sw=g.attributes.skinWeight,H=new Set();m.skeleton.bones.forEach((b,i)=>{if(neck?/neck/i.test(b.name):/head|neck|eye|jaw|brow/i.test(b.name))H.add(i)});
   const hw=v=>{let w=0;for(let c=0;c<4;c++)if(H.has(si[GI[c]](v)))w+=sw[GI[c]](v);return w};const idx=g.index.array,out=[];for(let t=0;t<idx.length;t+=3)if(hw(idx[t])+hw(idx[t+1])+hw(idx[t+2])>1.2)out.push(idx[t],idx[t+1],idx[t+2]);g.setIndex(out)}
 function tintMat(m0,hex){const tc=new TH.Color(hex),mt=m0.clone();mt.onBeforeCompile=sh=>{sh.uniforms.uTint={value:tc};sh.fragmentShader='uniform vec3 uTint;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec3 c=diffuseColor.rgb;float h=c.g/max(max(c.r,c.b),.002);float L=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(c,uTint*L*3.0,smoothstep(1.06,1.3,h));}')};mt.customProgramCacheKey=()=>'qt'+hex;return mt}
 function staff(){const g=new TH.Group(),wood=new TH.MeshStandardMaterial({color:0x5a3a22,roughness:.7}),gem=new TH.MeshStandardMaterial({color:0x8a5cff,emissive:0x6a3cff,emissiveIntensity:1.4,roughness:.15});
   const s=new TH.Mesh(new TH.CylinderGeometry(.018,.024,1.6,10),wood);s.position.y=.25;g.add(s);const top=new TH.Mesh(new TH.TorusGeometry(.06,.014,8,20),wood);top.position.y=1.08;g.add(top);const o=new TH.Mesh(new TH.IcosahedronGeometry(.045,1),gem);o.position.y=1.08;g.add(o);return g}
+/* stylized cartoon head: replaces the realistic face with a smooth head and a hand-painted face texture (original art) */
+const EYEC={knight:['#1d3f7a','#5f9be0'],elf:['#1f5a32','#6fc48a'],mage:['#4a1f7a','#b07ae8'],squire:['#4a2c18','#b07a48']};
+function faceTex(fem,cls,skin){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=skin;g.fillRect(0,0,512,512);
+  const [ic0,ic1]=EYEC[cls]||EYEC.squire,EY=272;
+  /* cheeks */g.save();for(const s of[-1,1]){const x=256+s*150,y=EY+92,r=g.createRadialGradient(x,y,2,x,y,fem?56:44);r.addColorStop(0,fem?'rgba(255,120,130,.42)':'rgba(230,120,110,.16)');r.addColorStop(1,'rgba(255,120,130,0)');g.fillStyle=r;g.fillRect(x-70,y-70,140,140)}g.restore();
+  for(const s of[-1,1]){const ex=256+s*128,ey=EY,W=fem?96:88,H=fem?106:82;g.save();g.translate(ex,ey);g.scale(s,1);/* s=+1 is screen right, outer corner at +x */
+    /* sclera */const eye=new Path2D();eye.moveTo(-W,4);eye.bezierCurveTo(-W*.7,-H*1.05,W*.75,-H*1.1,W*1.02,-H*.25);eye.bezierCurveTo(W*.9,H*.55,-W*.45,H*.95,-W,4);eye.closePath();
+    g.fillStyle='#fbf6f2';g.fill(eye);g.save();g.clip(eye);
+    const ix=4,iy=H*.08,irx=W*.66,iry=H*(fem?.98:.95);const ig=g.createLinearGradient(0,iy-iry,0,iy+iry);ig.addColorStop(0,'#120c14');ig.addColorStop(.35,ic0);ig.addColorStop(1,ic1);
+    g.fillStyle=ig;g.beginPath();g.ellipse(ix,iy,irx,iry,0,0,7);g.fill();g.lineWidth=4;g.strokeStyle='rgba(10,6,12,.85)';g.stroke();
+    g.fillStyle='#0c0810';g.beginPath();g.ellipse(ix,iy+2,irx*.42,iry*.48,0,0,7);g.fill();
+    const lg=g.createRadialGradient(ix,iy+iry*.55,2,ix,iy+iry*.55,irx);lg.addColorStop(0,'rgba(255,255,255,.35)');lg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(ix-irx,iy,irx*2,iry);
+    /* upper lid shadow on the eye */g.fillStyle='rgba(60,30,40,.28)';g.fillRect(-W*1.2,-H*1.2,W*2.4,H*.5);g.restore();
+    /* highlights */g.fillStyle='#fff';g.beginPath();g.ellipse(ix-irx*.38,iy-iry*.42,irx*.32,iry*.24,-.4,0,7);g.fill();g.beginPath();g.ellipse(ix+irx*.4,iy+iry*.38,irx*.13,iry*.1,0,0,7);g.fill();
+    /* upper lash line */g.lineCap='round';g.strokeStyle='#1a1012';g.lineWidth=fem?18:16;g.beginPath();g.moveTo(-W*1.04,6);g.bezierCurveTo(-W*.7,-H*1.08,W*.75,-H*1.13,W*1.05,-H*.24);g.stroke();
+    if(fem){g.lineWidth=7;g.beginPath();g.moveTo(W*.95,-H*.35);g.quadraticCurveTo(W*1.25,-H*.6,W*1.38,-H*.95);g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(W*.7,-H*.78);g.quadraticCurveTo(W*1.0,-H*1.05,W*1.1,-H*1.3);g.stroke()}
+    /* lower lid */g.lineWidth=3;g.strokeStyle='rgba(40,20,24,.7)';g.beginPath();g.moveTo(W*.1,H*.86);g.quadraticCurveTo(W*.7,H*.62,W*.98,-H*.1);g.stroke();
+    /* brow */g.strokeStyle=fem?'#3a2420':'#22160f';g.lineWidth=fem?8:13;g.beginPath();if(fem){g.moveTo(-W*.75,-H*1.62);g.quadraticCurveTo(W*.2,-H*2.0,W*1.1,-H*1.55)}else{g.moveTo(-W*.85,-H*1.55);g.quadraticCurveTo(W*.1,-H*1.9,W*1.1,-H*1.75)}g.stroke();
+    g.restore()}
+  /* nose */g.strokeStyle='rgba(150,80,70,.45)';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(258,EY+78);g.quadraticCurveTo(250,EY+86,256,EY+90);g.stroke();
+  /* mouth */g.strokeStyle=fem?'#9a3a40':'#6a3028';g.lineWidth=fem?5:6;g.beginPath();g.moveTo(256-(fem?22:28),EY+136);g.quadraticCurveTo(256,EY+(fem?146:142),256+(fem?22:28),EY+134);g.stroke();
+  if(fem){g.fillStyle='rgba(220,110,120,.35)';g.beginPath();g.ellipse(256,EY+143,10,4,0,0,7);g.fill()}
+  const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.anisotropy=4;return t}
+function skinMat(m,i,M,acc,t){const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,S=m.skeleton;acc.elements.fill(0);
+  for(let c=0;c<4;c++){const w=sw[GI[c]](i);if(!w)continue;t.multiplyMatrices(S.bones[si[GI[c]](i)].matrixWorld,S.boneInverses[si[GI[c]](i)]);for(let e=0;e<16;e++)acc.elements[e]+=w*t.elements[e]}
+  return M.multiplyMatrices(m.matrixWorld,m.bindMatrixInverse).multiply(acc).multiply(m.bindMatrix)}
+function worldPts(m,filter){const P=m.geometry.attributes.position,M=new TH.Matrix4(),acc=new TH.Matrix4(),t=new TH.Matrix4(),v=new TH.Vector3(),out=[],used=new Set(m.geometry.index.array);
+  for(const i of used){if(filter&&!filter(i))continue;skinMat(m,i,M,acc,t);v.fromBufferAttribute(P,i).applyMatrix4(M);out.push([v.x,v.y,v.z])}return out}
+const pct=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(q*s.length))]};
+function animeHead(root,byName,fem,cls,base,eyes){root.updateMatrixWorld(true);const hb=byName.Head||byName.head;if(!hb||!base||!eyes)return;
+  const sk=base.skeleton,hi=sk.bones.indexOf(hb),si=base.geometry.attributes.skinIndex,sw=base.geometry.attributes.skinWeight;
+  const hw=i=>{let w=0;for(let c=0;c<4;c++)if(si[GI[c]](i)==hi)w+=sw[GI[c]](i);return w};
+  const H=worldPts(base,i=>hw(i)>.6),E=worldPts(eyes);if(H.length<50||E.length<10)return;
+  const avg=a=>a.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0]).map(x=>x/a.length);
+  const eR=avg(E.filter(p=>p[0]>0)),eL=avg(E.filter(p=>p[0]<0)),eyeY=(eR[1]+eL[1])/2,eyeZ=Math.max(eR[2],eL[2]),eD=Math.abs(eR[0]-eL[0])/2,cx=(eR[0]+eL[0])/2;
+  const crown=pct(H.map(p=>p[1]),.995),front=H.filter(p=>Math.abs(p[0]-cx)<.03&&p[2]>eyeZ-.05),chin=Math.min(...front.map(p=>p[1]));
+  const back=pct(H.map(p=>p[2]),.01),band=H.filter(p=>Math.abs(p[1]-eyeY)<.03&&p[2]>eyeZ-.07);const rx=pct(band.map(p=>Math.abs(p[0]-cx)),.97)*1.04;
+  const ry=(crown-chin)/2*1.02,cy=(crown+chin)/2,fz=eyeZ+.012,rz=(fz-back)/2,cz=(fz+back)/2;
+  const geo=new TH.SphereGeometry(1,56,40),P=geo.attributes.position,uv=geo.attributes.uv,S=eD*3.7;
+  for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const t=y<0?-y:0;
+    x*=1-.5*Math.pow(t,1.7);if(z>0){z*=.9-.14*Math.pow(t,2)}if(y<0)y*=1-.3*t;
+    const wx=cx+x*rx,wy=cy+y*ry,wz=cz+z*rz;P.setXYZ(i,wx,wy,wz);
+    if(z>-.05)uv.setXY(i,Math.min(1,Math.max(0,(wx-cx)/S+.5)),Math.min(1,Math.max(0,(wy-eyeY)/S+.5)));else uv.setXY(i,0,0)}
+  geo.computeVertexNormals();
+  const skin=fem?'#eebb9a':'#e0a884',mat=new TH.MeshStandardMaterial({map:faceTex(fem,cls,skin),roughness:.62,emissive:new TH.Color(skin).multiplyScalar(.03)});
+  const grp=new TH.Group(),head=new TH.Mesh(geo,mat);grp.add(head);
+  /* ears; pointed for elves */const em=new TH.MeshStandardMaterial({color:skin,roughness:.65,emissive:new TH.Color(skin).multiplyScalar(.15)});
+  for(const s of[-1,1]){let e;if(cls=='elf'){e=new TH.Mesh(new TH.ConeGeometry(.018,.085,10),em);e.position.set(cx+s*rx*.96,eyeY+.012,cz-.012);e.rotation.set(-.5,0,-s*1.05)}
+    else continue;grp.add(e)}
+  grp.updateMatrixWorld(true);const inv=new TH.Matrix4().copy(hb.matrixWorld).invert();grp.applyMatrix4(inv);hb.add(grp);hb.scale.multiplyScalar(1.07);
+  return {rx,ry,rz,cy,cz,eyeY,eyeZ,eD,chin,crown}}
+
+/* feminine silhouette for outfits cut on a neutral body: bust, cinched waist, fuller hips (bind-pose world space, metres) */
+function femShape(ms){const M=new TH.Matrix4(),acc=new TH.Matrix4(),t=new TH.Matrix4(),Mi=new TH.Matrix4(),v=new TH.Vector3();const G=(a,s)=>Math.exp(-a*a/(2*s*s)),sm=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
+  for(const m of ms){const g=m.geometry=m.geometry.clone(),P0=g.attributes.position,P=new TH.BufferAttribute(new Float32Array(P0.count*3),3);let moved=0;
+    for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i);skinMat(m,i,M,acc,t);const w=v.clone().applyMatrix4(M);let {x,y,z}=w;const ax=Math.abs(x),core=1-sm(.15,.21,ax),zc=-.01;
+      /* bust */for(const sd of[-1,1]){const b=G(x-sd*.083,.048)*G(y-1.315,.05)*sm(zc+.02,zc+.09,z);if(b>.001){z+=.068*b;y-=.012*b;x+=sd*.008*b}}
+      /* waist and hips */const k=1-.19*G(y-1.11,.07)*core,hp=1+.08*G(y-.94,.075)*(1-sm(.2,.27,ax));x*=k*hp;z=zc+(z-zc)*k*(1+.03*G(y-.92,.07));
+      if(Math.abs(x-w.x)+Math.abs(y-w.y)+Math.abs(z-w.z)>1e-5){Mi.copy(M).invert();v.set(x,y,z).applyMatrix4(Mi);moved++}P.setXYZ(i,v.x,v.y,v.z)}
+    g.setAttribute('position',P);if(moved){g.computeVertexNormals()}}}
 async function make(look){const fem=look.g=='f',cls=LOOK[look.cls]?look.cls:'squire',L=LOOK[cls],sx=fem?'f':'m';
   const hs=L.hair[sx];const files=['base_'+sx+'.glb',L.o+'_'+sx+'.glb',hs[0]+'.glb'].concat(hs[2]?[hs[2]+'.glb']:[]);const G=await Promise.all(files.concat(['anims.glb']).map(get));
   const root=TH.SkeletonUtils?TH.SkeletonUtils.clone(G[0].scene):cloneSk(G[0].scene);let skel=null;root.traverse(o=>{if(o.isSkinnedMesh&&!skel)skel=o.skeleton});const byName={};skel.bones.forEach(b=>byName[b.name]=b);
-  root.traverse(o=>{if(o.isSkinnedMesh&&!/eye|brow/i.test(o.name))keepHead(o)});
+  let bm=null,ey=null;root.traverse(o=>{if(o.isSkinnedMesh){if(/^eyes$/i.test(o.name))ey=o;else if(!/brow/i.test(o.name))bm=o}});
+  let FI=null;try{FI=animeHead(root,byName,fem,cls,bm,ey)}catch(e){console.warn('face',e)}
+  root.traverse(o=>{if(o.isSkinnedMesh&&!/eye|brow/i.test(o.name))keepHead(o,FI)});if(FI)root.traverse(o=>{if(o.isSkinnedMesh&&/eye|brow/i.test(o.name))o.visible=false});
   for(let i=1;i<files.length;i++){const sc=cloneSk(G[i].scene),ms=[];sc.traverse(o=>{if(o.isSkinnedMesh)ms.push(o)});
     for(const m of ms){if(!L.hood&&/hood/i.test(m.name))continue;const sk=new TH.Skeleton(m.skeleton.bones.map(b=>byName[b.name]||b),m.skeleton.boneInverses);root.add(m);m.bind(sk,m.bindMatrix);
       if(L.tint&&/ranger/i.test(m.material.name))m.material=tintMat(m.material,L.tint);
-      if(/hair/i.test(m.material.name)||/hair|beard/i.test(files[i])){m.material=m.material.clone();m.material.color.setHex(hs[1])}}}
+      if(/hair/i.test(m.material.name)||/hair|beard/i.test(files[i])){m.material=m.material.clone();m.material.color.setHex(hs[1]);m.material.roughness=Math.max(m.material.roughness,.8);m.material.metalness=0}}}
+  if(fem&&L.o=='ranger'){root.updateMatrixWorld(true);const fm=[];root.traverse(o=>{if(o.isSkinnedMesh&&/Female_Ranger_(Body|Arms_1|Acc)/i.test(o.name))fm.push(o)});try{femShape(fm)}catch(e){console.warn('fem',e)}}
+  if(fem)for(const n of['upperarm_l','upperarm_r'])if(byName[n])byName[n].position.multiplyScalar(.86);
   const hand=n=>byName[n];if(L.w){const r=hand('hand_r');if(r){let w;if(L.w=='staff')w=staff();else{w=(await get(L.w+'.glb')).scene.clone()}const p=new TH.Group();p.add(w);if(L.w!='staff'){const bb=new TH.Box3().setFromObject(w),sz=bb.getSize(new TH.Vector3()),mx=Math.max(sz.x,sz.y,sz.z);w.scale.multiplyScalar((L.w=='w_bow'?1.05:1.15)/mx);const c=new TH.Box3().setFromObject(w).getCenter(new TH.Vector3());w.position.sub(c);if(L.w=='w_claymore')w.position.y+=.38}r.add(p);
       if(L.w=='w_bow'){p.rotation.set(0,0,0);p.position.set(0,.02,0)}else if(L.w=='staff'){p.rotation.set(Math.PI/2,0,0);p.position.set(0,.02,-.04)}else{p.rotation.set(Math.PI/2,0,0);p.position.set(0,.01,0)}}}
   if(L.sh){const l=hand('hand_l');if(l){const w=(await get(L.sh+'.glb')).scene.clone();const p=new TH.Group();{const bb=new TH.Box3().setFromObject(w),sz=bb.getSize(new TH.Vector3()),mx=Math.max(sz.x,sz.y,sz.z);w.scale.multiplyScalar(.62/mx);const c=new TH.Box3().setFromObject(w).getCenter(new TH.Vector3());w.position.sub(c)}p.add(w);l.add(p);p.rotation.set(0,Math.PI/2,0);p.position.set(0,0,.06)}}
@@ -5909,7 +5971,6 @@ window.QM={ok:true,_make:make,
     clearTimeout(freeT);freeT=setTimeout(()=>{/* release the extra GL context once the menu is done with it */try{R.dispose();R.forceContextLoss()}catch(e){}R=null;for(const k in MC)delete MC[k]},4000);
     const out=[];for(let i=0;i<n;i++){E.mx.setTime(E.clip.duration*i/n);R.render(S,cam);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(R.domElement,0,0);out.push(c)}S.remove(E.root);return out}};
 })();
-
 </script>
 <script>
 {
@@ -7191,7 +7252,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 219`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 220`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9976,7 +10037,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 219 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 220 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

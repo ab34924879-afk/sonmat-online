@@ -349,6 +349,20 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
   #login.dk .box{padding-top:12px}.dkCrest{width:54px;height:54px}}
 .csQuote{margin:12px 2px 0;padding:12px 16px;border-left:3px solid #c9a25a;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,rgba(240,195,90,.12),rgba(0,0,0,.25));color:#f0e2c0;font-size:14px;line-height:1.5;min-height:21px;opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
 .csQuote.in{opacity:1;transform:none}.csQuote::before{content:'“ ';color:#f0c35a;font-weight:700}.csQuote::after{content:' ”';color:#f0c35a;font-weight:700}
+#gmOv{position:fixed;inset:0;z-index:99;background:#05070acc;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:12px;font:14px/1.45 system-ui,sans-serif;color:#e8e2d0}
+#gmOv[hidden]{display:none}.gmP{width:min(720px,100%);background:#15120e;border:1px solid #6a5530;border-radius:10px;padding:14px 16px 18px;box-shadow:0 10px 40px #000a}
+.gmH{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.gmH b{font-size:18px;color:#ffd78a}.gmH span{color:#a99c80;font-size:12px;flex:1}
+#gmOv button{background:#3a2e1a;color:#ffe6b0;border:1px solid #8a6c38;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}#gmOv button:disabled{opacity:.5}
+#gmOv button.del,#gmOv button.arm{background:#3a1a16;border-color:#8a3a30;color:#ffb8a8}#gmOv button.alt{background:#222;border-color:#555;color:#ddd}
+#gmOv input,#gmOv select,#gmOv textarea{background:#0b0a08;color:#f0e8d4;border:1px solid #4a3e28;border-radius:6px;padding:6px 8px;font:inherit;min-width:0}
+.gmRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gmRow input,.gmRow select{flex:1}.gmRow label.sm{display:flex;align-items:center;gap:4px;white-space:nowrap}.gmRow label.sm input{width:56px;flex:none}
+#gmMsg{min-height:1.2em;margin:8px 0;font-size:13px}#gmOv h4{margin:14px 0 6px;color:#e8c070;font-size:14px;border-bottom:1px solid #3a3020;padding-bottom:3px}
+.gmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}.gmGrid label{display:flex;flex-direction:column;font-size:12px;color:#b8aa88;gap:2px}
+.gmTabs{display:flex;gap:6px;flex-wrap:wrap}#gmOv .gmTabs button.on{background:#7a5a20;color:#fff}
+.gmList{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}.gmList>div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0e0c09;padding:4px 8px;border-radius:5px}.gmList i{color:#8a806a;font-size:11px;font-style:normal}
+.gmNote{color:#8a806a;font-size:12px;margin:4px 0}#gmOv details{margin-top:12px}#gmOv summary{cursor:pointer;color:#b8aa88}#gmRaw{width:100%;height:220px;margin:6px 0;font:12px/1.4 ui-monospace,monospace;box-sizing:border-box}
+.gmSave{display:flex;gap:8px;margin-top:14px}.gmSave button:first-child{flex:1;background:#8a6420;font-weight:700}
+.gmBtn{margin-left:6px}
 </style>
 </head>
 <body>
@@ -373,7 +387,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 197</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 198</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -443,7 +457,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
     <h4>터치 조작</h4><dl class="keys"><dt>왼쪽 원</dt><dd>끌어서 이동</dd><dt>공격 버튼</dt><dd>한 번 누르면 대상이 쓰러질 때까지 계속 공격</dd><dt>타겟 버튼</dt><dd>누를 때마다 가까운 몬스터부터 차례로 선택 (공격·스킬은 선택한 몬스터에게)</dd><dt>동그란 스킬 칸</dt><dd>스킬창을 연 채로 스킬을 끌어다 놓아 바꾸기</dd><dt>NPC 누르기</dt><dd>상점·창고 열기</dd><dt>마을 경비병</dt><dd>누르면 말을 걸어요. 일부러 공격하려면 Ctrl(또는 Shift)+클릭. 아주 강하고, 공격하면 근처 경비병까지 반격해요</dd><dt>창고지기 보담</dt><dd>장비를 40칸까지 맡기고 찾을 수 있어요</dd></dl>
   </div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:60;pointer-events:none;font:600 12px/1.2 ui-monospace,monospace;color:#d8ffd0;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:8px;white-space:nowrap"></div>
-<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave">저장</button><button class="go alt" id="escQuit">저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escDiag">진단 표시 켜기</button><button class="go alt" id="escFps">FPS 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
+<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave">저장</button><button class="go alt" id="escQuit">저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escGM" hidden>GM 도구</button><button class="go alt" id="escDiag">진단 표시 켜기</button><button class="go alt" id="escFps">FPS 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div><div id="qtyBox" hidden><div class="qb"><div class="qh"><div class="ic" id="qtyIc"></div><div><b id="qtyN"></b><small id="qtyP"></small></div></div><div class="qr"><button data-qd="-10">-10</button><button data-qd="-1">−</button><input id="qtyV" type="number" min="1" value="1" inputmode="numeric"><button data-qd="1">+</button><button data-qd="10">+10</button><button data-qd="max">최대</button></div><p id="qtyT"></p><div class="qa"><button id="qtyNo">취소</button><button id="qtyOk">구매</button></div></div></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
 <div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="u" style="grid-area:u"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="e" style="grid-area:e"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><canvas id="pv" style="grid-area:pv"></canvas><div id="eqSet" style="grid-area:x"></div></div>
@@ -1994,11 +2008,70 @@ const CLOUD=(()=>{
   const check=async()=>{if(!on||!S||busy||halted)return null;try{const c=await pull();if(c&&c.raw&&c.ut!=base(S.id)){halted=true;return c}}catch(e){}return null};
   const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);sent=sig(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
-  return{on,grab,get S(){return S},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,tok:token,get S(){return S},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
+/* ---------- GM tool: only for the GM account. The server (Firestore rules) is what really allows reading/writing other players' saves. ---------- */
+const GM_IDS=['peaceofage'],isGM=()=>!!(ACCT&&GM_IDS.includes(ACCT)&&CLOUD.on&&CLOUD.S&&CLOUD.S.id===ACCT);
+const GMF={hp:'pot',hp2:'pot2',hp3:'pot3',mp:'mpot',spd:'spot'};
+const GM={doc:null,box:null,slot:0,id:''};
+function gmEsc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function gmApi(path,opt){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/${path}`,Object.assign({cache:'no-store'},opt||{},{headers:{Authorization:'Bearer '+await CLOUD.tok(),'Content-Type':'application/json'}}));
+  let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error((j&&(j[0]||j).error&&(j[0]||j).error.message)||('HTTP '+r.status));e.http=r.status;e.st=(j&&(j[0]||j).error&&(j[0]||j).error.status)||'';throw e}return j}
+function gmMsg(t,bad){const e=$('gmMsg');e.textContent=t;e.style.color=bad?'#ff8a7a':'#bfe8a0'}
+function gmPerm(e){return e.http==403||e.st=='PERMISSION_DENIED'?'서버 권한이 없어요. Firebase 콘솔에 GM 보안 규칙을 먼저 적용해 주세요.':'오류: '+e.message}
+function openGM(){if(!isGM()){toast('GM 계정에서만 쓸 수 있어요');return}let o=$('gmOv');
+  if(!o){o=document.createElement('div');o.id='gmOv';o.innerHTML=`<div class="gmP"><div class="gmH"><b>GM 도구</b><span>계정 데이터 수정 · 서버에 바로 저장돼요</span><button id="gmX">닫기</button></div>
+    <div class="gmRow"><input id="gmId" placeholder="플레이어 아이디" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="gmFind">찾기</button></div>
+    <p id="gmMsg"></p><div id="gmBody"></div></div>`;document.body.append(o);
+    $('gmX').onclick=()=>{o.hidden=true};$('gmFind').onclick=gmFind;$('gmId').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')gmFind()};
+    o.addEventListener('keydown',e=>e.stopPropagation());o.addEventListener('click',gmClick)}
+  o.hidden=false;$('gmId').focus({preventScroll:true})}
+async function gmFind(){const id=$('gmId').value.trim().toLowerCase();if(!id){gmMsg('아이디를 입력해 주세요',1);return}gmMsg('찾는 중...');$('gmBody').innerHTML='';GM.doc=null;
+  try{const j=await gmApi('documents:runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'saves'}],where:{fieldFilter:{field:{fieldPath:'id'},op:'EQUAL',value:{stringValue:id}}},limit:1}})});
+    const d=j&&j[0]&&j[0].document;if(!d){gmMsg(`'${id}' 계정의 서버 저장 기록이 없어요`,1);return}
+    const raw=d.fields&&d.fields.data&&d.fields.data.stringValue;GM.doc={name:d.name,ut:d.updateTime};GM.id=id;GM.box=readBox(raw||'null');
+    GM.slot=Math.max(0,GM.box.slots.findIndex(s=>s));gmMsg(`'${id}' 불러옴 · 마지막 저장 ${new Date(d.updateTime).toLocaleString('ko-KR')}`);gmRender()}
+  catch(e){gmMsg(gmPerm(e),1)}}
+const gmNm=k=>IT(k)?nameK(k):String(k);const gmItem=k=>{const it=IT(k);return it?gmEsc(nameK(k)):gmEsc(k)+' (알 수 없음)'};
+function gmRender(){const b=$('gmBody'),bx=GM.box,s=bx.slots[GM.slot];
+  let h='<div class="gmTabs">'+[0,1,2].map(k=>{const x=bx.slots[k];return`<button data-gslot="${k}" class="${k==GM.slot?'on':''}">${x?gmEsc(x.nm||'이름 없음')+` · Lv ${x.lv}`:'빈 슬롯'}</button>`}).join('')+'</div>';
+  if(!s){b.innerHTML=h+'<p class="gmNote">빈 슬롯이에요.</p>';return}
+  const num=(f,l)=>`<label>${l}<input type="number" data-gf="${f}" value="${+s[f]||0}" min="0"></label>`;
+  h+=`<h4>기본</h4><div class="gmGrid">${num('lv','레벨')}${num('xp','경험치')}${num('gold','금화')}</div>`;
+  h+=`<h4>소모품 · 주문서</h4><div class="gmGrid">`+Object.keys(CONS).map(k=>num(GMF[k]||k,CONS[k].name)).join('')+'</div>';
+  const inv=s.inv||(s.inv={bag:[],eq:{}});inv.bag=inv.bag||[];inv.eq=inv.eq||{};s.store=s.store||[];s.lost=s.lost||[];
+  h+=`<h4>아이템 지급</h4><div class="gmRow"><select id="gmIt">${Object.keys(ITEMS).sort((a,c)=>ITEMS[a].name.localeCompare(ITEMS[c].name,'ko')).map(k=>`<option value="${k}">${gmEsc(ITEMS[k].name)}</option>`).join('')}</select><label class="sm">강화 +<input type="number" id="gmEn" value="0" min="0" max="15"></label><button data-gact="give">가방에 넣기</button></div>`;
+  h+=`<h4>잃어버린 아이템 (강화 증발 · 판매, 최근 30개)</h4><div class="gmList">`+(s.lost.length?s.lost.map((x,i)=>`<div><span>${gmItem(x.k)} <i>${gmEsc(x.why||'')} · ${new Date(x.t).toLocaleString('ko-KR')}</i></span><button data-glost="${i}">복구</button></div>`).join(''):'<p class="gmNote">기록 없음</p>')+'</div>';
+  h+=`<h4>착용 중</h4><div class="gmList">`+(Object.keys(inv.eq).filter(q=>inv.eq[q]).map(q=>`<div><span>${gmItem(inv.eq[q])} <i>${q}</i></span><button data-geq="${q}">빼서 가방으로</button></div>`).join('')||'<p class="gmNote">없음</p>')+'</div>';
+  h+=`<h4>가방 (${inv.bag.length})</h4><div class="gmList">`+(inv.bag.map((k,i)=>`<div><span>${gmItem(k)}</span><button data-gbag="${i}" class="del">삭제</button></div>`).join('')||'<p class="gmNote">비어 있음</p>')+'</div>';
+  h+=`<h4>창고 (${s.store.length})</h4><div class="gmList">`+(s.store.map((k,i)=>`<div><span>${gmItem(k)}</span><button data-gsto="${i}" class="del">삭제</button></div>`).join('')||'<p class="gmNote">비어 있음</p>')+'</div>';
+  h+=`<details><summary>고급: 슬롯 데이터 직접 수정 (JSON)</summary><textarea id="gmRaw" spellcheck="false"></textarea><button data-gact="raw">JSON 적용</button></details>`;
+  h+=`<div class="gmSave"><button data-gact="save">서버에 저장</button><button data-gact="reload" class="alt">다시 불러오기</button></div><p class="gmNote">저장하면 그 플레이어가 접속 중이어도 몇 초 안에 수정된 기록으로 바뀌어요.</p>`;
+  b.innerHTML=h;$('gmRaw').value=JSON.stringify(s,null,1)}
+function gmPull(){const s=GM.box.slots[GM.slot];if(!s)return;for(const e of $('gmBody').querySelectorAll('[data-gf]'))s[e.dataset.gf]=Math.max(0,Math.floor(+e.value||0));s.lv=Math.max(1,Math.min(s.lv,99))}
+async function gmClick(e){const t=e.target.closest('button');if(!t||!GM.box)return;const d=t.dataset,s=GM.box.slots[GM.slot];
+  if(d.gslot!=null){gmPull();GM.slot=+d.gslot;gmRender();return}
+  if(!s&&!d.gact)return;
+  if(d.gact=='reload'){gmFind();return}
+  gmPull();
+  if(d.gact=='give'){const k=$('gmIt').value,n=Math.max(0,Math.min(15,Math.floor(+$('gmEn').value||0)));s.inv.bag.push(n?k+'+'+n:k);gmMsg(`${gmNm(n?k+'+'+n:k)} 넣음 · 저장을 눌러야 반영돼요`)}
+  else if(d.glost!=null){const x=s.lost.splice(+d.glost,1)[0];if(x){s.inv.bag.push(x.k);gmMsg(`${gmNm(x.k)} 복구 · 저장을 눌러야 반영돼요`)}}
+  else if(d.geq!=null){const k=s.inv.eq[d.geq];s.inv.eq[d.geq]=null;if(k)s.inv.bag.push(k)}
+  else if(d.gbag!=null){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='정말?';return}s.inv.bag.splice(+d.gbag,1)}
+  else if(d.gsto!=null){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='정말?';return}s.store.splice(+d.gsto,1)}
+  else if(d.gact=='raw'){try{const o=JSON.parse($('gmRaw').value);if(!o||typeof o!='object'||!(o.lv>=1))throw 0;GM.box.slots[GM.slot]=o;gmMsg('JSON 적용 · 저장을 눌러야 반영돼요')}catch(er){gmMsg('JSON 형식이 맞지 않아요 (lv가 꼭 있어야 해요)',1);return}}
+  else if(d.gact=='save'){t.disabled=true;gmMsg('저장 중...');
+    try{const bx=GM.box,raw=JSON.stringify(Object.assign({},bx.slots[0]||{},{v:2,slots:bx.slots}));
+      const j=await gmApi('documents/'+GM.doc.name.split('/documents/')[1]+'?currentDocument.updateTime='+encodeURIComponent(GM.doc.ut),{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:GM.id},t:{integerValue:String(Date.now())}}})});
+      GM.doc.ut=j.updateTime;gmMsg(`저장 완료 · ${new Date().toLocaleTimeString('ko-KR')}`)}
+    catch(er){gmMsg(/FAILED_PRECONDITION/.test(er.st+er.message)?'그 사이 플레이어가 게임을 저장했어요. 다시 불러온 뒤 수정해 주세요.':gmPerm(er),1)}
+    t.disabled=false;return}
+  gmRender()}
 try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.xp=s.xp;P.gold=s.gold;P.pot=s.pot;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(Array.isArray(s.store))P.store=s.store.filter(x=>typeof x=='string');if(s.spot!=null)P.spot=s.spot;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(Array.isArray(s.tsk))P.tsk=[s.tsk[0]??null,s.tsk[1]??null,s.tsk[2]??null];if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&free(s.pos.x,s.pos.y,.26,false)){P.x=s.pos.x;P.y=s.pos.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
+try{const s=SLOT==null?null:readBox().slots[SLOT];P.lost=s&&Array.isArray(s.lost)?s.lost.slice(0,30):[]}catch(e){P.lost=[]}
+function lostAdd(k,why){if(!k)return;P.lost=P.lost||[];P.lost.unshift({k,why,t:Date.now()});P.lost.length=Math.min(P.lost.length,30)}
 P.hp=maxHp();P.mp=maxMp();
 /* movement speed: base x multiplier. Buffs (e.g. a future speed potion: addBuff('speed',1.3,300)) change P.spdMul. */
 P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.spot||0;
@@ -2009,7 +2082,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
 const BASE_SPEED=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed')m*=b.mul;else if(b.kind=='gale')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,buffs:P.buffs,inv:INV,wv:3,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,buffs:P.buffs,inv:INV,wv:3,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -2532,7 +2605,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 197`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 198`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -2599,6 +2672,7 @@ const CSQ={
 function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').hidden=true;$('slotOv').hidden=false;
   const W2=$('slotWho');W2.textContent='';const ws=document.createElement('span');ws.textContent=`접속 계정 ${ACCT}`+(CLOUD.on?(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장'):'');W2.append(ws);
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();hardReload()};W2.append(lo);
+  if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
   const stage=document.createElement('div');stage.className='csStage';const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
   const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));hardReload()};
   let sel=-1;const cols=[],timers=[];
@@ -2749,7 +2823,7 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
   const steps=bl?1+Math.floor(R()*3):1;let cur=e,safeUsed=false,boom=false,failed=false;
   for(let q=0;q<steps&&cur<maxE(k);q++){if(R()<ENH_RATE[cur]){cur++;continue}
     if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}boom=true;break}
-  if(boom){SND.play('enhFail');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
+  if(boom){SND.play('enhFail');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
   else{if(cur>e){enSet(EN.ref,baseK(k)+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'&&!isAccIt(IT(k))?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
     if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
@@ -3084,7 +3158,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.qc||b.dataset.qi){openQty(b.dataset.qc?'c':'i',b.dataset.qc||b.dataset.qi);return}
   if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
   else if(b.dataset.sell!=null){const i=+b.dataset.sell,k=INV.bag[i];if(!k)return;if(sellArm!=i){sellArm=i;renderShop(kind);return}
-    const v=sellPrice(k);INV.bag.splice(i,1);P.gold+=v;sellArm=-1;SND.play('coin');log(`${nameK(k)}을(를) 팔았습니다. (+${v} 금화)`,'#f0c35a');save()}
+    const v=sellPrice(k);lostAdd(k,'상점 판매');INV.bag.splice(i,1);P.gold+=v;sellArm=-1;SND.play('coin');log(`${nameK(k)}을(를) 팔았습니다. (+${v} 금화)`,'#f0c35a');save()}
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
@@ -5205,7 +5279,7 @@ function clkTick(){const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).pa
 /* optional on-screen FPS meter (menu > FPS 표시): average fps and the slowest frame of the last half second */
 const FPSM={on:false,n:0,t:0,mx:0,last:0,js:0,dr:0,k:0};try{FPSM.on=localStorage.getItem('af-fps')=='1'}catch(e){}
 function setFps(on){FPSM.on=on;try{localStorage.setItem('af-fps',on?'1':'0')}catch(e){}$('fpsBox').hidden=!on;$('escFps').textContent=on?'FPS 표시 끄기':'FPS 표시 켜기'}
-$('escFps').onclick=()=>setFps(!FPSM.on);setFps(FPSM.on);
+$('escFps').onclick=()=>setFps(!FPSM.on);$('escGM').hidden=!isGM();$('escGM').onclick=()=>{closeUI();openGM()};setFps(FPSM.on);
 function fpsTick(now){if(!FPSM.on)return;const ft=now-(FPSM.last||now);FPSM.last=now;if(ft>0&&ft<1000){FPSM.n++;FPSM.t+=ft;if(ft>FPSM.mx)FPSM.mx=ft}
   if(FPSM.t>=500){const k=Math.max(1,FPSM.k);$('fpsBox').textContent=`FPS ${Math.round(FPSM.n*1000/FPSM.t)} · 최대 ${Math.round(FPSM.mx)}ms · 화질 ${['높음','보통','낮음'][LQ]||LQ} · JS ${(FPSM.js/k).toFixed(1)}(그림 ${(FPSM.dr/k).toFixed(1)})ms · ${cv.width}x${cv.height}`;FPSM.n=FPSM.t=FPSM.mx=FPSM.js=FPSM.dr=FPSM.k=0}}
 const FPSW={t:0,n:0,bad:0};
@@ -5219,7 +5293,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 197 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 198 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);fpsTick(now);const _l0=performance.now();if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},MOBILE?(wKind()=='sword'?['idle','walk','sA']:['idle','walk','shot']):wKind()=='sword'?['idle','walk','sA','sB','sC','sD','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;/* walking with no walk strip baked for this facing yet would slide the idle pose across the ground: bake that strip first, right now, with a real budget */
   if((P.mvK||0)>.02&&!P.dead){const lk={g:P.gender,cls:P.cls,eq:INV.eq},wd=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8;if(!HERO3D.has(lk,wd,'walk')){HERO3D.rush(lk,wd,'walk');HERO3D.pump(MOBILE?5:8,true)}}
   else if(!P.dead&&!(heroPW%6)){const lk={g:P.gender,cls:P.cls,eq:INV.eq},d0=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8;for(const dd of[0,1,-1,2,-2,3,-3,4]){const d=(d0+dd+8)%8;if(!HERO3D.has(lk,d,'walk')){HERO3D.rush(lk,d,'walk');break}}}/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */

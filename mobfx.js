@@ -146,9 +146,9 @@ ${LOOK}`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   /* dark-fantasy light: thinner fill so the shade side sinks, a firmer key, and a soft sky term on upward faces */
   ${kind==K.glow?'':`{float upw=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float kl=.5;
-  kl=smoothstep(-.15,.75,dot(normal,normalize((viewMatrix*vec4(-.33,.78,.53,0.)).xyz)));
-  reflectedLight.directDiffuse*=mix(vec3(.4,.42,.52),vec3(1.2,1.12,1.),kl);
-  reflectedLight.indirectDiffuse*=mix(vec3(.42,.46,.58),vec3(.8,.78,.74),kl)*mix(.8,1.2,upw*.5+.5);}`}`)
+  kl=smoothstep(-.08,.5,dot(normal,normalize((viewMatrix*vec4(-.42,.74,.52,0.)).xyz)));
+  reflectedLight.directDiffuse*=mix(vec3(.26,.27,.36),vec3(1.32,1.2,1.04),kl);
+  reflectedLight.indirectDiffuse*=mix(vec3(.3,.33,.44),vec3(.8,.76,.7),kl)*mix(.8,1.2,upw*.5+.5);}`}`)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   reflectedLight.directSpecular*=mfxOcc;reflectedLight.indirectSpecular*=mfxOcc;`)
       .replace('#include <output_fragment>',`{vec3 vv=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vv),0.,1.),3.);
@@ -183,6 +183,21 @@ function hornGeo(TH,R,h){const k='hn'+R+'|'+h;if(LG[k])return LG[k];const NS=18,
   for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;idx.push(a,a+1,b,b,a+1,b+1)}
   const c=pos.length/3;pos.push(0,-h/2,0);uv.push(.5,0);for(let j=0;j<RS;j++)idx.push(c,j+1,j);
   const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
+
+/* ---------- humanoid anatomy: neck-to-shoulder muscle, knuckled fingers and a thumb, toes on bare feet ---------- */
+function anatomy(H,TH,TX){const o=H.o||{};if(H.rig!=='hum'||(o.seg&&o.seg!=='cap'))return;const bw=o.bw||1;
+  const firstBall=p=>p&&p.children.find(c=>c.isMesh&&c.geometry.type==='SphereGeometry'&&c.visible);
+  const bare=m=>m&&m.isMeshStandardMaterial&&[K.skin,K.scale,K.plain,K.shell].includes(kindOf(m,TX));
+  const ball=(p,m,rx,ry,rz,x,y,z)=>{const b=new TH.Mesh(new TH.SphereGeometry(1,20,14),m);b.scale.set(rx,ry,rz);b.position.set(x,y,z);p.add(b);return b};
+  const rod=(p,m,r,l,x,y,z,rx,rz)=>{const g=new TH.Group();g.position.set(x,y,z);g.rotation.set(rx,0,rz);p.add(g);const t=new TH.Mesh(new TH.CylinderGeometry(r*.8,r,l,10),m);t.position.y=-l/2;g.add(t);return g};
+  /* trapezius: the neck flows down into the shoulders instead of a peg on a ball */
+  const neck=H.torso&&H.torso.children.find(c=>c.isMesh&&c.geometry.type==='CylinderGeometry'&&c.visible&&bare(c.material));
+  if(neck)for(const x of[-1,1]){const t=ball(H.torso,neck.material,.11*bw,.05,.07*bw,x*.085*bw,.5,-.02);t.rotation.z=x*.5}
+  for(const h of[H.handL,H.handR]){const b=firstBall(h);if(!b||!bare(b.material))continue;const m=b.material,sx=b.scale.x,sz=b.scale.z,r=Math.min(sx,sz)*.3;
+    for(let f=0;f<4;f++){const z=(f-1.5)*sz*.55;const a=rod(h,m,r,b.scale.y*.75,0,-b.scale.y*.75,z,.35,0);const c=rod(a,m,r*.85,b.scale.y*.55,0,-b.scale.y*.72,0,.55,0)}
+    rod(h,m,r*1.1,b.scale.y*.8,0,-b.scale.y*.2,sz*.95,-.5,0)}
+  for(const f of[H.ftL,H.ftR]){const b=firstBall(f);if(!b||!bare(b.material))continue;const m=b.material;
+    for(let k=0;k<3;k++)ball(f,m,b.scale.x*.3,b.scale.y*.42,b.scale.z*.22,(k-1)*b.scale.x*.62,b.position.y-b.scale.y*.25,b.position.z+b.scale.z*.92)}}
 function forms(H,TH,TX){if((H.rig==='hum'||H.rig==='quad')&&!(H.o&&H.o.seg&&H.o.seg!=='cap'))for(const p of[H.torso,H.trunk])if(p)hull(p,TH);const role=new Map();for(const[n,rl]of[['shL','ua'],['shR','ua'],['elL','fa'],['elR','fa'],['thL','th'],['thR','th'],['knL','sh'],['knR','sh']])if(H[n])role.set(H[n],rl);
   if(H.legs)for(const L of H.legs){if(L.th)role.set(L.th,'th');if(L.kn)role.set(L.kn,'sh')}
   const bb=new TH.Box3().setFromObject(H.root),Hm=Math.max(.2,bb.max.y-bb.min.y),ws=new TH.Vector3(),q=new TH.Quaternion(),pp=new TH.Vector3();
@@ -217,8 +232,13 @@ function hull(P,TH){const ch=P.children.filter(o=>o.isMesh&&o.visible&&Math.abs(
     /* soften along the axis so the joins between parts flow */
     for(let pass=0;pass<3;pass++)for(let j=0;j<RS;j++){const col=R.map(r=>r[j]);for(let i=1;i<NS;i++)R[i][j]=(col[i-1]+2*col[i]+col[i+1])/4}
     for(let pass=0;pass<2;pass++)for(let i=0;i<=NS;i++){const r=R[i].slice();for(let j=0;j<RS;j++)R[i][j]=(r[(j+RS-1)%RS]+2*r[j]+r[(j+1)%RS])/4}
+    const ana=ax==1&&[K.skin,K.plain,K.scale].includes(kindOf(m));
     const pos=[],uv=[],idx=[];
-    for(let i=0;i<=NS;i++){const t=a0+(a1-a0)*(.5-.5*Math.cos(i/NS*Math.PI));for(let j=0;j<=RS;j++){const th=j/RS*Math.PI*2,rr=(i==0||i==NS)?0:R[i][j%RS];const q=[0,0,0];q[ax]=t;q[u]=Math.sin(th)*rr;q[v]=C[i]+Math.cos(th)*rr;pos.push(q[0],q[1],q[2]);uv.push(j/RS,i/NS)}}
+    for(let i=0;i<=NS;i++){const t=a0+(a1-a0)*(.5-.5*Math.cos(i/NS*Math.PI)),tn=(t-a0)/(a1-a0);for(let j=0;j<=RS;j++){const th=j/RS*Math.PI*2;let rr=(i==0||i==NS)?0:R[i][j%RS];
+      if(ana&&rr>0){const fr=Math.cos(th),sd=Math.sin(th);
+        if(fr>0){rr*=1+.05*Math.exp(-Math.pow((tn-.66)/.09,2))*Math.pow(Math.abs(sd),.5)*fr-.025*Math.exp(-Math.pow((tn-.56)/.05,2))*fr;
+          if(tn>.2&&tn<.55)rr*=1+.018*fr*Math.pow(Math.abs(Math.cos(tn*Math.PI*9)),2)*(Math.abs(sd)<.35?1:0)}
+        else rr*=1-.03*Math.exp(-Math.pow(sd/.12,2))*(-fr)}const q=[0,0,0];q[ax]=t;q[u]=Math.sin(th)*rr;q[v]=C[i]+Math.cos(th)*rr;pos.push(q[0],q[1],q[2]);uv.push(j/RS,i/NS)}}
     for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;if(ax==1)idx.push(a,a+1,b,b,a+1,b+1);else idx.push(a,b,a+1,b,b+1,a+1)}
     const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
     const h=new TH.Mesh(g,m);h.frustumCulled=false;P.add(h);for(const o of L)o.visible=false}}
@@ -256,8 +276,21 @@ function contact(type,H,TH,TX){
   /* keep the extra buffers of at most a few dozen monster kinds (an evicted kind simply recomputes when it comes back) */
   while(order.length>(LOW?16:28))release(order[0])}
 
-window.MOBFX={v:1,
+/* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
+const OL=[[-1,0],[1,0],[0,-1],[0,1]];
+function post(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
+  for(let i=0;i<N;i++){A[i]=D[i*4+3];L[i]=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2]}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]<8)continue;let s=0,c=0;
+    for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const j=yy*w+xx;if(A[j]<128)continue;s+=L[j];c++}}
+    const l=L[i],bl=c?s/c:l,sh=(l-bl)*(SHARP),k=i*4;const r=D[k],gg=D[k+1],b=D[k+2],mx=Math.max(r,gg,b);
+    /* glows keep their colour; everything else loses some more saturation and gets a deeper low end */
+    const de=mx>225?0:.24;
+    const f=v=>{v=v+(l-v)*de+sh;v/=255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;return v<0?0:v>255?255:v};D[k]=f(r);D[k+1]=f(gg);D[k+2]=f(b)}
+  g.putImageData(id,0,0)}
+const SHARP=.85;
+window.MOBFX={v:2,ol:OL,post,
   dress(type,H,TH,TX){const t0=performance.now();
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&m.userData.mfxKind==null)patch(m,kindOf(m,TX))});
-    forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
+    if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
+    anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
 })();

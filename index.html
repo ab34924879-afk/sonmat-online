@@ -1622,7 +1622,7 @@ function bakeStep(){const J=JOB,{E,d,anim}=J,n=(E.AN||ANIMS)[anim];
   if(!E.H){E.H=E.mk?E.mk():build(E.look);S.add(E.H.root)}const H=E.H,g=J.g,k=J.k;H.root.visible=true;H.root.rotation.y=yaw(d);
   (E.pose||pose)(H,anim=='still'?'idle':anim,k);R.toneMappingExposure=(E.exp||1.05)*(TOON?TXP:1);R.render(S,cam);
   tg.clearRect(0,0,F,F);tg.globalCompositeOperation='source-over';tg.drawImage(R.domElement,0,0);tg.globalCompositeOperation='source-in';tg.fillStyle=TOON?'rgba(18,10,6,.92)':'rgba(22,14,8,.62)';tg.fillRect(0,0,F,F);tg.globalCompositeOperation='source-over';
-  for(const[ox,oy]of(LOWB?[[-2,0],[2,0],[0,-2],[0,2],[-1.4,-1.4],[1.4,1.4],[-1.4,1.4],[1.4,-1.4]]:[[-2.5,0],[2.5,0],[0,-2.5],[0,2.5],[-1.8,-1.8],[1.8,1.8],[-1.8,1.8],[1.8,-1.8]]))g.drawImage(tmp,k*F+ox,oy);g.drawImage(R.domElement,k*F,0);H.root.visible=false;
+  for(const[ox,oy]of(E.k&&E.k.startsWith('mob:')&&window.MOBFX&&MOBFX.ol?MOBFX.ol:LOWB?[[-2,0],[2,0],[0,-2],[0,2],[-1.4,-1.4],[1.4,1.4],[-1.4,1.4],[1.4,-1.4]]:[[-2.5,0],[2.5,0],[0,-2.5],[0,2.5],[-1.8,-1.8],[1.8,1.8],[-1.8,1.8],[1.8,-1.8]]))g.drawImage(tmp,k*F+ox,oy);g.drawImage(R.domElement,k*F,0);H.root.visible=false;
   /* the painted box of this frame, from the model's bounds, so the strip is cropped without reading pixels back */
   CM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);vbox(H.root,J);
   J.k++;if(J.k<n)return null;
@@ -1632,6 +1632,7 @@ function bakeStep(){const J=JOB,{E,d,anim}=J,n=(E.AN||ANIMS)[anim];
   /* monsters get a heavier, earthier grade: a third less saturation, a firmer contrast curve and a slightly darker, warmer cast; bright glows keep their colour */
   if(E.k&&E.k.startsWith('mob:')&&!E.noGrade){try{const id=og.getImageData(0,0,o.width,o.height),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,mx=Math.max(r,gg,b),ds=mx>215?.08:.34,
       f=v=>{v=v+(L-v)*ds;v=((v/255-.5)*1.16+.5)*255*.9;return v<0?0:v>255?255:v};D[i]=f(r)*1.02;D[i+1]=f(gg)*.97;D[i+2]=f(b)*.88}og.putImageData(id,0,0)}catch(e){}}
+  if(E.k&&E.k.startsWith('mob:')&&window.MOBFX&&MOBFX.post)try{MOBFX.post(og,o.width,o.height)}catch(e){}
   return{c:o,w:w2,h:h2,ox:x0,oy:y0,ds}}
 function bakeStrip(E,d,anim){const keep=JOB;JOB={E,d,anim};let r=null;while(!(r=bakeStep()));JOB=keep;return r}
 const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const v=new TH.Vector3(0,0,0).project(cam);return[(v.x+1)/2*F,(1-v.y)/2*F]})();window.MOB3D.FOOT=FOOT;

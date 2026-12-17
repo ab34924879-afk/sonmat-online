@@ -533,7 +533,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 255</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b255</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 256</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b256</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -6432,17 +6432,17 @@ NPCS.push({kind:'potion',x:HV.x+.5,y:HV.y-3.5,name:'약초상 해솔',title:'물
   {kind:'ferry',look:'sailor',x:FIP2.x,y:FIP2.y,name:'섬 뱃사공 노을',title:'배표 · 배 시간표'},
   {kind:'potion',x:IVC.x-1.8,y:IVC.y-2.4,name:'약초상 단비',title:'물약 상점'});
 const ITEMS={
-  w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,3],price:0,desc:'나무를 깎아 만든 연습용 기사검'},
-  w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[2,6],price:80,desc:'마을 대장간에서 벼린 튼튼한 강철 검'},
-  w_knight:{slot:'w',hands:1,kind:'sword',name:'은빛 기사검',dmg:[4,9],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
-  w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[2,5],price:60,desc:'짧고 가벼운 단검 · 공격이 가장 빨라요 (0.84초)'},
-  w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'그림자 단검',dmg:[5,10],price:850,desc:'검게 벼린 날의 단검 · 공격이 가장 빨라요 (0.84초)'},
-  w_great:{slot:'w',hands:2,kind:'sword',name:'강철 대검',dmg:[3,10],price:160,desc:'두 손으로 휘두르는 묵직한 대검'},
-  w_claymore:{slot:'w',hands:2,kind:'sword',name:'기사단 대검',dmg:[5,13],price:450,desc:'금빛 가드의 긴 양손 대검'},
-  bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[3,8],price:60,desc:'요정 전용 · 단단한 물푸레나무 활'},
-  bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[5,12],price:320,desc:'요정 전용 · 은실 시위를 건 긴 활'},
-  st_oak:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[4,9],price:60,desc:'마법사 전용 · 푸른 수정이 박힌 지팡이'},
-  st_star:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[6,14],price:340,desc:'마법사 전용 · 별빛 보석을 감싼 지팡이'},
+  w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0,desc:'나무를 깎아 만든 연습용 기사검'},
+  w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80,desc:'마을 대장간에서 벼린 튼튼한 강철 검'},
+  w_knight:{slot:'w',hands:1,kind:'sword',name:'은빛 기사검',dmg:[1,10],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
+  w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[1,4],price:60,desc:'짧고 가벼운 단검 · 공격이 가장 빨라요 (0.84초)'},
+  w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'그림자 단검',dmg:[2,10],price:850,desc:'검게 벼린 날의 단검 · 공격이 가장 빨라요 (0.84초)'},
+  w_great:{slot:'w',hands:2,kind:'sword',name:'강철 대검',dmg:[1,17],price:160,desc:'두 손으로 휘두르는 묵직한 대검'},
+  w_claymore:{slot:'w',hands:2,kind:'sword',name:'기사단 대검',dmg:[1,20],price:450,desc:'금빛 가드의 긴 양손 대검'},
+  bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[2,6],price:60,desc:'요정 전용 · 단단한 물푸레나무 활'},
+  bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,9],price:320,desc:'요정 전용 · 은실 시위를 건 긴 활'},
+  st_oak:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[3,10],price:60,desc:'마법사 전용 · 푸른 수정이 박힌 지팡이'},
+  st_star:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[4,14],price:340,desc:'마법사 전용 · 별빛 보석을 감싼 지팡이'},
   sh_wood:{slot:'sh',name:'나무 방패',def:2,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
   sh_kite:{slot:'sh',name:'철 카이트 방패',def:4,price:180,desc:'문장이 그려진 긴 철 방패'},
   h_leather:{slot:'h',name:'가죽 모자',def:1,price:35,desc:'바느질한 가죽 모자'},
@@ -6501,12 +6501,12 @@ const ITEMS={
   h_astral:{slot:'h',cls:'mage',set:'astral',name:'성운 고깔',def:4,mp:20,hpr:8,mpr:15,price:850,desc:'마법사 전용 · 성운빛 고깔모자'},
   g_astral:{slot:'g',cls:'mage',set:'astral',name:'성운 장갑',def:3,atk:3,hpr:8,mpr:15,price:800,desc:'마법사 전용 · 성운빛 비단 장갑'},
   b_astral:{slot:'b',cls:'mage',set:'astral',name:'성운 신발',def:4,hpr:8,mpr:15,price:720,desc:'마법사 전용 · 성운빛 신발'},
-  w_rune:{slot:'w',hands:1,kind:'sword',cls:'knight',name:'룬 기사검',dmg:[7,13],price:1100,desc:'기사 전용 · 푸른 룬이 빛나는 한손 기사검'},
-  w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[9,19],price:2500,desc:'기사 전용 · +6 강화부터 공격 시 확률로 하늘에서 벼락이 떨어져요 · 붉은 용비늘 손잡이의 양손 대검'},
-  bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'질풍 장궁',dmg:[8,16],price:1100,desc:'요정 전용 · 바람을 머금은 금장식 푸른빛 장궁'},
-  bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[11,22],price:2500,desc:'요정 전용 · 금빛 시위를 건 푸른빛 신궁 · +6 강화부터 활을 쏠 때 확률로 맞은 적 주위에 금빛 바람이 3초 동안 휘몰아쳐요'},
-  st_aurora:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[9,18],price:1150,desc:'마법사 전용 · 오로라 수정을 박은 지팡이'},
-  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[12,25],price:2600,desc:'마법사 전용 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
+  w_rune:{slot:'w',hands:1,kind:'sword',cls:'knight',name:'룬 기사검',dmg:[1,15],price:1100,desc:'기사 전용 · 푸른 룬이 빛나는 한손 기사검'},
+  w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[1,24],price:2500,desc:'기사 전용 · +6 강화부터 공격 시 확률로 하늘에서 벼락이 떨어져요 · 붉은 용비늘 손잡이의 양손 대검'},
+  bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'질풍 장궁',dmg:[3,12],price:1100,desc:'요정 전용 · 바람을 머금은 금장식 푸른빛 장궁'},
+  bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[4,17],price:2500,desc:'요정 전용 · 금빛 시위를 건 푸른빛 신궁 · +6 강화부터 활을 쏠 때 확률로 맞은 적 주위에 금빛 바람이 3초 동안 휘몰아쳐요'},
+  st_aurora:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[6,18],price:1150,desc:'마법사 전용 · 오로라 수정을 박은 지팡이'},
+  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[8,24],price:2600,desc:'마법사 전용 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
   /* pauldrons (견갑): one of three kinds per class; from +3 every enhancement step adds atk +1, hp +20 or mp +20 */
   u_k_atk:{slot:'u',cls:'knight',ub:'atk',name:'사자갈기 견갑',def:2,atk:1,price:900,desc:'기사 전용 · 붉은 강철 판금에 금빛 사자갈기 장식 · +3 강화부터 강화마다 공격력 +1'},
   u_k_hp:{slot:'u',cls:'knight',ub:'hp',name:'성벽 견갑',def:3,hp:20,price:900,desc:'기사 전용 · 녹옥을 박은 두툼한 3겹 판금 · +3 강화부터 강화마다 체력 +20'},
@@ -6695,7 +6695,8 @@ const CL=()=>CLS[P.cls]||CLS.squire;
 const preLv=()=>Math.min(P.lv,5)-1,postLv=()=>Math.max(0,P.lv-5);
 const maxHp=()=>90+22*preLv()+CL().gh*postLv()+CL().hp+gearSum('hp'),maxMp=()=>30+6*preLv()+CL().gm*postLv()+CL().mp+gearSum('mp'),defP=()=>Math.floor((P.lv-1)*1.2)+Math.floor(P.lv/5)+CL().def+gearSum('def');
 /* attack: base 0.5 per level + weapon damage roll + enhancement (+1 per step) + gloves/rings */
-const baseAtk=()=>.5*P.lv,wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',wDice=()=>wpn()?.dmg||[1,1];
+/* level bonus per class, after Lineage's stat growth: a knight's STR adds the most to each blow, an elf's DEX a little less, a mage's INT/SP least on the plain bolt */
+const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',wDice=()=>wpn()?.dmg||[1,1];
 const atkBonus=()=>baseAtk()+enhK(INV.eq.w)+gearSum('atk')+(P.cls=='elf'&&P.buffs&&P.buffs.some(b=>b.kind=='edge'&&b.t>0)?5:0);
 const atkRange=()=>{const[a,b]=wDice(),k=atkBonus();return[Math.round(a+k),Math.round(b+k)]};
 const atkTxt=()=>{const[a,b]=atkRange();return `${a}~${b}`};
@@ -6989,7 +6990,7 @@ function doSpin(free){
     P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}},k*170);return}
   if(kind=='staff'){/* 화염구 always waits its 3 s, even when held or cast from the wheel */if(P.skCd>0)return;if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=15;P.skCd=3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.7);return}
+    P.mp-=15;P.skCd=3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.85);return}
   if(P.mp<12){float(P.x,P.y,'MP 부족','#7fb6ff');return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
@@ -7578,7 +7579,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 255`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 256`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -10863,7 +10864,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 255 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 256 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

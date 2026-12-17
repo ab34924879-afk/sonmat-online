@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.sonmat'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.ab34924879afk.sonmat'
+        minSdk 24
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+    }
+    // 고정 서명키(GitHub Secret ANDROID_KEYSTORE_B64)가 있으면 그것으로 서명: 새 APK를 덮어 설치할 수 있다.
+    def ks = file('release.jks')
+    signingConfigs {
+        release {
+            if (ks.exists()) {
+                storeFile ks
+                storePassword 'sonmat-online'
+                keyAlias 'sonmat'
+                keyPassword 'sonmat-online'
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig(ks.exists() ? signingConfigs.release : signingConfigs.debug) } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -266,6 +266,87 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 @media (max-height:520px){#eqOv .pnl{width:min(262px,60vw)!important;padding:5px 8px!important}#eqOv .ph h3{font-size:15px}#doll{grid-template-columns:40px 1fr 1fr 40px!important;grid-template-rows:repeat(6,40px);gap:3px!important;margin-top:3px!important}#doll .slot{height:40px}#doll .slot svg{width:21px!important;height:21px!important}#doll .slot>span{font-size:8.5px}#eqStats{font-size:10px!important}}
 #eqSet{font-size:9.5px;line-height:1.25;color:#e8c0ff;display:flex;align-items:center;justify-content:center;text-align:center}
 #eqStats{font-size:11.5px!important;margin:6px 0 2px!important;line-height:1.4}#eqOv .info{font-size:12px}
+/* ---------- login & character select: our own dark hall look (no game behind it) ---------- */
+.ov.dk{background:#050302;overflow:hidden auto;padding:0}
+.ov.dk::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 38% at 50% 104%,rgba(255,120,40,.30),rgba(160,50,10,.12) 45%,transparent 75%),
+  radial-gradient(ellipse 90% 60% at 50% 30%,#22170e 0%,#110b07 50%,#050302 100%)}
+.ov.dk::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V70l30-18 22 10 28-30 26 22 18-8 30 26 20-12 14 6V40h6v-8h4v8h6v26l10-6 22 14 30-34 28 24 24-14 26 20 26-28 30 32V120z' fill='%23090604'/%3E%3Cpath d='M0 120V92l40-10 50 8 60-14 50 10 60-12 50 12 50-8 40 6V120z' fill='%23030201'/%3E%3C/svg%3E") bottom/100% 34% no-repeat,
+  radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.75) 100%)}
+.ov.dk>*{position:relative;z-index:1}
+.dkEmb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dkEmb i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 6px 2px rgba(255,140,40,.75);opacity:0;animation:dkRise linear infinite}
+@keyframes dkRise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}70%{opacity:.6}100%{transform:translate(var(--dx),-92vh);opacity:0}}
+.dkLogo{font-family:inherit;font-weight:800;font-size:clamp(38px,11vw,58px);letter-spacing:.06em;margin:0;line-height:1.05;
+  background:linear-gradient(180deg,#fff4cf 0%,#f6d27a 38%,#c8892c 62%,#f3c560 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #3a2208) drop-shadow(0 0 18px rgba(255,170,60,.35))}
+.dkCrest{display:block;width:74px;height:74px;margin:0 auto 6px;filter:drop-shadow(0 0 14px rgba(255,160,60,.45))}
+.dkOrn{display:flex;align-items:center;gap:10px;justify-content:center;color:#d8b878;font-size:13px;letter-spacing:.2em;margin:6px 0 14px}
+.dkOrn::before,.dkOrn::after{content:'';flex:0 1 80px;height:1px;background:linear-gradient(90deg,transparent,#c9a25a)}
+.dkOrn::after{transform:scaleX(-1)}
+.dkPanel{position:relative;border:1px solid #c9a25a66;border-radius:14px;padding:18px 18px 16px;background:linear-gradient(180deg,rgba(34,24,14,.82),rgba(10,7,4,.92));
+  box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,150,.18),inset 0 0 0 4px rgba(0,0,0,.35)}
+.dkPanel::before,.dkPanel::after{content:'';position:absolute;width:10px;height:10px;transform:rotate(45deg);background:#e8c06a;box-shadow:0 0 8px #f0b04a;top:-6px;left:calc(50% - 5px)}
+.dkPanel::after{top:auto;bottom:-6px}
+#login.dk .box{width:min(400px,100%);margin:auto;padding:max(28px,6vh) 18px 24px;text-align:center;background:none;border:0;box-shadow:none}
+#login.dk .sub{color:#cdbb94}
+#login.dk .lgL{color:#d9c08a;letter-spacing:.05em}
+#login.dk .lgL input{background:linear-gradient(180deg,#0a0705,#17100a);border:1px solid #6a5130;border-radius:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);color:#fff4dc;padding:12px 14px}
+#login.dk .lgL input:focus{border-color:#f0c35a;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 3px rgba(240,195,90,.18)}
+.ov.dk .go{border-radius:10px;font-weight:700;letter-spacing:.08em;background:linear-gradient(180deg,#f3cf74,#c18a2c 55%,#9a6a1c);color:#2a1604;border:1px solid #ffe2a0;box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.ov.dk .go.alt{background:linear-gradient(180deg,#2a2017,#15100b);color:#e8d6ae;border:1px solid #6a5130;box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,150,.12)}
+.ov.dk .go:active{transform:translateY(1px)}
+.ov.dk .lgB{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ov.dk .lgNote{font-size:12px;opacity:.75;margin-top:14px}
+/* character select */
+#slotOv.dk .box{width:100%;max-width:1000px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(18px,3vh) 12px 16px;background:none;border:0;box-shadow:none;text-align:center}
+#slotOv.dk h2{margin:4px 0 0;font-size:clamp(24px,7vw,34px)}
+#slotWho{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;color:#bfae88;font-size:12px}
+#slotWho button{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid #6a5130;background:#15100b;color:#e8d6ae;cursor:pointer}
+.csStage{position:relative;display:flex;justify-content:center;align-items:stretch;gap:2%;flex:1 1 auto;min-height:min(52vh,520px);margin-top:6px}
+.csSlot{position:relative;flex:1 1 0;max-width:300px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;outline:0;-webkit-tap-highlight-color:transparent}
+.csSlot .beam{position:absolute;left:50%;top:-6%;bottom:14%;width:130%;transform:translateX(-50%);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(255,236,190,.02),rgba(255,214,150,.10) 45%,rgba(255,200,120,.22));opacity:.28;transition:opacity .35s}
+.csSlot .fig{position:absolute;left:-6%;right:-6%;top:7%;bottom:17.5%;display:flex;align-items:flex-end;justify-content:center}
+.csSlot .fig canvas{max-height:100%;max-width:118%;width:auto;height:100%;object-fit:contain;filter:brightness(.55) saturate(.75) drop-shadow(0 6px 10px rgba(0,0,0,.9));transition:filter .35s,transform .35s;transform:translateY(4px)}
+.csSlot .ped{position:absolute;left:10%;right:10%;bottom:13.5%;aspect-ratio:4/1;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 35%,#6a5844 0%,#3a2e22 45%,#160f09 80%);box-shadow:0 8px 20px #000,inset 0 2px 3px rgba(255,235,200,.25),inset 0 -6px 10px rgba(0,0,0,.6)}
+.csSlot .ped::after{content:'';position:absolute;inset:-10% -5%;border-radius:50%;border:2px solid rgba(240,195,90,.0);transition:all .35s}
+.csSlot .num{position:absolute;top:0;left:0;right:0;font-size:11px;letter-spacing:.3em;color:#c9a25a88}
+.csSlot .plate{position:absolute;left:0;right:0;bottom:0;padding:2px 2px 0}
+.csSlot .plate b{display:block;font-size:clamp(13px,3.8vw,18px);color:#e8cf94;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csSlot .plate small{display:block;font-size:clamp(10px,2.9vw,13px);color:#bba98a}
+.csSlot.on .beam{opacity:1}
+.csSlot.on .fig canvas{filter:brightness(1.08) saturate(1.05) drop-shadow(0 0 16px rgba(255,190,110,.35));transform:translateY(0)}
+.csSlot.on .ped::after{border-color:rgba(240,195,90,.85);box-shadow:0 0 18px rgba(240,170,70,.6),inset 0 0 12px rgba(240,170,70,.4);animation:csPulse 2.4s ease-in-out infinite}
+.csSlot.on .plate b{color:#ffe7a6}
+.csSlot.pend .fig canvas{filter:grayscale(1) brightness(.4)}
+.csSlot.pend .plate b{text-decoration:line-through;opacity:.7}
+@keyframes csPulse{0%,100%{opacity:.65}50%{opacity:1}}
+.csSlot .rune{position:relative;width:64%;max-width:170px;aspect-ratio:1;margin-bottom:8%}
+.csSlot .rune::before,.csSlot .rune::after{content:'';position:absolute;inset:0;border-radius:50%}
+.csSlot .rune::before{border:2px solid rgba(240,195,90,.55);box-shadow:0 0 22px rgba(255,150,50,.35),inset 0 0 22px rgba(255,150,50,.25);
+  background:repeating-conic-gradient(from 0deg,rgba(240,195,90,.5) 0 2deg,transparent 2deg 30deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%,#000 70%,transparent 71%,transparent 84%,#000 85%);mask:radial-gradient(circle,transparent 58%,#000 59%,#000 70%,transparent 71%,transparent 84%,#000 85%);animation:csSpin 18s linear infinite}
+.csSlot .rune::after{inset:22%;border:1px dashed rgba(240,195,90,.6);animation:csSpin 9s linear infinite reverse;background:radial-gradient(circle,rgba(255,200,110,.22),transparent 70%)}
+.csSlot .rune i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:clamp(28px,8vw,46px);color:#ffe2a0;text-shadow:0 0 14px rgba(255,170,60,.9);animation:csPulse 2s ease-in-out infinite}
+.csSlot.empty .plate b{color:#d9c08a}
+@keyframes csSpin{to{transform:rotate(360deg)}}
+.csInfo{margin:12px auto 0;width:100%;max-width:640px;text-align:left}
+.csInfo h3{margin:0 0 10px;font-size:16px;color:#f4d27a;text-align:center;letter-spacing:.1em}
+.csInfo dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;margin:0;font-size:13px;align-items:center}
+.csInfo dt{color:#c9a25a;white-space:nowrap}
+.csInfo dd{margin:0;padding:5px 9px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,220,150,.08);color:#f3ead7;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csBtns{display:flex;gap:8px;margin-top:12px}
+.csBtns .go{flex:1}
+.csBtns .csDel{flex:0 0 auto;width:auto;padding:0 16px;border-radius:10px;border:1px solid #a8483a;background:linear-gradient(180deg,#3a1410,#1e0a08);color:#ffb8a8;font:inherit;font-size:14px;cursor:pointer}
+.csBtns .csDel.arm{background:#a8301e;color:#fff}
+.csHint{font-size:12px;color:#a8977a;margin:10px 0 0;text-align:center}
+@media (orientation:landscape) and (max-height:620px){#slotOv.dk .box{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:14px;max-width:1100px;padding:16px 14px 10px}
+  #slotOv.dk h2{grid-column:1/-1;font-size:26px}#slotWho{grid-column:1/-1;margin:2px 0 4px}#slotL{display:contents}
+  .csStage{grid-column:1;grid-row:3;min-height:0;height:calc(100vh - 110px)}.csSlot{max-width:200px}
+  .csInfo{grid-column:2;grid-row:3;align-self:center;margin:0}.csInfo dl{grid-template-columns:auto 1fr}.csHint{grid-column:1/-1}
+  #login.dk .box{padding-top:12px}.dkCrest{width:54px;height:54px}}
 </style>
 </head>
 <body>
@@ -290,7 +371,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="toast"></div><div id="ver" hidden>빌드 194</div><div id="errBox" hidden></div>
+<div id="toast"></div><div id="ver" hidden>빌드 195</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -373,16 +454,15 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 <div class="ov" id="clsOv" hidden><div class="pnl"><div class="ph"><h3>전직</h3><button class="x" id="clsX" aria-label="닫기">닫기</button></div><p class="say">레벨 5가 되었어요. 한 번 고르면 바꿀 수 없어요. 요정과 마법사는 전용 무기를 받아요.</p>
 <div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>기사</b><small>검과 방패의 전사. 체력 +40, AC -2. 빠른 근접 공격(0.5초), 일격필살. 레벨당 HP +27 · MP +4.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>요정</b><small>사냥꾼 활 지급. 사거리 4칸, 공격 0.85초, 치명타 20%, 연속 사격. 레벨당 HP +19 · MP +10.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>마법사</b><small>참나무 지팡이 지급. 마력탄 사거리 3.4칸, 공격 1초, MP +50, 화염구. 레벨당 HP +13 · MP +16.</small></button></div></div></div>
 
-<div class="ov" id="login" hidden><form class="box" id="loginF" autocomplete="off">
-    <h1>손맛 온라인</h1>
-    <p class="sub">계정에 접속하세요</p>
+<div class="ov dk" id="login" hidden><div class="dkEmb"></div><form class="box" id="loginF" autocomplete="off">
+    <svg class="dkCrest" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset=".5" stop-color="#e2ad48"/><stop offset="1" stop-color="#8a5a18"/></linearGradient><radialGradient id="dkF" cx=".5" cy=".7" r=".5"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#ff9a30"/><stop offset="1" stop-color="#b8300c" stop-opacity="0"/></radialGradient></defs><path d="M50 4 88 22v26c0 22-16 38-38 48C28 86 12 70 12 48V22z" fill="#1a110a" stroke="url(#dkG)" stroke-width="3.5"/><path d="M50 14 79 28v20c0 16-12 29-29 37C33 77 21 64 21 48V28z" fill="none" stroke="#c9a25a" stroke-width="1" opacity=".6"/><path d="M50 70c-10-6-13-15-8-24 2 6 5 7 7 6-3-8 1-17 8-22-1 8 4 12 6 17 2-3 2-6 1-9 6 6 7 18-2 26-3 3-8 6-12 6z" fill="url(#dkF)"/><path d="M47 24h6v30l-3 5-3-5z" fill="url(#dkG)"/><rect x="40" y="52" width="20" height="4" rx="2" fill="url(#dkG)"/><rect x="48" y="56" width="4" height="12" fill="#6a4a1a"/><circle cx="50" cy="71" r="3" fill="url(#dkG)"/></svg><h1 class="dkLogo">손맛 온라인</h1><div class="dkOrn">변경의 검을 들어라</div><div class="dkPanel"><p class="sub" style="margin:0 0 6px">계정에 접속하세요</p>
     <label class="lgL">아이디 <input id="lgId" maxlength="16" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="영문·숫자 3~16자"></label>
     <label class="lgL">비밀번호 <input id="lgPw" type="password" maxlength="32" autocomplete="current-password" placeholder="4자 이상"></label>
     <p class="lgMsg" id="lgMsg"></p>
     <div class="lgB"><button class="go" id="lgIn" type="submit">로그인</button><button class="go alt" id="lgNew" type="button">회원가입</button><button class="go alt" id="lgExit" type="button" hidden>나가기</button></div>
-    <p class="sub lgNote" id="lgNote">이 계정은 지금 쓰는 기기(브라우저·앱) 안에만 저장돼요. 다른 기기에서 같은 계정으로 이어서 하려면 서버가 필요해서, 지금은 저장 코드 복사/불러오기로 옮길 수 있어요.</p>
+    </div><p class="sub lgNote" id="lgNote">이 계정은 지금 쓰는 기기(브라우저·앱) 안에만 저장돼요. 다른 기기에서 같은 계정으로 이어서 하려면 서버가 필요해서, 지금은 저장 코드 복사/불러오기로 옮길 수 있어요.</p>
   </form></div>
-<div class="ov" id="slotOv" hidden><div class="box"><h2>캐릭터 선택</h2><p class="sub" id="slotWho"></p><div id="slotL"></div><p class="sub">한 계정에 캐릭터를 3개까지 키울 수 있어요. 기사·요정·마법사를 하나씩 키워 보세요.</p></div></div>
+<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csHint">한 계정에 캐릭터를 3개까지 키울 수 있어요. 기사·요정·마법사를 하나씩 키워 보세요.</p></div></div>
 <div class="ov" id="start">
   <div class="box">
     <button id="startBack" hidden>← 캐릭터 선택</button>
@@ -2450,7 +2530,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventLis
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 194`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 195`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -2503,22 +2583,49 @@ if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeo
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(()=>{if(!document.hidden)look()},45000)}
 $('goBtn').onclick=begin;$('revBtn').onclick=revive;
 /* character select: shown after login until a slot is picked; picking reloads into that character */
+/* drifting embers for the login and character-select halls */
+function dkEmbers(){document.querySelectorAll('.dkEmb').forEach(e=>{if(e.childElementCount)return;const n=MOBILE?18:30;for(let k=0;k<n;k++){const i=document.createElement('i'),sz=1.5+Math.random()*2.5;
+  i.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*14}s;--dx:${(Math.random()-.5)*160}px`;e.append(i)}})}
+dkEmbers();
+/* character select: three spot-lit pedestals with each character standing in its real 3D look; empty slots hold a turning rune circle.
+   Tap a character to see it in the panel below, tap again (or the start button) to enter; an empty slot opens character creation */
 function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').hidden=true;$('slotOv').hidden=false;
-  $('slotWho').textContent=`접속 계정: ${ACCT}`+(CLOUD.on?(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장(오프라인)'):'');const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();hardReload()};$('slotWho').append(lo);
-  bx.slots.forEach((sv,k)=>{const c=document.createElement('button');c.className='slotC'+(sv?'':' empty');
-    c.innerHTML=sv?`<span class="n">${k+1}</span><span><b></b><small></small></span>`:`<span class="n">${k+1}</span><span><b>빈 슬롯</b><small>새 캐릭터 만들기</small></span>`;
-    if(sv){c.querySelector('b').textContent=sv.nm||'이름 없음';c.querySelector('small').textContent=`${(CLS[sv.cls]||CLS.squire).t} · Lv ${sv.lv} · ${sv.gender=='f'?'여성':'남성'}`;
-      /* delete: a 60-second countdown that can be cancelled; the deadline is kept so it survives a reload */
-      const DK2=SKEY+':delAt'+k,dl=+(localStorage.getItem(DK2)||0),d=document.createElement('span');d.className='del';
-      if(dl){c.classList.add('pend');let seen=false;const tick=()=>{const left=Math.ceil((dl-Date.now())/1000);if(d.isConnected)seen=true;else if(seen){clearInterval(iv);return}
-          if(left<=0){clearInterval(iv);localStorage.removeItem(DK2);const b2=readBox();try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(b2.slots[k]))}catch(er){}b2.slots[k]=null;writeBox(b2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots();return}
-          d.textContent=`삭제 대기 ${left}초 · 취소`;c.querySelector('small').textContent=`${left}초 뒤에 삭제돼요`},iv=setInterval(tick,250);tick();
-        d.classList.add('arm');d.onclick=e=>{e.stopPropagation();clearInterval(iv);localStorage.removeItem(DK2);SND.play?.('click');toast('삭제를 취소했어요');showSlots()}}
-      else{d.textContent='삭제';d.onclick=e=>{e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{if(document.body.contains(d)&&d.classList.contains('arm')){d.classList.remove('arm');d.textContent='삭제'}},3000);return}
-        try{localStorage.setItem(DK2,String(Date.now()+60000))}catch(er){}toast('1분 뒤에 삭제돼요. 그 전에 취소할 수 있어요');showSlots()}}
-      c.append(d)}
-    c.onclick=()=>{if(c.classList.contains('pend')){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));hardReload()};L.append(c)});
-  setTimeout(()=>L.querySelector('.slotC')?.focus(),50)}
+  const W2=$('slotWho');W2.textContent='';const ws=document.createElement('span');ws.textContent=`접속 계정 ${ACCT}`+(CLOUD.on?(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장'):'');W2.append(ws);
+  const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();hardReload()};W2.append(lo);
+  const stage=document.createElement('div');stage.className='csStage';const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
+  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));hardReload()};
+  let sel=-1;const cols=[],timers=[];
+  const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
+    if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 기사로 시작해서 레벨 5에 기사·요정·마법사로 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
+    const cl=(CLS[sv.cls]||CLS.squire).t,eq=(sv.inv&&sv.inv.eq)||{},wn=eq.w&&IT(eq.w)?nameK(eq.w):'없음',an=eq.a&&IT(eq.a)?nameK(eq.a):'없음';
+    const row=(a,b)=>{const t=document.createElement('dt');t.textContent=a;const d=document.createElement('dd');d.textContent=b;return[t,d]};
+    const h=document.createElement('h3');h.textContent=sv.nm||'이름 없음';const dl=document.createElement('dl');
+    [['직업',cl],['레벨',`Lv ${sv.lv||1}`],['성별',sv.gender=='f'?'여성':'남성'],['금화',(sv.gold||0).toLocaleString()],['무기',wn],['갑옷',an]].forEach(([a,b])=>dl.append(...row(a,b)));
+    const bt=document.createElement('div');bt.className='csBtns';const go=document.createElement('button');go.className='go';go.textContent='게임 시작';go.onclick=()=>enter(k);
+    const d=document.createElement('button');d.className='csDel';bt.append(go,d);info.append(h,dl,bt);
+    /* delete: a 60-second countdown that can be cancelled; the deadline is kept so it survives a reload */
+    const DK2=SKEY+':delAt'+k,dla=+(localStorage.getItem(DK2)||0);
+    if(dla){go.disabled=true;go.style.opacity=.45;const tick=()=>{const left=Math.ceil((dla-Date.now())/1000);
+        if(left<=0){timers.forEach(clearInterval);localStorage.removeItem(DK2);const b2=readBox();try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(b2.slots[k]))}catch(er){}b2.slots[k]=null;writeBox(b2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots();return}
+        d.textContent=`삭제 취소 (${left}초)`;cols[k].querySelector('.plate small').textContent=`${left}초 뒤에 삭제돼요`};timers.push(setInterval(tick,250));tick();
+      d.classList.add('arm');d.onclick=()=>{timers.forEach(clearInterval);localStorage.removeItem(DK2);SND.play?.('click');toast('삭제를 취소했어요');showSlots()}}
+    else{d.textContent='삭제';d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{if(d.isConnected&&d.classList.contains('arm')){d.classList.remove('arm');d.textContent='삭제'}},3000);return}
+      try{localStorage.setItem(DK2,String(Date.now()+60000))}catch(er){}toast('1분 뒤에 삭제돼요. 그 전에 취소할 수 있어요');showSlots()}}};
+  bx.slots.forEach((sv,k)=>{const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&localStorage.getItem(SKEY+':delAt'+k)?' pend':'');
+    c.innerHTML=`<div class="beam"></div><div class="num">${['Ⅰ','Ⅱ','Ⅲ'][k]||k+1}</div><div class="fig">${sv?'':'<div class="rune"><i>+</i></div>'}</div><div class="ped"></div><div class="plate"><b></b><small></small></div>`;
+    c.querySelector('b').textContent=sv?(sv.nm||'이름 없음'):'빈 슬롯';c.querySelector('small').textContent=sv?`Lv ${sv.lv||1} · ${(CLS[sv.cls]||CLS.squire).t}`:'새 캐릭터 만들기';
+    c.onclick=()=>{if(!sv){enter(k);return}if(sel===k)enter(k);else{SND.play?.('click');select(k)}};c.ondblclick=()=>{if(sv)enter(k)};
+    cols.push(c);stage.append(c)});
+  const first=bx.slots.findIndex(v=>v);select(first>=0?first:0);
+  /* each standing character is a still of its own 3D look, rendered one per frame so the screen appears at once */
+  const H3=window.HERO3D;if(H3&&!H3.broken&&H3.shot)bx.slots.forEach((sv,k)=>{if(!sv)return;setTimeout(()=>{try{if(!heroOn)return;const look={g:sv.gender||'m',cls:sv.cls||'squire',eq:(sv.inv&&sv.inv.eq)||{}};
+      const im=H3.shot(look,1,1.05,MOBILE?380:520),t0=document.createElement('canvas');t0.width=im.width;t0.height=im.height;const g0=t0.getContext('2d',{willReadFrequently:true});g0.drawImage(im,0,0);
+        /* crop to the painted figure so it stands full height on its pedestal */
+        const D=g0.getImageData(0,0,t0.width,t0.height).data;let x0=t0.width,y0=t0.height,x1=0,y1=0;for(let y=0;y<t0.height;y+=2)for(let x=0;x<t0.width;x+=2)if(D[(y*t0.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+        if(x1<=x0){x0=0;y0=0;x1=t0.width-1;y1=t0.height-1}const m=6;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(t0.width-1,x1+m);y1=Math.min(t0.height-1,y1+2);
+        const cv2=document.createElement('canvas');cv2.width=x1-x0+1;cv2.height=y1-y0+1;cv2.getContext('2d').drawImage(t0,x0,y0,cv2.width,cv2.height,0,0,cv2.width,cv2.height);cols[k].querySelector('.fig').append(cv2)}catch(e){}},60+k*90)});
+  setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
+
 $('escChar').onclick=()=>{try{save()}catch(e){}started=false;toast('캐릭터 선택 화면으로 갑니다');cloudFlush().then(()=>{sessionStorage.removeItem('af-slot');setTimeout(()=>hardReload(),150)})};
 if(ACCT&&SLOT==null)showSlots();
 else if(ACCT){const b=document.createElement('button');b.textContent='캐릭터 선택';b.onclick=()=>{sessionStorage.removeItem('af-slot');hardReload()};$('lgWho').append(b)}
@@ -5098,7 +5205,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 194 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
+  const lost=0;$('ver').textContent=`빌드 195 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height}`}
 function loop(now){verDiag(now);fpsTick(now);const _l0=performance.now();if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){if(!(++heroPW%40))HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},MOBILE?(wKind()=='sword'?['idle','walk','sA']:['idle','walk','shot']):wKind()=='sword'?['idle','walk','sA','sB','sC','sD','hit']:['idle','walk','shot','hit']);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;/* walking with no walk strip baked for this facing yet would slide the idle pose across the ground: bake that strip first, right now, with a real budget */
   if((P.mvK||0)>.02&&!P.dead){const lk={g:P.gender,cls:P.cls,eq:INV.eq},wd=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8;if(!HERO3D.has(lk,wd,'walk')){HERO3D.rush(lk,wd,'walk');HERO3D.pump(MOBILE?5:8,true)}}
   else if(!P.dead&&!(heroPW%6)){const lk={g:P.gender,cls:P.cls,eq:INV.eq},d0=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8;for(const dd of[0,1,-1,2,-2,3,-3,4]){const d=(d0+dd+8)%8;if(!HERO3D.has(lk,d,'walk')){HERO3D.rush(lk,d,'walk');break}}}/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */

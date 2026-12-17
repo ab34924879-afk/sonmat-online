@@ -366,7 +366,7 @@ function ghoul(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x52606a,.35,.82);const T=H.t
   /* grave-rags and a rusted shackle with a broken chain */
   strips(K2,H.hips,K2.rag(0x2e2a26),5,.02,.11,.2,.22,.22,5);strips(K2,H.hips,K2.rag(0x2e2a26),4,.02,-.1,.18,.2,.2,6);
   const I=K2.iron();if(H.elR){const c=K2.add(H.elR,new TH.TorusGeometry(.05,.012,6,16),I,0,-.2,0);c.rotation.x=Math.PI/2;for(let k=0;k<3;k++){const l=K2.add(H.elR,new TH.TorusGeometry(.016,.005,5,10),I,0,-.24-k*.028,.02);l.rotation.y=k%2?Math.PI/2:0}}}
-function skel(H,TH,TX,K2){const B=H.o.bm||H.o.sk;tone(H.o.bm,0x9a8a68,.45,.82);tone(H.o.sk,0x9a8a68,.45,.82);H.head.traverse(c=>{if(c.isMesh&&c.material.map===TX.bone)tone(c.material,0x9a8a68,.45,.82)});const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3}),p=H.head;
+function skel(H,TH,TX,K2){const B=H.o.bm||H.o.sk;tone(H.o.bm,0x6a5a40,.55,.72);tone(H.o.sk,0x6a5a40,.55,.72);H.head.traverse(c=>{if(c.isMesh&&c.material.map===TX.bone)tone(c.material,0x6a5a40,.55,.72)});const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3}),p=H.head;
   /* dented open helm with a nose guard and a rusted crest */
   const dome=K2.add(p,new TH.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.52),I,0,.14,-.005,.118,.12,.128);
   K2.add(p,new TH.TorusGeometry(.122,.012,6,24),rust,0,.145,-.005).rotation.x=Math.PI/2;K2.slab(p,I,.016,.08,.012,0,.12,.122);

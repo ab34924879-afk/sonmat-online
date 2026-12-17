@@ -533,7 +533,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 258</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b258</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 259</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b259</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -586,7 +586,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
       <dt>WASD / 방향키</dt><dd>이동 (땅을 누르고 있으면 커서 쪽으로 계속 이동)</dd>
       <dt>Space / J</dt><dd>공격 (3연속 베기, 누르고 있으면 계속 공격)</dd>
       <dt>몬스터 클릭</dt><dd>다가가서 쓰러질 때까지 계속 공격 (이동하면 멈춤)</dd>
-      <dt>Q</dt><dd>스킬: 일격필살 · 연속 사격 · 화염구</dd>
+      <dt>Q</dt><dd>스킬: 일격필살 · 연속 사격 · 에너지 볼트</dd>
       <dt>1~0 / F1~F12 / E R T</dt><dd>단축키 (가방·스킬창에서 끌어다 등록)</dd>
       <dt>K</dt><dd>스킬창</dd>
       <dt>1 / 2</dt><dd>하급 체력 물약 / 마나 물약 (중급·고급 물약은 단축칸에 등록해 쓰세요)</dd>
@@ -614,7 +614,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div class="ov side" id="skOv" hidden><div class="pnl"><div class="ph"><h3>스킬</h3><button class="x" id="skX" aria-label="닫기">닫기</button></div><div id="skL"></div></div></div>
 <div class="ov" id="codeOv" hidden><div class="pnl"><div class="ph"><h3 id="codeT">저장 코드</h3><button class="x" id="codeX" aria-label="닫기">닫기</button></div><p class="say" id="codeSay"></p><textarea id="codeTx" spellcheck="false" autocomplete="off"></textarea><div class="codeRow"><button id="codeGo">불러오기</button></div></div></div>
 <div class="ov" id="clsOv" hidden><div class="pnl"><div class="ph"><h3>전직</h3><button class="x" id="clsX" aria-label="닫기">닫기</button></div><p class="say">레벨 5가 되었어요. 한 번 고르면 바꿀 수 없어요. 요정과 마법사는 전용 무기를 받아요.</p>
-<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>기사</b><small>검과 방패의 전사. 체력 +40, AC -2. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초), 일격필살. 레벨당 HP +27 · MP +4.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>요정</b><small>사냥꾼 활 지급. 사거리 4칸, 공격 0.96초, 치명타 20%, 연속 사격. 레벨당 HP +19 · MP +10.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>마법사</b><small>참나무 지팡이 지급. 마력탄 사거리 3.4칸, 공격 0.96초, MP +50, 화염구. 레벨당 HP +13 · MP +16.</small></button></div></div></div>
+<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>기사</b><small>검과 방패의 전사. AC -2. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초), 일격필살. 레벨당 HP +19 · MP +1.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>요정</b><small>사냥꾼 활 지급. 사거리 4칸, 공격 0.96초, 치명타 20%, 연속 사격. 레벨당 HP +11 · MP +4.5.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>마법사</b><small>참나무 지팡이 지급. 기본 공격은 지팡이 근접, 스킬은 에너지 볼트(MP 3 · 0.96초). 레벨당 HP +7.5 · MP +8.</small></button></div></div></div>
 
 <div class="ov dk" id="login" hidden><canvas class="dkSky"></canvas><div class="dkFog"></div><div class="dkShade"></div><div class="dkEmb"></div><div class="dkIntro" aria-hidden="true"><p class="m1">자동 사냥도, 현질도 없다.</p><div class="rule"></div><p class="m2">오로지 내 손으로<br>강해지리라</p><div class="skip">화면을 누르면 시작</div></div><form class="box" id="loginF" autocomplete="off">
     <svg class="dkCrest" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset=".5" stop-color="#e2ad48"/><stop offset="1" stop-color="#8a5a18"/></linearGradient><radialGradient id="dkF" cx=".5" cy=".7" r=".5"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#ff9a30"/><stop offset="1" stop-color="#b8300c" stop-opacity="0"/></radialGradient></defs><path d="M50 4 88 22v26c0 22-16 38-38 48C28 86 12 70 12 48V22z" fill="#1a110a" stroke="url(#dkG)" stroke-width="3.5"/><path d="M50 14 79 28v20c0 16-12 29-29 37C33 77 21 64 21 48V28z" fill="none" stroke="#c9a25a" stroke-width="1" opacity=".6"/><path d="M50 70c-10-6-13-15-8-24 2 6 5 7 7 6-3-8 1-17 8-22-1 8 4 12 6 17 2-3 2-6 1-9 6 6 7 18-2 26-3 3-8 6-12 6z" fill="url(#dkF)"/><path d="M47 24h6v30l-3 5-3-5z" fill="url(#dkG)"/><rect x="40" y="52" width="20" height="4" rx="2" fill="url(#dkG)"/><rect x="48" y="56" width="4" height="12" fill="#6a4a1a"/><circle cx="50" cy="71" r="3" fill="url(#dkG)"/></svg><h1 class="dkLogo">손맛 온라인</h1><div class="dkOrn dkMotto"><small>자동 사냥도, 현질도 없다</small><b>오로지 내 손으로 강해지리라</b><i></i></div><div class="dkPanel"><p class="sub" style="margin:0 0 6px">계정에 접속하세요</p>
@@ -6441,8 +6441,8 @@ const ITEMS={
   w_claymore:{slot:'w',hands:2,kind:'sword',name:'기사단 대검',dmg:[1,20],price:450,desc:'금빛 가드의 긴 양손 대검'},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[2,6],price:60,desc:'요정 전용 · 단단한 물푸레나무 활'},
   bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,9],price:320,desc:'요정 전용 · 은실 시위를 건 긴 활'},
-  st_oak:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[3,10],price:60,desc:'마법사 전용 · 푸른 수정이 박힌 지팡이'},
-  st_star:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[4,14],price:340,desc:'마법사 전용 · 별빛 보석을 감싼 지팡이'},
+  st_oak:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'마법사 전용 · 푸른 수정이 박힌 지팡이'},
+  st_star:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'마법사 전용 · 별빛 보석을 감싼 지팡이'},
   sh_wood:{slot:'sh',name:'나무 방패',def:2,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
   sh_kite:{slot:'sh',name:'철 카이트 방패',def:4,price:180,desc:'문장이 그려진 긴 철 방패'},
   h_leather:{slot:'h',name:'가죽 모자',def:1,price:35,desc:'바느질한 가죽 모자'},
@@ -6505,8 +6505,8 @@ const ITEMS={
   w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[1,24],price:2500,desc:'기사 전용 · +6 강화부터 공격 시 확률로 하늘에서 벼락이 떨어져요 · 붉은 용비늘 손잡이의 양손 대검'},
   bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'질풍 장궁',dmg:[3,12],price:1100,desc:'요정 전용 · 바람을 머금은 금장식 푸른빛 장궁'},
   bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[4,17],price:2500,desc:'요정 전용 · 금빛 시위를 건 푸른빛 신궁 · +6 강화부터 활을 쏠 때 확률로 맞은 적 주위에 금빛 바람이 3초 동안 휘몰아쳐요'},
-  st_aurora:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[6,18],price:1150,desc:'마법사 전용 · 오로라 수정을 박은 지팡이'},
-  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[8,24],price:2600,desc:'마법사 전용 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
+  st_aurora:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[1,6],sp:3,price:1150,desc:'마법사 전용 · 오로라 수정을 박은 지팡이'},
+  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[1,8],sp:4,price:2600,desc:'마법사 전용 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
   /* pauldrons (견갑): one of three kinds per class; from +3 every enhancement step adds atk +1, hp +20 or mp +20 */
   u_k_atk:{slot:'u',cls:'knight',ub:'atk',name:'사자갈기 견갑',def:2,atk:1,price:900,desc:'기사 전용 · 붉은 강철 판금에 금빛 사자갈기 장식 · +3 강화부터 강화마다 공격력 +1'},
   u_k_hp:{slot:'u',cls:'knight',ub:'hp',name:'성벽 견갑',def:3,hp:20,price:900,desc:'기사 전용 · 녹옥을 박은 두툼한 3겹 판금 · +3 강화부터 강화마다 체력 +20'},
@@ -6688,12 +6688,14 @@ addMobs('lslime',MT0,10);addMobs('salam',MTk(1),12);addMobs('fspirit',MTk(1),6);
 
 /* ---------- player ---------- */
 const P={nm:'',cls:'squire',shotT:0,tp:2,ret:2,gender:'m',vx:0,vy:0,lean:0,mpot:2,combo:0,cs:0,lastAtk:-9,x:C+1.5,y:C+3.5,fx:1,fy:.5,lv:1,xp:0,gold:0,pot:3,pot2:0,pot3:0,hp:90,mp:30,atkCd:0,skCd:0,swingT:0,spinT:0,walk:0,moving:false,last:99,dead:false,mv:null,pend:null};
-const CLS={squire:{t:'견습 기사',hp:0,mp:0,gh:22,gm:6,def:0,crit:.12,sk:'일격필살'},knight:{t:'기사',hp:40,mp:0,gh:27,gm:4,def:2,crit:.12,sk:'일격필살'},
-  elf:{t:'요정',hp:10,mp:20,gh:19,gm:10,def:0,crit:.2,sk:'연속 사격'},mage:{t:'마법사',hp:0,mp:50,gh:13,gm:16,def:0,crit:.12,sk:'화염구'}};
+/* HP/MP per level from Lineage Classic's level-up rolls (l1j CalcStat): knight 17~18 + CON bonus, elf 10~11, wizard 7~8;
+   MP from WIS: knight about 1, elf about 4.5, wizard about 8 a level */
+const CLS={squire:{t:'견습 기사',hp:0,mp:0,gh:14,gm:2,def:0,crit:.12,sk:'일격필살'},knight:{t:'기사',hp:0,mp:0,gh:19,gm:1,def:2,crit:.12,sk:'일격필살'},
+  elf:{t:'요정',hp:0,mp:0,gh:11,gm:4.5,def:0,crit:.2,sk:'연속 사격'},mage:{t:'마법사',hp:0,mp:0,gh:7.5,gm:8,def:0,crit:.12,sk:'에너지 볼트'}};
 const CL=()=>CLS[P.cls]||CLS.squire;
-/* levels 1~5 grow the same for everyone; after the class change each level adds the class's own HP/MP */
+/* levels 1~5 grow the same for everyone (start HP 16, MP 2, like a Lineage knight); after the class change each level adds the class's own HP/MP */
 const preLv=()=>Math.min(P.lv,5)-1,postLv=()=>Math.max(0,P.lv-5);
-const maxHp=()=>90+22*preLv()+CL().gh*postLv()+CL().hp+gearSum('hp'),maxMp=()=>30+6*preLv()+CL().gm*postLv()+CL().mp+gearSum('mp'),defP=()=>Math.floor((P.lv-1)*1.2)+Math.floor(P.lv/5)+CL().def+gearSum('def');
+const maxHp=()=>Math.floor(16+14*preLv()+CL().gh*postLv())+CL().hp+gearSum('hp'),maxMp=()=>Math.floor(2+2*preLv()+CL().gm*postLv())+CL().mp+gearSum('mp'),defP=()=>Math.floor((P.lv-1)*1.2)+Math.floor(P.lv/5)+CL().def+gearSum('def');
 /* attack: base 0.5 per level + weapon damage roll + enhancement (+1 per step) + gloves/rings */
 /* level bonus per class, after Lineage's stat growth: a knight's STR adds the most to each blow, an elf's DEX a little less, a mage's INT/SP least on the plain bolt */
 const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',wDice=()=>wpn()?.dmg||[1,1];
@@ -6703,8 +6705,8 @@ const atkTxt=()=>{const[a,b]=atkRange();return `${a}~${b}`};
 /* bows and staves reach a little further from +7: +0.2 tiles a level, up to +1.6 */
 /* every weapon attacks faster from +9: 2% at +9, then +1% a level (+10: 3%, +15: 8%) */
 const aspdUp=e=>e>=9?e-7:0;
-const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;const rangeP=()=>{const k=wKind(),b={bow:4.7,staff:3.8}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?1.2:0):1.35},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
-  atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w);return(k=='bow'?.96:k=='staff'?.96:it&&it.dagger?.84:it&&it.hands==2?1.0:.88)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
+const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;const rangeP=()=>{const k=wKind(),b={bow:4.7}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?1.2:0):1.35},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
+  atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w);return(k=='bow'?.96:k=='staff'?.88:it&&it.dagger?.84:it&&it.hands==2?1.0:.88)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
 /* exp curve, max level 50: up to Lv4 quadratic, then the next level needs x2 per level up to Lv10, x3 per level Lv11-15, x1.5 per level Lv16-50.
    monsters of Lv8+ give exp tied to that curve, so a level takes about 12+4*level kills of same-level monsters */
@@ -6965,21 +6967,23 @@ function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
   if(target&&!target.dead&&dist(P,target)>rangeP()&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
   const rg=rangeP(),kind=wKind();P.atkCd=atkCdP();
-  const m0=pickT(rg,false);if(m0===false&&kind!='sword'){P.atkCd=0;return}const m=m0||null;
-  if(kind=='sword'){P.swingT=.28;if(time-P.lastAtk>1.2)P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%3;P.lastAtk=time;if(m){faceTo(m);setTarget(m);hit(m,1)}return}
+  const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
+  /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in Lineage; spells are cast with the skill key */
+  if(kind!='bow'){P.swingT=.28;if(time-P.lastAtk>1.2)P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%3;P.lastAtk=time;if(m){faceTo(m);setTarget(m);hit(m,1)}return}
   P.shotT=.32;if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
 function shoot(k,m,mult,extra){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy)/2,wy=(2*sy-sx)/2,wl=Math.hypot(wx,wy)||1;
-  const sp=k=='arrow'?11:k=='fire'?7.5:8.5;proj.push({k,tg:!!m,x:P.x+wx/wl*.35,y:P.y+wy/wl*.35,vx:wx/wl*sp,vy:wy/wl*sp,sp,m,mult,life:rangeP()/sp+.25,t:0,...extra})}
+  const sp=k=='arrow'?11:k=='fire'?7.5:8.5;proj.push({k,tg:!!m,x:P.x+wx/wl*.35,y:P.y+wy/wl*.35,vx:wx/wl*sp,vy:wy/wl*sp,sp,m,mult,life:rangeP()/sp+.25,t:0,...extra});if(extra&&extra.life)proj[proj.length-1].life=extra.life}
 function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=proj[i];q.t+=dt;
   if(q.m&&!q.m.dead){const dx=q.m.x-q.x,dy=q.m.y-q.y,d=Math.hypot(dx,dy)||1;q.vx=dx/d*q.sp;q.vy=dy/d*q.sp}
   q.x+=q.vx*dt;q.y+=q.vy*dt;let hitM=null;if(sightBlock(q.x,q.y)){if(q.k=='fire')FBFX.boom(q.x,q.y,.6);else wallPuff(q.x,q.y);proj.splice(i,1);continue}
   if(q.m){if(q.m.dead)q.m=null;else if(Math.hypot(q.m.x-q.x,q.m.y-q.y)<.45)hitM=q.m}
   if(!q.m&&!q.tg)for(const m of mobs){if(!m.dead&&Math.hypot(m.x-q.x,m.y-q.y)<.45){hitM=m;break}}
   if(q.k!='arrow'&&q.k!='fire'&&R()<.7)parts.push({x:q.x,y:q.y,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:22,t:0,life:.3,col:q.k=='fire'?'#ffb347':'#9fd8ff'});
-  if(hitM){if(q.k=='fire'){SND.play('boom');hit(hitM,q.mult);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
+  if(hitM){if(q.k=='fire'){SND.play('boom');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
   else if(q.t>q.life)proj.splice(i,1)}}
+const EBMP=3;
 function doSpin(free){
   if(!started||P.dead||P.voy)return;
   if(P.skCd>0&&!free)return;const cdS=P.skCd;
@@ -6988,20 +6992,22 @@ function doSpin(free){
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}},k*170);return}
-  if(kind=='staff'){/* 화염구 always waits its 3 s, even when held or cast from the wheel */if(P.skCd>0)return;if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-    const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=15;P.skCd=3;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1.85);return}
-  if(P.mp<12){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  /* a mage never swings 일격필살: the skill key casts 에너지 볼트 (Lineage: MP 3, one cast per 0.96 s spell action) */
+  if(P.cls=='mage'){if(P.skCd>0||P.atkCd>.05)return;if(P.mp<EBMP){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+    const m=pickSk(7);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+    P.mp-=EBMP;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;faceTo(m);setTarget(m);SND.play('zap');shoot('bolt',m,1,{spd:SPDICE.bolt,life:2});return}
+  /* knights carry little MP in Lineage (about 1 a level), so the beginner strike costs only 3 */
+  if(P.mp<3){float(P.x,P.y,'MP 부족','#7fb6ff');return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=12;P.skCd=3;faceTo(m);setTarget(m);P.chopT=.46;SND.play('spin');
+  P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);P.chopT=.46;SND.play('spin');
   setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})},180);
 }
-/* health potions in three grades: 하급 30~50, 중급 70~100, 고급 120~150 */
-const POTG={1:['pot',30,50,'하급'],2:['pot2',70,100,'중급'],3:['pot3',120,150,'고급']};
+/* health potions in three grades, on Lineage's scale: 하급 12~18, 중급 40~50, 고급 70~80 */
+const POTG={1:['pot',12,18,'하급'],2:['pot2',40,50,'중급'],3:['pot3',70,80,'고급']};
 function drink(g=1){
   if(!started||P.dead)return;const[f,lo,hi,nm]=POTG[g]||POTG[1];
   if(!(P[f]>0)){log(`${nm} 체력 물약이 없습니다.`,'#e9a');return}
@@ -7014,8 +7020,11 @@ function drinkMp(){
   if(P.mp>=maxMp()){float(P.x,P.y,'MP 가득','#bdf');return}
   P.mpot--;SND.play('potion');const v=30+Math.floor(R()*21);P.mp=Math.min(maxMp(),P.mp+v);save()
 }
-function hit(m,mult){if(P.voy)return;if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}
-  const[da,db]=wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+atkBonus())*mult)-Math.round(m.t.def/5)/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);dmg=Math.max(1,dmg);
+/* spells roll their own dice (Lineage values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
+   plus spell power: a quarter of the level, the staff's SP and gear attack */
+const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+gearSum('atk');
+function hit(m,mult,sp){if(P.voy)return;if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}
+  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult)-Math.round(m.t.def/5)/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);dmg=Math.max(1,dmg);
   m.hp-=dmg;m.fl=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
@@ -7190,9 +7199,9 @@ function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*dt,ox=m.x,oy=m.y;
     if(m.stuck>2.2)unstick(m)}else m.stuck=Math.max(0,(m.stuck||0)-dt*2);
   return false}
 /* monster blows after Lineage's formula: random(0..lv-1) + STR/2 + 1, STR from the classic level median (bosses about twice as strong),
-   each type keeping its own weight through its old atk. Doubled because our heroes carry about twice Lineage's HP.
+   each type keeping its own weight through its old atk. Heroes carry Lineage's own HP, so no extra scaling.
    Armour then blocks a random 0..AC/2 (knight), 0..AC/3 (elf) or 0..AC/5 (mage), as in Lineage. */
-const MHX=2,acCut=()=>({elf:1/3,mage:.2})[P.cls]||.5;
+const MHX=1,acCut=()=>({elf:1/3,mage:.2})[P.cls]||.5;
 function mobBlow(m,k){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
   const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX,cut=Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
 function hurt(m,k=1){if(P.voy)return;
@@ -7374,7 +7383,7 @@ const SND=(()=>{
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
      local file) everything falls back to the synthesised sounds above. */
-  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',meadow:'meadow'};
+  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',title:'title',meadow:'meadow'};
   const MUS={ok:false,el:null,g:null,name:null,tm:0};
   const SB={};let sLoaded=false,hitN=0,hitT=0;
   const HITK={small:'flesh',big:'flesh',beast:'flesh',boar:'flesh',undead:'flesh',stone:'hard',crystal:'hard',metal:'metal',metalbug:'metal',bone:'bone',slime:'slime',insect:'shell',spirit:'spirit'};
@@ -7390,7 +7399,7 @@ const SND=(()=>{
     el.addEventListener('error',()=>{if(el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});
     MUS.ok=true;bgmPick(want,true)}
   /* region name (as shown in the corner tag) -> music track */
-  function areaTrack(z){let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}
+  function areaTrack(z){if(!started)return'title';let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}
     if(/바람항/.test(n))return'harbor';if(/잿불/.test(n))return'ember';if(z=='village')return'town';if(/잿빛 바다/.test(n))return'sea';
     if(z=='dark'||/던전 [12]층|탑 \d+층/.test(n))return'dungeon';if(z=='volcano'||/화염의 섬|분화구/.test(n))return'volcano';
     if(/거미 숲|가시덤불|지하던전 입구/.test(n))return'forest';if(/늑대|달의 제단/.test(n))return'wolf';if(/오크/.test(n))return'orc';
@@ -7485,7 +7494,7 @@ function sndUI(){gfxUI();$('bgmBtn').textContent=SND.pref.bgm?'♪ 음악 켬':'
 $('bgmBtn').onclick=e=>{e.stopPropagation();SND.init();SND.setBgm(!SND.pref.bgm);sndUI()};
 $('gfxBtn').onclick=e=>{e.stopPropagation();LQ=(LQ+1)%3;gfxLock=true;localStorage.setItem('af-gfx',LQ);resize();gfxUI();toast('화질 '+['높음','보통','낮음'][LQ]+(LQ?' (더 부드러워요)':''))};
 $('sfxBtn').onclick=e=>{e.stopPropagation();SND.init();SND.setSfx(!SND.pref.sfx);sndUI();SND.play('click')};
-addEventListener('pointerdown',()=>{if(started)SND.init()},{passive:true});
+addEventListener('pointerdown',()=>SND.init(),{passive:true});addEventListener('keydown',()=>SND.init(),{passive:true});
 sndUI();
 /* save code: move a character between browsers (each browser keeps its own save) */
 const enc=o=>'AF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^AF1:/,'')))));
@@ -7588,7 +7597,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 258`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 259`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -7971,10 +7980,10 @@ const icon2=(b,it)=>{const st=GI2S[b];if(!st)return null;const tier=it.ub||it.pb
 const icon=k=>{const it=IT(k),e=enhK(k);{const s2=icon2(baseK(k),it);if(s2)return s2+(e?`<i class="en">+${e}</i>`:'')}const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return svgFill(SV[key]||'',COLOR[baseK(k)]||'#9aa4ae')+(e?`<i class="en">+${e}</i>`:'')};
 SV.anti='<path d="M13 4h6v3l-1 1v4c4 1.6 6.6 5 6.6 9.2 0 5-3.8 8.3-8.6 8.3S7.4 26.2 7.4 21.2c0-4.2 2.6-7.6 6.6-9.2V8l-1-1z" fill="#3a1a50" stroke="#160a20" stroke-width="1.2"/><path d="M9.6 20.4c0-2.6 1.6-5 4.4-6.2h4c2.8 1.2 4.4 3.6 4.4 6.2 0 3.8-2.8 6.6-6.4 6.6s-6.4-2.8-6.4-6.6z" fill="#a8e04a"/><path d="M12 19.4c1.4-1.6 4.6-1.6 6 0" stroke="#e8ffc0" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 22.5l4 3M18 22.5l-4 3" stroke="#3a5a10" stroke-width="1.6" stroke-linecap="round"/><rect x="12.6" y="2.4" width="6.8" height="2.6" rx="1" fill="#b07a40"/><circle cx="12.4" cy="18" r="1.1" fill="#fff" opacity=".8"/>';
 const cicon=k=>svgFill(SV[k]||'');
-const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?'근거리 마법 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
-const CONS={hp:{name:'하급 체력 물약',price:20,desc:'체력을 30~50 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
-  hp2:{name:'중급 체력 물약',price:60,desc:'체력을 70~100 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
-  hp3:{name:'고급 체력 물약',price:130,desc:'체력을 120~150 사이로 랜덤 회복',key:'',get:()=>P.pot3||0,add:n=>P.pot3=(P.pot3||0)+n,use:()=>drink(3)},
+const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
+const CONS={hp:{name:'하급 체력 물약',price:20,desc:'체력을 12~18 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
+  hp2:{name:'중급 체력 물약',price:60,desc:'체력을 40~50 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
+  hp3:{name:'고급 체력 물약',price:130,desc:'체력을 70~80 사이로 랜덤 회복',key:'',get:()=>P.pot3||0,add:n=>P.pot3=(P.pot3||0)+n,use:()=>drink(3)},
   mp:{name:'마나 물약',price:25,desc:'MP를 30~50 사이로 랜덤 회복',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
   tp:{name:'순간이동 주문서',price:30,desc:'들판이나 숲의 아무 곳으로 순간이동',key:'3',get:()=>P.tp,add:n=>P.tp+=n,use:()=>useTeleport()},
   ret:{name:'마을 귀환 주문서',price:25,desc:'솔빛 마을 모닥불 곁으로 돌아감',key:'4',get:()=>P.ret,add:n=>P.ret+=n,use:()=>useReturn()},
@@ -8260,7 +8269,7 @@ P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);le
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?h0.ic:'+';$('skN').textContent=v0=='sk:main'?(wKind()=='bow'?'연속사격':wKind()=='staff'?'화염구':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'?'':'none';b0.classList.toggle('empty',!h0);
+  ic.innerHTML=h0?h0.ic:'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'에너지볼트':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'?'':'none';b0.classList.toggle('empty',!h0);
   for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?h1.ic:'+';b1.querySelector('.tn').textContent=h1?(h1.n!==''&&h1.n!=null?h1.name+' '+h1.n:h1.name):'스킬 칸';b1.classList.toggle('empty',!h1)}}
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.tsk,P.pot,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?h.ic:'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?h.name:'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)})}
@@ -8405,7 +8414,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
         const[px,py]=f.tr[n-2],an=Math.atan2(qy-py,qx-px);ctx.save();ctx.translate(qx,qy);ctx.rotate(an);ctx.fillStyle='rgba(255,250,225,1)';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-4,-4.5);ctx.lineTo(-1,0);ctx.lineTo(-4,4.5);ctx.fill();ctx.restore()}
       glow(qx,qy,20,'255,120,40',.9);glow(qx,qy,8,'255,240,190',1);lights.push([qx,qy,70,'255,140,60',.45]);
       if(LQ<2&&R()<.8)parts.push({x:f.sx+(m.x-f.sx)*e+(R()-.5)*.2,y:f.sy+(m.y-f.sy)*e+(R()-.5)*.2,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:Math.max(4,(BY+(AY-BY)*(1-e))-qy),vz:20,t:0,life:.35,col:R()<.5?'#ffb050':'#ff6a20'});
-      if(f.t+frameDt>f.life&&!f.done){f.done=1;if(!m.dead)hit(m,f.mult);SND.play('boom');shake=Math.max(shake||0,.08);
+      if(f.t+frameDt>f.life&&!f.done){f.done=1;if(!m.dead)hit(m,f.mult,SPDICE.farrow);SND.play('boom');shake=Math.max(shake||0,.08);
         skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.35,c:'255,140,50',n:MOBILE?7:12,s:.9});skfx.push({k:'ring',x:m.x,y:m.y,R:.6,t:0,life:.3,c:'255,170,80'});skfx.push({k:'flame',x:m.x,y:m.y,t:0,life:.55});
         if(LQ<2)for(let k=0;k<(MOBILE?5:9);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(1.5+R()*2.5),vy:Math.sin(a)*(1.5+R()*2.5),z:18,vz:40+R()*60,t:0,life:.45,col:k%3?'#ffb347':'#fff0b0'})}}}
     else if(f.k=='flame'){const a=1-u;if(!f.fl){f.fl=[];for(let k=0;k<7;k++)f.fl.push([(R()-.5)*26,R()*.4+.6,R()*6])}
@@ -8474,7 +8483,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
       skfx.push({k:'tbolt',x:cx+(R()-.5)*.25,y:cy+(R()-.5)*.25,t:0,life:.6,big:1});for(let k=0;k<nB;k++){const a=R()*6.283,r=.7+R()*(RR-.8);skfx.push({k:'tbolt',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.08,life:.45})}
       skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.4,c:'130,200,255'});skfx.push({k:'crack',x:cx,y:cy,t:0,life:.6,a:R()*6.28,c:'120,190,255',c2:'225,245,255'});
       SND.play('thunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=.12;
-      for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
+      for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7,SPDICE.thunder);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:cx,y:cy,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
    each bolt strikes everything within ~0.9 tiles of where it lands, so monsters packed together take several hits */
@@ -8487,7 +8496,7 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=mobs.filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}
       skfx.push({k:'tbolt',x:bx,y:by,t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
-      setTimeout(()=>{for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95){hit(q,.42);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
+      setTimeout(()=>{for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
     SND.play('thunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){float(P.x,P.y,'MP 부족','#7fb6ff');return false}
@@ -8497,10 +8506,10 @@ function doSight(){if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
 function doEdge(){if(elfBuff('sk:edge',25,'날 선 바람','#bfeaff','150,215,255'))addBuff('edge',1,300)}
 function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
   P.mp-=15;addBuff('gale',1.25,300);SND.play('spin');void 0;for(let k=0;k<18;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/18*6.28)*2.2,vy:Math.sin(k/18*6.28)*2.2,z:6,vz:30,t:0,life:.5,col:k%2?'#bff5cf':'#7fe0b0'})}
-const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:k=='staff'?SKI.bolt:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'마력탄':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`사거리 ${rangeP()}칸 마력탄 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
-  'sk:main':()=>{const k=wKind();return k=='bow'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
-    :k=='staff'?{ic:SKI.fire,name:'화염구',short:'화염구',desc:'선택한 몬스터 하나에게 화염구를 던집니다. 주변 몬스터는 건드리지 않아요.',cost:'MP 15 · 재사용 3초',use:doSpin}
-    :{ic:SKI.spin,name:'일격필살',short:'일격필살',desc:'선택한 몬스터 하나에게 강한 일격을 날립니다. 주변 몬스터는 건드리지 않아요.',cost:'MP 12 · 재사용 3초',use:doSpin}},
+const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'지팡이 치기':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`지팡이로 근접 공격 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
+  'sk:main':()=>{const k=wKind();return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
+    :P.cls=='mage'?{ic:SKI.bolt,name:'에너지 볼트',short:'에너지볼트',desc:'선택한 몬스터에게 마력의 화살을 날립니다. 피해 9~18 + 주문력(레벨/4 · 지팡이 SP).',cost:'MP 3 · 0.96초마다',use:doSpin}
+    :{ic:SKI.spin,name:'일격필살',short:'일격필살',desc:'선택한 몬스터 하나에게 강한 일격을 날립니다. 주변 몬스터는 건드리지 않아요.',cost:'MP 3 · 재사용 3초',use:doSpin}},
   'sk:rain':()=>({ic:SKI.rain,name:'화살비',short:'화살비',desc:'대상 주변 반경 2.3칸에 화살을 세 번 쏟아부어 범위 안 모든 적을 맞힙니다. 요정 전용 · 활 필요.',cost:'MP 20 · 재사용 6초',use:doRain}),
   'sk:farrow':()=>({ic:SKI.farrow,name:'파이어 애로우',short:'불화살',desc:'불꽃 화살 세 발을 만들어 선택한 몬스터 하나에게만 날립니다. 주변 몬스터는 건드리지 않아요. 마법사 전용 · 지팡이 필요.',cost:'MP 18 · 재사용 4초',use:doFArrow}),
   'sk:brain':()=>({ic:SKI.brain,name:'벼락비',short:'벼락비',desc:'대상 주변 반경 3.4칸 위로 먹구름을 부르고, 약 2.4초 동안 가는 벼락을 비처럼 쏟아붓습니다. 벼락은 몬스터를 노려 떨어지고, 떨어진 자리 근처의 적을 모두 맞혀요. 몰려 있는 적일수록 여러 번 맞아요. 마법사 전용 · 지팡이 필요.',cost:'MP 45 · 재사용 12초',use:doBRain}),
@@ -8773,9 +8782,9 @@ function setName(){$('pname').textContent=`${CL().t} ${P.nm||defName()}`;$('name
   renderTs()}
 $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});$('nameIn').addEventListener('compositionend',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 5: knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
-const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 체력 +40, AC -2. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초)과 일격필살. 전직 후 레벨당 HP +27 · MP +4.'},
-  elf:{w:'bw_hunt',txt:'숲의 궁수. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP +19 · MP +10.'},
-  mage:{w:'st_oak',txt:'마력의 학자. 기본 마법 마력탄 사거리 3.4칸. 공격 간격 0.96초, MP +50, 스킬 화염구(단일 대상). 전직 후 레벨당 HP +13 · MP +16.'}};
+const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. AC -2. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초)과 일격필살. 전직 후 레벨당 HP +19 · MP +1.'},
+  elf:{w:'bw_hunt',txt:'숲의 궁수. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP +11 · MP +4.5.'},
+  mage:{w:'st_oak',txt:'마력의 학자. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 에너지 볼트(MP 3 · 0.96초마다). 전직 후 레벨당 HP +7.5 · MP +8.'}};
 function openCls(){if(P.lv<5){toast('전직은 레벨 5부터 가능해요');return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}
 function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(const c of['knight','elf','mage']){const cv2=$('ck'+c),x=cv2.getContext('2d'),s=2;cv2.width=110*s;cv2.height=140*s;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,110,140);
   const eq={...INV.eq};if(CLS_INFO[c].w){eq.w=CLS_INFO[c].w;eq.sh=null}
@@ -10958,7 +10967,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 258 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 259 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

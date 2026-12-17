@@ -8,6 +8,7 @@
 
 | 파일 | 쓰이는 곳 | 곡 | 작곡 | 원본 |
 | --- | --- | --- | --- | --- |
+| title.mp3 | 앱 첫 화면 (로그인/타이틀) | A Legend Will Rise (Orchestral) | CodeManu | https://opengameart.org/content/a-legend-will-rise-orchestral |
 | town.mp3 | 솔빛 마을 | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season |
 | harbor.mp3 | 바람항 (나루 마을, 선착장) | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
 | ember.mp3 | 잿불 마을 | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |

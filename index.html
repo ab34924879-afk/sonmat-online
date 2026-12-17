@@ -6037,9 +6037,9 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   else if(SEAF(i,j)){t=WATER;SEA[id(i,j)]=1;const e=ISLE(i,j);
     if(e<1){SEA[id(i,j)]=0;ISL[id(i,j)]=1;t=ASH;const dv=Math.hypot(i-VC.x,j-VC.y),an=Math.atan2(j-VC.y,i-VC.x);
       if(dv<4.3)o=30;
-      else if(e<.78&&[-2.35,-.2,1.2,2.6].some(a0=>{let d=Math.abs(an-a0-(noise(dv*.5,a0*3+9,151)-.5)*.6);d=Math.min(d,6.283-d);return d*dv<.6}))t=LAVA;
+      else if(e<.78&&[-2.35,-.2,1.2,2.6].some(a0=>{let d=Math.abs(an-a0-(noise(dv*.5,a0*3+9,151)-.5)*.6);d=Math.min(d,6.283-d);return d*dv<.6&&((dv+a0*2+12)%6)<4.2}))t=LAVA;/* lava runs in short broken pools with walkable gaps every few steps */
       else{if(noise(i/3,j/3,161)<.22)t=RUIN;if(e>.55&&hash(i+7,j+1)<.06)o=2;else if(hash(i+5,j+3)<.035)o=20;else if(e>.6&&hash(i+2,j+5)<.03)o=3}
-      {const dt=dTR(i+.5,j+.5),w=1.05+(noise(i/3,j/3,171)-.5)*.5;if(dt<w&&dv>=4.3){t=STONE;o=0}else if(dt<w+1.4&&t!=LAVA&&hash(i+4,j+8)<.16)o=2}}}
+      {const dt=dTR(i+.5,j+.5),w=1.05+(noise(i/3,j/3,171)-.5)*.5;if(dt<w&&dv>=4.3){t=STONE;o=0}else if(dt<w+2.2&&t==LAVA)t=ASH;else if(dt<w+1.4&&t!=LAVA&&hash(i+4,j+8)<.16)o=2}}}
   else if(Math.hypot(i+.5-HV.x,j+.5-HV.y)<HVR+1){const dh=Math.hypot(i+.5-HV.x,j+.5-HV.y);t=dh<3.3?STONE:GR;if(dh>3.8&&dh<HVR&&hash(i+1,j+5)<.07)o=6;else if(dh>=HVR&&hash(i+9,j+4)<.12)o=13}
   else if(i>=131+WS){const dF=Math.hypot(i-GF.x,j-GF.y),gn=noise(i/4,j/4,83);t=gn<.35?DARK:noise(i/3,j/3,97)<.55?STONE:RUIN;if(i<133+WS&&hash(i,j+4)<.5)t=DRY;
     if(dF<7&&dF>5.2&&hash(i+3,j+1)<.5)o=3;else if(dF<5){t=STONE;if(dF>1.8&&hash(i+8,j+2)<.06)o=2}else if(hash(i+7,j+1)<.07)o=2;else if(hash(i+6,j+6)<.025)o=3;else if(hash(i+5,j+3)<.01)o=20}

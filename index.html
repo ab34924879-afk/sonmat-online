@@ -438,7 +438,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 237</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b237</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 238</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b238</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -7291,7 +7291,7 @@ addEventListener('pointerup',()=>{for(const b of document.querySelectorAll('.tsk
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 237`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 238`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9151,20 +9151,76 @@ const MOBDRAW=(()=>{
       const reach=8+m.lunge*8;for(const[sx,sy]of[[9,-30],[-8,-29]]){ctx.strokeStyle=F('#9aa6c8');ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(sx+reach*.6,sy+2,sx+reach,sy+6);ctx.stroke();ctx.strokeStyle='#dfe8ff';ctx.lineWidth=.9;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(sx+reach,sy+6);ctx.lineTo(sx+reach+4,sy+6+k*2.5);ctx.stroke()}}ctx.restore()}};
   return T})();
 /* ---------- props for the new grounds ---------- */
-const TENT=spr(96,92,48,74,g=>{g.lineJoin='round';g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(4,2,36,12,0,0,6.283);g.fill();
-  g.strokeStyle='#3a2414';g.lineWidth=3;g.beginPath();g.moveTo(-6,-56);g.lineTo(-12,-72);g.moveTo(4,-56);g.lineTo(10,-74);g.moveTo(0,-56);g.lineTo(-1,-76);g.stroke();
-  g.fillStyle=lin(g,-34,0,34,0,['#a07850','#7a5634','#4a3018']);g.strokeStyle='#1e140c';g.lineWidth=1.3;g.beginPath();g.moveTo(-34,0);g.quadraticCurveTo(-30,-34,0,-58);g.quadraticCurveTo(30,-34,34,0);g.quadraticCurveTo(0,10,-34,0);g.closePath();g.fill();g.stroke();
-  const r=rng(77);for(let k=0;k<9;k++){const x=(r()-.5)*44,y=-8-r()*36;g.fillStyle=['#8a6440','#6a4a2a','#b08a5a'][k%3];g.beginPath();g.moveTo(x-6,y-5);g.lineTo(x+7,y-6);g.lineTo(x+6,y+6);g.lineTo(x-7,y+5);g.closePath();g.fill();g.strokeStyle='rgba(30,18,8,.6)';g.setLineDash([1.5,1.5]);g.stroke();g.setLineDash([])}
-  g.strokeStyle='rgba(30,18,8,.55)';g.lineWidth=1;for(const x of[-18,0,18]){g.beginPath();g.moveTo(x*.2,-56);g.quadraticCurveTo(x,-30,x*1.6,2);g.stroke()}
-  g.fillStyle='#160e08';g.beginPath();g.moveTo(-9,3);g.quadraticCurveTo(-8,-20,2,-24);g.quadraticCurveTo(10,-18,10,4);g.closePath();g.fill();
-  g.fillStyle='#e8e0cc';g.beginPath();g.ellipse(0,-40,6,5,0,0,6.283);g.fill();g.fillStyle='#160e08';g.beginPath();g.arc(-2,-41,1.4,0,6.283);g.arc(2.2,-41,1.4,0,6.283);g.fill();
-  g.strokeStyle='#8a2a20';g.lineWidth=2;g.beginPath();g.moveTo(-26,-14);g.quadraticCurveTo(0,-6,26,-14);g.stroke()});
-const TOTEM=spr(44,96,22,88,g=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(3,2,12,4,0,0,6.283);g.fill();g.strokeStyle='#1e140c';g.lineWidth=1.2;
-  g.fillStyle=lin(g,-5,0,5,0,['#8a6440','#5a3a1e','#3a2210']);g.fillRect(-5,-70,10,72);g.strokeRect(-5,-70,10,72);
-  for(const y of[-24,-46]){g.fillStyle='#4a2c16';g.fillRect(-7,y-8,14,14);g.strokeRect(-7,y-8,14,14);g.fillStyle='#c83a2a';g.fillRect(-4,y-5,3,3);g.fillRect(1,y-5,3,3);g.fillStyle='#e8e0cc';g.fillRect(-4,y+1,8,2)}
-  g.fillStyle='#e8e0cc';g.beginPath();g.ellipse(0,-76,7,6,0,0,6.283);g.fill();g.stroke();g.fillStyle='#1e140c';g.beginPath();g.arc(-2.4,-76,1.6,0,6.283);g.arc(2.4,-76,1.6,0,6.283);g.fill();
-  for(const s of[-1,1]){g.fillStyle='#d8ccb0';g.beginPath();g.moveTo(s*5,-80);g.quadraticCurveTo(s*14,-84,s*15,-94);g.quadraticCurveTo(s*10,-86,s*3,-84);g.closePath();g.fill();g.stroke()}
-  g.strokeStyle='#8a2a20';g.lineWidth=1.5;g.beginPath();g.moveTo(5,-60);g.quadraticCurveTo(12,-56,9,-48);g.stroke();g.fillStyle='#c8a050';g.beginPath();g.moveTo(9,-48);g.lineTo(6,-42);g.lineTo(12,-42);g.fill()});
+/* orc camp hide tent (original): pole frame poking through a smoke-blackened top, overlapping stitched hide panels lit from the upper left,
+   an opened door flap with dark interior, stones pinning the hem and an earthy contact ring. No black outlines, so it sits in the ground instead of on it */
+function mkTent(seed){return spr(118,112,59,90,g=>{const r=rng(seed),W2=38,Hh=62;g.lineJoin='round';g.lineCap='round';
+  // ground: trampled earth ring + soft contact shadow
+  g.fillStyle=rad(g,4,2,0,52,['rgba(38,26,14,.42)','rgba(38,26,14,.18)','rgba(38,26,14,0)']);g.save();g.scale(1,.42);g.beginPath();g.arc(4,4,52,0,6.283);g.restore();g.fill();
+  g.fillStyle=rad(g,6,1,0,40,['rgba(0,0,0,.45)','rgba(0,0,0,0)']);g.save();g.scale(1,.38);g.beginPath();g.arc(6,2,40,0,6.283);g.restore();g.fill();
+  // poles behind
+  const pole=(x0,y0,x1,y1,w)=>{g.strokeStyle='#2a1c10';g.lineWidth=w+1.2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle='#6e5034';g.lineWidth=w;g.stroke();g.strokeStyle='rgba(220,190,140,.35)';g.lineWidth=w*.35;g.beginPath();g.moveTo(x0-.6,y0);g.lineTo(x1-.6,y1);g.stroke()};
+  pole(-3,-Hh+6,-15,-Hh-16,2.6);pole(2,-Hh+6,12,-Hh-18,2.6);pole(0,-Hh+4,-1,-Hh-21,2.4);pole(1,-Hh+6,5,-Hh-13,2);
+  // cone silhouette with slight sag between poles
+  const cone=()=>{g.beginPath();g.moveTo(-W2,0);g.bezierCurveTo(-W2+2,-20,-12,-46,-3,-Hh);g.lineTo(3,-Hh);g.bezierCurveTo(12,-46,W2-2,-20,W2,0);g.bezierCurveTo(16,8,-16,8,-W2,0);g.closePath()};
+  cone();g.fillStyle=lin(g,-W2,0,W2,0,['#a88458','#8c6a44','#6a4e30','#3e2c1a']);g.fill();
+  g.save();cone();g.clip();
+  // stitched hide panels, each with its own tone and a soft inner gradient
+  for(let k=0;k<14;k++){const x=(r()-.5)*68,y=-6-r()*50,w=9+r()*11,h=8+r()*9,a=(r()-.5)*.5,tone=r();g.save();g.translate(x,y);g.rotate(a);
+    const L=46+tone*16-(x+38)/76*14;g.fillStyle=lin(g,-w,-h,w,h,[`hsl(${28+tone*8},${30+tone*10}%,${L+4}%)`,`hsl(${26+tone*6},${28+tone*8}%,${L-5}%)`]);
+    g.beginPath();g.moveTo(-w,-h*.8);g.quadraticCurveTo(0,-h*1.05,w,-h*.75);g.quadraticCurveTo(w*1.05,0,w*.9,h*.8);g.quadraticCurveTo(0,h*1.02,-w*.95,h*.75);g.quadraticCurveTo(-w*1.08,0,-w,-h*.8);g.fill();
+    g.strokeStyle='rgba(40,24,12,.5)';g.lineWidth=.7;g.stroke();g.strokeStyle='rgba(225,200,150,.45)';g.lineWidth=.6;g.setLineDash([1.2,1.8]);g.beginPath();g.moveTo(-w+1.5,-h*.8+1.5);g.quadraticCurveTo(0,-h+1.5,w-1.5,-h*.75+1.5);g.stroke();g.setLineDash([]);g.restore()}
+  // leather grain
+  for(let k=0;k<90;k++){const x=(r()-.5)*72,y=-r()*60;g.fillStyle=r()<.5?'rgba(40,24,10,.16)':'rgba(240,210,160,.1)';g.fillRect(x,y,1+r()*2,.6)}
+  // seams following the poles, form shading (lit upper left, shade right and at the hem), sooty top
+  g.strokeStyle='rgba(36,22,10,.45)';g.lineWidth=1;for(const x of[-26,-10,8,24]){g.beginPath();g.moveTo(x*.08,-Hh+2);g.quadraticCurveTo(x*.75,-30,x*1.25,4);g.stroke()}
+  g.fillStyle=lin(g,-W2,0,W2,0,['rgba(255,230,180,.16)','rgba(255,230,180,0)','rgba(10,6,2,0)','rgba(10,6,2,.42)']);g.fillRect(-W2-2,-Hh-2,W2*2+4,Hh+12);
+  g.fillStyle=lin(g,0,-Hh,0,-Hh+26,['rgba(20,14,8,.75)','rgba(20,14,8,0)']);g.fillRect(-W2,-Hh-2,W2*2,30);
+  g.fillStyle=lin(g,0,-10,0,6,['rgba(20,12,6,0)','rgba(20,12,6,.45)']);g.fillRect(-W2-2,-12,W2*2+4,20);
+  // painted clan band, faded
+  g.strokeStyle='rgba(126,36,24,.55)';g.lineWidth=2.4;g.beginPath();g.moveTo(-31,-16);g.quadraticCurveTo(0,-8,31,-16);g.stroke();g.strokeStyle='rgba(126,36,24,.35)';g.lineWidth=1.2;for(let k=0;k<7;k++){const x=-24+k*8;g.beginPath();g.moveTo(x,-12-(k%2)*2);g.lineTo(x+3,-17-(k%2)*2);g.stroke()}
+  g.restore();
+  // doorway: dark interior with a hint of firelight, the flap folded back and tied
+  g.fillStyle=lin(g,0,-26,0,4,['#120a06','#1e120a']);g.beginPath();g.moveTo(-10,4);g.bezierCurveTo(-10,-14,-4,-26,1,-27);g.bezierCurveTo(6,-26,10,-14,10,5);g.closePath();g.fill();
+  g.fillStyle=rad(g,1,0,0,9,['rgba(255,140,60,.28)','rgba(255,140,60,0)']);g.fillRect(-9,-12,20,16);
+  g.fillStyle=lin(g,6,-24,16,2,['#9a7a52','#5e4428']);g.beginPath();g.moveTo(1,-27);g.bezierCurveTo(9,-24,15,-10,17,5);g.lineTo(10,5);g.bezierCurveTo(10,-10,6,-20,1,-27);g.closePath();g.fill();
+  g.strokeStyle='rgba(40,24,12,.55)';g.lineWidth=.8;g.stroke();g.strokeStyle='#c8a870';g.lineWidth=1.3;g.beginPath();g.moveTo(10,-12);g.lineTo(16,-11);g.stroke();
+  // small bleached skull hung beside the door, bone charms on a thong
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(-15,-21,4.2,3.4,0,0,6.283);g.fill();g.fillStyle=rad(g,-17,-24,0,5,['#efe6d2','#cbbd9c','#8e8064']);g.beginPath();g.ellipse(-16,-23,4,3.6,0,0,6.283);g.fill();
+  g.fillStyle='#2a1c12';g.beginPath();g.ellipse(-17.5,-23,1,.9,0,0,6.283);g.ellipse(-14.5,-23,1,.9,0,0,6.283);g.fill();g.fillStyle='#d8ccb0';g.fillRect(-17.4,-20.2,2.8,1.2);
+  g.strokeStyle='#4a3420';g.lineWidth=.6;g.beginPath();g.moveTo(-16,-27);g.lineTo(-16,-31);g.stroke();
+  // hem stones and a few pegs
+  for(let k=0;k<9;k++){const a=Math.PI*(.04+k*.115),x=-Math.cos(a)*W2*.98,y=Math.sin(a)*6-1;if(Math.abs(x)<12)continue;const rr=2.2+r()*1.8;
+    g.fillStyle=rad(g,x-rr*.4,y-rr*.4,0,rr*1.3,['#a29a8c','#6c665c','#3c3832']);g.beginPath();g.ellipse(x,y,rr,rr*.72,0,0,6.283);g.fill()}
+  for(const x of[-W2-3,W2+2]){g.strokeStyle='#5a4028';g.lineWidth=1.6;g.beginPath();g.moveTo(x,2);g.lineTo(x+(x<0?-2:2),-3);g.stroke();g.strokeStyle='rgba(200,170,120,.6)';g.lineWidth=.7;g.beginPath();g.moveTo(x+(x<0?1:-1),-6);g.lineTo(x+(x<0?-2:2),-3);g.stroke()}})}
+const TENTS=[mkTent(77),mkTent(131),mkTent(907)],TENT=TENTS[0];
+/* orc totem (original): one weathered log carved in relief with two stacked faces, leather bindings, a horned beast skull on top,
+   a faded red rag and a cairn of stones at the foot. Shaded like the tents, no outline */
+const TOTEM=spr(56,112,28,100,g=>{const r=rng(311);g.lineCap='round';g.lineJoin='round';
+  g.fillStyle=rad(g,4,2,0,22,['rgba(0,0,0,.45)','rgba(0,0,0,0)']);g.save();g.scale(1,.4);g.beginPath();g.arc(4,4,22,0,6.283);g.restore();g.fill();
+  const lg=()=>{g.beginPath();g.moveTo(-6.5,1);g.bezierCurveTo(-7,-30,-6,-56,-5.5,-74);g.lineTo(5.5,-74);g.bezierCurveTo(6,-56,7,-30,6.5,1);g.closePath()};
+  lg();g.fillStyle=lin(g,-7,0,7,0,['#8e7050','#6a5034','#4a3620','#2a1e12']);g.fill();g.save();lg();g.clip();
+  for(let k=0;k<16;k++){const x=-6+r()*12;g.strokeStyle=r()<.5?'rgba(30,18,8,.35)':'rgba(220,190,140,.18)';g.lineWidth=.6;g.beginPath();g.moveTo(x,-74);g.bezierCurveTo(x+(r()-.5)*2,-50,x+(r()-.5)*2,-24,x+(r()-.5)*1.5,1);g.stroke()}
+  // two carved faces: brow shelf, sunken eyes, flat nose, tusked mouth, all in relief light/shade
+  for(const[y,sc]of[[-22,1],[-48,.92]]){g.save();g.translate(0,y);g.scale(sc,sc);
+    g.fillStyle='rgba(16,10,4,.85)';g.beginPath();g.ellipse(-2.6,-3,2.3,1.6,0,0,6.283);g.ellipse(2.6,-3,2.3,1.6,0,0,6.283);g.fill();
+    g.fillStyle='rgba(150,40,24,.75)';g.beginPath();g.arc(-2.4,-2.8,.8,0,6.283);g.arc(2.8,-2.8,.8,0,6.283);g.fill();
+    g.fillStyle='rgba(235,205,160,.35)';g.fillRect(-6,-6.4,12,1.4);g.fillStyle='rgba(20,12,6,.45)';g.fillRect(-6,-5,12,.8);
+    g.fillStyle='rgba(20,12,6,.5)';g.beginPath();g.moveTo(-1,-1.5);g.lineTo(1.4,-1.5);g.lineTo(1.6,1.5);g.lineTo(-1.2,1.5);g.closePath();g.fill();g.fillStyle='rgba(235,205,160,.3)';g.fillRect(-1,-1.5,.8,3);
+    g.fillStyle='rgba(14,8,4,.75)';g.beginPath();g.ellipse(.2,5,4.4,1.6,0,0,6.283);g.fill();g.fillStyle='#d6c8a8';g.beginPath();g.moveTo(-3,5);g.lineTo(-2.4,1.6);g.lineTo(-1.6,5);g.moveTo(2,5);g.lineTo(2.8,1.6);g.lineTo(3.4,5);g.fill();g.restore()}
+  g.fillStyle=lin(g,-7,0,7,0,['rgba(255,230,180,.14)','rgba(0,0,0,0)','rgba(0,0,0,.35)']);g.fillRect(-8,-76,16,78);g.restore();
+  // leather bindings
+  for(const y of[-35,-62]){g.fillStyle=lin(g,0,y-2,0,y+2,['#a88a5c','#6a5032']);g.beginPath();g.moveTo(-6.6,y-1.6);g.quadraticCurveTo(0,y+.4,6.6,y-1.6);g.lineTo(6.6,y+1.6);g.quadraticCurveTo(0,y+3.4,-6.6,y+1.6);g.closePath();g.fill()}
+  // rag
+  g.fillStyle=lin(g,6,-62,14,-44,['#8c2c1e','#5a1a12']);g.beginPath();g.moveTo(6,-62);g.quadraticCurveTo(14,-56,12,-44);g.lineTo(10,-47);g.lineTo(8.5,-43);g.quadraticCurveTo(8,-52,6,-58);g.closePath();g.fill();
+  // horned beast skull on the top
+  g.save();g.translate(0,-79);
+  for(const s2 of[-1,1]){g.fillStyle=lin(g,s2*4,0,s2*17,-12,['#d8ccb0','#b0a284','#6e6250']);g.beginPath();g.moveTo(s2*4,-2);g.bezierCurveTo(s2*12,-3,s2*17,-8,s2*16,-16);g.bezierCurveTo(s2*14,-10,s2*9,-6,s2*3.5,-5);g.closePath();g.fill();
+    g.strokeStyle='rgba(60,50,36,.4)';g.lineWidth=.5;for(let k=1;k<4;k++){g.beginPath();g.moveTo(s2*(5+k*3),-2.6-k*1.2);g.lineTo(s2*(5+k*3),-5-k*1.6);g.stroke()}}
+  g.fillStyle=rad(g,-2,-3,0,9,['#f2eadc','#d0c4a6','#8c806a']);g.beginPath();g.moveTo(-5.5,-5);g.quadraticCurveTo(0,-8,5.5,-5);g.quadraticCurveTo(6,1,3,6);g.quadraticCurveTo(0,8.5,-3,6);g.quadraticCurveTo(-6,1,-5.5,-5);g.fill();
+  g.fillStyle='#1e140c';g.beginPath();g.ellipse(-2.4,-1.5,1.5,1.3,.3,0,6.283);g.ellipse(2.4,-1.5,1.5,1.3,-.3,0,6.283);g.fill();g.fillStyle='rgba(30,20,12,.7)';g.beginPath();g.ellipse(-.8,4,.6,1,0,0,6.283);g.ellipse(.8,4,.6,1,0,0,6.283);g.fill();
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.moveTo(5.5,-5);g.quadraticCurveTo(6,1,3,6);g.lineTo(1.5,5);g.quadraticCurveTo(4,0,3.5,-5.6);g.closePath();g.fill();g.restore();
+  // cairn
+  for(const[x,y,rr]of[[-8,0,3.6],[7,1,3.2],[-3,2,3],[3,-1,2.6],[-6,-3,2.4],[9,-2,2.2]]){g.fillStyle=rad(g,x-rr*.4,y-rr*.4,0,rr*1.3,['#a49c8e','#6a645a','#38342e']);g.beginPath();g.ellipse(x,y,rr,rr*.74,0,0,6.283);g.fill()}});
 function deadTree(seed){return spr(100,124,50,116,g=>{const r=rng(seed);g.lineCap='round';g.lineJoin='round';
   g.fillStyle=lin(g,-7,0,7,0,['#5a5260','#3a3440','#1e1a24']);g.beginPath();g.moveTo(-11,1);g.quadraticCurveTo(-4,-4,-5,-30);g.quadraticCurveTo(-7,-48,-2,-62);g.lineTo(3,-62);g.quadraticCurveTo(0,-46,5,-30);g.quadraticCurveTo(5,-4,12,1);g.closePath();g.fill();g.strokeStyle='#100c14';g.lineWidth=1;g.stroke();
   const br=(x,y,a,len,w,d)=>{const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;g.strokeStyle='#100c14';g.lineWidth=w+1.6;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+x2)/2+(r()-.5)*8,(y+y2)/2+(r()-.5)*6,x2,y2);g.stroke();g.strokeStyle=d>1?'#4a4452':'#3a3440';g.lineWidth=w;g.stroke();
@@ -9649,7 +9705,7 @@ function drawObj(o,i,j,X,Y,a){
   else if(o==14){ctx.lineCap='round';for(let k=0;k<6;k++){const bx=X+(hash(i+k,j+2)-.5)*26,by=Y+(hash(i+2,j+k)-.5)*10,hgt=16+hash(i*2+k,j)*12,sw=Math.sin(time*1.6+i+k)*2;
       ctx.strokeStyle=k%2?'#6f8f3c':'#88a84a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx,by-hgt*.6,bx+sw,by-hgt);ctx.stroke();
       if(k%2==0){ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+sw*.8,by-hgt+2);ctx.lineTo(bx+sw*.9,by-hgt+7);ctx.stroke()}}ctx.lineCap='butt'}
-  else if(o==18)ctx.drawImage(TENT.c,X-TENT.ax,Y-TENT.ay,TENT.w,TENT.h);
+  else if(o==18){const T2=TENTS[(hash(i+5,j+3)*3)|0];ctx.drawImage(T2.c,X-T2.ax,Y-T2.ay,T2.w,T2.h)}
   else if(o==19){ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
   else if(o==20){const s=DTREES[Math.floor(h*3)],sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}
   else if(o==22){/* saguaro cactus: ribbed trunk with one or two raised arms, pale spines, a pink bloom on some */
@@ -10272,7 +10328,7 @@ addEventListener('error',e=>showErr((e.message||'error')+(e.lineno?' @'+e.lineno
 cv.addEventListener('contextlost',()=>showErr('canvas context lost'));
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 237 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 238 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

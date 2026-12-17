@@ -13,7 +13,8 @@
 | harbor.mp3 | 바람항 (나루 마을, 선착장) | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
 | ember.mp3 | 잿불 마을 | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |
 | meadow.mp3 | 이끼 들판 | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
-| field.mp3 | 솔빛 들녘, 용기의 평원, 무너진 감시탑 | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
+| plains.mp3 | 솔빛 들녘 (북쪽·서쪽·남쪽) | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
+| field.mp3 | 용기의 평원, 무너진 감시탑 | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
 | forest.mp3 | 거미 숲, 가시덤불 숲, 지하던전 입구 | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
 | wolf.mp3 | 늑대 고원, 달빛 늑대인간 언덕, 은빛 달의 제단 | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
 | orc.mp3 | 오크 벌판, 오크 야영지 | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
@@ -44,6 +45,7 @@
 | hit_spirit1-3 | 망령·밴시·정령 |
 | hit_crit | 치명타 때 위에 덧입히는 소리 |
 | die_big1-2, die_beast1-2, die_small1-2, die_boar, die_undead1-2 | 비명 뒤에 몸이 땅에 쓰러지는 쿵 |
+| die_cute1-2 | 독포자 버섯꼬마 (귀여운 비명 + 포자 뿅 + 작은 통통 + 반짝임, cute_04/cute_09 사용) |
 | die_bone, die_stone, die_metal, die_insect, die_slime | 무너지고 부서지는 소리 |
 
 망령·정령의 사망음과 그 밖의 효과음(물약, 레벨업, 버튼 등)은 지금처럼 게임 코드에서 합성합니다.

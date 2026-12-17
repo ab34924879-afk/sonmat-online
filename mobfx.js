@@ -356,6 +356,43 @@ function zombie(H,TH,TX,K2){const sk=H.o.sk,p=H.head;if(!sk.userData.mfxTone){sk
   strips(K2,T,K2.rag(0x4a4238),6,.17,.13,.26,.14,.26,3);strips(K2,T,K2.rag(0x4a4238),5,.17,-.12,.24,.12,.24,4)}
 const MODELS={zombie,zombie2:zombie};for(const k in ORC)MODELS[k]=(H,TH,TX,K2)=>{orcHead(H,TH,TX,K2,ORC[k]);orcGear(H,TH,TX,K2,ORC[k])};
 
+const tone=(m,c,k,d)=>{if(m&&!m.userData.mfxTone){m.userData.mfxTone=1;m.color.lerp(new (window.THREE.Color)(c),k).multiplyScalar(d)}};
+/* a ridge of vertebrae and hooked spurs down the back: reads as a hunched, bony outline even at a few dozen pixels */
+function spine(K2,p,m,n,y0,y1,z,r,spur){for(let k=0;k<n;k++){const t=k/(n-1),y=y0+(y1-y0)*t;K2.ball(p,m,r*(1-.25*t),r*.8,r*.9,0,y,z-.01*Math.sin(t*3));if(spur)K2.horn(p,spur,r*.55,r*3.2*(1-.3*Math.abs(t-.4)),0,y+r*.4,z-r*1.4,-1.1-t*.3,0,0)}}
+function ghoul(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x52606a,.35,.82);const T=H.torso,B=K2.bone(),hr=K2.mat('ghair',0x16120f,{roughness:.9});
+  spine(K2,T,B,6,.12,.5,-.11,.03,K2.mat('gspur',0x2a2420,{roughness:.4}));
+  /* long lank hair falling over the back and face */
+  for(let k=0;k<11;k++){const a=(k/10-.5)*2.6;K2.horn(H.head,hr,.012,.2+(k%3)*.06,Math.sin(a)*.08,.12,-.02+Math.cos(a)*.05-.06,Math.PI-.25+Math.cos(a)*.15,0,Math.sin(a)*.35)}
+  /* grave-rags and a rusted shackle with a broken chain */
+  strips(K2,H.hips,K2.rag(0x2e2a26),5,.02,.11,.2,.22,.22,5);strips(K2,H.hips,K2.rag(0x2e2a26),4,.02,-.1,.18,.2,.2,6);
+  const I=K2.iron();if(H.elR){const c=K2.add(H.elR,new TH.TorusGeometry(.05,.012,6,16),I,0,-.2,0);c.rotation.x=Math.PI/2;for(let k=0;k<3;k++){const l=K2.add(H.elR,new TH.TorusGeometry(.016,.005,5,10),I,0,-.24-k*.028,.02);l.rotation.y=k%2?Math.PI/2:0}}}
+function skel(H,TH,TX,K2){const B=H.o.bm||H.o.sk;tone(H.o.bm,0x6a5a40,.55,.72);tone(H.o.sk,0x6a5a40,.55,.72);H.head.traverse(c=>{if(c.isMesh&&c.material.map===TX.bone)tone(c.material,0x6a5a40,.55,.72)});const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3}),p=H.head;
+  /* dented open helm with a nose guard and a rusted crest */
+  const dome=K2.add(p,new TH.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.52),I,0,.14,-.005,.118,.12,.128);
+  K2.add(p,new TH.TorusGeometry(.122,.012,6,24),rust,0,.145,-.005).rotation.x=Math.PI/2;K2.slab(p,I,.016,.08,.012,0,.12,.122);
+  for(let k=0;k<5;k++)K2.slab(p,rust,.01,.05+(k%2)*.02,.04,0,.27-Math.abs(k-2)*.012,.06-k*.045,0,0,0);
+  /* a long tattered mantle hanging from the shoulders, belt of rusted chain */
+  const cl=K2.rag(0x2a2226);strips(K2,H.torso,cl,7,.5,-.09,.32,.6,.34,7);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,cl,.07,.035,.07,0,.03,-.01);
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2;const l=K2.add(H.hips,new TH.TorusGeometry(.018,.005,5,10),rust,Math.sin(a)*.11,.03,Math.cos(a)*.08);l.rotation.y=a+(k%2)*Math.PI/2}}
+function goblin(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x5a5a2a,.4,.8);const L=K2.leather(),B=K2.bone(),p=H.head,T=H.torso;
+  /* patched leather skullcap with a bent spike, ears poking out */
+  K2.add(p,new TH.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI*.5),L,0,.15,-.01,.125,.1,.12);K2.horn(p,K2.iron(),.016,.1,0,.27,-.02,-.2,0,0);
+  /* scrap pauldron on one shoulder, satchel, bone charms, foot wraps */
+  if(H.shL){const sp=K2.add(H.shL,new TH.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.5),K2.iron(),0,.03,0,.085,.06,.085);sp.rotation.z=.3;K2.horn(H.shL,B,.012,.07,.03,.09,0,0,0,-.5)}
+  const bag=K2.ball(H.hips,L,.05,.06,.035,-.12,-.02,.03);K2.slab(T,L,.02,.5,.008,0,.3,.11,0,0,.75);
+  for(let k=0;k<4;k++)K2.horn(T,B,.008,.04,(k-1.5)*.03,.44,.1,Math.PI,0,0);
+  for(const f of[H.ftL,H.ftR])if(f)K2.add(f,new TH.CylinderGeometry(.05,.05,.04,10),K2.rag(0x5a4a34),0,.01,.02)}
+function lizard(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x3a4a2a,.35,.82);if(H.o.tm)tone(H.o.tm,0x3a4a2a,.35,.82);const fin=K2.mat('lfin',0xa02a18,{roughness:.55,side:TH.DoubleSide}),T=H.torso,L=K2.leather(),B=K2.bone();
+  /* a crimson sail of spines from crown to tail tip */
+  for(let k=0;k<6;k++){const y=.55-k*.08;K2.horn(T,fin,.03,.16+.06*Math.sin(k/5*Math.PI),0,y,-.12-.01*k,-.7,0,0,.4)}
+  for(let k=0;k<3;k++)K2.horn(H.head,fin,.02,.12-k*.02,0,.22-k*.03,-.04-k*.05,-.9,0,0,.4);
+  if(H.tail)H.tail.forEach((q,i)=>K2.horn(q,fin,.016*(1-i/8),.08*(1-i/7),0,.05*(1-i/8),-.05,-1.2,0,0,.4));
+  /* crossed baldric with tooth charms, bone-and-feather headband */
+  for(const s of[-1,1]){const b=K2.slab(T,L,.035,.55,.012,0,.3,s*.14,0,0,s*.6)}
+  for(let k=0;k<5;k++)K2.horn(T,B,.009,.045,(k-2)*.035,.42-Math.abs(k-2)*.02,.15,Math.PI,0,0);
+  K2.add(H.head,new TH.TorusGeometry(.1,.01,6,20),L,0,.17,0).rotation.x=Math.PI/2+.15;for(const s of[-1,1])K2.horn(H.head,K2.mat('feath'+s,s>0?0xb08a40:0x2a3a4a,{roughness:.8}),.015,.16,s*.08,.25,-.05,-.4,0,s*.5,.4)}
+Object.assign(MODELS,{ghoul,ghoul2:ghoul,skel,skel2:skel,goblin,lizard});
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 function post(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);

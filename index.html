@@ -535,7 +535,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 263</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b263</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 264</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b264</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -587,7 +587,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
     <dl class="keys">
       <dt>WASD / 방향키</dt><dd>이동 (땅을 누르고 있으면 커서 쪽으로 계속 이동)</dd>
       <dt>Space / J</dt><dd>공격 (3연속 베기, 누르고 있으면 계속 공격)</dd>
-      <dt>몬스터 클릭</dt><dd>다가가서 쓰러질 때까지 계속 공격 (이동하면 멈춤)</dd>
+      <dt>몬스터 클릭</dt><dd>타겟 선택만 해요 (마법·스킬은 이 타겟에게)</dd><dt>몬스터 더블클릭</dt><dd>다가가서 쓰러질 때까지 계속 공격 (이동하면 멈춤)</dd>
       <dt>Q</dt><dd>스킬: 일격필살 · 연속 사격 · 화염구</dd>
       <dt>1~0 / F1~F12 / E R T</dt><dd>단축키 (가방·스킬창에서 끌어다 등록)</dd>
       <dt>K</dt><dd>스킬창</dd>
@@ -7080,6 +7080,8 @@ function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=pr
   if(hitM){if(q.k=='fire'){SND.play('boom');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
   else if(q.t>q.life)proj.splice(i,1)}}
 const EBMP=3,SPRG=7;
+/* every mage spell reaches as far as 화염구 (7 tiles) and goes off where the mage stands or walks: a running chase is dropped, out of reach it walks only to spell range */
+function spellPick(){const m=pickSk(SPRG);if(m&&mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}return m}
 function doSpin(free){
   if(!started||P.dead||P.voy)return;
   if(P.skCd>0&&!free)return;const cdS=P.skCd;
@@ -7683,6 +7685,7 @@ addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!s
 addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;midPick(e);midHeld=true;midT=0},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
 function mobAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=26;for(const m of mobs){if(m.dead)continue;const[X,Y]=iso(m.x,m.y);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.4));if(d<bd){bd=d;b=m}}return b}
+let lastMC=null;
 cv.addEventListener('pointerdown',e=>{
   if(!started||P.dead||e.button>0)return;
   const npc=npcAt(e.offsetX,e.offsetY);
@@ -7690,6 +7693,7 @@ cv.addEventListener('pointerdown',e=>{
   P.talk=null;
   const m=mobAt(e.offsetX,e.offsetY);
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
+  if(m&&e.pointerType=='mouse'&&!(e.ctrlKey||e.shiftKey)){/* PC: one click selects, a double click on the same monster walks in and attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<420;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');return}}
   if(m&&e.pointerType!='mouse'){/* touch: tapping a monster only selects it (attack with the attack button) */if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');return}
   if(m){mobHold=m;try{cv.setPointerCapture(e.pointerId)}catch(_){}target=m;if(dist(P,m)<=rangeP()){faceTo(m);doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}
   else{mobHold=null;const w=toWorld(e.offsetX,e.offsetY);P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
@@ -7711,7 +7715,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 263`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 264`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -8573,8 +8577,8 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
         ctx.strokeStyle=`rgba(120,190,255,${.45*al})`;ctx.lineWidth=2.4;ctx.stroke();ctx.strokeStyle=`rgba(240,250,255,${.9*al})`;ctx.lineWidth=.9;ctx.stroke()}
       ctx.restore()}
     else if(f.k=='storm'){const fade=Math.min(1,f.t/.15)*Math.min(1,(f.life-f.t)/.3),rr=f.R*HW*1.42;lights.push([X,Y,rr*1.2,'110,160,255',.1*fade]);
-      ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);glow(0,0,rr*1.1,'70,120,255',.16*fade);ctx.strokeStyle=`rgba(150,205,255,${.85*fade})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();
-        ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,rr*.88,0,6.283);ctx.stroke();ctx.rotate(-time*1.6);ctx.fillStyle=`rgba(220,240,255,${.9*fade})`;for(let k=0;k<12;k++){ctx.rotate(.5236);ctx.beginPath();ctx.moveTo(rr*.9,0);ctx.lineTo(rr*.97,-2.5);ctx.lineTo(rr*1.04,0);ctx.lineTo(rr*.97,2.5);ctx.fill()}
+      ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);glow(0,0,rr*1.1,'70,120,255',.16*fade);if(!f.nc){ctx.strokeStyle=`rgba(150,205,255,${.85*fade})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();
+        ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,rr*.88,0,6.283);ctx.stroke();ctx.rotate(-time*1.6);ctx.fillStyle=`rgba(220,240,255,${.9*fade})`;for(let k=0;k<12;k++){ctx.rotate(.5236);ctx.beginPath();ctx.moveTo(rr*.9,0);ctx.lineTo(rr*.97,-2.5);ctx.lineTo(rr*1.04,0);ctx.lineTo(rr*.97,2.5);ctx.fill()}}
         ctx.restore();
       ctx.globalCompositeOperation='source-over';const cy2=Y-250;ctx.save();ctx.translate(X,cy2);ctx.scale(1,.38);
         if(!f.cl){f.cl=[];for(let k=0;k<(LQ>=2?5:9);k++)f.cl.push([(R()-.5)*rr*1.7,(R()-.5)*rr*.9,rr*(.35+R()*.3)])}
@@ -8594,14 +8598,14 @@ function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){to
     setTimeout(()=>{for(const q of mobs)if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
 function doFArrow(free){if(!started||P.dead||P.voy)return;if(!knows('sk:farrow')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-  const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=18;if(!free)P.cds['sk:farrow']=4;P.shotT=.45;faceTo(m);setTarget(m);SND.play('fire');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,140,50',fp:1,s:.8});
   for(let k=0;k<3;k++)skfx.push({k:'farrow',x:P.x,y:P.y,m,t:-k*.14,life:.4,side:k-1,mult:.6,tr:[],life:.5})}
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-  const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');const cx=m.x,cy=m.y,RR=2.2;
-  skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.6,c:'140,200,255',fp:1});
+  skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
   for(let w=0;w<3;w++)setTimeout(()=>{if(!started)return;const nB=w==1?(LQ>=2?2:3):(LQ>=2?1:2);
       skfx.push({k:'tbolt',x:cx+(R()-.5)*.25,y:cy+(R()-.5)*.25,t:0,life:.6,big:1});for(let k=0;k<nB;k++){const a=R()*6.283,r=.7+R()*(RR-.8);skfx.push({k:'tbolt',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.08,life:.45})}
       skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.4,c:'130,200,255'});skfx.push({k:'crack',x:cx,y:cy,t:0,life:.6,a:R()*6.28,c:'120,190,255',c2:'225,245,255'});
@@ -8612,7 +8616,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
    each bolt strikes everything within ~0.9 tiles of where it lands, so monsters packed together take several hits */
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){float(P.x,P.y,'MP 부족','#7fb6ff');return}
-  const rg=rangeP()+1.2,m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');void 0;const cx=m.x,cy=m.y,RR=3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255'});
   const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
@@ -11301,7 +11305,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 263 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 264 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

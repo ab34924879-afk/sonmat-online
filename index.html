@@ -533,7 +533,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 253</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b253</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 254</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b254</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -6227,7 +6227,7 @@ const ISLE=(i,j)=>{const dx=(i-VC.x)/(j<VC.y-6?15.5:14.5),dy=(j-VC.y)/(j<VC.y?31
    so the way to the summit winds round the mountain; the crater sits on top */
 const FMC={x:204.5,y:61.5},MRB=[12.6,9.6,6.6],MGA=[Math.PI/2,Math.PI/2+2.45,Math.PI/2+4.9],MCR=3.7,dMC=(x,y)=>Math.hypot(x-FMC.x,y-FMC.y),
   mLv=(x,y)=>{const d=dMC(x,y);return d<MCR?4:d<MRB[2]?3:d<MRB[1]?2:d<MRB[0]?1:0},
-  mWall=(i,j)=>{const x=i+.5,y=j+.5,d=dMC(x,y),a=Math.atan2(y-FMC.y,x-FMC.x);for(let k=0;k<3;k++){if(Math.abs(d-MRB[k])<.62){let e=Math.abs(a-MGA[k]);e=Math.abs(((e+Math.PI)%(2*Math.PI))-Math.PI);if(e*MRB[k]>1.25)return true}}return false};
+  mWall=(i,j)=>{const x=i+.5,y=j+.5,d=dMC(x,y),a=Math.atan2(y-FMC.y,x-FMC.x);for(let k=0;k<3;k++){if(Math.abs(d-MRB[k])<.5){let e=Math.abs(a-MGA[k]);e=Math.abs(((e+Math.PI)%(2*Math.PI))-Math.PI);if(e*MRB[k]>2.2)return true}}return false};
 const ITR=[[200.2,83],[201.6,80],[203.4,77.6],[204.5,75.4]],dTR=(x,y)=>{let b=99;for(let k=0;k<ITR.length-1;k++){const[ax,ay]=ITR[k],[bx,by]=ITR[k+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));b=Math.min(b,Math.hypot(x-ax-vx*u,y-ay-vy*u))}return b};
 const DUN=new Uint8Array(N*N),ISL=new Uint8Array(N*N),SEA=new Uint8Array(N*N),RIVM=new Uint8Array(N*N),RFX=new Float32Array(N*N*2),PIERM=new Uint8Array(N*N);
 /* objects: 1 tree 2 rock 3 pillar 4 bonfire 5 bush 6 flowers 7 lantern 8 fence 9 building 10 building body
@@ -7243,7 +7243,7 @@ const SND=(()=>{
     verb=A.createConvolver();const L=A.sampleRate*2.2,ir=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}verb.buffer=ir;
     const vg=A.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(master);
     noiseBuf=A.createBuffer(1,A.sampleRate,A.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-    nextT=A.currentTime+.1;timer=setInterval(sched,90)}
+    nextT=A.currentTime+.1;timer=setInterval(sched,90);loadAudio()}
   const now=()=>A.currentTime;
   function env(g,t,v,a,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
   function tone(f,d,{type='sine',v=.3,a=.005,to=null,t=now(),bus=outBus||sfxBus,wet=0,lp=0,vib=0}={}){
@@ -7363,6 +7363,51 @@ const SND=(()=>{
     equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
     dead:()=>{[220,262,330].forEach(f=>tone(f,1.4,{type:'triangle',v:.1,to:f*.94,a:.05,wet:.6}))},
     cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))}};
+  /* ---------- recorded sound (CC0 files in audio/, sources in audio/CREDITS.md) ----------
+     music: one track per region, streamed through two <audio> elements that crossfade on a region change.
+     hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
+     local file) everything falls back to the synthesised sounds above. */
+  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon'};
+  const MUS={ok:false,el:null,g:null,name:null,tm:0};
+  const SB={};let sLoaded=false,hitN=0,hitT=0;
+  const HITK={small:'flesh',big:'flesh',beast:'flesh',boar:'flesh',undead:'flesh',stone:'hard',crystal:'hard',metal:'metal',metalbug:'metal',bone:'bone',slime:'slime',insect:'shell',spirit:'spirit'};
+  const DIEK={small:['small1','small2'],big:['big1','big2'],beast:['beast1','beast2'],boar:['boar'],undead:['undead1','undead2'],bone:['bone'],stone:['stone'],crystal:['stone'],metal:['metal'],metalbug:['metal'],insect:['insect'],slime:['slime']};
+  function loadAudio(){if(sLoaded||location.protocol=='file:')return;sLoaded=true;
+    const names=['hit_crit'];for(const k of['flesh','hard','metal','bone','slime','shell','spirit'])for(let i=1;i<=3;i++)names.push('hit_'+k+i);
+    for(const a of Object.values(DIEK))for(const n of a)names.push('die_'+n);
+    for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});
+    /* one music player, first started inside this tap so that phones let it play again on later region changes */
+    const el=new Audio();el.loop=true;el.preload='auto';
+    try{const src=A.createMediaElementSource(el),g=A.createGain();g.gain.value=0;src.connect(g);g.connect(musBus);MUS.el=el;MUS.g=g}catch(e){return}
+    /* a track that will not load hands the music back to the synthesised themes */
+    el.addEventListener('error',()=>{if(el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});
+    MUS.ok=true;bgmPick(want,true)}
+  /* region name (as shown in the corner tag) -> music track */
+  function areaTrack(z){let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}
+    if(/바람항/.test(n))return'harbor';if(/잿불/.test(n))return'ember';if(z=='village')return'town';if(/잿빛 바다/.test(n))return'sea';
+    if(z=='dark'||/던전 [12]층|탑 \d+층/.test(n))return'dungeon';if(z=='volcano'||/화염의 섬|분화구/.test(n))return'volcano';
+    if(/거미 숲|가시덤불|지하던전 입구/.test(n))return'forest';if(/늑대|달의 제단/.test(n))return'wolf';if(/오크/.test(n))return'orc';
+    if(/사막|오아시스/.test(n))return'desert';if(/골렘|용광로|거인/.test(n))return'giant';return'field'}
+  /* a region change fades the old track out (0.7 s), swaps the file and fades the new one in */
+  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=BGM[areaTrack(z)];if(!t||t==MUS.name)return;MUS.name=t;
+    const el=MUS.el,g=MUS.g.gain,ct=A.currentTime,swap=()=>{if(MUS.name!==t)return;el.src=AUD+'bgm/'+t+'.mp3';g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);g.linearRampToValueAtTime(1,A.currentTime+1.5);musRun(true)};
+    clearTimeout(MUS.tm);if(first||!el.getAttribute('src')){swap();return}
+    g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(0,ct+.7);MUS.tm=setTimeout(swap,750)}
+  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src'))return;if(on&&pref.bgm&&!halted){const p=el.play();p&&p.catch&&p.catch(()=>{})}else el.pause()}
+  function smp(n,{rate=1,v=1,d=0}={}){const b=SB[n];if(!b)return false;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(outBus||sfxBus);s.start(now()+d);return true}
+  const pick=(k,n)=>k+(1+Math.floor(Math.random()*n));
+  /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
+  function sHit(o){const vo=VO[o.type],kind=vo?vo[0]:o.slime?'slime':'small',hk=HITK[kind]||'flesh',n=pick('hit_'+hk,3);if(!SB[n])return false;
+    const t=now();if(t-hitT>.06){hitT=t;hitN=0}if(++hitN>3)return true;/* arrow rain: at most 3 hit samples in any 60 ms */
+    smp(n,{rate:rnd(.93,1.07)*(o.big?.86:1),v:o.big?1:.9});if(o.crit)smp('hit_crit',{rate:rnd(.97,1.03),v:.85});
+    if(o.w=='bow')noise(.03,{ft:'bandpass',f:5200,q:5,v:.07,t:t+.01});else if(o.w=='staff')tone(1320*rnd(.95,1.05),.18,{type:'triangle',to:2640,v:.035,wet:.6});
+    if(vo&&vo[2])noise(.18,{ft:'highpass',f:4500,v:.08,a:.02});return true}
+  /* a death: the cry and the body crashing to the ground are one sample; spirits keep their synthesised fade-out */
+  function sDie(o){const vo=VO[o.type],kind=vo?vo[0]:o.slime?'slime':o.big?'big':'small',L=DIEK[kind];if(!L)return false;
+    const n='die_'+L[Math.floor(Math.random()*L.length)];if(!SB[n])return false;
+    const t=now();if(t-dieT>.18){dieT=t;dieN=0}if(++dieN>3)return true;
+    smp(n,{rate:rnd(.95,1.04)*(o.big?.9:1),v:o.big?1:.85});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
+  {const h0=FX.hit,d0=FX.die;FX.hit=(o={})=>{if(!sHit(o))h0(o)};FX.die=(o={})=>{if(!sDie(o))d0(o)}}
   function play(n,o){if(!A||!pref.sfx||A.state!='running')return;let pn=null;
     if(o&&o.dx!=null&&A.createStereoPanner){const sx=(o.dx-o.dy),dd=Math.hypot(o.dx,o.dy);pn=A.createStereoPanner();pn.pan.value=Math.max(-.75,Math.min(.75,sx/9));const g=A.createGain();g.gain.value=1/(1+Math.max(0,dd-2)*.06);pn.connect(g);g.connect(sfxBus);outBus=pn;setTimeout(()=>{try{g.disconnect()}catch(e){}},4000)}
     try{FX[n]&&FX[n](o)}catch(e){}outBus=null}
@@ -7400,7 +7445,7 @@ const SND=(()=>{
       tone(mtof(m),dur,{type:'sawtooth',v:.05,a:.04,t,bus:B,wet:.5,vib:4,lp:dk?1500:1900});tone(mtof(m-12),dur,{type:'triangle',v:.035,a:.04,t,bus:B,wet:.4});
       if(cyc%2==1){const ct=bar.slice(1).map(x=>x+12*Math.round((m-4-x)/12));const hm=ct.filter(x=>x<m).sort((a,b)=>b-a)[0];if(hm)tone(mtof(hm),dur,{type:'sawtooth',v:.03,a:.04,t,bus:B,wet:.5,lp:1500})}}}
   let mel=4,ls=0;
-  function sched(){if(!A||A.state!='running')return;if(nextT<A.currentTime-.5)nextT=A.currentTime+.05;
+  function sched(){if(!A||A.state!='running'||MUS.ok)return;if(nextT<A.currentTime-.5)nextT=A.currentTime+.05;
     while(nextT<A.currentTime+.25){
       if(step%8==0&&track!=want){track=want;ls=0}
       const T=TR[track||want],e=60/T.bpm/2;if(T.epic){if(pref.bgm)epicStep(T,nextT,e,ls);ls++;nextT+=e;step++;continue}ls++;{const bar=T.bars[Math.floor(step/8)%4],s8=step%8,t=nextT;
@@ -7418,14 +7463,14 @@ const SND=(()=>{
         if(T.drum){if(s8==0||s8==4)tone(80,.16,{to:45,v:.2,t,bus:musBus});if(s8==2||s8==6)noise(.08,{ft:'bandpass',f:1800,q:.8,v:.05,t,bus:musBus});if(s8%2==1)noise(.025,{ft:'highpass',f:7500,v:.03,t,bus:musBus})}
         else if(s8==0||s8==4)noise(.02,{ft:'highpass',f:8000,v:.015,t,bus:musBus})}
       nextT+=e;step++}}}
-  function setZone(z){want=z}
+  function setZone(z){want=z;bgmPick(z)}
   function save(){try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}}
-  function setBgm(on){pref.bgm=on;save();if(musBus)musBus.gain.setTargetAtTime(on?.5:0,A.currentTime,.2)}
+  function setBgm(on){pref.bgm=on;save();if(musBus)musBus.gain.setTargetAtTime(on?.5:0,A.currentTime,.2);musRun(on)}
   function setSfx(on){pref.sfx=on;save();if(sfxBus)sfxBus.gain.setTargetAtTime(on?.9:0,A.currentTime,.05)}
   let halted=false;
-  function halt(){halted=true;try{if(timer){clearInterval(timer);timer=null}}catch(e){}try{if(master)master.gain.setValueAtTime(0,A.currentTime)}catch(e){}try{if(A)A.close()}catch(e){}}
-  function pause(){try{if(A&&A.state=='running')A.suspend()}catch(e){}}
-  function wake(){try{if(A&&!halted&&A.state!='running'&&A.state!='closed')A.resume()}catch(e){}}
+  function halt(){halted=true;try{musRun(false)}catch(e){}try{if(timer){clearInterval(timer);timer=null}}catch(e){}try{if(master)master.gain.setValueAtTime(0,A.currentTime)}catch(e){}try{if(A)A.close()}catch(e){}}
+  function pause(){try{musRun(false);if(A&&A.state=='running')A.suspend()}catch(e){}}
+  function wake(){try{if(A&&!halted&&A.state!='running'&&A.state!='closed')A.resume();musRun(true)}catch(e){}}
   return{init,play,setZone,setBgm,setSfx,pref,halt,pause,wake,get ctx(){return A}}})();
 let gfxLock=false;{const g=localStorage.getItem('af-gfx');if(g!=null){LQ=+g;gfxLock=true;resize()}}
 function gfxUI(){const b=$('gfxBtn');if(b)b.textContent='화질 '+['높음','보통','낮음'][LQ]}
@@ -7533,7 +7578,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 253`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 254`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -10818,7 +10863,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 253 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 254 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

@@ -18,3 +18,12 @@ Copied from the CC0 mirror github.com/zuujis-cc0/polyhaven-textures-stone; each 
 | gd_forest.jpg | Forrest Ground 01 (diffuse, 1k) | Poly Haven (polyhaven.com/a/forrest_ground_01) | CC0 1.0 |
 
 Copied from the CC0 mirrors github.com/zuujis-cc0/ambientcg-materials-grass and polyhaven-textures-ground-and-terrain(-2); each file's SHA-256 was checked against the mirror's MANIFEST.tsv. Resized to 512 px JPG; projected onto the iso ground and colour graded at runtime.
+
+## 서리 왕국 (b261)
+| file | source | author / site | licence |
+|---|---|---|---|
+| gd_snow.jpg | Snow006 (colour, 1k) | ambientCG (ambientcg.com/a/Snow006) | CC0 1.0 |
+| gd_snow2.jpg | Snow014 (colour, 1k) | ambientCG (ambientcg.com/a/Snow014) | CC0 1.0 |
+| gd_ice.jpg | Snow008A (colour, 1k) | ambientCG (ambientcg.com/a/Snow008A) | CC0 1.0 |
+
+Copied from the CC0 mirror github.com/zuujis-cc0/ambientcg-materials-snow; each file's SHA-256 was checked against its MANIFEST.tsv. Resized to 512 px JPG.

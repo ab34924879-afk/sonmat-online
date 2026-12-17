@@ -10,5 +10,5 @@ self.addEventListener('fetch',e=>{
   if(/(googleapis\.com|firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname))return;
   // 같은 사이트 파일은 브라우저 HTTP 캐시도 건너뛰고(ETag로 확인) 최신본을 받습니다.
   const net=same?fetch(r,{cache:'no-cache'}):fetch(r);
-  e.respondWith(net.then(res=>{if(res.ok&&(res.type==='basic'||res.type==='cors')){const cp=res.clone();const key=r.mode==='navigate'?'./index.html':r;caches.open(CACHE).then(c=>c.put(key,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):Response.error()))));
+  e.respondWith(net.then(res=>{if(res.ok&&res.status!==206&&!r.headers.has('range')&&(res.type==='basic'||res.type==='cors')){const cp=res.clone();const key=r.mode==='navigate'?'./index.html':r;caches.open(CACHE).then(c=>c.put(key,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):Response.error()))));
 });

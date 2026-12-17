@@ -535,7 +535,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 264</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b264</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 265</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b265</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -6247,9 +6247,22 @@ const SEAF=(i,j)=>((i+.5-152-WS)/50)**2+((j+.5+4-WS)/40)**2<1+(noise((i-WS)/6,(j
 const ISLE=(i,j)=>{const dx=(i-VC.x)/(j<VC.y-6?15.5:14.5),dy=(j-VC.y)/(j<VC.y?31:13),a=Math.atan2(dy,dx),rr=1+(noise(Math.cos(a)*1.6+7,Math.sin(a)*1.6+7,141)-.5)*.14;return Math.hypot(dx,dy)/rr};
 /* 화염산: the hunting ground climbs a ring-terraced volcano. Three cliff rings, each with one gap, a quarter turn and more round from the last,
    so the way to the summit winds round the mountain; the crater sits on top */
-const FMC={x:204.5,y:61.5},MRB=[12.6,9.6,6.6],MGA=[Math.PI/2,Math.PI/2+2.45,Math.PI/2+4.9],MCR=3.7,dMC=(x,y)=>Math.hypot(x-FMC.x,y-FMC.y),
+const FMC={x:204.5,y:61.5},MRB=[12.6,9.0,5.4],MGA=[Math.PI/2,Math.PI/2+2.45,Math.PI/2+4.9],MCR=2.5,dMC=(x,y)=>Math.hypot(x-FMC.x,y-FMC.y),
   mLv=(x,y)=>{const d=dMC(x,y);return d<MCR?4:d<MRB[2]?3:d<MRB[1]?2:d<MRB[0]?1:0},
-  mWall=(i,j)=>{const x=i+.5,y=j+.5,d=dMC(x,y),a=Math.atan2(y-FMC.y,x-FMC.x);for(let k=0;k<3;k++){if(Math.abs(d-MRB[k])<.5){let e=Math.abs(a-MGA[k]);e=Math.abs(((e+Math.PI)%(2*Math.PI))-Math.PI);if(e*MRB[k]>2.2)return true}}return false};
+  mWall=(i,j)=>false;
+/* b265: the ring walls are thin basalt walls that follow the true circle (not whole tiles), built from short slices;
+   each slice is depth-sorted on its own, so walls stay crisp and alleys between rings stay wide */
+/* b265: an open volcanic field. Each terrace edge is only a few broken ridge arcs with wide openings between them,
+   so the climb winds round the mountain through broad ash flats instead of narrow alleys */
+const MARC=[[[.55,1.9],[2.6,3.75],[4.45,5.72]],[[.5,2.0],[2.7,4.1],[4.8,5.75]],[[.6,2.55],[3.3,5.6]]].map((L,k)=>L.map(([s,e])=>[MGA[k]+s,e-s]));
+const arcPos=(a,k)=>{for(const[s,l]of MARC[k]){const t=((a-s)%6.2832+6.2832)%6.2832;if(t<=l)return Math.min(t,l-t)*MRB[k]}return -1};
+const MWT=.3,MSEG=new Map(),mGapE=(a,k)=>arcPos(a,k)<0?0:9;
+{for(let k=0;k<3;k++){const Rr=MRB[k],n=Math.ceil(2*Math.PI*Rr/.32),hA=a=>{const ed=arcPos(a,k);return(24+noise(Math.cos(a)*Rr/2.2+40,Math.sin(a)*Rr/2.2+40,311+k)*20)*(ed<0?.45:.45+.55*Math.min(1,ed/1.6))};
+  for(let q=0;q<n;q++){const a0=q/n*2*Math.PI,a1=(q+1)/n*2*Math.PI,am=(a0+a1)/2;if(mGapE(am,k)<=2.2)continue;
+    const mx=FMC.x+Math.cos(am)*Rr,my=FMC.y+Math.sin(am)*Rr,key=Math.floor(mx)+Math.floor(my)*220;
+    const sg={k,R:Rr,a0,a1,h0:hA(a0),h1:hA(a1),d:mx+my+.12,cs:mGapE((a0-(a1-a0)/2+6.2832)%6.2832,k)<=2.2,ce:mGapE((a1+(a1-a0)/2)%6.2832,k)<=2.2,hs:hash(q*3+k,k*11+7)};
+    if(!MSEG.has(key))MSEG.set(key,[]);MSEG.get(key).push(sg)}}}
+const mWallAt=(x,y)=>{const d=dMC(x,y),a=Math.atan2(y-FMC.y,x-FMC.x);for(let k=0;k<3;k++)if(Math.abs(d-MRB[k])<MWT/2+.06&&mGapE(a,k)>2.2)return true;return false};
 const ITR=[[200.2,83],[201.6,80],[203.4,77.6],[204.5,75.4]],dTR=(x,y)=>{let b=99;for(let k=0;k<ITR.length-1;k++){const[ax,ay]=ITR[k],[bx,by]=ITR[k+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));b=Math.min(b,Math.hypot(x-ax-vx*u,y-ay-vy*u))}return b};
 const DUN=new Uint8Array(N*N),ISL=new Uint8Array(N*N),SEA=new Uint8Array(N*N),RIVM=new Uint8Array(N*N),RFX=new Float32Array(N*N*2),PIERM=new Uint8Array(N*N);
 /* objects: 1 tree 2 rock 3 pillar 4 bonfire 5 bush 6 flowers 7 lantern 8 fence 9 building 10 building body
@@ -6273,7 +6286,7 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
       if(dv<4.3&&dMC(i+.5,j+.5)>MRB[0]+1.2){o=0;t=noise(i/3,j/3,161)<.3?RUIN:ASH}
       {const dm=dMC(i+.5,j+.5);if(dm<MRB[0]+1.4){const lv=mLv(i+.5,j+.5),nz=noise(i/2.6,j/2.6,223);o=0;
         t=lv==0?(nz<.3?RUIN:ASH):lv==1?(nz<.42?RUIN:ASH):lv==2?(nz<.5?STONE:RUIN):STONE;
-        if(lv==4)o=30;else if(mWall(i,j))o=34;else if(lv<3&&hash(i+5,j+2)<.035)o=2;else if(lv==3&&hash(i+3,j+9)<.05)o=3}}}}
+        if(lv==4)o=30;else if(MSEG.has(i+j*220))o=34;else if(lv>=1&&lv<=2&&MRB.every(r=>Math.abs(dm-r)>1.5)&&dTR(i+.5,j+.5)>3&&noise(i/3.2,j/3.2,331)>.7){t=LAVA}else if(lv==0&&dm<MRB[0]-.2)0;else if(lv<3&&hash(i+5,j+2)<.035)o=2;else if(lv==3&&hash(i+3,j+9)<.05)o=3}}}}
   else if(Math.hypot(i+.5-HV.x,j+.5-HV.y)<HVR+1){const dh=Math.hypot(i+.5-HV.x,j+.5-HV.y);t=dh<3.3?STONE:GR;if(dh>3.8&&dh<HVR&&hash(i+1,j+5)<.07)o=6;else if(dh>=HVR&&hash(i+9,j+4)<.12)o=13}
   else if(i>=131+WS){const dF=Math.hypot(i-GF.x,j-GF.y),gn=noise(i/4,j/4,83);t=gn<.35?DARK:noise(i/3,j/3,97)<.55?STONE:RUIN;if(i<133+WS&&hash(i,j+4)<.5)t=DRY;
     if(dF<7&&dF>5.2&&hash(i+3,j+1)<.5)o=3;else if(dF<5){t=STONE;if(dF>1.8&&hash(i+8,j+2)<.06)o=2}else if(hash(i+7,j+1)<.07)o=2;else if(hash(i+6,j+6)<.025)o=3;else if(hash(i+5,j+3)<.01)o=20}
@@ -6474,7 +6487,7 @@ for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(
 for(let q=0;q<N*N;q++){const i=q%N,j=(q/N)|0,h=hash(i*3,j*5);
   TC[q]=[`hsl(${88+h*16},${36+h*8}%,${30+h*7}%)`,'hsl(32,32%,'+(36+h*5)+'%)','#2a6c8e','hsl(40,6%,'+(55+h*8)+'%)','hsl(43,42%,'+(62+h*6)+'%)','hsl(255,7%,'+(34+h*7)+'%)','hsl(46,36%,'+(42+h*4)+'%)','hsl(265,10%,'+(20+h*4)+'%)','#d8501c','hsl(18,8%,'+(17+h*5)+'%)','hsl(255,8%,'+(8+h*3)+'%)','hsl(208,24%,'+(88+h*5)+'%)','hsl(210,14%,'+(80+h*5)+'%)','hsl(200,45%,'+(66+h*6)+'%)'][T[q]]}
 const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];
-function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
+function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
 const town=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 function free(x,y,r,mob){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 function move(e,dx,dy,r,mob){if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy}
@@ -6755,7 +6768,7 @@ addMobs('bscorp',(x,y)=>GFL(x,y)&&dGF(x,y)>5,10);addMobs('igolem',(x,y)=>GFL(x,y
 /* 화염산 by terrace: foothills, then each ring up holds stronger monsters, the fire lord waits on the summit ledge */
 const MT0=(x,y)=>VIL(x,y)&&mLv(x,y)==0&&dMC(x,y)>MRB[0]+.9,MTk=k=>(x,y)=>VIL(x,y)&&mLv(x,y)==k&&Math.abs(dMC(x,y)-(k==1?(MRB[0]+MRB[1])/2:k==2?(MRB[1]+MRB[2])/2:(MRB[2]+MCR)/2))<1;
 addMobs('fhound',MT0,11);addMobs('fimp',MT0,9);
-addMobs('lslime',MT0,10);addMobs('salam',MTk(1),12);addMobs('fspirit',MTk(1),6);addMobs('ogolem',MTk(2),9);addMobs('fspirit',MTk(2),4);addMobs('flord',(x,y)=>VIL(x,y)&&Math.hypot(x-(FMC.x+Math.cos(MGA[2]+Math.PI)*5.1),y-(FMC.y+Math.sin(MGA[2]+Math.PI)*5.1))<1.4,1);
+addMobs('lslime',MT0,10);addMobs('salam',MTk(1),12);addMobs('fspirit',MTk(1),6);addMobs('ogolem',MTk(2),9);addMobs('fspirit',MTk(2),4);addMobs('flord',(x,y)=>VIL(x,y)&&Math.hypot(x-(FMC.x+Math.cos(MGA[2]+Math.PI)*3.95),y-(FMC.y+Math.sin(MGA[2]+Math.PI)*3.95))<1.1,1);
 {const TWM=new Set(['gskel','gsham','ggrd','gwraith','gking','sgolem','rgolem','cgolem','mgolem','tgolem','gtroll','garch','bscorp','igolem']);
   for(const m of mobs)if(TWM.has(m.type)&&TWR[id(m.hx|0,m.hy|0)]&&!m.pk){m.lay=2;m.pk=1;m.x+=PKD;m.hx+=PKD}
   for(const q of RQ2){TWT[q]=T[q];TWO[q]=O[q];WB[q]=0;const i=q%N,j=(q/N)|0,n=noise(i/6,j/6,301),h=hash(i+41,j+13),dT=Math.hypot(i+.5-TE.x-.5,j+.5-TE.y-.5);
@@ -7715,7 +7728,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 264`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 265`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -8592,7 +8605,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
 function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){float(P.x,P.y,'MP 부족','#7fb6ff');return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;faceTo(m);setTarget(m);SND.play('bow');const cx=m.x,cy=m.y,RR=2.3;skfx.push({k:'circle',x:cx,y:cy,R:RR,t:0,life:1.35});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.6,c:'150,235,230',fp:1});
+  P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;faceTo(m);setTarget(m);SND.play('bow');const cx=m.x,cy=m.y,RR=2.3;
   for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
     setTimeout(()=>{for(const q of mobs)if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
@@ -10262,14 +10275,34 @@ const VOLC=spr(430,320,215,240,g=>{const r=rng(919);
   g.restore();
   g.fillStyle='#1a1012';g.beginPath();g.ellipse(0,-180,48,13.5,0,0,6.283);g.fill();g.strokeStyle='#6a5a56';g.lineWidth=2;g.stroke();
   g.fillStyle=rad(g,0,-179,2,42,['#fff6b0','#ffb030','#e0501a','#6a1408']);g.beginPath();g.ellipse(0,-178,40,10,0,0,6.283);g.fill()});
-function drawVolcano(X,Y,a){const S=.74;ctx.globalAlpha=a;ctx.drawImage(VOLC.c,X-VOLC.ax*S,Y-VOLC.ay*S,VOLC.w*S,VOLC.h*S);
-  const cy=Y-178*S,gl=.7+.3*Math.sin(time*2.3);lights.push([X,cy,240,'255,110,40',.4*gl]);lights.push([X,Y-40,280,'255,90,30',.14]);
+function drawVolcano(X,Y,a){const S=.5;ctx.globalAlpha=a;ctx.drawImage(VOLC.c,X-VOLC.ax*S,Y-VOLC.ay*S,VOLC.w*S,VOLC.h*S);
+  const cy=Y-178*S,gl=.7+.3*Math.sin(time*2.3);lights.push([X,cy,170,'255,110,40',.4*gl]);lights.push([X,Y-28,200,'255,90,30',.14]);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,cy,0,64,[`rgba(255,200,90,${.5*gl})`,'rgba(255,90,30,0)']);ctx.fillRect(X-64,cy-64,128,128);ctx.restore();
   if(LQ<2)for(let k=0;k<7;k++){const p=(time*.07+k/7)%1,sx=X+Math.sin(time*.5+k*2)*10+p*p*90,sy=cy-8-p*230,rr=16+p*62;ctx.globalAlpha=a*Math.min(1,p*10)*(1-p)*.55;ctx.fillStyle=rad(ctx,sx,sy,0,rr,['rgba(70,60,62,.9)','rgba(50,44,46,.5)','rgba(40,36,38,0)']);ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2)}
   ctx.globalAlpha=a;if(R()<.12)parts.push({x:FMC.x+(R()-.5)*.8,y:FMC.y+(R()-.5)*.8,vx:(R()-.5)*1.2,vy:(R()-.5)*1.2,z:130,vz:80+R()*60,t:0,life:1.2,col:R()<.5?'#ffb040':'#ff6020'})}
 /* 화염산 cliff ring: a basalt ledge per tile whose corner heights are shared with its neighbours, so each ring reads as one jagged wall;
    the face toward the summit is the terrace above, cracks glow with lava */
 const cliffH=(a,b)=>22+hash(a*3+1,b*7+5)*18;
+/* one slice of a thin ring wall: ground contact shadow, the face turned to the viewer, end caps at the gaps,
+   a lit top with a soft rim, strata and the odd glowing lava crack. Fades when it stands in front of the player */
+function drawRWall(g,PX,PY){const ri=g.R-MWT/2,ro=g.R+MWT/2,c0=Math.cos(g.a0),s0=Math.sin(g.a0),c1=Math.cos(g.a1),s1=Math.sin(g.a1),am=(g.a0+g.a1)/2,cm=Math.cos(am),sm=Math.sin(am);
+  const pt=(c,s,r)=>iso(FMC.x+c*r,FMC.y+s*r);const I0=pt(c0,s0,ri),I1=pt(c1,s1,ri),O0=pt(c0,s0,ro),O1=pt(c1,s1,ro);
+  const Xm=(I0[0]+O1[0])/2,Ym=(I0[1]+O1[1])/2;if(Xm<-80||Xm>W+80||Ym<-60||Ym>H+120)return;
+  let a=1;if(g.d>P.x+P.y-.15){const dx=Math.abs(Xm-PX);if(dx<70&&PY<Ym+14&&PY>Ym-110){const fx=Math.min(1,Math.max(0,(70-dx)/34)),fy=Math.min(1,Math.max(0,(Ym+14-PY)/16));a=1-.68*fx*fy}}
+  const up=(p,h)=>[p[0],p[1]-h],h0=g.h0,h1=g.h1,pa=ctx.globalAlpha;ctx.globalAlpha=pa*a;
+  const poly=(ps,f)=>{ctx.beginPath();ps.forEach((p,k)=>ctx[k?'lineTo':'moveTo'](p[0],p[1]));ctx.closePath();ctx.fillStyle=f;ctx.fill()};
+  const shade=(nx,ny,sd)=>{const l=Math.max(0,Math.min(1,.5+.42*nx-.12*ny)),v=sd*.12;return`rgb(${26+l*50+v*40|0},${19+l*35+v*26|0},${18+l*30+v*22|0})`};
+  /* contact shadow */{const S0=pt(c0,s0,ro+.2),S1=pt(c1,s1,ro+.2),T0=pt(c0,s0,ri-.08),T1=pt(c1,s1,ri-.08);poly([T0,T1,S1,S0],'rgba(0,0,0,.22)')}
+  const out=cm+sm>0,A0=out?O0:I0,A1=out?O1:I1,nx=out?cm:-cm,ny=out?sm:-sm;
+  poly([A0,A1,up(A1,h1),up(A0,h0)],shade(nx,ny,g.hs));
+  if(g.cs&&(s0-c0)>0)poly([I0,O0,up(O0,h0),up(I0,h0)],shade(s0,-c0,g.hs));
+  if(g.ce&&(c1-s1)>0)poly([I1,O1,up(O1,h1),up(I1,h1)],shade(-s1,c1,g.hs));
+  /* strata */ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1;ctx.beginPath();for(const f of[.36,.7]){ctx.moveTo(A0[0],A0[1]-h0*f);ctx.lineTo(A1[0],A1[1]-h1*f)}ctx.stroke();
+  const tv=g.hs*14;poly([up(I0,h0),up(I1,h1),up(O1,h1),up(O0,h0)],`rgb(${88+tv|0},${70+tv*.7|0},${62+tv*.6|0})`);
+  ctx.strokeStyle='rgba(255,222,196,.22)';ctx.lineWidth=1;ctx.beginPath();const B0=out?I0:O0,B1=out?I1:O1;ctx.moveTo(B0[0],B0[1]-h0);ctx.lineTo(B1[0],B1[1]-h1);ctx.stroke();
+  ctx.strokeStyle='rgba(12,7,6,.55)';ctx.beginPath();ctx.moveTo(A0[0],A0[1]-h0);ctx.lineTo(A1[0],A1[1]-h1);ctx.stroke();
+  if(g.hs<.12){const gl=.55+.45*Math.sin(time*2.2+g.a0*9),sx=(A0[0]+A1[0])/2,sy=(A0[1]+A1[1])/2-3,hh=(h0+h1)/2;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,${120+g.hs*900|0},40,${.55*gl*a})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+2,sy-hh*.25);ctx.lineTo(sx-1,sy-hh*.5);ctx.lineTo(sx+2,sy-hh*.72);ctx.stroke();ctx.restore()}
+  ctx.globalAlpha=pa}
 function drawCliff(i,j,X,Y){const hT=cliffH(i,j),hR=cliffH(i+1,j),hB=cliffH(i+1,j+1),hL=cliffH(i,j+1),T=[X,Y-HH-hT],Rr=[X+HW,Y-hR],B=[X,Y+HH-hB],L=[X-HW,Y-hL],h=hash(i+4,j+2);
   const poly=(pts,f)=>{ctx.beginPath();pts.forEach((p,k)=>ctx[k?'lineTo':'moveTo'](p[0],p[1]));ctx.closePath();ctx.fillStyle=f;ctx.fill()};
   poly([[X-HW,Y],[X,Y+HH],B,L],`rgb(${30+h*8|0},${22+h*5|0},${22+h*4|0})`);
@@ -11111,7 +11144,7 @@ function draw(){
   drawWaterFx();drawRiverFx();
   list.length=0;lights.length=0;FERRY=boatNow();drawPlanks();drawLavaFx();
   drawTele();AIR=airNow();drawAirShadow();
-  {const[i0,i1,j0,j1]=visR(360,480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30||DLAY&&!LAYS[DLAY].M[id(i,j)])continue;const[X,Y]=iso(i,j),m=o==9?130:o==25?200:o==29?330:o==33?120:o==39||o==38?160:60;if(X+m<0||X-m>W||Y-(o==29||o==33?440:200)>H||Y+60<0)continue;
+  {const[i0,i1,j0,j1]=visR(360,480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30||DLAY&&!LAYS[DLAY].M[id(i,j)])continue;if(o==34){const sl=MSEG.get(i+j*220);if(sl)for(const e of sl)list.push({d:e.d,k:10,e});continue}const[X,Y]=iso(i,j),m=o==9?130:o==25?200:o==29?330:o==33?120:o==39||o==38?160:60;if(X+m<0||X-m>W||Y-(o==29||o==33?440:200)>H||Y+60<0)continue;
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
   }for(const n of NPCS)if(!n.inside)list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
@@ -11127,7 +11160,7 @@ function draw(){
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==9)it.f(ctx);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else if(f<.98){const lift=f*(P.warp.t<WOUT?34:60);ctx.save();ctx.globalAlpha=1-f;ctx.translate(X,Y-lift);ctx.scale(1-.75*f,1+.9*f);try{drawPlayer(0,0)}finally{ctx.restore()}}drawWarpFx(X,Y)}
+    else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else if(f<.98){const lift=f*(P.warp.t<WOUT?34:60);ctx.save();ctx.globalAlpha=1-f;ctx.translate(X,Y-lift);ctx.scale(1-.75*f,1+.9*f);try{drawPlayer(0,0)}finally{ctx.restore()}}drawWarpFx(X,Y)}
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=iso(P.x,P.y),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
@@ -11305,7 +11338,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 264 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 265 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

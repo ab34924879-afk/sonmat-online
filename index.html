@@ -511,6 +511,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 #lockBtn{display:flex;align-items:center;margin:4px auto 0 2px;width:max-content;pointer-events:auto;font:inherit;font-size:11px;color:var(--gold);background:var(--panel);border:1px solid #f0c35a77;border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}#lockBtn.off{color:#9fe0ff;border-color:#7fc8ff99}#lockBtn:active{filter:brightness(1.3)}
 #mapwrap>#lockBtn{position:absolute;right:100%;top:40px;margin:0 6px 0 0}
 </style>
+<script defer src="shop/interior.js"></script>
 </head>
 <body>
 <div id="game">
@@ -7527,7 +7528,7 @@ const keys=new Set(),joy={x:0,y:0};
 const MOVEK=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   const c=e.code;
-  if(window.__INT.on&&!uiOpen&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(c=='Escape'){e.preventDefault();exitShop();return}if(c=='KeyF'||c=='Enter'||c=='Space'){e.preventDefault();openShop0(window.__INT.n);return}}
+  if(window.__INT.on&&!uiOpen&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(c=='Escape'){e.preventDefault();exitShop();return}if(c=='KeyF'||c=='Enter'||c=='Space'){e.preventDefault();if(!(window.SHOPIN&&SHOPIN.lock))openShop0(window.__INT.n);return}}
   /* browser shortcuts (Ctrl/Alt/Cmd + key, e.g. Ctrl+Shift+R, Ctrl+F5) never trigger game actions */
   if(e.ctrlKey||e.altKey||e.metaKey){keys.clear();return}
   if(started&&/^F([1-9]|1[0-2])$/.test(c))e.preventDefault();
@@ -8180,14 +8181,16 @@ function drawInterior(cv,n,fig){const K=INTK[n.kind]||INTK.potion,dpr=Math.min(2
   g.save();g.globalCompositeOperation='lighter';const lg2=g.createRadialGradient(lx,ly+u*2,0,lx,ly+u*2,H*.55);lg2.addColorStop(0,'rgba(255,200,120,.35)');lg2.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=lg2;g.fillRect(0,0,W,H);g.restore();
   const vg=g.createRadialGradient(cx,H*.5,Math.min(W,H)*.3,cx,H*.5,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.7)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
 function enterShop(n){const I=window.__INT;if(I.on||P.dead)return;I.on=true;I.n=n;n.inside.op=true;P.mv=null;P.talk=null;keys.clear?.();SND.play('door');
-  const ov=$('intOv'),cv=$('intCv');ov.hidden=false;ov.classList.remove('in');void ov.offsetWidth;ov.classList.add('in');
+  const ov=$('intOv'),cv=$('intCv');if(window.SHOPIN){const dp=d=>{const[X,Y]=iso(d.x,d.y),r=$('cv').getBoundingClientRect();return[r.left+X*ZM,r.top+(Y-26)*ZM]};SHOPIN.open({cv,kind:n.kind,name:n.name,at:dp(bldDoor(n.inside)),show:()=>{ov.classList.remove('in');ov.hidden=false},say:ov.querySelector('.intSay span'),text:(INTK[n.kind]||INTK.potion).say,ui:ov.querySelector('.intUI'),lq:LQ})}else{ov.hidden=false;ov.classList.remove('in');void ov.offsetWidth;ov.classList.add('in')}
   ov.querySelector('.intSay b').textContent=n.name;ov.querySelector('.intSay span').textContent=(INTK[n.kind]||INTK.potion).say;$('intTrade').textContent=n.kind=='skill'?'스킬 배우기':'거래하기';
-  let fig=null;const H3=window.HERO3D,lk=NPC_LOOK[n.name];const draw=()=>drawInterior(cv,n,fig);draw();
+  let fig=null;const H3=window.HERO3D,lk=NPC_LOOK[n.name];const draw=()=>{if(window.SHOPIN)SHOPIN.setFig(fig);else drawInterior(cv,n,fig)};if(!window.SHOPIN)draw();
   if(H3&&!H3.broken&&H3.shot&&lk&&typeof heroOn!='undefined'&&heroOn)setTimeout(()=>{try{const c=H3.shot(lk,-1,1.05,520,0,'idle',0);/* crop to the figure */const t=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let y0=c.height,y1=0,x0=c.width,x1=0;for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2)if(t[(y*c.width+x)*4+3]>20){if(y<y0)y0=y;if(y>y1)y1=y;if(x<x0)x0=x;if(x>x1)x1=x}
       if(y1>y0){const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);fig=o;if(I.n===n)draw()}}catch(e){}},60);
   I.rs=()=>{if(I.on)draw()};addEventListener('resize',I.rs)}
-function exitShop(){const I=window.__INT;if(!I.on)return;const n=I.n;if(uiOpen)closeUI();$('intOv').hidden=true;I.on=false;I.n=null;removeEventListener('resize',I.rs);
-  const d=bldDoor(n.inside);P.x=d.x+d.ox*.9;P.y=d.y+d.oy*.9;P.mv=null;SND.play('door');setTimeout(()=>{if(!window.__INT.on&&n.inside)n.inside.op=dist(P,n)<1.7},400)}
+function exitShop(){const I=window.__INT;if(!I.on||I.out)return;const n=I.n;if(uiOpen)closeUI();
+  const fin=()=>{I.out=false;$('intOv').hidden=true;I.on=false;I.n=null;removeEventListener('resize',I.rs);
+  const d=bldDoor(n.inside);P.x=d.x+d.ox*.9;P.y=d.y+d.oy*.9;P.mv=null;SND.play('door');setTimeout(()=>{if(!window.__INT.on&&n.inside)n.inside.op=dist(P,n)<1.7},400);const dp=d=>{const[X,Y]=iso(d.x,d.y),r=$('cv').getBoundingClientRect();return[r.left+X*ZM,r.top+(Y-26)*ZM]};return dp(d)};
+  if(window.SHOPIN){I.out=true;SHOPIN.close(fin)}else fin()}
 
 function openShop(n){if(n&&n.inside&&!window.__INT.on){enterShop(n);return}openShop0(n)}
 function openShop0(n){if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'?'어서 오시오, 견습 기사.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
@@ -8649,7 +8652,7 @@ function drawPreview(){const s=2;if(pv.width!=160*s){pv.width=160*s;pv.height=19
 function scrollFx(x,y,col){for(let k=0;k<26;k++)parts.push({x,y,vx:Math.cos(k/26*6.28)*1.6,vy:Math.sin(k/26*6.28)*1.6,z:4,vz:70,t:0,life:.8,col})}
 /* teleport: gather light -> lift and stretch into a pillar -> white flash -> drop in at the destination */
 const WOUT=.62,WIN=.55;let warpFlash=0;
-function teleportTo(x,y,col,lay=0){if(P.warp)return;if(window.__INT.on){$('intOv').hidden=true;window.__INT.on=false;window.__INT.n=null};SND.play('tele');P.warp={t:0,x,y,col,lay,moved:false};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;
+function teleportTo(x,y,col,lay=0){if(P.warp)return;if(window.__INT.on){window.SHOPIN&&SHOPIN.stop();$('intOv').hidden=true;window.__INT.on=false;window.__INT.n=null;window.__INT.out=false};SND.play('tele');P.warp={t:0,x,y,col,lay,moved:false};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;
   for(let k=0;k<30;k++){const a=R()*6.283,r=1.2+R()*.8;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:-Math.cos(a)*r/.55,vy:-Math.sin(a)*r/.55,z:2+R()*30,t:0,life:.55,col:k%3?col:'#ffffff'})}}
 /* dungeon stairs: stepping onto a stairway sends you through with the teleport effect; you must step off before the next one fires */
 let dHold=0;const DPORT=[{fl:0,x:DK.x+.5,y:DK.y+.5,tx:DUP1.x-1.5,ty:DUP1.y+2.5,nm:'어둠의 지하던전 1층',lay:1},{fl:1,x:DUP1.x+.5,y:DUP1.y+.5,tx:DK.x+2.6,ty:DK.y+.6,nm:'지상',lay:0},

@@ -6,3 +6,15 @@
 | st_lime.jpg | Floor Tiles 02 (diffuse, 1k) | Rob Tuytel, Poly Haven (polyhaven.com/a/floor_tiles_02) | CC0 1.0 |
 
 Copied from the CC0 mirror github.com/zuujis-cc0/polyhaven-textures-stone; each file's SHA-256 was checked against the mirror's manifest, which records the original dl.polyhaven.org source. Resized to 512 px JPG; colour graded at runtime.
+
+## Ground (build 253)
+
+| File | Original | Author | License |
+|---|---|---|---|
+| gd_grass.jpg | Grass004 (Color, 1K) | ambientCG (ambientcg.com/a/Grass004) | CC0 1.0 |
+| gd_dirt.jpg | Forest Ground 04 (diffuse, 1k) | Poly Haven (polyhaven.com/a/forest_ground_04) | CC0 1.0 |
+| gd_sand.jpg | Coast Sand 01 (diffuse, 1k) | Poly Haven (polyhaven.com/a/coast_sand_01) | CC0 1.0 |
+| gd_dry.jpg | Grass Ground (diffuse, 1k) | Poly Haven (polyhaven.com/a/grass_ground) | CC0 1.0 |
+| gd_forest.jpg | Forrest Ground 01 (diffuse, 1k) | Poly Haven (polyhaven.com/a/forrest_ground_01) | CC0 1.0 |
+
+Copied from the CC0 mirrors github.com/zuujis-cc0/ambientcg-materials-grass and polyhaven-textures-ground-and-terrain(-2); each file's SHA-256 was checked against the mirror's MANIFEST.tsv. Resized to 512 px JPG; projected onto the iso ground and colour graded at runtime.

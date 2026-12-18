@@ -50,3 +50,23 @@
 | die_bone, die_stone, die_metal, die_insect, die_slime | 무너지고 부서지는 소리 |
 
 망령·정령의 사망음과 그 밖의 효과음(물약, 레벨업, 버튼 등)은 지금처럼 게임 코드에서 합성합니다.
+
+## 피격 신음·몬스터 비명 (audio/sfx, WAV 32 kHz 모노, b318)
+
+길이 다듬기(캐릭터 신음 0.13~0.15초, 몬스터 0.38초), 고음 깎기, 살짝 거칠게, 앞부분 정렬, 끝 페이드, 음량 맞춤만 했습니다. 모두 CC0.
+
+- **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creature-sfx-2
+- **rubberduck – 80 CC0 creature SFX** (hurt_02, hurt_03, hurt_04, grunt_01, grunt_03) 와 **80 CC0 creature SFX #2** (grunt_06, grunt_09), **80 CC0 RPG SFX** (creature_hurt_01, creature_hurt_02): 몬스터 비명 mc_small1–2, mc_big1–2, mc_beast1–2, mc_boar1–2, mc_undead1–2 — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-rpg-sfx
+- 받은 곳: GitHub 미러 Robj1925/free-sfx-library
+
+| 파일 | 쓰이는 곳 |
+| --- | --- |
+| vo_m1–4 | 남자 캐릭터가 맞을 때 '윽' (번갈아, 같은 소리 연속 안 함) |
+| vo_f1–3 | 여자 캐릭터가 맞을 때 |
+| mc_small1–2 | 고블린·광부·드워프 등 작은 몬스터가 맞을 때 |
+| mc_big1–2 | 오크·트롤·거인 등 큰 몬스터 |
+| mc_beast1–2 | 늑대·곰·사슴 등 짐승 |
+| mc_boar1–2 | 멧돼지 |
+| mc_undead1–2 | 좀비·망령·구울 |
+
+몬스터 비명은 몬스터마다 정해진 목소리 높이에 맞춰 재생 속도를 바꿔서, 같은 종류여도 작은 놈은 높게 큰 놈은 낮게 들립니다. 파일을 못 불러오면 예전처럼 게임 코드에서 합성한 소리로 대신합니다.

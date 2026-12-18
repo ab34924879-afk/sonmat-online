@@ -711,6 +711,72 @@ for(const k of['warden','ashk','ashm','ashh','gwolf','gargo']){const f=MODELS[k]
 Object.assign(MODELS,{slime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,0),bslime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,1),mushr:mushrX,goblin:goblinX,thornw:thornwX});
 for(const k of['slime','bslime','mushr','goblin','thornw']){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
 
+/* ---------- realism batch 3 (Lv8~11): orc band, dwarf, venom spider, dire wolf ---------- */
+/* orc skin: no toy green; a weathered olive-khaki hide that differs by rank, with darker mottling */
+const ORCSK={orc:0x7a7c58,orca:0x86805e,orcw:0x667050,orcs:0x7e8070,orcl:0x5a5e4a};
+function orcSkin(H,TH,TX,k){const tgt=new TH.Color(ORCSK[k]);recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissiveIntensity=Math.min(n.emissiveIntensity,.75)};
+    const c=m.color;if(c.g>c.r*1.12&&c.g>c.b*1.25){const L=lumOf(c);return n=>{n.color.copy(tgt).multiplyScalar(Math.max(.55,Math.min(1.25,L/.3)));n.roughness=Math.max(n.roughness,.72)}}
+    if(m.metalness>.5)return n=>{n.color.setHex(k==='orcl'?0x4a4642:0x55504a);n.metalness=.5;n.roughness=.6;n.envMapIntensity=.6};
+    if(m.map===TX.bone||lumOf(c)>.6)return n=>{n.color.lerp(new TH.Color(0xb8ac8c),.5)};return null})}
+function orcMottle(H,K2,k){const m=K2.mat('omot'+k,new (window.THREE.Color)(ORCSK[k]).multiplyScalar(.72).getHex(),{roughness:.85,transparent:true,opacity:.55});const T=H.torso;
+  for(let i=0;i<7;i++){const a=i*2.3;K2.ball(T,m,.03,.022,.008,Math.cos(a)*.1,.22+((i*.37)%1)*.24,.13)}for(const e of[H.elL,H.elR])if(e)K2.ball(e,m,.03,.02,.03,0,-.18,.02)}
+function orcX(H,TH,TX,K2){orcSkin(H,TH,TX,'orc');orcMottle(H,K2,'orc');const T=H.torso,rope=K2.mat('orope',0x7a6646,{map:TX.rag,roughness:.95});
+  /* a twisted rope belt with a knot and two hanging ends, a patched hide vest strap */
+  const r=K2.add(H.hips,new TH.TorusGeometry(.19,.014,6,24),rope,0,.07,0);r.rotation.x=Math.PI/2;K2.ball(H.hips,rope,.026,.022,.02,.08,.07,.17);
+  for(const x of[.07,.095])K2.rod(H.hips,rope,.008,.006,.12,x,.0,.17);K2.slab(T,K2.leather(),.04,.42,.012,0,.3,.14,0,0,.62)}
+function orcaX(H,TH,TX,K2){orcSkin(H,TH,TX,'orca');orcMottle(H,K2,'orca');const T=H.torso,L=K2.mat('oahood',0x4a3a28,{map:TX.leather,roughness:.85});
+  /* hooded cowl lying back on the shoulders, a bracer and shooting tab on the bow arm, feathered arrows */
+  if(H.head)K2.ball(H.head,L,.15,.14,.14,0,.14,-.035);K2.ball(T,L,.17,.06,.14,0,.5,-.02);
+  if(H.elL){const b=K2.rod(H.elL,K2.mat('oabr',0x2e2218,{map:TX.leather,roughness:.8}),.055,.048,.12,0,-.11,0)}
+  const f1=K2.mat('oafea',0x7a7266,{roughness:.9,side:TH.DoubleSide}),f2=K2.mat('oafea2',0x3a3026,{roughness:.9,side:TH.DoubleSide});
+  for(let i=0;i<4;i++)K2.slab(T,i%2?f1:f2,.022,.06,.003,-.09+i*.022,.6,-.15,-.2,0,(i-1.5)*.12)}
+function orcwX(H,TH,TX,K2){orcSkin(H,TH,TX,'orcw');orcMottle(H,K2,'orcw');const T=H.torso,M=K2.mat('owmail',0x4e4c48,{map:TX.mail,metalness:.5,roughness:.6,envMapIntensity:.5}),I=K2.iron();
+  /* a mail skirt under the belt, a riveted gorget, rust and dents on the plates */
+  for(let i=0;i<11;i++){const a=i/11*Math.PI*2;K2.slab(H.hips,M,.13,.26,.012,Math.sin(a)*.235,-.14,Math.cos(a)*.2,0,a,0)}
+  const g=K2.add(T,new TH.TorusGeometry(.12,.03,6,20),I,0,.53,0);g.rotation.x=Math.PI/2;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;K2.ball(T,I,.008,.008,.008,Math.sin(a)*.14,.55,Math.cos(a)*.12)}
+  const rust=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});for(const sh of[H.shL,H.shR])if(sh){K2.ball(sh,rust,.04,.02,.035,.02,.03,.05);K2.ball(sh,rust,.025,.02,.02,-.03,.0,-.05)}}
+function orcsX(H,TH,TX,K2){orcSkin(H,TH,TX,'orcs');const T=H.torso,ash=K2.mat('osash',0xc8c2b2,{roughness:.95,transparent:true,opacity:.7}),B=K2.bone(),cord=K2.mat('oscord',0x3a2a1a,{roughness:.9});
+  /* pale ash hand-marks and dots, bone and feather charms hanging from the belt, a ragged hide cape */
+  for(const x of[-.06,.07])K2.ball(T,ash,.035,.04,.006,x,.36,.135);for(let i=0;i<5;i++)K2.ball(T,ash,.008,.008,.004,(i-2)*.03,.2,.14);
+  for(let i=0;i<3;i++){const x=-.12+i*.06;K2.rod(H.hips,cord,.004,.004,.14,x,-.02,.17);K2.horn(H.hips,B,.012,.05,x,-.1,.17,Math.PI,0,0);if(i!==1)K2.slab(H.hips,K2.mat('osfea',0x5a5248,{roughness:.9,side:TH.DoubleSide}),.016,.07,.003,x+.012,-.13,.172,0,0,.2)}
+  strips(K2,T,K2.mat('oscape',0x5a4632,{map:TX.leather,roughness:.9,side:TH.DoubleSide}),7,.52,-.15,.36,.5,.38,6)}
+function orclX(H,TH,TX,K2){orcSkin(H,TH,TX,'orcl');orcMottle(H,K2,'orcl');const T=H.torso,I=K2.iron(),M=K2.mat('owmail',0x4e4c48,{map:TX.mail,metalness:.5,roughness:.6,envMapIntensity:.5});
+  recol(H,m=>m.map===TX.fur&&lumOf(m.color)<.25?n=>{n.color.setHex(0x5a4c3e)}:m.color.getHex()===0x9a1a12?n=>{n.color.setHex(0x6a221a)}:null);
+  /* chief: a wolf pelt over the mantle (head on the shoulder), mail shirt, a heavy iron buckle and a chain of trophies */
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;K2.slab(H.hips,M,.13,.3,.012,Math.sin(a)*.245,-.16,Math.cos(a)*.21,0,a,0)}
+  const pel=K2.mat('olpel',0x6a5a48,{map:TX.fur,roughness:.95}),pd=K2.mat('olpel2',0x3a3028,{map:TX.fur,roughness:.95});
+  if(H.shL){K2.ball(H.shL,pel,.075,.06,.085,.0,.06,.0);K2.ball(H.shL,pd,.04,.035,.05,.0,.08,.07);K2.horn(H.shL,K2.bone(),.008,.03,.015,.06,.11,Math.PI/2,0,0);K2.horn(H.shL,K2.bone(),.008,.03,-.015,.06,.11,Math.PI/2,0,0)}
+  K2.ball(H.hips,I,.05,.04,.015,0,.08,.19);K2.ball(H.hips,K2.mat('olbr',0x7a6440,{metalness:.5,roughness:.5}),.02,.02,.01,0,.08,.205);
+  for(let i=0;i<6;i++){const l=K2.add(T,new TH.TorusGeometry(.02,.006,5,10),I,-.12+i*.045,.44-Math.abs(i-2.5)*.03,.14);l.rotation.y=i%2?Math.PI/2:0}}
+/* 난쟁이: weathered ruddy skin, a chestnut braided beard with iron rings, dull riveted mail, a leather apron and tool belt */
+function dwarfX(H,TH,TX,K2){tone(H.o.sk,0xb07a5a,.45,.92);recol(H,(m,o)=>{const hx=m.color.getHex();
+    if(hx===0xb04a20)return n=>{n.color.setHex(0x5e3418);n.roughness=.95};if(hx===0xe0b090)return n=>{n.color.setHex(0xc08a68);n.roughness=.7};
+    if(m.metalness>.5)return n=>{n.color.setHex(m.map===TX.mail?0x6a6862:0x5e5a54);n.metalness=.5;n.roughness=.7;n.envMapIntensity=.45};
+    if(m.map===TX.cloth&&hx===0x8a6a4a)return n=>{n.color.setHex(0x5a4636);n.roughness=.92};return null});
+  const p=H.head,bd=K2.mat('dwbeard',0x5e3418,{map:TX.fur,roughness:.95}),bd2=K2.mat('dwbeard2',0x7a4a26,{map:TX.fur,roughness:.95}),I=K2.iron();
+  /* fuller moustache, two forked braids with iron rings */
+  for(const s of[-1,1]){K2.ball(p,bd2,.05,.018,.03,s*.035,.088,.105);const b=K2.rod(p,bd,.016,.01,.14,s*.035,-.07,.1);K2.add(p,new TH.TorusGeometry(.017,.006,5,10),I,s*.035,-.1,.1).rotation.x=Math.PI/2;K2.ball(p,bd,.014,.02,.014,s*.035,-.15,.1)}
+  K2.ball(p,bd,.085,.08,.05,0,.0,.09);
+  const T=H.torso;const gm=K2.mat('dwgam',0x4a3a2c,{map:TX.rag,roughness:.95});K2.ball(T,gm,.2,.18,.175,0,.1,.03);/* the torso and upper-arm skin is under a padded wool gambeson, only hands and face stay bare */for(const j of[H.torso,H.hips,H.shL,H.shR])if(j)for(const c of j.children)if(c.isMesh&&c.material===H.o.sk)c.material=gm;const ap=K2.mat('dwapr',0x3e2a1a,{map:TX.leather,roughness:.82,side:TH.DoubleSide});K2.slab(H.hips,ap,.2,.3,.01,0,-.1,.2,.06);
+  K2.ball(H.hips,K2.mat('dwbuck',0x8a7448,{metalness:.5,roughness:.5}),.035,.03,.01,0,.05,.215);
+  for(const x of[-.14,.14])K2.slab(H.hips,K2.mat('dwpouch',0x4a3220,{map:TX.leather,roughness:.85}),.06,.07,.04,x,-.02,.14,0,x>0?-.4:.4,0)}
+/* 맹독 거미: no neon. A velvety brown-black body with fine hair, a dull blood-red warning mark, rust-banded legs and a wet drop at the fangs */
+function vspiderX(H,TH,TX,K2){spiderX(H,TH,TX,K2);const o=H.o,s=o.s||1;recol(H,(m,q)=>{const hx=m.color.getHex();
+    if(isGlow(m)||(m.emissive&&m.emissive.getHex()>0x101010))return q.scale.x<.03*s&&q.scale.y<.03*s?n=>{n.color.setHex(0x0a0606);n.emissive.setHex(0x4a1008);n.emissiveIntensity=.5;n.roughness=.2}
+      :n=>{n.color.setHex(0x6a1c12);n.emissive.setHex(0x1a0402);n.emissiveIntensity=.3;n.roughness=.75};
+    if(hx===0x1c1426)return n=>{n.color.setHex(0x2a2018);n.map=TX.fur;n.roughness=.8;n.envMapIntensity=.4};if(hx===0x100916||hx===0x100a16)return n=>{n.color.setHex(0x1a140e);n.roughness=.6};
+    if(m.map===TX.fur)return n=>{n.color.setHex(0x4a3a2a)};return null});
+  const dr=K2.mat('vsdrop',0x9a9a58,{roughness:.1,transparent:true,opacity:.8});for(const c of H.claws||[])ICEL.push(K2.ball(c.j,dr,.012*s,.016*s,.012*s,0,-.15*s,.03*s))}
+/* 검은 다이어울프: charcoal, not ink-black; grizzled tips along the back, a heavy neck ruff, a greyer muzzle and old scars */
+function dwolfX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xc86a20);n.emissiveIntensity=.55};
+    if(m.map===TX.fur)return n=>{const L=lumOf(m.color);n.color.setHex(0x3a3632).multiplyScalar(Math.min(1.2,.6+L*3))};return null});
+  const T=H.trunk,gz=K2.mat('dwgriz',0x58534c,{map:TX.fur,roughness:.98,transparent:true,opacity:.5}),ruff=K2.mat('dwruff',0x2e2a26,{map:TX.fur,roughness:.98});
+  for(let i=0;i<12;i++)K2.ball(T,gz,.045*s,.012*s,.06*s,(i%3-1)*.05*s,(.15-(i%3?.01:0))*s,(.32-i*.055)*s);
+  for(let i=0;i<9;i++){const a=(i/8-.5)*2.6;K2.ball(T,ruff,.07*s,.09*s,.06*s,Math.sin(a)*.12*s,(.05+Math.cos(a)*.08)*s,.32*s)}
+  if(H.head){const mz=K2.mat('dwmuz',0x5a5650,{map:TX.fur,roughness:.95,transparent:true,opacity:.8});ICEL.push(K2.ball(H.head,mz,.04,.03,.06,0,.0,.12))}
+  const sc=K2.mat('dwscar',0x6a5a52,{roughness:.6});for(const[x,z,r]of[[.12,.1,.5],[-.12,-.05,-.4]])K2.slab(T,sc,.006*s,.12*s,.006*s,x*s,.05*s,z*s,0,0,r)}
+for(const[k,f]of Object.entries({orc:orcX,orca:orcaX,orcw:orcwX,orcs:orcsX,orcl:orclX,dwarf:dwarfX,vspider:vspiderX,dwolf:dwolfX})){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);if(f0&&k[0]==='o')f0(H,TH,TX,K2);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */

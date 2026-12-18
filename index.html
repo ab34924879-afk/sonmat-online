@@ -592,7 +592,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 294</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b294</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 295</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b295</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -730,7 +730,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 (function(){'use strict';
 const TH=window.THREE;window.HERO3D=null;if(!TH){window.__h3why='3D 엔진을 불러오지 못했어요';return}if(TH.ColorManagement)TH.ColorManagement.legacyMode=false;
 const LOWB=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);/* phones bake smaller frames: the game draws the hero about 60px tall, so 208 is plenty and costs less than half of 312 */
-const F=LOWB?256:312,DIRS=8,ANIMS={idle:6,walk:10,sA:8,sB:8,sC:8,sD:8,shot:6,hit:2,die:5};
+const F=LOWB?256:312,DIRS=8,ANIMS={idle:6,walk:10,sA:8,sB:8,sC:8,sD:8,shot:8,hit:2,die:5};
 let R;try{const c=document.createElement('canvas');c.width=c.height=F;R=new TH.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});/* no synchronous shader error readback: the driver compiles in the background instead of stalling a frame */R.debug.checkShaderErrors=false;
   R.setPixelRatio(1);R.setSize(F,F,false);R.outputEncoding=TH.sRGBEncoding;R.toneMapping=TH.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setClearColor(0x000000,0)}catch(e){window.__h3why='WebGL을 만들 수 없어요: '+String(e&&e.message||e).slice(0,90);return}
 /* phones drop GPU contexts (app switch, memory pressure): wait for the context to come back instead of giving up on 3D */
@@ -1124,7 +1124,7 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
   else if(hk=='h_leather'){const d=mesh(geo('hdome',()=>new TH.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.55)),TM(0xa87444,'leather'),H.head,0,.125,0);d.scale.set(.122,.14,.13);torus(H.head,TM(0x7a4f2a,'leather'),.128,.014,0,.13,.005).rotation.x=Math.PI/2}
   TINT=tn(e.w);/* weapons */
   H.kind='none';
-  if(wk&&BLADE[wk]){const Lb=BLADE[wk],two=wk=='w_great'||wk=='w_claymore',sw2=piv(H.handR,0,-.01,.01);sw2.rotation.x=1.25;H.sword=sw2;H.kind='sword';
+  if(wk&&BLADE[wk]){const Lb=BLADE[wk],two=wk=='w_great'||wk=='w_claymore',sw2=piv(H.handR,0,-.01,.01);sw2.rotation.x=1.25;H.sword=sw2;H.kind='sword';H.wc=two?'two':Lb[1]<.45?'dagger':'one';
     const bm=Lb[3]?MET(Lb[0]):TM(Lb[0],'leather',{roughness:.6});const w=two?.045:Lb[1]<.45?.026:.034,len=Lb[1];
     const sh2=new TH.Shape();sh2.moveTo(-w,0);sh2.lineTo(-w*.85,len);sh2.lineTo(0,len+w*2.2);sh2.lineTo(w*.85,len);sh2.lineTo(w,0);sh2.lineTo(-w,0);
     const bl=mesh(geo('bl'+wk,()=>{const g=new TH.ExtrudeGeometry(sh2,{depth:.008,bevelEnabled:true,bevelThickness:.006,bevelSize:.008,bevelSegments:2});g.translate(0,0,-.004);return g}),bm,sw2,0,two?.12:.09,0);
@@ -1190,7 +1190,7 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
 
 /* ---------- poses (ported from the 3D version, tuned for the new rig) ---------- */
 const lerp=(a,b,t)=>a+(b-a)*t;
-function reset(H){for(const k of['shL','shR','elL','elR','thL','thR','knL','knR','ftL','ftR','torso','body','hips','head','hairB','cape'])if(H[k])H[k].rotation.set(0,0,0);H.body.position.set(0,0,0);if(H.orb)H.orb.scale.setScalar(.055);if(H.bowStr)H.bowStr.position.z=H.strZ}
+function reset(H){for(const k of['shL','shR','elL','elR','handL','handR','thL','thR','knL','knR','ftL','ftR','torso','body','hips','head','hairB','cape'])if(H[k])H[k].rotation.set(0,0,0);H.body.position.set(0,0,0);if(H.orb)H.orb.scale.setScalar(.055);if(H.bowStr)H.bowStr.position.z=H.strZ}
 function walk(H,ph,mv){const s=Math.sin(ph),c=Math.cos(ph);
   H.thL.rotation.x=-s*.58*mv;H.thR.rotation.x=s*.58*mv;H.knL.rotation.x=Math.max(0,c)*1.1*mv+.05;H.knR.rotation.x=Math.max(0,-c)*1.1*mv+.05;
   if(H.ftL){H.ftL.rotation.x=-(H.thL.rotation.x+H.knL.rotation.x)*.8*mv+Math.max(0,-s)*.35*mv;H.ftR.rotation.x=-(H.thR.rotation.x+H.knR.rotation.x)*.8*mv+Math.max(0,s)*.35*mv}
@@ -1198,6 +1198,133 @@ function walk(H,ph,mv){const s=Math.sin(ph),c=Math.cos(ph);
   H.body.position.y=(Math.abs(c)*.05-.01)*mv;H.hips.rotation.y=-s*.14*mv;H.hips.rotation.z=c*.035*mv;H.torso.rotation.y=s*.2*mv;H.torso.rotation.z=-c*.03*mv;H.torso.rotation.x=.09*mv;H.head.rotation.y=-s*.1*mv;
   H.hairB.rotation.x=.16*mv+Math.abs(s)*.06*mv;H.hairB.rotation.z=-c*.08*mv;
   H.shL.rotation.x=s*.6*mv-.05;H.shR.rotation.x=-s*.6*mv-.05;H.elL.rotation.x=-.25-mv*(.25+Math.max(0,-s)*.45);H.elR.rotation.x=-.25-mv*(.25+Math.max(0,s)*.45)}
+/* b294 attack motions (our own): every blow is a short anticipation, a fast strike that snaps to a hard stop, an overshooting follow-through and a settle back to guard.
+   The whole body joins in: hips and chest counter-twist, the front foot steps in, the body dips on impact, the wrist cocks the blade back and whips it through, the off arm balances.
+   Weapon classes feel different: dagger quick and low (stab, backhand, rising cut), one-hand sword with shield (diagonal, flat sweep, overhead cleave),
+   two-hand sword both hands on the hilt, slow and heavy (high cleave, shoulder-to-hip cut, full-turn sweep). Bow: loose, then reach back and draw the next arrow. Staff: gather, thrust, flourish */
+const MO=(()=>{
+  const sm=x=>x*x*(3-2*x),ii=x=>x*x*x,oo=x=>1-(1-x)*(1-x),o3=x=>1-Math.pow(1-x,3),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ln=x=>x;
+  /* channel -> [node, axis] */
+  const CH={shRx:['shR','x'],shRy:['shR','y'],shRz:['shR','z'],elRx:['elR','x'],hRx:['handR','x'],hRz:['handR','z'],shLx:['shL','x'],shLy:['shL','y'],shLz:['shL','z'],elLx:['elL','x'],hLx:['handL','x'],hLz:['handL','z'],
+    tx:['torso','x'],ty:['torso','y'],tz:['torso','z'],hy:['hips','y'],hz:['hips','z'],hx:['head','x'],hdy:['head','y'],hdz:['head','z'],thL:['thL','x'],knL:['knL','x'],thR:['thR','x'],knR:['knR','x'],hb:['hairB','x']};
+  const NAMES=Object.keys(CH).concat(['by','bz','sw','str','orb','bp']);
+  /* keys: [t, ease into this key, values]; values not given carry over from the key before (the first from the guard pose) */
+  const run=(H,K,u,bl)=>{const R={};for(const n of NAMES){const c=CH[n];R[n]=c?(H[c[0]]?H[c[0]].rotation[c[1]]:0):n=='by'?H.body.position.y:n=='bz'?H.body.position.z:0}R.bp=R.shRx+R.elRx+R.tx+1.25;
+    let A=R,B=R,ta=0,tb=0,ez=ln,prev=R;
+    for(let i=0;i<K.length;i++){const cur=Object.assign({},i==K.length-1?R:prev,K[i][2]);if(u<K[i][0]){A=prev;B=cur;tb=K[i][0];ez=K[i][1];break}prev=cur;ta=K[i][0];A=B=cur}
+    const e=tb>ta?ez(Math.max(0,Math.min(1,(u-ta)/(tb-ta)))):1,V={};for(const n of NAMES)V[n]=A[n]+(B[n]-A[n])*e;
+    for(const n in CH){const c=CH[n];if(H[c[0]])H[c[0]].rotation[c[1]]=V[n]}
+    /* bp = where the blade points (0 straight up, +1.57 straight ahead, +3.14 down): the wrist turns so the blade follows that line whatever the arm does */
+    if(bl&&H.handR)H.handR.rotation.x=V.hRx+V.bp-(V.shRx+V.elRx+V.tx+1.25);H.body.position.y=V.by;H.body.position.z=V.bz;
+    /* feet stay flat on the ground whatever the legs do */
+    if(H.ftL){H.ftL.rotation.x=-(V.thL+V.knL)*.85;H.ftR.rotation.x=-(V.thR+V.knR)*.85}
+    if(H.robe){H.thL.rotation.x*=.55;H.thR.rotation.x*=.55;H.knL.rotation.x*=.6;H.knR.rotation.x*=.6}
+    return V};
+  /* the last key always returns to the guard pose, so the strike blends straight into idle */
+  const BACK=t=>[1,sm,null];
+  const close=K=>K.map(k=>k[2]?k:[k[0],k[1],{}]);
+  /* ---------- one-hand sword (with or without a shield) ---------- */
+  const ONE=[
+    /* A: diagonal cut from high over the right shoulder down across to the left hip */
+    [[.2,o3,{bp:-1.0,shRx:-2.6,shRz:-.55,elRx:-.75,tx:-.12,ty:.5,hy:.18,by:.025,hx:-.12,hdy:-.2,thR:.12,knR:.18,knL:.1,shLx:-.75,shLz:.25,elLx:-1.0,hb:.1}],
+     [.42,ii,{bp:2.4,shRx:-.5,shRz:.45,elRx:-.08,tx:.28,ty:-.42,hy:-.18,by:-.07,bz:.05,hx:.16,hdy:.05,thL:-.5,knL:.5,thR:.18,knR:.3,shLx:-.15,shLz:.35,elLx:-.7,hb:-.25}],
+     [.6,oo,{bp:2.7,shRx:-.28,shRz:.62,elRx:-.25,tx:.32,ty:-.5,hy:-.22,by:-.08,hx:.2,hb:-.3}],
+     [1,sm,{}]],
+    /* B: a flat sweep from out wide on the right, through the front, round to the left */
+    [[.2,o3,{hRx:-1.25,shRx:-1.35,shRz:-1.25,elRx:-.7,hRz:.6,tx:-.04,ty:.62,hy:.22,hdy:-.25,thR:.1,knR:.15,shLx:-.6,shLz:.15,elLx:-1.05,hb:.08}],
+     [.42,ii,{hRx:-1.3,shRx:-1.5,shRz:.95,elRx:-.12,hRz:0,tx:.14,ty:-.6,hy:-.26,by:-.05,bz:.04,hdy:.1,thL:-.4,knL:.4,thR:.12,knR:.24,shLx:-.2,shLz:.4,elLx:-.6,hb:-.2}],
+     [.6,oo,{hRx:-1.25,hRz:-.2,shRx:-1.3,shRz:1.2,elRx:-.3,ty:-.72,hy:-.3,by:-.06}],
+     [1,sm,{}]],
+    /* C: the heavy one, overhead and straight down, rising on the toes then stepping in and dropping the weight */
+    [[.24,o3,{bp:-1.4,shRx:-2.95,shRz:-.15,elRx:-.9,tx:-.22,ty:.2,by:.045,hx:-.18,hdy:-.08,thL:-.1,knL:.12,knR:.05,shLx:-1.1,shLz:.3,elLx:-1.0,hb:.15}],
+     [.46,ii,{bp:2.2,shRx:-.62,shRz:.08,elRx:-.05,tx:.48,ty:-.08,by:-.12,bz:.08,hx:.28,hdy:0,thL:-.62,knL:.68,thR:.25,knR:.45,shLx:.05,shLz:.3,elLx:-.5,hb:-.35}],
+     [.64,oo,{bp:2.6,shRx:-.38,elRx:-.18,tx:.52,by:-.13,hx:.3}],
+     [1,sm,{}]]];
+  /* ---------- dagger: short, quick and low ---------- */
+  const DAG=[
+    /* A: a straight stab, the blade pulled back at the hip then driven forward with a lunge */
+    [[.16,o3,{bp:1.5,shRx:.45,shRz:-.2,elRx:-1.6,tx:-.06,ty:.45,hy:.2,by:-.02,hdy:-.15,thR:.1,knR:.2,knL:.15,shLx:-.7,shLz:.2,elLx:-1.0}],
+     [.36,ii,{bp:1.6,shRx:-1.55,shRz:.05,elRx:-.05,tx:.26,ty:-.4,hy:-.2,by:-.07,bz:.09,hx:.1,hdy:.05,thL:-.55,knL:.55,thR:.22,knR:.32,shLx:.25,shLz:.25,elLx:-.6,hb:-.2}],
+     [.52,oo,{bp:1.65,shRx:-1.45,elRx:-.18,tx:.3,bz:.1}],
+     [1,sm,{}]],
+    /* B: backhand, from the left shoulder flicked out to the right */
+    [[.16,o3,{hRx:-1.2,shRx:-1.7,shRz:1.3,elRx:-1.55,hRz:-.4,tx:.04,ty:-.5,hy:-.2,hdy:.15,thL:-.15,knL:.2,shLx:-.4,shLz:.3,elLx:-.9}],
+     [.36,ii,{hRx:-1.25,shRx:-1.3,shRz:-1.05,elRx:-.1,hRz:.35,tx:.14,ty:.5,hy:.22,by:-.05,bz:.04,hdy:-.15,thR:-.35,knR:.38,thL:.1,knL:.2,shLx:-.1,shLz:.4,elLx:-.6,hb:-.18}],
+     [.52,oo,{shRz:-1.25,elRx:-.25,ty:.6}],
+     [1,sm,{}]],
+    /* C: a rising cut from low on the right up past the face, the body uncoiling out of a crouch */
+    [[.18,o3,{bp:2.8,shRx:.25,shRz:-.35,elRx:-.35,tx:.22,ty:.4,hy:.15,by:-.07,hx:.1,thL:-.3,knL:.45,thR:.1,knR:.4,shLx:-.5,shLz:.3,elLx:-1.0}],
+     [.4,ii,{bp:-.4,shRx:-2.65,shRz:-.2,elRx:-.25,tx:-.12,ty:-.3,hy:-.12,by:.03,bz:.04,hx:-.12,thL:-.3,knL:.25,thR:.08,knR:.1,shLx:-.1,shLz:.4,elLx:-.5,hb:-.3}],
+     [.56,oo,{bp:-.6,shRx:-2.85,elRx:-.4,tx:-.15,by:.035}],
+     [1,sm,{}]]];
+  /* ---------- two-hand sword: both hands on the hilt, big slow arcs, the left arm follows the right ---------- */
+  const TWO=[
+    /* A: high cleave, the blade raised behind the head and brought down with a deep crouch */
+    [[.28,o3,{bp:-1.3,shRx:-2.85,shRz:.32,elRx:-.9,shLx:-2.75,shLz:-.42,elLx:-1.0,hLx:-.6,tx:-.24,ty:.12,hy:.05,by:.05,hx:-.2,thR:.15,knR:.15,knL:.12,hb:.2}],
+     [.5,ii,{bp:2.1,shRx:-.7,shRz:.32,elRx:-.1,shLx:-.62,shLz:-.4,elLx:-.32,hLx:.2,tx:.55,ty:-.05,hy:0,by:-.15,bz:.08,hx:.32,thL:-.7,knL:.78,thR:.3,knR:.55,hb:-.4}],
+     [.68,oo,{bp:2.5,shRx:-.42,elRx:-.2,shLx:-.38,elLx:-.4,tx:.6,by:-.16,hx:.34}],
+     [1,sm,{}]],
+    /* B: from over the right shoulder, cutting down to the left hip with a full twist of the body */
+    [[.28,o3,{bp:-1.1,shRx:-2.5,shRz:-.35,elRx:-1.0,shLx:-2.2,shLz:-.95,elLx:-1.2,hLx:-.5,tx:-.14,ty:.72,hy:.32,by:.03,hdy:-.28,thR:.18,knR:.22,knL:.12,hb:.15}],
+     [.5,ii,{bp:2.3,shRx:-.6,shRz:.75,elRx:-.15,shLx:-.85,shLz:.15,elLx:-.3,hLx:.2,tx:.38,ty:-.68,hy:-.32,by:-.12,bz:.07,hx:.22,hdy:.1,thL:-.62,knL:.65,thR:.25,knR:.45,hb:-.35}],
+     [.68,oo,{bp:2.6,shRx:-.38,shRz:.9,shLx:-.6,shLz:.3,tx:.42,ty:-.8,hy:-.36,by:-.13}],
+     [1,sm,{}]],
+    /* C: a full-turn sweep, coiled to the right and unwound all the way round to the left at waist height */
+    [[.3,o3,{hRx:-1.25,shRx:-1.2,shRz:-1.1,elRx:-.85,hRz:.6,shLx:-1.0,shLz:-.95,elLx:-1.35,hLx:-.4,tx:.05,ty:.95,hy:.45,by:-.04,hdy:-.35,thR:.2,knR:.32,thL:-.1,knL:.25,hb:.1}],
+     [.52,ii,{hRx:-1.3,shRx:-1.4,shRz:.95,elRx:-.12,hRz:0,shLx:-1.3,shLz:.6,elLx:-.35,hLx:0,tx:.18,ty:-.9,hy:-.45,by:-.1,bz:.05,hdy:.2,thL:-.5,knL:.55,thR:.2,knR:.4,hb:-.3}],
+     [.7,oo,{hRz:-.2,shRx:-1.25,shRz:1.15,shLz:.8,ty:-1.05,hy:-.5,by:-.11}],
+     [1,sm,{}]]];
+  /* ---------- staff in melee: overhead strike, sweep, thrust; both hands on the shaft ---------- */
+  const STF=[
+    [[.22,o3,{shRx:-2.8,shRz:-.25,elRx:-.9,shLx:-2.3,shLz:-.5,elLx:-1.2,tx:-.15,ty:.3,hy:.12,by:.03,hx:-.12,hdy:-.15,knR:.12,sw:-.7,hb:.1}],
+     [.44,ii,{shRx:-1.05,shRz:.05,elRx:-.12,shLx:-.9,shLz:-.2,elLx:-.6,tx:.32,ty:-.06,hy:-.02,by:-.08,bz:.06,hx:.2,hdy:0,thL:-.48,knL:.45,thR:.2,knR:.28,sw:1.3,hb:-.3}],
+     [.62,oo,{shRx:-.7,elRx:-.35,tx:.34,by:-.09,sw:1.0}],
+     [1,sm,{}]],
+    [[.22,o3,{shRx:-1.2,shRz:.85,elRx:-.55,shLx:-.4,shLz:.5,elLx:-.6,tx:.02,ty:-.5,hy:-.2,hdy:.22,thR:-.1,sw:.55}],
+     [.44,ii,{shRx:-1.45,shRz:-.6,elRx:-.1,shLx:-.3,shLz:-.1,elLx:-.5,tx:.12,ty:.4,hy:.2,by:-.05,bz:.04,hdy:-.1,thR:-.35,knR:.35,knL:.15,sw:1.25,hb:-.2}],
+     [.62,oo,{shRz:-.85,ty:.5,sw:.8}],
+     [1,sm,{}]],
+    [[.22,o3,{shRx:-.4,shRz:-.3,elRx:-1.5,shLx:-.7,shLz:.25,elLx:-1.0,tx:-.08,ty:.42,hy:.18,by:.01,bz:-.03,hdy:-.1,thR:.12,sw:.35,orb:.2}],
+     [.42,ii,{shRx:-1.58,shRz:0,elRx:-.04,shLx:.15,shLz:.3,elLx:-.2,tx:.2,ty:-.06,hy:-.02,by:-.06,bz:.08,hx:.1,hdy:.06,thL:-.5,knL:.42,thR:.22,knR:.25,sw:1.58,orb:.95,hb:-.2}],
+     [.62,oo,{shRx:-1.4,elRx:-.2,sw:1.4,orb:.6}],
+     [1,sm,{orb:0}]]];
+  /* ---------- 일격필살: leap of weight, both hands high, a crushing chop into a deep crouch ---------- */
+  const CHOP=[[.18,o3,{bp:.6,shRx:-1.0,shRz:-.3,elRx:-1.2,shLx:-1.0,shLz:-.3,elLx:-1.3,tx:.2,ty:.25,by:-.06,thL:-.2,knL:.4,knR:.4,hb:.1}],
+    [.4,sm,{bp:-1.5,shRx:-3.0,shRz:.3,elRx:-.85,shLx:-2.95,shLz:-.4,elLx:-.95,hLx:-.6,tx:-.28,ty:.05,by:.07,hx:-.22,thL:-.15,knL:.12,knR:.08,hb:.25}],
+    [.6,ii,{bp:2.2,shRx:-.55,shRz:.3,elRx:-.08,shLx:-.48,shLz:-.4,elLx:-.25,hLx:.3,tx:.62,ty:0,by:-.17,bz:.1,hx:.35,thL:-.75,knL:.85,thR:.32,knR:.65,hb:-.45}],
+    [.78,oo,{bp:2.5,shRx:-.4,elRx:-.2,shLx:-.35,tx:.64,by:-.18}],
+    [1,sm,{}]];
+  /* ---------- bow: the arrow is already loosed when the attack starts, so: full draw, release (string snaps, the draw hand flies back open),
+     then the archer reaches over the shoulder for the next arrow and comes back to a half-drawn ready ---------- */
+  const BOW=[[.0,ln,{shLx:-1.55,shLz:0,elLx:-.02,shRx:-1.5,shRz:.15,elRx:-2.3,hRx:0,tx:.02,ty:-.55,hy:-.3,hdy:.42,hx:.04,thL:-.18,knL:.12,thR:.12,knR:.12,str:1}],
+    [.14,ln,{str:1}],
+    [.26,o3,{shRx:-1.35,shRz:-.35,elRx:-.95,shLx:-1.62,elLx:0,tx:-.04,ty:-.62,hy:-.34,by:.01,hdy:.4,str:0,hb:.12}],
+    [.46,oo,{shRx:-1.2,shRz:-.6,elRx:-.6,ty:-.58,hdy:.38}],
+    [.66,sm,{shRx:-2.6,shRz:-.2,elRx:-1.9,hRx:-.4,shLx:-1.2,elLx:-.35,tx:0,ty:-.25,hy:-.12,hdy:.15,thL:-.08,knL:.08}],
+    [1,sm,{}]];
+  /* ---------- staff spell: draw power in (orb swells), thrust the staff and push the free palm at the target (orb flares), a recoil, then the staff swings back up to rest ---------- */
+  const CAST=[[.0,ln,{shRx:-.9,shRz:-.2,elRx:-1.4,shLx:-1.0,shLz:.45,elLx:-1.6,hLx:-.4,tx:-.1,ty:.3,hy:.12,by:.02,hx:-.1,hdy:-.12,thR:.1,knR:.12,sw:.4,orb:.5}],
+    [.16,o3,{shRx:-1.65,shRz:.0,elRx:-.1,shLx:-1.55,shLz:-.05,elLx:-.12,hLx:-1.1,tx:.2,ty:-.15,hy:-.08,by:-.05,bz:.07,hx:.08,hdy:.05,thL:-.48,knL:.42,thR:.2,knR:.25,sw:1.55,orb:1.3,hb:-.25}],
+    [.34,oo,{shRx:-1.55,elRx:-.2,shLx:-1.45,elLx:-.2,tx:.15,bz:.05,sw:1.45,orb:1.0}],
+    [.62,sm,{shRx:-2.4,shRz:-.2,elRx:-.6,shLx:-.5,shLz:.3,elLx:-.6,hLx:0,tx:-.04,ty:.05,hy:0,by:.01,bz:0,hx:-.08,thL:-.1,knL:.08,thR:0,knR:.06,sw:.2,orb:.55}],
+    [1,sm,{orb:0}]];
+  /* a spell without a staff: the weapon hand stays up, the free hand pushes out an open palm */
+  const PALM=[[.0,ln,{shLx:-.6,shLz:.5,elLx:-1.8,hLx:-.6,tx:-.08,ty:-.35,hy:-.12,hdy:.1,shRx:-.4,elRx:-.8}],
+    [.18,o3,{shLx:-1.6,shLz:-.1,elLx:-.05,hLx:-1.2,tx:.18,ty:.25,hy:.12,by:-.04,bz:.06,thL:-.45,knL:.4,knR:.2,hb:-.2}],
+    [.4,oo,{shLx:-1.5,elLx:-.15,tx:.14,bz:.05}],
+    [1,sm,{}]];
+  return function(H,anim,u){
+    const wc=H.staff?'staff':H.wc||'one';let V=null;
+    if(anim[0]=='s'&&anim.length==2&&'ABC'.includes(anim[1])){const cs='ABC'.indexOf(anim[1]);
+      /* flat sweeps (one-hand B, dagger B, two-hand C) hold the blade level with the wrist instead of following a pitch line */
+      V=run(H,(wc=='staff'?STF:wc=='dagger'?DAG:wc=='two'?TWO:ONE)[cs],u,wc!='staff'&&!!H.sword&&cs!=(wc=='two'?2:1));
+      /* with a shield, the shield arm stays up in front instead of swinging free */
+      if(H.shield&&wc!='two'){H.shL.rotation.x=Math.min(H.shL.rotation.x,-.45);H.elL.rotation.x=Math.min(H.elL.rotation.x,-.85)}}
+    else if(anim=='sD'){V=run(H,CHOP,u,!!H.sword);if(H.shield){/* shield bearers chop one-handed and drive the shield forward */H.shL.rotation.x=lerp(-.5,-1.1,Math.sin(u*Math.PI));H.shL.rotation.z=.25;H.elL.rotation.x=-1.0;H.handL.rotation.x=0}}
+    else if(anim=='shot'){V=run(H,H.bow?BOW:H.staff?CAST:PALM,u);if(H.bowStr)H.bowStr.position.z=H.strZ-.17*V.str}
+    if(!V)return false;
+    if(H.staff)H.staffSw=V.sw;if(H.orb)H.orb.scale.setScalar(.055*(1+V.orb));
+    return true}})();
 function pose(H,anim,k){reset(H);H.shL.rotation.z=.1;H.shR.rotation.z=-.1;const n=ANIMS[anim],u=(k+.5)/n;
   if(anim=='walk')walk(H,k/n*Math.PI*2,1);
   else{walk(H,0,0);const t=k/n*Math.PI*2;H.body.position.y=Math.sin(t)*.007;H.hips.rotation.z=Math.sin(t)*.025;H.torso.rotation.z=-Math.sin(t)*.02;H.torso.rotation.x=Math.sin(t*2)*.012;H.head.rotation.z=Math.sin(t)*.015;H.head.rotation.y=Math.sin(t)*.05;H.hairB.rotation.x=Math.sin(t+1)*.035;H.hairB.rotation.z=Math.sin(t+1.2)*.04;H.shL.rotation.z=.1+Math.sin(t*2)*.02;H.shR.rotation.z=-.1-Math.sin(t*2)*.02;H.knL.rotation.x=.05+Math.max(0,Math.sin(t))*.08;H.knR.rotation.x=.05+Math.max(0,-Math.sin(t))*.08}
@@ -1205,60 +1332,11 @@ function pose(H,anim,k){reset(H);H.shL.rotation.z=.1;H.shR.rotation.z=-.1;const 
   if(H.bow&&anim!='shot'){H.shL.rotation.x=-.35;H.elL.rotation.x=-.45}
   if(H.staff&&anim!='shot'){H.shR.rotation.x=-.25;H.elR.rotation.x=-.55}
   if(H.sword&&anim=='idle'){H.shR.rotation.x=-.25;H.elR.rotation.x=-.5}
-  if(anim[0]=='s'&&anim.length==2&&'ABC'.includes(anim[1])){/* b276 melee: three different blows for sword and for staff, each in three phases:
-      a short wind-up (anticipation), a fast strike that eases in and out, then a follow-through that settles back toward guard.
-      The whole body takes part: hips and torso counter-rotate, the front leg steps in, the head leads, the off arm balances */
-    const cs='ABC'.indexOf(anim[1]),st=!!H.staff,KW=.26,KS=.6,sm=x=>x*x*(3-2*x),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,oo=x=>1-(1-x)*(1-x);
-    const ph=u<KW?[0,sm(u/KW)]:u<KS?[1,io((u-KW)/(KS-KW))]:[2,oo((u-KS)/(1-KS))];
-    const RS={shRx:st?-.25:-.25,shRz:-.1,elRx:st?-.55:-.5,tx:0,ty:0,hy:0,by:0,bz:0,hx:0,hdy:0,thL:0,knL:.05,thR:0,knR:.05,shLx:H.shield?-.4:-.1,shLz:.1,elLx:H.shield?-1:-.2,sw:0};
-    const K=(st?[
-      /* staff A: overhead strike, the head of the staff comes down in front */
-      [{shRx:-2.75,shRz:-.25,elRx:-.85,tx:-.14,ty:.32,hy:.12,by:.03,hx:-.12,hdy:-.15,thL:-.05,shLx:-.5,shLz:.35,elLx:-.6,sw:-.7},
-       {shRx:-1.05,shRz:.05,elRx:-.12,tx:.3,ty:-.04,hy:-.02,by:-.06,hx:.18,hdy:0,thL:-.42,knL:.38,knR:.22,shLx:.15,shLz:.2,elLx:-.3,sw:1.25},
-       {shRx:-.6,shRz:.05,elRx:-.4,tx:.1,ty:-.08,hy:-.05,by:-.02,hx:.05,thL:-.15,knL:.14,knR:.1,shLx:-.1,sw:.45}],
-      /* staff B: a wide sweep from left to right at waist height */
-      [{shRx:-1.2,shRz:.8,elRx:-.55,tx:.02,ty:-.48,hy:-.18,by:0,hdy:.22,thR:-.08,shLx:-.3,shLz:.45,elLx:-.5,sw:.55},
-       {shRx:-1.45,shRz:-.2,elRx:-.08,tx:.08,ty:.08,hy:.04,by:-.04,hdy:0,thR:-.3,knR:.26,knL:.16,shLx:-.2,shLz:-.2,elLx:-.4,sw:1.2},
-       {shRx:-.95,shRz:-.75,elRx:-.35,tx:.03,ty:.32,hy:.12,by:-.015,thR:-.1,knR:.1,sw:.6}],
-      /* staff C: a straight thrust, the orb flares at the end */
-      [{shRx:-.45,shRz:-.3,elRx:-1.45,tx:-.06,ty:.38,hy:.16,by:.01,bz:-.03,hdy:-.1,thR:.1,shLx:-.6,shLz:.25,elLx:-.9,sw:.35},
-       {shRx:-1.55,shRz:0,elRx:-.04,tx:.16,ty:-.02,hy:0,by:-.05,bz:.05,hx:.1,hdy:.06,thL:-.45,knL:.34,knR:.2,shLx:.1,shLz:.3,elLx:-.2,sw:1.55},
-       {shRx:-1.0,shRz:0,elRx:-.4,tx:.06,ty:-.1,hy:-.04,by:-.02,thL:-.18,knL:.15,sw:1.0}]
-    ]:[
-      /* sword A: diagonal slash from the right shoulder down across the body */
-      [{shRx:-2.7,shRz:-.5,elRx:-1.1,tx:-.08,ty:.42,hy:.14,by:.02,hx:-.08,hdy:-.2,thL:-.08,knR:.1},
-       {shRx:-.42,shRz:.08,elRx:-.08,tx:.22,ty:-.1,hy:-.04,by:-.05,hx:.12,hdy:0,thL:-.42,knL:.36,knR:.22},
-       {shRx:-.3,shRz:.4,elRx:-.35,tx:.08,ty:-.28,hy:-.08,by:-.02,thL:-.15,knL:.13,knR:.08}],
-      /* sword B: a flat backhand cut from left to right */
-      [{shRx:-.55,shRz:1.05,elRx:-.5,tx:0,ty:-.5,hy:-.18,by:0,hdy:.12,thR:-.08},
-       {shRx:-.5,shRz:-.1,elRx:-.04,tx:.08,ty:.08,hy:.04,by:-.045,hdy:0,thR:-.32,knR:.27,knL:.16},
-       {shRx:-.45,shRz:-.85,elRx:-.3,tx:.03,ty:.3,hy:.1,by:-.015,thR:-.1,knR:.1}],
-      /* sword C: heavy overhead cleave with a step and a dip */
-      [{shRx:-3.05,shRz:-.12,elRx:-1.45,tx:-.2,ty:.1,hy:.04,by:.06,hx:-.16,hdy:-.06,knL:.08,knR:.08},
-       {shRx:-.5,shRz:.05,elRx:-.04,tx:.42,ty:0,hy:0,by:-.09,hx:.22,thL:-.52,knL:.5,knR:.36},
-       {shRx:-.3,shRz:0,elRx:-.25,tx:.18,ty:-.04,by:-.035,hx:.08,thL:-.2,knL:.2,knR:.12}]
-    ])[cs];
-    const A=ph[0]==0?RS:ph[0]==1?K[0]:K[1],B=ph[0]==0?K[0]:ph[0]==1?K[1]:K[2],e=ph[1],g=k2=>{const x=A[k2]??RS[k2],y=B[k2]??RS[k2];return x+(y-x)*e};
-    H.shR.rotation.x=g('shRx');H.shR.rotation.z=g('shRz');H.elR.rotation.x=g('elRx');H.torso.rotation.x=g('tx');H.torso.rotation.y=g('ty');H.hips.rotation.y=g('hy');
-    H.body.position.y=g('by');H.body.position.z=g('bz');H.head.rotation.x=g('hx');H.head.rotation.y=g('hdy');
-    if(H.thL)H.thL.rotation.x=g('thL');if(H.thR)H.thR.rotation.x=g('thR');H.knL.rotation.x=g('knL');H.knR.rotation.x=g('knR');
-    H.shL.rotation.x=g('shLx');H.shL.rotation.z=g('shLz');H.elL.rotation.x=g('elLx');
-    if(st){H.staffSw=g('sw');if(cs==2&&H.orb)H.orb.scale.setScalar(.055*(1+.9*Math.max(0,Math.sin(Math.max(0,Math.min(1,(u-.3)/.6))*Math.PI))))}
-    /* hair and cape trail the motion */
-    H.hairB.rotation.x=-.25*Math.sin(u*Math.PI);H.hairB.rotation.z=(cs==1?-.18:.12)*Math.sin(u*Math.PI)}
-  if(anim=='sD'){/* 일격필살: both hands raise the blade overhead, then a hard downward chop with a crouch */
-    const w=Math.min(1,u/.38),st=Math.max(0,(u-.38)/.62),e=1-(1-st)**4;
-    H.shR.rotation.x=lerp(lerp(-.3,-3.05,w),-.65,e);H.shR.rotation.z=lerp(-.1,.25,w)*(1-e)+.05*e;H.elR.rotation.x=lerp(lerp(-.4,-.7,w),-.15,e);
-    H.shL.rotation.x=lerp(lerp(-.4,-2.85,w),-.5,e);H.shL.rotation.z=lerp(.1,-.35,w)*(1-e)-.15*e;H.elL.rotation.x=lerp(lerp(-.6,-.8,w),-.3,e);
-    H.torso.rotation.x=lerp(lerp(0,-.22,w),.42,e);H.torso.rotation.y=lerp(0,.15,w)*(1-e);H.head.rotation.x=lerp(-.1,.18,e);
-    H.body.position.y=Math.sin(w*Math.PI*.5)*.05*(1-e)-.06*e;H.knL.rotation.x=.05+.5*e;H.knR.rotation.x=.05+.35*e;H.hairB.rotation.x=lerp(.1,-.35,e)}
-  if(anim=='shot'){if(H.bow){const dr=Math.min(1,u*2.2);H.shL.rotation.x=-1.55;H.shL.rotation.z=0;H.elL.rotation.x=0;H.shR.rotation.x=-1.5;H.elR.rotation.x=lerp(-.6,-2.2,dr)*(u>.8?0:1)-(u>.8?.6:0);H.torso.rotation.y=-.3;if(H.bowStr)H.bowStr.position.z=H.strZ-.16*dr*(u>.8?0:1)}
-    else if(H.staff){H.shR.rotation.x=lerp(-2.2,-1.2,u);H.elR.rotation.x=-.2;H.orb.scale.setScalar(.055*(1+(1-u)*.8))}
-    else{H.shR.rotation.x=lerp(-2.6,-.7,u);H.elR.rotation.x=-.4}}
+  /* b294: melee, 일격필살 and shot/cast come from the motion tables (MO) */MO(H,anim,u);
   if(anim=='hit'){const e=k?.5:1;H.torso.rotation.x=-.28*e;H.head.rotation.x=-.25*e;H.shR.rotation.x-=.3*e;H.shL.rotation.x-=.3*e;H.body.position.z=-.05*e}
   if(anim=='die'){const e=Math.min(1,(k+1)/n);const f=e*e;H.body.rotation.x=-f*1.42;H.body.position.y=f*.06;H.knL.rotation.x=.4*f;H.knR.rotation.x=.7*f;H.shL.rotation.x=-1.2*f;H.shR.rotation.x=-1.6*f;H.head.rotation.x=-.3*f}
   if(H.cape){const mv=anim=='walk'?1:0;H.cape.rotation.x=.12+.32*mv+(anim[0]=='s'&&anim.length==2?(anim=='sD'?.2:.35):0)+Math.sin(k/n*Math.PI*2)*.04;if(anim=='die')H.cape.rotation.x=.05}
-  if(H.staff){if(anim=='shot')H.staff.rotation.x=1.2;else H.staff.rotation.x=-(H.shR.rotation.x+H.elR.rotation.x)+(H.staffSw||0);H.staffSw=0}
+  if(H.staff){H.staff.rotation.x=-(H.shR.rotation.x+H.elR.rotation.x)+(H.staffSw||0);H.staffSw=0}
   if(H.bow)H.bow.rotation.x=-(H.shL.rotation.x+H.elL.rotation.x)}
 
 
@@ -7285,10 +7363,14 @@ async function gmClick(e){const t=e.target.closest('button');if(t&&t.dataset.ghi
    /pres/{room}/{uid} = {n,c,g,l,eq,x,y,fx,fy,a,ak,m,mt,t}. Each player writes only their own entry (database rules check auth.uid).
    Monsters, drops and combat stay on each player's own screen for now. */
 const RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app';
+/* b294 attack timing: each weapon swings at its own pace (dagger quick, two-hand heavy), never longer than the attack interval allows;
+   actU turns a count-down timer into 0..1 progress from whatever value it was last started at, so any duration plays the whole motion */
+function swDur(){const k=wKind(),it=IT(INV.eq.w),b=k=='staff'?.38:it&&it.dagger?.3:it&&it.hands==2?.46:.36;return Math.min(b/(P.spdMul||1),atkCdP()*.85)}
+const ACTU={};function actU(n,T){const s=ACTU[n]||(ACTU[n]={d:0,p:0});if(T>s.p+1e-4)s.d=T;s.p=T;return T>0&&s.d>0?Math.max(0,Math.min(.999,1-T/s.d)):0}
 const NET=(()=>{
   const others=new Map();let es=null,room=null,openT=0,lastSend=0,lastBeat=0,lastSig='',lookSig='',ak=0,lastAn='',sending=false,queued=null,down=false,fails=0,retryT=0,hello=false;
   const me=()=>CLOUD.S&&CLOUD.S.uid,ok=()=>!!(CLOUD.on&&CLOUD.S&&ACCT&&started&&SLOT!=null);
-  const ACTD={sA:.28,sB:.28,sC:.28,sD:.46,shot:.34,hit:.2};
+  const ACTD={sA:.38,sB:.38,sC:.38,sD:.46,shot:.4,hit:.2};
   const url=async p=>`${RTDB}/${p}.json?auth=${encodeURIComponent(await CLOUD.tok())}`;
   /* b279: up to three writes in flight (one at a time capped movement updates at one per round trip, so other players saw us move in bursts).
      A write that has to wait is merged into the waiting one, so a party, heal or chat field is never dropped by a newer position */
@@ -7462,7 +7544,7 @@ function doAttack(){
   const rg=rangeP(),kind=wKind();P.atkCd=atkCdP();
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in Lineage; spells are cast with the skill key */
-  if(kind!='bow'){P.swingT=.28;if(time-P.lastAtk>1.2)P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%3;P.lastAtk=time;if(m){faceTo(m);setTarget(m);hit(m,1)}return}
+  if(kind!='bow'){P.swingT=swDur();if(time-P.lastAtk>1.2)P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%3;P.lastAtk=time;if(m){faceTo(m);setTarget(m);hit(m,1)}return}
   P.shotT=.32;if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
@@ -8174,7 +8256,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 294`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 295`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9298,7 +9380,7 @@ const pv=$('pv'),pvx=pv.getContext('2d');
 /* equipment-window portrait: a sharp 3D still of your own look on a dark gold stage (light rays, emblem ring, floor glow, soft gold halo, drifting motes); the still and the halo are cached per look */
 let PVC=null;
 function pvStill(){const H3=window.HERO3D;if(!H3||H3.broken||!heroOn||!H3.shot)return null;const look={g:P.gender,cls:P.cls,eq:INV.eq},k=JSON.stringify(look);if(PVC&&PVC.k===k)return PVC;
-  let im;try{im=wKind()=='bow'?H3.shot(look,(1+HDIR)%8,1.12,MOBILE?420:600,0,'shot',1):H3.shot(look,(1+HDIR)%8,1.12,MOBILE?420:600,0,'sA',2)}catch(e){return null}
+  let im;try{im=wKind()=='bow'?H3.shot(look,(1+HDIR)%8,1.12,MOBILE?420:600,0,'shot',0):H3.shot(look,(1+HDIR)%8,1.12,MOBILE?420:600,0,'sA',1)}catch(e){return null}
   const sw=Math.max(8,im.width/7|0),sm=document.createElement('canvas');sm.width=sm.height=sw;const g=sm.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,sw,sw);g.globalCompositeOperation='source-in';g.fillStyle='#ffc25a';g.fillRect(0,0,sw,sw);
   const halo=document.createElement('canvas');halo.width=halo.height=sw*3;const h=halo.getContext('2d');h.imageSmoothingQuality='high';for(const[dx,dy]of[[0,0],[-2,0],[2,0],[0,-2],[0,2]])h.drawImage(sm,sw+dx,sw+dy);
   const h2=document.createElement('canvas');h2.width=h2.height=sw;const q=h2.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(halo,sw*.5,sw*.5,sw*2,sw*2,0,0,sw,sw);
@@ -11410,8 +11492,8 @@ function drawPlayer(px,py,o){
     {const wk=wKind(),pk=JSON.stringify([look.g,look.cls,look.eq]);if(H3.__pw!==pk){H3.__pw=pk;H3.prewarm(look,wk=='bow'?['idle','shot','walk']:wk=='staff'?['idle','sA','sB','sC','walk','shot']:['idle','sA','sB','sC','walk'],true)}}
     const d=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,mk=P.mvK||0;let an='idle',k=Math.floor(time*4);
     if(P.chopT>0){an='sD';k=Math.min(7,Math.floor((1-P.chopT/.46)*8))}
-    else if(P.swingT>0){an=['sA','sB','sC'][P.cs||0];k=Math.min(7,Math.floor((1-P.swingT/.28)*8))}
-    else if(P.shotT>0){an='shot';k=Math.min(5,Math.floor((1-P.shotT/.34)*6))}
+    else if(P.swingT>0){an=['sA','sB','sC'][P.cs||0];k=Math.min(7,Math.floor(actU('sw',P.swingT)*8))}
+    else if(P.shotT>0){an='shot';k=Math.min(7,Math.floor(actU('sh',P.shotT)*8))}
     else if(P.last<.2&&P.hp>0){an='hit';k=P.last<.1?0:1}
     else if(mk>.02){an='walk';k=Math.floor(((P.walk*9/(2*Math.PI))%1+1)%1*HERO3D.ANIMS.walk)}
     if((an[0]=='s'||an=='shot')&&!H3.has(look,(d+HDIR)%8,an)){H3.rush(look,(d+HDIR)%8,an);H3.pump(MOBILE?6:9,true)}
@@ -11472,7 +11554,7 @@ function drawPlayer(px,py,o){
   if(ranged=='bow'){hx=7+dx+sw*2*fwd;hy=-30+b;a=-1.35;if(shotT>0){const k=Math.min(1,(.32-shotT)/.12);hx=9+dx+5*k;hy=-37+b;a=-1.35+1.25*k}}
   else if(ranged=='staff'){hx=8+dx+sw*2*fwd;hy=-31+b;a=-1.45;if(shotT>0){const k=Math.sin(Math.min(1,(.4-shotT)/.4)*Math.PI);hx=9+dx+6*k;hy=-33+b-4*k;a=-1.45+.9*k}}
   else if(spinT>0){a=time*28;hx=9+dx;hy=-34}
-  else if(swingT>0){const k=1-swingT/.28;[hx,hy,a,len]=pose(P.cs,k);hy+=b;trail=k}
+  else if(swingT>0){const k=o?1-swingT/.28:actU('sw',swingT);[hx,hy,a,len]=pose(P.cs,k);hy+=b;trail=k}
   const sword=()=>{if(!WL)return;
     if(WL.type=='bow'){ctx.save();ctx.translate(hx,hy);ctx.rotate(a);const pull=shotT>0?Math.max(0,Math.min(1,(.32-shotT)/.1))*(shotT>.08?1:0)*7:0;
       ctx.strokeStyle=OL;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-3,-17);ctx.quadraticCurveTo(7,0,-3,17);ctx.stroke();ctx.strokeStyle=lin(ctx,0,-17,0,17,WL.wood);ctx.lineWidth=2.4;ctx.stroke();
@@ -11814,16 +11896,18 @@ function graded(X,Y,w,h,ox,oy,fn,ol){if((LQ>=1||MOBILE)&&!ol){ctx.save();ctx.tra
 /* overhead stack (bottom to top): head, name, HP bar, speech bubble */
 /* sword trail: a bright crescent that follows the swing; bow string flash */
 let heroOn=true,HDIR=0,heroPW=39;
-function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const u=Math.min(1,(1-P.swingT/.28)*1.25),cs=P.cs||0;
+function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const u=Math.min(1,Math.max(0,(actU('sw',P.swingT)-.1)*1.9)),cs=P.cs||0;
     /* the slash is cut in front of the hero along the facing snapped to 8 directions (sideways, up/down, diagonal): a crescent across the blow,
        tilted per combo step (A: level sweep, B: rising diagonal, C: heavy downward cut) and drawn on the ground plane's squash */
     const d8=Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))*(Math.PI/4),fx=Math.cos(d8),fy=Math.sin(d8)*.5,fl=Math.hypot(fx,fy),ux=fx/fl,uy=fy/fl;
-    const tilt=cs==0?0:cs==1?.55:-.9,nx0=-uy,ny0=ux,nx=nx0*Math.cos(tilt)-ny0*Math.sin(tilt),ny=nx0*Math.sin(tilt)+ny0*Math.cos(tilt),sp=cs==1?-1:1;
-    const cx=px+ux*21,cyy=py-(cs==2?28:22)+uy*14,L=cs==2?30:27,bul=cs==2?9:12,fade=1-Math.max(0,(u-.72)/.28);
+    /* each weapon's three blows have their own line (matches the hero motions): one-hand diagonal/level/overhead, dagger stab/backhand/rising, two-hand overhead/diagonal/full sweep */
+    const wi=IT(INV.eq.w),cut=(wKind()=='staff'?['vert','level','thrust']:wi&&wi.dagger?['thrust','level','rise']:wi&&wi.hands==2?['vert','diag','level']:['diag','level','vert'])[cs],
+      tilt={level:0,diag:.6,vert:-.95,rise:-.95,thrust:1.45}[cut],nx0=-uy,ny0=ux,nx=nx0*Math.cos(tilt)-ny0*Math.sin(tilt),ny=nx0*Math.sin(tilt)+ny0*Math.cos(tilt),sp=cut=='rise'||cut=='level'&&wi&&wi.dagger?-1:1;
+    const cx=px+ux*(cut=='thrust'?26:21),cyy=py-(cut=='vert'?28:22)+uy*14,L=cut=='thrust'?20:cut=='vert'?30:wi&&wi.hands==2?32:27,bul=cut=='thrust'?2:cut=='vert'?9:12,fade=1-Math.max(0,(u-.72)/.28);
     const pt=t=>{const s2=(t*2-1)*sp,b=(1-s2*s2)*bul;return[cx+nx*L*s2+ux*b,cyy+ny*L*s2+uy*b*.8]};
     const head=Math.min(1,u*1.15),tail=Math.max(0,head-.75);
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const col=cs==2?'255,214,140':'190,230,255';
-    {/* one tapered ribbon (no seams): thin at the tail, widest just behind the bright head */const M=16,Lp=[],Rp=[],mw=cs==2?8.5:7;for(let i=0;i<=M;i++){const t=tail+(head-tail)*i/M,[x,y]=pt(t),[x2,y2]=pt(Math.min(1,t+.01)),[x0,y0]=pt(Math.max(0,t-.01)),tx=x2-x0,ty=y2-y0,tl=Math.hypot(tx,ty)||1,w=(.6+(i/M)*mw)*(1-.4*Math.abs(t*2-1))/2;Lp.push([x-ty/tl*w,y+tx/tl*w]);Rp.push([x+ty/tl*w,y-tx/tl*w])}
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const col=cs==2||wi&&wi.hands==2&&cs==0?'255,214,140':'190,230,255';
+    {/* one tapered ribbon (no seams): thin at the tail, widest just behind the bright head */const M=16,Lp=[],Rp=[],mw=cut=='thrust'?5:wi&&wi.hands==2?9.5:cs==2?8.5:7;for(let i=0;i<=M;i++){const t=tail+(head-tail)*i/M,[x,y]=pt(t),[x2,y2]=pt(Math.min(1,t+.01)),[x0,y0]=pt(Math.max(0,t-.01)),tx=x2-x0,ty=y2-y0,tl=Math.hypot(tx,ty)||1,w=(.6+(i/M)*mw)*(1-.4*Math.abs(t*2-1))/2;Lp.push([x-ty/tl*w,y+tx/tl*w]);Rp.push([x+ty/tl*w,y-tx/tl*w])}
       const[gx0,gy0]=pt(tail),[gx1,gy1]=pt(head),gr=ctx.createLinearGradient(gx0,gy0,gx1,gy1);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.6,`rgba(${col},${.45*fade})`);gr.addColorStop(1,`rgba(${col},${.9*fade})`);ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(Lp[0][0],Lp[0][1]);for(const q of Lp)ctx.lineTo(q[0],q[1]);for(let i=Rp.length-1;i>=0;i--)ctx.lineTo(Rp[i][0],Rp[i][1]);ctx.closePath();ctx.fill()}
     {const[x0,y0]=pt(Math.max(tail,head-.18)),[x1,y1]=pt(head);ctx.lineCap='round';ctx.strokeStyle=`rgba(255,255,255,${.9*fade})`;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
     if(u>.35&&u<.75){const[hx,hy]=pt(.5);const g=ctx.createRadialGradient(hx,hy,0,hx,hy,14);g.addColorStop(0,`rgba(${col},${.35*fade})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(hx-14,hy-14,28,28)}
@@ -12076,7 +12160,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 294 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 295 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

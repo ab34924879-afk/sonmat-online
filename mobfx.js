@@ -777,6 +777,36 @@ function dwolfX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m)
   const sc=K2.mat('dwscar',0x6a5a52,{roughness:.6});for(const[x,z,r]of[[.12,.1,.5],[-.12,-.05,-.4]])K2.slab(T,sc,.006*s,.12*s,.006*s,x*s,.05*s,z*s,0,0,r)}
 for(const[k,f]of Object.entries({orc:orcX,orca:orcaX,orcw:orcwX,orcs:orcsX,orcl:orclX,dwarf:dwarfX,vspider:vspiderX,dwolf:dwolfX})){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);if(f0&&k[0]==='o')f0(H,TH,TX,K2);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
 
+/* ---------- realism batch 4 (Lv13~15): werewolf pack, ogre, zombie, flame skull, skeleton ---------- */
+/* werewolves: real wolf coats that differ by rank (grey-brown, tawny, slate, near-black, silver), a paler chest and muzzle */
+const WWC={wwolf:[0x7e7262,0xa89a86],wwarch:[0x8e7252,0xb8a688],wwspear:[0x6a6662,0x9a968e],wwaxe:[0x4e443a,0x7a7064],wwalpha:[0x9a9894,0xd0ccc4]};
+function wwX(H,TH,TX,K2,k){const[c,lt]=WWC[k],C=new TH.Color(c);recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xd09a40);n.emissiveIntensity=.55};
+    if(m.map===TX.fur||m.map===TX.hide)return n=>{const L=lumOf(m.color);n.color.copy(C).multiplyScalar(Math.max(.7,Math.min(1.3,.7+L*2)))};
+    if(m.metalness>.5)return n=>{n.color.setHex(0x5a5650);n.metalness=.5;n.roughness=.6;n.envMapIntensity=.6};return null});
+  const T=H.torso,pl=K2.mat('wwlt'+k,lt,{map:TX.fur,roughness:.97});K2.ball(T,pl,.15,.16,.06,0,.34,frontOf(T,0,.34,.14)-.03);
+  if(H.head)ICEL.push(K2.ball(H.head,K2.mat('wwmz'+k,lt,{map:TX.fur,roughness:.95,transparent:true,opacity:.75}),.045,.03,.06,0,.05,.13));
+  const L=K2.leather();
+  if(k==='wwarch'){K2.slab(T,L,.035,.5,.012,0,.3,frontOf(T,0,.3,.14)+.004,0,0,.7)}
+  if(k==='wwspear')for(const e of[H.elL,H.elR])if(e)K2.rod(e,L,.06,.054,.13,0,-.08,0);
+  if(k==='wwaxe'){const sc=K2.mat('wwscar',0x8a7466,{roughness:.6});for(const[x,y,r]of[[.06,.36,.6],[-.05,.28,-.5]])K2.slab(T,sc,.008,.13,.006,x,y,frontOf(T,x,y,.14)+.002,0,0,r);if(H.shR)K2.ball(H.shR,K2.iron(),.08,.05,.08,0,.06,0)}
+  if(k==='wwalpha'){const mn=K2.mat('wwmane',0xbab6ae,{map:TX.fur,roughness:.98});for(let i=0;i<11;i++){const a=(i/10-.5)*3.2;ICEL.push(K2.horn(T,mn,.04,.16+(i%3)*.04,Math.sin(a)*.17,.5,Math.cos(a)*.12-.03,-.5+Math.cos(a)*.3,0,Math.sin(a)*.7))}}}
+/* 오우거: a heavy, weathered tan-ruddy hide (no toy green), mottled, with a stitched hide loincloth and a knotted wooden club */
+function ogreX(H,TH,TX,K2){const C=new TH.Color(0x9e7c62);recol(H,(m,o)=>{const c=m.color;if(isGlow(m))return n=>{n.emissiveIntensity=Math.min(n.emissiveIntensity,.6)};
+    if(c.g>=c.r*.9&&c.g>c.b*1.3&&m.map!==TX.leather&&m.map!==TX.fur)return n=>{n.color.copy(C).multiplyScalar(Math.max(.55,Math.min(1.25,lumOf(c)/.3)));n.roughness=Math.max(n.roughness,.75)};
+    if(m.metalness>.5)return n=>{n.color.setHex(0x55504a);n.metalness=.5;n.roughness=.6};return null});
+  const T=H.torso,mo=K2.mat('ogmot',0x5a4636,{roughness:.85,transparent:true,opacity:.5});for(let i=0;i<8;i++){const a=i*2.3;K2.ball(T,mo,.04,.03,.01,Math.cos(a)*.13,.2+((i*.37)%1)*.28,frontOf(T,Math.cos(a)*.13,.3,.15))}
+  K2.ball(H.hips,K2.mat('oghide',0x5a4430,{map:TX.leather,roughness:.88}),.24,.1,.2,0,.0,.0);strips(K2,H.hips,K2.mat('oghide2',0x4a3624,{map:TX.leather,roughness:.9,side:TH.DoubleSide}),6,-.02,.19,.3,.2,.34,2)}
+/* 좀비: grey-mauve dead flesh with bruising and dried blood instead of pale green */
+function zombieR(H,TH,TX,K2){const sk=H.o.sk;if(!sk.userData.mfxZ){sk.userData.mfxZ=1;sk.color.lerp(new TH.Color(0x847c72),.6)}const T=H.torso,br=K2.mat('zbruise',0x4a3a44,{roughness:.7,transparent:true,opacity:.55}),bl=K2.mat('zblood',0x3a1410,{roughness:.5,transparent:true,opacity:.7});
+  for(const[x,y]of[[.07,.3],[-.06,.22],[.02,.4]])K2.ball(T,br,.035,.03,.008,x,y,frontOf(T,x,y,.13)+.002);for(const e of[H.elL,H.elR])if(e)K2.ball(e,br,.03,.04,.03,0,-.12,.01);K2.slab(T,bl,.02,.12,.004,-.03,.3,frontOf(T,-.03,.3,.13)+.003,0,0,.1)}
+/* 불꽃 해골: aged ivory bone with dark seams, a real fire (orange at the root, dimmer and half-clear at the tips) instead of neon cones */
+function skullR(H,TH,TX,K2){recol(H,(m,o)=>{if(isGlow(m)||(m.emissive&&lumOf(m.emissive)>.1))return n=>{const e=n.emissive.getHSL({});n.emissive.setHSL(.065,.9,.4);n.emissiveIntensity=Math.min(n.emissiveIntensity,1.1);n.color.setHex(0x3a1a08);n.transparent=true;n.opacity=.78};
+    if(lumOf(m.color)>.45)return n=>{n.color.setHex(0xc8b894);n.roughness=.8};return null})}
+/* 스켈레톤: old yellowed bone, a rusted iron cap, a rotten wooden shield rim */
+function skelR(H,TH,TX,K2){recol(H,(m,o)=>{if(isGlow(m))return null;if(m.metalness>.5)return n=>{n.color.setHex(0x5a4a3c);n.metalness=.4;n.roughness=.8};
+    if(lumOf(m.color)>.45)return n=>{n.color.setHex(0xc4b694);n.roughness=.75};return null});const p=H.head;if(p){const r=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});ICEL.push(K2.ball(p,r,.05,.02,.05,.03,.22,.0))}}
+for(const[k,f]of Object.entries({wwolf:wwX,wwarch:wwX,wwspear:wwX,wwaxe:wwX,wwalpha:wwX,ogre:ogreX,zombie:zombieR,skull:skullR,skel:skelR})){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2,k);keepBox(H);ICEL=[]}}
+
 /* ---------- frost realism pass: natural winter hides (white-grey fur, blue-grey skin, rimed steel) and settled snow on top surfaces ---------- */
 const iceLike=m=>m.transparent&&m.opacity<.95||m.emissive&&lumOf(m.emissive)>.04||isGlow(m);
 function natTone(H,tgt,k,f){const TH=window.THREE,T=new TH.Color(tgt),Lt=lumOf(T)||.3;recol(H,(m,o)=>{if(iceLike(m)||(f&&!f(m,o)))return null;const L=lumOf(m.color);

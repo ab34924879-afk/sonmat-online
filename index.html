@@ -640,7 +640,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 312</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b312</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 313</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b313</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -780,6 +780,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 
 </script>
 <script src="mobfx.js"></script>
+<script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -6894,9 +6895,15 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(i<2||j<2){const q=id(i,j),r=id(Math.
     if(k>0&&![q-1,q+1,q-N,q+N].some(n=>T[n]!=WATER))continue;T[q]=near(i,j,1)?SAND:DIRT;RIVM[q]=0;O[q]=0}}
 /* ferry landings on the south shore, straight down from the village's south road */
 {let a=0;while(a<N&&!SEA[id(C+2+a,C+2+a)])a++;let b=a;while(b<N&&SEA[id(C+2+b,C+2+b)])b++;const p1=C+1+a,p2=C+2+b;
-  for(const[p,sg]of[[p1,-1],[p2,1]])for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){if((u+v)*sg<0||Math.abs(u-v)>3)continue;const q=id(p+u,p+v);T[q]=Math.abs(u)+Math.abs(v)<2?STONE:SAND;O[q]=0;SEA[q]=0}
-  RFT1={x:p1+.2,y:p1+.2,tx:p2+1.4,ty:p2+1.4};RFT2={x:p2+.8,y:p2+.8,tx:p1-.4,ty:p1-.4};{const e=Math.SQRT1_2,P1=p1+.5,P2=p2+.5,a1=3.7*e,a2=4.2*e;SHIPA={x:P1+a1,y:P1+a1};SHIPB={x:Math.max(P2-a2,P1+a1+2),y:Math.max(P2-a2,P1+a1+2)};SOLSHIP={x:SHIPA.x,y:SHIPA.y,hx:1,hy:1,st:'dock',al:1}}
-  path(C,C,p1+.5,p1+.5);path(p2+1,p2+1,OLDC,OLDC)}
+  for(const[p,sg]of[[p2,1]])for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){if((u+v)*sg<0||Math.abs(u-v)>3)continue;const q=id(p+u,p+v);T[q]=Math.abs(u)+Math.abs(v)<2?STONE:SAND;O[q]=0;SEA[q]=0}
+  /* 솔빛 섬's passenger pier sits on the east shore of 가시덤불 숲, so the ship runs the long way down the strait to the mainland pier:
+     a stone landing on the beach and a short stone jetty out into the water */
+  const ey=51;let ex=C+8;while(ex<N-3&&!SEA[id(ex+1,ey)])ex++;
+  for(let v=-2;v<=3;v++)for(let u=-3;u<=0;u++){const q=id(ex+u,ey+v);T[q]=Math.abs(v-.5)<2&&u>=-2?STONE:SAND;O[q]=0;SEA[q]=0}
+  for(let v=0;v<=1;v++)for(let u=1;u<=2;u++){const q=id(ex+u,ey+v);T[q]=STONE;O[q]=0;SEA[q]=0}
+  RFT1={x:ex-1.5,y:ey+.2,tx:p2+1.4,ty:p2+1.4};RFT2={x:p2+.8,y:p2+.8,tx:ex-.9,ty:ey+1.4};
+  {const e=Math.SQRT1_2,P2=p2+.5,a2=4.2*e;SHIPA={x:ex+4.9,y:ey+1,hx:0,hy:1};SHIPB={x:P2-a2,y:P2-a2,hx:1,hy:1};SOLSHIP={x:SHIPA.x,y:SHIPA.y,hx:0,hy:1,st:'dock',al:1}}
+  path(C,C,C+9,ey+.5);path(C+9,ey+.5,ex-1.5,ey+.5);path(p2+1,p2+1,OLDC,OLDC)}
 /* ---------- 솔빛 던전 (layer 3): an abandoned mine dug into the bedrock under the western woods, reached from a cave mouth on 솔빛 섬.
    Floor 1 '버려진 갱도' (x<32): mossy flagstone halls left by the old miners (crates, barrels, timber props), joined by narrow winding drifts.
    Floor 2 '지하 수맥' (x>=34): darker wet rock and pillars, wider halls, the warden's hall at the far end. Torches in every hall ---------- */
@@ -7030,7 +7037,7 @@ const NPCS=[{kind:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'�
   const sq=(a,r)=>{for(let t=0;t<24;t++){const b=a+t*.27,x=DW.x+Math.cos(b)*r,y=DW.y+Math.sin(b)*r,q=id(Math.floor(x),Math.floor(y));if(!O[q]&&T[q]!=WATER)return{x,y}}return{x:DW.x+1,y:DW.y+1}};
   NPCS.push({kind:'store',...sq(.9,3.2),name:'창고지기 미루',title:'창고'});
   NPCS.push({kind:'talk',look:'guard',...sq(4,3.4),name:'경비대장 한빛',title:'여명의 마을 경비대',say:['여명의 마을에 온 걸 환영한다. 솔빛 섬을 건너온 모험가는 모두 여기서 다시 채비하지.','마을 북서쪽 비행장에서 비행선을 타면 서리 왕국까지 단숨에 간다.','동쪽 큰길은 오크 벌판, 남쪽 큰길은 어둠의 지하던전 쪽이다. 준비 없이 가지 마라.']})}
-NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.1,y:RFT1.y-1.1,tx:RFT1.tx,ty:RFT1.ty,name:'여객선 선원 물결',title:'솔빛 항구 · 여명의 들 가는 여객선',dest:'여명의 들 항구'},{kind:'raft',look:'sailor',x:RFT2.x+1.1,y:RFT2.y-1.1,tx:RFT2.tx,ty:RFT2.ty,name:'여객선 선원 여울',title:'여명의 들 항구 · 솔빛 섬 가는 여객선',dest:'솔빛 섬'},
+NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.1,y:RFT1.y-1.4,tx:RFT1.tx,ty:RFT1.ty,name:'여객선 선원 물결',title:'솔빛 항구 · 여명의 들 가는 여객선',dest:'여명의 들 항구'},{kind:'raft',look:'sailor',x:RFT2.x+1.1,y:RFT2.y-1.1,tx:RFT2.tx,ty:RFT2.ty,name:'여객선 선원 여울',title:'여명의 들 항구 · 솔빛 섬 가는 여객선',dest:'솔빛 섬'},
   {kind:'potion',x:HV.x+.5,y:HV.y-3.5,name:'약초상 해솔',title:'물약 상점'},
   {kind:'ferry',look:'sailor',x:FNP.x,y:FNP.y,name:'뱃사공 도윤',title:'배표 · 배 시간표'},
   {kind:'talk',look:'guard',x:HV.x-3.6,y:HV.y+3.4,name:'경비대장 무열',title:'바람항 경비대',say:['바람항은 오크 벌판 끝의 마지막 쉼터다. 마을 안으로는 몬스터가 못 들어오지.','남쪽 다리를 건너면 거인족 무덤으로 가는 큰길이 나온다.','화염의 섬에 간다면 마을귀환주문서를 꼭 챙겨라. 배를 놓치면 30분을 기다려야 한다.','섬의 군주는 분화구 남쪽에 산다. 혼자서는 무리하지 마라.']},
@@ -7771,18 +7778,18 @@ function doSpin(free){
   if(!started||P.dead||P.voy)return;
   if(P.skCd>0&&!free)return;const cdS=P.skCd;
   const kind=wKind();
-  if(kind=='bow'){if(P.mp<10){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}},k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
-  if(P.cls=='mage'){if(P.skCd>0||P.atkCd>.05)return;if(P.mp<EBMP){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(P.cls=='mage'){if(P.skCd>0||P.atkCd>.05)return;if(P.mp<EBMP){return}
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     if(mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
     P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
   /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
-  if(P.mp<3){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(P.mp<3){return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
@@ -8464,7 +8471,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 312`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 313`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9080,8 +9087,8 @@ function openShop(n){if(n&&n.inside&&window.SHOPW&&n.inside.F){if(SHOPW.isIn(n.i
 function raftGo(n){if(P.voy||P.warp||P.raft)return;const fare=30;if(P.gold<fare){toast(`뱃삯 ${fare} 금화가 필요해요`);return}P.gold-=fare;
   /* a sailing passenger ship crosses the wide strait: you walk up onto the deck, it casts off, sails across and comes alongside the far pier.
      The first trip off 솔빛 섬 is your graduation */
-  const out=isle1(P.x,P.y),A=out?SHIPA:SHIPB,B=out?SHIPB:SHIPA,first=out&&!P.grad,rt=shipRoute(A,B),sail=first?Math.max(21,rt.len/1.6):Math.min(16,Math.max(13,rt.len/2));
-  SOLSHIP.x=A.x;SOLSHIP.y=A.y;SOLSHIP.hx=out?1:-1;SOLSHIP.hy=out?1:-1;SOLSHIP.st='dock';VOYFX.length=0;
+  const out=isle1(P.x,P.y),A=out?SHIPA:SHIPB,B=out?SHIPB:SHIPA,first=out&&!P.grad,rt=shipRoute(A,B),sail=first?Math.max(22,rt.len/1.4):Math.min(18,Math.max(13,rt.len/2));
+  SOLSHIP.x=A.x;SOLSHIP.y=A.y;SOLSHIP.hx=A.hx;SOLSHIP.hy=A.hy;SOLSHIP.st='dock';VOYFX.length=0;
   P.raft={t:0,sail,rt,ev:0,h0:{x:SOLSHIP.hx,y:SOLSHIP.hy},A,B,x0:P.x,y0:P.y,x1:n.tx,y1:n.ty,first,out,said:0,bell:0};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;SND.play('door');
   if(first){log(`${n.name}: 드디어 섬을 떠나는군요. 바다 건너가 여명의 들이에요. 곧 출항합니다! (뱃삯 ${fare} 금화)`,'#9fe4ff');
     for(const[w,t]of[['대장장이 하르반','본토에서도 검 손질은 잊지 마시오!'],['약초상 미렐','물약은 넉넉히 챙겼죠? 몸 조심해요!'],['현자 오르웬','배움은 이제부터라네. 좋은 바람이 함께하길.']])log(`${w}: ${t}`,'#f4d27a');
@@ -9090,15 +9097,28 @@ function raftGo(n){if(P.voy||P.warp||P.raft)return;const fare=30;if(P.gold<fare)
 function gradBanner(t,sub,sec){let e=$('gradBan');if(!e){e=document.createElement('div');e.id='gradBan';e.innerHTML='<i></i><b></b><span></span><i></i>';document.body.appendChild(e)}
   e.querySelector('b').textContent=t;e.querySelector('span').textContent=sub||'';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),(sec||4)*1000)}
 /* the crossing is a long sweep out into the open strait rather than a straight hop: a cubic curve bowed along the channel, as far out as the water allows */
-function shipRoute(A,B){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,wx=-uy,wy=ux;
-  const wet=(x,y)=>{for(const[a,b]of[[0,0],[1.4,0],[-1.4,0],[0,1.4],[0,-1.4],[1,1],[-1,-1],[1,-1],[-1,1]]){const i=Math.floor(x+a),j=Math.floor(y+b);if(i<0||j<0||i>=N||j>=N)return false;const q=id(i,j);if(!SEA[q]||T[q]!=WATER||PIERM[q])return false}return true};
-  const mk=K=>{const c1={x:A.x+ux*L*.1+wx*K,y:A.y+uy*L*.1+wy*K},c2={x:B.x-ux*L*.1+wx*K,y:B.y-uy*L*.1+wy*K};return{A,B,c1,c2}};
-  const at=(c,t)=>{const s=1-t,a=s*s*s,b=3*s*s*t,d=3*s*t*t,e=t*t*t;return{x:a*c.A.x+b*c.c1.x+d*c.c2.x+e*c.B.x,y:a*c.A.y+b*c.c1.y+d*c.c2.y+e*c.B.y}};
-  let best=mk(0);for(const K of[15,-15,13,-13,11,-11,9,-9,7,-7,5,-5,3,-3]){const c=mk(K);let ok=true;for(let k=4;k<=56&&ok;k++)ok=wet(...Object.values(at(c,k/60)));if(ok){best=c;break}}
-  const cum=[0];let px=A.x,py=A.y;for(let k=1;k<=80;k++){const p=at(best,k/80);cum.push(cum[k-1]+Math.hypot(p.x-px,p.y-py));px=p.x;py=p.y}
-  best.cum=cum;best.len=cum[80];best.at=t=>at(best,t);return best}
-/* where the ship is after covering a share e of the route, by distance so it glides at an even pace, plus its heading */
-function shipAt(rt,e){const s=Math.max(0,Math.min(1,e))*rt.len,c=rt.cum;let k=1;while(k<80&&c[k]<s)k++;const f=(s-c[k-1])/((c[k]-c[k-1])||1),t=(k-1+f)/80,p=rt.at(t),q=rt.at(Math.min(1,t+.02)),o=rt.at(Math.max(0,t-.02));return{x:p.x,y:p.y,hx:q.x-o.x,hy:q.y-o.y}}
+function shipRoute(A,B){if(!shipRoute.c)shipRoute.c={};const key=[A.x,A.y,B.x,B.y].map(v=>v.toFixed(1)).join();if(shipRoute.c[key])return shipRoute.c[key];
+  const x0=Math.max(1,Math.floor(Math.min(A.x,B.x))-24),x1=Math.min(N-2,Math.ceil(Math.max(A.x,B.x))+24),y0=Math.max(1,Math.floor(Math.min(A.y,B.y))-24),y1=Math.min(N-2,Math.ceil(Math.max(A.y,B.y))+24),W=x1-x0+1,H=y1-y0+1,K=W*H;
+  const wet=new Uint8Array(K),D=new Float32Array(K);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=id(x0+i,y0+j),k=j*W+i;wet[k]=SEA[q]&&T[q]==WATER&&!PIERM[q]?1:0;D[k]=wet[k]?1e6:0}
+  /* distance to the nearest shore (two chamfer passes) */
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i;if(!D[k])continue;let d=D[k];if(i)d=Math.min(d,D[k-1]+1);if(j)d=Math.min(d,D[k-W]+1);if(i&&j)d=Math.min(d,D[k-W-1]+1.41);if(j&&i<W-1)d=Math.min(d,D[k-W+1]+1.41);D[k]=d}
+  for(let j=H-1;j>=0;j--)for(let i=W-1;i>=0;i--){const k=j*W+i;if(!D[k])continue;let d=D[k];if(i<W-1)d=Math.min(d,D[k+1]+1);if(j<H-1)d=Math.min(d,D[k+W]+1);if(i<W-1&&j<H-1)d=Math.min(d,D[k+W+1]+1.41);if(j<H-1&&i)d=Math.min(d,D[k+W-1]+1.41);D[k]=d}
+  const near=p=>{let b=-1,bd=1e9;const ci=Math.floor(p.x)-x0,cj=Math.floor(p.y)-y0;for(let dj=-4;dj<=4;dj++)for(let di=-4;di<=4;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(!wet[k]||D[k]<1.5)continue;const d=di*di+dj*dj;if(d<bd){bd=d;b=k}}return b};
+  const s=near(A),g=near(B),G=new Float32Array(K).fill(1e9),F=new Int32Array(K).fill(-1),hp=[];
+  const push=(k,c)=>{hp.push([c,k]);let n=hp.length-1;while(n){const p=(n-1)>>1;if(hp[p][0]<=hp[n][0])break;[hp[p],hp[n]]=[hp[n],hp[p]];n=p}};
+  const pop=()=>{const top=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let n=0;for(;;){const a=2*n+1,b=a+1;let m=n;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m==n)break;[hp[m],hp[n]]=[hp[n],hp[m]];n=m}}return top};
+  let pts=null;if(s>=0&&g>=0){G[s]=0;push(s,0);while(hp.length){const[c,k]=pop();if(c>G[k])continue;if(k==g)break;const i=k%W,j=(k/W)|0;
+      for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=W||jj>=H)continue;const n=jj*W+ii;if(!wet[n])continue;
+        const st=(di&&dj?1.414:1)*(1+9/Math.pow(Math.min(D[n],8)+.2,2)),nc=c+st;if(nc<G[n]){G[n]=nc;F[n]=k;push(n,nc)}}}
+    if(F[g]>=0||g==s){pts=[];for(let k=g;k>=0;k=F[k])pts.push({x:x0+k%W+.5,y:y0+((k/W)|0)+.5});pts.reverse()}}
+  if(!pts)pts=[];pts.unshift({x:A.x,y:A.y});pts.push({x:B.x,y:B.y});
+  /* thin to every third point, then round the corners (Chaikin) so the ship sweeps rather than zigzags */
+  let q=pts.filter((p,k)=>k==0||k==pts.length-1||k%3==0);for(let it=0;it<4;it++){const o=[q[0]];for(let k=0;k<q.length-1;k++){const a=q[k],b=q[k+1];o.push({x:a.x*.75+b.x*.25,y:a.y*.75+b.y*.25},{x:a.x*.25+b.x*.75,y:a.y*.25+b.y*.75})}o.push(q[q.length-1]);q=o}
+  const cum=[0];for(let k=1;k<q.length;k++)cum.push(cum[k-1]+Math.hypot(q[k].x-q[k-1].x,q[k].y-q[k-1].y));
+  return shipRoute.c[key]={pts:q,cum,len:cum[cum.length-1]||1}}
+/* where the ship is after covering a share e of the route (by distance, so it glides at an even pace) and which way it points */
+function shipAt(rt,e){const P2=rt.pts,c=rt.cum,at=s=>{s=Math.max(0,Math.min(rt.len,s));let a=0,b=c.length-1;while(b-a>1){const m=(a+b)>>1;if(c[m]<=s)a=m;else b=m}const f=(s-c[a])/((c[b]-c[a])||1);return{x:P2[a].x+(P2[b].x-P2[a].x)*f,y:P2[a].y+(P2[b].y-P2[a].y)*f}};
+  const s=Math.max(0,Math.min(1,e))*rt.len,p=at(s),q=at(s+.9),o=at(s-.9);return{x:p.x,y:p.y,hx:q.x-o.x,hy:q.y-o.y}}
 /* sights at sea: dolphins leaping beside the hull and a whale tail far off, drawn in the water at their own depth */
 const VOYFX=[];
 function voyCreatures(kind){const S=SOLSHIP,L=Math.hypot(S.hx,S.hy)||1,hx=S.hx/L,hy=S.hy/L,sides=[[-hy,hx],[hy,-hx]];
@@ -9140,7 +9160,7 @@ let voySun=0;function voyOver(){const r=P.raft,on=r&&r.t>1.6&&r.t<2.3+r.sail+.8;
     w('#2a3644',3.6*s);w('#f8fbff',2*s);ctx.fillStyle='#f8fbff';ctx.beginPath();ctx.arc(gx,gy+.6,1.6*s,0,6.283);ctx.fill();ctx.fillStyle='#f0a030';ctx.fillRect(gx-.6,gy+1.4,1.2,1.4)}
   ctx.restore()}
 /* runs the voyage and holds the controls while it lasts: 0~1.1 s walk up the gangway, 1.1~2.3 s cast off, then the crossing, then 1.2 s alongside and 1.1 s down the gangway */
-function raftStep(dt){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,BW=1.1,CO=2.3,t=r.t,lift=(17*BS-boatBob())/(2*HH),deck=(x,y)=>{const L=Math.hypot(S.hx,S.hy)||1;return{x:x-lift-.35*S.hx/L,y:y-lift-.35*S.hy/L}},sm=u=>u*u*(3-2*u),turn=(tx,ty,k)=>{const L=Math.hypot(tx,ty)||1,a=Math.min(1,dt*k);S.hx+=(tx/L-S.hx)*a;S.hy+=(ty/L-S.hy)*a};
+function raftStep(dt,manual,ix=0,iy=0){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,BW=1.1,CO=2.3,t=r.t,lift=(17*BS-boatBob())/(2*HH),deck=(x,y)=>{const L=Math.hypot(S.hx,S.hy)||1,hx=S.hx/L,hy=S.hy/L,ox=r.ox??-.35,oy=r.oy||0;return{x:x-lift+ox*hx-oy*hy,y:y-lift+ox*hy+oy*hx}},sm=u=>u*u*(3-2*u),turn=(tx,ty,k)=>{const L=Math.hypot(tx,ty)||1,a=Math.min(1,dt*k);S.hx+=(tx/L-S.hx)*a;S.hy+=(ty/L-S.hy)*a};
   let sx=r.A.x,sy=r.A.y;
   if(t<CO){S.st='dock';if(t>BW){const h=shipAt(r.rt,.004);turn(h.hx,h.hy,1.6)}if(t>BW&&!r.bell){r.bell=1;SND.play('click');toast('출항합니다!')}}
   else if(t<CO+r.sail){const u=(t-CO)/r.sail,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,h=shipAt(r.rt,e);sx=h.x;sy=h.y;turn(h.hx,h.hy,3);S.st='sail';
@@ -9152,9 +9172,14 @@ function raftStep(dt){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,
   else{sx=r.B.x;sy=r.B.y;S.st='dock';if(r.bell<2){r.bell=2;SND.play('door');toast(r.out?'여명의 들 항구에 닿았어요':'솔빛 섬 항구에 닿았어요')}}
   S.x=sx;S.y=sy;const D=deck(sx,sy);
   if(t<BW){const u=sm(t/BW);P.x=r.x0+(D.x-r.x0)*u;P.y=r.y0+(D.y-r.y0)*u}
-  else if(t<CO+r.sail+1.2){P.x=D.x;P.y=D.y}
+  else if(t<CO+r.sail+1.2){let walk=false;
+    if(manual){const L=Math.hypot(S.hx,S.hy)||1,hx=S.hx/L,hy=S.hy/L;let dx=ix+iy*2,dy=iy*2-ix;const l=Math.hypot(dx,dy)||1,s=Math.min(1,Math.hypot(ix,iy)),sp=WALK_REF*.85;dx/=l;dy/=l;
+      const ox=r.ox??-.35,oy=r.oy||0,na=ox+(dx*hx+dy*hy)*sp*s*dt,np=oy+(-dx*hy+dy*hx)*sp*s*dt;
+      if((na/1.9)**2+(np/.5)**2<=1){r.ox=na;r.oy=np;walk=true;P.walk+=dt*sp*s/WALK_REF}else if(!r.warn||t-r.warn>4){r.warn=t;toast('도착할 때까지 배에서 내릴 수 없어요')}
+      const ta=Math.atan2((dx+dy)/2,dx-dy);P.fx=Math.cos(ta);P.fy=Math.sin(ta);r.own=1}
+    const D2=deck(sx,sy);P.x=D2.x;P.y=D2.y;r.wk=walk}
   else{const u=sm(Math.min(1,(t-CO-r.sail-1.2)/1.1));P.x=D.x+(r.x1-D.x)*u;P.y=D.y+(r.y1-D.y)*u}
-  {const L=Math.hypot(S.hx,S.hy)||1;P.fx=S.hx/L;P.fy=S.hy/L}P.moving=t<BW||t>CO+r.sail+1.2;
+  if(!r.own||t<BW){const L=Math.hypot(S.hx,S.hy)||1;P.fx=S.hx/L;P.fy=S.hy/L}P.moving=t<BW||t>CO+r.sail+1.2||!!r.wk;
   if(t>=CO+r.sail+2.3){P.raft=null;VOYFX.length=0;P.x=r.x1;P.y=r.y1;if(r.first)gradArrive();save()}
   return true}
 /* first landing on the mainland: a big title, a fanfare, a burst of light and a parting gift from 솔빛 마을 */
@@ -9427,7 +9452,7 @@ const DASH=(()=>{
     return S}
   const info=()=>({ic:SKI.dash,name:'질풍 돌격',short:'질풍돌격',desc:`선택한 몬스터에게 ${RG}칸까지 순식간에 돌진해 지나는 길의 몬스터를 모두 베고, 도착하면 대상에게 강한 내려베기를 꽂습니다. 대상이 없으면 바라보는 쪽으로 ${FWD}칸 돌진해요. 벽에 막히면 멈춰요. 여명기사 전직 때 배우는 여명기사 전용 기술.`,cost:`MP ${MP} · 재사용 ${CD}초`,use:go});
   function go(free){if(!started||P.dead||P.voy||D)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}
-    if(!free&&P.cds['sk:dash']>0)return;if(P.mp<MP){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+    if(!free&&P.cds['sk:dash']>0)return;if(P.mp<MP){return}
     const m=pickT(RG,false);if(m===false)return;
     let ux,uy,len;if(m){const dx=m.x-P.x,dy=m.y-P.y,l=Math.hypot(dx,dy)||1;ux=dx/l;uy=dy/l;len=Math.max(0,l-STOP);faceTo(m);setTarget(m)}
     else{const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=sx/2+sy,wy=sy-sx/2,wl=Math.hypot(wx,wy)||1;ux=wx/wl;uy=wy/wl;len=FWD}
@@ -9521,7 +9546,7 @@ const KN=(()=>{
   /* ---------- 여명 회전베기 ---------- */
   const whirlInfo=()=>({ic:SKI.whirl,name:'여명 회전베기',short:'회전베기',desc:`제자리에서 한 바퀴 반을 돌며 두 번 휘둘러, 주변 ${WR}칸 안의 모든 몬스터를 두 번 벱니다(공격력 x0.9, x0.7). 대상을 고르지 않아도 돼요. 여명기사 전용.`,cost:`MP ${WMP} · 재사용 ${WCD}초`,use:whirl});
   function whirl(free){if(!started||P.dead||P.voy||P.raft||W)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}if(!knows('sk:whirl')){toast('스킬 상인에게서 배워야 해요');return}
-    if(typeof DASH!='undefined'&&DASH.busy())return;if(!free&&P.cds['sk:whirl']>0)return;if(P.mp<WMP){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+    if(typeof DASH!='undefined'&&DASH.busy())return;if(!free&&P.cds['sk:whirl']>0)return;if(P.mp<WMP){return}
     P.mp-=WMP;if(!free)P.cds['sk:whirl']=WCD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.6);
     const a0=Math.atan2(P.fy,P.fx);W={t:0,a0,fx:P.fx,fy:P.fy,dir:Math.cos(a0)>=0?-1:1,cut:0};P.swingT=.28;P.cs=1;SND.play('spin')}
   const spinA=t=>{const u=Math.min(1,t/.52);return W.a0+W.dir*3*Math.PI*(1-Math.pow(1-u,2.2))};
@@ -9552,7 +9577,7 @@ const KN=(()=>{
   /* ---------- 여명의 가호 ---------- */
   const dawnInfo=()=>({ic:SKI.dawn,name:'여명의 가호',short:'여명가호',desc:`${DSEC/60}분 동안 공격력 +3, AC -3. 새벽빛이 몸을 감싸고 은은한 금빛이 머물러요. 여명기사 전용.`,cost:`MP ${DMP}`,use:dawn});
   const dawnOn=()=>P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0);
-  function dawn(){if(!started||P.dead)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}if(!knows('sk:dawn')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<DMP){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  function dawn(){if(!started||P.dead)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}if(!knows('sk:dawn')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<DMP){return}
     P.mp-=DMP;addBuff('dawn',1,DSEC);DC={t:0};SND.play('lvl');float(P.x,P.y,'여명의 가호','#ffe2a0','sm');P.shotT=.4}
   /* the cast: a ring of light rising over the body, a soft flash; plus the lasting aura */
   function dawnDraw(side){const s=spr(),on=dawnOn();if(!on&&!DC)return;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -9571,7 +9596,7 @@ const KN=(()=>{
   /* ---------- 별빛 각성 (별술사) ---------- */
   const starInfo=()=>({ic:SKI.star,name:'별빛 각성',short:'별빛각성',desc:`${DSEC/60}분 동안 주문력 +3, MP 자연 회복 1.5배. 별자리가 몸을 한 바퀴 감싸고, 작은 별들이 가슴께를 천천히 돌아요. 별술사 전용 · 지팡이 필요 없음.`,cost:`MP ${SMP}`,use:star});
   const starOn=()=>P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0);
-  function star(){if(!started||P.dead)return;if(P.cls!='mage'){toast('별술사 전용 기술이에요');return}if(!knows('sk:star')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<SMP){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  function star(){if(!started||P.dead)return;if(P.cls!='mage'){toast('별술사 전용 기술이에요');return}if(!knows('sk:star')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<SMP){return}
     P.mp-=SMP;addBuff('star',1,DSEC);const st=[];for(let i=0;i<7;i++)st.push([i/7*6.283+rnd(-.3,.3),rnd(-70,-14),rnd(.8,1.15)]);SC={t:0,st};SND.play('lvl');float(P.x,P.y,'별빛 각성','#c8d4ff','sm');P.shotT=.4}
   /* the cast: seven stars appear around the body, a constellation line runs through them while they turn, then they fall into the chest;
      the lasting aura: a faint violet pool and a few small stars circling the chest on a tilted ring */
@@ -9695,14 +9720,14 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
     else if(f.k=='sigil'){const a=Math.min(1,f.t/.08)*(1-u),rr=(26+u*16)*(f.s||1);ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.rotate(-time*4);ctx.strokeStyle=`rgba(${f.c},${.9*a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();ctx.lineWidth=1.2;for(let k=0;k<3;k++){ctx.rotate(2.094);ctx.beginPath();ctx.arc(rr*.35,0,rr*.62,-1.1,1.1);ctx.stroke()}ctx.restore();lights.push([X,Y-20,60*(f.s||1),f.c,.2*a])}}
   ctx.restore()}
 function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
-  if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;faceTo(m);setTarget(m);SND.play('bow');const cx=m.x,cy=m.y,RR=2.3;
   for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
     setTimeout(()=>{for(const q of mobs)if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
 function doFArrow(free){if(!started||P.dead||P.voy)return;if(!knows('sk:farrow')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
-  if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=18;if(!free)P.cds['sk:farrow']=4;P.shotT=.45;faceTo(m);setTarget(m);SND.play('fire');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,140,50',fp:1,s:.8});
   for(let k=0;k<3;k++)skfx.push({k:'farrow',x:P.x,y:P.y,m,t:-k*.14,life:.4,side:k-1,mult:.6,tr:[],life:.5})}
@@ -9716,14 +9741,14 @@ function drawHealFx(){for(let i=HFX.length-1;i>=0;i--){const f=HFX[i];f.t+=frame
     ctx.strokeStyle=`rgba(230,255,200,${.45*al})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(X,Y,R0*(1.1+u*.4),R0*.45*(1.1+u*.4),0,0,6.283);ctx.stroke();ctx.restore();lights.push([X,Y-20,f.big?120:80,'170,255,150',.18*al])}}
 function healSelf(n){const b=P.hp;P.hp=Math.min(maxHp(),P.hp+n);float(P.x,P.y,'+'+(P.hp-b),'#9ff0a0')}
 function doHeal(big){const k=big?'sk:heal2':'sk:heal',mp=big?42:14;if(!started||P.dead||P.voy)return;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
-  if(P.cds[k]>0)return;if(P.mp<mp){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(P.cds[k]>0)return;if(P.mp<mp){return}
   let r=null;if(typeof PSEL!='undefined'&&PSEL)r=NET.list().find(o=>o.uid===PSEL&&NET.inParty(o));if(r&&Math.hypot(r.dx-P.x,r.dy-P.y)>9){float(P.x,P.y,'너무 멀어요','#ddd');return}
   const[a,b2]=healAmt(big),n=a+Math.floor(Math.random()*(b2-a+1));P.mp-=mp;P.cds[k]=big?9:2;P.shotT=.45;
   if(r){NET.heal(r.uid,n);healFx(r.dx,r.dy,big);faceTo({x:r.dx,y:r.dy});float(r.dx,r.dy,'+'+n,'#9ff0a0')}else{healSelf(n);healFx(P.x,P.y,big)}
   if(big)for(const o of NET.list())if(o!==r&&NET.inParty(o)&&Math.hypot(o.dx-(r?r.dx:P.x),o.dy-(r?r.dy:P.y))<5){const h=Math.round(n/2);NET.heal(o.uid,h);healFx(o.dx,o.dy,false)}
   if(big&&r&&Math.hypot(r.dx-P.x,r.dy-P.y)<5)healSelf(Math.round(n/2));save()}
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
-  if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');const cx=m.x,cy=m.y,RR=2.2;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
@@ -9735,7 +9760,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
    each bolt strikes everything within ~0.9 tiles of where it lands, so monsters packed together take several hits */
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
-  if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+  if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');void 0;const cx=m.x,cy=m.y,RR=3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255'});
@@ -9746,12 +9771,12 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
       setTimeout(()=>{for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
     SND.play('thunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
-function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){float(P.x,P.y,'MP 부족','#7fb6ff');return false}
+function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
   P.mp-=mp;SND.play('spin');void 0;skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
   for(let q=0;q<16;q++)parts.push({x:P.x,y:P.y,vx:Math.cos(q/16*6.28)*1.8,vy:Math.sin(q/16*6.28)*1.8,z:8,vz:45,t:0,life:.55,col:q%2?col:'#ffffff'});return true}
 function doSight(){if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}if(elfBuff('sk:sight',20,'바람의 시야','#a8f5d8','150,240,200'))addBuff('sight',1,300)}
 function doEdge(){if(elfBuff('sk:edge',25,'날 선 바람','#bfeaff','150,215,255'))addBuff('edge',1,300)}
-function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<15){float(P.x,P.y,'MP 부족','#7fb6ff');return}
+function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<15){return}
   P.mp-=15;addBuff('gale',1.25,300);SND.play('spin');void 0;for(let k=0;k<18;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/18*6.28)*2.2,vy:Math.sin(k/18*6.28)*2.2,z:6,vz:30,t:0,life:.5,col:k%2?'#bff5cf':'#7fe0b0'})}
 const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow','sk:heal','sk:heal2'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'지팡이 치기':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`지팡이로 근접 공격 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
   'sk:main':()=>{const k=wKind();return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
@@ -10298,7 +10323,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     let dx=0,dy=0;
     tickBuffs(dt);tickWarp(dt);if(!P.warp)dunStep();
     const manual=!blockUI()&&Math.abs(sx)+Math.abs(sy)>.05;
-    if(raftStep(dt)||ferryStep(dt,manual,sx,sy)){sx=sy=0;P.mv=null;P.pend=null;mobHold=null;P.talk=null;P.vx=P.vy=0}
+    if(raftStep(dt,manual,sx,sy)||ferryStep(dt,manual,sx,sy)){sx=sy=0;P.mv=null;P.pend=null;mobHold=null;P.talk=null;P.vx=P.vy=0}
     /* auto-attack keeps going while moving; when the held target dies the attack stops there (no switching to another monster) */
     if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP()-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}
@@ -11332,7 +11357,8 @@ function deadTree(seed){return spr(100,124,50,116,g=>{const r=rng(seed);g.lineCa
   br(0,-58,-1.57-.5,24,4,3);br(0,-56,-1.57+.55,22,3.6,3);br(-2,-40,-2.6,18,2.6,2);br(2,-44,-.4,18,2.6,2);
   g.strokeStyle='rgba(180,170,200,.2)';g.lineWidth=1;g.beginPath();g.moveTo(-3,-4);g.quadraticCurveTo(-4.5,-30,-1,-58);g.stroke();
   g.fillStyle='#0c0a10';g.beginPath();g.ellipse(1,-26,2.2,3.4,0,0,6.283);g.fill()})}
-const DTREES=[deadTree(5),deadTree(12),deadTree(29)];
+const FLR=window.FLORA?FLORA.trees(spr):null;
+const DTREES=FLR?FLR.DTREES:[deadTree(5),deadTree(12),deadTree(29)];
 function tomb(seed){return spr(46,56,22,44,g=>{const r=rng(seed),lean=(r()-.5)*.22,W=8.5,Hs=19,dx=4.5,dy=-2.6;g.lineJoin='round';
   g.fillStyle=rad(g,3,2,0,16,['rgba(0,0,0,.5)','rgba(0,0,0,0)']);g.beginPath();g.ellipse(3,2,16,5.5,0,0,6.283);g.fill();
   /* grave mound of dark earth */
@@ -11390,7 +11416,7 @@ function megalith(seed){return spr(48,80,24,70,g=>{const r=rng(seed),hh=36+r()*2
 const MEGAS=[megalith(4),megalith(9),megalith(17),megalith(23)];
 const TOMBS=[tomb(3),tomb(8),tomb(15)];
 
-const TREES=[broadleaf(11,false),broadleaf(23,false),broadleaf(31,false),broadleaf(37,true),conifer(7),conifer(5),conifer(9)],ROCKS=[rock(3),rock(8),rock(14),rock(21),rock(27),rock(33)],PILLARS=[pillar(2),pillar(6),pillar(10)];
+const TREES=FLR?FLR.TREES:[broadleaf(11,false),broadleaf(23,false),broadleaf(31,false),broadleaf(37,true),conifer(7),conifer(5),conifer(9)],ROCKS=[rock(3),rock(8),rock(14),rock(21),rock(27),rock(33)],PILLARS=[pillar(2),pillar(6),pillar(10)];
 
 /* ---------- 서리 왕국 sprites ---------- */
 /* snowy pine: dark blue-green tiers, each carrying a thick scalloped cap of snow on its upper slope, a snow mound at the foot */
@@ -11437,7 +11463,7 @@ function snowRock(seed){const s=rock(seed),c=s.c,g=c.getContext('2d'),W=c.width,
   /* a few soft drifts banked against the foot */
   g.save();g.setTransform(k,0,0,k,0,0);for(let q=0;q<3;q++){const x=33+(r()-.5)*26,y=39+r()*2;g.fillStyle=rad(g,x,y-1,0,7,['rgba(255,255,255,.95)','rgba(240,246,255,.6)','rgba(240,246,255,0)']);g.beginPath();g.ellipse(x,y,5+r()*4,1.8+r(),0,0,6.283);g.fill()}g.restore();
   return s}
-const SPINES=[snowPine(3),snowPine(8),snowPine(14),snowPine(21)],ICRY=[iceCrystal(4),iceCrystal(9),iceCrystal(17)],SROCKS=[snowRock(5),snowRock(11),snowRock(19),snowRock(26)];
+const SPINES=FLR?FLR.SPINES:[snowPine(3),snowPine(8),snowPine(14),snowPine(21)],ICRY=[iceCrystal(4),iceCrystal(9),iceCrystal(17)],SROCKS=[snowRock(5),snowRock(11),snowRock(19),snowRock(26)];
 /* snow on the roofs of 서리성 마을: the sprite's upper part whitened with a soft edge, a cold tint on the walls and a fringe of icicles */
 const SNOWB={};function snowBld(s,key){if(SNOWB[key])return SNOWB[key];const c=document.createElement('canvas');c.width=s.c.width;c.height=s.c.height;const g=c.getContext('2d');g.drawImage(s.c,0,0);
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(130,165,215,.16)';g.fillRect(0,0,c.width,c.height);
@@ -11469,7 +11495,7 @@ function drawRiverFx(){ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j
   const fx=RFX[q*2],fy=RFX[q*2+1],sx=(fx-fy)*HW,sy=(fx+fy)*HH,h=hash(i+3,j+11);for(let k=0;k<2;k++){const u=((time*.55+h+k*.5)%1),px=X+(hash(i+k,j)-.5)*20+sx*(u-.5),py=Y+HH+(hash(i,j+k)-.5)*9+sy*(u-.5),a=Math.sin(u*Math.PI)*.45;
     ctx.strokeStyle=`rgba(225,248,255,${a})`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(px-sx*.16,py-sy*.16);ctx.lineTo(px+sx*.16,py+sy*.16);ctx.stroke()}}ctx.lineCap='butt'}
 /* wooden piers and river bridges, drawn over the water and under everything standing */
-function drawPlanks(){for(const[i,j,br,ax]of PLK){const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH+12<0||Y-12>H)continue;
+function drawPlanks(){const FXB=!!(window.FLORA&&FLORA.bridges(ctx,{PLK,iso,W,H,time,HW,HH,LQ,MOBILE,T,N,WATER}));for(const[i,j,br,ax]of PLK){if(br&&FXB)continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH+12<0||Y-12>H)continue;
   const V=[[X,Y],[X+HW,Y+HH],[X,Y+2*HH],[X-HW,Y+HH]],isP=(a,b)=>PLKM[id(a,b)];
   if(!br){pierTile(i,j,ax,V,isP);continue}
   ctx.fillStyle='rgba(0,20,35,.35)';ctx.beginPath();ctx.moveTo(V[1][0]+2,V[1][1]+5);ctx.lineTo(V[2][0]+2,V[2][1]+5);ctx.lineTo(V[3][0]+2,V[3][1]+5);ctx.lineTo(V[0][0],V[0][1]+5);ctx.closePath();ctx.fill();
@@ -11924,8 +11950,8 @@ function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights
   ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,yb-40,0,40,[`rgba(160,230,255,${.25+.2*pu})`,'rgba(160,230,255,0)']);ctx.fillRect(X-40,yb-80,80,80);ctx.restore()}
 function drawObj(o,i,j,X,Y,a){
   ctx.globalAlpha=a;const h=hash(i+2,j+9);
-  if(o==1){const s=TREES[Math.floor(h*TREES.length)],sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}
-  else if(o==35){const s=SPINES[Math.floor(h*SPINES.length)],sw=Math.sin(time*1.1+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}
+  if(o==1){const s=TREES[Math.floor(h*TREES.length)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
+  else if(o==35){const s=SPINES[Math.floor(h*SPINES.length)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,2.2);else{const sw=Math.sin(time*1.1+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if(o==36){const s=ICRY[Math.floor(h*ICRY.length)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lights.push([X,Y-22,70,'140,215,255',.28+.06*Math.sin(time*2+i)]);
     if(LQ<2&&hash(i,j+Math.floor(time*1.5))<.02)parts.push({x:i+.5+(R()-.5)*.4,y:j+.5+(R()-.5)*.4,vx:0,vy:0,z:20+R()*30,vz:8,t:0,life:.8,col:'#e8faff'})}
   else if(o==37){const s=SROCKS[Math.floor(h*SROCKS.length)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
@@ -11999,7 +12025,7 @@ function drawObj(o,i,j,X,Y,a){
       if(k%2==0){ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+sw*.8,by-hgt+2);ctx.lineTo(bx+sw*.9,by-hgt+7);ctx.stroke()}}ctx.lineCap='butt'}
   else if(o==18){const T2=TENTS[(hash(i+5,j+3)*3)|0];ctx.drawImage(T2.c,X-T2.ax,Y-T2.ay,T2.w,T2.h)}
   else if(o==19){ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
-  else if(o==20){const s=DTREES[Math.floor(h*3)],sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}
+  else if(o==20){const s=DTREES[Math.floor(h*3)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,1.4);else{const sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if(o==22){/* saguaro cactus: ribbed trunk with one or two raised arms, pale spines, a pink bloom on some */
     shadow(X,Y,10,4);const hg=46+h*22,ar=h>.5;ctx.lineJoin='round';
     const limb=(x0,y0,x1,y1,w)=>{ctx.strokeStyle='#1c3a14';ctx.lineWidth=w+2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle=lin(ctx,x0-w/2,0,x0+w/2,0,['#8cc060','#4e8a34','#2e5e22']);ctx.lineWidth=w;ctx.stroke()};
@@ -12710,7 +12736,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 312 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 313 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

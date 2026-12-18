@@ -535,7 +535,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 265</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b265</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 270</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b270</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -661,6 +661,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 
 </script>
 <script src="mobfx.js"></script>
+<script src="fieldfx/fieldfx.js"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -6263,6 +6264,8 @@ const MWT=.3,MSEG=new Map(),mGapE=(a,k)=>arcPos(a,k)<0?0:9;
     const mx=FMC.x+Math.cos(am)*Rr,my=FMC.y+Math.sin(am)*Rr,key=Math.floor(mx)+Math.floor(my)*220;
     const sg={k,R:Rr,a0,a1,h0:hA(a0),h1:hA(a1),d:mx+my+.12,cs:mGapE((a0-(a1-a0)/2+6.2832)%6.2832,k)<=2.2,ce:mGapE((a1+(a1-a0)/2)%6.2832,k)<=2.2,hs:hash(q*3+k,k*11+7)};
     if(!MSEG.has(key))MSEG.set(key,[]);MSEG.get(key).push(sg)}}}
+/* a few small lava pools, each tucked against the middle of a ridge on its inner side so the walkway beside it stays wide */
+const MLP=new Set();for(let k=0;k<2;k++)for(const[s0,l]of MARC[k]){const a=s0+l/2,r=MRB[k]-1.05,x=FMC.x+Math.cos(a)*r,y=FMC.y+Math.sin(a)*r;MLP.add(Math.floor(x)+Math.floor(y)*220)}
 const mWallAt=(x,y)=>{const d=dMC(x,y),a=Math.atan2(y-FMC.y,x-FMC.x);for(let k=0;k<3;k++)if(Math.abs(d-MRB[k])<MWT/2+.06&&mGapE(a,k)>2.2)return true;return false};
 const ITR=[[200.2,83],[201.6,80],[203.4,77.6],[204.5,75.4]],dTR=(x,y)=>{let b=99;for(let k=0;k<ITR.length-1;k++){const[ax,ay]=ITR[k],[bx,by]=ITR[k+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy)));b=Math.min(b,Math.hypot(x-ax-vx*u,y-ay-vy*u))}return b};
 const DUN=new Uint8Array(N*N),ISL=new Uint8Array(N*N),SEA=new Uint8Array(N*N),RIVM=new Uint8Array(N*N),RFX=new Float32Array(N*N*2),PIERM=new Uint8Array(N*N);
@@ -6287,7 +6290,7 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
       if(dv<4.3&&dMC(i+.5,j+.5)>MRB[0]+1.2){o=0;t=noise(i/3,j/3,161)<.3?RUIN:ASH}
       {const dm=dMC(i+.5,j+.5);if(dm<MRB[0]+1.4){const lv=mLv(i+.5,j+.5),nz=noise(i/2.6,j/2.6,223);o=0;
         t=lv==0?(nz<.3?RUIN:ASH):lv==1?(nz<.42?RUIN:ASH):lv==2?(nz<.5?STONE:RUIN):STONE;
-        if(lv==4)o=30;else if(MSEG.has(i+j*220))o=34;else if(lv>=1&&lv<=2&&MRB.every(r=>Math.abs(dm-r)>1.5)&&dTR(i+.5,j+.5)>3&&noise(i/3.2,j/3.2,331)>.7){t=LAVA}else if(lv==0&&dm<MRB[0]-.2)0;else if(lv<3&&hash(i+5,j+2)<.035)o=2;else if(lv==3&&hash(i+3,j+9)<.05)o=3}}}}
+        if(lv==4)o=30;else if(MSEG.has(i+j*220))o=34;else if(MLP.has(i+j*220)){t=LAVA}else if(lv==0&&dm<MRB[0]-.2)0;else if(lv<3&&hash(i+5,j+2)<.035)o=2;else if(lv==3&&hash(i+3,j+9)<.05)o=3}}}}
   else if(Math.hypot(i+.5-HV.x,j+.5-HV.y)<HVR+1){const dh=Math.hypot(i+.5-HV.x,j+.5-HV.y);t=dh<3.3?STONE:GR;if(dh>3.8&&dh<HVR&&hash(i+1,j+5)<.07)o=6;else if(dh>=HVR&&hash(i+9,j+4)<.12)o=13}
   else if(i>=131+WS){const dF=Math.hypot(i-GF.x,j-GF.y),gn=noise(i/4,j/4,83);t=gn<.35?DARK:noise(i/3,j/3,97)<.55?STONE:RUIN;if(i<133+WS&&hash(i,j+4)<.5)t=DRY;
     if(dF<7&&dF>5.2&&hash(i+3,j+1)<.5)o=3;else if(dF<5){t=STONE;if(dF>1.8&&hash(i+8,j+2)<.06)o=2}else if(hash(i+7,j+1)<.07)o=2;else if(hash(i+6,j+6)<.025)o=3;else if(hash(i+5,j+3)<.01)o=20}
@@ -7729,7 +7732,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 265`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 270`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -8513,6 +8516,60 @@ const FBFX=(()=>{
         ctx.globalAlpha=a;ctx.strokeStyle=`rgb(${c})`;ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-vx/l*ln,Y-vy/l*ln);ctx.stroke()}}}
     ctx.restore()}
   return{fly,boom,draw}})();
+/* 벼락치기 이펙트 (TBFX): every wave drops several thick blue-white bolts from the sky around the target.
+   Each bolt has a wide soft halo, a bright core, branching forks that split again, two or three re-strikes that flicker,
+   bloom along its length, and a hard flash on the ground with crawling arcs, sparks and a short scorch.
+   No ground circle. Bolt shapes are rebuilt only on a re-strike, so most frames just stroke stored paths.
+   Uses the game's globals at call time: ctx, iso, time, frameDt, LQ, MOBILE, lights, glow, mobs. */
+const TBFX=(()=>{
+  const BL=[];
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  /* jagged channel by midpoint displacement; sideways jitter is wide, vertical jitter small, so it reads as falling */
+  function zig(x0,y0,x1,y1,dsp,n){let P=[[x0,y0],[x1,y1]];for(let it=0;it<n;it++){const Q=[P[0]];for(let q=1;q<P.length;q++){const[a0,b0]=P[q-1],[a1,b1]=P[q],dx=a1-a0,dy=b1-b0,l=Math.hypot(dx,dy)||1,o=(Math.random()-.5)*dsp;
+      Q.push([(a0+a1)/2-dy/l*o,(b0+b1)/2+dx/l*o*.6],P[q])}P=Q;dsp*=.5}return P}
+  function shape(b){const lo=LQ>=2,it=lo?4:MOBILE||LQ?5:6;b.sp=zig(b.x0,-b.top,rnd(-3,3),-2,b.big?150:115,it);b.fk=[];
+    const nf=b.big?(lo?2:4):(lo?1:3);
+    for(let k=0;k<nf;k++){const i0=Math.floor(b.sp.length*rnd(.15,.7)),s=b.sp[i0],dir=Math.random()<.5?-1:1,len=rnd(60,b.big?190:140),ang=rnd(.35,1.05)*dir,ex=s[0]+Math.sin(ang)*len,ey=s[1]+Math.cos(ang)*len;
+      const f=zig(s[0],s[1],ex,ey,len*.45,lo?3:4);b.fk.push([f,1]);
+      if(!lo&&Math.random()<.65){const j=Math.floor(f.length*rnd(.3,.7)),t=f[j],l2=len*rnd(.3,.5),a2=ang+rnd(-.6,.6);b.fk.push([zig(t[0],t[1],t[0]+Math.sin(a2)*l2,t[1]+Math.cos(a2)*l2,l2*.5,3),2])}}
+    /* a few glow spots along the channel for the bloom */
+    b.gl=[];for(let k=1;k<=(lo?3:5);k++)b.gl.push(b.sp[Math.floor(k/((lo?3:5)+1)*b.sp.length)])}
+  function bolt(x,y,big,delay){const b={x,y,big,t:-delay,life:big?.55:.42,top:rnd(400,470),x0:rnd(-110,110),rs:[.09,.2].map(v=>v+rnd(-.02,.02)),ri:0,arc:[],arcT:-1,spk:[]};
+    shape(b);const ns=LQ>=2?4:MOBILE||LQ?7:11;for(let k=0;k<ns*(big?1.4:1);k++){const a=rnd(0,6.283),v=rnd(50,150);b.spk.push([Math.cos(a)*v,Math.sin(a)*v*.5-rnd(60,170),rnd(0,.12)])}
+    BL.push(b)}
+  /* one wave of 벼락치기: a heavy bolt on the target plus side bolts, aimed at monsters in range first, otherwise random spots */
+  function strike(cx,cy,RR,nSide){bolt(cx+rnd(-.15,.15),cy+rnd(-.15,.15),1,0);
+    const tg=typeof mobs!='undefined'?mobs.filter(q=>!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR&&Math.hypot(q.x-cx,q.y-cy)>.5).sort(()=>Math.random()-.5):[];
+    for(let k=0;k<nSide;k++){let x,y;if(tg[k]){x=tg[k].x;y=tg[k].y}else{const a=rnd(0,6.283),r=rnd(.7,RR-.2);x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r}bolt(x,y,0,rnd(.02,.12))}}
+  const path=P=>{ctx.beginPath();for(let q=0;q<P.length;q++){const p=P[q];q?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke()};
+  /* brightness over time: strike, dip, re-strike, dip, weaker re-strike, then fade */
+  const amp=t=>t<.06?1:t<.09?.35:t<.15?1:t<.2?.3:t<.26?.8:Math.max(0,.55-(t-.26)*2.2);
+  function draw(){if(!BL.length)return;const dt=Math.min(.05,frameDt||.016),lo=LQ>=2,lite=lo||MOBILE||LQ;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    for(let i=BL.length-1;i>=0;i--){const b=BL[i];b.t+=dt;if(b.t>b.life+.35){BL.splice(i,1);continue}if(b.t<0)continue;
+      if(b.ri<b.rs.length&&b.t>b.rs[b.ri]){b.ri++;shape(b)}
+      const[X,Y]=iso(b.x,b.y),a=b.t<b.life?amp(b.t):0,W=b.big?1.3:1,g=Math.max(0,1-b.t*3.2);
+      /* scorch first, under the light */
+      if(b.t>.05){ctx.globalCompositeOperation='source-over';const sc=Math.min(1,(b.life+.35-b.t)*2.5);ctx.fillStyle=`rgba(16,18,30,${.32*sc})`;ctx.beginPath();ctx.ellipse(X,Y,b.big?22:15,b.big?9:6,0,0,6.283);ctx.fill()}
+      ctx.globalCompositeOperation='lighter';
+      if(b.big)lights.push([X,Y-30,90*Math.max(a,g*.6),'150,200,255',.35*Math.max(a,g)]);
+      if(a>.02){ctx.save();ctx.translate(X,Y);
+        /* halo, glow, core: wide and faint to thin and white */
+        const L=lite?[[7*W,'80,130,255',.28],[3.2*W,'160,210,255',.8],[1.4*W,'255,255,255',1]]:[[16*W,'70,100,255',.1],[8*W,'90,150,255',.24],[3.4*W,'170,215,255',.8],[1.5*W,'255,255,255',1]];
+        for(const[w,c,o]of L){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;path(b.sp)}
+        for(const[f,d]of b.fk){const s=d==1?1:.6;if(!lite){ctx.strokeStyle=`rgba(90,160,255,${.22*a*s})`;ctx.lineWidth=6*s*W;path(f)}ctx.strokeStyle=`rgba(180,222,255,${.7*a*s})`;ctx.lineWidth=2*s*W;path(f);ctx.strokeStyle=`rgba(255,255,255,${.85*a*s})`;ctx.lineWidth=.9*s;path(f)}
+        for(const p of b.gl)glow(p[0],p[1],b.big?30:22,'100,150,255',.15*a);
+        /* where it leaves the cloud */
+        glow(b.sp[0][0],-b.top+10,b.big?50:34,'140,190,255',.25*a);
+        ctx.restore()}
+      /* ground hit: hard flash, flat light pool, arcs crawling over the ground, sparks */
+      if(g>0){glow(X,Y-6,(b.big?24:17)*(1+.4*(1-g)),'200,230,255',.75*g);
+        ctx.save();ctx.translate(X,Y);ctx.scale(1,.42);glow(0,0,(b.big?56:38)*(.6+.6*(1-g)),'110,170,255',.4*g);ctx.restore()}
+      if(b.t<.42){if(time-b.arcT>.05){b.arcT=time;b.arc=[];const n=lo?2:b.big?6:4;for(let k=0;k<n;k++){const an=rnd(0,6.283),r=rnd(18,b.big?52:36);b.arc.push(zig(0,-1,Math.cos(an)*r,Math.sin(an)*r*.45,r*.5,3))}}
+        const aa=1-b.t/.42;ctx.save();ctx.translate(X,Y);ctx.strokeStyle=`rgba(150,210,255,${.55*aa})`;ctx.lineWidth=2.2;for(const p of b.arc)path(p);ctx.strokeStyle=`rgba(240,250,255,${.9*aa})`;ctx.lineWidth=.9;for(const p of b.arc)path(p);ctx.restore()}
+      ctx.lineWidth=1.2;for(const p of b.spk){const tt=b.t-p[2];if(tt<0||tt>.5)continue;const x=X+p[0]*tt,y=Y-4+p[1]*tt+300*tt*tt,vy=p[1]+600*tt,al=1-tt/.5;
+        ctx.strokeStyle=`rgba(${tt<.2?'235,248,255':'140,200,255'},${al})`;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p[0]*.025,y-vy*.025);ctx.stroke()}}
+    ctx.restore()}
+  return{strike,draw}})();
 function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
   for(let i=skfx.length-1;i>=0;i--){const f=skfx[i];f.t+=dt;if(f.t<0)continue;if(f.k=='farrow'&&!f.done&&f.t>f.life)f.t=f.life-.001;if(f.t>f.life){if(f.k=='arrow'){skfx.push({k:'burst',x:f.x,y:f.y,t:0,life:.3,c:'160,235,255',n:LQ>=2?4:7});if(R()<.35)skfx.push({k:'ring',x:f.x,y:f.y,R:.45,t:0,life:.25,c:'190,255,240'})}skfx.splice(i,1);continue}
     const u=f.t/f.life;if(f.fp){f.x=P.x;f.y=P.y}const[X,Y]=iso(f.x,f.y);ctx.globalCompositeOperation='lighter';
@@ -8621,8 +8678,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
   P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');const cx=m.x,cy=m.y,RR=2.2;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
   for(let w=0;w<3;w++)setTimeout(()=>{if(!started)return;const nB=w==1?(LQ>=2?2:3):(LQ>=2?1:2);
-      skfx.push({k:'tbolt',x:cx+(R()-.5)*.25,y:cy+(R()-.5)*.25,t:0,life:.6,big:1});for(let k=0;k<nB;k++){const a=R()*6.283,r=.7+R()*(RR-.8);skfx.push({k:'tbolt',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.08,life:.45})}
-      skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.4,c:'130,200,255'});skfx.push({k:'crack',x:cx,y:cy,t:0,life:.6,a:R()*6.28,c:'120,190,255',c2:'225,245,255'});
+      TBFX.strike(cx,cy,RR,nB);
       SND.play('thunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=.12;
       for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7,SPDICE.thunder);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:cx,y:cy,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
@@ -9146,8 +9202,10 @@ function buildGround(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j1:
       for(let v=0;v<=vs;v++){const a=a0+v/vs*6.283,w=rr*(.75+r()*.35);const px=cx+Math.cos(a)*w,py=cy+Math.sin(a)*w*.55;v?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();
       g.fillStyle=`hsla(${hue},${sat}%,${L-7}%,.55)`;g.save();g.translate(.6,1);g.fill();g.restore();
       g.fillStyle=lin(g,cx,cy-rr*.55,cx,cy+rr*.55,[`hsl(${hue},${sat}%,${L+5}%)`,`hsl(${hue},${sat}%,${L-2}%)`]);g.fill()}};
+  /* FIELDFX (fieldfx/fieldfx.js) repaints natural ground after this loop, so those tiles are skipped here */
+  const FXN=window.FIELDFX&&GTX.grass?FIELDFX.naturalTypes({GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}):null;
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){
-    const q=id(i,j),t=T[q],X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
+    const q=id(i,j),t=T[q];if(FXN&&FXN[t]&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
     g.save();dia(X,Y,.6);
     if(!D&&(t==WATER||PIERM[q])&&(()=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&T[id(x,y)]!=WATER&&!PIERM[id(x,y)])return true}return false})()){
       let ns=0,nn=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const t2=T[id(x,y)];if(t2==WATER||PIERM[id(x,y)])continue;nn++;if(t2==SAND)ns++}
@@ -9214,20 +9272,21 @@ function buildGround(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j1:
       if(h>.9){const[x,y]=inD(X,Y);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+1,y+1,3,1.5,0,0,6.283);g.fill();g.fillStyle=rad(g,x-1,y-1,0,3,['#c8c4b8','#7a766c']);g.beginPath();g.ellipse(x,y,2.6,1.7,0,0,6.283);g.fill()}}
     g.restore();
   }
+  const FXG=!!(FXN&&FIELDFX.ground(g,{T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}}));
   for(const pd of[AP,IKP]){const X=(pd.x-pd.y)*HW+OX,Y=(pd.x+pd.y)*HH;if(D&&(pd.x<BI0-4||pd.x>BI1+4||pd.y<BJ0-4||pd.y>BJ1+4))continue;g.save();g.translate(X,Y);g.scale(1,.5);
     g.strokeStyle='rgba(60,40,20,.55)';g.lineWidth=7;g.beginPath();g.arc(0,0,66,0,6.283);g.stroke();g.strokeStyle='#c9a05a';g.lineWidth=3.2;g.beginPath();g.arc(0,0,66,0,6.283);g.stroke();g.strokeStyle='rgba(255,236,180,.55)';g.lineWidth=1;g.beginPath();g.arc(0,0,64.5,0,6.283);g.stroke();
     g.strokeStyle='rgba(201,160,90,.75)';g.lineWidth=2;g.beginPath();g.arc(0,0,40,0,6.283);g.stroke();for(let k=0;k<8;k++){const a=k/8*6.283;g.beginPath();g.moveTo(Math.cos(a)*42,Math.sin(a)*42);g.lineTo(Math.cos(a)*62,Math.sin(a)*62);g.stroke()}
     g.fillStyle='rgba(201,160,90,.85)';for(let k=0;k<16;k++){const a=(k+.5)/16*6.283;g.save();g.translate(Math.cos(a)*52,Math.sin(a)*52);g.rotate(a);g.fillRect(-3,-1,6,2);g.fillRect(-1,-3,2,6);g.restore()}
     g.fillStyle=rad(g,0,0,0,30,['rgba(255,230,170,.35)','rgba(255,230,170,0)']);g.beginPath();g.arc(0,0,30,0,6.283);g.fill();g.restore()}
   // grass spilling over the edges of paths, sand and the plaza
-  {const isG=(i,j)=>T[id(i,j)]==GR,bl=['#6fa94c','#4f8a3a','#3a6e2c','#8cc061'];
+  if(!FXG){const isG=(i,j)=>T[id(i,j)]==GR,bl=['#6fa94c','#4f8a3a','#3a6e2c','#8cc061'];
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(!isG(i,j))continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,V=[[X,Y],[X+HW,Y+HH],[X,Y+2*HH],[X-HW,Y+HH]];
     for(const[di,dj,a,b,nx,ny]of[[1,0,1,2,.45,.9],[0,1,2,3,-.45,.9],[-1,0,3,0,-.45,-.9],[0,-1,0,1,.45,-.9]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=N||nj>=N)continue;const t2=T[id(ni,nj)];if(t2==GR||t2==WATER)continue;
       const[ax,ay]=V[a],[bx,by]=V[b],mx=(ax+bx)/2,my=(ay+by)/2;
       g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(bx+nx*13,by+ny*13);g.lineTo(ax+nx*13,ay+ny*13);g.closePath();g.fillStyle=lin(g,mx,my,mx+nx*13,my+ny*13,['rgba(64,112,42,.7)','rgba(64,112,42,0)']);g.fill();
       for(let k=0;k<16;k++){const t=r(),px=ax+(bx-ax)*t,py=ay+(by-ay)*t,L=2+r()*5;g.strokeStyle=bl[k&3];g.lineWidth=1;g.beginPath();g.moveTo(px-nx*2,py-ny*2);g.lineTo(px+nx*L+(r()-.5)*2,py+ny*L-2-r()*2.5);g.stroke()}}}}
   // soft, ragged transitions between ground types: the stronger ground creeps over the edge of the weaker one
-  {const PRI=[9,2,0,1,5,3,6,4,10,7,-1,8,6,1],BC=['92,39%,32%','30,32%,39%','0,0%,0%','38,8%,56%','44,46%,65%','255,7%,37%','47,36%,42%','266,11%,21%','18,92%,50%','16,8%,18%','255,8%,9%','210,30%,92%','212,16%,82%','200,45%,70%'];
+  if(!FXG){const PRI=[9,2,0,1,5,3,6,4,10,7,-1,8,6,1],BC=['92,39%,32%','30,32%,39%','0,0%,0%','38,8%,56%','44,46%,65%','255,7%,37%','47,36%,42%','266,11%,21%','18,92%,50%','16,8%,18%','255,8%,9%','210,30%,92%','212,16%,82%','200,45%,70%'];
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){const t=T[id(i,j)];if(t==WATER)continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,V=[[X,Y],[X+HW,Y+HH],[X,Y+2*HH],[X-HW,Y+HH]];
     for(const[di,dj,a,b,nx,ny]of[[1,0,1,2,.45,.9],[0,1,2,3,-.45,.9],[-1,0,3,0,-.45,-.9],[0,-1,0,1,.45,-.9]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=N||nj>=N)continue;const t2=T[id(ni,nj)];
       if(t2==t||t2==WATER||t2==GR||t2==CAVE||PRI[t2]<=PRI[t])continue;const[ax,ay]=V[a],[bx,by]=V[b],mx=(ax+bx)/2,my=(ay+by)/2,c=BC[t2];
@@ -10259,7 +10318,7 @@ function pierTile(i,j,ax,V,isP){const L=(A,B,u)=>[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-
   const ps=[];if(eR){rope(V[1],V[2]);ps.push(V[1]);if(!isP(i,j+1)&&!eB)ps.push(V[2])}if(eB){rope(V[2],V[3]);ps.push(V[2]);if(!isP(i-1,j))ps.push(V[3])}
   for(const p of ps)post(p[0],p[1],12);
   if(eL&&eT){const p=L(V[3],V[0],.9);post(p[0],p[1],12)}}
-function drawLavaFx(){if(!LAVAL.length)return;ctx.save();ctx.globalCompositeOperation='lighter';
+function drawLavaFx(){if(!LAVAL.length)return;if(window.FIELDFX&&FIELDFX.lava(ctx,{LAVAL,N,HW,HH,iso,W,H,time,dt:frameDt,LQ,lights,R,MOBILE}))return;ctx.save();ctx.globalCompositeOperation='lighter';
   for(const q of LAVAL){const i=q%N,j=(q/N)|0,[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;const p=.5+.5*Math.sin(time*2.2+i*.9+j*.6);
     ctx.fillStyle=`rgba(255,${110+p*60|0},30,${.1+.16*p})`;ctx.beginPath();ctx.ellipse(X,Y+HH,HW*.8,HH*.8,0,0,6.283);ctx.fill();
     if(((i*7+j*3)&3)==0)lights.push([X,Y+HH,70,'255,110,40',.16+.1*p]);if(R()<.004)parts.push({x:i+.5,y:j+.5,vx:(R()-.5)*.3,vy:(R()-.5)*.3,z:2,vz:40+R()*30,t:0,life:.8,col:'#ffb040'})}
@@ -11141,6 +11200,7 @@ function draw(){
     if(DLAY&&LAYS[DLAY].G){for(const t of LAYS[DLAY].G){if(t.x>=a1||t.y>=b1||t.x+GTS<=a0||t.y+GTS<=b0)continue;blit(t,GTS)}}
     else if(GT.length){for(const t of GT){if(t.x>=a1||t.y>=b1||t.x+GTS<=a0||t.y+GTS<=b0)continue;blit(t,GTS)}}
     else{for(let iy=Math.floor(b0/GCS);iy*GCS<b1;iy++)for(let ix=Math.floor(a0/GCS);ix*GCS<a1;ix++){const t=gTile(ix,iy);if(t)blit(t,GCS)}}}
+  if(!DLAY&&window.FIELDFX)FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
   list.length=0;lights.length=0;FERRY=boatNow();drawPlanks();drawLavaFx();
@@ -11191,6 +11251,7 @@ function draw(){
   /* realistic grade for the hand-drawn props (ground is graded at bake time); desktop only, one GPU fill */
   if(LQ==0&&!MOBILE){ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(120,120,120,.12)';ctx.fillRect(0,0,W,H);/* crisp local contrast: the frame soft-lit over itself */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.42;ctx.drawImage(cv,0,0);ctx.restore();ctx.globalCompositeOperation='source-over'}
   FBFX.draw();
+  TBFX.draw();
   drawSkFx();
   drawProcFx();
   for(let i=hitFx.length-1;i>=0;i--){const f=hitFx[i];f.t+=frameDt;if(f.t>.18||LQ>=2){hitFx.splice(i,1);continue}const[X,Y]=iso(f.x,f.y),u=f.t/.18,rr=(f.crit?30:18)*(.5+u);ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y-26,0,rr,[`rgba(255,240,200,${(1-u)*.8})`,'rgba(255,200,120,0)']);ctx.fillRect(X-rr,Y-26-rr,rr*2,rr*2);
@@ -11339,7 +11400,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 265 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 270 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

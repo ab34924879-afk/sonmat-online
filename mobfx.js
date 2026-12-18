@@ -12,11 +12,12 @@ if(OFF){window.MOBFX=null;return}
 let LOW=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);try{const q=localStorage.getItem('af-mobfx');if(q==='low')LOW=true;if(q==='full')LOW=false}catch(e){}
 
 /* ---------- material kinds ---------- */
+const PATCHED=new WeakSet();
 const K={plain:0,skin:1,fur:2,scale:3,stone:4,bone:5,wrap:6,cloth:7,leather:8,metal:9,glow:10,gel:11,shell:12};
 /* per kind: [map strength kept, bump depth (world units), vertex lump (world units), lump frequency, rim strength] */
 const P={0:[.55,.0035,.004,5,.16],1:[.45,.005,.007,4.5,.17],2:[.5,.006,.006,6,.14],3:[.4,.006,.004,6,.2],4:[.35,.009,.016,3.2,.13],5:[.5,.004,.003,6,.16],
   6:[.5,.005,.004,5,.12],7:[.5,.004,.003,5,.1],8:[.5,.004,.003,5,.14],9:[.6,.0025,.0015,5,.3],10:[.8,0,0,5,0],11:[.9,.002,.003,4,.34],12:[.6,.003,.002,5,.24]};
-function kindOf(m,TX){if(m.userData&&m.userData.mfxKind!=null)return m.userData.mfxKind;
+function kindOf(m,TX){if(PATCHED.has(m)&&m.userData.mfxKind!=null)return m.userData.mfxKind;
   const map=m.map,em=m.emissive?(m.emissive.r+m.emissive.g+m.emissive.b):0;
   if(em>.15&&m.emissiveIntensity>=.5&&(m.color.r+m.color.g+m.color.b)<2)return K.glow;
   if(m.metalness>=.5)return K.metal;
@@ -119,7 +120,7 @@ const LOOK=`
 /* phones: every soft surface shares the skin look, every hard one the stone look, so only five programs are ever linked */
 const KEYS=new Set();
 const LOWK={0:1,1:1,2:1,6:1,7:1,8:1,3:4,4:4,5:4,12:4,9:9,10:10,11:11};
-function patch(m,kind0){const kind=LOW?LOWK[kind0]:kind0;
+function patch(m,kind0){PATCHED.add(m);const kind=LOW?LOWK[kind0]:kind0;
   const pr=P[kind],key='mfx'+kind+(LOW?'l':'');
   m.userData.mfxKind=kind0;m.extensions=Object.assign({},m.extensions,{derivatives:true});
   m.onBeforeCompile=sh=>{
@@ -432,24 +433,111 @@ function golemX(H,TH,TX,K2,type){const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{
 Object.assign(MODELS,{scorp:scorpX,kscorp:scorpX,bscorp:scorpX,spider:spiderX,vspider:spiderX});
 for(const g of['sgolem','rgolem','cgolem','mgolem','ogolem','tgolem','igolem'])MODELS[g]=(H,TH,TX,K2)=>golemX(H,TH,TX,K2,g);
 
+/* ---------- the frost kingdom (our own designs over the frost copies): cold palette, ice crystals, glowing eyes ----------
+   the bake grade takes about half the saturation and warms the blues, so these colours are picked deeper and bluer than they will read */
+function recol(H,fn){const C=new Map();H.root.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.color)return;const m=o.material;if(C.has(m)){o.material=C.get(m);return}const f=fn(m,o);if(!f){C.set(m,m);return}const n=m.clone();n.userData={};f(n);C.set(m,n);o.material=n})}
+const isGlow=m=>m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)*(m.emissiveIntensity||1)>.6;
+const lumOf=c=>.3*c.r+.59*c.g+.11*c.b;
+/* re-tint a whole body along a dark->light ice ramp, keeping each part's relative brightness */
+function frost(H,dark,light,o={}){const TH=window.THREE,D=new TH.Color(dark),Lc=new TH.Color(light);let lo=9,hi=-9;
+  H.root.traverse(q=>{if(q.isMesh&&q.material&&q.material.color&&!isGlow(q.material)){const l=lumOf(q.material.color);lo=Math.min(lo,l);hi=Math.max(hi,l)}});
+  recol(H,(m,q)=>isGlow(m)||(o.skip&&o.skip(m,q))?null:(n=>{const t=hi-lo>.02?(lumOf(m.color)-lo)/(hi-lo):.6;n.color.copy(D).lerp(Lc,Math.pow(t,o.g||.8));
+    if(o.rough!=null)n.roughness=o.rough;if(o.metal!=null)n.metalness=o.metal;if(o.em){n.emissive=new TH.Color(o.em);n.emissiveIntensity=o.ei||.35}else if(n.emissive)n.emissive.setHex(0);
+    if(o.op){n.transparent=true;n.opacity=o.op}if(o.map!==undefined&&n.map!==TX0.hide)n.map=o.map}))}
+let TX0={},ICEL=[];
+/* crystals must not grow the body's box: the game fits each model to its height, so a tall shard would shrink the whole monster */
+function keepBox(H,b0){const TH=window.THREE,B=new TH.Box3(),R0=Math.max(-b0.min.x,b0.max.x,-b0.min.z,b0.max.z,.2);b0=b0.clone();b0.max.y+=(b0.max.y-b0.min.y)*.02;/* crowns may rise 2% */H.root.updateMatrixWorld(true);
+  for(const o of ICEL){for(let i=0;i<4;i++){B.setFromObject(o);const top=B.max.y-b0.max.y,rr=Math.max(-B.min.x,B.max.x,-B.min.z,B.max.z)-R0;if(top<=.001&&rr<=.001&&B.min.y>=b0.min.y-.001)break;o.scale.multiplyScalar(.75);o.updateMatrixWorld(true)}
+    B.setFromObject(o);if(B.max.y>b0.max.y+.001||Math.max(-B.min.x,B.max.x,-B.min.z,B.max.z)>R0+.001||B.min.y<b0.min.y-.001)o.parent.remove(o)}}
+function ICEK(K2,TH){const ice=K2.mat('icecr',0x8fd0ff,{roughness:.08,metalness:.1,transparent:true,opacity:.92,emissive:0x2a8cff,emissiveIntensity:1.05,envMapIntensity:1.4});
+  const OCT=new TH.OctahedronGeometry(1,0);return{ice,cr:(p,x,y,z,r,l,rx=0,rz=0,ry=0)=>{const o=K2.add(p,OCT,ice,x,y,z,r,l,r);o.rotation.set(rx,ry,rz);ICEL.push(o);return o},
+    eye:(p,x,y,z,r=.012)=>K2.ball(p,K2.glow(0x7fe4ff),r,r*.7,r*.6,x,y,z)}}
+/* a ridge of ice shards along a four-legged back */
+function backShards(C,T,s,n=7,len=1){for(let k=0;k<n;k++){const z=(.3-k*.6/(n-1))*s;C.cr(T,(k%2?.035:-.035)*s,(.13+.015*Math.sin(k))*s,z,.026*s,(.08+.04*(k%3))*s*len,-1.15,(k%2?-.45:.45))}}
+/* hanging icicles under a limb */
+function icicles(C,p,y,n=3,z=.05,r=.012){for(let k=0;k<n;k++)C.cr(p,(k-(n-1)/2)*.03,y,z,r,.06+k%2*.03)}
+/* long ice talons on both hands */
+function talons(C,H,l=.1){for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)C.cr(h,(k-1)*.025,-.08-l*.5,.03,.01,l,.25,(k-1)*.25)}
+/* shaggy fur tufts on the shoulders and upper arms */
+function tufts(K2,H,fur){for(const e of[H.elL,H.elR,H.shL,H.shR])if(e)for(let k=0;k<5;k++){const a=k*1.25;K2.horn(e,fur,.03,.14,Math.cos(a)*.06,-.05,Math.sin(a)*.06,Math.PI+Math.sin(a)*.3,0,Math.cos(a)*.3)}}
+function isLeg(H,o){return!!(H.legs&&H.legs.some(L=>[L.th,L.kn,L.a].includes(o.parent)))}
+function fwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.setHex(isLeg(H,o)?0x284878:0x98c4f0);n.roughness=.85}));
+  const s=H.o.s||1;backShards(C,H.trunk,s);for(let k=0;k<5;k++)C.cr(H.head,(k-2)*.025*s,-.08*s,.12*s,.01*s,.05*s,0,0)}
+function iboar(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.setHex(isLeg(H,o)||L<.3?0x223e6c:0x9cc8f2);n.roughness=.85}));
+  const s=H.o.s||1;backShards(C,H.trunk,s,9,1.3);for(const x of[-1,1])C.cr(H.head,x*.06*s,-.01*s,.17*s,.02*s,.11*s,-1.1,x*.45);for(const x of[-1,1])C.eye(H.head,x*.05*s,.05*s,.12*s,.012*s)}
+function yeti(H,TH,TX,K2){const C=ICEK(K2,TH);
+  /* the ogre's topknot and hair go: a yeti's crown is a rounded fur cap */
+  for(const c of[...H.head.children])if(c.isMesh&&c.position.y>.2&&!isGlow(c.material))c.visible=false;
+  recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const face=o.parent===H.head&&o.material.map===TX.hide;n.color.setHex(face?0x4a6c9c:0xc0dcf8);n.roughness=.9;if(!face)n.map=TX.fur}));
+  const fur=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95}),T=H.torso,bw=H.o.bw||1;
+  for(let k=0;k<7;k++){const a=(k-3)*.4;K2.horn(H.head,fur,.035,.1,Math.sin(a)*.09,.2,Math.cos(a)*.06-.03,-.5,0,-a*.6)}
+  for(let k=0;k<12;k++){const a=(k/11-.5)*3;K2.horn(T,fur,.05,.22+(k%3)*.06,Math.sin(a)*.2*bw,.5,Math.cos(a)*.12*bw-.02,Math.PI-.15,0,Math.sin(a)*.35)}
+  tufts(K2,H,fur);for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.26);
+  for(const x of[-1,1])C.eye(H.head,x*.045,.135,.125,.014)}
+function itroll(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.35?0x1e3a66:0x86b4e4);n.roughness=.8}));
+  const fur=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95}),T=H.torso;tufts(K2,H,fur);
+  for(let k=0;k<6;k++)C.cr(T,(k%2?.08:-.08)*(1+k*.1),.3+k*.06,-.18,.03,.1+(k%3)*.05,-.8,(k%2?-.3:.3));for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.3,4);if(H.wpn)for(let k=0;k<5;k++){const a=k*1.26;C.cr(H.wpn,Math.cos(a)*.05,.3+(k%2)*.06,Math.sin(a)*.05,.02,.09,Math.sin(a)*.9,-Math.cos(a)*.9)}}
+function iwwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.4?0x2a4a7c:0xa8cff6);n.roughness=.85}));
+  const T=H.torso;for(let k=0;k<6;k++)C.cr(T,(k%2?.05:-.05),.25+k*.07,-.16,.022,.08+(k%3)*.04,-.9,(k%2?-.3:.3));
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<3;k++)C.cr(sh,(k-1)*.04,.1+(k%2)*.03,-.02,.018,.08+(k%2)*.04,-.3,(k-1)*.35);talons(C,H,.1);
+  const mane=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95});for(let k=0;k<10;k++){const a=(k/9-.5)*3.4;K2.horn(T,mane,.04,.16+(k%3)*.04,Math.sin(a)*.16,.52,Math.cos(a)*.1-.04,Math.PI-.4,0,Math.sin(a)*.4)}}
+function iwraith(H,TH,TX,K2){const C=ICEK(K2,TH),p=H.head;frost(H,0x5a92d4,0xd0ecff,{em:0x2a6ab0,ei:.4,op:.84});
+  for(let k=0;k<7;k++){const a=(k-3)*.32;C.cr(p,Math.sin(a)*.1,.27+(3-Math.abs(k-3))*.02,Math.cos(a)*.08-.04,.014,.07+(3-Math.abs(k-3))*.03,-.2,-a*.6)}
+  for(const x of[-1,1])C.eye(p,x*.035,.12,.115,.016);for(let k=0;k<5;k++){const a=k*1.26;C.cr(H.torso,Math.cos(a)*.32,.2+(k%2)*.22,Math.sin(a)*.22,.03,.08,a,.5)}
+  strips(K2,H.hips,K2.mat('wrag',0x6aaaf0,{map:TX.rag,transparent:true,opacity:.7,side:TH.DoubleSide,roughness:.9,emissive:0x1a5aa0,emissiveIntensity:.4}),8,-.82,0,.5,.25,.5,9)}
+function ighoul(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x16284c,0x9cc4ee,{rough:.6,g:1.3});for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.24);
+  for(let k=0;k<5;k++)C.cr(H.torso,(k-2)*.05,.32+(2-Math.abs(k-2))*.05,-.14,.018,.07+(2-Math.abs(k-2))*.03,-1,(k-2)*.25);talons(C,H,.12);
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<2;k++)C.cr(sh,(k-.5)*.05,.1,-.02,.018,.09,-.3,(k-.5)*.6)}
+function iknight(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{if(n.metalness>.4){n.color.setHex(0x7aa4dc);n.metalness=.55;n.roughness=.3;n.envMapIntensity=1.2}else{n.color.setHex(0x1f5cb8)}}));
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<4;k++)C.cr(sh,(k-1.5)*.04,.14+(k%2)*.03,-.02,.022,.1+(k%2)*.05,-.2,(k-1.5)*.35);
+  for(let k=0;k<3;k++)C.cr(H.head,(k-1)*.05,.3,-.02,.02,.1+(k==1?.06:0),-.2,(k-1)*.4);
+  K2.ball(H.head,K2.glow(0x7fe4ff),.05,.006,.006,0,.13,.125);strips(K2,H.torso,K2.mat('kcape',0x143a7a,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.5,-.17,.4,.75,.42,11)}
+function iglem(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x1e4c96,0x9ad6ff,{rough:.18,metal:.15,op:.95,em:0x0a3a6a,ei:.45,g:.7});
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<4;k++)C.cr(sh,(k-1.5)*.06,.22+(k%2)*.06,-.04,.04,.2+(k%3)*.08,-.3,(k-1.5)*.3);
+  for(let k=0;k<5;k++)C.cr(H.torso,(k-2)*.07,.5+(2-Math.abs(k-2))*.04,-.18,.045,.18+(2-Math.abs(k-2))*.08,-.6,(k-2)*.2);
+  for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)C.cr(h,(k-1)*.05,-.12,.08,.025,.09,.4,(k-1)*.4)}
+function igargo(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x24508e,0xa4d4fa,{rough:.22,metal:.15,em:0x0a3060,ei:.35});
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<3;k++)C.cr(sh,(k-1)*.05,.16+(k%2)*.04,-.03,.026,.12+(k%2)*.06,-.3,(k-1)*.35);
+  for(const x of[-1,1])C.cr(H.head,x*.07,.2,-.03,.016,.09,-.5,x*.5);for(let k=0;k<4;k++)C.cr(H.torso,0,.28+k*.08,-.17,.02,.07+(k%2)*.03,-1,0);talons(C,H,.09);for(const x of[-1,1])C.eye(H.head,x*.04,.13,.12,.013)}
+function ispider(H,TH,TX,K2){const C=ICEK(K2,TH),s=H.o.s||1;frost(H,0x0e1e40,0x4a8ad6,{rough:.3,metal:.2,g:1.1});
+  const T=H.trunk;for(let k=0;k<6;k++){const a=k*1.05;C.cr(T,Math.cos(a)*.09*s,.17*s,(-.24+Math.sin(a)*.09)*s,.026*s,(.08+.04*(k%2))*s,-1.1+Math.sin(a)*.3,-Math.cos(a)*.7)}}
+function iwitch(H,TH,TX,K2,queen){const C=ICEK(K2,TH),p=H.head,T=H.torso;
+  recol(H,(m,o)=>isGlow(m)?null:(n=>{const hair=m.map===TX.fur;if(hair){n.color.setHex(queen?0xeef6ff:0xa8c0e0);return}if(o.parent===p){n.color.setHex(0xc4dcf4);return}
+    n.color.setHex(queen?0xb4d8fa:0x1c3466);n.transparent=queen;n.opacity=queen?.92:1;n.emissive=new (window.THREE.Color)(queen?0x2a64a8:0x0a1e48);n.emissiveIntensity=queen?.35:.3;n.map=TX.rag}));
+  for(const x of[-1,1])C.eye(p,x*.035,.12,.105,.012);
+  /* white fur collar, ice staff with a crystal head */
+  K2.add(T,new TH.TorusGeometry(.17,.05,8,20),K2.mat('wcol',0xeef4ff,{map:TX.fur,roughness:.95}),0,.5,0).rotation.x=Math.PI/2;
+  if(H.handR){K2.rod(H.handR,K2.mat('wstaff',0x1c3a66,{roughness:.5}),.016,.02,1.2,0,.95,.02,0);C.cr(H.handR,0,1.02,.02,.045,.13);for(let k=0;k<3;k++)C.cr(H.handR,Math.cos(k*2.1)*.04,.96,Math.sin(k*2.1)*.04+.02,.015,.07,Math.sin(k*2.1)*.5,-Math.cos(k*2.1)*.5)}
+  if(queen){/* tall crystal crown, a deep blue train and shards circling her */for(let k=0;k<9;k++){const a=(k-4)*.3;C.cr(p,Math.sin(a)*.1,.24+(4-Math.abs(k-4))*.025,Math.cos(a)*.09-.02,.018,.08+(4-Math.abs(k-4))*.04,-.15,-a*.5)}
+    strips(K2,T,K2.mat('qcape',0x123a80,{map:TX.rag,roughness:.85,side:TH.DoubleSide,emissive:0x082a66,emissiveIntensity:.45}),8,.48,-.15,.42,1.1,.46,13);
+    for(let k=0;k<6;k++){const a=k*1.05;C.cr(T,Math.cos(a)*.42,.15+(k%3)*.18,Math.sin(a)*.3,.035,.1,a,.6)}}}
+/* each frost kin is first built with its mainland remodel (if it has one), then frozen over */
+const ICEB={fwolf:'dwolf',yeti:'ogre',iwraith:'wraith',iknight:'dknight',iglem:'sgolem',iwitch:'banshee',iqueen:'banshee',iboar:'boar',ispider:'spider',ighoul:'ghoul',iwwolf:'wwolf',itroll:'gtroll',igargo:'gargo'};
+const ICEF={fwolf,yeti,iwraith,iknight,iglem,iboar,ispider,ighoul,iwwolf,itroll,igargo,iwitch:(H,TH,TX,K2)=>iwitch(H,TH,TX,K2,0),iqueen:(H,TH,TX,K2)=>iwitch(H,TH,TX,K2,1)};
+for(const k in ICEF)MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;const b=MODELS[ICEB[k]];if(b)b(H,TH,TX,K2);H.root.updateMatrixWorld(true);const b0=new TH.Box3().setFromObject(H.root);ICEL=[];ICEF[k](H,TH,TX,K2);keepBox(H,b0);ICEL=[]};
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
-function post(g,w,h){if(LOW)return postLite(g,w,h);const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
+/* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */
+const ownGrade=k=>!!(k&&ICEF[k.slice(4)]);
+function coldGrade(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,
+    f=v=>{v=v+(v-L)*.04;v=((v/255-.5)*1.12+.5)*255*.92;return v<0?0:v>255?255:v};D[i]=f(r)*.96;D[i+1]=f(gg);D[i+2]=Math.min(255,f(b)*1.04)}g.putImageData(id,0,0)}
+function post(g,w,h,k){const cold=ownGrade(k);if(cold)coldGrade(g,w,h);if(LOW)return postLite(g,w,h,cold);const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
   for(let i=0;i<N;i++){A[i]=D[i*4+3];L[i]=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2]}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]<8)continue;let s=0,c=0;
     for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const j=yy*w+xx;if(A[j]<128)continue;s+=L[j];c++}}
     const l=L[i],bl=c?s/c:l,sh=(l-bl)*(SHARP),k=i*4;const r=D[k],gg=D[k+1],b=D[k+2],mx=Math.max(r,gg,b);
     /* glows keep their colour; everything else loses some more saturation and gets a deeper low end */
-    const de=mx>225?0:.24;
+    const de=mx>225||cold?0:.24;
     const f=v=>{v=v+(l-v)*de+sh;v/=255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;return v<0?0:v>255?255:v};D[k]=f(r);D[k+1]=f(gg);D[k+2]=f(b)}
   g.putImageData(id,0,0)}
 const SHARP=.85;
-function postLite(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data;for(let k=0;k<D.length;k+=4){if(D[k+3]<8)continue;const r=D[k],gg=D[k+1],b=D[k+2],l=.3*r+.59*gg+.11*b,de=Math.max(r,gg,b)>225?0:.24;
+function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let k=0;k<D.length;k+=4){if(D[k+3]<8)continue;const r=D[k],gg=D[k+1],b=D[k+2],l=.3*r+.59*gg+.11*b,de=Math.max(r,gg,b)>225||cold?0:.24;
     for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}g.putImageData(id,0,0)}
-window.MOBFX={v:3,ol:OL,post,low:LOW,keys:()=>[...KEYS],
+window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
     if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
-    H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&m.userData.mfxKind==null)patch(m,kindOf(m,TX))});
+    H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
     anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
 })();

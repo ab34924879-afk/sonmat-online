@@ -1691,9 +1691,9 @@ function bakeStep(){const J=JOB,{E,d,anim}=J,n=(E.AN||ANIMS)[anim];
   if(!(x1>x0)){x0=0;y0=0;x1=F-1;y1=F-1}x0=Math.max(0,x0-4);y0=Math.max(0,y0-4);x1=Math.min(F-1,x1+4);y1=Math.min(F-1,y1+4);const w=x1-x0+1,h=y1-y0+1;
   const ds=(E.H&&E.H.ds)||1,w2=Math.max(1,Math.round(w*ds)),h2=Math.max(1,Math.round(h*ds));const o=document.createElement('canvas');o.width=w2*n;o.height=h2;const og=o.getContext('2d');og.imageSmoothingQuality='high';for(let q=0;q<n;q++)og.drawImage(J.c,q*F+x0,y0,w,h,q*w2,0,w2,h2);
   /* monsters get a heavier, earthier grade: a third less saturation, a firmer contrast curve and a slightly darker, warmer cast; bright glows keep their colour */
-  if(E.k&&E.k.startsWith('mob:')&&!E.noGrade){try{const id=og.getImageData(0,0,o.width,o.height),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,mx=Math.max(r,gg,b),ds=mx>215?.08:.34,
+  if(E.k&&E.k.startsWith('mob:')&&!E.noGrade&&!(window.MOBFX&&MOBFX.ownGrade&&MOBFX.ownGrade(E.k))){try{const id=og.getImageData(0,0,o.width,o.height),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,mx=Math.max(r,gg,b),ds=mx>215?.08:.34,
       f=v=>{v=v+(L-v)*ds;v=((v/255-.5)*1.16+.5)*255*.9;return v<0?0:v>255?255:v};D[i]=f(r)*1.02;D[i+1]=f(gg)*.97;D[i+2]=f(b)*.88}og.putImageData(id,0,0)}catch(e){}}
-  if(E.k&&E.k.startsWith('mob:')&&window.MOBFX&&MOBFX.post)try{MOBFX.post(og,o.width,o.height)}catch(e){}
+  if(E.k&&E.k.startsWith('mob:')&&window.MOBFX&&MOBFX.post)try{MOBFX.post(og,o.width,o.height,E.k)}catch(e){}
   return{c:o,w:w2,h:h2,ox:x0,oy:y0,ds}}
 function bakeStrip(E,d,anim){const keep=JOB;JOB={E,d,anim};let r=null;while(!(r=bakeStep()));JOB=keep;return r}
 const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const v=new TH.Vector3(0,0,0).project(cam);return[(v.x+1)/2*F,(1-v.y)/2*F]})();window.MOB3D.FOOT=FOOT;

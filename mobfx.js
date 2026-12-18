@@ -9,7 +9,7 @@
 (function(){'use strict';
 let OFF=false;try{OFF=localStorage.getItem('af-mobfx')==='0'}catch(e){}
 if(OFF){window.MOBFX=null;return}
-const LOW=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);
+let LOW=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);try{const q=localStorage.getItem('af-mobfx');if(q==='low')LOW=true;if(q==='full')LOW=false}catch(e){}
 
 /* ---------- material kinds ---------- */
 const K={plain:0,skin:1,fur:2,scale:3,stone:4,bone:5,wrap:6,cloth:7,leather:8,metal:9,glow:10,gel:11,shell:12};
@@ -62,6 +62,9 @@ const LOOK=`
   mfxHt=smoothstep(0.,.14,ed)*.65+dome*.35;
   dc*=mix(.88,1.08,v.z);dc*=mix(.6,1.,smoothstep(0.,.14,ed));dc=mix(dc,dc*vec3(1.1,1.08,.92),dome*.3);
   mfxCav=mix(.6,1.,smoothstep(0.,.12,ed));mfxRo=-dome*.18+(1.-smoothstep(0.,.1,ed))*.2;
+#elif MFX_KIND==4 && defined(MFX_LOW)
+  float ck=smoothstep(.82,.97,mfxR(Q*7.)),gr=mfxF(Q*24.),bl=mfxF(Q*3.5);
+  mfxHt=(1.-ck)*.6+gr*.4;dc*=mix(.82,1.1,bl);dc*=mix(.86,1.1,gr);dc*=1.-ck*.55;mfxCav=mix(.6,1.,1.-ck);mfxRo=.1;
 #elif MFX_KIND==4
   vec3 v=mfxV(Q*6.5+mfxF(Q*3.)*.8);float ck=1.-smoothstep(0.,.07,v.y-v.x),gr=mfxF(Q*28.),sl=mfxF(Q*vec3(2.,9.,2.));
   vec3 v2=mfxV(Q*17.);float ck2=1.-smoothstep(0.,.045,v2.y-v2.x);
@@ -113,11 +116,14 @@ const LOOK=`
   float mfxOcc=(1.-vMfxA.x*.78)*mix(.6,1.,smoothstep(.0,.46,vMfxY));
   diffuseColor.rgb=dc*mfxCav*mfxOcc;
 `;
-function patch(m,kind){
+/* phones: every soft surface shares the skin look, every hard one the stone look, so only five programs are ever linked */
+const KEYS=new Set();
+const LOWK={0:1,1:1,2:1,6:1,7:1,8:1,3:4,4:4,5:4,12:4,9:9,10:10,11:11};
+function patch(m,kind0){const kind=LOW?LOWK[kind0]:kind0;
   const pr=P[kind],key='mfx'+kind+(LOW?'l':'');
-  m.userData.mfxKind=kind;m.extensions=Object.assign({},m.extensions,{derivatives:true});
+  m.userData.mfxKind=kind0;m.extensions=Object.assign({},m.extensions,{derivatives:true});
   m.onBeforeCompile=sh=>{
-    const D=`#define MFX_KIND ${kind}\n#define MFX_OCT ${LOW?3:4}\n`;
+    const D=`#define MFX_KIND ${kind}\n#define MFX_OCT ${LOW?2:4}\n${LOW?'#define MFX_LOW 1\n':''}`;
     sh.vertexShader=D+'attribute vec2 mfxA;\nvarying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 mfxS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
   vMfxP=position*mfxS;vMfxA=mfxA;
@@ -133,7 +139,7 @@ function patch(m,kind){
 #endif
     transformed+=normal*lm*mfxA.y/max(mfxS,vec3(1e-4));}
   vMfxY=(modelMatrix*vec4(transformed,1.)).y;`);
-    sh.fragmentShader=D+'varying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+([3,4,5].includes(kind)?VORO:'')+BUMP+sh.fragmentShader
+    sh.fragmentShader=D+'varying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+(!LOW&&[3,4,5].includes(kind)?VORO:'')+BUMP+sh.fragmentShader
       .replace('#include <map_fragment>',`#include <map_fragment>
   diffuseColor.rgb=mix(diffuse,diffuseColor.rgb,${pr[0].toFixed(2)});
 ${LOOK}`)
@@ -155,12 +161,12 @@ ${LOOK}`)
     float up=clamp(dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*.6+.5,0.,1.);
     outgoingLight+=vec3(.46,.55,.78)*fr*up*${pr[4].toFixed(2)}*mfxOcc;}
 #include <output_fragment>`)};
-  m.customProgramCacheKey=()=>key;m.needsUpdate=true}
+  KEYS.add(key);m.customProgramCacheKey=()=>key;m.needsUpdate=true}
 
 /* ---------- organic forms: capsule limbs become muscled, tapering limbs; big round parts get a finer mesh so the surface can carry lumps and fur ---------- */
 const LG={};let HSP=null;
 const ROLE={ua:[.16,.36,.1,.07,.12,1,1],fa:[.2,.24,.04,.06,.3,1.08,.9],th:[.14,.3,.09,.04,.2,1,1],sh:[.1,.26,-.02,.22,.32,.96,1],gen:[.1,.35,.03,.03,.15,1,1]};
-function limbGeo(TH,r,l,role){const k=r+'|'+l+'|'+role;if(LG[k])return LG[k];const[A,pk,fb,bb,tp,sx,sz]=ROLE[role],RS=24,NS=32,half=l/2+r,pos=[],uv=[],idx=[];
+function limbGeo(TH,r,l,role){const k=r+'|'+l+'|'+role;if(LG[k])return LG[k];const[A,pk,fb,bb,tp,sx,sz]=ROLE[role],RS=LOW?14:24,NS=LOW?16:32,half=l/2+r,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const u=i/NS,t=.5-.5*Math.cos(u*Math.PI),y=half-2*half*t,dy=Math.abs(y)-l/2,base=dy>0?Math.sqrt(Math.max(0,r*r-dy*dy)):r,tt=Math.min(1,Math.max(0,(half-y)/(2*half)));
     const sw=1+A*Math.exp(-Math.pow((tt-pk)/.2,2))-tp*Math.max(0,tt-.45)/.55*.6,bell=Math.exp(-Math.pow((tt-pk)/.22,2));
     for(let j=0;j<=RS;j++){const a=j/RS*Math.PI*2,cx=Math.sin(a),cz=Math.cos(a);let rr=base*sw*(1+fb*bell*Math.pow(Math.max(0,cz),2)+bb*bell*Math.pow(Math.max(0,-cz),2));
@@ -169,7 +175,7 @@ function limbGeo(TH,r,l,role){const k=r+'|'+l+'|'+role;if(LG[k])return LG[k];con
   const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
 
 /* straight rods become living shapes: bones get knobbly joint ends, other rods swell a little in the middle and close round */
-function rodGeo(TH,rt,rb,h,bone){const k='rod'+rt+'|'+rb+'|'+h+'|'+bone;if(LG[k])return LG[k];const NS=26,RS=18,pos=[],uv=[],idx=[];
+function rodGeo(TH,rt,rb,h,bone){const k='rod'+rt+'|'+rb+'|'+h+'|'+bone;if(LG[k])return LG[k];const NS=LOW?12:26,RS=LOW?10:18,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const t=i/NS,y=-h/2+h*t;let r=rb+(rt-rb)*t;
     r*=bone?1+.42*Math.exp(-Math.pow(t/.11,2))+.42*Math.exp(-Math.pow((1-t)/.11,2))-.1*Math.sin(Math.PI*t):1+.09*Math.sin(Math.PI*t);
     const e=Math.max(0,Math.abs(t-.5)*2-.86)/.14;r*=Math.sqrt(Math.max(0,1-e*e));
@@ -177,7 +183,7 @@ function rodGeo(TH,rt,rb,h,bone){const k='rod'+rt+'|'+rb+'|'+h+'|'+bone;if(LG[k]
   for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;idx.push(a,a+1,b,b,a+1,b+1)}
   const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
 /* horns, claws, tusks, quills: a concave taper that curls back along its length instead of a straight cone */
-function hornGeo(TH,R,h){const k='hn'+R+'|'+h;if(LG[k])return LG[k];const NS=18,RS=14,pos=[],uv=[],idx=[];
+function hornGeo(TH,R,h){const k='hn'+R+'|'+h;if(LG[k])return LG[k];const NS=LOW?9:18,RS=LOW?8:14,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const t=i/NS,y=-h/2+h*t,r=R*Math.pow(1-t,1.3)*(1+.06*Math.sin(t*28)*(1-t)),bz=-.2*h*t*t;
     for(let j=0;j<=RS;j++){const a=j/RS*Math.PI*2;pos.push(Math.sin(a)*r,y,bz+Math.cos(a)*r);uv.push(j/RS,t)}}
   for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;idx.push(a,a+1,b,b,a+1,b+1)}
@@ -206,7 +212,7 @@ function forms(H,TH,TX){if((H.rig==='hum'||H.rig==='quad')&&!(H.o&&H.o.seg&&H.o.
     const org=[K.skin,K.fur,K.bone,K.plain,K.shell,K.scale,K.stone].includes(kd);
     if(g.type==='CylinderGeometry'&&org&&!g.parameters.openEnded){const q=g.parameters;if(q.height>2.2*Math.max(q.radiusTop,q.radiusBottom)){o.geometry=rodGeo(TH,q.radiusTop,q.radiusBottom,q.height,kd===K.bone);return}}
     if(g.type==='ConeGeometry'&&org&&kd!==K.stone&&kd!==K.fur&&g.parameters.radius<g.parameters.height*.3){const q=g.parameters;o.geometry=hornGeo(TH,q.radius,q.height);return}
-    if(g.type==='SphereGeometry'&&g.parameters.widthSegments===32&&g.parameters.thetaLength>3.1&&[K.skin,K.fur,K.stone,K.plain,K.gel,K.leather,K.cloth].includes(kd)){
+    if(!LOW&&g.type==='SphereGeometry'&&g.parameters.widthSegments===32&&g.parameters.thetaLength>3.1&&[K.skin,K.fur,K.stone,K.plain,K.gel,K.leather,K.cloth].includes(kd)){
       o.matrixWorld.decompose(pp,q,ws);if(Math.max(ws.x,ws.y,ws.z)>Hm*.035){if(!HSP){HSP=new TH.SphereGeometry(1,LOW?56:72,LOW?38:48);HSP.computeBoundingBox();HSP.computeBoundingSphere()}o.geometry=HSP}}})}
 
 /* one smooth hull over the round parts that make up a torso or a beast's trunk: same skin, no seams or creases between the stacked balls */
@@ -220,7 +226,7 @@ function hull(P,TH){const ch=P.children.filter(o=>o.isMesh&&o.visible&&Math.abs(
     const ax=(hi[2]-lo[2])>(hi[1]-lo[1])*1.15?2:1,u=0,v=ax==1?2:1;
     /* pieces must chain along the axis (each one overlapping the span of the others) */
     const sp=E.map(e=>[e.c[ax]-e.r[ax],e.c[ax]+e.r[ax]]).sort((a,b)=>a[0]-b[0]);let reach=sp[0][1],ok=true;for(let i=1;i<sp.length;i++){if(sp[i][0]>reach-.004){ok=false;break}reach=Math.max(reach,sp[i][1])}if(!ok)continue;
-    const NS=44,RS=40,a0=lo[ax],a1=hi[ax],R=[],C=[];
+    const NS=LOW?24:44,RS=LOW?20:40,a0=lo[ax],a1=hi[ax],R=[],C=[];
     for(let i=0;i<=NS;i++){const t=a0+(a1-a0)*(.5-.5*Math.cos(i/NS*Math.PI));let cw=0,cs=0;const sl=[];
       for(const e of E){const d=(t-e.c[ax])/e.r[ax];if(Math.abs(d)>=1)continue;let ru,rv;
         if(e.cyl){const f=(e.c[ax]+e.r[ax]-t)/(2*e.r[ax]);const rr=e.rt+(e.rb-e.rt)*f;ru=rr*e.sx;rv=rr*e.sz}else{const k=Math.sqrt(1-d*d);ru=e.r[u]*k;rv=e.r[v]*k}
@@ -261,14 +267,14 @@ function contact(type,H,TH,TX){
     if(!glow&&!clear&&rw>Hm*.012){const E=new TH.Matrix4().copy(o.matrixWorld).multiply(tm.makeTranslation(c.x,c.y,c.z)).multiply(sm.makeScale(hs.x,hs.y,hs.z));occ.push({r,mt,inv:E.invert(),cw,rw})}}
   release(type);const own=[];
   for(const r of rec){const n=r.n,A=new Float32Array(n*2),P=r.g.attributes.position;
-    if(r.kd!==K.glow&&r.kd>=0){const near=occ.filter(q=>q.r!==r&&q.cw.distanceTo(r.cw)<q.rw*1.35+r.rw);
+    if(r.kd!==K.glow&&r.kd>=0){let near=occ.filter(q=>q.r!==r&&q.cw.distanceTo(r.cw)<q.rw*1.35+r.rw);if(LOW&&near.length>8)near=near.sort((a,b)=>b.rw-a.rw).slice(0,8);
       const M=r.o.matrixWorld.elements;
       for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const wx=M[0]*x+M[4]*y+M[8]*z+M[12],wy=M[1]*x+M[5]*y+M[9]*z+M[13],wz=M[2]*x+M[6]*y+M[10]*z+M[14];let a=0;
         for(const q of near){const e=q.inv.elements;const qx=e[0]*wx+e[4]*wy+e[8]*wz+e[12],qy=e[1]*wx+e[5]*wy+e[9]*wz+e[13],qz=e[2]*wx+e[6]*wy+e[10]*wz+e[14];const d2=qx*qx+qy*qy+qz*qz;
           if(d2<1.69){const d=Math.sqrt(d2);let c=Math.min(1,(1.3-d)/.36);c=c*c*(3-2*c);const w=Math.min(1,Math.max(.3,q.rw/(r.rw*.7)))*(q.mt===r.mt?.4:1);a=1-(1-a)*(1-.55*c*w)}}
         A[i*2]=a}
       /* gentle organic lumps only on round, finely divided parts (not on blades, teeth or thin plates) */
-      const lump=(n>=150&&[K.skin,K.fur,K.stone,K.bone,K.plain,K.gel,K.wrap,K.leather].includes(r.kd))?Math.min(1,r.rw/(Hm*.07)):0;
+      const lump=(!LOW&&n>=150&&[K.skin,K.fur,K.stone,K.bone,K.plain,K.gel,K.wrap,K.leather].includes(r.kd))?Math.min(1,r.rw/(Hm*.07)):0;
       if(lump>0)for(let i=0;i<n;i++)A[i*2+1]=lump}
     const g2=new TH.BufferGeometry();g2.index=r.g.index;for(const k in r.g.attributes)g2.attributes[k]=r.g.attributes[k];g2.groups=r.g.groups.slice();g2.drawRange={...r.g.drawRange};
     g2.boundingBox=r.g.boundingBox;g2.boundingSphere=r.g.boundingSphere;g2.setAttribute('mfxA',new TH.BufferAttribute(A,2));r.o.geometry=g2;own.push([r.o,r.g,g2])}
@@ -279,14 +285,14 @@ function contact(type,H,TH,TX){
 
 /* ---------- remade models, one race at a time (our own designs). They keep every joint of the original rig, so poses and attacks are unchanged ---------- */
 const gs=t=>Math.exp(-t*t),sst=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
-function sculpt(TH,key,fn,ws=56,hs=40){if(LG[key])return LG[key];const g=new TH.SphereGeometry(1,ws,hs),P=g.attributes.position;
+function sculpt(TH,key,fn,ws=56,hs=40){if(LOW){ws=Math.ceil(ws*.55);hs=Math.ceil(hs*.55)}if(LG[key])return LG[key];const g=new TH.SphereGeometry(1,ws,hs),P=g.attributes.position;
   for(let i=0;i<P.count;i++){const r=fn(P.getX(i),P.getY(i),P.getZ(i));P.setXYZ(i,r[0],r[1],r[2])}g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[key]=g}
 function KIT(H,TH,TX){const mats={};
   const mat=(k,c,o={})=>mats[k]||(mats[k]=new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0,envMapIntensity:.35},o)));
   const add=(p,g,m,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new TH.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.frustumCulled=false;p.add(o);return o};
-  const SP=new TH.SphereGeometry(1,24,16);
+  const SP=new TH.SphereGeometry(1,LOW?14:24,LOW?10:16);
   return{mat,add,ball:(p,m,rx,ry,rz,x,y,z)=>add(p,SP,m,x,y,z,rx,ry,rz),
-    rod:(p,m,r0,r1,l,x,y,z,rx=0,ry=0,rz=0)=>{const g=new TH.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,rz);p.add(g);add(g,new TH.CylinderGeometry(r0,r1,l,12),m,0,-l/2,0);return g},
+    rod:(p,m,r0,r1,l,x,y,z,rx=0,ry=0,rz=0)=>{const g=new TH.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,rz);p.add(g);add(g,new TH.CylinderGeometry(r0,r1,l,LOW?7:12),m,0,-l/2,0);return g},
     horn:(p,m,r,h,x,y,z,rx=0,ry=0,rz=0,sz=1)=>{const o=add(p,hornGeo(TH,r,h),m,x,y,z);o.rotation.set(rx,ry,rz);o.scale.z=sz;return o},
     slab:(p,m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>{const o=add(p,new TH.BoxGeometry(w,h,d,3,6,1),m,x,y,z);o.rotation.set(rx,ry,rz);return o},
     leather:()=>mat('lea',0x4a3020,{map:TX.leather,roughness:.75}),bone:()=>mat('bone',0xd8ccb0,{map:TX.bone,roughness:.55}),
@@ -393,9 +399,42 @@ function lizard(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x3a4a2a,.35,.82);if(H.o.tm)
   K2.add(H.head,new TH.TorusGeometry(.1,.01,6,20),L,0,.17,0).rotation.x=Math.PI/2+.15;for(const s of[-1,1])K2.horn(H.head,K2.mat('feath'+s,s>0?0xb08a40:0x2a3a4a,{roughness:.8}),.015,.16,s*.08,.25,-.05,-.4,0,s*.5,.4)}
 Object.assign(MODELS,{ghoul,ghoul2:ghoul,skel,skel2:skel,goblin,lizard});
 
+/* ---------- batch 3: scorpions, spiders, golems ---------- */
+/* bristles along a leg segment: short dark hairs that break the smooth tube into a living outline */
+function bristle(K2,p,m,n,len,r,y0,y1,z){for(let k=0;k<n;k++){const t=k/(n-1),a=k*2.4;K2.horn(p,m,r*.25,len,Math.cos(a)*r,y0+(y1-y0)*t,z+Math.sin(a)*r,Math.sin(a)*1.2,0,-Math.cos(a)*1.2)}}
+function scorpX(H,TH,TX,K2){const o=H.o,s=o.s||1,metal=o.m.metalness>=.5;
+  if(!metal){tone(o.m,0x3a1a12,.55,.78);tone(o.d,0x1a0c08,.5,.75)}else{tone(o.m,0x6a4a18,.45,.7);tone(o.d,0x3a2810,.45,.7)}
+  const ridge=K2.mat('sridge'+o.d.color.getHex(),o.d.color.clone().multiplyScalar(.7).getHex(),{roughness:.35,metalness:o.d.metalness,envMapIntensity:.9});
+  const T=H.trunk;
+  /* armoured back plates with a keel and side spurs */
+  for(let k=0;k<4;k++){const z=(.12-k*.1)*s;K2.ball(T,ridge,(.17-k*.012)*s,.03*s,.045*s,0,.085*s,z);K2.horn(T,ridge,.012*s,.06*s,0,.11*s,z,-.5,0,0);
+    for(const x of[-1,1])K2.horn(T,ridge,.012*s,.07*s,x*.19*s,.02*s,z,0,0,-x*1.6)}
+  /* tail: a spur on every segment, the sting thicker and hooked */
+  H.tl.forEach((q,i)=>{K2.horn(q,ridge,.014*s,(.07-i*.006)*s,0,.06*s,-.04*s,-.6,0,0);for(const x of[-1,1])K2.ball(q,ridge,.02*s,.018*s,.03*s,x*.05*s,.01*s,-.04*s)});
+  if(H.sting)K2.horn(H.sting,K2.mat('sting',0x120604,{roughness:.25}),.032*s,.2*s,0,-.07*s,-.07*s,Math.PI*.75,0,0);
+  /* serrated pincers */
+  for(const c of H.claws){const pc=c.j.parent;for(let k=0;k<5;k++)K2.horn(pc,ridge,.008*s,.035*s,-c.x*.03*s,.0,(.06+k*.025)*s,0,0,c.x*1.4);K2.horn(pc,ridge,.014*s,.08*s,c.x*.05*s,.02*s,.0,0,0,-c.x*1.2)}
+  /* leg bristles */
+  const hm=K2.mat('shair',0x140a06,{roughness:.6});for(const L of H.legs)bristle(K2,L.a,hm,4,.05*s,.014*s,.05*s,.12*s,.1*s)}
+function spiderX(H,TH,TX,K2){const o=H.o,s=o.s||1;if(o.m.map===TX.fur){tone(o.m,0x2a2018,.4,.8);tone(o.d,0x140e0a,.4,.8);if(o.hair)tone(o.hair,0x3a2e22,.3,.85)}
+  const hm=o.hair||o.d,T=H.trunk,glow=o.mk&&o.mk.emissive&&o.mk.emissiveIntensity>.5;
+  /* knobbly leg joints and long bristles on every segment */
+  for(const L of H.legs){bristle(K2,L.a,hm,5,.06*s,.022*s,.04*s,.2*s,.12*s);const b=L.a.children.find(c=>c.isGroup);if(b){bristle(K2,b,hm,5,.05*s,.015*s,-.04*s,-.3*s,.05*s);K2.ball(b,o.d,.03*s,.028*s,.03*s,0,0,0)}}
+  /* abdomen: a shaggy crown of spines and a pale skull-like marking (our own pattern) */
+  const ab=T.children.find(c=>c.isGroup&&c.children.length>20);if(ab){for(let k=0;k<14;k++){const a=k*2.4,r=.13+.05*(k%2);K2.horn(ab,hm,.012*s,(.08+.03*(k%3))*s,Math.cos(a)*r*s,(.14+.04*Math.sin(k))*s,(-.2+Math.sin(a)*r)*s,-.4+Math.sin(a)*.5,0,-Math.cos(a)*.6)}
+    const mk=glow?o.mk:K2.mat('smark',0x8a7a5a,{roughness:.7});for(const x of[-1,1])K2.ball(ab,mk,.035*s,.012*s,.03*s,x*.045*s,.19*s,-.14*s);K2.ball(ab,mk,.03*s,.012*s,.06*s,0,.2*s,-.24*s);K2.ball(ab,mk,.05*s,.01*s,.015*s,0,.18*s,-.3*s)}
+  /* heavier fangs */
+  for(const c of H.claws)K2.horn(c.j,K2.mat('fang',0x0a0604,{roughness:.2,metalness:.2}),.02*s,.1*s,0,-.08*s,.02*s,Math.PI-.2,0,0)}
+function golemX(H,TH,TX,K2,type){const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3});
+  /* broken shackles and hanging chain on the wrists, rubble on the shoulders */
+  for(const h of[H.elL,H.elR])if(h){const c=K2.add(h,new TH.TorusGeometry(.1,.025,6,16),I,0,-.18,0);c.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const l=K2.add(h,new TH.TorusGeometry(.03,.009,5,10),k%2?rust:I,.06,-.23-k*.05,.04);l.rotation.y=k%2?Math.PI/2:0}}
+  if(type==='sgolem'){const mo=K2.mat('moss',0x2a3a18,{map:TX.fur,roughness:.95});for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<6;k++)K2.horn(sh,mo,.018,.12+(k%3)*.05,(k-2.5)*.035,-.02,.12,Math.PI-.1,0,(k-2.5)*.1)}}
+Object.assign(MODELS,{scorp:scorpX,kscorp:scorpX,bscorp:scorpX,spider:spiderX,vspider:spiderX});
+for(const g of['sgolem','rgolem','cgolem','mgolem','ogolem','tgolem','igolem'])MODELS[g]=(H,TH,TX,K2)=>golemX(H,TH,TX,K2,g);
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
-function post(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
+function post(g,w,h){if(LOW)return postLite(g,w,h);const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
   for(let i=0;i<N;i++){A[i]=D[i*4+3];L[i]=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2]}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]<8)continue;let s=0,c=0;
     for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const j=yy*w+xx;if(A[j]<128)continue;s+=L[j];c++}}
@@ -405,9 +444,11 @@ function post(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Floa
     const f=v=>{v=v+(l-v)*de+sh;v/=255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;return v<0?0:v>255?255:v};D[k]=f(r);D[k+1]=f(gg);D[k+2]=f(b)}
   g.putImageData(id,0,0)}
 const SHARP=.85;
-window.MOBFX={v:2,ol:OL,post,
+function postLite(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data;for(let k=0;k<D.length;k+=4){if(D[k+3]<8)continue;const r=D[k],gg=D[k+1],b=D[k+2],l=.3*r+.59*gg+.11*b,de=Math.max(r,gg,b)>225?0:.24;
+    for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}g.putImageData(id,0,0)}
+window.MOBFX={v:3,ol:OL,post,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
-    if(MODELS[type]&&H.head){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
+    if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&m.userData.mfxKind==null)patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
     anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};

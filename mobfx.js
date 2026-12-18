@@ -635,10 +635,40 @@ function post(g,w,h,k){const cold=ownGrade(k);if(cold)coldGrade(g,w,h);if(LOW)re
     /* glows keep their colour; everything else loses some more saturation and gets a deeper low end */
     const de=mx>225||cold?0:.24;
     const f=v=>{v=v+(l-v)*de+sh;v/=255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;return v<0?0:v>255?255:v};D[k]=f(r);D[k+1]=f(gg);D[k+2]=f(b)}
-  g.putImageData(id,0,0)}
+  lux(D,w,h,0);g.putImageData(id,0,0)}
 const SHARP=.85;
+/* natural finish, once per baked strip (no per-frame cost), tuned for realism over flash:
+   1) soft daylight from above: a faint warm catch-light on top edges and a gentle falloff from crown to feet,
+   2) a grounding shade toward the feet, 3) only a faint glow around truly emissive parts (eyes, runes, embers) */
+function lux(D,w,h,lite){const N=w*h,A=new Uint8Array(N);for(let i=0;i<N;i++)A[i]=D[i*4+3];
+  /* where each column's sprite ends, for the grounding shade (frames sit side by side, so do it per column) */
+  const bot=new Int16Array(w).fill(-1),top=new Int16Array(w).fill(h);for(let x=0;x<w;x++){for(let y=h-1;y>=0;y--)if(A[y*w+x]>40){bot[x]=y;break}for(let y=0;y<h;y++)if(A[y*w+x]>40){top[x]=y;break}}
+  let H0=0;for(let x=0;x<w;x++)if(bot[x]>=0)H0=Math.max(H0,bot[x]-top[x]);const gr=Math.max(4,H0*.28);
+  const G=new Float32Array(N*3);let any=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]<40)continue;const k=i*4;let r=D[k],g=D[k+1],b=D[k+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    /* glow source: bright and coloured (eyes, runes, crystals, fire) */
+    if(mx>215&&mx-mn>90){const s=(mx-215)/40*.5;G[i*3]=r*s;G[i*3+1]=g*s;G[i*3+2]=b*s;any=1}
+    const up=y<2||A[i-2*w]<40||A[i-w]<40,lf=x<1||A[i-1]<40,rt=x>=w-1||A[i+1]<40;
+    let e=up?.12:0;if(lf)e=Math.max(e,.04);
+    /* specular pop: lift the brightest neutral highlights a touch (polished metal, wet skin, bone) */
+    const L0=.3*r+.59*g+.11*b;if(!e&&L0>185&&mx-mn<50){const q=(L0-185)/70*.08;r+=(255-r)*q;g+=(255-g)*q;b+=(255-b)*q}
+    if(e){r+=(255-r)*e;g+=(246-g)*e;b+=(228-b)*e*.9}
+    /* daylight falloff: the upper body sits a little brighter than the middle (light from above, as on the ground) */
+    if(top[x]<h){const span=Math.max(1,bot[x]-top[x]),u=(y-top[x])/span;if(u<.35){const f=1+.06*(1-u/.35);r*=f;g*=f;b*=f*.98}}
+    /* grounding: the last stretch above the feet sinks into a cool shade */
+    const d=bot[x]-y;if(d>=0&&d<gr){const t=1-d/gr,f=1-.16*t*t;r*=f;g*=f;b*=f*1.02}
+    D[k]=r>255?255:r;D[k+1]=g>255?255:g;D[k+2]=b>255?255:b}
+  if(!any)return;
+  /* bloom: separable box blur of the glow sources, then added (and allowed to tint a thin halo outside the body) */
+  const R=2,T=new Float32Array(N*3),O=new Float32Array(N*3);
+  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){let a=0,b=0,c=0;for(let d=-R;d<=R;d++){const xx=x+d;if(xx<0||xx>=w)continue;const j=(row+xx)*3;a+=G[j];b+=G[j+1];c+=G[j+2]}const j=(row+x)*3;T[j]=a;T[j+1]=b;T[j+2]=c}}
+  const nrm=1/((2*R+1)*(2*R+1));
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let a=0,b=0,c=0;for(let d=-R;d<=R;d++){const yy=y+d;if(yy<0||yy>=h)continue;const j=(yy*w+x)*3;a+=T[j];b+=T[j+1];c+=T[j+2]}const j=(y*w+x)*3;O[j]=a*nrm;O[j+1]=b*nrm;O[j+2]=c*nrm}
+  for(let i=0;i<N;i++){const j=i*3,a=O[j],b=O[j+1],c=O[j+2],m=Math.max(a,b,c);if(m<3)continue;const k=i*4;
+    if(A[i]>=40){D[k]=Math.min(255,D[k]+a*.3);D[k+1]=Math.min(255,D[k+1]+b*.3);D[k+2]=Math.min(255,D[k+2]+c*.3)}
+    else{const al=Math.min(70,m*.6),cur=D[k+3];if(al>cur){const s=255/m;D[k]=Math.min(255,a*s);D[k+1]=Math.min(255,b*s);D[k+2]=Math.min(255,c*s);D[k+3]=al}}}}
 function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let k=0;k<D.length;k+=4){if(D[k+3]<8)continue;const r=D[k],gg=D[k+1],b=D[k+2],l=.3*r+.59*gg+.11*b,de=Math.max(r,gg,b)>225||cold?0:.24;
-    for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}g.putImageData(id,0,0)}
+    for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}lux(D,w,h,1);g.putImageData(id,0,0)}
 window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
     if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}

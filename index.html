@@ -7886,6 +7886,22 @@ function drawFires(){for(let i=FIRES.length-1;i>=0;i--){const f=FIRES[i];f.t+=fr
     for(let k=0;k<9;k++){const an=k*.7+f.x,r=8+u*30*(.5+(k%3)*.25),x=X+Math.cos(an)*r,y=Y+Math.sin(an)*r*.42,h=(26+(k%4)*10)*(1-u*.6);
       ctx.fillStyle=`rgba(${k%2?'255,120,30':'255,200,90'},${.85*a})`;ctx.beginPath();ctx.moveTo(x-5,y);ctx.quadraticCurveTo(x-6,y-h*.5,x+Math.sin(f.t*20+k)*3,y-h);ctx.quadraticCurveTo(x+6,y-h*.5,x+5,y);ctx.closePath();ctx.fill()}
     ctx.restore()}}
+/* 옵션 장비 드롭 (OPTDROP): gear with options drops from bosses; among normal monsters only Lv30+ ones, at a very low chance */
+const OPTDROP=(()=>{const isOpt=k=>{const it=ITEMS[k];if(!it)return false;
+    return !!(it.hpr||it.mpr||it.pb||it.ub||(typeof PROCW!='undefined'&&PROCW[k])||(/^[rne]$/.test(it.slot)&&it.set)||(it.slot=='c'&&(it.hp||it.mp||it.atk)))};
+  const ks=Object.keys(ITEMS).filter(isOpt),
+    A=ks.filter(k=>/^[rne]$/.test(ITEMS[k].slot)||k=='c_ember'),                       /* 장신구 세트, 잿불 망토 */
+    C=ks.filter(k=>['dragon','moon','astral'].includes(ITEMS[k].set)||PROCW[k]||k=='c_dusk'), /* 최상급 세트, 발동 무기, 황혼 망토 */
+    B=ks.filter(k=>!A.includes(k)&&!C.includes(k)&&k!='c_phoenix');                     /* 2단계 세트, 견갑, 활력·비전 바지 */
+  const OPT=new Set(ks),bossT=lv=>lv<20?A.map(k=>[k,.03]):lv<35?[...A.map(k=>[k,.025]),...B.map(k=>[k,k[0]=='a'?.008:.012])]
+    :[...A.map(k=>[k,.02]),...B.map(k=>[k,k[0]=='a'?.01:.015]),...C.map(k=>[k,PROCW[k]?.003:k[0]=='a'?.004:.006])];
+  return{OPT,isOpt,
+    /* a boss's loot with its band's option gear added once (lazy, so bosses added later get it too) */
+    boss(t){if(!t._optd){t._optd=1;const have=new Set((t.loot||[]).map(x=>x[0]));t.loot=[...(t.loot||[]),...bossT(t.lv||1).filter(e=>!have.has(e[0]))]}return t.loot},
+    /* a normal monster: Lv30+ only, one roll per kill */
+    rare(t){if(t.boss||t.guard||(t.lv||0)<30)return null;if(R()>=((t.lv||0)>=40?1/2500:1/4000))return null;
+      const pool=(t.lv||0)>=40&&R()<.25?C:B;return pool[Math.floor(R()*pool.length)]},
+    ok:(t,k)=>!OPT.has(k)||t.boss||(t.lv||0)>=30}})();
 function kill(m){
   m.dead=true;m.act=null;m.jz=0;m.die=.6;m.resp=m.t.resp;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   P.xp+=m.t.xp;
@@ -7895,7 +7911,8 @@ function kill(m){
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   /* the beginner island's open fields (not its dungeon) also drop the lowest-grade potion, so a new hunter keeps going */
   if(!DLAY&&isle1(m.x,m.y)&&R()<.3)drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g:0,n:m.t.boss?4:R()<.25?2:1,t:0});if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}
-  if(m.t.loot){let got=0;for(const[k,c]of m.t.loot)if(R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0});
+  if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}
+  if(m.t.loot){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0});
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
   if(P.lv>=MAXLV)P.xp=0;while(P.lv<MAXLV&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvl');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=5&&P.cls=='squire'){log('레벨 5 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.','#9fe0ff');setTimeout(openCls,900)}

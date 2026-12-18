@@ -678,6 +678,36 @@ function thornwX(H,TH,TX,K2){recol(H,(m,o)=>{const hx=m.color.getHex();if(hx===0
     if(m.map===TX.fur)return n=>{n.color.lerp(new TH.Color(0x6e6450),.55)};return null});
   const s=(H.o&&H.o.s)||1,bel=K2.mat('twbelly',0xb0a488,{map:TX.fur,roughness:.95});K2.ball(H.trunk,bel,.13*s,.06*s,.24*s,0,-.12*s,.02*s);
   const lf=K2.mat('twleaf',0x4a5a26,{roughness:.8,side:TH.DoubleSide});for(let k=0;k<6;k++){const l=K2.ball(H.trunk,lf,.03*s,.004*s,.016*s,(k%2?.17:-.17)*s,.04*s,(.2-k*.08)*s);l.rotation.set(.4,k,k%2?-.8:.8)}}
+/* ---------- realism batch 2 (Lv4~7) ---------- */
+/* worn armour: no mirror-chrome; dull forged steel with soot, cloth in dirty undyed tones */
+function wornKit(H,TH,TX,steel,cloth,o={}){recol(H,(m,q)=>{if(isGlow(m))return o.ember?n=>{n.emissive.setHex(o.ember);n.emissiveIntensity=Math.min(n.emissiveIntensity,.9)}:null;
+    if(m.metalness>.5)return n=>{n.color.setHex(steel);n.metalness=.55;n.roughness=.52;n.envMapIntensity=.7};
+    const hx=m.color.getHex(),L=lumOf(m.color);if(L>.45&&m.map!==TX.fur)return n=>{n.color.setHex(cloth);n.map=n.map||TX.rag;n.roughness=.92};
+    if(m.map===TX.rag||m.map===TX.cloth)return n=>{n.color.lerp(new TH.Color(cloth),.6);n.roughness=.92};return null})}
+function soot(K2,p,n,r,y0,y1,z){const m=K2.mat('soot',0x1e1a18,{roughness:.95,transparent:true,opacity:.55});for(let k=0;k<n;k++){const a=k*2.4;K2.ball(p,m,r,r*.6,r*.25,Math.cos(a)*r*1.5,y0+(y1-y0)*((k*.37)%1),z)}}
+function wardenX(H,TH,TX,K2){wornKit(H,TH,TX,0x6e6a64,0x8a8070,{ember:0xd07a30});const T=H.torso;
+  const tb=K2.mat('wtab',0x5a5650,{map:TX.rag,roughness:.95,side:TH.DoubleSide});K2.slab(T,tb,.2,.5,.01,0,.12,.17,.05);K2.slab(T,tb,.2,.4,.01,0,.14,-.17,-.05);
+  const rust=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,rust,.05,.03,.04,.02,.0,.05)}
+function ashkX(H,TH,TX,K2){wornKit(H,TH,TX,0x4e4a48,0x5a5048,{ember:0xd05a20});const T=H.torso;
+  strips(K2,T,K2.mat('akcl',0x2e2a28,{map:TX.rag,roughness:.95,side:TH.DoubleSide}),6,.5,-.16,.38,.62,.4,5);
+  const rust=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});K2.ball(T,rust,.06,.04,.02,.05,.28,.15);K2.ball(T,rust,.04,.05,.02,-.06,.36,.15)}
+function ashmX(H,TH,TX,K2){wornKit(H,TH,TX,0x5a5650,0x3e3a36,{ember:0xe08a40});const T=H.torso;
+  const bp=K2.bone();for(let k=0;k<5;k++)K2.ball(T,bp,.012,.016,.008,(k-2)*.025,.46-Math.abs(k-2)*.015,.13);
+  strips(K2,H.hips,K2.mat('amhem',0x34302c,{map:TX.rag,roughness:.95,side:TH.DoubleSide}),9,-.82,0,.36,.12,.42,4)}
+function ashhX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xc85a20);n.emissiveIntensity=.7};if(m.map===TX.fur)return n=>{n.color.lerp(new TH.Color(0x3a3634),.5)};return null});
+  /* ash dusting on the back and soot-dark legs */
+  const ash=K2.mat('hash',0x8a8682,{map:TX.fur,roughness:.98,transparent:true,opacity:.7});for(let k=0;k<6;k++)K2.ball(H.trunk,ash,.08*s,.02*s,.07*s,(k%2?.05:-.05)*s,.15*s,(.25-k*.1)*s)}
+function gwolfX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xd8a040);n.emissiveIntensity=.55};
+    if(m.map===TX.fur)return n=>{const L=lumOf(m.color);n.color.setHex(0x8a867e).multiplyScalar(Math.min(1.15,.55+L*2.2))};return null});
+  const cr=K2.mat('gwcream',0xc4b8a0,{map:TX.fur,roughness:.95});K2.ball(H.trunk,cr,.11*s,.06*s,.22*s,0,-.11*s,.03*s);K2.ball(H.trunk,cr,.08*s,.07*s,.08*s,0,-.05*s,.3*s);
+  const sd=K2.mat('gwsad',0x2e2c2a,{map:TX.fur,roughness:.95});K2.ball(H.trunk,sd,.12*s,.04*s,.22*s,0,.15*s,-.02*s)}
+function gargoX(H,TH,TX,K2){recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissiveIntensity=Math.min(n.emissiveIntensity,.7)};if(m.map===TX.stone||lumOf(m.color)>.25)return n=>{n.color.setHex(0x625e56);n.roughness=.95};return null});
+  /* weathering: lichen patches, dark rain streaks, a few chips */
+  const li=K2.mat('glich',0x9a9a52,{roughness:.95}),li2=K2.mat('glich2',0x5a6a3a,{roughness:.95}),st=K2.mat('gstreak',0x3a3832,{roughness:.95,transparent:true,opacity:.5});
+  const T=H.torso;for(let k=0;k<6;k++){const a=k*2.1;K2.ball(T,k%2?li:li2,.035,.025,.012,Math.cos(a)*.12,.2+(k%3)*.1,.14)}for(const sh of[H.shL,H.shR])if(sh){K2.ball(sh,li,.04,.012,.04,0,.07,0)}
+  for(let k=0;k<4;k++)K2.ball(T,st,.012,.09,.006,(k-1.5)*.06,.25,.15);if(H.head)K2.ball(H.head,li2,.04,.015,.04,0,.22,0)}
+Object.assign(MODELS,{warden:wardenX,ashk:ashkX,ashm:ashmX,ashh:ashhX,gwolf:gwolfX,gargo:gargoX});
+for(const k of['warden','ashk','ashm','ashh','gwolf','gargo']){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
 Object.assign(MODELS,{slime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,0),bslime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,1),mushr:mushrX,goblin:goblinX,thornw:thornwX});
 for(const k of['slime','bslime','mushr','goblin','thornw']){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
 

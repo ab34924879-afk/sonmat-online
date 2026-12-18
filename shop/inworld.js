@@ -69,17 +69,19 @@ function props(bd){const F=bd.F,p=[];
   return p}
 
 /* walkability for the building's tiles. -1: not a shop tile (let the game decide), 0 free, 1 blocked */
-/* small street props block only around their foot, not the whole tile, so lanes between them stay open:
+/* small street props block only around their foot, not the whole tile, so lanes between them stay open (radius .38: wider than the gap between the player's corner checks, so nobody can stand astride one):
    lamp post, barrels, anvil, crates (radius in tiles) */
-const DECO={7:.16,12:.3,16:.3,17:.32};
-function solid(x,y){const i=Math.floor(x),j=Math.floor(y),bd=byTile.get(key(i,j));if(!bd){if(!E)return -1;const v=E.O[E.id(i,j)],r=DECO[v];if(r===undefined)return -1;if(E.T&&E.T[E.id(i,j)]===E.WATER)return -1;return Math.hypot(x-i-.5,y-j-.5)<r?1:0}const F=bd.F,[a,b]=F.A(x,y),wt=.12;
+const DECO={7:.38,12:.38,16:.38,17:.38};
+function solid(x,y){const i=Math.floor(x),j=Math.floor(y),bd=byTile.get(key(i,j));if(!bd){if(!E)return -1;const v=E.O[E.id(i,j)],r=DECO[v];if(r===undefined)return -1;if(E.T&&E.T[E.id(i,j)]===E.WATER)return -1;return Math.hypot(x-i-.5,y-j-.5)<r?1:0}const F=bd.F,[a,b]=F.A(x,y),wt=.3;/* with the .25 strip outside, every wall is .55 thick: wider than the player (.52), so nobody can stand astride one */
   /* the doorway: open only while the door is open */
   if(Math.abs(b-F.bc)<.44&&a>F.a1-.3)return bd.op?0:1;
   if(a<=F.a0+wt||a>=F.a1-wt||b<=F.b0+wt||b>=F.b1-wt)return 1;
   if(a<F.aC)return 1;/* counter and the keeper's side */
-  for(const q of bd.props)if(Math.hypot(a-q[0],b-q[1])<q[2])return 1;
+  for(const q of bd.props)if(Math.hypot(a-q[0],b-q[1])<Math.max(q[2],.38))return 1;
   return 0}
 
+/* the player's four corners (radius .26) against shop walls and street props only; the game's own tiles are free here */
+const sfree=(x,y)=>{for(const[dx,dy]of[[-.26,-.26],[.26,-.26],[-.26,.26],[.26,.26]])if(solid(x+dx,y+dy)==1)return false;return true};
 const inBox=(bd,x,y)=>{const F=bd.F,[a,b]=F.A(x,y);return a>F.a0&&a<F.a1+.05&&b>F.b0&&b<F.b1};
 function isIn(bd){const P=E.P();return!!bd&&!!bd.F&&inBox(bd,P.x,P.y)}
 function here(){const P=E.P();for(const bd of SH)if(inBox(bd,P.x,P.y))return bd;return null}
@@ -87,6 +89,7 @@ function here(){const P=E.P();for(const bd of SH)if(inBox(bd,P.x,P.y))return bd;
 /* walk in: to the doorstep, then through the open door to the middle of the shop floor */
 function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopGo=bd}
 function tick(dt){if(!E)return;const P=E.P();
+  if(byTile.has(key(Math.floor(P.x),Math.floor(P.y)))&&!sfree(P.x,P.y)){let best=null;for(let r=.1;r<=1.6&&!best;r+=.1)for(let k=0;k<16;k++){const t=k/16*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(sfree(x,y)){best=[x,y];break}}if(best){P.x=best[0];P.y=best[1];P.mv=null}}
   for(const bd of SH){const F=bd.F,inside=inBox(bd,P.x,P.y),dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
     const o=!P.dead&&(inside||dd<1.6||P._shopGo===bd&&dd<2.4);if(o&&!bd.op)E.sfx('door');bd.op=o;
     bd.cut=clamp(bd.cut+(inside?dt*3.2:-dt*3.2),0,1);

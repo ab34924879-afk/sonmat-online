@@ -1,5 +1,5 @@
 /* 손맛 온라인 · 마을 경비병 (GUARDART)
-   마을마다 다른 경비병 그림: 솔빛(여명의 새벽빛 판금), 바람항(놋쇠 장식 해안 경비), 서리성(흰 털망토 서리 기사), 잿불(검은 쇠와 진홍).
+   마을마다 다른 경비병 그림: 여명(장밋빛 겉옷·말총 투구·둥근 방패), 솔빛(푸른 판금·소나무 문장·연 방패), 바람항(놋쇠 장식 해안 경비), 서리성(흰 털망토 서리 기사), 잿불(검은 쇠와 진홍).
    그림은 모두 이 파일의 코드로 그린 게임 고유 그림이고, 마을·자세(숨쉬기 4장)마다 한 번만 그려 두고 다시 씁니다(폰 부담 없음).
    index.html의 drawNPC 'guard' 자리에서 GUARDART.draw(ctx,n,br)를 부릅니다. 이 파일이 없으면 예전 그림 그대로입니다. */
 (function(){
@@ -10,7 +10,8 @@ const RG=(g,x,y,r,st)=>{const q=g.createRadialGradient(x,y,0,x,y,Math.max(.01,r)
 const OL='#1a120c';
 /* village looks */
 const ST={
-  sol:{name:'솔빛',metal:['#f4f7fa','#b8c2cc','#6a7480','#3a424c'],trim:'#d8b24a',cloth:['#2c4f8e','#1a3266','#0e1c3c'],cape:['#24427a','#122448'],plume:['#ff8a3a','#c8401a'],helm:'kettle',emblem:'sun',weapon:'spear',shield:'kite',skin:['#f0c49c','#d09a72','#a06c48']},
+  sol:{name:'솔빛',metal:['#f4f7fa','#b8c2cc','#6a7480','#3a424c'],trim:'#d8b24a',cloth:['#2c4f8e','#1a3266','#0e1c3c'],cape:['#24427a','#122448'],plume:['#ff8a3a','#c8401a'],helm:'kettle',emblem:'pine',weapon:'spear',shield:'kite',skin:['#f0c49c','#d09a72','#a06c48']},
+  dawn:{name:'여명',metal:['#fff6e6','#e0c8a0','#9a8060','#4e3e2a'],trim:'#f0c050',cloth:['#c8506a','#8e2a48','#4e1428'],cape:['#e8a050','#a85a2a'],plume:null,crest:['#fff0d0','#f0a040'],helm:'crest',emblem:'sun',weapon:'spear',shield:'round',skin:['#f2c8a0','#d4a07a','#a2724e']},
   port:{name:'바람항',metal:['#f0ece0','#c0b8a0','#7a7058','#3e382a'],trim:'#c89a3a',cloth:['#2a8a8a','#1a6066','#0c3438'],cape:null,sash:'#e8e0c8',plume:null,helm:'morion',emblem:'anchor',weapon:'halberd',shield:null,skin:['#e2b088','#c08860','#8a5a38']},
   frost:{name:'서리성',metal:['#ffffff','#cfdcea','#8a9cb4','#4a5a74'],trim:'#9ec8f0',cloth:['#f4f8fc','#c8d6e6','#8aa0bc'],cape:['#eef2f6','#b8c4d0'],fur:true,plume:null,helm:'winged',emblem:'flake',weapon:'icespear',shield:null,skin:['#f6d4bc','#dcae92','#a87c62']},
   ember:{name:'잿불',metal:['#8a8a90','#4a4a52','#2a2a30','#121216'],trim:'#d87a2a',cloth:['#b02a22','#7a1612','#3e0a08'],cape:['#5a1410','#2a0806'],plume:null,helm:'horned',emblem:'flame',weapon:'glaive',shield:null,skin:['#e0a880','#b87a56','#7a4a2e']}};
@@ -49,6 +50,7 @@ function paint(g,s,br){
   /* emblem */
   const ey=-27+b;g.save();g.translate(0,ey);
   if(s.emblem=='sun'){g.fillStyle=s.trim;g.beginPath();g.arc(0,1.5,3,Math.PI,0);g.fill();g.strokeStyle=s.trim;g.lineWidth=.8;for(let k=0;k<7;k++){const a=Math.PI+k/6*Math.PI;g.beginPath();g.moveTo(Math.cos(a)*4,1.5+Math.sin(a)*4);g.lineTo(Math.cos(a)*6.2,1.5+Math.sin(a)*6.2);g.stroke()}g.fillRect(-5,1.8,10,.8)}
+  else if(s.emblem=='pine'){g.fillStyle=s.trim;for(let k=0;k<3;k++){g.beginPath();g.moveTo(0,-5.5+k*2.6);g.lineTo(3+k*.9,-1.5+k*2.6);g.lineTo(-3-k*.9,-1.5+k*2.6);g.closePath();g.fill()}g.fillRect(-.7,4,1.4,2.2)}
   else if(s.emblem=='anchor'){g.strokeStyle=s.trim;g.lineWidth=1.2;g.beginPath();g.arc(0,-3.5,1.4,0,TAU);g.moveTo(0,-2);g.lineTo(0,5);g.moveTo(-3,-.5);g.lineTo(3,-.5);g.moveTo(-4,2.6);g.quadraticCurveTo(0,7.5,4,2.6);g.stroke()}
   else if(s.emblem=='flake'){g.strokeStyle='#4a86c8';g.lineWidth=1;for(let k=0;k<3;k++){const a=k/3*Math.PI+Math.PI/2;g.beginPath();g.moveTo(-Math.cos(a)*5,-Math.sin(a)*5);g.lineTo(Math.cos(a)*5,Math.sin(a)*5);g.stroke()}g.fillStyle='#4a86c8';g.beginPath();g.arc(0,0,1.3,0,TAU);g.fill()}
   else{g.fillStyle=LG(g,0,-6,0,5,['#ffd070','#ff7a2a','#c03a1a']);g.beginPath();g.moveTo(0,-6);g.quadraticCurveTo(4.5,-1,3,3);g.quadraticCurveTo(1,5.5,0,5);g.quadraticCurveTo(-1,5.5,-3,3);g.quadraticCurveTo(-4.5,-1,0,-6);g.fill()}
@@ -58,6 +60,8 @@ function paint(g,s,br){
   /* shield on the left arm */
   if(s.shield=='kite'){P2([[-19,-44+b],[-9,-44+b],[-9,-30+b],[-14,-18+b],[-19,-30+b]],LG(g,-19,0,-9,0,[Cl[0],Cl[1],Cl[2]]),1.1);g.strokeStyle=M[1];g.lineWidth=1.3;g.beginPath();g.moveTo(-18.4,-43.4+b);g.lineTo(-9.6,-43.4+b);g.lineTo(-9.6,-30.2+b);g.lineTo(-14,-19.4+b);g.lineTo(-18.4,-30.2+b);g.closePath();g.stroke();
     g.fillStyle=s.trim;g.beginPath();g.arc(-14,-35+b,2.4,Math.PI,0);g.fill();g.fillRect(-16.6,-34.8+b,5.2,.7)}
+  else if(s.shield=='round'){const cx=-14,cy=-33+b;g.fillStyle=RG(g,cx-2,cy-3,9,[Cl[0],Cl[1],Cl[2]]);g.beginPath();g.arc(cx,cy,7.5,0,TAU);g.fill();g.strokeStyle=OL;g.lineWidth=1.1;g.stroke();g.strokeStyle=s.trim;g.lineWidth=1.4;g.beginPath();g.arc(cx,cy,6.4,0,TAU);g.stroke();
+    g.fillStyle=RG(g,cx-1,cy-1,3,[M[0],M[1],M[2]]);g.beginPath();g.arc(cx,cy,2.4,0,TAU);g.fill();g.strokeStyle=OL;g.lineWidth=.6;g.stroke();g.strokeStyle=s.trim;g.lineWidth=.8;for(let k=0;k<8;k++){const a=k/8*TAU;g.beginPath();g.moveTo(cx+Math.cos(a)*3.2,cy+Math.sin(a)*3.2);g.lineTo(cx+Math.cos(a)*5.4,cy+Math.sin(a)*5.4);g.stroke()}}
   else{/* bare left arm with vambrace */g.strokeStyle=OL;g.lineWidth=7;g.beginPath();g.moveTo(-10.5,-43+b);g.lineTo(-12,-26+b);g.stroke();g.strokeStyle=M[2];g.lineWidth=5;g.stroke();g.strokeStyle=M[0];g.lineWidth=1.4;g.beginPath();g.moveTo(-11.6,-36+b);g.lineTo(-12.3,-28+b);g.stroke();g.fillStyle=LG(g,0,-27+b,0,-22+b,['#5a4030','#2a1c12']);g.beginPath();g.arc(-12,-24.5+b,2.6,0,TAU);g.fill();g.strokeStyle=OL;g.lineWidth=.9;g.stroke()}
   /* right arm reaching to the shaft */
   g.strokeStyle=OL;g.lineWidth=7;g.beginPath();g.moveTo(10.5,-43+b);g.quadraticCurveTo(13,-36+b,wx-.5,-31+b);g.stroke();g.strokeStyle=M[2];g.lineWidth=5;g.stroke();g.strokeStyle=M[0];g.lineWidth=1.3;g.beginPath();g.moveTo(11.5,-40+b);g.lineTo(12.6,-34+b);g.stroke();
@@ -75,6 +79,8 @@ function paint(g,s,br){
   if(s.helm=='kettle'){P2([[-6.4,hy-1],[-6,hy-8],[-3,hy-11.5],[3,hy-11.5],[6,hy-8],[6.4,hy-1],[5,hy-2.6],[5,hy-5],[-5,hy-5],[-5,hy-2.6]],hm);P2([[-9.5,hy-4.5],[9.5,hy-4.5],[8,hy-2.8],[-8,hy-2.8]],LG(g,-9,0,9,0,[M[1],M[0],M[2]]),.8);
     g.strokeStyle=s.trim;g.lineWidth=.9;g.beginPath();g.moveTo(0,hy-11.4);g.lineTo(0,hy-5);g.stroke();
     g.fillStyle=LG(g,0,hy-20,0,hy-10,[s.plume[0],s.plume[1]]);g.beginPath();g.moveTo(-.5,hy-11);g.quadraticCurveTo(1,hy-21,9,hy-19);g.quadraticCurveTo(5,hy-17,3,hy-11);g.closePath();g.fill();g.strokeStyle=OL;g.lineWidth=.8;g.stroke()}
+  else if(s.helm=='crest'){P2([[-6.4,hy+1.5],[-6.6,hy-7],[-3,hy-11.5],[3,hy-11.5],[6.6,hy-7],[6.4,hy+1.5],[4.4,hy+1],[4.2,hy-3.4],[-4.2,hy-3.4],[-4.4,hy+1]],hm);g.strokeStyle=s.trim;g.lineWidth=.9;g.beginPath();g.moveTo(-6.4,hy-5.2);g.quadraticCurveTo(0,hy-6.6,6.4,hy-5.2);g.stroke();
+    g.fillStyle=LG(g,-8,hy-18,8,hy-8,[s.crest[0],s.crest[1]]);g.beginPath();g.moveTo(-3.5,hy-11);g.quadraticCurveTo(-2,hy-18,4,hy-17);g.quadraticCurveTo(10,hy-16,11,hy-8);g.quadraticCurveTo(7,hy-12,3.5,hy-11);g.closePath();g.fill();g.strokeStyle=OL;g.lineWidth=.8;g.stroke();g.fillStyle=s.trim;g.beginPath();g.arc(0,hy-11.6,1.2,0,TAU);g.fill()}
   else if(s.helm=='morion'){P2([[-11,hy-4],[-7,hy-7],[-5,hy-12],[0,hy-17],[5,hy-12],[7,hy-7],[11,hy-4],[8,hy-5.2],[0,hy-6.4],[-8,hy-5.2]],hm);g.strokeStyle=s.trim;g.lineWidth=1;g.beginPath();g.moveTo(-5,hy-12);g.lineTo(0,hy-17);g.lineTo(5,hy-12);g.stroke();
     g.fillStyle=s.trim;for(const x of[-4,0,4]){g.beginPath();g.arc(x,hy-7.4,.8,0,TAU);g.fill()}}
   else if(s.helm=='winged'){P2([[-6,hy-1],[-6,hy-8],[0,hy-12.5],[6,hy-8],[6,hy-1],[4.8,hy-3],[1.2,hy-3.4],[1.2,hy+1.4],[-1.2,hy+1.4],[-1.2,hy-3.4],[-4.8,hy-3]],hm);

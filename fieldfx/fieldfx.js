@@ -97,16 +97,22 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
   for(let v=0;v<4;v++)STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],12+(r()*8|0),4,9,.8));
   return STAMPS}
 
-function ground(g,E){
+function ground(g,E){const it=groundGen(g,E);let x;do x=it.next();while(!x.done);return x.value}
+/* the same pass in steps: it yields after each block, so a chunk can be painted across several frames */
+function* groundGen(g,E){
   const{T,N,HW,HH,OX,GTX,TY}=E;if(!GTX||!GTX.grass)return false;const T0=performance.now();let Tm=0,Tc=0;
   const MOB=!!E.MOBILE,i0b=E.BI0|0,i1b=E.BI1==null?N:E.BI1,j0b=E.BJ0|0,j1b=E.BJ1==null?N:E.BJ1;
   /* tile type -> natural class (-1 = keep the tile's own art: water, paving, ruins, caves, piers) */
   const map=new Int8Array(32).fill(-1);map[TY.GR]=0;map[TY.DIRT]=3;map[TY.SAND]=4;map[TY.DRY]=5;map[TY.ASH]=6;map[TY.LAVA]=6;map[TY.DARK]=7;
   if(TY.SNOW!=null)map[TY.SNOW]=8;if(TY.FROST!=null)map[TY.FROST]=9;if(TY.ICE!=null)map[TY.ICE]=10;
   const PM=E.PIERM,clsAt=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return -1;const q=j*N+i;if(PM&&PM[q])return -1;return map[T[q]]};
-  const cls=new Int8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)cls[j*N+i]=clsAt(i,j);
-  /* keep tiles carry a proxy class, encoded as -(proxy+2): it is painted only where it frays onto natural tiles */
-  for(let q=0;q<N*N;q++)if(cls[q]<0){const t=T[q];cls[q]=-((t==TY.WATER||PM&&PM[q])?12:t==TY.CAVE?13:11)-2}
+  /* classes are worked out only around the area being painted: the world is far bigger than one chunk */
+  const ci0c=Math.max(0,i0b-6),ci1c=Math.min(N,i1b+6),cj0c=Math.max(0,j0b-6),cj1c=Math.min(N,j1b+6),cw=ci1c-ci0c,clsB=new Int8Array(cw*(cj1c-cj0c));
+  for(let j=cj0c;j<cj1c;j++)for(let i=ci0c;i<ci1c;i++){const q=j*N+i;let c=clsAt(i,j);
+    /* keep tiles carry a proxy class, encoded as -(proxy+2): it is painted only where it frays onto natural tiles */
+    if(c<0){const t=T[q];c=-((t==TY.WATER||PM&&PM[q])?12:t==TY.CAVE?13:11)-2}clsB[(j-cj0c)*cw+i-ci0c]=c}
+  const cls={get:(q)=>{const j=(q/N)|0,i=q-j*N;return i<ci0c||j<cj0c||i>=ci1c||j>=cj1c?-13:clsB[(j-cj0c)*cw+i-ci0c]}};
+  const CW=g.canvas.width,CHh=g.canvas.height;
   const C=k=>(k>=0?k:-1);
   const R=E.maskRes||(MOB?5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
   const tex=[];for(let k=0;k<NC;k++)tex[k]=null;
@@ -115,17 +121,20 @@ function ground(g,E){
   const wv=new Float32Array(NC+1);
   for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
     /* skip chunks with no natural ground */
-    let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls[j*N+i]>=0){any=true;break}
-    if(!any)continue;const t1=performance.now();
+    let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls.get(j*N+i)>=0){any=true;break}
+    if(!any)continue;
+    {/* blocks that land outside this canvas are not painted at all */const bx=(ci0-cj1)*HW+OX,by=(ci0+cj0)*HH,bw=(ci1-ci0+cj1-cj0)*HW,bh=(ci1-ci0+cj1-cj0)*HH,x0=M0.a*bx+M0.c*by+M0.e,y0=M0.b*bx+M0.d*by+M0.f;
+      if(x0>CW+4||y0>CHh+4||x0+bw*M0.a<-4||y0+bh*M0.d<-4)continue}
+    const t1=performance.now();
     const u0=ci0-PAD,v0=cj0-PAD,mw=(ci1-ci0+2*PAD)*R,mh=(cj1-cj0+2*PAD)*R,n=mw*mh;
     const A=[];const used=new Uint8Array(NC);const al=[];for(let k=0;k<NC;k++)al[k]=null;
     const keepW=new Float32Array(n);
     for(let my=0;my<mh;my++){const v=v0+(my+.5)/R;for(let mx=0;mx<mw;mx++){const u=u0+(mx+.5)/R,p=my*mw+mx;
       /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
       const wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
-      const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls[oj*N+oi],own=oc>=0;/* real tile under this pixel natural? */
+      const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
       const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;wv.fill(0);
-      const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls[j*N+i];if(c>=0)wv[c]+=w;else if(c==-1||!own)wv[NC]+=w;else wv[-c-2]+=w};
+      const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i);if(c>=0)wv[c]+=w;else if(c==-1||!own)wv[NC]+=w;else wv[-c-2]+=w};
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
       let s=0;for(let k=0;k<=NC;k++){const w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
       for(let k=0;k<=NC;k++)wv[k]/=s;
@@ -135,7 +144,7 @@ function ground(g,E){
         const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg)}
       keepW[p]=wv[NC];let cum=0;
       for(let k=0;k<NC;k++){const w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}}}
-    Tm+=performance.now()-t1;const t2=performance.now();
+    Tm+=performance.now()-t1;yield 0;const t2=performance.now();
     /* draw each class through its mask, in the order used for the running alphas */
     const bx=(ci0-cj1)*HW+OX,by=(ci0+cj0)*HH,bw=(ci1-ci0+cj1-cj0)*HW,bh=(ci1-ci0+cj1-cj0)*HH;
     const dx0=Math.floor(M0.a*bx+M0.c*by+M0.e)-2,dy0=Math.floor(M0.b*bx+M0.d*by+M0.f)-2,dw=Math.ceil(bw*M0.a)+5,dh=Math.ceil(bh*M0.d)+5;
@@ -155,11 +164,11 @@ function ground(g,E){
       if(!firstK){sx.save();sx.globalCompositeOperation='destination-in';isoM(sx);sx.restore()}firstK=false;
       lx.save();lx.setTransform(1,0,0,1,0,0);lx.drawImage(scratch,0,0,dw,dh,0,0,dw,dh);lx.restore()}
     {const cov=new Uint8ClampedArray(n);for(let p=0;p<n;p++)cov[p]=(1-keepW[p])*255+.5;putMask(cov);lx.save();lx.globalCompositeOperation='destination-in';isoM(lx);lx.restore()}
-    g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-t2;
+    g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-t2;yield 0;
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */
   const S=stamps(),O=E.O;g.save();
-  for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls[j*N+i];if(c<0||c>=8)continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
+  for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8)continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
     const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
     const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/2*sc,hh=s.height/2*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
     const f=c==0?fbm(i/8,j/8,31):0;
@@ -285,5 +294,5 @@ function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return
 /* which tile types ground() repaints completely: buildGround can skip its own per-tile paint for these (saves most of the bake time) */
 function naturalTypes(TY){const o=new Uint8Array(32);for(const k of['GR','DIRT','SAND','DRY','ASH','LAVA','DARK','SNOW','FROST','ICE'])if(TY[k]!=null)o[TY[k]]=1;return o}
 
-window.FIELDFX={ground,lava,detail,naturalTypes,version:1};
+window.FIELDFX={ground,groundGen,lava,detail,naturalTypes,version:1};
 })();

@@ -221,5 +221,20 @@ function bridges(ctx,E){const{PLK,iso,W,H,time}=E;if(!PLK)return false;if(!BR||B
     ctx.drawImage(b.c,x,y,b.w,b.h)}
   return true}
 
-window.FLORA={trees,drawTree,bridges,version:1};
+/* ---------------- open up the fields ----------------
+   Runs once after world generation (before anything reads O). Trees and loose obstacles are thinned by a fixed hash and then
+   spaced so every kept one has open ground round it. Designed pieces (walls, gates, buildings, fences, bridges, town props,
+   landmark circles) are untouched: only the listed scatter types are considered, and E.keep(i,j) protects set pieces. */
+function thin(E){const{O,N,keep}=E,TREE=new Set([1,20,22,23,35]),ROCK=new Set([2,3,15,21,36,37]),dropT=E.dropTree??.45,dropR=E.dropRock??.5,gapT=E.gapTree??2.3,gapR=E.gapRock??2.9;
+  const h=(i,j,s)=>H32(i*7+s,j*13+s*3,s);let before=0,after=0;const kept=[];
+  for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=j*N+i,o=O[q],tr=TREE.has(o);if(!tr&&!ROCK.has(o))continue;before++;
+    if(keep&&keep(i,j,o)){after++;continue}
+    if(h(i,j,71)<(tr?dropT:dropR)){O[q]=0;continue}
+    /* spacing against everything already kept (scan back over the rows above and this row to the left) */
+    const g=tr?gapT:gapR,R=Math.ceil(g);let near=false;
+    for(let b=-R;b<=0&&!near;b++)for(let a=-R;a<=R;a++){if(b==0&&a>=0)break;const x=i+a,y=j+b;if(x<0||y<0)continue;const o2=O[y*N+x];if(!TREE.has(o2)&&!ROCK.has(o2))continue;const g2=Math.max(g,ROCK.has(o2)?gapR:gapT);if(Math.hypot(a,b)<g2){near=true;break}}
+    if(near){O[q]=0;continue}after++}
+  return{before,after}}
+
+window.FLORA={trees,drawTree,bridges,thin,version:1};
 })();

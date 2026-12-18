@@ -461,49 +461,49 @@ function talons(C,H,l=.1){for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k
 /* shaggy fur tufts on the shoulders and upper arms */
 function tufts(K2,H,fur){for(const e of[H.elL,H.elR,H.shL,H.shR])if(e)for(let k=0;k<5;k++){const a=k*1.25;K2.horn(e,fur,.03,.14,Math.cos(a)*.06,-.05,Math.sin(a)*.06,Math.PI+Math.sin(a)*.3,0,Math.cos(a)*.3)}}
 function isLeg(H,o){return!!(H.legs&&H.legs.some(L=>[L.th,L.kn,L.a].includes(o.parent)))}
-function fwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.setHex(isLeg(H,o)?0x284878:0x98c4f0);n.roughness=.85}));
+function fwolf(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x5a5e66,0xeceef0,{rough:.85,g:.7,skip:(m)=>m.metalness>.5});recol(H,(m,o)=>isLeg(H,o)?(n=>{n.color.multiplyScalar(.6)}):null);
   const s=H.o.s||1;backShards(C,H.trunk,s);for(let k=0;k<5;k++)C.cr(H.head,(k-2)*.025*s,-.08*s,.12*s,.01*s,.05*s,0,0)}
-function iboar(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.12?0x1e3458:L<.3?0x5a88c0:0xa8d0f4);n.roughness=.85}));
+function iboar(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.12?0x14100c:L<.3?0x3e2e22:0x6e5a48);n.roughness=.88}));
   const s=H.o.s||1;backShards(C,H.trunk,s,9,1.3);for(const x of[-1,1])C.cr(H.head,x*.06*s,-.01*s,.17*s,.02*s,.11*s,-1.1,x*.45);for(const x of[-1,1])C.eye(H.head,x*.05*s,.05*s,.12*s,.012*s)}
 function yeti(H,TH,TX,K2){const C=ICEK(K2,TH);
   /* the ogre's topknot and hair go: a yeti's crown is a rounded fur cap */
   for(const c of[...H.head.children])if(c.isMesh&&c.position.y>.2&&!isGlow(c.material))c.visible=false;
-  recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const face=o.parent===H.head&&o.material.map===TX.hide;n.color.setHex(face?0x4a6c9c:0xc0dcf8);n.roughness=.9;if(!face)n.map=TX.fur}));
-  const fur=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95}),T=H.torso,bw=H.o.bw||1;
+  recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const face=o.parent===H.head&&o.material.map===TX.hide;n.color.setHex(face?0x3a3a44:0xe6dcc6);n.roughness=.9;if(!face)n.map=TX.fur}));
+  const fur=K2.mat('yfur2',0xf2eadc,{map:TX.fur,roughness:.95}),T=H.torso,bw=H.o.bw||1;
   for(let k=0;k<7;k++){const a=(k-3)*.4;K2.horn(H.head,fur,.035,.1,Math.sin(a)*.09,.2,Math.cos(a)*.06-.03,-.5,0,-a*.6)}
   for(let k=0;k<12;k++){const a=(k/11-.5)*3;K2.horn(T,fur,.05,.22+(k%3)*.06,Math.sin(a)*.2*bw,.5,Math.cos(a)*.12*bw-.02,Math.PI-.15,0,Math.sin(a)*.35)}
   tufts(K2,H,fur);for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.26);
   for(const x of[-1,1])C.eye(H.head,x*.045,.135,.125,.014)}
-function itroll(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.35?0x1e3a66:0x86b4e4);n.roughness=.8}));
-  const fur=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95}),T=H.torso;tufts(K2,H,fur);
+function itroll(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x24302a,0x7c9080,{rough:.8,skip:(m)=>m.metalness>.5});
+  const fur=K2.mat('tpelt',0x6a4a30,{map:TX.fur,roughness:.95}),T=H.torso;tufts(K2,H,fur);
   for(let k=0;k<6;k++)C.cr(T,(k%2?.08:-.08)*(1+k*.1),.3+k*.06,-.18,.03,.1+(k%3)*.05,-.8,(k%2?-.3:.3));for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.3,4);if(H.wpn)for(let k=0;k<5;k++){const a=k*1.26;C.cr(H.wpn,Math.cos(a)*.05,.3+(k%2)*.06,Math.sin(a)*.05,.02,.09,Math.sin(a)*.9,-Math.cos(a)*.9)}}
-function iwwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.4?0x2a4a7c:0xa8cff6);n.roughness=.85}));
+function iwwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.setHex(isLeg(H,o)?0x2e2e36:0x4a4a56);n.roughness=.85}));
   const T=H.torso;for(let k=0;k<6;k++)C.cr(T,(k%2?.05:-.05),.25+k*.07,-.16,.022,.08+(k%3)*.04,-.9,(k%2?-.3:.3));
   for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<3;k++)C.cr(sh,(k-1)*.04,.1+(k%2)*.03,-.02,.018,.08+(k%2)*.04,-.3,(k-1)*.35);talons(C,H,.1);
-  const mane=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95});for(let k=0;k<10;k++){const a=(k/9-.5)*3.4;K2.horn(T,mane,.04,.16+(k%3)*.04,Math.sin(a)*.16,.52,Math.cos(a)*.1-.04,Math.PI-.4,0,Math.sin(a)*.4)}}
-function iwraith(H,TH,TX,K2){const C=ICEK(K2,TH),p=H.head;frost(H,0x5a92d4,0xd0ecff,{em:0x2a6ab0,ei:.4,op:.84});
+  const mane=K2.mat('wmane',0xf4f4f0,{map:TX.fur,roughness:.95});for(let k=0;k<10;k++){const a=(k/9-.5)*3.4;K2.horn(T,mane,.04,.16+(k%3)*.04,Math.sin(a)*.16,.52,Math.cos(a)*.1-.04,Math.PI-.4,0,Math.sin(a)*.4)}}
+function iwraith(H,TH,TX,K2){const C=ICEK(K2,TH),p=H.head;frost(H,0x2a8a78,0xb8f4e4,{em:0x1a8a70,ei:.45,op:.84});
   for(let k=0;k<7;k++){const a=(k-3)*.32;C.cr(p,Math.sin(a)*.1,.27+(3-Math.abs(k-3))*.02,Math.cos(a)*.08-.04,.014,.07+(3-Math.abs(k-3))*.03,-.2,-a*.6)}
   for(const x of[-1,1])C.eye(p,x*.035,.12,.115,.016);for(let k=0;k<5;k++){const a=k*1.26;C.cr(H.torso,Math.cos(a)*.32,.2+(k%2)*.22,Math.sin(a)*.22,.03,.08,a,.5)}
-  strips(K2,H.hips,K2.mat('wrag',0x6aaaf0,{map:TX.rag,transparent:true,opacity:.7,side:TH.DoubleSide,roughness:.9,emissive:0x1a5aa0,emissiveIntensity:.4}),8,-.82,0,.5,.25,.5,9)}
-function ighoul(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x16284c,0x9cc4ee,{rough:.6,g:1.3});for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.24);
+  strips(K2,H.hips,K2.mat('wrag3',0x4ac0a4,{map:TX.rag,transparent:true,opacity:.7,side:TH.DoubleSide,roughness:.9,emissive:0x1a7a64,emissiveIntensity:.4}),8,-.82,0,.5,.25,.5,9)}
+function ighoul(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x241a2e,0xb4a6c2,{rough:.65,g:1.2});for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.24);
   for(let k=0;k<5;k++)C.cr(H.torso,(k-2)*.05,.32+(2-Math.abs(k-2))*.05,-.14,.018,.07+(2-Math.abs(k-2))*.03,-1,(k-2)*.25);talons(C,H,.12);
   for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<2;k++)C.cr(sh,(k-.5)*.05,.1,-.02,.018,.09,-.3,(k-.5)*.6)}
-function iknight(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{if(n.metalness>.4){n.color.setHex(0x7aa4dc);n.metalness=.55;n.roughness=.3;n.envMapIntensity=1.2}else{n.color.setHex(0x1f5cb8)}}));
+function iknight(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{if(n.metalness>.4){n.color.setHex(0xc4c8d0);n.metalness=.6;n.roughness=.25;n.envMapIntensity=1.3}else{n.color.setHex(0x8a1a24)}}));
   for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<4;k++)C.cr(sh,(k-1.5)*.04,.14+(k%2)*.03,-.02,.022,.1+(k%2)*.05,-.2,(k-1.5)*.35);
   for(let k=0;k<3;k++)C.cr(H.head,(k-1)*.05,.3,-.02,.02,.1+(k==1?.06:0),-.2,(k-1)*.4);
-  K2.ball(H.head,K2.glow(0x7fe4ff),.05,.006,.006,0,.13,.125);strips(K2,H.torso,K2.mat('kcape',0x143a7a,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.5,-.17,.4,.75,.42,11)}
+  K2.ball(H.head,K2.glow(0x7fe4ff),.05,.006,.006,0,.13,.125);strips(K2,H.torso,K2.mat('kcape2',0x6a1018,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.5,-.17,.4,.75,.42,11)}
 function iglem(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x1e4c96,0x9ad6ff,{rough:.18,metal:.15,op:.95,em:0x0a3a6a,ei:.45,g:.7});
   for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<4;k++)C.cr(sh,(k-1.5)*.06,.22+(k%2)*.06,-.04,.04,.2+(k%3)*.08,-.3,(k-1.5)*.3);
   for(let k=0;k<5;k++)C.cr(H.torso,(k-2)*.07,.5+(2-Math.abs(k-2))*.04,-.18,.045,.18+(2-Math.abs(k-2))*.08,-.6,(k-2)*.2);
   for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)C.cr(h,(k-1)*.05,-.12,.08,.025,.09,.4,(k-1)*.4)}
-function igargo(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x24508e,0xa4d4fa,{rough:.22,metal:.15,em:0x0a3060,ei:.35});
+function igargo(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x2a2e36,0x8c94a0,{rough:.85,metal:.05,g:.8});
   for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<3;k++)C.cr(sh,(k-1)*.05,.16+(k%2)*.04,-.03,.026,.12+(k%2)*.06,-.3,(k-1)*.35);
   for(const x of[-1,1])C.cr(H.head,x*.07,.2,-.03,.016,.09,-.5,x*.5);for(let k=0;k<4;k++)C.cr(H.torso,0,.28+k*.08,-.17,.02,.07+(k%2)*.03,-1,0);talons(C,H,.09);for(const x of[-1,1])C.eye(H.head,x*.04,.13,.12,.013)}
-function ispider(H,TH,TX,K2){const C=ICEK(K2,TH),s=H.o.s||1;frost(H,0x0e1e40,0x4a8ad6,{rough:.3,metal:.2,g:1.1});
+function ispider(H,TH,TX,K2){const C=ICEK(K2,TH),s=H.o.s||1;frost(H,0x08080c,0x3a3644,{rough:.35,metal:.2,g:1.1});
   const T=H.trunk;for(let k=0;k<6;k++){const a=k*1.05;C.cr(T,Math.cos(a)*.09*s,.17*s,(-.24+Math.sin(a)*.09)*s,.026*s,(.08+.04*(k%2))*s,-1.1+Math.sin(a)*.3,-Math.cos(a)*.7)}}
 function iwitch(H,TH,TX,K2,queen){const C=ICEK(K2,TH),p=H.head,T=H.torso;
   recol(H,(m,o)=>isGlow(m)?null:(n=>{const hair=m.map===TX.fur;if(hair){n.color.setHex(queen?0xeef6ff:0xa8c0e0);return}if(o.parent===p){n.color.setHex(0xc4dcf4);return}
-    n.color.setHex(queen?0xb4d8fa:0x1c3466);n.transparent=queen;n.opacity=queen?.92:1;n.emissive=new (window.THREE.Color)(queen?0x2a64a8:0x0a1e48);n.emissiveIntensity=queen?.35:.3;n.map=TX.rag}));
+    n.color.setHex(queen?0xe8eef6:0x3a1a5a);n.transparent=queen;n.opacity=queen?.92:1;n.emissive=new (window.THREE.Color)(queen?0x3a6aa0:0x2a0a48);n.emissiveIntensity=queen?.25:.3;n.map=TX.rag}));
   for(const x of[-1,1])C.eye(p,x*.035,.12,.105,.012);
   /* white fur collar, ice staff with a crystal head */
   K2.add(T,new TH.TorusGeometry(.17,.05,8,20),K2.mat('wcol',0xeef4ff,{map:TX.fur,roughness:.95}),0,.5,0).rotation.x=Math.PI/2;
@@ -626,7 +626,7 @@ const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */
 const ownGrade=k=>!!(k&&(ICEF[k.slice(4)]||ABYF[k.slice(4)]));
 function coldGrade(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,
-    f=v=>{v=v+(v-L)*.04;v=((v/255-.5)*1.12+.5)*255*.92;return v<0?0:v>255?255:v};D[i]=f(r)*.96;D[i+1]=f(gg);D[i+2]=Math.min(255,f(b)*1.04)}g.putImageData(id,0,0)}
+    f=v=>{v=v+(v-L)*.04;v=((v/255-.5)*1.12+.5)*255*.92;return v<0?0:v>255?255:v};D[i]=f(r)*.99;D[i+1]=f(gg);D[i+2]=Math.min(255,f(b)*1.01)}g.putImageData(id,0,0)}
 function post(g,w,h,k){const cold=ownGrade(k);if(cold)coldGrade(g,w,h);if(LOW)return postLite(g,w,h,cold);const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
   for(let i=0;i<N;i++){A[i]=D[i*4+3];L[i]=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2]}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]<8)continue;let s=0,c=0;

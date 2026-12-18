@@ -611,6 +611,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
+<script src="guard/guards.js"></script>
 </head>
 <body>
 <div id="game">
@@ -9756,13 +9757,14 @@ function guardAI(m,dt){m.cd-=dt;m.fl-=dt;m.lunge=Math.max(0,m.lunge-dt*4);if(m.a
   else{const ex=m.hx-m.x,ey=m.hy-m.y,L=Math.hypot(ex,ey);m.warned=0;if(L>.05){const st=Math.min(L,m.t.spd*.8*dt);m.x+=ex/L*st;m.y+=ey/L*st;m.face=(ex-ey)>=0?1:-1}else{m.st='idle';m.face=1}
     m.hp=Math.min(m.t.hp,m.hp+m.t.hp*(L>.05?.2:.04)*dt)}}
 function drawGuardMob(m){const a=m.dead?Math.max(0,m.die/.6):1;if(a<=0)return;ctx.save();ctx.globalAlpha=a;
-  if(m.fl>0)ctx.filter='brightness(1.8)';const lx=m.lunge*.25*(m.face||1);drawNPC({x:m.x+lx,y:m.y-lx,look:'guard',kind:'talk'});ctx.filter='none';ctx.restore();
+  if(m.fl>0)ctx.filter='brightness(1.8)';const lx=m.lunge*.25*(m.face||1);drawNPC({x:m.x+lx,y:m.y-lx,look:'guard',kind:'talk',face:m.face});ctx.filter='none';ctx.restore();
   if(m.dead)return;const[X,Y]=iso(m.x,m.y),top=Y-56;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.font='bold 11px "Gowun Dodum",sans-serif';
   const nm='경비병';ctx.strokeText(nm,X,top-8);ctx.fillStyle=m.aggro?'#ff8a7a':'#9fd0ff';ctx.fillText(nm,X,top-8);
   if(m.hp<m.t.hp||m.aggro){ctx.fillStyle='#000a';ctx.fillRect(X-18,top-4,36,5);ctx.fillStyle=m.aggro?'#e8483a':'#4ac06a';ctx.fillRect(X-17,top-3,34*Math.max(0,m.hp/m.t.hp),3)}}
 /* shopkeepers work inside: each one belongs to the building whose door they used to stand at */
 function bldDoor(bd){if(bd.door)return bd.door;const dr=(bd.kind=='smith'||bd.kind=='jewel')?'R':'L';return dr=='R'?{x:bd.i+3.5,y:bd.j+1.5,ox:1,oy:0}:{x:bd.i+1.5,y:bd.j+3.5,ox:0,oy:1}}
 for(const n of NPCS){if(!/^(smith|potion|skill|acc)$/.test(n.kind))continue;for(const bd of BLD){if(bd.kind=='house')continue;const d=bldDoor(bd);if(Math.hypot(n.x-d.x,n.y-d.y)<1.2){n.inside=bd;n.dx=d.x;n.dy=d.y;n.x=d.x;n.y=d.y;bd.npc=n;break}}}
+if(window.GUARDART)GUARDART.setTowns([{x:C,y:C,r:VR,st:'sol'},{x:HV.x,y:HV.y,r:HVR,st:'port'},{x:IKV.x,y:IKV.y,r:IKVR,st:'frost'},{x:IVC.x,y:IVC.y,r:IVR,st:'ember'}]);
 if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?snowBld(s0,bd.kind+(bd.op?'o':'')):s0}});
 function npcAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=28;for(const n of NPCS){const[X,Y]=iso(n.x,n.y);let d=Math.hypot(sx-X,sy-(Y-24));
   /* a shop keeper inside a house: the door, the sign above it and the 'tap to enter' text all count, with a generous touch area */
@@ -10359,10 +10361,11 @@ function building(kind,open){
     if(kind=='house'){g.fillStyle=lin(g,10,0,24,0,['#9a8e7e','#5d564d']);g.fillRect(12,M1[1]+14,13,30);g.strokeStyle='#1e140c';g.strokeRect(12,M1[1]+14,13,30)}
     // hanging sign
     const sx=K.door=='R'?hw*.18:-hw*.82,sy=K.door=='R'?hh-h*.62-hw*.09:-h*.62+hw*.09;
-    if(kind!='house'){g.strokeStyle='#2a1c12';g.lineWidth=2;g.beginPath();g.moveTo(sx,sy-8);g.lineTo(sx+(K.door=='R'?14:-14),sy-8+(K.door=='R'?-7:-7));g.stroke();
+    if(kind!='house'&&window.SHOPSIGN)SHOPSIGN(g,kind,sx,sy,K.door=='R');else if(kind!='house'){g.strokeStyle='#2a1c12';g.lineWidth=2;g.beginPath();g.moveTo(sx,sy-8);g.lineTo(sx+(K.door=='R'?14:-14),sy-8+(K.door=='R'?-7:-7));g.stroke();
       g.fillStyle=lin(g,0,sy-6,0,sy+12,['#a8784a','#6a4426']);g.beginPath();g.roundRect(sx-11,sy-6,22,18,3);g.fill();g.strokeStyle='#1e140c';g.lineWidth=1.2;g.stroke();
       if(kind=='smith'){g.strokeStyle='#e6edf2';g.lineWidth=2;g.beginPath();g.moveTo(sx-6,sy+8);g.lineTo(sx+6,sy-3);g.moveTo(sx+6,sy+8);g.lineTo(sx-6,sy-3);g.stroke();g.fillStyle='#c9a227';g.beginPath();g.arc(sx,sy+3,3.5,0,6.283);g.fill()}
       else{g.fillStyle='#e2574c';g.beginPath();g.arc(sx,sy+5,4.5,0,6.283);g.fill();g.fillStyle='#e9dcc0';g.fillRect(sx-1.6,sy-3,3.2,4)}}
+    if(kind!='house'&&window.SHOPDECO)SHOPDECO(g,kind,K.door=='R',hw,hh,h);
   })}
 const BSPR={smith:building('smith'),potion:building('potion'),house:building('house'),sage:building('sage'),jewel:building('jewel')},BSPRO={},bsprO=k=>BSPRO[k]||(BSPRO[k]=building(k,true));
 const WELL=spr(70,80,35,58,g=>{g.lineJoin='round';g.strokeStyle='#1e140c';g.lineWidth=1.2;
@@ -10467,6 +10470,7 @@ function drawNPC(n){
     if(fi){ctx.fillStyle=lin(ctx,0,-66,0,-56,['#e8d490','#b89a50']);ctx.beginPath();ctx.ellipse(0,-57.5+br,13,3.6,0,0,6.283);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-6,-58+br);ctx.quadraticCurveTo(-5,-66+br,0,-66+br);ctx.quadraticCurveTo(5,-66+br,6,-58+br);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#8a3a2a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-5.6,-59.5+br);ctx.lineTo(5.6,-59.5+br);ctx.stroke();ctx.strokeStyle=OL;ctx.lineWidth=1.3}
     else{ctx.fillStyle='#4a3020';ctx.beginPath();ctx.moveTo(-5.4,-51+br);ctx.quadraticCurveTo(-5.6,-44+br,0,-43+br);ctx.quadraticCurveTo(5.6,-44+br,5.4,-51+br);ctx.quadraticCurveTo(0,-48+br,-5.4,-51+br);ctx.fill();ctx.stroke();
       ctx.fillStyle=lin(ctx,0,-66,0,-56,['#2a3a6a','#141e3a']);ctx.beginPath();ctx.moveTo(-6.5,-57+br);ctx.quadraticCurveTo(-7,-65+br,0,-65.5+br);ctx.quadraticCurveTo(7,-65+br,6.5,-57+br);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#141e3a';ctx.beginPath();ctx.ellipse(1.5,-56.5+br,8,2,0,0,6.283);ctx.fill();ctx.stroke();circ(0,-61+br,1.7,'#e8c860')}
+  }else if(kd=='guard'&&window.GUARDART&&GUARDART.draw(ctx,n,br,time)){
   }else if(kd=='guard'){
     for(const lx of[-4.5,1.5]){ctx.fillStyle=lin(ctx,lx,0,lx+5,0,['#8a929a','#4a5058']);ctx.beginPath();ctx.roundRect(lx,-22,5.5,20,2);ctx.fill();ctx.stroke();ctx.fillStyle='#2a1a0e';ctx.beginPath();ctx.roundRect(lx-.5,-4,6.5,4,1.5);ctx.fill();ctx.stroke()}
     ctx.strokeStyle='#4a3020';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(13,2);ctx.lineTo(13,-80+br);ctx.stroke();ctx.fillStyle=lin(ctx,0,-92,0,-78,['#f0f4f8','#8a949e']);ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(13,-93+br);ctx.lineTo(16,-80+br);ctx.lineTo(10,-80+br);ctx.closePath();ctx.fill();ctx.stroke();ctx.lineWidth=1.3;

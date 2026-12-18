@@ -15,7 +15,8 @@
 | meadow.mp3 | 이끼 들판 | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
 | plains.mp3 | 솔빛 들녘 (북쪽·서쪽·남쪽) | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
 | field.mp3 | 용기의 평원, 무너진 감시탑 | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
-| forest.mp3 | 거미 숲, 가시덤불 숲, 지하던전 입구 | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
+| thicket.mp3 | 가시덤불 숲 | Brave Journey | SterlingRay | https://opengameart.org/content/brave-journey |
+| forest.mp3 | 거미 숲, 지하던전 입구 | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
 | wolf.mp3 | 늑대 고원, 달빛 늑대인간 언덕, 은빛 달의 제단 | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
 | orc.mp3 | 오크 벌판, 오크 야영지 | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
 | desert.mp3 | 불모의 사막, 오아시스, 잊힌 사막 신전 | Desert calmness and fighting (orchestral) – Negev Desert Loop | Dizzy Crow | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |

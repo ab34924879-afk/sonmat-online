@@ -640,7 +640,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 309</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b309</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 310</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b310</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -8426,7 +8426,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 309`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 310`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9040,28 +9040,82 @@ function openShop(n){if(n&&n.inside&&window.SHOPW&&n.inside.F){if(SHOPW.isIn(n.i
 function raftGo(n){if(P.voy||P.warp||P.raft)return;const fare=30;if(P.gold<fare){toast(`뱃삯 ${fare} 금화가 필요해요`);return}P.gold-=fare;
   /* a sailing passenger ship crosses the wide strait: you walk up onto the deck, it casts off, sails across and comes alongside the far pier.
      The first trip off 솔빛 섬 is your graduation */
-  const out=isle1(P.x,P.y),A=out?SHIPA:SHIPB,B=out?SHIPB:SHIPA,first=out&&!P.grad,sail=Math.max(first?9:7.5,Math.hypot(B.x-A.x,B.y-A.y)/1.25);
-  SOLSHIP.x=A.x;SOLSHIP.y=A.y;SOLSHIP.hx=out?1:-1;SOLSHIP.hy=out?1:-1;SOLSHIP.st='dock';
-  P.raft={t:0,sail,A,B,x0:P.x,y0:P.y,x1:n.tx,y1:n.ty,first,out,said:0,bell:0};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;SND.play('door');
+  const out=isle1(P.x,P.y),A=out?SHIPA:SHIPB,B=out?SHIPB:SHIPA,first=out&&!P.grad,rt=shipRoute(A,B),sail=first?Math.max(21,rt.len/1.6):Math.min(16,Math.max(13,rt.len/2));
+  SOLSHIP.x=A.x;SOLSHIP.y=A.y;SOLSHIP.hx=out?1:-1;SOLSHIP.hy=out?1:-1;SOLSHIP.st='dock';VOYFX.length=0;
+  P.raft={t:0,sail,rt,ev:0,h0:{x:SOLSHIP.hx,y:SOLSHIP.hy},A,B,x0:P.x,y0:P.y,x1:n.tx,y1:n.ty,first,out,said:0,bell:0};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;SND.play('door');
   if(first){log(`${n.name}: 드디어 섬을 떠나는군요. 바다 건너가 여명의 들이에요. 곧 출항합니다! (뱃삯 ${fare} 금화)`,'#9fe4ff');
     for(const[w,t]of[['대장장이 하르반','본토에서도 검 손질은 잊지 마시오!'],['약초상 미렐','물약은 넉넉히 챙겼죠? 몸 조심해요!'],['현자 오르웬','배움은 이제부터라네. 좋은 바람이 함께하길.']])log(`${w}: ${t}`,'#f4d27a');
     gradBanner('솔빛 섬이여, 안녕','마을 사람들이 항구에서 손을 흔들어요',3.4)}
   else{log(`${n.name}: 어서 타세요. 곧 출항합니다. (뱃삯 ${fare} 금화)`,'#9fe4ff');toast(`${n.dest}(으)로 가는 배에 올랐어요`)}save()}
 function gradBanner(t,sub,sec){let e=$('gradBan');if(!e){e=document.createElement('div');e.id='gradBan';e.innerHTML='<i></i><b></b><span></span><i></i>';document.body.appendChild(e)}
   e.querySelector('b').textContent=t;e.querySelector('span').textContent=sub||'';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),(sec||4)*1000)}
+/* the crossing is a long sweep out into the open strait rather than a straight hop: a cubic curve bowed along the channel, as far out as the water allows */
+function shipRoute(A,B){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,wx=-uy,wy=ux;
+  const wet=(x,y)=>{for(const[a,b]of[[0,0],[1.4,0],[-1.4,0],[0,1.4],[0,-1.4],[1,1],[-1,-1],[1,-1],[-1,1]]){const i=Math.floor(x+a),j=Math.floor(y+b);if(i<0||j<0||i>=N||j>=N)return false;const q=id(i,j);if(!SEA[q]||T[q]!=WATER||PIERM[q])return false}return true};
+  const mk=K=>{const c1={x:A.x+ux*L*.1+wx*K,y:A.y+uy*L*.1+wy*K},c2={x:B.x-ux*L*.1+wx*K,y:B.y-uy*L*.1+wy*K};return{A,B,c1,c2}};
+  const at=(c,t)=>{const s=1-t,a=s*s*s,b=3*s*s*t,d=3*s*t*t,e=t*t*t;return{x:a*c.A.x+b*c.c1.x+d*c.c2.x+e*c.B.x,y:a*c.A.y+b*c.c1.y+d*c.c2.y+e*c.B.y}};
+  let best=mk(0);for(const K of[15,-15,13,-13,11,-11,9,-9,7,-7,5,-5,3,-3]){const c=mk(K);let ok=true;for(let k=4;k<=56&&ok;k++)ok=wet(...Object.values(at(c,k/60)));if(ok){best=c;break}}
+  const cum=[0];let px=A.x,py=A.y;for(let k=1;k<=80;k++){const p=at(best,k/80);cum.push(cum[k-1]+Math.hypot(p.x-px,p.y-py));px=p.x;py=p.y}
+  best.cum=cum;best.len=cum[80];best.at=t=>at(best,t);return best}
+/* where the ship is after covering a share e of the route, by distance so it glides at an even pace, plus its heading */
+function shipAt(rt,e){const s=Math.max(0,Math.min(1,e))*rt.len,c=rt.cum;let k=1;while(k<80&&c[k]<s)k++;const f=(s-c[k-1])/((c[k]-c[k-1])||1),t=(k-1+f)/80,p=rt.at(t),q=rt.at(Math.min(1,t+.02)),o=rt.at(Math.max(0,t-.02));return{x:p.x,y:p.y,hx:q.x-o.x,hy:q.y-o.y}}
+/* sights at sea: dolphins leaping beside the hull and a whale tail far off, drawn in the water at their own depth */
+const VOYFX=[];
+function voyCreatures(kind){const S=SOLSHIP,L=Math.hypot(S.hx,S.hy)||1,hx=S.hx/L,hy=S.hy/L,sides=[[-hy,hx],[hy,-hx]];
+  const wet=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);return i>=0&&j>=0&&i<N&&j<N&&SEA[id(i,j)]&&T[id(i,j)]==WATER};
+  const D=kind=='whale'?5.5:3,sd=sides.find(([a,b])=>wet(S.x+a*D+hx*3,S.y+b*D+hy*3))||sides[0];
+  if(kind=='dol'){for(let j=0;j<3;j++)for(let k=0;k<3;k++)VOYFX.push({k:'dol',x:S.x+sd[0]*(2.4+k*.55)+hx*(1+j*2.1+k*.5),y:S.y+sd[1]*(2.4+k*.55)+hy*(1+j*2.1+k*.5),hx,hy,t0:time+j*1.45+k*.28,dur:1,sp:0})}
+  else VOYFX.push({k:'whale',x:S.x+sd[0]*D+hx*5,y:S.y+sd[1]*D+hy*5,hx,hy,sx:sd[0],sy:sd[1],t0:time,dur:4.2,sp:0})}
+function drawVoyFx(f){const p=(time-f.t0)/f.dur;if(p<0||p>1)return;ctx.save();
+  if(f.k=='dol'){const x=f.x+f.hx*1.5*p,y=f.y+f.hy*1.5*p,[X,Y0]=iso(x,y),Y=Y0+boatBob()*.5,z=Math.sin(p*Math.PI)*30;
+    const dX=(f.hx-f.hy)*HW*1.5,dY=(f.hx+f.hy)*HH*1.5-30*Math.PI*Math.cos(p*Math.PI),an=Math.atan2(dY,dX);
+    {const[AX,AY]=iso(f.x,f.y),[BX,BY]=iso(f.x+f.hx*1.5,f.y+f.hy*1.5);for(const[r,RX,RY]of[[p/.4,AX,AY],[(p-.6)/.4,BX,BY]]){if(r<0||r>1)continue;ctx.globalAlpha=1-r;ctx.strokeStyle='rgba(235,250,255,.9)';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(RX,RY,5+r*14,2.5+r*7,0,0,6.283);ctx.stroke()}}
+    ctx.globalAlpha=1;ctx.translate(X,Y-z);ctx.scale(1.25,1.25);ctx.rotate(an);if(Math.cos(an)<0)ctx.scale(1,-1);
+    const g=ctx.createLinearGradient(0,-6,0,6);g.addColorStop(0,'#35536e');g.addColorStop(.45,'#5f84a3');g.addColorStop(.62,'#c9dbe6');g.addColorStop(1,'#e9f2f6');
+    ctx.fillStyle=g;ctx.strokeStyle='#1c2e40';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(18,1.2);ctx.quadraticCurveTo(15,-.6,12,-1.5);ctx.quadraticCurveTo(3,-6.5,-8,-2.6);ctx.lineTo(-13,-.6);ctx.lineTo(-18,-5);ctx.quadraticCurveTo(-16.5,0,-18,5);ctx.lineTo(-13,.8);ctx.quadraticCurveTo(-3,5.6,10,3);ctx.quadraticCurveTo(15,2.6,18,1.2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#2c4760';ctx.beginPath();ctx.moveTo(1,-5);ctx.quadraticCurveTo(-2,-11,-6,-11.5);ctx.quadraticCurveTo(-4,-7,-4.5,-3.6);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(4,2.5);ctx.lineTo(-1,7);ctx.lineTo(-1.5,3.4);ctx.closePath();ctx.fill();circ(11.5,-1.4,1,'#0d1824');
+    if(!f.sp&&p>.04){f.sp=1;for(let k=0;k<7;k++)parts.push({x:f.x,y:f.y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:2,vz:40+R()*30,t:0,life:.6,col:k%2?'#e6f7ff':'#9fd2ee'})}
+    if(f.sp==1&&p>.9){f.sp=2;const ex=f.x+f.hx*1.5,ey=f.y+f.hy*1.5;for(let k=0;k<9;k++)parts.push({x:ex,y:ey,vx:(R()-.5)*1.6,vy:(R()-.5)*1.6,z:2,vz:45+R()*35,t:0,life:.65,col:k%2?'#ffffff':'#a8daf2'})}}
+  else{const[X,Y0]=iso(f.x,f.y),Y=Y0+boatBob()*.4,rise=p<.3?Math.sin(p/.3*Math.PI/2):p<.62?1:Math.cos((p-.62)/.38*Math.PI/2),h=rise*44,tilt=(p-.45)*.5;
+    ctx.globalAlpha=.75;ctx.strokeStyle='rgba(230,248,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,14+p*26,6+p*12,0,0,6.283);ctx.stroke();ctx.globalAlpha=.4;ctx.beginPath();ctx.ellipse(X,Y,6+p*44,3+p*20,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    if(h>1){ctx.save();ctx.beginPath();ctx.rect(X-120,Y-160,240,160);ctx.clip();ctx.translate(X,Y);ctx.scale(1.45,1.45);ctx.rotate(tilt);
+      const g=ctx.createLinearGradient(-30,0,30,0);g.addColorStop(0,'#1e2a36');g.addColorStop(.5,'#3c5064');g.addColorStop(1,'#202c38');ctx.fillStyle=g;ctx.strokeStyle='#0c141c';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(-6,2);ctx.quadraticCurveTo(-4,-h*.6,-3,-h+4);ctx.quadraticCurveTo(-16,-h+2,-30,-h-8);ctx.quadraticCurveTo(-22,-h-1,-14,-h+7);ctx.quadraticCurveTo(-6,-h+6,0,-h+9);ctx.quadraticCurveTo(6,-h+6,14,-h+7);ctx.quadraticCurveTo(22,-h-1,30,-h-8);ctx.quadraticCurveTo(16,-h+2,3,-h+4);ctx.quadraticCurveTo(4,-h*.6,6,2);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(220,230,236,.55)';ctx.beginPath();ctx.ellipse(-16,-h+3,5,1.6,-.3,0,6.283);ctx.ellipse(17,-h+3,4,1.4,.3,0,6.283);ctx.fill();ctx.restore();
+      ctx.fillStyle='rgba(240,252,255,.9)';ctx.beginPath();ctx.ellipse(X,Y,10,4,0,0,6.283);ctx.fill()}
+    if(p>.5&&p<.85&&R()<.5)parts.push({x:f.x+(R()-.5)*.8,y:f.y+(R()-.5)*.8,vx:0,vy:0,z:30+R()*10,vz:-5,t:0,life:.5,col:'#d8f0ff'});
+    if(!f.sp&&p>.05){f.sp=1;for(let k=0;k<12;k++)parts.push({x:f.x,y:f.y,vx:(R()-.5)*1.2,vy:(R()-.5)*1.2,z:3,vz:50+R()*40,t:0,life:.8,col:k%2?'#ffffff':'#b4e2f6'})}
+    if(f.sp==1&&p>.9){f.sp=2;for(let k=0;k<16;k++)parts.push({x:f.x,y:f.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:3,vz:60+R()*50,t:0,life:.9,col:k%2?'#ffffff':'#9fd2ee'})}}
+  ctx.restore()}
+/* screen layer over the voyage: a sunset glow that warms the sea, and gulls wheeling round the mast */
+let voySun=0;function voyOver(){const r=P.raft,on=r&&r.t>1.6&&r.t<2.3+r.sail+.8;voySun+=((on?1:0)-voySun)*Math.min(1,frameDt*.7);if(voySun<.01&&!r)return;const a=voySun;
+  if(a>.01){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(255,118,60,${.34*a})`);g.addColorStop(.45,`rgba(255,170,95,${.16*a})`);g.addColorStop(1,`rgba(110,60,140,${.14*a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const lite=LQ>0||MOBILE,sx=W*.8,sy=H*.1,rr=lite?H*.55:Math.max(W,H)*.45;ctx.save();if(!lite)ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,sx,sy,0,rr,[`rgba(255,215,150,${.3*a})`,`rgba(255,160,90,${.12*a})`,'rgba(255,140,80,0)']);ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);ctx.fillStyle=`rgba(255,238,200,${.55*a})`;ctx.beginPath();ctx.arc(sx,sy,18,0,6.283);ctx.fill();ctx.restore()}
+  if(!r||!SOLSHIP)return;const ga=Math.min(1,Math.max(0,(r.t-1.2)/1.5),Math.max(0,(2.3+r.sail+2-r.t)/1.5));if(ga<=0)return;const[SX,SY0]=iso(SOLSHIP.x,SOLSHIP.y),SY=SY0+boatBob();
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(let k=0;k<5;k++){const an=time*(.62+k*.11)*(k%2?1:-1)+k*1.7,rx=64+k*17,ry=22+k*6,gx=SX+Math.cos(an)*rx,gy=SY-150-k*9+Math.sin(an)*ry,fl=Math.sin(time*(8+k)+k*2),s=.8+.12*k;
+    ctx.globalAlpha=ga*.25;ctx.fillStyle='#08202e';ctx.beginPath();ctx.ellipse(gx,SY+18+Math.sin(an)*ry*.6,5*s,1.6*s,0,0,6.283);ctx.fill();
+    ctx.globalAlpha=ga;const w=(c,lw)=>{ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(gx-10*s,gy+(fl*3.5-1)*s);ctx.quadraticCurveTo(gx-4.5*s,gy-(5+fl*3)*s,gx,gy);ctx.quadraticCurveTo(gx+4.5*s,gy-(5+fl*3)*s,gx+10*s,gy+(fl*3.5-1)*s);ctx.stroke()};
+    w('#2a3644',3.6*s);w('#f8fbff',2*s);ctx.fillStyle='#f8fbff';ctx.beginPath();ctx.arc(gx,gy+.6,1.6*s,0,6.283);ctx.fill();ctx.fillStyle='#f0a030';ctx.fillRect(gx-.6,gy+1.4,1.2,1.4)}
+  ctx.restore()}
 /* runs the voyage and holds the controls while it lasts: 0~1.1 s walk up the gangway, 1.1~2.3 s cast off, then the crossing, then 1.2 s alongside and 1.1 s down the gangway */
-function raftStep(dt){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,BW=1.1,CO=2.3,t=r.t,lift=(17*BS-boatBob())/(2*HH),deck=(x,y)=>({x:x-lift-.35*S.hx*Math.SQRT1_2,y:y-lift-.35*S.hy*Math.SQRT1_2}),sm=u=>u*u*(3-2*u);
+function raftStep(dt){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,BW=1.1,CO=2.3,t=r.t,lift=(17*BS-boatBob())/(2*HH),deck=(x,y)=>{const L=Math.hypot(S.hx,S.hy)||1;return{x:x-lift-.35*S.hx/L,y:y-lift-.35*S.hy/L}},sm=u=>u*u*(3-2*u),turn=(tx,ty,k)=>{const L=Math.hypot(tx,ty)||1,a=Math.min(1,dt*k);S.hx+=(tx/L-S.hx)*a;S.hy+=(ty/L-S.hy)*a};
   let sx=r.A.x,sy=r.A.y;
-  if(t<CO){S.st='dock';if(t>BW&&!r.bell){r.bell=1;SND.play('click');toast('출항합니다!')}}
-  else if(t<CO+r.sail){const u=(t-CO)/r.sail,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;sx=r.A.x+(r.B.x-r.A.x)*e;sy=r.A.y+(r.B.y-r.A.y)*e;S.st='sail';
-    if(r.first&&!r.said&&u>.4){r.said=1;log('뒤를 돌아보니 솔빛 섬이 수평선 너머로 점점 작아져요.','#d8cfb8')}}
+  if(t<CO){S.st='dock';if(t>BW){const h=shipAt(r.rt,.004);turn(h.hx,h.hy,1.6)}if(t>BW&&!r.bell){r.bell=1;SND.play('click');toast('출항합니다!')}}
+  else if(t<CO+r.sail){const u=(t-CO)/r.sail,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,h=shipAt(r.rt,e);sx=h.x;sy=h.y;turn(h.hx,h.hy,3);S.st='sail';
+    const EV=[[.07,()=>log('하얀 갈매기들이 돛대 주위를 맴돌며 끼룩끼룩 울어요.','#d8e8f4')],[.2,()=>{voyCreatures('dol');log('배 옆으로 돌고래 떼가 물살을 가르며 뛰어올라요!','#9fe4ff');toast('돌고래 떼다!')}],
+      [.34,()=>log('해가 기울며 바다가 노을빛으로 물들어요.','#ffc08a')],[.44,()=>r.first?log('뒤를 돌아보니 솔빛 섬이 수평선 너머로 점점 작아져요.','#d8cfb8'):0],
+      [.55,()=>{voyCreatures('whale');log('저 멀리서 커다란 고래가 꼬리를 들어 올렸다가 천천히 잠겨요.','#9fe4ff');toast('고래 꼬리가 보여요!')}],
+      [.68,()=>{voyCreatures('dol')}],[.82,()=>{log(r.out?'안개 너머로 여명의 들 해안이 점점 가까워져요. 곧 입항합니다.':'솔빛 섬의 등대 불빛이 가까워져요. 곧 입항합니다.','#d8cfb8');toast('곧 입항합니다')}]];
+    while(r.ev<EV.length&&u>=EV[r.ev][0]){EV[r.ev][1]();r.ev++}}
   else{sx=r.B.x;sy=r.B.y;S.st='dock';if(r.bell<2){r.bell=2;SND.play('door');toast(r.out?'여명의 들 항구에 닿았어요':'솔빛 섬 항구에 닿았어요')}}
   S.x=sx;S.y=sy;const D=deck(sx,sy);
   if(t<BW){const u=sm(t/BW);P.x=r.x0+(D.x-r.x0)*u;P.y=r.y0+(D.y-r.y0)*u}
   else if(t<CO+r.sail+1.2){P.x=D.x;P.y=D.y}
   else{const u=sm(Math.min(1,(t-CO-r.sail-1.2)/1.1));P.x=D.x+(r.x1-D.x)*u;P.y=D.y+(r.y1-D.y)*u}
-  P.fx=S.hx*Math.SQRT1_2;P.fy=S.hy*Math.SQRT1_2;P.moving=t<BW||t>CO+r.sail+1.2;
-  if(t>=CO+r.sail+2.3){P.raft=null;P.x=r.x1;P.y=r.y1;if(r.first)gradArrive();save()}
+  {const L=Math.hypot(S.hx,S.hy)||1;P.fx=S.hx/L;P.fy=S.hy/L}P.moving=t<BW||t>CO+r.sail+1.2;
+  if(t>=CO+r.sail+2.3){P.raft=null;VOYFX.length=0;P.x=r.x1;P.y=r.y1;if(r.first)gradArrive();save()}
   return true}
 /* first landing on the mainland: a big title, a fanfare, a burst of light and a parting gift from 솔빛 마을 */
 function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play('lvl');
@@ -12271,7 +12325,7 @@ function draw(){
   drawTele();AIR=airNow();drawAirShadow();
   {const[i0,i1,j0,j1]=visR(360,480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30||DLAY&&!LAYS[DLAY].M[id(i,j)])continue;if(o==34){const sl=MSEG.get(i+j*220);if(sl)for(const e of sl)list.push({d:e.d,k:10,e});continue}const[X,Y]=iso(i,j),m=o==9?130:o==25?200:o==29?330:o==33?120:o==39||o==38?160:60;if(X+m<0||X-m>W||Y-(o==29||o==33?440:200)>H||Y+60<0)continue;
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
-  }if(window.LANES)LANES.push(list,visR(360,480,220));for(const n of NPCS)if(!n.inside)list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
+  }if(window.LANES)LANES.push(list,visR(360,480,220));for(const n of NPCS)if(!n.inside)list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
   if(target){const[X,Y]=iso(target.x,target.y);ctx.strokeStyle='#ffcf4a';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-time*20;ctx.beginPath();ctx.ellipse(X,Y,20,9,0,0,6.283);ctx.stroke();ctx.setLineDash([])}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:d.x+d.y-.1,k:1,e:d});
@@ -12291,6 +12345,7 @@ function draw(){
   }
   // cloud shadows drifting over the land
   for(const c of clouds){const cx=((c.x+time*14)%(N*HW*2+600))-300-OX-camX,cy=c.y-camY+Math.sin(time*.05+c.r)*20;if(cx+c.r<0||cx-c.r>W||cy+c.r<0||cy-c.r>H)continue;ctx.fillStyle=rad(ctx,cx,cy,0,c.r,['rgba(10,20,40,.2)','rgba(10,20,40,0)']);ctx.fillRect(cx-c.r,cy-c.r,c.r*2,c.r*2)}
+  voyOver();
   for(const q of eproj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24,an=Math.atan2((q.vx+q.vy)*HH,(q.vx-q.vy)*HW);
     if(q.k=='sting'){const Y2=Y0-30;lights.push([X,Y2,40,'140,230,60',.35]);ctx.save();ctx.translate(X,Y2);ctx.rotate(an);ctx.fillStyle=rad(ctx,0,0,0,10,['rgba(190,255,120,.45)','rgba(120,220,60,0)']);ctx.fillRect(-12,-10,24,20);
       ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-2.6);ctx.lineTo(-9,0);ctx.lineTo(-7,2.6);ctx.closePath();ctx.fill();ctx.fillStyle='#8ad040';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(2,-1.2);ctx.lineTo(2,1.2);ctx.fill();ctx.restore();
@@ -12497,7 +12552,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 309 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 310 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

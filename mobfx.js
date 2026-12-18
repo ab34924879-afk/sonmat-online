@@ -573,17 +573,17 @@ const ABYF={zombie2,ghoul2,skel2,skull2,wraith2,banshee2,dknight2:(H,TH,TX,K2)=>
 for(const k in ABYF)MODELS[k]=(H,TH,TX,K2)=>{const b=MODELS[ABYB[k]];if(b)b(H,TH,TX,K2);H.root.updateMatrixWorld(true);const b0=new TH.Box3().setFromObject(H.root);ICEL=[];ABYF[k](H,TH,TX,K2);keepBox(H,b0);ICEL=[]};
 
 /* ---------- 솔빛 던전 boss, 폐광의 수정 거수: an old mine's guardian overgrown with sun-amber crystal (our own design) ---------- */
-function sboss(H,TH,TX,K2){const am=K2.mat('amber',0xffc25a,{roughness:.08,metalness:.1,transparent:true,opacity:.9,emissive:0xff8a1a,emissiveIntensity:1.1,envMapIntensity:1.4}),
-    OCT=new TH.OctahedronGeometry(1,0),W=K2.mat('beam',0x5a3a20,{map:TX.leather,roughness:.85}),I=K2.iron(),T=H.torso;
-  recol(H,(m,o)=>isGlow(m)?(n=>{n.color.setHex(0xffc25a);n.emissive=new TH.Color(0xff8a1a);n.emissiveIntensity=Math.max(1,n.emissiveIntensity||1)}):(n=>{const L=lumOf(m.color);if(n.metalness<.5)n.color.setHex(L<.25?0x2e2620:0x5a4c40)}));
+function sboss(H,TH,TX,K2){const am=K2.mat('amber',0xe89a2a,{roughness:.1,metalness:.1,transparent:true,opacity:.92,emissive:0xb04a00,emissiveIntensity:.75,envMapIntensity:1.3}),
+    OCT=new TH.OctahedronGeometry(1,0),W=K2.mat('beam',0x8a6038,{map:TX.leather,roughness:.85}),I=K2.iron(),T=H.torso;
+  recol(H,(m,o)=>(isGlow(m)||m.transparent||(m.emissive&&m.emissive.getHex()))?(n=>{n.color.setHex(0xe89a2a);n.emissive=new TH.Color(0xb04a00);n.emissiveIntensity=isGlow(m)?1.2:.7}):(n=>{const L=lumOf(m.color);if(n.metalness<.5)n.color.setHex(L<.22?0x4a3c30:0x7a6a56)}));
   const cr=(p,x,y,z,r,l,rx=0,rz=0)=>{const o=K2.add(p,OCT,am,x,y,z,r,l,r);o.rotation.set(rx,0,rz);ICEL.push(o);return o};
   /* great crystal clusters breaking out of the shoulders and back */
-  for(const sh of[H.shL,H.shR])if(sh){const sx=sh===H.shL?-1:1;for(let k=0;k<5;k++)cr(sh,sx*(.02+k*.03),.14+(k%2)*.05,(k-2)*.04,.04+(k%2)*.015,.16+(k%3)*.09,(k-2)*.25,-sx*(.2+k*.15))}
+  for(const sh of[H.shL,H.shR])if(sh){const sx=sh===H.shL?-1:1;for(let k=0;k<5;k++)cr(sh,sx*(.02+k*.03),.14+(k%2)*.05,(k-2)*.04,.05+(k%2)*.02,.22+(k%3)*.12,(k-2)*.25,-sx*(.2+k*.15))}
   for(let k=0;k<6;k++){const a=(k-2.5)*.35;cr(T,Math.sin(a)*.14,.45+(2.5-Math.abs(k-2.5))*.05,backOf(T,Math.sin(a)*.14,.45,-.2)+.02,.05,.18+(2.5-Math.abs(k-2.5))*.1,-.9,a*.6)}
   /* a burning crystal heart in the chest */
   cr(T,0,.32,frontOf(T,0,.32,.2)+.01,.06,.1,0,0);K2.ball(T,K2.glow(0xffb040),.03,.03,.03,0,.32,frontOf(T,0,.32,.2)+.04);
   /* the mine it guarded: a timber yoke over the shoulders, two pickaxes driven into its back, a hanging lantern, iron rail bands on the forearms, crystal knuckles */
-  K2.slab(T,W,.7,.06,.07,0,.5,-.05,0,0,0);
+  K2.slab(T,W,.8,.08,.09,0,.52,-.04,0,0,0);for(const sx of[-1,1])K2.add(T,new TH.TorusGeometry(.05,.012,5,12),I,sx*.32,.52,-.04).rotation.y=Math.PI/2;
   for(const sx of[-1,1]){const g=new TH.Group();g.position.set(sx*.12,.3,backOf(T,sx*.12,.3,-.2));g.rotation.set(-.6,0,sx*.5);T.add(g);K2.rod(g,W,.012,.014,.5,0,.45,0);const hd=K2.add(g,new TH.BoxGeometry(.26,.03,.03),I,0,.45,0);hd.rotation.z=.12}
   const lan=new TH.Group();lan.position.set(.2,.1,.12);H.hips.add(lan);K2.rod(lan,I,.004,.004,.12,0,0,0);K2.add(lan,new TH.BoxGeometry(.06,.08,.06),I,0,-.16,0);K2.ball(lan,K2.glow(0xffc060),.024,.03,.024,0,-.16,0);
   for(const e of[H.elL,H.elR])if(e)for(let k=0;k<2;k++){const b=K2.add(e,new TH.TorusGeometry(.1,.018,5,14),I,0,-.08-k*.12,0);b.rotation.x=Math.PI/2}

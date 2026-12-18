@@ -57,6 +57,13 @@ window.BAL={
   /* 공격 사거리 (칸): 활, 마법, 바람의 시야 추가 사거리, 근접 */
   range:{bow:6.4, spell:7.6, sight:1.2, melee:1.35},
 
+  /* 기본 공격 간격 (초, 버프 없을 때): 단검, 한손검, 양손검, 활, 지팡이 */
+  aspd:{dagger:.9, one:.94, two:1.07, bow:.62, staff:1.2},
+
+  /* MP 자연 회복 (한 번 회복될 때마다): wis는 지혜 수치별 회복량, town은 마을 안 추가량.
+     마나 물약은 회복 버프: pot은 버프 동안 추가 회복량, 한 병 potSec초, 최대 potMax병까지 쌓임 */
+  mpr:{wis:w=>w>=19?4:w>=17?3:w>=15?2:1, town:1, pot:w=>w<=12?1:w-11, potSec:300, potMax:6},
+
   /* 마법 저항(MR). 플레이어 MR = 직업 기본값 + 레벨 x perLv + 장비 mr.
      마법 피해 감소 = MR/(MR+k), 최대 cap. 저주 저항 확률 = MR/(MR+rk), 최대 rcap. 독은 MR과 상관없음. */
   mr:{cls:{knight:0,elf:4,mage:8,squire:0}, perLv:.2, k:60, cap:.6, rk:40, rcap:.75},

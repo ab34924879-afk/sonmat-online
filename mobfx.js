@@ -777,6 +777,32 @@ function dwolfX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m)
   const sc=K2.mat('dwscar',0x6a5a52,{roughness:.6});for(const[x,z,r]of[[.12,.1,.5],[-.12,-.05,-.4]])K2.slab(T,sc,.006*s,.12*s,.006*s,x*s,.05*s,z*s,0,0,r)}
 for(const[k,f]of Object.entries({orc:orcX,orca:orcaX,orcw:orcwX,orcs:orcsX,orcl:orclX,dwarf:dwarfX,vspider:vspiderX,dwolf:dwolfX})){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);if(f0&&k[0]==='o')f0(H,TH,TX,K2);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
 
+/* ---------- frost realism pass: natural winter hides (white-grey fur, blue-grey skin, rimed steel) and settled snow on top surfaces ---------- */
+const iceLike=m=>m.transparent&&m.opacity<.95||m.emissive&&lumOf(m.emissive)>.04||isGlow(m);
+function natTone(H,tgt,k,f){const TH=window.THREE,T=new TH.Color(tgt),Lt=lumOf(T)||.3;recol(H,(m,o)=>{if(iceLike(m)||(f&&!f(m,o)))return null;const L=lumOf(m.color);
+  return n=>{const c=T.clone().multiplyScalar(Math.max(f&&f.lo||.35,Math.min(1.5,(L+.02)/(Lt+.02))));n.color.lerp(c,k);n.roughness=Math.max(n.roughness,.7);n.metalness=Math.min(n.metalness,.55)}})}
+/* settled snow: flattened matte white lumps found by casting down onto the part (so they sit on fur, pauldrons, brows) */
+function snowOn(K2,p,pts,r){const sn=K2.mat('snow',0xdfe3e5,{roughness:1}),sn2=K2.mat('snow2',0xc2cacf,{roughness:1});
+  pts.forEach(([x,z,s=1],i)=>{for(let j=0;j<3;j++){const a=i*1.7+j*2.1,q=r*s*(.75-.15*j),xx=x+Math.cos(a)*r*s*.45*(j>0),zz=z+Math.sin(a)*r*s*.45*(j>0),y=topOf(p,xx,zz,null);if(y==null)continue;ICEL.push(K2.ball(p,(i+j)%3?sn:sn2,q,q*.22,q*.75,xx,y-q*.04,zz))}})}
+function rimeDots(K2,p,n,r,y0,y1,z){const m=K2.mat('rime',0xe4ecf0,{roughness:.9});for(let i=0;i<n;i++){const a=i*2.4,y=y0+(y1-y0)*((i*.37)%1),x=Math.cos(a)*r*3;ICEL.push(K2.ball(p,m,r,r*.7,r*.4,x,y,frontOf(p,x,y,z)+r*.2))}}
+const SNOWX={
+ fwolf(H,K2,s){const g=()=>1;g.lo=.62;natTone(H,0xc4c4be,.85,g);const T=H.trunk;snowOn(K2,T,[[0,.25],[.04,.12],[-.04,0],[0,-.12],[.03,-.24],[-.03,.3,.8]].map(([x,z,q])=>[x*s,z*s,q]),.07*s);if(H.head)snowOn(K2,H.head,[[0,-.02,.7]],.05)},
+ iboar(H,K2,s){natTone(H,0x4a3a2c,.3);snowOn(K2,H.trunk,[[0,.2],[.03,.05],[-.03,-.1],[0,-.25,.8]].map(([x,z,q])=>[x*s,z*s,q]),.07*s)},
+ ispider(H,K2,s){natTone(H,0x6a645e,.6);const ab=H.trunk.children.find(c=>c.isGroup&&c.children.length>20)||H.trunk;snowOn(K2,ab,[[0,-.2],[.05,-.12,.7],[-.05,-.28,.7]].map(([x,z,q])=>[x*s,z*s,q]),.07*s)},
+ yeti(H,K2){natTone(H,0xd6d6d0,.5,(m,o)=>lumOf(m.color)>.12);if(H.head)recol(H,(m,o)=>o.parent===H.head&&lumOf(m.color)<.12&&!iceLike(m)?n=>{n.color.setHex(0x3a3e44)}:null);
+   const fur=K2.mat('yfur',0xd0d0ca,{map:TX0&&TX0.fur,roughness:.98}),T=H.torso;for(let i=0;i<10;i++){const a=(i/9-.5)*2.6;ICEL.push(K2.horn(T,fur,.03,.14+(i%3)*.04,Math.sin(a)*.2,.12+(i%2)*.06,Math.cos(a)*.14,Math.PI,0,Math.sin(a)*.2))}
+   for(const e of[H.elL,H.elR])if(e)for(let i=0;i<3;i++)ICEL.push(K2.horn(e,fur,.025,.1,(i-1)*.03,-.12,.05,Math.PI-.2,0,(i-1)*.2));for(const sh of[H.shL,H.shR])if(sh)snowOn(K2,sh,[[0,0],[.03,.03,.6]],.07);if(H.head)snowOn(K2,H.head,[[0,-.02,.8]],.06)},
+ itroll(H,K2){natTone(H,0x7c868a,.78);for(const sh of[H.shL,H.shR])if(sh)snowOn(K2,sh,[[0,0],[.04,-.03,.6]],.08);snowOn(K2,H.torso,[[0,-.05],[.08,-.06,.7],[-.08,-.04,.7]],.09)},
+ iwwolf(H,K2){const g=()=>1;g.lo=.6;natTone(H,0xb0b0aa,.75,g);for(const sh of[H.shL,H.shR])if(sh)snowOn(K2,sh,[[0,0]],.07);if(H.head)snowOn(K2,H.head,[[0,-.03,.7]],.05)},
+ ighoul(H,K2){natTone(H,0x8a949c,.6);rimeDots(K2,H.torso,6,.012,.2,.45,.12)},
+ iknight(H,K2){recol(H,(m)=>{const c=m.color;if(iceLike(m))return null;if(c.r>c.g*1.6&&c.r>c.b*1.6)return n=>{n.color.setHex(0x3a4452);n.roughness=.9};if(m.metalness>.4)return n=>{n.color.setHex(0x8a929a);n.metalness=.5;n.roughness=.55;n.envMapIntensity=.6};return null});
+   for(const sh of[H.shL,H.shR])if(sh)snowOn(K2,sh,[[0,0],[-.03,.02,.6]],.07);if(H.head)snowOn(K2,H.head,[[0,-.01,.7]],.05);rimeDots(K2,H.torso,5,.012,.22,.42,.14)},
+ iwraith(H,K2){recol(H,(m)=>m.emissiveIntensity>1.2?null:n=>{const L=lumOf(m.color);n.color.lerp(new (window.THREE.Color)(0xb4bec6).multiplyScalar(Math.min(1.3,.6+L)),.75);if(n.emissive){n.emissive.setHex(0x3a4a58);n.emissiveIntensity=Math.min(n.emissiveIntensity,.3)}})},
+ iwitch(H,K2){recol(H,(m)=>{const c=m.color;if(isGlow(m))return null;if(c.b>c.g*1.3&&c.r>c.g*1.1)return n=>{n.color.setHex(0x2c3240);n.roughness=.9;if(n.emissive)n.emissiveIntensity=Math.min(n.emissiveIntensity,.15)};return null})},
+ igargo(H,K2){natTone(H,0x6a6e72,.3);for(const sh of[H.shL,H.shR])if(sh)snowOn(K2,sh,[[0,0]],.07);if(H.head)snowOn(K2,H.head,[[0,-.02,.7]],.05)},
+ iglem(H,K2){recol(H,(m)=>n=>{const L=lumOf(m.color);n.color.lerp(new (window.THREE.Color)(0xa8bcc8).multiplyScalar(Math.min(1.25,.55+L)),.55);if(n.emissive)n.emissiveIntensity*=.35;n.roughness=Math.max(n.roughness,.35)})}};
+for(const k in SNOWX){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{f(H,TH,TX,K2);H.root.updateMatrixWorld(true);const s=(H.o&&H.o.s)||1;ICEL=[];SNOWX[k](H,K2,s);keepBox(H);ICEL=[]}}
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */

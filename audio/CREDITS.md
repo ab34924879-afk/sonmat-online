@@ -13,9 +13,9 @@
 | harbor.mp3 | 바람항 (나루 마을, 선착장) | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
 | ember.mp3 | 잿불 마을 | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |
 | meadow.mp3 | 이끼 들판 | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
-| plains.mp3 | 솔빛 들녘 (북쪽·서쪽·남쪽) | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
+| plains.mp3 | 솔빛 들녘 (북쪽·서쪽·남쪽), 가시덤불 숲 | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
 | field.mp3 | 용기의 평원, 무너진 감시탑 | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
-| thicket.mp3 | 가시덤불 숲 | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
+| thicket.mp3 | (지금은 안 씀) | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
 | forest.mp3 | 거미 숲, 지하던전 입구 | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
 | wolf.mp3 | 늑대 고원, 달빛 늑대인간 언덕, 은빛 달의 제단 | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
 | orc.mp3 | 오크 벌판, 오크 야영지 | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |

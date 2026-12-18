@@ -635,7 +635,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 304</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b304</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 305</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b305</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -7353,16 +7353,16 @@ addMobs('lslime',MT0,10);addMobs('salam',MTk(1),12);addMobs('fspirit',MTk(1),6);
 
 /* ---------- player ---------- */
 const P={nm:'',cls:'squire',shotT:0,tp:2,ret:2,gender:'m',vx:0,vy:0,lean:0,mpot:2,combo:0,cs:0,lastAtk:-9,x:C+1.5,y:C+3.5,fx:1,fy:.5,lv:1,xp:0,gold:0,pot0:30,pot:0,pot2:0,pot3:0,hp:20,mp:10,atkCd:0,skCd:0,swingT:0,spinT:0,walk:0,moving:false,last:99,dead:false,mv:null,pend:null};
-/* HP/MP per level from Lineage Classic's level-up rolls (l1j CalcStat): knight 17~18 + CON bonus, elf 10~11, wizard 7~8;
+/* HP/MP per level from our level-up roll table: knight 17~18 + CON bonus, elf 10~11, wizard 7~8;
    MP from WIS: knight about 1, elf about 4.5, wizard about 8 a level */
 const CLS={squire:{t:'견습 기사',hp:0,mp:0,gh:14,gm:2,def:0,crit:.12,sk:'일격필살'},knight:{t:'기사',hp:0,mp:0,gh:19,gm:1,def:2,crit:.12,sk:'일격필살'},
   elf:{t:'요정',hp:0,mp:0,gh:11,gm:4.5,def:0,crit:.2,sk:'연속 사격'},mage:{t:'마법사',hp:0,mp:0,gh:7.5,gm:8,def:0,crit:.12,sk:'화염구'}};
 const CL=()=>CLS[P.cls]||CLS.squire;
-/* natural recovery, after Lineage Classic (l1j-en classic HpRegeneration / MpRegeneration).
+/* natural recovery, on a fixed tick.
    Each second adds 4 points standing still, 2 walking, 1 fighting. HP ticks when the points reach 4 x the level's interval
    (Lv1 30 s ... Lv9 9 s, Lv10+ 3 s, a knight from Lv30 2 s): + CON-10, + a random 1..(CON-12) from Lv12 with CON 14+.
    MP ticks at 64 points (16 s standing): 1 (WIS 15-16: 2, WIS 17+: 3) + max(12, WIS-12).
-   Each class carries the CON / WIS a Lineage player of that class usually has; inside a town counts as an inn (+5 HP, +5 MP a tick) */
+   Each class carries the CON / WIS a classic-style player of that class usually has; inside a town counts as an inn (+5 HP, +5 MP a tick) */
 const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,20,16,14,12,11,10,9,3,2];
 function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,inTown=town(P.x,P.y),fight=time-(P.lastAtk||-9)<1.2||P.last<1.2;
   const pt=(fight?1:P.moving?2:4)*dt;P.rgH=(P.rgH||0)+pt;P.rgM=(P.rgM||0)+pt;
@@ -7371,11 +7371,11 @@ function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,
     const v=(Math.floor(R()*mb)+1+Math.max(1,con-10)+(inTown?5:0))*(1+gearSum('hpr')/100);P.hp=Math.min(maxHp(),P.hp+Math.round(v))}
   if(P.rgM>=64){P.rgM-=64;if(P.rgM>64)P.rgM=0;const v=((wis>=17?3:wis>=15?2:1)+Math.max(12,wis-12)+(inTown?5:0))*(1+gearSum('mpr')/100);P.mp=Math.min(maxMp(),P.mp+Math.round(v))}
   P.hp=Math.min(maxHp(),P.hp+gearSum('hpf')*dt);P.mp=Math.min(maxMp(),P.mp+gearSum('mpf')*dt)}
-/* levels 1~5 grow the same for everyone (start HP 16, MP 2, like a Lineage knight); after the class change each level adds the class's own HP/MP */
+/* levels 1~5 grow the same for everyone (start HP 16, MP 2, like a classic-style knight); after the class change each level adds the class's own HP/MP */
 const preLv=()=>Math.min(P.lv,5)-1,postLv=()=>Math.max(0,P.lv-5);
 const maxHp=()=>Math.floor(20+14*preLv()+CL().gh*postLv())+CL().hp+gearSum('hp'),maxMp=()=>Math.floor(10+2*preLv()+CL().gm*postLv())+CL().mp+gearSum('mp'),defP=()=>Math.floor((P.lv-1)*1.2)+Math.floor(P.lv/5)+CL().def+gearSum('def');
 /* attack: base 0.5 per level + weapon damage roll + enhancement (+1 per step) + gloves/rings */
-/* level bonus per class, after Lineage's stat growth: a knight's STR adds the most to each blow, an elf's DEX a little less, a mage's INT/SP least on the plain bolt */
+/* level bonus per class, after the classic stat growth: a knight's STR adds the most to each blow, an elf's DEX a little less, a mage's INT/SP least on the plain bolt */
 const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',wDice=()=>wpn()?.dmg||[1,1];
 const atkBonus=()=>baseAtk()+enhK(INV.eq.w)+gearSum('atk')+(P.cls=='elf'&&P.buffs&&P.buffs.some(b=>b.kind=='edge'&&b.t>0)?5:0);
 const atkRange=()=>{const[a,b]=wDice(),k=atkBonus();return[Math.round(a+k),Math.round(b+k)]};
@@ -7704,7 +7704,7 @@ function doAttack(){
   if(target&&!target.dead&&dist(P,target)>rangeP()&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
   const rg=rangeP(),kind=wKind();P.atkCd=atkCdP();
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
-  /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in Lineage; spells are cast with the skill key */
+  /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
   if(kind!='bow'){P.swingT=swDur();if(time-P.lastAtk>1.2)P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%3;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */const lag=Math.round(P.swingT*impU(P.cs)*1000);setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1)},lag)}return}
   P.shotT=.32;if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
@@ -7736,7 +7736,7 @@ function doSpin(free){
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     if(mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
     P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
-  /* knights carry little MP in Lineage (about 1 a level), so the beginner strike costs only 3 */
+  /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
   if(P.mp<3){float(P.x,P.y,'MP 부족','#7fb6ff');return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
@@ -7746,7 +7746,7 @@ function doSpin(free){
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})},180);
 }
-/* health potions in three grades, on Lineage's scale: 하급 12~18, 중급 40~50, 고급 70~80 */
+/* health potions in three grades, on the classic scale: 하급 12~18, 중급 40~50, 고급 70~80 */
 const POTG={0:['pot0',10,15,'최하급'],1:['pot',12,18,'하급'],2:['pot2',40,50,'중급'],3:['pot3',70,80,'고급']};
 function drink(g=1){
   if(!started||P.dead)return;if(g==1&&!(P.pot>0)&&P.pot0>0)g=0;const[f,lo,hi,nm]=POTG[g]||POTG[1];
@@ -7760,7 +7760,7 @@ function drinkMp(){
   if(P.mp>=maxMp()){float(P.x,P.y,'MP 가득','#bdf');return}
   P.mpot--;SND.play('potion');const v=30+Math.floor(R()*21);P.mp=Math.min(maxMp(),P.mp+v);save()
 }
-/* spells roll their own dice (Lineage values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
+/* spells roll their own dice (classic values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
    plus spell power: a quarter of the level, the staff's SP and gear attack */
 const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+gearSum('atk');
 function hit(m,mult,sp){if(P.voy)return;if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}
@@ -7999,9 +7999,9 @@ function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*dt,ox=m.x,oy=m.y;
     if(m.stuck>.6&&!m.slide){const a0=Math.atan2(ey,ex);for(const da of[1.2,-1.2,.6,-.6,1.9,-1.9,2.6,-2.6]){const dx=Math.cos(a0+da),dy=Math.sin(a0+da);if(free(m.x+dx*.4,m.y+dy*.4,.3,true)){m.slide={dx,dy,t:.45};break}}}
     if(m.stuck>2.2)unstick(m)}else m.stuck=Math.max(0,(m.stuck||0)-dt*2);
   return false}
-/* monster blows after Lineage's formula: random(0..lv-1) + STR/2 + 1, STR from the classic level median (bosses about twice as strong),
-   each type keeping its own weight through its old atk. Heroes carry Lineage's own HP, so no extra scaling.
-   Armour then blocks a random 0..AC/2 (knight), 0..AC/3 (elf) or 0..AC/5 (mage), as in Lineage. */
+/* monster blows after the classic formula: random(0..lv-1) + STR/2 + 1, STR from the classic level median (bosses about twice as strong),
+   each type keeping its own weight through its old atk. Heroes carry the classic own HP, so no extra scaling.
+   Armour then blocks a random 0..AC/2 (knight), 0..AC/3 (elf) or 0..AC/5 (mage), as in classic MMORPGs. */
 const MHX=1,acCut=()=>({elf:1/3,mage:.2})[P.cls]||.5;
 function mobBlow(m,k){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
   const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX,cut=Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
@@ -8351,7 +8351,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 const ZKEY='ashen-frontier-zoom';let UZ=1;try{UZ=Math.max(.8,Math.min(1.6,+localStorage.getItem(ZKEY)||1))}catch(e){}
-/* one camera rule for PC and phone, set from Lineage Classic's PC screen: the field above the bottom bar always shows the same
+/* one camera rule for PC and phone, set from the classic PC screen: the field above the bottom bar always shows the same
    350 world px of height (a hero about 12% of it, roughly 12 tiles across), so a phone shows the PC picture scaled down, not a closer crop.
    Very narrow screens keep at least 560 px of width. PC players can still nudge it with Ctrl + wheel. */
 const VIEWH=350,VIEWW=560;let ZM=1;function calcZoom(){const pc=!document.body.classList.contains('touch');const fh=Math.max(140,H-(typeof dockPx=='number'?dockPx:0));const auto=Math.max(.55,Math.min(3.2,Math.min(fh/VIEWH,W/VIEWW)));ZM=auto*(pc?UZ:MZ)}
@@ -8419,7 +8419,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 304`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 305`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -12455,7 +12455,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 304 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 305 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

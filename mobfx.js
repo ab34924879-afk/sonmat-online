@@ -463,7 +463,7 @@ function tufts(K2,H,fur){for(const e of[H.elL,H.elR,H.shL,H.shR])if(e)for(let k=
 function isLeg(H,o){return!!(H.legs&&H.legs.some(L=>[L.th,L.kn,L.a].includes(o.parent)))}
 function fwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.setHex(isLeg(H,o)?0x284878:0x98c4f0);n.roughness=.85}));
   const s=H.o.s||1;backShards(C,H.trunk,s);for(let k=0;k<5;k++)C.cr(H.head,(k-2)*.025*s,-.08*s,.12*s,.01*s,.05*s,0,0)}
-function iboar(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.setHex(isLeg(H,o)||L<.3?0x223e6c:0x9cc8f2);n.roughness=.85}));
+function iboar(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.12?0x1e3458:L<.3?0x5a88c0:0xa8d0f4);n.roughness=.85}));
   const s=H.o.s||1;backShards(C,H.trunk,s,9,1.3);for(const x of[-1,1])C.cr(H.head,x*.06*s,-.01*s,.17*s,.02*s,.11*s,-1.1,x*.45);for(const x of[-1,1])C.eye(H.head,x*.05*s,.05*s,.12*s,.012*s)}
 function yeti(H,TH,TX,K2){const C=ICEK(K2,TH);
   /* the ogre's topknot and hair go: a yeti's crown is a rounded fur cap */
@@ -589,6 +589,37 @@ function sboss(H,TH,TX,K2){const am=K2.mat('amber',0xe89a2a,{roughness:.1,metaln
   for(const e of[H.elL,H.elR])if(e)for(let k=0;k<2;k++){const b=K2.add(e,new TH.TorusGeometry(.1,.018,5,14),I,0,-.08-k*.12,0);b.rotation.x=Math.PI/2}
   for(const h of[H.handL,H.handR])if(h)for(let k=0;k<4;k++)cr(h,(k-1.5)*.05,-.04,.1,.025,.07,1.2,(k-1.5)*.3)}
 MODELS.sboss=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];sboss(H,TH,TX,K2);keepBox(H);ICEL=[]};
+
+/* ---------- 가시멧돼지 remodel: a real wild-boar build (our own design) — heavy high shoulders falling to narrow hips, long wedge snout with a disc nose,
+   upturned tusks, a black bristle mane down the spine with pale thorn-spikes growing through it, slim legs and a tufted tail ---------- */
+function boarX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1,T=H.trunk;
+  /* keep the old shapes for the fit box (so the on-screen size is unchanged) but stop drawing them */
+  for(const c of T.children)if(c.isMesh)c.visible=false;H.head.traverse(c=>{if(c.isMesh)c.visible=false});
+  const fur=K2.mat('bfur',0x76624c,{map:TX.fur,roughness:.92}),dk=K2.mat('bdk',0x4a3a2c,{map:TX.fur,roughness:.95}),mane=K2.mat('bmane',0x261c14,{map:TX.fur,roughness:.95}),
+    snt=K2.mat('bsnt',0x7a6250,{map:TX.fur,roughness:.85}),nose=K2.mat('bnose',0x4a2e2a,{roughness:.55}),ivory=K2.mat('btusk',0xece0c4,{map:TX.bone,roughness:.4}),
+    thorn=K2.mat('bthorn',0xcab894,{map:TX.bone,roughness:.5}),eye=K2.glow(0xff5a20);
+  const B=(m,rx,ry,rz,x,y,z)=>K2.ball(T,m,rx*s,ry*s,rz*s,x*s,y*s,z*s);
+  /* body: shoulders and hump up front, a deep barrel, small hindquarters lower down */
+  B(fur,.17,.18,.2,0,.04,.16);B(fur,.13,.13,.19,0,.16,.11);B(fur,.165,.155,.25,0,.0,-.04);B(fur,.14,.135,.14,0,-.02,-.24);B(dk,.13,.06,.2,0,-.11,.02);
+  B(fur,.12,.14,.12,0,-.01,.3);B(fur,.1,.12,.1,0,-.03,.38);/* thick neck into the head */
+  /* bristle mane from neck to mid-back, longest over the shoulders, with pale thorn spikes breaking through */
+  for(let k=0;k<13;k++){const t=k/12,z=(.34-t*.56)*s,y=(.22+.06*Math.sin(Math.min(1,t*1.6)*Math.PI)-t*.1)*s,l=(.09+.08*Math.sin(Math.min(1,t*1.3)*Math.PI))*s;
+    for(const x of[-1,-.5,0,.5,1]){const o=K2.horn(T,mane,.011*s,l*(1-Math.abs(x)*.3),x*.03*s,y-Math.abs(x)*.012*s,z,-.75,0,x*.6);ICEL.push(o)}}
+  for(let k=0;k<9;k++){const t=k/8,z=(.26-t*.46)*s,y=(.24-t*.07+.03*Math.sin(t*3.1))*s;for(const x of(k%2?[-1,1]:[0])){const o=K2.horn(T,thorn,.016*s,(.16+.07*Math.sin(t*3.1))*s,x*.06*s,y,z,-.55,0,x*.55);ICEL.push(o)}}
+  /* head: a wedge skull tipping down, long snout, disc nose, small eyes, pricked ears, curling tusks */
+  const G=new TH.Group();G.rotation.x=.3;G.position.z=.04*s;H.head.add(G);const P=(m,rx,ry,rz,x,y,z)=>K2.ball(G,m,rx*s,ry*s,rz*s,x*s,y*s,z*s);
+  P(fur,.1,.115,.13,0,.03,.0);P(fur,.09,.05,.1,0,.1,-.02);P(snt,.07,.075,.15,0,-.03,.15);P(snt,.055,.05,.1,0,-.06,.24);P(dk,.06,.035,.09,0,-.09,.14);
+  K2.add(G,new TH.CylinderGeometry(.045*s,.05*s,.025*s,LOW?10:18),nose,0,-.055*s,.33*s).rotation.x=Math.PI/2;for(const x of[-1,1])P(K2.mat('bnost',0x120a08,{roughness:.6}),.009,.012,.006,x*.017,-.055,.343);
+  for(const x of[-1,1]){P(K2.mat('beyeb',0x120c08,{roughness:.5}),.018,.014,.012,x*.07,.06,.1);P(eye,.01,.008,.006,x*.072,.06,.11);
+    const e=K2.horn(G,dk,.03*s,.09*s,x*.075*s,.13*s,-.03*s,-.5,0,-x*.5);ICEL.push(e);
+    const t=K2.horn(G,ivory,.022*s,.17*s,x*.055*s,-.07*s,.23*s,-.35,0,-x*.6);ICEL.push(t);const t2=K2.horn(G,ivory,.01*s,.06*s,x*.045*s,-.07*s,.2*s,-.9,0,-x*.3);ICEL.push(t2)}
+  /* slim legs: a muscled upper leg, a thin shank and a cloven hoof (the old leg shapes stay for the fit box only) */
+  const lh=(H.o&&H.o.lh)||.32,hoof=K2.mat('bhoof',0x0e0a08,{roughness:.4});for(const L of H.legs||[]){for(const q of[L.th,L.kn])for(const c of q.children)if(c.isMesh)c.visible=false;
+    const fr=L.th.position.z>0;K2.ball(L.th,fur,.06*s,.1*s,.075*s,0,-.02*s,0);K2.rod(L.th,dk,.026*s,.036*s,lh*.55,0,-.04*s,0);K2.rod(L.kn,dk,.018*s,.024*s,lh*.48,0,0,0);
+    for(const x of[-1,1])K2.ball(L.kn,hoof,.016*s,.022*s,.03*s,x*.012*s,-lh*.5,.008*s);K2.ball(L.kn,dk,.022*s,.02*s,.022*s,0,-lh*.42,0)}
+  /* tail: thin with a dark tuft */
+  if(H.tail){H.tail.traverse(c=>{if(c.isMesh)c.visible=false});const r=K2.rod(H.tail,dk,.008*s,.012*s,.14*s,0,.02*s,-.02*s,-2.3);K2.ball(r,mane,.025*s,.04*s,.025*s,0,-.14*s,0)}}
+MODELS.boar=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];boarX(H,TH,TX,K2);keepBox(H);ICEL=[]};
 
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];

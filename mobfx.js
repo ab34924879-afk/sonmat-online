@@ -528,46 +528,46 @@ function AKIT(K2,TH,TX){const vg=K2.glow(0x8a5cff),B=K2.mat('abone',0xcfc2a8,{ma
   return{vg,B,I,rim,sp,eye:(p,x,y,z,r=.014)=>K2.ball(p,vg,r,r*.7,r*.6,x,y,z),
     /* a ridge of bone spurs down the back */spine:(T,n,y0,y1,z,len=.1,r=.02)=>{for(let k=0;k<n;k++){const t=k/(n-1||1),y=y1+(y0-y1)*t;sp(T,B,r,len*(1-.3*Math.abs(t-.4)),0,y,backOf(T,0,y,z)+.01,-1.25,0,0)}},
     /* rune scars: small violet glows laid on a surface */runes:(p,pts,r=.012)=>{for(const[x,y,z]of pts)K2.ball(p,vg,r,r*1.6,r*.4,x,y,Math.max(z,frontOf(p,x,y,z)+r*.2))},
-    /* curled horns on a head */horns:(p,x,y,z,r,h,out=1)=>{for(const sx of[-1,1])sp(p,B,r,h,sx*x,y,z,-.35,0,-sx*.75*out)},
+    /* curled horns on a head */horns:(p,x,y,z,r,h,out=1)=>{for(const sx of[-1,1])sp(p,B,r,h,sx*x,y,z,-.12,0,-sx*.6*out)},
     shackle:(h)=>{const c=K2.add(h,new TH.TorusGeometry(.07,.02,6,14),I,0,-.18,0);c.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const l=K2.add(h,new TH.TorusGeometry(.028,.008,5,10),I,.05,-.22-k*.045,.03);l.rotation.y=k%2?Math.PI/2:0}},
     orbs:(p,n,r,y,s=.03)=>{for(let k=0;k<n;k++){const a=k*6.283/n;K2.ball(p,vg,s,s,s,Math.cos(a)*r,y+(k%2)*.12,Math.sin(a)*r)}}}}
-function zombie2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.lerp(new (window.THREE.Color)(0x4a3866),.55).multiplyScalar(L<.25?.85:1)}));
+function zombie2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.lerp(new (window.THREE.Color)(0x5a3c86),.6).multiplyScalar(L<.25?.8:1)}));A.horns(H.head,.07,.17,-.02,.04,.26,.9);
   /* bone spurs burst from spine and shoulders, a violet soul-light burns through the split ribs, shackles on both wrists */
   A.spine(T,5,.12,.46,-.13,.2,.034);for(const sh of[H.shL,H.shR])if(sh){A.sp(sh,A.B,.03,.2,0,.08,-.02,-.3,0,0);A.sp(sh,A.B,.022,.13,.04,.05,-.04,-.6,0,-.6)}
-  for(const[x,y]of[[.05,.34],[-.05,.3],[.02,.24],[-.03,.4]])K2.ball(T,A.vg,.028,.02,.01,x,y,frontOf(T,x,y,.15)+.003);for(const x of[-1,1])A.eye(H.head,x*.038,.12,.11,.02);for(const e of[H.elL,H.elR])if(e)A.shackle(e)}
-function ghoul2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{n.color.lerp(new (window.THREE.Color)(0x2e2840),.4)}));
-  recol(H,(m,o)=>isGlow(m)?null:(n=>{n.color.lerp(new (window.THREE.Color)(0x4a3866),.35)}));A.spine(T,7,.05,.5,-.15,.22,.03);for(const x of[-1,1])A.eye(H.head,x*.036,.11,.11,.02);
-  for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)A.sp(h,A.vg,.012,.18,(k-1)*.03,-.1,.03,Math.PI-.3,0,(k-1)*.25);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,A.B,.08,.05,.08,0,.06,0);A.runes(T,[[.05,.3,.14],[-.06,.25,.15]])}
-function skel2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso,p=H.head;
+  for(const[x,y]of[[.05,.34],[-.05,.3],[.02,.24],[-.03,.4]])K2.ball(T,A.vg,.045,.03,.012,x,y,frontOf(T,x,y,.15)+.003);for(const x of[-1,1])A.eye(H.head,x*.038,.12,.11,.028);for(const e of[H.elL,H.elR])if(e)A.shackle(e)}
+function ghoul2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{n.color.lerp(new (window.THREE.Color)(0x4a3070),.6)}));A.horns(H.head,.06,.16,-.03,.04,.28,1.1);
+  for(const[x,y]of[[.04,.32],[-.05,.26],[0,.2]])K2.ball(T,A.vg,.04,.028,.012,x,y,frontOf(T,x,y,.14)+.003);A.spine(T,7,.05,.5,-.15,.22,.03);for(const x of[-1,1])A.eye(H.head,x*.036,.11,.11,.028);
+  for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)A.sp(h,A.vg,.016,.24,(k-1)*.03,-.1,.03,Math.PI-.3,0,(k-1)*.25);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,A.B,.08,.05,.08,0,.06,0);A.runes(T,[[.05,.3,.14],[-.06,.25,.15]])}
+function skel2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso,p=H.head;recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.lerp(new (window.THREE.Color)(0x8a70b0),.5)}));
   /* black iron breastplate with a violet sigil, horned half-helm, round spiked shield, tattered cape */
-  K2.ball(T,A.I,.17,.16,.13,0,.32,.02);K2.ball(T,A.rim,.175,.03,.135,0,.2,.02);A.runes(T,[[0,.34,.15],[0,.28,.152]],.016);
-  K2.ball(p,A.I,.13,.09,.13,0,.15,-.01);A.horns(p,.09,.18,-.02,.022,.14,.8);
+  K2.ball(T,A.I,.17,.16,.13,0,.32,.02);K2.ball(T,A.rim,.175,.03,.135,0,.2,.02);A.runes(T,[[0,.36,.15],[0,.29,.152],[.06,.32,.14],[-.06,.32,.14]],.026);
+  K2.ball(p,A.I,.13,.09,.13,0,.15,-.01);A.horns(p,.09,.18,-.02,.04,.26,.9);
   for(const sh of[H.shL,H.shR])if(sh){K2.ball(sh,A.I,.09,.06,.09,0,.04,0);A.sp(sh,A.rim,.016,.09,0,.09,0,0,0,0)}
   if(H.handL){const g=new TH.Group();g.position.set(-.06,-.06,.08);g.rotation.set(0,-.4,Math.PI/2);H.handL.add(g);const d=K2.add(g,new TH.CylinderGeometry(.16,.16,.03,LOW?10:18),A.I,0,0,0);
     K2.add(g,new TH.TorusGeometry(.16,.015,6,20),A.rim,0,0,0).rotation.x=Math.PI/2;A.sp(g,A.rim,.025,.08,0,.03,0,0,0,0);A.runes(g,[[0,.02,.09],[.08,.02,-.04],[-.08,.02,-.04]],.01)}
-  strips(K2,T,K2.mat('acape',0x1c1224,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.48,-.15,.36,.6,.4,7);for(const x of[-1,1])A.eye(p,x*.035,.12,.1,.018)}
+  strips(K2,T,K2.mat('acape',0x1c1224,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.48,-.15,.36,.6,.4,7);for(const x of[-1,1])A.eye(p,x*.035,.12,.1,.028)}
 function skull2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),p=H.head;recol(H,(m,o)=>isGlow(m)?(n=>{n.emissive.setHex(0xa040ff)}):(n=>{n.color.lerp(new (window.THREE.Color)(0x4a3a2a),.3)}));
   /* hellfire: ram horns, a crown of violet flame tongues, jaw spurs */
-  A.horns(p,.08,.14,-.03,.02,.12);for(let k=0;k<7;k++){const a=(k-3)*.42;const o=K2.horn(p,K2.glow(0xc060ff),.016,.06+(3-Math.abs(k-3))*.02,Math.sin(a)*.08,.2,Math.cos(a)*.07-.03,-.2,0,-a*.5);ICEL.push(o)}
+  A.horns(p,.08,.14,-.03,.035,.22,1.1);for(let k=0;k<7;k++){const a=(k-3)*.42;const o=K2.horn(p,K2.glow(0xc060ff),.016,.06+(3-Math.abs(k-3))*.02,Math.sin(a)*.08,.2,Math.cos(a)*.07-.03,-.2,0,-a*.5);ICEL.push(o)}
   for(const x of[-1,1])A.sp(p,A.B,.008,.04,x*.05,.0,.09,Math.PI-.4,0,x*.3)}
 function wraith2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),p=H.head;recol(H,(m,o)=>isGlow(m)?null:(n=>{if(m.map!==TX.bone){n.color.setHex(0x3a2456);if(n.emissive){n.emissive.setHex(0x4a1a80);n.emissiveIntensity=.4}}}));
   /* broken bone crown, chains wound round the body, long violet talons */
   for(let k=0;k<5;k++){const a=(k-2)*.4;const x=Math.sin(a)*.1,z=Math.cos(a)*.08-.02;A.sp(p,A.B,.026,.14+(2-Math.abs(k-2))*.07,x,topOf(p,x,z,.22)-.04,z,-.25,0,-a*.7)}
   const T=H.torso;for(let k=0;k<10;k++){const a=k*.75;const l=K2.add(T,new TH.TorusGeometry(.03,.009,5,10),A.I,Math.cos(a)*.2,.1-k*.035,Math.sin(a)*.16);l.rotation.set(k%2?Math.PI/2:0,a,0)}
-  strips(K2,H.hips,K2.mat('wrag2',0x2a1a3a,{map:TX.rag,transparent:true,opacity:.8,side:TH.DoubleSide,roughness:.9,emissive:0x2a0a50,emissiveIntensity:.4}),8,-.82,0,.5,.25,.5,9);A.orbs(T,3,.36,.1,.025)}
+  strips(K2,H.hips,K2.mat('wrag2',0x5a2a90,{map:TX.rag,transparent:true,opacity:.85,side:TH.DoubleSide,roughness:.9,emissive:0x6a20c0,emissiveIntensity:.8}),8,-.82,0,.5,.25,.5,9);A.orbs(T,4,.36,.1,.04);for(const x of[-1,1])K2.ball(p,A.vg,.03,.02,.015,x*.04,.11,frontOf(p,x*.04,.11,.1)+.01)}
 function banshee2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),p=H.head,T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{const hair=m.map===TX.fur;n.color.setHex(hair?0x1a1222:o.parent===p?0xb8b0c8:0x3a2452);if(!hair&&o.parent!==p&&n.emissive){n.emissive.setHex(0x3a0a6a);n.emissiveIntensity=.4}}));
   /* queen of the dead: tall bone crown with violet gems, high spiked collar, a halo of soul lights */
   for(let k=0;k<7;k++){const a=(k-3)*.34;const x=Math.sin(a)*.09,z=Math.cos(a)*.08-.02;A.sp(p,A.B,.022,.12+(3-Math.abs(k-3))*.06,x,topOf(p,x,z,.22)-.03,z,-.15,0,-a*.55)}for(const x of[-1,0,1])K2.ball(p,A.vg,.012,.012,.012,x*.05,.25,.07);
   for(let k=0;k<8;k++){const a=(k/7-.5)*3.6;A.sp(T,A.I,.014,.1+(k%2)*.04,Math.sin(a)*.15,.5,Math.cos(a)*.1-.05,-.4,0,Math.sin(a)*.6)}
-  A.orbs(T,5,.42,.15,.03);for(const x of[-1,1])A.eye(p,x*.035,.12,.1,.012)}
+  A.orbs(T,6,.42,.15,.045);for(const x of[-1,1])A.eye(p,x*.035,.12,.1,.022)}
 function dknight2(H,TH,TX,K2,lord){const A=AKIT(K2,TH,TX),p=H.head,T=H.torso;
   recol(H,(m,o)=>isGlow(m)?null:(n=>{if(n.metalness>.4){n.color.setHex(lord?0x4a3264:0x3e3056);n.metalness=.65;n.roughness=.3}}));
   /* spiked pauldrons and violet rune seams; the lord adds great curled horns, a spiked crown, a long cape and a soul-fire blade */
   for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<(lord?4:3);k++)A.sp(sh,A.rim,.03,.17+(k%2)*.07,(k-1)*.05,.12,-.02,-.2,0,(k-1)*.4);K2.ball(p,A.vg,.055,.008,.008,0,.13,frontOf(p,0,.13,.12)+.004);if(H.wpn)for(let k=0;k<5;k++)K2.ball(H.wpn,A.vg,.01,.05,.006,0,.2+k*.12,0);
-  A.runes(T,[[0,.38,.16],[.06,.3,.16],[-.06,.3,.16],[0,.22,.165]],.013);
+  A.runes(T,[[0,.38,.16],[.06,.3,.16],[-.06,.3,.16],[0,.22,.165]],.024);if(!lord)A.horns(p,.1,.2,-.02,.035,.22,.8);
   strips(K2,T,K2.mat('dcape'+(lord?1:0),lord?0x3a0c4a:0x1a1424,{map:TX.rag,roughness:.85,side:TH.DoubleSide,emissive:lord?0x1a0430:0,emissiveIntensity:.4}),lord?9:6,.5,-.17,.42,lord?1.05:.7,.44,11);
-  if(lord){A.horns(p,.1,.2,-.02,.05,.4);for(let k=0;k<5;k++){const a=(k-2)*.35;A.sp(p,A.vg,.014,.07+(2-Math.abs(k-2))*.03,Math.sin(a)*.11,.25,Math.cos(a)*.1-.02,-.15,0,-a*.6)}
-    A.orbs(T,4,.45,.2,.03);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,A.B,.04,.045,.04,0,.08,.06)}}
+  if(lord){A.horns(p,.1,.2,-.02,.065,.5,1.1);for(let k=0;k<5;k++){const a=(k-2)*.35;A.sp(p,A.vg,.014,.07+(2-Math.abs(k-2))*.03,Math.sin(a)*.11,.25,Math.cos(a)*.1-.02,-.15,0,-a*.6)}
+    A.orbs(T,5,.45,.2,.045);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,A.B,.04,.045,.04,0,.08,.06)}}
 const ABYB={zombie2:'zombie',ghoul2:'ghoul',skel2:'skel',skull2:'skull',wraith2:'wraith',banshee2:'banshee',dknight2:'dknight',dlord:'dknight'};
 const ABYF={zombie2,ghoul2,skel2,skull2,wraith2,banshee2,dknight2:(H,TH,TX,K2)=>dknight2(H,TH,TX,K2,0),dlord:(H,TH,TX,K2)=>dknight2(H,TH,TX,K2,1)};
 for(const k in ABYF)MODELS[k]=(H,TH,TX,K2)=>{const b=MODELS[ABYB[k]];if(b)b(H,TH,TX,K2);H.root.updateMatrixWorld(true);const b0=new TH.Box3().setFromObject(H.root);ICEL=[];ABYF[k](H,TH,TX,K2);keepBox(H,b0);ICEL=[]};
@@ -593,7 +593,7 @@ MODELS.sboss=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];sboss(H,TH,TX
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */
-const ownGrade=k=>!!(k&&ICEF[k.slice(4)]);
+const ownGrade=k=>!!(k&&(ICEF[k.slice(4)]||ABYF[k.slice(4)]));
 function coldGrade(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,
     f=v=>{v=v+(v-L)*.04;v=((v/255-.5)*1.12+.5)*255*.92;return v<0?0:v>255?255:v};D[i]=f(r)*.96;D[i+1]=f(gg);D[i+2]=Math.min(255,f(b)*1.04)}g.putImageData(id,0,0)}
 function post(g,w,h,k){const cold=ownGrade(k);if(cold)coldGrade(g,w,h);if(LOW)return postLite(g,w,h,cold);const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);

@@ -7742,7 +7742,7 @@ const atkTxt=()=>{const[a,b]=atkRange();return `${a}~${b}`};
 /* every weapon attacks faster from +9: 2% at +9, then +1% a level (+10: 3%, +15: 8%) */
 const aspdUp=e=>e>=9?e-7:0;
 /* BAL_RANGE (tiles): bow reach and spell reach, tuned so both reach well across the phone screen (about 3/4 of the way to its edge) */
-const BAL_RANGE={bow:6.4,spell:7.6,sight:1.2,melee:1.35};
+const BAL_RANGE=BAL.range;
 const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;const rangeP=()=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):BAL_RANGE.melee},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
   atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w);return(k=='bow'?.96:k=='staff'?.88:it&&it.dagger?.84:it&&it.hands==2?1.0:.88)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
@@ -8428,7 +8428,7 @@ function mobBlow(m,k,mag){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max
   const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX,cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
 /* 마법방어력 (MR): magic damage is cut by MR/(MR+60) (at most 60%), and a debuff spell is shrugged off with chance MR/(MR+40) (at most 75%).
    Armour (AC) does not stop magic. Poison is not magic: only an antidote helps. */
-const BAL_MR={cls:{knight:0,elf:4,mage:8,squire:0},perLv:.2,k:60,cap:.6,rk:40,rcap:.75};
+const BAL_MR=BAL.mr;
 const mrP=()=>Math.round((BAL_MR.cls[P.cls]||0)+P.lv*BAL_MR.perLv+gearSum('mr'));
 const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrResist=v=>Math.min(BAL_MR.rcap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.rk));
 /* monster MR: bosses and spell casters carry it, brutes have none */

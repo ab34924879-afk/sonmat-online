@@ -12,14 +12,15 @@
 | town.mp3 | 솔빛 마을 | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season |
 | harbor.mp3 | 바람항 (나루 마을, 선착장) | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
 | ember.mp3 | 잿불 마을 | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |
-| meadow.mp3 | 이끼 들판 | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
-| plains.mp3 | 솔빛 들녘 (북쪽·서쪽·남쪽) | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
-| field.mp3 | 용기의 평원, 무너진 감시탑 | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
-| forest.mp3 | 거미 숲, 가시덤불 숲, 지하던전 입구 | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
-| wolf.mp3 | 늑대 고원, 달빛 늑대인간 언덕, 은빛 달의 제단 | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
-| orc.mp3 | 오크 벌판, 오크 야영지 | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
-| desert.mp3 | 불모의 사막, 오아시스, 잊힌 사막 신전 | Desert calmness and fighting (orchestral) – Negev Desert Loop | Dizzy Crow | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |
-| giant.mp3 | 골렘 공방, 거신의 용광로, 거인족 무덤 | Epic March Loop | Eldritch Grim | https://opengameart.org/content/epic-march-loop |
+| meadow.mp3 | (지금은 안 씀) | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
+| plains.mp3 | 초보 사냥터: 이끼 들판, 솔빛 들녘, 가시덤불 숲, 용기의 평원, 무너진 감시탑 | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
+| field.mp3 | (지금은 안 씀) | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
+| thicket.mp3 | (지금은 안 씀) | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
+| forest.mp3 | (지금은 안 씀) | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
+| wolf.mp3 | (지금은 안 씀) | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
+| orc.mp3 | 거친 사냥터: 거미 숲, 지하던전 입구, 늑대 지역, 오크 지역 (얼음 지역 곡이 없을 때도) | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
+| desert.mp3 | 먼 땅: 사막, 오아시스, 신전, 골렘 공방, 용광로, 거인족 무덤 | Desert calmness and fighting (orchestral) – Negev Desert Loop | Dizzy Crow | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |
+| giant.mp3 | (지금은 안 씀) | Epic March Loop | Eldritch Grim | https://opengameart.org/content/epic-march-loop |
 | volcano.mp3 | 화염의 섬, 불타는 분화구 | The Fire Dragon (loop v2) | Umplix | https://opengameart.org/content/the-fire-dragon |
 | sea.mp3 | 잿빛 바다 (항해 중) | Pirate's Orchestra | Dizzy Crow | https://opengameart.org/content/pirates-orchestra-208 |
 | dungeon.mp3 | 어둠의 지하던전, 용기의 탑 층 안 | Great Labyrinth (Orchestral dungeon music) | MintoDog | https://opengameart.org/content/great-labyrinthorchestral-dungeon-music |

@@ -1,0 +1,289 @@
+/* FIELDFX — field quality pass for 손맛 온라인 (all art procedural, made for this game; photo ground uses the game's own CC0 tex/ files)
+   1) ground(g,E)  : called inside buildGround right after the per-tile loop. Repaints natural ground with organic,
+                     noise-warped blends between ground types (no tile stair-steps or per-tile checkerboard), adds worn bare
+                     patches, forest-floor litter, pebbles, twigs and cracks. Paved / water / cave tiles keep their own art and
+                     only get a ragged fringe where natural ground meets them.
+   2) lava(ctx,E)  : called at the top of drawLavaFx. Lava pools as organic molten pools: flowing two-layer lava, dark cracked
+                     crust rim with glowing seams, pulsing glow, bubbles, heat shimmer and rising embers.
+   Returns true from each function when it handled the work, so the caller can skip its old code. */
+(function(){'use strict';
+const H32=(i,j,s)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s|0,1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),u0=x-xi,v0=y-yi,u=u0*u0*(3-2*u0),v=v0*v0*(3-2*v0);const a=H32(xi,yi,s),b=H32(xi+1,yi,s),c=H32(xi,yi+1,s),d=H32(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(x,y,s)=>vn(x,y,s)*.57+vn(x*2.03,y*2.03,s+7)*.29+vn(x*4.1,y*4.1,s+13)*.14;
+const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+
+/* ---------------- ground ---------------- */
+/* natural ground classes. Each has a world-space texture: base colour + the game's CC0 photo + a multiply grade */
+const CL=[
+ /*0 grass      */{ph:'grass', tl:2.4,a:.95,base:'hsl(92,38%,31%)', mul:'hsl(82,36%,60%)'},
+ /*1 forest flr */{ph:'forest',tl:2.8,a:.92,base:'hsl(80,30%,24%)', mul:'hsl(64,30%,58%)'},
+ /*2 worn earth */{ph:'dirt',  tl:2.2,a:.92,base:'hsl(33,26%,34%)', mul:'hsl(36,34%,66%)'},
+ /*3 dirt       */{ph:'dirt',  tl:2.6,a:.92,base:'hsl(30,32%,39%)', mul:'hsl(32,42%,73%)'},
+ /*4 sand       */{ph:'sand',  tl:3.2,a:.8, base:'hsl(44,46%,65%)', mul:'hsl(40,46%,87%)'},
+ /*5 dry grass  */{ph:'dry',   tl:3.4,a:.85,base:'hsl(47,36%,42%)', mul:'hsl(44,50%,80%)'},
+ /*6 ash/scorch */{ph:'dirt',  tl:2.0,a:.85,base:'hsl(16,8%,17%)',  mul:'hsl(14,9%,30%)'},
+ /*7 dark ground*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
+ /*8 snow       */{ph:'snow',  tl:3.2,a:.88,base:'hsl(211,25%,90%)',mul:'hsl(210,26%,95%)'},
+ /*9 frost      */{ph:'snow',  tl:3.2,a:.88,base:'hsl(211,18%,86%)',mul:'hsl(212,20%,91%)',ph2:'snow2',a2:.35},
+ /*10 ice       */{ph:'ice',   tl:4,  a:.72,base:'hsl(203,47%,67%)',mul:'hsl(200,45%,83%)'},
+ /* proxies: what natural ground looks like where it frays into paving, water or cave (painted on the natural side only) */
+ /*11 gravel    */{ph:'dirt',  tl:1.8,a:.8, base:'hsl(34,8%,42%)',  mul:'hsl(30,10%,70%)'},
+ /*12 wet mud   */{ph:'dirt',  tl:2.2,a:.85,base:'hsl(28,24%,24%)', mul:'hsl(30,26%,48%)'},
+ /*13 cave rock */{ph:'dirt',  tl:2.0,a:.6, base:'hsl(255,8%,10%)', mul:'hsl(255,8%,22%)'}];
+const NC=CL.length;
+function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
+  x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
+    if(c.ph2&&GTX[c.ph2]){x.globalAlpha=c.a2;x.drawImage(GTX[c.ph2],0,0,S,S);x.globalAlpha=1}
+    x.globalCompositeOperation='multiply';x.fillStyle=c.mul;x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over'}
+  texDetail(x,S,k);return c.cv=cv}
+/* detail painted in ground-plane (texture) space: it lies flat on the iso ground. Everything wraps so the tile repeats cleanly */
+function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/* texture px per 'detail unit' */const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const wrap=(px,py,f)=>{for(const ox of[-S,0,S])for(const oy of[-S,0,S]){const a=px+ox,b=py+oy;if(a>-40&&b>-40&&a<S+40&&b<S+40)f(a,b)}};
+  const spk=(n,dark,lite,sz)=>{for(let i=0;i<n;i++){const px=r()*S,py=r()*S,w=sz*Z*(.5+r()),d=r()<.72;x.fillStyle=d?`rgba(${dark},${.15+r()*.3})`:`rgba(${lite},${.1+r()*.22})`;wrap(px,py,(a,b)=>{x.beginPath();x.ellipse(a,b,w,w*(.6+r()*.4),r()*3,0,6.283);x.fill()})}};
+  const peb=(n,h,sat,L,sz)=>{for(let i=0;i<n;i++){const px=r()*S,py=r()*S,w=sz*Z*(.6+r()*.8),l=L+(r()-.5)*16;wrap(px,py,(a,b)=>{x.fillStyle='rgba(10,6,2,.38)';x.beginPath();x.ellipse(a+w*.25,b+w*.3,w,w*.8,0,0,6.283);x.fill();
+      const q=x.createRadialGradient(a-w*.3,b-w*.35,0,a,b,w);q.addColorStop(0,`hsl(${h},${sat}%,${l+18}%)`);q.addColorStop(1,`hsl(${h},${sat}%,${l-14}%)`);x.fillStyle=q;x.beginPath();x.ellipse(a,b,w,w*.8,r()*3,0,6.283);x.fill()})}};
+  const crk=(n,col,w)=>{x.lineJoin='round';for(let i=0;i<n;i++){let px=r()*S,py=r()*S;const pts=[[px,py]],a0=r()*6.28;for(let k2=0;k2<6;k2++){px+=Math.cos(a0+(r()-.5)*1.6)*(8+r()*14)*Z;py+=Math.sin(a0+(r()-.5)*1.6)*(8+r()*14)*Z;pts.push([px,py])}
+      wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,240,210,.12)';x.lineWidth=w*Z*1.8;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox+1,p[1]+oy+1));x.stroke();x.strokeStyle=col;x.lineWidth=w*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}};
+  const rip=(n)=>{for(let i=0;i<n;i++){const px=r()*S,py=r()*S,L=(30+r()*50)*Z,a=-.5+r()*.3;wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(1,Z);x.strokeStyle='rgba(255,248,225,.28)';x.lineWidth=2;x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(0,-5,L/2,0);x.stroke();x.strokeStyle='rgba(120,90,45,.2)';x.lineWidth=2;x.beginPath();x.moveTo(-L/2,3);x.quadraticCurveTo(0,-2,L/2,3);x.stroke();x.restore()})}};
+  if(k==0){spk(900,'20,40,10','200,230,140',1.4)}
+  else if(k==1){spk(700,'18,22,8','220,200,140',1.6);for(let i=0;i<160;i++){const px=r()*S,py=r()*S,a=r()*6.28,LC=[[28,60,34],[18,55,28],[42,50,32],[60,28,30],[8,45,26]][r()*5|0];wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(Z*.8,Z*.8);x.fillStyle='rgba(10,8,2,.3)';x.beginPath();x.ellipse(1,1.5,6,3,0,0,6.283);x.fill();x.fillStyle=`hsl(${LC[0]},${LC[1]}%,${LC[2]}%)`;x.beginPath();x.moveTo(-6,0);x.quadraticCurveTo(0,-4,6,0);x.quadraticCurveTo(0,4,-6,0);x.fill();x.restore()})}}
+  else if(k==2){spk(1100,'40,24,10','235,215,170',1.3);peb(40,32,12,46,3.2)}
+  else if(k==3){spk(1200,'40,24,10','235,215,170',1.3);peb(70,30,12,48,3.4);crk(4,'rgba(40,24,10,.35)',1.4)}
+  else if(k==4){rip(26);spk(900,'110,80,40','255,250,230',1.1);peb(14,36,18,62,2.6)}
+  else if(k==5){spk(1000,'80,55,20','245,225,160',1.3);crk(8,'rgba(70,45,15,.45)',1.4);peb(16,40,14,52,2.8)}
+  else if(k==6){spk(1300,'0,0,0','120,100,92',1.3);crk(10,'rgba(0,0,0,.55)',1.6);peb(60,18,6,26,3.2);
+    for(let i=0;i<10;i++){let px=r()*S,py=r()*S;const pts=[[px,py]];for(let k2=0;k2<5;k2++){px+=(r()-.5)*30*Z;py+=(r()-.5)*30*Z;pts.push([px,py])}wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,110,30,.35)';x.lineWidth=1.3*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}}
+  else if(k==7){spk(1200,'10,5,15','140,120,170',1.4);peb(30,262,8,30,3)}
+  else if(k==8||k==9){spk(500,'100,130,180','255,255,255',1.2)}
+}
+
+/* small hand-drawn stamps (2x), drawn once: pebbles, twigs, leaf litter, cracks, root tangles */
+let STAMPS=null;
+function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[],grit:[],blade:[],dblade:[]};let s=91;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let v=0;v<10;v++){const c=mk(36,22),g=c.getContext('2d');g.scale(2,2);const n=2+(r()*4|0),warm=v%3;
+    for(let k=0;k<n;k++){const x=4+r()*10,y=4+r()*4,rx=1.2+r()*(k?2:3.2),ry=rx*(.55+r()*.2),L=40+r()*28;
+      g.fillStyle='rgba(15,10,5,.42)';g.beginPath();g.ellipse(x+.9,y+.8,rx*1.05,ry*.95,0,0,6.283);g.fill();
+      const q=g.createRadialGradient(x-rx*.35,y-ry*.5,0,x,y,rx*1.1);const h=warm==0?30:warm==1?40:210,S=warm==2?6:14;
+      q.addColorStop(0,`hsl(${h},${S}%,${L+22}%)`);q.addColorStop(.55,`hsl(${h},${S}%,${L}%)`);q.addColorStop(1,`hsl(${h},${S}%,${L-22}%)`);g.fillStyle=q;g.beginPath();g.ellipse(x,y,rx,ry,r()*.6-.3,0,6.283);g.fill()}
+    STAMPS.peb.push(c)}
+  for(let v=0;v<6;v++){const c=mk(40,20),g=c.getContext('2d');g.scale(2,2);g.lineCap='round';const n=1+(r()*2|0);
+    for(let k=0;k<n;k++){let x=2+r()*4,y=3+r()*12;const a=-.25+r()*.5,L=8+r()*9,ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L*.5;
+      g.strokeStyle='rgba(10,6,2,.45)';g.lineWidth=1.6;g.beginPath();g.moveTo(x+.6,y+.8);g.lineTo(ex+.6,ey+.8);g.stroke();
+      g.strokeStyle=`hsl(${26+r()*10},${28+r()*12}%,${24+r()*12}%)`;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();
+      g.strokeStyle='rgba(220,190,140,.35)';g.lineWidth=.45;g.beginPath();g.moveTo(x,y-.4);g.lineTo(ex,ey-.4);g.stroke();
+      const bx=x+(ex-x)*.55,by=y+(ey-y)*.55;g.strokeStyle='hsl(28,30%,28%)';g.lineWidth=.7;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+2+r()*2,by-1.5-r()*1.5);g.stroke()}
+    STAMPS.twig.push(c)}
+  const LC=[[28,62,38],[18,58,30],[44,52,34],[62,30,30],[36,40,22],[8,48,28]];
+  for(let v=0;v<6;v++){const c=mk(44,24),g=c.getContext('2d');g.scale(2,2);const n=5+(r()*6|0);
+    for(let k=0;k<n;k++){const x=3+r()*16,y=3+r()*6,a=r()*6.28,[h,S,L]=LC[(r()*LC.length)|0];
+      g.save();g.translate(x,y);g.rotate(a);g.scale(1,.55);g.fillStyle='rgba(10,8,2,.35)';g.beginPath();g.ellipse(.6,.9,2.3,1.2,0,0,6.283);g.fill();
+      g.fillStyle=`hsl(${h},${S}%,${L}%)`;g.beginPath();g.moveTo(-2.4,0);g.quadraticCurveTo(0,-1.6,2.4,0);g.quadraticCurveTo(0,1.6,-2.4,0);g.fill();
+      g.strokeStyle=`hsla(${h},${S}%,${L-12}%,.8)`;g.lineWidth=.35;g.beginPath();g.moveTo(-2.2,0);g.lineTo(2.2,0);g.stroke();g.restore()}
+    STAMPS.leaf.push(c)}
+  for(let v=0;v<6;v++){const c=mk(56,24),g=c.getContext('2d');g.scale(2,2);let x=3,y=5+r()*14;g.lineJoin='round';
+    const pts=[[x,y]];while(x<24){x+=2+r()*4;y+=(r()-.5)*4;y=Math.max(2,Math.min(10,y));pts.push([x,y])}
+    for(const [w,col,o] of [[1.6,'rgba(255,236,200,.16)',.5],[1,'rgba(20,12,6,.6)',0]]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]+o));g.stroke()}
+    for(let k=0;k<2;k++){const p=pts[1+(r()*(pts.length-2)|0)];g.strokeStyle='rgba(20,12,6,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+2+r()*4,p[1]+(r()-.5)*5);g.stroke()}
+    STAMPS.crack.push(c)}
+  for(let v=0;v<4;v++){const c=mk(64,32),g=c.getContext('2d');for(let k=0;k<70;k++){const x=r()*64,y=r()*32,d=Math.abs(x-32)/32+Math.abs(y-16)/16;if(d>1)continue;
+      g.fillStyle=r()<.6?`rgba(18,12,6,${.25+r()*.3})`:`rgba(255,240,205,${.12+r()*.18})`;g.fillRect(x,y,r()<.8?1:2,1)}STAMPS.grit.push(c)}
+  /* upright blade clumps (screen-upright, so they are stamps rather than texture): a soft shadow, dark blades behind, lit blades in front */
+  const clump=(cols,n,hmin,hmax,w)=>{const c=mk(64,40),g=c.getContext('2d');g.scale(2,2);g.lineCap='round';
+    const q=g.createRadialGradient(16,16,0,16,16,13);q.addColorStop(0,'rgba(10,18,4,.32)');q.addColorStop(1,'rgba(10,18,4,0)');g.fillStyle=q;g.save();g.translate(16,16);g.scale(1,.4);g.translate(-16,-16);g.fillRect(0,0,32,32);g.restore();
+    for(let k=0;k<n;k++){const u=k/n,x=6+r()*20,y=15+r()*3,h=hmin+r()*(hmax-hmin),lean=(r()-.5)*5+(x-16)*.18;g.strokeStyle=cols[Math.min(cols.length-1,(u*cols.length+r()*.8)|0)];g.lineWidth=w*(.7+r()*.6);
+      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}return c};
+  for(let v=0;v<6;v++)STAMPS.blade.push(clump(v<3?['#1f3d14','#2f5a1e','#4a7c2c','#6fa042','#9cc864']:['#24401a','#36602a','#557f35','#7ea84d','#b5d47a'],14+(r()*8|0),4,10,.9));
+  for(let v=0;v<4;v++)STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],12+(r()*8|0),4,9,.8));
+  return STAMPS}
+
+function ground(g,E){
+  const{T,N,HW,HH,OX,GTX,TY}=E;if(!GTX||!GTX.grass)return false;const T0=performance.now();let Tm=0,Tc=0;
+  const MOB=!!E.MOBILE,i0b=E.BI0|0,i1b=E.BI1==null?N:E.BI1,j0b=E.BJ0|0,j1b=E.BJ1==null?N:E.BJ1;
+  /* tile type -> natural class (-1 = keep the tile's own art: water, paving, ruins, caves, piers) */
+  const map=new Int8Array(32).fill(-1);map[TY.GR]=0;map[TY.DIRT]=3;map[TY.SAND]=4;map[TY.DRY]=5;map[TY.ASH]=6;map[TY.LAVA]=6;map[TY.DARK]=7;
+  if(TY.SNOW!=null)map[TY.SNOW]=8;if(TY.FROST!=null)map[TY.FROST]=9;if(TY.ICE!=null)map[TY.ICE]=10;
+  const PM=E.PIERM,clsAt=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return -1;const q=j*N+i;if(PM&&PM[q])return -1;return map[T[q]]};
+  const cls=new Int8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)cls[j*N+i]=clsAt(i,j);
+  /* keep tiles carry a proxy class, encoded as -(proxy+2): it is painted only where it frays onto natural tiles */
+  for(let q=0;q<N*N;q++)if(cls[q]<0){const t=T[q];cls[q]=-((t==TY.WATER||PM&&PM[q])?12:t==TY.CAVE?13:11)-2}
+  const C=k=>(k>=0?k:-1);
+  const R=E.maskRes||(MOB?5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
+  const tex=[];for(let k=0;k<NC;k++)tex[k]=null;
+  const pat=(x,k)=>{const cv=texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
+  const scratch=mk(8,8),sx=scratch.getContext('2d');
+  const wv=new Float32Array(NC+1);
+  for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
+    /* skip chunks with no natural ground */
+    let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls[j*N+i]>=0){any=true;break}
+    if(!any)continue;const t1=performance.now();
+    const u0=ci0-PAD,v0=cj0-PAD,mw=(ci1-ci0+2*PAD)*R,mh=(cj1-cj0+2*PAD)*R,n=mw*mh;
+    const A=[];const used=new Uint8Array(NC);const al=[];for(let k=0;k<NC;k++)al[k]=null;
+    const keepW=new Float32Array(n);
+    for(let my=0;my<mh;my++){const v=v0+(my+.5)/R;for(let mx=0;mx<mw;mx++){const u=u0+(mx+.5)/R,p=my*mw+mx;
+      /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
+      const wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
+      const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls[oj*N+oi],own=oc>=0;/* real tile under this pixel natural? */
+      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;wv.fill(0);
+      const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls[j*N+i];if(c>=0)wv[c]+=w;else if(c==-1||!own)wv[NC]+=w;else wv[-c-2]+=w};
+      add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
+      let s=0;for(let k=0;k<=NC;k++){const w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
+      for(let k=0;k<=NC;k++)wv[k]/=s;
+      if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
+        const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w)}
+      if(wv[3]>0){/* paths get grass growing back along their middle in places */
+        const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg)}
+      keepW[p]=wv[NC];let cum=0;
+      for(let k=0;k<NC;k++){const w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}}}
+    Tm+=performance.now()-t1;const t2=performance.now();
+    /* draw each class through its mask, in the order used for the running alphas */
+    const bx=(ci0-cj1)*HW+OX,by=(ci0+cj0)*HH,bw=(ci1-ci0+cj1-cj0)*HW,bh=(ci1-ci0+cj1-cj0)*HH;
+    const dx0=Math.floor(M0.a*bx+M0.c*by+M0.e)-2,dy0=Math.floor(M0.b*bx+M0.d*by+M0.f)-2,dw=Math.ceil(bw*M0.a)+5,dh=Math.ceil(bh*M0.d)+5;
+    if(scratch.width<dw||scratch.height<dh){scratch.width=Math.max(scratch.width,dw);scratch.height=Math.max(scratch.height,dh)}
+    const mc=mk(mw,mh),mx2=mc.getContext('2d'),im=mx2.createImageData(mw,mh);
+    const L=.6;/* clip grown by a hair so neighbouring chunks overlap instead of leaving a seam */
+    const clip=x=>{x.beginPath();x.moveTo((ci0-cj0)*HW+OX,(ci0+cj0)*HH-L);x.lineTo((ci1-cj0)*HW+OX+L*2,(ci1+cj0)*HH);x.lineTo((ci1-cj1)*HW+OX,(ci1+cj1)*HH+L);x.lineTo((ci0-cj1)*HW+OX-L*2,(ci0+cj1)*HH);x.closePath()};
+    /* layer canvas: every natural class composited in turn (running alphas), then cut by the coverage (1 - keep) mask,
+       so the chunk is laid on the ground in ONE draw and overlapping chunk edges hold identical pixels: no seams */
+    const lay=mk(dw,dh),lx=lay.getContext('2d');lx.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e-dx0,M0.f-dy0);
+    const putMask=a=>{const d=im.data;for(let p=0,o=3;p<n;p++,o+=4){d[o-3]=d[o-2]=d[o-1]=255;d[o]=a[p]}mx2.putImageData(im,0,0)};
+    const isoM=x=>{x.transform(HW/R,HH/R,-HW/R,HH/R,(u0-v0)*HW+OX,(u0+v0)*HH);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(mc,0,0)};
+    let firstK=true;
+    for(let k=0;k<NC;k++){if(!used[k])continue;putMask(al[k]);
+      sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.clearRect(0,0,dw,dh);
+      sx.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e-dx0,M0.f-dy0);sx.fillStyle=pat(sx,k);sx.fillRect(bx-4,by-4,bw+8,bh+8);
+      if(!firstK){sx.save();sx.globalCompositeOperation='destination-in';isoM(sx);sx.restore()}firstK=false;
+      lx.save();lx.setTransform(1,0,0,1,0,0);lx.drawImage(scratch,0,0,dw,dh,0,0,dw,dh);lx.restore()}
+    {const cov=new Uint8ClampedArray(n);for(let p=0;p<n;p++)cov[p]=(1-keepW[p])*255+.5;putMask(cov);lx.save();lx.globalCompositeOperation='destination-in';isoM(lx);lx.restore()}
+    g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-t2;
+  }
+  /* scattered ground litter, placed by world hash so chunked rebuilds match */
+  const S=stamps(),O=E.O;g.save();
+  for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls[j*N+i];if(c<0||c>=8)continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
+    const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
+    const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/2*sc,hh=s.height/2*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
+    const f=c==0?fbm(i/8,j/8,31):0;
+    if(c==6){if(h<.35)at(S.peb[(h2*10|0)],0,.9);if(h3<.4)at(S.crack[(h*6|0)],1,1)}
+    else if(c==7){if(h<.3)at(S.peb[(h2*10|0)],0,.8);if(h3<.18)at(S.twig[(h*6|0)],1,1)}
+    else if(c==5){if(h<.3)at(S.crack[(h2*6|0)],0,.9);if(h3<.12)at(S.peb[(h*10|0)],1,.7)}
+    else if(c==4){if(h<.12)at(S.peb[(h2*10|0)],0,.6)}
+    else if(c==3){if(h<.45)at(S.peb[(h2*10|0)],0,.8);if(h3<.15)at(S.twig[(h*6|0)],1,.9)}
+    else if(c==0){if(f>.5){if(h<.55)at(S.leaf[(h2*6|0)],0,1);if(h3<.25)at(S.twig[(h*6|0)],1,1)}else{if(h<.07)at(S.peb[(h2*10|0)],0,.8);if(h3<.05)at(S.twig[(h*6|0)],1,.9)}}
+    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.75)at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
+    else if(c==5){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
+    if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}
+  g.restore();FIELDFX.last={mask:Tm|0,comp:Tc|0,total:(performance.now()-T0)|0};
+  return true}
+
+/* ---------------- lava pools ---------------- */
+let LV=null;
+function lavaTex(){/* 128px tileable molten surface: bright channels between darker cooling plates */
+  const S=128,c=mk(S,S),x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data;
+  const tn=(u,v,f,s)=>{/* tileable value noise */const xi=Math.floor(u),yi=Math.floor(v),fx=u-xi,fy=v-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),m=a=>((a%f)+f)%f;
+    const a=H32(m(xi),m(yi),s),b=H32(m(xi+1),m(yi),s),cc=H32(m(xi),m(yi+1),s),dd=H32(m(xi+1),m(yi+1),s);return a+(b-a)*sx+(cc-a)*sy+(a-b-cc+dd)*sx*sy};
+  for(let y=0;y<S;y++)for(let X=0;X<S;X++){const u=X/S,v=y/S;let n=tn(u*4,v*4,4,3)*.5+tn(u*8,v*8,8,5)*.3+tn(u*16,v*16,16,9)*.2;
+    const ridge=1-Math.abs(n-.5)*2;/* bright where noise crosses the middle: molten veins */const t=Math.pow(ridge,3);
+    const r=96+t*150,gg=14+t*150+Math.pow(t,4)*70,b=4+Math.pow(t,6)*110,o=(y*S+X)*4;d[o]=r;d[o+1]=Math.min(255,gg);d[o+2]=b;d[o+3]=255}
+  x.putImageData(im,0,0);return c}
+function lavaInit(E){const SSq=E.MOBILE?1:1.5;const{LAVAL,N,HW,HH}=E;LV={pools:[],tex:lavaTex(),emb:[],sig:LAVAL.length+':'+(LAVAL[0]||0)};
+  const set=new Set(LAVAL),seen=new Set();
+  for(const q0 of LAVAL){if(seen.has(q0))continue;const comp=[],st=[q0];seen.add(q0);
+    while(st.length){const q=st.pop();comp.push(q);const i=q%N,j=(q/N)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const k=y*N+x;if(set.has(k)&&!seen.has(k)){seen.add(k);st.push(k)}}}
+    let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of comp){const i=q%N,j=(q/N)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+    const pad=1.3,u0=a0-pad,v0=b0-pad,tw=a1-a0+1+2*pad,th=b1-b0+1+2*pad,SS=SSq;/* sprite supersampling */
+    /* signed field in tile space: distance to the pool's blobby outline */
+    const R=24,mw=Math.ceil(tw*R),mh=Math.ceil(th*R),fld=new Float32Array(mw*mh),cs=comp.map(q=>[q%N+.5,((q/N)|0)+.5]);
+    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const u=u0+(x+.5)/R,v=v0+(y+.5)/R;let s=0;for(const[cx,cy]of cs){const dd=(u-cx)*(u-cx)+(v-cy)*(v-cy);s+=Math.exp(-dd/.3)}
+      const nz=(fbm(u*2.2,v*2.2,77)-.5)*.5;fld[y*mw+x]=s*(1+nz)}
+    /* iso sprite bounds (world px) */
+    const box=pd=>{const a=a0-pd,b=b0-pd,w=a1-a0+1+2*pd,h=b1-b0+1+2*pd;return{ox:(a-(b+h))*HW,oy:(a+b)*HH,W:(w+h)*HW,H:(w+h)*HH}};
+    const OB=box(pad),IB=box(.45);/* outer box: crust and scorch; inner box: just the melt, so the per-frame work stays small */
+    const ox=OB.ox,oy=OB.oy,W=OB.W,Hh=OB.H;
+    const toIso=(c,B)=>{/* draw a tile-space canvas through the iso transform into an iso sprite */B=B||OB;const cv=mk(B.W*SS,B.H*SS),x=cv.getContext('2d');x.setTransform(SS*HW/R,SS*HH/R,-SS*HW/R,SS*HH/R,(-B.ox+(u0-v0)*HW)*SS,(-B.oy+(u0+v0)*HH)*SS);x.imageSmoothingQuality='high';x.drawImage(c,0,0);return cv};
+    const mkA=(fn)=>{const c=mk(mw,mh),x=c.getContext('2d'),im=x.createImageData(mw,mh),d=im.data;for(let p=0;p<mw*mh;p++){const[r,g,b,a]=fn(fld[p],p%mw,(p/mw)|0);d[p*4]=r;d[p*4+1]=g;d[p*4+2]=b;d[p*4+3]=a}x.putImageData(im,0,0);return c};
+    const TH=.45;/* molten edge */
+    const molten=toIso(mkA(f=>[255,255,255,sst(TH,TH+.08,f)*255]),IB);
+    /* crust rim and scorched halo: dark basalt crust just outside the melt, glowing seams, then soot fading into the ground */
+    const rim=toIso(mkA((f,x,y)=>{const u=u0+(x+.5)/R,v=v0+(y+.5)/R,crust=sst(.12,.24,f)*(1-sst(TH+.02,TH+.1,f)),halo=sst(.015,.14,f);
+      const n=fbm(u*6,v*6,91),seam=crust>.3&&Math.abs(n-.5)<.03?1:0,hot=sst(TH-.14,TH,f),top=(y/mh<.5?1:.6);
+      if(seam)return[255,120+hot*80,30,255*crust];
+      if(crust>.02){const l=(16+n*40)*top,sp=H32(x,y,9)<.06?16:0;return[l*1.15+hot*hot*70+sp,l*.92+sp,l*.88+sp,255*Math.min(1,crust*1.4+halo*.5)]}
+      return[20,12,9,halo*150]}));
+    /* top-lit lip of the crust: a thin bright edge on the upper side of the melt */
+    const lip=toIso(mkA(f=>{const e=sst(TH-.06,TH,f)*(1-sst(TH,TH+.07,f));return[255,200,120,e*200]}),IB);
+    const area=comp.length,cxw=(cs.reduce((a,c)=>a+c[0],0)/cs.length),cyw=(cs.reduce((a,c)=>a+c[1],0)/cs.length);
+    LV.pools.push({ox,oy,W,H:Hh,ix:IB.ox,iy:IB.oy,iW:IB.W,iH:IB.H,SS,molten,rim,lip,area,ci:cxw,cj:cyw,cs,ph:H32(a0,b0,3)*6.28,sc:mk(IB.W*SS,IB.H*SS),bub:[]})}
+  return LV}
+function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)return false;
+  if(!LV||LV.sig!=LAVAL.length+':'+(LAVAL[0]||0))lavaInit(E);
+  const lq=E.LQ|0,R=E.R||Math.random,lights=E.lights;
+  ctx.save();
+  for(const p of LV.pools){const[X0,Y0]=iso(0,0),x=X0+p.ox,y=Y0+p.oy;if(x>W||y>H||x+p.W<0||y+p.H<0)continue;const xi=X0+p.ix,yi=Y0+p.iy;
+    const s=p.sc,sx=s.getContext('2d'),SW=s.width,SH=s.height,SS=p.SS,t=time,pulse=.5+.5*Math.sin(t*1.7+p.ph);
+    /* molten surface: two flowing layers of the lava texture, crossing slowly, so the veins crawl and merge */
+    sx.globalCompositeOperation='source-over';sx.clearRect(0,0,SW,SH);
+    const pt=sx.createPattern(LV.tex,'repeat');pt.setTransform(new DOMMatrix([SS*.9,SS*.45,-SS*.9,SS*.45,(t*7%256)*SS,(t*3%128)*SS]));sx.fillStyle=pt;sx.fillRect(0,0,SW,SH);
+    sx.globalCompositeOperation='screen';sx.globalAlpha=.45;const p2=sx.createPattern(LV.tex,'repeat');p2.setTransform(new DOMMatrix([SS*.6,SS*.3,-SS*.6,SS*.3,(-t*5%256)*SS,(t*4%128)*SS]));sx.fillStyle=p2;sx.fillRect(0,0,SW,SH);sx.globalAlpha=1;
+    /* hot core: brighter towards the middle of each tile of melt, breathing */
+    if(!LV.core){const c=mk(64,32),x=c.getContext('2d'),q=x.createRadialGradient(32,16,0,32,16,32);q.addColorStop(0,'rgba(255,200,90,1)');q.addColorStop(1,'rgba(255,120,30,0)');x.setTransform(1,0,0,.5,0,8);x.fillStyle=q;x.fillRect(0,0,64,64);LV.core=c}
+    sx.globalAlpha=.16+.14*pulse;for(const[ci,cj]of p.cs){const cx=((ci-cj)*HWv(E)-p.ix)*SS,cy=((ci+cj)*HHv(E)-p.iy)*SS,r=HWv(E)*.7*SS;sx.drawImage(LV.core,cx-r,cy-r/2,r*2,r)}sx.globalAlpha=1;
+    /* bubbles: dark ring that swells and pops */
+    if(lq<2&&R()<dt*.9*p.cs.length){const c=p.cs[(R()*p.cs.length)|0],u=c[0]+(R()-.5)*.5,v=c[1]+(R()-.5)*.5;p.bub.push({x:((u-v)*HWv(E)-p.ix)*SS,y:((u+v)*HHv(E)-p.iy)*SS,t:0,l:.7+R()*.6,r:(2+R()*3)*SS})}
+    sx.globalCompositeOperation='source-over';for(let k=p.bub.length-1;k>=0;k--){const b=p.bub[k];b.t+=dt;const u=b.t/b.l;if(u>=1){p.bub.splice(k,1);continue}const rr=b.r*(.4+u*.8);
+      sx.strokeStyle=`rgba(60,10,0,${.7*(1-u)})`;sx.lineWidth=1.4*SS;sx.beginPath();sx.ellipse(b.x,b.y,rr,rr*.55,0,0,6.283);sx.stroke();sx.fillStyle=`rgba(255,240,170,${.5*(1-u)})`;sx.beginPath();sx.ellipse(b.x-rr*.2,b.y-rr*.2,rr*.35,rr*.2,0,0,6.283);sx.fill()}
+    sx.globalCompositeOperation='destination-in';sx.drawImage(p.molten,0,0);
+    /* scorched ground and crust under, melt over it, lit lip on top */
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(p.rim,x,y,p.W,p.H);
+    ctx.drawImage(s,xi,yi,p.iW,p.iH);
+    ctx.globalAlpha=.18+.18*pulse;ctx.globalCompositeOperation='lighter';ctx.drawImage(p.lip,xi,yi,p.iW,p.iH);
+    /* heat shimmer: the melt drawn again, faint and wavering upward, plus a warm glow over the pool */
+    if(lq<2){ctx.globalAlpha=.16;const wob=Math.sin(t*6+p.ph)*1.2;ctx.drawImage(s,xi+wob,yi-2-Math.abs(wob),p.iW,p.iH)}
+    ctx.globalAlpha=1;const[CX,CY]=iso(p.ci,p.cj),gr=HWv(E)*(1.1+Math.sqrt(p.area)*.6);
+    const q=ctx.createRadialGradient(CX,CY,0,CX,CY,gr);q.addColorStop(0,`rgba(255,140,40,${.22+.14*pulse})`);q.addColorStop(.5,`rgba(255,90,20,${.08+.05*pulse})`);q.addColorStop(1,'rgba(255,60,0,0)');
+    ctx.fillStyle=q;ctx.save();ctx.translate(CX,CY);ctx.scale(1,.55);ctx.translate(-CX,-CY);ctx.fillRect(CX-gr,CY-gr,gr*2,gr*2);ctx.restore();
+    if(lq<2){/* heat haze columns: very faint warm bands rising and swaying */for(let k=0;k<3;k++){const u=((t*.35+k/3+p.ph)%1),hx=CX+Math.sin(t*1.3+k*2+p.ph)*8,hy=CY-u*46,a=Math.sin(u*Math.PI)*.07;
+        const hq=ctx.createRadialGradient(hx,hy,0,hx,hy,18);hq.addColorStop(0,`rgba(255,200,150,${a})`);hq.addColorStop(1,'rgba(255,200,150,0)');ctx.fillStyle=hq;ctx.fillRect(hx-18,hy-18,36,36)}}
+    if(lights)lights.push([CX,CY,70+30*Math.sqrt(p.area),'255,110,40',.18+.12*pulse]);
+    /* embers */
+    const rate=(lq?1.2:2.6)*Math.sqrt(p.area);if(R()<dt*rate){const c=p.cs[(R()*p.cs.length)|0],[ex,ey]=iso(c[0]+(R()-.5)*.6,c[1]+(R()-.5)*.6);
+      LV.emb.push({p,dx:ex-X0,dy:ey-Y0,z:0,vz:18+R()*26,vx:(R()-.5)*8,t:0,l:1.2+R()*1.4,s:.8+R()*1.2,w:R()*6.28})}}
+  /* ember particles rise, sway and cool from yellow to red */
+  ctx.globalCompositeOperation='lighter';const[X0,Y0]=iso(0,0);
+  for(let k=LV.emb.length-1;k>=0;k--){const e=LV.emb[k];e.t+=dt;if(e.t>e.l){LV.emb.splice(k,1);continue}e.z+=e.vz*dt;e.vz*=1-dt*.4;e.dx+=(e.vx+Math.sin(e.t*3+e.w)*6)*dt;
+    const u=e.t/e.l,x=X0+e.dx,y=Y0+e.dy-e.z;if(x<-10||x>W+10||y<-10||y>H+10)continue;const a=(u<.15?u/.15:1-(u-.15)/.85);
+    ctx.globalAlpha=a*.35;ctx.fillStyle='rgb(255,120,30)';ctx.beginPath();ctx.arc(x,y,e.s*2.6,0,6.283);ctx.fill();
+    ctx.globalAlpha=a;ctx.fillStyle=u<.4?'rgb(255,236,160)':u<.75?'rgb(255,170,60)':'rgb(230,80,30)';ctx.fillRect(x-e.s*.6,y-e.s*.6,e.s*1.2,e.s*1.2)}
+  ctx.restore();return true}
+const HWv=E=>E.HW,HHv=E=>E.HH;
+
+
+/* ---------------- screen-resolution ground detail ----------------
+   On phones the baked ground is stored at ~0.43x, so up close it reads soft. This lays a fine world-anchored grit
+   (specks of soil, tiny stones, light flecks) at device resolution over land, so the ground stays crisp at any zoom. */
+let DT=null;
+function detailTex(dpr){const S=384,k=Math.max(1,Math.min(3,dpr)),c=mk(S*k,S*k),g=c.getContext('2d');g.scale(k,k);let s=4242;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const tn=(x,y)=>{const f=6,u=x/S*f,v=y/S*f,xi=Math.floor(u),yi=Math.floor(v),fx=u-xi,fy=v-yi,m=a=>((a%f)+f)%f,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    const a=H32(m(xi),m(yi),3),b=H32(m(xi+1),m(yi),3),cc=H32(m(xi),m(yi+1),3),d=H32(m(xi+1),m(yi+1),3);return a+(b-a)*sx+(cc-a)*sy+(a-b-cc+d)*sx*sy};
+  const dot=(x,y,f)=>{for(const ox of[-S,0,S])for(const oy of[-S,0,S])f(x+ox,y+oy)};
+  for(let n=0;n<5200;n++){const x=r()*S,y=r()*S,dens=tn(x,y);if(r()>.35+dens*.8)continue;const t=r();
+    if(t<.62){const w=.5+r()*.9;g.fillStyle=`rgba(${20+r()*20|0},${14+r()*14|0},${8+r()*8|0},${.18+r()*.3})`;dot(x,y,(a,b)=>g.fillRect(a,b,w,w*.8))}
+    else if(t<.8){const w=.5+r()*.6;g.fillStyle=`rgba(255,${232+r()*12|0},${196+r()*30|0},${.03+r()*.05})`;dot(x,y,(a,b)=>g.fillRect(a,b,w,w*.7))}
+    else{/* a tiny pebble: dark shadow side, lit top */const w=.9+r()*1.4;dot(x,y,(a,b)=>{g.fillStyle='rgba(12,8,4,.35)';g.beginPath();g.ellipse(a+.4,b+.35,w,w*.55,0,0,6.283);g.fill();g.fillStyle=`rgba(${150+r()*60|0},${140+r()*50|0},${120+r()*40|0},.45)`;g.beginPath();g.ellipse(a,b,w*.8,w*.45,0,0,6.283);g.fill()})}}
+  return{c,k}}
+function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return false;const dpr=E.DPR||1;
+  if(!DT||DT.dpr!=dpr){DT=detailTex(dpr);DT.dpr=dpr;DT.p=null}
+  if(!DT.p)DT.p=ctx.createPattern(DT.c,'repeat');const k=DT.k;
+  DT.p.setTransform(new DOMMatrix([1/k,0,0,1/k,-(camX%384)-(camX<0?384:0),-(camY%384)-(camY<0?384:0)]));
+  /* land only: when water or caves are on screen, clip to the visible land tiles */
+  const a0=camX/HW,a1=(camX+W)/HW,b0=camY/HH,b1=(camY+H)/HH,i0=Math.max(0,Math.floor((a0+b0)/2)-1),i1=Math.min(N-1,Math.ceil((a1+b1)/2)+1),j0=Math.max(0,Math.floor((b0-a1)/2)-1),j1=Math.min(N-1,Math.ceil((b1-a0)/2)+1);
+  const skip=t=>t==TY.WATER||t==TY.CAVE||t==TY.LAVA||t==TY.ICE;let wet=false;
+  for(let j=j0;j<=j1&&!wet;j++)for(let i=i0;i<=i1;i++)if(skip(T[j*N+i])){wet=true;break}
+  ctx.save();if(wet){ctx.beginPath();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(skip(T[j*N+i])||E.PIERM&&E.PIERM[j*N+i])continue;const X=(i-j)*HW-camX,Y=(i+j)*HH-camY;if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
+      ctx.moveTo(X,Y-.5);ctx.lineTo(X+HW+1,Y+HH);ctx.lineTo(X,Y+2*HH+.5);ctx.lineTo(X-HW-1,Y+HH);ctx.closePath()}ctx.clip()}
+  ctx.globalAlpha=E.alpha==null?1:E.alpha;ctx.fillStyle=DT.p;ctx.fillRect(0,0,W,H);ctx.restore();return true}
+
+/* which tile types ground() repaints completely: buildGround can skip its own per-tile paint for these (saves most of the bake time) */
+function naturalTypes(TY){const o=new Uint8Array(32);for(const k of['GR','DIRT','SAND','DRY','ASH','LAVA','DARK','SNOW','FROST','ICE'])if(TY[k]!=null)o[TY[k]]=1;return o}
+
+window.FIELDFX={ground,lava,detail,naturalTypes,version:1};
+})();

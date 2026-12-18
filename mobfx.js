@@ -9,14 +9,15 @@
 (function(){'use strict';
 let OFF=false;try{OFF=localStorage.getItem('af-mobfx')==='0'}catch(e){}
 if(OFF){window.MOBFX=null;return}
-const LOW=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);
+let LOW=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);try{const q=localStorage.getItem('af-mobfx');if(q==='low')LOW=true;if(q==='full')LOW=false}catch(e){}
 
 /* ---------- material kinds ---------- */
+const PATCHED=new WeakSet();
 const K={plain:0,skin:1,fur:2,scale:3,stone:4,bone:5,wrap:6,cloth:7,leather:8,metal:9,glow:10,gel:11,shell:12};
 /* per kind: [map strength kept, bump depth (world units), vertex lump (world units), lump frequency, rim strength] */
 const P={0:[.55,.0035,.004,5,.16],1:[.45,.005,.007,4.5,.17],2:[.5,.006,.006,6,.14],3:[.4,.006,.004,6,.2],4:[.35,.009,.016,3.2,.13],5:[.5,.004,.003,6,.16],
   6:[.5,.005,.004,5,.12],7:[.5,.004,.003,5,.1],8:[.5,.004,.003,5,.14],9:[.6,.0025,.0015,5,.3],10:[.8,0,0,5,0],11:[.9,.002,.003,4,.34],12:[.6,.003,.002,5,.24]};
-function kindOf(m,TX){if(m.userData&&m.userData.mfxKind!=null)return m.userData.mfxKind;
+function kindOf(m,TX){if(PATCHED.has(m)&&m.userData.mfxKind!=null)return m.userData.mfxKind;
   const map=m.map,em=m.emissive?(m.emissive.r+m.emissive.g+m.emissive.b):0;
   if(em>.15&&m.emissiveIntensity>=.5&&(m.color.r+m.color.g+m.color.b)<2)return K.glow;
   if(m.metalness>=.5)return K.metal;
@@ -62,6 +63,9 @@ const LOOK=`
   mfxHt=smoothstep(0.,.14,ed)*.65+dome*.35;
   dc*=mix(.88,1.08,v.z);dc*=mix(.6,1.,smoothstep(0.,.14,ed));dc=mix(dc,dc*vec3(1.1,1.08,.92),dome*.3);
   mfxCav=mix(.6,1.,smoothstep(0.,.12,ed));mfxRo=-dome*.18+(1.-smoothstep(0.,.1,ed))*.2;
+#elif MFX_KIND==4 && defined(MFX_LOW)
+  float ck=smoothstep(.82,.97,mfxR(Q*7.)),gr=mfxF(Q*24.),bl=mfxF(Q*3.5);
+  mfxHt=(1.-ck)*.6+gr*.4;dc*=mix(.82,1.1,bl);dc*=mix(.86,1.1,gr);dc*=1.-ck*.55;mfxCav=mix(.6,1.,1.-ck);mfxRo=.1;
 #elif MFX_KIND==4
   vec3 v=mfxV(Q*6.5+mfxF(Q*3.)*.8);float ck=1.-smoothstep(0.,.07,v.y-v.x),gr=mfxF(Q*28.),sl=mfxF(Q*vec3(2.,9.,2.));
   vec3 v2=mfxV(Q*17.);float ck2=1.-smoothstep(0.,.045,v2.y-v2.x);
@@ -113,11 +117,14 @@ const LOOK=`
   float mfxOcc=(1.-vMfxA.x*.78)*mix(.6,1.,smoothstep(.0,.46,vMfxY));
   diffuseColor.rgb=dc*mfxCav*mfxOcc;
 `;
-function patch(m,kind){
+/* phones: every soft surface shares the skin look, every hard one the stone look, so only five programs are ever linked */
+const KEYS=new Set();
+const LOWK={0:1,1:1,2:1,6:1,7:1,8:1,3:4,4:4,5:4,12:4,9:9,10:10,11:11};
+function patch(m,kind0){PATCHED.add(m);const kind=LOW?LOWK[kind0]:kind0;
   const pr=P[kind],key='mfx'+kind+(LOW?'l':'');
-  m.userData.mfxKind=kind;m.extensions=Object.assign({},m.extensions,{derivatives:true});
+  m.userData.mfxKind=kind0;m.extensions=Object.assign({},m.extensions,{derivatives:true});
   m.onBeforeCompile=sh=>{
-    const D=`#define MFX_KIND ${kind}\n#define MFX_OCT ${LOW?3:4}\n`;
+    const D=`#define MFX_KIND ${kind}\n#define MFX_OCT ${LOW?2:4}\n${LOW?'#define MFX_LOW 1\n':''}`;
     sh.vertexShader=D+'attribute vec2 mfxA;\nvarying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 mfxS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
   vMfxP=position*mfxS;vMfxA=mfxA;
@@ -133,7 +140,7 @@ function patch(m,kind){
 #endif
     transformed+=normal*lm*mfxA.y/max(mfxS,vec3(1e-4));}
   vMfxY=(modelMatrix*vec4(transformed,1.)).y;`);
-    sh.fragmentShader=D+'varying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+([3,4,5].includes(kind)?VORO:'')+BUMP+sh.fragmentShader
+    sh.fragmentShader=D+'varying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+(!LOW&&[3,4,5].includes(kind)?VORO:'')+BUMP+sh.fragmentShader
       .replace('#include <map_fragment>',`#include <map_fragment>
   diffuseColor.rgb=mix(diffuse,diffuseColor.rgb,${pr[0].toFixed(2)});
 ${LOOK}`)
@@ -146,21 +153,21 @@ ${LOOK}`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
   /* dark-fantasy light: thinner fill so the shade side sinks, a firmer key, and a soft sky term on upward faces */
   ${kind==K.glow?'':`{float upw=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float kl=.5;
-  kl=smoothstep(-.15,.75,dot(normal,normalize((viewMatrix*vec4(-.33,.78,.53,0.)).xyz)));
-  reflectedLight.directDiffuse*=mix(vec3(.4,.42,.52),vec3(1.2,1.12,1.),kl);
-  reflectedLight.indirectDiffuse*=mix(vec3(.42,.46,.58),vec3(.8,.78,.74),kl)*mix(.8,1.2,upw*.5+.5);}`}`)
+  kl=smoothstep(-.08,.5,dot(normal,normalize((viewMatrix*vec4(-.42,.74,.52,0.)).xyz)));
+  reflectedLight.directDiffuse*=mix(vec3(.26,.27,.36),vec3(1.32,1.2,1.04),kl);
+  reflectedLight.indirectDiffuse*=mix(vec3(.3,.33,.44),vec3(.8,.76,.7),kl)*mix(.8,1.2,upw*.5+.5);}`}`)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   reflectedLight.directSpecular*=mfxOcc;reflectedLight.indirectSpecular*=mfxOcc;`)
       .replace('#include <output_fragment>',`{vec3 vv=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vv),0.,1.),3.);
     float up=clamp(dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*.6+.5,0.,1.);
     outgoingLight+=vec3(.46,.55,.78)*fr*up*${pr[4].toFixed(2)}*mfxOcc;}
 #include <output_fragment>`)};
-  m.customProgramCacheKey=()=>key;m.needsUpdate=true}
+  KEYS.add(key);m.customProgramCacheKey=()=>key;m.needsUpdate=true}
 
 /* ---------- organic forms: capsule limbs become muscled, tapering limbs; big round parts get a finer mesh so the surface can carry lumps and fur ---------- */
 const LG={};let HSP=null;
 const ROLE={ua:[.16,.36,.1,.07,.12,1,1],fa:[.2,.24,.04,.06,.3,1.08,.9],th:[.14,.3,.09,.04,.2,1,1],sh:[.1,.26,-.02,.22,.32,.96,1],gen:[.1,.35,.03,.03,.15,1,1]};
-function limbGeo(TH,r,l,role){const k=r+'|'+l+'|'+role;if(LG[k])return LG[k];const[A,pk,fb,bb,tp,sx,sz]=ROLE[role],RS=24,NS=32,half=l/2+r,pos=[],uv=[],idx=[];
+function limbGeo(TH,r,l,role){const k=r+'|'+l+'|'+role;if(LG[k])return LG[k];const[A,pk,fb,bb,tp,sx,sz]=ROLE[role],RS=LOW?14:24,NS=LOW?16:32,half=l/2+r,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const u=i/NS,t=.5-.5*Math.cos(u*Math.PI),y=half-2*half*t,dy=Math.abs(y)-l/2,base=dy>0?Math.sqrt(Math.max(0,r*r-dy*dy)):r,tt=Math.min(1,Math.max(0,(half-y)/(2*half)));
     const sw=1+A*Math.exp(-Math.pow((tt-pk)/.2,2))-tp*Math.max(0,tt-.45)/.55*.6,bell=Math.exp(-Math.pow((tt-pk)/.22,2));
     for(let j=0;j<=RS;j++){const a=j/RS*Math.PI*2,cx=Math.sin(a),cz=Math.cos(a);let rr=base*sw*(1+fb*bell*Math.pow(Math.max(0,cz),2)+bb*bell*Math.pow(Math.max(0,-cz),2));
@@ -169,7 +176,7 @@ function limbGeo(TH,r,l,role){const k=r+'|'+l+'|'+role;if(LG[k])return LG[k];con
   const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
 
 /* straight rods become living shapes: bones get knobbly joint ends, other rods swell a little in the middle and close round */
-function rodGeo(TH,rt,rb,h,bone){const k='rod'+rt+'|'+rb+'|'+h+'|'+bone;if(LG[k])return LG[k];const NS=26,RS=18,pos=[],uv=[],idx=[];
+function rodGeo(TH,rt,rb,h,bone){const k='rod'+rt+'|'+rb+'|'+h+'|'+bone;if(LG[k])return LG[k];const NS=LOW?12:26,RS=LOW?10:18,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const t=i/NS,y=-h/2+h*t;let r=rb+(rt-rb)*t;
     r*=bone?1+.42*Math.exp(-Math.pow(t/.11,2))+.42*Math.exp(-Math.pow((1-t)/.11,2))-.1*Math.sin(Math.PI*t):1+.09*Math.sin(Math.PI*t);
     const e=Math.max(0,Math.abs(t-.5)*2-.86)/.14;r*=Math.sqrt(Math.max(0,1-e*e));
@@ -177,12 +184,27 @@ function rodGeo(TH,rt,rb,h,bone){const k='rod'+rt+'|'+rb+'|'+h+'|'+bone;if(LG[k]
   for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;idx.push(a,a+1,b,b,a+1,b+1)}
   const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
 /* horns, claws, tusks, quills: a concave taper that curls back along its length instead of a straight cone */
-function hornGeo(TH,R,h){const k='hn'+R+'|'+h;if(LG[k])return LG[k];const NS=18,RS=14,pos=[],uv=[],idx=[];
+function hornGeo(TH,R,h){const k='hn'+R+'|'+h;if(LG[k])return LG[k];const NS=LOW?9:18,RS=LOW?8:14,pos=[],uv=[],idx=[];
   for(let i=0;i<=NS;i++){const t=i/NS,y=-h/2+h*t,r=R*Math.pow(1-t,1.3)*(1+.06*Math.sin(t*28)*(1-t)),bz=-.2*h*t*t;
     for(let j=0;j<=RS;j++){const a=j/RS*Math.PI*2;pos.push(Math.sin(a)*r,y,bz+Math.cos(a)*r);uv.push(j/RS,t)}}
   for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;idx.push(a,a+1,b,b,a+1,b+1)}
   const c=pos.length/3;pos.push(0,-h/2,0);uv.push(.5,0);for(let j=0;j<RS;j++)idx.push(c,j+1,j);
   const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
+
+/* ---------- humanoid anatomy: neck-to-shoulder muscle, knuckled fingers and a thumb, toes on bare feet ---------- */
+function anatomy(H,TH,TX){const o=H.o||{};if(H.rig!=='hum'||(o.seg&&o.seg!=='cap'))return;const bw=o.bw||1;
+  const firstBall=p=>p&&p.children.find(c=>c.isMesh&&c.geometry.type==='SphereGeometry'&&c.visible);
+  const bare=m=>m&&m.isMeshStandardMaterial&&[K.skin,K.scale,K.plain,K.shell].includes(kindOf(m,TX));
+  const ball=(p,m,rx,ry,rz,x,y,z)=>{const b=new TH.Mesh(new TH.SphereGeometry(1,20,14),m);b.scale.set(rx,ry,rz);b.position.set(x,y,z);p.add(b);return b};
+  const rod=(p,m,r,l,x,y,z,rx,rz)=>{const g=new TH.Group();g.position.set(x,y,z);g.rotation.set(rx,0,rz);p.add(g);const t=new TH.Mesh(new TH.CylinderGeometry(r*.8,r,l,10),m);t.position.y=-l/2;g.add(t);return g};
+  /* trapezius: the neck flows down into the shoulders instead of a peg on a ball */
+  const neck=H.torso&&H.torso.children.find(c=>c.isMesh&&c.geometry.type==='CylinderGeometry'&&c.visible&&bare(c.material));
+  if(neck)for(const x of[-1,1]){const t=ball(H.torso,neck.material,.11*bw,.05,.07*bw,x*.085*bw,.5,-.02);t.rotation.z=x*.5}
+  for(const h of[H.handL,H.handR]){const b=firstBall(h);if(!b||!bare(b.material))continue;const m=b.material,sx=b.scale.x,sz=b.scale.z,r=Math.min(sx,sz)*.3;
+    for(let f=0;f<4;f++){const z=(f-1.5)*sz*.55;const a=rod(h,m,r,b.scale.y*.75,0,-b.scale.y*.75,z,.35,0);const c=rod(a,m,r*.85,b.scale.y*.55,0,-b.scale.y*.72,0,.55,0)}
+    rod(h,m,r*1.1,b.scale.y*.8,0,-b.scale.y*.2,sz*.95,-.5,0)}
+  for(const f of[H.ftL,H.ftR]){const b=firstBall(f);if(!b||!bare(b.material))continue;const m=b.material;
+    for(let k=0;k<3;k++)ball(f,m,b.scale.x*.3,b.scale.y*.42,b.scale.z*.22,(k-1)*b.scale.x*.62,b.position.y-b.scale.y*.25,b.position.z+b.scale.z*.92)}}
 function forms(H,TH,TX){if((H.rig==='hum'||H.rig==='quad')&&!(H.o&&H.o.seg&&H.o.seg!=='cap'))for(const p of[H.torso,H.trunk])if(p)hull(p,TH);const role=new Map();for(const[n,rl]of[['shL','ua'],['shR','ua'],['elL','fa'],['elR','fa'],['thL','th'],['thR','th'],['knL','sh'],['knR','sh']])if(H[n])role.set(H[n],rl);
   if(H.legs)for(const L of H.legs){if(L.th)role.set(L.th,'th');if(L.kn)role.set(L.kn,'sh')}
   const bb=new TH.Box3().setFromObject(H.root),Hm=Math.max(.2,bb.max.y-bb.min.y),ws=new TH.Vector3(),q=new TH.Quaternion(),pp=new TH.Vector3();
@@ -191,7 +213,7 @@ function forms(H,TH,TX){if((H.rig==='hum'||H.rig==='quad')&&!(H.o&&H.o.seg&&H.o.
     const org=[K.skin,K.fur,K.bone,K.plain,K.shell,K.scale,K.stone].includes(kd);
     if(g.type==='CylinderGeometry'&&org&&!g.parameters.openEnded){const q=g.parameters;if(q.height>2.2*Math.max(q.radiusTop,q.radiusBottom)){o.geometry=rodGeo(TH,q.radiusTop,q.radiusBottom,q.height,kd===K.bone);return}}
     if(g.type==='ConeGeometry'&&org&&kd!==K.stone&&kd!==K.fur&&g.parameters.radius<g.parameters.height*.3){const q=g.parameters;o.geometry=hornGeo(TH,q.radius,q.height);return}
-    if(g.type==='SphereGeometry'&&g.parameters.widthSegments===32&&g.parameters.thetaLength>3.1&&[K.skin,K.fur,K.stone,K.plain,K.gel,K.leather,K.cloth].includes(kd)){
+    if(!LOW&&g.type==='SphereGeometry'&&g.parameters.widthSegments===32&&g.parameters.thetaLength>3.1&&[K.skin,K.fur,K.stone,K.plain,K.gel,K.leather,K.cloth].includes(kd)){
       o.matrixWorld.decompose(pp,q,ws);if(Math.max(ws.x,ws.y,ws.z)>Hm*.035){if(!HSP){HSP=new TH.SphereGeometry(1,LOW?56:72,LOW?38:48);HSP.computeBoundingBox();HSP.computeBoundingSphere()}o.geometry=HSP}}})}
 
 /* one smooth hull over the round parts that make up a torso or a beast's trunk: same skin, no seams or creases between the stacked balls */
@@ -205,7 +227,7 @@ function hull(P,TH){const ch=P.children.filter(o=>o.isMesh&&o.visible&&Math.abs(
     const ax=(hi[2]-lo[2])>(hi[1]-lo[1])*1.15?2:1,u=0,v=ax==1?2:1;
     /* pieces must chain along the axis (each one overlapping the span of the others) */
     const sp=E.map(e=>[e.c[ax]-e.r[ax],e.c[ax]+e.r[ax]]).sort((a,b)=>a[0]-b[0]);let reach=sp[0][1],ok=true;for(let i=1;i<sp.length;i++){if(sp[i][0]>reach-.004){ok=false;break}reach=Math.max(reach,sp[i][1])}if(!ok)continue;
-    const NS=44,RS=40,a0=lo[ax],a1=hi[ax],R=[],C=[];
+    const NS=LOW?24:44,RS=LOW?20:40,a0=lo[ax],a1=hi[ax],R=[],C=[];
     for(let i=0;i<=NS;i++){const t=a0+(a1-a0)*(.5-.5*Math.cos(i/NS*Math.PI));let cw=0,cs=0;const sl=[];
       for(const e of E){const d=(t-e.c[ax])/e.r[ax];if(Math.abs(d)>=1)continue;let ru,rv;
         if(e.cyl){const f=(e.c[ax]+e.r[ax]-t)/(2*e.r[ax]);const rr=e.rt+(e.rb-e.rt)*f;ru=rr*e.sx;rv=rr*e.sz}else{const k=Math.sqrt(1-d*d);ru=e.r[u]*k;rv=e.r[v]*k}
@@ -217,8 +239,13 @@ function hull(P,TH){const ch=P.children.filter(o=>o.isMesh&&o.visible&&Math.abs(
     /* soften along the axis so the joins between parts flow */
     for(let pass=0;pass<3;pass++)for(let j=0;j<RS;j++){const col=R.map(r=>r[j]);for(let i=1;i<NS;i++)R[i][j]=(col[i-1]+2*col[i]+col[i+1])/4}
     for(let pass=0;pass<2;pass++)for(let i=0;i<=NS;i++){const r=R[i].slice();for(let j=0;j<RS;j++)R[i][j]=(r[(j+RS-1)%RS]+2*r[j]+r[(j+1)%RS])/4}
+    const ana=ax==1&&[K.skin,K.plain,K.scale].includes(kindOf(m));
     const pos=[],uv=[],idx=[];
-    for(let i=0;i<=NS;i++){const t=a0+(a1-a0)*(.5-.5*Math.cos(i/NS*Math.PI));for(let j=0;j<=RS;j++){const th=j/RS*Math.PI*2,rr=(i==0||i==NS)?0:R[i][j%RS];const q=[0,0,0];q[ax]=t;q[u]=Math.sin(th)*rr;q[v]=C[i]+Math.cos(th)*rr;pos.push(q[0],q[1],q[2]);uv.push(j/RS,i/NS)}}
+    for(let i=0;i<=NS;i++){const t=a0+(a1-a0)*(.5-.5*Math.cos(i/NS*Math.PI)),tn=(t-a0)/(a1-a0);for(let j=0;j<=RS;j++){const th=j/RS*Math.PI*2;let rr=(i==0||i==NS)?0:R[i][j%RS];
+      if(ana&&rr>0){const fr=Math.cos(th),sd=Math.sin(th);
+        if(fr>0){rr*=1+.05*Math.exp(-Math.pow((tn-.66)/.09,2))*Math.pow(Math.abs(sd),.5)*fr-.025*Math.exp(-Math.pow((tn-.56)/.05,2))*fr;
+          if(tn>.2&&tn<.55)rr*=1+.018*fr*Math.pow(Math.abs(Math.cos(tn*Math.PI*9)),2)*(Math.abs(sd)<.35?1:0)}
+        else rr*=1-.03*Math.exp(-Math.pow(sd/.12,2))*(-fr)}const q=[0,0,0];q[ax]=t;q[u]=Math.sin(th)*rr;q[v]=C[i]+Math.cos(th)*rr;pos.push(q[0],q[1],q[2]);uv.push(j/RS,i/NS)}}
     for(let i=0;i<NS;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;if(ax==1)idx.push(a,a+1,b,b,a+1,b+1);else idx.push(a,b,a+1,b,b+1,a+1)}
     const g=new TH.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setAttribute('uv',new TH.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
     const h=new TH.Mesh(g,m);h.frustumCulled=false;P.add(h);for(const o of L)o.visible=false}}
@@ -241,14 +268,14 @@ function contact(type,H,TH,TX){
     if(!glow&&!clear&&rw>Hm*.012){const E=new TH.Matrix4().copy(o.matrixWorld).multiply(tm.makeTranslation(c.x,c.y,c.z)).multiply(sm.makeScale(hs.x,hs.y,hs.z));occ.push({r,mt,inv:E.invert(),cw,rw})}}
   release(type);const own=[];
   for(const r of rec){const n=r.n,A=new Float32Array(n*2),P=r.g.attributes.position;
-    if(r.kd!==K.glow&&r.kd>=0){const near=occ.filter(q=>q.r!==r&&q.cw.distanceTo(r.cw)<q.rw*1.35+r.rw);
+    if(r.kd!==K.glow&&r.kd>=0){let near=occ.filter(q=>q.r!==r&&q.cw.distanceTo(r.cw)<q.rw*1.35+r.rw);if(LOW&&near.length>8)near=near.sort((a,b)=>b.rw-a.rw).slice(0,8);
       const M=r.o.matrixWorld.elements;
       for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const wx=M[0]*x+M[4]*y+M[8]*z+M[12],wy=M[1]*x+M[5]*y+M[9]*z+M[13],wz=M[2]*x+M[6]*y+M[10]*z+M[14];let a=0;
         for(const q of near){const e=q.inv.elements;const qx=e[0]*wx+e[4]*wy+e[8]*wz+e[12],qy=e[1]*wx+e[5]*wy+e[9]*wz+e[13],qz=e[2]*wx+e[6]*wy+e[10]*wz+e[14];const d2=qx*qx+qy*qy+qz*qz;
           if(d2<1.69){const d=Math.sqrt(d2);let c=Math.min(1,(1.3-d)/.36);c=c*c*(3-2*c);const w=Math.min(1,Math.max(.3,q.rw/(r.rw*.7)))*(q.mt===r.mt?.4:1);a=1-(1-a)*(1-.55*c*w)}}
         A[i*2]=a}
       /* gentle organic lumps only on round, finely divided parts (not on blades, teeth or thin plates) */
-      const lump=(n>=150&&[K.skin,K.fur,K.stone,K.bone,K.plain,K.gel,K.wrap,K.leather].includes(r.kd))?Math.min(1,r.rw/(Hm*.07)):0;
+      const lump=(!LOW&&n>=150&&[K.skin,K.fur,K.stone,K.bone,K.plain,K.gel,K.wrap,K.leather].includes(r.kd))?Math.min(1,r.rw/(Hm*.07)):0;
       if(lump>0)for(let i=0;i<n;i++)A[i*2+1]=lump}
     const g2=new TH.BufferGeometry();g2.index=r.g.index;for(const k in r.g.attributes)g2.attributes[k]=r.g.attributes[k];g2.groups=r.g.groups.slice();g2.drawRange={...r.g.drawRange};
     g2.boundingBox=r.g.boundingBox;g2.boundingSphere=r.g.boundingSphere;g2.setAttribute('mfxA',new TH.BufferAttribute(A,2));r.o.geometry=g2;own.push([r.o,r.g,g2])}
@@ -256,8 +283,335 @@ function contact(type,H,TH,TX){
   /* keep the extra buffers of at most a few dozen monster kinds (an evicted kind simply recomputes when it comes back) */
   while(order.length>(LOW?16:28))release(order[0])}
 
-window.MOBFX={v:1,
+
+/* ---------- remade models, one race at a time (our own designs). They keep every joint of the original rig, so poses and attacks are unchanged ---------- */
+const gs=t=>Math.exp(-t*t),sst=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+function sculpt(TH,key,fn,ws=56,hs=40){if(LOW){ws=Math.ceil(ws*.55);hs=Math.ceil(hs*.55)}if(LG[key])return LG[key];const g=new TH.SphereGeometry(1,ws,hs),P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const r=fn(P.getX(i),P.getY(i),P.getZ(i));P.setXYZ(i,r[0],r[1],r[2])}g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[key]=g}
+function KIT(H,TH,TX){const mats={};
+  const mat=(k,c,o={})=>mats[k]||(mats[k]=new TH.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0,envMapIntensity:.35},o)));
+  const add=(p,g,m,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new TH.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.frustumCulled=false;p.add(o);return o};
+  const SP=new TH.SphereGeometry(1,LOW?14:24,LOW?10:16);
+  return{mat,add,ball:(p,m,rx,ry,rz,x,y,z)=>add(p,SP,m,x,y,z,rx,ry,rz),
+    rod:(p,m,r0,r1,l,x,y,z,rx=0,ry=0,rz=0)=>{const g=new TH.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,rz);p.add(g);add(g,new TH.CylinderGeometry(r0,r1,l,LOW?7:12),m,0,-l/2,0);return g},
+    horn:(p,m,r,h,x,y,z,rx=0,ry=0,rz=0,sz=1)=>{const o=add(p,hornGeo(TH,r,h),m,x,y,z);o.rotation.set(rx,ry,rz);o.scale.z=sz;return o},
+    slab:(p,m,w,h,d,x,y,z,rx=0,ry=0,rz=0)=>{const o=add(p,new TH.BoxGeometry(w,h,d,3,6,1),m,x,y,z);o.rotation.set(rx,ry,rz);return o},
+    leather:()=>mat('lea',0x4a3020,{map:TX.leather,roughness:.75}),bone:()=>mat('bone',0xd8ccb0,{map:TX.bone,roughness:.55}),
+    iron:()=>mat('iron',0x4a4644,{metalness:.85,roughness:.42,envMapIntensity:1}),rag:c=>mat('rag'+c,c,{map:TX.rag,roughness:.95,side:TH.DoubleSide}),
+    glow:c=>mat('gl'+c,0x220a04,{emissive:c,emissiveIntensity:1.6,roughness:.3})}}
+/* hide the parts an old head was made of (skin, eyes, nose, tusks, hair) but keep helmets and big horns added by the outfit */
+function clearHead(H,TX,extra=[],keepBoneR=.02){for(const c of H.head.children){if(!c.isMesh)continue;const m=[].concat(c.material)[0];if(!m||!m.isMeshStandardMaterial)continue;const k=kindOf(m,TX),hx=m.color.getHex();
+  const old=m===H.o.sk||(k===K.glow&&c.scale.x<.03)||(k===K.bone&&c.geometry.type==='ConeGeometry'&&c.geometry.parameters.radius<keepBoneR)||[0x1a1410,0x0a0808,0x1a140c,0x3a1a14,0x2a2a20,0x050505,0xf0e8d0].includes(hx)||extra.includes(hx)||(m.map===TX.hide);
+  if(old)c.visible=false}}
+/* torn strips hanging from a joint: each one a thin, slightly twisted ribbon with a ragged end */
+function strips(K2,p,m,n,y,z,w,len,spread,seed=1){for(let k=0;k<n;k++){const f=(k+.5)/n-.5,l=len*(.7+.45*((k*seed*7+3)%5)/4);const s=K2.slab(p,m,w*(.8+((k*3)%3)*.15)/n*2.2,l,.008,f*spread,y-l/2,z,z>0?.06:-.06,0,(((k*5)%3)-1)*.07)}}
+
+const ORC={orc:{eye:0xffb020},orcw:{eye:0xff9020,helm:1},orca:{eye:0xffc040},orcl:{eye:0xff4020,paint:0x9a1a12,chief:1},orcs:{eye:0x80ff60,paint:0xd8d8c8,helm:1}};
+function orcHead(H,TH,TX,K2,cfg){if(!H.o.sk.userData.mfxTone){H.o.sk.userData.mfxTone=1;H.o.sk.color.lerp(new TH.Color(0x4a4a34),.4).multiplyScalar(.82)}const sk=H.o.sk,dk=K2.mat('orcdk'+sk.color.getHex(),sk.color.clone().multiplyScalar(.6).getHex(),{map:TX.leather,roughness:.7});clearHead(H,TX,[0xe0e0e0,0xb02020]);const p=H.head;
+  const g=sculpt(TH,'orchead',(x,y,z)=>{let X=x,Y=y,Z=z;const fz=Math.max(0,z),low=sst(.0,-.75,y);
+    if(Y>.45)Y=.45+(Y-.45)*.78;X*=1+.24*low;Z+=.3*low*Math.max(0,z+.25);Y-=.14*low;
+    Z+=.22*gs((y-.3)/.1)*fz*fz*(1-.35*Math.abs(x));Y+=.04*gs((y-.3)/.1)*fz;
+    for(const s of[-1,1])Z-=.17*gs((x-s*.35)/.15)*gs((y-.12)/.11)*fz;
+    Z+=.16*gs(x/.24)*gs((y+.06)/.15)*fz*fz*fz;X+=.05*Math.sign(x)*gs((Math.abs(x)-.6)/.15)*gs((y+.02)/.2)*fz;
+    Z-=.05*gs((y+.36)/.045)*gs(x/.5)*fz;Z-=.08*gs(y/.6)*Math.max(0,-z)*.5;return[X,Y,Z]});
+  K2.add(p,g,sk,0,.115,.008,.132,.138,.136);
+  for(const s of[-1,1]){K2.ball(p,K2.mat('orceye',0x1a0804,{roughness:.3}),.016,.012,.01,s*.046,.132,.108);K2.ball(p,K2.glow(cfg.eye),.008,.006,.006,s*.046,.133,.116);
+    K2.horn(p,K2.bone(),.013,.075,s*.052,.075,.148,0,0,-s*.25);
+    const e=K2.horn(p,sk,.034,.15,s*.135,.13,-.015,-.35,0,-s*1.25,.35);
+    K2.ball(p,K2.iron(),.009,.009,.009,s*.17,.115,-.01)}
+  for(let k=0;k<3;k++)K2.slab(p,dk,.012,.07-k*.015,.006,(k-1)*.035+.02,.11+k*.01,.138,0,0,.6);
+  if(cfg.paint)for(const s of[-1,1])K2.slab(p,K2.mat('paint'+cfg.paint,cfg.paint,{roughness:.8}),.016,.085,.004,s*.046,.122,.13,0,0,s*.15);
+  if(!cfg.helm){const hr=K2.mat('orchair',0x140e0a,{map:TX.fur,roughness:.9});K2.rod(p,hr,.026,.032,.07,0,.29,-.05,-.3);for(let k=0;k<4;k++)K2.ball(p,hr,.022-k*.003,.026,.022-k*.003,0,.3-k*.045,-.1-k*.03);K2.ball(p,K2.iron(),.03,.01,.03,0,.27,-.045)}}
+function orcGear(H,TH,TX,K2,cfg){const o=H.o,bw=o.bw||1,lr=o.lr||1,L=K2.leather(),B=K2.bone(),I=K2.iron(),T=H.torso;
+  /* teeth necklace on a cord */
+  const cord=K2.add(T,new TH.TorusGeometry(.12*bw,.006,6,28,Math.PI*1.1),L,0,.49,.015);cord.rotation.set(Math.PI/2+.35,0,Math.PI*-.05+Math.PI*1.45);
+  for(let k=0;k<7;k++){const a=(k-3)*.32,x=Math.sin(a)*.115*bw,z=Math.cos(a)*.1*bw+.02;K2.horn(T,B,.01,.05,x,.455-Math.abs(k-3)*.006,z,Math.PI-.3,0,0)}
+  /* bracers with iron studs */
+  for(const e of[H.elL,H.elR]){const br=K2.rod(e,L,.06*bw*lr,.052*bw*lr,.13,0,-.07,0);for(let k=0;k<3;k++)K2.ball(e,I,.011,.011,.011,0,-.1-k*.035,.058*bw*lr)}
+  /* belt trophy skull and ragged leather tassets */
+  const sk=K2.ball(H.hips,B,.045,.05,.042,0,.06,.15*bw);for(const s of[-1,1])K2.ball(H.hips,K2.mat('void',0x050302,{roughness:.9}),.012,.012,.006,s*.016,.068,.188*bw);
+  strips(K2,H.hips,L,5,.02,.13*bw,.2*bw,.2,.24*bw,1);strips(K2,H.hips,L,4,.02,-.12*bw,.18*bw,.18,.22*bw,2);
+  /* old scars, raised and darker */
+  const sc=K2.mat('scar'+o.sk.color.getHex(),o.sk.color.clone().multiplyScalar(.55).getHex(),{roughness:.5});
+  K2.slab(T,sc,.008,.16,.008,.05,.33,.135*bw,0,0,.7);K2.slab(T,sc,.006,.1,.008,-.08,.25,.13*bw,0,0,-.5);if(H.shR)K2.slab(H.shR,sc,.006,.08,.006,.0,-.12,.055*bw,0,0,.4);
+  /* chief: a fur mantle over the shoulders */
+  if(cfg.chief){const fur=K2.mat('fur3',0x3a2a1c,{map:TX.fur,roughness:.95});const m=K2.add(T,new TH.TorusGeometry(.17*bw,.06,10,24),fur,0,.5,-.02);m.rotation.x=Math.PI/2;m.scale.z=.7}}
+function zombie(H,TH,TX,K2){const sk=H.o.sk,p=H.head;if(!sk.userData.mfxTone){sk.userData.mfxTone=1;sk.color.lerp(new TH.Color(0x6a6a5c),.35).multiplyScalar(.85)}clearHead(H,TX);
+  const g=sculpt(TH,'zhead',(x,y,z)=>{let X=x,Y=y,Z=z;const fz=Math.max(0,z);
+    if(Y>.5)Y=.5+(Y-.5)*.85;for(const s of[-1,1]){X-=s*.14*gs((x-s*.62)/.25)*gs((y+.18)/.2)*fz;Z-=.26*gs((x-s*.34)/.15)*gs((y-.1)/.12)*fz}
+    Z+=.12*gs((y-.27)/.09)*fz*fz;X+=Math.sign(x)*.05*gs((Math.abs(x)-.7)/.12)*gs((y-.02)/.1);Z-=.14*gs(x/.12)*gs((y+.08)/.1)*fz;
+    if(y<-.35){Y=-.35+(y+.35)*.6;X*=.85}return[X,Y,Z]});
+  K2.add(p,g,sk,0,.125,0,.108,.122,.117);
+  const flesh=K2.mat('flesh',0x3a1410,{roughness:.45}),T2=K2.bone(),V=K2.mat('void',0x050302,{roughness:.9});
+  for(const s of[-1,1]){K2.ball(p,V,.022,.018,.01,s*.038,.128,.093);K2.ball(p,K2.glow(0xc8d060),.006,.006,.005,s*.038,.128,.1)}
+  K2.ball(p,V,.012,.018,.01,0,.098,.108);
+  /* slack lower jaw hanging open, with a row of uneven teeth */
+  const jw=new TH.Group();jw.position.set(0,.07,.02);jw.rotation.x=.32;p.add(jw);K2.add(jw,sculpt(TH,'zjaw',(x,y,z)=>[x*(1-.25*Math.max(0,-y)),y,z*(1+.2*Math.max(0,z))],24,16),sk,0,-.022,.035,.068,.03,.06);
+  K2.ball(p,flesh,.055,.022,.03,0,.062,.07);for(let t=0;t<7;t++)K2.slab(p,T2,.009,.016-(t%3)*.003,.006,(t-3)*.014,.07,.098-Math.abs(t-3)*.006,0,0,(t%2-.5)*.2);
+  /* thin hair clinging to the scalp */
+  const hr=K2.mat('zhair',0x1a1612,{roughness:.9});for(let k=0;k<9;k++){const a=k*.7-2.8;K2.horn(p,hr,.006,.1+(k%3)*.04,Math.sin(a)*.09,.2,-.02+Math.cos(a)*.06-.04,Math.PI-.4+Math.cos(a)*.3,0,Math.sin(a)*.4)}
+  /* torn ear stub on one side, the other ear intact */
+  K2.ball(p,sk,.014,.03,.02,-.105,.12,0);K2.ball(p,flesh,.008,.012,.006,.104,.12,.005);
+  /* gaunt limbs: thinner muscle over the same joints */
+  for(const j of[H.shL,H.shR,H.elL,H.elR,H.thL,H.thR,H.knL,H.knR])if(j)for(const c of j.children)if(c.isMesh&&c.material===sk){c.scale.x*=.8;c.scale.z*=.8}
+  /* ribs showing through the chest, wounds, and the bone of one forearm */
+  const T=H.torso,rib=K2.mat('rib'+sk.color.getHex(),sk.color.clone().lerp(new TH.Color(0xd8d0b0),.35).getHex(),{map:TX.hide,roughness:.6});
+  for(let r=0;r<4;r++)for(const s of[-1,1]){const t=K2.add(T,new TH.TorusGeometry(.085-r*.004,.008,6,16,Math.PI*.45),rib,s*.02,.4-r*.045,.06);t.rotation.set(0,s>0?-.3:Math.PI+.3,-s*.35-.1);t.scale.z=.9}
+  for(const[pp,x,y,z,r]of[[T,.07,.18,.12,.035],[T,-.1,.34,.1,.025],[H.thL,.0,-.18,.07,.03]])if(pp){K2.ball(pp,flesh,r,r*1.2,r*.35,x,y,z);K2.ball(pp,T2,r*.25,r*.7,r*.2,x+r*.2,y,z+r*.15)}
+  if(H.elL){K2.rod(H.elL,T2,.012,.009,.16,.015,-.06,.01);K2.ball(H.elL,flesh,.028,.012,.028,.0,-.055,0)}
+  /* shirt torn to strips */
+  strips(K2,T,K2.rag(0x4a4238),6,.17,.13,.26,.14,.26,3);strips(K2,T,K2.rag(0x4a4238),5,.17,-.12,.24,.12,.24,4)}
+const MODELS={zombie,zombie2:zombie};for(const k in ORC)MODELS[k]=(H,TH,TX,K2)=>{orcHead(H,TH,TX,K2,ORC[k]);orcGear(H,TH,TX,K2,ORC[k])};
+
+const tone=(m,c,k,d)=>{if(m&&!m.userData.mfxTone){m.userData.mfxTone=1;m.color.lerp(new (window.THREE.Color)(c),k).multiplyScalar(d)}};
+/* a ridge of vertebrae and hooked spurs down the back: reads as a hunched, bony outline even at a few dozen pixels */
+function spine(K2,p,m,n,y0,y1,z,r,spur){for(let k=0;k<n;k++){const t=k/(n-1),y=y0+(y1-y0)*t;K2.ball(p,m,r*(1-.25*t),r*.8,r*.9,0,y,z-.01*Math.sin(t*3));if(spur)K2.horn(p,spur,r*.55,r*3.2*(1-.3*Math.abs(t-.4)),0,y+r*.4,z-r*1.4,-1.1-t*.3,0,0)}}
+function ghoul(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x52606a,.35,.82);const T=H.torso,B=K2.bone(),hr=K2.mat('ghair',0x16120f,{roughness:.9});
+  spine(K2,T,B,6,.12,.5,-.11,.03,K2.mat('gspur',0x2a2420,{roughness:.4}));
+  /* long lank hair falling over the back and face */
+  for(let k=0;k<11;k++){const a=(k/10-.5)*2.6;K2.horn(H.head,hr,.012,.2+(k%3)*.06,Math.sin(a)*.08,.12,-.02+Math.cos(a)*.05-.06,Math.PI-.25+Math.cos(a)*.15,0,Math.sin(a)*.35)}
+  /* grave-rags and a rusted shackle with a broken chain */
+  strips(K2,H.hips,K2.rag(0x2e2a26),5,.02,.11,.2,.22,.22,5);strips(K2,H.hips,K2.rag(0x2e2a26),4,.02,-.1,.18,.2,.2,6);
+  const I=K2.iron();if(H.elR){const c=K2.add(H.elR,new TH.TorusGeometry(.05,.012,6,16),I,0,-.2,0);c.rotation.x=Math.PI/2;for(let k=0;k<3;k++){const l=K2.add(H.elR,new TH.TorusGeometry(.016,.005,5,10),I,0,-.24-k*.028,.02);l.rotation.y=k%2?Math.PI/2:0}}}
+function skel(H,TH,TX,K2){const B=H.o.bm||H.o.sk;tone(H.o.bm,0x6a5a40,.55,.72);tone(H.o.sk,0x6a5a40,.55,.72);H.head.traverse(c=>{if(c.isMesh&&c.material.map===TX.bone)tone(c.material,0x6a5a40,.55,.72)});const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3}),p=H.head;
+  /* dented open helm with a nose guard and a rusted crest */
+  const dome=K2.add(p,new TH.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.52),I,0,.14,-.005,.118,.12,.128);
+  K2.add(p,new TH.TorusGeometry(.122,.012,6,24),rust,0,.145,-.005).rotation.x=Math.PI/2;K2.slab(p,I,.016,.08,.012,0,.12,.122);
+  for(let k=0;k<5;k++)K2.slab(p,rust,.01,.05+(k%2)*.02,.04,0,.27-Math.abs(k-2)*.012,.06-k*.045,0,0,0);
+  /* a long tattered mantle hanging from the shoulders, belt of rusted chain */
+  const cl=K2.rag(0x2a2226);strips(K2,H.torso,cl,7,.5,-.09,.32,.6,.34,7);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,cl,.07,.035,.07,0,.03,-.01);
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2;const l=K2.add(H.hips,new TH.TorusGeometry(.018,.005,5,10),rust,Math.sin(a)*.11,.03,Math.cos(a)*.08);l.rotation.y=a+(k%2)*Math.PI/2}}
+function goblin(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x5a5a2a,.4,.8);const L=K2.leather(),B=K2.bone(),p=H.head,T=H.torso;
+  /* patched leather skullcap with a bent spike, ears poking out */
+  K2.add(p,new TH.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI*.5),L,0,.15,-.01,.125,.1,.12);K2.horn(p,K2.iron(),.016,.1,0,.27,-.02,-.2,0,0);
+  /* scrap pauldron on one shoulder, satchel, bone charms, foot wraps */
+  if(H.shL){const sp=K2.add(H.shL,new TH.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.5),K2.iron(),0,.03,0,.085,.06,.085);sp.rotation.z=.3;K2.horn(H.shL,B,.012,.07,.03,.09,0,0,0,-.5)}
+  const bag=K2.ball(H.hips,L,.05,.06,.035,-.12,-.02,.03);K2.slab(T,L,.02,.5,.008,0,.3,.11,0,0,.75);
+  for(let k=0;k<4;k++)K2.horn(T,B,.008,.04,(k-1.5)*.03,.44,.1,Math.PI,0,0);
+  for(const f of[H.ftL,H.ftR])if(f)K2.add(f,new TH.CylinderGeometry(.05,.05,.04,10),K2.rag(0x5a4a34),0,.01,.02)}
+function lizard(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x3a4a2a,.35,.82);if(H.o.tm)tone(H.o.tm,0x3a4a2a,.35,.82);const fin=K2.mat('lfin',0xa02a18,{roughness:.55,side:TH.DoubleSide}),T=H.torso,L=K2.leather(),B=K2.bone();
+  /* a crimson sail of spines from crown to tail tip */
+  for(let k=0;k<6;k++){const y=.55-k*.08;K2.horn(T,fin,.03,.16+.06*Math.sin(k/5*Math.PI),0,y,-.12-.01*k,-.7,0,0,.4)}
+  for(let k=0;k<3;k++)K2.horn(H.head,fin,.02,.12-k*.02,0,.22-k*.03,-.04-k*.05,-.9,0,0,.4);
+  if(H.tail)H.tail.forEach((q,i)=>K2.horn(q,fin,.016*(1-i/8),.08*(1-i/7),0,.05*(1-i/8),-.05,-1.2,0,0,.4));
+  /* crossed baldric with tooth charms, bone-and-feather headband */
+  for(const s of[-1,1]){const b=K2.slab(T,L,.035,.55,.012,0,.3,s*.14,0,0,s*.6)}
+  for(let k=0;k<5;k++)K2.horn(T,B,.009,.045,(k-2)*.035,.42-Math.abs(k-2)*.02,.15,Math.PI,0,0);
+  K2.add(H.head,new TH.TorusGeometry(.1,.01,6,20),L,0,.17,0).rotation.x=Math.PI/2+.15;for(const s of[-1,1])K2.horn(H.head,K2.mat('feath'+s,s>0?0xb08a40:0x2a3a4a,{roughness:.8}),.015,.16,s*.08,.25,-.05,-.4,0,s*.5,.4)}
+Object.assign(MODELS,{ghoul,ghoul2:ghoul,skel,skel2:skel,goblin,lizard});
+
+/* ---------- batch 3: scorpions, spiders, golems ---------- */
+/* bristles along a leg segment: short dark hairs that break the smooth tube into a living outline */
+function bristle(K2,p,m,n,len,r,y0,y1,z){for(let k=0;k<n;k++){const t=k/(n-1),a=k*2.4;K2.horn(p,m,r*.25,len,Math.cos(a)*r,y0+(y1-y0)*t,z+Math.sin(a)*r,Math.sin(a)*1.2,0,-Math.cos(a)*1.2)}}
+function scorpX(H,TH,TX,K2){const o=H.o,s=o.s||1,metal=o.m.metalness>=.5;
+  if(!metal){tone(o.m,0x3a1a12,.55,.78);tone(o.d,0x1a0c08,.5,.75)}else{tone(o.m,0x6a4a18,.45,.7);tone(o.d,0x3a2810,.45,.7)}
+  const ridge=K2.mat('sridge'+o.d.color.getHex(),o.d.color.clone().multiplyScalar(.7).getHex(),{roughness:.35,metalness:o.d.metalness,envMapIntensity:.9});
+  const T=H.trunk;
+  /* armoured back plates with a keel and side spurs */
+  for(let k=0;k<4;k++){const z=(.12-k*.1)*s;K2.ball(T,ridge,(.17-k*.012)*s,.03*s,.045*s,0,.085*s,z);K2.horn(T,ridge,.012*s,.06*s,0,.11*s,z,-.5,0,0);
+    for(const x of[-1,1])K2.horn(T,ridge,.012*s,.07*s,x*.19*s,.02*s,z,0,0,-x*1.6)}
+  /* tail: a spur on every segment, the sting thicker and hooked */
+  H.tl.forEach((q,i)=>{K2.horn(q,ridge,.014*s,(.07-i*.006)*s,0,.06*s,-.04*s,-.6,0,0);for(const x of[-1,1])K2.ball(q,ridge,.02*s,.018*s,.03*s,x*.05*s,.01*s,-.04*s)});
+  if(H.sting)K2.horn(H.sting,K2.mat('sting',0x120604,{roughness:.25}),.032*s,.2*s,0,-.07*s,-.07*s,Math.PI*.75,0,0);
+  /* serrated pincers */
+  for(const c of H.claws){const pc=c.j.parent;for(let k=0;k<5;k++)K2.horn(pc,ridge,.008*s,.035*s,-c.x*.03*s,.0,(.06+k*.025)*s,0,0,c.x*1.4);K2.horn(pc,ridge,.014*s,.08*s,c.x*.05*s,.02*s,.0,0,0,-c.x*1.2)}
+  /* leg bristles */
+  const hm=K2.mat('shair',0x140a06,{roughness:.6});for(const L of H.legs)bristle(K2,L.a,hm,4,.05*s,.014*s,.05*s,.12*s,.1*s)}
+function spiderX(H,TH,TX,K2){const o=H.o,s=o.s||1;if(o.m.map===TX.fur){tone(o.m,0x2a2018,.4,.8);tone(o.d,0x140e0a,.4,.8);if(o.hair)tone(o.hair,0x3a2e22,.3,.85)}
+  const hm=o.hair||o.d,T=H.trunk,glow=o.mk&&o.mk.emissive&&o.mk.emissiveIntensity>.5;
+  /* knobbly leg joints and long bristles on every segment */
+  for(const L of H.legs){bristle(K2,L.a,hm,5,.06*s,.022*s,.04*s,.2*s,.12*s);const b=L.a.children.find(c=>c.isGroup);if(b){bristle(K2,b,hm,5,.05*s,.015*s,-.04*s,-.3*s,.05*s);K2.ball(b,o.d,.03*s,.028*s,.03*s,0,0,0)}}
+  /* abdomen: a shaggy crown of spines and a pale skull-like marking (our own pattern) */
+  const ab=T.children.find(c=>c.isGroup&&c.children.length>20);if(ab){for(let k=0;k<14;k++){const a=k*2.4,r=.13+.05*(k%2);K2.horn(ab,hm,.012*s,(.08+.03*(k%3))*s,Math.cos(a)*r*s,(.14+.04*Math.sin(k))*s,(-.2+Math.sin(a)*r)*s,-.4+Math.sin(a)*.5,0,-Math.cos(a)*.6)}
+    const mk=glow?o.mk:K2.mat('smark',0x8a7a5a,{roughness:.7});for(const x of[-1,1])K2.ball(ab,mk,.035*s,.012*s,.03*s,x*.045*s,.19*s,-.14*s);K2.ball(ab,mk,.03*s,.012*s,.06*s,0,.2*s,-.24*s);K2.ball(ab,mk,.05*s,.01*s,.015*s,0,.18*s,-.3*s)}
+  /* heavier fangs */
+  for(const c of H.claws)K2.horn(c.j,K2.mat('fang',0x0a0604,{roughness:.2,metalness:.2}),.02*s,.1*s,0,-.08*s,.02*s,Math.PI-.2,0,0)}
+function golemX(H,TH,TX,K2,type){const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3});
+  /* broken shackles and hanging chain on the wrists, rubble on the shoulders */
+  for(const h of[H.elL,H.elR])if(h){const c=K2.add(h,new TH.TorusGeometry(.1,.025,6,16),I,0,-.18,0);c.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const l=K2.add(h,new TH.TorusGeometry(.03,.009,5,10),k%2?rust:I,.06,-.23-k*.05,.04);l.rotation.y=k%2?Math.PI/2:0}}
+  if(type==='sgolem'){const mo=K2.mat('moss',0x2a3a18,{map:TX.fur,roughness:.95});for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<6;k++)K2.horn(sh,mo,.018,.12+(k%3)*.05,(k-2.5)*.035,-.02,.12,Math.PI-.1,0,(k-2.5)*.1)}}
+Object.assign(MODELS,{scorp:scorpX,kscorp:scorpX,bscorp:scorpX,spider:spiderX,vspider:spiderX});
+for(const g of['sgolem','rgolem','cgolem','mgolem','ogolem','tgolem','igolem'])MODELS[g]=(H,TH,TX,K2)=>golemX(H,TH,TX,K2,g);
+
+/* ---------- the frost kingdom (our own designs over the frost copies): cold palette, ice crystals, glowing eyes ----------
+   the bake grade takes about half the saturation and warms the blues, so these colours are picked deeper and bluer than they will read */
+function recol(H,fn){const C=new Map();H.root.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.color)return;const m=o.material;if(C.has(m)){o.material=C.get(m);return}const f=fn(m,o);if(!f){C.set(m,m);return}const n=m.clone();n.userData={};f(n);C.set(m,n);o.material=n})}
+const isGlow=m=>m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)*(m.emissiveIntensity||1)>.6;
+const lumOf=c=>.3*c.r+.59*c.g+.11*c.b;
+/* re-tint a whole body along a dark->light ice ramp, keeping each part's relative brightness */
+function frost(H,dark,light,o={}){const TH=window.THREE,D=new TH.Color(dark),Lc=new TH.Color(light);let lo=9,hi=-9;
+  H.root.traverse(q=>{if(q.isMesh&&q.material&&q.material.color&&!isGlow(q.material)){const l=lumOf(q.material.color);lo=Math.min(lo,l);hi=Math.max(hi,l)}});
+  recol(H,(m,q)=>isGlow(m)||(o.skip&&o.skip(m,q))?null:(n=>{const t=hi-lo>.02?(lumOf(m.color)-lo)/(hi-lo):.6;n.color.copy(D).lerp(Lc,Math.pow(t,o.g||.8));
+    if(o.rough!=null)n.roughness=o.rough;if(o.metal!=null)n.metalness=o.metal;if(o.em){n.emissive=new TH.Color(o.em);n.emissiveIntensity=o.ei||.35}else if(n.emissive)n.emissive.setHex(0);
+    if(o.op){n.transparent=true;n.opacity=o.op}if(o.map!==undefined&&n.map!==TX0.hide)n.map=o.map}))}
+let TX0={},ICEL=[];
+/* crystals must not grow the body's box: the game fits each model to its height, so a tall shard would shrink the whole monster */
+function keepBox(H,b0){/* the game fits each model to its box height, so ornaments (horns, crowns, shards) get a bounding box of a single point at their root:
+  they still draw in full, but the body keeps exactly the size it had without them */
+  const TH=window.THREE;for(const o of ICEL){if(!o.isMesh||!o.geometry)continue;o.frustumCulled=false;o.geometry=o.geometry.clone();o.geometry.boundingBox=new TH.Box3(new TH.Vector3(),new TH.Vector3())}}
+function ICEK(K2,TH){const ice=K2.mat('icecr',0x8fd0ff,{roughness:.08,metalness:.1,transparent:true,opacity:.92,emissive:0x2a8cff,emissiveIntensity:1.05,envMapIntensity:1.4});
+  const OCT=new TH.OctahedronGeometry(1,0);return{ice,cr:(p,x,y,z,r,l,rx=0,rz=0,ry=0)=>{const o=K2.add(p,OCT,ice,x,y,z,r,l,r);o.rotation.set(rx,ry,rz);ICEL.push(o);return o},
+    eye:(p,x,y,z,r=.012)=>K2.ball(p,K2.glow(0x7fe4ff),r,r*.7,r*.6,x,y,z)}}
+/* a ridge of ice shards along a four-legged back */
+function backShards(C,T,s,n=7,len=1){for(let k=0;k<n;k++){const z=(.3-k*.6/(n-1))*s;C.cr(T,(k%2?.035:-.035)*s,(.13+.015*Math.sin(k))*s,z,.026*s,(.08+.04*(k%3))*s*len,-1.15,(k%2?-.45:.45))}}
+/* hanging icicles under a limb */
+function icicles(C,p,y,n=3,z=.05,r=.012){for(let k=0;k<n;k++)C.cr(p,(k-(n-1)/2)*.03,y,z,r,.06+k%2*.03)}
+/* long ice talons on both hands */
+function talons(C,H,l=.1){for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)C.cr(h,(k-1)*.025,-.08-l*.5,.03,.01,l,.25,(k-1)*.25)}
+/* shaggy fur tufts on the shoulders and upper arms */
+function tufts(K2,H,fur){for(const e of[H.elL,H.elR,H.shL,H.shR])if(e)for(let k=0;k<5;k++){const a=k*1.25;K2.horn(e,fur,.03,.14,Math.cos(a)*.06,-.05,Math.sin(a)*.06,Math.PI+Math.sin(a)*.3,0,Math.cos(a)*.3)}}
+function isLeg(H,o){return!!(H.legs&&H.legs.some(L=>[L.th,L.kn,L.a].includes(o.parent)))}
+function fwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.setHex(isLeg(H,o)?0x284878:0x98c4f0);n.roughness=.85}));
+  const s=H.o.s||1;backShards(C,H.trunk,s);for(let k=0;k<5;k++)C.cr(H.head,(k-2)*.025*s,-.08*s,.12*s,.01*s,.05*s,0,0)}
+function iboar(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.setHex(isLeg(H,o)||L<.3?0x223e6c:0x9cc8f2);n.roughness=.85}));
+  const s=H.o.s||1;backShards(C,H.trunk,s,9,1.3);for(const x of[-1,1])C.cr(H.head,x*.06*s,-.01*s,.17*s,.02*s,.11*s,-1.1,x*.45);for(const x of[-1,1])C.eye(H.head,x*.05*s,.05*s,.12*s,.012*s)}
+function yeti(H,TH,TX,K2){const C=ICEK(K2,TH);
+  /* the ogre's topknot and hair go: a yeti's crown is a rounded fur cap */
+  for(const c of[...H.head.children])if(c.isMesh&&c.position.y>.2&&!isGlow(c.material))c.visible=false;
+  recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const face=o.parent===H.head&&o.material.map===TX.hide;n.color.setHex(face?0x4a6c9c:0xc0dcf8);n.roughness=.9;if(!face)n.map=TX.fur}));
+  const fur=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95}),T=H.torso,bw=H.o.bw||1;
+  for(let k=0;k<7;k++){const a=(k-3)*.4;K2.horn(H.head,fur,.035,.1,Math.sin(a)*.09,.2,Math.cos(a)*.06-.03,-.5,0,-a*.6)}
+  for(let k=0;k<12;k++){const a=(k/11-.5)*3;K2.horn(T,fur,.05,.22+(k%3)*.06,Math.sin(a)*.2*bw,.5,Math.cos(a)*.12*bw-.02,Math.PI-.15,0,Math.sin(a)*.35)}
+  tufts(K2,H,fur);for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.26);
+  for(const x of[-1,1])C.eye(H.head,x*.045,.135,.125,.014)}
+function itroll(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.35?0x1e3a66:0x86b4e4);n.roughness=.8}));
+  const fur=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95}),T=H.torso;tufts(K2,H,fur);
+  for(let k=0;k<6;k++)C.cr(T,(k%2?.08:-.08)*(1+k*.1),.3+k*.06,-.18,.03,.1+(k%3)*.05,-.8,(k%2?-.3:.3));for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.3,4);if(H.wpn)for(let k=0;k<5;k++){const a=k*1.26;C.cr(H.wpn,Math.cos(a)*.05,.3+(k%2)*.06,Math.sin(a)*.05,.02,.09,Math.sin(a)*.9,-Math.cos(a)*.9)}}
+function iwwolf(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{const L=lumOf(m.color);n.color.setHex(L<.4?0x2a4a7c:0xa8cff6);n.roughness=.85}));
+  const T=H.torso;for(let k=0;k<6;k++)C.cr(T,(k%2?.05:-.05),.25+k*.07,-.16,.022,.08+(k%3)*.04,-.9,(k%2?-.3:.3));
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<3;k++)C.cr(sh,(k-1)*.04,.1+(k%2)*.03,-.02,.018,.08+(k%2)*.04,-.3,(k-1)*.35);talons(C,H,.1);
+  const mane=K2.mat('yfur',0xd8ecff,{map:TX.fur,roughness:.95});for(let k=0;k<10;k++){const a=(k/9-.5)*3.4;K2.horn(T,mane,.04,.16+(k%3)*.04,Math.sin(a)*.16,.52,Math.cos(a)*.1-.04,Math.PI-.4,0,Math.sin(a)*.4)}}
+function iwraith(H,TH,TX,K2){const C=ICEK(K2,TH),p=H.head;frost(H,0x5a92d4,0xd0ecff,{em:0x2a6ab0,ei:.4,op:.84});
+  for(let k=0;k<7;k++){const a=(k-3)*.32;C.cr(p,Math.sin(a)*.1,.27+(3-Math.abs(k-3))*.02,Math.cos(a)*.08-.04,.014,.07+(3-Math.abs(k-3))*.03,-.2,-a*.6)}
+  for(const x of[-1,1])C.eye(p,x*.035,.12,.115,.016);for(let k=0;k<5;k++){const a=k*1.26;C.cr(H.torso,Math.cos(a)*.32,.2+(k%2)*.22,Math.sin(a)*.22,.03,.08,a,.5)}
+  strips(K2,H.hips,K2.mat('wrag',0x6aaaf0,{map:TX.rag,transparent:true,opacity:.7,side:TH.DoubleSide,roughness:.9,emissive:0x1a5aa0,emissiveIntensity:.4}),8,-.82,0,.5,.25,.5,9)}
+function ighoul(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x16284c,0x9cc4ee,{rough:.6,g:1.3});for(const e of[H.elL,H.elR])if(e)icicles(C,e,-.24);
+  for(let k=0;k<5;k++)C.cr(H.torso,(k-2)*.05,.32+(2-Math.abs(k-2))*.05,-.14,.018,.07+(2-Math.abs(k-2))*.03,-1,(k-2)*.25);talons(C,H,.12);
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<2;k++)C.cr(sh,(k-.5)*.05,.1,-.02,.018,.09,-.3,(k-.5)*.6)}
+function iknight(H,TH,TX,K2){const C=ICEK(K2,TH);recol(H,(m,o)=>isGlow(m)?null:(n=>{if(n.metalness>.4){n.color.setHex(0x7aa4dc);n.metalness=.55;n.roughness=.3;n.envMapIntensity=1.2}else{n.color.setHex(0x1f5cb8)}}));
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<4;k++)C.cr(sh,(k-1.5)*.04,.14+(k%2)*.03,-.02,.022,.1+(k%2)*.05,-.2,(k-1.5)*.35);
+  for(let k=0;k<3;k++)C.cr(H.head,(k-1)*.05,.3,-.02,.02,.1+(k==1?.06:0),-.2,(k-1)*.4);
+  K2.ball(H.head,K2.glow(0x7fe4ff),.05,.006,.006,0,.13,.125);strips(K2,H.torso,K2.mat('kcape',0x143a7a,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.5,-.17,.4,.75,.42,11)}
+function iglem(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x1e4c96,0x9ad6ff,{rough:.18,metal:.15,op:.95,em:0x0a3a6a,ei:.45,g:.7});
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<4;k++)C.cr(sh,(k-1.5)*.06,.22+(k%2)*.06,-.04,.04,.2+(k%3)*.08,-.3,(k-1.5)*.3);
+  for(let k=0;k<5;k++)C.cr(H.torso,(k-2)*.07,.5+(2-Math.abs(k-2))*.04,-.18,.045,.18+(2-Math.abs(k-2))*.08,-.6,(k-2)*.2);
+  for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)C.cr(h,(k-1)*.05,-.12,.08,.025,.09,.4,(k-1)*.4)}
+function igargo(H,TH,TX,K2){const C=ICEK(K2,TH);frost(H,0x24508e,0xa4d4fa,{rough:.22,metal:.15,em:0x0a3060,ei:.35});
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<3;k++)C.cr(sh,(k-1)*.05,.16+(k%2)*.04,-.03,.026,.12+(k%2)*.06,-.3,(k-1)*.35);
+  for(const x of[-1,1])C.cr(H.head,x*.07,.2,-.03,.016,.09,-.5,x*.5);for(let k=0;k<4;k++)C.cr(H.torso,0,.28+k*.08,-.17,.02,.07+(k%2)*.03,-1,0);talons(C,H,.09);for(const x of[-1,1])C.eye(H.head,x*.04,.13,.12,.013)}
+function ispider(H,TH,TX,K2){const C=ICEK(K2,TH),s=H.o.s||1;frost(H,0x0e1e40,0x4a8ad6,{rough:.3,metal:.2,g:1.1});
+  const T=H.trunk;for(let k=0;k<6;k++){const a=k*1.05;C.cr(T,Math.cos(a)*.09*s,.17*s,(-.24+Math.sin(a)*.09)*s,.026*s,(.08+.04*(k%2))*s,-1.1+Math.sin(a)*.3,-Math.cos(a)*.7)}}
+function iwitch(H,TH,TX,K2,queen){const C=ICEK(K2,TH),p=H.head,T=H.torso;
+  recol(H,(m,o)=>isGlow(m)?null:(n=>{const hair=m.map===TX.fur;if(hair){n.color.setHex(queen?0xeef6ff:0xa8c0e0);return}if(o.parent===p){n.color.setHex(0xc4dcf4);return}
+    n.color.setHex(queen?0xb4d8fa:0x1c3466);n.transparent=queen;n.opacity=queen?.92:1;n.emissive=new (window.THREE.Color)(queen?0x2a64a8:0x0a1e48);n.emissiveIntensity=queen?.35:.3;n.map=TX.rag}));
+  for(const x of[-1,1])C.eye(p,x*.035,.12,.105,.012);
+  /* white fur collar, ice staff with a crystal head */
+  K2.add(T,new TH.TorusGeometry(.17,.05,8,20),K2.mat('wcol',0xeef4ff,{map:TX.fur,roughness:.95}),0,.5,0).rotation.x=Math.PI/2;
+  if(H.handR){K2.rod(H.handR,K2.mat('wstaff',0x1c3a66,{roughness:.5}),.016,.02,1.2,0,.95,.02,0);C.cr(H.handR,0,1.02,.02,.045,.13);for(let k=0;k<3;k++)C.cr(H.handR,Math.cos(k*2.1)*.04,.96,Math.sin(k*2.1)*.04+.02,.015,.07,Math.sin(k*2.1)*.5,-Math.cos(k*2.1)*.5)}
+  if(queen){/* tall crystal crown, a deep blue train and shards circling her */for(let k=0;k<9;k++){const a=(k-4)*.3;C.cr(p,Math.sin(a)*.1,.24+(4-Math.abs(k-4))*.025,Math.cos(a)*.09-.02,.018,.08+(4-Math.abs(k-4))*.04,-.15,-a*.5)}
+    strips(K2,T,K2.mat('qcape',0x123a80,{map:TX.rag,roughness:.85,side:TH.DoubleSide,emissive:0x082a66,emissiveIntensity:.45}),8,.48,-.15,.42,1.1,.46,13);
+    for(let k=0;k<6;k++){const a=k*1.05;C.cr(T,Math.cos(a)*.42,.15+(k%3)*.18,Math.sin(a)*.3,.035,.1,a,.6)}}}
+/* each frost kin is first built with its mainland remodel (if it has one), then frozen over */
+const ICEB={fwolf:'dwolf',yeti:'ogre',iwraith:'wraith',iknight:'dknight',iglem:'sgolem',iwitch:'banshee',iqueen:'banshee',iboar:'boar',ispider:'spider',ighoul:'ghoul',iwwolf:'wwolf',itroll:'gtroll',igargo:'gargo'};
+const ICEF={fwolf,yeti,iwraith,iknight,iglem,iboar,ispider,ighoul,iwwolf,itroll,igargo,iwitch:(H,TH,TX,K2)=>iwitch(H,TH,TX,K2,0),iqueen:(H,TH,TX,K2)=>iwitch(H,TH,TX,K2,1)};
+for(const k in ICEF)MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;const b=MODELS[ICEB[k]];if(b)b(H,TH,TX,K2);H.root.updateMatrixWorld(true);const b0=new TH.Box3().setFromObject(H.root);ICEL=[];ICEF[k](H,TH,TX,K2);keepBox(H,b0);ICEL=[]};
+
+/* ---------- the abyss, floor 2: corrupted kin a step above their floor-1 selves (our own designs): violet soul-fire, black iron, bone spurs ---------- */
+/* where a ray from outside first meets the part's own surface (part-local coords): ornaments sit on the real armour, hood or skull */
+const RC=new (window.THREE?window.THREE.Raycaster:Object)();
+function hit(p,o,d,f){const TH=window.THREE;p.updateMatrixWorld(true);const O=p.localToWorld(new TH.Vector3(...o)),D=p.localToWorld(new TH.Vector3(...o).add(new TH.Vector3(...d))).sub(O).normalize();
+  RC.set(O,D);const ms=[];p.traverse(q=>{if(q.isMesh&&q.visible&&!ICEL.includes(q))ms.push(q)});const h=RC.intersectObjects(ms,false)[0];return h?p.worldToLocal(h.point.clone()).toArray():f}
+const backOf=(p,x,y,f)=>hit(p,[x,y,-3],[0,0,1],[x,y,f])[2],topOf=(p,x,z,f)=>hit(p,[x,3,z],[0,-1,0],[x,f,z])[1],frontOf=(p,x,y,f)=>hit(p,[x,y,3],[0,0,-1],[x,y,f])[2];
+function AKIT(K2,TH,TX){const vg=K2.glow(0x8a5cff),B=K2.mat('abone',0xcfc2a8,{map:TX.bone,roughness:.5}),I=K2.mat('aIron',0x241c2c,{metalness:.85,roughness:.35,envMapIntensity:1.1}),
+    rim=K2.mat('aRim',0xa080d0,{metalness:.8,roughness:.3});
+  const sp=(p,m,r,h,x,y,z,rx=0,ry=0,rz=0)=>{const o=K2.horn(p,m,r,h,x,y,z,rx,ry,rz);ICEL.push(o);return o};
+  return{vg,B,I,rim,sp,eye:(p,x,y,z,r=.014)=>K2.ball(p,vg,r,r*.7,r*.6,x,y,z),
+    /* a ridge of bone spurs down the back */spine:(T,n,y0,y1,z,len=.1,r=.02)=>{for(let k=0;k<n;k++){const t=k/(n-1||1),y=y1+(y0-y1)*t;sp(T,B,r,len*(1-.3*Math.abs(t-.4)),0,y,backOf(T,0,y,z)+.01,-1.25,0,0)}},
+    /* rune scars: small violet glows laid on a surface */runes:(p,pts,r=.012)=>{for(const[x,y,z]of pts)K2.ball(p,vg,r,r*1.6,r*.4,x,y,Math.max(z,frontOf(p,x,y,z)+r*.2))},
+    /* curled horns on a head */horns:(p,x,y,z,r,h,out=1)=>{for(const sx of[-1,1])sp(p,B,r,h,sx*x,y,z,-.12,0,-sx*.6*out)},
+    shackle:(h)=>{const c=K2.add(h,new TH.TorusGeometry(.07,.02,6,14),I,0,-.18,0);c.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const l=K2.add(h,new TH.TorusGeometry(.028,.008,5,10),I,.05,-.22-k*.045,.03);l.rotation.y=k%2?Math.PI/2:0}},
+    orbs:(p,n,r,y,s=.03)=>{for(let k=0;k<n;k++){const a=k*6.283/n;K2.ball(p,vg,s,s,s,Math.cos(a)*r,y+(k%2)*.12,Math.sin(a)*r)}}}}
+function zombie2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{const L=lumOf(m.color);n.color.lerp(new (window.THREE.Color)(0x5a3c86),.6).multiplyScalar(L<.25?.8:1)}));A.horns(H.head,.07,.17,-.02,.04,.26,.9);
+  /* bone spurs burst from spine and shoulders, a violet soul-light burns through the split ribs, shackles on both wrists */
+  A.spine(T,5,.12,.46,-.13,.2,.034);for(const sh of[H.shL,H.shR])if(sh){A.sp(sh,A.B,.03,.2,0,.08,-.02,-.3,0,0);A.sp(sh,A.B,.022,.13,.04,.05,-.04,-.6,0,-.6)}
+  for(const[x,y]of[[.05,.34],[-.05,.3],[.02,.24],[-.03,.4]])K2.ball(T,A.vg,.045,.03,.012,x,y,frontOf(T,x,y,.15)+.003);for(const x of[-1,1])A.eye(H.head,x*.038,.12,.11,.028);for(const e of[H.elL,H.elR])if(e)A.shackle(e)}
+function ghoul2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{n.color.lerp(new (window.THREE.Color)(0x4a3070),.6)}));A.horns(H.head,.06,.16,-.03,.04,.28,1.1);
+  for(const[x,y]of[[.04,.32],[-.05,.26],[0,.2]])K2.ball(T,A.vg,.04,.028,.012,x,y,frontOf(T,x,y,.14)+.003);A.spine(T,7,.05,.5,-.15,.22,.03);for(const x of[-1,1])A.eye(H.head,x*.036,.11,.11,.028);
+  for(const h of[H.handL,H.handR])if(h)for(let k=0;k<3;k++)A.sp(h,A.vg,.016,.24,(k-1)*.03,-.1,.03,Math.PI-.3,0,(k-1)*.25);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,A.B,.08,.05,.08,0,.06,0);A.runes(T,[[.05,.3,.14],[-.06,.25,.15]])}
+function skel2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),T=H.torso,p=H.head;recol(H,(m,o)=>isGlow(m)||m.metalness>.5?null:(n=>{n.color.lerp(new (window.THREE.Color)(0x8a70b0),.5)}));
+  /* black iron breastplate with a violet sigil, horned half-helm, round spiked shield, tattered cape */
+  K2.ball(T,A.I,.17,.16,.13,0,.32,.02);K2.ball(T,A.rim,.175,.03,.135,0,.2,.02);A.runes(T,[[0,.36,.15],[0,.29,.152],[.06,.32,.14],[-.06,.32,.14]],.026);
+  K2.ball(p,A.I,.13,.09,.13,0,.15,-.01);A.horns(p,.09,.18,-.02,.04,.26,.9);
+  for(const sh of[H.shL,H.shR])if(sh){K2.ball(sh,A.I,.09,.06,.09,0,.04,0);A.sp(sh,A.rim,.016,.09,0,.09,0,0,0,0)}
+  if(H.handL){const g=new TH.Group();g.position.set(-.06,-.06,.08);g.rotation.set(0,-.4,Math.PI/2);H.handL.add(g);const d=K2.add(g,new TH.CylinderGeometry(.16,.16,.03,LOW?10:18),A.I,0,0,0);
+    K2.add(g,new TH.TorusGeometry(.16,.015,6,20),A.rim,0,0,0).rotation.x=Math.PI/2;A.sp(g,A.rim,.025,.08,0,.03,0,0,0,0);A.runes(g,[[0,.02,.09],[.08,.02,-.04],[-.08,.02,-.04]],.01)}
+  strips(K2,T,K2.mat('acape',0x1c1224,{map:TX.rag,roughness:.9,side:TH.DoubleSide}),6,.48,-.15,.36,.6,.4,7);for(const x of[-1,1])A.eye(p,x*.035,.12,.1,.028)}
+function skull2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),p=H.head;recol(H,(m,o)=>isGlow(m)?(n=>{n.emissive.setHex(0xa040ff)}):(n=>{n.color.lerp(new (window.THREE.Color)(0x4a3a2a),.3)}));
+  /* hellfire: ram horns, a crown of violet flame tongues, jaw spurs */
+  A.horns(p,.08,.14,-.03,.035,.22,1.1);for(let k=0;k<7;k++){const a=(k-3)*.42;const o=K2.horn(p,K2.glow(0xc060ff),.016,.06+(3-Math.abs(k-3))*.02,Math.sin(a)*.08,.2,Math.cos(a)*.07-.03,-.2,0,-a*.5);ICEL.push(o)}
+  for(const x of[-1,1])A.sp(p,A.B,.008,.04,x*.05,.0,.09,Math.PI-.4,0,x*.3)}
+function wraith2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),p=H.head;recol(H,(m,o)=>isGlow(m)?null:(n=>{if(m.map!==TX.bone){n.color.setHex(0x3a2456);if(n.emissive){n.emissive.setHex(0x4a1a80);n.emissiveIntensity=.4}}}));
+  /* broken bone crown, chains wound round the body, long violet talons */
+  for(let k=0;k<5;k++){const a=(k-2)*.4;const x=Math.sin(a)*.1,z=Math.cos(a)*.08-.02;A.sp(p,A.B,.026,.14+(2-Math.abs(k-2))*.07,x,topOf(p,x,z,.22)-.04,z,-.25,0,-a*.7)}
+  const T=H.torso;for(let k=0;k<10;k++){const a=k*.75;const l=K2.add(T,new TH.TorusGeometry(.03,.009,5,10),A.I,Math.cos(a)*.2,.1-k*.035,Math.sin(a)*.16);l.rotation.set(k%2?Math.PI/2:0,a,0)}
+  strips(K2,H.hips,K2.mat('wrag2',0x5a2a90,{map:TX.rag,transparent:true,opacity:.85,side:TH.DoubleSide,roughness:.9,emissive:0x6a20c0,emissiveIntensity:.8}),8,-.82,0,.5,.25,.5,9);A.orbs(T,4,.36,.1,.04);for(const x of[-1,1])K2.ball(p,A.vg,.03,.02,.015,x*.04,.11,frontOf(p,x*.04,.11,.1)+.01)}
+function banshee2(H,TH,TX,K2){const A=AKIT(K2,TH,TX),p=H.head,T=H.torso;recol(H,(m,o)=>isGlow(m)?null:(n=>{const hair=m.map===TX.fur;n.color.setHex(hair?0x1a1222:o.parent===p?0xb8b0c8:0x3a2452);if(!hair&&o.parent!==p&&n.emissive){n.emissive.setHex(0x3a0a6a);n.emissiveIntensity=.4}}));
+  /* queen of the dead: tall bone crown with violet gems, high spiked collar, a halo of soul lights */
+  for(let k=0;k<7;k++){const a=(k-3)*.34;const x=Math.sin(a)*.09,z=Math.cos(a)*.08-.02;A.sp(p,A.B,.022,.12+(3-Math.abs(k-3))*.06,x,topOf(p,x,z,.22)-.03,z,-.15,0,-a*.55)}for(const x of[-1,0,1])K2.ball(p,A.vg,.012,.012,.012,x*.05,.25,.07);
+  for(let k=0;k<8;k++){const a=(k/7-.5)*3.6;A.sp(T,A.I,.014,.1+(k%2)*.04,Math.sin(a)*.15,.5,Math.cos(a)*.1-.05,-.4,0,Math.sin(a)*.6)}
+  A.orbs(T,6,.42,.15,.045);for(const x of[-1,1])A.eye(p,x*.035,.12,.1,.022)}
+function dknight2(H,TH,TX,K2,lord){const A=AKIT(K2,TH,TX),p=H.head,T=H.torso;
+  recol(H,(m,o)=>isGlow(m)?null:(n=>{if(n.metalness>.4){n.color.setHex(lord?0x4a3264:0x3e3056);n.metalness=.65;n.roughness=.3}}));
+  /* spiked pauldrons and violet rune seams; the lord adds great curled horns, a spiked crown, a long cape and a soul-fire blade */
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<(lord?4:3);k++)A.sp(sh,A.rim,.03,.17+(k%2)*.07,(k-1)*.05,.12,-.02,-.2,0,(k-1)*.4);K2.ball(p,A.vg,.055,.008,.008,0,.13,frontOf(p,0,.13,.12)+.004);if(H.wpn)for(let k=0;k<5;k++)K2.ball(H.wpn,A.vg,.01,.05,.006,0,.2+k*.12,0);
+  A.runes(T,[[0,.38,.16],[.06,.3,.16],[-.06,.3,.16],[0,.22,.165]],.024);if(!lord)A.horns(p,.1,.2,-.02,.035,.22,.8);
+  strips(K2,T,K2.mat('dcape'+(lord?1:0),lord?0x3a0c4a:0x1a1424,{map:TX.rag,roughness:.85,side:TH.DoubleSide,emissive:lord?0x1a0430:0,emissiveIntensity:.4}),lord?9:6,.5,-.17,.42,lord?1.05:.7,.44,11);
+  if(lord){A.horns(p,.1,.2,-.02,.065,.5,1.1);for(let k=0;k<5;k++){const a=(k-2)*.35;A.sp(p,A.vg,.014,.07+(2-Math.abs(k-2))*.03,Math.sin(a)*.11,.25,Math.cos(a)*.1-.02,-.15,0,-a*.6)}
+    A.orbs(T,5,.45,.2,.045);for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,A.B,.04,.045,.04,0,.08,.06)}}
+const ABYB={zombie2:'zombie',ghoul2:'ghoul',skel2:'skel',skull2:'skull',wraith2:'wraith',banshee2:'banshee',dknight2:'dknight',dlord:'dknight'};
+const ABYF={zombie2,ghoul2,skel2,skull2,wraith2,banshee2,dknight2:(H,TH,TX,K2)=>dknight2(H,TH,TX,K2,0),dlord:(H,TH,TX,K2)=>dknight2(H,TH,TX,K2,1)};
+for(const k in ABYF)MODELS[k]=(H,TH,TX,K2)=>{const b=MODELS[ABYB[k]];if(b)b(H,TH,TX,K2);H.root.updateMatrixWorld(true);const b0=new TH.Box3().setFromObject(H.root);ICEL=[];ABYF[k](H,TH,TX,K2);keepBox(H,b0);ICEL=[]};
+
+/* ---------- 솔빛 던전 boss, 폐광의 수정 거수: an old mine's guardian overgrown with sun-amber crystal (our own design) ---------- */
+function sboss(H,TH,TX,K2){const am=K2.mat('amber',0xe89a2a,{roughness:.1,metalness:.1,transparent:true,opacity:.92,emissive:0xb04a00,emissiveIntensity:.75,envMapIntensity:1.3}),
+    OCT=new TH.OctahedronGeometry(1,0),W=K2.mat('beam',0x8a6038,{map:TX.leather,roughness:.85}),I=K2.iron(),T=H.torso;
+  recol(H,(m,o)=>(isGlow(m)||m.transparent||(m.emissive&&m.emissive.getHex()))?(n=>{n.color.setHex(0xe89a2a);n.emissive=new TH.Color(0xb04a00);n.emissiveIntensity=isGlow(m)?1.2:.7}):(n=>{const L=lumOf(m.color);if(n.metalness<.5)n.color.setHex(L<.22?0x4a3c30:0x7a6a56)}));
+  const cr=(p,x,y,z,r,l,rx=0,rz=0)=>{const o=K2.add(p,OCT,am,x,y,z,r,l,r);o.rotation.set(rx,0,rz);ICEL.push(o);return o};
+  /* great crystal clusters breaking out of the shoulders and back */
+  for(const sh of[H.shL,H.shR])if(sh){const sx=sh===H.shL?-1:1;for(let k=0;k<5;k++)cr(sh,sx*(.02+k*.03),.14+(k%2)*.05,(k-2)*.04,.05+(k%2)*.02,.22+(k%3)*.12,(k-2)*.25,-sx*(.2+k*.15))}
+  for(let k=0;k<6;k++){const a=(k-2.5)*.35;cr(T,Math.sin(a)*.14,.45+(2.5-Math.abs(k-2.5))*.05,backOf(T,Math.sin(a)*.14,.45,-.2)+.02,.05,.18+(2.5-Math.abs(k-2.5))*.1,-.9,a*.6)}
+  /* a burning crystal heart in the chest */
+  cr(T,0,.32,frontOf(T,0,.32,.2)+.01,.06,.1,0,0);K2.ball(T,K2.glow(0xffb040),.03,.03,.03,0,.32,frontOf(T,0,.32,.2)+.04);
+  /* the mine it guarded: a timber yoke over the shoulders, two pickaxes driven into its back, a hanging lantern, iron rail bands on the forearms, crystal knuckles */
+  K2.slab(T,W,.8,.08,.09,0,.52,-.04,0,0,0);for(const sx of[-1,1])K2.add(T,new TH.TorusGeometry(.05,.012,5,12),I,sx*.32,.52,-.04).rotation.y=Math.PI/2;
+  for(const sx of[-1,1]){const g=new TH.Group();g.position.set(sx*.12,.3,backOf(T,sx*.12,.3,-.2));g.rotation.set(-.6,0,sx*.5);T.add(g);K2.rod(g,W,.012,.014,.5,0,.45,0);const hd=K2.add(g,new TH.BoxGeometry(.26,.03,.03),I,0,.45,0);hd.rotation.z=.12}
+  const lan=new TH.Group();lan.position.set(.2,.1,.12);H.hips.add(lan);K2.rod(lan,I,.004,.004,.12,0,0,0);K2.add(lan,new TH.BoxGeometry(.06,.08,.06),I,0,-.16,0);K2.ball(lan,K2.glow(0xffc060),.024,.03,.024,0,-.16,0);
+  for(const e of[H.elL,H.elR])if(e)for(let k=0;k<2;k++){const b=K2.add(e,new TH.TorusGeometry(.1,.018,5,14),I,0,-.08-k*.12,0);b.rotation.x=Math.PI/2}
+  for(const h of[H.handL,H.handR])if(h)for(let k=0;k<4;k++)cr(h,(k-1.5)*.05,-.04,.1,.025,.07,1.2,(k-1.5)*.3)}
+MODELS.sboss=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];sboss(H,TH,TX,K2);keepBox(H);ICEL=[]};
+
+/* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
+const OL=[[-1,0],[1,0],[0,-1],[0,1]];
+/* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */
+const ownGrade=k=>!!(k&&(ICEF[k.slice(4)]||ABYF[k.slice(4)]));
+function coldGrade(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,
+    f=v=>{v=v+(v-L)*.04;v=((v/255-.5)*1.12+.5)*255*.92;return v<0?0:v>255?255:v};D[i]=f(r)*.96;D[i+1]=f(gg);D[i+2]=Math.min(255,f(b)*1.04)}g.putImageData(id,0,0)}
+function post(g,w,h,k){const cold=ownGrade(k);if(cold)coldGrade(g,w,h);if(LOW)return postLite(g,w,h,cold);const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
+  for(let i=0;i<N;i++){A[i]=D[i*4+3];L[i]=.3*D[i*4]+.59*D[i*4+1]+.11*D[i*4+2]}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(A[i]<8)continue;let s=0,c=0;
+    for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const j=yy*w+xx;if(A[j]<128)continue;s+=L[j];c++}}
+    const l=L[i],bl=c?s/c:l,sh=(l-bl)*(SHARP),k=i*4;const r=D[k],gg=D[k+1],b=D[k+2],mx=Math.max(r,gg,b);
+    /* glows keep their colour; everything else loses some more saturation and gets a deeper low end */
+    const de=mx>225||cold?0:.24;
+    const f=v=>{v=v+(l-v)*de+sh;v/=255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;return v<0?0:v>255?255:v};D[k]=f(r);D[k+1]=f(gg);D[k+2]=f(b)}
+  g.putImageData(id,0,0)}
+const SHARP=.85;
+function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let k=0;k<D.length;k+=4){if(D[k+3]<8)continue;const r=D[k],gg=D[k+1],b=D[k+2],l=.3*r+.59*gg+.11*b,de=Math.max(r,gg,b)>225||cold?0:.24;
+    for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}g.putImageData(id,0,0)}
+window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
-    H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&m.userData.mfxKind==null)patch(m,kindOf(m,TX))});
-    forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
+    if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
+    H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});
+    if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
+    anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
 })();

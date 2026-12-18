@@ -393,6 +393,39 @@ function lizard(H,TH,TX,K2){const sk=H.o.sk;tone(sk,0x3a4a2a,.35,.82);if(H.o.tm)
   K2.add(H.head,new TH.TorusGeometry(.1,.01,6,20),L,0,.17,0).rotation.x=Math.PI/2+.15;for(const s of[-1,1])K2.horn(H.head,K2.mat('feath'+s,s>0?0xb08a40:0x2a3a4a,{roughness:.8}),.015,.16,s*.08,.25,-.05,-.4,0,s*.5,.4)}
 Object.assign(MODELS,{ghoul,ghoul2:ghoul,skel,skel2:skel,goblin,lizard});
 
+/* ---------- batch 3: scorpions, spiders, golems ---------- */
+/* bristles along a leg segment: short dark hairs that break the smooth tube into a living outline */
+function bristle(K2,p,m,n,len,r,y0,y1,z){for(let k=0;k<n;k++){const t=k/(n-1),a=k*2.4;K2.horn(p,m,r*.25,len,Math.cos(a)*r,y0+(y1-y0)*t,z+Math.sin(a)*r,Math.sin(a)*1.2,0,-Math.cos(a)*1.2)}}
+function scorpX(H,TH,TX,K2){const o=H.o,s=o.s||1,metal=o.m.metalness>=.5;
+  if(!metal){tone(o.m,0x3a1a12,.55,.78);tone(o.d,0x1a0c08,.5,.75)}else{tone(o.m,0x6a4a18,.45,.7);tone(o.d,0x3a2810,.45,.7)}
+  const ridge=K2.mat('sridge'+o.d.color.getHex(),o.d.color.clone().multiplyScalar(.7).getHex(),{roughness:.35,metalness:o.d.metalness,envMapIntensity:.9});
+  const T=H.trunk;
+  /* armoured back plates with a keel and side spurs */
+  for(let k=0;k<4;k++){const z=(.12-k*.1)*s;K2.ball(T,ridge,(.17-k*.012)*s,.03*s,.045*s,0,.085*s,z);K2.horn(T,ridge,.012*s,.06*s,0,.11*s,z,-.5,0,0);
+    for(const x of[-1,1])K2.horn(T,ridge,.012*s,.07*s,x*.19*s,.02*s,z,0,0,-x*1.6)}
+  /* tail: a spur on every segment, the sting thicker and hooked */
+  H.tl.forEach((q,i)=>{K2.horn(q,ridge,.014*s,(.07-i*.006)*s,0,.06*s,-.04*s,-.6,0,0);for(const x of[-1,1])K2.ball(q,ridge,.02*s,.018*s,.03*s,x*.05*s,.01*s,-.04*s)});
+  if(H.sting)K2.horn(H.sting,K2.mat('sting',0x120604,{roughness:.25}),.032*s,.2*s,0,-.07*s,-.07*s,Math.PI*.75,0,0);
+  /* serrated pincers */
+  for(const c of H.claws){const pc=c.j.parent;for(let k=0;k<5;k++)K2.horn(pc,ridge,.008*s,.035*s,-c.x*.03*s,.0,(.06+k*.025)*s,0,0,c.x*1.4);K2.horn(pc,ridge,.014*s,.08*s,c.x*.05*s,.02*s,.0,0,0,-c.x*1.2)}
+  /* leg bristles */
+  const hm=K2.mat('shair',0x140a06,{roughness:.6});for(const L of H.legs)bristle(K2,L.a,hm,4,.05*s,.014*s,.05*s,.12*s,.1*s)}
+function spiderX(H,TH,TX,K2){const o=H.o,s=o.s||1;if(o.m.map===TX.fur){tone(o.m,0x2a2018,.4,.8);tone(o.d,0x140e0a,.4,.8);if(o.hair)tone(o.hair,0x3a2e22,.3,.85)}
+  const hm=o.hair||o.d,T=H.trunk,glow=o.mk&&o.mk.emissive&&o.mk.emissiveIntensity>.5;
+  /* knobbly leg joints and long bristles on every segment */
+  for(const L of H.legs){bristle(K2,L.a,hm,5,.06*s,.022*s,.04*s,.2*s,.12*s);const b=L.a.children.find(c=>c.isGroup);if(b){bristle(K2,b,hm,5,.05*s,.015*s,-.04*s,-.3*s,.05*s);K2.ball(b,o.d,.03*s,.028*s,.03*s,0,0,0)}}
+  /* abdomen: a shaggy crown of spines and a pale skull-like marking (our own pattern) */
+  const ab=T.children.find(c=>c.isGroup&&c.children.length>20);if(ab){for(let k=0;k<14;k++){const a=k*2.4,r=.13+.05*(k%2);K2.horn(ab,hm,.012*s,(.08+.03*(k%3))*s,Math.cos(a)*r*s,(.14+.04*Math.sin(k))*s,(-.2+Math.sin(a)*r)*s,-.4+Math.sin(a)*.5,0,-Math.cos(a)*.6)}
+    const mk=glow?o.mk:K2.mat('smark',0x8a7a5a,{roughness:.7});for(const x of[-1,1])K2.ball(ab,mk,.035*s,.012*s,.03*s,x*.045*s,.19*s,-.14*s);K2.ball(ab,mk,.03*s,.012*s,.06*s,0,.2*s,-.24*s);K2.ball(ab,mk,.05*s,.01*s,.015*s,0,.18*s,-.3*s)}
+  /* heavier fangs */
+  for(const c of H.claws)K2.horn(c.j,K2.mat('fang',0x0a0604,{roughness:.2,metalness:.2}),.02*s,.1*s,0,-.08*s,.02*s,Math.PI-.2,0,0)}
+function golemX(H,TH,TX,K2,type){const I=K2.iron(),rust=K2.mat('rust',0x5a3018,{roughness:.85,metalness:.3});
+  /* broken shackles and hanging chain on the wrists, rubble on the shoulders */
+  for(const h of[H.elL,H.elR])if(h){const c=K2.add(h,new TH.TorusGeometry(.1,.025,6,16),I,0,-.18,0);c.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const l=K2.add(h,new TH.TorusGeometry(.03,.009,5,10),k%2?rust:I,.06,-.23-k*.05,.04);l.rotation.y=k%2?Math.PI/2:0}}
+  if(type==='sgolem'){const mo=K2.mat('moss',0x2a3a18,{map:TX.fur,roughness:.95});for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<6;k++)K2.horn(sh,mo,.018,.12+(k%3)*.05,(k-2.5)*.035,-.02,.12,Math.PI-.1,0,(k-2.5)*.1)}}
+Object.assign(MODELS,{scorp:scorpX,kscorp:scorpX,bscorp:scorpX,spider:spiderX,vspider:spiderX});
+for(const g of['sgolem','rgolem','cgolem','mgolem','ogolem','tgolem','igolem'])MODELS[g]=(H,TH,TX,K2)=>golemX(H,TH,TX,K2,g);
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 function post(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Float32Array(N),A=new Uint8Array(N);
@@ -407,7 +440,7 @@ function post(g,w,h){const id=g.getImageData(0,0,w,h),D=id.data,N=w*h,L=new Floa
 const SHARP=.85;
 window.MOBFX={v:2,ol:OL,post,
   dress(type,H,TH,TX){const t0=performance.now();
-    if(MODELS[type]&&H.head){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
+    if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&m.userData.mfxKind==null)patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
     anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};

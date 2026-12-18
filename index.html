@@ -7157,7 +7157,7 @@ function drawOther(r){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150
     {const lk=JSON.stringify([look.g,look.cls,look.eq]);if(r.pwK!==lk){r.pwK=lk;H3.prewarm(look,['idle','walk'])}}
     const dd=(d+HDIR)%8;if(!H3.has(look,dd,an)){H3.rush(look,dd,an,true);if(!r.bkT||time-r.bkT>.05){r.bkT=time;H3.pump(MOBILE?2:4)}}
     const f=H3.frame(look,dd,an,k);
-    if(f){const sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);lvPillar(r.lvAt);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);ctx.restore();return}}
+    if(f){const sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);lvPillar(r.lvAt);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);LVFX.front(r.lvAt);ctx.restore();return}}
   drawPlayer(X,Y,{fx:r.fx??0,fy:r.fy??1,g:look.g,cls:look.cls,eq:look.eq})}
 function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.save();ctx.globalAlpha=Math.min(1,S.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
   if(!S.L||S.z!=z){S.z=z;const L=[];let cur='';for(const ch of S.txt){if(ctx.measureText(cur+ch).width>170/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);S.L=L.slice(0,4);if(L.length>4)S.L[3]=S.L[3].slice(0,-1)+'…'}
@@ -7374,9 +7374,64 @@ const MINION={dlord:'skel2',wwalpha:'wwolf',orcl:'orc',kscorp:'scorp',gking:'gsk
 const TELE=[];
 function skRange(k,dp){return k=='charge'?dp>2&&dp<6.5:k=='leap'?dp>1.8&&dp<6.5:k=='slam'?dp<1.7:k=='poison'?dp<1.25:k=='mark'||k=='volley'?dp<7.5:k=='rock'?dp>1.2&&dp<7:k=='sting'?dp>.9&&dp<6.5:k=='nova'?dp<3:k=='summon'}
 function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false)}
-function lvBurst(x,y){if(x==null)return;ring(x,y,1.6,'#ffe27a',22);setTimeout(()=>ring(x,y,1.1,'#fff3b8',16),160);for(let k=0;k<26;k++){const a=R()*6.283,r=R()*.45;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*.25,vy:Math.sin(a)*.25,z:2+R()*10,vz:70+R()*90,t:0,life:.8+R()*.5,col:k%3?'#ffd84a':'#fff6c8'})}}
+/* 레벨업 이펙트 (LVFX): a clean golden rise around the hero, about 1.8 s.
+   ground: a soft pool of light and two thin waves rolling out over the ground
+   column: a slim beam shoots up from the feet and thins away
+   body:   light streaks and two spirals of star glints climb around the hero, split into a back half (behind the sprite)
+           and a front half (over it) so they really wrap around the body; a short flash at the chest and a glint above the head.
+   back(at)/front(at) are drawn in hero-local space (origin at the feet), so the effect follows the hero as it moves.
+   All glows, the beam and the star are cached sprites; nothing is built per frame. Fewer pieces on phones and low quality.
+   Uses the game's globals at call time: ctx, time, LQ, MOBILE. */
+const LVFX=(()=>{
+  const T=1.8;let S=null;
+  function spr(){if(S)return S;S={};
+    const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+    const rg=(x,cx,cy,r,st)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
+    S.glow=mk(64,64,(x)=>{x.fillStyle=rg(x,32,32,32,[[0,'rgba(255,250,225,1)'],[.25,'rgba(255,222,130,.55)'],[1,'rgba(255,190,80,0)']]);x.fillRect(0,0,64,64)});
+    S.pool=mk(64,64,(x)=>{x.fillStyle=rg(x,32,32,32,[[0,'rgba(255,226,140,.7)'],[.5,'rgba(255,196,90,.25)'],[1,'rgba(255,180,60,0)']]);x.fillRect(0,0,64,64)});
+    /* beam: bright soft-edged core fading to the top */
+    S.beam=mk(32,256,(x,w,h)=>{for(let i=0;i<w;i++){const d=Math.abs(i-15.5)/16,e=Math.pow(1-d,2.2);const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,`rgba(255,236,170,${e})`);g.addColorStop(.45,`rgba(255,226,140,${e*.55})`);g.addColorStop(1,'rgba(255,220,130,0)');x.fillStyle=g;x.fillRect(i,0,1,h)}
+      const c=x.createLinearGradient(0,h,0,0);c.addColorStop(0,'rgba(255,255,245,.9)');c.addColorStop(.6,'rgba(255,250,225,.35)');c.addColorStop(1,'rgba(255,250,225,0)');x.fillStyle=c;x.fillRect(14,0,4,h)});
+    /* four-point star glint with a small halo */
+    S.star=mk(32,32,(x)=>{x.fillStyle=rg(x,16,16,16,[[0,'rgba(255,248,210,.9)'],[.3,'rgba(255,214,110,.35)'],[1,'rgba(255,200,90,0)']]);x.fillRect(0,0,32,32);x.fillStyle='rgba(255,255,240,1)';
+      x.beginPath();x.moveTo(16,1);x.lineTo(17.3,14.7);x.lineTo(31,16);x.lineTo(17.3,17.3);x.lineTo(16,31);x.lineTo(14.7,17.3);x.lineTo(1,16);x.lineTo(14.7,14.7);x.closePath();x.fill()});
+    return S}
+  /* fixed layout per level-up, seeded from its start time so back and front agree without storing anything */
+  const lite=()=>LQ>=2||MOBILE||LQ>0;
+  const hash=(n)=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+  const img=(c,x,y,w,h,a)=>{if(a<=.01)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,x,y,w,h)};
+  /* side: -1 = back half, 1 = front half */
+  function body(la,side,seed){const s=spr(),lo=LQ>=2,ns=lo?4:lite()?7:10,ng=lo?4:lite()?6:8;
+    /* rising streaks */
+    ctx.lineCap='round';
+    for(let i=0;i<ns;i++){const th=i/ns*6.283+hash(seed+i)*.5,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;const d=hash(seed+i*7)*.45,tt=la-d;if(tt<0||tt>.75)continue;
+      const u=tt/.75,x=Math.cos(th)*21,y0=sn*8,h=-u*130-6,len=22+hash(seed+i*3)*30,a=Math.sin(u*Math.PI);
+      const g=ctx.createLinearGradient(0,y0+h+len,0,y0+h);g.addColorStop(0,'rgba(255,214,110,0)');g.addColorStop(1,`rgba(255,246,205,${a})`);ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,y0+h+len);ctx.lineTo(x,y0+h);ctx.stroke()}
+    /* two spirals of glints climbing around the body */
+    for(let j=0;j<2;j++)for(let i=0;i<ng;i++){const d=.08+i*.06+j*.03,tt=la-d;if(tt<0||tt>1)continue;const th=j*3.1416+tt*6+i*.95,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
+      const r=24*(1-tt*.4),x=Math.cos(th)*r,y=sn*r*.38-tt*96-6,a=(tt<.12?tt/.12:1)*(1-tt)*(side>0?1:.7),z=(7+4*hash(seed+i+j*20))*(1-tt*.4)*(1+.25*Math.sin(time*18+i));
+      img(s.star,x-z,y-z,z*2,z*2,a)}}
+  function back(at){const la=time-(at??-9);if(la<0||la>=T)return;const s=spr(),seed=Math.floor((at||0)*997);ctx.save();ctx.globalCompositeOperation='lighter';
+    /* ground pool and two waves */
+    const pa=la<.12?la/.12:Math.max(0,1-(la-.12)/1.4);ctx.save();ctx.scale(1,.42);img(s.pool,-60,-60,120,120,.85*pa);
+    for(let w=0;w<2;w++){const tt=la-w*.16;if(tt<0||tt>.7)continue;const u=tt/.7,r=12+u*(w?62:80),a=(1-u)*(1-u);ctx.globalAlpha=1;ctx.strokeStyle=`rgba(255,226,140,${a})`;ctx.lineWidth=2.4*(1-u)+.6;ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.stroke();
+      if(!lite()){ctx.strokeStyle=`rgba(255,250,225,${a*.8})`;ctx.lineWidth=.8;ctx.stroke()}}
+    ctx.restore();
+    /* beam shoots up, then thins */
+    const up=Math.min(1,la/.22),ba=la<.22?1:Math.max(0,1-(la-.22)/1.1),bw=(52-20*Math.min(1,la/1.2)),bh=165*up;img(s.beam,-bw*1.4,-bh*.8,bw*2.8,bh*.8+4,.3*ba);img(s.beam,-bw/2,-bh,bw,bh+4,.95*ba);
+    /* warm aura behind the body */
+    {const aa=la<.15?la/.15:Math.max(0,1-(la-.15)/1);img(s.glow,-40,-78,80,84,.5*aa)}
+    body(la,-1,seed);ctx.restore()}
+  function front(at){const la=time-(at??-9);if(la<0||la>=T)return;const s=spr(),seed=Math.floor((at||0)*997);ctx.save();ctx.globalCompositeOperation='lighter';
+    body(la,1,seed);
+    /* chest flash at the start, a glint crowning the beam */
+    if(la<.25){const u=la/.25;img(s.glow,-34*(.6+u*.6),-40-34*(.6+u*.6),68*(.6+u*.6),68*(.6+u*.6),(1-u)*.8)}
+    {const tt=la-.22;if(tt>0&&tt<.8){const u=tt/.8,z=(9+7*Math.sin(Math.min(1,u*2)*1.57))*(1-u*.5),a=Math.sin(Math.min(1,u*1.4)*Math.PI)*.95;ctx.save();ctx.translate(0,-92-u*12);ctx.rotate(u*.8);img(s.glow,-z*1.6,-z*1.6,z*3.2,z*3.2,a*.6);img(s.star,-z,-z,z*2,z*2,a);ctx.restore()}}
+    ctx.restore()}
+  return{back,front}})();
+function lvBurst(x,y){if(x==null)return;for(let k=0;k<(LQ>=2?4:8);k++){const a=R()*6.283,r=.15+R()*.3;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:0,vy:0,z:20+R()*40,vz:30+R()*30,fl:1,t:0,life:.9+R()*.5,col:k%2?'#ffe9a8':'#fffbe8'})}}
 function lvFx(){P.lvAt=time;lvBurst(P.x,P.y);float(P.x,P.y,'레벨업','#ffe27a','sm')}
-function lvPillar(at){const la=time-(at??-9);if(la<0||la>=1.4)return;const k=la<.2?la/.2:1-(la-.2)/1.2;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,6,0,-110);g.addColorStop(0,`rgba(255,220,110,${.55*k})`);g.addColorStop(.6,`rgba(255,240,170,${.25*k})`);g.addColorStop(1,'rgba(255,250,220,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,22,9,0,0,Math.PI);ctx.lineTo(-22,0);ctx.lineTo(-14,-110);ctx.lineTo(14,-110);ctx.lineTo(22,0);ctx.fill();ctx.restore()}
+function lvPillar(at){LVFX.back(at)}
 function ring(x,y,r,col,n=18){for(let k=0;k<n;k++){const a=k/n*6.283;parts.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,vx:Math.cos(a)*r*2.2,vy:Math.sin(a)*r*2.2,z:2,vz:20,t:0,life:.5,col})}}
 function mobSkill(m,dp,dt){
   if(m.t.boss&&!m.enr&&m.hp<m.t.hp*.4){m.enr=true;float(m.x,m.y,'분노!','#ff5040',true);shake=Math.max(shake||0,.3);ring(m.x,m.y,2,'#ff6040',24)}
@@ -11047,7 +11102,7 @@ function drawPlayer(px,py,o){
     if(f){const sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(px,py);const hop=an=='walk'?Math.abs(Math.sin(P.walk*9))*mk:0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate(P.lean||0);
       lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
-      ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);ctx.restore();return}}
+      ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);ctx.restore();return}}
   const OL='rgba(30,20,12,.62)';
   const L=lookOf(o),AR=L.ar,WL=L.wl,fem=L.f,longH=fem;
   /* tall build (about 7.5 heads): long legs, upper body raised by LX, small head; knight harness trim: blue (m) / gold (f) */

@@ -835,7 +835,8 @@ for(const k in SNOWX){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{f(H,TH,TX,K2);H
 
 /* ---------- realism batch 5 (Lv16~23): natural materials over toy colours ---------- */
 /* retone every non-glow part toward a natural colour, keeping each part's own light/dark so the model's shading survives */
-function natAll(H,tgt,k,lo=.45,f){natTone(H,tgt,k,Object.assign((m,o)=>!f||f(m,o),{lo}))}
+function natAll(H,tgt,k,lo=.45,f){const TH=window.THREE,T=new TH.Color(tgt),Lt=lumOf(T)||.3;recol(H,(m,o)=>{if(isGlow(m)||(m.transparent&&m.opacity<.6)||(f&&!f(m,o)))return null;const L=lumOf(m.color);
+  return n=>{const c=T.clone().multiplyScalar(Math.max(lo,Math.min(1.5,(L+.02)/(Lt+.02))));n.color.lerp(c,k);n.roughness=Math.max(n.roughness,.7);n.metalness=Math.min(n.metalness,.55);if(n.emissive&&!isGlow(m))n.emissiveIntensity*=.5}})}
 const dimGlow=(H,c,i)=>recol(H,m=>isGlow(m)?n=>{if(c!=null)n.emissive.setHex(c);n.emissiveIntensity=Math.min(n.emissiveIntensity,i)}:null);
 const R5={
  ghoul(H,K2){natAll(H,0x5c5e50,.7,.45,m=>lumOf(m.color)>.2&&m.map!==(TX0&&TX0.bone));dimGlow(H,0xb0b060,.6)},
@@ -844,7 +845,7 @@ const R5={
  fhound(H,K2){natAll(H,0x3a3430,.6,.5,m=>!isGlow(m));dimGlow(H,0xc0501a,.7)},
  bogm(H,K2,TH,TX){const ms=K2.mat('bmoss',0x4a5226,{map:TX.fur,roughness:.98}),mud=K2.mat('bmud',0x2e2618,{roughness:.6,transparent:true,opacity:.7});
    for(const j of[H.shL,H.shR,H.elL,H.elR])if(j)for(let i=0;i<3;i++)ICEL.push(K2.horn(j,ms,.012,.12+i*.04,(i-1)*.03,-.04,.04,Math.PI,0,(i-1)*.15));for(const f of[H.knL,H.knR])if(f)K2.ball(f,mud,.07,.08,.07,0,-.18,0)},
- fimp(H,K2,TH){natAll(H,0x5a2418,.8,.5);dimGlow(H,0xd07020,.9)},
+ fimp(H,K2,TH){recol(H,(m,o)=>{const c=m.color;return c.r>c.g*1.8&&c.r>c.b*1.8&&!(m.emissive&&m.emissive.g>m.emissive.r*.5)?n=>{const L=lumOf(c);n.color.setHex(0x5a2418).multiplyScalar(Math.max(.6,Math.min(1.3,L/.2)));n.roughness=.75;if(n.emissive)n.emissiveIntensity*=.2}:null});dimGlow(H,0xd07020,.9)},
  dknight(H,K2,TH){recol(H,m=>{if(isGlow(m))return null;if(m.metalness>.4||lumOf(m.color)<.08)return n=>{n.color.setHex(0x3c4046);n.metalness=.55;n.roughness=.5;n.envMapIntensity=.6};return null});
    const ed=K2.mat('dkedge',0x6a6e72,{metalness:.5,roughness:.45});for(const sh of[H.shL,H.shR])if(sh)K2.add(sh,new TH.TorusGeometry(.08,.008,5,18),ed,0,.02,0).rotation.x=Math.PI/2},
  lizard(H,K2,TH){natAll(H,0x8a7a52,.75,.5,m=>m.metalness<.5&&m.map!==(TX0&&TX0.leather));const bd=K2.mat('lzband',0x4e4230,{roughness:.7,transparent:true,opacity:.6});const T=H.torso;for(let i=0;i<4;i++)K2.ball(T,bd,.15,.015,.13,0,.2+i*.08,-.01)},
@@ -855,6 +856,37 @@ const R5={
  mummy(H,K2){natAll(H,0xa89a7a,.6,.5,m=>lumOf(m.color)>.35&&!isGlow(m));dimGlow(H,null,.8)},
  salam(H,K2){dimGlow(H,0xc05a18,.8)}};
 for(const k in R5){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];R5[k](H,K2,TH,TX);keepBox(H);ICEL=[]}}
+
+/* ---------- realism batch 6 (Lv24~30): desert, giants, troll, bear, fire ---------- */
+const see=(H,op,f)=>recol(H,(m,o)=>(!f||f(m,o))?n=>{n.transparent=true;n.opacity=Math.min(n.opacity??1,op);n.depthWrite=op>.9}:null);
+const mossOn=(K2,TX,js,n=3,len=.14)=>{const ms=K2.mat('gmoss',0x4a5226,{map:TX.fur,roughness:.98});for(const j of js)if(j)for(let i=0;i<n;i++)ICEL.push(K2.horn(j,ms,.014,len+i*.04,(i-1)*.04,-.03,.05,Math.PI,0,(i-1)*.15))};
+const R6={
+ sworm(H,K2){natAll(H,0x7a6048,.5,.5,m=>!isGlow(m))},
+ bandit(H,K2){natAll(H,0xa89470,.45,.5,m=>lumOf(m.color)>.35&&!isGlow(m)&&m.metalness<.5)},
+ djinn(H,K2,TH){natAll(H,0xb4a688,.5,.5,m=>!isGlow(m));see(H,.82,m=>!isGlow(m));dimGlow(H,0x80c0c8,.8)},
+ fspirit(H,K2,TH){recol(H,m=>isGlow(m)?n=>{n.emissive.setHSL(.05,.92,.42);n.emissiveIntensity=Math.min(n.emissiveIntensity,1.2);n.transparent=true;n.opacity=.85}:null)},
+ dbear(H,K2,TH,TX){const gz=K2.mat('bgriz',0x6a5a48,{map:TX.fur,roughness:.98,transparent:true,opacity:.45}),s=(H.o&&H.o.s)||1;for(let i=0;i<8;i++)ICEL.push(K2.ball(H.trunk,gz,.07*s,.015*s,.09*s,(i%3-1)*.07*s,.2*s,(.3-i*.08)*s))},
+ kscorp(H,K2){recol(H,m=>isGlow(m)?null:m.metalness>.4?n=>{n.color.lerp(new (window.THREE.Color)(0x8a6a2a),.6);n.metalness=.3;n.roughness=.45}:null)},
+ gskel(H,K2){natAll(H,0xb8ac8c,.6,.5,m=>lumOf(m.color)>.4&&!isGlow(m))},
+ gsham(H,K2,TH,TX){natAll(H,0x9a8470,.55,.5,m=>!isGlow(m)&&m.metalness<.5&&m.map!==TX.leather&&m.map!==TX.rag);mossOn(K2,TX,[H.shL,H.shR],2)},
+ garch(H,K2,TH,TX){natAll(H,0x94806a,.55,.5,m=>!isGlow(m)&&m.metalness<.5&&m.map!==TX.leather&&m.map!==TX.rag)},
+ ggrd(H,K2,TH,TX){natAll(H,0x7a766c,.35,.5,m=>!isGlow(m));mossOn(K2,TX,[H.shL,H.shR,H.elL,H.elR],3)},
+ gtroll(H,K2,TH,TX){natAll(H,0x6a6e5a,.6,.5,m=>!isGlow(m)&&m.metalness<.5);mossOn(K2,TX,[H.shL,H.shR],3,.16)},
+ gwraith(H,K2,TH){recol(H,m=>isGlow(m)?null:n=>{n.color.lerp(new TH.Color(0x34383e),.6);n.roughness=.92});see(H,.88,m=>!isGlow(m))},
+ bogel(H,K2,TH,TX){mossOn(K2,TX,[H.shL,H.shR,H.elL,H.elR,H.torso],3,.18)},
+ flord(H,K2){recol(H,m=>isGlow(m)?n=>{n.emissive.setHSL(.06,.9,.45);n.emissiveIntensity=Math.min(n.emissiveIntensity,1.3)}:lumOf(m.color)<.15?n=>{n.color.setHex(0x2e2a28);n.roughness=.9;n.metalness=Math.min(n.metalness,.2)}:null)}};
+for(const k in R6){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];R6[k](H,K2,TH,TX);keepBox(H);ICEL=[]}}
+
+/* ---------- realism batch 7 (Lv31~ and dungeon kin): weathered metal, dimmer cores, abyss violet muted to bruised grey ---------- */
+const R7={
+ gking(H,K2,TH){recol(H,m=>isGlow(m)?null:m.metalness>.4?n=>{n.color.lerp(new TH.Color(0x7a6438),.65);n.metalness=.5;n.roughness=.5;n.envMapIntensity=.6}:null)},
+ sgolem(H){dimGlow(H,null,.8)},rgolem(H){dimGlow(H,null,.8)},cgolem(H){dimGlow(H,null,.8)},mgolem(H){dimGlow(H,null,.9)},igolem(H){dimGlow(H,null,.8)},ogolem(H){dimGlow(H,null,.8)},tgolem(H){dimGlow(H,null,.9)},
+ bscorp(H){dimGlow(H,null,.7)}};
+/* the abyss: keep the violet soul-fire as the mark of the place, but bodies read as real flesh, bone and iron in a bruised grey-violet */
+for(const k of['zombie2','ghoul2','skel2','skull2','wraith2','banshee2','dknight2','dlord'])R7[k]=(H,K2,TH)=>{recol(H,m=>{if(isGlow(m))return n=>{n.emissiveIntensity=Math.min(n.emissiveIntensity,.9)};const c=m.color,hs=c.getHSL({});
+  if(hs.s>.25&&hs.h>.68&&hs.h<.92)return n=>{const L=lumOf(c);n.color.lerp(new TH.Color(0x3e3844).multiplyScalar(Math.max(.6,Math.min(1.6,L/.12))),.6);n.roughness=Math.max(n.roughness,.6);if(n.emissive){n.emissive.setHex(0x1c1622);n.emissiveIntensity=Math.min(n.emissiveIntensity,.3)}};return null});if(k==='skull2')recol(H,m=>isGlow(m)?n=>{n.emissive.setHSL(.8,.55,.38);n.transparent=true;n.opacity=.8}:null)};
+R7.fcguard=(H,K2)=>recol(H,m=>!isGlow(m)&&(m.metalness>.4||lumOf(m.color)>.6)?n=>{n.color.setHex(0x8e9296);n.metalness=.5;n.roughness=.55;n.envMapIntensity=.6}:null);
+for(const k in R7){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];R7[k](H,K2,TH,TX);keepBox(H);ICEL=[]}}
 
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];

@@ -888,6 +888,56 @@ for(const k of['zombie2','ghoul2','skel2','skull2','wraith2','banshee2','dknight
 R7.fcguard=(H,K2)=>recol(H,m=>!isGlow(m)&&(m.metalness>.4||lumOf(m.color)>.6)?n=>{n.color.setHex(0x8e9296);n.metalness=.5;n.roughness=.55;n.envMapIntensity=.6}:null);
 for(const k in R7){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];R7[k](H,K2,TH,TX);keepBox(H);ICEL=[]}}
 
+/* ---------- realism batch 8: the shapes that still read as toys ----------
+   slimes: no more perfect plastic domes; a heavy gel that sags under its own weight, pools out at the ground in a lip, wobbles in lumps
+           and leaves a wet dark film where it sits
+   fire (flame skull, fire spirit, imp tails): the stiff cones become curling tongues of flame, bulbous at the root and licking into
+           a thin bent tip, each with a hotter inner tongue; slightly see-through so they layer like real fire
+   mushroom: the cap is a real cap, not half a ball: a low umbo, a wavy margin rolled in at the edge
+   all of it is baked once per strip, so nothing here costs a frame in play */
+/* gel body: the unit sphere the game builds slimes from, reshaped */
+function slimeGeo(TH){return sculpt(TH,'slime8',(x,y,z)=>{const a=Math.atan2(z,x),lump=1+.035*Math.sin(3*a+1.1)*Math.cos(2.3*y+.4)+.022*Math.sin(5*a+2.2)*Math.sin(3.1*y)+.015*Math.cos(7*a);
+    let X=x,Y=y,Z=z;if(y>=0){const sag=Math.pow(1-y,4);Y=y*(1+.12*y)-.04*sag;const rs=(1+.17*sag)*lump;X*=rs;Z*=rs;
+      /* a gentle forward lean and a slumped back, like a weight settling */Z+=.05*y*y}
+    else{Y=y*.3;const rs=(1.17+.12*-y)*(1+.5*(lump-1));X*=rs;Z*=rs}
+    return[X,Y,Z]},LOW?32:48,LOW?18:28)}
+function slime8(H,TH,TX,K2){const s=(H.o&&H.o.s)||1,B=H.b,G=slimeGeo(TH);
+  for(const c of B.children)if(c.isMesh&&c.geometry&&c.geometry.type==='SphereGeometry'&&c.geometry.parameters&&c.geometry.parameters.widthSegments===28&&c.material&&c.material.transparent){c.geometry=G;
+    /* the gel takes the ground light at its foot and stays clear above: a deeper, wetter look */
+    const m=c.material.clone();m.roughness=Math.min(m.roughness,.12);m.opacity=Math.min(m.opacity,.8);m.envMapIntensity=1.2;m.depthWrite=false;c.material=m}
+  /* the inner core settles toward the bottom instead of floating like a yolk */
+  for(const c of B.children)if(c.isMesh&&c.geometry&&c.geometry.type==='SphereGeometry'&&c.geometry.parameters&&c.geometry.parameters.widthSegments!==28&&!c.material.transparent&&c.scale.x>.08*s){c.position.y*=.8;c.scale.y*=.85;c.scale.x*=1.1}
+}
+/* a tongue of flame in the space of the game's cone (radius r at the root, height h, apex up) */
+function flameGeo(TH,r,h,seed){const k='fl8|'+r+'|'+h+'|'+seed;if(LG[k])return LG[k];const g=new TH.CylinderGeometry(1,1,1,LOW?8:12,LOW?8:14,false),P=g.attributes.position,bx=Math.sin(seed*1.7)*.22,bz=Math.cos(seed*2.3)*.18;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),t=Math.min(1,Math.max(0,y+.5)),a=Math.atan2(z,x);
+    /* bulb at the root, long licking taper to the tip */
+    let R=Math.pow(Math.sin(Math.min(1,t/.28)*Math.PI/2),.7)*Math.pow(1-t,1.25)*1.25;R*=1+.14*Math.sin(3*a+t*9+seed)*t;
+    const ben=t*t*h;P.setXYZ(i,x*R*r+bx*ben+Math.sin(t*5+seed)*.06*h*t,(t-.5)*h,z*R*r*.8+bz*ben)}
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
+function fire8(H,TH){let n=0;H.root.traverse(o=>{if(!o.isMesh||!o.geometry||o.geometry.type!=='ConeGeometry'||!o.material||!isGlow(o.material))return;const p=o.geometry.parameters;if(!p||p.height<.1)return;
+    o.geometry=flameGeo(TH,p.radius,p.height,n++);const m=o.material.clone();m.transparent=true;m.opacity=.78;m.depthWrite=false;o.material=m;
+    /* hotter inner tongue: smaller, paler, brighter */
+    const ic=m.clone();ic.emissive=m.emissive.clone().lerp(new TH.Color(0xfff0c0),.55);ic.emissiveIntensity=m.emissiveIntensity*1.15;ic.opacity=.7;
+    const q=new TH.Mesh(flameGeo(TH,p.radius*.5,p.height*.62,n+7),ic);q.position.y=-p.height*.17;q.frustumCulled=false;o.add(q);ICEL.push(q)})}
+/* mushroom cap: a low umbo, a soft wavy margin that rolls in at the rim */
+function capGeo(TH){const k='cap8';if(LG[k])return LG[k];const g=new TH.SphereGeometry(1,LOW?24:40,LOW?12:20,0,Math.PI*2,0,Math.PI*.58),P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=Math.atan2(z,x),u=Math.max(0,1-y);
+    let rs=1+(.045*Math.sin(7*a+1.3)+.02*Math.sin(13*a+.4))*u*u*u;let Y=y-.08*y*y*y+.07*Math.exp(-(((1-y)/.12)**2))-.05*Math.pow(u,4)*(1+Math.sin(5*a));
+    if(y<.12)rs*=1-.14*Math.min(1,(.12-y)/.25);P.setXYZ(i,x*rs,Y,z*rs)}
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return LG[k]=g}
+function mushr8(H,TH){const p=H.head;if(!p)return;for(const c of p.children)if(c.isMesh&&c.geometry&&c.geometry.type==='SphereGeometry'&&c.geometry.parameters&&Math.abs(c.geometry.parameters.thetaLength-Math.PI*.55)<1e-3&&Math.abs(c.scale.x-.34)<.01)c.geometry=capGeo(TH)}
+/* fire spirit: the body is no longer a smooth glowing doll; a charred core of ember-cracked coal wrapped in rising tongues of flame */
+function fspirit8(H,TH,TX,K2){fire8(H,TH);const T=H.torso;
+  T.children.forEach(c=>{if(c.isMesh&&c.material&&isGlow(c.material)&&c.geometry.type==='SphereGeometry'){const m=c.material.clone();m.transparent=true;m.opacity=.55;m.depthWrite=false;c.material=m}});
+  const coal=K2.mat('fcoal',0x1c1410,{map:TX.stone,roughness:.95}),seam=K2.glow(0xff7a20);
+  for(let k=0;k<6;k++){const a=k*1.05,r=.06;K2.ball(T,coal,.06-k*.004,.07,.05,Math.cos(a)*r,.2+(k%3)*.06,Math.sin(a)*r*.7)}
+  for(let k=0;k<4;k++)K2.ball(T,seam,.008,.05,.006,(k-1.5)*.035,.27,.075);
+  const om=K2.mat('fouter',0x220a04,{emissive:0xff8a28,emissiveIntensity:1.5,roughness:.3,transparent:true,opacity:.7,depthWrite:false});
+  for(let k=0;k<7;k++){const a=k*.9,r=.12,q=new TH.Mesh(flameGeo(TH,.07,.36+(k%3)*.08,k+20),om);q.position.set(Math.cos(a)*r*.8,.36+(k%2)*.04,Math.sin(a)*r*.6);q.rotation.z=-Math.cos(a)*.25;q.rotation.x=Math.sin(a)*.2;q.frustumCulled=false;T.add(q);ICEL.push(q)}}
+const R8={slime:slime8,bslime:slime8,lslime:slime8,skull:fire8,skull2:fire8,fspirit:fspirit8,mushr:mushr8};
+for(const k in R8){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];R8[k](H,TH,TX,K2);keepBox(H);ICEL=[]}}
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */

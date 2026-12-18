@@ -557,7 +557,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 282</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b282</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 283</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b283</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -1583,7 +1583,7 @@ Object.assign(MDEF,{
     head:(p,H)=>{const s=C(0xb0301c,'hide');ell(p,s,.115,.11,.115,0,.12,0);ell(p,s,.08,.05,.09,0,.05,.04);for(const x of[-1,1]){ell(p,GL(0xffe040,2.2),.02,.014,.01,x*.045,.13,.1);const h=cone(p,C(0x1a0a06,null,{roughness:.35}),.03,.18,x*.08,.25,-.02,6);h.rotation.z=-x*.5;h.rotation.x=-.3;const e=cone(p,s,.03,.12,x*.12,.13,-.01,5);e.rotation.z=-x*1.3}
       for(let t=0;t<2;t++)cone(p,MM(0xf0e8d0),.008,.03,(t?1:-1)*.025,.02,.11,4).rotation.x=Math.PI;for(let k=0;k<4;k++){const c=cone(p,GL(k%2?0xff7020:0xffc040,2),.03,.14,(k-1.5)*.04,.24,-.06,5);c.rotation.x=-.5}},
     dress:H=>{wings(H,H.torso,C(0x5a1a10,'hide',{roughness:.6,side:TH.DoubleSide}),.5,.42,-.1,C(0x2a0a06));loin(H,0x2a1410,'leather');H.orb=ell(H.handR,GL(0xff8020,2.2),.055,.055,.055,0,-.08,.04)}})});
-for(const[k,k2]of[['zombie','zombie2'],['skull','skull2'],['skel','skel2'],['wraith','wraith2'],['ghoul','ghoul2'],['banshee','banshee2'],['dknight','dknight2'],['dknight','dlord']])MDEF[k2]=MDEF[k];
+for(const[k,k2]of[['zombie','zombie2'],['skull','skull2'],['skel','skel2'],['wraith','wraith2'],['ghoul','ghoul2'],['banshee','banshee2'],['dknight','dknight2'],['dknight','dlord']])MDEF[k2]=MDEF[k];if(MDEF.cgolem)MDEF.sboss=MDEF.cgolem;
 
 /* 서리 왕국: the same bodies as their mainland kin, re-dressed in frost. Every surface is pulled toward pale ice blues while keeping its own light and dark;
    fur turns snow-white, golem stone turns to glassy glacier ice, glowing parts turn a cold cyan; the queen wears a crown of ice blades */
@@ -6494,6 +6494,50 @@ function swapTiles(l=1){const L=LAYS[l];for(const q of L.RQ){let a=T[q];T[q]=L.A
   for(const[F,fl]of[[DF1,1],[DF2,2]])F.forEach((r,k)=>{if(k%2)return;const i=Math.round(r[0]+r[2]*.55),j=Math.round(r[1]-r[2]*.4),q=id(i,j);if(DNT[q]!=CAVE)DNO[q]=4});
   for(const[S,o]of[[DUP1,32],[DDN1,31],[DUP2,32]]){for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=id(S.x+a,S.y+b);if(DNT[q]==CAVE&&Math.hypot(a,b)<2.2)DNT[q]=S.y<176?RUIN:DARK;if(Math.hypot(a,b)<2.3)DNO[q]=0}DNO[id(S.x,S.y)]=o}
   {for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(Math.hypot(a,b)<2.3)O[id(DK.x+a,DK.y+b)]=0;O[id(DK.x,DK.y)]=31;T[id(DK.x,DK.y)]=STONE}}
+/* ---------- 솔빛 섬 (map rework, stage 1): a sea strait now cuts the beginner lands round 솔빛 마을 off from the rest of the continent.
+   The strait follows a wobbly ellipse; sandy beaches line both shores; the airship pad and the watchtower ruins stay on the island.
+   Two ferrymen carry you across the strait (south shore) for a small fare ---------- */
+const S1C={x:101,y:97},S1RX=36.5,S1RY=34.5,S1W=.17;
+const S1E=(x,y)=>{const dx=(x-S1C.x)/S1RX,dy=(y-S1C.y)/S1RY,a=Math.atan2(dy,dx),rr=1+(noise(Math.cos(a)*1.6+5,Math.sin(a)*1.6+5,271)-.5)*.16+(noise(Math.cos(a)*4.2+9,Math.sin(a)*4.2+9,277)-.5)*.06;return Math.min(Math.hypot(dx,dy)/rr,Math.hypot(x-RU.x,y-RU.y)/(RUR+3.2))};
+const isle1=(x,y)=>S1E(x,y)<1;let RFT1=null,RFT2=null;
+{/* distance (in tiles) from the island's edge, by a two-pass chamfer sweep: the strait is every tile 0..SW tiles outside the island */
+  const M=new Uint8Array(N*N),D=new Float32Array(N*N).fill(1e9),SW=5.2;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=id(i,j);if(isle1(i+.5,j+.5)){M[q]=1;D[q]=0}}
+  for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j);D[q]=Math.min(D[q],D[q-1]+1,D[q-N]+1,D[q-N-1]+1.414,D[q-N+1]+1.414)}
+  for(let j=N-2;j>0;j--)for(let i=N-2;i>0;i--){const q=id(i,j);D[q]=Math.min(D[q],D[q+1]+1,D[q+N]+1,D[q+N+1]+1.414,D[q+N-1]+1.414)}
+  const sw=(i,j)=>SW+(noise(i/7,j/7,281)-.5)*2.2+(i>114&&j<80?3.5:0);
+  for(let j=2;j<N-2;j++)for(let i=2;i<N-2;i++){const q=id(i,j);if(ISL[q]||DUN[q])continue;const d=D[q];
+    if(!M[q]&&d>0&&d<=sw(i,j)){T[q]=WATER;SEA[q]=1;O[q]=0;PIERM[q]=0;RIVM[q]=0}
+    else if((M[q]&&[q-1,q+1,q-N,q+N,q-N-1,q-N+1,q+N-1,q+N+1].some(k=>!M[k]))||(!M[q]&&d>sw(i,j)&&d<=sw(i,j)+1.5)){if(T[q]!=WATER&&!PIERM[q]){T[q]=SAND;if(O[q]&&O[q]!=8)O[q]=hash(i+3,j+5)<.25?14:0}}}}
+/* ferry landings on the south shore, straight down from the village's south road */
+{const fx=C+2;let j1=C;while(j1<N-3&&!SEA[id(fx,j1+1)])j1++;let j2=j1+1;while(j2<N-3&&SEA[id(fx,j2)])j2++;
+  for(const[jj,dj]of[[j1,-1],[j2,1]])for(let b=0;b<3;b++)for(let a=-1;a<=1;a++){const q=id(fx+a,jj+dj*b);if(!SEA[q]){T[q]=b<1?STONE:SAND;O[q]=0}}
+  RFT1={x:fx+.5,y:j1-.6,tx:fx+.5,ty:j2+1.8};RFT2={x:fx+.5,y:j2+1.2,tx:fx+.5,ty:j1-1.4};
+  path(C,C+12,fx+.5,j1-1.5);path(fx+.5,j2+2,fx-6,j2+14)}
+/* ---------- 솔빛 던전 (layer 3): an abandoned mine dug into the bedrock under the western woods, reached from a cave mouth on 솔빛 섬.
+   Floor 1 '버려진 갱도' (x<32): mossy flagstone halls left by the old miners (crates, barrels, timber props), joined by narrow winding drifts.
+   Floor 2 '지하 수맥' (x>=34): darker wet rock and pillars, wider halls, the warden's hall at the far end. Torches in every hall ---------- */
+const SDN=new Uint8Array(N*N),SDT=new Uint8Array(N*N),SDO=new Uint8Array(N*N),RQ3=[];
+for(let j=72;j<=130;j++)for(let i=3;i<=61;i++){const q=id(i,j);if(DUN[q]||ISL[q]||SEA[q]||isle1(i+.5,j+.5))continue;SDN[q]=1;RQ3.push(q);SDT[q]=CAVE}
+const SF1=[[13,79,4.4],[25,85,5.6],[11,93,5.2],[24,100,4.6],[10,108,5.8],[23,115,6.2],[12,123,5]],SL1=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[1,3],[2,4],[4,6]],
+  SF2=[[40,124,4.8],[53,118,5.6],[41,109,5.4],[54,100,6],[41,91,5],[50,82,7.2]],SL2=[[0,1],[1,2],[2,3],[3,4],[4,5],[0,2],[2,4]];
+const SUP1={x:13,y:77},SDN1={x:12,y:125},SUP2={x:39,y:126},SBOSS={x:51,y:80},SE={x:C-25,y:C+9};
+const sdnR=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N||!SDN[id(i,j)])return 0;return x<33?1:2},sdnF=(x,y)=>DLAY==3?sdnR(x,y):0;
+{const carve=(cx,cy,r,fl)=>{for(let j=Math.floor(cy-r-2);j<=cy+r+2;j++)for(let i=Math.floor(cx-r-2);i<=cx+r+2;i++){const q=id(i,j);if(!SDN[q]||(fl==1?i>=32:i<34))continue;
+    const a=Math.atan2(j+.5-cy,i+.5-cx),rr=r*(1+(noise(Math.cos(a)*1.4+cx,Math.sin(a)*1.4+cy,311)-.5)*.36);if(Math.hypot(i+.5-cx,j+.5-cy)<rr)SDT[q]=fl==1?(noise(i/3,j/3,313)<.34?STONE:RUIN):(noise(i/3,j/3,317)<.3?RUIN:DARK)}};
+  /* drifts: narrow (about two tiles) and winding between the halls */
+  const drift=(a,b,fl)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<=L;t+=.3){const u=t/L,w=Math.sin(u*Math.PI)*(noise(a[0]+u*3,a[1]+fl,319)-.5)*6,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;carve(a[0]+(b[0]-a[0])*u+nx*w,a[1]+(b[1]-a[1])*u+ny*w,1.2,fl)}};
+  for(const[F,Lk,fl]of[[SF1,SL1,1],[SF2,SL2,2]]){for(const r of F)carve(r[0],r[1],r[2],fl);for(const[a,b]of Lk)drift(F[a],F[b],fl)}
+  for(const q of RQ3){if(SDT[q]==CAVE)continue;const i=q%N,j=(q/N)|0,fl=i<33?1:2,h=hash(i+51,j+23);let wall=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(SDT[id(i+a,j+b)]==CAVE)wall++;
+    let open=1;for(let b=-1;b<=1&&open;b++)for(let a=-1;a<=1;a++)if(SDT[id(i+a,j+b)]==CAVE){open=0;break}
+    if(wall&&h<(fl==1?.07:.11))SDO[q]=3;else if(fl==1&&wall&&h>.93)SDO[q]=h>.965?12:17;else if(open&&h<.018)SDO[q]=2}
+  /* a torch in every hall */
+  for(const F of[SF1,SF2])for(const r of F){for(const k of[0,1]){const a=k*3.1+r[0]*.7,i=Math.round(r[0]+Math.cos(a)*r[2]*.62),j=Math.round(r[1]+Math.sin(a)*r[2]*.62),q=id(i,j);if(SDT[q]!=CAVE&&!SDO[q])SDO[q]=4}}
+  for(const[S,o]of[[SUP1,32],[SDN1,31],[SUP2,32]]){for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=id(S.x+a,S.y+b);if(!SDN[q])continue;if(SDT[q]==CAVE&&Math.hypot(a,b)<2.2)SDT[q]=STONE;if(Math.hypot(a,b)<2.3)SDO[q]=0}SDO[id(S.x,S.y)]=o}
+  for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const q=id(SBOSS.x+a,SBOSS.y+b);if(SDN[q]&&Math.hypot(a,b)<3.2&&SDT[q]!=CAVE)SDO[q]=0}
+  /* the cave mouth on the island: a flagstone apron, the stairs down and two torches */
+  for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const q=id(SE.x+a,SE.y+b),d=Math.hypot(a,b);if(d<3.2){O[q]=0;if(d<2.2)T[q]=d<1.4?STONE:RUIN}}
+  O[id(SE.x,SE.y)]=31;O[id(SE.x-2,SE.y-1)]=4;O[id(SE.x+1,SE.y-2)]=4;path(C-8,C+4,SE.x+1.5,SE.y+1.5)}
+LAYS[3]={M:SDN,RQ:RQ3,AT:SDT,AO:SDO,G:null,LM:null};
 const regionOf=(x,y)=>{const q=id(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y))));return ISL[q]==2?'ice':ISL[q]?'volcano':SEA[q]&&!PIERM[q]?'sea':x>=131+WS?(TWRON&&DLAY!=2?'field':'golem'):x>=113+WS&&y>=31+WS?(TWRON&&DLAY!=2?'field':'giant'):x>=65+WS&&y<61+WS?'orc':x>=66+WS&&y>=66+WS?'desert':DUN[q]&&DLAY==1?'dark':Math.hypot(x-RU.x,y-RU.y)<RUR?'ruin':'field'};
 const GATES=[],gateAt={},wallTh={};
 /* every hunting ground is fenced by its own themed wall along its border, with 5 gated entrances (7 for the ruin field; roads always get one) */
@@ -6568,11 +6612,12 @@ function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==
 const town=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 function free(x,y,r,mob){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 function move(e,dx,dy,r,mob){if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy}
-function zoneOf(x,y){if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'솔빛 비행선 승강장';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKV.x,y-IKV.y)<IKVR?(Math.hypot(x-IKP.x,y-IKP.y)<3?'서리 왕국 비행선 승강장':'서리성 마을'):Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(x<WS&&y<WS)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';if(x<WS&&y<62+WS)return x>=WS-20&&y>=WS?'솔빛 들녘 (서쪽)':'거미 숲';if(y<WS&&x<62+WS)return y>=WS-20&&x>=WS?'솔빛 들녘 (북쪽)':'늑대 고원';if(x>=131+WS)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=113+WS&&y>=31+WS)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=64+WS&&y>=64+WS)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=64+WS&&y<62+WS)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=64+WS&&x<62+WS)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'솔빛 들녘 (남쪽)';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';if(Math.hypot(x-C,y-C)<21)return'이끼 들판';return'가시덤불 숲'}
+function zoneOf(x,y){if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'솔빛 비행선 승강장';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKV.x,y-IKV.y)<IKVR?(Math.hypot(x-IKP.x,y-IKP.y)<3?'서리 왕국 비행선 승강장':'서리성 마을'):Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(x<WS&&y<WS)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';if(x<WS&&y<62+WS)return x>=WS-20&&y>=WS?'솔빛 들녘 (서쪽)':'거미 숲';if(y<WS&&x<62+WS)return y>=WS-20&&x>=WS?'솔빛 들녘 (북쪽)':'늑대 고원';if(x>=131+WS)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=113+WS&&y>=31+WS)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=64+WS&&y>=64+WS)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=64+WS&&y<62+WS)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=64+WS&&x<62+WS)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'솔빛 들녘 (남쪽)';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';if(Math.hypot(x-C,y-C)<21)return'이끼 들판';return'가시덤불 숲'}
 
 /* ---------- NPCs & shops ---------- */
 const NPCS=[{kind:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'무기·방어구 상점'},{kind:'potion',x:C-1.5,y:C-5.5,name:'약초상 미렐',title:'물약 상점'},{kind:'skill',x:C+4.5,y:C-3.2,name:'현자 오르웬',title:'스킬 상인'},{kind:'acc',x:C-4.6,y:C+4.2,name:'세공사 리엘',title:'장신구 상점'},{kind:'store',x:C+2.3,y:C+4.6,name:'창고지기 보담',title:'창고'}];
-NPCS.push({kind:'potion',x:HV.x+.5,y:HV.y-3.5,name:'약초상 해솔',title:'물약 상점'},
+NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.2,y:RFT1.y-.4,tx:RFT1.tx,ty:RFT1.ty,name:'나룻배 사공 물결',title:'솔빛 나루 · 건너편 가는 배',dest:'건너편 나루'},{kind:'raft',look:'sailor',x:RFT2.x+1.2,y:RFT2.y+.4,tx:RFT2.tx,ty:RFT2.ty,name:'나룻배 사공 여울',title:'건너편 나루 · 솔빛 섬 가는 배',dest:'솔빛 섬'},
+  {kind:'potion',x:HV.x+.5,y:HV.y-3.5,name:'약초상 해솔',title:'물약 상점'},
   {kind:'ferry',look:'sailor',x:FNP.x,y:FNP.y,name:'뱃사공 도윤',title:'배표 · 배 시간표'},
   {kind:'talk',look:'guard',x:HV.x-3.6,y:HV.y+3.4,name:'경비대장 무열',title:'바람항 경비대',say:['바람항은 오크 벌판 끝의 마지막 쉼터다. 마을 안으로는 몬스터가 못 들어오지.','남쪽 다리를 건너면 거인족 무덤으로 가는 큰길이 나온다.','화염의 섬에 간다면 마을 귀환 주문서를 꼭 챙겨라. 배를 놓치면 30분을 기다려야 한다.','섬의 군주는 분화구 남쪽에 산다. 혼자서는 무리하지 마라.']},
   {kind:'talk',look:'fisher',x:FIP.x,y:FIP.y,name:'어부 갈매',title:'어부',say:['이 강은 오크 벌판 샘에서 시작해 잿빛 바다로 흘러가요. 물살이 제법 세죠.','저 멀리 연기 나는 섬 보이죠? 화산이 깨어난 뒤로 고기가 통 안 잡혀요.','배는 10분마다 (매시 0·10·20·30·40·50분) 들어와요. 표 없이는 도윤이 절대 안 태워 줘요.']},
@@ -6784,7 +6829,12 @@ const dC=(x,y)=>Math.hypot(x-C,y-C),dR=(x,y)=>Math.hypot(x-RU.x,y-RU.y);
 addMobs('slime',(x,y)=>dC(x,y)>VR+2.5&&dC(x,y)<21&&dR(x,y)>RUR+1.5&&x>=WS&&y>=WS,22);addMobs('bslime',(x,y)=>dC(x,y)>VR+5&&dC(x,y)<21&&dR(x,y)>RUR+1.5&&x>=WS&&y>=WS,10);
 addMobs('goblin',(x,y)=>dC(x,y)>VR+4&&dC(x,y)<22&&dR(x,y)>RUR+1.5&&x>=WS&&y>=WS,12);addMobs('miner',(x,y)=>dC(x,y)>16&&dC(x,y)<27&&dR(x,y)>RUR+1.5&&x>=WS&&y>=WS&&x<62+WS&&y<62+WS,9);
 addMobs('boar',(x,y)=>dC(x,y)>21.5&&dR(x,y)>RUR+1.5&&x>=WS&&y>=WS&&x<62+WS&&y<62+WS,16);
-addMobs('warden',(x,y)=>dR(x,y)<RUR-1&&dC(x,y)>VR+5,18);addMobs('ashk',(x,y)=>dR(x,y)<RUR-.5&&dC(x,y)>VR+5,10);addMobs('ashm',(x,y)=>dR(x,y)<RUR-.5&&dR(x,y)>2&&dC(x,y)>VR+5,9);
+addMobs('warden',(x,y)=>dR(x,y)<RUR-1&&dC(x,y)>VR+5,18);
+/* 솔빛 섬 (Lv1~10): each corner of the island has its own crowd. Webbed woods in the west, grey wolves on the northern downs,
+   an orc scouting camp with dwarf captives' tools on the south-east shore */
+{const I1=(x,y)=>isle1(x,y)&&S1E(x,y)<.93&&dC(x,y)>VR+5&&dR(x,y)>RUR+1&&Math.hypot(x-AP.x,y-AP.y)>5,OSC={x:S1C.x+19,y:S1C.y+21},dO=(x,y)=>Math.hypot(x-OSC.x,y-OSC.y);
+  addMobs('spider',(x,y)=>I1(x,y)&&x<C-10,12);addMobs('vspider',(x,y)=>I1(x,y)&&x<C-16&&y>C-6,6);addMobs('gwolf',(x,y)=>I1(x,y)&&y<C-12,10);
+  addMobs('orc',(x,y)=>I1(x,y)&&dO(x,y)<7,7);addMobs('orca',(x,y)=>I1(x,y)&&dO(x,y)<7.5&&dO(x,y)>2,5);addMobs('dwarf',(x,y)=>I1(x,y)&&dO(x,y)<9&&dO(x,y)>4,5)}addMobs('ashk',(x,y)=>dR(x,y)<RUR-.5&&dC(x,y)>VR+5,10);addMobs('ashm',(x,y)=>dR(x,y)<RUR-.5&&dR(x,y)>2&&dC(x,y)>VR+5,9);
 /* 심연(2층) monsters: stronger versions of the floor-1 undead, same bodies drawn larger with a violet aura */
 const ABYSS=[['zombie','zombie2','심연의 좀비'],['skull','skull2','지옥불 해골'],['skel','skel2','심연의 해골 기사'],['wraith','wraith2','원한의 망령'],['ghoul','ghoul2','심연의 구울'],['banshee','banshee2','망자의 여왕'],['dknight','dknight2','심연의 흑기사'],['dknight','dlord','어둠의 기사단장']];
 for(const[k,k2,nm]of ABYSS){const t=MT[k],boss=k2=='dlord';MT[k2]=Object.assign({},t,{name:nm,lv:t.lv+(boss?12:8),hp:Math.round(t.hp*(boss?7:1.8)),atk:Math.round(t.atk*(boss?1.9:1.45)),def:t.def+(boss?14:6),gold:t.gold.map(g=>Math.round(g*(boss?4:1.6))),pot:Math.min(1,t.pot+.15),resp:boss?240:t.resp+4,h:Math.round(t.h*(boss?1.45:1.15)),abyss:1,xp:0},boss?{boss:true,loot:[['a_plate',.14],['w_claymore',.14],['r_fury',.3],['n_fury',.25],['e_fury',.3],['wsafe',.35],['asafe',.35],['jsafe',.3],['jenh',.45]]}:{});
@@ -6806,6 +6856,8 @@ const ICEM=[['dwolf','fwolf',{name:'서리 늑대',lv:40,hp:736,atk:186,def:30,g
   ['banshee','iqueen',{name:'서리 여왕',lv:55,hp:4840,atk:300,def:56,gold:[1500,2400],spd:1.4,aggro:6,cd:1.7,pot:1,resp:270,h:96,ranged:5.5,bolt:true,boss:true,
     loot:[['c_dusk',0.05],['a_plate',0.05],['a_sylph',0.05],['a_robe',0.05],['w_claymore',0.05],['r_spring',0.03],['n_pulse',0.03],['e_fury',0.03],['wsafe',0.3],['asafe',0.3],['jsafe',0.25],['benh',0.1],['baenh',0.1],['bjenh',0.08],['w_dragon',0.005],['bw_moon',0.005],['st_astral',0.005],['a_dragon',.005],['a_moon',.005],['a_astral',.005]]}]];
 for(const[k,k2,o]of ICEM){MT[k2]=Object.assign({},MT[k],{xp:0,frost:1},o);if(!o.ranged){delete MT[k2].ranged;delete MT[k2].bolt}if(window.MOB_ALIAS2D)MOB_ALIAS2D[k2]=MOB_ALIAS2D[k]||k}
+/* 솔빛 던전 boss (Lv25): the crystal-grown guardian the miners woke and fled from */
+MT.sboss=Object.assign({},MT.cgolem,{name:'폐광의 수정 거수',lv:25,hp:2300,atk:150,def:26,xp:0,gold:[420,720],spd:1.2,aggro:6,cd:1.8,pot:1,resp:240,h:84,boss:true,loot:[['w_claymore',.06],['a_plate',.06],['r_fury',.12],['n_fury',.1],['e_fury',.12],['wsafe',.3],['asafe',.3],['jsafe',.2],['jenh',.25]]});if(window.MOB_ALIAS2D)MOB_ALIAS2D.sboss=MOB_ALIAS2D.cgolem||'cgolem';
 const PKD=1e5,dOC=(x,y)=>Math.hypot(x-OC.x,y-OC.y),dDK=(x,y)=>Math.hypot(x-DK.x,y-DK.y),ORCL=(x,y)=>x>=66+WS&&(x<112+WS||y<29+WS&&x<122+WS)&&y<60+WS&&Math.hypot(x-HV.x,y-HV.y)>HVR+3&&!SEA[id(x|0,y|0)],DRKL=(x,y)=>dunR(x,y)==1&&Math.hypot(x-DUP1.x,y-DUP1.y)>3.5,DRK2=(x,y)=>dunR(x,y)==2&&Math.hypot(x-DUP2.x,y-DUP2.y)>4,SFL=(x,y)=>y>=66+WS&&x<60+WS&&!DUN[id(x|0,y|0)]&&Math.hypot(x-DK.x,y-DK.y)>6.5;
 addMobs('orc',(x,y)=>ORCL(x,y)&&dOC(x,y)>4,22);addMobs('dwarf',(x,y)=>ORCL(x,y)&&dOC(x,y)>9,12);addMobs('orcw',(x,y)=>ORCL(x,y)&&dOC(x,y)<12,12);addMobs('orca',(x,y)=>ORCL(x,y)&&dOC(x,y)>6&&dOC(x,y)<20,14);addMobs('orcl',(x,y)=>ORCL(x,y)&&dOC(x,y)<3.6,1);
 
@@ -6871,6 +6923,13 @@ addMobs('lslime',MT0,10);addMobs('salam',MTk(1),12);addMobs('fspirit',MTk(1),6);
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const d=Math.hypot(a,b);if(d<=1.6)O[id(TE.x+a,TE.y+b)]=a||b?34:33}
   TWRON=1;const dTE=(x,y)=>Math.hypot(x-TE.x,y-TE.y),FLD=(x,y)=>TWR[id(x|0,y|0)]&&dTE(x,y)>7&&x>3&&x<N-3;
   addMobs('orc',FLD,14);addMobs('orca',FLD,10);addMobs('dwarf',FLD,10);addMobs('lizard',FLD,12);addMobs('bandit',FLD,10);addMobs('scorp',FLD,10)}
+/* 솔빛 던전 monsters: floor 1 (Lv8~12) miners gone wild, cave spiders, an orc war band and dire wolves in the deep drifts;
+   floor 2 (Lv13~17) the drowned dead of the old mine; the crystal guardian (Lv25) in the far hall */
+{for(const m of mobs)if(m.lay==null)m.lay=0;swapTiles(3);const SF=(f,x,y)=>sdnR(x,y)==f&&Math.hypot(x-SUP1.x,y-SUP1.y)>4.5&&Math.hypot(x-SUP2.x,y-SUP2.y)>4.5&&Math.hypot(x-SDN1.x,y-SDN1.y)>3&&Math.hypot(x-SBOSS.x,y-SBOSS.y)>8.5;
+  addMobs('dwarf',(x,y)=>SF(1,x,y),10);addMobs('vspider',(x,y)=>SF(1,x,y),10);addMobs('orcw',(x,y)=>SF(1,x,y)&&y>86,8);addMobs('orcs',(x,y)=>SF(1,x,y)&&y>92,6);addMobs('dwolf',(x,y)=>SF(1,x,y)&&y>102,5);
+  addMobs('zombie',(x,y)=>SF(2,x,y),9);addMobs('skull',(x,y)=>SF(2,x,y),7);addMobs('skel',(x,y)=>SF(2,x,y)&&y<118,8);addMobs('ghoul',(x,y)=>SF(2,x,y)&&y<112,6);addMobs('wraith',(x,y)=>SF(2,x,y)&&y<104,5);
+  addMobs('sboss',(x,y)=>sdnR(x,y)==2&&Math.hypot(x-SBOSS.x,y-SBOSS.y)<2.5,1);
+  for(const m of mobs)if(m.lay==null){m.lay=3;m.pk=1;m.x+=PKD;m.hx+=PKD}swapTiles(3)}
 
 /* ---------- player ---------- */
 const P={nm:'',cls:'squire',shotT:0,tp:2,ret:2,gender:'m',vx:0,vy:0,lean:0,mpot:2,combo:0,cs:0,lastAtk:-9,x:C+1.5,y:C+3.5,fx:1,fy:.5,lv:1,xp:0,gold:0,pot:3,pot2:0,pot3:0,hp:90,mp:30,atkCd:0,skCd:0,swingT:0,spinT:0,walk:0,moving:false,last:99,dead:false,mv:null,pend:null};
@@ -6911,7 +6970,7 @@ const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;const rangeP=()=>{const k=wKind()
    monsters of Lv8+ give exp tied to that curve, so a level takes about 12+4*level kills of same-level monsters */
 const MAXLV=50,XPN=[0];for(let L=1;L<=MAXLV;L++){if(L<5)XPN[L]=20*L*L+20*L;else XPN[L]=XPN[L-1]*(L==5?2:L<=10?2:L<=15?3:1.5)}XPN[5]=800;for(let L=6;L<=MAXLV;L++)XPN[L]=Math.round(XPN[L-1]*(L<=10?2:L<=15?3:1.5));
 const xpNeed=L=>XPN[Math.min(MAXLV,L)],xpNext=()=>P.lv>=MAXLV?Infinity:xpNeed(P.lv);
-for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(xpNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;
+for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(xpNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;MT.sboss.xp*=10;
 const fmtN=n=>n>=1e12?(n/1e12).toFixed(n>=1e13?0:1)+'조':n>=1e8?(n/1e8).toFixed(n>=1e9?0:1)+'억':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':String(Math.floor(n));
 /* accounts: id + password. Each account has its own save slot on this device; with CLOUD on, the slot is mirrored to the server. */
 const SKEY0='ashen-frontier-proto-v1',AKEY='ashen-frontier-accounts';
@@ -7157,7 +7216,7 @@ function drawOther(r){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150
     {const lk=JSON.stringify([look.g,look.cls,look.eq]);if(r.pwK!==lk){r.pwK=lk;H3.prewarm(look,['idle','walk'])}}
     const dd=(d+HDIR)%8;if(!H3.has(look,dd,an)){H3.rush(look,dd,an,true);if(!r.bkT||time-r.bkT>.05){r.bkT=time;H3.pump(MOBILE?2:4)}}
     const f=H3.frame(look,dd,an,k);
-    if(f){const sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);lvPillar(r.lvAt);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);ctx.restore();return}}
+    if(f){const sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);lvPillar(r.lvAt);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);LVFX.front(r.lvAt);ctx.restore();return}}
   drawPlayer(X,Y,{fx:r.fx??0,fy:r.fy??1,g:look.g,cls:look.cls,eq:look.eq})}
 function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.save();ctx.globalAlpha=Math.min(1,S.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
   if(!S.L||S.z!=z){S.z=z;const L=[];let cur='';for(const ch of S.txt){if(ctx.measureText(cur+ch).width>170/z&&cur){const sp=cur.lastIndexOf(' ');if(sp>cur.length*.5){L.push(cur.slice(0,sp));cur=cur.slice(sp+1)+ch}else{L.push(cur);cur=ch}}else cur+=ch}if(cur)L.push(cur);S.L=L.slice(0,4);if(L.length>4)S.L[3]=S.L[3].slice(0,-1)+'…'}
@@ -7181,7 +7240,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed')m*=b.mul;else if(b.kind=='gale')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,anti:P.anti||0,buffs:P.buffs,inv:INV,wv:3,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,anti:P.anti||0,buffs:P.buffs,inv:INV,wv:3,pos:P.dead?{x:C+1.5,y:C+2.5}:P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -7370,13 +7429,68 @@ const MSK={spider:['poison'],vspider:['poison','charge'],gwolf:['charge'],dwolf:
   gskel:['slam','charge'],gsham:['mark','volley'],ggrd:['leap','slam'],gwraith:['charge','mark'],gking:['leap','nova','summon','charge','slam'],sgolem:['slam','rock'],rgolem:['slam','leap','rock'],cgolem:['volley','mark'],mgolem:['slam','rock'],tgolem:['nova','slam','leap','summon','rock'],lslime:['leap','slam'],salam:['charge','poison'],fspirit:['mark','volley'],ogolem:['slam','leap','rock'],flord:['nova','leap','mark','summon','charge']};
 for(const[k,k2]of ICEM)MSK[k2]=k2=='iqueen'?['mark','nova','summon','volley']:[...(MSK[k]||['charge'])];
 for(const[k,k2]of ABYSS)MSK[k2]=k2=='dlord'?['charge','leap','slam','nova','summon']:[...(MSK[k]||[]),k=='skel'?'charge':'slam'];
-const MINION={dlord:'skel2',wwalpha:'wwolf',orcl:'orc',kscorp:'scorp',gking:'gskel',tgolem:'sgolem',flord:'fspirit'};
+MSK.sboss=['charge','slam','nova','summon'];const MINION={sboss:'skull',dlord:'skel2',wwalpha:'wwolf',orcl:'orc',kscorp:'scorp',gking:'gskel',tgolem:'sgolem',flord:'fspirit'};
 const TELE=[];
 function skRange(k,dp){return k=='charge'?dp>2&&dp<6.5:k=='leap'?dp>1.8&&dp<6.5:k=='slam'?dp<1.7:k=='poison'?dp<1.25:k=='mark'||k=='volley'?dp<7.5:k=='rock'?dp>1.2&&dp<7:k=='sting'?dp>.9&&dp<6.5:k=='nova'?dp<3:k=='summon'}
 function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false)}
-function lvBurst(x,y){if(x==null)return;ring(x,y,1.6,'#ffe27a',22);setTimeout(()=>ring(x,y,1.1,'#fff3b8',16),160);for(let k=0;k<26;k++){const a=R()*6.283,r=R()*.45;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*.25,vy:Math.sin(a)*.25,z:2+R()*10,vz:70+R()*90,t:0,life:.8+R()*.5,col:k%3?'#ffd84a':'#fff6c8'})}}
+/* 레벨업 이펙트 (LVFX): a clean golden rise around the hero, about 1.8 s.
+   ground: a soft pool of light and two thin waves rolling out over the ground
+   column: a slim beam shoots up from the feet and thins away
+   body:   light streaks and two spirals of star glints climb around the hero, split into a back half (behind the sprite)
+           and a front half (over it) so they really wrap around the body; a short flash at the chest and a glint above the head.
+   back(at)/front(at) are drawn in hero-local space (origin at the feet), so the effect follows the hero as it moves.
+   All glows, the beam and the star are cached sprites; nothing is built per frame. Fewer pieces on phones and low quality.
+   Uses the game's globals at call time: ctx, time, LQ, MOBILE. */
+const LVFX=(()=>{
+  const T=1.8;let S=null;
+  function spr(){if(S)return S;S={};
+    const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+    const rg=(x,cx,cy,r,st)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);st.forEach(([o,c])=>g.addColorStop(o,c));return g};
+    S.glow=mk(64,64,(x)=>{x.fillStyle=rg(x,32,32,32,[[0,'rgba(255,250,225,1)'],[.25,'rgba(255,222,130,.55)'],[1,'rgba(255,190,80,0)']]);x.fillRect(0,0,64,64)});
+    S.pool=mk(64,64,(x)=>{x.fillStyle=rg(x,32,32,32,[[0,'rgba(255,226,140,.7)'],[.5,'rgba(255,196,90,.25)'],[1,'rgba(255,180,60,0)']]);x.fillRect(0,0,64,64)});
+    /* beam: bright soft-edged core fading to the top */
+    S.beam=mk(32,256,(x,w,h)=>{for(let i=0;i<w;i++){const d=Math.abs(i-15.5)/16,e=Math.pow(1-d,2.2);const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,`rgba(255,236,170,${e})`);g.addColorStop(.45,`rgba(255,226,140,${e*.55})`);g.addColorStop(1,'rgba(255,220,130,0)');x.fillStyle=g;x.fillRect(i,0,1,h)}
+      const c=x.createLinearGradient(0,h,0,0);c.addColorStop(0,'rgba(255,255,245,.9)');c.addColorStop(.6,'rgba(255,250,225,.35)');c.addColorStop(1,'rgba(255,250,225,0)');x.fillStyle=c;x.fillRect(14,0,4,h)});
+    /* four-point star glint with a small halo */
+    S.star=mk(32,32,(x)=>{x.fillStyle=rg(x,16,16,16,[[0,'rgba(255,248,210,.9)'],[.3,'rgba(255,214,110,.35)'],[1,'rgba(255,200,90,0)']]);x.fillRect(0,0,32,32);x.fillStyle='rgba(255,255,240,1)';
+      x.beginPath();x.moveTo(16,1);x.lineTo(17.3,14.7);x.lineTo(31,16);x.lineTo(17.3,17.3);x.lineTo(16,31);x.lineTo(14.7,17.3);x.lineTo(1,16);x.lineTo(14.7,14.7);x.closePath();x.fill()});
+    return S}
+  /* fixed layout per level-up, seeded from its start time so back and front agree without storing anything */
+  const lite=()=>LQ>=2||MOBILE||LQ>0;
+  const hash=(n)=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+  const img=(c,x,y,w,h,a)=>{if(a<=.01)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,x,y,w,h)};
+  /* side: -1 = back half, 1 = front half */
+  function body(la,side,seed){const s=spr(),lo=LQ>=2,ns=lo?4:lite()?7:10,ng=lo?4:lite()?6:8;
+    /* rising streaks */
+    ctx.lineCap='round';
+    for(let i=0;i<ns;i++){const th=i/ns*6.283+hash(seed+i)*.5,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;const d=hash(seed+i*7)*.45,tt=la-d;if(tt<0||tt>.75)continue;
+      const u=tt/.75,x=Math.cos(th)*21,y0=sn*8,h=-u*130-6,len=22+hash(seed+i*3)*30,a=Math.sin(u*Math.PI);
+      const g=ctx.createLinearGradient(0,y0+h+len,0,y0+h);g.addColorStop(0,'rgba(255,214,110,0)');g.addColorStop(1,`rgba(255,246,205,${a})`);ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,y0+h+len);ctx.lineTo(x,y0+h);ctx.stroke()}
+    /* two spirals of glints climbing around the body */
+    for(let j=0;j<2;j++)for(let i=0;i<ng;i++){const d=.08+i*.06+j*.03,tt=la-d;if(tt<0||tt>1)continue;const th=j*3.1416+tt*6+i*.95,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
+      const r=24*(1-tt*.4),x=Math.cos(th)*r,y=sn*r*.38-tt*96-6,a=(tt<.12?tt/.12:1)*(1-tt)*(side>0?1:.7),z=(7+4*hash(seed+i+j*20))*(1-tt*.4)*(1+.25*Math.sin(time*18+i));
+      img(s.star,x-z,y-z,z*2,z*2,a)}}
+  function back(at){const la=time-(at??-9);if(la<0||la>=T)return;const s=spr(),seed=Math.floor((at||0)*997);ctx.save();ctx.globalCompositeOperation='lighter';
+    /* ground pool and two waves */
+    const pa=la<.12?la/.12:Math.max(0,1-(la-.12)/1.4);ctx.save();ctx.scale(1,.42);img(s.pool,-60,-60,120,120,.85*pa);
+    for(let w=0;w<2;w++){const tt=la-w*.16;if(tt<0||tt>.7)continue;const u=tt/.7,r=12+u*(w?62:80),a=(1-u)*(1-u);ctx.globalAlpha=1;ctx.strokeStyle=`rgba(255,226,140,${a})`;ctx.lineWidth=2.4*(1-u)+.6;ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.stroke();
+      if(!lite()){ctx.strokeStyle=`rgba(255,250,225,${a*.8})`;ctx.lineWidth=.8;ctx.stroke()}}
+    ctx.restore();
+    /* beam shoots up, then thins */
+    const up=Math.min(1,la/.22),ba=la<.22?1:Math.max(0,1-(la-.22)/1.1),bw=(52-20*Math.min(1,la/1.2)),bh=165*up;img(s.beam,-bw*1.4,-bh*.8,bw*2.8,bh*.8+4,.3*ba);img(s.beam,-bw/2,-bh,bw,bh+4,.95*ba);
+    /* warm aura behind the body */
+    {const aa=la<.15?la/.15:Math.max(0,1-(la-.15)/1);img(s.glow,-40,-78,80,84,.5*aa)}
+    body(la,-1,seed);ctx.restore()}
+  function front(at){const la=time-(at??-9);if(la<0||la>=T)return;const s=spr(),seed=Math.floor((at||0)*997);ctx.save();ctx.globalCompositeOperation='lighter';
+    body(la,1,seed);
+    /* chest flash at the start, a glint crowning the beam */
+    if(la<.25){const u=la/.25;img(s.glow,-34*(.6+u*.6),-40-34*(.6+u*.6),68*(.6+u*.6),68*(.6+u*.6),(1-u)*.8)}
+    {const tt=la-.22;if(tt>0&&tt<.8){const u=tt/.8,z=(9+7*Math.sin(Math.min(1,u*2)*1.57))*(1-u*.5),a=Math.sin(Math.min(1,u*1.4)*Math.PI)*.95;ctx.save();ctx.translate(0,-92-u*12);ctx.rotate(u*.8);img(s.glow,-z*1.6,-z*1.6,z*3.2,z*3.2,a*.6);img(s.star,-z,-z,z*2,z*2,a);ctx.restore()}}
+    ctx.restore()}
+  return{back,front}})();
+function lvBurst(x,y){if(x==null)return;for(let k=0;k<(LQ>=2?4:8);k++){const a=R()*6.283,r=.15+R()*.3;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:0,vy:0,z:20+R()*40,vz:30+R()*30,fl:1,t:0,life:.9+R()*.5,col:k%2?'#ffe9a8':'#fffbe8'})}}
 function lvFx(){P.lvAt=time;lvBurst(P.x,P.y);float(P.x,P.y,'레벨업','#ffe27a','sm')}
-function lvPillar(at){const la=time-(at??-9);if(la<0||la>=1.4)return;const k=la<.2?la/.2:1-(la-.2)/1.2;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,6,0,-110);g.addColorStop(0,`rgba(255,220,110,${.55*k})`);g.addColorStop(.6,`rgba(255,240,170,${.25*k})`);g.addColorStop(1,'rgba(255,250,220,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,22,9,0,0,Math.PI);ctx.lineTo(-22,0);ctx.lineTo(-14,-110);ctx.lineTo(14,-110);ctx.lineTo(22,0);ctx.fill();ctx.restore()}
+function lvPillar(at){LVFX.back(at)}
 function ring(x,y,r,col,n=18){for(let k=0;k<n;k++){const a=k/n*6.283;parts.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,vx:Math.cos(a)*r*2.2,vy:Math.sin(a)*r*2.2,z:2,vz:20,t:0,life:.5,col})}}
 function mobSkill(m,dp,dt){
   if(m.t.boss&&!m.enr&&m.hp<m.t.hp*.4){m.enr=true;float(m.x,m.y,'분노!','#ff5040',true);shake=Math.max(shake||0,.3);ring(m.x,m.y,2,'#ff6040',24)}
@@ -7553,7 +7667,7 @@ const SND=(()=>{
     wraith:['spirit',380],gwraith:['spirit',250],banshee:['spirit',720],djinn:['spirit',300],fspirit:['spirit',460,1],
     gargo:['stone',0],sgolem:['stone',0],rgolem:['stone',0],cgolem:['crystal',0],mgolem:['stone',0,1],tgolem:['stone',0],ogolem:['stone',0],igolem:['metal',0],
     spider:['insect',0],vspider:['insect',0],gwolf:['beast',410],dwolf:['beast',290],wwolf:['beast',210],wwarch:['beast',230],wwspear:['beast',200],wwaxe:['big',100],wwalpha:['big',88],
-    scorp:['insect',0],kscorp:['insect',0],sworm:['insect',0],bscorp:['metalbug',0]};const VO=VO0;for(const[k,k2]of ABYSS)if(VO0[k])VO[k2]=k2=='dlord'?['big',70]:[VO0[k][0],Math.round(VO0[k][1]*.85),VO0[k][2]];for(const[k,k2]of ICEM)if(VO0[k])VO[k2]=k2=='iqueen'?['big',62]:[VO0[k][0],Math.round(VO0[k][1]*.9),VO0[k][2]];
+    scorp:['insect',0],kscorp:['insect',0],sworm:['insect',0],bscorp:['metalbug',0]};const VO=VO0;if(VO0.cgolem)VO.sboss=['big',72];for(const[k,k2]of ABYSS)if(VO0[k])VO[k2]=k2=='dlord'?['big',70]:[VO0[k][0],Math.round(VO0[k][1]*.85),VO0[k][2]];for(const[k,k2]of ICEM)if(VO0[k])VO[k2]=k2=='iqueen'?['big',62]:[VO0[k][0],Math.round(VO0[k][1]*.9),VO0[k][2]];
   let vBusy=0,dieT=0,dieN=0;const vOk=()=>{const t=now();if(t<vBusy)return false;vBusy=t+.09;return true};
   const kk=(t,f=3200,v=.25)=>noise(.035,{ft:'highpass',f,v,t});
   /* ember crackle: sparse tiny bandpassed clicks that thin out over time */
@@ -7876,7 +7990,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 282`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 283`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -8482,7 +8596,8 @@ function exitShop(){const I=window.__INT;if(!I.on||I.out)return;const n=I.n;if(u
   if(window.SHOPIN){I.out=true;SHOPIN.close(fin)}else fin()}
 
 function openShop(n){if(n&&n.inside&&window.SHOPW&&n.inside.F){if(SHOPW.isIn(n.inside)){if(dist(P,n)<2.5)openShop0(n);else{const F=n.inside.F,[x,y]=F.W(F.aC+.35,F.bc);P.mv={x,y};P.talk=n}}else SHOPW.enter(n.inside);return}if(n&&n.inside&&!window.__INT.on){enterShop(n);return}openShop0(n)}
-function openShop0(n){if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'?'어서 오시오, 견습 기사.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function raftGo(n){if(P.voy||P.warp)return;const fare=30;if(P.gold<fare){toast(`뱃삯 ${fare} 금화가 필요해요`);return}P.gold-=fare;log(`${n.name}: 자, 꽉 잡아요. 금방 건너편이에요. (뱃삯 ${fare} 금화)`,'#9fe4ff');toast(`${n.dest}(으)로 건너가요`);SND.play('click');teleportTo(n.tx,n.ty,'#7fe8ff',0);save()}
+function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'?'어서 오시오, 견습 기사.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function equipFromBag(i,force){const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(it.cls&&it.cls!=P.cls){toast(`${CLS[it.cls].t} 전용 장비예요${P.lv<5?' (레벨 5에 전직)':''}`);return}
@@ -9040,6 +9155,9 @@ function teleportTo(x,y,col,lay=0){if(P.warp)return;if(window.__INT.on){window.S
 /* dungeon stairs: stepping onto a stairway sends you through with the teleport effect; you must step off before the next one fires */
 let dHold=0;const DPORT=[{fl:0,x:DK.x+.5,y:DK.y+.5,tx:DUP1.x-1.5,ty:DUP1.y+2.5,nm:'어둠의 지하던전 1층',lay:1},{fl:1,x:DUP1.x+.5,y:DUP1.y+.5,tx:DK.x+2.6,ty:DK.y+.6,nm:'지상',lay:0},
   {fl:1,x:DDN1.x+.5,y:DDN1.y+.5,tx:DUP2.x-1.5,ty:DUP2.y+2.5,nm:'어둠의 지하던전 2층',lay:1},{fl:1,x:DUP2.x+.5,y:DUP2.y+.5,tx:DDN1.x-1.5,ty:DDN1.y-1.5,nm:'어둠의 지하던전 1층',lay:1}];
+/* 솔빛 던전 */
+DPORT.push({fl:0,x:SE.x+.5,y:SE.y+.5,tx:SUP1.x+1.5,ty:SUP1.y+2.2,nm:'솔빛 던전 1층 · 버려진 갱도',lay:3,col:'#9fe0b0'},{fl:3,x:SUP1.x+.5,y:SUP1.y+.5,tx:SE.x+2.6,ty:SE.y+2.4,nm:'지상 (솔빛 섬)',lay:0,col:'#9fe0b0'},
+  {fl:3,x:SDN1.x+.5,y:SDN1.y+.5,tx:SUP2.x+2,ty:SUP2.y-1.5,nm:'솔빛 던전 2층 · 지하 수맥',lay:3,col:'#9fe0b0'},{fl:3,x:SUP2.x+.5,y:SUP2.y+.5,tx:SDN1.x+1.5,ty:SDN1.y-1.8,nm:'솔빛 던전 1층 · 버려진 갱도',lay:3,col:'#9fe0b0'});
 /* 용기의 탑 doors and stairs */
 DPORT.push({fl:0,x:TE.x+2.4,y:TE.y+2.4,tx:T1X.x+1.5,ty:T1X.y+1.5,nm:'용기의 탑 1층 · 거인의 무덤',lay:2,col:'#ffd36a'},{fl:2,x:T1X.x+.5,y:T1X.y+.5,tx:TE.x+3.4,ty:TE.y+3.4,nm:'지상 (용기의 탑 입구)',lay:0,col:'#ffd36a'},
   {fl:2,x:T1U.x+.5,y:T1U.y+.5,tx:T2D.x-1.5,ty:T2D.y-1.5,nm:'용기의 탑 2층 · 골렘 공방',lay:2,col:'#ffd36a'},{fl:2,x:T2D.x+.5,y:T2D.y+.5,tx:T1U.x-1.5,ty:T1U.y-1.5,nm:'용기의 탑 1층 · 거인의 무덤',lay:2,col:'#ffd36a'});
@@ -9063,7 +9181,7 @@ function drawWarpFx(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,k=out?w.
   const g2=ctx.createRadialGradient(X,Y-30,0,X,Y-30,70);g2.addColorStop(0,'rgba(255,255,255,.9)');g2.addColorStop(.35,w.col);g2.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a*.55;ctx.fillStyle=g2;ctx.fillRect(X-70,Y-100,140,140);
   ctx.restore()}
 function useTeleport(){if(!started||P.dead||P.warp)return;if(P.voy){toast(P.voy.air?'비행선 위에서는 주문서를 쓸 수 없어요':'배 위에서는 주문서를 쓸 수 없어요');return}if(P.tp<=0){log('순간이동 주문서가 없습니다.','#c9a');return}
-  if(DLAY){const FL=DLAY==1?dunR:towF,LR=LAYS[DLAY].RQ,f=FL(P.x,P.y);let p=null;for(let k=0;k<600&&!p;k++){const q=LR[Math.floor(R()*LR.length)],x=q%N+.5,y=Math.floor(q/N)+.5;if(FL(x,y)==f&&T[q]!=CAVE&&free(x,y,.3,true)&&!DPORT.some(d=>d.fl===DLAY&&Math.hypot(d.x-x,d.y-y)<2.5))p={x,y}}if(!p)return;P.tp--;teleportTo(p.x,p.y,'#b78cff',DLAY);log(`순간이동 주문서를 읽었습니다. (${f}층 안에서 이동)`,'#c9b0ff');save();return}
+  if(DLAY){const FL=DLAY==1?dunR:DLAY==3?sdnR:towF,LR=LAYS[DLAY].RQ,f=FL(P.x,P.y);let p=null;for(let k=0;k<600&&!p;k++){const q=LR[Math.floor(R()*LR.length)],x=q%N+.5,y=Math.floor(q/N)+.5;if(FL(x,y)==f&&T[q]!=CAVE&&free(x,y,.3,true)&&!DPORT.some(d=>d.fl===DLAY&&Math.hypot(d.x-x,d.y-y)<2.5))p={x,y}}if(!p)return;P.tp--;teleportTo(p.x,p.y,'#b78cff',DLAY);log(`순간이동 주문서를 읽었습니다. (${f}층 안에서 이동)`,'#c9b0ff');save();return}
   /* a scroll moves you inside the hunting ground you are in (same zone); from a town, somewhere in the fields around it */
   const z0=zoneOf(P.x,P.y),inTown=town(P.x,P.y);let p=null;for(let k=0;k<700&&!p;k++){const x=2.5+Math.floor(R()*(N-4)),y=2.5+Math.floor(R()*(N-4));if(Math.hypot(x-P.x,y-P.y)<4)continue;if(inTown?Math.hypot(x-P.x,y-P.y)>26:zoneOf(x,y)!==z0)continue;if(free(x,y,.3,true)&&!ISL[id(x|0,y|0)]==!ISL[id(P.x|0,P.y|0)]&&!PIERM[id(x|0,y|0)]&&!SEA[id(x|0,y|0)]&&!(DLAY&&DUN[id(x|0,y|0)]))p={x,y}}
   for(let k=0;k<400&&!p;k++){const x=2.5+Math.floor(R()*(N-4)),y=2.5+Math.floor(R()*(N-4));if(Math.hypot(x-P.x,y-P.y)<30&&Math.hypot(x-C,y-C)>VR+3&&free(x,y,.3,true)&&(P.lv>=8||(x<62+WS&&y<62+WS))&&(P.lv>=11||x>=WS||y>=WS)&&(P.lv>=13||!(y>=64+WS&&x<62+WS))&&(P.lv>=20||!(x>=64+WS&&y>=64+WS))&&(P.lv>=27||x<113+WS)&&(P.lv>=33||x<131+WS)&&!ISL[id(x|0,y|0)]&&!SEA[id(x|0,y|0)]&&!(DLAY&&DUN[id(x|0,y|0)]))p={x,y}}
@@ -9888,7 +10006,7 @@ function drawNPCLabel(n){
   const[X,Y]=iso(n.x,n.y),top=Y-(n.inside?66:52),near=!P.voy&&dist(P,n)<2.2;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
   ctx.font='bold 12px "Gowun Dodum",sans-serif';ctx.strokeText(n.title,X,top-14);ctx.fillStyle='#f0c35a';ctx.fillText(n.title,X,top-14);
   ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(n.name,X,top);ctx.fillStyle='#f3ead7';ctx.fillText(n.name,X,top);
-  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):document.body.classList.contains('touch')?'눌러서 상점 열기':'F 또는 클릭: '+(n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':'상점 열기');ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(t,X,top-30);ctx.fillStyle='#bfe6a8';ctx.fillText(t,X,top-30)}
+  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):document.body.classList.contains('touch')?'눌러서 상점 열기':'F 또는 클릭: '+(n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'배 타고 건너기 (30 금화)':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':'상점 열기');ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(t,X,top-30);ctx.fillStyle='#bfe6a8';ctx.fillText(t,X,top-30)}
 }
 /* ---------- new hunting-ground monsters (all original designs) ---------- */
 const MOBDRAW=(()=>{
@@ -11047,7 +11165,7 @@ function drawPlayer(px,py,o){
     if(f){const sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(px,py);const hop=an=='walk'?Math.abs(Math.sin(P.walk*9))*mk:0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate(P.lean||0);
       lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
-      ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);ctx.restore();return}}
+      ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);ctx.restore();return}}
   const OL='rgba(30,20,12,.62)';
   const L=lookOf(o),AR=L.ar,WL=L.wl,fem=L.f,longH=fem;
   /* tall build (about 7.5 heads): long legs, upper body raised by LX, small head; knight harness trim: blue (m) / gold (f) */
@@ -11497,7 +11615,7 @@ function draw(){
   for(const q of proj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24;const sx=(q.vx-q.vy)*HW,sy=(q.vx+q.vy)*HH,an=Math.atan2(sy,sx);if(q.k=='fire'){FBFX.fly(q,X,Y,sx,sy);continue}
     if(q.k=='arrow'){if(q.sk){lights.push([X,Y,30,'110,220,255',.35]);ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.globalCompositeOperation='lighter';const tl=22;let g=ctx.createLinearGradient(-tl,0,10,0);g.addColorStop(0,'rgba(60,180,255,0)');g.addColorStop(.7,'rgba(90,210,255,.55)');g.addColorStop(1,'rgba(220,250,255,.95)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-tl,0);ctx.quadraticCurveTo(-tl*.4,-2.4,6,-1.2);ctx.lineTo(6,1.2);ctx.quadraticCurveTo(-tl*.4,2.4,-tl,0);ctx.fill();ctx.strokeStyle='rgba(230,255,255,.9)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-tl*.6,0);ctx.lineTo(8,0);ctx.stroke();for(let j=0;j<2;j++){const ph=time*26+j*3.14;ctx.strokeStyle='rgba(140,235,255,.6)';ctx.lineWidth=1;ctx.beginPath();for(let u=0;u<=6;u++){const xx=-u*3.4,yy=Math.sin(ph+u*.9)*(.8+u*.2);u?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}glow(9,0,6,'110,220,255',.8);ctx.restore()}ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.strokeStyle='#1e140c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(8,0);ctx.stroke();ctx.strokeStyle='#b08050';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#e6edf2';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(6,-3);ctx.lineTo(6,3);ctx.fill();ctx.fillStyle='#f3ead7';ctx.fillRect(-13,-2.5,4,1.5);ctx.fillRect(-13,1,4,1.5);ctx.restore()}
     else{const big=q.k=='fire',c=big?'255,150,60':'130,200,255';lights.push([X,Y,big?90:60,c,.5]);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,big?16:11,[`rgba(${c},.95)`,`rgba(${c},.35)`,`rgba(${c},0)`]);ctx.fillRect(X-18,Y-18,36,36);ctx.restore();circ(X,Y,big?4.5:3,big?'#fff3c0':'#eaf8ff')}}
-  {const dk=(P.y>=63+WS&&P.x<63+WS)?1:0;darkK+=(dk-darkK)*Math.min(1,frameDt*1.5);if(darkK>.01){ctx.fillStyle=`rgba(26,12,44,${.36*darkK})`;ctx.fillRect(0,0,W,H);
+  {const dk=(P.y>=63+WS&&P.x<63+WS)||DLAY==3?1:0;darkK+=(dk-darkK)*Math.min(1,frameDt*1.5);if(darkK>.01){ctx.fillStyle=DLAY==3?`rgba(10,22,20,${.42*darkK})`:`rgba(26,12,44,${.36*darkK})`;ctx.fillRect(0,0,W,H);
     for(let k=0;k<7;k++){const fx=((k*197+time*(8+k*3))%(W+400))-200,fy=H*(.12+.13*k)+Math.sin(time*.3+k)*20,rr=170+k*22;ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(160,150,190,${.13*darkK})`,'rgba(160,150,190,0)']);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}}}
   /* zone mood: each hunting ground gets its own light (warm dust in the orc field, golden haze in the desert, cold mist in the giant tomb) */
   {const rg=regionOf(P.x,P.y),tg=rg=='orc'?[255,150,70,.2]:rg=='desert'?[255,206,110,.24]:rg=='giant'?[80,170,210,.26]:rg=='volcano'?[255,80,30,.3]:rg=='sea'?[90,160,220,.14]:rg=='golem'?[255,140,70,.22]:rg=='ruin'?[170,160,200,.12]:rg=='ice'?[150,200,255,.22]:[0,0,0,0];
@@ -11604,10 +11722,18 @@ function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hi
 }}
 /* dungeon minimap: only the two floors, zoomed to fill the frame */
 const mmDun=document.createElement('canvas'),DMM={uc:-140,vc:210,s:1.0};
-function buildMiniDun(){const c0=DLAY;if(c0!=1){if(c0)swapTiles(c0);swapTiles(1)}try{buildMiniDun0()}finally{if(c0!=1){swapTiles(1);if(c0)swapTiles(c0)}}buildMiniTow()}
+function buildMiniDun(){const c0=DLAY;if(c0!=1){if(c0)swapTiles(c0);swapTiles(1)}try{buildMiniDun0()}finally{if(c0!=1){swapTiles(1);if(c0)swapTiles(c0)}}buildMiniTow();buildMiniSdn()}
 /* tower minimap: its floors only, fitted to the frame */
 const mmTow=document.createElement('canvas'),TMM={uc:0,vc:0,s:1};
 function buildMiniTow(){const c0=DLAY;if(c0!=2){if(c0)swapTiles(c0);swapTiles(2)}try{buildMiniTow0()}finally{if(c0!=2){swapTiles(2);if(c0)swapTiles(c0)}}}
+const mmSdn=document.createElement('canvas'),SMM={uc:0,vc:0,s:1};function buildMiniSdn(){const c0=DLAY;if(c0!=3){if(c0)swapTiles(c0);swapTiles(3)}try{buildMiniSdn0()}finally{if(c0!=3){swapTiles(3);if(c0)swapTiles(c0)}}}
+function buildMiniSdn0(){let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of RQ3){const i=q%N,j=(q/N)|0;if(T[q]==CAVE)continue;u0=Math.min(u0,i-j);u1=Math.max(u1,i-j+1);v0=Math.min(v0,i+j);v1=Math.max(v1,i+j+2)}
+  SMM.uc=(u0+u1)/2;SMM.vc=(v0+v1)/2;SMM.s=Math.min(138/(u1-u0),140/(v1-v0));const k=MK,{uc,vc,s:s2}=SMM;mmSdn.width=mmBase.width;mmSdn.height=mmBase.height;const b=mmSdn.getContext('2d');b.setTransform(1,0,0,1,0,0);b.fillStyle='#050807';b.fillRect(0,0,mmSdn.width,mmSdn.height);
+  b.setTransform(s2*k,s2/2*k,-s2*k,s2/2*k,(-uc*s2+75)*k,(-vc*s2/2+40)*k);
+  for(const q of RQ3){const i=q%N,j=(q/N)|0;if(T[q]==CAVE)continue;const f=sdnR(i+.5,j+.5),h=(hash(i*3+1,j*7+2)-.5)*.18,c=f==1?[128,140,118]:[92,104,118];b.fillStyle=`rgb(${c.map(v=>Math.round(v*(1+h))).join(',')})`;b.fillRect(i-.02,j-.02,1.04,1.04)}
+  for(const[S,col]of[[SUP1,'#ffe8a0'],[SDN1,'#9fe0b0'],[SUP2,'#ffe8a0'],[SBOSS,'#ff8a70']]){b.fillStyle=col;b.fillRect(S.x-.6,S.y-.6,2.2,2.2)}
+  b.setTransform(k,0,0,k,0,0);const lab=(t,x,y)=>{const a=(x-y-uc)*s2+75,c=(x+y-vc)*s2/2+40;b.font='bold 7px "Gowun Dodum",sans-serif';b.textAlign='center';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c);b.fillStyle='#d8f0e0';b.fillText(t,a,c)};
+  lab('1층',18,100);lab('2층',47,100);b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,148,78);b.strokeStyle='#e8c060';b.lineWidth=.8;b.strokeRect(1.6,1.6,146.8,76.8)}
 function buildMiniTow0(){let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of RQ2){const i=q%N,j=(q/N)|0;if(T[q]==CAVE)continue;u0=Math.min(u0,i-j);u1=Math.max(u1,i-j+1);v0=Math.min(v0,i+j);v1=Math.max(v1,i+j+2)}
   TMM.uc=(u0+u1)/2;TMM.vc=(v0+v1)/2;TMM.s=Math.min(138/(u1-u0),140/(v1-v0));const k=MK,{uc,vc,s:s2}=TMM;mmTow.width=mmBase.width;mmTow.height=mmBase.height;const b=mmTow.getContext('2d');b.setTransform(1,0,0,1,0,0);b.fillStyle='#07060a';b.fillRect(0,0,mmTow.width,mmTow.height);
   b.setTransform(s2*k,s2/2*k,-s2*k,s2/2*k,(-uc*s2+75)*k,(-vc*s2/2+40)*k);
@@ -11625,10 +11751,10 @@ buildMini();buildMiniDun();addEventListener('resize',()=>{buildMini();buildMiniD
 let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;if(mmK()!=MK){buildMini();buildMiniDun()}}const k=MK,s=150/(2*N),inD=layOf(P);const Zm=inD||!mmHi.width||MMZ<=1.01?1:MMZ;let cxz=75,cyz=40;mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,mm.width,mm.height);
   if(Zm>1){/* a dragged view drifts back to the player a few seconds after the finger lifts */if(!MMPAN.on&&(MMPAN.u||MMPAN.v)&&performance.now()-MMPAN.t>3500){MMPAN.u*=.86;MMPAN.v*=.86;if(Math.abs(MMPAN.u)+Math.abs(MMPAN.v)<.05)MMPAN.u=MMPAN.v=0}
     const pu0=(P.x-P.y)*s+75,pv0=(P.x+P.y)*s/2+2,pu=pu0+MMPAN.u,pv=pv0+MMPAN.v;cxz=Math.max(75/Zm,Math.min(150-75/Zm,pu));cyz=Math.max(40/Zm,Math.min(80-40/Zm,pv));MMPAN.u=cxz-pu0;MMPAN.v=cyz-pv0;const k2=mmHi.width/150;mx.fillStyle='#0c110e';mx.fillRect(0,0,mm.width,mm.height);mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mmHi,(cxz-75/Zm)*k2,(cyz-40/Zm)*k2,150/Zm*k2,80/Zm*k2,0,0,mm.width,mm.height)}
-  else{mx.drawImage(inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
-  const MM=inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
+  else{mx.drawImage(inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
+  const MM=inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
   /* only the player and the NPCs are marked on the minimap */
-  if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='acc'?'#d89aff':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
+  if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='acc'?'#d89aff':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */
@@ -11685,7 +11811,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 282 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 283 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

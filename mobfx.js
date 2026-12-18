@@ -446,9 +446,13 @@ function frost(H,dark,light,o={}){const TH=window.THREE,D=new TH.Color(dark),Lc=
     if(o.op){n.transparent=true;n.opacity=o.op}if(o.map!==undefined&&n.map!==TX0.hide)n.map=o.map}))}
 let TX0={},ICEL=[];
 /* crystals must not grow the body's box: the game fits each model to its height, so a tall shard would shrink the whole monster */
+/* the point is the ornament's root pulled inside the body's own box, expressed in the ornament's space (kept for later geometry swaps) */
+function ptBox(o,B0){const TH=window.THREE;if(!o.userData.mfxPtL){o.updateMatrixWorld(true);const w=o.localToWorld(new TH.Vector3());if(B0&&!B0.isEmpty())B0.clampPoint(w,w);o.userData.mfxPtL=o.worldToLocal(w).toArray()}
+  const v=new TH.Vector3(...o.userData.mfxPtL);if(!isFinite(v.x+v.y+v.z))v.set(0,0,0);o.geometry.boundingBox=new TH.Box3(v.clone(),v.clone())}
 function keepBox(H,b0){/* the game fits each model to its box height, so ornaments (horns, crowns, shards) get a bounding box of a single point at their root:
   they still draw in full, but the body keeps exactly the size it had without them */
-  const TH=window.THREE;for(const o of ICEL){if(!o.isMesh||!o.geometry)continue;o.frustumCulled=false;o.geometry=o.geometry.clone();o.geometry.boundingBox=new TH.Box3(new TH.Vector3(),new TH.Vector3())}}
+  const TH=window.THREE,B0=new TH.Box3(),T=new TH.Box3(),orn=new Set(ICEL);H.root.updateMatrixWorld(true);H.root.traverse(q=>{if(q.isMesh&&!orn.has(q)&&!q.userData.mfxOrn&&q.geometry){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();T.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld);B0.union(T)}});
+  for(const o of ICEL){if(!o.isMesh||!o.geometry)continue;o.userData.mfxOrn=1;o.frustumCulled=false;o.geometry=o.geometry.clone();o.geometry.userData.mfxPt=1;ptBox(o,B0)}}
 function ICEK(K2,TH){const ice=K2.mat('icecr',0x8fd0ff,{roughness:.08,metalness:.1,transparent:true,opacity:.92,emissive:0x2a8cff,emissiveIntensity:1.05,envMapIntensity:1.4});
   const OCT=new TH.OctahedronGeometry(1,0);return{ice,cr:(p,x,y,z,r,l,rx=0,rz=0,ry=0)=>{const o=K2.add(p,OCT,ice,x,y,z,r,l,r);o.rotation.set(rx,ry,rz);ICEL.push(o);return o},
     eye:(p,x,y,z,r=.012)=>K2.ball(p,K2.glow(0x7fe4ff),r,r*.7,r*.6,x,y,z)}}
@@ -621,6 +625,158 @@ function boarX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1,T=H.trunk;
   if(H.tail){H.tail.traverse(c=>{if(c.isMesh)c.visible=false});const r=K2.rod(H.tail,dk,.008*s,.012*s,.14*s,0,.02*s,-.02*s,-2.3);K2.ball(r,mane,.025*s,.04*s,.025*s,0,-.14*s,0)}}
 MODELS.boar=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];boarX(H,TH,TX,K2);keepBox(H);ICEL=[]};
 
+/* ---------- realism pass, batch 1 (Lv1~5): believable materials and natural detail instead of toy shapes ---------- */
+/* 이끼방울 / 꽃이끼방울: a wet, cloudy moss-gel with grit and twigs suspended inside, moss and grass growing on its crown, small dark beady eyes */
+function slimeX(H,TH,TX,K2,flower){const s=(H.o&&H.o.s)||1,B=H.b;
+  recol(H,(m,o)=>{if(m.transparent)return n=>{n.color.setHex(flower?0x6e8a48:0x4e7432);n.opacity=.86;n.roughness=.1;n.envMapIntensity=1.1};
+    if(m.emissive&&m.emissive.getHex()===0xffffff)return n=>{n.emissive.setHex(0x9aa898);n.emissiveIntensity=.25;n.color.setHex(0xcfd8cc)};
+    if(m.color.getHex()===0x101010)return n=>{n.color.setHex(0x0c0e08);n.roughness=.08};return n=>{n.color.lerp(new TH.Color(0x2e4a1e),.5)}});
+  for(const c of B.children)if(c.isMesh&&c.material.color){const hx=c.material.color.getHex();if(hx===0xcfd8cc)c.scale.multiplyScalar(.4);if(hx===0x0c0e08)c.scale.multiplyScalar(.6)}
+  const grit=K2.mat('sgrit',0x3a3226,{roughness:.9}),tw=K2.mat('stwig',0x4a3a26,{map:TX.leather,roughness:.85}),moss=K2.mat('smoss',0x3e5a22,{map:TX.fur,roughness:.95}),
+    grass=K2.mat('sgrass',0x5a7a2e,{roughness:.8,side:TH.DoubleSide}),leaf=K2.mat('sleaf',0x7a5a26,{roughness:.8,side:TH.DoubleSide});
+  for(let k=0;k<7;k++){const a=k*2.4,r=(.05+(k%3)*.05)*s;K2.ball(B,grit,.014*s,.012*s,.014*s,Math.cos(a)*r,(.1+(k%4)*.04)*s,Math.sin(a)*r)}
+  for(let k=0;k<2;k++){const t=K2.rod(B,tw,.005*s,.006*s,.12*s,(k?.06:-.05)*s,(.18+k*.06)*s,(k?-.04:.05)*s,.6+k,0,1.1-k*.6)}
+  const top=r=>(.17+.3*1.18*Math.sqrt(Math.max(0,1-(r/.3)**2)))*s;
+  for(let k=0;k<9;k++){const a=k*2.4+.4,r=(.04+(k%4)*.035)*s,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;ICEL.push(K2.ball(B,moss,(.05-r*.06)*1.0,.016*s,(.05-r*.06)*1.0,x,top(Math.hypot(x,z)/s)-.006*s,z))}
+  for(let k=0;k<14;k++){const a=k*1.7,r=(.02+(k%5)*.025)*s,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=K2.horn(B,grass,.004*s,(.05+(k%3)*.025)*s,x,top(Math.hypot(x,z)/s)+.005*s,z,Math.sin(a)*.35,0,-Math.cos(a)*.35);ICEL.push(g)}
+  const lf=K2.ball(B,leaf,.04*s,.004*s,.025*s,.08*s,top(.08)-.002*s,-.06*s);ICEL.push(lf);lf.rotation.set(.3,.7,.2);
+  if(flower)for(let k=0;k<5;k++){const a=k*1.26+.2,r=(.06+(k%2)*.06)*s,x=Math.cos(a)*r,z=Math.sin(a)*r,y=top(Math.hypot(x,z)/s)+.03*s;
+    const st=K2.rod(B,grass,.003*s,.003*s,.035*s,x,y,z,0,0,0);st.traverse(q=>{if(q.isMesh)ICEL.push(q)});const pc=K2.mat(k%2?'spet1':'spet2',k%2?0xf4f0e4:0xf0dc8a,{roughness:.7,side:TH.DoubleSide});
+    for(let q=0;q<6;q++){const pa=q*1.047,pe=K2.ball(B,pc,.014*s,.003*s,.006*s,x+Math.cos(pa)*.013*s,y+.002*s,z+Math.sin(pa)*.013*s);pe.rotation.y=-pa;ICEL.push(pe)}
+    const c=K2.ball(B,K2.mat('sctr',0xd8a020,{roughness:.6}),.007*s,.005*s,.007*s,x,y+.004*s,z);ICEL.push(c)}}
+/* 독포자 버섯꼬마: a fungus that walks: fibrous pale stalk-flesh stained with soil, a russet cap with cream scales and fine gills, tiny caps sprouting on its shoulders, white mycelium threads trailing from the feet */
+function mushrX(H,TH,TX,K2){const p=H.head;
+  recol(H,(m,o)=>{const hx=m.color.getHex();if(hx===0xb8402a)return n=>{n.color.setHex(0x7a3a22);n.roughness=.62};if(hx===0xf8f0e0)return n=>{n.color.setHex(0xe2d6bc);n.roughness=.8};
+    if(m.emissive&&m.emissive.getHex()===0xffffff)return n=>{n.emissive.setHex(0);n.color.setHex(0x2a2018)};if(hx===0x141010)return n=>{n.color.setHex(0x0e0a08);n.roughness=.15};
+    if(isGlow(m)&&m.transparent)return n=>{n.color.setHex(0xb8c080);n.emissive.setHex(0x3a4010);n.emissiveIntensity=.25;n.opacity=.35};
+    if(hx===0xe8dcc4||hx===0xd8c8a8)return n=>{n.color.setHex(hx===0xd8c8a8?0xa89676:0xa8946e);n.map=TX.bone;n.roughness=.9};return null});
+  /* a torn ring (annulus) hanging from the stalk under the cap, like a real mushroom's veil */
+  const ring=K2.mat('mring',0xd6c9a8,{map:TX.rag,roughness:.95,side:TH.DoubleSide});const rg=K2.add(H.torso,new TH.CylinderGeometry(.15,.2,.1,LOW?10:18,1,true),ring,0,.44,0);
+  for(const c of p.children)if(c.isMesh&&c.material.color.getHex()===0x2a2018)c.scale.multiplyScalar(.4);
+  /* gills: thin radial blades under the cap */
+  const gm=K2.mat('mgill',0xa89676,{roughness:.9,side:TH.DoubleSide});for(let k=0;k<24;k++){const a=k*.2618,g=K2.slab(p,gm,.0025,.022,.12,Math.cos(a)*.18,.085,Math.sin(a)*.18);g.rotation.y=-a+Math.PI/2}
+  /* soil stain up the legs, moss at the hips */
+  const soil=K2.mat('msoil',0x4a3a28,{map:TX.leather,roughness:.95});for(const k of[H.knL,H.knR])if(k)K2.ball(k,soil,.05,.09,.05,0,-.12,0);
+  const moss=K2.mat('mmoss',0x3e5a22,{map:TX.fur,roughness:.95});for(let k=0;k<5;k++)K2.ball(H.hips,moss,.04,.015,.035,Math.cos(k*1.3)*.12,.02,Math.sin(k*1.3)*.1);
+  /* little caps sprouting from the shoulders */
+  const cp=K2.mat('mcap2',0x8a4426,{roughness:.6}),st=K2.mat('mstem',0xd8ccb0,{map:TX.bone,roughness:.85});
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<2;k++){const x=(k?.03:-.02),z=(k?-.02:.03);K2.rod(sh,st,.008,.01,.05,x,.09+k*.01,z);const c=K2.ball(sh,cp,.028-k*.006,.014,.028-k*.006,x,.095+k*.01,z);ICEL.push(c)}
+  /* mycelium threads trailing at the feet */
+  const my=K2.mat('mmyc',0xece6d6,{roughness:.9});for(const f of[H.ftL,H.ftR])if(f)for(let k=0;k<5;k++){const a=k*1.25;const t=K2.horn(f,my,.003,.08,Math.cos(a)*.04,-.03,Math.sin(a)*.05,Math.PI/2,0,a);ICEL.push(t)}}
+/* 풀숲 고블린: mottled grey-green skin, a stitched leather jerkin and hood, arm wraps, a bone-and-tooth necklace, a pitted rusty blade */
+function goblinX(H,TH,TX,K2){const T=H.torso;tone(H.o.sk,0x5a6a42,.55,.88);
+  recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xc8a030);n.emissiveIntensity=.55;n.color.setHex(0x3a2a08)};if(m.metalness>.5)return n=>{n.color.setHex(0x6a4c34);n.metalness=.5;n.roughness=.75};return null});
+  const lea=K2.mat('gjer',0x4e3824,{map:TX.leather,roughness:.82}),dk=K2.mat('gjer2',0x34261a,{map:TX.leather,roughness:.85}),wr=K2.mat('gwrap',0x8a7a5e,{map:TX.rag,roughness:.95}),bn=K2.bone();
+  K2.ball(T,lea,.165,.15,.13,0,.3,.0);K2.ball(T,dk,.17,.03,.135,0,.18,.0);for(let k=0;k<4;k++)K2.ball(T,K2.mat('gstitch',0x1a120a,{roughness:.9}),.006,.012,.004,0,.38-k*.05,.132);
+  /* hood bunched on the shoulders */
+  K2.ball(T,lea,.15,.06,.12,0,.5,-.05);
+  for(const e of[H.elL,H.elR])if(e)for(let k=0;k<3;k++){const w=K2.add(e,new TH.TorusGeometry(.045,.012,5,12),wr,0,-.05-k*.045,0);w.rotation.x=Math.PI/2;w.rotation.y=k*.3}
+  for(let k=0;k<7;k++){const a=(k-3)*.32;const t=K2.horn(T,bn,.006,.03,Math.sin(a)*.11,.44-Math.cos(a)*.03,.1+Math.cos(a)*.02,Math.PI-.2,0,0);}}
+/* 가시덩굴 늑대: a lean wolf in natural grey-brown with a pale belly; bramble vines grown over it, woody thorns instead of green cones */
+function thornwX(H,TH,TX,K2){recol(H,(m,o)=>{const hx=m.color.getHex();if(hx===0x3a6a20)return n=>{n.color.setHex(0x3e3020);n.roughness=.75;n.map=TX.leather};if(hx===0x5a8a2a)return n=>{n.color.setHex(0x8a7a5a);n.roughness=.55;n.map=TX.bone};
+    if(hx===0x3a5a1a)return n=>{n.color.setHex(0x3a4422);n.roughness=.85};if(isGlow(m))return n=>{n.emissive.setHex(0xc8a840);n.emissiveIntensity=.5};
+    if(m.map===TX.fur)return n=>{n.color.lerp(new TH.Color(0x6e6450),.55)};return null});
+  const s=(H.o&&H.o.s)||1,bel=K2.mat('twbelly',0xb0a488,{map:TX.fur,roughness:.95});K2.ball(H.trunk,bel,.13*s,.06*s,.24*s,0,-.12*s,.02*s);
+  const lf=K2.mat('twleaf',0x4a5a26,{roughness:.8,side:TH.DoubleSide});for(let k=0;k<6;k++){const l=K2.ball(H.trunk,lf,.03*s,.004*s,.016*s,(k%2?.17:-.17)*s,.04*s,(.2-k*.08)*s);l.rotation.set(.4,k,k%2?-.8:.8)}}
+/* ---------- realism batch 2 (Lv4~7) ---------- */
+/* worn armour: no mirror-chrome; dull forged steel with soot, cloth in dirty undyed tones */
+function wornKit(H,TH,TX,steel,cloth,o={}){recol(H,(m,q)=>{if(isGlow(m))return o.ember?n=>{n.emissive.setHex(o.ember);n.emissiveIntensity=Math.min(n.emissiveIntensity,.9)}:null;
+    if(m.metalness>.5)return n=>{n.color.setHex(steel);n.metalness=.55;n.roughness=.52;n.envMapIntensity=.7};
+    const hx=m.color.getHex(),L=lumOf(m.color);if(L>.45&&m.map!==TX.fur)return n=>{n.color.setHex(cloth);n.map=n.map||TX.rag;n.roughness=.92};
+    if(m.map===TX.rag||m.map===TX.cloth)return n=>{n.color.lerp(new TH.Color(cloth),.6);n.roughness=.92};return null})}
+function soot(K2,p,n,r,y0,y1,z){const m=K2.mat('soot',0x1e1a18,{roughness:.95,transparent:true,opacity:.55});for(let k=0;k<n;k++){const a=k*2.4;K2.ball(p,m,r,r*.6,r*.25,Math.cos(a)*r*1.5,y0+(y1-y0)*((k*.37)%1),z)}}
+function wardenX(H,TH,TX,K2){wornKit(H,TH,TX,0x6e6a64,0x8a8070,{ember:0xd07a30});const T=H.torso;
+  const tb=K2.mat('wtab',0x5a5650,{map:TX.rag,roughness:.95,side:TH.DoubleSide});K2.slab(T,tb,.2,.5,.01,0,.12,.17,.05);K2.slab(T,tb,.2,.4,.01,0,.14,-.17,-.05);
+  const rust=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});for(const sh of[H.shL,H.shR])if(sh)K2.ball(sh,rust,.05,.03,.04,.02,.0,.05)}
+function ashkX(H,TH,TX,K2){wornKit(H,TH,TX,0x4e4a48,0x5a5048,{ember:0xd05a20});const T=H.torso;
+  strips(K2,T,K2.mat('akcl',0x2e2a28,{map:TX.rag,roughness:.95,side:TH.DoubleSide}),6,.5,-.16,.38,.62,.4,5);
+  const rust=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});K2.ball(T,rust,.06,.04,.02,.05,.28,.15);K2.ball(T,rust,.04,.05,.02,-.06,.36,.15)}
+function ashmX(H,TH,TX,K2){wornKit(H,TH,TX,0x5a5650,0x3e3a36,{ember:0xe08a40});const T=H.torso;
+  const bp=K2.bone();for(let k=0;k<5;k++)K2.ball(T,bp,.012,.016,.008,(k-2)*.025,.46-Math.abs(k-2)*.015,.13);
+  strips(K2,H.hips,K2.mat('amhem',0x34302c,{map:TX.rag,roughness:.95,side:TH.DoubleSide}),9,-.82,0,.36,.12,.42,4)}
+function ashhX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xc85a20);n.emissiveIntensity=.7};if(m.map===TX.fur)return n=>{n.color.lerp(new TH.Color(0x3a3634),.5)};return null});
+  /* ash dusting on the back and soot-dark legs */
+  const ash=K2.mat('hash',0x8a8682,{map:TX.fur,roughness:.98,transparent:true,opacity:.7});for(let k=0;k<6;k++)K2.ball(H.trunk,ash,.08*s,.02*s,.07*s,(k%2?.05:-.05)*s,.15*s,(.25-k*.1)*s)}
+function gwolfX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xd8a040);n.emissiveIntensity=.55};
+    if(m.map===TX.fur)return n=>{const L=lumOf(m.color);n.color.setHex(0x8a867e).multiplyScalar(Math.min(1.15,.55+L*2.2))};return null});
+  const cr=K2.mat('gwcream',0xc4b8a0,{map:TX.fur,roughness:.95});K2.ball(H.trunk,cr,.11*s,.06*s,.22*s,0,-.11*s,.03*s);K2.ball(H.trunk,cr,.08*s,.07*s,.08*s,0,-.05*s,.3*s);
+  const sd=K2.mat('gwsad',0x2e2c2a,{map:TX.fur,roughness:.95});K2.ball(H.trunk,sd,.12*s,.04*s,.22*s,0,.15*s,-.02*s)}
+function gargoX(H,TH,TX,K2){recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissiveIntensity=Math.min(n.emissiveIntensity,.7)};if(m.map===TX.stone||lumOf(m.color)>.25)return n=>{n.color.setHex(0x625e56);n.roughness=.95};return null});
+  /* weathering: lichen patches, dark rain streaks, a few chips */
+  const li=K2.mat('glich',0x9a9a52,{roughness:.95}),li2=K2.mat('glich2',0x5a6a3a,{roughness:.95}),st=K2.mat('gstreak',0x3a3832,{roughness:.95,transparent:true,opacity:.5});
+  const T=H.torso;for(let k=0;k<6;k++){const a=k*2.1;K2.ball(T,k%2?li:li2,.035,.025,.012,Math.cos(a)*.12,.2+(k%3)*.1,.14)}for(const sh of[H.shL,H.shR])if(sh){K2.ball(sh,li,.04,.012,.04,0,.07,0)}
+  for(let k=0;k<4;k++)K2.ball(T,st,.012,.09,.006,(k-1.5)*.06,.25,.15);if(H.head)K2.ball(H.head,li2,.04,.015,.04,0,.22,0)}
+Object.assign(MODELS,{warden:wardenX,ashk:ashkX,ashm:ashmX,ashh:ashhX,gwolf:gwolfX,gargo:gargoX});
+for(const k of['warden','ashk','ashm','ashh','gwolf','gargo']){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
+Object.assign(MODELS,{slime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,0),bslime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,1),mushr:mushrX,goblin:goblinX,thornw:thornwX});
+for(const k of['slime','bslime','mushr','goblin','thornw']){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
+
+/* ---------- realism batch 3 (Lv8~11): orc band, dwarf, venom spider, dire wolf ---------- */
+/* orc skin: no toy green; a weathered olive-khaki hide that differs by rank, with darker mottling */
+const ORCSK={orc:0x7a7c58,orca:0x86805e,orcw:0x667050,orcs:0x7e8070,orcl:0x5a5e4a};
+function orcSkin(H,TH,TX,k){const tgt=new TH.Color(ORCSK[k]);recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissiveIntensity=Math.min(n.emissiveIntensity,.75)};
+    const c=m.color;if(c.g>c.r*1.12&&c.g>c.b*1.25){const L=lumOf(c);return n=>{n.color.copy(tgt).multiplyScalar(Math.max(.55,Math.min(1.25,L/.3)));n.roughness=Math.max(n.roughness,.72)}}
+    if(m.metalness>.5)return n=>{n.color.setHex(k==='orcl'?0x4a4642:0x55504a);n.metalness=.5;n.roughness=.6;n.envMapIntensity=.6};
+    if(m.map===TX.bone||lumOf(c)>.6)return n=>{n.color.lerp(new TH.Color(0xb8ac8c),.5)};return null})}
+function orcMottle(H,K2,k){const m=K2.mat('omot'+k,new (window.THREE.Color)(ORCSK[k]).multiplyScalar(.72).getHex(),{roughness:.85,transparent:true,opacity:.55});const T=H.torso;
+  for(let i=0;i<7;i++){const a=i*2.3;K2.ball(T,m,.03,.022,.008,Math.cos(a)*.1,.22+((i*.37)%1)*.24,.13)}for(const e of[H.elL,H.elR])if(e)K2.ball(e,m,.03,.02,.03,0,-.18,.02)}
+function orcX(H,TH,TX,K2){orcSkin(H,TH,TX,'orc');orcMottle(H,K2,'orc');const T=H.torso,rope=K2.mat('orope',0x7a6646,{map:TX.rag,roughness:.95});
+  /* a twisted rope belt with a knot and two hanging ends, a patched hide vest strap */
+  const r=K2.add(H.hips,new TH.TorusGeometry(.19,.014,6,24),rope,0,.07,0);r.rotation.x=Math.PI/2;K2.ball(H.hips,rope,.026,.022,.02,.08,.07,.17);
+  for(const x of[.07,.095])K2.rod(H.hips,rope,.008,.006,.12,x,.0,.17);K2.slab(T,K2.leather(),.04,.42,.012,0,.3,.14,0,0,.62)}
+function orcaX(H,TH,TX,K2){orcSkin(H,TH,TX,'orca');orcMottle(H,K2,'orca');const T=H.torso,L=K2.mat('oahood',0x4a3a28,{map:TX.leather,roughness:.85});
+  /* hooded cowl lying back on the shoulders, a bracer and shooting tab on the bow arm, feathered arrows */
+  if(H.head)K2.ball(H.head,L,.15,.14,.14,0,.14,-.035);K2.ball(T,L,.17,.06,.14,0,.5,-.02);
+  if(H.elL){const b=K2.rod(H.elL,K2.mat('oabr',0x2e2218,{map:TX.leather,roughness:.8}),.055,.048,.12,0,-.11,0)}
+  const f1=K2.mat('oafea',0x7a7266,{roughness:.9,side:TH.DoubleSide}),f2=K2.mat('oafea2',0x3a3026,{roughness:.9,side:TH.DoubleSide});
+  for(let i=0;i<4;i++)K2.slab(T,i%2?f1:f2,.022,.06,.003,-.09+i*.022,.6,-.15,-.2,0,(i-1.5)*.12)}
+function orcwX(H,TH,TX,K2){orcSkin(H,TH,TX,'orcw');orcMottle(H,K2,'orcw');const T=H.torso,M=K2.mat('owmail',0x4e4c48,{map:TX.mail,metalness:.5,roughness:.6,envMapIntensity:.5}),I=K2.iron();
+  /* a mail skirt under the belt, a riveted gorget, rust and dents on the plates */
+  for(let i=0;i<11;i++){const a=i/11*Math.PI*2;K2.slab(H.hips,M,.13,.26,.012,Math.sin(a)*.235,-.14,Math.cos(a)*.2,0,a,0)}
+  const g=K2.add(T,new TH.TorusGeometry(.12,.03,6,20),I,0,.53,0);g.rotation.x=Math.PI/2;for(let i=0;i<6;i++){const a=i/6*Math.PI*2;K2.ball(T,I,.008,.008,.008,Math.sin(a)*.14,.55,Math.cos(a)*.12)}
+  const rust=K2.mat('wrust',0x6a3a1e,{roughness:.9,transparent:true,opacity:.6});for(const sh of[H.shL,H.shR])if(sh){K2.ball(sh,rust,.04,.02,.035,.02,.03,.05);K2.ball(sh,rust,.025,.02,.02,-.03,.0,-.05)}}
+function orcsX(H,TH,TX,K2){orcSkin(H,TH,TX,'orcs');const T=H.torso,ash=K2.mat('osash',0xc8c2b2,{roughness:.95,transparent:true,opacity:.7}),B=K2.bone(),cord=K2.mat('oscord',0x3a2a1a,{roughness:.9});
+  /* pale ash hand-marks and dots, bone and feather charms hanging from the belt, a ragged hide cape */
+  for(const x of[-.06,.07])K2.ball(T,ash,.035,.04,.006,x,.36,.135);for(let i=0;i<5;i++)K2.ball(T,ash,.008,.008,.004,(i-2)*.03,.2,.14);
+  for(let i=0;i<3;i++){const x=-.12+i*.06;K2.rod(H.hips,cord,.004,.004,.14,x,-.02,.17);K2.horn(H.hips,B,.012,.05,x,-.1,.17,Math.PI,0,0);if(i!==1)K2.slab(H.hips,K2.mat('osfea',0x5a5248,{roughness:.9,side:TH.DoubleSide}),.016,.07,.003,x+.012,-.13,.172,0,0,.2)}
+  strips(K2,T,K2.mat('oscape',0x5a4632,{map:TX.leather,roughness:.9,side:TH.DoubleSide}),7,.52,-.15,.36,.5,.38,6)}
+function orclX(H,TH,TX,K2){orcSkin(H,TH,TX,'orcl');orcMottle(H,K2,'orcl');const T=H.torso,I=K2.iron(),M=K2.mat('owmail',0x4e4c48,{map:TX.mail,metalness:.5,roughness:.6,envMapIntensity:.5});
+  recol(H,m=>m.map===TX.fur&&lumOf(m.color)<.25?n=>{n.color.setHex(0x5a4c3e)}:m.color.getHex()===0x9a1a12?n=>{n.color.setHex(0x6a221a)}:null);
+  /* chief: a wolf pelt over the mantle (head on the shoulder), mail shirt, a heavy iron buckle and a chain of trophies */
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;K2.slab(H.hips,M,.13,.3,.012,Math.sin(a)*.245,-.16,Math.cos(a)*.21,0,a,0)}
+  const pel=K2.mat('olpel',0x6a5a48,{map:TX.fur,roughness:.95}),pd=K2.mat('olpel2',0x3a3028,{map:TX.fur,roughness:.95});
+  if(H.shL){K2.ball(H.shL,pel,.075,.06,.085,.0,.06,.0);K2.ball(H.shL,pd,.04,.035,.05,.0,.08,.07);K2.horn(H.shL,K2.bone(),.008,.03,.015,.06,.11,Math.PI/2,0,0);K2.horn(H.shL,K2.bone(),.008,.03,-.015,.06,.11,Math.PI/2,0,0)}
+  K2.ball(H.hips,I,.05,.04,.015,0,.08,.19);K2.ball(H.hips,K2.mat('olbr',0x7a6440,{metalness:.5,roughness:.5}),.02,.02,.01,0,.08,.205);
+  for(let i=0;i<6;i++){const l=K2.add(T,new TH.TorusGeometry(.02,.006,5,10),I,-.12+i*.045,.44-Math.abs(i-2.5)*.03,.14);l.rotation.y=i%2?Math.PI/2:0}}
+/* 난쟁이: weathered ruddy skin, a chestnut braided beard with iron rings, dull riveted mail, a leather apron and tool belt */
+function dwarfX(H,TH,TX,K2){tone(H.o.sk,0xb07a5a,.45,.92);recol(H,(m,o)=>{const hx=m.color.getHex();
+    if(hx===0xb04a20)return n=>{n.color.setHex(0x5e3418);n.roughness=.95};if(hx===0xe0b090)return n=>{n.color.setHex(0xc08a68);n.roughness=.7};
+    if(m.metalness>.5)return n=>{n.color.setHex(m.map===TX.mail?0x6a6862:0x5e5a54);n.metalness=.5;n.roughness=.7;n.envMapIntensity=.45};
+    if(m.map===TX.cloth&&hx===0x8a6a4a)return n=>{n.color.setHex(0x5a4636);n.roughness=.92};return null});
+  const p=H.head,bd=K2.mat('dwbeard',0x5e3418,{map:TX.fur,roughness:.95}),bd2=K2.mat('dwbeard2',0x7a4a26,{map:TX.fur,roughness:.95}),I=K2.iron();
+  /* fuller moustache, two forked braids with iron rings */
+  for(const s of[-1,1]){K2.ball(p,bd2,.05,.018,.03,s*.035,.088,.105);const b=K2.rod(p,bd,.016,.01,.14,s*.035,-.07,.1);K2.add(p,new TH.TorusGeometry(.017,.006,5,10),I,s*.035,-.1,.1).rotation.x=Math.PI/2;K2.ball(p,bd,.014,.02,.014,s*.035,-.15,.1)}
+  K2.ball(p,bd,.085,.08,.05,0,.0,.09);
+  const T=H.torso;const gm=K2.mat('dwgam',0x4a3a2c,{map:TX.rag,roughness:.95});K2.ball(T,gm,.2,.18,.175,0,.1,.03);/* the torso and upper-arm skin is under a padded wool gambeson, only hands and face stay bare */for(const j of[H.torso,H.hips,H.shL,H.shR])if(j)for(const c of j.children)if(c.isMesh&&c.material===H.o.sk)c.material=gm;const ap=K2.mat('dwapr',0x3e2a1a,{map:TX.leather,roughness:.82,side:TH.DoubleSide});K2.slab(H.hips,ap,.2,.3,.01,0,-.1,.2,.06);
+  K2.ball(H.hips,K2.mat('dwbuck',0x8a7448,{metalness:.5,roughness:.5}),.035,.03,.01,0,.05,.215);
+  for(const x of[-.14,.14])K2.slab(H.hips,K2.mat('dwpouch',0x4a3220,{map:TX.leather,roughness:.85}),.06,.07,.04,x,-.02,.14,0,x>0?-.4:.4,0)}
+/* 맹독 거미: no neon. A velvety brown-black body with fine hair, a dull blood-red warning mark, rust-banded legs and a wet drop at the fangs */
+function vspiderX(H,TH,TX,K2){spiderX(H,TH,TX,K2);const o=H.o,s=o.s||1;recol(H,(m,q)=>{const hx=m.color.getHex();
+    if(isGlow(m)||(m.emissive&&m.emissive.getHex()>0x101010))return q.scale.x<.03*s&&q.scale.y<.03*s?n=>{n.color.setHex(0x0a0606);n.emissive.setHex(0x4a1008);n.emissiveIntensity=.5;n.roughness=.2}
+      :n=>{n.color.setHex(0x6a1c12);n.emissive.setHex(0x1a0402);n.emissiveIntensity=.3;n.roughness=.75};
+    if(hx===0x1c1426)return n=>{n.color.setHex(0x2a2018);n.map=TX.fur;n.roughness=.8;n.envMapIntensity=.4};if(hx===0x100916||hx===0x100a16)return n=>{n.color.setHex(0x1a140e);n.roughness=.6};
+    if(m.map===TX.fur)return n=>{n.color.setHex(0x4a3a2a)};return null});
+  const dr=K2.mat('vsdrop',0x9a9a58,{roughness:.1,transparent:true,opacity:.8});for(const c of H.claws||[])ICEL.push(K2.ball(c.j,dr,.012*s,.016*s,.012*s,0,-.15*s,.03*s))}
+/* 검은 다이어울프: charcoal, not ink-black; grizzled tips along the back, a heavy neck ruff, a greyer muzzle and old scars */
+function dwolfX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1;recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xc86a20);n.emissiveIntensity=.55};
+    if(m.map===TX.fur)return n=>{const L=lumOf(m.color);n.color.setHex(0x3a3632).multiplyScalar(Math.min(1.2,.6+L*3))};return null});
+  const T=H.trunk,gz=K2.mat('dwgriz',0x58534c,{map:TX.fur,roughness:.98,transparent:true,opacity:.5}),ruff=K2.mat('dwruff',0x2e2a26,{map:TX.fur,roughness:.98});
+  for(let i=0;i<12;i++)K2.ball(T,gz,.045*s,.012*s,.06*s,(i%3-1)*.05*s,(.15-(i%3?.01:0))*s,(.32-i*.055)*s);
+  for(let i=0;i<9;i++){const a=(i/8-.5)*2.6;K2.ball(T,ruff,.07*s,.09*s,.06*s,Math.sin(a)*.12*s,(.05+Math.cos(a)*.08)*s,.32*s)}
+  if(H.head){const mz=K2.mat('dwmuz',0x5a5650,{map:TX.fur,roughness:.95,transparent:true,opacity:.8});ICEL.push(K2.ball(H.head,mz,.04,.03,.06,0,.0,.12))}
+  const sc=K2.mat('dwscar',0x6a5a52,{roughness:.6});for(const[x,z,r]of[[.12,.1,.5],[-.12,-.05,-.4]])K2.slab(T,sc,.006*s,.12*s,.006*s,x*s,.05*s,z*s,0,0,r)}
+for(const[k,f]of Object.entries({orc:orcX,orca:orcaX,orcw:orcwX,orcs:orcsX,orcl:orclX,dwarf:dwarfX,vspider:vspiderX,dwolf:dwolfX})){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);if(f0&&k[0]==='o')f0(H,TH,TX,K2);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */
@@ -671,8 +827,10 @@ function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let
     for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}lux(D,w,h,1);g.putImageData(id,0,0)}
 window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
-    if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
+    if(MODELS[type]&&(H.head||H.trunk||H.b)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
-    anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
+    anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);
+    /* forms() may swap an ornament's geometry for a finer one: give it back its point-sized fit box */
+    H.root.traverse(o=>{if(o.isMesh&&o.userData.mfxOrn&&o.geometry&&!o.geometry.userData.mfxPt){o.geometry=o.geometry.clone();o.geometry.userData.mfxPt=1;ptBox(o)}});window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
 })();

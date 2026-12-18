@@ -641,7 +641,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 322</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b322</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 323</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b323</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -1266,14 +1266,19 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
 /* ---------- poses (ported from the 3D version, tuned for the new rig) ---------- */
 const lerp=(a,b,t)=>a+(b-a)*t;
 function reset(H){for(const k of['shL','shR','elL','elR','handL','handR','thL','thR','knL','knR','ftL','ftR','torso','body','hips','head','hairB','cape'])if(H[k])H[k].rotation.set(0,0,0);H.body.position.set(0,0,0);if(H.orb)H.orb.scale.setScalar(.055);if(H.bowStr)H.bowStr.position.z=H.strZ}
-function walk(H,ph,mv){const s=Math.sin(ph),c=Math.cos(ph);
-  H.thL.rotation.x=-s*.58*mv;H.thR.rotation.x=s*.58*mv;H.knL.rotation.x=Math.max(0,c)*1.1*mv+.05;H.knR.rotation.x=Math.max(0,-c)*1.1*mv+.05;
-  if(H.ftL){H.ftL.rotation.x=-(H.thL.rotation.x+H.knL.rotation.x)*.8*mv+Math.max(0,-s)*.35*mv;H.ftR.rotation.x=-(H.thR.rotation.x+H.knR.rotation.x)*.8*mv+Math.max(0,s)*.35*mv}
+function walk(H,ph,mv){const s=Math.sin(ph),c=Math.cos(ph),ac=Math.abs(c);
+  /* b320 walk: a grounded, weighty stride. The body sinks as the heel lands and rises over the passing leg, the chest leans into the step and counter-turns against the hips,
+     the head stays steady on the line of travel, the stance knee gives a little on landing and the swinging foot lifts its toe for the heel strike */
+  H.thL.rotation.x=-s*.56*mv;H.thR.rotation.x=s*.56*mv;
+  H.knL.rotation.x=(Math.max(0,c)*1.05+Math.max(0,s)*Math.max(0,-c)*.22)*mv+.06;H.knR.rotation.x=(Math.max(0,-c)*1.05+Math.max(0,-s)*Math.max(0,c)*.22)*mv+.06;
+  if(H.ftL){H.ftL.rotation.x=-(H.thL.rotation.x+H.knL.rotation.x)*.8*mv+Math.max(0,s)*Math.max(0,-c)*.3*mv;H.ftR.rotation.x=-(H.thR.rotation.x+H.knR.rotation.x)*.8*mv+Math.max(0,-s)*Math.max(0,c)*.3*mv}
   if(H.robe){/* long robe: shorter steps so the legs stay inside the skirt */H.thL.rotation.x*=.4;H.thR.rotation.x*=.4;H.knL.rotation.x*=.5;H.knR.rotation.x*=.5}
-  H.body.position.y=(Math.abs(c)*.05-.01)*mv;H.hips.rotation.y=-s*.14*mv;H.hips.rotation.z=c*.035*mv;H.torso.rotation.y=s*.2*mv;H.torso.rotation.z=-c*.03*mv;H.torso.rotation.x=.09*mv;H.head.rotation.y=-s*.1*mv;
-  H.hairB.rotation.x=.16*mv+Math.abs(s)*.06*mv;H.hairB.rotation.z=-c*.08*mv;
-  H.shL.rotation.x=s*.6*mv-.05;H.shR.rotation.x=-s*.6*mv-.05;H.elL.rotation.x=-.25-mv*(.25+Math.max(0,-s)*.45);H.elR.rotation.x=-.25-mv*(.25+Math.max(0,s)*.45)}
-/* b294 attack motions (our own): every blow is a short anticipation, a fast strike that snaps to a hard stop, an overshooting follow-through and a settle back to guard.
+  H.body.position.y=(Math.pow(ac,.75)*.055-.018)*mv;H.hips.rotation.y=-s*.15*mv;H.hips.rotation.z=c*.05*mv;
+  H.torso.rotation.y=s*.22*mv;H.torso.rotation.z=-c*.035*mv;H.torso.rotation.x=(.12+(1-ac)*.025)*mv;
+  H.head.rotation.y=-s*.17*mv;H.head.rotation.x=-.05*mv;H.head.rotation.z=c*.02*mv;
+  H.hairB.rotation.x=.18*mv+Math.abs(s)*.07*mv;H.hairB.rotation.z=-c*.09*mv;
+  H.shL.rotation.x=s*.55*mv-.05;H.shR.rotation.x=-s*.55*mv-.05;H.elL.rotation.x=-.25-mv*(.25+Math.max(0,-s)*.5);H.elR.rotation.x=-.25-mv*(.25+Math.max(0,s)*.5)}
+/* b294 attack motions (our own; b320 rhythm: raise, a short held beat at the top, then one fast decisive blow): every blow is a short anticipation, a fast strike that snaps to a hard stop, an overshooting follow-through and a settle back to guard.
    The whole body joins in: hips and chest counter-twist, the front foot steps in, the body dips on impact, the wrist cocks the blade back and whips it through, the off arm balances.
    Weapon classes feel different: dagger quick and low (stab, backhand, rising cut), one-hand sword with shield (diagonal, flat sweep, overhead cleave),
    two-hand sword both hands on the hilt, slow and heavy (high cleave, shoulder-to-hip cut, full-turn sweep). Bow: loose, then reach back and draw the next arrow. Staff: gather, thrust, flourish */
@@ -1301,67 +1306,79 @@ const MO=(()=>{
   /* ---------- one-hand sword (with or without a shield) ---------- */
   const ONE=[
     /* A: diagonal cut from high over the right shoulder down across to the left hip */
-    [[.2,o3,{bp:-1.0,shRx:-2.6,shRz:-.55,elRx:-.75,tx:-.12,ty:.5,hy:.18,by:.025,hx:-.12,hdy:-.2,thR:.12,knR:.18,knL:.1,shLx:-.75,shLz:.25,elLx:-1.0,hb:.1}],
-     [.42,ii,{bp:2.4,shRx:-.5,shRz:.45,elRx:-.08,tx:.28,ty:-.42,hy:-.18,by:-.07,bz:.05,hx:.16,hdy:.05,thL:-.5,knL:.5,thR:.18,knR:.3,shLx:-.15,shLz:.35,elLx:-.7,hb:-.25}],
-     [.6,oo,{bp:2.7,shRx:-.28,shRz:.62,elRx:-.25,tx:.32,ty:-.5,hy:-.22,by:-.08,hx:.2,hb:-.3}],
+    [[0.17,o3,{bp:-1.0,shRx:-2.6,shRz:-.55,elRx:-.75,tx:-.12,ty:.5,hy:.18,by:.025,hx:-.12,hdy:-.2,thR:.12,knR:.18,knL:.1,shLx:-.75,shLz:.25,elLx:-1.0,hb:.1}],
+     [0.33,sm,{shRx:-2.680,tx:-0.160,by:0.037}],
+     [0.44,ii,{bp:2.4,shRx:-.5,shRz:.45,elRx:-.08,tx:.28,ty:-.42,hy:-.18,by:-.07,bz:.05,hx:.16,hdy:.05,thL:-.5,knL:.5,thR:.18,knR:.3,shLx:-.15,shLz:.35,elLx:-.7,hb:-.25}],
+     [0.58,oo,{bp:2.7,shRx:-.28,shRz:.62,elRx:-.25,tx:.32,ty:-.5,hy:-.22,by:-.08,hx:.2,hb:-.3}],
      [1,sm,{}]],
     /* B: a flat sweep from out wide on the right, through the front, round to the left */
-    [[.2,o3,{hRx:-1.25,shRx:-1.35,shRz:-1.25,elRx:-.7,hRz:.6,tx:-.04,ty:.62,hy:.22,hdy:-.25,thR:.1,knR:.15,shLx:-.6,shLz:.15,elLx:-1.05,hb:.08}],
-     [.42,ii,{hRx:-1.3,shRx:-1.5,shRz:.95,elRx:-.12,hRz:0,tx:.14,ty:-.6,hy:-.26,by:-.05,bz:.04,hdy:.1,thL:-.4,knL:.4,thR:.12,knR:.24,shLx:-.2,shLz:.4,elLx:-.6,hb:-.2}],
-     [.6,oo,{hRx:-1.25,hRz:-.2,shRx:-1.3,shRz:1.2,elRx:-.3,ty:-.72,hy:-.3,by:-.06}],
+    [[0.17,o3,{hRx:-1.25,shRx:-1.35,shRz:-1.25,elRx:-.7,hRz:.6,tx:-.04,ty:.62,hy:.22,hdy:-.25,thR:.1,knR:.15,shLx:-.6,shLz:.15,elLx:-1.05,hb:.08}],
+     [0.33,sm,{shRx:-1.430,tx:-0.080,by:0.012}],
+     [0.44,ii,{hRx:-1.3,shRx:-1.5,shRz:.95,elRx:-.12,hRz:0,tx:.14,ty:-.6,hy:-.26,by:-.05,bz:.04,hdy:.1,thL:-.4,knL:.4,thR:.12,knR:.24,shLx:-.2,shLz:.4,elLx:-.6,hb:-.2}],
+     [0.58,oo,{hRx:-1.25,hRz:-.2,shRx:-1.3,shRz:1.2,elRx:-.3,ty:-.72,hy:-.3,by:-.06}],
      [1,sm,{}]],
     /* C: the heavy one, overhead and straight down, rising on the toes then stepping in and dropping the weight */
-    [[.24,o3,{bp:-1.4,shRx:-2.95,shRz:-.15,elRx:-.9,tx:-.22,ty:.2,by:.045,hx:-.18,hdy:-.08,thL:-.1,knL:.12,knR:.05,shLx:-1.1,shLz:.3,elLx:-1.0,hb:.15}],
-     [.46,ii,{bp:2.2,shRx:-.62,shRz:.08,elRx:-.05,tx:.48,ty:-.08,by:-.12,bz:.08,hx:.28,hdy:0,thL:-.62,knL:.68,thR:.25,knR:.45,shLx:.05,shLz:.3,elLx:-.5,hb:-.35}],
-     [.64,oo,{bp:2.6,shRx:-.38,elRx:-.18,tx:.52,by:-.13,hx:.3}],
+    [[0.17,o3,{bp:-1.4,shRx:-2.95,shRz:-.15,elRx:-.9,tx:-.22,ty:.2,by:.045,hx:-.18,hdy:-.08,thL:-.1,knL:.12,knR:.05,shLx:-1.1,shLz:.3,elLx:-1.0,hb:.15}],
+     [0.33,sm,{shRx:-3.030,tx:-0.260,by:0.057}],
+     [0.44,ii,{bp:2.2,shRx:-.62,shRz:.08,elRx:-.05,tx:.48,ty:-.08,by:-.12,bz:.08,hx:.28,hdy:0,thL:-.62,knL:.68,thR:.25,knR:.45,shLx:.05,shLz:.3,elLx:-.5,hb:-.35}],
+     [0.58,oo,{bp:2.6,shRx:-.38,elRx:-.18,tx:.52,by:-.13,hx:.3}],
      [1,sm,{}]]];
   /* ---------- dagger: short, quick and low ---------- */
   const DAG=[
     /* A: a straight stab, the blade pulled back at the hip then driven forward with a lunge */
-    [[.16,o3,{bp:1.5,shRx:.45,shRz:-.2,elRx:-1.6,tx:-.06,ty:.45,hy:.2,by:-.02,hdy:-.15,thR:.1,knR:.2,knL:.15,shLx:-.7,shLz:.2,elLx:-1.0}],
-     [.36,ii,{bp:1.6,shRx:-1.55,shRz:.05,elRx:-.05,tx:.26,ty:-.4,hy:-.2,by:-.07,bz:.09,hx:.1,hdy:.05,thL:-.55,knL:.55,thR:.22,knR:.32,shLx:.25,shLz:.25,elLx:-.6,hb:-.2}],
-     [.52,oo,{bp:1.65,shRx:-1.45,elRx:-.18,tx:.3,bz:.1}],
+    [[0.13,o3,{bp:1.5,shRx:.45,shRz:-.2,elRx:-1.6,tx:-.06,ty:.45,hy:.2,by:-.02,hdy:-.15,thR:.1,knR:.2,knL:.15,shLx:-.7,shLz:.2,elLx:-1.0}],
+     [0.21,sm,{shRx:0.370,tx:-0.100,by:-0.008}],
+     [0.33,ii,{bp:1.6,shRx:-1.55,shRz:.05,elRx:-.05,tx:.26,ty:-.4,hy:-.2,by:-.07,bz:.09,hx:.1,hdy:.05,thL:-.55,knL:.55,thR:.22,knR:.32,shLx:.25,shLz:.25,elLx:-.6,hb:-.2}],
+     [0.48,oo,{bp:1.65,shRx:-1.45,elRx:-.18,tx:.3,bz:.1}],
      [1,sm,{}]],
     /* B: backhand, from the left shoulder flicked out to the right */
-    [[.16,o3,{hRx:-1.2,shRx:-1.7,shRz:1.3,elRx:-1.55,hRz:-.4,tx:.04,ty:-.5,hy:-.2,hdy:.15,thL:-.15,knL:.2,shLx:-.4,shLz:.3,elLx:-.9}],
-     [.36,ii,{hRx:-1.25,shRx:-1.3,shRz:-1.05,elRx:-.1,hRz:.35,tx:.14,ty:.5,hy:.22,by:-.05,bz:.04,hdy:-.15,thR:-.35,knR:.38,thL:.1,knL:.2,shLx:-.1,shLz:.4,elLx:-.6,hb:-.18}],
-     [.52,oo,{shRz:-1.25,elRx:-.25,ty:.6}],
+    [[0.13,o3,{hRx:-1.2,shRx:-1.7,shRz:1.3,elRx:-1.55,hRz:-.4,tx:.04,ty:-.5,hy:-.2,hdy:.15,thL:-.15,knL:.2,shLx:-.4,shLz:.3,elLx:-.9}],
+     [0.21,sm,{shRx:-1.780,tx:0.000,by:0.012}],
+     [0.33,ii,{hRx:-1.25,shRx:-1.3,shRz:-1.05,elRx:-.1,hRz:.35,tx:.14,ty:.5,hy:.22,by:-.05,bz:.04,hdy:-.15,thR:-.35,knR:.38,thL:.1,knL:.2,shLx:-.1,shLz:.4,elLx:-.6,hb:-.18}],
+     [0.48,oo,{shRz:-1.25,elRx:-.25,ty:.6}],
      [1,sm,{}]],
     /* C: a rising cut from low on the right up past the face, the body uncoiling out of a crouch */
-    [[.18,o3,{bp:2.8,shRx:.25,shRz:-.35,elRx:-.35,tx:.22,ty:.4,hy:.15,by:-.07,hx:.1,thL:-.3,knL:.45,thR:.1,knR:.4,shLx:-.5,shLz:.3,elLx:-1.0}],
-     [.4,ii,{bp:-.4,shRx:-2.65,shRz:-.2,elRx:-.25,tx:-.12,ty:-.3,hy:-.12,by:.03,bz:.04,hx:-.12,thL:-.3,knL:.25,thR:.08,knR:.1,shLx:-.1,shLz:.4,elLx:-.5,hb:-.3}],
-     [.56,oo,{bp:-.6,shRx:-2.85,elRx:-.4,tx:-.15,by:.035}],
+    [[0.13,o3,{bp:2.8,shRx:.25,shRz:-.35,elRx:-.35,tx:.22,ty:.4,hy:.15,by:-.07,hx:.1,thL:-.3,knL:.45,thR:.1,knR:.4,shLx:-.5,shLz:.3,elLx:-1.0}],
+     [0.21,sm,{shRx:0.170,tx:0.180,by:-0.058}],
+     [0.33,ii,{bp:-.4,shRx:-2.65,shRz:-.2,elRx:-.25,tx:-.12,ty:-.3,hy:-.12,by:.03,bz:.04,hx:-.12,thL:-.3,knL:.25,thR:.08,knR:.1,shLx:-.1,shLz:.4,elLx:-.5,hb:-.3}],
+     [0.48,oo,{bp:-.6,shRx:-2.85,elRx:-.4,tx:-.15,by:.035}],
      [1,sm,{}]]];
   /* ---------- two-hand sword: both hands on the hilt, big slow arcs, the left arm follows the right ---------- */
   const TWO=[
     /* A: high cleave, the blade raised behind the head and brought down with a deep crouch */
-    [[.28,o3,{bp:-1.3,shRx:-2.85,shRz:.32,elRx:-.9,shLx:-2.75,shLz:-.42,elLx:-1.0,hLx:-.6,tx:-.24,ty:.12,hy:.05,by:.05,hx:-.2,thR:.15,knR:.15,knL:.12,hb:.2}],
-     [.5,ii,{bp:2.1,shRx:-.7,shRz:.32,elRx:-.1,shLx:-.62,shLz:-.4,elLx:-.32,hLx:.2,tx:.55,ty:-.05,hy:0,by:-.15,bz:.08,hx:.32,thL:-.7,knL:.78,thR:.3,knR:.55,hb:-.4}],
-     [.68,oo,{bp:2.5,shRx:-.42,elRx:-.2,shLx:-.38,elLx:-.4,tx:.6,by:-.16,hx:.34}],
+    [[0.2,o3,{bp:-1.3,shRx:-2.85,shRz:.32,elRx:-.9,shLx:-2.75,shLz:-.42,elLx:-1.0,hLx:-.6,tx:-.24,ty:.12,hy:.05,by:.05,hx:-.2,thR:.15,knR:.15,knL:.12,hb:.2}],
+     [0.37,sm,{shRx:-2.930,tx:-0.280,by:0.062}],
+     [0.5,ii,{bp:2.1,shRx:-.7,shRz:.32,elRx:-.1,shLx:-.62,shLz:-.4,elLx:-.32,hLx:.2,tx:.55,ty:-.05,hy:0,by:-.15,bz:.08,hx:.32,thL:-.7,knL:.78,thR:.3,knR:.55,hb:-.4}],
+     [0.66,oo,{bp:2.5,shRx:-.42,elRx:-.2,shLx:-.38,elLx:-.4,tx:.6,by:-.16,hx:.34}],
      [1,sm,{}]],
     /* B: from over the right shoulder, cutting down to the left hip with a full twist of the body */
-    [[.28,o3,{bp:-1.1,shRx:-2.5,shRz:-.35,elRx:-1.0,shLx:-2.2,shLz:-.95,elLx:-1.2,hLx:-.5,tx:-.14,ty:.72,hy:.32,by:.03,hdy:-.28,thR:.18,knR:.22,knL:.12,hb:.15}],
-     [.5,ii,{bp:2.3,shRx:-.6,shRz:.75,elRx:-.15,shLx:-.85,shLz:.15,elLx:-.3,hLx:.2,tx:.38,ty:-.68,hy:-.32,by:-.12,bz:.07,hx:.22,hdy:.1,thL:-.62,knL:.65,thR:.25,knR:.45,hb:-.35}],
-     [.68,oo,{bp:2.6,shRx:-.38,shRz:.9,shLx:-.6,shLz:.3,tx:.42,ty:-.8,hy:-.36,by:-.13}],
+    [[0.2,o3,{bp:-1.1,shRx:-2.5,shRz:-.35,elRx:-1.0,shLx:-2.2,shLz:-.95,elLx:-1.2,hLx:-.5,tx:-.14,ty:.72,hy:.32,by:.03,hdy:-.28,thR:.18,knR:.22,knL:.12,hb:.15}],
+     [0.37,sm,{shRx:-2.580,tx:-0.180,by:0.042}],
+     [0.5,ii,{bp:2.3,shRx:-.6,shRz:.75,elRx:-.15,shLx:-.85,shLz:.15,elLx:-.3,hLx:.2,tx:.38,ty:-.68,hy:-.32,by:-.12,bz:.07,hx:.22,hdy:.1,thL:-.62,knL:.65,thR:.25,knR:.45,hb:-.35}],
+     [0.66,oo,{bp:2.6,shRx:-.38,shRz:.9,shLx:-.6,shLz:.3,tx:.42,ty:-.8,hy:-.36,by:-.13}],
      [1,sm,{}]],
     /* C: a full-turn sweep, coiled to the right and unwound all the way round to the left at waist height */
-    [[.3,o3,{hRx:-1.25,shRx:-1.2,shRz:-1.1,elRx:-.85,hRz:.6,shLx:-1.0,shLz:-.95,elLx:-1.35,hLx:-.4,tx:.05,ty:.95,hy:.45,by:-.04,hdy:-.35,thR:.2,knR:.32,thL:-.1,knL:.25,hb:.1}],
-     [.52,ii,{hRx:-1.3,shRx:-1.4,shRz:.95,elRx:-.12,hRz:0,shLx:-1.3,shLz:.6,elLx:-.35,hLx:0,tx:.18,ty:-.9,hy:-.45,by:-.1,bz:.05,hdy:.2,thL:-.5,knL:.55,thR:.2,knR:.4,hb:-.3}],
-     [.7,oo,{hRz:-.2,shRx:-1.25,shRz:1.15,shLz:.8,ty:-1.05,hy:-.5,by:-.11}],
+    [[0.2,o3,{hRx:-1.25,shRx:-1.2,shRz:-1.1,elRx:-.85,hRz:.6,shLx:-1.0,shLz:-.95,elLx:-1.35,hLx:-.4,tx:.05,ty:.95,hy:.45,by:-.04,hdy:-.35,thR:.2,knR:.32,thL:-.1,knL:.25,hb:.1}],
+     [0.37,sm,{shRx:-1.280,tx:0.010,by:-0.028}],
+     [0.5,ii,{hRx:-1.3,shRx:-1.4,shRz:.95,elRx:-.12,hRz:0,shLx:-1.3,shLz:.6,elLx:-.35,hLx:0,tx:.18,ty:-.9,hy:-.45,by:-.1,bz:.05,hdy:.2,thL:-.5,knL:.55,thR:.2,knR:.4,hb:-.3}],
+     [0.66,oo,{hRz:-.2,shRx:-1.25,shRz:1.15,shLz:.8,ty:-1.05,hy:-.5,by:-.11}],
      [1,sm,{}]]];
   /* ---------- staff in melee: overhead strike, sweep, thrust; both hands on the shaft ---------- */
   const STF=[
-    [[.22,o3,{shRx:-2.8,shRz:-.25,elRx:-.9,shLx:-2.3,shLz:-.5,elLx:-1.2,tx:-.15,ty:.3,hy:.12,by:.03,hx:-.12,hdy:-.15,knR:.12,sw:-.7,hb:.1}],
-     [.44,ii,{shRx:-1.05,shRz:.05,elRx:-.12,shLx:-.9,shLz:-.2,elLx:-.6,tx:.32,ty:-.06,hy:-.02,by:-.08,bz:.06,hx:.2,hdy:0,thL:-.48,knL:.45,thR:.2,knR:.28,sw:1.3,hb:-.3}],
-     [.62,oo,{shRx:-.7,elRx:-.35,tx:.34,by:-.09,sw:1.0}],
+    [[0.17,o3,{shRx:-2.8,shRz:-.25,elRx:-.9,shLx:-2.3,shLz:-.5,elLx:-1.2,tx:-.15,ty:.3,hy:.12,by:.03,hx:-.12,hdy:-.15,knR:.12,sw:-.7,hb:.1}],
+     [0.33,sm,{shRx:-2.880,tx:-0.190,by:0.042}],
+     [0.44,ii,{shRx:-1.05,shRz:.05,elRx:-.12,shLx:-.9,shLz:-.2,elLx:-.6,tx:.32,ty:-.06,hy:-.02,by:-.08,bz:.06,hx:.2,hdy:0,thL:-.48,knL:.45,thR:.2,knR:.28,sw:1.3,hb:-.3}],
+     [0.6,oo,{shRx:-.7,elRx:-.35,tx:.34,by:-.09,sw:1.0}],
      [1,sm,{}]],
-    [[.22,o3,{shRx:-1.2,shRz:.85,elRx:-.55,shLx:-.4,shLz:.5,elLx:-.6,tx:.02,ty:-.5,hy:-.2,hdy:.22,thR:-.1,sw:.55}],
-     [.44,ii,{shRx:-1.45,shRz:-.6,elRx:-.1,shLx:-.3,shLz:-.1,elLx:-.5,tx:.12,ty:.4,hy:.2,by:-.05,bz:.04,hdy:-.1,thR:-.35,knR:.35,knL:.15,sw:1.25,hb:-.2}],
-     [.62,oo,{shRz:-.85,ty:.5,sw:.8}],
+    [[0.17,o3,{shRx:-1.2,shRz:.85,elRx:-.55,shLx:-.4,shLz:.5,elLx:-.6,tx:.02,ty:-.5,hy:-.2,hdy:.22,thR:-.1,sw:.55}],
+     [0.33,sm,{shRx:-1.280,tx:-0.020,by:0.012}],
+     [0.44,ii,{shRx:-1.45,shRz:-.6,elRx:-.1,shLx:-.3,shLz:-.1,elLx:-.5,tx:.12,ty:.4,hy:.2,by:-.05,bz:.04,hdy:-.1,thR:-.35,knR:.35,knL:.15,sw:1.25,hb:-.2}],
+     [0.6,oo,{shRz:-.85,ty:.5,sw:.8}],
      [1,sm,{}]],
-    [[.22,o3,{shRx:-.4,shRz:-.3,elRx:-1.5,shLx:-.7,shLz:.25,elLx:-1.0,tx:-.08,ty:.42,hy:.18,by:.01,bz:-.03,hdy:-.1,thR:.12,sw:.35,orb:.2}],
-     [.42,ii,{shRx:-1.58,shRz:0,elRx:-.04,shLx:.15,shLz:.3,elLx:-.2,tx:.2,ty:-.06,hy:-.02,by:-.06,bz:.08,hx:.1,hdy:.06,thL:-.5,knL:.42,thR:.22,knR:.25,sw:1.58,orb:.95,hb:-.2}],
-     [.62,oo,{shRx:-1.4,elRx:-.2,sw:1.4,orb:.6}],
+    [[0.17,o3,{shRx:-.4,shRz:-.3,elRx:-1.5,shLx:-.7,shLz:.25,elLx:-1.0,tx:-.08,ty:.42,hy:.18,by:.01,bz:-.03,hdy:-.1,thR:.12,sw:.35,orb:.2}],
+     [0.33,sm,{shRx:-0.480,tx:-0.120,by:0.022}],
+     [0.44,ii,{shRx:-1.58,shRz:0,elRx:-.04,shLx:.15,shLz:.3,elLx:-.2,tx:.2,ty:-.06,hy:-.02,by:-.06,bz:.08,hx:.1,hdy:.06,thL:-.5,knL:.42,thR:.22,knR:.25,sw:1.58,orb:.95,hb:-.2}],
+     [0.6,oo,{shRx:-1.4,elRx:-.2,sw:1.4,orb:.6}],
      [1,sm,{orb:0}]]];
   /* ---------- 일격필살: leap of weight, both hands high, a crushing chop into a deep crouch ---------- */
   const CHOP=[[.18,o3,{bp:.6,shRx:-1.0,shRz:-.3,elRx:-1.2,shLx:-1.0,shLz:-.3,elLx:-1.3,tx:.2,ty:.25,by:-.06,thL:-.2,knL:.4,knR:.4,hb:.1}],
@@ -1372,16 +1389,22 @@ const MO=(()=>{
   /* ---------- bow: the arrow is already loosed when the attack starts, so: full draw, release (string snaps, the draw hand flies back open),
      then the archer reaches over the shoulder for the next arrow and comes back to a half-drawn ready ---------- */
   const BOW=[[.0,ln,{shLx:-1.55,shLz:0,elLx:-.02,shRx:-1.5,shRz:.15,elRx:-2.3,hRx:0,tx:.02,ty:-.55,hy:-.3,hdy:.42,hx:.04,thL:-.18,knL:.12,thR:.12,knR:.12,str:1}],
-    [.14,ln,{str:1}],
-    [.26,o3,{shRx:-1.35,shRz:-.35,elRx:-.95,shLx:-1.62,elLx:0,tx:-.04,ty:-.62,hy:-.34,by:.01,hdy:.4,str:0,hb:.12}],
-    [.46,oo,{shRx:-1.2,shRz:-.6,elRx:-.6,ty:-.58,hdy:.38}],
-    [.66,sm,{shRx:-2.6,shRz:-.2,elRx:-1.9,hRx:-.4,shLx:-1.2,elLx:-.35,tx:0,ty:-.25,hy:-.12,hdy:.15,thL:-.08,knL:.08}],
+    /* b320 rhythm: hold the full draw a beat (aim), then the string snaps: the draw hand flies back open, the chest kicks back, the bow arm jolts up */
+    [.12,ln,{str:1,shRx:-1.52,tx:.03}],
+    [.2,o3,{shRx:-1.3,shRz:-.45,elRx:-.85,hRx:.2,shLx:-1.72,elLx:0,tx:-.09,ty:-.66,hy:-.35,by:.012,bz:-.02,hx:-.05,hdy:.4,str:0,hb:.18}],
+    [.38,oo,{shRx:-1.18,shRz:-.62,elRx:-.55,shLx:-1.58,tx:-.02,ty:-.6,bz:0,hx:.02,hdy:.38,hb:.05}],
+    /* reach over the shoulder for the next arrow, nock it and come back to a half draw */
+    [.62,sm,{shRx:-2.65,shRz:-.2,elRx:-1.95,hRx:-.4,shLx:-1.2,elLx:-.35,tx:0,ty:-.25,hy:-.12,hdy:.15,thL:-.08,knL:.08}],
+    [.82,sm,{shRx:-1.45,shRz:.1,elRx:-1.8,hRx:0,shLx:-1.35,elLx:-.12,ty:-.4,hy:-.22,hdy:.3,str:.45}],
     [1,sm,{}]];
-  /* ---------- staff spell: draw power in (orb swells), thrust the staff and push the free palm at the target (orb flares), a recoil, then the staff swings back up to rest ---------- */
+  /* ---------- staff spell: the bolt leaves at once, so: thrust the staff and push the free palm (orb flares), hold the channel a beat with both hands driving power down the staff,
+     then raise the staff upright to the sky in a short salute of our own and settle ---------- */
   const CAST=[[.0,ln,{shRx:-.9,shRz:-.2,elRx:-1.4,shLx:-1.0,shLz:.45,elLx:-1.6,hLx:-.4,tx:-.1,ty:.3,hy:.12,by:.02,hx:-.1,hdy:-.12,thR:.1,knR:.12,sw:.4,orb:.5}],
-    [.16,o3,{shRx:-1.65,shRz:.0,elRx:-.1,shLx:-1.55,shLz:-.05,elLx:-.12,hLx:-1.1,tx:.2,ty:-.15,hy:-.08,by:-.05,bz:.07,hx:.08,hdy:.05,thL:-.48,knL:.42,thR:.2,knR:.25,sw:1.55,orb:1.3,hb:-.25}],
-    [.34,oo,{shRx:-1.55,elRx:-.2,shLx:-1.45,elLx:-.2,tx:.15,bz:.05,sw:1.45,orb:1.0}],
-    [.62,sm,{shRx:-2.4,shRz:-.2,elRx:-.6,shLx:-.5,shLz:.3,elLx:-.6,hLx:0,tx:-.04,ty:.05,hy:0,by:.01,bz:0,hx:-.08,thL:-.1,knL:.08,thR:0,knR:.06,sw:.2,orb:.55}],
+    [.12,o3,{shRx:-1.68,shRz:.0,elRx:-.08,shLx:-1.58,shLz:-.05,elLx:-.1,hLx:-1.15,tx:.22,ty:-.15,hy:-.08,by:-.055,bz:.08,hx:.1,hdy:.05,thL:-.5,knL:.45,thR:.2,knR:.28,sw:1.58,orb:1.45,hb:-.28}],
+    [.22,oo,{shRx:-1.58,elRx:-.18,shLx:-1.5,elLx:-.18,tx:.17,bz:.06,sw:1.48,orb:1.05}],
+    /* channel: the staff trembles forward, the orb pulses */
+    [.42,ln,{shRx:-1.62,shLx:-1.55,tx:.19,by:-.06,orb:1.25,sw:1.52}],
+    [.64,io,{shRx:-2.55,shRz:-.12,elRx:-.35,shLx:-.55,shLz:.35,elLx:-.9,hLx:-.2,tx:-.08,ty:.08,hy:0,by:.018,bz:0,hx:-.14,thL:-.08,knL:.06,thR:0,knR:.06,sw:.05,orb:.9,hb:.08}],
     [1,sm,{orb:0}]];
   /* a spell without a staff: the weapon hand stays up, the free hand pushes out an open palm */
   const PALM=[[.0,ln,{shLx:-.6,shLz:.5,elLx:-1.8,hLx:-.6,tx:-.08,ty:-.35,hy:-.12,hdy:.1,shRx:-.4,elRx:-.8}],
@@ -1394,19 +1417,28 @@ const MO=(()=>{
       /* flat sweeps (one-hand B, dagger B, two-hand C) hold the blade level with the wrist instead of following a pitch line */
       V=run(H,(wc=='staff'?STF:wc=='dagger'?DAG:wc=='two'?TWO:ONE)[cs],u,wc!='staff'&&!!H.sword&&cs!=(wc=='two'?2:1));
       /* with a shield, the shield arm stays up in front instead of swinging free */
-      if(H.shield&&wc!='two'){H.shL.rotation.x=Math.min(H.shL.rotation.x,-.5);H.shL.rotation.z=Math.min(H.shL.rotation.z,.22);H.shL.rotation.y=-H.torso.rotation.y*.7;H.elL.rotation.x=Math.min(H.elL.rotation.x,-.9)}}
+      if(H.shield&&wc!='two'){H.shL.rotation.x=Math.min(H.shL.rotation.x,-.45);H.shL.rotation.z=Math.min(H.shL.rotation.z,.22);H.elL.rotation.x=Math.min(H.elL.rotation.x,-.85)}}
     else if(anim=='sD'){V=run(H,CHOP,u,!!H.sword);if(H.shield){/* shield bearers chop one-handed and drive the shield forward */H.shL.rotation.x=lerp(-.5,-1.1,Math.sin(u*Math.PI));H.shL.rotation.z=.25;H.elL.rotation.x=-1.0;H.handL.rotation.x=0}}
     else if(anim=='shot'){V=run(H,H.bow?BOW:H.staff?CAST:PALM,u);if(H.bowStr)H.bowStr.position.z=H.strZ-.17*V.str}
     if(!V)return false;
     if(H.staff)H.staffSw=V.sw;if(H.orb)H.orb.scale.setScalar(.055*(1+V.orb));
     return true}})();
+
 function pose(H,anim,k){reset(H);H.shL.rotation.z=.1;H.shR.rotation.z=-.1;const n=ANIMS[anim],u=(k+.5)/n;
   if(anim=='walk')walk(H,k/n*Math.PI*2,1);
-  else{walk(H,0,0);const t=k/n*Math.PI*2;H.body.position.y=Math.sin(t)*.007;H.hips.rotation.z=Math.sin(t)*.025;H.torso.rotation.z=-Math.sin(t)*.02;H.torso.rotation.x=Math.sin(t*2)*.012;H.head.rotation.z=Math.sin(t)*.015;H.head.rotation.y=Math.sin(t)*.05;H.hairB.rotation.x=Math.sin(t+1)*.035;H.hairB.rotation.z=Math.sin(t+1.2)*.04;H.shL.rotation.z=.1+Math.sin(t*2)*.02;H.shR.rotation.z=-.1-Math.sin(t*2)*.02;H.knL.rotation.x=.05+Math.max(0,Math.sin(t))*.08;H.knR.rotation.x=.05+Math.max(0,-Math.sin(t))*.08}
+  else{walk(H,0,0);const t=k/n*Math.PI*2,b=Math.sin(t),b2=Math.sin(t*2);/* b320 idle: a ready stance, weight a little on the back foot, slow breathing lifts the chest and shoulders, the head scans */
+    H.body.position.y=b*.006-.006;H.hips.rotation.y=.06;H.hips.rotation.z=b*.02;H.torso.rotation.y=-.05;H.torso.rotation.z=-b*.018;H.torso.rotation.x=.045+b*.018;
+    H.head.rotation.x=-.03-b*.012;H.head.rotation.z=b*.012;H.head.rotation.y=Math.sin(t+.6)*.07;H.hairB.rotation.x=Math.sin(t+1)*.035;H.hairB.rotation.z=Math.sin(t+1.2)*.04;
+    H.shL.rotation.z=.1+b*.025;H.shR.rotation.z=-.1-b*.025;H.shL.rotation.x=-.04;H.shR.rotation.x=-.04;H.elL.rotation.x=-.32-b*.04;H.elR.rotation.x=-.32-b*.04;
+    H.thL.rotation.x=-.1;H.thR.rotation.x=.1;H.knL.rotation.x=.1+Math.max(0,b)*.05;H.knR.rotation.x=.16+Math.max(0,-b)*.05;
+    if(H.ftL){H.ftL.rotation.x=-(H.thL.rotation.x+H.knL.rotation.x)*.85;H.ftR.rotation.x=-(H.thR.rotation.x+H.knR.rotation.x)*.85}
+    if(H.robe){H.thL.rotation.x*=.5;H.thR.rotation.x*=.5}}
   if(H.shield){H.shL.rotation.x=-.4;H.elL.rotation.x=-1.0}
   if(H.bow&&anim!='shot'){H.shL.rotation.x=-.35;H.elL.rotation.x=-.45}
   if(H.staff&&anim!='shot'){H.shR.rotation.x=-.25;H.elR.rotation.x=-.55}
   if(H.sword&&anim=='idle'){H.shR.rotation.x=-.25;H.elR.rotation.x=-.5}
+  /* b320: when walking with a weapon, the weapon arm swings less and carries the blade or staff, the shield rides with the step */
+  if(anim=='walk'){const s=Math.sin(k/n*Math.PI*2);if(H.sword){H.shR.rotation.x=-.28-s*.2;H.elR.rotation.x=-.6-Math.max(0,s)*.12}if(H.staff){H.shR.rotation.x=-.3-s*.14;H.elR.rotation.x=-.55}if(H.shield){H.shL.rotation.x=-.42+s*.05}}
   /* b294: melee, 일격필살 and shot/cast come from the motion tables (MO) */MO(H,anim,u);
   if(anim=='hit'){/* b318 flinch: the blow snaps the chest and head back and a little aside, shoulders hunch and the arms pull in to guard, knees give, weight rocks back on the heel; frame 2 is halfway back */const e=k?.45:1;H.torso.rotation.x=-.34*e;H.torso.rotation.y=.16*e;H.torso.rotation.z=.07*e;H.hips.rotation.y=-.06*e;H.head.rotation.x=-.32*e;H.head.rotation.z=-.12*e;H.head.rotation.y=-.1*e;H.shR.rotation.x+=.18*e;H.shR.rotation.z+=.22*e;H.elR.rotation.x-=.35*e;H.shL.rotation.x+=.12*e;H.shL.rotation.z-=.2*e;H.elL.rotation.x-=.3*e;H.knL.rotation.x+=.22*e;H.knR.rotation.x+=.3*e;H.thR.rotation.x+=.12*e;H.body.position.y=-.035*e;H.body.position.z=-.07*e;H.hairB.rotation.x=.3*e;if(H.cape)H.cape.rotation.x+=.18*e}
   if(anim=='die'){const e=Math.min(1,(k+1)/n);const f=e*e;H.body.rotation.x=-f*1.42;H.body.position.y=f*.06;H.knL.rotation.x=.4*f;H.knR.rotation.x=.7*f;H.shL.rotation.x=-1.2*f;H.shR.rotation.x=-1.6*f;H.head.rotation.x=-.3*f}
@@ -7932,7 +7964,7 @@ const RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.
    actU turns a count-down timer into 0..1 progress from whatever value it was last started at, so any duration plays the whole motion */
 function swDur(){const k=wKind(),it=IT(INV.eq.w),b=k=='staff'?.38:it&&it.dagger?.3:it&&it.hands==2?.46:.36;return Math.min(b/(P.spdMul||1),atkCdP()*.85)}
 /* the moment the blade lands, as a share of the swing (matches the strike keys of the motion tables) */
-function impU(cs){const k=wKind(),it=IT(INV.eq.w),t=k=='staff'?[.38,.38,.36]:it&&it.dagger?[.3,.3,.33]:it&&it.hands==2?[.44,.44,.46]:[.36,.36,.4];return t[cs]||.36}
+function impU(cs){const k=wKind(),it=IT(INV.eq.w),t=k=='staff'?[.42,.42,.42]:it&&it.dagger?[.31,.31,.32]:it&&it.hands==2?[.48,.48,.49]:[.42,.42,.43];return t[cs]||.42}
 const ACTU={};function actU(n,T){const s=ACTU[n]||(ACTU[n]={d:0,p:0});if(T>s.p+1e-4)s.d=T;s.p=T;return T>0&&s.d>0?Math.max(0,Math.min(.999,1-T/s.d)):0}
 const NET=(()=>{
   const others=new Map();let es=null,room=null,openT=0,lastSend=0,lastBeat=0,lastSig='',lookSig='',ak=0,lastAn='',sending=false,queued=null,down=false,fails=0,retryT=0,hello=false;
@@ -8945,7 +8977,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 322`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 323`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -13362,7 +13394,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 322 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 323 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

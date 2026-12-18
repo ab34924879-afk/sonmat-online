@@ -446,9 +446,13 @@ function frost(H,dark,light,o={}){const TH=window.THREE,D=new TH.Color(dark),Lc=
     if(o.op){n.transparent=true;n.opacity=o.op}if(o.map!==undefined&&n.map!==TX0.hide)n.map=o.map}))}
 let TX0={},ICEL=[];
 /* crystals must not grow the body's box: the game fits each model to its height, so a tall shard would shrink the whole monster */
+/* the point is the ornament's root pulled inside the body's own box, expressed in the ornament's space (kept for later geometry swaps) */
+function ptBox(o,B0){const TH=window.THREE;if(!o.userData.mfxPtL){o.updateMatrixWorld(true);const w=o.localToWorld(new TH.Vector3());if(B0&&!B0.isEmpty())B0.clampPoint(w,w);o.userData.mfxPtL=o.worldToLocal(w).toArray()}
+  const v=new TH.Vector3(...o.userData.mfxPtL);if(!isFinite(v.x+v.y+v.z))v.set(0,0,0);o.geometry.boundingBox=new TH.Box3(v.clone(),v.clone())}
 function keepBox(H,b0){/* the game fits each model to its box height, so ornaments (horns, crowns, shards) get a bounding box of a single point at their root:
   they still draw in full, but the body keeps exactly the size it had without them */
-  const TH=window.THREE;for(const o of ICEL){if(!o.isMesh||!o.geometry)continue;o.frustumCulled=false;o.geometry=o.geometry.clone();o.geometry.boundingBox=new TH.Box3(new TH.Vector3(),new TH.Vector3())}}
+  const TH=window.THREE,B0=new TH.Box3(),T=new TH.Box3(),orn=new Set(ICEL);H.root.updateMatrixWorld(true);H.root.traverse(q=>{if(q.isMesh&&!orn.has(q)&&!q.userData.mfxOrn&&q.geometry){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();T.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld);B0.union(T)}});
+  for(const o of ICEL){if(!o.isMesh||!o.geometry)continue;o.userData.mfxOrn=1;o.frustumCulled=false;o.geometry=o.geometry.clone();o.geometry.userData.mfxPt=1;ptBox(o,B0)}}
 function ICEK(K2,TH){const ice=K2.mat('icecr',0x8fd0ff,{roughness:.08,metalness:.1,transparent:true,opacity:.92,emissive:0x2a8cff,emissiveIntensity:1.05,envMapIntensity:1.4});
   const OCT=new TH.OctahedronGeometry(1,0);return{ice,cr:(p,x,y,z,r,l,rx=0,rz=0,ry=0)=>{const o=K2.add(p,OCT,ice,x,y,z,r,l,r);o.rotation.set(rx,ry,rz);ICEL.push(o);return o},
     eye:(p,x,y,z,r=.012)=>K2.ball(p,K2.glow(0x7fe4ff),r,r*.7,r*.6,x,y,z)}}
@@ -621,6 +625,62 @@ function boarX(H,TH,TX,K2){const s=(H.o&&H.o.s)||1,T=H.trunk;
   if(H.tail){H.tail.traverse(c=>{if(c.isMesh)c.visible=false});const r=K2.rod(H.tail,dk,.008*s,.012*s,.14*s,0,.02*s,-.02*s,-2.3);K2.ball(r,mane,.025*s,.04*s,.025*s,0,-.14*s,0)}}
 MODELS.boar=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];boarX(H,TH,TX,K2);keepBox(H);ICEL=[]};
 
+/* ---------- realism pass, batch 1 (Lv1~5): believable materials and natural detail instead of toy shapes ---------- */
+/* 이끼방울 / 꽃이끼방울: a wet, cloudy moss-gel with grit and twigs suspended inside, moss and grass growing on its crown, small dark beady eyes */
+function slimeX(H,TH,TX,K2,flower){const s=(H.o&&H.o.s)||1,B=H.b;
+  recol(H,(m,o)=>{if(m.transparent)return n=>{n.color.setHex(flower?0x6e8a48:0x4e7432);n.opacity=.86;n.roughness=.1;n.envMapIntensity=1.1};
+    if(m.emissive&&m.emissive.getHex()===0xffffff)return n=>{n.emissive.setHex(0x9aa898);n.emissiveIntensity=.25;n.color.setHex(0xcfd8cc)};
+    if(m.color.getHex()===0x101010)return n=>{n.color.setHex(0x0c0e08);n.roughness=.08};return n=>{n.color.lerp(new TH.Color(0x2e4a1e),.5)}});
+  for(const c of B.children)if(c.isMesh&&c.material.color){const hx=c.material.color.getHex();if(hx===0xcfd8cc)c.scale.multiplyScalar(.4);if(hx===0x0c0e08)c.scale.multiplyScalar(.6)}
+  const grit=K2.mat('sgrit',0x3a3226,{roughness:.9}),tw=K2.mat('stwig',0x4a3a26,{map:TX.leather,roughness:.85}),moss=K2.mat('smoss',0x3e5a22,{map:TX.fur,roughness:.95}),
+    grass=K2.mat('sgrass',0x5a7a2e,{roughness:.8,side:TH.DoubleSide}),leaf=K2.mat('sleaf',0x7a5a26,{roughness:.8,side:TH.DoubleSide});
+  for(let k=0;k<7;k++){const a=k*2.4,r=(.05+(k%3)*.05)*s;K2.ball(B,grit,.014*s,.012*s,.014*s,Math.cos(a)*r,(.1+(k%4)*.04)*s,Math.sin(a)*r)}
+  for(let k=0;k<2;k++){const t=K2.rod(B,tw,.005*s,.006*s,.12*s,(k?.06:-.05)*s,(.18+k*.06)*s,(k?-.04:.05)*s,.6+k,0,1.1-k*.6)}
+  const top=r=>(.17+.3*1.18*Math.sqrt(Math.max(0,1-(r/.3)**2)))*s;
+  for(let k=0;k<9;k++){const a=k*2.4+.4,r=(.04+(k%4)*.035)*s,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;ICEL.push(K2.ball(B,moss,(.05-r*.06)*1.0,.016*s,(.05-r*.06)*1.0,x,top(Math.hypot(x,z)/s)-.006*s,z))}
+  for(let k=0;k<14;k++){const a=k*1.7,r=(.02+(k%5)*.025)*s,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=K2.horn(B,grass,.004*s,(.05+(k%3)*.025)*s,x,top(Math.hypot(x,z)/s)+.005*s,z,Math.sin(a)*.35,0,-Math.cos(a)*.35);ICEL.push(g)}
+  const lf=K2.ball(B,leaf,.04*s,.004*s,.025*s,.08*s,top(.08)-.002*s,-.06*s);ICEL.push(lf);lf.rotation.set(.3,.7,.2);
+  if(flower)for(let k=0;k<5;k++){const a=k*1.26+.2,r=(.06+(k%2)*.06)*s,x=Math.cos(a)*r,z=Math.sin(a)*r,y=top(Math.hypot(x,z)/s)+.03*s;
+    const st=K2.rod(B,grass,.003*s,.003*s,.035*s,x,y,z,0,0,0);st.traverse(q=>{if(q.isMesh)ICEL.push(q)});const pc=K2.mat(k%2?'spet1':'spet2',k%2?0xf4f0e4:0xf0dc8a,{roughness:.7,side:TH.DoubleSide});
+    for(let q=0;q<6;q++){const pa=q*1.047,pe=K2.ball(B,pc,.014*s,.003*s,.006*s,x+Math.cos(pa)*.013*s,y+.002*s,z+Math.sin(pa)*.013*s);pe.rotation.y=-pa;ICEL.push(pe)}
+    const c=K2.ball(B,K2.mat('sctr',0xd8a020,{roughness:.6}),.007*s,.005*s,.007*s,x,y+.004*s,z);ICEL.push(c)}}
+/* 독포자 버섯꼬마: a fungus that walks: fibrous pale stalk-flesh stained with soil, a russet cap with cream scales and fine gills, tiny caps sprouting on its shoulders, white mycelium threads trailing from the feet */
+function mushrX(H,TH,TX,K2){const p=H.head;
+  recol(H,(m,o)=>{const hx=m.color.getHex();if(hx===0xb8402a)return n=>{n.color.setHex(0x7a3a22);n.roughness=.62};if(hx===0xf8f0e0)return n=>{n.color.setHex(0xe2d6bc);n.roughness=.8};
+    if(m.emissive&&m.emissive.getHex()===0xffffff)return n=>{n.emissive.setHex(0);n.color.setHex(0x2a2018)};if(hx===0x141010)return n=>{n.color.setHex(0x0e0a08);n.roughness=.15};
+    if(isGlow(m)&&m.transparent)return n=>{n.color.setHex(0xb8c080);n.emissive.setHex(0x3a4010);n.emissiveIntensity=.25;n.opacity=.35};
+    if(hx===0xe8dcc4||hx===0xd8c8a8)return n=>{n.color.setHex(hx===0xd8c8a8?0xa89676:0xa8946e);n.map=TX.bone;n.roughness=.9};return null});
+  /* a torn ring (annulus) hanging from the stalk under the cap, like a real mushroom's veil */
+  const ring=K2.mat('mring',0xd6c9a8,{map:TX.rag,roughness:.95,side:TH.DoubleSide});const rg=K2.add(H.torso,new TH.CylinderGeometry(.15,.2,.1,LOW?10:18,1,true),ring,0,.44,0);
+  for(const c of p.children)if(c.isMesh&&c.material.color.getHex()===0x2a2018)c.scale.multiplyScalar(.4);
+  /* gills: thin radial blades under the cap */
+  const gm=K2.mat('mgill',0xa89676,{roughness:.9,side:TH.DoubleSide});for(let k=0;k<24;k++){const a=k*.2618,g=K2.slab(p,gm,.0025,.022,.12,Math.cos(a)*.18,.085,Math.sin(a)*.18);g.rotation.y=-a+Math.PI/2}
+  /* soil stain up the legs, moss at the hips */
+  const soil=K2.mat('msoil',0x4a3a28,{map:TX.leather,roughness:.95});for(const k of[H.knL,H.knR])if(k)K2.ball(k,soil,.05,.09,.05,0,-.12,0);
+  const moss=K2.mat('mmoss',0x3e5a22,{map:TX.fur,roughness:.95});for(let k=0;k<5;k++)K2.ball(H.hips,moss,.04,.015,.035,Math.cos(k*1.3)*.12,.02,Math.sin(k*1.3)*.1);
+  /* little caps sprouting from the shoulders */
+  const cp=K2.mat('mcap2',0x8a4426,{roughness:.6}),st=K2.mat('mstem',0xd8ccb0,{map:TX.bone,roughness:.85});
+  for(const sh of[H.shL,H.shR])if(sh)for(let k=0;k<2;k++){const x=(k?.03:-.02),z=(k?-.02:.03);K2.rod(sh,st,.008,.01,.05,x,.09+k*.01,z);const c=K2.ball(sh,cp,.028-k*.006,.014,.028-k*.006,x,.095+k*.01,z);ICEL.push(c)}
+  /* mycelium threads trailing at the feet */
+  const my=K2.mat('mmyc',0xece6d6,{roughness:.9});for(const f of[H.ftL,H.ftR])if(f)for(let k=0;k<5;k++){const a=k*1.25;const t=K2.horn(f,my,.003,.08,Math.cos(a)*.04,-.03,Math.sin(a)*.05,Math.PI/2,0,a);ICEL.push(t)}}
+/* 풀숲 고블린: mottled grey-green skin, a stitched leather jerkin and hood, arm wraps, a bone-and-tooth necklace, a pitted rusty blade */
+function goblinX(H,TH,TX,K2){const T=H.torso;tone(H.o.sk,0x5a6a42,.55,.88);
+  recol(H,(m,o)=>{if(isGlow(m))return n=>{n.emissive.setHex(0xc8a030);n.emissiveIntensity=.55;n.color.setHex(0x3a2a08)};if(m.metalness>.5)return n=>{n.color.setHex(0x6a4c34);n.metalness=.5;n.roughness=.75};return null});
+  const lea=K2.mat('gjer',0x4e3824,{map:TX.leather,roughness:.82}),dk=K2.mat('gjer2',0x34261a,{map:TX.leather,roughness:.85}),wr=K2.mat('gwrap',0x8a7a5e,{map:TX.rag,roughness:.95}),bn=K2.bone();
+  K2.ball(T,lea,.165,.15,.13,0,.3,.0);K2.ball(T,dk,.17,.03,.135,0,.18,.0);for(let k=0;k<4;k++)K2.ball(T,K2.mat('gstitch',0x1a120a,{roughness:.9}),.006,.012,.004,0,.38-k*.05,.132);
+  /* hood bunched on the shoulders */
+  K2.ball(T,lea,.15,.06,.12,0,.5,-.05);
+  for(const e of[H.elL,H.elR])if(e)for(let k=0;k<3;k++){const w=K2.add(e,new TH.TorusGeometry(.045,.012,5,12),wr,0,-.05-k*.045,0);w.rotation.x=Math.PI/2;w.rotation.y=k*.3}
+  for(let k=0;k<7;k++){const a=(k-3)*.32;const t=K2.horn(T,bn,.006,.03,Math.sin(a)*.11,.44-Math.cos(a)*.03,.1+Math.cos(a)*.02,Math.PI-.2,0,0);}}
+/* 가시덩굴 늑대: a lean wolf in natural grey-brown with a pale belly; bramble vines grown over it, woody thorns instead of green cones */
+function thornwX(H,TH,TX,K2){recol(H,(m,o)=>{const hx=m.color.getHex();if(hx===0x3a6a20)return n=>{n.color.setHex(0x3e3020);n.roughness=.75;n.map=TX.leather};if(hx===0x5a8a2a)return n=>{n.color.setHex(0x8a7a5a);n.roughness=.55;n.map=TX.bone};
+    if(hx===0x3a5a1a)return n=>{n.color.setHex(0x3a4422);n.roughness=.85};if(isGlow(m))return n=>{n.emissive.setHex(0xc8a840);n.emissiveIntensity=.5};
+    if(m.map===TX.fur)return n=>{n.color.lerp(new TH.Color(0x6e6450),.55)};return null});
+  const s=(H.o&&H.o.s)||1,bel=K2.mat('twbelly',0xb0a488,{map:TX.fur,roughness:.95});K2.ball(H.trunk,bel,.13*s,.06*s,.24*s,0,-.12*s,.02*s);
+  const lf=K2.mat('twleaf',0x4a5a26,{roughness:.8,side:TH.DoubleSide});for(let k=0;k<6;k++){const l=K2.ball(H.trunk,lf,.03*s,.004*s,.016*s,(k%2?.17:-.17)*s,.04*s,(.2-k*.08)*s);l.rotation.set(.4,k,k%2?-.8:.8)}}
+Object.assign(MODELS,{slime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,0),bslime:(H,TH,TX,K2)=>slimeX(H,TH,TX,K2,1),mushr:mushrX,goblin:goblinX,thornw:thornwX});
+for(const k of['slime','bslime','mushr','goblin','thornw']){const f=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{H.root.updateMatrixWorld(true);ICEL=[];f(H,TH,TX,K2);keepBox(H);ICEL=[]}}
+
 /* ---------- finishing the baked strip: a hairline edge instead of the thick ink line, then crisp detail and a grimmer, earthier grade ---------- */
 const OL=[[-1,0],[1,0],[0,-1],[0,1]];
 /* frost kin skip the warm earthy grade: a cold one keeps their blues (contrast, slight darkening, a touch more chroma) */
@@ -671,8 +731,10 @@ function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let
     for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}lux(D,w,h,1);g.putImageData(id,0,0)}
 window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
-    if(MODELS[type]&&(H.head||H.trunk)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
+    if(MODELS[type]&&(H.head||H.trunk||H.b)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
-    anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
+    anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);
+    /* forms() may swap an ornament's geometry for a finer one: give it back its point-sized fit box */
+    H.root.traverse(o=>{if(o.isMesh&&o.userData.mfxOrn&&o.geometry&&!o.geometry.userData.mfxPt){o.geometry=o.geometry.clone();o.geometry.userData.mfxPt=1;ptBox(o)}});window.__mfxMs=(window.__mfxMs||0)+(performance.now()-t0)}};
 })();

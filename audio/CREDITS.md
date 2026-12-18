@@ -70,3 +70,22 @@
 | mc_undead1–2 | 좀비·망령·구울 |
 
 몬스터 비명은 몬스터마다 정해진 목소리 높이에 맞춰 재생 속도를 바꿔서, 같은 종류여도 작은 놈은 높게 큰 놈은 낮게 들립니다. 파일을 못 불러오면 예전처럼 게임 코드에서 합성한 소리로 대신합니다.
+
+## 마법 소리 (audio/sfx/sp_*.wav, WAV 32 kHz 모노, b319)
+
+아래 CC0 녹음을 잘라 겹치고, 낮은 쿵 소리, 전기 지지직, 종소리 화음 같은 합성음을 더해 새로 믹싱했습니다.
+
+- **rubberduck – 80 CC0 RPG SFX** (spell_01, spell_02, spell_fire_03, spell_fire_05, spell_fire_07, item_gem_04) — https://opengameart.org/content/80-cc0-rpg-sfx
+- **rubberduck – 100 CC0 SFX #2** (thunder_01) — https://opengameart.org/content/100-cc0-sfx-2
+- **plinkfx** – Maximilian Feix (explosion-big-1, explosion-distant-1, explosion-small-1), CC0
+- **Barty-Bart cc0-motion** (cc_whoosh_s), CC0
+- 받은 곳: GitHub 미러 Robj1925/free-sfx-library
+
+| 파일 | 쓰이는 곳 |
+| --- | --- |
+| sp_fire_cast | 화염구·불화살 시전 (불 붙는 소리) |
+| sp_fire_hit | 화염구·불화살 적중 폭발 |
+| sp_farrow | 불화살 한 발씩 날아갈 때 |
+| sp_charge | 벼락·낙뢰 시전 (전기가 모이는 소리) |
+| sp_thunder | 벼락이 떨어질 때 |
+| sp_heal | 치유 |

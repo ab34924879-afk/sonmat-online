@@ -641,7 +641,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 318</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b318</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 319</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b319</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -7404,8 +7404,8 @@ const ITEMS={
   a_leather:{slot:'a',name:'가죽 갑옷',def:3,price:60,desc:'단단히 무두질한 가죽 흉갑과 어깨받이'},
   a_mail:{slot:'a',name:'사슬 갑옷',def:6,price:250,desc:'철 고리를 엮은 사슬 갑옷과 붉은 겉옷'},
   a_plate:{slot:'a',cls:'knight',set:'guard',name:'수호 갑옷',def:8,price:520,desc:'여명기사 전용 · 큰 어깨갑과 판금 흉갑, 정강이 보호대'},
-  a_sylph:{slot:'a',cls:'elf',set:'sylv',name:'바람숲 갑옷',def:5,price:380,desc:'숲그림자 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
-  a_robe:{slot:'a',cls:'mage',set:'star',name:'별무리 갑옷',def:3,hp:20,price:360,desc:'별술사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
+  a_sylph:{slot:'a',mr:2,cls:'elf',set:'sylv',name:'바람숲 갑옷',def:5,price:380,desc:'숲그림자 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
+  a_robe:{slot:'a',mr:3,cls:'mage',set:'star',name:'별무리 갑옷',def:3,hp:20,price:360,desc:'별술사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
   s_cotton:{slot:'s',name:'무명 티셔츠',hp:10,price:20,desc:'갑옷 안에 받쳐 입는 무명 셔츠'},
   s_silk:{slot:'s',name:'비단 티셔츠',hp:25,price:90,desc:'가볍고 질긴 푸른 비단 셔츠'},
   p_cloth:{slot:'p',name:'천 바지',def:1,price:25,desc:'두툼한 천으로 지은 바지'},
@@ -7413,10 +7413,10 @@ const ITEMS={
   p_vigor:{slot:'p',pb:'hp',name:'활력의 바지',def:2,hp:20,price:650,desc:'짙은 숲빛 누빔 바지에 금빛 무릎 보호대와 녹옥 장식 · 강화 +1마다 체력 +10'},
   p_arcane:{slot:'p',pb:'mp',name:'비전의 바지',def:2,mp:20,price:650,desc:'밤하늘빛 비단 바지에 은빛 룬 무릎 보호대와 청옥 장식 · 강화 +1마다 MP +10'},
   g_leather:{slot:'g',name:'가죽 장갑',def:1,price:30,desc:'손에 잘 붙는 가죽 장갑'},
-  c_wander:{slot:'c',name:'떠돌이 별의 망토',def:1,price:90,desc:'모든 직업 · 먼 길을 걸어온 이의 두툼한 양모 망토'},
-  c_ember:{slot:'c',name:'잿불 서약의 망토',def:2,hp:15,price:420,desc:'모든 직업 · 꺼지지 않는 잿불처럼 붉은 비단에 금실 테두리'},
-  c_dusk:{slot:'c',name:'황혼 수호자의 망토',def:3,hp:30,mp:10,price:1300,desc:'모든 직업 · 해 질 녘 하늘빛 겹비단, 은빛 성채 문양'},
-  c_phoenix:{slot:'c',name:'불사조 깃의 망토',def:4,hp:45,atk:1,desc:'모든 직업 · 화산의 군주가 지키던 불사조 깃 망토 · 끝자락에 불씨가 일렁임'},
+  c_wander:{slot:'c',mr:2,name:'떠돌이 별의 망토',def:1,price:90,desc:'모든 직업 · 먼 길을 걸어온 이의 두툼한 양모 망토'},
+  c_ember:{slot:'c',mr:4,name:'잿불 서약의 망토',def:2,hp:15,price:420,desc:'모든 직업 · 꺼지지 않는 잿불처럼 붉은 비단에 금실 테두리'},
+  c_dusk:{slot:'c',mr:7,name:'황혼 수호자의 망토',def:3,hp:30,mp:10,price:1300,desc:'모든 직업 · 해 질 녘 하늘빛 겹비단, 은빛 성채 문양'},
+  c_phoenix:{slot:'c',mr:10,name:'불사조 깃의 망토',def:4,hp:45,atk:1,desc:'모든 직업 · 화산의 군주가 지키던 불사조 깃 망토 · 끝자락에 불씨가 일렁임'},
   g_iron:{slot:'g',name:'철 건틀릿',def:2,atk:1,price:120,desc:'철판을 이어 붙인 전투 장갑'},
   b_leather:{slot:'b',name:'가죽 장화',def:1,price:30,desc:'무릎까지 오는 승마용 장화'},
   b_iron:{slot:'b',name:'철 장화',def:2,price:110,desc:'정강이 보호대가 달린 철 장화'},
@@ -7438,19 +7438,19 @@ const ITEMS={
   h_dragon:{slot:'h',cls:'knight',set:'dragon',name:'용린 투구',def:6,hpr:15,mpr:8,price:900,desc:'여명기사 전용 · 붉은 비늘 투구'},
   g_dragon:{slot:'g',cls:'knight',set:'dragon',name:'용린 건틀릿',def:4,atk:3,hpr:15,mpr:8,price:820,desc:'여명기사 전용 · 붉은 비늘 건틀릿'},
   b_dragon:{slot:'b',cls:'knight',set:'dragon',name:'용린 장화',def:5,hpr:15,mpr:8,price:780,desc:'여명기사 전용 · 붉은 비늘 장화'},
-  a_gale:{slot:'a',cls:'elf',set:'gale',name:'질풍 갑옷',def:7,hp:15,hpr:12,mpr:12,price:1000,desc:'숲그림자 전용 · 금빛 테를 두른 푸른빛 경갑, 바람숲 갑옷보다 한 단계 위'},
+  a_gale:{slot:'a',mr:3,cls:'elf',set:'gale',name:'질풍 갑옷',def:7,hp:15,hpr:12,mpr:12,price:1000,desc:'숲그림자 전용 · 금빛 테를 두른 푸른빛 경갑, 바람숲 갑옷보다 한 단계 위'},
   h_gale:{slot:'h',cls:'elf',set:'gale',name:'질풍 머리띠',def:3,hpr:8,mpr:8,price:400,desc:'숲그림자 전용 · 금빛 잎새를 단 푸른빛 머리띠'},
   g_gale:{slot:'g',cls:'elf',set:'gale',name:'질풍 장갑',def:2,atk:2,hpr:8,mpr:8,price:380,desc:'숲그림자 전용 · 금빛 장식의 푸른빛 궁수 장갑'},
   b_gale:{slot:'b',cls:'elf',set:'gale',name:'질풍 긴장화',def:3,hpr:8,mpr:8,price:340,desc:'숲그림자 전용 · 금빛 테를 두른 푸른빛 긴장화'},
-  a_moon:{slot:'a',cls:'elf',set:'moon',name:'월광 갑옷',def:10,hp:30,hpr:20,mpr:20,price:2400,desc:'숲그림자 전용 · 금실로 수놓은 짙은 푸른빛 최상급 경갑'},
+  a_moon:{slot:'a',mr:4,cls:'elf',set:'moon',name:'월광 갑옷',def:10,hp:30,hpr:20,mpr:20,price:2400,desc:'숲그림자 전용 · 금실로 수놓은 짙은 푸른빛 최상급 경갑'},
   h_moon:{slot:'h',cls:'elf',set:'moon',name:'월광 머리띠',def:4,hpr:12,mpr:12,price:850,desc:'숲그림자 전용 · 금빛 달 보석을 박은 푸른빛 머리띠'},
   g_moon:{slot:'g',cls:'elf',set:'moon',name:'월광 장갑',def:3,atk:3,hpr:12,mpr:12,price:800,desc:'숲그림자 전용 · 금실 푸른빛 궁수 장갑'},
   b_moon:{slot:'b',cls:'elf',set:'moon',name:'월광 긴장화',def:4,hpr:12,mpr:12,price:720,desc:'숲그림자 전용 · 금빛 장식의 푸른빛 긴장화'},
-  a_aurora:{slot:'a',cls:'mage',set:'aurora',name:'극광 갑옷',def:5,hp:40,mp:20,hpr:5,mpr:15,price:1050,desc:'별술사 전용 · 오로라빛 로브, 별무리 갑옷보다 한 단계 위'},
+  a_aurora:{slot:'a',mr:6,cls:'mage',set:'aurora',name:'극광 갑옷',def:5,hp:40,mp:20,hpr:5,mpr:15,price:1050,desc:'별술사 전용 · 오로라빛 로브, 별무리 갑옷보다 한 단계 위'},
   h_aurora:{slot:'h',cls:'mage',set:'aurora',name:'극광 고깔',def:3,mp:10,hpr:5,mpr:10,price:400,desc:'별술사 전용 · 오로라빛 고깔모자'},
   g_aurora:{slot:'g',cls:'mage',set:'aurora',name:'극광 장갑',def:2,atk:2,hpr:5,mpr:10,price:380,desc:'별술사 전용 · 오로라빛 비단 장갑'},
   b_aurora:{slot:'b',cls:'mage',set:'aurora',name:'극광 신발',def:3,hpr:5,mpr:10,price:340,desc:'별술사 전용 · 오로라빛 신발'},
-  a_astral:{slot:'a',cls:'mage',set:'astral',name:'성운 갑옷',def:7,hp:70,mp:40,hpr:8,mpr:25,price:2500,desc:'별술사 전용 · 성운을 수놓은 최상급 로브'},
+  a_astral:{slot:'a',mr:10,cls:'mage',set:'astral',name:'성운 갑옷',def:7,hp:70,mp:40,hpr:8,mpr:25,price:2500,desc:'별술사 전용 · 성운을 수놓은 최상급 로브'},
   h_astral:{slot:'h',cls:'mage',set:'astral',name:'성운 고깔',def:4,mp:20,hpr:8,mpr:15,price:850,desc:'별술사 전용 · 성운빛 고깔모자'},
   g_astral:{slot:'g',cls:'mage',set:'astral',name:'성운 장갑',def:3,atk:3,hpr:8,mpr:15,price:800,desc:'별술사 전용 · 성운빛 비단 장갑'},
   b_astral:{slot:'b',cls:'mage',set:'astral',name:'성운 신발',def:4,hpr:8,mpr:15,price:720,desc:'별술사 전용 · 성운빛 신발'},
@@ -7773,7 +7773,9 @@ const atkTxt=()=>{const[a,b]=atkRange();return `${a}~${b}`};
 /* bows and staves reach a little further from +7: +0.2 tiles a level, up to +1.6 */
 /* every weapon attacks faster from +9: 2% at +9, then +1% a level (+10: 3%, +15: 8%) */
 const aspdUp=e=>e>=9?e-7:0;
-const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;const rangeP=()=>{const k=wKind(),b={bow:4.7}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?1.2:0):1.35},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
+/* BAL_RANGE (tiles): bow reach and spell reach, tuned so both reach well across the phone screen (about 3/4 of the way to its edge) */
+const BAL_RANGE={bow:6.4,spell:7.6,sight:1.2,melee:1.35};
+const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;const rangeP=()=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):BAL_RANGE.melee},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
   atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w);return(k=='bow'?.96:k=='staff'?.88:it&&it.dagger?.84:it&&it.hands==2?1.0:.88)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
 /* exp curve, max level 50: up to Lv4 quadratic, then the next level needs x2 per level up to Lv10, x3 per level Lv11-15, x1.5 per level Lv16-50.
@@ -8093,7 +8095,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 /* walking pace: one tile every 0.64 s (1.5625 tiles/s), the classic top-down MMO walk. Speed potion x1.33 (haste); a later booster potion stacks another x1.33 through P.mvMul */
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
-function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
+function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
 function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:P.buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
@@ -8113,8 +8115,8 @@ function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
-function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){hurt(q.m,q.k=='sting'?.9:.8);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>1.1||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
-  if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead)hurt(q.m);eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
+function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>1.1||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
+  if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead)hurt(q.m,1,q.k=='bolt'||q.k=='fbolt'?1:0);eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
 function faceTo(m){const dx=m.x-P.x,dy=m.y-P.y;P.fx=dx-dy;P.fy=(dx+dy)/2}
 /* guards are only hit on purpose: auto-targeting, area attacks and chained procs skip them unless they are already fighting you */
 const calm=m=>m.t.guard&&!m.aggro;
@@ -8145,9 +8147,9 @@ function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=pr
   if(q.m){if(q.m.dead)q.m=null;else if(Math.hypot(q.m.x-q.x,q.m.y-q.y)<.45)hitM=q.m}
   if(!q.m&&!q.tg)for(const m of mobs){if(!m.dead&&Math.hypot(m.x-q.x,m.y-q.y)<.45){hitM=m;break}}
   if(q.k!='arrow'&&q.k!='fire'&&R()<.7)parts.push({x:q.x,y:q.y,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:22,t:0,life:.3,col:q.k=='fire'?'#ffb347':'#9fd8ff'});
-  if(hitM){if(q.k=='fire'){SND.play('boom');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
+  if(hitM){if(q.k=='fire'){SND.play('spFireHit');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
   else if(q.t>q.life)proj.splice(i,1)}}
-const EBMP=3,SPRG=7;
+const EBMP=3,SPRG=BAL_RANGE.spell;
 /* every mage spell reaches as far as 화염구 (7 tiles) and goes off where the mage stands or walks: a running chase is dropped, out of reach it walks only to spell range */
 function spellPick(){const m=pickSk(SPRG);if(m&&mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}return m}
 function doSpin(free){
@@ -8163,7 +8165,7 @@ function doSpin(free){
   if(P.cls=='mage'){if(P.skCd>0||P.atkCd>.05)return;if(P.mp<EBMP){return}
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     if(mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
-    P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;faceTo(m);setTarget(m);SND.play('fire');shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
+    P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
   /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
   if(P.mp<3){return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
@@ -8196,8 +8198,8 @@ function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,
 function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.85,df/(df+lv+6)*1.4);m.aggro=true;if(m.st!='return')m.st='chase';
   if(gl){/* glance: sparks where the blade met the armour, the arm is thrown back */SND.play('clang',{big:!!m.t.boss});P.bnc=.16;P.bjx=m.x-m.y<P.x-P.y?2.2:-2.2;for(let i=0;i<(LQ<2?7:4);i++){const a=R()*6.283,v=2.5+R()*3.5;parts.push({x:m.x+(P.x-m.x)*.25,y:m.y+(P.y-m.y)*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:20+R()*8,vz:30+R()*40,t:0,life:.22,ln:true,col:i%2?'#ffd890':'#ffffff'})}}
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
-function hit(m,mult,sp){if(P.voy)return;if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(P.cls!='mage'&&R()>hitChance(m)){whiff(m);return}
-  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult)-Math.round(m.t.def/5)/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);dmg=Math.max(1,dmg);
+function hit(m,mult,sp){if(P.voy)return;if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
+  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);dmg=Math.max(1,dmg);
   m.hp-=dmg;m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
@@ -8393,11 +8395,11 @@ function mobSkill(m,dp,dt){
     if(!a.hit&&dist(m,P)<.95){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
   if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);m.x=a.sx+(a.tx-a.sx)*u;m.y=a.sy+(a.ty-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
     if(u>=1){m.jz=0;if(solid(m.x,m.y)||town(m.x,m.y)){m.x=a.sx;m.y=a.sy}if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5);knock(m,.8)}shake=Math.max(shake||0,m.t.boss?.22:.13);ring(a.tx,a.ty,a.r,'#c8b090',14);SND.play('die',{big:true});done()}return true}
-  if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r){hurt(m,a.k=='nova'?1.8:1.3);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13);m.lunge=1;done();return true}
+  if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r){hurt(m,a.k=='nova'?1.8:1.3,a.k=='nova'?1:0);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13);m.lunge=1;done();return true}
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
     if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true});done();return true}
   if(a.k=='sting'){if(a.t<a.wind){m.shot=.4;if(R()<.3)parts.push({x:m.x,y:m.y,vx:0,vy:0,z:30,vz:20,t:0,life:.35,col:'#9ae04a'});return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of(m.t.boss?[-.22,0,.22]:[0]))eproj.push({x:m.x,y:m.y,m,t:0,k:'sting',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play('bow');done();return true}
-  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r)hurt(m,1.5);ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'});SND.play('zap');done();return true}
+  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()<mrResist(mrP()))float(P.x,P.y,'저주 저항','#c8b8ff','sm');else{addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'});SND.play('zap');done();return true}
   if(a.k=='volley'){if(a.t<a.wind){m.shot=.4;return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of[-.28,0,.28])eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play(m.t.bolt?'zap':'bow');done();return true}
   if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35){hurt(m,1.1);P.dot={t:4,acc:0,dps:Math.max(2,Math.round(m.t.atk*.08)),m}}done();return true}
   if(a.k=='summon'){if(a.t<a.wind){if(R()<.5)parts.push({x:m.x+(R()-.5)*2,y:m.y+(R()-.5)*2,vx:0,vy:0,z:2,vz:40,t:0,life:.6,col:'#ffd080'});return true}
@@ -8453,10 +8455,18 @@ function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*dt,ox=m.x,oy=m.y;
    each type keeping its own weight through its old atk. Heroes carry the classic own HP, so no extra scaling.
    Armour then blocks a random 0..AC/2 (knight), 0..AC/3 (elf) or 0..AC/5 (mage), as in classic MMORPGs. */
 const MHX=1,acCut=()=>({elf:1/3,mage:.2})[P.cls]||.5;
-function mobBlow(m,k){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
-  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX,cut=Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
-function hurt(m,k=1){if(P.voy)return;
-  let dmg=mobBlow(m,k);P.hp-=dmg;P.last=0;P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12});
+function mobBlow(m,k,mag){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
+  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX,cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
+/* 마법방어력 (MR): magic damage is cut by MR/(MR+60) (at most 60%), and a debuff spell is shrugged off with chance MR/(MR+40) (at most 75%).
+   Armour (AC) does not stop magic. Poison is not magic: only an antidote helps. */
+const BAL_MR={cls:{knight:0,elf:4,mage:8,squire:0},perLv:.2,k:60,cap:.6,rk:40,rcap:.75};
+const mrP=()=>Math.round((BAL_MR.cls[P.cls]||0)+P.lv*BAL_MR.perLv+gearSum('mr'));
+const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrResist=v=>Math.min(BAL_MR.rcap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.rk));
+/* monster MR: bosses and spell casters carry it, brutes have none */
+function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
+  return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
+function hurt(m,k=1,mag=0){if(P.voy)return;
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));P.hp-=dmg;P.last=0;P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. 현재 경험치의 10%를 잃습니다.`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -8653,6 +8663,13 @@ const SND=(()=>{
     swing:(c=0)=>{const p=[1,1.12,.9][c]||1;noise(.16,{f:2200*p,to:500*p,q:1.4,v:.28,a:.02})},
     hit:(o={})=>{impact(o);const vo=VO[o.type];if(vo){hitBy(vo[0],{p:vo[1],fire:vo[2],big:o.big});if(o.crit){tone(1320,.18,{type:'triangle',v:.18,wet:.4});noise(.05,{ft:'highpass',f:4000,v:.2})}return}tone(150,.12,{to:55,v:.55});noise(.07,{ft:'lowpass',f:1800,v:.35});if(o.slime)tone(320,.14,{to:110,v:.22,type:'triangle'});if(o.crit){tone(1320,.18,{type:'triangle',v:.18,wet:.4});noise(.05,{ft:'highpass',f:4000,v:.2})}},
     bow:()=>{tone(240,.16,{type:'triangle',to:170,v:.3});noise(.04,{ft:'highpass',f:3000,v:.15});noise(.22,{f:900,to:2400,q:2,v:.08,a:.03,t:now()+.03})},
+    /* b319 spells: layered CC0 recordings (see CREDITS), the synthesis is the fallback when a file did not load */
+    spFireCast:()=>{if(!smp('sp_fire_cast',{v:.85})){noise(.38,{ft:'lowpass',f:300,to:1600,q:3,v:.3,a:.06});tone(110,.35,{type:'sawtooth',to:220,v:.08,lp:600})}},
+    spFireHit:()=>{if(!smp('sp_fire_hit',{v:.95,rate:rnd(.95,1.04)})){noise(.55,{ft:'lowpass',f:900,to:90,v:.6});tone(90,.45,{to:38,v:.55,wet:.3})}},
+    spFarrow:()=>{if(!smp('sp_farrow',{v:.75,rate:rnd(.94,1.08)})){tone(700,.16,{type:'sawtooth',to:1500,v:.08,lp:2600})}},
+    spCharge:()=>{if(!smp('sp_charge',{v:.8})){tone(700,.16,{type:'sawtooth',to:1500,v:.08,lp:2600});tone(1400,.22,{to:2100,v:.1,wet:.5})}},
+    spThunder:()=>{if(!smp('sp_thunder',{v:1,rate:rnd(.93,1.05)})){noise(.12,{ft:'highpass',f:2500,v:.5});noise(.9,{ft:'lowpass',f:1400,to:70,v:.7});tone(70,.7,{to:32,v:.5,wet:.4})}},
+    spHeal:()=>{if(!smp('sp_heal',{v:.7})){[523,659,784,1047].forEach((f,i)=>tone(f,.7,{v:.06,t:now()+i*.05,wet:.5}))}},
     zap:()=>{tone(700,.16,{type:'sawtooth',to:1500,v:.08,lp:2600});tone(1400,.22,{to:2100,v:.1,wet:.5})},
     fire:()=>{noise(.38,{ft:'lowpass',f:300,to:1600,q:3,v:.3,a:.06});tone(110,.35,{type:'sawtooth',to:220,v:.08,lp:600})},
     thunder:()=>{noise(.12,{ft:'highpass',f:2500,v:.5});noise(.9,{ft:'lowpass',f:1400,to:70,v:.7});tone(70,.7,{to:32,v:.5,wet:.4})},
@@ -8689,7 +8706,7 @@ const SND=(()=>{
   function loadAudio(){if(sLoaded||location.protocol=='file:')return;sLoaded=true;
     const names=['hit_crit'];for(const k of['flesh','hard','metal','bone','slime','shell','spirit'])for(let i=1;i<=3;i++)names.push('hit_'+k+i);
     for(const a of Object.values(DIEK))for(const n of a)names.push('die_'+n);/* b318 hero grunts and monster pain cries */for(const n of['vo_m1','vo_m2','vo_m3','vo_m4','vo_f1','vo_f2','vo_f3'])names.push(n);for(const k of['small','big','beast','boar','undead'])for(let i=1;i<=2;i++)names.push('mc_'+k+i);
-    for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});
+    for(const n of['sp_fire_cast','sp_fire_hit','sp_farrow','sp_charge','sp_thunder','sp_heal'])names.push(n);for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});
     /* one music player, first started inside this tap so that phones let it play again on later region changes */
     const el=new Audio();el.loop=true;el.preload='auto';
     try{const src=A.createMediaElementSource(el),g=A.createGain();g.gain.value=0;src.connect(g);g.connect(musBus);MUS.el=el;MUS.g=g}catch(e){return}
@@ -8913,7 +8930,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 318`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 319`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9301,7 +9318,7 @@ SV.anti='<path d="M13 4h6v3l-1 1v4c4 1.6 6.6 5 6.6 9.2 0 5-3.8 8.3-8.6 8.3S7.4 2
 SV.boost='<defs><radialGradient id="lGID" cx="0.42" cy="0.35" r="0.85"><stop offset="0" stop-color="#fff3d0"/><stop offset="0.25" stop-color="#ff9a3a"/><stop offset="0.7" stop-color="#c8281a"/><stop offset="1" stop-color="#5a0c0a"/></radialGradient><linearGradient id="cGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset="1" stop-color="#8a1a14"/></linearGradient><clipPath id="kGID"><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z"/></clipPath></defs><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="#2a1a1e" fill-opacity=".85"/><g clip-path="url(#kGID)"><rect x="4" y="12.6" width="24" height="18" fill="url(#lGID)"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#ffb060"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#fff" fill-opacity=".35"/><path d="M16 12.6v16M7.2 16.8L24.8 16.8" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></g><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="none" stroke="#1a0a0a" stroke-width=".9"/><path d="M10 16.4l3-4" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><path d="M16 14.2l1.3 6.6-1.3 2.2-1.3-2.2z" fill="#fff4d8" stroke="#3a0c08" stroke-width=".5"/><path d="M15 21.6h2" stroke="#3a0c08" stroke-width=".9"/><path d="M14.6 19.2c-2.2-.6-4-2.4-4.6-4.6 1.6 1.2 3.2 1.6 4.4 1.6M17.4 19.2c2.2-.6 4-2.4 4.6-4.6-1.6 1.2-3.2 1.6-4.4 1.6" fill="#ffd27a" stroke="#3a0c08" stroke-width=".45"/><rect x="12.2" y="1.6" width="7.6" height="3.4" rx="1" fill="#8a5a30" stroke="#1a0a0a" stroke-width=".6"/><path d="M11.8 4.2h8.4l-1 1.8h-6.4z" fill="url(#cGID)" stroke="#1a0a0a" stroke-width=".5"/><path d="M19.6 5.2l2.2 2.6-1.6.4" fill="#c8281a" stroke="#1a0a0a" stroke-width=".4"/>';
 SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').join('#f39a86').split('#9a1c1c').join('#a4483e').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
 const cicon=k=>svgFill(SV[k]||'');
-const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
+const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
 const CONS={hp0:{name:'최하급 체력 물약',price:8,desc:'체력을 10~15 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
   hp:{name:'하급 체력 물약',price:20,desc:'체력을 12~18 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 체력 물약',price:60,desc:'체력을 40~50 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
@@ -9688,7 +9705,7 @@ function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),en=k?enhK(k):0;e.classList.toggle('emp',!k);e.classList.toggle('st2',!!(it&&(it.set||it.ub||it.pb)));
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · AC -${defP()} · 마법방어 ${mrP()} (마법 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
@@ -10103,7 +10120,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
       ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.lineCap='round';ctx.lineJoin='round';
       for(const[w,c,o]of[[5,f.c||'255,140,50',.45],[2,f.c2||'255,230,170',.95]]){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;ctx.beginPath();for(const pts of f.ln){pts.forEach(([x,y],q)=>{const X2=x*HW*1.6*Math.min(1,f.t*9),Y2=y*HW*1.6*Math.min(1,f.t*9);q?ctx.lineTo(X2,Y2):ctx.moveTo(X2,Y2)})}ctx.stroke()}
       ctx.restore()}}
-    else if(f.k=='farrow'){const m=f.m;if(f.sx==null){f.sx=P.x;f.sy=P.y;SND.play('zap')}
+    else if(f.k=='farrow'){const m=f.m;if(f.sx==null){f.sx=P.x;f.sy=P.y;SND.play('spFarrow')}
       const[AX,AY]=iso(f.sx,f.sy),[BX,BY]=iso(m.x,m.y),ax=AX+f.side*22,ay=AY-48-Math.abs(f.side)*8,bx=BX,by=BY-22,cx=(ax+bx)/2+f.side*70,cy=Math.min(ay,by)-70-(f.side?0:30);
       const e=u*u*(3-2*u)*.4+u*.6,qx=(1-e)*(1-e)*ax+2*(1-e)*e*cx+e*e*bx,qy=(1-e)*(1-e)*ay+2*(1-e)*e*cy+e*e*by;
       if(f.t<.08){const s=f.t/.08;glow(ax,ay,22*s,'255,140,50',.9)}
@@ -10112,7 +10129,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
         const[px,py]=f.tr[n-2],an=Math.atan2(qy-py,qx-px);ctx.save();ctx.translate(qx,qy);ctx.rotate(an);ctx.fillStyle='rgba(255,250,225,1)';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-4,-4.5);ctx.lineTo(-1,0);ctx.lineTo(-4,4.5);ctx.fill();ctx.restore()}
       glow(qx,qy,20,'255,120,40',.9);glow(qx,qy,8,'255,240,190',1);lights.push([qx,qy,70,'255,140,60',.45]);
       if(LQ<2&&R()<.8)parts.push({x:f.sx+(m.x-f.sx)*e+(R()-.5)*.2,y:f.sy+(m.y-f.sy)*e+(R()-.5)*.2,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:Math.max(4,(BY+(AY-BY)*(1-e))-qy),vz:20,t:0,life:.35,col:R()<.5?'#ffb050':'#ff6a20'});
-      if(f.t+frameDt>f.life&&!f.done){f.done=1;if(!m.dead)hit(m,f.mult,SPDICE.farrow);SND.play('boom');shake=Math.max(shake||0,.08);
+      if(f.t+frameDt>f.life&&!f.done){f.done=1;if(!m.dead)hit(m,f.mult,SPDICE.farrow);SND.play('spFireHit');shake=Math.max(shake||0,.08);
         skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.35,c:'255,140,50',n:MOBILE?7:12,s:.9});skfx.push({k:'ring',x:m.x,y:m.y,R:.6,t:0,life:.3,c:'255,170,80'});skfx.push({k:'flame',x:m.x,y:m.y,t:0,life:.55});
         if(LQ<2)for(let k=0;k<(MOBILE?5:9);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(1.5+R()*2.5),vy:Math.sin(a)*(1.5+R()*2.5),z:18,vz:40+R()*60,t:0,life:.45,col:k%3?'#ffb347':'#fff0b0'})}}}
     else if(f.k=='flame'){const a=1-u;if(!f.fl){f.fl=[];for(let k=0;k<7;k++)f.fl.push([(R()-.5)*26,R()*.4+.6,R()*6])}
@@ -10170,7 +10187,7 @@ function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){to
 function doFArrow(free){if(!started||P.dead||P.voy)return;if(!knows('sk:farrow')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=18;if(!free)P.cds['sk:farrow']=4;P.shotT=.45;faceTo(m);setTarget(m);SND.play('fire');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,140,50',fp:1,s:.8});
+  P.mp-=18;if(!free)P.cds['sk:farrow']=4;P.shotT=.45;faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,140,50',fp:1,s:.8});
   for(let k=0;k<3;k++)skfx.push({k:'farrow',x:P.x,y:P.y,m,t:-k*.14,life:.4,side:k-1,mult:.6,tr:[],life:.5})}
 /* healing (b275): 새벽빛 치유 and 생명의 샘. The target is the party member picked in the party panel, otherwise yourself.
    Help spells ignore walls (only attacks need a clear line); another player's HP lives on their own screen, so the heal travels as an event */
@@ -10184,18 +10201,18 @@ function healSelf(n){const b=P.hp;P.hp=Math.min(maxHp(),P.hp+n);float(P.x,P.y,'+
 function doHeal(big){const k=big?'sk:heal2':'sk:heal',mp=big?42:14;if(!started||P.dead||P.voy)return;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(P.cds[k]>0)return;if(P.mp<mp){return}
   let r=null;if(typeof PSEL!='undefined'&&PSEL)r=NET.list().find(o=>o.uid===PSEL&&NET.inParty(o));if(r&&Math.hypot(r.dx-P.x,r.dy-P.y)>9){float(P.x,P.y,'너무 멀어요','#ddd');return}
-  const[a,b2]=healAmt(big),n=a+Math.floor(Math.random()*(b2-a+1));P.mp-=mp;P.cds[k]=big?9:2;P.shotT=.45;
+  const[a,b2]=healAmt(big),n=a+Math.floor(Math.random()*(b2-a+1));P.mp-=mp;P.cds[k]=big?9:2;P.shotT=.45;SND.play('spHeal');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,255,170',fp:1,s:.65});
   if(r){NET.heal(r.uid,n);healFx(r.dx,r.dy,big);faceTo({x:r.dx,y:r.dy});float(r.dx,r.dy,'+'+n,'#9ff0a0')}else{healSelf(n);healFx(P.x,P.y,big)}
   if(big)for(const o of NET.list())if(o!==r&&NET.inParty(o)&&Math.hypot(o.dx-(r?r.dx:P.x),o.dy-(r?r.dy:P.y))<5){const h=Math.round(n/2);NET.heal(o.uid,h);healFx(o.dx,o.dy,false)}
   if(big&&r&&Math.hypot(r.dx-P.x,r.dy-P.y)<5)healSelf(Math.round(n/2));save()}
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');const cx=m.x,cy=m.y,RR=2.2;
+  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;faceTo(m);setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});const cx=m.x,cy=m.y,RR=2.2;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
   for(let w=0;w<3;w++)setTimeout(()=>{if(!started)return;const nB=w==1?(LQ>=2?2:3):(LQ>=2?1:2);
       TBFX.strike(cx,cy,RR,nB);
-      SND.play('thunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=.12;
+      SND.play('spThunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=.12;
       for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7,SPDICE.thunder);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:cx,y:cy,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
@@ -10203,14 +10220,14 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;faceTo(m);setTarget(m);SND.play('zap');void 0;const cx=m.x,cy=m.y,RR=3.4;
+  P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;faceTo(m);setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9});void 0;const cx=m.x,cy=m.y,RR=3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255'});
   const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=mobs.filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}
       skfx.push({k:'tbolt',x:bx,y:by,t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
       setTimeout(()=>{for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
-    SND.play('thunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
+    SND.play('spThunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
   P.mp-=mp;SND.play('spin');void 0;skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
@@ -13302,7 +13319,7 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';$('lv').textContent=P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`;
   $('gold').textContent='금화 '+P.gold;renderHot();
   if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef','AC -'+defP());setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
-  {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
+  {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
   {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster
   if(t){$('tgn').textContent=t.t.name;$('tgl').textContent='Lv '+t.t.lv;$('tgb').style.width=(t.hp/t.t.hp*100)+'%'}
@@ -13330,7 +13347,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 318 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 319 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

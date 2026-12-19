@@ -24,13 +24,16 @@ const CL=[
  /*5 dry grass  */{ph:'dry',   tl:3.4,a:.85,base:'hsl(47,36%,42%)', mul:'hsl(44,50%,80%)'},
  /*6 ash/scorch */{ph:'dirt',  tl:2.0,a:.85,base:'hsl(16,8%,17%)',  mul:'hsl(14,9%,30%)'},
  /*7 dark ground*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
- /*8 snow       */{ph:'snow',  tl:3.2,a:.88,base:'hsl(211,25%,90%)',mul:'hsl(210,26%,95%)'},
- /*9 frost      */{ph:'snow',  tl:3.2,a:.88,base:'hsl(211,18%,86%)',mul:'hsl(212,20%,91%)',ph2:'snow2',a2:.35},
+ /*8 snow       */{ph:'snow',  tl:3.2,a:.7,base:'hsl(210,30%,94%)',mul:'hsl(210,30%,98%)'},
+ /*9 frost      */{ph:'snow',  tl:3.2,a:.8,base:'hsl(211,20%,88%)',mul:'hsl(212,22%,94%)',ph2:'snow2',a2:.3},
  /*10 ice       */{ph:'ice',   tl:4,  a:.72,base:'hsl(203,47%,67%)',mul:'hsl(200,45%,83%)'},
  /* proxies: what natural ground looks like where it frays into paving, water or cave (painted on the natural side only) */
  /*11 gravel    */{ph:'dirt',  tl:1.8,a:.8, base:'hsl(34,8%,42%)',  mul:'hsl(30,10%,70%)'},
  /*12 wet mud   */{ph:'dirt',  tl:2.2,a:.85,base:'hsl(28,24%,24%)', mul:'hsl(30,26%,48%)'},
- /*13 cave rock */{ph:'dirt',  tl:2.0,a:.6, base:'hsl(255,8%,10%)', mul:'hsl(255,8%,22%)'}];
+ /*13 cave rock */{ph:'dirt',  tl:2.0,a:.6, base:'hsl(255,8%,10%)', mul:'hsl(255,8%,22%)'},
+ /* 서리 왕국 (b382): bare rock and town paving are natural ground there too, so they blend into the snow instead of stepping tile by tile */
+ /*14 snow scree*/{ph:'snow',  tl:3.0,a:.5,base:'hsl(214,8%,62%)', mul:'hsl(214,10%,88%)'},
+ /*15 snow paving*/{ph:'snow', tl:2.4,a:.45,base:'hsl(212,12%,78%)',mul:'hsl(212,14%,92%)'}];
 const NC=CL.length;
 function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
@@ -55,7 +58,32 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
   else if(k==6){spk(1300,'0,0,0','120,100,92',1.3);crk(10,'rgba(0,0,0,.55)',1.6);peb(60,18,6,26,3.2);
     for(let i=0;i<10;i++){let px=r()*S,py=r()*S;const pts=[[px,py]];for(let k2=0;k2<5;k2++){px+=(r()-.5)*30*Z;py+=(r()-.5)*30*Z;pts.push([px,py])}wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,110,30,.35)';x.lineWidth=1.3*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}}
   else if(k==7){spk(1200,'10,5,15','140,120,170',1.4);peb(30,262,8,30,3)}
-  else if(k==8||k==9){spk(500,'100,130,180','255,255,255',1.2)}
+  else if(k==8||k==9){/* powder: soft blue hollows and bright crusts, wind-carved ridges, a few glints; frost (trodden) gets faint grit */
+    for(let i=0;i<46;i++){const px=r()*S,py=r()*S,w=(14+r()*30)*Z,hh=w*(.3+r()*.25),a=-.35+r()*.2,blue=r()<.55;wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);const q=x.createRadialGradient(0,0,0,0,0,w);
+      q.addColorStop(0,blue?'rgba(120,150,200,.08)':'rgba(255,255,255,.2)');q.addColorStop(1,blue?'rgba(120,150,200,0)':'rgba(255,255,255,0)');x.scale(1,hh/w);x.fillStyle=q;x.beginPath();x.arc(0,0,w,0,6.283);x.fill();x.restore()})}
+    for(let i=0;i<12;i++){const px=r()*S,py=r()*S,L=(18+r()*40)*Z,a=-.42+r()*.16;wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.lineCap='round';
+      x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=1.1*Z;x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(0,-3*Z,L/2,0);x.stroke();
+      x.strokeStyle='rgba(96,124,170,.08)';x.lineWidth=1.6*Z;x.beginPath();x.moveTo(-L/2,2.2*Z);x.quadraticCurveTo(0,-.6*Z,L/2,2.2*Z);x.stroke();x.restore()})}
+    spk(k==9?260:200,k==9?'110,122,142':'120,150,200','255,255,255',k==9?1:1.1);
+    for(let i=0;i<140;i++){const px=r()*S,py=r()*S;wrap(px,py,(a,b)=>{x.fillStyle='rgba(255,255,255,.95)';x.fillRect(a,b,Z*.9,Z*.9)})}}
+  else if(k==14){/* scree: flat slabs of blue-grey slate showing through the snow, snow lodged between them and on their upper faces */
+    spk(700,'40,46,56','230,236,245',1.3);
+    for(let i=0;i<70;i++){const px=r()*S,py=r()*S,w=(5+r()*12)*Z,n=5+(r()*3|0),a0=r()*6.283,L=34+r()*20,pts=[];for(let v=0;v<n;v++){const a=a0+v/n*6.283,rr=w*(.6+r()*.5);pts.push([Math.cos(a)*rr,Math.sin(a)*rr])}
+      wrap(px,py,(a,b)=>{x.fillStyle='rgba(20,26,36,.45)';x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](a+p[0]+1.2*Z,b+p[1]+1.6*Z));x.fill();
+        const q=x.createLinearGradient(a-w,b-w,a+w,b+w);q.addColorStop(0,`hsl(214,9%,${L+16}%)`);q.addColorStop(1,`hsl(216,10%,${L-8}%)`);x.fillStyle=q;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](a+p[0],b+p[1]));x.fill();
+        if(r()<.7){x.fillStyle='rgba(248,251,255,.92)';x.beginPath();x.ellipse(a-w*.2,b-w*.25,w*(.35+r()*.3),w*(.2+r()*.2),r()*3,0,6.283);x.fill()}})}
+    for(let i=0;i<60;i++){const px=r()*S,py=r()*S,w=(10+r()*22)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(246,250,255,.9)');q.addColorStop(1,'rgba(246,250,255,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}
+    crk(4,'rgba(40,48,62,.35)',1)}
+  else if(k==15){/* town paving: rounded setts of mixed grey, swept but with snow packed in the joints and drifted over the edges */
+    const cw=13*Z;for(let row=0;row*cw*.8<S;row++)for(let col=0;col*cw<S+cw;col++){const px=col*cw+(row%2?cw/2:0)+(r()-.5)*2*Z,py=row*cw*.8+(r()-.5)*2*Z,w=cw*(.4+r()*.08),hh=cw*(.34+r()*.06),L=48+r()*18,hu=206+r()*14;
+      wrap(px,py,(a,b)=>{x.fillStyle='rgba(30,36,48,.35)';x.beginPath();x.ellipse(a+.8*Z,b+1.1*Z,w,hh,0,0,6.283);x.fill();const q=x.createRadialGradient(a-w*.35,b-hh*.4,0,a,b,w*1.1);
+        q.addColorStop(0,`hsl(${hu},8%,${L+16}%)`);q.addColorStop(1,`hsl(${hu},9%,${L-10}%)`);x.fillStyle=q;x.beginPath();x.ellipse(a,b,w,hh,r()*.4-.2,0,6.283);x.fill()})}
+    for(let i=0;i<60;i++){const px=r()*S,py=r()*S,w=(8+r()*26)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(248,251,255,.9)');q.addColorStop(.6,'rgba(244,248,255,.55)');q.addColorStop(1,'rgba(244,248,255,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}
+    spk(400,'60,66,80','255,255,255',1)}
+  else if(k==10){/* ice: long pale fractures, trapped bubbles, wind-polished streaks */
+    crk(14,'rgba(235,250,255,.55)',1);crk(8,'rgba(30,70,110,.3)',.9);
+    for(let i=0;i<90;i++){const px=r()*S,py=r()*S,w=(.8+r()*1.8)*Z;wrap(px,py,(a,b)=>{x.strokeStyle='rgba(240,252,255,.55)';x.lineWidth=.6*Z;x.beginPath();x.arc(a,b,w,0,6.283);x.stroke()})}
+    for(let i=0;i<16;i++){const px=r()*S,py=r()*S,L=(40+r()*60)*Z;wrap(px,py,(a,b)=>{x.save();x.translate(a,b);x.rotate(-.4);const q=x.createLinearGradient(-L/2,0,L/2,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.22)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(-L/2,-2*Z,L,4*Z);x.restore()})}}
 }
 
 /* small hand-drawn stamps (2x), drawn once: pebbles, twigs, leaf litter, cracks, root tangles */
@@ -95,6 +123,19 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
       g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}return c};
   for(let v=0;v<6;v++)STAMPS.blade.push(clump(v<3?['#1f3d14','#2f5a1e','#4a7c2c','#6fa042','#9cc864']:['#24401a','#36602a','#557f35','#7ea84d','#b5d47a'],14+(r()*8|0),4,10,.9));
   for(let v=0;v<4;v++)STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],12+(r()*8|0),4,9,.8));
+  /* snow stamps: straw-coloured grass and dark heather sticking out of a little snow mound; stones with a snow cap */
+  STAMPS.stuft=[];STAMPS.speb=[];
+  for(let v=0;v<6;v++){const c=mk(64,44),g=c.getContext('2d');g.scale(2,2);g.lineCap='round';const q=g.createRadialGradient(16,18,0,16,18,12);q.addColorStop(0,'rgba(90,115,160,.28)');q.addColorStop(1,'rgba(90,115,160,0)');
+    g.save();g.translate(16,18);g.scale(1,.38);g.fillStyle=q;g.beginPath();g.arc(0,0,12,0,6.283);g.fill();g.restore();
+    const cols=v<4?['#6a5a3a','#8a7448','#a8925c','#c8b27a','#ddd0a0']:['#3a3028','#4a3a2e','#5e4a3a','#6e5a48','#8a7a66'],n=9+(r()*8|0);
+    for(let k=0;k<n;k++){const x=8+r()*16,y=17+r()*2,h=3+r()*(v<4?8:5),lean=(r()-.5)*4+(x-16)*.2;g.strokeStyle=cols[(r()*cols.length)|0];g.lineWidth=.55+r()*.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}
+    g.fillStyle='rgba(250,252,255,.96)';g.beginPath();g.ellipse(16,18.6,8.5,2.4,0,0,6.283);g.fill();g.fillStyle='rgba(200,214,236,.6)';g.beginPath();g.ellipse(17,19.6,7,1.2,0,0,6.283);g.fill();
+    STAMPS.stuft.push(c)}
+  for(let v=0;v<6;v++){const c=mk(44,30),g=c.getContext('2d');g.scale(2,2);const n=1+(r()*3|0);
+    for(let k=0;k<n;k++){const x=7+r()*8,y=8+r()*3,rx=2+r()*(k?2:3.5),ry=rx*(.55+r()*.15),L=34+r()*16;g.fillStyle='rgba(30,40,60,.35)';g.beginPath();g.ellipse(x+.8,y+.9,rx*1.1,ry,0,0,6.283);g.fill();
+      const q=g.createLinearGradient(x-rx,y-ry,x+rx,y+ry);q.addColorStop(0,`hsl(214,8%,${L+14}%)`);q.addColorStop(1,`hsl(216,10%,${L-10}%)`);g.fillStyle=q;g.beginPath();g.ellipse(x,y,rx,ry,r()*.6-.3,0,6.283);g.fill();
+      g.fillStyle='rgba(250,252,255,.95)';g.beginPath();g.ellipse(x-rx*.15,y-ry*.45,rx*.75,ry*.45,0,0,6.283);g.fill()}
+    STAMPS.speb.push(c)}
   return STAMPS}
 
 function ground(g,E){const it=groundGen(g,E);let x;do x=it.next();while(!x.done);return x.value}
@@ -105,7 +146,7 @@ function* groundGen(g,E){
   /* tile type -> natural class (-1 = keep the tile's own art: water, paving, ruins, caves, piers) */
   const map=new Int8Array(32).fill(-1);map[TY.GR]=0;map[TY.DIRT]=3;map[TY.SAND]=4;map[TY.DRY]=5;map[TY.ASH]=6;map[TY.LAVA]=6;map[TY.DARK]=7;
   if(TY.SNOW!=null)map[TY.SNOW]=8;if(TY.FROST!=null)map[TY.FROST]=9;if(TY.ICE!=null)map[TY.ICE]=10;
-  const PM=E.PIERM,clsAt=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return -1;const q=j*N+i;if(PM&&PM[q])return -1;return map[T[q]]};
+  const PM=E.PIERM,NX=E.nx,clsAt=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return -1;const q=j*N+i;if(PM&&PM[q])return -1;if(NX){const c=NX(q);if(c>=0)return c}return map[T[q]]};
   /* classes are worked out only around the area being painted: the world is far bigger than one chunk */
   const ci0c=Math.max(0,i0b-6),ci1c=Math.min(N,i1b+6),cj0c=Math.max(0,j0b-6),cj1c=Math.min(N,j1b+6),cw=ci1c-ci0c,clsB=new Int8Array(cw*(cj1c-cj0c));
   for(let j=cj0c;j<cj1c;j++)for(let i=ci0c;i<ci1c;i++){const q=j*N+i;let c=clsAt(i,j);
@@ -168,7 +209,7 @@ function* groundGen(g,E){
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */
   const S=stamps(),O=E.O;g.save();
-  for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8)continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
+  for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8&&!(E.snowLitter&&(c==8||c==9||c==14)))continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
     const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
     const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/2*sc,hh=s.height/2*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
     const f=c==0?fbm(i/8,j/8,31):0;
@@ -176,6 +217,9 @@ function* groundGen(g,E){
     else if(c==7){if(h<.3)at(S.peb[(h2*10|0)],0,.8);if(h3<.18)at(S.twig[(h*6|0)],1,1)}
     else if(c==5){if(h<.3)at(S.crack[(h2*6|0)],0,.9);if(h3<.12)at(S.peb[(h*10|0)],1,.7)}
     else if(c==4){if(h<.12)at(S.peb[(h2*10|0)],0,.6)}
+    else if(c>=8){/* snowfields: frozen grass and heather poking through, half-buried stones, a fallen twig (all tied to a slow noise so they gather in patches) */
+      const f2=fbm(i/7,j/7,83);if(c==14){if(h<.4)at(S.speb[(h2*S.speb.length|0)],0,.9+h3*.4)}else{if(f2>.55&&h<.5)at(S.stuft[(h2*S.stuft.length|0)],0,.8+h3*.5);else if(h<.05)at(S.stuft[(h2*S.stuft.length|0)],0,.7);
+        if(h3<.06)at(S.speb[(h*S.speb.length|0)],1,.8);if(f2>.62&&h3>.93)at(S.twig[(h*6|0)],2,.9)}continue}
     else if(c==3){if(h<.45)at(S.peb[(h2*10|0)],0,.8);if(h3<.15)at(S.twig[(h*6|0)],1,.9)}
     else if(c==0){if(f>.5){if(h<.55)at(S.leaf[(h2*6|0)],0,1);if(h3<.25)at(S.twig[(h*6|0)],1,1)}else{if(h<.07)at(S.peb[(h2*10|0)],0,.8);if(h3<.05)at(S.twig[(h*6|0)],1,.9)}}
     if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.75)at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
@@ -285,7 +329,7 @@ function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return
   DT.p.setTransform(new DOMMatrix([1/k,0,0,1/k,-(camX%384)-(camX<0?384:0),-(camY%384)-(camY<0?384:0)]));
   /* land only: when water or caves are on screen, clip to the visible land tiles */
   const a0=camX/HW,a1=(camX+W)/HW,b0=camY/HH,b1=(camY+H)/HH,i0=Math.max(0,Math.floor((a0+b0)/2)-1),i1=Math.min(N-1,Math.ceil((a1+b1)/2)+1),j0=Math.max(0,Math.floor((b0-a1)/2)-1),j1=Math.min(N-1,Math.ceil((b1-a0)/2)+1);
-  const skip=t=>t==TY.WATER||t==TY.CAVE||t==TY.LAVA||t==TY.ICE;let wet=false;
+  const skip=t=>t==TY.WATER||t==TY.CAVE||t==TY.LAVA||t==TY.ICE||t==TY.SNOW||t==TY.FROST;let wet=false;
   for(let j=j0;j<=j1&&!wet;j++)for(let i=i0;i<=i1;i++)if(skip(T[j*N+i])){wet=true;break}
   ctx.save();if(wet){ctx.beginPath();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(skip(T[j*N+i])||E.PIERM&&E.PIERM[j*N+i])continue;const X=(i-j)*HW-camX,Y=(i+j)*HH-camY;if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
       ctx.moveTo(X,Y-.5);ctx.lineTo(X+HW+1,Y+HH);ctx.lineTo(X,Y+2*HH+.5);ctx.lineTo(X-HW-1,Y+HH);ctx.closePath()}ctx.clip()}

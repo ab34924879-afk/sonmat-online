@@ -23,7 +23,7 @@ def cut(src, dst):
             if pk.getpixel((x, y)) == 255:
                 ImageDraw.floodfill(pk, (x, y), 100)
                 m = np.asarray(pk).copy(); reg = m == 100
-                m[reg] = 128 if reg.sum() > 2500 else 50
+                m[reg] = 128 if reg.sum() > 400 else 50
                 pk = Image.fromarray(m).copy()
     pocket = np.asarray(pk) == 128
     # grow pockets into their dark rim so no black halo stays round them

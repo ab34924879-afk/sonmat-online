@@ -1038,6 +1038,8 @@ function rimeOn(type,H){if(!FROSTT.has(type))return;const C=new Map();H.root.tra
     n.userData.mfxRime=glow||clear||ice||type==='iwraith'?0:(m.map&&TX0&&m.map===TX0.fur?.9:m.metalness>.4?.55:.7);C.set(m,n)}o.material=n})}
 window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
+    /* b382: models rebuilt from scratch (H.own) keep the shared material pass but skip the per-type touch-ups written for their old shapes */
+    if(H.own)type='~'+type;
     if(MODELS[type]&&(H.head||H.trunk||H.b)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
     TX0=TX;rimeOn(type,H);
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});

@@ -770,6 +770,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="guard/guards.js"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js"></script>
+<script src="world/firenest.js?v=384"></script>
 <script src="world/stairs.js?v=381"></script>
 <script src="world/daynight.js?v=339"></script>
 <script src="chat/filter.js"></script>
@@ -2011,12 +2012,6 @@ const chestM=(H,m,bw=1,y0=.34)=>{ell(H.torso,m,.215*bw,.19,.15*bw,0,y0,0)};
 const MDEF={
   slime:()=>blob({s:1,c:0x6ac060,core:0x2e7a2a,dress:H=>{for(let k=0;k<5;k++)ell(H.b,C(0x3a6a20,'fur'),.04,.015,.04,Math.cos(k*1.3)*.15,.36,Math.sin(k*1.3)*.12)}}),
   bslime:()=>blob({s:1.25,c:0x88c870,core:0x3a8a3a,dress:H=>{for(let k=0;k<4;k++){const x=Math.cos(k*1.6)*.17,z=Math.sin(k*1.6)*.14;for(let q=0;q<5;q++)ell(H.b,C(k%2?0xff8ac0:0xfff0a0),.025,.01,.04,x+Math.cos(q*1.26)*.03,.46,z+Math.sin(q*1.26)*.03).rotation.y=q*1.26;ell(H.b,C(0xffd23a),.015,.015,.015,x,.47,z)}}}),
-  lslime:()=>blob({s:1.25,c:0xc8401a,core:0xffe080,glow:0xb02808,dress:H=>{/* a molten slime wearing a cracked basalt crust: dark plates on top with glowing seams, drips and rising embers */
-    const cr=C(0x261612,'stone',{roughness:.9}),cr2=C(0x3a221a,'stone',{roughness:.85}),gl=GL(0xffb040,2.6);
-    const S=.375,top=r=>.21+S*1.18*Math.sqrt(Math.max(0,1-(r/S)**2));for(let k=0;k<11;k++){const a=k*2.399,r=k?(.08+((k*37)%14)/100):0,x=Math.cos(a)*r,z=Math.sin(a)*r*.9-.03,y=top(Math.hypot(x,z))-.005;const pl=rock(H.b,k%2?cr:cr2,.1-r*.15,.035,.09-r*.13,x,y,z,a);pl.rotation.x=z*2.4;pl.rotation.z=-x*2.4}
-    for(let k=0;k<7;k++){const a=k*.9+.3,x=Math.cos(a)*.12,z=Math.sin(a)*.1-.03;const sm=rbox(H.b,gl,.012,.01,.1,x,top(Math.hypot(x,z))+.012,z);sm.rotation.y=-a;sm.rotation.x=z*2.4;sm.rotation.z=-x*2.4}
-    for(let k=0;k<4;k++){const a=k*1.6+.5;ell(H.b,GL(0xff9030,2),.022,.04,.022,Math.cos(a)*.32,.06,Math.sin(a)*.28)}
-    for(let k=0;k<3;k++)ell(H.b,GL(0xffe080,3),.012,.012,.012,(k-1)*.07,.7+k%2*.06,-.04)}}),
   boar:()=>quad({s:1.15,m:C(0x6a4a30,'fur'),lm:C(0x4a3020,'fur'),hoof:C(0x1a120c),lh:.28,len:1.05,
     head:(p)=>{const m=C(0x5a3a26,'fur');ell(p,m,.15,.15,.2,0,0,.06);ell(p,C(0x8a5a4a),.08,.07,.07,0,-.03,.24);ell(p,C(0x2a1a14),.03,.03,.02,0,-.03,.3);for(const x of[-1,1]){const t=cone(p,C(0xf0e6cc,'bone'),.022,.13,x*.07,-.05,.24,6);t.rotation.x=-.6;t.rotation.z=x*.4;ell(p,GL(0xff6030,.8),.015,.015,.01,x*.08,.06,.18);const e=cone(p,m,.04,.09,x*.1,.12,.04,5);e.rotation.z=-x*.6}},
     dress:H=>{for(let k=0;k<14;k++){const c=cone(H.trunk,C(k%3?0x2a2016:0xc8b890),.022,.18,(k%3-1)*.05,.17,.3-k*.05,5);c.rotation.x=-.5;c.rotation.z=(k%3-1)*.4}},
@@ -2069,22 +2064,6 @@ const MDEF={
     for(let k=0;k<11;k++){const a=k*2.3,c=cone(H.head,GL(k%3==0?0xffd040:k%3==1?0xff7a18:0xff4a10,2),.035+k%3*.01,.16+k%4*.05,Math.cos(a)*.07,.22+k%3*.02,-.04+Math.sin(a)*.06,6);c.rotation.x=-.35+Math.sin(a)*.25;c.rotation.z=Math.cos(a)*.35}for(const x of[-1,1])ell(H.head,GL(0xff6010,2),.03,.03,.03,x*.06,.05,-.02)}}),
   wraith:()=>flo({atk:'claw',m:C(0x2a2838,'rag',{roughness:.9}),fy:.75,head:HEAD.hood(C(0x2a2838,'rag'),0x9ae0ff,{mask:C(0xd8d8e0,'bone')}),claws:C(0xc8d0e0,null,{emissive:0x3a5a8a,emissiveIntensity:.5})}),
   gwraith:()=>flo({atk:'claw',m:C(0x22344a,'rag',{roughness:.9,emissive:0x0a2040,emissiveIntensity:.6}),fy:.8,rr:1.3,head:HEAD.hood(C(0x22344a,'rag'),0x60f0ff,{mask:C(0xb8e8f0,'bone',{emissive:0x2a6a8a,emissiveIntensity:.6})}),claws:GL(0x80e0ff,1.2)}),
-  fspirit:()=>flo({fire:1,atk:'cast',fy:.8,head:(p)=>{/* flame head: hot white core, layered tongues of fire, a dark brow band with blazing eye slits */
-      ell(p,GL(0xff8a20,1.6),.11,.13,.1,0,.12,0);ell(p,GL(0xffe8a0,2.6),.06,.08,.06,0,.12,.03);ell(p,MM(0x2a0a04,null,{roughness:.6}),.1,.028,.05,0,.14,.07);
-      for(const x of[-1,1]){const e=ell(p,GL(0xffffff,4),.03,.008,.01,x*.04,.14,.115);e.rotation.z=x*.35}
-      for(let k=0;k<9;k++){const a=k*.7,r=.05+(k%3)*.025,c=cone(p,GL(k%3==0?0xffe070:k%3==1?0xff8a20:0xd83a10,2.2),.045-(k%3)*.008,.26+(k%4)*.06,Math.cos(a)*r,.3,Math.sin(a)*r-.04,6);c.rotation.x=-.35+Math.sin(a)*.25;c.rotation.z=Math.cos(a)*.35}},
-    dress:H=>{/* swirling outer flame sheath, a burning heart and orbiting cinder stones */
-      for(const j of[H.hips,H.torso])for(const c of j.children)if(c.isMesh)c.visible=false;
-      const R=GL(0xc8300c,1.7),O=GL(0xff7a1c,2),Y=GL(0xffd060,2.4),W=GL(0xfff2c8,3.2);
-      ell(H.torso,R,.15,.19,.12,0,.3,-.01);ell(H.torso,O,.12,.16,.1,0,.31,.02);ell(H.torso,Y,.075,.11,.07,0,.32,.05);ell(H.torso,W,.035,.05,.03,0,.33,.08);
-      for(const[k,m,r,h,x,z]of[[0,R,.15,.62,0,-.02],[1,O,.11,.52,.02,.02],[2,Y,.065,.42,.01,.05],[3,W,.03,.3,0,.07]]){const c=cone(H.hips,m,r,h,x+Math.sin(k)*.02,-.22-k*.01,z,9);c.rotation.x=Math.PI+.12;c.rotation.z=.1-k*.05}
-      for(let k=0;k<5;k++){const a=k*1.3,c=cone(H.hips,k%2?R:O,.04,.3,Math.cos(a)*.11,-.32,Math.sin(a)*.08,6);c.rotation.x=Math.PI+Math.sin(a)*.4;c.rotation.z=Math.cos(a)*.4}
-      for(let k=0;k<10;k++){const a=k*.63,c=cone(H.torso,GL(k%2?0xff6a18:0xffb040,2),.06,.32,Math.cos(a)*.13,.42,Math.sin(a)*.09,6);c.rotation.z=-Math.cos(a)*.5;c.rotation.x=Math.sin(a)*.4}
-      for(const j of[H.shL,H.shR,H.elL,H.elR])for(const c of j.children)if(c.isMesh)c.visible=false;
-      for(const j of[H.shL,H.shR]){const c=cone(j,GL(0xff8a28,2),.055,.34,0,-.15,0,7);c.rotation.x=Math.PI;cone(j,GL(0xffd070,2.4),.028,.3,0,-.14,.02,6).rotation.x=Math.PI}
-      for(const j of[H.elL,H.elR]){const c=cone(j,GL(0xff7020,2),.045,.32,0,-.15,0,7);c.rotation.x=Math.PI;cone(j,GL(0xffe080,2.6),.02,.26,0,-.13,.02,6).rotation.x=Math.PI}
-      for(let k=0;k<4;k++){const a=k*1.57+.8,x=Math.cos(a)*.36,z=Math.sin(a)*.26-.12;rock(H.torso,C(0x2a1610,'stone'),.035,.03,.035,x,.18+k%2*.2,z,a);ell(H.torso,GL(0xff7020,2.2),.012,.012,.012,x,.21+k%2*.2,z+.03)}
-      for(const h of[H.handL,H.handR])for(let f=0;f<3;f++){const c=cone(h,GL(0xffc040,2.4),.016,.12,(f-1)*.02,-.06,.01,5);c.rotation.x=Math.PI-.2}}}),
   dknight:()=>hum({sk:C(0x2a2430,null),bw:1.28,lr:1.15,head:HEAD.helm(MT2(0x2a2430),0xb060ff,{horns:MT2(0x1a1420),plume:C(0x4a1060,'cloth')}),atk:'chop',two:1,am:MT2(0x2a2430),lm:MT2(0x2a2430),fm:MT2(0x1a1420),dress:H=>{chestM(H,MT2(0x302838),1.3);pads(H,MT2(0x2a2430),1.8);
     for(let k=0;k<3;k++){const o=tube(H.hips,MT2(0x2a2430),.17+k*.012,.18+k*.012,.07,0,-.02-k*.06,0,18,true);o.scale.z=.82;o.material.side=TH.DoubleSide}const cp=rbox(H.torso,C(0x3a1050,'cloth'),.38,.9,.02,0,.08,-.18);cp.rotation.x=.12;
     H.wpn=sword(H.handR,1.0,.06,MT2(0x4a3a5a,{emissive:0x5a20a0,emissiveIntensity:.8}),MT2(0x1a1420))}}),
@@ -2320,14 +2299,100 @@ Object.assign(MDEF,{
     dress:H=>{H.body.scale.setScalar(1.12);WWLIMB(H,C(0x9a9aa6,'fur'),C(0xd8d8e2,'fur'),MM(0xf4f0e6,'bone'),C(0xe8e8f0,'fur'));MANE(H.torso,C(0xe8e8f2,'fur'),10,.58,.02,.36,.24,-1.9);FURRUFF(H.torso,C(0xe4e4ee,'fur'),14,.24,.52,.02,.26);FURRUFF(H.torso,C(0xb8b8c4,'fur'),10,.22,.4,-.13,.22);for(const s of[H.shL,H.shR])FURRUFF(s,C(0xd0d0da,'fur'),7,.08,.03,0,.15);
       const bn=MM(0xf0e8d4,'bone');torus(H.torso,C(0x3a2a1a,'leather'),.17,.012,0,.47,.04).rotation.x=Math.PI/2-.35;for(let k=0;k<7;k++){const a=(k/6-.5)*2.2,c=cone(H.torso,bn,.016,.07,Math.sin(a)*.16,.43-Math.abs(Math.sin(a))*.03,.13+Math.cos(a)*.03,5);c.rotation.x=Math.PI}
       for(let k=0;k<3;k++)rbox(H.torso,GL(0x60c8ff,1.6),.008,.1,.008,-.06+k*.05,.3,.15).rotation.z=.5;ell(H.torso,GL(0x80d8ff,2.4),.03,.03,.02,0,.36,.16);
-      rbox(H.hips,C(0x1e1a2a,'leather'),.3,.035,.2,0,.02,0)}}),
-  fhound:()=>quad({s:1.2,m:C(0x2a1a16,'stone',{roughness:.5}),lm:C(0x1a1210,'stone'),hoof:GL(0xff6010,1.4),lh:.34,len:1.1,head:WOLFH(0x2a1a16,{eye:0xffe040,horns:C(0x0e0a08)}),
-    dress:H=>{for(let k=0;k<10;k++){const c=cone(H.trunk,GL(k%2?0xff6a10:0xffb040,2),.035,.24+k%3*.06,(k%2?.05:-.05),.17,.32-k*.065,6);c.rotation.x=-.55}for(let k=0;k<8;k++)rbox(H.trunk,GL(0xff7020,2.2),.01,.08,.01,(k%2?.17:-.17),-.02,.25-k*.07).rotation.z=Math.sin(k*2)*.9},
-    tail:(p)=>{for(let k=0;k<3;k++){const c=cone(p,GL(k?0xff8a20:0xffd060,2),.05-k*.012,.24,0,0,-.1-k*.08,6);c.rotation.x=-1.9}}}),
-  fimp:()=>hum({sk:C(0xb0301c,'hide',{roughness:.55}),bw:.9,leg:.75,arm:1.05,hunch:.15,hs:1.25,tail:1,tm:C(0x8a2414,'hide'),atk:'cast',claws:C(0x1a0a06),
-    head:(p,H)=>{const s=C(0xb0301c,'hide');ell(p,s,.115,.11,.115,0,.12,0);ell(p,s,.08,.05,.09,0,.05,.04);for(const x of[-1,1]){ell(p,GL(0xffe040,2.2),.02,.014,.01,x*.045,.13,.1);const h=cone(p,C(0x1a0a06,null,{roughness:.35}),.03,.18,x*.08,.25,-.02,6);h.rotation.z=-x*.5;h.rotation.x=-.3;const e=cone(p,s,.03,.12,x*.12,.13,-.01,5);e.rotation.z=-x*1.3}
-      for(let t=0;t<2;t++)cone(p,MM(0xf0e8d0),.008,.03,(t?1:-1)*.025,.02,.11,4).rotation.x=Math.PI;for(let k=0;k<4;k++){const c=cone(p,GL(k%2?0xff7020:0xffc040,2),.03,.14,(k-1.5)*.04,.24,-.06,5);c.rotation.x=-.5}},
-    dress:H=>{wings(H,H.torso,C(0x5a1a10,'hide',{roughness:.6,side:TH.DoubleSide}),.5,.42,-.1,C(0x2a0a06));loin(H,0x2a1410,'leather');H.orb=ell(H.handR,GL(0xff8020,2.2),.055,.055,.055,0,-.08,.04)}})});
+      rbox(H.hips,C(0x1e1a2a,'leather'),.3,.035,.2,0,.02,0)}}),});
+/* b382 화염의 섬 몬스터 다듬기: every fire-island monster is rebuilt or re-dressed with more natural, believable detail.
+   Each level up the island looks clearly different: 용암 사냥개 (basalt-plated hound with a molten maw), 화염 임프 (horned imp with charred claws and a fire in its hand),
+   용암 슬라임 (a molten mass under cracked crust), 화염 도롱뇽 (spotted fire salamander with a glowing back sail), 불꽃 정령 (a basalt heart wrapped in flame),
+   흑요석 골렘 (glassy black stone with a magma core), 화산의 군주 (winged, horned volcano lord). Shapes and names are our own. */
+const FHG=(R,r0,sx,up)=>geo('fhorn'+R+'|'+r0+'|'+sx+'|'+up,()=>{/* a tapering horn: a tube along a curl (up, back and out), narrowed ring by ring to a point */
+  const pts=[];for(let k=0;k<=6;k++){const t=k/6*2.4;pts.push(new TH.Vector3(sx*R*.45*Math.sin(t*.8),R*Math.sin(t)*up,-R*(1-Math.cos(t))))}
+  const cv=new TH.CatmullRomCurve3(pts),q=new TH.TubeGeometry(cv,18,r0,8,false),P=q.attributes.position;
+  for(let i=0;i<=18;i++){const c=cv.getPointAt(i/18),f=1-i/18*.93;for(let j=0;j<=8;j++){const v=i*9+j;P.setXYZ(v,c.x+(P.getX(v)-c.x)*f,c.y+(P.getY(v)-c.y)*f,c.z+(P.getZ(v)-c.z)*f)}}q.computeVertexNormals();return q});
+const FHORN=(p,m,x,y,z,s,R,n,r0,up=1)=>{ell(p,m,r0*1.05,r0*.9,r0*1.05,x,y,z);return mesh(FHG(R,r0,s,up),m,p,x,y,z)};
+const OWN=H=>(H.own=1,H);
+/* a tongue of flame: a lathe teardrop, fat low and drawn out to a flickering point */
+const FLG=()=>geo('flame382',()=>{const pts=[];for(let k=0;k<=14;k++){const t=k/14,r=Math.sin(Math.PI*Math.pow(t,.55))*Math.pow(1-t,.35)*.5;pts.push(new TH.Vector2(Math.max(.002,r),t))}return new TH.LatheGeometry(pts,10)});
+const FLM=(p,m,x,y,z,w,h,rx=0,rz=0)=>{const f=mesh(FLG(),m,p,x,y,z);f.scale.set(w,h,w);f.rotation.x=rx;f.rotation.z=rz;return f};
+const FLC=(c,i,o=.88)=>MM(DK(c,.5),null,{emissive:c,emissiveIntensity:i*.5,roughness:.3,transparent:true,opacity:o,depthWrite:false});
+Object.assign(MDEF,{
+  fhound:()=>OWN(quad({s:1.2,bw:.72,bh:.8,lw:.78,len:1.12,lh:.5,m:C(0x2a1c18,'hide',{roughness:.6}),lm:C(0x1e1412,'hide',{roughness:.6}),hoof:C(0x0e0806,null,{roughness:.4}),
+    head:(p)=>{/* long wolfish skull under a basalt brow, the jaw hanging open on a molten maw, horns swept back */
+      const m=C(0x2a1c18,'hide',{roughness:.6}),d=C(0x161010,'stone',{roughness:.5}),gl=GL(0xff6a18,2.4),gy=GL(0xffc860,2.8),tooth=MM(0xe6dccb,'bone',{roughness:.4});
+      p.scale.setScalar(1.18);ell(p,m,.115,.105,.135,0,.02,0);ell(p,m,.05,.048,.155,0,-.005,.18);ell(p,m,.07,.05,.06,0,.03,.1);const br=ell(p,d,.11,.04,.1,0,.085,.05);br.rotation.x=-.2;
+      const jw=piv(p,0,-.045,.06);jw.rotation.x=.2;ell(jw,m,.042,.022,.12,0,-.01,.09);ell(p,gl,.032,.018,.09,0,-.047,.14);ell(p,gy,.016,.008,.05,0,-.047,.15);
+      for(const x of[-1,1]){for(let k=0;k<4;k++){const t=cone(p,tooth,.008,.04,x*(.036-k*.003),-.03,.13+k*.035,4);t.rotation.x=Math.PI}for(let k=0;k<3;k++)cone(jw,tooth,.007,.035,x*(.03-k*.003),.015,.08+k*.04,4);
+        ell(p,MM(0x100606),.026,.017,.012,x*.056,.05,.115);ell(p,GL(0xffd040,3),.02,.011,.01,x*.057,.051,.122);
+        FHORN(p,d,x*.07,.1,-.02,x,.13,4,.026,.6);const e=cone(p,m,.03,.09,x*.085,.11,.03,5);e.rotation.z=-x*.55;e.rotation.x=-.5}
+      ell(p,MM(0x0a0606,null,{roughness:.3}),.022,.016,.015,0,0,.32)},
+    dress:H=>{const d=C(0x1a1212,'stone',{roughness:.55}),gl=GL(0xff5a10,2.2);
+      for(let k=0;k<7;k++){const z=.34-k*.1,pl=rock(H.trunk,d,.09-Math.abs(k-3)*.008,.05,.065,0,.15-Math.abs(k-3)*.01,z,k);pl.rotation.x=-.2;if(k<6)rbox(H.trunk,gl,.1,.008,.012,0,.135,z-.05)}
+      for(const x of[-1,1]){rock(H.trunk,d,.075,.07,.09,x*.12,.06,.24,x);rock(H.trunk,d,.07,.06,.08,x*.12,.05,-.26,x+1);
+        for(let k=0;k<3;k++){const c=rbox(H.trunk,gl,.006,.09,.012,x*.157,-.02,.12-k*.09);c.rotation.z=x*.3;c.rotation.x=.35}}
+      for(let k=0;k<6;k++){const c=cone(H.trunk,GL(k%2?0xff6a10:0xffa030,2),.03,.12+k%3*.03,(k%2?.03:-.03),.18,.42-k*.04,6);c.rotation.x=-.9}
+      for(const L of H.legs)rbox(L.kn,gl,.05,.006,.035,0,-H.o.lh*.47,.035)},
+    tail:p=>{const m=C(0x2a1c18,'hide');p.rotation.x=-.5;let q=p;for(let k=0;k<4;k++){ell(q,m,.035-k*.006,.035-k*.006,.06,0,0,-.04);const n=piv(q,0,0,-.08);n.rotation.x=-.22;q=n}
+      cone(q,GL(0xff8a20,2.2),.035,.16,0,0,-.07,6).rotation.x=-1.75;cone(q,GL(0xffd060,2.6),.018,.11,0,0,-.07,6).rotation.x=-1.75}})),
+  fimp:()=>OWN(hum({sk:C(0x6e2216,'hide',{roughness:.6}),am:C(0x3a120c,'hide',{roughness:.55}),lm:C(0x3a120c,'hide',{roughness:.55}),hm:C(0x1a0c08,'hide',{roughness:.5}),fm:C(0x1a0c08,'hide',{roughness:.5}),
+    bw:.86,leg:.72,arm:1.12,hunch:.32,hs:1.38,belly:1.1,tail:1,tm:C(0x4a160e,'hide'),atk:'cast',claws:C(0x120806,null,{roughness:.3}),
+    head:(p)=>{/* big-eared horned head: heavy brow, burning eyes, a wide toothy grin */
+      const s=C(0x6e2216,'hide',{roughness:.6}),hn=C(0x1c120e,null,{roughness:.4}),tooth=MM(0xece2c8,'bone');
+      ell(p,s,.11,.105,.11,0,.12,0);ell(p,s,.085,.05,.085,0,.05,.045);ell(p,C(0x4e160e,'hide',{roughness:.6}),.105,.03,.05,0,.155,.078);ell(p,s,.03,.025,.03,0,.1,.115);
+      ell(p,MM(0x120404),.06,.012,.02,0,.045,.11);for(let k=0;k<6;k++){const t=cone(p,tooth,.007,.025,(k-2.5)*.018,.05,.112,4);t.rotation.x=Math.PI}
+      for(const x of[-1,1]){ell(p,MM(0x140606),.026,.02,.012,x*.045,.125,.096);ell(p,GL(0xffd040,3),.018,.011,.01,x*.046,.127,.105);
+        FHORN(p,hn,x*.06,.19,0,x,.1,4,.026);const e=cone(p,s,.032,.15,x*.13,.12,-.01,5);e.rotation.z=-x*1.25;e.rotation.x=-.25}},
+    dress:H=>{wings(H,H.torso,C(0x3a120c,'hide',{roughness:.7,side:TH.DoubleSide}),.6,.44,-.11,C(0x1a0806));loin(H,0x2a160e,'leather');
+      const gl=GL(0xff6a18,2.2);for(let k=0;k<5;k++){const c=rbox(H.torso,gl,.008,.06+k%2*.03,.008,(k-2)*.035,.15+(k%2)*.05,.118);c.rotation.z=(k-2)*.4}
+      for(let k=0;k<5;k++){const c=cone(H.torso,C(0x1a0c08,null,{roughness:.4}),.018,.06,0,.5-k*.08,-.13,5);c.rotation.x=-1.2}
+      H.orb=ell(H.handR,GL(0xff9030,2.6),.05,.05,.05,0,-.09,.05);ell(H.handR,GL(0xfff0b0,3.2),.025,.025,.025,0,-.09,.06);
+      for(let k=0;k<5;k++){const a=k*1.26;cone(H.handR,GL(k%2?0xff7020:0xffc040,2.2),.02,.1,Math.cos(a)*.025,-.04,.05+Math.sin(a)*.025,5)}}})),
+  lslime:()=>OWN(blob({s:1.25,c:0x9a2a0c,core:0xffd070,glow:0xb83008,dress:H=>{/* a molten mass under a cracked basalt shell: plates all over, bright seams between, drips at the foot, slit eyes */
+      for(const c of[...H.b.children])if(c.isMesh&&c.scale.x<.05)c.visible=false;else if(c.isMesh&&c.scale.x>.3)c.material=MM(0x5a1406,null,{roughness:.6,emissive:0xff4a10,emissiveIntensity:1.1});
+      const S=.375,cr=C(0x221412,'stone',{roughness:.9}),cr2=C(0x342018,'stone',{roughness:.85}),up=new TH.Vector3(0,1,0);
+      const at=(a,e)=>{const r=S*Math.sqrt(1-e*e),y=.2125+e*S*1.18*(1+.18*e),x=Math.cos(a)*r,z=Math.sin(a)*r*.93;const n=new TH.Vector3(x/S,(y-.2125)/(S*1.4),z/S).normalize();return[x,y,z,n]};
+      for(const[e,n,sz]of[[.1,12,.115],[.38,11,.11],[.62,9,.1],[.82,6,.09],[.96,3,.075]])for(let k=0;k<n;k++){const a=k/n*6.283+e*2.1,[x,y,z,nn]=at(a,Math.min(.985,e));
+        const pl=rock(H.b,(k+n)%2?cr:cr2,sz*(.9+((k*37)%10)/30),.028,sz*(.8+((k*17)%10)/40),x,y,z,0);pl.quaternion.setFromUnitVectors(up,nn);pl.rotateY(k*1.7)}
+      for(let k=0;k<10;k++){const a=k*.63+.2;ell(H.b,GL(k%2?0xff5a14:0xff8a28,1.8),.03+(k%3)*.008,.018,.03,Math.cos(a)*.33,.03,Math.sin(a)*.31)}
+      for(const x of[-1,1]){const e=ell(H.b,GL(0xfff0a0,3.4),.035,.008,.01,x*.09,.42,.3);e.rotation.z=x*.25;ell(H.b,MM(0x120806,null,{roughness:.5}),.05,.016,.02,x*.09,.435,.292).rotation.z=x*.25}
+      for(let k=0;k<4;k++)ell(H.b,GL(0xffe080,3),.012,.012,.012,(k-1.5)*.06,.72+k%2*.05,-.05+k*.02)}})),
+  fspirit:()=>OWN(flo({fire:1,atk:'cast',fy:.82,head:(p)=>{/* an obsidian mask with blazing eye slits, a crown of flame streaming back */
+      const ob=MM(0x141014,'stone',{roughness:.25,metalness:.25,envMapIntensity:1.2});
+      ell(p,GL(0xff8a20,1.8),.1,.12,.09,0,.12,-.01);rock(p,ob,.085,.1,.06,0,.12,.05,0);ell(p,ob,.07,.03,.05,0,.06,.07);
+      for(const x of[-1,1]){const e=ell(p,GL(0xfff6d0,4),.026,.007,.01,x*.035,.13,.105);e.rotation.z=x*.3}
+      for(let k=0;k<7;k++){const a=(k-3)*.32;FLM(p,FLC(k%2?0xff5a14:k%3?0xffb040:0xff8a20,k%2?1.3:1.7),Math.sin(a)*.08,.17,-.04-Math.cos(a)*.02,.16-Math.abs(k-3)*.015,.34-Math.abs(k-3)*.04,-.6,-a*.6)}},
+    dress:H=>{/* the body: a basalt shell around a white-hot heart, open at the seams; fists of stone wrapped in fire; cinders circling */
+      const ob=MM(0x1c1418,'stone',{roughness:.45,metalness:.15}),ob2=MM(0x2a1e1e,'stone',{roughness:.7});
+      for(const c of H.hips.children)if(c.isMesh)c.visible=false;for(const c of H.torso.children)if(c.isMesh&&c.material&&c.material.emissive)c.material=GL(0xff6a18,1.5);
+      /* the lower body: tongues of flame streaming down and trailing back, red outside, gold within */
+      for(let k=0;k<8;k++){const a=k/8*6.283,r=.08+(k%2)*.03;FLM(H.hips,FLC(k%2?0xff4010:0xff6a18,1.2,.82),Math.cos(a)*r,.08,Math.sin(a)*r*.8-.02,.2+(k%3)*.03,.55+(k%3)*.12,Math.PI+.25+Math.sin(a)*.15,Math.cos(a)*.25)}
+      for(let k=0;k<4;k++){const a=k/4*6.283+.4;FLM(H.hips,FLC(0xffb040,1.8,.9),Math.cos(a)*.05,.06,Math.sin(a)*.04,.13,.38+(k%2)*.08,Math.PI+.2,Math.cos(a)*.15)}
+      ell(H.hips,FLC(0xff7a1c,1.4,.85),.14,.12,.12,0,.05,0);
+      ell(H.torso,GL(0xffd890,3),.06,.08,.05,0,.32,.06);
+      for(let k=0;k<5;k++){const a=k/5*6.283+.6,pl=rock(H.torso,k%2?ob:ob2,.11,.14,.06,Math.sin(a)*.12,.3+(k%2)*.03,Math.cos(a)*.09,a);pl.rotation.y=a}
+      rock(H.torso,ob,.15,.06,.11,0,.47,0,.4);
+      for(const j of[H.shL,H.shR,H.elL,H.elR])for(const c of j.children)if(c.isMesh)c.visible=false;
+      for(const j of[H.shL,H.shR]){rock(j,ob,.07,.06,.07,0,.02,0,1);FLM(j,FLC(0xff6a18,1.4),0,-.02,0,.12,.32,Math.PI)}
+      for(const j of[H.elL,H.elR]){rock(j,ob2,.05,.07,.05,0,-.08,0,.6);FLM(j,FLC(0xffa038,1.6),0,-.04,.02,.09,.24,Math.PI)}
+      for(const h of[H.handL,H.handR]){rock(h,ob,.06,.06,.06,0,-.02,0,.3);for(let k=0;k<3;k++)FLM(h,FLC(k%2?0xff6a18:0xffc050,1.6),(k-1)*.03,.0,0,.06,.16,0,(k-1)*.3)}
+      for(let k=0;k<3;k++){const a=k/3*6.283+.5,c=rock(H.torso,ob,.035,.035,.035,Math.cos(a)*.3,.22+Math.sin(k*2)*.1,Math.sin(a)*.3,k);ell(c,GL(0xff6a18,2.2),.7,.7,.7,0,0,0).scale.setScalar(.75)}}})),
+});
+{/* 화염 도롱뇽: fire-salamander spots, a glowing sail along the back, a finned tail */
+  const b0=MDEF.salam;MDEF.salam=()=>{const H=b0(),sp=GL(0xffb020,1.8),sail=MM(0x6a160a,null,{emissive:0xff4010,emissiveIntensity:.55,roughness:.55,side:TH.DoubleSide,transparent:true,opacity:.92}),sb=C(0x1a0a08,null,{roughness:.45});
+    const sh=new TH.Shape();sh.moveTo(-.42,0);for(let k=0;k<=12;k++){const t=k/12,z=-.42+t*.82,h=(.05+.12*Math.sin(t*Math.PI))*(1-.25*Math.abs(Math.sin(t*19)));sh.lineTo(z,h)}sh.lineTo(.4,0);sh.lineTo(-.42,0);
+    const sm=mesh(geo('salsail',()=>new TH.ShapeGeometry(sh,4)),sail,H.trunk,0,.12,0);sm.rotation.y=Math.PI/2;sm.rotation.z=0;
+    for(let k=0;k<12;k++){const t=k/11,z=.4-t*.82;const c=cone(H.trunk,sb,.008,.06+.12*Math.sin(t*Math.PI),0,.12+(.03+.06*Math.sin(t*Math.PI)),z,4);c.rotation.x=-.05}
+    for(let k=0;k<10;k++){const x=(k%2?1:-1)*(.12+(k%3)*.02),z=.36-k*.08;const s=ell(H.trunk,sp,.03+(k%3)*.008,.01,.035,x,.06+(k%3)*.012,z);s.rotation.z=x>0?-.5:.5}
+    if(H.tail){const f=mesh(geo('salfin',()=>{const q=new TH.Shape();q.moveTo(0,0);q.quadraticCurveTo(-.2,.1,-.42,.02);q.lineTo(-.42,-.01);q.quadraticCurveTo(-.2,-.04,0,0);return new TH.ShapeGeometry(q,4)}),sail,H.tail,0,.02,-.05);f.rotation.y=Math.PI/2}
+    return H}}
+{/* 흑요석 골렘: the old violet seams become magma, black glass shards break through the shoulders and back */
+  const b0=MDEF.ogolem,hot=GL(0xff5a14,2.4),core=GL(0xffa040,3.2),glass=MM(0x0c0a10,null,{roughness:.06,metalness:.55,envMapIntensity:1.8});
+  MDEF.ogolem=()=>{const H=b0();H.root.traverse(o=>{if(!o.isMesh||!o.material||!o.material.emissive)return;const e=o.material.emissive;if(e.b>e.r*.8&&(e.r+e.g+e.b)>.2)o.material=o.scale.x>.05?core:hot});
+    for(const[p,n,y]of[[H.shL,3,.24],[H.shR,3,.24],[H.torso,5,.5]])for(let k=0;k<n;k++){const c=mesh(OCT(),glass,p,(k-(n-1)/2)*.06,y,p===H.torso?-.14:-.02);c.scale.set(.03,.12+(k%2)*.07,.03);c.rotation.z=(k-(n-1)/2)*.35;c.rotation.x=p===H.torso?-.55:-.1}
+    for(const j of[H.thL,H.thR,H.elL,H.elR])rbox(j,hot,.01,.12,.01,.02,-.12,.09).rotation.z=.4;return H}}
+{/* 화산의 군주: great scorched wings veined with fire, long horns curling back over the cinder crown, a burning heart in the breastplate */
+  const b0=MDEF.flord;MDEF.flord=()=>{const H=b0(),hn=MM(0x0e0a0c,null,{roughness:.3,metalness:.3});
+    wings(H,H.torso,MM(0x2a0a06,'hide',{roughness:.7,side:TH.DoubleSide,emissive:0x4a0c02,emissiveIntensity:.5}),.95,.5,-.14,GL(0xff5a14,1.4));
+    for(const x of[-1,1])FHORN(H.head,hn,x*.09,.2,.02,x,.2,6,.04);
+    ell(H.torso,GL(0xffb040,3.2),.05,.05,.03,0,.36,.17);torus(H.torso,MM(0x1c1416,'stone',{roughness:.5}),.06,.018,0,.36,.165);return H}}
 for(const[k,k2]of[['zombie','zombie2'],['skull','skull2'],['skel','skel2'],['wraith','wraith2'],['ghoul','ghoul2'],['banshee','banshee2'],['dknight','dknight2'],['dknight','dlord']])MDEF[k2]=MDEF[k];if(MDEF.cgolem)MDEF.sboss=MDEF.cgolem;
 
 /* 서리 왕국: the same bodies as their mainland kin, re-dressed in frost. Every surface is pulled toward pale ice blues while keeping its own light and dark;
@@ -7574,6 +7639,46 @@ const IVC={x:IPE.x-.6,y:IPE.y-6.4},IVR=5.6;
   const put=(dx,dy,o)=>{const q=id(Math.floor(IVC.x+dx),Math.floor(IVC.y+dy));if(ISL[q]&&!PIERM[q]&&O[q]!=28)O[q]=o};
   put(0,0,11);put(-3,-1.6,15);put(2.6,-2.8,16);put(-3.4,1.4,12);put(-2.4,2.6,17);put(3.4,1.2,12);put(1.4,-3.8,17);
   for(const g of gate)put(Math.cos(g+.42)*(IVR-.7),Math.sin(g+.42)*(IVR-.7),4)}
+/* b382 화염의 섬 다듬기: the island now reads as a living volcanic nest instead of a flat brown field.
+   Old one-tile lava specks go; two lava streams run from the mountain foot down to the west and east shores (a crusted crossing every few steps),
+   lava lakes sit in the open fields, and the north-east headland becomes 잿날개 둥지: clutches of ember eggs among the bones of a fallen fire drake.
+   New props: 44 fallen-drake bones, 45 ember-egg clutch, 46 smoking fissure, 47 basalt columns (drawn by world/firenest.js).
+   Everything keeps clear of the road, the village, the pier and the mountain rings, so the paths stay wide */
+const FNEST={x:212*WSC,y:40*WSC};
+{const inI=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&ISL[id(i,j)]==1&&!PIERM[id(i,j)];
+  const clearOf=(x,y)=>Math.hypot(x-IVC.x,y-IVC.y)>IVR+6&&Math.hypot(x-IPE.x,y-IPE.y)>10&&dTR(x,y)>3.4;
+  for(let q=0;q<N*N;q++)if(ISL[q]==1&&T[q]==LAVA&&!MLP.has(q))T[q]=ASH;
+  const lav=new Set(),near=new Set();
+  const paint=(x,y,w)=>{for(let j=Math.floor(y-w-2);j<=y+w+2;j++)for(let i=Math.floor(x-w-2);i<=x+w+2;i++){if(!inI(i,j))continue;const d=Math.hypot(i+.5-x,j+.5-y),q=id(i,j);if(d<w)lav.add(q);else if(d<w+1.6)near.add(q)}};
+  /* streams: a noise-bent line through the control points, a little wider in the middle; every 11 steps a 3.5-step crust crossing */
+  const stream=(pts,w0)=>{let s=0;for(let k=0;k<pts.length-1;k++){const[ax,ay]=pts[k],[bx,by]=pts[k+1],L=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/L,ny=(bx-ax)/L;
+      for(let t=0;t<L;t+=.3,s+=.3){const u=t/L,b=(noise(s/5,k*7+3,521)-.5)*3.2,x=ax+(bx-ax)*u+nx*b,y=ay+(by-ay)*u+ny*b,w=w0*(.8+.45*noise(s/3.5,9,523));
+        if(!clearOf(x,y))continue;if((s%11)>7.5)continue;paint(x,y,w)}}};
+  stream([[590,223],[586,231],[579,238],[573,245],[565,251]],1.25);
+  stream([[635,221],[641,229],[647,236],[653,243],[662,249]],1.25);
+  /* lakes: ragged round pools */
+  /* lakes: a kidney of three overlapping lobes along a slanted axis, so no pool reads as a tile-shaped diamond */
+  const lake=(cx,cy,r)=>{const ax=hash(cx|0,cy|0)*6.283,ex=Math.cos(ax),ey=Math.sin(ax),L=[[0,0,r*.82],[r*.95,(hash(cy|0,cx|0)-.5)*r*.9,r*.58],[-r*.9,(hash(cx+3|0,cy|0)-.5)*r*.9,r*.5]].map(([u,v,rr])=>[cx+ex*u-ey*v,cy+ey*u+ex*v,rr]);
+    for(let j=Math.floor(cy-2*r-3);j<=cy+2*r+3;j++)for(let i=Math.floor(cx-2*r-3);i<=cx+2*r+3;i++){if(!inI(i,j)||!clearOf(i+.5,j+.5))continue;const q=id(i,j);let d=99;
+      for(const[lx,ly,rr]of L){const a=Math.atan2(j+.5-ly,i+.5-lx),k=rr*(1+(noise(Math.cos(a)*1.7+lx,Math.sin(a)*1.7+ly,527)-.5)*.55);d=Math.min(d,Math.hypot(i+.5-lx,j+.5-ly)-k)}
+      if(d<0)lav.add(q);else if(d<1.6)near.add(q)}};
+  lake(587,254,2.7);lake(631,247,2.9);lake(578,214,1.8);lake(652,207,2);
+  lake(FNEST.x-9,FNEST.y+6,2.2);lake(FNEST.x+8,FNEST.y-4,1.9);lake(FNEST.x+2,FNEST.y+16,2.4);lake(FNEST.x-4,FNEST.y-14,1.7);
+  for(const q of near)if(!lav.has(q)){if(T[q]==LAVA)continue;T[q]=noise((q%N)/2.2,((q/N)|0)/2.2,531)<.5?RUIN:ASH;O[q]=0}
+  {/* a pool cut down to a speck by the clear zones is dropped */const seen=new Set();for(const q0 of lav){if(seen.has(q0))continue;const comp=[q0],st=[q0];seen.add(q0);while(st.length){const q=st.pop();for(const d of[1,-1,N,-N]){const n=q+d;if(lav.has(n)&&!seen.has(n)){seen.add(n);st.push(n);comp.push(n)}}}if(comp.length<5)for(const q of comp)lav.delete(q)}}
+  for(const q of lav){T[q]=LAVA;O[q]=0}
+  /* props: one try per 6x6 cell, jittered; never on the road, the rings or by the lava */
+  const ringNear=(x,y)=>{const d=dMC(x,y);return d<MRB[0]+2.6&&MRB.some(R=>Math.abs(d-R)<2.4)||d<MCR+3};
+  const okAt=(i,j,r)=>{if(!clearOf(i+.5,j+.5)||ringNear(i+.5,j+.5))return false;for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){if(!inI(i+a,j+b))return false;const q=id(i+a,j+b);if(T[q]==LAVA||O[q]==34||O[q]==30||O[q]==28||O[q]==8||O[q]>=44)return false}return true};
+  const CS=6;for(let cj=0;cj<N;cj+=CS)for(let ci=0;ci<N;ci+=CS){const i=ci+(hash(ci+3,cj+7)*CS|0),j=cj+(hash(ci+11,cj+5)*CS|0);if(!inI(i,j))continue;
+    const h=hash(ci*3+1,cj*5+2),dn=Math.hypot(i+.5-FNEST.x,j+.5-FNEST.y),nest=NEH(i+.5,j+.5)||dn<20;
+    if(h>(nest?.72:.42))continue;
+    const r2=hash(ci+29,cj+31);let o;
+    if(nest)o=r2<.42?45:r2<.72?44:r2<.86?46:47;else o=r2<.24?44:r2<.52?46:r2<.8?47:45;
+    if(o==45&&!nest&&dMC(i,j)<MRB[0])o=46;
+    if(!okAt(i,j,o==44||o==45?2:1))continue;O[id(i,j)]=o;if(o!=46)T[id(i,j)]=noise(i/3,j/3,541)<.5?RUIN:ASH}
+  /* the heart of the nest: the drake's skull and the great clutch beside it */
+  for(const[dx,dy,o]of[[0,0,45],[-4,-3,44],[5,3,44],[3,-6,45],[-6,4,46]]){const i=Math.floor(FNEST.x+dx),j=Math.floor(FNEST.y+dy);if(inI(i,j)){for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(inI(i+a,j+b)&&T[id(i+a,j+b)]==LAVA)T[id(i+a,j+b)]=ASH;O[id(i,j)]=o}}}
 /* ---------- 서리 왕국: an island of snow and ice in the north of the Ashen Sea, reached only by airship.
    South: 서리성 마을 (palisaded, safe) round the airship pad; middle: 얼어붙은 숲 and 빙결 호수 (a frozen lake you can walk on);
    north: the ice throne ringed by crystal spires, where 서리 여왕 waits. 35 snowy pine, 36 ice crystals, 37 snowy rock, 38 airship mast, 39 ice throne ---------- */
@@ -7882,12 +7987,12 @@ const PLK=[],PLKM=new Uint8Array(N*N);for(const[i,j,ax]of PIER)PLK.push([i,j,0,a
 const LAVAL=[];for(let q=0;q<N*N;q++)if(T[q]==LAVA)LAVAL.push(q);
 for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(a,b)]!=STONE)T[id(a,b)]=DIRT}
 /* b316: the old per-tile colour strings (TC) were never read; building them for the larger map only cost time, so they are gone */
-const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];SOL[43]=1;
+const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];SOL[44]=SOL[45]=SOL[46]=SOL[47]=1;SOL[43]=1;
 function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
 const town=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 function free(x,y,r,mob){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 function move(e,dx,dy,r,mob){if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy}
-function zoneOf(x,y){if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
+function zoneOf(x,y){if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
 /* ---------- NPCs & shops ---------- */
 const NPCS=[{kind:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'무기·방어구 상점'},{kind:'potion',x:C-1.5,y:C-5.5,name:'약초상 미렐',title:'물약 상점'},{kind:'skill',x:C+4.5,y:C-3.2,name:'현자 오르웬',title:'스킬 상인'},{kind:'acc',x:C-4.6,y:C+4.2,name:'세공사 리엘',title:'장신구 상점'},{kind:'store',x:C+2.3,y:C+4.6,name:'창고지기 보담',title:'창고'}];
@@ -12028,8 +12133,12 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   const FXN=window.FIELDFX&&GTX.grass?FIELDFX.naturalTypes({GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}):null;
   /* b382 서리 왕국: bare rock and the town's paving are natural ground for FIELDFX (blended into the snow, no stepped tile edges) */
   const FNX=FXN&&!DLAY?(q=>{if(ISL[q]!=2||T[q]!=STONE)return -1;const i=q%N,j=(q/N)|0;return Math.hypot(i+.5-IKV.x,j+.5-IKV.y)<IKVR+1.8||Math.hypot(i+.5-IKP.x,j+.5-IKP.y)<3.2?15:14}):null;
+  /* b382 화염의 섬 ground: basalt, scorched red earth, ash and a cinder road, blended like the other natural grounds (the village keeps its paving) */
+  const islCls=q=>{if(ISL[q]!=1||PIERM[q])return -1;const t=T[q];if(t==WATER||t==CAVE)return -1;const i=q%N,j=(q/N)|0;
+    if(t==STONE&&Math.hypot(i+.5-IVC.x,j+.5-IVC.y)<IVR+.5)return -1;if(t==LAVA)return 16;if(dTR(i+.5,j+.5)<1.7)return 18;
+    const lv=mLv(i+.5,j+.5),n=noise(i/7,j/7,551)*.7+noise(i/2.5,j/2.5,553)*.3;if(lv>=3)return n<.5?18:16;if(lv==2)return n<.45?16:n<.7?18:6;return n<.38?16:n>.62?17:6};
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,2);
-    const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
+    const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0||ISL[q]==1&&islCls(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
     g.save();dia(X,Y,.6);
     if(!D&&(t==WATER||PIERM[q])&&(()=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&T[id(x,y)]!=WATER&&!PIERM[id(x,y)])return true}return false})()){
       let ns=0,nn=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const t2=T[id(x,y)];if(t2==WATER||PIERM[id(x,y)])continue;nn++;if(t2==SAND)ns++}
@@ -12096,8 +12205,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(h>.9){const[x,y]=inD(X,Y);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+1,y+1,3,1.5,0,0,6.283);g.fill();g.fillStyle=rad(g,x-1,y-1,0,3,['#c8c4b8','#7a766c']);g.beginPath();g.ellipse(x,y,2.6,1.7,0,0,6.283);g.fill()}}
     g.restore();
   }
-  const FXE={T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,nx:FNX,snowLitter:!DLAY,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
+  const FXE={T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,nx:FNX,snowLitter:!DLAY,islCls,ISL,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
   const FXG=!!(FXN&&(FIELDFX.groundGen?(yield* FIELDFX.groundGen(g,FXE)):FIELDFX.ground(g,FXE)));
+  if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
      Drawn in tile space through the iso transform, baked once with the ground chunk */
   if(FXG&&!DLAY&&BI1>IKL.x-21&&BI0<IKL.x+21&&BJ1>IKL.y-15&&BJ0<IKL.y+15){const rx=4.3*1.5*WSC,ry=4.3*WSC;g.save();g.transform(HW,HH,-HW,HH,OX,0);
@@ -13772,6 +13882,7 @@ function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights
 function drawObj(o,i,j,X,Y,a){
   ctx.globalAlpha=a;const h=hash(i+2,j+9);
   if(window.PROPS&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
+  if(window.FIRENEST&&(o>=44||ISL[id(i,j)]==1)&&FIRENEST.draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE)){ctx.globalAlpha=1;return}
   if(o==1){const s=TREES[Math.floor(h*TREES.length)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if(o==35){const s=SPINES[Math.floor(h*SPINES.length)],sc=.74+hash(i*3+7,j*5+1)*.56;/* b382: firs of every age, from saplings to old giants */ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);
     if(FLR)FLORA.drawTree(ctx,s,0,0,time,i*1.7+j,2.2);else{const sw=Math.sin(time*1.1+i+j)*.5;ctx.drawImage(s.c,-s.ax+sw,-s.ay,s.w,s.h)}ctx.restore()}
@@ -14361,7 +14472,7 @@ function draw(){
   const[PX,PY]=iso(P.x,P.y);
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
-      if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
+      if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
@@ -14388,7 +14499,9 @@ function draw(){
   {const rg=regionOf(P.x,P.y),tg=rg=='orc'?[255,150,70,.2]:rg=='desert'?[255,206,110,.24]:rg=='giant'?[80,170,210,.26]:rg=='volcano'?[255,80,30,.3]:rg=='sea'?[90,160,220,.14]:rg=='golem'?[255,140,70,.22]:rg=='ruin'?[170,160,200,.12]:rg=='ice'?[150,200,255,.22]:[0,0,0,0];tg[3]*=1-.75*NK;/* b333 the zone's daylight colour fades out at night */
    ZG=ZG||[0,0,0,0];const kk=Math.min(1,frameDt*1.2);for(let q=0;q<4;q++)ZG[q]+=(tg[q]-ZG[q])*kk;
    const HF=LQ==0&&!MOBILE;if(ZG[3]>.01){if(HF)ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(${ZG[0]|0},${ZG[1]|0},${ZG[2]|0},${HF?ZG[3]*2:ZG[3]*(LQ==0?.4:.3)})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
-   if(LQ==0&&(rg=='giant'||rg=='desert'||rg=='volcano')){const cc=rg=='giant'?'190,225,240':rg=='volcano'?'110,92,92':'255,235,190',fa=(rg=='giant'?.16:rg=='volcano'?.18:.09)*(1-.6*NK);for(let k=0;k<6;k++){const fx=((k*233+time*(10+k*4))%(W+500))-250,fy=H*(.15+.15*k)+Math.sin(time*.4+k)*24,rr=160+k*26;if(HF){ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(${cc},${fa})`,`rgba(${cc},0)`]);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}else{const pa=ctx.globalAlpha;ctx.globalAlpha=fa;ctx.drawImage(lightSpr(cc),fx-rr,fy-rr,rr*2,rr*2);ctx.globalAlpha=pa}}}}
+   if(LQ==0&&(rg=='giant'||rg=='desert'||rg=='volcano')){const cc=rg=='giant'?'190,225,240':rg=='volcano'?'96,58,46':'255,235,190',fa=(rg=='giant'?.16:rg=='volcano'?.18:.09)*(1-.6*NK);for(let k=0;k<6;k++){const fx=((k*233+time*(10+k*4))%(W+500))-250,fy=H*(.15+.15*k)+Math.sin(time*.4+k)*24,rr=160+k*26;if(HF){ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(${cc},${fa})`,`rgba(${cc},0)`]);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}else{const pa=ctx.globalAlpha;ctx.globalAlpha=fa;ctx.drawImage(lightSpr(cc),fx-rr,fy-rr,rr*2,rr*2);ctx.globalAlpha=pa}}}}
+  /* b382 화염의 섬: rising embers, falling ash, a heat glow from below and smoke-dark sky at the top (world/firenest.js) */
+  if(window.FIRENEST&&!DLAY&&regionOf(P.x,P.y)=='volcano')try{FIRENEST.atmo(ctx,{W,H,time,dt:frameDt,LQ,MOBILE,NK,camX,camY})}catch(e){}
   /* sun shafts over the fields: turned off on request */
   if(false){const rg2=regionOf(P.x,P.y);if(rg2!='volcano'&&rg2!='giant'){ctx.save();ctx.globalCompositeOperation='lighter';const n=MOBILE?3:5;
     for(let k=0;k<n;k++){const bx=((k*331+137)%(W+260))-130+Math.sin(time*.11+k*1.7)*46,bw=46+(k*53)%84,a=(.05+.03*Math.sin(time*.37+k*2.3))*(1-darkK),L=H*1.35;

@@ -12,8 +12,7 @@
 <style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}/* b342: 2D portraits on the select screen breathe gently (compositor-only transform, no redraw) */
 .csSlot .fig.pt{animation:ptBreath 4.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes ptBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
-/* the painting already carries its own light: no brightness boost (it washed the faces out), just a warm rim and a ground shadow; a touch smaller so neighbours never overlap */
-#slotOv .csSlot .fig.pt canvas{height:90%!important}
+/* the painting already carries its own light: no brightness boost (it washed the faces out), just a warm rim and a ground shadow; drawn head to toe in the same frame as the old 3D figures */
 #slotOv .csSlot.on .fig.pt canvas{filter:drop-shadow(0 0 1px rgba(255,226,180,.45)) drop-shadow(0 0 12px rgba(255,170,90,.16)) drop-shadow(0 8px 12px rgba(0,0,0,.85))!important}
 </style>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -9528,10 +9527,10 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
         const nf=arr.map(qc);cv2.style.transition='none';cv2.style.opacity='0';cv2.width=W2;cv2.height=H2;cv2.getContext('2d').drawImage(nf[0],0,0);ent.fr=nf;ent.cur=nf[0];cv2.classList.remove('qmL');void cv2.offsetWidth;cv2.style.transition='opacity .7s ease-out';cv2.style.opacity=''}).catch(e=>{console.warn('QM',e);cv2.classList.remove('qmL')})}catch(e){}},60+k*90)});
     let ph=0;window.__csAnim=setInterval(()=>{if($('slotOv').hidden){clearInterval(window.__csAnim);return}ph++;for(const o of FR){const f=o.fr[ph%6];if(f&&f!==o.cur){o.cur=f;const g=o.cv.getContext('2d');g.clearRect(0,0,o.cv.width,o.cv.height);g.drawImage(f,0,0)}}},190)}
 };
-  /* b342: every hero is a hand-drawn 2D portrait, one per class and gender (portrait/img, drawn from the vector source in portrait/*.js) */
+  /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
     im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';fig.classList.add('pt');fig.append(c)};
-    im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=342`});
+    im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=345`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 $('escChar').onclick=()=>{try{save()}catch(e){}started=false;toast('캐릭터 선택 화면으로 갑니다');cloudFlush().then(()=>{sessionStorage.removeItem('af-slot');setTimeout(()=>hardReload(),150)})};

@@ -2,12 +2,13 @@
 (function(){
 'use strict';
 const{BUILD,strands,P,n,CX,W,H,uid}=window.PORTRAIT_PARTS;
+const HIP=1000,GND=1740;
 
 /* ===== common body pieces ===== */
 function rivet(x,y,r){r=r||3.2;return `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="url(#gold)"/><circle cx="${n(x-r*.3)}" cy="${n(y-r*.3)}" r="${n(r*.35)}" fill="#fff8e0"/>`}
 /* a hard-edged piece (metal, leather) with a cel shadow on the side away from the light and a dark ink outline */
 function plate(d,cx,o){o=o||{};const id=uid('pl'),off=o.off==null?8:o.off;
-  const sh=o.shD||`M${P(cx+off,-10)} C${P(cx+off+(o.bow||0),H*.3)} ${P(cx+off+(o.bow||0),H*.6)} ${P(cx+off,H+10)} L${W+10},${H+10} L${W+10},-10 Z`;
+  const sh=o.shD||`M${P(cx+off,-10)} C${P(cx+off+(o.bow||0),H*.3)} ${P(cx+off+(o.bow||0),H*.6)} ${P(cx+off,H+10)} L${W+400},${H+10} L${W+400},-10 Z`;
   return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${o.fill||'url(#met)'}"/><g clip-path="url(#${id})"><path d="${sh}" fill="${o.shc||'#141a2c'}" opacity="${o.sh==null?.34:o.sh}"/>${o.extra||''}</g><path d="${d}" fill="none" stroke="${o.line||'#141824'}" stroke-width="${o.lw||2.2}" stroke-linejoin="round"/>`}
 function mirror(s){return `<g transform="translate(${2*CX},0) scale(-1,1)">${s}</g>`}
 
@@ -43,11 +44,12 @@ BUILD.knight=(C,g)=>{
   let back='',body='',hair='',front='';
   const ys=F.chy+(f?70:80),hy=f?ys+300:ys+320,bw=f?92:112,ink='#141824',BL='#28488c',BLL='#5c86d8';
   // crimson cape behind
-  const cp=`M${P(CX-sw+30,ys-6)} C${P(CX-sw-50,ys+150)} ${P(CX-sw-84,ys+420)} ${P(CX-sw-104,H)} L${P(CX+sw+104,H)} C${P(CX+sw+84,ys+420)} ${P(CX+sw+50,ys+150)} ${P(CX+sw-30,ys-6)} Z`;
-  back+=plate(cp,CX,{fill:'url(#capeG)',off:40,bow:30,sh:.3,shc:'#1a0204',line:'#2a0406',extra:strands([`M${CX-sw-30},${ys+200} Q${CX-sw-56},${ys+420} ${CX-sw-70},${H}`,`M${CX-sw},${ys+260} Q${CX-sw-14},${ys+460} ${CX-sw-20},${H}`,`M${CX+sw+20},${ys+220} Q${CX+sw+44},${ys+430} ${CX+sw+60},${H}`],'#3a0608',10,.55)+strands([`M${CX-sw-14},${ys+180} Q${CX-sw-40},${ys+420} ${CX-sw-52},${H}`],'#e05050',3,.4)});
+  const cp=`M${P(CX-sw+30,ys-6)} C${P(CX-sw-50,ys+150)} ${P(CX-sw-84,ys+420)} ${P(CX-sw-150,GND-20)} L${P(CX+sw+150,GND-20)} C${P(CX+sw+84,ys+420)} ${P(CX+sw+50,ys+150)} ${P(CX+sw-30,ys-6)} Z`;
+  back+=plate(cp,CX,{fill:'url(#capeG)',off:40,bow:30,sh:.3,shc:'#1a0204',line:'#2a0406',extra:strands([`M${CX-sw-30},${ys+200} Q${CX-sw-80},${ys+700} ${CX-sw-110},${GND-20}`,`M${CX-sw},${ys+260} Q${CX-sw-30},${ys+760} ${CX-sw-50},${GND-20}`,`M${CX+sw+20},${ys+220} Q${CX+sw+70},${ys+700} ${CX+sw+100},${GND-20}`],'#3a0608',10,.55)+strands([`M${CX-sw-14},${ys+180} Q${CX-sw-60},${ys+700} ${CX-sw-90},${GND-20}`],'#e05050',3,.4)});
   if(f){back+=clumps([[CX+70,84,CX+186,380,70,40],[CX+80,90,CX+150,470,60,30],[CX+60,100,CX+226,560,50,60],[CX+90,100,CX+120,520,40,20]],C,'url(#hairLong)');}
+  body+=legs(C,f,{leg:'url(#met)',boot:'url(#metV)',bootTop:1300,shc:'#141a2c',line:'#141824',cuffC:'#28488c',bootX:(x,c,lw,bt)=>`<ellipse cx="${n(x(c))}" cy="${bt-10}" rx="${n(lw*.75)}" ry="30" fill="url(#metR)" stroke="#141824" stroke-width="2"/>`+rivet(x(c),bt-10,4)});
   // padded doublet underneath
-  body+=`<path d="M${P(CX-sw+10,ys)} C${P(CX-sw,ys+160)} ${P(CX-bw-10,ys+320)} ${P(CX-bw-20,H)} L${P(CX+bw+20,H)} C${P(CX+bw+10,ys+320)} ${P(CX+sw,ys+160)} ${P(CX+sw-10,ys)} Z" fill="#1a2238" stroke="${ink}" stroke-width="2"/>`;
+  body+=`<path d="M${P(CX-sw+10,ys)} C${P(CX-sw,ys+160)} ${P(CX-bw-10,ys+320)} ${P(CX-bw-20,HIP)} L${P(CX+bw+20,HIP)} C${P(CX+bw+10,ys+320)} ${P(CX+sw,ys+160)} ${P(CX+sw-10,ys)} Z" fill="#1a2238" stroke="${ink}" stroke-width="2"/>`;
   // arms: rerebrace, couter, vambrace running in to the hilt
   for(const s of[-1,1]){
     const ax=CX+s*(sw-24),ey2=ys+230;
@@ -73,7 +75,7 @@ BUILD.knight=(C,g)=>{
   // faulds
   for(let k=1;k>=0;k--){const y=bt+14+k*30,w2=bw+8+k*10;body+=plate(`M${P(CX-w2,y)} Q${P(CX,y+26)} ${P(CX+w2,y)} L${P(CX+w2+4,y+38)} Q${P(CX,y+62)} ${P(CX-w2-4,y+38)} Z`,CX,{off:30,extra:`<path d="M${P(CX-w2-4,y+38)} Q${P(CX,y+62)} ${P(CX+w2+4,y+38)}" stroke="${BL}" stroke-width="5" fill="none"/>`})}
   // tabard
-  body+=plate(`M${P(CX-46,bt+30)} L${P(CX+46,bt+30)} L${P(CX+56,H)} L${P(CX-56,H)} Z`,CX,{fill:'url(#tabG)',off:14,sh:.3,extra:`<path d="M${P(CX-38,bt+30)} L${P(CX-46,H)} M${P(CX+38,bt+30)} L${P(CX+46,H)}" stroke="url(#goldH)" stroke-width="4"/>`});
+  body+=plate(`M${P(CX-46,bt+30)} L${P(CX+46,bt+30)} L${P(CX+62,1260)} L${P(CX,1290)} L${P(CX-62,1260)} Z`,CX,{fill:'url(#tabG)',off:14,sh:.3,extra:`<path d="M${P(CX-38,bt+30)} L${P(CX-46,H)} M${P(CX+38,bt+30)} L${P(CX+46,H)}" stroke="url(#goldH)" stroke-width="4"/>`});
   // gorget (over the neck)
   const gt=F.chy+24;let collar='';
   collar+=plate(`M${P(CX-F.nw-14,gt)} Q${P(CX,gt+22)} ${P(CX+F.nw+14,gt)} L${P(CX+F.nw+74,ys+18)} Q${P(CX,ys+54)} ${P(CX-F.nw-74,ys+18)} Z`,CX,{off:10,extra:`<path d="M${P(CX-F.nw-30,gt+24)} Q${P(CX,gt+46)} ${P(CX+F.nw+30,gt+24)}" stroke="${ink}" stroke-width="2" fill="none" opacity=".6"/>`});
@@ -88,7 +90,7 @@ BUILD.knight=(C,g)=>{
   }
   // the greatsword, point down, gauntlets on the pommel
   const gx=CX,gy=hy;
-  front+=plate(`M${P(gx-11,gy+40)} L${P(gx+11,gy+40)} L${P(gx+13,H)} L${P(gx-13,H)} Z`,gx,{off:0,sh:.4,extra:`<path d="M${gx-2},${gy+60} L${gx-2},${H}" stroke="#fff" stroke-width="2" opacity=".8"/>`});
+  front+=plate(`M${P(gx-11,gy+40)} L${P(gx+11,gy+40)} L${P(gx+13,GND-60)} L${P(gx,GND-10)} L${P(gx-13,GND-60)} Z`,gx,{off:0,sh:.4,extra:`<path d="M${gx-2},${gy+60} L${gx-2},${GND-50}" stroke="#fff" stroke-width="2" opacity=".8"/>`});
   front+=plate(`M${P(gx-90,gy+34)} Q${P(gx-40,gy+26)} ${P(gx,gy+28)} Q${P(gx+40,gy+26)} ${P(gx+90,gy+34)} L${P(gx+84,gy+52)} Q${P(gx,gy+44)} ${P(gx-84,gy+52)} Z`,gx,{fill:'url(#gold)',off:30,sh:.25,line:'#3a2408'})+rivet(gx-86,gy+43,7)+rivet(gx+86,gy+43,7);
   front+=`<circle cx="${gx}" cy="${gy+40}" r="12" fill="${BL}" stroke="#3a2408" stroke-width="2"/><circle cx="${gx}" cy="${gy+40}" r="8" fill="none" stroke="url(#gold)" stroke-width="3"/><circle cx="${gx-3}" cy="${gy+37}" r="2.6" fill="#dbe8ff"/>`;
   front+=plate(`M${P(gx-9,gy-40)} L${P(gx+9,gy-40)} L${P(gx+10,gy+30)} L${P(gx-10,gy+30)} Z`,gx,{fill:'#3a2414',off:0,line:'#140a04'});
@@ -139,13 +141,15 @@ const extraDefs=`<linearGradient id="capeG" x1="0" y1="0" x2="1" y2="0"><stop of
 <linearGradient id="capeB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a4a2a"/><stop offset=".5" stop-color="#4a3018"/><stop offset="1" stop-color="#22140a"/></linearGradient>
 <linearGradient id="gambG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ecdcb4"/><stop offset=".45" stop-color="#cdb486"/><stop offset="1" stop-color="#8a7048"/></linearGradient>
 <linearGradient id="scarfG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c44a3a"/><stop offset=".5" stop-color="#9a2a22"/><stop offset="1" stop-color="#5a1410"/></linearGradient>
+<linearGradient id="legG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a4a32"/><stop offset=".5" stop-color="#2e3022"/><stop offset="1" stop-color="#181a12"/></linearGradient>
+<linearGradient id="trouG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a3e"/><stop offset=".5" stop-color="#5a4028"/><stop offset="1" stop-color="#2e2014"/></linearGradient>
 <linearGradient id="tabG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a62b8"/><stop offset=".5" stop-color="#26468e"/><stop offset="1" stop-color="#14264e"/></linearGradient>`;
 for(const k in window.PORTRAIT_PARTS.CH)window.PORTRAIT_PARTS.CH[k].defs=extraDefs;
 
 
 /* ===== shared: torso and hanging arms in cloth ===== */
 function torso(C,f,sw,ys,fill,o){o=o||{};const F=C.F,bw=f?(o.bw||84):(o.bw||104),nx=F.nw+6,ny=F.chy+48;
-  const d=`M${P(CX-nx,ny)} C${P(CX-nx-40,ys-14)} ${P(CX-sw+34,ys-12)} ${P(CX-sw+10,ys+20)} C${P(CX-sw+2,ys+120)} ${P(CX-bw-4,ys+220)} ${P(CX-bw+4,ys+290)} C${P(CX-bw,ys+380)} ${P(CX-bw-14,ys+480)} ${P(CX-bw-20,H)} L${P(CX+bw+20,H)} C${P(CX+bw+14,ys+480)} ${P(CX+bw,ys+380)} ${P(CX+bw-4,ys+290)} C${P(CX+bw+4,ys+220)} ${P(CX+sw-2,ys+120)} ${P(CX+sw-10,ys+20)} C${P(CX+sw-34,ys-12)} ${P(CX+nx+40,ys-14)} ${P(CX+nx,ny)} Z`;
+  const d=`M${P(CX-nx,ny)} C${P(CX-nx-40,ys-14)} ${P(CX-sw+34,ys-12)} ${P(CX-sw+10,ys+20)} C${P(CX-sw+2,ys+120)} ${P(CX-bw-4,ys+220)} ${P(CX-bw+4,ys+290)} C${P(CX-bw,ys+380)} ${P(CX-bw-14,ys+480)} ${P(CX-bw-20-(o.flare||0),o.bottom||HIP)} L${P(CX+bw+20+(o.flare||0),o.bottom||HIP)} C${P(CX+bw+14,ys+480)} ${P(CX+bw,ys+380)} ${P(CX+bw-4,ys+290)} C${P(CX+bw+4,ys+220)} ${P(CX+sw-2,ys+120)} ${P(CX+sw-10,ys+20)} C${P(CX+sw-34,ys-12)} ${P(CX+nx+40,ys-14)} ${P(CX+nx,ny)} Z`;
   return plate(d,CX,{fill,off:34,bow:-14,shc:o.shc||'#10140c',sh:o.sh||.42,line:o.line||'#120c06',extra:o.extra||''})}
 function armD(sd,sw,ys,L,aw){const o=x=>CX+sd*x;
   return `M${P(o(sw-44),ys-6)} C${P(o(sw+6),ys-10)} ${P(o(sw+22),ys+44)} ${P(o(sw+18),ys+130)} C${P(o(sw+16),ys+260)} ${P(o(sw+22),ys+L*.75)} ${P(o(sw+20),ys+L)} L${P(o(sw+20-aw),ys+L)} C${P(o(sw+18-aw),ys+L*.75)} ${P(o(sw+14-aw),ys+250)} ${P(o(sw+16-aw),ys+120)} C${P(o(sw+14-aw),ys+60)} ${P(o(sw-30-aw*.2),ys+16)} ${P(o(sw-44),ys-6)} Z`}
@@ -153,6 +157,7 @@ function arms(C,f,sw,ys,fill,o){o=o||{};let s='';const L=o.len||520,aw=f?46:56;
   for(const sd of[-1,1]){const ax=CX+sd*(sw+18-aw/2);
     if(o.skip===sd)continue;
     s+=plate(armD(sd,sw,ys,L,aw),ax,{fill,off:sd>0?4:14,shc:o.shc||'#10140c',sh:.42,line:o.line||'#120c06',extra:`<path d="M${P(CX+sd*(sw+18-aw*.8),ys+250)} q${n(sd*aw*.3)},10 ${n(sd*aw*.6)},2" stroke="${o.line||'#120c06'}" stroke-width="2" opacity=".5" fill="none"/>`});
+    if(o.hands)s+=hand(C,ax+sd*2,ys+L+(o.cuff?40:-6),sd,f?.85:1);
     if(o.cuff)s+=o.cuff(sd,ax,ys+L,aw);
     if(o.bracer){const x0=CX+sd*(sw+20),x1=CX+sd*(sw+20-aw),y0=ys+300;
       s+=plate(`M${P(x0+sd*3,y0)} L${P(x0+sd*2,ys+L)} L${P(x1-sd*2,ys+L)} L${P(x1-sd*3,y0+4)} Q${P(ax,y0-10)} ${P(x0+sd*3,y0)} Z`,ax,{fill:o.bracer,off:sd>0?4:14,shc:'#1a0a02',sh:.45,line:'#1a0c04',extra:[40,90,140].map(t=>`<path d="M${P(x1,y0+t)} Q${P(ax,y0+t+6)} ${P(x0,y0+t)}" stroke="#2a1608" stroke-width="2" opacity=".7" fill="none"/>`).join('')});}}
@@ -162,6 +167,21 @@ function fist(C,x,y,sd,sc){sc=sc||1;const s=C.skin,w=20*sc,h=26*sc;
   const d=`M${P(x-w,y-h*.8)} C${P(x-w*.4,y-h*1.15)} ${P(x+w*.9,y-h)} ${P(x+w*1.05,y-h*.3)} C${P(x+w*1.15,y+h*.4)} ${P(x+w*.8,y+h)} ${P(x,y+h*1.02)} C${P(x-w*.8,y+h)} ${P(x-w*1.2,y+h*.3)} ${P(x-w,y-h*.8)} Z`;
   return plate(d,x,{fill:s.b,off:sd>0?w*.3:w*.4,shc:s.d,sh:.38,line:'#5a2a1c',extra:[0,1,2].map(k=>`<path d="M${P(x-w*.95,y-h*.38+k*h*.42)} Q${P(x,y-h*.5+k*h*.42)} ${P(x+w*.95,y-h*.3+k*h*.42)}" stroke="#7a3a2a" stroke-width="1.8" fill="none" opacity=".75"/>`).join('')+`<ellipse cx="${n(x-w*.3)}" cy="${n(y-h*.6)}" rx="${n(w*.5)}" ry="${n(h*.2)}" fill="${s.l}" opacity=".7" filter="url(#b2)"/>`})+
    `<path d="M${P(x-sd*w*.2,y-h*.85)} C${P(x+sd*w*.6,y-h*.95)} ${P(x+sd*w*1.1,y-h*.6)} ${P(x+sd*w*.9,y-h*.2)}" stroke="#5a2a1c" stroke-width="2" fill="none"/>`}
+
+/* legs from the hip to the floor, front view: o.leg = trouser fill, o.boot = boot fill, o.bootTop = where boots start */
+function legs(C,f,o){let s='';const lw=f?48:58,gap=f?4:8,top=HIP-80,knee=1350,ank=GND-90;
+  for(const sd of[-1,1]){const x=v=>CX+sd*v,c=gap+lw;const ax=v=>CX+sd*(v+14);
+    const d=`M${P(x(gap),top)} L${P(x(c+lw+6),top)} C${P(x(c+lw+8),top+200)} ${P(x(c+lw*.7),knee-60)} ${P(x(c+lw*.62),knee)} C${P(x(c+lw*.6),knee+140)} ${P(x(c+lw*.42),ank-60)} ${P(x(c+lw*.36),ank)} L${P(x(c-lw*.42),ank)} C${P(x(c-lw*.5),ank-80)} ${P(x(c-lw*.66),knee+120)} ${P(x(c-lw*.62),knee)} C${P(x(c-lw*.66),knee-140)} ${P(x(gap-2),top+240)} ${P(x(gap),top)} Z`;
+    s+=plate(d,x(c),{fill:o.leg,off:sd>0?-8:lw*.5,shc:o.shc||'#100804',sh:.45,line:o.line||'#120a04'});
+    const bt=o.bootTop||1440,bw0=lw*.78,fw=lw*.95;
+    const b=`M${P(x(c-bw0),bt)} Q${P(x(c),bt-14)} ${P(x(c+bw0),bt)} C${P(x(c+bw0-2),bt+120)} ${P(x(c+lw*.44),ank-40)} ${P(x(c+lw*.5),ank+10)} C${P(x(c+fw),GND-30)} ${P(x(c+fw+4),GND)} ${P(x(c+fw*.6),GND+6)} L${P(x(c-fw*.6),GND+6)} C${P(x(c-fw-4),GND)} ${P(x(c-fw),GND-30)} ${P(x(c-lw*.5),ank+10)} C${P(x(c-lw*.46),ank-40)} ${P(x(c-bw0+2),bt+120)} ${P(x(c-bw0),bt)} Z`;
+    s+=plate(b,x(c),{fill:o.boot,off:sd>0?-6:lw*.4,shc:'#0a0402',sh:.45,line:'#0e0602',extra:(o.bootX?o.bootX(x,c,lw,bt):'')+`<path d="M${P(x(c-bw0),bt+10)} Q${P(x(c),bt-4)} ${P(x(c+bw0),bt+10)}" stroke="${o.cuffC||'#2a1608'}" stroke-width="6" fill="none"/>`});}
+  return `<ellipse cx="${CX}" cy="${GND+6}" rx="150" ry="18" fill="#000" opacity=".45" filter="url(#b8)"/>`+s}
+/* a relaxed hand hanging at the end of a sleeve */
+function hand(C,x,y,sd,sc){sc=sc||1;const s=C.skin,w=19*sc,h=34*sc;
+  const d=`M${P(x-w,y)} C${P(x-w*1.1,y+h*.5)} ${P(x-w*.7,y+h)} ${P(x,y+h*1.05)} C${P(x+w*.8,y+h)} ${P(x+w*1.1,y+h*.5)} ${P(x+w,y)} Z`;
+  return plate(d,x,{fill:s.b,off:sd>0?0:w*.3,shc:s.d,sh:.38,line:'#5a2a1c',extra:`<path d="M${P(x-w*.35,y+h*.4)} L${P(x-w*.3,y+h*.95)} M${P(x+w*.15,y+h*.45)} L${P(x+w*.15,y+h*1)}" stroke="#7a3a2a" stroke-width="1.6" opacity=".6"/>`})+
+    `<path d="M${P(x+sd*w*.7,y+h*.1)} q${n(sd*w*.5)},${n(h*.3)} ${n(sd*w*.1)},${n(h*.6)}" stroke="#5a2a1c" stroke-width="2" fill="${s.b}"/>`}
 
 /* ===== 숲그림자 (요정) ===== */
 BUILD.elf=(C,g)=>{
@@ -173,13 +193,14 @@ BUILD.elf=(C,g)=>{
   back+=`<g>${[0,1,2,3].map(k=>{const x=CX+118+k*14,y=250+k*8-(k%2)*16;return `<path d="M${P(x-20,y+150)} L${P(x,y)}" stroke="#4a2c12" stroke-width="4"/><path d="M${P(x,y)} l-8,-34 l10,10 l6,-14 l2,40 Z" fill="${k%2?'#e8e2d0':'#b83a2a'}" stroke="#1a0c04" stroke-width="1.5"/>`}).join('')}</g>`;
   back+=plate(`M${P(CX+90,330)} L${P(CX+190,280)} L${P(CX+230,360)} L${P(CX+140,420)} Z`,CX+160,{fill:'#5a3418',off:20,line:'#1a0c04',shc:'#1a0a02',extra:`<path d="M${P(CX+96,346)} L${P(CX+196,296)}" stroke="url(#gold)" stroke-width="4"/>`});
   // cloak
-  const ck=`M${P(CX-sw+20,ys-14)} C${P(CX-sw-50,ys+150)} ${P(CX-sw-76,ys+420)} ${P(CX-sw-90,H)} L${P(CX+sw+90,H)} C${P(CX+sw+76,ys+420)} ${P(CX+sw+50,ys+150)} ${P(CX+sw-20,ys-14)} Z`;
-  back+=plate(ck,CX,{fill:'url(#cloakG)',off:40,bow:24,sh:.35,shc:'#04100a',line:'#06140c',extra:strands([`M${CX-sw-26},${ys+200} Q${CX-sw-50},${ys+420} ${CX-sw-62},${H}`,`M${CX+sw+20},${ys+220} Q${CX+sw+40},${ys+430} ${CX+sw+52},${H}`],'#0a1e12',10,.6)});
+  const ck=`M${P(CX-sw+20,ys-14)} C${P(CX-sw-50,ys+150)} ${P(CX-sw-76,ys+420)} ${P(CX-sw-120,GND-120)} L${P(CX+sw+120,GND-120)} C${P(CX+sw+76,ys+420)} ${P(CX+sw+50,ys+150)} ${P(CX+sw-20,ys-14)} Z`;
+  back+=plate(ck,CX,{fill:'url(#cloakG)',off:40,bow:24,sh:.35,shc:'#04100a',line:'#06140c',extra:strands([`M${CX-sw-26},${ys+200} Q${CX-sw-70},${ys+700} ${CX-sw-100},${GND-120}`,`M${CX+sw+20},${ys+220} Q${CX+sw+60},${ys+700} ${CX+sw+96},${GND-120}`],'#0a1e12',10,.6)});
   // long hair behind
   if(f)back+=clumps([[CX-60,120,CX-150,640,90,-30],[CX+60,120,CX+156,660,90,30],[CX-40,140,CX-100,760,80,-10],[CX+40,140,CX+110,740,80,10],[CX,140,CX-20,700,80,0]],C,'url(#hairLong)');
   else back+=clumps([[CX-60,120,CX-126,470,80,-20],[CX+60,120,CX+130,470,80,20],[CX-20,140,CX-60,520,70,-6],[CX+20,140,CX+66,516,70,6]],C,'url(#hairLong)');
+  body+=legs(C,f,{leg:'url(#legG)',boot:'url(#leatherG)',bootTop:1330,bootX:(x,c,lw,bt)=>[60,140,220].map(t=>`<path d="M${P(x(c-lw*.6),bt+t)} L${P(x(c+lw*.6),bt+t+10)}" stroke="#2a1608" stroke-width="2" opacity=".7"/>`).join('')});
   // tunic
-  body+=torso(C,f,sw,ys,'url(#tunicG)',{extra:strands([`M${CX-60},${ys+120} Q${CX-50},${ys+300} ${CX-70},${H}`,`M${CX+40},${ys+140} Q${CX+50},${ys+300} ${CX+60},${H}`],'#1a3218',5,.35)});
+  body+=torso(C,f,sw,ys,'url(#tunicG)',{bottom:HIP+90,flare:16,extra:strands([`M${CX-60},${ys+120} Q${CX-50},${ys+300} ${CX-70},${HIP+80}`,`M${CX+40},${ys+140} Q${CX+50},${ys+300} ${CX+60},${HIP+80}`],'#1a3218',5,.35)});
   // leather bodice with lacing
   const lb=ys+170,lw=f?84:100;
   body+=plate(`M${P(CX-lw,lb)} Q${P(CX,lb+20)} ${P(CX+lw,lb)} L${P(CX+lw-6,lb+150)} Q${P(CX,lb+176)} ${P(CX-lw+6,lb+150)} Z`,CX,{fill:'url(#leatherG)',off:20,shc:'#1a0a02',sh:.4,line:'#1a0c04',extra:Array.from({length:5},(_,k)=>`<path d="M${P(CX-12,lb+30+k*24)} L${P(CX+12,lb+44+k*24)} M${P(CX+12,lb+30+k*24)} L${P(CX-12,lb+44+k*24)}" stroke="#e8d8b0" stroke-width="2.4"/>`).join('')+`<path d="M${P(CX-lw+4,lb+8)} Q${P(CX,lb+28)} ${P(CX+lw-4,lb+8)}" stroke="url(#gold)" stroke-width="3" fill="none"/>`});
@@ -190,7 +211,7 @@ BUILD.elf=(C,g)=>{
   // leather pauldron of overlapping leaves on the left shoulder
   for(let k=0;k<3;k++){const px=CX-sw+18+k*14,py=ys+8+k*26,r=60-k*8;
     body+=plate(`M${P(px+r*.6,py-r*.5)} C${P(px-r*.2,py-r*.9)} ${P(px-r*1.2,py-r*.2)} ${P(px-r*.9,py+r*.7)} C${P(px-r*.4,py+r*.4)} ${P(px+r*.3,py+r*.1)} ${P(px+r*.6,py-r*.5)} Z`,px,{fill:'url(#leatherG)',off:10,shc:'#1a0a02',line:'#1a0c04',extra:`<path d="M${P(px+r*.5,py-r*.4)} Q${P(px-r*.3,py)} ${P(px-r*.8,py+r*.6)}" stroke="#2a1608" stroke-width="2" fill="none"/>`});}
-  body+=arms(C,f,sw,ys,'url(#tunicG)',{bracer:'url(#leatherG)'});
+  body+=arms(C,f,sw,ys,'url(#tunicG)',{bracer:'url(#leatherG)',hands:1});
   front+=`<g transform="translate(${CX-62},${ys+30})"><path d="M0,-16 C12,-10 14,8 0,18 C-14,8 -12,-10 0,-16 Z" fill="url(#gold)" stroke="#3a2408" stroke-width="1.5"/><path d="M0,-12 L0,14" stroke="#7a5418" stroke-width="1.5"/><circle r="5" cy="-2" fill="#3cae7c" stroke="#0c3a22" stroke-width="1"/></g>`;
   // hair
   hair+=skull(C,56,90,f?240:226);
@@ -216,15 +237,15 @@ BUILD.mage=(C,g)=>{
   // staff on the right: the shaft, the crescent head and its star-orb
   const sx=CX+sw+(f?-6:-4);
   back+=`<defs><radialGradient id="orbG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#cdb8ff"/><stop offset=".75" stop-color="#6a3ad0"/><stop offset="1" stop-color="#2a0e60"/></radialGradient><radialGradient id="orbGlow"><stop offset="0" stop-color="#b89cff" stop-opacity=".9"/><stop offset="1" stop-color="#6a3ad0" stop-opacity="0"/></radialGradient></defs>`;
-  back+=''+plate(`M${P(sx-8,170)} L${P(sx+8,170)} L${P(sx+10,H)} L${P(sx-10,H)} Z`,sx,{fill:'url(#staffG)',off:0,shc:'#0a0402',line:'#140804'});
+  back+=''+plate(`M${P(sx-8,170)} L${P(sx+8,170)} L${P(sx+10,GND)} L${P(sx-10,GND)} Z`,sx,{fill:'url(#staffG)',off:0,shc:'#0a0402',line:'#140804'});
   back+=`<circle cx="${sx}" cy="110" r="70" fill="url(#orbGlow)"/>`;
   back+=plate(`M${P(sx-6,180)} C${P(sx-70,170)} ${P(sx-80,60)} ${P(sx-20,30)} C${P(sx-50,70)} ${P(sx-46,150)} ${P(sx,160)} C${P(sx+46,150)} ${P(sx+50,70)} ${P(sx+20,30)} C${P(sx+80,60)} ${P(sx+70,170)} ${P(sx+6,180)} Z`,sx,{fill:'url(#gold)',off:0,sh:.3,shc:'#3a1a04',line:'#3a2408'});
   back+=`<circle cx="${sx}" cy="106" r="24" fill="url(#orbG)" stroke="#2a0e60" stroke-width="2"/><path d="M${P(sx,82)} L${P(sx+4,102)} L${P(sx+22,106)} L${P(sx+4,110)} L${P(sx,130)} L${P(sx-4,110)} L${P(sx-22,106)} L${P(sx-4,102)} Z" fill="#fff" opacity=".85"/>`;
   back+=`<path d="M${P(sx-12,196)} L${P(sx+12,196)} M${P(sx-12,210)} L${P(sx+12,210)}" stroke="url(#gold)" stroke-width="5"/>`;
   // long robe under a mantle
-  body+=torso(C,f,sw,ys,'url(#robeG)',{shc:'#05020c',line:'#08040e',extra:`<path d="M${P(CX,ys+60)} L${P(CX,H)}" stroke="#08040e" stroke-width="2.4"/><path d="M${P(CX-26,ys+60)} L${P(CX-30,H)} M${P(CX+26,ys+60)} L${P(CX+30,H)}" stroke="url(#goldH)" stroke-width="5"/>`+Array.from({length:6},(_,k)=>`<path d="M${P(CX-20,ys+120+k*80)} l8,-10 l8,10 l-8,10 Z M${P(CX+4,ys+120+k*80)} l8,-10 l8,10 l-8,10 Z" fill="url(#gold)" opacity=".7"/>`).join('')});
+  body+=torso(C,f,sw,ys,'url(#robeG)',{bottom:GND-10,flare:70,shc:'#05020c',line:'#08040e',extra:`<path d="M${P(CX,ys+60)} L${P(CX,GND-10)}" stroke="#08040e" stroke-width="2.4"/><path d="M${P(CX-26,ys+60)} L${P(CX-50,GND-10)} M${P(CX+26,ys+60)} L${P(CX+50,GND-10)}" stroke="url(#goldH)" stroke-width="5"/>`+Array.from({length:14},(_,k)=>`<path d="M${P(CX-20,ys+120+k*80)} l8,-10 l8,10 l-8,10 Z M${P(CX+4,ys+120+k*80)} l8,-10 l8,10 l-8,10 Z" fill="url(#gold)" opacity=".7"/>`).join('')});
   const cuff=(sd,ax,y,aw)=>plate(`M${P(ax-aw*.75,y-60)} C${P(ax-aw*.9,y-10)} ${P(ax-aw*1.1,y+40)} ${P(ax-aw*1.2,y+60)} L${P(ax+aw*1.2,y+60)} C${P(ax+aw*1.1,y+40)} ${P(ax+aw*.9,y-10)} ${P(ax+aw*.75,y-60)} Z`,ax,{fill:'url(#robeG)',off:sd>0?4:14,shc:'#05020c',line:'#08040e',extra:`<path d="M${P(ax-aw*1.2,y+56)} L${P(ax+aw*1.2,y+56)}" stroke="url(#gold)" stroke-width="7"/>`});
-  body+=arms(C,f,sw,ys,'url(#robeG)',{shc:'#05020c',line:'#08040e',len:f?330:350,cuff});
+  body+=arms(C,f,sw,ys,'url(#robeG)',{shc:'#05020c',line:'#08040e',len:f?330:350,cuff,hands:1});
   // sash
   body+=plate(`M${P(CX-(f?86:104),ys+260)} Q${P(CX,ys+280)} ${P(CX+(f?86:104),ys+260)} L${P(CX+(f?88:106),ys+300)} Q${P(CX,ys+320)} ${P(CX-(f?88:106),ys+300)} Z`,CX,{fill:'#1a1030',off:30,line:'#08040e',extra:`<path d="M${P(CX-(f?88:106),ys+266)} Q${P(CX,ys+286)} ${P(CX+(f?88:106),ys+266)}" stroke="url(#goldH)" stroke-width="3" fill="none"/>`});
   // mantle over the shoulders, gold-edged, closed by a star gem
@@ -256,10 +277,11 @@ BUILD.squire=(C,g)=>{
   back+=plate(`M${P(CX-sw+20,ys-10)} C${P(CX-sw-40,ys+120)} ${P(CX-sw-60,ys+300)} ${P(CX-sw-60,ys+420)} L${P(CX+sw+60,ys+420)} C${P(CX+sw+60,ys+300)} ${P(CX+sw+40,ys+120)} ${P(CX+sw-20,ys-10)} Z`,CX,{fill:'url(#capeB)',off:40,shc:'#100802',line:'#140a04'});
   if(f)back+=clumps([[CX-50,140,CX-110,380,70,-14],[CX+50,140,CX+110,380,70,14]],C,'url(#hairLong)');
   // quilted gambeson
-  const quilt=Array.from({length:8},(_,k)=>`<path d="M${P(CX-140+k*40,ys)} Q${P(CX-140+k*40+(k-3.5)*3,ys+300)} ${P(CX-150+k*42,H)}" stroke="#7a5a36" stroke-width="2" stroke-dasharray="7 5" opacity=".7" fill="none"/>`).join('')+Array.from({length:6},(_,k)=>`<path d="M${CX-160},${ys+80+k*90} Q${CX},${ys+96+k*90} ${CX+160},${ys+80+k*90}" stroke="#8a6a40" stroke-width="1.6" opacity=".5" fill="none"/>`).join('');
-  body+=torso(C,f,sw,ys,'url(#gambG)',{shc:'#2a1a08',line:'#1a0e04',extra:quilt});
-  body+=arms(C,f,sw,ys,'url(#gambG)',{shc:'#2a1a08',line:'#1a0e04',bracer:'url(#leatherG)'});
-  body+=`<path d="M${P(CX-4,ys+20)} L${P(CX-4,H)}" stroke="#3a240e" stroke-width="2.4"/>`+Array.from({length:6},(_,k)=>`<circle cx="${CX+6}" cy="${ys+60+k*60}" r="5" fill="#5a3a1a" stroke="#1a0e04" stroke-width="1.4"/>`).join('');
+  const quilt=Array.from({length:8},(_,k)=>`<path d="M${P(CX-140+k*40,ys)} Q${P(CX-140+k*40+(k-3.5)*3,ys+300)} ${P(CX-150+k*42,HIP+60)}" stroke="#7a5a36" stroke-width="2" stroke-dasharray="7 5" opacity=".7" fill="none"/>`).join('')+Array.from({length:7},(_,k)=>`<path d="M${CX-160},${ys+80+k*90} Q${CX},${ys+96+k*90} ${CX+160},${ys+80+k*90}" stroke="#8a6a40" stroke-width="1.6" opacity=".5" fill="none"/>`).join('');
+  body+=legs(C,f,{leg:'url(#trouG)',boot:'url(#leatherG)',bootTop:1400});
+  body+=torso(C,f,sw,ys,'url(#gambG)',{bottom:HIP+60,flare:10,shc:'#2a1a08',line:'#1a0e04',extra:quilt});
+  body+=arms(C,f,sw,ys,'url(#gambG)',{shc:'#2a1a08',line:'#1a0e04',bracer:'url(#leatherG)',hands:1});
+  body+=`<path d="M${P(CX-4,ys+20)} L${P(CX-4,HIP+60)}" stroke="#3a240e" stroke-width="2.4"/>`+Array.from({length:6},(_,k)=>`<circle cx="${CX+6}" cy="${ys+60+k*60}" r="5" fill="#5a3a1a" stroke="#1a0e04" stroke-width="1.4"/>`).join('');
   // belt with a pouch and the practice sword at the hip
   const by=ys+280;
   body+=plate(`M${P(CX-(f?92:112),by)} Q${P(CX,by+18)} ${P(CX+(f?92:112),by)} L${P(CX+(f?94:114),by+30)} Q${P(CX,by+48)} ${P(CX-(f?94:114),by+30)} Z`,CX,{fill:'url(#leatherG)',off:30,shc:'#1a0a02',line:'#1a0c04'})+`<rect x="${CX-14}" y="${by+8}" width="28" height="26" rx="3" fill="none" stroke="url(#gold)" stroke-width="4.4"/>`;

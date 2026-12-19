@@ -988,6 +988,8 @@ function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let
     for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}lux(D,w,h,1);g.putImageData(id,0,0)}
 window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
+    /* b382: models rebuilt from scratch (H.own) keep the shared material pass but skip the per-type touch-ups written for their old shapes */
+    if(H.own)type='~'+type;
     if(MODELS[type]&&(H.head||H.trunk||H.b)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);

@@ -6817,94 +6817,97 @@ function tintMat(m0,hex){const tc=new TH.Color(hex),mt=m0.clone();mt.onBeforeCom
 function staff(){const g=new TH.Group(),wood=new TH.MeshStandardMaterial({color:0x5a3a22,roughness:.7}),gem=new TH.MeshStandardMaterial({color:0x8a5cff,emissive:0x6a3cff,emissiveIntensity:1.4,roughness:.15});
   const s=new TH.Mesh(new TH.CylinderGeometry(.018,.024,1.6,10),wood);s.position.y=.25;g.add(s);const top=new TH.Mesh(new TH.TorusGeometry(.06,.014,8,20),wood);top.position.y=1.08;g.add(top);const o=new TH.Mesh(new TH.IcosahedronGeometry(.045,1),gem);o.position.y=1.08;g.add(o);return g}
 /* stylized cartoon head: replaces the realistic face with a smooth head and a hand-painted face texture (original art) */
-/* b334 class faces (our own drawing, anime and manga inspired): each class reads at a glance by its eyes, brows and mouth.
-   knight: narrow eyes slanting up and out under low, heavy, angled brows, a firm straight mouth and hollow cheeks (fierce, commanding)
-   elf: large almond eyes with long lashes and glowing green irises, thin high arches, a small soft mouth and a slim V chin (mysterious, beautiful)
-   mage: half-lidded calm eyes with a star in the violet iris, long level brows set high, a closed mouth with a faint smile, a star mark (wise, aloof) */
-const EYEC={knight:['#0f2648','#3f7fc8','#a9d4ff'],elf:['#0b3a24','#2fa868','#b8ffd8'],mage:['#2a0d4e','#8a4ad8','#f0d0ff'],squire:['#2e1a0e','#8a5a32','#e0b080']};
+/* b336 class faces (our own painting): a semi-realistic painted look, like a fantasy MMO class illustration. Adult proportions, deep-set
+   almond eyes under a strong brow, a straight lit nose bridge, defined lips and painted light and shade on cheekbones, jaw and chin.
+   knight: stern, heavy straight brows low over narrow eyes, a square jaw with stubble (man), feline lined eyes and full red lips (woman)
+   elf: fine, pale and calm, thin arched light brows, clear green eyes with a faint inner light, a slim V jaw
+   mage: poised and refined, level brows, steady half-lowered gaze, violet eyes; smoky lids and dark lips for the woman */
+const EYEC={knight:['#1a2c44','#4a6f96','#8fb4d8'],elf:['#123a28','#3f8a5e','#a8dcb8'],mage:['#2a1840','#6a4a9a','#b8a0e0'],squire:['#2a1a10','#6a4a2c','#a88058']};
 const FACEP={
-  knight:{m:{W:64,H:29,inn:12,tilt:20,top:[.55,1.25],low:.6,ir:[20,25],iy:4,lid:.0,ln:14,wing:6,lash:0,lowL:.75,
-      brow:{y0:-18,y1:-60,y2:-50,w0:28,w1:12,arch:.05,len:1.16},mw:40,mc:6,lip:'#93503f',lipT:5,jaw:1.03,hollow:.1,scar:1},
-    f:{W:64,H:32,inn:10,tilt:18,top:[.62,1.22],low:.62,ir:[22,27],iy:3,lid:0,ln:14,wing:16,lash:3,lowL:.7,
-      brow:{y0:-28,y1:-62,y2:-54,w0:19,w1:7,arch:.15,len:1.12},mw:32,mc:3,lip:'#b0504a',lipT:9,jaw:.97,hollow:.08}},
-  elf:{m:{W:66,H:40,inn:3,tilt:6,top:[1,1.12],low:.85,ir:[28,35],iy:1,lid:0,ln:12,wing:8,lash:3,lowL:.7,
-      brow:{y0:-56,y1:-74,y2:-62,w0:14,w1:4,arch:.55,len:1.15},mw:24,mc:-3,lip:'#b8706a',lipT:7,jaw:.9,glow:.55},
-    f:{W:68,H:46,inn:3,tilt:5,top:[1.02,1.12],low:.9,ir:[30,37],iy:2,lid:0,ln:13,wing:14,lash:6,lowL:.8,
-      brow:{y0:-62,y1:-80,y2:-68,w0:12,w1:3,arch:.6,len:1.12},mw:22,mc:-4,lip:'#d07a78',lipT:10,jaw:.88,blush:.3,glow:.6}},
-  mage:{m:{W:66,H:34,inn:4,tilt:5,top:[.55,.62],low:.72,ir:[26,31],iy:8,lid:1,ln:13,wing:4,lash:0,lowL:.5,
-      brow:{y0:-44,y1:-55,y2:-60,w0:14,w1:7,arch:.05,len:1.22},mw:30,mc:0,smirk:4,lip:'#94564c',lipT:5,jaw:.92,hollow:.14,glow:.5,mark:1},
-    f:{W:66,H:37,inn:4,tilt:7,top:[.6,.66],low:.78,ir:[27,32],iy:8,lid:1,ln:13,wing:12,lash:4,lowL:.6,
-      brow:{y0:-48,y1:-60,y2:-64,w0:11,w1:5,arch:.08,len:1.2},mw:26,mc:0,smirk:3,lip:'#a8566a',lipT:8,jaw:.9,glow:.55,mark:1}},
-  squire:{m:{W:62,H:32,inn:4,tilt:5,top:[.95,1.05],low:.8,ir:[24,28],iy:2,lid:0,ln:8,wing:3,lash:0,lowL:.5,
-      brow:{y0:-44,y1:-64,y2:-58,w0:13,w1:6,arch:.3,len:1.1},mw:30,mc:-2,lip:'#985246',lipT:6,jaw:1},
-    f:{W:64,H:38,inn:4,tilt:5,top:[1,1.08],low:.85,ir:[26,31],iy:2,lid:0,ln:9,wing:8,lash:4,lowL:.6,
-      brow:{y0:-52,y1:-70,y2:-62,w0:9,w1:3,arch:.45,len:1.1},mw:24,mc:-3,lip:'#b8605c',lipT:9,jaw:.95,blush:.22}}};
+  knight:{m:{W:56,H:16,tilt:5,inn:3,ir:15,cr:13,brow:{y0:-15,y1:-26,y2:-22,w0:22,w1:12,arch:.05},bc:'#2a1a10',mw:44,ut:7,lt:9,lip:'#9a5848',jaw:1.06,sock:1,stub:1,lidC:'rgba(90,50,40,.35)'},
+    f:{W:56,H:19,tilt:10,inn:3,ir:15.5,cr:15,brow:{y0:-24,y1:-38,y2:-32,w0:12,w1:4,arch:.35},bc:'#3a2216',mw:38,ut:11,lt:15,lip:'#a8403a',jaw:.98,sock:.7,wing:9,lash:1,lidC:'rgba(110,60,60,.45)'}},
+  elf:{m:{W:56,H:19,tilt:6,inn:2,ir:15.5,cr:15,brow:{y0:-30,y1:-42,y2:-38,w0:10,w1:4,arch:.4},bc:'#6a5030',mw:38,ut:7,lt:10,lip:'#b07068',jaw:.95,sock:.55,lidC:'rgba(100,70,60,.3)',glow:.25},
+    f:{W:57,H:21,tilt:8,inn:2,ir:16,cr:16,brow:{y0:-34,y1:-48,y2:-42,w0:9,w1:3,arch:.55},bc:'#7a5a38',mw:34,ut:10,lt:13,lip:'#c46a6a',jaw:.93,sock:.45,wing:6,lash:1,lidC:'rgba(150,100,110,.35)',glow:.25}},
+  mage:{m:{W:56,H:18,tilt:3,inn:3,ir:15,cr:13,lid:.3,brow:{y0:-24,y1:-32,y2:-33,w0:14,w1:6,arch:0},bc:'#5a5464',mw:40,ut:7,lt:9,lip:'#9a5a50',jaw:.92,sock:.75,lidC:'rgba(90,60,70,.35)',smirk:3},
+    f:{W:57,H:20,tilt:10,inn:3,ir:15.5,cr:15,lid:.2,brow:{y0:-32,y1:-44,y2:-40,w0:10,w1:3,arch:.45},bc:'#2a1a22',mw:38,ut:11,lt:15,lip:'#8e3044',jaw:.93,sock:.6,wing:12,lash:1,lidC:'rgba(90,40,90,.55)',smirk:2}},
+  squire:{m:{W:56,H:21,tilt:4,inn:3,ir:15.5,cr:15,brow:{y0:-26,y1:-36,y2:-30,w0:14,w1:6,arch:.3},bc:'#2e1e12',mw:42,ut:7,lt:10,lip:'#9a5a4a',jaw:1,sock:.7,lidC:'rgba(90,55,45,.3)'},
+    f:{W:56,H:23,tilt:6,inn:3,ir:16,cr:16,brow:{y0:-32,y1:-44,y2:-38,w0:10,w1:3,arch:.45},bc:'#3a2418',mw:36,ut:10,lt:13,lip:'#b8605c',jaw:.92,sock:.5,wing:5,lash:1,lidC:'rgba(120,70,70,.3)'}}};
 const facePar=(fem,cls)=>(FACEP[cls]||FACEP.squire)[fem?'f':'m'];
 function faceTex(fem,cls,skin,k=1100){const c=document.createElement('canvas');c.width=512;c.height=768;const g=c.getContext('2d');g.fillStyle=skin;g.fillRect(0,0,512,768);
   /* the canvas runs on below the eyes to the chin at real scale (k px per metre): nose base 5 cm, mouth 7 cm, chin 11 cm under the eyes */
-  const NB=268+k*(fem?.0425:.05),MY=268+k*.068,CH=268+k*.108,F=facePar(fem,cls),[ic0,ic1,ic2]=EYEC[cls]||EYEC.squire,EY=268,
+  const NB=268+k*(fem?.045:.052),MY=268+k*.075,CH=268+k*.108,F=facePar(fem,cls),[ic0,ic1,ic2]=EYEC[cls]||EYEC.squire,EY=268,
     sh=(x,y,r,c0,c1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)},
-    bz=(a,b,c2,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c2+t*t*t*d};
-  /* glow layer: irises and marks that shine a little on their own (elves and mages) */
-  const ec=document.createElement('canvas'),eg=F.glow?ec.getContext('2d'):null;if(eg){ec.width=512;ec.height=768;eg.fillStyle='#000';eg.fillRect(0,0,512,768)}
-  /* soft planes: temples and jaw sides in shade, the centre of the face catching the light */
-  {const q=g.createLinearGradient(0,0,512,0);q.addColorStop(0,'rgba(120,60,40,.2)');q.addColorStop(.2,'rgba(120,60,40,.08)');q.addColorStop(.5,'rgba(255,236,220,.1)');q.addColorStop(.8,'rgba(120,60,40,.08)');q.addColorStop(1,'rgba(120,60,40,.2)');g.fillStyle=q;g.fillRect(0,0,512,768)}
-  {const q=g.createLinearGradient(0,MY,0,768);q.addColorStop(0,'rgba(110,55,40,0)');q.addColorStop(.6,'rgba(110,55,40,.16)');q.addColorStop(1,'rgba(90,45,34,.5)');g.fillStyle=q;g.fillRect(0,MY,512,768)}
-  /* eye sockets: deeper and closer to the brow for the knight */for(const s2 of[-1,1])sh(256+s2*112,EY-14,F.hollow?118:100,`rgba(110,56,48,${F.hollow?.3:.16})`,'rgba(110,56,48,0)');
-  /* cheekbones: a lit plane over a hollow for the hard faces, a blush for the soft ones */
-  if(F.hollow)for(const s2 of[-1,1]){g.save();g.translate(256+s2*150,(EY+NB)/2+46);g.rotate(s2*.5);g.scale(1,.38);sh(0,0,90,`rgba(95,45,36,${F.hollow})`,'rgba(95,45,36,0)');g.restore();sh(256+s2*140,EY+62,50,'rgba(255,232,214,.12)','rgba(255,232,214,0)')}
-  if(F.blush)for(const s2 of[-1,1]){g.save();g.translate(256+s2*136,EY+70);g.scale(1,.55);sh(0,0,62,`rgba(240,110,120,${F.blush})`,'rgba(240,110,120,0)');g.restore()}
-  for(const s2 of[-1,1]){const ex=256+s2*126,{W,H,inn,tilt}=F,ES=1.55;
-    /* x runs from the inner corner (-W) to the outer one (+W); a raised outer corner and a low inner one make the eye slant */
-    const U=[[-W,inn],[-W*.45,-H*F.top[0]],[W*.45,-H*F.top[1]],[W,-tilt]],Lw=[[W,-tilt],[W*.5,H*F.low-tilt*.4],[-W*.45,H*F.low],[-W,inn]];
+    blob=(x,y,rx,ry,rot,col,a)=>{g.save();g.translate(x,y);g.rotate(rot);g.scale(1,ry/rx);sh(0,0,rx,`rgba(${col},${a})`,`rgba(${col},0)`);g.restore()},
+    bz=(a,b,c2,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c2+t*t*t*d},DK='78,34,28',LT='255,232,214';
+  const ec=F.glow?document.createElement('canvas'):null,eg=ec&&ec.getContext('2d');if(ec){ec.width=512;ec.height=768;eg.fillStyle='#000';eg.fillRect(0,0,512,768)}
+  /* painted light: key light from the upper left, the far side of the face and the temples in shade */
+  {const q=g.createLinearGradient(40,0,472,0);q.addColorStop(0,`rgba(${DK},.34)`);q.addColorStop(.25,`rgba(${LT},.12)`);q.addColorStop(.5,`rgba(${LT},.1)`);q.addColorStop(.7,`rgba(${DK},.1)`);q.addColorStop(1,`rgba(${DK},.5)`);g.fillStyle=q;g.fillRect(0,0,512,768)}
+  {const q=g.createLinearGradient(0,0,0,170);q.addColorStop(0,`rgba(${LT},.06)`);q.addColorStop(1,`rgba(${LT},0)`);g.fillStyle=q;g.fillRect(0,0,512,170)}
+  /* the hair casts a soft shadow along the hairline */{const q=g.createLinearGradient(0,0,0,110);q.addColorStop(0,`rgba(${DK},.42)`);q.addColorStop(1,`rgba(${DK},0)`);g.fillStyle=q;g.fillRect(0,0,512,110)}
+  /* deep-set eyes: shadow under the brow ridge, darkest by the bridge of the nose */
+  for(const s2 of[-1,1]){blob(256+s2*118,EY-16,110,56,0,DK,.3*F.sock+.12);blob(256+s2*66,EY-8,44,50,0,DK,.28*F.sock+.06)}
+  /* brow ridge catches the light */for(const s2 of[-1,1])blob(256+s2*104,EY-58,80,16,s2*.08,LT,.16);
+  /* cheekbones: a lit plane under the outer eye, a hollow shadow below it running toward the mouth */
+  for(const s2 of[-1,1]){blob(256+s2*140,EY+58,70,40,s2*-.25,LT,s2<0?.16:.06);blob(256+s2*190,(NB+MY)/2,90,80,0,DK,(fem?.1:.16)*(s2>0?1.3:1))}
+  if(fem||cls=='elf')for(const s2 of[-1,1])blob(256+s2*140,EY+86,52,30,0,'230,120,115',fem?.18:.08);
+  /* jaw: the sides fall into shade so the face narrows to the chin; the chin itself catches light */
+  for(const s2 of[-1,1])blob(256+s2*235,MY+20,120,170,0,DK,s2>0?.42:.3);
+  {const q=g.createLinearGradient(0,CH-60,0,CH+20);q.addColorStop(0,`rgba(${DK},0)`);q.addColorStop(1,`rgba(70,32,26,.5)`);g.fillStyle=q;g.fillRect(0,CH-60,512,100)}
+  blob(256,CH-34,44,26,0,LT,.2);
+  /* a man's shaven shadow, heavier on the knight */if(!fem&&cls!='elf'){const a=F.stub?.2:.08;for(const[x,y,r,ry]of[[256,MY+52,120,62],[160,MY+8,64,70],[352,MY+8,64,70],[256,NB+18,52,16]])blob(x,y,r,ry,0,'64,50,46',a)}
+  /* eyes */
+  for(const s2 of[-1,1]){const ex=256+s2*126,{W,H,inn,tilt}=F,ES=1.42,EV=1.3*ES;
+    const U=[[-W,inn],[-W*.45,-H*1.05],[W*.4,-H*1.12],[W,-tilt]],Lw=[[W,-tilt],[W*.45,H*.85-tilt*.3],[-W*.45,H*.9],[-W,inn]];
     const up=t=>[bz(U[0][0],U[1][0],U[2][0],U[3][0],t),bz(U[0][1],U[1][1],U[2][1],U[3][1],t)],lo=t=>[bz(Lw[0][0],Lw[1][0],Lw[2][0],Lw[3][0],t),bz(Lw[0][1],Lw[1][1],Lw[2][1],Lw[3][1],t)];
     const eye=new Path2D();eye.moveTo(...U[0]);eye.bezierCurveTo(...U[1],...U[2],...U[3]);eye.bezierCurveTo(...Lw[1],...Lw[2],...Lw[3]);eye.closePath();
-    for(const[G,glow]of[[g,0]].concat(eg?[[eg,1]]:[])){G.save();G.translate(ex,EY+6);G.scale(s2*ES,ES*1.3);
-      if(!glow){G.fillStyle='#f4eee8';G.fill(eye)}G.save();G.clip(eye);
-      /* iris: a tall oval, dark under the lid and bright at the bottom, with a dark rim */
-      const[rx,ry]=F.ir,ix=4,iy=F.iy;{const q=G.createLinearGradient(0,iy-ry,0,iy+ry);q.addColorStop(0,glow?'#000':ic0);q.addColorStop(.45,ic1);q.addColorStop(1,ic2);G.fillStyle=q;G.beginPath();G.ellipse(ix,iy,rx,ry,0,0,7);G.fill()}
-      if(!glow){G.strokeStyle=ic0;G.lineWidth=3.5;G.stroke();
-        G.fillStyle='#08040a';G.beginPath();G.ellipse(ix,iy+1,rx*.4,ry*.46,0,0,7);G.fill();
-        /* fine rays in the iris */G.strokeStyle='rgba(255,255,255,.12)';G.lineWidth=1.5;for(let a=0;a<6.28;a+=.35){G.beginPath();G.moveTo(ix+Math.cos(a)*rx*.45,iy+Math.sin(a)*ry*.5);G.lineTo(ix+Math.cos(a)*rx*.9,iy+Math.sin(a)*ry*.9);G.stroke()}
-        /* shadow of the upper lid over the eye */G.fillStyle='rgba(40,20,24,.38)';G.beginPath();G.moveTo(-W*1.2,-H*2);for(let t=0;t<=1;t+=.05){const[x,y]=up(t);G.lineTo(x,y+(F.lid?14:10))}G.lineTo(W*1.2,-H*2);G.fill()}
-      G.restore();
-      if(!glow){/* catch-lights; the mage's is a four-point star */const hx=ix-rx*.35,hy=iy-ry*.42;G.fillStyle='rgba(255,255,255,.96)';
-        if(cls=='mage'){G.beginPath();const r1=11,r2=3;for(let k2=0;k2<8;k2++){const a=k2*Math.PI/4,r=k2%2?r2:r1;G.lineTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r)}G.closePath();G.fill()}
-        else{G.beginPath();G.ellipse(hx,hy,cls=='knight'?5:7,cls=='knight'?4:6,0,0,7);G.fill()}
-        G.fillStyle='rgba(255,255,255,.7)';G.beginPath();G.arc(ix+rx*.42,iy+ry*.38,cls=='knight'?2.2:3.5,0,7);G.fill();
-        if(cls=='elf'){G.fillStyle='rgba(220,255,235,.55)';for(const[a,r]of[[2.3,.62],[2.9,.7],[.6,.66]]){G.beginPath();G.arc(ix+Math.cos(a)*rx*r,iy+Math.sin(a)*ry*r,1.8,0,7);G.fill()}}
-        /* upper lash line: a filled band, thicker toward the outer corner, ending in a wing */
-        G.fillStyle='#160b08';G.beginPath();const N=24;for(let i=0;i<=N;i++){const[x,y]=up(i/N);G.lineTo(x,y+1.5)}
-        G.lineTo(W+F.wing,-tilt-F.wing*.55);for(let i=N;i>=0;i--){const t=i/N,[x,y]=up(t),th=F.ln*(.35+.65*Math.sin(Math.min(1,t*1.15)*Math.PI/2));G.lineTo(x,y-th)}G.closePath();G.fill();
-        /* lashes */G.strokeStyle='#160b08';G.lineCap='round';for(let i=0;i<F.lash;i++){const t=.55+i*.42/Math.max(1,F.lash),[x,y]=up(t);G.lineWidth=3-i*.2;G.beginPath();G.moveTo(x,y-F.ln*.7);G.quadraticCurveTo(x+8,y-F.ln-6,x+12+i*2,y-F.ln-4-i*2);G.stroke()}
-        /* heavy lid of the mage: a second line close over the lashes */if(F.lid){G.strokeStyle='rgba(90,44,40,.75)';G.lineWidth=3;G.beginPath();for(let t=.1;t<=.95;t+=.05){const[x,y]=up(t);G.lineTo(x,y-F.ln-7)}G.stroke()}
-        else{/* lid crease */G.strokeStyle='rgba(110,56,44,.45)';G.lineWidth=2.5;G.beginPath();for(let t=.2;t<=.95;t+=.05){const[x,y]=up(t);G.lineTo(x,y-F.ln-(F.H>34?11:8))}G.stroke()}
-        /* lower lid: a short line at the outer half */G.strokeStyle=`rgba(60,28,24,${F.lowL})`;G.lineWidth=2.5;G.beginPath();for(let t=0;t<=.55;t+=.05){const[x,y]=lo(t);G.lineTo(x,y+1)}G.stroke();
-        /* brow: a tapered stroke of hair */const B=F.brow,bx0=-W*1.0,bx1=W*B.len;G.fillStyle=fem?'#2e1c14':'#1e120c';G.beginPath();const bp=t=>{const x=bx0+(bx1-bx0)*t,y=t<.7?B.y0+(B.y1-B.y0)*(t/.7)-Math.sin(t/.7*Math.PI)*B.arch*12:B.y1+(B.y2-B.y1)*((t-.7)/.3);return[x,y]};
-        for(let i=0;i<=20;i++){const t=i/20,[x,y]=bp(t),w=B.w0+(B.w1-B.w0)*t;G.lineTo(x,y+w*.5)}for(let i=20;i>=0;i--){const t=i/20,[x,y]=bp(t),w=B.w0+(B.w1-B.w0)*t;G.lineTo(x,y-w*.9)}G.closePath();G.fill();
-        G.strokeStyle=fem?'rgba(46,28,20,.5)':'rgba(30,18,12,.55)';G.lineWidth=2;for(let i=0;i<14;i++){const t=i/13,[x,y]=bp(t);G.beginPath();G.moveTo(x-6,y+4);G.lineTo(x+6,y-5);G.stroke()}}
-      G.restore()}}
-  /* knight's old scar through one brow, for a hardened look */if(F.scar){g.strokeStyle='rgba(150,70,60,.55)';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(400,EY-96);g.lineTo(372,EY-16);g.stroke();g.strokeStyle='rgba(255,220,200,.35)';g.lineWidth=2;g.beginPath();g.moveTo(402,EY-92);g.lineTo(375,EY-18);g.stroke()}
-  /* star-reader's mark on the brow */if(F.mark)for(const[G,a]of[[g,1]].concat(eg?[[eg,1]]:[])){G.save();G.translate(256,EY-84);G.scale(1.3,2.2);G.fillStyle=G===g?'#6a30c0':'#d090ff';G.globalAlpha=1;G.beginPath();for(let k2=0;k2<8;k2++){const an=k2*Math.PI/4-Math.PI/2,r=k2%2?5:19;G.lineTo(Math.cos(an)*r,Math.sin(an)*r)}G.closePath();G.fill();G.fillStyle=G===g?'#e8d0ff':'#fff';G.beginPath();G.arc(0,0,3,0,7);G.fill();G.restore()}
-  /* nose: a light bridge, one shaded side and a hint of the nostrils (anime style: drawn lightly, the sculpt does the rest) */
-  {const q=g.createLinearGradient(244,0,268,0);q.addColorStop(0,'rgba(255,240,226,0)');q.addColorStop(.45,'rgba(255,240,226,.22)');q.addColorStop(1,'rgba(255,240,226,0)');g.fillStyle=q;g.fillRect(244,EY-10,24,NB-EY-14)}
-  g.fillStyle='rgba(120,58,46,.2)';g.beginPath();g.moveTo(266,EY+10);g.quadraticCurveTo(280,(EY+NB)/2,282,NB-8);g.lineTo(268,NB-6);g.quadraticCurveTo(270,(EY+NB)/2,262,EY+10);g.closePath();g.fill();
-  sh(256,NB+4,26,'rgba(110,52,40,.3)','rgba(110,52,40,0)');g.fillStyle='rgba(80,36,30,.55)';g.beginPath();g.ellipse(244,NB-2,6,3,.35,0,7);g.ellipse(268,NB-2,6,3,-.35,0,7);g.fill();
-  g.fillStyle='rgba(255,240,228,.35)';g.beginPath();g.ellipse(256,NB-14,8,6,0,0,7);g.fill();
-  /* mouth: smaller than real, a defined line with soft lips; corners turned down for the knight, up for the elf, one up for the mage */
-  {const mY=MY,mw=F.mw,mc=F.mc,sm=F.smirk||0,L=[256-mw,mY+mc],R=[256+mw,mY+mc-sm];g.fillStyle=F.lip;g.globalAlpha=.75;
-    g.beginPath();g.moveTo(...L);g.bezierCurveTo(256-mw*.5,mY-F.lipT*.7,256-6,mY-F.lipT,256,mY-F.lipT*.7);g.bezierCurveTo(256+6,mY-F.lipT,256+mw*.5,mY-F.lipT*.7,...R);
-    g.bezierCurveTo(256+mw*.5,mY+F.lipT*1.5+3,256-mw*.5,mY+F.lipT*1.5+3,...L);g.closePath();g.fill();g.globalAlpha=1;
-    g.strokeStyle='rgba(56,24,20,.9)';g.lineWidth=cls=='knight'?4:3;g.lineCap='round';g.beginPath();g.moveTo(...L);g.bezierCurveTo(256-mw*.4,mY+(mc>0?-1:3),256+mw*.4,mY+(mc>0?-1:3)-sm*.5,...R);g.stroke();
-    if(mc>0)for(const s2 of[-1,1]){g.strokeStyle='rgba(70,32,26,.35)';g.lineWidth=2.5;g.beginPath();g.moveTo(256+s2*(mw+2),mY+mc);g.lineTo(256+s2*(mw+7),mY+mc+9);g.stroke()}
-    g.fillStyle='rgba(255,226,214,.32)';g.beginPath();g.ellipse(256,mY+F.lipT*.8,mw*.35,Math.max(2,F.lipT*.25),0,0,7);g.fill();
-    sh(256,mY+F.lipT*1.5+16,30,'rgba(110,52,40,.24)','rgba(110,52,40,0)')}
-  sh(256,CH-30,40,'rgba(255,232,214,.12)','rgba(255,232,214,0)');
-  /* jaw line in shade, so the chin stands out from the neck */{const q=g.createLinearGradient(0,CH-50,0,CH+20);q.addColorStop(0,'rgba(90,45,34,0)');q.addColorStop(1,'rgba(80,40,30,.45)');g.fillStyle=q;g.fillRect(0,CH-50,512,90)}
-  /* a man's shaven shadow along the jaw (not on elves) */if(!fem&&cls!='elf')for(const[x,y,r]of[[256,MY+60,110],[150,MY+10,80],[362,MY+10,80]])sh(x,y,r,`rgba(70,52,46,${cls=='knight'?.16:.1})`,'rgba(70,52,46,0)');
-  const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.anisotropy=4;/* emissive: a share of the face itself (so the lumps of the sculpt never smear dark patches over it, like a cel drawing) plus the glowing irises */
-  {const e2=document.createElement('canvas');e2.width=512;e2.height=768;const x=e2.getContext('2d');x.globalAlpha=.36;x.drawImage(c,0,0);if(eg){x.globalAlpha=F.glow;x.globalCompositeOperation='lighter';x.drawImage(ec,0,0)}
-  const e=new TH.CanvasTexture(e2);e.encoding=TH.sRGBEncoding;return{map:t,emi:e,glow:1}}}
+    const ix=-1.5,iy=(F.lid?H*.32:H*.14),ir=H*1.12;
+    g.save();g.translate(ex,EY+4);g.scale(s2*ES,EV);
+    /* lid fold: the skin between lash line and crease, tinted (eye shadow on the women) */
+    g.fillStyle=F.lidC;g.beginPath();for(let t=0;t<=1.001;t+=.05){const[x,y]=up(t);g.lineTo(x,y)}for(let t=1;t>=-.001;t-=.05){const[x,y]=up(t);g.lineTo(x*1.04,y-F.cr*(.4+.6*Math.sin(t*Math.PI))-2)}g.closePath();g.fill();
+    if(F.wing){g.fillStyle=F.lidC;g.beginPath();const[x0,y0]=up(.75);g.moveTo(x0,y0-6);g.quadraticCurveTo(W*1.1,-tilt-8,W*1.32,-tilt-F.wing*.9);g.lineTo(W,-tilt+2);g.closePath();g.fill()}
+    /* crease line */g.strokeStyle='rgba(80,38,30,.55)';g.lineWidth=2.2;g.beginPath();for(let t=.12;t<=.95;t+=.04){const[x,y]=up(t);g.lineTo(x*1.04,y-F.cr*(.4+.6*Math.sin(t*Math.PI))-2)}g.stroke();
+    /* white of the eye, shaded under the lid and toward the corners */g.save();g.clip(eye);{const q=g.createLinearGradient(-W,0,W,0);q.addColorStop(0,'#c8b4aa');q.addColorStop(.3,'#ece2dc');q.addColorStop(.7,'#e6dcd6');q.addColorStop(1,'#bca89e');g.fillStyle=q;g.fillRect(-W,-H*2,W*2,H*4)}
+      /* iris: limbal ring, radial fibres, pupil */{const q=g.createRadialGradient(ix,iy+ir*.3,ir*.1,ix,iy,ir);q.addColorStop(0,ic2);q.addColorStop(.55,ic1);q.addColorStop(.92,ic0);q.addColorStop(1,'#120a0a');g.fillStyle=q;g.beginPath();g.arc(ix,iy,ir,0,7);g.fill()}
+      g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=1;for(let a=0;a<6.28;a+=.3){g.beginPath();g.moveTo(ix+Math.cos(a)*ir*.4,iy+Math.sin(a)*ir*.4);g.lineTo(ix+Math.cos(a)*ir*.85,iy+Math.sin(a)*ir*.85);g.stroke()}
+      g.fillStyle='#0a0606';g.beginPath();g.arc(ix,iy,ir*.36,0,7);g.fill();
+      /* the upper lid casts a shadow over the eye */{const q=g.createLinearGradient(0,-H*1.2,0,H*.2);q.addColorStop(0,'rgba(40,18,14,.62)');q.addColorStop(1,'rgba(40,18,14,0)');g.fillStyle=q;g.fillRect(-W,-H*1.2,W*2,H*1.4)}
+      if(F.lid){g.fillStyle=skin;g.beginPath();g.moveTo(-W*1.2,-H*2);for(let t=0;t<=1;t+=.05){const[x,y]=up(t);g.lineTo(x,y+H*F.lid*Math.sin(t*Math.PI)*1.4)}g.lineTo(W*1.2,-H*2);g.fill()}
+      g.restore();
+    if(eg){eg.save();eg.translate(ex,EY+4);eg.scale(s2*ES,EV);eg.clip(eye);const q=eg.createRadialGradient(ix,iy+ir*.3,0,ix,iy,ir);q.addColorStop(0,ic2);q.addColorStop(1,'rgba(0,0,0,0)');eg.fillStyle=q;eg.beginPath();eg.arc(ix,iy,ir,0,7);eg.fill();eg.restore()}
+    /* catch-light */g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(ix-ir*.4,iy-ir*.38-(F.lid?-3:0),3.2,2.6,0,0,7);g.fill();
+    /* tear duct */g.fillStyle='rgba(200,110,110,.6)';g.beginPath();g.ellipse(-W+5,inn+1,4,3,0,0,7);g.fill();
+    /* upper lash line: tapered, heaviest at the outer third */
+    {const lid=F.lid?t=>H*F.lid*Math.sin(t*Math.PI)*1.4:()=>0;g.fillStyle='#1a0e0a';g.beginPath();const N=24;for(let i=0;i<=N;i++){const t=i/N,[x,y]=up(t);g.lineTo(x,y+1+lid(t))}
+      if(F.wing)g.lineTo(W+F.wing*.9,-tilt-F.wing*.55);for(let i=N;i>=0;i--){const t=i/N,[x,y]=up(t),th=(fem?6.5:5)*(.3+.7*Math.sin(Math.min(1,t*1.2)*Math.PI/2));g.lineTo(x,y-th+lid(t))}g.closePath();g.fill();
+      if(F.lash){g.strokeStyle='#1a0e0a';g.lineWidth=1.6;g.lineCap='round';for(let i=0;i<7;i++){const t=.45+i*.075,[x,y]=up(t);g.beginPath();g.moveTo(x,y-3+lid(t));g.lineTo(x+3+i*.8,y-9-i*.4+lid(t));g.stroke()}}}
+    /* lower lid: a soft rim of flesh and a faint line */g.strokeStyle='rgba(255,226,210,.45)';g.lineWidth=2;g.beginPath();for(let t=0;t<=1;t+=.05){const[x,y]=lo(t);g.lineTo(x,y+2)}g.stroke();
+    g.strokeStyle=`rgba(70,34,28,${fem?.55:.4})`;g.lineWidth=1.6;g.beginPath();for(let t=0;t<=.7;t+=.05){const[x,y]=lo(t);g.lineTo(x,y+.5)}g.stroke();
+    /* under-eye shade */g.restore();blob(ex+s2*6,EY+4+H*EV*1.1,W*ES*.8,10,0,DK,cls=='knight'&&!fem?.18:.1);
+    /* brow: dense hairs over a soft base, lower and straighter on the knight */
+    g.save();g.translate(ex,EY+4);g.scale(s2*ES,EV);const B=F.brow,bx0=-W*1.08,bx1=W*1.2,bp=t=>{const x=bx0+(bx1-bx0)*t,y=t<.68?B.y0+(B.y1-B.y0)*(t/.68)-Math.sin(t/.68*Math.PI)*B.arch*6:B.y1+(B.y2-B.y1)*((t-.68)/.32);return[x,y]};
+    g.globalAlpha=.8;g.fillStyle=F.bc;g.beginPath();for(let i=0;i<=20;i++){const t=i/20,[x,y]=bp(t),w=B.w0+(B.w1-B.w0)*t;g.lineTo(x,y+w*.45)}for(let i=20;i>=0;i--){const t=i/20,[x,y]=bp(t),w=B.w0+(B.w1-B.w0)*t;g.lineTo(x,y-w*.55)}g.closePath();g.fill();g.globalAlpha=1;
+    g.strokeStyle=F.bc;g.lineCap='round';let sd=s2>0?7:13;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+    for(let i=0;i<70;i++){const t=rnd(),[x,y]=bp(t),w=B.w0+(B.w1-B.w0)*t,off=(rnd()-.5)*w*.8,ang=t<.2?-1.2:-.35-.2*t;g.lineWidth=1.2+rnd()*1.3;g.globalAlpha=.5+rnd()*.5;g.beginPath();g.moveTo(x,y+off);g.lineTo(x+Math.cos(ang)*9,y+off+Math.sin(ang)*9*(t<.2?1:.5));g.stroke()}
+    g.globalAlpha=1;g.restore()}
+  /* the knight's old scar through one brow */if(cls=='knight'&&!fem){g.strokeStyle='rgba(150,74,64,.5)';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(392,EY-84);g.lineTo(372,EY-22);g.stroke();g.strokeStyle='rgba(255,224,206,.35)';g.lineWidth=1.6;g.beginPath();g.moveTo(394,EY-82);g.lineTo(375,EY-24);g.stroke()}
+  /* nose: a straight lit bridge, the shaded far side, a rounded tip, the wings and the shadow under it */
+  {const nw=fem?15:19;const q=g.createLinearGradient(256-nw,0,256+nw,0);q.addColorStop(0,`rgba(${DK},.0)`);q.addColorStop(.35,`rgba(${LT},.34)`);q.addColorStop(.55,`rgba(${LT},.12)`);q.addColorStop(.8,`rgba(${DK},.26)`);q.addColorStop(1,`rgba(${DK},0)`);g.save();const m=g.createLinearGradient(0,EY-40,0,NB);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.25,'#000');m.addColorStop(.8,'#000');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.globalAlpha=.8;g.fillRect(256-nw,EY-30,nw*2,NB-EY+10);g.restore();
+    blob(251,(EY+NB)/2-6,4,(NB-EY)/2-6,0,LT,.35);
+    blob(276,(EY+NB)/2+8,14,(NB-EY)/2,0,DK,.22);
+    blob(253,NB-14,13,10,0,LT,.4);for(const s2 of[-1,1])blob(256+s2*(nw+4),NB-8,12,10,0,DK,s2>0?.32:.2);
+    g.fillStyle='rgba(70,30,26,.6)';for(const s2 of[-1,1]){g.beginPath();g.ellipse(256+s2*11,NB-2,6.5,3,s2*-.3,0,7);g.fill()}
+    blob(258,NB+8,26,8,0,DK,.32)}
+  /* philtrum */for(const s2 of[-1,1]){g.strokeStyle=`rgba(${s2<0?LT:DK},.16)`;g.lineWidth=4;g.beginPath();g.moveTo(256+s2*8,NB+10);g.lineTo(256+s2*11,MY-F.ut-1);g.stroke()}
+  /* lips: a darker upper lip, a fuller lit lower lip, shaded corners; the mage's mouth lifts at one corner */
+  {const mY=MY,mw=F.mw*1.15,sm=F.smirk||0,L=[256-mw,mY+2],R=[256+mw,mY+2-sm];
+    g.fillStyle=F.lip;g.beginPath();g.moveTo(...L);g.bezierCurveTo(256-mw*.55,mY-F.ut*.5,256-mw*.25,mY-F.ut*1.05,256-5,mY-F.ut*.75);g.quadraticCurveTo(256,mY-F.ut*.5,256+5,mY-F.ut*.75);g.bezierCurveTo(256+mw*.25,mY-F.ut*1.05,256+mw*.55,mY-F.ut*.5,...R);
+    g.bezierCurveTo(256+mw*.6,mY+F.lt*1.15,256-mw*.6,mY+F.lt*1.15,...L);g.closePath();g.fill();
+    g.save();g.clip();g.fillStyle='rgba(60,20,20,.3)';g.fillRect(256-mw,mY-F.ut*1.2,mw*2,F.ut*1.2);blob(256-mw*.15,mY+F.lt*.5,mw*.45,F.lt*.35,0,'255,220,210',fem?.45:.25);g.restore();
+    g.strokeStyle='rgba(50,18,16,.85)';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(...L);g.bezierCurveTo(256-mw*.4,mY+3,256+mw*.4,mY+3-sm*.5,...R);g.stroke();
+    for(const[x,y]of[L,R])blob(x,y,10,7,0,'60,26,22',.45);
+    blob(256,mY+F.lt*1.3+14,30,10,0,DK,.3)}
+  /* elven eyes hold a faint inner light */if(eg){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=F.glow;g.drawImage(ec,0,0);g.restore()}
+  const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.anisotropy=4;return{map:t}}
 function skinMat(m,i,M,acc,t){const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,S=m.skeleton;acc.elements.fill(0);
   for(let c=0;c<4;c++){const w=sw[GI[c]](i);if(!w)continue;t.multiplyMatrices(S.bones[si[GI[c]](i)].matrixWorld,S.boneInverses[si[GI[c]](i)]);for(let e=0;e<16;e++)acc.elements[e]+=w*t.elements[e]}
   return M.multiplyMatrices(m.matrixWorld,m.bindMatrixInverse).multiply(acc).multiply(m.bindMatrix)}
@@ -6918,21 +6921,21 @@ function animeHead(root,byName,fem,cls,base,eyes){root.updateMatrixWorld(true);c
   const avg=a=>a.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0]).map(x=>x/a.length);
   const eR=avg(E.filter(p=>p[0]>0)),eL=avg(E.filter(p=>p[0]<0)),eyeY=(eR[1]+eL[1])/2,eyeZ=Math.max(eR[2],eL[2]),eD=Math.abs(eR[0]-eL[0])/2,cx=(eR[0]+eL[0])/2;
   const crown=pct(H.map(p=>p[1]),.995),front=H.filter(p=>Math.abs(p[0]-cx)<.03&&p[2]>eyeZ-.05),chin=Math.min(...front.map(p=>p[1]));
-  const back=pct(H.map(p=>p[2]),.01),band=H.filter(p=>Math.abs(p[1]-eyeY)<.03&&p[2]>eyeZ-.07);const rx=pct(band.map(p=>Math.abs(p[0]-cx)),.97)*1.04;
+  const back=pct(H.map(p=>p[2]),.01),band=H.filter(p=>Math.abs(p[1]-eyeY)<.03&&p[2]>eyeZ-.07);let rx=pct(band.map(p=>Math.abs(p[0]-cx)),.97)*1.04;
   const ry=(crown-chin)/2*1.02,cy=(crown+chin)/2,fz=eyeZ+.012,rz=(fz-back)/2,cz=(fz+back)/2;
   /* b332 head (our own sculpt, in metres from the eyes): a human skull and face instead of a ball. The lower face is built from real
      proportions (eye to nose base 5 cm, to mouth 7 cm, to chin about 11 cm) with a jaw that keeps its width to the angle and turns in to the
      chin, a back that tucks in to the neck, and modelled sockets, brow, nose, lips and chin so the light finds real planes */
-  const ce=crown-eyeY,ec=Math.max(.088,Math.min(eyeY-chin+.01,.112)*.93),fs=(fem?.94:1)*facePar(fem,cls).jaw,G=(a,s)=>Math.exp(-a*a/(2*s*s)),
+  /* b336: a slimmer face */rx*=.95;const ce=crown-eyeY,ec=Math.max(.085,Math.min(eyeY-chin+.01,.112)*.9),fs=(fem?.94:1)*facePar(fem,cls).jaw,G=(a,s)=>Math.exp(-a*a/(2*s*s)),
     tab=(T,d)=>{if(d<=T[0][0])return T[0][1];for(let k=1;k<T.length;k++)if(d<=T[k][0]){const[a0,v0]=T[k-1],[a1,v1]=T[k],u=(d-a0)/(a1-a0),e=u*u*(3-2*u);return v0+(v1-v0)*e}return T[T.length-1][1]},
-    WT=[[0,rx],[.023,rx*.96],[.0465,rx*.87*fs],[.07,rx*.76*fs],[.0856,rx*.6*fs],[ec-.005,rx*.35*fs],[ec,0]],
+    WT=[[0,rx],[.023,rx*.94],[.0465,rx*.83*fs],[.07,rx*.67*fs],[.0856,rx*.47*fs],[ec-.005,rx*.25*fs],[ec,0]],
     FT=[[0,rz],[.0465,rz*.97],[.074,rz*.92],[Math.min(.093,ec-.002),rz*.8],[ec,rz*.45]],BT=[[0,rz],[.033,rz*.93],[.06,rz*.68],[Math.min(.084,ec-.002),rz*.5],[ec,rz*.25]];
   const geo=new TH.SphereGeometry(1,64,52),P=geo.attributes.position,uv=geo.attributes.uv,S=eD*3.7,ns=fem?.85:1;
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),R0=Math.hypot(x,z)||1e-6,hx=x/R0,hz=z/R0;let X,Y,Z;
     if(y>=0){Y=eyeY-.01+y*(ce+.01);X=x*rx*(1-.05*y*y);Z=z*rz}
     else{const dy=.01+(-y)*(ec-.01);Y=eyeY-dy;const e=Math.pow(R0,.85);X=hx*tab(WT,dy)*e;Z=hz*(hz>0?tab(FT,dy):tab(BT,dy))*e}
-    const fw=Math.max(0,hz)**2,dx=X,d=(eyeY-Y)/.93,ax=Math.abs(dx);
-    Z-=.0065*G(ax-eD,.014)*G(d-.003,.011)*fw;Z+=.0065*G(d+.018,.008)*G(ax-.028,.03)*fw;
+    const fw=Math.max(0,hz)**2,dx=X,d=(eyeY-Y)/.9,ax=Math.abs(dx);
+    const sk=facePar(fem,cls).sock;Z-=(.005+.005*sk)*G(ax-eD,.014)*G(d-.003,.011)*fw;Z+=(.005+.004*sk)*G(d+.018,.008)*G(ax-.028,.03)*fw;
     {const tip=.044*ns,h=d<-.002?0:d<tip?.004+.013*ns*(d/tip)**1.4:.017*ns*G(d-tip,.008),sg=.0065+.005*Math.min(1,Math.max(0,d/tip));Z+=h*G(dx,sg)*fw}
     Z+=.007*ns*G(ax-.014*ns,.006)*G(d-.048*ns,.006)*fw;
     Z+=.0055*G(d-.07,.0075)*G(dx,.022)*fw;Z-=.003*G(d-.07,.002)*G(dx,.024)*fw;Z-=.0035*G(d-.086,.006)*G(dx,.02)*fw;Z+=(fem?.004:.0065)*G(d-.099,.008)*G(dx,.017)*fw;
@@ -6940,8 +6943,7 @@ function animeHead(root,byName,fem,cls,base,eyes){root.updateMatrixWorld(true);c
     P.setXYZ(i,cx+X,Y,cz+Z);
     if(hz>-.15)uv.setXY(i,Math.min(1,Math.max(0,dx/S+.5)),Math.min(1,Math.max(0,1-(268+d/S*512)/768)));else uv.setXY(i,.03,1-300/768)}
   geo.computeVertexNormals();
-  const skin=cls=='elf'?(fem?'#ecc6ae':'#e2b89c'):cls=='mage'?(fem?'#e6bea6':'#d8ad92'):(fem?'#e0ae92':'#c99476'),FX=faceTex(fem,cls,skin,512/S),mat=new TH.MeshStandardMaterial({map:FX.map,roughness:.55});
-  if(FX.emi){mat.emissiveMap=FX.emi;mat.emissive=new TH.Color(0xffffff);mat.emissiveIntensity=FX.glow}
+  const skin=cls=='elf'?(fem?'#e6b498':'#dcaa8a'):cls=='mage'?(fem?'#e2a88c':'#d89e80'):(fem?'#e0a688':'#d09070'),FX=faceTex(fem,cls,skin,512/S),/* b336: the face is a painting with its own light and shade (2D illustration look), so the scene light never smears the sculpt */mat=new TH.MeshBasicMaterial({map:FX.map});
   const grp=new TH.Group(),head=new TH.Mesh(geo,mat);grp.add(head);
   /* ears; pointed for elves */const em=new TH.MeshStandardMaterial({color:skin,roughness:.65,emissive:new TH.Color(skin).multiplyScalar(.15)});
   for(const s of[-1,1]){let e;if(cls=='elf'){e=new TH.Mesh(new TH.ConeGeometry(.018,.085,10),em);e.position.set(cx+s*rx*.96,eyeY+.012,cz-.012);e.rotation.set(-.5,0,-s*1.05)}

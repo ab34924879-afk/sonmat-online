@@ -12,8 +12,7 @@
 <style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}/* b342: 2D portraits on the select screen breathe gently (compositor-only transform, no redraw) */
 .csSlot .fig.pt{animation:ptBreath 4.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes ptBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
-/* the painting already carries its own light: no brightness boost (it washed the faces out), just a warm rim and a ground shadow; a touch smaller so neighbours never overlap */
-#slotOv .csSlot .fig.pt canvas{height:90%!important}
+/* the painting already carries its own light: no brightness boost (it washed the faces out), just a warm rim and a ground shadow; drawn head to toe in the same frame as the old 3D figures */
 #slotOv .csSlot.on .fig.pt canvas{filter:drop-shadow(0 0 1px rgba(255,226,180,.45)) drop-shadow(0 0 12px rgba(255,170,90,.16)) drop-shadow(0 8px 12px rgba(0,0,0,.85))!important}
 </style>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

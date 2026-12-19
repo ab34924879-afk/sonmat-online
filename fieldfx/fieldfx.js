@@ -174,6 +174,9 @@ function* groundGen(g,E){
   const pat=(x,k)=>{const cv=texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
+  /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 19 classes now) */
+  let wvM=0,ownP=false;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
+  const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:-c-2;wv[k]+=w;wvM|=1<<k};
   for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
     /* skip chunks with no natural ground */
     let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls.get(j*N+i)>=0){any=true;break}
@@ -188,17 +191,19 @@ function* groundGen(g,E){
       /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
       const wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
       const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
-      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;wv.fill(0);
-      const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i);if(c>=0)wv[c]+=w;else if(c==-1||!own)wv[NC]+=w;else wv[-c-2]+=w};
+      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
-      let s=0;for(let k=0;k<=NC;k++){const w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
-      for(let k=0;k<=NC;k++)wv[k]/=s;
+      /* b389 speed: only the few classes this pixel touched are visited (wvM holds them as bits, lowest first), never all twenty;
+         every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
+      let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
+      for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
-        const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w)}
+        const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}
       if(wv[3]>0){/* paths get grass growing back along their middle in places */
-        const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg)}
+        const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg);wvM|=1}
       keepW[p]=wv[NC];let cum=0;
-      for(let k=0;k<NC;k++){const w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}}}
+      for(let b=wvM&~(1<<NC);b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}
+      for(let b=wvM;b;b&=b-1)wv[31-Math.clz32(b&-b)]=0;wvM=0}}
     Tm+=performance.now()-t1;yield 0;const t2=performance.now();
     /* draw each class through its mask, in the order used for the running alphas */
     const bx=(ci0-cj1)*HW+OX,by=(ci0+cj0)*HH,bw=(ci1-ci0+cj1-cj0)*HW,bh=(ci1-ci0+cj1-cj0)*HH;

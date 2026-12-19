@@ -10,10 +10,10 @@ const RG=(g,x,y,r,st)=>{const q=g.createRadialGradient(x,y,0,x,y,Math.max(.01,r)
 const OL='#1a120c';
 /* village looks */
 const ST={
-  sol:{name:'솔빛',metal:['#f4f7fa','#b8c2cc','#6a7480','#3a424c'],trim:'#d8b24a',cloth:['#2c4f8e','#1a3266','#0e1c3c'],cape:['#24427a','#122448'],plume:['#ff8a3a','#c8401a'],helm:'kettle',emblem:'pine',weapon:'spear',shield:'kite',skin:['#f0c49c','#d09a72','#a06c48']},
-  dawn:{name:'여명',metal:['#fff6e6','#e0c8a0','#9a8060','#4e3e2a'],trim:'#f0c050',cloth:['#c8506a','#8e2a48','#4e1428'],cape:['#e8a050','#a85a2a'],plume:null,crest:['#fff0d0','#f0a040'],helm:'crest',emblem:'sun',weapon:'spear',shield:'round',skin:['#f2c8a0','#d4a07a','#a2724e']},
-  port:{name:'바람항',metal:['#f0ece0','#c0b8a0','#7a7058','#3e382a'],trim:'#c89a3a',cloth:['#2a8a8a','#1a6066','#0c3438'],cape:null,sash:'#e8e0c8',plume:null,helm:'morion',emblem:'anchor',weapon:'halberd',shield:null,skin:['#e2b088','#c08860','#8a5a38']},
-  frost:{name:'서리성',metal:['#ffffff','#cfdcea','#8a9cb4','#4a5a74'],trim:'#9ec8f0',cloth:['#f4f8fc','#c8d6e6','#8aa0bc'],cape:['#eef2f6','#b8c4d0'],fur:true,plume:null,helm:'winged',emblem:'flake',weapon:'icespear',shield:null,skin:['#f6d4bc','#dcae92','#a87c62']},
+  sol:{name:'솔빛',metal:['#dfe3e6','#a9b0b7','#6a7480','#3a424c'],trim:'#d8b24a',cloth:['#2e4a78','#1c3058','#0e1a34'],cape:['#283f68','#14223e'],plume:['#ff8a3a','#c8401a'],helm:'kettle',emblem:'pine',weapon:'spear',shield:'kite',skin:['#f0c49c','#d09a72','#a06c48']},
+  dawn:{name:'여명',metal:['#ece2d0','#cdb894','#9a8060','#4e3e2a'],trim:'#f0c050',cloth:['#c8506a','#8e2a48','#4e1428'],cape:['#e8a050','#a85a2a'],plume:null,crest:['#fff0d0','#f0a040'],helm:'crest',emblem:'sun',weapon:'spear',shield:'round',skin:['#f2c8a0','#d4a07a','#a2724e']},
+  port:{name:'바람항',metal:['#ddd8ca','#b2aa94','#7a7058','#3e382a'],trim:'#c89a3a',cloth:['#2a8a8a','#1a6066','#0c3438'],cape:null,sash:'#e8e0c8',plume:null,helm:'morion',emblem:'anchor',weapon:'halberd',shield:null,skin:['#e2b088','#c08860','#8a5a38']},
+  frost:{name:'서리성',metal:['#eef2f6','#c6d2de','#8a9cb4','#4a5a74'],trim:'#9ec8f0',cloth:['#f4f8fc','#c8d6e6','#8aa0bc'],cape:['#eef2f6','#b8c4d0'],fur:true,plume:null,helm:'winged',emblem:'flake',weapon:'icespear',shield:null,skin:['#f6d4bc','#dcae92','#a87c62']},
   ember:{name:'잿불',metal:['#8a8a90','#4a4a52','#2a2a30','#121216'],trim:'#d87a2a',cloth:['#b02a22','#7a1612','#3e0a08'],cape:['#5a1410','#2a0806'],plume:null,helm:'horned',emblem:'flame',weapon:'glaive',shield:null,skin:['#e0a880','#b87a56','#7a4a2e']}};
 let TOWNS=null;/* [{x,y,r,st}] from index.html */
 function styleAt(x,y){if(TOWNS){let best=null,bd=1e9;for(const t of TOWNS){const d=Math.hypot(x-t.x,y-t.y)-t.r;if(d<bd){bd=d;best=t}}if(best&&bd<30)return best.st}return'sol'}
@@ -91,7 +91,7 @@ function paint(g,s,br){
     g.strokeStyle=s.trim;g.lineWidth=.8;g.beginPath();g.moveTo(-6.6,hy-6.5);g.lineTo(6.6,hy-6.5);g.stroke()}
 }
 const cache={};
-function sprite(st,f){const kk=st+f;if(cache[kk])return cache[kk];const c=document.createElement('canvas');c.width=BW*SC;c.height=BH*SC;const g=c.getContext('2d');g.scale(SC,SC);g.translate(BX,BY);paint(g,ST[st],Math.sin(f/4*TAU)*.6);return cache[kk]=c}
+function sprite(st,f){const kk=st+f;if(cache[kk])return cache[kk];const c=document.createElement('canvas');c.width=BW*SC;c.height=BH*SC;const g=c.getContext('2d');g.scale(SC,SC);g.translate(BX,BY);paint(g,ST[st],Math.sin(f/4*TAU)*.6);/* b331: worn steel and lived-in cloth: grain, a duller palette, light falling from helm to boots, grime at the feet */if(window.WEATHERCV)WEATHERCV(c,{grain:.07,desat:.2,foot:.25,footH:.14,fall:.14});return cache[kk]=c}
 /* ctx is already at the guard's feet and scaled like the painted NPCs (0.66) */
 function draw(ctx,n,br,time){const st=n.gst||(n.gst=styleAt(n.x,n.y));const f=((((time||0)*2+n.x)%4)+4)%4|0,c=sprite(st,f);ctx.save();if((n.face||1)<0)ctx.scale(-1,1);ctx.drawImage(c,-BX,-BY,BW,BH);ctx.restore();return true}
 window.GUARDART={draw,styleAt,setTowns:t=>{TOWNS=t},styles:Object.keys(ST),sprite};

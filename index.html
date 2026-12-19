@@ -653,7 +653,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 330</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b330</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 332</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b332</div><div id="errBox" hidden></div>
 <div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" type="button" aria-label="메뉴"><svg viewBox="0 0 32 32"><path d="M7 9h18M7 16h18M7 23h18" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/></svg>메뉴</button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -6793,9 +6793,9 @@ const BASE='models/',ld=new GLTFLoader(),GC={},get=f=>GC[f]||(GC[f]=new Promise(
   const go=()=>{try{const s=atob(D()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.QM_D[n]=null;ld.parse(u.buffer,'',ok,no)}catch(e){no(e)}};if(D())return go();
   const sc=document.createElement('script');sc.src=BASE+n+'.js?v=1';sc.onload=()=>D()?go():no(new Error('no data '+n));sc.onerror=()=>no(new Error('load '+n));document.head.appendChild(sc)}));
 let R=null,S,cam,LT,freeT=0;
-function setup(){if(R)return;const c=document.createElement('canvas');R=new TH.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});/* no synchronous shader error readback: the driver compiles in the background instead of stalling a frame */R.debug.checkShaderErrors=false;R.setPixelRatio(1);R.outputEncoding=TH.sRGBEncoding;R.toneMapping=TH.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.setClearColor(0,0);
+function setup(){if(R)return;const c=document.createElement('canvas');R=new TH.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});/* no synchronous shader error readback: the driver compiles in the background instead of stalling a frame */R.debug.checkShaderErrors=false;R.setPixelRatio(1);R.outputEncoding=TH.sRGBEncoding;R.toneMapping=TH.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.setClearColor(0,0);
   S=new TH.Scene();cam=new TH.PerspectiveCamera(20,.62,.1,40);cam.position.set(0,1.55,7.2);cam.lookAt(0,.93,0);
-  const key=new TH.DirectionalLight(0xfff0dc,2.7);key.position.set(.9,5,3);S.add(key);const rim=new TH.DirectionalLight(0x9fb8ff,1.4);rim.position.set(-2.2,2.6,-3.4);S.add(rim);const rim2=new TH.DirectionalLight(0xffc890,.7);rim2.position.set(2.6,1.6,-2.6);S.add(rim2);
+  /* b331: a softer, lower key so faces and pale cloth keep their form instead of washing out to white */const key=new TH.DirectionalLight(0xffecd6,2.2);key.position.set(2.3,4.2,2.6);S.add(key);const rim=new TH.DirectionalLight(0x9fb8ff,1.4);rim.position.set(-2.2,2.6,-3.4);S.add(rim);const rim2=new TH.DirectionalLight(0xffc890,.7);rim2.position.set(2.6,1.6,-2.6);S.add(rim2);
   const fill=new TH.DirectionalLight(0xffe0c8,.35);fill.position.set(-3,1,3);S.add(fill);S.add(new TH.HemisphereLight(0xcfd8ff,0x2a2018,.32));const fr=new TH.DirectionalLight(0xfff2e6,.3);fr.position.set(0,1.7,8);S.add(fr);/* warm light bouncing up from the lit floor, and a brighter cool edge */const bo=new TH.DirectionalLight(0xffa868,.6);bo.position.set(0,-2.2,2.4);S.add(bo);rim.intensity=1.9;
   /* image-based light: a warm hall with a bright opening overhead and torch glow at the sides, so steel, gold and leather get real reflections */
   try{const ec=document.createElement('canvas');ec.width=512;ec.height=256;const x=ec.getContext('2d');let q=x.createLinearGradient(0,0,0,256);q.addColorStop(0,'#fff1dc');q.addColorStop(.3,'#8a7058');q.addColorStop(.5,'#3a2c22');q.addColorStop(.62,'#2a1e16');q.addColorStop(1,'#0a0705');x.fillStyle=q;x.fillRect(0,0,512,256);
@@ -6815,14 +6815,16 @@ function staff(){const g=new TH.Group(),wood=new TH.MeshStandardMaterial({color:
   const s=new TH.Mesh(new TH.CylinderGeometry(.018,.024,1.6,10),wood);s.position.y=.25;g.add(s);const top=new TH.Mesh(new TH.TorusGeometry(.06,.014,8,20),wood);top.position.y=1.08;g.add(top);const o=new TH.Mesh(new TH.IcosahedronGeometry(.045,1),gem);o.position.y=1.08;g.add(o);return g}
 /* stylized cartoon head: replaces the realistic face with a smooth head and a hand-painted face texture (original art) */
 const EYEC={knight:['#1d3f7a','#5f9be0'],elf:['#1f5a32','#6fc48a'],mage:['#4a1f7a','#b07ae8'],squire:['#4a2c18','#b07a48']};
-function faceTex(fem,cls,skin){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=skin;g.fillRect(0,0,512,512);
+function faceTex(fem,cls,skin,k=1100){const c=document.createElement('canvas');c.width=512;c.height=768;const g=c.getContext('2d');g.fillStyle=skin;g.fillRect(0,0,512,768);
+  /* b332: the canvas runs on below the eyes to the chin at real scale (k px per metre): nose base 5 cm, mouth 7 cm, chin 11 cm under the eyes */
+  const NB=268+k*(fem?.0425:.05),MY=268+k*.07,CH=268+k*.108;
   /* natural painted face (original): almond eyes of real proportion, defined brows, a shaded nose and soft lips, with planes of light and shade so the head never reads as a blank ball */
   const [ic0,ic1]=EYEC[cls]||EYEC.squire,EY=268,sh=(x,y,r,c0,c1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
   /* temples and jaw sides darker, centre of the face catching the light */
-  {const q=g.createLinearGradient(0,0,512,0);q.addColorStop(0,'rgba(120,60,40,.42)');q.addColorStop(.22,'rgba(120,60,40,.1)');q.addColorStop(.5,'rgba(255,230,210,.08)');q.addColorStop(.78,'rgba(120,60,40,.12)');q.addColorStop(1,'rgba(120,60,40,.5)');g.fillStyle=q;g.fillRect(0,0,512,512)}
-  {const q=g.createLinearGradient(0,EY+150,0,512);q.addColorStop(0,'rgba(110,55,40,0)');q.addColorStop(1,'rgba(110,55,40,.45)');g.fillStyle=q;g.fillRect(0,EY+150,512,512)}
+  {const q=g.createLinearGradient(0,0,512,0);q.addColorStop(0,'rgba(120,60,40,.16)');q.addColorStop(.2,'rgba(120,60,40,.1)');q.addColorStop(.5,'rgba(255,230,210,.07)');q.addColorStop(.8,'rgba(120,60,40,.1)');q.addColorStop(1,'rgba(120,60,40,.16)');g.fillStyle=q;g.fillRect(0,0,512,768)}
+  {const q=g.createLinearGradient(0,MY,0,768);q.addColorStop(0,'rgba(110,55,40,0)');q.addColorStop(.6,'rgba(110,55,40,.18)');q.addColorStop(1,'rgba(90,45,34,.5)');g.fillStyle=q;g.fillRect(0,MY,512,768)}
   /* eye sockets */for(const s2 of[-1,1])sh(256+s2*112,EY-6,110,'rgba(120,64,54,.22)','rgba(120,64,54,0)');
-  /* cheeks */for(const s2 of[-1,1])sh(256+s2*140,EY+100,fem?70:60,fem?'rgba(225,110,110,.26)':'rgba(200,100,90,.14)','rgba(225,110,110,0)');
+  /* cheeks */for(const s2 of[-1,1])sh(256+s2*140,(EY+NB)/2+20,fem?70:60,fem?'rgba(225,110,110,.26)':'rgba(200,100,90,.14)','rgba(225,110,110,0)');
   for(const s2 of[-1,1]){const ex=256+s2*112,ey=EY,W=fem?66:62,H=fem?40:34;g.save();g.translate(ex,ey);g.scale(s2,1);
     const eye=new Path2D();eye.moveTo(-W,6);eye.bezierCurveTo(-W*.55,-H*1.05,W*.55,-H*1.1,W,-H*.15);eye.bezierCurveTo(W*.6,H*.75,-W*.5,H*.85,-W,6);eye.closePath();
     g.fillStyle='#efe6e0';g.fill(eye);g.save();g.clip(eye);
@@ -6834,17 +6836,23 @@ function faceTex(fem,cls,skin){const c=document.createElement('canvas');c.width=
     if(fem){g.lineWidth=4;g.beginPath();g.moveTo(W*.95,-H*.25);g.quadraticCurveTo(W*1.18,-H*.5,W*1.28,-H*.8);g.stroke()}
     /* upper lid crease and lower lid */g.strokeStyle='rgba(110,56,44,.55)';g.lineWidth=3;g.beginPath();g.moveTo(-W*.75,-H*1.05);g.bezierCurveTo(-W*.3,-H*1.75,W*.5,-H*1.7,W*.95,-H*.85);g.stroke();
     g.strokeStyle='rgba(120,60,50,.5)';g.lineWidth=2.5;g.beginPath();g.moveTo(-W*.7,H*.55);g.quadraticCurveTo(0,H*1.05,W*.8,H*.2);g.stroke();
-    /* brow: tapered strokes of hair */const bc=fem?'#3a2418':'#24160e';g.strokeStyle=bc;for(let k=0;k<(fem?14:20);k++){const t=k/(fem?13:19),x=-W*.95+t*W*2,y=-H*2.25-Math.sin(t*2.6)*H*(fem?.55:.35)+(fem?0:t*4);g.lineWidth=fem?(5-t*2.5):(8-t*3.5);g.beginPath();g.moveTo(x-6,y+5);g.lineTo(x+7,y-2);g.stroke()}
+    /* brow: tapered strokes of hair */const bc=fem?'#3a2418':'#24160e';g.strokeStyle=bc;/* b332: fuller brows now that they are painted, not lumps */for(let k=0;k<(fem?20:30);k++){const t=k/(fem?19:29),x=-W*.95+t*W*2,y=-H*2.25-Math.sin(t*2.6)*H*(fem?.55:.35)+(fem?0:t*4);g.lineWidth=fem?(15-t*8):(24-t*11);g.globalAlpha=.55+.45*Math.sin(Math.min(1,t*1.4)*Math.PI/2);g.beginPath();g.moveTo(x-10,y+9);g.lineTo(x+12,y-4);g.stroke()}g.globalAlpha=1;
     g.restore()}
-  /* nose: bridge highlight, shaded side, tip and nostrils */
-  {const q=g.createLinearGradient(240,0,276,0);q.addColorStop(0,'rgba(255,236,220,.0)');q.addColorStop(.4,'rgba(255,236,220,.28)');q.addColorStop(1,'rgba(255,236,220,0)');g.fillStyle=q;g.fillRect(240,EY-10,36,90)}
-  g.fillStyle='rgba(130,64,50,.28)';g.beginPath();g.moveTo(268,EY);g.quadraticCurveTo(282,EY+60,280,EY+86);g.lineTo(268,EY+86);g.quadraticCurveTo(272,EY+40,262,EY);g.closePath();g.fill();
-  sh(256,EY+96,26,'rgba(120,60,48,.32)','rgba(120,60,48,0)');g.fillStyle='rgba(90,40,34,.65)';g.beginPath();g.ellipse(242,EY+98,6,3.4,.3,0,7);g.ellipse(270,EY+98,6,3.4,-.3,0,7);g.fill();
-  g.fillStyle='rgba(255,236,220,.35)';g.beginPath();g.ellipse(256,EY+86,8,5,0,0,7);g.fill();
-  /* lips */const mY=EY+142,mw=fem?34:38;g.fillStyle=fem?'#b8605c':'#a8665a';g.beginPath();g.moveTo(256-mw,mY);g.quadraticCurveTo(256-mw*.5,mY-9,256-4,mY-6);g.quadraticCurveTo(256,mY-3,256+4,mY-6);g.quadraticCurveTo(256+mw*.5,mY-9,256+mw,mY);g.quadraticCurveTo(256,mY+(fem?16:11),256-mw,mY);g.closePath();g.fill();
-  g.strokeStyle='rgba(70,30,26,.8)';g.lineWidth=3;g.beginPath();g.moveTo(256-mw,mY);g.quadraticCurveTo(256,mY+3,256+mw,mY);g.stroke();g.fillStyle='rgba(255,220,210,.35)';g.beginPath();g.ellipse(256,mY+6,fem?12:10,3,0,0,7);g.fill();
-  sh(256,mY+36,30,'rgba(120,60,48,.22)','rgba(120,60,48,0)');
-  if(!fem){g.fillStyle='rgba(70,50,44,.1)';g.fillRect(150,mY-20,212,110)}
+  /* nose: bridge highlight, shaded side, tip and nostrils, placed at the real nose base (NB) */
+  {const q=g.createLinearGradient(242,0,270,0);q.addColorStop(0,'rgba(255,236,220,0)');q.addColorStop(.45,'rgba(255,236,220,.24)');q.addColorStop(1,'rgba(255,236,220,0)');g.fillStyle=q;g.fillRect(242,EY-10,28,NB-EY-14)}
+  g.fillStyle='rgba(130,64,50,.22)';g.beginPath();g.moveTo(266,EY+4);g.quadraticCurveTo(284,(EY+NB)/2,286,NB-10);g.lineTo(270,NB-8);g.quadraticCurveTo(272,(EY+NB)/2,262,EY+4);g.closePath();g.fill();
+  sh(256,NB+4,34,'rgba(110,52,40,.38)','rgba(110,52,40,0)');g.fillStyle='rgba(80,36,30,.7)';g.beginPath();g.ellipse(240,NB-2,8,4,.35,0,7);g.ellipse(272,NB-2,8,4,-.35,0,7);g.fill();
+  g.fillStyle='rgba(255,236,220,.3)';g.beginPath();g.ellipse(256,NB-16,10,7,0,0,7);g.fill();
+  /* philtrum: two soft ridges from nose to lip */g.strokeStyle='rgba(120,60,48,.16)';g.lineWidth=5;for(const s2 of[-1,1]){g.beginPath();g.moveTo(256+s2*9,NB+8);g.lineTo(256+s2*13,MY-16);g.stroke()}
+  /* lips at real width (corners under the pupils' inner edge) */const mY=MY,mw=fem?60:64,ut=fem?20:17,lt=fem?24:21;g.fillStyle=fem?'#b25e58':'#985246';
+  g.beginPath();g.moveTo(256-mw,mY);g.bezierCurveTo(256-mw*.6,mY-ut*.5,256-mw*.25,mY-ut,256-6,mY-ut*.8);g.quadraticCurveTo(256,mY-ut*.55,256+6,mY-ut*.8);g.bezierCurveTo(256+mw*.25,mY-ut,256+mw*.6,mY-ut*.5,256+mw,mY);
+  g.bezierCurveTo(256+mw*.55,mY+lt*1.05,256-mw*.55,mY+lt*1.05,256-mw,mY);g.closePath();g.fill();
+  g.strokeStyle='rgba(60,26,22,.85)';g.lineWidth=3.5;g.beginPath();g.moveTo(256-mw,mY);g.bezierCurveTo(256-mw*.4,mY+4,256+mw*.4,mY+4,256+mw,mY);g.stroke();
+  for(const s2 of[-1,1])sh(256+s2*mw,mY+1,9,'rgba(70,30,26,.5)','rgba(70,30,26,0)');
+  g.fillStyle='rgba(255,222,210,.3)';g.beginPath();g.ellipse(256,mY+lt*.45,mw*.35,lt*.18,0,0,7);g.fill();
+  /* under the lip and round the chin */sh(256,mY+lt+16,34,'rgba(110,52,40,.26)','rgba(110,52,40,0)');sh(256,CH-30,40,'rgba(255,230,210,.12)','rgba(255,230,210,0)');
+  /* jaw line in shade, so the chin stands out from the neck */{const q=g.createLinearGradient(0,CH-50,0,CH+20);q.addColorStop(0,'rgba(90,45,34,0)');q.addColorStop(1,'rgba(80,40,30,.45)');g.fillStyle=q;g.fillRect(0,CH-50,512,90)}
+  /* a man's shaven shadow along the jaw: soft, never a box */if(!fem)for(const[x,y,r]of[[256,mY+60,110],[150,mY+10,80],[362,mY+10,80]])sh(x,y,r,'rgba(70,52,46,.13)','rgba(70,52,46,0)');
   const t=new TH.CanvasTexture(c);t.encoding=TH.sRGBEncoding;t.anisotropy=4;return t}
 function skinMat(m,i,M,acc,t){const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,S=m.skeleton;acc.elements.fill(0);
   for(let c=0;c<4;c++){const w=sw[GI[c]](i);if(!w)continue;t.multiplyMatrices(S.bones[si[GI[c]](i)].matrixWorld,S.boneInverses[si[GI[c]](i)]);for(let e=0;e<16;e++)acc.elements[e]+=w*t.elements[e]}
@@ -6861,19 +6869,32 @@ function animeHead(root,byName,fem,cls,base,eyes){root.updateMatrixWorld(true);c
   const crown=pct(H.map(p=>p[1]),.995),front=H.filter(p=>Math.abs(p[0]-cx)<.03&&p[2]>eyeZ-.05),chin=Math.min(...front.map(p=>p[1]));
   const back=pct(H.map(p=>p[2]),.01),band=H.filter(p=>Math.abs(p[1]-eyeY)<.03&&p[2]>eyeZ-.07);const rx=pct(band.map(p=>Math.abs(p[0]-cx)),.97)*1.04;
   const ry=(crown-chin)/2*1.02,cy=(crown+chin)/2,fz=eyeZ+.012,rz=(fz-back)/2,cz=(fz+back)/2;
-  const geo=new TH.SphereGeometry(1,56,40),P=geo.attributes.position,uv=geo.attributes.uv,S=eD*3.7;
-  for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const t=y<0?-y:0;
-    x*=1-.5*Math.pow(t,1.7);if(z>0){z*=.9-.14*Math.pow(t,2)}if(y<0)y*=1-.3*t;
-    const wx=cx+x*rx,wy=cy+y*ry,wz=cz+z*rz;P.setXYZ(i,wx,wy,wz);
-    if(z>-.05)uv.setXY(i,Math.min(1,Math.max(0,(wx-cx)/S+.5)),Math.min(1,Math.max(0,(wy-eyeY)/S+.5)));else uv.setXY(i,0,0)}
+  /* b332 head (our own sculpt, in metres from the eyes): a human skull and face instead of a ball. The lower face is built from real
+     proportions (eye to nose base 5 cm, to mouth 7 cm, to chin about 11 cm) with a jaw that keeps its width to the angle and turns in to the
+     chin, a back that tucks in to the neck, and modelled sockets, brow, nose, lips and chin so the light finds real planes */
+  const ce=crown-eyeY,ec=Math.max(.095,Math.min(eyeY-chin+.01,.112)),fs=fem?.94:1,G=(a,s)=>Math.exp(-a*a/(2*s*s)),
+    tab=(T,d)=>{if(d<=T[0][0])return T[0][1];for(let k=1;k<T.length;k++)if(d<=T[k][0]){const[a0,v0]=T[k-1],[a1,v1]=T[k],u=(d-a0)/(a1-a0),e=u*u*(3-2*u);return v0+(v1-v0)*e}return T[T.length-1][1]},
+    WT=[[0,rx],[.025,rx*.96],[.05,rx*.87*fs],[.075,rx*.76*fs],[.092,rx*.6*fs],[ec-.005,rx*.35*fs],[ec,0]],
+    FT=[[0,rz],[.05,rz*.97],[.08,rz*.92],[.1,rz*.8],[ec,rz*.45]],BT=[[0,rz],[.035,rz*.93],[.065,rz*.68],[.09,rz*.5],[ec,rz*.25]];
+  const geo=new TH.SphereGeometry(1,64,52),P=geo.attributes.position,uv=geo.attributes.uv,S=eD*3.7,ns=fem?.85:1;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),R0=Math.hypot(x,z)||1e-6,hx=x/R0,hz=z/R0;let X,Y,Z;
+    if(y>=0){Y=eyeY-.01+y*(ce+.01);X=x*rx*(1-.05*y*y);Z=z*rz}
+    else{const dy=.01+(-y)*(ec-.01);Y=eyeY-dy;const e=Math.pow(R0,.85);X=hx*tab(WT,dy)*e;Z=hz*(hz>0?tab(FT,dy):tab(BT,dy))*e}
+    const fw=Math.max(0,hz)**2,dx=X,d=eyeY-Y,ax=Math.abs(dx);
+    Z-=.0065*G(ax-eD,.014)*G(d-.003,.011)*fw;Z+=.0065*G(d+.018,.008)*G(ax-.028,.03)*fw;
+    {const tip=.044*ns,h=d<-.002?0:d<tip?.004+.013*ns*(d/tip)**1.4:.017*ns*G(d-tip,.008),sg=.0065+.005*Math.min(1,Math.max(0,d/tip));Z+=h*G(dx,sg)*fw}
+    Z+=.007*ns*G(ax-.014*ns,.006)*G(d-.048*ns,.006)*fw;
+    Z+=.0055*G(d-.07,.0075)*G(dx,.022)*fw;Z-=.003*G(d-.07,.002)*G(dx,.024)*fw;Z-=.0035*G(d-.086,.006)*G(dx,.02)*fw;Z+=(fem?.004:.0065)*G(d-.099,.008)*G(dx,.017)*fw;
+    X+=Math.sign(dx)*.003*G(ax-.056,.012)*G(d-.025,.015);Z+=.004*G(ax-.045,.014)*G(d-.02,.012)*fw;
+    P.setXYZ(i,cx+X,Y,cz+Z);
+    if(hz>-.15)uv.setXY(i,Math.min(1,Math.max(0,dx/S+.5)),Math.min(1,Math.max(0,1-(268+d/S*512)/768)));else uv.setXY(i,.03,1-300/768)}
   geo.computeVertexNormals();
-  const skin=fem?'#e6b398':'#d29f82',mat=new TH.MeshStandardMaterial({map:faceTex(fem,cls,skin),roughness:.6});
+  const skin=fem?'#dba68a':'#c48e70',mat=new TH.MeshStandardMaterial({map:faceTex(fem,cls,skin,512/S),roughness:.55});
   const grp=new TH.Group(),head=new TH.Mesh(geo,mat);grp.add(head);
   /* ears; pointed for elves */const em=new TH.MeshStandardMaterial({color:skin,roughness:.65,emissive:new TH.Color(skin).multiplyScalar(.15)});
   for(const s of[-1,1]){let e;if(cls=='elf'){e=new TH.Mesh(new TH.ConeGeometry(.018,.085,10),em);e.position.set(cx+s*rx*.96,eyeY+.012,cz-.012);e.rotation.set(-.5,0,-s*1.05)}
     else continue;grp.add(e)}
-  /* a modelled nose and a soft brow ridge give the face real light and shade */{const nm=new TH.MeshStandardMaterial({color:skin,roughness:.6}),ns=new TH.Mesh(new TH.SphereGeometry(1,16,12),nm);ns.scale.set(eD*.2,eD*(fem?.42:.5),eD*(fem?.28:.34));ns.position.set(cx,eyeY-eD*.62,fz-eD*.02);ns.rotation.x=-.25;grp.add(ns);
-    for(const s2 of[-1,1]){const br=new TH.Mesh(new TH.SphereGeometry(1,14,10),nm);br.scale.set(eD*.62,eD*.16,eD*.2);br.position.set(cx+s2*eD*.95,eyeY+eD*.55,fz-eD*.22);grp.add(br)}}
+  /* b332: nose, brow and chin are modelled in the head itself */
   grp.updateMatrixWorld(true);const inv=new TH.Matrix4().copy(hb.matrixWorld).invert();grp.applyMatrix4(inv);hb.add(grp);hb.scale.multiplyScalar(1.07);
   return {rx,ry,rz,cy,cz,eyeY,eyeZ,eD,chin,crown}}
 
@@ -7023,10 +7044,14 @@ const ITR=[[200.2,83],[201.6,80],[203.4,77.6],[204.5,75.4]].map(([a,b])=>[a*WSC,
 const DUN=new Uint8Array(N*N),ISL=new Uint8Array(N*N),SEA=new Uint8Array(N*N),RIVM=new Uint8Array(N*N),RFX=new Float32Array(N*N*2),PIERM=new Uint8Array(N*N);
 /* objects: 1 tree 2 rock 3 pillar 4 bonfire 5 bush 6 flowers 7 lantern 8 fence 9 building 10 building body
    11 well 12 barrels 13 tall grass 14 reeds 15 log 16 anvil 17 crates */
+/* b331: the borders between hunting grounds meander (a slow noise warp of the old-map coordinates, about seven tiles either way)
+   instead of running along ruler lines, so one ground fades into the next. The walls between grounds stay on their straight survey lines (a bent palisade would step tile by tile); only the ground itself drifts across them */
+const WRP=(x,y)=>{const I=x/WSC,J=y/WSC;return[I+(noise(I/9,J/9,401)-.5)*5,J+(noise(I/9,J/9,409)-.5)*5]};
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   /* I,J: the old map's coordinates (borders between grounds); i,j: the real tile (detail, props) */
   const I=(i+.5)/WSC,J=(j+.5)/WSC,d=Math.hypot(i+.5-C,j+.5-C),n=noise(I/7,J/7,11)*.7+noise(i/4,j/4,57)*.3,f=noise(I/5,J/5,101),dr=Math.hypot(i-RU.x,j-RU.y);
   let t=GR,o=0;
+  const[Iw,Jw]=WRP(i+.5,j+.5);
   const wsx=WS-1-(noise(J/5,3,171)-.5)*5,wsy=WS-1-(noise(I/5,7,173)-.5)*5,dWW=Math.hypot(i+.5-WWD.x,j+.5-WWD.y);
   if(I<wsx&&J>=62+WS&&Math.hypot(i+.5-DK.x,j+.5-DK.y)<6.2){DUN[id(i,j)]=1;/* 지하던전 입구 in the south forest */const dD=Math.hypot(i+.5-DK.x,j+.5-DK.y);t=dD<3.4?STONE:hash(i,j+9)<.6?RUIN:GR;if(dD>4.4&&dD<5.6&&hash(i+3,j+1)<.4)o=3;else if(dD>3.6&&hash(i+7,j+2)<.06)o=2}
   else if(I<wsx&&J>=62+WS){DUN[id(i,j)]=1;/* 거미 숲 (남쪽): the forest carries on above the dungeon */t=noise(i/5,j/5,193)<.3?DARK:GR;if(f>.55&&hash(i,j+3)<.18)o=1;else if(hash(i+2,j+9)<.045)o=20;else if(hash(i+5,j+3)<.03)o=15;else if(hash(i+1,j+5)<.07)o=5;else if(hash(i+9,j+4)<.08)o=13;else if(hash(i+3,j+7)<.02)o=2}
@@ -7050,16 +7075,21 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     if(dF<7&&dF>5.2&&hash(i+3,j+1)<.5)o=3;else if(dF<5){t=STONE;if(dF>1.8&&hash(i+8,j+2)<.06)o=2}else if(hash(i+7,j+1)<.07)o=2;else if(hash(i+6,j+6)<.025)o=3;else if(hash(i+5,j+3)<.01)o=20}
   else if(I>=113+WS&&J>=31+WS){const dG=Math.hypot(i-GB.x,j-GB.y),gn=noise(i/4,j/4,77);t=gn<.42?DARK:noise(i/3,j/3,91)<.62?RUIN:STONE;if(I<116+WS&&hash(i,j+4)<.5)t=DRY;
     if(dG<6.4&&dG>4.6&&hash(i+3,j+1)<.55)o=3;else if(dG<4.4){t=RUIN;if(dG>1.6&&hash(i+8,j+2)<.12)o=21}else if(hash(i+2,j+9)<.06)o=21;else if(hash(i+6,j+6)<.03)o=3;else if(hash(i+5,j+3)<.012||(f>.72&&hash(i,j)<.05))o=20;else if(hash(i+7,j+1)<.04)o=2}
-  else if(I>=65+WS&&J<61+WS){t=hash(i+4,j+8)<.1?DIRT:DRY;const dO=Math.hypot(i-OC.x,j-OC.y);if(hash(i+7,j+1)<.045)o=2;else if(hash(i+1,j+5)<.03)o=5;else if(f>.74&&hash(i,j)<.05)o=1}
-  else if(I>=66+WS&&J>=66+WS){t=SAND;const dS=Math.hypot(i-DS.x,j-DS.y),dT=Math.hypot(i-DT.x,j-DT.y);
+  else if(Iw>=65+WS&&Jw<61+WS){/* 오크 벌판 (b331): patchy steppe in broad drifts of dry grass, greener hollows and bare trampled earth; rocks and scrub in clumps.
+    오크 야영지: a wide circle of earth beaten bare by boots, ragged at its edge, camp clutter between the tents, nothing in the walkways */
+    const dO=Math.hypot(i+.5-OC.x,j+.5-OC.y),pn=noise(i/7,j/7,411),cl=noise(i/5,j/5,419);t=pn<.3?DIRT:pn>.66?GR:DRY;
+    const camp=dO<9.5+(noise(i/3,j/3,421)-.5)*3.2;
+    if(camp){t=dO<7.5||hash(i+2,j+5)<.55?DIRT:DRY;if(dO>2.6&&dO<4.4&&hash(i+5,j+9)<.05)o=[12,17,15][(hash(i,j+1)*3)|0];else if(dO>6.8&&hash(i+1,j+7)<.04)o=2}
+    else if(cl>.62&&hash(i+7,j+1)<.11)o=2;else if(cl<.3&&hash(i+1,j+5)<.07)o=5;else if(pn>.6&&hash(i+3,j+3)<.09)o=13;else if(hash(i+7,j+1)<.012)o=2;else if(f>.74&&hash(i,j)<.05)o=1}
+  else if(Iw>=66+WS&&Jw>=66+WS){t=SAND;const dS=Math.hypot(i-DS.x,j-DS.y),dT=Math.hypot(i-DT.x,j-DT.y);
     if(dS<3.1)t=WATER;else if(dS<4.6&&hash(i+2,j+7)<.32)o=23;else if(dT<6.5&&dT>1.8){t=hash(i,j+9)<.7?RUIN:SAND;if(hash(i+3,j)<.16)o=3}
     else if(hash(i+11,j+3)<.028)o=22;else if(hash(i+7,j+1)<.022)o=2;else if(hash(i+4,j+5)<.05)t=DRY}
   else if(J>=65+WS&&I<61+WS&&Math.hypot(i+.5-DK.x,j+.5-DK.y)<6.2){/* 지하던전 입구: worn flagstones, a broken ring of pillars round the stairway */const dD=Math.hypot(i+.5-DK.x,j+.5-DK.y);t=dD<3.4?STONE:hash(i,j+9)<.6?RUIN:GR;if(dD>4.4&&dD<5.6&&hash(i+3,j+1)<.4)o=3;else if(dD>3.6&&hash(i+7,j+2)<.06)o=2}
   else if(dWW<12*WSC&&!ISLD(i,j)){/* 달빛 늑대인간 언덕: moonlit hollow, stone circle round the altar, dead trees */t=noise(i/4,j/4,181)<.45?DARK:GR;
     if(dWW<3.2){t=STONE}else if(dWW<5.6&&dWW>4.2&&hash(i+3,j+1)<.45)o=3;else if(dWW<7){t=hash(i,j+9)<.6?RUIN:DARK}else if(hash(i+2,j+9)<.06)o=20;else if(hash(i+7,j+1)<.035)o=2;else if(f>.7&&hash(i,j)<.08)o=1;else if(hash(i+9,j+4)<.06)o=13}
-  else if(I<WS&&J<62+WS&&!ISLD(i,j)){/* 거미 숲: dense old forest with dead trunks */const dS2=Math.hypot(i+.5-SPD.x,j+.5-SPD.y);t=noise(i/5,j/5,191)<.32?DARK:GR;
+  else if(Iw<WS&&Jw<62+WS&&!ISLD(i,j)){/* 거미 숲: dense old forest with dead trunks */const dS2=Math.hypot(i+.5-SPD.x,j+.5-SPD.y);t=noise(i/5,j/5,191)<.32?DARK:GR;
     if(dS2<3)t=DARK;else if(f>.55&&hash(i,j+3)<.2)o=1;else if(hash(i+2,j+9)<.05)o=20;else if(hash(i+5,j+3)<.03)o=15;else if(hash(i+1,j+5)<.07)o=5;else if(hash(i+9,j+4)<.08)o=13}
-  else if(J<WS&&I<62+WS&&!ISLD(i,j)){/* 늑대 고원: windswept grass, boulders */t=noise(i/6,j/6,197)<.38?DRY:GR;const dL=Math.hypot(i+.5-WLF.x,j+.5-WLF.y);
+  else if(Jw<WS&&Iw<62+WS&&!ISLD(i,j)){/* 늑대 고원: windswept grass, boulders */t=noise(i/6,j/6,197)<.38?DRY:GR;const dL=Math.hypot(i+.5-WLF.x,j+.5-WLF.y);
     if(dL<2.6)t=DIRT;else if(dL<5&&hash(i+3,j+3)<.12)o=2;else if(hash(i+7,j+1)<.05)o=2;else if(hash(i+9,j+4)<.14)o=13;else if(f>.72&&hash(i,j)<.06)o=1;else if(hash(i+5,j+2)<.03)o=6}
   else if(n<.3&&d>VR+2.5)t=WATER;
   else if(n<.35&&d>VR+2.5)t=SAND;
@@ -7187,7 +7217,7 @@ const TE={x:(120+WS)*WSC,y:(50+WS)*WSC};let T1X=null,T1U=null,T2D=null;
 const TFL=[{n:'거인의 무덤',in:(x,y)=>x<(131+WS)*WSC},{n:'골렘 공방',in:(x,y)=>x>=(131+WS)*WSC}];
 const towF=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N||!TWR[id(i,j)])return 0;for(let k=0;k<TFL.length;k++)if(TFL[k].in(x,y))return k+1;return 0};
 const LAYS={1:{M:DUN,RQ,AT:DNT,AO:DNO,G:null,LM:null},2:{M:TWR,RQ:RQ2,AT:TWT,AO:TWO,G:null,LM:null}};
-function swapTiles(l=1){const L=LAYS[l];for(const q of L.RQ){let a=T[q];T[q]=L.AT[q];L.AT[q]=a;a=O[q];O[q]=L.AO[q];L.AO[q]=a}}
+let SWAPD=0;function swapTiles(l=1){SWAPD^=1<<l;const L=LAYS[l];for(const q of L.RQ){let a=T[q];T[q]=L.AT[q];L.AT[q]=a;a=O[q];O[q]=L.AO[q];L.AO[q]=a}}
 {const carve=(cx,cy,r,fl)=>{for(let j=Math.floor(cy-r-2);j<=cy+r+2;j++)for(let i=Math.floor(cx-r-2);i<=cx+r+2;i++){if(i<2||j<2||i>=N-2||j>=N-2)continue;const q=id(i,j);if(!DUN[q])continue;
     const a=Math.atan2(j+.5-cy,i+.5-cx),rr=r*(1+(noise(Math.cos(a)*1.3+cx,Math.sin(a)*1.3+cy,211)-.5)*.42);if(Math.hypot(i+.5-cx,j+.5-cy)<rr)DNT[q]=fl==1?(noise(i/3,j/3,221)<.3?STONE:RUIN):(noise(i/3,j/3,223)<.28?RUIN:DARK)}};
   const tunnel=(a,b,fl)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<=L;t+=.35){const u=t/L,w=Math.sin(u*Math.PI)*(noise(a[0]/WSC+u*3,a[1]/WSC,231)-.5)*5*WSC,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;carve(a[0]+(b[0]-a[0])*u+nx*w,a[1]+(b[1]-a[1])*u+ny*w,2.2,fl)}};
@@ -7372,7 +7402,7 @@ for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j),o=O[q];if(![1,2,3,5
 /* 무너진 감시탑: a broken outer ring of standing pillars at the edge of the widened ruin, with gaps */
 for(let k=0;k<30;k++){if(k%5==2)continue;const a=k/30*6.283+.2,i=Math.round(RU.x+Math.cos(a)*(RUR-2)),j=Math.round(RU.y+Math.sin(a)*(RUR-2));if(i>0&&j>0&&i<N-1&&j<N-1&&T[id(i,j)]!=WATER&&T[id(i,j)]!=DIRT&&!O[id(i,j)])O[id(i,j)]=3}
 /* orc camp: a loose ring of 6 tents with wide gaps, and 4 totems standing farther out */
-for(let k=0;k<6;k++){const a=k/6*6.283+.3,i=Math.round(OC.x+Math.cos(a)*5.6),j=Math.round(OC.y+Math.sin(a)*5.6);if(T[id(i,j)]!=WATER){for(let b=-1;b<=1;b++)for(let a2=-1;a2<=1;a2++)if(O[id(i+a2,j+b)]&&[1,2,3,5,13,15,20,21].includes(O[id(i+a2,j+b)]))O[id(i+a2,j+b)]=0;O[id(i,j)]=18}}
+for(let k=0;k<6;k++){/* b331: tents pitched where each family chose, not on a ruler circle */const a=k/6*6.283+.3+(hash(k*7+3,11)-.5)*.45,rr=5.3+hash(k*5+1,13)*1.4,i=Math.round(OC.x+Math.cos(a)*rr),j=Math.round(OC.y+Math.sin(a)*rr);if(T[id(i,j)]!=WATER){for(let b=-1;b<=1;b++)for(let a2=-1;a2<=1;a2++)if(O[id(i+a2,j+b)]&&[1,2,3,5,13,15,20,21].includes(O[id(i+a2,j+b)]))O[id(i+a2,j+b)]=0;O[id(i,j)]=18}}
 for(let k=0;k<4;k++){const a=k/4*6.283+.8,i=Math.round(OC.x+Math.cos(a)*8.6),j=Math.round(OC.y+Math.sin(a)*8.6);if(T[id(i,j)]!=WATER)O[id(i,j)]=19}
 /* beginner village: palisade with gates on the roads, shops, well, props */
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const d=Math.hypot(i+.5-C,j+.5-C),q=id(i,j);if(d>=VR&&d<VR+1&&T[q]!=DIRT){O[q]=8;if(T[q]==WATER||T[q]==SAND)T[q]=GR}}
@@ -7646,7 +7676,7 @@ for(const k in MT)MT[k].hp=Math.round(MT[k].hp*1.8);
    fields are a third as crowded), spread evenly over its whole ground in ones, twos and threes, never piled into one corner.
    spawnPool finds the ground (a quick random search, then only inside its box); the group spots are chosen best-of-ten, as far as
    possible from every monster already placed */
-const MOBX=3,MGR=new Map(),mgK=(cx,cy)=>cx*4096+cy;
+const MOBX=3,MFLD=1.2,MGR=new Map(),mgK=(cx,cy)=>cx*4096+cy;
 function mgAdd(x,y){const k=mgK(Math.floor(x/10),Math.floor(y/10));let A=MGR.get(k);if(!A)MGR.set(k,A=[]);A.push(x,y)}
 function mgNear(x,y){let b=99;const cx=Math.floor(x/10),cy=Math.floor(y/10);for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){const A=MGR.get(mgK(cx+a,cy+c));if(A)for(let k=0;k<A.length;k+=2){const d=Math.hypot(A[k]-x,A[k+1]-y);if(d<b)b=d}}return b}
 const spotOk=(test,x,y)=>free(x,y,.3,true)&&test(x,y)&&!town(x,y);
@@ -7658,7 +7688,7 @@ function spawnPool(test,want){const pool=[],need=Math.max(30,want*10);let x0=1,y
 function pick(test){const p=spawnPool(test,1);return p.length?{x:p[0][0],y:p[0][1]}:null}
 const mobs=[];
 /* the frost island belongs to frost monsters only, and frost monsters never spawn on the mainland */
-let SPISLE=0,FRG=2.4*WSC;const FRM=[];const LOWSUB={slime:'gwolf',bslime:'vspider',goblin:'orc',boar:'dwolf',mushr:'orca',thornw:'gwolf',spider:'vspider',miner:'dwarf'};function addMobs(type,test,n){if(!SPISLE&&LOWSUB[type]){type=LOWSUB[type];n=Math.ceil(n*.6)}const ice=!!MT[type].frost,t0=test,isl=!!SPISLE;test=(x,y)=>t0(x,y)&&((ISL[id(x|0,y|0)]==2)==ice)&&isle1(x,y)==isl&&!(RFT2&&!isl&&x<N&&Math.hypot(x-RFT2.x,y-RFT2.y)<13);const want=n<=1?n:Math.max(2,Math.round(n*MOBX)),pool=want?spawnPool(test,want):[];if(want&&!pool.length){console.warn('no spawn spot',type);return}
+let SPISLE=0,FRG=2.4*WSC;const FRM=[];const LOWSUB={slime:'gwolf',bslime:'vspider',goblin:'orc',boar:'dwolf',mushr:'orca',thornw:'gwolf',spider:'vspider',miner:'dwarf'};function addMobs(type,test,n){if(!SPISLE&&LOWSUB[type]){type=LOWSUB[type];n=Math.ceil(n*.6)}const ice=!!MT[type].frost,t0=test,isl=!!SPISLE;test=(x,y)=>t0(x,y)&&((ISL[id(x|0,y|0)]==2)==ice)&&isle1(x,y)==isl&&!(RFT2&&!isl&&x<N&&Math.hypot(x-RFT2.x,y-RFT2.y)<13);/* b331: open fields (not dungeon floors or towers) carry a fifth more monsters, so hunting grounds feel lived in without crowding the lanes */const want=n<=1?n:Math.max(2,Math.round(n*MOBX*(SWAPD?1:MFLD))),pool=want?spawnPool(test,want):[];if(want&&!pool.length){console.warn('no spawn spot',type);return}
   /* 서리 왕국: fewer monsters, and each pack keeps room round it (b316's 2.4-tile gap, in the old map's units) */
   const roomy=(x,y)=>!ice||FRM.every(f=>Math.hypot(f[0]-x,f[1]-y)>=FRG);
   for(let placed=0;placed<want;){let best=null,bd=-1;for(let c=0;c<(ice?40:10);c++){const p=pool[Math.floor(R()*pool.length)];if(!roomy(p[0],p[1]))continue;const d=mgNear(p[0],p[1]);if(d>bd){bd=d;best=p}}
@@ -7730,7 +7760,7 @@ addMobs('orc',(x,y)=>ORCL(x,y)&&dOC(x,y)>4,22);addMobs('dwarf',(x,y)=>ORCL(x,y)&
 for(const m of mobs)if(m.lay==null)m.lay=0;swapTiles();addMobs('zombie',DRKL,14);addMobs('skull',DRKL,10);addMobs('skel',DRKL,12);addMobs('wraith',DRKL,8);addMobs('dknight',DRKL,4);
 addMobs('zombie2',DRK2,10);addMobs('skull2',DRK2,8);addMobs('skel2',DRK2,10);addMobs('wraith2',DRK2,7);addMobs('ghoul2',DRK2,8);addMobs('banshee2',DRK2,6);addMobs('dknight2',DRK2,5);addMobs('dlord',(x,y)=>dunR(x,y)==2&&Math.hypot(x-DBOSS.x,y-DBOSS.y)<2.5,1);
 for(const m of mobs)if(m.lay==null){m.lay=1;m.pk=1;m.x+=PKD;m.hx+=PKD}swapTiles();
-{const SPS=(x,y)=>DUN[id(x|0,y|0)]&&x>2&&y<N-3&&Math.hypot(x-DK.x,y-DK.y)>6.5;addMobs('spider',SPS,34);addMobs('vspider',(x,y)=>SPS(x,y)&&x<(WS-12)*WSC,20);addMobs('thornw',SPS,10);addMobs('mushr',SPS,10);addMobs('bslime',SPS,10)}
+SWAPD|=512;{const SPS=(x,y)=>DUN[id(x|0,y|0)]&&x>2&&y<N-3&&Math.hypot(x-DK.x,y-DK.y)>6.5;addMobs('spider',SPS,34);addMobs('vspider',(x,y)=>SPS(x,y)&&x<(WS-12)*WSC,20);addMobs('thornw',SPS,10);addMobs('mushr',SPS,10);addMobs('bslime',SPS,10)}SWAPD&=~512;
 /* 거친 땅 (south of the 큰 강, west of its bend): Lv19~30 wilds. Bog things keep to the ponds, stags and bears roam the open woods,
    raiders work the old road to the dungeon, and the old bog giant stands in the largest marsh */
 {const SW=(x,y)=>y>=131*WSC&&x<128*WSC&&!DUN[id(x|0,y|0)]&&!RIVM[id(x|0,y|0)]&&Math.hypot(x-DK.x,y-DK.y)>7.5,
@@ -7750,9 +7780,9 @@ addMobs('lizard',(x,y)=>DSL(x,y)&&dDS(x,y)>5,16);addMobs('scorp',(x,y)=>DSL(x,y)
   const spot=(tx,ty,f)=>{let best=null,bd=1e9;for(const q of RQ2){const i=q%N,j=(q/N)|0;if(towF(i+.5,j+.5)!=f)continue;const d=Math.hypot(i-tx,j-ty);if(d>=bd)continue;let ok=1;for(let b=-3;b<=3&&ok;b++)for(let a=-3;a<=3;a++){if(!inT(i+a,j+b)||bad(id(i+a,j+b))){ok=0;break}}if(ok){bd=d;best={x:i,y:j}}}return best};
   T1X=spot((116+WS)*WSC,(36+WS)*WSC,1);T1U=spot((127+WS)*WSC,(142+WS)*WSC,1);T2D=spot((140+WS)*WSC,(142+WS)*WSC,2);
   for(const[S,o]of[[T1X,31],[T1U,32],[T2D,31]]){for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=id(S.x+a,S.y+b);if(Math.hypot(a,b)<2.4){O[q]=0;T[q]=Math.hypot(a,b)<1.6?STONE:RUIN}}O[id(S.x,S.y)]=o}}
-const TFAR=(x,y)=>[T1X,T1U,T2D].every(S=>Math.hypot(x-S.x,y-S.y)>9),GBL=(x,y)=>x>=(114+WS)*WSC&&x<(130+WS)*WSC&&y>=(34+WS)*WSC&&!SEA[id(x|0,y|0)]&&!ISL[id(x|0,y|0)]&&TWR[id(x|0,y|0)]&&TFAR(x,y),GFL=(x,y)=>x>=(132+WS)*WSC&&!SEA[id(x|0,y|0)]&&!ISL[id(x|0,y|0)]&&TWR[id(x|0,y|0)]&&TFAR(x,y),dGF=(x,y)=>Math.hypot(x-GF.x,y-GF.y)/WSC,dGB=(x,y)=>Math.hypot(x-GB.x,y-GB.y)/WSC;
+SWAPD|=512;const TFAR=(x,y)=>[T1X,T1U,T2D].every(S=>Math.hypot(x-S.x,y-S.y)>9),GBL=(x,y)=>x>=(114+WS)*WSC&&x<(130+WS)*WSC&&y>=(34+WS)*WSC&&!SEA[id(x|0,y|0)]&&!ISL[id(x|0,y|0)]&&TWR[id(x|0,y|0)]&&TFAR(x,y),GFL=(x,y)=>x>=(132+WS)*WSC&&!SEA[id(x|0,y|0)]&&!ISL[id(x|0,y|0)]&&TWR[id(x|0,y|0)]&&TFAR(x,y),dGF=(x,y)=>Math.hypot(x-GF.x,y-GF.y)/WSC,dGB=(x,y)=>Math.hypot(x-GB.x,y-GB.y)/WSC;
 addMobs('gskel',(x,y)=>GBL(x,y)&&dGB(x,y)>5,16);addMobs('gsham',(x,y)=>GBL(x,y)&&dGB(x,y)>6&&dGB(x,y)<40,10);addMobs('ggrd',(x,y)=>GBL(x,y)&&dGB(x,y)<24&&dGB(x,y)>4,10);addMobs('gwraith',(x,y)=>GBL(x,y)&&dGB(x,y)>7,9);addMobs('gking',(x,y)=>GBL(x,y)&&dGB(x,y)<2.6,1);
-addMobs('sgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>6,16);addMobs('rgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>5&&dGF(x,y)<30,12);addMobs('cgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>6,10);addMobs('mgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>4&&dGF(x,y)<16,7);addMobs('tgolem',(x,y)=>GFL(x,y)&&dGF(x,y)<2.6,1);
+addMobs('sgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>6,16);addMobs('rgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>5&&dGF(x,y)<30,12);addMobs('cgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>6,10);addMobs('mgolem',(x,y)=>GFL(x,y)&&dGF(x,y)>4&&dGF(x,y)<16,7);addMobs('tgolem',(x,y)=>GFL(x,y)&&dGF(x,y)<2.6,1);SWAPD&=~512;
 /* volcano island: only reachable by ferry; nothing spawns near the landing */
 const VIL=(x,y)=>{const q=id(x|0,y|0);return ISL[q]==1&&!PIERM[q]&&Math.hypot(x-IPE.x,y-IPE.y)>8&&Math.hypot(x-IVC.x,y-IVC.y)>IVR+10},dVC=(x,y)=>Math.hypot(x-VC.x-.5,y-VC.y-.5);
 SPISLE=1;addMobs('mushr',(x,y)=>dC(x,y)>VRL+1.5&&dC(x,y)<22,14);addMobs('thornw',(x,y)=>dC(x,y)>21.5,10);SPISLE=0;
@@ -7767,9 +7797,9 @@ addMobs('ashh',(x,y)=>dR(x,y)<RURL-1&&dC(x,y)>VRL+2.5,7);addMobs('gargo',(x,y)=>
 addMobs('orcs',(x,y)=>ORCL(x,y)&&dOC(x,y)>5&&dOC(x,y)<22,10);addMobs('ogre',(x,y)=>ORCL(x,y)&&dOC(x,y)>10,7);
 for(const m of mobs)if(m.lay==null)m.lay=0;swapTiles();addMobs('ghoul',DRKL,10);addMobs('banshee',DRKL,6);for(const m of mobs)if(m.lay==null){m.lay=1;m.pk=1;m.x+=PKD;m.hx+=PKD}swapTiles();
 addMobs('sworm',(x,y)=>DSL(x,y)&&dDS(x,y)>7&&dDT(x,y)>6,9);addMobs('djinn',(x,y)=>DSL(x,y)&&dDS(x,y)>5,9);
-addMobs('gtroll',(x,y)=>GBL(x,y)&&dGB(x,y)>6,9);addMobs('garch',(x,y)=>GBL(x,y)&&dGB(x,y)>7,8);
+SWAPD|=512;addMobs('gtroll',(x,y)=>GBL(x,y)&&dGB(x,y)>6,9);addMobs('garch',(x,y)=>GBL(x,y)&&dGB(x,y)>7,8);
 addMobs('bscorp',(x,y)=>GFL(x,y)&&dGF(x,y)>5,10);addMobs('igolem',(x,y)=>GFL(x,y)&&dGF(x,y)>5&&dGF(x,y)<30,7);
-/* 화염산 by terrace: foothills, then each ring up holds stronger monsters, the fire lord waits on the summit ledge */
+SWAPD&=~512;/* 화염산 by terrace: foothills, then each ring up holds stronger monsters, the fire lord waits on the summit ledge */
 const MT0=(x,y)=>VIL(x,y)&&mLv(x,y)==0&&dMC(x,y)>MRB[0]+.9,MTk=k=>(x,y)=>VIL(x,y)&&mLv(x,y)==k&&Math.abs(dMC(x,y)-(k==1?(MRB[0]+MRB[1])/2:k==2?(MRB[1]+MRB[2])/2:(MRB[2]+MCR)/2))<1.4*WSC;
 addMobs('fhound',MT0,11);addMobs('fimp',MT0,9);
 {const NH=(x,y)=>VIL(x,y)&&NEH(x,y);addMobs('fhound',NH,7);addMobs('fimp',NH,5);addMobs('lslime',NH,5);addMobs('salam',NH,7);addMobs('ogolem',NH,3)}
@@ -7784,8 +7814,8 @@ addMobs('lslime',MT0,10);addMobs('salam',MTk(1),12);addMobs('fspirit',MTk(1),6);
     T[q]=t;O[q]=o}
   /* the tower itself: a solid round footprint; its door faces the camera (south-east) */
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const d=Math.hypot(a,b);if(d<=1.6)O[id(TE.x+a,TE.y+b)]=a||b?34:33}
-  TWRON=1;const dTE=(x,y)=>Math.hypot(x-TE.x,y-TE.y),FLD=(x,y)=>TWR[id(x|0,y|0)]&&dTE(x,y)>7&&x>3&&x<N-3;
-  addMobs('orc',FLD,14);addMobs('orca',FLD,10);addMobs('dwarf',FLD,10);addMobs('lizard',FLD,12);addMobs('bandit',FLD,10);addMobs('scorp',FLD,10)}
+  TWRON=1;SWAPD|=512;const dTE=(x,y)=>Math.hypot(x-TE.x,y-TE.y),FLD=(x,y)=>TWR[id(x|0,y|0)]&&dTE(x,y)>7&&x>3&&x<N-3;
+  addMobs('orc',FLD,14);addMobs('orca',FLD,10);addMobs('dwarf',FLD,10);addMobs('lizard',FLD,12);addMobs('bandit',FLD,10);addMobs('scorp',FLD,10);SWAPD&=~512}
 /* 솔빛 던전 monsters: floor 1 (Lv8~12) miners gone wild, cave spiders, an orc war band and dire wolves in the deep drifts;
    floor 2 (Lv13~17) the drowned dead of the old mine; the crystal guardian (Lv25) in the far hall */
 {for(const m of mobs)if(m.lay==null)m.lay=0;swapTiles(3);const SF=(f,x,y)=>sdnR(x,y)==f&&Math.hypot(x-SUP1.x,y-SUP1.y)>4.5&&Math.hypot(x-SUP2.x,y-SUP2.y)>4.5&&Math.hypot(x-SDN1.x,y-SDN1.y)>3&&Math.hypot(x-SBOSS.x,y-SBOSS.y)>8.5;
@@ -9004,7 +9034,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (target and attack stay put) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});bind('bInv',openInv);bind('bSk',openSk);bind('bEq',openEq);
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 330`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 332`;$('escResume').focus()}
 $('escX').onclick=$('escResume').onclick=()=>closeUI();$('manBtn').onclick=e=>{e.stopPropagation();uiOpen=='manOv'?closeUI():showUI('manOv')};$('manX').onclick=()=>closeUI();
 $('escSave').onclick=()=>{save();SND.play('click');toast('저장되었습니다');if(CLOUD.on&&CLOUD.S)CLOUD.push(false,true).then(ok=>toast(ok?'서버에도 저장했어요 · PC와 폰 어디서나 이어서 할 수 있어요':'서버 저장은 실패했어요. 인터넷이 연결되면 다시 보냅니다'));$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 저장 완료 ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
 const APP=()=>{try{return!!(window.AndroidApp&&AndroidApp.exit)}catch(e){return false}},INAPP=APP()||/; wv\)|AndroidApp|SonmatApp/.test(navigator.userAgent),PWA=!INAPP&&(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();function appExit(){try{if(APP()){try{SND.halt()}catch(e){}AndroidApp.exit();return true}}catch(e){}if(INAPP){toast('앱 종료 기능이 없는 예전 앱이에요. 새 APK로 다시 설치해 주세요');return true}if(PWA){toast('지금은 홈 화면 바로가기(웹)라서 버튼으로 끌 수 없어요. 손맛 온라인 APK를 설치하면 바로 꺼져요');try{SND.halt()}catch(e){}try{window.close()}catch(e){}return true}return false}if(INAPP||PWA){$('escQuit').textContent='저장 후 종료';$('lgExit').hidden=false}$('lgExit').onclick=()=>appExit();
@@ -9353,7 +9383,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
       /* real 3D model portrait (CC0 models in models/): replaces the built figure once it has loaded */
       if(window.QM&&!window.QM_OFF)QM.portrait(look,sz,6).then(arr=>{if(!cv2.isConnected||!arr||!arr.length)return;const T=arr[0],tg=T.getContext('2d',{willReadFrequently:true}),D2=tg.getImageData(0,0,T.width,T.height).data;let a0=T.width,b0=T.height,a1=0,b1=0;
         for(let y=0;y<T.height;y+=2)for(let x=0;x<T.width;x+=2)if(D2[(y*T.width+x)*4+3]>24){if(x<a0)a0=x;if(x>a1)a1=x;if(y<b0)b0=y;if(y>b1)b1=y}if(a1<=a0)return;const mg=Math.round(sz*.03);a0=Math.max(0,a0-mg);/* one fixed frame for every hero (same camera), so men and women, staffs and hoods all show at the same scale */b0=Math.round(T.height*.04);a1=Math.min(T.width-1,a1+mg);b1=Math.min(T.height-1,b1+2);{/* keep every hero the same height: a wide weapon must not shrink the figure */const cw=Math.round((b1-b0)*.52);if(true){const cx=T.width/2|0;a0=Math.max(0,cx-(cw>>1));a1=Math.min(T.width-1,a0+cw-1)}}
-        const W2=a1-a0+1,H2=b1-b0+1,qc=im=>{const c=document.createElement('canvas');c.width=W2;c.height=H2;const q=c.getContext('2d');q.drawImage(im,a0,b0,W2,H2,0,0,W2,H2);q.globalCompositeOperation='source-atop';const lg=q.createLinearGradient(0,0,0,H2);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.45,'rgba(0,0,0,0)');lg.addColorStop(.85,'rgba(6,4,10,.3)');lg.addColorStop(1,'rgba(6,4,10,.5)');q.fillStyle=lg;q.fillRect(0,0,W2,H2);q.globalCompositeOperation='source-over';return c};
+        const W2=a1-a0+1,H2=b1-b0+1,qc=im=>{const c=document.createElement('canvas');c.width=W2;c.height=H2;const q=c.getContext('2d');q.drawImage(im,a0,b0,W2,H2,0,0,W2,H2);q.globalCompositeOperation='source-atop';const lg=q.createLinearGradient(0,0,0,H2);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.45,'rgba(0,0,0,0)');lg.addColorStop(.85,'rgba(6,4,10,.3)');lg.addColorStop(1,'rgba(6,4,10,.5)');q.fillStyle=lg;q.fillRect(0,0,W2,H2);q.globalCompositeOperation='source-over';/* b331: a touch of grain and grounding so the hero reads as cloth, leather and skin, not plastic */if(window.WEATHERCV)WEATHERCV(c,{grain:.03,desat:.12,foot:.18,footH:.1,fall:.06});return c};
         const nf=arr.map(qc);cv2.style.transition='none';cv2.style.opacity='0';cv2.width=W2;cv2.height=H2;cv2.getContext('2d').drawImage(nf[0],0,0);ent.fr=nf;ent.cur=nf[0];cv2.classList.remove('qmL');void cv2.offsetWidth;cv2.style.transition='opacity .7s ease-out';cv2.style.opacity=''}).catch(e=>{console.warn('QM',e);cv2.classList.remove('qmL')})}catch(e){}},60+k*90)});
     let ph=0;window.__csAnim=setInterval(()=>{if($('slotOv').hidden){clearInterval(window.__csAnim);return}ph++;for(const o of FR){const f=o.fr[ph%6];if(f&&f!==o.cur){o.cur=f;const g=o.cv.getContext('2d');g.clearRect(0,0,o.cv.width,o.cv.height);g.drawImage(f,0,0)}}},190)}
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
@@ -11174,6 +11204,18 @@ function seaDraw(g,i0,i1,j0,j1){g.save();g.transform(HW/WR,HH/WR,-HW/WR,HH/WR,OX
 /* --- cached prop sprites (drawn at 2x) --- */
 function gradeCv(c,ds0,mul){try{const g=c.getContext('2d'),id=g.getImageData(0,0,c.width,c.height),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,ds=Math.max(r,gg,b)>225?ds0*.3:ds0;
   D[i]=(r+(L-r)*ds)*mul*1.0;D[i+1]=(gg+(L-gg)*ds)*mul*.965;D[i+2]=(b+(L-b)*ds)*mul*.89}g.putImageData(id,0,0)}catch(e){}}
+/* b331 weathering for baked building and guard art (once per sprite, never per frame): a fine grain so paint reads as wood, plaster and
+   steel instead of flat fills, grime and splashed earth darkening the last stretch above the ground, a soft fall of light from top to
+   foot, and a little less candy in the colours. Bright lit parts (windows, torches, flames) are left alone. */
+function weatherCv(c,o={}){try{const g=c.getContext('2d'),w=c.width,h=c.height,id=g.getImageData(0,0,w,h),D=id.data,gr=o.grain??.05,ds=o.desat??.14,foot=o.foot??.2,fh=(o.footH??.16)*h;
+  const bot=new Int32Array(w).fill(-1),top=new Int32Array(w).fill(h);for(let x=0;x<w;x++){for(let y=h-1;y>=0;y--)if(D[(y*w+x)*4+3]>60){bot[x]=y;break}for(let y=0;y<h;y++)if(D[(y*w+x)*4+3]>60){top[x]=y;break}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(D[k+3]<8)continue;let r=D[k],gg=D[k+1],b=D[k+2];const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx>232&&mx-mn>60)continue;
+    const L=.3*r+.59*gg+.11*b;r+=(L-r)*ds;gg+=(L-gg)*ds;b+=(L-b)*ds;
+    let hs=Math.imul(x*73856093^y*19349663^(x>>2)*83492791,1274126177);hs=((hs^hs>>>15)>>>0)/4294967296;const v=(Math.imul((x>>1)*2654435761^(y>>1)*40503,1)>>>0)/4294967296;let f=1+((hs*.6+v*.4)-.5)*gr*2;
+    if(bot[x]>=0){const d=bot[x]-y;if(d>=0&&d<fh){const t=1-d/fh;f*=1-foot*t*t;r+=(58-r)*.1*t;gg+=(46-gg)*.1*t;b+=(34-b)*.1*t}
+      if(o.fall){const sp=Math.max(1,bot[x]-top[x]),u=(y-top[x])/sp;f*=1+o.fall*(.5-u)}}
+    D[k]=Math.max(0,Math.min(255,r*f));D[k+1]=Math.max(0,Math.min(255,gg*f));D[k+2]=Math.max(0,Math.min(255,b*f))}
+  g.putImageData(id,0,0)}catch(e){}}window.WEATHERCV=weatherCv;
 function spr(w,h,ax,ay,fn){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);g.translate(ax,ay);fn(g);gradeCv(c,.3,.9);return{c,w,h,ax,ay}}
 function broadleaf(seed,fruit){return spr(112,142,56,134,g=>{const r=rng(seed);
   g.fillStyle=lin(g,-9,0,9,0,['#9a7048','#5e3e24','#36220f']);g.beginPath();g.moveTo(-13,1);g.quadraticCurveTo(-5,-1,-5,-14);g.quadraticCurveTo(-4,-30,-5,-46);g.lineTo(5,-46);g.quadraticCurveTo(4,-30,5,-14);g.quadraticCurveTo(6,-1,14,1);g.quadraticCurveTo(7,3.5,2,1.5);g.quadraticCurveTo(-1,3.5,-5,1.5);g.quadraticCurveTo(-9,3.5,-13,1);g.fill();g.strokeStyle='#24160a';g.lineWidth=1;g.stroke();
@@ -11271,7 +11313,7 @@ function building(kind,open){
            house:{wall:['#9a8e7e','#6d6355'],up:['#ecdcbd','#c4ad88'],roof:['#b05e40','#843f2a','#552616'],door:'L'},
            sage:{wall:['#8e8a96','#5e5a68'],up:['#e6dcc8','#bdb096'],roof:['#6a4a8e','#4a3068','#2a1a40'],door:'L'},
            jewel:{wall:['#9a9282','#6a6252'],up:['#f2e8d2','#cfc09c'],roof:['#2f7f86','#1f5a60','#10343a'],door:'R'}}[kind];
-  return spr(240,250,120,186,g=>{const r=rng(kind.length*31+(open?0:0)),hw=80,hh=40,h=56;
+  const sp=spr(240,250,120,186,g=>{const r=rng(kind.length*31+(open?0:0)),hw=80,hh=40,h=56;
     g.lineJoin='round';
     g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(0,hh);g.lineTo(hw,0);g.lineTo(hw+40,16);g.lineTo(40,hh+16);g.closePath();g.fill();
     const face=(ox,oy,dy,shade,isDoor)=>{g.save();g.transform(1,dy,0,1,ox,oy);const L=hw;
@@ -11321,7 +11363,7 @@ function building(kind,open){
       if(kind=='smith'){g.strokeStyle='#e6edf2';g.lineWidth=2;g.beginPath();g.moveTo(sx-6,sy+8);g.lineTo(sx+6,sy-3);g.moveTo(sx+6,sy+8);g.lineTo(sx-6,sy-3);g.stroke();g.fillStyle='#c9a227';g.beginPath();g.arc(sx,sy+3,3.5,0,6.283);g.fill()}
       else{g.fillStyle='#e2574c';g.beginPath();g.arc(sx,sy+5,4.5,0,6.283);g.fill();g.fillStyle='#e9dcc0';g.fillRect(sx-1.6,sy-3,3.2,4)}}
     if(kind!='house'&&window.SHOPDECO)SHOPDECO(g,kind,K.door=='R',hw,hh,h);
-  })}
+  });weatherCv(sp.c,{grain:.06,desat:.1,foot:.22,footH:.12,fall:.08});return sp}
 const BSPR={smith:building('smith'),potion:building('potion'),house:building('house'),sage:building('sage'),jewel:building('jewel')},BSPRO={},bsprO=k=>BSPRO[k]||(BSPRO[k]=building(k,true));
 const WELL=spr(70,80,35,58,g=>{g.lineJoin='round';g.strokeStyle='#1e140c';g.lineWidth=1.2;
   g.fillStyle=lin(g,-20,0,20,0,['#a9a59c','#7a766e','#4d4a44']);g.beginPath();g.ellipse(0,-6,20,9,0,0,3.1416);g.lineTo(-20,-16);g.ellipse(0,-16,20,9,0,3.1416,0,true);g.closePath();g.fill();g.stroke();
@@ -13426,7 +13468,7 @@ cv.addEventListener('contextlost',()=>{showErr('canvas context lost');try{if(sta
 setInterval(()=>{try{if(started&&!document.hidden&&ctx.isContextLost&&ctx.isContextLost()){try{save()}catch(e){}}}catch(e){}},3000);
 let verT=0;function verDiag(now){if(!DIAG||now-verT<1000)return;verT=now;const vv=window.visualViewport;let cvs='?';
   try{if(ctx.isContextLost&&ctx.isContextLost())cvs='lost';else if(started){const d=ctx.getImageData(cv.width>>1,(cv.height*.3)|0,1,1).data;cvs=(d[3]==0)?'empty':(d[0]<20&&d[1]<30&&d[2]<26)?'dark':'ok'}}catch(e){cvs='err'}
-  const lost=0;$('ver').textContent=`빌드 330 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
+  const lost=0;$('ver').textContent=`빌드 332 · ${innerWidth}x${innerHeight} · vv ${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+'@'+vv.scale.toFixed(2):'-'} · dpr ${(window.devicePixelRatio||1).toFixed(2)} · ${W}x${H} · ${document.body.classList.contains('port')?'세로':'가로'}${document.body.classList.contains('touch')?'·터치':''} · Q${LQ} · GS${GS} · T${GT.length||('c'+GC.size)} · cv ${cvs} ${cv.width}x${cv.height} · 3D ${!window.HERO3D?'없음':HERO3D.broken?'꺼짐':'켜짐'}${HERO3D&&HERO3D.busy&&HERO3D.busy()?'(그리는 중)':''}${window.__h3why?' '+window.__h3why:''}${window.__h3last?' 최근오류:'+window.__h3last:''} · 몬스터3D ${typeof mob3dOn!='undefined'&&mob3dOn?'켜짐':'꺼짐'}`}
 /* if the 3D renderer is off, say why on screen so a player can report it */
 function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){gl='있음';const l=x.getExtension('WEBGL_lose_context');l&&l.loseContext()}}catch(e){}
   const why=window.__h3why||(window.HERO3D?'알 수 없음':'3D 준비 중 오류')+(window.__errs&&window.__errs.length?' · '+window.__errs[0]:'');try{localStorage.setItem('af-h3why',why)}catch(e){}

@@ -13,6 +13,14 @@
 .csSlot .fig.pt{animation:ptBreath 4.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes ptBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
 /* the painting already carries its own light: no brightness boost (it washed the faces out), just a warm rim and a ground shadow; drawn head to toe in the same frame as the old 3D figures */
+/* b347: a painted gothic hall stands behind the heroes; the drawn stone arcade and niches step aside */
+#slotOv .csStage.pbg{background:#0b0809 url(portrait/bg/select.webp?v=347) 50% 86%/cover no-repeat;border-radius:10px;overflow:hidden}
+#slotOv .csStage.pbg .csArch,#slotOv .csStage.pbg .csSlot .arch,#slotOv .csStage.pbg .csSlot .mould{display:none!important}
+#slotOv .csStage.pbg .csSlot .ped{opacity:.55;background:radial-gradient(ellipse at 50% 40%,rgba(120,100,80,.5),rgba(20,14,10,.0) 72%)!important;box-shadow:none!important}
+#slotOv .csStage.pbg .csSlot.on .ped{opacity:1}
+#slotOv .csStage.pbg .csSlot:not(.on){background:radial-gradient(ellipse 60% 55% at 50% 55%,rgba(0,0,0,.55),rgba(0,0,0,0) 100%)}
+#slotOv .csStage.pbg .csSlot.on{background:none}
+@media (min-aspect-ratio:1/1){#slotOv .csStage.pbg{background-size:cover;background-position:50% 72%}}
 /* painted heroes never spill into the next niche: each one shrinks to fit its own slot, feet on the pedestal */
 #slotOv .csSlot .fig.pt{left:0;right:0}
 #slotOv .csSlot .fig.pt canvas{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;object-position:50% 100%}
@@ -9446,7 +9454,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   {const sv=srvOf();if(sv){const c=document.createElement('button');c.className='srvChip';c.textContent=`☀ ${sv.name} 서버 · 변경`;c.onclick=()=>{sessionStorage.removeItem('af-srv');showServers()};W2.append(c)}}
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
-  const stage=document.createElement('div');stage.className='csStage';const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
+  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src='portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
   const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));hardReload()};
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';

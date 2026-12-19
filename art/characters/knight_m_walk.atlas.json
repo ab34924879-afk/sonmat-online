@@ -10,32 +10,87 @@
   "suggestedFps": 7,
   "anchor": {
     "type": "foot-ground-contact",
-    "anchorX": 111,
     "anchorY": 202,
+    "anchorXByRow": [
+      114,
+      113,
+      113,
+      110,
+      107,
+      102,
+      110,
+      117
+    ],
     "coordinateSpace": "cell-local-pixels",
-    "description": "Shared ground-contact point; x is cell center and y is the common foot baseline."
+    "description": "Direction-specific horizontal ground-contact anchor; each value is aligned to the measured character mass centre for that direction. Common foot baseline y=202."
   },
   "directions": [
-    {"row": 0, "name": "south", "gameDirection": 2},
-    {"row": 1, "name": "south-west", "gameDirection": 3},
-    {"row": 2, "name": "west", "gameDirection": 4},
-    {"row": 3, "name": "north-west", "gameDirection": 5},
-    {"row": 4, "name": "north", "gameDirection": 6},
-    {"row": 5, "name": "north-east", "gameDirection": 7},
-    {"row": 6, "name": "east", "gameDirection": 0},
-    {"row": 7, "name": "south-east", "gameDirection": 1}
+    {
+      "row": 0,
+      "name": "south",
+      "gameDirection": 2,
+      "anchorX": 114
+    },
+    {
+      "row": 1,
+      "name": "south-west",
+      "gameDirection": 3,
+      "anchorX": 113
+    },
+    {
+      "row": 2,
+      "name": "west",
+      "gameDirection": 4,
+      "anchorX": 113
+    },
+    {
+      "row": 3,
+      "name": "north-west",
+      "gameDirection": 5,
+      "anchorX": 110
+    },
+    {
+      "row": 4,
+      "name": "north",
+      "gameDirection": 6,
+      "anchorX": 107
+    },
+    {
+      "row": 5,
+      "name": "north-east",
+      "gameDirection": 7,
+      "anchorX": 102
+    },
+    {
+      "row": 6,
+      "name": "east",
+      "gameDirection": 0,
+      "anchorX": 110
+    },
+    {
+      "row": 7,
+      "name": "south-east",
+      "gameDirection": 1,
+      "anchorX": 117
+    }
   ],
   "rendererDirectionToAtlasRow": "(d + 6) % 8",
-  "frameOrder": ["contact", "passing", "opposite-contact", "passing-return"],
+  "frameOrder": [
+    "contact",
+    "passing",
+    "opposite-contact",
+    "passing-return"
+  ],
   "validation": {
     "sheetLayout": "4 columns x 8 rows",
     "transparentBackground": true,
-    "anchorAlignment": "normalized to shared cell-local foot baseline",
-    "status": "visual-concept-test; verify direction and loop timing in-engine before production use",
+    "footBaseline": "all 32 cells have alpha bounds ending at local y=201; anchorY=202",
+    "eastRowAlignment": "frame horizontal shifts [4,2,-3,-4] px; measured alpha-centroid range reduced to 109.5–110.0 px",
+    "status": "visual-concept-test; verify direction, foot contact, and loop timing in-engine",
     "knownLimitations": [
-      "Four generated poses have modest movement differences and may look less fluid than the existing 10-frame walk.",
-      "The generated directional silhouettes require in-engine confirmation against actual movement vectors.",
-      "This PNG is not yet committed to the repository; add the binary at art/characters/sonmat_knight_walk_8dir_4frames.png before runtime testing."
+      "Four poses may look less fluid than the existing 10-frame walk.",
+      "Direction-specific anchorX values are initial image-measured alignment values and should be visually confirmed in-engine.",
+      "Corrected PNG must be placed at art/characters/sonmat_knight_walk_8dir_4frames.png."
     ]
   }
 }

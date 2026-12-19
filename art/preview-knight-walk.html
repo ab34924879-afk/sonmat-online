@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>손맛 온라인 | 기사 걷기 스프라이트 검사</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,"Noto Sans KR",sans-serif;background:#10141c;color:#e8edf5}
@@ -13,23 +12,19 @@ h1{font-size:clamp(22px,4vw,32px);margin:0 0 8px}p{color:#aeb9ca;line-height:1.6
 label{display:grid;gap:5px;color:#cbd5e3;font-size:13px}
 select,input{background:#0c1119;color:#f4f7fb;border:1px solid #46566e;border-radius:7px;padding:8px}
 .stage{display:grid;place-items:center;min-height:360px;background-color:#080b10;background-image:linear-gradient(45deg,#151c28 25%,transparent 25%),linear-gradient(-45deg,#151c28 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#151c28 75%),linear-gradient(-45deg,transparent 75%,#151c28 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;border-radius:10px;overflow:hidden}
-canvas{width:min(80vw,360px);height:auto;image-rendering:pixelated}
+canvas{width:min(80vw,360px);height:auto;image-rendering:auto}
 .meta{font:13px ui-monospace,monospace;color:#b8c5d8;overflow-wrap:anywhere}
 button{background:#2d4d79;color:white;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}
 .warning{color:#f3cb83}
-</style>
-</head>
+</style></head>
 <body><main>
 <h1>남성 기사 · 걷기 스프라이트 검사</h1>
-<p>PNG를 같은 폴더의 <code>sonmat_knight_walk_8dir_4frames.png</code>로 두고 로컬 서버에서 열어 주세요. 이 도구는 게임 본편과 분리된 리소스 검사기입니다.</p>
+<p>PNG를 <code>art/characters/sonmat_knight_walk_8dir_4frames.png</code>에 두고 이 페이지를 열어 주세요. 게임 본편과 분리된 리소스 검사기입니다.</p>
 <section class="panel controls">
-<label>방향 행<select id="direction">
-<option value="0">S · 남쪽</option><option value="1">SW · 남서</option><option value="2">W · 서쪽</option><option value="3">NW · 북서</option><option value="4">N · 북쪽</option><option value="5">NE · 북동</option><option value="6">E · 동쪽</option><option value="7">SE · 남동</option>
-</select></label>
+<label>방향 행<select id="direction"><option value="0">S · 남쪽</option><option value="1">SW · 남서</option><option value="2">W · 서쪽</option><option value="3">NW · 북서</option><option value="4">N · 북쪽</option><option value="5">NE · 북동</option><option value="6">E · 동쪽</option><option value="7">SE · 남동</option></select></label>
 <label>프레임<select id="frame"><option value="0">0 · 접지</option><option value="1">1 · 통과</option><option value="2">2 · 반대 접지</option><option value="3">3 · 복귀</option></select></label>
 <label>확대<input id="scale" type="range" min="1" max="3" value="2"></label>
-<button id="play">재생</button><button id="anchor">기준점 표시: 켬</button>
-</section>
+<button id="play">재생</button><button id="anchor">기준점 표시: 켬</button></section>
 <section class="stage"><canvas id="view" width="222" height="222"></canvas></section>
 <section class="panel meta" id="status">시트 로딩 중…</section>
 <p class="warning">주의: 시각 검사 전용입니다. 게임 엔진의 이동 방향·실제 발 접지·애니메이션 속도 검증을 대체하지 않습니다.</p>
@@ -37,20 +32,21 @@ button{background:#2d4d79;color:white;border:0;border-radius:8px;padding:9px 13p
 <script>
 const image=new Image(),canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
 const dir=document.getElementById('direction'),frame=document.getElementById('frame'),scale=document.getElementById('scale'),status=document.getElementById('status');
+const anchors=[114,113,113,110,107,102,110,117];
 let showAnchor=true,playing=false,timer=null;
-image.src='./sonmat_knight_walk_8dir_4frames.png';
+image.src='./characters/sonmat_knight_walk_8dir_4frames.png';
 function draw(){
  ctx.clearRect(0,0,222,222);
- if(!image.complete||!image.naturalWidth){status.textContent='PNG를 찾지 못했습니다. 파일 경로와 이름을 확인하세요.';return}
- const r=Number(dir.value),f=Number(frame.value);
+ if(!image.complete||!image.naturalWidth){status.textContent='PNG를 찾지 못했습니다. art/characters 경로와 파일명을 확인하세요.';return}
+ const r=Number(dir.value),f=Number(frame.value),ax=anchors[r];
  ctx.drawImage(image,f*222,r*222,222,222,0,0,222,222);
  if(showAnchor){
   ctx.save();ctx.strokeStyle='#ffdf55';ctx.lineWidth=1;ctx.setLineDash([4,3]);
-  ctx.beginPath();ctx.moveTo(111,0);ctx.lineTo(111,222);ctx.moveTo(0,202);ctx.lineTo(222,202);ctx.stroke();
-  ctx.setLineDash([]);ctx.fillStyle='#ffdf55';ctx.beginPath();ctx.arc(111,202,4,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.moveTo(ax,0);ctx.lineTo(ax,222);ctx.moveTo(0,202);ctx.lineTo(222,202);ctx.stroke();
+  ctx.setLineDash([]);ctx.fillStyle='#ffdf55';ctx.beginPath();ctx.arc(ax,202,4,0,Math.PI*2);ctx.fill();ctx.restore();
  }
  canvas.style.width=(222*Number(scale.value))+'px';
- status.textContent='row '+r+' · frame '+f+' · cell 222×222 · anchor (111,202) · image '+image.naturalWidth+'×'+image.naturalHeight;
+ status.textContent='row '+r+' · frame '+f+' · cell 222×222 · anchor ('+ax+',202) · image '+image.naturalWidth+'×'+image.naturalHeight;
 }
 function stop(){playing=false;if(timer)clearInterval(timer);timer=null;document.getElementById('play').textContent='재생'}
 document.getElementById('play').addEventListener('click',()=>{if(playing){stop();return}playing=true;document.getElementById('play').textContent='정지';timer=setInterval(()=>{frame.value=(Number(frame.value)+1)%4;draw()},143)});

@@ -15,6 +15,20 @@ def cut(src, dst):
     for xy in [(0, 0), (dark.width - 1, 0), (0, dark.height - 1), (dark.width - 1, dark.height - 1)]:
         if dark.getpixel(xy) == 255:
             ImageDraw.floodfill(dark, xy, 128)
+    # pure-black pockets enclosed by the figure (inside a bow string, under an arm) are background too, when large and truly black
+    bgm = np.asarray(dark) == 128
+    pk = Image.fromarray(((g <= 5) & ~bgm).astype(np.uint8) * 255).copy()
+    for y in range(0, pk.height, 5):
+        for x in range(0, pk.width, 5):
+            if pk.getpixel((x, y)) == 255:
+                ImageDraw.floodfill(pk, (x, y), 100)
+                m = np.asarray(pk).copy(); reg = m == 100
+                m[reg] = 128 if reg.sum() > 2500 else 50
+                pk = Image.fromarray(m).copy()
+    pocket = np.asarray(pk) == 128
+    # grow pockets into their dark rim so no black halo stays round them
+    pocket = np.asarray(Image.fromarray(pocket.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+    dk = np.asarray(dark).copy(); dk[pocket & (g <= T)] = 128; dark = Image.fromarray(dk)
     bg = np.asarray(dark) == 128
     # background pixels keep a soft alpha from their brightness, so hair wisps and glow fade out instead of being cut
     alpha = np.where(bg, np.clip((g - 8) / (T - 8), 0, 1), 1.0)

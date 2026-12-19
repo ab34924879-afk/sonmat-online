@@ -8735,7 +8735,18 @@ const NET=(()=>{
   let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
   const hpPct=()=>Math.max(0,Math.min(100,Math.round(P.hp/Math.max(1,maxHp())*100)));
   const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
-  function upd(uid,v,fresh){if(uid==me())return;if(v==null){others.delete(uid);return}
+  /* b385 server safety: what other players send is checked before use. The database rules (firebase/database.rules.json) already refuse bad values;
+     this keeps an older rule set or a broken client from crashing our screen: known fields must have the right type and length, unknown ones stay only as short plain values */
+  const PSTR={n:24,pa:128,c:24,j:32,g:4,a:8,pi:128,m:120},PNUM={h:1,l:1,x:1,y:1,fx:1,fy:1,ak:1,t:1,pit:1,mt:1};
+  const okN=x=>typeof x=='number'&&isFinite(x);
+  function cleanPres(v){const o={};for(const k in v){const x=v[k];
+      if(PSTR[k]){if(typeof x=='string')o[k]=x.slice(0,PSTR[k])}
+      else if(PNUM[k]){if(okN(x))o[k]=x}
+      else if(k=='eq'){if(x&&typeof x=='object'&&!Array.isArray(x)){const e={};for(const q in x)if(q.length<=16&&typeof x[q]=='string')e[q]=x[q].slice(0,80);o.eq=e}}
+      else if(k=='hl'){if(x&&typeof x=='object'&&typeof x.u=='string'&&okN(x.n)&&okN(x.t))o.hl={u:x.u,n:Math.max(0,x.n),t:x.t}}
+      else if(typeof x=='string'?x.length<=200:okN(x)||typeof x=='boolean')o[k]=x}
+    return o}
+  function upd(uid,v,fresh){if(uid==me()||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))return;if(v==null){others.delete(uid);return}if(typeof v!='object')return;v=cleanPres(v);
     let r=others.get(uid);if(!r){if(fresh&&!(Math.abs(Date.now()-(v.t||0))<30000))return;r={uid,dx:v.x,dy:v.y,walk:0,mv:0,actT:0,seen:0,v:{},buf:[]};others.set(uid,r)}
     if(v.x!=null&&v.y!=null){const b=r.buf,pn=performance.now(),st=v.t||Date.now();
       /* each position is placed on the sender's own clock (shifted to ours by the smallest delay seen), so network jitter does not bunch them */
@@ -8748,7 +8759,7 @@ const NET=(()=>{
     if(v.pit&&v.pit!==old.pit&&r.v.pi===me()&&Math.abs(Date.now()-v.pit)<30000&&!(pa&&r.v.pa===pa))ptyAsk(r);
     if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa){setPa(me());send('PATCH',{pa,t:Date.now()})}
       if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
-    if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead){healSelf(Math.min(2000,h.n|0));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
+    if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
     if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff')}}
   function onEv(e){let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
     if(!p.length){if(e.type=='put')others.clear();if(d)for(const u in d)upd(u,d[u],true)}

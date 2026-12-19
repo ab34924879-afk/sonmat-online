@@ -7,7 +7,8 @@
 let mode='';try{mode=new URLSearchParams(location.search).get('sprite')||''}catch(e){}
 if(mode!=='knight'&&mode!=='knight-any'){window.KSPR=null;return}
 const W8=new URLSearchParams(location.search).get('walk')==='8';/* &walk=8: the 8-frame walk candidate sheet */
-const CELL=222,COLS=W8?8:4,ROWS=8,BODY=194,
+const CELL=222,COLS=W8?8:4,ROWS=8,BODY=W8?178:194,/* figure height in the sheet (px), so both sheets show at the same size */
+  RATE=(()=>{const v=+new URLSearchParams(location.search).get('wrate');return v>0&&v<=4?v:1})(),/* &wrate=: walk cycles per 3D walk cycle */
   AX=[114,113,113,110,107,102,110,117],AY=202,/* atlas anchorXByRow, anchorY */
   HQ=(()=>{const v=+new URLSearchParams(location.search).get('spriteh');return v>20&&v<200?v:54})();/* on-screen figure height (game px) */
 const K={on:true,ready:false,mode,cols:COLS,H:HQ,strips:null,q:1};
@@ -22,7 +23,7 @@ im.src=W8?'art/characters/sonmat_knight_m_walk8_8dir.png?v=1':'art/characters/so
 K.pick=function(look,d,an,walk){if(!K.on||!K.ready||an!=='walk')return null;
   if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;
   if(typeof DASH!=='undefined'&&DASH.busy())return null;
-  K.n=(K.n||0)+1;/* draw count, read by the test harness */const row=(d+6)%8,k=Math.floor((((walk*9/(2*Math.PI))%1)+1)%1*COLS)%COLS,s=K.strips[row];
+  K.n=(K.n||0)+1;/* draw count, read by the test harness */const row=(d+6)%8,k=Math.floor((((walk*RATE*9/(2*Math.PI))%1)+1)%1*COLS)%COLS,s=K.strips[row];
   K.last=[row,k];return{f:{s,sx:k*s.w},sc:K.H/(BODY*K.q),foot:[AX[row]*K.q,AY*K.q]}};
 window.KSPR=K;
 })();

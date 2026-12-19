@@ -6,17 +6,18 @@
 (function(){'use strict';
 let mode='';try{mode=new URLSearchParams(location.search).get('sprite')||''}catch(e){}
 if(mode!=='knight'&&mode!=='knight-any'){window.KSPR=null;return}
-const CELL=222,COLS=4,ROWS=8,BODY=194,
+const W8=new URLSearchParams(location.search).get('walk')==='8';/* &walk=8: the 8-frame walk candidate sheet */
+const CELL=222,COLS=W8?8:4,ROWS=8,BODY=194,
   AX=[114,113,113,110,107,102,110,117],AY=202,/* atlas anchorXByRow, anchorY */
   HQ=(()=>{const v=+new URLSearchParams(location.search).get('spriteh');return v>20&&v<200?v:54})();/* on-screen figure height (game px) */
-const K={on:true,ready:false,mode,H:HQ,strips:null,q:1};
+const K={on:true,ready:false,mode,cols:COLS,H:HQ,strips:null,q:1};
 const im=new Image();im.decoding='async';
 im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show (phones keep full size) */
   const dpr=Math.min(3,window.devicePixelRatio||1),q=Math.min(1,HQ*dpr*1.6/BODY),cw=Math.round(CELL*q);K.q=cw/CELL;
   K.strips=[];for(let r=0;r<ROWS;r++){const c=document.createElement('canvas');c.width=cw*COLS;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality='high';
     g.drawImage(im,0,r*CELL,CELL*COLS,CELL,0,0,cw*COLS,cw);K.strips.push({c,w:cw,h:cw,ox:0,oy:0})}K.ready=true};
 im.onerror=()=>{K.on=false;console.warn('KSPR: sheet failed to load')};
-im.src='art/characters/sonmat_knight_walk_8dir_4frames.png?v=1';
+im.src=W8?'art/characters/sonmat_knight_m_walk8_8dir.png?v=1':'art/characters/sonmat_knight_walk_8dir_4frames.png?v=1';
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE). Returns {f,sc,foot} in the shape drawPlayer uses for 3D frames, or null to keep 3D */
 K.pick=function(look,d,an,walk){if(!K.on||!K.ready||an!=='walk')return null;
   if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;

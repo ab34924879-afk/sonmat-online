@@ -8585,7 +8585,7 @@ if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
    Instead a player keeps a recovery code: it opens a second, hidden sign-in (rc.<id>.<hash of the code>) whose own save
    holds the account password sealed with the code (AES-GCM, key from PBKDF2 of the code). Only the code opens it: the
    server stores neither the code nor the password in readable form. With id + code the game unseals the password,
-   signs in, and sets the new one. */
+   signs in, and sets the new one. The hidden save's id is its own mail name (rc.<id>.<hash>), as firebase/firestore.rules asks. */
 const acctH=async(pw,salt)=>{const d=new TextEncoder().encode(salt+'|'+pw);if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(const x of d){h^=x;h=Math.imul(h,16777619)>>>0}return'f'+h.toString(16)};
 const acctKeep=async(id,pw,extra)=>{const salt=Math.random().toString(36).slice(2,10);ACCTS[id]=Object.assign(ACCTS[id]||{t:Date.now()},{salt,h:await acctH(pw,salt)},extra||{});localStorage.setItem(AKEY,JSON.stringify(ACCTS))};
 const RC=(()=>{
@@ -8606,23 +8606,23 @@ const RC=(()=>{
     return{rc:1,s:b64(salt),iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(c,salt),TE.encode(pw)))}};
   const unseal=async(c,o)=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(o.iv)},await key(c,unb(o.s)),unb(o.ct)));
   const doc=uid=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${uid}`;
-  const put=async(j,id,o)=>{const r=await fetch(doc(j.localId),{method:'PATCH',headers:{Authorization:'Bearer '+j.idToken,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(o)},id:{stringValue:'rc.'+id},t:{integerValue:String(Date.now())}}})});
+  const put=async(j,em,o)=>{const r=await fetch(doc(j.localId),{method:'PATCH',headers:{Authorization:'Bearer '+j.idToken,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(o)},id:{stringValue:em.split('@')[0]},t:{integerValue:String(Date.now())}}})});
     if(!r.ok){let m='HTTP '+r.status;try{const x=await r.json();m=x.error&&(x.error.status||x.error.message)||m}catch(e){}throw err('RC_SAVE '+m)}};
   const get=async j=>{const r=await fetch(doc(j.localId),{headers:{Authorization:'Bearer '+j.idToken},cache:'no-store'});if(!r.ok)throw err('RC_BAD');
     const x=await r.json();return JSON.parse(x.fields&&x.fields.data&&x.fields.data.stringValue||'null')};
   /* a new code for an account whose server password is pwS (already in its 'sm#' form) */
-  const make=async(id,pwS)=>{const c=gen(),j=await api('signUp',{email:await rmail(id,c),password:rpw(c),returnSecureToken:true});await put(j,id,await seal(c,pwS));
+  const make=async(id,pwS)=>{const c=gen(),em=await rmail(id,c),j=await api('signUp',{email:em,password:rpw(c),returnSecureToken:true});await put(j,em,await seal(c,pwS));
     try{if(ACCTS[id]){ACCTS[id].rc=Date.now();localStorage.setItem(AKEY,JSON.stringify(ACCTS))}}catch(e){}return fmt(c)};
   /* signed-in check of the current password, then the new one; -> the fresh sign-in (tokens) of the account */
   const verify=async(id,cur)=>{try{return await signIn(CLOUD.mail(id),CLOUD.pwx(cur))}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('BAD_CUR');throw e}};
   const change=async(id,cur,nw)=>{const m=await verify(id,cur);return api('update',{idToken:m.idToken,password:CLOUD.pwx(nw),returnSecureToken:true})};
   /* forgot password: id + code -> new password; the same code keeps working afterwards */
   const recover=async(id,code,nw)=>{const c=norm(code);if(c.length!=12)throw err('RC_BAD');
-    let r;try{r=await signIn(await rmail(id,c),rpw(c))}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('RC_BAD');throw e}
+    const em=await rmail(id,c);let r;try{r=await signIn(em,rpw(c))}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('RC_BAD');throw e}
     let old;try{const o=await get(r);if(!o||!o.ct)throw err('RC_BAD');old=await unseal(c,o)}catch(e){if(e instanceof TypeError&&!/decrypt|atob|JSON/i.test(e.message))throw e;throw err('RC_BAD')}
     let m;try{m=await signIn(CLOUD.mail(id),old)}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('RC_STALE');throw e}
     const u=await api('update',{idToken:m.idToken,password:CLOUD.pwx(nw),returnSecureToken:true});
-    try{await put(r,id,await seal(c,CLOUD.pwx(nw)))}catch(e){}return u};
+    try{await put(r,em,await seal(c,CLOUD.pwx(nw)))}catch(e){}return u};
   const msg=e=>{const m=String(e&&e.message||'');
     if(e instanceof TypeError&&!/decrypt/i.test(m))return'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요';
     if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';

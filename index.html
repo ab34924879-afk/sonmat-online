@@ -7,8 +7,8 @@
 <title>손맛 온라인</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2c3a">
-<link rel="icon" href="icons/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon.ico?v=350" sizes="any">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=350">
 <style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}/* b342: 2D portraits on the select screen breathe gently (compositor-only transform, no redraw) */
 .csSlot .fig.pt{animation:ptBreath 4.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes ptBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
@@ -26,10 +26,11 @@
 #slotOv .csSlot .fig.pt canvas{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;object-position:50% 100%}
 #slotOv .csSlot.on .fig.pt canvas{filter:drop-shadow(0 0 1px rgba(255,226,180,.45)) drop-shadow(0 0 12px rgba(255,170,90,.16)) drop-shadow(0 8px 12px rgba(0,0,0,.85))!important}
 </style>
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=350">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A playable browser prototype of an original 2.5D isometric (quarter-view) fantasy MMORPG. Pick a male or female squire knight and move smoothly in eight directions through a fenced beginner village with a smithy and a general store, then out into fields, forest and ruins to fight moss slimes, spiked boars and hooded wardens by hand. An inventory bag and a paper-doll equipment window hold ten gear slots: weapon, shield, helmet, armour, shirt, pants, gloves, boots and two rings, with one-handed and two-handed swords (a two-handed sword frees the shield slot). Players name their character, grow base attack with level, roll weapon damage ranges, raise weapons with enhancement scrolls, and at level 5 change class to knight, elf archer or mage, with slower mid-range bow shots and short-range spells. Beyond the starter fields lie an orc steppe with tents and totems (orcs, orc warriors, dwarves) and a cursed dark hunting ground with graves and dead trees (zombies, flaming skulls, skeletons, wraiths, dark warriors). Teleport and town-return scrolls, potions, a minimap and a hotbar, with original synthesised sound effects and village and field music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" href="fonts/songmyung-title.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f3ead7;--gold:#f0c35a;--panel:rgba(14,18,16,.8);--line:rgba(240,195,90,.35)}
@@ -376,6 +377,20 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 .dkMotto small{font-size:12px;color:#b8a27c;letter-spacing:.18em}
 .dkMotto b{font-size:15px;color:#f0cf86;font-weight:700;text-shadow:0 0 14px rgba(255,170,60,.35)}
 .dkMotto i{display:block;width:min(60%,240px);height:1px;margin:2px auto 0;background:linear-gradient(90deg,transparent,#c9a25a,transparent)}
+/* b350: title lettering in a brush-cut Myeongjo (Song Myung, OFL), so the oath and the logo read like an engraved
+   inscription that belongs with the painted dusk, not the round UI gothic. Self-hosted subset of just these lines (~22KB,
+   preloaded); any glyph outside it falls back to Gowun Batang. The face has one weight, so no faux bold: weight comes
+   from a thin gold stroke and the shadows instead. */
+@font-face{font-family:'SonmatTitle';src:url(fonts/songmyung-title.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+.dkLogo,.dkIntro p,.dkIntro .skip,.dkMotto small,.dkMotto b{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400!important;font-synthesis:none}
+.dkLogo{letter-spacing:.1em;-webkit-text-stroke:.6px rgba(255,214,130,.55)}
+.dkIntro .m2{-webkit-text-stroke:.7px rgba(255,214,130,.5)}
+.dkIntro .m1{color:#ead8b2}
+.dkIntro .m3{-webkit-text-stroke:.5px rgba(241,226,192,.6)}
+.dkMotto b{font-size:16px}
+/* the emblem is the app icon painting (gilded shield and blade), faded at the rim into a round medallion so it melts into the gate */
+.dkCrest{width:128px;height:128px;margin-bottom:0;position:relative}
+.dkCrest img{display:block;width:100%;height:100%;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 50%,transparent 70%);mask-image:radial-gradient(circle,#000 50%,transparent 70%)}
 /* character select */
 #slotOv.dk .box{width:100%;max-width:1000px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(18px,3vh) 12px 16px;background:none;border:0;box-shadow:none;text-align:center}
 #slotOv.dk h2{margin:4px 0 0;font-size:clamp(24px,7vw,34px)}
@@ -486,7 +501,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
   #slotOv.dk h2{grid-column:1/-1;font-size:26px}#slotWho{grid-column:1/-1;margin:2px 0 4px}#slotL{display:contents}
   .csStage{grid-column:1;grid-row:3;min-height:0;height:calc(100vh - 110px)}.csSlot{max-width:200px}
   .csInfo{grid-column:2;grid-row:3;align-self:center;margin:0}.csInfo dl{grid-template-columns:auto 1fr}.csHint{grid-column:1/-1}
-  #login.dk .box{padding-top:12px}.dkCrest{width:54px;height:54px}}
+  #login.dk .box{padding-top:12px}.dkCrest{width:72px;height:72px}}
 .csQuote{margin:12px 2px 0;padding:12px 16px;border-left:3px solid #c9a25a;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,rgba(240,195,90,.12),rgba(0,0,0,.25));color:#f0e2c0;font-size:14px;line-height:1.5;min-height:21px;opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
 .csQuote.in{opacity:1;transform:none}.csQuote::before{content:'“ ';color:#f0c35a;font-weight:700}.csQuote::after{content:' ”';color:#f0c35a;font-weight:700}
 #gmOv{position:fixed;inset:0;z-index:99;background:#05070acc;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:12px;font:14px/1.45 system-ui,sans-serif;color:#e8e2d0}
@@ -773,7 +788,7 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 <div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>여명기사</b><small>검과 방패의 전사. AC -2. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초), 일격필살. 레벨당 HP +19 · MP +1.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>숲그림자</b><small>사냥꾼 활 지급. 사거리 4칸, 공격 0.96초, 치명타 20%, 연속 사격. 레벨당 HP +11 · MP +4.5.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>별술사</b><small>참나무 지팡이 지급. 기본 공격은 지팡이 근접, 스킬은 화염구(MP 3 · 0.96초). 레벨당 HP +7.5 · MP +8.</small></button></div></div></div>
 
 <div class="ov dk" id="login" hidden><canvas class="dkSky"></canvas><div class="dkArt t"><i></i></div><div class="dkArt g"><i></i></div><div class="dkScrim"></div><div class="dkFog"></div><div class="dkShade"></div><div class="dkEmb"></div><div class="dkIntro" aria-hidden="true"><p class="m1">자동 사냥도, 캐시템도 없다.</p><div class="rule"></div><p class="m2">오로지 내 손으로<br>강해지리라</p><p class="m3">어설픈 각오라면, 검을 들지 마라!</p><div class="skip">화면을 누르면 시작</div></div><form class="box" id="loginF" autocomplete="off">
-    <svg class="dkCrest" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset=".5" stop-color="#e2ad48"/><stop offset="1" stop-color="#8a5a18"/></linearGradient><radialGradient id="dkF" cx=".5" cy=".7" r=".5"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#ff9a30"/><stop offset="1" stop-color="#b8300c" stop-opacity="0"/></radialGradient></defs><path d="M50 4 88 22v26c0 22-16 38-38 48C28 86 12 70 12 48V22z" fill="#1a110a" stroke="url(#dkG)" stroke-width="3.5"/><path d="M50 14 79 28v20c0 16-12 29-29 37C33 77 21 64 21 48V28z" fill="none" stroke="#c9a25a" stroke-width="1" opacity=".6"/><path d="M50 70c-10-6-13-15-8-24 2 6 5 7 7 6-3-8 1-17 8-22-1 8 4 12 6 17 2-3 2-6 1-9 6 6 7 18-2 26-3 3-8 6-12 6z" fill="url(#dkF)"/><path d="M47 24h6v30l-3 5-3-5z" fill="url(#dkG)"/><rect x="40" y="52" width="20" height="4" rx="2" fill="url(#dkG)"/><rect x="48" y="56" width="4" height="12" fill="#6a4a1a"/><circle cx="50" cy="71" r="3" fill="url(#dkG)"/></svg><h1 class="dkLogo">손맛 온라인</h1><div class="dkOrn dkMotto"><small>자동 사냥도, 캐시템도 없다</small><b>오로지 내 손으로 강해지리라</b><i></i></div><div class="dkPanel"><p class="sub" style="margin:0 0 6px">계정에 접속하세요</p>
+    <div class="dkCrest" aria-hidden="true"><img src="portrait/bg/crest.webp?v=350" alt="" width="280" height="280" decoding="async"></div><h1 class="dkLogo">손맛 온라인</h1><div class="dkOrn dkMotto"><small>자동 사냥도, 캐시템도 없다</small><b>오로지 내 손으로 강해지리라</b><i></i></div><div class="dkPanel"><p class="sub" style="margin:0 0 6px">계정에 접속하세요</p>
     <label class="lgL">아이디 <input id="lgId" maxlength="16" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="영문·숫자 3~16자"></label>
     <label class="lgL">비밀번호 <input id="lgPw" type="password" maxlength="32" autocomplete="current-password" placeholder="4자 이상"></label>
     <div class="codeRow" id="instRow" hidden><button id="instBtn" type="button">바탕화면에 앱 설치</button></div>

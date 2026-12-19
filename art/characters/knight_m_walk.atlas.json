@@ -1,0 +1,41 @@
+{
+  "image": "sonmat_knight_walk_8dir_4frames.png",
+  "imageWidth": 888,
+  "imageHeight": 1776,
+  "frameWidth": 222,
+  "frameHeight": 222,
+  "columns": 4,
+  "rows": 8,
+  "framesPerDirection": 4,
+  "suggestedFps": 7,
+  "anchor": {
+    "type": "foot-ground-contact",
+    "anchorX": 111,
+    "anchorY": 202,
+    "coordinateSpace": "cell-local-pixels",
+    "description": "Shared ground-contact point; x is cell center and y is the common foot baseline."
+  },
+  "directions": [
+    {"row": 0, "name": "south", "gameDirection": 2},
+    {"row": 1, "name": "south-west", "gameDirection": 3},
+    {"row": 2, "name": "west", "gameDirection": 4},
+    {"row": 3, "name": "north-west", "gameDirection": 5},
+    {"row": 4, "name": "north", "gameDirection": 6},
+    {"row": 5, "name": "north-east", "gameDirection": 7},
+    {"row": 6, "name": "east", "gameDirection": 0},
+    {"row": 7, "name": "south-east", "gameDirection": 1}
+  ],
+  "rendererDirectionToAtlasRow": "(d + 6) % 8",
+  "frameOrder": ["contact", "passing", "opposite-contact", "passing-return"],
+  "validation": {
+    "sheetLayout": "4 columns x 8 rows",
+    "transparentBackground": true,
+    "anchorAlignment": "normalized to shared cell-local foot baseline",
+    "status": "visual-concept-test; verify direction and loop timing in-engine before production use",
+    "knownLimitations": [
+      "Four generated poses have modest movement differences and may look less fluid than the existing 10-frame walk.",
+      "The generated directional silhouettes require in-engine confirmation against actual movement vectors.",
+      "This PNG is not yet committed to the repository; add the binary at art/characters/sonmat_knight_walk_8dir_4frames.png before runtime testing."
+    ]
+  }
+}

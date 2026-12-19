@@ -795,7 +795,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <div id="mapwrap"><div class="card" id="mapbox"><div id="mmCtl"><span id="mmGrip" title="끌어서 지도 옮기기">✥</span><button id="mmMinus" title="지도 작게" aria-label="지도 작게">−</button><button id="mmPlus" title="지도 크게" aria-label="지도 크게">+</button><input type="range" id="mmOp" min="20" max="100" step="5" value="100" title="지도 투명도" aria-label="지도 투명도"><button id="mmReset" title="지도 위치·크기·투명도 처음대로" aria-label="지도 초기화">↺</button></div><canvas id="mm" width="150" height="80"></canvas><div id="zone">솔빛 마을</div><div id="tod" hidden></div><div id="gold">금화 0</div><div id="sndRow"><button id="bgmBtn">♪ 음악 켬</button><button id="sfxBtn">효과음 켬</button><button id="gfxBtn" title="화질: 높음 / 보통 / 낮음">화질</button><button id="fsBtn" title="전체화면" aria-label="전체화면">⛶</button><button id="zoomBtn" title="화면 확대 (두 손가락으로 벌려도 돼요)" aria-label="화면 확대">🔍 100%</button></div></div></div>
 
 <div id="log"></div>
-<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 375</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b378</div><div id="errBox" hidden></div>
+<div id="intOv" hidden><canvas id="intCv"></canvas><div class="intUI"><div class="intSay"><b></b><span></span></div><div class="intBtns"><button id="intTrade">거래하기</button><button id="intOut">나가기</button></div></div></div><div id="toast"></div><div id="ver" hidden>빌드 375</div><div id="bver" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:#fff;opacity:.35;pointer-events:none;z-index:50">b380</div><div id="errBox" hidden></div>
 <svg id="guDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="guGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".32" stop-color="#ecc36a"/><stop offset=".62" stop-color="#a8762a"/><stop offset=".82" stop-color="#e0b45c"/><stop offset="1" stop-color="#6a4512"/></linearGradient><linearGradient id="guLeather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5663a"/><stop offset=".6" stop-color="#6e3d1e"/><stop offset="1" stop-color="#3e200e"/></linearGradient><linearGradient id="guFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8744a"/><stop offset="1" stop-color="#6a381a"/></linearGradient><radialGradient id="guRuby" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#ffb0a8"/><stop offset=".35" stop-color="#e0263a"/><stop offset="1" stop-color="#4a0610"/></radialGradient><linearGradient id="guSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".45" stop-color="#aab5c0"/><stop offset="1" stop-color="#4a5664"/></linearGradient><linearGradient id="guTome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3a7a"/><stop offset=".55" stop-color="#2a1d4e"/><stop offset="1" stop-color="#140c28"/></linearGradient><radialGradient id="guRune"><stop offset="0" stop-color="#bfeeff" stop-opacity=".9"/><stop offset=".45" stop-color="#4aa8e8" stop-opacity=".45"/><stop offset="1" stop-color="#4aa8e8" stop-opacity="0"/></radialGradient></defs></svg><div id="dock" aria-label="인터페이스"><div id="dkFrame">
  <div id="dkL"><div id="dkMenu"><button id="bMenu" class="gu" type="button" aria-label="메뉴"><svg class="guI" viewBox="0 0 32 32" aria-hidden="true"><path d="M25.4 14.1 L28.1 14.4 L28.1 17.6 L25.4 17.9 L24.0 21.3 L25.7 23.4 L23.4 25.7 L21.3 24.0 L17.9 25.4 L17.6 28.1 L14.4 28.1 L14.1 25.4 L10.7 24.0 L8.6 25.7 L6.3 23.4 L8.0 21.3 L6.6 17.9 L3.9 17.6 L3.9 14.4 L6.6 14.1 L8.0 10.7 L6.3 8.6 L8.6 6.3 L10.7 8.0 L14.1 6.6 L14.4 3.9 L17.6 3.9 L17.9 6.6 L21.3 8.0 L23.4 6.3 L25.7 8.6 L24.0 10.7Z" fill="url(#guGold)" stroke="#3a2408" stroke-width=".8" stroke-linejoin="round"/><circle cx="16" cy="16" r="7.4" fill="none" stroke="#fff3c4" stroke-width=".6" opacity=".6"/><circle cx="16" cy="16" r="5.6" fill="#1a1016" stroke="#3a2408" stroke-width=".8"/><circle cx="16" cy="16" r="3.1" fill="url(#guRuby)" stroke="url(#guGold)" stroke-width=".9"/><circle cx="15" cy="15" r=".9" fill="#ffd8d8" opacity=".8"/></svg><span class="guT">메뉴</span></button></div><div class="dkNm" id="dkNm" title="장비 (C)"></div><div class="dkLv"><b id="dkLv">Lv 1</b><span id="dkXp">0.0000%</span></div><div class="dkXpBar"><i id="dkXpb"></i></div>
   <div class="dkSt"><div class="dkRow" title="직업"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 10.8 4.2 13l.8-4.5-3-3L6 5z" fill="#d8c08f" stroke="#1e140c" stroke-width=".7"/></svg><b id="dkCls"></b></div><div class="dkRow" title="공격력"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 2l1 1-7 7-1.5-1.5z" fill="#d9dfe4"/><path d="M4.5 8.5l3 3-1 1-3-3z" fill="#c9a227"/><path d="M4 11l1 1-2.5 2.5-1-1z" fill="#6b4a2b"/></svg><b id="dkAtk"></b></div><div class="dkRow" title="방어력 (AC, -가 클수록 단단해요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.6-2.4 5.9-5.5 7-3.1-1.1-5.5-3.4-5.5-7v-4z" fill="#7d8a95" stroke="#1e140c" stroke-width=".8"/><path d="M8 3v11" stroke="#c9d3da" stroke-width=".8"/></svg><b id="dkDef"></b></div><div class="dkRow gRow" title="금화"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="#e0b33c" stroke="#6b4a12"/><circle cx="8" cy="8" r="3" fill="none" stroke="#fff0a8" stroke-width=".8"/></svg><b id="dkGold"></b></div><div class="dkRow dkWh" title="휠 버튼을 누르고 있으면 계속 나가는 스킬·물약 (스킬창, 단축키, 가방에서 클릭해서 바꾸기)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="4" fill="#2a2f36" stroke="#cfd6de"/><path d="M8 1.5v5" stroke="#cfd6de"/><rect x="7" y="3" width="2" height="3" rx="1" fill="#f0c35a"/></svg>휠 버튼<b id="dkWh"></b></div></div>
@@ -11450,10 +11450,40 @@ function drawPreview(){const s=2;if(pv.width!=160*s){pv.width=160*s;pv.height=19
   pvFrame(x)}
 /* scrolls */
 function scrollFx(x,y,col){for(let k=0;k<26;k++)parts.push({x,y,vx:Math.cos(k/26*6.28)*1.6,vy:Math.sin(k/26*6.28)*1.6,z:4,vz:70,t:0,life:.8,col})}
-/* teleport: gather light -> lift and stretch into a pillar -> white flash -> drop in at the destination */
-const WOUT=.62,WIN=.55;let warpFlash=0;
-function teleportTo(x,y,col,lay=0){if(P.warp||P.raft)return;if(window.__INT.on){window.SHOPIN&&SHOPIN.stop();$('intOv').hidden=true;window.__INT.on=false;window.__INT.n=null;window.__INT.out=false};SND.play('tele');P.warp={t:0,x,y,col,lay,moved:false};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false;
-  for(let k=0;k<30;k++){const a=R()*6.283,r=1.2+R()*.8;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:-Math.cos(a)*r/.55,vy:-Math.sin(a)*r/.55,z:2+R()*30,t:0,life:.55,col:k%3?col:'#ffffff'})}}
+/* b380 teleport: a rune circle opens under the feet, a slim beam rises and the body melts into light from the feet up;
+   at the far end the beam comes down, the body forms again from the feet up and the circle settles and fades.
+   Every sprite is painted once per colour and reused, so the effect costs a handful of image draws a frame (phones too). */
+const WOUT=.72,WIN=.66;let warpFlash=0,warpFC='255,255,250';
+const WSPR={};
+function wRgb(c){if(/^\d/.test(c))return c;let h=c.replace('#','');if(h.length==3)h=h.replace(/./g,x=>x+x);const v=parseInt(h,16);return`${v>>16&255},${v>>8&255},${v&255}`}
+/* the circle, seen from straight above: double outer ring, a band of rune marks, a woven star and an inner ring */
+function warpRune(c){const k='r'+c;if(WSPR[k])return WSPR[k];const S=256,m=S/2,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),rgb=wRgb(c);
+  g.translate(m,m);g.lineCap='round';g.lineJoin='round';
+  const pass=(blur,al,lw)=>{g.save();g.shadowColor=`rgba(${rgb},1)`;g.shadowBlur=blur;g.strokeStyle=al;g.fillStyle=al;
+    const ring=(r,w)=>{g.lineWidth=w*lw;g.beginPath();g.arc(0,0,r,0,6.283);g.stroke()};
+    ring(118,2.2);ring(109,1);ring(80,1.6);ring(46,1.2);
+    /* rune band between 84 and 106: short original glyphs made of strokes and dots */
+    for(let i=0;i<24;i++){const a=i/24*6.283;g.save();g.rotate(a);g.translate(0,-95);g.lineWidth=1.5*lw;g.beginPath();const t=(i*7+3)%5;
+      if(t==0){g.moveTo(-4,-6);g.lineTo(0,6);g.lineTo(4,-6)}else if(t==1){g.moveTo(0,-7);g.lineTo(0,7);g.moveTo(-4,-1);g.lineTo(4,-1)}
+      else if(t==2){g.moveTo(-4,6);g.lineTo(-4,-6);g.lineTo(4,0);g.lineTo(-4,6)}else if(t==3){g.arc(0,0,4.5,.4,5.9)}else{g.moveTo(-5,-5);g.lineTo(5,5);g.moveTo(5,-5);g.lineTo(-5,5)}
+      g.stroke();g.restore()}
+    for(let i=0;i<48;i++){const a=(i+.5)/48*6.283;if(i%2)continue;g.beginPath();g.arc(Math.cos(a)*113.5,Math.sin(a)*113.5,1.3*lw,0,6.283);g.fill()}
+    /* woven star: two overlapping triangles inside the middle ring */
+    g.lineWidth=1.4*lw;for(let j=0;j<2;j++){g.beginPath();for(let i=0;i<=3;i++){const a=-1.5708+j*Math.PI/3*1+i/3*6.283;const x=Math.cos(a)*78,y=Math.sin(a)*78;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+    for(let i=0;i<6;i++){const a=i/6*6.283+.5236;g.beginPath();g.arc(Math.cos(a)*80,Math.sin(a)*80,3.4,0,6.283);g.stroke()}
+    g.lineWidth=1*lw;for(let i=0;i<12;i++){const a=i/12*6.283;g.beginPath();g.moveTo(Math.cos(a)*50,Math.sin(a)*50);g.lineTo(Math.cos(a)*(i%2?58:64),Math.sin(a)*(i%2?58:64));g.stroke()}
+    g.restore()};
+  /* soft coloured underglow, then the glowing lines, then a thin bright core on top */
+  g.fillStyle=rad(g,0,0,0,124,[`rgba(${rgb},.20)`,`rgba(${rgb},.10)`,`rgba(${rgb},.16)`,`rgba(${rgb},0)`]);g.beginPath();g.arc(0,0,124,0,6.283);g.fill();
+  pass(10,`rgba(${rgb},.9)`,1.6);pass(3,'rgba(255,255,255,.85)',.7);
+  return WSPR[k]=cv}
+/* the beam: soft white core inside a coloured sheath, fading out towards the sky and a little at the ground */
+function warpBeam(c){const k='b'+c;if(WSPR[k])return WSPR[k];const w=64,h=256,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),rgb=wRgb(c);
+  const gx=g.createLinearGradient(0,0,w,0);[[0,0],[.22,.10],[.38,.45],[.47,.95],[.5,1],[.53,.95],[.62,.45],[.78,.10],[1,0]].forEach(([o,a])=>gx.addColorStop(o,a>=.9?`rgba(255,255,255,${a})`:`rgba(${rgb},${a})`));
+  g.fillStyle=gx;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';const gy=g.createLinearGradient(0,0,0,h);gy.addColorStop(0,'rgba(0,0,0,0)');gy.addColorStop(.45,'rgba(0,0,0,.55)');gy.addColorStop(.9,'rgba(0,0,0,1)');gy.addColorStop(1,'rgba(0,0,0,.6)');
+  g.fillStyle=gy;g.fillRect(0,0,w,h);return WSPR[k]=cv}
+const wEase=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3),wSm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function teleportTo(x,y,col,lay=0){if(P.warp||P.raft)return;if(window.__INT.on){window.SHOPIN&&SHOPIN.stop();$('intOv').hidden=true;window.__INT.on=false;window.__INT.n=null;window.__INT.out=false};SND.play('tele');P.warp={t:0,x,y,col,lay,moved:false};P.vx=P.vy=0;P.mv=null;P.pend=null;P.talk=null;mobHold=null;target=null;groundHold=false}
 /* dungeon stairs: stepping onto a stairway sends you through with the teleport effect; you must step off before the next one fires */
 let dHold=0;const DPORT=[{fl:0,x:DK.x+.5,y:DK.y+.5,tx:DUP1.x-1.5,ty:DUP1.y+2.5,nm:'어둠의 지하던전 1층',lay:1},{fl:1,x:DUP1.x+.5,y:DUP1.y+.5,tx:DK.x+2.6,ty:DK.y+.6,nm:'지상',lay:0},
   {fl:1,x:DDN1.x+.5,y:DDN1.y+.5,tx:DUP2.x-1.5,ty:DUP2.y+2.5,nm:'어둠의 지하던전 2층',lay:1},{fl:1,x:DUP2.x+.5,y:DUP2.y+.5,tx:DDN1.x-1.5,ty:DDN1.y-1.5,nm:'어둠의 지하던전 1층',lay:1}];
@@ -11470,21 +11500,44 @@ DPORT.push({fl:0,x:FCE.x+.5,y:FCE.y+.5,tx:FU1.x-.5,ty:FU1.y+2.6,nm:FCN[0],lay:4,
 function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<.7);if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
   teleportTo(p.tx,p.ty,p.col||'#a070ff',p.lay);log(`${p.nm}(으)로 이동합니다.`,'#c8a8ff')}
 function tickWarp(dt){unstick(dt);const w=P.warp;if(!w)return;w.t+=dt;P.vx=P.vy=0;P.mv=null;
-  if(w.t>=WOUT&&!w.moved){w.moved=true;for(let k=0;k<18;k++)parts.push({x:P.x+(R()-.5)*.3,y:P.y+(R()-.5)*.3,vx:0,vy:0,z:20+R()*60,vz:160+R()*120,t:0,life:.5,col:k%2?w.col:'#fff'});
-    setLayer(w.lay);{const p=freeNear(w.x,w.y);P.x=p.x;P.y=p.y}camFX=null;warpFlash=1;SND.play('teleIn');
-    for(let k=0;k<32;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/32*6.283)*3.4,vy:Math.sin(k/32*6.283)*3.4,z:3,vz:30,t:0,life:.6,col:k%2?w.col:'#ffffff'})}
+  if(w.t>=WOUT&&!w.moved){w.moved=true;setLayer(w.lay);{const p=freeNear(w.x,w.y);P.x=p.x;P.y=p.y}camFX=null;warpFlash=1;warpFC=wRgb(w.col);SND.play('teleIn')}
   if(w.t>=WOUT+WIN){P.warp=null;P.mv=null}}
 /* nearest free spot, searched outward in rings (stairs arrivals, teleports, and a stuck player) */
 function freeNear(x,y){if(free(x,y,.26,false))return{x,y};for(let r=.5;r<=6;r+=.5)for(let k=0;k<16;k++){const a=k/16*6.283,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(free(X,Y,.26,false)&&(!DLAY||LAYS[DLAY].M[id(X|0,Y|0)]))return{x:X,y:Y}}return{x,y}}
 let stuckT=0;function unstick(dt){if(P.warp||P.voy||P.dead){stuckT=0;return}if(free(P.x,P.y,.26,false)){stuckT=0;return}stuckT+=dt;if(stuckT>.4){const p=freeNear(P.x,P.y);P.x=p.x;P.y=p.y;stuckT=0}}
-function warpF(){const w=P.warp;if(!w)return 0;return w.t<WOUT?Math.pow(w.t/WOUT,1.6):1-Math.min(1,(w.t-WOUT)/WIN)}
-function drawWarpFx(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,k=out?w.t/WOUT:(w.t-WOUT)/WIN,a=out?Math.min(1,k*1.6):1-k;
+function warpF(){const w=P.warp;if(!w)return 0;return w.t<WOUT?wSm(.28,.96,w.t/WOUT):1-wSm(.06,.74,(w.t-WOUT)/WIN)}
+/* the hero during a warp: only the part the light has not taken yet is drawn, with a bright seam where it melts */
+const WHH=58;
+function drawWarpHero(X,Y,drawFn){const w=P.warp,f=warpF();if(f>=.995)return;const out=w.t<WOUT,cut=out?Y-WHH*f-2:Y-2-WHH*(1-f);
+  ctx.save();ctx.beginPath();if(out)ctx.rect(X-90,Y-260,180,cut-(Y-260));else ctx.rect(X-90,cut,180,Y+60-cut);ctx.clip();
+  try{drawFn()}finally{ctx.restore()}
+  const sa=Math.min(1,f*6,(1-f)*6);if(sa>.01){ctx.save();ctx.globalCompositeOperation='lighter';const rgb=wRgb(w.col),s=lightSpr(rgb),sw=lightSpr('255,255,255');ctx.globalAlpha=.8*sa;ctx.drawImage(s,X-24,cut-6,48,12);ctx.globalAlpha=.85*sa;ctx.drawImage(sw,X-13,cut-3,26,6);ctx.restore()}}
+function drawWarpGround(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,u=out?w.t/WOUT:(w.t-WOUT)/WIN,rgb=wRgb(w.col);
+  const open=out?wEase(u/.38):1,a=out?Math.min(1,u/.25):1-wSm(.35,1,u),R0=out?24+9*open:33+8*wEase(u),rot=(P.warp.t)*(out?.9+u*2.2:3.1-u*2.4)+.3;
   ctx.save();ctx.globalCompositeOperation='lighter';
-  /* light pillar */
-  const pw=(out?10+k*18:28-k*20),ph=240,gl=ctx.createLinearGradient(0,Y-ph,0,Y);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.6,w.col);gl.addColorStop(1,'#ffffff');
-  ctx.globalAlpha=a*.75;ctx.fillStyle=gl;ctx.beginPath();ctx.ellipse(X,Y-ph/2,pw/2,ph/2,0,0,6.283);ctx.fill();
-  ctx.globalAlpha=a*.55;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(X,Y-ph/2+20,pw/7,ph/2-20,0,0,6.283);ctx.fill();
-  const g2=ctx.createRadialGradient(X,Y-30,0,X,Y-30,70);g2.addColorStop(0,'rgba(255,255,255,.9)');g2.addColorStop(.35,w.col);g2.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a*.55;ctx.fillStyle=g2;ctx.fillRect(X-70,Y-100,140,140);
+  /* pool of light on the ground */
+  ctx.globalAlpha=a*.28;ctx.drawImage(lightSpr(rgb),X-R0*1.6,Y-R0*.8,R0*3.2,R0*1.6);
+  ctx.globalAlpha=a*(.7+.1*Math.sin(w.t*14));ctx.translate(X,Y);ctx.scale(1,.5);ctx.rotate(rot);const rs=warpRune(w.col),d=R0*2*(out?.55+.45*open:1);ctx.drawImage(rs,-d/2,-d/2,d,d);
+  ctx.restore();
+  /* arrival: one soft ring rolls outward over the ground */
+  if(!out&&u<.7){const q=wEase(u/.7),rr=24+q*52;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-q)*.7;ctx.strokeStyle=`rgba(${rgb},1)`;ctx.lineWidth=3*(1-q)+1;ctx.beginPath();ctx.ellipse(X,Y,rr,rr*.5,0,0,6.283);ctx.stroke();
+    ctx.globalAlpha=(1-q)*.5;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(X,Y,rr*.96,rr*.48,0,0,6.283);ctx.stroke();ctx.restore()}
+  lights.push([X,Y-20,70,rgb,a*.35])}
+function drawWarpFx(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,u=out?w.t/WOUT:(w.t-WOUT)/WIN,rgb=wRgb(w.col),T=w.t;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  /* beam: rises and thickens while leaving, stands bright on arrival and thins away */
+  const bh=out?230*wEase((u-.12)/.6):230,bw=out?5+wSm(.35,1,u)*17:22-wSm(0,.6,u)*18,ba=out?wSm(.15,.75,u)*.62:(1-wSm(.05,.55,u))*.7,flick=.92+.08*Math.sin(T*31);
+  if(bh>2&&ba>.01){const bs=warpBeam(w.col);ctx.globalAlpha=ba*flick;ctx.drawImage(bs,X-bw,Y-bh,bw*2,bh+4);
+    ctx.globalAlpha=ba*.22;ctx.drawImage(bs,X-bw*2.4,Y-bh*.7,bw*4.8,bh*.7+4)}
+  /* light motes: spiral up the beam while leaving, drift down and settle while arriving */
+  const nM=MOBILE||LQ>=1?10:16,sp=lightSpr(rgb),sw=lightSpr('255,255,255');
+  for(let i=0;i<nM;i++){const ph=(i*.618)%1,sd=(i*.37)%1;let z,r,al;
+    if(out){const q=(u*1.35+ph)%1;if(u<.12+ph*.3)continue;z=q*(40+bh*.75);r=(1-q)*(30+sd*16)+5;al=Math.sin(q*Math.PI)*Math.min(1,u*2)}
+    else{const q=wEase(Math.min(1,u*1.3+ph*.25));z=(1-q)*(60+sd*120);r=8+q*(28+sd*26);al=(1-q*q)*.95}
+    const a=T*(2.2+sd)+i*2.4,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r*.5-z,sz=3+sd*4;
+    ctx.globalAlpha=al;ctx.drawImage(i%3?sp:sw,x-sz,y-sz,sz*2,sz*2)}
+  /* bloom at the heart of the beam right before the jump and right after landing */
+  const bl=out?wSm(.82,1,u):1-wSm(0,.3,u);if(bl>.01){ctx.globalAlpha=bl*.5;ctx.drawImage(sp,X-60,Y-110,120,120);ctx.globalAlpha=bl*.4;ctx.drawImage(sw,X-26,Y-78,52,52)}
   ctx.restore()}
 function useTeleport(){if(!started||P.dead||P.warp)return;if(P.raft){toast('배 위에서는 주문서를 쓸 수 없어요');return}if(P.voy){toast(P.voy.air?'비행선 위에서는 주문서를 쓸 수 없어요':'배 위에서는 주문서를 쓸 수 없어요');return}if(P.tp<=0){log('랜덤이동주문서가 없습니다.','#c9a');return}
   if(DLAY){const FL=DLAY==1?dunR:DLAY==3?sdnR:DLAY==4?fcvR:towF,LR=LAYS[DLAY].RQ,f=FL(P.x,P.y);let p=null;for(let k=0;k<600&&!p;k++){const q=LR[Math.floor(R()*LR.length)],x=q%N+.5,y=Math.floor(q/N)+.5;if(FL(x,y)==f&&T[q]!=CAVE&&free(x,y,.3,true)&&!DPORT.some(d=>d.fl===DLAY&&Math.hypot(d.x-x,d.y-y)<2.5))p={x,y}}if(!p)return;P.tp--;teleportTo(p.x,p.y,'#b78cff',DLAY);log(`랜덤이동주문서를 읽었습니다. (${f}층 안에서 이동)`,'#c9b0ff');save();return}
@@ -14251,7 +14304,7 @@ function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const a0=actU('sw',P.swin
     if(u>.6&&u<.95){const[hx,hy]=pt(.5);const g=ctx.createRadialGradient(hx,hy,0,hx,hy,14);g.addColorStop(0,`rgba(${col},${.35*fade})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(hx-14,hy-14,28,28)}
     ctx.restore()}}
 const pHpTop=Y=>Y-51-(P.warp?0:12.5/ZM+3);
-function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(255,255,250,${(warpFlash*.6).toFixed(3)})`;ctx.fillRect(0,0,W,H);warpFlash=Math.max(0,warpFlash-frameDt*3.2)}}
+function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY}
@@ -14293,7 +14346,7 @@ function draw(){
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else if(f<.98){const lift=f*(P.warp.t<WOUT?34:60);ctx.save();ctx.globalAlpha=1-f;ctx.translate(X,Y-lift);ctx.scale(1-.75*f,1+.9*f);try{drawPlayer(0,0)}finally{ctx.restore()}}drawWarpFx(X,Y)}
+    else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=iso(P.x,P.y),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }

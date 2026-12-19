@@ -1,0 +1,39 @@
+{
+  "image": "sonmat_knight_m_walk8_8dir_aligned.png",
+  "imageWidth": 1776,
+  "imageHeight": 1776,
+  "frameWidth": 222,
+  "frameHeight": 222,
+  "columns": 8,
+  "rows": 8,
+  "framesPerDirection": 8,
+  "suggestedFps": 9,
+  "anchor": {
+    "type": "foot-ground-contact",
+    "anchorY": 202,
+    "anchorXByRow": [114, 113, 113, 110, 107, 102, 110, 117],
+    "coordinateSpace": "cell-local-pixels"
+  },
+  "directions": [
+    {"row": 0, "name": "south", "gameDirection": 2, "anchorX": 114},
+    {"row": 1, "name": "south-west", "gameDirection": 3, "anchorX": 113},
+    {"row": 2, "name": "west", "gameDirection": 4, "anchorX": 113},
+    {"row": 3, "name": "north-west", "gameDirection": 5, "anchorX": 110},
+    {"row": 4, "name": "north", "gameDirection": 6, "anchorX": 107},
+    {"row": 5, "name": "north-east", "gameDirection": 7, "anchorX": 102},
+    {"row": 6, "name": "east", "gameDirection": 0, "anchorX": 110},
+    {"row": 7, "name": "south-east", "gameDirection": 1, "anchorX": 117}
+  ],
+  "rendererDirectionToAtlasRow": "(d + 6) % 8",
+  "frameOrder": ["contact", "passing", "opposite-contact", "passing-return", "contact-opposite", "passing-return-opposite", "opposite-contact-return", "passing"],
+  "validation": {
+    "sheetLayout": "8 columns x 8 rows",
+    "transparentBackground": true,
+    "footBaseline": "all 64 cells normalized to local y=201; anchorY=202",
+    "status": "candidate-art; visual and in-engine foot-slide validation required",
+    "knownLimitations": [
+      "Generated poses are not guaranteed to be a physically exact walk cycle.",
+      "Verify per-direction stride, frame order, and anchor alignment in-engine before production use."
+    ]
+  }
+}

@@ -7926,8 +7926,8 @@ const ITEMS={
   w_frost:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],top:1,name:'서리달 장검',dmg:[3,14],desc:'여명기사·숲그림자 공용 · 달빛을 머금은 넓은 날에 서리 룬이 은은하게 빛난다. 강한 보스에게서만 얻을 수 있다'},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[1,6],price:60,desc:'숲그림자 전용 · 단단한 물푸레나무 활'},
   bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,7],price:320,desc:'숲그림자 전용 · 은실 시위를 건 긴 활'},
-  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
-  st_star:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 한손 지팡이 · 별빛 보석을 감싼 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
+  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
+  st_star:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 한손 지팡이 · 별빛 보석을 감싼 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   sh_wood:{slot:'sh',name:'나무 방패',def:1,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
   sh_kite:{slot:'sh',name:'철 카이트 방패',def:2,price:180,desc:'문장이 그려진 긴 철 방패'},
   h_leather:{slot:'h',name:'가죽 모자',def:1,price:35,desc:'바느질한 가죽 모자'},
@@ -7937,7 +7937,7 @@ const ITEMS={
   a_mail:{slot:'a',name:'사슬 갑옷',def:3,price:250,desc:'철 고리를 엮은 사슬 갑옷과 붉은 겉옷'},
   a_plate:{slot:'a',cls:'knight',set:'guard',name:'수호 갑옷',def:5,price:520,desc:'여명기사 전용 · 큰 어깨갑과 판금 흉갑, 정강이 보호대'},
   a_sylph:{slot:'a',mr:2,cls:'elf',set:'sylv',name:'바람숲 갑옷',def:3,price:380,desc:'숲그림자 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
-  a_robe:{slot:'a',mr:3,cls:'mage',set:'star',name:'별무리 갑옷',def:2,hp:20,price:360,desc:'별술사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
+  a_robe:{slot:'a',mr:3,cls:'mage',mpf:1,set:'star',name:'별무리 갑옷',def:2,hp:20,price:360,desc:'별술사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
   s_cotton:{slot:'s',name:'무명 티셔츠',hp:10,price:20,desc:'갑옷 안에 받쳐 입는 무명 셔츠'},
   s_silk:{slot:'s',name:'비단 티셔츠',hp:25,price:90,desc:'가볍고 질긴 푸른 비단 셔츠'},
   p_cloth:{slot:'p',name:'천 바지',def:1,price:25,desc:'두툼한 천으로 지은 바지'},
@@ -7955,9 +7955,9 @@ const ITEMS={
   b_elf:{slot:'b',cls:'elf',set:'sylv',name:'은테 긴장화',def:1,price:120,desc:'숲그림자 전용 · 무릎까지 오는 은테 두른 장화'},
   h_sylv:{slot:'h',cls:'elf',set:'sylv',name:'바람숲 머리띠',def:1,price:160,desc:'숲그림자 전용 · 녹옥 잎새를 단 은빛 머리띠'},
   g_sylv:{slot:'g',cls:'elf',set:'sylv',name:'바람숲 장갑',def:1,atk:1,price:140,desc:'숲그림자 전용 · 활시위를 당기기 좋은 얇은 가죽 장갑'},
-  h_star:{slot:'h',cls:'mage',set:'star',name:'별무리 고깔',def:1,price:160,desc:'별술사 전용 · 금별 장식을 단 보랏빛 고깔모자'},
-  g_star:{slot:'g',cls:'mage',set:'star',name:'별무리 장갑',def:1,atk:1,price:140,desc:'별술사 전용 · 금실로 별을 수놓은 비단 장갑'},
-  b_star:{slot:'b',cls:'mage',set:'star',name:'별무리 신발',def:1,price:130,desc:'별술사 전용 · 발끝이 살짝 말린 보랏빛 신발'},
+  h_star:{slot:'h',cls:'mage',mpf:1,set:'star',name:'별무리 고깔',def:1,price:160,desc:'별술사 전용 · 금별 장식을 단 보랏빛 고깔모자'},
+  g_star:{slot:'g',cls:'mage',mpf:1,set:'star',name:'별무리 장갑',def:1,atk:1,price:140,desc:'별술사 전용 · 금실로 별을 수놓은 비단 장갑'},
+  b_star:{slot:'b',cls:'mage',mpf:1,set:'star',name:'별무리 신발',def:1,price:130,desc:'별술사 전용 · 발끝이 살짝 말린 보랏빛 신발'},
   h_guard:{slot:'h',cls:'knight',set:'guard',name:'수호 투구',def:2,price:180,desc:'여명기사 전용 · 푸른 깃장식을 단 은빛 투구'},
   g_guard:{slot:'g',cls:'knight',set:'guard',name:'수호 건틀릿',def:1,atk:1,price:160,desc:'여명기사 전용 · 푸른 테를 두른 은빛 건틀릿'},
   b_guard:{slot:'b',cls:'knight',set:'guard',name:'수호 장화',def:2,price:150,desc:'여명기사 전용 · 무릎 보호대가 달린 은빛 판금 장화'},
@@ -7978,34 +7978,34 @@ const ITEMS={
   h_moon:{slot:'h',cls:'elf',set:'moon',name:'월광 머리띠',def:3,hpr:12,mpr:12,price:850,desc:'숲그림자 전용 · 금빛 달 보석을 박은 푸른빛 머리띠'},
   g_moon:{slot:'g',cls:'elf',set:'moon',name:'월광 장갑',def:2,atk:3,hpr:12,mpr:12,price:800,desc:'숲그림자 전용 · 금실 푸른빛 궁수 장갑'},
   b_moon:{slot:'b',cls:'elf',set:'moon',name:'월광 긴장화',def:3,hpr:12,mpr:12,price:720,desc:'숲그림자 전용 · 금빛 장식의 푸른빛 긴장화'},
-  a_aurora:{slot:'a',mr:6,cls:'mage',set:'aurora',name:'극광 갑옷',def:3,hp:40,mp:20,hpr:5,mpr:15,price:1050,desc:'별술사 전용 · 오로라빛 로브, 별무리 갑옷보다 한 단계 위'},
-  h_aurora:{slot:'h',cls:'mage',set:'aurora',name:'극광 고깔',def:1,mp:10,hpr:5,mpr:10,price:400,desc:'별술사 전용 · 오로라빛 고깔모자'},
-  g_aurora:{slot:'g',cls:'mage',set:'aurora',name:'극광 장갑',def:1,atk:2,hpr:5,mpr:10,price:380,desc:'별술사 전용 · 오로라빛 비단 장갑'},
-  b_aurora:{slot:'b',cls:'mage',set:'aurora',name:'극광 신발',def:1,hpr:5,mpr:10,price:340,desc:'별술사 전용 · 오로라빛 신발'},
-  a_astral:{slot:'a',mr:10,cls:'mage',set:'astral',name:'성운 갑옷',def:4,hp:70,mp:40,hpr:8,mpr:25,price:2500,desc:'별술사 전용 · 성운을 수놓은 최상급 로브'},
-  h_astral:{slot:'h',cls:'mage',set:'astral',name:'성운 고깔',def:2,mp:20,hpr:8,mpr:15,price:850,desc:'별술사 전용 · 성운빛 고깔모자'},
-  g_astral:{slot:'g',cls:'mage',set:'astral',name:'성운 장갑',def:1,atk:3,hpr:8,mpr:15,price:800,desc:'별술사 전용 · 성운빛 비단 장갑'},
-  b_astral:{slot:'b',cls:'mage',set:'astral',name:'성운 신발',def:2,hpr:8,mpr:15,price:720,desc:'별술사 전용 · 성운빛 신발'},
+  a_aurora:{slot:'a',mr:6,cls:'mage',mpf:1,set:'aurora',name:'극광 갑옷',def:3,hp:40,mp:20,hpr:5,mpr:15,price:1050,desc:'별술사 전용 · 오로라빛 로브, 별무리 갑옷보다 한 단계 위'},
+  h_aurora:{slot:'h',cls:'mage',mpf:1,set:'aurora',name:'극광 고깔',def:1,mp:10,hpr:5,mpr:10,price:400,desc:'별술사 전용 · 오로라빛 고깔모자'},
+  g_aurora:{slot:'g',cls:'mage',mpf:1,set:'aurora',name:'극광 장갑',def:1,atk:2,hpr:5,mpr:10,price:380,desc:'별술사 전용 · 오로라빛 비단 장갑'},
+  b_aurora:{slot:'b',cls:'mage',mpf:1,set:'aurora',name:'극광 신발',def:1,hpr:5,mpr:10,price:340,desc:'별술사 전용 · 오로라빛 신발'},
+  a_astral:{slot:'a',mr:10,cls:'mage',mpf:1,set:'astral',name:'성운 갑옷',def:4,hp:70,mp:40,hpr:8,mpr:25,price:2500,desc:'별술사 전용 · 성운을 수놓은 최상급 로브'},
+  h_astral:{slot:'h',cls:'mage',mpf:1,set:'astral',name:'성운 고깔',def:2,mp:20,hpr:8,mpr:15,price:850,desc:'별술사 전용 · 성운빛 고깔모자'},
+  g_astral:{slot:'g',cls:'mage',mpf:1,set:'astral',name:'성운 장갑',def:1,atk:3,hpr:8,mpr:15,price:800,desc:'별술사 전용 · 성운빛 비단 장갑'},
+  b_astral:{slot:'b',cls:'mage',mpf:1,set:'astral',name:'성운 신발',def:2,hpr:8,mpr:15,price:720,desc:'별술사 전용 · 성운빛 신발'},
   w_rune:{slot:'w',hands:1,kind:'sword',cls:'knight',name:'룬 기사검',dmg:[2,16],price:1100,desc:'여명기사 전용 · 푸른 룬이 빛나는 한손 기사검'},
   w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[2,26],price:2500,desc:'여명기사 전용 · +6 강화부터 공격 시 확률로 하늘에서 벼락이 떨어져요 · 붉은 용비늘 손잡이의 양손 대검'},
   bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'질풍 장궁',dmg:[2,10],price:1100,desc:'숲그림자 전용 · 바람을 머금은 금장식 푸른빛 장궁'},
   bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[3,13],price:2500,desc:'숲그림자 전용 · 금빛 시위를 건 푸른빛 신궁 · +6 강화부터 활을 쏠 때 확률로 맞은 적 주위에 금빛 바람이 3초 동안 휘몰아쳐요'},
-  st_aurora:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[1,6],sp:3,price:1150,desc:'별술사 전용 · 한손 지팡이 · 오로라 수정을 박은 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
-  st_astral:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[1,8],sp:4,price:2600,desc:'별술사 전용 · 한손 지팡이 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
+  st_aurora:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'극광 지팡이',dmg:[1,6],sp:3,price:1150,desc:'별술사 전용 · 한손 지팡이 · 오로라 수정을 박은 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
+  st_astral:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'성운 지팡이',dmg:[1,8],sp:4,price:2600,desc:'별술사 전용 · 한손 지팡이 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
   /* b363 two-hand staves (별술사): longer and heavier, held in both hands, no off-hand; more damage and spell power than the one-hand staff of the same tier */
-  st_elder:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'고목 대지팡이',dmg:[2,7],sp:3,price:180,desc:'별술사 전용 · 양손 지팡이 · 천 년 묵은 고목을 통째로 깎아, 뒤엉킨 뿌리 속에 푸른 수정을 가둔 큰 지팡이 · 방패·보조구를 함께 들 수 없어요'},
-  st_constel:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별무리 대지팡이',dmg:[2,9],sp:4,price:780,desc:'별술사 전용 · 양손 지팡이 · 은빛 자루 끝 금빛 초승달이 별 보석을 품고, 작은 별들이 그 둘레를 돌아요 · 방패·보조구를 함께 들 수 없어요'},
-  st_polar:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 대지팡이',dmg:[3,11],sp:6,price:2300,desc:'별술사 전용 · 양손 지팡이 · 세 갈래 얼음 수정 날개가 오로라 보주를 감싼 큰 지팡이 · 방패·보조구를 함께 들 수 없어요'},
-  st_nebula:{slot:'w',hands:2,kind:'staff',cls:'mage',top:1,name:'성운 대지팡이',dmg:[3,14],sp:7,desc:'별술사 전용 · 양손 지팡이 · 금빛 두 고리가 엇갈려 도는 속에 성운이 소용돌이치는 최상급 대지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요 · 방패·보조구를 함께 들 수 없어요'},
+  st_elder:{slot:'w',hands:2,kind:'staff',cls:'mage',mpf:1,name:'고목 대지팡이',dmg:[2,7],sp:3,price:180,desc:'별술사 전용 · 양손 지팡이 · 천 년 묵은 고목을 통째로 깎아, 뒤엉킨 뿌리 속에 푸른 수정을 가둔 큰 지팡이 · 방패·보조구를 함께 들 수 없어요'},
+  st_constel:{slot:'w',hands:2,kind:'staff',cls:'mage',mpf:1,name:'별무리 대지팡이',dmg:[2,9],sp:4,price:780,desc:'별술사 전용 · 양손 지팡이 · 은빛 자루 끝 금빛 초승달이 별 보석을 품고, 작은 별들이 그 둘레를 돌아요 · 방패·보조구를 함께 들 수 없어요'},
+  st_polar:{slot:'w',hands:2,kind:'staff',cls:'mage',mpf:1,name:'극광 대지팡이',dmg:[3,11],sp:6,price:2300,desc:'별술사 전용 · 양손 지팡이 · 세 갈래 얼음 수정 날개가 오로라 보주를 감싼 큰 지팡이 · 방패·보조구를 함께 들 수 없어요'},
+  st_nebula:{slot:'w',hands:2,kind:'staff',cls:'mage',mpf:1,top:1,name:'성운 대지팡이',dmg:[3,14],sp:7,desc:'별술사 전용 · 양손 지팡이 · 금빛 두 고리가 엇갈려 도는 속에 성운이 소용돌이치는 최상급 대지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요 · 방패·보조구를 함께 들 수 없어요'},
   /* b363 별술사 off-hand (방패 칸): crystal orbs lean to MP and spell power, spell books to AC and HP */
-  of_orb1:{slot:'sh',kind:'orb',cls:'mage',name:'맑은 수정구',def:1,mp:10,price:90,desc:'별술사 전용 · 보조구 · 왼손 위에 떠서 천천히 도는 맑은 수정 구슬'},
-  of_book1:{slot:'sh',kind:'book',cls:'mage',name:'견습 마법서',def:1,hp:15,price:90,desc:'별술사 전용 · 보조구 · 가죽 장정에 놋쇠 모서리를 댄 첫 주문서'},
-  of_orb2:{slot:'sh',kind:'orb',cls:'mage',name:'별빛 수정구',def:1,mp:20,sp:1,mpr:5,price:520,desc:'별술사 전용 · 보조구 · 금빛 받침 위에 별빛이 맴도는 수정구'},
-  of_book2:{slot:'sh',kind:'book',cls:'mage',name:'별자리 마법서',def:2,hp:30,mpr:5,price:520,desc:'별술사 전용 · 보조구 · 남빛 표지에 금실 별자리를 수놓은 주문서'},
-  of_orb3:{slot:'sh',kind:'orb',cls:'mage',name:'극광 수정구',def:1,mp:35,sp:2,mpr:10,price:1400,desc:'별술사 전용 · 보조구 · 은빛 고리 둘이 감싼 오로라빛 수정구'},
-  of_book3:{slot:'sh',kind:'book',cls:'mage',name:'극광 마법서',def:2,hp:50,sp:1,mpr:8,price:1400,desc:'별술사 전용 · 보조구 · 얼음빛 수정 표지에 은 자물쇠를 채운 주문서'},
-  of_orb4:{slot:'sh',kind:'orb',cls:'mage',top:1,name:'성운 수정구',def:1,mp:50,sp:3,mpr:15,desc:'별술사 전용 · 보조구 · 금빛 별 고리 셋이 엇갈려 도는 속에 성운이 소용돌이치는 최상급 수정구'},
-  of_book4:{slot:'sh',kind:'book',cls:'mage',top:1,name:'성운 마법서',def:3,hp:70,sp:2,mpr:12,desc:'별술사 전용 · 보조구 · 밤하늘빛 표지에 금빛 별무늬와 보라 성운 보석을 박고, 책장이 스스로 빛나는 최상급 주문서'},
+  of_orb1:{slot:'sh',kind:'orb',cls:'mage',mpf:1,name:'맑은 수정구',def:1,mp:10,price:90,desc:'별술사 전용 · 보조구 · 왼손 위에 떠서 천천히 도는 맑은 수정 구슬'},
+  of_book1:{slot:'sh',kind:'book',cls:'mage',mpf:1,name:'견습 마법서',def:1,hp:15,price:90,desc:'별술사 전용 · 보조구 · 가죽 장정에 놋쇠 모서리를 댄 첫 주문서'},
+  of_orb2:{slot:'sh',kind:'orb',cls:'mage',mpf:1,name:'별빛 수정구',def:1,mp:20,sp:1,mpr:5,price:520,desc:'별술사 전용 · 보조구 · 금빛 받침 위에 별빛이 맴도는 수정구'},
+  of_book2:{slot:'sh',kind:'book',cls:'mage',mpf:1,name:'별자리 마법서',def:2,hp:30,mpr:5,price:520,desc:'별술사 전용 · 보조구 · 남빛 표지에 금실 별자리를 수놓은 주문서'},
+  of_orb3:{slot:'sh',kind:'orb',cls:'mage',mpf:1,name:'극광 수정구',def:1,mp:35,sp:2,mpr:10,price:1400,desc:'별술사 전용 · 보조구 · 은빛 고리 둘이 감싼 오로라빛 수정구'},
+  of_book3:{slot:'sh',kind:'book',cls:'mage',mpf:1,name:'극광 마법서',def:2,hp:50,sp:1,mpr:8,price:1400,desc:'별술사 전용 · 보조구 · 얼음빛 수정 표지에 은 자물쇠를 채운 주문서'},
+  of_orb4:{slot:'sh',kind:'orb',cls:'mage',mpf:1,top:1,name:'성운 수정구',def:1,mp:50,sp:3,mpr:15,desc:'별술사 전용 · 보조구 · 금빛 별 고리 셋이 엇갈려 도는 속에 성운이 소용돌이치는 최상급 수정구'},
+  of_book4:{slot:'sh',kind:'book',cls:'mage',mpf:1,top:1,name:'성운 마법서',def:3,hp:70,sp:2,mpr:12,desc:'별술사 전용 · 보조구 · 밤하늘빛 표지에 금빛 별무늬와 보라 성운 보석을 박고, 책장이 스스로 빛나는 최상급 주문서'},
   /* pauldrons (견갑): one of three kinds per class; from +3 every enhancement step adds atk +1, hp +20 or mp +20 */
   u_k_atk:{slot:'u',cls:'knight',ub:'atk',name:'사자갈기 견갑',def:1,atk:1,price:900,desc:'여명기사 전용 · 붉은 강철 판금에 금빛 사자갈기 장식 · +3 강화부터 강화마다 공격력 +1'},
   u_k_hp:{slot:'u',cls:'knight',ub:'hp',name:'성벽 견갑',def:2,hp:20,price:900,desc:'여명기사 전용 · 녹옥을 박은 두툼한 3겹 판금 · +3 강화부터 강화마다 체력 +20'},
@@ -8013,9 +8013,9 @@ const ITEMS={
   u_e_atk:{slot:'u',cls:'elf',ub:'atk',name:'매깃 견갑',def:1,atk:1,price:880,desc:'숲그림자 전용 · 붉은 잎새 경갑과 흰 매 깃털 · +3 강화부터 강화마다 공격력 +1'},
   u_e_hp:{slot:'u',cls:'elf',ub:'hp',name:'고목 견갑',def:1,hp:20,price:880,desc:'숲그림자 전용 · 천년 고목 껍질을 겹친 녹빛 잎새 경갑 · +3 강화부터 강화마다 체력 +20'},
   u_e_mp:{slot:'u',cls:'elf',ub:'mp',name:'이슬잎 견갑',def:1,mp:15,price:880,desc:'숲그림자 전용 · 이슬 보석을 단 푸른 잎새 경갑 · +3 강화부터 강화마다 MP +20'},
-  u_m_atk:{slot:'u',cls:'mage',ub:'atk',name:'혜성 견갑',def:1,atk:1,price:880,desc:'별술사 전용 · 붉은 혜성 수정과 금빛 초승달 고리 · +3 강화부터 강화마다 공격력 +1'},
-  u_m_hp:{slot:'u',cls:'mage',ub:'hp',name:'수호진 견갑',def:1,hp:20,price:880,desc:'별술사 전용 · 녹옥 수호진을 수놓은 비단 망토 견갑 · +3 강화부터 강화마다 체력 +20'},
-  u_m_mp:{slot:'u',cls:'mage',ub:'mp',name:'마력샘 견갑',def:1,mp:20,price:880,desc:'별술사 전용 · 마력이 샘솟는 청옥 수정 견갑 · +3 강화부터 강화마다 MP +20'},
+  u_m_atk:{slot:'u',cls:'mage',mpf:1,ub:'atk',name:'혜성 견갑',def:1,atk:1,price:880,desc:'별술사 전용 · 붉은 혜성 수정과 금빛 초승달 고리 · +3 강화부터 강화마다 공격력 +1'},
+  u_m_hp:{slot:'u',cls:'mage',mpf:1,ub:'hp',name:'수호진 견갑',def:1,hp:20,price:880,desc:'별술사 전용 · 녹옥 수호진을 수놓은 비단 망토 견갑 · +3 강화부터 강화마다 체력 +20'},
+  u_m_mp:{slot:'u',cls:'mage',mpf:1,ub:'mp',name:'마력샘 견갑',def:1,mp:20,price:880,desc:'별술사 전용 · 마력이 샘솟는 청옥 수정 견갑 · +3 강화부터 강화마다 MP +20'},
   r_power:{slot:'r',name:'힘의 반지',atk:2,price:120,desc:'붉은 보석이 박힌 반지'},
   r_guard:{slot:'r',name:'수호의 반지',def:1,price:120,desc:'푸른 보석이 박힌 반지'},
   r_life:{slot:'r',name:'생명의 반지',hp:30,price:150,desc:'초록 보석이 박힌 반지'},
@@ -8033,7 +8033,7 @@ const ITEMS={
 };
 const SLOTS={w:'무기',sh:'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지 (왼손)',r2:'반지 (오른손)',n:'목걸이',e:'귀걸이'};
 /* accessory sets: ring + necklace + earring of the same family; 2 pieces give a small bonus, all 3 the full one */
-const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mpf:3}},guard:{name:'수호',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'용맹',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용린',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'질풍',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'월광',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'극광',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},astral:{name:'성운',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
+const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mp:30,mpf:5}},guard:{name:'수호',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'용맹',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용린',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'질풍',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'월광',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'극광',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'성운',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
 const BAG_MAX=30;
 /* new tiers reuse an existing model, recoloured: b = model key, t = [tint colour, strength, glow] */
 const HLOOK=window.HLOOK={a_valor:{b:'a_plate',t:[0x3a6ad8,.45,0]},h_valor:{b:'h_guard',t:[0x3a6ad8,.45,0]},g_valor:{b:'g_guard',t:[0x3a6ad8,.45,0]},b_valor:{b:'b_guard',t:[0x3a6ad8,.45,0]},
@@ -10030,7 +10030,7 @@ SV.anti='<path d="M13 4h6v3l-1 1v4c4 1.6 6.6 5 6.6 9.2 0 5-3.8 8.3-8.6 8.3S7.4 2
 SV.boost='<defs><radialGradient id="lGID" cx="0.42" cy="0.35" r="0.85"><stop offset="0" stop-color="#fff3d0"/><stop offset="0.25" stop-color="#ff9a3a"/><stop offset="0.7" stop-color="#c8281a"/><stop offset="1" stop-color="#5a0c0a"/></radialGradient><linearGradient id="cGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset="1" stop-color="#8a1a14"/></linearGradient><clipPath id="kGID"><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z"/></clipPath></defs><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="#2a1a1e" fill-opacity=".85"/><g clip-path="url(#kGID)"><rect x="4" y="12.6" width="24" height="18" fill="url(#lGID)"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#ffb060"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#fff" fill-opacity=".35"/><path d="M16 12.6v16M7.2 16.8L24.8 16.8" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></g><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="none" stroke="#1a0a0a" stroke-width=".9"/><path d="M10 16.4l3-4" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><path d="M16 14.2l1.3 6.6-1.3 2.2-1.3-2.2z" fill="#fff4d8" stroke="#3a0c08" stroke-width=".5"/><path d="M15 21.6h2" stroke="#3a0c08" stroke-width=".9"/><path d="M14.6 19.2c-2.2-.6-4-2.4-4.6-4.6 1.6 1.2 3.2 1.6 4.4 1.6M17.4 19.2c2.2-.6 4-2.4 4.6-4.6-1.6 1.2-3.2 1.6-4.4 1.6" fill="#ffd27a" stroke="#3a0c08" stroke-width=".45"/><rect x="12.2" y="1.6" width="7.6" height="3.4" rx="1" fill="#8a5a30" stroke="#1a0a0a" stroke-width=".6"/><path d="M11.8 4.2h8.4l-1 1.8h-6.4z" fill="url(#cGID)" stroke="#1a0a0a" stroke-width=".5"/><path d="M19.6 5.2l2.2 2.6-1.6.4" fill="#c8281a" stroke="#1a0a0a" stroke-width=".4"/>';
 SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').join('#f39a86').split('#9a1c1c').join('#a4483e').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
 const cicon=k=>svgFill(SV[k]||'');
-const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
+const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
 const CONS={hp0:{name:'최하급 체력 물약',price:8,desc:'체력을 10~15 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
   hp:{name:'하급 체력 물약',price:20,desc:'체력을 12~18 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 체력 물약',price:60,desc:'체력을 40~50 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
@@ -10449,7 +10449,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">상점가 ${c.price} 금화</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
   itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
-const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`마나 회복 +${v}/초`};
+const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
 itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
   if(t=='eq'&&sel&&sel.startsWith('b:')){equipFromBag(+sel.slice(2));sel=null}
   else if(t=='use'&&sel&&sel.startsWith('c:')){const k=sel.slice(2);if(CTY[k]){sel=null;startPick(CTY[k],k[0]=='b')}else if(SFT[k]){sel=null;safePick(SFT[k])}else{CONS[k].use();if(k=='tp'||k=='ret'){sel=null;closeUI()}}}
@@ -10464,7 +10464,7 @@ function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),en=k?enhK(k):0;e.classList.toggle('emp',!k);e.classList.toggle('st2',!!(it&&(it.set||it.ub||it.pb)));
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · ${acTxt(defP())} · 마법방어 ${mrP()} (마법 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · ${acTxt(defP())} · 마법방어 ${mrP()} (마법 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameK(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;

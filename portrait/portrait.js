@@ -4,7 +4,7 @@
    분위기만 반실사 판타지 MMO 일러스트를 참고했고, 얼굴·옷·장비는 이 게임 직업 색과 문양으로 새로 디자인했다. */
 (function(){
 'use strict';
-const CX=300,W=600,H=1000,VX=90,VY=30,VW=420,VH=800;
+const CX=300,W=600,H=1780,VX=-215,VY=-210,VW=1030,VH=1980;
 const n=v=>Math.round(v*10)/10;
 const P=(x,y)=>n(x)+','+n(y);
 let UID=0;const uid=s=>s+(++UID);
@@ -45,10 +45,10 @@ function defs(C){
   <radialGradient id="metR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#c8d0dc"/><stop offset=".75" stop-color="#6c7588"/><stop offset="1" stop-color="#363a46"/></radialGradient>
   <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".4" stop-color="#e0b45a"/><stop offset="1" stop-color="#8a5c1c"/></linearGradient>
   <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2c0"/><stop offset=".5" stop-color="#d6a54c"/><stop offset="1" stop-color="#7a4f16"/></linearGradient>
-  <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="${VY}" x2="0" y2="${VY+VH}"><stop offset="0" stop-color="#fff"/><stop offset=".66" stop-color="#fff"/><stop offset=".86" stop-color="#777"/><stop offset="1" stop-color="#000"/></linearGradient>
-  <linearGradient id="fadeX" gradientUnits="userSpaceOnUse" x1="${VX}" y1="0" x2="${VX+VW}" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
-  <mask id="fadeX0"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#fadeX)"/></mask>
-  <mask id="fadeM"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#fade)" mask="url(#fadeX0)"/></mask>
+  <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="${VY}" x2="0" y2="${VY+VH}"><stop offset="0" stop-color="#fff"/><stop offset=".97" stop-color="#fff"/><stop offset="1" stop-color="#444"/></linearGradient>
+  <linearGradient id="fadeX" gradientUnits="userSpaceOnUse" x1="${VX}" y1="0" x2="${VX+VW}" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <mask id="fadeX0"><rect y="0" x="${VX}" width="${VW}" height="${H}" fill="url(#fadeX)"/></mask>
+  <mask id="fadeM"><rect y="0" x="${VX}" width="${VW}" height="${H}" fill="url(#fade)" mask="url(#fadeX0)"/></mask>
   ${C.defs||''}
   </defs>`;
 }

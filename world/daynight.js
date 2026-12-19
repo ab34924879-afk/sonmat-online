@@ -90,7 +90,64 @@ function badge(el,dlay){if(!el)return;update();const m=Math.max(1,Math.ceil(left
   const t=dlay?'':ST.night?`🌙 밤 · 아침까지 ${m}분 · 언데드 강화`:ST.dawn>.05&&ST.s<DAY/2?`🌅 새벽 · 해가 뜨는 중`:ST.dusk>.3?`🌇 해질녘 · 밤까지 ${m}분`:`☀ 낮 · 밤까지 ${m}분`;
   if(t!==lastB){lastB=t;el.textContent=t;el.classList.toggle('night',ST.night);el.hidden=!t}}
 
-window.DAYNIGHT={update,draw,badge,get k(){return ST.k},get night(){return ST.night},get state(){return ST},left,
+/* ---------- 게임 시간 다이얼 (빌드 337) ----------
+   The two-hour day is read as a 24-hour game clock: mid-dawn is 06:00, mid-dusk 18:00, so one game hour is five real minutes.
+   A small gold-rimmed window over the HP and MP bars: the sun and the moon turn on one wheel and rise and set behind two hills
+   (a lone watchtower on the far one), the sky behind them follows the real light of the world, and stars come out at night.
+   Tapping it tells the time and how long until night or morning.
+   It is plain SVG updated once a second at most, and only touched when the game minute changes, so it costs nothing per frame. */
+const gHour=s=>((6+s/300)%24+24)%24;
+function clockTxt(s){const h=gHour(s),H=Math.floor(h),M=Math.floor((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')}
+function period(){return ST.dusk>.3?'해질녘':ST.dawn>.05&&ST.s<DAY/2?'새벽':ST.night?'밤':'낮'}
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=c=>`rgb(${c.map(v=>Math.round(v)).join(',')})`;
+const SKY={day:[[74,146,214],[170,214,240]],night:[[6,11,34],[24,38,86]],dusk:[[70,62,128],[255,150,84]],dawn:[[96,98,168],[255,184,150]]};
+const DIAL_SVG=`<svg class="tdDial" viewBox="0 0 64 64" aria-hidden="true"><defs>
+<linearGradient id="tdRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dc98"/><stop offset=".35" stop-color="#c89a52"/><stop offset=".7" stop-color="#7a5528"/><stop offset="1" stop-color="#3b2710"/></linearGradient>
+<linearGradient id="tdRim2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9c983"/><stop offset=".5" stop-color="#8a6534"/><stop offset="1" stop-color="#3a2812"/></linearGradient>
+<linearGradient id="tdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient>
+<radialGradient id="tdSun"><stop offset="0" stop-color="#fff6c8"/><stop offset=".3" stop-color="#ffd25e" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+<radialGradient id="tdMoonG"><stop offset="0" stop-color="#e8f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#a8c0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="tdGlass" cx=".35" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<clipPath id="tdWin"><circle cx="32" cy="32" r="21.5"/></clipPath>
+<mask id="tdCres"><rect width="64" height="64" fill="#fff"/><circle cx="35.4" cy="50" r="4.4" fill="#000"/></mask></defs>
+<circle cx="32" cy="32" r="31" fill="#120c06"/><circle cx="32" cy="32" r="30" fill="url(#tdRim)"/>
+<g stroke="#2a1a08" stroke-width="1.1" stroke-linecap="round" opacity=".75">${Array.from({length:24},(_,i)=>{const a=i/24*6.2832,l=i%6?1.3:2.4,c=Math.cos(a),s=Math.sin(a);return`<line x1="${(32+s*28.6).toFixed(2)}" y1="${(32-c*28.6).toFixed(2)}" x2="${(32+s*(28.6-l)).toFixed(2)}" y2="${(32-c*(28.6-l)).toFixed(2)}"/>`}).join('')}</g>
+<circle cx="32" cy="32" r="24.2" fill="url(#tdRim2)"/><circle cx="32" cy="32" r="22.4" fill="#0c0805"/>
+<g clip-path="url(#tdWin)"><rect class="tdSkyR" x="8" y="8" width="48" height="48" fill="url(#tdSky)"/>
+<g class="tdStars" fill="#fff">${[[20,20,.7],[27,15,.5],[39,17,.8],[45,24,.55],[24,27,.45],[36,24,.4],[16,30,.4],[48,31,.5],[31,20,.35]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+<g class="tdRot"><circle cx="32" cy="23" r="10.5" fill="url(#tdSun)"/><circle cx="32" cy="23" r="4.6" fill="#fff4c2" stroke="#ffbe3c" stroke-width=".9"/>
+<circle cx="32" cy="51" r="8" fill="url(#tdMoonG)"/><circle cx="32" cy="51" r="4.6" fill="#eef0e2" mask="url(#tdCres)"/></g>
+<path class="tdH1" d="M8 40.5C15 36.6 20 35.8 26 38.2S38 37 44 34.6 53 35.2 56 37.4V56H8Z"/>
+<path class="tdTw" d="M42.6 36v-5.6l-.9-.5v-1.4l2.3-2.2 2.3 2.2v1.4l-.9.5V36Z"/>
+<path class="tdH2" d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42V56H8Z"/>
+<path class="tdHL" d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42" fill="none" stroke-width=".6"/>
+<rect x="43.5" y="30.6" width="1" height="1.5" rx=".3" class="tdLamp" fill="#ffd27a"/></g>
+<circle cx="32" cy="32" r="21.5" fill="url(#tdGlass)"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+<g fill="#f6e2a4" stroke="#4a3214" stroke-width=".6">${[0,90,180,270].map(d=>{const a=d/57.2958;return`<circle cx="${(32+Math.sin(a)*26.3).toFixed(2)}" cy="${(32-Math.cos(a)*26.3).toFixed(2)}" r="1.25"/>`}).join('')}</g></svg>`;
+let dEl=null,dKey='',dQ=null,dN=0;
+function dial(el){if(!el)return;update();
+  if(dEl!==el){dEl=el;const u='_'+(++dN);el.innerHTML=`<span class="tdW tdL"></span>${DIAL_SVG.replace(/(id="|url\(#)(td\w+)/g,'$1$2'+u)}<span class="tdW tdR"></span>`;dKey='';
+    const q=c=>el.querySelector(c);dQ={L:q('.tdL'),R:q('.tdR'),st:el.querySelectorAll('linearGradient[id^=tdSky] stop'),rot:q('.tdRot'),stars:q('.tdStars'),h1:q('.tdH1'),h2:q('.tdH2'),tw:q('.tdTw'),hl:q('.tdHL'),lamp:q('.tdLamp')}}
+  const t=clockTxt(ST.s),p=period(),key=t+p;if(key===dKey)return;dKey=key;
+  dQ.L.textContent=p;dQ.R.textContent=t;el.classList.toggle('night',ST.night);el.title=`게임 시간 ${t} · ${p}`;
+  /* the wheel: the sun is at the top at 12:00, on the eastern hill at 06:00 and sinks in the west at 18:00 */
+  dQ.rot.setAttribute('transform',`rotate(${((gHour(ST.s)-12)*15).toFixed(2)} 32 37)`);
+  const k=ST.k,du=Math.min(1,ST.dusk*1.1),dw=Math.min(1,ST.dawn*1.1);
+  let top=mix(SKY.day[0],SKY.night[0],k),bot=mix(SKY.day[1],SKY.night[1],k);
+  if(du>0){top=mix(top,SKY.dusk[0],du*.85);bot=mix(bot,SKY.dusk[1],du*.85)}if(dw>0){top=mix(top,SKY.dawn[0],dw*.85);bot=mix(bot,SKY.dawn[1],dw*.85)}
+  dQ.st[0].setAttribute('stop-color',rgb(top));dQ.st[1].setAttribute('stop-color',rgb(bot));
+  dQ.stars.setAttribute('opacity',(Math.max(0,k-.15)/.85*.95).toFixed(2));
+  /* hills: green in the day, ink-blue at night, warm-shadowed at dusk */
+  const far=mix(mix([58,92,60],[18,28,48],k),[70,48,60],du*.5),near=mix(mix([34,58,36],[8,14,28],k),[44,28,34],du*.5);
+  dQ.h1.setAttribute('fill',rgb(far));dQ.tw.setAttribute('fill',rgb(mix(far,[0,0,0],.35)));dQ.h2.setAttribute('fill',rgb(near));
+  dQ.hl.setAttribute('stroke',`rgba(255,${Math.round(210-60*du)},${Math.round(140-60*du)},${(.25+.35*Math.max(du,dw)).toFixed(2)})`);
+  dQ.lamp.setAttribute('opacity',(k>.3?Math.min(1,(k-.3)/.4):0).toFixed(2))}
+/* what a tap on the dial says */
+function info(under){update();const m=Math.max(1,Math.ceil(left()/60)),t=clockTxt(ST.s),p=period();
+  if(under)return`게임 시간 ${t} · 땅속에는 낮과 밤이 없어요`;
+  return ST.night?`🌙 게임 시간 ${t} · 밤 · 아침까지 ${m}분 · 언데드 강화`:`☀ 게임 시간 ${t} · ${p} · 밤까지 ${m}분`}
+
+window.DAYNIGHT={update,draw,badge,dial,info,clock:()=>{update();return clockTxt(ST.s)},get k(){return ST.k},get night(){return ST.night},get state(){return ST},left,
   set(s){ovr=s==null?null:+s;ovrAt=performance.now();update()}};
 update();
 })();

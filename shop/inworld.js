@@ -293,7 +293,9 @@ function blit(ctx,L,bd,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx
 /* the house seen from outside, grown with the building: the original sprite scaled about the front corner */
 function drawOutside(ctx,bd,alpha){const s=E.spr(bd),F=bd.F,k=F.k,[X,Y]=E.iso(F.x1,F.y1),P=E.P(),[PX,PY]=E.iso(P.x,P.y);
   let a=alpha;if(P.x+P.y<F.x1+F.y1&&Math.abs(X-PX)<110*k&&PY<Y-HH*2.5*k+8&&PY>Y-HH*2.5*k-180*k)a*=.45;
-  ctx.save();ctx.globalAlpha=a;ctx.translate(X,Y);ctx.scale(k,k);ctx.drawImage(s.c,-s.ax,-s.ay-40,s.w,s.h);ctx.restore()}
+  ctx.save();ctx.globalAlpha=a;ctx.translate(X,Y);ctx.scale(k,k);ctx.drawImage(s.c,-s.ax,-s.ay-40,s.w,s.h);ctx.restore();
+  /* b333 at night the windows are lit from inside */
+  const nk=E.night?E.night():0;if(nk>.02&&s.win&&E.light){const t=E.time();for(const[wx,wy]of s.win)E.light([X+k*wx,Y+k*(wy-40),36*k,'255,186,104',.36*nk*alpha*(.92+.08*Math.sin(t*2.1+wx))])}}
 
 function fx(ctx,bd,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1),o=[X-bd.art.B.OX,Y-bd.art.B.OY],t=E.time();ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='lighter';
   const fl=.75+.15*Math.sin(t*9.1)+.1*Math.sin(t*23.7+1);

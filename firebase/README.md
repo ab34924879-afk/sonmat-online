@@ -5,6 +5,7 @@
 | 곳 | 경로 | 쓰는 곳 |
 |---|---|---|
 | Firestore | `saves/{uid}` = `{data, id, t}` | 캐릭터 저장 (`CLOUD`), GM 도구 |
+| Firestore | `saves/{uid}` (아이디가 `rc.<아이디>.<해시>`) | 비밀번호 복구 코드 (`RC`, 빌드 386). 숨은 복구용 계정 `rc.<아이디>.<해시>@sonmat-online.game`의 자기 문서라 지금 규칙 그대로 통과. data에는 복구 코드로만 풀리는 암호문만 있음 |
 | Realtime Database | `pres/{서버}/L{층}/{uid}` | 다른 플레이어 보기, 파티, 회복, 말풍선 (`NET`) |
 | Realtime Database | `online/{서버}/{uid}` | 서버 접속자 수 |
 

@@ -25,6 +25,28 @@
 #slotOv .csSlot .fig.pt{left:0;right:0}
 #slotOv .csSlot .fig.pt canvas{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;object-position:50% 100%}
 #slotOv .csSlot.on .fig.pt canvas{filter:drop-shadow(0 0 1px rgba(255,226,180,.45)) drop-shadow(0 0 12px rgba(255,170,90,.16)) drop-shadow(0 8px 12px rgba(0,0,0,.85))!important}
+
+/* b385 account: forgot password, password change, recovery code */
+.lgFind{display:block;margin:12px auto 0;padding:6px 10px;background:none;border:0;color:#d9c08a;font:inherit;font-size:13px;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(217,192,138,.45);cursor:pointer;opacity:.9}
+.lgFind:hover{color:#f3cf74;opacity:1}.lgFind:disabled{opacity:.4}
+.rcIn{font-family:ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:.12em;text-transform:uppercase}
+.rcNote{margin:10px 2px 0;font-size:12px;line-height:1.55;color:rgba(232,214,170,.7);text-align:left}
+.rcLead{margin:2px 0 10px;font-size:13.5px;line-height:1.5;color:#e8d6ae}
+.rcCode{margin:6px 0 10px;padding:14px 8px;border-radius:10px;border:1px solid #8a6a36;background:linear-gradient(180deg,#0a0705,#17100a);box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 0 18px rgba(240,195,90,.12);color:#ffe3a0;font:700 clamp(19px,6.2vw,26px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-align:center;user-select:all;-webkit-user-select:all;white-space:nowrap}
+.go.rcCopy{width:100%;min-height:38px}
+#acctOv{align-items:center}
+.acctP{width:min(380px,100%);text-align:left}
+.acctP .sub{text-align:center}
+.acS{margin:10px 0 4px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.22)}
+.acctP .acS h4{margin:0 0 4px;font-size:14.5px;color:#f3cf74;letter-spacing:.04em;text-align:left}
+.acctP .acS{text-align:left}
+@media (max-height:760px){.acctP .acS{padding:8px 10px 10px;margin:8px 0 2px}.acctP .acS .lgL{margin:4px 0}.acctP .acS .lgL input{padding:7px 10px}}
+.acS .lgL{margin:6px 0}
+.acS .lgL input{padding:9px 11px}
+.acS .go{width:100%;min-height:38px;margin-top:2px}
+.acInfo{margin:2px 0 6px;font-size:12.5px;line-height:1.5;opacity:.85}
+.rcBox{margin-top:10px}
+.rcBox .rcNote{color:inherit;opacity:.75}.rcBox .rcLead{color:inherit}
 </style>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=364">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -867,7 +889,17 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
     <h4>터치 조작</h4><dl class="keys"><dt>왼쪽 원</dt><dd>끌어서 이동</dd><dt>공격 버튼</dt><dd>한 번 누르면 대상이 쓰러질 때까지 계속 공격</dd><dt>타겟 버튼</dt><dd>누를 때마다 가까운 몬스터부터 차례로 선택 (공격·스킬은 선택한 몬스터에게)</dd><dt>동그란 스킬 칸</dt><dd>스킬창을 연 채로 스킬을 끌어다 놓아 바꾸기</dd><dt>NPC 누르기</dt><dd>상점·창고 열기</dd><dt>마을 경비병</dt><dd>누르면 말을 걸어요. 일부러 공격하려면 Ctrl(또는 Shift)+클릭. 아주 강하고, 공격하면 근처 경비병까지 반격해요</dd><dt>창고지기 보담</dt><dd>장비를 40칸까지 맡기고 찾을 수 있어요</dd></dl>
   </div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:60;pointer-events:none;font:600 12px/1.2 ui-monospace,monospace;color:#d8ffd0;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:8px;white-space:nowrap"></div>
-<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave" hidden>저장</button><button class="go alt" id="escQuit" hidden>저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escGM" hidden>GM 도구</button><button class="go alt" id="escDiag">진단 표시 켜기</button><button class="go alt" id="escFps">FPS 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
+<div class="ov" id="acctOv" hidden><div class="pnl escP acctP"><div class="ph"><h3>계정 관리</h3><button class="x" id="acctX" aria-label="닫기">닫기</button></div><p class="sub" id="acctWho"></p>
+  <section class="acS"><h4>비밀번호 변경</h4>
+  <label class="lgL">지금 비밀번호 <input id="acCur" type="password" maxlength="32" autocomplete="current-password"></label>
+  <label class="lgL">새 비밀번호 <input id="acNew" type="password" maxlength="32" autocomplete="new-password" placeholder="4자 이상"></label>
+  <label class="lgL">새 비밀번호 확인 <input id="acNew2" type="password" maxlength="32" autocomplete="new-password" placeholder="한 번 더 입력"></label>
+  <p class="lgMsg" id="acMsg"></p><button class="go" id="acChange" type="button">비밀번호 바꾸기</button></section>
+  <section class="acS"><h4>비밀번호 복구 코드</h4><p class="acInfo" id="acRcInfo"></p>
+  <label class="lgL">지금 비밀번호 <input id="acRcPw" type="password" maxlength="32" autocomplete="current-password"></label>
+  <p class="lgMsg" id="acRcMsg"></p><button class="go alt" id="acRcMake" type="button">새 복구 코드 만들기</button><div class="rcBox" id="acRcShow" hidden></div></section>
+</div></div>
+<div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave" hidden>저장</button><button class="go alt" id="escQuit" hidden>저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escAcct" hidden>계정 관리</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escGM" hidden>GM 도구</button><button class="go alt" id="escDiag">진단 표시 켜기</button><button class="go alt" id="escFps">FPS 표시 켜기</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div><div id="qtyBox" hidden><div class="qb"><div class="qh"><div class="ic" id="qtyIc"></div><div><b id="qtyN"></b><small id="qtyP"></small></div></div><div class="qr"><button data-qd="-10">-10</button><button data-qd="-1">−</button><input id="qtyV" type="number" min="1" value="1" inputmode="numeric"><button data-qd="1">+</button><button data-qd="10">+10</button><button data-qd="max">최대</button></div><p id="qtyT"></p><div class="qa"><button id="qtyNo">취소</button><button id="qtyOk">구매</button></div></div></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
 <div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="u" style="grid-area:u"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="e" style="grid-area:e"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="c" style="grid-area:c"></div><canvas id="pv" style="grid-area:pv"></canvas><div id="eqSet" style="grid-area:x"></div></div>
@@ -887,7 +919,17 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
     <div class="codeRow" id="instRow" hidden><button id="instBtn" type="button">바탕화면에 앱 설치</button></div>
     <p class="lgMsg" id="lgMsg"></p>
     <div class="lgB"><button class="go" id="lgIn" type="submit">로그인</button><button class="go alt" id="lgNew" type="button">회원가입</button><button class="go alt" id="lgExit" type="button" hidden>나가기</button></div>
-    </div><p class="sub lgNote" id="lgNote">계정과 캐릭터는 서버에 저장돼요. PC와 폰에서 같은 아이디로 로그인하면 이어서 할 수 있어요. 예전에 이 기기에서 만든 아이디는 처음 로그인할 때 서버로 옮겨져요.</p>
+    <button class="lgFind" id="lgFind" type="button">비밀번호를 잊으셨나요?</button>
+    </div><div class="dkPanel" id="rcPanel" hidden><p class="sub" style="margin:0 0 6px">복구 코드로 새 비밀번호 만들기</p>
+    <label class="lgL">아이디 <input id="rcId" maxlength="16" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="영문·숫자 3~16자"></label>
+    <label class="lgL">복구 코드 <input id="rcCode" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" class="rcIn"></label>
+    <label class="lgL">새 비밀번호 <input id="rcPw" type="password" maxlength="32" autocomplete="new-password" placeholder="4자 이상"></label>
+    <label class="lgL">새 비밀번호 확인 <input id="rcPw2" type="password" maxlength="32" autocomplete="new-password" placeholder="한 번 더 입력"></label>
+    <p class="lgMsg" id="rcMsg"></p>
+    <div class="lgB"><button class="go" id="rcGo" type="submit">비밀번호 바꾸고 로그인</button><button class="go alt" id="rcBack" type="button">로그인으로 돌아가기</button></div>
+    <p class="rcNote">복구 코드는 회원가입할 때 받거나, 게임 메뉴(ESC)의 '계정 관리'에서 만들 수 있어요. 코드가 없으면 비밀번호를 되찾을 수 없으니 미리 만들어 두세요.</p>
+    </div><div class="dkPanel" id="rcShowP" hidden><p class="sub" style="margin:0 0 6px">복구 코드를 꼭 적어 두세요</p><div id="rcShow"></div>
+    <div class="lgB"><button class="go" id="rcShowGo" type="button">적어 두었어요 · 시작하기</button></div></div><p class="sub lgNote" id="lgNote">계정과 캐릭터는 서버에 저장돼요. PC와 폰에서 같은 아이디로 로그인하면 이어서 할 수 있어요. 예전에 이 기기에서 만든 아이디는 처음 로그인할 때 서버로 옮겨져요.</p>
     <p class="lgPay">정액제는 손맛 온라인 홈페이지에서 구매하세요</p>
   </form></div>
 <div class="ov dk" id="srvOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">서버 선택</h2><div class="dkOrn" id="srvWho"></div><div id="srvL"></div><p class="csHint">같은 서버에 있는 모험가끼리 서로 보이고 함께 다닐 수 있어요. 캐릭터는 모든 서버에서 함께 써요.</p></div></div>
@@ -8493,12 +8535,12 @@ const CLOUD=(()=>{
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
     const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.rt)});
-    if(!r.ok)throw await fail(r);const j=await r.json();S.tok=j.id_token;S.rt=j.refresh_token;S.exp=Date.now()+(+j.expires_in-120)*1000;keep();return S.tok};
+    if(!r.ok){const e=await fail(r);if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(e.message)&&hooks.expired)hooks.expired();throw e}const j=await r.json();S.tok=j.id_token;S.rt=j.refresh_token;S.exp=Date.now()+(+j.expires_in-120)*1000;keep();return S.tok};
   const doc=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${S.uid}`;
   /* -> {raw,ut} or null when this account has nothing on the server yet */
   const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store'});if(r.status==404)return null;if(!r.ok)throw await fail(r);
     const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime}};
-  let busy=false,timer=0,due=0,halted=false,last=0;const hooks={conflict:null,saved:null};
+  let busy=false,timer=0,due=0,halted=false,last=0;const hooks={conflict:null,saved:null,expired:null};
   /* what counts as progress: everything but buff timers and facing. b375: position counts too (rounded to the whole tile), so after a crash or a killed app
      the server still has where you were; a game left standing still on another screen sends nothing */
   const sp=o=>{if(o&&o.pos)o.pos={x:Math.round(o.pos.x),y:Math.round(o.pos.y)};if(o)delete o.buffs};
@@ -8534,8 +8576,71 @@ const CLOUD=(()=>{
   /* back online after a dropped connection: send what was kept on this device */
   addEventListener('online',()=>{if(on&&S&&dirty(S.id))setTimeout(()=>push(),1500)});
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
-  return{on,grab,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  /* b385: a password change hands back fresh tokens (the old ones stop working) */
+  const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
+  return{on,grab,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
+/* ---------- b385 account: password change and recovery codes ----------
+   Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
+   Instead a player keeps a recovery code: it opens a second, hidden sign-in (rc.<id>.<hash of the code>) whose own save
+   holds the account password sealed with the code (AES-GCM, key from PBKDF2 of the code). Only the code opens it: the
+   server stores neither the code nor the password in readable form. With id + code the game unseals the password,
+   signs in, and sets the new one. The hidden save's id is its own mail name (rc.<id>.<hash>), as firebase/firestore.rules asks. */
+const acctH=async(pw,salt)=>{const d=new TextEncoder().encode(salt+'|'+pw);if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(const x of d){h^=x;h=Math.imul(h,16777619)>>>0}return'f'+h.toString(16)};
+const acctKeep=async(id,pw,extra)=>{const salt=Math.random().toString(36).slice(2,10);ACCTS[id]=Object.assign(ACCTS[id]||{t:Date.now()},{salt,h:await acctH(pw,salt)},extra||{});localStorage.setItem(AKEY,JSON.stringify(ACCTS))};
+const RC=(()=>{
+  const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',ok=!!(window.crypto&&crypto.subtle&&crypto.getRandomValues),TE=new TextEncoder();
+  const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const err=(m,x)=>Object.assign(new Error(m),x||{});
+  const api=async(op,body)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw err((j.error&&j.error.message)||('HTTP '+r.status),{http:r.status});return j};
+  const signIn=(email,password)=>api('signInWithPassword',{email,password,returnSecureToken:true});
+  const norm=c=>String(c||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  const fmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+  const gen=()=>{const v=crypto.getRandomValues(new Uint8Array(12));return[...v].map(x=>AB[x&31]).join('')};
+  const rmail=async(id,c)=>`rc.${id}.${hex(await crypto.subtle.digest('SHA-256',TE.encode('sonmat-rc|'+id+'|'+c))).slice(0,16)}@sonmat-online.game`;
+  const rpw=c=>'rc#'+c;
+  const key=async(c,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',TE.encode(c),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const seal=async(c,pw)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    return{rc:1,s:b64(salt),iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(c,salt),TE.encode(pw)))}};
+  const unseal=async(c,o)=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(o.iv)},await key(c,unb(o.s)),unb(o.ct)));
+  const doc=uid=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${uid}`;
+  const put=async(j,em,o)=>{const r=await fetch(doc(j.localId),{method:'PATCH',headers:{Authorization:'Bearer '+j.idToken,'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(o)},id:{stringValue:em.split('@')[0]},t:{integerValue:String(Date.now())}}})});
+    if(!r.ok){let m='HTTP '+r.status;try{const x=await r.json();m=x.error&&(x.error.status||x.error.message)||m}catch(e){}throw err('RC_SAVE '+m)}};
+  const get=async j=>{const r=await fetch(doc(j.localId),{headers:{Authorization:'Bearer '+j.idToken},cache:'no-store'});if(!r.ok)throw err('RC_BAD');
+    const x=await r.json();return JSON.parse(x.fields&&x.fields.data&&x.fields.data.stringValue||'null')};
+  /* a new code for an account whose server password is pwS (already in its 'sm#' form) */
+  const make=async(id,pwS)=>{const c=gen(),em=await rmail(id,c),j=await api('signUp',{email:em,password:rpw(c),returnSecureToken:true});await put(j,em,await seal(c,pwS));
+    try{if(ACCTS[id]){ACCTS[id].rc=Date.now();localStorage.setItem(AKEY,JSON.stringify(ACCTS))}}catch(e){}return fmt(c)};
+  /* signed-in check of the current password, then the new one; -> the fresh sign-in (tokens) of the account */
+  const verify=async(id,cur)=>{try{return await signIn(CLOUD.mail(id),CLOUD.pwx(cur))}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('BAD_CUR');throw e}};
+  const change=async(id,cur,nw)=>{const m=await verify(id,cur);return api('update',{idToken:m.idToken,password:CLOUD.pwx(nw),returnSecureToken:true})};
+  /* forgot password: id + code -> new password; the same code keeps working afterwards */
+  const recover=async(id,code,nw)=>{const c=norm(code);if(c.length!=12)throw err('RC_BAD');
+    const em=await rmail(id,c);let r;try{r=await signIn(em,rpw(c))}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('RC_BAD');throw e}
+    let old;try{const o=await get(r);if(!o||!o.ct)throw err('RC_BAD');old=await unseal(c,o)}catch(e){if(e instanceof TypeError&&!/decrypt|atob|JSON/i.test(e.message))throw e;throw err('RC_BAD')}
+    let m;try{m=await signIn(CLOUD.mail(id),old)}catch(e){if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message))throw err('RC_STALE');throw e}
+    const u=await api('update',{idToken:m.idToken,password:CLOUD.pwx(nw),returnSecureToken:true});
+    try{await put(r,em,await seal(c,CLOUD.pwx(nw)))}catch(e){}return u};
+  const msg=e=>{const m=String(e&&e.message||'');
+    if(e instanceof TypeError&&!/decrypt/i.test(m))return'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요';
+    if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
+    if(m=='RC_STALE')return'이 복구 코드는 비밀번호를 바꾸기 전에 만든 코드라 쓸 수 없어요. 가장 최근에 받은 코드를 넣어 주세요';
+    if(/^RC_SAVE/.test(m))return'복구 코드를 서버에 저장하지 못했어요 (관리자에게 알려 주세요)';
+    if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';if(/WEAK_PASSWORD/.test(m))return'비밀번호가 너무 짧아요';
+    if(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(m))return'로그인이 오래됐어요. 다시 로그인한 뒤 해 주세요';
+    if(/USER_DISABLED/.test(m))return'사용이 막힌 계정이에요';return'서버 오류: '+m};
+  /* the new password rules, shared by every form: '' when fine */
+  const pwBad=(a,b)=>!a?'새 비밀번호를 입력하세요':a.length<4?'새 비밀번호는 4자 이상으로 해 주세요':a.length>32?'새 비밀번호는 32자까지 돼요':a!==b?'새 비밀번호 두 칸이 서로 달라요':'';
+  return{ok,make,verify,change,recover,msg,pwBad,norm,fmt}})();
+/* the recovery code card: shown once after sign-up, after a password change and from 계정 관리 */
+function rcCard(box,code,lead){box.innerHTML='';const p=document.createElement('p');p.className='rcLead';p.textContent=lead;
+  const c=document.createElement('div');c.className='rcCode';c.textContent=code;
+  const b=document.createElement('button');b.type='button';b.className='go alt rcCopy';b.textContent='코드 복사';
+  b.onclick=async()=>{let done=false;try{await navigator.clipboard.writeText(code);done=true}catch(e){try{const t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();done=document.execCommand('copy');t.remove()}catch(_){}}b.textContent=done?'복사했어요':'길게 눌러 직접 복사해 주세요'};
+  const n=document.createElement('p');n.className='rcNote';n.textContent='비밀번호를 잊으면 로그인 화면의 \'비밀번호를 잊으셨나요?\'에서 이 코드로 새 비밀번호를 만들 수 있어요. 코드는 다시 볼 수 없으니 사진을 찍거나 적어 두세요. 남에게 알려 주면 안 돼요.';
+  box.append(p,c,b,n);box.hidden=false}
 /* ---------- GM tool: only for the GM account. The server (Firestore rules) is what really allows reading/writing other players' saves. ---------- */
 const GM_IDS=['peaceofage'],isGM=()=>!!(ACCT&&GM_IDS.includes(ACCT)&&CLOUD.on&&CLOUD.S&&CLOUD.S.id===ACCT);
 const GMF={hp0:'pot0',hp:'pot',hp2:'pot2',hp3:'pot3',mp:'mpot',spd:'spot',boost:'bpot'};
@@ -9680,9 +9785,9 @@ $('escQuit').onclick=e=>{try{save()}catch(er){}if(INAPP||PWA){e&&e.stopImmediate
 $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');cloudFlush().then(()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();setTimeout(()=>hardReload(),200)})};
 /* login screen */
 {const msg=(t,ok)=>{const m=$('lgMsg');m.textContent=t;m.classList.toggle('ok',!!ok)};
-  const H=async(pw,salt)=>{const d=new TextEncoder().encode(salt+'|'+pw);if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(const x of d){h^=x;h=Math.imul(h,16777619)>>>0}return'f'+h.toString(16)};
+  const H=acctH;
   const idOk=id=>/^[a-zA-Z0-9_]{3,16}$/.test(id);const enter=id=>{sessionStorage.setItem('af-acct',id);try{localStorage.setItem('ashen-frontier-lastid',id)}catch(e){}msg('접속 중...',true);setTimeout(()=>hardReload(),250)};
-  const keepAcct=async(id,pw)=>{const salt=Math.random().toString(36).slice(2,10);ACCTS[id]=Object.assign(ACCTS[id]||{t:Date.now()},{salt,h:await H(pw,salt)});localStorage.setItem(AKEY,JSON.stringify(ACCTS))};
+  const keepAcct=acctKeep;
   /* the first account on this device takes over the progress saved before accounts existed */
   const claimLegacy=id=>{const old=localStorage.getItem(SKEY0);if(old&&!localStorage.getItem('ashen-frontier-legacy-claimed')&&!localStorage.getItem(SKEY0+':'+id)){localStorage.setItem(SKEY0+':'+id,old);localStorage.setItem('ashen-frontier-legacy-claimed',id)}};
   const errMsg=er=>{const m=String(er&&er.message||''),st=er&&er.st||'';
@@ -9690,11 +9795,28 @@ $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');clo
     if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
     if(/USER_DISABLED/.test(m))return'사용이 막힌 계정이에요';if(/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND|API key/i.test(m))return'서버 로그인 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';
     if(/PERMISSION_DENIED|NOT_FOUND/.test(st))return'서버 저장소 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';return'서버 오류: '+m};
-  const btns=on=>['lgIn','lgNew'].forEach(k=>$(k).disabled=on);
+  const btns=on=>['lgIn','lgNew','lgFind','rcGo','rcBack'].forEach(k=>$(k).disabled=on);
+  /* b385: one form, three faces: sign in, forgot password (recovery code), and the new recovery code after sign-up */
+  const mainP=$('loginF').querySelector('.dkPanel');let mode='in';
+  const face=m=>{mode=m;mainP.hidden=m!='in';$('rcPanel').hidden=m!='rec';$('rcShowP').hidden=m!='show';$('lgNote').hidden=m=='show';
+    const f={in:'lgId',rec:$('rcId').value?'rcCode':'rcId',show:'rcShowGo'}[m];if(!document.body.classList.contains('touch'))setTimeout(()=>{try{$(f).focus({preventScroll:true})}catch(e){}},30)};
+  const rmsg=(t,ok)=>{const m=$('rcMsg');m.textContent=t;m.classList.toggle('ok',!!ok)};
+  $('lgFind').onclick=()=>{if(!CLOUD.on){msg('이 기기 전용 계정은 비밀번호를 되찾을 수 없어요');return}if(!RC.ok){msg('이 브라우저에서는 비밀번호 찾기를 쓸 수 없어요. 다른 브라우저로 해 주세요');return}
+    $('rcId').value=$('lgId').value.trim().toLowerCase();rmsg('');face('rec')};
+  $('rcBack').onclick=()=>{msg('');face('in')};
+  $('rcCode').addEventListener('input',e=>{const t=e.target,c=RC.norm(t.value).slice(0,12),f=RC.fmt(c);if(t.value!==f)t.value=f});
+  const recover=async()=>{const id=$('rcId').value.trim().toLowerCase(),code=$('rcCode').value,pw=$('rcPw').value;
+    if(!/^[a-zA-Z0-9_]{3,16}$/.test(id)){rmsg('아이디를 정확히 입력하세요');return}if(RC.norm(code).length!=12){rmsg('복구 코드 12자리를 입력하세요');return}
+    const bad=RC.pwBad(pw,$('rcPw2').value);if(bad){rmsg(bad);return}
+    btns(true);rmsg('복구 코드 확인 중...',true);
+    try{const u=await RC.recover(id,code,pw);CLOUD.adopt(id,u);rmsg('새 비밀번호로 바꿨어요. 접속합니다',true);
+      $('lgId').value=id;$('rcPw').value=$('rcPw2').value='';await cloudEnter(id,pw,false)}
+    catch(er){rmsg(RC.msg(er));if(/RC_BAD/.test(er&&er.message))$('rcCode').select?.()}
+    finally{btns(false)}};
   /* logged in on the server: mirror the password locally (for offline play), line up the save, then enter */
   const cloudEnter=async(id,pw,isNew)=>{await keepAcct(id,pw);if(isNew)try{claimLegacy(id)}catch(e){}msg('저장 기록 맞추는 중...',true);
     const how=await CLOUD.sync(id);sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');msg(how=='down'?'서버에 있는 캐릭터를 불러왔어요':how=='up'?'이 기기의 캐릭터를 서버에 올렸어요':isNew?'가입 완료! 접속합니다':'접속합니다',true);setTimeout(()=>enter(id),how=='new'?0:500)};
-  $('loginF').onsubmit=async e=>{e.preventDefault();const id=$('lgId').value.trim().toLowerCase(),pw=$('lgPw').value;if(!id||!pw){msg('아이디와 비밀번호를 입력하세요');return}
+  $('loginF').onsubmit=async e=>{e.preventDefault();if(mode=='rec'){recover();return}if(mode=='show'){$('rcShowGo').click();return}const id=$('lgId').value.trim().toLowerCase(),pw=$('lgPw').value;if(!id||!pw){msg('아이디와 비밀번호를 입력하세요');return}
     const a=ACCTS[id],okLocal=!!a&&await H(pw,a.salt)===a.h;
     if(!CLOUD.on){if(!a){msg('없는 아이디예요. 처음이라면 회원가입을 눌러 주세요');return}if(!okLocal){msg('비밀번호가 맞지 않아요');$('lgPw').value='';return}enter(id);return}
     btns(true);msg('서버에 접속 중...',true);
@@ -9710,7 +9832,12 @@ $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');clo
   $('lgNew').onclick=async()=>{const id=$('lgId').value.trim().toLowerCase(),pw=$('lgPw').value;if(!idOk(id)){msg('아이디는 영문·숫자 3~16자로 만들어 주세요');return}if(pw.length<4){msg('비밀번호는 4자 이상으로 해 주세요');return}
     if(!CLOUD.on){if(ACCTS[id]){msg('이미 있는 아이디예요');return}try{claimLegacy(id);await keepAcct(id,pw)}catch(e){msg('이 기기에 저장할 수 없어요');return}msg('가입 완료! 접속합니다',true);enter(id);return}
     btns(true);msg('서버에 가입 중...',true);
-    try{await CLOUD.auth('signUp',id,pw);await cloudEnter(id,pw,true)}
+    try{await CLOUD.auth('signUp',id,pw);
+      /* b385: every new account gets its recovery code right away (skipped quietly if the server or browser can't) */
+      let code=null;if(RC.ok){msg('복구 코드 만드는 중...',true);try{await keepAcct(id,pw);code=await Promise.race([RC.make(id,CLOUD.pwx(pw)),new Promise(r=>setTimeout(()=>r(null),12000))])}catch(e){code=null}}
+      if(code){msg('');rcCard($('rcShow'),code,'가입을 축하해요! 아래 복구 코드가 있으면 비밀번호를 잊어도 새로 만들 수 있어요.');face('show');
+        $('rcShowGo').onclick=async()=>{$('rcShowGo').disabled=true;face('in');try{await cloudEnter(id,pw,true)}catch(er){msg(er instanceof TypeError?'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요':errMsg(er))}finally{$('rcShowGo').disabled=false}};return}
+      await cloudEnter(id,pw,true)}
     catch(er){msg(er instanceof TypeError?'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요':errMsg(er))}
     finally{btns(false)}};
   if(CLOUD.on)$('lgNote').textContent='계정과 캐릭터는 서버에 저장돼요. PC와 폰에서 같은 아이디로 로그인하면 이어서 할 수 있어요. 예전에 이 기기에서 만든 아이디는 처음 로그인할 때 서버로 옮겨져요.';
@@ -10033,6 +10160,33 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
     im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=354`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
+/* b385 계정 관리: change the password, make a recovery code (server accounts only) */
+{const can=()=>CLOUD.on&&ACCT&&CLOUD.S&&CLOUD.S.id===ACCT;$('escAcct').hidden=!can();
+  const am=(id,t,ok)=>{const m=$(id);m.textContent=t;m.classList.toggle('ok',!!ok)};
+  const info=()=>{const a=ACCTS[ACCT]||{};$('acctWho').textContent=`아이디 ${ACCT}`;
+    $('acRcInfo').textContent=(a.rc?`이 기기에서 ${new Date(a.rc).toLocaleDateString('ko-KR')}에 만든 코드가 있어요. `:'')+'비밀번호를 잊었을 때 이 코드로 새 비밀번호를 만들어요. 새로 만들면 가장 최근 코드를 쓰면 돼요.'};
+  const open=()=>{if(!can()){toast('서버에 로그인했을 때만 쓸 수 있어요');return}info();for(const k of['acCur','acNew','acNew2','acRcPw'])$(k).value='';am('acMsg','');am('acRcMsg','');$('acRcShow').hidden=true;showUI('acctOv')};
+  $('escAcct').onclick=open;$('acctX').onclick=()=>closeUI();
+  $('acctOv').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Escape'){e.preventDefault();closeUI()}if(e.key=='Enter'&&e.target.tagName=='INPUT'){e.preventDefault();(e.target.id=='acRcPw'?$('acRcMake'):$('acChange')).click()}});
+  const busy=on=>['acChange','acRcMake','acctX'].forEach(k=>$(k).disabled=on);
+  const newCode=async(pw,lead)=>{try{const c=await RC.make(ACCT,CLOUD.pwx(pw));rcCard($('acRcShow'),c,lead);info();setTimeout(()=>{try{$('acRcShow').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},60);return true}catch(e){am('acRcMsg',RC.msg(e));return false}};
+  $('acChange').onclick=async()=>{const cur=$('acCur').value,nw=$('acNew').value;if(!cur){am('acMsg','지금 비밀번호를 입력하세요');return}
+    const bad=RC.pwBad(nw,$('acNew2').value);if(bad){am('acMsg',bad);return}if(nw===cur){am('acMsg','지금과 다른 비밀번호로 해 주세요');return}
+    busy(true);am('acMsg','바꾸는 중...',true);
+    try{const u=await RC.change(ACCT,cur,nw);CLOUD.adopt(ACCT,u);await acctKeep(ACCT,nw);for(const k of['acCur','acNew','acNew2'])$(k).value='';
+      am('acMsg','비밀번호를 바꿨어요. 다른 기기는 새 비밀번호로 다시 로그인해 주세요',true);
+      /* the old recovery code held the old password: hand out a fresh one */
+      if(RC.ok){am('acRcMsg','');await newCode(nw,'비밀번호가 바뀌어서 예전 복구 코드는 더 이상 쓸 수 없어요. 새 복구 코드예요.')}}
+    catch(e){am('acMsg',RC.msg(e));if(/BAD_CUR/.test(e.message))$('acCur').value=''}
+    finally{busy(false)}};
+  $('acRcMake').onclick=async()=>{if(!RC.ok){am('acRcMsg','이 브라우저에서는 복구 코드를 만들 수 없어요');return}const pw=$('acRcPw').value;if(!pw){am('acRcMsg','지금 비밀번호를 입력하세요');return}
+    busy(true);am('acRcMsg','확인 중...',true);
+    try{await RC.verify(ACCT,pw);am('acRcMsg','');$('acRcPw').value='';await newCode(pw,'새 복구 코드예요. 예전에 받은 코드 대신 이 코드를 써 주세요.')}
+    catch(e){am('acRcMsg',RC.msg(e));if(/BAD_CUR/.test(e.message))$('acRcPw').value=''}
+    finally{busy(false)}};
+  /* the password was changed on another device: this sign-in no longer works, so go back to the login (progress stays on this device and goes up after the next login) */
+  let gone=false;CLOUD.hooks.expired=()=>{if(gone||!started)return;gone=true;try{save()}catch(e){}started=false;toast('비밀번호가 바뀌어 다시 로그인해야 해요. 진행은 이 기기에 저장했고 로그인하면 서버로 보내요',true);
+    setTimeout(()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');CLOUD.out();hardReload()},3500)}}
 $('escChar').onclick=()=>{try{save()}catch(e){}started=false;toast('캐릭터 선택 화면으로 갑니다');cloudFlush().then(()=>{sessionStorage.removeItem('af-slot');setTimeout(()=>hardReload(),150)})};
 if(ACCT&&SLOT==null){if(srvOf())showSlots();else showServers()}
 else if(ACCT){const b=document.createElement('button');b.textContent='캐릭터 선택';b.onclick=()=>{sessionStorage.removeItem('af-slot');hardReload()};$('lgWho').append(b)}

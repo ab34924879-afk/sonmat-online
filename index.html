@@ -9575,7 +9575,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
     im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';fig.classList.add('pt');fig.append(c)};
-    im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=345`});
+    im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=349`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 $('escChar').onclick=()=>{try{save()}catch(e){}started=false;toast('캐릭터 선택 화면으로 갑니다');cloudFlush().then(()=>{sessionStorage.removeItem('af-slot');setTimeout(()=>hardReload(),150)})};

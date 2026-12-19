@@ -1266,6 +1266,125 @@ const TBC={};function TABTX(c,tr,kind){const k=c+'|'+tr+'|'+kind;if(TBC[k])retur
   else if(kind=='elf'){g.beginPath();g.moveTo(0,-20);g.bezierCurveTo(12,-8,10,10,0,18);g.bezierCurveTo(-10,10,-12,-8,0,-20);g.globalAlpha=.85;g.fill();g.globalAlpha=1;g.strokeStyle=hx(c);g.beginPath();g.moveTo(0,-14);g.lineTo(0,16);for(let k2=0;k2<4;k2++){g.moveTo(0,-8+k2*6);g.lineTo(6,-12+k2*6);g.moveTo(0,-8+k2*6);g.lineTo(-6,-12+k2*6)}g.stroke()}
   else{const n=kind=='mage'?5:4,r0=kind=='mage'?17:18,r1=kind=='mage'?7:5;g.beginPath();for(let q=0;q<n*2;q++){const a=-Math.PI/2+q*Math.PI/n,r=q%2?r1:r0;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();if(kind=='mage'){g.beginPath();g.arc(0,0,22,Math.PI*1.15,Math.PI*1.85);g.stroke()}}
   g.restore();const t=new TH.CanvasTexture(cv);t.encoding=TH.sRGBEncoding;t.anisotropy=4;return TBC[k]=t}
+/* b363 별술사 gear (our own designs): four two-hand staves, held in both hands, and the off-hand crystal orbs and spell books worn in the shield slot.
+   Every tier has its own silhouette, not a recolour: gnarled root cage, gold crescent with orbiting stars, three ice-crystal wings, a gold gyroscope round a nebula. */
+const ctube=(p,m,key,pts,r,seg=28,rs=6)=>mesh(geo('ct'+key,()=>new TH.TubeGeometry(new TH.CatmullRomCurve3(pts.map(a=>new TH.Vector3(a[0],a[1],a[2]))),seg,r,rs,false)),m,p);
+const helix=(R,y0,y1,turns,ph=0,n=40)=>{const o=[];for(let k=0;k<=n;k++){const t=k/n,a=ph+t*turns*Math.PI*2;o.push([Math.cos(a)*R,y0+(y1-y0)*t,Math.sin(a)*R])}return o};
+const OCTG=()=>geo('oct',()=>new TH.OctahedronGeometry(.07,0));
+const GEMM=(c,e,k=1.1)=>M(c,{emissive:e,emissiveIntensity:k,roughness:.1,metalness:.15});
+const star4=(p,m,r,d=.008)=>mesh(geo('st4_'+r,()=>{const sh=new TH.Shape();for(let q=0;q<8;q++){const a=q*Math.PI/4+Math.PI/2,rr=q%2?r*.36:r;q?sh.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):sh.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+  const g=new TH.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:d*.6,bevelSize:d*.5,bevelSegments:1});g.translate(0,0,-d/2);return g}),m,p);
+/* the grip point of the left hand on each two-hand staff (staff-local y; the right hand holds at 0) */
+const ST2={st_elder:1,st_constel:1,st_polar:1,st_nebula:1};
+function staff2(H,wk){const sf=piv(H.handR,0,-.01,.02);sf.rotation.x=1.45;H.staff=sf;H.kind='staff';H.st2=-.34;let orb=null,os=.08;
+  /* the hands hold it a little above the middle; the whole staff stays inside the baked frame (top under the frame edge, foot planted at the ground) */const sg=piv(sf,0,-.3,0);sg.scale.setScalar(.92);
+  const G=MET(0xf0c860,{roughness:.24}),SV=MET(0xe8eef4,{roughness:.22});
+  if(wk=='st_elder'){/* 고목 대지팡이: a thick gnarled bough, two vines winding round it, a cage of four roots holding a sea-green crystal, leaves and a knotted root foot */
+    const W=TM(0x6a4628,'leather',{roughness:.82}),W2=TM(0x4a301a,'leather',{roughness:.85}),LF=M(0x4a8a3a,{roughness:.6,side:TH.DoubleSide}),LF2=M(0x6aa84a,{roughness:.6,side:TH.DoubleSide});
+    tube(sg,W,.03,.038,1.86,0,.17,0,12);
+    for(const[y,r]of[[-.42,.043],[.18,.04],[.62,.037]])ell(sg,W2,r,.045,r,.006,y,.004);
+    ctube(sg,W2,'elv1',helix(.034,-.7,1.02,2.2,0),.009,60);ctube(sg,LF,'elv2',helix(.033,-.2,.95,1.5,2.4),.006,50);
+    /* leather grip wraps where the hands hold */
+    for(const y of[-.42,-.3,-.04,.04])torus(sg,TM(0x3a2414,'leather'),.039,.008,0,y,0).rotation.x=Math.PI/2;
+    /* root cage */
+    for(let k=0;k<4;k++){const a=k*Math.PI/2+.4,c=Math.cos(a),s=Math.sin(a);ctube(sg,W,'erc'+k,[[c*.03,1.05,s*.03],[c*.1,1.14,s*.1],[c*.13,1.27,s*.13],[c*.09,1.4,s*.09],[c*.02,1.47,s*.02]],.016-.002*(k%2),24)}
+    const cr=mesh(OCTG(),GEMM(0x9af0d8,0x2ab890,1.25),sg,0,1.26,0);cr.scale.set(1.05,1.85,1.05);cr.rotation.y=.4;
+    for(let k=0;k<3;k++){const a=k*2.1,sh=mesh(OCTG(),GEMM(0xb8fff0,0x3ad0a0,1),sg,Math.cos(a)*.06,1.17,Math.sin(a)*.06);sh.scale.set(.35,.7,.35);sh.rotation.z=Math.cos(a)*.5;sh.rotation.x=Math.sin(a)*.5}
+    orb=ell(sg,M(0xd8fff0,{emissive:0x5af0c0,emissiveIntensity:1.4,roughness:.1}),.04,.04,.04,0,1.26,0);os=.04;
+    for(let k=0;k<7;k++){const a=k*.9,y=1.02+(k%3)*.05,l=ell(sg,k%2?LF:LF2,.035,.012,.018,Math.cos(a)*.06,y,Math.sin(a)*.06);l.rotation.set(Math.sin(a)*.8,a,.9)}
+    for(let k=0;k<3;k++){const a=k*2.1+1;ctube(sg,W2,'eft'+k,[[0,-.7,0],[Math.cos(a)*.03,-.76,Math.sin(a)*.03],[Math.cos(a)*.06,-.8,Math.sin(a)*.06]],.012,8)}
+    ell(sg,W2,.045,.035,.045,0,-.71,0)}
+  else if(wk=='st_constel'){/* 별무리 대지팡이: pale silver ash with a gold spiral, gold collars, a great gold crescent cradling a star jewel, five small stars on an orbit ring, a blue tassel */
+    const W=M(0xe8e2d4,{roughness:.38}),BL=M(0x2a4aa8,{roughness:.6});
+    tube(sg,W,.022,.028,1.84,0,.18,0,12);ctube(sg,G,'csp',helix(.026,-.55,.95,3,0,70),.006,90);
+    for(const y of[-.72,-.5,-.2,.1,.98])torus(sg,G,.029,.009,0,y,0).rotation.x=Math.PI/2;
+    cone(sg,G,.026,.12,0,-.84,0,8).rotation.x=Math.PI;
+    lathe(sg,G,[[.002,0],[.04,.02],[.05,.06],[.03,.1],[.045,.14],[.002,.16]],1,0,.98,0);
+    const cres=torus(sg,G,.17,.024,0,1.3,0,Math.PI*1.4);cres.rotation.z=-Math.PI*1.2;
+    for(const sd of[-1,1]){const tip=cone(sg,G,.02,.07,sd*.16*Math.cos(Math.PI*.2),1.3+.17*Math.sin(Math.PI*.2)+.02,0,6);tip.rotation.z=-sd*.5}
+    const sj=star4(sg,GEMM(0xfff2c0,0xffc840,1.1),.09,.03);sj.position.set(0,1.3,0);
+    orb=ell(sg,M(0xffffff,{emissive:0xfff0b0,emissiveIntensity:1.5,roughness:.1}),.035,.035,.035,0,1.3,0);os=.035;
+    const ring=torus(sg,M(0xfff0b0,{emissive:0xffd060,emissiveIntensity:.7,roughness:.3}),.23,.004,0,1.3,0);ring.rotation.x=Math.PI/2-.35;
+    for(let k=0;k<5;k++){const a=k*Math.PI*2/5+.3,s=star4(sg,GEMM(0xfff6d0,0xffd060,1.2),.03,.01);s.position.set(Math.cos(a)*.23,1.3+Math.sin(a)*.23*Math.sin(.35),Math.sin(a)*.23*Math.cos(.35));s.rotation.y=-a}
+    ctube(sg,BL,'ctas',[[.03,.98,0],[.07,.9,.02],[.08,.78,.03]],.008,10);ell(sg,BL,.016,.04,.016,.08,.75,.03);ell(sg,G,.014,.014,.014,.035,.975,0)}
+  else if(wk=='st_polar'){/* 극광 대지팡이: deep-blue steel shaft with silver bands, three curved ice-crystal wings round an aurora orb, a floating silver ring, a crystal foot */
+    const ST=MET(0x3a68b0,{roughness:.3}),IC=GEMM(0xc8f6ff,0x40c8e8,.75),IC2=GEMM(0x9ae8ff,0x30a0e0,.9);
+    tube(sg,ST,.022,.026,1.84,0,.18,0,12);
+    for(const y of[-.78,-.5,-.18,.12,.5,.92])tube(sg,SV,.03,.03,.03,0,y,0,14);
+    for(let k=0;k<6;k++){const r=mesh(OCTG(),IC2,sg,0,-.6+k*.24,.024);r.scale.set(.12,.2,.08)}
+    const ft=mesh(OCTG(),IC,sg,0,-.88,0);ft.scale.set(.4,1.4,.4);
+    lathe(sg,SV,[[.002,0],[.035,.01],[.06,.05],[.07,.09],[.05,.12],[.002,.13]],1,0,.96,0);
+    for(let k=0;k<3;k++){const a=k*Math.PI*2/3,w=piv(sg,0,1.08,0);w.rotation.y=a;const b=mesh(OCTG(),IC,w,.1,.17,0);b.scale.set(.5,3.4,.32);b.rotation.z=-.42;
+      const b2=mesh(OCTG(),IC2,w,.07,.06,0);b2.scale.set(.32,1.6,.25);b2.rotation.z=-.9}
+    orb=ell(sg,M(0xd0fff4,{emissive:0x40f0d0,emissiveIntensity:1.45,roughness:.1}),.085,.085,.085,0,1.22,0);os=.085;
+    ell(sg,M(0x9a70ff,{emissive:0x7050ff,emissiveIntensity:1.1,roughness:.2,transparent:true,opacity:.55}),.1,.035,.1,0,1.22,0).rotation.z=.5;
+    const rg=torus(sg,SV,.14,.009,0,1.22,0);rg.rotation.set(Math.PI/2-.5,.3,0);const rg2=torus(sg,SV,.12,.006,0,1.22,0);rg2.rotation.set(.4,0,Math.PI/2);
+    const tp=mesh(OCTG(),IC,sg,0,1.4,0);tp.scale.set(.35,1.1,.35)}
+  else{/* 성운 대지팡이: violet-black shaft in gold filigree, flaring gold wing-blades, two crossed gold rings (a gyroscope) round a nebula orb with a bright core, orbiting gold stars, a gold spike foot */
+    const D=M(0x2a1840,{roughness:.32,metalness:.3}),VI=GEMM(0xc080ff,0x8a40ff,1.2);
+    tube(sg,D,.024,.03,1.86,0,.17,0,12);ctube(sg,G,'nsp1',helix(.029,-.62,.9,2.5,0,70),.006,90);ctube(sg,G,'nsp2',helix(.029,-.62,.9,2.5,Math.PI,70),.006,90);
+    for(const y of[-.7,-.42,-.16,.12,.92])torus(sg,G,.033,.01,0,y,0).rotation.x=Math.PI/2;
+    const gm=mesh(OCTG(),VI,sg,0,-.16,.03);gm.scale.set(.32,.45,.2);
+    cone(sg,G,.03,.16,0,-.86,0,8).rotation.x=Math.PI;ell(sg,G,.036,.03,.036,0,-.77,0);
+    lathe(sg,G,[[.002,0],[.05,.015],[.07,.05],[.045,.085],[.06,.11],[.002,.13]],1,0,.94,0);
+    for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,w=piv(sg,0,1.03,0);w.rotation.y=a;const c=cone(w,G,.022,.22,.09,.08,0,6);c.rotation.z=-.75;const c2=cone(w,G,.014,.12,.05,.02,0,6);c2.rotation.z=-1.2}
+    const R1=torus(sg,G,.17,.012,0,1.3,0);R1.rotation.set(Math.PI/2-.35,0,.35);const R2=torus(sg,G,.15,.01,0,1.3,0);R2.rotation.set(.35,.2,Math.PI/2);
+    ell(sg,M(0x6a30d0,{emissive:0x5a20c0,emissiveIntensity:.9,roughness:.25}),.1,.1,.1,0,1.3,0);
+    ell(sg,M(0xff90e0,{emissive:0xff70d0,emissiveIntensity:.8,roughness:.2,transparent:true,opacity:.6}),.11,.045,.11,0,1.3,0).rotation.z=.6;
+    orb=ell(sg,M(0xffffff,{emissive:0xf0d0ff,emissiveIntensity:1.6,roughness:.1}),.045,.045,.045,0,1.3,0);os=.045;
+    for(let k=0;k<3;k++){const a=k*Math.PI*2/3,s=star4(sg,GEMM(0xfff0b0,0xffc040,1.1),.035,.01);s.position.set(Math.cos(a)*.21,1.3+Math.sin(a)*.06,Math.sin(a)*.21);s.rotation.y=-a}
+    const tp=star4(sg,G,.06,.016);tp.position.set(0,1.5,0);const tg=mesh(OCTG(),VI,sg,0,1.5,0);tg.scale.set(.2,.2,.2)}
+  H.orb=orb;H.orbS=os}
+/* off-hand: orbs float just above the left palm, books are held by the spine */
+const OFF={of_orb1:'orb',of_orb2:'orb',of_orb3:'orb',of_orb4:'orb',of_book1:'book',of_book2:'book',of_book3:'book',of_book4:'book'};
+function offhand(H,k){const t=OFF[k],G=MET(0xf0c860,{roughness:.24}),SV=MET(0xe8eef4,{roughness:.22});H.off=t;
+  if(t=='orb'){const g=piv(H.handL,0,-.11,.095);g.scale.setScalar(1.22);H.offG=g;const L=+k.slice(-1);
+    if(L==1){const br=MET(0xb08a50,{roughness:.35});for(let q=0;q<3;q++){const a=q*2.1,c=ctube(g,br,'o1c'+q,[[0,-.075,0],[Math.cos(a)*.04,-.06,Math.sin(a)*.04],[Math.cos(a)*.055,-.025,Math.sin(a)*.055]],.006,10)}
+      ell(g,M(0xd8f0ff,{emissive:0x4a90d0,emissiveIntensity:.5,roughness:.04,metalness:.1}),.06,.06,.06,0,.0,0);ell(g,M(0xffffff,{emissive:0xa0d8ff,emissiveIntensity:1.3}),.022,.022,.022,0,0,0)}
+    else if(L==2){for(let q=0;q<3;q++){const a=q*2.1;ctube(g,G,'o2c'+q,[[0,-.09,0],[Math.cos(a)*.05,-.075,Math.sin(a)*.05],[Math.cos(a)*.07,-.03,Math.sin(a)*.07],[Math.cos(a)*.05,.01,Math.sin(a)*.05]],.007,12)}
+      ell(g,G,.022,.012,.022,0,-.09,0);ell(g,M(0xfff2d0,{emissive:0xffc860,emissiveIntensity:.8,roughness:.06}),.065,.065,.065,0,0,0);
+      const rg=torus(g,M(0xfff0b0,{emissive:0xffd060,emissiveIntensity:.8}),.095,.003,0,0,0);rg.rotation.x=Math.PI/2-.4;
+      for(let q=0;q<3;q++){const a=q*2.1,s=star4(g,GEMM(0xfff6d0,0xffd060,1.2),.022,.008);s.position.set(Math.cos(a)*.095,Math.sin(a)*.095*Math.sin(.4),Math.sin(a)*.095*Math.cos(.4))}}
+    else if(L==3){ell(g,M(0xd0fff4,{emissive:0x40e8d0,emissiveIntensity:1,roughness:.06}),.068,.068,.068,0,0,0);ell(g,M(0x9a70ff,{emissive:0x7050ff,emissiveIntensity:1,transparent:true,opacity:.55}),.075,.026,.075,0,0,0).rotation.z=.5;
+      const r1=torus(g,SV,.09,.006,0,0,0);r1.rotation.set(Math.PI/2-.5,.3,0);const r2=torus(g,SV,.085,.005,0,0,0);r2.rotation.set(.4,0,Math.PI/2);
+      for(let q=0;q<3;q++){const a=q*2.1,c=mesh(OCTG(),GEMM(0xc8f6ff,0x40c8e8,.8),g,Math.cos(a)*.035,-.08,Math.sin(a)*.035);c.scale.set(.18,.5,.18);c.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}}
+    else{ell(g,M(0x6a30d0,{emissive:0x5a20c0,emissiveIntensity:.9,roughness:.2}),.075,.075,.075,0,0,0);ell(g,M(0xff90e0,{emissive:0xff70d0,emissiveIntensity:.8,transparent:true,opacity:.6}),.082,.03,.082,0,0,0).rotation.z=.6;
+      ell(g,M(0xffffff,{emissive:0xf0d0ff,emissiveIntensity:1.6}),.03,.03,.03,0,0,0);
+      for(const[rx,rz,r]of[[Math.PI/2-.4,.35,.11],[.4,Math.PI/2,.1],[1.2,-.6,.095]]){const t2=torus(g,G,r,.006,0,0,0);t2.rotation.set(rx,0,rz)}
+      for(let q=0;q<4;q++){const a=q*Math.PI/2+.4,s=star4(g,GEMM(0xfff0b0,0xffc040,1.1),.024,.008);s.position.set(Math.cos(a)*.12,Math.sin(q)*.03,Math.sin(a)*.12)}}
+    return}
+  /* books: covers, a page block with gilt edges, a spine with raised bands; the hand closes round the spine */
+  const L=+k.slice(-1),g=piv(H.handL,0,0,0);g.scale.setScalar(1.15);H.offG=g;const C=[[0x6a3a1e,'leather'],[0x1e2e6a,'cloth'],[0x9ad0e8,null],[0x2a1446,'cloth']][L-1],
+    CV=C[1]?TM(C[0],C[1],{roughness:.6}):MET(C[0],{roughness:.2}),PG=M(0xf0e6cc,{roughness:.85}),TR=L==1?MET(0xb08a50,{roughness:.35}):L==3?SV:G;
+  const B=piv(g,-.07,-.12,.035);
+  const w=.2,h=.27,d=.065;
+  rbox(B,PG,w-.012,h-.016,d-.018,.004,0,0);rbox(B,CV,w,h,.012,0,0,d/2-.004);rbox(B,CV,w,h,.012,0,0,-d/2+.004);
+  const sp=tube(B,CV,d/2+.002,d/2+.002,h,w/2,0,0,12);for(const y of[-.08,0,.08])tube(B,TR,d/2+.006,d/2+.006,.012,w/2,y,0,12);
+  if(L>=2)rbox(B,M(0xf0c860,{roughness:.3,metalness:.6}),.006,h-.02,d-.02,-w/2+.002,0,0);
+  /* corners */for(const[sx,sy]of[[1,1],[1,-1]])for(const sz of[1,-1]){const c=rbox(B,TR,.035,.035,.006,sx*(w/2-.016),sy*(h/2-.016),sz*(d/2+.004))}
+  /* clasp */rbox(B,TR,.05,.03,d+.012,-w/2+.005,0,0);
+  const F=piv(B,0,0,d/2+.004);/* front cover art */
+  if(L==1){torus(F,TR,.045,.006,0,.01,0);const st=star4(F,TR,.03,.006);st.position.set(0,.01,.003)}
+  else if(L==2){for(const[x,y]of[[-.05,.08],[-.01,.05],[.03,.07],[.05,.02],[.02,-.03],[-.03,-.06],[.05,-.08]]){const s=star4(F,GEMM(0xfff0b0,0xffc840,.9),.014,.004);s.position.set(x,y,.004)}
+    ctube(F,M(0xf0c860,{metalness:.6,roughness:.3}),'b2ln',[[-.05,.08,.004],[-.01,.05,.004],[.03,.07,.004],[.05,.02,.004],[.02,-.03,.004],[-.03,-.06,.004]],.0015,40,4);
+    for(const s of[-1,1])rbox(F,G,w-.02,.006,.004,0,s*(h/2-.012),.002)}
+  else if(L==3){const gm=mesh(OCTG(),GEMM(0xc8f6ff,0x40c8e8,1),F,0,.0,.01);gm.scale.set(.5,.75,.25);torus(F,SV,.05,.007,0,0,.004);for(let q=0;q<4;q++){const a=q*Math.PI/2,c=mesh(OCTG(),GEMM(0xe0fbff,0x60d0f0,.7),F,Math.cos(a)*.075,Math.sin(a)*.09,.006);c.scale.set(.18,.32,.1);c.rotation.z=a}
+    for(const s of[-1,1])rbox(F,SV,w-.02,.008,.004,0,s*(h/2-.014),.002)}
+  else{for(const s of[-1,1]){rbox(F,G,w-.016,.01,.005,0,s*(h/2-.012),.002);rbox(F,G,.01,h-.02,.005,s*(w/2-.014),0,.002)}
+    const st=star4(F,G,.075,.008);st.position.set(0,0,.004);const gm=mesh(OCTG(),GEMM(0xc080ff,0x8a40ff,1.3),F,0,0,.014);gm.scale.set(.42,.42,.25);
+    for(let q=0;q<4;q++){const a=q*Math.PI/2+Math.PI/4,s=star4(F,GEMM(0xfff0b0,0xffc040,1),.016,.004);s.position.set(Math.cos(a)*.07,Math.sin(a)*.09,.006)}
+    /* glowing page edges and a ribbon bookmark */rbox(B,M(0xffe8ff,{emissive:0xc070ff,emissiveIntensity:.8}),.004,h-.03,d-.024,-w/2+.004,0,0);
+    ctube(B,M(0x9a2050,{roughness:.6}),'b4rb',[[-.03,-h/2,0],[.035,-h/2-.04,.004],[.03,-h/2-.08,.0]],.006,8,4)}
+  void sp}
+/* the left hand finds its grip on a two-hand staff: a few rounds of coordinate descent on the shoulder and elbow (bake time only, a handful of tiny matrix updates) */
+const _gv1=new TH.Vector3(),_gv2=new TH.Vector3(),_gq1=new TH.Quaternion(),_gq2=new TH.Quaternion(),_gq3=new TH.Quaternion(),_ge=new TH.Euler();
+/* a held book keeps its cover to the front, tipped back a little so the raised camera sees it, whatever the arm is doing */
+function bookFix(H){if(H.off!='book'||!H.offG)return;H.root.updateMatrixWorld(true);H.handL.getWorldQuaternion(_gq1).invert();H.hips.getWorldQuaternion(_gq2);_gq2.multiply(_gq3.setFromEuler(_ge.set(-.3,-.35,0)));H.offG.quaternion.copy(_gq1.multiply(_gq2))}
+function gripL(H){if(!H.st2||!H.staff||!H.palmL)return;H.root.updateMatrixWorld(true);const T=H.staff.localToWorld(_gv1.set(0,H.st2,0)),sL=H.shL.rotation,eL=H.elL.rotation;
+  const d=()=>{H.shL.updateMatrixWorld(true);return H.palmL.getWorldPosition(_gv2).distanceTo(T)};
+  const P=[[sL,'x',-3.2,1],[sL,'y',-1.3,1.3],[sL,'z',-.5,1.4],[eL,'x',-2.4,0],[eL,'y',-1,1]];let best=d(),st=.4;
+  for(let it=0;it<90&&st>.003&&best>.004;it++){let imp=false;for(const[o,a,lo,hi]of P){const v=o[a];for(const sg of[1,-1]){const nv=v+sg*st;if(nv<lo||nv>hi)continue;o[a]=nv;const q=d();if(q<best-1e-5){best=q;imp=true;break}o[a]=v}}if(!imp)st*=.5}
+  /* the wrist turns so the fist closes round the shaft */H.handL.rotation.set(0,0,0);H.shL.updateMatrixWorld(true)}
 function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',LK=window.HLOOK||{},O0=k=>k?String(k).split('+')[0]:null,B=k=>{const b=O0(k);return b&&LK[b]?LK[b].b:b},tn=k=>{const b=O0(k);return b&&LK[b]?LK[b].t:null};TINT=null;
   const ak=B(e.a),sk=B(e.s),hk=B(e.h),pk=B(e.p),bk=B(e.b),gk=B(e.g),wk=B(e.w),shk=B(e.sh),ck=B(e.c);
   const skin=M(SKIN,{roughness:.55}),skin2=M(SKIN2,{roughness:.6});
@@ -1396,12 +1515,13 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
     bw.rotation.set(0,0,0);const a=torus(bw,elv?MET(0xe8eef2):TM(0x9a6a40,'leather',{roughness:.5}),.42,.016,0,0,-.42,Math.PI*.9);a.rotation.set(0,-Math.PI/2,-Math.PI*.45);H.bowArc=a;
     H.bowStr=tube(bw,M(0xefe6d2),.003,.003,.82,0,0,-.42+.42*Math.cos(Math.PI*.45),4);H.strZ=H.bowStr.position.z;tube(bw,TM(0x4a2e18,'leather'),.022,.022,.1,0,0,0,10);
     if(elv)ell(bw,M(0x6cff9a,{emissive:0x2ac06a,emissiveIntensity:1.2}),.018,.018,.018,0,0,.03)}
+  else if(wk&&ST2[wk])staff2(H,wk);
   else if(wk&&wk.startsWith('st_')){const star=wk=='st_star',sf=piv(H.handR,0,-.01,.02);sf.rotation.x=1.45;H.staff=sf;H.kind='staff';const VI2=CO&&cls=='mage'&&!star,c=star?0xf0d060:VI2?0x9a5cff:0x6ac0f0;
-    tube(sf,star?M(0xe8e0d0,{roughness:.4}):TM(0x7a5030,'leather'),.016,.02,1.35,0,.25,0,10);for(let k=0;k<3;k++){const cl=torus(sf,MET(star?0xe0c060:0xb8a070),.06,.008,0,.96,0,Math.PI*.8);cl.rotation.y=k*2.1;cl.rotation.x=Math.PI/2}
-    H.orb=ell(sf,M(c,{emissive:c,emissiveIntensity:1.1,roughness:.15}),.055,.055,.055,0,.98,0);
-    if(VI2){const G=MET(0xf0c860,{roughness:.25});tube(sf,M(0x2a1e34,{roughness:.35}),.0165,.0205,1.3,0,.24,0,10);for(const y of[.15,.45,.75])torus(sf,G,.021,.006,0,y,0).rotation.x=Math.PI/2;
-      const cr=torus(sf,G,.1,.013,0,1.0,0,Math.PI*1.45);cr.rotation.z=-Math.PI*.22;const tip=cone(sf,G,.014,.09,0,1.13,0,6);const cy=mesh(geo('oct',()=>new TH.OctahedronGeometry(.07,0)),M(0xc8a0ff,{emissive:0x8050f0,emissiveIntensity:1,roughness:.08}),sf,0,.98,0);cy.scale.set(.55,1.05,.55)}}
-  TINT=null;if(shk){const sd=piv(H.elL,.07,-.15,.0);sd.rotation.y=Math.PI/2;H.shield=sd;
+    tube(sf,star?M(0xe8e0d0,{roughness:.4}):TM(0x7a5030,'leather'),.016,.02,1.08,0,.16,0,10);for(let k=0;k<3;k++){const cl=torus(sf,MET(star?0xe0c060:0xb8a070),.06,.008,0,.69,0,Math.PI*.8);cl.rotation.y=k*2.1;cl.rotation.x=Math.PI/2}
+    H.orb=ell(sf,M(c,{emissive:c,emissiveIntensity:1.1,roughness:.15}),.055,.055,.055,0,.71,0);
+    if(VI2){const G=MET(0xf0c860,{roughness:.25});tube(sf,M(0x2a1e34,{roughness:.35}),.0165,.0205,1.04,0,.15,0,10);for(const y of[-.22,.1,.5])torus(sf,G,.021,.006,0,y,0).rotation.x=Math.PI/2;
+      const cr=torus(sf,G,.1,.013,0,.73,0,Math.PI*1.45);cr.rotation.z=-Math.PI*.22;const tip=cone(sf,G,.014,.09,0,.86,0,6);const cy=mesh(geo('oct',()=>new TH.OctahedronGeometry(.07,0)),M(0xc8a0ff,{emissive:0x8050f0,emissiveIntensity:1,roughness:.08}),sf,0,.71,0);cy.scale.set(.55,1.05,.55)}}
+  TINT=null;if(shk&&OFF[shk])offhand(H,shk);else if(shk){const sd=piv(H.elL,.07,-.15,.0);sd.rotation.y=Math.PI/2;H.shield=sd;
     if(shk=='sh_wood'){const s1=tube(sd,TM(0xa0703f,'leather'),.23,.23,.04,0,0,0,24);s1.rotation.x=Math.PI/2;torus(sd,MET(0x9aa4ae),.23,.016,0,0,0);ell(sd,MET(0xb4bec8),.05,.05,.03,0,0,.025);
       if(CO&&cls=='knight'){const f=tube(sd,M(0xffffff,{roughness:.6,map:TABTX(0x1f45b4,0xf0c860,'knight')}),.205,.205,.006,0,0,.021,24);f.rotation.x=Math.PI/2;torus(sd,MET(0xf0c860,{roughness:.3}),.205,.007,0,0,.024)}
       else if(CO){const st=mesh(geo('star4',()=>{const sh=new TH.Shape();for(let q=0;q<8;q++){const a=q*Math.PI/4,r=q%2?.035:.11;q?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(r,0)}return new TH.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1})}),MET(0xd8b050,{roughness:.3}),sd,0,0,.022);st.rotation.z=Math.PI/4}}
@@ -1452,7 +1572,8 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
     const hd=mesh(geo('hood2',()=>new TH.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.55)),cm,H.torso,0,.5,-.115);hd.scale.set(.12,.12,.085);hd.rotation.x=-2.1;ell(H.torso,MET(0xc8a050),.022,.022,.012,0,.49,fem?.1:.115)}
   if(false&&cls=='elf'){TINT=null;const cm=SMAT({color:HERO?0x3c6a34:0x2a4a9a,roughness:.7,map:TX.cloth,side:TH.DoubleSide});const cp=tube(H.torso,cm,.1,fem?.2:.235,.15,0,.475,-.004,28,true);cp.scale.z=.78;
     const tr=torus(H.torso,MET(0xf0c860),fem?.2:.235,.008,0,.402,-.004);tr.rotation.x=Math.PI/2;tr.scale.y=.78;torus(H.torso,MET(0xf0c860),.1,.007,0,.55,0).rotation.x=Math.PI/2}
-  /* hands that hold something close into a grip */for(const hd of[H.handR,H.handL])for(const o of hd.children)if(o.userData.hand){const s=o.userData.hand,grip=(s<0&&(H.kind=='sword'||H.kind=='staff'))||(s>0&&H.kind=='bow');o.geometry=HA.hand(s,grip?.9:.12,fem)}
+  /* hands that hold something close into a grip */for(const hd of[H.handR,H.handL])for(const o of hd.children)if(o.userData.hand){const s=o.userData.hand,grip=(s<0&&(H.kind=='sword'||H.kind=='staff'))||(s>0&&(H.kind=='bow'||H.st2||H.off=='book'));o.geometry=HA.hand(s,grip?.9:H.off=='orb'&&s>0?.3:.12,fem)}
+  if(H.st2)H.palmL=piv(H.handL,0,-.075,.012);
   HA.gear(H,look,fem,cls,ak,O0(e.a)||'',bk,HERO);
   H.root.scale.setScalar(1.02);H.head.scale.multiplyScalar(.93);if(!fem&&!H.slim)for(const k of['shL','shR'])H[k]&&H[k].scale.set(1.1,1,1.1);
   H.root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
@@ -1460,7 +1581,7 @@ function build(look){const e=look.eq||{},fem=look.g=='f',cls=look.cls||'squire',
 
 /* ---------- poses (ported from the 3D version, tuned for the new rig) ---------- */
 const lerp=(a,b,t)=>a+(b-a)*t;
-function reset(H){for(const k of['shL','shR','elL','elR','handL','handR','thL','thR','knL','knR','ftL','ftR','torso','body','hips','head','hairB','cape'])if(H[k])H[k].rotation.set(0,0,0);H.body.position.set(0,0,0);if(H.orb)H.orb.scale.setScalar(.055);if(H.bowStr)H.bowStr.position.z=H.strZ}
+function reset(H){for(const k of['shL','shR','elL','elR','handL','handR','thL','thR','knL','knR','ftL','ftR','torso','body','hips','head','hairB','cape'])if(H[k])H[k].rotation.set(0,0,0);H.body.position.set(0,0,0);if(H.orb)H.orb.scale.setScalar(H.orbS||.055);if(H.bowStr)H.bowStr.position.z=H.strZ}
 function walk(H,ph,mv){const s=Math.sin(ph),c=Math.cos(ph),ac=Math.abs(c);
   /* b320 walk: a grounded, weighty stride. The body sinks as the heel lands and rises over the passing leg, the chest leans into the step and counter-turns against the hips,
      the head stays steady on the line of travel, the stance knee gives a little on landing and the swinging foot lifts its toe for the heel strike */
@@ -1673,7 +1794,7 @@ const MO=(()=>{
     else if(anim=='sD'){V=run(H,CHOP,u,!!H.sword);if(H.shield){/* shield bearers chop one-handed and drive the shield forward */H.shL.rotation.x=lerp(-.5,-1.1,Math.sin(u*Math.PI));H.shL.rotation.z=.25;H.elL.rotation.x=-1.0;H.handL.rotation.x=0}}
     else if(anim=='shot'||anim in CASTS){V=run(H,H.bow?BOW:H.staff?CASTS[anim]||CAST:PALM,u);if(H.bowStr)H.bowStr.position.z=H.strZ-.17*V.str}
     if(!V)return false;
-    if(H.staff)H.staffSw=V.sw;if(H.orb)H.orb.scale.setScalar(.055*(1+V.orb));
+    if(H.staff)H.staffSw=V.sw;if(H.orb)H.orb.scale.setScalar((H.orbS||.055)*(1+V.orb*(H.st2?.3:1)));
     return true}})();
 
 /* b341: melee frames sit on the key moments of the blow instead of evenly in time (see MO) */
@@ -1690,6 +1811,8 @@ function pose(H,anim,k){reset(H);H.shL.rotation.z=.1;H.shR.rotation.z=-.1;const 
     if(H.robe){H.thL.rotation.x*=.5;H.thR.rotation.x*=.5}}
   if(H.shield){H.shL.rotation.x=-.4;H.elL.rotation.x=-1.0}
   if(H.bow&&anim!='shot'){H.shL.rotation.x=-.35;H.elL.rotation.x=-.45}
+  /* b363 off-hand: the orb is held up in front on an open palm, the book carried at the hip */
+  if(H.off=='orb'){H.shL.rotation.x=-.3;H.elL.rotation.x=-1.25}else if(H.off=='book'){H.shL.rotation.x=-.12;H.elL.rotation.x=-.75}
   if(H.staff&&anim!='shot'){H.shR.rotation.x=-.25;H.elR.rotation.x=-.55}
   if(H.sword&&anim=='idle'){H.shR.rotation.x=-.25;H.elR.rotation.x=-.5}
   /* b320: when walking with a weapon, the weapon arm swings less and carries the blade or staff, the shield rides with the step */
@@ -1698,8 +1821,11 @@ function pose(H,anim,k){reset(H);H.shL.rotation.z=.1;H.shR.rotation.z=-.1;const 
   if(anim=='hit'){/* b318 flinch: the blow snaps the chest and head back and a little aside, shoulders hunch and the arms pull in to guard, knees give, weight rocks back on the heel; frame 2 is halfway back */const e=k?.45:1;H.torso.rotation.x=-.34*e;H.torso.rotation.y=.16*e;H.torso.rotation.z=.07*e;H.hips.rotation.y=-.06*e;H.head.rotation.x=-.32*e;H.head.rotation.z=-.12*e;H.head.rotation.y=-.1*e;H.shR.rotation.x+=.18*e;H.shR.rotation.z+=.22*e;H.elR.rotation.x-=.35*e;H.shL.rotation.x+=.12*e;H.shL.rotation.z-=.2*e;H.elL.rotation.x-=.3*e;H.knL.rotation.x+=.22*e;H.knR.rotation.x+=.3*e;H.thR.rotation.x+=.12*e;H.body.position.y=-.035*e;H.body.position.z=-.07*e;H.hairB.rotation.x=.3*e;if(H.cape)H.cape.rotation.x+=.18*e}
   if(anim=='die'){const e=Math.min(1,(k+1)/n);const f=e*e;H.body.rotation.x=-f*1.42;H.body.position.y=f*.06;H.knL.rotation.x=.4*f;H.knR.rotation.x=.7*f;H.shL.rotation.x=-1.2*f;H.shR.rotation.x=-1.6*f;H.head.rotation.x=-.3*f}
   if(H.cape){const mv=anim=='walk'?1:0;H.cape.rotation.x=.12+.32*mv+(anim[0]=='s'&&anim.length==2?(anim=='sD'?.2:.35):0)+Math.sin(k/n*Math.PI*2)*.04;if(anim=='die')H.cape.rotation.x=.05}
-  if(H.staff){H.staff.rotation.x=-(H.shR.rotation.x+H.elR.rotation.x)+(H.staffSw||0);H.staffSw=0}
-  if(H.bow)H.bow.rotation.x=-(H.shL.rotation.x+H.elL.rotation.x)}
+  /* b363 a two-hand staff stands out at the right side, its head clear of the face, the right arm a little out from the body */
+  if(H.st2&&(anim=='idle'||anim=='walk'||anim=='hit')){H.shR.rotation.z-=.32}
+  if(H.staff){H.staff.rotation.x=-(H.shR.rotation.x+H.elR.rotation.x)+(H.staffSw||0);H.staffSw=0;if(H.st2)H.staff.rotation.z=.14-H.shR.rotation.z*.6}
+  if(H.bow)H.bow.rotation.x=-(H.shL.rotation.x+H.elL.rotation.x);
+  if(H.st2&&anim!='die')gripL(H);bookFix(H)}
 
 
 /* ---------- monsters: baked the same way as the hero, all original designs built from parts ---------- */
@@ -2658,7 +2784,9 @@ window.HERO3D={F,ANIMS,TOON,
     const PVR=[];if(SC&&!E.mk){const keep=o=>{if(o)PVR.push([o,o.rotation.clone(),o.position.clone()])};[H.shR,H.elR,H.shL,H.elL,H.sword,H.shield,H.staff,H.bow].forEach(keep);
       H.shR.rotation.set(0,0,-.2);H.elR.rotation.set(-.12,0,.05);H.shL.rotation.set(0,0,.22);H.elL.rotation.set(-.1,0,-.05);
       if(H.sword){const two=H.wc=='two';if(two)H.shR.rotation.set(0,0,-.34);H.sword.rotation.set(Math.PI*.97,0,two?-.3:-.2)}
-      if(H.staff){H.shR.rotation.set(0,0,-.32);H.elR.rotation.set(-.7,0,0);H.staff.rotation.set(.7,0,.32);H.staff.position.y-=.12}
+      if(H.staff&&!H.st2){H.shR.rotation.set(0,0,-.32);H.elR.rotation.set(-.7,0,0);H.staff.rotation.set(.7,0,.32);H.staff.position.y-=.12}
+      if(H.st2){keep(H.handL);H.shR.rotation.set(-.2,0,-.12);H.elR.rotation.set(-.85,0,0);H.shR.rotation.set(-.3,0,-.42);H.elR.rotation.set(-.75,0,0);H.staff.rotation.set(1.05,0,.3);gripL(H)}
+      if(H.off=='orb'){H.shL.rotation.set(-.25,0,.2);H.elL.rotation.set(-1.25,0,0)}else if(H.off=='book'){keep(H.offG);H.shL.rotation.set(-.1,0,.25);H.elL.rotation.set(-.7,0,0);bookFix(H)}
       if(H.bow){H.shL.rotation.set(-.05,0,.5);H.elL.rotation.set(-.2,0,-.1);H.bow.rotation.set(0,Math.PI/2,-.25);H.bow.position.x+=.06}
       if(H.shield){H.shL.rotation.set(0,0,.3);H.elL.rotation.set(-.15,0,-.1);H.shield.rotation.set(0,.55,0);H.shield.position.set(.12,-.17,.1)}}
     const oz=cam.zoom;cam.zoom=zoom;cam.position.y+=dy;cam.updateProjectionMatrix();const ss=Math.min(2048,Math.round(sz*1.5));R.setSize(ss,ss,false);
@@ -7787,8 +7915,8 @@ const ITEMS={
   w_claymore:{slot:'w',hands:2,kind:'sword',name:'기사단 대검',dmg:[1,20],price:450,desc:'금빛 가드의 긴 양손 대검'},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[2,6],price:60,desc:'숲그림자 전용 · 단단한 물푸레나무 활'},
   bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,9],price:320,desc:'숲그림자 전용 · 은실 시위를 건 긴 활'},
-  st_oak:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 푸른 수정이 박힌 지팡이'},
-  st_star:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 별빛 보석을 감싼 지팡이'},
+  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
+  st_star:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 한손 지팡이 · 별빛 보석을 감싼 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   sh_wood:{slot:'sh',name:'나무 방패',def:2,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
   sh_kite:{slot:'sh',name:'철 카이트 방패',def:4,price:180,desc:'문장이 그려진 긴 철 방패'},
   h_leather:{slot:'h',name:'가죽 모자',def:1,price:35,desc:'바느질한 가죽 모자'},
@@ -7851,8 +7979,22 @@ const ITEMS={
   w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용린 대검',dmg:[1,24],price:2500,desc:'여명기사 전용 · +6 강화부터 공격 시 확률로 하늘에서 벼락이 떨어져요 · 붉은 용비늘 손잡이의 양손 대검'},
   bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'질풍 장궁',dmg:[3,12],price:1100,desc:'숲그림자 전용 · 바람을 머금은 금장식 푸른빛 장궁'},
   bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'월광 신궁',dmg:[4,17],price:2500,desc:'숲그림자 전용 · 금빛 시위를 건 푸른빛 신궁 · +6 강화부터 활을 쏠 때 확률로 맞은 적 주위에 금빛 바람이 3초 동안 휘몰아쳐요'},
-  st_aurora:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[1,6],sp:3,price:1150,desc:'별술사 전용 · 오로라 수정을 박은 지팡이'},
-  st_astral:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[1,8],sp:4,price:2600,desc:'별술사 전용 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
+  st_aurora:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'극광 지팡이',dmg:[1,6],sp:3,price:1150,desc:'별술사 전용 · 한손 지팡이 · 오로라 수정을 박은 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
+  st_astral:{slot:'w',hands:1,kind:'staff',cls:'mage',name:'성운 지팡이',dmg:[1,8],sp:4,price:2600,desc:'별술사 전용 · 한손 지팡이 · 성운을 가둔 보주 지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요'},
+  /* b363 two-hand staves (별술사): longer and heavier, held in both hands, no off-hand; more damage and spell power than the one-hand staff of the same tier */
+  st_elder:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'고목 대지팡이',dmg:[2,7],sp:3,price:180,desc:'별술사 전용 · 양손 지팡이 · 천 년 묵은 고목을 통째로 깎아, 뒤엉킨 뿌리 속에 푸른 수정을 가둔 큰 지팡이 · 방패·보조구를 함께 들 수 없어요'},
+  st_constel:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'별무리 대지팡이',dmg:[2,9],sp:4,price:780,desc:'별술사 전용 · 양손 지팡이 · 은빛 자루 끝 금빛 초승달이 별 보석을 품고, 작은 별들이 그 둘레를 돌아요 · 방패·보조구를 함께 들 수 없어요'},
+  st_polar:{slot:'w',hands:2,kind:'staff',cls:'mage',name:'극광 대지팡이',dmg:[3,11],sp:6,price:2300,desc:'별술사 전용 · 양손 지팡이 · 세 갈래 얼음 수정 날개가 오로라 보주를 감싼 큰 지팡이 · 방패·보조구를 함께 들 수 없어요'},
+  st_nebula:{slot:'w',hands:2,kind:'staff',cls:'mage',top:1,name:'성운 대지팡이',dmg:[3,14],sp:7,desc:'별술사 전용 · 양손 지팡이 · 금빛 두 고리가 엇갈려 도는 속에 성운이 소용돌이치는 최상급 대지팡이 · +6 강화부터 공격 시 확률로 화염이 터져요 · 방패·보조구를 함께 들 수 없어요'},
+  /* b363 별술사 off-hand (방패 칸): crystal orbs lean to MP and spell power, spell books to AC and HP */
+  of_orb1:{slot:'sh',kind:'orb',cls:'mage',name:'맑은 수정구',def:1,mp:10,price:90,desc:'별술사 전용 · 보조구 · 왼손 위에 떠서 천천히 도는 맑은 수정 구슬'},
+  of_book1:{slot:'sh',kind:'book',cls:'mage',name:'견습 마법서',def:2,hp:15,price:90,desc:'별술사 전용 · 보조구 · 가죽 장정에 놋쇠 모서리를 댄 첫 주문서'},
+  of_orb2:{slot:'sh',kind:'orb',cls:'mage',name:'별빛 수정구',def:1,mp:20,sp:1,mpr:5,price:520,desc:'별술사 전용 · 보조구 · 금빛 받침 위에 별빛이 맴도는 수정구'},
+  of_book2:{slot:'sh',kind:'book',cls:'mage',name:'별자리 마법서',def:3,hp:30,mpr:5,price:520,desc:'별술사 전용 · 보조구 · 남빛 표지에 금실 별자리를 수놓은 주문서'},
+  of_orb3:{slot:'sh',kind:'orb',cls:'mage',name:'극광 수정구',def:2,mp:35,sp:2,mpr:10,price:1400,desc:'별술사 전용 · 보조구 · 은빛 고리 둘이 감싼 오로라빛 수정구'},
+  of_book3:{slot:'sh',kind:'book',cls:'mage',name:'극광 마법서',def:4,hp:50,sp:1,mpr:8,price:1400,desc:'별술사 전용 · 보조구 · 얼음빛 수정 표지에 은 자물쇠를 채운 주문서'},
+  of_orb4:{slot:'sh',kind:'orb',cls:'mage',top:1,name:'성운 수정구',def:2,mp:50,sp:3,mpr:15,desc:'별술사 전용 · 보조구 · 금빛 별 고리 셋이 엇갈려 도는 속에 성운이 소용돌이치는 최상급 수정구'},
+  of_book4:{slot:'sh',kind:'book',cls:'mage',top:1,name:'성운 마법서',def:5,hp:70,sp:2,mpr:12,desc:'별술사 전용 · 보조구 · 밤하늘빛 표지에 금빛 별무늬와 보라 성운 보석을 박고, 책장이 스스로 빛나는 최상급 주문서'},
   /* pauldrons (견갑): one of three kinds per class; from +3 every enhancement step adds atk +1, hp +20 or mp +20 */
   u_k_atk:{slot:'u',cls:'knight',ub:'atk',name:'사자갈기 견갑',def:2,atk:1,price:900,desc:'여명기사 전용 · 붉은 강철 판금에 금빛 사자갈기 장식 · +3 강화부터 강화마다 공격력 +1'},
   u_k_hp:{slot:'u',cls:'knight',ub:'hp',name:'성벽 견갑',def:3,hp:20,price:900,desc:'여명기사 전용 · 녹옥을 박은 두툼한 3겹 판금 · +3 강화부터 강화마다 체력 +20'},
@@ -7967,7 +8109,7 @@ const MT={
   salam:{name:'화염 도롱뇽',lv:23,hp:225,atk:106,def:16,xp:0,gold:[60,110],spd:1.7,aggro:5.5,cd:1.5,pot:.55,resp:24,h:44},
   fspirit:{name:'불꽃 정령',lv:25,hp:215,atk:118,def:12,xp:0,gold:[70,125],spd:1.5,aggro:5.5,cd:2.0,pot:.6,resp:24,h:38,ranged:5.5,bolt:true,fire:true},
   ogolem:{name:'흑요석 골렘',lv:27,hp:340,atk:126,def:24,xp:0,gold:[82,145],spd:1.15,aggro:5,cd:1.9,pot:.6,resp:28,h:72},
-  flord:{name:'화산의 군주',lv:30,hp:1900,atk:165,def:30,xp:0,gold:[500,850],spd:1.3,aggro:5.5,cd:1.8,pot:1,resp:270,h:114,boss:true,loot:[['c_phoenix',0.01],['a_plate',0.05],['a_sylph',0.05],['a_robe',0.05],['w_claymore',0.05],['r_spring',0.03],['n_pulse',0.03],['e_fury',0.03],['wsafe',0.3],['asafe',0.3],['jsafe',0.25],['benh',0.1],['baenh',0.1],['bjenh',0.08],['w_dragon',0.005],['bw_moon',0.005],['st_astral',0.005],['a_dragon',.005],['a_moon',.005],['a_astral',.005]]},
+  flord:{name:'화산의 군주',lv:30,hp:1900,atk:165,def:30,xp:0,gold:[500,850],spd:1.3,aggro:5.5,cd:1.8,pot:1,resp:270,h:114,boss:true,loot:[['c_phoenix',0.01],['a_plate',0.05],['a_sylph',0.05],['a_robe',0.05],['w_claymore',0.05],['r_spring',0.03],['n_pulse',0.03],['e_fury',0.03],['wsafe',0.3],['asafe',0.3],['jsafe',0.25],['benh',0.1],['baenh',0.1],['bjenh',0.08],['w_dragon',0.005],['bw_moon',0.005],['st_astral',0.005],['st_nebula',0.004],['of_orb4',0.004],['of_book4',0.004],['a_dragon',.005],['a_moon',.005],['a_astral',.005]]},
   dknight:{name:'어둠의 전사',lv:20,hp:250,atk:92,def:15,xp:800,gold:[60,120],spd:1.7,aggro:5,cd:1.5,pot:.6,resp:30,h:44}
 };
 /* monster HP: base x1.8, doubled on request, then halved again on request (x1.8 total; relative balance between tiers kept) */
@@ -8029,7 +8171,7 @@ const ICEM=[['dwolf','fwolf',{name:'서리 늑대',lv:40,hp:736,atk:186,def:30,g
   ['gtroll','itroll',{name:'서리 트롤',lv:46,hp:960,atk:236,def:40,gold:[225,365],spd:1.4,aggro:5,cd:1.8,pot:.6,resp:28,h:70}],
   ['gargo','igargo',{name:'얼음 가고일',lv:49,hp:946,atk:240,def:52,gold:[245,390],spd:1.7,aggro:6,cd:1.5,pot:.6,resp:26,h:50}],
   ['banshee','iqueen',{name:'서리 여왕',lv:55,hp:4840,atk:300,def:56,gold:[1500,2400],spd:1.4,aggro:6,cd:1.7,pot:1,resp:270,h:96,ranged:5.5,bolt:true,boss:true,
-    loot:[['c_dusk',0.05],['a_plate',0.05],['a_sylph',0.05],['a_robe',0.05],['w_claymore',0.05],['r_spring',0.03],['n_pulse',0.03],['e_fury',0.03],['wsafe',0.3],['asafe',0.3],['jsafe',0.25],['benh',0.1],['baenh',0.1],['bjenh',0.08],['w_dragon',0.005],['bw_moon',0.005],['st_astral',0.005],['a_dragon',.005],['a_moon',.005],['a_astral',.005]]}]];
+    loot:[['c_dusk',0.05],['a_plate',0.05],['a_sylph',0.05],['a_robe',0.05],['w_claymore',0.05],['r_spring',0.03],['n_pulse',0.03],['e_fury',0.03],['wsafe',0.3],['asafe',0.3],['jsafe',0.25],['benh',0.1],['baenh',0.1],['bjenh',0.08],['w_dragon',0.005],['bw_moon',0.005],['st_astral',0.005],['st_nebula',0.004],['of_orb4',0.004],['of_book4',0.004],['a_dragon',.005],['a_moon',.005],['a_astral',.005]]}]];
 for(const[k,k2,o]of ICEM){MT[k2]=Object.assign({},MT[k],{xp:0,frost:1},o);if(!o.ranged){delete MT[k2].ranged;delete MT[k2].bolt}if(window.MOB_ALIAS2D)MOB_ALIAS2D[k2]=MOB_ALIAS2D[k]||k}
 /* 서리 던전 monsters (b315). 1층 Lv47~50, 2층 Lv51~54, 3층 Lv55~58; 서리 여왕 now waits at the bottom (Lv60) */
 {const FD=(o)=>Object.assign({xp:0,frost:1,pot:.6,resp:26,aggro:5.5,cd:1.4},o);
@@ -8612,7 +8754,7 @@ function drinkMp(){
 }
 /* spells roll their own dice (classic values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
    plus spell power: a quarter of the level, the staff's SP and gear attack */
-const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+gearSum('atk')+(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?3:0)+(window.J2?J2.sp():0);
+const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+((IT(INV.eq.sh)||{}).sp||0)+gearSum('atk')+(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?3:0)+(window.J2?J2.sp():0);
 /* b318 to-hit: every blow and every knight/elf skill can miss against high level or heavy armour; a mage's spells always land: equal level and ordinary armour hit about 9 times in 10 */
 function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,lv-P.lv);return Math.max(.45,Math.min(.97,.95-.03*up-.006*Math.max(0,df-P.lv*.6)+.01*enhK(INV.eq.w)+(P.cls=='elf'&&wKind()=='bow'?.04:0)))}
 function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.85,df/(df+lv+6)*1.4);m.aggro=true;if(m.st!='return')m.st='chase';
@@ -8633,7 +8775,7 @@ function hit(m,mult,sp){if(P.voy)return;if(!los(P.x,P.y,m.x,m.y)){blockedMsg();r
    Gale: the same bonus on the target, half of it on every monster around it, and it blows them back. */
 const BOLTS=[],GUSTS=[],FIRES=[];let procLock=false;
 /* only each class's top weapon carries an element, from +6: knight's 용린 대검 calls lightning down from the sky, elf's 월광 신궁 a gale, mage's 성운 지팡이 a fire burst */
-const PROCW={w_dragon:'bolt',bw_moon:'wind',st_astral:'fire'},procKind=()=>{const w=INV.eq.w;return w?PROCW[String(w).split('+')[0]]||null:null};const procChance=e=>e<6?0:Math.min(.2,.08+(e-6)*.015);
+const PROCW={w_dragon:'bolt',bw_moon:'wind',st_astral:'fire',st_nebula:'fire'},procKind=()=>{const w=INV.eq.w;return w?PROCW[String(w).split('+')[0]]||null:null};const procChance=e=>e<6?0:Math.min(.2,.08+(e-6)*.015);
 function weaponProc(m,dmg){const e=enhK(INV.eq.w),pk=procKind();if(!pk||procLock||R()>=procChance(e))return;procLock=true;const wind=pk=='wind',bonus=Math.max(1,Math.round(dmg*(.5+(e-6)*.08)));
   const dmgT=(t,d,tag,col)=>{t.hp-=d;t.fl=.12;t.aggro=true;t.st='chase';if(t.hp<=0&&t!==m&&!t.dead)kill(t)};
   if(pk=='bolt'){const tg=[m,...mobs.filter(x=>x!==m&&!x.dead&&!calm(x)&&dist(x,m)<3).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,2)];
@@ -8690,7 +8832,7 @@ const OPTDROP=(()=>{const isOpt=k=>{const it=ITEMS[k];if(!it)return false;
     return !!(it.hpr||it.mpr||it.pb||it.ub||(typeof PROCW!='undefined'&&PROCW[k])||(/^[rne]$/.test(it.slot)&&it.set)||(it.slot=='c'&&(it.hp||it.mp||it.atk)))};
   const ks=Object.keys(ITEMS).filter(isOpt),
     A=ks.filter(k=>/^[rne]$/.test(ITEMS[k].slot)||k=='c_ember'),                       /* 장신구 세트, 잿불 망토 */
-    C=ks.filter(k=>['dragon','moon','astral'].includes(ITEMS[k].set)||PROCW[k]||k=='c_dusk'), /* 최상급 세트, 발동 무기, 황혼 망토 */
+    C=ks.filter(k=>['dragon','moon','astral'].includes(ITEMS[k].set)||PROCW[k]||ITEMS[k].top||k=='c_dusk'), /* 최상급 세트, 발동 무기, 황혼 망토 */
     B=ks.filter(k=>!A.includes(k)&&!C.includes(k)&&k!='c_phoenix');                     /* 2단계 세트, 견갑, 활력·비전 바지 */
   const OPT=new Set(ks),bossT=lv=>lv<20?A.map(k=>[k,.03]):lv<35?[...A.map(k=>[k,.025]),...B.map(k=>[k,k[0]=='a'?.008:.012])]
     :[...A.map(k=>[k,.02]),...B.map(k=>[k,k[0]=='a'?.01:.015]),...C.map(k=>[k,PROCW[k]?.003:k[0]=='a'?.004:.006])];
@@ -9767,12 +9909,91 @@ const GI2C={h_guard:'#3e6cc4',g_guard:'#3e6cc4',b_guard:'#3e6cc4',a_plate:'#3e62
   GI2G={guard:'#6aa0ff',valor:'#8ac0ff',dragon:'#ff6a3a',sylv:'#7aff9a',gale:'#ffe070',moon:'#fff4b0',star:'#c8a0ff',aurora:'#80fff0',astral:'#e0a8ff'},GI2T={valor:1,gale:1,aurora:1,dragon:2,moon:2,astral:2};
 const icon2=(b,it)=>{const st=GI2S[b];if(!st)return null;const tier=it.ub||it.pb?2:(GI2T[it.set]||(b=='p_leather'||b=='s_silk'?1:0)),col=GI2C[b]||COLOR[b]||'#9aa4ae',gm=it.ub||it.pb?{atk:'#ff5a4a',hp:'#5af09a',mp:'#6ab8ff'}[it.ub||it.pb]:GI2G[it.set]||'#ff6a5a',id='j'+(++SVN);
   let t=(GI2D+GI2[st]).replace(/\[\[(\d):([\s\S]*?)\]\]/g,(_,n,x)=>tier>=+n?x:'');t=t.replaceAll('GID',id).replaceAll('CLL',shadeC(col,.5)).replaceAll('CLD',shadeC(col,-.5)).replaceAll('CL',col).replaceAll('GM',gm);return `<svg viewBox="0 0 64 64">${t}</svg>`};
-const icon=k=>{const it=IT(k),e=enhK(k);{const s2=icon2(baseK(k),it);if(s2)return s2+(e?`<i class="en">+${e}</i>`:'')}const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return svgFill(SV[key]||'',COLOR[baseK(k)]||'#9aa4ae')+(e?`<i class="en">+${e}</i>`:'')};
+/* b363 64px icons for the two-hand staves and the 별술사 off-hand orbs and books (our own drawings) */
+const ICN3=(()=>{
+  const D='<defs><linearGradient id="gGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#e2b444"/><stop offset="1" stop-color="#7a5212"/></linearGradient>'+
+    '<linearGradient id="sGID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c4ced8"/><stop offset="1" stop-color="#5e6a78"/></linearGradient>'+
+    '<radialGradient id="shGID" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>';
+  const glow=(id,c)=>`<radialGradient id="${id}GID" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".45" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+  const orbG=(id,a,b,c)=>`<radialGradient id="${id}GID" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="${a}"/><stop offset=".68" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  const star=(x,y,r,f,o='#1a120a',sw=.6)=>`<path d="M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r} ${y}L${x+r*.28} ${y+r*.28}L${x} ${y+r}L${x-r*.28} ${y+r*.28}L${x-r} ${y}L${x-r*.28} ${y-r*.28}Z" fill="${f}" stroke="${o}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  const spark=(x,y,r)=>star(x,y,r,'#fff','none',0);
+  /* a long diagonal shaft from the lower left corner to the head at the upper right */
+  const shaft=(c1,c2,w)=>`<path d="M6 60L44 20" stroke="#140c06" stroke-width="${w+2.4}" stroke-linecap="round"/><path d="M6 60L44 20" stroke="url(#wGID)" stroke-width="${w}" stroke-linecap="round"/><linearGradient id="wGID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+  const band=(t,col)=>{const x=6+38*t,y=60-40*t;return `<path d="M${x-3.2} ${y-3}L${x+3} ${y+3.2}" stroke="#140c06" stroke-width="3.6" stroke-linecap="round"/><path d="M${x-3} ${y-2.8}L${x+2.8} ${y+3}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`};
+  const shadow='<ellipse cx="32" cy="59" rx="20" ry="3.4" fill="url(#shGID)"/>';
+  const I={};
+  I.st_elder=D+glow('h','#6af0c8')+'<linearGradient id="cGID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fff6"/><stop offset=".5" stop-color="#6ae8c0"/><stop offset="1" stop-color="#147a5a"/></linearGradient></defs>'+
+    `<circle cx="47" cy="15" r="14" fill="url(#hGID)"/>`+shaft('#9a6a3e','#4a2c14',5.2)+
+    `<path d="M10 56c3-1 4 1 6-1M18 48c2 0 3 2 5 0M27 38c2 0 3 2 5 0" stroke="#2a1808" stroke-width="1.2" fill="none"/>`+
+    `<path d="M8 58C12 52 13 55 17 50S22 45 25 42 31 38 33 33 38 30 41 26" stroke="#5a9a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`+
+    `<ellipse cx="17" cy="49" rx="3.4" ry="1.6" transform="rotate(-40 17 49)" fill="#7ac850" stroke="#1e3a10" stroke-width=".6"/><ellipse cx="31" cy="36" rx="3.4" ry="1.6" transform="rotate(30 31 36)" fill="#6ab840" stroke="#1e3a10" stroke-width=".6"/>`+
+    band(.18,'#6a4220')+band(.42,'#6a4220')+
+    `<path d="M42 22C36 18 37 9 43 5M44 22C44 14 49 9 55 8M46 23C52 23 57 19 58 13M41 21C38 15 40 6 47 3" stroke="#140c06" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M42 22C36 18 37 9 43 5M44 22C44 14 49 9 55 8M46 23C52 23 57 19 58 13M41 21C38 15 40 6 47 3" stroke="#8a5a30" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+
+    `<path d="M47 4L53 13 47 25 41 13Z" fill="url(#cGID)" stroke="#0e3a2a" stroke-width=".9" stroke-linejoin="round"/><path d="M47 4L47 25M41 13L53 13" stroke="#ffffff" stroke-opacity=".55" stroke-width=".7"/>`+
+    `<ellipse cx="38" cy="8" rx="3" ry="1.4" transform="rotate(-50 38 8)" fill="#7ac850" stroke="#1e3a10" stroke-width=".6"/><ellipse cx="57" cy="18" rx="3" ry="1.4" transform="rotate(40 57 18)" fill="#6ab840" stroke="#1e3a10" stroke-width=".6"/>`+spark(45,9,2.4);
+  I.st_constel=D+glow('h','#ffd870')+'</defs>'+`<circle cx="46" cy="16" r="15" fill="url(#hGID)"/>`+shaft('#f4efe4','#a8a090',4.4)+
+    `<path d="M8 58L10 54 14 54 13 50 17 49 17 45 21 44 21 40 25 39 25 35 29 34 29 30 33 29 33 25 37 24" stroke="url(#gGID)" stroke-width="1.3" fill="none"/>`+band(.06,'#e8c050')+band(.55,'#e8c050')+band(.82,'#e8c050')+
+    `<path d="M39 24c-2 4-1 9 3 11" stroke="#2a4aa8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M42 35l-1.4 5 2.8 0z" fill="#3a5ac8" stroke="#10204a" stroke-width=".6"/>`+
+    `<path d="M33 9A14 14 0 0 0 59 15A11 11 0 0 1 36 10Z" fill="url(#gGID)" stroke="#3a2a0a" stroke-width="1" stroke-linejoin="round" transform="rotate(30 46 14)"/>`+
+    star(46,15,7.5,'#fff4c8','#6a4a10',.9)+`<circle cx="46" cy="15" r="2" fill="#fff"/>`+
+    `<ellipse cx="46" cy="15" rx="15" ry="5" fill="none" stroke="#fff0b0" stroke-width=".7" stroke-opacity=".8" transform="rotate(-20 46 15)"/>`+star(32,19,2.4,'#ffe88a','#6a4a10',.4)+star(60,10,2.4,'#ffe88a','#6a4a10',.4)+star(55,22,1.8,'#fff4c8','#6a4a10',.3)+star(38,6,1.8,'#fff4c8','#6a4a10',.3);
+  I.st_polar=D+glow('h','#60f0e8')+orbG('o','#c8fff4','#40d8c8','#0e5a6a')+'<linearGradient id="iGID" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a8ecff"/><stop offset="1" stop-color="#3a9ad8"/></linearGradient></defs>'+
+    `<circle cx="46" cy="16" r="15" fill="url(#hGID)"/>`+shaft('#5a8ad8','#16306a',4.4)+band(.08,'#dfe8f0')+band(.3,'#dfe8f0')+band(.55,'#dfe8f0')+band(.8,'#dfe8f0')+
+    `<path d="M4 62L8 55 10 59Z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".6"/>`+
+    `<path d="M44 20C38 16 33 9 34 2C38 8 42 12 46 15Z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".8" stroke-linejoin="round"/>`+
+    `<path d="M48 22C55 22 61 18 63 11C57 15 52 16 48 16Z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".8" stroke-linejoin="round"/>`+
+    `<path d="M47 12C47 7 50 3 55 1C54 6 52 9 50 13Z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".8" stroke-linejoin="round"/>`+
+    `<circle cx="46.5" cy="17" r="6.4" fill="url(#oGID)" stroke="#0e3a4a" stroke-width=".9"/><ellipse cx="46.5" cy="17" rx="7" ry="2" fill="#9a70ff" fill-opacity=".55" transform="rotate(-25 46.5 17)"/>`+
+    `<ellipse cx="46.5" cy="17" rx="10" ry="3.6" fill="none" stroke="url(#sGID)" stroke-width="1.4" transform="rotate(30 46.5 17)"/>`+spark(44.5,14.5,2.2)+spark(58,24,1.6);
+  I.st_nebula=D+glow('h','#c070ff')+orbG('o','#ffc8f4','#9a50f0','#2a0a5a')+'</defs>'+`<circle cx="46" cy="16" r="16" fill="url(#hGID)"/>`+shaft('#4a2a6a','#1a0a2a',4.8)+
+    `<path d="M8 58C11 55 12 57 15 53S19 49 22 47 26 43 29 41 33 36 36 34 40 30 42 27" stroke="url(#gGID)" stroke-width="1.2" fill="none"/><path d="M8 56C11 58 13 54 15 55S19 51 22 51 26 46 29 46 33 40 36 39 40 33 42 31" stroke="url(#gGID)" stroke-width="1.2" fill="none"/>`+
+    band(.06,'#e8c050')+band(.5,'#e8c050')+band(.83,'#e8c050')+`<path d="M24 41l2-2.6 2.2 2.4-2 2.6z" fill="#c070ff" stroke="#2a0a4a" stroke-width=".6"/>`+
+    `<path d="M41 24L34 22 39 21ZM41 24L40 31 38 26ZM44 21L44 12 46 18ZM47 24L55 26 50 27Z" fill="url(#gGID)" stroke="#3a2a0a" stroke-width=".6" stroke-linejoin="round"/>`+
+    `<circle cx="47" cy="15" r="7" fill="url(#oGID)" stroke="#1a0a2a" stroke-width=".9"/><path d="M42 15c2-3 6-3 8 0s5 2 6-1" stroke="#ffb0f0" stroke-width="1.1" fill="none" stroke-opacity=".8"/><circle cx="47" cy="15" r="2.4" fill="#fff" fill-opacity=".9"/>`+
+    `<ellipse cx="47" cy="15" rx="11" ry="4.2" fill="none" stroke="url(#gGID)" stroke-width="1.6" transform="rotate(-30 47 15)"/><ellipse cx="47" cy="15" rx="10" ry="3.6" fill="none" stroke="url(#gGID)" stroke-width="1.4" transform="rotate(55 47 15)"/>`+
+    star(47,3,3,'url(#gGID)','#3a2a0a',.6)+star(59,11,2.2,'#fff0b0','#6a4a10',.4)+star(36,20,2,'#fff0b0','#6a4a10',.4)+spark(44.6,12.6,2);
+  /* orbs on stands */
+  const stand=(col)=>`<path d="M22 56h20l-3-6H25z" fill="${col}" stroke="#140c06" stroke-width="1"/><path d="M26 50h12l-2-4H28z" fill="${col}" stroke="#140c06" stroke-width=".9"/>`;
+  I.of_orb1=D+glow('h','#a0d8ff')+orbG('o','#eaf8ff','#8ac4ee','#2a5a8a')+'<linearGradient id="bGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b880"/><stop offset="1" stop-color="#6a4a20"/></linearGradient></defs>'+shadow+
+    `<circle cx="32" cy="28" r="22" fill="url(#hGID)"/>`+stand('url(#bGID)')+`<path d="M24 47c-4-6-4-12-1-16M40 47c4-6 4-12 1-16M32 46v-8" stroke="#140c06" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M24 47c-4-6-4-12-1-16M40 47c4-6 4-12 1-16M32 46v-8" stroke="url(#bGID)" stroke-width="2" fill="none" stroke-linecap="round"/>`+
+    `<circle cx="32" cy="28" r="13" fill="url(#oGID)" stroke="#16304a" stroke-width="1.1"/><circle cx="32" cy="29" r="4.5" fill="#fff" fill-opacity=".45"/><ellipse cx="27" cy="22" rx="4" ry="2.4" fill="#fff" fill-opacity=".85" transform="rotate(-30 27 22)"/>`;
+  I.of_orb2=D+glow('h','#ffd878')+orbG('o','#fff8e0','#f2cc70','#8a5a10')+'</defs>'+shadow+`<circle cx="32" cy="28" r="23" fill="url(#hGID)"/>`+stand('url(#gGID)')+
+    `<path d="M23 48c-5-5-6-12-3-17M41 48c5-5 6-12 3-17M32 47v-6" stroke="#140c06" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M23 48c-5-5-6-12-3-17M41 48c5-5 6-12 3-17M32 47v-6" stroke="url(#gGID)" stroke-width="2.2" fill="none" stroke-linecap="round"/>`+
+    `<circle cx="32" cy="28" r="13" fill="url(#oGID)" stroke="#5a3a08" stroke-width="1.1"/>`+star(32,28,5.4,'#ffffff','none',0)+
+    `<ellipse cx="32" cy="28" rx="21" ry="6" fill="none" stroke="#fff0b0" stroke-width="1" transform="rotate(-18 32 28)"/>`+star(12,33,3,'#ffe88a','#6a4a10',.5)+star(52,22,3,'#ffe88a','#6a4a10',.5)+star(46,36,2,'#fff4c8','#6a4a10',.4)+`<ellipse cx="27" cy="22" rx="3.6" ry="2" fill="#fff" fill-opacity=".8" transform="rotate(-30 27 22)"/>`;
+  I.of_orb3=D+glow('h','#60f0e0')+orbG('o','#e0fff8','#50e0cc','#0e5060')+'<linearGradient id="iGID" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a8ecff"/><stop offset="1" stop-color="#3a9ad8"/></linearGradient></defs>'+shadow+
+    `<circle cx="32" cy="28" r="23" fill="url(#hGID)"/><path d="M22 56l4-12 3 12zM35 56l4-14 3 14zM28 56l4-9 3 9z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".8" stroke-linejoin="round"/>`+
+    `<circle cx="32" cy="28" r="13" fill="url(#oGID)" stroke="#0e3a4a" stroke-width="1.1"/><ellipse cx="32" cy="29" rx="13.5" ry="3.6" fill="#9a70ff" fill-opacity=".5" transform="rotate(-20 32 29)"/>`+
+    `<ellipse cx="32" cy="28" rx="19" ry="6.4" fill="none" stroke="url(#sGID)" stroke-width="2" transform="rotate(25 32 28)"/><ellipse cx="32" cy="28" rx="6.4" ry="18" fill="none" stroke="url(#sGID)" stroke-width="1.6" transform="rotate(25 32 28)"/>`+`<ellipse cx="27" cy="22" rx="3.6" ry="2" fill="#fff" fill-opacity=".85" transform="rotate(-30 27 22)"/>`+spark(48,12,2.2);
+  I.of_orb4=D+glow('h','#c070ff')+orbG('o','#ffd0f8','#9a50f0','#22084a')+'</defs>'+shadow+`<circle cx="32" cy="28" r="25" fill="url(#hGID)"/>`+stand('url(#gGID)')+
+    `<circle cx="32" cy="28" r="13.5" fill="url(#oGID)" stroke="#1a0a2a" stroke-width="1.1"/><path d="M22 29c3-5 9-6 12-1s8 4 10 0M24 34c4 2 9 1 12-3" stroke="#ffb0f0" stroke-width="1.4" fill="none" stroke-opacity=".75"/><circle cx="32" cy="28" r="3.4" fill="#fff" fill-opacity=".95"/>`+
+    `<ellipse cx="32" cy="28" rx="20" ry="6.6" fill="none" stroke="url(#gGID)" stroke-width="2" transform="rotate(-25 32 28)"/><ellipse cx="32" cy="28" rx="6.6" ry="20" fill="none" stroke="url(#gGID)" stroke-width="1.7" transform="rotate(-25 32 28)"/><ellipse cx="32" cy="28" rx="18" ry="5" fill="none" stroke="url(#gGID)" stroke-width="1.3" transform="rotate(40 32 28)"/>`+
+    star(32,6,3.4,'#fff0b0','#6a4a10',.5)+star(54,30,2.6,'#fff0b0','#6a4a10',.5)+star(10,26,2.6,'#fff0b0','#6a4a10',.5)+star(44,46,2,'#fff0b0','#6a4a10',.4)+spark(27,22,2.2);
+  /* closed books, three-quarter view: back cover, gilt page block, front cover with its own art, spine on the left */
+  const book=(cov,cov2,edge,art,extra='')=>`<linearGradient id="cvGID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${cov}"/><stop offset="1" stop-color="${cov2}"/></linearGradient></defs>`+shadow+
+    `<path d="M17 12L49 8 52 52 20 57Z" fill="${cov2}" stroke="#140c06" stroke-width="1.1" transform="translate(4 2)"/>`+
+    `<path d="M47 9L53 11 56 54 51 54Z" fill="#f4ead0" stroke="#140c06" stroke-width=".9"/><path d="M49 14L54 15M49.4 20L54.4 21M49.8 26L54.8 27M50.2 32L55 33M50.6 38L55.4 39M51 44L55.6 45" stroke="${edge}" stroke-width=".7"/>`+
+    `<path d="M14 11L47 7 51 51 18 56Z" fill="url(#cvGID)" stroke="#140c06" stroke-width="1.3" stroke-linejoin="round"/>`+
+    `<path d="M14 11L19 10.4 23 55.4 18 56Z" fill="#000" fill-opacity=".28"/><path d="M15.5 22.6l5-.6M16.4 33.6l5-.6M17.3 44.6l5-.6" stroke="${edge}" stroke-width="1.8"/>`+art+extra;
+  const corners=(c)=>`<path d="M41 7.7L47 7 47.6 13ZM45.4 45L51 51 45 51.7ZM19 10.4L24 9.8 19.4 15ZM22.6 50.5L23 55.4 27.6 54.9Z" fill="${c}" stroke="#140c06" stroke-width=".6"/>`;
+  I.of_book1=D+book('#9a5a2e','#5a2e12','#c89a50',`<circle cx="34" cy="31" r="7.4" fill="none" stroke="#d8aa60" stroke-width="1.6"/>`+star(34,31,4.6,'#e8c070','#5a3a10',.5)+corners('#c89a50')+`<path d="M47.5 26L53 26 53.4 33 48 33Z" fill="#c89a50" stroke="#140c06" stroke-width=".7"/>`);
+  I.of_book2=D+book('#2e4aa0','#121e50','#e8c050',`<path d="M26 18L32 22 39 19 42 28 36 34 30 43 38 46" stroke="#f0c860" stroke-width=".9" fill="none" stroke-opacity=".85"/>`+star(26,18,2.2,'#fff0b0','none',0)+star(32,22,1.6,'#fff0b0','none',0)+star(39,19,2,'#fff0b0','none',0)+star(42,28,2.6,'#fff0b0','none',0)+star(36,34,1.8,'#fff0b0','none',0)+star(30,43,2.2,'#fff0b0','none',0)+star(38,46,1.6,'#fff0b0','none',0)+
+    `<path d="M20 12.2L46 9M22.8 53.8L49.6 50" stroke="url(#gGID)" stroke-width="1.6"/>`+corners('url(#gGID)'));
+  I.of_book3=D+glow('h','#80f0ff')+'<linearGradient id="iGID" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a8ecff"/><stop offset="1" stop-color="#2a8ac8"/></linearGradient>'+book('#c8ecf8','#5a9ac0','#dfe8f0',
+    `<circle cx="34" cy="31" r="14" fill="url(#hGID)"/><circle cx="34" cy="31" r="8.4" fill="none" stroke="url(#sGID)" stroke-width="2"/><path d="M34 22L39 31 34 41 29 31Z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".9" stroke-linejoin="round"/><path d="M34 22V41M29 31H39" stroke="#fff" stroke-opacity=".6" stroke-width=".6"/>`+
+    `<path d="M34 14l1.4 3-1.4 3-1.4-3zM34 42l1.4 3-1.4 3-1.4-3zM22 31l3-1.2 3 1.2-3 1.2zM40 31l3-1.2 3 1.2-3 1.2z" fill="url(#iGID)" stroke="#0e3a5a" stroke-width=".5"/>`+corners('url(#sGID)')+`<path d="M47.5 26L53 26 53.4 34 48 34Z" fill="url(#sGID)" stroke="#140c06" stroke-width=".7"/><circle cx="50.6" cy="30" r="1.2" fill="#2a4a6a"/>`);
+  I.of_book4=D+glow('h','#c070ff')+orbG('o','#ffd0f8','#9a50f0','#22084a')+book('#3a1a66','#14062a','#e8c050',
+    `<circle cx="34" cy="31" r="15" fill="url(#hGID)"/><path d="M21 14.6L44.8 11.6 48 47.6 24 51.2Z" fill="none" stroke="url(#gGID)" stroke-width="1.8" stroke-linejoin="round"/>`+star(34,31,10,'url(#gGID)','#3a2a0a',.8)+`<circle cx="34" cy="31" r="4.6" fill="url(#oGID)" stroke="#1a0a2a" stroke-width=".8"/>`+
+    star(25,19,1.8,'#fff0b0','none',0)+star(43,18,1.8,'#fff0b0','none',0)+star(26,45,1.8,'#fff0b0','none',0)+star(44,43,1.8,'#fff0b0','none',0)+corners('url(#gGID)'),
+    `<path d="M47 9L53 11 56 54 51 54Z" fill="#f4d8ff" fill-opacity=".55"/><path d="M28 55.5c-1 3 1 5 0 8" stroke="#b02a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`+spark(31,28,1.6));
+  return I})();
+const icon=k=>{const it=IT(k),e=enhK(k);{const s3=ICN3[baseK(k)];if(s3)return `<svg viewBox="0 0 64 64">${s3.replaceAll('GID','q'+(++SVN))}</svg>`+(e?`<i class="en">+${e}</i>`:'')}{const s2=icon2(baseK(k),it);if(s2)return s2+(e?`<i class="en">+${e}</i>`:'')}const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return svgFill(SV[key]||'',COLOR[baseK(k)]||'#9aa4ae')+(e?`<i class="en">+${e}</i>`:'')};
 SV.anti='<path d="M13 4h6v3l-1 1v4c4 1.6 6.6 5 6.6 9.2 0 5-3.8 8.3-8.6 8.3S7.4 26.2 7.4 21.2c0-4.2 2.6-7.6 6.6-9.2V8l-1-1z" fill="#3a1a50" stroke="#160a20" stroke-width="1.2"/><path d="M9.6 20.4c0-2.6 1.6-5 4.4-6.2h4c2.8 1.2 4.4 3.6 4.4 6.2 0 3.8-2.8 6.6-6.4 6.6s-6.4-2.8-6.4-6.6z" fill="#a8e04a"/><path d="M12 19.4c1.4-1.6 4.6-1.6 6 0" stroke="#e8ffc0" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 22.5l4 3M18 22.5l-4 3" stroke="#3a5a10" stroke-width="1.6" stroke-linecap="round"/><rect x="12.6" y="2.4" width="6.8" height="2.6" rx="1" fill="#b07a40"/><circle cx="12.4" cy="18" r="1.1" fill="#fff" opacity=".8"/>';
 SV.boost='<defs><radialGradient id="lGID" cx="0.42" cy="0.35" r="0.85"><stop offset="0" stop-color="#fff3d0"/><stop offset="0.25" stop-color="#ff9a3a"/><stop offset="0.7" stop-color="#c8281a"/><stop offset="1" stop-color="#5a0c0a"/></radialGradient><linearGradient id="cGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset="1" stop-color="#8a1a14"/></linearGradient><clipPath id="kGID"><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z"/></clipPath></defs><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="#2a1a1e" fill-opacity=".85"/><g clip-path="url(#kGID)"><rect x="4" y="12.6" width="24" height="18" fill="url(#lGID)"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#ffb060"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#fff" fill-opacity=".35"/><path d="M16 12.6v16M7.2 16.8L24.8 16.8" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></g><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="none" stroke="#1a0a0a" stroke-width=".9"/><path d="M10 16.4l3-4" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><path d="M16 14.2l1.3 6.6-1.3 2.2-1.3-2.2z" fill="#fff4d8" stroke="#3a0c08" stroke-width=".5"/><path d="M15 21.6h2" stroke="#3a0c08" stroke-width=".9"/><path d="M14.6 19.2c-2.2-.6-4-2.4-4.6-4.6 1.6 1.2 3.2 1.6 4.4 1.6M17.4 19.2c2.2-.6 4-2.4 4.6-4.6-1.6 1.2-3.2 1.6-4.4 1.6" fill="#ffd27a" stroke="#3a0c08" stroke-width=".45"/><rect x="12.2" y="1.6" width="7.6" height="3.4" rx="1" fill="#8a5a30" stroke="#1a0a0a" stroke-width=".6"/><path d="M11.8 4.2h8.4l-1 1.8h-6.4z" fill="url(#cGID)" stroke="#1a0a0a" stroke-width=".5"/><path d="M19.6 5.2l2.2 2.6-1.6.4" fill="#c8281a" stroke="#1a0a0a" stroke-width=".4"/>';
 SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').join('#f39a86').split('#9a1c1c').join('#a4483e').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
 const cicon=k=>svgFill(SV[k]||'');
-const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':''].filter(Boolean).join(' · ');
+const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
 const CONS={hp0:{name:'최하급 체력 물약',price:8,desc:'체력을 10~15 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
   hp:{name:'하급 체력 물약',price:20,desc:'체력을 12~18 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 체력 물약',price:60,desc:'체력을 40~50 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
@@ -9875,7 +10096,7 @@ const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eq
 function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;EN.pick=null;cv.focus?.()}
 function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
-const SHOPCAT={skill:[],smith:[['w','무기 (검)'],['bow','숲그림자 활'],['staff','별술사 지팡이'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발'],['u','견갑'],['c','망토']],potion:[['cons','물약·주문서'],['s','티셔츠']],acc:[['r','반지'],['n','목걸이'],['e','귀걸이']]};
+const SHOPCAT={skill:[],smith:[['w','무기 (검)'],['bow','숲그림자 활'],['staff','별술사 한손 지팡이'],['staff2','별술사 양손 지팡이'],['oh','별술사 수정구·마법서'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발'],['u','견갑'],['c','망토']],potion:[['cons','물약·주문서'],['s','티셔츠']],acc:[['r','반지'],['n','목걸이'],['e','귀걸이']]};
 /* selling: 40% of the shop price (5 gold for starter gear), plus 25 gold per enhancement step */
 let shopTab='buy',sellArm=-1;
 const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};
@@ -9913,7 +10134,7 @@ function renderShop(kind){
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   let h='';for(const[cat,label]of SHOPCAT[kind]){h+=`<h4>${label}</h4>`;
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket')h+=row(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,`<button data-qc="${k}" ${P.gold<c.price?'class="poor"':''}>${c.price} 금화 · 수량 선택</button>`)}
-    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(cat=='bow'||cat=='staff'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword'))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
+    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
       h+=row(icon(k),it.name,stat(it),it.desc+(n?` · 보유 ${n}`:''),`<button data-qi="${k}" ${P.gold<it.price?'class="poor"':''}>${it.price} 금화 · 수량 선택</button>`)}}
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
@@ -10147,9 +10368,10 @@ function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='talk'){n.s
 function equipFromBag(i,force){const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(it.cls&&it.cls!=P.cls){toast(`${CLS[it.cls].t} 전용 장비예요${P.lv<CLS_LV?` (레벨 ${CLS_LV}에 전직)`:''}`);return}
   if(slot=='r')slot=force=='r1'||force=='r2'?force:!INV.eq.r1?'r1':!INV.eq.r2?'r2':'r1';
-  if(slot=='sh'&&INV.eq.w&&IT(INV.eq.w).hands==2){toast('양손 무기를 든 상태에서는 방패를 들 수 없어요');return}
+  if(slot=='sh'&&INV.eq.w&&IT(INV.eq.w).hands==2){toast(it.kind?'양손 지팡이를 든 상태에서는 수정구·마법서를 들 수 없어요':'양손 무기를 든 상태에서는 방패를 들 수 없어요');return}
+  if(slot=='sh'&&!it.kind&&P.cls=='mage'){toast('별술사는 방패 대신 수정구나 마법서를 들어요');return}
   INV.bag.splice(i,1);const prev=INV.eq[slot];INV.eq[slot]=k;if(prev)INV.bag.push(prev);
-  if(slot=='w'&&it.hands==2&&INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null;log('양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a')}
+  if(slot=='w'&&it.hands==2&&INV.eq.sh){const o=IT(INV.eq.sh);INV.bag.push(INV.eq.sh);INV.eq.sh=null;log(o&&o.kind?'양손 지팡이를 들어 보조구를 가방에 넣었습니다.':'양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a')}
   P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
 function unequip(slot){const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
@@ -10172,7 +10394,7 @@ const shortN=n=>n.replace(/^축복받은 (.*) 강화 주문서$/,'축복 $1').re
 var itTip=document.createElement('div');itTip.id='itTip';itTip.hidden=true;document.body.appendChild(itTip);
 /* the same item card for the equipment window: anchored to the tapped slot or swap entry */
 function gearTip(k,cell,acts){if(!k||!cell){itTip.hidden=true;return}const it=IT(k),e=enhK(k);const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);const cl=it.cls?` · ${CLS[it.cls].t} 전용`:'';
-  itTip.innerHTML=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화</div><div class="acts">${acts}<button data-tip="x" class="poor">닫기</button></div>`;
+  itTip.innerHTML=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화</div><div class="acts">${acts}<button data-tip="x" class="poor">닫기</button></div>`;
   itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsWith('c:')||sel.startsWith('w:'))){itTip.hidden=true;return}
   const W=sel.startsWith('w:'),cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:W?`#invGrid [data-pe="${sel.slice(2)}"]`:`#invGrid [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
@@ -10180,7 +10402,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
     const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);
     const sb=it.set?`<br><span class="sx">${[2,3,4].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:'';
     const cl=it.cls?` · ${CLS[it.cls].t} 전용`:'';
-    h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
+    h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">상점가 ${c.price} 금화</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
   itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
@@ -10195,7 +10417,7 @@ itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)
   else if(t=='x')sel=null;
   if(uiOpen=='invOv')renderInv();else itTip.hidden=true});
 function renderEq(){
-  const SH={w:'무기',sh:'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지',r2:'반지',n:'목걸이',e:'귀걸이'};
+  const SH={w:'무기',sh:P.cls=='mage'?'보조구':'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지',r2:'반지',n:'목걸이',e:'귀걸이'};
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),en=k?enhK(k):0;e.classList.toggle('emp',!k);e.classList.toggle('st2',!!(it&&(it.set||it.ub||it.pb)));
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
@@ -12120,6 +12342,7 @@ Object.assign(ARMOR_LOOK,{a_gale:{body:['#6a9ae0','#3a6ac0','#183470'],tex:'plai
 Object.assign(BOOT_LOOK,{b_gale:[['#3a6ac0','#152e66'],['#2e58a8','#10264e']],b_moon:[['#1e4aa0','#081a44'],['#163c88','#061436']]});
 Object.assign(GLOVE_LOOK,{g_gale:['#4a82e0','#183a7a'],g_moon:['#2a5ab8','#0c2458']});
 Object.assign(HELM_LOOK,{h_gale:{t:'circ',c:['#f0cc60','#a07a20'],gem:'#4a9aff'},h_moon:{t:'circ',c:['#ffe080','#b08420'],gem:'#3a7aff'}});
+Object.assign(WEAPON_LOOK,{st_elder:{type:'staff',wood:['#7a5434','#3a2210'],orb:['#e8fff6','#6ae8c0','#146a50'],glow:'90,230,190'},st_constel:{type:'staff',wood:['#efe8da','#8a8270'],orb:['#fff8e0','#f2cc70','#8a5a10'],glow:'250,210,120'},st_polar:{type:'staff',wood:['#4a78c8','#142c60'],orb:['#e0fff8','#50e0cc','#0e5060'],glow:'90,230,220'},st_nebula:{type:'staff',wood:['#4a2a6a','#1a0a2a'],orb:['#ffd0f8','#9a50f0','#22084a'],glow:'190,110,255'},st_aurora:{type:'staff',wood:['#bde8ee','#4a8a98'],orb:['#e0fff8','#50e0cc','#0e5060'],glow:'90,230,220'},st_astral:{type:'staff',wood:['#c8b8e8','#5a4a80'],orb:['#ffd0f8','#9a50f0','#22084a'],glow:'190,110,255'}});
 Object.assign(WEAPON_LOOK,{bw_gale:{type:'bow',wood:['#4a82e0','#1a3e80'],str:'#f0d070',gem:'#e0b040'},bw_moon:{type:'bow',wood:['#1e4aa8','#0a2258'],str:'#ffe080',gem:'#f4c64c'}});
 function lookOf(o){const e=(o&&o.eq)||INV.eq,B0=k=>{const b=baseK(k);return b&&HLOOK[b]?HLOOK[b].b:b},B=k=>k?B0(k):k,L2=(T,k)=>k&&T[baseK(k)]||T[B(k)],ar=e.a?L2(ARMOR_LOOK,e.a):ARMOR_LOOK[B(e.s)||'none'],wl=e.w?L2(WEAPON_LOOK,e.w):null;
   return{ar,wl,two:e.w?IT(e.w).hands==2&&!wl.type:false,pl:PANTS_LOOK[B(e.p)||'none'],bt:e.b?L2(BOOT_LOOK,e.b):BOOT_LOOK.none,tall:B(e.b)=='b_elf',gl:e.g?L2(GLOVE_LOOK,e.g):GLOVE_LOOK.none,hl:e.h?L2(HELM_LOOK,e.h):null,belt:!!(e.a||e.p),noPants:!e.p,sh:e.sh?SHIELD_LOOK[B(e.sh)]:null,f:((o&&o.g)||P.gender)=='f',cls:(o&&o.cls)||P.cls}}

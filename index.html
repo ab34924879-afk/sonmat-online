@@ -14381,9 +14381,15 @@ function mmK(){const r=mm.getBoundingClientRect().width,cw=mm.clientWidth||150;c
    the map around the player from 1x to 3x, place names stay the same size and the frame is redrawn on top */
 const mmHi=document.createElement('canvas');let MMZ=1;const MMPAN={u:0,v:0,t:0,on:false};try{MMZ=Math.max(1,Math.min(3,+localStorage.getItem('sonmat-mmz')||1))}catch(e){}
 function buildMini(){const c0=DLAY;if(c0)swapTiles(c0);try{buildMini0();buildMini0(Math.min(12,MK*3))}finally{if(c0)swapTiles(c0)}}
+/* b379: dungeon entrances get a small cave-mouth mark on the world minimap (지하던전, 솔빛 던전, 서리 던전), the name sits just above it */
+function mmEntr(g,pt,clip){for(const[x,y,rim]of[[DK.x,DK.y,'#c9a8ff'],[SE.x+.5,SE.y+.5,'#a8e8a0'],[FCE.x+.5,FCE.y+.5,'#a8e4ff']]){const[a,c]=pt(x,y);if(clip&&(a<-6||a>156||c<-6||c>86))continue;
+  g.save();g.translate(a,c+1.2);g.lineJoin='round';g.beginPath();g.moveTo(-2.9,1.4);g.lineTo(-2.9,-.6);g.quadraticCurveTo(-2.9,-3.1,0,-3.1);g.quadraticCurveTo(2.9,-3.1,2.9,-.6);g.lineTo(2.9,1.4);g.closePath();
+  g.lineWidth=1.8;g.strokeStyle='#000c';g.stroke();g.fillStyle='#5a5560';g.fill();g.lineWidth=.7;g.strokeStyle=rim;g.stroke();
+  g.beginPath();g.moveTo(-1.6,1.4);g.lineTo(-1.6,-.3);g.quadraticCurveTo(-1.6,-1.8,0,-1.8);g.quadraticCurveTo(1.6,-1.8,1.6,-.3);g.lineTo(1.6,1.4);g.closePath();g.fillStyle='#0b0a10';g.fill();
+  g.fillStyle=rim;g.fillRect(-1.1,.25,2.2,.38);g.fillRect(-.8,.85,1.6,.38);g.restore()}}
 function mmZoomDeco(pt){const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;if(a<-20||a>170||c<-10||c>90)return;mx.font=`bold ${sz}px "Gowun Dodum",sans-serif`;mx.textAlign='center';mx.textBaseline='middle';mx.lineJoin='round';mx.lineWidth=2;mx.strokeStyle='#000d';mx.strokeText(t,a,c+dy);mx.fillStyle=fc;mx.fillText(t,a,c+dy)};
   {const[a,c]=pt(C,C),r=VR*150/(2*N)*1.42*MMZ;mx.fillStyle='rgba(255,214,110,.14)';mx.strokeStyle='#ffd66e';mx.lineWidth=1;mx.beginPath();mx.ellipse(a,c,r,r/2,0,0,6.283);mx.fill();mx.stroke()}
-  lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  mmEntr(mx,pt,true);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
   lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);
   mx.strokeStyle='#3a2a12';mx.lineWidth=2;mx.strokeRect(1,1,148,78);mx.strokeStyle='#e8c060';mx.lineWidth=.8;mx.strokeRect(1.6,1.6,146.8,76.8);
   mx.font='bold 6px "Gowun Dodum",sans-serif';mx.textAlign='right';mx.textBaseline='alphabetic';mx.lineWidth=2;mx.strokeStyle='#000d';const zt='×'+MMZ.toFixed(1);mx.strokeText(zt,146,76);mx.fillStyle='#ffe8b0';mx.fillText(zt,146,76)}
@@ -14410,7 +14416,7 @@ function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hi
   /* village ring */
   {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
   const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
-  lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  mmEntr(b,pt,false);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
   lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);
   /* soft vignette and a double gold frame */
   {const W2=150,H2=80,g=b.createRadialGradient(W2/2,H2/2,H2*.35,W2/2,H2/2,W2*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');b.fillStyle=g;b.fillRect(0,0,W2,H2);

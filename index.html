@@ -1053,8 +1053,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
-<script src="sprite/walkcalm.js?v=438"></script><script src="sprite/shadowx.js?v=447"></script><script src="sprite/hero-sprites.js?v=447"></script>
-<script src="art/mobs/meta.js?v=447"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=447"></script>
+<script src="sprite/walkcalm.js?v=438"></script><script src="sprite/shadowx.js?v=448"></script><script src="sprite/hero-sprites.js?v=448"></script>
+<script src="art/mobs/meta.js?v=448"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=448"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9895,7 +9895,7 @@ cv.addEventListener('pointerdown',e=>{
   if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
   OSEL=null;/* clicking a monster or the ground lets go of the selected adventurer */
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
-  if(m&&e.pointerType!='mouse'){/* touch: one tap selects, a double tap on the same monster attacks it (keeps attacking while the joystick moves). PC: one click attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<480;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');return}}
+  if(m&&e.pointerType!='mouse'){/* touch: one tap selects, a double tap on the same monster attacks it (keeps attacking while the joystick moves). PC: one click attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<480;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');/* b447: on a phone too, touching a monster and dragging downward starts the attack order, as with the mouse */mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq,touch:1};return}}
   /* b438 attack order (PC): a plain click strikes while the button is down and stops after the blow; click and drag downward, then let go, and the
      order stays: the hero keeps striking that one monster at its own pace until it dies, another monster is clicked, the hero is moved, or Esc */
   if(m&&e.pointerType=='mouse'){mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq}}
@@ -9906,7 +9906,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventLis
 function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;if(nw&&!quiet){toast(`⚔ 반복 공격: ${m.t.name||'몬스터'} · ${document.body.classList.contains('touch')?'움직이거나 땅을 누르면':'이동하거나 ESC로'} 멈춤`);SND.play?.('click')}}
 function atkStop(why){if(!mobHold)return false;const m=mobHold;mobHold=null;mOnce=null;mPress=null;if(P.pend===m){P.mv=null;P.pend=null}m.lockT=0;if(why)toast(why);return true}
 addEventListener('pointermove',e=>{const q=mPress;if(!q||q.id!=e.pointerId||q.lock)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;
-  if(dy>=26&&dy>Math.abs(dx)*1.2&&mobHold===q.m&&!q.m.dead){q.lock=true;atkLock(q.m)}},true);
+  if(dy>=26&&dy>Math.abs(dx)*1.2&&(mobHold===q.m||q.touch&&target===q.m)&&!q.m.dead){q.lock=true;atkLock(q.m)}},true);
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{const q=mPress;if(!q||q.id!=e.pointerId)return;mPress=null;if(q.lock||mobHold!==q.m)return;
   /* plain click: one blow. If it already landed while the button was down, stop now; otherwise stop right after the next one (walking up to it first) */
   if(atkSeq>q.n)mobHold=null;else mOnce={m:q.m,n:atkSeq}},true);

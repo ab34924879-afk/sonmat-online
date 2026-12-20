@@ -79,3 +79,12 @@ w = b1.width; end = b1.crop((w - 16, 10, w, 55)); mid = b1.crop((200, 10, 216, 5
 pl = Image.new('RGBA', (96, 45)); pl.paste(end.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (0, 0))
 for x in range(16, 80, 16): pl.paste(mid, (x, 0))
 pl.paste(end, (80, 0)); save(pl, 'bar-plain.webp', 90)
+
+# b405 round phone buttons: gilt ring with four rubies (centre left open for each button's own jewel colour)
+r = bbox_crop(key_magenta(load('ring')), 0).resize((160, 160), Image.LANCZOS); save(r, 'btn-ring.webp', 90)
+# joystick: base ring with a smoky glass centre made see-through, and a gold star knob
+st = bbox_crop(key_magenta(load('stick')), 0).resize((240, 240), Image.LANCZOS)
+a = np.asarray(st).copy(); yy, xx = np.mgrid[:240, :240]; d = np.hypot(xx - 119.5, yy - 119.5) / 120
+inner = d < 0.80; a[..., 3] = np.where(inner, (a[..., 3] * np.clip(0.2 + (d - 0.6) * 2.2, 0.2, 1)).astype(np.uint8), a[..., 3])
+save(Image.fromarray(a, 'RGBA'), 'stick-base.webp', 85)
+k = bbox_crop(key_magenta(load('knob')), 0).resize((128, 128), Image.LANCZOS); save(k, 'stick-knob.webp', 90)

@@ -16,12 +16,12 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Mat
 /* ---------------- ground ---------------- */
 /* natural ground classes. Each has a world-space texture: base colour + the game's CC0 photo + a multiply grade */
 const CL=[
- /*0 grass      */{ph:'grass', tl:2.4,a:.95,base:'hsl(92,38%,31%)', mul:'hsl(82,36%,60%)'},
- /*1 forest flr */{ph:'forest',tl:2.8,a:.92,base:'hsl(80,30%,24%)', mul:'hsl(64,30%,58%)'},
- /*2 worn earth */{ph:'dirt',  tl:2.2,a:.92,base:'hsl(33,26%,34%)', mul:'hsl(36,34%,66%)'},
- /*3 dirt       */{ph:'dirt',  tl:2.6,a:.92,base:'hsl(30,32%,39%)', mul:'hsl(32,42%,73%)'},
+ /*0 grass      */{ph:'grass', tl:2.4,a:1,  base:'hsl(92,38%,31%)', mul:'hsl(84,24%,86%)'},/* b395: painted ground (tex/gd_*.jpg) needs a lighter grade */
+ /*1 forest flr */{ph:'forest',tl:2.8,a:1,  base:'hsl(80,30%,24%)', mul:'hsl(64,22%,80%)'},
+ /*2 worn earth */{ph:'dirt',  tl:2.2,a:1,  base:'hsl(33,26%,34%)', mul:'hsl(36,26%,84%)'},
+ /*3 dirt       */{ph:'dirt',  tl:2.6,a:1,  base:'hsl(30,32%,39%)', mul:'hsl(34,30%,92%)'},
  /*4 sand       */{ph:'sand',  tl:3.2,a:.8, base:'hsl(44,46%,65%)', mul:'hsl(40,46%,87%)'},
- /*5 dry grass  */{ph:'dry',   tl:3.4,a:.85,base:'hsl(47,36%,42%)', mul:'hsl(44,50%,80%)'},
+ /*5 dry grass  */{ph:'dry',   tl:3.4,a:1,  base:'hsl(47,36%,42%)', mul:'hsl(44,34%,90%)'},
  /*6 ash/scorch */{ph:'dirt',  tl:2.0,a:.85,base:'hsl(16,8%,17%)',  mul:'hsl(14,9%,30%)'},
  /*7 dark ground*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
  /*8 snow       */{ph:'snow',  tl:3.2,a:.7,base:'hsl(210,30%,94%)',mul:'hsl(210,30%,98%)'},
@@ -53,10 +53,10 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
   const crk=(n,col,w)=>{x.lineJoin='round';for(let i=0;i<n;i++){let px=r()*S,py=r()*S;const pts=[[px,py]],a0=r()*6.28;for(let k2=0;k2<6;k2++){px+=Math.cos(a0+(r()-.5)*1.6)*(8+r()*14)*Z;py+=Math.sin(a0+(r()-.5)*1.6)*(8+r()*14)*Z;pts.push([px,py])}
       wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,240,210,.12)';x.lineWidth=w*Z*1.8;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox+1,p[1]+oy+1));x.stroke();x.strokeStyle=col;x.lineWidth=w*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}};
   const rip=(n)=>{for(let i=0;i<n;i++){const px=r()*S,py=r()*S,L=(30+r()*50)*Z,a=-.5+r()*.3;wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(1,Z);x.strokeStyle='rgba(255,248,225,.28)';x.lineWidth=2;x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(0,-5,L/2,0);x.stroke();x.strokeStyle='rgba(120,90,45,.2)';x.lineWidth=2;x.beginPath();x.moveTo(-L/2,3);x.quadraticCurveTo(0,-2,L/2,3);x.stroke();x.restore()})}};
-  if(k==0){spk(900,'20,40,10','200,230,140',1.4)}
-  else if(k==1){spk(700,'18,22,8','220,200,140',1.6);for(let i=0;i<160;i++){const px=r()*S,py=r()*S,a=r()*6.28,LC=[[28,60,34],[18,55,28],[42,50,32],[60,28,30],[8,45,26]][r()*5|0];wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(Z*.8,Z*.8);x.fillStyle='rgba(10,8,2,.3)';x.beginPath();x.ellipse(1,1.5,6,3,0,0,6.283);x.fill();x.fillStyle=`hsl(${LC[0]},${LC[1]}%,${LC[2]}%)`;x.beginPath();x.moveTo(-6,0);x.quadraticCurveTo(0,-4,6,0);x.quadraticCurveTo(0,4,-6,0);x.fill();x.restore()})}}
-  else if(k==2){spk(1100,'40,24,10','235,215,170',1.3);peb(40,32,12,46,3.2)}
-  else if(k==3){spk(1200,'40,24,10','235,215,170',1.3);peb(70,30,12,48,3.4);crk(4,'rgba(40,24,10,.35)',1.4)}
+  if(k==0){spk(220,'20,40,10','200,230,140',1.4)}
+  else if(k==1){spk(240,'18,22,8','220,200,140',1.6);for(let i=0;i<160;i++){const px=r()*S,py=r()*S,a=r()*6.28,LC=[[28,60,34],[18,55,28],[42,50,32],[60,28,30],[8,45,26]][r()*5|0];wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(Z*.8,Z*.8);x.fillStyle='rgba(10,8,2,.3)';x.beginPath();x.ellipse(1,1.5,6,3,0,0,6.283);x.fill();x.fillStyle=`hsl(${LC[0]},${LC[1]}%,${LC[2]}%)`;x.beginPath();x.moveTo(-6,0);x.quadraticCurveTo(0,-4,6,0);x.quadraticCurveTo(0,4,-6,0);x.fill();x.restore()})}}
+  else if(k==2){spk(320,'40,24,10','235,215,170',1.3);peb(40,32,12,46,3.2)}
+  else if(k==3){spk(320,'40,24,10','235,215,170',1.3);peb(70,30,12,48,3.4);crk(4,'rgba(40,24,10,.35)',1.4)}
   else if(k==4){rip(26);spk(900,'110,80,40','255,250,230',1.1);peb(14,36,18,62,2.6)}
   else if(k==5){spk(1000,'80,55,20','245,225,160',1.3);crk(8,'rgba(70,45,15,.45)',1.4);peb(16,40,14,52,2.8)}
   else if(k==6){spk(1300,'0,0,0','120,100,92',1.3);crk(10,'rgba(0,0,0,.55)',1.6);peb(60,18,6,26,3.2);

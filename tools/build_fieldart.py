@@ -1,0 +1,66 @@
+"""Build painted field-prop atlases: python3 -I tools/build_fieldart.py <rawdir> <outdir> <meta.json>
+Each category is one row of objects cut from a generated sheet, scaled so the tallest object is H game px (stored at 2x)."""
+import sys, json, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from slice_sheet import split_row, foot
+from PIL import Image, ImageEnhance
+
+# colour lift per category (saturation, brightness, contrast): painted art sits under the game's haze and grade
+GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.05, 1.1), 'rock': (1.15, 1.08, 1.08),
+         'tuft': (1.35, 1.12, 1.05), 'shrub': (1.35, 1.1, 1.08), 'flower': (1.25, 1.1, 1.05), 'mega': (1.1, 1.08, 1.08),
+         'tall': (1.3, 1.1, 1.05), 'reed': (1.25, 1.08, 1.05), 'mush': (1.15, 1.08, 1.05)}
+
+def grade(img, sat, bri, con):
+    a = img.getchannel('A')
+    rgb = img.convert('RGB')
+    rgb = ImageEnhance.Color(rgb).enhance(sat)
+    rgb = ImageEnhance.Brightness(rgb).enhance(bri)
+    rgb = ImageEnhance.Contrast(rgb).enhance(con)
+    rgb.putalpha(a)
+    return rgb
+
+S = 2  # stored resolution per game px
+# name: (raw file, objects expected, height of each object in game px [per object or one value], drop list)
+SPEC = {
+    'broad':  ('raw_broad.png', 4, 140),
+    'fir':    ('raw_fir.png', 4, [150, 150, 140, 128]),
+    'dead':   ('raw_dead.png', 3, [122, 108, 112]),
+    'rock':   ('raw_rock.png', 6, [34, 26, 38, 36, 22, 40]),
+    'tuft':   ('raw_tuft.png', 8, 9),
+    'shrub':  ('raw_shrub.png', 7, [15, 15, 13, 16, 11, 12, 11]),
+    'flower': ('raw_flower.png', 7, [10, 10, 10, 10, 5, 5, 5]),
+    'mega':   ('raw_mega.png', 4, [70, 60, 66, 60]),
+    'tall':   ('raw_tall.png', 5, 22),
+    'reed':   ('raw_reed.png', 4, [30, 26, 30, 28]),
+    'mush':   ('raw_mush.png', 7, [7, 7, 8, 9, 5, 5, 5]),
+}
+
+def main(raw, out, metap, only=None):
+    meta = json.load(open(metap)) if os.path.exists(metap) else {}
+    for name, (f, n, H) in SPEC.items():
+        if only and name not in only:
+            continue
+        objs = split_row(os.path.join(raw, f), n)
+        if len(objs) != n:
+            print('WARN', name, 'found', len(objs), 'expected', n)
+        Hs = H if isinstance(H, list) else [H] * len(objs)
+        cells, x = [], 0
+        for o, h in zip(objs, Hs):
+            sc = h * S / o.height
+            w2, h2 = max(1, round(o.width * sc)), max(1, round(o.height * sc))
+            r = grade(o.resize((w2, h2), Image.LANCZOS), *GRADE.get(name, (1, 1, 1)))
+            fx, fy = foot(r)
+            cells.append((r, [x, 0, w2, h2, round(fx, 1), round(fy, 1)]))
+            x += w2 + 2
+        W, Hh = x, max(c[0].height for c in cells)
+        atlas = Image.new('RGBA', (W, Hh))
+        for r, m in cells:
+            atlas.paste(r, (m[0], 0))
+        atlas.save(os.path.join(out, name + '.webp'), 'WEBP', quality=88, method=6)
+        meta[name] = [m for _, m in cells]
+        print(name, len(cells), atlas.size, os.path.getsize(os.path.join(out, name + '.webp')))
+    json.dump(meta, open(metap, 'w'), separators=(',', ':'))
+    open(os.path.join(out, 'meta.js'), 'w').write('window.FIELDART_META=' + json.dumps(meta, separators=(',', ':')) + ';\n')
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:] or None)

@@ -812,8 +812,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
-<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=415">')</script>
-<script src="ui/hq.js?v=413"></script>
+<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=423">')</script>
+<script src="ui/hq.js?v=423"></script>
 <script src="guard/guards.js?v=410"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
@@ -1011,9 +1011,9 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=420"></script>
-<script src="art/field/meta.js?v=6"></script><script src="fieldart/fieldart.js?v=4"></script>
-<script src="sprite/walkcalm.js?v=421"></script><script src="sprite/hero-sprites.js?v=421"></script>
+<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
+<script src="art/field/meta.js?v=7"></script><script src="fieldart/fieldart.js?v=5"></script>
+<script src="sprite/walkcalm.js?v=424"></script><script src="sprite/hero-sprites.js?v=424"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -8029,7 +8029,7 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dh=Math.hypot(i+.5-HV.x,j+.5-HV.y
   let wet=false;for(let b=-1;b<=1&&!wet;b++)for(let a2=-1;a2<=1;a2++){const k=id(i+a2,j+b);if(T[k]==WATER){wet=true;break}}if(wet)continue;if([9,10,11,28].includes(O[q]))continue;O[q]=8}
 O[id(C,C)]=4;for(const[a,b]of[[C-4,C-4],[C+3,C-4],[C-4,C+3],[C+3,C+3]])O[id(a,b)]=7;
 const BLD=[{i:C-9,j:C-3,kind:'smith'},{i:C-3,j:C-9,kind:'potion'},{i:C+3,j:C-7,kind:'sage'},{i:C-8,j:C+3,kind:'armor'},{i:HV.x-1,j:HV.y-7,kind:'potion'},{i:HV.x-7,j:HV.y-3,kind:'house'},{i:HV.x+2,j:HV.y+2,kind:'house'}],bldAt={};
-BLD.push({i:Math.round(IKV.x-6.5),j:Math.round(IKV.y-2.6),kind:'potion',snow:1},{i:Math.round(IKV.x+1.5),j:Math.round(IKV.y-6.6),kind:'house',snow:1},{i:Math.round(IKV.x+3.5),j:Math.round(IKV.y-1.6),kind:'house',snow:1});
+BLD.push({i:Math.round(IKV.x-6.5),j:Math.round(IKV.y-2.6),kind:'potion',snow:1,sa:0},{i:Math.round(IKV.x+1.5),j:Math.round(IKV.y-6.6),kind:'house',snow:1,sa:1},{i:Math.round(IKV.x+3.5),j:Math.round(IKV.y-1.6),kind:'house',snow:1,sa:2});
 /* 여명의 마을 layout: every road into town meets a ring road just outside the palisade; four gates (one per screen side) lead by
    straight streets to the flagstone square, and the houses stand in the four quarters between the streets */
 {const dw=(i,j)=>Math.hypot(i+.5-DW.x,j+.5-DW.y),GA=[Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4],lane=(i,j)=>{const dx=i+.5-DW.x,dy=j+.5-DW.y;return GA.some(a=>{const c=Math.cos(a),s2=Math.sin(a),al=dx*c+dy*s2,pr=Math.abs(-dx*s2+dy*c);return al>0&&pr<1.15})};
@@ -10422,7 +10422,10 @@ const ICN3=(()=>{
     star(25,19,1.8,'#fff0b0','none',0)+star(43,18,1.8,'#fff0b0','none',0)+star(26,45,1.8,'#fff0b0','none',0)+star(44,43,1.8,'#fff0b0','none',0)+corners('url(#gGID)'),
     `<path d="M47 9L53 11 56 54 51 54Z" fill="#f4d8ff" fill-opacity=".55"/><path d="M28 55.5c-1 3 1 5 0 8" stroke="#b02a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`+spark(31,28,1.6));
   return I})();
-const icon=k=>{const it=IT(k),e=enhK(k);{const s3=ICN3[baseK(k)];if(s3)return `<svg viewBox="0 0 64 64">${s3.replaceAll('GID','q'+(++SVN))}</svg>`+(e?`<i class="en">+${e}</i>`:'')}{const s2=icon2(baseK(k),it);if(s2)return s2+(e?`<i class="en">+${e}</i>`:'')}const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return svgFill(SV[key]||'',COLOR[baseK(k)]||'#9aa4ae')+(e?`<i class="en">+${e}</i>`:'')};
+/* b420 painted equipment icons: one atlas (ui/hq/items.webp, 16 x 7 cells of 112 px, built by tools/build_items.py) cut by each svg's viewBox,
+   so every place that shows an item (bag, worn slots, shop, tooltips, hotbar, enhance) gets the same picture with no extra requests. ?uihq=0 keeps the old drawn icons */
+const ITM_AT=/[?&]uihq=0\b/.test(location.search)?{}:Object.fromEntries('w_practice w_iron w_knight w_dagger w_shadow w_great w_claymore w_leaf w_tide w_frost w_rune w_dragon bw_hunt bw_elven bw_gale bw_moon st_oak st_star st_aurora st_astral st_elder st_constel st_polar st_nebula of_orb1 of_orb2 of_orb3 of_orb4 of_book1 of_book2 of_book3 of_book4 h_leather h_iron h_sylv h_star h_guard h_valor h_dragon h_gale h_moon h_aurora h_astral sh_wood sh_kite s_cotton s_silk p_cloth a_practice a_leather a_mail a_plate a_sylph a_robe a_valor a_dragon a_gale a_moon a_aurora a_astral p_leather p_vigor p_arcane c_wander g_leather g_iron g_sylv g_star g_guard g_valor g_dragon g_gale g_moon g_aurora g_astral c_ember c_dusk c_phoenix b_leather b_iron b_elf b_star b_guard b_valor b_dragon b_gale b_moon b_aurora b_astral u_k_atk u_k_hp u_k_mp u_e_atk u_e_hp u_e_mp u_m_atk u_m_hp u_m_mp r_power r_guard r_life r_pulse r_fury r_spring n_bone n_pulse n_fury n_spring e_copper e_pulse e_fury e_spring'.split(' ').map((k,i)=>[k,i]));
+const icon=k=>{const it=IT(k),e=enhK(k);{const n=ITM_AT[baseK(k)];if(n!=null)return `<svg class="gi" viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<i class="en">+${e}</i>`:'')}{const s3=ICN3[baseK(k)];if(s3)return `<svg viewBox="0 0 64 64">${s3.replaceAll('GID','q'+(++SVN))}</svg>`+(e?`<i class="en">+${e}</i>`:'')}{const s2=icon2(baseK(k),it);if(s2)return s2+(e?`<i class="en">+${e}</i>`:'')}const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return svgFill(SV[key]||'',COLOR[baseK(k)]||'#9aa4ae')+(e?`<i class="en">+${e}</i>`:'')};
 SV.anti='<path d="M13 4h6v3l-1 1v4c4 1.6 6.6 5 6.6 9.2 0 5-3.8 8.3-8.6 8.3S7.4 26.2 7.4 21.2c0-4.2 2.6-7.6 6.6-9.2V8l-1-1z" fill="#3a1a50" stroke="#160a20" stroke-width="1.2"/><path d="M9.6 20.4c0-2.6 1.6-5 4.4-6.2h4c2.8 1.2 4.4 3.6 4.4 6.2 0 3.8-2.8 6.6-6.4 6.6s-6.4-2.8-6.4-6.6z" fill="#a8e04a"/><path d="M12 19.4c1.4-1.6 4.6-1.6 6 0" stroke="#e8ffc0" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 22.5l4 3M18 22.5l-4 3" stroke="#3a5a10" stroke-width="1.6" stroke-linecap="round"/><rect x="12.6" y="2.4" width="6.8" height="2.6" rx="1" fill="#b07a40"/><circle cx="12.4" cy="18" r="1.1" fill="#fff" opacity=".8"/>';
 SV.boost='<defs><radialGradient id="lGID" cx="0.42" cy="0.35" r="0.85"><stop offset="0" stop-color="#fff3d0"/><stop offset="0.25" stop-color="#ff9a3a"/><stop offset="0.7" stop-color="#c8281a"/><stop offset="1" stop-color="#5a0c0a"/></radialGradient><linearGradient id="cGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset="1" stop-color="#8a1a14"/></linearGradient><clipPath id="kGID"><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z"/></clipPath></defs><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="#2a1a1e" fill-opacity=".85"/><g clip-path="url(#kGID)"><rect x="4" y="12.6" width="24" height="18" fill="url(#lGID)"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#ffb060"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#fff" fill-opacity=".35"/><path d="M16 12.6v16M7.2 16.8L24.8 16.8" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></g><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="none" stroke="#1a0a0a" stroke-width=".9"/><path d="M10 16.4l3-4" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><path d="M16 14.2l1.3 6.6-1.3 2.2-1.3-2.2z" fill="#fff4d8" stroke="#3a0c08" stroke-width=".5"/><path d="M15 21.6h2" stroke="#3a0c08" stroke-width=".9"/><path d="M14.6 19.2c-2.2-.6-4-2.4-4.6-4.6 1.6 1.2 3.2 1.6 4.4 1.6M17.4 19.2c2.2-.6 4-2.4 4.6-4.6-1.6 1.2-3.2 1.6-4.4 1.6" fill="#ffd27a" stroke="#3a0c08" stroke-width=".45"/><rect x="12.2" y="1.6" width="7.6" height="3.4" rx="1" fill="#8a5a30" stroke="#1a0a0a" stroke-width=".6"/><path d="M11.8 4.2h8.4l-1 1.8h-6.4z" fill="url(#cGID)" stroke="#1a0a0a" stroke-width=".5"/><path d="M19.6 5.2l2.2 2.6-1.6.4" fill="#c8281a" stroke="#1a0a0a" stroke-width=".4"/>';
 SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').join('#f39a86').split('#9a1c1c').join('#a4483e').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
@@ -11819,6 +11822,26 @@ function pvCrop(c){const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequ
   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<=x0||y1<=y0)return c;const fh=y1-y0+4,fw=x1-x0+4,S=Math.max(fh,fw*160/190)/.86,o=document.createElement('canvas');o.width=Math.round(S*160/190);o.height=Math.round(S);
   const g=o.getContext('2d');g.imageSmoothingQuality='high';const ox=(o.width-fw)/2,oy=o.height*.905-fh;g.drawImage(c,x0-2,y0-2,fw,fh,ox,oy,fw,fh);return o}
+/* b420 equipment-window portrait in the field's drawn style: the idle sheet of your class and gender (the weapon's own set when one is drawn),
+   facing you, breathing through its six frames. Frames are cut and framed once per look; the 3D still stays as the fallback until the sheet loads. */
+const PVS={};
+function pvSpr(){const K=window.KSPR;if(!K||!K.on||!P.cls)return null;const g=P.gender=='f'?'f':'m',look={g,cls:P.cls,eq:INV.eq};let v='';try{v=K.wvar?K.wvar(look)||'':''}catch(e){}
+  const src=v?`${P.cls}_${g}_${v}_idle6.webp`:`${P.cls}_${g}_idle6_claude.webp`;let S=PVS[src];if(S)return S.ready?S:null;
+  S=PVS[src]={ready:false};const C=!v&&P.cls=='knight'&&g=='m'?222:300,im=new Image();im.decoding='async';
+  im.onload=()=>{try{const n=6,cs=[],big=document.createElement('canvas');big.width=C;big.height=C;const bg=big.getContext('2d',{willReadFrequently:true});let x0=C,x1=0,y0=C,y1=0;
+      for(let k=0;k<n;k++){bg.clearRect(0,0,C,C);bg.drawImage(im,k*C,0,C,C,0,0,C,C);const d=bg.getImageData(0,0,C,C).data;
+        for(let y=0;y<C;y+=2)for(let x=0;x<C;x+=2)if(d[(y*C+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+        const c=document.createElement('canvas');c.width=c.height=C;c.getContext('2d').drawImage(big,0,0);cs.push(c)}
+      if(x1<=x0)throw 0;const fh=y1-y0+6,fw=x1-x0+6,Z=Math.max(fh,fw*160/190)/.84,ow=Math.round(Z*160/190),oh=Math.round(Z),ox=(ow-fw)/2,oy=oh*.905-fh;
+      S.f=cs.map(c=>{const o=document.createElement('canvas');o.width=ow;o.height=oh;const q=o.getContext('2d');q.imageSmoothingQuality='high';
+        /* a soft dark edge round the figure, then the figure a touch crisper (contrast) so it reads as clearly as the slot icons */
+        const e=document.createElement('canvas');e.width=ow;e.height=oh;const eg=e.getContext('2d');eg.drawImage(c,x0-3,y0-3,fw,fh,ox,oy,fw,fh);eg.globalCompositeOperation='source-in';eg.fillStyle='#0c0703';eg.fillRect(0,0,ow,oh);
+        q.globalAlpha=.55;for(const[dx,dy]of[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])q.drawImage(e,dx,dy);q.globalAlpha=1;e.width=e.height=0;
+        q.filter='contrast(1.1) saturate(1.06)';q.drawImage(c,x0-3,y0-3,fw,fh,ox,oy,fw,fh);q.filter='none';c.width=c.height=0;return o});
+      const f0=S.f[0],sw=Math.max(8,ow/7|0),sh=Math.max(8,oh/7|0),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(f0,0,0,sw,sh);q.globalCompositeOperation='source-in';q.fillStyle='#ffc25a';q.fillRect(0,0,sw,sh);
+      const h2=document.createElement('canvas');h2.width=sw+4;h2.height=sh+4;const w=h2.getContext('2d');w.imageSmoothingQuality='high';for(const[dx,dy]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]])w.drawImage(sm,2+dx,2+dy);
+      S.halo=h2;S.ready=true}catch(e){S.bad=true}};
+  im.onerror=()=>{S.bad=true};im.src='art/characters/'+src+'?v=4';return null}
 function pvStill(){const H3=window.HERO3D;if(!H3||H3.broken||!heroOn||!H3.shot)return null;const look={g:P.gender,cls:P.cls,eq:INV.eq},k=JSON.stringify(look);if(PVC&&PVC.k===k)return PVC;
   let im;try{/* b362: facing you in the calm standing pose of the select screen, cropped to the figure */im=pvCrop(H3.shot(look,-1,1.05,MOBILE?460:620,0,'pv',0))}catch(e){return null}
   /* soft gold halo: a tiny gold silhouette, smudged, drawn a little larger behind the figure */
@@ -11844,11 +11867,11 @@ function pvFrame(x){x.save();x.strokeStyle='rgba(214,170,80,.75)';x.lineWidth=1;
 let PVB=null;
 function drawPreview(){const s=2;if(pv.width!=160*s){pv.width=160*s;pv.height=190*s}const x=pvx;x.setTransform(s,0,0,s,0,0);
   if(!PVB){PVB=document.createElement('canvas');PVB.width=320;PVB.height=380;const b=PVB.getContext('2d');b.scale(2,2);pvBack(b)}x.drawImage(PVB,0,0,160,190);
-  const t=performance.now()/1000,st=pvStill();
+  const t=performance.now()/1000,sp=pvSpr(),st=sp?{im:sp.f[Math.floor(t*5)%6],halo:sp.halo,dim:1}:pvStill();
   /* slow light rays from behind the head */
   x.save();x.globalCompositeOperation='lighter';x.translate(80,62);for(let k=0;k<9;k++){const a=k/9*6.283+t*.12,w=.09+.05*Math.sin(k*1.7);const al=.06+.04*Math.sin(t*1.3+k);x.fillStyle=`rgba(255,200,110,${al})`;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a-w)*140,Math.sin(a-w)*140);x.lineTo(Math.cos(a+w)*140,Math.sin(a+w)*140);x.closePath();x.fill()}
   const cg=x.createRadialGradient(0,8,0,0,8,46);cg.addColorStop(0,'rgba(255,220,150,.32)');cg.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=cg;x.fillRect(-46,-38,92,92);x.restore();
-  if(st){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=.5+.14*Math.sin(t*2);x.imageSmoothingQuality='high';x.drawImage(st.halo,-6,-6,172,202);x.restore();
+  if(st){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(.5+.14*Math.sin(t*2))*(st.dim?.45:1);x.imageSmoothingQuality='high';x.drawImage(st.halo,-6,-6,172,202);x.restore();
     x.save();x.imageSmoothingQuality='high';x.drawImage(st.im,0,0,160,190);x.restore()}
   else{const save=ctx;ctx=x;drawPlayer(80,168,{sc:2.3,fx:.6,fy:.55});ctx=save}
   /* drifting gold motes */
@@ -12134,7 +12157,7 @@ function drawGuardMob(m){const a=m.dead?Math.max(0,m.die/.6):1;if(a<=0)return;ct
 function bldDoor(bd){if(bd.door)return bd.door;const dr=(bd.kind=='smith'||bd.kind=='jewel'||bd.kind=='armor')?'R':'L';return dr=='R'?{x:bd.i+3.5,y:bd.j+1.5,ox:1,oy:0}:{x:bd.i+1.5,y:bd.j+3.5,ox:0,oy:1}}
 for(const n of NPCS){if(!/^(smith|weapon|armor|potion|skill|acc)$/.test(n.kind))continue;for(const bd of BLD){if(bd.kind=='house')continue;const d=bldDoor(bd);if(Math.hypot(n.x-d.x,n.y-d.y)<1.2){n.inside=bd;n.dx=d.x;n.dy=d.y;n.x=d.x;n.y=d.y;bd.npc=n;break}}}
 if(window.GUARDART)GUARDART.setTowns([{x:C,y:C,r:VR,st:'sol'},{x:HV.x,y:HV.y,r:HVR,st:'port'},{x:IKV.x,y:IKV.y,r:IKVR,st:'frost'},{x:IVC.x,y:IVC.y,r:IVR,st:'ember'},{x:DW.x,y:DW.y,r:DWR,st:GUARDART.styles.includes('dawn')?'dawn':'sol'}]);
-if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?snowBld(s0,bd.kind+(bd.op?'o':'')):s0}});
+if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):s0}});
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
 function npcAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=28;for(const n of NPCS){if(npcOff(n))continue;const[X,Y]=iso(n.x,n.y);let d=Math.hypot(sx-X,sy-(Y-24));
   /* a shop keeper inside a house: the door, the sign above it and the 'tap to enter' text all count, with a generous touch area */
@@ -12385,10 +12408,18 @@ let TGTM=null,TGTT0=0,TGTGL=null;
 function tgtGlow(){if(TGTGL)return TGTGL;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
   r.addColorStop(0,'rgba(255,205,110,0)');r.addColorStop(.5,'rgba(255,205,110,.04)');r.addColorStop(.64,'rgba(255,205,110,.30)');r.addColorStop(.78,'rgba(255,190,90,.08)');r.addColorStop(1,'rgba(255,190,90,0)');
   g.fillStyle=r;g.fillRect(0,0,128,128);return TGTGL=c}
+let TGRI=null;const TGOFF=/[?&]uihq=0\b/.test(location.search);function tgtRing(boss){if(TGOFF)return null;if(!TGRI){TGRI={};const im=new Image();im.onload=()=>{TGRI.g=im;
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,70,30,.42)';g.fillRect(0,0,c.width,c.height);TGRI.b=c;const d=document.createElement('canvas');d.width=im.width;d.height=im.height;const q=d.getContext('2d');q.filter='blur(3px)';q.drawImage(im,0,0);q.drawImage(im,0,0);q.filter='none';q.globalCompositeOperation='source-in';q.fillStyle='#120a02';q.fillRect(0,0,d.width,d.height);TGRI.d=d};
+  im.src='ui/hq/tgt-ring.webp?v=423'}return boss?TGRI.b:TGRI.g}
 function drawTgtMark(X,Y,m){if(m!==TGTM){TGTM=m;TGTT0=time}
   const h=m.t&&m.t.h||36,boss=m.t&&m.t.boss,k=Math.min(1,(time-TGTT0)/.32),e=1-(1-k)*(1-k)*(1-k),
     r0=Math.max(15,Math.min(42,11+h*.27)),r=r0*(1+.3*(1-e))*(1+.02*Math.sin(time*2.2)),ry=.46,col=boss?'255,150,95':'255,214,120',a=e;
   ctx.save();ctx.globalAlpha=a*.8;const gl=tgtGlow(),gw=r*2.9;ctx.drawImage(gl,X-gw/2,Y-gw*ry/2,gw,gw*ry);
+  /* b420: the painted gold rune ring (ui/hq/tgt-ring.webp) lies flat on the ground and turns slowly; bosses get a red-gold copy tinted once */
+  const RI=tgtRing(boss);if(RI){const D=Math.max(r,22)*2.6/.86;ctx.translate(X,Y);ctx.scale(1,ry);
+    /* review b420: a dark copy just under it lifts the ring off grass, sand and snow; a gentle brightness pulse keeps the eye on it */
+    ctx.save();ctx.rotate(time*.25);ctx.globalAlpha=a*.85;ctx.drawImage(TGRI.d,-D/2,-D/2+2.2,D,D);ctx.globalAlpha=a*(.88+.12*Math.sin(time*3.2));ctx.drawImage(RI,-D/2,-D/2,D,D);ctx.restore();
+    const ph=(time*.55)%1,rr=D*(1+ph*.28);ctx.globalAlpha=a*(1-ph)*(1-ph)*.3;ctx.drawImage(RI,-rr/2,-rr/2,rr,rr);ctx.restore();return}
   ctx.globalAlpha=a;ctx.lineCap='butt';
   /* soft dark underlay keeps the gold readable on sand, snow and lit ground */
   ctx.strokeStyle='rgba(18,10,2,.38)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y+.6,r,r*ry,0,0,6.283);ctx.stroke();
@@ -13546,6 +13577,20 @@ const SNOWB={};function snowBld(s,key){if(SNOWB[key])return SNOWB[key];const c=d
   const hh=y1-y0,ye=y0+hh*.56,gr=g.createLinearGradient(0,y0,0,ye);gr.addColorStop(0,'rgba(255,255,255,.96)');gr.addColorStop(.7,'rgba(246,250,255,.86)');gr.addColorStop(1,'rgba(240,246,255,0)');g.fillStyle=gr;g.fillRect(0,y0,c.width,ye-y0);
   const r=rng(c.width+c.height);for(let k=0;k<70;k++){g.fillStyle=`rgba(255,255,255,${.35+r()*.5})`;g.beginPath();g.ellipse(r()*c.width,y0+hh*(.3+r()*.25),2+r()*6,1+r()*2.4,0,0,6.283);g.fill()}
   return SNOWB[key]={c,w:s.w,h:s.h,ax:s.ax,ay:s.ay,win:s.win}}
+/* b416 painted 서리성 buildings (FIELDART sbld: potion shop, two-storey house, log cottage). Same sprite shape as BSPR
+   ({c,w,h,ax,ay,win}) so the town draw and the walk-in shop view use it unchanged; the open-door state darkens the painted door.
+   Positions below are in the atlas cell's stored pixels (2x): door box, window centres, chimney top. Falls back to snowBld. */
+const SBA={},SBD=[{door:[85,312,119,418],win:[[237,345],[117,155]],ch:[262,22]},
+  {door:[177,356,226,480],win:[[131,170],[274,175],[326,265],[108,395],[301,395]],ch:[266,12]},
+  {door:[124,200,178,330],win:[[76,235]],ch:[263,16]}];
+function snowArt(bd){if(bd.sa==null||!window.FIELDART)return null;const L=FIELDART.want('sbld');if(!L||!L[bd.sa])return null;
+  const key=bd.sa+(bd.op?'o':'');if(SBA[key])return SBA[key];const p=L[bd.sa],D=SBD[bd.sa],ax=p.w/2,ay=p.h-3*HH-4,pt=([x,y])=>[x/2-ax,y/2-ay];
+  bd.sch=pt(D.ch);let c=p.c;
+  if(bd.op){c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d');g.drawImage(p.c,0,0);
+    const[x0,y0,x1,y1]=D.door,gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
+    g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
+    g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
+  return SBA[key]={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),painted:1}}
 let GINIT=0;
 const GT=[],GTS=1024,GC=new Map();
 /* b316: the wide map is far too big for one ground picture, so the ground is painted in 1024x1024 chunks (world pixels), only round
@@ -14260,11 +14305,11 @@ function drawObj(o,i,j,X,Y,a){
       ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.moveTo(fx-1,fy);ctx.quadraticCurveTo(fx,fy-4*fl,fx+1,fy);ctx.closePath();ctx.fill()}}
   else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(bldAt[id(i,j)].des[0])){const bd=bldAt[id(i,j)],p=FIELDART.cells[bd.des[0]][bd.des[1]];
     /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.drawImage(p.c,X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
-  else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?snowBld(s0,bd.kind+(bd.op?'o':'')):s0;ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
+  else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):s0;ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
     if(bd.snow){/* warm window light spilling onto the snow */const fl=.85+.15*Math.sin(time*3+i);lights.push([X-16,Y-34,64,'255,184,104',.34*fl],[X+18,Y-30,64,'255,184,104',.3*fl])}
-    const ch=bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
+    const ch=bd.snow&&bd.sch&&s.painted?bd.sch:bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
       for(let k=bd.sm.length-1;k>=0;k--){const q=bd.sm[k];q.t+=frameDt;if(q.t>4.5){bd.sm.splice(k,1);continue}const px=X+ch[0]+q.t*7+Math.sin(q.t*1.4+q.p)*3,py=Y-2*HH+ch[1]-q.t*15,rr=4+q.t*5;
-        ctx.fillStyle=rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
+        ctx.fillStyle=s.painted?rad(ctx,px,py,0,rr,[`rgba(140,142,156,${.7*(1-q.t/4.5)*a})`,'rgba(150,150,162,0)']):rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
   else if(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell')){const p=FIELDART.cells.dwell[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy+7,p.w,p.h)}
   else if(o==11)ctx.drawImage(WELL.c,X-WELL.ax,Y-WELL.ay+6,WELL.w,WELL.h);
   else if(o==12)ctx.drawImage(BARRELS.c,X-BARRELS.ax,Y-BARRELS.ay+8,BARRELS.w,BARRELS.h);
@@ -14877,7 +14922,7 @@ function draw(){
   /* zone mood: each hunting ground gets its own light (warm dust in the orc field, golden haze in the desert, cold mist in the giant tomb) */
   {const rg=regionOf(P.x,P.y),tg=rg=='orc'?[255,150,70,.2]:rg=='desert'?[255,206,110,.24]:rg=='giant'?[80,170,210,.26]:rg=='volcano'?[255,80,30,.3]:rg=='sea'?[90,160,220,.14]:rg=='golem'?[255,140,70,.22]:rg=='ruin'?[170,160,200,.12]:rg=='ice'?[150,200,255,.22]:[0,0,0,0];tg[3]*=1-.9*NK;/* b333 the zone's daylight colour fades out at night (b406: almost all of it, a warm wash over the night read as haze) */
    ZG=ZG||[0,0,0,0];const kk=Math.min(1,frameDt*1.2);for(let q=0;q<4;q++)ZG[q]+=(tg[q]-ZG[q])*kk;
-   const HF=LQ==0&&!MOBILE;/* b411: zone light at 60%, clearer air */if(ZG[3]>.01){if(HF)ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(${ZG[0]|0},${ZG[1]|0},${ZG[2]|0},${(HF?ZG[3]*2:ZG[3]*(LQ==0?.4:.3))*.6})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
+   const HF=LQ==0&&!MOBILE;/* b411: zone light at 60%, clearer air */if(ZG[3]>.01){if(HF)ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(${ZG[0]|0},${ZG[1]|0},${ZG[2]|0},${(HF?ZG[3]*2:ZG[3]*(LQ==0?.25:.2))*.6})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
    if(LQ==0&&(rg=='giant'||rg=='desert'||rg=='volcano')){const cc=rg=='giant'?'190,225,240':rg=='volcano'?'96,58,46':'255,235,190',fa=(rg=='giant'?.16:rg=='volcano'?.18:.09)*(1-.85*NK)*.55;/* b411 thinner drifting mist *//* b406 drifting dust and mist thin out at night instead of hanging as a pale veil */for(let k=0;k<6;k++){const fx=((k*233+time*(10+k*4))%(W+500))-250,fy=H*(.15+.15*k)+Math.sin(time*.4+k)*24,rr=160+k*26;if(HF){ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(${cc},${fa})`,`rgba(${cc},0)`]);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}else{const pa=ctx.globalAlpha;ctx.globalAlpha=fa;ctx.drawImage(lightSpr(cc),fx-rr,fy-rr,rr*2,rr*2);ctx.globalAlpha=pa}}}}
   /* b382 화염의 섬: rising embers, falling ash, a heat glow from below and smoke-dark sky at the top (world/firenest.js) */
   if(window.FIRENEST&&!DLAY&&regionOf(P.x,P.y)=='volcano')try{FIRENEST.atmo(ctx,{W,H,time,dt:frameDt,LQ,MOBILE,NK,camX,camY})}catch(e){}
@@ -14900,13 +14945,13 @@ function draw(){
   if(flashT>0){flashT-=frameDt;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(120,170,255,${Math.max(0,flashT)*1.1})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
   // colour grade: warm light from the top, cool shade below
   if(LQ==0&&!MOBILE){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,206,150,${.38*(1-.75*NK)})`,'rgba(255,255,255,0)',`rgba(30,50,100,${.3+.1*NK})`]);ctx.fillRect(0,0,W,H)}
-  else{/* phones: the same warm-top / cool-bottom grade as a plain translucent wash (soft-light blending over the whole screen is costly) */ctx.globalCompositeOperation='source-over';if(!GRADE||GRADE.h!=H||GRADE.q!=LQ){GRADE={h:H,q:LQ,g:lin(ctx,0,0,0,H,LQ==0?['rgba(255,196,120,.11)','rgba(255,255,255,0)','rgba(30,50,110,.11)']:['rgba(255,200,130,.07)','rgba(255,255,255,0)','rgba(30,50,100,.08)'])}}ctx.fillStyle=GRADE.g;if(NK<.98){ctx.globalAlpha=1-NK;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
+  else{/* phones: the same warm-top / cool-bottom grade as a plain translucent wash (soft-light blending over the whole screen is costly) */ctx.globalCompositeOperation='source-over';if(!GRADE||GRADE.h!=H||GRADE.q!=LQ){GRADE={h:H,q:LQ,g:lin(ctx,0,0,0,H,/* b412 phones: lighter washes, less veil */LQ==0?['rgba(255,196,120,.05)','rgba(255,255,255,0)','rgba(30,50,110,.06)']:['rgba(255,200,130,.04)','rgba(255,255,255,0)','rgba(30,50,100,.05)'])}}ctx.fillStyle=GRADE.g;if(NK<.98){ctx.globalAlpha=1-NK;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
   /* b273 brighter screen: a light lift of the shadows (one fill), on top of the softer vignette and cool grade *//* b406: by day only; at night the lift greyed every shadow and made the dark look foggy */if(NK<.98){ctx.globalCompositeOperation='screen';ctx.fillStyle=`rgba(255,246,230,${.03*(1-NK)})`;/* b411 .08 -> .03: blacks stay black */ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
   /* slanted sunlight: a few soft beams from the upper left, baked once into one sprite, drifting slowly with the camera (outdoors, by day) */
   if(!DLAY&&LQ<2&&darkK<.6){if(!SHAFT){SHAFT=document.createElement('canvas');SHAFT.width=SHAFT.height=512;const g=SHAFT.getContext('2d');g.translate(256,256);g.rotate(-.62);
       for(const[x,w,a]of[[-170,46,.5],[-95,22,.35],[-20,70,.55],[70,30,.32],[150,54,.45],[215,18,.28]]){const q=g.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,'rgba(255,232,170,0)');q.addColorStop(.5,`rgba(255,232,170,${a})`);q.addColorStop(1,'rgba(255,232,170,0)');g.fillStyle=q;g.fillRect(x-w,-420,w*2,840)}
       g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';const f2=g.createLinearGradient(0,0,0,512);f2.addColorStop(0,'rgba(0,0,0,1)');f2.addColorStop(.75,'rgba(0,0,0,.35)');f2.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f2;g.fillRect(0,0,512,512);const f3=g.createLinearGradient(0,0,512,0);f3.addColorStop(0,'rgba(0,0,0,0)');f3.addColorStop(.25,'rgba(0,0,0,1)');f3.addColorStop(.75,'rgba(0,0,0,1)');f3.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f3;g.fillRect(0,0,512,512)}
-    const S2=Math.max(W,H)*1.5,ox=Math.sin(camX*.0007+time*.03)*W*.08,sa=.09*(1-darkK/.6)*(1-NK);/* b411: beams kept faint (.22 -> .09) so they no longer veil the field *//* b389: at full night the beams are invisible (alpha 0): skip the whole-screen draw */if(sa>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=sa;ctx.drawImage(SHAFT,W/2-S2/2+ox,-S2*.25,S2,S2);ctx.globalAlpha=1}}
+    const S2=Math.max(W,H)*1.5,ox=Math.sin(camX*.0007+time*.03)*W*.08,sa=0;/* b412: beams off. Even faint, they laid a broad pale veil over the field (the user wants a crisp picture) *//* b389: at full night the beams are invisible (alpha 0): skip the whole-screen draw */if(sa>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=sa;ctx.drawImage(SHAFT,W/2-S2/2+ox,-S2*.25,S2,S2);ctx.globalAlpha=1}}
   /* b333 at night every lamp, window and fire carries further and glows warmer */
   if(NK>.01)for(const L of lights){L[2]*=1+.12*NK;L[4]=Math.min(1,L[4]*(1+.3*NK))}
   ctx.globalCompositeOperation='lighter';

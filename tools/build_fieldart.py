@@ -13,7 +13,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'tomb': (1.1, 1.06, 1.08), 'tent': (1.2, 1.06, 1.08), 'totem': (1.2, 1.06, 1.08), 'cactus': (1.3, 1.06, 1.08),
          'palm': (1.3, 1.06, 1.08), 'dbld1': (0.92, 1.0, 1.06), 'dbld2': (0.92, 1.0, 1.06), 'dwell': (0.92, 1.0, 1.06),
          'vprop': (1.1, 1.06, 1.06), 'vprop2': (1.1, 1.06, 1.06), 'wruin': (1.05, 1.06, 1.06), 'wdark': (1.0, 1.06, 1.06),
-         'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06)}
+         'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -62,6 +62,8 @@ SPEC = {
     'wgiant': ('raw_wgiant.png', 3, [43, 39, 73]),
     # town guards (spear tip to boots): 솔빛, 여명, 바람항, 서리성, 잿불
     'guard':  ('raw_guard.png', 5, 80),
+    # 서리성 마을 buildings (snow roofs): potion shop, two-storey house, log cottage; ~3 tiles wide
+    'sbld':   ('raw_sbld.png', 3, [240, 262, 185]),
 }
 
 def main(raw, out, metap, only=None):

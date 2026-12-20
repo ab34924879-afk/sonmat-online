@@ -9,8 +9,8 @@ const META=window.FIELDART_META;if(off||!META){window.FIELDART=null;return}
 const S=2,IMG={},WAIT=[];let left=0,ready=false;
 const FA={ready:false,cells:{}};
 function done(){ready=FA.ready=true;for(const f of WAIT.splice(0))try{f()}catch(e){console.warn('FIELDART',e)}}
-/* big one-place art (the desert town's buildings) loads only when it is first drawn: FA.want(cat) */
-const LAZY=c=>/^(dbld|dwell)/.test(c);
+/* big one-place art (the desert and snow towns' buildings) loads only when it is first drawn: FA.want(cat) */
+const LAZY=c=>/^(dbld|dwell|sbld)/.test(c);
 function load(cat,cb){const im=new Image();im.decoding='async';
   im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map(m=>{const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
       return{c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S}});cb()};

@@ -25,7 +25,8 @@
   if(/[?&]uihq=0\b/.test(location.search))return;
   /* b426: character select left out. Its 1000px-wide stage hit the 46%-of-width cap and was shrunk to 0.85x;
      it now sizes itself from the window height in CSS (index.html, 'b426 PC'), which also keeps its canvases sharp. */
-  const IDS=['login','srvOv'];let q=0;
+  /* b427: server select left out too; ui/pcentry.css sizes it from the window height over its own wide painting */
+  const IDS=['login'];let q=0;
   function fit(){q=0;const B=document.body,pc=!B.classList.contains('touch')&&innerWidth>=900&&innerHeight>=560;
     for(const id of IDS){const ov=document.getElementById(id);if(!ov)continue;const box=ov.querySelector(':scope>.box');if(!box)continue;
       if(!pc||ov.hidden){if(box.style.zoom)box.style.zoom='';continue}

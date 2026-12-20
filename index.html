@@ -578,6 +578,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 .srvGo{margin-top:2px;padding:11px;border-radius:10px;border:1px solid #ffd77a;text-align:center;font-weight:800;letter-spacing:.2em;color:#2a1804;background:linear-gradient(180deg,#ffe9a8,#e7b54a 55%,#b9802a)}
 .srvChip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #c9a25a77;background:#1a1209cc;color:#ffe0a0;font:inherit;font-size:12px;cursor:pointer;letter-spacing:.04em}
 #srvOv .box{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:28px 16px 20px;text-align:center}
+.srvDesc,.srvMeta{display:none}
 .csSlot canvas.qmL{opacity:0!important}
 #intOv{position:fixed;inset:0;z-index:4;background:#000;overflow:hidden}#intOv.in{animation:intIn .55s ease-out}@keyframes intIn{0%{opacity:0;filter:brightness(2.2)}100%{opacity:1;filter:none}}
 #intCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
@@ -850,8 +851,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
-<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425">')</script>
-<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=426"></script>
+<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=427">')</script>
+<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=427"></script>
 <script src="guard/guards.js?v=410"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
@@ -10075,7 +10076,7 @@ const CSQ={
   mage:['불꽃은 아직 꺼지지 않았어.','책장을 넘길 때마다 세상이 조금씩 넓어져.','마나가 차오르는 소리, 들려?','주문은 짧게, 생각은 길게.']};
 
 /* ---------- servers: add an entry here to open a new one (its players only see each other) ---------- */
-const SERVERS=[{id:'yeomyeong',name:'여명',sub:'첫 번째 서버 · 새벽이 밝아 오는 땅',tag:'신규',cap:100}];
+const SERVERS=[{id:'yeomyeong',name:'여명',sub:'첫 번째 서버 · 새벽이 밝아 오는 땅',tag:'신규',cap:100,desc:'모든 모험이 시작되는 첫 번째 서버예요. 처음 오셨다면 이곳에서 첫걸음을 떼어 보세요.'}];
 const srvOf=()=>{const v=sessionStorage.getItem('af-srv');return SERVERS.find(x=>x.id==v)||null};
 const SUN='<svg class="srvSun" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="sg" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#ffc85a"/><stop offset="1" stop-color="#c8641e"/></radialGradient></defs><g stroke="#ffd98a" stroke-width="2.2" stroke-linecap="round" opacity=".9">'+[...Array(9)].map((_,k)=>{const a=Math.PI*(1+k/8),c=Math.cos(a),s=Math.sin(a);return`<line x1="${32+c*19}" y1="${40+s*19}" x2="${32+c*27}" y2="${40+s*27}"/>`}).join('')+'</g><path d="M14 40a18 18 0 0 1 36 0z" fill="url(#sg)"/><path d="M4 41h56" stroke="#e8b45a" stroke-width="2.4" stroke-linecap="round"/><path d="M12 47h40M20 53h24" stroke="#a8783a" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg>';
 async function srvCount(id){try{const r=await fetch(`${RTDB}/online/${id}.json?auth=${encodeURIComponent(await CLOUD.tok())}`,{cache:'no-store'});if(!r.ok)return null;const j=await r.json()||{},t=Date.now();return Object.values(j).filter(v=>typeof v=='number'&&t-v<90000).length}catch(e){return null}}
@@ -10083,7 +10084,7 @@ function showServers(){$('slotOv').hidden=true;$('start').hidden=true;$('srvOv')
   const W=$('srvWho');W.textContent='';const ws=document.createElement('span');ws.textContent=`접속 계정 ${ACCT}`;W.append(ws);
   for(const sv of SERVERS){const b=document.createElement('button');b.className='srvC'+(sv.id==cur||SERVERS.length==1?' on':'');
     b.innerHTML=`<div class="srvTop">${SUN}<div><div class="srvNm">${sv.name} 서버</div><div class="srvSub">${sv.sub}</div></div>${sv.tag?`<span class="srvTag">${sv.tag}</span>`:''}</div>
-      <div class="srvBar"><i></i></div><div class="srvSt"><b style="--c:#888">확인 중…</b><span class="srvN"></span></div><div class="srvGo">입장하기</div>`;
+      <p class="srvDesc">${sv.desc||''}</p><div class="srvMeta"><span>서버 유형<b>${sv.tag||'일반'}</b></span><span>최대 인원<b>${sv.cap}명</b></span><span>캐릭터<b>모든 서버 공용</b></span></div><div class="srvBar"><i></i></div><div class="srvSt"><b style="--c:#888">확인 중…</b><span class="srvN"></span></div><div class="srvGo">입장하기</div>`;
     b.onclick=()=>{SND.play?.('click');sessionStorage.setItem('af-srv',sv.id);try{localStorage.setItem('af-srv-last',sv.id)}catch(e){}$('srvOv').hidden=true;showSlots()};L.append(b);
     const paint=n=>{const st=b.querySelector('.srvSt b'),bar=b.querySelector('.srvBar i'),nn=b.querySelector('.srvN');
       if(n==null){st.textContent='원활';st.style.setProperty('--c','#6fdc7a');bar.style.width='6%';bar.style.background='linear-gradient(90deg,#4fbf5a,#9ff0a0)';nn.textContent='';return}

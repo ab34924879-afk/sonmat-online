@@ -1,0 +1,128 @@
+/* b427 PC entry screens: login, server select and character select dressed as one set.
+   Night black-brown and navy panels, an antique-gold double rim, matte gold buttons of one height.
+   Mouse-and-keyboard screens at least 1100x621 only: phones, tablets and the touch layout are untouched.
+   ?uihq=0 turns it off together with the rest of the HQ UI. */
+@media (min-width:1100px) and (min-height:621px){
+body:not(.touch){
+  --peGold:#c9a45c;--peGoldHi:#ecd49a;--peGoldLo:#7d5f2c;--peInk:#0c0b12;--peNavy:rgba(14,16,30,.82);--peBrown:rgba(22,15,10,.86);
+  --pePanel:linear-gradient(180deg,rgba(24,19,24,.9),rgba(11,11,20,.93) 55%,rgba(9,8,12,.95));
+  --peRim:linear-gradient(180deg,#ecd49a,#9c7a3c 30%,#6e5226 60%,#c9a45c);
+}
+
+/* ---------- shared panel, inputs and buttons ---------- */
+body:not(.touch) #login .dkPanel,body:not(.touch) #slotOv .csInfo.dkPanel{
+  background:var(--pePanel) padding-box,var(--peRim) border-box;border:1px solid transparent;border-radius:12px;
+  box-shadow:inset 0 0 0 4px rgba(6,5,9,.55),inset 0 0 0 5px rgba(201,164,92,.22),inset 0 18px 40px -20px rgba(236,212,154,.16),0 18px 50px rgba(0,0,0,.7)}
+body:not(.touch) #login .dkPanel::before,body:not(.touch) #login .dkPanel::after,
+body:not(.touch) #slotOv .csInfo.dkPanel::before,body:not(.touch) #slotOv .csInfo.dkPanel::after{
+  width:9px;height:9px;background:linear-gradient(135deg,#f3dfa8,#a27c38);box-shadow:0 0 0 1px #2a1e0e,0 0 6px rgba(236,212,154,.35);top:-5px;left:calc(50% - 4.5px)}
+body:not(.touch) #login .dkPanel::after,body:not(.touch) #slotOv .csInfo.dkPanel::after{top:auto;bottom:-5px}
+
+body:not(.touch) .ov.dk .go{font-family:'SonmatUI','Gowun Batang',serif;font-weight:700;letter-spacing:.14em;color:#23180a;
+  background:linear-gradient(180deg,#ead49a,#cfab62 46%,#a98140 54%,#8e6a32) padding-box,linear-gradient(180deg,#f6e4b4,#8a6a30) border-box;
+  border:1px solid transparent;border-radius:8px;text-shadow:0 1px 0 rgba(255,240,200,.45);
+  box-shadow:inset 0 1px 0 rgba(255,246,214,.55),inset 0 -2px 6px rgba(60,38,10,.35),0 3px 10px rgba(0,0,0,.55);transition:filter .15s,box-shadow .15s}
+body:not(.touch) .ov.dk .go:hover{filter:brightness(1.07);box-shadow:inset 0 1px 0 rgba(255,246,214,.6),inset 0 -2px 6px rgba(60,38,10,.3),0 0 0 1px rgba(236,212,154,.35),0 4px 14px rgba(0,0,0,.6)}
+body:not(.touch) .ov.dk .go.alt{color:#e9dbb8;text-shadow:none;letter-spacing:.1em;
+  background:linear-gradient(180deg,#1d1a26,#110f17) padding-box,linear-gradient(180deg,#bf9a55,#5e4622) border-box;
+  box-shadow:inset 0 1px 0 rgba(236,212,154,.12),0 3px 10px rgba(0,0,0,.55)}
+body:not(.touch) .ov.dk .go.alt:hover{filter:none;color:#fff0cc;background:linear-gradient(180deg,#262233,#16131d) padding-box,linear-gradient(180deg,#e2c27e,#7a5c2c) border-box}
+body:not(.touch) .ov.dk .go:focus-visible{outline:2px solid rgba(236,212,154,.7);outline-offset:2px}
+
+/* ---------- 1. login (the box is zoomed by ui/hq.js, so sizes here are at 400px scale) ---------- */
+/* a wide painting of the same gate instead of the tall one stretched across the screen */
+body:not(.touch) #login>.dkArt.g>i{width:100vw;-webkit-mask-image:none;mask-image:none;background-image:url(../portrait/bg/gate-wide.webp?v=427);background-position:50% 62%;background-size:cover}
+body:not(.touch) #login.hqWideOn>.dkArt.g::before{background:radial-gradient(ellipse 34% 58% at 66% 50%,rgba(6,5,10,.62),rgba(6,5,10,.18) 100%),linear-gradient(180deg,rgba(5,4,8,.25),rgba(5,4,8,.1) 40%,rgba(5,4,8,.55))}
+body:not(.touch) #login.form>.dkShade{background:linear-gradient(90deg,rgba(4,3,6,.38),rgba(4,3,6,.08) 30%,rgba(4,3,6,.08) 48%,rgba(4,3,6,.3) 66%,rgba(4,3,6,.38))}
+body:not(.touch) #login .box.hqWide{gap:72px}
+/* left: crest and title read as one emblem */
+body:not(.touch) #login .box.hqWide>.hqL{text-align:center;filter:drop-shadow(0 6px 18px rgba(0,0,0,.85))}
+body:not(.touch) #login .box.hqWide .dkCrest{width:120px;height:120px;margin:0 auto 4px}
+body:not(.touch) #login .box.hqWide .dkCrest img{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(236,200,120,.28)) drop-shadow(0 4px 8px #000)}
+body:not(.touch) #login .box.hqWide .dkLogo{filter:drop-shadow(0 3px 6px rgba(0,0,0,.9))}
+body:not(.touch) #login .box.hqWide .dkMotto small{color:#d8c08a;letter-spacing:.32em}
+body:not(.touch) #login .box.hqWide .dkMotto b{color:#efdcab;letter-spacing:.18em}
+body:not(.touch) #login .box.hqWide .dkMotto i{display:block;width:70%;height:1px;margin:8px auto 0;background:linear-gradient(90deg,transparent,rgba(201,164,92,.75),transparent)}
+/* right: the sign-in panel */
+body:not(.touch) #login .dkPanel{padding:20px 20px 16px}
+body:not(.touch) #login .dkPanel>.sub:first-child{font-family:'SonmatUI','Gowun Batang',serif;color:#efdcab;letter-spacing:.06em;padding-bottom:10px;margin-bottom:10px!important;
+  background:linear-gradient(90deg,transparent,rgba(201,164,92,.6) 25%,rgba(236,212,154,.8) 50%,rgba(201,164,92,.6) 75%,transparent) bottom/100% 1px no-repeat}
+body:not(.touch) #login.dk .lgL{font-size:12.5px;color:#cdb582;letter-spacing:.08em}
+body:not(.touch) #login.dk .lgL input{background:linear-gradient(180deg,rgba(6,6,12,.92),rgba(14,12,20,.92));border:1px solid #4e4130;border-radius:7px;padding:10px 12px;margin-top:4px;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
+body:not(.touch) #login.dk .lgL input:focus{border-color:#c9a45c;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 2px rgba(201,164,92,.2)}
+body:not(.touch) #login.dk .lgB{gap:8px;margin-top:8px}
+body:not(.touch) #login.dk .lgB .go{min-height:42px;height:42px;padding:0 16px;font-size:16px;width:100%}
+body:not(.touch) #login .lgFind{font-size:12.5px;margin-top:10px;color:#bfa776;text-decoration-color:rgba(191,167,118,.4)}
+/* footer: one quiet block under the panel instead of three scattered lines */
+body:not(.touch) #login .box.hqWide .lgNote,body:not(.touch) #login .box.hqWide .lgGuide,body:not(.touch) #login .box.hqWide .lgPol,body:not(.touch) #login .box.hqWide .lgPay{
+  margin:0;padding:0 16px;background:rgba(8,7,12,.55);text-shadow:0 1px 2px #000}
+body:not(.touch) #login .box.hqWide .lgNote{margin-top:14px;padding-top:11px;border-radius:9px 9px 0 0;font-size:11.5px;line-height:1.7;color:rgba(232,218,186,.82);border:1px solid rgba(201,164,92,.18);border-bottom:0}
+body:not(.touch) #login .box.hqWide .lgGuide{padding-top:8px;font-size:12px;border-left:1px solid rgba(201,164,92,.18);border-right:1px solid rgba(201,164,92,.18)}
+body:not(.touch) #login .box.hqWide .lgPol{padding-top:4px;font-size:11.5px;border-left:1px solid rgba(201,164,92,.18);border-right:1px solid rgba(201,164,92,.18)}
+body:not(.touch) #login .box.hqWide .lgPay{padding:4px 16px 10px;border-radius:0 0 9px 9px;font-size:11px;color:rgba(232,218,186,.62);border:1px solid rgba(201,164,92,.18);border-top:0}
+body:not(.touch) #login .box.hqWide .lgNote:empty{display:none}
+body:not(.touch) #login .box.hqWide .lgNote:empty+.lgGuide{margin-top:14px;padding-top:11px;border-radius:9px 9px 0 0;border-top:1px solid rgba(201,164,92,.18)}
+
+/* ---------- 2. server select ---------- */
+body:not(.touch) #srvOv{background:#07060b url(../portrait/bg/dawn-wide.webp?v=427) 50% 50%/cover no-repeat;display:flex;align-items:center;justify-content:center}
+body:not(.touch) #srvOv::before{background:radial-gradient(ellipse 42% 52% at 50% 52%,rgba(6,6,12,.55),rgba(6,6,12,0) 100%),linear-gradient(180deg,rgba(5,5,10,.35),rgba(5,5,10,0) 30%,rgba(5,5,10,0) 70%,rgba(5,5,10,.6))!important;opacity:1!important}
+body:not(.touch) #srvOv::after{display:none}
+body:not(.touch) #srvOv .box{max-width:none;width:min(92vw,84vh);margin:auto;padding:4vh 0 3vh}
+body:not(.touch) #srvOv .dkLogo{font-size:clamp(36px,5vh,78px);filter:drop-shadow(0 3px 8px rgba(0,0,0,.95))}
+body:not(.touch) #srvOv #srvWho{font-size:clamp(12px,1.35vh,20px);margin:.8vh 0 3vh;color:#d8c08a;text-shadow:0 1px 3px #000}
+body:not(.touch) #srvL{max-width:none;margin:0 auto;grid-template-columns:1fr;gap:2vh}
+body:not(.touch) .srvC{gap:1.6vh;padding:3.2vh 3.4vh 3vh;border-radius:14px;color:#efe3c6;
+  background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(236,200,120,.1),transparent 70%) padding-box,var(--pePanel) padding-box,var(--peRim) border-box;border:1px solid transparent;
+  box-shadow:inset 0 0 0 5px rgba(6,5,9,.55),inset 0 0 0 6px rgba(201,164,92,.2),0 24px 60px rgba(0,0,0,.75);transition:transform .18s,box-shadow .18s}
+body:not(.touch) .srvC:hover,body:not(.touch) .srvC:focus-visible{transform:none;box-shadow:inset 0 0 0 5px rgba(6,5,9,.55),inset 0 0 0 6px rgba(236,212,154,.38),0 0 0 1px rgba(236,212,154,.35),0 24px 60px rgba(0,0,0,.75)}
+body:not(.touch) .srvC.on{box-shadow:inset 0 0 0 5px rgba(6,5,9,.55),inset 0 0 0 6px rgba(236,212,154,.42),0 0 0 2px rgba(201,164,92,.55),0 0 36px rgba(201,164,92,.16),0 24px 60px rgba(0,0,0,.75)}
+body:not(.touch) .srvTop{gap:2vh;padding-bottom:1.8vh;background:linear-gradient(90deg,transparent,rgba(201,164,92,.55) 20%,rgba(236,212,154,.7) 50%,rgba(201,164,92,.55) 80%,transparent) bottom/100% 1px no-repeat}
+body:not(.touch) .srvSun{width:clamp(56px,9vh,120px);height:clamp(56px,9vh,120px);filter:drop-shadow(0 0 8px rgba(236,190,110,.3))}
+body:not(.touch) .srvNm{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;font-size:clamp(28px,4.4vh,64px);letter-spacing:.1em;background:linear-gradient(180deg,#fbefcc,#dcb86c 55%,#a8823e);-webkit-background-clip:text;background-clip:text}
+body:not(.touch) .srvSub{font-size:clamp(12px,1.55vh,22px);color:#cbb68a;margin-top:.4vh}
+body:not(.touch) .srvTag{font-size:clamp(11px,1.3vh,18px);padding:.4vh 1.2vh;border-color:rgba(201,164,92,.6);color:#ecd49a;background:rgba(30,22,12,.7)}
+body:not(.touch) .srvDesc{display:block;margin:0;font-size:clamp(13px,1.7vh,24px);line-height:1.65;color:#e4d6b4}
+body:not(.touch) .srvMeta{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh}
+body:not(.touch) .srvMeta span{display:flex;flex-direction:column;gap:.5vh;padding:1.2vh 1.4vh;border-radius:8px;background:rgba(6,6,12,.6);border:1px solid rgba(201,164,92,.18);font-size:clamp(11px,1.3vh,18px);color:#a99573;letter-spacing:.06em}
+body:not(.touch) .srvMeta b{font-size:clamp(13px,1.75vh,25px);color:#f0e2bf;font-weight:600;letter-spacing:.02em}
+body:not(.touch) .srvBar{height:clamp(6px,.9vh,12px);background:rgba(4,4,8,.8);border-color:rgba(201,164,92,.2)}
+body:not(.touch) .srvSt{font-size:clamp(13px,1.6vh,22px);color:#e0cfa6}
+body:not(.touch) .srvSt b::before{width:clamp(8px,1vh,13px);height:clamp(8px,1vh,13px);box-shadow:0 0 5px var(--c)}
+body:not(.touch) .srvGo{margin-top:.6vh;padding:0;height:clamp(46px,6.4vh,92px);display:flex;align-items:center;justify-content:center;border-radius:9px;
+  font-family:'SonmatUI','Gowun Batang',serif;font-size:clamp(17px,2.3vh,32px);font-weight:700;letter-spacing:.3em;color:#23180a;text-shadow:0 1px 0 rgba(255,240,200,.45);
+  background:linear-gradient(180deg,#ead49a,#cfab62 46%,#a98140 54%,#8e6a32) padding-box,linear-gradient(180deg,#f6e4b4,#8a6a30) border-box;border:1px solid transparent;
+  box-shadow:inset 0 1px 0 rgba(255,246,214,.55),inset 0 -2px 6px rgba(60,38,10,.35),0 4px 12px rgba(0,0,0,.55)}
+body:not(.touch) .srvC:hover .srvGo{filter:brightness(1.07)}
+body:not(.touch) #srvOv .csHint{font-size:clamp(12px,1.45vh,20px);margin-top:2.4vh;color:#cdb98e;text-shadow:0 1px 3px #000}
+
+/* ---------- 3. character select ---------- */
+/* the same gate painting far behind, deep in shadow, so the three screens read as one place */
+body:not(.touch) #slotOv{background:linear-gradient(180deg,rgba(6,5,9,.82),rgba(6,5,9,.88) 60%,rgba(6,5,9,.95)),#07060b url(../portrait/bg/gate-wide.webp?v=427) 50% 60%/cover no-repeat}
+body:not(.touch) #slotOv::before,body:not(.touch) #slotOv::after{display:none}
+/* resting heroes: under low light, not a black cut-out: outline, gear and cloth read */
+body:not(.touch) #slotOv .csSlot:not(.on) .fig canvas{filter:brightness(.3) saturate(.38) contrast(1.18) drop-shadow(0 0 1px rgba(160,172,215,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.9))!important}
+body:not(.touch) #slotOv .csSlot:not(.on):hover .fig canvas{filter:brightness(.45) saturate(.5) contrast(1.1) drop-shadow(0 0 1px rgba(200,190,170,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.9))!important}
+body:not(.touch) #slotOv .csStage.pbg .csSlot:not(.on){background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(8,8,16,.42),rgba(0,0,0,0) 100%)}
+/* the chosen hero: a warm key light, a quieter ring of fire */
+body:not(.touch) #slotOv .csSlot.on .pfx{opacity:.5!important}
+body:not(.touch) #slotOv .csSlot.on .vol{opacity:.55!important}
+body:not(.touch) #slotOv .csSlot.on .fig canvas{filter:brightness(1.05) contrast(1.05) saturate(1.04) drop-shadow(0 0 1px rgba(255,232,190,.5)) drop-shadow(0 0 10px rgba(236,190,110,.16)) drop-shadow(0 8px 12px rgba(0,0,0,.85))!important}
+body:not(.touch) #slotOv .csStage.pbg{box-shadow:0 0 0 1px rgba(201,164,92,.45),0 0 0 5px rgba(8,7,12,.8),0 0 0 6px rgba(201,164,92,.22),0 24px 60px rgba(0,0,0,.7)}
+body:not(.touch) #slotOv .csSlot .plate b{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;letter-spacing:.06em}
+/* details panel: name heading, three rows, the hero's line, then a clear start and a separate small delete */
+body:not(.touch) #slotOv .csInfo h3{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;color:#efdcab;letter-spacing:.12em;padding-bottom:1.2vh;
+  background:linear-gradient(90deg,transparent,rgba(201,164,92,.6) 25%,rgba(236,212,154,.8) 50%,rgba(201,164,92,.6) 75%,transparent) bottom/100% 1px no-repeat}
+body:not(.touch) #slotOv .csInfo dt{color:#b89a62;letter-spacing:.1em}
+body:not(.touch) #slotOv .csInfo dd{background:rgba(6,6,12,.62);border-color:rgba(201,164,92,.16);color:#f0e4c6}
+body:not(.touch) #slotOv .csQuote{border-left:2px solid #b8955a;background:linear-gradient(90deg,rgba(201,164,92,.1),rgba(10,10,20,.35));color:#e9dcbc;font-style:normal}
+body:not(.touch) #slotOv .csBtns{align-items:stretch}
+body:not(.touch) #slotOv .csBtns .go{border-radius:8px;letter-spacing:.24em}
+body:not(.touch) #slotOv .csBtns .csDel{align-self:center;height:auto;min-height:0;padding:.7vh 1.6vh;border-radius:7px;font-size:clamp(12px,1.3vh,18px);color:#e2a596;
+  background:rgba(30,10,10,.55);border:1px solid rgba(168,72,58,.6);box-shadow:none;letter-spacing:.08em}
+body:not(.touch) #slotOv .csBtns .csDel:hover{color:#ffc4b6;border-color:#c8584a;background:rgba(60,16,12,.7)}
+body:not(.touch) #slotOv .csBtns .csDel.arm{background:#8a2a1c;color:#fff;border-color:#e07060}
+body:not(.touch) #slotOv #slotWho button{background:rgba(14,12,20,.8);border-color:rgba(201,164,92,.45);color:#e9dbb8}
+body:not(.touch) #slotOv #slotWho button:hover{border-color:#ecd49a;color:#fff0cc}
+body:not(.touch) #slotOv .csIntro{color:#cdb98e}
+}

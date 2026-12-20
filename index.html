@@ -9076,7 +9076,8 @@ function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
   if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
-  const rg=rangeP(),kind=wKind();P.atkCd=atkCdP();atkSeq++;
+  /* b446: melee reach depends on the screen direction (rangeP(target)); the check above already uses it, so the hit check must too, or a target in reach but past the old all-round 1.35 got '사거리 밖' */
+  const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
   if(kind!='bow'){P.swingT=swDur();/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */const lag=Math.round(P.swingT*impU(P.cs)*1000);setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1)},lag)}return}

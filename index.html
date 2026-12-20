@@ -9906,7 +9906,7 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventLis
 function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;if(nw&&!quiet){toast(`⚔ 반복 공격: ${m.t.name||'몬스터'} · ${document.body.classList.contains('touch')?'움직이거나 땅을 누르면':'이동하거나 ESC로'} 멈춤`);SND.play?.('click')}}
 function atkStop(why){if(!mobHold)return false;const m=mobHold;mobHold=null;mOnce=null;mPress=null;if(P.pend===m){P.mv=null;P.pend=null}m.lockT=0;if(why)toast(why);return true}
 addEventListener('pointermove',e=>{const q=mPress;if(!q||q.id!=e.pointerId||q.lock)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;
-  if(dy>=26&&dy>Math.abs(dx)*1.2&&(mobHold===q.m||q.touch&&target===q.m)&&!q.m.dead){q.lock=true;atkLock(q.m)}},true);
+  /* b448: a drag of 26 px in any direction locks the attack order (it used to be downward only) */if(Math.hypot(dx,dy)>=26&&(mobHold===q.m||q.touch&&target===q.m)&&!q.m.dead){q.lock=true;atkLock(q.m)}},true);
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{const q=mPress;if(!q||q.id!=e.pointerId)return;mPress=null;if(q.lock||mobHold!==q.m)return;
   /* plain click: one blow. If it already landed while the button was down, stop now; otherwise stop right after the next one (walking up to it first) */
   if(atkSeq>q.n)mobHold=null;else mOnce={m:q.m,n:atkSeq}},true);

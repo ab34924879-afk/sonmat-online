@@ -148,7 +148,8 @@ def do_sheet2(path, out_path, quality):
     res = np.zeros_like(pm)
     for r in range(8):
         for k in range(n):
-            t = DIE_T[k] if '_die' in name else 1.0
+            # width-only pass: the same strength on every frame, death included, so no frame mixes old and new widths
+            t = 1.0
             res[r * C:(r + 1) * C, k * C:(k + 1) * C] = warp_pass2(np.ascontiguousarray(pm[r * C:(r + 1) * C, k * C:(k + 1) * C]), C, r, P, t)
     a = res[..., 3:4]
     rgb = np.where(a > 1e-4, res[..., :3] / np.maximum(a, 1e-4), 0)

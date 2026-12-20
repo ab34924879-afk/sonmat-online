@@ -1051,7 +1051,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/hitfeel.js?v=446"></script>
+<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=450"></script><script src="fieldfx/hitfeel.js?v=450"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=438"></script><script src="sprite/shadowx.js?v=448"></script><script src="sprite/hero-sprites.js?v=449"></script>
 <script src="art/mobs/meta.js?v=448"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=448"></script>
@@ -11064,9 +11064,11 @@ const FBFX=(()=>{
     ctx.restore()}
 
   /* impact: a quick hot bloom that rolls up and cools to red, a few embers, then a little dark smoke. k scales it (.6 for a wall hit) */
-  function boom(x,y,k){k=k||1;const lo=LQ>=2,lite=lo||MOBILE||LQ;BM.push({x,y,t:0,k});
-    const nf=Math.round((lo?5:lite?8:11)*k),ne=Math.round((lo?4:lite?7:10)*k),ns=Math.round((lo?1:lite?3:4)*k);
-    for(let i=0;i<nf;i++){const a=i/nf*6.283+rnd(-.3,.3),sp=rnd(35,85)*k;flame(x,y,22,Math.cos(a)*sp,Math.sin(a)*sp*.55,rnd(10,45),rnd(.34,.52),rnd(6,9)*k,rnd(12,18)*k,rnd(1.1,1.9),4.6,.75)}
+  /* b450 (타격감 2차, HITFEEL on): the blast keeps its hot centre but its outer flames spread less, end smaller and glow less, so the monster stays visible */
+  const SOFTB=!!window.HITFEEL;
+  function boom(x,y,k){k=k||1;const lo=LQ>=2,lite=lo||MOBILE||LQ;BM.push({x,y,t:0,k});const so=SOFTB?.62:1;
+    const nf=Math.round((lo?5:lite?8:11)*k*(SOFTB?.8:1)),ne=Math.round((lo?4:lite?7:10)*k),ns=Math.round((lo?1:lite?3:4)*k);
+    for(let i=0;i<nf;i++){const a=i/nf*6.283+rnd(-.3,.3),sp=rnd(35,85)*k*so;flame(x,y,22,Math.cos(a)*sp,Math.sin(a)*sp*.55,rnd(10,45)*(SOFTB?.7:1),rnd(.34,.52)*(SOFTB?.8:1),rnd(6,9)*k*(SOFTB?.8:1),rnd(12,18)*k*(SOFTB?.65:1),rnd(1.1,1.9),4.6,SOFTB?.6:.75)}
     flame(x,y,24,0,0,30,.3,8*k,15*k,.9,3.8,.7);
     for(let i=0;i<ne;i++){const a=rnd(0,6.283),sp=rnd(60,150)*k;ember(x,y,22,Math.cos(a)*sp,Math.sin(a)*sp*.55,rnd(40,130),rnd(.4,.75),-260)}
     for(let i=0;i<ns;i++){const a=rnd(0,6.283);smoke(x,y,24+rnd(0,8),Math.cos(a)*rnd(6,16),Math.sin(a)*rnd(4,9),rnd(18,32),rnd(.8,1.15),8*k,rnd(22,30)*k,rnd(.42,.55),rnd(.12,.22))}}
@@ -11080,9 +11082,9 @@ const FBFX=(()=>{
       ctx.globalAlpha=a;ctx.save();ctx.translate(X+p.dx,Y+p.dy-p.z);ctx.rotate(p.rot);ctx.drawImage(S.s[p.v],-s,-s,s*2,s*2);ctx.restore()}
     ctx.globalCompositeOperation='lighter';
     for(const b of BM){const[X,Y]=iso(b.x,b.y),u=b.t/.45,a=1-u;b.t+=dt;
-      lights.push([X,Y-20,120*b.k*a,'255,140,50',.7*a]);
+      lights.push([X,Y-20,(SOFTB?80:120)*b.k*a,'255,140,50',(SOFTB?.5:.7)*a]);
       /* ground glow ring and a very short hot flash at the centre */
-      ctx.save();ctx.translate(X,Y);ctx.scale(1,.45);glow(0,0,(20+30*u)*b.k,'255,120,40',.45*a);ctx.restore();
+      ctx.save();ctx.translate(X,Y);ctx.scale(1,.45);glow(0,0,(20+30*u)*b.k*(SOFTB?.8:1),'255,120,40',(SOFTB?.3:.45)*a);ctx.restore();
       if(b.t<.07)glow(X,Y-22,(12+40*b.t)*b.k,'255,200,110',(1-b.t/.07)*.55)}
     for(let i=BM.length-1;i>=0;i--)if(BM[i].t>.45)BM.splice(i,1);
     /* two flame passes: cooled flames (red/orange) with normal blending so they keep their colour, then hot ones and embers added on top */
@@ -11101,7 +11103,7 @@ const FBFX=(()=>{
    No ground circle. Bolt shapes are rebuilt only on a re-strike, so most frames just stroke stored paths.
    Uses the game's globals at call time: ctx, iso, time, frameDt, LQ, MOBILE, lights, glow, mobs. */
 const TBFX=(()=>{
-  const BL=[];
+  const BL=[];/* b450 (타격감 2차): with HITFEEL on, a slimmer, dimmer bolt so the struck monster's face, body and flinch stay readable inside it; the blue arcs at the hit stay */const SOFT=!!window.HITFEEL;
   const rnd=(a,b)=>a+Math.random()*(b-a);
   /* jagged channel by midpoint displacement; sideways jitter is wide, vertical jitter small, so it reads as falling */
   function zig(x0,y0,x1,y1,dsp,n){let P=[[x0,y0],[x1,y1]];for(let it=0;it<n;it++){const Q=[P[0]];for(let q=1;q<P.length;q++){const[a0,b0]=P[q-1],[a1,b1]=P[q],dx=a1-a0,dy=b1-b0,l=Math.hypot(dx,dy)||1,o=(Math.random()-.5)*dsp;
@@ -11133,16 +11135,16 @@ const TBFX=(()=>{
       if(b.big)lights.push([X,Y-30,90*Math.max(a,g*.6),'150,200,255',.35*Math.max(a,g)]);
       if(a>.02){ctx.save();ctx.translate(X,Y);
         /* halo, glow, core: wide and faint to thin and white */
-        const L=lite?[[7*W,'80,130,255',.28],[3.2*W,'160,210,255',.8],[1.4*W,'255,255,255',1]]:[[16*W,'70,100,255',.1],[8*W,'90,150,255',.24],[3.4*W,'170,215,255',.8],[1.5*W,'255,255,255',1]];
+        const L=SOFT?(lite?[[4.5*W,'80,130,255',.18],[2.2*W,'160,210,255',.7],[1.1*W,'255,255,255',.95]]:[[9*W,'70,100,255',.06],[4.5*W,'90,150,255',.16],[2.4*W,'170,215,255',.7],[1.2*W,'255,255,255',.95]]):lite?[[7*W,'80,130,255',.28],[3.2*W,'160,210,255',.8],[1.4*W,'255,255,255',1]]:[[16*W,'70,100,255',.1],[8*W,'90,150,255',.24],[3.4*W,'170,215,255',.8],[1.5*W,'255,255,255',1]];
         for(const[w,c,o]of L){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;path(b.sp)}
         for(const[f,d]of b.fk){const s=d==1?1:.6;if(!lite){ctx.strokeStyle=`rgba(90,160,255,${.22*a*s})`;ctx.lineWidth=6*s*W;path(f)}ctx.strokeStyle=`rgba(180,222,255,${.7*a*s})`;ctx.lineWidth=2*s*W;path(f);ctx.strokeStyle=`rgba(255,255,255,${.85*a*s})`;ctx.lineWidth=.9*s;path(f)}
-        for(const p of b.gl)glow(p[0],p[1],b.big?30:22,'100,150,255',.15*a);
+        for(const p of b.gl)glow(p[0],p[1],b.big?30:22,'100,150,255',(SOFT?.07:.15)*a);
         /* where it leaves the cloud */
         glow(b.sp[0][0],-b.top+10,b.big?50:34,'140,190,255',.25*a);
         ctx.restore()}
       /* ground hit: hard flash, flat light pool, arcs crawling over the ground, sparks */
-      if(g>0){glow(X,Y-6,(b.big?24:17)*(1+.4*(1-g)),'200,230,255',.75*g);
-        ctx.save();ctx.translate(X,Y);ctx.scale(1,.42);glow(0,0,(b.big?56:38)*(.6+.6*(1-g)),'110,170,255',.4*g);ctx.restore()}
+      if(g>0){/* the ground flash sits at the feet: kept low and small so it never fills the body */glow(X,Y-(SOFT?2:6),(SOFT?(b.big?14:10):(b.big?24:17))*(1+.4*(1-g)),'200,230,255',(SOFT?.5:.75)*g);
+        ctx.save();ctx.translate(X,Y);ctx.scale(1,.42);glow(0,0,(SOFT?(b.big?40:28):(b.big?56:38))*(.6+.6*(1-g)),'110,170,255',(SOFT?.25:.4)*g);ctx.restore()}
       if(b.t<.42){if(time-b.arcT>.05){b.arcT=time;b.arc=[];const n=lo?2:b.big?6:4;for(let k=0;k<n;k++){const an=rnd(0,6.283),r=rnd(18,b.big?52:36);b.arc.push(zig(0,-1,Math.cos(an)*r,Math.sin(an)*r*.45,r*.5,3))}}
         const aa=1-b.t/.42;ctx.save();ctx.translate(X,Y);ctx.strokeStyle=`rgba(150,210,255,${.55*aa})`;ctx.lineWidth=2.2;for(const p of b.arc)path(p);ctx.strokeStyle=`rgba(240,250,255,${.9*aa})`;ctx.lineWidth=.9;for(const p of b.arc)path(p);ctx.restore()}
       ctx.lineWidth=1.2;for(const p of b.spk){const tt=b.t-p[2];if(tt<0||tt>.5)continue;const x=X+p[0]*tt,y=Y-4+p[1]*tt+300*tt*tt,vy=p[1]+600*tt,al=1-tt/.5;
@@ -11390,12 +11392,12 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
       glow(qx,qy,20,'255,120,40',.9);glow(qx,qy,8,'255,240,190',1);lights.push([qx,qy,70,'255,140,60',.45]);
       if(LQ<2&&R()<.8)parts.push({x:f.sx+(m.x-f.sx)*e+(R()-.5)*.2,y:f.sy+(m.y-f.sy)*e+(R()-.5)*.2,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:Math.max(4,(BY+(AY-BY)*(1-e))-qy),vz:20,t:0,life:.35,col:R()<.5?'#ffb050':'#ff6a20'});
       if(f.t+frameDt>f.life&&!f.done){f.done=1;if(!m.dead)hit(m,f.mult,SPDICE.farrow);SND.play('spFireHit');shake=Math.max(shake||0,.08);
-        skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.35,c:'255,140,50',n:MOBILE?7:12,s:.9});skfx.push({k:'ring',x:m.x,y:m.y,R:.6,t:0,life:.3,c:'255,170,80'});skfx.push({k:'flame',x:m.x,y:m.y,t:0,life:.55});
+        /* b450: with HITFEEL the pierce streak (fieldfx/hitfeel.js) reads first; the small fire at the feet follows 80 ms later, low and short */if(window.HITFEEL){skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.3,c:'255,140,50',n:MOBILE?4:7,s:.55});skfx.push({k:'flame',x:m.x,y:m.y,t:-.08,life:.45,soft:1})}else{skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.35,c:'255,140,50',n:MOBILE?7:12,s:.9});skfx.push({k:'ring',x:m.x,y:m.y,R:.6,t:0,life:.3,c:'255,170,80'});skfx.push({k:'flame',x:m.x,y:m.y,t:0,life:.55})}
         if(LQ<2)for(let k=0;k<(MOBILE?5:9);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(1.5+R()*2.5),vy:Math.sin(a)*(1.5+R()*2.5),z:18,vz:40+R()*60,t:0,life:.45,col:k%3?'#ffb347':'#fff0b0'})}}}
-    else if(f.k=='flame'){const a=1-u;if(!f.fl){f.fl=[];for(let k=0;k<7;k++)f.fl.push([(R()-.5)*26,R()*.4+.6,R()*6])}
-      for(const[ox,sc,ph]of f.fl){const hh=(26+12*Math.sin(time*18+ph))*sc*(1-u*.6),x0=X+ox*(.6+u*.6),y0=Y-6;
+    else if(f.k=='flame'){const a=1-u;if(!f.fl){f.fl=[];for(let k=0;k<(f.soft?4:7);k++)f.fl.push([(R()-.5)*(f.soft?34:26),R()*.4+.6,R()*6])}
+      for(const[ox,sc,ph]of f.fl){const hh=(26+12*Math.sin(time*18+ph))*sc*(1-u*.6)*(f.soft?.5:1),x0=X+ox*(.6+u*.6),y0=Y-6;
         ctx.fillStyle=rad(ctx,x0,y0-hh*.4,0,hh*.6,[`rgba(255,240,180,${.9*a})`,`rgba(255,120,30,${.6*a})`,'rgba(255,60,0,0)']);ctx.beginPath();ctx.moveTo(x0-7*sc,y0);ctx.quadraticCurveTo(x0-5*sc,y0-hh*.6,x0,y0-hh);ctx.quadraticCurveTo(x0+5*sc,y0-hh*.6,x0+7*sc,y0);ctx.fill()}
-      glow(X,Y-10,36,'255,120,40',.7*a)}
+      glow(X,Y-(f.soft?4:10),f.soft?20:36,'255,120,40',(f.soft?.4:.7)*a)}
     else if(f.k=='tbolt'){/* lightning: a fine jagged channel built by midpoint displacement, thin forks, re-strikes that flicker and crackle,
          then a white-hot impact: flash, thin shock ring, sparks thrown out with gravity, and a fading scorch with blue embers */
       const big=f.big,top=big?380:300;
@@ -11472,7 +11474,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
   for(let w=0;w<3;w++)setTimeout(()=>{if(!started)return;const nB=w==1?(LQ>=2?2:3):(LQ>=2?1:2);
       TBFX.strike(cx,cy,RR,nB);
-      SND.play('spThunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=.12;
+      SND.play('spThunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=window.HITFEEL?.05:.12;
       for(const q of mobs)if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7,SPDICE.thunder);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:cx,y:cy,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
@@ -14801,6 +14803,7 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   const sw=Math.max(8,Math.min(60,A.w*sc*.36));if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);
   const mfx=A.an=='atk'?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
+  if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);m._arow=Math.round(A.sy/A.h);
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?Math.max(0,(m.fl-.06)/.06):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.5*fk;ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   ctx.restore();if(mfx)mfx()}
@@ -14988,6 +14991,9 @@ function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const a0=actU('sw',P.swin
     /* each weapon's three blows have their own line (matches the hero motions): one-hand diagonal/level/overhead, dagger stab/backhand/rising, two-hand overhead/diagonal/full sweep */
     const wi=IT(INV.eq.w),cut=(wKind()=='staff'?['vert','level','thrust','rise']:wi&&wi.dagger?['thrust','level','rise','vert']:wi&&wi.hands==2?['vert','diag','level','rise']:['diag','level','vert','thrust'])[cs],
       tilt={level:0,diag:.6,vert:-.95,rise:-.95,thrust:1.45}[cut],nx0=-uy,ny0=ux,nx=nx0*Math.cos(tilt)-ny0*Math.sin(tilt),ny=nx0*Math.sin(tilt)+ny0*Math.cos(tilt),sp=cut=='rise'||cut=='level'&&wi&&wi.dagger?-1:1;
+    /* b450: a sheet whose blade tips were checked frame by frame (sprite/bladetip.js) draws the trail through the drawn tips */
+    if(window.HITFEEL&&window.BLADETIP&&window.KSPR&&window.HERO3D&&P.hd!=null&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})){const lk={g:P.gender,cls:P.cls,eq:INV.eq},v=KSPR.wvar(lk),src=v?`${P.cls}_${P.gender=='f'?'f':'m'}_${v}_attack8.webp`:`${P.cls}_${P.gender=='f'?'f':'m'}_attack8_claude.webp`,TB=BLADETIP[src];
+      if(TB){const row=((P.hd%8)+8+6)%8,k=HERO3D.mk(a0),Hh=KSPR.H,tips=[1,2,3,4].map(f=>TB[row][f]?[px+TB[row][f][0]*Hh,py+TB[row][f][1]*Hh]:null);HITFEEL.trailTips(ctx,tips,[px,py-Hh*.72],k,a0,!!(wi&&wi.hands==2),cs);return}}
     if(window.HITFEEL){const tg=target&&!target.dead&&dist(P,target)<2.5?iso(target.x,target.y):null;HITFEEL.trail(ctx,px,py,ux,uy,u,cut,!!(wi&&wi.hands==2),!!(wi&&wi.dagger),cs,tg?Math.hypot(tg[0]-px+lx,tg[1]-py+ly):0);return}
     const cx=px+ux*(cut=='thrust'?26:21),cyy=py-(cut=='vert'?28:22)+uy*14,L=cut=='thrust'?20:cut=='vert'?30:wi&&wi.hands==2?32:27,bul=cut=='thrust'?2:cut=='vert'?9:12,fade=1-Math.max(0,(u-.84)/.16);
     const pt=t=>{const s2=(t*2-1)*sp,b=(1-s2*s2)*bul;return[cx+nx*L*s2+ux*b,cyy+ny*L*s2+uy*b*.8]};

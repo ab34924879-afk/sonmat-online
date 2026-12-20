@@ -34,11 +34,11 @@ function tint(src,rgb){const k=(src===STAR?'s':'g')+rgb;let c=TINT.get(k);if(c)r
 /* ---------- looks per blow ---------- */
 /* core = streak/cut colour, glow = halo, spark = flying bits, n = sparks, kb = push in px, g = spark gravity (negative floats up) */
 const LOOK={
-  slash:{core:'255,250,235',glow:'255,214,140',spark:['255,246,214','255,206,120'],n:6,kb:5,g:420,cut:1},
-  blunt:{core:'255,236,200',glow:'255,190,120',spark:['230,210,170','190,160,120'],n:5,kb:6.5,g:520,ring:1},
+  slash:{core:'255,250,235',glow:'255,214,140',spark:['255,246,214','255,206,120'],n:6,kb:7,g:420,cut:1},
+  blunt:{core:'255,236,200',glow:'255,190,120',spark:['230,210,170','190,160,120'],n:5,kb:8,g:520,ring:1},
   pierce:{core:'240,250,255',glow:'170,220,255',spark:['235,245,255','170,215,255'],n:4,kb:3,g:420,line:1},
   fire:{core:'255,236,170',glow:'255,130,40',spark:['255,200,90','255,120,40'],n:8,kb:5,g:-120,burst:1},
-  flame:{core:'255,226,150',glow:'255,70,30',spark:['255,170,60','255,90,40'],n:6,kb:4,g:-90,line:1},
+  flame:{core:'255,236,170',glow:'255,90,30',spark:['255,170,60','255,90,40'],n:6,kb:5,g:-90,line:1},
   bolt:{core:'235,248,255',glow:'110,190,255',spark:['210,240,255','140,200,255'],n:7,kb:3.5,g:300,arcs:3},
   storm:{core:'240,230,255',glow:'160,120,255',spark:['220,205,255','150,170,255'],n:4,kb:2.5,g:300,arcs:2}};
 
@@ -52,7 +52,7 @@ H.vh=f=>{VH=f};
 H.hit=function(m,o){bake();const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o.ay);let dx=X-AX,dy=Y-AY,dl=Math.hypot(dx,dy);if(dl<1){dx=m.face<0?-1:1;dy=0;dl=1}dx/=dl;dy/=dl;
   const L=LOOK[o.kind]||LOOK.slash,h=cl(16,120,VH(m)),boss=!!o.boss,lq=o.lq|0,sc=(boss?1.3:1)*(o.crit?1.25:1)*cl(.75,1.25,h/54);
   /* the struck face: a little in from the body's edge toward the attacker, about mid-height */
-  const r=cl(5,24,h*.2),cx=X-dx*r,cy=Y-h*.48-dy*r*.45;
+  const r=cl(6,30,h*.3),cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
   if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,cs:o.cs|0,h,seed:rnd()*1e3});
   /* sparks thrown out along the blow, in a cone */
   let n=Math.round(L.n*(o.crit?1.6:1)*(boss?1.3:1)*(MOB?.75:1)*(lq>=2?.6:1));
@@ -63,16 +63,16 @@ H.hit=function(m,o){bake();const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o
   return o.crit?(boss?.07:.05):0};
 /* the killing blow: slide back along the last push and settle, a dust ring and a few bits at the feet */
 H.die=function(m,iso){bake();const k=KB.get(m),[X,Y]=iso(m.x,m.y),h=cl(16,120,VH(m));let dx=k?k.dx:(m.face<0?1:-1),dy=k?k.dy:0;
-  KB.set(m,{t0:clk,dx,dy,A:(m.t&&m.t.boss)?4:cl(6,14,h*.16),sh:0,dead:true});
+  KB.set(m,{t0:clk,dx,dy,A:(m.t&&m.t.boss)?4:cl(12,24,h*.34),sh:0,dead:true});/* b450: far enough that the falling body clears the hero's legs and blade */
   if(FX.length>=MAXFX)FX.shift();FX.push({k:'dust',x:X,y:Y,t:-.12,life:.5,r:cl(14,60,h*.42)});
   const n=MOB?4:6;for(let i=0;i<n;i++){const a=rnd()*6.283,v=40+rnd()*60;pushSp(X+Math.cos(a)*6,Y-4,Math.cos(a)*v+dx*40,Math.sin(a)*v*.4-70-rnd()*50,.35+rnd()*.2,i&1?'200,180,150':'150,130,110',1.6,380)}};
 /* boss slam / leap landing / nova: a ground shockwave */
 H.quake=function(x,y,r,iso,big){const[X,Y]=iso(x,y);if(FX.length>=MAXFX)FX.shift();FX.push({k:'quake',x:X,y:Y,t:0,life:big?.6:.45,r:r*(big?40:34),big:!!big,seed:rnd()*1e3})};
 /* render offset for a monster (screen px): the push and the shudder; null when at rest */
 H.off=function(m){const k=KB.get(m);if(!k)return null;const t=clk-k.t0;
-  if(k.dead){const u=Math.min(1,t/.32),e=1-(1-u)*(1-u)*(1-u);return[k.dx*k.A*e,k.dy*k.A*e*.6]}
+  if(k.dead){const u=Math.min(1,t/.28),e=1-(1-u)*(1-u)*(1-u);return[k.dx*k.A*e,k.dy*k.A*e*.75]}
   if(t>.32){KB.delete(m);return null}
-  const p=t<.04?t/.04:1-((t-.04)/.28)*((t-.04)/.28)*(3-2*(t-.04)/.28),j=t<.1?Math.sin(t*110)*k.sh*(1-t/.1):0;
+  const p=t<.04?t/.04:t<.09?1:1-((t-.09)/.23)*((t-.09)/.23)*(3-2*(t-.09)/.23),j=t<.1?Math.sin(t*110)*k.sh*(1-t/.1):0;
   return[k.dx*k.A*Math.max(0,p)+j,k.dy*k.A*Math.max(0,p)*.6]};
 /* a monster that came back to life starts clean */
 H.reset=m=>{KB.delete(m)};
@@ -87,20 +87,20 @@ H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.s
       if(u<.7){ctx.strokeStyle=`rgba(40,30,22,${.6*(1-u/.7)})`;ctx.lineWidth=1.6;ctx.beginPath();const n=f.big?7:5;for(let k=0;k<n;k++){const a=f.seed+k*6.283/n,l=f.r*(.35+.3*((k*37)%10)/10)*Math.min(1,e*1.6);jag(ctx,f.x+Math.cos(a)*6,f.y+Math.sin(a)*2.4,f.x+Math.cos(a)*l,f.y+Math.sin(a)*l*.4,3,3,f.seed+k)}ctx.stroke()}continue}
     const L=f.L,s=f.sc,a=1-u;ctx.globalCompositeOperation='lighter';
     /* soft halo: small and quick so the body stays readable */
-    {const R=(f.boss?30:20)*s*(L.burst?1.5:1)*(.6+.6*u),al=(L.burst?.7:.5)*a*a;if(al>.02&&lq<2||L.burst){ctx.globalAlpha=al;ctx.drawImage(tint(GLOW,L.glow),f.x-R,f.y-R,R*2,R*2)}}
+    {const R=(f.boss?20:13)*s*(L.burst?1.4:1)*(.6+.5*u),al=(L.burst?.55:.32)*a*a;if(al>.02&&lq<2||L.burst){ctx.globalAlpha=al;ctx.drawImage(tint(GLOW,L.glow),f.x-R,f.y-R,R*2,R*2)}}
     /* the hot point: a crisp four-point flare, biggest in the first 50 ms */
-    {const R=(f.crit?24:16)*s*(u<.25?.7+1.2*u:1-.9*(u-.25)),al=u<.6?1:1-(u-.6)/.4;ctx.globalAlpha=al;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.dy,f.dx)+.3);ctx.drawImage(tint(STAR,L.glow),-R,-R,R*2,R*2);ctx.restore()}
+    {const R=(f.crit?16:11)*s*(u<.25?.7+1.2*u:1-.9*(u-.25)),al=u<.45?1:Math.max(0,1-(u-.45)/.3);ctx.globalAlpha=al;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.dy,f.dx)+.3);ctx.drawImage(tint(STAR,L.glow),-R,-R,R*2,R*2);ctx.restore()}
     /* the cut: a thin bright line across the blow that races through in 50 ms and then thins away (X on a critical) */
     if(L.cut){const cuts=f.crit?2:1;for(let c=0;c<cuts;c++){const tilt=[.55,-.15,1.15,.35][f.cs&3]+(c?1.35:0),nx=-f.dy*Math.cos(tilt)-f.dx*Math.sin(tilt),ny=f.dx*Math.cos(tilt)-f.dy*Math.sin(tilt),Lc=cl(16,62,f.h*.5)*(f.crit?1.2:1)*(f.boss?1.2:1),
-        d=c?.03:0,v=Math.max(0,f.t-d),hd=Math.min(1,v/.05),tl=Math.max(0,(v-.05)/.11),x0=f.x-nx*Lc/2,y0=f.y-ny*Lc/2,bx=f.dx*Lc*.12,by=f.dy*Lc*.12;if(v<=0||tl>=1)continue;
+        d=c?.03:0,v=Math.max(0,f.t-d),hd=Math.min(1,v/.05),tl=Math.max(0,(v-.04)/.08),x0=f.x-nx*Lc/2,y0=f.y-ny*Lc/2,bx=f.dx*Lc*.12,by=f.dy*Lc*.12;if(v<=0||tl>=1)continue;
         const P=q=>[x0+nx*Lc*q+bx*Math.sin(q*Math.PI),y0+ny*Lc*q+by*Math.sin(q*Math.PI)];
         for(const[w,col,al]of[[7*s,L.glow,.42],[2.6*s,L.core,1]]){ctx.globalAlpha=al*(1-tl);ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w*(1-tl*.7);ctx.beginPath();const q0=tl,q1=hd,N=6;for(let k=0;k<=N;k++){const[px,py]=P(q0+(q1-q0)*k/N);k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}}}
     /* a staff blow: a short shock ring on the struck side */
     if(L.ring){const R=(10+26*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.8*a;ctx.strokeStyle=`rgb(${L.core})`;ctx.lineWidth=2.4*a+.6;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.62,Math.atan2(f.dy,f.dx),0,6.283);ctx.stroke()}
     /* arrows and the fire arrow: a short streak through the body along the shot */
-    if(L.line){const Ls=(L===LOOK.flame?34:22)*s,hd=Math.min(1,f.t/.05),x0=f.x-f.dx*Ls*.5,y0=f.y-f.dy*Ls*.5;for(const[w,col,al]of[[6*s,L.glow,.45],[2*s,L.core,1]]){ctx.globalAlpha=al*a;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+f.dx*Ls*hd,y0+f.dy*Ls*hd);ctx.stroke()}}
+    if(L.line){/* the fire arrow's streak runs on through the body and out of the far side, so the direction reads at once */const fa=L===LOOK.flame,Ls=(fa?Math.max(46,f.h*.9):22)*s,hd=Math.min(1,f.t/(fa?.06:.05)),x0=f.x-f.dx*Ls*(fa?.25:.5),y0=f.y-f.dy*Ls*(fa?.25:.5);for(const[w,col,al]of[[6*s,L.glow,.45],[2*s,L.core,1]]){ctx.globalAlpha=al*a;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+f.dx*Ls*hd,y0+f.dy*Ls*hd);ctx.stroke()}}
     /* the fireball: a round blast ring */
-    if(L.burst){const R=(8+30*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.75*a;ctx.strokeStyle=`rgb(${L.glow})`;ctx.lineWidth=4*a+1;ctx.beginPath();ctx.ellipse(f.x,f.y+6,R,R*.7,0,0,6.283);ctx.stroke()}
+    if(L.burst){/* small and quick: the fireball's own blast carries the size */const R=(6+16*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.55*a*a;ctx.strokeStyle=`rgb(${L.glow})`;ctx.lineWidth=2.6*a+.6;ctx.beginPath();ctx.ellipse(f.x,f.y+4,R,R*.7,0,0,6.283);ctx.stroke()}
     /* lightning: a few short forked arcs jumping off the body, re-drawn every 40 ms so they crackle */
     if(L.arcs&&u<.8){ctx.strokeStyle=`rgb(${L.core})`;const fr=Math.floor(f.t/.04);for(let k=0;k<L.arcs;k++){const an=f.seed+k*2.1+fr*1.7,l=(14+((k*7+fr*3)%9))*s;ctx.globalAlpha=(1-u/.8)*.95;ctx.lineWidth=1.3;ctx.beginPath();jag(ctx,f.x,f.y,f.x+Math.cos(an)*l,f.y+Math.sin(an)*l*.8,4,4,f.seed+fr*3+k);ctx.stroke();ctx.globalAlpha*=.4;ctx.lineWidth=4;ctx.strokeStyle=`rgb(${L.glow})`;ctx.stroke();ctx.strokeStyle=`rgb(${L.core})`}}
     /* a boss soaks the blow: dust kicked up at its feet */
@@ -132,6 +132,24 @@ H.trail=function(ctx,px,py,ux,uy,u,cut,two,dagger,cs,reach){if(u<=.02)return;let
   /* a crisp bright edge along the blade's outer path, strongest at the head */
   ctx.globalCompositeOperation='lighter';const e0=Math.floor(M*.45);ctx.strokeStyle=`rgba(255,255,255,${.85*fade})`;ctx.lineWidth=1.6;ctx.beginPath();for(let i=e0;i<=M;i++)i==e0?ctx.moveTo(O[i][0],O[i][1]):ctx.lineTo(O[i][0],O[i][1]);ctx.stroke();
   ctx.strokeStyle=`rgba(${col},${.35*fade})`;ctx.lineWidth=4.5;ctx.stroke();ctx.restore()};
+
+/* b450 the sword's path through the drawn blade tips (sprite/bladetip.js, checked frame by frame on the sheet).
+   tips: [frame1..frame4] screen points (feet-relative already added), keys: their swing times (FU[1..4]), k: the frame on screen, u: swing progress.
+   The ribbon's bright edge runs through the tips the sheet has shown so far and stops exactly at the tip of the frame on screen, so the blade
+   and the trail never part; after the contact frame it stays on that last tip and fades. sh: shoulder point (the inner edge leans toward it). */
+function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return[.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]}
+H.trailTips=function(ctx,tips,sh,k,u,two,cs){const T=tips.map((p,i)=>p?i:-1).filter(i=>i>=0);if(T.length<2)return;const last=Math.min(k,4)-1;if(last<1)return;
+  const pts=[];for(let i=0;i<=last;i++)if(tips[i])pts.push(tips[i]);if(pts.length<2)return;
+  const fade=k<=4?1:Math.max(0,1-(u-.458)/.16);if(fade<=0)return;
+  /* a smooth line through the tips (each piece cut in 6), the last stretch is the newest motion */
+  const P=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let j=0;j<6;j++)P.push(cr(p0,p1,p2,p3,j/6))}P.push(pts[pts.length-1]);
+  /* only the most recent sweep shows (about the last two frames of motion), so a long wind-up does not leave a ring round the hero */
+  const keep=Math.min(P.length,13),Q=P.slice(P.length-keep),M=Q.length-1,wmax=two?15:11,col=two||cs==2?'255,222,160':'205,230,255';
+  const O=[],I=[];for(let i=0;i<=M;i++){const t=i/M,w=wmax*(.12+.88*t*t),[x,y]=Q[i],dx=sh[0]-x,dy=sh[1]-y,l=Math.hypot(dx,dy)||1,ww=Math.min(w,l*.6);O.push([x,y]);I.push([x+dx/l*ww,y+dy/l*ww])}
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const gr=ctx.createLinearGradient(Q[0][0],Q[0][1],Q[M][0],Q[M][1]);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},${.2*fade})`);gr.addColorStop(1,`rgba(${col},${.58*fade})`);
+  ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(O[0][0],O[0][1]);for(const q of O)ctx.lineTo(q[0],q[1]);for(let i=M;i>=0;i--)ctx.lineTo(I[i][0],I[i][1]);ctx.closePath();ctx.fill();
+  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,255,255,${.85*fade})`;ctx.lineWidth=1.5;ctx.beginPath();for(let i=Math.floor(M*.4);i<=M;i++)i==Math.floor(M*.4)?ctx.moveTo(O[i][0],O[i][1]):ctx.lineTo(O[i][0],O[i][1]);ctx.stroke();
+  ctx.strokeStyle=`rgba(${col},${.3*fade})`;ctx.lineWidth=4;ctx.stroke();ctx.restore()};
 H.stats=()=>({fx:FX.length,sp:SP.length});
 window.HITFEEL=H;
 })();

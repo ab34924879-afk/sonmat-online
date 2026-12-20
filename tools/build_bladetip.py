@@ -111,6 +111,9 @@ MANUAL['mage_f_attack8_claude.webp']=[
   [(156,64),(178,76),(198,88),(187,86)],
   [(169,70),(200,85),(206,103),(198,105)],
   [(126,70),(184,87),(188,111),(189,114)]]
+# b464: the slimmer one-hand sword sheets (w1h) were drawn over the plain knight attack poses; their tips are checked by eye against the same points
+MANUAL['knight_m_w1h_attack8.webp']=MANUAL['knight_m_attack8_claude.webp']
+MANUAL['knight_f_w1h_attack8.webp']=MANUAL['knight_f_attack8_claude.webp']
 os.makedirs('tools/out',exist_ok=True)
 for path in SHEETS:
     im=Image.open(path).convert('RGBA');a=np.asarray(im)

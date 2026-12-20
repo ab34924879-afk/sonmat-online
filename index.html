@@ -1013,7 +1013,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=395"></script>
 <script src="art/field/meta.js?v=3"></script><script src="fieldart/fieldart.js?v=3"></script>
-<script src="sprite/hero-sprites.js?v=1"></script>
+<script src="sprite/walkcalm.js?v=408"></script><script src="sprite/hero-sprites.js?v=408"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -12319,7 +12319,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     KN.step(dt);if(DASH.busy()||KN.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
-        const st0=Math.floor(P.walk*11/Math.PI);P.walk+=dt*moved/WALK_REF;if(P.moving&&Math.floor(P.walk*11/Math.PI)!=st0)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(P.moving&&Math.floor(P.walk*11/Math.PI)!=st0)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
+        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
@@ -14310,7 +14310,9 @@ function drawPlayer(px,py,o){
     /* bake every direction of the player's own moves up front, so turning or shooting never shows a half-ready (different size) figure */
     const sprOn=window.KSPR&&KSPR.has(look);
     if(!sprOn){const wk=wKind(),pk=JSON.stringify([look.g,look.cls,look.eq]);if(H3.__pw!==pk){H3.__pw=pk;H3.prewarm(look,wk=='bow'?['idle','shot','walk']:wk=='staff'?['idle','sA','sB','sC','sE','walk','shot','cB','cC','cD']:['idle','sA','sB','sC','sE','walk'],true)}}
-    const d=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,mk=P.mvK||0;let an='idle',k=Math.floor(time*4);
+    const mk=P.mvK||0;let an='idle',k=Math.floor(time*4);
+    /* b408: the facing row changes only once the heading is 8 degrees past the middle line between two rows, so a wavering stick or a path along a diagonal doesn't flip the figure back and forth */
+    const fa=Math.atan2(P.fy,P.fx)/(Math.PI/4);let d=(Math.round(fa)+8)%8;if(window.KSPR&&KSPR.calm&&P.hd!=null&&d!==P.hd){let df=fa-P.hd;df=((df%8)+12)%8-4;if(Math.abs(df)<.5+8/45)d=P.hd}P.hd=d;
     if(P.chopT>0){an='sD';k=Math.min(7,Math.floor((1-P.chopT/.46)*8))}
     else if(P.swingT>0){an=['sA','sB','sC','sE'][P.cs||0];k=H3.mk(actU('sw',P.swingT))}
     else if(P.shotT>0){an=P.cv&&wKind()=='staff'?P.cv:'shot';k=Math.min(7,Math.floor(actU('sh',P.shotT)*8))}
@@ -14319,7 +14321,7 @@ function drawPlayer(px,py,o){
     if(!sprOn&&(an[0]=='s'||an[0]=='c'||an=='shot')&&!H3.has(look,(d+HDIR)%8,an)){H3.rush(look,(d+HDIR)%8,an);H3.pump(MOBILE?6:9,true)}
     /* b383 test: ?sprite=knight draws the male knight's walk from the sprite sheet (sprite/hero-sprites.js); null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,P.walk,k,P),f=ks?ks.f:H3.frame(look,(d+HDIR)%8,an,k);
-    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const hop=an=='walk'?Math.abs(Math.sin(P.walk*9))*mk:0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate(P.lean||0);
+    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const cw=ks&&KSPR.calm,hop=an=='walk'?Math.abs(Math.sin(P.walk*(cw?KSPR.stepK:9)))*mk*(cw?.5:1):0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate((P.lean||0)*(cw?.5:1));
       DASH.ghosts(f,sc2,fx0,fy0);KN.back();BOOSTFX.back();lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
       ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();BOOSTFX.front();ctx.restore();return}}

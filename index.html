@@ -987,7 +987,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/fieldfx.js?v=395"></script>
 <script src="art/field/meta.js?v=2"></script><script src="fieldart/fieldart.js?v=2"></script>
 <script src="sprite/hero-sprites.js?v=1"></script>
-<script src="art/mobs/meta.js?v=2"></script><script src="mobart/mobart.js?v=2"></script>
+<script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -14089,7 +14089,7 @@ function drawMast(X,Y,i,j){const t=time,H0=118;ctx.save();
   ctx.fillStyle='#2a1c10';ctx.fillRect(LX-3.5,LY-6,7,2);ctx.fillRect(LX-3.5,LY+5,7,2);ctx.fillStyle=rad(ctx,LX,LY,0,6,['#fff6d0','#ffb84a','rgba(255,140,40,.6)']);ctx.fillRect(LX-3,LY-4,6,9);
   ctx.strokeStyle='rgba(60,40,24,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(X-2,Y-H0+2);ctx.quadraticCurveTo(X-26,Y-H0/2+Math.sin(t*.8)*3,X-20,Y-8);ctx.stroke();ctx.restore()}
 /* the ice throne: three stepped slabs of blue ice, a tall fan of crystal blades behind the seat, cold light pulsing inside */
-function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights.push([X,Y-50,230,'130,210,255',.45+.12*pu]);
+function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights.push([X,Y-50,200,'130,210,255',.28+.08*pu]);
   ctx.fillStyle=rad(ctx,X,Y,0,70,['rgba(120,200,255,.35)','rgba(120,200,255,0)']);ctx.beginPath();ctx.ellipse(X,Y,70,26,0,0,6.283);ctx.fill();
   for(let k=0;k<3;k++){const w=54-k*14,y=Y-k*9;ctx.fillStyle=lin(ctx,X-w,y-8,X+w,y+8,['#e8f8ff','#8fc8ec','#4a8cc0']);ctx.beginPath();ctx.ellipse(X,y,w,w*.4,0,0,6.283);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(X,y-.5,w,w*.4,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
     ctx.fillStyle='rgba(40,100,160,.35)';ctx.beginPath();ctx.ellipse(X,y+2,w,w*.4,0,.1,Math.PI-.1);ctx.lineTo(X-w,y+2);ctx.fill()}
@@ -14106,7 +14106,7 @@ function drawObj(o,i,j,X,Y,a){
   if(o==1){const s=TREES[Math.floor(h*TREES.length)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if(o==35){const s=SPINES[Math.floor(h*SPINES.length)],sc=.74+hash(i*3+7,j*5+1)*.56;/* b382: firs of every age, from saplings to old giants */ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);
     if(FLR)FLORA.drawTree(ctx,s,0,0,time,i*1.7+j,2.2);else{const sw=Math.sin(time*1.1+i+j)*.5;ctx.drawImage(s.c,-s.ax+sw,-s.ay,s.w,s.h)}ctx.restore()}
-  else if(o==36){const s=ICRY[Math.floor(h*ICRY.length)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lights.push([X,Y-22,70,'140,215,255',.28+.06*Math.sin(time*2+i)]);
+  else if(o==36){const s=ICRY[Math.floor(h*ICRY.length)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lights.push([X,Y-22,56,'140,215,255',.16+.04*Math.sin(time*2+i)]);
     if(LQ<2&&hash(i,j+Math.floor(time*1.5))<.02)parts.push({x:i+.5+(R()-.5)*.4,y:j+.5+(R()-.5)*.4,vx:0,vy:0,z:20+R()*30,vz:8,t:0,life:.8,col:'#e8faff'})}
   else if(o==37){const s=SROCKS[Math.floor(h*SROCKS.length)],sc=.8+hash(i*5+2,j*3+9)*.5;ctx.drawImage(s.c,X-s.ax*sc,Y-s.ay*sc,s.w*sc,s.h*sc)}
   else if(o==38)drawMast(X,Y,i,j);

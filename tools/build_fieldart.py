@@ -11,7 +11,9 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'tall': (1.3, 1.1, 1.05), 'reed': (1.25, 1.08, 1.05), 'mush': (1.15, 1.08, 1.05),
          'spine': (1.15, 1.04, 1.08), 'icry': (1.1, 1.04, 1.06), 'srock': (1.05, 1.06, 1.06), 'pillar': (1.1, 1.06, 1.08),
          'tomb': (1.1, 1.06, 1.08), 'tent': (1.2, 1.06, 1.08), 'totem': (1.2, 1.06, 1.08), 'cactus': (1.3, 1.06, 1.08),
-         'palm': (1.3, 1.06, 1.08), 'dbld1': (0.92, 1.0, 1.06), 'dbld2': (0.92, 1.0, 1.06), 'dwell': (0.92, 1.0, 1.06)}
+         'palm': (1.3, 1.06, 1.08), 'dbld1': (0.92, 1.0, 1.06), 'dbld2': (0.92, 1.0, 1.06), 'dwell': (0.92, 1.0, 1.06),
+         'vprop': (1.1, 1.06, 1.06), 'vprop2': (1.1, 1.06, 1.06), 'wruin': (1.05, 1.06, 1.06), 'wdark': (1.0, 1.06, 1.06),
+         'wdesert': (0.85, 1.0, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -49,6 +51,15 @@ SPEC = {
     'dbld1':  ('raw_dbld1.png', 5, [239, 189, 270, 163, 186]),
     'dbld2':  ('raw_dbld2.png', 5, [191, 283, 161, 259, 160]),
     'dwell':  ('raw_dwell.png', 3, [54, 58, 36]),
+    # village props: stone well, street lamp, unlit campfire ring (flames stay live) / barrels, crates, anvil, log
+    'vprop':  ('raw_vprop.png', 3, [60, 60, 23]),
+    'vprop2': ('raw_vprop2.png', 4, [32, 34, 30, 28]),
+    # hunting-ground walls, one tile long, running upper-left to lower-right (mirrored for the other diagonal)
+    'wruin':  ('raw_wruin.png', 3, [33, 36, 48]),
+    'wdark':  ('raw_wdark.png', 3, [40, 38, 40]),
+    'wdesert': ('raw_wdesert.png', 3, [32, 35, 41]),
+    'worc':   ('raw_worc.png', 3, [44, 48, 62]),
+    'wgiant': ('raw_wgiant.png', 3, [43, 39, 73]),
 }
 
 def main(raw, out, metap, only=None):

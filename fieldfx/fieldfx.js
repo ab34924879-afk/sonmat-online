@@ -20,13 +20,13 @@ const CL=[
  /*1 forest flr */{ph:'forest',tl:2.8,a:1,  base:'hsl(80,30%,24%)', mul:'hsl(64,22%,80%)'},
  /*2 worn earth */{ph:'dirt',  tl:2.2,a:1,  base:'hsl(33,26%,34%)', mul:'hsl(36,26%,84%)'},
  /*3 dirt       */{ph:'dirt',  tl:2.6,a:1,  base:'hsl(30,32%,39%)', mul:'hsl(34,30%,92%)'},
- /*4 sand       */{ph:'sand',  tl:3.2,a:.8, base:'hsl(44,46%,65%)', mul:'hsl(40,46%,87%)'},
+ /*4 sand       */{ph:'sand',  tl:3.2,a:1,  base:'hsl(44,46%,65%)', mul:'hsl(42,40%,96%)'},
  /*5 dry grass  */{ph:'dry',   tl:3.4,a:1,  base:'hsl(47,36%,42%)', mul:'hsl(44,34%,90%)'},
- /*6 ash/scorch */{ph:'dirt',  tl:2.0,a:.85,base:'hsl(16,8%,17%)',  mul:'hsl(14,9%,30%)'},
+ /*6 ash/scorch */{ph:'ash',   tl:2.4,a:1,  base:'hsl(16,8%,17%)',  mul:'hsl(14,10%,78%)'},
  /*7 dark ground*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
- /*8 snow       */{ph:'snow',  tl:3.2,a:.7,base:'hsl(210,30%,94%)',mul:'hsl(210,30%,98%)'},
- /*9 frost      */{ph:'snow',  tl:3.2,a:.8,base:'hsl(211,20%,88%)',mul:'hsl(212,22%,94%)',ph2:'snow2',a2:.3},
- /*10 ice       */{ph:'ice',   tl:4,  a:.72,base:'hsl(203,47%,67%)',mul:'hsl(200,45%,83%)'},
+ /*8 snow       */{ph:'snow',  tl:3.2,a:1, base:'hsl(210,30%,94%)',mul:'hsl(210,20%,97%)'},
+ /*9 frost      */{ph:'snow',  tl:3.2,a:1, base:'hsl(211,20%,88%)',mul:'hsl(212,18%,94%)',ph2:'snow2',a2:.35},
+ /*10 ice       */{ph:'ice',   tl:4,  a:1,  base:'hsl(203,47%,67%)',mul:'hsl(200,25%,96%)'},
  /* proxies: what natural ground looks like where it frays into paving, water or cave (painted on the natural side only) */
  /*11 gravel    */{ph:'dirt',  tl:1.8,a:.8, base:'hsl(34,8%,42%)',  mul:'hsl(30,10%,70%)'},
  /*12 wet mud   */{ph:'dirt',  tl:2.2,a:.85,base:'hsl(28,24%,24%)', mul:'hsl(30,26%,48%)'},
@@ -35,9 +35,9 @@ const CL=[
  /*14 snow scree*/{ph:'snow',  tl:3.0,a:.5,base:'hsl(214,8%,62%)', mul:'hsl(214,10%,88%)'},
  /*15 snow paving*/{ph:'snow', tl:2.4,a:.45,base:'hsl(212,12%,78%)',mul:'hsl(212,14%,92%)'},
  /* b382 화염의 섬 (picked by E.islCls, never by tile type): */
- /*16 basalt    */{ph:'dirt',  tl:2.3,a:.62,base:'hsl(12,9%,13%)',  mul:'hsl(10,12%,33%)'},
- /*17 red scorch*/{ph:'dirt',  tl:2.6,a:.8, base:'hsl(10,30%,19%)', mul:'hsl(12,42%,46%)'},
- /*18 cinder way*/{ph:'dirt',  tl:1.9,a:.85,base:'hsl(18,7%,25%)',  mul:'hsl(20,10%,52%)'}];
+ /*16 basalt    */{ph:'ash',   tl:2.6,a:1,  base:'hsl(12,9%,13%)',  mul:'hsl(10,8%,72%)'},
+ /*17 red scorch*/{ph:'ash',   tl:2.8,a:1,  base:'hsl(10,30%,19%)', mul:'hsl(12,34%,82%)'},
+ /*18 cinder way*/{ph:'ash',   tl:2.0,a:.9, base:'hsl(18,7%,25%)',  mul:'hsl(20,6%,96%)'}];
 const NC=CL.length;
 function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
@@ -57,7 +57,7 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
   else if(k==1){spk(240,'18,22,8','220,200,140',1.6);for(let i=0;i<160;i++){const px=r()*S,py=r()*S,a=r()*6.28,LC=[[28,60,34],[18,55,28],[42,50,32],[60,28,30],[8,45,26]][r()*5|0];wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(Z*.8,Z*.8);x.fillStyle='rgba(10,8,2,.3)';x.beginPath();x.ellipse(1,1.5,6,3,0,0,6.283);x.fill();x.fillStyle=`hsl(${LC[0]},${LC[1]}%,${LC[2]}%)`;x.beginPath();x.moveTo(-6,0);x.quadraticCurveTo(0,-4,6,0);x.quadraticCurveTo(0,4,-6,0);x.fill();x.restore()})}}
   else if(k==2){spk(320,'40,24,10','235,215,170',1.3);peb(40,32,12,46,3.2)}
   else if(k==3){spk(320,'40,24,10','235,215,170',1.3);peb(70,30,12,48,3.4);crk(4,'rgba(40,24,10,.35)',1.4)}
-  else if(k==4){rip(26);spk(900,'110,80,40','255,250,230',1.1);peb(14,36,18,62,2.6)}
+  else if(k==4){rip(8);spk(260,'110,80,40','255,250,230',1.1);peb(8,36,18,62,2.6)}
   else if(k==5){spk(1000,'80,55,20','245,225,160',1.3);crk(8,'rgba(70,45,15,.45)',1.4);peb(16,40,14,52,2.8)}
   else if(k==6){spk(1300,'0,0,0','120,100,92',1.3);crk(10,'rgba(0,0,0,.55)',1.6);peb(60,18,6,26,3.2);
     for(let i=0;i<10;i++){let px=r()*S,py=r()*S;const pts=[[px,py]];for(let k2=0;k2<5;k2++){px+=(r()-.5)*30*Z;py+=(r()-.5)*30*Z;pts.push([px,py])}wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,110,30,.35)';x.lineWidth=1.3*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}}

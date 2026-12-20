@@ -88,10 +88,19 @@ function flames(ctx,X,Y,t,seed){ctx.save();
   ctx.globalCompositeOperation='lighter';tongue(X+Math.sin(t*6)*.6,3,12+2*Math.sin(t*11),Math.sin(t*7)*1.2,'rgba(255,240,190,.75)');
   for(let k=0;k<6;k++){const ph=(t*.7+k*.167+seed*.1)%1,x=X+Math.sin(k*2.3+t*2.2)*(3+ph*9),y=Y-14-ph*40;ctx.fillStyle=`rgba(255,${210-ph*130|0},90,${(1-ph)*.9})`;ctx.fillRect(x,y,1.4,1.4)}ctx.restore()}
 function draw(ctx,o,i,j,X,Y,a,time,lights){
+  /* b405: painted well / street lamp / campfire ring (art/field/vprop.webp); the lamp glow and the flames stay live */
+  const PA=window.FIELDART&&FIELDART.n('vprop')?FIELDART.cells.vprop:null;
+  if(PA&&(o==11||o==7||o==4)){const p=PA[o==11?0:o==7?1:2];ctx.globalAlpha=a;
+    if(o==4){lights.push([X,Y-14,170,'255,150,60',.46+.07*Math.sin(time*9)]);shadowE(ctx,X+2,Y+3,19,6,.22);ctx.drawImage(p.c,X-p.fx,Y-p.fy+6,p.w,p.h);flames(ctx,X,Y-1,time,i+j)}
+    else if(o==7){const fl=.85+.15*Math.sin(time*6+i)*Math.sin(time*2.3+j);lights.push([X+9,Y-37,96,'255,200,120',.36*fl]);shadowE(ctx,X+3,Y+1,10,4,.28);ctx.drawImage(p.c,X-p.fx,Y-p.fy+2,p.w,p.h);
+      /* lit glass inside the painted lantern */const gw=glowS('lampW',18,'255,200,120',.3);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*fl*.85;ctx.fillStyle='rgba(255,196,110,.75)';ctx.fillRect(X+6.2,Y-42.6,5.4,6.6);ctx.drawImage(gw.c,X+9-18,Y-39-18,36,36);ctx.restore()}
+    else{shadowE(ctx,X+3,Y+2,19,7,.25);ctx.drawImage(p.c,X-p.fx,Y-p.fy+4,p.w,p.h)}
+    ctx.globalAlpha=1;return true}
   if(o==11){const s=well();ctx.globalAlpha=a;ctx.drawImage(s.c,X-s.ax,Y-s.ay+2,s.w,s.h);
     /* a slow glint on the water */const gl=.5+.5*Math.sin(time*1.3+i);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(170,220,255,${.12+.1*gl})`;ctx.beginPath();ctx.ellipse(X-4+gl*3,Y-13+2,5,1.3,0,0,TAU);ctx.fill();ctx.restore();ctx.globalAlpha=1;return true}
   if(o==7){const s=lamp(),fl=.85+.15*Math.sin(time*6+i)*Math.sin(time*2.3+j);lights.push([X+9,Y-51,96,'255,200,120',.36*fl]);ctx.globalAlpha=a;ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lampGlass(ctx,X,Y,fl);ctx.globalAlpha=1;return true}
   if(o==4){const b=hearth(),f=hearthFront();lights.push([X,Y-14,170,'255,150,60',.46+.07*Math.sin(time*9)]);ctx.globalAlpha=a;ctx.drawImage(b.c,X-b.ax,Y-b.ay,b.w,b.h);flames(ctx,X,Y-2,time,i+j);ctx.drawImage(f.c,X-f.ax,Y-f.ay,f.w,f.h);ctx.globalAlpha=1;return true}
   return false}
+function shadowE(ctx,x,y,rx,ry,al){ctx.fillStyle=`rgba(0,0,0,${al})`;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill()}
 window.PROPS={draw};
 })();

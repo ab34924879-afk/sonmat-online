@@ -1,4 +1,4 @@
-/* b402 HQ UI: damage trail and low-HP glow for the dock bars. index.html calls uiHQ(hpFrac, mpFrac) from hud();
+/* b403 HQ UI: damage trail and low-HP glow for the dock bars. index.html calls uiHQ(hpFrac, mpFrac) from hud();
    it does nothing unless a value changed, and only touches transform / a class, so it costs nothing per frame. */
 (function(){
   if(/[?&]uihq=0\b/.test(location.search)){window.uiHQ=null;return}

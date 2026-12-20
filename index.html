@@ -813,9 +813,9 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=423">')</script>
-<script src="ui/hq.js?v=423"></script>
+<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=424">')</script><script src="ui/pchud.js?v=424"></script><script src="ui/hq.js?v=423"></script>
 <script src="guard/guards.js?v=410"></script>
-<script src="art/npc/meta.js?v=424"></script><script src="npc/npcart.js?v=424"></script>
+<script src="art/npc/meta.js?v=425"></script><script src="npc/npcart.js?v=425"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=384"></script>
@@ -8844,7 +8844,7 @@ const NET=(()=>{
     if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa){setPa(me());send('PATCH',{pa,t:Date.now()})}
       if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
     if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
-    if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff')}}
+    if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc')}}
   function onEv(e){let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
     if(!p.length){if(e.type=='put')others.clear();if(d)for(const u in d)upd(u,d[u],true)}
     else if(p.length==1){if(e.type=='put'){others.delete(p[0]);upd(p[0],d,true)}else upd(p[0],d)}
@@ -9004,7 +9004,7 @@ const meleeF=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1e-6)r
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)-(window.MOBR&&a&&b?(b.t&&b.type&&!a.type?MOBR(b):a.t&&a.type&&!b.type?MOBR(a):0):0);
 
 /* ---------- log & toast ---------- */
-function log(msg,col){const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;const L=$('log');L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();const D=$('dkLog');if(D){const near=D.scrollHeight-D.scrollTop-D.clientHeight<40;D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
+function log(msg,col,cl){const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;if(cl)d.className=cl;const L=$('log');L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();const D=$('dkLog');if(D){const near=D.scrollHeight-D.scrollTop-D.clientHeight<40;D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
 let toastT=0;function toast(t,big){const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 function float(x,y,txt,col,big){/* notices (사거리 밖, 몬스터를 먼저 선택 ...) stay small */if(big==null&&typeof txt=='string'&&!/^[+-]?\d/.test(txt))big='sm';if(typeof txt=='string'&&!/^[+-]?\d/.test(txt)&&floats.some(f=>f.txt===txt&&f.t<.5))return;const nb=floats.filter(f=>f.t<.35&&Math.abs(f.x-x)<.6&&Math.abs(f.y-y)<.6).length;floats.push({x,y,txt,col,big,t:0,ox:(R()-.5)*14+(nb?(nb%2?1:-1)*Math.min(3,Math.ceil(nb/2))*16:0),oy:nb?-Math.min(4,nb)*9:0})}
 
@@ -11777,7 +11777,7 @@ $('dkNm').onclick=()=>$('me').click();
   let ori=innerWidth>innerHeight;const onRs=()=>{const o=innerWidth>innerHeight;if(o!=ori){ori=o;M.x=M.y=null}place()};addEventListener('resize',onRs);addEventListener('orientationchange',()=>setTimeout(onRs,250));place()}
 /* chat: local for now (no server yet); the line goes to the log and floats over the character */
 $('chatIn').addEventListener('focus',()=>keys.clear());
-$('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
+$('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff','lc');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
 document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false};if(e.pointerType=='touch')b._tap={id:e.pointerId,x:e.clientX,y:e.clientY}});
   /* touch: use the slot on pointerup, because browsers send no click for a second finger while the joystick is held */
@@ -12924,7 +12924,7 @@ const NPC_LOOK={
   '경비대장 무열':{g:'m',cls:'knight',hc:[0x2a2624,0x161412],eq:{a:'a_valor',h:'h_valor',g:'g_valor',b:'b_valor',w:'w_knight',sh:'sh_kite'}},
   '어부 갈매':{g:'m',cls:'squire',hc:[0x5a3a22,0x341e10],eq:{s:'s_cotton',p:'p_cloth',h:'h_leather',b:'b_leather'}}};
 function drawNPC(n){
-  /* b424: painted village people (npc/npcart.js), the heroes' and guards' style; turned a little to the viewer's left, so mirrored when the hero is to the right */
+  /* b425: painted village people (npc/npcart.js), the heroes' and guards' style; turned a little to the viewer's left, so mirrored when the hero is to the right */
   {const A=window.NPCART&&NPCART.get(n.name);if(A){const[X,Y]=iso(n.x,n.y),sx=iso(P.x,P.y)[0]-X;if(Math.abs(sx)>10||n.fr==null)n.fr=sx>0;
     ctx.save();ctx.translate(X,Y);shadow(2,0,14,5.5);if(n.fr)ctx.scale(-1,1);ctx.scale(1,1+.008*Math.sin(time*1.7+n.x*3));ctx.imageSmoothingQuality='high';ctx.drawImage(A.c,-A.fx,-A.fy,A.w,A.h);ctx.restore();return}}
   {const lk=NPC_LOOK[n.name],H3=window.HERO3D;if(lk&&H3&&!H3.broken&&heroOn){const dx=P.x-n.x,dy=P.y-n.y,near=Math.hypot(dx,dy)<7,d=near?(Math.round(Math.atan2((dx+dy)/2,dx-dy)/(Math.PI/4))+8)%8:2;
@@ -15093,6 +15093,8 @@ function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),
   if(on&&cb.parentNode!=$('dkL'))$('dkL').appendChild(cb);
   if(tc&&$('bAtk').parentNode!=$('tCtl')){$('tCtl').append($('bSpin'),$('bAtk'));$('dkMenu').append($('bInv'),$('bSk'),$('bEq'),$('bMenu'))}
   else if(!tc&&$('bAtk').parentNode==$('tCtl')){h.prepend($('bAtk'),$('bSpin'));h.append($('bInv'),$('bSk'),$('bEq'))}
+  /* b424 PC HUD (ui/pchud.css): bag, skills, gear and menu move to the left column under the character panel */
+  if(!tc&&window.PCHUD&&$('bInv').parentNode!=$('dkMenu'))$('dkMenu').append($('bInv'),$('bSk'),$('bEq'),$('bMenu'));
   if(on){const dr=$('dkR');dr.classList.toggle('wide',dr.clientWidth>=600)}dockPx=on?$('dock').getBoundingClientRect().height:0;document.body.style.setProperty('--dockH',dockPx+'px');const lg=$('log');lg.style.height=lg.style.width='';lg.style.display=''}
 /* phones held sideways: the minimap with its button row must stay clear of the round action buttons, so it shrinks a little when they would touch */
 let mmFitV=1;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl');if(!box||!wr)return;let f=1;

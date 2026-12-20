@@ -8028,7 +8028,7 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const d=Math.hypot(i+.5-C,j+.5-C),q=id(
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dh=Math.hypot(i+.5-HV.x,j+.5-HV.y),q=id(i,j);if(dh<HVR+.4||dh>=HVR+1.4)continue;if(T[q]==WATER||T[q]==DIRT||T[q]==STONE||PIERM[q]||SEA[q])continue;
   let wet=false;for(let b=-1;b<=1&&!wet;b++)for(let a2=-1;a2<=1;a2++){const k=id(i+a2,j+b);if(T[k]==WATER){wet=true;break}}if(wet)continue;if([9,10,11,28].includes(O[q]))continue;O[q]=8}
 O[id(C,C)]=4;for(const[a,b]of[[C-4,C-4],[C+3,C-4],[C-4,C+3],[C+3,C+3]])O[id(a,b)]=7;
-const BLD=[{i:C-9,j:C-3,kind:'smith'},{i:C-3,j:C-9,kind:'potion'},{i:C+3,j:C-7,kind:'sage'},{i:C-8,j:C+3,kind:'jewel'},{i:HV.x-1,j:HV.y-7,kind:'potion'},{i:HV.x-7,j:HV.y-3,kind:'house'},{i:HV.x+2,j:HV.y+2,kind:'house'}],bldAt={};
+const BLD=[{i:C-9,j:C-3,kind:'smith'},{i:C-3,j:C-9,kind:'potion'},{i:C+3,j:C-7,kind:'sage'},{i:C-8,j:C+3,kind:'armor'},{i:HV.x-1,j:HV.y-7,kind:'potion'},{i:HV.x-7,j:HV.y-3,kind:'house'},{i:HV.x+2,j:HV.y+2,kind:'house'}],bldAt={};
 BLD.push({i:Math.round(IKV.x-6.5),j:Math.round(IKV.y-2.6),kind:'potion',snow:1},{i:Math.round(IKV.x+1.5),j:Math.round(IKV.y-6.6),kind:'house',snow:1},{i:Math.round(IKV.x+3.5),j:Math.round(IKV.y-1.6),kind:'house',snow:1});
 /* 여명의 마을 layout: every road into town meets a ring road just outside the palisade; four gates (one per screen side) lead by
    straight streets to the flagstone square, and the houses stand in the four quarters between the streets */
@@ -8099,7 +8099,7 @@ function move(e,dx,dy,r,mob){if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+d
 function zoneOf(x,y){if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-DV.x,y-DV.y)<DVR+.6)return'붉은모래 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
 /* ---------- NPCs & shops ---------- */
-const NPCS=[{kind:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'무기·방어구 상점'},{kind:'potion',x:C-1.5,y:C-5.5,name:'약초상 미렐',title:'물약 상점'},{kind:'skill',x:C+4.5,y:C-3.2,name:'현자 오르웬',title:'스킬 상인'},{kind:'acc',x:C-4.6,y:C+4.2,name:'세공사 리엘',title:'장신구 상점'},{kind:'store',x:C+2.3,y:C+4.6,name:'창고지기 보담',title:'창고'}];
+const NPCS=[{kind:'weapon',look:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'무기 상점'},{kind:'potion',x:C-1.5,y:C-5.5,name:'약초상 미렐',title:'물약 상점'},{kind:'skill',x:C+4.5,y:C-3.2,name:'현자 오르웬',title:'스킬 상인'},{kind:'armor',look:'smith',x:C-4.6,y:C+4.2,name:'갑주장인 가람',title:'방어구 상점'},{kind:'store',x:C+2.3,y:C+4.6,name:'창고지기 보담',title:'창고'}];
 /* 여명의 마을 people: the smith and the herbalist keep their shops; the storekeeper and the watch captain stand in the square */
 {const door=(b,k)=>k=='smith'?{x:b.i+3.5,y:b.j+1.5}:{x:b.i+1.5,y:b.j+3.5};
   if(DWB.smith)NPCS.push({kind:'smith',...door(DWB.smith,'smith'),name:'대장장이 단우',title:'무기·방어구 상점'});
@@ -10315,7 +10315,7 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
 function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
-  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();{let had=null;try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();log('초보자 마을 솔빛에 도착했습니다. 대장간과 약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
+  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();{let had=null;try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();log('초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
 // touch joystick
 const pad=$('pad'),knob=$('knob');let padId=null;
 function padSet(e){const r=pad.getBoundingClientRect();let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);const L=Math.hypot(x,y),mx2=48;if(L>mx2){x*=mx2/L;y*=mx2/L}knob.style.transform=`translate(${x}px,${y}px)`;joy.x=Math.abs(x)>8?x/mx2:0;joy.y=Math.abs(y)>8?y/mx2:0}
@@ -10533,7 +10533,9 @@ const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eq
 function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;EN.pick=null;cv.focus?.()}
 function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;if(window.keepWin)requestAnimationFrame(window.keepWin);keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
-const SHOPCAT={skill:[],smith:[['w','무기 (검)'],['bow','숲그림자 활'],['staff','별술사 한손 지팡이'],['staff2','별술사 양손 지팡이'],['oh','별술사 수정구·마법서'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발'],['u','견갑'],['c','망토']],potion:[['cons','물약·주문서'],['s','티셔츠']],acc:[['r','반지'],['n','목걸이'],['e','귀걸이']]};
+const WEPCAT=[['w','무기 (검)'],['bow','숲그림자 활'],['staff','별술사 한손 지팡이'],['staff2','별술사 양손 지팡이'],['oh','별술사 수정구·마법서']],ARMCAT=[['s','티셔츠'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발'],['u','견갑'],['c','망토']];
+/* b414: 솔빛 마을은 무기 상점(weapon)과 방어구 상점(armor)이 따로, 다른 마을 대장간(smith)은 둘 다 판다. 티셔츠는 방어구를 파는 곳에서 판다 */
+const SHOPCAT={skill:[],weapon:WEPCAT,armor:ARMCAT,smith:WEPCAT.concat(ARMCAT),potion:[['cons','물약·주문서']],acc:[['r','반지'],['n','목걸이'],['e','귀걸이']]};
 /* selling: 40% of the shop price (5 gold for starter gear), plus 25 gold per enhancement step */
 let shopTab='buy',sellArm=-1;
 const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};
@@ -10565,8 +10567,8 @@ function renderShop(kind){
         h+=row(S.ic,S.name,`${S.cost} · Lv ${Q.lv}`,S.desc,own?'<button disabled>배움</button>':`<button data-skb="${k}" ${why||P.gold<Q.price?'class="poor"':''} title="${why}">${why||Q.price+' 금화'}</button>`)}}
     $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;return}
   $('tabBuy').parentNode.style.display='';
-  $('shopT').textContent=kind=='smith'?'무기·방어구 상점':kind=='acc'?'장신구 상점':'물약·잡화 상점';$('shopG').textContent=`보유 금화 ${P.gold} · 가방 ${INV.bag.length}/${BAG_MAX}`;
-  $('shopW').textContent=kind=='acc'?'"반지·목걸이·귀걸이를 같은 보석으로 맞추면 세트 효과가 깨어나요. 2개면 조금, 3개면 크게!"':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
+  $('shopT').textContent=kind=='smith'?'무기·방어구 상점':kind=='weapon'?'무기 상점':kind=='armor'?'방어구 상점':kind=='acc'?'장신구 상점':'물약·잡화 상점';$('shopG').textContent=`보유 금화 ${P.gold} · 가방 ${INV.bag.length}/${BAG_MAX}`;
+  $('shopW').textContent=kind=='armor'?'"좋은 갑주는 목숨을 두 번 구하지. 티셔츠도 여기서 파니 갑옷 안에 꼭 받쳐 입게."':kind=='weapon'?'"검이든 활이든 지팡이든 손에 맞는 걸 고르시오. 쓰지 않는 무기는 팔기 탭에서 사 주겠소."':kind=='acc'?'"반지·목걸이·귀걸이를 같은 보석으로 맞추면 세트 효과가 깨어나요. 2개면 조금, 3개면 크게!"':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   let h='';for(const[cat,label]of SHOPCAT[kind]){h+=`<h4>${label}</h4>`;
@@ -10600,6 +10602,8 @@ for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTa
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},
   potion:{wall:['#3a3424','#221d12'],floor:['#5e4a32','#3c2e1e'],glow:'190,255,170',say:'어서 와요. 오늘 달인 물약이 아주 잘 됐어요.'},
   skill:{wall:['#2c2638','#18141f'],floor:['#4a3c34','#2c221c'],glow:'170,140,255',say:'배움에 늦은 때란 없다네. 앉게나.'},
+  weapon:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지. 갑옷은 남쪽 갑주장인 가람에게 가 보시오.'},
+  armor:{wall:['#342a2c','#1e1618'],floor:['#56463a','#382c22'],glow:'255,190,120',say:'어서 오게. 투구부터 신발까지, 몸을 지킬 건 다 여기 있네.'},
   acc:{wall:['#2a3434','#161e1e'],floor:['#54442e','#34291b'],glow:'140,230,255',say:'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.'}};
 function drawInterior(cv,n,fig){const K=INTK[n.kind]||INTK.potion,dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth*dpr|0,H=cv.clientHeight*dpr|0;if(!W||!H)return;cv.width=W;cv.height=H;const g=cv.getContext('2d'),R2=rng(n.name.length*97);
   const u=Math.min(W,H*1.25)/100,cx=W/2,hz=H*.56,bw=W*.72,bx0=cx-bw/2,bx1=cx+bw/2,top=H*.06;
@@ -10623,12 +10627,14 @@ function drawInterior(cv,n,fig){const K=INTK[n.kind]||INTK.potion,dpr=Math.min(2
   const sy=[top+H*.13,top+H*.27];sy.forEach(sh);
   for(const y of sy)for(let k=0;k<7;k++){const x=bx0+bw*.07+k*bw*.065,c=R2();
     if(n.kind=='potion'){const col=['#d04a4a','#4a7ad0','#4ab86a','#d0a040','#a050c0'][k%5],bh=H*(.045+c*.03);g.fillStyle=col;g.beginPath();g.ellipse(x,y-bh*.4,u*1.6,bh*.45,0,0,6.283);g.fill();g.fillStyle='#e8dcc0';g.fillRect(x-u*.5,y-bh-u*.8,u,u*1.4);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x-u*.9,y-bh*.6,u*.5,bh*.3)}
-    else if(n.kind=='smith'){g.save();g.translate(x,y);g.rotate(-.2+c*.4);g.fillStyle='#b8c0c8';g.fillRect(-u*.35,-H*.1,u*.7,H*.085);g.fillStyle='#5a3a22';g.fillRect(-u*1.2,-H*.016,u*2.4,u*.7);g.fillRect(-u*.3,-H*.012,u*.6,H*.014);g.restore()}
+    else if(n.kind=='armor'){/* small helms on the shelf */const hc=['#b8c0c8','#a8885a','#8a929a'][k%3];g.fillStyle=hc;g.beginPath();g.ellipse(x,y-H*.035,u*1.5,H*.035,0,Math.PI,6.283);g.fill();g.fillRect(x-u*1.5,y-H*.035,u*3,H*.03);g.fillStyle='#1a1410';g.fillRect(x-u*.9,y-H*.03,u*1.8,u*.45);g.fillRect(x-u*.2,y-H*.03,u*.4,H*.02);if(k%3==0){g.fillStyle='#c83a2e';g.fillRect(x-u*.25,y-H*.085,u*.5,H*.02)}}
+    else if(n.kind=='smith'||n.kind=='weapon'){g.save();g.translate(x,y);g.rotate(-.2+c*.4);g.fillStyle='#b8c0c8';g.fillRect(-u*.35,-H*.1,u*.7,H*.085);g.fillStyle='#5a3a22';g.fillRect(-u*1.2,-H*.016,u*2.4,u*.7);g.fillRect(-u*.3,-H*.012,u*.6,H*.014);g.restore()}
     else if(n.kind=='skill'){const bh=H*(.04+c*.025);g.fillStyle=['#6a2a2a','#2a4a6a','#4a3a6a','#3a5a3a','#6a5a2a'][k%5];g.fillRect(x-u*.9,y-bh,u*1.8,bh);g.fillStyle='rgba(255,220,150,.5)';g.fillRect(x-u*.9,y-bh*.8,u*1.8,u*.3)}
     else{g.fillStyle='#24180e';g.fillRect(x-u*1.4,y-H*.035,u*2.8,H*.035);const gc=['#ff5a7a','#5ad0ff','#ffd24a','#7aff9a','#c07aff'][k%5];g.fillStyle=gc;g.beginPath();g.arc(x,y-H*.02,u*.8,0,6.283);g.fill();g.fillStyle='#fff';g.fillRect(x-u*.4,y-H*.026,u*.35,u*.35)}}
   /* trade centrepiece on the right: forge, cauldron, crystal ball or display case, with its own glow */
   const fx=bx1-bw*.16,fy=hz;g.save();g.globalCompositeOperation='lighter';const fg=g.createRadialGradient(fx,fy-H*.06,0,fx,fy-H*.06,H*.3);fg.addColorStop(0,`rgba(${K.glow},.45)`);fg.addColorStop(1,`rgba(${K.glow},0)`);g.fillStyle=fg;g.fillRect(fx-H*.3,fy-H*.36,H*.6,H*.6);g.restore();
-  if(n.kind=='smith'){g.fillStyle='#2a2420';g.fillRect(fx-u*7,fy-H*.13,u*14,H*.13);g.fillStyle=LG(0,fy-H*.1,0,fy-H*.03,['#ffdf8a','#ff7a20','#a02a08']);g.fillRect(fx-u*5,fy-H*.1,u*10,H*.06);g.fillStyle='#3a3836';g.beginPath();g.moveTo(fx-u*9,fy+H*.02);g.lineTo(fx-u*3,fy+H*.02);g.lineTo(fx-u*4,fy-H*.01);g.lineTo(fx-u*8,fy-H*.01);g.closePath();g.fill()}
+  if(n.kind=='armor'){/* armour stand: plate cuirass with pauldrons and a plumed helm on a wooden cross */g.fillStyle='#4a2e18';g.fillRect(fx-u*.5,fy-H*.3,u,H*.3);g.fillRect(fx-u*4,fy-u*.8,u*8,u*.8);g.fillStyle=LG(fx-u*5,0,fx+u*5,0,['#6a7078','#e6ecf0','#8a929a']);g.beginPath();g.moveTo(fx-u*4.6,fy-H*.24);g.lineTo(fx+u*4.6,fy-H*.24);g.lineTo(fx+u*3.8,fy-H*.13);g.quadraticCurveTo(fx,fy-H*.1,fx-u*3.8,fy-H*.13);g.closePath();g.fill();g.fillStyle='#c9a24a';g.fillRect(fx-u*4,fy-H*.145,u*8,u*.5);for(const d of[-1,1]){g.fillStyle=LG(fx+d*u*5-u*2,0,fx+d*u*5+u*2,0,['#7a828a','#d8dee2']);g.beginPath();g.ellipse(fx+d*u*5,fy-H*.235,u*2.4,u*1.6,0,0,6.283);g.fill()}g.fillStyle=LG(fx-u*2.6,0,fx+u*2.6,0,['#7a828a','#eef2f4','#7a828a']);g.beginPath();g.ellipse(fx,fy-H*.27,u*2.6,u*3,0,Math.PI,6.283);g.fill();g.fillRect(fx-u*2.6,fy-H*.27,u*5.2,u*1.8);g.fillStyle='#1a1410';g.fillRect(fx-u*1.8,fy-H*.27,u*3.6,u*.5);g.fillStyle='#c83a2e';g.beginPath();g.moveTo(fx,fy-H*.27-u*3);g.quadraticCurveTo(fx+u*2,fy-H*.27-u*6,fx+u*4.6,fy-H*.27-u*4.2);g.quadraticCurveTo(fx+u*2,fy-H*.27-u*4,fx+u*.6,fy-H*.27-u*2.6);g.fill()}
+  else if(n.kind=='smith'||n.kind=='weapon'){g.fillStyle='#2a2420';g.fillRect(fx-u*7,fy-H*.13,u*14,H*.13);g.fillStyle=LG(0,fy-H*.1,0,fy-H*.03,['#ffdf8a','#ff7a20','#a02a08']);g.fillRect(fx-u*5,fy-H*.1,u*10,H*.06);g.fillStyle='#3a3836';g.beginPath();g.moveTo(fx-u*9,fy+H*.02);g.lineTo(fx-u*3,fy+H*.02);g.lineTo(fx-u*4,fy-H*.01);g.lineTo(fx-u*8,fy-H*.01);g.closePath();g.fill()}
   else if(n.kind=='potion'){g.fillStyle='#1e1a16';g.beginPath();g.ellipse(fx,fy-H*.03,u*6,H*.05,0,0,6.283);g.fill();g.fillStyle='#7ae08a';g.beginPath();g.ellipse(fx,fy-H*.07,u*5,H*.015,0,0,6.283);g.fill();g.fillStyle='rgba(200,255,200,.5)';for(let k=0;k<5;k++){g.beginPath();g.arc(fx-u*3+k*u*1.5,fy-H*.09-k%2*u,u*.6,0,6.283);g.fill()}}
   else if(n.kind=='skill'){g.fillStyle='#3a2a1a';g.fillRect(fx-u*1.2,fy-H*.1,u*2.4,H*.1);const og=g.createRadialGradient(fx-u,fy-H*.16,0,fx,fy-H*.14,u*5);og.addColorStop(0,'#fff');og.addColorStop(.3,'#c0a0ff');og.addColorStop(1,'#3a1a8a');g.fillStyle=og;g.beginPath();g.arc(fx,fy-H*.14,u*4.5,0,6.283);g.fill()}
   else{g.fillStyle='#2a1c10';g.fillRect(fx-u*7,fy-H*.09,u*14,H*.09);g.fillStyle='rgba(180,230,255,.25)';g.fillRect(fx-u*6.5,fy-H*.16,u*13,H*.07);for(let k=0;k<5;k++){g.fillStyle=['#ff5a7a','#5ad0ff','#ffd24a','#7aff9a','#c07aff'][k];g.beginPath();g.arc(fx-u*5+k*u*2.5,fy-H*.11,u*.8,0,6.283);g.fill()}}
@@ -10800,7 +10806,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 하급 체력 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'?'어서 오시오, 견습 모험가.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function equipFromBag(i,force){const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(!clsOk(it)){toast(`${clsOnly(it)} 장비예요${P.lv<CLS_LV&&!(it.cls2&&it.cls2.includes('squire'))?` (레벨 ${CLS_LV}에 전직)`:''}`);return}
@@ -12121,8 +12127,8 @@ function drawGuardMob(m){const a=m.dead?Math.max(0,m.die/.6):1;if(a<=0)return;ct
   const nm='경비병';ctx.strokeText(nm,X,top-8);ctx.fillStyle=m.aggro?'#ff8a7a':'#9fd0ff';ctx.fillText(nm,X,top-8);
   if(m.hp<m.t.hp||m.aggro){ctx.fillStyle='#000a';ctx.fillRect(X-18,top-4,36,5);ctx.fillStyle=m.aggro?'#e8483a':'#4ac06a';ctx.fillRect(X-17,top-3,34*Math.max(0,m.hp/m.t.hp),3)}}
 /* shopkeepers work inside: each one belongs to the building whose door they used to stand at */
-function bldDoor(bd){if(bd.door)return bd.door;const dr=(bd.kind=='smith'||bd.kind=='jewel')?'R':'L';return dr=='R'?{x:bd.i+3.5,y:bd.j+1.5,ox:1,oy:0}:{x:bd.i+1.5,y:bd.j+3.5,ox:0,oy:1}}
-for(const n of NPCS){if(!/^(smith|potion|skill|acc)$/.test(n.kind))continue;for(const bd of BLD){if(bd.kind=='house')continue;const d=bldDoor(bd);if(Math.hypot(n.x-d.x,n.y-d.y)<1.2){n.inside=bd;n.dx=d.x;n.dy=d.y;n.x=d.x;n.y=d.y;bd.npc=n;break}}}
+function bldDoor(bd){if(bd.door)return bd.door;const dr=(bd.kind=='smith'||bd.kind=='jewel'||bd.kind=='armor')?'R':'L';return dr=='R'?{x:bd.i+3.5,y:bd.j+1.5,ox:1,oy:0}:{x:bd.i+1.5,y:bd.j+3.5,ox:0,oy:1}}
+for(const n of NPCS){if(!/^(smith|weapon|armor|potion|skill|acc)$/.test(n.kind))continue;for(const bd of BLD){if(bd.kind=='house')continue;const d=bldDoor(bd);if(Math.hypot(n.x-d.x,n.y-d.y)<1.2){n.inside=bd;n.dx=d.x;n.dy=d.y;n.x=d.x;n.y=d.y;bd.npc=n;break}}}
 if(window.GUARDART)GUARDART.setTowns([{x:C,y:C,r:VR,st:'sol'},{x:HV.x,y:HV.y,r:HVR,st:'port'},{x:IKV.x,y:IKV.y,r:IKVR,st:'frost'},{x:IVC.x,y:IVC.y,r:IVR,st:'ember'},{x:DW.x,y:DW.y,r:DWR,st:GUARDART.styles.includes('dawn')?'dawn':'sol'}]);
 if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?snowBld(s0,bd.kind+(bd.op?'o':'')):s0}});
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
@@ -12760,6 +12766,7 @@ function building(kind,open){
            potion:{wall:['#a99a83','#7a6c58'],up:['#f1e6cc','#cbbb96'],roof:['#5a9a74','#3a7056','#22483a'],door:'L'},
            house:{wall:['#9a8e7e','#6d6355'],up:['#ecdcbd','#c4ad88'],roof:['#b05e40','#843f2a','#552616'],door:'L'},
            sage:{wall:['#8e8a96','#5e5a68'],up:['#e6dcc8','#bdb096'],roof:['#6a4a8e','#4a3068','#2a1a40'],door:'L'},
+           armor:{wall:['#8e8680','#5e5650'],up:['#d8c8a8','#a8946e'],roof:['#8a3a34','#62221e','#38100c'],door:'R'},
            jewel:{wall:['#9a9282','#6a6252'],up:['#f2e8d2','#cfc09c'],roof:['#2f7f86','#1f5a60','#10343a'],door:'R'}}[kind];
   const WINS=[];/* b333 window centres (sprite space), lit at night */
   const sp=spr(240,250,120,186,g=>{const r=rng(kind.length*31+(open?0:0)),hw=80,hh=40,h=56;
@@ -12813,7 +12820,7 @@ function building(kind,open){
       else{g.fillStyle='#e2574c';g.beginPath();g.arc(sx,sy+5,4.5,0,6.283);g.fill();g.fillStyle='#e9dcc0';g.fillRect(sx-1.6,sy-3,3.2,4)}}
     if(kind!='house'&&window.SHOPDECO)SHOPDECO(g,kind,K.door=='R',hw,hh,h);
   });weatherCv(sp.c,{grain:.06,desat:.1,foot:.22,footH:.12,fall:.08});sp.win=WINS;return sp}
-const BSPR={smith:building('smith'),potion:building('potion'),house:building('house'),sage:building('sage'),jewel:building('jewel')},BSPRO={},bsprO=k=>BSPRO[k]||(BSPRO[k]=building(k,true));
+const BSPR={smith:building('smith'),potion:building('potion'),house:building('house'),sage:building('sage'),jewel:building('jewel'),armor:building('armor')},BSPRO={},bsprO=k=>BSPRO[k]||(BSPRO[k]=building(k,true));
 const WELL=spr(70,80,35,58,g=>{g.lineJoin='round';g.strokeStyle='#1e140c';g.lineWidth=1.2;
   g.fillStyle=lin(g,-20,0,20,0,['#a9a59c','#7a766e','#4d4a44']);g.beginPath();g.ellipse(0,-6,20,9,0,0,3.1416);g.lineTo(-20,-16);g.ellipse(0,-16,20,9,0,3.1416,0,true);g.closePath();g.fill();g.stroke();
   g.fillStyle='#1a2a33';g.beginPath();g.ellipse(0,-16,15,6.5,0,0,6.283);g.fill();g.fillStyle='#8f8b82';g.beginPath();g.ellipse(0,-16,20,9,0,0,6.283);g.ellipse(0,-16,15,6.5,0,0,6.283,true);g.fill('evenodd');g.stroke();
@@ -12874,7 +12881,7 @@ const NPC_LOOK={
   '약초상 해솔':{g:'f',cls:'elf',hc:[0x3a5a2a,0x1e3414],eq:{a:'a_sylph',h:'h_sylv',b:'b_elf'}},
   '약초상 단비':{g:'f',cls:'mage',hc:[0x2a1c18,0x120a08],eq:{a:'a_leather',p:'p_cloth',b:'b_leather'}},
   '현자 오르웬':{g:'m',cls:'mage',hc:[0xeeeae2,0xbab2a6],eq:{a:'a_robe',h:'h_star',g:'g_star',b:'b_star',w:'st_star'}},
-  '세공사 리엘':{g:'f',cls:'elf',hc:[0xeedcaa,0xc8a868],eq:{a:'a_moon',h:'h_moon',g:'g_moon',b:'b_moon'}},
+  '갑주장인 가람':{g:'m',cls:'knight',hc:[0x8a3a1e,0x4a1a0a],eq:{a:'a_plate',g:'g_iron',b:'b_iron',p:'p_leather',sh:'sh_kite'}},
   '세공사 윤슬':{g:'f',cls:'mage',hc:[0x2a3448,0x121826],eq:{a:'a_robe',g:'g_star',b:'b_star'}},
   '창고지기 보담':{g:'m',cls:'knight',hc:[0x7a726a,0x4a443e],eq:{a:'a_leather',p:'p_leather',b:'b_leather',g:'g_leather'}},
   '뱃사공 도윤':{g:'m',cls:'squire',hc:[0x1a1614,0x0c0a08],eq:{s:'s_cotton',p:'p_cloth',b:'b_leather',h:'h_leather'}},
@@ -15016,7 +15023,7 @@ let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;if(mmK()!=MK){buildMini(
   else{mx.drawImage(inD==4?mmFcv:inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
   const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
   /* only the player and the NPCs are marked on the minimap */
-  if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='acc'?'#d89aff':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
+  if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='acc'?'#d89aff':n.kind=='armor'?'#ffb07a':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */

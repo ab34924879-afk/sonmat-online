@@ -34,14 +34,14 @@ const dpr=Math.min(3,window.devicePixelRatio||1);
    elf: a sword (kind sword), else the bow set. ?wlook=0 keeps one set per class. Variant sheets are art/characters/{cls}_{g}_{var}_{anim}.webp, 300 px cells */
 const WV=Q.get('wlook')!=='0';
 /* the weapon sets drawn so far, per class and gender; anything else keeps the class's own set */
-/* b447: the one-hand staff cast is drawn with its crystal flare on frame 4 (index 3); the game's swing table (FU) lands the blow at .41 of the swing, which is index 4.
+/* b447 (b453: the two-hand staff too): the staff cast is drawn with its crystal flare on frame 4 (index 3); the game's swing table (FU) lands the blow at .41 of the swing, which is index 4.
    Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
-const AMAP={s1h:[0,1,2,3,3,4,6,7]};
-const WSETS={knight_m:['dagger','w2h'],knight_f:['dagger','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h'],mage_f:['s1h']};
+const AMAP={s1h:[0,1,2,3,3,4,6,7],s2h:[0,1,2,3,3,4,6,7]};
+const WSETS={knight_m:['dagger','w2h'],knight_f:['dagger','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
   if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
-  if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'';
+  if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'s2h';
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
   return''}
 function setFor(cls,g,v){

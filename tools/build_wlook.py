@@ -14,7 +14,7 @@ from scipy import ndimage
 CH = os.environ.get('WLOOK_BASE', 'art/characters/')  # base sheets the frames are lined up with (b444: the pre-b438 sheets, then tools/build_slim.py)
 OUT = 'art/characters/'
 ANIMS = {'walk': ('walk8', 8), 'idle': ('idle6', 6), 'hit': ('hit2', 2), 'atk': ('attack8', 8), 'die': ('die5', 5)}
-VARS = {('knight', 'dagger'): 'dagger', ('knight', '2h'): 'w2h', ('mage', '1h'): 's1h', ('elf', 'sword'): 'sword'}
+VARS = {('knight', 'dagger'): 'dagger', ('knight', '2h'): 'w2h', ('mage', '1h'): 's1h', ('mage', '2h'): 's2h', ('elf', 'sword'): 'sword'}
 BG = {'magenta': (255, 0, 255), 'green': (0, 255, 0)}
 
 def orig_cells(cls, g, anim, row):

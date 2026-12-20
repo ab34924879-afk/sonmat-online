@@ -1011,7 +1011,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=409"></script>
+<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=419"></script>
 <script src="art/field/meta.js?v=6"></script><script src="fieldart/fieldart.js?v=4"></script>
 <script src="sprite/walkcalm.js?v=408"></script><script src="sprite/hero-sprites.js?v=408"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
@@ -11265,8 +11265,9 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
       const H0=300,z=H0*(1-u),ox=f.dx*z*.25,hx=X+ox,hy=Y-z,tl=54,tx=hx-f.dx*tl*.25,ty=hy-tl,wb=Math.sin(f.t*30+f.x*7)*3;ctx.lineCap='round';
       ctx.strokeStyle='rgba(120,210,255,.22)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(tx+wb,ty);ctx.quadraticCurveTo((tx+hx)/2-wb,(ty+hy)/2,hx,hy);ctx.stroke();
       ctx.strokeStyle='rgba(160,250,225,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx-wb*.6,ty+8);ctx.quadraticCurveTo((tx+hx)/2+wb,(ty+hy)/2,hx,hy);ctx.stroke();
+      if(window.ARROWFX)ARROWFX.fall(ctx,hx,hy+5,Math.atan2(tl,f.dx*tl*.25),1.1);/* b419 the painted arrow, tip down */else{
       ctx.strokeStyle='rgba(245,255,255,.9)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(hx-f.dx*tl*.12,hy-tl*.45);ctx.lineTo(hx,hy);ctx.stroke();
-      ctx.fillStyle='rgba(225,255,252,1)';ctx.beginPath();ctx.moveTo(hx,hy+7);ctx.lineTo(hx-3,hy-1);ctx.lineTo(hx+3,hy-1);ctx.fill();
+      ctx.fillStyle='rgba(225,255,252,1)';ctx.beginPath();ctx.moveTo(hx,hy+7);ctx.lineTo(hx-3,hy-1);ctx.lineTo(hx+3,hy-1);ctx.fill();}
       glow(hx,hy,9,'130,225,255',.6);
       if(u>.6){const sh=(u-.6)/.4;ctx.fillStyle=`rgba(160,240,235,${.3*sh})`;ctx.beginPath();ctx.ellipse(X,Y,6*sh,3*sh,0,0,6.283);ctx.fill()}}
     else if(f.k=='ring'){const rr=f.R*HW*1.42*(.3+.9*Math.sqrt(u)),a=(1-u);ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.strokeStyle=`rgba(${f.c},${.9*a})`;ctx.lineWidth=5*a+1;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();ctx.strokeStyle=`rgba(255,255,245,${.7*a})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,rr*.94,0,6.283);ctx.stroke();ctx.restore()}
@@ -14860,8 +14861,11 @@ function draw(){
       ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-2.6);ctx.lineTo(-9,0);ctx.lineTo(-7,2.6);ctx.closePath();ctx.fill();ctx.fillStyle='#8ad040';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(2,-1.2);ctx.lineTo(2,1.2);ctx.fill();ctx.restore();
       if(R()<.7)parts.push({x:q.x,y:q.y,vx:0,vy:0,z:28,vz:-10,t:0,life:.35,col:R()<.5?'#9ae04a':'#c8ff80'});continue}
     if(q.k=='bolt'||q.k=='fbolt'){const fb=q.k=='fbolt';lights.push([X,Y,60,fb?'255,140,50':'170,150,255',.45]);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,12,fb?['rgba(255,236,180,.7)','rgba(255,140,60,.3)','rgba(255,90,30,0)']:['rgba(225,215,255,.7)','rgba(160,135,255,.28)','rgba(120,90,255,0)']);ctx.fillRect(X-13,Y-13,26,26);ctx.restore();circ(X,Y,fb?3.4:2.8,fb?'#fff6d0':'#f4f0ff');if(R()<.6)parts.push({x:q.x,y:q.y,vx:0,vy:0,z:24,t:0,life:.3,col:fb?'#ffa040':'#a898ff'});continue}
+    /* b419 painted monster arrow (fieldfx/arrowfx.js); the old line drawing stays as the fallback */
+    if(window.ARROWFX){ARROWFX.fly(ctx,X,Y,an,Y0,{k:'mob',t:q.t,lq:LQ});continue}
     ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.strokeStyle='#1e140c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(8,0);ctx.stroke();ctx.strokeStyle='#5a3a1e';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#8a8f96';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(5,-3.4);ctx.lineTo(5,3.4);ctx.fill();ctx.fillStyle='#2a2a2a';ctx.fillRect(-13,-2.8,5,1.6);ctx.fillRect(-13,1.2,5,1.6);ctx.restore()}
   for(const q of proj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24;const sx=(q.vx-q.vy)*HW,sy=(q.vx+q.vy)*HH,an=Math.atan2(sy,sx);if(q.k=='fire'){FBFX.fly(q,X,Y,sx,sy);continue}
+    if(q.k=='arrow'&&window.ARROWFX){/* b419 painted elf arrow with a soft air streak (skill arrows: wind-wrapped) */if(q.sk)lights.push([X,Y,30,'110,220,255',.35]);ARROWFX.fly(ctx,X,Y,an,Y0,{k:'elf',sk:q.sk,t:q.t,lq:LQ,time});continue}
     if(q.k=='arrow'){if(q.sk){lights.push([X,Y,30,'110,220,255',.35]);ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.globalCompositeOperation='lighter';const tl=22;let g=ctx.createLinearGradient(-tl,0,10,0);g.addColorStop(0,'rgba(60,180,255,0)');g.addColorStop(.7,'rgba(90,210,255,.55)');g.addColorStop(1,'rgba(220,250,255,.95)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-tl,0);ctx.quadraticCurveTo(-tl*.4,-2.4,6,-1.2);ctx.lineTo(6,1.2);ctx.quadraticCurveTo(-tl*.4,2.4,-tl,0);ctx.fill();ctx.strokeStyle='rgba(230,255,255,.9)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-tl*.6,0);ctx.lineTo(8,0);ctx.stroke();for(let j=0;j<2;j++){const ph=time*26+j*3.14;ctx.strokeStyle='rgba(140,235,255,.6)';ctx.lineWidth=1;ctx.beginPath();for(let u=0;u<=6;u++){const xx=-u*3.4,yy=Math.sin(ph+u*.9)*(.8+u*.2);u?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}glow(9,0,6,'110,220,255',.8);ctx.restore()}ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.strokeStyle='#1e140c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(8,0);ctx.stroke();ctx.strokeStyle='#b08050';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#e6edf2';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(6,-3);ctx.lineTo(6,3);ctx.fill();ctx.fillStyle='#f3ead7';ctx.fillRect(-13,-2.5,4,1.5);ctx.fillRect(-13,1,4,1.5);ctx.restore()}
     else{const big=q.k=='fire',c=big?'255,150,60':'130,200,255';lights.push([X,Y,big?90:60,c,.5]);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,big?16:11,[`rgba(${c},.95)`,`rgba(${c},.35)`,`rgba(${c},0)`]);ctx.fillRect(X-18,Y-18,36,36);ctx.restore();circ(X,Y,big?4.5:3,big?'#fff3c0':'#eaf8ff')}}
   {const dk=(P.y>=(63+WS)*WSC&&P.x<(63+WS)*WSC)||DLAY==3||DLAY==4?1:0;darkK+=(dk-darkK)*Math.min(1,frameDt*1.5);if(darkK>.01){ctx.fillStyle=DLAY==4?`rgba(6,14,34,${.4*darkK})`:DLAY==3?`rgba(10,22,20,${.42*darkK})`:`rgba(26,12,44,${.36*darkK})`;ctx.fillRect(0,0,W,H);

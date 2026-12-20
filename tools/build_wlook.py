@@ -4,7 +4,7 @@ Each source grid (gpt-image-2 edit of one direction of one animation, 4x2 frames
 or green backdrop) is keyed to transparency, shrunk to 300 px cells, and every frame is moved so its feet and legs sit
 exactly where the class's own sheet has them, so the anchors in sprite/hero-sprites.js and the walk timing still fit.
 Idle grids carry the two hit frames in cells 7-8. Sources: project files weapon-look/src/{cls}_{g}_{var}_{anim}_{row}.png
-Run from the repository root: python3 -I tools/build_wlook.py SRC_DIR
+Run from the repository root: python3 -I tools/build_wlook.py SRC_DIR [knight_dagger elf_sword ...]
 """
 import os, sys
 import numpy as np
@@ -102,8 +102,9 @@ def build(src, cls, g, var):
     print(cls, g, var, 'largest frame move', max(shifts), 'px')
 
 if __name__ == '__main__':
-    src = sys.argv[1]
+    src = sys.argv[1]; only = sys.argv[2:]  # optional: cls_var names to build, e.g. knight_dagger elf_sword
     for (cls, var) in VARS:
+        if only and f'{cls}_{var}' not in only: continue
         for g in 'mf':
             if all(os.path.exists(f'{src}/{cls}_{g}_{var}_{a}_{r}.png') for a in ('walk', 'idle', 'atk', 'die') for r in range(8)):
                 build(src, cls, g, var)

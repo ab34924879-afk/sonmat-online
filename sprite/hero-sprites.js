@@ -81,7 +81,7 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
           g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
-      S.strips.push({c:RIM?rim(c,cw,S.hd):c,w:cw,h:cw,ox:0,oy:0})}S.ready=true};
+      S.strips.push({c:RIM?rim(c,cw,S.hd):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
   im.src='art/characters/'+S.src+'?v=438'}/* b438: slimmer adult proportions (tools/build_slim.py) */
 const SETS={};
@@ -107,7 +107,15 @@ function sheets(look,mine){const v=wvar(look),S=sheetsK(look,v,mine);if(!v||read
 function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));
   for(const k of ks.slice(0,ks.length-6)){const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
 K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
-K.has=function(look,mine){return !!look&&ready(sheets(look,mine))};K.isHD=isHD;K.wvar=wvar;
+K.has=function(look,mine){return !!look&&ready(sheets(look,mine))};
+/* b449: no old hero first. Until a hero's drawn set has loaded, nothing stands in its place (the 3D or hand-drawn hero used to show for a few
+   seconds on entering the game, then swap to the drawn one). wait() is true while the set is on its way; a set that failed, or is still missing
+   after 12 s, lets the 3D hero stand in as before. A hero that was waited for fades in over a quarter second (out().a). */
+const WT=new WeakMap();
+function bad(SH){for(const a in SH)if(a!=='used'&&a!=='hdMB'&&SH[a]&&SH[a].bad)return true;return false}
+K.wait=function(look,mine){if(!K.on||!look)return false;const SH=sheets(look,mine);if(!SH||ready(SH)||bad(SH))return false;
+  const t=performance.now();if(!WT.has(SH))WT.set(SH,t);return t-WT.get(SH)<12000};
+function fade(SH){if(!WT.has(SH))return 1;let r=0;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&SH[a].rt>r)r=SH[a].rt;const v=(performance.now()-r)/260;if(v>=1){WT.delete(SH);return 1}return Math.max(0,v)}K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
 function out(S,row,k){const s=S.strips[row],d=(S.C-222)/2;
   return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[S.src]?shxOf(SHADOWX[S.src][row],k):2}}
@@ -126,6 +134,11 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;
-  K.n++;/* draw count, read by the test harness */K.last=[an,row,f];return out(S,row,f)};
+  K.n++;/* draw count, read by the test harness */K.last=[an,row,f];const o=out(S,row,f);o.a=fade(SH);return o};
+/* b449: start downloading your own hero's sheets as soon as this file runs (the save already says who you are), not when the field first draws.
+   The class's plain set only; a weapon's own set follows once the items are known (the plain set covers it meanwhile). */
+try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot');if(a&&/^[012]$/.test(sl||'')){
+  const o=JSON.parse(localStorage.getItem('ashen-frontier-proto-v1:'+a)||'null'),s=o&&Array.isArray(o.slots)?o.slots[+sl]:(sl==='0'?o:null);
+  if(s&&s.lv&&['knight','elf','mage','squire'].includes(s.cls))sheetsK({cls:s.cls,g:s.gender==='f'?'f':'m'},'',true)}}catch(e){}
 window.KSPR=K;
 })();

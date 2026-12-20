@@ -1,0 +1,107 @@
+/* 손맛 온라인 · 그림 캐릭터 (2D sprite heroes, b394). Every class and gender draws from its own 8-direction sheets; the 3D hero is the fallback.
+   On by default. ?sprite=3d (or localStorage af-sprite=3d) keeps the 3D hero; ?sprite=knight... are the old test modes.
+   ?sprite=knight              male knight walk from the user's 8-direction x 4-frame sheet; everything else stays 3D.
+   ?sprite=knight&walk=8       walk from ChatGPT's 8-frame candidate.
+   ?sprite=knight&walk=c8      Claude's male knight set: walk 8, idle 6, attack 8, hit 2, death 5. &anims=walk keeps only the walk.
+   ?sprite=claude              Claude's sets for every class and gender that has one (knight, elf, mage, squire x m/f).
+                               Only the set of the hero on screen is downloaded.
+   Attack sheet: sword/staff swings (sA/sB/sC/sE) for everyone, bow shots and staff casts (shot, cB/cC/cD) for elf and mage.
+   Chop (sD) and dash stay 3D. Nothing here touches save data, the server or the 3D renderer.
+   Sheet layout: one row per direction in atlas order S,SW,W,NW,N,NE,E,SE; figures 194 px tall.
+   222 px cells: feet at y=202, torso at AX[row]. 300 px cells: the same anchors moved by +39 / +78. */
+(function(){'use strict';
+let Q;try{Q=new URLSearchParams(location.search)}catch(e){Q=new URLSearchParams('')}
+/* release: drawn heroes are on by default; ?sprite=3d (or localStorage 'af-sprite'='3d') keeps the 3D hero */
+let mode=Q.get('sprite')||'';try{if(!mode)mode=localStorage.getItem('af-sprite')||''}catch(e){}
+if(!mode)mode='claude';
+if(mode!=='knight'&&mode!=='knight-any'&&mode!=='claude'){window.KSPR=null;return}
+/* b408 calm walk (?walkcalm=0 = the old b393 walk): fewer, steadier steps. The sheets were drawn frame by frame, so the figure's height and head line
+   wobble from frame to frame (up to 6% of its height, with a jump back on the loop). When a walk sheet is cut into strips, each frame is redrawn with a
+   small height scale about the feet and a sideways shift (sprite/walkcalm.js) so the body rises and sways on one smooth, gentle curve, feet still on their mark. Cadence 1.8 (was 2.5): about 2.9 steps a second at walking pace instead of 4.
+   b417: cadence 1.45, about 2.3 steps a second. The drawn stride is about half the figure's height (25-28 px on screen) and the hero covers about 71 px a
+   second sideways, so at this pace the feet drift only 3-5 px a step on the ground (slower would show them sliding) */
+const CALM=Q.get('walkcalm')!=='0';
+const WQ=Q.get('walk')||'',C8=WQ==='c8'||mode==='claude',
+  RATE=(()=>{const v=+Q.get('wrate');return v>0&&v<=4?v:(C8?(CALM?1.45:2.5):1)})(),/* &wrate=: walk cycles per 3D walk cycle */
+  AX=[114,113,113,110,107,102,110,117],
+  HQ=(()=>{const v=+Q.get('spriteh');return v>20&&v<200?v:54})();/* on-screen figure height (game px) */
+/* &kforce=atk|hit|die: test harness only, shows that animation in place of the current one so it can be checked at game scale */
+const FORCE=Q.get('kforce')||'';
+const dpr=Math.min(3,window.devicePixelRatio||1);
+/* sheet tables: src, cell size, frames per row, figure height in the sheet */
+/* b410 weapon looks: the equipped weapon picks its own drawn set where one exists.
+   knight: dagger (w_dagger...), two-handed greatsword (hands 2), else the sword-and-shield set; mage: one-handed staff (hands 1), else the tall staff set;
+   elf: a sword (kind sword), else the bow set. ?wlook=0 keeps one set per class. Variant sheets are art/characters/{cls}_{g}_{var}_{anim}.webp, 300 px cells */
+const WV=Q.get('wlook')!=='0';
+/* the weapon sets drawn so far, per class and gender; anything else keeps the class's own set */
+const WSETS={knight_m:['dagger'],knight_f:['dagger'],elf_m:['sword'],elf_f:['sword']};
+function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
+function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
+  if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
+  if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'';
+  if(look.cls==='elf'&&it.kind==='sword')return'sword';
+  return''}
+function setFor(cls,g,v){
+  if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194};return{walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w},
+    hit:{src:b+'hit2.webp',n:2,...w},die:{src:b+'die5.webp',n:5,...w}}}
+  if(cls==='knight'&&g==='m'){
+    const s={walk:C8?{src:'knight_m_walk8_claude.webp',C:222,n:8,B:194}:WQ==='8'?{src:'sonmat_knight_m_walk8_8dir.png',C:222,n:8,B:178}:{src:'sonmat_knight_walk_8dir_4frames.png',C:222,n:4,B:194}};
+    if(C8&&Q.get('anims')!=='walk')Object.assign(s,{idle:{src:'knight_m_idle6_claude.webp',C:222,n:6,B:194},atk:{src:'knight_m_attack8_claude.webp',C:300,n:8,B:194},
+      hit:{src:'knight_m_hit2_claude.webp',C:222,n:2,B:194},die:{src:'knight_m_die5_claude.webp',C:300,n:5,B:194}});
+    return s}
+  if(mode!=='claude')return null;
+  const b=cls+'_'+g+'_';return{walk:{src:b+'walk8_claude.webp',C:300,n:8,B:194},idle:{src:b+'idle6_claude.webp',C:300,n:6,B:194},atk:{src:b+'attack8_claude.webp',C:300,n:8,B:194},
+    hit:{src:b+'hit2_claude.webp',C:300,n:2,B:194},die:{src:b+'die5_claude.webp',C:300,n:5,B:194}}}
+/* b410 edge line: a soft dark line one pixel round the figure, drawn into the strip once when it is cut (no cost per frame),
+   so a light cloak or pale hair still reads on bright sand or snow. Colours inside the figure are untouched. ?outline=0 turns it off */
+const RIM=Q.get('outline')!=='0';
+function rim(c,cw){try{const w=c.width,h=c.height,t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');
+  x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle='rgb(22,15,10)';x.fillRect(0,0,w,h);
+  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),d=Math.max(1,Math.round(cw/200));
+  g.globalAlpha=.42;for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d]])g.drawImage(t,a,b);g.globalAlpha=.22;for(const[a,b]of[[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(t,a,b);
+  g.globalAlpha=1;g.drawImage(c,0,0);t.width=t.height=0;return o}catch(e){return c}}
+function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new Image();im.decoding='async';
+  im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
+    const q=Math.min(1,HQ*Math.min(dpr,2)*1.3/S.B),cw=Math.round(S.C*q);S.q=cw/S.C;S.strips=[];
+    for(let r=0;r<8;r++){const c=document.createElement('canvas');c.width=cw*S.n;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+      /* b408: per-frame fixes measured ahead of time (sprite/walkcalm.js, tools/build_walkcalm.py), so nothing is measured on the phone */
+      const A=S.calm&&window.WALKCALM&&WALKCALM[S.src]&&WALKCALM[S.src][r];
+      if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
+          g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
+      else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
+      S.strips.push({c:RIM?rim(c,cw):c,w:cw,h:cw,ox:0,oy:0})}S.ready=true};
+  im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
+  im.src='art/characters/'+S.src+'?v=438'}/* b438: slimmer adult proportions (tools/build_slim.py) */
+const SETS={};
+/* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
+const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};
+function sheetsK(look,v){if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;
+  const key=look.cls+'_'+look.g+(v?'_'+v:'');if(!(key in SETS)){const s=setFor(look.cls,look.g,v);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;SETS[key]=s;if(s){s.used=performance.now();for(const a in s)if(a!=='used')load(s[a])}trim()}
+  const S=SETS[key];if(S)S.used=performance.now();return S}
+function ready(SH){if(!SH)return false;for(const a in SH)if(a!=='used'&&!SH[a].ready)return false;return true}
+/* the weapon's own set once it is ready; until then the class's plain set if that one is already drawn (no 3D pop on a weapon swap) */
+function sheets(look){const v=wvar(look),S=sheetsK(look,v);if(!v||ready(S))return S;const B=SETS[look.cls+'_'+look.g];return ready(B)?B:S}
+/* keep at most 6 sets cut into strips (each is ~10-40 MB of canvas on a phone); the least recently drawn one is dropped and re-cut if it comes back */
+function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));
+  for(const k of ks.slice(0,ks.length-6)){const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
+K.has=function(look){return !!look&&ready(sheets(look))};K.wvar=wvar;
+Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
+function out(S,row,k){const s=S.strips[row],d=(S.C-222)/2;
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q]}}
+/* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
+   ent: the hero (the player or another player), which keeps its own death clock.
+   Returns {f,sc,foot} in the shape drawPlayer uses for 3D frames, or null to keep 3D */
+K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
+  if(FORCE){const t=performance.now()/1000;if(FORCE==='atk'){an='sA';k=Math.floor(t*8)%8}else if(FORCE==='hit'){an='hit';k=Math.floor(t*4)%2}else if(FORCE==='die'){an='die'}}
+  const SH=sheets(look);if(!SH)return null;
+  if(an!=='die')ent.kDieT=0;
+  const row=((d%8)+8+6)%8;let S,f;
+  if(an==='walk'){S=SH.walk;f=Math.floor((((walk*RATE*9/(2*Math.PI))%1)+1)%1*S.n)%S.n}
+  else if(an==='idle'){S=SH.idle;f=((k|0)%6+6)%6}
+  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0))}
+  else if(an==='hit'){S=SH.hit;f=k?1:0}
+  else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
+  if(!S||!S.ready)return null;
+  K.n++;/* draw count, read by the test harness */K.last=[an,row,f];return out(S,row,f)};
+window.KSPR=K;
+})();

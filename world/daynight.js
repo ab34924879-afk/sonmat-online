@@ -35,9 +35,11 @@ function update(){const s=sec(),c=calc(s);ST.s=s;ST.k=c.k;ST.dusk=c.dusk;ST.dawn
 function left(){const s=ST.s;return ST.night?CYC-s:DAY-s}
 
 /* ---------- light map ---------- */
-let LM=null,LG=null,HOLE=null,FF=null;
-function hole(){if(HOLE)return HOLE;HOLE=document.createElement('canvas');HOLE.width=HOLE.height=64;const g=HOLE.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
-  r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.3,'rgba(0,0,0,.88)');r.addColorStop(.62,'rgba(0,0,0,.42)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return HOLE}
+let LM=null,LG=null,FF=null;
+/* the same soft spot in white, for the multiplied night map (white = no darkening) */
+const HOLEW={};
+function holeW(c){c=c||'255,255,255';if(HOLEW[c])return HOLEW[c];const cv=HOLEW[c]=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,`rgba(${c},1)`);r.addColorStop(.3,`rgba(${c},.88)`);r.addColorStop(.62,`rgba(${c},.42)`);r.addColorStop(1,`rgba(${c},0)`);g.fillStyle=r;g.fillRect(0,0,64,64);return cv}
 function ffSpr(){if(FF)return FF;FF=document.createElement('canvas');FF.width=FF.height=32;const g=FF.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);
   r.addColorStop(0,'rgba(250,255,200,1)');r.addColorStop(.12,'rgba(225,255,140,.9)');r.addColorStop(.4,'rgba(170,240,90,.28)');r.addColorStop(1,'rgba(150,230,80,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return FF}
 /* fireflies: fixed spots on a world-anchored grid, so they stay put on the ground while the camera moves */
@@ -50,29 +52,35 @@ function draw(ctx,o){update();
   const W=o.W,H=o.H,lo=o.MOBILE||o.LQ>=1;
   /* dusk and dawn colour: a rose-amber evening, a pink-gold morning (one translucent fill) */
   if(!o.dlay&&(ST.dusk>.01||ST.dawn>.01)){const pa=ctx.globalAlpha;ctx.globalAlpha=1;
-    if(ST.dusk>.01){ctx.fillStyle=`rgba(255,128,60,${.13*ST.dusk})`;ctx.fillRect(0,0,W,H);
-      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,150,80,${.45*ST.dusk})`,`rgba(120,60,120,${.35*ST.dusk})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
-    if(ST.dawn>.01){ctx.fillStyle=`rgba(255,170,170,${.1*ST.dawn})`;ctx.fillRect(0,0,W,H);
-      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,200,150,${.4*ST.dawn})`,`rgba(150,140,210,${.3*ST.dawn})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
+    /* b427: the evening and morning colour MULTIPLY the scene (like the night map) instead of laying a translucent sheet over it:
+       the old orange sheet lifted every shadow, so on big PC screens the evening fields looked flat, muddy and blurry */
+    const mul=(t,a)=>{const c=i=>Math.round(255-(255-t[i])*a);ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${c(0)},${c(1)},${c(2)})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'};
+    if(ST.dusk>.01){mul([255,226,198],ST.dusk);
+      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,150,80,${.22*ST.dusk})`,`rgba(120,60,120,${.16*ST.dusk})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
+    if(ST.dawn>.01){mul([255,228,220],ST.dawn);
+      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,200,150,${.2*ST.dawn})`,`rgba(150,140,210,${.15*ST.dawn})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
     ctx.globalAlpha=pa}
   if(k<.005)return 0;
-  /* moonlight drains colour before it darkens (desktop: one blend fill) */
-  if(!lo){ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${.32*k})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
-  /* how dark: the field stays readable (monsters must still show), deeper at midnight */
-  const A=k*(.5+.08*ST.mid);
+  /* moonlight drains a little colour before it darkens (desktop: one blend fill) */
+  if(!lo){ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${.22*k})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
+  /* b406 clear night: the light map now MULTIPLIES the world by a moonlit blue instead of laying a translucent navy sheet over it.
+     A sheet lifts the shadows and halves the contrast (the scene looked foggy and washed out); multiplying keeps blacks black and
+     every outline, face and armour edge as crisp as by day, only darker and bluer. Lights are white holes in the map (no darkening). */
+  const mf=k*(1+.12*ST.mid),T0=[146,160,214],c=i=>Math.round(255-(255-T0[i])*mf);
   const S=o.MOBILE?5:4,lw=Math.ceil(W/S)+1,lh=Math.ceil(H/S)+1;
   if(!LM){LM=document.createElement('canvas');LG=LM.getContext('2d')}
   if(LM.width!=lw||LM.height!=lh){LM.width=lw;LM.height=lh}
-  const g=LG;g.globalCompositeOperation='copy';g.globalAlpha=1;g.fillStyle=`rgba(7,14,42,${A})`;g.fillRect(0,0,lw,lh);
-  g.globalCompositeOperation='destination-out';const hs=hole();
+  const g=LG;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=`rgb(${c(0)},${c(1)},${c(2)})`;g.fillRect(0,0,lw,lh);
+  const hs=holeW();
   /* the hero's own glow: a wide soft ring of sight, so nearby monsters are always visible */
-  {const r=Math.min(W,H)*.46/S;g.globalAlpha=.5;g.drawImage(hs,o.px/S-r,o.py/S-r*.8,r*2,r*1.6);const r2=r*.42;g.globalAlpha=.35;g.drawImage(hs,o.px/S-r2,o.py/S-r2*.9-30/S,r2*2,r2*1.8)}
+  /* (b406: the ring is pale moonlight, not white, so the hero still stands in the night's blue) */
+  {const hm=holeW('214,224,255'),r=Math.min(W,H)*.46/S;g.globalAlpha=.55;g.drawImage(hm,o.px/S-r,o.py/S-r*.8,r*2,r*1.6);const r2=r*.42;g.globalAlpha=.3;g.drawImage(hm,o.px/S-r2,o.py/S-r2*.9-30/S,r2*2,r2*1.8)}
   let n=0;const cap=o.MOBILE?40:90;
   for(const L of o.lights){const x=L[0],y=L[1],rr=L[2]*1.15,al=L[4];if(x+rr<0||x-rr>W||y+rr<0||y-rr>H)continue;if(++n>cap)break;
     g.globalAlpha=Math.min(.95,al*1.9);const r=rr/S;/* lights hang above the ground: the pool they throw sits a little below the flame */g.drawImage(hs,x/S-r,(y+rr*.22)/S-r*.8,r*2,r*1.6)}
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.globalAlpha=1;
   const sm=ctx.imageSmoothingEnabled,sq=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=lo?'low':'medium';
-  ctx.drawImage(LM,0,0,lw,lh,0,0,lw*S,lh*S);ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq;
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(LM,0,0,lw,lh,0,0,lw*S,lh*S);ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq;
   /* fireflies over grass and meadows */
   const rg=o.region;if(k>.3&&(rg=='field'||rg=='orc'||rg=='ruin')){const sp=ffSpr(),nF=o.MOBILE?12:o.LQ>=2?10:22,t=o.time,cw=W+240,ch=H+240,fa=(k-.3)/.7;
     ctx.globalCompositeOperation='lighter';
@@ -108,26 +116,32 @@ const DIAL_SVG=`<svg class="tdDial" viewBox="0 0 64 64" aria-hidden="true"><defs
 <radialGradient id="tdSun"><stop offset="0" stop-color="#fff6c8"/><stop offset=".3" stop-color="#ffd25e" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
 <radialGradient id="tdMoonG"><stop offset="0" stop-color="#e8f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#a8c0ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="tdGlass" cx=".35" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="tdShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+<radialGradient id="tdGlow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>
 <clipPath id="tdWin"><circle cx="32" cy="32" r="21.5"/></clipPath>
 <mask id="tdCres"><rect width="64" height="64" fill="#fff"/><circle cx="35.4" cy="50" r="4.4" fill="#000"/></mask></defs>
 <circle cx="32" cy="32" r="31" fill="#120c06"/><circle cx="32" cy="32" r="30" fill="url(#tdRim)"/>
 <g stroke="#2a1a08" stroke-width="1.1" stroke-linecap="round" opacity=".75">${Array.from({length:24},(_,i)=>{const a=i/24*6.2832,l=i%6?1.3:2.4,c=Math.cos(a),s=Math.sin(a);return`<line x1="${(32+s*28.6).toFixed(2)}" y1="${(32-c*28.6).toFixed(2)}" x2="${(32+s*(28.6-l)).toFixed(2)}" y2="${(32-c*(28.6-l)).toFixed(2)}"/>`}).join('')}</g>
 <circle cx="32" cy="32" r="24.2" fill="url(#tdRim2)"/><circle cx="32" cy="32" r="22.4" fill="#0c0805"/>
-<g clip-path="url(#tdWin)"><rect class="tdSkyR" x="8" y="8" width="48" height="48" fill="url(#tdSky)"/>
+<g clip-path="url(#tdWin)"><rect class="tdSkyR" x="8" y="8" width="48" height="48" fill="url(#tdSky)"/><ellipse cx="32" cy="40" rx="26" ry="12" fill="url(#tdGlow)" class="tdGl"/>
+<g class="tdCl" fill="#fff" opacity=".2"><ellipse cx="21" cy="21" rx="6" ry="1.6"/><ellipse cx="25" cy="19.6" rx="3.6" ry="1.5"/><ellipse cx="43" cy="26" rx="5" ry="1.3"/></g>
 <g class="tdStars" fill="#fff">${[[20,20,.7],[27,15,.5],[39,17,.8],[45,24,.55],[24,27,.45],[36,24,.4],[16,30,.4],[48,31,.5],[31,20,.35]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
 <g class="tdRot"><circle cx="32" cy="23" r="10.5" fill="url(#tdSun)"/><circle cx="32" cy="23" r="4.6" fill="#fff4c2" stroke="#ffbe3c" stroke-width=".9"/>
 <circle cx="32" cy="51" r="8" fill="url(#tdMoonG)"/><circle cx="32" cy="51" r="4.6" fill="#eef0e2" mask="url(#tdCres)"/></g>
 <path class="tdH1" d="M8 40.5C15 36.6 20 35.8 26 38.2S38 37 44 34.6 53 35.2 56 37.4V56H8Z"/>
 <path class="tdTw" d="M42.6 36v-5.6l-.9-.5v-1.4l2.3-2.2 2.3 2.2v1.4l-.9.5V36Z"/>
 <path class="tdH2" d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42V56H8Z"/>
+<path d="M8 40.5C15 36.6 20 35.8 26 38.2S38 37 44 34.6 53 35.2 56 37.4V56H8Z" fill="url(#tdShade)"/>
+<path d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42V56H8Z" fill="url(#tdShade)"/>
+<g class="tdPn" fill="#0a140c" opacity=".75"><path d="M16 43.6l1.5-4 1.5 4z"/><path d="M18.6 43.2l1.2-3.2 1.2 3.2z"/><path d="M36 44.6l1.4-3.6 1.4 3.6z"/></g>
 <path class="tdHL" d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42" fill="none" stroke-width=".6"/>
 <rect x="43.5" y="30.6" width="1" height="1.5" rx=".3" class="tdLamp" fill="#ffd27a"/></g>
 <circle cx="32" cy="32" r="21.5" fill="url(#tdGlass)"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
-<g fill="#f6e2a4" stroke="#4a3214" stroke-width=".6">${[0,90,180,270].map(d=>{const a=d/57.2958;return`<circle cx="${(32+Math.sin(a)*26.3).toFixed(2)}" cy="${(32-Math.cos(a)*26.3).toFixed(2)}" r="1.25"/>`}).join('')}</g></svg>`;
+<image href="ui/hq/btn-ring.webp" x="-1.5" y="-1.5" width="67" height="67" preserveAspectRatio="none"/></svg>`;
 let dEl=null,dKey='',dQ=null,dN=0;
 function dial(el){if(!el)return;update();
   if(dEl!==el){dEl=el;const u='_'+(++dN);el.innerHTML=`<span class="tdW tdL"></span>${DIAL_SVG.replace(/(id="|url\(#)(td\w+)/g,'$1$2'+u)}<span class="tdW tdR"></span>`;dKey='';
-    const q=c=>el.querySelector(c);dQ={L:q('.tdL'),R:q('.tdR'),st:el.querySelectorAll('linearGradient[id^=tdSky] stop'),rot:q('.tdRot'),stars:q('.tdStars'),h1:q('.tdH1'),h2:q('.tdH2'),tw:q('.tdTw'),hl:q('.tdHL'),lamp:q('.tdLamp')}}
+    const q=c=>el.querySelector(c);dQ={L:q('.tdL'),R:q('.tdR'),st:el.querySelectorAll('linearGradient[id^=tdSky] stop'),rot:q('.tdRot'),stars:q('.tdStars'),h1:q('.tdH1'),h2:q('.tdH2'),tw:q('.tdTw'),hl:q('.tdHL'),lamp:q('.tdLamp'),gl:q('.tdGl'),cl:q('.tdCl')}}
   const t=clockTxt(ST.s),p=period(),key=t+p;if(key===dKey)return;dKey=key;
   dQ.L.textContent=p;dQ.R.textContent=t;el.classList.toggle('night',ST.night);el.title=`게임 시간 ${t} · ${p}`;
   /* the wheel: the sun is at the top at 12:00, on the eastern hill at 06:00 and sinks in the west at 18:00 */
@@ -141,6 +155,7 @@ function dial(el){if(!el)return;update();
   const far=mix(mix([58,92,60],[18,28,48],k),[70,48,60],du*.5),near=mix(mix([34,58,36],[8,14,28],k),[44,28,34],du*.5);
   dQ.h1.setAttribute('fill',rgb(far));dQ.tw.setAttribute('fill',rgb(mix(far,[0,0,0],.35)));dQ.h2.setAttribute('fill',rgb(near));
   dQ.hl.setAttribute('stroke',`rgba(255,${Math.round(210-60*du)},${Math.round(140-60*du)},${(.25+.35*Math.max(du,dw)).toFixed(2)})`);
+  dQ.gl.setAttribute('opacity',(1-k*.75+du*.4).toFixed(2));dQ.cl.setAttribute('opacity',(.22*(1-k*.6)).toFixed(2));
   dQ.lamp.setAttribute('opacity',(k>.3?Math.min(1,(k-.3)/.4):0).toFixed(2))}
 /* what a tap on the dial says */
 function info(under){update();const m=Math.max(1,Math.ceil(left()/60)),t=clockTxt(ST.s),p=period();

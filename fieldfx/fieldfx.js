@@ -16,24 +16,28 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Mat
 /* ---------------- ground ---------------- */
 /* natural ground classes. Each has a world-space texture: base colour + the game's CC0 photo + a multiply grade */
 const CL=[
- /*0 grass      */{ph:'grass', tl:2.4,a:.95,base:'hsl(92,38%,31%)', mul:'hsl(82,36%,60%)'},
- /*1 forest flr */{ph:'forest',tl:2.8,a:.92,base:'hsl(80,30%,24%)', mul:'hsl(64,30%,58%)'},
- /*2 worn earth */{ph:'dirt',  tl:2.2,a:.92,base:'hsl(33,26%,34%)', mul:'hsl(36,34%,66%)'},
- /*3 dirt       */{ph:'dirt',  tl:2.6,a:.92,base:'hsl(30,32%,39%)', mul:'hsl(32,42%,73%)'},
- /*4 sand       */{ph:'sand',  tl:3.2,a:.8, base:'hsl(44,46%,65%)', mul:'hsl(40,46%,87%)'},
- /*5 dry grass  */{ph:'dry',   tl:3.4,a:.85,base:'hsl(47,36%,42%)', mul:'hsl(44,50%,80%)'},
- /*6 ash/scorch */{ph:'dirt',  tl:2.0,a:.85,base:'hsl(16,8%,17%)',  mul:'hsl(14,9%,30%)'},
+ /*0 grass      */{ph:'grass', tl:2.4,a:1,  base:'hsl(92,38%,31%)', mul:'hsl(84,24%,86%)'},/* b395: painted ground (tex/gd_*.jpg) needs a lighter grade */
+ /*1 forest flr */{ph:'forest',tl:2.8,a:1,  base:'hsl(80,30%,24%)', mul:'hsl(64,22%,80%)'},
+ /*2 worn earth */{ph:'dirt',  tl:2.2,a:1,  base:'hsl(33,26%,34%)', mul:'hsl(36,26%,84%)'},
+ /*3 dirt       */{ph:'dirt',  tl:2.6,a:1,  base:'hsl(30,32%,39%)', mul:'hsl(34,30%,92%)'},
+ /*4 sand       */{ph:'sand',  tl:3.2,a:1,  base:'hsl(44,46%,65%)', mul:'hsl(42,40%,96%)'},
+ /*5 dry grass  */{ph:'dry',   tl:3.4,a:1,  base:'hsl(47,36%,42%)', mul:'hsl(44,34%,90%)'},
+ /*6 ash/scorch */{ph:'ash',   tl:2.4,a:1,  base:'hsl(16,8%,17%)',  mul:'hsl(14,10%,78%)'},
  /*7 dark ground*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
- /*8 snow       */{ph:'snow',  tl:3.2,a:.7,base:'hsl(210,30%,94%)',mul:'hsl(210,30%,98%)'},
- /*9 frost      */{ph:'snow',  tl:3.2,a:.8,base:'hsl(211,20%,88%)',mul:'hsl(212,22%,94%)',ph2:'snow2',a2:.3},
- /*10 ice       */{ph:'ice',   tl:4,  a:.72,base:'hsl(203,47%,67%)',mul:'hsl(200,45%,83%)'},
+ /*8 snow       */{ph:'snow',  tl:3.2,a:1, base:'hsl(210,30%,94%)',mul:'hsl(210,20%,97%)'},
+ /*9 frost      */{ph:'snow',  tl:3.2,a:1, base:'hsl(211,20%,88%)',mul:'hsl(212,18%,94%)',ph2:'snow2',a2:.35},
+ /*10 ice       */{ph:'ice',   tl:4,  a:1,  base:'hsl(203,47%,67%)',mul:'hsl(200,25%,96%)'},
  /* proxies: what natural ground looks like where it frays into paving, water or cave (painted on the natural side only) */
  /*11 gravel    */{ph:'dirt',  tl:1.8,a:.8, base:'hsl(34,8%,42%)',  mul:'hsl(30,10%,70%)'},
  /*12 wet mud   */{ph:'dirt',  tl:2.2,a:.85,base:'hsl(28,24%,24%)', mul:'hsl(30,26%,48%)'},
  /*13 cave rock */{ph:'dirt',  tl:2.0,a:.6, base:'hsl(255,8%,10%)', mul:'hsl(255,8%,22%)'},
  /* 서리 왕국 (b382): bare rock and town paving are natural ground there too, so they blend into the snow instead of stepping tile by tile */
  /*14 snow scree*/{ph:'snow',  tl:3.0,a:.5,base:'hsl(214,8%,62%)', mul:'hsl(214,10%,88%)'},
- /*15 snow paving*/{ph:'snow', tl:2.4,a:.45,base:'hsl(212,12%,78%)',mul:'hsl(212,14%,92%)'}];
+ /*15 snow paving*/{ph:'snow', tl:2.4,a:.45,base:'hsl(212,12%,78%)',mul:'hsl(212,14%,92%)'},
+ /* b382 화염의 섬 (picked by E.islCls, never by tile type): */
+ /*16 basalt    */{ph:'ash',   tl:2.6,a:1,  base:'hsl(12,9%,13%)',  mul:'hsl(10,8%,72%)'},
+ /*17 red scorch*/{ph:'ash',   tl:2.8,a:1,  base:'hsl(10,30%,19%)', mul:'hsl(12,34%,82%)'},
+ /*18 cinder way*/{ph:'ash',   tl:2.0,a:.9, base:'hsl(18,7%,25%)',  mul:'hsl(20,6%,96%)'}];
 const NC=CL.length;
 function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
@@ -49,11 +53,11 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
   const crk=(n,col,w)=>{x.lineJoin='round';for(let i=0;i<n;i++){let px=r()*S,py=r()*S;const pts=[[px,py]],a0=r()*6.28;for(let k2=0;k2<6;k2++){px+=Math.cos(a0+(r()-.5)*1.6)*(8+r()*14)*Z;py+=Math.sin(a0+(r()-.5)*1.6)*(8+r()*14)*Z;pts.push([px,py])}
       wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,240,210,.12)';x.lineWidth=w*Z*1.8;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox+1,p[1]+oy+1));x.stroke();x.strokeStyle=col;x.lineWidth=w*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}};
   const rip=(n)=>{for(let i=0;i<n;i++){const px=r()*S,py=r()*S,L=(30+r()*50)*Z,a=-.5+r()*.3;wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(1,Z);x.strokeStyle='rgba(255,248,225,.28)';x.lineWidth=2;x.beginPath();x.moveTo(-L/2,0);x.quadraticCurveTo(0,-5,L/2,0);x.stroke();x.strokeStyle='rgba(120,90,45,.2)';x.lineWidth=2;x.beginPath();x.moveTo(-L/2,3);x.quadraticCurveTo(0,-2,L/2,3);x.stroke();x.restore()})}};
-  if(k==0){spk(900,'20,40,10','200,230,140',1.4)}
-  else if(k==1){spk(700,'18,22,8','220,200,140',1.6);for(let i=0;i<160;i++){const px=r()*S,py=r()*S,a=r()*6.28,LC=[[28,60,34],[18,55,28],[42,50,32],[60,28,30],[8,45,26]][r()*5|0];wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(Z*.8,Z*.8);x.fillStyle='rgba(10,8,2,.3)';x.beginPath();x.ellipse(1,1.5,6,3,0,0,6.283);x.fill();x.fillStyle=`hsl(${LC[0]},${LC[1]}%,${LC[2]}%)`;x.beginPath();x.moveTo(-6,0);x.quadraticCurveTo(0,-4,6,0);x.quadraticCurveTo(0,4,-6,0);x.fill();x.restore()})}}
-  else if(k==2){spk(1100,'40,24,10','235,215,170',1.3);peb(40,32,12,46,3.2)}
-  else if(k==3){spk(1200,'40,24,10','235,215,170',1.3);peb(70,30,12,48,3.4);crk(4,'rgba(40,24,10,.35)',1.4)}
-  else if(k==4){rip(26);spk(900,'110,80,40','255,250,230',1.1);peb(14,36,18,62,2.6)}
+  if(k==0){spk(220,'20,40,10','200,230,140',1.4)}
+  else if(k==1){spk(240,'18,22,8','220,200,140',1.6);for(let i=0;i<160;i++){const px=r()*S,py=r()*S,a=r()*6.28,LC=[[28,60,34],[18,55,28],[42,50,32],[60,28,30],[8,45,26]][r()*5|0];wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);x.scale(Z*.8,Z*.8);x.fillStyle='rgba(10,8,2,.3)';x.beginPath();x.ellipse(1,1.5,6,3,0,0,6.283);x.fill();x.fillStyle=`hsl(${LC[0]},${LC[1]}%,${LC[2]}%)`;x.beginPath();x.moveTo(-6,0);x.quadraticCurveTo(0,-4,6,0);x.quadraticCurveTo(0,4,-6,0);x.fill();x.restore()})}}
+  else if(k==2){spk(320,'40,24,10','235,215,170',1.3);peb(40,32,12,46,3.2)}
+  else if(k==3){spk(320,'40,24,10','235,215,170',1.3);peb(70,30,12,48,3.4);crk(4,'rgba(40,24,10,.35)',1.4)}
+  else if(k==4){rip(8);spk(260,'110,80,40','255,250,230',1.1);peb(8,36,18,62,2.6)}
   else if(k==5){spk(1000,'80,55,20','245,225,160',1.3);crk(8,'rgba(70,45,15,.45)',1.4);peb(16,40,14,52,2.8)}
   else if(k==6){spk(1300,'0,0,0','120,100,92',1.3);crk(10,'rgba(0,0,0,.55)',1.6);peb(60,18,6,26,3.2);
     for(let i=0;i<10;i++){let px=r()*S,py=r()*S;const pts=[[px,py]];for(let k2=0;k2<5;k2++){px+=(r()-.5)*30*Z;py+=(r()-.5)*30*Z;pts.push([px,py])}wrap(0,0,(ox,oy)=>{x.strokeStyle='rgba(255,110,30,.35)';x.lineWidth=1.3*Z;x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](p[0]+ox,p[1]+oy));x.stroke()})}}
@@ -84,6 +88,16 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
     crk(14,'rgba(235,250,255,.55)',1);crk(8,'rgba(30,70,110,.3)',.9);
     for(let i=0;i<90;i++){const px=r()*S,py=r()*S,w=(.8+r()*1.8)*Z;wrap(px,py,(a,b)=>{x.strokeStyle='rgba(240,252,255,.55)';x.lineWidth=.6*Z;x.beginPath();x.arc(a,b,w,0,6.283);x.stroke()})}
     for(let i=0;i<16;i++){const px=r()*S,py=r()*S,L=(40+r()*60)*Z;wrap(px,py,(a,b)=>{x.save();x.translate(a,b);x.rotate(-.4);const q=x.createLinearGradient(-L/2,0,L/2,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.22)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(-L/2,-2*Z,L,4*Z);x.restore()})}}
+  else if(k==16){/* cooled basalt: ropy flow folds, glassy vesicles, hairline cracks */
+    for(let i=0;i<46;i++){const px=r()*S,py=r()*S,L=(18+r()*34)*Z,a=r()*6.28,n=3+(r()*3|0);wrap(px,py,(a0,b0)=>{x.save();x.translate(a0,b0);x.rotate(a);for(let k2=0;k2<n;k2++){const o=k2*3.2*Z;
+      x.strokeStyle='rgba(0,0,0,.42)';x.lineWidth=1.6*Z;x.beginPath();x.moveTo(-L/2,o+1);x.quadraticCurveTo(0,o-L*.28+1,L/2,o+1);x.stroke();
+      x.strokeStyle='rgba(150,120,110,.16)';x.lineWidth=.9*Z;x.beginPath();x.moveTo(-L/2,o);x.quadraticCurveTo(0,o-L*.28,L/2,o);x.stroke()}x.restore()})}
+    spk(1500,'0,0,0','170,140,130',1.1);crk(12,'rgba(0,0,0,.6)',1.3);peb(34,14,8,20,2.6);
+    for(let i=0;i<220;i++){const px=r()*S,py=r()*S;wrap(px,py,(a,b)=>{x.fillStyle='rgba(255,235,220,.22)';x.fillRect(a,b,Z*.9,Z*.9)})}}
+  else if(k==17){spk(1400,'30,6,0','230,150,110',1.3);crk(16,'rgba(25,6,2,.6)',1.5);peb(46,12,26,30,3);
+    for(let i=0;i<14;i++){const px=r()*S,py=r()*S,w=(14+r()*22)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(10,2,0,.28)');q.addColorStop(1,'rgba(10,2,0,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
+  else if(k==18){spk(1700,'20,12,8','200,185,170',1.1);peb(90,20,6,34,2.4);
+    for(let i=0;i<10;i++){const px=r()*S,py=r()*S,w=(18+r()*20)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(210,195,180,.1)');q.addColorStop(1,'rgba(210,195,180,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
 }
 
 /* small hand-drawn stamps (2x), drawn once: pebbles, twigs, leaf litter, cracks, root tangles */
@@ -146,7 +160,7 @@ function* groundGen(g,E){
   /* tile type -> natural class (-1 = keep the tile's own art: water, paving, ruins, caves, piers) */
   const map=new Int8Array(32).fill(-1);map[TY.GR]=0;map[TY.DIRT]=3;map[TY.SAND]=4;map[TY.DRY]=5;map[TY.ASH]=6;map[TY.LAVA]=6;map[TY.DARK]=7;
   if(TY.SNOW!=null)map[TY.SNOW]=8;if(TY.FROST!=null)map[TY.FROST]=9;if(TY.ICE!=null)map[TY.ICE]=10;
-  const PM=E.PIERM,NX=E.nx,clsAt=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return -1;const q=j*N+i;if(PM&&PM[q])return -1;if(NX){const c=NX(q);if(c>=0)return c}return map[T[q]]};
+  const PM=E.PIERM,NX=E.nx,IC=E.islCls,clsAt=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return -1;const q=j*N+i;if(PM&&PM[q])return -1;if(NX){const c=NX(q);if(c>=0)return c}if(IC){const c=IC(q);if(c>=0)return c}return map[T[q]]};
   /* classes are worked out only around the area being painted: the world is far bigger than one chunk */
   const ci0c=Math.max(0,i0b-6),ci1c=Math.min(N,i1b+6),cj0c=Math.max(0,j0b-6),cj1c=Math.min(N,j1b+6),cw=ci1c-ci0c,clsB=new Int8Array(cw*(cj1c-cj0c));
   for(let j=cj0c;j<cj1c;j++)for(let i=ci0c;i<ci1c;i++){const q=j*N+i;let c=clsAt(i,j);
@@ -160,6 +174,9 @@ function* groundGen(g,E){
   const pat=(x,k)=>{const cv=texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
+  /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 19 classes now) */
+  let wvM=0,ownP=false;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
+  const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:-c-2;wv[k]+=w;wvM|=1<<k};
   for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
     /* skip chunks with no natural ground */
     let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls.get(j*N+i)>=0){any=true;break}
@@ -174,17 +191,19 @@ function* groundGen(g,E){
       /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
       const wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
       const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
-      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;wv.fill(0);
-      const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i);if(c>=0)wv[c]+=w;else if(c==-1||!own)wv[NC]+=w;else wv[-c-2]+=w};
+      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
-      let s=0;for(let k=0;k<=NC;k++){const w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
-      for(let k=0;k<=NC;k++)wv[k]/=s;
+      /* b389 speed: only the few classes this pixel touched are visited (wvM holds them as bits, lowest first), never all twenty;
+         every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
+      let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
+      for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
-        const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w)}
+        const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}
       if(wv[3]>0){/* paths get grass growing back along their middle in places */
-        const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg)}
+        const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg);wvM|=1}
       keepW[p]=wv[NC];let cum=0;
-      for(let k=0;k<NC;k++){const w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}}}
+      for(let b=wvM&~(1<<NC);b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}
+      for(let b=wvM;b;b&=b-1)wv[31-Math.clz32(b&-b)]=0;wvM=0}}
     Tm+=performance.now()-t1;yield 0;const t2=performance.now();
     /* draw each class through its mask, in the order used for the running alphas */
     const bx=(ci0-cj1)*HW+OX,by=(ci0+cj0)*HH,bw=(ci1-ci0+cj1-cj0)*HW,bh=(ci1-ci0+cj1-cj0)*HH;
@@ -238,15 +257,13 @@ function lavaTex(){/* 128px tileable molten surface: bright channels between dar
     const ridge=1-Math.abs(n-.5)*2;/* bright where noise crosses the middle: molten veins */const t=Math.pow(ridge,3);
     const r=96+t*150,gg=14+t*150+Math.pow(t,4)*70,b=4+Math.pow(t,6)*110,o=(y*S+X)*4;d[o]=r;d[o+1]=Math.min(255,gg);d[o+2]=b;d[o+3]=255}
   x.putImageData(im,0,0);return c}
-function lavaInit(E){const SSq=E.MOBILE?1:1.5;const{LAVAL,N,HW,HH}=E;LV={pools:[],tex:lavaTex(),emb:[],sig:LAVAL.length+':'+(LAVAL[0]||0)};
-  const set=new Set(LAVAL),seen=new Set();
-  for(const q0 of LAVAL){if(seen.has(q0))continue;const comp=[],st=[q0];seen.add(q0);
-    while(st.length){const q=st.pop();comp.push(q);const i=q%N,j=(q/N)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const k=y*N+x;if(set.has(k)&&!seen.has(k)){seen.add(k);st.push(k)}}}
+function lavaBuild(comp,E){const SSq=E.MOBILE?1:1.5;const{N,HW,HH}=E;
     let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of comp){const i=q%N,j=(q/N)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
     const pad=1.3,u0=a0-pad,v0=b0-pad,tw=a1-a0+1+2*pad,th=b1-b0+1+2*pad,SS=SSq;/* sprite supersampling */
     /* signed field in tile space: distance to the pool's blobby outline */
-    const R=24,mw=Math.ceil(tw*R),mh=Math.ceil(th*R),fld=new Float32Array(mw*mh),cs=comp.map(q=>[q%N+.5,((q/N)|0)+.5]);
-    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const u=u0+(x+.5)/R,v=v0+(y+.5)/R;let s=0;for(const[cx,cy]of cs){const dd=(u-cx)*(u-cx)+(v-cy)*(v-cy);s+=Math.exp(-dd/.3)}
+    const R=E.MOBILE?18:24,mw=Math.ceil(tw*R),mh=Math.ceil(th*R),fld=new Float32Array(mw*mh),cs=comp.map(q=>[q%N+.5,((q/N)|0)+.5]),cset=new Set(comp);
+    /* only the 3x3 tiles round a sample can reach it (the falloff is gone by 1.5 tiles) */
+    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const u=u0+(x+.5)/R,v=v0+(y+.5)/R,fi=Math.floor(u),fj=Math.floor(v);let s=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ti=fi+di,tj=fj+dj;if(ti<0||tj<0||ti>=N||tj>=N||!cset.has(tj*N+ti))continue;const cx=ti+.5,cy=tj+.5,dd=(u-cx)*(u-cx)+(v-cy)*(v-cy);s+=Math.exp(-dd/.3)}
       const nz=(fbm(u*2.2,v*2.2,77)-.5)*.5;fld[y*mw+x]=s*(1+nz)}
     /* iso sprite bounds (world px) */
     const box=pd=>{const a=a0-pd,b=b0-pd,w=a1-a0+1+2*pd,h=b1-b0+1+2*pd;return{ox:(a-(b+h))*HW,oy:(a+b)*HH,W:(w+h)*HW,H:(w+h)*HH}};
@@ -265,15 +282,28 @@ function lavaInit(E){const SSq=E.MOBILE?1:1.5;const{LAVAL,N,HW,HH}=E;LV={pools:[
     /* top-lit lip of the crust: a thin bright edge on the upper side of the melt */
     const lip=toIso(mkA(f=>{const e=sst(TH-.06,TH,f)*(1-sst(TH,TH+.07,f));return[255,200,120,e*200]}),IB);
     const area=comp.length,cxw=(cs.reduce((a,c)=>a+c[0],0)/cs.length),cyw=(cs.reduce((a,c)=>a+c[1],0)/cs.length);
-    LV.pools.push({ox,oy,W,H:Hh,ix:IB.ox,iy:IB.oy,iW:IB.W,iH:IB.H,SS,molten,rim,lip,area,ci:cxw,cj:cyw,cs,ph:H32(a0,b0,3)*6.28,sc:mk(IB.W*SS,IB.H*SS),bub:[]})}
-  return LV}
+    return {ox,oy,W,H:Hh,ix:IB.ox,iy:IB.oy,iW:IB.W,iH:IB.H,SS,molten,rim,lip,area,ci:cxw,cj:cyw,cs,ph:H32(a0,b0,3)*6.28,sc:mk(IB.W*SS,IB.H*SS),bub:[]}}
+function lavaInit(E){const T0=performance.now();const SSq=E.MOBILE?1:1.5;const{LAVAL,N,HW,HH}=E;LV={pools:[],tex:lavaTex(),emb:[],sig:LAVAL.length+':'+(LAVAL[0]||0)};
+  const set=new Set(LAVAL),seen=new Set();
+  for(const q0 of LAVAL){if(seen.has(q0))continue;const comp=[],st=[q0];seen.add(q0);
+    while(st.length){const q=st.pop();comp.push(q);const i=q%N,j=(q/N)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const k=y*N+x;if(set.has(k)&&!seen.has(k)){seen.add(k);st.push(k)}}}
+    /* b382: pools are only outlined here; each one's sprites are made the first time it comes near the screen (one per frame), so a map with many pools never stalls at start */
+    let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of comp){const i=q%N,j=(q/N)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+    const pd=1.3,a=a0-pd,b=b0-pd,w=a1-a0+1+2*pd,h=b1-b0+1+2*pd;LV.pools.push({lazy:1,comp,ox:(a-(b+h))*HW,oy:(a+b)*HH,W:(w+h)*HW,H:(w+h)*HH})}
+  LV.ms=performance.now()-T0;return LV}
 function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)return false;
   if(!LV||LV.sig!=LAVAL.length+':'+(LAVAL[0]||0))lavaInit(E);
-  const lq=E.LQ|0,R=E.R||Math.random,lights=E.lights;
+  const lq=E.LQ|0,R=E.R||Math.random,lights=E.lights;LV.fc=(LV.fc||0)+1;
+  /* b382: on phones and in the lighter modes the molten surface is re-rendered every third frame per pool (staggered), the cached melt is drawn in between: the flow is slow, so it looks the same at a fraction of the cost */
+  const thr=E.MOBILE||lq>=1;let pi=0;
   ctx.save();
-  for(const p of LV.pools){const[X0,Y0]=iso(0,0),x=X0+p.ox,y=Y0+p.oy;if(x>W||y>H||x+p.W<0||y+p.H<0)continue;const xi=X0+p.ix,yi=Y0+p.iy;
+  let built=0;
+  for(const p of LV.pools){pi++;const[X0,Y0]=iso(0,0),x=X0+p.ox,y=Y0+p.oy;
+    if(p.lazy){const M=260;if(x>W+M||y>H+M||x+p.W<-M||y+p.H<-M||built)continue;Object.assign(p,lavaBuild(p.comp,E));p.lazy=0;built=1}
+    if(x>W||y>H||x+p.W<0||y+p.H<0)continue;const xi=X0+p.ix,yi=Y0+p.iy;
     const s=p.sc,sx=s.getContext('2d'),SW=s.width,SH=s.height,SS=p.SS,t=time,pulse=.5+.5*Math.sin(t*1.7+p.ph);
     /* molten surface: two flowing layers of the lava texture, crossing slowly, so the veins crawl and merge */
+    if(!thr||!p.drawn||(LV.fc+pi)%3==0){p.drawn=1;
     sx.globalCompositeOperation='source-over';sx.clearRect(0,0,SW,SH);
     const pt=sx.createPattern(LV.tex,'repeat');pt.setTransform(new DOMMatrix([SS*.9,SS*.45,-SS*.9,SS*.45,(t*7%256)*SS,(t*3%128)*SS]));sx.fillStyle=pt;sx.fillRect(0,0,SW,SH);
     sx.globalCompositeOperation='screen';sx.globalAlpha=.45;const p2=sx.createPattern(LV.tex,'repeat');p2.setTransform(new DOMMatrix([SS*.6,SS*.3,-SS*.6,SS*.3,(-t*5%256)*SS,(t*4%128)*SS]));sx.fillStyle=p2;sx.fillRect(0,0,SW,SH);sx.globalAlpha=1;
@@ -284,7 +314,7 @@ function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)ret
     if(lq<2&&R()<dt*.9*p.cs.length){const c=p.cs[(R()*p.cs.length)|0],u=c[0]+(R()-.5)*.5,v=c[1]+(R()-.5)*.5;p.bub.push({x:((u-v)*HWv(E)-p.ix)*SS,y:((u+v)*HHv(E)-p.iy)*SS,t:0,l:.7+R()*.6,r:(2+R()*3)*SS})}
     sx.globalCompositeOperation='source-over';for(let k=p.bub.length-1;k>=0;k--){const b=p.bub[k];b.t+=dt;const u=b.t/b.l;if(u>=1){p.bub.splice(k,1);continue}const rr=b.r*(.4+u*.8);
       sx.strokeStyle=`rgba(60,10,0,${.7*(1-u)})`;sx.lineWidth=1.4*SS;sx.beginPath();sx.ellipse(b.x,b.y,rr,rr*.55,0,0,6.283);sx.stroke();sx.fillStyle=`rgba(255,240,170,${.5*(1-u)})`;sx.beginPath();sx.ellipse(b.x-rr*.2,b.y-rr*.2,rr*.35,rr*.2,0,0,6.283);sx.fill()}
-    sx.globalCompositeOperation='destination-in';sx.drawImage(p.molten,0,0);
+    sx.globalCompositeOperation='destination-in';sx.drawImage(p.molten,0,0)}
     /* scorched ground and crust under, melt over it, lit lip on top */
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(p.rim,x,y,p.W,p.H);
     ctx.drawImage(s,xi,yi,p.iW,p.iH);
@@ -338,5 +368,5 @@ function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return
 /* which tile types ground() repaints completely: buildGround can skip its own per-tile paint for these (saves most of the bake time) */
 function naturalTypes(TY){const o=new Uint8Array(32);for(const k of['GR','DIRT','SAND','DRY','ASH','LAVA','DARK','SNOW','FROST','ICE'])if(TY[k]!=null)o[TY[k]]=1;return o}
 
-window.FIELDFX={ground,groundGen,lava,detail,naturalTypes,version:1};
+window.FIELDFX={ground,groundGen,lava,detail,naturalTypes,version:1,lavaMs:()=>LV&&LV.ms,lavaPools:()=>LV&&LV.pools.length};
 })();

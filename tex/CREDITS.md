@@ -27,3 +27,13 @@ Copied from the CC0 mirrors github.com/zuujis-cc0/ambientcg-materials-grass and 
 | gd_ice.jpg | Snow008A (colour, 1k) | ambientCG (ambientcg.com/a/Snow008A) | CC0 1.0 |
 
 Copied from the CC0 mirror github.com/zuujis-cc0/ambientcg-materials-snow; each file's SHA-256 was checked against its MANIFEST.tsv. Resized to 512 px JPG.
+
+## Painted ground (build 395)
+
+gd_grass.jpg, gd_dirt.jpg, gd_dry.jpg and gd_forest.jpg were replaced with hand-painted-style textures made for this game
+(generated with OpenAI gpt-image, made tileable with a half-offset blend). The photo textures above are no longer used for these four.
+
+## Painted ground (build 405)
+
+gd_sand.jpg, gd_snow.jpg, gd_snow2.jpg and gd_ice.jpg were replaced the same way, and gd_ash.jpg (volcanic ash, basalt and cinder),
+gd_cobble.jpg (village paving) and gd_ruinst.jpg (mossy ruin flagstones) were added. The photo textures listed above are no longer used.

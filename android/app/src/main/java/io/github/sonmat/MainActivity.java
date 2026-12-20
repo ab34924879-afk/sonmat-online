@@ -40,7 +40,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // 최신본 확인은 웹의 서비스 워커(sw.js)가 빌드마다 해 준다. 앱은 기본 캐시를 써서 두 번째 실행부터 빠르게.
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
         s.setUserAgentString(s.getUserAgentString() + " SonmatApp/1");
         web.setWebViewClient(new WebViewClient() {
@@ -63,8 +64,7 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         hideBars();
-        // 매번 최신 배포본: 앱 캐시를 비우고, CDN 캐시도 피하도록 주소에 실행 시각을 붙인다.
-        web.clearCache(true);
+        // 화면 주소에 실행 시각을 붙여 CDN 캐시를 피한다. 그림·모델 등은 폰에 저장된 것을 쓰고, 새 빌드가 나오면 sw.js가 한 번만 확인한다.
         web.loadUrl(HOME + "?app=" + System.currentTimeMillis());
     }
 

@@ -121,10 +121,10 @@ const LOOK=`
 const KEYS=new Set();
 const LOWK={0:1,1:1,2:1,6:1,7:1,8:1,3:4,4:4,5:4,12:4,9:9,10:10,11:11};
 function patch(m,kind0){PATCHED.add(m);const kind=LOW?LOWK[kind0]:kind0;
-  const pr=P[kind],key='mfx'+kind+(LOW?'l':'');
+  const pr=P[kind],rime=+(m.userData.mfxRime||0),key='mfx'+kind+(LOW?'l':'')+(rime?'r'+rime.toFixed(1):'');
   m.userData.mfxKind=kind0;m.extensions=Object.assign({},m.extensions,{derivatives:true});
   m.onBeforeCompile=sh=>{
-    const D=`#define MFX_KIND ${kind}\n#define MFX_OCT ${LOW?2:4}\n${LOW?'#define MFX_LOW 1\n':''}`;
+    const D=`#define MFX_KIND ${kind}\n#define MFX_OCT ${LOW?2:4}\n${LOW?'#define MFX_LOW 1\n':''}${rime?`#define MFX_RIME ${rime.toFixed(2)}\n`:''}`;
     sh.vertexShader=D+'attribute vec2 mfxA;\nvarying vec3 vMfxP;\nvarying float vMfxY;\nvarying vec2 vMfxA;\n'+NOISE+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 mfxS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
   vMfxP=position*mfxS;vMfxA=mfxA;
@@ -147,7 +147,14 @@ ${LOOK}`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
   roughnessFactor=clamp(roughnessFactor+mfxRo,.04,1.);`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  ${pr[1]>0?`normal=mfxBump(-vViewPosition,normal,vec2(dFdx(mfxHt),dFdy(mfxHt))*${pr[1].toFixed(4)},faceDirection);`:''}`)
+  ${pr[1]>0?`normal=mfxBump(-vViewPosition,normal,vec2(dFdx(mfxHt),dFdy(mfxHt))*${pr[1].toFixed(4)},faceDirection);`:''}
+#ifdef MFX_RIME
+  /* b383 서리 왕국: hoarfrost and settled snow on every upward face, broken up by noise; rime crystals glint; a frosted bloom creeps up from the snow at the feet */
+  {float up=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),br=mfxF(vMfxP*11.),fn=mfxN(vMfxP*46.);
+   float rm=smoothstep(.5,.85,up+(br-.5)*.5)*MFX_RIME*.75;
+   float hf=smoothstep(.86,.99,fn)*.12*MFX_RIME*(1.-rm);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.92,.98),clamp(rm+hf,0.,1.));roughnessFactor=mix(roughnessFactor,.6,rm);}
+#endif`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   ${kind==K.glow?`{float fl=mfxF(vMfxP*7.+vec3(0.,-vMfxP.y*4.,0.));float fc=clamp(dot(normal,normalize(vViewPosition)),0.,1.);totalEmissiveRadiance*=mix(.62,1.45,fl)*mix(.8,1.25,fc);}`:''}`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -453,7 +460,7 @@ function keepBox(H,b0){/* the game fits each model to its box height, so ornamen
   they still draw in full, but the body keeps exactly the size it had without them */
   const TH=window.THREE,B0=new TH.Box3(),T=new TH.Box3(),orn=new Set(ICEL);H.root.updateMatrixWorld(true);H.root.traverse(q=>{if(q.isMesh&&!orn.has(q)&&!q.userData.mfxOrn&&q.geometry){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();T.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld);B0.union(T)}});
   for(const o of ICEL){if(!o.isMesh||!o.geometry)continue;o.userData.mfxOrn=1;o.frustumCulled=false;o.geometry=o.geometry.clone();o.geometry.userData.mfxPt=1;ptBox(o,B0)}}
-function ICEK(K2,TH){const ice=K2.mat('icecr',0x8fd0ff,{roughness:.08,metalness:.1,transparent:true,opacity:.92,emissive:0x2a8cff,emissiveIntensity:1.05,envMapIntensity:1.4});
+function ICEK(K2,TH){const ice=K2.mat('icecr',0xc4e4f6,{roughness:.06,metalness:.12,transparent:true,opacity:.86,emissive:0x2a6cb0,emissiveIntensity:.42,envMapIntensity:1.6});
   const OCT=new TH.OctahedronGeometry(1,0);return{ice,cr:(p,x,y,z,r,l,rx=0,rz=0,ry=0)=>{const o=K2.add(p,OCT,ice,x,y,z,r,l,r);o.rotation.set(rx,ry,rz);ICEL.push(o);return o},
     eye:(p,x,y,z,r=.012)=>K2.ball(p,K2.glow(0x7fe4ff),r,r*.7,r*.6,x,y,z)}}
 /* a ridge of ice shards along a four-legged back */
@@ -986,9 +993,55 @@ function lux(D,w,h,lite){const N=w*h,A=new Uint8Array(N);for(let i=0;i<N;i++)A[i
     else{const al=Math.min(70,m*.6),cur=D[k+3];if(al>cur){const s=255/m;D[k]=Math.min(255,a*s);D[k+1]=Math.min(255,b*s);D[k+2]=Math.min(255,c*s);D[k+3]=al}}}}
 function postLite(g,w,h,cold){const id=g.getImageData(0,0,w,h),D=id.data;for(let k=0;k<D.length;k+=4){if(D[k+3]<8)continue;const r=D[k],gg=D[k+1],b=D[k+2],l=.3*r+.59*gg+.11*b,de=Math.max(r,gg,b)>225||cold?0:.24;
     for(let c=0;c<3;c++){let v=D[k+c];v=(v+(l-v)*de)/255;v=v*v*(3-2*v)*.55+v*.45;v=v*255*1.04-6;D[k+c]=v<0?0:v>255?255:v}}lux(D,w,h,1);g.putImageData(id,0,0)}
+/* ---------- b383 frost kingdom upgrade: each kin gets gear of its own and a body you can believe in the cold ----------
+   얼음 기사: a white fur mantle, a heater shield with a frost crest, a long tabard; 얼어붙은 망자: rotten furs, a beard of icicles, a frozen chain;
+   서리 마녀: a deep hood edged in fur; 서리 트롤: long yellowed tusks and a hide kilt; 설인: a heavy brow and a shaggy belly;
+   서리 늑대 / 눈엄니 멧돼지: thick neck ruffs; 얼음 가고일: cracked stone horns. All bodies get hoarfrost on top faces in the shader (MFX_RIME). */
+/* a part's own box in its local space (visible mesh children only), so gear sits on the real surface whatever the rig's proportions */
+function lbox(p){const TH=window.THREE,B=new TH.Box3(),T=new TH.Box3();for(const c of p.children){if(!c.isMesh||!c.visible||!c.geometry||c.userData.mfxOrn)continue;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();c.updateMatrix();T.copy(c.geometry.boundingBox).applyMatrix4(c.matrix);B.union(T)}
+  if(B.isEmpty())B.set(new TH.Vector3(-.15,0,-.1),new TH.Vector3(.15,.5,.1));return B}
+/* a collar of fur or rags round the top of a torso: n tufts on an ellipse just inside the box, hanging out and down */
+function collar(K2,T,m,n,r,h,drop=.05){const B=lbox(T),cx=(B.min.x+B.max.x)/2,cz=(B.min.z+B.max.z)/2,rx=(B.max.x-B.min.x)/2*.92,rz=(B.max.z-B.min.z)/2*.92,y=B.max.y-drop;
+  for(let k=0;k<n;k++){const a=k/n*6.283,sx=Math.sin(a),cz2=Math.cos(a);ICEL.push(K2.horn(T,m,r,h*(.8+.4*((k*7)%5)/4),cx+sx*rx,y,cz+cz2*rz,Math.PI-1.1*cz2,0,1.1*sx))}}
+const FROSTT=new Set(['fwolf','yeti','iwraith','iknight','iglem','iwitch','iqueen','iboar','ispider','ighoul','iwwolf','itroll','igargo']);
+const GEAR={
+ iknight(H,K2,TH,TX){const T=H.torso,fur=K2.mat('kmantle',0xe8e4da,{map:TX.fur,roughness:.97}),st=K2.mat('kshield',0x8e98a4,{metalness:.7,roughness:.32,envMapIntensity:1.1}),
+   cr=K2.mat('kcrest',0x1e3456,{roughness:.6}),tr=K2.mat('ktrim',0xc8ccd2,{metalness:.8,roughness:.25}),tb=K2.mat('ktabard',0x1c2c48,{map:TX.rag,roughness:.9,side:TH.DoubleSide});
+   const B=lbox(T),fy=B.min.y+(B.max.y-B.min.y)*.45,fz=B.max.z;collar(K2,T,fur,20,.06,.16,.03);
+   ICEL.push(K2.slab(T,tb,.2,.62,.008,0,B.min.y+.02,fz+.02,.06,0,0));ICEL.push(K2.slab(T,tr,.2,.016,.01,0,B.min.y-.28,fz+.04,.06,0,0));
+   const e=H.elL||H.shL;if(e){const g=new TH.Group();g.position.set(.09,-.2,.03);g.rotation.set(0,Math.PI/2-.35,0);e.add(g);
+     const sh=new TH.Shape();sh.moveTo(-.15,.17);sh.lineTo(.15,.17);sh.lineTo(.15,.0);sh.quadraticCurveTo(.13,-.17,0,-.27);sh.quadraticCurveTo(-.13,-.17,-.15,0);sh.closePath();
+     const geo=new TH.ExtrudeGeometry(sh,{depth:.025,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2});ICEL.push(K2.add(g,geo,st,0,0,0));
+     const cg=new TH.ExtrudeGeometry((()=>{const c=new TH.Shape();c.moveTo(0,.12);c.lineTo(.045,.0);c.lineTo(0,-.17);c.lineTo(-.045,0);c.closePath();return c})(),{depth:.01,bevelEnabled:false});ICEL.push(K2.add(g,cg,cr,0,0,.04));
+     ICEL.push(K2.add(g,new TH.TorusGeometry(.03,.008,6,14),tr,0,.02,.05))}},
+ ighoul(H,K2,TH,TX){const T=H.torso,rf=K2.mat('grfur',0x5a5048,{map:TX.fur,roughness:.98}),rag=K2.mat('grrag',0x3e3a36,{map:TX.rag,roughness:.95,side:TH.DoubleSide}),ic=K2.mat('gicicle',0xdcecf6,{roughness:.1,transparent:true,opacity:.85}),ir=K2.iron();
+   collar(K2,T,rf,16,.055,.18,.03);if(H.hips){const B=lbox(H.hips);strips(K2,H.hips,rag,8,B.max.y,B.max.z+.01,.42,.34,.38,3);strips(K2,H.hips,rag,7,B.max.y,B.min.z-.01,.4,.3,.36,5)}
+   if(H.head)for(let k=0;k<6;k++)ICEL.push(K2.horn(H.head,ic,.009,.05+(k%3)*.025,(k-2.5)*.018,.03,.1,Math.PI+.25,0,(k-2.5)*.08));
+   },
+ iwitch(H,K2,TH,TX){const p=H.head;if(!p)return;const hd=K2.mat('whood',0x262c3a,{map:TX.rag,roughness:.92,side:TH.DoubleSide}),fur=K2.mat('whfur',0xeceae4,{map:TX.fur,roughness:.97});
+   const HB=lbox(p),hc=HB.getCenter(new TH.Vector3()),hs=HB.getSize(new TH.Vector3()),g=new TH.SphereGeometry(1,LOW?14:22,LOW?10:16,0,Math.PI*2,0,Math.PI*.6),h=K2.add(p,g,hd,hc.x,hc.y+hs.y*.02,hc.z-hs.z*.12,hs.x*.6,hs.y*.56,hs.z*.62);h.rotation.x=-.5;ICEL.push(h);
+   strips(K2,H.torso,hd,5,.55,-.16,.32,.55,.34,7)},
+ itroll(H,K2,TH,TX){const tk=K2.mat('ttusk',0xd8ccaa,{map:TX.bone,roughness:.5}),hide=K2.mat('tkilt',0x4a3626,{map:TX.leather,roughness:.85,side:TH.DoubleSide});
+   if(H.head)for(const x of[-1,1])ICEL.push(K2.horn(H.head,tk,.022,.14,x*.05,.02,.1,-2.4,0,x*.35));if(H.hips){const B=lbox(H.hips);strips(K2,H.hips,hide,7,B.max.y,B.max.z+.01,.3,.3,.5,5);strips(K2,H.hips,hide,6,B.max.y,B.min.z-.01,.3,.28,.5,7)}},
+ yeti(H,K2,TH,TX){const fur=K2.mat('ybelly',0xd6ccb8,{map:TX.fur,roughness:.97}),T=H.torso,bw=H.o&&H.o.bw||1;
+   collar(K2,T,fur,12,.055,.17,.06);
+   if(H.head)ICEL.push(K2.ball(H.head,K2.mat('ybrow',0xcfc4ae,{map:TX.fur,roughness:.97}),.1,.03,.05,0,.15,.09))},
+ fwolf(H,K2,TH,TX){const T=H.trunk,s=H.o&&H.o.s||1,fur=K2.mat('fruff',0xe4e2dc,{map:TX.fur,roughness:.97});if(!T)return;
+   for(let k=0;k<14;k++){const a=k/14*6.283;ICEL.push(K2.horn(T,fur,.04*s,(.11+(k%3)*.03)*s,Math.cos(a)*.1*s,(.06+Math.sin(a)*.06)*s,.3*s,-1.2+Math.sin(a)*.4,0,Math.cos(a)*.8))}},
+ iboar(H,K2,TH,TX){const T=H.trunk,s=H.o&&H.o.s||1,fur=K2.mat('bruff',0x4a3a2c,{map:TX.fur,roughness:.97});if(!T)return;
+   for(let k=0;k<12;k++){const a=k/12*6.283;ICEL.push(K2.horn(T,fur,.045*s,(.12+(k%3)*.04)*s,Math.cos(a)*.11*s,(.08+Math.sin(a)*.07)*s,.26*s,-1.25+Math.sin(a)*.4,0,Math.cos(a)*.8))}},
+ igargo(H,K2,TH,TX){const st=K2.mat('ghorn',0x5a5c60,{roughness:.85});if(H.head)for(const x of[-1,1])ICEL.push(K2.horn(H.head,st,.028,.17,x*.06,.16,-.04,-.7,0,x*.5))}};
+for(const k in GEAR){const f0=MODELS[k];MODELS[k]=(H,TH,TX,K2)=>{TX0=TX;if(f0)f0(H,TH,TX,K2);H.root.updateMatrixWorld(true);ICEL=[];try{GEAR[k](H,K2,TH,TX)}catch(e){console.warn('GEAR',k,e)}keepBox(H);ICEL=[]}}
+/* own copies of every surface for the frost kin, so their frost never leaks onto a mainland monster sharing a material */
+function rimeOn(type,H){if(!FROSTT.has(type))return;const C=new Map();H.root.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const m=o.material;if(!m.isMeshStandardMaterial)return;
+  let n=C.get(m);if(!n){n=m.clone();n.userData=Object.assign({},m.userData);delete n.userData.mfxKind;const glow=isGlow(m),clear=m.transparent&&m.opacity<.9,ice=m.emissive&&lumOf(m.emissive)>.08;
+    n.userData.mfxRime=glow||clear||ice||type==='iwraith'?0:(m.map&&TX0&&m.map===TX0.fur?.9:m.metalness>.4?.55:.7);C.set(m,n)}o.material=n})}
 window.MOBFX={v:3,ol:OL,post,ownGrade,low:LOW,keys:()=>[...KEYS],
   dress(type,H,TH,TX){const t0=performance.now();
+    /* b382: models rebuilt from scratch (H.own) keep the shared material pass but skip the per-type touch-ups written for their old shapes */
+    if(H.own)type='~'+type;
     if(MODELS[type]&&(H.head||H.trunk||H.b)){MODELS[type](H,TH,TX,KIT(H,TH,TX));H.root.updateMatrixWorld(true)}
+    TX0=TX;rimeOn(type,H);
     H.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m&&m.isMeshStandardMaterial&&!PATCHED.has(m))patch(m,kindOf(m,TX))});
     if(H.rig==='hum'&&H.head&&!(H.o&&H.o.seg==='rock'))H.head.scale.multiplyScalar(.9);
     anatomy(H,TH,TX);H.root.updateMatrixWorld(true);forms(H,TH,TX);contact(type,H,TH,TX);

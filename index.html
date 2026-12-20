@@ -12534,7 +12534,9 @@ function shadow(x,y,rx,ry){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.el
    (one small cached gradient, drawn as an image, so no per-frame gradient cost); slightly wider than the old hard ellipse because its edge fades */
 let _ssh=null;function softShadow(x,y,rx,ry){if(!_ssh){_ssh=document.createElement('canvas');_ssh.width=_ssh.height=64;const g=_ssh.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
   gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.4,'rgba(0,0,0,.48)');gr.addColorStop(.75,'rgba(0,0,0,.17)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
-  const w=rx*1.35,h=ry*1.4;ctx.drawImage(_ssh,x-w,y-h,w*2,h*2)}
+  const w=rx*1.35,h=ry*1.4;ctx.drawImage(_ssh,x-w,y-h,w*2,h*2);
+  /* a small darker contact patch right where the feet touch, so the figure sits on the ground instead of floating over a grey disc */
+  const cw=rx*.62,ch=ry*.62;ctx.drawImage(_ssh,x-cw,y-ch,cw*2,ch*2)}
 /* b445 painted art that already carries its own light skips graded() (made for the 3D figures: a dark ink outline, a beige rim light,
    a darkening sweep and a grain pattern, which on painted sprites read as a thick outline and a blurry film) */
 const SOFTMOB={gwolf:1,boar:1,spider:1};

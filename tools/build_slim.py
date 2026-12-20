@@ -98,13 +98,79 @@ def do_sheet(path, out_path, src_u, s_at, OUT, quality):
     Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA').save(out_path, 'WEBP', quality=quality, method=6, alpha_quality=100)
 
 
+# ---- b448 second pass (knights and mages only): width only, no height change ----
+# Heads, height, faces, hair, feet and weapons stay as they are. Per height band: the body core is narrowed by CORE,
+# the band just outside it (arms, sleeves, pauldrons, robe sides) by SIDE, and anything farther out (blades, staffs,
+# shield rims) is only moved in with the body, never narrowed.
+PASS2 = {
+    # knight: waist 7% narrower, chest a little, shoulders and pauldrons kept, arm and leg armour about 4-5% slimmer
+    'knight': dict(R=.15, R2=.33,
+                   CORE=[[0, 1], [.05, .97], [.2, .96], [.36, .955], [.46, .94], [.54, .93], [.63, .955], [.72, 1], [.86, 1], [1.2, 1]],
+                   SIDE=[[0, 1], [.05, .97], [.2, .955], [.38, .955], [.5, .95], [.64, .955], [.72, 1], [1.2, 1]]),
+    # mage: robe sides and sleeves about 7% narrower, waist a little more (shaped, not skin-tight), hem length and trims kept
+    'mage': dict(R=.17, R2=.36,
+                 CORE=[[0, 1], [.04, .95], [.15, .935], [.32, .935], [.45, .925], [.54, .915], [.63, .95], [.72, .99], [.8, 1], [1.2, 1]],
+                 SIDE=[[0, 1], [.04, .95], [.15, .93], [.32, .93], [.45, .925], [.56, .925], [.66, .95], [.74, 1], [1.2, 1]]),
+}
+
+
+def warp_pass2(cell, C, row, P, t=1.0):
+    d = (C - 222) / 2
+    fy, ax, B = FOOT + 2 * d, AX[row] + d, BH
+    a = cell[..., 3]
+    y0, y1 = int(round(fy - B * .72)), int(round(fy - B * .5))
+    hw = int(round(B * .16))
+    xa, xb = max(0, int(round(ax - hw))), min(C, int(round(ax + hw)) + 1)
+    band = a[y0:y1 + 1, xa:xb]
+    m = band.sum()
+    cx = (band.sum(0) * np.arange(xa, xb)).sum() / m if m > 0 else ax
+    R, R2 = B * P['R'], B * P['R2']
+    yy, xx = np.mgrid[0:C, 0:C].astype(np.float32)
+    u = (fy - yy) / B
+    s = smooth_knots(P['CORE'], u); o = smooth_knots(P['SIDE'], u)
+    dp = xx - cx; aa = np.abs(dp)
+    sR = s * R; e2 = sR + o * (R2 - R)  # where the side band ends after narrowing
+    src = np.where(aa <= sR, aa / s, np.where(aa <= e2, R + (aa - sR) / o, R2 + (aa - e2)))
+    xs = cx + np.sign(dp) * src
+    if t < 1:
+        xs = xx + (xs - xx) * t
+    out = cv2.remap(cell, xs.astype(np.float32), yy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    return np.clip(out, 0, 1)
+
+
+def do_sheet2(path, out_path, quality):
+    name = os.path.basename(path)
+    P = PASS2[name.split('_')[0]]
+    n = int(re.search(r'(\d)(?:_claude)?\.webp$', name).group(1))
+    im = np.asarray(Image.open(path).convert('RGBA')).astype(np.float32) / 255
+    C = im.shape[1] // n
+    pm = im.copy(); pm[..., :3] *= pm[..., 3:4]
+    res = np.zeros_like(pm)
+    for r in range(8):
+        for k in range(n):
+            # width-only pass: the same strength on every frame, death included, so no frame mixes old and new widths
+            t = 1.0
+            res[r * C:(r + 1) * C, k * C:(k + 1) * C] = warp_pass2(np.ascontiguousarray(pm[r * C:(r + 1) * C, k * C:(k + 1) * C]), C, r, P, t)
+    a = res[..., 3:4]
+    rgb = np.where(a > 1e-4, res[..., :3] / np.maximum(a, 1e-4), 0)
+    out = np.concatenate([np.clip(rgb, 0, 1), a], -1)
+    Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA').save(out_path, 'WEBP', quality=quality, method=6, alpha_quality=100)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src'); ap.add_argument('out')
     ap.add_argument('--w', type=float, default=.88); ap.add_argument('--l', type=float, default=1.08)
     ap.add_argument('--q', type=int, default=88)
+    ap.add_argument('--pass2', action='store_true', help='b448 width-only pass for knight and mage sheets that already had the b438 pass')
     ap.add_argument('names', nargs='*')
     a = ap.parse_args()
+    if a.pass2:
+        os.makedirs(a.out, exist_ok=True)
+        names = a.names or sorted(f for f in os.listdir(a.src) if f.endswith('.webp') and f.split('_')[0] in PASS2)
+        for f in names:
+            do_sheet2(os.path.join(a.src, f), os.path.join(a.out, f), a.q); print('ok', f)
+        return
     src_u, s_at, OUT, F = profiles(a.w, a.l)
     print('height kept: %.3f' % float(np.interp(1, np.arange(len(F)) / (len(F) - 1) * 1.2, F)))
     os.makedirs(a.out, exist_ok=True)

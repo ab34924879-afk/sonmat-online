@@ -1009,7 +1009,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=395"></script>
-<script src="art/field/meta.js?v=2"></script><script src="fieldart/fieldart.js?v=2"></script>
+<script src="art/field/meta.js?v=3"></script><script src="fieldart/fieldart.js?v=3"></script>
 <script src="sprite/hero-sprites.js?v=1"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
@@ -7588,6 +7588,8 @@ const isle1=(x,y)=>S1E(x,y)<1;let RFT1=null,RFT2=null,SHIPA=null,SHIPB=null,SOLS
 /* north-east: Baram harbour (a fishing village at the far end of the orc field), the Ashen Sea, a river, and the volcano island that only the ferry reaches */
 /* 여명의 마을: the first town on the mainland, at the old crossroads where every road meets; its airfield (north-west, outside the palisade) flies to 서리 왕국 */
 const DW={x:OLDC+.5,y:OLDC+.5},DWR=9.5;
+/* b397 붉은모래 마을: a small desert town on the west road into the desert, a day's walk before the oasis */
+const DV={x:DS.x-27.5,y:DS.y+1.5},DVR=15;
 /* 바람항 keeps its old distance (12 tiles) from the shore, so its pier still starts at the village edge */const HV={x:(111+WS)*WSC-12,y:(18+WS)*WSC},HVR=6.5,VC={x:(134+WS)*WSC,y:(7+WS)*WSC},WWD={x:120*WSC,y:18*WSC},SPD={x:28*WSC,y:106*WSC},WLF={x:98*WSC,y:32*WSC};
 const SEAF=(i,j)=>{i/=WSC;j/=WSC;return((i+.5/WSC-152-WS)/50)**2+((j+.5/WSC+4-WS)/40)**2<1+(noise((i-WS)/6,(j-WS)/6,131)-.5)*.16};
 const ISLE=(i,j)=>{const dx=(i-VC.x)/(j<VC.y-6*WSC?15.5:14.5)/WSC,dy=(j-VC.y)/(j<VC.y?31:13)/WSC,a=Math.atan2(dy,dx),rr=1+(noise(Math.cos(a)*1.6+7,Math.sin(a)*1.6+7,141)-.5)*.14;/* b271: the north-east shore runs out into a broad ash headland, a second hunting ground beside the volcano */
@@ -8035,7 +8037,24 @@ BLD.push({i:Math.round(IKV.x-6.5),j:Math.round(IKV.y-2.6),kind:'potion',snow:1},
 const DWB={};{const taken=[],near=(i,j)=>{for(let b=-1;b<=3;b++)for(let a=-1;a<=3;a++){const q=id(i+a,j+b);if(T[q]==DIRT||T[q]==WATER||O[q]==8||T[q]==STONE)return true}return taken.some(([a,b])=>Math.abs(a-i)<4&&Math.abs(b-j)<4)};
   for(const[k,a0,r0]of[['smith',0,5.8],['potion',Math.PI/2,5.8],['house',Math.PI,5.8],['jewel',3*Math.PI/2,5.8],['house3',Math.PI+.5,7.4],['house4',-.5,7.4]]){let got=null;for(let t=0;t<30&&!got;t++){const a=a0+(t%2?1:-1)*Math.ceil(t/2)*.07,r=r0+(t>15?.6:0),i=Math.round(DW.x+Math.cos(a)*r-1.5),j=Math.round(DW.y+Math.sin(a)*r-1.5);if(!near(i,j))got={i,j}}
     if(!got)continue;taken.push([got.i,got.j]);DWB[k]=got;BLD.push({i:got.i,j:got.j,kind:k=='smith'||k=='potion'||k=='jewel'?k:'house'})}}
-for(const bd of BLD){for(let a=0;a<3;a++)for(let b=0;b<3;b++){const q=id(bd.i+a,bd.j+b);O[q]=10;T[q]=bd.snow?FROST:GR}O[id(bd.i+2,bd.j+2)]=9;bldAt[id(bd.i+2,bd.j+2)]=bd}
+/* 붉은모래 마을 layout: the west desert road runs straight through; a sandstone square in the middle with a well; the forge, shop, inn,
+   warehouse and teleporter on an inner ring and five houses on an outer ring, each with at least one clear tile all round so no
+   building touches another or the road. Buildings are 3x3 solid blocks like every other town; they keep kind 'house' or a shop kind
+   but have no keeper inside (decoration only), and draw from the painted desert set (FIELDART dbld1/dbld2). */
+const DVB=[];{const dv=(i,j)=>Math.hypot(i+.5-DV.x,j+.5-DV.y);
+  for(let j=Math.floor(DV.y-DVR-2);j<=DV.y+DVR+2;j++)for(let i=Math.floor(DV.x-DVR-2);i<=DV.x+DVR+2;i++){const q=id(i,j),d=dv(i,j);if(d>=DVR+1)continue;
+    O[q]=0;if(T[q]==DIRT)continue;T[q]=d<3.3?STONE:SAND}
+  /* fixed plan (offsets from the town centre): forge, shop, inn and warehouse in a row north of the road, the teleporter and a house
+     behind them, four houses south of the road; every block keeps a clear tile all round and stays off the road and the square */
+  const free=(i,j)=>{for(let b=-1;b<=3;b++)for(let a=-1;a<=3;a++){const q=id(i+a,j+b);if(T[q]==DIRT||T[q]==WATER||T[q]==STONE||O[q])return false}return true};
+  const ci=Math.floor(DV.x),cj=Math.floor(DV.y);
+  for(const[k,cat,n,di,dj]of[['smith','dbld1',0,-12,-9],['potion','dbld1',1,-5,-9],['house','dbld1',2,2,-9],['house','dbld1',3,9,-9],['house','dbld1',4,-6,-15],
+      ['house','dbld2',1,1,-15],['house','dbld2',0,-12,5],['house','dbld2',2,-5,5],['house','dbld2',3,2,5],['house','dbld2',4,9,5]]){
+    const i=ci+di,j=cj+dj;if(!free(i,j))continue;const bd={i,j,kind:k,des:[cat,n]};DVB.push(bd);BLD.push(bd);
+    for(let b=0;b<3;b++)for(let a=0;a<3;a++)O[id(i+a,j+b)]=10}
+  /* the well stands on the square beside the road, never on it */
+  for(const[a,b]of[[1,-2],[-2,-2],[2,1],[-2,1]]){const q=id(Math.floor(DV.x)+a,Math.floor(DV.y)+b);if(T[q]==STONE&&!O[q]){O[q]=11;DVB.well=q;break}}}
+for(const bd of BLD){for(let a=0;a<3;a++)for(let b=0;b<3;b++){const q=id(bd.i+a,bd.j+b);O[q]=10;T[q]=bd.snow?FROST:bd.des?SAND:GR}O[id(bd.i+2,bd.j+2)]=9;bldAt[id(bd.i+2,bd.j+2)]=bd}
 for(const[a,b,o]of[[C+4,C+5,11],[C-5,C,16],[C+1,C-7,17],[C+1,C-6,12],[C+7,C-2,12]])O[id(a,b)]=o;
 /* 여명의 마을 square: four lanterns and a well, all off the roads */
 for(let k=0;k<4;k++){const a=k*1.5708+.785,q=id(Math.floor(DW.x+Math.cos(a)*3.9),Math.floor(DW.y+Math.sin(a)*3.9));if(T[q]!=DIRT&&!O[q])O[q]=7}
@@ -8061,12 +8080,12 @@ for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(
 /* b316: the old per-tile colour strings (TC) were never read; building them for the larger map only cost time, so they are gone */
 const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];SOL[44]=SOL[45]=SOL[46]=SOL[47]=1;SOL[43]=1;
 function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
-const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
+const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-DV.x,y-DV.y)<DVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 /* b386 speed: town() is asked a few million times while monsters are placed at load (and four times per step for every walking monster).
    A tile map built once answers at once for tiles that lie wholly inside or wholly outside every safe circle; only tiles that a circle's edge
    crosses still do the exact test, so every answer is the same as before. */
 let TWM=null;
-function townMask(){const M=new Uint8Array(N*N).fill(2),e=1e-6,Z=DOCKZ.map(([a,b,r])=>[a,b,r]).concat([[IKV.x,IKV.y,IKVR],[C,C,VR],[HV.x,HV.y,HVR],[DW.x,DW.y,DWR],[IPE.x,IPE.y-1.6,3.1],[IVC.x,IVC.y,IVR]]);
+function townMask(){const M=new Uint8Array(N*N).fill(2),e=1e-6,Z=DOCKZ.map(([a,b,r])=>[a,b,r]).concat([[IKV.x,IKV.y,IKVR],[C,C,VR],[HV.x,HV.y,HVR],[DW.x,DW.y,DWR],[DV.x,DV.y,DVR],[IPE.x,IPE.y-1.6,3.1],[IVC.x,IVC.y,IVR]]);
   for(const[a,b,r]of Z){const i0=Math.max(0,Math.floor(a-r)-1),i1=Math.min(N-1,Math.floor(a+r)+1),j0=Math.max(0,Math.floor(b-r)-1),j1=Math.min(N-1,Math.floor(b+r)+1);
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*N+i;if(M[q]==1)continue;const nx=Math.max(i,Math.min(a,i+1))-a,ny=Math.max(j,Math.min(b,j+1))-b,fx=Math.max(Math.abs(i-a),Math.abs(i+1-a)),fy=Math.max(Math.abs(j-b),Math.abs(j+1-b));
       if(Math.sqrt(fx*fx+fy*fy)<r-e)M[q]=1;else if(Math.sqrt(nx*nx+ny*ny)<=r+e)M[q]=3}}
@@ -8074,7 +8093,7 @@ function townMask(){const M=new Uint8Array(N*N).fill(2),e=1e-6,Z=DOCKZ.map(([a,b
 const town=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i>=0&&j>=0&&i<N&&j<N){const m=(TWM||(TWM=townMask()))[j*N+i];if(m==2)return false;if(m==1)return true}return town0(x,y)};
 function free(x,y,r,mob){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 function move(e,dx,dy,r,mob){if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy}
-function zoneOf(x,y){if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
+function zoneOf(x,y){if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-DV.x,y-DV.y)<DVR+.6)return'붉은모래 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
 /* ---------- NPCs & shops ---------- */
 const NPCS=[{kind:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'무기·방어구 상점'},{kind:'potion',x:C-1.5,y:C-5.5,name:'약초상 미렐',title:'물약 상점'},{kind:'skill',x:C+4.5,y:C-3.2,name:'현자 오르웬',title:'스킬 상인'},{kind:'acc',x:C-4.6,y:C+4.2,name:'세공사 리엘',title:'장신구 상점'},{kind:'store',x:C+2.3,y:C+4.6,name:'창고지기 보담',title:'창고'}];
@@ -14159,7 +14178,7 @@ function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights
   ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,yb-40,0,40,[`rgba(160,230,255,${.25+.2*pu})`,'rgba(160,230,255,0)']);ctx.fillRect(X-40,yb-80,80,80);ctx.restore()}
 function drawObj(o,i,j,X,Y,a){
   ctx.globalAlpha=a;const h=hash(i+2,j+9);
-  if(window.PROPS&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
+  if(window.PROPS&&!(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell'))&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
   if(window.FIRENEST&&(o>=44||ISL[id(i,j)]==1)&&FIRENEST.draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE)){ctx.globalAlpha=1;return}
   if(o==1){const s=TREES[Math.floor(h*TREES.length)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if(o==35){const s=SPINES[Math.floor(h*SPINES.length)],sc=.74+hash(i*3+7,j*5+1)*.56;/* b382: firs of every age, from saplings to old giants */ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);
@@ -14219,11 +14238,14 @@ function drawObj(o,i,j,X,Y,a){
       ctx.fillStyle=rad(ctx,fx,fy-3,0,10,['rgba(255,190,80,.45)','rgba(255,140,40,0)']);ctx.fillRect(fx-10,fy-13,20,20);
       ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.moveTo(fx-2.2,fy);ctx.quadraticCurveTo(fx-2,fy-5*fl,fx,fy-8*fl);ctx.quadraticCurveTo(fx+2,fy-5*fl,fx+2.2,fy);ctx.closePath();ctx.fill();
       ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.moveTo(fx-1,fy);ctx.quadraticCurveTo(fx,fy-4*fl,fx+1,fy);ctx.closePath();ctx.fill()}}
+  else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(bldAt[id(i,j)].des[0])){const bd=bldAt[id(i,j)],p=FIELDART.cells[bd.des[0]][bd.des[1]];
+    /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.drawImage(p.c,X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
   else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?snowBld(s0,bd.kind+(bd.op?'o':'')):s0;ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
     if(bd.snow){/* warm window light spilling onto the snow */const fl=.85+.15*Math.sin(time*3+i);lights.push([X-16,Y-34,64,'255,184,104',.34*fl],[X+18,Y-30,64,'255,184,104',.3*fl])}
     const ch=bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
       for(let k=bd.sm.length-1;k>=0;k--){const q=bd.sm[k];q.t+=frameDt;if(q.t>4.5){bd.sm.splice(k,1);continue}const px=X+ch[0]+q.t*7+Math.sin(q.t*1.4+q.p)*3,py=Y-2*HH+ch[1]-q.t*15,rr=4+q.t*5;
         ctx.fillStyle=rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
+  else if(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell')){const p=FIELDART.cells.dwell[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy+7,p.w,p.h)}
   else if(o==11)ctx.drawImage(WELL.c,X-WELL.ax,Y-WELL.ay+6,WELL.w,WELL.h);
   else if(o==12)ctx.drawImage(BARRELS.c,X-BARRELS.ax,Y-BARRELS.ay+8,BARRELS.w,BARRELS.h);
   else if(o==17)ctx.drawImage(CRATES.c,X-CRATES.ax,Y-CRATES.ay+8,CRATES.w,CRATES.h);
@@ -14907,7 +14929,7 @@ function mmEntr(g,pt,clip){for(const[x,y,rim]of[[DK.x,DK.y,'#c9a8ff'],[SE.x+.5,S
 function mmZoomDeco(pt){const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;if(a<-20||a>170||c<-10||c>90)return;mx.font=`bold ${sz}px "Gowun Dodum",sans-serif`;mx.textAlign='center';mx.textBaseline='middle';mx.lineJoin='round';mx.lineWidth=2;mx.strokeStyle='#000d';mx.strokeText(t,a,c+dy);mx.fillStyle=fc;mx.fillText(t,a,c+dy)};
   {const[a,c]=pt(C,C),r=VR*150/(2*N)*1.42*MMZ;mx.fillStyle='rgba(255,214,110,.14)';mx.strokeStyle='#ffd66e';mx.lineWidth=1;mx.beginPath();mx.ellipse(a,c,r,r/2,0,0,6.283);mx.fill();mx.stroke()}
   mmEntr(mx,pt,true);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
   mx.strokeStyle='#3a2a12';mx.lineWidth=2;mx.strokeRect(1,1,148,78);mx.strokeStyle='#e8c060';mx.lineWidth=.8;mx.strokeRect(1.6,1.6,146.8,76.8);
   mx.font='bold 6px "Gowun Dodum",sans-serif';mx.textAlign='right';mx.textBaseline='alphabetic';mx.lineWidth=2;mx.strokeStyle='#000d';const zt='×'+MMZ.toFixed(1);mx.strokeText(zt,146,76);mx.fillStyle='#ffe8b0';mx.fillText(zt,146,76)}
 function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hiK?mmHi:mmBase;if(!hiK)mm.width=mmBase.width=Math.round(150*k),mm.height=mmBase.height=Math.round(80*k);else tg.width=Math.round(150*k),tg.height=Math.round(80*k);const b=tg.getContext('2d');
@@ -14934,7 +14956,7 @@ function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hi
   {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
   const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
   mmEntr(b,pt,false);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
   /* soft vignette and a double gold frame */
   {const W2=150,H2=80,g=b.createRadialGradient(W2/2,H2/2,H2*.35,W2/2,H2/2,W2*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');b.fillStyle=g;b.fillRect(0,0,W2,H2);
    b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,W2-2,H2-2);b.strokeStyle='#e8c060';b.lineWidth=.8;b.strokeRect(1.6,1.6,W2-3.2,H2-3.2);b.strokeStyle='#e8c06055';b.lineWidth=.5;b.strokeRect(3.2,3.2,W2-6.4,H2-6.4);

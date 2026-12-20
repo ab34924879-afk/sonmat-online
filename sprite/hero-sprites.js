@@ -34,6 +34,9 @@ const dpr=Math.min(3,window.devicePixelRatio||1);
    elf: a sword (kind sword), else the bow set. ?wlook=0 keeps one set per class. Variant sheets are art/characters/{cls}_{g}_{var}_{anim}.webp, 300 px cells */
 const WV=Q.get('wlook')!=='0';
 /* the weapon sets drawn so far, per class and gender; anything else keeps the class's own set */
+/* b447: the one-hand staff cast is drawn with its crystal flare on frame 4 (index 3); the game's swing table (FU) lands the blow at .41 of the swing, which is index 4.
+   Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
+const AMAP={s1h:[0,1,2,3,3,4,6,7]};
 const WSETS={knight_m:['dagger','w2h'],knight_f:['dagger','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h'],mage_f:['s1h']};
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
@@ -42,7 +45,7 @@ function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
   return''}
 function setFor(cls,g,v){
-  if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194};return{walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w},
+  if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194};return{walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w,map:AMAP[v]},
     hit:{src:b+'hit2.webp',n:2,...w},die:{src:b+'die5.webp',n:5,...w}}}
   if(cls==='knight'&&g==='m'){
     const s={walk:C8?{src:'knight_m_walk8_claude.webp',C:222,n:8,B:194}:WQ==='8'?{src:'sonmat_knight_m_walk8_8dir.png',C:222,n:8,B:178}:{src:'sonmat_knight_walk_8dir_4frames.png',C:222,n:4,B:194}};
@@ -98,7 +101,7 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   const row=((d%8)+8+6)%8;let S,f;
   if(an==='walk'){S=SH.walk;f=Math.floor((((walk*RATE*9/(2*Math.PI))%1)+1)%1*S.n)%S.n}
   else if(an==='idle'){S=SH.idle;f=((k|0)%6+6)%6}
-  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0))}
+  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0));if(S.map)f=S.map[f]}
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;

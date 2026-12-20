@@ -30,10 +30,13 @@
     swap(LIVE_RTDB,TEST_RTDB,'실시간 접속 설정');
     swap('"serviceWorker" in navigator','false','설치 설정');
     swap('<title>손맛 온라인</title>','<title>손맛 온라인 (테스트 서버)</title>','제목');
+    // 테스트 전용 기록: 화면이 다시 불러와질 때 그 직전 안내 문구와 이유를 남겨, 다음 화면 왼쪽 위에 보여 줌
+    swap('cv.width=cv.height=0}catch(e){}location.reload()}','cv.width=cv.height=0}catch(e){}try{__rlog()}catch(e){}location.reload()}','다시 불러오기');
+    swap('function toast(t,big){','function toast(t,big){try{window.__tlast=t}catch(_){}','안내 문구');
   }catch(w){return fail(w+' 위치를 못 찾았어요')}
   // 바꿔치기 뒤에도 운영 프로젝트 이름이 접속 주소로 남아 있으면 띄우지 않음 (메일 주소 '@sonmat-online.game'은 계정 이름 형식이라 그대로 둠)
   if(/projects\/sonmat-online|sonmat-online-default-rtdb|projectId:'sonmat-online'/.test(h))return fail('운영 서버 주소가 남아 있어요');
-  const HEAD=`<base href="../"><script>(()=>{
+  const TESTBOOT=()=>{
     const wrap=(S,P)=>{const k=x=>P+x,own=()=>{const a=[];for(let i=0;i<S.length;i++){const x=S.key(i);if(x&&x.startsWith(P))a.push(x.slice(P.length))}return a};
       return{getItem:x=>S.getItem(k(x)),setItem:(x,v)=>S.setItem(k(x),v),removeItem:x=>S.removeItem(k(x)),
         clear:()=>own().forEach(x=>S.removeItem(k(x))),key:i=>own()[i]??null,get length(){return own().length}}};
@@ -41,10 +44,21 @@
     Object.defineProperty(window,'localStorage',{configurable:true,get:()=>L});
     Object.defineProperty(window,'sessionStorage',{configurable:true,get:()=>SS});
     window.SONMAT_TEST=true;
+    const RS=window.sessionStorage,RK='T:__rlog';
+    const rget=()=>{try{return JSON.parse(RS.getItem(RK)||'[]')}catch(e){return[]}};
+    const radd=o=>{try{const a=rget();a.push(Object.assign({at:new Date().toLocaleTimeString('ko-KR')},o));RS.setItem(RK,JSON.stringify(a.slice(-6)))}catch(e){}};
+    window.__rlog=()=>{const st=(new Error().stack||'').split('\n').slice(2,6).map(x=>x.trim().replace(/^at /,'').replace(/\(?https?:[^)]*\/([^/)]+)\)?/,'').trim()).join(' < ');radd({k:'다시 불러옴',t:window.__tlast||'',st})};
+    addEventListener('error',e=>radd({k:'오류',t:String(e.message||'').slice(0,160)}));
+    addEventListener('unhandledrejection',e=>radd({k:'오류',t:String(e.reason&&e.reason.message||e.reason||'').slice(0,160)}));
     addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='테스트 서버';
       b.style.cssText='position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:2147483647;background:#c0392b;color:#fff;font:bold 12px sans-serif;padding:2px 10px;border-radius:0 0 6px 6px;pointer-events:none;opacity:.85';
-      document.body.appendChild(b)});
-  })();<\/script>`;
+      document.body.appendChild(b);
+      const a=rget();if(a.length){const d=document.createElement('div');
+        d.style.cssText='position:fixed;left:6px;top:24px;z-index:2147483647;max-width:min(560px,94vw);background:rgba(20,10,10,.88);color:#fdd;font:11px/1.45 monospace;padding:6px 8px;border:1px solid #c0392b;border-radius:6px;white-space:pre-wrap;word-break:break-all';
+        d.textContent='[테스트 기록] 최근 화면 다시 불러오기/오류 (이 화면을 찍어 보내 주세요)\n'+a.map(x=>x.at+' '+x.k+(x.t?' · '+x.t:'')+(x.st?' · '+x.st:'')).join('\n');
+        const c=document.createElement('button');c.textContent='지우기';c.style.cssText='margin-left:6px;font:11px sans-serif';c.onclick=()=>{RS.removeItem(RK);d.remove()};d.appendChild(c);document.body.appendChild(d)}});
+  };
+  const HEAD='<base href="../"><script>('+TESTBOOT.toString()+')();<\/script>';
   if(!/<head>/.test(h))return fail('화면 시작 위치를 못 찾았어요');
   h=h.replace('<head>',()=>'<head>'+HEAD);
   document.open();document.write(h);document.close();

@@ -1,128 +1,197 @@
-/* b427 PC entry screens: login, server select and character select dressed as one set.
-   Night black-brown and navy panels, an antique-gold double rim, matte gold buttons of one height.
+/* b430 PC entry screens: login, server select and character select as one dark-fantasy set
+   (dark navy, black iron, antique gold; painted gothic backdrops; crisp UI, little glow).
    Mouse-and-keyboard screens at least 1100x621 only: phones, tablets and the touch layout are untouched.
    ?uihq=0 turns it off together with the rest of the HQ UI. */
 @media (min-width:1100px) and (min-height:621px){
 body:not(.touch){
-  --peGold:#c9a45c;--peGoldHi:#ecd49a;--peGoldLo:#7d5f2c;--peInk:#0c0b12;--peNavy:rgba(14,16,30,.82);--peBrown:rgba(22,15,10,.86);
-  --pePanel:linear-gradient(180deg,rgba(24,19,24,.9),rgba(11,11,20,.93) 55%,rgba(9,8,12,.95));
-  --peRim:linear-gradient(180deg,#ecd49a,#9c7a3c 30%,#6e5226 60%,#c9a45c);
+  --pePanel:linear-gradient(180deg,rgba(22,22,32,.92),rgba(12,13,22,.94) 50%,rgba(9,9,14,.96));
+  --peRim:linear-gradient(180deg,#ecd49a,#9c7a3c 30%,#5e4622 60%,#c9a45c);
+  /* four gilt corner brackets, drawn once as small SVGs */
+  --peCorners:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M2 22V2h20' fill='none' stroke='%23d9b56a' stroke-width='1.6'/%3E%3Cpath d='M6 16V6h10' fill='none' stroke='%238a6a32' stroke-width='1'/%3E%3Ccircle cx='2' cy='2' r='2' fill='%23ecd49a'/%3E%3C/svg%3E") left 5px top 5px/24px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M26 22V2H6' fill='none' stroke='%23d9b56a' stroke-width='1.6'/%3E%3Cpath d='M22 16V6H12' fill='none' stroke='%238a6a32' stroke-width='1'/%3E%3Ccircle cx='26' cy='2' r='2' fill='%23ecd49a'/%3E%3C/svg%3E") right 5px top 5px/24px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M2 6v20h20' fill='none' stroke='%23d9b56a' stroke-width='1.6'/%3E%3Cpath d='M6 12v10h10' fill='none' stroke='%238a6a32' stroke-width='1'/%3E%3Ccircle cx='2' cy='26' r='2' fill='%23ecd49a'/%3E%3C/svg%3E") left 5px bottom 5px/24px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M26 6v20H6' fill='none' stroke='%23d9b56a' stroke-width='1.6'/%3E%3Cpath d='M22 12v10H12' fill='none' stroke='%238a6a32' stroke-width='1'/%3E%3Ccircle cx='26' cy='26' r='2' fill='%23ecd49a'/%3E%3C/svg%3E") right 5px bottom 5px/24px no-repeat;
 }
 
-/* ---------- shared panel, inputs and buttons ---------- */
-body:not(.touch) #login .dkPanel,body:not(.touch) #slotOv .csInfo.dkPanel{
-  background:var(--pePanel) padding-box,var(--peRim) border-box;border:1px solid transparent;border-radius:12px;
-  box-shadow:inset 0 0 0 4px rgba(6,5,9,.55),inset 0 0 0 5px rgba(201,164,92,.22),inset 0 18px 40px -20px rgba(236,212,154,.16),0 18px 50px rgba(0,0,0,.7)}
+/* ---------- shared: iron-and-gold panels, matte gold buttons ---------- */
+body:not(.touch) #login .dkPanel,body:not(.touch) #slotOv .csInfo.dkPanel,body:not(.touch) .srvDet{
+  background:var(--peCorners),var(--pePanel) padding-box,var(--peRim) border-box;border:1px solid transparent;border-radius:10px;
+  box-shadow:inset 0 0 0 4px rgba(5,5,9,.6),inset 0 0 0 5px rgba(201,164,92,.2),inset 0 24px 40px -24px rgba(236,212,154,.14),0 20px 50px rgba(0,0,0,.72)}
 body:not(.touch) #login .dkPanel::before,body:not(.touch) #login .dkPanel::after,
 body:not(.touch) #slotOv .csInfo.dkPanel::before,body:not(.touch) #slotOv .csInfo.dkPanel::after{
-  width:9px;height:9px;background:linear-gradient(135deg,#f3dfa8,#a27c38);box-shadow:0 0 0 1px #2a1e0e,0 0 6px rgba(236,212,154,.35);top:-5px;left:calc(50% - 4.5px)}
+  width:9px;height:9px;background:linear-gradient(135deg,#f3dfa8,#a27c38);box-shadow:0 0 0 1px #1e160a;top:-5px;left:calc(50% - 4.5px)}
 body:not(.touch) #login .dkPanel::after,body:not(.touch) #slotOv .csInfo.dkPanel::after{top:auto;bottom:-5px}
 
-body:not(.touch) .ov.dk .go{font-family:'SonmatUI','Gowun Batang',serif;font-weight:700;letter-spacing:.14em;color:#23180a;
-  background:linear-gradient(180deg,#ead49a,#cfab62 46%,#a98140 54%,#8e6a32) padding-box,linear-gradient(180deg,#f6e4b4,#8a6a30) border-box;
-  border:1px solid transparent;border-radius:8px;text-shadow:0 1px 0 rgba(255,240,200,.45);
-  box-shadow:inset 0 1px 0 rgba(255,246,214,.55),inset 0 -2px 6px rgba(60,38,10,.35),0 3px 10px rgba(0,0,0,.55);transition:filter .15s,box-shadow .15s}
-body:not(.touch) .ov.dk .go:hover{filter:brightness(1.07);box-shadow:inset 0 1px 0 rgba(255,246,214,.6),inset 0 -2px 6px rgba(60,38,10,.3),0 0 0 1px rgba(236,212,154,.35),0 4px 14px rgba(0,0,0,.6)}
-body:not(.touch) .ov.dk .go.alt{color:#e9dbb8;text-shadow:none;letter-spacing:.1em;
-  background:linear-gradient(180deg,#1d1a26,#110f17) padding-box,linear-gradient(180deg,#bf9a55,#5e4622) border-box;
-  box-shadow:inset 0 1px 0 rgba(236,212,154,.12),0 3px 10px rgba(0,0,0,.55)}
-body:not(.touch) .ov.dk .go.alt:hover{filter:none;color:#fff0cc;background:linear-gradient(180deg,#262233,#16131d) padding-box,linear-gradient(180deg,#e2c27e,#7a5c2c) border-box}
-body:not(.touch) .ov.dk .go:focus-visible{outline:2px solid rgba(236,212,154,.7);outline-offset:2px}
+body:not(.touch) .ov.dk .go{font-family:'SonmatUI','Gowun Batang',serif;font-weight:700;letter-spacing:.16em;color:#22170a;
+  background:linear-gradient(180deg,#efdba4,#d2ae64 45%,#a8803e 55%,#8a6630) padding-box,linear-gradient(180deg,#f8e8bc,#7a5c28) border-box;
+  border:1px solid transparent;border-radius:6px;text-shadow:0 1px 0 rgba(255,242,206,.5);
+  box-shadow:inset 0 1px 0 rgba(255,248,222,.6),inset 0 -3px 6px rgba(60,38,10,.32),0 0 0 1px rgba(10,8,6,.85),0 4px 12px rgba(0,0,0,.55);transition:filter .15s}
+body:not(.touch) .ov.dk .go:hover{filter:brightness(1.08)}
+body:not(.touch) .ov.dk .go.alt{color:#e6d8b6;text-shadow:none;letter-spacing:.1em;
+  background:linear-gradient(180deg,#1f2130,#12131c) padding-box,linear-gradient(180deg,#b8955a,#4e3a1c) border-box;box-shadow:inset 0 1px 0 rgba(236,212,154,.12),0 3px 10px rgba(0,0,0,.55)}
+body:not(.touch) .ov.dk .go.alt:hover{filter:none;color:#fff0cc;background:linear-gradient(180deg,#282b3d,#161722) padding-box,linear-gradient(180deg,#e2c27e,#6e5226) border-box}
+body:not(.touch) .ov.dk .go:focus-visible{outline:2px solid rgba(236,212,154,.75);outline-offset:2px}
+body:not(.touch) .ov.dk .dkLogo{filter:drop-shadow(0 3px 6px rgba(0,0,0,.95))}
 
-/* ---------- 1. login (the box is zoomed by ui/hq.js, so sizes here are at 400px scale) ---------- */
-/* a wide painting of the same gate instead of the tall one stretched across the screen */
-body:not(.touch) #login>.dkArt.g>i{width:100vw;-webkit-mask-image:none;mask-image:none;background-image:url(../portrait/bg/gate-wide.webp?v=427);background-position:50% 62%;background-size:cover}
-body:not(.touch) #login.hqWideOn>.dkArt.g::before{background:radial-gradient(ellipse 34% 58% at 66% 50%,rgba(6,5,10,.62),rgba(6,5,10,.18) 100%),linear-gradient(180deg,rgba(5,4,8,.25),rgba(5,4,8,.1) 40%,rgba(5,4,8,.55))}
-body:not(.touch) #login.form>.dkShade{background:linear-gradient(90deg,rgba(4,3,6,.38),rgba(4,3,6,.08) 30%,rgba(4,3,6,.08) 48%,rgba(4,3,6,.3) 66%,rgba(4,3,6,.38))}
-body:not(.touch) #login .box.hqWide{gap:72px}
-/* left: crest and title read as one emblem */
-body:not(.touch) #login .box.hqWide>.hqL{text-align:center;filter:drop-shadow(0 6px 18px rgba(0,0,0,.85))}
-body:not(.touch) #login .box.hqWide .dkCrest{width:120px;height:120px;margin:0 auto 4px}
-body:not(.touch) #login .box.hqWide .dkCrest img{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(236,200,120,.28)) drop-shadow(0 4px 8px #000)}
-body:not(.touch) #login .box.hqWide .dkLogo{filter:drop-shadow(0 3px 6px rgba(0,0,0,.9))}
-body:not(.touch) #login .box.hqWide .dkMotto small{color:#d8c08a;letter-spacing:.32em}
-body:not(.touch) #login .box.hqWide .dkMotto b{color:#efdcab;letter-spacing:.18em}
-body:not(.touch) #login .box.hqWide .dkMotto i{display:block;width:70%;height:1px;margin:8px auto 0;background:linear-gradient(90deg,transparent,rgba(201,164,92,.75),transparent)}
-/* right: the sign-in panel */
-body:not(.touch) #login .dkPanel{padding:20px 20px 16px}
-body:not(.touch) #login .dkPanel>.sub:first-child{font-family:'SonmatUI','Gowun Batang',serif;color:#efdcab;letter-spacing:.06em;padding-bottom:10px;margin-bottom:10px!important;
+/* ---------- 1. login: castle through a gothic arch, the shield emblem large on the left, a compact iron panel on the right ---------- */
+body:not(.touch) #login>.dkArt.g>i{width:100vw;-webkit-mask-image:none;mask-image:none;background-image:url(../portrait/bg/castle-wide.webp?v=430);background-position:50% 50%;background-size:cover}
+body:not(.touch) #login>.dkArt.g::before{background:linear-gradient(90deg,rgba(4,5,10,.25),rgba(4,5,10,0) 30%,rgba(4,5,10,.05) 52%,rgba(4,5,10,.5) 66%,rgba(4,5,10,.55) 88%,rgba(4,5,10,.3)),linear-gradient(180deg,rgba(4,5,10,.2),rgba(4,5,10,0) 35%,rgba(4,5,10,.45))}
+body:not(.touch) #login.form>.dkShade{background:none}
+body:not(.touch) #login>.dkFog{opacity:.45}
+body:not(.touch) #login .box.hqWide{gap:7vw;padding:20px 18px}
+body:not(.touch) #login .box.hqWide>.hqL{width:460px;text-align:center}
+body:not(.touch) #login .box.hqWide>.hqR{width:330px}
+body:not(.touch) #login .box.hqWide .dkCrest{width:168px;height:168px;margin:0 auto -6px}
+body:not(.touch) #login .box.hqWide .dkCrest img{width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(255,236,190,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.9))}
+body:not(.touch) #login .box.hqWide .dkLogo{font-size:64px;letter-spacing:.06em}
+body:not(.touch) #login .box.hqWide .dkMotto{margin-top:6px}
+body:not(.touch) #login .box.hqWide .dkMotto::before{content:'SONMAT ONLINE';display:block!important;flex:none!important;height:auto!important;max-width:none;margin:0 auto 14px;width:max-content;padding:0 46px;
+  font:600 13px/1 Georgia,'Times New Roman',serif;letter-spacing:.42em;color:#d9c08a;
+  background:linear-gradient(90deg,rgba(201,164,92,.8),rgba(201,164,92,0)) left center/38px 1px no-repeat,linear-gradient(270deg,rgba(201,164,92,.8),rgba(201,164,92,0)) right center/38px 1px no-repeat}
+body:not(.touch) #login .box.hqWide .dkMotto small{color:#cbb382;letter-spacing:.3em;font-size:11.5px}
+body:not(.touch) #login .box.hqWide .dkMotto b{color:#ecdcb0;letter-spacing:.16em;font-size:15px}
+body:not(.touch) #login .box.hqWide .dkMotto i{display:none}
+/* the panel */
+body:not(.touch) #login .dkPanel{padding:22px 22px 16px}
+body:not(.touch) #login .dkPanel>.sub:first-child{font-family:'SonmatUI','Gowun Batang',serif;font-size:14px;color:#ecdcb0;letter-spacing:.08em;padding-bottom:12px;margin-bottom:14px!important;
   background:linear-gradient(90deg,transparent,rgba(201,164,92,.6) 25%,rgba(236,212,154,.8) 50%,rgba(201,164,92,.6) 75%,transparent) bottom/100% 1px no-repeat}
-body:not(.touch) #login.dk .lgL{font-size:12.5px;color:#cdb582;letter-spacing:.08em}
-body:not(.touch) #login.dk .lgL input{background:linear-gradient(180deg,rgba(6,6,12,.92),rgba(14,12,20,.92));border:1px solid #4e4130;border-radius:7px;padding:10px 12px;margin-top:4px;
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
-body:not(.touch) #login.dk .lgL input:focus{border-color:#c9a45c;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 0 2px rgba(201,164,92,.2)}
-body:not(.touch) #login.dk .lgB{gap:8px;margin-top:8px}
-body:not(.touch) #login.dk .lgB .go{min-height:42px;height:42px;padding:0 16px;font-size:16px;width:100%}
-body:not(.touch) #login .lgFind{font-size:12.5px;margin-top:10px;color:#bfa776;text-decoration-color:rgba(191,167,118,.4)}
-/* footer: one quiet block under the panel instead of three scattered lines */
+body:not(.touch) #login.dk .lgL{display:block;font-size:11.5px;color:#b8a070;letter-spacing:.1em;margin:0 0 10px;text-align:left}
+body:not(.touch) #login.dk .lgL input{display:block;width:100%;box-sizing:border-box;height:40px;margin-top:5px;padding:0 12px 0 36px;font-size:14px;border-radius:5px;
+  background:no-repeat 12px 50%/15px,linear-gradient(180deg,rgba(5,6,12,.95),rgba(14,14,22,.95));border:1px solid #4a3e2c;box-shadow:inset 0 2px 5px rgba(0,0,0,.85);color:#f3ead2}
+body:not(.touch) #login.dk #lgId,body:not(.touch) #login.dk #rcId{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='5' r='3.2' fill='%23b8955a'/%3E%3Cpath d='M1.8 15c.6-3.6 3.2-5.4 6.2-5.4s5.6 1.8 6.2 5.4z' fill='%23b8955a'/%3E%3C/svg%3E") no-repeat 12px 50%/15px,linear-gradient(180deg,rgba(5,6,12,.95),rgba(14,14,22,.95))}
+body:not(.touch) #login.dk input[type=password]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 7V5a3.4 3.4 0 0 1 6.8 0v2' fill='none' stroke='%23b8955a' stroke-width='1.6'/%3E%3Crect x='2.6' y='7' width='10.8' height='8' rx='1.4' fill='%23b8955a'/%3E%3C/svg%3E") no-repeat 12px 50%/15px,linear-gradient(180deg,rgba(5,6,12,.95),rgba(14,14,22,.95))}
+body:not(.touch) #login.dk .lgL input::placeholder{color:#7d735f}
+body:not(.touch) #login.dk .lgL input:focus{border-color:#c9a45c;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 0 0 2px rgba(201,164,92,.2)}
+body:not(.touch) #login .lgMsg{min-height:16px;margin:2px 0;font-size:12px}
+body:not(.touch) #login.dk .lgB{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+body:not(.touch) #login.dk .lgB .go{width:100%;height:42px;min-height:42px;padding:0 14px;font-size:16px}
+body:not(.touch) #login.dk .lgB .go.alt{height:36px;min-height:36px;font-size:14px}
+body:not(.touch) #login .lgFind{font-size:12px;margin-top:12px;padding-top:10px;width:100%;color:#bfa776;text-decoration:none;
+  background:linear-gradient(90deg,transparent,rgba(201,164,92,.35),transparent) top/100% 1px no-repeat}
+body:not(.touch) #login .lgFind:hover{color:#ecd49a}
+/* footer under the panel: one quiet block */
 body:not(.touch) #login .box.hqWide .lgNote,body:not(.touch) #login .box.hqWide .lgGuide,body:not(.touch) #login .box.hqWide .lgPol,body:not(.touch) #login .box.hqWide .lgPay{
-  margin:0;padding:0 16px;background:rgba(8,7,12,.55);text-shadow:0 1px 2px #000}
-body:not(.touch) #login .box.hqWide .lgNote{margin-top:14px;padding-top:11px;border-radius:9px 9px 0 0;font-size:11.5px;line-height:1.7;color:rgba(232,218,186,.82);border:1px solid rgba(201,164,92,.18);border-bottom:0}
-body:not(.touch) #login .box.hqWide .lgGuide{padding-top:8px;font-size:12px;border-left:1px solid rgba(201,164,92,.18);border-right:1px solid rgba(201,164,92,.18)}
-body:not(.touch) #login .box.hqWide .lgPol{padding-top:4px;font-size:11.5px;border-left:1px solid rgba(201,164,92,.18);border-right:1px solid rgba(201,164,92,.18)}
-body:not(.touch) #login .box.hqWide .lgPay{padding:4px 16px 10px;border-radius:0 0 9px 9px;font-size:11px;color:rgba(232,218,186,.62);border:1px solid rgba(201,164,92,.18);border-top:0}
-body:not(.touch) #login .box.hqWide .lgNote:empty{display:none}
-body:not(.touch) #login .box.hqWide .lgNote:empty+.lgGuide{margin-top:14px;padding-top:11px;border-radius:9px 9px 0 0;border-top:1px solid rgba(201,164,92,.18)}
+  margin:0;padding:0 12px;text-shadow:0 1px 2px #000,0 0 8px #000;background:none;border:0}
+body:not(.touch) #login .box.hqWide .lgNote{margin-top:14px;font-size:10.5px;line-height:1.65;color:rgba(226,214,186,.72)}
+body:not(.touch) #login .box.hqWide .lgGuide{margin-top:8px;font-size:11.5px}
+body:not(.touch) #login .box.hqWide .lgPol{margin-top:4px;font-size:11px}
+body:not(.touch) #login .box.hqWide .lgPay{margin-top:4px;font-size:10.5px;color:rgba(226,214,186,.55)}
 
-/* ---------- 2. server select ---------- */
+/* ---------- 2. server select: a server list on the left, the chosen server's details on the right ---------- */
 body:not(.touch) #srvOv:not([hidden]){background:#07060b url(../portrait/bg/dawn-wide.webp?v=427) 50% 50%/cover no-repeat;display:flex;align-items:center;justify-content:center}
-body:not(.touch) #srvOv::before{background:radial-gradient(ellipse 42% 52% at 50% 52%,rgba(6,6,12,.55),rgba(6,6,12,0) 100%),linear-gradient(180deg,rgba(5,5,10,.35),rgba(5,5,10,0) 30%,rgba(5,5,10,0) 70%,rgba(5,5,10,.6))!important;opacity:1!important}
+body:not(.touch) #srvOv::before{background:radial-gradient(ellipse 50% 56% at 50% 54%,rgba(6,6,12,.6),rgba(6,6,12,.1) 100%),linear-gradient(180deg,rgba(5,5,10,.35),rgba(5,5,10,0) 30%,rgba(5,5,10,0) 70%,rgba(5,5,10,.6))!important;opacity:1!important}
 body:not(.touch) #srvOv::after{display:none}
-body:not(.touch) #srvOv .box{max-width:none;width:min(92vw,84vh);margin:auto;padding:4vh 0 3vh}
-body:not(.touch) #srvOv .dkLogo{font-size:clamp(36px,5vh,78px);filter:drop-shadow(0 3px 8px rgba(0,0,0,.95))}
-body:not(.touch) #srvOv #srvWho{font-size:clamp(12px,1.35vh,20px);margin:.8vh 0 3vh;color:#d8c08a;text-shadow:0 1px 3px #000}
-body:not(.touch) #srvL{max-width:none;margin:0 auto;grid-template-columns:1fr;gap:2vh}
-body:not(.touch) .srvC{gap:1.6vh;padding:3.2vh 3.4vh 3vh;border-radius:14px;color:#efe3c6;
-  background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(236,200,120,.1),transparent 70%) padding-box,var(--pePanel) padding-box,var(--peRim) border-box;border:1px solid transparent;
-  box-shadow:inset 0 0 0 5px rgba(6,5,9,.55),inset 0 0 0 6px rgba(201,164,92,.2),0 24px 60px rgba(0,0,0,.75);transition:transform .18s,box-shadow .18s}
-body:not(.touch) .srvC:hover,body:not(.touch) .srvC:focus-visible{transform:none;box-shadow:inset 0 0 0 5px rgba(6,5,9,.55),inset 0 0 0 6px rgba(236,212,154,.38),0 0 0 1px rgba(236,212,154,.35),0 24px 60px rgba(0,0,0,.75)}
-body:not(.touch) .srvC.on{box-shadow:inset 0 0 0 5px rgba(6,5,9,.55),inset 0 0 0 6px rgba(236,212,154,.42),0 0 0 2px rgba(201,164,92,.55),0 0 36px rgba(201,164,92,.16),0 24px 60px rgba(0,0,0,.75)}
-body:not(.touch) .srvTop{gap:2vh;padding-bottom:1.8vh;background:linear-gradient(90deg,transparent,rgba(201,164,92,.55) 20%,rgba(236,212,154,.7) 50%,rgba(201,164,92,.55) 80%,transparent) bottom/100% 1px no-repeat}
-body:not(.touch) .srvSun{width:clamp(56px,9vh,120px);height:clamp(56px,9vh,120px);filter:drop-shadow(0 0 8px rgba(236,190,110,.3))}
-body:not(.touch) .srvNm{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;font-size:clamp(28px,4.4vh,64px);letter-spacing:.1em;background:linear-gradient(180deg,#fbefcc,#dcb86c 55%,#a8823e);-webkit-background-clip:text;background-clip:text}
-body:not(.touch) .srvSub{font-size:clamp(12px,1.55vh,22px);color:#cbb68a;margin-top:.4vh}
-body:not(.touch) .srvTag{font-size:clamp(11px,1.3vh,18px);padding:.4vh 1.2vh;border-color:rgba(201,164,92,.6);color:#ecd49a;background:rgba(30,22,12,.7)}
-body:not(.touch) .srvDesc{display:block;margin:0;font-size:clamp(13px,1.7vh,24px);line-height:1.65;color:#e4d6b4}
-body:not(.touch) .srvMeta{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh}
-body:not(.touch) .srvMeta span{display:flex;flex-direction:column;gap:.5vh;padding:1.2vh 1.4vh;border-radius:8px;background:rgba(6,6,12,.6);border:1px solid rgba(201,164,92,.18);font-size:clamp(11px,1.3vh,18px);color:#a99573;letter-spacing:.06em}
-body:not(.touch) .srvMeta b{font-size:clamp(13px,1.75vh,25px);color:#f0e2bf;font-weight:600;letter-spacing:.02em}
-body:not(.touch) .srvBar{height:clamp(6px,.9vh,12px);background:rgba(4,4,8,.8);border-color:rgba(201,164,92,.2)}
-body:not(.touch) .srvSt{font-size:clamp(13px,1.6vh,22px);color:#e0cfa6}
-body:not(.touch) .srvSt b::before{width:clamp(8px,1vh,13px);height:clamp(8px,1vh,13px);box-shadow:0 0 5px var(--c)}
-body:not(.touch) .srvGo{margin-top:.6vh;padding:0;height:clamp(46px,6.4vh,92px);display:flex;align-items:center;justify-content:center;border-radius:9px;
-  font-family:'SonmatUI','Gowun Batang',serif;font-size:clamp(17px,2.3vh,32px);font-weight:700;letter-spacing:.3em;color:#23180a;text-shadow:0 1px 0 rgba(255,240,200,.45);
-  background:linear-gradient(180deg,#ead49a,#cfab62 46%,#a98140 54%,#8e6a32) padding-box,linear-gradient(180deg,#f6e4b4,#8a6a30) border-box;border:1px solid transparent;
-  box-shadow:inset 0 1px 0 rgba(255,246,214,.55),inset 0 -2px 6px rgba(60,38,10,.35),0 4px 12px rgba(0,0,0,.55)}
-body:not(.touch) .srvC:hover .srvGo{filter:brightness(1.07)}
-body:not(.touch) #srvOv .csHint{font-size:clamp(12px,1.45vh,20px);margin-top:2.4vh;color:#cdb98e;text-shadow:0 1px 3px #000}
-
-/* ---------- 3. character select ---------- */
-/* the same gate painting far behind, deep in shadow, so the three screens read as one place */
-body:not(.touch) #slotOv{background:linear-gradient(180deg,rgba(6,5,9,.82),rgba(6,5,9,.88) 60%,rgba(6,5,9,.95)),#07060b url(../portrait/bg/gate-wide.webp?v=427) 50% 60%/cover no-repeat}
-body:not(.touch) #slotOv::before,body:not(.touch) #slotOv::after{display:none}
-/* resting heroes: under low light, not a black cut-out: outline, gear and cloth read */
-body:not(.touch) #slotOv .csSlot:not(.on) .fig canvas{filter:brightness(.3) saturate(.38) contrast(1.18) drop-shadow(0 0 1px rgba(160,172,215,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.9))!important}
-body:not(.touch) #slotOv .csSlot:not(.on):hover .fig canvas{filter:brightness(.45) saturate(.5) contrast(1.1) drop-shadow(0 0 1px rgba(200,190,170,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.9))!important}
-body:not(.touch) #slotOv .csStage.pbg .csSlot:not(.on){background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(8,8,16,.42),rgba(0,0,0,0) 100%)}
-/* the chosen hero: a warm key light, a quieter ring of fire */
-body:not(.touch) #slotOv .csSlot.on .pfx{opacity:.5!important}
-body:not(.touch) #slotOv .csSlot.on .vol{opacity:.55!important}
-body:not(.touch) #slotOv .csSlot.on .fig canvas{filter:brightness(1.05) contrast(1.05) saturate(1.04) drop-shadow(0 0 1px rgba(255,232,190,.5)) drop-shadow(0 0 10px rgba(236,190,110,.16)) drop-shadow(0 8px 12px rgba(0,0,0,.85))!important}
-body:not(.touch) #slotOv .csStage.pbg{box-shadow:0 0 0 1px rgba(201,164,92,.45),0 0 0 5px rgba(8,7,12,.8),0 0 0 6px rgba(201,164,92,.22),0 24px 60px rgba(0,0,0,.7)}
-body:not(.touch) #slotOv .csSlot .plate b{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;letter-spacing:.06em}
-/* details panel: name heading, three rows, the hero's line, then a clear start and a separate small delete */
-body:not(.touch) #slotOv .csInfo h3{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;color:#efdcab;letter-spacing:.12em;padding-bottom:1.2vh;
+body:not(.touch) #srvOv .box{max-width:none;width:min(92vw,150vh);margin:auto;padding:3vh 0}
+body:not(.touch) #srvOv .dkLogo{font-size:clamp(36px,5.4vh,80px)}
+body:not(.touch) #srvOv #srvWho{font-size:clamp(12px,1.5vh,21px);margin:.8vh 0 3.4vh;color:#d8c08a;text-shadow:0 1px 3px #000}
+body:not(.touch) #srvOv #srvWho span::after{content:' · 접속할 서버를 선택하세요'}
+body:not(.touch) #srvL{max-width:none;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:2.4vh;row-gap:1.2vh;align-items:start}
+body:not(.touch) #srvL>.srvDet{grid-column:2;grid-row:1/span 8;align-self:stretch}
+/* list rows */
+body:not(.touch) .srvC{grid-column:1;display:grid;grid-template-columns:1fr auto;grid-template-areas:'top st' 'bar bar';align-items:center;gap:1.2vh 2vh;padding:2vh 2.4vh;border-radius:8px;color:#efe3c6;
+  background:linear-gradient(180deg,rgba(20,21,32,.9),rgba(10,11,18,.92)) padding-box,linear-gradient(180deg,rgba(201,164,92,.45),rgba(94,70,34,.45)) border-box;border:1px solid transparent;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);transition:box-shadow .18s,background .18s}
+body:not(.touch) .srvC:hover,body:not(.touch) .srvC:focus-visible{transform:none;box-shadow:0 0 0 1px rgba(236,212,154,.45),0 10px 30px rgba(0,0,0,.6)}
+body:not(.touch) .srvC.on{background:radial-gradient(ellipse 60% 120% at 0% 50%,rgba(236,190,110,.16),transparent 70%) padding-box,linear-gradient(180deg,rgba(30,28,36,.94),rgba(14,13,20,.95)) padding-box,linear-gradient(180deg,#f3dfa8,#a27c38 50%,#e2c27e) border-box;
+  box-shadow:0 0 0 1px rgba(236,212,154,.35),0 0 26px rgba(214,170,90,.22),0 10px 30px rgba(0,0,0,.6)}
+body:not(.touch) .srvTop{grid-area:top;gap:1.6vh;padding:0;background:none}
+body:not(.touch) .srvSun{width:clamp(40px,5.6vh,80px);height:clamp(40px,5.6vh,80px);filter:drop-shadow(0 0 6px rgba(236,190,110,.3))}
+body:not(.touch) .srvNm{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;font-size:clamp(22px,3vh,44px);letter-spacing:.08em;background:linear-gradient(180deg,#fbefcc,#dcb86c 55%,#a8823e);-webkit-background-clip:text;background-clip:text}
+body:not(.touch) .srvSub{font-size:clamp(11px,1.4vh,20px);color:#c4b08a;margin-top:.3vh}
+body:not(.touch) .srvTag{margin-left:1vh;align-self:center;font-size:clamp(10px,1.2vh,17px);padding:.3vh 1vh;border-color:rgba(201,164,92,.6);color:#ecd49a;background:rgba(30,22,12,.7)}
+body:not(.touch) .srvC .srvDesc,body:not(.touch) .srvC .srvMeta,body:not(.touch) .srvC .srvGo{display:none}
+body:not(.touch) .srvBar{grid-area:bar;height:clamp(4px,.6vh,8px);background:rgba(4,4,8,.8);border-color:rgba(201,164,92,.18)}
+body:not(.touch) .srvSt{grid-area:st;flex-direction:column;align-items:flex-end;gap:.4vh;font-size:clamp(12px,1.55vh,22px);color:#e0cfa6}
+body:not(.touch) .srvSt b::before{width:clamp(8px,1vh,13px);height:clamp(8px,1vh,13px);box-shadow:0 0 4px var(--c)}
+body:not(.touch) .srvN{font-size:clamp(11px,1.35vh,19px);color:#c4b08a}
+/* details panel */
+body:not(.touch) .srvDet{display:flex;flex-direction:column;padding:2.2vh 2.4vh 2.4vh;text-align:left}
+body:not(.touch) .srvDetArt{height:15vh;margin:0 0 1.8vh;border-radius:6px;background:url(../portrait/bg/dawn-wide.webp?v=427) 92% 34%/260% auto no-repeat;box-shadow:inset 0 0 0 1px rgba(201,164,92,.35),inset 0 -40px 40px -20px rgba(8,8,14,.9)}
+body:not(.touch) .srvDetNm{margin:0;text-align:center;font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;font-size:clamp(22px,3.1vh,46px);letter-spacing:.1em;color:#efdcab;padding-bottom:1.2vh;
   background:linear-gradient(90deg,transparent,rgba(201,164,92,.6) 25%,rgba(236,212,154,.8) 50%,rgba(201,164,92,.6) 75%,transparent) bottom/100% 1px no-repeat}
-body:not(.touch) #slotOv .csInfo dt{color:#b89a62;letter-spacing:.1em}
-body:not(.touch) #slotOv .csInfo dd{background:rgba(6,6,12,.62);border-color:rgba(201,164,92,.16);color:#f0e4c6}
-body:not(.touch) #slotOv .csQuote{border-left:2px solid #b8955a;background:linear-gradient(90deg,rgba(201,164,92,.1),rgba(10,10,20,.35));color:#e9dcbc;font-style:normal}
-body:not(.touch) #slotOv .csBtns{align-items:stretch}
-body:not(.touch) #slotOv .csBtns .go{border-radius:8px;letter-spacing:.24em}
-body:not(.touch) #slotOv .csBtns .csDel{align-self:center;height:auto;min-height:0;padding:.7vh 1.6vh;border-radius:7px;font-size:clamp(12px,1.3vh,18px);color:#e2a596;
-  background:rgba(30,10,10,.55);border:1px solid rgba(168,72,58,.6);box-shadow:none;letter-spacing:.08em}
-body:not(.touch) #slotOv .csBtns .csDel:hover{color:#ffc4b6;border-color:#c8584a;background:rgba(60,16,12,.7)}
-body:not(.touch) #slotOv .csBtns .csDel.arm{background:#8a2a1c;color:#fff;border-color:#e07060}
-body:not(.touch) #slotOv #slotWho button{background:rgba(14,12,20,.8);border-color:rgba(201,164,92,.45);color:#e9dbb8}
+body:not(.touch) .srvDetDesc{margin:1.4vh 0 1.6vh;text-align:center;font-size:clamp(12px,1.55vh,22px);line-height:1.65;color:#e0d2b0}
+body:not(.touch) .srvDetRows{display:grid;grid-template-columns:auto 1fr;margin:0 0 2vh;border-radius:6px;overflow:hidden;background:rgba(5,6,12,.55);border:1px solid rgba(201,164,92,.16)}
+body:not(.touch) .srvDetRows dt,body:not(.touch) .srvDetRows dd{margin:0;padding:1vh 1.6vh;font-size:clamp(12px,1.5vh,21px);border-top:1px solid rgba(201,164,92,.1)}
+body:not(.touch) .srvDetRows dt:first-of-type,body:not(.touch) .srvDetRows dt:first-of-type+dd{border-top:0}
+body:not(.touch) .srvDetRows dt{color:#a99470;letter-spacing:.08em}
+body:not(.touch) .srvDetRows dd{text-align:right;color:#f0e2bf}
+body:not(.touch) .srvDetRows dd b{display:inline-flex;align-items:center;gap:.6vh;font-weight:600}
+body:not(.touch) .srvDetRows dd b::before{content:'';width:clamp(8px,1vh,13px);height:clamp(8px,1vh,13px);border-radius:50%;background:var(--c);box-shadow:0 0 4px var(--c)}
+body:not(.touch) .srvDetGo{margin-top:auto;height:clamp(46px,6vh,86px);font-size:clamp(17px,2.3vh,32px)!important;letter-spacing:.3em!important}
+body:not(.touch) #srvOv .box>.csHint{display:none}
+body:not(.touch) .srvSide{display:block;grid-column:1;margin-top:.8vh;padding:2.2vh 2.6vh;border-radius:8px;text-align:left;background:linear-gradient(180deg,rgba(14,15,24,.82),rgba(8,9,15,.86));border:1px solid rgba(201,164,92,.22);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body:not(.touch) .srvSide h4{margin:0 0 1.4vh;padding-bottom:1.2vh;font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;font-size:clamp(16px,2.1vh,30px);letter-spacing:.14em;color:#e9d39c;
+  background:linear-gradient(90deg,rgba(201,164,92,.7),rgba(201,164,92,.15) 70%,transparent) bottom/100% 1px no-repeat}
+body:not(.touch) .srvSide ul{list-style:none;margin:0;padding:0;display:grid;gap:1.4vh}
+body:not(.touch) .srvSide li{display:grid;grid-template-columns:clamp(84px,11vh,150px) 1fr;gap:1.4vh;align-items:baseline;font-size:clamp(12px,1.5vh,21px);line-height:1.6}
+body:not(.touch) .srvSide li b{color:#d8b878;font-weight:600;letter-spacing:.06em;padding-left:1.4vh;position:relative}
+body:not(.touch) .srvSide li b::before{content:'';position:absolute;left:0;top:.62em;width:.5vh;height:.5vh;min-width:5px;min-height:5px;transform:rotate(45deg);background:#c9a45c}
+body:not(.touch) .srvSide li span{color:#d6c8a8}
+
+/* ---------- 3. character select: three heroes standing in a painted stone hall, details on the right ---------- */
+body:not(.touch) #slotOv{background:#07070c url(../portrait/bg/hall-wide.webp?v=430) 50% 100%/cover no-repeat}
+body:not(.touch) #slotOv::before{content:'';display:block!important;background:linear-gradient(180deg,rgba(5,5,10,.55),rgba(5,5,10,.05) 22%,rgba(5,5,10,0) 70%,rgba(5,5,10,.35))!important;opacity:1!important}
+body:not(.touch) #slotOv::after,body:not(.touch) #slotOv>.dkEmb{display:none}
+/* the heroes: all clearly visible (faces, weapons, clothes); the chosen one lit and standing on a gold ring */
+body:not(.touch) #slotOv .csStage,body:not(.touch) #slotOv .csStage.pbg{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+body:not(.touch) #slotOv .csSlot,body:not(.touch) #slotOv .csStage.pbg .csSlot:not(.on),body:not(.touch) #slotOv .csStage.pbg .csSlot.on{background:none!important}
+body:not(.touch) #slotOv .csSlot .pfx{display:none}
+body:not(.touch) #slotOv .csSlot.on .vol{opacity:.5!important}
+body:not(.touch) #slotOv .csSlot:not(.on) .fig canvas{filter:brightness(.7) saturate(.78) contrast(1.04) drop-shadow(0 0 1px rgba(180,190,220,.35)) drop-shadow(0 10px 12px rgba(0,0,0,.85))!important;transition:filter .3s}
+body:not(.touch) #slotOv .csSlot:not(.on):hover .fig canvas{filter:brightness(.86) saturate(.9) drop-shadow(0 0 1px rgba(220,210,180,.5)) drop-shadow(0 10px 12px rgba(0,0,0,.85))!important}
+body:not(.touch) #slotOv .csSlot.on .fig canvas{filter:brightness(1.1) contrast(1.06) saturate(1.08) drop-shadow(0 0 1px rgba(255,236,196,.8)) drop-shadow(0 0 16px rgba(236,190,110,.3)) drop-shadow(0 10px 14px rgba(0,0,0,.85))!important}
+body:not(.touch) #slotOv .csStage.pbg .csSlot .ped,body:not(.touch) #slotOv .csSlot .ped{opacity:1!important;border-radius:50%!important;
+  background:radial-gradient(ellipse at 50% 50%,rgba(150,160,200,.14),rgba(150,160,200,.04) 55%,rgba(0,0,0,0) 72%)!important;box-shadow:0 0 0 1px rgba(201,164,92,.28)!important;filter:none!important;transform:scale(1.25)}
+body:not(.touch) #slotOv .csStage.pbg .csSlot.on .ped,body:not(.touch) #slotOv .csSlot.on .ped{
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,226,160,.5),rgba(236,180,90,.22) 45%,rgba(200,140,60,0) 72%)!important;
+  box-shadow:0 0 0 1.5px rgba(246,214,140,.85),0 0 0 6px rgba(201,164,92,.18),0 0 26px 4px rgba(236,180,90,.35)!important;transform:scale(1.35)}
+body:not(.touch) #slotOv .csSlot.empty .rune{opacity:.75}
+body:not(.touch) #slotOv .csSlot .plate::before{display:none}
+body:not(.touch) #slotOv .csSlot .plate b{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;letter-spacing:.06em;color:#e6d4a8!important;text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,.95)!important}
+body:not(.touch) #slotOv .csSlot.on .plate b{color:#ffe6a6!important}
+body:not(.touch) #slotOv .csSlot .plate small{color:#d8c8a4!important;text-shadow:0 1px 3px #000!important}
+/* arrows at the stage edges */
+body:not(.touch) #slotOv .csArw{display:flex;align-items:center;justify-content:center;position:absolute;top:44%;z-index:8;width:clamp(34px,4.6vh,60px);height:clamp(52px,7vh,90px);padding:0 0 .6vh;
+  font:400 clamp(34px,5vh,64px)/1 Georgia,serif;color:#e4c47e;background:rgba(8,8,14,.45);border:1px solid rgba(201,164,92,.4);border-radius:6px;cursor:pointer;text-shadow:0 2px 4px #000}
+body:not(.touch) #slotOv .csArw:hover{color:#fff0c8;border-color:#e4c47e;background:rgba(20,18,26,.7)}
+body:not(.touch) #slotOv .csArw.l{left:-.4vw}body:not(.touch) #slotOv .csArw.r{right:-.4vw}
+/* details panel */
+body:not(.touch) #slotOv .csInfo h3{font-family:'SonmatTitle','Gowun Batang',serif;font-weight:400;color:#f0dcaa;letter-spacing:.12em;text-align:left;margin:0;padding:0;background:none}
+body:not(.touch) #slotOv .csSub{display:block;margin:.6vh 0 1.4vh;padding-bottom:1.4vh;font-size:clamp(13px,1.7vh,24px);color:#d9c79e;letter-spacing:.06em;
+  background:linear-gradient(90deg,rgba(201,164,92,.75),rgba(201,164,92,.2) 70%,transparent) bottom/100% 1px no-repeat}
+body:not(.touch) #slotOv .csInfo dl{border-radius:6px;overflow:hidden;background:rgba(5,6,12,.5);border:1px solid rgba(201,164,92,.14);gap:0!important;padding:.4vh 0}
+body:not(.touch) #slotOv .csInfo dt{padding:.8vh 1.6vh;color:#a99470;letter-spacing:.12em}
+body:not(.touch) #slotOv .csInfo dd{background:none;border:0;padding:.8vh 1.6vh;color:#f0e4c6}
+body:not(.touch) #slotOv .csQuote{text-align:center;border:0;border-radius:6px;background:rgba(5,6,12,.45);box-shadow:inset 0 0 0 1px rgba(201,164,92,.12);color:#e6d8b6;line-height:1.6}
+body:not(.touch) #slotOv .csEq{display:grid;grid-template-columns:repeat(8,1fr);gap:.6vh;margin-top:1.4vh}
+body:not(.touch) #slotOv .csEqC{position:relative;display:block;aspect-ratio:1;border-radius:5px;background:linear-gradient(180deg,#1a1b26,#0c0d14);box-shadow:inset 0 0 0 1px rgba(201,164,92,.35),inset 0 0 8px rgba(0,0,0,.8)}
+body:not(.touch) #slotOv .csEqC.none{opacity:.45}
+body:not(.touch) #slotOv .csEqC svg{position:absolute;inset:8%;width:84%;height:84%}
+body:not(.touch) #slotOv .csEqC b{position:absolute;right:2px;bottom:0;font-size:clamp(9px,1.05vh,14px);color:#ffe29a;text-shadow:0 1px 2px #000}
+body:not(.touch) #slotOv .csBtns{align-items:center;margin-top:1.8vh}
+body:not(.touch) #slotOv .csBtns .go{position:relative;border-radius:5px;letter-spacing:.3em;min-height:clamp(48px,6vh,84px)}
+body:not(.touch) #slotOv .csBtns .go::before,body:not(.touch) #slotOv .csBtns .go::after{content:'';position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;transform:rotate(45deg);background:linear-gradient(135deg,#fff0c4,#9c7634);box-shadow:0 0 0 1px #2a1e0c}
+body:not(.touch) #slotOv .csBtns .go::before{left:-5px}body:not(.touch) #slotOv .csBtns .go::after{right:-5px}
+body:not(.touch) #slotOv .csBtns .csDel{height:clamp(36px,4.4vh,62px);min-height:0;padding:0 1.8vh;border-radius:5px;font-size:clamp(12px,1.4vh,19px);color:#e9b0a2;letter-spacing:.1em;
+  background:linear-gradient(180deg,#2a1214,#160a0c) padding-box,linear-gradient(180deg,#b0584a,#5a2018) border-box;border:1px solid transparent;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+body:not(.touch) #slotOv .csBtns .csDel:hover{color:#ffd0c4;background:linear-gradient(180deg,#3a1618,#1e0c0e) padding-box,linear-gradient(180deg,#d8705e,#6a2820) border-box}
+body:not(.touch) #slotOv .csBtns .csDel.arm{background:#8a2a1c;color:#fff}
+body:not(.touch) #slotOv #slotWho{color:#d8c08a;text-shadow:0 1px 3px #000}
+body:not(.touch) #slotOv #slotWho button{background:rgba(12,12,20,.8);border-color:rgba(201,164,92,.45);color:#e9dbb8}
 body:not(.touch) #slotOv #slotWho button:hover{border-color:#ecd49a;color:#fff0cc}
-body:not(.touch) #slotOv .csIntro{color:#cdb98e}
+body:not(.touch) #slotOv .box>.csHint{color:#cdb98e;text-shadow:0 1px 3px #000}
+}
+/* wide PC screens (16:9, 16:10, ultrawide): the hall fills the screen; the three heroes stand on its three painted floor circles
+   (at 11.5%, 34% and 56.5% of the width), the panel hangs on its quiet right wall */
+@media (min-width:1100px) and (min-height:621px) and (min-aspect-ratio:3/2){
+body:not(.touch) #slotOv.dk .box{max-width:none;width:100%;padding:2vh 1vw 1vh;box-sizing:border-box}
+body:not(.touch) #slotOv .csIntro{display:none}
+body:not(.touch) #slotOv.dk #slotL{grid-template-columns:66vw 29vw;column-gap:3vw;margin:1vh 0 0}
+body:not(.touch) #slotOv.dk .csStage{height:calc(84vh + 1px);padding:0;gap:1.5vw}
+body:not(.touch) #slotOv.dk .csSlot{max-width:none}
+body:not(.touch) #slotOv.dk .csSlot:not(.on) .ped{opacity:0!important}
+body:not(.touch) #slotOv.dk .csArw.l{left:.4vw}body:not(.touch) #slotOv.dk .csArw.r{right:.4vw}
+body:not(.touch) #slotOv.dk .csInfo{align-self:center;padding:3vh 2.6vh 2.6vh;margin-right:0}
+body:not(.touch) #slotOv.dk .csInfo h3{font-size:clamp(24px,4vh,58px)}
+body:not(.touch) #slotOv.dk .box>.csHint{display:none}
 }

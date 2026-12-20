@@ -578,7 +578,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 .srvGo{margin-top:2px;padding:11px;border-radius:10px;border:1px solid #ffd77a;text-align:center;font-weight:800;letter-spacing:.2em;color:#2a1804;background:linear-gradient(180deg,#ffe9a8,#e7b54a 55%,#b9802a)}
 .srvChip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #c9a25a77;background:#1a1209cc;color:#ffe0a0;font:inherit;font-size:12px;cursor:pointer;letter-spacing:.04em}
 #srvOv .box{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:28px 16px 20px;text-align:center}
-.srvDesc,.srvMeta{display:none}
+.srvDesc,.srvMeta,.csSub,.csEq,.csArw,.srvDet,.srvSide{display:none}
 .csSlot canvas.qmL{opacity:0!important}
 #intOv{position:fixed;inset:0;z-index:4;background:#000;overflow:hidden}#intOv.in{animation:intIn .55s ease-out}@keyframes intIn{0%{opacity:0;filter:brightness(2.2)}100%{opacity:1;filter:none}}
 #intCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
@@ -851,8 +851,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
-<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=431">')</script>
-<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=427"></script>
+<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
+<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script src="guard/guards.js?v=410"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
@@ -10084,15 +10084,24 @@ const SUN='<svg class="srvSun" viewBox="0 0 64 64" aria-hidden="true"><defs><rad
 async function srvCount(id){try{const r=await fetch(`${RTDB}/online/${id}.json?auth=${encodeURIComponent(await CLOUD.tok())}`,{cache:'no-store'});if(!r.ok)return null;const j=await r.json()||{},t=Date.now();return Object.values(j).filter(v=>typeof v=='number'&&t-v<90000).length}catch(e){return null}}
 function showServers(){$('slotOv').hidden=true;$('start').hidden=true;$('srvOv').hidden=false;dkEmbers();const L=$('srvL'),cur=localStorage.getItem('af-srv-last');L.innerHTML='';
   const W=$('srvWho');W.textContent='';const ws=document.createElement('span');ws.textContent=`접속 계정 ${ACCT}`;W.append(ws);
+  /* b429 PC: a details panel beside the server list (hidden on phones by CSS); it shows the chosen server and has its own enter button */
+  const det=document.createElement('div');det.className='srvDet';const pick=SERVERS.find(x=>x.id==cur)||SERVERS[0];
+  det.innerHTML=`<div class="srvDetArt"></div><h3 class="srvDetNm"></h3><p class="srvDetDesc"></p><dl class="srvDetRows"><dt>상태</dt><dd class="dSt"><b style="--c:#888">확인 중…</b></dd><dt>접속 인원</dt><dd class="dN">-</dd><dt>최대 인원</dt><dd class="dCap"></dd><dt>서버 유형</dt><dd class="dTag"></dd><dt>캐릭터</dt><dd>모든 서버 공용</dd></dl><button type="button" class="go srvDetGo">입장하기</button>`;
+  det.querySelector('.srvDetNm').textContent=`${pick.name} 서버`;det.querySelector('.srvDetDesc').textContent=pick.desc||pick.sub||'';det.querySelector('.dCap').textContent=`${pick.cap}명`;det.querySelector('.dTag').textContent=pick.tag||'일반';
+  det.querySelector('.srvDetGo').onclick=()=>{const c=[...L.querySelectorAll('.srvC')][SERVERS.indexOf(pick)];if(c)c.click()};
   for(const sv of SERVERS){const b=document.createElement('button');b.className='srvC'+(sv.id==cur||SERVERS.length==1?' on':'');
     b.innerHTML=`<div class="srvTop">${SUN}<div><div class="srvNm">${sv.name} 서버</div><div class="srvSub">${sv.sub}</div></div>${sv.tag?`<span class="srvTag">${sv.tag}</span>`:''}</div>
       <p class="srvDesc">${sv.desc||''}</p><div class="srvMeta"><span>서버 유형<b>${sv.tag||'일반'}</b></span><span>최대 인원<b>${sv.cap}명</b></span><span>캐릭터<b>모든 서버 공용</b></span></div><div class="srvBar"><i></i></div><div class="srvSt"><b style="--c:#888">확인 중…</b><span class="srvN"></span></div><div class="srvGo">입장하기</div>`;
     b.onclick=()=>{SND.play?.('click');sessionStorage.setItem('af-srv',sv.id);try{localStorage.setItem('af-srv-last',sv.id)}catch(e){}$('srvOv').hidden=true;showSlots()};L.append(b);
     const paint=n=>{const st=b.querySelector('.srvSt b'),bar=b.querySelector('.srvBar i'),nn=b.querySelector('.srvN');
-      if(n==null){st.textContent='원활';st.style.setProperty('--c','#6fdc7a');bar.style.width='6%';bar.style.background='linear-gradient(90deg,#4fbf5a,#9ff0a0)';nn.textContent='';return}
+      if(n==null){st.textContent='원활';st.style.setProperty('--c','#6fdc7a');bar.style.width='6%';bar.style.background='linear-gradient(90deg,#4fbf5a,#9ff0a0)';nn.textContent='';if(sv===pick){const ds=det.querySelector('.dSt b');ds.textContent='원활';ds.style.setProperty('--c','#6fdc7a')}return}
       const r=n/sv.cap,[lb,c,g]=r>=1?['포화','#ff5a4a','#c2302a,#ff7a62']:r>=.8?['혼잡','#ff9a3a','#d86a1e,#ffb45a']:r>=.4?['보통','#ffd34a','#c9a020,#ffe27a']:['원활','#6fdc7a','#4fbf5a,#9ff0a0'];
-      st.textContent=lb;st.style.setProperty('--c',c);bar.style.width=Math.max(6,Math.min(100,r*100))+'%';bar.style.background=`linear-gradient(90deg,${g})`;nn.textContent=`접속 ${n}명`};
+      st.textContent=lb;st.style.setProperty('--c',c);bar.style.width=Math.max(6,Math.min(100,r*100))+'%';bar.style.background=`linear-gradient(90deg,${g})`;nn.textContent=`접속 ${n}명`;
+      if(sv===pick){const ds=det.querySelector('.dSt b');ds.textContent=lb;ds.style.setProperty('--c',c);det.querySelector('.dN').textContent=`${n}명`}};
     if(CLOUD.on&&CLOUD.S)srvCount(sv.id).then(paint);else paint(null)}
+  /* b432 PC: a short guide under the server list (hidden on phones by CSS) */
+  const side=document.createElement('div');side.className='srvSide';side.innerHTML='<h4>서버 안내</h4><ul><li><b>함께 모험</b><span>같은 서버에 있는 모험가끼리 서로 보이고 함께 사냥할 수 있어요.</span></li><li><b>캐릭터 공용</b><span>캐릭터는 모든 서버에서 함께 써요. 서버를 바꿔도 그대로예요.</span></li><li><b>접속 상태</b><span>원활·보통·혼잡·포화로 서버의 붐빔 정도를 알려 드려요.</span></li></ul>';
+  L.append(side,det);
   setTimeout(()=>L.querySelector('.srvC.on,.srvC')?.focus({preventScroll:true}),60)}
 /* carved-stone colonnade behind the heroes: one painted canvas (weathered blocks, worn voussoirs, fluted columns, a carved frieze),
    the plain stone is painted once per size; only the warm light of the chosen niche is laid over it again on select */
@@ -10242,7 +10251,14 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
     /* a line from the character, changing every few seconds */
     const QL=CSQ[sv.cls]||CSQ.squire,qb=document.createElement('div');qb.className='csQuote';let qi=Math.floor(Math.random()*QL.length);const say=()=>{qb.classList.remove('in');setTimeout(()=>{qb.textContent=QL[qi%QL.length];qi++;qb.classList.add('in')},qb.textContent?350:0)};say();timers.push(setInterval(say,5200));
     const bt=document.createElement('div');bt.className='csBtns';const go=document.createElement('button');go.className='go';go.textContent='게임 시작';go.onclick=()=>enter(k);
-    const d=document.createElement('button');d.className='csDel';bt.append(go,d);info.append(h,dl,qb,bt);
+    const d=document.createElement('button');d.className='csDel';bt.append(go,d);/* b429 PC-only extras (hidden on phones by CSS): a level·class line under the name, and the worn gear */
+    const sub=document.createElement('div');sub.className='csSub';sub.textContent=`Lv ${sv.lv||1} · ${cl}`;
+    const eqr=document.createElement('div');eqr.className='csEq';
+    setTimeout(()=>{try{if(typeof ITM_AT=='undefined'||typeof baseK!='function')return;const E=(sv.inv&&sv.inv.eq)||{};
+      for(const sl of['w','sh','a','h','g','b','n','r1']){const k=E[sl];const n=k?ITM_AT[baseK(k)]:null;const ce=document.createElement('i');ce.className='csEqC'+(n==null?' none':'');
+        if(n!=null){const e=enhK(k);ce.innerHTML=`<svg viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<b>+${e}</b>`:'');const it=IT(k);if(it&&it.n)ce.title=it.n}
+        eqr.append(ce)}if(!eqr.querySelector('.csEqC:not(.none)'))eqr.remove()}catch(er){}},0);
+    info.append(h,sub,dl,qb,eqr,bt);
     /* delete: a 60-second countdown that can be cancelled; the deadline is kept so it survives a reload */
     const DK2=SKEY+':delAt'+k,dla=+(localStorage.getItem(DK2)||0);
     if(dla){go.disabled=true;go.style.opacity=.45;const tick=()=>{const left=Math.ceil((dla-Date.now())/1000);
@@ -10262,6 +10278,12 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
       const pc=pb+ph*.5;fg.style.bottom=pc+'px';if(px)px.style.bottom=(pc-.22*px.offsetHeight)+'px'}try{csStone(stage,cols,sel)}catch(e){console.warn('stone',e)}};
   csLay();requestAnimationFrame(csLay);setTimeout(csLay,300);if(!window.__csLayOn){window.__csLayOn=1;addEventListener('resize',()=>{try{window.__csLay&&window.__csLay()}catch(e){}})}window.__csLay=csLay;
   const first=bx.slots.findIndex(v=>v);select(first>=0?first:0);
+  /* b429 PC: arrows at the stage edges and the arrow keys step through the three slots; Enter starts (hidden on phones by CSS) */
+  {const step=d=>{let k=sel;for(let i=0;i<3;i++){k=(k+d+3)%3;if(cols[k]){SND.play?.('click');select(k);return}}};
+    for(const[d,t]of[[-1,'‹'],[1,'›']]){const b=document.createElement('button');b.type='button';b.className='csArw '+(d<0?'l':'r');b.textContent=t;b.setAttribute('aria-label',d<0?'이전 캐릭터':'다음 캐릭터');b.onclick=e=>{e.stopPropagation();step(d)};stage.append(b)}
+    window.__csKeyStep=step;window.__csKeyGo=()=>{if(sel>=0)enter(sel)};
+    if(!window.__csKeyOn){window.__csKeyOn=1;addEventListener('keydown',e=>{const o=$('slotOv');if(!o||o.hidden||document.body.classList.contains('touch'))return;if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+      if(e.key=='ArrowLeft'){e.preventDefault();window.__csKeyStep(-1)}else if(e.key=='ArrowRight'){e.preventDefault();window.__csKeyStep(1)}})}}
   /* the chosen hero stands in a ring of fire: a glowing rune circle with flames licking up from its rim */
   {cancelAnimationFrame(window.__csFire);const PF=[],DU=[];let lt=0,VB=null;const fr=t=>{if($('slotOv').hidden)return;window.__csFire=requestAnimationFrame(fr);if(t-lt<33)return;const dt=Math.min(.06,(t-lt)/1000);lt=t;
     {const vc=cols[sel]&&bx.slots[sel]?cols[sel].querySelector('.vol'):null;if(vc){const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(vc.clientWidth*dpr),H=Math.round(vc.clientHeight*dpr);

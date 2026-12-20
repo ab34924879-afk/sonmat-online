@@ -5,11 +5,15 @@
   const bars={};let low=null;
   function get(k){let b=bars[k];if(b&&b.el.isConnected)return b;const el=document.querySelector('#dkTop .dbar.'+k);if(!el)return null;
     const tr=document.createElement('b');tr.className='hqTr';el.insertBefore(tr,el.firstChild);return bars[k]={el,tr,v:-1,shown:0,t:0}}
+  function show(b,v,anim){b.shown=v;b.tr.style.transition=anim?'transform .55s cubic-bezier(.3,.6,.4,1)':'none';b.tr.style.transform='scaleX('+v+')'}
   function set(k,f){const b=get(k);if(!b)return;f=Math.max(0,Math.min(1,f||0));if(Math.abs(f-b.v)<1e-4)return;
-    const first=b.v<0;b.v=f;
-    if(first||f>=b.shown){clearTimeout(b.t);b.t=0;b.shown=f;b.tr.style.transition='none';b.tr.style.transform='scaleX('+f+')';return}
-    /* a drop: keep the old length lit, then drain to the new one; more hits while it waits keep the highest mark */
-    clearTimeout(b.t);b.t=setTimeout(()=>{b.t=0;b.shown=b.v;b.tr.style.transition='transform .55s cubic-bezier(.3,.6,.4,1)';b.tr.style.transform='scaleX('+b.v+')'},360)}
+    const prev=b.v;b.v=f;
+    if(prev<0||f>=b.shown){clearTimeout(b.t);b.t=0;show(b,f,false);return}
+    /* only a real loss lights the trail: regeneration (going up) never restarts the wait, so the trail always drains.
+       b405 fix: MP ticking up between casts kept restarting the timer, so the spent part of the MP bar stayed lit */
+    if(f>prev&&b.t)return;
+    if(f<prev){clearTimeout(b.t);b.t=setTimeout(()=>{b.t=0;show(b,b.v,true)},360)}
+    else if(!b.t)show(b,f,true)}
   window.uiHQ=function(hp,mp){set('hp',hp);set('mp',mp);
     const l=hp>0&&hp<.3;if(l!==low){low=l;const b=get('hp');if(b)b.el.classList.toggle('hqLow',l)}};
 })();

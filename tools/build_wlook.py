@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-CH = 'art/characters/'
+CH = os.environ.get('WLOOK_BASE', 'art/characters/')  # base sheets the frames are lined up with (b444: the pre-b438 sheets, then tools/build_slim.py)
+OUT = 'art/characters/'
 ANIMS = {'walk': ('walk8', 8), 'idle': ('idle6', 6), 'hit': ('hit2', 2), 'atk': ('attack8', 8), 'die': ('die5', 5)}
 VARS = {('knight', 'dagger'): 'dagger', ('knight', '2h'): 'w2h', ('mage', '1h'): 's1h', ('elf', 'sword'): 'sword'}
 BG = {'magenta': (255, 0, 255), 'green': (0, 255, 0)}
@@ -100,7 +101,7 @@ def build(src, cls, g, var):
                     z, s = align(o[k], f); shifts.append(max(abs(s[0]), abs(s[1])))
                     sheets[an].alpha_composite(Image.fromarray(z, 'RGBA'), (k * 300, row * 300))
     for a, im in sheets.items():
-        fn = f'{CH}{cls}_{g}_{tag}_{ANIMS[a][0]}.webp'
+        fn = f'{OUT}{cls}_{g}_{tag}_{ANIMS[a][0]}.webp'
         im.save(fn, 'WEBP', quality=84, method=6)
         print(fn, os.path.getsize(fn) // 1024, 'KB')
     print(cls, g, var, 'largest frame move', max(shifts), 'px')

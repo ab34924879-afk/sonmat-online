@@ -1,6 +1,7 @@
 """Build the painted ship and airship views: python3 -I tools/build_vehart.py <rawdir> <outdir>
 rawdir: veh_ship.png and veh_air.png (five views each on flat magenta: bow down, lower-left/right, left/right, -, up)
-and veh_ne.png (the same ship and airship with the bow to the upper-right). The magenta is unmixed out (thin rigging
+and veh_ne.png (the same ship and airship with the bow to the upper-right), veh_air_s.png (the airship bow-down view
+repainted so the helm sits at the stern, out of sight). The magenta is unmixed out (thin rigging
 keeps its own colour), each view is scaled to game px and stored at S px per game px, with its deck anchor
 (the spot that sits on the game's deck point: the ship's mast foot, the airship's gondola centre).
 Writes <outdir>/ship.webp, air.webp and meta.js (window.VEHART_META)."""
@@ -33,11 +34,11 @@ VIEWS = {
     'ship': {'S': ('veh_ship.png', 0, SHIP_K, (86, 319)), 'SW': ('veh_ship.png', 1, SHIP_K, (157, 295)),
              'W': ('veh_ship.png', 2, SHIP_K, (187, 308)), 'N': ('veh_ship.png', 4, SHIP_K, (88, 237)),
              'NE': ('veh_ne.png', 0, SHIP_K * 401 / 688, (317, 458))},
-    'air': {'S': ('veh_air.png', 0, AIR_K, (66, 377)), 'SE': ('veh_air.png', 1, AIR_K, (156, 306)),
+    'air': {'S': ('veh_air_s.png', 0, AIR_K * 468 / 1476, (218, 1189)), 'SE': ('veh_air.png', 1, AIR_K, (156, 306)),
             'E': ('veh_air.png', 2, AIR_K, (223, 245)), 'N': ('veh_air.png', 4, AIR_K, (70, 377)),
             'NE': ('veh_ne.png', 1, AIR_K * 410 / 585, (343, 390))},
 }
-COUNT = {'veh_ship.png': 5, 'veh_air.png': 5, 'veh_ne.png': 2}
+COUNT = {'veh_ship.png': 5, 'veh_air.png': 5, 'veh_ne.png': 2, 'veh_air_s.png': 1}
 
 def main(raw, out):
     sheets = {f: cut(raw, f, n) for f, n in COUNT.items()}

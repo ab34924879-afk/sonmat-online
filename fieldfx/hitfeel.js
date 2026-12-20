@@ -62,7 +62,7 @@ H.hit=function(m,o){bake();const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o
   for(let i=0;i<n;i++){const a=Math.atan2(dy,dx)+(rnd()-.5)*(L.burst?6.28:1.9),v=(L.burst?70:120)+rnd()*(L.burst?110:170);
     pushSp(cx,cy,Math.cos(a)*v,Math.sin(a)*v-(L.g<0?30:25),.16+rnd()*.16,L.spark[i&1],1.1+rnd()*.9,L.g)}
   /* push: small monsters fly a bit more, big ones less; a boss only shudders */
-  const sz=h<34?1.35:h>84?.6:1,A=boss?0:L.kb*sz*(o.crit?1.5:1);KB.set(m,{t0:clk,dx,dy,A,sh:boss?1.6:1.2,dead:false});
+  const sz=h<34?1.35:h>84?.6:1,A=boss?0:L.kb*sz*(o.crit?1.5:1)*(MOB?1.3:1);/* b455: a phone shows the field smaller, so the push travels a little further there */KB.set(m,{t0:clk,dx,dy,A,sh:boss?1.6:1.2,dead:false});
   return o.crit?(boss?.07:.05):0};
 /* the killing blow: slide back along the last push and settle, a dust ring and a few bits at the feet */
 H.die=function(m,iso){bake();const k=KB.get(m),[X,Y]=iso(m.x,m.y),h=cl(16,120,VH(m));let dx=k?k.dx:(m.face<0?1:-1),dy=k?k.dy:0;

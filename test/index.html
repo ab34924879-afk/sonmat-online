@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>손맛 온라인 (테스트 서버)</title>
+<style>html,body{margin:0;background:#111;color:#eee;font:16px sans-serif}#m{padding:40px 20px;text-align:center}</style>
+</head>
+<body>
+<div id="m">테스트 서버 불러오는 중...</div>
+<script>
+/* 손맛 온라인 테스트 서버 (sonmat-test)
+   - 운영 게임 파일(../index.html)을 그대로 불러와서, 연결할 Firebase 프로젝트만 테스트용으로 바꿔 띄웁니다.
+   - 운영 Firebase(sonmat-online)에는 절대 접속하지 않습니다. 바꿔치기에 실패하면 게임을 띄우지 않습니다.
+   - 이 기기에 저장된 운영 게임 기록(localStorage, sessionStorage)과 섞이지 않게, 테스트는 'T:' 이름표를 붙인 칸만 씁니다.
+   - 서비스 워커 등록은 하지 않습니다(운영 게임의 설치 상태를 건드리지 않음). */
+(async()=>{
+  const LIVE_FB="apiKey:'AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',projectId:'sonmat-online'";
+  const TEST_FB="apiKey:'AIzaSyDirhi-JhMbqESpCrmPmZuPj9U9xYN_4lA',projectId:'sonmat-test'";
+  const LIVE_RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const TEST_RTDB='https://sonmat-test-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const m=document.getElementById('m');
+  const fail=t=>{m.textContent='테스트 서버를 열 수 없어요: '+t};
+  let h;
+  try{const r=await fetch('../index.html?test='+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;h=await r.text()}catch(e){return fail('게임 파일을 못 받았어요 ('+e+')')}
+  const swap=(a,b,what)=>{if(h.split(a).length!==2)throw what;h=h.replace(a,()=>b)};
+  try{
+    swap(LIVE_FB,TEST_FB,'로그인 설정');
+    swap(LIVE_RTDB,TEST_RTDB,'실시간 접속 설정');
+    swap('"serviceWorker" in navigator','false','설치 설정');
+    swap('<title>손맛 온라인</title>','<title>손맛 온라인 (테스트 서버)</title>','제목');
+  }catch(w){return fail(w+' 위치를 못 찾았어요')}
+  // 바꿔치기 뒤에도 운영 프로젝트 이름이 접속 주소로 남아 있으면 띄우지 않음 (메일 주소 '@sonmat-online.game'은 계정 이름 형식이라 그대로 둠)
+  if(/projects\/sonmat-online|sonmat-online-default-rtdb|projectId:'sonmat-online'/.test(h))return fail('운영 서버 주소가 남아 있어요');
+  const HEAD=`<base href="../"><script>(()=>{
+    const wrap=(S,P)=>{const k=x=>P+x,own=()=>{const a=[];for(let i=0;i<S.length;i++){const x=S.key(i);if(x&&x.startsWith(P))a.push(x.slice(P.length))}return a};
+      return{getItem:x=>S.getItem(k(x)),setItem:(x,v)=>S.setItem(k(x),v),removeItem:x=>S.removeItem(k(x)),
+        clear:()=>own().forEach(x=>S.removeItem(k(x))),key:i=>own()[i]??null,get length(){return own().length}}};
+    const L=wrap(window.localStorage,'T:'),SS=wrap(window.sessionStorage,'T:');
+    Object.defineProperty(window,'localStorage',{configurable:true,get:()=>L});
+    Object.defineProperty(window,'sessionStorage',{configurable:true,get:()=>SS});
+    window.SONMAT_TEST=true;
+    addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='테스트 서버';
+      b.style.cssText='position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:2147483647;background:#c0392b;color:#fff;font:bold 12px sans-serif;padding:2px 10px;border-radius:0 0 6px 6px;pointer-events:none;opacity:.85';
+      document.body.appendChild(b)});
+  })();<\/script>`;
+  if(!/<head>/.test(h))return fail('화면 시작 위치를 못 찾았어요');
+  h=h.replace('<head>',()=>'<head>'+HEAD);
+  document.open();document.write(h);document.close();
+})();
+</script>
+</body>
+</html>

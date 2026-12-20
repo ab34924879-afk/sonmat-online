@@ -14276,7 +14276,7 @@ function drawObj(o,i,j,X,Y,a){
     if(bd.snow){/* warm window light spilling onto the snow */const fl=.85+.15*Math.sin(time*3+i);lights.push([X-16,Y-34,64,'255,184,104',.34*fl],[X+18,Y-30,64,'255,184,104',.3*fl])}
     const ch=bd.snow&&bd.sch&&s.painted?bd.sch:bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
       for(let k=bd.sm.length-1;k>=0;k--){const q=bd.sm[k];q.t+=frameDt;if(q.t>4.5){bd.sm.splice(k,1);continue}const px=X+ch[0]+q.t*7+Math.sin(q.t*1.4+q.p)*3,py=Y-2*HH+ch[1]-q.t*15,rr=4+q.t*5;
-        ctx.fillStyle=rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
+        ctx.fillStyle=s.painted?rad(ctx,px,py,0,rr,[`rgba(140,142,156,${.7*(1-q.t/4.5)*a})`,'rgba(150,150,162,0)']):rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
   else if(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell')){const p=FIELDART.cells.dwell[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy+7,p.w,p.h)}
   else if(o==11)ctx.drawImage(WELL.c,X-WELL.ax,Y-WELL.ay+6,WELL.w,WELL.h);
   else if(o==12)ctx.drawImage(BARRELS.c,X-BARRELS.ax,Y-BARRELS.ay+8,BARRELS.w,BARRELS.h);

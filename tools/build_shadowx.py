@@ -5,7 +5,7 @@ of it, so a ground shadow drawn at the anchor looked shifted off the feet while 
 For each sheet and row this takes the mean x of the lowest ~24 sheet px of the figure over all frames (both feet, with the calm-walk
 sideways shift of sprite/walkcalm.js that the game applies) and stores its offset
 from the anchor in game px (figure 54 px tall = 194 sheet px). Used only to place the soft ground shadow; the hero is not moved.
-Walk sheets keep one value per frame (the game eases the shadow toward it, so it follows the stride without jumping).
+Walk, attack and hit sheets keep one value per frame (the game eases the shadow toward it, so it follows the stride without jumping).
 Die sheets are left out (the shadow fades there anyway).
 """
 import sys, os, re, json
@@ -52,7 +52,7 @@ def main(src, out):
                 sel = ys >= ys.max() - 24
                 dx = WC[f][r][k][1] if f in WC else 0   # the game shifts calm-walk frames sideways by this much
                 xs.append(xx[sel].mean() + dx)
-            if 'walk' in f and len(xs) == n:   # walk: one value per frame, so the shadow follows both feet through the stride
+            if ('walk' in f or 'attack' in f or 'hit' in f) and len(xs) == n:   # walk/attack/hit: one value per frame, so the shadow follows the feet through the stride and the attack step
                 row.append([round(float((x - (AX[r] + d)) * K), 1) for x in xs])
             else:
                 row.append(round(float((np.mean(xs) - (AX[r] + d)) * K), 1) if xs else 0)

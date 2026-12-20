@@ -101,3 +101,27 @@ body.touch .ov .pnl{background-size:28px auto,28px auto,28px auto,28px auto,auto
 #skL .hint{margin-top:10px;padding:6px 9px;border-radius:6px;font-size:11px;opacity:.85;line-height:1.55;color:#b9ae98;background:#0a090c99;box-shadow:inset 0 0 0 1px #3e2e1a}
 body.touch #skL .it .ic{width:38px;height:38px}body.touch #skL .it .ic svg{width:28px;height:28px}
 @media (max-width:700px){body.touch.dock .dbar span{font-size:9px;letter-spacing:-.2px}}
+
+/* ---------- b405 phone round buttons: painted gilt ring with four rubies around each jewel ---------- */
+body.touch.dock #tCtl button{border:0!important;background:radial-gradient(circle at 50% 50%,#0000 60%,#0007 72%),var(--in)!important;overflow:visible;
+  box-shadow:0 5px 12px #000b,inset 0 3px 5px #ffffff2a,inset 0 -10px 14px #000a!important}
+body.touch.dock #tCtl button::after{content:"";position:absolute;inset:1%;opacity:.92;pointer-events:none;z-index:2;background:url(hq/btn-ring.webp) center/100% 100% no-repeat}
+body.touch.dock #tCtl button>*{position:relative;z-index:3}
+body.touch.dock #tCtl button:active{filter:brightness(1.2)}
+body.touch.dock #tCtl button:active::after{transform:scale(.97)}
+body.touch.dock #tCtl button.empty{opacity:.9!important;background:radial-gradient(circle at 50% 50%,#0000 60%,#0009 72%),var(--in)!important;filter:saturate(.55) brightness(.8)}
+body.touch.dock #tCtl button.drop{filter:brightness(1.35) drop-shadow(0 0 8px #f0c35a)}
+body.touch.dock #tCtl #bTgt.on{box-shadow:0 0 0 3px #ffcf4a,0 0 16px #ffcf4acc,inset 0 -10px 14px #000a!important}
+/* joystick: engraved base ring with smoky glass, gold star knob */
+body.touch #pad{border:0;background:url(hq/stick-base.webp) center/100% 100% no-repeat;box-shadow:none;opacity:.62}
+body.touch #knob{border:0;background:url(hq/stick-knob.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #000a);opacity:.95;transform-origin:center}
+
+/* ---------- inventory / shop / storage cells: the same gilt sockets as the hotbar ---------- */
+.ov .cell{border:1px solid transparent;border-image:url(hq/socket.webp) 30 fill/9px;background:none;box-shadow:inset 0 4px 8px #0008;border-radius:6px}
+.ov .cell.empty{border-style:solid;opacity:.32;filter:saturate(.4)}
+.ov .cell.on{filter:drop-shadow(0 0 5px #f0c35a);background:radial-gradient(circle,#f0c35a33,#0000 70%)}
+.ov .cell.worn{box-shadow:inset 0 0 0 1px #c9a25a88,inset 0 4px 8px #0008}
+
+/* ---------- menu (ESC) buttons: lacquer plaques with a gilt rim ---------- */
+.escB .go.alt{background:linear-gradient(#2a2530,#15121a) padding-box,linear-gradient(#e8c97a,#8a6224 50%,#c9a250) border-box;box-shadow:inset 0 1px 0 #ffe6a022,inset 0 -6px 10px #0008,0 2px 4px #0009}
+.escB .go{font-family:'SonmatUI','Gowun Batang',serif;letter-spacing:.06em}

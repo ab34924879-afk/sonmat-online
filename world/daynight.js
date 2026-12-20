@@ -35,9 +35,11 @@ function update(){const s=sec(),c=calc(s);ST.s=s;ST.k=c.k;ST.dusk=c.dusk;ST.dawn
 function left(){const s=ST.s;return ST.night?CYC-s:DAY-s}
 
 /* ---------- light map ---------- */
-let LM=null,LG=null,HOLE=null,FF=null;
-function hole(){if(HOLE)return HOLE;HOLE=document.createElement('canvas');HOLE.width=HOLE.height=64;const g=HOLE.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
-  r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.3,'rgba(0,0,0,.88)');r.addColorStop(.62,'rgba(0,0,0,.42)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return HOLE}
+let LM=null,LG=null,FF=null;
+/* the same soft spot in white, for the multiplied night map (white = no darkening) */
+const HOLEW={};
+function holeW(c){c=c||'255,255,255';if(HOLEW[c])return HOLEW[c];const cv=HOLEW[c]=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,`rgba(${c},1)`);r.addColorStop(.3,`rgba(${c},.88)`);r.addColorStop(.62,`rgba(${c},.42)`);r.addColorStop(1,`rgba(${c},0)`);g.fillStyle=r;g.fillRect(0,0,64,64);return cv}
 function ffSpr(){if(FF)return FF;FF=document.createElement('canvas');FF.width=FF.height=32;const g=FF.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);
   r.addColorStop(0,'rgba(250,255,200,1)');r.addColorStop(.12,'rgba(225,255,140,.9)');r.addColorStop(.4,'rgba(170,240,90,.28)');r.addColorStop(1,'rgba(150,230,80,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return FF}
 /* fireflies: fixed spots on a world-anchored grid, so they stay put on the ground while the camera moves */
@@ -56,23 +58,26 @@ function draw(ctx,o){update();
       if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,200,150,${.4*ST.dawn})`,`rgba(150,140,210,${.3*ST.dawn})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
     ctx.globalAlpha=pa}
   if(k<.005)return 0;
-  /* moonlight drains colour before it darkens (desktop: one blend fill) */
-  if(!lo){ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${.32*k})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
-  /* how dark: the field stays readable (monsters must still show), deeper at midnight */
-  const A=k*(.5+.08*ST.mid);
+  /* moonlight drains a little colour before it darkens (desktop: one blend fill) */
+  if(!lo){ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${.22*k})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
+  /* b406 clear night: the light map now MULTIPLIES the world by a moonlit blue instead of laying a translucent navy sheet over it.
+     A sheet lifts the shadows and halves the contrast (the scene looked foggy and washed out); multiplying keeps blacks black and
+     every outline, face and armour edge as crisp as by day, only darker and bluer. Lights are white holes in the map (no darkening). */
+  const mf=k*(1+.12*ST.mid),T0=[146,160,214],c=i=>Math.round(255-(255-T0[i])*mf);
   const S=o.MOBILE?5:4,lw=Math.ceil(W/S)+1,lh=Math.ceil(H/S)+1;
   if(!LM){LM=document.createElement('canvas');LG=LM.getContext('2d')}
   if(LM.width!=lw||LM.height!=lh){LM.width=lw;LM.height=lh}
-  const g=LG;g.globalCompositeOperation='copy';g.globalAlpha=1;g.fillStyle=`rgba(7,14,42,${A})`;g.fillRect(0,0,lw,lh);
-  g.globalCompositeOperation='destination-out';const hs=hole();
+  const g=LG;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=`rgb(${c(0)},${c(1)},${c(2)})`;g.fillRect(0,0,lw,lh);
+  const hs=holeW();
   /* the hero's own glow: a wide soft ring of sight, so nearby monsters are always visible */
-  {const r=Math.min(W,H)*.46/S;g.globalAlpha=.5;g.drawImage(hs,o.px/S-r,o.py/S-r*.8,r*2,r*1.6);const r2=r*.42;g.globalAlpha=.35;g.drawImage(hs,o.px/S-r2,o.py/S-r2*.9-30/S,r2*2,r2*1.8)}
+  /* (b406: the ring is pale moonlight, not white, so the hero still stands in the night's blue) */
+  {const hm=holeW('214,224,255'),r=Math.min(W,H)*.46/S;g.globalAlpha=.55;g.drawImage(hm,o.px/S-r,o.py/S-r*.8,r*2,r*1.6);const r2=r*.42;g.globalAlpha=.3;g.drawImage(hm,o.px/S-r2,o.py/S-r2*.9-30/S,r2*2,r2*1.8)}
   let n=0;const cap=o.MOBILE?40:90;
   for(const L of o.lights){const x=L[0],y=L[1],rr=L[2]*1.15,al=L[4];if(x+rr<0||x-rr>W||y+rr<0||y-rr>H)continue;if(++n>cap)break;
     g.globalAlpha=Math.min(.95,al*1.9);const r=rr/S;/* lights hang above the ground: the pool they throw sits a little below the flame */g.drawImage(hs,x/S-r,(y+rr*.22)/S-r*.8,r*2,r*1.6)}
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.globalAlpha=1;
   const sm=ctx.imageSmoothingEnabled,sq=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=lo?'low':'medium';
-  ctx.drawImage(LM,0,0,lw,lh,0,0,lw*S,lh*S);ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq;
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(LM,0,0,lw,lh,0,0,lw*S,lh*S);ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=sm;ctx.imageSmoothingQuality=sq;
   /* fireflies over grass and meadows */
   const rg=o.region;if(k>.3&&(rg=='field'||rg=='orc'||rg=='ruin')){const sp=ffSpr(),nF=o.MOBILE?12:o.LQ>=2?10:22,t=o.time,cw=W+240,ch=H+240,fa=(k-.3)/.7;
     ctx.globalCompositeOperation='lighter';

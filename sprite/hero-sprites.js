@@ -15,8 +15,12 @@ let Q;try{Q=new URLSearchParams(location.search)}catch(e){Q=new URLSearchParams(
 let mode=Q.get('sprite')||'';try{if(!mode)mode=localStorage.getItem('af-sprite')||''}catch(e){}
 if(!mode)mode='claude';
 if(mode!=='knight'&&mode!=='knight-any'&&mode!=='claude'){window.KSPR=null;return}
+/* b408 calm walk (?walkcalm=0 = the old b393 walk): fewer, steadier steps. The sheets were drawn frame by frame, so the figure's height and head line
+   wobble from frame to frame (up to 6% of its height, with a jump back on the loop). When a walk sheet is cut into strips, each frame is redrawn with a
+   small height scale about the feet and a sideways shift (sprite/walkcalm.js) so the body rises and sways on one smooth, gentle curve, feet still on their mark. Cadence 1.8 (was 2.5): about 2.9 steps a second at walking pace instead of 4 */
+const CALM=Q.get('walkcalm')!=='0';
 const WQ=Q.get('walk')||'',C8=WQ==='c8'||mode==='claude',
-  RATE=(()=>{const v=+Q.get('wrate');return v>0&&v<=4?v:(C8?2.5:1)})(),/* &wrate=: walk cycles per 3D walk cycle */
+  RATE=(()=>{const v=+Q.get('wrate');return v>0&&v<=4?v:(C8?(CALM?1.8:2.5):1)})(),/* &wrate=: walk cycles per 3D walk cycle */
   AX=[114,113,113,110,107,102,110,117],
   HQ=(()=>{const v=+Q.get('spriteh');return v>20&&v<200?v:54})();/* on-screen figure height (game px) */
 /* &kforce=atk|hit|die: test harness only, shows that animation in place of the current one so it can be checked at game scale */
@@ -36,13 +40,19 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
   im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
     const q=Math.min(1,HQ*Math.min(dpr,2)*1.3/S.B),cw=Math.round(S.C*q);S.q=cw/S.C;S.strips=[];
     for(let r=0;r<8;r++){const c=document.createElement('canvas');c.width=cw*S.n;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality='high';
-      g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);S.strips.push({c,w:cw,h:cw,ox:0,oy:0})}S.ready=true};
+      /* b408: per-frame fixes measured ahead of time (sprite/walkcalm.js, tools/build_walkcalm.py), so nothing is measured on the phone */
+      const A=S.calm&&window.WALKCALM&&WALKCALM[S.src]&&WALKCALM[S.src][r];
+      if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
+          g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
+      else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
+      S.strips.push({c,w:cw,h:cw,ox:0,oy:0})}S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
   im.src='art/characters/'+S.src+'?v=4'}
 const SETS={};
-const K={on:true,mode,H:HQ,n:0,sets:SETS};
+/* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
+const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};
 function sheets(look){if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;
-  const key=look.cls+'_'+look.g;if(!(key in SETS)){const s=setFor(look.cls,look.g);SETS[key]=s;if(s)for(const a in s)load(s[a])}return SETS[key]}
+  const key=look.cls+'_'+look.g;if(!(key in SETS)){const s=setFor(look.cls,look.g);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;SETS[key]=s;if(s)for(const a in s)load(s[a])}return SETS[key]}
 /* true once every sheet of this look is drawn and ready, so the caller can skip baking 3D frames for it */
 K.has=function(look){const SH=look&&sheets(look);if(!SH)return false;for(const a in SH)if(!SH[a].ready)return false;return true};
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});

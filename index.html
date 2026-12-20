@@ -812,14 +812,14 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
-<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=403">')</script>
-<script src="ui/hq.js?v=403"></script>
+<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=407">')</script>
+<script src="ui/hq.js?v=407"></script>
 <script src="guard/guards.js"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=384"></script>
 <script src="world/stairs.js?v=381"></script>
-<script src="world/daynight.js?v=339"></script>
+<script src="world/daynight.js?v=406"></script>
 <script src="chat/filter.js"></script>
 <script src="tutorial/tutorial.js?v=387"></script>
 </head>
@@ -1011,9 +1011,9 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=405"></script>
+<script src="fieldfx/fieldfx.js?v=409"></script>
 <script src="art/field/meta.js?v=4"></script><script src="fieldart/fieldart.js?v=3"></script>
-<script src="sprite/hero-sprites.js?v=1"></script>
+<script src="sprite/walkcalm.js?v=408"></script><script src="sprite/hero-sprites.js?v=408"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -12319,7 +12319,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     KN.step(dt);if(DASH.busy()||KN.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
-        const st0=Math.floor(P.walk*11/Math.PI);P.walk+=dt*moved/WALK_REF;if(P.moving&&Math.floor(P.walk*11/Math.PI)!=st0)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(P.moving&&Math.floor(P.walk*11/Math.PI)!=st0)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
+        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
@@ -14314,7 +14314,9 @@ function drawPlayer(px,py,o){
     /* bake every direction of the player's own moves up front, so turning or shooting never shows a half-ready (different size) figure */
     const sprOn=window.KSPR&&KSPR.has(look);
     if(!sprOn){const wk=wKind(),pk=JSON.stringify([look.g,look.cls,look.eq]);if(H3.__pw!==pk){H3.__pw=pk;H3.prewarm(look,wk=='bow'?['idle','shot','walk']:wk=='staff'?['idle','sA','sB','sC','sE','walk','shot','cB','cC','cD']:['idle','sA','sB','sC','sE','walk'],true)}}
-    const d=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,mk=P.mvK||0;let an='idle',k=Math.floor(time*4);
+    const mk=P.mvK||0;let an='idle',k=Math.floor(time*4);
+    /* b408: the facing row changes only once the heading is 8 degrees past the middle line between two rows, so a wavering stick or a path along a diagonal doesn't flip the figure back and forth */
+    const fa=Math.atan2(P.fy,P.fx)/(Math.PI/4);let d=(Math.round(fa)+8)%8;if(window.KSPR&&KSPR.calm&&P.hd!=null&&d!==P.hd){let df=fa-P.hd;df=((df%8)+12)%8-4;if(Math.abs(df)<.5+8/45)d=P.hd}P.hd=d;
     if(P.chopT>0){an='sD';k=Math.min(7,Math.floor((1-P.chopT/.46)*8))}
     else if(P.swingT>0){an=['sA','sB','sC','sE'][P.cs||0];k=H3.mk(actU('sw',P.swingT))}
     else if(P.shotT>0){an=P.cv&&wKind()=='staff'?P.cv:'shot';k=Math.min(7,Math.floor(actU('sh',P.shotT)*8))}
@@ -14323,7 +14325,7 @@ function drawPlayer(px,py,o){
     if(!sprOn&&(an[0]=='s'||an[0]=='c'||an=='shot')&&!H3.has(look,(d+HDIR)%8,an)){H3.rush(look,(d+HDIR)%8,an);H3.pump(MOBILE?6:9,true)}
     /* b383 test: ?sprite=knight draws the male knight's walk from the sprite sheet (sprite/hero-sprites.js); null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,P.walk,k,P),f=ks?ks.f:H3.frame(look,(d+HDIR)%8,an,k);
-    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const hop=an=='walk'?Math.abs(Math.sin(P.walk*9))*mk:0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate(P.lean||0);
+    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const cw=ks&&KSPR.calm,hop=an=='walk'?Math.abs(Math.sin(P.walk*(cw?KSPR.stepK:9)))*mk*(cw?.5:1):0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate((P.lean||0)*(cw?.5:1));
       DASH.ghosts(f,sc2,fx0,fy0);KN.back();BOOSTFX.back();lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
       ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();BOOSTFX.front();ctx.restore();return}}
@@ -14858,10 +14860,10 @@ function draw(){
   /* b333 낮과 밤: the night falls over the world here, under spells, labels and the light pass */
   if(window.DAYNIGHT){try{NK=DAYNIGHT.draw(ctx,{W,H,camX,camY,lights,px:PX,py:PY-24,LQ,MOBILE,dlay:DLAY,region:regionOf(P.x,P.y),time})}catch(e){NK=0}dnTick()}
   /* zone mood: each hunting ground gets its own light (warm dust in the orc field, golden haze in the desert, cold mist in the giant tomb) */
-  {const rg=regionOf(P.x,P.y),tg=rg=='orc'?[255,150,70,.2]:rg=='desert'?[255,206,110,.24]:rg=='giant'?[80,170,210,.26]:rg=='volcano'?[255,80,30,.3]:rg=='sea'?[90,160,220,.14]:rg=='golem'?[255,140,70,.22]:rg=='ruin'?[170,160,200,.12]:rg=='ice'?[150,200,255,.22]:[0,0,0,0];tg[3]*=1-.75*NK;/* b333 the zone's daylight colour fades out at night */
+  {const rg=regionOf(P.x,P.y),tg=rg=='orc'?[255,150,70,.2]:rg=='desert'?[255,206,110,.24]:rg=='giant'?[80,170,210,.26]:rg=='volcano'?[255,80,30,.3]:rg=='sea'?[90,160,220,.14]:rg=='golem'?[255,140,70,.22]:rg=='ruin'?[170,160,200,.12]:rg=='ice'?[150,200,255,.22]:[0,0,0,0];tg[3]*=1-.9*NK;/* b333 the zone's daylight colour fades out at night (b406: almost all of it, a warm wash over the night read as haze) */
    ZG=ZG||[0,0,0,0];const kk=Math.min(1,frameDt*1.2);for(let q=0;q<4;q++)ZG[q]+=(tg[q]-ZG[q])*kk;
    const HF=LQ==0&&!MOBILE;if(ZG[3]>.01){if(HF)ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(${ZG[0]|0},${ZG[1]|0},${ZG[2]|0},${HF?ZG[3]*2:ZG[3]*(LQ==0?.4:.3)})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
-   if(LQ==0&&(rg=='giant'||rg=='desert'||rg=='volcano')){const cc=rg=='giant'?'190,225,240':rg=='volcano'?'96,58,46':'255,235,190',fa=(rg=='giant'?.16:rg=='volcano'?.18:.09)*(1-.6*NK);for(let k=0;k<6;k++){const fx=((k*233+time*(10+k*4))%(W+500))-250,fy=H*(.15+.15*k)+Math.sin(time*.4+k)*24,rr=160+k*26;if(HF){ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(${cc},${fa})`,`rgba(${cc},0)`]);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}else{const pa=ctx.globalAlpha;ctx.globalAlpha=fa;ctx.drawImage(lightSpr(cc),fx-rr,fy-rr,rr*2,rr*2);ctx.globalAlpha=pa}}}}
+   if(LQ==0&&(rg=='giant'||rg=='desert'||rg=='volcano')){const cc=rg=='giant'?'190,225,240':rg=='volcano'?'96,58,46':'255,235,190',fa=(rg=='giant'?.16:rg=='volcano'?.18:.09)*(1-.85*NK);/* b406 drifting dust and mist thin out at night instead of hanging as a pale veil */for(let k=0;k<6;k++){const fx=((k*233+time*(10+k*4))%(W+500))-250,fy=H*(.15+.15*k)+Math.sin(time*.4+k)*24,rr=160+k*26;if(HF){ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(${cc},${fa})`,`rgba(${cc},0)`]);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}else{const pa=ctx.globalAlpha;ctx.globalAlpha=fa;ctx.drawImage(lightSpr(cc),fx-rr,fy-rr,rr*2,rr*2);ctx.globalAlpha=pa}}}}
   /* b382 화염의 섬: rising embers, falling ash, a heat glow from below and smoke-dark sky at the top (world/firenest.js) */
   if(window.FIRENEST&&!DLAY&&regionOf(P.x,P.y)=='volcano')try{FIRENEST.atmo(ctx,{W,H,time,dt:frameDt,LQ,MOBILE,NK,camX,camY})}catch(e){}
   /* sun shafts over the fields: turned off on request */
@@ -14883,8 +14885,8 @@ function draw(){
   if(flashT>0){flashT-=frameDt;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(120,170,255,${Math.max(0,flashT)*1.1})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
   // colour grade: warm light from the top, cool shade below
   if(LQ==0&&!MOBILE){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,206,150,${.38*(1-.75*NK)})`,'rgba(255,255,255,0)',`rgba(30,50,100,${.3+.1*NK})`]);ctx.fillRect(0,0,W,H)}
-  else{/* phones: the same warm-top / cool-bottom grade as a plain translucent wash (soft-light blending over the whole screen is costly) */ctx.globalCompositeOperation='source-over';if(!GRADE||GRADE.h!=H||GRADE.q!=LQ){GRADE={h:H,q:LQ,g:lin(ctx,0,0,0,H,LQ==0?['rgba(255,196,120,.11)','rgba(255,255,255,0)','rgba(30,50,110,.11)']:['rgba(255,200,130,.07)','rgba(255,255,255,0)','rgba(30,50,100,.08)'])}}ctx.fillStyle=GRADE.g;ctx.fillRect(0,0,W,H)}
-  /* b273 brighter screen: a light lift of the shadows (one fill), on top of the softer vignette and cool grade */ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,246,230,.08)';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
+  else{/* phones: the same warm-top / cool-bottom grade as a plain translucent wash (soft-light blending over the whole screen is costly) */ctx.globalCompositeOperation='source-over';if(!GRADE||GRADE.h!=H||GRADE.q!=LQ){GRADE={h:H,q:LQ,g:lin(ctx,0,0,0,H,LQ==0?['rgba(255,196,120,.11)','rgba(255,255,255,0)','rgba(30,50,110,.11)']:['rgba(255,200,130,.07)','rgba(255,255,255,0)','rgba(30,50,100,.08)'])}}ctx.fillStyle=GRADE.g;if(NK<.98){ctx.globalAlpha=1-NK;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
+  /* b273 brighter screen: a light lift of the shadows (one fill), on top of the softer vignette and cool grade *//* b406: by day only; at night the lift greyed every shadow and made the dark look foggy */if(NK<.98){ctx.globalCompositeOperation='screen';ctx.fillStyle=`rgba(255,246,230,${.08*(1-NK)})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
   /* slanted sunlight: a few soft beams from the upper left, baked once into one sprite, drifting slowly with the camera (outdoors, by day) */
   if(!DLAY&&LQ<2&&darkK<.6){if(!SHAFT){SHAFT=document.createElement('canvas');SHAFT.width=SHAFT.height=512;const g=SHAFT.getContext('2d');g.translate(256,256);g.rotate(-.62);
       for(const[x,w,a]of[[-170,46,.5],[-95,22,.35],[-20,70,.55],[70,30,.32],[150,54,.45],[215,18,.28]]){const q=g.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,'rgba(255,232,170,0)');q.addColorStop(.5,`rgba(255,232,170,${a})`);q.addColorStop(1,'rgba(255,232,170,0)');g.fillStyle=q;g.fillRect(x-w,-420,w*2,840)}
@@ -14896,7 +14898,7 @@ function draw(){
   if(LQ==0&&!MOBILE)for(const[x,y,rr,c,al]of lights){ctx.fillStyle=rad(ctx,x,y,0,rr,[`rgba(${c},${al})`,`rgba(${c},${al*.35})`,`rgba(${c},0)`]);ctx.fillRect(x-rr,y-rr,rr*2,rr*2)}
   else{/* phones: lights from a cached soft sprite per colour, at most 12 per frame */const pa=ctx.globalAlpha;let n=0;const lc=(LQ==0?20:12)+(NK>.3?10:0);for(const[x,y,rr,c,al]of lights){if(++n>lc)break;if(x+rr<0||x-rr>W||y+rr<0||y-rr>H)continue;ctx.globalAlpha=Math.min(1,al);ctx.drawImage(lightSpr(c),x-rr,y-rr,rr*2,rr*2)}ctx.globalAlpha=pa}
   for(const p of parts){const[X,Y]=iso(p.x,p.y);ctx.globalAlpha=1-p.t/p.life;if(p.ln){if(p.z<0)continue;ctx.strokeStyle=p.col;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(X,Y-p.z-11);ctx.lineTo(X,Y-p.z);ctx.stroke();continue}ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(X,Y-p.z,2.2,0,6.283);ctx.fill()}
-  for(const m of motes){const x=((m.x*W+Math.sin(time*.3+m.p)*40-camX*.15*m.s)%W+W)%W,y=((m.y*H-time*8*m.s-camY*.15*m.s)%H+H)%H,a=.25+.25*Math.sin(time*2+m.p);ctx.globalAlpha=a*.9;ctx.drawImage(lightSpr('255,240,180'),x-4*m.s,y-4*m.s,8*m.s,8*m.s)}
+  for(const m of motes){const x=((m.x*W+Math.sin(time*.3+m.p)*40-camX*.15*m.s)%W+W)%W,y=((m.y*H-time*8*m.s-camY*.15*m.s)%H+H)%H,a=(.25+.25*Math.sin(time*2+m.p))*(1-.6*NK);ctx.globalAlpha=a*.9;ctx.drawImage(lightSpr('255,240,180'),x-4*m.s,y-4*m.s,8*m.s,8*m.s)}
   {const onIce=!DLAY&&ISL[id(Math.max(0,Math.min(N-1,P.x|0)),Math.max(0,Math.min(N-1,P.y|0)))]==2;snowK+=((onIce?1:0)-snowK)*Math.min(1,frameDt*.8);
     if(snowK>.02){ctx.globalCompositeOperation='source-over';const n=MOBILE||LQ>1?46:90,wind=Math.sin(time*.13)*18+10,spr=lightSpr('255,255,255');
       for(let k=0;k<n;k++){const f=SNF[k],sp=22+f.s*26,x=((f.x*W+time*wind*f.s+Math.sin(time*.9+f.p)*12*f.s-camX*.25*f.s)%W+W)%W,y=((f.y*H+time*sp-camY*.25*f.s)%H+H)%H,r=1.6*f.s+.6;

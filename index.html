@@ -8667,9 +8667,9 @@ function gmMsg(t,bad){const e=$('gmMsg');e.textContent=t;e.style.color=bad?'#ff8
 function gmPerm(e){return e.http==403||e.st=='PERMISSION_DENIED'?'서버 권한이 없어요. Firebase 콘솔에 GM 보안 규칙을 먼저 적용해 주세요.':'오류: '+e.message}
 function openGM(){if(!isGM()){toast('GM 계정에서만 쓸 수 있어요');return}let o=$('gmOv');
   if(!o){o=document.createElement('div');o.id='gmOv';o.innerHTML=`<div class="gmP"><div class="gmH"><b>GM 도구</b><span>계정 데이터 수정 · 서버에 바로 저장돼요</span><button id="gmX">닫기</button></div>
-    <div class="gmRow"><input id="gmId" placeholder="아이디 또는 캐릭터 이름" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="gmFind">찾기</button></div>
+    <div class="gmRow"><input id="gmId" placeholder="아이디 또는 캐릭터 이름" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="gmFind">찾기</button><button id="gmFlags" class="alt">의심 기록</button></div>
     <p id="gmMsg"></p><div id="gmBody"></div></div>`;document.body.append(o);
-    $('gmX').onclick=()=>{o.hidden=true};$('gmFind').onclick=gmFind;$('gmId').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')gmFind()};
+    $('gmX').onclick=()=>{o.hidden=true};$('gmFind').onclick=gmFind;$('gmFlags').onclick=gmFlags;$('gmId').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')gmFind()};
     o.addEventListener('keydown',e=>e.stopPropagation());o.addEventListener('click',gmClick)}
   o.hidden=false;$('gmId').focus({preventScroll:true})}
 function gmLoad(d,k){const raw=d.fields&&d.fields.data&&d.fields.data.stringValue;GM.doc={name:d.name,ut:d.updateTime};GM.id=d.fields&&d.fields.id&&d.fields.id.stringValue||'';GM.box=readBox(raw||'null');
@@ -8686,6 +8686,21 @@ async function gmFind(){const q=$('gmId').value.trim(),id=q.toLowerCase();if(!q)
     if(hits.length==1){gmLoad(hits[0].d,hits[0].k);return}
     GM.hits=hits;gmMsg(`'${q}' 이름의 캐릭터가 ${hits.length}명 있어요. 골라 주세요.`);
     $('gmBody').innerHTML='<div class="gmList">'+hits.map((h,i)=>`<div><span>${gmEsc(h.s.nm)} · Lv ${h.s.lv} <i>아이디 ${gmEsc(h.d.fields&&h.d.fields.id&&h.d.fields.id.stringValue||'?')} · ${h.k+1}번 슬롯</i></span><button data-ghit="${i}">열기</button></div>`).join('')+'</div>'}
+  catch(e){gmMsg(gmPerm(e),1)}}
+/* b387 server check: the save checker (functions/) leaves a note in 'flags' when a save jumps in level or gold faster than play allows.
+   GM reads them here; a save the checker rolled back can be put back after a look (open it, then save) */
+const GM_WHY={'lv-fast':'레벨이 너무 빨리 오름','gold-fast':'금화가 너무 빨리 늘어남','lv-cap':'최고 레벨 초과','gold-cap':'금화가 너무 많음','gold-bad':'금화 값 이상','lv-bad':'레벨 값 이상','enh-cap':'강화 수치 이상','count-cap':'물약·주문서 개수 이상','new-high':'높은 레벨 캐릭터가 새로 생김 (저장 코드일 수 있음)',broken:'저장 형식이 깨짐'};
+function gmVal(v){if(!v||typeof v!='object')return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return+v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;
+  if(v.arrayValue)return(v.arrayValue.values||[]).map(gmVal);if(v.mapValue){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=gmVal(f[k]);return o}return null}
+async function gmFlags(){gmMsg('의심 기록 불러오는 중...');$('gmBody').innerHTML='';GM.doc=null;GM.box=null;
+  try{const j=await gmApi('documents:runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'flags'}],orderBy:[{field:{fieldPath:'t'},direction:'DESCENDING'}],limit:50}})});
+    GM.flags=(j||[]).filter(x=>x.document).map(x=>gmVal({mapValue:{fields:x.document.fields}}));
+    if(!GM.flags.length){gmMsg('의심 기록이 없어요');return}
+    gmMsg(`최근 의심 기록 ${GM.flags.length}개 · 정상 플레이로는 나올 수 없는 증가만 표시돼요`);
+    const sm=x=>x?`${gmEsc(x.nm||'?')} Lv ${+x.lv||'?'} · 금화 ${fmtN(+x.gold||0)}`:'없음';
+    $('gmBody').innerHTML='<div class="gmList">'+GM.flags.map((f,i)=>`<div><span>${gmEsc(f.id)} · ${new Date(f.t).toLocaleString('ko-KR')}${f.reverted?' · <b>되돌림</b>':''}`+
+      (f.hits||[]).map(h=>`<i>${h.slot>=0?h.slot+1+'번 슬롯: ':''}${(h.reasons||[]).map(r=>GM_WHY[r]||gmEsc(r)).join(', ')} · ${sm(h.before)} → ${sm(h.after)}</i>`).join('')+
+      `</span><button data-gfl="${i}">열기</button>${f.raw?`<button data-gfl="${i}" data-rest="1" class="alt">복구</button>`:''}</div>`).join('')+'</div>'}
   catch(e){gmMsg(gmPerm(e),1)}}
 const gmNm=k=>IT(k)?nameK(k):String(k);const gmItem=k=>{const it=IT(k);return it?gmEsc(nameK(k)):gmEsc(k)+' (알 수 없음)'};
 function gmRender(){const b=$('gmBody'),bx=GM.box,s=bx.slots[GM.slot];
@@ -8704,7 +8719,9 @@ function gmRender(){const b=$('gmBody'),bx=GM.box,s=bx.slots[GM.slot];
   h+=`<div class="gmSave"><button data-gact="save">서버에 저장</button><button data-gact="reload" class="alt">다시 불러오기</button></div><p class="gmNote">저장하면 그 플레이어가 접속 중이어도 몇 초 안에 수정된 기록으로 바뀌어요.</p>`;
   b.innerHTML=h;$('gmRaw').value=JSON.stringify(s,null,1)}
 function gmPull(){const s=GM.box.slots[GM.slot];if(!s)return;for(const e of $('gmBody').querySelectorAll('[data-gf]'))s[e.dataset.gf]=Math.max(0,Math.floor(+e.value||0));s.lv=Math.max(1,Math.min(s.lv,99))}
-async function gmClick(e){const t=e.target.closest('button');if(t&&t.dataset.ghit!=null&&GM.hits){const h=GM.hits[+t.dataset.ghit];GM.hits=null;gmLoad(h.d,h.k);return}if(!t||!GM.box)return;const d=t.dataset,s=GM.box.slots[GM.slot];
+async function gmClick(e){const t=e.target.closest('button');if(t&&t.dataset.ghit!=null&&GM.hits){const h=GM.hits[+t.dataset.ghit];GM.hits=null;gmLoad(h.d,h.k);return}
+  if(t&&t.dataset.gfl!=null&&GM.flags){const f=GM.flags[+t.dataset.gfl];if(!f)return;$('gmId').value=f.id;await gmFind();
+    if(t.dataset.rest&&f.raw&&GM.doc&&GM.id==f.id){GM.box=readBox(f.raw);GM.slot=Math.max(0,f.hits&&f.hits[0]?f.hits[0].slot:0);gmRender();gmMsg('서버 검사가 되돌리기 전 기록을 불러왔어요. 확인한 뒤 서버에 저장을 눌러야 복구돼요')}return}if(!t||!GM.box)return;const d=t.dataset,s=GM.box.slots[GM.slot];
   if(d.gslot!=null){gmPull();GM.slot=+d.gslot;gmRender();return}
   if(!s&&!d.gact)return;
   if(d.gact=='reload'){gmFind();return}
@@ -8717,7 +8734,7 @@ async function gmClick(e){const t=e.target.closest('button');if(t&&t.dataset.ghi
   else if(d.gact=='raw'){try{const o=JSON.parse($('gmRaw').value);if(!o||typeof o!='object'||!(o.lv>=1))throw 0;GM.box.slots[GM.slot]=o;gmMsg('JSON 적용 · 저장을 눌러야 반영돼요')}catch(er){gmMsg('JSON 형식이 맞지 않아요 (lv가 꼭 있어야 해요)',1);return}}
   else if(d.gact=='save'){t.disabled=true;gmMsg('저장 중...');
     try{const bx=GM.box,raw=JSON.stringify(Object.assign({},bx.slots[0]||{},{v:2,slots:bx.slots}));
-      const j=await gmApi('documents/'+GM.doc.name.split('/documents/')[1]+'?currentDocument.updateTime='+encodeURIComponent(GM.doc.ut),{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:GM.id},t:{integerValue:String(Date.now())}}})});
+      const j=await gmApi('documents/'+GM.doc.name.split('/documents/')[1]+'?currentDocument.updateTime='+encodeURIComponent(GM.doc.ut),{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:GM.id},t:{integerValue:String(Date.now())},gm:{booleanValue:true}}})});
       GM.doc.ut=j.updateTime;gmMsg(`저장 완료 · ${new Date().toLocaleTimeString('ko-KR')}`)}
     catch(er){gmMsg(/FAILED_PRECONDITION/.test(er.st+er.message)?'그 사이 플레이어가 게임을 저장했어요. 다시 불러온 뒤 수정해 주세요.':gmPerm(er),1)}
     t.disabled=false;return}

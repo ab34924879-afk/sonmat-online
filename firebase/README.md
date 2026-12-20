@@ -46,3 +46,28 @@ Realtime Database → 규칙 탭에 `database.rules.json` 내용 붙여넣기 �
 배포 전에 지금 규칙을 복사해 두면 문제가 생겼을 때 바로 되돌릴 수 있습니다.
 
 CLI: `npx firebase deploy --only firestore:rules,database --project sonmat-online`
+
+## 서버 검사 (functions/, 레벨·금화 조작 잡기)
+
+`saves/{uid}`가 바뀔 때마다 Cloud Function `checkSave`가 직전 기록과 비교합니다.
+
+- 걸리는 것: 같은 캐릭터가 저장 사이 시간에 비해 레벨이 너무 빨리 오름(1분에 1레벨분 + 3레벨 여유, Lv10까지는 안 봄),
+  금화가 너무 빨리 늘어남(1분에 3만 + 10만 여유), 최고 레벨(50) 초과, 금화 20억 초과·음수, 강화 15 초과, 물약 10만 개 초과, 깨진 저장.
+  기준은 정상 플레이 최고 속도보다 훨씬 넉넉하게 잡았습니다. 값은 `functions/check.js`의 `LIMIT`.
+- GM 도구로 고친 기록(`gm: true`, GM 계정만 쓸 수 있음)은 검사하지 않습니다.
+- 결과는 `flags` 컬렉션에 남고 GM 도구의 **의심 기록** 버튼으로 봅니다.
+
+모드 (`functions/.env`의 `SAVE_CHECK_MODE`):
+- `flag` (기본): 기록만 남김. 처음 1~2주는 이걸로 두고 의심 기록에 정상 플레이어가 걸리는지 봅니다.
+- `revert`: 기록을 남기고 그 저장을 직전 기록으로 되돌립니다. 게임은 '다른 기기의 기록'으로 알고 되돌린 기록을 불러옵니다.
+  되돌린 기록은 의심 기록의 **복구** 버튼으로 GM이 확인 후 다시 살릴 수 있습니다.
+  '높은 레벨 캐릭터가 새로 생김'은 저장 코드 가져오기와 구별이 안 돼서 이 모드에서도 표시만 합니다.
+
+시험: `cd functions && npm test` (기준 25개), 에뮬레이터 연결 시험은 `firebase/save-check.test.mjs`.
+
+배포 (운영자 승인 후에만):
+1. Firebase 요금제를 Blaze(종량제)로 바꿉니다. 함수는 무료 사용량(월 200만 회 호출)이 있어 지금 규모면 대부분 0원입니다. 예산 알림을 걸어 두세요.
+2. `functions/index.js`의 `REGION`을 Firestore 데이터베이스 위치와 같게 맞춥니다 (콘솔 > Firestore > 데이터베이스 위치).
+3. `cd functions && npm ci`, 그다음 `npx firebase deploy --only functions --project sonmat-online`.
+   처음 배포 때 `SAVE_CHECK_MODE`를 물으면 `flag`.
+4. 보안 규칙(`flags` 읽기, `gm` 표시 허용)도 이번 파일로 다시 적용해야 GM 도구의 의심 기록·저장이 됩니다.

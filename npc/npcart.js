@@ -12,6 +12,6 @@ const im=new Image();im.decoding='async';
 im.onload=()=>{M.names.forEach((nm,i)=>{const m=M.cells[i],c=document.createElement('canvas');c.width=m[2];c.height=m[3];
   c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);BY[nm]={c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S}})};
 im.onerror=()=>console.warn('NPCART: art missing');
-im.src='art/npc/npc.webp?v=434';
+im.src='art/npc/npc.webp?v=439';
 window.NPCART={get:nm=>BY[nm]||null};
 })();

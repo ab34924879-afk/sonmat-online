@@ -15,7 +15,7 @@ const MAP={ship:[['SW',1],['S',0],['SW',0],['W',0],['NE',1],['N',0],['NE',0],['W
 function load(kind){const im=new Image();im.decoding='async';
   im.onload=()=>{const L={};for(const nm in M[kind]){const m=M[kind][nm],c=document.createElement('canvas');c.width=m[2];c.height=m[3];
       c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);L[nm]={c,w:m[2]/S,h:m[3]/S,ax:m[4]/S,ay:m[5]/S}}ART[kind]=L};
-  im.onerror=()=>console.warn('VEHART: art missing',kind);im.src='art/veh/'+kind+'.webp?v=444'}
+  im.onerror=()=>console.warn('VEHART: art missing',kind);im.src='art/veh/'+kind+'.webp?v=445'}
 load('ship');load('air');
 const ST={};
 function viewOf(id,hx,hy,now){const a=Math.atan2(hy,hx),s=ST[id]||(ST[id]={k:null,pk:null,t:0});

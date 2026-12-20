@@ -14,6 +14,9 @@ if(/[?&]hitfeel=0\b/.test(location.search)){window.HITFEEL=null;return}
 const MOB=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1100);
 const FX=[],SP=[],KB=new WeakMap();let clk=0;
 const MAXFX=MOB?14:24,MAXSP=MOB?60:110;
+/* b455: on a phone at 1x a few pixels of push last only two or three frames, so the pushed pose holds a little longer there (same distance);
+   a killing blow holds for 60 ms before the body is thrown */
+const PH=MOB?.12:.09,HOLD=.06;
 const rnd=Math.random,cl=(a,b,x)=>x<a?a:x>b?b:x;
 
 /* ---------- baked sprites ---------- */
@@ -63,16 +66,19 @@ H.hit=function(m,o){bake();const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o
   return o.crit?(boss?.07:.05):0};
 /* the killing blow: slide back along the last push and settle, a dust ring and a few bits at the feet */
 H.die=function(m,iso){bake();const k=KB.get(m),[X,Y]=iso(m.x,m.y),h=cl(16,120,VH(m));let dx=k?k.dx:(m.face<0?1:-1),dy=k?k.dy:0;
-  KB.set(m,{t0:clk,dx,dy,A:(m.t&&m.t.boss)?4:cl(12,24,h*.34),sh:0,dead:true});/* b450: far enough that the falling body clears the hero's legs and blade */
-  if(FX.length>=MAXFX)FX.shift();FX.push({k:'dust',x:X,y:Y,t:-.12,life:.5,r:cl(14,60,h*.42)});
+  const A=(m.t&&m.t.boss)?4:cl(12,24,h*.34);KB.set(m,{t0:clk,dx,dy,A,sh:0,dead:true});/* b450: far enough that the falling body clears the hero's legs and blade */
+  /* b455: the body first holds the blow for 60 ms (the kill reads as a hit, then a knock-back), slides, and leaves two short drag marks on the ground
+     along the slide, so the direction of the last blow and how far it threw the body read even on a phone at 1x with no outline. The dust lands where the body stops. */
+  if(FX.length>=MAXFX)FX.shift();FX.push({k:'scrape',x:X,y:Y,dx,dy,A,t:0,life:.75,w:cl(4,12,h*.12)});
+  if(FX.length>=MAXFX)FX.shift();FX.push({k:'dust',x:X+dx*A,y:Y+dy*A*.75,t:-.2,life:.5,r:cl(14,60,h*.42)});
   const n=MOB?4:6;for(let i=0;i<n;i++){const a=rnd()*6.283,v=40+rnd()*60;pushSp(X+Math.cos(a)*6,Y-4,Math.cos(a)*v+dx*40,Math.sin(a)*v*.4-70-rnd()*50,.35+rnd()*.2,i&1?'200,180,150':'150,130,110',1.6,380)}};
 /* boss slam / leap landing / nova: a ground shockwave */
 H.quake=function(x,y,r,iso,big){const[X,Y]=iso(x,y);if(FX.length>=MAXFX)FX.shift();FX.push({k:'quake',x:X,y:Y,t:0,life:big?.6:.45,r:r*(big?40:34),big:!!big,seed:rnd()*1e3})};
 /* render offset for a monster (screen px): the push and the shudder; null when at rest */
 H.off=function(m){const k=KB.get(m);if(!k)return null;const t=clk-k.t0;
-  if(k.dead){const u=Math.min(1,t/.28),e=1-(1-u)*(1-u)*(1-u);return[k.dx*k.A*e,k.dy*k.A*e*.75]}
-  if(t>.32){KB.delete(m);return null}
-  const p=t<.04?t/.04:t<.09?1:1-((t-.09)/.23)*((t-.09)/.23)*(3-2*(t-.09)/.23),j=t<.1?Math.sin(t*110)*k.sh*(1-t/.1):0;
+  if(k.dead){const u=Math.min(1,Math.max(0,t-HOLD)/.28),e=1-(1-u)*(1-u)*(1-u),j=t<HOLD?Math.sin(t*120)*1.1:0;return[k.dx*k.A*e+j,k.dy*k.A*e*.75]}
+  if(t>PH+.23){KB.delete(m);return null}
+  const p=t<.04?t/.04:t<PH?1:1-((t-PH)/.23)*((t-PH)/.23)*(3-2*Math.min(1,(t-PH)/.23)),j=t<.1?Math.sin(t*110)*k.sh*(1-t/.1):0;
   return[k.dx*k.A*Math.max(0,p)+j,k.dy*k.A*Math.max(0,p)*.6]};
 /* a monster that came back to life starts clean */
 H.reset=m=>{KB.delete(m)};
@@ -83,6 +89,10 @@ H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.s
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
     if(f.k=='dust'){ctx.globalCompositeOperation='source-over';const e=1-(1-u)*(1-u),R=f.r*(.5+.7*e);ctx.strokeStyle=`rgba(120,104,84,${.45*(1-u)})`;ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.38,0,0,6.283);ctx.stroke();
       ctx.fillStyle=`rgba(90,78,64,${.18*(1-u)})`;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.8,R*.3,0,0,6.283);ctx.fill();continue}
+    if(f.k=='scrape'){ctx.globalCompositeOperation='source-over';const v=Math.min(1,Math.max(0,f.t-HOLD)/.28),e=1-(1-v)*(1-v)*(1-v),L=f.A*e,al=.55*(u<.6?1:1-(u-.6)/.4);if(L<1)continue;
+      const nx=-f.dy,ny=f.dx*.5;ctx.lineWidth=1.6;for(const sg of[-1,1]){const ox=nx*f.w*.5*sg,oy=ny*f.w*.5*sg,x0=f.x+ox-f.dx*2,y0=f.y+oy-f.dy*1.5;
+        ctx.strokeStyle=`rgba(36,26,18,${al})`;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+f.dx*L,y0+f.dy*L*.75);ctx.stroke();
+        ctx.strokeStyle=`rgba(190,170,140,${al*.5})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0+1.2);ctx.lineTo(x0+f.dx*L,y0+f.dy*L*.75+1.2);ctx.stroke();ctx.lineWidth=1.6}continue}
     if(f.k=='quake'){ctx.globalCompositeOperation='source-over';const e=1-(1-u)*(1-u);for(const[d,w,c]of[[0,6,'110,92,70'],[.12,3,'200,170,120']]){const v=Math.max(0,(u-d)/(1-d)),ee=1-(1-v)*(1-v),R=f.r*(.25+.85*ee);if(v<=0)continue;ctx.strokeStyle=`rgba(${c},${.55*(1-v)})`;ctx.lineWidth=w*(1-v)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.4,0,0,6.283);ctx.stroke()}
       if(u<.7){ctx.strokeStyle=`rgba(40,30,22,${.6*(1-u/.7)})`;ctx.lineWidth=1.6;ctx.beginPath();const n=f.big?7:5;for(let k=0;k<n;k++){const a=f.seed+k*6.283/n,l=f.r*(.35+.3*((k*37)%10)/10)*Math.min(1,e*1.6);jag(ctx,f.x+Math.cos(a)*6,f.y+Math.sin(a)*2.4,f.x+Math.cos(a)*l,f.y+Math.sin(a)*l*.4,3,3,f.seed+k)}ctx.stroke()}continue}
     const L=f.L,s=f.sc,a=1-u;ctx.globalCompositeOperation='lighter';
@@ -94,6 +104,8 @@ H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.s
     if(L.cut){const cuts=f.crit?2:1;for(let c=0;c<cuts;c++){const tilt=[.55,-.15,1.15,.35][f.cs&3]+(c?1.35:0),nx=-f.dy*Math.cos(tilt)-f.dx*Math.sin(tilt),ny=f.dx*Math.cos(tilt)-f.dy*Math.sin(tilt),Lc=cl(16,62,f.h*.5)*(f.crit?1.2:1)*(f.boss?1.2:1),
         d=c?.03:0,v=Math.max(0,f.t-d),hd=Math.min(1,v/.05),tl=Math.max(0,(v-.04)/.08),x0=f.x-nx*Lc/2,y0=f.y-ny*Lc/2,bx=f.dx*Lc*.12,by=f.dy*Lc*.12;if(v<=0||tl>=1)continue;
         const P=q=>[x0+nx*Lc*q+bx*Math.sin(q*Math.PI),y0+ny*Lc*q+by*Math.sin(q*Math.PI)];
+        /* b455: a thin dark line under the bright cut, so it reads on a pale body or bright ground too (contrast, not more glow) */
+        ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.5*(1-tl);ctx.strokeStyle='rgb(24,16,10)';ctx.lineWidth=(2.6*s+2.2)*(1-tl*.7);ctx.beginPath();{const q0=tl,q1=hd,N=6;for(let k=0;k<=N;k++){const[px,py]=P(q0+(q1-q0)*k/N);k?ctx.lineTo(px+.6,py+.8):ctx.moveTo(px+.6,py+.8)}}ctx.stroke();ctx.globalCompositeOperation='lighter';
         for(const[w,col,al]of[[7*s,L.glow,.42],[2.6*s,L.core,1]]){ctx.globalAlpha=al*(1-tl);ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w*(1-tl*.7);ctx.beginPath();const q0=tl,q1=hd,N=6;for(let k=0;k<=N;k++){const[px,py]=P(q0+(q1-q0)*k/N);k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}}}
     /* a staff blow: a short shock ring on the struck side */
     if(L.ring){const R=(10+26*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.8*a;ctx.strokeStyle=`rgb(${L.core})`;ctx.lineWidth=2.4*a+.6;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.62,Math.atan2(f.dy,f.dx),0,6.283);ctx.stroke()}
@@ -138,16 +150,18 @@ H.trail=function(ctx,px,py,ux,uy,u,cut,two,dagger,cs,reach){if(u<=.02)return;let
    The ribbon's bright edge runs through the tips the sheet has shown so far and stops exactly at the tip of the frame on screen, so the blade
    and the trail never part; after the contact frame it stays on that last tip and fades. sh: shoulder point (the inner edge leans toward it). */
 function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return[.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]}
-H.trailTips=function(ctx,tips,sh,k,u,two,cs){const T=tips.map((p,i)=>p?i:-1).filter(i=>i>=0);if(T.length<2)return;const last=Math.min(k,4)-1;if(last<1)return;
+H.trailTips=function(ctx,tips,sh,k,u,two,cs,dag){const T=tips.map((p,i)=>p?i:-1).filter(i=>i>=0);if(T.length<2)return;const last=Math.min(k,4)-1;if(last<1)return;
   const pts=[];for(let i=0;i<=last;i++)if(tips[i])pts.push(tips[i]);if(pts.length<2)return;
   const fade=k<=4?1:Math.max(0,1-(u-.458)/.16);if(fade<=0)return;
   /* a smooth line through the tips (each piece cut in 6), the last stretch is the newest motion */
   const P=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let j=0;j<6;j++)P.push(cr(p0,p1,p2,p3,j/6))}P.push(pts[pts.length-1]);
   /* only the most recent sweep shows (about the last two frames of motion), so a long wind-up does not leave a ring round the hero */
-  const keep=Math.min(P.length,13),Q=P.slice(P.length-keep),M=Q.length-1,wmax=two?15:11,col=two||cs==2?'255,222,160':'205,230,255';
+  const keep=Math.min(P.length,13),Q=P.slice(P.length-keep),M=Q.length-1,wmax=two?15:dag?7:11,col=two||cs==2?'255,222,160':'205,230,255';
   const O=[],I=[];for(let i=0;i<=M;i++){const t=i/M,w=wmax*(.12+.88*t*t),[x,y]=Q[i],dx=sh[0]-x,dy=sh[1]-y,l=Math.hypot(dx,dy)||1,ww=Math.min(w,l*.6);O.push([x,y]);I.push([x+dx/l*ww,y+dy/l*ww])}
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const gr=ctx.createLinearGradient(Q[0][0],Q[0][1],Q[M][0],Q[M][1]);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},${.2*fade})`);gr.addColorStop(1,`rgba(${col},${.58*fade})`);
   ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(O[0][0],O[0][1]);for(const q of O)ctx.lineTo(q[0],q[1]);for(let i=M;i>=0;i--)ctx.lineTo(I[i][0],I[i][1]);ctx.closePath();ctx.fill();
+  /* b455: a one-pixel dark line just outside the bright edge, so the arc keeps its shape on sand, snow or a pale monster */
+  {const e0=Math.floor(M*.4);ctx.strokeStyle=`rgba(20,14,10,${.38*fade})`;ctx.lineWidth=1.2;ctx.beginPath();for(let i=e0;i<=M;i++){const dx=O[i][0]-I[i][0],dy=O[i][1]-I[i][1],l=Math.hypot(dx,dy)||1,x=O[i][0]+dx/l*1.6,y=O[i][1]+dy/l*1.6;i==e0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
   ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,255,255,${.85*fade})`;ctx.lineWidth=1.5;ctx.beginPath();for(let i=Math.floor(M*.4);i<=M;i++)i==Math.floor(M*.4)?ctx.moveTo(O[i][0],O[i][1]):ctx.lineTo(O[i][0],O[i][1]);ctx.stroke();
   ctx.strokeStyle=`rgba(${col},${.3*fade})`;ctx.lineWidth=4;ctx.stroke();ctx.restore()};
 H.stats=()=>({fx:FX.length,sp:SP.length});

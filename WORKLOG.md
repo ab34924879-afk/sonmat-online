@@ -2,6 +2,19 @@
 
 작업마다 무엇을 바꿨는지, 어떤 파일을 건드렸는지, 어떻게 확인했는지 남깁니다. 최신 작업이 위에 옵니다.
 
+## 2026-12-20 · 공식 문의 이메일 통일 (같은 브랜치, PR 75)
+
+기준: main ee9ef82 (변경 없음 확인).
+
+- 공식 문의 이메일: sonmat.online.help@gmail.com (mailto 링크).
+- 적용한 곳: `guide/index.html` (첫 오픈 공지의 오류 제보 칸, 문의 칸), `docs/launch/launch-copy.md` (첫 오픈 공지).
+- 전체 검색 (`git grep`으로 이메일 형식, mailto, gmail·naver·daum·kakao, 문의, 고객센터, 개인정보, 이용약관, 운영정책, privacy, terms):
+  - 개인정보 처리방침, 이용약관, 운영정책 문서는 저장소에 없음. 새로 만들지 않음.
+  - 게임 화면(index.html, 3d, test, android)에 문의 이메일이나 고객 문의 안내는 없음. 로그인 화면의 "게임 안내" 링크가 안내 페이지 문의 칸으로 이어짐.
+  - 예전 임시 문의처나 다른 문의 이메일은 없음. 저장소에 남은 다른 메일 형식은 `peaceofage@sonmat-online.game`(운영자 로그인 계정, 보안 규칙·테스트용)과 `id@sonmat-online.game`(아이디를 로그인 형식으로 바꾸는 규칙)뿐이며 문의처가 아니라서 바꾸지 않음.
+- 담당자나 처리 절차는 추가하지 않음. 게임 데이터, Firebase 설정·운영 데이터 변경 없음.
+- 확인: 검색 후 문서 속 문의 이메일은 sonmat.online.help@gmail.com 한 가지뿐. 안내 페이지 아이폰 화면에서 메일 링크 표시 확인.
+
 ## 2026-12-20 · 출시용 소개 문구와 안내 (브랜치 claude/project-thread-4nga9u)
 
 기준: main ee9ef82 (빌드 394, 테스트 서버 #73·#74 포함). 빌드 번호는 머지할 때 main 다음 번호로 올립니다.

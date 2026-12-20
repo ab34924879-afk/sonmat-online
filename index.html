@@ -9103,7 +9103,9 @@ function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=pr
   else if(q.t>q.life)proj.splice(i,1)}}
 const EBMP=3,SPRG=BAL_RANGE.spell;
 /* every mage spell reaches as far as 화염구 (7 tiles) and goes off where the mage stands or walks: a running chase is dropped, out of reach it walks only to spell range */
-function spellPick(){const m=pickSk(SPRG);if(m&&mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}return m}
+/* b451: an attack order the player locked on (drag on the monster) survives the spell, so staff blows carry on between casts, as for the knight */
+const keepLock=m=>m&&mobHold===m&&m.lockT;
+function spellPick(){const m=pickSk(SPRG);if(m&&mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}return m}
 function doSpin(free){
   if(!started||P.dead||P.voy)return;
   if(P.skCd>0&&!free)return;const cdS=P.skCd;
@@ -9116,7 +9118,7 @@ function doSpin(free){
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    if(mobHold){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
+    if(mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
     P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;P.cv='';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
   /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
   if(P.mp<3){return}

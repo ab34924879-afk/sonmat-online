@@ -1054,7 +1054,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=438"></script><script src="sprite/shadowx.js?v=446"></script><script src="sprite/hero-sprites.js?v=446"></script>
-<script src="art/mobs/meta.js?v=446"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=3"></script>
+<script src="art/mobs/meta.js?v=446"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=446"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -7609,6 +7609,9 @@ const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|M
 let LQ=0;
 /* DRS: phone 'high' quality lowers its own render resolution step by step (never below medium's 1.1) when frames run slow, and raises it again when there is headroom */
 let DRS=1;
+/* b446 phones, sharpness first: the screen used to drop to DPR 1.3 (half a 2.6-3x phone's pixels, so everything was stretched ~2x and soft)
+   whenever it missed 50 fps. Now it steps down only below 45 fps and never under DRSMIN (DPR 1.6). ?drsmin=.65 brings the old floor back for a test. */
+const DRSMIN=(()=>{const v=+new URLSearchParams(location.search).get('drsmin');return v>=.5&&v<=1?v:window.SHARPON?.8:.65})(),DRSFPS=window.SHARPON?45:50;
 function resize(){DPR=Math.min(LQ>=2?1:LQ>=1?1.5:(MOBILE?Math.max(1.3,2*DRS):2),window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
 addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(resize,120));addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
 
@@ -12541,7 +12544,7 @@ let _ssh=null;function softShadow(x,y,rx,ry){if(!_ssh){_ssh=document.createEleme
   const cw=rx*.62,ch=ry*.62;ctx.drawImage(_ssh,x-cw,y-ch,cw*2,ch*2)}
 /* b445 painted art that already carries its own light skips graded() (made for the 3D figures: a dark ink outline, a beige rim light,
    a darkening sweep and a grain pattern, which on painted sprites read as a thick outline and a blurry film) */
-const SOFTMOB={gwolf:1,boar:1,spider:1,goblin:1};
+const SOFTMOB=window.SHARPON?{gwolf:1,boar:1,spider:1,goblin:1}:{};
 function circ(x,y,r,c,g){g=g||ctx;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
 function lin(g,x0,y0,x1,y1,st){const q=g.createLinearGradient(x0,y0,x1,y1);st.forEach((c,k)=>q.addColorStop(k/(st.length-1),c));return q}
 function rad(g,x,y,r0,r1,st,x1,y1){const q=g.createRadialGradient(x,y,r0,x1??x,y1??y,r1);st.forEach((c,k)=>q.addColorStop(k/(st.length-1),c));return q}
@@ -13723,10 +13726,12 @@ const GT=[],GTS=1024,GC=new Map();
 /* b316: the wide map is far too big for one ground picture, so the ground is painted in 1024x1024 chunks (world pixels), only round
    the camera: the chunks on screen first, then one neighbour at a time while you walk, kept in a small cache. Dungeon and tower
    floors use the same chunks, keyed by layer */
-const GCH=1024,GCK=new Map();let gJump=1,gPre=0,GJOB=null;
+const GCH=1024,GCK=new Map(),MGS=(()=>{const v=+new URLSearchParams(location.search).get('mgs');return v>=.5&&v<=2?v:window.SHARPON?1.2:.8})();let gJump=1,gPre=0,GJOB=null;
 function buildLayGround(l){LAYS[l].G=1}
 function groundInit(){if(GINIT)return;GINIT=1;
-  /* b411 sharper: phones bake the ground at .8 (was .62) and keep a few fewer chunks, so the memory stays about the same */GS=MOBILE?.8:(matchMedia('(pointer:fine)').matches&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15?1.4:1);
+  /* b411 sharper: phones bake the ground at .8 (was .62) and keep a few fewer chunks, so the memory stays about the same.
+     b446: phones show each world px ~1.8-2 screen px, so .8 was stretched 2.3x (the soft grass next to the sharp heroes): bake at MGS (1.2) and keep 8 chunks
+     instead of 15 (a phone screen shows 2-4), so the memory stays about the same (8 x 6 MB vs 15 x 2.7 MB). ?mgs=.8 brings the old size back for a test */GS=MOBILE?MGS:(matchMedia('(pointer:fine)').matches&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15?1.4:1);
   /* b427 PC sharpness: the camera shows each world pixel ZM x DPR screen pixels (2.56 on a 1920x1080 screen, 3.2 at 125% scaling or 1440p),
      but the ground was baked at 1.4, so it was stretched almost 2x and looked soft next to the crisp HUD. Bake it at the screen's
      own scale (capped at 2, the resolution the painted props and monsters are stored at) and keep fewer chunks, so the ground memory stays what it was. */
@@ -13739,7 +13744,7 @@ function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.se
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
   const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;return{k:gKey(cx,cy),cx,cy,lay:DLAY,c,it:buildGroundG({c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY})}}
 function gDone(J){const t={c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS)};GCK.set(J.k,t);
-  for(const lim=MOBILE?15:Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS)));GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
+  for(const lim=MOBILE?(GS>1?8:15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS)));GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
 function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!J.it.next().done);return gDone(J)}
 /* the chunk being painted ahead gets a few milliseconds a frame */
@@ -15297,8 +15302,8 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
     let done=false;for(const dd of[0,1,-1,2,-2,3,-3,4]){const d=(d0+dd+8)%8;for(const a of AN)if(!HERO3D.has(lk,d,a)){HERO3D.rush(lk,d,a);done=true;break}if(done)break}}/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */
   if(HERO3D.busy()){if(MOBILE){const calm=P.voy||!act,gap=calm?Math.max(24,Math.min(90,bakeMS*4)):Math.max(45,Math.min(220,bakeMS*6));/* on a slow frame rate (heavy zones, weaker phones) the 3D bake must still move forward, or monsters would stay 2D forever */if(((ft<24||calm&&ft<34)&&now-bakeAT>gap)||now-bakeAT>(calm?300:700)){bakeAT=now;const b0=performance.now();HERO3D.pump(calm?2:.5,act&&!P.voy);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if((!act||P.voy)&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
-    if(MOBILE&&LQ==0){const d0=DRS;if(fps<50||sp>=4)DRS=Math.max(.65,DRS-.08);else if(fps>58&&sp<1&&DRS<1)DRS=Math.min(1,DRS+.05);if(DRS!=d0)resize()}
-    if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=.66))&&!(MOBILE&&LQ==0&&DRS>.66)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
+    if(MOBILE&&LQ==0){const d0=DRS;if(fps<DRSFPS||sp>=4)DRS=Math.max(DRSMIN,DRS-.08);else if(fps>58&&sp<1&&DRS<1)DRS=Math.min(1,DRS+.05);if(DRS!=d0)resize()}
+    if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=DRSMIN+.01))&&!(MOBILE&&LQ==0&&DRS>DRSMIN+.01)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
   {const pc=LQ>=2?40:LQ||MOBILE?90:1e9;if(parts.length>pc)parts.splice(0,parts.length-pc)}
   prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(tHold&&(!started||P.dead||drag&&drag.on))tHold=null;if(!(drag&&drag.on)&&document.body.classList.contains('dragging')){document.body.classList.remove('dragging');document.getElementById('dragGhost')?.remove()}if(tHold){tHold.t-=dt;if(tHold.t<=0){const o=wsk;wsk=tHold.v;let wd;try{wd=castWheel()}finally{wsk=o}tHold.rep=true;tHold.t=wd||.15}}if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}const _l1=performance.now();/* b386 speed: the login and character-list screens cover the whole page and lead only to a reload, so the world behind them is not drawn (phones stay cool and those screens answer taps at once) */if(started||ACCT&&SLOT!=null){try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}}hud();if(FPSM.on){const e=performance.now();FPSM.js+=e-_l0;FPSM.dr+=e-_l1;FPSM.k++}requestAnimationFrame(loop)}
 

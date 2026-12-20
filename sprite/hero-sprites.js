@@ -55,8 +55,13 @@ function setFor(cls,g,v){
 /* b410 edge line: a soft dark line one pixel round the figure, drawn into the strip once when it is cut (no cost per frame),
    so a light cloak or pale hair still reads on bright sand or snow. Colours inside the figure are untouched. ?outline=0 turns it off */
 const RIM=Q.get('outline')!=='0';
-/* b445: classes drawn with the sharp strips; ?sharp=0 turns it off, ?sharp=elf keeps the first sample only */
-const SHQ=Q.get('sharp')||'',HD=SHQ==='0'?[]:SHQ==='elf'?['elf']:['elf','knight_m','mage_m'];/* b446 second sample: the male knight and male mage join the elves */
+/* b445: classes drawn with the sharp strips; ?sharp=1 on, ?sharp=elf the first sample only, ?sharp=0 off */
+/* b446 test switch: everything of the sharpness work (sharp heroes, softened monster edges, phone resolution floor, sharper phone ground)
+   is on only with ?sharp=1 (remembered on this device) until it is approved; ?sharp=0 turns it off again. Without it the game is exactly as before. */
+const SHQ=Q.get('sharp')||'';try{if(SHQ==='0')localStorage.removeItem('af-sharp');else if(SHQ)localStorage.setItem('af-sharp',SHQ)}catch(e){}
+let SHV=SHQ;try{SHV=SHQ||localStorage.getItem('af-sharp')||''}catch(e){}
+window.SHARPON=SHV==='1'||SHV==='elf';
+const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight_m','mage_m'];/* b446 second sample: the male knight and male mage join the elves */
 const isHD=(cls,g)=>HD.includes(cls)||HD.includes(cls+'_'+g);
 function zoomNow(){let z=0;try{z=typeof ZM==='number'?ZM:0}catch(e){}if(!(z>0))z=Math.min((innerHeight-150)/350,innerWidth/560);return Math.max(1,Math.min(3.6,z))}
 /* b445 sharp sets: a faint one-pixel line only (was a dark double line that read as a thick black sticker edge on PC) */

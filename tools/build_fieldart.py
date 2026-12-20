@@ -11,7 +11,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'tall': (1.3, 1.1, 1.05), 'reed': (1.25, 1.08, 1.05), 'mush': (1.15, 1.08, 1.05),
          'spine': (1.15, 1.04, 1.08), 'icry': (1.1, 1.04, 1.06), 'srock': (1.05, 1.06, 1.06), 'pillar': (1.1, 1.06, 1.08),
          'tomb': (1.1, 1.06, 1.08), 'tent': (1.2, 1.06, 1.08), 'totem': (1.2, 1.06, 1.08), 'cactus': (1.3, 1.06, 1.08),
-         'palm': (1.3, 1.06, 1.08)}
+         'palm': (1.3, 1.06, 1.08), 'dbld1': (0.92, 1.0, 1.06), 'dbld2': (0.92, 1.0, 1.06), 'dwell': (0.92, 1.0, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -45,6 +45,10 @@ SPEC = {
     'totem':  ('raw_totem.png', 3, 100),
     'cactus': ('raw_cactus.png', 3, [52, 64, 58]),
     'palm':   ('raw_palm.png', 3, [96, 100, 96]),
+    # desert town (붉은모래 마을): blacksmith, shop, inn, warehouse, teleporter / five houses; ~3 tiles wide
+    'dbld1':  ('raw_dbld1.png', 5, [239, 189, 270, 163, 186]),
+    'dbld2':  ('raw_dbld2.png', 5, [191, 283, 161, 259, 160]),
+    'dwell':  ('raw_dwell.png', 3, [54, 58, 36]),
 }
 
 def main(raw, out, metap, only=None):

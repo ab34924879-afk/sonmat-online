@@ -1,4 +1,4 @@
-/* 손맛 온라인 · 그림 캐릭터 (2D sprite heroes, b393). Every class and gender draws from its own 8-direction sheets; the 3D hero is the fallback.
+/* 손맛 온라인 · 그림 캐릭터 (2D sprite heroes, b394). Every class and gender draws from its own 8-direction sheets; the 3D hero is the fallback.
    On by default. ?sprite=3d (or localStorage af-sprite=3d) keeps the 3D hero; ?sprite=knight... are the old test modes.
    ?sprite=knight              male knight walk from the user's 8-direction x 4-frame sheet; everything else stays 3D.
    ?sprite=knight&walk=8       walk from ChatGPT's 8-frame candidate.

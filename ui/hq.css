@@ -5,8 +5,8 @@
 
 /* ---------- HP / MP: liquid in a gilt glass channel ---------- */
 body.dock .dbar{--bh:20px;--u:calc(var(--bh)/27);height:var(--bh);overflow:visible;border:0;border-radius:999px;isolation:isolate;
-  background:radial-gradient(120% 140% at 50% 0%,#2a1c20,#0b0709 60%,#050304);box-shadow:inset 0 2px 4px #000,inset 0 -1px 0 #ffffff10}
-body.dock .dbar.mp{background:radial-gradient(120% 140% at 50% 0%,#1a2030,#07090f 60%,#030406)}
+  background:radial-gradient(120% 140% at 50% 0%,#1a1012,#060405 60%,#020102);box-shadow:inset 0 2px 4px #000,inset 0 -1px 0 #ffffff10}
+body.dock .dbar.mp{background:radial-gradient(120% 140% at 50% 0%,#0e1018,#040508 60%,#010102)}
 body.dock .dbar i{z-index:1;border-radius:999px;overflow:hidden;transition:width .18s ease-out;
   background:linear-gradient(#ffffff38,#ffffff08 42%,#0000 55%,#00000055) ,url(hq/hp-liquid.webp) 0 50%/auto 140% repeat-x,#9a1810}
 body.dock .dbar.mp i{background:linear-gradient(#ffffff38,#ffffff08 42%,#0000 55%,#00000055),url(hq/mp-liquid.webp) 0 50%/auto 140% repeat-x,#1a3aa8}
@@ -16,7 +16,7 @@ body.dock .dbar.mp i::before{box-shadow:0 0 6px #c8dcff}
 /* damage trail: what was just lost stays lit for a moment, then drains (transform only) */
 body.dock .dbar .hqTr{position:absolute;left:0;top:0;bottom:0;width:100%;z-index:0;border-radius:999px;transform-origin:0 50%;transform:scaleX(0);
   background:linear-gradient(#fff2c0,#f0b050 50%,#a86010);opacity:.9;pointer-events:none}
-body.dock .dbar.mp .hqTr{background:linear-gradient(#e6f0ff,#88a8ff 50%,#3050b0)}
+body.dock .dbar.mp .hqTr{background:linear-gradient(#c8d8ff,#7090e0 50%,#2a4090)}
 /* the gilt frame sits over the liquid; the numbers sit over the frame */
 body.dock .dbar::after{content:"";position:absolute;z-index:2;pointer-events:none;border-style:solid;box-sizing:border-box;
   inset:calc(-9*var(--u)) calc(-8*var(--u));border-width:calc(9*var(--u)) calc(16*var(--u));border-image:url(hq/bar-plain.webp) 9 16 fill/calc(9*var(--u)) calc(16*var(--u))}
@@ -125,3 +125,9 @@ body.touch #knob{border:0;background:url(hq/stick-knob.webp) center/100% 100% no
 /* ---------- menu (ESC) buttons: lacquer plaques with a gilt rim ---------- */
 .escB .go.alt{background:linear-gradient(#2a2530,#15121a) padding-box,linear-gradient(#e8c97a,#8a6224 50%,#c9a250) border-box;box-shadow:inset 0 1px 0 #ffe6a022,inset 0 -6px 10px #0008,0 2px 4px #0009}
 .escB .go{font-family:'SonmatUI','Gowun Batang',serif;letter-spacing:.06em}
+
+/* ---------- b413 PC login: grows with the screen (zoom set in hq.js); wide screens get two columns ---------- */
+#login .box>.hqL,#login .box>.hqR{display:contents}
+#login .box.hqWide{display:flex;align-items:center;justify-content:center;gap:56px;width:auto;max-width:none;padding:24px 18px}
+#login .box.hqWide>.hqL,#login .box.hqWide>.hqR{display:block;width:400px}
+#login.hqWideOn>.dkArt>i{width:100vw;-webkit-mask-image:none;mask-image:none}

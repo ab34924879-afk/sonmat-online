@@ -113,26 +113,32 @@ const DIAL_SVG=`<svg class="tdDial" viewBox="0 0 64 64" aria-hidden="true"><defs
 <radialGradient id="tdSun"><stop offset="0" stop-color="#fff6c8"/><stop offset=".3" stop-color="#ffd25e" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
 <radialGradient id="tdMoonG"><stop offset="0" stop-color="#e8f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#a8c0ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="tdGlass" cx=".35" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="tdShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+<radialGradient id="tdGlow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>
 <clipPath id="tdWin"><circle cx="32" cy="32" r="21.5"/></clipPath>
 <mask id="tdCres"><rect width="64" height="64" fill="#fff"/><circle cx="35.4" cy="50" r="4.4" fill="#000"/></mask></defs>
 <circle cx="32" cy="32" r="31" fill="#120c06"/><circle cx="32" cy="32" r="30" fill="url(#tdRim)"/>
 <g stroke="#2a1a08" stroke-width="1.1" stroke-linecap="round" opacity=".75">${Array.from({length:24},(_,i)=>{const a=i/24*6.2832,l=i%6?1.3:2.4,c=Math.cos(a),s=Math.sin(a);return`<line x1="${(32+s*28.6).toFixed(2)}" y1="${(32-c*28.6).toFixed(2)}" x2="${(32+s*(28.6-l)).toFixed(2)}" y2="${(32-c*(28.6-l)).toFixed(2)}"/>`}).join('')}</g>
 <circle cx="32" cy="32" r="24.2" fill="url(#tdRim2)"/><circle cx="32" cy="32" r="22.4" fill="#0c0805"/>
-<g clip-path="url(#tdWin)"><rect class="tdSkyR" x="8" y="8" width="48" height="48" fill="url(#tdSky)"/>
+<g clip-path="url(#tdWin)"><rect class="tdSkyR" x="8" y="8" width="48" height="48" fill="url(#tdSky)"/><ellipse cx="32" cy="40" rx="26" ry="12" fill="url(#tdGlow)" class="tdGl"/>
+<g class="tdCl" fill="#fff" opacity=".2"><ellipse cx="21" cy="21" rx="6" ry="1.6"/><ellipse cx="25" cy="19.6" rx="3.6" ry="1.5"/><ellipse cx="43" cy="26" rx="5" ry="1.3"/></g>
 <g class="tdStars" fill="#fff">${[[20,20,.7],[27,15,.5],[39,17,.8],[45,24,.55],[24,27,.45],[36,24,.4],[16,30,.4],[48,31,.5],[31,20,.35]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
 <g class="tdRot"><circle cx="32" cy="23" r="10.5" fill="url(#tdSun)"/><circle cx="32" cy="23" r="4.6" fill="#fff4c2" stroke="#ffbe3c" stroke-width=".9"/>
 <circle cx="32" cy="51" r="8" fill="url(#tdMoonG)"/><circle cx="32" cy="51" r="4.6" fill="#eef0e2" mask="url(#tdCres)"/></g>
 <path class="tdH1" d="M8 40.5C15 36.6 20 35.8 26 38.2S38 37 44 34.6 53 35.2 56 37.4V56H8Z"/>
 <path class="tdTw" d="M42.6 36v-5.6l-.9-.5v-1.4l2.3-2.2 2.3 2.2v1.4l-.9.5V36Z"/>
 <path class="tdH2" d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42V56H8Z"/>
+<path d="M8 40.5C15 36.6 20 35.8 26 38.2S38 37 44 34.6 53 35.2 56 37.4V56H8Z" fill="url(#tdShade)"/>
+<path d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42V56H8Z" fill="url(#tdShade)"/>
+<g class="tdPn" fill="#0a140c" opacity=".75"><path d="M16 43.6l1.5-4 1.5 4z"/><path d="M18.6 43.2l1.2-3.2 1.2 3.2z"/><path d="M36 44.6l1.4-3.6 1.4 3.6z"/></g>
 <path class="tdHL" d="M8 45.2C14 41.5 21 40.8 28 43.2S41 44.3 47 41.8 54 41 56 42" fill="none" stroke-width=".6"/>
 <rect x="43.5" y="30.6" width="1" height="1.5" rx=".3" class="tdLamp" fill="#ffd27a"/></g>
 <circle cx="32" cy="32" r="21.5" fill="url(#tdGlass)"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
-<g fill="#f6e2a4" stroke="#4a3214" stroke-width=".6">${[0,90,180,270].map(d=>{const a=d/57.2958;return`<circle cx="${(32+Math.sin(a)*26.3).toFixed(2)}" cy="${(32-Math.cos(a)*26.3).toFixed(2)}" r="1.25"/>`}).join('')}</g></svg>`;
+<image href="ui/hq/btn-ring.webp" x="-1.5" y="-1.5" width="67" height="67" preserveAspectRatio="none"/></svg>`;
 let dEl=null,dKey='',dQ=null,dN=0;
 function dial(el){if(!el)return;update();
   if(dEl!==el){dEl=el;const u='_'+(++dN);el.innerHTML=`<span class="tdW tdL"></span>${DIAL_SVG.replace(/(id="|url\(#)(td\w+)/g,'$1$2'+u)}<span class="tdW tdR"></span>`;dKey='';
-    const q=c=>el.querySelector(c);dQ={L:q('.tdL'),R:q('.tdR'),st:el.querySelectorAll('linearGradient[id^=tdSky] stop'),rot:q('.tdRot'),stars:q('.tdStars'),h1:q('.tdH1'),h2:q('.tdH2'),tw:q('.tdTw'),hl:q('.tdHL'),lamp:q('.tdLamp')}}
+    const q=c=>el.querySelector(c);dQ={L:q('.tdL'),R:q('.tdR'),st:el.querySelectorAll('linearGradient[id^=tdSky] stop'),rot:q('.tdRot'),stars:q('.tdStars'),h1:q('.tdH1'),h2:q('.tdH2'),tw:q('.tdTw'),hl:q('.tdHL'),lamp:q('.tdLamp'),gl:q('.tdGl'),cl:q('.tdCl')}}
   const t=clockTxt(ST.s),p=period(),key=t+p;if(key===dKey)return;dKey=key;
   dQ.L.textContent=p;dQ.R.textContent=t;el.classList.toggle('night',ST.night);el.title=`게임 시간 ${t} · ${p}`;
   /* the wheel: the sun is at the top at 12:00, on the eastern hill at 06:00 and sinks in the west at 18:00 */
@@ -146,6 +152,7 @@ function dial(el){if(!el)return;update();
   const far=mix(mix([58,92,60],[18,28,48],k),[70,48,60],du*.5),near=mix(mix([34,58,36],[8,14,28],k),[44,28,34],du*.5);
   dQ.h1.setAttribute('fill',rgb(far));dQ.tw.setAttribute('fill',rgb(mix(far,[0,0,0],.35)));dQ.h2.setAttribute('fill',rgb(near));
   dQ.hl.setAttribute('stroke',`rgba(255,${Math.round(210-60*du)},${Math.round(140-60*du)},${(.25+.35*Math.max(du,dw)).toFixed(2)})`);
+  dQ.gl.setAttribute('opacity',(1-k*.75+du*.4).toFixed(2));dQ.cl.setAttribute('opacity',(.22*(1-k*.6)).toFixed(2));
   dQ.lamp.setAttribute('opacity',(k>.3?Math.min(1,(k-.3)/.4):0).toFixed(2))}
 /* what a tap on the dial says */
 function info(under){update();const m=Math.max(1,Math.ceil(left()/60)),t=clockTxt(ST.s),p=period();

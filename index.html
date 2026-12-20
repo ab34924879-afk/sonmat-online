@@ -854,7 +854,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script src="guard/guards.js?v=410"></script>
-<script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script>
+<script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=384"></script>
@@ -1053,7 +1053,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
-<script src="sprite/walkcalm.js?v=445"></script><script src="sprite/hero-sprites.js?v=445"></script>
+<script src="sprite/walkcalm.js?v=447"></script><script src="sprite/hero-sprites.js?v=447"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -9076,7 +9076,8 @@ function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
   if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
-  const rg=rangeP(),kind=wKind();P.atkCd=atkCdP();atkSeq++;
+  /* b446: melee reach depends on the screen direction (rangeP(target)); the check above already uses it, so the hit check must too, or a target in reach but past the old all-round 1.35 got '사거리 밖' */
+  const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
   if(kind!='bow'){P.swingT=swDur();/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;SND.play('swing',P.cs);P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */const lag=Math.round(P.swingT*impU(P.cs)*1000);setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1)},lag)}return}
@@ -10868,7 +10869,7 @@ let voySun=0;function voyOver(){const r=P.raft,on=r&&r.t>1.6&&r.t<2.3+r.sail+.8;
       ctx.fillStyle='#c8d2dc';ctx.beginPath();ctx.ellipse(-1,0,3.6,1.2,0,0,6.283);ctx.fill();ctx.fillStyle='#e8b030';ctx.beginPath();ctx.moveTo(7,-.6);ctx.lineTo(9.4,0);ctx.lineTo(7,.6);ctx.fill();ctx.fillStyle='#202428';ctx.fillRect(5.2,-1.3,.9,.9);ctx.fillRect(5.2,.4,.9,.9);ctx.restore()}
   ctx.restore()}
 /* runs the voyage and holds the controls while it lasts: 0~1.1 s walk up the gangway, 1.1~2.3 s cast off, then the crossing, then 1.2 s alongside and 1.1 s down the gangway */
-function raftStep(dt,manual,ix=0,iy=0){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,BW=1.1,CO=2.3,t=r.t,lift=(17*BS-boatBob())/(2*HH),deck=(x,y)=>{const L=Math.hypot(S.hx,S.hy)||1,hx=S.hx/L,hy=S.hy/L,ox=r.ox??-.35,oy=r.oy||0;return{x:x-lift+ox*hx-oy*hy,y:y-lift+ox*hy+oy*hx}},sm=u=>u*u*(3-2*u),turn=(tx,ty,k)=>{const L=Math.hypot(tx,ty)||1,a=Math.min(1,dt*k);S.hx+=(tx/L-S.hx)*a;S.hy+=(ty/L-S.hy)*a};
+function raftStep(dt,manual,ix=0,iy=0){const r=P.raft;if(!r)return false;r.t+=dt;const S=SOLSHIP,BW=1.1,CO=2.3,t=r.t,lift=(17*BS-boatBob())/(2*HH),deck=(x,y)=>{const L=Math.hypot(S.hx,S.hy)||1,VH=window.VEHART&&VEHART.head('ship','s')/* b445: painted deck frame */,hx=VH?VH[0]:S.hx/L,hy=VH?VH[1]:S.hy/L,ox=r.ox??-.35,oy=r.oy||0;return{x:x-lift+ox*hx-oy*hy,y:y-lift+ox*hy+oy*hx}},sm=u=>u*u*(3-2*u),turn=(tx,ty,k)=>{const L=Math.hypot(tx,ty)||1,a=Math.min(1,dt*k);S.hx+=(tx/L-S.hx)*a;S.hy+=(ty/L-S.hy)*a};
   let sx=r.A.x,sy=r.A.y;
   if(t<CO){S.st='dock';if(t>BW){const h=shipAt(r.rt,.004);turn(h.hx,h.hy,1.6)}if(t>BW&&!r.bell){r.bell=1;SND.play('click');toast('출항합니다!')}}
   else if(t<CO+r.sail){const u=(t-CO)/r.sail,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,h=shipAt(r.rt,e);sx=h.x;sy=h.y;turn(h.hx,h.hy,3);S.st='sail';
@@ -12100,7 +12101,7 @@ function ferryStep(dt,manual,sx=0,sy=0){if(P.voy&&P.voy.air)return airStep(dt,ma
     P.ticket--;P.voy={dir:atH?0:1,sail:false};/* the ship casts off a few seconds after you board */{const ph=fphase(),go=(atH?FDK:2*FDK+FSAIL)-4;if(b.left>4)FOFF+=go-ph}SND.play('buy');toast('배에 올랐어요 · 곧 출항합니다 (도착할 때까지 내릴 수 없어요)');log(`배표 1장을 내고 배에 올랐습니다. (남은 배표 ${P.ticket}장)`,'#9fd8ff');save();return true}
   const lift=(17*BS-boatBob())/(2*HH);
   /* walking on deck: the offset lives in the ship's own frame (along the keel / across it) so it turns with the ship; the deck edge stops you */
-  const deck=()=>{v.ox=v.ox||0;v.oy=v.oy||0;const hl=Math.hypot(b.hx,b.hy)||1,hx=b.hx/hl,hy=b.hy/hl;
+  const deck=()=>{v.ox=v.ox||0;v.oy=v.oy||0;const hl=Math.hypot(b.hx,b.hy)||1,VH=window.VEHART&&VEHART.head('ship','f')/* b445: walk in the painted deck's frame */,hx=VH?VH[0]:b.hx/hl,hy=VH?VH[1]:b.hy/hl;
     if(manual){let dx=sx+sy*2,dy=sy*2-sx;const L=Math.hypot(dx,dy)||1,s=Math.min(1,Math.hypot(sx,sy)),sp=WALK_REF*.85;dx/=L;dy/=L;
       const na=v.ox+(dx*hx+dy*hy)*sp*s*dt,np=v.oy+(-dx*hy+dy*hx)*sp*s*dt;
       if((na/1.9)**2+(np/.5)**2<=1){v.ox=na;v.oy=np;P.moving=true;P.walk+=dt*sp*s/WALK_REF}else if(!fWarn){fWarn=4;toast('도착할 때까지 배에서 내릴 수 없어요')}
@@ -12137,7 +12138,7 @@ function airStep(dt,manual,sx,sy){const b=AIR=airNow();aWarn=Math.max(0,aWarn-dt
     P.aticket--;P.voy={air:1,dir:atA?0:1,sail:false,ox:.25,oy:0};{const ph=aphase(),go=(atA?ADK:2*ADK+AFLY)-5;if(b.left>5)AOFF+=go-ph}
     SND.play('buy');toast('비행선에 올랐어요 · 곧 떠납니다 (도착할 때까지 내릴 수 없어요)');log(`탑승권 1장을 내고 비행선에 올랐습니다. (남은 탑승권 ${P.aticket}장)`,'#bfe6ff');save();return true}
   const lift=(b.alt+2)/(2*HH);
-  const deck=()=>{const hl=Math.hypot(b.hx,b.hy)||1,hx=b.hx/hl,hy=b.hy/hl;
+  const deck=()=>{const hl=Math.hypot(b.hx,b.hy)||1,VH=window.VEHART&&VEHART.head('air','a')/* b445: walk in the painted deck's frame */,hx=VH?VH[0]:b.hx/hl,hy=VH?VH[1]:b.hy/hl;
     if(manual){let dx=sx+sy*2,dy=sy*2-sx;const L=Math.hypot(dx,dy)||1,s2=Math.min(1,Math.hypot(sx,sy)),sp=WALK_REF*.7;dx/=L;dy/=L;
       const na=v.ox+(dx*hx+dy*hy)*sp*s2*dt,np=v.oy+(-dx*hy+dy*hx)*sp*s2*dt;
       if(((na-.1)/.95)**2+(np/.36)**2<=1){v.ox=na;v.oy=np;P.moving=true;P.walk+=dt*sp*s2/WALK_REF}else if(!aWarn){aWarn=4;toast('도착할 때까지 비행선에서 내릴 수 없어요')}
@@ -12161,6 +12162,8 @@ function drawAirShadow(){const b=AIR;if(!b)return;const[X,Y]=iso(b.x,b.y);if(X<-
 function drawAirship(b){const[X0,Y0]=iso(b.x,b.y);if(X0<-420||X0>W+420||Y0<-520||Y0>H+260)return;if(b.st=='fly'&&LQ<2)airClouds(b,X0,Y0);const L=Math.hypot(b.hx,b.hy)||1,ux=b.hx/L,uy=b.hy/L,vx=-uy,vy=ux,X=X0,Y=Y0;
   const P3=(u,v,z)=>{const tx=ux*u+vx*v,ty=uy*u+vy*v;return[X+(tx-ty)*HW,Y+(tx+ty)*HH-z]};
   const dep=(u,v)=>(ux*u+vx*v)+(uy*u+vy*v);
+  /* painted airship (world/vehart.js): the gondola deck centre sits where the rider stands (b.alt above the ground point); lanterns still glow */
+  if(window.VEHART&&VEHART.draw(ctx,'air','a',X,Y-b.alt,b.hx,b.hy)){for(const[u,v]of[[1.15,0],[-1.08,0]]){const p=P3(u,v,b.alt+14);lights.push([p[0],p[1],54,'255,186,110',.2])}return}
   const poly=(pts,f,st,lw)=>{ctx.beginPath();pts.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(st){ctx.strokeStyle=st;ctx.lineWidth=lw||1;ctx.stroke()}};
   const seg=(a,c,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()};
   const ZD=b.alt,A=2.9,RV=.95,RZ=34,ZE=ZD+110,TPX=36;
@@ -13935,6 +13938,8 @@ let SAILK=1;function drawBoat(b){const L=Math.hypot(b.hx,b.hy)||1,ux=b.hx/L,uy=b
         for(let k=0;k<(lite?3:6);k++){const q=((time*1.2+k*.37+(sd>0?.18:0))%1),u=2.05-q*1.7,[a,c]=P2(u,sd*(.56+q*(.6+.45*sp)),-.5);foam(a,c-(1-q)*q*12*sp,3+q*6,1.6+q*2.6,.55*sp*(1-q))}}
       const[a,c]=P2(2.2,0,-.5);foam(a,c,15,6.5,.6*sp)}
     ctx.globalAlpha=AL}
+  /* painted ship (world/vehart.js): the deck spot is the hull centre raised by the deck height, where the rider stands; the lanterns still light the sea */
+  if(window.VEHART&&VEHART.draw(ctx,'ship',b===SOLSHIP?'s':'f',X,Y-17*BS,b.hx,b.hy)){{const[la,lc]=P2(-1.86,0,29);lights.push([la,lc-6,90,'255,200,120',.32])}{const[a,c]=P2(1.7,0,17);lights.push([a,c-14,80,'255,200,120',.28])}ctx.restore();return}
   /* ---- hull: each strip is split into a lit upper flank and a darker turn of the bilge, so the side reads round ---- */
   const ZT=17,TOPZ=hull.map(([u])=>HSHEER(u)),top=hull.map(([u,v],k)=>P2(u,v,TOPZ[k])),mid=hull.map(([u,v])=>P2(u*.99,v*1.02,7)),bot=hull.map(([u,v])=>P2(u*.92,v*.74,-1));
   const at=(z,k)=>{const[u,v]=hull[k];if(z<7){const q=Math.max(0,(z+1)/8);return P2(u*(.92+.07*q),v*(.74+.28*q),z)}const q=Math.min(1,(z-7)/(TOPZ[k]-7));return P2(u*(.99+.01*q),v*(1.02-.02*q),z)};
@@ -15018,7 +15023,7 @@ function draw(){
   /* only monsters near the screen go into the draw list: the field holds thousands */
   {const[i0,i1,j0,j1]=visR(360,480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
   for(const r of NET.list())list.push({d:r.dx+r.dy,k:7,e:r});
-  list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.x+P.y,k:3});
+  list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:P.x+P.y,k:3});
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=iso(P.x,P.y);
   for(const it of list){

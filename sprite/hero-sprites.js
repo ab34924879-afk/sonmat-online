@@ -58,6 +58,8 @@ function setFor(cls,g,v){
 /* b410 edge line: a soft dark line one pixel round the figure, drawn into the strip once when it is cut (no cost per frame),
    so a light cloak or pale hair still reads on bright sand or snow. Colours inside the figure are untouched. ?outline=0 turns it off */
 const RIM=Q.get('outline')!=='0';
+/* b453 phones keep the original two-ring edge even on the sharp sets: their strips were never stretched, and at 1x on a small screen that edge is what keeps the figure crisp on dark ground */
+const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 /* b445: classes drawn with the sharp strips; ?sharp=1 on, ?sharp=elf the first sample only, ?sharp=0 off */
 /* b446 test switch: everything of the sharpness work (sharp heroes, softened monster edges, phone resolution floor, sharper phone ground)
    is on only with ?sharp=1 (remembered on this device) until it is approved; ?sharp=0 turns it off again. Without it the game is exactly as before. */
@@ -67,11 +69,12 @@ window.SHARPON=SHV==='1'||SHV==='elf';
 const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight_m','mage_m'];/* b446 second sample: the male knight and male mage join the elves */
 const isHD=(cls,g)=>HD.includes(cls)||HD.includes(cls+'_'+g);
 function zoomNow(){let z=0;try{z=typeof ZM==='number'?ZM:0}catch(e){}if(!(z>0))z=Math.min((innerHeight-150)/350,innerWidth/560);return Math.max(1,Math.min(3.6,z))}
-/* b445 sharp sets: a faint one-pixel line only (was a dark double line that read as a thick black sticker edge on PC) */
+/* b445 sharp sets: one line only, no diagonal second ring. b453: the strip is now cut at screen size, so this one-pixel line stays one screen
+   pixel wide (not the old thick 2x-stretched edge); at .5 it keeps the outline crisp on a phone at 1x and on dark ground (.16 left the edge soft) */
 function rim(c,cw,hd){try{const w=c.width,h=c.height,t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');
   x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle='rgb(22,15,10)';x.fillRect(0,0,w,h);
-  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),d=Math.max(1,Math.round(cw/200));
-  g.globalAlpha=hd?.16:.42;for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d]])g.drawImage(t,a,b);g.globalAlpha=hd?0:.22;if(g.globalAlpha)for(const[a,b]of[[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(t,a,b);
+  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),d=hd?1:Math.max(1,Math.round(cw/200));
+  g.globalAlpha=hd?.5:.42;for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d]])g.drawImage(t,a,b);g.globalAlpha=hd?0:.22;if(g.globalAlpha)for(const[a,b]of[[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(t,a,b);
   g.globalAlpha=1;g.drawImage(c,0,0);t.width=t.height=0;return o}catch(e){return c}}
 function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new Image();im.decoding='async';
   im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
@@ -84,9 +87,9 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
           g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
-      S.strips.push({c:RIM?rim(c,cw,S.hd):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
+      S.strips.push({c:RIM?rim(c,cw,S.hd&&!COARSE):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
-  im.src='art/characters/'+S.src+'?v=452'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
+  im.src='art/characters/'+S.src+'?v=457'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};

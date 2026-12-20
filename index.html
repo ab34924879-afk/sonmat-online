@@ -8038,8 +8038,8 @@ BLD.push({i:Math.round(IKV.x-6.5),j:Math.round(IKV.y-2.6),kind:'potion',snow:1},
     if(d<DWR+1.5){if(lane(i,j)){T[q]=DIRT;O[q]=0}else if(T[q]==DIRT)T[q]=GR;if(d>=DWR+.4&&T[q]!=DIRT)O[q]=8;else if(O[q]==8)O[q]=0}
     else{T[q]=DIRT;O[q]=0}}}
 const DWB={};{const taken=[],near=(i,j)=>{for(let b=-1;b<=3;b++)for(let a=-1;a<=3;a++){const q=id(i+a,j+b);if(T[q]==DIRT||T[q]==WATER||O[q]==8||T[q]==STONE)return true}return taken.some(([a,b])=>Math.abs(a-i)<4&&Math.abs(b-j)<4)};
-  for(const[k,a0,r0]of[['smith',0,5.8],['potion',Math.PI/2,5.8],['house',Math.PI,5.8],['jewel',3*Math.PI/2,5.8],['house3',Math.PI+.5,7.4],['house4',-.5,7.4]]){let got=null;for(let t=0;t<30&&!got;t++){const a=a0+(t%2?1:-1)*Math.ceil(t/2)*.07,r=r0+(t>15?.6:0),i=Math.round(DW.x+Math.cos(a)*r-1.5),j=Math.round(DW.y+Math.sin(a)*r-1.5);if(!near(i,j))got={i,j}}
-    if(!got)continue;taken.push([got.i,got.j]);DWB[k]=got;BLD.push({i:got.i,j:got.j,kind:k=='smith'||k=='potion'||k=='jewel'?k:'house'})}}
+  for(const[k,a0,r0]of[['smith',0,5.8],['potion',Math.PI/2,5.8],['armor',Math.PI,5.8],['jewel',3*Math.PI/2,5.8],['house3',Math.PI+.5,7.4],['house4',-.5,7.4]]){let got=null;for(let t=0;t<30&&!got;t++){const a=a0+(t%2?1:-1)*Math.ceil(t/2)*.07,r=r0+(t>15?.6:0),i=Math.round(DW.x+Math.cos(a)*r-1.5),j=Math.round(DW.y+Math.sin(a)*r-1.5);if(!near(i,j))got={i,j}}
+    if(!got)continue;taken.push([got.i,got.j]);DWB[k]=got;BLD.push({i:got.i,j:got.j,kind:k=='smith'||k=='potion'||k=='jewel'||k=='armor'?k:'house'})}}
 /* 붉은모래 마을 layout: the west desert road runs straight through; a sandstone square in the middle with a well; the forge, shop, inn,
    warehouse and teleporter on an inner ring and five houses on an outer ring, each with at least one clear tile all round so no
    building touches another or the road. Buildings are 3x3 solid blocks like every other town; they keep kind 'house' or a shop kind
@@ -8102,7 +8102,8 @@ function zoneOf(x,y){if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객�
 const NPCS=[{kind:'weapon',look:'smith',x:C-5.5,y:C-1.5,name:'대장장이 하르반',title:'무기 상점'},{kind:'potion',x:C-1.5,y:C-5.5,name:'약초상 미렐',title:'물약 상점'},{kind:'skill',x:C+4.5,y:C-3.2,name:'현자 오르웬',title:'스킬 상인'},{kind:'armor',look:'smith',x:C-4.6,y:C+4.2,name:'갑주장인 가람',title:'방어구 상점'},{kind:'store',x:C+2.3,y:C+4.6,name:'창고지기 보담',title:'창고'}];
 /* 여명의 마을 people: the smith and the herbalist keep their shops; the storekeeper and the watch captain stand in the square */
 {const door=(b,k)=>k=='smith'?{x:b.i+3.5,y:b.j+1.5}:{x:b.i+1.5,y:b.j+3.5};
-  if(DWB.smith)NPCS.push({kind:'smith',...door(DWB.smith,'smith'),name:'대장장이 단우',title:'무기·방어구 상점'});
+  if(DWB.smith)NPCS.push({kind:'weapon',look:'smith',...door(DWB.smith,'smith'),name:'대장장이 단우',title:'무기 상점'});
+  if(DWB.armor)NPCS.push({kind:'armor',look:'smith',...door(DWB.armor,'smith'),name:'갑주장인 무쇠',title:'방어구 상점'});
   if(DWB.potion)NPCS.push({kind:'potion',...door(DWB.potion,'potion'),name:'약초상 새벽',title:'물약 상점'});
   if(DWB.jewel)NPCS.push({kind:'acc',...door(DWB.jewel,'smith'),name:'세공사 윤슬',title:'장신구 상점'});
   const sq=(a,r)=>{for(let t=0;t<24;t++){const b=a+t*.27,x=DW.x+Math.cos(b)*r,y=DW.y+Math.sin(b)*r,q=id(Math.floor(x),Math.floor(y));if(!O[q]&&T[q]!=WATER)return{x,y}}return{x:DW.x+1,y:DW.y+1}};
@@ -10602,7 +10603,7 @@ for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTa
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},
   potion:{wall:['#3a3424','#221d12'],floor:['#5e4a32','#3c2e1e'],glow:'190,255,170',say:'어서 와요. 오늘 달인 물약이 아주 잘 됐어요.'},
   skill:{wall:['#2c2638','#18141f'],floor:['#4a3c34','#2c221c'],glow:'170,140,255',say:'배움에 늦은 때란 없다네. 앉게나.'},
-  weapon:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지. 갑옷은 남쪽 갑주장인 가람에게 가 보시오.'},
+  weapon:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지. 갑옷은 옆 방어구 상점에서 파오.'},
   armor:{wall:['#342a2c','#1e1618'],floor:['#56463a','#382c22'],glow:'255,190,120',say:'어서 오게. 투구부터 신발까지, 몸을 지킬 건 다 여기 있네.'},
   acc:{wall:['#2a3434','#161e1e'],floor:['#54442e','#34291b'],glow:'140,230,255',say:'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.'}};
 function drawInterior(cv,n,fig){const K=INTK[n.kind]||INTK.potion,dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth*dpr|0,H=cv.clientHeight*dpr|0;if(!W||!H)return;cv.width=W;cv.height=H;const g=cv.getContext('2d'),R2=rng(n.name.length*97);
@@ -12882,6 +12883,7 @@ const NPC_LOOK={
   '약초상 단비':{g:'f',cls:'mage',hc:[0x2a1c18,0x120a08],eq:{a:'a_leather',p:'p_cloth',b:'b_leather'}},
   '현자 오르웬':{g:'m',cls:'mage',hc:[0xeeeae2,0xbab2a6],eq:{a:'a_robe',h:'h_star',g:'g_star',b:'b_star',w:'st_star'}},
   '갑주장인 가람':{g:'m',cls:'knight',hc:[0x8a3a1e,0x4a1a0a],eq:{a:'a_plate',g:'g_iron',b:'b_iron',p:'p_leather',sh:'sh_kite'}},
+  '갑주장인 무쇠':{g:'f',cls:'knight',hc:[0x2a1a12,0x140a06],eq:{a:'a_mail',h:'h_iron',g:'g_iron',b:'b_iron',p:'p_leather'}},
   '세공사 윤슬':{g:'f',cls:'mage',hc:[0x2a3448,0x121826],eq:{a:'a_robe',g:'g_star',b:'b_star'}},
   '창고지기 보담':{g:'m',cls:'knight',hc:[0x7a726a,0x4a443e],eq:{a:'a_leather',p:'p_leather',b:'b_leather',g:'g_leather'}},
   '뱃사공 도윤':{g:'m',cls:'squire',hc:[0x1a1614,0x0c0a08],eq:{s:'s_cotton',p:'p_cloth',b:'b_leather',h:'h_leather'}},

@@ -1052,7 +1052,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=7"></script><script src="fieldart/fieldart.js?v=5"></script>
-<script src="sprite/walkcalm.js?v=428"></script><script src="sprite/hero-sprites.js?v=428"></script>
+<script src="sprite/walkcalm.js?v=438"></script><script src="sprite/hero-sprites.js?v=438"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -11912,7 +11912,7 @@ function pvSpr(){const K=window.KSPR;if(!K||!K.on||!P.cls)return null;const g=P.
       const f0=S.f[0],sw=Math.max(8,ow/7|0),sh=Math.max(8,oh/7|0),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(f0,0,0,sw,sh);q.globalCompositeOperation='source-in';q.fillStyle='#ffc25a';q.fillRect(0,0,sw,sh);
       const h2=document.createElement('canvas');h2.width=sw+4;h2.height=sh+4;const w=h2.getContext('2d');w.imageSmoothingQuality='high';for(const[dx,dy]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]])w.drawImage(sm,2+dx,2+dy);
       S.halo=h2;S.ready=true}catch(e){S.bad=true}};
-  im.onerror=()=>{S.bad=true};im.src='art/characters/'+src+'?v=4';return null}
+  im.onerror=()=>{S.bad=true};im.src='art/characters/'+src+'?v=438';return null}
 function pvStill(){const H3=window.HERO3D;if(!H3||H3.broken||!heroOn||!H3.shot)return null;const look={g:P.gender,cls:P.cls,eq:INV.eq},k=JSON.stringify(look);if(PVC&&PVC.k===k)return PVC;
   let im;try{/* b362: facing you in the calm standing pose of the select screen, cropped to the figure */im=pvCrop(H3.shot(look,-1,1.05,MOBILE?460:620,0,'pv',0))}catch(e){return null}
   /* soft gold halo: a tiny gold silhouette, smudged, drawn a little larger behind the figure */
@@ -14932,7 +14932,7 @@ function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const a0=actU('sw',P.swin
    The head line comes from the drawn figure's height (hero sheets: KSPR.H, monster art: its idle/walk height), not from the frame on screen,
    so the plate stays put while walking, attacking, turning or flipping. Font, outline, colours and bar look are unchanged. */
 const NP_HG=5,NP_NG=3,NPC_HEAD=44,GUARD_HEAD=48;/* townsfolk (hat tops) and town guards (helmet crests) stand about this tall */
-const heroHeadH=()=>window.KSPR&&KSPR.on?KSPR.H*1.08:51;/* drawn heroes: hair, hats and helmets reach about 1.03-1.07 x KSPR.H above the feet */
+const heroHeadH=()=>window.KSPR&&KSPR.on?KSPR.H*1.1:51;/* drawn heroes: hair, hats and helmets reach about 1.04-1.09 x KSPR.H above the feet (b438 slimmer bodies, legs longer) */
 function mobHeadH(m){const M=window.MOBART&&window.MOBART_META&&MOBART_META[m.type];
   if(M&&M.idle){const H=MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1),R=window.MOBART_HEAD&&MOBART_HEAD[m.type],h=H*(R?R[m._arow||0]||R[0]:1);
     /* the head line differs a little per facing row (a back view shows the top of a club or hood); the plate glides to it instead of jumping */

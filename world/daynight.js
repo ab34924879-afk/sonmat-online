@@ -52,10 +52,13 @@ function draw(ctx,o){update();
   const W=o.W,H=o.H,lo=o.MOBILE||o.LQ>=1;
   /* dusk and dawn colour: a rose-amber evening, a pink-gold morning (one translucent fill) */
   if(!o.dlay&&(ST.dusk>.01||ST.dawn>.01)){const pa=ctx.globalAlpha;ctx.globalAlpha=1;
-    if(ST.dusk>.01){ctx.fillStyle=`rgba(255,128,60,${.13*ST.dusk})`;ctx.fillRect(0,0,W,H);
-      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,150,80,${.45*ST.dusk})`,`rgba(120,60,120,${.35*ST.dusk})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
-    if(ST.dawn>.01){ctx.fillStyle=`rgba(255,170,170,${.1*ST.dawn})`;ctx.fillRect(0,0,W,H);
-      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,200,150,${.4*ST.dawn})`,`rgba(150,140,210,${.3*ST.dawn})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
+    /* b427: the evening and morning colour MULTIPLY the scene (like the night map) instead of laying a translucent sheet over it:
+       the old orange sheet lifted every shadow, so on big PC screens the evening fields looked flat, muddy and blurry */
+    const mul=(t,a)=>{const c=i=>Math.round(255-(255-t[i])*a);ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${c(0)},${c(1)},${c(2)})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'};
+    if(ST.dusk>.01){mul([255,226,198],ST.dusk);
+      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,150,80,${.22*ST.dusk})`,`rgba(120,60,120,${.16*ST.dusk})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
+    if(ST.dawn>.01){mul([255,228,220],ST.dawn);
+      if(!lo){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=lin(ctx,0,0,0,H,[`rgba(255,200,150,${.2*ST.dawn})`,`rgba(150,140,210,${.15*ST.dawn})`]);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}}
     ctx.globalAlpha=pa}
   if(k<.005)return 0;
   /* moonlight drains a little colour before it darkens (desktop: one blend fill) */

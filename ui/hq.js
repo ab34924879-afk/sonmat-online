@@ -23,8 +23,8 @@
    happens when a window opens, changes or the browser is resized. */
 (function(){
   if(/[?&]uihq=0\b/.test(location.search))return;
-  /* b424: character select left out. Its 1000px-wide stage hit the 46%-of-width cap and was shrunk to 0.85x;
-     it now sizes itself from the window height in CSS (index.html, 'b424 PC'), which also keeps its canvases sharp. */
+  /* b426: character select left out. Its 1000px-wide stage hit the 46%-of-width cap and was shrunk to 0.85x;
+     it now sizes itself from the window height in CSS (index.html, 'b426 PC'), which also keeps its canvases sharp. */
   const IDS=['login','srvOv'];let q=0;
   function fit(){q=0;const B=document.body,pc=!B.classList.contains('touch')&&innerWidth>=900&&innerHeight>=560;
     for(const id of IDS){const ov=document.getElementById(id);if(!ov)continue;const box=ov.querySelector(':scope>.box');if(!box)continue;

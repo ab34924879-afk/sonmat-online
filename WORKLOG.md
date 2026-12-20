@@ -11,6 +11,18 @@ README·이전 ChatGPT 기록 등 safe-audit 브랜치의 다른 변경은 가�
 - 변경 파일: index.html, sprite/hero-sprites.js, sprite/shadowx.js(새), mobart/mobart.js, art/mobs/meta.js·meta.json(rim·v 표시만),
   art/mobs/soft/*.webp(새 16장), tools/build_shadowx.py·soften_rim_mobart.py(새), version.txt 448.
 - 건드리지 않음: 능력치, 경험치, 몬스터 배치, 공격·충돌·이동 판정, 저장 데이터, Firebase, 운영자 계정, NPC·상점·텔레포터.
+## 2026-12-20 · 어느 방향으로 끌어도 반복 공격 (브랜치 claude/project-thread-aszo7z, 빌드 448)
+
+### 한 일
+- 몬스터를 누른 채 끌면 반복 공격: 아래로만 되던 것을 위·아래·옆·대각선 어느 방향이든 26px 이상 끌면 걸리게 함(PC 마우스, 폰 터치 모두).
+- 그냥 클릭(한 번 치고 멈춤), 톡 누르기(선택만), 멈추는 방법은 그대로.
+
+### 변경 파일
+- `index.html`(끌기 판정 1곳), `version.txt`
+
+### 확인
+- tester 계정(오프라인), 헤드리스 Chromium, 기사 Lv20. 위·오른쪽·왼쪽 위 대각선으로 끌기를 폰(Pixel 7 가로)·PC 각각 7초: 모두 계속 공격. PC 그냥 클릭은 한 번, 폰 톡은 선택만. 페이지 오류 0.
+
 ## 2026-12-20 · 폰에서도 몬스터 끌어내리면 반복 공격 (브랜치 claude/project-thread-aszo7z, 빌드 447)
 
 ### 한 일

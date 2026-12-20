@@ -10,9 +10,9 @@
   const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*S);c.height=Math.ceil(h*S);const x=c.getContext('2d');x.scale(S,S);f(x);return c};
   const PAL={
     elf:{sh:['#e2bd86','#a8743f','#5b3519'],line:'rgba(28,16,8,.85)',wrap:'#d8b45a',wrapD:'#7a5a1c',fe:['#f3eed8','#c9cf9c'],feD:['#b9b893','#87905e'],bar:'rgba(104,118,56,.75)',feEdge:'rgba(60,62,30,.8)',
-      hd:['#f4f8fb','#b9c4cc'],hdD:['#6f7a84','#3f464e'],hdLine:'rgba(18,22,28,.9)',nock:'#3b2a1a'},
-    mob:{sh:['#8a7357','#5a4630','#2e2216'],line:'rgba(14,10,6,.9)',wrap:'#6a5a44',wrapD:'#3a2e22',fe:['#4c4741','#2f2b27'],feD:['#2c2824','#1a1715'],bar:'rgba(120,40,30,.6)',feEdge:'rgba(8,6,4,.9)',
-      hd:['#b7aa98','#857766'],hdD:['#5a4e42','#3a3028'],hdLine:'rgba(10,8,6,.95)',nock:'#1e1712'}
+      hd:['#ffffff','#c8d2da'],hdD:['#86919b','#4e5660'],hdLine:'rgba(18,22,28,.9)',nock:'#3b2a1a'},
+    mob:{sh:['#a88c68','#6c5539','#3a2b1c'],line:'rgba(14,10,6,.9)',wrap:'#6a5a44',wrapD:'#3a2e22',fe:['#4c4741','#2f2b27'],feD:['#2c2824','#1a1715'],bar:'rgba(120,40,30,.6)',feEdge:'rgba(8,6,4,.9)',
+      hd:['#d2c1a6','#9a8670'],hdD:['#6e5a46','#46382a'],hdLine:'rgba(10,8,6,.95)',nock:'#1e1712'}
   };
   function paint(k){const p=PAL[k];
     return mk(X1-X0,Y1-Y0,x=>{x.translate(-X0,-Y0);x.lineJoin='round';x.lineCap='round';const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)};
@@ -21,13 +21,13 @@
         const g=x.createLinearGradient(-9.4,0,-17.6,0);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);x.fillStyle=g;x.fill();
         x.save();x.clip();/* barred pattern and fine barbs: the painted look */
         x.fillStyle=p.bar;for(const bx of[-12.4,-14.5,-16.5]){x.beginPath();x.moveTo(bx,0);x.lineTo(bx-.55,0);x.lineTo(bx-1.75,sgn*3.2);x.lineTo(bx-1.2,sgn*3.2);x.closePath();x.fill()}
-        x.strokeStyle=sgn<0?'rgba(255,255,255,.35)':'rgba(0,0,0,.18)';x.lineWidth=.12;x.beginPath();for(let bx=-9.8;bx>-17.8;bx-=.42){x.moveTo(bx,0);x.lineTo(bx-1.5,sgn*3.2)}x.stroke();x.restore();
+        x.strokeStyle=sgn<0?(k=='mob'?'rgba(200,180,160,.3)':'rgba(255,255,255,.35)'):'rgba(0,0,0,.18)';x.lineWidth=.12;x.beginPath();for(let bx=-9.8;bx>-17.8;bx-=.42){x.moveTo(bx,0);x.lineTo(bx-1.5,sgn*3.2)}x.stroke();x.restore();
         x.strokeStyle=p.feEdge;x.lineWidth=.32;x.beginPath();x.moveTo(-9.4,0);x.quadraticCurveTo(-12.6,sgn*.85,-15.6,sgn*2.5);x.quadraticCurveTo(-17.2,sgn*2.95,-17.9,sgn*2.4);x.lineTo(-17.2,sgn*.45);x.stroke()};
       feather(1,p.feD);
       /* shaft: thin, lit from above */
       x.fillStyle=p.line;rr(-18.6,-.95,25.4,1.9,.8);x.fill();
       {const g=x.createLinearGradient(0,-.62,0,.62);g.addColorStop(0,p.sh[0]);g.addColorStop(.45,p.sh[1]);g.addColorStop(1,p.sh[2]);x.fillStyle=g;x.fillRect(-18.2,-.62,24.6,1.24)}
-      x.strokeStyle='rgba(255,240,210,.35)';x.lineWidth=.16;x.beginPath();x.moveTo(-9,-.38);x.lineTo(5.6,-.38);x.stroke();/* grain glint */
+      x.strokeStyle=k=='mob'?'rgba(232,206,170,.5)':'rgba(255,240,210,.35)';x.lineWidth=k=='mob'?.22:.16;x.beginPath();x.moveTo(-9,-.38);x.lineTo(5.6,-.38);x.stroke();/* grain glint (b420: a little stronger on the dark monster shaft so it reads on dark ground) */
       feather(-1,p.fe);
       /* nock: a darker cap with the string notch */
       x.fillStyle=p.nock;rr(-19.3,-1.05,1.6,2.1,.5);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-19.1,-.85,1.1,.35);
@@ -38,7 +38,7 @@
       const leaf=()=>{x.beginPath();x.moveTo(6.1,-.62);x.quadraticCurveTo(7.6,-1.75,9.4,-1.45);x.quadraticCurveTo(11.6,-.9,13.6,0);x.quadraticCurveTo(11.6,.9,9.4,1.45);x.quadraticCurveTo(7.6,1.75,6.1,.62);x.closePath()};
       const crude=()=>{x.beginPath();x.moveTo(6.1,-.8);x.lineTo(7.4,-2);x.lineTo(13.4,0);x.lineTo(7.4,2);x.lineTo(6.1,.8);x.closePath()};
       const head=k=='mob'?crude:leaf;
-      head();x.strokeStyle=p.hdLine;x.lineWidth=.6;x.stroke();
+      head();x.strokeStyle=p.hdLine;x.lineWidth=.7;x.stroke();
       x.save();head();x.clip();
       {const g=x.createLinearGradient(6,0,13.4,0);g.addColorStop(0,p.hd[1]);g.addColorStop(.6,p.hd[0]);g.addColorStop(1,p.hd[1]);x.fillStyle=g;x.fillRect(6,-3,8,3)}
       {const g=x.createLinearGradient(6,0,13.4,0);g.addColorStop(0,p.hdD[1]);g.addColorStop(1,p.hdD[0]);x.fillStyle=g;x.fillRect(6,0,8,3)}
@@ -59,7 +59,7 @@
     /* X,Y: screen spot of the arrow's middle; an: screen angle; Y0g: the ground under it (for the shadow);
        o.k 'elf' or 'mob', o.sk skill arrow (wind wrapped), o.t seconds since loosed, o.lq quality (0 high .. 2 low), o.time clock */
     fly(ctx,X,Y,an,Yg,o){const c=get(),t=o.t||0,lq=o.lq||0,sk=o.sk;
-      if(lq<2&&Yg!=null){const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.5;ctx.save();ctx.translate(X,Yg);ctx.rotate(Math.atan2(Math.sin(an)*.5,Math.cos(an)));ctx.drawImage(c.sh,-15,-3,30,6);ctx.restore();ctx.globalAlpha=pa}
+      if(lq<2&&Yg!=null){const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.34;ctx.save();ctx.translate(X,Yg);ctx.rotate(Math.atan2(Math.sin(an)*.5,Math.cos(an)));ctx.drawImage(c.sh,-13,-2.2,26,4.4);/* b420 a lighter, slimmer shadow so it never reads as a separate floating blob */ctx.restore();ctx.globalAlpha=pa}
       ctx.save();ctx.translate(X,Y);ctx.rotate(an);
       /* the streak grows over the first few frames, so it never shows ahead of the bow */
       const tl=Math.min(1,t/.09)*(sk?34:24);

@@ -21,13 +21,13 @@
         const g=x.createLinearGradient(-9.4,0,-17.6,0);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);x.fillStyle=g;x.fill();
         x.save();x.clip();/* barred pattern and fine barbs: the painted look */
         x.fillStyle=p.bar;for(const bx of[-12.4,-14.5,-16.5]){x.beginPath();x.moveTo(bx,0);x.lineTo(bx-.55,0);x.lineTo(bx-1.75,sgn*3.2);x.lineTo(bx-1.2,sgn*3.2);x.closePath();x.fill()}
-        x.strokeStyle=sgn<0?(k=='mob'?'rgba(200,180,160,.3)':'rgba(255,255,255,.35)'):'rgba(0,0,0,.18)';x.lineWidth=.12;x.beginPath();for(let bx=-9.8;bx>-17.8;bx-=.42){x.moveTo(bx,0);x.lineTo(bx-1.5,sgn*3.2)}x.stroke();x.restore();
+        x.strokeStyle=sgn<0?(k=='mob'?'rgba(210,190,168,.42)':'rgba(255,255,255,.35)'):'rgba(0,0,0,.18)';x.lineWidth=.12;x.beginPath();for(let bx=-9.8;bx>-17.8;bx-=.42){x.moveTo(bx,0);x.lineTo(bx-1.5,sgn*3.2)}x.stroke();x.restore();
         x.strokeStyle=p.feEdge;x.lineWidth=.32;x.beginPath();x.moveTo(-9.4,0);x.quadraticCurveTo(-12.6,sgn*.85,-15.6,sgn*2.5);x.quadraticCurveTo(-17.2,sgn*2.95,-17.9,sgn*2.4);x.lineTo(-17.2,sgn*.45);x.stroke()};
       feather(1,p.feD);
       /* shaft: thin, lit from above */
       x.fillStyle=p.line;rr(-18.6,-.95,25.4,1.9,.8);x.fill();
       {const g=x.createLinearGradient(0,-.62,0,.62);g.addColorStop(0,p.sh[0]);g.addColorStop(.45,p.sh[1]);g.addColorStop(1,p.sh[2]);x.fillStyle=g;x.fillRect(-18.2,-.62,24.6,1.24)}
-      x.strokeStyle=k=='mob'?'rgba(232,206,170,.5)':'rgba(255,240,210,.35)';x.lineWidth=k=='mob'?.22:.16;x.beginPath();x.moveTo(-9,-.38);x.lineTo(5.6,-.38);x.stroke();/* grain glint (b420: a little stronger on the dark monster shaft so it reads on dark ground) */
+      x.strokeStyle=k=='mob'?'rgba(238,214,180,.62)':'rgba(255,240,210,.35)';x.lineWidth=k=='mob'?.26:.16;x.beginPath();x.moveTo(-9,-.38);x.lineTo(5.6,-.38);x.stroke();/* grain glint (b420: a little stronger on the dark monster shaft so it reads on dark ground) */
       feather(-1,p.fe);
       /* nock: a darker cap with the string notch */
       x.fillStyle=p.nock;rr(-19.3,-1.05,1.6,2.1,.5);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-19.1,-.85,1.1,.35);

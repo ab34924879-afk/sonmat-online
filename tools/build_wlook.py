@@ -31,8 +31,14 @@ def key(img, bg):
     a = np.asarray(img.convert('RGB')).astype(np.float32)
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
     s = np.minimum(R, B) - G if bg == 'magenta' else G - np.maximum(R, B)
-    al = np.clip(1 - (s - 60) / 110, 0, 1)
-    M = np.array(BG[bg], np.float32)
+    # the generator's backdrop is not always pure (e.g. 30,207,53 instead of 0,255,0):
+    # measure it on the border and scale the key thresholds to it, or a dull backdrop leaves a haze
+    edge = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+    M = np.median(edge, 0).astype(np.float32)
+    sb = (min(M[0], M[2]) - M[1]) if bg == 'magenta' else (M[1] - max(M[0], M[2]))
+    if sb < 120: M = np.array(BG[bg], np.float32); sb = 255.
+    lo, hi = 60 * sb / 255, 170 * sb / 255
+    al = np.clip(1 - (s - lo) / (hi - lo), 0, 1)
     col = np.clip((a - (1 - al)[..., None] * M) / np.maximum(al, 1e-3)[..., None], 0, 255)
     if bg == 'magenta':  # leftover pink fringe: pull red/blue down to the green level where they both overshoot it
         sp = np.minimum(col[..., 0], col[..., 2]) - col[..., 1]; f = np.clip(sp - 40, 0, None) * (al < .98)

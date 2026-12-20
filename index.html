@@ -733,6 +733,44 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 .ov .pnl .ph .x{border:1px solid transparent;background:linear-gradient(#3a2a18,#1a120a) padding-box,var(--guRimS) border-box;color:#f1d48a}
 .escB .go{border:1px solid transparent;border-radius:6px;background:linear-gradient(#f6d98e,#d9a84a 45%,#b07a26) padding-box,var(--guRim) border-box;color:#2a1a06;box-shadow:inset 0 1px 0 #fff6,inset 0 -3px 6px #6a3e0c66,0 2px 6px #0008}
 .escB .go.alt{background:linear-gradient(#262229,#141217) padding-box,var(--guRimS) border-box;color:#ecdcb4;border:1px solid transparent;box-shadow:inset 0 1px 0 #ffe6a01a,0 1px 3px #0008}.escB .go.alt:hover{background:linear-gradient(#332c36,#1a171d) padding-box,var(--guRim) border-box;color:#f6dc94}
+/* b424 PC: the character select grows with the monitor. Sizes follow the window height (vh), so a big monitor gets big
+   heroes; on wide screens the details panel moves beside the stage so the heroes can use most of the height. Phones keep their layout. */
+@media (min-width:1100px) and (min-height:621px){
+#slotOv.dk .box{max-width:min(96vw,118vh);padding:2.2vh 1.2vh 1.6vh}
+#slotOv.dk h2{font-size:clamp(34px,4.6vh,76px)}
+#slotOv.dk #slotWho{font-size:clamp(12px,1.3vh,20px);gap:.8vh;margin:.6vh 0 0}
+#slotOv.dk #slotWho button{font-size:clamp(12px,1.25vh,19px);padding:.45vh 1.1vh;border-radius:.8vh}
+#slotOv.dk #slotL{margin:.8vh 0}
+#slotOv.dk .csStage.pbg{background-image:url(portrait/bg/select2x.webp?v=424)}
+#slotOv.dk .csStage{min-height:0;height:47vh;margin-top:1vh;flex:0 0 auto}
+#slotOv.dk .csSlot{max-width:27vh}
+#slotOv.dk .csSlot .plate b{font-size:clamp(16px,2.1vh,32px)}
+#slotOv.dk .csSlot .plate small{font-size:clamp(12px,1.35vh,20px)}
+#slotOv.dk .csInfo{max-width:min(92vw,78vh);margin-top:1.6vh;padding:1.6vh 2vh 1.5vh}
+#slotOv.dk .csInfo h3{font-size:clamp(16px,2.1vh,32px);margin-bottom:1.1vh}
+#slotOv.dk .csInfo dl{font-size:clamp(13px,1.5vh,23px);gap:.7vh 1.1vh}
+#slotOv.dk .csInfo dd{padding:.55vh 1vh;border-radius:.6vh}
+#slotOv.dk .csQuote{font-size:clamp(14px,1.6vh,24px);padding:1.2vh 1.7vh;margin-top:1.2vh}
+#slotOv.dk .csBtns{gap:.9vh;margin-top:1.3vh}
+#slotOv.dk .csBtns .go{font-size:clamp(18px,2.05vh,30px);min-height:clamp(48px,5.2vh,80px);padding:.8vh 3.6vh}
+#slotOv.dk .csBtns .csDel{font-size:clamp(14px,1.5vh,22px);padding:0 1.8vh;border-radius:1vh}
+#slotOv.dk .csInfo .csHint{font-size:clamp(12px,1.35vh,20px)}
+#slotOv.dk .csIntro{font-size:clamp(13px,1.45vh,22px);max-width:62vh;margin-top:1.2vh;line-height:1.55}
+#slotOv.dk .box>.csHint{font-size:clamp(12px,1.25vh,19px);margin-top:.6vh}
+}
+@media (min-width:1100px) and (min-height:621px) and (min-aspect-ratio:3/2){
+#slotOv.dk .box{max-width:min(96vw,190vh)}
+#slotOv.dk #slotL{display:grid;grid-template-columns:minmax(0,1fr) min(30vw,50vh);column-gap:2.4vh;align-items:center;margin:1.4vh 0 .6vh}
+#slotOv.dk .csStage{height:max(300px,calc(84.5vh - 120px));margin-top:0}
+#slotOv.dk .csSlot{max-width:none}
+#slotOv.dk .csInfo{max-width:none;margin:0;padding:2.4vh 2.2vh 2.2vh}
+#slotOv.dk .csInfo h3{font-size:clamp(18px,2.6vh,38px);margin-bottom:1.6vh}
+#slotOv.dk .csInfo dl{grid-template-columns:auto 1fr;gap:1vh 1.4vh}
+#slotOv.dk .csQuote{margin-top:1.8vh;min-height:4.8vh}
+#slotOv.dk .csBtns{margin-top:2vh}
+#slotOv.dk .csIntro{max-width:none;margin-top:.6vh}
+}
+}
 </style>
 <script src="shop/inworld.js"></script>
 <style id="crtCss">
@@ -813,7 +851,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=423">')</script>
-<script src="ui/hq.js?v=423"></script>
+<script src="ui/hq.js?v=424"></script>
 <script src="guard/guards.js?v=410"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>

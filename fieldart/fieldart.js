@@ -15,7 +15,7 @@ function load(cat,cb){const im=new Image();im.decoding='async';
   im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map(m=>{const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
       return{c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S}});cb()};
   im.onerror=()=>{console.warn('FIELDART: missing',cat);cb()};
-  im.src='art/field/'+cat+'.webp?v=2'}
+  im.src='art/field/'+cat+'.webp?v=3'}
 for(const cat in META){if(LAZY(cat))continue;left++;load(cat,()=>{if(!--left)done()})}
 const ASKED={};
 FA.want=cat=>{if(FA.cells[cat])return FA.cells[cat];if(!ASKED[cat]&&META[cat]){ASKED[cat]=1;load(cat,()=>{})}return null};

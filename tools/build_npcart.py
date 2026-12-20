@@ -13,10 +13,12 @@ S = 3          # stored px per game px
 ADULT = 64     # game px from the crown of a tall adult's head to the boots
 # sheet: people left to right, and the sheet px height of a tall adult in that sheet
 SPEC = [
-    ('npc_A.png', 650, ['대장장이 하르반', '갑주장인 가람', '약초상 미렐', '현자 오르웬', '창고지기 보담']),
+    ('npc_A.png', 650, ['대장장이 하르반', '갑주장인 가람', '약초상 미렐', '현자 오르웬', None]),  # b425 review: the stout keeper was redrawn leaner in npc_E
+
     ('npc_B.png', 650, ['대장장이 단우', '갑주장인 무쇠', '약초상 새벽', '세공사 윤슬', '창고지기 미루']),
     ('npc_C.png', 610, ['여객선 선원 물결', '여객선 선원 여울', '뱃사공 도윤', '섬 뱃사공 노을', '어부 갈매']),
-    ('npc_D.png', 560, ['약초상 해솔', '약초상 단비', '약초상 설화', '비행사 하늘', '비행사 서윤', '얼음낚시꾼 마루']),
+    ('npc_D.png', 560, ['약초상 해솔', '약초상 단비', '약초상 설화', '비행사 하늘', '비행사 서윤', None]),
+    ('npc_E.png', 445, ['창고지기 보담', '얼음낚시꾼 마루']),
 ]
 
 def key(path):
@@ -47,6 +49,8 @@ def main(raw, out):
         assert len(objs) == len(who), (f, len(objs))
         k = ADULT * S / ref
         for o, nm in zip(objs, who):
+            if nm is None:
+                continue
             w2, h2 = max(1, round(o.width * k)), max(1, round(o.height * k))
             r = grade(o.resize((w2, h2), Image.LANCZOS))
             fx, fy = foot(r)

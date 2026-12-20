@@ -7,6 +7,7 @@
 <title>손맛 온라인</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2c3a">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=364"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="손맛 온라인"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icons/favicon.ico?v=364" sizes="any">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=364">
 <style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}/* b342: 2D portraits on the select screen breathe gently (compositor-only transform, no redraw) */
@@ -14950,7 +14951,7 @@ if(ACCT)$('goBtn').focus();
 }
 </script>
 <script>
-(()=>{if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));let ev=null;const row=document.getElementById("instRow"),b=document.getElementById("instBtn");addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!matchMedia("(display-mode: standalone)").matches)row.hidden=false});b.onclick=async e=>{e.stopPropagation();if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;row.hidden=true};addEventListener("appinstalled",()=>{row.hidden=true})})();
+(()=>{/* b393: 설치형 웹앱. 파일은 폰에 저장해 두고 새 빌드가 나오면 한 번만 확인(sw.js). 폰이 저장 공간 정리할 때 지우지 않게 요청 */if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(_){}});const _ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),_sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||/[?&]app=/.test(location.search);if(_ios&&!_sa){const r0=document.getElementById("instRow"),b0=document.getElementById("instBtn");if(r0&&b0){r0.hidden=false;b0.addEventListener("click",e=>{e.stopPropagation();alert("아이폰은 Safari 아래쪽 공유 버튼(네모에 화살표)을 누른 뒤 '홈 화면에 추가'를 고르면 설치돼요.")})}}let ev=null;const row=document.getElementById("instRow"),b=document.getElementById("instBtn");addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!matchMedia("(display-mode: standalone)").matches)row.hidden=false});b.onclick=async e=>{e.stopPropagation();if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;row.hidden=true};addEventListener("appinstalled",()=>{row.hidden=true})})();
 </script>
 <script>
 (()=>{const k=document.querySelector(".escK");if(!k)return;const A=window.AndroidApp;const ua=/SonmatApp/.test(navigator.userAgent);const m=(A&&typeof A.exit=="function")?"안드로이드 앱 (종료 연결됨)":ua?"안드로이드 앱 (종료 연결 안 됨)":(matchMedia("(display-mode: standalone)").matches?"홈 화면 웹앱 (APK 아님)":"브라우저");const p=document.createElement("p");p.className="sub";p.style.cssText="font-size:11px;opacity:.6;margin-top:4px";p.textContent="실행 환경: "+m;k.after(p)})();

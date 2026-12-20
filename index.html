@@ -1051,7 +1051,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
+<script src="fieldfx/fieldfx.js?v=409"></script><script src="art/drops/meta.js?v=452"></script><script src="fieldfx/drop2.js?v=452"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=450"></script><script src="sprite/shadowx.js?v=448"></script><script src="sprite/hero-sprites.js?v=450"></script>
 <script src="art/mobs/meta.js?v=448"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=448"></script>
@@ -14936,6 +14936,8 @@ function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)
     ctx.fillStyle=L.c;ctx.fillText(L.t,X,y+.5)}
   ctx.restore()}
 function drawDrop(d){const[X,Y]=iso(d.x,d.y),bob=Math.sin(time*4+d.x*3)*2;
+  /* b452 시안 (?drop2=1): painted drop sprites for the sample items (fieldfx/drop2.js); everything else falls through to the old drawing */
+  if(window.DROP2&&DROP2.on&&DROP2.draw(ctx,d,X,Y,time,IT,drops))return;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y-6,0,14,[d.k=='gold'?'rgba(255,210,90,.35)':d.k=='mpot'?'rgba(90,150,255,.32)':d.k=='spot'?'rgba(110,230,110,.3)':d.k=='anti'?'rgba(180,120,255,.3)':'rgba(255,110,90,.3)','rgba(0,0,0,0)']);ctx.fillRect(X-14,Y-20,28,28);ctx.restore();
   if(d.k=='item'){shadow(X,Y,8,3.5);ctx.save();ctx.globalCompositeOperation='lighter';const gl=.6+.4*Math.sin(time*5+d.x);ctx.fillStyle=rad(ctx,X,Y-10,0,22,[`rgba(255,230,140,${.55*gl})`,'rgba(255,200,80,0)']);ctx.fillRect(X-22,Y-32,44,44);ctx.restore();
     ctx.fillStyle=lin(ctx,X-7,0,X+7,0,['#8a5a2a','#5a3818']);ctx.strokeStyle='#1e140c';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(X-7,Y-12+bob,14,10,2);ctx.fill();ctx.stroke();ctx.fillStyle=lin(ctx,0,Y-16,0,Y-11,['#b07a40','#7a4a20']);ctx.beginPath();ctx.ellipse(X,Y-12+bob,7,3.5,0,Math.PI,0);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c040';ctx.fillRect(X-1.5,Y-11+bob,3,4);ctx.strokeRect(X-1.5,Y-11+bob,3,4);ctx.fillStyle='#d8b040';ctx.fillRect(X-7,Y-9+bob,14,1.4);return}

@@ -82,25 +82,37 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
 const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};
-function sheetsK(look,v){if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;
-  const key=look.cls+'_'+look.g+(v?'_'+v:'');if(!(key in SETS)){const s=setFor(look.cls,look.g,v);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;if(s&&isHD(look.cls,look.g))for(const a in s)s[a].hd=true;SETS[key]=s;if(s){s.used=performance.now();for(const a in s)if(a!=='used')load(s[a])}trim()}
+/* b446 memory budget for the sharp sets: a sharp set on a 1080p PC is ~35-40 MB of canvas (a normal one ~8-11 MB).
+   Your own hero always gets one; other players' looks get one only while the sharp sets in memory stay under HDMB,
+   past that they are cut at the normal size (no thrashing, no growth with crowds). Phones cut at the normal size anyway. */
+const HDMB=(()=>{const v=+Q.get('hdmb');return v>0?v:130})();
+function setMB(s,hd){let b=0;for(const a in s){const S=s[a];if(!S||!S.C)continue;const q0=HQ*Math.min(dpr,2)*1.3/S.B,q=Math.min(1,hd?Math.max(q0,HQ*zoomNow()*Math.min(dpr,2)*1.05/S.B):q0),cw=Math.round(S.C*q);b+=cw*cw*S.n*8*4}return b/1e6}
+function hdUsed(){let m=0;for(const k in SETS){const s=SETS[k];if(s&&s.hdMB)m+=s.hdMB}return m}
+function sheetsK(look,v,mine){if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;
+  const key=look.cls+'_'+look.g+(v?'_'+v:'');
+  /* your own hero met a set first cut at the normal size for someone else: cut it again sharp, once */
+  if(mine&&SETS[key]&&!SETS[key].hdMB&&isHD(look.cls,look.g)){const S=SETS[key];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[key]}
+  if(!(key in SETS)){const s=setFor(look.cls,look.g,v);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;
+    if(s&&isHD(look.cls,look.g)){const mb=setMB(s,true);if(mine||hdUsed()+mb<=HDMB){for(const a in s)s[a].hd=true;s.hdMB=mb}}SETS[key]=s;if(s){s.used=performance.now();for(const a in s)if(a!=='used'&&a!=='hdMB')load(s[a])}trim()}
   const S=SETS[key];if(S)S.used=performance.now();return S}
-function ready(SH){if(!SH)return false;for(const a in SH)if(a!=='used'&&!SH[a].ready)return false;return true}
+function ready(SH){if(!SH)return false;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&!SH[a].ready)return false;return true}
 /* the weapon's own set once it is ready; until then the class's plain set if that one is already drawn (no 3D pop on a weapon swap) */
-function sheets(look){const v=wvar(look),S=sheetsK(look,v);if(!v||ready(S))return S;const B=SETS[look.cls+'_'+look.g];return ready(B)?B:S}
+function sheets(look,mine){const v=wvar(look),S=sheetsK(look,v,mine);if(!v||ready(S))return S;const B=SETS[look.cls+'_'+look.g];return ready(B)?B:S}
 /* keep at most 6 sets cut into strips (each is ~10-40 MB of canvas on a phone); the least recently drawn one is dropped and re-cut if it comes back */
 function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));
   for(const k of ks.slice(0,ks.length-6)){const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
-K.has=function(look){return !!look&&ready(sheets(look))};K.isHD=isHD;K.wvar=wvar;
+K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
+K.has=function(look,mine){return !!look&&ready(sheets(look,mine))};K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
 function out(S,row,k){const s=S.strips[row],d=(S.C-222)/2;
-  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[S.src]?SHADOWX[S.src][row]||0:2}}
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[S.src]?shxOf(SHADOWX[S.src][row],k):2}}
+function shxOf(v,k){return Array.isArray(v)?v[k]||0:v||0}
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
    ent: the hero (the player or another player), which keeps its own death clock.
    Returns {f,sc,foot} in the shape drawPlayer uses for 3D frames, or null to keep 3D */
 K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   if(FORCE){const t=performance.now()/1000;if(FORCE==='atk'){an='sA';k=Math.floor(t*8)%8}else if(FORCE==='hit'){an='hit';k=Math.floor(t*4)%2}else if(FORCE==='die'){an='die'}}
-  const SH=sheets(look);if(!SH)return null;
+  const SH=sheets(look,!!ent&&ent===K.me);if(!SH)return null;
   if(an!=='die')ent.kDieT=0;
   const row=((d%8)+8+6)%8;let S,f;
   if(an==='walk'){S=SH.walk;f=Math.floor((((walk*RATE*9/(2*Math.PI))%1)+1)%1*S.n)%S.n}

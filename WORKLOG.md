@@ -2,6 +2,15 @@
 
 작업마다 무엇을 바꿨는지, 어떤 파일을 건드렸는지, 어떻게 확인했는지 남깁니다. 최신 작업이 위에 옵니다.
 
+## 2026-12-21 · 빌드 448: 선명도 작업을 ?sharp=1 시험 스위치로 main에 (기본은 꺼짐, 실제 폰 확인용)
+사용자 결정: "스위치 꺼진 채로 main에 넣기". chatgpt/safe-audit 브랜치의 선명도 작업 중 게임 파일만 최신 main(빌드 446) 위에 옮김.
+README·이전 ChatGPT 기록 등 safe-audit 브랜치의 다른 변경은 가져오지 않음. 자세한 작업·측정 기록은 safe-audit 브랜치 WORKLOG.
+- 스위치 없이 접속: main과 같은 화면·같은 동작(SHARPON=false면 선명 영웅 목록 비어 있음, 몬스터는 원래 그림, 폰 해상도 하한 .65·50fps, 폰 땅 .8배·15조각).
+- 주소 뒤 ?sharp=1: 엘프(남녀)·기사(남)·마법사(남) 선명 그림, 3D용 후처리 생략, 부드러운 그림자가 걸음마다 발을 따라감,
+  늑대·멧돼지·거미·고블린 얇은 외곽선(art/mobs/soft), 폰 해상도 하한 1.6·45fps, 폰 땅 1.2배·8조각. 이 기기에 기억됨, ?sharp=0 끄기.
+- 변경 파일: index.html, sprite/hero-sprites.js, sprite/shadowx.js(새), mobart/mobart.js, art/mobs/meta.js·meta.json(rim·v 표시만),
+  art/mobs/soft/*.webp(새 16장), tools/build_shadowx.py·soften_rim_mobart.py(새), version.txt 448.
+- 건드리지 않음: 능력치, 경험치, 몬스터 배치, 공격·충돌·이동 판정, 저장 데이터, Firebase, 운영자 계정, NPC·상점·텔레포터.
 ## 2026-12-20 · 폰에서도 몬스터 끌어내리면 반복 공격 (브랜치 claude/project-thread-aszo7z, 빌드 447)
 
 ### 한 일

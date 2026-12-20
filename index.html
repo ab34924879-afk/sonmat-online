@@ -1052,8 +1052,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
-<script src="art/field/meta.js?v=7"></script><script src="fieldart/fieldart.js?v=5"></script>
-<script src="sprite/walkcalm.js?v=444"></script><script src="sprite/hero-sprites.js?v=444"></script>
+<script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="sprite/walkcalm.js?v=445"></script><script src="sprite/hero-sprites.js?v=445"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -12246,7 +12246,7 @@ function drawGuardMob(m){const a=m.dead?Math.max(0,m.die/.6):1;if(a<=0)return;ct
 function bldDoor(bd){if(bd.door)return bd.door;const dr=(bd.kind=='smith'||bd.kind=='jewel'||bd.kind=='armor')?'R':'L';return dr=='R'?{x:bd.i+3.5,y:bd.j+1.5,ox:1,oy:0}:{x:bd.i+1.5,y:bd.j+3.5,ox:0,oy:1}}
 for(const n of NPCS){if(!/^(smith|weapon|armor|potion|skill|acc)$/.test(n.kind))continue;for(const bd of BLD){if(bd.kind=='house')continue;const d=bldDoor(bd);if(Math.hypot(n.x-d.x,n.y-d.y)<1.2){n.inside=bd;n.dx=d.x;n.dy=d.y;n.x=d.x;n.y=d.y;bd.npc=n;break}}}
 if(window.GUARDART)GUARDART.setTowns([{x:C,y:C,r:VR,st:'sol'},{x:HV.x,y:HV.y,r:HVR,st:'port'},{x:IKV.x,y:IKV.y,r:IKVR,st:'frost'},{x:IVC.x,y:IVC.y,r:IVR,st:'ember'},{x:DW.x,y:DW.y,r:DWR,st:GUARDART.styles.includes('dawn')?'dawn':'sol'}]);
-if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):s0}});
+if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0)}});
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
 function npcAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=28;for(const n of NPCS){if(npcOff(n))continue;const[X,Y]=iso(n.x,n.y);let d=Math.hypot(sx-X,sy-(Y-24));
   /* a shop keeper inside a house: the door, the sign above it and the 'tap to enter' text all count, with a generous touch area */
@@ -13687,6 +13687,25 @@ function snowArt(bd){if(bd.sa==null||!window.FIELDART)return null;const L=FIELDA
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
   return SBA[key]={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),painted:1}}
+/* b424 painted 솔빛·여명·바람항 buildings (FIELDART tbld1: weapon, armour, jewel shops with the door on the right wall;
+   tbld2: potion shop, skill teacher, house with the door on the left wall). A building whose door is on the other wall gets the
+   mirrored picture. ax is the x of the base centre, the rest are door box, window centres and chimney top, in stored pixels of the art at height h0
+   (scaled to the atlas height, so the art can be resized without touching these). */
+const TBA={},TBD={smith:{h0:250,cat:'tbld1',k:0,side:'R',ax:206,door:[325,330,368,430],win:[[275,150],[130,370]],ch:[165,12]},
+  armor:{h0:256,cat:'tbld1',k:1,side:'R',ax:222,door:[323,340,368,460],win:[[293,140],[128,375]],ch:[183,12]},
+  jewel:{h0:250,cat:'tbld1',k:2,side:'R',ax:218,door:[299,340,344,450],win:[[274,150],[144,385]],ch:[169,12]},
+  potion:{h0:211,cat:'tbld2',k:0,side:'L',ax:194,door:[70,260,115,370],win:[[275,150],[245,320],[340,290]],ch:[145,14]},
+  sage:{h0:230,cat:'tbld2',k:1,side:'L',ax:202,door:[64,310,114,410],win:[[129,160],[314,170],[189,340],[324,330]],ch:null},
+  house:{h0:211,cat:'tbld2',k:2,side:'L',ax:192,door:[60,270,105,370],win:[[125,155],[190,290],[310,290]],ch:[290,12]}};
+function townArt(bd){if(bd.snow||bd.des||!window.FIELDART)return null;const D=TBD[bd.kind];if(!D)return null;const L=FIELDART.want(D.cat);if(!L||!L[D.k])return null;
+  const side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(bd.op?'o':'');if(TBA[key])return TBA[key];
+  const p=L[D.k],W2=p.c.width,f=p.h/D.h0,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2,ay=p.h-3*HH-4,pt=([x,y])=>[fx(x)/2-ax,y*f/2-ay];
+  const c=document.createElement('canvas');c.width=W2;c.height=p.c.height;const g=c.getContext('2d');
+  if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(p.c,0,0);g.setTransform(1,0,0,1,0,0);
+  if(bd.op){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
+    g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
+    g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
+  return TBA[key]={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1}}
 let GINIT=0;
 const GT=[],GTS=1024,GC=new Map();
 /* b316: the wide map is far too big for one ground picture, so the ground is painted in 1024x1024 chunks (world pixels), only round
@@ -14405,9 +14424,9 @@ function drawObj(o,i,j,X,Y,a){
       ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.moveTo(fx-1,fy);ctx.quadraticCurveTo(fx,fy-4*fl,fx+1,fy);ctx.closePath();ctx.fill()}}
   else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(bldAt[id(i,j)].des[0])){const bd=bldAt[id(i,j)],p=FIELDART.cells[bd.des[0]][bd.des[1]];
     /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.drawImage(p.c,X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
-  else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):s0;ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
+  else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0);ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
     if(bd.snow){/* warm window light spilling onto the snow */const fl=.85+.15*Math.sin(time*3+i);lights.push([X-16,Y-34,64,'255,184,104',.34*fl],[X+18,Y-30,64,'255,184,104',.3*fl])}
-    const ch=bd.snow&&bd.sch&&s.painted?bd.sch:bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
+    const ch=s.town?(s.ch&&/^(smith|house)$/.test(bd.kind)?s.ch:null):bd.snow&&bd.sch&&s.painted?bd.sch:bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
       for(let k=bd.sm.length-1;k>=0;k--){const q=bd.sm[k];q.t+=frameDt;if(q.t>4.5){bd.sm.splice(k,1);continue}const px=X+ch[0]+q.t*7+Math.sin(q.t*1.4+q.p)*3,py=Y-2*HH+ch[1]-q.t*15,rr=4+q.t*5;
         ctx.fillStyle=s.painted?rad(ctx,px,py,0,rr,[`rgba(140,142,156,${.7*(1-q.t/4.5)*a})`,'rgba(150,150,162,0)']):rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
   else if(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell')){const p=FIELDART.cells.dwell[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy+7,p.w,p.h)}

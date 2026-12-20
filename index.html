@@ -9906,10 +9906,12 @@ cv.addEventListener('pointerdown',e=>{
      order stays: the hero keeps striking that one monster at its own pace until it dies, another monster is clicked, the hero is moved, or Esc */
   if(m&&e.pointerType=='mouse'){mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq}}
   if(m){mobHold=m;try{cv.setPointerCapture(e.pointerId)}catch(_){}target=m;if(dist(P,m)<=rangeP(m)){faceTo(m);doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}
+  /* b454: during an attack order a click or tap on the ground only cancels it, like Esc (no walk); the next click moves */
+  else if(mobHold&&mobHold.lockT&&!mobHold.dead){atkStop();P.mv=null}
   else{mobHold=null;const w=toWorld(e.offsetX,e.offsetY);P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 });
 for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,()=>groundHold=false);
-function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;if(nw&&!quiet){toast(`⚔ 반복 공격: ${m.t.name||'몬스터'} · ${document.body.classList.contains('touch')?'움직이거나 땅을 누르면':'이동하거나 ESC로'} 멈춤`);SND.play?.('click')}}
+function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;/* b454: no banner when the attack order starts (asked to drop it), only the click */if(nw&&!quiet){SND.play?.('click')}}
 function atkStop(why){if(!mobHold)return false;const m=mobHold;mobHold=null;mOnce=null;mPress=null;if(P.pend===m){P.mv=null;P.pend=null}m.lockT=0;if(why)toast(why);return true}
 addEventListener('pointermove',e=>{const q=mPress;if(!q||q.id!=e.pointerId||q.lock)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;
   /* b448: a drag of 26 px in any direction locks the attack order (it used to be downward only) */if(Math.hypot(dx,dy)>=26&&(mobHold===q.m||q.touch&&target===q.m)&&!q.m.dead){q.lock=true;atkLock(q.m)}},true);

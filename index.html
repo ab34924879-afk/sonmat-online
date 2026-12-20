@@ -578,6 +578,7 @@ body.dock #dkR.wide #dkTabs{display:none}body.dock #dkR.wide #hot{grid-template-
 .srvGo{margin-top:2px;padding:11px;border-radius:10px;border:1px solid #ffd77a;text-align:center;font-weight:800;letter-spacing:.2em;color:#2a1804;background:linear-gradient(180deg,#ffe9a8,#e7b54a 55%,#b9802a)}
 .srvChip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #c9a25a77;background:#1a1209cc;color:#ffe0a0;font:inherit;font-size:12px;cursor:pointer;letter-spacing:.04em}
 #srvOv .box{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:28px 16px 20px;text-align:center}
+.srvDesc,.srvMeta{display:none}
 .csSlot canvas.qmL{opacity:0!important}
 #intOv{position:fixed;inset:0;z-index:4;background:#000;overflow:hidden}#intOv.in{animation:intIn .55s ease-out}@keyframes intIn{0%{opacity:0;filter:brightness(2.2)}100%{opacity:1;filter:none}}
 #intCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
@@ -733,6 +734,44 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 .ov .pnl .ph .x{border:1px solid transparent;background:linear-gradient(#3a2a18,#1a120a) padding-box,var(--guRimS) border-box;color:#f1d48a}
 .escB .go{border:1px solid transparent;border-radius:6px;background:linear-gradient(#f6d98e,#d9a84a 45%,#b07a26) padding-box,var(--guRim) border-box;color:#2a1a06;box-shadow:inset 0 1px 0 #fff6,inset 0 -3px 6px #6a3e0c66,0 2px 6px #0008}
 .escB .go.alt{background:linear-gradient(#262229,#141217) padding-box,var(--guRimS) border-box;color:#ecdcb4;border:1px solid transparent;box-shadow:inset 0 1px 0 #ffe6a01a,0 1px 3px #0008}.escB .go.alt:hover{background:linear-gradient(#332c36,#1a171d) padding-box,var(--guRim) border-box;color:#f6dc94}
+/* b426 PC: the character select grows with the monitor. Sizes follow the window height (vh), so a big monitor gets big
+   heroes; on wide screens the details panel moves beside the stage so the heroes can use most of the height. Phones keep their layout. */
+@media (min-width:1100px) and (min-height:621px){
+#slotOv.dk .box{max-width:min(96vw,118vh);padding:2.2vh 1.2vh 1.6vh}
+#slotOv.dk h2{font-size:clamp(34px,4.6vh,76px)}
+#slotOv.dk #slotWho{font-size:clamp(12px,1.3vh,20px);gap:.8vh;margin:.6vh 0 0}
+#slotOv.dk #slotWho button{font-size:clamp(12px,1.25vh,19px);padding:.45vh 1.1vh;border-radius:.8vh}
+#slotOv.dk #slotL{margin:.8vh 0}
+#slotOv.dk .csStage.pbg{background-image:url(portrait/bg/select2x.webp?v=426)}
+#slotOv.dk .csStage{min-height:0;height:47vh;margin-top:1vh;flex:0 0 auto}
+#slotOv.dk .csSlot{max-width:27vh}
+#slotOv.dk .csSlot .plate b{font-size:clamp(16px,2.1vh,32px)}
+#slotOv.dk .csSlot .plate small{font-size:clamp(12px,1.35vh,20px)}
+#slotOv.dk .csInfo{max-width:min(92vw,78vh);margin-top:1.6vh;padding:1.6vh 2vh 1.5vh}
+#slotOv.dk .csInfo h3{font-size:clamp(16px,2.1vh,32px);margin-bottom:1.1vh}
+#slotOv.dk .csInfo dl{font-size:clamp(13px,1.5vh,23px);gap:.7vh 1.1vh}
+#slotOv.dk .csInfo dd{padding:.55vh 1vh;border-radius:.6vh}
+#slotOv.dk .csQuote{font-size:clamp(14px,1.6vh,24px);padding:1.2vh 1.7vh;margin-top:1.2vh}
+#slotOv.dk .csBtns{gap:.9vh;margin-top:1.3vh}
+#slotOv.dk .csBtns .go{font-size:clamp(18px,2.05vh,30px);min-height:clamp(48px,5.2vh,80px);padding:.8vh 3.6vh}
+#slotOv.dk .csBtns .csDel{font-size:clamp(14px,1.5vh,22px);padding:0 1.8vh;border-radius:1vh}
+#slotOv.dk .csInfo .csHint{font-size:clamp(12px,1.35vh,20px)}
+#slotOv.dk .csIntro{font-size:clamp(13px,1.45vh,22px);max-width:62vh;margin-top:1.2vh;line-height:1.55}
+#slotOv.dk .box>.csHint{font-size:clamp(12px,1.25vh,19px);margin-top:.6vh}
+}
+@media (min-width:1100px) and (min-height:621px) and (min-aspect-ratio:3/2){
+#slotOv.dk .box{max-width:min(96vw,190vh)}
+#slotOv.dk #slotL{display:grid;grid-template-columns:minmax(0,1fr) min(30vw,50vh);column-gap:2.4vh;align-items:center;margin:1.4vh 0 .6vh}
+#slotOv.dk .csStage{height:max(300px,calc(84.5vh - 120px));margin-top:0}
+#slotOv.dk .csSlot{max-width:none}
+#slotOv.dk .csInfo{max-width:none;margin:0;padding:2.4vh 2.2vh 2.2vh}
+#slotOv.dk .csInfo h3{font-size:clamp(18px,2.6vh,38px);margin-bottom:1.6vh}
+#slotOv.dk .csInfo dl{grid-template-columns:auto 1fr;gap:1vh 1.4vh}
+#slotOv.dk .csQuote{margin-top:1.8vh;min-height:4.8vh}
+#slotOv.dk .csBtns{margin-top:2vh}
+#slotOv.dk .csIntro{max-width:none;margin-top:.6vh}
+}
+}
 </style>
 <script src="shop/inworld.js"></script>
 <style id="crtCss">
@@ -812,10 +851,10 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
-<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=423">')</script>
-<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=424">')</script><script src="ui/pchud.js?v=424"></script><script src="ui/hq.js?v=423"></script>
+<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=427">')</script>
+<script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=427"></script>
 <script src="guard/guards.js?v=410"></script>
-<script src="art/npc/meta.js?v=425"></script><script src="npc/npcart.js?v=425"></script>
+<script src="art/npc/meta.js?v=429"></script><script src="npc/npcart.js?v=429"></script>
 <script src="world/lanes.js"></script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=384"></script>
@@ -1014,7 +1053,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=7"></script><script src="fieldart/fieldart.js?v=5"></script>
-<script src="sprite/walkcalm.js?v=408"></script><script src="sprite/hero-sprites.js?v=408"></script>
+<script src="sprite/walkcalm.js?v=428"></script><script src="sprite/hero-sprites.js?v=428"></script>
 <script src="art/mobs/meta.js?v=3"></script><script src="mobart/mobart.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -8256,6 +8295,8 @@ const HLOOK=window.HLOOK={a_valor:{b:'a_plate',t:[0x3a6ad8,.45,0]},h_valor:{b:'h
   w_rune:{b:'w_knight',t:[0x4aa8ff,.45,.3]},w_dragon:{b:'w_claymore',t:[0xff4020,.45,.25]},bw_gale:{b:'bw_elven',t:[0x2a64c8,.66,.08,0xd8a838]},bw_moon:{b:'bw_elven',t:[0x163c96,.76,.2,0xf4c64c]},st_aurora:{b:'st_star',t:[0x50f0f0,.5,.25]},st_astral:{b:'st_star',t:[0xa050ff,.55,.35]}};
 const INV={bag:[],eq:{w:'w_practice',sh:null,h:null,a:'a_practice',s:null,p:null,g:null,b:null,r1:null,r2:null,n:null,e:null,u:null,c:null}};
 const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITEMS[baseK(k)]:null,clsOk=it=>!it||(it.cls2?it.cls2.includes(P.cls):!it.cls||it.cls==P.cls),clsOnly=it=>it&&it.cls2?it.cls2.filter(c=>c!='squire').map(c=>CLS[c].t).join('·')+(it.cls2.includes('squire')?'·견습':'')+' 전용':it&&it.cls?CLS[it.cls].t+' 전용':'',nameK=k=>(enhK(k)?'+'+enhK(k)+' ':'')+IT(k).name;
+/* b410: the drawn heroes pick a weapon set from the item (sprite/hero-sprites.js) */
+if(window.KSPR)KSPR.item=IT;
 const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b','a']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 /* high enhancement bonus: weapon +1 attack per level for +5~+8 and +2 from +9; armour +10 HP per level for +5~+8 and +20 from +9 */
@@ -10038,7 +10079,7 @@ const CSQ={
   mage:['불꽃은 아직 꺼지지 않았어.','책장을 넘길 때마다 세상이 조금씩 넓어져.','마나가 차오르는 소리, 들려?','주문은 짧게, 생각은 길게.']};
 
 /* ---------- servers: add an entry here to open a new one (its players only see each other) ---------- */
-const SERVERS=[{id:'yeomyeong',name:'여명',sub:'첫 번째 서버 · 새벽이 밝아 오는 땅',tag:'신규',cap:100}];
+const SERVERS=[{id:'yeomyeong',name:'여명',sub:'첫 번째 서버 · 새벽이 밝아 오는 땅',tag:'신규',cap:100,desc:'모든 모험이 시작되는 첫 번째 서버예요. 처음 오셨다면 이곳에서 첫걸음을 떼어 보세요.'}];
 const srvOf=()=>{const v=sessionStorage.getItem('af-srv');return SERVERS.find(x=>x.id==v)||null};
 const SUN='<svg class="srvSun" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="sg" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#ffc85a"/><stop offset="1" stop-color="#c8641e"/></radialGradient></defs><g stroke="#ffd98a" stroke-width="2.2" stroke-linecap="round" opacity=".9">'+[...Array(9)].map((_,k)=>{const a=Math.PI*(1+k/8),c=Math.cos(a),s=Math.sin(a);return`<line x1="${32+c*19}" y1="${40+s*19}" x2="${32+c*27}" y2="${40+s*27}"/>`}).join('')+'</g><path d="M14 40a18 18 0 0 1 36 0z" fill="url(#sg)"/><path d="M4 41h56" stroke="#e8b45a" stroke-width="2.4" stroke-linecap="round"/><path d="M12 47h40M20 53h24" stroke="#a8783a" stroke-width="1.8" stroke-linecap="round" opacity=".8"/></svg>';
 async function srvCount(id){try{const r=await fetch(`${RTDB}/online/${id}.json?auth=${encodeURIComponent(await CLOUD.tok())}`,{cache:'no-store'});if(!r.ok)return null;const j=await r.json()||{},t=Date.now();return Object.values(j).filter(v=>typeof v=='number'&&t-v<90000).length}catch(e){return null}}
@@ -10046,7 +10087,7 @@ function showServers(){$('slotOv').hidden=true;$('start').hidden=true;$('srvOv')
   const W=$('srvWho');W.textContent='';const ws=document.createElement('span');ws.textContent=`접속 계정 ${ACCT}`;W.append(ws);
   for(const sv of SERVERS){const b=document.createElement('button');b.className='srvC'+(sv.id==cur||SERVERS.length==1?' on':'');
     b.innerHTML=`<div class="srvTop">${SUN}<div><div class="srvNm">${sv.name} 서버</div><div class="srvSub">${sv.sub}</div></div>${sv.tag?`<span class="srvTag">${sv.tag}</span>`:''}</div>
-      <div class="srvBar"><i></i></div><div class="srvSt"><b style="--c:#888">확인 중…</b><span class="srvN"></span></div><div class="srvGo">입장하기</div>`;
+      <p class="srvDesc">${sv.desc||''}</p><div class="srvMeta"><span>서버 유형<b>${sv.tag||'일반'}</b></span><span>최대 인원<b>${sv.cap}명</b></span><span>캐릭터<b>모든 서버 공용</b></span></div><div class="srvBar"><i></i></div><div class="srvSt"><b style="--c:#888">확인 중…</b><span class="srvN"></span></div><div class="srvGo">입장하기</div>`;
     b.onclick=()=>{SND.play?.('click');sessionStorage.setItem('af-srv',sv.id);try{localStorage.setItem('af-srv-last',sv.id)}catch(e){}$('srvOv').hidden=true;showSlots()};L.append(b);
     const paint=n=>{const st=b.querySelector('.srvSt b'),bar=b.querySelector('.srvBar i'),nn=b.querySelector('.srvN');
       if(n==null){st.textContent='원활';st.style.setProperty('--c','#6fdc7a');bar.style.width='6%';bar.style.background='linear-gradient(90deg,#4fbf5a,#9ff0a0)';nn.textContent='';return}
@@ -12351,7 +12392,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     KN.step(dt);if(DASH.busy()||KN.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
-        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
+        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
@@ -12924,7 +12965,7 @@ const NPC_LOOK={
   '경비대장 무열':{g:'m',cls:'knight',hc:[0x2a2624,0x161412],eq:{a:'a_valor',h:'h_valor',g:'g_valor',b:'b_valor',w:'w_knight',sh:'sh_kite'}},
   '어부 갈매':{g:'m',cls:'squire',hc:[0x5a3a22,0x341e10],eq:{s:'s_cotton',p:'p_cloth',h:'h_leather',b:'b_leather'}}};
 function drawNPC(n){
-  /* b425: painted village people (npc/npcart.js), the heroes' and guards' style; turned a little to the viewer's left, so mirrored when the hero is to the right */
+  /* b429: painted village people (npc/npcart.js), the heroes' and guards' style; turned a little to the viewer's left, so mirrored when the hero is to the right */
   {const A=window.NPCART&&NPCART.get(n.name);if(A){const[X,Y]=iso(n.x,n.y),sx=iso(P.x,P.y)[0]-X;if(Math.abs(sx)>10||n.fr==null)n.fr=sx>0;
     ctx.save();ctx.translate(X,Y);shadow(2,0,14,5.5);if(n.fr)ctx.scale(-1,1);ctx.scale(1,1+.008*Math.sin(time*1.7+n.x*3));ctx.imageSmoothingQuality='high';ctx.drawImage(A.c,-A.fx,-A.fy,A.w,A.h);ctx.restore();return}}
   {const lk=NPC_LOOK[n.name],H3=window.HERO3D;if(lk&&H3&&!H3.broken&&heroOn){const dx=P.x-n.x,dy=P.y-n.y,near=Math.hypot(dx,dy)<7,d=near?(Math.round(Math.atan2((dx+dy)/2,dx-dy)/(Math.PI/4))+8)%8:2;
@@ -14898,7 +14939,7 @@ function draw(){
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime')drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken)drawTrail(X,Y)}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     /* b383 test: ?sprite=knight&walk=c8 plays the knight's 5-frame fall from the sprite sheet; null keeps the 3D body below */
-    else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=iso(P.x,P.y),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
+    else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=iso(P.x,P.y),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=iso(P.x,P.y),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }

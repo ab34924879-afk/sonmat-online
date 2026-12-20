@@ -55,8 +55,9 @@ function setFor(cls,g,v){
 /* b410 edge line: a soft dark line one pixel round the figure, drawn into the strip once when it is cut (no cost per frame),
    so a light cloak or pale hair still reads on bright sand or snow. Colours inside the figure are untouched. ?outline=0 turns it off */
 const RIM=Q.get('outline')!=='0';
-/* b445: classes drawn with the sharp strips; ?sharp=0 turns it off, ?sharp=all tries every class */
-const SHQ=Q.get('sharp')||'',HD=SHQ==='0'?[]:SHQ==='all'?['knight','mage','elf']:['elf'];
+/* b445: classes drawn with the sharp strips; ?sharp=0 turns it off, ?sharp=elf keeps the first sample only */
+const SHQ=Q.get('sharp')||'',HD=SHQ==='0'?[]:SHQ==='elf'?['elf']:['elf','knight_m','mage_m'];/* b446 second sample: the male knight and male mage join the elves */
+const isHD=(cls,g)=>HD.includes(cls)||HD.includes(cls+'_'+g);
 function zoomNow(){let z=0;try{z=typeof ZM==='number'?ZM:0}catch(e){}if(!(z>0))z=Math.min((innerHeight-150)/350,innerWidth/560);return Math.max(1,Math.min(3.6,z))}
 /* b445 sharp sets: a faint one-pixel line only (was a dark double line that read as a thick black sticker edge on PC) */
 function rim(c,cw,hd){try{const w=c.width,h=c.height,t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');
@@ -82,7 +83,7 @@ const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};
 function sheetsK(look,v){if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='knight'))return null;
-  const key=look.cls+'_'+look.g+(v?'_'+v:'');if(!(key in SETS)){const s=setFor(look.cls,look.g,v);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;if(s&&HD.includes(look.cls))for(const a in s)s[a].hd=true;SETS[key]=s;if(s){s.used=performance.now();for(const a in s)if(a!=='used')load(s[a])}trim()}
+  const key=look.cls+'_'+look.g+(v?'_'+v:'');if(!(key in SETS)){const s=setFor(look.cls,look.g,v);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;if(s&&isHD(look.cls,look.g))for(const a in s)s[a].hd=true;SETS[key]=s;if(s){s.used=performance.now();for(const a in s)if(a!=='used')load(s[a])}trim()}
   const S=SETS[key];if(S)S.used=performance.now();return S}
 function ready(SH){if(!SH)return false;for(const a in SH)if(a!=='used'&&!SH[a].ready)return false;return true}
 /* the weapon's own set once it is ready; until then the class's plain set if that one is already drawn (no 3D pop on a weapon swap) */
@@ -90,10 +91,10 @@ function sheets(look){const v=wvar(look),S=sheetsK(look,v);if(!v||ready(S))retur
 /* keep at most 6 sets cut into strips (each is ~10-40 MB of canvas on a phone); the least recently drawn one is dropped and re-cut if it comes back */
 function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));
   for(const k of ks.slice(0,ks.length-6)){const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
-K.has=function(look){return !!look&&ready(sheets(look))};K.isHD=cls=>HD.includes(cls);K.wvar=wvar;
+K.has=function(look){return !!look&&ready(sheets(look))};K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
 function out(S,row,k){const s=S.strips[row],d=(S.C-222)/2;
-  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd}}
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[S.src]?SHADOWX[S.src][row]||0:2}}
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
    ent: the hero (the player or another player), which keeps its own death clock.
    Returns {f,sc,foot} in the shape drawPlayer uses for 3D frames, or null to keep 3D */

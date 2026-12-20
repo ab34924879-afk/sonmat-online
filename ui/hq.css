@@ -146,3 +146,7 @@ body:not(.touch) #login .dkPanel{background-color:rgba(10,7,5,.72)}
 /* b420 painted item icons fill their cell a little more than the old line icons did */
 svg.gi{overflow:hidden}
 svg.gi{filter:drop-shadow(0 0 1px rgba(255,236,196,.38)) drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+/* b425 wheel slot: the socket art hid the old blue ring, so the slot the mouse wheel button fires gets a clear sky-blue frame and a small wheel badge */
+body.dock #hot .hs.wsel{box-shadow:inset 0 0 0 2px #7fd3ff,inset 0 0 10px #7fd3ff66,0 0 8px #7fd3ffaa!important;filter:none}
+body.dock #hot .hs.wsel::after{content:"";position:absolute;right:2px;bottom:2px;width:11px;height:14px;border-radius:6px;pointer-events:none;
+  background:#0c1a2a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 16'%3E%3Crect x='1' y='1' width='11' height='14' rx='5.5' fill='none' stroke='%23bfe6ff' stroke-width='1.2'/%3E%3Cpath d='M6.5 1v5' stroke='%23bfe6ff' stroke-width='1'/%3E%3Crect x='5.3' y='2.6' width='2.4' height='3.4' rx='1.2' fill='%23ffd36a'/%3E%3C/svg%3E") center/100% 100% no-repeat;box-shadow:0 0 0 1px #000,0 0 4px #7fd3ff}

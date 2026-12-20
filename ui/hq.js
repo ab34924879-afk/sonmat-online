@@ -23,14 +23,18 @@
    happens when a window opens, changes or the browser is resized. */
 (function(){
   if(/[?&]uihq=0\b/.test(location.search))return;
-  const IDS=['login','srvOv','slotOv'];let q=0;
+  /* b426: character select left out. Its 1000px-wide stage hit the 46%-of-width cap and was shrunk to 0.85x;
+     it now sizes itself from the window height in CSS (index.html, 'b426 PC'), which also keeps its canvases sharp. */
+  /* b427: server select left out too; ui/pcentry.css sizes it from the window height over its own wide painting */
+  const IDS=['login'];let q=0;
   function fit(){q=0;const B=document.body,pc=!B.classList.contains('touch')&&innerWidth>=900&&innerHeight>=560;
     for(const id of IDS){const ov=document.getElementById(id);if(!ov)continue;const box=ov.querySelector(':scope>.box');if(!box)continue;
       if(!pc||ov.hidden){if(box.style.zoom)box.style.zoom='';continue}
       /* wide monitors: the login form splits in two, crest and title on the left, the sign-in panel on the right */
       const wide=id==='login'&&innerWidth/innerHeight>=1.45;if(id==='login'){split(box);box.classList.toggle('hqWide',wide);ov.classList.toggle('hqWideOn',wide)}
       box.style.zoom='';const h=box.scrollHeight,w=box.offsetWidth||400;if(!h)continue;
-      const z=Math.max(.85,Math.min(1.8,innerHeight*.92/h,innerWidth*(wide?.8:.46)/w));box.style.zoom=Math.abs(z-1)>.02?z.toFixed(3):''}}
+      /* b430: the wide two-column login stops at 1.4x so the sign-in panel stays a compact card beside the big emblem */
+      const z=Math.max(.85,Math.min(wide?1.4:1.8,innerHeight*.92/h,innerWidth*(wide?.8:.46)/w));box.style.zoom=Math.abs(z-1)>.02?z.toFixed(3):''}}
   /* wrap the form's children once into a left and a right group; display:contents keeps every other screen exactly as before */
   function split(box){if(box.querySelector(':scope>.hqL'))return;const L=document.createElement('div'),R=document.createElement('div');L.className='hqL';R.className='hqR';
     const kids=[...box.children];for(const k of kids){(k.matches('.dkCrest,.dkLogo,.dkMotto')?L:R).appendChild(k)}box.append(L,R)}

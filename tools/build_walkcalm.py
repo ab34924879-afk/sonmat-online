@@ -15,11 +15,14 @@ def fit(v, a1, a2):
     keep = np.zeros_like(co); keep[0] = co[0]; keep[1] = co[1] * a1; keep[2] = co[2] * a2
     return np.fft.irfft(keep, n)
 
-def row_fix(a, C, n, r):
+def row_fix(a, C, n, r, band=False):
     fy = 202 + (C - 222)
     tops, cxs = [], []
     for k in range(n):
         c = a[r*C:(r+1)*C, k*C:(k+1)*C]
+        if band:  # b410 weapon sheets: measure the head inside a band over the hips, so a raised blade or staff top is not taken for the head
+            lo = c[fy - 70:fy - 40]; w0 = (lo > 110).sum(0); mx = (w0 * np.arange(C)).sum() / max(1, w0.sum())
+            c = c.copy(); c[:, :max(0, int(mx) - 22)] = 0; c[:, int(mx) + 22:] = 0
         rows = np.where((c > 110).sum(1) >= 3)[0]
         t = int(rows[0]); hd = max(6, round((fy - t) * .15))
         blk = c[t:t+hd].astype(float); blk[blk <= 60] = 0
@@ -35,6 +38,9 @@ for p in sorted(glob.glob('art/characters/*_walk8_claude.webp')):
     im = Image.open(p).convert('RGBA'); a = np.array(im)[:, :, 3]
     C = im.size[0] // 8
     out[os.path.basename(p)] = [row_fix(a, C, 8, r) for r in range(8)]
+for p in sorted(glob.glob('art/characters/*_*_*_walk8.webp')):  # b410 weapon sheets
+    im = Image.open(p).convert('RGBA'); a = np.array(im)[:, :, 3]
+    out[os.path.basename(p)] = [row_fix(a, 300, 8, r, True) for r in range(8)]
 js = ('/* b408 calm walk: per-frame fixes for the drawn walk sheets, made by tools/build_walkcalm.py (do not edit by hand).\n'
       '   WALKCALM[sheet][row][frame] = [height scale about the feet, sideways shift in sheet px] */\n'
       'window.WALKCALM=' + json.dumps(out, separators=(',', ':')) + ';\n')

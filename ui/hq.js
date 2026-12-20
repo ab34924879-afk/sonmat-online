@@ -33,7 +33,8 @@
       /* wide monitors: the login form splits in two, crest and title on the left, the sign-in panel on the right */
       const wide=id==='login'&&innerWidth/innerHeight>=1.45;if(id==='login'){split(box);box.classList.toggle('hqWide',wide);ov.classList.toggle('hqWideOn',wide)}
       box.style.zoom='';const h=box.scrollHeight,w=box.offsetWidth||400;if(!h)continue;
-      const z=Math.max(.85,Math.min(1.8,innerHeight*.92/h,innerWidth*(wide?.8:.46)/w));box.style.zoom=Math.abs(z-1)>.02?z.toFixed(3):''}}
+      /* b430: the wide two-column login stops at 1.4x so the sign-in panel stays a compact card beside the big emblem */
+      const z=Math.max(.85,Math.min(wide?1.4:1.8,innerHeight*.92/h,innerWidth*(wide?.8:.46)/w));box.style.zoom=Math.abs(z-1)>.02?z.toFixed(3):''}}
   /* wrap the form's children once into a left and a right group; display:contents keeps every other screen exactly as before */
   function split(box){if(box.querySelector(':scope>.hqL'))return;const L=document.createElement('div'),R=document.createElement('div');L.className='hqL';R.className='hqR';
     const kids=[...box.children];for(const k of kids){(k.matches('.dkCrest,.dkLogo,.dkMotto')?L:R).appendChild(k)}box.append(L,R)}

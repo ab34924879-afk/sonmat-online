@@ -2,7 +2,7 @@
    The passenger ships (솔빛 해협 여객선, 바람항 배) and the airship, painted in the heroes' hand-drawn style
    (art/veh/ship.webp, air.webp, anchors in art/veh/meta.js; built by tools/build_vehart.py).
    Eight headings come from five painted views (the other three are mirrored). The heading snaps to the nearest of the eight
-   with a little hysteresis, and a turn cross-fades the two views over a quarter second.
+   with a little hysteresis, and a turn swaps to the new view at once while the old one fades out under it within 0.15 s.
    index.html's drawBoat / drawAirship keep their water, wake, foam, clouds and shadow and call VEHART.draw for the vessel itself;
    without the art (or with ?vehart=0) the old drawn models stay. Routes, timetables, boarding and deck walking are untouched. */
 (function(){'use strict';
@@ -25,7 +25,10 @@ function viewOf(id,hx,hy,now){const a=Math.atan2(hy,hx),s=ST[id]||(ST[id]={k:nul
 function blit(ctx,L,kind,k,X,Y,al){const[nm,fl]=MAP[kind][k],v=L[nm];if(!v)return;ctx.save();ctx.globalAlpha*=al;ctx.translate(X,Y);if(fl)ctx.scale(-1,1);
   ctx.drawImage(v.c,-v.ax,-v.ay,v.w,v.h);ctx.restore()}
 /* X,Y: screen point of the deck spot (where the game stands the rider). Returns false while the art is not ready */
-function draw(ctx,kind,id,X,Y,hx,hy){const L=ART[kind];if(!L)return false;const now=performance.now()/1000,s=viewOf(kind+id,hx,hy,now),f=Math.min(1,(now-s.t)/.25);
-  ctx.imageSmoothingQuality='high';if(s.pk!=null&&f<1)blit(ctx,L,kind,s.pk,X,Y,1-f);blit(ctx,L,kind,s.k,X,Y,1);return true}
-window.VEHART={draw,ready:k=>!!ART[k]};
+function draw(ctx,kind,id,X,Y,hx,hy){const L=ART[kind];if(!L)return false;const now=performance.now()/1000,s=viewOf(kind+id,hx,hy,now),f=Math.min(1,(now-s.t)/.15);
+  /* the old view fades out fast (under the new one) so its sails never linger as a ghost */
+  ctx.imageSmoothingQuality='high';if(s.pk!=null&&f<1)blit(ctx,L,kind,s.pk,X,Y,(1-f)*(1-f));blit(ctx,L,kind,s.k,X,Y,1);return true}
+/* the painted keel direction (unit world vector) the vessel shows now, so the deck walk frame matches the picture */
+function head(kind,id){const s=ST[kind+id];if(!s||s.k==null||!ART[kind])return null;const a=s.k*Math.PI/4;return[Math.cos(a),Math.sin(a)]}
+window.VEHART={draw,head,ready:k=>!!ART[k]};
 })();

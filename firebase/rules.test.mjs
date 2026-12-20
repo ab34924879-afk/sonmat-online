@@ -35,6 +35,13 @@ await t('GM cannot change owner id',assertFails(setDoc(doc(fg,'saves/uidA'),save
 await t('GM cannot create saves for others',assertFails(setDoc(doc(fg,'saves/uidZ'),save('zed'))));
 await t('GM cannot delete',assertFails(deleteDoc(doc(fg,'saves/uidA'))));
 await t('GM own save works',assertSucceeds(setDoc(doc(fg,'saves/uidGM'),save('peaceofage'))));
+await t('GM edit with gm mark',assertSucceeds(setDoc(doc(fg,'saves/uidA'),save('alice',{gm:true}))));
+await t('player cannot set gm mark',assertFails(setDoc(doc(fa,'saves/uidA'),save('alice',{gm:true}))));
+await t('player save clears gm mark',assertSucceeds(setDoc(doc(fa,'saves/uidA'),save('alice'))));
+await env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),'flags/f1'),{uid:'uidA',id:'alice',t:1,hits:[]}));
+await t('GM reads flags',assertSucceeds(getDocs(collection(fg,'flags'))));
+await t('player cannot read flags',assertFails(getDocs(collection(fa,'flags'))));
+await t('player cannot write flags',assertFails(setDoc(doc(fa,'flags/x'),{a:1})));
 await t('other collections closed',assertFails(setDoc(doc(fa,'other/x'),{a:1})));
 // realtime database
 const da=A.database(),db=B.database(),dn=N.database();

@@ -985,7 +985,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=395"></script>
-<script src="art/field/meta.js?v=1"></script><script src="fieldart/fieldart.js?v=1"></script>
+<script src="art/field/meta.js?v=2"></script><script src="fieldart/fieldart.js?v=2"></script>
 <script src="sprite/hero-sprites.js?v=1"></script>
 <script src="art/mobs/meta.js?v=1"></script><script src="mobart/mobart.js?v=1"></script>
 <script>
@@ -13478,7 +13478,7 @@ function gStep(ms){const J=GJOB;if(!J)return;if(J.lay!==DLAY){GJOB=null;J.c.widt
   for(;;){if(J.it.next().done){GJOB=null;gDone(J);return}if(performance.now()-t0>ms)return}}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
-if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');
+if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');
   for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
 /* river current: short bright streaks drifting downstream */
 function drawRiverFx(){ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q])continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
@@ -14183,8 +14183,11 @@ function drawObj(o,i,j,X,Y,a){
       ctx.strokeStyle=k%2?'#6f8f3c':'#88a84a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx,by-hgt*.6,bx+sw,by-hgt);ctx.stroke();
       if(k%2==0){ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+sw*.8,by-hgt+2);ctx.lineTo(bx+sw*.9,by-hgt+7);ctx.stroke()}}ctx.lineCap='butt'}
   else if(o==18){const T2=TENTS[(hash(i+5,j+3)*3)|0];ctx.drawImage(T2.c,X-T2.ax,Y-T2.ay,T2.w,T2.h)}
-  else if(o==19){ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
+  else if(o==19){const FT=window.FIELDART&&FIELDART.n('totem')?FIELDART.cells.totem:null,s=FT?FT[(hash(i+3,j+7)*FT.length)|0]:TOTEM;if(FT)ctx.drawImage(s.c,X-s.fx,Y-s.fy,s.w,s.h);else ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
   else if(o==20){const s=DTREES[Math.floor(h*3)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,1.4);else{const sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
+  else if((o==22||o==23)&&window.FIELDART&&FIELDART.n(o==22?'cactus':'palm')){/* painted cactus / palm with a gentle sway that keeps the foot planted */
+    const L=FIELDART.cells[o==22?'cactus':'palm'],s=L[Math.min(L.length-1,(h*L.length)|0)],sc=.88+hash(i*3+1,j*7+2)*.24,sw=o==23?Math.sin(time*1.1+i+j)*.03:0;
+    shadow(X+(o==23?6:0),Y,o==23?16:10,o==23?5:4);ctx.save();ctx.translate(X,Y);ctx.transform(sc,0,-sw*sc,sc,0,0);ctx.drawImage(s.c,-s.fx,-s.fy,s.w,s.h);ctx.restore()}
   else if(o==22){/* saguaro cactus: ribbed trunk with one or two raised arms, pale spines, a pink bloom on some */
     shadow(X,Y,10,4);const hg=46+h*22,ar=h>.5;ctx.lineJoin='round';
     const limb=(x0,y0,x1,y1,w)=>{ctx.strokeStyle='#1c3a14';ctx.lineWidth=w+2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle=lin(ctx,x0-w/2,0,x0+w/2,0,['#8cc060','#4e8a34','#2e5e22']);ctx.lineWidth=w;ctx.stroke()};

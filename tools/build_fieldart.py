@@ -8,7 +8,10 @@ from PIL import Image, ImageEnhance
 # colour lift per category (saturation, brightness, contrast): painted art sits under the game's haze and grade
 GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.05, 1.1), 'rock': (1.15, 1.08, 1.08),
          'tuft': (1.35, 1.12, 1.05), 'shrub': (1.35, 1.1, 1.08), 'flower': (1.25, 1.1, 1.05), 'mega': (1.1, 1.08, 1.08),
-         'tall': (1.3, 1.1, 1.05), 'reed': (1.25, 1.08, 1.05), 'mush': (1.15, 1.08, 1.05)}
+         'tall': (1.3, 1.1, 1.05), 'reed': (1.25, 1.08, 1.05), 'mush': (1.15, 1.08, 1.05),
+         'spine': (1.15, 1.04, 1.08), 'icry': (1.1, 1.04, 1.06), 'srock': (1.05, 1.06, 1.06), 'pillar': (1.1, 1.06, 1.08),
+         'tomb': (1.1, 1.06, 1.08), 'tent': (1.2, 1.06, 1.08), 'totem': (1.2, 1.06, 1.08), 'cactus': (1.3, 1.06, 1.08),
+         'palm': (1.3, 1.06, 1.08)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -33,6 +36,15 @@ SPEC = {
     'tall':   ('raw_tall.png', 5, 22),
     'reed':   ('raw_reed.png', 4, [30, 26, 30, 28]),
     'mush':   ('raw_mush.png', 7, [7, 7, 8, 9, 5, 5, 5]),
+    'spine':  ('raw_spine.png', 4, [140, 148, 144, 136]),
+    'icry':   ('raw_icry.png', 3, [56, 64, 46]),
+    'srock':  ('raw_srock.png', 4, [26, 26, 30, 28]),
+    'pillar': ('raw_pillar.png', 3, [40, 72, 86]),
+    'tomb':   ('raw_tomb.png', 3, [32, 34, 28]),
+    'tent':   ('raw_tent.png', 3, [78, 84, 76]),
+    'totem':  ('raw_totem.png', 3, 100),
+    'cactus': ('raw_cactus.png', 3, [52, 64, 58]),
+    'palm':   ('raw_palm.png', 3, [96, 100, 96]),
 }
 
 def main(raw, out, metap, only=None):

@@ -13,7 +13,7 @@ for(const cat in META){left++;const im=new Image();im.decoding='async';
   im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map(m=>{const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
       return{c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S}});if(!--left)done()};
   im.onerror=()=>{console.warn('FIELDART: missing',cat);if(!--left)done()};
-  im.src='art/field/'+cat+'.webp?v=1'}
+  im.src='art/field/'+cat+'.webp?v=2'}
 FA.onReady=f=>{if(ready)f();else WAIT.push(f)};
 FA.n=cat=>FA.cells[cat]?FA.cells[cat].length:0;
 /* list: sprite objects {c,w,h,ax,ay}; cats: one category for all, or one per entry */

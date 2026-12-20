@@ -17,10 +17,12 @@ if(!mode)mode='claude';
 if(mode!=='knight'&&mode!=='knight-any'&&mode!=='claude'){window.KSPR=null;return}
 /* b408 calm walk (?walkcalm=0 = the old b393 walk): fewer, steadier steps. The sheets were drawn frame by frame, so the figure's height and head line
    wobble from frame to frame (up to 6% of its height, with a jump back on the loop). When a walk sheet is cut into strips, each frame is redrawn with a
-   small height scale about the feet and a sideways shift (sprite/walkcalm.js) so the body rises and sways on one smooth, gentle curve, feet still on their mark. Cadence 1.8 (was 2.5): about 2.9 steps a second at walking pace instead of 4 */
+   small height scale about the feet and a sideways shift (sprite/walkcalm.js) so the body rises and sways on one smooth, gentle curve, feet still on their mark. Cadence 1.8 (was 2.5): about 2.9 steps a second at walking pace instead of 4.
+   b417: cadence 1.45, about 2.3 steps a second. The drawn stride is about half the figure's height (25-28 px on screen) and the hero covers about 71 px a
+   second sideways, so at this pace the feet drift only 3-5 px a step on the ground (slower would show them sliding) */
 const CALM=Q.get('walkcalm')!=='0';
 const WQ=Q.get('walk')||'',C8=WQ==='c8'||mode==='claude',
-  RATE=(()=>{const v=+Q.get('wrate');return v>0&&v<=4?v:(C8?(CALM?1.8:2.5):1)})(),/* &wrate=: walk cycles per 3D walk cycle */
+  RATE=(()=>{const v=+Q.get('wrate');return v>0&&v<=4?v:(C8?(CALM?1.45:2.5):1)})(),/* &wrate=: walk cycles per 3D walk cycle */
   AX=[114,113,113,110,107,102,110,117],
   HQ=(()=>{const v=+Q.get('spriteh');return v>20&&v<200?v:54})();/* on-screen figure height (game px) */
 /* &kforce=atk|hit|die: test harness only, shows that animation in place of the current one so it can be checked at game scale */

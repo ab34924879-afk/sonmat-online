@@ -93,6 +93,11 @@ function paint(g,s,br){
 const cache={};
 function sprite(st,f){const kk=st+f;if(cache[kk])return cache[kk];const c=document.createElement('canvas');c.width=BW*SC;c.height=BH*SC;const g=c.getContext('2d');g.scale(SC,SC);g.translate(BX,BY);paint(g,ST[st],Math.sin(f/4*TAU)*.6);/* b331: worn steel and lived-in cloth: grain, a duller palette, light falling from helm to boots, grime at the feet */if(window.WEATHERCV)WEATHERCV(c,{grain:.07,desat:.2,foot:.25,footH:.14,fall:.14});return cache[kk]=c}
 /* ctx is already at the guard's feet and scaled like the painted NPCs (0.66) */
-function draw(ctx,n,br,time){const st=n.gst||(n.gst=styleAt(n.x,n.y));const f=((((time||0)*2+n.x)%4)+4)%4|0,c=sprite(st,f);ctx.save();if((n.face||1)<0)ctx.scale(-1,1);ctx.drawImage(c,-BX,-BY,BW,BH);ctx.restore();return true}
+const PAINTED=['sol','dawn','port','frost','ember'];
+function draw(ctx,n,br,time){const st=n.gst||(n.gst=styleAt(n.x,n.y));
+  /* b409: painted guards in the heroes' style (art/field/guard.webp, one per town); a slow breath instead of the 4 drawn poses */
+  const PG=window.FIELDART&&FIELDART.n('guard')?FIELDART.cells.guard:null;
+  if(PG){const p=PG[Math.max(0,PAINTED.indexOf(st))],k=1.5,b=1+.008*Math.sin((time||0)*1.7+n.x*3);ctx.save();if((n.face||1)>0)ctx.scale(-1,1);ctx.scale(1,b);ctx.drawImage(p.c,-p.fx*k,-p.fy*k,p.w*k,p.h*k);ctx.restore();return true}
+  const f=((((time||0)*2+n.x)%4)+4)%4|0,c=sprite(st,f);ctx.save();if((n.face||1)<0)ctx.scale(-1,1);ctx.drawImage(c,-BX,-BY,BW,BH);ctx.restore();return true}
 window.GUARDART={draw,styleAt,setTowns:t=>{TOWNS=t},styles:Object.keys(ST),sprite};
 })();

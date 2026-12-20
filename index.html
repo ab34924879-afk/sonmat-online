@@ -939,7 +939,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=382"></script>
-<script src="sprite/knight-test.js"></script>
+<script src="sprite/hero-sprites.js?v=1"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -8623,7 +8623,7 @@ function drawOther(r){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150
     const spr=window.KSPR&&KSPR.has(look);
     if(!spr){const lk=JSON.stringify([look.g,look.cls,look.eq]);if(r.pwK!==lk){r.pwK=lk;H3.prewarm(look,['idle','walk'])}}
     const dd=(d+HDIR)%8;if(!spr&&!H3.has(look,dd,an)){H3.rush(look,dd,an,true);if(!r.bkT||time-r.bkT>.05){r.bkT=time;H3.pump(MOBILE?2:4)}}
-    /* drawn hero sheets (sprite/knight-test.js) for other players too; null keeps the 3D frame */
+    /* drawn hero sheets (sprite/hero-sprites.js) for other players too; null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,r.walk||0,k,r),f=ks?ks.f:H3.frame(look,dd,an,k);
     if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
   {const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,-1,null,1);ctx.restore()}
@@ -13897,7 +13897,7 @@ function drawPlayer(px,py,o){
     else if(P.last<.26&&P.hp>0){an='hit';k=P.last<.14?0:1}
     else if(mk>.02){an='walk';k=Math.floor(((P.walk*9/(2*Math.PI))%1+1)%1*HERO3D.ANIMS.walk)}
     if(!sprOn&&(an[0]=='s'||an[0]=='c'||an=='shot')&&!H3.has(look,(d+HDIR)%8,an)){H3.rush(look,(d+HDIR)%8,an);H3.pump(MOBILE?6:9,true)}
-    /* b383 test: ?sprite=knight draws the male knight's walk from the sprite sheet (sprite/knight-test.js); null keeps the 3D frame */
+    /* b383 test: ?sprite=knight draws the male knight's walk from the sprite sheet (sprite/hero-sprites.js); null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,P.walk,k,P),f=ks?ks.f:H3.frame(look,(d+HDIR)%8,an,k);
     if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const hop=an=='walk'?Math.abs(Math.sin(P.walk*9))*mk:0;shadow(2,0,14-hop*2,5.5-hop);ctx.rotate(P.lean||0);
       DASH.ghosts(f,sc2,fx0,fy0);KN.back();BOOSTFX.back();lvPillar(P.lvAt);

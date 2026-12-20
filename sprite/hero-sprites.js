@@ -1,5 +1,5 @@
-/* 손맛 온라인 · 캐릭터 스프라이트 시험 모드 (b383 test, not for release)
-   Off unless the page address has ?sprite=... When off it does nothing: no image is downloaded and drawPlayer keeps the 3D hero.
+/* 손맛 온라인 · 그림 캐릭터 (2D sprite heroes, b386). Every class and gender draws from its own 8-direction sheets; the 3D hero is the fallback.
+   On by default. ?sprite=3d (or localStorage af-sprite=3d) keeps the 3D hero; ?sprite=knight... are the old test modes.
    ?sprite=knight              male knight walk from the user's 8-direction x 4-frame sheet; everything else stays 3D.
    ?sprite=knight&walk=8       walk from ChatGPT's 8-frame candidate.
    ?sprite=knight&walk=c8      Claude's male knight set: walk 8, idle 6, attack 8, hit 2, death 5. &anims=walk keeps only the walk.

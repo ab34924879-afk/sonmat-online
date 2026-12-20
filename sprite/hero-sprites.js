@@ -34,7 +34,7 @@ const dpr=Math.min(3,window.devicePixelRatio||1);
    elf: a sword (kind sword), else the bow set. ?wlook=0 keeps one set per class. Variant sheets are art/characters/{cls}_{g}_{var}_{anim}.webp, 300 px cells */
 const WV=Q.get('wlook')!=='0';
 /* the weapon sets drawn so far, per class and gender; anything else keeps the class's own set */
-const WSETS={knight_m:['dagger'],knight_f:['dagger'],elf_m:['sword'],elf_f:['sword']};
+const WSETS={knight_m:['dagger','w2h'],knight_f:['dagger','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h'],mage_f:['s1h']};
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
   if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';

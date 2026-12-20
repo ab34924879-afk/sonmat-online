@@ -36,6 +36,10 @@ def key(img, bg):
     if bg == 'magenta':  # leftover pink fringe: pull red/blue down to the green level where they both overshoot it
         sp = np.minimum(col[..., 0], col[..., 2]) - col[..., 1]; f = np.clip(sp - 40, 0, None) * (al < .98)
         col[..., 0] -= f; col[..., 2] -= f
+        # steel that picked up the backdrop (pinkish grey blades): pull red/blue back to the green level on greyish pixels
+        mx = col.max(-1); mn = col.min(-1); grey = (mx - mn) < 70
+        sp = np.minimum(col[..., 0], col[..., 2]) - col[..., 1]; f = np.clip(sp, 0, None) * .9 * grey
+        col[..., 0] -= f; col[..., 2] -= f
     else:
         sp = col[..., 1] - np.maximum(col[..., 0], col[..., 2]); f = np.clip(sp - 20, 0, None) * (al < .98)
         col[..., 1] -= f

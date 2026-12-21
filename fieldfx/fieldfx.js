@@ -154,6 +154,7 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
 
 function ground(g,E){const it=groundGen(g,E);let x;do x=it.next();while(!x.done);return x.value}
 /* the same pass in steps: it yields after each block, so a chunk can be painted across several frames */
+const PEA=1.0,PEB=.5;/* b471 path-edge warp: broad wander, fine fray (tiles) */
 function* groundGen(g,E){
   const{T,N,HW,HH,OX,GTX,TY}=E;if(!GTX||!GTX.grass)return false;const T0=performance.now();let Tm=0,Tc=0;
   const MOB=!!E.MOBILE,i0b=E.BI0|0,i1b=E.BI1==null?N:E.BI1,j0b=E.BJ0|0,j1b=E.BJ1==null?N:E.BJ1;
@@ -167,6 +168,12 @@ function* groundGen(g,E){
     /* keep tiles carry a proxy class, encoded as -(proxy+2): it is painted only where it frays onto natural tiles */
     if(c<0){const t=T[q];c=-((t==TY.WATER||PM&&PM[q])?12:t==TY.CAVE?13:11)-2}clsB[(j-cj0c)*cw+i-ci0c]=c}
   const cls={get:(q)=>{const j=(q/N)|0,i=q-j*N;return i<ci0c||j<cj0c||i>=ci1c||j>=cj1c?-13:clsB[(j-cj0c)*cw+i-ci0c]}};
+  /* b471 path edges: E.pathEdge(i,j) gives 0..1 per tile (1 = a dirt path or paving meets grass here, away from any water).
+     It is read smoothly between tile centres and adds a finer, stronger warp there, so path and plaza borders wander
+     like worn ground instead of following the tile staircase. Where it is 0 (and with no E.pathEdge) nothing changes. */
+  let pfB=null;if(E.pathEdge){pfB=new Float32Array(cw*(cj1c-cj0c));let anyP=false;for(let j=cj0c;j<cj1c;j++)for(let i=ci0c;i<ci1c;i++){const f=E.pathEdge(i,j);if(f>0){pfB[(j-cj0c)*cw+i-ci0c]=f;anyP=true}}if(!anyP)pfB=null}
+  const pfT=(i,j)=>i<ci0c||j<cj0c||i>=ci1c||j>=cj1c?0:pfB[(j-cj0c)*cw+i-ci0c];
+  const pfAt=(u,v)=>{const x=u-.5,y=v-.5,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;return pfT(i,j)*(1-fx)*(1-fy)+pfT(i+1,j)*fx*(1-fy)+pfT(i,j+1)*(1-fx)*fy+pfT(i+1,j+1)*fx*fy};
   const CW=g.canvas.width,CHh=g.canvas.height;
   const C=k=>(k>=0?k:-1);
   const R=E.maskRes||(MOB?5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
@@ -189,13 +196,14 @@ function* groundGen(g,E){
     const keepW=new Float32Array(n);
     for(let my=0;my<mh;my++){const v=v0+(my+.5)/R;for(let mx=0;mx<mw;mx++){const u=u0+(mx+.5)/R,p=my*mw+mx;
       /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
-      const wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
+      let wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
+      let pf=0;if(pfB){const f=pf=pfAt(u,v);if(f>0){wu+=((vn(u*.8,v*.8,71)-.5)*PEA+(vn(u*2.3,v*2.3,73)-.5)*PEB)*f;wvv+=((vn(u*.8,v*.8,72)-.5)*PEA+(vn(u*2.3,v*2.3,74)-.5)*PEB)*f}}
       const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
       const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
       /* b389 speed: only the few classes this pixel touched are visited (wvM holds them as bits, lowest first), never all twenty;
          every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
-      let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){const w4=w*w*w*w;wv[k]=w4;s+=w4}}
+      let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b471: a crisper edge on paths */wv[k]=w4;s+=w4}}
       for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
         const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}

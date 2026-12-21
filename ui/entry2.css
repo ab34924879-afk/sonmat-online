@@ -32,7 +32,7 @@ html.e2 body.touch #login .e2Brand{margin:4px auto 10px}
 html.e2 body.touch .e2Main{font-size:15px;margin-bottom:8px}
 html.e2 body.touch .e2Pl{gap:5px;margin-bottom:8px}
 html.e2 body.touch .e2Pl li{font-size:11.5px;padding:3px 7px 3px 6px}
-html.e2 body.touch .e2Sub{font-size:11.5px}
+html.e2 body.touch .e2Sub{font-size:12px}
 html.e2 body.touch #login .box{padding-top:max(14px,3vh)}
 /* phones held sideways: the painting was a narrow portrait strip in black; now the wide castle painting fills the screen,
    the brand stands on the left and the sign-in panel on the right, so nothing has to scroll to reach the login button */
@@ -50,8 +50,33 @@ html.e2 body.touch #login .box{padding-top:max(14px,3vh)}
   html.e2 body.touch #login .box.e2Two .lgL{margin-bottom:6px}
   html.e2 body.touch #login .box.e2Two .lgL input{height:38px;min-height:38px;padding-top:0;padding-bottom:0}
   html.e2 body.touch #login .box.e2Two .lgB .go{min-height:40px;height:40px;padding:0 12px}
-  html.e2 body.touch #login .box.e2Two .lgFind{margin-top:6px}
+  html.e2 body.touch #login .box.e2Two .lgFind{margin-top:4px}
+  /* 2nd review: the terms links sat just below the fold; trim the empty message row and the gaps so they show without scrolling */
+  html.e2 body.touch #login .box.e2Two .lgMsg:empty{min-height:0;margin:4px 0}
+  html.e2 body.touch #login .box.e2Two .lgGuide{margin:6px 0 0}
+  html.e2 body.touch #login .box.e2Two .lgPol{margin:2px 0 0}
+  html.e2 body.touch #login .box.e2Two>.hqR{padding-top:12px}
 }
+/* short portrait phones (iPhone SE class, 667px tall): the whole sign-in card, down to "forgot password", fits the first screen */
+@media (orientation:portrait) and (max-height:700px){
+  html.e2 body.touch #login .dkCrest{width:58px;height:58px}
+  html.e2 body.touch #login .dkLogo{font-size:clamp(30px,9vw,38px)}
+  html.e2 body.touch #login .e2En{margin-bottom:6px}
+  html.e2 body.touch #login .e2Brand{margin:2px auto 8px}
+  html.e2 body.touch #login .box{padding-top:10px}
+  html.e2 body.touch #login .lgMsg:empty{min-height:0;margin:4px 0}
+}
+/* 2nd review: small print (account note, guide link, terms and privacy links) reads clearly on phone and PC */
+html.e2 body.touch #login .dkPanel>.sub:first-child{word-break:keep-all}
+html.e2 body.touch .e2Sub{color:#d8cbad}
+html.e2 body.touch #login .lgNote{font-size:12.5px;line-height:1.6;color:#d9c9a4;word-break:keep-all}
+html.e2 body.touch #login .lgGuide{font-size:13px}
+html.e2 body.touch #login .lgPol{font-size:13px;color:rgba(236,222,190,.88)}
+html.e2 body.touch #login .lgPol button{font-size:13px;min-height:28px}
+html.e2 body:not(.touch) #login .box.hqWide .lgNote{font-size:12px;line-height:1.65;color:rgba(232,220,192,.88);word-break:keep-all}
+html.e2 body:not(.touch) #login .box.hqWide .lgGuide{font-size:12.5px}
+html.e2 body:not(.touch) #login .box.hqWide .lgPol{font-size:12.5px;color:rgba(240,226,192,.92)}
+html.e2 body:not(.touch) #login .box.hqWide .lgPol button{font-size:12.5px}
 /* PC: the left column carries the whole message, the right column only the sign-in card */
 html.e2 body:not(.touch) #login .box.hqWide>.hqL{width:500px}
 html.e2 body:not(.touch) #login .box.hqWide .dkCrest{width:150px;height:150px;margin:0 auto 2px}
@@ -106,19 +131,19 @@ html.e2 body.touch #slotOv .csInfo .e2Role b{display:inline;margin-right:6px;fon
 #ldOv .ldArt{position:absolute;inset:0;background:#0d0e11 center/cover no-repeat;opacity:0;transition:opacity .35s ease}
 #ldOv .ldArt.ok{opacity:1}
 /* dark bands top and bottom so the text reads on any region; the painting itself stays crisp (no blur) */
-#ldOv .ldShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.55) 0,rgba(8,8,10,0) 22%,rgba(8,8,10,0) 52%,rgba(8,8,10,.78) 78%,rgba(8,8,10,.92))}
+#ldOv .ldShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.6) 0,rgba(8,8,10,0) 20%,rgba(8,8,10,0) 46%,rgba(8,8,10,.84) 72%,rgba(8,8,10,.96))}
 #ldOv .ldTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 #ldOv .ldTop img{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 #ldOv .ldTop b{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:20px;letter-spacing:.08em;color:#efe2c2;text-shadow:0 1px 0 #000,0 2px 4px rgba(0,0,0,.8)}
-#ldOv .ldTop small{display:block;font-size:9.5px;letter-spacing:.36em;color:#cdb07a;margin-top:1px}
+#ldOv .ldTop small{display:block;font-size:10.5px;letter-spacing:.3em;color:#dcc08a;margin-top:1px;text-shadow:0 1px 0 #000,0 1px 3px #000}
 #ldOv .ldBox{position:absolute;left:0;right:0;bottom:0;padding:0 max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));max-width:1100px;margin:0 auto}
-#ldOv .ldZone{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:clamp(24px,4.2vw,40px);letter-spacing:.06em;color:#f3e7c8;text-shadow:0 1px 0 #000,0 3px 6px rgba(0,0,0,.85);margin:0}
-#ldOv .ldDesc{margin:4px 0 12px;font-size:clamp(12.5px,1.5vw,15px);color:#d4c7a8;letter-spacing:.03em;text-shadow:0 1px 2px #000}
-#ldOv .ldTip{display:flex;gap:8px;align-items:baseline;margin:0 0 12px;font-size:clamp(12.5px,1.45vw,14.5px);line-height:1.5;color:#e9e0cb;text-shadow:0 1px 2px #000}
-#ldOv .ldTip em{flex:none;font-style:normal;font-size:11px;letter-spacing:.1em;color:#1a140c;background:#c9a467;border-radius:2px;padding:1px 6px}
+#ldOv .ldZone{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:.06em;color:#fbf1d6;text-shadow:0 2px 0 #000,0 0 1px #000,0 3px 8px rgba(0,0,0,.9);margin:0}
+#ldOv .ldDesc{margin:6px 0 14px;font-size:clamp(14px,1.6vw,17px);color:#e8dcbf;letter-spacing:.03em;text-shadow:0 1px 0 #000,0 1px 3px #000}
+#ldOv .ldTip{display:flex;gap:8px;align-items:baseline;margin:0 0 12px;font-size:clamp(14px,1.55vw,16px);line-height:1.55;color:#f4ecda;text-shadow:0 1px 0 #000,0 1px 3px #000}
+#ldOv .ldTip em{flex:none;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.1em;color:#17110a;background:#d2ae6e;border-radius:2px;padding:1px 7px}
 #ldOv .ldBar{height:6px;background:#0a0a0c;border:1px solid #5d4a2c;border-radius:1px;box-shadow:0 1px 0 rgba(220,192,138,.12)}
 #ldOv .ldBar i{display:block;height:100%;width:2%;background:linear-gradient(180deg,#e2c78f,#a8874f);transition:width .25s linear}
-#ldOv .ldSt{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:#b9ab8c;letter-spacing:.04em}
+#ldOv .ldSt{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:#d2c4a4;text-shadow:0 1px 0 #000;letter-spacing:.04em}
 @media (orientation:landscape) and (max-height:540px){#ldOv .ldTop img{width:32px;height:32px}#ldOv .ldTop b{font-size:17px}#ldOv .ldDesc{margin-bottom:8px}#ldOv .ldTip{margin-bottom:8px}}
 /* the login form is split into a brand column and a panel column by ui/entry2.js; like ui/hq.js, the two groups vanish
    from layout (display:contents) wherever the two-column layout is not used */
@@ -128,3 +153,11 @@ html.e2 #login .box.hqWide>.hqL,html.e2 #login .box.hqWide>.hqR{display:block}
 .e2En,#ldOv .ldTop small{font-family:'SonmatLatin','Times New Roman',Georgia,serif!important;font-weight:600}
 /* the brand column reads over the painting: a soft dark pool behind it (a plain gradient, no blur) */
 html.e2 body:not(.touch) #login .box.hqWide>.hqL,html.e2 body.touch #login .box.e2Two>.hqL{background:radial-gradient(ellipse 62% 58% at 50% 56%,rgba(6,6,9,.62),rgba(6,6,9,.35) 55%,rgba(6,6,9,0) 78%);padding:18px 0}
+/* 2nd review: the sign-up consent text (age notice, data summary, footnote) — larger, brighter and no broken Korean words */
+html.e2 #login #agP .agSum,html.e2 #login #agP .agLead,html.e2 #login #agP .agNote,html.e2 #login #agP .agAge{word-break:keep-all}
+html.e2 body.touch #login #agP .agSum{font-size:12.5px;line-height:1.62}
+html.e2 body.touch #login #agP .agNote{font-size:12.5px;line-height:1.6;color:#d6c7a5}
+html.e2 body.touch #login #agP .agC button{font-size:13px}
+html.e2 body:not(.touch) #login #agP .agNote{font-size:13px;color:#d6c7a5}
+html.e2 #login .lgPay{word-break:keep-all}
+#ldOv .ldTip,#ldOv .ldDesc{word-break:keep-all}

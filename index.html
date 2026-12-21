@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2c3a">
 <link rel="apple-touch-icon" href="icons/brand-apple-touch.png?v=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="손맛 온라인"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="icons/brand-favicon.ico?v=1" sizes="any">
+<link rel="icon" href="icons/brand-favicon-s.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/brand-32.png?v=1"><link rel="icon" type="image/png" sizes="48x48" href="icons/brand-48.png?v=1">
 <link rel="icon" type="image/png" href="icons/brand-192.png?v=1">
 <style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}/* b342: 2D portraits on the select screen breathe gently (compositor-only transform, no redraw) */
 .csSlot .fig.pt{animation:ptBreath 4.6s ease-in-out infinite;transform-origin:50% 100%}
@@ -862,7 +862,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
-<script>/* 접속 화면 브랜딩 2차 (entry2): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=1"><script src="ui/entry2.js?v=1"><\/script>')}</script>
+<script>/* 접속 화면 브랜딩 2차 (entry2): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=2"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점 조건부 최종 통과). OFF by default until the phone/1366 check: ?ui2=1 turns it on; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(/[?&]ui2=1\b/.test(location.search)&&!/[?&]uihq=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=484">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
 <script src="guard/guards.js?v=410"></script>
@@ -895,7 +895,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 클릭한 채 아래로 끌었다 놓으면, 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
   var art=ov.querySelector('.ldArt'),im=new Image(),big=!touch&&Math.max(screen.width,screen.height)>1400;
-  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};im.src='portrait/ld/'+k+(big?'':'-m')+'.webp?v=1';
+  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};im.src='portrait/ld/'+k+(big?'':'-m')+'.webp?v=2';
   ov.hidden=false;var bar=ov.querySelector('.ldBar i'),pct=ov.querySelector('.ldPct'),t0=Date.now(),end=false,p=0;
   /* the bar climbs on its own toward 90% (the page is one large file, so its real progress is not known), then fills when the game is ready */
   function tick(){if(end)return;var s=(Date.now()-t0)/1000;p=Math.max(p,90*(1-Math.exp(-s/2.4)));bar.style.width=p.toFixed(1)+'%';pct.textContent=Math.floor(p)+'%';setTimeout(tick,120)}tick();

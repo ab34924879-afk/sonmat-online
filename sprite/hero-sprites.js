@@ -60,10 +60,12 @@ const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){re
 /* b445: classes drawn with the sharp strips; ?sharp=1 on, ?sharp=elf the first sample only, ?sharp=0 off */
 /* b446 test switch: everything of the sharpness work (sharp heroes, softened monster edges, phone resolution floor, sharper phone ground)
    is on only with ?sharp=1 (remembered on this device) until it is approved; ?sharp=0 turns it off again. Without it the game is exactly as before. */
-const SHQ=Q.get('sharp')||'';try{if(SHQ==='0')localStorage.removeItem('af-sharp');else if(SHQ)localStorage.setItem('af-sharp',SHQ)}catch(e){}
-let SHV=SHQ;try{SHV=SHQ||localStorage.getItem('af-sharp')||''}catch(e){}
+/* b460 test build for real devices: on only while ?sharp=1 is in the address; nothing is remembered, so opening the game without it is the normal game again
+   (the old remembered setting from b446-b459 is cleared) */
+const SHQ=Q.get('sharp')||'';try{localStorage.removeItem('af-sharp')}catch(e){}
+const SHV=SHQ;
 window.SHARPON=SHV==='1'||SHV==='elf';
-const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight_m','mage_m'];/* b446 second sample: the male knight and male mage join the elves */
+const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight','mage','squire'];/* b446 second sample: the male knight and male mage join the elves. b456: every class, both genders */
 const isHD=(cls,g)=>HD.includes(cls)||HD.includes(cls+'_'+g);
 function zoomNow(){let z=0;try{z=typeof ZM==='number'?ZM:0}catch(e){}if(!(z>0))z=Math.min((innerHeight-150)/350,innerWidth/560);return Math.max(1,Math.min(3.6,z))}
 /* b445 sharp sets: one line only, no diagonal second ring. b453: the strip is now cut at screen size, so this one-pixel line stays one screen

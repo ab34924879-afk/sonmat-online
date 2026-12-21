@@ -34,15 +34,18 @@ const dpr=Math.min(3,window.devicePixelRatio||1);
    elf: a sword (kind sword), else the bow set. ?wlook=0 keeps one set per class. Variant sheets are art/characters/{cls}_{g}_{var}_{anim}.webp, 300 px cells */
 const WV=Q.get('wlook')!=='0';
 /* the weapon sets drawn so far, per class and gender; anything else keeps the class's own set */
-const WSETS={knight_m:['dagger'],knight_f:['dagger'],elf_m:['sword'],elf_f:['sword']};
+/* b447 (b453: the two-hand staff too): the staff cast is drawn with its crystal flare on frame 4 (index 3); the game's swing table (FU) lands the blow at .41 of the swing, which is index 4.
+   Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
+const AMAP={s1h:[0,1,2,3,3,4,6,7],s2h:[0,1,2,3,3,4,6,7]};
+const WSETS={knight_m:['dagger','w2h'],knight_f:['dagger','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
   if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
-  if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'';
+  if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'s2h';
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
   return''}
 function setFor(cls,g,v){
-  if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194};return{walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w},
+  if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194};return{walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w,map:AMAP[v]},
     hit:{src:b+'hit2.webp',n:2,...w},die:{src:b+'die5.webp',n:5,...w}}}
   if(cls==='knight'&&g==='m'){
     const s={walk:C8?{src:'knight_m_walk8_claude.webp',C:222,n:8,B:194}:WQ==='8'?{src:'sonmat_knight_m_walk8_8dir.png',C:222,n:8,B:178}:{src:'sonmat_knight_walk_8dir_4frames.png',C:222,n:4,B:194}};
@@ -88,7 +91,7 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
       S.strips.push({c:RIM?rim(c,cw,S.hd&&!COARSE):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
-  im.src='art/characters/'+S.src+'?v=450'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
+  im.src='art/characters/'+S.src+'?v=463'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};
@@ -135,7 +138,7 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   const row=((d%8)+8+6)%8;let S,f;
   if(an==='walk'){S=SH.walk;f=Math.floor((((walk*RATE*9/(2*Math.PI))%1)+1)%1*S.n)%S.n}
   else if(an==='idle'){S=SH.idle;f=((k|0)%6+6)%6}
-  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0))}
+  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0));if(S.map)f=S.map[f]}
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;

@@ -65,8 +65,14 @@ const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){re
    is on only with ?sharp=1 (remembered on this device) until it is approved; ?sharp=0 turns it off again. Without it the game is exactly as before. */
 /* b460 test build for real devices: on only while ?sharp=1 is in the address; nothing is remembered, so opening the game without it is the normal game again
    (the old remembered setting from b446-b459 is cleared) */
+/* b483 player setting: 게임 메뉴 > 선명한 화면 saves 'sonmat-sharp' ('1' on / '0' off) on this device and it applies from the next time the game opens.
+   ?sharp=1 / ?sharp=0 in the address still wins for that visit only (not saved). Without either, SHARP_DEFAULT decides
+   (b483: '1' = on by default, approved after the real-device checks; players can still turn it off in the menu). */
+const SHARP_DEFAULT='1';
 const SHQ=Q.get('sharp')||'';try{localStorage.removeItem('af-sharp')}catch(e){}
-const SHV=SHQ;
+let SHP=null;try{SHP=localStorage.getItem('sonmat-sharp')}catch(e){}
+const SHV=SHQ==='1'||SHQ==='0'||SHQ==='elf'?SHQ:SHP==='1'||SHP==='0'?SHP:SHARP_DEFAULT;
+window.SHARPSRC=SHQ==='1'||SHQ==='0'||SHQ==='elf'?'주소':SHP==='1'||SHP==='0'?'설정':'기본';window.SHARP_DEFAULT=SHARP_DEFAULT;
 window.SHARPON=SHV==='1'||SHV==='elf';
 const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight','mage','squire'];/* b446 second sample: the male knight and male mage join the elves. b456: every class, both genders */
 const isHD=(cls,g)=>HD.includes(cls)||HD.includes(cls+'_'+g);

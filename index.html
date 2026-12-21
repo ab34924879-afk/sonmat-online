@@ -9789,6 +9789,8 @@ const SND=(()=>{
   preTitle();
   return{init,play,setZone,setBgm,setSfx,pref,halt,pause,wake,get ctx(){return A}}})();
 let gfxLock=false;{const g=localStorage.getItem('af-gfx');if(g!=null){LQ=+g;gfxLock=true;resize()}}
+/* b464 ?gfx=0|1|2 (높음|보통|낮음): fixes the quality for this visit only (not saved), so a phone can be measured at 화질 높음 with ?fps=1; the touch auto-drop to 보통 is skipped */
+{const q=new URLSearchParams(location.search).get('gfx');if(q==='0'||q==='1'||q==='2'){LQ=+q;gfxLock=true;resize()}}
 function gfxUI(){const b=$('gfxBtn');if(b)b.textContent='화질 '+['높음','보통','낮음'][LQ]}
 function sndUI(){gfxUI();$('bgmBtn').textContent=SND.pref.bgm?'♪ 음악 켬':'♪ 음악 끔';$('sfxBtn').textContent=SND.pref.sfx?'효과음 켬':'효과음 끔';$('bgmBtn').classList.toggle('off',!SND.pref.bgm);$('sfxBtn').classList.toggle('off',!SND.pref.sfx)}
 $('bgmBtn').onclick=e=>{e.stopPropagation();SND.init();SND.setBgm(!SND.pref.bgm);sndUI()};
@@ -15405,7 +15407,7 @@ el.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-i
 document.body.appendChild(el);let last=performance.now(),buf=[],all=[],t0=last,worst=0;
 function f(t){const d=t-last;last=t;if(d<1000){buf.push(d);all.push(d);if(all.length>6000)all.shift();if(t-t0>3000)worst=Math.max(worst,d)}requestAnimationFrame(f)}requestAnimationFrame(f);
 setInterval(()=>{if(!buf.length)return;const a=all.slice().sort((x,y)=>x-y),avg=buf.reduce((x,y)=>x+y,0)/buf.length;let dp='';const cv=document.getElementById('cv');if(cv&&cv.clientWidth)dp=' · 화질 '+(cv.width/cv.clientWidth).toFixed(2)+'배';
-el.textContent='FPS '+Math.round(1000/avg)+dp+'\n최근 '+Math.round(a.length*avg/1000)+'초 p95 '+a[Math.floor(a.length*.95)].toFixed(0)+'ms\n가장 긴 끊김 '+worst.toFixed(0)+'ms';buf=[]},1000)})();
+const gb=document.getElementById('gfxBtn'),lq=gb&&/높음|보통|낮음/.test(gb.textContent)?' · '+gb.textContent:'';el.textContent='FPS '+Math.round(1000/avg)+dp+'\n선명도 '+(window.SHARPON?'ON':'OFF')+lq+' · b'+(window.SONMAT_BUILD||'-')+'\n최근 '+Math.round(a.length*avg/1000)+'초 p95 '+a[Math.floor(a.length*.95)].toFixed(0)+'ms\n가장 긴 끊김 '+worst.toFixed(0)+'ms';buf=[]},1000)})();
 </script>
 </body>
 </html>

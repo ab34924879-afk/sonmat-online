@@ -13,7 +13,7 @@ const SETS={},ROW=[2,1,0,1,2,3,4,3],FLIP=[1,1,0,0,0,0,0,1];/* game direction d: 
 function load(type){const M=META[type],S={ready:false,n:0,img:{}};SETS[type]=S;let left=0;
   for(const an of['idle','walk','atk','die']){if(!M[an])continue;left++;const im=new Image();im.decoding='async';
     im.onload=()=>{S.img[an]=im;if(!--left)S.ready=true};im.onerror=()=>{console.warn('MOBART: missing',type,an);S.bad=true;if(!--left)S.ready=!!S.img.idle};
-    im.src='art/mobs/'+(M.rim==='soft'&&window.SHARPON&&!COARSE?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft, used with ?sharp=1 */
+    im.src='art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
   return S}
 const A={known:t=>!!META[t]};
 A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};

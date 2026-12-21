@@ -91,7 +91,7 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
       S.strips.push({c:RIM?rim(c,cw,S.hd&&!COARSE):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
-  im.src='art/characters/'+S.src+'?v=461'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
+  im.src='art/characters/'+S.src+'?v=462'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};

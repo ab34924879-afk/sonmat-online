@@ -12623,6 +12623,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   const dia=(X,Y,s=0)=>{g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+HW+s*2,Y+HH);g.lineTo(X,Y+2*HH+s);g.lineTo(X-HW-s*2,Y+HH);g.closePath()};
   /* top-down photo texture projected onto the iso ground: one image covers `tl` tiles, aligned to the world so tiles never seam */
   const GPAT={};const gp=(n,tl)=>{if(GPAT[n]!==undefined)return GPAT[n];const im=GTX[n];if(!im)return GPAT[n]=null;const p=g.createPattern(im,'repeat'),k=tl*1/im.width;try{p.setTransform(new DOMMatrix([HW*k,HH*k,-HW*k,HH*k,OX,0]))}catch(e){}return GPAT[n]=p};
+  const PAVEPH=/[?&]pave=photo/.test(location.search);
   const phot=(n,tl,a,mul)=>{const p=gp(n,tl);if(!p)return false;g.globalAlpha=a;g.fillStyle=p;g.fill();g.globalAlpha=1;if(mul){g.globalCompositeOperation='multiply';g.fillStyle=mul;g.fill();g.globalCompositeOperation='source-over'}return true};
   const inD=(X,Y)=>{for(;;){const u=r()*2-1,v=r()*2-1;if(Math.abs(u)+Math.abs(v)<=1)return[X+u*HW,Y+HH+v*HH]}};
   const slab=(X,Y,c1,c2,hi)=>{const q=[[0,0],[1,0],[0,1],[1,1]];for(const[a,b]of q){const cx=X+(a-b)*HW/2,cy=Y+(a+b)*HH/2;const sh=r();
@@ -12655,7 +12656,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
         for(let k=0;k<4;k++){const t2=r(),u=.1+r()*.3,px=ax+(bx-ax)*t2+(cx-ax-(bx-ax)*t2)*u,py=ay+(by-ay)*t2+(cy-ay-(by-ay)*t2)*u;g.fillStyle=`rgba(${140+r()*60|0},${130+r()*40|0},110,.45)`;g.beginPath();g.ellipse(px,py,1.6+r()*1.5,1+r()*.6,0,0,6.283);g.fill()}}}}
     else if(t==STONE||t==RUIN){g.fillStyle=t==STONE?'#4d4a43':'#34313b';g.fill();g.clip();
       if(t==STONE&&ISL[q]==2){g.fillStyle=`hsl(212,9%,${50+h*6}%)`;g.fill();cobble(X,Y,210+h*8,9,63+h*7,11);for(let k=0;k<4;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(250,252,255,${.45+r()*.3})`;g.beginPath();g.ellipse(x,y,2.5+r()*4,1.2+r()*1.6,0,0,6.283);g.fill()}for(let k=0;k<6;k++){const[x,y]=inD(X,Y);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x,y,1,1)}}
-      else if(t==STONE){g.fillStyle=`hsl(34,8%,${44+h*6}%)`;g.fill();/* b405: painted village paving */if(!phot('cobble',1.2,1,`hsl(36,${14+h*6}%,${96+h*4}%)`))cobble(X,Y,34+h*6,9,54+h*7,11);
+      else if(t==STONE){g.fillStyle=`hsl(34,8%,${44+h*6}%)`;g.fill();/* b405 painted village paving (tex/gd_cobble) read as brown dirt at play distance; it only showed on chunks baked after the textures
+           loaded, and from b472 every visible chunk is repainted once they do, so the plazas lost their stones. b473: the drawn cobbles always
+           (the look the village was approved with); ?pave=photo brings the photo paving back */if(!(PAVEPH&&phot('cobble',1.2,1,`hsl(36,${14+h*6}%,${96+h*4}%)`)))cobble(X,Y,34+h*6,9,54+h*7,11);
         for(let k=0;k<10;k++){const[x,y]=inD(X,Y);g.fillStyle=r()<.5?'rgba(40,34,28,.18)':'rgba(255,250,235,.12)';g.fillRect(x,y,1.2,1)}
         if(Math.hypot(i+.5-C,j+.5-C)>2.5&&h<.45){g.fillStyle='rgba(88,130,58,.55)';for(let k=0;k<5;k++){const t2=r();g.beginPath();g.ellipse(X+(t2-.5)*HW*.9,Y+HH+(t2-.5)*HH*.9*(r()<.5?1:-1),1.8+r()*2.2,.9+r()*.8,0,0,6.283);g.fill()}}
         if(h>.8){g.strokeStyle='rgba(30,26,22,.5)';g.lineWidth=.8;g.beginPath();g.moveTo(X-6,Y+HH-2);g.lineTo(X-1,Y+HH+1);g.lineTo(X+4,Y+HH);g.stroke()}}

@@ -7657,7 +7657,7 @@ const FRDZ=new Set(['거미 숲 (남쪽)','여명의 들녘 (서쪽)','거미 �
 const FRW={};/* built once, reused by every ground chunk */
 function frZoneW(ok){const c=new Int8Array(N*N).fill(-1),t=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return 0;const q=j*N+i;if(c[q]<0)c[q]=ok(zoneOf(i+.5,j+.5))?1:0;return c[q]};
   return(u,v)=>{const x=u-.5,y=v-.5,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;return t(i,j)*(1-fx)*(1-fy)+t(i+1,j)*fx*(1-fy)+t(i,j+1)*(1-fx)*fy+t(i+1,j+1)*fx*fy}}
-const FRS=(()=>{const m=location.search.match(/[?&]fr=([^&]*)/);return new Set(m?decodeURIComponent(m[1]).split(','):['A','B','C','D','G2','G3','F'])})();
+const FRS=(()=>{const m=location.search.match(/[?&]fr=([^&]*)/);const v=m?decodeURIComponent(m[1]):'';return new Set(v=='on'||v=='1'?['A','B','C','D','G2','G3','F']:v?v.split(','):[])})();
 {const P2=CanvasRenderingContext2D.prototype,fx=v=>Number.isFinite(v)?v:0,rr=v=>Number.isFinite(v)&&v>0?v:0.001;
   const R=P2.createRadialGradient,L=P2.createLinearGradient;P2.createRadialGradient=function(a,b,c,d,e,f){return R.call(this,fx(a),fx(b),rr(c)<.001?0:rr(c),fx(d),fx(e),rr(f))};
   P2.createLinearGradient=function(a,b,c,d){return L.call(this,fx(a),fx(b),fx(c),fx(d))}}

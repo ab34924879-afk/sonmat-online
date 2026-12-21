@@ -61,7 +61,9 @@ const RIM=Q.get('outline')!=='0';
 /* b482 test (?outline=soft): the edge line read as a black sticker border round every hero (at 1x on a phone: a ~65% near-black ring,
    four straight + four diagonal copies). The soft edge keeps one ring, straight neighbours only, at .3, and its colour is the figure's own
    edge colour darkened (not a flat near-black), so it still separates the figure from bright sand without a black band. Inside the figure nothing changes */
-const SOFTRIM=Q.get('outline')==='soft';window.SOFTRIM=SOFTRIM;
+/* b485: the soft edge is the default (outline reviews: heroes 97, monsters 96.5, approved). Heroes use rimSoft; monsters use the
+   30% copies in art/mobs/soft on PC and phone alike (mobart.js reads window.SOFTRIM). ?outline=hard brings back the b483 look */
+const SOFTRIM=Q.get('outline')!=='hard';window.SOFTRIM=SOFTRIM;
 /* b453 phones keep the original two-ring edge even on the sharp sets: their strips were never stretched, and at 1x on a small screen that edge is what keeps the figure crisp on dark ground */
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 /* b445: classes drawn with the sharp strips; ?sharp=1 on, ?sharp=elf the first sample only, ?sharp=0 off */

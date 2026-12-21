@@ -16,7 +16,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06)}
+         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -84,6 +84,10 @@ SPEC = {
 }
 SPEC['dkgate'] = ('raw_dkgate.png', 1, 160)   # b492 지하던전 입구: grey stone arch over the stairwell, anchored at the middle of the dark opening
 ANCHOR2 = {'dkgate': (0.534, 0.677)}
+# B-050 4번 비행선 승강장 계류 철탑: 솔빛 two towers (a, b) and 서리 one snowy tower; plinth about one tile wide
+SPEC['amast'] = ('raw_amast.png', 3, [140, 140, 150])
+# anchor at the middle of the plinth's diamond footprint: the lowest pixel is its front corner, half a diamond (width/4) below the middle
+DIAMOND = {'amast'}
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 
@@ -131,6 +135,14 @@ def main(raw, out, metap, only=None):
             w2, h2 = max(1, round(o.width * sc)), max(1, round(o.height * sc))
             r = polish(name, grade(o.resize((w2, h2), Image.LANCZOS), *GRADE.get(name, (1, 1, 1))))
             fx, fy = foot(r)
+            if name in DIAMOND:
+                import numpy as np
+                al = np.array(r)[..., 3] > 60
+                ys = np.nonzero(al.any(1))[0]
+                y1 = ys.max()
+                band = al[int(y1 - .2 * (y1 - ys.min())):y1 + 1].any(0)
+                xs = np.nonzero(band)[0]
+                fx, fy = (xs.min() + xs.max()) / 2, y1 - (xs.max() - xs.min()) / 4
             if name in ANCHOR2:
                 fx, fy = r.width * ANCHOR2[name][0], r.height * ANCHOR2[name][1]
             if name in ANCHOR:

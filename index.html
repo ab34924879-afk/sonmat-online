@@ -1090,7 +1090,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=482"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=11"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=12"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -14557,7 +14557,12 @@ function drawStairs(o,i,j,X,Y){const P3=(u,v,z=0)=>[X+(u-v)*HW,Y+(u+v)*HH-z];
   ctx.restore()}
 
 /* airship mooring mast: a tapering timber tower on a stone foot, iron bands, a lantern and a wind pennant at the top, a mooring line hanging down */
-function drawMast(X,Y,i,j){const t=time,H0=118;ctx.save();
+/* B-050 4번: painted mooring towers (art/field/amast.webp): 솔빛 a/b by tile parity, 서리 island the snowy one; the painted lantern keeps a small warm light. ?gateart=0 = old code mast */
+const MASTLT=[[13,-85],[13.5,-83],[17,-95]];
+function drawMast(X,Y,i,j){const t=time,H0=118;
+  if(GATEART&&window.FIELDART&&FIELDART.n('amast')>=3){const k=ISL[id(i,j)]==2?2:(i+j)&1,p=FIELDART.cells.amast[k];shadow(X+2,Y+2,30,11);ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);
+    lights.push([X+MASTLT[k][0],Y+MASTLT[k][1],74,'255,190,100',.3+.04*Math.sin(t*7+i)]);return}
+  ctx.save();
   ctx.fillStyle=rad(ctx,X,Y,0,26,['rgba(0,0,0,.4)','rgba(0,0,0,0)']);ctx.beginPath();ctx.ellipse(X,Y,26,9,0,0,6.283);ctx.fill();
   ctx.fillStyle=lin(ctx,X-14,Y-10,X+14,Y,['#a8a296','#6a655c']);ctx.beginPath();ctx.moveTo(X-14,Y-4);ctx.lineTo(X,Y-11);ctx.lineTo(X+14,Y-4);ctx.lineTo(X+14,Y+1);ctx.lineTo(X,Y+8);ctx.lineTo(X-14,Y+1);ctx.closePath();ctx.fill();
   ctx.fillStyle='#c2bcb0';ctx.beginPath();ctx.moveTo(X-14,Y-4);ctx.lineTo(X,Y-11);ctx.lineTo(X+14,Y-4);ctx.lineTo(X,Y+3);ctx.closePath();ctx.fill();

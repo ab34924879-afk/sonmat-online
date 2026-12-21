@@ -12,6 +12,7 @@ function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),u0=x-xi,v0=y-yi,u=u0*
 const fbm=(x,y,s)=>vn(x,y,s)*.57+vn(x*2.03,y*2.03,s+7)*.29+vn(x*4.1,y*4.1,s+13)*.14;
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+const FTN=!/[?&]fieldtone=0/.test(location.search);/* b469: calmer grass (see the blade clumps) */
 
 /* ---------------- ground ---------------- */
 /* natural ground classes. Each has a world-space texture: base colour + the game's CC0 photo + a multiply grade */
@@ -135,7 +136,10 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
     const q=g.createRadialGradient(16,16,0,16,16,13);q.addColorStop(0,'rgba(10,18,4,.32)');q.addColorStop(1,'rgba(10,18,4,0)');g.fillStyle=q;g.save();g.translate(16,16);g.scale(1,.4);g.translate(-16,-16);g.fillRect(0,0,32,32);g.restore();
     for(let k=0;k<n;k++){const u=k/n,x=6+r()*20,y=15+r()*3,h=hmin+r()*(hmax-hmin),lean=(r()-.5)*5+(x-16)*.18;g.strokeStyle=cols[Math.min(cols.length-1,(u*cols.length+r()*.8)|0)];g.lineWidth=w*(.7+r()*.6);
       g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}return c};
-  for(let v=0;v<6;v++)STAMPS.blade.push(clump(v<3?['#1f3d14','#2f5a1e','#4a7c2c','#6fa042','#9cc864']:['#24401a','#36602a','#557f35','#7ea84d','#b5d47a'],14+(r()*8|0),4,10,.9));
+  /* b469 사냥터 바닥 명도: the grass is background, so its lit blade tips sit a step below the heroes and monsters (they were the brightest thing on
+     the field). Same clumps, calmer tips; ?fieldtone=0 brings back the old colours */
+  const FT=!/[?&]fieldtone=0/.test(location.search);
+  for(let v=0;v<6;v++)STAMPS.blade.push(clump(v<3?['#1f3d14','#2f5a1e','#4a7c2c',FT?'#5f8a3c':'#6fa042',FT?'#7c9e50':'#9cc864']:['#24401a','#36602a','#557f35',FT?'#6c8f45':'#7ea84d',FT?'#8ea660':'#b5d47a'],14+(r()*8|0),4,10,.9));
   for(let v=0;v<4;v++)STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],12+(r()*8|0),4,9,.8));
   /* snow stamps: straw-coloured grass and dark heather sticking out of a little snow mound; stones with a snow cap */
   STAMPS.stuft=[];STAMPS.speb=[];
@@ -241,7 +245,7 @@ function* groundGen(g,E){
         if(h3<.06)at(S.speb[(h*S.speb.length|0)],1,.8);if(f2>.62&&h3>.93)at(S.twig[(h*6|0)],2,.9)}continue}
     else if(c==3){if(h<.45)at(S.peb[(h2*10|0)],0,.8);if(h3<.15)at(S.twig[(h*6|0)],1,.9)}
     else if(c==0){if(f>.5){if(h<.55)at(S.leaf[(h2*6|0)],0,1);if(h3<.25)at(S.twig[(h*6|0)],1,1)}else{if(h<.07)at(S.peb[(h2*10|0)],0,.8);if(h3<.05)at(S.twig[(h*6|0)],1,.9)}}
-    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.75)at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
+    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<(FTN&&b?.45:.75))at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
     else if(c==5){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
     if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}
   g.restore();FIELDFX.last={mask:Tm|0,comp:Tc|0,total:(performance.now()-T0)|0};

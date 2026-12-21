@@ -69,7 +69,7 @@ SPEC = {
     # 솔빛·여명·바람항 buildings: weapon, armour, jewel shops (door on the right wall) / potion, skill teacher, house (door on the left wall)
     'tbld1':  ('raw_tbld1.png', 3, [250, 256, 250]),
     'tbld2':  ('raw_tbld2.png', 3, [211, 230, 211]),
-    # orc hunting-ground gate (b489): three skull-topped log posts (the crossbeam rests ~72 px up) / two hanging-trophy crossbeams, painted side-on and
+    # orc hunting-ground gate (b490): three skull-topped log posts (the crossbeam rests ~72 px up) / two hanging-trophy crossbeams, painted side-on and
     # sheared onto the gate line in game. Painted on green and keyed first: tools/key_green.py (beams: rows=2)
     'gorc':   ('raw_gorc.png', 3, [100, 102, 104]),
     'gorcb':  ('raw_gorcb.png', 2, 60),

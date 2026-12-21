@@ -8089,7 +8089,7 @@ for(let r=1;r<=HUNT.length;r++){const want=HUNT[r-1]=='ruin'?7:5;for(let n=0;n<w
 for(const[i,j]of OPS)openAt(i,j);
 /* the ruin field's wall is a broken line of old stones: long stretches have fallen, so you can walk through in many places */
 for(let q=0;q<N*N;q++)if(WB[q]&&O[q]!=24&&O[q]!=25){if(HUNT[WB[q]-1]=='ruin'&&noise((q%N)/2.6,((q/N)|0)/2.6,977)<.45){WB[q]=0;O[q]=0;continue}O[q]=26;wallTh[q]=HUNT[WB[q]-1]}
-/* b489 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
+/* b490 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
    (between the gate and each end), so the stakes just stop on both sides like a gap the orcs pushed through. Nothing else moves. */
 const GAPE={};{const wi=(65+WS)*WSC;for(const tj of[85,114].map(v=>Math.round(v*WSC))){for(let j=tj;j<=tj+1;j++)for(let i=wi-2;i<=wi+2;i++){const q=id(i,j);if(O[q]==26&&wallTh[q]=='orc'){O[q]=0;WB[q]=0}}
   /* b490: the wall piece on each side of the gap is drawn as a broken end (art/field/gapend*.webp): +1 = the gap lies at larger j */
@@ -14182,7 +14182,7 @@ function drawWaterFx(){ // animated sparkles on visible water and foam lapping a
 const lights=[];
 /* hunting-ground gates and their walls, one look per ground */
 const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
-/* b489 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
+/* b490 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
    still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
    and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
 let GAPDX=0,GAPDY=0;const GATEART=!/[?&]gateart=0\b/.test(location.search),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};

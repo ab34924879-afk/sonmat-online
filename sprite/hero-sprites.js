@@ -37,10 +37,10 @@ const WV=Q.get('wlook')!=='0';
 /* b447 (b453: the two-hand staff too): the staff cast is drawn with its crystal flare on frame 4 (index 3); the game's swing table (FU) lands the blow at .41 of the swing, which is index 4.
    Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
 const AMAP={s1h:[0,1,2,3,3,4,6,7],s2h:[0,1,2,3,3,4,6,7]};
-const WSETS={knight_m:['dagger','w2h'],knight_f:['dagger','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
+const WSETS={knight_m:['dagger','w1h','w2h'],knight_f:['dagger','w1h','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
-  if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
+  if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'w1h';
   if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'s2h';
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
   return''}
@@ -91,7 +91,7 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
       S.strips.push({c:RIM?rim(c,cw,S.hd&&!COARSE):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
-  im.src='art/characters/'+S.src+'?v=463'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
+  im.src='art/characters/'+S.src+'?v=465'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};

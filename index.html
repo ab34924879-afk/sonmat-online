@@ -9705,12 +9705,12 @@ const SND=(()=>{
     equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
     dead:()=>{[220,262,330].forEach(f=>tone(f,1.4,{type:'triangle',v:.1,to:f*.94,a:.05,wet:.6}))},
     cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))},
-    /* b489 class change (our own synthesis): circle opening, the change, then one closing chord per class */
+    /* b489 class change (our own synthesis): circle opening, the change, then one closing chord per class (the three closings measured to the same loudness, about -21 dB RMS at their loudest) */
     jobA:()=>{const t=now();tone(196,1.5,{type:'triangle',to:392,v:.1,a:.5,wet:.6,lp:1400});noise(1.3,{ft:'bandpass',f:500,to:2600,q:2,v:.06,a:.6,wet:.4});[784,988,1175].forEach((f,k)=>tone(f,.5,{v:.05,t:t+.25+k*.22,wet:.7}))},
     jobB:()=>{const t=now();noise(.45,{ft:'bandpass',f:1200,to:5200,q:1.4,v:.13,a:.06,wet:.5});[1046,1318,1568,2093].forEach((f,k)=>tone(f,.7,{v:.07,t:t+k*.04,wet:.7}))},
-    jobK:()=>{const t=now();tone(82,.5,{to:46,v:.34});noise(.3,{ft:'lowpass',f:600,v:.22});[262,330,392,523,659].forEach((f,k)=>tone(f,1.6,{type:k<2?'sawtooth':'triangle',v:k<2?.05:.11,a:.02,t:t+.02,wet:.6,lp:k<2?1500:0}));tone(1046,1.1,{v:.08,t:t+.12,wet:.8})},
-    jobE:()=>{const t=now();noise(1,{ft:'bandpass',f:700,to:3400,q:1.2,v:.16,a:.15,wet:.5});[587,740,880,1175,1480].forEach((f,k)=>tone(f,.9,{v:.08,t:t+k*.07,wet:.7,vib:3}))},
-    jobM:()=>{const t=now();tone(98,.9,{type:'triangle',to:55,v:.3});noise(.5,{ft:'bandpass',f:2200,to:400,q:1.5,v:.14,wet:.5});[220,277,330,415].forEach(f=>tone(f,1.6,{type:'triangle',v:.08,a:.03,wet:.7}));[1661,1976,2489,2960].forEach((f,k)=>tone(f,.6,{v:.04,t:t+.08+k*.09,wet:.9}))}};
+    jobK:()=>{const t=now();tone(82,.5,{to:46,v:.272});noise(.3,{ft:'lowpass',f:600,v:.176});[262,330,392,523,659].forEach((f,k)=>tone(f,1.6,{type:k<2?'sawtooth':'triangle',v:k<2?.04:.088,a:.02,t:t+.02,wet:.6,lp:k<2?1500:0}));tone(1046,1.1,{v:.064,t:t+.12,wet:.8})},
+    jobE:()=>{const t=now();noise(1,{ft:'bandpass',f:700,to:3400,q:1.2,v:.384,a:.15,wet:.5});[587,740,880,1175,1480].forEach((f,k)=>tone(f,.9,{v:.192,t:t+k*.07,wet:.7,vib:3}))},
+    jobM:()=>{const t=now();tone(98,.9,{type:'triangle',to:55,v:.315});noise(.5,{ft:'bandpass',f:2200,to:400,q:1.5,v:.147,wet:.5});[220,277,330,415].forEach(f=>tone(f,1.6,{type:'triangle',v:.084,a:.03,wet:.7}));[1661,1976,2489,2960].forEach((f,k)=>tone(f,.6,{v:.042,t:t+.08+k*.09,wet:.9}))}};
   /* ---------- recorded sound (CC0 files in audio/, sources in audio/CREDITS.md) ----------
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a

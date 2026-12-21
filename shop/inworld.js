@@ -88,6 +88,19 @@ const inBox=(bd,x,y)=>{const F=bd.F,[a,b]=F.A(x,y);return a>F.a0&&a<F.a1+.05&&b>
 function isIn(bd){const P=E.P();return!!bd&&!!bd.F&&inBox(bd,P.x,P.y)}
 function here(){const P=E.P();for(const bd of SH)if(inBox(bd,P.x,P.y))return bd;return null}
 
+/* b493 door funnel: walking by hand (joystick or keys) the doorway is only a little wider than the player, so a step that heads
+   into a shop's front wall near the door slides toward the doorway instead of stopping dead; the same on the way out.
+   dx,dy: the step the game wants to take this frame. Returns the step to take. */
+function steer(dx,dy){if(!E||!(dx||dy))return[dx,dy];const P=E.P();if(P.dead)return[dx,dy];
+  for(const bd of SH){const F=bd.F,[a,b]=F.A(P.x,P.y),off=b-F.bc;if(Math.abs(off)>1.6)continue;
+    const[da,db]=F.R?[dx,dy]:[dy,dx],L=Math.hypot(da,db);
+    const outside=a>F.a1-.05&&a<F.a1+1.5&&da<0,inside=a>F.a1-1.3&&a<=F.a1-.05&&da>0&&inBox(bd,P.x,P.y);
+    if(!(outside||inside)||Math.abs(da)<L*.3||Math.abs(off)<.03)continue;
+    /* slide toward the door's middle, at most the step's length, and never past it */
+    const s=-Math.sign(off)*Math.min(Math.abs(off),L*.9),nb=Math.sign(db)==Math.sign(s)?db+s*.5:db*.15+s;
+    return F.R?[da,nb]:[nb,da]}
+  return[dx,dy]}
+
 /* walk in: to the doorstep, then through the open door to the middle of the shop floor */
 function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopGo=bd}
 function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);
@@ -377,7 +390,7 @@ function hits(bd,sx,sy){if(!E||!bd||!bd.F)return false;const F=bd.F,k=F.k,up=118
   for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
   const h=lo.slice(0,-1).concat(hi.slice(0,-1));for(let i=0;i<h.length;i++){if(cr(h[i],h[(i+1)%h.length],[sx,sy])<0)return false}return true}
 
-window.SHOPW={init,solid,push,tick,isIn,enter,here,shows,near,nearShop,hits,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
+window.SHOPW={init,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,hits,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
 })();
 
 /* ---------- shop signs: one hanging sign per trade, drawn into the building sprite ----------

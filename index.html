@@ -15350,5 +15350,13 @@ if(ACCT)$('goBtn').focus();
 <script>
 (()=>{const k=document.querySelector(".escK");if(!k)return;const A=window.AndroidApp;const ua=/SonmatApp/.test(navigator.userAgent);const m=(A&&typeof A.exit=="function")?"안드로이드 앱 (종료 연결됨)":ua?"안드로이드 앱 (종료 연결 안 됨)":(matchMedia("(display-mode: standalone)").matches?"홈 화면 웹앱 (APK 아님)":"브라우저");const p=document.createElement("p");p.className="sub";p.style.cssText="font-size:11px;opacity:.6;margin-top:4px";p.textContent="실행 환경: "+m;k.after(p)})();
 </script>
+<script>/* b459 ?fps=1: a small frame meter for checking on a real phone or PC (FPS, slowest 5% frame time, longest hitch, screen sharpness). Off without the parameter. */
+(function(){if(new URLSearchParams(location.search).get('fps')!=='1')return;const el=document.createElement('div');
+el.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;font:12px/1.35 monospace;color:#fff;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:5px;pointer-events:none;white-space:pre';
+document.body.appendChild(el);let last=performance.now(),buf=[],all=[],t0=last,worst=0;
+function f(t){const d=t-last;last=t;if(d<1000){buf.push(d);all.push(d);if(all.length>6000)all.shift();if(t-t0>3000)worst=Math.max(worst,d)}requestAnimationFrame(f)}requestAnimationFrame(f);
+setInterval(()=>{if(!buf.length)return;const a=all.slice().sort((x,y)=>x-y),avg=buf.reduce((x,y)=>x+y,0)/buf.length;let dp='';const cv=document.getElementById('cv');if(cv&&cv.clientWidth)dp=' · 화질 '+(cv.width/cv.clientWidth).toFixed(2)+'배';
+el.textContent='FPS '+Math.round(1000/avg)+dp+'\n최근 '+Math.round(a.length*avg/1000)+'초 p95 '+a[Math.floor(a.length*.95)].toFixed(0)+'ms\n가장 긴 끊김 '+worst.toFixed(0)+'ms';buf=[]},1000)})();
+</script>
 </body>
 </html>

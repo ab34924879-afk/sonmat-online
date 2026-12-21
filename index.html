@@ -15079,19 +15079,19 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   const k=Math.sin(Math.PI*Math.min(1,p/.5));ctx.translate(f*k*9,0);ctx.rotate(f*k*.17);
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
-function drawLabel(m,oy=0){if(m.t.guard)return;
+function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
   if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy0=Y-mobHeadH(m)+oy,show=m==target||m==hover,hb=m.hp<m.t.hp||show;
   /* b480 (user: "몬스터 공격시 HP바가 점점 위로 올라가"): the plate always stays over its own monster's head. The b458/b460 lift that moved a
      nearby target's plate up above the hero's head is gone; the bar no longer rises while fighting. */
   if(!hb&&!show)return;
   const plate=(hy,al)=>{if(al<=.01)return;ctx.save();ctx.globalAlpha*=al;const top=npBarTop(hy,5);
     if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
-    if(show){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
+    if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
     ctx.restore()};
   plate(hy0,1);
 }
 /* b487 이름표 정리 (?plates=0 이면 예전처럼 전부 그대로): 주인공 HP바는 이 다음에 그려져 늘 맨 위. 주인공 몸·HP바와 겹치는 몬스터 이름표는
-   숨김(현재 공격 대상만 제자리에 표시). 남은 이름표끼리 겹치면 대상 → 마우스 → 가까운 순으로 자리를 잡고 뒤의 것을 한 칸씩(최대 2칸) 위로,
+   숨김(현재 공격 대상은 제자리에 표시하되, 이름 글자가 주인공 HP바에 닿으면 이름만 빼고 HP바는 표시). 남은 이름표끼리 겹치면 대상 → 마우스 → 가까운 순으로 자리를 잡고 뒤의 것을 한 칸씩(최대 2칸) 위로,
    그래도 겹치면 숨김. 띄우는 높이는 부드럽게 따라가고, 대상 이름표는 띄우지 않음(빌드 480: HP바가 몬스터에서 떠오르지 않게). */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=iso(P.x,P.y),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
@@ -15103,7 +15103,7 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=iso(P.x,P.y),hT=p
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
     if(!ok){m._lpy=0;continue}
-    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy)}}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);const nn=l.pr==2&&!P.dead&&ov([r[0],r[1],r[2],r[3]-6],HB);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */

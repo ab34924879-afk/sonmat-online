@@ -17,6 +17,8 @@ const css=`
   box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,170,.12)}
 #tutCard.on{opacity:1;transform:translate(-50%,0)}
 #tutCard.hide{opacity:0!important}
+/* b495: once the card is gone (안내 끄기, finished, or hidden behind a window) its buttons stop catching taps meant for the field */
+#tutCard:not(.on) button,#tutCard.hide button{pointer-events:none!important;visibility:hidden}
 #tutCard .tIn{position:relative;padding:11px 15px 11px 15px;display:flex;gap:12px;align-items:flex-start}
 #tutCard .tIc{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#4a361a,#1a1209);box-shadow:inset 0 0 0 1px #c9a25a88,0 0 12px #e8b04a30}
 #tutCard .tIc svg{width:22px;height:22px}

@@ -94,7 +94,9 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
   /* a tile is open ground for a garden when it and all eight around it are plain grass or harmless (flowers, grass tufts), and no road */
   const clean=(i,j)=>{if(!grass(i,j))return false;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const q=id(i+di,j+dj),v=O[q];if(S[q]||(v&&v!==6&&v!==13&&v!==5)||T[q]===o.DIRT||T[q]===o.STONE)return false}return true};
   const used=new Uint8Array(N*N),r=rng(777);let plots=0;
-  const fits=(i,j,w,h)=>{for(let y=j-1;y<=j+h;y++)for(let x=i-1;x<=i+w;x++){if(used[id(x,y)])return false}for(let y=j;y<j+h;y++)for(let x=i;x<i+w;x++)if(!clean(x,y))return false;return true};
+  /* b501: no bed right beside a house (operator's request): keep two tiles off building tiles and shop walls */
+  const byHouse=(i,j,w,h)=>{for(let y=j-2;y<=j+h+1;y++)for(let x=i-2;x<=i+w+1;x++){const v=O[id(x,y)];if(v===9||v===10||own(x,y))return true}return false};
+  const fits=(i,j,w,h)=>{if(byHouse(i,j,w,h))return false;for(let y=j-1;y<=j+h;y++)for(let x=i-1;x<=i+w;x++){if(used[id(x,y)])return false}for(let y=j;y<j+h;y++)for(let x=i;x<i+w;x++)if(!clean(x,y))return false;return true};
   const take=(i,j,w,h)=>{for(let y=j;y<j+h;y++)for(let x=i;x<i+w;x++)used[id(x,y)]=1};
   const solidAt=(i,j,rad)=>{/* a solid piece only where nothing solid is within two tiles, so a full lane stays on every side */for(let y=j-2;y<=j+2;y++)for(let x=i-2;x<=i+2;x++){const q=id(x,y);if(S[q]||SOLID.has(q))return false}if(!clean(i,j)||used[id(i,j)])return false;SOLID.set(id(i,j),rad);used[id(i,j)]=1;return true};
   for(let j=Math.floor(C-VR);j<C+VR;j++)for(let i=Math.floor(C-VR);i<C+VR;i++){

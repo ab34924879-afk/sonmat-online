@@ -74,7 +74,9 @@ function props(bd){const F=bd.F,p=[];
 /* small street props block only around their foot, not the whole tile, so lanes between them stay open (radius .38: wider than the gap between the player's corner checks, so nobody can stand astride one):
    lamp post, barrels, anvil, crates (radius in tiles) */
 const DECO={7:.38,12:.38,16:.38,17:.38};
-function solid(x,y){if(window.LANES){const l=LANES.solid(x,y);if(l>=0)return l}const i=Math.floor(x),j=Math.floor(y),bd=byTile.get(key(i,j));if(!bd){if(!E)return -1;const v=E.O[E.id(i,j)],r=DECO[v];if(r===undefined)return -1;if(E.T&&E.T[E.id(i,j)]===E.WATER)return -1;return Math.hypot(x-i-.5,y-j-.5)<r?1:0}const F=bd.F,[a,b]=F.A(x,y),wt=.3;/* with the .25 strip outside, every wall is .55 thick: wider than the player (.52), so nobody can stand astride one */
+function solid(x,y){if(window.LANES){const l=LANES.solid(x,y);if(l>=0)return l}const i=Math.floor(x),j=Math.floor(y),bd=byTile.get(key(i,j));if(!bd){if(!E)return -1;const v=E.O[E.id(i,j)],r=DECO[v];if(r===undefined)return -1;if(E.T&&E.T[E.id(i,j)]===E.WATER)return -1;return Math.hypot(x-i-.5,y-j-.5)<r?1:0}const F=bd.F,[a,b]=F.A(x,y),wt=.3;
+  /* b501: a shop that did not grow keeps the tiles behind it as plain ground (they were blocked though nothing stands there) */
+  if(a<F.a0-.25||b<F.b0-.25)return -1;/* with the .25 strip outside, every wall is .55 thick: wider than the player (.52), so nobody can stand astride one */
   /* the doorway: open only while the door is open */
   if(Math.abs(b-F.bc)<.44&&a>F.a1-.3)return bd.op?0:1;
   if(a<=F.a0+wt||a>=F.a1-wt||b<=F.b0+wt||b>=F.b1-wt)return 1;

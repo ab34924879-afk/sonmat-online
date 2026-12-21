@@ -1,0 +1,52 @@
+/* 손맛 온라인 · UI 개편 1차 시안 (B-029 가방 칸, B-030 PC 단축칸). Loaded after hq.css/pchud.css; ?ui2=0 skips this file
+   and shows the build-482 layout unchanged. Only sizes and spacing change here: the socket art, icons, colours, item data,
+   drag and drop, hotkeys and the window +/- and drag-resize all stay as they were. The phone dock (approved, b468) is untouched. */
+
+/* ---------- 가방 창: PC (mouse) ---------- */
+/* 8 square slots of 44px a row instead of 6 of 55px: the 30-slot bag drops from 5 rows of ~60px to 4 rows of 48px */
+body:not(.touch) #invOv .pnl{width:auto;max-width:calc(100vw - 16px)}
+body:not(.touch) #invOv #invCons,body:not(.touch) #invOv #invGrid{grid-template-columns:repeat(8,44px);gap:4px}
+body:not(.touch) #invOv .cell{padding:1px 1px 11px}
+body:not(.touch) #invOv .cell svg{width:26px;margin-top:1px}
+body:not(.touch) #invOv .cell .nm{font-size:9.5px;line-height:11px;bottom:0;letter-spacing:-.4px}
+body:not(.touch) #invOv .cell .nm.l2{display:block;white-space:nowrap;font-size:9.5px;line-height:11px;bottom:0;-webkit-line-clamp:none}
+body:not(.touch) #invOv .cell span{font-size:10.5px;top:0;right:2px}
+body:not(.touch) #invOv .cell .wtag{font-size:8.5px}
+/* a long name stays on one line and ends in … so it never covers the icon (the old two-line names sat on top of the potion) */
+/* two long hints become one short line on top; the "누르면 설명 창" line at the bottom shows only while picking a scroll target */
+body:not(.touch) #invOv .hint{font-size:0;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.touch) #invOv .hint::after{content:'끌어서 단축칸(1~0·F1~F12·E·R·T)에 등록 · 밖으로 끌면 해제 · 누르면 설명';font-size:11px;color:#b9ae98}
+body:not(.touch) #invOv h4{margin:6px 0 4px}
+body:not(.touch) #invOv #invInfo:not(:has(.pkT)){display:none}
+body:not(.touch) #invOv .codeRow{margin-top:8px}
+/* names only on hover (variant B, ?ui2nm=0): the cell's title already shows the full name */
+html.ui2nn body:not(.touch) #invOv .cell{padding:2px}
+html.ui2nn body:not(.touch) #invOv .cell svg{width:30px;margin-top:0}
+html.ui2nn body:not(.touch) #invOv .cell .nm{display:none}
+
+/* ---------- 가방 창: phone (touch) ---------- */
+/* same window width, 7 slots a row (about 47px each, above the 44px touch minimum) and the long bottom line hidden,
+   so a landscape phone shows 4 rows at once instead of 2 and a half */
+body.touch #invOv #invCons,body.touch #invOv #invGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+body.touch #invOv .cell{padding:1px 1px 11px}
+body.touch #invOv .cell svg{width:min(28px,62%);margin-top:1px}
+body.touch #invOv .cell .nm{font-size:9.5px;line-height:11px;bottom:0;letter-spacing:-.4px}
+body.touch #invOv .cell .nm.l2{display:block;white-space:nowrap;font-size:9.5px;line-height:11px;-webkit-line-clamp:none}
+body.touch #invOv .cell span{font-size:10.5px;top:0;right:2px}
+body.touch #invOv h4{margin:4px 0 3px;font-size:13px}
+body.touch #invOv #invInfo:not(:has(.pkT)){display:none}
+body.touch #invOv .codeRow{margin-top:6px}
+
+/* ---------- PC 하단 단축칸 (B-030) ---------- */
+/* square slots: 44px when there is room (1920), shrinking evenly on narrow screens (1366 → about 37×37 instead of 37×46).
+   The row is centred in its column; the attack and 일격필살 bars keep their place under it. */
+body.pch.dock:not(.touch) #dkR{container-type:inline-size}
+body.pch.dock:not(.touch) #hot{--hs:min(var(--hsMax,44px),calc((100cqw - 58px) / 13));grid-template-columns:repeat(13,var(--hs))!important;grid-template-rows:var(--hs) var(--hs) 30px!important;grid-auto-rows:var(--hs)!important;justify-content:center;align-content:center}
+body.pch.dock:not(.touch) #hot .hs{height:var(--hs)!important;width:var(--hs)!important}
+body.pch.dock:not(.touch) #hot .hs svg{width:calc(var(--hs) * .58);height:calc(var(--hs) * .58)}
+body.pch.dock:not(.touch) #hot .hs .hl{font-size:9.5px;line-height:11px}
+/* the whole dock is drawn at 120% on screens of 1600×900 and up, so 37px here is 44px on screen */
+@media (pointer:fine) and (min-width:1600px) and (min-height:900px){body.pch.dock:not(.touch) #hot{--hsMax:37px}}
+/* below 1600px the slot is only about 36px: the 1~2 letter label ("최…", "랜…") said nothing, so it gives its room to a larger icon
+   and the count; the full name still shows on hover (title) */
+@media (pointer:fine) and (max-width:1599px){body.pch.dock:not(.touch) #hot .hs .hl{display:none}body.pch.dock:not(.touch) #hot .hs svg{width:calc(var(--hs) * .62);height:calc(var(--hs) * .62);margin-top:4px}}

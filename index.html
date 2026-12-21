@@ -895,7 +895,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 클릭한 채 아래로 끌었다 놓으면, 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
   var art=ov.querySelector('.ldArt'),im=new Image(),big=!touch&&Math.max(screen.width,screen.height)>1400;
-  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};im.src='portrait/ld/'+k+(big?'':'-m')+'.webp?v=2';
+  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};im.src='portrait/ld/'+k+(big?'':'-m')+'.webp?v=3';
   ov.hidden=false;var bar=ov.querySelector('.ldBar i'),pct=ov.querySelector('.ldPct'),t0=Date.now(),end=false,p=0;
   /* the bar climbs on its own toward 90% (the page is one large file, so its real progress is not known), then fills when the game is ready */
   function tick(){if(end)return;var s=(Date.now()-t0)/1000;p=Math.max(p,90*(1-Math.exp(-s/2.4)));bar.style.width=p.toFixed(1)+'%';pct.textContent=Math.floor(p)+'%';setTimeout(tick,120)}tick();

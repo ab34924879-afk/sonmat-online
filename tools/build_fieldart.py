@@ -13,7 +13,9 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'tomb': (1.1, 1.06, 1.08), 'tent': (1.2, 1.06, 1.08), 'totem': (1.2, 1.06, 1.08), 'cactus': (1.3, 1.06, 1.08),
          'palm': (1.3, 1.06, 1.08), 'dbld1': (0.92, 1.0, 1.06), 'dbld2': (0.92, 1.0, 1.06), 'dwell': (0.92, 1.0, 1.06),
          'vprop': (1.1, 1.06, 1.06), 'vprop2': (1.1, 1.06, 1.06), 'wruin': (1.05, 1.06, 1.06), 'wdark': (1.0, 1.06, 1.06),
-         'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05)}
+         'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
+         'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
+         'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -67,7 +69,49 @@ SPEC = {
     # 솔빛·여명·바람항 buildings: weapon, armour, jewel shops (door on the right wall) / potion, skill teacher, house (door on the left wall)
     'tbld1':  ('raw_tbld1.png', 3, [250, 256, 250]),
     'tbld2':  ('raw_tbld2.png', 3, [211, 230, 211]),
+    # orc hunting-ground gate (b490): three skull-topped log posts (the crossbeam rests ~72 px up) / two hanging-trophy crossbeams, painted side-on and
+    # sheared onto the gate line in game. Painted on green and keyed first: tools/key_green.py (beams: rows=2)
+    'gorc':   ('raw_gorc.png', 3, [100, 102, 104]),
+    'gorcb':  ('raw_gorcb.png', 2, 60),
+    # desert gate: sand-worn sandstone pillars (beam rests ~86 px up) / palm-timber beams with sun banners, bells and an antelope skull
+    'gdesert':  ('raw_gdesert.png', 3, 94),
+    'gdesertb': ('raw_gdesertb.png', 2, 44),
+    # b490 orc palisade broken ends beside the two side gaps: stakes shorten and snap toward the gap, loose rope, a fallen stake and crumbled earth.
+    # gapend runs upper-left to lower-right and breaks at the lower-right end (mirrored in game); gapend2 runs lower-left to upper-right and breaks at the upper-right.
+    'gapend':  ('raw_gapend.png', 4, 84),
+    'gapend2': ('raw_gapend2.png', 3, 74),
 }
+# anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
+ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
+
+def polish(name, img):
+    """b490 review fixes (ChatGPT 93.5): orc gate posts get a faint dark rim and a little more crack/rope contrast so they don't sink
+    into dark ground at night (skull and red cloth untouched); desert pillars get a slightly darker foot so they stand on the ground."""
+    import numpy as np
+    from PIL import ImageFilter
+    if name == 'gorc':
+        a = np.array(img).astype(np.float32)
+        al = a[..., 3]
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        lum = .3 * r + .59 * g + .11 * b
+        wood = (al > 200) & (lum < 150) & (r - g < 45) & (r >= b)
+        sharp = np.array(img.filter(ImageFilter.UnsharpMask(radius=1.6, percent=55, threshold=2))).astype(np.float32)
+        a[wood, :3] = sharp[wood, :3]
+        out = Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+        m = Image.fromarray((al > 40).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))
+        rim = Image.new('RGBA', img.size, (28, 18, 10, 0))
+        rim.putalpha(m.point(lambda v: int(v * .5)))
+        rim.alpha_composite(out)
+        return rim
+    if name == 'gdesert':
+        a = np.array(img).astype(np.float32)
+        h = a.shape[0]
+        k = np.ones(h, np.float32)
+        y0 = int(h * .80)
+        k[y0:] = 1 - .16 * np.linspace(0, 1, h - y0)
+        a[..., :3] *= k[:, None, None]
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+    return img
 
 def main(raw, out, metap, only=None):
     meta = json.load(open(metap)) if os.path.exists(metap) else {}
@@ -82,8 +126,14 @@ def main(raw, out, metap, only=None):
         for o, h in zip(objs, Hs):
             sc = h * S / o.height
             w2, h2 = max(1, round(o.width * sc)), max(1, round(o.height * sc))
-            r = grade(o.resize((w2, h2), Image.LANCZOS), *GRADE.get(name, (1, 1, 1)))
+            r = polish(name, grade(o.resize((w2, h2), Image.LANCZOS), *GRADE.get(name, (1, 1, 1))))
             fx, fy = foot(r)
+            if name in ANCHOR:
+                import numpy as np
+                al = np.array(r)[..., 3] > 60
+                fx = r.width * ANCHOR[name]
+                c0, c1 = int(fx - 3), int(fx + 3)
+                fy = float(np.nonzero(al[:, c0:c1].any(1))[0].max())
             cells.append((r, [x, 0, w2, h2, round(fx, 1), round(fy, 1)]))
             x += w2 + 2
         W, Hh = x, max(c[0].height for c in cells)

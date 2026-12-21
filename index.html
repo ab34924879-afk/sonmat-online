@@ -13928,11 +13928,12 @@ const FTONE=!/[?&]fieldtone=0/.test(location.search);
 const TDIM=(m=>m?Math.min(60,+m[1])/100:.2)(/[?&]talldim=(\d+)/.exec(location.search));
 function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d');g.drawImage(p.c,0,0);
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(30,40,18,'+TDIM+')';g.fillRect(0,0,c.width,c.height);return p.dim=Object.assign({},p,{c,dim:null})}
+const GLIM=()=>MOBILE?(GS>1?8:15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
   const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,it:buildGroundG({c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY})}}
 function gDone(J){const t={c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
-  for(const lim=MOBILE?(GS>1?8:15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS)));GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
+  for(const lim=GLIM();GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
 function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!J.it.next().done);return gDone(J)}
 /* the chunk being painted ahead gets a few milliseconds a frame */
@@ -15312,7 +15313,14 @@ function draw(){
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
       const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.art<A){GJOB=gStart(cx,cy);break}}}
       if(!made&&!GJOB){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
-        let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy,d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
+        const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy;let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
+        /* b494 phone lag fix: a tall portrait phone screen (zoomed out to ~560x1140 world px) spans 3 chunk rows, so the chunks on screen
+           plus their neighbours within reach (9+) were more than the phone cache holds (8). Each painted-ahead chunk pushed out another
+           wanted one, which was then painted again: the ground was repainted without end, standing or walking (stutter while moving).
+           With the cache full, a chunk is painted ahead only by dropping one that is off screen and clearly farther from where the player
+           is heading, so the cache settles instead of cycling. ?gthrash=1 brings back the old behaviour for a comparison */
+        if(best&&GCK.size>=GLIM()&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1)continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
+          if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
         if(best)GJOB=gStart(best[0],best[1])}
       if(!made)gStep(AIRV?(MOBILE?6:8):MOBILE?4:6)}}
   if(!DLAY&&window.FIELDFX)FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});

@@ -1,5 +1,5 @@
-/* b452 시안: 바닥 드롭 아이템 새 그림 (DROP2). Only with ?drop2=1 in the address (remembered on this device, ?drop2=0 turns it off);
-   without it the game draws drops exactly as before.
+/* b459 바닥 드롭 아이템 새 그림 (DROP2), 시안 b452 검수 통과 후 기본 켜짐. ?drop2=0 in the address turns it off on this device
+   (the game then draws drops exactly as before), ?drop2=1 turns it back on.
    Covers the six sample items only: one-handed sword, shield, helm, health potion, mana potion and (preview only) star-iron ore.
    Every other drop (gold, scrolls, other gear) keeps its old drawing.
    - painted sprites from art/drops (tools/build_drops.py), sized to a classic isometric MMO's ground-loot scale next to the hero
@@ -10,10 +10,11 @@
      a few slow motes from 희귀 up and a faint light column for 영웅/전설. Grade is not in the item data yet, so only the preview sets it.
    The item picture is shrunk once per zoom level into a small canvas (step-halving, so it stays sharp and does not shimmer) and reused. */
 (()=>{
-let on=false;try{const q=/[?&]drop2=([01])\b/.exec(location.search);if(q)localStorage.setItem('af-drop2',q[1]);on=localStorage.getItem('af-drop2')==='1'}catch(e){}
+/* b459: on by default (passed review); ?drop2=0 turns it off on this device, ?drop2=1 back on */
+let on=true;try{const q=/[?&]drop2=([01])\b/.exec(location.search);if(q)localStorage.setItem('af-drop2',q[1]);on=localStorage.getItem('af-drop2')!=='0'}catch(e){}
 const M=window.DROPART;if(!M){window.DROP2={on:false};return}
-/* the picture is only fetched with the switch on, so the default game downloads nothing new */
-const img=new Image();let ready=false;if(on){img.onload=()=>{ready=true};img.src='art/drops/drops.webp?v=452'}
+/* the picture is only fetched with the switch on */
+const img=new Image();let ready=false;if(on){img.onload=()=>{ready=true};img.src='art/drops/drops.webp?v=459'}
 const S=M.cell,RAR=[null,[110,226,120],[96,170,255],[196,112,255],[255,200,72]];
 /* which sample sprite a drop uses, or null for the old drawing */
 function which(d,IT){

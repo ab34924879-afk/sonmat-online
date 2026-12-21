@@ -11,9 +11,10 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-CH = 'art/characters/'
+CH = os.environ.get('WLOOK_BASE', 'art/characters/')  # base sheets the frames are lined up with (b444: the pre-b438 sheets, then tools/build_slim.py)
+OUT = 'art/characters/'
 ANIMS = {'walk': ('walk8', 8), 'idle': ('idle6', 6), 'hit': ('hit2', 2), 'atk': ('attack8', 8), 'die': ('die5', 5)}
-VARS = {('knight', 'dagger'): 'dagger', ('knight', '2h'): 'w2h', ('mage', '1h'): 's1h', ('elf', 'sword'): 'sword'}
+VARS = {('knight', 'dagger'): 'dagger', ('knight', '1h'): 'w1h', ('knight', '2h'): 'w2h', ('mage', '1h'): 's1h', ('mage', '2h'): 's2h', ('elf', 'sword'): 'sword'}
 BG = {'magenta': (255, 0, 255), 'green': (0, 255, 0)}
 
 def orig_cells(cls, g, anim, row):
@@ -30,11 +31,21 @@ def key(img, bg):
     a = np.asarray(img.convert('RGB')).astype(np.float32)
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
     s = np.minimum(R, B) - G if bg == 'magenta' else G - np.maximum(R, B)
-    al = np.clip(1 - (s - 60) / 110, 0, 1)
-    M = np.array(BG[bg], np.float32)
+    # the generator's backdrop is not always pure (e.g. 30,207,53 instead of 0,255,0):
+    # measure it on the border and scale the key thresholds to it, or a dull backdrop leaves a haze
+    edge = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+    M = np.median(edge, 0).astype(np.float32)
+    sb = (min(M[0], M[2]) - M[1]) if bg == 'magenta' else (M[1] - max(M[0], M[2]))
+    if sb < 120: M = np.array(BG[bg], np.float32); sb = 255.
+    lo, hi = 60 * sb / 255, 170 * sb / 255
+    al = np.clip(1 - (s - lo) / (hi - lo), 0, 1)
     col = np.clip((a - (1 - al)[..., None] * M) / np.maximum(al, 1e-3)[..., None], 0, 255)
     if bg == 'magenta':  # leftover pink fringe: pull red/blue down to the green level where they both overshoot it
         sp = np.minimum(col[..., 0], col[..., 2]) - col[..., 1]; f = np.clip(sp - 40, 0, None) * (al < .98)
+        col[..., 0] -= f; col[..., 2] -= f
+        # steel that picked up the backdrop (pinkish grey blades): pull red/blue back to the green level on greyish pixels
+        mx = col.max(-1); mn = col.min(-1); grey = (mx - mn) < 70
+        sp = np.minimum(col[..., 0], col[..., 2]) - col[..., 1]; f = np.clip(sp, 0, None) * .9 * grey
         col[..., 0] -= f; col[..., 2] -= f
     else:
         sp = col[..., 1] - np.maximum(col[..., 0], col[..., 2]); f = np.clip(sp - 20, 0, None) * (al < .98)
@@ -96,7 +107,7 @@ def build(src, cls, g, var):
                     z, s = align(o[k], f); shifts.append(max(abs(s[0]), abs(s[1])))
                     sheets[an].alpha_composite(Image.fromarray(z, 'RGBA'), (k * 300, row * 300))
     for a, im in sheets.items():
-        fn = f'{CH}{cls}_{g}_{tag}_{ANIMS[a][0]}.webp'
+        fn = f'{OUT}{cls}_{g}_{tag}_{ANIMS[a][0]}.webp'
         im.save(fn, 'WEBP', quality=84, method=6)
         print(fn, os.path.getsize(fn) // 1024, 'KB')
     print(cls, g, var, 'largest frame move', max(shifts), 'px')

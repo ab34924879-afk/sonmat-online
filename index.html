@@ -12599,9 +12599,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,2);
     const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0||ISL[q]==1&&islCls(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
     g.save();dia(X,Y,.6);
-    if(!D&&(t==WATER||PIERM[q])&&(()=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&T[id(x,y)]!=WATER&&!PIERM[id(x,y)])return true}return false})()){
+    if((!D||!DLAY&&t==WATER&&SHZ(i,j))&&(t==WATER||PIERM[q])&&(()=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&T[id(x,y)]!=WATER&&!PIERM[id(x,y)])return true}return false})()){
       let ns=0,nn=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const t2=T[id(x,y)];if(t2==WATER||PIERM[id(x,y)])continue;nn++;if(t2==SAND)ns++}
-      g.fillStyle=ns*2>=nn?`hsl(43,${40+h*8}%,${58+h*6}%)`:`hsl(32,${26+h*6}%,${36+h*5}%)`;g.fill();g.clip();for(let k=0;k<14;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(${r()<.5?'70,56,34':'190,170,128'},${.18+r()*.2})`;g.beginPath();g.ellipse(x,y,1+r()*2.6,.6+r()*1.1,0,0,6.283);g.fill()}}
+      g.fillStyle=!DLAY&&SHZ(i,j)?(ns*2>=nn?`hsl(40,${30+h*6}%,${42+h*5}%)`:`hsl(30,${24+h*6}%,${27+h*4}%)`):ns*2>=nn?`hsl(43,${40+h*8}%,${58+h*6}%)`:`hsl(32,${26+h*6}%,${36+h*5}%)`;g.fill();g.clip();for(let k=0;k<14;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(${r()<.5?'70,56,34':'190,170,128'},${.18+r()*.2})`;g.beginPath();g.ellipse(x,y,1+r()*2.6,.6+r()*1.1,0,0,6.283);g.fill()}}
     else if(t==WATER||(!D&&PIERM[q])){const d=dep[q];g.fillStyle=['#4aa3b8','#3a8eab','#2c7397','#235f84','#1c4e72'][d];g.fill();g.clip();
       for(let k=0;k<3;k++){const[x,y]=inD(X,Y);g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;g.beginPath();g.moveTo(x-6,y);g.quadraticCurveTo(x,y-2,x+6,y);g.stroke()}
       g.strokeStyle='rgba(190,240,255,.06)';g.lineWidth=.8;for(let k=0;k<5;k++){const[x,y]=inD(X,Y);g.beginPath();g.moveTo(x,y);for(let s2=0;s2<4;s2++)g.lineTo(x+(r()-.5)*14,y+(r()-.5)*7);g.stroke()}
@@ -12706,7 +12706,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,5);const t=T[id(i,j)],X=(i-j)*HW+OX,Y=(i+j)*HH;if(t==WATER)continue;
     const face=(ax,ay,bx,by,dh,c0,c1)=>{g.fillStyle=lin(g,0,ay,0,ay+dh,[c0,c1]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(bx,by+dh);g.lineTo(ax,ay+dh);g.closePath();g.fill()};
     const foam=(ax,ay,bx,by)=>{g.strokeStyle='rgba(230,245,255,.55)';g.lineWidth=1.6;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();g.strokeStyle='rgba(230,245,255,.18)';g.lineWidth=4;g.stroke()};
-    if(D){if(isW(i+1,j)){face(X+HW,Y+HH,X,Y+2*HH,8,'#6b5236','#2d2116');foam(X+HW,Y+HH+9,X,Y+2*HH+9)}
+    if(D&&!(!DLAY&&SHZ(i,j))){if(isW(i+1,j)){face(X+HW,Y+HH,X,Y+2*HH,8,'#6b5236','#2d2116');foam(X+HW,Y+HH+9,X,Y+2*HH+9)}
     if(isW(i,j+1)){face(X,Y+2*HH,X-HW,Y+HH,8,'#5a442c','#241a10');foam(X,Y+2*HH+9,X-HW,Y+HH+9)}
     if(isW(i-1,j))foam(X-HW,Y+HH,X,Y);if(isW(i,j-1))foam(X,Y,X+HW,Y+HH)}
     if(t==CAVE){
@@ -12774,6 +12774,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
 }
 
 const WR=8,SCT=40,SEAC=new Map();let SEAF0=null;
+/* b460 물가 다듬기: ponds and rivers get rounded banks too (not only the open sea), a damp earth band, softer foam, and no square bank faces under them.
+   ?shore=0 brings back the old look. Water tiles, collision and depth stay exactly as they were: only the painting changes. */
+const SH2=!/[?&]shore=0/.test(location.search),SHZM=SH2?new Uint8Array(N*N):null,SHZ=(i,j)=>{if(!SH2||i<0||j<0||i>=N||j>=N)return false;const q=j*N+i;if(!SHZM[q])SHZM[q]=ISLD(i,j)?2:1;return SHZM[q]==2};/* 솔빛 섬 first, as the reference region; other regions follow once it is approved */
 /* b316: the sea's land field and water depth are worked out once for the whole map; the water itself (colour, shallows, foam) is
    painted per 40x40-tile cell only where the camera goes, and kept in a small cache, so the wide map never needs one giant picture */
 function seaInit(){if(SEAF0)return SEAF0;const wm=new Float32Array(N*N),dd=new Float32Array(N*N),isWq=q=>T[q]==WATER||PIERM[q];
@@ -12783,7 +12786,14 @@ function seaInit(){if(SEAF0)return SEAF0;const wm=new Float32Array(N*N),dd=new F
    let A=wm.slice(),B=new Float32Array(N*N);const K=[1,4,6,4,1];for(let pass=0;pass<2;pass++){
      for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(let k=-2;k<=2;k++)v+=A[id(Math.max(0,Math.min(N-1,i+k)),j)]*K[k+2];B[id(i,j)]=v/16}
      for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(let k=-2;k<=2;k++)v+=B[id(i,Math.max(0,Math.min(N-1,j+k)))]*K[k+2];A[id(i,j)]=v/16}}
-   for(let q=0;q<N*N;q++)if(nearSea[q]&&!PIERM[q])wm[q]=A[q]}
+   for(let q=0;q<N*N;q++)if(nearSea[q]&&!PIERM[q])wm[q]=A[q];
+   /* b460: ponds and rivers. A lighter blur rounds the stairs, then each tile centre is held on its own side (water <= .36, land >= .64),
+      so even a one-tile stream stays visible and water never spreads more than about a third of a tile onto walkable ground */
+   if(SH2){const near=new Uint8Array(N*N);for(let q=0;q<N*N;q++)if(T[q]==WATER&&!SEA[q]&&SHZ(q%N,(q/N)|0)){const i=q%N,j=(q/N)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N)near[id(x,y)]=1}}
+     const W0=new Float32Array(N*N);for(let q=0;q<N*N;q++)W0[q]=isWq(q)?0:1;const K3=[1,2,1];let A2=W0.slice(),B2=new Float32Array(N*N);
+     for(let pass=0;pass<2;pass++){for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(let k=-1;k<=1;k++)v+=A2[id(Math.max(0,Math.min(N-1,i+k)),j)]*K3[k+1];B2[id(i,j)]=v/4}
+       for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(let k=-1;k<=1;k++)v+=B2[id(i,Math.max(0,Math.min(N-1,j+k)))]*K3[k+1];A2[id(i,j)]=v/4}}
+     for(let q=0;q<N*N;q++)if(near[q]&&!nearSea[q]&&!PIERM[q])wm[q]=W0[q]?Math.max(.64,A2[q]):Math.min(.36,A2[q])}}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=id(i,j);if(!dd[q])continue;let v=dd[q];if(i>0)v=Math.min(v,dd[q-1]+1);if(j>0){v=Math.min(v,dd[q-N]+1);if(i>0)v=Math.min(v,dd[q-N-1]+1.414);if(i<N-1)v=Math.min(v,dd[q-N+1]+1.414)}dd[q]=v}
   for(let j=N-1;j>=0;j--)for(let i=N-1;i>=0;i--){const q=id(i,j);if(!dd[q])continue;let v=dd[q];if(i<N-1)v=Math.min(v,dd[q+1]+1);if(j<N-1){v=Math.min(v,dd[q+N]+1);if(i<N-1)v=Math.min(v,dd[q+N+1]+1.414);if(i>0)v=Math.min(v,dd[q+N-1]+1.414)}dd[q]=v}
   return SEAF0={wm,dd}}
@@ -12802,12 +12812,13 @@ function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.dele
       // smoothstep weights round off the stairs; low-frequency noise makes the coastline irregular
       const sx=fx*fx*(3-2*fx)*.5+fx*.5,sy=fy*fy*(3-2*fy)*.5+fy*.5;let m=(a*(1-sx)+b*sx)*(1-sy)+(cc*(1-sx)+d*sx)*sy;
       if(m>0&&m<1)m+=(noise(x*.8,y*.8,333)-.5)*.2;const k=(v*CW2+u)*4;
-      if(m>=.5){if(m<.62){P[k]=48;P[k+1]=38;P[k+2]=24;P[k+3]=(1-(m-.5)/.12)*70}continue}
+      if(m>=.5){if(SHZ(i0,j0)){if(m<.7){const f=1-(m-.5)/.2;P[k]=44;P[k+1]=36;P[k+2]=24;P[k+3]=f*f*96}}else if(m<.62){P[k]=48;P[k+1]=38;P[k+2]=24;P[k+3]=(1-(m-.5)/.12)*70}continue}
       const dv=(dd[q]*(1-fx)+dd[q+1]*fx)*(1-fy)+(dd[q+N]*(1-fx)+dd[q+N+1]*fx)*fy;
       let t=Math.max(0,Math.min(1,(dv-.35)/5+(noise(x*.22,y*.22,91)-.5)*.22)),z=t*3,zi=Math.min(2,z|0),zf=z-zi;
-      let rr=S[zi][0]+(S[zi+1][0]-S[zi][0])*zf,gg=S[zi][1]+(S[zi+1][1]-S[zi][1])*zf,bb=S[zi][2]+(S[zi+1][2]-S[zi][2])*zf,al=Math.min(1,.64+t*2);
+      let rr=S[zi][0]+(S[zi+1][0]-S[zi][0])*zf,gg=S[zi][1]+(S[zi+1][1]-S[zi][1])*zf,bb=S[zi][2]+(S[zi+1][2]-S[zi][2])*zf,al=Math.min(1,(SHZ(i0,j0)&&!SEA[q]?.82:.64)+t*2);
       const e=.5-m;// distance inside the water edge, 0..0.5
-      if(e<.06){const f=Math.min(1,(1-e/.06)*1.5);rr+=(244-rr)*f*.92;gg+=(250-gg)*f*.92;bb+=(248-bb)*f*.92;al=Math.max(al,.7+f*.3);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*220}
+      if(SHZ(i0,j0)&&e<.05){/* b460: a thin, soft light edge where the water laps the bank instead of a bright white saw-tooth */const f=1-e/.05;rr+=(214-rr)*f*.5;gg+=(232-gg)*f*.5;bb+=(226-bb)*f*.5;al=Math.max(al,.78+f*.12);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*120}
+      else if(!SHZ(i0,j0)&&e<.06){const f=Math.min(1,(1-e/.06)*1.5);rr+=(244-rr)*f*.92;gg+=(250-gg)*f*.92;bb+=(248-bb)*f*.92;al=Math.max(al,.7+f*.3);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*220}
       else if(e>.11&&e<.15&&SEA[q]){const f=1-Math.abs(e-.13)/.02;rr+=(225-rr)*f*.42;gg+=(244-gg)*f*.42;bb+=(244-bb)*f*.42;F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*150}
       P[k]=rr;P[k+1]=gg;P[k+2]=bb;P[k+3]=al*255}}
   cg.putImageData(im,0,0);fg.putImageData(fim,0,0);c={c:cv,f:fc,x:I0*WR,y:J0*WR,w:CW2-2,h:CH2-2}}

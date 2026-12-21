@@ -1090,7 +1090,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=482"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=9"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=10"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script>
@@ -8091,7 +8091,9 @@ for(const[i,j]of OPS)openAt(i,j);
 for(let q=0;q<N*N;q++)if(WB[q]&&O[q]!=24&&O[q]!=25){if(HUNT[WB[q]-1]=='ruin'&&noise((q%N)/2.6,((q/N)|0)/2.6,977)<.45){WB[q]=0;O[q]=0;continue}O[q]=26;wallTh[q]=HUNT[WB[q]-1]}
 /* b489 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
    (between the gate and each end), so the stakes just stop on both sides like a gap the orcs pushed through. Nothing else moves. */
-{const wi=(65+WS)*WSC;for(const tj of[85,114].map(v=>Math.round(v*WSC)))for(let j=tj;j<=tj+1;j++)for(let i=wi-2;i<=wi+2;i++){const q=id(i,j);if(O[q]==26&&wallTh[q]=='orc'){O[q]=0;WB[q]=0}}}
+const GAPE={};{const wi=(65+WS)*WSC;for(const tj of[85,114].map(v=>Math.round(v*WSC))){for(let j=tj;j<=tj+1;j++)for(let i=wi-2;i<=wi+2;i++){const q=id(i,j);if(O[q]==26&&wallTh[q]=='orc'){O[q]=0;WB[q]=0}}
+  /* b490: the wall piece on each side of the gap is drawn as a broken end (art/field/gapend*.webp): +1 = the gap lies at larger j */
+  for(let i=wi-2;i<=wi+2;i++){if(O[id(i,tj-1)]==26)GAPE[id(i,tj-1)]=1;if(O[id(i,tj+2)]==26)GAPE[id(i,tj+2)]=-1}}}
 for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j),o=O[q];if(![1,2,3,5,13,15,20,21,22,23].includes(o))continue;
   if(o==3&&(Math.hypot(i-RU.x,j-RU.y)<RUR+.5||Math.hypot(i-GB.x,j-GB.y)<7||Math.hypot(i-DT.x,j-DT.y)<7||Math.hypot(i-DK.x,j-DK.y)<5))continue;
   if(hash(i*7+3,j*3+11)<(o==13||o==5?.3:.4))O[q]=0}
@@ -14183,7 +14185,7 @@ const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
 /* b489 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
    still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
    and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
-const GATEART=!/[?&]gateart=0\b/.test(location.search),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
+let GAPDX=0,GAPDY=0;const GATEART=!/[?&]gateart=0\b/.test(location.search),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
 function gateArt(cat){return GATEART&&window.FIELDART&&FIELDART.n(cat)?FIELDART.cells[cat]:null}
 function gateHang(p,y0){if(p.hg)return p.hg;const c=p.c,S=c.width/p.w,Y0=Math.round(y0*S),g=c.getContext('2d'),d=g.getImageData(0,Y0,c.width,c.height-Y0).data,W=c.width,H=c.height-Y0,col=new Uint8Array(W);
   for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(d[(y*W+x)*4+3]>16){col[x]=1;break}
@@ -14196,7 +14198,7 @@ function gateBeamArt(gt,A,B){const L=gateArt('g'+gt.th+'b');if(!L)return false;c
   for(const h of gateHang(p,lb)){const cx=h.x+h.w/2;ctx.drawImage(p.c,h.sx,lb*S,h.sw,p.c.height-lb*S,ox+h.x*ax+(cx-h.x)*(ax-k),oy+cx*ay+lb*k,h.w*k,(p.h-lb)*k)}
   ctx.save();ctx.transform(ax,ay,0,k,ox,oy);ctx.drawImage(p.c,0,0,p.c.width,lb*S,0,0,p.w,lb);ctx.restore();return true}
 function gatePost(th,X,Y,i,j){const h=GPH[th],sd=hash(i,j);ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;shadow(X+3,Y+1,th=='giant'?20:13,th=='giant'?7:5);
-  {const GA=gateArt('g'+th);if(GA){const p=GA[(sd*GA.length)|0];ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);return}}
+  {const GA=gateArt('g'+th);if(GA){const p=GA[(sd*GA.length)|0];/* b490: a tighter, darker contact shadow under the sand-drift foot of the desert pillars */if(th=='desert')shadow(X+1,Y-1,11,4);ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);return}}
   if(th=='orc'){/* lashed log totem: bark, rope bands, horned skull, red rag */
     ctx.fillStyle=lin(ctx,X-7,0,X+7,0,['#8a6440','#5e4026','#2e1e10']);ctx.beginPath();ctx.moveTo(X-7,Y);ctx.lineTo(X-6,Y-h);ctx.lineTo(X,Y-h-6);ctx.lineTo(X+6,Y-h);ctx.lineTo(X+7,Y);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.strokeStyle='rgba(30,18,8,.55)';ctx.lineWidth=.8;for(let k=0;k<7;k++){const x=X-4+k*1.4;ctx.beginPath();ctx.moveTo(x,Y-3-k*3);ctx.lineTo(x+(k%2?1:-1),Y-h+8+k*2);ctx.stroke()}
@@ -14258,6 +14260,9 @@ function wallPiece(th,X,Y,i,j){const sd=hash(i+5,j+3);ctx.lineJoin='round';ctx.s
   const dir=nb.length?nb[0]:[1,0],ex=(dir[0]-dir[1])*HW*.5,ey=(dir[0]+dir[1])*HH*.5;
   /* b405: painted wall sections (art/field/w<theme>.webp), drawn for the upper-left/lower-right run and mirrored for the other diagonal */
   const WA=window.FIELDART&&FIELDART.n('w'+th)?FIELDART.cells['w'+th]:null;
+  if(GAPE[id(i,j)]&&GATEART&&window.FIELDART){const sd2=GAPE[id(i,j)],L=FIELDART.n(sd2>0?'gapend':'gapend2')?FIELDART.cells[sd2>0?'gapend':'gapend2']:null;
+    if(L){const p=L[(hash(i+9,j+4)*L.length)|0];let c=p.c,fx=p.fx;if(sd2>0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm;fx=p.w-p.fx}
+      ctx.drawImage(c,X-fx+GAPDX*sd2*-1,Y+5-p.fy+GAPDY,p.w,p.h);return}}
   if(WA){const p=WA[(sd*WA.length)|0];let c=p.c;if(dir[0]==0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm}
     ctx.drawImage(c,X-p.w/2,Y+5-p.fy,p.w,p.h);return}
   if(th=='orc'){/* sharpened log palisade: bark-shaded stakes with pale cut tips, two rope lashings, packed earth at the foot; no outline */

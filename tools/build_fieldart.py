@@ -82,7 +82,7 @@ SPEC = {
     'gapend':  ('raw_gapend.png', 4, 84),
     'gapend2': ('raw_gapend2.png', 3, 74),
 }
-SPEC['dkgate'] = ('raw_dkgate.png', 1, 160)   # b491 지하던전 입구: grey stone arch over the stairwell, anchored at the middle of the dark opening
+SPEC['dkgate'] = ('raw_dkgate.png', 1, 160)   # b492 지하던전 입구: grey stone arch over the stairwell, anchored at the middle of the dark opening
 ANCHOR2 = {'dkgate': (0.534, 0.677)}
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}

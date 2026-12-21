@@ -63,7 +63,7 @@ const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){re
 const SHQ=Q.get('sharp')||'';try{if(SHQ==='0')localStorage.removeItem('af-sharp');else if(SHQ)localStorage.setItem('af-sharp',SHQ)}catch(e){}
 let SHV=SHQ;try{SHV=SHQ||localStorage.getItem('af-sharp')||''}catch(e){}
 window.SHARPON=SHV==='1'||SHV==='elf';
-const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight_m','mage_m'];/* b446 second sample: the male knight and male mage join the elves */
+const HD=!window.SHARPON?[]:SHV==='elf'?['elf']:['elf','knight','mage','squire'];/* b446 second sample: the male knight and male mage join the elves. b456: every class, both genders */
 const isHD=(cls,g)=>HD.includes(cls)||HD.includes(cls+'_'+g);
 function zoomNow(){let z=0;try{z=typeof ZM==='number'?ZM:0}catch(e){}if(!(z>0))z=Math.min((innerHeight-150)/350,innerWidth/560);return Math.max(1,Math.min(3.6,z))}
 /* b445 sharp sets: one line only, no diagonal second ring. b453: the strip is now cut at screen size, so this one-pixel line stays one screen

@@ -14,7 +14,7 @@ from PIL import Image
 
 AX = [114, 113, 113, 110, 107, 102, 110, 117]
 K = 54 / 194
-SETS = re.compile(r'^(elf_[mf]|knight_m|mage_m)_.*(walk8|idle6|attack8|hit2).*\.webp$')
+SETS = re.compile(r'^(elf_[mf]|knight_[mf]|mage_[mf]|squire_[mf])_.*(walk8|idle6|attack8|hit2).*\.webp$')
 
 
 def cell(name):

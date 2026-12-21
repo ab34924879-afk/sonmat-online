@@ -624,6 +624,9 @@ body.touch.dock #tCtl #bTs3.empty .ti{font-size:20px;line-height:1;color:#c9a25a
 /* b458: phones held upright get a small minimap (about a third of the screen); 크게 opens the full card with its buttons, 작게 folds it back (kept per browser) */
 #mmBig{flex:0 0 46px;display:none;height:19px;padding:0;font:inherit;font-size:11px;line-height:1;border-radius:5px;border:1px solid #f0c35a77;background:#0009;color:var(--gold);cursor:pointer;pointer-events:auto}#mmBig:active{filter:brightness(1.4)}
 body.touch.port #zRow2>i{display:none}body.touch.port #mmBig{display:block}
+/* b468: phones held sideways with a short screen (the round buttons would reach the minimap card) fold the card the same way: map, zone name and 크게 only; 크게 opens the full card above the buttons */
+body.touch #manOv .manB>dl.keys:first-of-type,body.touch .escK{display:none}
+body.touch.mmTight #zRow2>i{display:none}body.touch.mmTight #mmBig{display:block}body.touch.mmTight:not(.mmBig) #sndRow,body.touch.mmTight:not(.mmBig) #mmBtns,body.touch.mmTight:not(.mmBig) #tod{display:none!important}body.touch.mmTight:not(.mmBig) #zRow2>#zone{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}body.touch.mmTight.mmBig #mapwrap{z-index:4}
 body.touch.port:not(.mmBig) #sndRow,body.touch.port:not(.mmBig) #mmBtns,body.touch.port:not(.mmBig) #tod{display:none!important}
 body.touch.port:not(.mmBig) #mapbox #mm{width:100%!important;min-width:0}body.touch.port:not(.mmBig) #zRow2{width:100%;min-width:0}body.touch.port:not(.mmBig) #mmBig,body.touch.port:not(.mmBig) #mmZB{flex-basis:auto}body.touch.port:not(.mmBig) #mmBig{width:32px}body.touch.port:not(.mmBig) #mmZB button{width:19px}body.touch.port:not(.mmBig) #zRow2>#zone{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}body.touch.port:not(.mmBig) #mapbox{padding:3px;width:min(168px,42vw);box-sizing:border-box}
 #mmZB{display:flex;gap:3px;justify-content:flex-end;pointer-events:auto}
@@ -9060,8 +9063,10 @@ const meleeF=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1e-6)r
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)-(window.MOBR&&a&&b?(b.t&&b.type&&!a.type?MOBR(b):a.t&&a.type&&!b.type?MOBR(a):0):0);
 
 /* ---------- log & toast ---------- */
-function log(msg,col,cl){const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;if(cl)d.className=cl;const L=$('log');L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();const D=$('dkLog');if(D){const near=D.scrollHeight-D.scrollTop-D.clientHeight<40;D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
-let toastT=0;function toast(t,big){const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+function log(msg,col,cl){msg=tchT(msg);const d=document.createElement('div');d.textContent=msg;if(col)d.style.color=col;if(cl)d.className=cl;const L=$('log');L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();const D=$('dkLog');if(D){const near=D.scrollHeight-D.scrollTop-D.clientHeight<40;D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
+/* b468: on touch screens, messages drop the PC key hints (Tab, K, C, ESC, V, mouse wheel) that phone players cannot press */
+const tchT=t=>typeof t!='string'||!document.body.classList.contains('touch')?t:t.replace(/ ?\((?:Tab|K|C|I|ESC|Esc)\)/g,'').replace('의 전직 버튼이나 V 키를 누르세요','의 전직 버튼을 누르세요').replace(' · 주문서를 다시 누르거나 ESC로 취소',' · 주문서를 다시 누르면 취소').replace('단축키나 마우스 휠에 등록하세요','공격 버튼 둘레 동그란 칸에 등록하세요');
+let toastT=0;function toast(t,big){t=tchT(t);const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 function float(x,y,txt,col,big){/* notices (사거리 밖, 몬스터를 먼저 선택 ...) stay small */if(big==null&&typeof txt=='string'&&!/^[+-]?\d/.test(txt))big='sm';if(typeof txt=='string'&&!/^[+-]?\d/.test(txt)&&floats.some(f=>f.txt===txt&&f.t<.5))return;const nb=floats.filter(f=>f.t<.35&&Math.abs(f.x-x)<.6&&Math.abs(f.y-y)<.6).length;floats.push({x,y,txt,col,big,t:0,ox:(R()-.5)*14+(nb?(nb%2?1:-1)*Math.min(3,Math.ceil(nb/2))*16:0),oy:nb?-Math.min(4,nb)*9:0})}
 
 /* ---------- combat ---------- */
@@ -9826,7 +9831,10 @@ $('fsBtn').onclick=e=>{e.stopPropagation();fsEl()?exitFull():goFull(false)};
 {const de=document.documentElement;if(!(de.requestFullscreen||de.webkitRequestFullscreen))$('fsBtn').style.display='none'}
 const isLand=()=>innerWidth>innerHeight;
 addEventListener('orientationchange',()=>setTimeout(()=>{fsWant=isLand()&&document.body.classList.contains('touch')&&!fsEl()&&!fsBlocked;resize()},250));
-addEventListener('pointerdown',()=>{if(fsWant&&!fsEl()&&!fsBlocked){fsWant=false;goFull(true)}},{passive:true});
+/* b468: also when the game was opened already sideways on a phone (browser tab, or an app shortcut that still shows the address bar):
+   the first touch asks for full screen once, so the address and status bars stop eating the short landscape height. The Android app hides them itself. */
+let fsAuto=false;
+addEventListener('pointerdown',e=>{if((fsWant||(!fsAuto&&e.pointerType=='touch'&&isLand()&&!/SonmatApp/.test(navigator.userAgent)))&&!fsEl()&&!fsBlocked){fsWant=false;fsAuto=true;goFull(true)}},{passive:true});
 
 /* ---------- input ---------- */
 const keys=new Set(),joy={x:0,y:0};
@@ -10452,8 +10460,14 @@ pad.addEventListener('pointerdown',e=>{padId=e.pointerId;pad.setPointerCapture(e
 pad.addEventListener('pointermove',e=>{if(e.pointerId==padId)padSet(e)});
 const padEnd=e=>{if(e.pointerId!=padId)return;padId=null;joy.x=joy.y=0;knob.style.transform=''};
 pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
-if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
-addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){document.body.classList.add('touch');if(LQ<1&&!gfxLock){LQ=1;resize();gfxUI()}}},true);
+/* b468: phone wording for the few always-visible PC key hints (chat box, hotbar page tabs, bag tip, manual's guard line) */
+let tchDone=false;function touchTexts(){if(tchDone)return;tchDone=true;const ci=$('chatIn');if(ci)ci.placeholder='눌러서 할 말을 입력하세요';
+  const tb=document.querySelectorAll('#dkTabs button');if(tb.length==2){tb[0].textContent='단축칸 1';tb[0].title='단축칸 1쪽';tb[1].textContent='단축칸 2';tb[1].title='단축칸 2쪽'}
+  const ih=document.querySelector('#invOv .hint')||[...document.querySelectorAll('.hint')].find(e=>e.textContent.includes('단축키 칸(1~0'));if(ih)ih.textContent='아이템을 끌어다 아래 단축칸에 놓으면 등록돼요. 단축칸을 밖으로 끌어내면 비워져요.';
+  for(const d of document.querySelectorAll('#manOv dd'))if(d.textContent.includes('Ctrl(또는 Shift)+클릭'))d.textContent='누르면 말을 걸어요. 아주 강하고, 공격하면 근처 경비병까지 반격해요';
+  for(const e of document.querySelectorAll('.rcNote,.agNote'))if(e.textContent.includes('(ESC)'))for(const n of e.childNodes)if(n.nodeType==3)n.nodeValue=n.nodeValue.replace('(ESC)','')}
+if(matchMedia('(pointer:coarse)').matches){document.body.classList.add('touch');touchTexts()}
+addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){document.body.classList.add('touch');touchTexts();if(LQ<1&&!gfxLock){LQ=1;resize();gfxUI()}}},true);
 
 /* ---------- shops, inventory & equipment windows ---------- */
 let uiOpen=null,sel=null;
@@ -11843,7 +11857,7 @@ function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(w
   if(v=='sk:atk')doAttack();else{CURSK=v;try{SKL[v]().use()}finally{CURSK=null}}
   /* not fired (no MP, no target...): try again a little later, so no message floods the screen */
   return(P.mp<mp||P.skCd>sc||P.atkCd>ac||((P.cds&&P.cds[v])||0)>cd)?.05:.7}
-function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. ':''}${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}
+function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. '+CL().t+' 스킬이에요.</p>`}':`${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r){dragStart(e,r.dataset.sk,null);if(drag)drag.sk=1}});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id&&!drag.on)drag=null},true);
 $('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
 $('skX').onclick=closeUI;
@@ -12803,7 +12817,7 @@ const WR=8,SCT=40,SEAC=new Map();let SEAF0=null;
 /* b466 물가 다듬기: ponds and rivers get rounded banks too (not only the open sea), a damp earth band, softer foam, and no square bank faces under them.
    ?shore=0 brings back the old look. Water tiles, collision and depth stay exactly as they were: only the painting changes. */
 const SH2=!/[?&]shore=0/.test(location.search),SHZM=SH2?new Uint8Array(N*N):null,SHZ=(i,j)=>{if(!SH2||i<0||j<0||i>=N||j>=N)return false;const q=j*N+i;if(!SHZM[q])SHZM[q]=ISLD(i,j)?2:1;return SHZM[q]==2};
-/* b466: approved on 솔빛 섬 first, now every pond and river above ground gets the same banks. Open-sea coasts elsewhere were already smooth and keep
+/* b468: approved on 솔빛 섬 first, now every pond and river above ground gets the same banks. Open-sea coasts elsewhere were already smooth and keep
    their own foam; they only lose the square bank faces that showed as dark notches. SHP(q): this water pixel/tile takes the new look */
 let SHNS=null;const SHKM=SH2?new Uint8Array(N*N):null;
 /* bank kind from the land round a tile: 0 earth, 1 sand, 2 snow/ice, 3 ash (화염의 섬) */
@@ -12820,7 +12834,7 @@ function seaInit(){if(SEAF0)return SEAF0;const wm=new Float32Array(N*N),dd=new F
      for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(let k=-2;k<=2;k++)v+=A[id(Math.max(0,Math.min(N-1,i+k)),j)]*K[k+2];B[id(i,j)]=v/16}
      for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;for(let k=-2;k<=2;k++)v+=B[id(i,Math.max(0,Math.min(N-1,j+k)))]*K[k+2];A[id(i,j)]=v/16}}
    for(let q=0;q<N*N;q++)if(nearSea[q]&&!PIERM[q])wm[q]=A[q];SHNS=nearSea;
-   /* b466: ponds and rivers. A lighter blur rounds the stairs, then each tile centre is held on its own side (water <= .36, land >= .64),
+   /* b468: ponds and rivers. A lighter blur rounds the stairs, then each tile centre is held on its own side (water <= .36, land >= .64),
       so even a one-tile stream stays visible and water never spreads more than about a third of a tile onto walkable ground */
    if(SH2){const near=new Uint8Array(N*N);for(let q=0;q<N*N;q++)if(T[q]==WATER&&!SEA[q]&&SH2){const i=q%N,j=(q/N)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N)near[id(x,y)]=1}}
      const W0=new Float32Array(N*N);for(let q=0;q<N*N;q++)W0[q]=isWq(q)?0:1;const K3=[1,2,1];let A2=W0.slice(),B2=new Float32Array(N*N);
@@ -12850,7 +12864,7 @@ function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.dele
       let t=Math.max(0,Math.min(1,(dv-.35)/5+(noise(x*.22,y*.22,91)-.5)*.22)),z=t*3,zi=Math.min(2,z|0),zf=z-zi;
       let rr=S[zi][0]+(S[zi+1][0]-S[zi][0])*zf,gg=S[zi][1]+(S[zi+1][1]-S[zi][1])*zf,bb=S[zi][2]+(S[zi+1][2]-S[zi][2])*zf,al=Math.min(1,(SHP(q)&&!SEA[q]?.82:.64)+t*2);
       const e=.5-m;// distance inside the water edge, 0..0.5
-      if(SHP(q)&&e<.05){/* b466: a thin, soft light edge where the water laps the bank instead of a bright white saw-tooth */const f=1-e/.05;rr+=(214-rr)*f*.5;gg+=(232-gg)*f*.5;bb+=(226-bb)*f*.5;al=Math.max(al,.78+f*.12);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*120}
+      if(SHP(q)&&e<.05){/* b468: a thin, soft light edge where the water laps the bank instead of a bright white saw-tooth */const f=1-e/.05;rr+=(214-rr)*f*.5;gg+=(232-gg)*f*.5;bb+=(226-bb)*f*.5;al=Math.max(al,.78+f*.12);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*120}
       else if(!SHP(q)&&e<.06){const f=Math.min(1,(1-e/.06)*1.5);rr+=(244-rr)*f*.92;gg+=(250-gg)*f*.92;bb+=(248-bb)*f*.92;al=Math.max(al,.7+f*.3);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*220}
       else if(e>.11&&e<.15&&SEA[q]){const f=1-Math.abs(e-.13)/.02;rr+=(225-rr)*f*.42;gg+=(244-gg)*f*.42;bb+=(244-bb)*f*.42;F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*150}
       P[k]=rr;P[k+1]=gg;P[k+2]=bb;P[k+3]=al*255}}
@@ -15335,9 +15349,12 @@ function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),
   if(!tc&&window.PCHUD&&$('bInv').parentNode!=$('dkMenu'))$('dkMenu').append($('bInv'),$('bSk'),$('bEq'),$('bMenu'));
   if(on){const dr=$('dkR');dr.classList.toggle('wide',dr.clientWidth>=600)}dockPx=on?$('dock').getBoundingClientRect().height:0;document.body.style.setProperty('--dockH',dockPx+'px');const lg=$('log');lg.style.height=lg.style.width='';lg.style.display=''}
 /* phones held sideways: the minimap with its button row must stay clear of the round action buttons, so it shrinks a little when they would touch */
-let mmFitV=1;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl');if(!box||!wr)return;let f=1;
-  if(document.body.classList.contains('touch')&&tc&&tc.offsetParent){let top=1e9;for(const e of tc.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.height&&r.right>innerWidth*.5)top=Math.min(top,r.top)}
-    const w=wr.getBoundingClientRect();if(top<1e9&&w.height){const nat=w.height/mmFitV,av=top-w.top-6;f=Math.max(.6,Math.min(1,av/nat))}}
+/* b468: if even the full card would have to shrink below 80%, the short landscape screen folds it (body.mmTight, see the CSS) instead of letting it run under the buttons */
+let mmFitV=1,mmNatFull=0;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl'),bc=document.body.classList;if(!box||!wr)return;let f=1,tight=false;
+  if(bc.contains('touch')&&tc&&tc.offsetParent){let top=1e9;for(const e of tc.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.height&&r.right>innerWidth*.5)top=Math.min(top,r.top)}
+    const w=wr.getBoundingClientRect();if(top<1e9&&w.height){const nat=w.height/mmFitV,av=top-w.top-6;if(!bc.contains('mmTight')&&!bc.contains('port'))mmNatFull=nat;
+      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat))}}
+  if(tight!=bc.contains('mmTight')){bc.toggle('mmTight',tight);return}
   if(Math.abs(f-mmFitV)>.01){mmFitV=f;box.style.setProperty('--fit',f.toFixed(3))}}
 let hudT=0;
 let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();mmFit();warmWatch();try{ptyHud()}catch(e){}(bTgtE||(bTgtE=$('bTgt'))).classList.toggle('on',!!(target&&!target.dead))}

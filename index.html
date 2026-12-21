@@ -1060,7 +1060,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=471"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=474"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=465"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=453"></script>
@@ -12655,7 +12655,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
         for(let k=0;k<4;k++){const t2=r(),u=.1+r()*.3,px=ax+(bx-ax)*t2+(cx-ax-(bx-ax)*t2)*u,py=ay+(by-ay)*t2+(cy-ay-(by-ay)*t2)*u;g.fillStyle=`rgba(${140+r()*60|0},${130+r()*40|0},110,.45)`;g.beginPath();g.ellipse(px,py,1.6+r()*1.5,1+r()*.6,0,0,6.283);g.fill()}}}}
     else if(t==STONE||t==RUIN){g.fillStyle=t==STONE?'#4d4a43':'#34313b';g.fill();g.clip();
       if(t==STONE&&ISL[q]==2){g.fillStyle=`hsl(212,9%,${50+h*6}%)`;g.fill();cobble(X,Y,210+h*8,9,63+h*7,11);for(let k=0;k<4;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(250,252,255,${.45+r()*.3})`;g.beginPath();g.ellipse(x,y,2.5+r()*4,1.2+r()*1.6,0,0,6.283);g.fill()}for(let k=0;k<6;k++){const[x,y]=inD(X,Y);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x,y,1,1)}}
-      else if(t==STONE){/* b471: one shade for 솔빛's paving, so the tile grid does not show as a checkerboard */const hp=PEDG&&ISLD(i,j)?.5:h;g.fillStyle=`hsl(34,8%,${44+hp*6}%)`;g.fill();/* b405: painted village paving */if(!phot('cobble',1.2,1,`hsl(36,${14+hp*6}%,${96+hp*4}%)`))cobble(X,Y,34+h*6,9,54+h*7,11);
+      else if(t==STONE){/* b474: one shade for 솔빛's paving, so the tile grid does not show as a checkerboard */const hp=PEDG&&ISLD(i,j)?.5:h;g.fillStyle=`hsl(34,8%,${44+hp*6}%)`;g.fill();/* b405: painted village paving */if(!phot('cobble',1.2,1,`hsl(36,${14+hp*6}%,${96+hp*4}%)`))cobble(X,Y,34+h*6,9,54+h*7,11);
         for(let k=0;k<10;k++){const[x,y]=inD(X,Y);g.fillStyle=r()<.5?'rgba(40,34,28,.18)':'rgba(255,250,235,.12)';g.fillRect(x,y,1.2,1)}
         if(Math.hypot(i+.5-C,j+.5-C)>2.5&&h<.45){g.fillStyle='rgba(88,130,58,.55)';for(let k=0;k<5;k++){const t2=r();g.beginPath();g.ellipse(X+(t2-.5)*HW*.9,Y+HH+(t2-.5)*HH*.9*(r()<.5?1:-1),1.8+r()*2.2,.9+r()*.8,0,0,6.283);g.fill()}}
         if(h>.8){g.strokeStyle='rgba(30,26,22,.5)';g.lineWidth=.8;g.beginPath();g.moveTo(X-6,Y+HH-2);g.lineTo(X-1,Y+HH+1);g.lineTo(X+4,Y+HH);g.stroke()}}
@@ -12796,7 +12796,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   // dense field life (baked, zero per-frame cost)
   if(GTX.grass){const near=(i,j)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)return true;const q=id(x,y);if(T[q]!=GR||O[q]&&O[q]!=5&&O[q]!=6)return true}return false};
     const FAR=window.FIELDART&&FIELDART.ready?FIELDART:null;
-    const tuft=(x,y,sz,dk)=>{if(FAR){FAR.stamp(g,'tuft',(hash(x|0,y|0)*4|0)+(dk?0:4),x,y+1,8*sz);return}g.fillStyle='rgba(16,24,6,.28)';g.beginPath();g.ellipse(x+2.2*sz,y+.8,4.2*sz,1.5*sz,0,0,6.283);g.fill();const n=9+(hash(x|0,y|0)*6|0);
+    const tuft=(x,y,sz,dk)=>{if(FAR){if(FTONE)g.globalAlpha=.72;FAR.stamp(g,'tuft',(hash(x|0,y|0)*4|0)+(dk?0:4),x,y+1,8*sz);g.globalAlpha=1;return}g.fillStyle='rgba(16,24,6,.28)';g.beginPath();g.ellipse(x+2.2*sz,y+.8,4.2*sz,1.5*sz,0,0,6.283);g.fill();const n=9+(hash(x|0,y|0)*6|0);
       for(let k=0;k<n;k++){const a=(k/n-.5)*2.3+(hash(k,x|0)-.5)*.4,L=(4.5+hash(y|0,k)*4.5)*sz,bx=x+(k/n-.5)*3.2*sz;g.strokeStyle=k%3==0?(dk?'#33461c':'#3d5a22'):k%3==1?(dk?'#5a7230':'#6e8a36'):(dk?'#8a9a4a':'#a8b85a');g.lineWidth=1.05;g.beginPath();g.moveTo(bx,y);g.quadraticCurveTo(bx+Math.sin(a)*L*.4,y-L*.6,bx+Math.sin(a)*L*.9,y-Math.cos(a)*L);g.stroke()}};
     const shrub=(x,y,sz)=>{if(FAR){FAR.stamp(g,'shrub',hash(x|0,y|0)*4|0,x,y+2,15*sz);return}g.fillStyle='rgba(10,18,4,.36)';g.beginPath();g.ellipse(x+5*sz,y+1.5*sz,11*sz,3.6*sz,0,0,6.283);g.fill();
       for(const[a,b,rr]of[[-5,-4,5.4],[4.5,-4.5,5.6],[0,-8,5.2],[-1.5,-2.5,4.6],[6,-1.5,3.8],[-6.5,-1,3.6]]){const cx=x+a*sz,cy=y+b*sz,R2=rr*sz;g.fillStyle=rad(g,cx-R2*.45,cy-R2*.5,0,R2*1.15,['#9cb052','#56702a','#26380f']);g.beginPath();g.arc(cx,cy,R2,0,6.283);g.fill();
@@ -12821,7 +12821,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
 const WR=8,SCT=40,SEAC=new Map();let SEAF0=null;
 /* b466 물가 다듬기: ponds and rivers get rounded banks too (not only the open sea), a damp earth band, softer foam, and no square bank faces under them.
    ?shore=0 brings back the old look. Water tiles, collision and depth stay exactly as they were: only the painting changes. */
-/* b471 솔빛 path edges (?pathedge=0 = the old look): where a dirt path or the village paving meets grass, away from water,
+/* b474 솔빛 path edges (?pathedge=0 = the old look): where a dirt path or the village paving meets grass, away from water,
    the ground blend wanders more (fieldfx pathEdge), the paving's straight tile-edge curbs are left out and its tiles share one shade.
    Pictures only: tile types, collision and walking are unchanged. Confirmed shorelines are never touched (no water within 2 tiles). */
 const PEDG=!/[?&]pathedge=0/.test(location.search);
@@ -13826,10 +13826,21 @@ function groundInit(){if(GINIT)return;GINIT=1;
 const gKey=(cx,cy)=>(DLAY*512+cx)*512+cy;
 function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.floor(x0/HW)-3,d1=Math.ceil(x1/HW)+3,s0=Math.floor(y0/HH)-5,s1=Math.ceil(y1/HH)+3;
   return{i0:Math.max(0,Math.floor((s0+d0)/2)),i1:Math.min(N,Math.ceil((s1+d1)/2)+1),j0:Math.max(0,Math.floor((s0-d1)/2)),j1:Math.min(N,Math.ceil((s1-d0)/2)+1)}}
+/* b472: the painted field art (FIELDART) and the ground painter (FIELDFX + grass texture) can arrive a few seconds after the first chunks are baked.
+   Those chunks used the old drawn ground and looked lighter than the rest, depending on load timing. They are now repainted in the background,
+   one at a time (screen first), and swapped in when done, so there is no stall */
+const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0);
+/* b472 사냥터 바닥 명도: the grass is background, so it should sit a step below the heroes and monsters. Tall grass clumps get a darker,
+   calmer copy (made once per picture, no per-frame cost) and the baked tufts lie a little into the ground. ?fieldtone=0 brings back the old look */
+const FTONE=!/[?&]fieldtone=0/.test(location.search);
+/* b472: how much the tall grass is darkened. 20% chosen in the second review (it was 30%); ?talldim=30 / 15 for comparison, 0 = original picture */
+const TDIM=(m=>m?Math.min(60,+m[1])/100:.2)(/[?&]talldim=(\d+)/.exec(location.search));
+function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d');g.drawImage(p.c,0,0);
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(30,40,18,'+TDIM+')';g.fillRect(0,0,c.width,c.height);return p.dim=Object.assign({},p,{c,dim:null})}
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;return{k:gKey(cx,cy),cx,cy,lay:DLAY,c,it:buildGroundG({c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY})}}
-function gDone(J){const t={c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS)};GCK.set(J.k,t);
+  const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,it:buildGroundG({c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY})}}
+function gDone(J){const t={c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
   for(const lim=MOBILE?(GS>1?8:15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS)));GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
 function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!J.it.next().done);return gDone(J)}
@@ -14541,7 +14552,7 @@ function drawObj(o,i,j,X,Y,a){
   else if(o==16)ctx.drawImage(ANVIL.c,X-ANVIL.ax,Y-ANVIL.ay+6,ANVIL.w,ANVIL.h);
   else if(o==15)ctx.drawImage(LOG.c,X-LOG.ax,Y-LOG.ay+4,LOG.w,LOG.h);
   else if(o==13&&window.FIELDART&&FIELDART.n('tall')){const near=Math.hypot(P.x-(i+.5),P.y-(j+.5))<.8?1:0,L=FIELDART.cells.tall;
-    for(let k=0;k<3;k++){const p=L[(hash(i+k,j*3)*L.length)|0],bx=X+(k-1)*11+(hash(i+k,j)-.5)*6,by=Y+(hash(i*5,j+k)-.5)*8+(k==1?3:0),hh=(18+hash(i+k*3,j+k)*8),sc=hh/p.h,sw=(Math.sin(time*2+i*.7+k)*.06+near*(k%2?.22:-.22));
+    for(let k=0;k<3;k++){const p=FTONE&&TDIM>0?tallDim(L[(hash(i+k,j*3)*L.length)|0]):L[(hash(i+k,j*3)*L.length)|0],bx=X+(k-1)*11+(hash(i+k,j)-.5)*6,by=Y+(hash(i*5,j+k)-.5)*8+(k==1?3:0),hh=(18+hash(i+k*3,j+k)*8),sc=hh/p.h,sw=(Math.sin(time*2+i*.7+k)*.06+near*(k%2?.22:-.22));
       ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-sw,1,0,0);ctx.drawImage(p.c,-p.fx*sc,-p.fy*sc,p.w*sc,p.h*sc);ctx.restore()}}
   else if(o==13){const near=Math.hypot(P.x-(i+.5),P.y-(j+.5))<.8?1:0;ctx.lineCap='round';
     for(let k=0;k<11;k++){const bx=X+(hash(i+k,j*3)-.5)*30,by=Y+(hash(i*5,j+k)-.5)*12,hgt=9+hash(i+k*3,j+k)*10,sw=Math.sin(time*2+i*.7+k)*2.5+near*(k%2?6:-6);
@@ -15130,7 +15141,8 @@ function draw(){
       for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t,S)}gJump=0;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
-      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
+      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.art<A){GJOB=gStart(cx,cy);break}}}
+      if(!made&&!GJOB){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
         let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy,d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
         if(best)GJOB=gStart(best[0],best[1])}
       if(!made)gStep(AIRV?(MOBILE?6:8):MOBILE?4:6)}}
@@ -15458,11 +15470,12 @@ const H=new Uint32Array(1001);let n=0,sum=0,worst=0,c50=0,c100=0,tS=0,armed=0,la
 function reset(){H.fill(0);n=sum=worst=c50=c100=0;tS=0;armed=0}
 el.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();reset();el.textContent='측정 다시 시작 (5초 뒤부터 셈)'},true);
 const PRE=['login','srvOv','slotOv','start','polOv','acctOv'],inGame=()=>!PRE.some(id=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!='none'});
-/* b469 ?lag=20: auto-quality check on a fast phone. 10 s after the game screen opens, every frame is held for that many ms (5-40) for 40 s,
-   so the phone drops under 45 fps and the auto quality should lower the screen scale; after that the load stops and it should climb back */
-const LAG=Math.min(40,Math.max(0,+new URLSearchParams(location.search).get('lag')||0));let lagT0=0,lagMsg='';
+/* b469 ?lag=: auto-quality check on a fast phone. 10 s after the game screen opens, for 40 s frames are spaced at least 24 ms apart (or the ?lag value, up to 40)
+  , so the phone runs at about 40 fps (120 Hz screen) or 30 fps (60 Hz) and the auto quality should lower the screen scale; then the load stops and it should climb back.
+   b471: b469 added a fixed 15 ms on top of the frame, which still fit in two 120 Hz refreshes (60 fps), so nothing dropped; now each frame is held until at least 24 ms after the previous one */
+const LAG=Math.min(40,Math.max(0,+new URLSearchParams(location.search).get('lag')||0));let lagT0=0,lagMsg='',lagE=0;
 function lagTick(t){if(!LAG)return;if(!inGame()){lagT0=0;lagMsg='';return}if(!lagT0)lagT0=t;const e=(t-lagT0)/1000;
- if(e<10)lagMsg='부하 시험: '+Math.ceil(10-e)+'초 뒤 시작';else if(e<50){lagMsg='부하 시험 중 (화질 배율이 내려가야 정상) '+Math.ceil(50-e)+'초';const w=performance.now()+LAG;while(performance.now()<w);}
+ if(e<10)lagMsg='부하 시험: '+Math.ceil(10-e)+'초 뒤 시작';else if(e<50){lagMsg='부하 시험 중 (화질 배율이 내려가야 정상) '+Math.ceil(50-e)+'초';if(lagE){const w=lagE+Math.max(24,LAG);while(performance.now()<w);}lagE=performance.now();}
  else lagMsg=e<110?'부하 끝, 회복 확인 중 (배율이 다시 올라가야 정상)':'부하 시험 끝'}
 function f(t){lagTick(t);const d=t-last;last=t;if(!document.hidden&&d<1000){sec.push(d);if(inGame()){if(!armed){armed=t;}else if(t-armed>5000){if(!tS)tS=t;H[Math.min(1000,Math.round(d))]++;n++;sum+=d;if(d>worst)worst=d;if(d>=50)c50++;if(d>=100)c100++}}else armed=0}requestAnimationFrame(f)}requestAnimationFrame(f);
 function q(p){const k=n*p;let c=0;for(let i=0;i<=1000;i++){c+=H[i];if(c>=k)return i}return 1000}

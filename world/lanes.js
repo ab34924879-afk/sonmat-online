@@ -88,6 +88,19 @@ function scareArt(){return piece('scare',60,80,30,70,g=>{g.fillStyle='rgba(0,0,0
 function hayArt(){return piece('hay',60,50,30,40,g=>{g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,0,15,6,0,0,TAU);g.fill();g.fillStyle=LG(g,-14,0,14,0,['#b8902a','#f0d070','#a8801e']);g.beginPath();g.moveTo(-14,0);g.quadraticCurveTo(-15,-18,0,-22);g.quadraticCurveTo(15,-18,14,0);g.closePath();g.fill();g.strokeStyle='#6a4a10';g.lineWidth=.8;g.stroke();
   g.strokeStyle='rgba(120,80,10,.5)';g.lineWidth=.6;for(let k=0;k<14;k++){const x=-12+k*1.8;g.beginPath();g.moveTo(x,-1);g.lineTo(x+1,-12-Math.sin(k)*4);g.stroke()}g.strokeStyle='#8a5a1a';g.lineWidth=1.2;g.beginPath();g.moveTo(-14,-8);g.quadraticCurveTo(0,-4,14,-8);g.stroke()})}
 
+/* b503 painted beds: hand-painted flower beds, lavender beds and the vegetable plot (art/field/garden.webp, gpt-image-2, fitted to
+   the exact tile footprint by tools/build_garden.py) replace the code-drawn ones once the picture is in. ?garden2=0 keeps the old drawing.
+   Frames are at 2x: [x,y,w,h,anchor x,anchor y], anchor = the patch's back corner. A bed running along y uses its x frame mirrored. */
+const G2ON=!/[?&]garden2=0(&|$)/.test(location.search),G2M={"bed_flower_21":[0,0,195,132,68.0,25.0],"bed_lav_21":[197,0,194,142,68.0,32.0],"plot_32":[393,0,326,185,121.0,10.0],"bed_flower_22":[721,0,262,146,131.0,14.0],"bed_lav_22":[985,0,262,149,131.0,17.0],"bed_wood_21":[1249,0,192,151,69.0,38.0]};
+let G2I=null;if(G2ON){G2I=new Image();G2I.decoding='async';G2I.src='art/field/garden.webp?v=503'}
+function g2pick(kind,w,h,seed){const L=Math.max(w,h),fl=h>w;
+  if(kind=='plot')return{n:'plot_32',fl};
+  const v=seed%3;if(L==2&&w==h)return{n:v==2?'bed_lav_22':'bed_flower_22',fl:false};
+  return{n:v==1?'bed_wood_21':v==2?'bed_lav_21':'bed_flower_21',fl}}
+function g2draw(ctx,p,X,Y){const f=G2M[p.g2.n];if(!f||!G2I||!G2I.complete||!G2I.naturalWidth)return false;const[sx,sy,sw,sh,ax,ay]=f;
+  if(p.g2.fl){ctx.save();ctx.translate(X,Y);ctx.scale(-1,1);ctx.drawImage(G2I,sx,sy,sw,sh,-ax/2,-ay/2,sw/2,sh/2);ctx.restore()}
+  else ctx.drawImage(G2I,sx,sy,sw,sh,X-ax/2,Y-ay/2,sw/2,sh/2);return true}
+
 function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=>window.SHOPW&&SHOPW.owns&&SHOPW.owns(i,j);
   const AV=[].concat((o.mobs||[]).filter(m=>m.t&&m.t.guard).map(m=>[m.x,m.y]),(o.NPCS||[]).filter(n=>!n.inside).map(n=>[n.x,n.y]));const near=(i,j)=>AV.some(([x,y])=>Math.hypot(i+.5-x,j+.5-y)<2.2);
   const grass=(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&T[id(i,j)]===o.GR&&!O[id(i,j)]&&!S[id(i,j)]&&!own(i,j)&&!near(i,j)&&Math.hypot(i+.5-C,j+.5-C)<VR-1.6;
@@ -105,9 +118,9 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
   const solidAt=(i,j,rad)=>{/* a solid piece only where nothing solid is within two tiles, so a full lane stays on every side */for(let y=j-2;y<=j+2;y++)for(let x=i-2;x<=i+2;x++){const q=id(x,y);if(S[q]||SOLID.has(q))return false}if(!clean(i,j)||used[id(i,j)])return false;SOLID.set(id(i,j),rad);used[id(i,j)]=1;return true};
   for(let j=Math.floor(C-VR);j<C+VR;j++)for(let i=Math.floor(C-VR);i<C+VR;i++){
     for(const[w,h,kind]of(plots<2?[[3,2,'plot'],[2,3,'plot'],[2,2,'bed'],[2,1,'bed'],[1,2,'bed']]:[[2,2,'bed'],[2,1,'bed'],[1,2,'bed']])){if(!fits(i,j,w,h))continue;take(i,j,w,h);
-      if(kind=='plot'){plots++;DEC.push({x:i,y:j,w,h,d:-1e6,a:plotArt(w,h,i*7+j)});
+      if(kind=='plot'){plots++;DEC.push({x:i,y:j,w,h,d:-1e6,a:plotArt(w,h,i*7+j),g2:g2pick('plot',w,h,0)});
         /* scarecrow or haystack at the plot's corner */const sx=i+w,sy=j-1;if(solidAt(sx,sy,.38))DEC.push({x:sx,y:sy,w:1,h:1,pt:1,d:sx+sy+1,a:plots==1?scareArt():hayArt()})}
-      else{DEC.push({x:i,y:j,w,h,d:-1e6,a:bedArt(w,h,i*13+j*31)});
+      else{DEC.push({x:i,y:j,w,h,d:-1e6,a:bedArt(w,h,i*13+j*31),g2:g2pick('bed',w,h,i*13+j*31)});
         /* a bench facing the bed, or a planter beside it */const opts=w>=h?[[i,j+h+1,'bx'],[i+w-1,j-2,'bx']]:[[i+w+1,j,'by'],[i-2,j+h-1,'by']];
         for(const[bx,by,ax]of opts){if(r()<.55&&solidAt(bx,by,.38)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,a:benchArt(ax=='bx')});break}
           if(r()<.5&&solidAt(bx,by,.34)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,a:potArt(bx*5+by)});break}}}
@@ -118,6 +131,6 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
 /* ---------- hooks ---------- */
 function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();window.__LANES_STATS=stats}
 function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;
-  list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
+  list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
 window.LANES={fix,push,tick,solid,stats,owns:null};
 })();

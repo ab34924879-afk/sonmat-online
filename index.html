@@ -873,7 +873,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/stairs.js?v=381"></script>
 <script src="world/daynight.js?v=429"></script>
 <script src="chat/filter.js"></script>
-<script src="tutorial/tutorial.js?v=387"></script>
+<script src="tutorial/tutorial.js?v=495"></script>
 </head>
 <body>
 <div id="ldOv" hidden aria-live="polite"><div class="ldArt"></div><div class="ldShade"></div><div class="ldTop"><img alt="" width="40" height="40"><div><b>손맛 온라인</b><small>SONMAT ONLINE</small></div></div><div class="ldBox"><h2 class="ldZone"></h2><p class="ldDesc"></p><p class="ldTip"><em>도움말</em><span></span></p><div class="ldBar"><i></i></div><div class="ldSt"><span>세계를 불러오는 중</span><span class="ldPct">0%</span></div></div></div>
@@ -9948,7 +9948,7 @@ function setUZ(v){UZ=Math.max(.8,Math.min(1.6,v));try{localStorage.setItem(ZKEY,
   /* two-finger pinch on the field: the second finger never moves or targets, it only zooms */
   const tp=new Map();let pz=null;
   const pd=()=>{const[a,b]=[...tp.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
-  cv.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;/* b495: a new first finger means no other finger is down; drop any finger whose lift was never seen so a single tap is never taken for a pinch */if(e.isPrimary){tp.clear();pz=null}tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(tp.size==2){e.stopImmediatePropagation();pz={d:pd(),z:MZ};P.mv=null;P.pend=null;groundHold=false}else if(tp.size>2)e.stopImmediatePropagation()},{capture:true});
   addEventListener('pointermove',e=>{const t=tp.get(e.pointerId);if(!t)return;t.x=e.clientX;t.y=e.clientY;if(pz&&tp.size==2){setMZ(pz.z*pd()/pz.d,1);groundHold=false;P.mv=null}});
   const pu=e=>{if(!tp.delete(e.pointerId))return;if(pz&&tp.size<2){pz=null;groundHold=false;P.mv=null;toast('화면 확대 '+Math.round(MZ*100)+'%')}};

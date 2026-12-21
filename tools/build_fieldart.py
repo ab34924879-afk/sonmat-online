@@ -15,7 +15,8 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'vprop': (1.1, 1.06, 1.06), 'vprop2': (1.1, 1.06, 1.06), 'wruin': (1.05, 1.06, 1.06), 'wdark': (1.0, 1.06, 1.06),
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
-         'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06)}
+         'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
+         'dkgate': (1.0, 1.03, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -81,6 +82,8 @@ SPEC = {
     'gapend':  ('raw_gapend.png', 4, 84),
     'gapend2': ('raw_gapend2.png', 3, 74),
 }
+SPEC['dkgate'] = ('raw_dkgate.png', 1, 160)   # b491 지하던전 입구: grey stone arch over the stairwell, anchored at the middle of the dark opening
+ANCHOR2 = {'dkgate': (0.534, 0.677)}
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 
@@ -128,6 +131,8 @@ def main(raw, out, metap, only=None):
             w2, h2 = max(1, round(o.width * sc)), max(1, round(o.height * sc))
             r = polish(name, grade(o.resize((w2, h2), Image.LANCZOS), *GRADE.get(name, (1, 1, 1))))
             fx, fy = foot(r)
+            if name in ANCHOR2:
+                fx, fy = r.width * ANCHOR2[name][0], r.height * ANCHOR2[name][1]
             if name in ANCHOR:
                 import numpy as np
                 al = np.array(r)[..., 3] > 60

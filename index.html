@@ -1059,8 +1059,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=409"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
-<script src="sprite/walkcalm.js?v=450"></script><script src="sprite/shadowx.js?v=455"></script><script src="sprite/hero-sprites.js?v=453"></script>
-<script src="art/mobs/meta.js?v=448"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=453"></script>
+<script src="sprite/walkcalm.js?v=450"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=460"></script>
+<script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=453"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -12580,7 +12580,8 @@ let _ssh=null;function softShadow(x,y,rx,ry){if(!_ssh){_ssh=document.createEleme
   const cw=rx*.62,ch=ry*.62;ctx.drawImage(_ssh,x-cw,y-ch,cw*2,ch*2)}
 /* b445 painted art that already carries its own light skips graded() (made for the 3D figures: a dark ink outline, a beige rim light,
    a darkening sweep and a grain pattern, which on painted sprites read as a thick outline and a blurry film) */
-const SOFTMOB=window.SHARPON?{gwolf:1,boar:1,spider:1,goblin:1}:{};
+/* b458: every painted monster type (art/mobs/meta.js), not only the first four samples */
+const SOFTMOB=window.SHARPON&&window.MOBART_META?Object.fromEntries(Object.keys(MOBART_META).map(k=>[k,1])):{};
 function circ(x,y,r,c,g){g=g||ctx;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
 function lin(g,x0,y0,x1,y1,st){const q=g.createLinearGradient(x0,y0,x1,y1);st.forEach((c,k)=>q.addColorStop(k/(st.length-1),c));return q}
 function rad(g,x,y,r0,r1,st,x1,y1){const q=g.createRadialGradient(x,y,r0,x1??x,y1??y,r1);st.forEach((c,k)=>q.addColorStop(k/(st.length-1),c));return q}
@@ -15369,6 +15370,14 @@ if(ACCT)$('goBtn').focus();
 </script>
 <script>
 (()=>{const k=document.querySelector(".escK");if(!k)return;const A=window.AndroidApp;const ua=/SonmatApp/.test(navigator.userAgent);const m=(A&&typeof A.exit=="function")?"안드로이드 앱 (종료 연결됨)":ua?"안드로이드 앱 (종료 연결 안 됨)":(matchMedia("(display-mode: standalone)").matches?"홈 화면 웹앱 (APK 아님)":"브라우저");const p=document.createElement("p");p.className="sub";p.style.cssText="font-size:11px;opacity:.6;margin-top:4px";p.textContent="실행 환경: "+m;k.after(p)})();
+</script>
+<script>/* b459 ?fps=1: a small frame meter for checking on a real phone or PC (FPS, slowest 5% frame time, longest hitch, screen sharpness). Off without the parameter. */
+(function(){if(new URLSearchParams(location.search).get('fps')!=='1')return;const el=document.createElement('div');
+el.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;font:12px/1.35 monospace;color:#fff;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:5px;pointer-events:none;white-space:pre';
+document.body.appendChild(el);let last=performance.now(),buf=[],all=[],t0=last,worst=0;
+function f(t){const d=t-last;last=t;if(d<1000){buf.push(d);all.push(d);if(all.length>6000)all.shift();if(t-t0>3000)worst=Math.max(worst,d)}requestAnimationFrame(f)}requestAnimationFrame(f);
+setInterval(()=>{if(!buf.length)return;const a=all.slice().sort((x,y)=>x-y),avg=buf.reduce((x,y)=>x+y,0)/buf.length;let dp='';const cv=document.getElementById('cv');if(cv&&cv.clientWidth)dp=' · 화질 '+(cv.width/cv.clientWidth).toFixed(2)+'배';
+el.textContent='FPS '+Math.round(1000/avg)+dp+'\n최근 '+Math.round(a.length*avg/1000)+'초 p95 '+a[Math.floor(a.length*.95)].toFixed(0)+'ms\n가장 긴 끊김 '+worst.toFixed(0)+'ms';buf=[]},1000)})();
 </script>
 </body>
 </html>

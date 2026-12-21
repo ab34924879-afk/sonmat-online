@@ -862,7 +862,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
-<script>/* 접속 화면 브랜딩 (entry2, b487 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=2"><script src="ui/entry2.js?v=1"><\/script>')}</script>
+<script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=2"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
 <script src="guard/guards.js?v=410"></script>
@@ -9840,13 +9840,17 @@ setTimeout(()=>{try{SND.init()}catch(e){}},0);
 sndUI();
 /* save code: move a character between browsers (each browser keeps its own save) */
 const enc=o=>'AF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^AF1:/,'')))));
-function codeOpen(mode){const ov=$('codeOv');if(started){showUI('codeOv')}else{ov.hidden=false}ov.dataset.mode=mode;const tx=$('codeTx');$('codeGo').hidden=mode!='load';
+/* b487 (B-034): with the server on, a save code can no longer be loaded. The code is plain text, so a hand-edited code could carry any level, gold or gear;
+   characters move between devices through the server save instead. Copying a code still works (a personal backup). */
+const CODELOCK=!!(FB.apiKey&&FB.projectId);if(CODELOCK)for(const id of['codeLoad','codeLoadS']){const b=$(id);if(b){b.hidden=true;b.style.display='none'}}
+const codeLockMsg=()=>toast('저장 코드 불러오기는 막혀 있어요. 같은 아이디로 로그인하면 서버 저장으로 캐릭터가 그대로 옮겨져요');
+function codeOpen(mode){if(mode=='load'&&CODELOCK){codeLockMsg();return}const ov=$('codeOv');if(started){showUI('codeOv')}else{ov.hidden=false}ov.dataset.mode=mode;const tx=$('codeTx');$('codeGo').hidden=mode!='load';
   if(mode=='copy'){if(started)save();const sv=SLOT==null?null:readBox().slots[SLOT];if(!sv){toast('아직 저장된 캐릭터가 없어요');codeClose();return}const c=enc(sv);tx.value=c;tx.readOnly=true;$('codeT').textContent='저장 코드 복사';
     $('codeSay').textContent='이 코드를 다른 브라우저의 "저장 코드 불러오기"에 붙여 넣으면 캐릭터가 그대로 옮겨져요.';setTimeout(()=>{tx.focus();tx.select()},50);
     (navigator.clipboard?.writeText(c)||Promise.reject()).then(()=>toast('저장 코드를 복사했어요')).catch(()=>toast('코드를 길게 눌러 복사해 주세요'))}
   else{tx.value='';tx.readOnly=false;$('codeT').textContent='저장 코드 불러오기';$('codeSay').textContent='복사한 저장 코드를 붙여 넣으세요. 이 브라우저의 지금 캐릭터는 덮어써져요.';setTimeout(()=>tx.focus(),50)}}
 function codeClose(){if(uiOpen=='codeOv')closeUI();else $('codeOv').hidden=true}
-$('codeGo').onclick=()=>{try{const o=dec($('codeTx').value);if(!o||!o.lv||!o.inv||SLOT==null)throw 0;const bx=readBox();bx.slots[SLOT]=o;writeBox(bx);if(ACCT)CLOUD.mark();toast('불러왔어요. 다시 시작합니다');setTimeout(()=>hardReload(),600)}catch(e){toast('올바른 저장 코드가 아니에요')}};
+$('codeGo').onclick=()=>{if(CODELOCK){codeLockMsg();codeClose();return}try{const o=dec($('codeTx').value);if(!o||!o.lv||!o.inv||SLOT==null)throw 0;const bx=readBox();bx.slots[SLOT]=o;writeBox(bx);if(ACCT)CLOUD.mark();toast('불러왔어요. 다시 시작합니다');setTimeout(()=>hardReload(),600)}catch(e){toast('올바른 저장 코드가 아니에요')}};
 $('codeX').onclick=codeClose;$('codeOv').addEventListener('pointerdown',e=>{if(e.target.id=='codeOv')codeClose()});
 for(const[id,m]of[['codeCopy','copy'],['codeLoad','load'],['codeCopyS','copy'],['codeLoadS','load']])$(id).onclick=e=>{e.stopPropagation();codeOpen(m)};
 /* fullscreen: button, plus an automatic try on the first touch after turning the phone sideways (browsers need a tap to allow it) */
@@ -10093,7 +10097,7 @@ $('escPol').onclick=()=>POLICY.open('rules');
     try{try{await CLOUD.auth('signInWithPassword',id,pw)}
       catch(er){/* an account made on this device before the server existed: move it up now */
         if(!(er instanceof TypeError)&&okLocal&&/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND/.test(er.message)){
-          try{await CLOUD.auth('signUp',id,pw)}catch(e2){if(/EMAIL_EXISTS/.test(e2.message)){msg('이 아이디는 서버에 이미 다른 비밀번호로 있어요. 새 아이디로 가입한 뒤 저장 코드로 캐릭터를 옮겨 주세요');return}throw e2}}
+          try{await CLOUD.auth('signUp',id,pw)}catch(e2){if(/EMAIL_EXISTS/.test(e2.message)){msg('이 아이디는 서버에 이미 다른 비밀번호로 있어요. 다른 아이디로 가입해 주세요. 이 기기의 예전 캐릭터를 옮겨야 하면 운영자에게 문의해 주세요');return}throw e2}}
         else throw er}
       await cloudEnter(id,pw,false)}
     catch(er){if(er instanceof TypeError){if(okLocal){msg('서버에 연결할 수 없어 이 기기 저장으로 접속해요',true);CLOUD.out();sessionStorage.setItem('af-offline','1');setTimeout(()=>enter(id),900)}else msg('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요')}

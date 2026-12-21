@@ -16,7 +16,7 @@ from scipy import ndimage
 from PIL import Image, ImageDraw
 AX=[114,113,113,110,107,102,110,117]
 C,B,FY=300,194.0,280
-SHEETS=[s for s in sorted(glob.glob('art/characters/*attack8*.webp')) if ('knight' in s or 'elf' in s and 'sword' in s or 'squire' in s)]
+SHEETS=[s for s in sorted(glob.glob('art/characters/*attack8*.webp')) if ('knight' in s or 'elf' in s and 'sword' in s or 'squire' in s or 'mage' in s and 'attack8_claude' in s)]
 out={}
 # checked by eye on the b438 sheets: MANUAL[sheet][row] = tips for frames 1,2,3,4 (cell px)
 MANUAL={'knight_m_attack8_claude.webp':[
@@ -92,6 +92,25 @@ MANUAL['elf_f_sword_attack8.webp']=[
   [(116,61),(270,186),(261,204),(251,215)],
   [(169,24),(82,59),(262,185),(252,217)],
   [(175,65),(235,244),(268,226),(238,247)]]
+# b460: mage staff sheets, the head of the staff (the glowing crystal) checked by eye frame by frame; the staff trail ends at the crystal
+MANUAL['mage_m_attack8_claude.webp']=[
+  [(136,68),(132,89),(131,115),(131,118)],
+  [(130,67),(113,86),(104,126),(109,133)],
+  [(125,70),(101,90),(79,116),(85,105)],
+  [(113,57),(100,74),(89,88),(89,88)],
+  [(158,62),(182,82),(188,86),(188,87)],
+  [(155,71),(184,84),(198,92),(191,92)],
+  [(162,66),(197,84),(220,110),(209,113)],
+  [(142,74),(191,102),(196,145),(193,145)]]
+MANUAL['mage_f_attack8_claude.webp']=[
+  [(130,63),(121,87),(136,125),(135,125)],
+  [(120,68),(106,97),(104,129),(105,121)],
+  [(131,64),(87,94),(88,122),(89,122)],
+  [(130,62),(97,83),(86,93),(87,89)],
+  [(148,64),(180,76),(190,87),(189,87)],
+  [(156,64),(178,76),(198,88),(187,86)],
+  [(169,70),(200,85),(206,103),(198,105)],
+  [(126,70),(184,87),(188,111),(189,114)]]
 os.makedirs('tools/out',exist_ok=True)
 for path in SHEETS:
     im=Image.open(path).convert('RGBA');a=np.asarray(im)

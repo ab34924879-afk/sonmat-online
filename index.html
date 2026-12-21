@@ -1057,7 +1057,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=455"></script><script src="fieldfx/hitfeel.js?v=459"></script>
+<script src="fieldfx/fieldfx.js?v=409"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=460"></script><script src="fieldfx/hitfeel.js?v=459"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=450"></script><script src="sprite/shadowx.js?v=455"></script><script src="sprite/hero-sprites.js?v=453"></script>
 <script src="art/mobs/meta.js?v=448"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=453"></script>
@@ -14931,13 +14931,23 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
 function drawLabel(m){if(m.t.guard)return;
-  if(m.dead)return;const[X,Y]=iso(m.x,m.y);let hy=Y-mobHeadH(m);
+  if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy0=Y-mobHeadH(m),show=m==target||m==hover,hb=m.hp<m.t.hp||show;
   /* b458: a monster in melee reach keeps its name and bar above the hero's head too, so they never sit on the two bodies at the moment of the hit
-     (a small monster's head is lower than the hero's; its plate used to cover the cut and the flinch on a phone at 1x). */
-  if(!P.dead&&(m==target||m==hover)){const dd=Math.hypot(m.x-P.x,m.y-P.y);m._lift=m._lift?dd<1.75:dd<1.5;/* b459: no easing: a plate sliding up crossed the hero's body on the way, so it now jumps once (with a little slack so it does not flicker at the edge) */if(m._lift){const hh=Math.max(48,(window.KSPR&&KSPR.H)||54),top=iso(P.x,P.y)[1]-hh-17;if(top<hy)hy=top}}
-  const top=npBarTop(hy,5),show=m==target||m==hover,hb=m.hp<m.t.hp||show;
-  if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
-  if(show){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
+     (a small monster's head is lower than the hero's; its plate used to cover the cut and the flinch on a phone at 1x).
+     b460: the plate never travels across the hero: inside 1.5 tiles (out again past 1.75, so it does not flicker at the edge) it fades out where it was
+     and fades in above the hero's head, settling the last 4 px down into place, over .16 s. Inside reach and during attacks it stays put up there. */
+  /* b460: also when the plate itself would lie on the hero's figure (a small monster coming in from in front of the hero, seen from above,
+     has its head at the hero's legs or waist well before 1.5 tiles), so the plate is never drawn across the hero's body on the way in */
+  let up=false;if(!P.dead&&show){const dd=Math.hypot(m.x-P.x,m.y-P.y),[HX,HY]=iso(P.x,P.y),hh=Math.max(48,(window.KSPR&&KSPR.H)||54),e=m._lift?4:0,
+    onBody=Math.abs(X-HX)<31+e&&hy0-2>HY-hh-e&&hy0-24<HY+12+e;up=m._lift?dd<1.75||onBody:dd<1.5||onBody}m._lift=up;
+  m._la=Math.max(0,Math.min(1,(m._la||0)+(up?1:-1)*frameDt/.16));const la=m._la;
+  if(!hb&&!show)return;
+  let hy1=hy0;if(la>0){const hh=Math.max(48,(window.KSPR&&KSPR.H)||54),top=iso(P.x,P.y)[1]-hh-17;if(top<hy0)hy1=top-4*(1-la)*(1-la)}
+  const plate=(hy,al)=>{if(al<=.01)return;ctx.save();ctx.globalAlpha*=al;const top=npBarTop(hy,5);
+    if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
+    if(show){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
+    ctx.restore()};
+  if(hy1===hy0)plate(hy0,1);else{plate(hy0,1-la);plate(hy1,la)}
 }
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;

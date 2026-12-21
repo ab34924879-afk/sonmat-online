@@ -85,7 +85,7 @@ SPEC = {
 SPEC['dkgate'] = ('raw_dkgate.png', 1, 160)   # b492 지하던전 입구: grey stone arch over the stairwell, anchored at the middle of the dark opening
 ANCHOR2 = {'dkgate': (0.534, 0.677)}
 # B-050 4번 비행선 승강장 계류 철탑: 솔빛 two towers (a, b) and 서리 one snowy tower; plinth about one tile wide
-SPEC['amast'] = ('raw_amast.png', 3, [140, 140, 150])
+SPEC['amast'] = ('raw_amast.png', 3, [140, 140, 154])
 # anchor at the middle of the plinth's diamond footprint: the lowest pixel is its front corner, half a diamond (width/4) below the middle
 DIAMOND = {'amast'}
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)

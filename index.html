@@ -15452,11 +15452,12 @@ const H=new Uint32Array(1001);let n=0,sum=0,worst=0,c50=0,c100=0,tS=0,armed=0,la
 function reset(){H.fill(0);n=sum=worst=c50=c100=0;tS=0;armed=0}
 el.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();reset();el.textContent='측정 다시 시작 (5초 뒤부터 셈)'},true);
 const PRE=['login','srvOv','slotOv','start','polOv','acctOv'],inGame=()=>!PRE.some(id=>{const e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!='none'});
-/* b469 ?lag=20: auto-quality check on a fast phone. 10 s after the game screen opens, every frame is held for that many ms (5-40) for 40 s,
-   so the phone drops under 45 fps and the auto quality should lower the screen scale; after that the load stops and it should climb back */
-const LAG=Math.min(40,Math.max(0,+new URLSearchParams(location.search).get('lag')||0));let lagT0=0,lagMsg='';
+/* b469 ?lag=: auto-quality check on a fast phone. 10 s after the game screen opens, for 40 s frames are spaced at least 24 ms apart (or the ?lag value, up to 40)
+  , so the phone runs at about 40 fps (120 Hz screen) or 30 fps (60 Hz) and the auto quality should lower the screen scale; then the load stops and it should climb back.
+   b471: b469 added a fixed 15 ms on top of the frame, which still fit in two 120 Hz refreshes (60 fps), so nothing dropped; now each frame is held until at least 24 ms after the previous one */
+const LAG=Math.min(40,Math.max(0,+new URLSearchParams(location.search).get('lag')||0));let lagT0=0,lagMsg='',lagE=0;
 function lagTick(t){if(!LAG)return;if(!inGame()){lagT0=0;lagMsg='';return}if(!lagT0)lagT0=t;const e=(t-lagT0)/1000;
- if(e<10)lagMsg='부하 시험: '+Math.ceil(10-e)+'초 뒤 시작';else if(e<50){lagMsg='부하 시험 중 (화질 배율이 내려가야 정상) '+Math.ceil(50-e)+'초';const w=performance.now()+LAG;while(performance.now()<w);}
+ if(e<10)lagMsg='부하 시험: '+Math.ceil(10-e)+'초 뒤 시작';else if(e<50){lagMsg='부하 시험 중 (화질 배율이 내려가야 정상) '+Math.ceil(50-e)+'초';if(lagE){const w=lagE+Math.max(24,LAG);while(performance.now()<w);}lagE=performance.now();}
  else lagMsg=e<110?'부하 끝, 회복 확인 중 (배율이 다시 올라가야 정상)':'부하 시험 끝'}
 function f(t){lagTick(t);const d=t-last;last=t;if(!document.hidden&&d<1000){sec.push(d);if(inGame()){if(!armed){armed=t;}else if(t-armed>5000){if(!tS)tS=t;H[Math.min(1000,Math.round(d))]++;n++;sum+=d;if(d>worst)worst=d;if(d>=50)c50++;if(d>=100)c100++}}else armed=0}requestAnimationFrame(f)}requestAnimationFrame(f);
 function q(p){const k=n*p;let c=0;for(let i=0;i<=1000;i++){c+=H[i];if(c>=k)return i}return 1000}

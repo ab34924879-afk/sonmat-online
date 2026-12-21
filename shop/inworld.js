@@ -106,6 +106,9 @@ function steer(dx,dy){if(!E||!(dx||dy))return[dx,dy];const P=E.P();if(P.dead)ret
     const[da,db]=F.R?[dx,dy]:[dy,dx],L=Math.hypot(da,db);
     const outside=a>F.a1-.05&&a<F.a1+1.5&&da<0,inside=a>F.a1-1.3&&a<=F.a1-.05&&da>0&&inBox(bd,P.x,P.y);
     if(!(outside||inside)||Math.abs(da)<L*.3||Math.abs(off)<.03)continue;
+    /* b506: someone beside the doorway who is walking along the wall away from it (past the shop's corner) is left alone,
+       so going up past a shop front no longer slides the player sideways into its door */
+    if(Math.abs(off)>1.05&&Math.sign(db)==Math.sign(off)&&Math.abs(db)>L*.3)continue;
     /* slide toward the door's middle, at most the step's length, and never past it */
     const s=-Math.sign(off)*Math.min(Math.abs(off),L*.9),nb=Math.sign(db)==Math.sign(s)?db+s*.5:db*.15+s;
     return F.R?[da,nb]:[nb,da]}

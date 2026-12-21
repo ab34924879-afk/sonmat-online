@@ -13,7 +13,9 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'tomb': (1.1, 1.06, 1.08), 'tent': (1.2, 1.06, 1.08), 'totem': (1.2, 1.06, 1.08), 'cactus': (1.3, 1.06, 1.08),
          'palm': (1.3, 1.06, 1.08), 'dbld1': (0.92, 1.0, 1.06), 'dbld2': (0.92, 1.0, 1.06), 'dwell': (0.92, 1.0, 1.06),
          'vprop': (1.1, 1.06, 1.06), 'vprop2': (1.1, 1.06, 1.06), 'wruin': (1.05, 1.06, 1.06), 'wdark': (1.0, 1.06, 1.06),
-         'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05)}
+         'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
+         'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
+         'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -67,6 +69,13 @@ SPEC = {
     # 솔빛·여명·바람항 buildings: weapon, armour, jewel shops (door on the right wall) / potion, skill teacher, house (door on the left wall)
     'tbld1':  ('raw_tbld1.png', 3, [250, 256, 250]),
     'tbld2':  ('raw_tbld2.png', 3, [211, 230, 211]),
+    # orc hunting-ground gate (b487): three skull-topped log posts (the crossbeam rests ~72 px up) / two hanging-trophy crossbeams, painted side-on and
+    # sheared onto the gate line in game. Painted on green and keyed first: tools/key_green.py (beams: rows=2)
+    'gorc':   ('raw_gorc.png', 3, [100, 102, 104]),
+    'gorcb':  ('raw_gorcb.png', 2, 60),
+    # desert gate: sand-worn sandstone pillars (beam rests ~86 px up) / palm-timber beams with sun banners, bells and an antelope skull
+    'gdesert':  ('raw_gdesert.png', 3, 94),
+    'gdesertb': ('raw_gdesertb.png', 2, 44),
 }
 
 def main(raw, out, metap, only=None):

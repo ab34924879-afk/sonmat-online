@@ -10450,7 +10450,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
     im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';fig.classList.add('pt');fig.append(c)};
-    im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=354`});
+    im.onerror=()=>{try{run3D(k)}catch(e){}};/* entry2: portraits repainted to match the in-game heroes (portrait/img2); ?entry2=0 keeps the old ones */im.src=document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 /* b385 계정 관리: change the password, make a recovery code (server accounts only) */

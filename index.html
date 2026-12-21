@@ -9916,18 +9916,24 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{const q=mPr
   if(atkSeq>q.n)mobHold=null;else mOnce={m:q.m,n:atkSeq}},true);
 /* b453 mouse cursor by what is under it, in the same order the click handler checks: NPC, monster (a calm town guard cannot be attacked
    without Ctrl/Shift), then a floor item, then another adventurer. Display only; it is re-checked a few times a second so a monster that
-   walks under a still mouse changes it too. Touch never sets these classes. */
+   walks under a still mouse changes it too (checked each frame). Touch never sets these classes. */
 const CURK=['hov','atk','dis','itm'];let curM=null;
 /* the cursor pictures load when first used, so the first switch could show the old cursor for a moment: load them all up front on a 1px element off screen */
 {const cp=document.createElement('div');cp.id='curPre';cp.setAttribute('aria-hidden','true');cp.style.cssText='position:fixed;left:-8px;top:0;width:4px;height:1px;overflow:hidden;pointer-events:none';cp.innerHTML=CURK.map(c=>`<i class="${c}" style="display:block;width:1px;height:1px"></i>`).join('');document.body.appendChild(cp)}
-function curSet(k){if(cv._ck===k)return;cv._ck=k;for(const c of CURK)cv.classList.toggle(c,c===k)}
+/* Chromium only re-applies the cursor of a still mouse after a layout, so a class change alone could wait up to ~1.5s:
+   nudge the off-screen preload box (1px wider/narrower) so the new cursor shows within a frame or so. Runs only when the cursor kind changes. */
+function curSet(k){if(cv._ck===k)return;cv._ck=k;for(const c of CURK)cv.classList.toggle(c,c===k);const cp=document.getElementById('curPre');if(cp)cp.style.width=cp.style.width=='5px'?'4px':'5px'}
+/* cursor-only copy of mobAt's hit test that walks just the monsters drawn this frame (MVIS, a few dozen) instead of every monster
+   in the world (~7,900, ~0.4ms a call), so it is cheap enough to run each frame. Clicks and targeting still use mobAt, unchanged. */
+function curMob(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
 function dropAt(sx,sy){sx/=ZM;sy/=ZM;const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(Math.hypot(sx-X,sy-(Y-4))<18)return d}return null}
 function curUpd(){const q=curM;if(!q||!started||document.body.classList.contains('touch')){curSet(null);return}
-  if(npcAt(q.x,q.y)){curSet('hov');return}const m=mobAt(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
+  if(npcAt(q.x,q.y)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
   if(dropAt(q.x,q.y)){curSet('itm');return}curSet(NET.at(q.x,q.y)?'hov':null)}
 cv.addEventListener('pointermove',e=>{if(groundHold)holdPos={x:e.offsetX,y:e.offsetY};if(e.pointerType=='mouse'){hover=mobAt(e.offsetX,e.offsetY);curM={x:e.offsetX,y:e.offsetY,mod:e.ctrlKey||e.shiftKey};curUpd()}else{curM=null;curSet(null)}});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curSet(null)}});
-setInterval(()=>{if(curM)curUpd()},150);
+/* a monster can walk under a still mouse: re-check once a frame while a real mouse is over the game (nothing runs for touch or when the mouse is away) */
+{const cl=()=>{if(curM)curUpd();requestAnimationFrame(cl)};requestAnimationFrame(cl)}
 const bind=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 $('bTgt').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget()});
 let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;{if(drag&&drag.btn)return;const dn=!(target&&!target.dead)&&!window.__INT.on&&NPCS.find(n=>n.inside&&dist(P,n)<2.4&&(!n.inside.F||SHOPW.isIn(n.inside)));if(dn){openShop(dn);return}}doAttack();

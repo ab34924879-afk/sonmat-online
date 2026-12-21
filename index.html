@@ -1090,9 +1090,10 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=482"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=10"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
+<script src="fieldfx/jobfx.js?v=489"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -8089,6 +8090,11 @@ for(let r=1;r<=HUNT.length;r++){const want=HUNT[r-1]=='ruin'?7:5;for(let n=0;n<w
 for(const[i,j]of OPS)openAt(i,j);
 /* the ruin field's wall is a broken line of old stones: long stretches have fallen, so you can walk through in many places */
 for(let q=0;q<N*N;q++)if(WB[q]&&O[q]!=24&&O[q]!=25){if(HUNT[WB[q]-1]=='ruin'&&noise((q%N)/2.6,((q/N)|0)/2.6,977)<.45){WB[q]=0;O[q]=0;continue}O[q]=26;wallTh[q]=HUNT[WB[q]-1]}
+/* b490 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
+   (between the gate and each end), so the stakes just stop on both sides like a gap the orcs pushed through. Nothing else moves. */
+const GAPE={};{const wi=(65+WS)*WSC;for(const tj of[85,114].map(v=>Math.round(v*WSC))){for(let j=tj;j<=tj+1;j++)for(let i=wi-2;i<=wi+2;i++){const q=id(i,j);if(O[q]==26&&wallTh[q]=='orc'){O[q]=0;WB[q]=0}}
+  /* b490: the wall piece on each side of the gap is drawn as a broken end (art/field/gapend*.webp): +1 = the gap lies at larger j */
+  for(let i=wi-2;i<=wi+2;i++){if(O[id(i,tj-1)]==26)GAPE[id(i,tj-1)]=1;if(O[id(i,tj+2)]==26)GAPE[id(i,tj+2)]=-1}}}
 for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j),o=O[q];if(![1,2,3,5,13,15,20,21,22,23].includes(o))continue;
   if(o==3&&(Math.hypot(i-RU.x,j-RU.y)<RUR+.5||Math.hypot(i-GB.x,j-GB.y)<7||Math.hypot(i-DT.x,j-DT.y)<7||Math.hypot(i-DK.x,j-DK.y)<5))continue;
   if(hash(i*7+3,j*3+11)<(o==13||o==5?.3:.4))O[q]=0}
@@ -9372,10 +9378,10 @@ const LVFX=(()=>{
     if(la<.25){const u=la/.25;img(s.glow,-34*(.6+u*.6),-40-34*(.6+u*.6),68*(.6+u*.6),68*(.6+u*.6),(1-u)*.8)}
     {const tt=la-.22;if(tt>0&&tt<.8){const u=tt/.8,z=(9+7*Math.sin(Math.min(1,u*2)*1.57))*(1-u*.5),a=Math.sin(Math.min(1,u*1.4)*Math.PI)*.95;ctx.save();ctx.translate(0,-92-u*12);ctx.rotate(u*.8);img(s.glow,-z*1.6,-z*1.6,z*3.2,z*3.2,a*.6);img(s.star,-z,-z,z*2,z*2,a);ctx.restore()}}
     ctx.restore()}
-  return{back,front}})();
+  return{back,front:at=>{front(at);/* b489 전직 연출 앞쪽 절반 */window.JOBFX&&JOBFX.front(ctx,LQ,MOBILE)}}})();
 function lvBurst(x,y){if(x==null)return;for(let k=0;k<(LQ>=2?4:8);k++){const a=R()*6.283,r=.15+R()*.3;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:0,vy:0,z:20+R()*40,vz:30+R()*30,fl:1,t:0,life:.9+R()*.5,col:k%2?'#ffe9a8':'#fffbe8'})}}
 function lvFx(){P.lvAt=time;lvBurst(P.x,P.y);float(P.x,P.y,'레벨업','#ffe27a','sm')}
-function lvPillar(at){LVFX.back(at)}
+function lvPillar(at){LVFX.back(at);/* b489 10레벨 전직 연출, 뒤쪽 절반 (fieldfx/jobfx.js) */window.JOBFX&&JOBFX.back(ctx,LQ,MOBILE)}
 function ring(x,y,r,col,n=18){for(let k=0;k<n;k++){const a=k/n*6.283;parts.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,vx:Math.cos(a)*r*2.2,vy:Math.sin(a)*r*2.2,z:2,vz:20,t:0,life:.5,col})}}
 function mobSkill(m,dp,dt){
   if(m.t.boss&&!m.enr&&m.hp<m.t.hp*.4){m.enr=true;float(m.x,m.y,'분노!','#ff5040',true);shake=Math.max(shake||0,.3);ring(m.x,m.y,2,'#ff6040',24)}
@@ -9703,7 +9709,13 @@ const SND=(()=>{
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
     equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
     dead:()=>{[220,262,330].forEach(f=>tone(f,1.4,{type:'triangle',v:.1,to:f*.94,a:.05,wet:.6}))},
-    cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))}};
+    cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))},
+    /* b489 class change (our own synthesis): circle opening, the change, then one closing chord per class (the three closings measured to the same loudness, about -21 dB RMS at their loudest) */
+    jobA:()=>{const t=now();tone(196,1.5,{type:'triangle',to:392,v:.1,a:.5,wet:.6,lp:1400});noise(1.3,{ft:'bandpass',f:500,to:2600,q:2,v:.06,a:.6,wet:.4});[784,988,1175].forEach((f,k)=>tone(f,.5,{v:.05,t:t+.25+k*.22,wet:.7}))},
+    jobB:()=>{const t=now();noise(.45,{ft:'bandpass',f:1200,to:5200,q:1.4,v:.13,a:.06,wet:.5});[1046,1318,1568,2093].forEach((f,k)=>tone(f,.7,{v:.07,t:t+k*.04,wet:.7}))},
+    jobK:()=>{const t=now();tone(82,.5,{to:46,v:.272});noise(.3,{ft:'lowpass',f:600,v:.176});[262,330,392,523,659].forEach((f,k)=>tone(f,1.6,{type:k<2?'sawtooth':'triangle',v:k<2?.04:.088,a:.02,t:t+.02,wet:.6,lp:k<2?1500:0}));tone(1046,1.1,{v:.064,t:t+.12,wet:.8})},
+    jobE:()=>{const t=now();noise(1,{ft:'bandpass',f:700,to:3400,q:1.2,v:.384,a:.15,wet:.5});[587,740,880,1175,1480].forEach((f,k)=>tone(f,.9,{v:.192,t:t+k*.07,wet:.7,vib:3}))},
+    jobM:()=>{const t=now();tone(98,.9,{type:'triangle',to:55,v:.315});noise(.5,{ft:'bandpass',f:2200,to:400,q:1.5,v:.147,wet:.5});[220,277,330,415].forEach(f=>tone(f,1.6,{type:'triangle',v:.084,a:.03,wet:.7}));[1661,1976,2489,2960].forEach((f,k)=>tone(f,.6,{v:.042,t:t+.08+k*.09,wet:.9}))}};
   /* ---------- recorded sound (CC0 files in audio/, sources in audio/CREDITS.md) ----------
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
@@ -12504,9 +12516,12 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   const gl=x.createRadialGradient(55,66,4,55,70,70);gl.addColorStop(0,{knight:'rgba(230,90,80,.35)',elf:'rgba(120,220,140,.32)',mage:'rgba(170,120,255,.35)'}[c]);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,110,140);
   let done=false;if(ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
-function pickCls(c){P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+/* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
+function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}INV.bag=INV.bag.slice(0,BAG_MAX)}
-  P.hp=maxHp();P.mp=maxMp();closeUI();setName();SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true);
+  P.hp=maxHp();P.mp=maxMp();closeUI();setName();
+  /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
+  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
   log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
@@ -14177,7 +14192,23 @@ function drawWaterFx(){ // animated sparkles on visible water and foam lapping a
 const lights=[];
 /* hunting-ground gates and their walls, one look per ground */
 const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
+/* b490 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
+   still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
+   and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
+let GAPDX=0,GAPDY=0;const GATEART=!/[?&]gateart=0\b/.test(location.search),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
+function gateArt(cat){return GATEART&&window.FIELDART&&FIELDART.n(cat)?FIELDART.cells[cat]:null}
+function gateHang(p,y0){if(p.hg)return p.hg;const c=p.c,S=c.width/p.w,Y0=Math.round(y0*S),g=c.getContext('2d'),d=g.getImageData(0,Y0,c.width,c.height-Y0).data,W=c.width,H=c.height-Y0,col=new Uint8Array(W);
+  for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(d[(y*W+x)*4+3]>16){col[x]=1;break}
+  const segs=[];for(let x=0;x<W;){if(!col[x]){x++;continue}let e=x;while(e<W&&col[e])e++;segs.push([x,e]);x=e}
+  return p.hg=segs.map(([a,b])=>({x:a/S,w:(b-a)/S,sx:a,sw:b-a}))}
+function gateBeamArt(gt,A,B){const L=gateArt('g'+gt.th+'b');if(!L)return false;const p=L[(hash(gt.i+3,gt.j+5)*L.length)|0],[lc,lb]=GBLOG['g'+gt.th+'b'];
+  let P0=A,P1=B;if(P1[0]<P0[0]){P0=B;P1=A}const ov=.1,span=p.w*(1-2*ov),dx=P1[0]-P0[0],dy=P1[1]-P0[1],ax=dx/span,ay=dy/span,k=Math.max(Math.abs(ax),.55),S=p.c.width/p.w,
+    ox=P0[0]-ov*p.w*ax,oy=P0[1]+2-ov*p.w*ay-lc*k;
+  /* hanging trophies first (behind nothing), each kept upright, then the log over their ropes */
+  for(const h of gateHang(p,lb)){const cx=h.x+h.w/2;ctx.drawImage(p.c,h.sx,lb*S,h.sw,p.c.height-lb*S,ox+h.x*ax+(cx-h.x)*(ax-k),oy+cx*ay+lb*k,h.w*k,(p.h-lb)*k)}
+  ctx.save();ctx.transform(ax,ay,0,k,ox,oy);ctx.drawImage(p.c,0,0,p.c.width,lb*S,0,0,p.w,lb);ctx.restore();return true}
 function gatePost(th,X,Y,i,j){const h=GPH[th],sd=hash(i,j);ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;shadow(X+3,Y+1,th=='giant'?20:13,th=='giant'?7:5);
+  {const GA=gateArt('g'+th);if(GA){const p=GA[(sd*GA.length)|0];/* b490: a tighter, darker contact shadow under the sand-drift foot of the desert pillars */if(th=='desert')shadow(X+1,Y-1,11,4);ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);return}}
   if(th=='orc'){/* lashed log totem: bark, rope bands, horned skull, red rag */
     ctx.fillStyle=lin(ctx,X-7,0,X+7,0,['#8a6440','#5e4026','#2e1e10']);ctx.beginPath();ctx.moveTo(X-7,Y);ctx.lineTo(X-6,Y-h);ctx.lineTo(X,Y-h-6);ctx.lineTo(X+6,Y-h);ctx.lineTo(X+7,Y);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.strokeStyle='rgba(30,18,8,.55)';ctx.lineWidth=.8;for(let k=0;k<7;k++){const x=X-4+k*1.4;ctx.beginPath();ctx.moveTo(x,Y-3-k*3);ctx.lineTo(x+(k%2?1:-1),Y-h+8+k*2);ctx.stroke()}
@@ -14213,7 +14244,7 @@ function gatePost(th,X,Y,i,j){const h=GPH[th],sd=hash(i,j);ctx.lineJoin='round';
     ctx.strokeStyle='rgba(20,20,16,.45)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X+4,Y-h+4);ctx.lineTo(X+1,Y-h*.6);ctx.lineTo(X+5,Y-h*.35);ctx.stroke();
     ctx.fillStyle='rgba(90,130,60,.55)';ctx.beginPath();ctx.ellipse(X-7,Y-h*.75,4,7,0,0,6.283);ctx.fill();
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(110,230,255,${gl})`;ctx.lineWidth=1.6;const ry=Y-h*.5;ctx.beginPath();ctx.moveTo(X-4,ry-8);ctx.lineTo(X,ry-2);ctx.lineTo(X+4,ry-8);ctx.moveTo(X,ry-2);ctx.lineTo(X,ry+8);ctx.moveTo(X-4,ry+4);ctx.lineTo(X+4,ry+4);ctx.stroke();ctx.fillStyle=rad(ctx,X,ry,0,18,[`rgba(110,230,255,${.25*gl})`,'rgba(110,230,255,0)']);ctx.fillRect(X-18,ry-18,36,36);ctx.restore()}}
-function gateBeam(gt){const[ax,ay]=iso(gt.a[0],gt.a[1]),[bx,by]=iso(gt.b[0],gt.b[1]),h=GPH[gt.th],A=[ax,ay+HH-h],B=[bx,by+HH-h],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,th=gt.th;ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;
+function gateBeam(gt){const[ax,ay]=iso(gt.a[0],gt.a[1]),[bx,by]=iso(gt.b[0],gt.b[1]),h=GPH[gt.th],A=[ax,ay+HH-h],B=[bx,by+HH-h],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,th=gt.th;if(gateBeamArt(gt,A,B))return;ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;
   const band=(t,c,lift=0,sag=0)=>{ctx.beginPath();ctx.moveTo(A[0],A[1]-lift);ctx.quadraticCurveTo(mx,my-lift+sag,B[0],B[1]-lift);ctx.lineTo(B[0],B[1]-lift-t);ctx.quadraticCurveTo(mx,my-lift-t+sag,A[0],A[1]-lift-t);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.stroke()};
   if(th=='orc'){band(7,lin(ctx,0,my-8,0,my,['#8a6440','#3a2614']),2,4);const sy=my+6;ctx.strokeStyle='#5a3a1e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mx,my-1);ctx.lineTo(mx,sy-4);ctx.stroke();
     ctx.fillStyle=rad(ctx,mx-1,sy-2,0,8,['#fff8e8','#d8ccb0','#8a7e64']);ctx.beginPath();ctx.ellipse(mx,sy,6,5.4,0,0,6.283);ctx.fill();ctx.strokeStyle='#17110c';ctx.stroke();circ(mx-2.2,sy,1.4,'#1a0e08');circ(mx+2.2,sy,1.4,'#1a0e08');
@@ -14239,6 +14270,9 @@ function wallPiece(th,X,Y,i,j){const sd=hash(i+5,j+3);ctx.lineJoin='round';ctx.s
   const dir=nb.length?nb[0]:[1,0],ex=(dir[0]-dir[1])*HW*.5,ey=(dir[0]+dir[1])*HH*.5;
   /* b405: painted wall sections (art/field/w<theme>.webp), drawn for the upper-left/lower-right run and mirrored for the other diagonal */
   const WA=window.FIELDART&&FIELDART.n('w'+th)?FIELDART.cells['w'+th]:null;
+  if(GAPE[id(i,j)]&&GATEART&&window.FIELDART){const sd2=GAPE[id(i,j)],L=FIELDART.n(sd2>0?'gapend':'gapend2')?FIELDART.cells[sd2>0?'gapend':'gapend2']:null;
+    if(L){const p=L[(hash(i+9,j+4)*L.length)|0];let c=p.c,fx=p.fx;if(sd2>0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm;fx=p.w-p.fx}
+      ctx.drawImage(c,X-fx+GAPDX*sd2*-1,Y+5-p.fy+GAPDY,p.w,p.h);return}}
   if(WA){const p=WA[(sd*WA.length)|0];let c=p.c;if(dir[0]==0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm}
     ctx.drawImage(c,X-p.w/2,Y+5-p.fy,p.w,p.h);return}
   if(th=='orc'){/* sharpened log palisade: bark-shaded stakes with pale cut tips, two rope lashings, packed earth at the foot; no outline */

@@ -14924,7 +14924,11 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
 function drawLabel(m){if(m.t.guard)return;
-  if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),show=m==target||m==hover,hb=m.hp<m.t.hp||show;
+  if(m.dead)return;const[X,Y]=iso(m.x,m.y);let hy=Y-mobHeadH(m);
+  /* b458: a monster in melee reach keeps its name and bar above the hero's head too, so they never sit on the two bodies at the moment of the hit
+     (a small monster's head is lower than the hero's; its plate used to cover the cut and the flinch on a phone at 1x). Eases in over the last 0.4 tile. */
+  if(!P.dead){const dd=Math.hypot(m.x-P.x,m.y-P.y),k=Math.max(0,Math.min(1,(1.5-dd)/.4));if(k>0){const hh=Math.max(48,(window.KSPR&&KSPR.H)||54),top=iso(P.x,P.y)[1]-hh-17;if(top<hy)hy+=(top-hy)*k}}
+  const top=npBarTop(hy,5),show=m==target||m==hover,hb=m.hp<m.t.hp||show;
   if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
   if(show){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
 }

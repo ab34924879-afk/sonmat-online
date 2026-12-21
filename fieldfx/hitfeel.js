@@ -97,9 +97,9 @@ H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.s
       if(u<.7){ctx.strokeStyle=`rgba(40,30,22,${.6*(1-u/.7)})`;ctx.lineWidth=1.6;ctx.beginPath();const n=f.big?7:5;for(let k=0;k<n;k++){const a=f.seed+k*6.283/n,l=f.r*(.35+.3*((k*37)%10)/10)*Math.min(1,e*1.6);jag(ctx,f.x+Math.cos(a)*6,f.y+Math.sin(a)*2.4,f.x+Math.cos(a)*l,f.y+Math.sin(a)*l*.4,3,3,f.seed+k)}ctx.stroke()}continue}
     const L=f.L,s=f.sc,a=1-u;ctx.globalCompositeOperation='lighter';
     /* soft halo: small and quick so the body stays readable */
-    {const R=(f.boss?20:13)*s*(L.burst?1.4:1)*(.6+.5*u),al=(L.burst?.55:.32)*a*a;if(al>.02&&lq<2||L.burst){ctx.globalAlpha=al;ctx.drawImage(tint(GLOW,L.glow),f.x-R,f.y-R,R*2,R*2)}}
+    {const R=(f.boss?18:11)*s*(L.burst?1.4:1)*(.6+.5*u),al=(L.burst?.55:.22)*a*a;/* b459: dimmer halo */if(al>.02&&lq<2||L.burst){ctx.globalAlpha=al;ctx.drawImage(tint(GLOW,L.glow),f.x-R,f.y-R,R*2,R*2)}}
     /* the hot point: a crisp four-point flare, biggest in the first 50 ms */
-    {const R=(f.crit?16:11)*s*(u<.25?.7+1.2*u:1-.9*(u-.25)),al=u<.45?1:Math.max(0,1-(u-.45)/.3);ctx.globalAlpha=al;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.dy,f.dx)+.3);ctx.drawImage(tint(STAR,L.glow),-R,-R,R*2,R*2);ctx.restore()}
+    {const R=(f.crit?12:8)*s*(u<.25?.7+1.2*u:1-.9*(u-.25)),al=(u<.35?1:Math.max(0,1-(u-.35)/.25))*.85;/* b459: smaller and gone sooner, so the blade and the flinch read through it */ctx.globalAlpha=al;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.dy,f.dx)+.3);ctx.drawImage(tint(STAR,L.glow),-R,-R,R*2,R*2);ctx.restore()}
     /* the cut: a thin bright line across the blow that races through in 50 ms and then thins away (X on a critical) */
     if(L.cut){const cuts=f.crit?2:1;for(let c=0;c<cuts;c++){const tilt=[.55,-.15,1.15,.35][f.cs&3]+(c?1.35:0),nx=-f.dy*Math.cos(tilt)-f.dx*Math.sin(tilt),ny=f.dx*Math.cos(tilt)-f.dy*Math.sin(tilt),Lc=cl(16,62,f.h*.5)*(f.crit?1.2:1)*(f.boss?1.2:1),
         d=c?.03:0,v=Math.max(0,f.t-d),hd=Math.min(1,v/.05),tl=Math.max(0,(v-.04)/.08),x0=f.x-nx*Lc/2,y0=f.y-ny*Lc/2,bx=f.dx*Lc*.12,by=f.dy*Lc*.12;if(v<=0||tl>=1)continue;
@@ -162,7 +162,7 @@ H.trailTips=function(ctx,tips,sh,k,u,two,cs,dag){const T=tips.map((p,i)=>p?i:-1)
   ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(O[0][0],O[0][1]);for(const q of O)ctx.lineTo(q[0],q[1]);for(let i=M;i>=0;i--)ctx.lineTo(I[i][0],I[i][1]);ctx.closePath();ctx.fill();
   /* b455: a one-pixel dark line just outside the bright edge, so the arc keeps its shape on sand, snow or a pale monster */
   {const e0=Math.floor(M*.4);ctx.strokeStyle=`rgba(20,14,10,${.38*fade})`;ctx.lineWidth=1.2;ctx.beginPath();for(let i=e0;i<=M;i++){const dx=O[i][0]-I[i][0],dy=O[i][1]-I[i][1],l=Math.hypot(dx,dy)||1,x=O[i][0]+dx/l*1.6,y=O[i][1]+dy/l*1.6;i==e0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
-  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,255,255,${.85*fade})`;ctx.lineWidth=1.5;ctx.beginPath();for(let i=Math.floor(M*.4);i<=M;i++)i==Math.floor(M*.4)?ctx.moveTo(O[i][0],O[i][1]):ctx.lineTo(O[i][0],O[i][1]);ctx.stroke();
+  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,255,255,${.85*fade})`;ctx.lineWidth=1.5;ctx.beginPath();/* b459: the bright edge ends one step behind the tip, so it never sits on the drawn blade */{const e1=Math.max(Math.floor(M*.4)+1,M-1);for(let i=Math.floor(M*.4);i<=e1;i++)i==Math.floor(M*.4)?ctx.moveTo(O[i][0],O[i][1]):ctx.lineTo(O[i][0],O[i][1])}ctx.stroke();
   ctx.strokeStyle=`rgba(${col},${.3*fade})`;ctx.lineWidth=4;ctx.stroke();ctx.restore()};
 H.stats=()=>({fx:FX.length,sp:SP.length});
 window.HITFEEL=H;

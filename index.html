@@ -5,12 +5,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
-<meta name="description" content="돈보다 노력, 자동보다 손맛. 브라우저에서 바로 하는 쿼터뷰 2D 판타지 MMORPG, 손맛 온라인."><meta property="og:title" content="손맛 온라인"><meta property="og:description" content="돈보다 노력, 자동보다 손맛. PC·모바일 브라우저에서 바로 하는 쿼터뷰 2D 판타지 MMORPG."><meta property="og:image" content="icons/icon-512.png">
+<meta name="description" content="돈보다 노력, 자동보다 손맛. 브라우저에서 바로 하는 쿼터뷰 2D 판타지 MMORPG, 손맛 온라인."><meta property="og:title" content="손맛 온라인"><meta property="og:description" content="돈보다 노력, 자동보다 손맛. PC·모바일 브라우저에서 바로 하는 쿼터뷰 2D 판타지 MMORPG."><meta property="og:image" content="icons/brand-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2c3a">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=364"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="손맛 온라인"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="icons/favicon.ico?v=364" sizes="any">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=364">
+<link rel="apple-touch-icon" href="icons/brand-apple-touch.png?v=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="손맛 온라인"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/brand-favicon-s.ico?v=1" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="icons/brand-32.png?v=1"><link rel="icon" type="image/png" sizes="48x48" href="icons/brand-48.png?v=1">
+<link rel="icon" type="image/png" href="icons/brand-192.png?v=1">
 <style>#instRow[hidden]{display:none}#instBtn{font-size:14px;padding:7px 16px;border-color:#d6a040;color:#f0d79a}/* b342: 2D portraits on the select screen breathe gently (compositor-only transform, no redraw) */
 .csSlot .fig.pt{animation:ptBreath 4.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes ptBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
@@ -69,7 +69,7 @@
 .rcBox{margin-top:10px}
 .rcBox .rcNote{color:inherit;opacity:.75}.rcBox .rcLead{color:inherit}
 </style>
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=364">
+<link rel="apple-touch-icon" href="icons/brand-apple-touch.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A playable browser prototype of an original 2.5D isometric (quarter-view) fantasy MMORPG. Pick a male or female squire knight and move smoothly in eight directions through a fenced beginner village with a smithy and a general store, then out into fields, forest and ruins to fight moss slimes, spiked boars and hooded wardens by hand. An inventory bag and a paper-doll equipment window hold ten gear slots: weapon, shield, helmet, armour, shirt, pants, gloves, boots and two rings, with one-handed and two-handed swords (a two-handed sword frees the shield slot). Players name their character, grow base attack with level, roll weapon damage ranges, raise weapons with enhancement scrolls, and at level 10 change class to knight, elf archer or mage, with slower mid-range bow shots and short-range spells. Beyond the starter fields lie an orc steppe with tents and totems (orcs, orc warriors, dwarves) and a cursed dark hunting ground with graves and dead trees (zombies, flaming skulls, skeletons, wraiths, dark warriors). Teleport and town-return scrolls, potions, a minimap and a hotbar, with original synthesised sound effects and village and field music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -862,6 +862,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
+<script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=2"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
 <script src="guard/guards.js?v=410"></script>
@@ -875,6 +876,32 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="tutorial/tutorial.js?v=387"></script>
 </head>
 <body>
+<div id="ldOv" hidden aria-live="polite"><div class="ldArt"></div><div class="ldShade"></div><div class="ldTop"><img alt="" width="40" height="40"><div><b>손맛 온라인</b><small>SONMAT ONLINE</small></div></div><div class="ldBox"><h2 class="ldZone"></h2><p class="ldDesc"></p><p class="ldTip"><em>도움말</em><span></span></p><div class="ldBar"><i></i></div><div class="ldSt"><span>세계를 불러오는 중</span><span class="ldPct">0%</span></div></div></div>
+<script>/* entry2 loading screen: shown only on the way into the game (an account and a character slot are already chosen), from the first
+   bytes of the page until the hero's drawn set, the ground textures and the first frames are ready (the game calls LDSCR.done()).
+   The picture is a real screenshot of the region the character stands in; one ~50-200 KB file, fetched beside the page, never waited for. */
+(function(){var H=document.documentElement;if(!H.classList.contains('e2'))return;var S=sessionStorage;if(!S.getItem('af-acct')||S.getItem('af-slot')==null)return;
+  var ov=document.getElementById('ldOv');if(!ov)return;
+  var Z={solbit:['솔빛 마을','모든 모험가가 첫걸음을 떼는 초보자 마을'],dawn:['여명의 마을','새벽빛이 가장 먼저 닿는 본토의 관문'],harbor:['바람항','화염의 섬으로 가는 배가 뜨는 나루 마을'],
+    desert:['붉은모래 마을','모래바람과 잊힌 신전이 기다리는 사막의 쉼터'],frost:['서리성 마을','서리 여왕이 다스리는 얼어붙은 왕국'],ember:['잿불 마을','불타는 분화구 아래, 잿날개가 둥지를 튼 섬']};
+  /* the zone name the game shows (zoneOf) -> one of the six pictures */
+  var z=S.getItem('af-ldz')||'',k=/서리|빙결|얼어붙은/.test(z)?'frost':/잿불|화염|분화구|잿빛|잿날개/.test(z)?'ember':/붉은모래|사막|오아시스|신전|거인|골렘|용광로/.test(z)?'desert':
+    /바람항|오크 벌판|오크 야영지|거친 땅|먼 땅/.test(z)?'harbor':/여명|늑대|거미 숲$|감시탑|달빛|은빛|용기의|지하던전 입구/.test(z)&&!/솔빛/.test(z)?'dawn':'solbit';
+  var t=Z[k],touch=matchMedia('(pointer:coarse)').matches;
+  ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
+  var TIPS=['자동사냥은 없어요. 한 번의 클릭과 한 걸음의 거리가 그대로 실력이 됩니다.','밤이 오면 언데드 몬스터가 더 강해져요. 해가 뜨면 다시 약해집니다.',
+    '+3까지는 강화가 반드시 성공해요. +4부터는 실패하면 장비가 사라지니 안전 주문서를 챙기세요.','레벨 10과 30에 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
+    '쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 3개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
+  TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 클릭한 채 아래로 끌었다 놓으면, 다른 곳을 누를 때까지 계속 공격해요.');
+  ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+  var art=ov.querySelector('.ldArt'),im=new Image(),big=!touch&&Math.max(screen.width,screen.height)>1400;
+  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};im.src='portrait/ld/'+k+(big?'':'-m')+'.webp?v=3';
+  ov.hidden=false;var bar=ov.querySelector('.ldBar i'),pct=ov.querySelector('.ldPct'),t0=Date.now(),end=false,p=0;
+  /* the bar climbs on its own toward 90% (the page is one large file, so its real progress is not known), then fills when the game is ready */
+  function tick(){if(end)return;var s=(Date.now()-t0)/1000;p=Math.max(p,90*(1-Math.exp(-s/2.4)));bar.style.width=p.toFixed(1)+'%';pct.textContent=Math.floor(p)+'%';setTimeout(tick,120)}tick();
+  window.LDSCR={done:function(){if(end)return;end=true;bar.style.width='100%';pct.textContent='100%';setTimeout(function(){ov.classList.add('out');setTimeout(function(){ov.hidden=true},300)},120)}};
+  /* never stay up for good: lift after 25 s whatever happens */
+  setTimeout(function(){window.LDSCR.done()},25000)})()</script>
 <div id="game">
 <canvas id="cv"></canvas>
 
@@ -8062,7 +8089,7 @@ for(let r=1;r<=HUNT.length;r++){const want=HUNT[r-1]=='ruin'?7:5;for(let n=0;n<w
 for(const[i,j]of OPS)openAt(i,j);
 /* the ruin field's wall is a broken line of old stones: long stretches have fallen, so you can walk through in many places */
 for(let q=0;q<N*N;q++)if(WB[q]&&O[q]!=24&&O[q]!=25){if(HUNT[WB[q]-1]=='ruin'&&noise((q%N)/2.6,((q/N)|0)/2.6,977)<.45){WB[q]=0;O[q]=0;continue}O[q]=26;wallTh[q]=HUNT[WB[q]-1]}
-/* b487 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
+/* b489 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
    (between the gate and each end), so the stakes just stop on both sides like a gap the orcs pushed through. Nothing else moves. */
 {const wi=(65+WS)*WSC;for(const tj of[85,114].map(v=>Math.round(v*WSC)))for(let j=tj;j<=tj+1;j++)for(let i=wi-2;i<=wi+2;i++){const q=id(i,j);if(O[q]==26&&wallTh[q]=='orc'){O[q]=0;WB[q]=0}}}
 for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j),o=O[q];if(![1,2,3,5,13,15,20,21,22,23].includes(o))continue;
@@ -9816,13 +9843,17 @@ setTimeout(()=>{try{SND.init()}catch(e){}},0);
 sndUI();
 /* save code: move a character between browsers (each browser keeps its own save) */
 const enc=o=>'AF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^AF1:/,'')))));
-function codeOpen(mode){const ov=$('codeOv');if(started){showUI('codeOv')}else{ov.hidden=false}ov.dataset.mode=mode;const tx=$('codeTx');$('codeGo').hidden=mode!='load';
+/* b487 (B-034): with the server on, a save code can no longer be loaded. The code is plain text, so a hand-edited code could carry any level, gold or gear;
+   characters move between devices through the server save instead. Copying a code still works (a personal backup). */
+const CODELOCK=!!(FB.apiKey&&FB.projectId);if(CODELOCK)for(const id of['codeLoad','codeLoadS']){const b=$(id);if(b){b.hidden=true;b.style.display='none'}}
+const codeLockMsg=()=>toast('저장 코드 불러오기는 막혀 있어요. 같은 아이디로 로그인하면 서버 저장으로 캐릭터가 그대로 옮겨져요');
+function codeOpen(mode){if(mode=='load'&&CODELOCK){codeLockMsg();return}const ov=$('codeOv');if(started){showUI('codeOv')}else{ov.hidden=false}ov.dataset.mode=mode;const tx=$('codeTx');$('codeGo').hidden=mode!='load';
   if(mode=='copy'){if(started)save();const sv=SLOT==null?null:readBox().slots[SLOT];if(!sv){toast('아직 저장된 캐릭터가 없어요');codeClose();return}const c=enc(sv);tx.value=c;tx.readOnly=true;$('codeT').textContent='저장 코드 복사';
     $('codeSay').textContent='이 코드를 다른 브라우저의 "저장 코드 불러오기"에 붙여 넣으면 캐릭터가 그대로 옮겨져요.';setTimeout(()=>{tx.focus();tx.select()},50);
     (navigator.clipboard?.writeText(c)||Promise.reject()).then(()=>toast('저장 코드를 복사했어요')).catch(()=>toast('코드를 길게 눌러 복사해 주세요'))}
   else{tx.value='';tx.readOnly=false;$('codeT').textContent='저장 코드 불러오기';$('codeSay').textContent='복사한 저장 코드를 붙여 넣으세요. 이 브라우저의 지금 캐릭터는 덮어써져요.';setTimeout(()=>tx.focus(),50)}}
 function codeClose(){if(uiOpen=='codeOv')closeUI();else $('codeOv').hidden=true}
-$('codeGo').onclick=()=>{try{const o=dec($('codeTx').value);if(!o||!o.lv||!o.inv||SLOT==null)throw 0;const bx=readBox();bx.slots[SLOT]=o;writeBox(bx);if(ACCT)CLOUD.mark();toast('불러왔어요. 다시 시작합니다');setTimeout(()=>hardReload(),600)}catch(e){toast('올바른 저장 코드가 아니에요')}};
+$('codeGo').onclick=()=>{if(CODELOCK){codeLockMsg();codeClose();return}try{const o=dec($('codeTx').value);if(!o||!o.lv||!o.inv||SLOT==null)throw 0;const bx=readBox();bx.slots[SLOT]=o;writeBox(bx);if(ACCT)CLOUD.mark();toast('불러왔어요. 다시 시작합니다');setTimeout(()=>hardReload(),600)}catch(e){toast('올바른 저장 코드가 아니에요')}};
 $('codeX').onclick=codeClose;$('codeOv').addEventListener('pointerdown',e=>{if(e.target.id=='codeOv')codeClose()});
 for(const[id,m]of[['codeCopy','copy'],['codeLoad','load'],['codeCopyS','copy'],['codeLoadS','load']])$(id).onclick=e=>{e.stopPropagation();codeOpen(m)};
 /* fullscreen: button, plus an automatic try on the first touch after turning the phone sideways (browsers need a tap to allow it) */
@@ -10069,7 +10100,7 @@ $('escPol').onclick=()=>POLICY.open('rules');
     try{try{await CLOUD.auth('signInWithPassword',id,pw)}
       catch(er){/* an account made on this device before the server existed: move it up now */
         if(!(er instanceof TypeError)&&okLocal&&/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND/.test(er.message)){
-          try{await CLOUD.auth('signUp',id,pw)}catch(e2){if(/EMAIL_EXISTS/.test(e2.message)){msg('이 아이디는 서버에 이미 다른 비밀번호로 있어요. 새 아이디로 가입한 뒤 저장 코드로 캐릭터를 옮겨 주세요');return}throw e2}}
+          try{await CLOUD.auth('signUp',id,pw)}catch(e2){if(/EMAIL_EXISTS/.test(e2.message)){msg('이 아이디는 서버에 이미 다른 비밀번호로 있어요. 다른 아이디로 가입해 주세요. 이 기기의 예전 캐릭터를 옮겨야 하면 운영자에게 문의해 주세요');return}throw e2}}
         else throw er}
       await cloudEnter(id,pw,false)}
     catch(er){if(er instanceof TypeError){if(okLocal){msg('서버에 연결할 수 없어 이 기기 저장으로 접속해요',true);CLOUD.out();sessionStorage.setItem('af-offline','1');setTimeout(()=>enter(id),900)}else msg('서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요')}
@@ -10327,7 +10358,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
   const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src='portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
-  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));hardReload()};
+  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}hardReload()};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
     if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해서 레벨 10에 여명기사·숲그림자·별술사로 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
@@ -10425,8 +10456,8 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
 };
   /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
-    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';fig.classList.add('pt');fig.append(c)};
-    im.onerror=()=>{try{run3D(k)}catch(e){}};im.src=`portrait/img/${key}.webp?v=354`});
+    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
+    im.onerror=()=>{try{run3D(k)}catch(e){}};/* entry2: portraits repainted to match the in-game heroes (portrait/img2); ?entry2=0 keeps the old ones */im.src=document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 /* b385 계정 관리: change the password, make a recovery code (server accounts only) */
@@ -14149,7 +14180,7 @@ function drawWaterFx(){ // animated sparkles on visible water and foam lapping a
 const lights=[];
 /* hunting-ground gates and their walls, one look per ground */
 const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
-/* b487 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
+/* b489 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
    still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
    and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
 const GATEART=!/[?&]gateart=0\b/.test(location.search),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
@@ -15525,6 +15556,10 @@ if(ACCT)$('goBtn').focus();
 {let sv=null;try{sv=SLOT==null?null:readBox().slots[SLOT]}catch(e){}
   if(ACCT&&sv&&sv.lv&&sv.nm&&!started){$('start').hidden=true;$('nameIn').value=sv.nm;begin();
     if(document.body.classList.contains('touch')){const g=()=>{removeEventListener('pointerdown',g,true);try{if(innerWidth>innerHeight&&!fsEl())goFull(true)}catch(e){}};addEventListener('pointerdown',g,true)}}}
+/* entry2 loading screen: lift it once the hero's drawn set, the ground textures and two frames are in (at once if the game did not start).
+   On leaving, the zone is kept so a reload shows the right region's picture */
+if(window.LDSCR){if(!started)LDSCR.done();else{let f=0;const ld=()=>{let ok=GTX.n>=11;try{if(ok&&window.KSPR&&KSPR.wait({g:P.gender,cls:P.cls,eq:INV.eq},1))ok=false}catch(e){}if(ok&&++f>2){LDSCR.done();return}requestAnimationFrame(ld)};requestAnimationFrame(ld)}}
+addEventListener('pagehide',()=>{try{if(started)sessionStorage.setItem('af-ldz',zoneOf(P.x,P.y))}catch(e){}});
 }
 </script>
 <script>

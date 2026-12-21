@@ -35,12 +35,19 @@ function frame(bd){const g=bd.g|0,R=bd.dr=='R';
   const W=(a,b)=>R?[a,b]:[b,a],A=(x,y)=>R?[x,y]:[y,x];
   return{g,R,x0,x1,y0,y1,a0,a1,b0,b1,bc,aC:a0+1.2,W,A,k:(x1-x0)/2.5}}
 
-function init(o){E=o;SH.length=0;byTile.clear();
+/* b503 shop2: painted interiors and roomier shops (?shop2=0 = the old look). A grass tuft or a wild flower (5, 13) behind a shop
+   no longer stops it growing one tile back, so the small potion and sage shops get the same 3.5-tile room as the smithy. */
+const SHOP2=!/[?&]shop2=0(&|$)/.test(location.search);
+function init(o){E=o;SH.length=0;byTile.clear();const SM0=o.SMALL||[];if(SHOP2)o={...o,SMALL:SM0.concat([5,13])};
   for(const bd of o.BLD){const n=bd.npc;if(!n||!LOOK[bd.kind])continue;
     const d0=o.bldDoor(bd);bd.dr=d0.ox?'R':'L';
     /* grow one tile towards the back when those tiles hold nothing but grass or small props */
     let ok=true;const extra=[];for(let a=-1;a<3;a++){extra.push([bd.i-1,bd.j+a],[bd.i+a,bd.j-1])}
     for(const[i,j]of extra){const q=o.id(i,j),v=o.O[q];if(v&&!(o.SMALL||[]).includes(v)){ok=false;break}if(o.T&&o.WATER!=null&&o.T[q]===o.WATER){ok=false;break}}
+    /* b503: growing only because of a tuft or flower must not leave a corner-to-corner squeeze between the new back wall and a fence
+       or house (two free tiles touching only at a corner): that would cut a lane the player walks today */
+    if(ok&&SHOP2&&extra.some(([i,j])=>{const v=o.O[o.id(i,j)];return v&&!SM0.includes(v)})){const hard=(i,j)=>{const v=o.O[o.id(i,j)];return!!v&&!o.SMALL.includes(v)&&!extra.some(t=>t[0]==i&&t[1]==j)},free=(i,j)=>!hard(i,j)&&!extra.some(t=>t[0]==i&&t[1]==j)&&!(i>=bd.i&&i<bd.i+3&&j>=bd.j&&j<bd.j+3);
+      for(const[i,j]of extra)for(const[di,dj]of[[1,1],[1,-1],[-1,1],[-1,-1]])if(hard(i+di,j+dj)&&free(i+di,j)&&free(i,j+dj)){ok=false;break}}
     bd.g=ok?1:0;if(ok)for(const[i,j]of extra){const q=o.id(i,j);o.O[q]=10}
     const F=bd.F=frame(bd);
     /* the door sits in the middle of the (possibly longer) front face */
@@ -54,6 +61,7 @@ function init(o){E=o;SH.length=0;byTile.clear();
     for(let i=bd.i-1;i<bd.i+3;i++)for(let j=bd.j-1;j<bd.j+3;j++)byTile.set(key(i,j),bd);
     SH.push(bd)}
   for(const bd of SH)bd.props=props(bd);
+  for(const bd of SH)p2img(bd.kind);
   /* roomy lanes: a barrel, crate or anvil standing one tile off a wall, fence, tree or another prop leaves only a squeeze between them, so it goes */
   const HARD=[1,8,9,10,13,14,15,7,12,16,17],CL=[12,16,17],seen=new Set();
   for(const bd of o.BLD)for(let i=bd.i-4;i<=bd.i+6;i++)for(let j=bd.j-4;j<=bd.j+6;j++){const q=o.id(i,j);if(seen.has(q)||!CL.includes(o.O[q]))continue;seen.add(q);
@@ -367,10 +375,20 @@ function fx(ctx,bd,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1),o=[X-bd.art.B.OX,Y
   for(const[x,y]of bd.sp){const ph=(t*1.1+x*.07+y*.03)%3;if(ph>.5)continue;const s=Math.sin(ph/.5*Math.PI)*3;ctx.strokeStyle=`rgba(255,255,255,${.9*s/3})`;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(o[0]+x-s,o[1]+y);ctx.lineTo(o[0]+x+s,o[1]+y);ctx.moveTo(o[0]+x,o[1]+y-s);ctx.lineTo(o[0]+x,o[1]+y+s);ctx.stroke()}
   ctx.restore()}
 
+/* b503 painted interiors (art/shop/KIND-b.webp under the keeper, KIND-c.webp over the keeper): gpt-image-2 repaints of the
+   code-drawn rooms above, registered back onto them by tools/build_shopint.py, so walls, counter and wares stay where they were.
+   Each was made for one room size (k0) and door side (R0); other shops of the same trade get it scaled and mirrored. ?shop2=0 = old look. */
+const P2M={smith:[1.4,1],armor:[1.4,1],potion:[1.4,0],sage:[1,0],jewel:[1.4,1]},P2I={};
+function p2img(kind){if(!SHOP2||!P2M[kind])return null;let o=P2I[kind];if(!o){o=P2I[kind]={b:new Image(),c:new Image()};for(const n of['b','c']){o[n].decoding='async';o[n].src='art/shop/'+kind+'-'+n+'.webp?v=503'}}
+  return o.b.complete&&o.b.naturalWidth&&o.c.complete&&o.c.naturalWidth?o:null}
+function paint2(bd){const A=bd.art,im=p2img(bd.kind);if(!A||bd.p2||!im)return;const[k0,R0]=P2M[bd.kind],F=bd.F,f=F.k/k0,mir=(F.R?1:0)!==R0;
+  for(const[n,L]of[['b',A.B],['c',A.C]]){const c=mk(L.w*S2,L.h*S2),g=c.getContext('2d'),I=im[n],w0=I.naturalWidth/S2,h0=I.naturalHeight/S2,OX0=w0/2,OY0=h0-8;
+    g.scale(S2,S2);g.translate(L.OX,L.OY);if(mir)g.scale(-1,1);g.drawImage(I,-OX0*f,-OY0*f,w0*f,h0*f);L.c=c}
+  bd.p2=1}
 /* add this shop's pieces to the frame's depth-sorted draw list. k:9 items carry their own draw function. */
 function push(list,bd){const F=bd.F,c=bd.cut,base=F.x0+F.y0-.5;
   if(c<1)list.push({d:bd.i+bd.j+2.9+(F.g?0:0),k:9,f:ctx=>drawOutside(ctx,bd,1-c)});
-  if(c>0){if(!bd.art)buildArt(bd);const A=bd.art;
+  if(c>0){if(!bd.art)buildArt(bd);paint2(bd);const A=bd.art;
     list.push({d:base,k:9,f:ctx=>{blit(ctx,A.B,bd,c)}});
     list.push({d:base+.05,k:4,e:bd.npc});
     list.push({d:base+.1,k:9,f:ctx=>{blit(ctx,A.C,bd,c);fx(ctx,bd,c)}});

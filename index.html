@@ -1093,6 +1093,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=10"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
+<script src="fieldfx/jobfx.js?v=489"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9377,10 +9378,10 @@ const LVFX=(()=>{
     if(la<.25){const u=la/.25;img(s.glow,-34*(.6+u*.6),-40-34*(.6+u*.6),68*(.6+u*.6),68*(.6+u*.6),(1-u)*.8)}
     {const tt=la-.22;if(tt>0&&tt<.8){const u=tt/.8,z=(9+7*Math.sin(Math.min(1,u*2)*1.57))*(1-u*.5),a=Math.sin(Math.min(1,u*1.4)*Math.PI)*.95;ctx.save();ctx.translate(0,-92-u*12);ctx.rotate(u*.8);img(s.glow,-z*1.6,-z*1.6,z*3.2,z*3.2,a*.6);img(s.star,-z,-z,z*2,z*2,a);ctx.restore()}}
     ctx.restore()}
-  return{back,front}})();
+  return{back,front:at=>{front(at);/* b489 전직 연출 앞쪽 절반 */window.JOBFX&&JOBFX.front(ctx,LQ,MOBILE)}}})();
 function lvBurst(x,y){if(x==null)return;for(let k=0;k<(LQ>=2?4:8);k++){const a=R()*6.283,r=.15+R()*.3;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:0,vy:0,z:20+R()*40,vz:30+R()*30,fl:1,t:0,life:.9+R()*.5,col:k%2?'#ffe9a8':'#fffbe8'})}}
 function lvFx(){P.lvAt=time;lvBurst(P.x,P.y);float(P.x,P.y,'레벨업','#ffe27a','sm')}
-function lvPillar(at){LVFX.back(at)}
+function lvPillar(at){LVFX.back(at);/* b489 10레벨 전직 연출, 뒤쪽 절반 (fieldfx/jobfx.js) */window.JOBFX&&JOBFX.back(ctx,LQ,MOBILE)}
 function ring(x,y,r,col,n=18){for(let k=0;k<n;k++){const a=k/n*6.283;parts.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,vx:Math.cos(a)*r*2.2,vy:Math.sin(a)*r*2.2,z:2,vz:20,t:0,life:.5,col})}}
 function mobSkill(m,dp,dt){
   if(m.t.boss&&!m.enr&&m.hp<m.t.hp*.4){m.enr=true;float(m.x,m.y,'분노!','#ff5040',true);shake=Math.max(shake||0,.3);ring(m.x,m.y,2,'#ff6040',24)}
@@ -9708,7 +9709,13 @@ const SND=(()=>{
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
     equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
     dead:()=>{[220,262,330].forEach(f=>tone(f,1.4,{type:'triangle',v:.1,to:f*.94,a:.05,wet:.6}))},
-    cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))}};
+    cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))},
+    /* b489 class change (our own synthesis): circle opening, the change, then one closing chord per class (the three closings measured to the same loudness, about -21 dB RMS at their loudest) */
+    jobA:()=>{const t=now();tone(196,1.5,{type:'triangle',to:392,v:.1,a:.5,wet:.6,lp:1400});noise(1.3,{ft:'bandpass',f:500,to:2600,q:2,v:.06,a:.6,wet:.4});[784,988,1175].forEach((f,k)=>tone(f,.5,{v:.05,t:t+.25+k*.22,wet:.7}))},
+    jobB:()=>{const t=now();noise(.45,{ft:'bandpass',f:1200,to:5200,q:1.4,v:.13,a:.06,wet:.5});[1046,1318,1568,2093].forEach((f,k)=>tone(f,.7,{v:.07,t:t+k*.04,wet:.7}))},
+    jobK:()=>{const t=now();tone(82,.5,{to:46,v:.272});noise(.3,{ft:'lowpass',f:600,v:.176});[262,330,392,523,659].forEach((f,k)=>tone(f,1.6,{type:k<2?'sawtooth':'triangle',v:k<2?.04:.088,a:.02,t:t+.02,wet:.6,lp:k<2?1500:0}));tone(1046,1.1,{v:.064,t:t+.12,wet:.8})},
+    jobE:()=>{const t=now();noise(1,{ft:'bandpass',f:700,to:3400,q:1.2,v:.384,a:.15,wet:.5});[587,740,880,1175,1480].forEach((f,k)=>tone(f,.9,{v:.192,t:t+k*.07,wet:.7,vib:3}))},
+    jobM:()=>{const t=now();tone(98,.9,{type:'triangle',to:55,v:.315});noise(.5,{ft:'bandpass',f:2200,to:400,q:1.5,v:.147,wet:.5});[220,277,330,415].forEach(f=>tone(f,1.6,{type:'triangle',v:.084,a:.03,wet:.7}));[1661,1976,2489,2960].forEach((f,k)=>tone(f,.6,{v:.042,t:t+.08+k*.09,wet:.9}))}};
   /* ---------- recorded sound (CC0 files in audio/, sources in audio/CREDITS.md) ----------
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
@@ -12509,9 +12516,12 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   const gl=x.createRadialGradient(55,66,4,55,70,70);gl.addColorStop(0,{knight:'rgba(230,90,80,.35)',elf:'rgba(120,220,140,.32)',mage:'rgba(170,120,255,.35)'}[c]);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,110,140);
   let done=false;if(ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
-function pickCls(c){P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+/* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
+function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}INV.bag=INV.bag.slice(0,BAG_MAX)}
-  P.hp=maxHp();P.mp=maxMp();closeUI();setName();SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true);
+  P.hp=maxHp();P.mp=maxMp();closeUI();setName();
+  /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
+  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
   log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 

@@ -14878,6 +14878,25 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(Math.round(fa/(Math.PI/4))+16+HDIR)%8;
   return MOBART.pick(m,time,d,MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))}
+/* b471 밤 작은 몬스터: at night the whole frame is multiplied by moonlight blue, so a small brown creature (a spider is 18 px tall)
+   sinks into the same near-black as the night grass, body and legs alike. For small monsters only (full at 26 px tall or less,
+   fading out by 38 px) and only as strongly as the night itself:
+   (1) a "moonlit" copy of the frame holding only its light parts (leg bands, the stripe on the back, the top of the body), a little
+       less brown, is added onto the monster's own pixels. The dark seams and the sheet's own dark edge stay as they are, so the
+       light/dark contrast inside body and legs grows; nothing is drawn outside the body (no outline, no glow, no halo, no blur).
+   (2) a slightly firmer, tighter contact shadow under the feet.
+   The painted sheets are untouched (the copy is made in memory, once per frame used). Size, hitbox and everything else unchanged. Off: ?mobnight=0 */
+const MNV=(()=>{try{return new URLSearchParams(location.search).get('mobnight')!=='0'}catch(e){return true}})(),MNVC=new Map();
+const mnvK=H=>H<=26?1:H>=38?0:(38-H)/12;
+function mnvLit(A){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=A.sx*65536+A.sy;let c=M.get(key);if(c!==undefined)return c;
+  c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,A.w,A.h);
+  try{const d=g.getImageData(0,0,A.w,A.h),a=d.data;
+    for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],gg=a[i+1],b=a[i+2],L=(r*.3+gg*.59+b*.11)/255;
+      /* only the light parts: nothing below 22% brightness, all of it above 62% */
+      let w=(L-.22)/.4;w=w<0?0:w>1?1:w*w*(3-2*w);const y=L*255;
+      a[i]=(r+(y-r)*.4)*w;a[i+1]=(gg+(y-gg)*.4)*w;a[i+2]=(b+(y-b)*.4)*w}
+    g.putImageData(d,0,0)}catch(e){c=null}
+  M.set(key,c);return c}
 function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
   if(m.dead)ctx.globalAlpha*=Math.min(1,m.die/.22);
   else if(fl){const k=m.fl/.12;ctx.rotate(-(m.face||1)*.08*k);ctx.scale(1+.04*k,1-.05*k)}
@@ -14885,10 +14904,13 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   if(m.enr&&!m.dead){const gl=.6+.4*Math.sin(time*8);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,0,-20,0,60,[`rgba(255,60,30,${.35*gl})`,'rgba(255,60,30,0)']);ctx.fillRect(-60,-80,120,100);ctx.restore()}
   if(m.jz){ctx.translate(0,-m.jz)}
   const sw=Math.max(8,Math.min(60,A.w*sc*.36));if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);
+  const nv=MNV&&NK>.05&&!m.dead?NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)):0;
+  if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
   const mfx=A.an=='atk'?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);m._arow=Math.round(A.sy/A.h);
+  if(nv&&!fl){const Lc=mnvLit(A);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;

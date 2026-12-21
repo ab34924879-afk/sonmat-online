@@ -27,46 +27,73 @@ const C=new Map();
 function shrink(sx,sy,w,h){let c=document.createElement('canvas');c.width=S;c.height=S;let g=c.getContext('2d');g.drawImage(img,sx,sy,S,S,0,0,S,S);
   let cw=S,ch=S;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.max(1,cw>>1);n.height=Math.max(1,ch>>1);const ng=n.getContext('2d');ng.imageSmoothingQuality='high';ng.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
   const o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(c,0,0,w,h);return o}
-/* clarity first: a light sharpen of the shrunk picture and a thin dark outline, so the item keeps its shape on dark grass and at 1x on a phone.
-   Runs once per item and zoom level on a canvas of about 40 px. */
-function crisp(c){const w=c.width,h=c.height,g=c.getContext('2d',{willReadFrequently:true}),D=g.getImageData(0,0,w,h),a=D.data,b=new Uint8ClampedArray(a),K=.55;
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;if(!b[i+3])continue;for(let ch=0;ch<3;ch++){const v=b[i+ch],n=(b[i-4+ch]+b[i+4+ch]+b[i-w*4+ch]+b[i+w*4+ch])/4;a[i+ch]=v+(v-n)*K}}
-  g.putImageData(D,0,0);const o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d'),t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d');
-  tg.drawImage(c,0,0);tg.globalCompositeOperation='source-in';tg.fillStyle='rgb(22,14,8)';tg.fillRect(0,0,w,h);
-  const r=Math.max(1,w/40);for(let k=0;k<8;k++){const an=k/8*6.283;q.globalAlpha=.75;q.drawImage(t,Math.round(Math.cos(an)*r),Math.round(Math.sin(an)*r))}q.globalAlpha=1;q.drawImage(c,0,0);return o}
-function spr(nm,px){const k=nm+'|'+px;let e=C.get(k);if(e)return e;const I=M.items[nm],w=px;
-  e={it:crisp(shrink(0,I.r*S,w,w)),sh:shrink(S,I.r*S,w,w),rim:[]};
-  /* rim light: the item's outline, filled with the grade colour and spread a little (8 offsets), drawn behind the item */
-  for(let r=1;r<=4;r++){const c=document.createElement('canvas'),p=Math.max(2,Math.round(w*.035));c.width=c.height=w+p*2;const g=c.getContext('2d');
-    for(let a=0;a<8;a++){const t=a/8*6.283;g.globalAlpha=.55;g.drawImage(e.it,p+Math.cos(t)*p,p+Math.sin(t)*p)}g.globalAlpha=1;
+/* clarity first (no blur, no glow): the game draws the atlas's 1x-screen column (tools/build_drops.py), shrunk once per zoom level, then
+   - a light sharpen of the shrunk picture
+   - a crisp two-tone outline worked out on the pixel mask: 1 px dark line on the item's edge and, outside it, 1 px pale line at low
+     strength. The dark line separates the item from light ground (day, sand); the pale line keeps the edge on dark ground at night,
+     where a dark line alone disappears. Both are single hard pixels, not a spread.
+   - at night the item's own pixels are lifted to make up for the night tint laid over the world (night level in 4 steps), so a potion
+     at night keeps about its daytime contrast instead of sinking into the grass. Nothing around the item is lit.
+   Runs once per item, zoom and night step on a canvas of about 20~50 px. */
+function crisp(c,nk){const w=c.width,h=c.height,g=c.getContext('2d',{willReadFrequently:true}),D=g.getImageData(0,0,w,h),a=D.data,b=new Uint8ClampedArray(a),K=.6,G=1+.6*nk;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!b[i+3])continue;const edge=x==0||y==0||x==w-1||y==h-1;
+    for(let ch=0;ch<3;ch++){const v=b[i+ch];let o=v;if(!edge){const n=(b[i-4+ch]+b[i+4+ch]+b[i-w*4+ch]+b[i+w*4+ch])/4;o=v+(v-n)*K}a[i+ch]=o*G}}
+  /* masks: M = item, R1 = 1 px ring around it, R2 = the next 1 px ring */
+  const M=new Uint8Array(w*h);for(let k=0;k<w*h;k++)M[k]=b[k*4+3]>100?1:0;
+  const grow=S0=>{const o=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x;if(S0[k]){o[k]=1;continue}
+    if((x>0&&S0[k-1])||(x<w-1&&S0[k+1])||(y>0&&S0[k-w])||(y<h-1&&S0[k+w])||(x>0&&y>0&&S0[k-w-1])||(x<w-1&&y>0&&S0[k-w+1])||(x>0&&y<h-1&&S0[k+w-1])||(x<w-1&&y<h-1&&S0[k+w+1]))o[k]=1}return o};
+  const M1=grow(M),M2=grow(M1),LA=.26+.3*nk;
+  for(let k=0;k<w*h;k++){const i=k*4;
+    if(M1[k]&&!M[k]){const al=a[i+3]/255,t=.88;a[i]=a[i]*al*(1-t)+22*t;a[i+1]=a[i+1]*al*(1-t)+14*t;a[i+2]=a[i+2]*al*(1-t)+8*t;a[i+3]=Math.max(a[i+3],230)}
+    else if(M2[k]&&!M1[k]){a[i]=236;a[i+1]=226;a[i+2]=200;a[i+3]=Math.round(255*LA)}}
+  g.putImageData(D,0,0);return c}
+function spr(nm,px,nk){const k=nm+'|'+px+'|'+nk;let e=C.get(k);if(e)return e;const I=M.items[nm],w=px;
+  e={it:crisp(shrink(2*S,I.r*S,w,w),nk),sh:shrink(S,I.r*S,w,w),rim:[]};
+  /* rim light: the item's outline, filled with the grade colour and spread 1 px (2 px on big zooms), drawn behind the item */
+  for(let r=1;r<=4;r++){const c=document.createElement('canvas'),p=w<56?1:2;c.width=c.height=w+p*2;const g=c.getContext('2d');
+    for(let a=0;a<8;a++){const t=a/8*6.283;g.globalAlpha=.7;g.drawImage(e.it,p+Math.round(Math.cos(t)*p),p+Math.round(Math.sin(t)*p))}g.globalAlpha=1;
     g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${RAR[r]})`;g.fillRect(0,0,c.width,c.height);e.rim[r]={c,p}}
   if(C.size>80)C.clear();C.set(k,e);return e}
 const GLOW={};function glow(r){if(GLOW[r])return GLOW[r];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);
   q.addColorStop(0,`rgba(${RAR[r]},.85)`);q.addColorStop(.45,`rgba(${RAR[r]},.32)`);q.addColorStop(1,`rgba(${RAR[r]},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);return GLOW[r]=c}
-/* first sight: remember a toss offset and push the drop off any drop it landed on */
 let IT0=null;
-function place(d,drops){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,ph:Math.random()*6.283,sp:.9+Math.random()*.2};
+/* first sight: remember a toss offset and push the drop off any drop it landed on.
+   Keep drops apart on screen, not on the map (an iso tile is twice as wide as it is tall): each drop's picture box must stay
+   at least 2 px off every other drop's box. Limits, so pickup and the world stay as they were:
+   a drop moves at most 1.4 tiles from where it fell, never onto a tile the hero cannot stand on (W.ok = the game's own
+   free() test, the same one walking uses), and a drop that fell somewhere blocked is left where it is. Pickup is unchanged:
+   the hero still picks a drop up within 0.65 tiles of where it lies. */
+function place(d,drops,W){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,ph:Math.random()*6.283,sp:.9+Math.random()*.2};
   if(d.t>.6){d.p2.done=1}
-  /* keep drops apart on screen, not on the map: an iso tile is twice as wide as it is tall, so items one tile apart
-     front-to-back can still sit on top of each other. Each pair must clear an ellipse 34 px wide by 24 px tall (world px), 40 by 28 next to a sword (its diagonal box is the biggest);
-     a drop is never moved more than 1.4 tiles from where it fell */
-  const x0=d.x,y0=d.y,big=o=>o.s2=='sword'||which(o,IT0)=='sword';
-  for(let it=0;it<16;it++){let mx=0,my=0,n=0;for(const o of drops){if(o===d||o.lay!==d.lay)continue;const RX=big(d)||big(o)?40:34,RY=big(d)||big(o)?28:24,dx=d.x-o.x,dy=d.y-o.y,sx=(dx-dy)*32,sy=(dx+dy)*16,e=Math.hypot(sx/RX,sy/RY);
-      if(e<1){let ux=sx,uy=sy;if(e<.01){const a=Math.random()*6.283;ux=Math.cos(a)*RX;uy=Math.sin(a)*RY}const f=(1-e)/Math.max(e,.3);mx+=ux*f;my+=uy*f;n++}}
-    if(!n)break;mx*=.55;my*=.55;d.x+=(mx/32+my/16)/2;d.y+=(my/16-mx/32)/2;const ex=d.x-x0,ey=d.y-y0,el=Math.hypot(ex,ey);if(el>1.4){d.x=x0+ex/el*1.4;d.y=y0+ey/el*1.4}}}
+  const ok=W&&W.ok&&!d.pk?W.ok:null;if(ok&&!ok(d.x,d.y))return;
+  /* look for the nearest free slot: rings of 0.1 tile out to 1.4 tiles around where it fell, nearest first. A slot is free when it
+     clears every other drop's ellipse and the hero could stand there. If no slot is fully clear, take the one that overlaps least. */
+  const x0=d.x,y0=d.y,oth=drops.filter(o=>o!==d&&o.lay===d.lay);if(!oth.length)return;
+  const B=oth.map(o=>box(o,o.x,o.y));
+  /* score = pixels of overlap with the other drops' boxes (2 px apart counts as touching); 0 = clear */
+  const score=(x,y)=>{const q=box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0)s+=w*h}return s};
+  let bx=x0,by=y0,bs=score(x0,y0);if(!bs)return;
+  for(let r=.1;r<=1.401;r+=.1){const n=Math.max(8,Math.round(r*28)),a0=Math.random()*6.283;
+    for(let k=0;k<n;k++){const a=a0+k/n*6.283,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(ok&&!ok(x,y))continue;const sc=score(x,y);if(sc<bs){bs=sc;bx=x;by=y;if(!sc)break}}
+    if(!bs)break}
+  d.x=bx;d.y=by}
+/* a drop's picture box on screen (world px, iso X=(x-y)*32, Y=(x+y)*16): the painted item's own bounds for the six sample items,
+   a small box for anything still drawn the old way (gold, chest, potions of other kinds) */
+function box(o,x,y){const X=(x-y)*32,Y=(x+y)*16,nm=which(o,IT0),I=nm&&M.items[nm];
+  if(!I)return[X-8,Y-14,X+8,Y+2];const cw=S*I.h/I.bh,k=cw/S,l=X-cw*I.ax+I.bx*k,t=Y-cw*I.ay+I.by*k;return[l,t,l+I.bw*k,t+I.bh*k]}
 const T_FALL=.42,T_BNC=.18;
-function draw(ctx,d,X,Y,time,IT,drops){if(!on||!ready)return false;const nm=which(d,IT);if(!nm)return false;const I=M.items[nm];if(!I)return false;
-  if(!d.p2){IT0=IT;place(d,drops)}const P2=d.p2,t=d.t*P2.sp;
+function draw(ctx,d,X,Y,time,IT,drops,W){if(!on||!ready)return false;const nm=which(d,IT);if(!nm)return false;const I=M.items[nm];if(!I)return false;
+  if(!d.p2){IT0=IT;place(d,drops,W);if(W&&W.iso){const q=W.iso(d.x,d.y);X=q[0];Y=q[1]}}const P2=d.p2,t=d.t*P2.sp;
   /* height above ground and the sideways toss, both easing to zero */
   let z=0,ox=0,oy=0,land=-1;
   if(!P2.done){if(t<T_FALL){const u=t/T_FALL;z=Math.sin(u*Math.PI)*16*(1-u*.25);ox=P2.sx*(1-u);oy=P2.sy*(1-u)}
     else if(t<T_FALL+T_BNC){const u=(t-T_FALL)/T_BNC;z=Math.sin(u*Math.PI)*3;land=t-T_FALL}
     else if(t<T_FALL+T_BNC+.35)land=t-T_FALL;else P2.done=1}
-  const k=ctx.getTransform().a||1,cw=S*I.h/I.bh,px=Math.max(8,Math.round(cw*k/2)*2),e=spr(nm,px);
+  const k=ctx.getTransform().a||1,cw=S*I.h/I.bh,px=Math.max(8,Math.round(cw*k/2)*2),nk=window.DAYNIGHT?Math.round((DAYNIGHT.k||0)*4)/4:0,e=spr(nm,px,nk);
   const x0=X+ox-cw*I.ax,y0=Y+oy-cw*I.ay,r=d.rar|0;
   /* ground: grade glow, then shadow (lighter and smaller while in the air) */
   if(r){const g=glow(r),pul=.82+.18*Math.sin(time*2.4+P2.ph),gw=(I.w+12)*pul,gh=gw*.42;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(r>=3?.4:.3)*(z?.5:1);ctx.drawImage(g,X+ox-gw/2,Y+oy-gh/2,gw,gh);ctx.restore()}
-  {const a=Math.max(.25,1-z/22),s=1-z/60;ctx.save();ctx.globalAlpha=a;const sw=cw*s;ctx.drawImage(e.sh,X+ox-sw*I.ax,Y+oy-sw*I.ay+(cw-sw)*0,sw,sw);ctx.restore()}
+  {const a=Math.max(.25,1-z/22)*(1-.35*nk),s=1-z/60;ctx.save();ctx.globalAlpha=a;const sw=cw*s;ctx.drawImage(e.sh,X+ox-sw*I.ax,Y+oy-sw*I.ay,sw,sw);ctx.restore()}
   /* landing dust */
   if(land>=0&&land<.35){const u=land/.35;ctx.save();ctx.globalAlpha=.32*(1-u);ctx.fillStyle='#d8c6a0';for(let i=0;i<5;i++){const a=i/5*6.283+P2.ph,rr=4+u*9;ctx.beginPath();ctx.ellipse(X+Math.cos(a)*rr,Y+Math.sin(a)*rr*.45-u*2,1.6*(1-u*.5),1.1*(1-u*.5),0,0,6.283);ctx.fill()}ctx.restore()}
   /* light column for 영웅·전설: thin, faint, behind the item */

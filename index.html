@@ -14842,11 +14842,14 @@ function drawPlayer(px,py,o){
   ctx.restore();
   ctx.restore();
 }
+/* b481 몬스터가 바라보는 방향: m._fa/_afa는 땅(월드) 좌표의 각도인데, 구운 3D 방향(yaw)과 그림 몬스터 줄(S·SW·W…)은 화면 기준 8방향이라
+   그대로 반올림하면 45° 돌아간 쪽을 봄(바로 아래에서 때리는 몬스터가 등을 돌림). 화면 기준 각도(가로 x-y, 세로 (x+y)/2)로 바꿔 고름. 주인공·NPC와 같은 계산 */
+function mobSD(fa){const c=Math.cos(fa),s=Math.sin(fa);return(Math.round(Math.atan2((c+s)/2,c-s)/(Math.PI/4))+16)%8}
 let mob3dOn=true;const M3MUL={scorp:.6,kscorp:.62,salam:.55,boar:1,slime:1.05,bslime:1.05,lslime:.8,bscorp:.62,thornw:1,ashh:1,fhound:.75};
 function mob3dFrame(m){if(!mob3dOn||!window.MOB3D||!window.HERO3D||HERO3D.broken||!heroOn||!MOB3D.has(m.type))return null;
   const dx=m.x-(m._lx??m.x),dy=m.y-(m._ly??m.y),mv=Math.hypot(dx,dy);if(m._lt!==time){m._lt=time;m._lx=m.x;m._ly=m.y;if(mv>.002&&mv<1){m._fa=Math.atan2(dy,dx);m._mt=.15;m._wk=(m._wk||0)+mv*(m._fpt||(MOB3D.stride&&(m._fpt=MOB3D.stride(m.type,typeof HW!="undefined"?HW:32)))||6.5)}else m._mt=Math.max(0,(m._mt||0)-.016)}
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._fa=Math.atan2(P.y-m.y,P.x-m.x);
-  const d=(Math.round((m._fa??Math.PI/2)/(Math.PI/4))+16+HDIR)%8;let an='idle',k=Math.floor(time*4+m.ph*3)%(MOB3D.MAN?MOB3D.MAN.idle:4);
+  const d=(mobSD(m._fa??Math.PI/2)+HDIR)%8;let an='idle',k=Math.floor(time*4+m.ph*3)%(MOB3D.MAN?MOB3D.MAN.idle:4);
   if(m.dead){an='die';k=Math.max(0,Math.min((MOB3D.MAN?MOB3D.MAN.die:5)-1,Math.floor((1-m.die/.6)*6)))}
   else if(m.ak>0&&LQ<2){an='atk';k=Math.max(0,Math.min(5,Math.floor((1-m.ak)*6)))}
   else if(m.fl>0&&LQ<2){an='hit';k=m.fl<.06?1:0}
@@ -14886,7 +14889,7 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
   if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
-  const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(Math.round(fa/(Math.PI/4))+16+HDIR)%8;
+  const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
   return MOBART.pick(m,time,d,MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))}
 /* b476 캐릭터·몬스터 윤곽 대비: heroes and painted monsters are lifted a step above the ground by drawing the same frame once more
    in 'screen' (it brightens the sprite's own darks and mids, keeps its colours and edges; no outline, glow or halo, the ground is untouched).

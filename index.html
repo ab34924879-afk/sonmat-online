@@ -1061,7 +1061,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=479"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=482"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=465"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=453"></script>
@@ -12657,7 +12657,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
         for(let k=0;k<4;k++){const t2=r(),u=.1+r()*.3,px=ax+(bx-ax)*t2+(cx-ax-(bx-ax)*t2)*u,py=ay+(by-ay)*t2+(cy-ay-(by-ay)*t2)*u;g.fillStyle=`rgba(${140+r()*60|0},${130+r()*40|0},110,.45)`;g.beginPath();g.ellipse(px,py,1.6+r()*1.5,1+r()*.6,0,0,6.283);g.fill()}}}}
     else if(t==STONE||t==RUIN){g.fillStyle=t==STONE?'#4d4a43':'#34313b';g.fill();g.clip();
       if(t==STONE&&ISL[q]==2){g.fillStyle=`hsl(212,9%,${50+h*6}%)`;g.fill();cobble(X,Y,210+h*8,9,63+h*7,11);for(let k=0;k<4;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(250,252,255,${.45+r()*.3})`;g.beginPath();g.ellipse(x,y,2.5+r()*4,1.2+r()*1.6,0,0,6.283);g.fill()}for(let k=0;k<6;k++){const[x,y]=inD(X,Y);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x,y,1,1)}}
-      else if(t==STONE){/* b474: one shade for 솔빛's paving, so the tile grid does not show as a checkerboard */const hp=PEDG&&ISLD(i,j)?.5:h;g.fillStyle=`hsl(34,8%,${44+hp*6}%)`;g.fill();/* b405 painted village paving (tex/gd_cobble) read as brown dirt at play distance; it only showed on chunks baked after the textures
+      else if(t==STONE){/* b474: one shade for 솔빛's paving, so the tile grid does not show as a checkerboard */const hp=PEPAVE(i,j)?.5:h;g.fillStyle=`hsl(34,8%,${44+hp*6}%)`;g.fill();/* b405 painted village paving (tex/gd_cobble) read as brown dirt at play distance; it only showed on chunks baked after the textures
            loaded, and from b472 every visible chunk is repainted once they do, so the plazas lost their stones. b473: the drawn cobbles always
            (the look the village was approved with); ?pave=photo brings the photo paving back */if(!(PAVEPH&&phot('cobble',1.2,1,`hsl(36,${14+hp*6}%,${96+hp*4}%)`)))cobble(X,Y,34+hp*6,9,54+hp*7,11);
         for(let k=0;k<10;k++){const[x,y]=inD(X,Y);g.fillStyle=r()<.5?'rgba(40,34,28,.18)':'rgba(255,250,235,.12)';g.fillRect(x,y,1.2,1)}
@@ -12766,7 +12766,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
         g.strokeStyle='rgba(170,160,190,.35)';g.lineWidth=1.2;g.beginPath();g.moveTo(A[0],A[1]-WH);g.lineTo(B[0],B[1]-WH);g.stroke()};
       if(isF(i+1,j))wf(V[1],V[2],'#5e5668','#2c2634');if(isF(i,j+1))wf(V[2],V[3],'#4a4454','#221e2a');
       if(isF(i-1,j)||isF(i,j-1)){g.strokeStyle='rgba(150,140,170,.28)';g.lineWidth=1.4;g.beginPath();if(isF(i-1,j)){g.moveTo(...V[3]);g.lineTo(...V[0])}if(isF(i,j-1)){g.moveTo(...V[0]);g.lineTo(...V[1])}g.stroke()}}
-    if(t==STONE&&!(FNX&&FNX(id(i,j))>=0)&&!(PEDG&&ISLD(i,j))){const st=(a,b)=>T[id(a,b)]==STONE;if(!st(i+1,j))face(X+HW,Y+HH,X,Y+2*HH,4,'#6d6960','#3b3832');if(!st(i,j+1))face(X,Y+2*HH,X-HW,Y+HH,4,'#5d5a52','#33302b')}}
+    if(t==STONE&&!(FNX&&FNX(id(i,j))>=0)&&!PEPAVE(i,j)){const st=(a,b)=>T[id(a,b)]==STONE;if(!st(i+1,j))face(X+HW,Y+HH,X,Y+2*HH,4,'#6d6960','#3b3832');if(!st(i,j+1))face(X,Y+2*HH,X-HW,Y+HH,4,'#5d5a52','#33302b')}}
   /* smooth natural water: a high-res mask in tile space drawn through the iso transform.
      Coasts become curves, depth becomes a continuous gradient, and every shore gets damp ground, a foam line and clear shallows */
   if(!DLAY)seaDraw(g,BI0-1,BI1+1,BJ0-1,BJ1+1);
@@ -12828,9 +12828,20 @@ const WR=8,SCT=40,SEAC=new Map();let SEAF0=null;
 /* b474 솔빛 path edges (?pathedge=0 = the old look): where a dirt path or the village paving meets grass, away from water,
    the ground blend wanders more (fieldfx pathEdge), the paving's straight tile-edge curbs are left out and its tiles share one shade.
    Pictures only: tile types, collision and walking are unchanged. Confirmed shorelines are never touched (no water within 2 tiles). */
-const PEDG=!/[?&]pathedge=0/.test(location.search);
-function pathEdge(i,j){if(!ISLD(i,j))return 0;let p=false,n=false;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)return 0;const q=x+y*N,t=T[q];
+const PEDG=!/[?&]pathedge=0/.test(location.search),PEALL=!/[?&]pathedge=solbit/.test(location.search);
+/* b482 (B-027): the same path edges on the mainland's dirt roads and village paving (grass, dry grass, desert sand, dark ground)
+   and on 화염의 섬's village paving (ash). 서리 왕국 is left alone: its rock and paving already blend into the snow (FIELDFX nx).
+   솔빛 keeps exactly the approved b479 rule. Sand edges wander a little less (wind-smoothed). ?pathedge=solbit = the b479 look */
+const PEN=new Int8Array(32).fill(-1);PEN[GR]=10;PEN[DARK]=10;PEN[DRY]=9;PEN[SAND]=8;PEN[ASH]=9;PEN[LAVA]=-2;
+/* built platforms keep their straight stone edges and curbs: the moon altar, the tower of courage's plinth, the dungeon mouth */
+const PEPLAT=(i,j)=>Math.hypot(i+.5-WWD.x,j+.5-WWD.y)<9||Math.hypot(i+.5-TE.x-.5,j+.5-TE.y-.5)<10||Math.hypot(i+.5-DK.x,j+.5-DK.y)<9;
+const PEXT=(i,j)=>{const q0=j*N+i;if(!PEALL||ISL[q0]==2||PEPLAT(i,j))return false;return ISL[q0]==1?Math.hypot(i+.5-IVC.x,j+.5-IVC.y)<IVR+3:true};
+function pathEdge(i,j){if(!ISLD(i,j)){if(!PEXT(i,j))return 0;const fi=ISL[j*N+i]==1;let p=false,n=0,pv=false,dt=false;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)return 0;const q=x+y*N,t=T[q];
+    if(t==WATER||PIERM[q]||t==LAVA||t==CAVE)return 0;if(!fi){if(t==STONE&&ISL[q]==0)pv=true;else if(t==DIRT)dt=true}if(fi?t==STONE&&ISL[q]==1&&Math.hypot(x+.5-IVC.x,y+.5-IVC.y)<IVR+.5:(t==DIRT||t==STONE&&ISL[q]==0&&!PEPLAT(x,y)))p=true;else{const w=fi&&ISL[q]==1?9:PEN[t];if(w>0&&(n==0||w<n))n=w}}if(pv&&dt&&!n)n=9;/* paving that meets a dirt yard (바람항) */return p&&n?n/10:0}
+  let p=false,n=false;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)return 0;const q=x+y*N,t=T[q];
   if(t==WATER||PIERM[q])return 0;if(t==DIRT||t==STONE&&ISL[q]!=2)p=true;else if(t==GR)n=true}return p&&n?1:0}
+/* where the paving drops its tile-edge curbs and per-tile shade: 솔빛 (b474) and, from b482, the mainland and 화염의 섬 villages */
+const PEPAVE=(i,j)=>PEDG&&(ISLD(i,j)||PEXT(i,j))
 const SH2=!/[?&]shore=0/.test(location.search),SHZM=SH2?new Uint8Array(N*N):null,SHZ=(i,j)=>{if(!SH2||i<0||j<0||i>=N||j>=N)return false;const q=j*N+i;if(!SHZM[q])SHZM[q]=ISLD(i,j)?2:1;return SHZM[q]==2};
 /* b468: approved on 솔빛 섬 first, now every pond and river above ground gets the same banks. Open-sea coasts elsewhere were already smooth and keep
    their own foam; they only lose the square bank faces that showed as dark notches. SHP(q): this water pixel/tile takes the new look */

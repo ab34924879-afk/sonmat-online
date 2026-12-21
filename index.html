@@ -1090,9 +1090,10 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=482"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=8"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=10"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
+<script src="fieldfx/jobfx.js?v=489"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -8091,6 +8092,11 @@ for(let r=1;r<=HUNT.length;r++){const want=HUNT[r-1]=='ruin'?7:5;for(let n=0;n<w
 for(const[i,j]of OPS)openAt(i,j);
 /* the ruin field's wall is a broken line of old stones: long stretches have fallen, so you can walk through in many places */
 for(let q=0;q<N*N;q++)if(WB[q]&&O[q]!=24&&O[q]!=25){if(HUNT[WB[q]-1]=='ruin'&&noise((q%N)/2.6,((q/N)|0)/2.6,977)<.45){WB[q]=0;O[q]=0;continue}O[q]=26;wallTh[q]=HUNT[WB[q]-1]}
+/* b490 오크 벌판 서쪽 방책 틈새 샛길 2곳 (운영자 요청): the long west palisade had one gate only; two wall pieces are left out at two points
+   (between the gate and each end), so the stakes just stop on both sides like a gap the orcs pushed through. Nothing else moves. */
+const GAPE={};{const wi=(65+WS)*WSC;for(const tj of[85,114].map(v=>Math.round(v*WSC))){for(let j=tj;j<=tj+1;j++)for(let i=wi-2;i<=wi+2;i++){const q=id(i,j);if(O[q]==26&&wallTh[q]=='orc'){O[q]=0;WB[q]=0}}
+  /* b490: the wall piece on each side of the gap is drawn as a broken end (art/field/gapend*.webp): +1 = the gap lies at larger j */
+  for(let i=wi-2;i<=wi+2;i++){if(O[id(i,tj-1)]==26)GAPE[id(i,tj-1)]=1;if(O[id(i,tj+2)]==26)GAPE[id(i,tj+2)]=-1}}}
 for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=id(i,j),o=O[q];if(![1,2,3,5,13,15,20,21,22,23].includes(o))continue;
   if(o==3&&(Math.hypot(i-RU.x,j-RU.y)<RUR+.5||Math.hypot(i-GB.x,j-GB.y)<7||Math.hypot(i-DT.x,j-DT.y)<7||Math.hypot(i-DK.x,j-DK.y)<5))continue;
   if(hash(i*7+3,j*3+11)<(o==13||o==5?.3:.4))O[q]=0}
@@ -9374,10 +9380,10 @@ const LVFX=(()=>{
     if(la<.25){const u=la/.25;img(s.glow,-34*(.6+u*.6),-40-34*(.6+u*.6),68*(.6+u*.6),68*(.6+u*.6),(1-u)*.8)}
     {const tt=la-.22;if(tt>0&&tt<.8){const u=tt/.8,z=(9+7*Math.sin(Math.min(1,u*2)*1.57))*(1-u*.5),a=Math.sin(Math.min(1,u*1.4)*Math.PI)*.95;ctx.save();ctx.translate(0,-92-u*12);ctx.rotate(u*.8);img(s.glow,-z*1.6,-z*1.6,z*3.2,z*3.2,a*.6);img(s.star,-z,-z,z*2,z*2,a);ctx.restore()}}
     ctx.restore()}
-  return{back,front}})();
+  return{back,front:at=>{front(at);/* b489 전직 연출 앞쪽 절반 */window.JOBFX&&JOBFX.front(ctx,LQ,MOBILE)}}})();
 function lvBurst(x,y){if(x==null)return;for(let k=0;k<(LQ>=2?4:8);k++){const a=R()*6.283,r=.15+R()*.3;parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:0,vy:0,z:20+R()*40,vz:30+R()*30,fl:1,t:0,life:.9+R()*.5,col:k%2?'#ffe9a8':'#fffbe8'})}}
 function lvFx(){P.lvAt=time;lvBurst(P.x,P.y);float(P.x,P.y,'레벨업','#ffe27a','sm')}
-function lvPillar(at){LVFX.back(at)}
+function lvPillar(at){LVFX.back(at);/* b489 10레벨 전직 연출, 뒤쪽 절반 (fieldfx/jobfx.js) */window.JOBFX&&JOBFX.back(ctx,LQ,MOBILE)}
 function ring(x,y,r,col,n=18){for(let k=0;k<n;k++){const a=k/n*6.283;parts.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,vx:Math.cos(a)*r*2.2,vy:Math.sin(a)*r*2.2,z:2,vz:20,t:0,life:.5,col})}}
 function mobSkill(m,dp,dt){
   if(m.t.boss&&!m.enr&&m.hp<m.t.hp*.4){m.enr=true;float(m.x,m.y,'분노!','#ff5040',true);shake=Math.max(shake||0,.3);ring(m.x,m.y,2,'#ff6040',24)}
@@ -9705,7 +9711,13 @@ const SND=(()=>{
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
     equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
     dead:()=>{[220,262,330].forEach(f=>tone(f,1.4,{type:'triangle',v:.1,to:f*.94,a:.05,wet:.6}))},
-    cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))}};
+    cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))},
+    /* b489 class change (our own synthesis): circle opening, the change, then one closing chord per class (the three closings measured to the same loudness, about -21 dB RMS at their loudest) */
+    jobA:()=>{const t=now();tone(196,1.5,{type:'triangle',to:392,v:.1,a:.5,wet:.6,lp:1400});noise(1.3,{ft:'bandpass',f:500,to:2600,q:2,v:.06,a:.6,wet:.4});[784,988,1175].forEach((f,k)=>tone(f,.5,{v:.05,t:t+.25+k*.22,wet:.7}))},
+    jobB:()=>{const t=now();noise(.45,{ft:'bandpass',f:1200,to:5200,q:1.4,v:.13,a:.06,wet:.5});[1046,1318,1568,2093].forEach((f,k)=>tone(f,.7,{v:.07,t:t+k*.04,wet:.7}))},
+    jobK:()=>{const t=now();tone(82,.5,{to:46,v:.272});noise(.3,{ft:'lowpass',f:600,v:.176});[262,330,392,523,659].forEach((f,k)=>tone(f,1.6,{type:k<2?'sawtooth':'triangle',v:k<2?.04:.088,a:.02,t:t+.02,wet:.6,lp:k<2?1500:0}));tone(1046,1.1,{v:.064,t:t+.12,wet:.8})},
+    jobE:()=>{const t=now();noise(1,{ft:'bandpass',f:700,to:3400,q:1.2,v:.384,a:.15,wet:.5});[587,740,880,1175,1480].forEach((f,k)=>tone(f,.9,{v:.192,t:t+k*.07,wet:.7,vib:3}))},
+    jobM:()=>{const t=now();tone(98,.9,{type:'triangle',to:55,v:.315});noise(.5,{ft:'bandpass',f:2200,to:400,q:1.5,v:.147,wet:.5});[220,277,330,415].forEach(f=>tone(f,1.6,{type:'triangle',v:.084,a:.03,wet:.7}));[1661,1976,2489,2960].forEach((f,k)=>tone(f,.6,{v:.042,t:t+.08+k*.09,wet:.9}))}};
   /* ---------- recorded sound (CC0 files in audio/, sources in audio/CREDITS.md) ----------
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
@@ -12444,13 +12456,25 @@ function crFit(){const st=$('crStage'),a=$('crHall'),b=$('crFx');if(!st)return f
   if(a.width!=w||a.height!=h){a.width=b.width=w;a.height=b.height=h;CRT.hall=crHall(a)}
   const sc=$('crScrollBg'),sb=sc&&sc.parentNode;if(sb){const sw=Math.round(sb.clientWidth*d),sh=Math.round(sb.clientHeight*d);if(sw>20&&sh>20&&(sc.width!=sw||sc.height!=sh)){sc.width=sw;sc.height=sh;crScroll(sc)}}return true}
 function crLook(g){return{g,cls:CRT.view,eq:CR_GEAR[CRT.view]||CR_GEAR.squire}}
-function crHeroFrames(g){/* the breathing idle, one frame per call so the page never stalls */const H3=window.HERO3D;if(!H3||H3.broken||!H3.shot||typeof heroOn=='undefined'||!heroOn)return null;
+/* b492: the new-character stage and the 남성/여성 buttons show the painted portraits (portrait/img2, approved in b488) like the character list,
+   not the old 3D figure. ?entry2=0 keeps the 3D figure. */
+function crPortrait(g){if(!document.documentElement.classList.contains('e2'))return null;const key=`${CLS[CRT.view]?CRT.view:'squire'}_${g=='f'?'f':'m'}`,C=CRT.pt||(CRT.pt={});let o=C[key];
+  if(!o){o=C[key]={ok:0,bad:0};const im=new Image();im.decoding='async';im.onload=()=>{o.ok=1;o.im=im};im.onerror=()=>{o.bad=1};im.src=`portrait/img2/${key}.webp?v=1`}return o}
+function crPortraitFrames(g){const o=crPortrait(g);if(!o)return null;if(o.bad)return null;if(!o.ok)return 0;
+  if(!o.S){const im=o.im,w=im.naturalWidth,h=im.naturalHeight,t=Math.round(h*.1);/* one fixed frame for every portrait so all heroes stand at the same scale, feet on the ring */o.S={f:[im],bb:[0,t,w,h-t]}}return o.S}
+function crPortraitBust(g){const o=crPortrait(g);if(!o)return null;if(o.bad)return null;if(!o.ok)return 0;if(o.bust)return o.bust;
+  const im=o.im,w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);const D=q.getImageData(0,0,w,h).data;
+  let top=h;for(let y=0;y<h&&top==h;y+=2)for(let x=0;x<w;x+=2)if(D[(y*w+x)*4+3]>60){top=y;break}
+  let sx=0,n=0;const y1=Math.min(h,top+Math.round(h*.12));for(let y=top;y<y1;y+=2)for(let x=0;x<w;x+=2)if(D[(y*w+x)*4+3]>60){sx+=x;n++}
+  const cx=n?sx/n:w/2,S=Math.round(h*.3),b=document.createElement('canvas');b.width=b.height=240;const bg=b.getContext('2d');bg.imageSmoothingQuality='high';
+  bg.drawImage(im,cx-S/2,top-S*.08,S,S,0,0,240,240);return o.bust=b}
+function crHeroFrames(g){/* the breathing idle, one frame per call so the page never stalls */{const P2=crPortraitFrames(g);if(P2!==null)return P2||null}const H3=window.HERO3D;if(!H3||H3.broken||!H3.shot||typeof heroOn=='undefined'||!heroOn)return null;
   const key=g+CRT.view,S=CRT.shots[key]||(CRT.shots[key]={f:[],bb:null});const n=(H3.ANIMS&&H3.ANIMS.idle)||6;if(S.f.length<n&&performance.now()-CRT.lastHero>140){CRT.lastHero=performance.now();
     const h=$('crFx').height,sz=Math.round(Math.min(MOBILE?900:1100,Math.max(420,h*.9)));try{const im=H3.shot(crLook(g),-1,1.05,sz,0,'idle',S.f.length);
       if(!S.bb){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);const D=q.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
         for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2)if(D[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<=x0){x0=y0=0;x1=c.width;y1=c.height}const m=Math.round(sz*.03);S.bb=[x0-m,y0-m,x1-x0+2*m,y1-y0+m+2]}
       S.f.push(im)}catch(e){}}return S.f.length?S:null}
-function crBust(g){const H3=window.HERO3D,k=g+CRT.view;if(CRT.bust[k])return CRT.bust[k];if(!H3||H3.broken||!H3.shot||typeof heroOn=='undefined'||!heroOn)return null;try{return CRT.bust[k]=H3.shot(crLook(g),-1,3.5,240,.55)}catch(e){return null}}
+function crBust(g){{const P2=crPortraitBust(g);if(P2!==null)return P2||null}const H3=window.HERO3D,k=g+CRT.view;if(CRT.bust[k])return CRT.bust[k];if(!H3||H3.broken||!H3.shot||typeof heroOn=='undefined'||!heroOn)return null;try{return CRT.bust[k]=H3.shot(crLook(g),-1,3.5,240,.55)}catch(e){return null}}
 function crFlame(g,x,y,s,t,k){g.save();g.globalCompositeOperation='lighter';const f=1+.12*Math.sin(t*11+k)+.08*Math.sin(t*23+k*3);
   let q=g.createRadialGradient(x,y,0,x,y,s*5*f);q.addColorStop(0,'rgba(255,170,70,.32)');q.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=q;g.fillRect(x-s*5*f,y-s*5*f,s*10*f,s*10*f);
   for(let i=0;i<3;i++){const h=s*(1.5-i*.35)*f,w=s*(.55-i*.13),sw=Math.sin(t*9+k+i)*s*.12;q=g.createRadialGradient(x+sw,y-h*.35,0,x+sw,y-h*.35,h);q.addColorStop(0,['rgba(255,120,40,.85)','rgba(255,190,80,.9)','rgba(255,250,220,.95)'][i]);q.addColorStop(1,'rgba(255,90,20,0)');
@@ -12506,9 +12530,12 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   const gl=x.createRadialGradient(55,66,4,55,70,70);gl.addColorStop(0,{knight:'rgba(230,90,80,.35)',elf:'rgba(120,220,140,.32)',mage:'rgba(170,120,255,.35)'}[c]);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,110,140);
   let done=false;if(ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
-function pickCls(c){P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+/* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
+function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}INV.bag=INV.bag.slice(0,BAG_MAX)}
-  P.hp=maxHp();P.mp=maxMp();closeUI();setName();SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true);
+  P.hp=maxHp();P.mp=maxMp();closeUI();setName();
+  /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
+  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
   log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
@@ -14179,7 +14206,23 @@ function drawWaterFx(){ // animated sparkles on visible water and foam lapping a
 const lights=[];
 /* hunting-ground gates and their walls, one look per ground */
 const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
+/* b490 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
+   still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
+   and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
+let GAPDX=0,GAPDY=0;const GATEART=!/[?&]gateart=0\b/.test(location.search),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
+function gateArt(cat){return GATEART&&window.FIELDART&&FIELDART.n(cat)?FIELDART.cells[cat]:null}
+function gateHang(p,y0){if(p.hg)return p.hg;const c=p.c,S=c.width/p.w,Y0=Math.round(y0*S),g=c.getContext('2d'),d=g.getImageData(0,Y0,c.width,c.height-Y0).data,W=c.width,H=c.height-Y0,col=new Uint8Array(W);
+  for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(d[(y*W+x)*4+3]>16){col[x]=1;break}
+  const segs=[];for(let x=0;x<W;){if(!col[x]){x++;continue}let e=x;while(e<W&&col[e])e++;segs.push([x,e]);x=e}
+  return p.hg=segs.map(([a,b])=>({x:a/S,w:(b-a)/S,sx:a,sw:b-a}))}
+function gateBeamArt(gt,A,B){const L=gateArt('g'+gt.th+'b');if(!L)return false;const p=L[(hash(gt.i+3,gt.j+5)*L.length)|0],[lc,lb]=GBLOG['g'+gt.th+'b'];
+  let P0=A,P1=B;if(P1[0]<P0[0]){P0=B;P1=A}const ov=.1,span=p.w*(1-2*ov),dx=P1[0]-P0[0],dy=P1[1]-P0[1],ax=dx/span,ay=dy/span,k=Math.max(Math.abs(ax),.55),S=p.c.width/p.w,
+    ox=P0[0]-ov*p.w*ax,oy=P0[1]+2-ov*p.w*ay-lc*k;
+  /* hanging trophies first (behind nothing), each kept upright, then the log over their ropes */
+  for(const h of gateHang(p,lb)){const cx=h.x+h.w/2;ctx.drawImage(p.c,h.sx,lb*S,h.sw,p.c.height-lb*S,ox+h.x*ax+(cx-h.x)*(ax-k),oy+cx*ay+lb*k,h.w*k,(p.h-lb)*k)}
+  ctx.save();ctx.transform(ax,ay,0,k,ox,oy);ctx.drawImage(p.c,0,0,p.c.width,lb*S,0,0,p.w,lb);ctx.restore();return true}
 function gatePost(th,X,Y,i,j){const h=GPH[th],sd=hash(i,j);ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;shadow(X+3,Y+1,th=='giant'?20:13,th=='giant'?7:5);
+  {const GA=gateArt('g'+th);if(GA){const p=GA[(sd*GA.length)|0];/* b490: a tighter, darker contact shadow under the sand-drift foot of the desert pillars */if(th=='desert')shadow(X+1,Y-1,11,4);ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);return}}
   if(th=='orc'){/* lashed log totem: bark, rope bands, horned skull, red rag */
     ctx.fillStyle=lin(ctx,X-7,0,X+7,0,['#8a6440','#5e4026','#2e1e10']);ctx.beginPath();ctx.moveTo(X-7,Y);ctx.lineTo(X-6,Y-h);ctx.lineTo(X,Y-h-6);ctx.lineTo(X+6,Y-h);ctx.lineTo(X+7,Y);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.strokeStyle='rgba(30,18,8,.55)';ctx.lineWidth=.8;for(let k=0;k<7;k++){const x=X-4+k*1.4;ctx.beginPath();ctx.moveTo(x,Y-3-k*3);ctx.lineTo(x+(k%2?1:-1),Y-h+8+k*2);ctx.stroke()}
@@ -14215,7 +14258,7 @@ function gatePost(th,X,Y,i,j){const h=GPH[th],sd=hash(i,j);ctx.lineJoin='round';
     ctx.strokeStyle='rgba(20,20,16,.45)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X+4,Y-h+4);ctx.lineTo(X+1,Y-h*.6);ctx.lineTo(X+5,Y-h*.35);ctx.stroke();
     ctx.fillStyle='rgba(90,130,60,.55)';ctx.beginPath();ctx.ellipse(X-7,Y-h*.75,4,7,0,0,6.283);ctx.fill();
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(110,230,255,${gl})`;ctx.lineWidth=1.6;const ry=Y-h*.5;ctx.beginPath();ctx.moveTo(X-4,ry-8);ctx.lineTo(X,ry-2);ctx.lineTo(X+4,ry-8);ctx.moveTo(X,ry-2);ctx.lineTo(X,ry+8);ctx.moveTo(X-4,ry+4);ctx.lineTo(X+4,ry+4);ctx.stroke();ctx.fillStyle=rad(ctx,X,ry,0,18,[`rgba(110,230,255,${.25*gl})`,'rgba(110,230,255,0)']);ctx.fillRect(X-18,ry-18,36,36);ctx.restore()}}
-function gateBeam(gt){const[ax,ay]=iso(gt.a[0],gt.a[1]),[bx,by]=iso(gt.b[0],gt.b[1]),h=GPH[gt.th],A=[ax,ay+HH-h],B=[bx,by+HH-h],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,th=gt.th;ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;
+function gateBeam(gt){const[ax,ay]=iso(gt.a[0],gt.a[1]),[bx,by]=iso(gt.b[0],gt.b[1]),h=GPH[gt.th],A=[ax,ay+HH-h],B=[bx,by+HH-h],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,th=gt.th;if(gateBeamArt(gt,A,B))return;ctx.lineJoin='round';ctx.strokeStyle='#17110c';ctx.lineWidth=1.2;
   const band=(t,c,lift=0,sag=0)=>{ctx.beginPath();ctx.moveTo(A[0],A[1]-lift);ctx.quadraticCurveTo(mx,my-lift+sag,B[0],B[1]-lift);ctx.lineTo(B[0],B[1]-lift-t);ctx.quadraticCurveTo(mx,my-lift-t+sag,A[0],A[1]-lift-t);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.stroke()};
   if(th=='orc'){band(7,lin(ctx,0,my-8,0,my,['#8a6440','#3a2614']),2,4);const sy=my+6;ctx.strokeStyle='#5a3a1e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mx,my-1);ctx.lineTo(mx,sy-4);ctx.stroke();
     ctx.fillStyle=rad(ctx,mx-1,sy-2,0,8,['#fff8e8','#d8ccb0','#8a7e64']);ctx.beginPath();ctx.ellipse(mx,sy,6,5.4,0,0,6.283);ctx.fill();ctx.strokeStyle='#17110c';ctx.stroke();circ(mx-2.2,sy,1.4,'#1a0e08');circ(mx+2.2,sy,1.4,'#1a0e08');
@@ -14241,6 +14284,9 @@ function wallPiece(th,X,Y,i,j){const sd=hash(i+5,j+3);ctx.lineJoin='round';ctx.s
   const dir=nb.length?nb[0]:[1,0],ex=(dir[0]-dir[1])*HW*.5,ey=(dir[0]+dir[1])*HH*.5;
   /* b405: painted wall sections (art/field/w<theme>.webp), drawn for the upper-left/lower-right run and mirrored for the other diagonal */
   const WA=window.FIELDART&&FIELDART.n('w'+th)?FIELDART.cells['w'+th]:null;
+  if(GAPE[id(i,j)]&&GATEART&&window.FIELDART){const sd2=GAPE[id(i,j)],L=FIELDART.n(sd2>0?'gapend':'gapend2')?FIELDART.cells[sd2>0?'gapend':'gapend2']:null;
+    if(L){const p=L[(hash(i+9,j+4)*L.length)|0];let c=p.c,fx=p.fx;if(sd2>0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm;fx=p.w-p.fx}
+      ctx.drawImage(c,X-fx+GAPDX*sd2*-1,Y+5-p.fy+GAPDY,p.w,p.h);return}}
   if(WA){const p=WA[(sd*WA.length)|0];let c=p.c;if(dir[0]==0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm}
     ctx.drawImage(c,X-p.w/2,Y+5-p.fy,p.w,p.h);return}
   if(th=='orc'){/* sharpened log palisade: bark-shaded stakes with pale cut tips, two rope lashings, packed earth at the foot; no outline */
@@ -14671,11 +14717,11 @@ function drawPlayer(px,py,o){
     else if(mk>.02){an='walk';k=Math.floor(((P.walk*9/(2*Math.PI))%1+1)%1*HERO3D.ANIMS.walk)}
     if(!sprOn&&(an[0]=='s'||an[0]=='c'||an=='shot')&&!H3.has(look,(d+HDIR)%8,an)){H3.rush(look,(d+HDIR)%8,an);H3.pump(MOBILE?6:9,true)}
     /* b383 test: ?sprite=knight draws the male knight's walk from the sprite sheet (sprite/hero-sprites.js); null keeps the 3D frame */
-    const ks=window.KSPR&&(KSPR.me=P,KSPR.pick(look,d,an,P.walk,k,P)),f=ks?ks.f:H3.frame(look,(d+HDIR)%8,an,k);
+    const ks=window.KSPR&&(KSPR.me=P,KSPR.pick(look,d,an,P.walk,an=='shot'&&BOWSEQ&&wKind()=='bow'?BOWMAP[k]:k,P)),f=ks?ks.f:H3.frame(look,(d+HDIR)%8,an,k);
     if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const cw=ks&&KSPR.calm,hop=an=='walk'?Math.abs(Math.sin(P.walk*(cw?KSPR.stepK:9)))*mk*(cw?.5:1):0;if(ks&&ks.hd){/* b446 shadow under the drawn feet (sprite/shadowx.js), eased so it glides instead of jumping when the pose changes *//* b456 only the walk eases (its per-frame values swing between the two feet); attack, hit and idle frames put the shadow right under the drawn feet at once */P._shx=P._shx==null||an!='walk'?ks.shx:P._shx+(ks.shx-P._shx)*.45;softShadow(P._shx,0,14-hop*2,5.5-hop)}else shadow(2,0,14-hop*2,5.5-hop);ctx.rotate((P.lean||0)*(cw?.5:1));
       DASH.ghosts(f,sc2,fx0,fy0);KN.back();BOOSTFX.back();lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
-      ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();BOOSTFX.front();ctx.restore();return}}
+      {const dx=(f.s.ox-fx0)*sc2,dy=(f.s.oy-fy0)*sc2,dw=f.s.w*sc2,dh=f.s.h*sc2;if(HITRIM&&P.last<.16&&P.hp>0)heroRim(f.s.c,f.sx,f.s.w,f.s.h,dx,dy,dw,dh,.55*(1-P.last/.16),'rgb(255,238,214)');ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh);HREC=ctx.canvas.id==='cv'||ctx.canvas===GOFF?{g:ctx.canvas===GOFF,M:ctx.getTransform(),a:ctx.globalAlpha,c:f.s.c,sx:f.sx,w:f.s.w,h:f.s.h,dx,dy,dw,dh}:null}psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();BOOSTFX.front();ctx.restore();return}}
   const OL='rgba(30,20,12,.62)';
   const L=lookOf(o),AR=L.ar,WL=L.wl,fem=L.f,longH=fem;
   /* tall build (about 7.5 heads): long legs, upper body raised by LX, small head; knight harness trim: blue (m) / gold (f) */
@@ -14947,6 +14993,16 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
 const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',.45);
 let LIFTA=0;function liftTick(){const k=window.DAYNIGHT&&!DLAY?DAYNIGHT.k:0;/* dungeons have no moonlight: the day amount */LIFTA=LIFT0?0:LIFTD+(LIFTN-LIFTD)*Math.min(1,k)}
 function liftDraw(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const la=LIFTA*f;if(la<.01)return;const pa=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='screen';ctx.globalAlpha=pa*la;ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);ctx.globalCompositeOperation=op;ctx.globalAlpha=pa}
+/* b487 움직임·타격감 보완 (최종 검수 93점 조건부 승인): 그리기만 바꾸고 전투 판정·공격 속도·데미지·이동·충돌은 그대로. 원본 시트 그대로.
+   (1) 활: 화살은 예전처럼 누르는 순간 나가고, 그림만 '당긴 자세(4)'에서 시작해 놓기(5)·후속(6)·내리기(7)로 이어짐. ?bowseq=0 이면 예전 순서
+   (2) 피격: 0.26초 움찔은 그대로, 맞은 직후 0.16초 동안만 몸 바깥 1.2px에 밝은 테두리가 옅어지며 사라짐. ?hitrim=0 이면 끔
+   (3) 여러 마리: 앞쪽 몬스터가 주인공을 덮으면 주인공(무기 포함)을 그 위에 다시 그리고 아주 약한 밝은 테두리. 반투명 없음. ?herotop=0 이면 끔
+   (4) 이름표: 주인공 HP바가 맨 위, 주인공과 겹친 몬스터 이름표는 숨김(현재 대상은 표시), 서로 겹치면 위로 한 칸씩 띄움. ?plates=0 이면 예전 */
+const QOFF=n=>new RegExp('[?&]'+n+'=0(&|$)').test(location.search),BOWSEQ=!QOFF('bowseq'),HITRIM=!QOFF('hitrim'),HEROTOP=!QOFF('herotop'),PLATES2=!QOFF('plates'),BOWMAP=[4,5,5,6,6,6,7,7];
+const HRC=document.createElement('canvas');let HREC=null,HCROWD=false;
+function heroRim(im,sx,w,h,dx,dy,dw,dh,a,col){if(a<.01)return;if(HRC.width<w||HRC.height<h){HRC.width=Math.max(HRC.width,w);HRC.height=Math.max(HRC.height,h)}
+  const g=HRC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,HRC.width,HRC.height);g.drawImage(im,sx,0,w,h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
+  const T=ctx.getTransform(),o=1.2/(Math.hypot(T.a,T.b)||1),pa=ctx.globalAlpha;ctx.globalAlpha=pa*a;for(const[x,y]of[[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(HRC,0,0,w,h,dx+x,dy+y,dw,dh);ctx.globalAlpha=pa}
 /* b471 밤 작은 몬스터: at night the whole frame is multiplied by moonlight blue, so a small brown creature (a spider is 18 px tall)
    sinks into the same near-black as the night grass, body and legs alike. For small monsters only (full at 26 px tall or less,
    fading out by 38 px) and only as strongly as the night itself:
@@ -15105,17 +15161,31 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   const k=Math.sin(Math.PI*Math.min(1,p/.5));ctx.translate(f*k*9,0);ctx.rotate(f*k*.17);
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
-function drawLabel(m){if(m.t.guard)return;
-  if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy0=Y-mobHeadH(m),show=m==target||m==hover,hb=m.hp<m.t.hp||show;
+function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
+  if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy0=Y-mobHeadH(m)+oy,show=m==target||m==hover,hb=m.hp<m.t.hp||show;
   /* b480 (user: "몬스터 공격시 HP바가 점점 위로 올라가"): the plate always stays over its own monster's head. The b458/b460 lift that moved a
      nearby target's plate up above the hero's head is gone; the bar no longer rises while fighting. */
   if(!hb&&!show)return;
   const plate=(hy,al)=>{if(al<=.01)return;ctx.save();ctx.globalAlpha*=al;const top=npBarTop(hy,5);
     if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
-    if(show){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
+    if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
     ctx.restore()};
   plate(hy0,1);
 }
+/* b487 이름표 정리 (?plates=0 이면 예전처럼 전부 그대로): 주인공 HP바는 이 다음에 그려져 늘 맨 위. 주인공 몸·HP바와 겹치는 몬스터 이름표는
+   숨김(현재 공격 대상은 제자리에 표시하되, 이름 글자가 주인공 HP바에 닿으면 이름만 빼고 HP바는 표시). 남은 이름표끼리 겹치면 대상 → 마우스 → 가까운 순으로 자리를 잡고 뒤의 것을 한 칸씩(최대 2칸) 위로,
+   그래도 겹치면 숨김. 띄우는 높이는 부드럽게 따라가고, 대상 이름표는 띄우지 않음(빌드 480: HP바가 몬스터에서 떠오르지 않게). */
+function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=iso(P.x,P.y),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
+  const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
+    const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
+    L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
+  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[];
+  for(const l of L){const m=l.m,r=l.r;let dy=0,ok=true;
+    if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
+    if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
+    if(!ok){m._lpy=0;continue}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);const nn=l.pr==2&&!P.dead&&ov([r[0],r[1],r[2],r[3]-6],HB);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -15253,19 +15323,23 @@ function draw(){
   for(const r of NET.list())list.push({d:r.dx+r.dy,k:7,e:r});
   list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:P.x+P.y,k:3});
   list.sort((a,b)=>a.d-b.d);
-  const[PX,PY]=iso(P.x,P.y);
+  const[PX,PY]=iso(P.x,P.y);HREC=null;HCROWD=false;
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
+    else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}
+        if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     /* b383 test: ?sprite=knight&walk=c8 plays the knight's 5-frame fall from the sprite sheet; null keeps the 3D body below */
     else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=iso(P.x,P.y),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=iso(P.x,P.y),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
+  if(HEROTOP&&HCROWD&&HREC&&!P.dead){const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;heroRim(r.c,r.sx,r.w,r.h,r.dx,r.dy,r.dw,r.dh,.3,'rgb(255,244,226)');ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);ctx.restore()};
+    /* PC with 선명한 화면 off draws the hero through graded() (colour grade + crisp outline in an offscreen sprite): the redraw goes through it again, sprite only (no shadow, no bars) */
+    if(r.g)graded(PX,PY,134,124,67,104,one,true);else one()}
   if(TRAILAT){const t=TRAILAT;TRAILAT=null;drawTrail(t[0],t[1])}
   // cloud shadows drifting over the land
   if(NK<.95)for(const c of clouds){const cx=((c.x+time*14)%(N*HW*2+600))-300-OX-camX,cy=c.y-camY+Math.sin(time*.05+c.r)*20;if(cx+c.r<0||cx-c.r>W||cy+c.r<0||cy-c.r>H)continue;ctx.fillStyle=rad(ctx,cx,cy,0,c.r,[`rgba(10,20,40,${.2*(1-NK)})`,'rgba(10,20,40,0)']);ctx.fillRect(cx-c.r,cy-c.r,c.r*2,c.r*2)}
@@ -15335,7 +15409,7 @@ function draw(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(LQ==0&&!MOBILE){if(!VIG||VIG.w!=W||VIG.h!=H){VIG={w:W,h:H,g:rad(ctx,W/2,H*.46,Math.min(W,H)*.42,Math.max(W,H)*.78,['rgba(0,0,0,0)','rgba(6,4,10,.3)'])}}ctx.fillStyle=VIG.g;ctx.fillRect(0,0,W,H)}
   drawDropLabels();
-  for(const m of MVIS)drawLabel(m);
+  if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
   for(const r of NET.list()){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null,hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn?ny-fz*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}

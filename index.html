@@ -902,6 +902,19 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
   window.LDSCR={done:function(){if(end)return;end=true;bar.style.width='100%';pct.textContent='100%';setTimeout(function(){ov.classList.add('out');setTimeout(function(){ov.hidden=true},300)},120)}};
   /* never stay up for good: lift after 25 s whatever happens */
   setTimeout(function(){window.LDSCR.done()},25000)})()</script>
+<!-- b493: the page is one large file; until its scripts have run, the character screen behind is still empty, so a phone showed a bare dark
+     screen for a while on start. This plain loading card covers that wait and goes away as soon as the page is ready. -->
+<style>#bootLd{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0e11;color:#efe6d2;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;transition:opacity .25s ease;pointer-events:none}
+#bootLd.out{opacity:0}#bootLd img{width:72px;height:72px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+#bootLd b{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:24px;letter-spacing:.08em;color:#efe2c2;text-shadow:0 1px 0 #000}
+#bootLd .bl{width:min(220px,60vw);height:5px;background:#0a0a0c;border:1px solid #5d4a2c;overflow:hidden}
+#bootLd .bl i{display:block;width:34%;height:100%;background:linear-gradient(180deg,#e2c78f,#a8874f);animation:bootLd 1.3s ease-in-out infinite}
+#bootLd small{font-size:13px;color:#d2c4a4;letter-spacing:.04em}
+@keyframes bootLd{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){#bootLd .bl i{animation:none;width:100%}}</style>
+<div id="bootLd" aria-live="polite"><img src="portrait/bg/emblem-s.webp?v=1" alt="" width="72" height="72"><b>손맛 온라인</b><div class="bl"><i></i></div><small>게임을 불러오는 중</small></div>
+<script>(function(){var e=document.getElementById('bootLd');function off(){if(!e||e.classList.contains('out'))return;e.classList.add('out');setTimeout(function(){e.remove()},300)}
+  document.addEventListener('DOMContentLoaded',off);addEventListener('load',off);setTimeout(off,60000)})()</script>
 <div id="game">
 <canvas id="cv"></canvas>
 

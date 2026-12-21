@@ -116,7 +116,10 @@ function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn
 function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);
   if(byTile.has(key(Math.floor(P.x),Math.floor(P.y)))&&!sfree(P.x,P.y)){let best=null;for(let r=.1;r<=1.6&&!best;r+=.1)for(let k=0;k<16;k++){const t=k/16*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(sfree(x,y)){best=[x,y];break}}if(best){P.x=best[0];P.y=best[1];P.mv=null}}
   for(const bd of SH){const F=bd.F,inside=inBox(bd,P.x,P.y),dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
-    const o=!P.dead&&(inside||dd<1.6||P._shopGo===bd&&dd<2.4);if(o&&!bd.op)E.sfx('door');bd.op=o;
+    /* b505: the door opens only for someone right at it: within about 1.3 tiles of the wall straight out in front (door point sits .75 out from the wall) and about a door's width either side
+       (it used to open for anyone within 1.6 tiles, beside it or behind the corner too) */
+    const ux=P.x-bd.door.x,uy=P.y-bd.door.y,fw=ux*bd.door.ox+uy*bd.door.oy,sd=Math.abs(ux*bd.door.oy-uy*bd.door.ox);
+    const o=!P.dead&&(inside||fw>-1.3&&fw<.6&&sd<.95||P._shopGo===bd&&dd<1.4);if(o&&!bd.op)E.sfx('door');bd.op=o;
     bd.cut=clamp(bd.cut+(inside?dt*3.2:-dt*3.2),0,1);
     /* while the shop is opened up, street props standing right behind its back walls would be drawn over the room: lift them out until the roof is back */
     if(bd.cut>0&&!bd.hid){bd.hid=[];for(let i=Math.floor(F.x0)-2;i<=Math.ceil(F.x1)+1;i++)for(let j=Math.floor(F.y0)-2;j<=Math.ceil(F.y1)+1;j++){const cx=i+.5,cy=j+.5;

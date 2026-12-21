@@ -12515,7 +12515,7 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
 function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}INV.bag=INV.bag.slice(0,BAG_MAX)}
   P.hp=maxHp();P.mp=maxMp();closeUI();setName();
-  /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. ?jobfx=0 = the old burst */
+  /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
   if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
   log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);

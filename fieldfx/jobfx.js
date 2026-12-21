@@ -1,4 +1,4 @@
-/* 손맛 온라인 · 10레벨 전직 연출 (fieldfx/jobfx.js, 빌드 489 시안)
+/* 손맛 온라인 · 10레벨 전직 연출 (fieldfx/jobfx.js, 빌드 489, 기본 OFF)
    일반 레벨업(약 1.8초 금빛 기둥)과 확실히 다른, 약 4초짜리 전직 전용 연출입니다. 모두 우리 손으로 짠 코드와 그림입니다.
      0.0~1.0초 ① 전직 시작: 발밑에 직업 마법진이 한 바퀴 그려지며 나타나고, 가장자리에서 빛 알갱이가 천천히 올라옴
      1.0~2.0초 ② 각성: 빛 알갱이가 몸을 감싸 돌며 올라가고, 1.35초에 빛 기둥이 솟음. 기둥이 가장 밝은 1.55초에 새 직업 모습으로 바뀜
@@ -11,9 +11,9 @@
    움직이거나 공격하면 그 자리에서 0.3초 만에 조용히 끝나고 바로 새 모습으로 돌아감(조작을 막지 않음).
    선명함 우선: 화면 전체를 덮는 빛·블러·뿌연 막 없음. 마법진·파동은 또렷한 가는 선, 빛은 몸 둘레 작은 범위만.
    그림은 처음 한 번 직업별로 작은 캔버스에 구워 두고 매 프레임은 drawImage와 짧은 선만 그림. 폰·저화질에서 알갱이 수를 줄임.
-   끄기(비교용): 주소 뒤에 ?jobfx=0 이면 예전 전직(금빛 알갱이 + '전직!' 글자)과 같음. */
+   빌드 489: 실기기 확인용으로 기본 OFF. 주소 뒤에 ?jobfx=1 이 있을 때만 켜짐(그 밖에는 예전 전직: 금빛 알갱이 + '전직!' 글자). 기본 ON 전환은 운영자 최종 승인 뒤. */
 (function(){'use strict';
-if(/[?&]jobfx=0\b/.test(location.search)){window.JOBFX=null;return}
+if(!/[?&]jobfx=1\b/.test(location.search)){window.JOBFX=null;return}
 const T_SWAP=1.55,T_DONE=3.0,T_END=4.2,T_POSE=3.45,T_IDLE=3.6;
 let clock=()=>performance.now()/1000;
 const ST=new WeakMap(),JC=new WeakMap(),JL=new WeakMap();const LIVE=new Set();

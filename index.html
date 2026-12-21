@@ -12466,10 +12466,12 @@ function crScroll(cv){/* parchment with torn edges, stains and two wooden roller
 function crFit(){const st=$('crStage'),a=$('crHall'),b=$('crFx');if(!st)return false;const d=Math.min(2,window.devicePixelRatio||1),w=Math.round(st.clientWidth*d),h=Math.round(st.clientHeight*d);if(w<20||h<20)return false;
   if(a.width!=w||a.height!=h){a.width=b.width=w;a.height=b.height=h;CRT.hall=crHall(a)}
   const sc=$('crScrollBg'),sb=sc&&sc.parentNode;if(sb){const sw=Math.round(sb.clientWidth*d),sh=Math.round(sb.clientHeight*d);if(sw>20&&sh>20&&(sc.width!=sw||sc.height!=sh)){sc.width=sw;sc.height=sh;crScroll(sc)}}return true}
-function crLook(g){return{g,cls:CRT.view,eq:CR_GEAR[CRT.view]||CR_GEAR.squire}}
+/* b496: every new hero starts as a 견습 모험가, so the figure, the 남성/여성 faces and the gear slots always show the squire;
+   the 여명기사·숲그림자·별술사 tabs only explain the path chosen at level 10 */
+function crLook(g){return{g,cls:'squire',eq:CR_GEAR.squire}}
 /* b492: the new-character stage and the 남성/여성 buttons show the painted portraits (portrait/img2, approved in b488) like the character list,
    not the old 3D figure. ?entry2=0 keeps the 3D figure. */
-function crPortrait(g){if(!document.documentElement.classList.contains('e2'))return null;const key=`${CLS[CRT.view]?CRT.view:'squire'}_${g=='f'?'f':'m'}`,C=CRT.pt||(CRT.pt={});let o=C[key];
+function crPortrait(g){if(!document.documentElement.classList.contains('e2'))return null;const key=`squire_${g=='f'?'f':'m'}`,C=CRT.pt||(CRT.pt={});let o=C[key];
   if(!o){o=C[key]={ok:0,bad:0};const im=new Image();im.decoding='async';im.onload=()=>{o.ok=1;o.im=im};im.onerror=()=>{o.bad=1};im.src=`portrait/img2/${key}.webp?v=1`}return o}
 function crPortraitFrames(g){const o=crPortrait(g);if(!o)return null;if(o.bad)return null;if(!o.ok)return 0;
   if(!o.S){const im=o.im,w=im.naturalWidth,h=im.naturalHeight,t=Math.round(h*.1);/* one fixed frame for every portrait so all heroes stand at the same scale, feet on the ring */o.S={f:[im],bb:[0,t,w,h-t]}}return o.S}
@@ -12508,7 +12510,7 @@ function crStart(){if(!CRT.raf)CRT.raf=requestAnimationFrame(crFrame)}
 function crView(c){CRT.view=c;const T=CR_TXT[c];$('crTit').textContent=T[0];$('crBody').innerHTML=T[2];$('crClsN').textContent=T[0];$('crClsS').textContent=T[1];$('crBody').parentNode.scrollTop=0;
   document.querySelectorAll('#crIcons .crIco').forEach(b=>b.classList.toggle('on',b.dataset.c==c));
   const S=$('crStats');S.innerHTML='<h4>타고난 기질</h4>'+CR_STAT.map(([n,v])=>`<div class="crSt"><span>${n}</span><i>${[1,2,3,4,5].map(k=>`<em class="${k<=v[c]?'f':''}"></em>`).join('')}</i></div>`).join('');crSlots(c);drawPick()}
-function crSlots(c){const E=CR_GEAR[c]||{},cell=([q,n],i)=>{const k=E[q];return k&&typeof icon=='function'?`<div class="crSlot f" style="animation-delay:${i*45}ms" title="${n} · ${IT(k).name}">${icon(k)}</div>`:`<div class="crSlot" title="${n}"><span>${n}</span></div>`};
+function crSlots(c){const E=CR_GEAR.squire||{},cell=([q,n],i)=>{const k=E[q];return k&&typeof icon=='function'?`<div class="crSlot f" style="animation-delay:${i*45}ms" title="${n} · ${IT(k).name}">${icon(k)}</div>`:`<div class="crSlot" title="${n}"><span>${n}</span></div>`};
   $('crSlotL').innerHTML=CR_SLOT.slice(0,4).map(cell).join('');$('crSlotR').innerHTML=CR_SLOT.slice(4).map((x,i)=>cell(x,i+4)).join('')}
 {const I=$('crIcons');for(const[c,nm]of[['squire','견습 모험가'],['knight','여명기사'],['elf','숲그림자'],['mage','별술사']]){const b=document.createElement('button');b.type='button';b.className='crIco';b.dataset.c=c;b.setAttribute('aria-label',nm+' 미리보기');
   b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">${CR_ICO[c]}</svg><span>${nm}</span>`;b.onclick=()=>{crView(c);SND.play?.('click')};I.append(b)}}

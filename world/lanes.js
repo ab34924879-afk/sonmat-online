@@ -94,7 +94,13 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
   /* a tile is open ground for a garden when it and all eight around it are plain grass or harmless (flowers, grass tufts), and no road */
   const clean=(i,j)=>{if(!grass(i,j))return false;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const q=id(i+di,j+dj),v=O[q];if(S[q]||(v&&v!==6&&v!==13&&v!==5)||T[q]===o.DIRT||T[q]===o.STONE)return false}return true};
   const used=new Uint8Array(N*N),r=rng(777);let plots=0;
-  const fits=(i,j,w,h)=>{for(let y=j-1;y<=j+h;y++)for(let x=i-1;x<=i+w;x++){if(used[id(x,y)])return false}for(let y=j;y<j+h;y++)for(let x=i;x<i+w;x++)if(!clean(x,y))return false;return true};
+  /* b501: no bed right beside a house (operator's request) */
+  /* b502: four tiles off houses, and none on the way from a gate's guard post to the shops (within six tiles of a house and four of a guard), operator's request */
+  const GD=(o.mobs||[]).filter(m=>m.t&&m.t.guard).map(m=>[m.x,m.y]);
+  const houseIn=(i,j,w,h,r)=>{for(let y=j-r;y<=j+h+r-1;y++)for(let x=i-r;x<=i+w+r-1;x++){const v=O[id(x,y)];if(v===9||v===10||own(x,y))return true}return false};
+  const byHouse=(i,j,w,h)=>{if(houseIn(i,j,w,h,4))return true;if(!houseIn(i,j,w,h,6))return false;
+    for(const[gx,gy]of GD){const dx=Math.max(i-gx,0,gx-(i+w)),dy=Math.max(j-gy,0,gy-(j+h));if(Math.hypot(dx,dy)<4)return true}return false};
+  const fits=(i,j,w,h)=>{if(byHouse(i,j,w,h))return false;for(let y=j-1;y<=j+h;y++)for(let x=i-1;x<=i+w;x++){if(used[id(x,y)])return false}for(let y=j;y<j+h;y++)for(let x=i;x<i+w;x++)if(!clean(x,y))return false;return true};
   const take=(i,j,w,h)=>{for(let y=j;y<j+h;y++)for(let x=i;x<i+w;x++)used[id(x,y)]=1};
   const solidAt=(i,j,rad)=>{/* a solid piece only where nothing solid is within two tiles, so a full lane stays on every side */for(let y=j-2;y<=j+2;y++)for(let x=i-2;x<=i+2;x++){const q=id(x,y);if(S[q]||SOLID.has(q))return false}if(!clean(i,j)||used[id(i,j)])return false;SOLID.set(id(i,j),rad);used[id(i,j)]=1;return true};
   for(let j=Math.floor(C-VR);j<C+VR;j++)for(let i=Math.floor(C-VR);i<C+VR;i++){
@@ -106,7 +112,7 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
         for(const[bx,by,ax]of opts){if(r()<.55&&solidAt(bx,by,.38)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,a:benchArt(ax=='bx')});break}
           if(r()<.5&&solidAt(bx,by,.34)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,a:potArt(bx*5+by)});break}}}
       break}}
-  stats.decor=DEC.length;
+  stats.decor=DEC.length;stats.beds=DEC.filter(p=>!p.pt).map(p=>[p.x,p.y,p.w,p.h]);
   /* the ground props now block: keep them in the walk grid */for(const[q]of SOLID)S[q]=1}
 
 /* ---------- hooks ---------- */

@@ -783,7 +783,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 }
 }
 </style>
-<script src="shop/inworld.js"></script>
+<script src="shop/inworld.js?v=505"></script>
 <style id="crtCss">
 /* ---------- character creation v2: parchment scroll, spotlit hero, gold class emblems, temperament pips (our own design) ---------- */
 #start.crt{z-index:7;align-items:stretch;justify-content:center}
@@ -867,7 +867,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
-<script src="world/lanes.js"></script>
+<script src="world/lanes.js?v=504"></script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=384"></script>
 <script src="world/stairs.js?v=381"></script>
@@ -13902,12 +13902,19 @@ const TBA={},TBD={smith:{h0:250,cat:'tbld1',k:0,side:'R',ax:206,door:[325,330,36
   potion:{h0:211,cat:'tbld2',k:0,side:'L',ax:194,door:[70,260,115,370],win:[[275,150],[245,320],[340,290]],ch:[145,14]},
   sage:{h0:230,cat:'tbld2',k:1,side:'L',ax:202,door:[64,310,114,410],win:[[129,160],[314,170],[189,340],[324,330]],ch:null},
   house:{h0:211,cat:'tbld2',k:2,side:'L',ax:192,door:[60,270,105,370],win:[[125,155],[190,290],[310,290]],ch:[290,12]}};
+/* b503 open doors: the painted shops get a painted open door (art/field/tbld1o.webp, tbld2o.webp: only the door box repainted by
+   gpt-image-2, the rest of each frame is the original) instead of the brown box drawn over the closed door. ?shop2=0 = the old box. */
+const DOOR2=!/[?&]shop2=0(&|$)/.test(location.search);if(DOOR2&&window.FIELDART_META&&FIELDART_META.tbld1){FIELDART_META.tbld1o=FIELDART_META.tbld1;FIELDART_META.tbld2o=FIELDART_META.tbld2}
 function townArt(bd){if(bd.snow||bd.des||!window.FIELDART)return null;const D=TBD[bd.kind];if(!D)return null;const L=FIELDART.want(D.cat);if(!L||!L[D.k])return null;
-  const side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(bd.op?'o':'');if(TBA[key])return TBA[key];
+  /* b505: the open-door art is asked for as soon as the closed building is drawn, so it is in before the door first opens;
+     until it is in, an opening door keeps the closed picture instead of flashing the old brown box */
+  const LO=DOOR2?FIELDART.want(D.cat+'o'):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
+  const op=bd.op&&!wait2;
+  const side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'');if(TBA[key])return TBA[key];
   const p=L[D.k],W2=p.c.width,f=p.h/D.h0,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2,ay=p.h-3*HH-4,pt=([x,y])=>[fx(x)/2-ax,y*f/2-ay];
   const c=document.createElement('canvas');c.width=W2;c.height=p.c.height;const g=c.getContext('2d');
-  if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(p.c,0,0);g.setTransform(1,0,0,1,0,0);
-  if(bd.op){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
+  if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(open2?LO[D.k].c:p.c,0,0);g.setTransform(1,0,0,1,0,0);
+  if(op&&!open2){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
   return TBA[key]={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1}}

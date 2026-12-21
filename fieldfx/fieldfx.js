@@ -13,8 +13,9 @@ const fbm=(x,y,s)=>vn(x,y,s)*.57+vn(x*2.03,y*2.03,s+7)*.29+vn(x*4.1,y*4.1,s+13)*
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 const FTN=!/[?&]fieldtone=0/.test(location.search);
-/* 필드 가독성 시안 (B-041~B-047, 승인 전): ?fr=A,B,C,D,G2 로만 켜짐. 없으면 지금과 똑같음 */
-const FR=new Set((((location.search.match(/[?&]fr=([^&]*)/)||[])[1])||'').split(','));/* b472: calmer grass (see the blade clumps) */
+/* b493 필드 가독성 개선 (B-041~B-047, 승인: A 93, G④ 89, F 92, B 88, C 92, D 92): 기본 ON.
+   ?fr=0 이면 모두 끔(빌드 492와 같음), ?fr=A,C 처럼 적으면 적은 것만 켬. 각 효과는 해당 지역에만 걸림 (E.darkW, E.desert, E.orcPlain, E.campW) */
+const FR=(()=>{const m=location.search.match(/[?&]fr=([^&]*)/);return new Set(m?decodeURIComponent(m[1]).split(','):['A','B','C','D','G2','G3','F'])})();/* b472: calmer grass (see the blade clumps) */
 
 const FRC=FR.has('C'),FRD=FR.has('D');
 /* ---------------- ground ---------------- */
@@ -27,7 +28,7 @@ const CL=[
  /*4 sand       */{ph:'sand',  tl:3.2,a:1,  base:'hsl(44,46%,65%)', mul:'hsl(42,40%,96%)'},
  /*5 dry grass  */{ph:'dry',   tl:3.4,a:1,  base:'hsl(47,36%,42%)', mul:'hsl(44,34%,90%)'},
  /*6 ash/scorch */{ph:'ash',   tl:2.4,a:1,  base:'hsl(16,8%,17%)',  mul:'hsl(14,10%,78%)'},
- /*7 dark ground*/FR.has('A')?{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'}:{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
+ /*7 dark ground*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,11%,20%)',mul:'hsl(262,14%,40%)'},
  /*8 snow       */{ph:'snow',  tl:3.2,a:1, base:'hsl(210,30%,94%)',mul:'hsl(210,20%,97%)'},
  /*9 frost      */{ph:'snow',  tl:3.2,a:1, base:'hsl(211,20%,88%)',mul:'hsl(212,18%,94%)',ph2:'snow2',a2:.35},
  /*10 ice       */{ph:'ice',   tl:4,  a:1,  base:'hsl(203,47%,67%)',mul:'hsl(200,25%,96%)'},
@@ -42,9 +43,11 @@ const CL=[
  /*16 basalt    */{ph:'ash',   tl:2.6,a:1,  base:'hsl(12,9%,13%)',  mul:'hsl(10,8%,72%)'},
  /*17 red scorch*/{ph:'ash',   tl:2.8,a:1,  base:'hsl(10,30%,19%)', mul:'hsl(12,34%,82%)'},
  /*18 cinder way*/{ph:'ash',   tl:2.0,a:.9, base:'hsl(18,7%,25%)',  mul:'hsl(20,6%,96%)'},
- /* 시안 G2 (오크 정찰 야영지 풀밭만, E.campW): grass and forest floor with a little less yellow and colour, same photo texture and brightness */
+ /* b493 G2 (오크 정찰 야영지 풀밭만, E.campW): grass and forest floor with a little less yellow and colour, same photo texture and brightness */
  /*19 camp grass */{ph:'grass', tl:2.4,a:1,  base:'hsl(110,26%,31%)',mul:'hsl(118,13%,88%)'},
- /*20 camp floor */{ph:'forest',tl:2.8,a:1,  base:'hsl(100,22%,24%)', mul:'hsl(112,12%,82%)'}];
+ /*20 camp floor */{ph:'forest',tl:2.8,a:1,  base:'hsl(100,22%,24%)', mul:'hsl(112,12%,82%)'},
+ /* b493 A (검은 바닥, E.darkW 지역만): the same dark ground a little lighter, same hue and photo texture */
+ /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'}];
 const NC=CL.length;
 function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
@@ -147,7 +150,7 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
   const FT=!/[?&]fieldtone=0/.test(location.search);
   for(let v=0;v<6;v++)STAMPS.blade.push(clump(v<3?['#1f3d14','#2f5a1e','#4a7c2c',FT?'#5f8a3c':'#6fa042',FT?'#7c9e50':'#9cc864']:['#24401a','#36602a','#557f35',FT?'#6c8f45':'#7ea84d',FT?'#8ea660':'#b5d47a'],14+(r()*8|0),4,10,.9));
   for(let v=0;v<4;v++)STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],12+(r()*8|0),4,9,.8));
-  /* 시안 D: more dry clumps of different heights and spread, plus mirrored copies (the blades lean the other way) */
+  /* b493 D (오크 벌판만): more dry clumps of different heights and spread, plus mirrored copies (the blades lean the other way) */
   if(FRD){for(let v=0;v<6;v++){const sp=v%3;STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],(sp==0?6:sp==1?10:16)+(r()*6|0),sp==2?3:5,sp==0?11:sp==1?8:6,.8))}
     for(let v=0,n=STAMPS.dblade.length;v<n;v++){const a=STAMPS.dblade[v],c=mk(a.width,a.height),g=c.getContext('2d');g.translate(a.width,0);g.scale(-1,1);g.drawImage(a,0,0);STAMPS.dblade.push(c)}}
   /* snow stamps: straw-coloured grass and dark heather sticking out of a little snow mound; stones with a snow cap */
@@ -157,7 +160,7 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
     const cols=v<(FRC?7:4)?['#6a5a3a','#8a7448','#a8925c','#c8b27a','#ddd0a0']:['#3a3028','#4a3a2e','#5e4a3a','#6e5a48','#8a7a66'],n=9+(r()*8|0);
     for(let k=0;k<n;k++){const x=8+r()*16,y=17+r()*2,h=3+r()*(v<(FRC?7:4)?8:5),lean=(r()-.5)*4+(x-16)*.2;g.strokeStyle=cols[(r()*cols.length)|0];g.lineWidth=.55+r()*.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}
     if(!FRC){g.fillStyle='rgba(250,252,255,.96)';g.beginPath();g.ellipse(16,18.6,8.5,2.4,0,0,6.283);g.fill();g.fillStyle='rgba(200,214,236,.6)';g.beginPath();g.ellipse(17,19.6,7,1.2,0,0,6.283);g.fill()}
-    else{/* 시안 C: the drift around the roots is snow-coloured, of its own size and brightness, and fades into the snow (no flat white disc) */
+    else{/* b493 C: the drift around the roots is snow-coloured, of its own size and brightness, and fades into the snow (no flat white disc) */
       const rx=6.5+r()*4,ry=rx*(.26+r()*.08),L=76+r()*14,ox=16+(r()-.5)*2,q2=g.createRadialGradient(0,0,0,0,0,1);
       q2.addColorStop(0,`hsla(212,22%,${L}%,.95)`);q2.addColorStop(.6,`hsla(212,20%,${L-2}%,.7)`);q2.addColorStop(1,`hsla(212,18%,${L-6}%,0)`);
       g.save();g.translate(ox,18.7);g.scale(rx,ry);g.fillStyle=q2;g.beginPath();g.arc(0,0,1,0,6.283);g.fill();g.restore();
@@ -175,7 +178,7 @@ function ground(g,E){const it=groundGen(g,E);let x;do x=it.next();while(!x.done)
 const PEA=1.0,PEB=.5;/* b474 path-edge warp: broad wander, fine fray (tiles) */
 function* groundGen(g,E){
   const{T,N,HW,HH,OX,GTX,TY}=E;if(!GTX||!GTX.grass)return false;const T0=performance.now();let Tm=0,Tc=0;
-  const FRA=FR.has('A'),FRB=FR.has('B'),DES=FRB&&E.desert||null,CAMP=FR.has('G2')&&E.campW||null;
+  const DKW=FR.has('A')&&E.darkW||null,DES=FR.has('B')&&E.desert||null,CAMP=FR.has('G2')&&E.campW||null;
   const MOB=!!E.MOBILE,i0b=E.BI0|0,i1b=E.BI1==null?N:E.BI1,j0b=E.BJ0|0,j1b=E.BJ1==null?N:E.BJ1;
   /* tile type -> natural class (-1 = keep the tile's own art: water, paving, ruins, caves, piers) */
   const map=new Int8Array(32).fill(-1);map[TY.GR]=0;map[TY.DIRT]=3;map[TY.SAND]=4;map[TY.DRY]=5;map[TY.ASH]=6;map[TY.LAVA]=6;map[TY.DARK]=7;
@@ -200,7 +203,7 @@ function* groundGen(g,E){
   const pat=(x,k)=>{const cv=texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
-  /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 19 classes now) */
+  /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 22 classes now) */
   let wvM=0,ownP=false;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
   const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:-c-2;wv[k]+=w;wvM|=1<<k};
   for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
@@ -222,11 +225,13 @@ function* groundGen(g,E){
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
       /* b389 speed: only the few classes this pixel touched are visited (wvM holds them as bits, lowest first), never all twenty;
          every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
-      const soft=(FRA&&(wvM&128)&&(wvM&~(128|1<<NC)))||(DES&&(wvM&16)&&(wvM&39)&&DES(u,v));
+      const dkw=DKW&&(wvM&128)?DKW(u,v):0;
+      const soft=(dkw>0&&(wvM&~(128|1<<NC)))||(DES&&(wvM&16)&&(wvM&39)&&DES(u,v));
       let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=soft?(DES&&(wvM&16)?w*Math.sqrt(w):w*w*Math.sqrt(w)):w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b474: a crisper edge on paths */wv[k]=w4;s+=w4}}
       for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
         const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}
+      if(dkw>0&&wv[7]>0){wv[21]+=wv[7]*dkw;wv[7]*=1-dkw;wvM|=1<<21}
       if(CAMP&&(wv[0]>0||wv[1]>0)){const cw2=CAMP(u,v);if(cw2>0){wv[19]+=wv[0]*cw2;wv[20]+=wv[1]*cw2;wv[0]*=1-cw2;wv[1]*=1-cw2;wvM|=1<<19|1<<20}}
       if(wv[3]>0){/* paths get grass growing back along their middle in places */
         const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg);wvM|=1}
@@ -256,7 +261,7 @@ function* groundGen(g,E){
     g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-t2;yield 0;
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */
-  const S=stamps(),O=E.O;g.save();
+  const S=stamps(),O=E.O,ORP=E.orcPlain||null;g.save();
   for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8&&!(E.snowLitter&&(c==8||c==9||c==14)))continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
     const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
     const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/2*sc,hh=s.height/2*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
@@ -271,8 +276,8 @@ function* groundGen(g,E){
     else if(c==3){if(h<.45)at(S.peb[(h2*10|0)],0,.8);if(h3<.15)at(S.twig[(h*6|0)],1,.9)}
     else if(c==0){if(f>.5){if(h<.55)at(S.leaf[(h2*6|0)],0,1);if(h3<.25)at(S.twig[(h*6|0)],1,1)}else{if(h<.07)at(S.peb[(h2*10|0)],0,.8);if(h3<.05)at(S.twig[(h*6|0)],1,.9)}}
     if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<(FTN&&b?.45:.75))at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
-    else if(c==5){if(!FRD){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
-      else{/* 시안 D: how many clumps a tile gets follows a slow noise (bare patches and thicker ones), each its own size */const dn=fbm(i/6,j/6,91),nb=dn<.38?0:dn<.5?1:dn<.62?2:3;
+    else if(c==5){if(!(FRD&&ORP&&ORP(i,j))){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
+      else{/* b493 D: how many clumps a tile gets follows a slow noise (bare patches and thicker ones), each its own size */const dn=fbm(i/6,j/6,91),nb=dn<.38?0:dn<.5?1:dn<.62?2:3;
         for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.8)at(S.dblade[(H32(i,j,70+b)*S.dblade.length|0)],3+b,.55+H32(i,j,80+b)*.75)}}}
     if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}
   g.restore();FIELDFX.last={mask:Tm|0,comp:Tc|0,total:(performance.now()-T0)|0};

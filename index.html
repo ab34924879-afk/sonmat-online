@@ -9823,18 +9823,23 @@ for(const[id,m]of[['codeCopy','copy'],['codeLoad','load'],['codeCopyS','copy'],[
 /* fullscreen: button, plus an automatic try on the first touch after turning the phone sideways (browsers need a tap to allow it) */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let fsBlocked=false,fsWant=false;
-function goFull(quiet){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+function goFull(quiet,auto){const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!f||document.fullscreenEnabled===false&&!el.webkitRequestFullscreen){fsBlocked=true;if(!quiet)toast('이 브라우저에서는 전체화면을 쓸 수 없어요');return}
-  try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.then(()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}).catch(()=>{fsBlocked=true;if(!quiet)toast('이 브라우저에서는 전체화면을 쓸 수 없어요')})}catch(e){fsBlocked=true}}
+  try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.then(()=>{try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}).catch(()=>{if(!auto)fsBlocked=true;if(!quiet)toast('이 브라우저에서는 전체화면을 쓸 수 없어요')})}catch(e){fsBlocked=true}}
 function exitFull(){(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)}
-$('fsBtn').onclick=e=>{e.stopPropagation();fsEl()?exitFull():goFull(false)};
+$('fsBtn').onclick=e=>{e.stopPropagation();if(fsEl()){fsUserOff=true;exitFull()}else{fsUserOff=false;fsBlocked=false;goFull(false)}};
 {const de=document.documentElement;if(!(de.requestFullscreen||de.webkitRequestFullscreen))$('fsBtn').style.display='none'}
 const isLand=()=>innerWidth>innerHeight;
 addEventListener('orientationchange',()=>setTimeout(()=>{fsWant=isLand()&&document.body.classList.contains('touch')&&!fsEl()&&!fsBlocked;resize()},250));
 /* b468: also when the game was opened already sideways on a phone (browser tab, or an app shortcut that still shows the address bar):
    the first touch asks for full screen once, so the address and status bars stop eating the short landscape height. The Android app hides them itself. */
-let fsAuto=false;
-addEventListener('pointerdown',e=>{if((fsWant||(!fsAuto&&e.pointerType=='touch'&&isLand()&&!/SonmatApp/.test(navigator.userAgent)))&&!fsEl()&&!fsBlocked){fsWant=false;fsAuto=true;goFull(true)}},{passive:true});
+/* b470: the try runs on the touch's pointerup (a finger's pointerdown does not count as a user tap for full screen, so phones refused it),
+   a refused auto try does not block later ones (up to 4 taps), and when the phone drops full screen (app switch, back swipe) the next tap asks again.
+   Leaving full screen with the ⛶ button turns the auto try off until ⛶ is pressed again. */
+let fsTries=0,fsUserOff=false;
+const fsAutoOk=()=>document.body.classList.contains('touch')&&isLand()&&!/SonmatApp/.test(navigator.userAgent);
+addEventListener('pointerup',e=>{if(e.pointerType!='touch'||fsUserOff||fsEl()||fsBlocked||fsTries>=4)return;if(fsWant||fsAutoOk()){fsWant=false;fsTries++;goFull(true,true)}},{passive:true});
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(fsEl())fsTries=0;else if(!fsUserOff)fsTries=0});
 
 /* ---------- input ---------- */
 const keys=new Set(),joy={x:0,y:0};
@@ -10451,7 +10456,7 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   scr:(x,y)=>{const r=cv.getBoundingClientRect(),[X,Y]=iso(x,y);return[r.left+X*ZM,r.top+Y*ZM]},
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
-function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
+function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
   P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();{let had=null;try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();log('초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
 // touch joystick
 const pad=$('pad'),knob=$('knob');let padId=null;

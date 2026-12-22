@@ -79,7 +79,7 @@ function tick(dt){if(!E||!E.cloud.S||E.net.down)return;const P=E.P,t=Date.now();
     const q=D[side],o=D[side=='a'?'b':'a'],r=E.net.list().find(r=>r.uid===o.u);
     P.hp=Math.max(1,Math.min(E.maxHp(),q.hp/q.mx*E.maxHp()));foe.hp=o.hp;if(r){foe.x=r.dx;foe.y=r.dy}
     hold=now()<D.t0||!!(q.stn&&now()<q.stn);if(hold){P.mv=null;P.pend=null;E.freeze()}
-    if(now()<D.t0&&!r)hold=true;E.sel(o.u);if(now()>=D.t0)E.aim(foe);
+    if(now()<D.t0&&!r)hold=true;E.sel(o.u);E.aim(foe);
     const out=now()>=D.t0&&(!inRing(P)||E.lay()!=0||r&&!inRing(foe)),gap=out||!r||now()>=D.end?1000:4000;if(D.st=='fight'&&t-chkT>gap){chkT=t;send({a:'check'})}
   }
   hud()}

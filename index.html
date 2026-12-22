@@ -15259,7 +15259,7 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
    ?lift=0 turns it off (old look); ?liftd= / ?liftn= set the day / night amount in % for review */
 const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',.45);
 let LIFTA=0;function liftTick(){const k=window.DAYNIGHT&&!DLAY?DAYNIGHT.k:0;/* dungeons have no moonlight: the day amount */LIFTA=LIFT0?0:LIFTD+(LIFTN-LIFTD)*Math.min(1,k)}
-/* B-070 people on phones: a figure's strip (up to 1736x217) was shrunk to about half size again on every draw, twice per person (picture and night lift),
+/* b533 (B-070) people on phones: a figure's strip (up to 1736x217) was shrunk to about half size again on every draw, twice per person (picture and night lift),
    with the 'high' filter that rebuilds the reduced copies of the whole strip each time. figDraw keeps each frame once at the exact screen size, shrunk with
    the same filter, and draws that 1:1 on whole screen pixels, so nothing is resampled twice (the camera is rounded once for all, as in drawFence, so people
    standing still never shift against each other). Your own hero leans while walking and keeps the direct way. Cells are filled only when a frame is first shown; a new zoom or resolution starts a new strip */

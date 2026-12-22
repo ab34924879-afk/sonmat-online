@@ -25,7 +25,7 @@ C.LOOK={sol:{ok:1,pave:1,tex:1.5,art:{amt:.55,lim:16},/* oldWater: rivers and la
   cast:{rgb:'14,12,26',steps:[[46,.13],[36,.14],[24,.15]],slope:.24,/* [length, strength]: three steps give a soft end */
     crown:{rgb:'12,14,22',x:24,y:6,rx:46,ry:17,a:.34}}},/* tree crown */
 /* dry grass and dirt */
-orc:{oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:15},grain:.03,
+orc:{ok:1,oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:15},grain:.03,
   contact:{rgb:'26,16,8',lines:[[13,.12],[7,.17],[3,.24]],root:{rgb:'24,16,10',x:2,y:1,rx:13,ry:5,a:.46}},
   cast:{rgb:'26,18,14',steps:[[46,.12],[36,.13],[24,.14]],slope:.24,crown:{rgb:'24,18,14',x:24,y:6,rx:46,ry:17,a:.3}}},
 /* already dark: shadows stay light so the ground does not close up under the monsters */

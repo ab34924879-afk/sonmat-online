@@ -96,10 +96,10 @@ SPEC['gruinb'] = ('raw_gruinb.png', 2, 52)
 # B-050 7번 용기의 탑: one painted tower, same design as the old sprite (plinth about 156px wide, top about as high as the old one), anchored at the middle of its round plinth
 SPEC['ctower'] = ('raw_tower.png', 1, 440)
 # B-050 8·16번 솔빛 던전 입구(폐광)·서리 던전 입구(눈 덮인 동굴), 9번 서리 여왕의 왕좌: anchored at the middle of the pit's / dais's ground diamond
-SPEC['solgate'] = ('raw_solgate.png', 1, 131)  # b520 open front-left side, steps going down
+SPEC['solgate'] = ('raw_solgate.png', 1, 129)  # b520 open front-left side, steps going down
 SPEC['icegate'] = ('raw_icegate.png', 1, 210)
 SPEC['ithrone'] = ('raw_ithrone.png', 1, 156)
-ANCHOR2.update({'solgate': (0.478, 0.71), 'icegate': (0.503, 0.847), 'ithrone': (0.498, 0.846)})
+ANCHOR2.update({'solgate': (0.477, 0.708), 'icegate': (0.503, 0.847), 'ithrone': (0.498, 0.846)})
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 

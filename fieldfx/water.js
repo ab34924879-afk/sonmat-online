@@ -1,0 +1,92 @@
+/* 손맛 온라인 · 강물 그림 (WATERFX). Off: ?water=0 (the water as it was).
+   Pictures only: water tiles, collision, depth and the approved waterline (seaInit's field) are read, never changed.
+   paint(g,E) : generator, called while a ground chunk is baked. Bed, depth, wet bank, stones and waterline all go into the chunk,
+                so standing water costs nothing per frame.
+   flow(c,E)  : per frame. A few dozen small ripple pictures drift downstream, each with its own length, pace and offset.
+   on(q)      : this tile belongs to the new water, so the old painter leaves it alone. */
+(function(){'use strict';
+const OFF=/[?&]water=0\b/.test(location.search),M=window.WATER_META,IM={},RS=2;let n=0,K=null,N=0,AN=null,WV=null;
+if(OFF||!M){window.WATERFX={ready:false,on:()=>false,init(){},*paint(){},flow(){},onReady(){}};return}
+const cbs=[];for(const k of['wbed','wdeep','wrock']){const g=new Image();g.decoding='async';g.onload=()=>{IM[k]=g;if(++n==3){W.ready=true;for(const f of cbs)f()}};g.src='art/field/'+k+'.webp?v=1'}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const H=(i,j,s)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s|0,1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+/* E: {N,T,WATER,RIV (tiles of the river to repaint)} -> K: 1 = the river itself, 2 = land or other tiles right beside it */
+function init(E){if(K)return;N=E.N;K=new Uint8Array(N*N);for(let q=0;q<N*N;q++)if(E.RIV[q]&&E.T[q]==E.WATER){const i=q%N,j=(q/N)|0;
+  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const p=y*N+x;if(!a&&!b)K[p]=1;else if(!K[p]&&!(E.T[p]==E.WATER&&!E.RIV[p]))K[p]=2}}}
+const on=q=>!!K&&W.ready&&K[q]>0;
+/* the approved waterline: seaInit's land field with the same smoothing and the same low noise as seaCell, plus a finer wobble so the edge is
+   not one long smooth curve. x,y in tiles; < .5 is water */
+function field(E,x,y){const wm=E.wm;x-=.5;y-=.5;const i=Math.max(0,Math.min(N-2,Math.floor(x))),j=Math.max(0,Math.min(N-2,Math.floor(y))),q=j*N+i,a=wm[q],b=wm[q+1],c=wm[q+N],d=wm[q+N+1];
+  if(a+b+c+d==4)return 1;if(a+b+c+d==0)return 0;const fx=x-i,fy=y-j,sx=fx*fx*(3-2*fx)*.5+fx*.5,sy=fy*fy*(3-2*fy)*.5+fy*.5;
+  let m=(a*(1-sx)+b*sx)*(1-sy)+(c*(1-sx)+d*sx)*sy;if(m>0&&m<1)m+=(E.noise(x*.8,y*.8,333)-.5)*.2+(E.noise(x*2.7,y*2.7,57)-.5)*.055;return m}
+const depth=(E,x,y)=>{const dd=E.dd;x-=.5;y-=.5;const i=Math.max(0,Math.min(N-2,Math.floor(x))),j=Math.max(0,Math.min(N-2,Math.floor(y))),q=j*N+i,fx=x-i,fy=y-j;return(dd[q]*(1-fx)+dd[q+1]*fx)*(1-fy)+(dd[q+N]*(1-fx)+dd[q+N+1]*fx)*fy};
+/* outline of field<L as closed loops in world px (marching squares over the sample grid F, whose border is land) */
+function outline(F,w,h,L,px){const nx=new Map(),P=[];const ex=(x,y,v)=>(y*w+x)*2+v,pt=k=>{const v=k&1,t=k>>1,x=t%w,y=(t/w)|0,a=F[t],b=F[v?t+w:t+1],u=(L-a)/(b-a);return px(x+(v?0:u),y+(v?u:0))};
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const t=y*w+x,c=(F[t]<L?1:0)|(F[t+1]<L?2:0)|(F[t+w+1]<L?4:0)|(F[t+w]<L?8:0);if(!c||c==15)continue;
+    const T=ex(x,y,0),R=ex(x+1,y,1),B=ex(x,y+1,0),l=ex(x,y,1);/* water kept on one side */
+    const s={1:[[l,T]],2:[[T,R]],3:[[l,R]],4:[[R,B]],5:[[l,T],[R,B]],6:[[T,B]],7:[[l,B]],8:[[B,l]],9:[[B,T]],10:[[T,R],[B,l]],11:[[B,R]],12:[[R,l]],13:[[R,T]],14:[[T,l]]}[c];for(const[a,b]of s)nx.set(a,b)}
+  while(nx.size){const s=nx.keys().next().value,o=[];let k=s;while(nx.has(k)){const b=nx.get(k);nx.delete(k);o.push(pt(k));k=b}if(o.length>3)P.push(o)}return P}
+const pathOf=P=>{const p=new Path2D();for(const o of P){const n=o.length,a=o[n-1],b=o[0];p.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2);for(let k=0;k<n;k++){const c=o[k],d=o[(k+1)%n];p.quadraticCurveTo(c[0],c[1],(c[0]+d[0])/2,(c[1]+d[1])/2)}p.closePath()}return p};
+/* a stone from the sheet with its foot at x,y */
+const stone=(g,k,x,y,s,fl)=>{const b=M.rock[k],w=b[2]*s,h=b[3]*s;g.save();g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(IM.wrock,b[0],b[1],b[2],b[3],-w/2,-h*.8,w,h);g.restore()};
+let SC=null;
+/* E: g, bx,by,bw,bh (chunk in world px), i0,i1,j0,j1 (its tiles), GS, OX,HW,HH, wm,dd, noise */
+function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(x,y)=>[(x-y)*HW+OX,(x+y)*HH];
+  /* tiles of the river that really touch this chunk */
+  let a0=1e9,a1=-1,b0=1e9,b1=-1;const L=[];for(let j=E.j0;j<E.j1;j++)for(let i=E.i0;i<E.i1;i++){if(!K[j*N+i])continue;const[X,Y]=PX(i,j);if(X+HW*2<bx||X-HW*2>bx+bw||Y+HH*4<by||Y-HH*2>by+bh)continue;L.push([i,j]);if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;if(j>b1)b1=j}
+  if(!L.length)return;const R=5,w=(a1-a0+1)*R+3,h=(b1-b0+1)*R+3,F=new Float32Array(w*h).fill(1);
+  let c=0;for(const[i,j]of L){for(let v=0;v<=R;v++)for(let u=0;u<=R;u++)F[((j-b0)*R+v+1)*w+(i-a0)*R+u+1]=field(E,i+u/R,j+v/R);if(++c%500==0)yield 1}
+  /* a sample that was cut off at the edge of the listed tiles stays land there; the listed tiles reach past the chunk, so it never shows */
+  const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),edge=outline(F,w,h,.5,G),bank=pathOf(outline(F,w,h,.66,G)),wet=pathOf(outline(F,w,h,.585,G)),wat=pathOf(edge);yield 1;
+  g.save();
+  /* 1 damp earth, two clear steps instead of a haze */
+  g.fillStyle='rgba(36,30,18,.34)';g.fill(bank);g.fillStyle='rgba(30,25,16,.5)';g.fill(wet);
+  g.save();g.clip(wat);
+  /* 2 the bed */
+  const bed=E.pb||(E.pb=g.createPattern(IM.wbed,'repeat'));g.fillStyle=bed;g.fillRect(bx,by,bw,bh);yield 1;
+  /* 3 deep water over it: the painted surface, let through by depth. The mask is small and smooth on purpose, only its shape matters */
+  {const D=4,mw=(a1-a0+3)*D,mh=(b1-b0+3)*D,m=mk(mw,mh),mg=m.getContext('2d'),im=mg.createImageData(mw,mh),P=im.data,d2=mk(mw,mh),dg=d2.getContext('2d'),im2=dg.createImageData(mw,mh),Q=im2.data;let k=0;
+   for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D,z=depth(E,x,y)+(E.noise(x*.42,y*.42,91)-.5)*1.5+(E.noise(x*1.3,y*1.3,19)-.5)*.6;k=(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4;
+     P[k+3]=255*(.24+.68*sst(.5,2.7,z));Q[k]=8;Q[k+1]=36;Q[k+2]=50;Q[k+3]=255*.3*sst(2.1,3.9,z)}
+   mg.putImageData(im,0,0);dg.putImageData(im2,0,0);yield 1;
+   const cw=Math.ceil(bw*GS),ch=Math.ceil(bh*GS);if(!SC||SC.width!=cw||SC.height!=ch)SC=mk(cw,ch);const s=SC.getContext('2d'),iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true};
+   s.setTransform(GS,0,0,GS,-bx*GS,-by*GS);s.globalCompositeOperation='copy';s.fillStyle=s.createPattern(IM.wdeep,'repeat');s.fillRect(bx,by,bw,bh);s.globalCompositeOperation='destination-in';iso(s);s.drawImage(m,0,0);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='source-over';
+   g.drawImage(SC,bx,by,cw/GS,ch/GS);SC.width=SC.height=1;SC=null;yield 1;
+   g.save();iso(g);g.drawImage(d2,0,0);g.restore()}
+  /* 4 the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
+  for(const[o,a]of[[7,.2],[3.5,.34]]){const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));g.fillStyle=`rgba(14,20,14,${a})`;g.fill(p,'evenodd')}
+  g.restore();yield 1;
+  /* 5 waterline: a thin pale lip, broken up and uneven, never an outline all the way round */
+  g.lineCap='round';for(const o of edge)for(let k=0;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length],v=E.noise(p[0]/26,p[1]/15,71);if(v<.48)continue;if(Math.hypot(q[0]-p[0],q[1]-p[1])>40)continue;
+    g.strokeStyle=`rgba(178,194,166,${Math.min(.55,(v-.46)*2).toFixed(2)})`;g.lineWidth=.7+(v-.48)*1.6;g.beginPath();g.moveTo(p[0],p[1]+.8);g.lineTo(q[0],q[1]+.8);g.stroke()}
+  /* 6 stones: on the water side of the line only, so they never look like something to walk round. Seeded by tile, so chunks agree */
+  const st=[];for(const[i,j]of L){const h0=H(i,j,5)/(.25+1.5*sst(.38,.72,E.noise(i/4.3,j/4.3,45)));if(K[j*N+i]!=1||h0>.36)continue;const x=i+.25+H(i,j,6)*.5,y=j+.25+H(i,j,7)*.5,f=field(E,x,y);if(f>.47||E.O[j*N+i])continue;const z=depth(E,x,y);if(z>1.5)continue;const[X,Y]=PX(x,y),h1=H(i,j,8);
+    const kind=h0<.03&&f<.4?4+(h1*4|0):h0<.12?(h1*4|0):8+(h1*4|0);st.push([Y,X,kind,(kind>7?.36:.2)+H(i,j,9)*(kind>7?.2:.26),h1*7%1<.5,f])}
+  st.sort((a,b)=>a[0]-b[0]);for(const[Y,X,k,s,fl]of st){const b=M.rock[k],rw=b[2]*s*.5;
+    if(k<8){g.fillStyle='rgba(8,18,18,.38)';g.beginPath();g.ellipse(X+1.5,Y+.6,rw*1.08,rw*.4,0,0,6.283);g.fill()}
+    g.globalAlpha=k>7?.8:1;stone(g,k,X,Y,s,fl);g.globalAlpha=1;
+    if(k<8){g.strokeStyle='rgba(176,196,176,.4)';g.lineWidth=.8;g.beginPath();g.ellipse(X,Y+.4,rw*1.1,rw*.42,0,.35,1.5);g.stroke();g.beginPath();g.ellipse(X,Y+.4,rw*1.16,rw*.46,0,1.9,2.7);g.stroke()}}
+  g.restore()}
+/* ripple pictures: eight loose groups of tapered, slightly bent strokes, no two alike, in two tints (pale crests, dark hollows).
+   CW x CH picture px, drawn once at start */
+const CW=300,CH=72,NW=8;
+function waves(){WV=[];for(const[col,sd]of[['#c3dace',1],['#0c2a34',2]]){const c=mk(CW,CH*NW),g=c.getContext('2d');g.fillStyle=col;
+  for(let k=0;k<NW;k++){let n=0;const r=()=>H(k,n++,sd*97),m=5+(r()*4|0);for(let q=0;q<m;q++){const L=20+Math.pow(r(),2)*105,x0=8+r()*(CW-16-L),y0=CH*k+CH*(.16+.68*(q+r()*.8)/m),wd=1.3+r()*1.5+L*.008,b1=(r()-.5)*L*.2,b2=(r()-.5)*L*.07,ph=r()*6.283,P=14,up=[],dn=[];
+      for(let t=0;t<=P;t++){const u=t/P,y=y0+b1*Math.sin(u*Math.PI)+b2*Math.sin(u*7+ph),e=wd*Math.pow(Math.sin(u*Math.PI),.8)*(.7+.3*Math.sin(u*9+ph));up.push([x0+u*L,y-e]);dn.unshift([x0+u*L,y+e*.6])}
+      g.globalAlpha=.4+r()*.6;g.beginPath();up.concat(dn).forEach(([x,y],t)=>t?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}}
+  WV.push(c)}}
+/* where ripples start: worked out once per tile, kept as a byte (0 unknown, 1 none, 2+ = picture) */
+function anchor(E,i,j){const q=j*N+i;if(H(i,j,31)>.5)return 1;const x=i+.5,y=j+.5,fx=E.FX[q*2],fy=E.FX[q*2+1];if(!fx&&!fy||depth(E,x,y)<1.35)return 1;
+  for(const t of[-2.3,-1.2,1.2,2.3])for(const s of[-.45,.45])if(field(E,x+fx*t-fy*s,y+fy*t+fx*s)>.36)return 1;return 2+(H(i,j,32)*NW|0)}
+/* E: c, camX,camY,W,H,r=[i0,i1,j0,j1],time,FX (flow per tile), HW,HH, wm,dd,noise, LQ */
+function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Array(N*N);const[i0,i1,j0,j1]=E.r,{HW,HH,time}=E;c.save();
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*N+i;if(K[q]!=1)continue;let k=AN[q];if(!k)k=AN[q]=anchor(E,i,j);if(k<2)continue;const h=H(i,j,33);if(E.LQ&&h<.5)continue;
+    const X=(i-j)*HW-E.camX,Y=(i+j+1)*HH-E.camY;if(X<-140||X>E.W+140||Y<-80||Y>E.H+80)continue;
+    const v=H(i,j,34),dur=5+h*4.5,u=(time/dur+v)%1,run=1.1+v*.9,t=(u-.5)*run,fx=E.FX[q*2],fy=E.FX[q*2+1],a=Math.sin(u*Math.PI),dk=H(i,j,35)<.4?1:0,s=.0062+H(i,j,36)*.0042/* tiles per picture px */,yaw=(H(i,j,37)-.5)*.34,ax=fx-fy*yaw,ay=fy+fx*yaw;
+    /* picture x runs along the flow as seen on screen; picture y stays upright, so every stroke follows the current */
+    c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
+    c.globalAlpha=a*(dk?.45:.25+.24*h);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
+  c.restore()}
+const W=window.WATERFX={ready:false,init,on,paint,flow,field,onReady:f=>W.ready?f():cbs.push(f)};
+})();

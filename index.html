@@ -876,7 +876,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
 <script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
-<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
+<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');document.write('<link rel="stylesheet" href="ui/ui3.css?v=544">')}</script>
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
 <script src="world/lanes.js?v=504"></script>
@@ -10903,7 +10903,7 @@ $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data
   renderEnh()});
 $('enGo').onclick=()=>enhance();
 /* floating windows (equipment, bag, skills, enhance) can be dragged by their title bar; the offset is remembered */
-{const WK='ashen-frontier-win';let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
+{const WK=ui3On()?'ashen-frontier-win3':'ashen-frontier-win';/* ui3 windows start from new places, so old drag offsets of this phone are kept apart */let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
   const put=(pn,id)=>{const o=WP[id];pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};
   /* b377: a window dragged on the other layout (landscape <-> portrait) or a smaller screen could sit past the edge; pull it back so it is always fully on screen */
@@ -11229,7 +11229,7 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.ba
   P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
 function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
-  $('invG').textContent=`금화 ${P.gold} · ${INV.bag.length}/${BAG_MAX}칸`;
+  $('invG').textContent=(ui3On()?'':`금화 ${P.gold} · `)+`${INV.bag.length}/${BAG_MAX}${ui3On()?'':'칸'}`;/* ui3: the gold is the first cell and also on the HUD */
   $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd>${nmH(c.name)}</button>`).join('');
   let h='';const PK=EN.pick,cls2=k=>PK?(enhType(k)==PK?' pk':' dim'):'';
   {const n=P.gold||0,t=n>=1e8?(n/1e8).toFixed(n<1e9?1:0).replace(/\.0$/,'')+'억':n>=1e4?(n/1e4).toFixed(n<1e5?1:0).replace(/\.0$/,'')+'만':String(n);h+=`<button class="cell gold" data-gold="1" title="금화 ${n.toLocaleString()}"><svg viewBox="0 0 64 64"><defs><radialGradient id="gcA" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#f2c444"/><stop offset="1" stop-color="#9a6a12"/></radialGradient></defs><ellipse cx="32" cy="54" rx="24" ry="5" fill="rgba(0,0,0,.35)"/><ellipse cx="22" cy="50" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="48" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="50" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="48" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="22" cy="46" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="44" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="46" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="44" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="52" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="50" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="48" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="46" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="22" cy="42" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="40" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="42" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="40" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="44" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="42" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="40" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="38" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="28" cy="36" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="28" cy="34" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="36" cy="32" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="36" cy="30" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><circle cx="32" cy="22" r="11" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1.2"/><circle cx="32" cy="22" r="7" fill="none" stroke="#a87418" stroke-width="1.2"/><path d="M29 18h6M32 16v12M29 26h6" stroke="#7a520c" stroke-width="1.4"/><path d="M25 16a9 9 0 0 1 8-5" stroke="#fffbe0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>${t}</span><em class="nm" style="color:#ffd36a">금화</em></button>`}
@@ -11247,9 +11247,11 @@ const shortN=n=>n.replace(/^축복받은 (.*) 강화 주문서$/,'축복 $1').re
 /* item info popup next to the clicked inventory cell */
 var itTip=document.createElement('div');itTip.id='itTip';itTip.hidden=true;document.body.appendChild(itTip);
 /* the same item card for the equipment window: anchored to the tapped slot or swap entry */
+/* ui3: the card sits beside the window, clear of the joystick, the round buttons and the bottom HUD */
+function tipPut3(cell){const top=hudRect().top;itTip.style.maxHeight=Math.max(120,top-14)+'px';const pn=cell.closest('.pnl').getBoundingClientRect(),r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=pn.right+5;if(x+tw>innerWidth-4)x=pn.left-tw-5;if(x<4)x=Math.max(4,Math.min(innerWidth-tw-4,r.left-tw-6));itTip.style.left=x+'px';itTip.style.top=Math.max(4,Math.min(top-6-th,r.top))+'px';itTip.scrollTop=0}
 function gearTip(k,cell,acts){if(!k||!cell){itTip.hidden=true;return}const it=IT(k),e=enhK(k);const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
   itTip.innerHTML=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화</div><div class="acts">${acts}<button data-tip="x" class="poor">닫기</button></div>`;
-  itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
+  itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsWith('c:')||sel.startsWith('w:'))){itTip.hidden=true;return}
   const W=sel.startsWith('w:'),cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:W?`#invGrid [data-pe="${sel.slice(2)}"]`:`#invGrid [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
   let h='';if(sel.startsWith('b:')||W){const k=W?INV.eq[sel.slice(2)]:INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
@@ -11258,7 +11260,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
     const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
-  itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
+  itTip.innerHTML=h;itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
 itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
@@ -11288,7 +11290,7 @@ function renderEq(){
 function openInv(){sel=null;renderInv();showUI('invOv');fitInv()}
 function fitInv(){const pn=$('invOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');
   /* keep the window clear of the hotbar: above it on phones (hotbar sits bottom right), full height on PC (hotbar sits bottom centre) */
-  pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
+  pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 addEventListener('resize',()=>{if(uiOpen=='invOv')fitInv()});
 /* ---------- hotbar 1-6: each slot holds a consumable (hp, mp, tp, ret, enh, spd) or a piece of gear (wear on press) ---------- */
 P.hot=(P.hot||['hp0','mp','tp','ret','enh','spd']).concat(Array(25).fill(null)).slice(0,25);if(!P.hotV2){P.hot[10]=P.hot[10]||'sk:main';P.hot[11]=P.hot[11]||'sk:atk';P.hotV2=1}
@@ -12112,7 +12114,7 @@ W.J2={BR,LV2,br,cl,atk,sp,guard,back,front,draw,step,has,open,init,aura,name:k=>
 init();
 })();
 function openSk(){renderSk();showUI('skOv');fitSk()}
-function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
+function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 const WCONS=['hp0','hp','mp','anti','hp2','hp3'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:CONS[k]?CONS[k].name:'물약';
 var wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
 function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · 휠 버튼을 누르고 있으면 계속 나가요`)}
@@ -12199,7 +12201,9 @@ document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdow
   b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
   b.addEventListener('click',e=>{if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
-function openEq(){sel=null;renderEq();showUI('eqOv')}
+function fitEq(){const pn=$('eqOv').querySelector('.pnl');if(ui3On()){if(!pn.style.height)pn.style.maxHeight=Math.max(160,hudRect().top-8)+'px'}else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
+addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
+function openEq(){sel=null;renderEq();showUI('eqOv');fitEq()}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'숲그림자':Q.cls=='knight'?'여명기사':'별술사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
     P.gold-=Q.price;P.learn.push(k);SND.play('lvl');log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}save();renderShop('skill');return}
@@ -15538,17 +15542,19 @@ function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
 function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
 function isoP(){return isoH(P.x,P.y)}
 function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
+const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
-  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[];
+  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[],U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
   for(const l of L){const m=l.m,r=l.r;let dy=0,ok=true;
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
     if(!ok){m._lpy=0;continue}
-    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);const nn=l.pr==2&&!P.dead&&ov([r[0],r[1],r[2],r[3]-6],HB);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if(U3&&l.pr==2&&!P.dead){/* ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
+    const nn=l.pr==2&&!P.dead&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -15558,11 +15564,11 @@ function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r
   else{t=['최하급','하급','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[];
-function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[];
+function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[],U3=ui3On();
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
   if(!R0.length)return;/* B-035: marked gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].rk||0)-(a[0].rk||0)||b[2]-a[2]);DLR.length=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz+(d.rk?fz:0);L.f=fz}
-    let y=Y-26;for(let k=0;k<8;k++){if(!DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh))break;y-=lh}DLR.push({x:X,y,w:L.w});
+    let y=Y-26;const hit=y=>DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh)||U3&&LBR.some(b=>X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1]);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     if(d.rk){ctx.strokeStyle=RAREMK.EDGE[d.rk];ctx.lineWidth=1.5;ctx.stroke();RAREMK.gem(ctx,x0+fz*.85,y,fz*.42,d.rk);ctx.fillStyle=L.c;ctx.fillText(L.t,X+fz*.5,y+.5);continue}
     ctx.strokeStyle=L.r?'rgba(255,214,110,.85)':'rgba(214,176,98,.5)';ctx.lineWidth=1;ctx.stroke();
@@ -15806,7 +15812,7 @@ function draw(){
 const mmBase=document.createElement('canvas');let MK=0;
 /* minimap backing store follows its on-screen size (CSS zoom x size buttons x device pixels) so it never gets upscaled */
 function mmK(){const r=mm.getBoundingClientRect().width,cw=mm.clientWidth||150;const box=$('mapbox');const z=(parseFloat(getComputedStyle(box).getPropertyValue('--mz'))||1)*(parseFloat(box.style.getPropertyValue('--ms'))||1);
-  const css=Math.max(r,cw*z);return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
+  const css=ui3On()?Math.max(r,cw*z,216):Math.max(r,cw*z);/* ui3: ready for the opened map, so opening it never repaints the world map */return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
 /* b273: a sharper, finger-zoomable minimap. A second terrain layer is kept at up to 3x the detail; pinch (or the mouse wheel) zooms
    the map around the player from 1x to 3x, place names stay the same size and the frame is redrawn on top */
 const mmHi=document.createElement('canvas');let MMZ=1;const MMPAN={u:0,v:0,t:0,on:false};try{MMZ=Math.max(1,Math.min(3,+localStorage.getItem('sonmat-mmz')||1))}catch(e){}
@@ -15817,10 +15823,22 @@ function mmEntr(g,pt,clip){for(const[x,y,rim]of[[DK.x,DK.y,'#c9a8ff'],[SE.x+.5,S
   g.lineWidth=1.8;g.strokeStyle='#000c';g.stroke();g.fillStyle='#5a5560';g.fill();g.lineWidth=.7;g.strokeStyle=rim;g.stroke();
   g.beginPath();g.moveTo(-1.6,1.4);g.lineTo(-1.6,-.3);g.quadraticCurveTo(-1.6,-1.8,0,-1.8);g.quadraticCurveTo(1.6,-1.8,1.6,-.3);g.lineTo(1.6,1.4);g.closePath();g.fillStyle='#0b0a10';g.fill();
   g.fillStyle=rim;g.fillRect(-1.1,.25,2.2,.38);g.fillRect(-.8,.85,1.6,.38);g.restore()}}
+/* ui3 phone minimap names: sized in screen px, most important first, moved aside until nothing touches, and left out when there is no room.
+   The folded map shows only the main places. Drawn from a cached layer that is rebuilt when the size, zoom or view changes */
+const mmLab=document.createElement('canvas');let mmLabK='';
+function mmNames(g,pt,whole){const big=document.body.classList.contains('mmBig')||!document.body.classList.contains('mmTight'),px=150/Math.max(60,mm.clientWidth||98),fz=(big?10.5:9.5)*px,o=pt(0,0),e=pt(N,0),key=[big,px.toFixed(3),MK,o[0].toFixed(1),o[1].toFixed(1),e[0].toFixed(1),document.fonts?.status].join();
+  if(key!=mmLabK){mmLabK=key;const k=MK;if(mmLab.width!=mm.width||mmLab.height!=mm.height){mmLab.width=mm.width;mmLab.height=mm.height}const c=mmLab.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,mmLab.width,mmLab.height);c.setTransform(k,0,0,k,0,0);
+    const L=[['솔빛 마을',C,C,'#ffe08a','솔빛'],['여명의 마을',DW.x,DW.y,'#ffe08a','여명'],['서리 왕국',IKC.x,IKC.y+2,'#d8f0ff','서리'],['화염의 섬',VC.x,VC.y+3,'#ff9a6a','화염'],['불모의 사막',DS.x+4,DS.y+4,'#ffd890','사막'],
+      ['오크 벌판',OC.x,OC.y,'#ffb08a'],['지하던전',DK.x,DK.y,'#d8b8ff'],['용기의 탑',TE.x,TE.y,'#ffe08a'],['바람항',HV.x,HV.y,'#bfe8ff'],['붉은모래 마을',DV.x,DV.y,'#ffe08a'],['솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0'],['서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff'],['감시탑',RU.x,RU.y,'#e8e2d2'],['비행장',AP.x,AP.y,'#ffe6a8']];
+    c.font=`bold ${fz}px "Gowun Dodum",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.4*px;c.strokeStyle='#000e';const put=[],h=fz*1.22,W2=147,H2=77;
+    for(const[t0,x,y,col,main]of L){if(!big&&!main)continue;const t=big?t0:main,[a,b]=pt(x,y);if(a<-4||a>154||b<-4||b>84)continue;const w=c.measureText(t).width+4*px;let q=null;
+      for(const[dx,dy]of[[0,-.75],[0,.75],[0,0],[0,-1.4],[0,1.4],[.6,-.4],[-.6,-.4],[.6,.4],[-.6,.4],[0,-2],[0,2],[.6,1.2],[-.6,1.2],[.6,-1.2],[-.6,-1.2]]){const X=Math.max(3+w/2,Math.min(W2-w/2,a+dx*w)),Y=Math.max(3+h/2,Math.min(H2-h/2,b+dy*h));if(!put.some(p=>Math.abs(p[0]-X)<(p[2]+w)/2&&Math.abs(p[1]-Y)<h)){q=[X,Y,w];break}}
+      if(!q)continue;put.push(q);c.strokeText(t,q[0],q[1]);c.fillStyle=col;c.fillText(t,q[0],q[1])}}
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(mmLab,0,0);g.restore()}
 function mmZoomDeco(pt){const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;if(a<-20||a>170||c<-10||c>90)return;mx.font=`bold ${sz}px "Gowun Dodum",sans-serif`;mx.textAlign='center';mx.textBaseline='middle';mx.lineJoin='round';mx.lineWidth=2;mx.strokeStyle='#000d';mx.strokeText(t,a,c+dy);mx.fillStyle=fc;mx.fillText(t,a,c+dy)};
   {const[a,c]=pt(C,C),r=VR*150/(2*N)*1.42*MMZ;mx.fillStyle='rgba(255,214,110,.14)';mx.strokeStyle='#ffd66e';mx.lineWidth=1;mx.beginPath();mx.ellipse(a,c,r,r/2,0,0,6.283);mx.fill();mx.stroke()}
-  mmEntr(mx,pt,true);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
+  mmEntr(mx,pt,true);if(ui3On())mmNames(mx,pt,false);else{lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30)}
   mx.strokeStyle='#3a2a12';mx.lineWidth=2;mx.strokeRect(1,1,148,78);mx.strokeStyle='#e8c060';mx.lineWidth=.8;mx.strokeRect(1.6,1.6,146.8,76.8);
   mx.font='bold 6px "Gowun Dodum",sans-serif';mx.textAlign='right';mx.textBaseline='alphabetic';mx.lineWidth=2;mx.strokeStyle='#000d';const zt='×'+MMZ.toFixed(1);mx.strokeText(zt,146,76);mx.fillStyle='#ffe8b0';mx.fillText(zt,146,76)}
 function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hiK?mmHi:mmBase;if(!hiK)mm.width=mmBase.width=Math.round(150*k),mm.height=mmBase.height=Math.round(80*k);else tg.width=Math.round(150*k),tg.height=Math.round(80*k);const b=tg.getContext('2d');
@@ -15846,8 +15864,8 @@ function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hi
   /* village ring */
   {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
   const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
-  mmEntr(b,pt,false);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
+  mmEntr(b,pt,false);if(!ui3On()){lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30)}
   /* soft vignette and a double gold frame */
   {const W2=150,H2=80,g=b.createRadialGradient(W2/2,H2/2,H2*.35,W2/2,H2/2,W2*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');b.fillStyle=g;b.fillRect(0,0,W2,H2);
    b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,W2-2,H2-2);b.strokeStyle='#e8c060';b.lineWidth=.8;b.strokeRect(1.6,1.6,W2-3.2,H2-3.2);b.strokeStyle='#e8c06055';b.lineWidth=.5;b.strokeRect(3.2,3.2,W2-6.4,H2-6.4);
@@ -15895,12 +15913,13 @@ let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;/* B-060: the zone name 
   if(Zm>1){/* a dragged view drifts back to the player a few seconds after the finger lifts */if(!MMPAN.on&&(MMPAN.u||MMPAN.v)&&performance.now()-MMPAN.t>3500){MMPAN.u*=.86;MMPAN.v*=.86;if(Math.abs(MMPAN.u)+Math.abs(MMPAN.v)<.05)MMPAN.u=MMPAN.v=0}
     const pu0=(P.x-P.y)*s+75,pv0=(P.x+P.y)*s/2+2,pu=pu0+MMPAN.u,pv=pv0+MMPAN.v;cxz=Math.max(75/Zm,Math.min(150-75/Zm,pu));cyz=Math.max(40/Zm,Math.min(80-40/Zm,pv));MMPAN.u=cxz-pu0;MMPAN.v=cyz-pv0;const k2=mmHi.width/150;mx.fillStyle='#0c110e';mx.fillRect(0,0,mm.width,mm.height);mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mmHi,(cxz-75/Zm)*k2,(cyz-40/Zm)*k2,150/Zm*k2,80/Zm*k2,0,0,mm.width,mm.height)}
   else{mx.drawImage(inD==4?mmFcv:inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
-  const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
+  const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);else if(!inD&&ui3On())mmNames(mx,pt,true);
   /* only the player and the NPCs are marked on the minimap */
   if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='hunt'?'#c8f08a':n.kind=='acc'?'#d89aff':n.kind=='armor'?'#ffb07a':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */
+/* 폰 가로 UI (ui/ui3.css) 적용 중인지. 가로가 좁으면 HP 숫자를 줄인다 */
 let dockPx=0;const setT=(i,v)=>{const e=$(i);if(e.textContent!=v)e.textContent=v};
 function hudRect(){return(document.body.classList.contains('dock')?$('dock'):$('hot')).getBoundingClientRect()}
 function setPg(pg){$('hot').dataset.pg=pg;document.querySelectorAll('#dkTabs button').forEach(b=>b.classList.toggle('on',b.dataset.pg==pg));try{localStorage.setItem('ashen-frontier-hotpg',pg)}catch(e){}}
@@ -15920,7 +15939,7 @@ function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),
 let mmFitV=1,mmNatFull=0;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl'),bc=document.body.classList;if(!box||!wr)return;let f=1,tight=false;
   if(bc.contains('touch')&&tc&&tc.offsetParent){let top=1e9;for(const e of tc.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.height&&r.right>innerWidth*.5)top=Math.min(top,r.top)}
     const w=wr.getBoundingClientRect();if(top<1e9&&w.height){const nat=w.height/mmFitV,av=top-w.top-6;if(!bc.contains('mmTight')&&!bc.contains('port'))mmNatFull=nat;
-      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat))}}
+      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat));if(tight&&ui3On())f=1/* ui3 folded and opened cards have their own fixed sizes */}}
   if(tight!=bc.contains('mmTight')){bc.toggle('mmTight',tight);return}
   if(Math.abs(f-mmFitV)>.01){mmFitV=f;box.style.setProperty('--fit',f.toFixed(3))}}
 let hudT=0;
@@ -15930,7 +15949,7 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   $('mpb').style.width=(P.mp/mp*100)+'%';$('mpt').textContent=`${Math.floor(P.mp)} / ${mp}`;
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';$('lv').textContent=P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`;
   $('gold').textContent='금화 '+P.gold;renderHot();
-  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
+  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);if(window.UI3){$('dkHpt').classList.toggle('lg',mh>999);$('dkMpt').classList.toggle('lg',mp>999)}setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='mana')return `<div title="마나 회복 증가"><svg viewBox="0 0 32 32"><path d="M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z" fill="#1c2640"/><path d="M9.5 18a6.5 6.5 0 0 0 13 0z" fill="#4a86e8"/><path d="M16 12v10M12.5 17.5L16 21l3.5-3.5" stroke="#d8ecff" stroke-width="1.6" fill="none" transform="rotate(180 16 17)"/><rect x="12" y="3" width="8" height="3" rx="1" fill="#c9a227"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
   {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster

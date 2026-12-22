@@ -34,7 +34,7 @@ function progress(s) {
   return lv + Math.max(0, Math.min(1, xp / xpNeed(lv)));
 }
 const pick = s => (s ? { nm: String(s.nm || '').slice(0, 24), lv: s.lv, xp: s.xp, gold: s.gold } : null);
-const COUNTS = ['pot', 'pot0', 'pot2', 'pot3', 'mpot', 'tp', 'ret', 'ticket', 'aticket', 'spot', 'bpot', 'anti'];
+const COUNTS = ['pot', 'pot0', 'pot2', 'pot3', 'mpot', 'tp', 'ret', 'ticket', 'aticket', 'spot', 'spot0', 'bpot', 'anti'];
 const ENH = ['enh', 'aenh', 'benh', 'baenh', 'jenh', 'bjenh'];
 
 /* before/after: 저장 JSON 문자열 (before는 없을 수 있음). mins: 두 저장 사이 서버 시간(분).

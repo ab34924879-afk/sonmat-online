@@ -2986,9 +2986,16 @@ const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const 
 const Q=[];let qset=new Set();
 let PRI=null;function want(E,d,anim,first){const k=d+':'+anim;if(E.s[k]||qset.has(E.k+'#'+k))return;qset.add(E.k+'#'+k);if(first)Q.unshift([E,d,anim]);else Q.push([E,d,anim])}
 /* least-recently-used cache of looks; the look being baked right now is never the one evicted (evicting it restarted the bake forever and left every sprite 2D) */
-function entry(look){const k=key(look);let E=looks.get(k);if(E){if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
-    E={k,look:JSON.parse(JSON.stringify(look)),s:{},H:null};looks.set(k,E);order.push(k);
+function entry(look){const k=key(look);let E=looks.get(k);if(E){E.used=performance.now();if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
+    E={k,look:JSON.parse(JSON.stringify(look)),s:{},H:null,used:performance.now()};looks.set(k,E);order.push(k);
     for(let i=0;order.length>(LOWB?16:24)&&i<order.length-1;){const old=looks.get(order[i]);if(old&&((JOB&&JOB.E===old)||(PRI&&PRI[0]===old))){i++;continue}order.splice(i,1);if(old){old.gone=true;if(old.H)S.remove(old.H.root);looks.delete(old.k)}}return E}
+/* b512 long play: every change of weapon or armour bakes a whole new set (~57 MB of canvas) and up to 16 (PC 24) old sets were kept, so a phone could
+   collect ~900 MB over a long session. Past LMB, sets nobody has shown for 20 s are let go, oldest first; whatever is on screen (you, players nearby) is
+   never touched, so nothing is baked over and over. Worn again later, a set is baked again exactly like a new one */
+const LMB=LOWB?150:300;
+function trimLooks(){let mb=0;for(const E of looks.values())mb+=E.mb||0;const t=performance.now();
+  for(let i=0;mb>LMB&&i<order.length;){const E=looks.get(order[i]);if(!E||!E.mb||t-E.used<20000||JOB&&JOB.E===E||PRI&&PRI[0]===E){i++;continue}
+    mb-=E.mb;order.splice(i,1);E.gone=true;if(E.H)S.remove(E.H.root);looks.delete(E.k)}}
 window.HERO3D={F,ANIMS,TOON,
   /* returns {c,sx} for a baked frame, or null while it is still being rendered */
   FOOT,PXU:F/(2*HALF),
@@ -3010,7 +3017,7 @@ window.HERO3D={F,ANIMS,TOON,
       /* a monster's first render (building its model, first draw on the GPU) is the one costly step: while the player walks or fights, it waits for a pause, at most one every 6 s */
       let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]){qset.delete(E.k+'#'+d+':'+anim);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
       if(!it)return;const[E,d,anim]=it;qset.delete(E.k+'#'+d+':'+anim);if(!E.H)lastNew=t0;JOB={E,d,anim}}
-    try{const r=bakeStep();if(r){JOB.E.s[JOB.d+':'+JOB.anim]=r;JOB=null}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
+    try{const r=bakeStep();if(r){const E=JOB.E;E.s[JOB.d+':'+JOB.anim]=r;JOB=null;if(looks.get(E.k)===E){E.mb=(E.mb||0)+r.c.width*r.c.height*4/1048576;trimLooks()}}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
       /* a failed render (lost context, canvas memory full) frees every cached model and strip and tries again shortly; only repeated failures fall back to 2D */
       for(const E of looks.values()){E.gone=true;if(E.H)S.remove(E.H.root)}looks.clear();order.length=0;for(const E of MOBS.values()){E.gone=true;if(E.H)S.remove(E.H.root)}MOBS.clear();morder.length=0;for(const k in SPOOL)delete SPOOL[k];
       window.__h3last=String(err&&err.message||err).slice(0,90);if(++FAILS>6){window.HERO3D.broken=true;window.__h3why='3D 그리기가 계속 실패해요: '+window.__h3last}else RETRY=performance.now()+1500*FAILS;return}}while(performance.now()-t0<ms)},

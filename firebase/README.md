@@ -95,7 +95,7 @@ CLI: `npx firebase deploy --only firestore:rules,database --project sonmat-onlin
 - 시험: `cd functions && npm test`, 가상 서버 시험은
   `npx firebase emulators:exec --only firestore,auth,functions,database --project sonmat-online "node firebase/duel.test.mjs"`(약 2분).
 
-배포 (운영자 승인 후에만, 이 순서로):
-1. `cd functions && npm ci`, 그다음 `npx firebase deploy --only functions --project sonmat-online` (`checkSave`와 함께 올라갑니다).
-2. `npx firebase deploy --only database --project sonmat-online` (결투장 읽기 규칙).
+배포 (운영자 승인 후에만). `checkSave`(HP 성장 검사 포함)는 스텟 수치가 확정될 때까지 배포하지 않기로 했으니, **결투 함수 이름을 꼭 붙여서** 그것만 올립니다:
+1. `cd functions && npm ci && cd ..`
+2. `npx firebase deploy --only functions:duel,database --project sonmat-online` (결투 함수와 결투장 읽기 규칙). `SAVE_CHECK_MODE`를 물으면 `flag`.
 3. 두 계정으로 `?duel=1` 시험을 마친 뒤 게임에서 기본으로 켭니다.

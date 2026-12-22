@@ -9106,7 +9106,7 @@ function drinkSpd(){if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 
   P.spot--;const t=Math.min(SPD_MAX,left+SPD_SEC);addBuff('speed',1.33,t);SND.play('potion');void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
 /* b521 최하급 속도 물약: a beginner's potion dropped only by monsters in the open fields of 솔빛 섬. +15% for 3 minutes a bottle, up to 6 bottles.
    It shares the 'speed' buff with the full potion, so the two never add up: it is not drunk while the full one runs, and the full one replaces it. */
-const SPD0_DROP=.12,SPD0_MUL=1.15,SPD0_SEC=180,SPD0_MAX=1080;P.spot0=P.spot0||0;
+const SPD0_MUL=1.15,SPD0_SEC=180,SPD0_MAX=1080;P.spot0=P.spot0||0;
 function drinkSpd0(){if(!started||P.dead)return;if(!(P.spot0>0)){log('최하급 속도 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'),left=cur?cur.t:0;
   if(cur&&cur.mul>SPD0_MUL){toast('이미 더 빠른 속도 향상 물약을 마신 상태예요');return}if(left>SPD0_MAX-1){log('최하급 속도 물약은 최대 18분(6병)까지만 쌓여요.','#9c9');return}
   P.spot0--;const t=Math.min(SPD0_MAX,left+SPD0_SEC);addBuff('speed',SPD0_MUL,t);SND.play('potion');log(`최하급 속도 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
@@ -9359,18 +9359,53 @@ const OPTDROP=(()=>{const isOpt=k=>{const it=ITEMS[k];if(!it)return false;
     rare(t){if(t.boss||t.guard||(t.lv||0)<30)return null;if(R()>=((t.lv||0)>=40?1/2500:1/4000))return null;
       const pool=(t.lv||0)>=40&&R()<.25?C:B;return pool[Math.floor(R()*pool.length)]},
     ok:(t,k)=>!OPT.has(k)||t.boss||(t.lv||0)>=30}})();
+/* 솔빛 섬 드롭 표 (B-015, 운영자 승인 2026-12-22). 몬스터: [물약 %, 초보 장비 %, 장신구·일반 장비 %].
+   한 번 처치에 물약 한 번, 장비 한 번만 뽑으므로 일반 몬스터는 금화를 빼고 최대 2개. 본토는 kill()의 예전 규칙 그대로.
+   물약: c0 최하급 체력, h1 하급 체력, h2 중급 체력, mp 마나, s0 최하급 속도, sp 속도 향상, an 해독제 */
+const ISLEDROP={gold:0.6,
+  field:{slime:[{c0:25},{s_cotton:1},{s_silk:0.05}],
+    goblin:[{c0:15,s0:3},{w_dagger:1,h_leather:0.8},{g_sylv:0.03}],
+    bslime:[{c0:20,mp:2},{of_orb1:0.7},{b_star:0.03}],
+    mushr:[{c0:18,an:4},{st_oak:0.8},{h_star:0.03}],
+    boar:[{c0:30},{b_leather:1,p_cloth:1},{b_guard:0.03}],
+    miner:[{c0:22,h1:2},{sh_wood:0.8,g_leather:1},{e_copper:0.2,h_iron:0.05}],
+    thornw:[{s0:6},{bw_hunt:0.8},{h_sylv:0.04}],
+    spider:[{c0:18,an:6},{of_book1:0.7,c_wander:0.6},{g_star:0.05}],
+    gwolf:[{s0:5,sp:0.5},{a_leather:0.7,p_leather:0.8},{n_bone:0.2,b_elf:0.05}],
+    orc:[{c0:25,h1:5},{w_iron:1,h_leather:1},{r_power:0.15,w_great:0.08}],
+    dwarf:[{h1:8},{sh_wood:1.2,w_iron:0.5},{r_guard:0.15,sh_kite:0.08,g_guard:0.05}],
+    vspider:[{an:8,mp:4},{st_oak:1,of_orb1:0.7},{r_life:0.12,st_star:0.08}],
+    orca:[{s0:6,sp:1},{bw_hunt:1,b_leather:1},{e_copper:0.2,bw_elven:0.1}]},
+  dungeon:{dwarf:[{h1:10},{sh_wood:1,w_iron:0.7},{r_guard:0.2,g_iron:0.1,sh_kite:0.08}],
+    vspider:[{an:8,mp:4},{st_oak:0.8,of_book1:1},{r_life:0.15,g_star:0.1}],
+    orcw:[{h1:12},{w_iron:1,a_leather:1},{r_power:0.2,w_great:0.12}],
+    orcs:[{mp:8},{of_orb1:1,c_wander:0.8},{n_bone:0.25,st_star:0.12}],
+    dwolf:[{sp:2},{bw_hunt:1,p_leather:1.2},{b_elf:0.12,h_sylv:0.1}],
+    zombie:[{h1:12,an:3},{a_leather:1.2},{s_silk:0.15,h_guard:0.12}],
+    skull:[{mp:8},{st_oak:1},{h_star:0.15,st_elder:0.12}],
+    skel:[{h1:12},{w_dagger:1,sh_wood:1},{w_knight:0.12,a_mail:0.12}],
+    ghoul:[{an:6,sp:1.5},{g_leather:1.4,c_wander:1},{g_sylv:0.15,b_iron:0.12}],
+    wraith:[{mp:8,sp:1},{of_book1:1},{bw_elven:0.15,b_star:0.15}],
+    sboss:[{h2:100},{},{w_knight:8,bw_elven:8,st_star:8,a_mail:8,sh_kite:6,h_guard:5,h_sylv:5,h_star:5,wsafe:24,asafe:23}]},
+  item:{c0:{k:'pot',g:0},h1:{k:'pot',g:1},h2:{k:'pot',g:2},mp:{k:'mpot'},s0:{k:'spot0'},sp:{k:'spot'},an:{k:'anti'}},
+  /* the table for this kill, or null anywhere off the island; an island monster with no row (the guards) drops nothing but gold */
+  row(m){const T=DLAY==3?this.dungeon:!DLAY&&isle1(m.x,m.y)?this.field:null;return T&&(T[m.type]||[{},{},{}])},
+  one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
+  drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
+    if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
+    if(it){put({k:'item',it},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   P.xp+=m.t.xp;
-  const g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));
+  let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
+  if(isle)ISLEDROP.drop(m,isle);else{
   /* health potion grade by monster level: Lv1~15 하급, 16~25 중급, 26+ 중급 or 고급 at random */
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
-  /* the beginner island's open fields (not its dungeon) also drop the lowest-grade potion, so a new hunter keeps going */
-  if(!DLAY&&isle1(m.x,m.y)&&R()<.3)drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g:0,n:m.t.boss?4:R()<.25?2:1,t:0});if(!DLAY&&isle1(m.x,m.y)&&R()<SPD0_DROP)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot0',n:m.t.boss?2:1,t:0});if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}
-  if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}
-  if(m.t.loot){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0});
+  if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
+  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}
+  if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
   if(P.lv>=MAXLV)P.xp=0;while(P.lv<MAXLV&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvl');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}

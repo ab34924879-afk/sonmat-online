@@ -192,6 +192,62 @@ def build_crack(raw, out, meta):
     atlas.save(os.path.join(out, 'fcrack.webp'), 'WEBP', quality=88, method=6)
     meta['fcrack'] = [m for _, m in cells]
 
+# side branches taken off for the second version, as boxes on the raw sheet (sheet px)
+CRACK_CUT = [(553, 172, 640, 216), (1352, 268, 1445, 326), (448, 338, 476, 384), (480, 425, 560, 455), (357, 735, 376, 785)]
+
+def build_crack2(raw, out, meta):
+    """Second version of the floor cracks (fcrack2), made from the same sheet: about 35% slimmer, fewer branches, no grey stone rim,
+    dark brown edges that fade into the ash, dull red-brown lava with a broken thin orange thread. fcrack stays as it was."""
+    import math
+    import numpy as np
+    from scipy import ndimage as nd
+    src = Image.open(os.path.join(raw, 'raw_fcrack.png')).copy()
+    for b in CRACK_CUT:
+        src.paste((0, 0, 0, 0), b)
+    sc, cells, x = .64, [], 0
+    for k, box in enumerate(CRACK_BOX):
+        a = np.array(src.crop(box)).astype(np.float32)
+        body = nd.binary_fill_holes(nd.binary_closing(a[..., 3] > 60, iterations=2))
+        lab, n = nd.label(body)
+        size = nd.sum(body, lab, range(1, n + 1))
+        body = np.isin(lab, np.nonzero(size > 900)[0] + 1)          # loose chips go
+        D = nd.distance_transform_edt(body)
+        half = np.zeros_like(D)                                      # half the crack's width: the biggest disc inside it that covers each point
+        for q in range(1, int(D.max()) + 1):
+            half[nd.distance_transform_edt(D < q) <= q] = q
+        half = nd.gaussian_filter(half, 3)
+        rng = np.random.default_rng(31 + k)
+        grain = nd.gaussian_filter(rng.random(D.shape), 2.2)
+        grain = (grain - grain.mean()) / grain.std()
+        u = D / np.maximum(half, 1) + grain * .06                   # 0 at the old edge, 1 on the middle line
+        alpha = np.clip((u - .27) / .24, 0, 1) * body
+        lum = a[..., :3].mean(-1)
+        rgb = np.array([1.14, .88, .72]) * (13 + np.minimum(lum, 130) * .47)[..., None]  # charcoal brown instead of grey and black
+        slow = nd.gaussian_filter(rng.random(D.shape), 14)
+        slow = (slow - slow.min()) / (slow.max() - slow.min())
+        wide = np.clip((half - 5) / 6, 0, 1)
+        rgb *= (1 - .5 * np.clip((u - .5) / .15, 0, 1))[..., None]      # the inside of the gap stays dark
+        red = np.clip((u - .68) / .16, 0, 1) * np.clip((slow - .22) * 5, 0, 1) * np.clip(wide * 1.6, 0, 1)
+        hot = np.clip((u - .9) / .1, 0, 1) * np.clip((slow - .56) * 7, 0, 1) * np.clip(wide * 1.5, 0, 1)
+        for m, c in ((red * .92, (130, 34, 14)), (hot * .9, (236, 106, 34))):
+            rgb = rgb * (1 - m[..., None]) + np.array(c) * m[..., None]
+        o = Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+        o = o.resize((round(o.width * sc), round(o.height * sc)), Image.LANCZOS)
+        r = Image.new('RGBA', o.size, (20, 13, 9, 0))                # a faint soot tone under the edge, no wider than the old crack
+        r.putalpha(Image.fromarray((body * 255).astype(np.uint8)).resize(o.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * .34)))
+        r.alpha_composite(o)
+        ys, xs = np.nonzero(np.array(o)[..., 3] > 60)
+        l, e = xs.argmin(), xs.argmax()
+        dx, dy = (xs[e] - xs[l]) / S, (ys[e] - ys[l]) / S * 2
+        cells.append((r, [x, 0, r.width, r.height, round((xs[l] + xs[e]) / 2, 1), round((ys[l] + ys[e]) / 2, 1),
+                          round(math.atan2(dy, dx), 3), round(math.hypot(dx, dy), 1)]))
+        x += r.width + 2
+    atlas = Image.new('RGBA', (x, max(r.height for r, _ in cells)))
+    for r, m in cells:
+        atlas.paste(r, (m[0], 0))
+    atlas.save(os.path.join(out, 'fcrack2.webp'), 'WEBP', quality=88, method=6)
+    meta['fcrack2'] = [m for _, m in cells]
+
 def polish(name, img):
     """b490 review fixes (ChatGPT 93.5): orc gate posts get a faint dark rim and a little more crack/rope contrast so they don't sink
     into dark ground at night (skull and red cloth untouched); desert pillars get a slightly darker foot so they stand on the ground."""
@@ -267,6 +323,8 @@ def main(raw, out, metap, only=None):
         build_cliff(raw, out, meta)
     if not only or 'fcrack' in only:
         build_crack(raw, out, meta)
+    if not only or 'fcrack2' in only:
+        build_crack2(raw, out, meta)
     json.dump(meta, open(metap, 'w'), separators=(',', ':'))
     open(os.path.join(out, 'meta.js'), 'w').write('window.FIELDART_META=' + json.dumps(meta, separators=(',', ':')) + ';\n')
 

@@ -206,10 +206,10 @@ function draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE){
   return false}
 
 /* ---------- baked ground detail: glowing magma cracks, obsidian shards, ash drifts, bone chips ---------- */
-/* painted lava cracks (fcrack): same places as the drawn lines. Each takes the middle, direction and length of its line, turned in the ground
+/* painted lava cracks (fcrack2; ?crack=1 shows the first version, fcrack): same places as the drawn lines. Each takes the middle, direction and length of its line, turned in the ground
    plane (y doubled) so it lies flat in the 2:1 view; the shape nearest in direction wins, with a little chance so neighbours differ.
    The ground bake only notes where they are (CR); cracks() draws the ones on screen from the 2x art, because the phone's ground is baked at .8x */
-const CR=new Map();
+const CR=new Map(),FCK=()=>FA(window.FIRECRK||'fcrack2');
 function crackFit(L,p,h){const a=p[0],b=p[p.length-1];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
   const dx=b[0]-a[0],dy=(b[1]-a[1])*2,len=Math.max(Math.hypot(dx,dy),Math.hypot(x1-x0,(y1-y0)*2)*.8),an=Math.atan2(dy,dx),half=t=>{t%=Math.PI;return t>Math.PI/2?t-Math.PI:t<-Math.PI/2?t+Math.PI:t};
   let best=null,bc=1e9;for(let k=0;k<L.length;k++)for(const f of[1,-1]){const s=L[k],d=half(an-f*s.an),c=Math.abs(d)+Math.abs(Math.log(len/s.len))*.5+(h*(k*2+(f<0?1:0)+3)*7.31)%1*.9+(k==7&&Math.abs(d)>.45?1:0)/* the two-piece one only looks right near its own direction */;if(c<bc){bc=c;best=[s,f,d]}}
@@ -217,8 +217,8 @@ function crackFit(L,p,h){const a=p[0],b=p[p.length-1];let x0=1e9,x1=-1e9,y0=1e9,
   /* flat = view(1,.5) * turn to the line * (z along, t across) * the art's own direction undone * flip * un-view(1,2) */
   const m=new DOMMatrix([1,0,0,.5,0,0]).rotateSelf((d+f*s.an)*180/Math.PI).scaleSelf(z,t).rotateSelf(-f*s.an*180/Math.PI).scaleSelf(f,2);
   return{s,x:(x0+x1)/2,y:(y0+y1)/2,r:Math.hypot(s.w,s.h)*.6,a:m.a,b:m.b,c:m.c,d:m.d}}
-function cracks(ctx,o){const L=FA('fcrack');if(!L||!CR.size)return;const{camX,camY,W,H}=o;
-  for(const e of CR.values()){const F=e.F||(e.F=crackFit(L,e.p,e.h)),X=F.x-camX,Y=F.y-camY;if(X<-F.r||X>W+F.r||Y<-F.r||Y>H+F.r)continue;
+function cracks(ctx,o){const L=FCK();if(!L||!CR.size)return;const{camX,camY,W,H}=o;
+  for(const e of CR.values()){if(e.L!=L){e.L=L;e.F=crackFit(L,e.p,e.h)}const F=e.F,X=F.x-camX,Y=F.y-camY;if(X<-F.r||X>W+F.r||Y<-F.r||Y>H+F.r)continue;
     ctx.save();ctx.transform(F.a,F.b,F.c,F.d,X,Y);ctx.drawImage(F.s.c,-F.s.fx,-F.s.fy,F.s.w,F.s.h);ctx.restore()}}
 function ground(g,E){const{N,HW,HH,OX,ISL,T,TY}=E,IC=E.islCls;if(!ISL||!IC)return;
   const i0=Math.max(0,(E.BI0|0)-2),i1=Math.min(N,(E.BI1==null?N:E.BI1)+2),j0=Math.max(0,(E.BJ0|0)-2),j1=Math.min(N,(E.BJ1==null?N:E.BJ1)+2);
@@ -239,7 +239,7 @@ function ground(g,E){const{N,HW,HH,OX,ISL,T,TY}=E,IC=E.islCls;if(!ISL||!IC)retur
     if(h3<.16){const[x,y]=at(1),w=6+h*8;g.fillStyle=RG(g,x,y,w,['rgba(120,108,102,.3)','rgba(100,90,86,0)']);g.save();g.translate(x,y);g.scale(1,.5);g.beginPath();g.arc(0,0,w,0,TAU);g.restore();g.fill()}
     if(c!=16&&H32(i,j,111)<.035){const[x,y]=at(2),a=H32(i,j,113)*3;g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='#4a3e34';g.lineWidth=2.4;g.beginPath();g.moveTo(-5,0);g.quadraticCurveTo(0,-2,5,0);g.stroke();g.strokeStyle='#cbbd9e';g.lineWidth=1.5;g.beginPath();g.moveTo(-5,-.4);g.quadraticCurveTo(0,-2.4,5,-.4);g.stroke();g.fillStyle='#d8cbae';g.beginPath();g.arc(-5,-.4,1.3,0,TAU);g.arc(5,-.4,1.3,0,TAU);g.fill();g.restore()}
     if(lv&&h2>.55){const[x,y]=at(3);g.fillStyle=RG(g,x,y,10,['rgba(20,6,2,.35)','rgba(20,6,2,0)']);g.fillRect(x-10,y-10,20,20)}}
-  if(FA('fcrack')){g.restore();return}/* the painted ones are drawn live by cracks() */
+  if(FCK()){g.restore();return}/* the painted ones are drawn live by cracks() */
   const st=(pts,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
   for(const[p,b,w]of cracks){st(p,4.4*w,'rgba(8,3,1,.7)');st(p,2.6*w,'rgba(40,8,2,.9)');if(b.length)st(b,2.6*w,'rgba(8,3,1,.7)')}
   g.globalCompositeOperation='lighter';

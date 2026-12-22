@@ -71,3 +71,14 @@ CLI: `npx firebase deploy --only firestore:rules,database --project sonmat-onlin
 3. `cd functions && npm ci`, 그다음 `npx firebase deploy --only functions --project sonmat-online`.
    처음 배포 때 `SAVE_CHECK_MODE`를 물으면 `flag`.
 4. 보안 규칙(`flags` 읽기, `gm` 표시 허용)도 이번 파일로 다시 적용해야 GM 도구의 의심 기록·저장이 됩니다.
+
+## HP 성장 씨앗 (`growth/{uid}`, B-064)
+
+- 캐릭터를 처음 저장할 때 `checkSave` 함수가 계정마다 `{seed, t}`를 한 번만 만듭니다. 플레이어는 읽기만, 아무도 고칠 수 없습니다.
+- 게임은 씨앗 + 캐릭터 칸 + 레벨로 그 레벨의 HP를 정합니다. 재접속, 저장 되돌리기, 삭제 후 재생성을 해도 같은 값입니다.
+- 이미 저장된 값(`hpA`)과 이 규칙 이전에 오른 레벨(`hpF`까지)은 바꾸지 않습니다.
+- 공식이 바뀌면 `GROWTH.TABLES` 끝에 새 표를 더합니다. 게임(`index.html`)과 서버(`functions/growth.js`)의 코드는 글자까지 같아야 하며 `npm test`가 비교합니다.
+- 서버에 씨앗이 없으면(함수·규칙 배포 전) 게임은 예전처럼 무작위로 정합니다.
+- 어긋난 값은 의심 기록에 `hp-roll`·`hp-bad`·`hp-keep`으로 남기만 하고, `revert` 모드에서도 되돌리지 않습니다.
+- 배포 순서: 규칙과 함수(위 '서버 검사 배포')를 먼저, 게임을 그다음에.
+- 시험: `firebase/growth.test.mjs` (에뮬레이터)

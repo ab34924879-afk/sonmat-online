@@ -42,6 +42,13 @@ await env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),'flags/f1'),{uid
 await t('GM reads flags',assertSucceeds(getDocs(collection(fg,'flags'))));
 await t('player cannot read flags',assertFails(getDocs(collection(fa,'flags'))));
 await t('player cannot write flags',assertFails(setDoc(doc(fa,'flags/x'),{a:1})));
+// HP 성장 씨앗: 주인과 GM은 읽기만
+await env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),'growth/uidA'),{seed:'x',t:1}));
+await t('owner reads own growth seed',assertSucceeds(getDoc(doc(fa,'growth/uidA'))));
+await t('GM reads a growth seed',assertSucceeds(getDoc(doc(fg,'growth/uidA'))));
+await t('player cannot read another growth seed',assertFails(getDoc(doc(fa,'growth/uidB'))));
+await t('owner cannot change the growth seed',assertFails(setDoc(doc(fa,'growth/uidA'),{seed:'y',t:2})));
+await t('GM cannot change the growth seed',assertFails(setDoc(doc(fg,'growth/uidA'),{seed:'y',t:2})));
 await t('other collections closed',assertFails(setDoc(doc(fa,'other/x'),{a:1})));
 // realtime database
 const da=A.database(),db=B.database(),dn=N.database();

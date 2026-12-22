@@ -48,6 +48,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // HP 성장 씨앗. 서버 함수가 계정마다 한 번만 만든다. 주인과 GM은 읽기만, 쓰기는 누구도 못 한다.
+    match /growth/{uid} {
+      allow get: if isOwner(uid) || isGM();
+      allow list, write: if false;
+    }
+
     // 그 밖의 모든 경로는 막는다.
     match /{document=**} {
       allow read, write: if false;

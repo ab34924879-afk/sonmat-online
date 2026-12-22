@@ -42,7 +42,7 @@ snow:{ok:1,oldWater:1,pave:0,tex:1.1,art:{amt:.35,lim:11},grain:.02,trees:[1,35]
   contact:{rgb:'44,62,92',lines:[[13,.1],[7,.15],[3,.22]],root:{rgb:'44,62,92',x:2,y:1,rx:13,ry:5,a:.36}},
   cast:{rgb:'58,80,116',steps:[[46,.1],[36,.11],[24,.12]],slope:.24,crown:{rgb:'58,80,116',x:18,y:5,rx:34,ry:12,a:.26}}},
 /* black rock lit from below by lava: no direction from the sky light, only the contact line */
-fire:{oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:14},grain:.035,
+fire:{ok:1,oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:14},grain:.035,
   contact:{rgb:'8,3,3',lines:[[13,.14],[7,.18],[3,.26]],root:{rgb:'8,3,3',x:2,y:1,rx:13,ry:5,a:.4}},cast:null}};
 {const q=(/[?&]clr=([a-z,]*)/.exec(location.search)||[])[1]||'',w=q.split(',');for(const k in C.LOOK)C.LOOK[k].k=k;
   C.live=Object.values(C.LOOK).filter(L=>L.ok||q=='all'||w.includes(L.k))}/* the regions shown with their look */

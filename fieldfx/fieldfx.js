@@ -349,11 +349,19 @@ function lavaInit(E){const T0=performance.now();const SSq=E.MOBILE?1:1.5;const{L
     let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of comp){const i=q%N,j=(q/N)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
     const pd=1.3,a=a0-pd,b=b0-pd,w=a1-a0+1+2*pd,h=b1-b0+1+2*pd;LV.pools.push({lazy:1,comp,ox:(a-(b+h))*HW,oy:(a+b)*HH,W:(w+h)*HW,H:(w+h)*HH})}
   LV.ms=performance.now()-T0;return LV}
+/* b532 B-067 phones: three pools on one screen (화염의 섬 알 둥지) held the phone at 30-39 fps, whatever the screen resolution. Re-rendering a melt filled it
+   twice with a slanted repeating pattern. Both layers only slide, and the slanted pattern repeats every (256*.9 k) x (256*.45 k) px, so each layer is laid out
+   once on a sheet of whole repeats and the melt just copies the right window of it: same picture, same drift. A melt too big for the sheet uses the pattern.
+   ?lavaold=1 = the old way, for a comparison */
+const LOLD=/[?&]lavaold=1\b/.test(location.search);
+function lavaSheet(k,n){const c=mk(230.4*k*n,115.2*k*n),x=c.getContext('2d'),p=x.createPattern(LV.tex,'repeat');p.setTransform(new DOMMatrix([.9*k,.45*k,-.9*k,.45*k,0,0]));x.fillStyle=p;x.fillRect(0,0,c.width,c.height);return{c,pw:230.4*k,ph:115.2*k}}
+function lavaLayer(x,S,ox,oy,w,h){const sx=((-ox%S.pw)+S.pw)%S.pw,sy=((-oy%S.ph)+S.ph)%S.ph;if(sx+w>S.c.width||sy+h>S.c.height)return false;x.drawImage(S.c,sx,sy,w,h,0,0,w,h);return true}
 function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)return false;
   if(!LV||LV.sig!=LAVAL.length+':'+(LAVAL[0]||0))lavaInit(E);
   const lq=E.LQ|0,R=E.R||Math.random,lights=E.lights;LV.fc=(LV.fc||0)+1;
   /* b382: on phones and in the lighter modes the molten surface is re-rendered every third frame per pool (staggered), the cached melt is drawn in between: the flow is slow, so it looks the same at a fraction of the cost */
-  const thr=E.MOBILE||lq>=1;let pi=0;
+  const thr=E.MOBILE||lq>=1,sheet=E.MOBILE&&!LOLD;let pi=0,redone=0;
+  if(sheet&&!LV.s1){LV.s1=lavaSheet(1,5);LV.s2=lavaSheet(2/3,5)}
   ctx.save();
   let built=0;
   for(const p of LV.pools){pi++;const[X0,Y0]=iso(0,0),x=X0+p.ox,y=Y0+p.oy;
@@ -362,10 +370,11 @@ function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)ret
     if(x>W||y>H||x+p.W<0||y+p.H<0)continue;const xi=X0+p.ix,yi=Y0+p.iy;
     const s=p.sc,sx=s.getContext('2d'),SW=s.width,SH=s.height,SS=p.SS,t=time,pulse=.5+.5*Math.sin(t*1.7+p.ph);
     /* molten surface: two flowing layers of the lava texture, crossing slowly, so the veins crawl and merge */
-    if(!thr||!p.drawn||(LV.fc+pi)%3==0){p.drawn=1;
+    /* b532: with the sheets a melt is redone 20 times a second (what every third frame was at 60 fps), at most one pool a frame */
+    if(!thr||!p.drawn||(sheet?!redone&&(t-p.at>=.049||t<p.at):(LV.fc+pi)%3==0)){p.drawn=1;p.at=t;redone=1;
     sx.globalCompositeOperation='source-over';sx.clearRect(0,0,SW,SH);
-    const pt=sx.createPattern(LV.tex,'repeat');pt.setTransform(new DOMMatrix([SS*.9,SS*.45,-SS*.9,SS*.45,(t*7%256)*SS,(t*3%128)*SS]));sx.fillStyle=pt;sx.fillRect(0,0,SW,SH);
-    sx.globalCompositeOperation='screen';sx.globalAlpha=.45;const p2=sx.createPattern(LV.tex,'repeat');p2.setTransform(new DOMMatrix([SS*.6,SS*.3,-SS*.6,SS*.3,(-t*5%256)*SS,(t*4%128)*SS]));sx.fillStyle=p2;sx.fillRect(0,0,SW,SH);sx.globalAlpha=1;
+    if(!sheet||SS!=1||!lavaLayer(sx,LV.s1,t*7%256,t*3%128,SW,SH)){const pt=sx.createPattern(LV.tex,'repeat');pt.setTransform(new DOMMatrix([SS*.9,SS*.45,-SS*.9,SS*.45,(t*7%256)*SS,(t*3%128)*SS]));sx.fillStyle=pt;sx.fillRect(0,0,SW,SH)}
+    sx.globalCompositeOperation='screen';sx.globalAlpha=.45;if(!sheet||SS!=1||!lavaLayer(sx,LV.s2,-t*5%256,t*4%128,SW,SH)){const p2=sx.createPattern(LV.tex,'repeat');p2.setTransform(new DOMMatrix([SS*.6,SS*.3,-SS*.6,SS*.3,(-t*5%256)*SS,(t*4%128)*SS]));sx.fillStyle=p2;sx.fillRect(0,0,SW,SH)}sx.globalAlpha=1;
     /* hot core: brighter towards the middle of each tile of melt, breathing */
     if(!LV.core){const c=mk(64,32),x=c.getContext('2d'),q=x.createRadialGradient(32,16,0,32,16,32);q.addColorStop(0,'rgba(255,200,90,1)');q.addColorStop(1,'rgba(255,120,30,0)');x.setTransform(1,0,0,.5,0,8);x.fillStyle=q;x.fillRect(0,0,64,64);LV.core=c}
     sx.globalAlpha=.16+.14*pulse;for(const[ci,cj]of p.cs){const cx=((ci-cj)*HWv(E)-p.ix)*SS,cy=((ci+cj)*HHv(E)-p.iy)*SS,r=HWv(E)*.7*SS;sx.drawImage(LV.core,cx-r,cy-r/2,r*2,r)}sx.globalAlpha=1;

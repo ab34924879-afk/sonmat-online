@@ -45,6 +45,8 @@
 | 솔빛 화단 손그림 3개 (위치·개수 그대로), 상점 내부 5종 손그림·약초상 3.5칸 넓힘, 열린 문 그림 | 2026-12-22 | 504 | 96점 (화단 95, 내부 97, 문 96, 선명도 96, 조화 97) | `art/field/garden.webp`, `art/shop/*-b/c.webp`, `art/field/tbld1o/2o.webp`, `world/lanes.js`, `shop/inworld.js`, `?shop2=0`·`?garden2=0` | 실기기 FPS |
 | 거미 숲 작은 석조 다리 2개 (낮은 단일 아치, 회색 석재·이끼·낮은 돌 난간, 위치 (90.5, 387.3)·(146.5, 373.4)) | 2026-12-22 | 518 | 96점 | `art/field/sbridge.webp`, `art/field/sbridge.js`, `world/sbridge.js`, `index.html` 연결부, 끄기 `?sbridge=0` | 폰 왕복·충돌·평균 116~119FPS 확인. 다리 1 근처 0.1초 멈춤 원인 (B-059) |
 | 화염의 섬 손그림 (작은 화산, 현무암 기둥·바위, 화룡 뼈, 알 둥지, 용암 틈, 불탄 나무, 분화구 절벽, 용암 웅덩이 테두리, 바닥 균열) | 2026-12-22 | 531 (PR 216) | 96점, 바닥 균열 최종본 96점 | `art/field/f{volc,col,rock,bone,nest,vent,tree,cliff,crack3}.webp`, `world/firenest.js`, `index.html` drawVolcano·drawRWallArt, 복구 `?fireart=0` | 실기기 FPS 별도 측정, 알 둥지 FPS (B-067) |
+| 솔빛·서리 던전 입구 손그림 (솔빛: 이끼 낀 돌무더기·나무 문틀 폐광 / 서리: 눈 덮인 바위 동굴·고드름·얼음 수정. 앞이 열리고 계단이 문 안으로 내려가는 구조) | 2026-12-23 | 536 (PR 214) | 3차 95.7점 + 미세 조정, 폰 확인 | `art/field/solgate.webp`·`icegate.webp`, `index.html` drawStairs 앞부분·`DGATE`(난간·입장 자리), 끄기 `?gateart=0` | 입장 때 멈춤 (B-073) |
+| 서리 여왕의 왕좌 손그림 (3단 얼음 단·은빛 의자·얼음 날개, 서리 던전 3층과 서리 왕국 지상 2곳) | 2026-12-23 | 536 (PR 214) | 던전 96·지상 97점 | `art/field/ithrone.webp`, `index.html` drawThrone 앞부분, 끄기 `?gateart=0` | 없음 |
 
 ## B. 검수 통과 후 반영 (조건부 통과 포함)
 

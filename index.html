@@ -14684,6 +14684,58 @@ function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights
   ctx.fillStyle=lin(ctx,X-16,yb-20,X+16,yb+6,['#f4fcff','#9ad0f0','#5a9ad0']);ctx.beginPath();ctx.moveTo(X-16,yb+4);ctx.lineTo(X-14,yb-18);ctx.lineTo(X+14,yb-18);ctx.lineTo(X+16,yb+4);ctx.closePath();ctx.fill();
   ctx.fillStyle=lin(ctx,X-18,yb,X+18,yb+10,['#ffffff','#a8d8f4']);ctx.beginPath();ctx.ellipse(X,yb+4,18,6,0,0,6.283);ctx.fill();
   ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,yb-40,0,40,[`rgba(160,230,255,${.25+.2*pu})`,'rgba(160,230,255,0)']);ctx.fillRect(X-40,yb-80,80,80);ctx.restore()}
+/* village palisade: stone footings, shaded timber posts with iron bands, two planked rails, pointed pickets; gate posts carry banners and torches.
+   fencePost paints one tile with about 50 path strokes. b523: a town screen holds 40-65 of these tiles, so 2000-3000 of its 2400-3500 canvas calls
+   per frame were this fence; drawFence now paints each tile once into a small picture at the exact screen scale and pixel phase, and only
+   the moving banner and torch (fenceGate) are still drawn every frame. While the zoom or resolution is changing it paints directly, as before */
+function fencePost(i,j,X,Y){
+  const isF=(a,b2)=>a>=0&&b2>=0&&a<N&&b2<N&&O[id(a,b2)]==8;let nb=0;const segs=[];
+  for(const[di,dj]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!isF(i+di,j+dj))continue;if(Math.abs(di)+Math.abs(dj)==2&&(isF(i+di,j)||isF(i,j+dj)))continue;nb++;segs.push([(di-dj)*HW*.5,(di+dj)*HH*.5])}
+  ctx.lineJoin='round';ctx.lineCap='round';
+  for(const[ex,ey]of segs){ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(X+2,Y+2);ctx.lineTo(X+ex+2,Y+ey+2);ctx.stroke()}
+  for(const[ex,ey]of segs){for(const t of[.28,.62]){const px=X+ex*t,py=Y+ey*t,h=22+((i*7+j*3+t*10)%3);
+      ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(px-2.3,py+1);ctx.lineTo(px-2.3,py-h);ctx.lineTo(px,py-h-4);ctx.lineTo(px+2.3,py-h);ctx.lineTo(px+2.3,py+1);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#8a5e38';ctx.beginPath();ctx.moveTo(px-1.4,py);ctx.lineTo(px-1.4,py-h+.4);ctx.lineTo(px,py-h-2.6);ctx.lineTo(px+1.4,py-h+.4);ctx.lineTo(px+1.4,py);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(255,220,170,.35)';ctx.fillRect(px-1.4,py-h+1,.9,h-1)}
+    for(const yy of[-8,-17]){ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(X,Y+yy-3);ctx.lineTo(X+ex,Y+ey+yy-3);ctx.lineTo(X+ex,Y+ey+yy+3);ctx.lineTo(X,Y+yy+3);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#7a5232';ctx.beginPath();ctx.moveTo(X,Y+yy-2);ctx.lineTo(X+ex,Y+ey+yy-2);ctx.lineTo(X+ex,Y+ey+yy+2);ctx.lineTo(X,Y+yy+2);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#b88a5a';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X,Y+yy-1.4);ctx.lineTo(X+ex,Y+ey+yy-1.4);ctx.stroke();
+      ctx.strokeStyle='rgba(40,24,10,.55)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(X+ex*.15,Y+ey*.15+yy+.6);ctx.lineTo(X+ex*.8,Y+ey*.8+yy+.2);ctx.stroke();
+      ctx.fillStyle='#3a3a40';ctx.beginPath();ctx.arc(X+ex*.62,Y+ey*.62+yy,.9,0,6.283);ctx.fill()}}
+  /* b506: the small back gap is left unguarded and plain: its end posts stay ordinary posts, no banner or torch */
+  const gate=nb<=1&&![[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b2])=>BACKGATE.has(id(i+a,j+b2))),ph=gate?34:27,pw=gate?4.6:3.6;
+  ctx.fillStyle='#4a4a50';ctx.beginPath();ctx.moveTo(X-6,Y);ctx.lineTo(X,Y+3);ctx.lineTo(X+6,Y);ctx.lineTo(X+6,Y-3);ctx.lineTo(X,Y-6);ctx.lineTo(X-6,Y-3);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8a8a92';ctx.beginPath();ctx.moveTo(X-6,Y-3);ctx.lineTo(X,Y);ctx.lineTo(X+6,Y-3);ctx.lineTo(X,Y-6);ctx.closePath();ctx.fill();ctx.strokeStyle='#1e140c';ctx.lineWidth=.9;ctx.stroke();
+  ctx.fillStyle='#1e140c';ctx.fillRect(X-pw-1,Y-ph-1,pw*2+2,ph-1);
+  ctx.fillStyle='#a07448';ctx.fillRect(X-pw,Y-ph,pw,ph-3);ctx.fillStyle='#5e3c20';ctx.fillRect(X,Y-ph,pw,ph-3);
+  ctx.fillStyle='rgba(255,230,190,.4)';ctx.fillRect(X-pw+.6,Y-ph+1,1,ph-5);
+  for(const by of(gate?[-12,-26]:[-21])){ctx.fillStyle='#2e3036';ctx.fillRect(X-pw-.6,Y+by,pw*2+1.2,2.6);ctx.fillStyle='#9aa2aa';ctx.fillRect(X-pw-.6,Y+by,pw*2+1.2,.8);ctx.fillStyle='#c8ccd2';ctx.beginPath();ctx.arc(X-pw*.4,Y+by+1.3,.7,0,6.283);ctx.arc(X+pw*.5,Y+by+1.3,.7,0,6.283);ctx.fill()}
+  ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(X-pw-1.4,Y-ph);ctx.lineTo(X,Y-ph-6);ctx.lineTo(X+pw+1.4,Y-ph);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c09060';ctx.beginPath();ctx.moveTo(X-pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();ctx.fillStyle='#6a4426';ctx.beginPath();ctx.moveTo(X+pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();
+  if(hash(i+11,j+7)<.35){ctx.fillStyle='#4e7a3a';ctx.beginPath();ctx.ellipse(X-4,Y-1,3,1.6,0,0,6.283);ctx.ellipse(X+3,Y,2.4,1.3,0,0,6.283);ctx.fill()}
+  return gate}
+function fenceGate(i,j,X,Y){const ph=34,pw=4.6;
+  /* banner and torch on gate posts */const w=Math.sin(time*2.2+i)*1.4;
+    ctx.fillStyle='#1e140c';ctx.fillRect(X+pw,Y-ph+2,8,1.6);
+    ctx.fillStyle='#24427a';ctx.beginPath();ctx.moveTo(X+pw+1,Y-ph+3);ctx.lineTo(X+pw+9,Y-ph+3);ctx.lineTo(X+pw+9+w*.4,Y-ph+19);ctx.lineTo(X+pw+5+w,Y-ph+16);ctx.lineTo(X+pw+1+w*.4,Y-ph+19);ctx.closePath();ctx.fill();ctx.strokeStyle='#e0b848';ctx.lineWidth=.8;ctx.stroke();
+    ctx.fillStyle='#e8c050';ctx.beginPath();ctx.arc(X+pw+5+w*.3,Y-ph+9,2,0,6.283);ctx.fill();
+    const fx=X-pw-2,fy=Y-ph-2,fl=1+Math.sin(time*13+j)*.15;ctx.fillStyle='#2a1a0e';ctx.fillRect(fx-1,fy,2,5);
+    ctx.fillStyle=rad(ctx,fx,fy-3,0,10,['rgba(255,190,80,.45)','rgba(255,140,40,0)']);ctx.fillRect(fx-10,fy-13,20,20);
+    ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.moveTo(fx-2.2,fy);ctx.quadraticCurveTo(fx-2,fy-5*fl,fx,fy-8*fl);ctx.quadraticCurveTo(fx+2,fy-5*fl,fx+2.2,fy);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.moveTo(fx-1,fy);ctx.quadraticCurveTo(fx,fy-4*fl,fx+1,fy);ctx.closePath();ctx.fill()}
+const FNC=new Map();let FNK=0,FNT=0;
+function drawFence(i,j,X,Y){const m=ctx.getTransform(),k=m.a;
+  if(k!==FNK){FNK=k;FNT=time;for(const s of FNC.values())s.c.width=0;FNC.clear()}
+  if(ctx.globalAlpha<1||m.b||m.c||m.d!==k||Math.abs(time-FNT)<.3){if(fencePost(i,j,X,Y))fenceGate(i,j,X,Y);return}
+  /* U,V: the tile's fixed place in screen pixels of the whole map; the camera is rounded once for all tiles, so neighbours never shift against each other */
+  const U=Math.round((X+camX)*k*1000)/1000,V=Math.round((Y+camY)*k*1000)/1000,u=Math.floor(U),v=Math.floor(V),key=(DLAY||0)*N*N+id(i,j);let s=FNC.get(key);
+  if(!s){if(FNC.size>=260){let n=80;for(const[q,o]of FNC){o.c.width=0;FNC.delete(q);if(!--n)break}}
+    const ax=Math.ceil(40*k),ay=Math.ceil(48*k),c=document.createElement('canvas');c.width=ax*2;c.height=ay+Math.ceil(24*k);
+    const g=c.getContext('2d'),o=ctx;g.setTransform(k,0,0,k,ax+U-u,ay+V-v);let gate;ctx=g;try{gate=fencePost(i,j,0,0)}finally{ctx=o}
+    s={c,ax,ay,gate};FNC.set(key,s)}
+  ctx.drawImage(s.c,(u-Math.round(camX*k-m.e)-s.ax-m.e)/k,(v-Math.round(camY*k-m.f)-s.ay-m.f)/k,s.c.width/k,s.c.height/k);
+  ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=.9;/* what fencePost leaves set; later drawings were tuned with it */
+  if(s.gate)fenceGate(i,j,X,Y)}
 function drawObj(o,i,j,X,Y,a){
   ctx.globalAlpha=a;const h=hash(i+2,j+9);
   if(window.PROPS&&!(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell'))&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
@@ -14714,39 +14766,7 @@ function drawObj(o,i,j,X,Y,a){
     ctx.fillStyle='rgba(255,120,40,.8)';ctx.beginPath();ctx.ellipse(X,Y-1,8,3,0,0,6.283);ctx.fill();
     for(let k=0;k<4;k++){const f=Math.sin(time*12+k*2)*3,s=1-k*.22;ctx.fillStyle=['#c8401a','#ee6d1f','#f9a72b','#fff0a0'][k];ctx.beginPath();ctx.moveTo(X-10*s,Y-2);ctx.quadraticCurveTo(X-7*s,Y-22*s,X+f*.6,Y-36*s+f);ctx.quadraticCurveTo(X+8*s,Y-20*s,X+10*s,Y-2);ctx.closePath();ctx.fill()}
     if(R()<.3)parts.push({x:C+.5+(R()-.5)*.2,y:C+.5,vx:(R()-.5)*.3,vy:(R()-.5)*.3,z:20,vz:30,t:0,life:1.2,col:'#ffb347'})}
-  else if(o==8){/* village palisade: stone footings, shaded timber posts with iron bands, two planked rails, pointed pickets; gate posts carry banners and torches */
-    const isF=(a,b2)=>a>=0&&b2>=0&&a<N&&b2<N&&O[id(a,b2)]==8;let nb=0;const segs=[];
-    for(const[di,dj]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!isF(i+di,j+dj))continue;if(Math.abs(di)+Math.abs(dj)==2&&(isF(i+di,j)||isF(i,j+dj)))continue;nb++;segs.push([(di-dj)*HW*.5,(di+dj)*HH*.5])}
-    ctx.lineJoin='round';ctx.lineCap='round';
-    for(const[ex,ey]of segs){ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(X+2,Y+2);ctx.lineTo(X+ex+2,Y+ey+2);ctx.stroke()}
-    for(const[ex,ey]of segs){for(const t of[.28,.62]){const px=X+ex*t,py=Y+ey*t,h=22+((i*7+j*3+t*10)%3);
-        ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(px-2.3,py+1);ctx.lineTo(px-2.3,py-h);ctx.lineTo(px,py-h-4);ctx.lineTo(px+2.3,py-h);ctx.lineTo(px+2.3,py+1);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#8a5e38';ctx.beginPath();ctx.moveTo(px-1.4,py);ctx.lineTo(px-1.4,py-h+.4);ctx.lineTo(px,py-h-2.6);ctx.lineTo(px+1.4,py-h+.4);ctx.lineTo(px+1.4,py);ctx.closePath();ctx.fill();
-        ctx.fillStyle='rgba(255,220,170,.35)';ctx.fillRect(px-1.4,py-h+1,.9,h-1)}
-      for(const yy of[-8,-17]){ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(X,Y+yy-3);ctx.lineTo(X+ex,Y+ey+yy-3);ctx.lineTo(X+ex,Y+ey+yy+3);ctx.lineTo(X,Y+yy+3);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#7a5232';ctx.beginPath();ctx.moveTo(X,Y+yy-2);ctx.lineTo(X+ex,Y+ey+yy-2);ctx.lineTo(X+ex,Y+ey+yy+2);ctx.lineTo(X,Y+yy+2);ctx.closePath();ctx.fill();
-        ctx.strokeStyle='#b88a5a';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X,Y+yy-1.4);ctx.lineTo(X+ex,Y+ey+yy-1.4);ctx.stroke();
-        ctx.strokeStyle='rgba(40,24,10,.55)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(X+ex*.15,Y+ey*.15+yy+.6);ctx.lineTo(X+ex*.8,Y+ey*.8+yy+.2);ctx.stroke();
-        ctx.fillStyle='#3a3a40';ctx.beginPath();ctx.arc(X+ex*.62,Y+ey*.62+yy,.9,0,6.283);ctx.fill()}}
-    /* b506: the small back gap is left unguarded and plain: its end posts stay ordinary posts, no banner or torch */
-    const gate=nb<=1&&![[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b2])=>BACKGATE.has(id(i+a,j+b2))),ph=gate?34:27,pw=gate?4.6:3.6;
-    ctx.fillStyle='#4a4a50';ctx.beginPath();ctx.moveTo(X-6,Y);ctx.lineTo(X,Y+3);ctx.lineTo(X+6,Y);ctx.lineTo(X+6,Y-3);ctx.lineTo(X,Y-6);ctx.lineTo(X-6,Y-3);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#8a8a92';ctx.beginPath();ctx.moveTo(X-6,Y-3);ctx.lineTo(X,Y);ctx.lineTo(X+6,Y-3);ctx.lineTo(X,Y-6);ctx.closePath();ctx.fill();ctx.strokeStyle='#1e140c';ctx.lineWidth=.9;ctx.stroke();
-    ctx.fillStyle='#1e140c';ctx.fillRect(X-pw-1,Y-ph-1,pw*2+2,ph-1);
-    ctx.fillStyle='#a07448';ctx.fillRect(X-pw,Y-ph,pw,ph-3);ctx.fillStyle='#5e3c20';ctx.fillRect(X,Y-ph,pw,ph-3);
-    ctx.fillStyle='rgba(255,230,190,.4)';ctx.fillRect(X-pw+.6,Y-ph+1,1,ph-5);
-    for(const by of(gate?[-12,-26]:[-21])){ctx.fillStyle='#2e3036';ctx.fillRect(X-pw-.6,Y+by,pw*2+1.2,2.6);ctx.fillStyle='#9aa2aa';ctx.fillRect(X-pw-.6,Y+by,pw*2+1.2,.8);ctx.fillStyle='#c8ccd2';ctx.beginPath();ctx.arc(X-pw*.4,Y+by+1.3,.7,0,6.283);ctx.arc(X+pw*.5,Y+by+1.3,.7,0,6.283);ctx.fill()}
-    ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(X-pw-1.4,Y-ph);ctx.lineTo(X,Y-ph-6);ctx.lineTo(X+pw+1.4,Y-ph);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#c09060';ctx.beginPath();ctx.moveTo(X-pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();ctx.fillStyle='#6a4426';ctx.beginPath();ctx.moveTo(X+pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();
-    if(hash(i+11,j+7)<.35){ctx.fillStyle='#4e7a3a';ctx.beginPath();ctx.ellipse(X-4,Y-1,3,1.6,0,0,6.283);ctx.ellipse(X+3,Y,2.4,1.3,0,0,6.283);ctx.fill()}
-    if(gate){/* banner and torch on gate posts */const w=Math.sin(time*2.2+i)*1.4;
-      ctx.fillStyle='#1e140c';ctx.fillRect(X+pw,Y-ph+2,8,1.6);
-      ctx.fillStyle='#24427a';ctx.beginPath();ctx.moveTo(X+pw+1,Y-ph+3);ctx.lineTo(X+pw+9,Y-ph+3);ctx.lineTo(X+pw+9+w*.4,Y-ph+19);ctx.lineTo(X+pw+5+w,Y-ph+16);ctx.lineTo(X+pw+1+w*.4,Y-ph+19);ctx.closePath();ctx.fill();ctx.strokeStyle='#e0b848';ctx.lineWidth=.8;ctx.stroke();
-      ctx.fillStyle='#e8c050';ctx.beginPath();ctx.arc(X+pw+5+w*.3,Y-ph+9,2,0,6.283);ctx.fill();
-      const fx=X-pw-2,fy=Y-ph-2,fl=1+Math.sin(time*13+j)*.15;ctx.fillStyle='#2a1a0e';ctx.fillRect(fx-1,fy,2,5);
-      ctx.fillStyle=rad(ctx,fx,fy-3,0,10,['rgba(255,190,80,.45)','rgba(255,140,40,0)']);ctx.fillRect(fx-10,fy-13,20,20);
-      ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.moveTo(fx-2.2,fy);ctx.quadraticCurveTo(fx-2,fy-5*fl,fx,fy-8*fl);ctx.quadraticCurveTo(fx+2,fy-5*fl,fx+2.2,fy);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.moveTo(fx-1,fy);ctx.quadraticCurveTo(fx,fy-4*fl,fx+1,fy);ctx.closePath();ctx.fill()}}
+  else if(o==8)drawFence(i,j,X,Y);
   else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(bldAt[id(i,j)].des[0])){const bd=bldAt[id(i,j)],p=FIELDART.cells[bd.des[0]][bd.des[1]];
     /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.drawImage(p.c,X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
   else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0);ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);

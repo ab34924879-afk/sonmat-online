@@ -14,10 +14,15 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const H=(i,j,s)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s|0,1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 /* E: {N,T,WATER,RIV (tiles of the river to repaint)} -> K: 1 = the river itself, 2 = land or other tiles right beside it */
-/* so far only the 거미 숲 reach is approved. It ends under the deck of its eastern stone bridge (146.5, 373.4), which hides the change to the old water */
-const XEND=147;
-function init(E){if(K)return;N=E.N;K=new Uint8Array(N*N);const RV=q=>E.RIV[q]&&q%N<XEND;for(let q=0;q<N*N;q++)if(RV(q)&&E.T[q]==E.WATER){const i=q%N,j=(q/N)|0;
-  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const p=y*N+x;if(!a&&!b)K[p]=1;else if(!K[p]&&!(E.T[p]==E.WATER&&!RV(p)))K[p]=2}}}
+/* K: 1 = inland water (rivers, ponds, lakes), 2 = the land right beside it. The open sea keeps its own painter; no inland water touches it.
+   E.WET(q) says which tiles are inland water. SW: how sandy the banks round a tile are (0 earth .. 1 sand), smoothed over a few tiles */
+let SW=null;
+function init(E){if(K)return;N=E.N;const k=new Uint8Array(N*N),{T,WATER,SAND}=E;for(let q=0;q<N*N;q++)if(E.WET(q)){const i=q%N,j=(q/N)|0;
+  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const p=y*N+x;if(!a&&!b)k[p]=1;else if(!k[p]&&T[p]!=WATER)k[p]=2}}
+  /* two box passes over sand and over land, near water only */
+  let A=new Float32Array(N*N),B=new Float32Array(N*N);for(let q=0;q<N*N;q++)if(T[q]!=WATER){B[q]=1;if(T[q]==SAND)A[q]=1}
+  const R=3,box=F=>{const o=new Float32Array(N*N);for(let j=0;j<N;j++){let v=0;for(let i=-R;i<N;i++){if(i+R<N)v+=F[j*N+i+R];if(i-R-1>=0)v-=F[j*N+i-R-1];if(i>=0)o[j*N+i]=v}}const u=new Float32Array(N*N);for(let i=0;i<N;i++){let v=0;for(let j=-R;j<N;j++){if(j+R<N)v+=o[(j+R)*N+i];if(j-R-1>=0)v-=o[(j-R-1)*N+i];if(j>=0)u[j*N+i]=v}}return u};
+  A=box(box(A));B=box(box(B));SW=new Float32Array(N*N);for(let q=0;q<N*N;q++)if(k[q])SW[q]=B[q]>1e-3?sst(.3,.75,A[q]/B[q]):0;K=k}
 const on=q=>!!K&&W.ready&&K[q]>0;
 /* the approved waterline: seaInit's land field with the same smoothing and the same low noise as seaCell, plus a finer wobble so the edge is
    not one long smooth curve. x,y in tiles; < .5 is water */
@@ -44,11 +49,16 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
   /* a sample that was cut off at the edge of the listed tiles stays land there; the listed tiles reach past the chunk, so it never shows */
   const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),edge=outline(F,w,h,.5,G),bank=pathOf(outline(F,w,h,.66,G)),wet=pathOf(outline(F,w,h,.585,G)),wat=pathOf(edge);yield 1;
   g.save();
-  /* 1 damp earth, two clear steps instead of a haze */
-  g.fillStyle='rgba(36,30,18,.34)';g.fill(bank);g.fillStyle='rgba(30,25,16,.5)';g.fill(wet);
+  /* the lie of the banks, one small picture: earth or sand, in the colour of each */
+  const tw=a1-a0+3,th=b1-b0+3;let sandy=0;const tone=(e,d)=>{const c=mk(tw,th),x=c.getContext('2d'),im=x.createImageData(tw,th),P=im.data;for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const X=Math.min(N-1,Math.max(0,a0-1+i)),Y=Math.min(N-1,Math.max(0,b0-1+j)),v=SW[Y*N+X],k=(j*tw+i)*4;if(v>sandy)sandy=v;for(let q=0;q<4;q++)P[k+q]=e[q]+(d[q]-e[q])*v}x.putImageData(im,0,0);return c};
+  const lay=c=>{const p=g.createPattern(c,'no-repeat');p.setTransform(new DOMMatrix([HW,HH,-HW,HH,...PX(a0-1,b0-1)]));return p};
+  /* 1 damp earth or sand, two clear steps instead of a haze */
+  g.fillStyle=lay(tone([36,30,18,87],[92,66,38,96]));g.fill(bank);g.fillStyle=lay(tone([30,25,16,128],[78,55,32,120]));g.fill(wet);
   g.save();g.clip(wat);
   /* 2 the bed */
-  const bed=E.pb||(E.pb=g.createPattern(IM.wbed,'repeat'));g.fillStyle=bed;g.fillRect(bx,by,bw,bh);yield 1;
+  const bed=E.pb||(E.pb=g.createPattern(IM.wbed,'repeat'));g.fillStyle=bed;g.fillRect(bx,by,bw,bh);
+  /* a sandy bed is paler and warmer: the same pebbles, washed over with the colour of the beach */
+  if(sandy>.02){g.fillStyle=lay(tone([168,134,84,0],[168,134,84,104]));g.fillRect(bx,by,bw,bh)}yield 1;
   /* 3 deep water over it: the painted surface, let through by depth. The mask is small and smooth on purpose, only its shape matters */
   {const D=4,mw=(a1-a0+3)*D,mh=(b1-b0+3)*D,m=mk(mw,mh),mg=m.getContext('2d'),im=mg.createImageData(mw,mh),P=im.data,d2=mk(mw,mh),dg=d2.getContext('2d'),im2=dg.createImageData(mw,mh),Q=im2.data;let k=0;
    for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D,z=depth(E,x,y)+(E.noise(x*.42,y*.42,91)-.5)*1.5+(E.noise(x*1.3,y*1.3,19)-.5)*.6;k=(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4;
@@ -59,6 +69,8 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
    if(W.keep){/* where the middle tones may rise: clear of the bank */const e=mk(mw,mh),eg=e.getContext('2d'),i3=eg.createImageData(mw,mh);for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D;if(field(E,x,y)<.42)i3.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*sst(.45,1.1,depth(E,x,y))}eg.putImageData(i3,0,0);E.D.wm={c:e,o:PX(a0-1,b0-1),D,HW,HH}}
    g.drawImage(SC,bx,by,cw/GS,ch/GS);SC.width=SC.height=1;SC=null;yield 1;
    g.save();iso(g);g.drawImage(d2,0,0);g.restore()}
+  /* over sand the water is a little clearer and bluer-green; still muted */
+  if(sandy>.02){g.fillStyle=lay(tone([58,118,112,0],[58,118,112,52]));g.fillRect(bx,by,bw,bh)}
   /* 4 the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
   for(const[o,a]of[[7,.2],[3.5,.34]]){const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));g.fillStyle=`rgba(14,20,14,${a})`;g.fill(p,'evenodd')}
   g.restore();yield 1;
@@ -89,14 +101,16 @@ function waves(){WV=[];for(const[col,sd]of[['#c3dace',1],['#0c2a34',2]]){const c
       for(let t=0;t<=P;t++){const u=t/P,y=y0+b1*Math.sin(u*Math.PI)+b2*Math.sin(u*7+ph),e=wd*Math.pow(Math.sin(u*Math.PI),.8)*(.7+.3*Math.sin(u*9+ph));up.push([x0+u*L,y-e]);dn.unshift([x0+u*L,y+e*.6])}
       g.globalAlpha=.4+r()*.6;g.beginPath();up.concat(dn).forEach(([x,y],t)=>t?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}}
   WV.push(c)}}
+/* which way the ripples of a tile lie: down the current, or (ponds, lakes) level across the screen */
+const LV=[Math.SQRT1_2,-Math.SQRT1_2],way=(E,q)=>{const x=E.FX[q*2],y=E.FX[q*2+1];return E.RM[q]&&(x||y)?[x,y]:LV};
 /* where ripples start: worked out once per tile, kept as a byte (0 unknown, 1 none, 2+ = picture) */
-function anchor(E,i,j){const q=j*N+i;if(H(i,j,31)>.5)return 1;const x=i+.5,y=j+.5,fx=E.FX[q*2],fy=E.FX[q*2+1];if(!fx&&!fy||depth(E,x,y)<1.35)return 1;
+function anchor(E,i,j){const q=j*N+i;if(H(i,j,31)>.5)return 1;const x=i+.5,y=j+.5,[fx,fy]=way(E,q);if(!E.RM[q]&&H(i,j,38)>.55||depth(E,x,y)<1.35)return 1;
   for(const t of[-2.3,-1.2,1.2,2.3])for(const s of[-.45,.45]){const a=x+fx*t-fy*s,b=y+fy*t+fx*s;if(a<0||a>=N||K[(b|0)*N+(a|0)]!=1||field(E,a,b)>.36)return 1}return 2+(H(i,j,32)*NW|0)}
 /* E: c, camX,camY,W,H,r=[i0,i1,j0,j1],time,FX (flow per tile), HW,HH, wm,dd,noise, LQ */
 function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Array(N*N);const[i0,i1,j0,j1]=E.r,{HW,HH,time}=E;c.save();
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*N+i;if(K[q]!=1)continue;let k=AN[q];if(!k)k=AN[q]=anchor(E,i,j);if(k<2)continue;const h=H(i,j,33);if(E.LQ&&h<.5)continue;
     const X=(i-j)*HW-E.camX,Y=(i+j+1)*HH-E.camY;if(X<-140||X>E.W+140||Y<-80||Y>E.H+80)continue;
-    const v=H(i,j,34),dur=5+h*4.5,u=(time/dur+v)%1,run=1.1+v*.9,t=(u-.5)*run,fx=E.FX[q*2],fy=E.FX[q*2+1],a=Math.sin(u*Math.PI),dk=H(i,j,35)<.4?1:0,s=.0062+H(i,j,36)*.0042/* tiles per picture px */,yaw=(H(i,j,37)-.5)*.34,ax=fx-fy*yaw,ay=fy+fx*yaw;
+    const v=H(i,j,34),still=!E.RM[q],dur=still?8+h*6:5+h*4.5,u=(time/dur+v)%1,run=still?.3+v*.2:1.1+v*.9,t=(u-.5)*run,[fx,fy]=way(E,q),a=Math.sin(u*Math.PI),dk=H(i,j,35)<.4?1:0,s=.0062+H(i,j,36)*.0042/* tiles per picture px */,yaw=(H(i,j,37)-.5)*.34,ax=fx-fy*yaw,ay=fy+fx*yaw;
     /* picture x runs along the flow as seen on screen; picture y stays upright, so every stroke follows the current */
     c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
     c.globalAlpha=a*(dk?.45:.25+.24*h);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}

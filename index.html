@@ -12980,12 +12980,16 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(t2==t||t2==WATER||t2==GR||t2==CAVE||PRI[t2]<=PRI[t])continue;const[ax,ay]=V[a],[bx,by]=V[b],mx=(ax+bx)/2,my=(ay+by)/2,c=BC[t2];
       g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(bx-nx*14,by-ny*14);g.lineTo(ax-nx*14,ay-ny*14);g.closePath();g.fillStyle=lin(g,mx,my,mx-nx*14,my-ny*14,[`hsla(${c},.55)`,`hsla(${c},0)`]);g.fill();
       for(let k=0;k<7;k++){const u=r(),px=ax+(bx-ax)*u,py=ay+(by-ay)*u,dd=r()*7-1.5;g.fillStyle=`hsla(${c},${.35+r()*.35})`;g.beginPath();g.ellipse(px-nx*dd,py-ny*dd,2.5+r()*4.5,1.2+r()*2,Math.atan2(by-ay,bx-ax),0,6.283);g.fill()}}}}
+  /* b528 B-059: everything from here on used to go down in one step, and the browser then drew all of it at once: a 0.1 s stall whenever a chunk was
+     finished. When painting ahead, stop for the frame (yield 1) after a small share. Same strokes, same order, same picture */
+  const CUT=!!(D&&GDRAIN);let gtn=0;if(CUT)yield 1;
   // large soft light and shade patches laid over the ground in world space, so no tile edge or grid shows through.
   // Every patch comes from its grid point alone (hash, not the running random), so neighbouring chunks paint the same patch and meet without a seam
   {const M=5;for(let j=Math.max(0,BJ0-M)&~1;j<Math.min(N,BJ1+M);j+=2)for(let i=Math.max(0,BI0-M)&~1;i<Math.min(N,BI1+M);i+=2){const fi=i+hash(i+71,j+13)*2,fj=j+hash(i+29,j+57)*2,q=id(Math.min(N-1,fi|0),Math.min(N-1,fj|0)),t=T[q];if(t==WATER||t==CAVE)continue;
-    const X=(fi-fj)*HW+OX,Y=(fi+fj)*HH+HH,nz=noise(fi/7,fj/7,401),dk=nz<.5,rr=38+hash(i+5,j+91)*70,a=(.05+Math.abs(nz-.5)*.22)*(t==GR?1:.8);
+    if(CUT&&++gtn>120){gtn=0;yield 1}const X=(fi-fj)*HW+OX,Y=(fi+fj)*HH+HH,nz=noise(fi/7,fj/7,401),dk=nz<.5,rr=38+hash(i+5,j+91)*70,a=(.05+Math.abs(nz-.5)*.22)*(t==GR?1:.8);
     const c=dk?(t==GR?'18,46,12':t==SAND?'110,80,30':t>=SNOW?'60,90,140':'20,12,6'):(t==GR?'200,235,130':t==ASH?'150,120,100':t>=SNOW?'255,255,255':'255,238,196');
     g.save();g.translate(X,Y);g.scale(1,.5);g.fillStyle=rad(g,0,0,0,rr,[`rgba(${c},${a})`,`rgba(${c},${a*.5})`,`rgba(${c},0)`]);g.fillRect(-rr,-rr,rr*2,rr*2);g.restore()}}
+  if(CUT)yield 1;
   // banks, curbs and foam
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,5);const t=T[id(i,j)],X=(i-j)*HW+OX,Y=(i+j)*HH;if(t==WATER)continue;
     const face=(ax,ay,bx,by,dh,c0,c1)=>{g.fillStyle=lin(g,0,ay,0,ay+dh,[c0,c1]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(bx,by+dh);g.lineTo(ax,ay+dh);g.closePath();g.fill()};
@@ -13004,17 +13008,21 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
     if(t==STONE&&!(FNX&&FNX(id(i,j))>=0)&&!PEPAVE(i,j)){const st=(a,b)=>T[id(a,b)]==STONE;if(!st(i+1,j))face(X+HW,Y+HH,X,Y+2*HH,4,'#6d6960','#3b3832');if(!st(i,j+1))face(X,Y+2*HH,X-HW,Y+HH,4,'#5d5a52','#33302b')}}
   /* smooth natural water: a high-res mask in tile space drawn through the iso transform.
      Coasts become curves, depth becomes a continuous gradient, and every shore gets damp ground, a foam line and clear shallows */
+  if(CUT)yield 1;
   if(!DLAY)seaDraw(g,BI0-1,BI1+1,BJ0-1,BJ1+1);
+  if(CUT)yield 1;gtn=0;
   // soft painterly colour variation
   g.globalCompositeOperation='soft-light';
   {/* b316: the dabs are laid per 256px cell of the world (about 6 to a cell, as before), seeded by the cell, so chunk edges match */
    const bx=D?D.bx:0,by=D?D.by:0,bw=D?D.c.width/GS:GW,bh=D?D.c.height/GS:GH,CS=256;
    for(let cy=Math.floor((by-200)/CS);cy*CS<by+bh+200;cy++)for(let cx=Math.floor((bx-200)/CS);cx*CS<bx+bw+200;cx++){rT(cx,cy,991);const n=6+(r()*2|0);
-     for(let k=0;k<n;k++){const x=(cx+r())*CS,y=(cy+r())*CS,rr=50+r()*150,lt=r()<.5;if(x+rr<bx||x-rr>bx+bw||y+rr<by||y-rr>by+bh)continue;g.fillStyle=rad(g,x,y,0,rr,[lt?'rgba(255,240,190,.35)':'rgba(10,30,20,.4)','rgba(0,0,0,0)']);g.fillRect(x-rr,y-rr,rr*2,rr*2)}}}
+     for(let k=0;k<n;k++){const x=(cx+r())*CS,y=(cy+r())*CS,rr=50+r()*150,lt=r()<.5;if(x+rr<bx||x-rr>bx+bw||y+rr<by||y-rr>by+bh)continue;if(CUT&&++gtn>16){gtn=0;yield 1}g.fillStyle=rad(g,x,y,0,rr,[lt?'rgba(255,240,190,.35)':'rgba(10,30,20,.4)','rgba(0,0,0,0)']);g.fillRect(x-rr,y-rr,rr*2,rr*2)}}}
   g.globalCompositeOperation='source-over';
+  if(CUT)yield 1;
   // fine painterly grain, clipped to the map
   {rT(7,7,7);const nz=document.createElement('canvas');nz.width=nz.height=128;const nc=nz.getContext('2d'),im=nc.createImageData(128,128);for(let k=0;k<im.data.length;k+=4){const v=r()*255|0;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}nc.putImageData(im,0,0);
    g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=.09;g.fillStyle=g.createPattern(nz,'repeat');if(D)g.fillRect(D.bx,D.by,D.c.width/GS,D.c.height/GS);else g.fillRect(0,0,GW,GH);g.restore()}
+  if(CUT)yield 1;gtn=0;
   // lily pads, mushrooms and stepping stones
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,6);const q=id(i,j),X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=hash(i+21,j+7);
     if(T[q]==WATER&&dep[q]>=2&&h<.16&&!SEA[q]&&window.FIELDART&&FIELDART.ready){for(let k=0;k<2;k++)FIELDART.stamp(g,'mush',4+((hash(i+k,j+9)*3)|0)+(h<.05&&!k?0:0),X+(hash(i+k,j+9)-.5)*30,Y+(hash(i,j+k*5)-.5)*12+3,5+hash(i*k,j)*2)}
@@ -13044,10 +13052,11 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       g.strokeStyle=k%2?'#4c6a24':'#6a8a32';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+ex)/2,(y+ey)/2-3*sz,ex,ey);g.stroke();for(let q=1;q<5;q++){const tx=x+(ex-x)*q/5,ty=y+(ey-y)*q/5-1.6*sz*Math.sin(q/5*Math.PI),l2=(2.6-q*.4)*sz;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx+Math.cos(a-1.2)*l2,ty+Math.sin(a-1.2)*l2*.6);g.moveTo(tx,ty);g.lineTo(tx+Math.cos(a+1.2)*l2,ty+Math.sin(a+1.2)*l2*.6);g.stroke()}}};
     const pebbles=(x,y)=>{if(FAR){FAR.stamp(g,'flower',4+(hash(x|0,y|0)*3|0),x,y+1,5);return}for(let k=0;k<4;k++){const px=x+(hash(k,x|0)-.5)*12,py=y+(hash(y|0,k)-.5)*5,rr=1.4+hash(k+9,x|0)*2.2;g.fillStyle='rgba(20,18,10,.35)';g.beginPath();g.ellipse(px+1.2,py+.7,rr,rr*.55,0,0,6.283);g.fill();g.fillStyle=rad(g,px-rr*.4,py-rr*.3,0,rr*1.2,['#d6d0bc','#8e8874','#565244']);g.beginPath();g.ellipse(px,py,rr,rr*.6,0,0,6.283);g.fill()}};
     const flowers=(x,y)=>{if(FAR){FAR.stamp(g,'flower',hash(x|0,y|0)*4|0,x,y+2,9);return}const c=['#f4efe0','#f2d36a','#d8a0d8','#f0f0ff'][(hash(x|0,y|0)*4)|0];for(let k=0;k<6;k++){const fx=x+(hash(k,x|0)-.5)*14,fy=y+(hash(y|0,k)-.5)*6;g.strokeStyle='#4a6626';g.lineWidth=.8;g.beginPath();g.moveTo(fx,fy+3);g.lineTo(fx,fy);g.stroke();circ(fx,fy,1.3,c,g);circ(fx-.3,fy-.3,.5,'#fff',g)}};
-    for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,8);const q=id(i,j);if(T[q]!=GR||O[q]||ISL[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,e=near(i,j),h1=hash(i*7+3,j*5+1),h2=hash(i+17,j*3+11),dk=noise(i/9,j/9,33)>.5;
+    for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(CUT&&gtn>=200){gtn=0;yield 1}rT(i,j,8);const q=id(i,j);if(T[q]!=GR||O[q]||ISL[q])continue;gtn+=3;const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,e=near(i,j),h1=hash(i*7+3,j*5+1),h2=hash(i+17,j*3+11),dk=noise(i/9,j/9,33)>.5;
       const ox=(hash(i,j+51)-.5)*HW*.9,oy=(hash(i+51,j)-.5)*HH*.8;
       for(let k=0;k<3;k++){const u=hash(i*3+k,j+77)-.5,v=hash(i+77,j*3+k)-.5;if(Math.abs(u)+Math.abs(v)>.5)continue;tuft(X+u*HW*1.6,Y+v*HH*1.6+2,.62+hash(k,i+j)*.45,dk)}
       if(e)continue;if(h1<.045)shrub(X+ox,Y+oy,.8+h2*.45);else if(h1<.08)fern(X+ox,Y+oy,.8+h2*.4);else if(h1<.11)flowers(X+ox,Y+oy);else if(h1<.14)pebbles(X+ox,Y+oy)}}
+  if(CUT)yield 1;
   // realistic field grade: baked once into the ground (no per-frame cost); keeps alpha intact
   {const bx=D?D.bx:0,by=D?D.by:0,bw=D?D.c.width/GS:GW,bh=D?D.c.height/GS:GH;g.save();
    if(!D||D.field){g.beginPath();g.moveTo(OX,-1);g.lineTo(OX+N*HW+1,N*HH);g.lineTo(OX,2*N*HH+1);g.lineTo(OX-N*HW-1,N*HH);g.closePath();g.clip();
@@ -14094,7 +14103,10 @@ const FTONE=!/[?&]fieldtone=0/.test(location.search);
 const TDIM=(m=>m?Math.min(60,+m[1])/100:.2)(/[?&]talldim=(\d+)/.exec(location.search));
 function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d');g.drawImage(p.c,0,0);
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(30,40,18,'+TDIM+')';g.fillRect(0,0,c.width,c.height);return p.dim=Object.assign({},p,{c,dim:null})}
-const GLIM=()=>MOBILE?(GS>1?8:15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
+/* b528 B-059: 9 (was 8) on sharp phones. A screen near a chunk corner wants 3 x 3 chunks; with 8 places, walking back and forth there
+   (the spider forest bridge) threw one out and painted it again on every crossing */
+const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
+const GLIM=()=>MOBILE?(GS>1?(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
   const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,it:buildGroundG({c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY})}}
@@ -14102,9 +14114,12 @@ function gDone(J){const t={c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH
   for(const lim=GLIM();GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
 function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!J.it.next().done);return gDone(J)}
+/* b528 B-059: a canvas only notes down what is painted on it and does the real drawing when it is first shown, so a chunk painted over 70 frames still landed
+   in one. Showing it to a 1 px canvas after each frame's share makes the browser do that share now; clearing the 1 px canvas lets go of the copy */
+let GDC=null;function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.height=1}GDC.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);GDC.width=1}
 /* the chunk being painted ahead gets a few milliseconds a frame */
-function gStep(ms){const J=GJOB;if(!J)return;if(J.lay!==DLAY){GJOB=null;J.c.width=J.c.height=0;return}const t0=performance.now();
-  for(;;){if(J.it.next().done){GJOB=null;gDone(J);return}if(performance.now()-t0>ms)return}}
+function gStep(ms,cuts=1){const J=GJOB;if(!J)return;if(J.lay!==DLAY){GJOB=null;J.c.width=J.c.height=0;return}const t0=performance.now();
+  for(;;){const s=J.it.next();if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}if(s.value&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
 if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');
@@ -15515,7 +15530,7 @@ function draw(){
         if(best&&GCK.size>=GLIM()&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1)continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
           if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
         if(best)GJOB=gStart(best[0],best[1])}
-      if(!made)gStep(AIRV?(MOBILE?6:8):MOBILE?4:6)}}
+      if(!made)gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV?4:1)/* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame */}}
   if(!DLAY&&window.FIELDFX)FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();

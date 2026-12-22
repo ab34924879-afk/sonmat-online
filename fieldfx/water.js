@@ -3,7 +3,7 @@
    paint(g,E) : generator, called while a ground chunk is baked. Bed, depth, wet bank, stones and waterline all go into the chunk,
                 so standing water costs nothing per frame.
    flow(c,E)  : per frame. A few dozen small ripple pictures drift downstream, each with its own length, pace and offset.
-   night(c,E) : 밤 중간 밝기 시안 (?wnight=1, 기본 꺼짐). A small picture of the river's own middle tones, kept with each ground chunk, is added once
+   night(c,E) : 밤 중간 밝기 +5% (운영자 선택, ?wnight=0 이면 끔). A small picture of the river's own middle tones, kept with each ground chunk, is added once
                 at night, so only those tones rise a few per cent; dark water, bright marks and the bank stay as they are.
    on(q)      : this tile belongs to the new water, so the old painter leaves it alone. */
 (function(){'use strict';
@@ -99,5 +99,5 @@ function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Arra
     c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
     c.globalAlpha=a*(dk?.45:.25+.24*h);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
   c.restore()}
-const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:/[?&]wnight=/.test(location.search),lift:/[?&]wnight=1\b/.test(location.search)?1:0,field,onReady:f=>W.ready?f():cbs.push(f)};
+const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:!/[?&]wnight=0\b/.test(location.search),lift:/[?&]wnight=0\b/.test(location.search)?0:1,field,onReady:f=>W.ready?f():cbs.push(f)};
 })();

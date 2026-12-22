@@ -1,6 +1,7 @@
 /* 손맛 온라인 · 저장 기록 검사 (순수 함수, 서버와 시험에서 같이 씀)
    게임의 경험치표(index.html XPN)와 같은 식. 기준은 일부러 넉넉하게 잡았다:
    정상 플레이로는 절대 걸리지 않고, 한 번에 레벨·금화를 크게 올린 기록만 걸리게. */
+const GROWTH = require('./growth');
 const MAXLV = 49, XPTOP = 50;
 const XPN = [0];
 for (let L = 1; L <= XPTOP; L++) XPN[L] = L < 5 ? 20 * L * L + 20 * L : XPN[L - 1] * (L <= 10 ? 2 : L <= 15 ? 3 : 1.5);
@@ -34,12 +35,32 @@ function progress(s) {
   return lv + Math.max(0, Math.min(1, xp / xpNeed(lv)));
 }
 const pick = s => (s ? { nm: String(s.nm || '').slice(0, 24), lv: s.lv, xp: s.xp, gold: s.gold } : null);
-const COUNTS = ['pot', 'pot0', 'pot2', 'pot3', 'mpot', 'tp', 'ret', 'ticket', 'aticket', 'spot', 'bpot', 'anti'];
+const COUNTS = ['pot', 'pot0', 'pot2', 'pot3', 'mpot', 'tp', 'ret', 'ticket', 'aticket', 'spot', 'spot0', 'bpot', 'anti'];
 const ENH = ['enh', 'aenh', 'benh', 'baenh', 'jenh', 'bjenh'];
 
+const HP_GRACE = 10;       // 성장 씨앗이 만들어진 직후 이만큼(분)은 게임이 아직 못 받았을 수 있어 비교하지 않음
+/* HP 성장(hpA) 검사: 새로 생기거나 바뀐 값만 본다. 예전부터 있던 값은 그대로 인정한다.
+   hpF(이 규칙 이전에 이미 오른 레벨)가 없는 기록은 예전 빌드가 저장한 것이라 범위만 본다 */
+function hpReasons(b, a, slot, seed, hadSave) {
+  const A = Array.isArray(a.hpA) ? a.hpA : [], B = b && Array.isArray(b.hpA) ? b.hpA : [], P = Array.isArray(a.hpP) ? a.hpP : [];
+  const lo = Math.min(...GROWTH.TABLES.map(t => Math.min(...Object.values(t).map(r => r[0])))), hi = Math.max(...GROWTH.TABLES.map(t => Math.max(...Object.values(t).map(r => r[1]))));
+  const same = b && b.nm === a.nm, keep = same ? (b.hpF >= 1 ? b.hpF : num(b.lv)) : 1;
+  // 전직하면 10레벨(또는 hpF) 뒤의 값은 새 직업 기준으로 다시 정해지므로, 바뀌지 않았어도 다시 본다
+  const turned = same && b.cls === 'squire' && a.cls !== 'squire' ? Math.max(GROWTH.PICK_LV, keep) : Infinity;
+  const fresh = A.map((v, i) => [v, i]).filter(([v, i]) => v !== B[i] || i + 2 > turned), r = [];
+  if (fresh.some(([v]) => !(v >= lo && v <= hi))) r.push('hp-bad');
+  if (!seed || !hadSave || !(a.hpF >= 1)) return r;
+  if (a.hpF > keep) r.push('hp-keep');
+  const fits = ([v, i]) => { const L = i + 2;
+    return GROWTH.TABLES.some(T => v === GROWTH.roll(seed, slot, L, a.cls, a.clsLv, T) || (P.includes(L) && v === GROWTH.avg(L, a.cls, a.clsLv, T))); };
+  if (!r.includes('hp-bad') && fresh.some(e => !fits(e))) r.push('hp-roll');
+  return r;
+}
+
 /* before/after: 저장 JSON 문자열 (before는 없을 수 있음). mins: 두 저장 사이 서버 시간(분).
+   grow: {seed, age} 계정의 성장 씨앗과 만든 뒤 지난 시간(분). 없으면 HP 성장은 범위만 본다.
    반환: 슬롯별 의심 항목 목록 [{slot, reasons:[...], before, after}] (없으면 빈 배열) */
-function checkSave(beforeRaw, afterRaw, mins) {
+function checkSave(beforeRaw, afterRaw, mins, grow) {
   const A = parseBox(afterRaw);
   if (!A) return [{ slot: -1, reasons: ['broken'], before: null, after: null }];
   const B = beforeRaw ? parseBox(beforeRaw) || [null, null, null] : [null, null, null];
@@ -69,11 +90,12 @@ function checkSave(beforeRaw, afterRaw, mins) {
       // 서버에 기록이 있던 계정에 갑자기 높은 레벨 캐릭터가 생김 (저장 코드 가져오기일 수도 있어 표시만)
       r.push('new-high');
     }
+    r.push(...hpReasons(b, a, k, grow && grow.age >= HP_GRACE ? grow.seed : null, !!beforeRaw));
     if (r.length) out.push({ slot: k, reasons: r, before: pick(b), after: pick(a) });
   }
   return out;
 }
-// 되돌릴지: 저장 코드 가져오기와 구별이 안 되는 new-high만 있으면 표시만 한다
-const shouldRevert = hits => hits.some(h => h.reasons.some(x => x !== 'new-high'));
+// 되돌릴지: 저장 코드 가져오기와 구별이 안 되는 new-high와 HP 성장(hp-*)만 있으면 표시만 한다
+const shouldRevert = hits => hits.some(h => h.reasons.some(x => x !== 'new-high' && !x.startsWith('hp-')));
 
 module.exports = { checkSave, shouldRevert, parseBox, progress, xpNeed, LIMIT, MAXLV };

@@ -43,6 +43,7 @@
 | 용기의 탑 손그림 석탑 (2단 원통·성벽 고리, 청회색 슬레이트 원뿔 지붕·금빛 장식, 붉은 방패 깃발 2개, 문 발광 없이 아치 안 횃불빛·문 앞 주황빛만) | 2026-12-22 | 515 | 98점 (1차 95점, 입구 조명 보완) | `art/field/ctower.webp`, `index.html` drawTower 앞 몇 줄, 끄기 `?gateart=0` | 실기기 FPS (별도 진행) |
 | 솔빛 화단 손그림 3개 (위치·개수 그대로), 상점 내부 5종 손그림·약초상 3.5칸 넓힘, 열린 문 그림 | 2026-12-22 | 504 | 96점 (화단 95, 내부 97, 문 96, 선명도 96, 조화 97) | `art/field/garden.webp`, `art/shop/*-b/c.webp`, `art/field/tbld1o/2o.webp`, `world/lanes.js`, `shop/inworld.js`, `?shop2=0`·`?garden2=0` | 실기기 FPS |
 | 거미 숲 작은 석조 다리 2개 (낮은 단일 아치, 회색 석재·이끼·낮은 돌 난간, 위치 (90.5, 387.3)·(146.5, 373.4)) | 2026-12-22 | 518 | 96점 | `art/field/sbridge.webp`, `art/field/sbridge.js`, `world/sbridge.js`, `index.html` 연결부, 끄기 `?sbridge=0` | 폰 왕복·충돌·평균 116~119FPS 확인. 다리 1 근처 0.1초 멈춤 원인 (B-059) |
+| 화염의 섬 손그림 (작은 화산, 현무암 기둥·바위, 화룡 뼈, 알 둥지, 용암 틈, 불탄 나무, 분화구 절벽, 용암 웅덩이 테두리, 바닥 균열) | 2026-12-22 | 529 (PR 216) | 96점, 바닥 균열 최종본 96점 | `art/field/f{volc,col,rock,bone,nest,vent,tree,cliff,crack3}.webp`, `world/firenest.js`, `index.html` drawVolcano·drawRWallArt, 복구 `?fireart=0` | 실기기 FPS 별도 측정, 알 둥지 FPS (B-067) |
 
 ## B. 검수 통과 후 반영 (조건부 통과 포함)
 

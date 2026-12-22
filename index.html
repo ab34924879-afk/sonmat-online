@@ -2996,6 +2996,7 @@ function bakeStep(){const J=JOB,{E,d,anim}=J,n=(E.AN||ANIMS)[anim];
 function bakeStrip(E,d,anim){const keep=JOB;JOB={E,d,anim};let r=null;while(!(r=bakeStep()));JOB=keep;return r}
 const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const v=new TH.Vector3(0,0,0).project(cam);return[(v.x+1)/2*F,(1-v.y)/2*F]})();window.MOB3D.FOOT=FOOT;
 const Q=[];let qset=new Set();
+const drawnMob=E=>!!(window.MOBART&&E.k&&E.k.startsWith('mob:')&&MOBART.ready(E.k.slice(4)));
 let PRI=null;function want(E,d,anim,first){const k=d+':'+anim;if(E.s[k]||qset.has(E.k+'#'+k))return;qset.add(E.k+'#'+k);if(first)Q.unshift([E,d,anim]);else Q.push([E,d,anim])}
 /* least-recently-used cache of looks; the look being baked right now is never the one evicted (evicting it restarted the bake forever and left every sprite 2D) */
 function entry(look){const k=key(look);let E=looks.get(k);if(E){E.used=performance.now();if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
@@ -3023,11 +3024,13 @@ window.HERO3D={F,ANIMS,TOON,
   /* render queued strips within a time budget (ms); call once per game frame */
   /* the player's own missing strip jumps every queue, even a monster strip half baked (that one is simply queued again) */
   rush(look,d,anim,soft){const E=entry(look);if(E.s[d+':'+anim])return;if(soft&&PRI&&!PRI[0].s[PRI[1]+':'+PRI[2]])return;PRI=[E,d,anim]},
-  pump(ms=7,act=false){const t0=performance.now();if(LOST||t0<RETRY)return;do{if(PRI){const[E,d,a]=PRI;if(E.s[d+':'+a])PRI=null;else if(!JOB||JOB.E!==E||JOB.d!==d||JOB.anim!==a){if(JOB){qset.delete(JOB.E.k+'#'+JOB.d+':'+JOB.anim);want(JOB.E,JOB.d,JOB.anim,true)}
+  pump(ms=7,act=false){const t0=performance.now();if(LOST||t0<RETRY)return;do{
+    /* b530: strips asked for while a monster's drawn sheets were still loading are dropped once those are in: they would never be shown */
+    if(JOB&&drawnMob(JOB.E)){qset.delete(JOB.E.k+'#'+JOB.d+':'+JOB.anim);JOB=null}if(PRI){const[E,d,a]=PRI;if(E.s[d+':'+a])PRI=null;else if(!JOB||JOB.E!==E||JOB.d!==d||JOB.anim!==a){if(JOB){qset.delete(JOB.E.k+'#'+JOB.d+':'+JOB.anim);want(JOB.E,JOB.d,JOB.anim,true)}
       const i=Q.findIndex(q=>q[0]===E&&q[1]===d&&q[2]===a);if(i>=0)Q.splice(i,1);qset.delete(E.k+'#'+d+':'+a);JOB={E,d,anim:a}}}
     if(!JOB){if(!Q.length)return;
       /* a monster's first render (building its model, first draw on the GPU) is the one costly step: while the player walks or fights, it waits for a pause, at most one every 6 s */
-      let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]){qset.delete(E.k+'#'+d+':'+anim);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
+      let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]||drawnMob(E)){qset.delete(E.k+'#'+d+':'+anim);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
       if(!it)return;const[E,d,anim]=it;qset.delete(E.k+'#'+d+':'+anim);if(!E.H)lastNew=t0;JOB={E,d,anim}}
     try{const r=bakeStep();if(r){const E=JOB.E;E.s[JOB.d+':'+JOB.anim]=r;JOB=null;if(looks.get(E.k)===E){E.mb=(E.mb||0)+r.c.width*r.c.height*4/1048576;trimLooks()}}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
       /* a failed render (lost context, canvas memory full) frees every cached model and strip and tries again shortly; only repeated failures fall back to 2D */
@@ -14787,7 +14790,7 @@ function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights
   ctx.fillStyle=lin(ctx,X-18,yb,X+18,yb+10,['#ffffff','#a8d8f4']);ctx.beginPath();ctx.ellipse(X,yb+4,18,6,0,0,6.283);ctx.fill();
   ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,yb-40,0,40,[`rgba(160,230,255,${.25+.2*pu})`,'rgba(160,230,255,0)']);ctx.fillRect(X-40,yb-80,80,80);ctx.restore()}
 /* village palisade: stone footings, shaded timber posts with iron bands, two planked rails, pointed pickets; gate posts carry banners and torches.
-   fencePost paints one tile with about 50 path strokes. b529: a town screen holds 40-65 of these tiles, so 2000-3000 of its 2400-3500 canvas calls
+   fencePost paints one tile with about 50 path strokes. b530: a town screen holds 40-65 of these tiles, so 2000-3000 of its 2400-3500 canvas calls
    per frame were this fence; drawFence now paints each tile once into a small picture at the exact screen scale and pixel phase, and only
    the moving banner and torch (fenceGate) are still drawn every frame. While the zoom or resolution is changing it paints directly, as before */
 function fencePost(i,j,X,Y){
@@ -15834,7 +15837,7 @@ function h3diag(){window.__h3shown=1;let gl='없음';try{const c=document.create
 let loopAt=0,loopNow=-1,visAt=0;document.addEventListener('visibilitychange',()=>{visAt=performance.now()});function loop(now){if(now<=loopNow)return;loopNow=now;loopAt=performance.now();try{loopBody(now)}catch(e){showErr((e&&e.message)+' (loop)');requestAnimationFrame(loop)}}
 setInterval(()=>{if(!document.hidden&&performance.now()-visAt>3000&&performance.now()-loopAt>2500){loopAt=performance.now();requestAnimationFrame(loop)}},1000);
 function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000))){window.__h3t=now+5000;if((!window.HERO3D||window.HERO3D.broken)&&!window.__h3shown&&typeof P!='undefined'&&P&&P.nm)h3diag()}fpsTick(now);try{NET.tick(frameDt)}catch(e){}const _l0=performance.now();if(window.HERO3D&&heroOn&&started&&!HERO3D.broken){
-  /* b529: with the drawn hero in place (or on its way) the 3D strips of your own hero are never shown, yet about 80 of them (600 frames) were still baked
+  /* b530: with the drawn hero in place (or on its way) the 3D strips of your own hero are never shown, yet about 80 of them (600 frames) were still baked
      in the background after every start or change of gear, one frame every 0.7 s in play, and each one stalls a phone for about 0.1 s. Bake them only
      when the 3D hero is really the one on screen */
   const DRAWN=!!window.KSPR&&(l=>KSPR.has(l,1)||KSPR.wait(l,1))({g:P.gender,cls:P.cls,eq:INV.eq});

@@ -878,8 +878,13 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
 <script src="world/lanes.js?v=504"></script>
+<<<<<<< HEAD
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=1"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script>/* B-061 새 여명의 마을: 기본 꺼짐, ?newtown=1 일 때만 읽음 (기억하지 않음) */if(/[?&]newtown=1\b/.test(location.search))document.write('<script src="world/newtown.js?v=1"><\/script>')</script>
+=======
+<script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
+<script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+>>>>>>> origin/main
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=531"></script>
 <script src="world/stairs.js?v=381"></script>
@@ -1114,7 +1119,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=532"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=532"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=27"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
@@ -7717,7 +7722,7 @@ const S1E=(x,y)=>{const dx=(x-S1C.x)/S1RX,dy=(y-S1C.y)/S1RY,a=Math.atan2(dy,dx),
 const isle1=(x,y)=>S1E(x,y)<1;let RFT1=null,RFT2=null,SHIPA=null,SHIPB=null,SOLSHIP=null;const ISLD=(i,j)=>S1E(i+.5,j+.5)<1.4;
 /* north-east: Baram harbour (a fishing village at the far end of the orc field), the Ashen Sea, a river, and the volcano island that only the ferry reaches */
 /* 여명의 마을: the first town on the mainland, at the old crossroads where every road meets; its airfield (north-west, outside the palisade) flies to 서리 왕국 */
-const DW={x:OLDC+.5,y:OLDC+.5},NEWDAWN=!!window.NEWTOWN;let DWR=9.5;/* 새 여명의 마을(?newtown=1, world/newtown.js)은 apply()에서 넓어짐 */
+const DW={x:OLDC+.5,y:OLDC+.5},NEWDAWN=!!window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search);let DWR=9.5;/* 새 여명의 마을(world/newtown.js)은 apply()에서 넓어짐. 끄기 ?newtown=0 */
 /* b397 붉은모래 마을: a small desert town on the west road into the desert, a day's walk before the oasis */
 const DV={x:DS.x-27.5,y:DS.y+1.5},DVR=15;
 /* 바람항 keeps its old distance (12 tiles) from the shore, so its pier still starts at the village edge */const HV={x:(111+WS)*WSC-12,y:(18+WS)*WSC},HVR=6.5,VC={x:(134+WS)*WSC,y:(7+WS)*WSC},WWD={x:120*WSC,y:18*WSC},SPD={x:28*WSC,y:106*WSC},WLF={x:98*WSC,y:32*WSC};
@@ -9422,7 +9427,7 @@ const ISLEDROP={gold:0.6,
   one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
-    if(it){put({k:'item',it},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
+    if(it){put({k:'item',it,rr:it in row[2]&&!CONS[it]?1:0},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
@@ -15473,21 +15478,23 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=iso(P.x,P.y),hT=p
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
 function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r=0;
-  if(d.k=='gold'){t=fmtN(d.n)+' 금화';c='#ffd86a'}else if(d.k=='item'){const C=CONS[d.it];t=C?C.name:IT(d.it).name;c='#ffe9a8';r=1}
+  if(d.k=='gold'){t=fmtN(d.n)+' 금화';c='#ffd86a'}else if(d.k=='item'){const C=CONS[d.it];t=C?C.name:IT(d.it).name;c='#ffe9a8';r=1;d.rk=window.RAREMK?RAREMK.rank(d,OPTDROP.OPT):0;if(d.rk)c=RAREMK.TEXT[d.rk]}
   else if(d.k=='anti'){t='해독제'+x;c='#d2f29a'}else if(d.k=='mpot'){t='마나 물약'+x;c='#a8ccff'}else if(d.k=='spot'){t='속도 물약'+x;c='#a6eca2'}else if(d.k=='spot0'){t='최하급 속도 물약'+x;c='#d3e6b4'}
   else{t=['최하급','하급','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[];
 function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[];
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
-  if(!R0.length)return;R0.sort((a,b)=>b[2]-a[2]);DLR.length=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz;L.f=fz}
+  if(!R0.length)return;/* B-035: marked gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].rk||0)-(a[0].rk||0)||b[2]-a[2]);DLR.length=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz+(d.rk?fz:0);L.f=fz}
     let y=Y-26;for(let k=0;k<8;k++){if(!DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh))break;y-=lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
+    if(d.rk){ctx.strokeStyle=RAREMK.EDGE[d.rk];ctx.lineWidth=1.5;ctx.stroke();RAREMK.gem(ctx,x0+fz*.85,y,fz*.42,d.rk);ctx.fillStyle=L.c;ctx.fillText(L.t,X+fz*.5,y+.5);continue}
     ctx.strokeStyle=L.r?'rgba(255,214,110,.85)':'rgba(214,176,98,.5)';ctx.lineWidth=1;ctx.stroke();
     ctx.fillStyle=L.c;ctx.fillText(L.t,X,y+.5)}
   ctx.restore()}
 let DROPW=null;function drawDrop(d){const[X,Y]=iso(d.x,d.y),bob=Math.sin(time*4+d.x*3)*2;
+  if(d.k=='item')dropLabel(d);
   /* b459 (?drop2=0 turns off): painted drop sprites for the six items (fieldfx/drop2.js); everything else falls through to the old drawing */
   if(window.DROP2&&DROP2.on&&DROP2.draw(ctx,d,X,Y,time,IT,drops,DROPW||(DROPW={iso,ok:(x,y)=>free(x,y,.22)})))return;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y-6,0,14,[d.k=='gold'?'rgba(255,210,90,.35)':d.k=='mpot'?'rgba(90,150,255,.32)':d.k=='spot'?'rgba(110,230,110,.3)':d.k=='spot0'?'rgba(190,220,130,.25)':d.k=='anti'?'rgba(180,120,255,.3)':'rgba(255,110,90,.3)','rgba(0,0,0,0)']);ctx.fillRect(X-14,Y-20,28,28);ctx.restore();
@@ -15616,6 +15623,8 @@ function draw(){
   list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:P.x+P.y,k:3});
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=iso(P.x,P.y);HREC=null;HCROWD=false;
+  /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
+  if(window.RAREMK&&RAREMK.on)for(const d of drops)if(d.k=='item'&&layOf(d)==LAYP){dropLabel(d);if(d.rk){const[X,Y]=iso(d.x,d.y);if(X>-40&&X<W+40&&Y>-30&&Y<H+30)RAREMK.draw(ctx,X,Y,d.rk,d.t)}}
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;

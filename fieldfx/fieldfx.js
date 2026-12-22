@@ -13,7 +13,7 @@ const fbm=(x,y,s)=>vn(x,y,s)*.57+vn(x*2.03,y*2.03,s+7)*.29+vn(x*4.1,y*4.1,s+13)*
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 const FTN=!/[?&]fieldtone=0/.test(location.search);
-/* b503→b509 필드 가독성 개선 (B-041~B-047, 승인: A 93, G④ 89, F 92, B 88, C 92, D 92): 운영자 실기기 확인 후 기본 ON.
+/* b503→b510 필드 가독성 개선 (B-041~B-047, 승인: A 93, G④ 89, F 92, B 88, C 92, D 92): 운영자 실기기 확인 후 기본 ON.
    ?fr=0 이면 모두 끔(빌드 502와 같음), ?fr=A,C 처럼 적으면 적은 것만 켬. 각 효과는 해당 지역에만 걸림 (E.darkW, E.desert, E.orcPlain, E.campW) */
 const FR=(()=>{const m=location.search.match(/[?&]fr=([^&]*)/);const v=m?decodeURIComponent(m[1]):'';return new Set(!v||v=='on'||v=='1'?['A','B','C','D','G2','G3','F']:v=='0'||v=='off'?[]:v.split(','))})();/* b472: calmer grass (see the blade clumps) */
 

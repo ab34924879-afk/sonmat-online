@@ -876,12 +876,12 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
 <script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
-<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
+<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');document.write('<link rel="stylesheet" href="ui/ui3.css?v=546">')}</script>
 <script src="guard/guards.js?v=410"></script>
-<script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
+<script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=544b"></script><script src="fieldfx/sea.js?v=1"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=544"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=1"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
@@ -1118,7 +1118,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=532"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=544"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
@@ -10903,7 +10903,7 @@ $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data
   renderEnh()});
 $('enGo').onclick=()=>enhance();
 /* floating windows (equipment, bag, skills, enhance) can be dragged by their title bar; the offset is remembered */
-{const WK='ashen-frontier-win';let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
+{const WK=ui3On()?'ashen-frontier-win3':'ashen-frontier-win';/* ui3 windows start from new places, so old drag offsets of this phone are kept apart */let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
   const put=(pn,id)=>{const o=WP[id];pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};
   /* b377: a window dragged on the other layout (landscape <-> portrait) or a smaller screen could sit past the edge; pull it back so it is always fully on screen */
@@ -11229,7 +11229,7 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.ba
   P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
 function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
-  $('invG').textContent=`금화 ${P.gold} · ${INV.bag.length}/${BAG_MAX}칸`;
+  $('invG').textContent=(ui3On()?'':`금화 ${P.gold} · `)+`${INV.bag.length}/${BAG_MAX}${ui3On()?'':'칸'}`;/* ui3: the gold is the first cell and also on the HUD */
   $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd>${nmH(c.name)}</button>`).join('');
   let h='';const PK=EN.pick,cls2=k=>PK?(enhType(k)==PK?' pk':' dim'):'';
   {const n=P.gold||0,t=n>=1e8?(n/1e8).toFixed(n<1e9?1:0).replace(/\.0$/,'')+'억':n>=1e4?(n/1e4).toFixed(n<1e5?1:0).replace(/\.0$/,'')+'만':String(n);h+=`<button class="cell gold" data-gold="1" title="금화 ${n.toLocaleString()}"><svg viewBox="0 0 64 64"><defs><radialGradient id="gcA" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#f2c444"/><stop offset="1" stop-color="#9a6a12"/></radialGradient></defs><ellipse cx="32" cy="54" rx="24" ry="5" fill="rgba(0,0,0,.35)"/><ellipse cx="22" cy="50" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="48" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="50" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="48" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="22" cy="46" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="44" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="46" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="44" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="52" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="50" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="48" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="46" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="22" cy="42" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="40" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="42" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="40" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="44" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="42" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="40" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="38" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="28" cy="36" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="28" cy="34" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="36" cy="32" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="36" cy="30" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><circle cx="32" cy="22" r="11" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1.2"/><circle cx="32" cy="22" r="7" fill="none" stroke="#a87418" stroke-width="1.2"/><path d="M29 18h6M32 16v12M29 26h6" stroke="#7a520c" stroke-width="1.4"/><path d="M25 16a9 9 0 0 1 8-5" stroke="#fffbe0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>${t}</span><em class="nm" style="color:#ffd36a">금화</em></button>`}
@@ -11247,9 +11247,11 @@ const shortN=n=>n.replace(/^축복받은 (.*) 강화 주문서$/,'축복 $1').re
 /* item info popup next to the clicked inventory cell */
 var itTip=document.createElement('div');itTip.id='itTip';itTip.hidden=true;document.body.appendChild(itTip);
 /* the same item card for the equipment window: anchored to the tapped slot or swap entry */
+/* ui3: the card sits beside the window, clear of the joystick, the round buttons and the bottom HUD */
+function tipPut3(cell){const top=hudRect().top;itTip.style.maxHeight=Math.max(120,top-14)+'px';const pn=cell.closest('.pnl').getBoundingClientRect(),r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=pn.right+5;if(x+tw>innerWidth-4)x=pn.left-tw-5;if(x<4)x=Math.max(4,Math.min(innerWidth-tw-4,r.left-tw-6));itTip.style.left=x+'px';itTip.style.top=Math.max(4,Math.min(top-6-th,r.top))+'px';itTip.scrollTop=0}
 function gearTip(k,cell,acts){if(!k||!cell){itTip.hidden=true;return}const it=IT(k),e=enhK(k);const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
   itTip.innerHTML=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화</div><div class="acts">${acts}<button data-tip="x" class="poor">닫기</button></div>`;
-  itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
+  itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsWith('c:')||sel.startsWith('w:'))){itTip.hidden=true;return}
   const W=sel.startsWith('w:'),cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:W?`#invGrid [data-pe="${sel.slice(2)}"]`:`#invGrid [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
   let h='';if(sel.startsWith('b:')||W){const k=W?INV.eq[sel.slice(2)]:INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
@@ -11258,7 +11260,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
     const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
-  itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
+  itTip.innerHTML=h;itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
 itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
@@ -11288,7 +11290,7 @@ function renderEq(){
 function openInv(){sel=null;renderInv();showUI('invOv');fitInv()}
 function fitInv(){const pn=$('invOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');
   /* keep the window clear of the hotbar: above it on phones (hotbar sits bottom right), full height on PC (hotbar sits bottom centre) */
-  pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
+  pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 addEventListener('resize',()=>{if(uiOpen=='invOv')fitInv()});
 /* ---------- hotbar 1-6: each slot holds a consumable (hp, mp, tp, ret, enh, spd) or a piece of gear (wear on press) ---------- */
 P.hot=(P.hot||['hp0','mp','tp','ret','enh','spd']).concat(Array(25).fill(null)).slice(0,25);if(!P.hotV2){P.hot[10]=P.hot[10]||'sk:main';P.hot[11]=P.hot[11]||'sk:atk';P.hotV2=1}
@@ -12112,7 +12114,7 @@ W.J2={BR,LV2,br,cl,atk,sp,guard,back,front,draw,step,has,open,init,aura,name:k=>
 init();
 })();
 function openSk(){renderSk();showUI('skOv');fitSk()}
-function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
+function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 const WCONS=['hp0','hp','mp','anti','hp2','hp3'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:CONS[k]?CONS[k].name:'물약';
 var wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
 function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · 휠 버튼을 누르고 있으면 계속 나가요`)}
@@ -12199,7 +12201,9 @@ document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdow
   b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
   b.addEventListener('click',e=>{if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
-function openEq(){sel=null;renderEq();showUI('eqOv')}
+function fitEq(){const pn=$('eqOv').querySelector('.pnl');if(ui3On()){if(!pn.style.height)pn.style.maxHeight=Math.max(160,hudRect().top-8)+'px'}else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
+addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
+function openEq(){sel=null;renderEq();showUI('eqOv');fitEq()}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'숲그림자':Q.cls=='knight'?'여명기사':'별술사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
     P.gold-=Q.price;P.learn.push(k);SND.play('lvl');log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}save();renderShop('skill');return}
@@ -12928,9 +12932,13 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   const islCls=q=>{if(ISL[q]!=1||PIERM[q])return -1;const t=T[q];if(t==WATER||t==CAVE)return -1;const i=q%N,j=(q/N)|0;
     if(t==STONE&&Math.hypot(i+.5-IVC.x,j+.5-IVC.y)<IVR+.5)return -1;if(t==LAVA)return 16;if(dTR(i+.5,j+.5)<1.7)return 18;
     const lv=mLv(i+.5,j+.5),n=noise(i/7,j/7,551)*.7+noise(i/2.5,j/2.5,553)*.3;if(lv>=3)return n<.5?18:16;if(lv==2)return n<.45?16:n<.7?18:6;return n<.38?16:n>.62?17:6};
+  /* clarity: the paving's base goes down first as one shape and each tile's stones may reach a little over its edge. Laid tile by tile, every
+     tile's base cut a hairline through the stones of the tile before it, which showed as a diamond grid over the plaza */
+  const PV1=!!(D&&D.sol&&CLARITY.ground),pv=(i,j,q)=>PV1&&T[q]==STONE&&ISL[q]!=2&&PEPAVE(i,j)&&!PAVEPH;
+  if(PV1){g.fillStyle='hsl(34,8%,47%)';g.beginPath();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(!pv(i,j,id(i,j)))continue;const X=(i-j)*HW+OX,Y=(i+j)*HH;g.moveTo(X,Y-.6);g.lineTo(X+HW+1.2,Y+HH);g.lineTo(X,Y+2*HH+.6);g.lineTo(X-HW-1.2,Y+HH);g.closePath()}g.fill('nonzero')}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,2);
     const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0||ISL[q]==1&&islCls(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
-    g.save();dia(X,Y,.6);
+    const PVT=pv(i,j,q);g.save();dia(X,Y,PVT?3:.6);
     if((!D||!DLAY&&t==WATER&&SHP(q))&&(t==WATER||PIERM[q])&&(()=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&T[id(x,y)]!=WATER&&!PIERM[id(x,y)])return true}return false})()){
       let ns=0,nn=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const t2=T[id(x,y)];if(t2==WATER||PIERM[id(x,y)])continue;nn++;if(t2==SAND)ns++}
       g.fillStyle=!DLAY&&SHP(q)?(SHK(i,j)==1?`hsl(40,${30+h*6}%,${42+h*5}%)`:SHK(i,j)==2?`hsl(206,${12+h*4}%,${50+h*5}%)`:SHK(i,j)==3?`hsl(14,${8+h*4}%,${15+h*3}%)`:`hsl(30,${24+h*6}%,${27+h*4}%)`):ns*2>=nn?`hsl(43,${40+h*8}%,${58+h*6}%)`:`hsl(32,${26+h*6}%,${36+h*5}%)`;g.fill();g.clip();for(let k=0;k<14;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(${r()<.5?'70,56,34':'190,170,128'},${.18+r()*.2})`;g.beginPath();g.ellipse(x,y,1+r()*2.6,.6+r()*1.1,0,0,6.283);g.fill()}}
@@ -12940,9 +12948,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(d==1){const V=[[X,Y],[X+HW,Y+HH],[X,Y+2*HH],[X-HW,Y+HH]];for(const[di,dj,a,b]of[[1,0,1,2],[0,1,2,3],[-1,0,3,0],[0,-1,0,1]]){if(isW(i+di,j+dj))continue;const[ax,ay]=V[a],[bx,by]=V[b],mx=(ax+bx)/2,my=(ay+by)/2,cx=X,cy=Y+HH;
         g.fillStyle=lin(g,mx,my,mx+(cx-mx)*.9,my+(cy-my)*.9,['rgba(160,215,200,.55)','rgba(120,190,190,.18)','rgba(120,190,190,0)']);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.closePath();g.fill();
         for(let k=0;k<4;k++){const t2=r(),u=.1+r()*.3,px=ax+(bx-ax)*t2+(cx-ax-(bx-ax)*t2)*u,py=ay+(by-ay)*t2+(cy-ay-(by-ay)*t2)*u;g.fillStyle=`rgba(${140+r()*60|0},${130+r()*40|0},110,.45)`;g.beginPath();g.ellipse(px,py,1.6+r()*1.5,1+r()*.6,0,0,6.283);g.fill()}}}}
-    else if(t==STONE||t==RUIN){g.fillStyle=t==STONE?'#4d4a43':'#34313b';g.fill();g.clip();
+    else if(t==STONE||t==RUIN){if(!PVT){g.fillStyle=t==STONE?'#4d4a43':'#34313b';g.fill()}g.clip();
       if(t==STONE&&ISL[q]==2){g.fillStyle=`hsl(212,9%,${50+h*6}%)`;g.fill();cobble(X,Y,210+h*8,9,63+h*7,11);for(let k=0;k<4;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(250,252,255,${.45+r()*.3})`;g.beginPath();g.ellipse(x,y,2.5+r()*4,1.2+r()*1.6,0,0,6.283);g.fill()}for(let k=0;k<6;k++){const[x,y]=inD(X,Y);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(x,y,1,1)}}
-      else if(t==STONE){/* b474: one shade for 솔빛's paving, so the tile grid does not show as a checkerboard */const hp=PEPAVE(i,j)?.5:h;g.fillStyle=`hsl(34,8%,${44+hp*6}%)`;g.fill();/* b405 painted village paving (tex/gd_cobble) read as brown dirt at play distance; it only showed on chunks baked after the textures
+      else if(t==STONE){/* b474: one shade for 솔빛's paving, so the tile grid does not show as a checkerboard */const hp=PEPAVE(i,j)?.5:h;if(!PVT){g.fillStyle=`hsl(34,8%,${44+hp*6}%)`;g.fill()}/* b405 painted village paving (tex/gd_cobble) read as brown dirt at play distance; it only showed on chunks baked after the textures
            loaded, and from b472 every visible chunk is repainted once they do, so the plazas lost their stones. b473: the drawn cobbles always
            (the look the village was approved with); ?pave=photo brings the photo paving back */if(!(PAVEPH&&phot('cobble',1.2,1,`hsl(36,${14+hp*6}%,${96+hp*4}%)`)))cobble(X,Y,34+hp*6,9,54+hp*7,11);
         for(let k=0;k<10;k++){const[x,y]=inD(X,Y);g.fillStyle=r()<.5?'rgba(40,34,28,.18)':'rgba(255,250,235,.12)';g.fillRect(x,y,1.2,1)}
@@ -12998,7 +13006,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(h>.9){const[x,y]=inD(X,Y);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+1,y+1,3,1.5,0,0,6.283);g.fill();g.fillStyle=rad(g,x-1,y-1,0,3,['#c8c4b8','#7a766c']);g.beginPath();g.ellipse(x,y,2.6,1.7,0,0,6.283);g.fill()}}
     g.restore();
   }
-  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,slice:D&&!/[?&]gslice=0\b/.test(location.search)?(MOBILE?3:4):0,/* b512 B-056: painting ahead pauses inside the long loops (?gslice=0 = old steps) */nx:FNX,snowLitter:!DLAY,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
+  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,slice:D&&!/[?&]gslice=0\b/.test(location.search)?(MOBILE?3:4):0,/* b512 B-056: painting ahead pauses inside the long loops (?gslice=0 = old steps) */nx:FNX,snowLitter:!DLAY,sol:D&&D.sol,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
   const FXG=!!(FXN&&(FIELDFX.groundGen?(yield* FIELDFX.groundGen(g,FXE)):FIELDFX.ground(g,FXE)));
   if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
@@ -13074,7 +13082,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   if(CUT)yield 1;
   // fine painterly grain, clipped to the map
   {rT(7,7,7);const nz=document.createElement('canvas');nz.width=nz.height=128;const nc=nz.getContext('2d'),im=nc.createImageData(128,128);for(let k=0;k<im.data.length;k+=4){const v=r()*255|0;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}nc.putImageData(im,0,0);
-   g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=.09;g.fillStyle=g.createPattern(nz,'repeat');if(D)g.fillRect(D.bx,D.by,D.c.width/GS,D.c.height/GS);else g.fillRect(0,0,GW,GH);g.restore()}
+   g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=D&&D.sol&&CLARITY.ground?D.sol.grain:.09;/* clarity: at 1:1 the grain reads as grit */g.fillStyle=g.createPattern(nz,'repeat');if(D)g.fillRect(D.bx,D.by,D.c.width/GS,D.c.height/GS);else g.fillRect(0,0,GW,GH);g.restore()}
   if(CUT)yield 1;gtn=0;
   // lily pads, mushrooms and stepping stones
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,6);const q=id(i,j),X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=hash(i+21,j+7);
@@ -13085,8 +13093,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
     else if(T[q]==GR&&!O[q]&&h<.025){for(let k=0;k<3;k++){const x=X+(hash(i+k,j)-.5)*20,y=Y+(hash(i,j+k)-.5)*8;g.fillStyle='#e9dcc0';g.fillRect(x-.8,y-3,1.6,3);g.fillStyle=k==1?'#c9402e':'#b5733a';g.beginPath();g.ellipse(x,y-3,3,1.8,0,Math.PI,0);g.fill();if(k==1){circ(x-1,y-3.8,.5,'#fff',g);circ(x+1,y-3.5,.5,'#fff',g)}}}
     else if(T[q]==DIRT&&town(i+.5,j+.5)&&h<.35){g.fillStyle='rgba(150,140,125,.85)';g.beginPath();g.ellipse(X+(h-.17)*40,Y+(hash(i,j)-.5)*10,6,3,0,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(X+(h-.17)*40-1,Y+(hash(i,j)-.5)*10-1,4,1.6,0,0,6.283);g.fill()}}
   // contact shadows under trees/rocks (sun from upper left), bushes and flowers
+  const CLS=D&&D.sol&&CLARITY.shade(g,{O,N,HW,HH,OX,on:solT,look:D.sol,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});if(CUT)yield 1;
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,7);const o=O[id(i,j)],X=(i-j)*HW+OX,Y=(i+j)*HH+HH;
-    if(o==1||o==2||o==3||o==11||o==12||o==15||o==16||o==17||o==19||o==20||o==22){const w=o==1?30:o==11?24:16;g.fillStyle=rad(g,X+10,Y+3,0,w,['rgba(0,0,0,.38)','rgba(0,0,0,0)']);g.save();g.translate(X+10,Y+3);g.scale(1,.45);g.beginPath();g.arc(0,0,w,0,6.283);g.restore();g.fill()}
+    if(o==1&&!(CLS&&solT(i,j))||o==2||o==3||o==11||o==12||o==15||o==16||o==17||o==19||o==20||o==22){const w=o==1?30:o==11?24:16;g.fillStyle=rad(g,X+10,Y+3,0,w,['rgba(0,0,0,.38)','rgba(0,0,0,0)']);g.save();g.translate(X+10,Y+3);g.scale(1,.45);g.beginPath();g.arc(0,0,w,0,6.283);g.restore();g.fill()}
     if(o==5&&window.FIELDART&&FIELDART.ready){const cx=X+(hash(i,j+4)-.5)*16,cy=Y+2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx+3,cy,13,5,0,0,6.283);g.fill();FIELDART.stamp(g,'shrub',hash(i,j+6)*4|0,cx,cy+2,20+hash(i+3,j)*6)}
     else if(o==6&&window.FIELDART&&FIELDART.ready){for(let k=0;k<3;k++)FIELDART.stamp(g,'flower',(i+j+k)%4,X+(hash(i+k,j)-.5)*30,Y+(hash(i,j+k)-.5)*12+3,9)}
     else if(o==5){const cx=X+(hash(i,j+4)-.5)*16,cy=Y+2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx+3,cy,13,5,0,0,6.283);g.fill();
@@ -14126,14 +14135,14 @@ function townArt(bd){if(bd.snow||bd.des||!window.FIELDART)return null;const D=TB
      until it is in, an opening door keeps the closed picture instead of flashing the old brown box */
   const LO=DOOR2?FIELDART.want(D.cat+'o'):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
   const op=bd.op&&!wait2;
-  const side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'');if(TBA[key])return TBA[key];
+  const sol=!!window.CLARITY&&solT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'')+(sol?'s':'');if(TBA[key])return TBA[key];
   const p=L[D.k],W2=p.c.width,f=p.h/D.h0,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2,ay=p.h-3*HH-4,pt=([x,y])=>[fx(x)/2-ax,y*f/2-ay];
   const c=document.createElement('canvas');c.width=W2;c.height=p.c.height;const g=c.getContext('2d');
   if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(open2?LO[D.k].c:p.c,0,0);g.setTransform(1,0,0,1,0,0);
   if(op&&!open2){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
-  return TBA[key]={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1}}
+  return TBA[key]={c:sol?CLARITY.crisp(c):c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1}}
 let GINIT=0;
 const GT=[],GTS=1024,GC=new Map();
 /* b316: the wide map is far too big for one ground picture, so the ground is painted in 1024x1024 chunks (world pixels), only round
@@ -14141,6 +14150,20 @@ const GT=[],GTS=1024,GC=new Map();
    floors use the same chunks, keyed by layer */
 const GCH=1024,GCK=new Map(),MGS=(()=>{const v=+new URLSearchParams(location.search).get('mgs');return v>=.5&&v<=2?v:window.SHARPON?1.2:.8})();let gJump=1,gPre=0,GJOB=null;
 function buildLayGround(l){LAYS[l].G=1}
+/* clarity: only 솔빛 so far (world/clarity.js LOOK). solT: is this tile on 솔빛's island; gSol: is this ground chunk 솔빛's (its land, not the far
+   shore of the strait, fills more of the chunk).
+   Every other region keeps its own approved look, baked at GS exactly as before */
+const SOLM=new Uint8Array(N*N),SOLC=new Map(),solT=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return false;const q=id(i,j);return(SOLM[q]||(SOLM[q]=S1E(i+.5,j+.5)<1.1?2:1))==2};
+function gSol(cx,cy){if(DLAY||!window.CLARITY||!CLARITY.on)return null;const k=cx*512+cy;let v=SOLC.get(k);if(v==null){let a=0,b=0;const R=gRange(cx,cy);
+    for(let j=R.j0;j<R.j1;j++)for(let i=R.i0;i<R.i1;i++){const X=(i-j)*HW+OX,Y=(i+j+1)*HH;if(X<cx*GCH||X>(cx+1)*GCH||Y<cy*GCH||Y>(cy+1)*GCH)continue;if(solT(i,j))a++;else if(T[id(i,j)]!=WATER)b++}v=a>b?1:0;SOLC.set(k,v)}return v?CLARITY.LOOK.sol:null}
+/* clarity: 솔빛's chunks are baked at the scale the screen really shows (GSF), so the ground is copied 1:1 instead of being stretched a little on
+   every frame. On every teleport (gJump, when the chunks on screen are painted anyway), and in the first seconds while the bottom bar settles */
+let GSF=0;
+function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(2,k));
+  if(gFit.k!==w){gFit.k=w;gFit.c=0}if(!gJump&&++gFit.c<20)return;/* wait until the size holds still */
+  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&GJOB.D.sol){GJOB.c.width=GJOB.c.height=0;GJOB=null}for(const[k0,t]of GCK)if(t.sol){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
+/* going full screen or turning the phone changes what the screen shows: look again for a few seconds (not on every resize: the keyboard is one too) */
+for(const e of['fullscreenchange','webkitfullscreenchange','orientationchange'])(e[0]=='o'?window:document).addEventListener(e,()=>{gFit.n=0;gFit.t=0});
 function groundInit(){if(GINIT)return;GINIT=1;
   /* b411 sharper: phones bake the ground at .8 (was .62) and keep a few fewer chunks, so the memory stays about the same.
      b446: phones show each world px ~1.8-2 screen px, so .8 was stretched 2.3x (the soft grass next to the sharp heroes): bake at MGS (1.2) and keep 8 chunks
@@ -14167,15 +14190,18 @@ function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas
 /* b528 B-059: 9 (was 8) on sharp phones. A screen near a chunk corner wants 3 x 3 chunks; with 8 places, walking back and forth there
    (the spider forest bridge) threw one out and painted it again on every crossing */
 const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
-const GLIM=()=>MOBILE?(GS>1?(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
+let SOLP=false;/* the player is on 솔빛's island */
+const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&SOLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(SOLP&&GSF||GS))*(1.4/(SOLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;const D={c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,it:buildGroundG(D)}}
-function gDone(J){const wl=J.D&&J.D.wm?WATERFX.mid(J.D,GS):null;const t={wl,c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
+  const c=document.createElement('canvas');const sol=gSol(cx,cy),s=sol&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,sol,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
+/* one share of a chunk's painting, at that chunk's own scale */
+function gPaint(J){const g=GS;GS=J.s;try{return J.it.next()}finally{GS=g}}
+function gDone(J){const wl=J.D&&J.D.wm?WATERFX.mid(J.D,J.s):null;const t={wl,c:J.c,s:J.s,sol:!!J.D.sol,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
   /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
   for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
-function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!J.it.next().done);return gDone(J)}
+function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!gPaint(J).done);return gDone(J)}
 /* b528 B-059: a canvas only notes down what is painted on it and does the real drawing when it is first shown, so a chunk painted over 70 frames still landed
    in one. Showing it to a 1 px canvas after each frame's share makes the browser do that share now; clearing the 1 px canvas lets go of the copy */
 let GDC=null;
@@ -14203,13 +14229,13 @@ function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.h
 /* the chunk being painted ahead gets a few milliseconds a frame */
 function gStep(ms,cuts=1){const J=GJOB;if(!J)return;if(J.lay!==DLAY){if(!GPRE||!GPRE.keys.has(J.k)){GJOB=null;J.c.width=J.c.height=0;return}inLay(J.lay,()=>gRun(J,ms,cuts));return}gRun(J,ms,cuts)}
 function gRun(J,ms,cuts){const t0=performance.now();
-  for(;;){const s=J.it.next();if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}if(s.value&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
+  for(;;){const s=gPaint(J);if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}if(s.value&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
-if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');
+if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(CLARITY.of);
   for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
 /* river current: short bright streaks drifting downstream */
-function drawRiverFx(){const NW=!DLAY&&SEAF0&&WTRON();if(NW&&WATERFX.lift&&window.DAYNIGHT){const L=[],x0=camX+OX;for(let cy=Math.floor(camY/GCH);cy*GCH<camY+H;cy++)for(let cx=Math.floor(x0/GCH);cx*GCH<x0+W;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.wl)L.push([t.wl,cx*GCH-x0,cy*GCH-camY,t.c.width/GS])}WATERFX.night(ctx,L,DAYNIGHT.k)}if(NW)WATERFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,FX:RFX,RM:RIVM,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});if(NW&&STRON())SEAFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q]||NW&&WATERFX.on(q))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
+function drawRiverFx(){const NW=!DLAY&&SEAF0&&WTRON();if(NW&&WATERFX.lift&&window.DAYNIGHT){const L=[],x0=camX+OX;for(let cy=Math.floor(camY/GCH);cy*GCH<camY+H;cy++)for(let cx=Math.floor(x0/GCH);cx*GCH<x0+W;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.wl)L.push([t.wl,cx*GCH-x0,cy*GCH-camY,t.c.width/t.s])}WATERFX.night(ctx,L,DAYNIGHT.k)}if(NW)WATERFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,FX:RFX,RM:RIVM,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});if(NW&&STRON())SEAFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q]||NW&&WATERFX.on(q))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
   const fx=RFX[q*2],fy=RFX[q*2+1],sx=(fx-fy)*HW,sy=(fx+fy)*HH,h=hash(i+3,j+11);for(let k=0;k<2;k++){const u=((time*.55+h+k*.5)%1),px=X+(hash(i+k,j)-.5)*20+sx*(u-.5),py=Y+HH+(hash(i,j+k)-.5)*9+sy*(u-.5),a=Math.sin(u*Math.PI)*.45;
     ctx.strokeStyle=`rgba(225,248,255,${a})`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(px-sx*.16,py-sy*.16);ctx.lineTo(px+sx*.16,py+sy*.16);ctx.stroke()}}ctx.lineCap='butt'}
 /* wooden piers and river bridges, drawn over the water and under everything standing */
@@ -14955,15 +14981,15 @@ function drawFence(i,j,X,Y){const m=ctx.getTransform(),k=m.a;
   ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=.9;/* what fencePost leaves set; later drawings were tuned with it */
   if(s.gate)fenceGate(i,j,X,Y)}
 function drawObj(o,i,j,X,Y,a){
-  ctx.globalAlpha=a;const h=hash(i+2,j+9);
+  ctx.globalAlpha=a;const h=hash(i+2,j+9),CK=window.CLARITY&&!DLAY&&solT(i,j)?CLARITY.of:s=>s;
   if(window.PROPS&&!(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell'))&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
   if(window.FIRENEST&&(o>=44||ISL[id(i,j)]==1)&&FIRENEST.draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE)){ctx.globalAlpha=1;return}
-  if(o==1){const s=TREES[Math.floor(h*TREES.length)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
-  else if(o==35){const s=SPINES[Math.floor(h*SPINES.length)],sc=.74+hash(i*3+7,j*5+1)*.56;/* b382: firs of every age, from saplings to old giants */ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);
+  if(o==1){const s=CK(TREES[Math.floor(h*TREES.length)]);if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
+  else if(o==35){const s=CK(SPINES[Math.floor(h*SPINES.length)]),sc=.74+hash(i*3+7,j*5+1)*.56;/* b382: firs of every age, from saplings to old giants */ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);
     if(FLR)FLORA.drawTree(ctx,s,0,0,time,i*1.7+j,2.2);else{const sw=Math.sin(time*1.1+i+j)*.5;ctx.drawImage(s.c,-s.ax+sw,-s.ay,s.w,s.h)}ctx.restore()}
   else if(o==36){const s=ICRY[Math.floor(h*ICRY.length)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lights.push([X,Y-22,56,'140,215,255',.16+.04*Math.sin(time*2+i)]);
     if(LQ<2&&hash(i,j+Math.floor(time*1.5))<.02)parts.push({x:i+.5+(R()-.5)*.4,y:j+.5+(R()-.5)*.4,vx:0,vy:0,z:20+R()*30,vz:8,t:0,life:.8,col:'#e8faff'})}
-  else if(o==37){const s=SROCKS[Math.floor(h*SROCKS.length)],sc=.8+hash(i*5+2,j*3+9)*.5;ctx.drawImage(s.c,X-s.ax*sc,Y-s.ay*sc,s.w*sc,s.h*sc)}
+  else if(o==37){const s=CK(SROCKS[Math.floor(h*SROCKS.length)]),sc=.8+hash(i*5+2,j*3+9)*.5;ctx.drawImage(s.c,X-s.ax*sc,Y-s.ay*sc,s.w*sc,s.h*sc)}
   else if(o==38)drawMast(X,Y,i,j);
   else if(o==40){const far=Math.hypot(i+.5-AP.x,j+.5-AP.y)>6,b=AIR||airNow(),now=b.st=='dockA';shadow(X,Y,11,4);
     ctx.fillStyle=lin(ctx,X-3,0,X+3,0,['#4a3020','#24160c']);ctx.fillRect(X-2.5,Y-50,5,50);
@@ -14973,7 +14999,7 @@ function drawObj(o,i,j,X,Y,a){
     ctx.textAlign='center';ctx.fillStyle='#2a1406';ctx.font='bold 8px "Gowun Dodum",sans-serif';ctx.fillText(far?'비행선 승강장':'서리 왕국행 비행선',X,Y-64);
     ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now?'#a01808':'#1a2a50';ctx.fillText(now?'출발 '+mmss(b.left):'도착 '+mmss(aNext(false)),X,Y-51)}
   else if(o==39)drawThrone(X,Y);
-  else if(o==2){const s=ROCKS[Math.floor(h*6)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
+  else if(o==2){const s=CK(ROCKS[Math.floor(h*6)]);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
   else if(o==3&&DLAY==4)drawIcePillar(X,Y,h);else if(o==3){const s=PILLARS[Math.floor(h*3)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
   else if(o==31||o==32)drawStairs(o,i,j,X,Y);
   else if(o==33)drawTower(i,j,X,Y);
@@ -14994,10 +15020,10 @@ function drawObj(o,i,j,X,Y,a){
         ctx.fillStyle=s.painted?rad(ctx,px,py,0,rr,[`rgba(140,142,156,${.7*(1-q.t/4.5)*a})`,'rgba(150,150,162,0)']):rad(ctx,px,py,0,rr,[`rgba(215,212,218,${.38*(1-q.t/4.5)*a})`,'rgba(215,212,218,0)']);ctx.fillRect(px-rr,py-rr,rr*2,rr*2)}}}
   else if(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell')){const p=FIELDART.cells.dwell[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy+7,p.w,p.h)}
   else if(o==11)ctx.drawImage(WELL.c,X-WELL.ax,Y-WELL.ay+6,WELL.w,WELL.h);
-  else if(o==12)ctx.drawImage(BARRELS.c,X-BARRELS.ax,Y-BARRELS.ay+8,BARRELS.w,BARRELS.h);
-  else if(o==17)ctx.drawImage(CRATES.c,X-CRATES.ax,Y-CRATES.ay+8,CRATES.w,CRATES.h);
-  else if(o==16)ctx.drawImage(ANVIL.c,X-ANVIL.ax,Y-ANVIL.ay+6,ANVIL.w,ANVIL.h);
-  else if(o==15)ctx.drawImage(LOG.c,X-LOG.ax,Y-LOG.ay+4,LOG.w,LOG.h);
+  else if(o==12)ctx.drawImage(CK(BARRELS).c,X-BARRELS.ax,Y-BARRELS.ay+8,BARRELS.w,BARRELS.h);
+  else if(o==17)ctx.drawImage(CK(CRATES).c,X-CRATES.ax,Y-CRATES.ay+8,CRATES.w,CRATES.h);
+  else if(o==16)ctx.drawImage(CK(ANVIL).c,X-ANVIL.ax,Y-ANVIL.ay+6,ANVIL.w,ANVIL.h);
+  else if(o==15)ctx.drawImage(CK(LOG).c,X-LOG.ax,Y-LOG.ay+4,LOG.w,LOG.h);
   else if(o==13&&window.FIELDART&&FIELDART.n('tall')){const near=Math.hypot(P.x-(i+.5),P.y-(j+.5))<.8?1:0,L=FIELDART.cells.tall;
     for(let k=0;k<3;k++){const p=FTONE&&TDIM>0?tallDim(L[(hash(i+k,j*3)*L.length)|0]):L[(hash(i+k,j*3)*L.length)|0],bx=X+(k-1)*11+(hash(i+k,j)-.5)*6,by=Y+(hash(i*5,j+k)-.5)*8+(k==1?3:0),hh=(18+hash(i+k*3,j+k)*8),sc=hh/p.h,sw=(Math.sin(time*2+i*.7+k)*.06+near*(k%2?.22:-.22));
       ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-sw,1,0,0);ctx.drawImage(p.c,-p.fx*sc,-p.fy*sc,p.w*sc,p.h*sc);ctx.restore()}}
@@ -15011,7 +15037,7 @@ function drawObj(o,i,j,X,Y,a){
       if(k%2==0){ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+sw*.8,by-hgt+2);ctx.lineTo(bx+sw*.9,by-hgt+7);ctx.stroke()}}ctx.lineCap='butt'}
   else if(o==18){const T2=TENTS[(hash(i+5,j+3)*3)|0];ctx.drawImage(T2.c,X-T2.ax,Y-T2.ay,T2.w,T2.h)}
   else if(o==19){const FT=window.FIELDART&&FIELDART.n('totem')?FIELDART.cells.totem:null,s=FT?FT[(hash(i+3,j+7)*FT.length)|0]:TOTEM;if(FT)ctx.drawImage(s.c,X-s.fx,Y-s.fy,s.w,s.h);else ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
-  else if(o==20){const s=DTREES[Math.floor(h*3)];if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,1.4);else{const sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
+  else if(o==20){const s=CK(DTREES[Math.floor(h*3)]);if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,1.4);else{const sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if((o==22||o==23)&&window.FIELDART&&FIELDART.n(o==22?'cactus':'palm')){/* painted cactus / palm with a gentle sway that keeps the foot planted */
     const L=FIELDART.cells[o==22?'cactus':'palm'],s=L[Math.min(L.length-1,(h*L.length)|0)],sc=.88+hash(i*3+1,j*7+2)*.24,sw=o==23?Math.sin(time*1.1+i+j)*.03:0;
     shadow(X+(o==23?6:0),Y,o==23?16:10,o==23?5:4);ctx.save();ctx.translate(X,Y);ctx.transform(sc,0,-sw*sc,sc,0,0);ctx.drawImage(s.c,-s.fx,-s.fy,s.w,s.h);ctx.restore()}
@@ -15042,7 +15068,7 @@ function drawObj(o,i,j,X,Y,a){
     ctx.textAlign='center';ctx.fillStyle='#2a1406';ctx.font='bold 8px "Gowun Dodum",sans-serif';ctx.fillText(isl?'바람항 가는 배':'화염의 섬 가는 배',X,Y-57);
     ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now?'#a01808':'#1a2a50';ctx.fillText(now?'출항 '+mmss(b.left):'입항 '+mmss(nextArr(isl?1:0)),X,Y-44)}}
   else if(o==26)wallPiece(wallTh[id(i,j)]||'ruin',X,Y,i,j);
-  else if(o==21){const s=TOMBS[Math.floor(h*3)];ctx.drawImage(s.c,X-s.ax+(h-.5)*10,Y-s.ay+4,s.w,s.h)}
+  else if(o==21){const s=CK(TOMBS[Math.floor(h*3)]);ctx.drawImage(s.c,X-s.ax+(h-.5)*10,Y-s.ay+4,s.w,s.h)}
   else if(o==7){const fl=.85+.15*Math.sin(time*6+i);lights.push([X+6,Y-38,90,'255,200,120',.35*fl]);shadow(X,Y,8,4);
     ctx.fillStyle=lin(ctx,-3,0,3,0,['#5a4232','#2a1d14']);ctx.save();ctx.translate(X,0);ctx.fillRect(-2.5,Y-48,5,48);ctx.restore();ctx.fillStyle='#3b2c22';ctx.fillRect(X-8,Y-48,18,3);
     ctx.fillStyle='#1f1f22';ctx.fillRect(X+2,Y-45,10,13);ctx.fillStyle=`rgba(255,220,140,${fl})`;ctx.fillRect(X+3.5,Y-43.5,7,10);ctx.fillStyle='#1f1f22';ctx.fillRect(X+6.3,Y-45,1.4,13);ctx.beginPath();ctx.moveTo(X+1,Y-45);ctx.lineTo(X+7,Y-50);ctx.lineTo(X+13,Y-45);ctx.fill()}
@@ -15388,12 +15414,13 @@ const MNVL=new Map();
 function mnvType(m,A){const T=MNVT[m.type];if(T)return T;let L=MNVL.get(A.im);
   if(L==null){L=.32;try{const c=document.createElement('canvas'),w=Math.min(256,A.im.width),h=Math.min(256,A.im.height);c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(A.im,0,0,w,h);const a=g.getImageData(0,0,w,h).data;let s=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){s+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;n++}if(n)L=s/n/255}catch(e){}MNVL.set(A.im,L)}
   return[Math.max(.4,Math.min(1,1-(L-.32)*2.2)),L<.4?.4:.15]}
-function mnvLit(A,ds){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=A.sx*65536+A.sy;let c=M.get(key);if(c!==undefined)return c;
+/* lo: the darkest brightness that still gets some light. .22 everywhere; a region can lower it for one dark kind (world/clarity.js LOOK night) */
+function mnvLit(A,ds,lo=.22){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=(A.sx*65536+A.sy)*100+Math.round(lo*100);let c=M.get(key);if(c!==undefined)return c;
   c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,A.w,A.h);
   try{const d=g.getImageData(0,0,A.w,A.h),a=d.data;
     for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],gg=a[i+1],b=a[i+2],L=(r*.3+gg*.59+b*.11)/255;
-      /* only the light parts: nothing below 22% brightness, all of it above 62% */
-      let w=(L-.22)/.4;w=w<0?0:w>1?1:w*w*(3-2*w);const y=L*255;
+      /* only the light parts: nothing below 22% brightness (lo), all of it above 62% */
+      let w=(L-lo)/.4;w=w<0?0:w>1?1:w*w*(3-2*w);const y=L*255;
       a[i]=(r+(y-r)*ds)*w;a[i+1]=(gg+(y-gg)*ds)*w;a[i+2]=(b+(y-b)*ds)*w}
     g.putImageData(d,0,0)}catch(e){c=null}
   M.set(key,c);return c}
@@ -15404,16 +15431,16 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   else if(m.act&&m.act.t<(m.act.wind||0)){const k=m.act.t/m.act.wind;ctx.translate(Math.sin(time*60)*k*1.2,0);ctx.scale(1+.06*k,1-.08*k)}
   if(m.enr&&!m.dead){const gl=.6+.4*Math.sin(time*8);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,0,-20,0,60,[`rgba(255,60,30,${.35*gl})`,'rgba(255,60,30,0)']);ctx.fillRect(-60,-80,120,100);ctx.restore()}
   if(m.jz){ctx.translate(0,-m.jz)}
-  const sw=Math.max(8,Math.min(60,A.w*sc*.36));if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);
+  const sw=Math.max(8,Math.min(60,A.w*sc*.36)),onS=!!window.CLARITY&&!DLAY&&solT(m.x|0,m.y|0),gA=ctx.globalAlpha,gK=onS?1-(1-CLARITY.nightShadow('sol',m.type))*NK:1;/* the night spot under one dark kind a little lighter (world/clarity.js LOOK nightShadow) */ctx.globalAlpha=gA*gK;if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);ctx.globalAlpha=gA;
   if(FRG3&&!m.dead&&FRG3[m.type]&&(FRW.cp||(FRW.cp=frZoneW(z=>z=='오크 정찰 야영지')))(m.x,m.y)>.5){/* b493 G3: a slightly firmer contact shadow under these three kinds in the scout camp only */ctx.fillStyle='rgba(12,10,4,.3)';ctx.beginPath();ctx.ellipse(1,0,sw*.82,sw*.27,0,0,6.283);ctx.fill()}
   if(FRF&&NK>.05&&!m.dead&&ISL[id(m.x|0,m.y|0)]==1&&FRFT[m.type]){/* b493 F: fire-island small kinds carry a faint ember light: a small hole in the night map around them, no glow drawn */const[sX,sY]=iso(m.x,m.y);FHOLE.push([sX,sY-sw*.3,Math.max(34,sw*2.4),.7*NK])}
   let nv=MNV&&NK>.05&&!m.dead?NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)):0,nT=null;if(nv){nT=mnvType(m,A);nv*=nT[0]}
-  if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
+  if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
   const mfx=A.an=='atk'?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);/* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,MNV&&!m.dead?1-Math.min(1,NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))):1);m._arow=Math.round(A.sy/A.h);
-  if(nv&&!fl){const Lc=mnvLit(A,nT[1]);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
+  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night('sol',m.type):.22);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
@@ -15544,17 +15571,19 @@ function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
 function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
 function isoP(){return isoH(P.x,P.y)}
 function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
+const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
-  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[];
+  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[],U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
   for(const l of L){const m=l.m,r=l.r;let dy=0,ok=true;
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
     if(!ok){m._lpy=0;continue}
-    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);const nn=l.pr==2&&!P.dead&&ov([r[0],r[1],r[2],r[3]-6],HB);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if(U3&&l.pr==2&&!P.dead){/* ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
+    const nn=l.pr==2&&!P.dead&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -15564,11 +15593,11 @@ function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r
   else{t=['최하급','하급','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[];
-function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[];
+function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[],U3=ui3On();
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
   if(!R0.length)return;/* B-035: marked gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].rk||0)-(a[0].rk||0)||b[2]-a[2]);DLR.length=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz+(d.rk?fz:0);L.f=fz}
-    let y=Y-26;for(let k=0;k<8;k++){if(!DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh))break;y-=lh}DLR.push({x:X,y,w:L.w});
+    let y=Y-26;const hit=y=>DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh)||U3&&LBR.some(b=>X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1]);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     if(d.rk){ctx.strokeStyle=RAREMK.EDGE[d.rk];ctx.lineWidth=1.5;ctx.stroke();RAREMK.gem(ctx,x0+fz*.85,y,fz*.42,d.rk);ctx.fillStyle=L.c;ctx.fillText(L.t,X+fz*.5,y+.5);continue}
     ctx.strokeStyle=L.r?'rgba(255,214,110,.85)':'rgba(214,176,98,.5)';ctx.lineWidth=1;ctx.stroke();
@@ -15660,17 +15689,18 @@ const pHpTop=Y=>npBarTop(Y-heroHeadH(),6);
 function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
-  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY}
+  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;SOLP=!DLAY&&!!window.CLARITY&&solT(P.x|0,P.y|0);if(SOLP){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
   /* the ground waits (at most 5 s after load) for its photo textures; a quick auto-login must not bake it without them */
   if(!GINIT&&started&&(GTX.n>=8||performance.now()>5000))groundInit();
+  if(started&&(gJump||(gFit.n=(gFit.n||0)+1)<150||performance.now()-(gFit.t||(gFit.t=performance.now()))<8000))gFit();
   ctx.fillStyle='#0b1611';ctx.fillRect(0,0,W,H);
   // ground image (visible part only)
   const sx=Math.max(0,camX+OX),sy=Math.max(0,camY),ex=Math.min(GW,camX+OX+W),ey=Math.min(GH,camY+H);
-  if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ||MOBILE?'low':'high';const a0=sx*GS,b0=sy*GS,a1=ex*GS,b1=ey*GS;
-    const blit=(t,S)=>{const x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
-      ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/GS-OX-camX,y0/GS-camY,(x1-x0)/GS,(y1-y0)/GS)};
-    if(GINIT){const S=Math.ceil(GCH*GS),cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
-      for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t,S)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
+  if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ||MOBILE?'low':'high';
+    const blit=t=>{const s=t.s,S=Math.ceil(GCH*s),a0=sx*s,b0=sy*s,a1=ex*s,b1=ey*s,x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
+      ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/s-OX-camX,y0/s-camY,(x1-x0)/s,(y1-y0)/s)};
+    if(GINIT){const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
+      for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
@@ -15690,7 +15720,7 @@ function draw(){
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
       if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV||soon&&J.lay===DLAY?4:1)}}}
-  if(!DLAY&&window.FIELDFX)FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
+  if(!DLAY&&window.FIELDFX&&!(SOLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM))/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
   list.length=0;lights.length=0;FERRY=boatNow();drawPlanks();if(window.SBRIDGE&&!DLAY){SBRIDGE.draw(ctx,iso,W,H);SBRIDGE.push(list,iso,W,H)}if(!DLAY&&window.FIRENEST)FIRENEST.cracks(ctx,{camX,camY,W,H,NK,vx:(FMC.x-FMC.y)*HW,vy:(FMC.x+FMC.y)*HH});drawLavaFx();
@@ -15812,7 +15842,7 @@ function draw(){
 const mmBase=document.createElement('canvas');let MK=0;
 /* minimap backing store follows its on-screen size (CSS zoom x size buttons x device pixels) so it never gets upscaled */
 function mmK(){const r=mm.getBoundingClientRect().width,cw=mm.clientWidth||150;const box=$('mapbox');const z=(parseFloat(getComputedStyle(box).getPropertyValue('--mz'))||1)*(parseFloat(box.style.getPropertyValue('--ms'))||1);
-  const css=Math.max(r,cw*z);return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
+  const css=ui3On()?Math.max(r,cw*z,216):Math.max(r,cw*z);/* ui3: ready for the opened map, so opening it never repaints the world map */return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
 /* b273: a sharper, finger-zoomable minimap. A second terrain layer is kept at up to 3x the detail; pinch (or the mouse wheel) zooms
    the map around the player from 1x to 3x, place names stay the same size and the frame is redrawn on top */
 const mmHi=document.createElement('canvas');let MMZ=1;const MMPAN={u:0,v:0,t:0,on:false};try{MMZ=Math.max(1,Math.min(3,+localStorage.getItem('sonmat-mmz')||1))}catch(e){}
@@ -15823,10 +15853,22 @@ function mmEntr(g,pt,clip){for(const[x,y,rim]of[[DK.x,DK.y,'#c9a8ff'],[SE.x+.5,S
   g.lineWidth=1.8;g.strokeStyle='#000c';g.stroke();g.fillStyle='#5a5560';g.fill();g.lineWidth=.7;g.strokeStyle=rim;g.stroke();
   g.beginPath();g.moveTo(-1.6,1.4);g.lineTo(-1.6,-.3);g.quadraticCurveTo(-1.6,-1.8,0,-1.8);g.quadraticCurveTo(1.6,-1.8,1.6,-.3);g.lineTo(1.6,1.4);g.closePath();g.fillStyle='#0b0a10';g.fill();
   g.fillStyle=rim;g.fillRect(-1.1,.25,2.2,.38);g.fillRect(-.8,.85,1.6,.38);g.restore()}}
+/* ui3 phone minimap names: sized in screen px, most important first, moved aside until nothing touches, and left out when there is no room.
+   The folded map shows only the main places. Drawn from a cached layer that is rebuilt when the size, zoom or view changes */
+const mmLab=document.createElement('canvas');let mmLabK='';
+function mmNames(g,pt,whole){const big=document.body.classList.contains('mmBig')||!document.body.classList.contains('mmTight'),px=150/Math.max(60,mm.clientWidth||98),fz=(big?10.5:9.5)*px,o=pt(0,0),e=pt(N,0),key=[big,px.toFixed(3),MK,o[0].toFixed(1),o[1].toFixed(1),e[0].toFixed(1),document.fonts?.status].join();
+  if(key!=mmLabK){mmLabK=key;const k=MK;if(mmLab.width!=mm.width||mmLab.height!=mm.height){mmLab.width=mm.width;mmLab.height=mm.height}const c=mmLab.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,mmLab.width,mmLab.height);c.setTransform(k,0,0,k,0,0);
+    const L=[['솔빛 마을',C,C,'#ffe08a','솔빛'],['여명의 마을',DW.x,DW.y,'#ffe08a','여명'],['서리 왕국',IKC.x,IKC.y+2,'#d8f0ff','서리'],['화염의 섬',VC.x,VC.y+3,'#ff9a6a','화염'],['불모의 사막',DS.x+4,DS.y+4,'#ffd890','사막'],
+      ['오크 벌판',OC.x,OC.y,'#ffb08a'],['지하던전',DK.x,DK.y,'#d8b8ff'],['용기의 탑',TE.x,TE.y,'#ffe08a'],['바람항',HV.x,HV.y,'#bfe8ff'],['붉은모래 마을',DV.x,DV.y,'#ffe08a'],['솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0'],['서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff'],['감시탑',RU.x,RU.y,'#e8e2d2'],['비행장',AP.x,AP.y,'#ffe6a8']];
+    c.font=`bold ${fz}px "Gowun Dodum",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.4*px;c.strokeStyle='#000e';const put=[],h=fz*1.22,W2=147,H2=77;
+    for(const[t0,x,y,col,main]of L){if(!big&&!main)continue;const t=big?t0:main,[a,b]=pt(x,y);if(a<-4||a>154||b<-4||b>84)continue;const w=c.measureText(t).width+4*px;let q=null;
+      for(const[dx,dy]of[[0,-.75],[0,.75],[0,0],[0,-1.4],[0,1.4],[.6,-.4],[-.6,-.4],[.6,.4],[-.6,.4],[0,-2],[0,2],[.6,1.2],[-.6,1.2],[.6,-1.2],[-.6,-1.2]]){const X=Math.max(3+w/2,Math.min(W2-w/2,a+dx*w)),Y=Math.max(3+h/2,Math.min(H2-h/2,b+dy*h));if(!put.some(p=>Math.abs(p[0]-X)<(p[2]+w)/2&&Math.abs(p[1]-Y)<h)){q=[X,Y,w];break}}
+      if(!q)continue;put.push(q);c.strokeText(t,q[0],q[1]);c.fillStyle=col;c.fillText(t,q[0],q[1])}}
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(mmLab,0,0);g.restore()}
 function mmZoomDeco(pt){const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;if(a<-20||a>170||c<-10||c>90)return;mx.font=`bold ${sz}px "Gowun Dodum",sans-serif`;mx.textAlign='center';mx.textBaseline='middle';mx.lineJoin='round';mx.lineWidth=2;mx.strokeStyle='#000d';mx.strokeText(t,a,c+dy);mx.fillStyle=fc;mx.fillText(t,a,c+dy)};
   {const[a,c]=pt(C,C),r=VR*150/(2*N)*1.42*MMZ;mx.fillStyle='rgba(255,214,110,.14)';mx.strokeStyle='#ffd66e';mx.lineWidth=1;mx.beginPath();mx.ellipse(a,c,r,r/2,0,0,6.283);mx.fill();mx.stroke()}
-  mmEntr(mx,pt,true);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
+  mmEntr(mx,pt,true);if(ui3On())mmNames(mx,pt,false);else{lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30)}
   mx.strokeStyle='#3a2a12';mx.lineWidth=2;mx.strokeRect(1,1,148,78);mx.strokeStyle='#e8c060';mx.lineWidth=.8;mx.strokeRect(1.6,1.6,146.8,76.8);
   mx.font='bold 6px "Gowun Dodum",sans-serif';mx.textAlign='right';mx.textBaseline='alphabetic';mx.lineWidth=2;mx.strokeStyle='#000d';const zt='×'+MMZ.toFixed(1);mx.strokeText(zt,146,76);mx.fillStyle='#ffe8b0';mx.fillText(zt,146,76)}
 function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hiK?mmHi:mmBase;if(!hiK)mm.width=mmBase.width=Math.round(150*k),mm.height=mmBase.height=Math.round(80*k);else tg.width=Math.round(150*k),tg.height=Math.round(80*k);const b=tg.getContext('2d');
@@ -15852,8 +15894,8 @@ function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hi
   /* village ring */
   {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
   const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
-  mmEntr(b,pt,false);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
+  mmEntr(b,pt,false);if(!ui3On()){lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30)}
   /* soft vignette and a double gold frame */
   {const W2=150,H2=80,g=b.createRadialGradient(W2/2,H2/2,H2*.35,W2/2,H2/2,W2*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');b.fillStyle=g;b.fillRect(0,0,W2,H2);
    b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,W2-2,H2-2);b.strokeStyle='#e8c060';b.lineWidth=.8;b.strokeRect(1.6,1.6,W2-3.2,H2-3.2);b.strokeStyle='#e8c06055';b.lineWidth=.5;b.strokeRect(3.2,3.2,W2-6.4,H2-6.4);
@@ -15901,12 +15943,13 @@ let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;/* B-060: the zone name 
   if(Zm>1){/* a dragged view drifts back to the player a few seconds after the finger lifts */if(!MMPAN.on&&(MMPAN.u||MMPAN.v)&&performance.now()-MMPAN.t>3500){MMPAN.u*=.86;MMPAN.v*=.86;if(Math.abs(MMPAN.u)+Math.abs(MMPAN.v)<.05)MMPAN.u=MMPAN.v=0}
     const pu0=(P.x-P.y)*s+75,pv0=(P.x+P.y)*s/2+2,pu=pu0+MMPAN.u,pv=pv0+MMPAN.v;cxz=Math.max(75/Zm,Math.min(150-75/Zm,pu));cyz=Math.max(40/Zm,Math.min(80-40/Zm,pv));MMPAN.u=cxz-pu0;MMPAN.v=cyz-pv0;const k2=mmHi.width/150;mx.fillStyle='#0c110e';mx.fillRect(0,0,mm.width,mm.height);mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mmHi,(cxz-75/Zm)*k2,(cyz-40/Zm)*k2,150/Zm*k2,80/Zm*k2,0,0,mm.width,mm.height)}
   else{mx.drawImage(inD==4?mmFcv:inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
-  const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
+  const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);else if(!inD&&ui3On())mmNames(mx,pt,true);
   /* only the player and the NPCs are marked on the minimap */
   if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='hunt'?'#c8f08a':n.kind=='acc'?'#d89aff':n.kind=='armor'?'#ffb07a':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */
+/* 폰 가로 UI (ui/ui3.css) 적용 중인지. 가로가 좁으면 HP 숫자를 줄인다 */
 let dockPx=0;const setT=(i,v)=>{const e=$(i);if(e.textContent!=v)e.textContent=v};
 function hudRect(){return(document.body.classList.contains('dock')?$('dock'):$('hot')).getBoundingClientRect()}
 function setPg(pg){$('hot').dataset.pg=pg;document.querySelectorAll('#dkTabs button').forEach(b=>b.classList.toggle('on',b.dataset.pg==pg));try{localStorage.setItem('ashen-frontier-hotpg',pg)}catch(e){}}
@@ -15926,7 +15969,7 @@ function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),
 let mmFitV=1,mmNatFull=0;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl'),bc=document.body.classList;if(!box||!wr)return;let f=1,tight=false;
   if(bc.contains('touch')&&tc&&tc.offsetParent){let top=1e9;for(const e of tc.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.height&&r.right>innerWidth*.5)top=Math.min(top,r.top)}
     const w=wr.getBoundingClientRect();if(top<1e9&&w.height){const nat=w.height/mmFitV,av=top-w.top-6;if(!bc.contains('mmTight')&&!bc.contains('port'))mmNatFull=nat;
-      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat))}}
+      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat));if(tight&&ui3On())f=1/* ui3 folded and opened cards have their own fixed sizes */}}
   if(tight!=bc.contains('mmTight')){bc.toggle('mmTight',tight);return}
   if(Math.abs(f-mmFitV)>.01){mmFitV=f;box.style.setProperty('--fit',f.toFixed(3))}}
 let hudT=0;
@@ -15936,7 +15979,7 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   $('mpb').style.width=(P.mp/mp*100)+'%';$('mpt').textContent=`${Math.floor(P.mp)} / ${mp}`;
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';$('lv').textContent=P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`;
   $('gold').textContent='금화 '+P.gold;renderHot();
-  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
+  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);if(window.UI3){$('dkHpt').classList.toggle('lg',mh>999);$('dkMpt').classList.toggle('lg',mp>999)}setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='mana')return `<div title="마나 회복 증가"><svg viewBox="0 0 32 32"><path d="M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z" fill="#1c2640"/><path d="M9.5 18a6.5 6.5 0 0 0 13 0z" fill="#4a86e8"/><path d="M16 12v10M12.5 17.5L16 21l3.5-3.5" stroke="#d8ecff" stroke-width="1.6" fill="none" transform="rotate(180 16 17)"/><rect x="12" y="3" width="8" height="3" rx="1" fill="#c9a227"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
   {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster

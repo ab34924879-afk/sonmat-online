@@ -1103,7 +1103,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=503"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=15"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=17"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -14250,7 +14250,7 @@ const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
    still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
    and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
 let GAPDX=0,GAPDY=0;const DKTORCH=[[-32.7,-56.6,0],[29.7,-32.5,1]];const GATEART=!/[?&]gateart=0\b/.test(location.search),NEWST=(()=>{/* B-050 3·4번 (지하던전 아치·비행선 계류 철탑): 폰 실측 전까지 기본 꺼짐. ?newst=1 켜기(이 기기에 기억), ?newst=0 끄기 */
-  try{const q=location.search.match(/[?&]newst=([01])\b/);if(q)localStorage.setItem('sonmat-newst',q[1]);return localStorage.getItem('sonmat-newst')==='1'}catch(e){return /[?&]newst=1\b/.test(location.search)}})(),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
+  try{const q=location.search.match(/[?&]newst=([01])\b/);if(q)localStorage.setItem('sonmat-newst',q[1]);return localStorage.getItem('sonmat-newst')==='1'}catch(e){return /[?&]newst=1\b/.test(location.search)}})(),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11],gruinb:[8,14]};
 function gateArt(cat){return GATEART&&window.FIELDART&&FIELDART.n(cat)?FIELDART.cells[cat]:null}
 function gateHang(p,y0){if(p.hg)return p.hg;const c=p.c,S=c.width/p.w,Y0=Math.round(y0*S),g=c.getContext('2d'),d=g.getImageData(0,Y0,c.width,c.height-Y0).data,W=c.width,H=c.height-Y0,col=new Uint8Array(W);
   for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(d[(y*W+x)*4+3]>16){col[x]=1;break}

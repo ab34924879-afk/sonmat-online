@@ -16,7 +16,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05)}
+         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'gruin': (1.0, 1.12, 1.06), 'gruinb': (1.0, 1.06, 1.06)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -90,6 +90,9 @@ SPEC['amast'] = ('raw_amast.png', 3, [140, 140, 154])
 DIAMOND = {'amast'}
 # B-050 5번 배 시간표 판: 바람항(유목·밧줄·닻) / 화염의 섬(그을린 나무·쇠 장식·등불). Blank parchment; the timetable text is drawn on it in game
 SPEC['board'] = ('raw_board.png', 2, 82)
+# B-050 6번 무너진 감시탑 입구: mossy grey limestone pillars (3) and straight stone lintels with hanging ivy (2), like the ruin walls
+SPEC['gruin'] = ('raw_gruin.png', 3, 78)
+SPEC['gruinb'] = ('raw_gruinb.png', 2, 52)
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 

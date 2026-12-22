@@ -62,25 +62,30 @@ C.tex=(cv,px,L)=>{if(!C.ground)return cv;const n=Math.max(64,Math.round(px*L.tex
 
 /* clarity on a copy: each pixel moves away from the average of its four neighbours, limited to +-LIM so no bright or dark halo can form.
    Alpha is untouched, and see-through neighbours do not count, so the outline of the picture stays exactly where it was */
-function crisp(src,AMT,LIM){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
-  const im=g.getImageData(0,0,w,h),d=im.data,s=new Uint8ClampedArray(d),R=w*4;
-  for(let y=1;y<h-1;y++)for(let x=1,k=(y*w+1)*4;x<w-1;x++,k+=4){if(s[k+3]<250||s[k-1]<250||s[k+7]<250||s[k-R+3]<250||s[k+R+3]<250)continue;
+function* crispG(src,AMT,LIM){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
+  const im=g.getImageData(0,0,w,h),d=im.data,s=new Uint8ClampedArray(d),R=w*4;yield;
+  for(let y=1;y<h-1;y++){if(!(y&31))yield;for(let x=1,k=(y*w+1)*4;x<w-1;x++,k+=4){if(s[k+3]<250||s[k-1]<250||s[k+7]<250||s[k-R+3]<250||s[k+R+3]<250)continue;
     /* one step for all three channels (from brightness), so colours do not shift */
     const l=s[k]*.3+s[k+1]*.59+s[k+2]*.11;let a=0;for(const q of[k-4,k+4,k-R,k+R])a+=s[q]*.3+s[q+1]*.59+s[q+2]*.11;
-    let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[k]=s[k]+e;d[k+1]=s[k+1]+e;d[k+2]=s[k+2]+e}
-  g.putImageData(im,0,0);
+    let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[k]=s[k]+e;d[k+1]=s[k+1]+e;d[k+2]=s[k+2]+e}}
+  yield;g.putImageData(im,0,0);
   /* a plain canvas (not the read-back one), so the browser can keep it on the graphics card */
   const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,0,0);c.width=0;return o}
-/* clarity copies, made once per picture and strength; the picture itself stays as it is. After the first few seconds at most one new copy a frame
-   (the old picture shows until then), so walking into a region never stalls. now = the look of the tile being drawn (world/firenest.js) */
-C.now=null;let last=0;
-C.img=(c,L)=>{if(!C.artOn||!c||!L.art||c.width*c.height>=9e5)return c;const k=L.art.amt*100+L.art.lim*1000,m=c.clr||(c.clr=new Map());let o=m.get(k);if(o)return o;
-  const t=performance.now();if(t-last<24)return c;last=t;o=crisp(c,L.art.amt,L.art.lim);m.set(k,o);return o};
+function crisp(src,a){const it=crispG(src,a.amt,a.lim);let s;do s=it.next();while(!s.done);return s.value}
+const fits=src=>C.artOn&&src&&src.width*src.height<9e5;
+C.crisp=(src,L)=>fits(src)?crisp(src,L.art):src;
+/* the same copy, a few rows at a time (b549 B-090): a building's copy takes 10-15 ms on a desktop, several times that on a phone */
+C.crispG=function*(src,L){return fits(src)?yield* crispG(src,L.art.amt,L.art.lim):src};
+/* clarity copies of the pictures the game draws, made once per picture and strength and kept on the picture, which stays as it is. A new one waits in
+   a queue that C.step works off a couple of milliseconds a frame; the old picture shows until then, so walking into a region never stalls.
+   now = the look of the tile being drawn (for world/firenest.js) */
+C.now=null;const Q=[],key=L=>L.art.amt*100+L.art.lim*1000,copies=c=>c.clr||(c.clr=new Map());
+C.img=(c,L)=>{if(!fits(c))return c;const m=copies(c),k=key(L),o=m.get(k);if(o)return o;if(o===undefined){m.set(k,null);Q.push({m,k,it:C.crispG(c,L)})}return c};
+C.step=ms=>{if(!Q.length)return false;const t=performance.now();do{const q=Q[0],s=q.it.next();if(s.done){q.m.set(q.k,s.value);Q.shift()}}while(Q.length&&performance.now()-t<ms);return true};
 /* the clarity copy of a painted prop sprite {c,w,h,ax,ay} */
-C.of=(s,L)=>{if(!C.artOn||!s||!s.painted)return s;const c=C.img(s.c,L);if(c==s.c)return s;if(s.cs&&s.cs.c==c)return s.cs;return s.cs=Object.assign({},s,{c})};
-/* 솔빛's own props are ready before the first frame */
-C.warm=s=>{last=0;C.of(s,C.LOOK.sol)};
-C.crisp=(src,L)=>C.artOn&&src&&src.width*src.height<9e5?crisp(src,L.art.amt,L.art.lim):src;
+C.of=(s,L)=>{if(!s||!s.painted)return s;const c=C.img(s.c,L);if(c==s.c)return s;return s.cs&&s.cs.c==c?s.cs:s.cs=Object.assign({},s,{c})};
+/* 솔빛's common props are ready before the first frame */
+C.warm=s=>{if(s.painted&&fits(s.c))copies(s.c).set(key(C.LOOK.sol),C.crisp(s.c,C.LOOK.sol))};
 
 /* E: the ground painter's canvas and map, E.on(i,j) tells the tiles of this region, E.look its values. Every shape comes from its own tile only,
    so neighbouring chunks meet without a seam. Returns true when trees got their shadow here (the old tree spot is then left out) */

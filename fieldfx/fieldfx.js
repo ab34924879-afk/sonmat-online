@@ -253,12 +253,14 @@ function* groundGen(g,E){
     const putMask=a=>{const d=im.data;for(let p=0,o=3;p<n;p++,o+=4){d[o-3]=d[o-2]=d[o-1]=255;d[o]=a[p]}mx2.putImageData(im,0,0)};
     const isoM=x=>{x.transform(HW/R,HH/R,-HW/R,HH/R,(u0-v0)*HW+OX,(u0+v0)*HH);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(mc,0,0)};
     let firstK=true;
-    let tc=t2;for(let k=0;k<NC;k++){if(!used[k])continue;if(SL&&!firstK&&performance.now()-tc>SL){Tc+=performance.now()-tc;yield 0;tc=performance.now()}putMask(al[k]);
+    let tc=t2;for(let k=0;k<NC;k++){if(!used[k])continue;if(SL&&!firstK){Tc+=performance.now()-tc;yield lay;tc=performance.now()}/* b549: a layer at a time; handing over the canvas lets the caller have it painted now, or every layer lands in the last share */putMask(al[k]);
       sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.clearRect(0,0,dw,dh);
       sx.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e-dx0,M0.f-dy0);sx.fillStyle=pat(sx,k);sx.fillRect(bx-4,by-4,bw+8,bh+8);
       if(!firstK){sx.save();sx.globalCompositeOperation='destination-in';isoM(sx);sx.restore()}firstK=false;
       lx.save();lx.setTransform(1,0,0,1,0,0);lx.drawImage(scratch,0,0,dw,dh,0,0,dw,dh);lx.restore()}
+    if(SL){Tc+=performance.now()-tc;yield lay;tc=performance.now()}
     {const cov=new Uint8ClampedArray(n);for(let p=0;p<n;p++)cov[p]=(1-keepW[p])*255+.5;putMask(cov);lx.save();lx.globalCompositeOperation='destination-in';isoM(lx);lx.restore()}
+    if(SL){Tc+=performance.now()-tc;yield lay;tc=performance.now()}
     g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-tc;yield 0;
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */

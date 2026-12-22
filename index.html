@@ -876,14 +876,14 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
 <script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
-<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script>
+<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');document.write('<link rel="stylesheet" href="ui/ui3.css?v=547">')}</script>
 <script src="guard/guards.js?v=410"></script>
-<script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
+<script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
-<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=543"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=544"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=549"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
+<script src="world/clarity.js?v=549"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
-<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=1"><\/script>')</script>
+<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=3"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=537"></script>
 <script src="world/stairs.js?v=541"></script>
@@ -1118,7 +1118,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=544"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=549"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
@@ -9034,7 +9034,7 @@ const NET=(()=>{
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
   const myAnim=()=>P.chopT>0?'sD':P.swingT>0?['sA','sB','sC','sE'][P.cs||0]:P.shotT>0?(P.cv&&wKind()=='staff'?P.cv:'shot'):'';
   let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
-  const hpPct=()=>Math.max(0,Math.min(100,Math.round(P.hp/Math.max(1,maxHp())*100)));
+  const hpPct=()=>Math.max(0,Math.min(100,Math.round((window.DUEL&&DUEL.keep||P)/* in a duel others only get the HP from before it */.hp/Math.max(1,maxHp())*100)));
   const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
   /* b385 server safety: what other players send is checked before use. The database rules (firebase/database.rules.json) already refuse bad values;
      this keeps an older rule set or a broken client from crashing our screen: known fields must have the right type and length, unknown ones stay only as short plain values */
@@ -10903,7 +10903,7 @@ $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data
   renderEnh()});
 $('enGo').onclick=()=>enhance();
 /* floating windows (equipment, bag, skills, enhance) can be dragged by their title bar; the offset is remembered */
-{const WK='ashen-frontier-win';let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
+{const WK=ui3On()?'ashen-frontier-win3':'ashen-frontier-win';/* ui3 windows start from new places, so old drag offsets of this phone are kept apart */let WP={};try{WP=JSON.parse(localStorage.getItem(WK)||'{}')||{}}catch(_){}
   const put=(pn,id)=>{const o=WP[id];pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};
   /* b377: a window dragged on the other layout (landscape <-> portrait) or a smaller screen could sit past the edge; pull it back so it is always fully on screen */
@@ -11007,7 +11007,7 @@ $('qtyOk').onclick=()=>{const f=qInfo(),n=Math.max(1,Math.floor(+$('qtyV').value
   if(QB.t=='c'){const c=CONS[QB.k];P.gold-=cost;c.add(n);log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a')}
   else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(QB.k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${cost} 금화)`,'#f0c35a')}
   SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)};
-for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm=-1;SND.play('click');renderShop($('shopOv').dataset.kind)};
+for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm=-1;SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
 
 /* ---------- shop interiors: walk to the door, it swings open, and you step inside to meet the keeper ---------- */
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},
@@ -11229,7 +11229,7 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.ba
   P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
 function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
-  $('invG').textContent=`금화 ${P.gold} · ${INV.bag.length}/${BAG_MAX}칸`;
+  $('invG').textContent=(ui3On()?'':`금화 ${P.gold} · `)+`${INV.bag.length}/${BAG_MAX}${ui3On()?'':'칸'}`;/* ui3: the gold is the first cell and also on the HUD */
   $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd>${nmH(c.name)}</button>`).join('');
   let h='';const PK=EN.pick,cls2=k=>PK?(enhType(k)==PK?' pk':' dim'):'';
   {const n=P.gold||0,t=n>=1e8?(n/1e8).toFixed(n<1e9?1:0).replace(/\.0$/,'')+'억':n>=1e4?(n/1e4).toFixed(n<1e5?1:0).replace(/\.0$/,'')+'만':String(n);h+=`<button class="cell gold" data-gold="1" title="금화 ${n.toLocaleString()}"><svg viewBox="0 0 64 64"><defs><radialGradient id="gcA" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#f2c444"/><stop offset="1" stop-color="#9a6a12"/></radialGradient></defs><ellipse cx="32" cy="54" rx="24" ry="5" fill="rgba(0,0,0,.35)"/><ellipse cx="22" cy="50" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="48" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="50" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="48" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="22" cy="46" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="44" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="46" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="44" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="52" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="50" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="48" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="46" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="22" cy="42" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="22" cy="40" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="42" cy="42" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="42" cy="40" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="44" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="42" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="32" cy="40" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="32" cy="38" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="28" cy="36" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="28" cy="34" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><ellipse cx="36" cy="32" rx="12" ry="5" fill="#8a5a0e"/><ellipse cx="36" cy="30" rx="12" ry="5" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1"/><circle cx="32" cy="22" r="11" fill="url(#gcA)" stroke="#5a3a08" stroke-width="1.2"/><circle cx="32" cy="22" r="7" fill="none" stroke="#a87418" stroke-width="1.2"/><path d="M29 18h6M32 16v12M29 26h6" stroke="#7a520c" stroke-width="1.4"/><path d="M25 16a9 9 0 0 1 8-5" stroke="#fffbe0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>${t}</span><em class="nm" style="color:#ffd36a">금화</em></button>`}
@@ -11247,9 +11247,11 @@ const shortN=n=>n.replace(/^축복받은 (.*) 강화 주문서$/,'축복 $1').re
 /* item info popup next to the clicked inventory cell */
 var itTip=document.createElement('div');itTip.id='itTip';itTip.hidden=true;document.body.appendChild(itTip);
 /* the same item card for the equipment window: anchored to the tapped slot or swap entry */
+/* ui3: the card sits beside the window, clear of the joystick, the round buttons and the bottom HUD */
+function tipPut3(cell){const top=hudRect().top;itTip.style.maxHeight=Math.max(120,top-14)+'px';const pn=cell.closest('.pnl').getBoundingClientRect(),r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=pn.right+5;if(x+tw>innerWidth-4)x=pn.left-tw-5;if(x<4)x=Math.max(4,Math.min(innerWidth-tw-4,r.left-tw-6));itTip.style.left=x+'px';itTip.style.top=Math.max(4,Math.min(top-6-th,r.top))+'px';itTip.scrollTop=0}
 function gearTip(k,cell,acts){if(!k||!cell){itTip.hidden=true;return}const it=IT(k),e=enhK(k);const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
   itTip.innerHTML=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화</div><div class="acts">${acts}<button data-tip="x" class="poor">닫기</button></div>`;
-  itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
+  itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;let x=r.right+8;if(x+tw>innerWidth-4)x=Math.max(4,r.left-tw-8);const y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.startsWith('b:')||sel.startsWith('c:')||sel.startsWith('w:'))){itTip.hidden=true;return}
   const W=sel.startsWith('w:'),cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:W?`#invGrid [data-pe="${sel.slice(2)}"]`:`#invGrid [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
   let h='';if(sel.startsWith('b:')||W){const k=W?INV.eq[sel.slice(2)]:INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
@@ -11258,7 +11260,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
     const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameK(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
-  itTip.innerHTML=h;itTip.hidden=false;const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
+  itTip.innerHTML=h;itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
 itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
@@ -11288,7 +11290,7 @@ function renderEq(){
 function openInv(){sel=null;renderInv();showUI('invOv');fitInv()}
 function fitInv(){const pn=$('invOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');
   /* keep the window clear of the hotbar: above it on phones (hotbar sits bottom right), full height on PC (hotbar sits bottom centre) */
-  pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
+  pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 addEventListener('resize',()=>{if(uiOpen=='invOv')fitInv()});
 /* ---------- hotbar 1-6: each slot holds a consumable (hp, mp, tp, ret, enh, spd) or a piece of gear (wear on press) ---------- */
 P.hot=(P.hot||['hp0','mp','tp','ret','enh','spd']).concat(Array(25).fill(null)).slice(0,25);if(!P.hotV2){P.hot[10]=P.hot[10]||'sk:main';P.hot[11]=P.hot[11]||'sk:atk';P.hotV2=1}
@@ -12112,7 +12114,7 @@ W.J2={BR,LV2,br,cl,atk,sp,guard,back,front,draw,step,has,open,init,aura,name:k=>
 init();
 })();
 function openSk(){renderSk();showUI('skOv');fitSk()}
-function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-16):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
+function fitSk(){const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 const WCONS=['hp0','hp','mp','anti','hp2','hp3'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:CONS[k]?CONS[k].name:'물약';
 var wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
 function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · 휠 버튼을 누르고 있으면 계속 나가요`)}
@@ -12123,7 +12125,7 @@ function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(w
   if(v=='sk:atk')doAttack();else{CURSK=v;try{SKL[v]().use()}finally{CURSK=null}}
   /* not fired (no MP, no target...): try again a little later, so no message floods the screen */
   return(P.mp<mp||P.skCd>sc||P.atkCd>ac||((P.cds&&P.cds[v])||0)>cd)?.05:.7}
-function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. '+CL().t+' 스킬이에요.</p>`}':`${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}`}
+function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. '+CL().t+' 스킬이에요.</p>':`${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r){dragStart(e,r.dataset.sk,null);if(drag)drag.sk=1}});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id&&!drag.on)drag=null},true);
 $('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
 $('skX').onclick=closeUI;
@@ -12199,7 +12201,9 @@ document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdow
   b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
   b.addEventListener('click',e=>{if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
-function openEq(){sel=null;renderEq();showUI('eqOv')}
+function fitEq(){const pn=$('eqOv').querySelector('.pnl');if(ui3On()){if(!pn.style.height)pn.style.maxHeight=Math.max(160,hudRect().top-8)+'px'}else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
+addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
+function openEq(){sel=null;renderEq();showUI('eqOv');fitEq()}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'숲그림자':Q.cls=='knight'?'여명기사':'별술사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
     P.gold-=Q.price;P.learn.push(k);SND.play('lvl');log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}save();renderShop('skill');return}
@@ -12904,6 +12908,9 @@ function buildGround(D){const it=buildGroundG(D);while(!it.next().done);}
 function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j1:N;let g;if(D){g=D.c.getContext('2d');g.scale(GS,GS);g.translate(-D.bx,-D.by)}else{
   GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(8.6e7/(GW*GH))*10)/10):MOBILE?Math.min(.7,Math.floor(Math.sqrt(1.9e7/(GW*GH))*100)/100):1;ground.width=GW*GS;ground.height=GH*GS;g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS)}let rS=404;const r=()=>{rS=rS+0x6D2B79F5|0;let t=Math.imul(rS^rS>>>15,1|rS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
     /* b316: every tile reseeds the dabs it paints, so a tile cut by two ground chunks looks the same in both */rT=(i,j,k)=>{rS=Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^Math.imul(k,83492791)};
+  /* CUT: a chunk painted ahead stops here and there, so no share holds a frame up. b549 B-090: SLC also lets the tile loop, the shore pictures
+     and the class layers stop on the clock (yield 0), which used to be single shares of 40-50 ms, 0.1 s and more on a phone. Same strokes, same order */
+  const CUT=!!(D&&GDRAIN),SLC=CUT&&!/[?&]gslice=0\b/.test(location.search)?10:0;let gtn=0;
   const isW=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&T[id(i,j)]==WATER;if(SH2&&!DLAY)seaInit();
   const dep=new Uint8Array(N*N);for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,1);if(!isW(i,j))continue;let d=1;while(d<4){let near=false;for(let a=-d;a<=d&&!near;a++)for(let b=-d;b<=d;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&!isW(x,y)){near=true;break}}if(near)break;d++}dep[id(i,j)]=d}
   const dia=(X,Y,s=0)=>{g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+HW+s*2,Y+HH);g.lineTo(X,Y+2*HH+s);g.lineTo(X-HW-s*2,Y+HH);g.closePath()};
@@ -12934,7 +12941,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   if(PV1){g.fillStyle='hsl(34,8%,47%)';g.beginPath();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(!pv(i,j,id(i,j)))continue;const X=(i-j)*HW+OX,Y=(i+j)*HH;g.moveTo(X,Y-.6);g.lineTo(X+HW+1.2,Y+HH);g.lineTo(X,Y+2*HH+.6);g.lineTo(X-HW-1.2,Y+HH);g.closePath()}g.fill('nonzero')}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,2);
     const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0||ISL[q]==1&&islCls(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
-    const PVT=pv(i,j,q);g.save();dia(X,Y,PVT?3:.6);
+    if(SLC&&++gtn>SLC){gtn=0;yield 0}const PVT=pv(i,j,q);g.save();dia(X,Y,PVT?3:.6);
     if((!D||!DLAY&&t==WATER&&SHP(q))&&(t==WATER||PIERM[q])&&(()=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&T[id(x,y)]!=WATER&&!PIERM[id(x,y)])return true}return false})()){
       let ns=0,nn=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const t2=T[id(x,y)];if(t2==WATER||PIERM[id(x,y)])continue;nn++;if(t2==SAND)ns++}
       g.fillStyle=!DLAY&&SHP(q)?(SHK(i,j)==1?`hsl(40,${30+h*6}%,${42+h*5}%)`:SHK(i,j)==2?`hsl(206,${12+h*4}%,${50+h*5}%)`:SHK(i,j)==3?`hsl(14,${8+h*4}%,${15+h*3}%)`:`hsl(30,${24+h*6}%,${27+h*4}%)`):ns*2>=nn?`hsl(43,${40+h*8}%,${58+h*6}%)`:`hsl(32,${26+h*6}%,${36+h*5}%)`;g.fill();g.clip();for(let k=0;k<14;k++){const[x,y]=inD(X,Y);g.fillStyle=`rgba(${r()<.5?'70,56,34':'190,170,128'},${.18+r()*.2})`;g.beginPath();g.ellipse(x,y,1+r()*2.6,.6+r()*1.1,0,0,6.283);g.fill()}}
@@ -13036,7 +13043,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       for(let k=0;k<7;k++){const u=r(),px=ax+(bx-ax)*u,py=ay+(by-ay)*u,dd=r()*7-1.5;g.fillStyle=`hsla(${c},${.35+r()*.35})`;g.beginPath();g.ellipse(px-nx*dd,py-ny*dd,2.5+r()*4.5,1.2+r()*2,Math.atan2(by-ay,bx-ax),0,6.283);g.fill()}}}}
   /* b528 B-059: everything from here on used to go down in one step, and the browser then drew all of it at once: a 0.1 s stall whenever a chunk was
      finished. When painting ahead, stop for the frame (yield 1) after a small share. Same strokes, same order, same picture */
-  const CUT=!!(D&&GDRAIN);let gtn=0;if(CUT)yield 1;
+  gtn=0;if(CUT)yield 1;
   // large soft light and shade patches laid over the ground in world space, so no tile edge or grid shows through.
   // Every patch comes from its grid point alone (hash, not the running random), so neighbouring chunks paint the same patch and meet without a seam
   {const M=5;for(let j=Math.max(0,BJ0-M)&~1;j<Math.min(N,BJ1+M);j+=2)for(let i=Math.max(0,BI0-M)&~1;i<Math.min(N,BI1+M);i+=2){const fi=i+hash(i+71,j+13)*2,fj=j+hash(i+29,j+57)*2,q=id(Math.min(N-1,fi|0),Math.min(N-1,fj|0)),t=T[q];if(t==WATER||t==CAVE)continue;
@@ -13063,9 +13070,10 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   /* smooth natural water: a high-res mask in tile space drawn through the iso transform.
      Coasts become curves, depth becomes a continuous gradient, and every shore gets damp ground, a foam line and clear shallows */
   if(CUT)yield 1;
-  if(!DLAY)seaDraw(g,BI0-1,BI1+1,BJ0-1,BJ1+1);
+  if(!DLAY)for(const it=seaDraw(g,BI0-1,BI1+1,BJ0-1,BJ1+1);!it.next().done;)if(SLC)yield 0;
+  if(SLC)yield 0;
   /* 강물 손그림 (fieldfx/water.js, ?water=0 = the old water) */
-  if(!DLAY&&D&&WTRON()){const it=WATERFX.paint(g,{bx:D.bx,by:D.by,bw:D.c.width/GS,bh:D.c.height/GS,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1,GS,OX,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,O,noise,D,zone:zoneOf});while(!it.next().done)if(CUT)yield 1}
+  if(!DLAY&&D&&WTRON()){const it=WATERFX.paint(g,{bx:D.bx,by:D.by,bw:D.c.width/GS,bh:D.c.height/GS,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1,GS,OX,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,O,noise,D,zone:zoneOf});for(let s;!(s=it.next()).done;)if(CUT)yield s.value}
   if(CUT)yield 1;gtn=0;
   // soft painterly colour variation
   g.globalCompositeOperation='soft-light';
@@ -13176,7 +13184,7 @@ function seaInit(){if(SEAF0)return SEAF0;const wm=new Float32Array(N*N),dd=new F
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=id(i,j);if(!dd[q])continue;let v=dd[q];if(i>0)v=Math.min(v,dd[q-1]+1);if(j>0){v=Math.min(v,dd[q-N]+1);if(i>0)v=Math.min(v,dd[q-N-1]+1.414);if(i<N-1)v=Math.min(v,dd[q-N+1]+1.414)}dd[q]=v}
   for(let j=N-1;j>=0;j--)for(let i=N-1;i>=0;i--){const q=id(i,j);if(!dd[q])continue;let v=dd[q];if(i<N-1)v=Math.min(v,dd[q+1]+1);if(j<N-1){v=Math.min(v,dd[q+N]+1);if(i<N-1)v=Math.min(v,dd[q+N+1]+1.414);if(i>0)v=Math.min(v,dd[q+N-1]+1.414)}dd[q]=v}
   return SEAF0={wm,dd}}
-function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.delete(key);SEAC.set(key,c);return c}
+function* seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.delete(key);SEAC.set(key,c);return c}
   const NW=WTRON();const{wm,dd}=seaInit(),I0=ci*SCT,J0=cj*SCT,I1=Math.min(N,I0+SCT),J1=Math.min(N,J0+SCT);let any=false;
   for(let j=Math.max(0,J0-1);j<Math.min(N,J1+1)&&!any;j++)for(let i=Math.max(0,I0-1);i<Math.min(N,I1+1);i++)if(wm[j*N+i]<.999){any=true;break}
   if(!any)c={none:1};else{
@@ -13185,7 +13193,7 @@ function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.dele
   const cv=document.createElement('canvas');cv.width=CW2;cv.height=CH2;const cg=cv.getContext('2d'),im=cg.createImageData(CW2,CH2),P=im.data;
   const fc=document.createElement('canvas');fc.width=CW2;fc.height=CH2;const fg=fc.getContext('2d'),fim=fg.createImageData(CW2,CH2),F=fim.data;
   const S=[[112,204,194],[58,156,174],[34,108,148],[22,72,114]];
-  for(let v=0;v<CH2;v++){const y=(V0+v+.5)/WR-.5,j0=Math.max(0,Math.min(N-2,Math.floor(y))),fy=Math.max(0,Math.min(1,y-j0));
+  for(let v=0;v<CH2;v++){if(v&&!(v&15))yield;const y=(V0+v+.5)/WR-.5,j0=Math.max(0,Math.min(N-2,Math.floor(y))),fy=Math.max(0,Math.min(1,y-j0));
     for(let u=0;u<CW2;u++){const x=(U0+u+.5)/WR-.5,i0=Math.max(0,Math.min(N-2,Math.floor(x))),fx=Math.max(0,Math.min(1,x-i0)),q=i0+j0*N;
       const a=wm[q],b=wm[q+1],cc=wm[q+N],d=wm[q+N+1];if(a+b+cc+d==4)continue;if(NW&&WATERFX.on(Math.min(N-1,Math.max(0,(U0+u+.5)/WR|0))+Math.min(N-1,Math.max(0,(V0+v+.5)/WR|0))*N))continue;
       // smoothstep weights round off the stairs; low-frequency noise makes the coastline irregular
@@ -13202,9 +13210,9 @@ function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.dele
       P[k]=rr;P[k+1]=gg;P[k+2]=bb;P[k+3]=al*255}}
   cg.putImageData(im,0,0);fg.putImageData(fim,0,0);c={c:cv,f:fc,x:I0*WR,y:J0*WR,w:CW2-2,h:CH2-2};/* nothing left to lap in this cell: skip its foam picture every frame */if(NW){c.nf=true;for(let k=3;k<F.length;k+=4)if(F[k]){c.nf=false;break}}}
   SEAC.set(key,c);if(SEAC.size>(MOBILE?30:56)){const[k0,c0]=SEAC.entries().next().value;SEAC.delete(k0);if(c0.c){c0.c.width=c0.c.height=0;c0.f.width=c0.f.height=0}}return c}
-/* paint the water of tiles [i0,i1)x[j0,j1) into the ground canvas g */
-function seaDraw(g,i0,i1,j0,j1){g.save();g.transform(HW/WR,HH/WR,-HW/WR,HH/WR,OX,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  for(let cj=Math.floor(Math.max(0,j0)/SCT);cj*SCT<Math.min(N,j1);cj++)for(let ci=Math.floor(Math.max(0,i0)/SCT);ci*SCT<Math.min(N,i1);ci++){const c=seaCell(ci,cj);if(c.none)continue;g.drawImage(c.c,1,1,c.w,c.h,c.x,c.y,c.w,c.h)}g.restore()}
+/* paint the water of tiles [i0,i1)x[j0,j1) into the ground canvas g, a few rows of a cell at a time */
+function* seaDraw(g,i0,i1,j0,j1){g.save();g.transform(HW/WR,HH/WR,-HW/WR,HH/WR,OX,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  for(let cj=Math.floor(Math.max(0,j0)/SCT);cj*SCT<Math.min(N,j1);cj++)for(let ci=Math.floor(Math.max(0,i0)/SCT);ci*SCT<Math.min(N,i1);ci++){const c=yield* seaCell(ci,cj);if(c.none)continue;g.drawImage(c.c,1,1,c.w,c.h,c.x,c.y,c.w,c.h);yield}g.restore()}
 /* --- cached prop sprites (drawn at 2x) --- */
 function gradeCv(c,ds0,mul){try{const g=c.getContext('2d'),id=g.getImageData(0,0,c.width,c.height),D=id.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const r=D[i],gg=D[i+1],b=D[i+2],L=.3*r+.59*gg+.11*b,ds=Math.max(r,gg,b)>225?ds0*.3:ds0;
   D[i]=(r+(L-r)*ds)*mul*1.0;D[i+1]=(gg+(L-gg)*ds)*mul*.965;D[i+2]=(b+(L-b)*ds)*mul*.89}g.putImageData(id,0,0)}catch(e){}}
@@ -14122,19 +14130,28 @@ const TBA={},TBD={smith:{h0:250,cat:'tbld1',k:0,side:'R',ax:206,door:[325,330,36
 /* b503 open doors: the painted shops get a painted open door (art/field/tbld1o.webp, tbld2o.webp: only the door box repainted by
    gpt-image-2, the rest of each frame is the original) instead of the brown box drawn over the closed door. ?shop2=0 = the old box. */
 const DOOR2=!/[?&]shop2=0(&|$)/.test(location.search);if(DOOR2&&window.FIELDART_META&&FIELDART_META.tbld1){FIELDART_META.tbld1o=FIELDART_META.tbld1;FIELDART_META.tbld2o=FIELDART_META.tbld2}
-function townArt(bd){if(bd.snow||bd.des||!window.FIELDART)return null;const D=TBD[bd.kind];if(!D)return null;const L=FIELDART.want(D.cat);if(!L||!L[D.k])return null;
+let TBW=null;function townArt(bd,warm){if(bd.snow||bd.des||!window.FIELDART)return null;const D=TBD[bd.kind];if(!D)return null;const L=FIELDART.want(D.cat);if(!L||!L[D.k])return null;
   /* b505: the open-door art is asked for as soon as the closed building is drawn, so it is in before the door first opens;
      until it is in, an opening door keeps the closed picture instead of flashing the old brown box */
   const LO=DOOR2?FIELDART.want(D.cat+'o'):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
   const op=bd.op&&!wait2;
-  const cl=clT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'')+(cl?'_'+cl.k:'');if(TBA[key])return TBA[key];
+  const cl=clT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'')+(cl?'_'+cl.k:'');if(TBA[key])return warm?null:TBA[key];
   const p=L[D.k],W2=p.c.width,f=p.h/D.h0,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2,ay=p.h-3*HH-4,pt=([x,y])=>[fx(x)/2-ax,y*f/2-ay];
   const c=document.createElement('canvas');c.width=W2;c.height=p.c.height;const g=c.getContext('2d');
   if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(open2?LO[D.k].c:p.c,0,0);g.setTransform(1,0,0,1,0,0);
   if(op&&!open2){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
-  return TBA[key]={c:cl?CLARITY.crisp(c,cl):c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1}}
+  const r={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1};if(warm)return{key,r,it:CLARITY.crispG(c,cl)};
+  if(cl)r.c=CLARITY.crisp(c,cl);return TBA[key]=r}
+/* b549 B-090: the clarity copies of the village's buildings, door shut and door open, are made before they are first on screen, a couple of
+   milliseconds at a time, instead of in the one frame that first shows them. Drawn first all the same? Then that frame makes it, as before */
+function townWarm(){if(!TBW){if((townWarm.n=(townWarm.n||0)+1)%15)return false;
+    for(const bd of BLD){if(Math.hypot(bd.i-P.x,bd.j-P.y)>=34)continue;const L=clT(bd.i,bd.j);if(!L)continue;
+      /* the desert's and the snow town's painted houses wait in the clarity queue (CLARITY.step) */if(bd.des||bd.snow){const s=bd.des?(FIELDART.want(bd.des[0])||[])[bd.des[1]]:snowArt(bd);if(s)CLARITY.img(s.c,L);continue}
+      if(TBW=townArt(Object.assign({},bd,{op:false}),1)||townArt(Object.assign({},bd,{op:true}),1))break}
+    return false}
+  const t0=performance.now();do{const s=TBA[TBW.key]?null:TBW.it.next();if(!s||s.done){if(s){TBW.r.c=s.value;TBA[TBW.key]=TBW.r}TBW=null;break}}while(performance.now()-t0<2);return true}
 let GINIT=0;
 const GT=[],GTS=1024,GC=new Map();
 /* b316: the wide map is far too big for one ground picture, so the ground is painted in 1024x1024 chunks (world pixels), only round
@@ -14226,7 +14243,9 @@ function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.h
 /* the chunk being painted ahead gets a few milliseconds a frame */
 function gStep(ms,cuts=1){const J=GJOB;if(!J)return;if(J.lay!==DLAY){if(!GPRE||!GPRE.keys.has(J.k)){GJOB=null;J.c.width=J.c.height=0;return}inLay(J.lay,()=>gRun(J,ms,cuts));return}gRun(J,ms,cuts)}
 function gRun(J,ms,cuts){const t0=performance.now();
-  for(;;){const s=gPaint(J);if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}if(s.value&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
+  for(;;){const s=gPaint(J);if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}
+    /* a share may hand over the side canvas it works on, to have that painted now too */const v=s.value,side=v&&v.getContext;if(side&&GDRAIN)gDrain(v);
+    if(v&&!side&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
 if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(s=>CLARITY.warm(s));
@@ -15568,17 +15587,19 @@ function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
 function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
 function isoP(){return isoH(P.x,P.y)}
 function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
+const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
-  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[];
+  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[],U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
   for(const l of L){const m=l.m,r=l.r;let dy=0,ok=true;
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
     if(!ok){m._lpy=0;continue}
-    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);const nn=l.pr==2&&!P.dead&&ov([r[0],r[1],r[2],r[3]-6],HB);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if(U3&&l.pr==2&&!P.dead){/* ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
+    const nn=l.pr==2&&!P.dead&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -15588,11 +15609,11 @@ function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r
   else{t=['최하급','하급','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[];
-function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[];
+function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[],U3=ui3On();
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
   if(!R0.length)return;/* B-035: marked gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].rk||0)-(a[0].rk||0)||b[2]-a[2]);DLR.length=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz+(d.rk?fz:0);L.f=fz}
-    let y=Y-26;for(let k=0;k<8;k++){if(!DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh))break;y-=lh}DLR.push({x:X,y,w:L.w});
+    let y=Y-26;const hit=y=>DLR.some(q=>Math.abs(q.x-X)<(q.w+L.w)/2+2&&Math.abs(q.y-y)<lh)||U3&&LBR.some(b=>X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1]);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     if(d.rk){ctx.strokeStyle=RAREMK.EDGE[d.rk];ctx.lineWidth=1.5;ctx.stroke();RAREMK.gem(ctx,x0+fz*.85,y,fz*.42,d.rk);ctx.fillStyle=L.c;ctx.fillText(L.t,X+fz*.5,y+.5);continue}
     ctx.strokeStyle=L.r?'rgba(255,214,110,.85)':'rgba(214,176,98,.5)';ctx.lineWidth=1;ctx.stroke();
@@ -15697,6 +15718,8 @@ function draw(){
     if(GINIT){const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
       for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gWarm())made++;
+      if(CLP&&!made&&!WGO&&CLARITY.step(2))made++;
+      if(CLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
       const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.art<A){GJOB=gStart(cx,cy);break}}}
@@ -15714,7 +15737,7 @@ function draw(){
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
-      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV||soon&&J.lay===DLAY?4:1)}}}
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
   {const w=CLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
   if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
@@ -15822,10 +15845,10 @@ function draw(){
   drawDropLabels();
   if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
-  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null,hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
+  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn?ny-fz*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
-  if(!P.dead){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
+  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;
@@ -15838,7 +15861,7 @@ function draw(){
 const mmBase=document.createElement('canvas');let MK=0;
 /* minimap backing store follows its on-screen size (CSS zoom x size buttons x device pixels) so it never gets upscaled */
 function mmK(){const r=mm.getBoundingClientRect().width,cw=mm.clientWidth||150;const box=$('mapbox');const z=(parseFloat(getComputedStyle(box).getPropertyValue('--mz'))||1)*(parseFloat(box.style.getPropertyValue('--ms'))||1);
-  const css=Math.max(r,cw*z);return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
+  const css=ui3On()?Math.max(r,cw*z,216):Math.max(r,cw*z);/* ui3: ready for the opened map, so opening it never repaints the world map */return Math.max(1,Math.min(8,Math.ceil(css/150*(window.devicePixelRatio||1)*4)/4))}
 /* b273: a sharper, finger-zoomable minimap. A second terrain layer is kept at up to 3x the detail; pinch (or the mouse wheel) zooms
    the map around the player from 1x to 3x, place names stay the same size and the frame is redrawn on top */
 const mmHi=document.createElement('canvas');let MMZ=1;const MMPAN={u:0,v:0,t:0,on:false};try{MMZ=Math.max(1,Math.min(3,+localStorage.getItem('sonmat-mmz')||1))}catch(e){}
@@ -15849,10 +15872,22 @@ function mmEntr(g,pt,clip){for(const[x,y,rim]of[[DK.x,DK.y,'#c9a8ff'],[SE.x+.5,S
   g.lineWidth=1.8;g.strokeStyle='#000c';g.stroke();g.fillStyle='#5a5560';g.fill();g.lineWidth=.7;g.strokeStyle=rim;g.stroke();
   g.beginPath();g.moveTo(-1.6,1.4);g.lineTo(-1.6,-.3);g.quadraticCurveTo(-1.6,-1.8,0,-1.8);g.quadraticCurveTo(1.6,-1.8,1.6,-.3);g.lineTo(1.6,1.4);g.closePath();g.fillStyle='#0b0a10';g.fill();
   g.fillStyle=rim;g.fillRect(-1.1,.25,2.2,.38);g.fillRect(-.8,.85,1.6,.38);g.restore()}}
+/* ui3 phone minimap names: sized in screen px, most important first, moved aside until nothing touches, and left out when there is no room.
+   The folded map shows only the main places. Drawn from a cached layer that is rebuilt when the size, zoom or view changes */
+const mmLab=document.createElement('canvas');let mmLabK='';
+function mmNames(g,pt,whole){const big=document.body.classList.contains('mmBig')||!document.body.classList.contains('mmTight'),px=150/Math.max(60,mm.clientWidth||98),fz=(big?10.5:9.5)*px,o=pt(0,0),e=pt(N,0),key=[big,px.toFixed(3),MK,o[0].toFixed(1),o[1].toFixed(1),e[0].toFixed(1),document.fonts?.status].join();
+  if(key!=mmLabK){mmLabK=key;const k=MK;if(mmLab.width!=mm.width||mmLab.height!=mm.height){mmLab.width=mm.width;mmLab.height=mm.height}const c=mmLab.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,mmLab.width,mmLab.height);c.setTransform(k,0,0,k,0,0);
+    const L=[['솔빛 마을',C,C,'#ffe08a','솔빛'],['여명의 마을',DW.x,DW.y,'#ffe08a','여명'],['서리 왕국',IKC.x,IKC.y+2,'#d8f0ff','서리'],['화염의 섬',VC.x,VC.y+3,'#ff9a6a','화염'],['불모의 사막',DS.x+4,DS.y+4,'#ffd890','사막'],
+      ['오크 벌판',OC.x,OC.y,'#ffb08a'],['지하던전',DK.x,DK.y,'#d8b8ff'],['용기의 탑',TE.x,TE.y,'#ffe08a'],['바람항',HV.x,HV.y,'#bfe8ff'],['붉은모래 마을',DV.x,DV.y,'#ffe08a'],['솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0'],['서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff'],['감시탑',RU.x,RU.y,'#e8e2d2'],['비행장',AP.x,AP.y,'#ffe6a8']];
+    c.font=`bold ${fz}px "Gowun Dodum",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.4*px;c.strokeStyle='#000e';const put=[],h=fz*1.22,W2=147,H2=77;
+    for(const[t0,x,y,col,main]of L){if(!big&&!main)continue;const t=big?t0:main,[a,b]=pt(x,y);if(a<-4||a>154||b<-4||b>84)continue;const w=c.measureText(t).width+4*px;let q=null;
+      for(const[dx,dy]of[[0,-.75],[0,.75],[0,0],[0,-1.4],[0,1.4],[.6,-.4],[-.6,-.4],[.6,.4],[-.6,.4],[0,-2],[0,2],[.6,1.2],[-.6,1.2],[.6,-1.2],[-.6,-1.2]]){const X=Math.max(3+w/2,Math.min(W2-w/2,a+dx*w)),Y=Math.max(3+h/2,Math.min(H2-h/2,b+dy*h));if(!put.some(p=>Math.abs(p[0]-X)<(p[2]+w)/2&&Math.abs(p[1]-Y)<h)){q=[X,Y,w];break}}
+      if(!q)continue;put.push(q);c.strokeText(t,q[0],q[1]);c.fillStyle=col;c.fillText(t,q[0],q[1])}}
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(mmLab,0,0);g.restore()}
 function mmZoomDeco(pt){const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;if(a<-20||a>170||c<-10||c>90)return;mx.font=`bold ${sz}px "Gowun Dodum",sans-serif`;mx.textAlign='center';mx.textBaseline='middle';mx.lineJoin='round';mx.lineWidth=2;mx.strokeStyle='#000d';mx.strokeText(t,a,c+dy);mx.fillStyle=fc;mx.fillText(t,a,c+dy)};
   {const[a,c]=pt(C,C),r=VR*150/(2*N)*1.42*MMZ;mx.fillStyle='rgba(255,214,110,.14)';mx.strokeStyle='#ffd66e';mx.lineWidth=1;mx.beginPath();mx.ellipse(a,c,r,r/2,0,0,6.283);mx.fill();mx.stroke()}
-  mmEntr(mx,pt,true);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
+  mmEntr(mx,pt,true);if(ui3On())mmNames(mx,pt,false);else{lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);lab('서리 던전 입구',FCE.x+.5,FCE.y+.5,'#bfe8ff',6.2,-5,-4);lab('솔빛 던전 입구',SE.x+.5,SE.y+.5,'#c8f0b0',6,-5);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30)}
   mx.strokeStyle='#3a2a12';mx.lineWidth=2;mx.strokeRect(1,1,148,78);mx.strokeStyle='#e8c060';mx.lineWidth=.8;mx.strokeRect(1.6,1.6,146.8,76.8);
   mx.font='bold 6px "Gowun Dodum",sans-serif';mx.textAlign='right';mx.textBaseline='alphabetic';mx.lineWidth=2;mx.strokeStyle='#000d';const zt='×'+MMZ.toFixed(1);mx.strokeText(zt,146,76);mx.fillStyle='#ffe8b0';mx.fillText(zt,146,76)}
 function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hiK?mmHi:mmBase;if(!hiK)mm.width=mmBase.width=Math.round(150*k),mm.height=mmBase.height=Math.round(80*k);else tg.width=Math.round(150*k),tg.height=Math.round(80*k);const b=tg.getContext('2d');
@@ -15878,8 +15913,8 @@ function buildMini0(hiK){const k=hiK||mmK();if(!hiK)MK=k;const s=150/(2*N),tg=hi
   /* village ring */
   {const[a,c]=pt(C,C),r=VR*s*1.42;b.fillStyle='rgba(255,214,110,.18)';b.strokeStyle='#ffd66e';b.lineWidth=1;b.beginPath();b.ellipse(a,c,r,r/2,0,0,6.283);b.fill();b.stroke()}
   const lab=(t,x,y,fc,sz,dy=0,dx=0)=>{let[a,c]=pt(x,y);a+=dx;b.font=`bold ${sz}px "Gowun Dodum",sans-serif`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c+dy);b.fillStyle=fc;b.fillText(t,a,c+dy)};
-  mmEntr(b,pt,false);lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
-  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30);
+  mmEntr(b,pt,false);if(!ui3On()){lab('오크 벌판',OC.x,OC.y,'#ffb08a',6.4,1,-9);lab('지하던전 입구',DK.x,DK.y,'#d8b8ff',6.2,-5);/* whole-map view: the two newer entrances are close to 서리 왕국 and 솔빛 마을, so their shorter names go under the mark */lab('서리 던전',FCE.x+.5,FCE.y+.5,'#bfe8ff',5.6,6.2,-8);lab('솔빛 던전',SE.x+.5,SE.y+.5,'#c8f0b0',5.4,6,-1);lab('감시탑',RU.x,RU.y,'#e8e2d2',6);lab('불모의 사막',DS.x+4,DS.y+4,'#ffd890',6.4,0,-13);lab('용기의 탑',TE.x,TE.y,'#ffe08a',6.6,0,-6);
+  lab('바람항',HV.x,HV.y,'#bfe8ff',6,-7,3);lab('서리 왕국',IKC.x,IKC.y+2,'#d8f0ff',6.4,0,0);lab('비행장',AP.x,AP.y,'#ffe6a8',5.6,-5,0);lab('화염의 섬',VC.x,VC.y+3,'#ff9a6a',6.2,-3,-5);lab('솔빛 마을',C,C,'#ffe08a',8,-8);lab('여명의 마을',DW.x,DW.y,'#ffe08a',7,-6);lab('붉은모래 마을',DV.x,DV.y,'#ffe08a',6,-6,-30)}
   /* soft vignette and a double gold frame */
   {const W2=150,H2=80,g=b.createRadialGradient(W2/2,H2/2,H2*.35,W2/2,H2/2,W2*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');b.fillStyle=g;b.fillRect(0,0,W2,H2);
    b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,W2-2,H2-2);b.strokeStyle='#e8c060';b.lineWidth=.8;b.strokeRect(1.6,1.6,W2-3.2,H2-3.2);b.strokeStyle='#e8c06055';b.lineWidth=.5;b.strokeRect(3.2,3.2,W2-6.4,H2-6.4);
@@ -15927,12 +15962,17 @@ let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;/* B-060: the zone name 
   if(Zm>1){/* a dragged view drifts back to the player a few seconds after the finger lifts */if(!MMPAN.on&&(MMPAN.u||MMPAN.v)&&performance.now()-MMPAN.t>3500){MMPAN.u*=.86;MMPAN.v*=.86;if(Math.abs(MMPAN.u)+Math.abs(MMPAN.v)<.05)MMPAN.u=MMPAN.v=0}
     const pu0=(P.x-P.y)*s+75,pv0=(P.x+P.y)*s/2+2,pu=pu0+MMPAN.u,pv=pv0+MMPAN.v;cxz=Math.max(75/Zm,Math.min(150-75/Zm,pu));cyz=Math.max(40/Zm,Math.min(80-40/Zm,pv));MMPAN.u=cxz-pu0;MMPAN.v=cyz-pv0;const k2=mmHi.width/150;mx.fillStyle='#0c110e';mx.fillRect(0,0,mm.width,mm.height);mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mmHi,(cxz-75/Zm)*k2,(cyz-40/Zm)*k2,150/Zm*k2,80/Zm*k2,0,0,mm.width,mm.height)}
   else{mx.drawImage(inD==4?mmFcv:inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
-  const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
+  const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);else if(!inD&&ui3On())mmNames(mx,pt,true);
   /* only the player and the NPCs are marked on the minimap */
   if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='hunt'?'#c8f08a':n.kind=='acc'?'#d89aff':n.kind=='armor'?'#ffb07a':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */
+/* 폰 가로 UI: 스킬 창과 상점은 목록만 스크롤되고, 더 있으면 오른쪽에 얇은 막대로 위치를 보여 줌 (폰 기본 스크롤 막대는 금방 사라짐) */
+if(window.UI3)for(const id of['skL','shopL']){const L=$(id),b=document.createElement('i');b.className='sc3';L.closest('.pnl').appendChild(b);
+  const up=()=>{const H=L.scrollHeight,h=L.clientHeight;b.hidden=!h||H<=h+1;if(b.hidden)return;const t=Math.max(18,h*h/H);b.style.height=t+'px';b.style.top=L.offsetTop+(h-t)*Math.min(1,L.scrollTop/(H-h))+'px'};
+  L.addEventListener('scroll',up,{passive:true});new ResizeObserver(up).observe(L);new MutationObserver(up).observe(L,{childList:true})}
+/* 폰 가로 UI (ui/ui3.css) 적용 중인지. 가로가 좁으면 HP 숫자를 줄인다 */
 let dockPx=0;const setT=(i,v)=>{const e=$(i);if(e.textContent!=v)e.textContent=v};
 function hudRect(){return(document.body.classList.contains('dock')?$('dock'):$('hot')).getBoundingClientRect()}
 function setPg(pg){$('hot').dataset.pg=pg;document.querySelectorAll('#dkTabs button').forEach(b=>b.classList.toggle('on',b.dataset.pg==pg));try{localStorage.setItem('ashen-frontier-hotpg',pg)}catch(e){}}
@@ -15952,7 +15992,7 @@ function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),
 let mmFitV=1,mmNatFull=0;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl'),bc=document.body.classList;if(!box||!wr)return;let f=1,tight=false;
   if(bc.contains('touch')&&tc&&tc.offsetParent){let top=1e9;for(const e of tc.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.height&&r.right>innerWidth*.5)top=Math.min(top,r.top)}
     const w=wr.getBoundingClientRect();if(top<1e9&&w.height){const nat=w.height/mmFitV,av=top-w.top-6;if(!bc.contains('mmTight')&&!bc.contains('port'))mmNatFull=nat;
-      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat))}}
+      tight=!bc.contains('port')&&mmNatFull>0&&av<mmNatFull*.8;f=Math.max(.6,Math.min(1,av/nat));if(tight&&ui3On())f=1/* ui3 folded and opened cards have their own fixed sizes */}}
   if(tight!=bc.contains('mmTight')){bc.toggle('mmTight',tight);return}
   if(Math.abs(f-mmFitV)>.01){mmFitV=f;box.style.setProperty('--fit',f.toFixed(3))}}
 let hudT=0;
@@ -15962,7 +16002,7 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   $('mpb').style.width=(P.mp/mp*100)+'%';$('mpt').textContent=`${Math.floor(P.mp)} / ${mp}`;
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';$('lv').textContent=P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`;
   $('gold').textContent='금화 '+P.gold;renderHot();
-  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
+  if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);if(window.UI3){$('dkHpt').classList.toggle('lg',mh>999);$('dkMpt').classList.toggle('lg',mp>999)}setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='mana')return `<div title="마나 회복 증가"><svg viewBox="0 0 32 32"><path d="M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z" fill="#1c2640"/><path d="M9.5 18a6.5 6.5 0 0 0 13 0z" fill="#4a86e8"/><path d="M16 12v10M12.5 17.5L16 21l3.5-3.5" stroke="#d8ecff" stroke-width="1.6" fill="none" transform="rotate(180 16 17)"/><rect x="12" y="3" width="8" height="3" rx="1" fill="#c9a227"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
   {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster

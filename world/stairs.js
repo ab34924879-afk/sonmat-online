@@ -162,6 +162,7 @@ function upSprite(th){const T=TH[th];return spr('up'+th,170,196,85,148,(g,fx)=>{
       if(th==4){g.fillStyle='rgba(235,246,255,.3)';g.fillRect(0,-dz,L,1.2)}})}
   /* light from the door falling on the upper steps */g.save();g.globalCompositeOperation='lighter';{const p=PJ(0,B+.22,top-4);g.fillStyle=RG(g,p[0],p[1],34,[`rgba(${T.glow},.2)`,`rgba(${T.glow},0)`]);g.beginPath();g.ellipse(p[0],p[1],34,18,0,0,TAU);g.fill()}g.restore();
 
+  const under=document.createElement('canvas');under.width=g.canvas.width;under.height=g.canvas.height;under.getContext('2d').drawImage(g.canvas,0,0);
   /* ---- right parapet: outer face, front end, coping ---- */
   faceV(g,WL,F,WL,B,0,L=>{masonry(g,L,hF,hB,T.st,T.mort,r,{sh:.6,rough:th==3});if(th==4){g.fillStyle=LG(g,0,0,0,-18,['rgba(230,244,255,.38)','rgba(230,244,255,0)']);path(g,[[0,0],[L,0],[L,-hB],[0,-hF]]);g.fill()}
     if(th==3){/* timber props against the rock */for(const t of[.3,.72]){const x=t*L;g.fillStyle=C(T.wood,.8);const h=hF+(hB-hF)*t;g.fillRect(x-2,-h,4,h);g.strokeStyle='rgba(20,12,6,.7)';g.lineWidth=.5;g.strokeRect(x-2,-h,4,h)}}});
@@ -172,7 +173,13 @@ function upSprite(th){const T=TH[th];return spr('up'+th,170,196,85,148,(g,fx)=>{
   for(const s of[-1,1]){const w=th==3;post(g,s*pu,F+.02,w?.075:.14,w?ph+8:ph,T,r,{wood:w,col:w?T.wood:null});crown(g,fx,s*pu,F+.02,(w?ph+8:ph)+(w?0:3),T,th,r,true)}
   if(th==4){/* a drift of snow at the foot of the stair */for(let k=0;k<5;k++){const p=PJ(-WL+r()*2*WL,F+.12+r()*.1,0);drift(g,p[0],p[1],10+r()*8,4+r()*2,T.snow,.7)}}
   if(th==3){/* loose rubble at the foot */for(let k=0;k<6;k++){const p=PJ((r()<.5?-1:1)*(WL+.06+r()*.12),F-r()*1.2,0);g.fillStyle=C(T.st,.6+r()*.3);g.beginPath();g.ellipse(p[0],p[1]-1.2,2+r()*2.4,1.4+r()*1.2,0,0,TAU);g.fill()}}
+  fx.rail=overlay(g.canvas,under,(85-22)*S2);
 })}
+/* what was painted since `under` was copied, right of x0: the near-side railing with its post, to be shown again in front of someone on the steps */
+function overlay(now,under,x0){const w=now.width,h=now.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(now,0,0);
+  const a=g.getImageData(0,0,w,h),A=a.data,B=under.getContext('2d').getImageData(0,0,w,h).data;
+  for(let i=0;i<A.length;i+=4)if((i>>2)%w<x0||A[i]===B[i]&&A[i+1]===B[i+1]&&A[i+2]===B[i+2]&&A[i+3]===B[i+3])A[i+3]=0;
+  g.putImageData(a,0,0);return c}
 
 /* ---------- 아래층 계단: a railed well with steps going down toward you into the dark ---------- */
 const DN={A:.7,R:1,n:10,dz:5.6,PH:9};
@@ -241,5 +248,11 @@ function fxDraw(ctx,s,T,X,Y,t,lights,lq,seed){ctx.save();
 function draw(ctx,o,th,X,Y,t,lights,o2){if(!TH[th])return false;o2=o2||{};const s=o==32?upSprite(th):downSprite(th,!!o2.plain),T=TH[th];
   ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);fxDraw(ctx,s,T,X,Y,t,lights,o2.lq|0,(X+Y)*.01);
   return o==32?Y+PJ(0,UP.G,UP.GT+(th==2?30:th==1?26:16))[1]:Y-30}
-window.STAIRS={draw};
+/* 위층 계단을 오르는 사람 앞에 보이는 가까운 쪽 난간과 기둥(불꽃 포함) */
+function rail(ctx,th,X,Y,t){if(!TH[th])return;const s=upSprite(th);ctx.drawImage(s.fx.rail,X-s.ax,Y-s.ay,s.w,s.h);
+  fxDraw(ctx,{fx:s.fx.filter(f=>f.k!='door'&&f.x>-22)},TH[th],X,Y,t,[],1,0)}
+/* the up stair in tiles from its middle: steps from v=F (foot) to v=B (the door), half width SW, outside of the railings WL, back wall G, whole climb in px */
+/* paint a theme's stairs before they are first on screen */
+function warm(o,th){if(TH[th])o==32?upSprite(th):downSprite(th,false)}
+window.STAIRS={draw,rail,warm,UP:{SW:UP.SW,WL:UP.WL,F:UP.F,B:UP.B,G:UP.G,H:UP.n*UP.dz}};
 })();

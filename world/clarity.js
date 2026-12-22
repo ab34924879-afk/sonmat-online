@@ -41,18 +41,22 @@ C.tex=(cv,px)=>{if(!C.ground)return cv;const n=Math.max(64,Math.round(px*1.5/16)
 /* clarity on a copy: each pixel moves away from the average of its four neighbours, limited to +-LIM so no bright or dark halo can form.
    Alpha is untouched, and see-through neighbours do not count, so the outline of the picture stays exactly where it was */
 const AMT=.55,LIM=16;
-function crisp(src){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
-  const im=g.getImageData(0,0,w,h),d=im.data,s=new Uint8ClampedArray(d),R=w*4;
-  for(let y=1;y<h-1;y++)for(let x=1,k=(y*w+1)*4;x<w-1;x++,k+=4){if(s[k+3]<250||s[k-1]<250||s[k+7]<250||s[k-R+3]<250||s[k+R+3]<250)continue;
+function* crispG(src){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
+  const im=g.getImageData(0,0,w,h),d=im.data,s=new Uint8ClampedArray(d),R=w*4;yield;
+  for(let y=1;y<h-1;y++){if(!(y&31))yield;for(let x=1,k=(y*w+1)*4;x<w-1;x++,k+=4){if(s[k+3]<250||s[k-1]<250||s[k+7]<250||s[k-R+3]<250||s[k+R+3]<250)continue;
     /* one step for all three channels (from brightness), so colours do not shift */
     const l=s[k]*.3+s[k+1]*.59+s[k+2]*.11;let a=0;for(const q of[k-4,k+4,k-R,k+R])a+=s[q]*.3+s[q+1]*.59+s[q+2]*.11;
-    let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[k]=s[k]+e;d[k+1]=s[k+1]+e;d[k+2]=s[k+2]+e}
-  g.putImageData(im,0,0);
+    let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[k]=s[k]+e;d[k+1]=s[k+1]+e;d[k+2]=s[k+2]+e}}
+  yield;g.putImageData(im,0,0);
   /* a plain canvas (not the read-back one), so the browser can keep it on the graphics card */
   const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,0,0);c.width=0;return o}
+function crisp(src){const it=crispG(src);let s;do s=it.next();while(!s.done);return s.value}
 /* the clarity copy of a painted prop sprite {c,w,h,ax,ay}, made once; the sprite itself stays as it is for every other region */
 C.of=s=>{if(!C.artOn||!s||!s.painted)return s;if(s.cs&&s.cs0===s.c)return s.cs;s.cs=null;const o=Object.assign({},s,{c:C.crisp(s.c)});s.cs0=s.c;return s.cs=o};
-C.crisp=src=>C.artOn&&src&&src.width*src.height<9e5?crisp(src):src;
+const fits=src=>C.artOn&&src&&src.width*src.height<9e5;
+C.crisp=src=>fits(src)?crisp(src):src;
+/* the same copy, a few rows at a time (b546 B-090): a building's copy takes 10-15 ms on a desktop, several times that on a phone */
+C.crispG=function*(src){return fits(src)?yield* crispG(src):src};
 
 /* E: the ground painter's canvas and map, E.on(i,j) tells the tiles of this region, E.look its values. Every shape comes from its own tile only,
    so neighbouring chunks meet without a seam. Returns true when trees got their shadow here (the old tree spot is then left out) */

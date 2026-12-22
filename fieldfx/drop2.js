@@ -70,9 +70,10 @@ function place(d,drops,W){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,p
   /* look for the nearest free slot: rings of 0.1 tile out to 1.4 tiles around where it fell, nearest first. A slot is free when it
      clears every other drop's ellipse and the hero could stand there. If no slot is fully clear, take the one that overlaps least. */
   const x0=d.x,y0=d.y,oth=drops.filter(o=>o!==d&&o.lay===d.lay);if(!oth.length)return;
+  /* B-035: gear with a ground mark also keeps its mark clear of the other marks */const mk=d.rk&&window.RAREMK?oth.filter(o=>o.rk):[];
   const B=oth.map(o=>box(o,o.x,o.y));
   /* score = pixels of overlap with the other drops' boxes (2 px apart counts as touching); 0 = clear */
-  const score=(x,y)=>{const q=box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0)s+=w*h}return s};
+  const score=(x,y)=>{const q=box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0)s+=w*h}for(const o of mk)s+=RAREMK.over(x,y,o.x,o.y);return s};
   let bx=x0,by=y0,bs=score(x0,y0);if(!bs)return;
   for(let r=.1;r<=1.401;r+=.1){const n=Math.max(8,Math.round(r*28)),a0=Math.random()*6.283;
     for(let k=0;k<n;k++){const a=a0+k/n*6.283,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(ok&&!ok(x,y))continue;const sc=score(x,y);if(sc<bs){bs=sc;bx=x;by=y;if(!sc)break}}
@@ -83,7 +84,7 @@ function place(d,drops,W){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,p
 function box(o,x,y){const X=(x-y)*32,Y=(x+y)*16,nm=which(o,IT0),I=nm&&M.items[nm];
   if(!I)return[X-8,Y-14,X+8,Y+2];const cw=S*I.h/I.bh,k=cw/S,l=X-cw*I.ax+I.bx*k,t=Y-cw*I.ay+I.by*k;return[l,t,l+I.bw*k,t+I.bh*k]}
 const T_FALL=.42,T_BNC=.18;
-function draw(ctx,d,X,Y,time,IT,drops,W){if(!on||!ready)return false;const nm=which(d,IT);if(!nm)return false;const I=M.items[nm];if(!I)return false;
+function draw(ctx,d,X,Y,time,IT,drops,W){if(!on||!ready)return false;const nm=which(d,IT);if(!nm){/* marked gear still drawn the old way (chest) is only set apart */if(d.rk&&!d.p2){IT0=IT;place(d,drops,W)}return false}const I=M.items[nm];if(!I)return false;
   if(!d.p2){IT0=IT;place(d,drops,W);if(W&&W.iso){const q=W.iso(d.x,d.y);X=q[0];Y=q[1]}}const P2=d.p2,t=d.t*P2.sp;
   /* height above ground and the sideways toss, both easing to zero */
   let z=0,ox=0,oy=0,land=-1;

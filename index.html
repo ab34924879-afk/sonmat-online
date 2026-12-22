@@ -1103,7 +1103,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=503"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=13"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=15"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -14739,10 +14739,15 @@ function drawObj(o,i,j,X,Y,a){
   else if(o==24){const gt=gateAt[id(i,j)];if(gt)gatePost(gt.th,X,Y,i,j)}
   else if(o==25){const gt=gateAt[id(i,j)];if(gt)gateBeam(gt)}
   else if(o==29)drawVolcano(X,Y,a);
-  else if(o==28){const isl=ISL[id(i,j)],b=FERRY||boatNow(),here=isl?'dockI':'dockH',now=b.st==here;shadow(X,Y,10,4);
+  else if(o==28){const isl=ISL[id(i,j)],b=FERRY||boatNow(),here=isl?'dockI':'dockH',now=b.st==here;
+    /* B-050 5번: painted timetable board (art/field/board.webp: 바람항 driftwood / 화염의 섬 charred wood), the times written on its blank parchment */
+    if(GATEART&&NEWST&&window.FIELDART&&FIELDART.n('board')>=2){const p=FIELDART.cells.board[isl?1:0];shadow(X+1,Y,14,5);ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);
+      ctx.textAlign='center';ctx.fillStyle='#2a1406';ctx.font='bold 8px "Gowun Dodum",sans-serif';ctx.fillText(isl?'바람항 가는 배':'화염의 섬 가는 배',X,Y-51.5,48);
+      ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now?'#a01808':'#1a2a50';ctx.fillText(now?'출항 '+mmss(b.left):'입항 '+mmss(nextArr(isl?1:0)),X,Y-38,50)}
+    else{shadow(X,Y,10,4);
     ctx.fillStyle='#3a2414';ctx.fillRect(X-2,Y-46,4,46);ctx.fillStyle=lin(ctx,0,Y-66,0,Y-38,['#d0a26a','#8a6038']);ctx.strokeStyle='#2a1a0c';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(X-30,Y-68,60,30,3);ctx.fill();ctx.stroke();
     ctx.textAlign='center';ctx.fillStyle='#2a1406';ctx.font='bold 8px "Gowun Dodum",sans-serif';ctx.fillText(isl?'바람항 가는 배':'화염의 섬 가는 배',X,Y-57);
-    ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now?'#a01808':'#1a2a50';ctx.fillText(now?'출항 '+mmss(b.left):'입항 '+mmss(nextArr(isl?1:0)),X,Y-44)}
+    ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now?'#a01808':'#1a2a50';ctx.fillText(now?'출항 '+mmss(b.left):'입항 '+mmss(nextArr(isl?1:0)),X,Y-44)}}
   else if(o==26)wallPiece(wallTh[id(i,j)]||'ruin',X,Y,i,j);
   else if(o==21){const s=TOMBS[Math.floor(h*3)];ctx.drawImage(s.c,X-s.ax+(h-.5)*10,Y-s.ay+4,s.w,s.h)}
   else if(o==7){const fl=.85+.15*Math.sin(time*6+i);lights.push([X+6,Y-38,90,'255,200,120',.35*fl]);shadow(X,Y,8,4);

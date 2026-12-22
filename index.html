@@ -878,7 +878,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
 <script src="world/lanes.js?v=504"></script>
-<script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
+<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=1"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=537"></script>
@@ -13029,6 +13029,8 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
      Coasts become curves, depth becomes a continuous gradient, and every shore gets damp ground, a foam line and clear shallows */
   if(CUT)yield 1;
   if(!DLAY)seaDraw(g,BI0-1,BI1+1,BJ0-1,BJ1+1);
+  /* 강물 손그림 (fieldfx/water.js, ?water=0 = the old water) */
+  if(!DLAY&&D&&WTRON()){const it=WATERFX.paint(g,{bx:D.bx,by:D.by,bw:D.c.width/GS,bh:D.c.height/GS,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1,GS,OX,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,O,noise,D});while(!it.next().done)if(CUT)yield 1}
   if(CUT)yield 1;gtn=0;
   // soft painterly colour variation
   g.globalCompositeOperation='soft-light';
@@ -13086,6 +13088,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
 }
 
 const WR=8,SCT=40,SEAC=new Map();let SEAF0=null;
+/* the 큰 강 is painted by WATERFX once its pictures are in; until then (and with ?water=0) the old painter draws it */
+const WTRON=()=>{if(!window.WATERFX||!WATERFX.ready||!SH2)return false;const c=DLAY;if(c)swapTiles(c);try{WATERFX.init({N,T,WATER,RIV:BIGR})}finally{if(c)swapTiles(c)}return true};
+if(window.WATERFX)WATERFX.onReady(()=>{for(const c of SEAC.values())if(c.c){c.c.width=c.c.height=0;c.f.width=c.f.height=0}SEAC.clear()});
 /* b466 물가 다듬기: ponds and rivers get rounded banks too (not only the open sea), a damp earth band, softer foam, and no square bank faces under them.
    ?shore=0 brings back the old look. Water tiles, collision and depth stay exactly as they were: only the painting changes. */
 /* b474 솔빛 path edges (?pathedge=0 = the old look): where a dirt path or the village paving meets grass, away from water,
@@ -13134,7 +13139,7 @@ function seaInit(){if(SEAF0)return SEAF0;const wm=new Float32Array(N*N),dd=new F
   for(let j=N-1;j>=0;j--)for(let i=N-1;i>=0;i--){const q=id(i,j);if(!dd[q])continue;let v=dd[q];if(i<N-1)v=Math.min(v,dd[q+1]+1);if(j<N-1){v=Math.min(v,dd[q+N]+1);if(i<N-1)v=Math.min(v,dd[q+N+1]+1.414);if(i>0)v=Math.min(v,dd[q+N-1]+1.414)}dd[q]=v}
   return SEAF0={wm,dd}}
 function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.delete(key);SEAC.set(key,c);return c}
-  const{wm,dd}=seaInit(),I0=ci*SCT,J0=cj*SCT,I1=Math.min(N,I0+SCT),J1=Math.min(N,J0+SCT);let any=false;
+  const NW=WTRON();const{wm,dd}=seaInit(),I0=ci*SCT,J0=cj*SCT,I1=Math.min(N,I0+SCT),J1=Math.min(N,J0+SCT);let any=false;
   for(let j=Math.max(0,J0-1);j<Math.min(N,J1+1)&&!any;j++)for(let i=Math.max(0,I0-1);i<Math.min(N,I1+1);i++)if(wm[j*N+i]<.999){any=true;break}
   if(!any)c={none:1};else{
   /* one pixel of overlap round the cell, so smoothing never shows a seam between cells */
@@ -13144,7 +13149,7 @@ function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.dele
   const S=[[112,204,194],[58,156,174],[34,108,148],[22,72,114]];
   for(let v=0;v<CH2;v++){const y=(V0+v+.5)/WR-.5,j0=Math.max(0,Math.min(N-2,Math.floor(y))),fy=Math.max(0,Math.min(1,y-j0));
     for(let u=0;u<CW2;u++){const x=(U0+u+.5)/WR-.5,i0=Math.max(0,Math.min(N-2,Math.floor(x))),fx=Math.max(0,Math.min(1,x-i0)),q=i0+j0*N;
-      const a=wm[q],b=wm[q+1],cc=wm[q+N],d=wm[q+N+1];if(a+b+cc+d==4)continue;
+      const a=wm[q],b=wm[q+1],cc=wm[q+N],d=wm[q+N+1];if(a+b+cc+d==4)continue;if(NW&&WATERFX.on(Math.min(N-1,Math.max(0,(U0+u+.5)/WR|0))+Math.min(N-1,Math.max(0,(V0+v+.5)/WR|0))*N))continue;
       // smoothstep weights round off the stairs; low-frequency noise makes the coastline irregular
       const sx=fx*fx*(3-2*fx)*.5+fx*.5,sy=fy*fy*(3-2*fy)*.5+fy*.5;let m=(a*(1-sx)+b*sx)*(1-sy)+(cc*(1-sx)+d*sx)*sy;
       if(m>0&&m<1)m+=(noise(x*.8,y*.8,333)-.5)*.2;const k=(v*CW2+u)*4;
@@ -13157,7 +13162,7 @@ function seaCell(ci,cj){const key=ci*4096+cj;let c=SEAC.get(key);if(c){SEAC.dele
       else if(!SHP(q)&&e<.06){const f=Math.min(1,(1-e/.06)*1.5);rr+=(244-rr)*f*.92;gg+=(250-gg)*f*.92;bb+=(248-bb)*f*.92;al=Math.max(al,.7+f*.3);F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*220}
       else if(e>.11&&e<.15&&SEA[q]){const f=1-Math.abs(e-.13)/.02;rr+=(225-rr)*f*.42;gg+=(244-gg)*f*.42;bb+=(244-bb)*f*.42;F[k]=F[k+1]=F[k+2]=255;F[k+3]=f*150}
       P[k]=rr;P[k+1]=gg;P[k+2]=bb;P[k+3]=al*255}}
-  cg.putImageData(im,0,0);fg.putImageData(fim,0,0);c={c:cv,f:fc,x:I0*WR,y:J0*WR,w:CW2-2,h:CH2-2}}
+  cg.putImageData(im,0,0);fg.putImageData(fim,0,0);c={c:cv,f:fc,x:I0*WR,y:J0*WR,w:CW2-2,h:CH2-2};/* nothing left to lap in this cell: skip its foam picture every frame */if(NW){c.nf=true;for(let k=3;k<F.length;k+=4)if(F[k]){c.nf=false;break}}}
   SEAC.set(key,c);if(SEAC.size>(MOBILE?30:56)){const[k0,c0]=SEAC.entries().next().value;SEAC.delete(k0);if(c0.c){c0.c.width=c0.c.height=0;c0.f.width=c0.f.height=0}}return c}
 /* paint the water of tiles [i0,i1)x[j0,j1) into the ground canvas g */
 function seaDraw(g,i0,i1,j0,j1){g.save();g.transform(HW/WR,HH/WR,-HW/WR,HH/WR,OX,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -14114,7 +14119,7 @@ function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.
 /* b472: the painted field art (FIELDART) and the ground painter (FIELDFX + grass texture) can arrive a few seconds after the first chunks are baked.
    Those chunks used the old drawn ground and looked lighter than the rest, depending on load timing. They are now repainted in the background,
    one at a time (screen first), and swapped in when done, so there is no stall */
-const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0);
+const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0);
 /* b472 사냥터 바닥 명도: the grass is background, so it should sit a step below the heroes and monsters. Tall grass clumps get a darker,
    calmer copy (made once per picture, no per-frame cost) and the baked tufts lie a little into the ground. ?fieldtone=0 brings back the old look */
 const FTONE=!/[?&]fieldtone=0/.test(location.search);
@@ -14128,8 +14133,8 @@ const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way befo
 const GLIM=()=>MOBILE?(GS>1?(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,it:buildGroundG({c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY})}}
-function gDone(J){const t={c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
+  const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;const D={c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,it:buildGroundG(D)}}
+function gDone(J){const wl=J.D&&J.D.wm?WATERFX.mid(J.D,GS):null;const t={wl,c:J.c,x:Math.round(J.cx*GCH*GS),y:Math.round(J.cy*GCH*GS),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
   for(const lim=GLIM();GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
 function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!J.it.next().done);return gDone(J)}
@@ -14144,7 +14149,7 @@ GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');
   for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
 /* river current: short bright streaks drifting downstream */
-function drawRiverFx(){ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q])continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
+function drawRiverFx(){const NW=!DLAY&&SEAF0&&WTRON();if(NW&&WATERFX.lift&&window.DAYNIGHT){const L=[],x0=camX+OX;for(let cy=Math.floor(camY/GCH);cy*GCH<camY+H;cy++)for(let cx=Math.floor(x0/GCH);cx*GCH<x0+W;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.wl)L.push([t.wl,cx*GCH-x0,cy*GCH-camY,t.c.width/GS])}WATERFX.night(ctx,L,DAYNIGHT.k)}if(NW)WATERFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,FX:RFX,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q]||NW&&WATERFX.on(q))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
   const fx=RFX[q*2],fy=RFX[q*2+1],sx=(fx-fy)*HW,sy=(fx+fy)*HH,h=hash(i+3,j+11);for(let k=0;k<2;k++){const u=((time*.55+h+k*.5)%1),px=X+(hash(i+k,j)-.5)*20+sx*(u-.5),py=Y+HH+(hash(i,j+k)-.5)*9+sy*(u-.5),a=Math.sin(u*Math.PI)*.45;
     ctx.strokeStyle=`rgba(225,248,255,${a})`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(px-sx*.16,py-sy*.16);ctx.lineTo(px+sx*.16,py+sy*.16);ctx.stroke()}}ctx.lineCap='butt'}
 /* wooden piers and river bridges, drawn over the water and under everything standing */
@@ -14434,9 +14439,9 @@ let SAILK=1;function drawBoat(b){const L=Math.hypot(b.hx,b.hy)||1,ux=b.hx/L,uy=b
   ctx.restore()}
 function drawWaterFx(){ // animated sparkles on visible water and foam lapping at the banks
   if(!DLAY&&SEAF0){const[i0,i1,j0,j1]=visR();ctx.save();ctx.transform(HW/WR,HH/WR,-HW/WR,HH/WR,-camX,-camY);ctx.globalAlpha=.16+.22*(.5+.5*Math.sin(time*1.4));
-    for(let cj=Math.floor(Math.max(0,j0)/SCT);cj*SCT<=Math.min(N-1,j1);cj++)for(let ci=Math.floor(Math.max(0,i0)/SCT);ci*SCT<=Math.min(N-1,i1);ci++){const c=SEAC.get(ci*4096+cj);if(c&&c.f)ctx.drawImage(c.f,1,1,c.w,c.h,c.x,c.y,c.w,c.h)}ctx.restore()}
+    for(let cj=Math.floor(Math.max(0,j0)/SCT);cj*SCT<=Math.min(N-1,j1);cj++)for(let ci=Math.floor(Math.max(0,i0)/SCT);ci*SCT<=Math.min(N-1,i1);ci++){const c=SEAC.get(ci*4096+cj);if(c&&c.f&&!c.nf)ctx.drawImage(c.f,1,1,c.w,c.h,c.x,c.y,c.w,c.h)}ctx.restore()}
   const isWt=(a,b)=>a<0||b<0||a>=N||b>=N||T[id(a,b)]==WATER;
-  const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(T[id(i,j)]!=WATER)continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
+  const NW=!DLAY&&WTRON();const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(T[id(i,j)]!=WATER||NW&&WATERFX.on(id(i,j)))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
     if(DLAY){const V=[[X,Y],[X+HW,Y+HH],[X,Y+2*HH],[X-HW,Y+HH]];for(const[di,dj,a,b]of[[1,0,1,2],[0,1,2,3],[-1,0,3,0],[0,-1,0,1]]){if(isWt(i+di,j+dj))continue;const w2=.5+.5*Math.sin(time*1.8+i*1.3+j*.7),u=.08+w2*.14,[ax,ay]=V[a],[bx,by]=V[b];
       const p1=[ax+(X-ax)*u,ay+(Y+HH-ay)*u],p2=[bx+(X-bx)*u,by+(Y+HH-by)*u];ctx.strokeStyle=`rgba(235,250,255,${.18+.3*(1-w2)})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.quadraticCurveTo((p1[0]+p2[0])/2+(X-(ax+bx)/2)*.05,(p1[1]+p2[1])/2+(Y+HH-(ay+by)/2)*.05,p2[0],p2[1]);ctx.stroke()}}
     {const hh=hash(i+7,j+3);if(hh<.42){const s=Math.sin(time*1.3+hh*40),ox=(hash(i,j+5)-.5)*34,oy=(hash(i+5,j)-.5)*14,L=6+hash(i+9,j)*9;ctx.strokeStyle=`rgba(205,238,250,${.07+.09*(s*.5+.5)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X+ox-L+s*2,Y+HH+oy+1.5);ctx.quadraticCurveTo(X+ox+s*2,Y+HH+oy-1.5,X+ox+L+s*2,Y+HH+oy+1.5);ctx.stroke()}}

@@ -21,6 +21,7 @@
 | 타격감 (칼끝 궤적, 피격 반응, 마법사 지팡이 효과, 이름표 가림 정리) | 2026-12-21 | 462 | 97점 | `index.html`, `fieldfx/*` | 실제 멀티 전투 (B-008). 빌드 480: 근접 시 이름표를 영웅 머리 위로 올리던 동작은 사용자 버그 신고로 제거 |
 | 상황별 마우스 커서 5종 | 2026-12-21 | 461 | 97.25점 | `index.html` 커서 SVG, `#curPre` | Windows·Mac 실기기 (B-012) |
 | 물가·해안선 (솔빛 섬 포함 전 지역) | 2026-12-21 | 466 | 96.4점 | `index.html` 물가 그리기, `?shore=0` | 발 걸침 0.14% (B-010) |
+| 거미 숲 강물 (물결·수심·물가 돌, 밤 중간 밝기 +5%) | 2026-12-23 | 538 | 96점 | `fieldfx/water.js`, `art/field/w{bed,deep,rock}.webp`, `?water=0`, `?wnight=0` | 폰 확인 완료. 다른 강·호수·바다는 B-074 |
 | 사냥터 바닥 명도 (풀잎 끝 색, 풀잎 겹침 45%, 풀 다발 72%, 키 큰 풀 덧칠 20%, 늦게 로드된 바닥 다시 굽기) | 2026-12-21 | 472 | 95.4점 | `index.html` 바닥 그리기, `fieldfx/fieldfx.js`, `?fieldtone=0`, `?talldim=` | 실기기 성능 (B-005) |
 | 솔빛 길 경계 (마을 광장 돌바닥 가장자리, 흙길·풀밭 경계, 돌바닥 칸 경계 턱 제거) | 2026-12-21 | 474 시안 → main 479 (PR 156) | 96.5점 (자연스러움 97, 선명도 96, 그림체 통일 96, 플레이 가독성 97) | `fieldfx/fieldfx.js` pathEdge, `index.html` pathEdge·돌바닥, `?pathedge=0` | 실기기 FPS (B-002) |
 | 길 경계 다른 지역 확대 (본토 흙길, 여명의 마을·바람항·붉은모래 마을·잿불 마을 돌바닥, 사막 모래 경계. 솔빛·눈·얼음·화염 들판·단상은 유지) | 2026-12-21 | 482 (PR 166) | 97.0점, 지형 그래픽 최종 승인 | `index.html` pathEdge·PEXT·PEPLAT·PEPAVE, 복구 `?pathedge=0` / `?pathedge=solbit` |
@@ -44,7 +45,7 @@
 | 용기의 탑 손그림 석탑 (2단 원통·성벽 고리, 청회색 슬레이트 원뿔 지붕·금빛 장식, 붉은 방패 깃발 2개, 문 발광 없이 아치 안 횃불빛·문 앞 주황빛만) | 2026-12-22 | 515 | 98점 (1차 95점, 입구 조명 보완) | `art/field/ctower.webp`, `index.html` drawTower 앞 몇 줄, 끄기 `?gateart=0` | 실기기 FPS (별도 진행) |
 | 솔빛 화단 손그림 3개 (위치·개수 그대로), 상점 내부 5종 손그림·약초상 3.5칸 넓힘, 열린 문 그림 | 2026-12-22 | 504 | 96점 (화단 95, 내부 97, 문 96, 선명도 96, 조화 97) | `art/field/garden.webp`, `art/shop/*-b/c.webp`, `art/field/tbld1o/2o.webp`, `world/lanes.js`, `shop/inworld.js`, `?shop2=0`·`?garden2=0` | 실기기 FPS |
 | 거미 숲 작은 석조 다리 2개 (낮은 단일 아치, 회색 석재·이끼·낮은 돌 난간, 위치 (90.5, 387.3)·(146.5, 373.4)) | 2026-12-22 | 518 | 96점 | `art/field/sbridge.webp`, `art/field/sbridge.js`, `world/sbridge.js`, `index.html` 연결부, 끄기 `?sbridge=0` | 폰 왕복·충돌·평균 116~119FPS 확인. 다리 1 근처 0.1초 멈춤 원인 (B-059) |
-| 화염의 섬 손그림 (작은 화산, 현무암 기둥·바위, 화룡 뼈, 알 둥지, 용암 틈, 불탄 나무, 분화구 절벽, 용암 웅덩이 테두리, 바닥 균열) | 2026-12-22 | 531 (PR 216) | 96점, 바닥 균열 최종본 96점 | `art/field/f{volc,col,rock,bone,nest,vent,tree,cliff,crack3}.webp`, `world/firenest.js`, `index.html` drawVolcano·drawRWallArt, 복구 `?fireart=0` | 실기기 FPS 별도 측정, 알 둥지 FPS (B-067) |
+| 화염의 섬 손그림 (작은 화산, 현무암 기둥·바위, 화룡 뼈, 알 둥지, 용암 틈, 불탄 나무, 분화구 절벽, 용암 웅덩이 테두리, 바닥 균열) | 2026-12-22 | 531 (PR 216) | 96점, 바닥 균열 최종본 96점 | `art/field/f{volc,col,rock,bone,nest,vent,tree,cliff,crack3}.webp`, `world/firenest.js`, `index.html` drawVolcano·drawRWallArt, 복구 `?fireart=0` | 실기기 FPS 확인 (빌드 537) |
 | 솔빛·서리 던전 입구 손그림 (솔빛: 이끼 낀 돌무더기·나무 문틀 폐광 / 서리: 눈 덮인 바위 동굴·고드름·얼음 수정. 앞이 열리고 계단이 문 안으로 내려가는 구조) | 2026-12-23 | 536 (PR 214) | 3차 95.7점 + 미세 조정, 폰 확인 | `art/field/solgate.webp`·`icegate.webp`, `index.html` drawStairs 앞부분·`DGATE`(난간·입장 자리), 끄기 `?gateart=0` | 입장 때 멈춤 (B-073) |
 | 서리 여왕의 왕좌 손그림 (3단 얼음 단·은빛 의자·얼음 날개, 서리 던전 3층과 서리 왕국 지상 2곳) | 2026-12-23 | 536 (PR 214) | 던전 96·지상 97점 | `art/field/ithrone.webp`, `index.html` drawThrone 앞부분, 끄기 `?gateart=0` | 없음 |
 

@@ -3,6 +3,8 @@
       Now a row of the sheet (one motion, one direction) is shrunk once to the exact screen size, gets the same light clarity pass as the
       approved props (world/clarity.js: at most 16 of 255 per pixel, outline and colour untouched), and is copied 1:1 on whole pixels.
    d) shade : a faint shadow in the figure's own shape, lying away from the light (upper left), the way 솔빛's buildings and trees throw theirs.
+      Its colour and strength follow the region (the approved ground shadow colours of world/clarity.js), and near a campfire or a street lamp it
+      turns away from that light: a little by day, fully at night.
       The approved contact shadow under the feet stays as it is; this one is added under it.
    l) glow  : lamps, windows and campfires wash the picture out less: about 70% less by day, 30% less at night (set apart in LOOK.glow), and where several
       lights pile up on one spot their sum is held, so the paving and the people beside a fire keep their colours. Skill, arrow and poison lights are left alone.
@@ -47,15 +49,29 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas
     const px=dw/pw,py=dh/ph,x=dx-px,y=dy-py;ctx.imageSmoothingQuality='low';
     ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
   ctx.imageSmoothingEnabled=sm;ctx.restore();return true};
-/* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height */
-F.LOOK={rgb:'14,12,26',day:.28,night:.1,lie:[.6,.24],glow:[.3,.7],sum:[.3,.42]};
+/* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height.
+   zone: [colour, strength]. LOOK.fire: how much a fire turns the shadow by day and by night, and the most strength it gives at night */
+F.LOOK={day:.245,night:.0875,lie:[.52,.21],fire:[.25,1,.24],
+  zone:{'':['14,12,26',1],sol:['14,12,26',1],orc:['26,18,14',1],spider:['8,9,14',.35],desert:['78,50,28',1.55],snow:['58,80,116',1.55]/* lighter colours need more to look as strong */,fire:['8,3,3',0]/* lit from below by lava: no direction */},
+  glow:[.3,.7],sum:[.3,.42]};
 const SIL=new Map();let silB=0;
-function sil(im,sx,sy,w,h){const k=idOf(im)+'|'+sy;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/h),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;
+function sil(im,sx,sy,w,h,rgb){const k=idOf(im)+'|'+sy+'|'+rgb;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/h),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;
     if(silB>8e6)for(const[a,o]of SIL){if(silB<=6e6)break;if(tick-o.used>120&&o!==S){silB-=o.c.width*o.c.height*4;o.c.width=0;SIL.delete(a)}}}
-  S.used=tick;const c=Math.round(sx/w);if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${F.LOOK.rgb})`;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
-/* called with the origin on the ground under the figure. a: 0..1 strength, nk: how much night it is */
-F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk)=>{if(!F.shade||!(a>.02)||ctx.canvas.id!=='cv')return;const S=sil(im,sx,sy,w,h),L=F.LOOK;ctx.save();ctx.globalAlpha*=a*(L.day+(L.night-L.day)*Math.min(1,nk));
-  ctx.transform(flip?-1:1,0,-L.lie[0],-L.lie[1],0,0);ctx.imageSmoothingQuality='low';ctx.drawImage(S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
+  S.used=tick;const c=Math.round(sx/w);if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
+/* the campfires and lamps on the last frame, in world pixels at the foot of each: [x,y,reach] */
+let FIRES=[];const fires=(L,n,cx,cy)=>{FIRES.length=0;for(let i=0;i<n;i++){const l=L[i];if(l[2]>=80&&l[3].startsWith('255,'))FIRES.push([l[0]+cx,l[1]+cy+(l[2]>=150?14:36),l[2]*1.15])}};
+F.fires=(L,n,cx,cy)=>{if(F.shade)fires(L,n,cx,cy)};
+/* one state per figure (o), so colour, strength and direction never jump: a new region fades out and in again, a turn swings round */
+const ST=new WeakMap();
+/* called with the origin on the ground under the figure, which stands at x,y (world pixels). a: 0..1 strength, nk: how much night it is, zone: region key, dt: seconds */
+F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a>.02)||ctx.canvas.id!=='cv')return;const L=F.LOOK;nk=Math.min(1,nk);
+  let s=ST.get(o);const first=!s||tick-s.t>30;if(!s)ST.set(o,s={});if(first){s.z=zone;s.k=1}
+  if(s.t!==tick){const e=first?1:Math.min(1,dt*7);if(s.z!==zone){s.k-=dt*5;if(s.k<=0){s.k=0;s.z=zone}}else if(s.k<1)s.k=Math.min(1,s.k+dt*5);
+    /* the light that reaches the figure best */let g=0,ux=0,uy=0;for(const f of FIRES){const X=x-f[0],Y=(y-f[1])*2,d=Math.hypot(X,Y),q=(1-d/(f[2]*1.5))*Math.min(1,d/18);if(q>g){g=q;ux=X/d;uy=Y/d}}
+    g=Math.min(1,g*1.6);const W=g*(L.fire[0]+(L.fire[1]-L.fire[0])*nk),len=Math.hypot(L.lie[0],L.lie[1]*2);let lx=L.lie[0]*(1-W)+ux*len*W,ly=L.lie[1]*(1-W)+uy*len*.5*W;/* the same length whichever way it falls */const q=len/Math.max(.05,Math.hypot(lx,ly*2));lx*=q;ly*=q;if(Math.abs(ly)<.07)ly=ly<0?-.07:.07;
+    const base=L.day+(L.night-L.day)*nk,al=base+Math.max(0,L.fire[2]-base)*W*nk;if(first){s.x=lx;s.y=ly;s.a=al}else{s.x+=(lx-s.x)*e;s.y+=(ly-s.y)*e;s.a+=(al-s.a)*e}s.t=tick}
+  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);ctx.save();ctx.globalAlpha*=A;
+  ctx.transform(flip?-1:1,0,-s.x,-s.y,0,0);ctx.imageSmoothingQuality='low';ctx.drawImage(S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
 /* L: [x,y,radius,'r,g,b',strength]; the first n of them belong to things standing in the world */
 const OWN={'140,200,225':1,'110,255,70':1};/* the grave-light of the dead, poison */
 F.dim=(L,n,nk)=>{nk=Math.min(1,Math.max(0,nk));const G=F.LOOK.glow,S=F.LOOK.sum,g=G[0]+(G[1]-G[0])*nk,cap=S[0]+(S[1]-S[0])*nk;n=Math.min(n,L.length);

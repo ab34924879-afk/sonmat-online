@@ -143,3 +143,69 @@ html.ui3 body.touch.dock:not(.port) #qtyBox button{min-height:44px;min-width:44p
 html.ui3 body.touch.dock:not(.port) #doll>:not(.slot):not(#pv){grid-column:1/-1}
 }
 @media (max-height:520px) and (max-width:720px){html.ui3 body.touch.dock:not(.port) .dbar span{font-size:12px}}
+
+/* 단축칸 10/10 (b553 기본, ?hot10=0 이면 끔): 42px 칸 5개씩 두 줄. 남는 폭은 채팅·HP·MP로 */
+@media (max-height:520px){
+html.hot10.ui3 body.touch.dock:not(.port) #dkFrame{grid-template-columns:188px minmax(0,1fr) 253px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot{grid-template-columns:repeat(5,42px);grid-auto-rows:42px;gap:3px 4px;margin:-2px 0;justify-content:end}
+html.hot10.ui3 body.touch.dock:not(.port) #hot button.hs{width:42px;height:42px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs::after{inset:-3px}
+html.hot10.ui3 body.touch.dock:not(.port) #bver{left:5px!important;right:auto!important;bottom:91px!important}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs svg{width:28px;height:28px;margin-top:1px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs .hl{font-size:10.5px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs .n{font-size:12px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot[data-pg=n] .ek,html.hot10.ui3 body.touch.dock:not(.port) #hot[data-pg=f] .hs:is([data-hs="20"],[data-hs="21"]),html.hot10.ui3 body.touch.dock:not(.port) #hot[data-pg=x] .hs:not([data-hs="20"],[data-hs="21"],.ek){display:none}
+html.hot10.ui3 body.touch.dock:not(.port) #dkTabs button[data-pg=x]::before{content:'3'}
+html.hot10.ui3 body.touch.dock:not(.port) #dkTabs button[hidden]{display:none}
+/* 2안: 일반 칸은 어두운 금속 테두리, 선택한 칸만 금빛, 누르면 살짝 들어감 */
+html.hot10b.ui3 body.touch.dock:not(.port) #hot .hs{border:1px solid #3b3a44!important;border-image:none!important;border-radius:5px;background:linear-gradient(#1b1a22,#101016)!important;box-shadow:inset 0 0 0 1px #08080b,inset 0 1px 0 1px #ffffff12!important;transition:transform .1s,filter .1s}
+html.hot10b.ui3 body.touch.dock:not(.port) #hot .hs.empty{opacity:.6}
+html.hot10b.ui3 body.touch.dock:not(.port) #hot .hs.wsel{border-color:#c9a25a!important;box-shadow:inset 0 0 0 1px #6a5228!important}
+html.hot10b.ui3 body.touch.dock:not(.port) #hot .hs:active{transform:scale(.95);filter:brightness(1.25)}
+html.hot10b.ui3 body.touch.dock:not(.port) #dkTabs button{border:1px solid #3b3a44;background:linear-gradient(#1b1a22,#101016);box-shadow:none;color:#8f8a80}
+html.hot10b.ui3 body.touch.dock:not(.port) #dkTabs button.on{border-color:#c9a25a;color:#f3d98a}
+html.hot10b.ui3 body.touch.dock:not(.port) #tCtl button::after{filter:grayscale(.8) brightness(.62)}
+/* 3안(C): 단축칸과 원형 버튼이 같은 재질. 바깥 무광 철색, 안쪽 얇은 회갈색, 바탕 짙은 네이비, 글자 아이보리. 크기·자리·아이콘은 그대로 */
+html.hot10c.ui3 body.touch.dock:not(.port){--iron:#3b3e45;--taupe:#6b6358;--taupeHi:#d2c6ad;--ironHi:#53575f;--ivory:#ebe2cf;--navy:linear-gradient(#141822,#0e1119)}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs{border:1px solid var(--iron)!important;border-image:none!important;border-radius:7px;background:var(--navy)!important;box-shadow:inset 0 0 0 1px var(--taupe)!important;transition:filter .12s}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs .hl{color:var(--ivory)}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.empty{opacity:1;border-color:#26282e!important;background:#0c0e14!important;box-shadow:inset 0 0 0 1px #2b2926!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.wsel{border-color:var(--ironHi)!important;box-shadow:inset 0 0 0 1px var(--taupeHi)!important;background:linear-gradient(#222836,#171b26)!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button{border:1px solid #2c2e34;border-radius:6px;background:#0c0e14;box-shadow:none;color:#8d877b}
+html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button.on{border-color:var(--ironHi);background:linear-gradient(#222836,#171b26);box-shadow:inset 0 0 0 1px var(--taupeHi);color:var(--ivory)}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button{background:radial-gradient(circle at 50% 38%,#232a3a,#151a26 58%,#0f131c)!important;box-shadow:0 2px 5px #0008!important;color:var(--ivory);transition:filter .12s}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button::after{inset:0;opacity:1;border-radius:50%;background:none;border:2.5px solid var(--iron);box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px var(--taupe)}
+/* 누르는 동안(짧게 눌러도 0.12초): 13% 밝아지고 안쪽 위에 약한 그늘. 조이스틱을 잡은 채 누른 버튼도 표시되도록 :active 대신 .pr (index.html) */
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button:active:not(.pr):not(.lift){filter:none}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.pr,html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.pr,html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button.pr{filter:brightness(1.13);transition:none}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.pr{box-shadow:inset 0 0 0 1px var(--taupe),inset 0 4px 6px #000a!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.pr{box-shadow:0 1px 2px #0008,inset 0 7px 9px #000a!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button:active::after{transform:none}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl .ti svg{box-shadow:0 0 0 1px #6b635899}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.empty{opacity:.9!important;background:#0e1119!important;filter:none}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.empty .ti{color:var(--taupeHi)}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bTgt.on{background:radial-gradient(circle at 50% 38%,#343d52,#212838 58%,#181d29)!important;box-shadow:0 2px 5px #0008!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bTgt.on::after{border-color:var(--ironHi);box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px var(--taupeHi)}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bAtk{background:radial-gradient(circle at 50% 38%,#6a2f28,#451d1a 58%,#2c1311)!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bAtk::after{box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px #8f6a5a}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.drop,html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.drop{filter:brightness(1.4)}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.drop::after{border-color:var(--taupeHi)}
+/* 하단 창 무광 철색 (b555 기본, ?iron=0 이면 끔). 크기와 자리는 그대로, 색과 선 두께만 */
+html.iron.ui3 body.touch.dock:not(.port) #dkFrame::before{height:2px;background:linear-gradient(#6a6e78,#3b3e45)}
+html.iron.ui3 body.touch.dock:not(.port) #dkFrame{box-shadow:inset 0 2px 0 #000,inset 0 3px 0 #23252b,inset 1px 0 0 #2c2e34,inset -1px 0 0 #2c2e34,0 -6px 20px #000b}
+html.iron.ui3 body.touch.dock:not(.port) :is(.dkNm,.dkLv,.dkRow,#dkLog,#dkChat){box-shadow:inset 0 0 0 1px #3f424a!important;background:linear-gradient(#0a0c12,#10131b)!important}
+html.iron.ui3 body.touch.dock:not(.port) .dkXpBar{border-color:#3f424a}
+/* HP·MP: 얇은 광낸 강철 테두리. 위쪽 빛줄기와 가운데 반짝임만 두고 번짐은 없음 */
+html.iron.ui3 body.touch.dock:not(.port) .dbar{box-shadow:0 0 0 3.5px #0b0c10,inset 0 2px 4px #000}
+html.iron.ui3 body.touch.dock:not(.port) .dbar::after{inset:-2.5px;border:0;border-image:none;border-radius:999px;padding:2.5px;background:linear-gradient(100deg,#fff0 14%,#ffffffa6 24%,#fff0 34%,#fff0 66%,#ffffff66 76%,#fff0 84%),linear-gradient(#dedace,#9a9ea7 24%,#5b5f69 50%,#8c9099 74%,#34373e);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.iron.ui3 body.touch.dock:not(.port) #dkCrest .tdDial image{display:none}
+html.iron.ui3 body.touch.dock:not(.port) #dkCrest [id^=tdRim] stop{stop-color:#5b5f69}
+html.iron.ui3 body.touch.dock:not(.port) #dkCrest [id^=tdRim] stop:first-child{stop-color:#e6e3da}
+html.iron.ui3 body.touch.dock:not(.port) #dkCrest [id^=tdRim] stop:last-child{stop-color:#2e3138}
+/* 2: 가방·스킬·장비·메뉴와 보내기 버튼도 */
+html.iron2.ui3 body.touch.dock:not(.port) #dkMenu button.gu{border:1px solid #3b3e45!important;border-radius:7px!important;background:linear-gradient(#141822,#0e1119)!important;box-shadow:inset 0 0 0 1px #6b6358!important;color:#ebe2cf}
+html.iron2.ui3 body.touch.dock:not(.port) #dkMenu button.gu::before{display:none}
+html.iron2.ui3 body.touch.dock:not(.port) #dkMenu button.gu .guT{color:#ebe2cf}
+html.iron2.ui3 body.touch.dock:not(.port) #dkMenu button.gu:active{filter:brightness(1.13);transform:none;box-shadow:inset 0 0 0 1px #6b6358,inset 0 4px 6px #000a!important}
+html.iron2.ui3 body.touch.dock:not(.port) #dkChat button{border:1px solid #3b3e45!important;background:linear-gradient(#222836,#171b26)!important;box-shadow:inset 0 0 0 1px #6b6358;color:#ebe2cf}
+}

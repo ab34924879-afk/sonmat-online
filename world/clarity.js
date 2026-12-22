@@ -34,7 +34,7 @@ spider:{oldWater:1,night:{vspider:.07},nightUp:{vspider:.14},nightShadow:{vspide
   contact:{rgb:'8,8,12',lines:[[13,.1],[7,.14],[3,.2]],root:{rgb:'8,9,14',x:2,y:1,rx:13,ry:5,a:.42}},
   cast:{rgb:'8,9,14',steps:[[46,.09],[36,.1],[24,.11]],slope:.24,crown:{rgb:'8,10,14',x:24,y:6,rx:46,ry:17,a:.24}}},
 /* bright sand: warm brown shadows, never black */
-desert:{oldWater:1,pave:0,tex:1.2,art:{amt:.42,lim:12},grain:.025,
+desert:{ok:1,oldWater:1,pave:0,tex:1.2,art:{amt:.42,lim:12},grain:.025,
   contact:{rgb:'70,42,18',lines:[[13,.12],[7,.18],[3,.26]],root:{rgb:'70,44,22',x:2,y:1,rx:13,ry:5,a:.4}},
   cast:{rgb:'78,50,28',steps:[[46,.11],[36,.12],[24,.13]],slope:.24,crown:{rgb:'78,50,28',x:24,y:6,rx:46,ry:17,a:.28}}},
 /* white ground: cool blue shadows, a weak clarity pass (snow on a prop turns gritty first) */

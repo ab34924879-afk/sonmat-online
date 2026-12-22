@@ -8224,7 +8224,9 @@ const town=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i>=0&&j>=0&&i<N&&j<N
 const DGATE=(()=>{const on=!/[?&]gateart=0\b/.test(location.search)&&!!window.FIELDART,G=[SE,FCE];
   const at=(x,y,r)=>{if(!on||DLAY)return null;for(const g of G){const a=x-g.x-.5,b=y-g.y-.5;if(Math.abs(a)<r&&Math.abs(b)<r)return[a,b,g]}return null};
   return{at,hit(x,y,r){const p=at(x,y,2.4);if(!p)return false;const[a,b]=p,L=1.02+r;/* 솔빛: the two slivers of ground beside and behind the painted walls can no longer be walked out of, so no one may stand there */if(p[2]===SE&&(a<-L&&b<.95||b<-L&&Math.abs(a)<L))return true;return Math.abs(a)<L&&Math.abs(b)<L&&( b<r-.8||a<r-.78&&b<.95+r||a>.78-r&&b<.3+r)},
-    in(x,y,q){const p=at(x,y,1);return!!p&&p[2]===at(q.x,q.y,.1)[2]&&Math.abs(p[0])<.8&&p[1]<.25&&p[1]>-.9},
+    in(x,y,q){const p=at(x,y,1);return!!p&&p[2]===at(q.x,q.y,.1)[2]&&Math.abs(p[0])<.8&&p[1]<-.02&&p[1]>-.9},
+    /* someone on the steps is drawn over the painting, also on its lower half where the plain depth order would hide them */
+    d(x,y){const p=at(x,y,1);return p&&Math.abs(p[0])<.78&&p[1]>-.8?Math.max(x+y,p[2].x+p[2].y+1.01):x+y},
     z(x,y){const p=at(x,y,1);return p&&Math.abs(p[0])<.78&&p[1]>-.8?Math.max(0,Math.min(16,(.95-p[1])*17)):0},
     way(x,y,tx,ty){const t=at(tx,ty,1);if(!t||Math.abs(t[0])>.8)return null;const g=t[2],a=x-g.x-.5,b=y-g.y-.5,W=(u,v)=>[g.x+.5+u,g.y+.5+v];if(Math.abs(a)>5||Math.abs(b)>5)return null;if(Math.abs(a)<.6&&b>-.8)return W(0,-.2);
       if(b>=.95)return a>.5?W(.35,1.15):b>1.24?W(-.35,1.4):W(-1.4,1.45);const s=a<0?-1:1;if(Math.abs(a)<1.3)return W(s*1.45,Math.min(b,-1.35));return W(s*1.45,s<0?1.45:1.15)}}})();
@@ -15460,8 +15462,8 @@ function draw(){
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:d.x+d.y-.1,k:1,e:d});
   /* only monsters near the screen go into the draw list: the field holds thousands */
   {const[i0,i1,j0,j1]=visR(360,480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
-  for(const r of NET.list())list.push({d:r.dx+r.dy,k:7,e:r});
-  list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:P.x+P.y,k:3});
+  for(const r of NET.list())list.push({d:DGATE.d(r.dx,r.dy),k:7,e:r});
+  list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:DGATE.d(P.x,P.y),k:3});
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=isoP();HREC=null;HCROWD=false;
   for(const it of list){

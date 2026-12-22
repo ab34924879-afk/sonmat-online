@@ -14102,7 +14102,7 @@ function townArt(bd){if(bd.snow||bd.des||!window.FIELDART)return null;const D=TB
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
   return TBA[key]={c:window.CLARITY?CLARITY.crisp(c):c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1}}
-let GINIT=0;
+let GINIT=0,GDRAW=0;
 const GT=[],GTS=1024,GC=new Map();
 /* b316: the wide map is far too big for one ground picture, so the ground is painted in 1024x1024 chunks (world pixels), only round
    the camera: the chunks on screen first, then one neighbour at a time while you walk, kept in a small cache. Dungeon and tower
@@ -14112,9 +14112,11 @@ function buildLayGround(l){LAYS[l].G=1}
 /* clarity: the ground often starts baking before the screen's real size is known (login, no bottom bar yet), so it was baked at 1.4 on a PC
    that shows it at 1.6 and at 1.2 on a phone that shows it at 1.38, and every frame stretched it a little. On the first frame and on every
    teleport (gJump, when the chunks on screen are painted anyway), and in the first seconds while the bottom bar settles, the bake scale is set to what the screen really shows */
-function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(1.4,k)):Math.max(1.4,Math.min(2,k));
-  if(gFit.k!==w){gFit.k=w;if(!gJump)return}/* wait until the size holds still for a frame */
+function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(2,k));
+  if(gFit.k!==w){gFit.k=w;gFit.c=0}if(!gJump&&++gFit.c<20)return;/* wait until the size holds still */
   if(Math.abs(w-GS)<.004)return;GS=w;gJump=1;if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear()}
+/* going full screen or turning the phone changes what the screen shows: look again for a few seconds (not on every resize: the keyboard is one too) */
+for(const e of['fullscreenchange','webkitfullscreenchange','orientationchange'])(e[0]=='o'?window:document).addEventListener(e,()=>{gFit.n=0;gFit.t=0});
 function groundInit(){if(GINIT)return;GINIT=1;
   /* b411 sharper: phones bake the ground at .8 (was .62) and keep a few fewer chunks, so the memory stays about the same.
      b446: phones show each world px ~1.8-2 screen px, so .8 was stretched 2.3x (the soft grass next to the sharp heroes): bake at MGS (1.2) and keep 8 chunks
@@ -14122,7 +14124,7 @@ function groundInit(){if(GINIT)return;GINIT=1;
   /* b427 PC sharpness: the camera shows each world pixel ZM x DPR screen pixels (2.56 on a 1920x1080 screen, 3.2 at 125% scaling or 1440p),
      but the ground was baked at 1.4, so it was stretched almost 2x and looked soft next to the crisp HUD. Bake it at the screen's
      own scale (capped at 2, the resolution the painted props and monsters are stored at) and keep fewer chunks, so the ground memory stays what it was. */
-  if(!MOBILE&&GS>1){try{calcZoom()}catch(e){}GS=Math.max(1.4,Math.min(2,ZM*Math.min(2,DPR||1)))}
+  if(!MOBILE&&GS>1){/* called from inside draw() W and H are already in world units, so calcZoom would give 1 there and leave it for the rest of the frame: draw() has just set the right ZM */if(!GDRAW)try{calcZoom()}catch(e){}GS=Math.max(1.4,Math.min(2,ZM*Math.min(2,DPR||1)))}
   const c0=DLAY;if(c0)swapTiles(c0);try{seaInit()}finally{if(c0)swapTiles(c0)}ground.width=ground.height=1}
 const gKey=(cx,cy)=>(DLAY*512+cx)*512+cy;
 function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.floor(x0/HW)-3,d1=Math.ceil(x1/HW)+3,s0=Math.floor(y0/HH)-5,s1=Math.ceil(y1/HH)+3;
@@ -14141,7 +14143,7 @@ function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas
 /* b528 B-059: 9 (was 8) on sharp phones. A screen near a chunk corner wants 3 x 3 chunks; with 8 places, walking back and forth there
    (the spider forest bridge) threw one out and painted it again on every crossing */
 const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
-const GLIM=()=>MOBILE?(GS>1?(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
+const GLIM=()=>MOBILE?(GS>1?GS>1.5?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/GS)*(1.4/GS))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
   const c=document.createElement('canvas');c.width=c.height=Math.ceil(GCH*GS)+2;const D={c,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,it:buildGroundG(D)}}
@@ -15605,7 +15607,7 @@ function mobHeadH(m){const M=window.MOBART&&window.MOBART_META&&MOBART_META[m.ty
 const npBarTop=(hy,bh)=>hy-NP_HG/ZM-bh;/* hy: y of the head top */
 const npNameY=(hy,bh,fz)=>(bh?npBarTop(hy,bh)-NP_NG/ZM:hy-NP_HG/ZM)-fz*.06;/* alphabetic baseline; Hangul sits a hair below it */
 const pHpTop=Y=>npBarTop(Y-heroHeadH(),6);
-function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
+function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;GDRAW=1;try{draw()}finally{GDRAW=0;W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;if(window.CLARITY){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}

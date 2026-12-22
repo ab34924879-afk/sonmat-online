@@ -3,9 +3,11 @@
    paint(g,E) : generator, called while a ground chunk is baked. Bed, depth, wet bank, stones and waterline all go into the chunk,
                 so standing water costs nothing per frame.
    flow(c,E)  : per frame. A few dozen small ripple pictures drift downstream, each with its own length, pace and offset.
+   night(c,E) : 밤 중간 밝기 시안 (?wnight=1, 기본 꺼짐). A small picture of the river's own middle tones, kept with each ground chunk, is added once
+                at night, so only those tones rise a few per cent; dark water, bright marks and the bank stay as they are.
    on(q)      : this tile belongs to the new water, so the old painter leaves it alone. */
 (function(){'use strict';
-const OFF=/[?&]water=0\b/.test(location.search),M=window.WATER_META,IM={},RS=2;let n=0,K=null,N=0,AN=null,WV=null;
+const OFF=/[?&]water=0\b/.test(location.search),M=window.WATER_META,IM={},RS=2;let n=0,MT=null,K=null,N=0,AN=null,WV=null;
 if(OFF||!M){window.WATERFX={ready:false,on:()=>false,init(){},*paint(){},flow(){},onReady(){}};return}
 const cbs=[];for(const k of['wbed','wdeep','wrock']){const g=new Image();g.decoding='async';g.onload=()=>{IM[k]=g;if(++n==3){W.ready=true;for(const f of cbs)f()}};g.src='art/field/'+k+'.webp?v=1'}
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -52,6 +54,7 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
    mg.putImageData(im,0,0);dg.putImageData(im2,0,0);yield 1;
    const cw=Math.ceil(bw*GS),ch=Math.ceil(bh*GS);if(!SC||SC.width!=cw||SC.height!=ch)SC=mk(cw,ch);const s=SC.getContext('2d'),iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true};
    s.setTransform(GS,0,0,GS,-bx*GS,-by*GS);s.globalCompositeOperation='copy';s.fillStyle=s.createPattern(IM.wdeep,'repeat');s.fillRect(bx,by,bw,bh);s.globalCompositeOperation='destination-in';iso(s);s.drawImage(m,0,0);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='source-over';
+   if(W.keep){/* where the middle tones may rise: clear of the bank */const e=mk(mw,mh),eg=e.getContext('2d'),i3=eg.createImageData(mw,mh);for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D;if(field(E,x,y)<.42)i3.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*sst(.45,1.1,depth(E,x,y))}eg.putImageData(i3,0,0);E.D.wm={c:e,o:PX(a0-1,b0-1),D,HW,HH}}
    g.drawImage(SC,bx,by,cw/GS,ch/GS);SC.width=SC.height=1;SC=null;yield 1;
    g.save();iso(g);g.drawImage(d2,0,0);g.restore()}
   /* 4 the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
@@ -68,6 +71,14 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
     g.globalAlpha=k>7?.8:1;stone(g,k,X,Y,s,fl);g.globalAlpha=1;
     if(k<8){g.strokeStyle='rgba(176,196,176,.4)';g.lineWidth=.8;g.beginPath();g.ellipse(X,Y+.4,rw*1.1,rw*.42,0,.35,1.5);g.stroke();g.beginPath();g.ellipse(X,Y+.4,rw*1.16,rw*.46,0,1.9,2.7);g.stroke()}}
   g.restore()}
+/* the middle tones of the painted surface as alpha: nothing for its darkest and lightest marks */
+function midTone(){const z=IM.wdeep.width,c=mk(z,z),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(IM.wdeep,0,0);const im=g.getImageData(0,0,z,z),P=im.data,h=new Uint32Array(256);const L=k=>(P[k]*.3+P[k+1]*.59+P[k+2]*.11)|0;for(let k=0;k<P.length;k+=4)h[L(k)]++;
+  const pc=f=>{let a=0;for(let v=0;v<256;v++)if((a+=h[v])>=z*z*f)return v},a=pc(.08),b=pc(.3),d=pc(.8),e=pc(.97);for(let k=0;k<P.length;k+=4){const v=L(k);P[k+3]=255*sst(a,b,v)*(1-sst(d,e,v))}g.putImageData(im,0,0);return c}
+/* called once when a ground chunk is finished: J.wm says where its river is */
+function mid(J,GS){const m=J.wm;if(!m)return null;if(!MT)MT=midTone();const w=J.c.width>>1,c=mk(w,w),g=c.getContext('2d'),s=GS*w/J.c.width;g.drawImage(J.c,0,0,w,w);g.globalCompositeOperation='destination-in';
+  g.setTransform(s,0,0,s,-J.bx*s,-J.by*s);g.fillStyle=g.createPattern(MT,'repeat');g.fillRect(J.bx,J.by,w/s,w/s);g.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);g.drawImage(m.c,0,0);m.c.width=m.c.height=0;J.wm=null;return c}
+/* L: [picture, screen x, y, size] per chunk on screen, k: how far into the night (0..1) */
+function night(c,L,k){if(!W.lift||k<.02||!L.length)return;const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.globalAlpha=.062*W.lift*k;for(const[p,x,y,z]of L)c.drawImage(p,x,y,z,z);c.globalAlpha=1;c.globalCompositeOperation=o}
 /* ripple pictures: eight loose groups of tapered, slightly bent strokes, no two alike, in two tints (pale crests, dark hollows).
    CW x CH picture px, drawn once at start */
 const CW=300,CH=72,NW=8;
@@ -88,5 +99,5 @@ function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Arra
     c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
     c.globalAlpha=a*(dk?.45:.25+.24*h);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
   c.restore()}
-const W=window.WATERFX={ready:false,init,on,paint,flow,field,onReady:f=>W.ready?f():cbs.push(f)};
+const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:/[?&]wnight=/.test(location.search),lift:/[?&]wnight=1\b/.test(location.search)?1:0,field,onReady:f=>W.ready?f():cbs.push(f)};
 })();

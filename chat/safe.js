@@ -27,7 +27,7 @@ function block(u,n){load();if(list.has(u))return;
   if(list.size>=MAX){toast('차단은 '+MAX+'명까지 할 수 있어요. 목록에서 먼저 해제해 주세요');return}
   list.set(u,{u:u,n:String(n||'모험가').slice(0,24),t:Date.now()});var ok=keep();
   document.querySelectorAll('#log [data-u],#dkLog [data-u]').forEach(function(d){if(d.dataset.u===u)d.remove()});
-  var r=here(u);if(r)r.say=null;
+  NET.hush(u);var r=here(u);
   toast(n+'님을 차단했어요'+(ok?'':'. 이 기기에 저장하지 못해 다시 접속하면 풀려요'));
   if(r&&NET.inParty(r))log('차단한 '+n+'님과는 아직 같은 파티예요. 파티를 나가려면 그 모험가를 눌러 주세요.','#c8c8c8');
   if(A.ui()=='safeOv')draw()}
@@ -47,8 +47,8 @@ function panel(){var o=$('safeOv');if(o)return o;o=document.createElement('div')
   o.querySelector('.x').onclick=function(){closeUI()};
   o.addEventListener('keydown',function(e){e.stopPropagation();if(e.key=='Escape'){e.preventDefault();closeUI()}});
   o.addEventListener('click',click);return o}
-function open(){rep=null;panel();showUI('safeOv');draw()}
-function report(u,n){rep={u:u,n:n||nameOf(u),why:-1,memo:'',at:Date.now(),z:A.zone(),lines:heard.filter(function(h){return h.u===u}).slice(-LINES)};panel();showUI('safeOv');draw()}
+function open(){rep=null;panel();showUI('safeOv');draw();$('safeOv').querySelector('.sfP').scrollTop=0}
+function report(u,n){rep={u:u,n:n||nameOf(u),why:-1,memo:'',at:Date.now(),z:A.zone(),lines:heard.filter(function(h){return h.u===u}).slice(-LINES)};panel();showUI('safeOv');draw();$('safeOv').querySelector('.sfP').scrollTop=0}
 function clock(t){return new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
 function draw(){var B=$('sfB'),T=$('safeOv').querySelector('h3');
   if(rep){T.textContent='신고하기';

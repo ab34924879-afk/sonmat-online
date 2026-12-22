@@ -10,6 +10,12 @@ from slice_sheet import foot
 
 S = 2.5                       # stored px per game px (b445: 1.25)
 UP = {'ship': 3, 'air': 4}    # raw px per b445 stored px
+SAT = .88
+# deck anchor fixes, game px (the airship seen from behind sat 5 px off its own centre line), and size fixes per view
+SHIFT = {('air', 'N'): (5, 0)}
+SCALE = {('air', 'NE'): .93}   # its balloon and gondola were drawn longer than in the other diagonal view
+# balloon centre from the deck anchor, stored px, read off the pictures
+BALLOON = {'S': [0, -258], 'SE': [17, -182], 'E': [8, -203], 'N': [0, -275], 'NE': [-9, -202]}
 PAD = 5                       # b445 px kept around the old cell (outlines may reach a little further)
 
 def key(im):
@@ -26,36 +32,43 @@ def fit(im, w, h):
     """Downscale with premultiplied alpha so no edge colour bleeds in."""
     return im.convert('RGBa').resize((w, h), Image.LANCZOS).convert('RGBA')
 
-def match(im, ref):
-    """Pull the average colour and saturation back to the b445 picture, so the vessel sits in the same palette."""
-    def stat(p):
-        a = np.asarray(p).astype(np.float32)
-        px = a[a[..., 3] > 200][:, :3]
-        l = px @ np.array([.3, .59, .11], np.float32)
-        return px, l, np.abs(px - l[:, None]).mean()
+def cream(a):
+    """The cloth of the sails / the balloon: light, weakly coloured, opaque."""
+    c = a[..., :3]
+    return (a[..., 3] > 220) & (c.min(-1) > 118) & (c.max(-1) - c.min(-1) < 90)
+
+def tone(im, sat, goal):
+    """One saturation for every view of a vessel, and its cloth brought to one colour, so nothing changes hue in a turn."""
     al = im.getchannel('A')
-    _, _, s1 = stat(im)
-    px0, _, s0 = stat(ref)
-    im = ImageEnhance.Color(im.convert('RGB')).enhance(min(1, s0 / s1))
+    im = ImageEnhance.Color(im.convert('RGB')).enhance(sat)
     im.putalpha(al)
-    px, _, _ = stat(im)
-    gain = np.clip(px0.mean(0) / px.mean(0), .85, 1.1)
     a = np.asarray(im).astype(np.float32)
+    gain = np.clip(goal / a[cream(a)][:, :3].mean(0), .85, 1.1)
     a[..., :3] = np.clip(a[..., :3] * gain, 0, 255)
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+def mark(im, kind, nm, ay):
+    """The point that must not jump when a turn swaps views, from the deck anchor: mast top (ship), balloon centre (airship)."""
+    if kind == 'air':
+        return BALLOON[nm]
+    return [0, round(float(np.nonzero((np.asarray(im)[..., 3] > 120).any(1))[0].min() - ay), 1)]
 
 def main(raw, art):
     old = json.loads(open(os.path.join(art, 'veh/meta.js')).read().split('=', 1)[1].strip().rstrip(';'))
     f, meta = S / old['S'], {'S': S}
     for kind, up in UP.items():
         x, pics, cells = 0, [], {}
-        was = Image.open(os.path.join(art, f'veh/{kind}.webp')).convert('RGBA')
+        was = np.asarray(Image.open(os.path.join(art, f'veh/{kind}.webp')).convert('RGBA')).astype(np.float32)
+        goal = was[cream(was)][:, :3].mean(0)
         for nm, (ox, _, w, h, ax, ay) in old[kind].items():
             r = key(Image.open(os.path.join(raw, f'{kind}_{nm}.png')))
             x0, y0 = (r.width - w * up) // 2 - PAD * up, (r.height - h * up) // 2 - PAD * up
             c = r.crop((x0, y0, x0 + (w + 2 * PAD) * up, y0 + (h + 2 * PAD) * up))
-            c = match(fit(c, round((w + 2 * PAD) * f), round((h + 2 * PAD) * f)), was.crop((ox, 0, ox + w, h)))
-            cells[nm] = [x, 0, c.width, c.height, round((ax + PAD) * f, 1), round((ay + PAD) * f, 1)]
+            z = SCALE.get((kind, nm), 1)
+            c = tone(fit(c, round((w + 2 * PAD) * f * z), round((h + 2 * PAD) * f * z)), SAT, goal)
+            dx, dy = SHIFT.get((kind, nm), (0, 0))
+            ax, ay = (ax + PAD) * f * z + dx * S, (ay + PAD) * f * z + dy * S
+            cells[nm] = [x, 0, c.width, c.height, round(ax, 1), round(ay, 1)] + mark(c, kind, nm, ay)
             pics.append((c, x))
             x += c.width + 2
         atlas = Image.new('RGBA', (x, max(p.height for p, _ in pics)))

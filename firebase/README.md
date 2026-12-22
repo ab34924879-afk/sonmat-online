@@ -82,3 +82,20 @@ CLI: `npx firebase deploy --only firestore:rules,database --project sonmat-onlin
 - 어긋난 값은 의심 기록에 `hp-roll`·`hp-bad`·`hp-keep`으로 남기만 하고, `revert` 모드에서도 되돌리지 않습니다.
 - 배포: 규칙과 함수(위 '서버 검사 배포'). 게임이 먼저 나가 있어도 되며, 배포하면 다음 저장부터 씨앗이 만들어집니다.
 - 시험: `firebase/growth.test.mjs` (에뮬레이터)
+
+## 결투장 심판 (`functions/duel.js`·`duelcall.js`, B-062)
+
+1대1 결투의 피해와 승패를 정하는 함수 `duel`(asia-southeast1)입니다. 게임은 "무슨 공격을 했다"만 보내고, 피해·사거리·재사용 대기·MP는 함수가 정합니다.
+
+- 저장 자리(Realtime Database): `duel/{서버}/now` 지금 판(로그인한 사람 읽기), `duel/{서버}/ask/{uid}` 받은 신청(본인만 읽기),
+  `duelp/{판}` 능력치 재료와 `duelx/{uid}` 끊김 횟수(아무도 못 읽음). 쓰기는 모두 함수만 합니다.
+- 능력치는 서버에 저장된 `saves/{uid}`로 계산합니다. 계산식은 `functions/duelstat.js`인데, **손으로 고치지 말고** 게임에서 뽑아 만듭니다.
+  `index.html`의 능력치·장비·직업 계산을 바꾸면 `node tools/build_duelstat.mjs`를 돌리고 함수를 다시 배포하세요. `npm test`가 다르면 알려 줍니다.
+- 게임에서는 주소에 `?duel=1`이 있을 때만 켜집니다(기본 꺼짐).
+- 시험: `cd functions && npm test`, 가상 서버 시험은
+  `npx firebase emulators:exec --only firestore,auth,functions,database --project sonmat-online "node firebase/duel.test.mjs"`(약 2분).
+
+배포 (운영자 승인 후에만). `checkSave`(HP 성장 검사 포함)는 스텟 수치가 확정될 때까지 배포하지 않기로 했으니, **결투 함수 이름을 꼭 붙여서** 그것만 올립니다:
+1. `cd functions && npm ci && cd ..`
+2. `npx firebase deploy --only functions:duel,database --project sonmat-online` (결투 함수와 결투장 읽기 규칙). `SAVE_CHECK_MODE`를 물으면 `flag`.
+3. 두 계정으로 `?duel=1` 시험을 마친 뒤 게임에서 기본으로 켭니다.

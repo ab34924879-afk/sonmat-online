@@ -13,6 +13,13 @@
       }
     },
 
+    "duel": {
+      "$srv": {
+        "now": { ".read": "auth != null" },
+        "ask": { "$uid": { ".read": "auth != null && auth.uid === $uid" } }
+      }
+    },
+
     "pres": {
       "$srv": {
         "$layer": {

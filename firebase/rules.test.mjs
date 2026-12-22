@@ -75,4 +75,14 @@ await t('online non-number refused',assertFails(set(ref(da,'online/yeomyeong/uid
 await t('online leave',assertSucceeds(remove(ref(da,'online/yeomyeong/uidA'))));
 await t('root closed',assertFails(set(ref(da,'anything'),1)));
 await t('root read closed',assertFails(get(ref(da,'/'))));
+// 결투장 (B-062): 판은 로그인한 사람이 읽기만, 신청은 받은 사람만 읽기, 쓰기는 서버만
+await env.withSecurityRulesDisabled(async c=>{await set(ref(c.database(),'duel/yeomyeong'),{now:{id:'d1',st:'fight'},ask:{uidA:{u:'uidB',t:1}}});await set(ref(c.database(),'duelp/d1'),{a:1});await set(ref(c.database(),'duelx/uidA'),{n:3})});
+await t('signed-in reads the duel',assertSucceeds(get(ref(db,'duel/yeomyeong/now'))));
+await t('signed-out cannot read the duel',assertFails(get(ref(dn,'duel/yeomyeong/now'))));
+await t('asked player reads the request',assertSucceeds(get(ref(da,'duel/yeomyeong/ask/uidA'))));
+await t('others cannot read the request',assertFails(get(ref(db,'duel/yeomyeong/ask/uidA'))));
+await t('nobody writes the duel',assertFails(set(ref(da,'duel/yeomyeong/now/st'),'done')));
+await t('nobody writes a request',assertFails(set(ref(db,'duel/yeomyeong/ask/uidA'),{u:'uidB',t:2})));
+await t('duel stats closed',assertFails(get(ref(da,'duelp/d1'))));
+await t('duel limits closed',assertFails(set(ref(da,'duelx/uidA'),null)));
 await env.cleanup();console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

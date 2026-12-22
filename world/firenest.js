@@ -221,9 +221,22 @@ function crackFit(L,p,h){const a=p[0],b=p[p.length-1];let x0=1e9,x1=-1e9,y0=1e9,
 const CB={};
 function crackPic(L,k,n,h){if(!n&&!h)return L[k];const id=k+':'+n+':'+h;let b=CB[id];if(b)return b;b=CB[id]=document.createElement('canvas');b.width=L[k].c.width;b.height=L[k].c.height;
   const g=b.getContext('2d');g.drawImage(L[k].c,0,0);if(n){g.globalAlpha=n/3*.75;g.drawImage(L[k+16].c,0,0)}if(h){g.globalAlpha=1;g.drawImage(L[k+8].c,0,0)}return CB[id]={c:b}}
-function cracks(ctx,o){const L=FCK();if(!L||!CR.size)return;const{camX,camY,W,H,NK=0,vx,vy}=o,three=L.length>8,nl=Math.round(Math.max(0,Math.min(1,NK))*3);/* fcrack3: + the orange thread within 11 tiles of the volcano, + the red middle once more as night falls (plain paint, no glow) */
+/* On a phone the 20 or so small pictures cost 2 ms a frame (S26 Ultra, b531), so the cracks are kept as one ready-made layer, a little bigger than the screen,
+   painted again only when the camera leaves it. Same strokes, same pixels. ?crklayer=0 = each crack every frame, as in b531 */
+window.CRKLAYER=!/[?&]crklayer=0\b/.test(location.search);
+let CY=null;
+function crackPaint(ctx,o,L,nl,three){const{camX,camY,W,H,vx,vy}=o,M=ctx.getTransform();
   for(const e of CR.values()){if(e.L!=L){e.L=L;e.F=crackFit(L,e.p,e.h);e.o=three&&Math.hypot(e.F.x-vx,(e.F.y-vy)*2)<440?1:0}const F=e.F,X=F.x-camX,Y=F.y-camY;if(X+F.bx>W||X+F.bx+F.bw<0||Y+F.by>H||Y+F.by+F.bh<0)continue;
-    ctx.save();ctx.transform(F.a,F.b,F.c,F.d,X,Y);const s=three?crackPic(L,F.k,nl,e.o):F.s;ctx.drawImage(s.c,-F.s.fx,-F.s.fy,F.s.w,F.s.h);ctx.restore()}}
+    ctx.setTransform(M);ctx.transform(F.a,F.b,F.c,F.d,X,Y);const s=F.s;ctx.drawImage((three?crackPic(L,F.k,nl,e.o):s).c,-s.fx,-s.fy,s.w,s.h)}
+  ctx.setTransform(M)}
+function cracks(ctx,o){const L=FCK();if(!L||!CR.size)return;const{camX,camY,W,H,NK=0}=o,three=L.length>8,nl=Math.round(Math.max(0,Math.min(1,NK))*3);/* fcrack3: + the orange thread within 11 tiles of the volcano, + the red middle once more as night falls (plain paint, no glow) */
+  if(!window.CRKLAYER){crackPaint(ctx,o,L,nl,three);return}
+  const S=ctx.getTransform().a,cx=Math.round(camX*S),cy=Math.round(camY*S),w=Math.ceil(W*S),h=Math.ceil(H*S),m=Math.round(96*S);let l=CY;/* whole screen pixels, so the layer is copied as it is */
+  if(!l||l.L!=L||l.nl!=nl||l.S!=S||l.n!=CR.size||l.w!=w||l.h!=h||Math.abs(cx-l.cx)>m||Math.abs(cy-l.cy)>m){
+    if(!l||l.w!=w||l.h!=h||l.m!=m){const c=document.createElement('canvas');c.width=w+2*m;c.height=h+2*m;l=CY={c,g:c.getContext('2d')}}
+    Object.assign(l,{L,nl,S,n:CR.size,w,h,m,cx,cy});const g=l.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,l.c.width,l.c.height);g.setTransform(S,0,0,S,0,0);
+    crackPaint(g,{...o,camX:(cx-m)/S,camY:(cy-m)/S,W:l.c.width/S,H:l.c.height/S},L,nl,three)}
+  const dx=l.cx-cx,dy=l.cy-cy,T=ctx.getTransform();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(l.c,m-dx,m-dy,w,h,0,0,w,h);ctx.setTransform(T)}
 function ground(g,E){const{N,HW,HH,OX,ISL,T,TY}=E,IC=E.islCls;if(!ISL||!IC)return;
   const i0=Math.max(0,(E.BI0|0)-2),i1=Math.min(N,(E.BI1==null?N:E.BI1)+2),j0=Math.max(0,(E.BJ0|0)-2),j1=Math.min(N,(E.BJ1==null?N:E.BJ1)+2);
   const P=(u,v)=>[(u-v)*HW+OX,(u+v)*HH];let any=false;

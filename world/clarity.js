@@ -38,7 +38,7 @@ desert:{ok:1,oldWater:1,pave:0,tex:1.2,art:{amt:.42,lim:12},grain:.025,
   contact:{rgb:'70,42,18',lines:[[13,.12],[7,.18],[3,.26]],root:{rgb:'70,44,22',x:2,y:1,rx:13,ry:5,a:.4}},
   cast:{rgb:'78,50,28',steps:[[46,.11],[36,.12],[24,.13]],slope:.24,crown:{rgb:'78,50,28',x:24,y:6,rx:46,ry:17,a:.28}}},
 /* white ground: cool blue shadows, a weak clarity pass (snow on a prop turns gritty first) */
-snow:{oldWater:1,pave:0,tex:1.1,art:{amt:.35,lim:11},grain:.02,trees:[1,35],
+snow:{ok:1,oldWater:1,pave:0,tex:1.1,art:{amt:.35,lim:11},grain:.02,trees:[1,35],
   contact:{rgb:'44,62,92',lines:[[13,.1],[7,.15],[3,.22]],root:{rgb:'44,62,92',x:2,y:1,rx:13,ry:5,a:.36}},
   cast:{rgb:'58,80,116',steps:[[46,.1],[36,.11],[24,.12]],slope:.24,crown:{rgb:'58,80,116',x:18,y:5,rx:34,ry:12,a:.26}}},
 /* black rock lit from below by lava: no direction from the sky light, only the contact line */

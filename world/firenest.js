@@ -170,12 +170,13 @@ function burnt(v){return spr('bt'+v,90,130,45,112,g=>{const r=rng(5101+v*53);sha
 
 /* ---------- painted set (B-050 11·14번, art/field/f*.webp). A soft contact shadow is baked under each picture once.
    Until the art is in (or with ?fireart=0) the drawn-by-code props above are used ---------- */
+/* clarity copy (world/clarity.js) where this region has a look */const CQ=c=>window.CLARITY&&CLARITY.now?CLARITY.img(c,CLARITY.now):c;
 const FA=c=>window.FIREART&&window.FIELDART&&FIELDART.n(c)?FIELDART.cells[c]:null;
 const PSH={fvolc:[.47,.17],fcol:[.46,.16],ftree:[.3,.1],fbone:[.46,.16],fnest:[.47,.2],fvent:[.46,.15],frock:[.46,.17]},PB={};
 function put(ctx,c,k,X,Y,flip){const L=FA(c);if(!L)return null;k%=L.length;const key=c+k;let b=PB[key];
   if(!b){const p=L[k],m=6,cv=document.createElement('canvas');cv.width=Math.ceil((p.w+2*m)*S2);cv.height=Math.ceil((p.h+2*m)*S2);const g=cv.getContext('2d');g.scale(S2,S2);
     shadow(g,m+p.fx+2,m+p.fy+1.5,p.w*PSH[c][0]+4,p.w*PSH[c][1]+3,.6);g.drawImage(p.c,m,m,p.w,p.h);b=PB[key]={c:cv,w:cv.width/S2,h:cv.height/S2,fx:p.fx+m,fy:p.fy+m,p}}
-  if(flip){ctx.save();ctx.translate(X,0);ctx.scale(-1,1);ctx.drawImage(b.c,-b.fx,Y-b.fy,b.w,b.h);ctx.restore()}else ctx.drawImage(b.c,X-b.fx,Y-b.fy,b.w,b.h);return b}
+  if(flip){ctx.save();ctx.translate(X,0);ctx.scale(-1,1);ctx.drawImage(CQ(b.c),-b.fx,Y-b.fy,b.w,b.h);ctx.restore()}else ctx.drawImage(CQ(b.c),X-b.fx,Y-b.fy,b.w,b.h);return b}
 function drawArt(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE){const h=H32(i,j,3),f=H32(i,j,5)<.5;
   if(o==44)return put(ctx,'fbone',(h*3)|0,X,Y,f);
   if(o==45){if(!put(ctx,'fnest',(h*3)|0,X,Y,f))return null;if(lights)lights.push([X,Y-10,46,'255,120,40',.17]);return 1}
@@ -191,18 +192,18 @@ let DPR_MOB=false;
 function draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE){
   if(window.FIREART&&drawArt(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE))return true;
   const h=H32(i,j,3);
-  if(o==44){const k=(h*3)|0,v=(H32(i,j,5)*2)|0,s=k==0?ribcage(v):k==1?skull(v):tailClaw(v);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);
+  if(o==44){const k=(h*3)|0,v=(H32(i,j,5)*2)|0,s=k==0?ribcage(v):k==1?skull(v):tailClaw(v);ctx.drawImage(CQ(s.c),X-s.ax,Y-s.ay,s.w,s.h);
     if(k==1&&lights){const f=.7+.3*Math.sin(time*1.7+i);lights.push([X+(v?-4:4),Y-17,34,'255,120,40',.22*f])}return true}
-  if(o==45){const v=(h*3)|0,s=clutch(v);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);
+  if(o==45){const v=(h*3)|0,s=clutch(v);ctx.drawImage(CQ(s.c),X-s.ax,Y-s.ay,s.w,s.h);
     if(LQ<2){const p=.5+.5*Math.sin(time*(1.3+h)+i*1.7),gs=clutchGlow(v);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(.1+.4*p);ctx.drawImage(gs.c,X-gs.ax,Y-gs.ay,gs.w,gs.h);ctx.restore()}
     if(lights)lights.push([X,Y-16,60,'255,120,40',.3+.12*Math.sin(time*1.5+i)]);return true}
-  if(o==46){const v=(h*2)|0,s=vent(v);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);
+  if(o==46){const v=(h*2)|0,s=vent(v);ctx.drawImage(CQ(s.c),X-s.ax,Y-s.ay,s.w,s.h);
     if(lights)lights.push([X,Y-4,48,'255,110,30',.28+.1*Math.sin(time*2.3+j)]);
     if(LQ<2){const sm=smoke(),n=MOBILE?2:3;ctx.save();for(let k=0;k<n;k++){const t=((time*.32+h*7+k/n)%1),y=Y-6-t*70,x=X+Math.sin(t*3+k*2+i)*6+t*10,w=14+t*34,al=Math.sin(t*Math.PI)*.75*a;ctx.globalAlpha=al;ctx.drawImage(sm,x-w/2,y-w/2,w,w)}
       if(!MOBILE){ctx.globalCompositeOperation='lighter';const gw=glow();for(let k=0;k<2;k++){const t=((time*.6+h*5+k*.5)%1);ctx.globalAlpha=(1-t)*.8*a;const sz=3+2*(1-t);ctx.drawImage(gw,X+Math.sin(t*9+k*3)*5-sz/2,Y-6-t*34-sz/2,sz,sz)}}ctx.restore()}return true}
-  if(o==47||o==3){const s=columns(((h*3)|0));ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);return true}
-  if(o==2){const s=boulder((h*4)|0);ctx.drawImage(s.c,X-s.ax,Y-s.ay+4,s.w,s.h);return true}
-  if(o==20){const s=burnt((h*3)|0);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);if(lights&&h<.5)lights.push([X,Y-60,26,'255,120,40',.14]);return true}
+  if(o==47||o==3){const s=columns(((h*3)|0));ctx.drawImage(CQ(s.c),X-s.ax,Y-s.ay,s.w,s.h);return true}
+  if(o==2){const s=boulder((h*4)|0);ctx.drawImage(CQ(s.c),X-s.ax,Y-s.ay+4,s.w,s.h);return true}
+  if(o==20){const s=burnt((h*3)|0);ctx.drawImage(CQ(s.c),X-s.ax,Y-s.ay,s.w,s.h);if(lights&&h<.5)lights.push([X,Y-60,26,'255,120,40',.14]);return true}
   return false}
 
 /* ---------- baked ground detail: glowing magma cracks, obsidian shards, ash drifts, bone chips ---------- */

@@ -179,6 +179,7 @@ const PEA=1.0,PEB=.5;/* b474 path-edge warp: broad wander, fine fray (tiles) */
 function* groundGen(g,E){
   const{T,N,HW,HH,OX,GTX,TY}=E;if(!GTX||!GTX.grass)return false;const T0=performance.now();let Tm=0,Tc=0;
   const DKW=FR.has('A')&&E.darkW||null,DES=FR.has('B')&&E.desert||null,CAMP=FR.has('G2')&&E.campW||null;
+  const SL=+E.slice||0;/* b512: when painting ahead, the long per-pixel loops also pause once they pass this many ms, so one step never stalls a frame */
   const MOB=!!E.MOBILE,i0b=E.BI0|0,i1b=E.BI1==null?N:E.BI1,j0b=E.BJ0|0,j1b=E.BJ1==null?N:E.BJ1;
   /* tile type -> natural class (-1 = keep the tile's own art: water, paving, ruins, caves, piers) */
   const map=new Int8Array(32).fill(-1);map[TY.GR]=0;map[TY.DIRT]=3;map[TY.SAND]=4;map[TY.DRY]=5;map[TY.ASH]=6;map[TY.LAVA]=6;map[TY.DARK]=7;
@@ -216,7 +217,7 @@ function* groundGen(g,E){
     const u0=ci0-PAD,v0=cj0-PAD,mw=(ci1-ci0+2*PAD)*R,mh=(cj1-cj0+2*PAD)*R,n=mw*mh;
     const A=[];const used=new Uint8Array(NC);const al=[];for(let k=0;k<NC;k++)al[k]=null;
     const keepW=new Float32Array(n);
-    for(let my=0;my<mh;my++){const v=v0+(my+.5)/R;for(let mx=0;mx<mw;mx++){const u=u0+(mx+.5)/R,p=my*mw+mx;
+    let tq=t1;for(let my=0;my<mh;my++){if(SL&&my&&performance.now()-tq>SL){Tm+=performance.now()-tq;yield 0;tq=performance.now()}const v=v0+(my+.5)/R;for(let mx=0;mx<mw;mx++){const u=u0+(mx+.5)/R,p=my*mw+mx;
       /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
       let wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
       let pf=0;if(pfB){const f=pf=pfAt(u,v);if(f>0){wu+=((vn(u*.8,v*.8,71)-.5)*PEA+(vn(u*2.3,v*2.3,73)-.5)*PEB)*f;wvv+=((vn(u*.8,v*.8,72)-.5)*PEA+(vn(u*2.3,v*2.3,74)-.5)*PEB)*f}}
@@ -238,7 +239,7 @@ function* groundGen(g,E){
       keepW[p]=wv[NC];let cum=0;
       for(let b=wvM&~(1<<NC);b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}
       for(let b=wvM;b;b&=b-1)wv[31-Math.clz32(b&-b)]=0;wvM=0}}
-    Tm+=performance.now()-t1;yield 0;const t2=performance.now();
+    Tm+=performance.now()-tq;yield 0;const t2=performance.now();
     /* draw each class through its mask, in the order used for the running alphas */
     const bx=(ci0-cj1)*HW+OX,by=(ci0+cj0)*HH,bw=(ci1-ci0+cj1-cj0)*HW,bh=(ci1-ci0+cj1-cj0)*HH;
     const dx0=Math.floor(M0.a*bx+M0.c*by+M0.e)-2,dy0=Math.floor(M0.b*bx+M0.d*by+M0.f)-2,dw=Math.ceil(bw*M0.a)+5,dh=Math.ceil(bh*M0.d)+5;
@@ -252,17 +253,17 @@ function* groundGen(g,E){
     const putMask=a=>{const d=im.data;for(let p=0,o=3;p<n;p++,o+=4){d[o-3]=d[o-2]=d[o-1]=255;d[o]=a[p]}mx2.putImageData(im,0,0)};
     const isoM=x=>{x.transform(HW/R,HH/R,-HW/R,HH/R,(u0-v0)*HW+OX,(u0+v0)*HH);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(mc,0,0)};
     let firstK=true;
-    for(let k=0;k<NC;k++){if(!used[k])continue;putMask(al[k]);
+    let tc=t2;for(let k=0;k<NC;k++){if(!used[k])continue;if(SL&&!firstK&&performance.now()-tc>SL){Tc+=performance.now()-tc;yield 0;tc=performance.now()}putMask(al[k]);
       sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.clearRect(0,0,dw,dh);
       sx.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e-dx0,M0.f-dy0);sx.fillStyle=pat(sx,k);sx.fillRect(bx-4,by-4,bw+8,bh+8);
       if(!firstK){sx.save();sx.globalCompositeOperation='destination-in';isoM(sx);sx.restore()}firstK=false;
       lx.save();lx.setTransform(1,0,0,1,0,0);lx.drawImage(scratch,0,0,dw,dh,0,0,dw,dh);lx.restore()}
     {const cov=new Uint8ClampedArray(n);for(let p=0;p<n;p++)cov[p]=(1-keepW[p])*255+.5;putMask(cov);lx.save();lx.globalCompositeOperation='destination-in';isoM(lx);lx.restore()}
-    g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-t2;yield 0;
+    g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-tc;yield 0;
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */
-  const S=stamps(),O=E.O,ORP=E.orcPlain||null;g.save();
-  for(let j=j0b;j<j1b;j++)for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8&&!(E.snowLitter&&(c==8||c==9||c==14)))continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
+  const S=stamps(),O=E.O,ORP=E.orcPlain||null;g.save();let tl=performance.now();
+  for(let j=j0b;j<j1b;j++){if(SL&&performance.now()-tl>SL){yield 0;tl=performance.now()}for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8&&!(E.snowLitter&&(c==8||c==9||c==14)))continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
     const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
     const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/2*sc,hh=s.height/2*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
     const f=c==0?fbm(i/8,j/8,31):0;
@@ -279,7 +280,7 @@ function* groundGen(g,E){
     else if(c==5){if(!(FRD&&ORP&&ORP(i,j))){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
       else{/* b493 D: how many clumps a tile gets follows a slow noise (bare patches and thicker ones), each its own size */const dn=fbm(i/6,j/6,91),nb=dn<.38?0:dn<.5?1:dn<.62?2:3;
         for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.8)at(S.dblade[(H32(i,j,70+b)*S.dblade.length|0)],3+b,.55+H32(i,j,80+b)*.75)}}}
-    if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}
+    if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}}
   g.restore();FIELDFX.last={mask:Tm|0,comp:Tc|0,total:(performance.now()-T0)|0};
   return true}
 

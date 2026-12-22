@@ -206,20 +206,24 @@ function draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE){
   return false}
 
 /* ---------- baked ground detail: glowing magma cracks, obsidian shards, ash drifts, bone chips ---------- */
-/* painted lava cracks (fcrack2; ?crack=1 shows the first version, fcrack): same places as the drawn lines. Each takes the middle, direction and length of its line, turned in the ground
+/* painted lava cracks (fcrack3; ?crack=1 and ?crack=2 show the earlier versions): same places as the drawn lines. Each takes the middle, direction and length of its line, turned in the ground
    plane (y doubled) so it lies flat in the 2:1 view; the shape nearest in direction wins, with a little chance so neighbours differ.
    The ground bake only notes where they are (CR); cracks() draws the ones on screen from the 2x art, because the phone's ground is baked at .8x */
-const CR=new Map(),FCK=()=>FA(window.FIRECRK||'fcrack2');
+const CR=new Map(),FCK=()=>FA(window.FIRECRK||'fcrack3');
 function crackFit(L,p,h){const a=p[0],b=p[p.length-1];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
   const dx=b[0]-a[0],dy=(b[1]-a[1])*2,len=Math.max(Math.hypot(dx,dy),Math.hypot(x1-x0,(y1-y0)*2)*.8),an=Math.atan2(dy,dx),half=t=>{t%=Math.PI;return t>Math.PI/2?t-Math.PI:t<-Math.PI/2?t+Math.PI:t};
-  let best=null,bc=1e9;for(let k=0;k<L.length;k++)for(const f of[1,-1]){const s=L[k],d=half(an-f*s.an),c=Math.abs(d)+Math.abs(Math.log(len/s.len))*.5+(h*(k*2+(f<0?1:0)+3)*7.31)%1*.9+(k==7&&Math.abs(d)>.45?1:0)/* the two-piece one only looks right near its own direction */;if(c<bc){bc=c;best=[s,f,d]}}
+  let best=null,bc=1e9;for(let k=0;k<8;k++)for(const f of[1,-1]){const s=L[k],d=half(an-f*s.an),c=Math.abs(d)+Math.abs(Math.log(len/s.len))*.5+(h*(k*2+(f<0?1:0)+3)*7.31)%1*.9+(k==7&&Math.abs(d)>.45?1:0)/* the two-piece one only looks right near its own direction */;if(c<bc){bc=c;best=[s,f,d]}}
   const[s,f,d]=best,z=Math.max(.55,Math.min(1.08,len/s.len)),t=Math.max(z,.68)*(1.2-.35*Math.abs(Math.sin(d+f*s.an)));/* a line running up the screen shows its full width, so it is kept slimmer */
   /* flat = view(1,.5) * turn to the line * (z along, t across) * the art's own direction undone * flip * un-view(1,2) */
   const m=new DOMMatrix([1,0,0,.5,0,0]).rotateSelf((d+f*s.an)*180/Math.PI).scaleSelf(z,t).rotateSelf(-f*s.an*180/Math.PI).scaleSelf(f,2);
-  return{s,x:(x0+x1)/2,y:(y0+y1)/2,r:Math.hypot(s.w,s.h)*.6,a:m.a,b:m.b,c:m.c,d:m.d}}
-function cracks(ctx,o){const L=FCK();if(!L||!CR.size)return;const{camX,camY,W,H}=o;
-  for(const e of CR.values()){if(e.L!=L){e.L=L;e.F=crackFit(L,e.p,e.h)}const F=e.F,X=F.x-camX,Y=F.y-camY;if(X<-F.r||X>W+F.r||Y<-F.r||Y>H+F.r)continue;
-    ctx.save();ctx.transform(F.a,F.b,F.c,F.d,X,Y);ctx.drawImage(F.s.c,-F.s.fx,-F.s.fy,F.s.w,F.s.h);ctx.restore()}}
+  return{s,k:L.indexOf(s),x:(x0+x1)/2,y:(y0+y1)/2,bx:Math.min(0,m.a*s.w)+Math.min(0,m.c*s.h)-m.a*s.fx-m.c*s.fy,by:Math.min(0,m.b*s.w)+Math.min(0,m.d*s.h)-m.b*s.fx-m.d*s.fy,bw:Math.abs(m.a*s.w)+Math.abs(m.c*s.h),bh:Math.abs(m.b*s.w)+Math.abs(m.d*s.h)/* its box on screen */,a:m.a,b:m.b,c:m.c,d:m.d}}
+/* crack k with its overlays already painted in (n: night level 0..3, h: orange thread), kept as one picture so each crack stays one draw */
+const CB={};
+function crackPic(L,k,n,h){if(!n&&!h)return L[k];const id=k+':'+n+':'+h;let b=CB[id];if(b)return b;b=CB[id]=document.createElement('canvas');b.width=L[k].c.width;b.height=L[k].c.height;
+  const g=b.getContext('2d');g.drawImage(L[k].c,0,0);if(n){g.globalAlpha=n/3*.75;g.drawImage(L[k+16].c,0,0)}if(h){g.globalAlpha=1;g.drawImage(L[k+8].c,0,0)}return CB[id]={c:b}}
+function cracks(ctx,o){const L=FCK();if(!L||!CR.size)return;const{camX,camY,W,H,NK=0,vx,vy}=o,three=L.length>8,nl=Math.round(Math.max(0,Math.min(1,NK))*3);/* fcrack3: + the orange thread within 11 tiles of the volcano, + the red middle once more as night falls (plain paint, no glow) */
+  for(const e of CR.values()){if(e.L!=L){e.L=L;e.F=crackFit(L,e.p,e.h);e.o=three&&Math.hypot(e.F.x-vx,(e.F.y-vy)*2)<440?1:0}const F=e.F,X=F.x-camX,Y=F.y-camY;if(X+F.bx>W||X+F.bx+F.bw<0||Y+F.by>H||Y+F.by+F.bh<0)continue;
+    ctx.save();ctx.transform(F.a,F.b,F.c,F.d,X,Y);const s=three?crackPic(L,F.k,nl,e.o):F.s;ctx.drawImage(s.c,-F.s.fx,-F.s.fy,F.s.w,F.s.h);ctx.restore()}}
 function ground(g,E){const{N,HW,HH,OX,ISL,T,TY}=E,IC=E.islCls;if(!ISL||!IC)return;
   const i0=Math.max(0,(E.BI0|0)-2),i1=Math.min(N,(E.BI1==null?N:E.BI1)+2),j0=Math.max(0,(E.BJ0|0)-2),j1=Math.min(N,(E.BJ1==null?N:E.BJ1)+2);
   const P=(u,v)=>[(u-v)*HW+OX,(u+v)*HH];let any=false;

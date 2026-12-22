@@ -195,9 +195,12 @@ def build_crack(raw, out, meta):
 # side branches taken off for the second version, as boxes on the raw sheet (sheet px)
 CRACK_CUT = [(553, 172, 640, 216), (1352, 268, 1445, 326), (448, 338, 476, 384), (480, 425, 560, 455), (357, 735, 376, 785)]
 
-def build_crack2(raw, out, meta):
+def build_crack2(raw, out, meta, name='fcrack2'):
     """Second version of the floor cracks (fcrack2), made from the same sheet: about 35% slimmer, fewer branches, no grey stone rim,
-    dark brown edges that fade into the ash, dull red-brown lava with a broken thin orange thread. fcrack stays as it was."""
+    dark brown edges that fade into the ash, dull red-brown lava with a broken thin orange thread. fcrack stays as it was.
+    fcrack3 (final) keeps that outline to the pixel; the red-brown is a touch lighter, its middle clearer, and the orange is not painted in.
+    It holds three sets of eight: the crack, the orange thread (drawn near the volcano only) and the red middle (drawn at night only)."""
+    final, sets = name == 'fcrack3', [[], [], []]
     import math
     import numpy as np
     from scipy import ndimage as nd
@@ -229,7 +232,8 @@ def build_crack2(raw, out, meta):
         rgb *= (1 - .5 * np.clip((u - .5) / .15, 0, 1))[..., None]      # the inside of the gap stays dark
         red = np.clip((u - .68) / .16, 0, 1) * np.clip((slow - .22) * 5, 0, 1) * np.clip(wide * 1.6, 0, 1)
         hot = np.clip((u - .9) / .1, 0, 1) * np.clip((slow - .56) * 7, 0, 1) * np.clip(wide * 1.5, 0, 1)
-        for m, c in ((red * .92, (130, 34, 14)), (hot * .9, (236, 106, 34))):
+        core = np.clip((u - .82) / .12, 0, 1) * np.clip((slow - .16) * 5, 0, 1) * np.clip(wide * 1.8, 0, 1)
+        for m, c in ((red * .92, (150, 41, 17)), (core * .7, (172, 45, 19))) if final else ((red * .92, (130, 34, 14)), (hot * .9, (236, 106, 34))):
             rgb = rgb * (1 - m[..., None]) + np.array(c) * m[..., None]
         o = Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
         o = o.resize((round(o.width * sc), round(o.height * sc)), Image.LANCZOS)
@@ -242,11 +246,20 @@ def build_crack2(raw, out, meta):
         cells.append((r, [x, 0, r.width, r.height, round((xs[l] + xs[e]) / 2, 1), round((ys[l] + ys[e]) / 2, 1),
                           round(math.atan2(dy, dx), 3), round(math.hypot(dx, dy), 1)]))
         x += r.width + 2
+        if final:
+            for n, m, c in ((1, hot * .9, (236, 106, 34)), (2, core * alpha, (206, 56, 26))):
+                t = Image.new('RGBA', D.shape[::-1], c + (0,))
+                t.putalpha(Image.fromarray((m * 255).clip(0, 255).astype(np.uint8)))
+                sets[n].append((t.resize(o.size, Image.LANCZOS), cells[-1][1]))
+    for n in (1, 2):
+        for t, m in sets[n]:
+            cells.append((t, [x] + m[1:]))
+            x += t.width + 2
     atlas = Image.new('RGBA', (x, max(r.height for r, _ in cells)))
     for r, m in cells:
         atlas.paste(r, (m[0], 0))
-    atlas.save(os.path.join(out, 'fcrack2.webp'), 'WEBP', quality=88, method=6)
-    meta['fcrack2'] = [m for _, m in cells]
+    atlas.save(os.path.join(out, name + '.webp'), 'WEBP', quality=88, method=6, exact=final)
+    meta[name] = [m for _, m in cells]
 
 def polish(name, img):
     """b490 review fixes (ChatGPT 93.5): orc gate posts get a faint dark rim and a little more crack/rope contrast so they don't sink
@@ -325,6 +338,8 @@ def main(raw, out, metap, only=None):
         build_crack(raw, out, meta)
     if not only or 'fcrack2' in only:
         build_crack2(raw, out, meta)
+    if not only or 'fcrack3' in only:
+        build_crack2(raw, out, meta, 'fcrack3')
     json.dump(meta, open(metap, 'w'), separators=(',', ':'))
     open(os.path.join(out, 'meta.js'), 'w').write('window.FIELDART_META=' + json.dumps(meta, separators=(',', ':')) + ';\n')
 

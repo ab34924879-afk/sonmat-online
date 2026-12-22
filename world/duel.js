@@ -50,7 +50,7 @@ function change(k){if(k=='ask'){onAsk();return}D=S.now;const u=me();if(!D||!D.a|
   if(D.ev&&D.id+D.ev.s!==lastEv){const first=!lastEv;lastEv=D.id+D.ev.s;if(!first||on)show(D.ev)}
   if(D.st=='done'&&D.res&&doneId!==D.id){const mine=on&&D.id===id;if(mine||id===D.id||(box&&!box.hidden&&boxId===D.id)){doneId=D.id;result(D,mine);if(mine)finish(D)}else doneId=D.id}}
 function begin(s){const P=E.P;on=true;id=D.id;side=s;keep={hp:P.hp,mp:P.mp,buffs:P.buffs};P.buffs=[];P.dot=null;const q=D[s],o=D[s=='a'?'b':'a'];P.hp=q.hp;P.mp=E.maxMp();
-  if(pop)pop.hidden=true;E.stop();E.closeUI();
+  if(pop)pop.hidden=true;E.stop();E.closeUI();{const e=document.getElementById('toast');if(e)e.classList.remove('on')}/* '준비하는 중' 안내가 결투 글씨와 겹치지 않게 */
   if(now()<D.t0){P.x=RING.x+SPOT[s][0];P.y=RING.y+SPOT[s][1]}
   foe={duel:1,uid:o.u,x:RING.x,y:RING.y,hx:RING.x,hy:RING.y,dead:false,hp:o.hp,type:'duel',st:'idle',fl:0,hs:0,ph:0,lay:0,aggro:true,face:1,t:{name:o.n,lv:o.l,hp:o.mx,def:0,atk:1,xp:0,gold:[0,0],h:44,spd:0}};
   E.log(`${o.n}님과의 결투! 결투장 밖으로 나가면 져요.`,'#ffd98a');E.snd('open');chkT=0}
@@ -86,11 +86,11 @@ function tick(dt){if(!E||!E.cloud.S||E.net.down)return;const P=E.P,t=Date.now();
 
 /* ---------- 화면 ---------- */
 let box=null,boxId='',cen=null,cenT=0,cnt='';
-const css=`#duelHud{position:fixed;z-index:12;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;gap:0 10px;align-items:center;width:min(430px,46vw);padding:6px 10px 7px;border:1px solid #c9a25a;border-radius:9px;background:#120f0bf2;color:#f4ead2;font:13px 'Gowun Dodum',sans-serif;pointer-events:none}
-#duelHud[hidden],#duelBig[hidden]{display:none}#duelHud b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#duelHud b:nth-of-type(2){text-align:right}#duelHud em{font:700 17px 'Gowun Dodum',sans-serif;color:#ffd98a;min-width:42px;text-align:center}
-#duelHud small{grid-column:2;text-align:center;font-size:11px;color:#c9b98f}
-#duelBig{position:fixed;z-index:13;left:0;right:0;top:62px;line-height:1.1;text-align:center;pointer-events:none;color:#ffe2a0;font:700 46px 'Gowun Batang',serif;-webkit-text-stroke:5px #1a1008;paint-order:stroke fill}#duelBig small{display:block;font:700 16px 'Gowun Dodum',sans-serif;-webkit-text-stroke:4px #1a1008;paint-order:stroke fill;color:#f4ead2;margin-top:4px}#duelBig.lose{color:#c3cad4}#duelBig.warn{color:#ff9a7a;font-size:26px}
-@media (max-height:480px){#duelHud{font-size:12px;padding:4px 8px 5px;width:min(330px,38vw)}#duelBig{font-size:30px;top:calc(53px + env(safe-area-inset-top))}#duelBig small{font-size:14px;margin-top:0}}`;
+const css=`#duelHud{position:fixed;z-index:12;left:50%;top:env(safe-area-inset-top);transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;gap:0 12px;align-items:baseline;width:min(360px,44vw);padding:3px 0 0;color:#fff3d6;font:13px/1.15 'Gowun Dodum',sans-serif;pointer-events:none}
+#duelHud[hidden],#duelBig[hidden]{display:none}#duelHud b,#duelHud em,#duelHud small{-webkit-text-stroke:3px #140d06;paint-order:stroke fill;font-style:normal;white-space:nowrap}#duelHud b{font-weight:700;overflow:hidden;text-overflow:ellipsis;padding:0 2px;text-align:right}#duelHud b:nth-of-type(2){text-align:left}#duelHud em{font-weight:700;font-size:15px;color:#ffd98a;min-width:34px;text-align:center}
+#duelHud small{grid-column:2;text-align:center;font-size:11px;color:#ffe9bd}
+#duelBig{position:fixed;z-index:13;left:0;right:0;top:44px;line-height:1.1;text-align:center;pointer-events:none;color:#ffe2a0;font:700 34px/1.1 'Gowun Batang',serif;-webkit-text-stroke:4px #1a1008;paint-order:stroke fill}#duelBig small{display:block;font:700 14px/1.2 'Gowun Dodum',sans-serif;-webkit-text-stroke:3px #1a1008;paint-order:stroke fill;color:#f4ead2}#duelBig.lose{color:#c3cad4}#duelBig.warn{color:#ff9a7a;font-size:22px}
+@media (max-height:480px){#duelHud{font-size:11px;width:min(280px,34vw)}#duelHud em{font-size:13px}#duelHud small{font-size:10px}#duelBig{font-size:24px;top:calc(32px + env(safe-area-inset-top))}#duelBig small{font-size:12px}#duelBig.warn{font-size:17px}}`;
 function dom(){if(box)return;const s=document.createElement('style');s.textContent=css;document.head.append(s);box=document.createElement('div');box.id='duelHud';box.hidden=true;box.innerHTML='<b></b><em></em><b></b><small></small>';cen=document.createElement('div');cen.id='duelBig';cen.hidden=true;document.body.append(box,cen)}
 function big(t,sub,cls,ms){dom();cen.className=cls||'';cen.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;cen.append(s)}cen.hidden=false;clearTimeout(cenT);cenT=setTimeout(()=>{cen.hidden=true;cnt=''},ms)}
 /* 이름, 남은 시간, '결투' 글씨만. 서로의 HP는 보여 주지 않는다 (운영자 요청) */

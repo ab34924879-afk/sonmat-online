@@ -8647,7 +8647,7 @@ if(NEWDAWN){DWR=NEWTOWN.apply({T,O,N,id,iso,hash,STONE,DIRT,GR,WATER,SAND,OLDC,D
 window.FROSTDUN={entrance:()=>DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:null};
 
 /* ---------- player ---------- */
-const P={nm:'',cls:'squire',shotT:0,tp:2,ret:2,gender:'m',vx:0,vy:0,lean:0,mpot:2,combo:0,cs:0,lastAtk:-9,x:C+1.5,y:C+3.5,fx:1,fy:.5,lv:1,xp:0,gold:0,pot0:30,pot:0,pot2:0,pot3:0,hp:20,mp:10,atkCd:0,skCd:0,swingT:0,spinT:0,walk:0,moving:false,last:99,dead:false,mv:null,pend:null};
+const P={nm:'',cls:'squire',hpF:1,hpP:[],shotT:0,tp:2,ret:2,gender:'m',vx:0,vy:0,lean:0,mpot:2,combo:0,cs:0,lastAtk:-9,x:C+1.5,y:C+3.5,fx:1,fy:.5,lv:1,xp:0,gold:0,pot0:30,pot:0,pot2:0,pot3:0,hp:20,mp:10,atkCd:0,skCd:0,swingT:0,spinT:0,walk:0,moving:false,last:99,dead:false,mv:null,pend:null};
 /* HP/MP per level from our level-up roll table: knight 17~18 + CON bonus, elf 10~11, wizard 7~8;
    MP from WIS: knight about 1, elf about 4.5, wizard about 8 a level */
 const CLS={squire:{t:'견습 모험가',hp:0,mp:0,gh:12,gm:2,def:0,crit:.12,sk:'일격필살'},knight:{t:'여명기사',hp:0,mp:0,gh:12,gm:1,def:0,crit:.12,sk:'일격필살'},
@@ -8675,12 +8675,29 @@ const CLS_LV=10,pivLv=()=>P.cls=='squire'?CLS_LV:(P.clsLv||5),preLv=()=>Math.min
 /* b367 base AC starts at 0 and grows 1 every 10 levels for every class. Gear AC adds on top. */
 const AC_STEP={knight:10,elf:10,mage:10,squire:10},acStep=()=>AC_STEP[P.cls]||10,acTxt=v=>v>0?'AC -'+v:'AC 0';
 /* b373 HP per level is rolled inside the class range of the CON-focused classic builds (CON 18): knight 9~15, elf 8~13, mage 6~9,
-   apprentice levels before the class pick 9~15. Each level's roll is kept in P.hpA (index 0 = level 2), so it never re-rolls;
+   apprentice levels before the class pick 9~15. Each level's roll is kept in P.hpA (index 0 = level 2), so it never re-rolls (ranges: GROWTH);
    a character without rolls (older saves) gets every level rolled once. The operator's own character keeps the old fixed growth. */
-const HPR={squire:[9,15],knight:[9,15],elf:[8,13],mage:[6,9]},OLD_GH={squire:14,knight:19,elf:11,mage:7.5};
+/*GROWTH-BEGIN*/
+const GROWTH=(()=>{
+  const TABLES=[{squire:[9,15],knight:[9,15],elf:[8,13],mage:[6,9]}],PICK_LV=10;
+  /* levels up to the class change grow as an apprentice; heroes who changed class at 5 (older builds) keep 5 */
+  const range=(L,cls,clsLv,T)=>{const t=T||TABLES[TABLES.length-1],piv=cls=='squire'?PICK_LV:(clsLv||5);return t[L<=piv?'squire':cls]||t.squire};
+  const frac=(seed,slot,L)=>{let h=2166136261;for(const c of `${seed}|${slot}|${L}`){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)/4294967296};
+  const at=(r,f)=>r[0]+Math.floor(f*(r[1]-r[0]+1));
+  return{TABLES,PICK_LV,range,at,roll:(seed,slot,L,cls,clsLv,T)=>at(range(L,cls,clsLv,T),frac(seed,slot,L)),avg:(L,cls,clsLv,T)=>{const r=range(L,cls,clsLv,T);return Math.floor((r[0]+r[1])/2)}}})();
+/*GROWTH-END*/
+/* where a new level's HP comes from: the account's growth seed (made once by the server, functions/index.js, kept on this device after
+   the first login), so a reload, an older save or a remade character gives the same number again. 'none' = the server has no seed for
+   this account yet: a free roll, as before. Not known (never reached the server): the middle value for now, listed in P.hpP and settled later.
+   P.hpF = levels that were already grown when this rule came in; they are never touched */
+function hpSeed(){if(!ACCT||SLOT==null||!CLOUD.on)return'none';try{return localStorage.getItem('af-grow:'+ACCT)||''}catch(e){return''}}
+function hpRoll(L){const s=hpSeed(),cl=P.clsLv;if(s&&s!='none')return GROWTH.roll(s,SLOT,L,P.cls,cl);
+  if(s=='none')return GROWTH.at(GROWTH.range(L,P.cls,cl),Math.random());if(!P.hpP.includes(L))P.hpP.push(L);return GROWTH.avg(L,P.cls,cl)}
+function hpSettle(){if(!P.hpP.length||!hpSeed())return;const q=P.hpP;P.hpP=[];for(const L of q)if(L-2<P.hpA.length)P.hpA[L-2]=hpRoll(L);P.hp=Math.min(P.hp,maxHp());if(started)save()}
+const OLD_GH={squire:14,knight:19,elf:11,mage:7.5};
 const opChar=()=>{try{return isGM()&&P.nm=='대충이'}catch(e){return false}};
 function hpSync(){if(!Array.isArray(P.hpA))P.hpA=[];const n=Math.max(0,P.lv-1);while(P.hpA.length>n)P.hpA.pop();
-  while(P.hpA.length<n){const L=P.hpA.length+2,r=HPR[L<=pivLv()?'squire':P.cls]||HPR.squire;P.hpA.push(r[0]+Math.floor(Math.random()*(r[1]-r[0]+1)))}
+  while(P.hpA.length<n)P.hpA.push(hpRoll(P.hpA.length+2))
   let t=0;for(const v of P.hpA)t+=v;return t}
 const baseHp=()=>opChar()?20+14*preLv()+(OLD_GH[P.cls]||14)*postLv():20+hpSync();
 const maxHp=()=>Math.floor(baseHp())+CL().hp+gearSum('hp'),maxMp=()=>Math.floor(10+2*preLv()+CL().gm*postLv())+CL().mp+gearSum('mp'),defP=()=>Math.floor(P.lv/acStep())+CL().def+gearSum('def')+(P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0)?3:0);
@@ -8752,6 +8769,12 @@ const CLOUD=(()=>{
   /* -> {raw,ut} or null when this account has nothing on the server yet */
   const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store'});if(r.status==404)return null;if(!r.ok)throw await fail(r);
     const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime}};
+  /* the account's growth seed: read once, then kept on this device. Resolves true when it became known just now */
+  let growT=0;const grow=async()=>{if(!on||!S)return false;const k='af-grow:'+S.id,had=LS.getItem(k);if(had&&had!='none')return false;growT=Date.now();
+    try{const r=await fetch(doc().replace('/saves/','/growth/'),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});
+      let v='none';if(r.ok){const j=await r.json();v=j.fields&&j.fields.seed&&j.fields.seed.stringValue||'none'}else if(r.status!=404&&r.status!=403)return false;LS.setItem(k,v);return v!=had}catch(e){return false}};
+  /* no seed yet: look again shortly after a save reached the server (that save makes the server create it), then every 10 minutes */
+  let growN=0;const growSoon=()=>{if(!on||!S||growN>1&&Date.now()-growT<600000)return;const h=LS.getItem('af-grow:'+S.id);if(h&&h!='none')return;growN++;growT=Date.now();setTimeout(()=>grow().then(ok=>ok&&hooks.grown&&hooks.grown()),6000)};
   let busy=false,timer=0,due=0,halted=false,last=0;const hooks={conflict:null,saved:null,expired:null};
   /* what counts as progress: everything but buff timers and facing. b375: position counts too (rounded to the whole tile), so after a crash or a killed app
      the server still has where you were; a game left standing still on another screen sends nothing */
@@ -8769,7 +8792,7 @@ const CLOUD=(()=>{
       const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}});
       const r=await fetch(doc()+'?'+q,{method:'PATCH',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body,keepalive:!!ka&&body.length<60000});
       if(!r.ok){const e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}throw e}
-      const j=await r.json();setBase(id,j.updateTime);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);return true}
+      const j=await r.json();setBase(id,j.updateTime);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
@@ -8790,7 +8813,7 @@ const CLOUD=(()=>{
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
@@ -8888,7 +8911,7 @@ async function gmFind(){const q=$('gmId').value.trim(),id=q.toLowerCase();if(!q)
   catch(e){gmMsg(gmPerm(e),1)}}
 /* b387 server check: the save checker (functions/) leaves a note in 'flags' when a save jumps in level or gold faster than play allows.
    GM reads them here; a save the checker rolled back can be put back after a look (open it, then save) */
-const GM_WHY={'lv-fast':'레벨이 너무 빨리 오름','gold-fast':'금화가 너무 빨리 늘어남','lv-cap':'최고 레벨 초과','gold-cap':'금화가 너무 많음','gold-bad':'금화 값 이상','lv-bad':'레벨 값 이상','enh-cap':'강화 수치 이상','count-cap':'물약·주문서 개수 이상','new-high':'높은 레벨 캐릭터가 새로 생김 (저장 코드일 수 있음)',broken:'저장 형식이 깨짐'};
+const GM_WHY={'lv-fast':'레벨이 너무 빨리 오름','gold-fast':'금화가 너무 빨리 늘어남','lv-cap':'최고 레벨 초과','gold-cap':'금화가 너무 많음','gold-bad':'금화 값 이상','lv-bad':'레벨 값 이상','enh-cap':'강화 수치 이상','count-cap':'물약·주문서 개수 이상','new-high':'높은 레벨 캐릭터가 새로 생김 (저장 코드일 수 있음)',broken:'저장 형식이 깨짐','hp-bad':'레벨당 HP 값이 범위를 벗어남','hp-roll':'HP 성장이 서버가 정한 값과 다름','hp-keep':'HP 성장 기준 레벨을 고침'};
 function gmVal(v){if(!v||typeof v!='object')return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return+v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;
   if(v.arrayValue)return(v.arrayValue.values||[]).map(gmVal);if(v.mapValue){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=gmVal(f[k]);return o}return null}
 async function gmFlags(){gmMsg('의심 기록 불러오는 중...');$('gmBody').innerHTML='';GM.doc=null;GM.box=null;
@@ -9089,7 +9112,7 @@ function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.
   ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,8/z);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(X-tip,bot-.3/z);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot-.3/z);ctx.fill();ctx.beginPath();ctx.moveTo(X-tip,bot);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot);ctx.stroke();
   ctx.fillStyle='#120a02';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=s.xp;P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store))P.store=s.store.filter(x=>typeof x=='string');if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(Array.isArray(s.tsk))P.tsk=[s.tsk[0]??null,s.tsk[1]??null,s.tsk[2]??null,s.tsk[3]??null];if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=s.xp;P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.hpF=s.hpF>=1?s.hpF|0:s.lv;P.hpP=Array.isArray(s.hpP)?s.hpP.filter(L=>L>1&&L<=s.lv&&L%1==0):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store))P.store=s.store.filter(x=>typeof x=='string');if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(Array.isArray(s.tsk))P.tsk=[s.tsk[0]??null,s.tsk[1]??null,s.tsk[2]??null,s.tsk[3]??null];if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 try{const s=SLOT==null?null:readBox().slots[SLOT];P.lost=s&&Array.isArray(s.lost)?s.lost.slice(0,30):[]}catch(e){P.lost=[]}
@@ -9158,7 +9181,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1);
 function addBuff(kind,mul,sec){P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round(P.hp)),mp:Math.max(0,Math.round(P.mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:P.buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round(P.hp)),mp:Math.max(0,Math.round(P.mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:P.store||[],lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:P.buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3)}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -10229,7 +10252,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
     finally{btns(false)}};
   /* logged in on the server: mirror the password locally (for offline play), line up the save, then enter */
   const cloudEnter=async(id,pw,isNew)=>{await keepAcct(id,pw);if(isNew)try{claimLegacy(id)}catch(e){}msg('저장 기록 맞추는 중...',true);
-    const how=await CLOUD.sync(id);sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');msg(how=='down'?'서버에 있는 캐릭터를 불러왔어요':how=='up'?'이 기기의 캐릭터를 서버에 올렸어요':isNew?'가입 완료! 접속합니다':'접속합니다',true);setTimeout(()=>enter(id),how=='new'?0:500)};
+    const how=await CLOUD.sync(id);await CLOUD.grow();sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');msg(how=='down'?'서버에 있는 캐릭터를 불러왔어요':how=='up'?'이 기기의 캐릭터를 서버에 올렸어요':isNew?'가입 완료! 접속합니다':'접속합니다',true);setTimeout(()=>enter(id),how=='new'?0:500)};
   $('loginF').onsubmit=async e=>{e.preventDefault();if(mode=='rec'){recover();return}if(mode=='show'){$('rcShowGo').click();return}if(mode=='agree'){$('agGo').click();return}const id=$('lgId').value.trim().toLowerCase(),pw=$('lgPw').value;if(!id||!pw){msg('아이디와 비밀번호를 입력하세요');return}
     const a=ACCTS[id],okLocal=!!a&&await H(pw,a.salt)===a.h;
     if(!CLOUD.on){if(!a){msg('없는 아이디예요. 처음이라면 회원가입을 눌러 주세요');return}if(!okLocal){msg('비밀번호가 맞지 않아요');$('lgPw').value='';return}enter(id);return}
@@ -10262,6 +10285,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
 if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeout(()=>hardReload(),1200)};
   CLOUD.hooks.conflict=()=>{CLOUD.grab().then(ok=>ok&&swap('다른 기기에서 더 진행한 기록이 있어 그 기록을 불러옵니다'))};
   CLOUD.hooks.saved=t=>{if(!$('escOv').hidden)$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · ☁ 서버 저장 ${new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
+  CLOUD.hooks.grown=hpSettle;CLOUD.grow().then(hpSettle);
   const look=()=>CLOUD.check().then(c=>{if(c){CLOUD.take(c);swap('다른 기기에서 진행한 기록을 불러옵니다')}});look();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(()=>{if(!document.hidden)look()},45000)}
 $('goBtn').onclick=begin;$('revBtn').onclick=revive;
@@ -12667,6 +12691,8 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
 /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
 function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+  /* levels grown as an apprentice past 10 now count as levels of the new class, so waiting with the class change gives no extra HP */
+  {hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpRoll(L);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff')}
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}INV.bag=INV.bag.slice(0,BAG_MAX)}
   P.hp=maxHp();P.mp=maxMp();closeUI();setName();
   /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */

@@ -72,3 +72,6 @@ exports.checkSave = onDocumentWrittenWithAuthContext({ document: 'saves/{uid}', 
     raw: reverted && typeof a.data === 'string' && a.data.length < 700000 ? a.data : null
   });
 });
+
+/* 결투장 1대1 결투 심판 (B-062) */
+exports.duel = require('./duelcall').duel;

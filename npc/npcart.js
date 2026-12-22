@@ -15,6 +15,6 @@ im.onerror=()=>console.warn('NPCART: art missing',src);
 im.src=src}
 load(M,'art/npc/npc.webp?v=443');
 /* 여명의 마을 innkeeper, added later in his own small file (tools/build_veh2.py); ?daon=0 leaves him out */
-if(window.NPCART_META2&&!/[?&]daon=0/.test(location.search))load(window.NPCART_META2,'art/npc/npc2.webp?v=544');
+if(window.NPCART_META2&&!/[?&]daon=0/.test(location.search))load(window.NPCART_META2,'art/npc/npc2.webp?v=545');
 window.NPCART={get:nm=>BY[nm]||null};
 })();

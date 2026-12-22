@@ -25,7 +25,7 @@ FA.n=cat=>FA.cells[cat]?FA.cells[cat].length:0;
 /* list: sprite objects {c,w,h,ax,ay}; cats: one category for all, or one per entry */
 FA.patch=function(list,cats){if(!list)return;list.forEach((s,i)=>{const cat=Array.isArray(cats)?cats[i]:cats,L=FA.cells[cat];if(!L||!L.length)return;
   let k=i;if(Array.isArray(cats)){k=0;for(let q=0;q<i;q++)if(cats[q]===cat)k++}const p=L[k%L.length];
-  s.c=window.CLARITY?p.cr||(p.cr=CLARITY.crisp(p.c)):p.c;s.w=p.w;s.h=p.h;s.ax=p.fx;s.ay=p.fy;s.painted=1})};
+  s.c=p.c;s.w=p.w;s.h=p.h;s.ax=p.fx;s.ay=p.fy;s.painted=1})};
 FA.stamp=function(g,cat,i,x,y,h){const L=FA.cells[cat];if(!L||!L.length)return false;const p=L[((i%L.length)+L.length)%L.length],k=h/p.h;
   g.drawImage(p.c,x-p.fx*k,y-p.fy*k,p.w*k,p.h*k);return true};
 FA.onReady(()=>{if(window.FIREART)for(const c in META)if(FIRE(c))FA.want(c)});

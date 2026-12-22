@@ -16,7 +16,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
+         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'solgate': (0.82, 0.74, 1.14), 'icegate': (1.0, 0.98, 1.1), 'ithrone': (0.95, 1.0, 1.06), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -95,6 +95,11 @@ SPEC['gruin'] = ('raw_gruin.png', 3, 80)
 SPEC['gruinb'] = ('raw_gruinb.png', 2, 52)
 # B-050 7번 용기의 탑: one painted tower, same design as the old sprite (plinth about 156px wide, top about as high as the old one), anchored at the middle of its round plinth
 SPEC['ctower'] = ('raw_tower.png', 1, 440)
+# B-050 8·16번 솔빛 던전 입구(폐광)·서리 던전 입구(눈 덮인 동굴), 9번 서리 여왕의 왕좌: anchored at the middle of the pit's / dais's ground diamond
+SPEC['solgate'] = ('raw_solgate.png', 1, 131)
+SPEC['icegate'] = ('raw_icegate.png', 1, 208)
+SPEC['ithrone'] = ('raw_ithrone.png', 1, 156)
+ANCHOR2.update({'solgate': (0.478, 0.687), 'icegate': (0.502, 0.847), 'ithrone': (0.498, 0.846)})
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 

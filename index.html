@@ -1103,7 +1103,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=512"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=23"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=24"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -14256,7 +14256,7 @@ const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
 /* b490 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
    still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
    and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
-let GAPDX=0,GAPDY=0;const DKTORCH=[[-32.7,-56.6,0],[29.7,-32.5,1]];const GATEART=!/[?&]gateart=0\b/.test(location.search),NEWST=(()=>{/* B-050 3·4번 (지하던전 아치·비행선 계류 철탑): 폰 실측 전까지 기본 꺼짐. ?newst=1 켜기(이 기기에 기억), ?newst=0 끄기 */
+let GAPDX=0,GAPDY=0;const GATELT={solgate:[],icegate:[[0,-38,84,.16]]};const DKTORCH=[[-32.7,-56.6,0],[29.7,-32.5,1]];const GATEART=!/[?&]gateart=0\b/.test(location.search),NEWST=(()=>{/* B-050 3·4번 (지하던전 아치·비행선 계류 철탑): 폰 실측 전까지 기본 꺼짐. ?newst=1 켜기(이 기기에 기억), ?newst=0 끄기 */
   try{const q=location.search.match(/[?&]newst=([01])\b/);if(q)localStorage.setItem('sonmat-newst',q[1]);return localStorage.getItem('sonmat-newst')==='1'}catch(e){return /[?&]newst=1\b/.test(location.search)}})(),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11],gruinb:[8,14]};
 function gateArt(cat){return GATEART&&window.FIELDART&&FIELDART.n(cat)?FIELDART.cells[cat]:null}
 function gateHang(p,y0){if(p.hg)return p.hg;const c=p.c,S=c.width/p.w,Y0=Math.round(y0*S),g=c.getContext('2d'),d=g.getImageData(0,Y0,c.width,c.height-Y0).data,W=c.width,H=c.height-Y0,col=new Uint8Array(W);
@@ -14564,6 +14564,10 @@ function drawStairs(o,i,j,X,Y){const P3=(u,v,z=0)=>[X+(u-v)*HW,Y+(u+v)*HH-z];
       ctx.fillStyle='#ffc45a';ctx.beginPath();ctx.moveTo(fx-1.6,fy);ctx.quadraticCurveTo(fx-1.4,fy-4*fl,fx,fy-7*fl);ctx.quadraticCurveTo(fx+1.4,fy-4*fl,fx+1.6,fy);ctx.closePath();ctx.fill();
       lights.push([fx,fy-5,48,'255,170,80',.18*fl])}
     ctx.restore();return}
+  /* B-050 8·16번: the two island entrances, each one painted piece in place of the drawn stairwell (and the frost cave behind it): 솔빛 an old mine
+     mouth with two lanterns, 서리 a snowy slate cave. Small lights only, no glow, breath or motes. Stairs inside the dungeons are untouched. ?gateart=0 = old look */
+  if(o==31&&!DLAY&&!over&&GATEART&&window.FIELDART){const nm=ic?'icegate':i==SE.x&&j==SE.y?'solgate':'';if(nm&&FIELDART.n(nm)){const p=FIELDART.cells[nm][0];ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);
+    for(const[dx,dy,r,a]of GATELT[nm])lights.push([X+dx,Y+dy,r,ic?'150,200,235':'255,190,110',a*(ic?1:1+.08*Math.sin(t*7+dx))]);ctx.restore();return}}
   if(o==31){const A=.86,n=7,dz=3.4;
     /* archway behind the stair (overland entrance only) */
     if(over){for(const u of[-1.05,1.05]){const b=P3(u,-1.05,0),tp=P3(u,-1.05,78);ctx.fillStyle=lin(ctx,b[0]-9,0,b[0]+9,0,['#4a4652','#8a8494','#3a3642']);ctx.fillRect(b[0]-8,tp[1],16,b[1]-tp[1]);ctx.strokeStyle='#1e1c24';ctx.lineWidth=1.2;ctx.strokeRect(b[0]-8,tp[1],16,b[1]-tp[1]);
@@ -14630,7 +14634,9 @@ function drawMast(X,Y,i,j){const t=time,H0=118;
   ctx.fillStyle='#2a1c10';ctx.fillRect(LX-3.5,LY-6,7,2);ctx.fillRect(LX-3.5,LY+5,7,2);ctx.fillStyle=rad(ctx,LX,LY,0,6,['#fff6d0','#ffb84a','rgba(255,140,40,.6)']);ctx.fillRect(LX-3,LY-4,6,9);
   ctx.strokeStyle='rgba(60,40,24,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(X-2,Y-H0+2);ctx.quadraticCurveTo(X-26,Y-H0/2+Math.sin(t*.8)*3,X-20,Y-8);ctx.stroke();ctx.restore()}
 /* the ice throne: three stepped slabs of blue ice, a tall fan of crystal blades behind the seat, cold light pulsing inside */
-function drawThrone(X,Y){const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights.push([X,Y-50,200,'130,210,255',.28+.08*pu]);
+function drawThrone(X,Y){/* B-050 9번: painted ice throne (art/field/ithrone.webp) on the same spot, with one small cold light instead of the pulsing glow */
+  if(GATEART&&window.FIELDART&&FIELDART.n('ithrone')){const p=FIELDART.cells.ithrone[0];shadow(X+2,Y+3,62,25);ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);lights.push([X,Y-46,120,'150,200,235',.16]);return}
+  const t=time,pu=.5+.5*Math.sin(t*1.6);ctx.save();lights.push([X,Y-50,200,'130,210,255',.28+.08*pu]);
   ctx.fillStyle=rad(ctx,X,Y,0,70,['rgba(120,200,255,.35)','rgba(120,200,255,0)']);ctx.beginPath();ctx.ellipse(X,Y,70,26,0,0,6.283);ctx.fill();
   for(let k=0;k<3;k++){const w=54-k*14,y=Y-k*9;ctx.fillStyle=lin(ctx,X-w,y-8,X+w,y+8,['#e8f8ff','#8fc8ec','#4a8cc0']);ctx.beginPath();ctx.ellipse(X,y,w,w*.4,0,0,6.283);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(X,y-.5,w,w*.4,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
     ctx.fillStyle='rgba(40,100,160,.35)';ctx.beginPath();ctx.ellipse(X,y+2,w,w*.4,0,.1,Math.PI-.1);ctx.lineTo(X-w,y+2);ctx.fill()}

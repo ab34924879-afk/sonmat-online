@@ -1105,7 +1105,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=512"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=25"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=26"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -8218,7 +8218,17 @@ function townMask(){const M=new Uint8Array(N*N).fill(2),e=1e-6,Z=DOCKZ.map(([a,b
       if(Math.sqrt(fx*fx+fy*fy)<r-e)M[q]=1;else if(Math.sqrt(nx*nx+ny*ny)<=r+e)M[q]=3}}
   return M}
 const town=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i>=0&&j>=0&&i<N&&j<N){const m=(TWM||(TWM=townMask()))[j*N+i];if(m==2)return false;if(m==1)return true}return town0(x,y)};
-function free(x,y,r,mob){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
+/* 솔빛·서리 던전 입구 (DGATE, B-050 8·16번): the painted stairs go down from the open front-left side (+y) toward the back. In tiles from the middle of the
+   entrance: rails along x=-.9 and the back part of x=.9, a wall across y=-.9. Only the hero is held by them (monsters keep their old rules and homes).
+   in: on the steps far enough to go down. z: how far the hero has sunk on the steps. way: where a click on the stairs should lead first. ?gateart=0 = as before */
+const DGATE=(()=>{const on=!/[?&]gateart=0\b/.test(location.search)&&!!window.FIELDART,G=[SE,FCE];
+  const at=(x,y,r)=>{if(!on||DLAY)return null;for(const g of G){const a=x-g.x-.5,b=y-g.y-.5;if(Math.abs(a)<r&&Math.abs(b)<r)return[a,b,g]}return null};
+  return{at,hit(x,y,r){const p=at(x,y,2.4);if(!p)return false;const[a,b]=p,L=1.02+r;/* 솔빛: the two slivers of ground beside and behind the painted walls can no longer be walked out of, so no one may stand there */if(p[2]===SE&&(a<-L&&b<.95||b<-L&&Math.abs(a)<L))return true;return Math.abs(a)<L&&Math.abs(b)<L&&( b<r-.8||a<r-.78&&b<.95+r||a>.78-r&&b<.3+r)},
+    in(x,y,q){const p=at(x,y,1);return!!p&&p[2]===at(q.x,q.y,.1)[2]&&Math.abs(p[0])<.8&&p[1]<.25&&p[1]>-.9},
+    z(x,y){const p=at(x,y,1);return p&&Math.abs(p[0])<.78&&p[1]>-.8?Math.max(0,Math.min(16,(.95-p[1])*17)):0},
+    way(x,y,tx,ty){const t=at(tx,ty,1);if(!t||Math.abs(t[0])>.8)return null;const g=t[2],a=x-g.x-.5,b=y-g.y-.5,W=(u,v)=>[g.x+.5+u,g.y+.5+v];if(Math.abs(a)>5||Math.abs(b)>5)return null;if(Math.abs(a)<.6&&b>-.8)return W(0,-.2);
+      if(b>=.95)return a>.5?W(.35,1.15):b>1.24?W(-.35,1.4):W(-1.4,1.45);const s=a<0?-1:1;if(Math.abs(a)<1.3)return W(s*1.45,Math.min(b,-1.35));return W(s*1.45,s<0?1.45:1.15)}}})();
+function free(x,y,r,mob){if(!mob&&DGATE.hit(x,y,r))return false;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
@@ -12183,7 +12193,7 @@ DPORT.push({fl:0,x:TE.x+2.4,y:TE.y+2.4,tx:T1X.x+1.5,ty:T1X.y+1.5,nm:'용기의 �
 DPORT.push({fl:0,x:FCE.x+.5,y:FCE.y+.5,tx:FU1.x-.5,ty:FU1.y+2.6,nm:FCN[0],lay:4,col:'#8fe4ff'},{fl:4,x:FU1.x+.5,y:FU1.y+.5,tx:FCE.x+1.2,ty:FCE.y+2.8,nm:'지상 (얼어붙은 숲)',lay:0,col:'#8fe4ff'},
   {fl:4,x:FD1.x+.5,y:FD1.y+.5,tx:FU2.x-.5,ty:FU2.y-2.2,nm:FCN[1],lay:4,col:'#ff8ae0'},{fl:4,x:FU2.x+.5,y:FU2.y+.5,tx:FD1.x+2.2,ty:FD1.y-1,nm:FCN[0],lay:4,col:'#8fe4ff'},
   {fl:4,x:FD2.x+.5,y:FD2.y+.5,tx:FU3.x-.5,ty:FU3.y+2.6,nm:FCN[2],lay:4,col:'#ffd27a'},{fl:4,x:FU3.x+.5,y:FU3.y+.5,tx:FD2.x+1.2,ty:FD2.y+2.4,nm:FCN[1],lay:4,col:'#ff8ae0'});
-function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<.7);if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
+function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&(DGATE.at(p.x,p.y,.1)?DGATE.in(P.x,P.y,p):Math.hypot(P.x-p.x,P.y-p.y)<.7));if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
   teleportTo(p.tx,p.ty,p.col||'#a070ff',p.lay);log(`${p.nm}(으)로 이동합니다.`,'#c8a8ff')}
 function tickWarp(dt){unstick(dt);const w=P.warp;if(!w)return;w.t+=dt;P.vx=P.vy=0;P.mv=null;
   if(w.t>=WOUT&&!w.moved){w.moved=true;setLayer(w.lay);{const p=freeNear(w.x,w.y);P.x=p.x;P.y=p.y}camFX=null;warpFlash=1;warpFC=wRgb(w.col);SND.play('teleIn')}
@@ -12625,7 +12635,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const ex=P.mv.x-P.x,ey=P.mv.y-P.y,L=Math.hypot(ex,ey);
+      if(P.mv){const gw=P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
         if(P.pend&&L<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
         else if(L<(groundHold?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
@@ -15272,7 +15282,9 @@ function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
 /* b487 이름표 정리 (?plates=0 이면 예전처럼 전부 그대로): 주인공 HP바는 이 다음에 그려져 늘 맨 위. 주인공 몸·HP바와 겹치는 몬스터 이름표는
    숨김(현재 공격 대상은 제자리에 표시하되, 이름 글자가 주인공 HP바에 닿으면 이름만 빼고 HP바는 표시). 남은 이름표끼리 겹치면 대상 → 마우스 → 가까운 순으로 자리를 잡고 뒤의 것을 한 칸씩(최대 2칸) 위로,
    그래도 겹치면 숨김. 띄우는 높이는 부드럽게 따라가고, 대상 이름표는 띄우지 않음(빌드 480: HP바가 몬스터에서 떠오르지 않게). */
-function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=iso(P.x,P.y),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
+/* the hero's own spot on screen, a little lower while walking down a dungeon entrance's steps */
+function isoP(){const p=iso(P.x,P.y);p[1]+=DGATE.z(P.x,P.y);return p}
+function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
@@ -15427,11 +15439,11 @@ function draw(){
   for(const r of NET.list())list.push({d:r.dx+r.dy,k:7,e:r});
   list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:P.x+P.y,k:3});
   list.sort((a,b)=>a.d-b.d);
-  const[PX,PY]=iso(P.x,P.y);HREC=null;HCROWD=false;
+  const[PX,PY]=isoP();HREC=null;HCROWD=false;
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
-      if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
+      if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}
         if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}

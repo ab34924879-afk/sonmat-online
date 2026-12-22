@@ -50,7 +50,6 @@ const pathOf=P=>{const p=new Path2D();for(const o of P){const n=o.length,a=o[n-1
 let RB=null;/* 거친 땅: the same stones 6.5% brighter */
 const rockB=()=>{if(!RB){const a=IM.wrock,g=(RB=mk(a.width,a.height)).getContext('2d');g.drawImage(a,0,0);g.globalCompositeOperation='color-dodge';g.fillStyle='rgb(16,16,16)';g.fillRect(0,0,a.width,a.height);g.globalCompositeOperation='destination-in';g.drawImage(a,0,0)}return RB};
 const stone=(g,k,x,y,s,fl,br)=>{const b=M.rock[k],w=b[2]*s,h=b[3]*s;g.save();g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(br?rockB():IM.wrock,b[0],b[1],b[2],b[3],-w/2,-h*.8,w,h);g.restore()};
-let SC=null;
 /* E: g, bx,by,bw,bh (chunk in world px), i0,i1,j0,j1 (its tiles), GS, OX,HW,HH, wm,dd, noise */
 function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(x,y)=>[(x-y)*HW+OX,(x+y)*HH];
   /* tiles of the river that really touch this chunk */
@@ -80,11 +79,11 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
    for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D,z=depth(E,x,y)+(E.noise(x*.42,y*.42,91)-.5)*1.5+(E.noise(x*1.3,y*1.3,19)-.5)*.6;k=(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4;
      P[k+3]=255*(.24+.68*sst(.5,2.7,z));Q[k]=8;Q[k+1]=36;Q[k+2]=50;Q[k+3]=255*.3*sst(2.1,3.9,z)}
    mg.putImageData(im,0,0);dg.putImageData(im2,0,0);yield 1;
-   const cw=Math.ceil(bw*GS),ch=Math.ceil(bh*GS);if(!SC||SC.width!=cw||SC.height!=ch)SC=mk(cw,ch);const s=SC.getContext('2d'),iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true};
-   s.setTransform(GS,0,0,GS,-bx*GS,-by*GS);s.globalCompositeOperation='copy';s.fillStyle=s.createPattern(IM.wdeep,'repeat');s.fillRect(bx,by,bw,bh);s.globalCompositeOperation='destination-in';iso(s);s.drawImage(m,0,0);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='source-over';
+   const cw=Math.ceil(bw*GS),ch=Math.ceil(bh*GS);const SC=mk(cw,ch)/* its own: another chunk may be painted whole while this one waits */,s=SC.getContext('2d'),iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true};
+   s.setTransform(GS,0,0,GS,-bx*GS,-by*GS);s.globalCompositeOperation='copy';s.fillStyle=s.createPattern(IM.wdeep,'repeat');s.fillRect(bx,by,bw,bh);yield SC;s.globalCompositeOperation='destination-in';iso(s);s.drawImage(m,0,0);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='source-over';yield SC;
    if(W.keep){/* where the middle tones may rise: clear of the bank */const e=mk(mw,mh),eg=e.getContext('2d'),i3=eg.createImageData(mw,mh);for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D;if(field(E,x,y)<.42)i3.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*sst(.45,1.1,depth(E,x,y))}eg.putImageData(i3,0,0);E.D.wm={c:e,o:PX(a0-1,b0-1),D,HW,HH};
      if(rough>.01){/* 거친 땅: all of the water, right up to its edge, so puddles and lakes keep their shape at night */const e2=mk(mw,mh),g2=e2.getContext('2d'),i4=g2.createImageData(mw,mh);for(const[i,j]of L){const r=RG[j*N+i];if(r>.01)for(let v=0;v<D;v++)for(let u=0;u<D;u++)i4.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*r*(1-sst(.42,.5,field(E,i+(u+.5)/D,j+(v+.5)/D)))}g2.putImageData(i4,0,0);E.D.wm.c2=e2}}
-   g.drawImage(SC,bx,by,cw/GS,ch/GS);SC.width=SC.height=1;SC=null;yield 1;
+   g.drawImage(SC,bx,by,cw/GS,ch/GS);SC.width=SC.height=1;yield 1;
    g.save();iso(g);g.drawImage(d2,0,0);g.restore()}
   /* over sand the water is a little clearer and bluer-green; still muted */
   if(sandy>.02){g.fillStyle=lay(tone([58,118,112,0],[58,118,112,52]));g.fillRect(bx,by,bw,bh)}

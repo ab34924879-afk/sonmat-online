@@ -1104,7 +1104,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=512"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=21"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="art/field/meta.js?v=23"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -14441,7 +14441,11 @@ function towerSpr(){return spr(200,450,100,410,g=>{
     /* spire */
     g.fillStyle=lin(g,-2,0,2,0,['#fff0b0','#d09028','#7a4a0a']);g.fillRect(-1.6,top-24,3.2,26);for(const y of[top-6,top-14])g.fillRect(-3.2,y,6.4,2);g.beginPath();g.arc(0,top-27,3.6,0,6.283);g.fill()}
 });}
-function drawTower(i,j,X,Y){if(!TWS)TWS=towerSpr();const cx=X,cy=Y+HH,t=time,beh=P.x+P.y<i+j+1&&Math.abs((P.x-P.y)-(i-j))<3.2&&P.x+P.y>i+j-14;ctx.save();if(beh)ctx.globalAlpha=.45;ctx.drawImage(TWS.c,cx-TWS.ax,cy-TWS.ay,TWS.w,TWS.h);ctx.restore();
+function drawTower(i,j,X,Y){const cx=X,cy=Y+HH,t=time,beh=P.x+P.y<i+j+1&&Math.abs((P.x-P.y)-(i-j))<3.2&&P.x+P.y>i+j-14;
+  /* B-050 7번: painted stone tower (art/field/ctower.webp), same spot and size; the door is dark with only a small warm torch light, no glowing portal, beacon or motes */
+  if(GATEART&&window.FIELDART&&FIELDART.n('ctower')){const p=FIELDART.cells.ctower[0];ctx.save();if(beh)ctx.globalAlpha=.45;ctx.drawImage(p.c,cx-p.fx,cy-p.fy,p.w,p.h);ctx.restore();
+    lights.push([cx,cy-16,90,'255,190,110',.28+.03*Math.sin(t*5)]);return}
+  if(!TWS)TWS=towerSpr();ctx.save();if(beh)ctx.globalAlpha=.45;ctx.drawImage(TWS.c,cx-TWS.ax,cy-TWS.ay,TWS.w,TWS.h);ctx.restore();
   /* live bits: door portal, beacon, motes */
   const dy=cy-9+26,dw=17,dh=50;ctx.save();ctx.globalCompositeOperation='lighter';
   ctx.beginPath();ctx.moveTo(cx-dw,dy);ctx.lineTo(cx-dw,dy-dh+dw);ctx.arc(cx,dy-dh+dw,dw,Math.PI,0);ctx.lineTo(cx+dw,dy);ctx.closePath();ctx.save();ctx.clip();

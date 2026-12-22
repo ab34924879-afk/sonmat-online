@@ -14204,7 +14204,7 @@ function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas
 /* b528 B-059: 9 (was 8) on sharp phones. A screen near a chunk corner wants 3 x 3 chunks; with 8 places, walking back and forth there
    (the spider forest bridge) threw one out and painted it again on every crossing */
 const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
-let CLP=null,DTA=1;/* the look of the region the player is in; how much of the grit layer shows */
+let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
 const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
@@ -15718,7 +15718,7 @@ function draw(){
     if(GINIT){const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
       for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gWarm())made++;
-      if(CLP&&!made&&!WGO&&CLARITY.step(2))made++;
+      if(CLP&&!made&&!WGO&&(!GJOB||(CLQF=!CLQF))&&CLARITY.step(2))made++;/* takes turns with the ground being painted ahead */
       if(CLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;

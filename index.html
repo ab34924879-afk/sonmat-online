@@ -9576,7 +9576,7 @@ function bPlan(r){if(bPlR===r)return bPl;const o=bMix(BTY,Math.floor(r/5)*7+3),h
   [...bMix(o.slice(0,h),r*7+1),...bMix(o.slice(h),r*7+2)].forEach((t,i)=>{q[t]=r*BRND+(i+hash(r,i+101)*.5)*L});bPlR=r;return bPl=q}
 /* the latest appearance of this boss that has already begun */
 const bLast=(type,now)=>{const r=Math.floor(now/BRND),a=bPlan(r)[type];return a<=now?a:bPlan(r-1)[type]};
-let bossT=0;
+let bossT=0,bossHi=false,bossIn=0;
 function bossKilled(m){BST[m.type]={kw:bWin(bNow())};m.bossUp=false;bSave()}
 function bossTick(dt){bossT-=dt;if(bossT>0)return;bossT=1;const now=bNow(),w=bWin(now),real=Date.now(),here=[];
   for(const m of mobs){if(!m.t.boss||m.tmp)continue;const at=bLast(m.type,now);
@@ -9584,8 +9584,11 @@ function bossTick(dt){bossT-=dt;if(bossT>0)return;bossT=1;const now=bNow(),w=bWi
     else if(!m.dead&&!m.bossUp){m.dead=true;m.die=0}
     else if(m.dead&&m.die<=0&&now-at<BIDLE&&m.bAt!==at&&(BST[m.type]||{}).kw!==w&&!town(m.hx,m.hy)&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){const t0=real-(now-at);
       Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,bossUp:true,upAt:t0,lastHit:t0,bAt:at});
-      if(now-at>6e4)here.push(m.t.name);else{log(`보스 ${m.t.name}이(가) 나타났습니다!`,'#ffb070');toast(`보스 ${m.t.name} 출현`)}}}
+      if(!bossHi)continue;if(now-at>6e4)here.push(m.t.name);else{log(`보스 ${m.t.name}이(가) 나타났습니다!`,'#ffb070');toast(`보스 ${m.t.name} 출현`)}}}
   /* joining (or coming back to the tab) after they appeared: one line for all of them, not a burst of alerts */
+  /* b521: nothing is said on the start screen or in the first 15 seconds; a phone's chat box shows about one line, so an earlier
+     boss line would push the arrival greeting out of sight */
+  if(!bossHi&&started&&++bossIn>15){bossHi=true;for(const m of mobs)if(m.t.boss&&!m.tmp&&!m.dead&&m.bossUp)here.push(m.t.name)}
   if(here.length)log(`지금 나와 있는 보스: ${here.join(', ')}`,'#ffb070')}
 function setLayer(l){if(l===DLAY)return;const prev=DLAY;if(prev)swapTiles(prev);if(l)swapTiles(l);DLAY=l;target=null;mobHold=null;gJump=1;if(l&&!LAYS[l].G)buildLayGround(l);
   for(const L of[mobs,drops])for(const m of L){if(m.lay==null)m.lay=prev;const off=m.lay!==l;if(off&&!m.pk){m.pk=1;m.x+=PKD;if(m.hx!=null)m.hx+=PKD}else if(!off&&m.pk){m.pk=0;m.x-=PKD;if(m.hx!=null)m.hx-=PKD}}}
@@ -13375,7 +13378,7 @@ function drawNPCLabel(n){
   const[X,Y]=iso(n.x,n.y),NA=window.NPCART&&NPCART.get(n.name),top=n.inside?Y-66:npNameY(Y-(NA?Math.min(NA.h,63):NPC_HEAD),0,12)/* b433: townsfolk plates sit just above the head (b434: the painted figure's own height, props above the head ignored); shopkeepers' plates stay on their shop front */,near=!P.voy&&dist(P,n)<2.2;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
   ctx.font='bold 12px "Gowun Dodum",sans-serif';ctx.strokeText(n.title,X,top-14);ctx.fillStyle='#f0c35a';ctx.fillText(n.title,X,top-14);
   ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(n.name,X,top);ctx.fillStyle='#f3ead7';ctx.fillText(n.name,X,top);
-  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):document.body.classList.contains('touch')?'눌러서 상점 열기':'F 또는 클릭: '+(n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':'상점 열기');ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(t,X,top-30);ctx.fillStyle='#bfe6a8';ctx.fillText(t,X,top-30)}
+  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):(document.body.classList.contains('touch')?'눌러서 ':'F 또는 클릭: ')+(n.kind=='store'?'창고 열기':n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':'상점 열기');ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(t,X,top-30);ctx.fillStyle='#bfe6a8';ctx.fillText(t,X,top-30)}
 }
 /* ---------- new hunting-ground monsters (all original designs) ---------- */
 const MOBDRAW=(()=>{

@@ -122,6 +122,16 @@ def polish(name, img):
         rim.putalpha(m.point(lambda v: int(v * .5)))
         rim.alpha_composite(out)
         return rim
+    if name == 'ithrone':
+        # 97-point review note: the silver seat reads a little clearer at 1x. Frame 8% lighter, blue cushion 7% darker, inside the seat's outline only
+        from PIL import ImageDraw
+        m = Image.new('L', img.size, 0)
+        ImageDraw.Draw(m).polygon([(x * img.width, y * img.height) for x, y in [(np.float64(0.502), np.float64(0.313)), (np.float64(0.544), np.float64(0.349)), (np.float64(0.547), np.float64(0.39)), (np.float64(0.596), np.float64(0.378)), (np.float64(0.615), np.float64(0.414)), (np.float64(0.615), np.float64(0.656)), (np.float64(0.523), np.float64(0.671)), (np.float64(0.459), np.float64(0.624)), (np.float64(0.395), np.float64(0.617)), (np.float64(0.395), np.float64(0.662)), (np.float64(0.327), np.float64(0.65)), (np.float64(0.342), np.float64(0.544)), (np.float64(0.387), np.float64(0.508)), (np.float64(0.387), np.float64(0.414)), (np.float64(0.406), np.float64(0.378)), (np.float64(0.427), np.float64(0.396)), (np.float64(0.451), np.float64(0.355))]], fill=255)
+        a = np.array(img).astype(np.float32)
+        seat, cool = np.array(m) > 0, a[..., 2] - a[..., 0] >= 40
+        a[seat & ~cool, :3] *= 1.08
+        a[seat & cool, :3] *= .93
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
     if name == 'gdesert':
         a = np.array(img).astype(np.float32)
         h = a.shape[0]

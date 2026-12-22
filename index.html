@@ -666,7 +666,9 @@ body.touch.port:not(.mmBig) #mapbox #mm{width:100%!important;min-width:0}body.to
 #mapwrap>#lockBtn{position:absolute;right:100%;top:40px;margin:0 6px 0 0}
 #eqOv .rszB,#invOv .rszB,#skOv .rszB,#enOv .rszB{position:sticky;bottom:-10px;display:block;height:14px;margin:0 22px -10px;cursor:ns-resize;touch-action:none;z-index:2}#eqOv .rszB::after,#invOv .rszB::after,#skOv .rszB::after,#enOv .rszB::after{content:'';position:absolute;left:50%;top:5px;width:46px;height:4px;margin-left:-23px;border-radius:3px;background:#f0c35a88;box-shadow:0 0 0 1px #0006}#eqOv .rszB:hover::after,#invOv .rszB:hover::after{background:#f0c35a}
 #warmOv{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(10,8,6,.55),rgba(4,3,2,.82));transition:opacity .45s;pointer-events:auto}#warmOv.out{opacity:0;pointer-events:none}#warmOv div{text-align:center;color:#f4ead2;font-size:14px;text-shadow:0 1px 3px #000}#warmOv b{display:block;font-weight:600;margin-bottom:10px;color:#f0d48a}#warmOv i{display:block;width:200px;height:6px;margin:auto;border-radius:4px;background:#0008;border:1px solid #c9a25a66;overflow:hidden}#warmOv u{display:block;height:100%;width:0;background:linear-gradient(90deg,#c98a2a,#f0d48a);transition:width .2s}
-#ptyBox{display:flex;flex-direction:column;gap:4px;width:min(150px,100%);pointer-events:auto}#ptyBox .pm{display:block;text-align:left;font:inherit;padding:4px 7px 5px;border-radius:8px;background:rgba(14,18,16,.74);border:1px solid #f0c35a44;color:#eaf6ea;cursor:pointer}#ptyBox .pm b{font-size:12px;font-weight:600;color:#bff0c8}#ptyBox .pm em{float:right;font-style:normal;font-size:10.5px;opacity:.75;margin-top:1px}#ptyBox .pm i{display:block;height:5px;margin-top:3px;border-radius:3px;background:#000a;overflow:hidden}#ptyBox .pm u{display:block;height:100%;background:linear-gradient(#8ff09a,#36a845);transition:width .3s}#ptyBox .pm u.mid{background:#f0c35a}#ptyBox .pm u.low{background:#e2574c}#ptyBox .pm.away{opacity:.55}#ptyBox .pm small{display:block;font-size:10px;opacity:.8;margin-top:2px}#ptyBox .pm.sel{border-color:#82f096;box-shadow:0 0 0 1px #82f09688,0 0 10px #82f09655}
+#ptyBox{display:flex;flex-direction:column;gap:4px;width:min(150px,100%);pointer-events:auto}#ptyBox .pm{display:block;text-align:left;font:inherit;padding:4px 7px 5px;border-radius:8px;background:rgba(14,18,16,.74);border:1px solid #f0c35a44;color:#eaf6ea;cursor:pointer}#ptyBox .pm b{font-size:12px;font-weight:600;color:#bff0c8}#ptyBox .pm .nl{display:flex;align-items:baseline;justify-content:space-between;gap:5px;white-space:nowrap}#ptyBox .pm b{min-width:0;overflow:hidden;text-overflow:ellipsis}#ptyBox .pm em{flex:none;font-style:normal;font-size:10.5px;opacity:.75}#ptyBox .pm i{display:block;height:5px;margin-top:3px;border-radius:3px;background:#000a;overflow:hidden}#ptyBox .pm u{display:block;height:100%;background:linear-gradient(#8ff09a,#36a845);transition:width .3s}#ptyBox .pm u.mid{background:#f0c35a}#ptyBox .pm u.low{background:#e2574c}#ptyBox .pm.away{opacity:.55}#ptyBox .pm small{display:block;font-size:10px;opacity:.8;margin-top:2px}#ptyBox .pm.sel{border-color:#82f096;box-shadow:0 0 0 1px #82f09688,0 0 10px #82f09655}
+/* b540 phone held sideways: small tiles, two per row, to the right of the joystick so they never cover it */
+@media (max-height:520px){body.touch.dock:not(.port) #ptyBox{display:grid;grid-template-columns:repeat(2,clamp(78px,calc(25vw - 84px - env(safe-area-inset-left)/2),104px));width:max-content;margin-left:calc(142px + env(safe-area-inset-left))}body.touch.dock:not(.port) #ptyBox[hidden]{display:none}body.touch.dock:not(.port) #ptyBox .pm{min-width:0;padding:3px 6px 4px;border-radius:6px}body.touch.dock:not(.port) #ptyBox .cn,body.touch.dock:not(.port) #ptyBox .away em{display:none}body.touch.dock:not(.port) #ptyBox .pm.away{position:relative}body.touch.dock:not(.port) #ptyBox .away b{padding-right:46px}body.touch.dock:not(.port) #ptyBox small{position:absolute;right:6px;top:4px;margin:0}}
 #ptyPop button{white-space:nowrap}#dkLog [data-u]{cursor:pointer}
 /* b523 block and report window (chat/safe.js) */
 #safeOv{align-items:center;justify-content:center}.sfP{width:min(440px,100%);text-align:left;touch-action:pan-y;overscroll-behavior:contain}
@@ -883,7 +885,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=1"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=537"></script>
-<script src="world/stairs.js?v=381"></script>
+<script src="world/stairs.js?v=541"></script>
 <script src="world/daynight.js?v=510"></script>
 <script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
 <script src="tutorial/tutorial.js?v=495"></script>
@@ -1115,11 +1117,11 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=540"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=541c"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
-<script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
+<script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=541"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -8245,10 +8247,32 @@ const DGATE=(()=>{const RS=[10.0,1.7,13.1,0.7,16.5,2.6,29.2,-4.6,29.2,-9.9,32.3,
     /* the railing on the near side stands in front of anyone on the lower steps: that part of the painting is drawn once more over them (outline in px from the tile centre) */
     rail(x,y,list){const p=at(x,y,1);if(!p||p[1]>=.3||p[0]<-.2||p[0]>.78)return;const g=p[2],sol=g===SE,nm=sol?'solgate':'icegate';if(!FIELDART.n(nm))return;
       list.push({d:g.x+g.y+1.02,k:9,f(c){const[X,Y0]=iso(g.x,g.y),Y=Y0+HH,q=FIELDART.cells[nm][0],R=sol?RS:RI;c.save();c.beginPath();for(let k=0;k<R.length;k+=2)c.lineTo(X+R[k],Y+R[k+1]);c.clip();c.drawImage(q.c,X-q.fx,Y-q.fy,q.w,q.h);c.restore()}})},
-    z(x,y){const p=at(x,y,1);return p&&Math.abs(p[0])<.78&&p[1]>-.8?Math.max(0,Math.min(16,(.9-p[1])*12.5)):0},
     way(x,y,tx,ty){const t=at(tx,ty,1);if(!t||Math.abs(t[0])>.8)return null;const g=t[2],a=x-g.x-.5,b=y-g.y-.5,W=(u,v)=>[g.x+.5+u,g.y+.5+v];if(Math.abs(a)>5||Math.abs(b)>5)return null;if(Math.abs(a)<.6&&b>-.8)return W(0,-.45);
       if(b>=.95)return a>.5?W(.35,1.15):b>1.24?W(-.35,1.4):W(-1.4,1.45);const s=a<0?-1:1;if(Math.abs(a)<1.3)return W(s*1.45,Math.min(b,-1.35));return W(s*1.45,s<0?1.45:1.15)}}})();
-function free(x,y,r,mob){if(!mob&&DGATE.hit(x,y,r))return false;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
+/* 던전 안 위층 계단 (USTAIR): the hero climbs the drawn steps (world/stairs.js) from the open foot (+y) up to the arched door, and leaves only at the top.
+   The railings, the back wall and the sides stop the hero (not monsters). Before, touching the foot from any side was enough to leave. */
+const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>window.STAIRS&&STAIRS.UP,CW=.36,TOP=-.4,END=-.58;
+  const at=(x,y,r)=>{if(!DLAY||!U())return null;for(const g of DLAY==2?T1U?[T1U]:[]:L[DLAY]||[]){const a=x-g.x-.5,b=y-g.y-.5;if(Math.abs(a)<r&&Math.abs(b)<r)return[a,b,g]}return null};
+  const on=(x,y)=>{const p=at(x,y,1);return p&&Math.abs(p[0])<U().SW&&p[1]<U().F&&p[1]>U().B-.1?p:null};
+  return{at,hit(x,y,r){const p=at(x,y,2);if(!p)return false;const[a,b]=p,u=U();return Math.abs(a)<u.WL+r&&b<u.F+r&&b>u.G-r&&(Math.abs(a)>CW||b<END)},
+    in(x,y,q){const p=on(x,y);return!!p&&p[2]===at(q.x,q.y,.1)[2]&&p[1]<TOP},
+    /* height of the steps under the feet, px */
+    z(x,y){const p=on(x,y),u=U();return p?Math.min(1,(u.F-p[1])/(u.F-u.B))*u.H:0},
+    d(x,y){const p=on(x,y);return p?p[2].x+p[2].y+1.01:x+y},
+    rail(x,y,list){const p=on(x,y);if(p){const g=p[2];list.push({d:g.x+g.y+1.02,k:9,f(c){const[X,Y]=iso(g.x,g.y);STAIRS.rail(c,DLAY,X,Y+HH,time)}})}},
+    /* a click on the steps or the doorway: round to the foot, then straight up. From the steps to anywhere else: down to the foot first */
+    way(x,y,tx,ty){const h=at(x,y,5);if(!h)return null;const[a,b,g]=h,u=U(),W=(m,n)=>[g.x+.5+m,g.y+.5+n],m=tx-g.x-.5,n=ty-g.y-.5,X=(m-n)*HW,Y=(m+n)*HH;
+      let hit=Math.abs(m)<u.SW+.1&&n<u.F+.1&&n>u.G;
+      if(!hit)for(let k=0;k<=8&&!hit;k++){const v=u.F-(u.F-u.B)*k/8,z=u.H*k/8,A=X/HW+v;hit=Math.abs(A)<u.SW&&Math.abs((A+v)*HH-z-Y)<6}
+      if(!hit){const A=X/HW+u.B,z=(A+u.B)*HH-Y;hit=Math.abs(A)<.4&&z>u.H-4&&z<u.H+48}
+      const chan=Math.abs(a)<.5&&b<1.15&&b>u.B-.1;
+      if(!hit)return chan?W(0,1.3):null;
+      if(chan||Math.abs(a)<.3&&b<1.7&&b>0)return W(0,END+.05);if(b>=1.13)return W(0,1.24);
+      const clear=s=>{for(let v=Math.min(b,0);v<=1.2;v+=.2)if(!free(...W(s*1.2,v),.26,false))return false;return true};let s=a<0?-1:1;if(Math.abs(a)<1.1&&!clear(s)&&clear(-s))s=-s;
+      return Math.abs(a)<1.1?W(s*1.2,Math.min(b,-1.2)):W(s*1.2,1.24)},
+    /* the steps themselves carry the hero, whatever tile lies under their upper end */
+    ok(x,y){const p=at(x,y,2);return!!p&&Math.abs(p[0])<=CW&&p[1]>=END&&p[1]<U().F-.2}}})();
+function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
@@ -9079,7 +9103,7 @@ const NET=(()=>{
   const leave=()=>{onBeat=0;if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}close();room=null};
   addEventListener('pagehide',leave);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
-  const at=(sx,sy)=>{sx/=ZM;sy/=ZM;let b=null,bd=24;for(const r of list()){const[X,Y]=iso(r.dx,r.dy),d=Math.hypot(sx-X,sy-(Y-24));if(d<bd){bd=d;b=r}}return b};
+  const at=(sx,sy)=>{sx/=ZM;sy/=ZM;let b=null,bd=24;for(const r of list()){const[X,Y]=isoH(r.dx,r.dy),d=Math.hypot(sx-X,sy-(Y-24));if(d<bd){bd=d;b=r}}return b};
   const inParty=r=>!!(pa&&r.v.pa===pa);
   /* party roster: members stay listed (with their last known level and HP) while they are in another zone, where we cannot see them */
   const roster=new Map();
@@ -9091,7 +9115,7 @@ const NET=(()=>{
   const heal=(uid,n)=>{if(!room||down)return;send('PATCH',{hl:{u:uid,n:n|0,t:Date.now()},t:Date.now()})};
   const quit=()=>{if(!pa)return;roster.clear();setPa('');send('PATCH',{pa:'',t:Date.now()});log('파티를 떠났어요.','#c8c8c8')};
   const hush=u=>{const r=others.get(u);if(r)r.say=null};/* b523: drop a blocked adventurer's open speech bubble */
-  return{tick,list,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get party(){return pa},get down(){return down},get count(){return list().length}}})();
+  return{tick,list,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get down(){return down},get count(){return list().length}}})();
 /* party popups: tap another adventurer to invite or leave; an invite shows accept / decline for 25 seconds */
 function ptyPop(html,x,y,ms){let p=$('ptyPop');if(!p){p=document.createElement('div');p.id='ptyPop';document.body.appendChild(p)}p.innerHTML=html;p.hidden=false;
   const w=p.offsetWidth||180,h=p.offsetHeight||80;p.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';p.style.top=Math.max(6,Math.min(innerHeight-h-6,y-h-14))+'px';clearTimeout(p._t);if(ms)p._t=setTimeout(()=>{p.hidden=true},ms);return p}
@@ -9101,7 +9125,7 @@ let PSEL=null,ptySig='';
 function ptyHud(){const box=$('ptyBox');if(!box)return;const L=NET.party();if(PSEL&&!L.some(r=>r.uid===PSEL&&r.here))PSEL=null;
   const sig=L.map(r=>r.uid+':'+r.h+':'+r.l+':'+r.n+':'+r.here).join('|')+'#'+PSEL;if(sig===ptySig)return;ptySig=sig;box.hidden=!L.length;
   const CN={knight:'여명기사',elf:'숲그림자',mage:'별술사',squire:'견습'};
-  box.innerHTML=L.map(r=>{const h=Math.max(0,Math.min(100,r.h)),c=h>50?'':h>25?' mid':' low';return `<button class="pm${r.uid===PSEL?' sel':''}${r.here?'':' away'}" data-u="${r.uid}"><b>${String(r.n).replace(/[<>&"]/g,'')}</b><em>Lv ${r.l}${CN[r.c]?' '+CN[r.c]:''}</em><i><u class="${c}" style="width:${h}%"></u></i>${r.here?'':'<small>다른 지역</small>'}</button>`}).join('')}
+  box.innerHTML=L.map(r=>{const h=Math.max(0,Math.min(100,r.h)),c=h>50?'':h>25?' mid':' low';return `<button class="pm${r.uid===PSEL?' sel':''}${r.here?'':' away'}" data-u="${r.uid}"><span class="nl"><b>${String(r.n).replace(/[<>&"]/g,'')}</b><em>Lv ${r.l}${CN[r.c]?`<span class="cn"> ${CN[r.c]}</span>`:''}</em></span><i><u class="${c}" style="width:${h}%"></u></i>${r.here?'':'<small>다른 지역</small>'}</button>`}).join('')}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#ptyBox .pm');if(!b)return;e.preventDefault();e.stopPropagation();const u=b.dataset.u;if(b.classList.contains('away')){toast('다른 지역에 있는 파티원이에요');return}PSEL=PSEL===u?null:u;ptySig='';ptyHud();SND.play('click');
   const r=NET.list().find(o=>o.uid===u);if(PSEL&&r)toast(`${r.v.n||'모험가'}님을 선택했어요 (회복·버프 대상)`)},true);
 /* b439: the adventurer last clicked on the field. Others show only an HP bar; the selected one (and party members) also shows the name */
@@ -9112,7 +9136,7 @@ function ptyMenu(r,x,y){const nm=r.v.n||'모험가',same=NET.inParty(r);SND.play
 function ptyAsk(r){const nm=(r.v.n||'모험가').replace(/[<>&]/g,'');SND.play('open');log(`${nm}님이 파티를 신청했어요.`,'#9ff0b0');
   const p=ptyPop(`<b>파티 신청</b><small>${nm}님이 파티를 신청했어요</small><div><button data-p="a">수락</button><button data-p="x">거절</button></div>`,innerWidth/2,innerHeight*.42,25000);
   p.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();p.hidden=true;if(b.dataset.p=='a')NET.accept(r)}}
-function drawOther(r){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150)return;if(PSEL&&r.uid===PSEL){ctx.save();ctx.strokeStyle='rgba(130,240,150,.85)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}else if(OSEL&&r.uid===OSEL){ctx.save();ctx.strokeStyle='rgba(255,214,120,.9)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}const H3=window.HERO3D,look=r.look||{g:'m',cls:'squire',eq:{}};
+function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150)return;if(PSEL&&r.uid===PSEL){ctx.save();ctx.strokeStyle='rgba(130,240,150,.85)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}else if(OSEL&&r.uid===OSEL){ctx.save();ctx.strokeStyle='rgba(255,214,120,.9)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}const H3=window.HERO3D,look=r.look||{g:'m',cls:'squire',eq:{}};
   const d=(Math.round(Math.atan2(r.fy??1,r.fx??0)/(Math.PI/4))+8)%8;
   if(heroOn&&window.KSPR&&KSPR.wait(look))return;/* b449: drawn set still loading, show nothing rather than the old look */
   if(H3&&!H3.broken&&heroOn){let an='idle',k=Math.floor(time*4);
@@ -12315,10 +12339,10 @@ DPORT.push({fl:0,x:TE.x+2.4,y:TE.y+2.4,tx:T1X.x+1.5,ty:T1X.y+1.5,nm:'용기의 �
 DPORT.push({fl:0,x:FCE.x+.5,y:FCE.y+.5,tx:FU1.x-.5,ty:FU1.y+2.6,nm:FCN[0],lay:4,col:'#8fe4ff'},{fl:4,x:FU1.x+.5,y:FU1.y+.5,tx:FCE.x+1.2,ty:FCE.y+2.8,nm:'지상 (얼어붙은 숲)',lay:0,col:'#8fe4ff'},
   {fl:4,x:FD1.x+.5,y:FD1.y+.5,tx:FU2.x-.5,ty:FU2.y-2.2,nm:FCN[1],lay:4,col:'#ff8ae0'},{fl:4,x:FU2.x+.5,y:FU2.y+.5,tx:FD1.x+2.2,ty:FD1.y-1,nm:FCN[0],lay:4,col:'#8fe4ff'},
   {fl:4,x:FD2.x+.5,y:FD2.y+.5,tx:FU3.x-.5,ty:FU3.y+2.6,nm:FCN[2],lay:4,col:'#ffd27a'},{fl:4,x:FU3.x+.5,y:FU3.y+.5,tx:FD2.x+1.2,ty:FD2.y+2.4,nm:FCN[1],lay:4,col:'#ff8ae0'});
-function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&(DGATE.at(p.x,p.y,.1)?DGATE.in(P.x,P.y,p):Math.hypot(P.x-p.x,P.y-p.y)<.7));if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
+function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&(DGATE.at(p.x,p.y,.1)?DGATE.in(P.x,P.y,p):USTAIR.at(p.x,p.y,.1)?USTAIR.in(P.x,P.y,p):Math.hypot(P.x-p.x,P.y-p.y)<.7));if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
   teleportTo(p.tx,p.ty,p.col||'#a070ff',p.lay);log(`${p.nm}(으)로 이동합니다.`,'#c8a8ff')}
 function tickWarp(dt){unstick(dt);const w=P.warp;if(!w)return;w.t+=dt;P.vx=P.vy=0;P.mv=null;
-  if(w.t>=WOUT&&!w.moved){w.moved=true;setLayer(w.lay);{const p=freeNear(w.x,w.y);P.x=p.x;P.y=p.y}camFX=null;warpFlash=1;warpFC=wRgb(w.col);SND.play('teleIn')}
+  if(w.t>=WOUT&&!w.moved&&gHold(w,dt))w.t=WOUT;else if(w.t>=WOUT&&!w.moved){w.moved=true;setLayer(w.lay);{const p=freeNear(w.x,w.y);P.x=p.x;P.y=p.y}camFX=null;warpFlash=1;warpFC=wRgb(w.col);SND.play('teleIn')}
   if(w.t>=WOUT+WIN){P.warp=null;P.mv=null}}
 /* nearest free spot, searched outward in rings (stairs arrivals, teleports, and a stuck player) */
 function freeNear(x,y){if(free(x,y,.26,false))return{x,y};for(let r=.5;r<=6;r+=.5)for(let k=0;k<16;k++){const a=k/16*6.283,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(free(X,Y,.26,false)&&(!DLAY||LAYS[DLAY].M[id(X|0,Y|0)]))return{x:X,y:Y}}return{x,y}}
@@ -12759,7 +12783,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const gw=P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+      if(P.mv){const gw=P.pend?null:DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y):DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
         if(P.pend&&L<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
         else if(L<(groundHold?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
@@ -14159,17 +14183,40 @@ function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.se
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
   const c=document.createElement('canvas');const sol=gSol(cx,cy),s=sol&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,sol,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
-function gNext(J){const g=GS;GS=J.s;try{return J.it.next()}finally{GS=g}}
+function gPaint(J){const g=GS;GS=J.s;try{return J.it.next()}finally{GS=g}}
 function gDone(J){const wl=J.D&&J.D.wm?WATERFX.mid(J.D,J.s):null;const t={wl,c:J.c,s:J.s,sol:!!J.D.sol,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
-  for(const lim=GLIM();GCK.size>lim;){const[k0,t0]=GCK.entries().next().value;GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
+  /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
+  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
-function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!gNext(J).done);return gDone(J)}
+function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy);if(J==GJOB)GJOB=null;if(!J)return null;while(!gPaint(J).done);return gDone(J)}
 /* b528 B-059: a canvas only notes down what is painted on it and does the real drawing when it is first shown, so a chunk painted over 70 frames still landed
    in one. Showing it to a 1 px canvas after each frame's share makes the browser do that share now; clearing the 1 px canvas lets go of the copy */
-let GDC=null;function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.height=1}GDC.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);GDC.width=1}
+let GDC=null;
+/* b541 B-073: going through a dungeon stair (or any teleport) used to paint every chunk of the arrival screen in the one frame of the switch (0.7-1 s on a phone).
+   Now the arrival screen is painted ahead, a share a frame, from the moment the hero comes near the stairs, and during the light of the warp. The other
+   layer's tiles are swapped in only while its share is being painted. ?gpre=0 = the way before, for a comparison */
+let GPRE=null;const GAHEAD=!/[?&]gpre=0\b/.test(location.search);
+function inLay(l,f){const prev=DLAY;if(l===prev)return f();if(prev)swapTiles(prev);if(l)swapTiles(l);DLAY=l;try{return f()}finally{if(l)swapTiles(l);if(prev)swapTiles(prev);DLAY=prev}}
+/* where the hero is about to go: the running warp, or the nearest stairway within reach */
+function gDest(){const w=P.warp;if(w)return w.moved?null:w;if(P.voy||P.raft)return null;let b=null,bd=GPRE?16:12;for(const p of DPORT)if(p.fl===DLAY){const d=Math.hypot(P.x-p.x,P.y-p.y);if(d<bd){bd=d;b=p}}return b&&(b.D||(b.D={x:b.tx,y:b.ty,lay:b.lay}))}
+/* (W and H are the screen in world px here, as in draw) */
+function gAim(){const d=GAHEAD?gDest():null;if(!d){GPRE=null;return}const nm=[d.lay,d.x,d.y,W|0,H|0].join();if(GPRE&&GPRE.nm===nm)return;
+  inLay(d.lay,()=>{const p=freeNear(d.x,d.y),x0=(p.x-p.y)*HW-W/2+OX,y0=(p.x+p.y)*HH-H/2-12+dockPx/ZM/2,L=[],keys=new Set();
+    for(let cy=Math.floor(Math.max(0,y0)/GCH);cy<=Math.floor((Math.min(GH,y0+H)-1)/GCH);cy++)for(let cx=Math.floor(Math.max(0,x0)/GCH);cx<=Math.floor((Math.min(GW,x0+W)-1)/GCH);cx++){L.push([cx,cy,gKey(cx,cy),Math.hypot((cx+.5)*GCH-x0-W/2,(cy+.5)*GCH-y0-H/2)]);keys.add(gKey(cx,cy))}
+    GPRE={nm,lay:d.lay,x:d.x,y:d.y,L:L.sort((a,b)=>a[3]-b[3]),keys,arr:p,warm:null}})}
+/* what stands at the far side is made ready too, one small thing a frame: the stairs, then the sheets of the monsters near the arrival spot */
+function gWarm(){const G=GPRE;if(!G.warm){G.warm=[];if(G.lay&&window.STAIRS&&STAIRS.warm)G.warm.push(()=>STAIRS.warm(32,G.lay),()=>STAIRS.warm(31,G.lay));
+    if(window.MOBART){const ty=new Set();for(const m of mobs)if(!m.dead&&layOf(m)===G.lay){const x=m.pk?m.x-PKD:m.x;if(Math.hypot(x-G.arr.x,m.y-G.arr.y)<13)ty.add(m.type)}
+      for(const t of ty){const f=()=>{const s=MOBART.sheets(t);if(!s)return f;for(const im of s)G.warm.push(()=>gDrain(im))};G.warm.push(f)}}return true}
+  const f=G.warm.shift();if(!f)return false;const again=f();if(again){G.warm.push(again);return false}return true}
+function gNext(){const c=GPRE&&GPRE.L.find(c=>!GCK.has(c[2]));return c?inLay(GPRE.lay,()=>gStart(c[0],c[1])):null}
+/* the light holds a moment longer when the arrival screen is not ready yet (at most 2.5 s) */
+function gHold(w,dt){if(!GINIT||!GPRE||GPRE.lay!==w.lay||GPRE.x!==w.x||GPRE.y!==w.y||!GPRE.L.some(c=>!GCK.has(c[2])))return false;w.hold=(w.hold||0)+dt;return w.hold<2.5}
+function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.height=1}GDC.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);GDC.width=1}
 /* the chunk being painted ahead gets a few milliseconds a frame */
-function gStep(ms,cuts=1){const J=GJOB;if(!J)return;if(J.lay!==DLAY){GJOB=null;J.c.width=J.c.height=0;return}const t0=performance.now();
-  for(;;){const s=gNext(J);if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}if(s.value&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
+function gStep(ms,cuts=1){const J=GJOB;if(!J)return;if(J.lay!==DLAY){if(!GPRE||!GPRE.keys.has(J.k)){GJOB=null;J.c.width=J.c.height=0;return}inLay(J.lay,()=>gRun(J,ms,cuts));return}gRun(J,ms,cuts)}
+function gRun(J,ms,cuts){const t0=performance.now();
+  for(;;){const s=gPaint(J);if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);return}if(s.value&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
 if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(CLARITY.of);
@@ -15507,7 +15554,10 @@ function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
    숨김(현재 공격 대상은 제자리에 표시하되, 이름 글자가 주인공 HP바에 닿으면 이름만 빼고 HP바는 표시). 남은 이름표끼리 겹치면 대상 → 마우스 → 가까운 순으로 자리를 잡고 뒤의 것을 한 칸씩(최대 2칸) 위로,
    그래도 겹치면 숨김. 띄우는 높이는 부드럽게 따라가고, 대상 이름표는 띄우지 않음(빌드 480: HP바가 몬스터에서 떠오르지 않게). */
 /* the hero's own spot on screen, a little lower while walking down a dungeon entrance's steps */
-function isoP(){const p=iso(P.x,P.y);p[1]+=DGATE.z(P.x,P.y);return p}
+/* where a hero is drawn: raised by the dungeon stairs they are climbing */
+function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
+function isoP(){return isoH(P.x,P.y)}
+function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
@@ -15635,23 +15685,26 @@ function draw(){
     const blit=t=>{const s=t.s,S=Math.ceil(GCH*s),a0=sx*s,b0=sy*s,a1=ex*s,b1=ey*s,x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
       ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/s-OX-camX,y0/s-camY,(x1-x0)/s,(y1-y0)/s)};
     if(GINIT){const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
-      for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}gJump=0;
+      for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
+      if(GPRE&&!made&&gWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
-      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.art<A){GJOB=gStart(cx,cy);break}}}
-      if(!made&&!GJOB){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
+      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.art<A){GJOB=gStart(cx,cy);break}}}
+      if(!made&&!GJOB&&!WGO){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
         const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy;let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
         /* b494 phone lag fix: a tall portrait phone screen (zoomed out to ~560x1140 world px) spans 3 chunk rows, so the chunks on screen
            plus their neighbours within reach (9+) were more than the phone cache holds (8). Each painted-ahead chunk pushed out another
            wanted one, which was then painted again: the ground was repainted without end, standing or walking (stutter while moving).
            With the cache full, a chunk is painted ahead only by dropping one that is off screen and clearly farther from where the player
            is heading, so the cache settles instead of cycling. ?gthrash=1 brings back the old behaviour for a comparison */
-        if(best&&GCK.size>=GLIM()&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1)continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
+        /* near a stairway the far side comes first, unless the hero is walking toward a gap in the ground on this side */
+        if(GPRE){const x=best&&best[0]*GCH,y=best&&best[1]*GCH;if(!best||!((P.vx||P.vy)&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160))GJOB=gNext();if(GJOB)best=null}
+        if(best&&GCK.size>=GLIM()+(GPRE?3:0)&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1||GPRE&&GPRE.keys.has(k))continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
           if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
-      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV||soon?4:1)}}}
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV||soon&&J.lay===DLAY?4:1)}}}
   if(!DLAY&&window.FIELDFX&&!(SOLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM))/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
@@ -15665,8 +15718,8 @@ function draw(){
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:d.x+d.y-.1,k:1,e:d});
   /* only monsters near the screen go into the draw list: the field holds thousands */
   {const[i0,i1,j0,j1]=visR(360,480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
-  for(const r of NET.list()){list.push({d:DGATE.d(r.dx,r.dy),k:7,e:r});DGATE.rail(r.dx,r.dy,list)};
-  list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:DGATE.d(P.x,P.y),k:3});DGATE.rail(P.x,P.y,list);
+  for(const r of NET.list()){list.push({d:heroD(r.dx,r.dy),k:7,e:r});DGATE.rail(r.dx,r.dy,list);USTAIR.rail(r.dx,r.dy,list)};
+  list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:heroD(P.x,P.y),k:3});DGATE.rail(P.x,P.y,list);USTAIR.rail(P.x,P.y,list);
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=isoP();HREC=null;HCROWD=false;
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
@@ -15677,11 +15730,11 @@ function draw(){
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: the painted drake bones are wider than the old ones, so they fade over their whole width */if(FIREART&&it.o==44&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<60&&PY<Y+6&&PY>Y-80)a=.38;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}
-        if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
+        if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=isoP();const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     /* b383 test: ?sprite=knight&walk=c8 plays the knight's 5-frame fall from the sprite sheet; null keeps the 3D body below */
-    else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=iso(P.x,P.y),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
-    else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=iso(P.x,P.y),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
-    else{const[X,Y]=iso(P.x,P.y);ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
+    else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=isoP(),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
+    else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=isoP(),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
+    else{const[X,Y]=isoP();ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
   if(HEROTOP&&HCROWD&&HREC&&!P.dead){const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;heroRim(r.c,r.sx,r.w,r.h,r.dx,r.dy,r.dw,r.dh,.3,'rgb(255,244,226)');ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);ctx.restore()};
@@ -15758,10 +15811,10 @@ function draw(){
   drawDropLabels();
   if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
-  for(const r of NET.list()){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null,hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
+  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null,hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn?ny-fz*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
-  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=iso(P.x,P.y);sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
-  if(!P.dead){const[X,Y]=iso(P.x,P.y),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
+  if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
+  if(!P.dead){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;

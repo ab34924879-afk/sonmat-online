@@ -10,10 +10,11 @@ const S=2,IMG={},WAIT=[];let left=0,ready=false;
 const FA={ready:false,cells:{}};
 function done(){ready=FA.ready=true;for(const f of WAIT.splice(0))try{f()}catch(e){console.warn('FIELDART',e)}}
 /* big one-place art (the desert and snow towns' buildings) loads only when it is first drawn: FA.want(cat) */
-const LAZY=c=>/^(dbld|dwell|sbld|tbld)/.test(c);
+/* the fire island's set (fvolc, fcol, fcliff...) loads in the background once the rest is in, so the start is not held up */
+const FIRE=c=>/^f(volc|col|tree|bone|nest|vent|rock|cliff)$/.test(c),LAZY=c=>/^(dbld|dwell|sbld|tbld)/.test(c)||FIRE(c)||/^fcrack/.test(c)&&c!=(window.FIREART&&window.FIRECRK);/* only the floor cracks in use, and before the ground is repainted */
 function load(cat,cb){const im=new Image();im.decoding='async';
   im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map(m=>{const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
-      return{c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S}});cb()};
+      return{c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S,an:m[6],len:m[7]}});cb()};
   im.onerror=()=>{console.warn('FIELDART: missing',cat);cb()};
   im.src='art/field/'+cat+'.webp?v=3'}
 for(const cat in META){if(LAZY(cat))continue;left++;load(cat,()=>{if(!--left)done()})}
@@ -27,5 +28,6 @@ FA.patch=function(list,cats){if(!list)return;list.forEach((s,i)=>{const cat=Arra
   s.c=p.c;s.w=p.w;s.h=p.h;s.ax=p.fx;s.ay=p.fy;s.painted=1})};
 FA.stamp=function(g,cat,i,x,y,h){const L=FA.cells[cat];if(!L||!L.length)return false;const p=L[((i%L.length)+L.length)%L.length],k=h/p.h;
   g.drawImage(p.c,x-p.fx*k,y-p.fy*k,p.w*k,p.h*k);return true};
+FA.onReady(()=>{if(window.FIREART)for(const c in META)if(FIRE(c))FA.want(c)});
 window.FIELDART=FA;
 })();

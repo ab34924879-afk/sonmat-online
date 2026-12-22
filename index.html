@@ -1102,8 +1102,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=510"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
-<script src="art/field/meta.js?v=15"></script><script src="fieldart/fieldart.js?v=6"></script>
+<script src="fieldfx/fieldfx.js?v=512"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="art/field/meta.js?v=23"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
 <script src="fieldfx/jobfx.js?v=489"></script>
@@ -2986,9 +2986,16 @@ const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const 
 const Q=[];let qset=new Set();
 let PRI=null;function want(E,d,anim,first){const k=d+':'+anim;if(E.s[k]||qset.has(E.k+'#'+k))return;qset.add(E.k+'#'+k);if(first)Q.unshift([E,d,anim]);else Q.push([E,d,anim])}
 /* least-recently-used cache of looks; the look being baked right now is never the one evicted (evicting it restarted the bake forever and left every sprite 2D) */
-function entry(look){const k=key(look);let E=looks.get(k);if(E){if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
-    E={k,look:JSON.parse(JSON.stringify(look)),s:{},H:null};looks.set(k,E);order.push(k);
+function entry(look){const k=key(look);let E=looks.get(k);if(E){E.used=performance.now();if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
+    E={k,look:JSON.parse(JSON.stringify(look)),s:{},H:null,used:performance.now()};looks.set(k,E);order.push(k);
     for(let i=0;order.length>(LOWB?16:24)&&i<order.length-1;){const old=looks.get(order[i]);if(old&&((JOB&&JOB.E===old)||(PRI&&PRI[0]===old))){i++;continue}order.splice(i,1);if(old){old.gone=true;if(old.H)S.remove(old.H.root);looks.delete(old.k)}}return E}
+/* b512 long play: every change of weapon or armour bakes a whole new set (~57 MB of canvas) and up to 16 (PC 24) old sets were kept, so a phone could
+   collect ~900 MB over a long session. Past LMB, sets nobody has shown for 20 s are let go, oldest first; whatever is on screen (you, players nearby) is
+   never touched, so nothing is baked over and over. Worn again later, a set is baked again exactly like a new one */
+const LMB=LOWB?150:300;
+function trimLooks(){let mb=0;for(const E of looks.values())mb+=E.mb||0;const t=performance.now();
+  for(let i=0;mb>LMB&&i<order.length;){const E=looks.get(order[i]);if(!E||!E.mb||t-E.used<20000||JOB&&JOB.E===E||PRI&&PRI[0]===E){i++;continue}
+    mb-=E.mb;order.splice(i,1);E.gone=true;if(E.H)S.remove(E.H.root);looks.delete(E.k)}}
 window.HERO3D={F,ANIMS,TOON,
   /* returns {c,sx} for a baked frame, or null while it is still being rendered */
   FOOT,PXU:F/(2*HALF),
@@ -3010,7 +3017,7 @@ window.HERO3D={F,ANIMS,TOON,
       /* a monster's first render (building its model, first draw on the GPU) is the one costly step: while the player walks or fights, it waits for a pause, at most one every 6 s */
       let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]){qset.delete(E.k+'#'+d+':'+anim);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
       if(!it)return;const[E,d,anim]=it;qset.delete(E.k+'#'+d+':'+anim);if(!E.H)lastNew=t0;JOB={E,d,anim}}
-    try{const r=bakeStep();if(r){JOB.E.s[JOB.d+':'+JOB.anim]=r;JOB=null}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
+    try{const r=bakeStep();if(r){const E=JOB.E;E.s[JOB.d+':'+JOB.anim]=r;JOB=null;if(looks.get(E.k)===E){E.mb=(E.mb||0)+r.c.width*r.c.height*4/1048576;trimLooks()}}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
       /* a failed render (lost context, canvas memory full) frees every cached model and strip and tries again shortly; only repeated failures fall back to 2D */
       for(const E of looks.values()){E.gone=true;if(E.H)S.remove(E.H.root)}looks.clear();order.length=0;for(const E of MOBS.values()){E.gone=true;if(E.H)S.remove(E.H.root)}MOBS.clear();morder.length=0;for(const k in SPOOL)delete SPOOL[k];
       window.__h3last=String(err&&err.message||err).slice(0,90);if(++FAILS>6){window.HERO3D.broken=true;window.__h3why='3D 그리기가 계속 실패해요: '+window.__h3last}else RETRY=performance.now()+1500*FAILS;return}}while(performance.now()-t0<ms)},
@@ -12810,7 +12817,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(h>.9){const[x,y]=inD(X,Y);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+1,y+1,3,1.5,0,0,6.283);g.fill();g.fillStyle=rad(g,x-1,y-1,0,3,['#c8c4b8','#7a766c']);g.beginPath();g.ellipse(x,y,2.6,1.7,0,0,6.283);g.fill()}}
     g.restore();
   }
-  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,nx:FNX,snowLitter:!DLAY,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
+  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,slice:D&&!/[?&]gslice=0\b/.test(location.search)?(MOBILE?3:4):0,/* b512 B-056: painting ahead pauses inside the long loops (?gslice=0 = old steps) */nx:FNX,snowLitter:!DLAY,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
   const FXG=!!(FXN&&(FIELDFX.groundGen?(yield* FIELDFX.groundGen(g,FXE)):FIELDFX.ground(g,FXE)));
   if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
@@ -14249,8 +14256,8 @@ const GPH={orc:72,dark:66,desert:86,ruin:70,giant:104,golem:104};
 /* b490 painted gates (art/field/g<theme>.webp posts, g<theme>b.webp crossbeams; ?gateart=0 = the drawn look). Posts stand on the same foot point and the beam
    still rests GPH px up, so nothing about the gate's tiles, blocking or fading changes. The beam is painted side-on: its log is sheared onto the A-B line,
    and each thing hanging from it (skull, rags, bone strings) is moved down the slope as a whole so it still hangs straight. */
-let GAPDX=0,GAPDY=0;const DKTORCH=[[-32.7,-56.6,0],[29.7,-32.5,1]];const GATEART=!/[?&]gateart=0\b/.test(location.search),NEWST=(()=>{/* B-050 3·4번 (지하던전 아치·비행선 계류 철탑): 폰 실측 전까지 기본 꺼짐. ?newst=1 켜기(이 기기에 기억), ?newst=0 끄기 */
-  try{const q=location.search.match(/[?&]newst=([01])\b/);if(q)localStorage.setItem('sonmat-newst',q[1]);return localStorage.getItem('sonmat-newst')==='1'}catch(e){return /[?&]newst=1\b/.test(location.search)}})(),GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11]};
+let GAPDX=0,GAPDY=0;const DKTORCH=[[-32.7,-56.6,0],[29.7,-32.5,1]];const GATEART=!/[?&]gateart=0\b/.test(location.search),NEWST=(()=>{/* B-050 4·5번 (비행선 계류 철탑·배 시간표 판): 기본 꺼짐(철탑은 새 여명의 마을 때 켬). ?newst=1 켜기(이 기기에 기억), ?newst=0 끄기 */
+  try{const q=location.search.match(/[?&]newst=([01])\b/);if(q)localStorage.setItem('sonmat-newst',q[1]);return localStorage.getItem('sonmat-newst')==='1'}catch(e){return /[?&]newst=1\b/.test(location.search)}})(),DKGATE=GATEART&&!/[?&]dkart=0\b/.test(location.search)/* B-050 3번 지하던전 아치: 폰 실측(b515 평균 118FPS) 후 기본 켬, 끄기 ?dkart=0. 철탑·배 시간표 판은 NEWST 그대로 꺼짐 */,GBLOG={gorcb:[8,15.5],gdesertb:[5.5,11],gruinb:[8,14]};
 function gateArt(cat){return GATEART&&window.FIELDART&&FIELDART.n(cat)?FIELDART.cells[cat]:null}
 function gateHang(p,y0){if(p.hg)return p.hg;const c=p.c,S=c.width/p.w,Y0=Math.round(y0*S),g=c.getContext('2d'),d=g.getImageData(0,Y0,c.width,c.height-Y0).data,W=c.width,H=c.height-Y0,col=new Uint8Array(W);
   for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(d[(y*W+x)*4+3]>16){col[x]=1;break}
@@ -14429,7 +14436,11 @@ function towerSpr(){return spr(200,450,100,410,g=>{
     /* spire */
     g.fillStyle=lin(g,-2,0,2,0,['#fff0b0','#d09028','#7a4a0a']);g.fillRect(-1.6,top-24,3.2,26);for(const y of[top-6,top-14])g.fillRect(-3.2,y,6.4,2);g.beginPath();g.arc(0,top-27,3.6,0,6.283);g.fill()}
 });}
-function drawTower(i,j,X,Y){if(!TWS)TWS=towerSpr();const cx=X,cy=Y+HH,t=time,beh=P.x+P.y<i+j+1&&Math.abs((P.x-P.y)-(i-j))<3.2&&P.x+P.y>i+j-14;ctx.save();if(beh)ctx.globalAlpha=.45;ctx.drawImage(TWS.c,cx-TWS.ax,cy-TWS.ay,TWS.w,TWS.h);ctx.restore();
+function drawTower(i,j,X,Y){const cx=X,cy=Y+HH,t=time,beh=P.x+P.y<i+j+1&&Math.abs((P.x-P.y)-(i-j))<3.2&&P.x+P.y>i+j-14;
+  /* B-050 7번: painted stone tower (art/field/ctower.webp), same spot and size; the door is dark with only a small warm torch light, no glowing portal, beacon or motes */
+  if(GATEART&&window.FIELDART&&FIELDART.n('ctower')){const p=FIELDART.cells.ctower[0];ctx.save();if(beh)ctx.globalAlpha=.45;ctx.drawImage(p.c,cx-p.fx,cy-p.fy,p.w,p.h);ctx.restore();
+    lights.push([cx,cy-16,90,'255,190,110',.28+.03*Math.sin(t*5)]);return}
+  if(!TWS)TWS=towerSpr();ctx.save();if(beh)ctx.globalAlpha=.45;ctx.drawImage(TWS.c,cx-TWS.ax,cy-TWS.ay,TWS.w,TWS.h);ctx.restore();
   /* live bits: door portal, beacon, motes */
   const dy=cy-9+26,dw=17,dh=50;ctx.save();ctx.globalCompositeOperation='lighter';
   ctx.beginPath();ctx.moveTo(cx-dw,dy);ctx.lineTo(cx-dw,dy-dh+dw);ctx.arc(cx,dy-dh+dw,dw,Math.PI,0);ctx.lineTo(cx+dw,dy);ctx.closePath();ctx.save();ctx.clip();
@@ -14547,7 +14558,7 @@ function drawStairs(o,i,j,X,Y){const P3=(u,v,z=0)=>[X+(u-v)*HW,Y+(u+v)*HH-z];
   const quad=(u0,u1,v0,v1,z)=>[P3(u0,v0,z),P3(u1,v0,z),P3(u1,v1,z),P3(u0,v1,z)],t=time,over=i==DK.x&&j==DK.y,ic=DLAY==4||(!DLAY&&i==FCE.x&&j==FCE.y),sth=DLAY||(ic?4:i==SE.x&&j==SE.y?3:1);ctx.save();ctx.lineJoin='round';
   /* b492 지하던전 입구 (B-050 3번): one painted piece (art/field/dkgate.webp) for the grey stone arch and the stairwell under it, with two small
      torch flames in its iron sconces. Same tile, same portal, nothing else changes. ?gateart=0 = the drawn arch and the themed stairwell. */
-  if(o==31&&over&&GATEART&&NEWST&&window.FIELDART&&FIELDART.n('dkgate')){const p=FIELDART.cells.dkgate[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);
+  if(o==31&&over&&DKGATE&&window.FIELDART&&FIELDART.n('dkgate')){const p=FIELDART.cells.dkgate[0];ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);
     for(const[dx,dy,k]of DKTORCH){const fx=X+dx,fy=Y+dy,fl=1+Math.sin(t*13+k*2.1)*.13+Math.sin(t*7.3+k)*.07;
       ctx.fillStyle='#e8661c';ctx.beginPath();ctx.moveTo(fx-3,fy);ctx.quadraticCurveTo(fx-3,fy-6*fl,fx+Math.sin(t*5+k)*.8,fy-11*fl);ctx.quadraticCurveTo(fx+3,fy-6*fl,fx+3,fy);ctx.closePath();ctx.fill();
       ctx.fillStyle='#ffc45a';ctx.beginPath();ctx.moveTo(fx-1.6,fy);ctx.quadraticCurveTo(fx-1.4,fy-4*fl,fx,fy-7*fl);ctx.quadraticCurveTo(fx+1.4,fy-4*fl,fx+1.6,fy);ctx.closePath();ctx.fill();
@@ -15394,7 +15405,7 @@ function draw(){
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
-      if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
+      if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}
         if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
@@ -15661,7 +15672,9 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
   else if(!P.dead&&!(heroPW%6)){const lk={g:P.gender,cls:P.cls,eq:INV.eq},tm=target&&!target.dead&&dist(P,target)<4?target:null,ax=tm?(tm.x-P.x)-(tm.y-P.y):P.fx,ay=tm?((tm.x-P.x)+(tm.y-P.y))/2:P.fy,d0=(Math.round(Math.atan2(ay,ax)/(Math.PI/4))+8+HDIR)%8,wk=wKind(),AN=wk=='bow'?['idle','shot','walk']:wk=='staff'?['idle','sA','sB','sC','sE','walk']:['idle','sA','sB','sC','sE','walk'];
     /* the strips that face the target (or the current facing) first: idle and every swing, so a blow never shows a borrowed pose turned the wrong way */
     let done=false;for(const dd of[0,1,-1,2,-2,3,-3,4]){const d=(d0+dd+8)%8;for(const a of AN)if(!HERO3D.has(lk,d,a)){HERO3D.rush(lk,d,a);done=true;break}if(done)break}}/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */
-  if(HERO3D.busy()){if(MOBILE){const calm=P.voy||!act,gap=calm?Math.max(24,Math.min(90,bakeMS*4)):Math.max(45,Math.min(220,bakeMS*6));/* on a slow frame rate (heavy zones, weaker phones) the 3D bake must still move forward, or monsters would stay 2D forever */if(((ft<24||calm&&ft<34)&&now-bakeAT>gap)||now-bakeAT>(calm?300:700)){bakeAT=now;const b0=performance.now();HERO3D.pump(calm?2:.5,act&&!P.voy);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if((!act||P.voy)&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
+  /* b512 B-056: a voyage counted as calm, so the 3D bakes (each stalls a phone's GPU) ran at full pace; on the airship the whole picture scrolls,
+     so in flight they keep the in-play pace instead (?gslice=0 = old pace) */const FLY=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'&&!/[?&]gslice=0\b/.test(location.search);
+  if(HERO3D.busy()){if(MOBILE){const calm=!FLY&&(P.voy||!act),gap=calm?Math.max(24,Math.min(90,bakeMS*4)):Math.max(45,Math.min(220,bakeMS*6));/* on a slow frame rate (heavy zones, weaker phones) the 3D bake must still move forward, or monsters would stay 2D forever */if(((ft<24||calm&&ft<34)&&now-bakeAT>gap)||now-bakeAT>(calm?300:700)){bakeAT=now;const b0=performance.now();HERO3D.pump(calm?2:.5,act&&!P.voy);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if((!act||P.voy)&&!FLY&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     /* b453 safety net for ?sharp=1 on phones (heat can't be tested ahead): if the phone stays under 35 fps for about 20 s in a row
        (a hot or weak phone), the sharp resolution floor steps back to the old one for the rest of the session */

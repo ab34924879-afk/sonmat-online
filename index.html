@@ -1102,7 +1102,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=510"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=512"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script src="art/field/meta.js?v=15"></script><script src="fieldart/fieldart.js?v=6"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=485"></script>
@@ -2986,9 +2986,16 @@ const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const 
 const Q=[];let qset=new Set();
 let PRI=null;function want(E,d,anim,first){const k=d+':'+anim;if(E.s[k]||qset.has(E.k+'#'+k))return;qset.add(E.k+'#'+k);if(first)Q.unshift([E,d,anim]);else Q.push([E,d,anim])}
 /* least-recently-used cache of looks; the look being baked right now is never the one evicted (evicting it restarted the bake forever and left every sprite 2D) */
-function entry(look){const k=key(look);let E=looks.get(k);if(E){if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
-    E={k,look:JSON.parse(JSON.stringify(look)),s:{},H:null};looks.set(k,E);order.push(k);
+function entry(look){const k=key(look);let E=looks.get(k);if(E){E.used=performance.now();if(order[order.length-1]!==k){const i=order.indexOf(k);if(i>=0)order.splice(i,1);order.push(k)}return E}
+    E={k,look:JSON.parse(JSON.stringify(look)),s:{},H:null,used:performance.now()};looks.set(k,E);order.push(k);
     for(let i=0;order.length>(LOWB?16:24)&&i<order.length-1;){const old=looks.get(order[i]);if(old&&((JOB&&JOB.E===old)||(PRI&&PRI[0]===old))){i++;continue}order.splice(i,1);if(old){old.gone=true;if(old.H)S.remove(old.H.root);looks.delete(old.k)}}return E}
+/* b512 long play: every change of weapon or armour bakes a whole new set (~57 MB of canvas) and up to 16 (PC 24) old sets were kept, so a phone could
+   collect ~900 MB over a long session. Past LMB, sets nobody has shown for 20 s are let go, oldest first; whatever is on screen (you, players nearby) is
+   never touched, so nothing is baked over and over. Worn again later, a set is baked again exactly like a new one */
+const LMB=LOWB?150:300;
+function trimLooks(){let mb=0;for(const E of looks.values())mb+=E.mb||0;const t=performance.now();
+  for(let i=0;mb>LMB&&i<order.length;){const E=looks.get(order[i]);if(!E||!E.mb||t-E.used<20000||JOB&&JOB.E===E||PRI&&PRI[0]===E){i++;continue}
+    mb-=E.mb;order.splice(i,1);E.gone=true;if(E.H)S.remove(E.H.root);looks.delete(E.k)}}
 window.HERO3D={F,ANIMS,TOON,
   /* returns {c,sx} for a baked frame, or null while it is still being rendered */
   FOOT,PXU:F/(2*HALF),
@@ -3010,7 +3017,7 @@ window.HERO3D={F,ANIMS,TOON,
       /* a monster's first render (building its model, first draw on the GPU) is the one costly step: while the player walks or fights, it waits for a pause, at most one every 6 s */
       let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]){qset.delete(E.k+'#'+d+':'+anim);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
       if(!it)return;const[E,d,anim]=it;qset.delete(E.k+'#'+d+':'+anim);if(!E.H)lastNew=t0;JOB={E,d,anim}}
-    try{const r=bakeStep();if(r){JOB.E.s[JOB.d+':'+JOB.anim]=r;JOB=null}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
+    try{const r=bakeStep();if(r){const E=JOB.E;E.s[JOB.d+':'+JOB.anim]=r;JOB=null;if(looks.get(E.k)===E){E.mb=(E.mb||0)+r.c.width*r.c.height*4/1048576;trimLooks()}}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
       /* a failed render (lost context, canvas memory full) frees every cached model and strip and tries again shortly; only repeated failures fall back to 2D */
       for(const E of looks.values()){E.gone=true;if(E.H)S.remove(E.H.root)}looks.clear();order.length=0;for(const E of MOBS.values()){E.gone=true;if(E.H)S.remove(E.H.root)}MOBS.clear();morder.length=0;for(const k in SPOOL)delete SPOOL[k];
       window.__h3last=String(err&&err.message||err).slice(0,90);if(++FAILS>6){window.HERO3D.broken=true;window.__h3why='3D 그리기가 계속 실패해요: '+window.__h3last}else RETRY=performance.now()+1500*FAILS;return}}while(performance.now()-t0<ms)},
@@ -12810,7 +12817,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(h>.9){const[x,y]=inD(X,Y);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+1,y+1,3,1.5,0,0,6.283);g.fill();g.fillStyle=rad(g,x-1,y-1,0,3,['#c8c4b8','#7a766c']);g.beginPath();g.ellipse(x,y,2.6,1.7,0,0,6.283);g.fill()}}
     g.restore();
   }
-  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,nx:FNX,snowLitter:!DLAY,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
+  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,slice:D&&!/[?&]gslice=0\b/.test(location.search)?(MOBILE?3:4):0,/* b512 B-056: painting ahead pauses inside the long loops (?gslice=0 = old steps) */nx:FNX,snowLitter:!DLAY,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
   const FXG=!!(FXN&&(FIELDFX.groundGen?(yield* FIELDFX.groundGen(g,FXE)):FIELDFX.ground(g,FXE)));
   if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
@@ -15661,7 +15668,9 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
   else if(!P.dead&&!(heroPW%6)){const lk={g:P.gender,cls:P.cls,eq:INV.eq},tm=target&&!target.dead&&dist(P,target)<4?target:null,ax=tm?(tm.x-P.x)-(tm.y-P.y):P.fx,ay=tm?((tm.x-P.x)+(tm.y-P.y))/2:P.fy,d0=(Math.round(Math.atan2(ay,ax)/(Math.PI/4))+8+HDIR)%8,wk=wKind(),AN=wk=='bow'?['idle','shot','walk']:wk=='staff'?['idle','sA','sB','sC','sE','walk']:['idle','sA','sB','sC','sE','walk'];
     /* the strips that face the target (or the current facing) first: idle and every swing, so a blow never shows a borrowed pose turned the wrong way */
     let done=false;for(const dd of[0,1,-1,2,-2,3,-3,4]){const d=(d0+dd+8)%8;for(const a of AN)if(!HERO3D.has(lk,d,a)){HERO3D.rush(lk,d,a);done=true;break}if(done)break}}/* phones: each 3D bake step stalls the GPU, so bake at most one step every 110ms when standing and every 300ms in play, and only on a smooth frame; PCs keep the faster pace */
-  if(HERO3D.busy()){if(MOBILE){const calm=P.voy||!act,gap=calm?Math.max(24,Math.min(90,bakeMS*4)):Math.max(45,Math.min(220,bakeMS*6));/* on a slow frame rate (heavy zones, weaker phones) the 3D bake must still move forward, or monsters would stay 2D forever */if(((ft<24||calm&&ft<34)&&now-bakeAT>gap)||now-bakeAT>(calm?300:700)){bakeAT=now;const b0=performance.now();HERO3D.pump(calm?2:.5,act&&!P.voy);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if((!act||P.voy)&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
+  /* b512 B-056: a voyage counted as calm, so the 3D bakes (each stalls a phone's GPU) ran at full pace; on the airship the whole picture scrolls,
+     so in flight they keep the in-play pace instead (?gslice=0 = old pace) */const FLY=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'&&!/[?&]gslice=0\b/.test(location.search);
+  if(HERO3D.busy()){if(MOBILE){const calm=!FLY&&(P.voy||!act),gap=calm?Math.max(24,Math.min(90,bakeMS*4)):Math.max(45,Math.min(220,bakeMS*6));/* on a slow frame rate (heavy zones, weaker phones) the 3D bake must still move forward, or monsters would stay 2D forever */if(((ft<24||calm&&ft<34)&&now-bakeAT>gap)||now-bakeAT>(calm?300:700)){bakeAT=now;const b0=performance.now();HERO3D.pump(calm?2:.5,act&&!P.voy);bakeMS=bakeMS*.7+(performance.now()-b0)*.3}}else if(!act){if(ft<21||!(heroPW%3))HERO3D.pump(ft<21?4:1)}else if(ft<26&&now-bakeAT>120){bakeAT=now;HERO3D.pump(.5,true)}}else if((!act||P.voy)&&!FLY&&!(heroPW%30))mobWarm()}}const dt=Math.max(0,Math.min(.05,(now-prev)/1000));
   if(started&&!document.hidden&&now-prev<500){FPSW.t+=now-prev;FPSW.n++;if(now-prev>45&&!(window.HERO3D&&HERO3D.busy()))FPSW.sp=(FPSW.sp||0)+1;if(FPSW.t>2500){const fps=FPSW.n*1000/FPSW.t,sp=FPSW.sp||0;FPSW.t=FPSW.n=FPSW.sp=0;
     /* b453 safety net for ?sharp=1 on phones (heat can't be tested ahead): if the phone stays under 35 fps for about 20 s in a row
        (a hot or weak phone), the sharp resolution floor steps back to the old one for the rest of the session */

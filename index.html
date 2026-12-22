@@ -881,11 +881,11 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=551"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=549"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=556"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=4"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
-<script src="world/firenest.js?v=537"></script>
+<script src="world/firenest.js?v=556"></script>
 <script src="world/stairs.js?v=541"></script>
 <script src="world/daynight.js?v=510"></script>
 <script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
@@ -1118,7 +1118,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=549"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
@@ -12939,7 +12939,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
     const lv=mLv(i+.5,j+.5),n=noise(i/7,j/7,551)*.7+noise(i/2.5,j/2.5,553)*.3;if(lv>=3)return n<.5?18:16;if(lv==2)return n<.45?16:n<.7?18:6;return n<.38?16:n>.62?17:6};
   /* clarity: the paving's base goes down first as one shape and each tile's stones may reach a little over its edge. Laid tile by tile, every
      tile's base cut a hairline through the stones of the tile before it, which showed as a diamond grid over the plaza */
-  const PV1=!!(D&&D.sol&&CLARITY.ground),pv=(i,j,q)=>PV1&&T[q]==STONE&&ISL[q]!=2&&PEPAVE(i,j)&&!PAVEPH;
+  const PV1=!!(D&&D.cl&&D.cl.pave&&CLARITY.ground),pv=(i,j,q)=>PV1&&T[q]==STONE&&ISL[q]!=2&&PEPAVE(i,j)&&!PAVEPH;
   if(PV1){g.fillStyle='hsl(34,8%,47%)';g.beginPath();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(!pv(i,j,id(i,j)))continue;const X=(i-j)*HW+OX,Y=(i+j)*HH;g.moveTo(X,Y-.6);g.lineTo(X+HW+1.2,Y+HH);g.lineTo(X,Y+2*HH+.6);g.lineTo(X-HW-1.2,Y+HH);g.closePath()}g.fill('nonzero')}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,2);
     const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0||ISL[q]==1&&islCls(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
@@ -13011,7 +13011,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
       if(h>.9){const[x,y]=inD(X,Y);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x+1,y+1,3,1.5,0,0,6.283);g.fill();g.fillStyle=rad(g,x-1,y-1,0,3,['#c8c4b8','#7a766c']);g.beginPath();g.ellipse(x,y,2.6,1.7,0,0,6.283);g.fill()}}
     g.restore();
   }
-  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,slice:D&&!/[?&]gslice=0\b/.test(location.search)?(MOBILE?3:4):0,/* b512 B-056: painting ahead pauses inside the long loops (?gslice=0 = old steps) */nx:FNX,snowLitter:!DLAY,sol:D&&D.sol,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
+  const FXE={darkW:FRS.has('A')?(FRW.dk||(FRW.dk=frZoneW(z=>FRDZ.has(z)))):null,desert:FRS.has('B')?(FRW.ds||(FRW.ds=((f)=>(u,v)=>f(u,v)>.5)(frZoneW(z=>FRSZ.has(z))))):null,orcPlain:FRS.has('D')?(FRW.op||(FRW.op=((f)=>(i,j)=>f(i+.5,j+.5)>.5)(frZoneW(z=>z=='오크 벌판'||z=='오크 야영지')))):null,campW:FRS.has('G2')?((cx,cy,R)=>(u,v)=>{const d=Math.hypot(u-cx,v-cy);return d<R-4?1:d>R+3?0:(R+3-d)/7})(S1C.x+22*WSC,S1C.y+2*WSC,9*WSC):null,T,N,HW,HH,OX,GTX,O,PIERM,MOBILE,BI0,BI1,BJ0,BJ1,chunk:D?12:20,slice:D&&!/[?&]gslice=0\b/.test(location.search)?(MOBILE?3:4):0,/* b512 B-056: painting ahead pauses inside the long loops (?gslice=0 = old steps) */nx:FNX,snowLitter:!DLAY,cl:D&&D.cl,islCls,ISL,pathEdge:PEDG&&!DLAY?pathEdge:null,TY:{GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}};yield 0;
   const FXG=!!(FXN&&(FIELDFX.groundGen?(yield* FIELDFX.groundGen(g,FXE)):FIELDFX.ground(g,FXE)));
   if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
@@ -13087,7 +13087,10 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   if(CUT)yield 1;
   // fine painterly grain, clipped to the map
   {rT(7,7,7);const nz=document.createElement('canvas');nz.width=nz.height=128;const nc=nz.getContext('2d'),im=nc.createImageData(128,128);for(let k=0;k<im.data.length;k+=4){const v=r()*255|0;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}nc.putImageData(im,0,0);
-   g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=D&&D.sol&&CLARITY.ground?D.sol.grain:.09;/* clarity: at 1:1 the grain reads as grit */g.fillStyle=g.createPattern(nz,'repeat');if(D)g.fillRect(D.bx,D.by,D.c.width/GS,D.c.height/GS);else g.fillRect(0,0,GW,GH);g.restore()}
+   g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=D&&D.cl&&CLARITY.ground?D.cl.grain:.09;/* clarity: at 1:1 the grain reads as grit */g.fillStyle=g.createPattern(nz,'repeat');
+   const OWK=D&&D.cl&&D.cl.oldWater&&CLARITY.ground&&D.wm?clWater(D,BI0,BI1,BJ0,BJ1):null,bw=D?D.c.width/GS:0,bh=D?D.c.height/GS:0;D&&(D.ow=OWK);
+   if(OWK){/* the approved rivers and lakes keep their grain */const L=new Path2D(OWK);L.rect(D.bx,D.by,bw,bh);g.save();g.clip(L,'evenodd');g.fillRect(D.bx,D.by,bw,bh);g.restore();g.clip(OWK);g.globalAlpha=.09;g.fillRect(D.bx,D.by,bw,bh)}
+   else if(D)g.fillRect(D.bx,D.by,bw,bh);else g.fillRect(0,0,GW,GH);g.restore()}
   if(CUT)yield 1;gtn=0;
   // lily pads, mushrooms and stepping stones
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,6);const q=id(i,j),X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=hash(i+21,j+7);
@@ -13098,9 +13101,11 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
     else if(T[q]==GR&&!O[q]&&h<.025){for(let k=0;k<3;k++){const x=X+(hash(i+k,j)-.5)*20,y=Y+(hash(i,j+k)-.5)*8;g.fillStyle='#e9dcc0';g.fillRect(x-.8,y-3,1.6,3);g.fillStyle=k==1?'#c9402e':'#b5733a';g.beginPath();g.ellipse(x,y-3,3,1.8,0,Math.PI,0);g.fill();if(k==1){circ(x-1,y-3.8,.5,'#fff',g);circ(x+1,y-3.5,.5,'#fff',g)}}}
     else if(T[q]==DIRT&&town(i+.5,j+.5)&&h<.35){g.fillStyle='rgba(150,140,125,.85)';g.beginPath();g.ellipse(X+(h-.17)*40,Y+(hash(i,j)-.5)*10,6,3,0,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(X+(h-.17)*40-1,Y+(hash(i,j)-.5)*10-1,4,1.6,0,0,6.283);g.fill()}}
   // contact shadows under trees/rocks (sun from upper left), bushes and flowers
-  const CLS=D&&D.sol&&CLARITY.shade(g,{O,N,HW,HH,OX,on:solT,look:D.sol,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});if(CUT)yield 1;
+  /* clarity: by tile, whatever look the chunk has, so a shadow is never cut at a chunk's edge. 솔빛's only in its own chunks (the strait lies between) */
+  const CLS=[];if(D&&!DLAY&&window.CLARITY&&CLARITY.live.length){const seen=new Set();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){const L=clT(i,j);if(L&&(L.k!='sol'||D.cl==L))seen.add(L)}
+    for(const L of seen){if(CLARITY.shade(g,{O,N,HW,HH,OX,on:(i,j)=>clT(i,j)==L&&!CLGATE(i,j),look:L,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1}))CLS.push(L);if(CUT)yield 1}}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,7);const o=O[id(i,j)],X=(i-j)*HW+OX,Y=(i+j)*HH+HH;
-    if(o==1&&!(CLS&&solT(i,j))||o==2||o==3||o==11||o==12||o==15||o==16||o==17||o==19||o==20||o==22){const w=o==1?30:o==11?24:16;g.fillStyle=rad(g,X+10,Y+3,0,w,['rgba(0,0,0,.38)','rgba(0,0,0,0)']);g.save();g.translate(X+10,Y+3);g.scale(1,.45);g.beginPath();g.arc(0,0,w,0,6.283);g.restore();g.fill()}
+    if(o==1&&!(CLS.length&&CLS.includes(clT(i,j)))||o==2||o==3||o==11||o==12||o==15||o==16||o==17||o==19||o==20||o==22){const w=o==1?30:o==11?24:16;g.fillStyle=rad(g,X+10,Y+3,0,w,['rgba(0,0,0,.38)','rgba(0,0,0,0)']);g.save();g.translate(X+10,Y+3);g.scale(1,.45);g.beginPath();g.arc(0,0,w,0,6.283);g.restore();g.fill()}
     if(o==5&&window.FIELDART&&FIELDART.ready){const cx=X+(hash(i,j+4)-.5)*16,cy=Y+2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx+3,cy,13,5,0,0,6.283);g.fill();FIELDART.stamp(g,'shrub',hash(i,j+6)*4|0,cx,cy+2,20+hash(i+3,j)*6)}
     else if(o==6&&window.FIELDART&&FIELDART.ready){for(let k=0;k<3;k++)FIELDART.stamp(g,'flower',(i+j+k)%4,X+(hash(i+k,j)-.5)*30,Y+(hash(i,j+k)-.5)*12+3,9)}
     else if(o==5){const cx=X+(hash(i,j+4)-.5)*16,cy=Y+2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx+3,cy,13,5,0,0,6.283);g.fill();
@@ -13131,6 +13136,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
      g.globalCompositeOperation='multiply';g.fillStyle='rgb(222,214,198)';g.fillRect(bx,by,bw,bh)}
    else{g.globalCompositeOperation='source-atop';g.fillStyle='rgba(70,66,56,.2)';g.fillRect(bx,by,bw,bh)}
    g.restore()}
+  if(D&&D.ow){if(CUT)yield 1;clSoft(g,D,D.s0)}
 }
 
 const WR=8,SCT=40,SEAC=new Map();let SEAF0=null;
@@ -14135,19 +14141,21 @@ let TBW=null;function townArt(bd,warm){if(bd.snow||bd.des||!window.FIELDART)retu
      until it is in, an opening door keeps the closed picture instead of flashing the old brown box */
   const LO=DOOR2?FIELDART.want(D.cat+'o'):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
   const op=bd.op&&!wait2;
-  const sol=!!window.CLARITY&&solT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'')+(sol?'s':'');if(TBA[key])return warm?null:TBA[key];
+  const cl=clT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(mir?'m':'')+(op?(open2?'O':'o'):'')+(cl?'_'+cl.k:'');if(TBA[key])return warm?null:TBA[key];
   const p=L[D.k],W2=p.c.width,f=p.h/D.h0,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2,ay=p.h-3*HH-4,pt=([x,y])=>[fx(x)/2-ax,y*f/2-ay];
   const c=document.createElement('canvas');c.width=W2;c.height=p.c.height;const g=c.getContext('2d');
   if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(open2?LO[D.k].c:p.c,0,0);g.setTransform(1,0,0,1,0,0);
   if(op&&!open2){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
-  const r={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1};if(warm)return{key,r,it:CLARITY.crispG(c)};
-  if(sol)r.c=CLARITY.crisp(c);return TBA[key]=r}
+  const r={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1};if(warm)return{key,r,it:CLARITY.crispG(c,cl)};
+  if(cl)r.c=CLARITY.crisp(c,cl);return TBA[key]=r}
 /* b549 B-090: the clarity copies of the village's buildings, door shut and door open, are made before they are first on screen, a couple of
    milliseconds at a time, instead of in the one frame that first shows them. Drawn first all the same? Then that frame makes it, as before */
 function townWarm(){if(!TBW){if((townWarm.n=(townWarm.n||0)+1)%15)return false;
-    for(const bd of BLD)if(!bd.snow&&!bd.des&&Math.hypot(bd.i-P.x,bd.j-P.y)<34&&solT(bd.i,bd.j)&&(TBW=townArt(Object.assign({},bd,{op:false}),1)||townArt(Object.assign({},bd,{op:true}),1)))break;
+    for(const bd of BLD){if(Math.hypot(bd.i-P.x,bd.j-P.y)>=34)continue;const L=clT(bd.i,bd.j);if(!L)continue;
+      /* the desert's and the snow town's painted houses wait in the clarity queue (CLARITY.step) */if(bd.des||bd.snow){const s=bd.des?(FIELDART.want(bd.des[0])||[])[bd.des[1]]:snowArt(bd);if(s)CLARITY.img(s.c,L);continue}
+      if(TBW=townArt(Object.assign({},bd,{op:false}),1)||townArt(Object.assign({},bd,{op:true}),1))break}
     return false}
   const t0=performance.now();do{const s=TBA[TBW.key]?null:TBW.it.next();if(!s||s.done){if(s){TBW.r.c=s.value;TBA[TBW.key]=TBW.r}TBW=null;break}}while(performance.now()-t0<2);return true}
 let GINIT=0;
@@ -14157,18 +14165,28 @@ const GT=[],GTS=1024,GC=new Map();
    floors use the same chunks, keyed by layer */
 const GCH=1024,GCK=new Map(),MGS=(()=>{const v=+new URLSearchParams(location.search).get('mgs');return v>=.5&&v<=2?v:window.SHARPON?1.2:.8})();let gJump=1,gPre=0,GJOB=null;
 function buildLayGround(l){LAYS[l].G=1}
-/* clarity: only 솔빛 so far (world/clarity.js LOOK). solT: is this tile on 솔빛's island; gSol: is this ground chunk 솔빛's (its land, not the far
-   shore of the strait, fills more of the chunk).
-   Every other region keeps its own approved look, baked at GS exactly as before */
-const SOLM=new Uint8Array(N*N),SOLC=new Map(),solT=(i,j)=>{if(i<0||j<0||i>=N||j>=N)return false;const q=id(i,j);return(SOLM[q]||(SOLM[q]=S1E(i+.5,j+.5)<1.1?2:1))==2};
-function gSol(cx,cy){if(DLAY||!window.CLARITY||!CLARITY.on)return null;const k=cx*512+cy;let v=SOLC.get(k);if(v==null){let a=0,b=0;const R=gRange(cx,cy);
-    for(let j=R.j0;j<R.j1;j++)for(let i=R.i0;i<R.i1;i++){const X=(i-j)*HW+OX,Y=(i+j+1)*HH;if(X<cx*GCH||X>(cx+1)*GCH||Y<cy*GCH||Y>(cy+1)*GCH)continue;if(solT(i,j))a++;else if(T[id(i,j)]!=WATER)b++}v=a>b?1:0;SOLC.set(k,v)}return v?CLARITY.LOOK.sol:null}
-/* clarity: 솔빛's chunks are baked at the scale the screen really shows (GSF), so the ground is copied 1:1 instead of being stretched a little on
+/* clarity (world/clarity.js LOOK): clT = the look of the region this tile is in, or null where the region keeps its old look; gLook = the look of a
+   ground chunk: the regions with a look must hold more than half of its land (솔빛: more than half by itself, not the far shore of the strait).
+   Every other region is baked at GS exactly as before */
+const CLM=new Uint8Array(N*N),CLC=new Map(),CLZ={'오크 벌판':'orc','오크 야영지':'orc','거미 숲':'spider','거미 숲 (남쪽)':'spider','지하던전 입구':'spider','불모의 사막':'desert','잊힌 사막 신전':'desert','모래바람 오아시스':'desert','붉은모래 마을':'desert'};
+function clT(i,j){if(i<0||j<0||i>=N||j>=N||DLAY||!window.CLARITY)return null;const q=id(i,j);let c=CLM[q];
+  if(!c){const l=S1E(i+.5,j+.5)<1.1?'sol':ISL[q]==1?'fire':ISL[q]==2?'snow':SEA[q]||Math.hypot(i+.5-HV.x,j+.5-HV.y)<HVR+4/* 바람항 and its houses */?'':CLZ[zoneOf(i+.5,j+.5)];c=CLM[q]=CLARITY.live.findIndex(L=>L.k==l)+2}return CLARITY.live[c-2]||null}
+/* the round open arch of 붉은모래 마을's teleporter does not fill its 3x3 block, so a block-shaped shadow would stick out on both sides */
+const CLGATE=(i,j)=>DVB.some(b=>b.des[0]=='dbld1'&&b.des[1]==4&&i>=b.i&&i<b.i+3&&j>=b.j&&j<b.j+3);
+/* the inland water of a chunk (fieldfx/water.js) as one path, and that water shown just as sharp as a chunk without a look has it: the chunk is baked at
+   a higher scale, so its water is mixed with a copy brought down to the old scale and back up. Its approved look must not change with the ground round it */
+function clWater(D,i0,i1,j0,j1){const p=new Path2D();let n=0;for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){let w=false;for(let b=-1;b<=1&&!w;b++)for(let a=-1;a<=1;a++)if(i+a>=0&&j+b>=0&&i+a<N&&j+b<N&&WATERFX.on(id(i+a,j+b))){w=true;break}/* with one tile of bank round it */if(!w)continue;const X=(i-j)*HW+OX,Y=(i+j)*HH;n++;p.moveTo(X,Y);p.lineTo(X+HW,Y+HH);p.lineTo(X,Y+2*HH);p.lineTo(X-HW,Y+HH);p.closePath()}return n?p:null}
+function clSoft(g,D,s0){const w=D.c.width,k=s0/GS;if(k>=1)return;const o=document.createElement('canvas');o.width=o.height=Math.ceil(w*k);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(D.c,0,0,w*k,w*k);
+  g.save();g.clip(D.ow);g.globalAlpha=.5;/* half: measured on the screen, this gives the contrast the stretched old chunk has (within about 5%) */g.imageSmoothingQuality='low';g.drawImage(o,0,0,w*k,w*k,D.bx,D.by,w/GS,w/GS);g.restore();o.width=0}
+function gLook(cx,cy){if(DLAY||!window.CLARITY||!CLARITY.on)return null;const k=cx*512+cy;let v=CLC.get(k);if(v===undefined){const n=new Map();let a=0,b=0,h=0;const R=gRange(cx,cy);
+    for(let j=R.j0;j<R.j1;j++)for(let i=R.i0;i<R.i1;i++){const X=(i-j)*HW+OX,Y=(i+j+1)*HH;if(X<cx*GCH||X>(cx+1)*GCH||Y<cy*GCH||Y>(cy+1)*GCH)continue;const L=clT(i,j);if(L){a++;n.set(L,(n.get(L)||0)+1)}else if(T[id(i,j)]!=WATER){b++;if(Math.hypot(i+.5-HV.x,j+.5-HV.y)<HVR)h++}}
+    v=null;if(a>b&&h<12/* 바람항 stands inside 오크 벌판 and keeps its old ground: it has no approved look of its own */)for(const[L,c]of n)if((L.k!='sol'||c*2>a+b)&&(!v||c>n.get(v)))v=L;CLC.set(k,v)}return v}
+/* clarity: chunks of a region with a look are baked at the scale the screen really shows (GSF), so the ground is copied 1:1 instead of being stretched a little on
    every frame. On every teleport (gJump, when the chunks on screen are painted anyway), and in the first seconds while the bottom bar settles */
 let GSF=0;
 function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(2,k));
   if(gFit.k!==w){gFit.k=w;gFit.c=0}if(!gJump&&++gFit.c<20)return;/* wait until the size holds still */
-  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&GJOB.D.sol){GJOB.c.width=GJOB.c.height=0;GJOB=null}for(const[k0,t]of GCK)if(t.sol){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
+  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&GJOB.D.cl){GJOB.c.width=GJOB.c.height=0;GJOB=null}for(const[k0,t]of GCK)if(t.cl){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
 /* going full screen or turning the phone changes what the screen shows: look again for a few seconds (not on every resize: the keyboard is one too) */
 for(const e of['fullscreenchange','webkitfullscreenchange','orientationchange'])(e[0]=='o'?window:document).addEventListener(e,()=>{gFit.n=0;gFit.t=0});
 function groundInit(){if(GINIT)return;GINIT=1;
@@ -14197,14 +14215,14 @@ function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas
 /* b528 B-059: 9 (was 8) on sharp phones. A screen near a chunk corner wants 3 x 3 chunks; with 8 places, walking back and forth there
    (the spider forest bridge) threw one out and painted it again on every crossing */
 const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
-let SOLP=false;/* the player is on 솔빛's island */
-const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&SOLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(SOLP&&GSF||GS))*(1.4/(SOLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
+let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
+const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');const sol=gSol(cx,cy),s=sol&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,sol,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
+  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{return J.it.next()}finally{GS=g}}
-function gDone(J){const wl=J.D&&J.D.wm?WATERFX.mid(J.D,J.s):null;const t={wl,c:J.c,s:J.s,sol:!!J.D.sol,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
+function gDone(J){const wl=J.D&&J.D.wm?WATERFX.mid(J.D,J.s):null;const t={wl,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
   /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
   for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
@@ -14241,7 +14259,7 @@ function gRun(J,ms,cuts){const t0=performance.now();
     if(v&&!side&&--cuts<1||performance.now()-t0>ms){if(GDRAIN)gDrain(J.c);return}}}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
-if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(CLARITY.of);
+if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(s=>CLARITY.warm(s));
   for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
 /* river current: short bright streaks drifting downstream */
 function drawRiverFx(){const NW=!DLAY&&SEAF0&&WTRON();if(NW&&WATERFX.lift&&window.DAYNIGHT){const L=[],x0=camX+OX;for(let cy=Math.floor(camY/GCH);cy*GCH<camY+H;cy++)for(let cx=Math.floor(x0/GCH);cx*GCH<x0+W;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.wl)L.push([t.wl,cx*GCH-x0,cy*GCH-camY,t.c.width/t.s])}WATERFX.night(ctx,L,DAYNIGHT.k)}if(NW)WATERFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,FX:RFX,RM:RIVM,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q]||NW&&WATERFX.on(q))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
@@ -14627,7 +14645,7 @@ function wallPiece(th,X,Y,i,j){const sd=hash(i+5,j+3);ctx.lineJoin='round';ctx.s
     if(L){const p=L[(hash(i+9,j+4)*L.length)|0];let c=p.c,fx=p.fx;if(sd2>0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm;fx=p.w-p.fx}
       ctx.drawImage(c,X-fx+GAPDX*sd2*-1,Y+5-p.fy+GAPDY,p.w,p.h);return}}
   if(WA){const p=WA[(sd*WA.length)|0];let c=p.c;if(dir[0]==0){if(!p.cm){p.cm=document.createElement('canvas');p.cm.width=p.c.width;p.cm.height=p.c.height;const g2=p.cm.getContext('2d');g2.scale(-1,1);g2.drawImage(p.c,-p.c.width,0)}c=p.cm}
-    ctx.drawImage(c,X-p.w/2,Y+5-p.fy,p.w,p.h);return}
+    {const L=clT(i,j);if(L)c=CLARITY.img(c,L)}ctx.drawImage(c,X-p.w/2,Y+5-p.fy,p.w,p.h);return}
   if(th=='orc'){/* sharpened log palisade: bark-shaded stakes with pale cut tips, two rope lashings, packed earth at the foot; no outline */
     ctx.fillStyle='rgba(40,28,16,.4)';ctx.beginPath();ctx.ellipse(X+2,Y+2,16,5,0,0,6.283);ctx.fill();
     for(let k=-2;k<=2;k++){const x=X+ex*k*.42,y=Y+ey*k*.42,hh=26+hash(i+k,j)*10,lean=(hash(i,j+k)-.5)*2;ctx.fillStyle=lin(ctx,x-3.2,0,x+3.2,0,['#8c6c48','#6a4e30','#3e2c18']);ctx.beginPath();ctx.moveTo(x-3.2,y+1);ctx.lineTo(x-2.8+lean,y-hh);ctx.lineTo(x+lean*1.2,y-hh-7);ctx.lineTo(x+2.8+lean,y-hh);ctx.lineTo(x+3.2,y+1);ctx.closePath();ctx.fill();
@@ -14990,13 +15008,13 @@ function drawFence(i,j,X,Y){const m=ctx.getTransform(),k=m.a;
   ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=.9;/* what fencePost leaves set; later drawings were tuned with it */
   if(s.gate)fenceGate(i,j,X,Y)}
 function drawObj(o,i,j,X,Y,a){
-  ctx.globalAlpha=a;const h=hash(i+2,j+9),CK=window.CLARITY&&!DLAY&&solT(i,j)?CLARITY.of:s=>s;
+  ctx.globalAlpha=a;const h=hash(i+2,j+9),CL=clT(i,j),CK=CL?s=>CLARITY.of(s,CL):s=>s,CI=CL?c=>CLARITY.img(c,CL):c=>c;if(window.CLARITY)CLARITY.now=CL;
   if(window.PROPS&&!(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell'))&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
   if(window.FIRENEST&&(o>=44||ISL[id(i,j)]==1)&&FIRENEST.draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE)){ctx.globalAlpha=1;return}
   if(o==1){const s=CK(TREES[Math.floor(h*TREES.length)]);if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,3.2);else{const sw=Math.sin(time*1.3+i+j)*.8;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if(o==35){const s=CK(SPINES[Math.floor(h*SPINES.length)]),sc=.74+hash(i*3+7,j*5+1)*.56;/* b382: firs of every age, from saplings to old giants */ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);
     if(FLR)FLORA.drawTree(ctx,s,0,0,time,i*1.7+j,2.2);else{const sw=Math.sin(time*1.1+i+j)*.5;ctx.drawImage(s.c,-s.ax+sw,-s.ay,s.w,s.h)}ctx.restore()}
-  else if(o==36){const s=ICRY[Math.floor(h*ICRY.length)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lights.push([X,Y-22,56,'140,215,255',.16+.04*Math.sin(time*2+i)]);
+  else if(o==36){const s=CK(ICRY[Math.floor(h*ICRY.length)]);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);lights.push([X,Y-22,56,'140,215,255',.16+.04*Math.sin(time*2+i)]);
     if(LQ<2&&hash(i,j+Math.floor(time*1.5))<.02)parts.push({x:i+.5+(R()-.5)*.4,y:j+.5+(R()-.5)*.4,vx:0,vy:0,z:20+R()*30,vz:8,t:0,life:.8,col:'#e8faff'})}
   else if(o==37){const s=CK(SROCKS[Math.floor(h*SROCKS.length)]),sc=.8+hash(i*5+2,j*3+9)*.5;ctx.drawImage(s.c,X-s.ax*sc,Y-s.ay*sc,s.w*sc,s.h*sc)}
   else if(o==38)drawMast(X,Y,i,j);
@@ -15021,8 +15039,8 @@ function drawObj(o,i,j,X,Y,a){
     if(R()<.3)parts.push({x:C+.5+(R()-.5)*.2,y:C+.5,vx:(R()-.5)*.3,vy:(R()-.5)*.3,z:20,vz:30,t:0,life:1.2,col:'#ffb347'})}
   else if(o==8)drawFence(i,j,X,Y);
   else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(bldAt[id(i,j)].des[0])){const bd=bldAt[id(i,j)],p=FIELDART.cells[bd.des[0]][bd.des[1]];
-    /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.drawImage(p.c,X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
-  else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0);ctx.drawImage(s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
+    /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.drawImage(CI(p.c),X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
+  else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0);ctx.drawImage(bd.snow?CI(s.c):s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
     if(bd.snow){/* warm window light spilling onto the snow */const fl=.85+.15*Math.sin(time*3+i);lights.push([X-16,Y-34,64,'255,184,104',.34*fl],[X+18,Y-30,64,'255,184,104',.3*fl])}
     const ch=s.town?(s.ch&&/^(smith|house)$/.test(bd.kind)?s.ch:null):bd.snow&&bd.sch&&s.painted?bd.sch:bd.kind=='smith'?[-22,-126]:bd.kind=='house'||bd.kind=='sage'||bd.snow?[18.5,-104]:null;if(ch){bd.sm=bd.sm||[];if(Math.random()<frameDt*2.5)bd.sm.push({t:0,p:Math.random()*6});
       for(let k=bd.sm.length-1;k>=0;k--){const q=bd.sm[k];q.t+=frameDt;if(q.t>4.5){bd.sm.splice(k,1);continue}const px=X+ch[0]+q.t*7+Math.sin(q.t*1.4+q.p)*3,py=Y-2*HH+ch[1]-q.t*15,rr=4+q.t*5;
@@ -15044,12 +15062,12 @@ function drawObj(o,i,j,X,Y,a){
   else if(o==14){ctx.lineCap='round';for(let k=0;k<6;k++){const bx=X+(hash(i+k,j+2)-.5)*26,by=Y+(hash(i+2,j+k)-.5)*10,hgt=16+hash(i*2+k,j)*12,sw=Math.sin(time*1.6+i+k)*2;
       ctx.strokeStyle=k%2?'#6f8f3c':'#88a84a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx,by-hgt*.6,bx+sw,by-hgt);ctx.stroke();
       if(k%2==0){ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+sw*.8,by-hgt+2);ctx.lineTo(bx+sw*.9,by-hgt+7);ctx.stroke()}}ctx.lineCap='butt'}
-  else if(o==18){const T2=TENTS[(hash(i+5,j+3)*3)|0];ctx.drawImage(T2.c,X-T2.ax,Y-T2.ay,T2.w,T2.h)}
-  else if(o==19){const FT=window.FIELDART&&FIELDART.n('totem')?FIELDART.cells.totem:null,s=FT?FT[(hash(i+3,j+7)*FT.length)|0]:TOTEM;if(FT)ctx.drawImage(s.c,X-s.fx,Y-s.fy,s.w,s.h);else ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
+  else if(o==18){const T2=CK(TENTS[(hash(i+5,j+3)*3)|0]);ctx.drawImage(T2.c,X-T2.ax,Y-T2.ay,T2.w,T2.h)}
+  else if(o==19){const FT=window.FIELDART&&FIELDART.n('totem')?FIELDART.cells.totem:null,s=FT?FT[(hash(i+3,j+7)*FT.length)|0]:TOTEM;if(FT)ctx.drawImage(CI(s.c),X-s.fx,Y-s.fy,s.w,s.h);else ctx.drawImage(TOTEM.c,X-TOTEM.ax,Y-TOTEM.ay,TOTEM.w,TOTEM.h);lights.push([X,Y-40,60,'255,120,60',.18])}
   else if(o==20){const s=CK(DTREES[Math.floor(h*3)]);if(FLR)FLORA.drawTree(ctx,s,X,Y,time,i*1.7+j,1.4);else{const sw=Math.sin(time*.9+i+j)*.5;ctx.drawImage(s.c,X-s.ax+sw,Y-s.ay,s.w,s.h)}}
   else if((o==22||o==23)&&window.FIELDART&&FIELDART.n(o==22?'cactus':'palm')){/* painted cactus / palm with a gentle sway that keeps the foot planted */
     const L=FIELDART.cells[o==22?'cactus':'palm'],s=L[Math.min(L.length-1,(h*L.length)|0)],sc=.88+hash(i*3+1,j*7+2)*.24,sw=o==23?Math.sin(time*1.1+i+j)*.03:0;
-    shadow(X+(o==23?6:0),Y,o==23?16:10,o==23?5:4);ctx.save();ctx.translate(X,Y);ctx.transform(sc,0,-sw*sc,sc,0,0);ctx.drawImage(s.c,-s.fx,-s.fy,s.w,s.h);ctx.restore()}
+    shadow(X+(o==23?6:0),Y,o==23?16:10,o==23?5:4);ctx.save();ctx.translate(X,Y);ctx.transform(sc,0,-sw*sc,sc,0,0);ctx.drawImage(CI(s.c),-s.fx,-s.fy,s.w,s.h);ctx.restore()}
   else if(o==22){/* saguaro cactus: ribbed trunk with one or two raised arms, pale spines, a pink bloom on some */
     shadow(X,Y,10,4);const hg=46+h*22,ar=h>.5;ctx.lineJoin='round';
     const limb=(x0,y0,x1,y1,w)=>{ctx.strokeStyle='#1c3a14';ctx.lineWidth=w+2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle=lin(ctx,x0-w/2,0,x0+w/2,0,['#8cc060','#4e8a34','#2e5e22']);ctx.lineWidth=w;ctx.stroke()};
@@ -15424,12 +15442,12 @@ function mnvType(m,A){const T=MNVT[m.type];if(T)return T;let L=MNVL.get(A.im);
   if(L==null){L=.32;try{const c=document.createElement('canvas'),w=Math.min(256,A.im.width),h=Math.min(256,A.im.height);c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(A.im,0,0,w,h);const a=g.getImageData(0,0,w,h).data;let s=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){s+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;n++}if(n)L=s/n/255}catch(e){}MNVL.set(A.im,L)}
   return[Math.max(.4,Math.min(1,1-(L-.32)*2.2)),L<.4?.4:.15]}
 /* lo: the darkest brightness that still gets some light. .22 everywhere; a region can lower it for one dark kind (world/clarity.js LOOK night) */
-function mnvLit(A,ds,lo=.22){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=(A.sx*65536+A.sy)*100+Math.round(lo*100);let c=M.get(key);if(c!==undefined)return c;
+function mnvLit(A,ds,lo=.22,up=0){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=(A.sx*65536+A.sy)*1e4+Math.round(lo*100)*100+Math.round(up*100);let c=M.get(key);if(c!==undefined)return c;
   c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,A.w,A.h);
   try{const d=g.getImageData(0,0,A.w,A.h),a=d.data;
     for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],gg=a[i+1],b=a[i+2],L=(r*.3+gg*.59+b*.11)/255;
       /* only the light parts: nothing below 22% brightness (lo), all of it above 62% */
-      let w=(L-lo)/.4;w=w<0?0:w>1?1:w*w*(3-2*w);const y=L*255;
+      let w=(L-lo)/.4;w=(w<0?0:w>1?1:w*w*(3-2*w))+up;/* up: the whole picture this much brighter, for one kind in one region */const y=L*255;
       a[i]=(r+(y-r)*ds)*w;a[i+1]=(gg+(y-gg)*ds)*w;a[i+2]=(b+(y-b)*ds)*w}
     g.putImageData(d,0,0)}catch(e){c=null}
   M.set(key,c);return c}
@@ -15440,7 +15458,7 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   else if(m.act&&m.act.t<(m.act.wind||0)){const k=m.act.t/m.act.wind;ctx.translate(Math.sin(time*60)*k*1.2,0);ctx.scale(1+.06*k,1-.08*k)}
   if(m.enr&&!m.dead){const gl=.6+.4*Math.sin(time*8);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,0,-20,0,60,[`rgba(255,60,30,${.35*gl})`,'rgba(255,60,30,0)']);ctx.fillRect(-60,-80,120,100);ctx.restore()}
   if(m.jz){ctx.translate(0,-m.jz)}
-  const sw=Math.max(8,Math.min(60,A.w*sc*.36)),onS=!!window.CLARITY&&!DLAY&&solT(m.x|0,m.y|0),gA=ctx.globalAlpha,gK=onS?1-(1-CLARITY.nightShadow('sol',m.type))*NK:1;/* the night spot under one dark kind a little lighter (world/clarity.js LOOK nightShadow) */ctx.globalAlpha=gA*gK;if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);ctx.globalAlpha=gA;
+  const sw=Math.max(8,Math.min(60,A.w*sc*.36)),onS=clT(m.x|0,m.y|0),gA=ctx.globalAlpha,gK=onS?1-(1-CLARITY.nightShadow(onS,m.type))*NK:1;/* the night spot under one dark kind a little lighter (world/clarity.js LOOK nightShadow) */ctx.globalAlpha=gA*gK;if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);ctx.globalAlpha=gA;
   if(FRG3&&!m.dead&&FRG3[m.type]&&(FRW.cp||(FRW.cp=frZoneW(z=>z=='오크 정찰 야영지')))(m.x,m.y)>.5){/* b493 G3: a slightly firmer contact shadow under these three kinds in the scout camp only */ctx.fillStyle='rgba(12,10,4,.3)';ctx.beginPath();ctx.ellipse(1,0,sw*.82,sw*.27,0,0,6.283);ctx.fill()}
   if(FRF&&NK>.05&&!m.dead&&ISL[id(m.x|0,m.y|0)]==1&&FRFT[m.type]){/* b493 F: fire-island small kinds carry a faint ember light: a small hole in the night map around them, no glow drawn */const[sX,sY]=iso(m.x,m.y);FHOLE.push([sX,sY-sw*.3,Math.max(34,sw*2.4),.7*NK])}
   let nv=MNV&&NK>.05&&!m.dead?NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)):0,nT=null;if(nv){nT=mnvType(m,A);nv*=nT[0]}
@@ -15449,7 +15467,7 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);/* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,MNV&&!m.dead?1-Math.min(1,NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))):1);m._arow=Math.round(A.sy/A.h);
-  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night('sol',m.type):.22);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
+  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
@@ -15698,11 +15716,11 @@ const pHpTop=Y=>npBarTop(Y-heroHeadH(),6);
 function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
-  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;SOLP=!DLAY&&!!window.CLARITY&&solT(P.x|0,P.y|0);if(SOLP){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
+  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
   /* the ground waits (at most 5 s after load) for its photo textures; a quick auto-login must not bake it without them */
   if(!GINIT&&started&&(GTX.n>=8||performance.now()>5000))groundInit();
   if(started&&(gJump||(gFit.n=(gFit.n||0)+1)<150||performance.now()-(gFit.t||(gFit.t=performance.now()))<8000))gFit();
-  ctx.fillStyle='#0b1611';ctx.fillRect(0,0,W,H);
+  const GJ0=gJump;ctx.fillStyle='#0b1611';ctx.fillRect(0,0,W,H);
   // ground image (visible part only)
   const sx=Math.max(0,camX+OX),sy=Math.max(0,camY),ex=Math.min(GW,camX+OX+W),ey=Math.min(GH,camY+H);
   if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ||MOBILE?'low':'high';
@@ -15711,7 +15729,8 @@ function draw(){
     if(GINIT){const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
       for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gWarm())made++;
-      if(SOLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
+      if(CLP&&!made&&!WGO&&(!GJOB||(CLQF=!CLQF))&&CLARITY.step(2))made++;/* takes turns with the ground being painted ahead */
+      if(CLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
       const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.art<A){GJOB=gStart(cx,cy);break}}}
@@ -15730,7 +15749,8 @@ function draw(){
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
       if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
-  if(!DLAY&&window.FIELDFX&&!(SOLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM))/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
+  {const w=CLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
+  if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
   list.length=0;lights.length=0;FERRY=boatNow();drawPlanks();if(window.SBRIDGE&&!DLAY){SBRIDGE.draw(ctx,iso,W,H);SBRIDGE.push(list,iso,W,H)}if(!DLAY&&window.FIRENEST)FIRENEST.cracks(ctx,{camX,camY,W,H,NK,vx:(FMC.x-FMC.y)*HW,vy:(FMC.x+FMC.y)*HH});drawLavaFx();

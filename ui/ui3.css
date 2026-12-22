@@ -1,5 +1,6 @@
 /* 손맛 온라인 · 폰 가로 UI 사용성 개선 (빌드 537 검수 80점 반영). 폰을 가로로 든 짧은 화면에서만 적용하고 PC·세로 화면은 그대로.
    크기·위치·간격·글자만 바꾼다. 끄기 ?ui3=0 */
+.sc3{display:none}
 @media (max-height:520px){
 /* 단축칸·HP·MP·채팅 (하단 HUD, 높이는 그대로) */
 html.ui3 body.touch.dock:not(.port) #dkFrame{--hp:min(40px,calc((100vw - 438px)/7));grid-template-columns:188px minmax(0,1fr) calc(var(--hp)*7 + 27px);gap:5px}
@@ -95,7 +96,8 @@ html.ui3 body.touch.dock:not(.port) #itTip .acts{position:sticky;bottom:-6px;mar
 html.ui3 body.touch.dock:not(.port) #itTip .acts button{min-height:32px;height:32px;padding:0 4px;font-size:12.5px}
 
 /* 스킬 */
-html.ui3 body.touch.dock:not(.port) #skOv .pnl{width:210px;overflow-y:auto;scroll-snap-type:y proximity;scroll-padding-top:36px}
+html.ui3 body.touch.dock:not(.port) #skOv .pnl{width:210px}
+html.ui3 body.touch.dock:not(.port) #skL{scroll-snap-type:y proximity}
 html.ui3 body.touch.dock:not(.port) #skL .it{padding:6px;gap:8px;margin-top:4px;scroll-snap-align:start;align-items:flex-start}
 html.ui3 body.touch.dock:not(.port) #skL .it .ic{width:32px;height:32px}
 html.ui3 body.touch.dock:not(.port) #skL .it .ic svg{width:24px;height:24px}
@@ -114,8 +116,17 @@ html.ui3 body.touch.dock:not(.port) #doll .slot svg{width:21px!important;height:
 html.ui3 body.touch.dock:not(.port) #doll .slot>span{font-size:9.5px}
 html.ui3 body.touch.dock:not(.port) #doll .slot u{font-size:11.5px;line-height:12px;top:0;right:2px;text-shadow:0 1px 0 #000,0 0 2px #000}
 
+/* 스킬 창·상점: 제목과 탭은 고정, 목록만 스크롤. .sc3는 목록 위치를 보여 주는 얇은 막대 (index.html) */
+html.ui3 body.touch.dock:not(.port) #skOv .pnl,html.ui3 body.touch.dock:not(.port) #shopOv .pnl{display:flex;flex-direction:column;overflow:hidden;position:relative}
+html.ui3 body.touch.dock:not(.port) #skOv .pnl>*,html.ui3 body.touch.dock:not(.port) #shopOv .pnl>*{flex:none}
+html.ui3 body.touch.dock:not(.port) #skOv #skL,html.ui3 body.touch.dock:not(.port) #shopOv #shopL{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+html.ui3 body.touch.dock:not(.port) .sc3{display:block;position:absolute;right:3px;width:3px;border-radius:2px;background:#c89b4a;opacity:.8;pointer-events:none;z-index:3}
+html.ui3 body.touch.dock:not(.port) .sc3[hidden]{display:none}
+html.ui3 body.touch.dock:not(.port) #shopOv .sc3{right:6px}
+
 /* 상점 */
-html.ui3 body.touch.dock:not(.port) #shopOv .pnl{padding:6px 14px 8px}
+html.ui3 body.touch.dock:not(.port) #shopOv .pnl{padding:6px 14px 10px;box-sizing:border-box;max-height:min(100%,260px)}
+html.ui3 body.touch.dock:not(.port) #shopL{padding-bottom:8px}
 html.ui3 body.touch.dock:not(.port) #shopOv .ph{margin-bottom:3px;padding-bottom:3px}
 html.ui3 body.touch.dock:not(.port) #shopOv .ph .x{min-height:32px}
 html.ui3 body.touch.dock:not(.port) #shopW{margin:2px 0;font-size:11.5px;line-height:15px}

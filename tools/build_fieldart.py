@@ -16,7 +16,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05)}
+         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -87,9 +87,14 @@ ANCHOR2 = {'dkgate': (0.534, 0.677)}
 # B-050 4번 비행선 승강장 계류 철탑: 솔빛 two towers (a, b) and 서리 one snowy tower; plinth about one tile wide
 SPEC['amast'] = ('raw_amast.png', 3, [140, 140, 154])
 # anchor at the middle of the plinth's diamond footprint: the lowest pixel is its front corner, half a diamond (width/4) below the middle
-DIAMOND = {'amast'}
+DIAMOND = {'amast', 'ctower'}
 # B-050 5번 배 시간표 판: 바람항(유목·밧줄·닻) / 화염의 섬(그을린 나무·쇠 장식·등불). Blank parchment; the timetable text is drawn on it in game
 SPEC['board'] = ('raw_board.png', 2, 82)
+# B-050 6번 무너진 감시탑 입구: mossy grey limestone pillars (3) and straight stone lintels with hanging ivy (2), like the ruin walls
+SPEC['gruin'] = ('raw_gruin.png', 3, 80)
+SPEC['gruinb'] = ('raw_gruinb.png', 2, 52)
+# B-050 7번 용기의 탑: one painted tower, same design as the old sprite (plinth about 156px wide, top about as high as the old one), anchored at the middle of its round plinth
+SPEC['ctower'] = ('raw_tower.png', 1, 440)
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 

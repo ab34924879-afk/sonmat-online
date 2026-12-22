@@ -879,7 +879,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="npc/npcart.js?v=443"></script><script src="art/veh/meta.js?v=445"></script><script src="world/vehart.js?v=445"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script>/* B-061 새 여명의 마을: 기본 꺼짐, ?newtown=1 일 때만 읽음 (기억하지 않음) */if(/[?&]newtown=1\b/.test(location.search))document.write('<script src="world/newtown.js?v=1"><\/script>')</script>
+<script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=531"></script>
 <script src="world/stairs.js?v=381"></script>
@@ -1114,7 +1114,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=517"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=532"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=459"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
@@ -7717,7 +7717,7 @@ const S1E=(x,y)=>{const dx=(x-S1C.x)/S1RX,dy=(y-S1C.y)/S1RY,a=Math.atan2(dy,dx),
 const isle1=(x,y)=>S1E(x,y)<1;let RFT1=null,RFT2=null,SHIPA=null,SHIPB=null,SOLSHIP=null;const ISLD=(i,j)=>S1E(i+.5,j+.5)<1.4;
 /* north-east: Baram harbour (a fishing village at the far end of the orc field), the Ashen Sea, a river, and the volcano island that only the ferry reaches */
 /* 여명의 마을: the first town on the mainland, at the old crossroads where every road meets; its airfield (north-west, outside the palisade) flies to 서리 왕국 */
-const DW={x:OLDC+.5,y:OLDC+.5},NEWDAWN=!!window.NEWTOWN;let DWR=9.5;/* 새 여명의 마을(?newtown=1, world/newtown.js)은 apply()에서 넓어짐 */
+const DW={x:OLDC+.5,y:OLDC+.5},NEWDAWN=!!window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search);let DWR=9.5;/* 새 여명의 마을(world/newtown.js)은 apply()에서 넓어짐. 끄기 ?newtown=0 */
 /* b397 붉은모래 마을: a small desert town on the west road into the desert, a day's walk before the oasis */
 const DV={x:DS.x-27.5,y:DS.y+1.5},DVR=15;
 /* 바람항 keeps its old distance (12 tiles) from the shore, so its pier still starts at the village edge */const HV={x:(111+WS)*WSC-12,y:(18+WS)*WSC},HVR=6.5,VC={x:(134+WS)*WSC,y:(7+WS)*WSC},WWD={x:120*WSC,y:18*WSC},SPD={x:28*WSC,y:106*WSC},WLF={x:98*WSC,y:32*WSC};
@@ -9124,7 +9124,7 @@ function drawOther(r){const[X,Y]=iso(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150
     const dd=(d+HDIR)%8;if(!spr&&!H3.has(look,dd,an)){H3.rush(look,dd,an,true);if(!r.bkT||time-r.bkT>.05){r.bkT=time;H3.pump(MOBILE?2:4)}}
     /* drawn hero sheets (sprite/hero-sprites.js) for other players too; null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,r.walk||0,k,r),f=ks?ks.f:H3.frame(look,dd,an,k);
-    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';ctx.translate(X,Y);if(ks&&ks.hd){r._shx=r._shx==null||an!='walk'?ks.shx:r._shx+(ks.shx-r._shx)*.45;softShadow(r._shx,0,14,5.5)}else shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
+    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';ctx.translate(X,Y);if(ks&&ks.hd){r._shx=r._shx==null||an!='walk'?ks.shx:r._shx+(ks.shx-r._shx)*.45;softShadow(r._shx,0,14,5.5)}else shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);figDraw(f,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
   {const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,-1,null,1);ctx.restore()}
   drawPlayer(X,Y,{fx:r.fx??0,fy:r.fy??1,g:look.g,cls:look.cls,eq:look.eq});if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,1,null,1);ctx.restore()}}}
 function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.save();ctx.globalAlpha=Math.min(1,S.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
@@ -13401,7 +13401,7 @@ function drawNPC(n){
   {const A=window.NPCART&&NPCART.get(n.name);if(A){const[X,Y]=iso(n.x,n.y),sx=iso(P.x,P.y)[0]-X;if(Math.abs(sx)>10||n.fr==null)n.fr=sx>0;
     ctx.save();ctx.translate(X,Y);shadow(2,0,14,5.5);if(n.fr)ctx.scale(-1,1);ctx.scale(1,1+.008*Math.sin(time*1.7+n.x*3));ctx.imageSmoothingQuality='high';ctx.drawImage(A.c,-A.fx,-A.fy,A.w,A.h);ctx.restore();return}}
   {const lk=NPC_LOOK[n.name],H3=window.HERO3D;if(lk&&H3&&!H3.broken&&heroOn){const dx=P.x-n.x,dy=P.y-n.y,near=Math.hypot(dx,dy)<7,d=near?(Math.round(Math.atan2((dx+dy)/2,dx-dy)/(Math.PI/4))+8)%8:2;
-    const f=H3.frame(lk,(d+HDIR)%8,'idle',Math.floor(time*4+n.x));if(f){const[X,Y]=iso(n.x,n.y),sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);ctx.restore();return}}}
+    const f=H3.frame(lk,(d+HDIR)%8,'idle',Math.floor(time*4+n.x));if(f){const[X,Y]=iso(n.x,n.y),sc2=.265*208/H3.F,[fx0,fy0]=H3.FOOT;ctx.save();ctx.imageSmoothingQuality='high';ctx.translate(X,Y);shadow(2,0,14,5.5);figDraw(f,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);ctx.restore();return}}}
   const[X0,Y0]=iso(n.x,n.y),X=X0,Y=Y0,br=Math.sin(time*2+n.x)*.6;
   ctx.save();ctx.translate(X,Y);ctx.scale(.66,.66);shadow(2,0,15,6);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=OL;ctx.lineWidth=1.3;
   const P2=(pts,f)=>{ctx.beginPath();pts.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f;ctx.fill();ctx.stroke()};
@@ -15280,6 +15280,17 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
    ?lift=0 turns it off (old look); ?liftd= / ?liftn= set the day / night amount in % for review */
 const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',.45);
 let LIFTA=0;function liftTick(){const k=window.DAYNIGHT&&!DLAY?DAYNIGHT.k:0;/* dungeons have no moonlight: the day amount */LIFTA=LIFT0?0:LIFTD+(LIFTN-LIFTD)*Math.min(1,k)}
+/* b533 (B-070) people on phones: a figure's strip (up to 1736x217) was shrunk to about half size again on every draw, twice per person (picture and night lift),
+   with the 'high' filter that rebuilds the reduced copies of the whole strip each time. figDraw keeps each frame once at the exact screen size, shrunk with
+   the same filter, and draws that 1:1 on whole screen pixels, so nothing is resampled twice (the camera is rounded once for all, as in drawFence, so people
+   standing still never shift against each other). Your own hero leans while walking and keeps the direct way. Cells are filled only when a frame is first shown; a new zoom or resolution starts a new strip */
+let FIGC=MOBILE&&!/[?&]figc=0\b/.test(location.search);
+function figDraw(f,dx,dy,dw,dh){const s=f.s,T=FIGC?ctx.getTransform():null,z=T?T.a*dw/s.w:1;
+  if(!T||T.b||T.c||T.a!==T.d||!(z>.05&&z<.8)){ctx.drawImage(s.c,f.sx,0,s.w,s.h,dx,dy,dw,dh);liftDraw(s.c,f.sx,0,s.w,s.h,dx,dy,dw,dh);return}
+  const Z=Math.round(z*1000)/1000;let m=s.fig;if(!m||m.Z!==Z){if(m)m.c.width=0;const w=Math.ceil(s.w*Z)+2,h=Math.ceil(s.h*Z)+2,c=document.createElement('canvas');c.width=w*Math.round(s.c.width/s.w);c.height=h;m=s.fig={Z,w,h,c,ok:[]}}
+  const k=Math.round(f.sx/s.w);if(!m.ok[k]){m.ok[k]=1;const g=m.c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s.c,k*s.w,0,s.w,s.h,k*m.w+1,1,s.w*Z,s.h*Z)}
+  const cx=camX*T.a,cy=camY*T.a,x=(Math.round(dx*T.a+T.e+cx)-Math.round(cx)-1-T.e)/T.a,y=(Math.round(dy*T.a+T.f+cy)-Math.round(cy)-1-T.f)/T.a,w=m.w/T.a,h=m.h/T.a,q=ctx.imageSmoothingQuality;
+  ctx.imageSmoothingQuality='low';ctx.drawImage(m.c,k*m.w,0,m.w,m.h,x,y,w,h);liftDraw(m.c,k*m.w,0,m.w,m.h,x,y,w,h);ctx.imageSmoothingQuality=q}
 function liftDraw(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const la=LIFTA*f;if(la<.01)return;const pa=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='screen';ctx.globalAlpha=pa*la;ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);ctx.globalCompositeOperation=op;ctx.globalAlpha=pa}
 /* b487 움직임·타격감 보완 (최종 검수 93점 조건부 승인): 그리기만 바꾸고 전투 판정·공격 속도·데미지·이동·충돌은 그대로. 원본 시트 그대로.
    (1) 활: 화살은 예전처럼 누르는 순간 나가고, 그림만 '당긴 자세(4)'에서 시작해 놓기(5)·후속(6)·내리기(7)로 이어짐. ?bowseq=0 이면 예전 순서
@@ -15603,7 +15614,9 @@ function draw(){
         if(best&&GCK.size>=GLIM()&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1)continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
           if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
         if(best)GJOB=gStart(best[0],best[1])}
-      if(!made)gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV?4:1)/* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame */}}
+      /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
+         (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);gStep(AIRV?(MOBILE?6:8):MOBILE?4:6,AIRV||soon?4:1)}}}
   if(!DLAY&&window.FIELDFX)FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();

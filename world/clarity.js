@@ -18,6 +18,7 @@ const C=window.CLARITY={ground:v.includes('g'),artOn:v.includes('a'),contactOn:/
 C.LOOK={sol:{
   night:{vspider:.07},/* night light on small dark monsters: the darkest brightness that still gets some (.22 for every other kind). Only the venom spider sank into the
        night grass (a black body: a third of it could be told from the ground); its legs and back now catch a little light. Day look unchanged */
+  nightShadow:{vspider:.85},/* night only: how much of the strength of the dark spot under the body is kept (1 for every other kind); .85 makes the spot about 10% lighter */
   grain:.03,/* the fine paint grain over the ground (.09 elsewhere): at 1:1 it reads as grit */
   contact:{rgb:'12,9,16',lines:[[13,.12],[7,.17],[3,.24]],/* [width, strength] along the two front walls */
     root:{rgb:'12,14,22',x:2,y:1,rx:13,ry:5,a:.5}},/* dark spot under a trunk */
@@ -26,6 +27,8 @@ C.LOOK={sol:{
 
 /* where the night light on a small monster starts (mnvLit in index.html) */
 C.night=(r,t)=>v.includes('m')&&C.LOOK[r].night[t]||.22;
+
+C.nightShadow=(r,t)=>v.includes('m')&&C.LOOK[r].nightShadow[t]||1;
 
 /* the camera stops on whole screen pixels */
 C.cam=(x,k,o)=>C.ground?Math.round((x+o)*k)/k-o:x;

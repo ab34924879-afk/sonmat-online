@@ -306,7 +306,7 @@ function lavaRimArt(A,OB,SS,toIso,mkA,fld,mw,mh,R,u0,v0,HW,HH){const cv=toIso(mk
   /* the crust breaks off dark right at the melt */
   x.drawImage(band(.36,.42,24),0,0);
   /* stones along the edge, back to front */
-  const st=[];for(let n=0;n<mw*mh*.12;n++){const a=(H32(n,3,5)*mw)|0,b=(H32(n,7,9)*mh)|0,f=fld[b*mw+a];if(f<.12||f>.33)continue;const u=u0+(a+.5)/R,v=v0+(b+.5)/R,X=(u-v)*HW-OB.ox,Y=(u+v)*HH-OB.oy,k=.2+H32(n,1,11)**2*.36;
+  const st=[];for(let n=0;n<mw*mh*.12;n++){const a=(H32(n,3,5)*mw)|0,b=(H32(n,7,9)*mh)|0,f=fld[b*mw+a];if(f<.15||f>.36)continue;const u=u0+(a+.5)/R,v=v0+(b+.5)/R,X=(u-v)*HW-OB.ox,Y=(u+v)*HH-OB.oy,k=.2+H32(n,1,11)**2*.36;
     if(st.some(q=>Math.hypot(q[0]-X,(q[1]-Y)*1.6)<17*(k+q[2])))continue;st.push([X,Y,k,(H32(n,2,13)*4)|0])}
   st.sort((a,b)=>a[1]-b[1]);x.setTransform(SS,0,0,SS,0,0);x.imageSmoothingQuality='high';for(const[X,Y,k,t]of st){const c=A.frock[t];x.fillStyle='rgba(8,4,3,.45)';x.beginPath();x.ellipse(X+1,Y+1,c.w*k*.55,c.w*k*.24,0,0,6.283);x.fill();x.drawImage(c.c,X-c.fx*k,Y-c.fy*k,c.w*k,c.h*k)}
   return cv}
@@ -317,7 +317,12 @@ function lavaBuild(comp,E){const ART=lavaArt();const SSq=E.MOBILE?1:1.5;const{N,
     const R=E.MOBILE?18:24,mw=Math.ceil(tw*R),mh=Math.ceil(th*R),fld=new Float32Array(mw*mh),cs=comp.map(q=>[q%N+.5,((q/N)|0)+.5]),cset=new Set(comp);
     /* only the 3x3 tiles round a sample can reach it (the falloff is gone by 1.5 tiles) */
     for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){let u=u0+(x+.5)/R,v=v0+(y+.5)/R;if(ART){const wu=(fbm(u*.8,v*.8,177)-.5)*.75+(fbm(u*2.6,v*2.6,179)-.5)*.3,wv=(fbm(u*.8,v*.8,181)-.5)*.75+(fbm(u*2.6,v*2.6,183)-.5)*.3;u+=wu;v+=wv}const fi=Math.floor(u),fj=Math.floor(v);let s=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ti=fi+di,tj=fj+dj;if(ti<0||tj<0||ti>=N||tj>=N||!cset.has(tj*N+ti))continue;const cx=ti+.5,cy=tj+.5,dd=(u-cx)*(u-cx)+(v-cy)*(v-cy);s+=Math.exp(-dd/.3)}
-      const nz=(fbm(u*2.2,v*2.2,77)-.5)*.5;fld[y*mw+x]=s*(1+nz)}
+      const nz=(fbm(u*2.2,v*2.2,77)-.5)*.5;let f=s*(1+nz);
+      if(ART){/* the picture follows the blocked tiles: the melt wanders freely inside them and at most 0.08 tile past them (the hero stops 0.2 short), cooled rock covers the rest. sd: distance to the edge of the blocked tiles */
+        const u1=u0+(x+.5)/R,v1=v0+(y+.5)/R,i1=Math.floor(u1),j1=Math.floor(v1),inn=cset.has(j1*N+i1);let sd=9;
+        for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ti=i1+di,tj=j1+dj;if(cset.has(tj*N+ti)==inn)continue;sd=Math.min(sd,Math.hypot(Math.max(ti-u1,0,u1-ti-1),Math.max(tj-v1,0,v1-tj-1)))}
+        f-=.08;if(inn)f=Math.max(f,.2+Math.min(.45,sd*.75));else f=Math.max(0,Math.min(f,.45-(sd-.08)*1.6))}
+      fld[y*mw+x]=f}
     /* iso sprite bounds (world px) */
     const box=pd=>{const a=a0-pd,b=b0-pd,w=a1-a0+1+2*pd,h=b1-b0+1+2*pd;return{ox:(a-(b+h))*HW,oy:(a+b)*HH,W:(w+h)*HW,H:(w+h)*HH}};
     const OB=box(pad),IB=box(.45);/* outer box: crust and scorch; inner box: just the melt, so the per-frame work stays small */

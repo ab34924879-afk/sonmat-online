@@ -9536,20 +9536,32 @@ function revive(){
    (a distance-ordered list taken at the first press), and wraps round to the nearest again after the farthest */
 let tgList=[],tgI=-1,tgT=-9;
 const layOf=e=>e===P?DLAY:(e.lay??(e.lay=DLAY));
-/* bosses: three appearances a day, one at a random moment in each 8-hour block (00-08, 08-16, 16-24 local time).
-   Killed: gone until the next block. Left untouched for 30 minutes: it leaves and comes back at another random moment */
-const BOSS_LS='af-boss-v1',B8=8*3600e3,BIDLE=30*60e3;let BST={};try{BST=JSON.parse(localStorage.getItem(BOSS_LS)||'{}')}catch(e){}
-const bNow=()=>Date.now()-new Date().getTimezoneOffset()*6e4,bWin=t=>Math.floor(t/B8),bSave=()=>{try{localStorage.setItem(BOSS_LS,JSON.stringify(BST))}catch(e){}};
-const bSlot=(type,w)=>{let h=0;for(const c of type)h=Math.imul(h^c.charCodeAt(0),16777619);return w*B8+hash(w,h&65535)*(B8-45*6e4)};
+/* b517: bosses take turns. A day has three 8-hour blocks (00-08, 08-16, 16-24 Korean time), each cut into five 96-minute rounds.
+   In every round each boss gets its own slot, in shuffled order, at a random moment inside it, so two bosses never appear within
+   about 5 minutes of each other. The plan comes from the clock alone: every player sees the same times and a reload changes nothing.
+   A boss stays 30 minutes if nobody touches it; killed: gone until the next block */
+const BOSS_LS='af-boss-v1',B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3;let BST={};try{BST=JSON.parse(localStorage.getItem(BOSS_LS)||'{}')||{}}catch(e){}
+const bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8),bSave=()=>{try{localStorage.setItem(BOSS_LS,JSON.stringify(BST))}catch(e){}};
+const BTY=Object.keys(MT).filter(k=>MT[k].boss).sort();
+const bMix=(L,k)=>L.map((v,i)=>[hash(k,i+1),v]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);
+/* the start time of every boss in round r. The two halves of a block's order are shuffled separately, so the same boss
+   is never last in one round and first in the next */
+let bPlR=null,bPl=null;
+function bPlan(r){if(bPlR===r)return bPl;const o=bMix(BTY,Math.floor(r/5)*7+3),h=o.length>>1,L=BRND/o.length,q={};
+  [...bMix(o.slice(0,h),r*7+1),...bMix(o.slice(h),r*7+2)].forEach((t,i)=>{q[t]=r*BRND+(i+hash(r,i+101)*.5)*L});bPlR=r;return bPl=q}
+/* the latest appearance of this boss that has already begun */
+const bLast=(type,now)=>{const r=Math.floor(now/BRND),a=bPlan(r)[type];return a<=now?a:bPlan(r-1)[type]};
 let bossT=0;
-function bossKilled(m){const S=BST[m.type]||(BST[m.type]={}),w=bWin(bNow());S.kw=w;S.next=bSlot(m.type,w+1);m.bossUp=false;bSave()}
-function bossTick(dt){bossT-=dt;if(bossT>0)return;bossT=1;const now=bNow(),w=bWin(now),real=Date.now();
-  for(const m of mobs){if(!m.t.boss||m.tmp)continue;const S=BST[m.type]||(BST[m.type]={});
-    if(S.next==null||bWin(S.next)<w&&S.kw!==w){S.next=S.kw===w?bSlot(m.type,w+1):Math.max(now,bSlot(m.type,w));bSave()}
-    if(!m.dead&&m.bossUp){if(real-(m.lastHit||m.upAt||real)>BIDLE){m.dead=true;m.die=0;m.bossUp=false;m.aggro=false;S.next=now+(20+hash(w,real&1023)*70)*6e4;bSave();if(Math.hypot(P.x-m.x,P.y-m.y)<20)log(`${m.t.name}이(가) 자취를 감췄습니다.`,'#c8b8ff')}}
+function bossKilled(m){BST[m.type]={kw:bWin(bNow())};m.bossUp=false;bSave()}
+function bossTick(dt){bossT-=dt;if(bossT>0)return;bossT=1;const now=bNow(),w=bWin(now),real=Date.now(),here=[];
+  for(const m of mobs){if(!m.t.boss||m.tmp)continue;const at=bLast(m.type,now);
+    if(!m.dead&&m.bossUp){if(real-(m.lastHit||m.upAt||real)>BIDLE){m.dead=true;m.die=0;m.bossUp=false;m.aggro=false;m.bAt=at;if(Math.hypot(P.x-m.x,P.y-m.y)<20)log(`${m.t.name}이(가) 자취를 감췄습니다.`,'#c8b8ff')}}
     else if(!m.dead&&!m.bossUp){m.dead=true;m.die=0}
-    else if(m.dead&&m.die<=0&&now>=S.next&&S.kw!==w&&!town(m.hx,m.hy)&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,bossUp:true,upAt:real,lastHit:real});
-      log(`보스 ${m.t.name}이(가) 나타났습니다!`,'#ffb070');toast(`보스 ${m.t.name} 출현`)}}}
+    else if(m.dead&&m.die<=0&&now-at<BIDLE&&m.bAt!==at&&(BST[m.type]||{}).kw!==w&&!town(m.hx,m.hy)&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){const t0=real-(now-at);
+      Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,bossUp:true,upAt:t0,lastHit:t0,bAt:at});
+      if(now-at>6e4)here.push(m.t.name);else{log(`보스 ${m.t.name}이(가) 나타났습니다!`,'#ffb070');toast(`보스 ${m.t.name} 출현`)}}}
+  /* joining (or coming back to the tab) after they appeared: one line for all of them, not a burst of alerts */
+  if(here.length)log(`지금 나와 있는 보스: ${here.join(', ')}`,'#ffb070')}
 function setLayer(l){if(l===DLAY)return;const prev=DLAY;if(prev)swapTiles(prev);if(l)swapTiles(l);DLAY=l;target=null;mobHold=null;gJump=1;if(l&&!LAYS[l].G)buildLayGround(l);
   for(const L of[mobs,drops])for(const m of L){if(m.lay==null)m.lay=prev;const off=m.lay!==l;if(off&&!m.pk){m.pk=1;m.x+=PKD;if(m.hx!=null)m.hx+=PKD}else if(!off&&m.pk){m.pk=0;m.x-=PKD;if(m.hx!=null)m.hx-=PKD}}}
 /* after a skill on the picked target, basic attacks carry on by themselves until it dies */
@@ -14113,7 +14125,7 @@ function drawRWallArt(g,I0,I1,O0,O1,cm,sm,c0,s0,c1,s1,pt,ri,ro){const[FC,TP]=FIE
   const RK=FIELDART.n('frock')?FIELDART.cells.frock:null;
   if(RK){const st=(P,s,k)=>{const r=RK[k];ctx.drawImage(r.c,P[0]-r.fx*s,P[1]-r.fy*s,r.w*s,r.h*s)};
     const rk=3;if(g.hs>.955)st([(I0[0]+O1[0])/2,(I0[1]+O1[1])/2-h0+3],.62,rk);
-    else if(g.hs<.13)st([A0[0],A0[1]+4],.55+g.hs*3.4,rk);
+    else if(g.hs<.13){/* rubble: one bigger block with one to three chips leaning on it, never the same twice */const q=g.hs*7919%1,z=g.hs*104729%1,e=q<.5?-1:1;st([A0[0]+e*9,A0[1]+3],.2+z*.12,3);st([A0[0],A0[1]+4],.42+g.hs*3,q<.4?3:1);if(z>.3)st([A0[0]-e*(8+z*5),A0[1]+6],.24+q*.16,3);if(z>.65)st([A0[0]+e*4,A0[1]+9],.18,1)}
     if(g.cs||g.ce)st([(I0[0]+O1[0])/2,(I0[1]+O1[1])/2+5],.8,g.cs?1:0)}}
 function drawRWall(g,PX,PY){const ri=g.R-MWT/2,ro=g.R+MWT/2,c0=Math.cos(g.a0),s0=Math.sin(g.a0),c1=Math.cos(g.a1),s1=Math.sin(g.a1),am=(g.a0+g.a1)/2,cm=Math.cos(am),sm=Math.sin(am);
   const pt=(c,s,r)=>iso(FMC.x+c*r,FMC.y+s*r);const I0=pt(c0,s0,ri),I1=pt(c1,s1,ri),O0=pt(c0,s0,ro),O1=pt(c1,s1,ro);
@@ -15432,7 +15444,7 @@ function draw(){
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
-      if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==29&&it.d>P.x+P.y&&Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240)a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
+      if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: a player right behind tall columns, bones or a burnt tree is not lost behind them */if(FIREART&&it.d>P.x+P.y&&ISL[id(it.i,it.j)]==1&&(it.o==47||it.o==3||it.o==44||it.o==20)&&Math.abs(X-PX)<(it.o==44?60:it.o==20?24:34)&&PY<Y-3&&PY>Y-(it.o==44?70:102))a=.45;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}
         if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=iso(P.x,P.y);const f=warpF();drawWarpGround(X,Y);if(f<=0){{ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,34,['rgba(255,236,190,.1)','rgba(255,236,190,0)']);ctx.beginPath();ctx.ellipse(X,Y,34,15,0,0,6.283);ctx.fill();ctx.restore()}if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}

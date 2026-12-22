@@ -166,23 +166,26 @@ html.hot10b.ui3 body.touch.dock:not(.port) #dkTabs button{border:1px solid #3b3a
 html.hot10b.ui3 body.touch.dock:not(.port) #dkTabs button.on{border-color:#c9a25a;color:#f3d98a}
 html.hot10b.ui3 body.touch.dock:not(.port) #tCtl button::after{filter:grayscale(.8) brightness(.62)}
 /* 3안(C): 단축칸과 원형 버튼이 같은 재질. 바깥 무광 철색, 안쪽 얇은 회갈색, 바탕 짙은 네이비, 글자 아이보리. 크기·자리·아이콘은 그대로 */
-html.hot10c.ui3 body.touch.dock:not(.port){--iron:#3b3e45;--taupe:#6b6358;--taupeHi:#b5a88f;--ivory:#ebe2cf;--navy:linear-gradient(#141822,#0e1119)}
+html.hot10c.ui3 body.touch.dock:not(.port){--iron:#3b3e45;--taupe:#6b6358;--taupeHi:#d2c6ad;--ironHi:#696e79;--ivory:#ebe2cf;--navy:linear-gradient(#141822,#0e1119)}
 html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs{border:1px solid var(--iron)!important;border-image:none!important;border-radius:7px;background:var(--navy)!important;box-shadow:inset 0 0 0 1px var(--taupe)!important;transition:filter .12s}
 html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs .hl{color:var(--ivory)}
 html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.empty{opacity:1;border-color:#26282e!important;background:#0c0e14!important;box-shadow:inset 0 0 0 1px #2b2926!important}
-html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.wsel{box-shadow:inset 0 0 0 1px var(--taupeHi)!important;background:linear-gradient(#222836,#171b26)!important}
-html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs:active{filter:brightness(1.25)}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.wsel{border-color:var(--ironHi)!important;box-shadow:inset 0 0 0 1px var(--taupeHi)!important;background:linear-gradient(#222836,#171b26)!important}
 html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button{border:1px solid #2c2e34;border-radius:6px;background:#0c0e14;box-shadow:none;color:#8d877b}
-html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button.on{border-color:var(--iron);background:linear-gradient(#222836,#171b26);box-shadow:inset 0 0 0 1px var(--taupeHi);color:var(--ivory)}
+html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button.on{border-color:var(--ironHi);background:linear-gradient(#222836,#171b26);box-shadow:inset 0 0 0 1px var(--taupeHi);color:var(--ivory)}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button{background:radial-gradient(circle at 50% 38%,#232a3a,#151a26 58%,#0f131c)!important;box-shadow:0 2px 5px #0008!important;color:var(--ivory);transition:filter .12s}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button::after{inset:0;opacity:1;border-radius:50%;background:none;border:2.5px solid var(--iron);box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px var(--taupe)}
-html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button:active{filter:brightness(1.25)}
+/* 누르는 동안(짧게 눌러도 0.12초): 13% 밝아지고 안쪽 위에 약한 그늘. 조이스틱을 잡은 채 누른 버튼도 표시되도록 :active 대신 .pr (index.html) */
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button:active:not(.pr):not(.lift){filter:none}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.pr,html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.pr,html.hot10c.ui3 body.touch.dock:not(.port) #dkTabs button.pr{filter:brightness(1.13);transition:none}
+html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.pr{box-shadow:inset 0 0 0 1px var(--taupe),inset 0 4px 6px #000a!important}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.pr{box-shadow:0 1px 2px #0008,inset 0 7px 9px #000a!important}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button:active::after{transform:none}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl .ti svg{box-shadow:0 0 0 1px #6b635899}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.empty{opacity:.9!important;background:#0e1119!important;filter:none}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.empty .ti{color:var(--taupeHi)}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bTgt.on{background:radial-gradient(circle at 50% 38%,#343d52,#212838 58%,#181d29)!important;box-shadow:0 2px 5px #0008!important}
-html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bTgt.on::after{border-color:#5a5e67;box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px var(--taupeHi)}
+html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bTgt.on::after{border-color:var(--ironHi);box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px var(--taupeHi)}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bAtk{background:radial-gradient(circle at 50% 38%,#6a2f28,#451d1a 58%,#2c1311)!important}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl #bAtk::after{box-shadow:0 0 0 1px #0b0c10,inset 0 0 0 1px #8f6a5a}
 html.hot10c.ui3 body.touch.dock:not(.port) #tCtl button.drop,html.hot10c.ui3 body.touch.dock:not(.port) #hot .hs.drop{filter:brightness(1.4)}

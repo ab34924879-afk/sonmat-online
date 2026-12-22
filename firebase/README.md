@@ -80,5 +80,5 @@ CLI: `npx firebase deploy --only firestore:rules,database --project sonmat-onlin
 - 공식이 바뀌면 `GROWTH.TABLES` 끝에 새 표를 더합니다. 게임(`index.html`)과 서버(`functions/growth.js`)의 코드는 글자까지 같아야 하며 `npm test`가 비교합니다.
 - 서버에 씨앗이 없으면(함수·규칙 배포 전) 게임은 예전처럼 무작위로 정합니다.
 - 어긋난 값은 의심 기록에 `hp-roll`·`hp-bad`·`hp-keep`으로 남기만 하고, `revert` 모드에서도 되돌리지 않습니다.
-- 배포 순서: 규칙과 함수(위 '서버 검사 배포')를 먼저, 게임을 그다음에.
+- 배포: 규칙과 함수(위 '서버 검사 배포'). 게임이 먼저 나가 있어도 되며, 배포하면 다음 저장부터 씨앗이 만들어집니다.
 - 시험: `firebase/growth.test.mjs` (에뮬레이터)

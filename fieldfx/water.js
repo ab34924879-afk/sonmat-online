@@ -140,5 +140,5 @@ function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Arra
     c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
     c.globalAlpha=a*(dk?.45:.25+.24*h)*(pd?.6:1);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
   c.restore()}
-const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:!/[?&]wnight=0\b/.test(location.search),lift:/[?&]wnight=0\b/.test(location.search)?0:1,field,onReady:f=>W.ready?f():cbs.push(f)};
+const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:!/[?&]wnight=0\b/.test(location.search),lift:/[?&]wnight=0\b/.test(location.search)?0:1,field,lib:{mk,H,sst,outline,pathOf,field,depth,stone},onReady:f=>W.ready?f():cbs.push(f)};
 })();

@@ -7,11 +7,14 @@
 (function(){'use strict';
 let off=false;try{off=new URLSearchParams(location.search).get('npcart')==='0'||localStorage.getItem('af-npcart')==='0'}catch(e){}
 const M=window.NPCART_META;if(off||!M){window.NPCART=null;return}
-const S=M.S||3,BY={};
-const im=new Image();im.decoding='async';
+const BY={};
+function load(M,src){const S=M.S||3,im=new Image();im.decoding='async';
 im.onload=()=>{M.names.forEach((nm,i)=>{const m=M.cells[i],c=document.createElement('canvas');c.width=m[2];c.height=m[3];
   c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);BY[nm]={c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S}})};
-im.onerror=()=>console.warn('NPCART: art missing');
-im.src='art/npc/npc.webp?v=443';
+im.onerror=()=>console.warn('NPCART: art missing',src);
+im.src=src}
+load(M,'art/npc/npc.webp?v=443');
+/* 여명의 마을 innkeeper, added later in his own small file (tools/build_veh2.py); ?daon=0 leaves him out */
+if(window.NPCART_META2&&!/[?&]daon=0/.test(location.search))load(window.NPCART_META2,'art/npc/npc2.webp?v=541');
 window.NPCART={get:nm=>BY[nm]||null};
 })();

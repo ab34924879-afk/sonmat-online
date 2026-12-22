@@ -7,7 +7,9 @@
    without the art (or with ?vehart=0) the old drawn models stay. Routes, timetables, boarding and deck walking are untouched. */
 (function(){'use strict';
 let off=false;try{off=new URLSearchParams(location.search).get('vehart')==='0'||localStorage.getItem('af-vehart')==='0'}catch(e){}
-const M=window.VEHART_META;if(off||!M){window.VEHART=null;return}
+/* art v2: the same views repainted at twice the size (ship2.webp, air2.webp, meta2.js; tools/build_veh2.py). ?vehart=1 shows the b445 pictures */
+let one=false;try{one=new URLSearchParams(location.search).get('vehart')==='1'}catch(e){}
+const V2=!one&&window.VEHART_META2,M=V2||window.VEHART_META;if(off||!M){window.VEHART=null;return}
 const S=M.S||1.25,ART={};
 /* world heading index k (0 = +x, which is screen lower-right; steps of 45 degrees clockwise on screen) -> [view, mirrored] */
 const MAP={ship:[['SW',1],['S',0],['SW',0],['W',0],['NE',1],['N',0],['NE',0],['W',1]],
@@ -15,7 +17,7 @@ const MAP={ship:[['SW',1],['S',0],['SW',0],['W',0],['NE',1],['N',0],['NE',0],['W
 function load(kind){const im=new Image();im.decoding='async';
   im.onload=()=>{const L={};for(const nm in M[kind]){const m=M[kind][nm],c=document.createElement('canvas');c.width=m[2];c.height=m[3];
       c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);L[nm]={c,w:m[2]/S,h:m[3]/S,ax:m[4]/S,ay:m[5]/S}}ART[kind]=L};
-  im.onerror=()=>console.warn('VEHART: art missing',kind);im.src='art/veh/'+kind+'.webp?v=445'}
+  im.onerror=()=>console.warn('VEHART: art missing',kind);im.src='art/veh/'+kind+(V2?'2.webp?v=541':'.webp?v=445')}
 load('ship');load('air');
 const ST={};
 function viewOf(id,hx,hy,now){const a=Math.atan2(hy,hx),s=ST[id]||(ST[id]={k:null,pk:null,t:0});

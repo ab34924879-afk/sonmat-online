@@ -6,7 +6,7 @@
 (function(){'use strict';
 const OFF=/[?&]sea=0\b/.test(location.search),LB=window.WATERFX&&WATERFX.lib,IM={};let K=null,N=0,CO=null,AS=null,n=0;
 if(OFF||!LB){window.SEAFX={ready:false,on:()=>false,init(){},*paint(){},flow(){},onReady(){}};return}
-const{mk,H,sst,outline,pathOf,field,depth,stone}=LB,cbs=[],NAMES=['wsea','wseabed'];
+const{mk,H,sst,outline,pathOf,field,depth,stone,pieces}=LB,cbs=[],NAMES=['wsea','wseabed'];
 for(const k of NAMES){const g=new Image();g.decoding='async';g.onload=()=>{IM[k]=g;if(++n==NAMES.length){W.ready=true;for(const f of cbs)f()}};g.src='art/field/'+k+'.webp?v=1'}
 /* K: 1 = open sea (and the sea under the piers), 2 = land right beside it */
 function init(E){if(K)return;N=E.N;const k=new Uint8Array(N*N),{T,WATER}=E;for(let q=0;q<N*N;q++)if(E.WET(q)){const i=q%N,j=(q/N)|0;
@@ -25,7 +25,7 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
   let a0=1e9,a1=-1,b0=1e9,b1=-1;const L=[];for(let j=E.j0;j<E.j1;j++)for(let i=E.i0;i<E.i1;i++){if(!K[j*N+i])continue;const[X,Y]=PX(i,j);if(X+HW*2<bx||X-HW*2>bx+bw||Y+HH*4<by||Y-HH*2>by+bh)continue;L.push([i,j]);if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;if(j>b1)b1=j}
   if(!L.length)return;if(!CO)yield*regions(E.kind);
   const R=5,w=(a1-a0+1)*R+3,h=(b1-b0+1)*R+3,F=new Float32Array(w*h).fill(1);let c=0;for(const[i,j]of L){const far=E.dd[j*N+i]>3;for(let v=0;v<=R;v++)for(let u=0;u<=R;u++)F[((j-b0)*R+v+1)*w+(i-a0)*R+u+1]=far?0:field(E,i+u/R,j+v/R);if(++c%500==0)yield 1}
-  const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),raw=outline(F,w,h,.5,G),edge=calm(raw),bank=pathOf(calm(outline(F,w,h,.74,G))),wet=pathOf(calm(outline(F,w,h,.62,G))),wat=pathOf(edge);yield 1;
+  const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),raw=outline(F,w,h,.5,G),edge=calm(raw),bank=pathOf(calm(outline(F,w,h,.74,G)));yield 1;const wet=pathOf(calm(outline(F,w,h,.62,G))),wat=pathOf(edge);yield 1;
   g.save();const tw=a1-a0+3,th=b1-b0+3,at=(i,j)=>Math.min(N-1,Math.max(0,b0-1+j))*N+Math.min(N-1,Math.max(0,a0-1+i));
   /* one small picture, a colour per tile, laid over the ground: f(tile) -> [r,g,b,a] */
   const lay=f=>{const c=mk(tw,th),x=c.getContext('2d'),im=x.createImageData(tw,th);for(let j=0;j<th;j++)for(let i=0;i<tw;i++)im.data.set(f(at(i,j)),(j*tw+i)*4);x.putImageData(im,0,0);const p=g.createPattern(c,'no-repeat');p.setTransform(new DOMMatrix([HW,HH,-HW,HH,...PX(a0-1,b0-1)]));return p};
@@ -35,25 +35,23 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
   /* where the calmed line draws back from the old one, plain shore is put down first */
   const B0=[[70,56,38,255],[138,100,64,255],[104,108,114,255],[40,31,28,255]];g.fillStyle=lay(q=>B0[kd(q)]);g.fill(pathOf(raw));
   yield 1;g.fillStyle=lay(q=>B1[kd(q)]);g.fill(bank);yield 1;g.fillStyle=lay(q=>B2[kd(q)]);g.fill(wet);
-  g.save();g.clip(wat);
-  /* 2 the bottom: sand and pebbles; blue-grey and paler under cold water, almost black off the ash coast */
-  g.fillStyle=g.createPattern(IM.wseabed,'repeat');g.fillRect(bx,by,bw,bh);let cold=0,ash=0;for(const[i,j]of L){const q=j*N+i;if(CO[q]>cold)cold=CO[q];if(AS[q]>ash)ash=AS[q]}
-  if(cold>.01||ash>.01){g.fillStyle=lay(q=>{const c=CO[q],a=AS[q],s=c+a;return s<.01?[60,60,60,0]:[(132*c+24*a)/s,(180*c+20*a)/s,(212*c+23*a)/s,255*Math.min(.8,.44*c+.5*a)]});g.fillRect(bx,by,bw,bh)}yield 1;
-  /* 3 the painted surface, let through by depth. Cold water stays clear further out */
-  {const D=4,mw=tw*D,mh=th*D,m=mk(mw,mh),mg=m.getContext('2d'),im=mg.createImageData(mw,mh),P=im.data,d2=mk(mw,mh),dg=d2.getContext('2d'),i2=dg.createImageData(mw,mh),Q=i2.data;let k=0,t=0;
+  let cold=0,ash=0;for(const[i,j]of L){const q=j*N+i;if(CO[q]>cold)cold=CO[q];if(AS[q]>ash)ash=AS[q]}
+  /* 2 what the layers need: how much of the painted surface shows, by depth (cold water stays clear further out), and how dark the deep is */
+  const D=4,mw=tw*D,mh=th*D,m=mk(mw,mh),d2=mk(mw,mh);{const mg=m.getContext('2d'),im=mg.createImageData(mw,mh),P=im.data,dg=d2.getContext('2d'),i2=dg.createImageData(mw,mh),Q=i2.data;let k=0,t=0;
    for(const[i,j]of L){const q=j*N+i,co=CO[q],far=E.dd[q]>13;for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D,z=far?14:depth(E,x,y)+(E.noise(x*.34,y*.34,91)-.5)*1.9+(E.noise(x*1.1,y*1.1,19)-.5)*.7;k=(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4;
      P[k+3]=255*(.2-.12*co+(.76-.04*co)*sst(.5,2.7+3.6*co,z));Q[k]=7;Q[k+1]=24;Q[k+2]=40;Q[k+3]=255*(.27-.1*co)*sst(3,10,z)}if(++t%90==0)yield 1}
-   mg.putImageData(im,0,0);dg.putImageData(i2,0,0);yield 1;
-   /* put together in four quarters, one a share */
-   const qw=Math.ceil(Math.ceil(bw*GS)/2),qh=Math.ceil(Math.ceil(bh*GS)/2),SC=mk(qw,qh),s=SC.getContext('2d'),iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true};
-   for(let n=0;n<4;n++){const ox=(n&1)*qw,oy=(n>>1)*qh;s.setTransform(GS,0,0,GS,-bx*GS-ox,-by*GS-oy);s.globalCompositeOperation='copy';s.fillStyle=s.createPattern(IM.wsea,'repeat');s.fillRect(bx,by,bw+2,bh+2);s.globalCompositeOperation='destination-in';iso(s);s.drawImage(m,0,0);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='source-over';
-    g.drawImage(SC,bx+ox/GS,by+oy/GS,qw/GS,qh/GS);yield 1}
-   SC.width=SC.height=1;g.save();iso(g);g.drawImage(d2,0,0);g.restore()}
-  if(cold>.01||ash>.01){g.fillStyle=lay(q=>{const c=CO[q],a=AS[q],s=c+a;return s<.01?[60,60,60,0]:[(112*c+38*a)/s,(164*c+36*a)/s,(214*c+46*a)/s,255*(.27*c+.27*a)]});g.fillRect(bx,by,bw,bh)}
-  yield 1;
-  /* 4 a narrow shade under the land */
-  for(const[o,a]of[[6,.14],[3,.24]]){const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));g.fillStyle=`rgba(14,20,18,${a})`;g.fill(p,'evenodd');yield 1}
-  g.restore();
+   mg.putImageData(im,0,0);dg.putImageData(i2,0,0);yield 1}
+  const iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true},bed=g.createPattern(IM.wseabed,'repeat'),top=g.createPattern(IM.wsea,'repeat'),far=cold>.01||ash>.01;
+  /* the bottom is blue-grey and paler under cold water, almost black off the ash coast; the water over it takes the same turn */
+  const k1=far?lay(q=>{const c=CO[q],a=AS[q],s=c+a;return s<.01?[60,60,60,0]:[(132*c+24*a)/s,(180*c+20*a)/s,(212*c+23*a)/s,255*Math.min(.8,.44*c+.5*a)]}):null,
+    k2=far?lay(q=>{const c=CO[q],a=AS[q],s=c+a;return s<.01?[60,60,60,0]:[(112*c+38*a)/s,(164*c+36*a)/s,(214*c+46*a)/s,255*(.27*c+.27*a)]}):null;
+  /* a narrow shade under the land */
+  const sh=[[6,.14],[3,.24]].map(([o,a])=>{const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));return[p,`rgba(14,20,18,${a})`]});
+  /* 3 sand and pebbles, the painted surface over them, deep water; 4 the tone of the coast and its shade */
+  yield*pieces(g,E,L,wat,function*(s,b,at,A){const all=f=>{s.fillStyle=f;s.fillRect(bx,by,bw+2,bh+2)};all(bed);if(k1)all(k1);
+    b.globalCompositeOperation='copy';at(b);b.fillStyle=top;b.fillRect(bx,by,bw+2,bh+2);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);
+    s.setTransform(1,0,0,1,0,0);s.drawImage(b.canvas,0,0);at(s);s.save();iso(s);s.drawImage(d2,0,0);s.restore();yield A;yield 1;
+    if(k2)all(k2);for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
   /* 5 waterline: the same thin broken lip as the rivers have; the moving wash does the rest */
   g.lineCap='round';for(const o of edge)for(let k=0;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length],v=E.noise(p[0]/30,p[1]/17,71);if(v<.5)continue;if(Math.hypot(q[0]-p[0],q[1]-p[1])>40)continue;
     g.strokeStyle=`rgba(190,204,196,${Math.min(.45,(v-.48)*1.8).toFixed(2)})`;g.lineWidth=.7+(v-.5)*1.4;g.beginPath();g.moveTo(p[0],p[1]+.8);g.lineTo(q[0],q[1]+.8);g.stroke()}

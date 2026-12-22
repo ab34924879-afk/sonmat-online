@@ -13,7 +13,6 @@ const cbs=[];for(const k of['wbed','wdeep','wrock']){const g=new Image();g.decod
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const H=(i,j,s)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s|0,1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-/* E: {N,T,WATER,RIV (tiles of the river to repaint)} -> K: 1 = the river itself, 2 = land or other tiles right beside it */
 /* K: 1 = inland water (rivers, ponds, lakes), 2 = the land right beside it. The open sea keeps its own painter; no inland water touches it.
    E.WET(q) says which tiles are inland water. SW: how sandy the banks round a tile are (0 earth .. 1 sand), smoothed over a few tiles */
 let SW=null;
@@ -22,7 +21,17 @@ function init(E){if(K)return;N=E.N;const k=new Uint8Array(N*N),{T,WATER,SAND}=E;
   /* two box passes over sand and over land, near water only */
   let A=new Float32Array(N*N),B=new Float32Array(N*N);for(let q=0;q<N*N;q++)if(T[q]!=WATER){B[q]=1;if(T[q]==SAND)A[q]=1}
   const R=3,box=F=>{const o=new Float32Array(N*N);for(let j=0;j<N;j++){let v=0;for(let i=-R;i<N;i++){if(i+R<N)v+=F[j*N+i+R];if(i-R-1>=0)v-=F[j*N+i-R-1];if(i>=0)o[j*N+i]=v}}const u=new Float32Array(N*N);for(let i=0;i<N;i++){let v=0;for(let j=-R;j<N;j++){if(j+R<N)v+=o[(j+R)*N+i];if(j-R-1>=0)v-=o[(j-R-1)*N+i];if(j>=0)u[j*N+i]=v}}return u};
-  A=box(box(A));B=box(box(B));SW=new Float32Array(N*N);for(let q=0;q<N*N;q++)if(k[q])SW[q]=B[q]>1e-3?sst(.3,.75,A[q]/B[q]):0;K=k}
+  A=box(box(A));B=box(box(B));SW=new Float32Array(N*N);for(let q=0;q<N*N;q++)if(k[q])SW[q]=B[q]>1e-3?sst(.3,.75,A[q]/B[q]):0;
+  /* PD: puddles, bodies of fewer than 90 tiles. They lie almost still */
+  PD=new Uint8Array(N*N);const seen=new Uint8Array(N*N);for(let q=0;q<N*N;q++)if(k[q]==1&&!seen[q]){const o=[q];seen[q]=1;for(let n=0;n<o.length;n++)for(const d of[1,-1,N,-N]){const p=o[n]+d;if(k[p]==1&&!seen[p]){seen[p]=1;o.push(p)}}if(o.length<90)for(const p of o)PD[p]=1}
+  K=k}
+/* two regions are tuned on their own (운영자 검수 90점): DN 여명의 들, RG 거친 땅, 0..1 per tile. The weight reaches 0 at the region's own border, so
+   its neighbours (거미 숲, 이끼 들판) keep every pixel. Asked for at the first bake, because zone names belong to the world above ground */
+/* 먼 땅 and 불모의 사막 go with 거친 땅: the reviewed puddles and lake lie across all three, and half a lake must not change */
+const ROUGH=new Set(['거친 땅','먼 땅','불모의 사막']);
+let PD=null,DN=null,RG=null;
+function regions(zone){DN=new Float32Array(N*N);RG=new Float32Array(N*N);const Z=new Uint8Array(N*N);for(let q=0;q<N*N;q++)if(K[q]){const z=zone(q%N+.5,((q/N)|0)+.5);Z[q]=z=='여명의 들'?1:ROUGH.has(z)?2:3}
+  for(let q=0;q<N*N;q++){const z=Z[q];if(!z||z==3)continue;const i=q%N,j=(q/N)|0;let a=0,n=0;for(let v=-6;v<=6;v+=2)for(let u=-6;u<=6;u+=2){const x=i+u,y=j+v;if(x<0||y<0||x>=N||y>=N)continue;const o=Z[y*N+x];if(o){n++;if(o==z)a++}}(z==1?DN:RG)[q]=sst(.55,.95,a/n)}}
 const on=q=>!!K&&W.ready&&K[q]>0;
 /* the approved waterline: seaInit's land field with the same smoothing and the same low noise as seaCell, plus a finer wobble so the edge is
    not one long smooth curve. x,y in tiles; < .5 is water */
@@ -38,10 +47,12 @@ function outline(F,w,h,L,px){const nx=new Map(),P=[];const ex=(x,y,v)=>(y*w+x)*2
   while(nx.size){const s=nx.keys().next().value,o=[];let k=s;while(nx.has(k)){const b=nx.get(k);nx.delete(k);o.push(pt(k));k=b}if(o.length>3)P.push(o)}return P}
 const pathOf=P=>{const p=new Path2D();for(const o of P){const n=o.length,a=o[n-1],b=o[0];p.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2);for(let k=0;k<n;k++){const c=o[k],d=o[(k+1)%n];p.quadraticCurveTo(c[0],c[1],(c[0]+d[0])/2,(c[1]+d[1])/2)}p.closePath()}return p};
 /* a stone from the sheet with its foot at x,y */
-const stone=(g,k,x,y,s,fl)=>{const b=M.rock[k],w=b[2]*s,h=b[3]*s;g.save();g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(IM.wrock,b[0],b[1],b[2],b[3],-w/2,-h*.8,w,h);g.restore()};
+let RB=null;/* 거친 땅: the same stones 6.5% brighter */
+const rockB=()=>{if(!RB){const a=IM.wrock,g=(RB=mk(a.width,a.height)).getContext('2d');g.drawImage(a,0,0);g.globalCompositeOperation='color-dodge';g.fillStyle='rgb(16,16,16)';g.fillRect(0,0,a.width,a.height);g.globalCompositeOperation='destination-in';g.drawImage(a,0,0)}return RB};
+const stone=(g,k,x,y,s,fl,br)=>{const b=M.rock[k],w=b[2]*s,h=b[3]*s;g.save();g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(br?rockB():IM.wrock,b[0],b[1],b[2],b[3],-w/2,-h*.8,w,h);g.restore()};
 let SC=null;
 /* E: g, bx,by,bw,bh (chunk in world px), i0,i1,j0,j1 (its tiles), GS, OX,HW,HH, wm,dd, noise */
-function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(x,y)=>[(x-y)*HW+OX,(x+y)*HH];
+function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(x,y)=>[(x-y)*HW+OX,(x+y)*HH];
   /* tiles of the river that really touch this chunk */
   let a0=1e9,a1=-1,b0=1e9,b1=-1;const L=[];for(let j=E.j0;j<E.j1;j++)for(let i=E.i0;i<E.i1;i++){if(!K[j*N+i])continue;const[X,Y]=PX(i,j);if(X+HW*2<bx||X-HW*2>bx+bw||Y+HH*4<by||Y-HH*2>by+bh)continue;L.push([i,j]);if(i<a0)a0=i;if(i>a1)a1=i;if(j<b0)b0=j;if(j>b1)b1=j}
   if(!L.length)return;const R=5,w=(a1-a0+1)*R+3,h=(b1-b0+1)*R+3,F=new Float32Array(w*h).fill(1);
@@ -50,10 +61,15 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
   const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),edge=outline(F,w,h,.5,G),bank=pathOf(outline(F,w,h,.66,G)),wet=pathOf(outline(F,w,h,.585,G)),wat=pathOf(edge);yield 1;
   g.save();
   /* the lie of the banks, one small picture: earth or sand, in the colour of each */
-  const tw=a1-a0+3,th=b1-b0+3;let sandy=0;const tone=(e,d)=>{const c=mk(tw,th),x=c.getContext('2d'),im=x.createImageData(tw,th),P=im.data;for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const X=Math.min(N-1,Math.max(0,a0-1+i)),Y=Math.min(N-1,Math.max(0,b0-1+j)),v=SW[Y*N+X],k=(j*tw+i)*4;if(v>sandy)sandy=v;for(let q=0;q<4;q++)P[k+q]=e[q]+(d[q]-e[q])*v}x.putImageData(im,0,0);return c};
+  const tw=a1-a0+3,th=b1-b0+3;let sandy=0;const tone=(e,d)=>{const c=mk(tw,th),x=c.getContext('2d'),im=x.createImageData(tw,th),P=im.data;for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const X=Math.min(N-1,Math.max(0,a0-1+i)),Y=Math.min(N-1,Math.max(0,b0-1+j)),v=SW[Y*N+X],k=(j*tw+i)*4;for(let q=0;q<4;q++)P[k+q]=e[q]+(d[q]-e[q])*v}x.putImageData(im,0,0);return c};
+  let dawn=0,rough=0;for(const[i,j]of L){const q=j*N+i;if(DN[q]>dawn)dawn=DN[q];if(RG[q]>rough)rough=RG[q];if(SW[q]>sandy)sandy=SW[q]}const tuned=dawn>.01||rough>.01;
+  /* the same kind of picture from any rule: f(tile) -> [r,g,b,a] */
+  const tile=f=>{const c=mk(tw,th),x=c.getContext('2d'),im=x.createImageData(tw,th);for(let j=0;j<th;j++)for(let i=0;i<tw;i++)im.data.set(f(Math.min(N-1,Math.max(0,b0-1+j))*N+Math.min(N-1,Math.max(0,a0-1+i))),(j*tw+i)*4);x.putImageData(im,0,0);return c};
+  /* how much of the dark edge is left: 13% less in 여명의 들, 22% less in 거친 땅 */
+  const ease=q=>1-.13*DN[q]-.22*RG[q],soft=(e,d)=>tuned?tile(q=>{const v=SW[q];return[0,1,2,3].map(k=>(e[k]+(d[k]-e[k])*v)*(k==3?ease(q):1))}):tone(e,d);
   const lay=c=>{const p=g.createPattern(c,'no-repeat');p.setTransform(new DOMMatrix([HW,HH,-HW,HH,...PX(a0-1,b0-1)]));return p};
   /* 1 damp earth or sand, two clear steps instead of a haze */
-  g.fillStyle=lay(tone([36,30,18,87],[92,66,38,96]));g.fill(bank);g.fillStyle=lay(tone([30,25,16,128],[78,55,32,120]));g.fill(wet);
+  g.fillStyle=lay(soft([36,30,18,87],[92,66,38,96]));g.fill(bank);g.fillStyle=lay(soft([30,25,16,128],[78,55,32,120]));g.fill(wet);
   g.save();g.clip(wat);
   /* 2 the bed */
   const bed=E.pb||(E.pb=g.createPattern(IM.wbed,'repeat'));g.fillStyle=bed;g.fillRect(bx,by,bw,bh);
@@ -66,31 +82,40 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
    mg.putImageData(im,0,0);dg.putImageData(im2,0,0);yield 1;
    const cw=Math.ceil(bw*GS),ch=Math.ceil(bh*GS);if(!SC||SC.width!=cw||SC.height!=ch)SC=mk(cw,ch);const s=SC.getContext('2d'),iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true};
    s.setTransform(GS,0,0,GS,-bx*GS,-by*GS);s.globalCompositeOperation='copy';s.fillStyle=s.createPattern(IM.wdeep,'repeat');s.fillRect(bx,by,bw,bh);s.globalCompositeOperation='destination-in';iso(s);s.drawImage(m,0,0);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='source-over';
-   if(W.keep){/* where the middle tones may rise: clear of the bank */const e=mk(mw,mh),eg=e.getContext('2d'),i3=eg.createImageData(mw,mh);for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D;if(field(E,x,y)<.42)i3.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*sst(.45,1.1,depth(E,x,y))}eg.putImageData(i3,0,0);E.D.wm={c:e,o:PX(a0-1,b0-1),D,HW,HH}}
+   if(W.keep){/* where the middle tones may rise: clear of the bank */const e=mk(mw,mh),eg=e.getContext('2d'),i3=eg.createImageData(mw,mh);for(const[i,j]of L)for(let v=0;v<D;v++)for(let u=0;u<D;u++){const x=i+(u+.5)/D,y=j+(v+.5)/D;if(field(E,x,y)<.42)i3.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*sst(.45,1.1,depth(E,x,y))}eg.putImageData(i3,0,0);E.D.wm={c:e,o:PX(a0-1,b0-1),D,HW,HH};
+     if(rough>.01){/* 거친 땅: all of the water, right up to its edge, so puddles and lakes keep their shape at night */const e2=mk(mw,mh),g2=e2.getContext('2d'),i4=g2.createImageData(mw,mh);for(const[i,j]of L){const r=RG[j*N+i];if(r>.01)for(let v=0;v<D;v++)for(let u=0;u<D;u++)i4.data[(((j-b0+1)*D+v)*mw+(i-a0+1)*D+u)*4+3]=255*r*(1-sst(.42,.5,field(E,i+(u+.5)/D,j+(v+.5)/D)))}g2.putImageData(i4,0,0);E.D.wm.c2=e2}}
    g.drawImage(SC,bx,by,cw/GS,ch/GS);SC.width=SC.height=1;SC=null;yield 1;
    g.save();iso(g);g.drawImage(d2,0,0);g.restore()}
   /* over sand the water is a little clearer and bluer-green; still muted */
   if(sandy>.02){g.fillStyle=lay(tone([58,118,112,0],[58,118,112,52]));g.fillRect(bx,by,bw,bh)}
+  /* 여명의 들: the river 6-7% brighter. Dodging by an even grey multiplies what is there, so texture and contrast stay */
+  if(dawn>.01){g.globalCompositeOperation='color-dodge';g.fillStyle=lay(tile(q=>{const v=255*.06*DN[q];return[v,v,v,255]}));g.fillRect(bx,by,bw,bh);g.globalCompositeOperation='source-over'}
   /* 4 the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
-  for(const[o,a]of[[7,.2],[3.5,.34]]){const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));g.fillStyle=`rgba(14,20,14,${a})`;g.fill(p,'evenodd')}
+  for(const[o,a]of[[7,.2],[3.5,.34]]){const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));g.fillStyle=tuned?lay(tile(q=>[14,20,14,255*a*ease(q)])):`rgba(14,20,14,${a})`;g.fill(p,'evenodd')}
   g.restore();yield 1;
   /* 5 waterline: a thin pale lip, broken up and uneven, never an outline all the way round */
   g.lineCap='round';for(const o of edge)for(let k=0;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length],v=E.noise(p[0]/26,p[1]/15,71);if(v<.48)continue;if(Math.hypot(q[0]-p[0],q[1]-p[1])>40)continue;
     g.strokeStyle=`rgba(178,194,166,${Math.min(.55,(v-.46)*2).toFixed(2)})`;g.lineWidth=.7+(v-.48)*1.6;g.beginPath();g.moveTo(p[0],p[1]+.8);g.lineTo(q[0],q[1]+.8);g.stroke()}
   /* 6 stones: on the water side of the line only, so they never look like something to walk round. Seeded by tile, so chunks agree */
   const st=[];for(const[i,j]of L){const h0=H(i,j,5)/(.25+1.5*sst(.38,.72,E.noise(i/4.3,j/4.3,45)));if(K[j*N+i]!=1||h0>.36)continue;const x=i+.25+H(i,j,6)*.5,y=j+.25+H(i,j,7)*.5,f=field(E,x,y);if(f>.47||E.O[j*N+i])continue;const z=depth(E,x,y);if(z>1.5)continue;const[X,Y]=PX(x,y),h1=H(i,j,8);
-    const kind=h0<.03&&f<.4?4+(h1*4|0):h0<.12?(h1*4|0):8+(h1*4|0);st.push([Y,X,kind,(kind>7?.36:.2)+H(i,j,9)*(kind>7?.2:.26),h1*7%1<.5,f])}
-  st.sort((a,b)=>a[0]-b[0]);for(const[Y,X,k,s,fl]of st){const b=M.rock[k],rw=b[2]*s*.5;
+    const kind=h0<.03&&f<.4?4+(h1*4|0):h0<.12?(h1*4|0):8+(h1*4|0);st.push([Y,X,kind,(kind>7?.36:.2)+H(i,j,9)*(kind>7?.2:.26),h1*7%1<.5,RG[j*N+i]>.5])}
+  st.sort((a,b)=>a[0]-b[0]);for(const[Y,X,k,s,fl,br]of st){const b=M.rock[k],rw=b[2]*s*.5;
     if(k<8){g.fillStyle='rgba(8,18,18,.38)';g.beginPath();g.ellipse(X+1.5,Y+.6,rw*1.08,rw*.4,0,0,6.283);g.fill()}
-    g.globalAlpha=k>7?.8:1;stone(g,k,X,Y,s,fl);g.globalAlpha=1;
+    g.globalAlpha=k>7?.8:1;stone(g,k,X,Y,s,fl,br);g.globalAlpha=1;
     if(k<8){g.strokeStyle='rgba(176,196,176,.4)';g.lineWidth=.8;g.beginPath();g.ellipse(X,Y+.4,rw*1.1,rw*.42,0,.35,1.5);g.stroke();g.beginPath();g.ellipse(X,Y+.4,rw*1.16,rw*.46,0,1.9,2.7);g.stroke()}}
+  if(rough>.01&&E.D.wm)E.D.wm.st=st.filter(o=>o[5]);
   g.restore()}
 /* the middle tones of the painted surface as alpha: nothing for its darkest and lightest marks */
 function midTone(){const z=IM.wdeep.width,c=mk(z,z),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(IM.wdeep,0,0);const im=g.getImageData(0,0,z,z),P=im.data,h=new Uint32Array(256);const L=k=>(P[k]*.3+P[k+1]*.59+P[k+2]*.11)|0;for(let k=0;k<P.length;k+=4)h[L(k)]++;
   const pc=f=>{let a=0;for(let v=0;v<256;v++)if((a+=h[v])>=z*z*f)return v},a=pc(.08),b=pc(.3),d=pc(.8),e=pc(.97);for(let k=0;k<P.length;k+=4){const v=L(k);P[k+3]=255*sst(a,b,v)*(1-sst(d,e,v))}g.putImageData(im,0,0);return c}
+const NR=1.8;
 /* called once when a ground chunk is finished: J.wm says where its river is */
 function mid(J,GS){const m=J.wm;if(!m)return null;if(!MT)MT=midTone();const w=J.c.width>>1,c=mk(w,w),g=c.getContext('2d'),s=GS*w/J.c.width;g.drawImage(J.c,0,0,w,w);g.globalCompositeOperation='destination-in';
-  g.setTransform(s,0,0,s,-J.bx*s,-J.by*s);g.fillStyle=g.createPattern(MT,'repeat');g.fillRect(J.bx,J.by,w/s,w/s);g.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);g.drawImage(m.c,0,0);m.c.width=m.c.height=0;J.wm=null;return c}
+  g.setTransform(s,0,0,s,-J.bx*s,-J.by*s);g.fillStyle=g.createPattern(MT,'repeat');g.fillRect(J.bx,J.by,w/s,w/s);g.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);g.drawImage(m.c,0,0);m.c.width=m.c.height=0;
+  if(m.c2){/* added on top at NR times the strength of the middle tones; stones are left out, they have their own */const e=mk(w,w),x=e.getContext('2d');x.drawImage(J.c,0,0,w,w);x.globalCompositeOperation='destination-in';x.setTransform(s,0,0,s,-J.bx*s,-J.by*s);x.save();x.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);x.drawImage(m.c2,0,0);x.restore();
+    x.globalCompositeOperation='destination-out';for(const[Y,X,k,z]of m.st||[]){const b=M.rock[k];x.beginPath();x.ellipse(X,Y-b[3]*z*.3,b[2]*z*.5,b[3]*z*.5,0,0,6.283);x.fill()}
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(e,0,0);g.globalAlpha=NR-1;g.drawImage(e,0,0);g.globalAlpha=1;e.width=e.height=m.c2.width=m.c2.height=0}
+  J.wm=null;return c}
 /* L: [picture, screen x, y, size] per chunk on screen, k: how far into the night (0..1) */
 function night(c,L,k){if(!W.lift||k<.02||!L.length)return;const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.globalAlpha=.062*W.lift*k;for(const[p,x,y,z]of L)c.drawImage(p,x,y,z,z);c.globalAlpha=1;c.globalCompositeOperation=o}
 /* ripple pictures: eight loose groups of tapered, slightly bent strokes, no two alike, in two tints (pale crests, dark hollows).
@@ -110,10 +135,10 @@ function anchor(E,i,j){const q=j*N+i;if(H(i,j,31)>.5)return 1;const x=i+.5,y=j+.
 function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Array(N*N);const[i0,i1,j0,j1]=E.r,{HW,HH,time}=E;c.save();
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*N+i;if(K[q]!=1)continue;let k=AN[q];if(!k)k=AN[q]=anchor(E,i,j);if(k<2)continue;const h=H(i,j,33);if(E.LQ&&h<.5)continue;
     const X=(i-j)*HW-E.camX,Y=(i+j+1)*HH-E.camY;if(X<-140||X>E.W+140||Y<-80||Y>E.H+80)continue;
-    const v=H(i,j,34),still=!E.RM[q],dur=still?8+h*6:5+h*4.5,u=(time/dur+v)%1,run=still?.3+v*.2:1.1+v*.9,t=(u-.5)*run,[fx,fy]=way(E,q),a=Math.sin(u*Math.PI),dk=H(i,j,35)<.4?1:0,s=.0062+H(i,j,36)*.0042/* tiles per picture px */,yaw=(H(i,j,37)-.5)*.34,ax=fx-fy*yaw,ay=fy+fx*yaw;
+    const v=H(i,j,34),still=!E.RM[q],pd=PD[q],dur=(still?8+h*6:5+h*4.5)*(pd?2.2:1),u=(time/dur+v)%1,run=pd?.1:still?.3+v*.2:1.1+v*.9,t=(u-.5)*run,[fx,fy]=way(E,q),a=Math.sin(u*Math.PI),dk=H(i,j,35)<.4?1:0,s=.0062+H(i,j,36)*.0042/* tiles per picture px */,yaw=(H(i,j,37)-.5)*.34,ax=fx-fy*yaw,ay=fy+fx*yaw;
     /* picture x runs along the flow as seen on screen; picture y stays upright, so every stroke follows the current */
     c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
-    c.globalAlpha=a*(dk?.45:.25+.24*h);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
+    c.globalAlpha=a*(dk?.45:.25+.24*h)*(pd?.6:1);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
   c.restore()}
 const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:!/[?&]wnight=0\b/.test(location.search),lift:/[?&]wnight=0\b/.test(location.search)?0:1,field,onReady:f=>W.ready?f():cbs.push(f)};
 })();

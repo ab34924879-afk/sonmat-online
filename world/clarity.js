@@ -15,7 +15,7 @@ const C=window.CLARITY={ground:v.includes('g'),artOn:v.includes('a'),contactOn:/
 /* per region. The contact line (where a wall or trunk meets the ground) and the directional shadow (away from the light, upper left) are set
    separately: a region with a dim or soft light can keep the contact line and drop the direction, or the other way round.
    솔빛's values are the reviewed ones (2026-12-22): do not make them stronger, do not add a blurred edge */
-C.LOOK={sol:{ok:1,pave:1,tex:1.5,art:{amt:.55,lim:16},/* pave: the paving's base goes down in one piece; tex: texture pixels per shown pixel; art: strength and limit of the clarity pass on props */
+C.LOOK={sol:{ok:1,pave:1,tex:1.5,art:{amt:.55,lim:16},/* oldWater: rivers and lakes stay as sharp as before; pave: the paving's base goes down in one piece; tex: texture pixels per shown pixel; art: strength and limit of the clarity pass on props */
   night:{vspider:.07},/* night light on small dark monsters: the darkest brightness that still gets some (.22 for every other kind). Only the venom spider sank into the
        night grass (a black body: a third of it could be told from the ground); its legs and back now catch a little light. Day look unchanged */
   nightShadow:{vspider:.85},/* night only: how much of the strength of the dark spot under the body is kept (1 for every other kind); .85 makes the spot about 10% lighter */
@@ -25,24 +25,24 @@ C.LOOK={sol:{ok:1,pave:1,tex:1.5,art:{amt:.55,lim:16},/* pave: the paving's base
   cast:{rgb:'14,12,26',steps:[[46,.13],[36,.14],[24,.15]],slope:.24,/* [length, strength]: three steps give a soft end */
     crown:{rgb:'12,14,22',x:24,y:6,rx:46,ry:17,a:.34}}},/* tree crown */
 /* dry grass and dirt */
-orc:{pave:0,tex:1.5,art:{amt:.5,lim:15},grain:.03,
+orc:{oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:15},grain:.03,
   contact:{rgb:'26,16,8',lines:[[13,.12],[7,.17],[3,.24]],root:{rgb:'24,16,10',x:2,y:1,rx:13,ry:5,a:.46}},
   cast:{rgb:'26,18,14',steps:[[46,.12],[36,.13],[24,.14]],slope:.24,crown:{rgb:'24,18,14',x:24,y:6,rx:46,ry:17,a:.3}}},
 /* already dark: shadows stay light so the ground does not close up under the monsters */
-spider:{night:{vspider:.07},nightShadow:{vspider:.85},/* the venom spider sinks into the night ground here too: the values approved on 솔빛 */
+spider:{oldWater:1,night:{vspider:.07},nightUp:{vspider:.14},nightShadow:{vspider:.85},/* the venom spider sinks into the night ground here too: the values approved on 솔빛, and nightUp makes its whole body 6 to 7% brighter on the screen at night (asked in the review) */
   pave:0,tex:1.5,art:{amt:.55,lim:16},grain:.03,
   contact:{rgb:'8,8,12',lines:[[13,.1],[7,.14],[3,.2]],root:{rgb:'8,9,14',x:2,y:1,rx:13,ry:5,a:.42}},
   cast:{rgb:'8,9,14',steps:[[46,.09],[36,.1],[24,.11]],slope:.24,crown:{rgb:'8,10,14',x:24,y:6,rx:46,ry:17,a:.24}}},
 /* bright sand: warm brown shadows, never black */
-desert:{pave:0,tex:1.2,art:{amt:.42,lim:12},grain:.025,
+desert:{oldWater:1,pave:0,tex:1.2,art:{amt:.42,lim:12},grain:.025,
   contact:{rgb:'70,42,18',lines:[[13,.12],[7,.18],[3,.26]],root:{rgb:'70,44,22',x:2,y:1,rx:13,ry:5,a:.4}},
   cast:{rgb:'78,50,28',steps:[[46,.11],[36,.12],[24,.13]],slope:.24,crown:{rgb:'78,50,28',x:24,y:6,rx:46,ry:17,a:.28}}},
 /* white ground: cool blue shadows, a weak clarity pass (snow on a prop turns gritty first) */
-snow:{pave:0,tex:1.1,art:{amt:.35,lim:11},grain:.02,trees:[1,35],
+snow:{oldWater:1,pave:0,tex:1.1,art:{amt:.35,lim:11},grain:.02,trees:[1,35],
   contact:{rgb:'44,62,92',lines:[[13,.1],[7,.15],[3,.22]],root:{rgb:'44,62,92',x:2,y:1,rx:13,ry:5,a:.36}},
   cast:{rgb:'58,80,116',steps:[[46,.1],[36,.11],[24,.12]],slope:.24,crown:{rgb:'58,80,116',x:18,y:5,rx:34,ry:12,a:.26}}},
 /* black rock lit from below by lava: no direction from the sky light, only the contact line */
-fire:{pave:0,tex:1.5,art:{amt:.5,lim:14},grain:.035,
+fire:{oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:14},grain:.035,
   contact:{rgb:'8,3,3',lines:[[13,.14],[7,.18],[3,.26]],root:{rgb:'8,3,3',x:2,y:1,rx:13,ry:5,a:.4}},cast:null}};
 {const q=(/[?&]clr=([a-z,]*)/.exec(location.search)||[])[1]||'',w=q.split(',');for(const k in C.LOOK)C.LOOK[k].k=k;
   C.live=Object.values(C.LOOK).filter(L=>L.ok||q=='all'||w.includes(L.k))}/* the regions shown with their look */
@@ -50,6 +50,8 @@ fire:{pave:0,tex:1.5,art:{amt:.5,lim:14},grain:.035,
 /* where the night light on a small monster starts (mnvLit in index.html) */
 C.night=(L,t)=>v.includes('m')&&L.night&&L.night[t]||.22;
 
+/* how much brighter one kind's whole picture is at night (0 for every other kind) */
+C.nightUp=(L,t)=>v.includes('m')&&L.nightUp&&L.nightUp[t]||0;
 C.nightShadow=(L,t)=>v.includes('m')&&L.nightShadow&&L.nightShadow[t]||1;
 
 /* the camera stops on whole screen pixels */

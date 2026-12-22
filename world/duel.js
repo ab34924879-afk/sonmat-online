@@ -102,4 +102,4 @@ function hud(){const show=D&&(live(D)&&D.st=='fight'||D.st=='done'&&D.res&&now()
   else if(n-D.t0<900&&cnt!='go'){cnt='go';big('시작!','','',800)}
   else if(on){const[a,b]=rel(E.P);if(Math.abs(a+b)>RING.d-1.4&&inRing(E.P)){if(cnt!='warn'){cnt='warn';big('더 나가면 패배예요','','warn',900)}}else if(gone&&cnt!='gone'){cnt='gone';big('상대 접속이 끊겼어요','10초 안에 돌아오지 않으면 무효','warn',2500)}else if(!gone&&cnt=='gone')cnt=''}}
 return{RING,init(api){E=api},tick,hit,cast,cmd,request,get on(){return on},get hold(){return on&&hold},get foes(){return foe?[foe]:[]},get keep(){return keep},
-  can:r=>!!E&&!on&&!!E.cloud.S&&near(E.P)&&near({x:r.dx,y:r.dy}),busy(){if(on)E.toast('결투 중에는 쓸 수 없어요');return on},get dbg(){return{D,S,off,side,id}}}})();
+  can:r=>!!E&&!on&&!!E.cloud.S&&near(E.P)&&near({x:r.dx,y:r.dy}),busy(){if(on)E.toast('결투 중에는 쓸 수 없어요');return on},get dbg(){return{D,S,off,side,id,es:Object.keys(ES).map(k=>[k,ES[k].es&&ES[k].es.readyState,ES[k].back,ES[k].t])}}}})();

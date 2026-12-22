@@ -16,7 +16,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05),
+         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'solgate': (0.82, 0.74, 1.14), 'icegate': (1.0, 0.98, 1.1), 'ithrone': (0.95, 1.0, 1.06),
          'fvolc': (1.05, 1.22, 1.08), 'fcol': (1.05, 1.22, 1.08), 'ftree': (1.05, 1.24, 1.08), 'fbone': (1.0, 1.04, 1.05), 'fnest': (1.5, .98, 1.22),
          'fvent': (1.05, 1.18, 1.08), 'frock': (1.05, 1.18, 1.08), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
 
@@ -97,6 +97,11 @@ SPEC['gruin'] = ('raw_gruin.png', 3, 80)
 SPEC['gruinb'] = ('raw_gruinb.png', 2, 52)
 # B-050 7번 용기의 탑: one painted tower, same design as the old sprite (plinth about 156px wide, top about as high as the old one), anchored at the middle of its round plinth
 SPEC['ctower'] = ('raw_tower.png', 1, 440)
+# B-050 8·16번 솔빛 던전 입구(폐광)·서리 던전 입구(눈 덮인 동굴), 9번 서리 여왕의 왕좌: anchored at the middle of the pit's / dais's ground diamond
+SPEC['solgate'] = ('raw_solgate.png', 1, 129)  # b520 open front-left side, steps going down
+SPEC['icegate'] = ('raw_icegate.png', 1, 210)
+SPEC['ithrone'] = ('raw_ithrone.png', 1, 156)
+ANCHOR2.update({'solgate': (0.477, 0.708), 'icegate': (0.503, 0.847), 'ithrone': (0.498, 0.846)})
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 
@@ -280,6 +285,16 @@ def polish(name, img):
         rim.putalpha(m.point(lambda v: int(v * .5)))
         rim.alpha_composite(out)
         return rim
+    if name == 'ithrone':
+        # 97-point review note: the silver seat reads a little clearer at 1x. Frame 8% lighter, blue cushion 7% darker, inside the seat's outline only
+        from PIL import ImageDraw
+        m = Image.new('L', img.size, 0)
+        ImageDraw.Draw(m).polygon([(x * img.width, y * img.height) for x, y in [(np.float64(0.502), np.float64(0.313)), (np.float64(0.544), np.float64(0.349)), (np.float64(0.547), np.float64(0.39)), (np.float64(0.596), np.float64(0.378)), (np.float64(0.615), np.float64(0.414)), (np.float64(0.615), np.float64(0.656)), (np.float64(0.523), np.float64(0.671)), (np.float64(0.459), np.float64(0.624)), (np.float64(0.395), np.float64(0.617)), (np.float64(0.395), np.float64(0.662)), (np.float64(0.327), np.float64(0.65)), (np.float64(0.342), np.float64(0.544)), (np.float64(0.387), np.float64(0.508)), (np.float64(0.387), np.float64(0.414)), (np.float64(0.406), np.float64(0.378)), (np.float64(0.427), np.float64(0.396)), (np.float64(0.451), np.float64(0.355))]], fill=255)
+        a = np.array(img).astype(np.float32)
+        seat, cool = np.array(m) > 0, a[..., 2] - a[..., 0] >= 40
+        a[seat & ~cool, :3] *= 1.08
+        a[seat & cool, :3] *= .93
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
     if name == 'gdesert':
         a = np.array(img).astype(np.float32)
         h = a.shape[0]

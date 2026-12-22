@@ -882,6 +882,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=1"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=1"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=537"></script>
@@ -11216,7 +11217,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 하급 체력 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;closeQty();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(!clsOk(it)){toast(`${clsOnly(it)} 장비예요${P.lv<CLS_LV&&!(it.cls2&&it.cls2.includes('squire'))?` (레벨 ${CLS_LV}에 전직)`:''}`);return}
@@ -12578,7 +12579,9 @@ for(const n of NPCS){if(!/^(smith|weapon|armor|potion|skill|acc)$/.test(n.kind))
 if(window.GUARDART)GUARDART.setTowns([{x:C,y:C,r:VR,st:'sol'},{x:HV.x,y:HV.y,r:HVR,st:'port'},{x:IKV.x,y:IKV.y,r:IKVR,st:'frost'},{x:IVC.x,y:IVC.y,r:IVR,st:'ember'},{x:DW.x,y:DW.y,r:DWR,st:GUARDART.styles.includes('dawn')?'dawn':'sol'}]);
 if(window.SHOPW)SHOPW.init({BLD,NPCS,O,T,id,iso,bldDoor,SMALL:[6,12,17],P:()=>P,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),spr:bd=>{const s0=bd.op?bsprO(bd.kind):BSPR[bd.kind];return bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0)}});
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
-function npcAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=28;for(const n of NPCS){if(npcOff(n))continue;const[X,Y]=iso(n.x,n.y);let d=Math.hypot(sx-X,sy-(Y-24));
+/* B-080 사냥 정보 게시판 (world/huntboard.js): after monsters, shops and lanes are all in place, so nothing already placed moves */
+if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
+function npcAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=28;for(const n of NPCS){if(npcOff(n))continue;const[X,Y]=iso(n.x,n.y);let d=Math.hypot(sx-X,sy-(Y-24));if(n.kind=='hunt'&&d>14&&HUNTBOARD.hit(n,sx,sy))d=14;
   /* a shop keeper inside a house: the door, the sign above it and the 'tap to enter' text all count, with a generous touch area */
   if(n.inside&&window.SHOPW&&SHOPW.hits&&SHOPW.hits(n.inside,sx,sy))d=Math.min(d,6);
   if(n.inside){const dr=bldDoor(n.inside),[DX,DY]=iso(dr.x,dr.y);d=Math.min(d,Math.hypot(sx-DX,sy-(DY-22))*.6,Math.abs(sx-X)<70&&sy>Y-110&&sy<Y-40?8:99)}
@@ -12777,7 +12780,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}
     if(groundHold&&!mobHold&&!blockUI()){P.mv=toWorld(holdPos.x,holdPos.y);P.pend=null}
-    if(window.SHOPW)SHOPW.tick(dt);if(P.talk&&dist(P,P.talk)<(P.talk.inside?2.5:1.6)){const n=P.talk;P.talk=null;P.mv=null;openShop(n)}
+    if(window.SHOPW)SHOPW.tick(dt);if(P.talk&&dist(P,P.talk)<(P.talk.inside?2.5:P.talk.kind=='hunt'?2.1:1.6)){const n=P.talk;P.talk=null;P.mv=null;openShop(n)}
     if(Math.abs(sx)+Math.abs(sy)>.05){P.mv=null;P.pend=null;P.talk=null;
       // screen dir -> tile dir (screen y is half-scale in iso)
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
@@ -13523,10 +13526,10 @@ function drawNPC(n){
 }
 function drawNPCLabel(n){
   if(n.inside&&!n.inside.F){const o=window.__INT.n===n||(dist(P,n)<1.7&&!P.dead);if(o&&!n.inside.op)SND.play('door');n.inside.op=o}
-  const[X,Y]=iso(n.x,n.y),NA=window.NPCART&&NPCART.get(n.name),top=n.inside?Y-66:npNameY(Y-(NA?Math.min(NA.h,63):NPC_HEAD),0,12)/* b433: townsfolk plates sit just above the head (b434: the painted figure's own height, props above the head ignored); shopkeepers' plates stay on their shop front */,near=!P.voy&&dist(P,n)<2.2;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
+  const[X,Y]=iso(n.x,n.y),NA=window.NPCART&&NPCART.get(n.name),top=n.inside?Y-66:n.kind=='hunt'?Y-HUNTBOARD.H+2:npNameY(Y-(NA?Math.min(NA.h,63):NPC_HEAD),0,12)/* b433: townsfolk plates sit just above the head (b434: the painted figure's own height, props above the head ignored); shopkeepers' plates stay on their shop front */,near=!P.voy&&dist(P,n)<2.2;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
   ctx.font='bold 12px "Gowun Dodum",sans-serif';ctx.strokeText(n.title,X,top-14);ctx.fillStyle='#f0c35a';ctx.fillText(n.title,X,top-14);
   ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(n.name,X,top);ctx.fillStyle='#f3ead7';ctx.fillText(n.name,X,top);
-  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):(document.body.classList.contains('touch')?'눌러서 ':'F 또는 클릭: ')+(n.kind=='store'?'창고 열기':n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':'상점 열기');ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(t,X,top-30);ctx.fillStyle='#bfe6a8';ctx.fillText(t,X,top-30)}
+  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):(document.body.classList.contains('touch')?'눌러서 ':'F 또는 클릭: ')+(n.kind=='store'?'창고 열기':n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':n.kind=='hunt'?'게시판 읽기':'상점 열기');ctx.font='12px "Gowun Dodum",sans-serif';ctx.strokeText(t,X,top-30);ctx.fillStyle='#bfe6a8';ctx.fillText(t,X,top-30)}
 }
 /* ---------- new hunting-ground monsters (all original designs) ---------- */
 const MOBDRAW=(()=>{
@@ -15688,7 +15691,7 @@ function draw(){
   drawTele();AIR=airNow();drawAirShadow();
   {const[i0,i1,j0,j1]=visR(360,480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30||o==43||DLAY&&!LAYS[DLAY].M[id(i,j)])continue;if(o==34){const sl=MSEG.get(i+j*N);if(sl)for(const e of sl)list.push({d:e.d,k:10,e});continue}const[X,Y]=iso(i,j),m=o==9?130:o==25?200:o==29?330:o==33?120:o==39||o==38?160:60;if(X+m<0||X-m>W||Y-(o==29||o==33?440:200)>H||Y+60<0)continue;
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
-  }if(window.LANES)LANES.push(list,visR(360,480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights});for(const n of NPCS)if(!n.inside&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
+  }if(window.LANES)LANES.push(list,visR(360,480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights});if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
   if(target){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:d.x+d.y-.1,k:1,e:d});
@@ -15894,7 +15897,7 @@ let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;/* B-060: the zone name 
   else{mx.drawImage(inD==4?mmFcv:inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);
   const MM=inD==4?FMM:inD==3?SMM:inD==2?TMM:DMM,pt=inD?(x,y)=>[(x-y-MM.uc)*MM.s+75,(x+y-MM.vc)*MM.s/2+40]:(x,y)=>[((x-y)*s+75-cxz)*Zm+75,((x+y)*s/2+2-cyz)*Zm+40];if(Zm>1)mmZoomDeco(pt);
   /* only the player and the NPCs are marked on the minimap */
-  if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='acc'?'#d89aff':n.kind=='armor'?'#ffb07a':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
+  if(!inD)for(const n of NPCS){const[a,b]=pt(n.x,n.y);mx.fillStyle=n.kind=='ferry'||n.kind=='raft'?'#7fe8ff':n.kind=='talk'?'#d8d8d8':n.kind=='hunt'?'#c8f08a':n.kind=='acc'?'#d89aff':n.kind=='armor'?'#ffb07a':n.kind=='skill'?'#7fc4ff':n.kind=='potion'?'#ff8fb0':'#ffd66e';mx.strokeStyle='#000';mx.lineWidth=.5;mx.beginPath();mx.moveTo(a,b-1.6);mx.lineTo(a+1.3,b);mx.lineTo(a,b+1.6);mx.lineTo(a-1.3,b);mx.closePath();mx.fill();mx.stroke()}
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */

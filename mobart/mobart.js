@@ -17,6 +17,8 @@ function load(type){const M=META[type],S={ready:false,n:0,img:{}};SETS[type]=S;l
   return S}
 const A={known:t=>!!META[t]};
 A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
+/* before a monster is on screen: ask for its sheets, and once they are in, list them (null = still on the way) */
+A.sheets=t=>{if(!META[t])return[];const S=SETS[t]||load(t);return S.ready?Object.values(S.img):null};
 /* the frame to draw for monster m: {im,sx,sy,w,h,fx,fy,flip,sc}, or null while its art is not in (or it has none) */
 A.pick=function(m,time,d,H){const M=META[m.type];if(!M)return null;const S=SETS[m.type]||load(m.type);if(!S.ready)return null;
   let an='idle',k=0;const n=a=>M[a]?M[a][0]:1;

@@ -876,14 +876,14 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
 <script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
-<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');document.write('<link rel="stylesheet" href="ui/ui3.css?v=546">')}</script>
+<script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');document.write('<link rel="stylesheet" href="ui/ui3.css?v=547">')}</script>
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
-<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=547"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=547"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=549"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
+<script src="world/clarity.js?v=549"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
-<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=1"><\/script>')</script>
+<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=2"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=537"></script>
 <script src="world/stairs.js?v=541"></script>
@@ -1118,7 +1118,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=547"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=549"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
@@ -9034,7 +9034,7 @@ const NET=(()=>{
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
   const myAnim=()=>P.chopT>0?'sD':P.swingT>0?['sA','sB','sC','sE'][P.cs||0]:P.shotT>0?(P.cv&&wKind()=='staff'?P.cv:'shot'):'';
   let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
-  const hpPct=()=>Math.max(0,Math.min(100,Math.round(P.hp/Math.max(1,maxHp())*100)));
+  const hpPct=()=>Math.max(0,Math.min(100,Math.round((window.DUEL&&DUEL.keep||P)/* in a duel others only get the HP from before it */.hp/Math.max(1,maxHp())*100)));
   const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
   /* b385 server safety: what other players send is checked before use. The database rules (firebase/database.rules.json) already refuse bad values;
      this keeps an older rule set or a broken client from crashing our screen: known fields must have the right type and length, unknown ones stay only as short plain values */
@@ -11007,7 +11007,7 @@ $('qtyOk').onclick=()=>{const f=qInfo(),n=Math.max(1,Math.floor(+$('qtyV').value
   if(QB.t=='c'){const c=CONS[QB.k];P.gold-=cost;c.add(n);log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a')}
   else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(QB.k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${cost} 금화)`,'#f0c35a')}
   SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)};
-for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm=-1;SND.play('click');renderShop($('shopOv').dataset.kind)};
+for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm=-1;SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
 
 /* ---------- shop interiors: walk to the door, it swings open, and you step inside to meet the keeper ---------- */
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},
@@ -12125,7 +12125,7 @@ function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(w
   if(v=='sk:atk')doAttack();else{CURSK=v;try{SKL[v]().use()}finally{CURSK=null}}
   /* not fired (no MP, no target...): try again a little later, so no message floods the screen */
   return(P.mp<mp||P.skCd>sc||P.atkCd>ac||((P.cds&&P.cds[v])||0)>cd)?.05:.7}
-function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. '+CL().t+' 스킬이에요.</p>`}':`${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}`}
+function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${S.ic}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. '+CL().t+' 스킬이에요.</p>':`${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}`}
 $('skOv').addEventListener('pointerdown',e=>{const r=e.target.closest('.skr');if(r){dragStart(e,r.dataset.sk,null);if(drag)drag.sk=1}});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id&&!drag.on)drag=null},true);
 $('skOv').addEventListener('click',e=>{if(dragJust)return;const r=e.target.closest('.skr');if(r){setWheel(r.dataset.sk);renderSk()}});
 $('skX').onclick=closeUI;
@@ -12908,7 +12908,7 @@ function buildGround(D){const it=buildGroundG(D);while(!it.next().done);}
 function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j1:N;let g;if(D){g=D.c.getContext('2d');g.scale(GS,GS);g.translate(-D.bx,-D.by)}else{
   GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(8.6e7/(GW*GH))*10)/10):MOBILE?Math.min(.7,Math.floor(Math.sqrt(1.9e7/(GW*GH))*100)/100):1;ground.width=GW*GS;ground.height=GH*GS;g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS)}let rS=404;const r=()=>{rS=rS+0x6D2B79F5|0;let t=Math.imul(rS^rS>>>15,1|rS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
     /* b316: every tile reseeds the dabs it paints, so a tile cut by two ground chunks looks the same in both */rT=(i,j,k)=>{rS=Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^Math.imul(k,83492791)};
-  /* CUT: a chunk painted ahead stops here and there, so no share holds a frame up. b546 B-090: SLC also lets the tile loop, the shore pictures
+  /* CUT: a chunk painted ahead stops here and there, so no share holds a frame up. b549 B-090: SLC also lets the tile loop, the shore pictures
      and the class layers stop on the clock (yield 0), which used to be single shares of 40-50 ms, 0.1 s and more on a phone. Same strokes, same order */
   const CUT=!!(D&&GDRAIN),SLC=CUT&&!/[?&]gslice=0\b/.test(location.search)?10:0;let gtn=0;
   const isW=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&T[id(i,j)]==WATER;if(SH2&&!DLAY)seaInit();
@@ -14142,7 +14142,7 @@ let TBW=null;function townArt(bd,warm){if(bd.snow||bd.des||!window.FIELDART)retu
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
   const r={c,w:p.w,h:p.h,ax,ay,win:D.win.map(pt),ch:D.ch?pt(D.ch):null,painted:1,town:1};if(warm)return{key,r,it:CLARITY.crispG(c)};
   if(sol)r.c=CLARITY.crisp(c);return TBA[key]=r}
-/* b546 B-090: the clarity copies of the village's buildings, door shut and door open, are made before they are first on screen, a couple of
+/* b549 B-090: the clarity copies of the village's buildings, door shut and door open, are made before they are first on screen, a couple of
    milliseconds at a time, instead of in the one frame that first shows them. Drawn first all the same? Then that frame makes it, as before */
 function townWarm(){if(!TBW){if((townWarm.n=(townWarm.n||0)+1)%15)return false;
     for(const bd of BLD)if(!bd.snow&&!bd.des&&Math.hypot(bd.i-P.x,bd.j-P.y)<34&&solT(bd.i,bd.j)&&(TBW=townArt(Object.assign({},bd,{op:false}),1)||townArt(Object.assign({},bd,{op:true}),1)))break;
@@ -15727,7 +15727,7 @@ function draw(){
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
-      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else{const now=AIRV||soon&&J.lay===DLAY;/* b546: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);if(WGO)gStep(MOBILE?8:12,2);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
   if(!DLAY&&window.FIELDFX&&!(SOLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM))/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
@@ -15834,10 +15834,10 @@ function draw(){
   drawDropLabels();
   if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
-  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null,hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
+  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn?ny-fz*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
-  if(!P.dead){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
+  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;
@@ -15957,6 +15957,10 @@ let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;/* B-060: the zone name 
   const[a,b]=pt(P.x,P.y);const fa=Math.atan2((P.fx+P.fy)/2,P.fx-P.fy);{const g=mx.createRadialGradient(a,b,0,a,b,6);g.addColorStop(0,'rgba(255,250,210,.55)');g.addColorStop(1,'rgba(255,250,210,0)');mx.fillStyle=g;mx.beginPath();mx.arc(a,b,6,0,6.283);mx.fill()}mx.save();mx.translate(a,b);mx.rotate(fa);mx.fillStyle='#fff';mx.strokeStyle='#000';mx.lineWidth=.7;mx.beginPath();mx.moveTo(3.4,0);mx.lineTo(-2,2.2);mx.lineTo(-1,0);mx.lineTo(-2,-2.2);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- HUD ---------- */
+/* 폰 가로 UI: 스킬 창과 상점은 목록만 스크롤되고, 더 있으면 오른쪽에 얇은 막대로 위치를 보여 줌 (폰 기본 스크롤 막대는 금방 사라짐) */
+if(window.UI3)for(const id of['skL','shopL']){const L=$(id),b=document.createElement('i');b.className='sc3';L.closest('.pnl').appendChild(b);
+  const up=()=>{const H=L.scrollHeight,h=L.clientHeight;b.hidden=!h||H<=h+1;if(b.hidden)return;const t=Math.max(18,h*h/H);b.style.height=t+'px';b.style.top=L.offsetTop+(h-t)*Math.min(1,L.scrollTop/(H-h))+'px'};
+  L.addEventListener('scroll',up,{passive:true});new ResizeObserver(up).observe(L);new MutationObserver(up).observe(L,{childList:true})}
 /* 폰 가로 UI (ui/ui3.css) 적용 중인지. 가로가 좁으면 HP 숫자를 줄인다 */
 let dockPx=0;const setT=(i,v)=>{const e=$(i);if(e.textContent!=v)e.textContent=v};
 function hudRect(){return(document.body.classList.contains('dock')?$('dock'):$('hot')).getBoundingClientRect()}

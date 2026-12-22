@@ -55,7 +55,7 @@ function crisp(src){const it=crispG(src);let s;do s=it.next();while(!s.done);ret
 C.of=s=>{if(!C.artOn||!s||!s.painted)return s;if(s.cs&&s.cs0===s.c)return s.cs;s.cs=null;const o=Object.assign({},s,{c:C.crisp(s.c)});s.cs0=s.c;return s.cs=o};
 const fits=src=>C.artOn&&src&&src.width*src.height<9e5;
 C.crisp=src=>fits(src)?crisp(src):src;
-/* the same copy, a few rows at a time (b546 B-090): a building's copy takes 10-15 ms on a desktop, several times that on a phone */
+/* the same copy, a few rows at a time (b549 B-090): a building's copy takes 10-15 ms on a desktop, several times that on a phone */
 C.crispG=function*(src){return fits(src)?yield* crispG(src):src};
 
 /* E: the ground painter's canvas and map, E.on(i,j) tells the tiles of this region, E.look its values. Every shape comes from its own tile only,

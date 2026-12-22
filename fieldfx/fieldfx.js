@@ -294,24 +294,45 @@ function lavaTex(){/* 128px tileable molten surface: bright channels between dar
     const ridge=1-Math.abs(n-.5)*2;/* bright where noise crosses the middle: molten veins */const t=Math.pow(ridge,3);
     const r=96+t*150,gg=14+t*150+Math.pow(t,4)*70,b=4+Math.pow(t,6)*110,o=(y*S+X)*4;d[o]=r;d[o+1]=Math.min(255,gg);d[o+2]=b;d[o+3]=255}
   x.putImageData(im,0,0);return c}
-function lavaBuild(comp,E){const SSq=E.MOBILE?1:1.5;const{N,HW,HH}=E;
+/* B-055: painted rim (art/field fcliff·frock): the outline wanders off the tile grid, cooled basalt plates ring the melt and small painted stones sit on the edge.
+   Same tiles, same collision. Used once the art is in; ?fireart=0 keeps the old rim */
+const lavaArt=()=>window.FIREART&&window.FIELDART&&FIELDART.n('fcliff')==2&&FIELDART.n('frock')?FIELDART.cells:null;
+function lavaRimArt(A,OB,SS,toIso,mkA,fld,mw,mh,R,u0,v0,HW,HH){const cv=toIso(mkA(f=>[14,8,7,sst(.02,.2,f)*165])),x=cv.getContext('2d');
+  /* plates: the painted ledge texture inside the crust band, over a dark outline */
+  const band=(a,b,c)=>toIso(mkA(f=>[c,c*.75,c*.7,sst(a,b,f)*255]));
+  x.setTransform(1,0,0,1,0,0);x.drawImage(band(.1,.125,16),0,0);
+  const m=band(.135,.16,255),g=m.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';const pt=g.createPattern(A.fcliff[1].c,'repeat');pt.setTransform(new DOMMatrix([SS*.5,SS*.12,-SS*.35,SS*.5,0,0]));g.fillStyle=pt;g.fillRect(0,0,m.width,m.height);
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(24,14,13,.55)';g.fillRect(0,0,m.width,m.height);x.drawImage(m,0,0);
+  /* the crust breaks off dark right at the melt */
+  x.drawImage(band(.36,.42,24),0,0);
+  /* stones along the edge, back to front */
+  const st=[];for(let n=0;n<mw*mh*.12;n++){const a=(H32(n,3,5)*mw)|0,b=(H32(n,7,9)*mh)|0,f=fld[b*mw+a];if(f<.15||f>.36)continue;const u=u0+(a+.5)/R,v=v0+(b+.5)/R,X=(u-v)*HW-OB.ox,Y=(u+v)*HH-OB.oy,k=.2+H32(n,1,11)**2*.36;
+    if(st.some(q=>Math.hypot(q[0]-X,(q[1]-Y)*1.6)<17*(k+q[2])))continue;st.push([X,Y,k,(H32(n,2,13)*4)|0])}
+  st.sort((a,b)=>a[1]-b[1]);x.setTransform(SS,0,0,SS,0,0);x.imageSmoothingQuality='high';for(const[X,Y,k,t]of st){const c=A.frock[t];x.fillStyle='rgba(8,4,3,.45)';x.beginPath();x.ellipse(X+1,Y+1,c.w*k*.55,c.w*k*.24,0,0,6.283);x.fill();x.drawImage(c.c,X-c.fx*k,Y-c.fy*k,c.w*k,c.h*k)}
+  return cv}
+function lavaBuild(comp,E){const ART=lavaArt();const SSq=E.MOBILE?1:1.5;const{N,HW,HH}=E;
     let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of comp){const i=q%N,j=(q/N)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
     const pad=1.3,u0=a0-pad,v0=b0-pad,tw=a1-a0+1+2*pad,th=b1-b0+1+2*pad,SS=SSq;/* sprite supersampling */
     /* signed field in tile space: distance to the pool's blobby outline */
     const R=E.MOBILE?18:24,mw=Math.ceil(tw*R),mh=Math.ceil(th*R),fld=new Float32Array(mw*mh),cs=comp.map(q=>[q%N+.5,((q/N)|0)+.5]),cset=new Set(comp);
     /* only the 3x3 tiles round a sample can reach it (the falloff is gone by 1.5 tiles) */
-    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const u=u0+(x+.5)/R,v=v0+(y+.5)/R,fi=Math.floor(u),fj=Math.floor(v);let s=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ti=fi+di,tj=fj+dj;if(ti<0||tj<0||ti>=N||tj>=N||!cset.has(tj*N+ti))continue;const cx=ti+.5,cy=tj+.5,dd=(u-cx)*(u-cx)+(v-cy)*(v-cy);s+=Math.exp(-dd/.3)}
-      const nz=(fbm(u*2.2,v*2.2,77)-.5)*.5;fld[y*mw+x]=s*(1+nz)}
+    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){let u=u0+(x+.5)/R,v=v0+(y+.5)/R;if(ART){const wu=(fbm(u*.8,v*.8,177)-.5)*.75+(fbm(u*2.6,v*2.6,179)-.5)*.3,wv=(fbm(u*.8,v*.8,181)-.5)*.75+(fbm(u*2.6,v*2.6,183)-.5)*.3;u+=wu;v+=wv}const fi=Math.floor(u),fj=Math.floor(v);let s=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ti=fi+di,tj=fj+dj;if(ti<0||tj<0||ti>=N||tj>=N||!cset.has(tj*N+ti))continue;const cx=ti+.5,cy=tj+.5,dd=(u-cx)*(u-cx)+(v-cy)*(v-cy);s+=Math.exp(-dd/.3)}
+      const nz=(fbm(u*2.2,v*2.2,77)-.5)*.5;let f=s*(1+nz);
+      if(ART){/* the picture follows the blocked tiles: the melt wanders freely inside them and at most 0.08 tile past them (the hero stops 0.2 short), cooled rock covers the rest. sd: distance to the edge of the blocked tiles */
+        const u1=u0+(x+.5)/R,v1=v0+(y+.5)/R,i1=Math.floor(u1),j1=Math.floor(v1),inn=cset.has(j1*N+i1);let sd=9;
+        for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ti=i1+di,tj=j1+dj;if(cset.has(tj*N+ti)==inn)continue;sd=Math.min(sd,Math.hypot(Math.max(ti-u1,0,u1-ti-1),Math.max(tj-v1,0,v1-tj-1)))}
+        f-=.08;if(inn)f=Math.max(f,.2+Math.min(.45,sd*.75));else f=Math.max(0,Math.min(f,.45-(sd-.08)*1.6))}
+      fld[y*mw+x]=f}
     /* iso sprite bounds (world px) */
     const box=pd=>{const a=a0-pd,b=b0-pd,w=a1-a0+1+2*pd,h=b1-b0+1+2*pd;return{ox:(a-(b+h))*HW,oy:(a+b)*HH,W:(w+h)*HW,H:(w+h)*HH}};
     const OB=box(pad),IB=box(.45);/* outer box: crust and scorch; inner box: just the melt, so the per-frame work stays small */
     const ox=OB.ox,oy=OB.oy,W=OB.W,Hh=OB.H;
-    const toIso=(c,B)=>{/* draw a tile-space canvas through the iso transform into an iso sprite */B=B||OB;const cv=mk(B.W*SS,B.H*SS),x=cv.getContext('2d');x.setTransform(SS*HW/R,SS*HH/R,-SS*HW/R,SS*HH/R,(-B.ox+(u0-v0)*HW)*SS,(-B.oy+(u0+v0)*HH)*SS);x.imageSmoothingQuality='high';x.drawImage(c,0,0);return cv};
+    const toIso=(c,B,SS=SSq)=>{/* draw a tile-space canvas through the iso transform into an iso sprite */B=B||OB;const cv=mk(B.W*SS,B.H*SS),x=cv.getContext('2d');x.setTransform(SS*HW/R,SS*HH/R,-SS*HW/R,SS*HH/R,(-B.ox+(u0-v0)*HW)*SS,(-B.oy+(u0+v0)*HH)*SS);x.imageSmoothingQuality='high';x.drawImage(c,0,0);return cv};
     const mkA=(fn)=>{const c=mk(mw,mh),x=c.getContext('2d'),im=x.createImageData(mw,mh),d=im.data;for(let p=0;p<mw*mh;p++){const[r,g,b,a]=fn(fld[p],p%mw,(p/mw)|0);d[p*4]=r;d[p*4+1]=g;d[p*4+2]=b;d[p*4+3]=a}x.putImageData(im,0,0);return c};
     const TH=.45;/* molten edge */
     const molten=toIso(mkA(f=>[255,255,255,sst(TH,TH+.08,f)*255]),IB);
     /* crust rim and scorched halo: dark basalt crust just outside the melt, glowing seams, then soot fading into the ground */
-    const rim=toIso(mkA((f,x,y)=>{const u=u0+(x+.5)/R,v=v0+(y+.5)/R,crust=sst(.12,.24,f)*(1-sst(TH+.02,TH+.1,f)),halo=sst(.015,.14,f);
+    const rim=ART?lavaRimArt(ART,OB,2,c=>toIso(c,OB,2),mkA,fld,mw,mh,R,u0,v0,HW,HH):toIso(mkA((f,x,y)=>{const u=u0+(x+.5)/R,v=v0+(y+.5)/R,crust=sst(.12,.24,f)*(1-sst(TH+.02,TH+.1,f)),halo=sst(.015,.14,f);
       const n=fbm(u*6,v*6,91),seam=crust>.3&&Math.abs(n-.5)<.03?1:0,hot=sst(TH-.14,TH,f),top=(y/mh<.5?1:.6);
       if(seam)return[255,120+hot*80,30,255*crust];
       if(crust>.02){const l=(16+n*40)*top,sp=H32(x,y,9)<.06?16:0;return[l*1.15+hot*hot*70+sp,l*.92+sp,l*.88+sp,255*Math.min(1,crust*1.4+halo*.5)]}
@@ -319,7 +340,7 @@ function lavaBuild(comp,E){const SSq=E.MOBILE?1:1.5;const{N,HW,HH}=E;
     /* top-lit lip of the crust: a thin bright edge on the upper side of the melt */
     const lip=toIso(mkA(f=>{const e=sst(TH-.06,TH,f)*(1-sst(TH,TH+.07,f));return[255,200,120,e*200]}),IB);
     const area=comp.length,cxw=(cs.reduce((a,c)=>a+c[0],0)/cs.length),cyw=(cs.reduce((a,c)=>a+c[1],0)/cs.length);
-    return {ox,oy,W,H:Hh,ix:IB.ox,iy:IB.oy,iW:IB.W,iH:IB.H,SS,molten,rim,lip,area,ci:cxw,cj:cyw,cs,ph:H32(a0,b0,3)*6.28,sc:mk(IB.W*SS,IB.H*SS),bub:[]}}
+    return {art:!!ART,drawn:0,ox,oy,W,H:Hh,ix:IB.ox,iy:IB.oy,iW:IB.W,iH:IB.H,SS,molten,rim,lip,area,ci:cxw,cj:cyw,cs,ph:H32(a0,b0,3)*6.28,sc:mk(IB.W*SS,IB.H*SS),bub:[]}}
 function lavaInit(E){const T0=performance.now();const SSq=E.MOBILE?1:1.5;const{LAVAL,N,HW,HH}=E;LV={pools:[],tex:lavaTex(),emb:[],sig:LAVAL.length+':'+(LAVAL[0]||0)};
   const set=new Set(LAVAL),seen=new Set();
   for(const q0 of LAVAL){if(seen.has(q0))continue;const comp=[],st=[q0];seen.add(q0);
@@ -336,6 +357,7 @@ function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)ret
   ctx.save();
   let built=0;
   for(const p of LV.pools){pi++;const[X0,Y0]=iso(0,0),x=X0+p.ox,y=Y0+p.oy;
+    if(!p.lazy&&!p.art&&!built&&lavaArt())p.lazy=1;
     if(p.lazy){const M=260;if(x>W+M||y>H+M||x+p.W<-M||y+p.H<-M||built)continue;Object.assign(p,lavaBuild(p.comp,E));p.lazy=0;built=1}
     if(x>W||y>H||x+p.W<0||y+p.H<0)continue;const xi=X0+p.ix,yi=Y0+p.iy;
     const s=p.sc,sx=s.getContext('2d'),SW=s.width,SH=s.height,SS=p.SS,t=time,pulse=.5+.5*Math.sin(t*1.7+p.ph);
@@ -359,7 +381,7 @@ function lava(ctx,E){const{LAVAL,iso,W,H,time,dt}=E;if(!LAVAL||!LAVAL.length)ret
     /* heat shimmer: the melt drawn again, faint and wavering upward, plus a warm glow over the pool */
     if(lq<2){ctx.globalAlpha=.16;const wob=Math.sin(t*6+p.ph)*1.2;ctx.drawImage(s,xi+wob,yi-2-Math.abs(wob),p.iW,p.iH)}
     ctx.globalAlpha=1;const[CX,CY]=iso(p.ci,p.cj),gr=HWv(E)*(1.1+Math.sqrt(p.area)*.6);
-    const q=ctx.createRadialGradient(CX,CY,0,CX,CY,gr);q.addColorStop(0,`rgba(255,140,40,${.22+.14*pulse})`);q.addColorStop(.5,`rgba(255,90,20,${.08+.05*pulse})`);q.addColorStop(1,'rgba(255,60,0,0)');
+    const q=ctx.createRadialGradient(CX,CY,0,CX,CY,gr);q.addColorStop(0,`rgba(255,140,40,${(.22+.14*pulse)*(p.art?.5:1)})`);q.addColorStop(.5,`rgba(255,90,20,${(.08+.05*pulse)*(p.art?.5:1)})`);q.addColorStop(1,'rgba(255,60,0,0)');
     ctx.fillStyle=q;ctx.save();ctx.translate(CX,CY);ctx.scale(1,.55);ctx.translate(-CX,-CY);ctx.fillRect(CX-gr,CY-gr,gr*2,gr*2);ctx.restore();
     if(lq<2){/* heat haze columns: very faint warm bands rising and swaying */for(let k=0;k<3;k++){const u=((t*.35+k/3+p.ph)%1),hx=CX+Math.sin(t*1.3+k*2+p.ph)*8,hy=CY-u*46,a=Math.sin(u*Math.PI)*.07;
         const hq=ctx.createRadialGradient(hx,hy,0,hx,hy,18);hq.addColorStop(0,`rgba(255,200,150,${a})`);hq.addColorStop(1,'rgba(255,200,150,0)');ctx.fillStyle=hq;ctx.fillRect(hx-18,hy-18,36,36)}}

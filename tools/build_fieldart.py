@@ -3,7 +3,7 @@ Each category is one row of objects cut from a generated sheet, scaled so the ta
 import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from slice_sheet import split_row, foot
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageEnhance, ImageFilter
 
 # colour lift per category (saturation, brightness, contrast): painted art sits under the game's haze and grade
 GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.05, 1.1), 'rock': (1.15, 1.08, 1.08),
@@ -136,6 +136,62 @@ def build_cliff(raw, out, meta):
     meta['fcliff'] = [m for _, m in cells]
 CLIFF_L = 180
 
+# where each crack sits on its sheet (they lean across the grid rows, so an even grid would cut them)
+CRACK_BOX = [(70, 105, 712, 228), (815, 35, 1482, 332), (80, 272, 662, 545), (840, 360, 1400, 490),
+             (120, 565, 636, 792), (885, 560, 1406, 780), (175, 820, 576, 950), (940, 830, 1292, 966)]
+
+def build_crack(raw, out, meta):
+    """화염의 섬 바닥 균열: eight flat lava cracks on one sheet, all cut at one scale so the rock plates stay the same size.
+    Each entry also carries the crack's own direction and length on the ground (tip to tip, y doubled to undo the 2:1 view):
+    [x, y, w, h, middle x, middle y, angle, length]. world/firenest.js turns and scales them to the old cracks' places."""
+    import math
+    import numpy as np
+    from scipy import ndimage
+    src = Image.open(os.path.join(raw, 'raw_fcrack.png'))
+    sc, cells, x = .64, [], 0
+    for box in CRACK_BOX:
+        o = src.crop(box)
+        o = o.crop(o.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
+        o = o.resize((round(o.width * sc), round(o.height * sc)), Image.LANCZOS)
+        a = np.array(o).astype(np.float32)
+        ys, xs = np.nonzero(a[..., 3] > 60)
+        # the gap goes darker and the lava clearer, so the crack still reads at 1x on the dark ash; plates lose their pink cast
+        red = np.clip((a[..., 0] - a[..., 2] - 45) / 60, 0, 1)[..., None]
+        lum = a[..., :3].mean(-1, keepdims=True)
+        rock = (lum + (a[..., :3] - lum) * .7) * np.clip(.35 + (lum - 26) / 70, .35, .86) * np.array([1.03, 1, .95])
+        lava = np.clip(a[..., :3] * np.array([1.28, 1.45, .8]) + np.array([26, 12, 0]), 0, 255)
+        # a thin dull-red vein down the middle of the gap, broken by slow noise and orange only where the gap is wide
+        gap = ndimage.binary_opening((lum[..., 0] < 46) & (a[..., 3] > 200) | (red[..., 0] > .3), iterations=1)
+        depth = ndimage.gaussian_filter(ndimage.distance_transform_edt(gap), .8)
+        n = ndimage.gaussian_filter(np.random.default_rng(7 + len(cells)).random(gap.shape), 9)
+        n = (n - n.min()) / (n.max() - n.min())
+        v = np.clip((depth - 1.3) / 1.5, 0, 1) * np.clip((n - .3) * 4, 0, 1)
+        hot = np.clip((depth - 3) / 3, 0, 1) * np.clip((n - .45) * 4, 0, 1)
+        vein = np.array([184, 42, 12]) * (1 - hot[..., None]) + np.array([255, 134, 38]) * hot[..., None]
+        rock = rock * (1 - v[..., None] * .85) + vein * v[..., None] * .85
+        a[..., :3] = (rock * (1 - red) + lava * red).clip(0, 255)
+        o = Image.fromarray(a.astype(np.uint8), 'RGBA')
+        # a thin soot stain around it (6 px at 2x) ties the broken edge to the ground
+        P = 12
+        r = Image.new('RGBA', (o.width + 2 * P, o.height + 2 * P))
+        m = Image.new('L', r.size)
+        m.paste(o.getchannel('A'), (P, P))
+        stain = Image.new('RGBA', r.size, (12, 7, 5, 0))
+        stain.putalpha(m.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * .62)))
+        r.alpha_composite(stain)
+        r.alpha_composite(o, (P, P))
+        xs, ys = xs + P, ys + P
+        l, e = xs.argmin(), xs.argmax()
+        dx, dy = (xs[e] - xs[l]) / S, (ys[e] - ys[l]) / S * 2
+        cells.append((r, [x, 0, r.width, r.height, round((xs[l] + xs[e]) / 2, 1), round((ys[l] + ys[e]) / 2, 1),
+                          round(math.atan2(dy, dx), 3), round(math.hypot(dx, dy), 1)]))
+        x += r.width + 2
+    atlas = Image.new('RGBA', (x, max(r.height for r, _ in cells)))
+    for r, m in cells:
+        atlas.paste(r, (m[0], 0))
+    atlas.save(os.path.join(out, 'fcrack.webp'), 'WEBP', quality=88, method=6)
+    meta['fcrack'] = [m for _, m in cells]
+
 def polish(name, img):
     """b490 review fixes (ChatGPT 93.5): orc gate posts get a faint dark rim and a little more crack/rope contrast so they don't sink
     into dark ground at night (skull and red cloth untouched); desert pillars get a slightly darker foot so they stand on the ground."""
@@ -209,6 +265,8 @@ def main(raw, out, metap, only=None):
         print(name, len(cells), atlas.size, os.path.getsize(os.path.join(out, name + '.webp')))
     if not only or 'fcliff' in only:
         build_cliff(raw, out, meta)
+    if not only or 'fcrack' in only:
+        build_crack(raw, out, meta)
     json.dump(meta, open(metap, 'w'), separators=(',', ':'))
     open(os.path.join(out, 'meta.js'), 'w').write('window.FIELDART_META=' + json.dumps(meta, separators=(',', ':')) + ';\n')
 

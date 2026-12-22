@@ -14,8 +14,10 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const H=(i,j,s)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s|0,1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 /* E: {N,T,WATER,RIV (tiles of the river to repaint)} -> K: 1 = the river itself, 2 = land or other tiles right beside it */
-function init(E){if(K)return;N=E.N;K=new Uint8Array(N*N);for(let q=0;q<N*N;q++)if(E.RIV[q]&&E.T[q]==E.WATER){const i=q%N,j=(q/N)|0;
-  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const p=y*N+x;if(!a&&!b)K[p]=1;else if(!K[p]&&!(E.T[p]==E.WATER&&!E.RIV[p]))K[p]=2}}}
+/* so far only the 거미 숲 reach is approved. It ends under the deck of its eastern stone bridge (146.5, 373.4), which hides the change to the old water */
+const XEND=147;
+function init(E){if(K)return;N=E.N;K=new Uint8Array(N*N);const RV=q=>E.RIV[q]&&q%N<XEND;for(let q=0;q<N*N;q++)if(RV(q)&&E.T[q]==E.WATER){const i=q%N,j=(q/N)|0;
+  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const p=y*N+x;if(!a&&!b)K[p]=1;else if(!K[p]&&!(E.T[p]==E.WATER&&!RV(p)))K[p]=2}}}
 const on=q=>!!K&&W.ready&&K[q]>0;
 /* the approved waterline: seaInit's land field with the same smoothing and the same low noise as seaCell, plus a finer wobble so the edge is
    not one long smooth curve. x,y in tiles; < .5 is water */
@@ -89,7 +91,7 @@ function waves(){WV=[];for(const[col,sd]of[['#c3dace',1],['#0c2a34',2]]){const c
   WV.push(c)}}
 /* where ripples start: worked out once per tile, kept as a byte (0 unknown, 1 none, 2+ = picture) */
 function anchor(E,i,j){const q=j*N+i;if(H(i,j,31)>.5)return 1;const x=i+.5,y=j+.5,fx=E.FX[q*2],fy=E.FX[q*2+1];if(!fx&&!fy||depth(E,x,y)<1.35)return 1;
-  for(const t of[-2.3,-1.2,1.2,2.3])for(const s of[-.45,.45])if(field(E,x+fx*t-fy*s,y+fy*t+fx*s)>.36)return 1;return 2+(H(i,j,32)*NW|0)}
+  for(const t of[-2.3,-1.2,1.2,2.3])for(const s of[-.45,.45]){const a=x+fx*t-fy*s,b=y+fy*t+fx*s;if(a<0||a>=N||K[(b|0)*N+(a|0)]!=1||field(E,a,b)>.36)return 1}return 2+(H(i,j,32)*NW|0)}
 /* E: c, camX,camY,W,H,r=[i0,i1,j0,j1],time,FX (flow per tile), HW,HH, wm,dd,noise, LQ */
 function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Array(N*N);const[i0,i1,j0,j1]=E.r,{HW,HH,time}=E;c.save();
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=j*N+i;if(K[q]!=1)continue;let k=AN[q];if(!k)k=AN[q]=anchor(E,i,j);if(k<2)continue;const h=H(i,j,33);if(E.LQ&&h<.5)continue;

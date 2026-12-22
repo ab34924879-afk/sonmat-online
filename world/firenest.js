@@ -168,9 +168,28 @@ function burnt(v){return spr('bt'+v,90,130,45,112,g=>{const r=rng(5101+v*53);sha
     if(r()<.5){g.fillStyle=RG(g,ex,ey,3,['rgba(255,220,140,.95)','rgba(255,110,30,.6)','rgba(255,60,0,0)']);g.beginPath();g.arc(ex,ey,3,0,TAU);g.fill()}}
   g.fillStyle=RG(g,lean,-H,3.5,['rgba(255,220,140,.95)','rgba(255,110,30,.5)','rgba(255,60,0,0)']);g.beginPath();g.arc(lean,-H,3.5,0,TAU);g.fill()})}
 
+/* ---------- painted set (B-050 11·14번, art/field/f*.webp). A soft contact shadow is baked under each picture once.
+   Until the art is in (or with ?fireart=0) the drawn-by-code props above are used ---------- */
+const FA=c=>window.FIREART&&window.FIELDART&&FIELDART.n(c)?FIELDART.cells[c]:null;
+const PSH={fvolc:[.47,.17],fcol:[.46,.16],ftree:[.3,.1],fbone:[.46,.16],fnest:[.47,.2],fvent:[.46,.15],frock:[.46,.17]},PB={};
+function put(ctx,c,k,X,Y,flip){const L=FA(c);if(!L)return null;k%=L.length;const key=c+k;let b=PB[key];
+  if(!b){const p=L[k],m=6,cv=document.createElement('canvas');cv.width=Math.ceil((p.w+2*m)*S2);cv.height=Math.ceil((p.h+2*m)*S2);const g=cv.getContext('2d');g.scale(S2,S2);
+    shadow(g,m+p.fx+2,m+p.fy+1.5,p.w*PSH[c][0]+4,p.w*PSH[c][1]+3,.6);g.drawImage(p.c,m,m,p.w,p.h);b=PB[key]={c:cv,w:cv.width/S2,h:cv.height/S2,fx:p.fx+m,fy:p.fy+m,p}}
+  if(flip){ctx.save();ctx.translate(X,0);ctx.scale(-1,1);ctx.drawImage(b.c,-b.fx,Y-b.fy,b.w,b.h);ctx.restore()}else ctx.drawImage(b.c,X-b.fx,Y-b.fy,b.w,b.h);return b}
+function drawArt(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE){const h=H32(i,j,3),f=H32(i,j,5)<.5;
+  if(o==44)return put(ctx,'fbone',(h*3)|0,X,Y,f);
+  if(o==45){if(!put(ctx,'fnest',(h*3)|0,X,Y,f))return null;if(lights)lights.push([X,Y-10,46,'255,120,40',.17]);return 1}
+  if(o==46){if(!put(ctx,'fvent',(h*2)|0,X,Y,f))return null;if(lights)lights.push([X,Y-2,40,'255,110,30',.17]);
+    if(LQ<2){const sm=smoke();ctx.save();for(let k=0;k<2;k++){const t=((time*.26+h*7+k/2)%1),w=10+t*20;ctx.globalAlpha=Math.sin(t*Math.PI)*.4*a;ctx.drawImage(sm,X+Math.sin(t*3+k*2+i)*4+t*7-w/2,Y-4-t*42-w/2,w,w)}ctx.restore()}return 1}
+  if(o==47||o==3)return put(ctx,'fcol',(h*3)|0,X,Y,0);
+  if(o==2)return put(ctx,'frock',(h*4)|0,X,Y+4,0);
+  if(o==20)return put(ctx,'ftree',(h*3)|0,X,Y,f);
+  return null}
+
 /* ---------- draw hook ---------- */
 let DPR_MOB=false;
 function draw(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE){
+  if(window.FIREART&&drawArt(ctx,o,i,j,X,Y,a,time,lights,LQ,MOBILE))return true;
   const h=H32(i,j,3);
   if(o==44){const k=(h*3)|0,v=(H32(i,j,5)*2)|0,s=k==0?ribcage(v):k==1?skull(v):tailClaw(v);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);
     if(k==1&&lights){const f=.7+.3*Math.sin(time*1.7+i);lights.push([X+(v?-4:4),Y-17,34,'255,120,40',.22*f])}return true}
@@ -232,5 +251,5 @@ function atmo(ctx,o){const{W,H,time,dt,LQ,MOBILE,NK=0,camX,camY}=o;const gr=grad
     ctx.globalAlpha=f.a*(1-.5*NK);ctx.fillStyle=f.ph>4.5?'#8a7c76':'#5a4e4a';ctx.save();ctx.translate(sx,sy);ctx.rotate(time*1.3+f.ph);ctx.fillRect(-f.s,-f.s*.5,f.s*2,f.s);ctx.restore()}
   ctx.restore()}
 
-window.FIRENEST={draw,ground,atmo,version:384};
+window.FIRENEST={draw,put,ground,atmo,version:384};
 })();

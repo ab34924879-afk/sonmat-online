@@ -16,7 +16,9 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
+         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05),
+         'fvolc': (1.05, 1.22, 1.08), 'fcol': (1.05, 1.22, 1.08), 'ftree': (1.05, 1.24, 1.08), 'fbone': (1.0, 1.04, 1.05), 'fnest': (1.5, .98, 1.22),
+         'fvent': (1.05, 1.18, 1.08), 'frock': (1.05, 1.18, 1.08), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
 
 def grade(img, sat, bri, con):
     a = img.getchannel('A')
@@ -98,6 +100,42 @@ SPEC['ctower'] = ('raw_tower.png', 1, 440)
 # anchor at the foot of the intact fence (fraction of the width), not at the lowest pixel (the fallen stake's tip)
 ANCHOR = {'gapend': 0.30, 'gapend2': 0.30}
 
+# B-050 11·14번 화염의 섬: small volcano / basalt columns / burnt trees / drake bones / ember-egg nests / fissures / boulders.
+# Anchored at the middle of each footprint (one fraction pair per object). The cliff strip is built by build_cliff()
+SPEC.update({'fvolc': ('raw_fvolc.png', 1, 130), 'fcol': ('raw_fcol.png', 3, [66, 106, 108]), 'ftree': ('raw_ftree.png', 3, [104, 108, 106]),
+             'fbone': ('raw_fbone.png', 3, [74, 86, 72]), 'fnest': ('raw_fnest.png', 3, [72, 74, 70]), 'fvent': ('raw_fvent.png', 2, [27, 30]),
+             'frock': ('raw_frock.png', 4, [46, 42, 46, 24])})
+ANCHORN = {'fvolc': [(.5, .74)], 'fcol': [(.5, .74), (.5, .84), (.5, .84)], 'ftree': [(.46, .9), (.5, .91), (.5, .9)],
+           'fbone': [(.5, .74), (.5, .8), (.5, .62)], 'fnest': [(.5, .6)] * 3, 'fvent': [(.5, .52), (.5, .5)], 'frock': [(.5, .82), (.5, .8), (.5, .84), (.5, .78)]}
+
+def build_cliff(raw, out, meta):
+    """B-053 화염의 섬 절벽: one painted wall cut into a face strip and a top strip, both seamless left to right.
+    The strip repeats every CLIFF_L game px and carries 40 px more than that, so a slice never has to wrap."""
+    import numpy as np
+    a = np.array(Image.open(os.path.join(raw, 'raw_fcliff.png')).convert('RGB')).astype(np.float32)
+    # lip and upper columns, then the rubble at the foot, joined over a soft band
+    top, foot_, band = a[178:520], a[700:905], 70
+    w = np.linspace(0, 1, band)[:, None, None]
+    face = np.vstack([top[:-band], top[-band:] * (1 - w) + foot_[:band] * w, foot_[band:]])
+    cells, x = [], 0
+    for part, h in ((face, 44), (a[20:170], 12)):
+        f = 130                                       # crossfade the right end into the left end
+        wx = np.linspace(0, 1, f)[None, :, None]
+        body = part[:, f:].copy()
+        body[:, -f:] = body[:, -f:] * (1 - wx) + part[:, :f] * wx
+        L = CLIFF_L * S
+        im = Image.fromarray(body.clip(0, 255).astype(np.uint8)).resize((L, h * S), Image.LANCZOS)
+        full = Image.new('RGB', (L + 40 * S, h * S))
+        full.paste(im, (0, 0)); full.paste(im.crop((0, 0, 40 * S, h * S)), (L, 0))
+        cells.append((grade(full.convert('RGBA'), 1.05, 1.16, 1.1), [x, 0, L + 40 * S, h * S, 0, 0]))
+        x += L + 40 * S + 2
+    atlas = Image.new('RGBA', (x, 44 * S))
+    for r, m in cells:
+        atlas.paste(r, (m[0], 0))
+    atlas.save(os.path.join(out, 'fcliff.webp'), 'WEBP', quality=88, method=6)
+    meta['fcliff'] = [m for _, m in cells]
+CLIFF_L = 180
+
 def polish(name, img):
     """b490 review fixes (ChatGPT 93.5): orc gate posts get a faint dark rim and a little more crack/rope contrast so they don't sink
     into dark ground at night (skull and red cloth untouched); desert pillars get a slightly darker foot so they stand on the ground."""
@@ -150,6 +188,8 @@ def main(raw, out, metap, only=None):
                 band = al[int(y1 - .2 * (y1 - ys.min())):y1 + 1].any(0)
                 xs = np.nonzero(band)[0]
                 fx, fy = (xs.min() + xs.max()) / 2, y1 - (xs.max() - xs.min()) / 4
+            if name in ANCHORN:
+                fx, fy = (v * f for v, f in zip(r.size, ANCHORN[name][len(cells)]))
             if name in ANCHOR2:
                 fx, fy = r.width * ANCHOR2[name][0], r.height * ANCHOR2[name][1]
             if name in ANCHOR:
@@ -167,6 +207,8 @@ def main(raw, out, metap, only=None):
         atlas.save(os.path.join(out, name + '.webp'), 'WEBP', quality=88, method=6)
         meta[name] = [m for _, m in cells]
         print(name, len(cells), atlas.size, os.path.getsize(os.path.join(out, name + '.webp')))
+    if not only or 'fcliff' in only:
+        build_cliff(raw, out, meta)
     json.dump(meta, open(metap, 'w'), separators=(',', ':'))
     open(os.path.join(out, 'meta.js'), 'w').write('window.FIELDART_META=' + json.dumps(meta, separators=(',', ':')) + ';\n')
 

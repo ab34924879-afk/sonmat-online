@@ -16,8 +16,8 @@ F.set(q);
 
 /* the frame (0..5) of each painted attack sheet on which the blow lands or the shot leaves, read off the sheets by eye. Not listed: 4 */
 const STRIKE={};
-for(const[f,l]of[[3,'boar bslime slime lslime fcguard fcraid fcsham fcward fimp flord fraid gargo ggrd ghoul gwolf gwraith iboar ighoul iknight iwwolf miner mummy mushr salam sgolem cgolem skel spider thornw fwolf warden wwolf wwspear zombie zombie2 bandit'],
-  [5,'ashm banshee2 dknight2 fspirit ghoul2 gsham gskel igolem orcl sworm']])for(const t of l.split(' '))STRIKE[t]=f;
+for(const[f,l]of[[3,'boar bslime slime lslime fcguard fcsham fcward fimp fraid ggrd ghoul gwolf gwraith iboar ighoul iknight iwwolf mummy salam cgolem skel spider thornw fwolf warden wwolf wwspear zombie zombie2 bandit'],
+  [5,'ashm banshee2 bogel bogm dknight2 fspirit ghoul2 gsham gskel igolem orcl sworm']])for(const t of l.split(' '))STRIKE[t]=f;
 F.strike=t=>STRIKE[t]||4;
 /* how long the raised pose shows before a plain blow (s), by height on screen; never more than half the monster's own attack interval */
 const windT=(h,cd)=>Math.min(h<34?.2:h<60?.26:h<84?.34:.42,cd*.5);

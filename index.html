@@ -9767,7 +9767,7 @@ const SND=(()=>{
   /* b318 hero grunt '윽 / 으억': our own synthesis, no samples. Male about 145 Hz, female about 290 Hz; four vowel shapes picked at random so repeats never sound identical; at most one every 0.28 s */
   let grT=-9,grK=-1;
   const VOS={m:['vo_m1','vo_m2','vo_m3','vo_m4'],f:['vo_f1','vo_f2','vo_f3']};let voL='';
-  function grunt(fem,heavy){const t=now();if(t-grT<.28)return;grT=t;
+  function grunt(fem,heavy,gap=.28){const t=now();if(t-grT<gap)return;grT=t;
     /* recorded human grunts (CC0, see CREDITS) when loaded, never the same one twice in a row; the synthesis below is only the offline fallback */
     {const L=VOS[fem?'f':'m'].filter(n=>SB[n]&&n!=voL);if(L.length){const n=L[Math.floor(Math.random()*L.length)];voL=n;smp(n,{rate:rnd(.96,1.04)*(heavy?.93:1),v:heavy?1:.82});return}}
    let k;do{k=Math.floor(Math.random()*4)}while(k==grK);grK=k;
@@ -9905,7 +9905,7 @@ const SND=(()=>{
     enhFail:()=>{tone(300,.35,{type:'square',to:140,v:.08,lp:900});noise(.2,{ft:'lowpass',f:500,v:.15})},
     miss:()=>{noise(.16,{ft:'bandpass',f:2600,to:900,q:1.6,v:.16,a:.02});noise(.1,{ft:'highpass',f:5000,v:.05,a:.01,t:now()+.03})},
     clang:(o={})=>{const t=now(),b=o.big?.8:1;tone(95*b,.09,{to:60,v:.32});[1180,2150,3240,4410].forEach((f,i)=>tone(f*b*rnd(.97,1.03),.32-i*.06,{type:i?'sine':'triangle',v:.13-i*.025,wet:.3,t:t+.003*i}));noise(.04,{ft:'highpass',f:3800,v:.3});noise(.12,{ft:'bandpass',f:6000,to:3000,q:3,v:.06,t:t+.02})},
-    hurt:(o={})=>{if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile */const t=now();if(t-hurtT<.07)return;hurtT=t}tone(150,.1,{type:'square',to:80,v:.08,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18});grunt(!!o.fem,!!o.heavy)},
+    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v});grunt(!!o.fem,!!o.heavy,gap)},
     step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
@@ -9928,7 +9928,7 @@ const SND=(()=>{
      has music right away instead of waiting for the tap and then for the file to stream in */
   let titleUrl='',titleP=null;
   function preTitle(){if(titleP||location.protocol=='file:')return titleP;titleP=fetch(AUD+'bgm/title.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{titleUrl=URL.createObjectURL(b)}).catch(()=>{});return titleP}
-  const SB={};let sLoaded=false,hitN=0,hitT=0,critT=0,hurtT=0;
+  const SB={};let sLoaded=false,hitN=0,hitT=0,critT=0,hurtT=0,hurtN=0;
   const HITK={small:'flesh',big:'flesh',beast:'flesh',boar:'flesh',undead:'flesh',stone:'hard',crystal:'hard',metal:'metal',metalbug:'metal',bone:'bone',slime:'slime',insect:'shell',spirit:'spirit'};
   const DIEK={small:['small1','small2'],big:['big1','big2'],beast:['beast1','beast2'],boar:['boar'],undead:['undead1','undead2'],bone:['bone'],stone:['stone'],crystal:['stone'],metal:['metal'],metalbug:['metal'],insect:['insect'],slime:['slime'],cute:['cute1','cute2']};
   function loadAudio(){if(sLoaded||location.protocol=='file:')return;sLoaded=true;

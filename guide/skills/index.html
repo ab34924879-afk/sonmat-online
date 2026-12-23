@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>손맛 온라인 · 직업별 스킬 안내</title>
+<meta name="claude:search" content="손맛 온라인의 기사, 요정, 법사 스킬 안내 페이지입니다. 직업을 고르면 스킬마다 실제 게임 화면, 배우는 레벨, 마나, 쉬운 설명이 나옵니다. 어두운 배경의 게임 스킬 도감입니다.">
+<meta name="description" content="손맛 온라인 기사·요정·법사의 스킬을 실제 게임 화면으로 보여 드려요.">
+<meta name="theme-color" content="#1c2c3a">
+<link rel="icon" href="../../icons/favicon.ico">
+<style>
+:root{color-scheme:dark;--gold:#f0cf86;--gold2:#c9a25a;--ink:#f0e6d2;--dim:#c0ac88;--bg:#0f0c0a;--card:#1d1712;--line:#4a3a22}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+.w{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:calc(26px + env(safe-area-inset-top)) 0 14px;text-align:center}
+h1{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.15;color:var(--gold)}
+header p{margin:8px 0 0;color:var(--dim)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+nav .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+nav a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;min-height:60px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
+nav img{grid-row:1/3;width:52px;height:52px;object-fit:cover;object-position:50% 0;border-radius:8px}
+nav b{font-size:19px;line-height:1.2;align-self:end}nav small{color:var(--dim);font-size:14px;align-self:start}
+nav a[aria-selected=true]{background:#4a3719;border-color:var(--gold2)}nav a[aria-selected=true] b{color:var(--gold)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h2{margin:28px 0 0;font-size:30px;line-height:1.2;color:var(--gold)}
+.lead{margin:6px 0 0;font-size:17px}
+h3{margin:30px 0 12px;font-size:21px;line-height:1.35}h3 small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
+.pick{margin:34px 0 -8px;padding:12px 16px;border:1px solid var(--gold2);border-radius:10px;color:var(--gold)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:18px}
+.two{display:grid;gap:0 18px}@media(min-width:1100px){.two{grid-template-columns:1fr 1fr}}
+.sk{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.tx{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
+.tx p{margin:8px 0 0}
+h4{margin:0;display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.meta b{padding:1px 10px;border-radius:6px;color:#14100c}
+.one{background:#f0b06a}.many{background:#ef8d7c}.buff{background:#8fc3ee}.heal{background:#93d59a}
+.tx .cost{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--dim)}
+footer{margin:44px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:15px}
+section[hidden]{display:none}
+@media(max-width:600px){nav a{display:flex;flex-direction:column;gap:2px;padding:6px 4px;text-align:center}nav img{width:42px;height:42px}nav b,nav small{align-self:center}nav b{font-size:17px}nav small{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="w"><h1>직업별 스킬 안내</h1><p>직업을 고르면 스킬을 쓰는 모습을 실제 게임 화면으로 볼 수 있어요.</p></header>
+<nav><div class="w" role="tablist" aria-label="직업 고르기"><a href="#knight" role="tab" aria-controls="knight" id="t-knight"><img src="img/face-knight_m.webp" alt="" width="64" height="64"><b>기사</b><small>여명기사</small></a><a href="#elf" role="tab" aria-controls="elf" id="t-elf"><img src="img/face-elf_f.webp" alt="" width="64" height="64"><b>요정</b><small>숲그림자</small></a><a href="#mage" role="tab" aria-controls="mage" id="t-mage"><img src="img/face-mage_f.webp" alt="" width="64" height="64"><b>법사</b><small>별술사</small></a></div></nav>
+<main class="w">
+<section id="knight" role="tabpanel" aria-labelledby="t-knight"><h2>여명기사</h2><p class="lead">검과 방패로 가까이에서 싸워요. 튼튼해서 처음 하기 좋아요.</p><h3>기본 스킬</h3><ul><li class="sk"><img class="shot" src="img/knight-main.webp" width="1080" height="720" alt="일격필살 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/knight-main.svg" width="44" height="44" alt="">일격필살</h4><p class="meta"><b class="one">한 마리</b><span>처음부터</span></p><p>고른 몬스터 하나를 아주 세게 내리쳐요.</p><p class="cost"><span>마나 3</span><span>다시 쓰기 3초</span></p></div></li><li class="sk"><img class="shot" src="img/knight-dash.webp" width="1080" height="720" alt="질풍 돌격 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/knight-dash.svg" width="44" height="44" alt="">질풍 돌격</h4><p class="meta"><b class="one">한 마리</b><span>레벨 10 전직</span></p><p>멀리 있는 몬스터에게 순식간에 달려가 내려베요. 5.5칸까지 닿아요.</p><p class="cost"><span>마나 4</span><span>다시 쓰기 5초</span></p></div></li><li class="sk"><img class="shot" src="img/knight-whirl.webp" width="1080" height="720" alt="여명 회전베기 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/knight-whirl.svg" width="44" height="44" alt="">여명 회전베기</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 10</span></p><p>빙글 돌며 주변 2칸 안의 몬스터를 모두 두 번씩 베어요.</p><p class="cost"><span>마나 6</span><span>다시 쓰기 7초</span></p></div></li><li class="sk"><img class="shot" src="img/knight-dawn.webp" width="1080" height="720" alt="여명의 가호 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/knight-dawn.svg" width="44" height="44" alt="">여명의 가호</h4><p class="meta"><b class="buff">강화</b><span>레벨 10</span></p><p>5분 동안 공격력이 3 오르고 방어도 3 좋아져요.</p><p class="cost"><span>마나 8</span><span>5분 동안 유지</span></p></div></li></ul><p class="pick">레벨 30에 아래 두 길 가운데 하나를 골라요. 한 번 고르면 바꿀 수 없어요.</p><div class="two"><div><h3>새벽수호자 <small>빛의 길. 앞에서 막아 주는 가장 단단한 기사</small></h3><ul><li class="sk"><img class="shot" src="img/kl-kl1.webp" width="1080" height="720" alt="해무리 방벽 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/kl-kl1.svg" width="44" height="44" alt="">해무리 방벽</h4><p class="meta"><b class="buff">강화</b><span>레벨 30 전직</span></p><p>5분 동안 받는 피해가 20% 줄고 방어도 2 좋아져요.</p><p class="cost"><span>마나 18</span><span>5분 동안 유지</span></p></div></li><li class="sk"><img class="shot" src="img/kl-kl2.webp" width="1080" height="720" alt="태양 방패치기 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/kl-kl2.svg" width="44" height="44" alt="">태양 방패치기</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 30 전직</span></p><p>방패로 땅을 내리쳐 주변 몬스터를 1.6초 동안 기절시켜요. 보스는 기절하지 않아요.</p><p class="cost"><span>마나 12</span><span>다시 쓰기 7초</span></p></div></li></ul></div><div><h3>칠흑기사 <small>어둠의 길. 베면서 체력을 빼앗는 기사</small></h3><ul><li class="sk"><img class="shot" src="img/kd-kd1.webp" width="1080" height="720" alt="그림자 베기 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/kd-kd1.svg" width="44" height="44" alt="">그림자 베기</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 30 전직</span></p><p>앞쪽을 검은 초승달 모양으로 크게 베고, 준 피해의 20%만큼 내 체력을 채워요.</p><p class="cost"><span>마나 14</span><span>다시 쓰기 5초</span></p></div></li><li class="sk"><img class="shot" src="img/kd-kd2.webp" width="1080" height="720" alt="어둠의 계약 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/kd-kd2.svg" width="44" height="44" alt="">어둠의 계약</h4><p class="meta"><b class="buff">강화</b><span>레벨 30 전직</span></p><p>5분 동안 공격력이 5, 치명타 확률이 5% 올라요.</p><p class="cost"><span>마나 20</span><span>5분 동안 유지</span></p></div></li></ul></div></div></section>
+<section id="elf" role="tabpanel" aria-labelledby="t-elf"><h2>숲그림자</h2><p class="lead">활로 멀리서 싸워요. 몬스터가 다가오기 전에 먼저 맞혀요.</p><h3>기본 스킬</h3><ul><li class="sk"><img class="shot" src="img/elf-main.webp" width="1080" height="720" alt="연속 사격 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/elf-main.svg" width="44" height="44" alt="">연속 사격</h4><p class="meta"><b class="one">한 마리</b><span>레벨 10 전직</span></p><p>고른 몬스터에게 화살 3발을 빠르게 쏴요.</p><p class="cost"><span>마나 10</span><span>다시 쓰기 3초</span></p></div></li><li class="sk"><img class="shot" src="img/elf-gale.webp" width="1080" height="720" alt="바람걸음 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/elf-gale.svg" width="44" height="44" alt="">바람걸음</h4><p class="meta"><b class="buff">강화</b><span>레벨 10</span></p><p>5분 동안 이동 속도가 25% 빨라져요. 속도 물약과 함께 쓸 수 있어요.</p><p class="cost"><span>마나 15</span><span>5분 동안 유지</span></p></div></li><li class="sk"><img class="shot" src="img/elf-sight.webp" width="1080" height="720" alt="바람의 시야 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/elf-sight.svg" width="44" height="44" alt="">바람의 시야</h4><p class="meta"><b class="buff">강화</b><span>레벨 10</span></p><p>5분 동안 화살이 1.2칸 더 멀리 날아가요.</p><p class="cost"><span>마나 20</span><span>5분 동안 유지</span></p></div></li><li class="sk"><img class="shot" src="img/elf-rain.webp" width="1080" height="720" alt="화살비 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/elf-rain.svg" width="44" height="44" alt="">화살비</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 12</span></p><p>몬스터 무리 위로 화살을 세 번 쏟아부어 범위 안을 모두 맞혀요.</p><p class="cost"><span>마나 20</span><span>다시 쓰기 6초</span></p></div></li><li class="sk"><img class="shot" src="img/elf-edge.webp" width="1080" height="720" alt="날 선 바람 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/elf-edge.svg" width="44" height="44" alt="">날 선 바람</h4><p class="meta"><b class="buff">강화</b><span>레벨 14</span></p><p>5분 동안 공격력이 5 올라요.</p><p class="cost"><span>마나 25</span><span>5분 동안 유지</span></p></div></li></ul><p class="pick">레벨 30에 아래 두 길 가운데 하나를 골라요. 한 번 고르면 바꿀 수 없어요.</p><div class="two"><div><h3>은빛매 <small>빛의 길. 멀리서 꿰뚫는 저격 궁수</small></h3><ul><li class="sk"><img class="shot" src="img/el-el1.webp" width="1080" height="720" alt="빛살 관통 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/el-el1.svg" width="44" height="44" alt="">빛살 관통</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 30 전직</span></p><p>빛의 화살이 곧게 날아가며 한 줄로 선 몬스터를 모두 꿰뚫어요.</p><p class="cost"><span>마나 22</span><span>다시 쓰기 6초</span></p></div></li><li class="sk"><img class="shot" src="img/el-el2.webp" width="1080" height="720" alt="매의 눈 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/el-el2.svg" width="44" height="44" alt="">매의 눈</h4><p class="meta"><b class="buff">강화</b><span>레벨 30 전직</span></p><p>5분 동안 치명타 확률이 10% 올라요.</p><p class="cost"><span>마나 20</span><span>5분 동안 유지</span></p></div></li></ul></div><div><h3>밤가시 <small>어둠의 길. 적을 묶어 두고 잡는 사냥꾼</small></h3><ul><li class="sk"><img class="shot" src="img/ed-ed1.webp" width="1080" height="720" alt="독가시 덩굴 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/ed-ed1.svg" width="44" height="44" alt="">독가시 덩굴</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 30 전직</span></p><p>가시덩굴이 솟아 몬스터 무리를 2.5초 묶고, 묶인 동안 계속 찔러요.</p><p class="cost"><span>마나 24</span><span>다시 쓰기 9초</span></p></div></li><li class="sk"><img class="shot" src="img/ed-ed2.webp" width="1080" height="720" alt="밤안개 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/ed-ed2.svg" width="44" height="44" alt="">밤안개</h4><p class="meta"><b class="buff">강화</b><span>레벨 30 전직</span></p><p>5분 동안 받는 피해가 15% 줄고 치명타 확률이 5% 올라요.</p><p class="cost"><span>마나 22</span><span>5분 동안 유지</span></p></div></li></ul></div></div></section>
+<section id="mage" role="tabpanel" aria-labelledby="t-mage"><h2>별술사</h2><p class="lead">불과 번개로 공격하고, 다친 동료를 치유해요.</p><h3>기본 스킬</h3><ul><li class="sk"><img class="shot" src="img/mage-main.webp" width="1080" height="720" alt="화염구 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/mage-main.svg" width="44" height="44" alt="">화염구</h4><p class="meta"><b class="one">한 마리</b><span>레벨 10 전직</span></p><p>고른 몬스터에게 불덩이를 날려요. 걸으면서도 쏠 수 있어요.</p><p class="cost"><span>마나 3</span><span>다시 쓰기 약 1초</span></p></div></li><li class="sk"><img class="shot" src="img/mage-farrow.webp" width="1080" height="720" alt="파이어 애로우 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/mage-farrow.svg" width="44" height="44" alt="">파이어 애로우</h4><p class="meta"><b class="one">한 마리</b><span>레벨 10</span></p><p>불화살 세 발이 고른 몬스터 하나에게 차례로 날아가요.</p><p class="cost"><span>마나 18</span><span>다시 쓰기 4초</span></p></div></li><li class="sk"><img class="shot" src="img/mage-thunder.webp" width="1080" height="720" alt="벼락치기 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/mage-thunder.svg" width="44" height="44" alt="">벼락치기</h4><p class="meta"><b class="one">한 마리</b><span>레벨 10</span></p><p>고른 몬스터 하나에게 굵은 벼락을 떨어뜨려 큰 피해를 줘요.</p><p class="cost"><span>마나 25</span><span>다시 쓰기 6초</span></p></div></li><li class="sk"><img class="shot" src="img/mage-heal.webp" width="1080" height="720" alt="새벽빛 치유 사용 장면" decoding="async">
+<div class="tx"><h4><img src="icon/mage-heal.svg" width="44" height="44" alt="">새벽빛 치유</h4><p class="meta"><b class="heal">회복</b><span>레벨 10</span></p><p>내 체력이나 고른 파티원의 체력을 채워요.</p><p class="cost"><span>마나 14</span><span>다시 쓰기 2초</span></p></div></li><li class="sk"><img class="shot" src="img/mage-star.webp" width="1080" height="720" alt="별빛 각성 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/mage-star.svg" width="44" height="44" alt="">별빛 각성</h4><p class="meta"><b class="buff">강화</b><span>레벨 12</span></p><p>5분 동안 주문력이 3 오르고 마나가 1.5배 빨리 차요.</p><p class="cost"><span>마나 20</span><span>5분 동안 유지</span></p></div></li><li class="sk"><img class="shot" src="img/mage-brain.webp" width="1080" height="720" alt="벼락비 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/mage-brain.svg" width="44" height="44" alt="">벼락비</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 16</span></p><p>먹구름을 불러 약 2.4초 동안 원 안의 몬스터들에게 벼락을 쏟아부어요.</p><p class="cost"><span>마나 45</span><span>다시 쓰기 12초</span></p></div></li><li class="sk"><img class="shot" src="img/mage-heal2.webp" width="1080" height="720" alt="생명의 샘 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/mage-heal2.svg" width="44" height="44" alt="">생명의 샘</h4><p class="meta"><b class="heal">회복</b><span>레벨 24</span></p><p>체력을 크게 채우고, 가까이 있는 다른 파티원도 절반만큼 함께 채워요.</p><p class="cost"><span>마나 42</span><span>다시 쓰기 9초</span></p></div></li></ul><p class="pick">레벨 30에 아래 두 길 가운데 하나를 골라요. 한 번 고르면 바꿀 수 없어요.</p><div class="two"><div><h3>빛살현자 <small>빛의 길. 파티를 지키는 현자</small></h3><ul><li class="sk"><img class="shot" src="img/ml-ml1.webp" width="1080" height="720" alt="빛의 성역 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/ml-ml1.svg" width="44" height="44" alt="">빛의 성역</h4><p class="meta"><b class="heal">회복</b><span>레벨 30 전직</span></p><p>발밑에 10초 동안 빛의 원을 펼쳐요. 안에 있으면 체력이 차고 받는 피해가 25% 줄어요.</p><p class="cost"><span>마나 40</span><span>다시 쓰기 20초</span></p></div></li><li class="sk"><img class="shot" src="img/ml-ml2.webp" width="1080" height="720" alt="빛의 창 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/ml-ml2.svg" width="44" height="44" alt="">빛의 창</h4><p class="meta"><b class="one">한 마리</b><span>레벨 30 전직</span></p><p>하늘에서 빛의 창을 꽂아요. 언데드에게는 피해가 2배예요.</p><p class="cost"><span>마나 16</span><span>다시 쓰기 2.5초</span></p></div></li></ul></div><div><h3>공허술사 <small>어둠의 길. 넓은 곳을 한 번에 쓸어버리는 마법사</small></h3><ul><li class="sk"><img class="shot" src="img/md-md1.webp" width="1080" height="720" alt="공허 낙하 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/md-md1.svg" width="44" height="44" alt="">공허 낙하</h4><p class="meta"><b class="many">여러 마리</b><span>레벨 30 전직</span></p><p>공허의 구체를 떨어뜨려 넓은 범위에 큰 피해를 줘요. 0.8초 뒤에 터져요.</p><p class="cost"><span>마나 50</span><span>다시 쓰기 11초</span></p></div></li><li class="sk"><img class="shot" src="img/md-md2.webp" width="1080" height="720" alt="공허 보호막 사용 장면" loading="lazy" decoding="async">
+<div class="tx"><h4><img src="icon/md-md2.svg" width="44" height="44" alt="">공허 보호막</h4><p class="meta"><b class="buff">강화</b><span>레벨 30 전직</span></p><p>5분 동안 받는 피해의 절반을 마나로 대신 막아요.</p><p class="cost"><span>마나 28</span><span>5분 동안 유지</span></p></div></li></ul></div></div></section>
+</main>
+<footer>손맛 온라인 · 모든 장면은 실제 게임 화면을 크게 찍은 것이에요.</footer>
+<script>
+{const S=[...document.querySelectorAll('section')],T=[...document.querySelectorAll('nav a')];
+const show=()=>{const k=S.some(s=>'#'+s.id==location.hash)?location.hash.slice(1):S[0].id;S.forEach(s=>s.hidden=s.id!=k);T.forEach(t=>t.setAttribute('aria-selected',t.hash=='#'+k))};
+T.forEach(t=>t.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',t.hash);show();const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)}));
+addEventListener('hashchange',show);show()}
+</script>
+</body>
+</html>

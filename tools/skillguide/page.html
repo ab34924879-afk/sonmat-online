@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>손맛 온라인 · 직업별 스킬 안내</title>
+<meta name="claude:search" content="손맛 온라인의 기사, 요정, 법사 스킬 안내 페이지입니다. 직업을 고르면 스킬마다 실제 게임 화면, 배우는 레벨, 마나, 쉬운 설명이 나옵니다. 어두운 배경의 게임 스킬 도감입니다.">
+<meta name="description" content="손맛 온라인 기사·요정·법사의 스킬을 실제 게임 화면으로 보여 드려요.">
+<meta name="theme-color" content="#1c2c3a">
+<link rel="icon" href="../../icons/favicon.ico">
+<style>
+:root{color-scheme:dark;--gold:#f0cf86;--gold2:#c9a25a;--ink:#f0e6d2;--dim:#c0ac88;--bg:#0f0c0a;--card:#1d1712;--line:#4a3a22}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+.w{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:calc(26px + env(safe-area-inset-top)) 0 14px;text-align:center}
+h1{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.15;color:var(--gold)}
+header p{margin:8px 0 0;color:var(--dim)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+nav .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+nav a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;min-height:60px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}
+nav img{grid-row:1/3;width:52px;height:52px;object-fit:cover;object-position:50% 0;border-radius:8px}
+nav b{font-size:19px;line-height:1.2;align-self:end}nav small{color:var(--dim);font-size:14px;align-self:start}
+nav a[aria-selected=true]{background:#4a3719;border-color:var(--gold2)}nav a[aria-selected=true] b{color:var(--gold)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h2{margin:28px 0 0;font-size:30px;line-height:1.2;color:var(--gold)}
+.lead{margin:6px 0 0;font-size:17px}
+h3{margin:30px 0 12px;font-size:21px;line-height:1.35}h3 small{display:block;font-size:15px;font-weight:400;color:var(--dim)}
+.pick{margin:34px 0 -8px;padding:12px 16px;border:1px solid var(--gold2);border-radius:10px;color:var(--gold)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:18px}
+.two{display:grid;gap:0 18px}@media(min-width:1100px){.two{grid-template-columns:1fr 1fr}}
+.sk{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.tx{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
+.tx p{margin:8px 0 0}
+h4{margin:0;display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.meta b{padding:1px 10px;border-radius:6px;color:#14100c}
+.one{background:#f0b06a}.many{background:#ef8d7c}.buff{background:#8fc3ee}.heal{background:#93d59a}
+.tx .cost{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--dim)}
+footer{margin:44px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:15px}
+section[hidden]{display:none}
+@media(max-width:600px){nav a{display:flex;flex-direction:column;gap:2px;padding:6px 4px;text-align:center}nav img{width:42px;height:42px}nav b,nav small{align-self:center}nav b{font-size:17px}nav small{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="w"><h1>직업별 스킬 안내</h1><p>직업을 고르면 스킬을 쓰는 모습을 실제 게임 화면으로 볼 수 있어요.</p></header>
+<nav><div class="w" role="tablist" aria-label="직업 고르기">{{TABS}}</div></nav>
+<main class="w">
+{{SECTIONS}}</main>
+<footer>손맛 온라인 · 모든 장면은 실제 게임 화면을 크게 찍은 것이에요.</footer>
+<script>
+{const S=[...document.querySelectorAll('section')],T=[...document.querySelectorAll('nav a')];
+const show=()=>{const k=S.some(s=>'#'+s.id==location.hash)?location.hash.slice(1):S[0].id;S.forEach(s=>s.hidden=s.id!=k);T.forEach(t=>t.setAttribute('aria-selected',t.hash=='#'+k))};
+T.forEach(t=>t.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',t.hash);show();const y=document.querySelector('header').offsetHeight;if(scrollY>y)scrollTo(0,y)}));
+addEventListener('hashchange',show);show()}
+</script>
+</body>
+</html>

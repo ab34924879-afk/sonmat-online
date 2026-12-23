@@ -9075,6 +9075,15 @@ function swingW(){const it=IT(INV.eq.w);return wKind()=='staff'||!it?'':it.dagge
 /* the moment the blade lands, as a share of the swing (matches the strike keys of the motion tables) */
 /* b341: every melee blow shares one timeline, the blade lands at .415 of the swing */
 function impU(cs){return .41}
+/* b584: melee blows wait on the game clock, the one the swing is drawn with. A timer ran on during a stutter (a frame counts for at most .05 s of motion),
+   so the monster lost HP while the blade was still raised. CHOPHIT: the moment the heavy overhead picture (P.chopT, .46 s) reaches its contact frame */
+/* the swing's picture starts at the press; it used to start one frame later when the press came between two frames, 50 ms late on a slow phone */
+function swStart(T){P.swingT=T;ACTU.sw={d:T,p:T}}
+const CHOPHIT=.232;let BLOWQ=[];
+function blowIn(s,f,plain){BLOWQ.push({t:s,f,plain})}
+/* a heavy overhead started mid-swing takes over the picture: the plain blow still on its way lands with it, not during its wind-up */
+function chopStart(){P.chopT=.46;for(const q of BLOWQ)if(q.plain&&q.t<CHOPHIT)q.t=CHOPHIT}
+function blowTick(dt){if(!BLOWQ.length)return;const L=BLOWQ;BLOWQ=[];const due=[];for(const q of L)(q.t-=dt)<=1e-6?due.push(q):BLOWQ.push(q);for(const q of due)try{q.f()}catch(e){showErr((e&&e.message)+' (blow)')}}
 const ACTU={};function actU(n,T){const s=ACTU[n]||(ACTU[n]={d:0,p:0});if(T>s.p+1e-4)s.d=T;s.p=T;return T>0&&s.d>0?Math.max(0,Math.min(.999,1-T/s.d)):0}
 const NET=(()=>{
   const others=new Map();let es=null,room=null,openT=0,lastSend=0,lastBeat=0,lastSig='',lookSig='',ak=0,lastAn='',sending=false,queued=null,down=false,fails=0,retryT=0,hello=false;
@@ -9337,7 +9346,7 @@ function doAttack(){
   const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
-  if(kind!='bow'){P.swingT=swDur();/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=mixNext()}SND.play('swing',{c:P.cs,w:P.mix?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */const lag=Math.round(P.swingT*impU(P.cs)*1000);setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1)},lag)}return}
+  if(kind!='bow'){swStart(swDur());/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=mixNext()}SND.play('swing',{c:P.cs,w:P.mix?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */blowIn(P.swingT*impU(P.cs),()=>{if(P.dead||m.dead)return;hit(m,1)},1)}return}
   P.shotT=.32;P.cv='';if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
@@ -9378,10 +9387,10 @@ function doSpin(free){
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);P.chopT=.46;SND.play('spin');
-  setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
+  P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
+  blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
-    skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})},180);
+    skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
 }
 /* health potions in three grades, on the classic scale: 하급 12~18, 중급 40~50, 고급 70~80 */
 const POTG={0:['pot0',10,15,'최하급'],1:['pot',12,18,'하급'],2:['pot2',40,50,'중급'],3:['pot3',70,80,'고급']};
@@ -11628,7 +11637,7 @@ const DASH=(()=>{
     else{const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=sx/2+sy,wy=sy-sx/2,wl=Math.hypot(wx,wy)||1;ux=wx/wl;uy=wy/wl;len=FWD}
     P.mp-=MP;if(!free)P.cds['sk:dash']=CD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.45);
     D={m,ux,uy,len,go:0,t:0,x0:P.x,y0:P.y,hit:new Set(m?[m]:[]),end:false,struck:false,gT:-1,lean:((ux-uy)>=0?1:-1)};
-    P.chopT=.46;SND.play('spin');kick(P.x,P.y,ux,uy,1)}
+    chopStart();SND.play('spin');kick(P.x,P.y,ux,uy,1)}
   /* dust thrown back from the feet; k scales it */
   function kick(x,y,ux,uy,k){const n=Math.round((LQ>=2?2:MOBILE||LQ?4:6)*k);for(let i=0;i<n;i++)FX.push({k:'d',x:x+rnd(-.12,.12),y:y+rnd(-.12,.12),vx:-ux*rnd(.6,1.6)+rnd(-.5,.5),vy:-uy*rnd(.6,1.6)+rnd(-.5,.5),t:0,life:rnd(.45,.7),s0:rnd(5,8),s1:rnd(14,20),v:i%3,z:rnd(0,4)})}
   function busy(){return!!D}
@@ -11641,7 +11650,7 @@ const DASH=(()=>{
       if(D.go>=D.len-1e-3){D.end=true;D.endT=D.t;kick(P.x,P.y,-D.ux*.3,-D.uy*.3,.7);FX.push({k:'w',x:P.x,y:P.y,ux:D.ux,uy:D.uy,len:Math.max(.6,D.go),t:0,life:.32})}}
     else P.lean=D.lean*.16*Math.max(0,1-(D.t-D.endT)/.12);
     /* the overhead strike lands once the run is over and the swing has wound up */
-    if(D.end&&!D.struck&&D.t>=Math.max(D.endT,.17)){D.struck=true;P.swingT=.12;P.cs=2,P.mix=0;const m=D.m;
+    if(D.end&&!D.struck&&D.t>=Math.max(D.endT,CHOPHIT)){D.struck=true;P.swingT=.12;P.cs=2,P.mix=0;const m=D.m;
       if(m&&!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<1.6){faceTo(m);hit(m,1.6);SND.play('boom');shake=Math.max(shake||0,.09);FX.push({k:'s',x:m.x,y:m.y,t:0,life:.34,a:Math.atan2((D.ux+D.uy)*HH,(D.ux-D.uy)*HW)});
         if(LQ<2)for(let k=0;k<(MOBILE?4:7);k++)parts.push({x:m.x+(Math.random()-.5)*.2,y:m.y+(Math.random()-.5)*.2,vx:(Math.random()-.5)*2.4,vy:(Math.random()-.5)*2.4,z:6,vz:40+Math.random()*40,t:0,life:.35,col:k%2?'#ffe6a8':'#fffaf0'})}
       else SND.play('swing',{w:swingW()})}
@@ -12076,10 +12085,10 @@ const unit=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1;return
 const slide=(m,ux,uy,len,dur)=>{m.path=null;m.act=null;PUSH.push({m,ux,uy,len,dur,t:0})};
 
 function guardUp(){if(!ready('sk:guard'))return;pay('sk:guard');SH={t:0};SND.play('clang')}
-function bash(){if(!ready('sk:bash'))return;const m=needT(pickT(rangeP(target)+.6,true));if(!m)return;pay('sk:bash');faceTo(m);setTarget(m);P.mv=null;P.pend=null;P.swingT=.3;P.cs=1;P.atkCd=Math.max(P.atkCd,.45);SND.play('spin');
+function bash(){if(!ready('sk:bash'))return;const m=needT(pickT(rangeP(target)+.6,true));if(!m)return;pay('sk:bash');faceTo(m);setTarget(m);P.mv=null;P.pend=null;swStart(.3);P.cs=1;P.atkCd=Math.max(P.atkCd,.45);SND.play('spin');
   const[ux,uy]=unit(P.x,P.y,m.x,m.y);FX.push({k:'bash',x:P.x,y:P.y,ux,uy,t:0,life:.34});
-  setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1.1);SND.play('boom');shake=Math.max(shake||0,.1);FX.push({k:'bhit',x:m.x,y:m.y,ux,uy,t:0,life:.4});
-    if(!m.dead&&!m.t.boss){slide(m,ux,uy,1,.16);FX.push({k:'skid',x:m.x,y:m.y,ux,uy,t:0,life:.5})}},150)}
+  blowIn(.15,()=>{if(P.dead||m.dead)return;hit(m,1.1);SND.play('boom');shake=Math.max(shake||0,.1);FX.push({k:'bhit',x:m.x,y:m.y,ux,uy,t:0,life:.4});
+    if(!m.dead&&!m.t.boss){slide(m,ux,uy,1,.16);FX.push({k:'skid',x:m.x,y:m.y,ux,uy,t:0,life:.5})}})}
 function pull(){if(!ready('sk:pull'))return;const R=4.5,L=FOES().filter(m=>!m.dead&&!m.t.boss&&!calm(m)&&!m.pk&&dist(P,m)<=R&&los(P.x,P.y,m.x,m.y)).sort((a,b)=>dist(P,a)-dist(P,b)).slice(0,4);
   if(!L.length){float(P.x,P.y,'가까운 몬스터가 없어요','#ddd');return}
   pay('sk:pull');P.mv=null;P.pend=null;P.chopT=.46;P.atkCd=Math.max(P.atkCd,.5);SND.play('buffOn');OATH={k:'oath',x:P.x,y:P.y,R,t:0,life:.8};FX.push(OATH);
@@ -12390,15 +12399,15 @@ function face(){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy
 
 /* 새벽수호자 */
 function kl1(){buff('sk:kl1','j2wall',18,'해무리 방벽','#ffe2a0','255,214,130')}
-function kl2(free){if(!need('sk:kl2'))return;if(!free&&P.cds['sk:kl2']>0)return;if(P.mp<12)return;P.mp-=12;if(!free)P.cds['sk:kl2']=7;P.chopT=.46;SND.play('spin');
-  setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;SND.play('boom');shake=Math.max(shake||0,.14);const Rr=1.9;for(const q of mobsIn(P.x,P.y,Rr)){hit(q,1,null,'kl2');if(!q.dead)stun(q,1.6)}
-    FX.push({k:'sun',x:P.x,y:P.y,t:0,life:.6,R:Rr})},200)}
+function kl2(free){if(!need('sk:kl2'))return;if(!free&&P.cds['sk:kl2']>0)return;if(P.mp<12)return;P.mp-=12;if(!free)P.cds['sk:kl2']=7;chopStart();SND.play('spin');
+  blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;SND.play('boom');shake=Math.max(shake||0,.14);const Rr=1.9;for(const q of mobsIn(P.x,P.y,Rr)){hit(q,1,null,'kl2');if(!q.dead)stun(q,1.6)}
+    FX.push({k:'sun',x:P.x,y:P.y,t:0,life:.6,R:Rr})})}
 /* 칠흑기사 */
 function kd1(free){if(!need('sk:kd1'))return;if(!free&&P.cds['sk:kd1']>0)return;if(P.mp<14)return;
-  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<3?target:null;if(m)faceTo(m);P.mp-=14;if(!free)P.cds['sk:kd1']=5;P.swingT=.28;P.cs=1,P.mix=0;SND.play('spin');
-  const[fx,fy]=face(),Rr=2.6;setTimeout(()=>{if(P.dead)return;let got=0;for(const q of mobsIn(P.x,P.y,Rr)){const dx=q.x-P.x,dy=q.y-P.y,d=Math.hypot(dx,dy)||1;if((dx*fx+dy*fy)/d<.5&&d>.6)continue;const h0=q.hp;hit(q,1.4);got+=Math.max(0,h0-Math.max(0,q.hp))}
+  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<3?target:null;if(m)faceTo(m);P.mp-=14;if(!free)P.cds['sk:kd1']=5;swStart(.28);P.cs=1,P.mix=0;SND.play('spin');
+  const[fx,fy]=face(),Rr=2.6;blowIn(.14,()=>{if(P.dead)return;let got=0;for(const q of mobsIn(P.x,P.y,Rr)){const dx=q.x-P.x,dy=q.y-P.y,d=Math.hypot(dx,dy)||1;if((dx*fx+dy*fy)/d<.5&&d>.6)continue;const h0=q.hp;hit(q,1.4);got+=Math.max(0,h0-Math.max(0,q.hp))}
     if(got>0){const v=Math.max(1,Math.round(got*.2)),b=P.hp;P.hp=Math.min(maxHp(),P.hp+v);if(P.hp>b)float(P.x,P.y,'+'+Math.round(P.hp-b),'#ff9aa8')}
-    SND.play('boom');shake=Math.max(shake||0,.08);FX.push({k:'cres',x:P.x,y:P.y,fx,fy,t:0,life:.42,R:Rr})},140)}
+    SND.play('boom');shake=Math.max(shake||0,.08);FX.push({k:'cres',x:P.x,y:P.y,fx,fy,t:0,life:.42,R:Rr})})}
 function kd2(){buff('sk:kd2','j2pact',20,'어둠의 계약','#ff8a9a','200,40,70')}
 /* 은빛매 */
 function el1(free){if(!need('sk:el1','bow'))return;if(!free&&P.cds['sk:el1']>0)return;if(P.mp<22)return;
@@ -13213,7 +13222,7 @@ let lastZone='';const zSeen=new Set();
 function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
   time+=dt;
   // player
-  P.atkCd=Math.max(0,P.atkCd-dt);P.skCd=Math.max(0,P.skCd-dt);P.swingT=Math.max(0,P.swingT-dt);if(P.bnc>0)P.bnc=Math.max(0,P.bnc-dt);P.chopT=Math.max(0,(P.chopT||0)-dt);P.shotT=Math.max(0,P.shotT-dt);stepProj(dt);P.spinT=Math.max(0,P.spinT-dt);
+  P.atkCd=Math.max(0,P.atkCd-dt);P.skCd=Math.max(0,P.skCd-dt);P.swingT=Math.max(0,P.swingT-dt);if(P.bnc>0)P.bnc=Math.max(0,P.bnc-dt);P.chopT=Math.max(0,(P.chopT||0)-dt);P.shotT=Math.max(0,P.shotT-dt);blowTick(dt);stepProj(dt);P.spinT=Math.max(0,P.spinT-dt);
   P.moving=false;
   if(started&&!P.dead){P.mvK=P.mvK||0;
     const k=c=>keys.has(c)?1:0;

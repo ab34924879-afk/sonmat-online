@@ -134,6 +134,13 @@ html.ui3 body.touch.dock:not(.port) .hi>.skw{margin-top:2px}html.hot10.ui3 body.
 .cd2.nomp>.sks>.skn{top:36%;font-size:14px;font-size:max(13px,50cqh)}.cd2.nomp>.sks>.skm{bottom:4%}
 .hi .sks{width:auto;height:100%;max-height:100%;box-sizing:border-box}
 #tCtl .sks::before{inset:0;border-radius:50%}#tCtl .skn{font-size:16px}
+/* B-108 phone: skill names of four letters and more fit inside the slot frame and the round button, nothing cut (data-nl = letters in the name, skills only; long gear names keep their dots) */
+body.touch.dock #hot .hs[data-nl] .hl,body.touch.dock #tCtl .tsk[data-nl] .tn{max-width:none!important;overflow:visible!important;text-overflow:clip}
+body.touch.dock.port #hot .hs[data-nl="5"] .hl{letter-spacing:-.5px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs[data-nl="4"] .hl{font-size:10px;letter-spacing:-.8px;position:relative;top:.5px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs[data-nl="5"] .hl{font-size:9px;letter-spacing:-1.4px}
+html.ui3 body.touch.dock:not(.port) #tCtl .tsk[data-nl="4"] .tn{font-size:9.5px;letter-spacing:-.6px}
+body.touch.dock #tCtl .tsk[data-nl="5"] :is(.tn,#skN){font-size:8.5px!important;letter-spacing:-1.1px!important}
 /* small icons: no room for two lines, so both states together = the number on blue */
 @container (max-width:25px){.cd2.nomp>.sks>.skm{display:none}.cd2.nomp>.sks>.skn{top:50%;font-size:max(14px,62cqh)}#tCtl .cd2.nomp>.sks>.skn{font-size:16px}}
 #hot svg{width:28px;height:28px}
@@ -11375,8 +11382,9 @@ const icU=(s,p)=>s.replace(/\bid="([\w-]+)"/g,`id="$1_${p}"`).replace(/url\(#([\
 /* B-108: what a skill slot shows. It only reads P.skCd / P.cds / P.mp, the same values the cast checks, and never changes them. ?skst=0 = the look before */
 const SKST=!/[?&]skst=0\b/.test(location.search);
 const skWrap=(v,s)=>SKST&&v!='sk:atk'&&SKL[v]?`<span class="skw">${s}<span class="sks"><span class="skn"></span><span class="skm">MP</span></span></span>`:s;
+/* letters in a skill's label, for the phone name sizes */const skNL=(b,v,e)=>{if(SKL[v])b.dataset.nl=e.textContent.length;else delete b.dataset.nl};
 let skSlots=[];const skTot={},skLast={};/* length of the running cooldown, seen when it starts */
-function skScan(){skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.querySelector('.sks');if(el)skSlots.push({v,w:el.parentNode,el,n:el.firstChild,mp:+(/MP (\d+)/.exec(SKL[v]().cost)||[0,0])[1],c:0,s:-1,p:-1})};
+function skScan(){skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.querySelector('.sks');if(el&&SKL[v])/* a slot just changed may still hold its old picture for a moment */skSlots.push({v,w:el.parentNode,el,n:el.firstChild,mp:+(/MP (\d+)/.exec(SKL[v]().cost)||[0,0])[1],c:0,s:-1,p:-1})};
   document.querySelectorAll('#hot .hs').forEach(b=>add(P.hot[+b.dataset.hs],b));['bSpin','bTs1','bTs2','bTs3'].forEach((id,i)=>add(P.tsk[i],$(id)));skPaint()}
 function skPaint(){for(const o of skSlots){const v=o.v,cd=v=='sk:main'?P.skCd:P.cds[v]||0,on=v=='sk:main'||knows(v);
   if(cd>(skLast[v]||0)+.05)skTot[v]=cd;skLast[v]=cd;
@@ -11392,10 +11400,10 @@ function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||block
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);
-  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
+  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
+  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
-  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
+  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?h.name:'';skNL(b,P.hot[k],b.querySelector('.hl'));b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${HK[k]}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
   if(CONS[v]){CONS[v].use();return}

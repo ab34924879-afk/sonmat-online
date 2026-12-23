@@ -27,7 +27,7 @@ const PACK={},OPEN=new Set();let bytes=0,peak=0,tick=0,now=0,clk=-1;
 function pack(t){let p=PACK[t];if(p)return p;p=PACK[t]={file:null,s:{}};
   fetch('art/mobs/mo/'+t+'.pack?v=3').then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>{p.file=b},e=>{p.file=false;console.warn('MOBMO: missing',t,e)});return p}
 /* one strip = one motion in one facing. Its canvas object lives on when it is emptied, so what world/figclear.js made from it stays valid */
-function strip(t,an,r){const p=pack(t);if(!p.file)return null;const k=an+r;let S=p.s[k];if(!S){const c=META[t][an][r];S=p.s[k]={c,cv:document.createElement('canvas'),st:0,used:now,tk:tick};S.cv.width=S.cv.height=1;S.cv.src=t+'/'+k/* a name, as an <img> has: world/crowd.js tells pictures apart by it */}
+function strip(t,an,r){const p=pack(t);if(!p.file)return null;const k=an+r;let S=p.s[k];if(!S){const c=META[t][an][r];S=p.s[k]={c,cv:document.createElement('canvas'),st:0,used:now,tk:tick};S.cv.width=S.cv.height=1;S.cv.src=t+'/'+k/* a name, as an <img> has: world/crowd.js tells pictures apart by it */;S.cv.mob=t;S.cv.geo=[c[4]/c[2],BM[t].h/c[2]]/* whose picture it is; where the foot is and how tall the figure stands, as shares of the cell (world/relief.js) */}
   S.used=now;S.tk=tick;if(!S.st){S.st=1;const c=S.c,b=p.file.slice(c[5],c[5]+c[6],'image/webp');
     open(b).then(im=>{S.cv.width=c[0]*c[1];S.cv.height=c[2];S.cv.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0);if(im.close)im.close();S.st=2;S.used=now;S.tk=tick;OPEN.add(S);bytes+=c[0]*c[1]*c[2]*4;if(bytes>peak)peak=bytes;if(bytes>F.CAP)tidy()},e=>{S.st=3;console.warn('MOBMO: cannot open',t,an,r,e)})}
   return S.st===2?S:null}

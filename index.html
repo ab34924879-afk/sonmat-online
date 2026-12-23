@@ -115,6 +115,35 @@ body{display:grid;place-items:center}
 #hot kbd{position:absolute;left:4px;top:2px;font:11px 'Gowun Dodum',sans-serif;color:var(--gold)}
 #hot .n{position:absolute;right:5px;top:3px;font-size:12px;color:#f3d98a}
 #hot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#000b}
+/* B-108 skill state over the icon only, so the name, the key and the gold frame stay clear. cd = cooling down (dark, clock sweep, seconds), nomp = not enough MP (grey-blue, "MP") */
+/* the wrap shrinks with the slot just as the bare icon did, so nothing moves */.skw{display:inline-grid;min-height:0;grid-template:minmax(0,1fr)/auto}.skw>svg,.skw>.sks{grid-area:1/1}.hi>.skw>svg{max-height:100%;margin:0!important}
+/* the top gap ui2.css / ui3.css give the icon goes on the wrap instead, so the overlay sits exactly on the picture */
+html.ui3 body.touch.dock:not(.port) .hi>.skw{margin-top:2px}html.hot10.ui3 body.touch.dock:not(.port) .hi>.skw{margin-top:1px}
+@media (pointer:fine) and (max-width:1599px){body.pch.dock:not(.touch) .hi>.skw{margin-top:4px}}
+.sks{position:relative;align-self:end;justify-self:center;width:100%;aspect-ratio:1;container-type:size;visibility:hidden;pointer-events:none;line-height:1;--d:#04060cdb;--e:#04060c59}
+.cd2>.sks,.nomp>.sks{visibility:visible}
+.sks::before{content:"";position:absolute;inset:6%;border-radius:12%}
+.cd2>.sks::before{background:conic-gradient(var(--e) var(--p,0%),var(--d) 0)}
+.nomp>.sks{--d:#031450e6;--e:#1c5ce08c}.nomp:not(.cd2)>.sks::before{background:#0a2f94a6}
+.nomp>.sks::before{box-shadow:inset 0 0 0 1.5px #58a6ff}
+.skw.nomp>svg{filter:grayscale(1) brightness(.8)}
+.skn,.skm{position:absolute;left:-4px;right:-4px;text-align:center;font-family:Arial,'Noto Sans KR',sans-serif;font-weight:700;letter-spacing:-.5px;white-space:nowrap;display:none}
+.skn{top:50%;transform:translateY(-50%);font-size:16px;font-size:max(14px,62cqh);color:#fff;text-shadow:0 0 2px #000,0 1px 1px #000,1px 0 1px #000,-1px 0 1px #000}
+.skm{bottom:8%;font-size:10px;font-size:max(10px,34cqh);color:#cfe6ff;text-shadow:0 0 2px #001a50,0 1px 1px #001a50,1px 0 1px #001a50,-1px 0 1px #001a50}
+.cd2>.sks>.skn,.nomp>.sks>.skm{display:block}
+.cd2.nomp>.sks>.skn{top:36%;font-size:14px;font-size:max(13px,50cqh)}.cd2.nomp>.sks>.skm{bottom:4%}
+.hi .sks{width:auto;height:100%;max-height:100%;box-sizing:border-box}
+#tCtl .sks::before{inset:0;border-radius:50%}#tCtl .skn{font-size:16px}
+/* B-108 phone: skill names of four letters and more fit inside the slot frame and the round button, nothing cut (data-nl = letters in the name, skills only; long gear names keep their dots) */
+body.touch.dock #hot .hs[data-nl] .hl,body.touch.dock #tCtl .tsk[data-nl] .tn{max-width:none!important;overflow:visible!important;text-overflow:clip}
+body.touch.dock.port #hot .hs[data-nl="5"] .hl{letter-spacing:-.5px}
+/* the mouse-wheel mark sat on the last letter; phones have no wheel (landscape already hides it) */body.touch.dock.port #hot .hs.wsel::after{display:none!important}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs[data-nl="4"] .hl{font-size:10px;letter-spacing:-.8px;position:relative;top:.5px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot .hs[data-nl="5"] .hl{font-size:9px;letter-spacing:-1.4px}
+html.ui3 body.touch.dock:not(.port) #tCtl .tsk[data-nl="4"] .tn{font-size:9.5px;letter-spacing:-.6px}
+body.touch.dock #tCtl .tsk[data-nl="5"] :is(.tn,#skN){font-size:8.5px!important;letter-spacing:-1.1px!important}
+/* small icons: no room for two lines, so both states together = the number on blue */
+@container (max-width:25px){.cd2.nomp>.sks>.skm{display:none}.cd2.nomp>.sks>.skn{top:50%;font-size:max(14px,62cqh)}#tCtl .cd2.nomp>.sks>.skn{font-size:16px}}
 #hot svg{width:28px;height:28px}
 #hot .hs .hi{display:contents}#hot .hs .hl{font-weight:400;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}#hot .hs.empty{opacity:.55;border-style:dashed}#hot .hs .en{position:absolute;right:3px;bottom:16px;font-style:normal;font-size:10px;color:#ffd36a}
 #hot .hs.drop{outline:2px solid var(--gold);background:#3a3010}
@@ -881,10 +910,10 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=573"></script><script src="world/newtown.js?v=3"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=573"></script><script src="world/newtown.js?v=4"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
-<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=2"><\/script><script src="world/map2.js?v=574"><\/script>')</script>
-<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=5"><\/script>')</script>
+<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=2"><\/script><script src="world/map2.js?v=577"><\/script>')</script>
+<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=6"><\/script>')</script>
 <script>/* B-107 스킬 그림 16개 (빌드 575부터 기본). ?skart=0 이면 예전 그림 */if(!/[?&]skart=0\b/.test(location.search))document.documentElement.classList.add('skart2'),document.write('<script src="ui/skillart.js?v=575"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=556"></script>
@@ -8227,7 +8256,7 @@ const LAVAL=[];for(let q=0;q<N*N;q++)if(T[q]==LAVA)LAVAL.push(q);
 for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(a,b)]!=STONE)T[id(a,b)]=DIRT}
 /* b316: the old per-tile colour strings (TC) were never read; building them for the larger map only cost time, so they are gone */
 const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];SOL[44]=SOL[45]=SOL[46]=SOL[47]=1;SOL[43]=1;
-function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
+function solid(x,y){{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
 const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-DV.x,y-DV.y)<DVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 /* b386 speed: town() is asked a few million times while monsters are placed at load (and four times per step for every walking monster).
    A tile map built once answers at once for tiles that lie wholly inside or wholly outside every safe circle; only tiles that a circle's edge
@@ -8278,7 +8307,7 @@ const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>w
     ok(x,y){const p=at(x,y,2);return!!p&&Math.abs(p[0])<=CW&&p[1]>=END&&p[1]<U().F-.2}}})();
 function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
-function move(e,dx,dy,r,mob){if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
+function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,free,!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
   if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob)){e.x=x0+sx;return}}
   /* b506: the hero's square foot could wedge on a round post (lamp, sign) when walking straight at it, both axes blocked.
@@ -9271,7 +9300,7 @@ function float(x,y,txt,col,big){/* notices (사거리 밖, 몬스터를 먼저 �
 const proj=[],eproj=[],hitFx=[];var shake=0;var flashT=0;
 /* monster arrows fly toward the player; they hit on arrival unless the player reached the village */
 /* line of sight: hunting-ground walls, gate posts and buildings stop attacks and shots */
-function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);return o==24||o==26||o==9||o==10||T[q]==CAVE}
+function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE}
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
@@ -11359,6 +11388,17 @@ function hotItem(v){if(!v)return null;if(SKL[v]){const S=SKL[v]();return{ic:S.ic
   const it=IT(v);if(!it)return null;const own=INV.bag.includes(v)||Object.values(INV.eq).includes(v);return{ic:icon(v),n:own?'':'0',name:it.name,gear:true}}
 /* the same skill can sit in a slot of the hidden hotbar page and on a round button: each copy of an icon gets its own gradient ids, because a gradient inside a display:none slot does not paint */
 const icU=(s,p)=>s.replace(/\bid="([\w-]+)"/g,`id="$1_${p}"`).replace(/url\(#([\w-]+)\)/g,`url(#$1_${p})`).replace(/href="#([\w-]+)"/g,`href="#$1_${p}"`);
+/* B-108: what a skill slot shows. It only reads P.skCd / P.cds / P.mp, the same values the cast checks, and never changes them. ?skst=0 = the look before */
+const SKST=!/[?&]skst=0\b/.test(location.search);
+const skWrap=(v,s)=>SKST&&v!='sk:atk'&&SKL[v]?`<span class="skw">${s}<span class="sks"><span class="skn"></span><span class="skm">MP</span></span></span>`:s;
+/* letters in a skill's label, for the phone name sizes */const skNL=(b,v,e)=>{if(SKL[v])b.dataset.nl=e.textContent.length;else delete b.dataset.nl};
+let skSlots=[];const skTot={},skLast={};/* length of the running cooldown, seen when it starts */
+function skScan(){skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.querySelector('.sks');if(el&&SKL[v])/* a slot just changed may still hold its old picture for a moment */skSlots.push({v,w:el.parentNode,el,n:el.firstChild,mp:+(/MP (\d+)/.exec(SKL[v]().cost)||[0,0])[1],c:0,s:-1,p:-1})};
+  document.querySelectorAll('#hot .hs').forEach(b=>add(P.hot[+b.dataset.hs],b));['bSpin','bTs1','bTs2','bTs3'].forEach((id,i)=>add(P.tsk[i],$(id)));skPaint()}
+function skPaint(){for(const o of skSlots){const v=o.v,cd=v=='sk:main'?P.skCd:P.cds[v]||0,on=v=='sk:main'||knows(v);
+  if(cd>(skLast[v]||0)+.05)skTot[v]=cd;skLast[v]=cd;
+  const c=!on?0:(cd>0&&skTot[v]>1/* a wait of a second or less (화염구) would only flicker */?1:0)|(P.mp<o.mp?2:0);if(c!==o.c){o.c=c;o.w.className='skw'+(c&1?' cd2':'')+(c&2?' nomp':'')}
+  if(c&1){const s=Math.ceil(cd),p=Math.min(60,Math.floor((1-cd/(skTot[v]||cd))*60));if(s!==o.s){o.s=s;o.n.textContent=s}if(p!==o.p){o.p=p;o.el.style.setProperty('--p',(p/60*100).toFixed(1)+'%')}}}}
 let hotSig='';const STORE_MAX=40;P.store=P.store||[];
 /* the two round skill buttons on touch screens: anything from the skill window (or a hp/mp potion) can be dragged onto them */
 P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);let spinSvg=null;
@@ -11369,10 +11409,10 @@ function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||block
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?icU(h0.ic,'t0'):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'?'':'none';b0.classList.toggle('empty',!h0);
-  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?icU(h1.ic,'t'+i):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}}
-function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
-  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?icU(h.ic,'h'+k):'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});if(window.hot10Up)hot10Up()}
+  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
+  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
+function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
+  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?h.name:'';skNL(b,P.hot[k],b.querySelector('.hl'));b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${HK[k]}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
   if(CONS[v]){CONS[v].use();return}
@@ -15910,7 +15950,7 @@ function draw(){
   drawTele();AIR=airNow();drawAirShadow();
   {const[i0,i1,j0,j1]=visR(360,480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30||o==43||DLAY&&!LAYS[DLAY].M[id(i,j)])continue;if(o==34){const sl=MSEG.get(i+j*N);if(sl)for(const e of sl)list.push({d:e.d,k:10,e});continue}const[X,Y]=iso(i,j),m=o==9?130:o==25?200:o==29?330:o==33?120:o==39||o==38?160:60;if(X+m<0||X-m>W||Y-(o==29||o==33?440:200)>H||Y+60<0)continue;
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
-  }if(window.LANES)LANES.push(list,visR(360,480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights});if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
+  }if(window.LANES)LANES.push(list,visR(360,480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights,people:NET.list().map(r=>({x:r.dx,y:r.dy})).concat(P)});if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
   if(target&&!target.duel/* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:d.x+d.y-.1,k:1,e:d});
@@ -16176,10 +16216,10 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   $('hpb').style.width=(P.hp/mh*100)+'%';setT('hpt',`${Math.ceil(P.hp)} / ${mh}`);/* b568: writing the same text again still makes the browser restyle the page, once a frame */
   $('mpb').style.width=(P.mp/mp*100)+'%';setT('mpt',`${Math.floor(P.mp)} / ${mp}`);
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';setT('lv',P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`);
-  setT('gold','금화 '+P.gold);renderHot();
+  setT('gold','금화 '+P.gold);renderHot();skPaint();
   if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);if(window.UI3){$('dkHpt').classList.toggle('lg',mh>999);$('dkMpt').classList.toggle('lg',mp>999)}setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='mana')return `<div title="마나 회복 증가"><svg viewBox="0 0 32 32"><path d="M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z" fill="#1c2640"/><path d="M9.5 18a6.5 6.5 0 0 0 13 0z" fill="#4a86e8"/><path d="M16 12v10M12.5 17.5L16 21l3.5-3.5" stroke="#d8ecff" stroke-width="1.6" fill="none" transform="rotate(180 16 17)"/><rect x="12" y="3" width="8" height="3" rx="1" fill="#c9a227"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
-  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
+  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}if(!SKST)$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;if(!$('tgt').hidden)$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster
   if(t){$('tgn').textContent=t.t.name;$('tgl').textContent='Lv '+t.t.lv;$('tgb').style.width=(t.hp/t.t.hp*100)+'%'}
 }

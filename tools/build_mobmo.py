@@ -3,18 +3,21 @@
 Nothing is drawn anew. ONE approved idle picture per facing is taken apart at its joints (shoulder, elbow, hand, weapon, neck, hip, knee, ankle)
 and posed like a jointed figure, so the monster stays the same painting while single parts of it move.
 
-  idle   12 frames: six of the quiet movement (0 rest .. 5 full; played there and back) and two small gestures of three frames each
+  idle   16 frames: six of the quiet movement (0 rest .. 5 full; played there and back) and two small gestures of five frames each
          (look about, shift the weight, heft the weapon ...). The feet never move and the body is never scaled.
-  guard   6 frames: knees bent, weapon or claws ready; for a monster that stands in a fight
+  guard   6 frames: knees bent, weapon or claws ready; for a monster that stands in a fight. Then 4 frames that rise out of a blow into it
   walk    8 or 12 frames: the foot on the ground travels back exactly as far as the monster moves forward, the knee is worked out from
          hip and ankle, shoulders turn against the hips, arms swing against the legs, the weight goes over the standing leg
+  atk    13 to 15 frames: the painted attack pictures with the movement between them (tools/mobmo_atk.py)
+  hit     4 frames, only for the types in HIT and the bronze scorpion (trial)
+  die     the painted fall, unchanged
 
 Slimes and ghosts have no joints: they are bent as a whole and their idle (10 frames) runs in a circle.
-Reads art/mobs/soft/<type>_idle.webp (or art/mobs/ when a type has no soft copy) and art/mobs/meta.json. These are never changed.
-Writes art/mobs/mo/<type>_idle|guard|walk.webp (rows S SW W NW N, like the originals) and art/mobs/mo/meta.js.
+Reads art/mobs/soft/<type>_*.webp (or art/mobs/ when a type has no soft copy) and art/mobs/meta.json. These are never changed.
+Writes art/mobs/mo/<type>.pack (every motion and facing a webp of its own, so the game opens only what it shows) and art/mobs/mo/meta.js.
 Outlines of the legs are in tools/mobmo_rigs.py, joints of the arms in tools/mobmo_joints.py, the movements in tools/mobmo_poses.py.
 """
-import sys, os, json
+import sys, os, json, io
 from multiprocessing import Pool
 import numpy as np
 import cv2
@@ -24,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mobmo_rigs import RIGS
 from mobmo_joints import JOINTS, SPIDER
 import mobmo_poses as PO
+import mobmo_atk as AT
 
 cv2.setNumThreads(1)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -517,25 +521,103 @@ def whole(R, row, im, H, foot, tv, what, t):
     return push(im, np.stack(np.broadcast_arrays(dx, dy), -1))
 
 
-def pack(sets, fx, fy, typ):
-    """tight cells per sheet, the foot point kept"""
-    out = {}
-    for name, rows in sets.items():
-        a = np.max([np.max([f[..., 3] for f in r], 0) for r in rows], 0) > 6
-        ys, xs = np.where(a)
-        x0, x1, y0, y1 = max(0, xs.min() - 1), min(a.shape[1], xs.max() + 2), max(0, ys.min() - 1), min(a.shape[0], ys.max() + 2)
-        w, h, n = int(x1 - x0), int(y1 - y0), len(rows[0])
-        sheet = np.zeros((h * 5, w * n, 4), np.uint8)
-        for r, fs in enumerate(rows):
-            for k, f in enumerate(fs):
-                c = f[y0:y1, x0:x1]
-                al = c[..., 3:4]
-                q = np.concatenate([np.clip(np.where(al > 0, c[..., :3] * 255 / np.maximum(al, 1), 0), 0, 255), al], -1).round().astype(np.uint8)
-                q[q[..., 3] < 4] = 0
-                sheet[r * h:r * h + h, k * w:k * w + w] = q
-        Image.fromarray(sheet).save(f'{OUT}/{typ}_{name}.webp', 'WEBP', quality=80, method=4)
-        out[name] = [n, w, h, round(float(fx - x0), 1), round(float(fy - y0), 1)]
-    return out
+def strip(fs, fx, fy, q):
+    """one motion in one facing: its frames side by side in cells just big enough, the foot point kept. -> [frames, w, h, foot x, y], the picture as webp"""
+    a = np.max([f[..., 3] for f in fs], 0) > 6
+    ys, xs = np.where(a)
+    x0, x1, y0, y1 = max(0, xs.min() - 1), min(a.shape[1], xs.max() + 2), max(0, ys.min() - 1), min(a.shape[0], ys.max() + 2)
+    out = []
+    for f in fs:
+        c = f[y0:y1, x0:x1]
+        al = c[..., 3:4]
+        c = np.concatenate([np.clip(np.where(al > 0, c[..., :3] * 255 / np.maximum(al, 1), 0), 0, 255), al], -1).round().astype(np.uint8)
+        c[c[..., 3] < 4] = 0
+        out.append(c)
+    b = io.BytesIO()
+    Image.fromarray(np.concatenate(out, 1)).save(b, 'WEBP', quality=q, method=5)
+    return [len(fs), int(x1 - x0), int(y1 - y0), round(float(fx - x0), 1), round(float(fy - y0), 1)], b.getvalue()
+
+
+def clean(f):
+    """crumbs left in the air beside a cut go"""
+    lab, n = nd.label(f[..., 3] > 90, np.ones((3, 3)))
+    if n > 1:
+        size = nd.sum(np.ones(lab.shape), lab, range(1, n + 1))
+        bad = np.isin(lab, 1 + np.where(size < size.max() * .014)[0])
+        if bad.any():
+            f = f * ~(nd.binary_dilation(bad, iterations=2) & ~nd.binary_dilation((lab > 0) & ~bad))[..., None]
+    return f
+
+
+def pack(five, typ):
+    """art/mobs/mo/<type>.pack: every strip as its own webp, one after another. meta: per motion five rows [frames, w, h, foot x, y, from, bytes]"""
+    D, blob = {}, b''
+    for an in five[0]:
+        D[an] = []
+        for r in range(5):
+            m, b = five[r][an]
+            D[an].append(m + [len(blob), len(b)])
+            blob += b
+    open(f'{OUT}/{typ}.pack', 'wb').write(blob)
+    return D
+
+
+def painted(typ, m, an):
+    """the painted cells of one motion, premultiplied and padded; the foot point"""
+    sheet = np.asarray(Image.open(os.path.join(SRC, 'soft' if m.get('rim') == 'soft' else '', f'{typ}_{an}.webp')).convert('RGBA')).astype(np.float32).copy()
+    if typ == 'bscorp' and an == 'die':       # cut again, see tools/fix_mob_die.py
+        sheet = np.asarray(Image.open(f'{OUT}/bscorp_die.webp').convert('RGBA')).astype(np.float32).copy()
+        m = dict(m, die=[5, 239, 163, 113.1, 160])
+    sheet[..., :3] *= sheet[..., 3:4] / 255
+    return AT.cells(sheet, m[an], PAD, AT.LEND.get(typ) if an == 'atk' else None), m[an][3] + PAD, m[an][4] + PAD
+
+
+def size(im, k, fx, fy):
+    """the same frame at the body size of the standing pose, the foot point kept"""
+    if k == 1:
+        return im
+    M = np.float32([[k, 0, fx - k * fx], [0, k, fy - k * fy]])
+    return np.clip(cv2.warpAffine(im, M, (im.shape[1], im.shape[0]), flags=cv2.INTER_CUBIC), 0, 255)
+
+
+# painted smaller in the attack and falling sheets than when standing: brought to the same body size [attack, fall]
+BIG = {'slime': (1.13, 1.06), 'mushr': (1.07, 1), 'spider': (1.22, 1.15), 'ogre': (1.07, 1), 'sgolem': (1.03, 1), 'skel': (1.04, 1), 'goblin': (1.04, 1), 'orc': (1.05, 1)}
+
+
+def fight(typ, m, r, G, po, ref):
+    """the attack strip of one facing (columns as in AT.ATK) and the painted fall"""
+    H = float(m['h'])
+    A, fx, fy = painted(typ, m, 'atk')
+    ux, uy = np.array(TRAVEL[r]) / np.hypot(*TRAVEL[r])
+    ix, iy = m['idle'][3] + PAD, m['idle'][4] + PAD
+    big = BIG.get(typ, (1, 1))
+    T = AT.tone(A[r], ref)
+    P, R = [], []
+    for col in [c for k in AT.ATK[typ] for c in k]:
+        if col[0] == 'r':
+            f = clean(G.render(getattr(po, col[1])(G, col[2]), False))
+            R.append(f)
+            P.append(None)
+        else:
+            q, k = AT.SWAP.get(typ, {}).get((r, col[1]), (r, col[1]))
+            im = np.clip(size(A[q][k], big[0], fx, fy) * T, 0, 255)
+            P.append(AT.bend(im, H, fy, AT.SIDE[r], ux, *col[2:], G is not None and G.R['kind'] == 'biped' and typ != 'mushr', push))
+    # both kinds on one canvas, foot on foot
+    h = max(A[0][0].shape[0], *(f.shape[0] for f in R)) if R else A[0][0].shape[0]
+    w = max(A[0][0].shape[1], *(f.shape[1] for f in R)) if R else A[0][0].shape[1]
+    W, Hh, X, Y = 2 * w, 2 * h, w, h + h // 2
+    out, i = [], 0
+
+    def put(f, x, y):
+        return cv2.warpAffine(f, np.float32([[1, 0, X - x], [0, 1, Y - y]]), (W, Hh), flags=cv2.INTER_LINEAR if (x % 1 or y % 1) else cv2.INTER_NEAREST)
+    for f in P:
+        if f is None:
+            out.append(put(R[i], round(ix), round(iy)))
+            i += 1
+        else:
+            out.append(put(f, round(fx), round(fy)))
+    D, dx, dy = painted(typ, m, 'die')
+    return strip(out, X, Y, 86), strip([np.clip(size(f, big[1], dx, dy) * T, 0, 255) for f in D[r]], dx, dy, 86)
 
 
 def facing(a):
@@ -570,13 +652,38 @@ def facing(a):
     H, foot = float(m['h']), fy + PAD
     tv = [v / sc for v in TRAVEL[r]]
     if R['kind'] in ('blob', 'spirit'):
-        return {w: [whole(R, q, im, H, foot, tv, w, i / n) for i in range(n)] for w, n in (('idle', 10), ('guard', 8), ('walk', R.get('nw', 8)))}
+        out = {w: strip([whole(R, q, im, H, foot, tv, w, i / n) for i in range(n)], fx + PAD, foot, 84) for w, n in (('idle', 10), ('guard', 8), ('walk', R.get('nw', 8)))}
+        out['atk'], out['die'] = fight(typ, m, r, None, None, im)
+        return out
     G = (Bug if R['kind'] == 'bug' else Fig)(typ, R, r, q, im, H, foot, tv)
     po = PO.POSES[typ]
     nw = R.get('nw', 8)
     idle = [po.idle(G, i / 5, 0) for i in range(6)] + [po.idle(G, 0, g) for g in (.14, .4, .7, .92, 1, -.14, -.4, -.7, -.92, -1)]
-    return {'idle': [G.render(p, False) for p in idle], 'guard': [G.render(po.guard(G, i / 5), False) for i in range(6)],
-            'walk': [G.render(po.walk(G, i / nw, step), True) for i in range(nw)]}
+    S = {'idle': [G.render(p, False) for p in idle], 'guard': [G.render(po.guard(G, i / 5), False) for i in range(6)],
+         'walk': [G.render(po.walk(G, i / nw, step), True) for i in range(nw)]}
+    if R['kind'] == 'biped' and typ != 'mushr':
+        S['guard'] += [G.render(po.rec(G, i / 4), False) for i in range(4)]
+    if typ in HIT:
+        S['hit'] = [G.render(po.hit(G, i), False) for i in range(4)]
+    if R['kind'] == 'biped':
+        S = {w: [clean(f) for f in v] for w, v in S.items()}
+    out = {w: strip(v, fx + PAD, foot, 84) for w, v in S.items()}
+    out['atk'], out['die'] = fight(typ, m, r, G, po, im)
+    return out
+
+
+HIT = ('sgolem', 'ogre', 'skel')              # trial of a struck pose of their own: stone, giant, shield (and bscorp: machine)
+
+
+def machine(M):
+    """the bronze scorpion keeps its painted sheets; only a struck pose is added, and the mended fall"""
+    m, five = M['bscorp'], []
+    I, ix, iy = painted('bscorp', m, 'idle')
+    D, dx, dy = painted('bscorp', m, 'die')
+    for r in range(5):
+        ux, uy = np.array(TRAVEL[r]) / np.hypot(*TRAVEL[r])
+        five.append({'hit': strip(AT.scorpion(I[r][0], r, float(m['h']), iy, ux, uy, PAD, push, bump), ix, iy, 84), 'die': strip(D[r], dx, dy, 88)})
+    return dict(pack(five, 'bscorp'), fam='machine')
 
 
 def shift(row):
@@ -596,19 +703,21 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     mp = os.path.join(OUT, 'meta.js')
     D = json.loads(open(mp).read().split('=', 1)[1].rstrip(';\n')) if os.path.exists(mp) else {}
-    types = sys.argv[1:] or list(RIGS)
+    types = sys.argv[1:] or list(RIGS) + ['bscorp']
+    if 'bscorp' in types:
+        types.remove('bscorp')
+        D['bscorp'] = machine(M)
     with Pool(min(4, os.cpu_count() or 1)) as pool:
         res = pool.map(facing, [(t, M, r) for t in types for r in range(5)], 1)
-        jobs = []
         for i, t in enumerate(types):
-            five = res[i * 5:i * 5 + 5]
-            fx, fy = M[t]['idle'][3:5]
-            jobs.append(({w: [f[w] for f in five] for w in five[0]}, fx + PAD, fy + PAD, t))
-        for t, d in zip(types, pool.starmap(pack, jobs, 1)):
-            R = RIGS[t]
-            W = R['walk']
-            D[t] = dict(d, per=R['idle']['per'], cyc=round(W.get('cyc') or 2 * W['A'] / W['duty'], 3), fam=R['fam'], **({'loop': 1} if R['kind'] in ('blob', 'spirit') else {}))
-            print(t, D[t])
+            R, d = RIGS[t], pack(res[i * 5:i * 5 + 5], t)
+            W, K, c = R['walk'], [], 0
+            for k in AT.ATK[t]:               # first column and number of columns of each of the six keys
+                K.append([c, len(k)])
+                c += len(k)
+            D[t] = dict(d, key=K, per=R['idle']['per'], cyc=round(W.get('cyc') or 2 * W['A'] / W['duty'], 3), fam=R['fam'], **({'loop': 1} if R['kind'] in ('blob', 'spirit') else {}))
+            px = {a: round(sum(q[0] * q[1] * q[2] for q in d[a]) * 4 / 1e6, 1) for a in d}
+            print(t, px, round(sum(px.values()), 1), 'MB open,', round(os.path.getsize(f'{OUT}/{t}.pack') / 1e6, 2), 'MB file')
     open(mp, 'w').write('window.MOBMO_META=' + json.dumps(D, separators=(',', ':'), sort_keys=True) + ';\n')
 
 

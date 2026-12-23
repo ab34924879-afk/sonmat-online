@@ -86,10 +86,49 @@ class Biped:
     def stance(s, G):
         return lambda L, i: ((0, 0), 0)
 
+    # fight: how far the shoulders coil, how deep the body goes after the blow
+    coil, deep = .040, .055
+
+    def tw(s, G, v):
+        """shoulders turned over the hips: v > 0 takes the weapon side back"""
+        A = next((A for A in G.arms if A['name'] == 'wpn'), None)
+        return v * cos(TAU * A['ph']) if A else 0
+
+    def prep(s, G, b):
+        """guard -> wind up: weight on the back leg, the weapon side goes back"""
+        r = s.guard(G, 1)
+        r['pel'] = (0, s.crouch * (1 + .35 * b))
+        r['lean'] = s.gl * (.5 - 1.1 * b)
+        r['twist'] = s.tw(G, s.coil * (.5 + .5 * b))
+        w = r['arm'].get('wpn')
+        if w:
+            r['arm']['wpn'] = dict(w, fw=w.get('fw', 0) * (.5 - .7 * b), up=w.get('up', 0) + .02 + .035 * b, turn=w.get('turn', 0) + 5 + 9 * b)
+        return r
+
+    def rec(s, G, b):
+        """after the blow: deep over the front leg, the weapon low and late, then up into the guard"""
+        r, e = s.guard(G, 1), (1 - b) ** 1.4
+        r['pel'] = (0, r['pel'][1] + (s.deep - s.crouch) * e)
+        r['lean'] = r['lean'] + .045 * e
+        r['twist'] = s.tw(G, -s.coil * e)
+        w = r['arm'].get('wpn')
+        if w:
+            r['arm']['wpn'] = dict(w, fw=w.get('fw', 0) + .05 * e, up=w.get('up', 0) - .06 * e, turn=w.get('turn', 0) * (1 - 1.5 * e))
+        return r
+
+
+def thump(p):
+    """a heavy step: +1 the body is lowest. It drops fast just after a foot lands, stays down a moment and is pushed up slowly over the standing leg"""
+    q = (2 * p) % 1
+    k = [(0, .35), (.17, 1), (.34, .75), (.67, -1), (.84, -.75), (1, .35)]
+    return float(np.interp(q, *zip(*k)))
+
 
 class Orc(Biped):
     """broad and restless: rolls the shoulders, weighs the cleaver"""
     bob, roll, tilt, lean, twist, hips, arm, wpn = .014, .020, .050, .025, .034, .018, .13, .055
+
+    coil, deep = .055, .060
 
     def gesture(s, G, a, c, q):
         return dict(pel=(.022 * q * a - .018 * q * c, .004 * (a + c)), tilt=-.05 * q * a + .035 * q * c, twist=.012 * a,
@@ -122,10 +161,10 @@ class Skel(Biped):
 
     def quiet(s, G, b):
         z = 2 * b - 1
-        return dict(head=(2.5 * z, .006 * z, 0), tilt=.018 * z, arm={'wpn': dict(turn=3.5 * z, fw=.008 * z), 'off': dict(up=-.012 * b, turn=-2 * z), 'arm': dict(fw=.012 * z)}, node={})
+        return dict(head=(2.5 * z, .006 * z, 0), tilt=.018 * z, arm={'wpn': dict(turn=3.5 * z, fw=.008 * z), 'off': dict(up=-.020 * b, turn=-2 * z), 'arm': dict(fw=.012 * z)}, node={})
 
     def gesture(s, G, a, c, q):
-        return dict(head=(11 * a - 9 * c, .02 * a - .02 * c, .006 * (a + c)), tilt=.03 * a, arm={'off': dict(up=.065 * a, fw=.04 * a), 'wpn': dict(up=.03 * c, fw=.03 * c, turn=17 * c)})
+        return dict(head=(11 * a - 9 * c, .02 * a - .02 * c, .006 * (a + c)), tilt=.03 * a, arm={'off': dict(up=.080 * a, fw=.05 * a), 'wpn': dict(up=.03 * c, fw=.03 * c, turn=17 * c)})
 
     def guard(s, G, b):
         r = Biped.guard(s, G, b)
@@ -134,6 +173,15 @@ class Skel(Biped):
         r['arm']['off'] = dict(fw=.10, up=.10 - .02 * b)
         r['arm']['wpn'] = dict(fw=.03 + .03 * b, up=.05, turn=22 - 6 * b)
         return s.shield(G, r)
+
+
+    def hit(s, G, i):
+        """the shield goes up in front of the skull and takes it: the arm gives, the bones rattle after it"""
+        e, z = (1, .8, .4, .12)[i], (1, -.7, .4, -.1)[i]
+        g = s.guard(G, 1)
+        f = 1 if G.r < 2 else .55
+        return dict(pel=(-.012 * G.ux * e, .020 + .030 * e), lean=-.055 * e, twist=-s.tw(G, .030 * e), tilt=.030 * z, head=(-9 * z * (.4 + .6 * G.side), -G.f[0] / 45 * .4 * e, .012 * e), chest=0, foot=s.stance(G), node={},
+                    arm={'off': dict(up=(.085 + .02 * e) * f, fw=(.10 - .06 * e) * f, turn=-9 * e, out=.03 * e * f), 'wpn': dict(up=.03 + .03 * e, fw=.02 - .05 * e, turn=16 + 12 * z), 'arm': {}})
 
 
 class Goblin(Biped):
@@ -176,6 +224,32 @@ class Golem(Biped):
         return r
 
 
+    coil, deep = .045, .060
+
+    def walk(s, G, p, step):
+        r = Biped.walk(s, G, p, step)
+        h, late = thump(p), thump(p - .06)
+        r['pel'] = (r['pel'][0], .026 * h if h > 0 else .010 * h)       # up only as far as the hips stay seated on the legs
+        r['lean'] = s.lean + .012 * max(0, late)
+        r['head'] = (2.5 * late * G.side, 0, .010 * late)          # the head block and the shoulders settle a moment after the hips
+        o = dict(r['arm'])
+        for n in ('wpn', 'off'):
+            k = .35 if G.r == 3 and n == 'wpn' else 1                 # seen from behind, the far arm is mostly hidden
+            r['arm'][n] = lambda A, g=o[n], k=k: (lambda v: dict(v, fw=k * v['fw'], up=k * v['up'] - .016 * late))(g(A))
+        return r
+
+    def rec(s, G, b):
+        r = Biped.rec(s, G, b)
+        r['lean'] = s.gl + .012 * (1 - b)             # the blocks of the belly would come apart further over
+        return r
+
+    def hit(s, G, i):
+        """stone does not give: the blow turns the upper block on the hips, it grinds and falls back into its seat"""
+        e, z = (1, .85, .45, .12)[i], (1, .5, -.25, .1)[i]
+        return dict(pel=(-.010 * G.ux * e, .020 + .012 * e), lean=-.030 * e, twist=s.tw(G, .050 * z * (.5 if G.r == 3 else 1)), tilt=.045 * z * (.4 if G.r == 3 else 1), head=(-3 * e * G.side, .018 * z, .010 * e), chest=0, foot=s.stance(G), node={},
+                    arm={'wpn': dict(fw=.02 - .05 * e, up=.03 + .02 * e), 'off': dict(fw=.05 * e, up=.04 - .05 * e)})
+
+
 class Ogre(Biped):
     """heavy: the belly follows late, one leg carries, the club drags behind the arm"""
     bob, roll, tilt, lean, twist, hips, arm, wpn, lag, heel, wturn, steady = .018, .034, .060, .018, .026, .014, .10, .035, .06, 18, -7, .3
@@ -193,6 +267,42 @@ class Ogre(Biped):
     def gesture(s, G, a, c, q):
         return dict(pel=(.034 * q * a, .008 * a), tilt=-.050 * q * a + .02 * q * c, twist=.01 * c, head=(-4 * a + 5 * c, -.016 * a + .012 * c, .004 * a),
                     arm={'wpn': dict(up=.060 * c, fw=.035 * c, turn=13 * c - 3 * a), 'off': dict(out=.012 * a, up=.012 * a)})
+
+
+    coil, deep = .050, .065
+
+    def near(s, G, r):
+        """from the side the belly hides the fist: the club stays by it"""
+        if G.r == 2:
+            w = r['arm']['wpn']
+            r['arm']['wpn'] = dict(w, fw=.25 * w.get('fw', 0), up=.5 * w.get('up', 0))
+        return r
+
+    def guard(s, G, b):
+        return s.near(G, Biped.guard(s, G, b))
+
+    def rec(s, G, b):
+        r = Biped.rec(s, G, b)
+        if G.r == 2:
+            r['arm']['wpn']['fw'] = .02
+            r['arm']['wpn']['up'] = max(0, r['arm']['wpn']['up'])
+        return r
+
+    def walk(s, G, p, step):
+        r = Biped.walk(s, G, p, step)
+        h, late, z = thump(p), thump(p - .08), sin(TAU * (p + .02))
+        r['pel'] = (s.roll * 1.15 * lat(G) * z, .025 * h)
+        r['lean'] = s.lean + .010 * max(0, late)
+        r['head'] = (-2.5 * late * G.side, -.010 * lat(G) * z, .012 * late)
+        r['node'] = {'belly': (.014 * sin(TAU * (p - .14)), .022 * late)}      # the belly lands after the foot
+        return r
+
+    def hit(s, G, i):
+        """too heavy to fly: the belly takes it and swings, a shoulder goes back, the club drags after the arm"""
+        e, z = (1, .8, .4, .1)[i], (1, -.7, .4, -.1)[i]
+        return dict(pel=(-.016 * G.ux * e, .012 + .026 * e), lean=-.075 * e, twist=s.tw(G, .050 * e), tilt=.030 * e, chest=0, foot=s.stance(G),
+                    head=(12 * e * (.3 + .7 * G.side), -G.f[0] / 90 * .5 * e, -.006 * e), node={'belly': (-.018 * z * G.ux, .024 * z)},
+                    arm={'wpn': dict(fw=-.04 * e, up=.035 * e, out=.03 * e, turn=-12 * z), 'off': dict(fw=.05 * e, up=.09 * e, out=.02 * e)})
 
 
 class Mushroom(Biped):
@@ -229,7 +339,7 @@ class Wolf(Biped):
         c = cos(2 * TAU * (p - .06))
         z = sin(TAU * p)
         return dict(p=p, foot=foot, pel=(.012 * z * (1 - G.side), .012 * c), hips=.015, tilt=.03 * z * (1 - G.side), lean=0,
-                    head=(-3.5 * c * (.4 + .6 * G.side), -.012 * z * (1 - G.side), .016 * c), arm={'tail': lambda A: dict(up=.03 * cos(2 * TAU * (p - .2)), out=.045 * sin(TAU * (p - .15)))},
+                    head=(-4.5 * c * (.4 + .6 * G.side), -.012 * z * (1 - G.side), .022 * c), arm={'tail': lambda A: dict(up=.03 * cos(2 * TAU * (p - .2)), out=.045 * sin(TAU * (p - .15)))},
                     node={'ear': [(.006 * c, .012 * c)] * 2, 'rib': (0, .008 * c)})
 
     def quiet(s, G, b):

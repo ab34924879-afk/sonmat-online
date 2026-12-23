@@ -1,5 +1,5 @@
-# 결투장 그림 넓히기: art/town/arena_*(예전 크기, 그대로 둠) 조각을 벌리고 사이를 같은 관람석·담 조각으로 이어 art/town/arena2_*를 만듦.
-# 관람석·담·불기둥은 원래 크기 그대로, 바닥 무늬만 커짐. 실행: python3 tools/build_arena.py 210 (숫자는 양옆으로 벌리는 폭, 105의 배수). 나오는 값(k p y)은 world/newtown.js의 AZ와 같아야 함
+# 결투장 그림 넓히기: art/town/arena_*(예전 크기, 그대로 둠) 조각을 벌리고 사이를 같은 관람석·담 조각으로 이어 art/town/arena3_*를 만듦.
+# 관람석·담·불기둥은 원래 크기 그대로, 바닥 무늬만 커짐. 실행: python3 tools/build_arena.py 420 (숫자는 양옆으로 벌리는 폭, 105의 배수). 나오는 값(k p y)은 world/newtown.js의 AZ와 같아야 함
 import os,sys,numpy as np
 from PIL import Image,ImageFilter
 from scipy import ndimage as nd
@@ -82,5 +82,5 @@ st=Image.new('RGBA',(W,H));put(st,S,0,1280,L,dy)
 for q in(st,e2,k2,f2):o.alpha_composite(q)
 nn=Image.open(R+'arena_n.webp').convert('RGBA').resize((W//2,H//2),Image.LANCZOS)
 al=np.array(nn);al[...,3]=np.minimum(al[...,3],np.array(o.resize((W//2,H//2)))[...,3]);nn=Image.fromarray(al)
-for c,i in zip('bkfn',(o,k2,f2,nn)):i.save(f'{O}arena2_{c}.webp',quality=92,method=4)
+for c,i in zip('bkfn',(o,k2,f2,nn)):i.save(f'{O}arena3_{c}.webp',quality=92,method=4)
 print('L',L,'k',dk,'p',dp,'o',nO*P,'y',dy)

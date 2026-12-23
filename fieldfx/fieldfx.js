@@ -209,7 +209,7 @@ function* groundGen(g,E){
   const C=k=>(k>=0?k:-1);
   const R=E.maskRes||(MOB?5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
   const tex=[];for(let k=0;k<NC;k++)tex[k]=null;
-  const pat=(x,k)=>{const cv=E.cl?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,E.cl):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
+  const pat=(x,k)=>{const lk=E.cl||(k>21&&k<24&&window.CLARITY&&UPFIX.lk)/* the stone photo is far bigger than shown: unshrunk it turns to grit */,cv=lk?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,lk):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
   /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 22 classes now) */

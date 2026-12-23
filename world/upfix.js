@@ -14,7 +14,7 @@ const U=window.UPFIX={f:v.includes('f'),o:v.includes('o'),t:v.includes('t'),r:v.
 U.lk={tex:1.5,grain:.05};/* f: what a chunk of a region without a look takes from the approved ones: shrunk ground photos, less grain */
 
 /* ---- o ---- */
-const RX=30,RY=43,CY=-27,SEE=.8;/* the oval round the hero, in world px; SEE: how much of what is behind shows in its middle */
+const RX=30,RY=43,CY=-27,SEE=.92;/* the oval round the hero, in world px; SEE: how much of what is behind shows in its middle */
 let S=null,G=null,M=null,mk=0,hero=null,run=false,bx=0,by=0,bw=0,bh=0;
 function mask(k){bw=Math.ceil(RX*2*k)+2;bh=Math.ceil(RY*2*k)+2;if(!S){S=document.createElement('canvas');G=S.getContext('2d');M=document.createElement('canvas')}
   S.width=M.width=bw;S.height=M.height=bh;const g=M.getContext('2d');g.translate(bw/2,bh/2);g.scale(RX*k,RY*k);const q=g.createRadialGradient(0,0,0,0,0,1);

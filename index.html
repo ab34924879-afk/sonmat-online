@@ -8805,14 +8805,25 @@ const CLOUD=(()=>{
   const fail=async r=>{let j={};try{j=await r.json()}catch(e){}const e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.st=(j.error&&j.error.status)||'';e.http=r.status;return e};
   const base=id=>LS.getItem('af-cbase:'+id),setBase=(id,ut)=>{ut?LS.setItem('af-cbase:'+id,ut):LS.removeItem('af-cbase:'+id)};
   const dirty=id=>LS.getItem('af-cdirty:'+id)=='1';
-  const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true})});
+  /* b565: a phone that loses its connection (lift, wifi to LTE) can leave a request that never answers. Without a limit the save in flight stayed
+     "busy" for good and nothing after it reached the server until the game was reopened */
+  const lim=ms=>AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
+  /* running out of time counts as "no connection" (a TypeError, as fetch itself gives), so the sign-in screen handles both the same way */
+  const late=e=>{throw e&&(e.name=='TimeoutError'||e.name=='AbortError')?new TypeError('timeout'):e};
+  /* b565: the server may have taken a save although its answer never came back. The last few saves sent without an answer are remembered (short hashes),
+     so finding that very save on the server is not mistaken for another device: no reload, nothing played since is lost */
+  const hash=raw=>{let a=5381,b=52711;for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return raw.length.toString(36)+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
+  const tried=id=>{try{const a=JSON.parse(LS.getItem('af-ctry:'+id)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const setTried=(id,raw)=>{try{if(raw==null)LS.removeItem('af-ctry:'+id);else{const h=hash(raw);LS.setItem('af-ctry:'+id,JSON.stringify([...tried(id).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
+  const ours=(id,c)=>{const a=tried(id);return!!(c&&c.raw&&a.length&&a.includes(hash(c.raw)))};
+  const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
-    const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.rt)});
+    const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.rt),signal:lim(15000)}).catch(late);
     if(!r.ok){const e=await fail(r);if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(e.message)&&hooks.expired)hooks.expired();throw e}const j=await r.json();S.tok=j.id_token;S.rt=j.refresh_token;S.exp=Date.now()+(+j.expires_in-120)*1000;keep();return S.tok};
   const doc=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${S.uid}`;
   /* -> {raw,ut} or null when this account has nothing on the server yet */
-  const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store'});if(r.status==404)return null;if(!r.ok)throw await fail(r);
+  const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:lim(15000)}).catch(late);if(r.status==404)return null;if(!r.ok)throw await fail(r);
     const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime}};
   /* the account's growth seed: read once, then kept on this device. Resolves true when it became known just now */
   let growT=0;const grow=async()=>{if(!on||!S)return false;const k='af-grow:'+S.id,had=LS.getItem(k);if(had&&had!='none')return false;growT=Date.now();
@@ -8833,11 +8844,15 @@ const CLOUD=(()=>{
   let inflight=Promise.resolve(),done=()=>{};
   /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
   const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
-    try{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
-      const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}});
-      const r=await fetch(doc()+'?'+q,{method:'PATCH',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body,keepalive:!!ka&&body.length<60000});
-      if(!r.ok){const e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}throw e}
-      const j=await r.json();setBase(id,j.updateTime);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
+    try{const send=async()=>{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
+        const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
+        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
+      let r=await send();
+      if(!r.ok){let e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){
+          const c=await pull();if(ours(id,c)){setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
+          if(!r.ok&&/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}}
+        if(!r.ok)throw e}
+      const j=await r.json();setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
@@ -8845,12 +8860,14 @@ const CLOUD=(()=>{
   /* after login: decide which copy wins, then make both sides equal */
   const sync=async id=>{const key=SKEY0+':'+id,local=LS.getItem(key),c=await pull();
     if(!c||!c.raw){setBase(id,c&&c.ut);if(local){LS.setItem('af-cdirty:'+id,'1');await push()}return local?'up':'new'}
+    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))setBase(id,c.ut);/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){await push();return'up'}/* played offline here and nobody touched the server since */
     if(local&&local!==c.raw)LS.setItem(key+':backup',local);
-    LS.setItem(key,c.raw);setBase(id,c.ut);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
+    LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
   /* when the game comes back to the front: if another device saved meanwhile, load that instead of overwriting it */
-  const check=async()=>{if(!on||!S||busy||halted)return null;try{const c=await pull();if(c&&c.raw&&c.ut!=base(S.id)){halted=true;return c}}catch(e){}return null};
-  const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
+  const check=async()=>{if(!on||!S||busy||halted)return null;const id=S.id,b0=base(id);try{const c=await pull();/* a save of our own went out while this was read: look again next time */if(busy||halted||!S||S.id!==id||base(id)!==b0)return null;
+    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
+  const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);setTried(S.id,null);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   /* b375: refresh the sign-in a few minutes early in the background: a save sent while the app is closing then goes out at once */
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);
   /* back online after a dropped connection: send what was kept on this device */
@@ -9026,9 +9043,9 @@ const NET=(()=>{
   const url=async p=>`${RTDB}/${p}.json?auth=${encodeURIComponent(await CLOUD.tok())}`;
   /* b279: up to three writes in flight (one at a time capped movement updates at one per round trip, so other players saw us move in bursts).
      A write that has to wait is merged into the waiting one, so a party, heal or chat field is never dropped by a newer position */
-  let inflight=0;
+  let inflight=0,heard=0;/* heard: when the stream last said anything (our own beat comes back on it every 5 s) */
   async function send(method,body,ka){if(!ka&&inflight>=3){if(queued&&method=='PATCH')Object.assign(queued[1],body);else queued=[method,body];return}inflight++;
-    try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
+    try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
     catch(e){fails++}
     finally{inflight--;if(queued&&inflight<3){const q=queued;queued=null;send(q[0],q[1])}}}
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
@@ -9062,13 +9079,13 @@ const NET=(()=>{
       if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
     if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
     if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000&&!SAFE.blocked(uid)){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc',uid);SAFE.onChat(uid,r.v.n||'모험가',t)}}
-  function onEv(e){let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
+  function onEv(e){heard=performance.now();let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
     if(!p.length){if(e.type=='put')others.clear();if(d)for(const u in d)upd(u,d[u],true)}
     else if(p.length==1){if(e.type=='put'){others.delete(p[0]);upd(p[0],d,true)}else upd(p[0],d)}
     else{const o={};o[p[1]]=d;upd(p[0],o)}
     if(!hello){hello=true;const n=[...others.values()].length;if(n)log(`이 지역에 다른 모험가 ${n}명이 함께 있어요.`,'#cfe6ff')}}
   function close(){if(es){try{es.close()}catch(e){}es=null}others.clear()}
-  async function open(){close();if(down||!ok())return;try{const u=await url(`pres/${room}`);es=new EventSource(u);openT=performance.now();
+  async function open(){close();if(down||!ok())return;try{const u=await url(`pres/${room}`);es=new EventSource(u);openT=heard=performance.now();
       es.addEventListener('put',onEv);es.addEventListener('patch',onEv);
       es.addEventListener('auth_revoked',()=>open());es.addEventListener('cancel',()=>retry(30000));es.addEventListener('open',()=>{fails=0;back=1000});
       es.onerror=()=>{if(es&&es.readyState===2)retry()}}catch(e){retry()}}
@@ -9077,6 +9094,8 @@ const NET=(()=>{
     room=r;lookSig='';hello=false;open()}
   function tick(dt){if(!ok()||down)return;if(room!==roomOf())enter();if(!room)return;
     if(es&&performance.now()-openT>50*60e3)open();
+    /* b565: after a dropped connection the stream can stay "open" and silent for good, and everyone else disappeared until the hourly reconnect */
+    if(es&&performance.now()-heard>30000){heard=performance.now();lookSig='';open()}
     if(performance.now()-onBeat>30000){onBeat=performance.now();url(`online/${SRV()}/${me()}`).then(u=>fetch(u,{method:'PUT',body:JSON.stringify(Date.now())})).catch(()=>{})}/* the login token lasts an hour: reconnect with a fresh one */
     const now=performance.now(),an=myAnim();if(an&&an!==lastAn){lastAn=an;ak++}if(typeof settled=='undefined')settled=true;else if(!an)lastAn='';
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);

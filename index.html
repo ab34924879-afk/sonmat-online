@@ -12928,6 +12928,8 @@ function rad(g,x,y,r0,r1,st,x1,y1){const q=g.createRadialGradient(x,y,r0,x1??x,y
 const OX=N*HW,ground=document.createElement('canvas'),GW=N*HW*2,GH=N*HH*2+24;let GS=1;
 function buildGround(D){const it=buildGroundG(D);while(!it.next().done);}
 /* the ground painter as steps: a chunk ahead of the player is painted a little each frame instead of in one long stall */
+/* the ground a dungeon's paving is laid on: what lies nearest to it (fieldfx classes) */
+function gUnder(q){const C={[RUIN]:22,[DARK]:7,[DIRT]:3,[DRY]:5,[SAND]:4,[SNOW]:8,[FROST]:9,[ICE]:10},i=q%N,j=(q/N)|0;for(let d=1;d<7;d++)for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++){if(Math.max(Math.abs(a),Math.abs(b))!=d||i+a<0||j+b<0||i+a>=N||j+b>=N)continue;const c=C[T[id(i+a,j+b)]];if(c)return c}return 22}
 function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j1:N;let g;if(D){g=D.c.getContext('2d');g.scale(GS,GS);g.translate(-D.bx,-D.by)}else{
   GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(8.6e7/(GW*GH))*10)/10):MOBILE?Math.min(.7,Math.floor(Math.sqrt(1.9e7/(GW*GH))*100)/100):1;ground.width=GW*GS;ground.height=GH*GS;g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS)}let rS=404;const r=()=>{rS=rS+0x6D2B79F5|0;let t=Math.imul(rS^rS>>>15,1|rS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
     /* b316: every tile reseeds the dabs it paints, so a tile cut by two ground chunks looks the same in both */rT=(i,j,k)=>{rS=Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^Math.imul(k,83492791)};
@@ -12953,7 +12955,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   /* FIELDFX (fieldfx/fieldfx.js) repaints natural ground after this loop, so those tiles are skipped here */
   const FXN=window.FIELDFX&&GTX.grass?FIELDFX.naturalTypes({GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}):null;
   /* b382 서리 왕국: bare rock and the town's paving are natural ground for FIELDFX (blended into the snow, no stepped tile edges) */
-  const FNX=FXN&&!DLAY?(q=>{if(ISL[q]!=2||T[q]!=STONE)return -1;const i=q%N,j=(q/N)|0;return Math.hypot(i+.5-IKV.x,j+.5-IKV.y)<IKVR+1.8||Math.hypot(i+.5-IKP.x,j+.5-IKP.y)<3.2?15:14}):null,FNR=FXN&&UPFIX.r&&GTX.ruinst?(q=>ISL[q]==1||PIERM[q]?-1:T[q]==RUIN?22:DLAY&&T[q]==STONE?23:-1):null,FNQ=FNR?(FNX?q=>{const c=FNX(q);return c>=0?c:FNR(q)}:FNR):FNX;/* world/upfix.js r: old flagstones and dungeon paving are blended ground too */
+  const FNX=FXN&&!DLAY?(q=>{if(ISL[q]!=2||T[q]!=STONE)return -1;const i=q%N,j=(q/N)|0;return Math.hypot(i+.5-IKV.x,j+.5-IKV.y)<IKVR+1.8||Math.hypot(i+.5-IKP.x,j+.5-IKP.y)<3.2?15:14}):null,FNR=FXN&&UPFIX.r&&GTX.ruinst?(q=>ISL[q]==1||PIERM[q]?-1:T[q]==RUIN?22:DLAY&&T[q]==STONE?gUnder(q):-1):null,FNQ=FNR?(FNX?q=>{const c=FNX(q);return c>=0?c:FNR(q)}:FNR):FNX;/* world/upfix.js r: old flagstones and dungeon paving are blended ground too */
   /* b382 화염의 섬 ground: basalt, scorched red earth, ash and a cinder road, blended like the other natural grounds (the village keeps its paving) */
   const islCls=q=>{if(ISL[q]!=1||PIERM[q])return -1;const t=T[q];if(t==WATER||t==CAVE)return -1;const i=q%N,j=(q/N)|0;
     if(t==STONE&&Math.hypot(i+.5-IVC.x,j+.5-IVC.y)<IVR+.5)return -1;if(t==LAVA)return 16;if(dTR(i+.5,j+.5)<1.7)return 18;
@@ -13038,6 +13040,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   if(FXG&&FNR)for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){const q=id(i,j);if(FNR(q)!=22)continue;rT(i,j,9);const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
     if(h<.35){g.fillStyle='rgba(84,128,58,.5)';for(let k=0;k<5;k++){const[x,y]=inD(X,Y);g.beginPath();g.ellipse(x,y,3+r()*5,1.5+r()*2.4,0,0,6.283);g.fill()}}
     else if(h>.7&&r()<.55){const[x,y]=inD(X,Y),m=r()<.5?-1:1;g.strokeStyle='rgba(15,12,20,.5)';g.lineWidth=.9;g.beginPath();g.moveTo(x-10*m,y-4+r()*3);g.lineTo(x-2*m,y+r()*3);g.lineTo(x+4*m,y-2+r()*3);g.lineTo(x+(8+r()*6)*m,y+3+r()*3);g.stroke()}}
+  if(FXG&&FNR&&DLAY)yield*UPFIX.stones(g,{T,N,HW,HH,OX,STONE,CAVE,noise,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});
   if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
      Drawn in tile space through the iso transform, baked once with the ground chunk */
@@ -14247,11 +14250,15 @@ function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas
    (the spider forest bridge) threw one out and painted it again on every crossing */
 const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
 let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
-const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/((CLP||UPF)&&GSF||GS))*(1.4/((CLP||UPF)&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
+/* world/upfix.js f: the floor kept is counted in bytes, never fewer than the 3 x 3 chunks a walk needs; a chunk is sharpened only while the hero stands still on a
+   computer that keeps up, so a walk costs what it did */
+const gBytes=()=>{let b=0;for(const t of GCK.values())b+=t.c.width*t.c.height*4;return b},gCap=()=>{const b=gBytes(),n=GCK.size;return n>9&&b>UPFIX.cap?n-1:n>=9&&b+(GCH*UPFIX.fs)**2*4>UPFIX.cap?n:n+1};
+let GSLOW=0,GSTILL=0;const gUp=()=>GSTILL>.4&&GSLOW>1;
+const GLIM=()=>UPF?gCap():MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 /* lo: a chunk that has to be there this very frame is painted at the old scale first (no longer wait than before) and again at the screen's scale in the background */
-function gStart(cx,cy,now){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas'),cl=gLook(cx,cy),lo=!!now&&GSF>GS*1.05&&(cl?cl.k=='dawn'||cl.k=='wind':UPF),s=lo?GS:(cl||UPF)&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,up:UPF?UPFIX.lk:null,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),lo,cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
+function gStart(cx,cy,now,full){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
+  const c=document.createElement('canvas'),cl=gLook(cx,cy),S1=cl?GSF||GS:UPF?Math.min(GSF||GS,UPFIX.fs):GS,lo=!full&&S1>GS*1.05&&(cl?!!now&&(cl.k=='dawn'||cl.k=='wind'):true),s=lo?GS:S1;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,up:UPF?UPFIX.lk:null,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),lo,full:!!full&&!cl,cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g}}
 function gDone(J){const t={lo:J.lo,wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
@@ -14294,7 +14301,7 @@ function gRun(J,ms,cuts){const t0=performance.now(),end=()=>{J.ms=(J.ms||0)+perf
    say how much work one is (GEST: ms, shares). Never less than 3 ms a frame, never more than before. ?gsoft=0 = the way before */
 const GEST={ms:600,n:110},GSOFT={on:!/[?&]gsoft=0\b/.test(location.search),x:null,y:0,t:0,vx:0,vy:0,dt:.016};
 /* once a frame: scroll speed in world px a second */
-function gScroll(){const G=GSOFT,dt=Math.max(.001,frameDt);G.dt+=(Math.min(.05,dt)-G.dt)*.06;if(G.x!=null&&Math.hypot(camX-G.x,camY-G.y)<300){const k=Math.min(1,dt*8);G.vx+=((camX-G.x)/dt-G.vx)*k;G.vy+=((camY-G.y)/dt-G.vy)*k}else G.vx=G.vy=0;G.x=camX;G.y=camY}
+function gScroll(){const G=GSOFT,dt=Math.max(.001,frameDt);if(UPF){GSTILL=P.vx||P.vy||Math.abs(G.vx)+Math.abs(G.vy)>8?0:GSTILL+dt;GSLOW=dt>.025?0:GSLOW+dt;if(GJOB&&GJOB.full&&!gUp()){GJOB.c.width=GJOB.c.height=0;GJOB=null}}G.dt+=(Math.min(.05,dt)-G.dt)*.06;if(G.x!=null&&Math.hypot(camX-G.x,camY-G.y)<300){const k=Math.min(1,dt*8);G.vx+=((camX-G.x)/dt-G.vx)*k;G.vy+=((camY-G.y)/dt-G.vy)*k}else G.vx=G.vy=0;G.x=camX;G.y=camY}
 /* [ms, shares] for this frame, or null where the old fixed amounts stay (60 Hz) */
 function gPace(J,sx,sy,ex,ey){const G=GSOFT;if(!G.on||!GDRAIN||G.dt>.0125||GCK.has(J.k)/* only being touched up */)return null;const x=J.cx*GCH,y=J.cy*GCH,
   /* seconds until it shows, on each axis */ax=(a,b,v,lo,hi)=>a<hi&&b>lo?0:a>=hi?(v>5?(a-hi)/v:1e9):(v<-5?(lo-b)/-v:1e9),t=Math.max(ax(x,x+GCH,G.vx,sx,ex),ax(y,y+GCH,G.vy,sy,ey));if(t>=1e9)return[3,1];
@@ -15465,6 +15472,8 @@ function liftDraw(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const la=LIFTA*f;if(la<.01)retur
    (3) 여러 마리: 앞쪽 몬스터가 주인공을 덮으면 주인공(무기 포함)을 그 위에 다시 그리고 아주 약한 밝은 테두리. 반투명 없음. ?herotop=0 이면 끔
    (4) 이름표: 주인공 HP바가 맨 위, 주인공과 겹친 몬스터 이름표는 숨김(현재 대상은 표시), 서로 겹치면 위로 한 칸씩 띄움. ?plates=0 이면 예전 */
 const QOFF=n=>new RegExp('[?&]'+n+'=0(&|$)').test(location.search),BOWSEQ=!QOFF('bowseq'),HITRIM=!QOFF('hitrim'),HEROTOP=!QOFF('herotop'),PLATES2=!QOFF('plates'),BOWMAP=[4,5,5,6,6,6,7,7];
+/* world/upfix.js o: the hero's picture alone, on a side canvas whose corner is at the screen's x, y */
+function upFig(g,x,y){const r=HREC,c0=ctx,M=r.M;ctx=g;try{g.setTransform(M.a,M.b,M.c,M.d,M.e-x,M.f-y);g.globalAlpha=r.a;g.imageSmoothingQuality='high';if(!figClear(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)){g.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)}}finally{ctx=c0}}
 const HRC=document.createElement('canvas');let HREC=null,HCROWD=false;
 function heroRim(im,sx,w,h,dx,dy,dw,dh,a,col){if(a<.01)return;if(HRC.width<w||HRC.height<h){HRC.width=Math.max(HRC.width,w);HRC.height=Math.max(HRC.height,h)}
   const g=HRC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,HRC.width,HRC.height);g.drawImage(im,sx,0,w,h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
@@ -15783,7 +15792,7 @@ function draw(){
       if(CLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
-      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&(t.art<A||t.lo)){GJOB=gStart(cx,cy);break}}}
+      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&(t.art<A||t.lo&&(t.cl||gUp()))){GJOB=gStart(cx,cy,0,t.lo&&(t.cl||gUp()));break}}}
       if(!made&&!GJOB&&!WGO){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
         const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy;let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
         /* b494 phone lag fix: a tall portrait phone screen (zoomed out to ~560x1140 world px) spans 3 chunk rows, so the chunks on screen
@@ -15798,7 +15807,7 @@ function draw(){
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
-      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);if(WGO)gStep(MOBILE?8:12,2);else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);if(WGO)gStep(MOBILE?8:12,2);else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(J.full?3:now?(MOBILE?10:12):MOBILE?5:7,now&&!J.full?4:1)}}}}
   {const w=(CLP||UPF)&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
   if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
@@ -15819,9 +15828,10 @@ function draw(){
   const[PX,PY]=isoP();HREC=null;HCROWD=false;if(window.FIGS)FIGS.tick(MOBILE?2:3);
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
   if(window.RAREMK&&RAREMK.on)for(const d of drops)if(d.k=='item'&&layOf(d)==LAYP){dropLabel(d);if(d.rk){const[X,Y]=iso(d.x,d.y);if(X>-40&&X<W+40&&Y>-30&&Y<H+30)RAREMK.draw(ctx,X,Y,d.rk,d.t)}}
-  const UPO=UPFIX.o&&!P.dead;if(UPFIX.o)UPFIX.begin();
+  const UPO=UPFIX.o&&!P.dead;if(UPFIX.o)UPFIX.begin(frameDt);
+  const upEnd=()=>UPFIX.end(ctx,HREC&&!HREC.g?upFig:null,frameDt);
   for(const it of list){
-    if(UPO){const o=it.k==0?UPFIX.box(it.o):null;if(o){const[x,y]=iso(it.i,it.j);UPFIX.cover(ctx,x,y+HH*2,o)}else if(it.b)UPFIX.cover(ctx,it.b[0],it.b[1],[it.b[2],it.b[3]]);else UPFIX.end(ctx)}
+    if(UPO){const o=it.k==0?UPFIX.box(it.o):null;if(o){const[x,y]=iso(it.i,it.j);UPFIX.cover(ctx,x,y+HH*2,o)}else if(it.b)UPFIX.cover(ctx,it.b[0],it.b[1],[it.b[2],it.b[3]]);else upEnd()}
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: the painted drake bones are wider than the old ones, so they fade over their whole width */if(FIREART&&it.o==44&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<60&&PY<Y+6&&PY>Y-80)a=.38;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;if(UPO)a=1;drawObj(it.o,it.i,it.j,X,Y,a)}
@@ -15834,6 +15844,7 @@ function draw(){
     else{const[X,Y]=isoP();ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
+  if(UPO)upEnd();
   if(HEROTOP&&HCROWD&&HREC&&!P.dead){const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;heroRim(r.c,r.sx,r.w,r.h,r.dx,r.dy,r.dw,r.dh,.3,'rgb(255,244,226)');if(!figClear(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)){ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)}ctx.restore()};
     /* PC with 선명한 화면 off draws the hero through graded() (colour grade + crisp outline in an offscreen sprite): the redraw goes through it again, sprite only (no shadow, no bars) */
     if(r.g)graded(PX,PY,134,124,67,104,one,true);else one()}

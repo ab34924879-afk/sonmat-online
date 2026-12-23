@@ -90,7 +90,7 @@
 | sp_thunder | 벼락이 떨어질 때 |
 | sp_heal | 치유 |
 
-## 성취음 (`audio/ach`, 빌드 568) · 모두 CC0 1.0, 상업적 이용 가능, 표기 의무 없음 (2026-12-23 확인)
+## 성취음 (`audio/ach`, 빌드 569) · 모두 CC0 1.0, 상업적 이용 가능, 표기 의무 없음 (2026-12-23 확인)
 
 실제 연주와 타격 녹음을 겹치고 자르고 짧은 잔향을 더함. 다시 만드는 도구: `tools/build_ach3.py`(강화 성공은 가, 나머지는 나).
 파일: enh_ok 강화 성공, enh_fail 강화 실패, enh_break 장비 증발, level_up 레벨업, job1_complete 1차 전직 완료, job2_complete 2차 전직, drop_rare 희귀 장비 드롭

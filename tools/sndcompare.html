@@ -68,7 +68,7 @@ const dec=async(v,f,b)=>{raw[v][f]=await new OfflineAudioContext(1,1,44100).deco
 $('rep').onclick=()=>{rep=!rep;$('rep').setAttribute('aria-pressed',rep)};$('match').onclick=()=>{match=!match;$('match').setAttribute('aria-pressed',match);put()};
 /* one scripted fight, the same for both engines */
 async function fight(k){stop();toff();await use(k);const s=S[k],w=['','','dagger','two'];P.x=P.y=0;const at=(t,n,o)=>later(()=>s.play(n,o),t);
-  for(let t=0;t<1500;t+=330)at(t,'step');for(let i=0;i<11;i++){const t=1500+i*900,ty=['orc','goblin','gwolf','skel','sgolem'][i%5];at(t,'swing',{c:i%4,w:w[(i/3|0)%4]});if(i==4){at(t+148,'miss');continue}at(t+148,'hit',{type:ty,w:'sword',crit:i%3==2,dx:1,dy:0});if(i%3==2)at(t+190,'die',{type:ty,dx:1,dy:0});if(i%3==2)at(t+700,'coin')}
+  for(let t=0;t<1500;t+=330)at(t,'step');for(let i=0;i<11;i++){const t=1500+i*900,ty=['orc','goblin','gwolf','skel','sgolem'][i%5];const h=[70,40,44,56,90][i%5];at(t,'swing',{c:i%4,w:w[(i/3|0)%4]});if(i==4){at(t+148,'miss');continue}at(t+148,'hit',{type:ty,h,w:'sword',wp:w[(i/3|0)%4],crit:i%3==2,dx:1,dy:0});if(i%3==2)at(t+190,'die',{type:ty,h,dx:1,dy:0});if(i%3==2)at(t+700,'coin')}
   for(let i=0;i<13;i++){const d=[3,11,6,12,9][i%5];at(1700+i*760,i%2?'zap':'bow',{mob:{x:d,y:0}});at(1720+i*760,i%2?'bow':'zap',{mob:{x:0,y:d+1}})}for(let i=0;i<5;i++)at(2600+i*1900,'hurt',{fem:false,heavy:i==3});at(10900,'pick');later(()=>say(''),12000);say(k?'시안 재생 중':'지금 소리 재생 중')}
 $('f0').onclick=()=>fight(0);$('f1').onclick=()=>fight(1);$('stop').onclick=()=>{stop();say('')};
 /* travel tracks: one player and one gain, so all five are heard at the same loudness on a phone too */

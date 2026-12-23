@@ -95,3 +95,25 @@
 ChatGPT가 만든 합성음 7개. 함께 온 설명에 외부 음원을 쓰지 않았고 제3자 이용 조건이 없다고 적혀 있음.
 
 2차 7개는 `audio/sfx2/v2/`. 함께 온 설명에 합성음이며 외부 녹음과 샘플을 쓰지 않았다고 적혀 있음. 승인 전.
+
+1차와 2차는 운영자 청취에서 채택되지 않음(보존만).
+
+## 3차 성취음 후보 (`audio/sfx2/v3a`, `v3b`, 승인 전) · 모두 CC0 1.0, 상업적 이용 가능, 표기 의무 없음 (2026-12-23 확인)
+
+| 원본 | 쓴 소리 | 주소 |
+| --- | --- | --- |
+| VCSL (Versilian Community Sample Library) | 하프, 튜블러 벨, 글로켄슈필, 파이프오르간, 모루, 브레이크 드럼, 심벌, 징, 벨트리, 트라이앵글, 큰북 | https://github.com/sgossner/VCSL |
+| VSCO 2 Community Edition (Versilian Studios) | 호른, 트럼펫, 트롬본, 튜바, 바이올린, 비올라, 첼로, 팀파니, 윈드차임 | https://github.com/sgossner/VSCO-2-CE |
+| Blacksmith's Hammer | 강화 성공 나, 강화 실패 나 | https://opengameart.org/content/blacksmiths-hammer |
+| rubberduck, 100 CC0 metal and wood SFX | 강화 실패, 장비 증발 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| rubberduck, 75 CC0 breaking / falling / hit SFX | 장비 증발 | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+| Till Behrend, Glass Break | 장비 증발 가 | https://opengameart.org/content/glass-break |
+
+## 여행 음악 후보 (`audio/bgm2`, MP3 96 kbps, 승인 전) · 모두 CC0
+
+| 파일 | 곡 | 작곡 | 주소 |
+| --- | --- | --- | --- |
+| road.mp3 | The road we use to travel when we were kids | Komiku (Loyalty Freak Music) | https://opengameart.org/content/the-road-we-use-to-travel-when-we-were-kids |
+| river.mp3 | Down the river | Komiku (Loyalty Freak Music) | https://opengameart.org/content/down-the-river |
+| grass.mp3 | GrassLands | DST | https://opengameart.org/content/grasslands-theme |
+| meadow.mp3 | Lost in the Meadows (OGA-BY 3.0과 CC0 중 CC0 선택) | HaelDB | https://opengameart.org/content/lost-in-the-meadows |

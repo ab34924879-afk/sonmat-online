@@ -1118,11 +1118,11 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=460"></script>
+<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=566"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=485"></script>
-<script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=541"></script>
+<script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
 <script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=3"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -9272,7 +9272,7 @@ function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
-function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>1.1||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
+function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>1.1||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
   if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead)hurt(q.m,1,q.k=='bolt'||q.k=='fbolt'?1:0);eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
 function faceTo(m){const dx=m.x-P.x,dy=m.y-P.y;P.fx=dx-dy;P.fy=(dx+dy)/2}
 /* guards are only hit on purpose: auto-targeting, area attacks and chained procs skip them unless they are already fighting you */
@@ -9367,11 +9367,11 @@ function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.8
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
 function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
   const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
-  m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
+  m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
   /* b446 타격감: the struck side gets a short cut, flare and sparks shaped by the weapon or spell, and the body is pushed back a few pixels (fieldfx/hitfeel.js; drawing only) */
-  if(window.HITFEEL){const hk=sp?(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,lq:LQ,iso});if(sh)shake=Math.max(shake||0,sh)}
+  if(window.HITFEEL){const hk=sp?(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,lq:LQ,iso,wp:hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):''});if(sh)shake=Math.max(shake||0,sh)}
   else{for(let i=0;i<(crit?9:5);i++){const a=R()*6.283,v=2+R()*3;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:18+R()*12,vz:40+R()*40,t:0,life:.25,ln:true,col:crit?'#ffe27a':'#fff6e0'})}hitFx.push({x:m.x,y:m.y,t:0,crit})}
   for(let i=0;i<(window.HITFEEL?3:5);i++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:16+R()*10,t:0,life:.35,col:({slime:'#9fe06a',bslime:'#ff9ad0',ashk:'#c8c4bc',ashm:'#b8a8ff',boar:'#d9a066',goblin:'#8ab84a',miner:'#e0b070',orc:'#a0c060',orcw:'#a0c060',lizard:'#b0c060',scorp:'#e06040',kscorp:'#ffd040',mummy:'#e8dcb0',bandit:'#d8b080',orca:'#a0c060',orcl:'#c8e070',dwarf:'#e0a070',zombie:'#8aa070',skull:'#90ffb0',skel:'#f0e8d0',wraith:'#b0c8ff',dknight:'#c090ff',gskel:'#e8dcb8',gsham:'#80f0d0',ggrd:'#a8b0a0',gwraith:'#a8e8ff',gking:'#ffd870',sgolem:'#b0aca0',rgolem:'#80d8ff',cgolem:'#c8a0ff',mgolem:'#ff8040',tgolem:'#ffd080',lslime:'#ff7030',salam:'#ff9040',fspirit:'#ffc060',ogolem:'#8a60b0',flord:'#ff5020'})[m.type]||'#c6f6ff'});
   weaponProc(m,dmg);
@@ -9487,7 +9487,7 @@ const ISLEDROP={gold:0.6,
     if(it){put({k:'item',it,rr:it in row[2]&&!CONS[it]?1:0},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 const RESPF=.5;function kill(m){
-  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
+  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   P.xp+=m.t.xp;const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
@@ -9789,7 +9789,7 @@ const SND=(()=>{
   /* b318 hero grunt '윽 / 으억': our own synthesis, no samples. Male about 145 Hz, female about 290 Hz; four vowel shapes picked at random so repeats never sound identical; at most one every 0.28 s */
   let grT=-9,grK=-1;
   const VOS={m:['vo_m1','vo_m2','vo_m3','vo_m4'],f:['vo_f1','vo_f2','vo_f3']};let voL='';
-  function grunt(fem,heavy){const t=now();if(t-grT<.28)return;grT=t;
+  function grunt(fem,heavy,gap=.28){const t=now();if(t-grT<gap)return;grT=t;
     /* recorded human grunts (CC0, see CREDITS) when loaded, never the same one twice in a row; the synthesis below is only the offline fallback */
     {const L=VOS[fem?'f':'m'].filter(n=>SB[n]&&n!=voL);if(L.length){const n=L[Math.floor(Math.random()*L.length)];voL=n;smp(n,{rate:rnd(.96,1.04)*(heavy?.93:1),v:heavy?1:.82});return}}
    let k;do{k=Math.floor(Math.random()*4)}while(k==grK);grK=k;
@@ -9927,7 +9927,7 @@ const SND=(()=>{
     enhFail:()=>{tone(300,.35,{type:'square',to:140,v:.08,lp:900});noise(.2,{ft:'lowpass',f:500,v:.15})},
     miss:()=>{noise(.16,{ft:'bandpass',f:2600,to:900,q:1.6,v:.16,a:.02});noise(.1,{ft:'highpass',f:5000,v:.05,a:.01,t:now()+.03})},
     clang:(o={})=>{const t=now(),b=o.big?.8:1;tone(95*b,.09,{to:60,v:.32});[1180,2150,3240,4410].forEach((f,i)=>tone(f*b*rnd(.97,1.03),.32-i*.06,{type:i?'sine':'triangle',v:.13-i*.025,wet:.3,t:t+.003*i}));noise(.04,{ft:'highpass',f:3800,v:.3});noise(.12,{ft:'bandpass',f:6000,to:3000,q:3,v:.06,t:t+.02})},
-    hurt:(o={})=>{tone(150,.1,{type:'square',to:80,v:.08,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18});grunt(!!o.fem,!!o.heavy)},
+    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v});grunt(!!o.fem,!!o.heavy,gap)},
     step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
@@ -9952,7 +9952,7 @@ const SND=(()=>{
      has music right away instead of waiting for the tap and then for the file to stream in */
   let titleUrl='',titleP=null;
   function preTitle(){if(titleP||location.protocol=='file:')return titleP;titleP=fetch(AUD+'bgm/title.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{titleUrl=URL.createObjectURL(b)}).catch(()=>{});return titleP}
-  const SB={};let sLoaded=false,hitN=0,hitT=0;
+  const SB={};let sLoaded=false,hitN=0,hitT=0,critT=0,hurtT=0,hurtN=0;
   const HITK={small:'flesh',big:'flesh',beast:'flesh',boar:'flesh',undead:'flesh',stone:'hard',crystal:'hard',metal:'metal',metalbug:'metal',bone:'bone',slime:'slime',insect:'shell',spirit:'spirit'};
   const DIEK={small:['small1','small2'],big:['big1','big2'],beast:['beast1','beast2'],boar:['boar'],undead:['undead1','undead2'],bone:['bone'],stone:['stone'],crystal:['stone'],metal:['metal'],metalbug:['metal'],insect:['insect'],slime:['slime'],cute:['cute1','cute2']};
   function loadAudio(){if(sLoaded||location.protocol=='file:')return;sLoaded=true;
@@ -9999,14 +9999,16 @@ const SND=(()=>{
   /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
   function sHit(o){const vo=VO[o.type],kind=vo?vo[0]:o.slime?'slime':'small',hk=HITK[kind]||'flesh',n=pick('hit_'+hk,3);if(!SB[n])return false;
     const t=now();if(t-hitT>.06){hitT=t;hitN=0}if(++hitN>3)return true;/* arrow rain: at most 3 hit samples in any 60 ms */
-    smp(n,{rate:rnd(.93,1.07)*(o.big?.86:1),v:o.big?1:.9});mcry(kind,vo?vo[1]:0);if(o.crit)smp('hit_crit',{rate:rnd(.97,1.03),v:.85});
+    const F2=window.FEEL2&&FEEL2.s,fv=F2?[1,.6,.4][hitN-1]:1,fr=F2?FEEL2.rate(o.h)*(o.wp=='dagger'?1.25:o.wp=='rapier'?1.1:o.wp=='two'?.88:1):1;/* ?feel=s: pitch by size and weapon, stacked hits quieter, one critical layer at a time */
+    smp(n,{rate:rnd(.93,1.07)*(o.big?.86:1)*fr,v:(o.big?1:.9)*fv*(F2&&o.wp=='dagger'?.8:1)});mcry(kind,vo?vo[1]:0);if(o.crit&&!(F2&&t-critT<.06)){critT=t;smp('hit_crit',{rate:rnd(.97,1.03),v:.85})}
+    if(F2&&hitN==1){if(o.wp=='two')tone(78,.16,{to:40,v:.34,a:.004,t});else if(o.wp=='dagger')noise(.03,{ft:'bandpass',f:4600,q:2,v:.4,a:.001,t});else if(o.wp=='rapier')tone(2900,.13,{type:'triangle',to:2300,v:.09,a:.001,t})}
     if(o.w=='bow')noise(.03,{ft:'bandpass',f:5200,q:5,v:.07,t:t+.01});else if(o.w=='staff')tone(1320*rnd(.95,1.05),.18,{type:'triangle',to:2640,v:.035,wet:.6});
     if(vo&&vo[2])noise(.18,{ft:'highpass',f:4500,v:.08,a:.02});return true}
   /* a death: the cry and the body crashing to the ground are one sample; spirits keep their synthesised fade-out */
   function sDie(o){const vo=VO[o.type],kind=o.type=='mushr'?'cute':vo?vo[0]:o.slime?'slime':o.big?'big':'small',L=DIEK[kind];if(!L)return false;
     const n='die_'+L[Math.floor(Math.random()*L.length)];if(!SB[n])return false;
     const t=now();if(t-dieT>.18){dieT=t;dieN=0}if(++dieN>3)return true;
-    smp(n,{rate:rnd(.95,1.04)*(o.big?.9:1),v:o.big?1:.85});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
+    smp(n,{rate:rnd(.95,1.04)*(o.big?.9:1)*(window.FEEL2&&FEEL2.s?FEEL2.rate(o.h):1),v:o.big?1:.85});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
   {const h0=FX.hit,d0=FX.die;FX.hit=(o={})=>{if(!sHit(o))h0(o)};FX.die=(o={})=>{if(!sDie(o))d0(o)}
    if(S2.a){const old={...FX};for(const k in S2.NEW)FX[k]=o=>{if(!smp(S2.NEW[k]))old[k](o)};FX.pick=()=>FX.equip()}}
   function play(n,o){if(!A||!pref.sfx||A.state!='running')return;let pn=null;
@@ -12885,7 +12887,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
   for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])target=null;mobs.splice(k,1)}
   const PLAY=DLAY;
   for(const m of mobs){if(m.pk)continue;
-    if(m.dead){if(m.tmp){m.die=Math.max(0,m.die-dt);continue}m.die=Math.max(0,m.die-dt);m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
+    if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
     if(m.t.guard){guardAI(m,dt);continue}
     /* monsters far from the player sleep until someone comes near: the wide field holds thousands */
     if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56)continue;
@@ -12900,6 +12902,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
       else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
+      else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{
       m.wt-=dt;if(m.wt<=0){m.wt=2+R()*3;if(R()<.65){const a=R()*6.28,r=R()*2.5;m.tx=m.hx+Math.cos(a)*r;m.ty=m.hy+Math.sin(a)*r}}
@@ -15467,12 +15470,14 @@ function drawMob2D(m){const al=window.MOB_ALIAS2D&&MOB_ALIAS2D[m.type];if(!al)re
 const MARTH={slime:20,bslime:24,mushr:24,goblin:40,miner:40,boar:32,thornw:34,spider:18,vspider:26,gwolf:34,dwolf:44,warden:56,ashh:34,ashk:58,ashm:54,gargo:50,
   orc:54,orca:54,dwarf:42,orcw:64,orcs:52,orcl:86,ogre:92};
 if(window.HITFEEL)HITFEEL.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));
+const mobH=m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1);
 function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
   if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
-  return MOBART.pick(m,time,d,MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))}
+  const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1):null;/* ?feel=t: the attack frame follows the real blow */
+  return MOBART.pick(m,time,d,H)}
 /* b476 캐릭터·몬스터 윤곽 대비: heroes and painted monsters are lifted a step above the ground by drawing the same frame once more
    in 'screen' (it brightens the sprite's own darks and mids, keeps its colours and edges; no outline, glow or halo, the ground is untouched).
    A little by day (8%), more at night (45%, approved in review: day 8% from draft A, night 45% from draft B), following the dusk/dawn fade, where the moonlight multiply was darkening a mage's robe or a wolf's legs exactly as much as the grass.
@@ -15552,7 +15557,7 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   if(FRF&&NK>.05&&!m.dead&&ISL[id(m.x|0,m.y|0)]==1&&FRFT[m.type]){/* b493 F: fire-island small kinds carry a faint ember light: a small hole in the night map around them, no glow drawn */const[sX,sY]=iso(m.x,m.y);FHOLE.push([sX,sY-sw*.3,Math.max(34,sw*2.4),.7*NK])}
   let nv=MNV&&NK>.05&&!m.dead?NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)):0,nT=null;if(nv){nT=mnvType(m,A);nv*=nT[0]}
   if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
-  const mfx=A.an=='atk'?null:mobMotion(m);
+  const mfx=A.an=='atk'||m._ft!=null?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);
@@ -15879,7 +15884,7 @@ function draw(){
   if(NK<.95)for(const c of clouds){const cx=((c.x+time*14)%(N*HW*2+600))-300-OX-camX,cy=c.y-camY+Math.sin(time*.05+c.r)*20;if(cx+c.r<0||cx-c.r>W||cy+c.r<0||cy-c.r>H)continue;ctx.fillStyle=rad(ctx,cx,cy,0,c.r,[`rgba(10,20,40,${.2*(1-NK)})`,'rgba(10,20,40,0)']);ctx.fillRect(cx-c.r,cy-c.r,c.r*2,c.r*2)}
   voyOver();
   FIGLN=lights.length;/* lights after this belong to shots and skills */
-  for(const q of eproj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24,an=Math.atan2((q.vx+q.vy)*HH,(q.vx-q.vy)*HW);
+  for(const q of eproj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24,an=Math.atan2((q.vx+q.vy)*HH,(q.vx-q.vy)*HW);ctx.globalAlpha=q.gone?Math.max(0,1-q.gone/.12):1;
     if(q.k=='sting'){const Y2=Y0-30;lights.push([X,Y2,40,'140,230,60',.35]);ctx.save();ctx.translate(X,Y2);ctx.rotate(an);ctx.fillStyle=rad(ctx,0,0,0,10,['rgba(190,255,120,.45)','rgba(120,220,60,0)']);ctx.fillRect(-12,-10,24,20);
       ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-2.6);ctx.lineTo(-9,0);ctx.lineTo(-7,2.6);ctx.closePath();ctx.fill();ctx.fillStyle='#8ad040';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(2,-1.2);ctx.lineTo(2,1.2);ctx.fill();ctx.restore();
       if(R()<.7)parts.push({x:q.x,y:q.y,vx:0,vy:0,z:28,vz:-10,t:0,life:.35,col:R()<.5?'#9ae04a':'#c8ff80'});continue}
@@ -15887,6 +15892,7 @@ function draw(){
     /* b419 painted monster arrow (fieldfx/arrowfx.js); the old line drawing stays as the fallback */
     if(window.ARROWFX){ARROWFX.fly(ctx,X,Y,an,Y0,{k:'mob',t:q.t,lq:LQ});continue}
     ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.strokeStyle='#1e140c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(8,0);ctx.stroke();ctx.strokeStyle='#5a3a1e';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#8a8f96';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(5,-3.4);ctx.lineTo(5,3.4);ctx.fill();ctx.fillStyle='#2a2a2a';ctx.fillRect(-13,-2.8,5,1.6);ctx.fillRect(-13,1.2,5,1.6);ctx.restore()}
+  ctx.globalAlpha=1;
   for(const q of proj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24;const sx=(q.vx-q.vy)*HW,sy=(q.vx+q.vy)*HH,an=Math.atan2(sy,sx);if(q.k=='fire'){FBFX.fly(q,X,Y,sx,sy);continue}
     if(q.k=='arrow'&&window.ARROWFX){/* b419 painted elf arrow with a soft air streak (skill arrows: wind-wrapped) */if(q.sk)lights.push([X,Y,30,'110,220,255',.35]);ARROWFX.fly(ctx,X,Y,an,Y0,{k:'elf',sk:q.sk,t:q.t,lq:LQ,time});continue}
     if(q.k=='arrow'){if(q.sk){lights.push([X,Y,30,'110,220,255',.35]);ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.globalCompositeOperation='lighter';const tl=22;let g=ctx.createLinearGradient(-tl,0,10,0);g.addColorStop(0,'rgba(60,180,255,0)');g.addColorStop(.7,'rgba(90,210,255,.55)');g.addColorStop(1,'rgba(220,250,255,.95)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-tl,0);ctx.quadraticCurveTo(-tl*.4,-2.4,6,-1.2);ctx.lineTo(6,1.2);ctx.quadraticCurveTo(-tl*.4,2.4,-tl,0);ctx.fill();ctx.strokeStyle='rgba(230,255,255,.9)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-tl*.6,0);ctx.lineTo(8,0);ctx.stroke();for(let j=0;j<2;j++){const ph=time*26+j*3.14;ctx.strokeStyle='rgba(140,235,255,.6)';ctx.lineWidth=1;ctx.beginPath();for(let u=0;u<=6;u++){const xx=-u*3.4,yy=Math.sin(ph+u*.9)*(.8+u*.2);u?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}glow(9,0,6,'110,220,255',.8);ctx.restore()}ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.strokeStyle='#1e140c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(8,0);ctx.stroke();ctx.strokeStyle='#b08050';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#e6edf2';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(6,-3);ctx.lineTo(6,3);ctx.fill();ctx.fillStyle='#f3ead7';ctx.fillRect(-13,-2.5,4,1.5);ctx.fillRect(-13,1,4,1.5);ctx.restore()}

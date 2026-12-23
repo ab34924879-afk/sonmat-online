@@ -22,7 +22,8 @@ assert len(ice) == 13, len(ice)
 s2 = (R/'fieldfx/snd2.js').read_text(encoding='utf8')
 assert 'window.SND2=S;' in s2
 s2 = s2.replace('window.SND2=S;', 'return S;').replace('(function(){', 'window.mkSND2=(function(){', 1).replace('})();', '});')
-(out/'engine.js').write_text(s2 + '\nwindow.mkSND=function(tag,SND2,P){"use strict";const started=true,zoneOf=()=>"";' + ab + 'const ICEM=' + repr([list(x) for x in ice]) + ';\n' + snd + '\nreturn SND};\n', encoding='utf8')
+feel = (R/'fieldfx/feel2.js').read_text(encoding='utf8')  # 승인된 타격감(빌드 566)의 소리 높낮이도 게임과 같게
+(out/'engine.js').write_text(feel + '\n' + s2 + '\nwindow.mkSND=function(tag,SND2,P){"use strict";const started=true,zoneOf=()=>"";' + ab + 'const ICEM=' + repr([list(x) for x in ice]) + ';\n' + snd + '\nreturn SND};\n', encoding='utf8')
 shutil.copytree(R/'audio/sfx', out/'audio/sfx', dirs_exist_ok=True); (out/'audio/bgm').mkdir(parents=True, exist_ok=True)
 for n in ('town', 'plains'): shutil.copy(R/f'audio/bgm/{n}.mp3', out/'audio/bgm')
 for d in ('sfx2/v3a', 'sfx2/v3b', 'bgm2'): shutil.copytree(R/'audio'/d, out/'audio'/d, dirs_exist_ok=True)

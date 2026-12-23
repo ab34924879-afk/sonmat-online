@@ -4,6 +4,7 @@ const mage=o=>slot({nm:'을',cls:'mage',hpA:[...Array(9).fill(12),...Array(18).f
 const near={a:{x:316,y:324,t:1},b:{x:316.6,y:324.3,t:1}},T0=1e12;
 const start=(A=slot(),B=mage())=>{const fs={a:D.fighter('A',A,''),b:D.fighter('B',B,'')},d=D.create('id',fs.a,fs.b,T0);return{fs,d}};
 const mid=()=>.5;
+{const m=/const RING=\{([^}]*)\}/.exec(require('fs').readFileSync(__dirname+'/../world/duel.js','utf8')),c=Object.fromEntries(m[1].split(',').map(v=>v.split(':')).map(([k,v])=>[k,+v]));ok('결투장 범위: 게임과 심판이 같음',JSON.stringify(c)===JSON.stringify(D.RING),[c,D.RING])}
 {const{d}=start();ok('능력치: 게임과 같은 HP',d.a.hp===344&&d.a.mm===46,d.a)}
 {const{d,fs}=start();ok('카운트다운 중 공격 거절',D.act(d,'a',fs,{a:'hit',k:'atk'},near,T0+1000,mid)==='wait');
  const t=d.t0+10;ok('기본 공격 됨',D.act(d,'a',fs,{a:'hit',k:'atk'},near,t,mid)===null&&d.b.hp<d.b.mx,d.b);
@@ -18,7 +19,7 @@ const mid=()=>.5;
 {const{d,fs}=start();let c=0;for(let i=0;i<40;i++)if(D.act(d,'b',fs,{a:'hit',k:'brain'},near,d.t0+i*50,()=>.99)===null)c++;ok('벼락비 한 번에 최대 8번',c===8,c);ok('벼락비 MP 한 번만',d.b.mp>d.b.mm-46,d.b)}
 {const{d,fs}=start();d.b.mp=2;d.b.mt=d.t0;ok('MP 모자라면 거절',D.act(d,'b',fs,{a:'hit',k:'thunder'},near,d.t0,mid)==='mp')}
 {const{d,fs}=start();d.b.hp=1;D.act(d,'a',fs,{a:'hit',k:'atk'},near,d.t0,mid);ok('HP 바닥나면 승패',d.st==='done'&&d.res.w==='a'&&d.res.why==='hp',d.res);ok('끝난 뒤 공격 거절',D.act(d,'b',fs,{a:'hit',k:'atk'},near,d.t0+9,mid)==='over')}
-{const{d}=start();const out={a:{x:322.5,y:330.3,t:2},b:near.b};D.check(d,out,d.t0-100);ok('시작 전에는 밖이어도 패배 아님',d.st==='fight');D.check(d,out,d.t0+100);ok('밖으로 나가면 패배',d.res&&d.res.w==='b'&&d.res.why==='out',d.res)}
+{const{d}=start();const out={a:{x:325.1,y:332.9,t:2},b:near.b};D.check(d,out,d.t0-100);ok('시작 전에는 밖이어도 패배 아님',d.st==='fight');D.check(d,out,d.t0+100);ok('밖으로 나가면 패배',d.res&&d.res.w==='b'&&d.res.why==='out',d.res)}
 {const{d}=start();const t=d.t0+1000,e0=d.end;let k=1;const p=()=>({x:316,y:324,t:++k});D.check(d,{a:null,b:p()},t);D.check(d,{a:null,b:p()},t+9000);ok('끊긴 지 9초는 기다림',d.st==='fight');const c=JSON.parse(JSON.stringify(d));
  D.check(c,{a:p(),b:p()},t+9500);ok('돌아오면 이어서 하고 시간 늘어남',c.st==='fight'&&c.end===e0+9500,c.end-e0);
  D.check(d,{a:null,b:p()},t+10001);ok('10초 끊기면 승패 없이 무효',d.st==='done'&&d.res.w===''&&d.res.why==='cut'&&d.res.cut==='a',d.res)}

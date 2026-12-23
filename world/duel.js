@@ -68,7 +68,7 @@ const cast=(a,k)=>{if(on)send({a,k})};
 function show(v){if(now()-v.t>4000||!D[v.by])return;const b=D[v.by],o=D[v.by=='a'?'b':'a'],A=pos(b.u),T=pos(o.u);
   if(v.y=='heal'){if(A)E.float(A.x,A.y,'+'+v.d,'#9ff0a0');return}if(v.y!='hit'||!T)return;
   if(v.m){E.float(T.x,T.y,'빗나감','#dfe6ee');E.snd('miss');return}
-  E.fx(T,A||T,v,b.c);E.float(T.x,T.y,'-'+v.d,v.c?'#ffd23f':o.u===me()?'#ff8a7a':'#ffffff')}
+  E.fx(T,A||T,v,b.c);if(o.u===me())E.snd('hurt',{fem:E.P.gender=='f',heavy:v.d>=E.maxHp()*.12,cls:E.P.cls});/* 내가 맞으면 사냥할 때와 같은 피격 목소리 */E.float(T.x,T.y,'-'+v.d,v.c?'#ffd23f':o.u===me()?'#ff8a7a':'#ffffff')}
 
 /* ---------- 매 프레임 ---------- */
 let subT=0;

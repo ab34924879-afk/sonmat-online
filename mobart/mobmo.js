@@ -29,7 +29,7 @@ const STRIKE={slime:3,gwolf:3,skel:3,spider:3};
 /* painted smaller in the attack and falling sheets than when standing: brought to the same body size, so it does not shrink as it strikes [attack, fall] */
 const BIG={slime:[1.13,1.06],mushr:[1.07,1],spider:[1.22,1.15],ogre:[1.07,1],orc:[1.05,1]};
 /* two numbers of its own per monster, from the place it was born (not Math.random, so the game's dice are never touched) */
-const fr=v=>v-Math.floor(v),seed=m=>m._mo||(m._mo={a:fr(Math.sin(m.hx*12.9898+m.hy*78.233)*43758.5453),b:fr(Math.sin(m.hx*39.346+m.hy*11.135)*24634.6345),d:null,td:0,x:0,tx:0,f:0,tw:0,aw:0,wo:0,k:0,an:'',t0:0});
+const fr=v=>v-Math.floor(v),seed=m=>m._mo||(m._mo={a:fr(Math.sin(m.hx*12.9898+m.hy*78.233)*43758.5453),b:fr(Math.sin(m.hx*39.346+m.hy*11.135)*24634.6345),d:null,td:0,x:0,tx:0,f:0,tw:0,aw:0,wo:0,px:0,py:0,k:0,an:'',t0:0});
 /* the facing to show now, stepping round one eighth at a time */
 function turn(m,s,d,time,atk){d=((d%8)+8)%8;if(s.d==null||m.dead||time<s.td||time-s.sn>.5){s.d=d;s.td=s.sn=time;return d}s.sn=time;if(d===s.d){s.td=time;return d}
   let e=(d-s.d+12)%8-4;
@@ -56,11 +56,13 @@ B.pick=function(m,time,d,H){if(F.d&&DIE[m.type])return fall(m,pick0(m,time,d,H))
   else{
     if(an==='walk'){if(!F.w){s.an='';return A}
       const aw=m._awk||0;
-      if(aw!==s.aw||was!=='walk'){if(was!=='walk'){/* set off from the frame where the feet are together, the other foot first each time */s.wo=(s.left=!s.left)?.25:.75;s.w0=s.aw=aw;s.f=s.wo*n}
-        if(aw!==s.aw){s.aw=aw;s.tw=time}s.f=((aw-s.w0)/7/M.cyc+s.wo)*n}
-      if(time-s.tw>.05&&F.i&&aw===s.aw&&was==='walk'){/* it has stopped: put the raised foot down where the feet pass each other, then stand */
+      if(m._fh&&was!=='walk'&&!fresh&&aw-s.aw<.5)an='guard';/* in the fight it shifts its place by a hair now and then: no step for less than .07 tile */
+      else if(aw!==s.aw||was!=='walk'){if(was!=='walk'){/* set off from the frame where the feet are together, the other foot first each time */s.wo=(s.left=!s.left)?.25:.75;s.aw=aw;s.f=s.wo*n}
+        if(aw!==s.aw){/* stepping back while it faces the hero (m._fh, world/crowd.js): the same steps, backwards */const back=m._fh&&!M.loop&&(m.x-s.px)*Math.cos(m._afa)+(m.y-s.py)*Math.sin(m._afa)<0;let q=(aw-s.aw)/7/M.cyc;if(m._fh)q=Math.min(q,4*dt)/* a quick dash in: no more than four strides a second, or the legs only flicker */;s.f=(s.f+(back?-q:q)*n)%n;if(s.f<0)s.f+=n;s.aw=aw;s.tw=time}}
+      if(an==='walk'&&time-s.tw>.05&&F.i&&aw===s.aw&&was==='walk'){/* it has stopped: put the raised foot down where the feet pass each other, then stand */
         const f=s.f%n,to=M.loop?(f<n*.6?n*.6:f):f<=n/4?n/4:f<=n*.75?n*.75:n*1.25,g=f+(time-s.tw-.05)/.24*n;if(g>=to||M.fam==='spirit')an='idle';else k=Math.floor(g)%n}
       if(an==='walk'&&!k)k=Math.floor(s.f)%n}
+    else s.aw=m._awk||0;
     if(an!=='walk'){if(!F.i){s.an='';return A}an=m.st==='chase'&&!m.dead?'guard':'idle';
       const P=M.per*(.88+.24*s.b)*(an==='guard'?.62:1);
       if(was!==an||fresh)s.t0=fresh||!was?time-P*(2*s.a+Math.floor(s.b*97)*2):an==='guard'&&was==='atk'?time-P*.5:time;/* first seen: somewhere in its own round. After a blow: from the lowest pose up */
@@ -70,6 +72,7 @@ B.pick=function(m,time,d,H){if(F.d&&DIE[m.type])return fall(m,pick0(m,time,d,H))
         if(an==='idle'&&c%2===1&&h<.5){/* one of its two own gestures: in, held a while, out */const w=Math.min(.3,.55/P),g=Math.min(x,.94-x)/w;k=g<=.08?0:(h<.25?6:11)+Math.min(4,Math.floor(g*5))}
         else k=Math.min(5,Math.floor((1-Math.cos(x*2*Math.PI))*3))}}
     s.an=an;s.k=k}
+  s.px=m.x;s.py=m.y;
   const c=M[an],ox=BM[m.type][A.an],lx=A.fx-ox[3],ly=A.fy-ox[4];
   A.im=T.img[an];A.sx=k*c[1];A.sy=row*c[2];A.w=c[1];A.h=c[2];A.fx=c[3]+lx;A.fy=c[4]+ly;A.an=an;return A};
 })();

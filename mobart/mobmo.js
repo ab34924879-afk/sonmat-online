@@ -7,7 +7,7 @@
      t  방향 전환: 반대로 돌 때 옆모습을 거쳐 돌고, 두 방향의 경계에서 왔다 갔다 하지 않음
      h  맞는 자세 시험: 돌 골렘, 오우거, 스켈레톤(방패), 청동 태엽 전갈(기계)
      d  쓰러지는 그림 오류 고침: 청동 태엽 전갈이 남서쪽으로 쓰러질 때 두 마리로 보이던 것 (tools/fix_mob_die.py)
-   메모리: 한 종류의 그림은 파일 하나(<종류>.pack)에 동작·방향별로 따로 들어 있고, 화면에 나온 동작·방향만 풀어 둡니다. 같은 종류는 몇 마리든 함께 씁니다.
+   메모리: 한 종류의 그림은 파일 하나(<종류>.pack)에 동작·방향별로 따로 들어 있고, 화면에 나온 동작·방향과 곧 화면에 들어올 몬스터의 서 있는 그림만 풀어 둡니다. 같은 종류는 몇 마리든 함께 씁니다.
    푼 그림의 합이 한도(CAP)를 넘으면 오래 안 쓴 것부터, 한도 안이어도 12초 동안 안 쓴 것은 비웁니다. m이 켜진 종류는 원래 시트를 아예 불러오지 않습니다. */
 (function(){'use strict';
 const KEYS='mthd',q=(/[?&]mo=([a-z0-9]+)/.exec(location.search)||[])[1]||'',META=window.MOBMO_META,B=window.MOBART,BM=window.MOBART_META;
@@ -40,6 +40,9 @@ function tidy(){for(const S of OPEN)if(now-S.used>F.KEEP&&tick-S.tk>240)shut(S);
 /* real time, not game time: the game clock may jump */
 let last=0;const beat=time=>{if(time===clk)return;clk=time;tick++;now=performance.now()/1000;if(now-last>2){last=now;tidy()}};
 setInterval(()=>{now=performance.now()/1000;tick+=60;tidy()},5000);/* also when no such monster is on screen any more */
+/* monsters just outside the screen: their standing picture is opened before they come into view, so nothing else is ever shown for a moment */
+F.NEAR=20;F.near=(mobs,hero,here,facing)=>{setInterval(()=>{if(!F.m||document.hidden)return;const h=hero();now=performance.now()/1000;
+  for(const m of mobs())if(!m.dead&&F.has(m.type)&&Math.abs(m.x-h.x)<F.NEAR&&Math.abs(m.y-h.y)<F.NEAR&&here(m)&&on(m.type)&&!(m._mo&&now-m._mo.see<1))strip(m.type,'idle',ROW[facing(m)])},400)};
 F.info=()=>({open:OPEN.size,mb:+(bytes/1e6).toFixed(1),peak:+(peak/1e6).toFixed(1),files:+(Object.values(PACK).reduce((a,p)=>a+(p.file?p.file.size:0),0)/1e6).toFixed(1),types:Object.keys(PACK).length});
 const on=t=>F.m&&F.has(t)&&pack(t).file!==false;
 /* the area warm-up: the standing and walking strips of the types that live here */
@@ -99,7 +102,7 @@ B.pick=function(m,time,d,H){const t=m.type,M=META[t];d=((d%8)+8)%8;if(!M||!(F.m|
     if(k>=0){an='atk';s.an='atk'}
     else if(h>=0){an='hit';k=h;s.aw=m._awk||0;s.sw=time;if(s.an==='atk')s.an='guard'}
     else{if(!(m.fl>0&&!(F.h&&M.hit)&&s.an&&s.an!=='atk'&&time-s.sw<=.5))pose(m,s,M,time);else s.sw=time;/* struck, without a pose of its own: holds the one it was in */an=s.an;k=s.k}}
-  s.tx=time;s.px=m.x;s.py=m.y;
+  s.tx=time;s.px=m.x;s.py=m.y;s.see=now;
   const S=strip(t,an,r);
   if(!S){/* being opened (a few ms): the last picture stays; at first sight any that is there */
     const L=s.A;if(L&&L.S.st===2){L.S.used=now;L.S.tk=tick;return Object.assign({},L.a,{sc:H/BM[t].h})}

@@ -1,0 +1,69 @@
+/* 손맛 온라인 · 기존 그림에 입체감 (RELIEF). A trial, off for everyone: read only with ?relief= in the address. No new art, art/ is never changed.
+   Pilot subjects only: the male knight, the plain orc, and the rocks of the orc field. Letters can be mixed (?relief=sm):
+   s) shadow : the figure's directional shadow is dense at the feet and thins out toward the head, and each foot gets its own contact shadow
+      taken from the drawn foot itself (the approved round spot sits between the feet, so the shoes looked lifted). Rocks throw a shadow in their
+      own shape and get a contact line, painted into the ground once: no cost per frame.
+   m) shade  : light from the upper left and a darker lower body, plus a little more depth per material (metal, skin, cloth and leather, stone).
+      Brightness only, so hue stays. Worked out once per row of the sheet inside FIGS (world/figclear.js), so a frame is still one plain copy.
+   n) normal : a normal map estimated from the picture (roundness from the outline, folds from the painted light and dark), lit once from the same
+      side as the painting. Same place and same cost as m.
+   Hooks: FIGS.cast and FIGS build, the ground painter (rock shadow) and drawObj (rock picture). */
+(function(){'use strict';
+const v=(/[?&]relief=([a-z]*)/.exec(location.search)||[])[1]||'';if(!v)return;
+const R=window.RELIEF={s:v.includes('s'),m:v.includes('m'),n:v.includes('n')};
+R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: the share left at the top; len: a little longer than the plain one */
+  foot:{day:.8,night:.6,part:.12,dx:1.7,dy:1.5},/* the lowest part of the figure, moved this far to the lower right */
+  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,lim:24},
+  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,lo:.68,hi:1.24},
+  stone:{rgb:'20,14,10',cast:.62,lie:[.72,.24],contact:.8}};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* which pilot subject a picture belongs to: 'hero', 'orc' or '' */
+const KIND=new WeakMap(),GEO=new WeakMap();/* GEO: where the feet are and how tall the figure stands, as shares of the cell, so every motion of a figure is shaded alike */
+R.kind=im=>{let k=KIND.get(im);if(k!==undefined)return k;k='';
+  if(im.src){const m=/\/mobs\/(?:soft\/)?orc_([a-z]+)\./.exec(im.src),M=window.MOBART_META&&MOBART_META.orc;if(m&&M&&M[m[1]]){k='orc';const c=M[m[1]];GEO.set(im,[c[4]/c[2],M.h/c[2]])}}
+  else if(window.KSPR)for(const n in KSPR.sets){const S=KSPR.sets[n];if(S&&n.startsWith('knight_m'))for(const a in S)if(S[a]&&S[a].strips&&S[a].strips.some(q=>q.c===im)){k='hero';const C=S[a].C;GEO.set(im,[(C-20)/C,194/C])}}
+  KIND.set(im,k);return k};
+/* silhouettes, 72 px tall at most: upper half with the fade toward the head, lower half the feet only */
+const SIL=new Map();let ids=0;const IDS=new WeakMap();
+function sil(im,sx,sy,w,h,rgb,foot){let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);const k=i+'|'+sy+'|'+rgb;let S=SIL.get(k);
+  if(!S){const q=Math.min(1,72/h),n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={W,H,c:mk(W*n,H*2),ok:[]};
+    if(SIL.size>90){const o=SIL.keys().next().value,O=SIL.get(o);O.c.width=0;SIL.delete(o)}}
+  else SIL.delete(k);SIL.set(k,S);
+  const c=S.i=Math.round(sx/w);if(!S.ok[c]){S.ok[c]=1;const L=R.LOOK,fy=foot*S.H;
+    for(const feet of[0,1]){const g=S.c.getContext('2d');g.save();g.translate(0,feet*S.H);g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);
+      g.globalCompositeOperation='source-in';const G=g.createLinearGradient(0,feet?fy-S.H*L.foot.part:0,0,fy);G.addColorStop(0,`rgba(${rgb},${feet?0:L.cast.head})`);if(feet)G.addColorStop(.5,`rgba(${rgb},.8)`);G.addColorStop(1,`rgba(${rgb},1)`);
+      g.fillStyle=G;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}}
+  return S}
+/* drawn instead of the plain cast: lx,ly the direction FIGS worked out (fires turn it), a: 0..1, z: the region's own strength */
+R.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,lx,ly,rgb,z)=>{const L=R.LOOK,S=sil(im,sx,sy,w,h,rgb,-dy/dh),x0=S.i*S.W;ctx.save();ctx.imageSmoothingQuality='low';const pa=ctx.globalAlpha;
+  ctx.save();ctx.globalAlpha=pa*Math.min(1,a*z*(L.cast.day+(L.cast.night-L.cast.day)*nk));ctx.transform(flip?-1:1,0,-lx*L.cast.len,-ly*L.cast.len,0,0);ctx.drawImage(S.c,x0,0,S.W,S.H,dx,dy,dw,dh);ctx.restore();
+  ctx.globalAlpha=pa*a*(L.foot.day+(L.foot.night-L.foot.day)*nk);ctx.translate(L.foot.dx,L.foot.dy);if(flip)ctx.scale(-1,1);ctx.drawImage(S.c,x0,S.H,S.W,S.H,dx,dy,dw,dh);ctx.restore();R.fed=1/* the round spot that follows leaves out its small core between the feet (softShadow): as many draws as before */};
+/* a rock's shadow, painted into the ground */
+R.stone=(g,s,X,Y)=>{const L=R.LOOK.stone,W=s.c.width,H=s.c.height;const S=s.rsh||(s.rsh=(()=>{const c=mk(W,H),q=c.getContext('2d');q.drawImage(s.c,0,0);q.globalCompositeOperation='source-in';const G=q.createLinearGradient(0,0,0,H);G.addColorStop(0,`rgba(${L.rgb},.45)`);G.addColorStop(1,`rgba(${L.rgb},1)`);q.fillStyle=G;q.fillRect(0,0,W,H);return c})());
+  g.save();g.translate(X,Y);g.globalAlpha=L.contact;g.fillStyle=(()=>{const f=g.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,`rgba(${L.rgb},1)`);f.addColorStop(.6,`rgba(${L.rgb},.75)`);f.addColorStop(1,`rgba(${L.rgb},0)`);return f})();
+  g.save();g.translate(s.w/2-s.ax+2,-1.5);g.scale(s.w*.56,s.w*.17);g.beginPath();g.arc(0,0,1,0,6.283);g.fill();g.restore();
+  g.globalAlpha=L.cast;g.transform(1,0,-L.lie[0],-L.lie[1],0,-1);g.drawImage(S,-s.ax,-s.ay,s.w,s.h);g.restore()};
+/* box blur of one plane, twice (close to a Gaussian) */
+function* blur(p,w,h,r){const t=new Float32Array(w*h),n=2*r+1;for(let k=0;k<2;k++){
+    for(let y=0;y<h;y++){let s=0,o=y*w;for(let x=-r;x<=r;x++)s+=x<0?0:p[o+x];for(let x=0;x<w;x++){t[o+x]=s/n;s+=(x+r+1<w?p[o+x+r+1]:0)-(x-r>=0?p[o+x-r]:0)}}yield;
+    const c=new Float32Array(w);for(let y=0;y<=r&&y<h;y++)for(let x=0;x<w;x++)c[x]+=t[y*w+x];
+    for(let y=0;y<h;y++){const o=y*w;for(let x=0;x<w;x++)p[o+x]=c[x]/n;const a=y+r+1<h?(y+r+1)*w:-1,b=y-r>=0?(y-r)*w:-1;for(let x=0;x<w;x++)c[x]+=(a<0?0:t[a+x])-(b<0?0:t[b+x])}yield}return p}
+/* d: pixels of a strip W x H, im: the sheet it came from, kind: 'hero' | 'orc' | 'stone'. Changes brightness only */
+R.shade=function*(d,W,H,kind,im){const N=W*H,A=new Float32Array(N),l=new Float32Array(N);let y0=H,y1=0;
+  for(let i=0,k=0;i<N;i++,k+=4){A[i]=d[k+3]/255;l[i]=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*A[i];if(A[i]>.5){const y=i/W|0;if(y<y0)y0=y;if(y>y1)y1=y}}yield;
+  const ge=GEO.get(im);if(ge){y1=ge[0]*H;y0=y1-ge[1]*H}const fh=Math.max(8,y1-y0),r=Math.max(2,Math.round(fh*.045)),B=yield* blur(A.slice(),W,H,r),M=yield* blur(l.slice(),W,H,r);/* M/B: the local mean brightness of the figure itself, background left out */
+  let F=null;if(R.n)F=yield* blur(l.slice(),W,H,1);
+  const S=R.LOOK.shade,Q=R.LOOK.normal,lx=-.58,ly=-.5,lz=.64,fold=R.m?Q.mixFold:Q.fold;let sum=0,num=0;const nf=R.n?new Float32Array(N):null;/* mixFold: with m on, the folds are already deepened there */
+  if(R.n){for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*W+1;x<W-1;x++,i++){if(A[i]<.03)continue;/* height = roundness + painted light and dark */const nx=-(B[i+1]-B[i-1])*r*Q.round-(F[i+1]-F[i-1])/255*fold,ny=-(B[i+W]-B[i-W])*r*Q.round-(F[i+W]-F[i-W])/255*fold;nf[i]=(nx*lx+ny*ly+lz)/Math.sqrt(nx*nx+ny*ny+1)/lz;sum+=nf[i]*A[i];num+=A[i]}}sum=sum/Math.max(1,num)||1}/* the mean stays 1: the figure as a whole gets neither darker nor lighter */
+  for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*W+1,k=i*4;x<W-1;x++,i++,k+=4){if(d[k+3]<8)continue;const a=d[k],b=d[k+1],c=d[k+2],mx=Math.max(a,b,c),mn=Math.min(a,b,c),sat=mx?(mx-mn)/mx:0,L=l[i]/A[i];
+      const mat=kind=='stone'?'stone':sat<.24&&L>70?'metal':kind=='orc'&&b>=a*.97&&b>c*1.15?'skin':'cloth';let f=1;
+      if(R.m){const t=Math.max(0,Math.min(1.1,(y-y0)/fh));f*=1+S.top-(S.top+S.low)*t*t;/* light falls off toward the ground */
+        const gx=(B[i+1]-B[i-1])*r,gy=(B[i+W]-B[i-W])*r;let e=(gx*.7+gy*.7)*S.side*2;f*=1+(e>.12?.12:e<-.12?-.12:e);/* the side turned from the light */
+        let q=(L-M[i]/Math.max(.05,B[i]))*S[mat];q=q>S.lim?S.lim:q<-S.lim?-S.lim:q;f*=Math.max(.6,(L+q)/Math.max(12,L))}
+      if(R.n){const s=1+(nf[i]/sum-1)*Q[mat]*.7;f*=s<Q.lo?Q.lo:s>Q.hi?Q.hi:s}
+      if(f>1){const u=mx*f;if(u>190)f=Math.max(1,(190+50*(1-Math.exp((190-u)/50)))/mx)}/* bright parts level off at 240, so armour never turns to a white gloss; a pixel painted brighter stays as it is */
+      d[k]=a*f;d[k+1]=b*f;d[k+2]=c*f}}};
+/* a rock's picture with its shading, made once */
+R.rock=s=>{if(!R.m&&!R.n||!s.painted)return s;const o=s.rel;if(o&&o.src===s.c)return o;const w=s.c.width,h=s.c.height,c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(s.c,0,0);const I=g.getImageData(0,0,w,h);for(const _ of R.shade(I.data,w,h,'stone'));g.putImageData(I,0,0);
+  const p=mk(w,h);p.getContext('2d').drawImage(c,0,0);return s.rel=Object.assign({},s,{c:p,src:s.c})};
+})();

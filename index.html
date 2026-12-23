@@ -881,7 +881,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/upfix.js?v=566"></script><script src="world/clarity.js?v=564"></script><script src="world/figclear.js?v=561"></script><script src="world/newtown.js?v=564"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/upfix.js?v=567"></script><script src="world/clarity.js?v=564"></script><script src="world/figclear.js?v=561"></script><script src="world/newtown.js?v=564"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=564"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=4"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
@@ -14239,7 +14239,7 @@ function gLook(cx,cy){if(DLAY||!window.CLARITY||!CLARITY.on)return null;const k=
 let GSF=0;const UPF=UPFIX.f&&!MOBILE&&!!(window.CLARITY&&CLARITY.ground);/* world/upfix.js f: every chunk of a desktop, not only those with a look */
 function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(2,k));
   if(gFit.k!==w){gFit.k=w;gFit.c=0}if(!gJump&&++gFit.c<20)return;/* wait until the size holds still */
-  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&(GJOB.D.cl||UPF)){GJOB.c.width=GJOB.c.height=0;GJOB=null}for(const[k0,t]of GCK)if(t.cl||UPF){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
+  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&(GJOB.D.cl||UPF)){GJOB.c.width=GJOB.c.height=0;GJOB=null}for(const[k0,t]of GCK)if(t.cl||UPF){gDrop(t);GCK.delete(k0);gJump=1}}
 /* going full screen or turning the phone changes what the screen shows: look again for a few seconds (not on every resize: the keyboard is one too) */
 for(const e of['fullscreenchange','webkitfullscreenchange','orientationchange'])(e[0]=='o'?window:document).addEventListener(e,()=>{gFit.n=0;gFit.t=0});
 function groundInit(){if(GINIT)return;GINIT=1;
@@ -14271,8 +14271,8 @@ const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way befo
 let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
 /* world/upfix.js f: the floor kept is counted in bytes, never fewer than the 3 x 3 chunks a walk needs; a chunk is sharpened only while the hero stands still on a
    computer that keeps up, so a walk costs what it did */
-const gBytes=()=>{let b=0;for(const t of GCK.values())b+=t.c.width*t.c.height*4;return b},gCap=()=>{const b=gBytes(),n=GCK.size;return n>9&&b>UPFIX.cap?n-1:n>=9&&b+(GCH*UPFIX.fs)**2*4>UPFIX.cap?n:n+1};
-let GSLOW=0,GSTILL=0;const gUp=()=>GSTILL>.4&&GSLOW>1;
+const gBytes=()=>{let b=0;for(const t of GCK.values())b+=t.c.width*t.c.height*4+(t.o?t.o.c.width*t.o.c.height*4:0);if(GHOLD)b+=GHOLD.c.width*GHOLD.c.height*4;return b},gCap=()=>{const b=gBytes(),n=GCK.size;return n>9&&b>UPFIX.cap?n-1:n>=9&&b+(GCH*UPFIX.fs)**2*4>UPFIX.cap?n:n+1};
+let GSLOW=0,GSTILL=0,GHOLD=null;/* walking off lays a half-sharpened chunk aside, and the next stop goes on with it */const gShelve=()=>{if(GHOLD){GHOLD.c.width=GHOLD.c.height=0;GHOLD=null}};const gUp=()=>GSTILL>.4&&GSLOW>1;
 const GLIM=()=>UPF?gCap():MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 /* lo: a chunk that has to be there this very frame is painted at the old scale first (no longer wait than before) and again at the screen's scale in the background */
@@ -14280,9 +14280,11 @@ function gStart(cx,cy,now,full){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return nul
   const c=document.createElement('canvas'),cl=gLook(cx,cy),S1=cl?GSF||GS:UPF?Math.min(GSF||GS,UPFIX.fs):GS,lo=!full&&S1>GS*1.05&&(cl?!!now&&(cl.k=='dawn'||cl.k=='wind'):true),s=lo?GS:S1;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,up:UPF?UPFIX.lk:null,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),lo,full:!!full&&!cl,cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g}}
-function gDone(J){const t={lo:J.lo,wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
+/* f: a chunk painted again sharper fades in over the old one, so there is no moment at which the floor changes */
+const GFADE=.6,gDrop=t=>{t.c.width=t.c.height=0;if(t.o){t.o.c.width=t.o.c.height=0;t.o=null}};
+function gDone(J){const t={lo:J.lo,wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);if((J.full||UPF&&o.lo)&&!t.lo&&!o.o){t.o=o;t.f=0}else gDrop(o)}}GCK.set(J.k,t);
   /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
-  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
+  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);gDrop(t0)}return t}
 /* a chunk needed on screen now is finished at once (picking up the one already under way if it is that chunk) */
 function gMake(cx,cy){let J=GJOB&&GJOB.k==gKey(cx,cy)?GJOB:gStart(cx,cy,1);if(J==GJOB)GJOB=null;if(!J)return null;while(!gPaint(J).done);return gDone(J)}
 /* b528 B-059: a canvas only notes down what is painted on it and does the real drawing when it is first shown, so a chunk painted over 70 frames still landed
@@ -14320,7 +14322,7 @@ function gRun(J,ms,cuts){const t0=performance.now(),end=()=>{J.ms=(J.ms||0)+perf
    say how much work one is (GEST: ms, shares). Never less than 3 ms a frame, never more than before. ?gsoft=0 = the way before */
 const GEST={ms:600,n:110},GSOFT={on:!/[?&]gsoft=0\b/.test(location.search),x:null,y:0,t:0,vx:0,vy:0,dt:.016};
 /* once a frame: scroll speed in world px a second */
-function gScroll(){const G=GSOFT,dt=Math.max(.001,frameDt);if(UPF){GSTILL=P.vx||P.vy||Math.abs(G.vx)+Math.abs(G.vy)>8?0:GSTILL+dt;GSLOW=dt>.025?0:GSLOW+dt;if(GJOB&&GJOB.full&&!gUp()){GJOB.c.width=GJOB.c.height=0;GJOB=null}}G.dt+=(Math.min(.05,dt)-G.dt)*.06;if(G.x!=null&&Math.hypot(camX-G.x,camY-G.y)<300){const k=Math.min(1,dt*8);G.vx+=((camX-G.x)/dt-G.vx)*k;G.vy+=((camY-G.y)/dt-G.vy)*k}else G.vx=G.vy=0;G.x=camX;G.y=camY}
+function gScroll(){const G=GSOFT,dt=Math.max(.001,frameDt);if(UPF){GSTILL=P.vx||P.vy||Math.abs(G.vx)+Math.abs(G.vy)>8?0:GSTILL+dt;GSLOW=dt>.025?0:GSLOW+dt;if(GJOB&&GJOB.full&&!gUp()){gShelve();GHOLD=GJOB;GJOB=null}if(GHOLD&&(!GCK.has(GHOLD.k)||GHOLD.lay!==DLAY))gShelve()}G.dt+=(Math.min(.05,dt)-G.dt)*.06;if(G.x!=null&&Math.hypot(camX-G.x,camY-G.y)<300){const k=Math.min(1,dt*8);G.vx+=((camX-G.x)/dt-G.vx)*k;G.vy+=((camY-G.y)/dt-G.vy)*k}else G.vx=G.vy=0;G.x=camX;G.y=camY}
 /* [ms, shares] for this frame, or null where the old fixed amounts stay (60 Hz) */
 function gPace(J,sx,sy,ex,ey){const G=GSOFT;if(!G.on||!GDRAIN||G.dt>.0125||GCK.has(J.k)/* only being touched up */)return null;const x=J.cx*GCH,y=J.cy*GCH,
   /* seconds until it shows, on each axis */ax=(a,b,v,lo,hi)=>a<hi&&b>lo?0:a>=hi?(v>5?(a-hi)/v:1e9):(v<-5?(lo-b)/-v:1e9),t=Math.max(ax(x,x+GCH,G.vx,sx,ex),ax(y,y+GCH,G.vy,sy,ey));if(t>=1e9)return[3,1];
@@ -15805,13 +15807,13 @@ function draw(){
     const blit=t=>{const s=t.s,S=Math.ceil(GCH*s),a0=sx*s,b0=sy*s,a1=ex*s,b1=ey*s,x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
       ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/s-OX-camX,y0/s-camY,(x1-x0)/s,(y1-y0)/s)};
     if(GINIT){gScroll();const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
-      for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
+      for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t){if(t.o){const o=t.o;blit(o);t.f+=frameDt/GFADE;if(t.f<1){ctx.globalAlpha=t.f;blit(t);ctx.globalAlpha=1}else{o.c.width=o.c.height=0;t.o=null;blit(t)}}else blit(t)}}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gWarm())made++;
       if(CLP&&!made&&!WGO&&(!GJOB||(CLQF=!CLQF))&&CLARITY.step(2))made++;/* takes turns with the ground being painted ahead */
       if(CLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
-      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&(t.art<A||t.lo&&(t.cl||gUp()))){GJOB=gStart(cx,cy,0,t.lo&&(t.cl||gUp()));break}}}
+      const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&(t.art<A||t.lo&&(t.cl||gUp()))){if(GHOLD&&GHOLD.k==gKey(cx,cy)&&GHOLD.art===A&&gUp()){GJOB=GHOLD;GHOLD=null}else GJOB=gStart(cx,cy,0,t.lo&&(t.cl||gUp()));break}}}
       if(!made&&!GJOB&&!WGO){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
         const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy;let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
         /* b494 phone lag fix: a tall portrait phone screen (zoomed out to ~560x1140 world px) spans 3 chunk rows, so the chunks on screen
@@ -15822,7 +15824,7 @@ function draw(){
         /* near a stairway the far side comes first, unless the hero is walking toward a gap in the ground on this side */
         if(GPRE){const x=best&&best[0]*GCH,y=best&&best[1]*GCH;if(!best||!((P.vx||P.vy)&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160))GJOB=gNext();if(GJOB)best=null}
         if(best&&GCK.size>=GLIM()+(GPRE?3:0)&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1||GPRE&&GPRE.keys.has(k))continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
-          if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
+          if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);gDrop(t)}}
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
@@ -15847,10 +15849,13 @@ function draw(){
   const[PX,PY]=isoP();HREC=null;HCROWD=false;if(window.FIGS)FIGS.tick(MOBILE?2:3);
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
   if(window.RAREMK&&RAREMK.on)for(const d of drops)if(d.k=='item'&&layOf(d)==LAYP){dropLabel(d);if(d.rk){const[X,Y]=iso(d.x,d.y);if(X>-40&&X<W+40&&Y>-30&&Y<H+30)RAREMK.draw(ctx,X,Y,d.rk,d.t)}}
-  const UPO=UPFIX.o&&!P.dead;if(UPFIX.o)UPFIX.begin(frameDt);
-  const upEnd=()=>UPFIX.end(ctx,HREC&&!HREC.g?upFig:null,frameDt);
+  const UPO=UPFIX.o&&!P.dead;if(UPFIX.o)UPFIX.begin();
+  const upEnd=()=>UPFIX.end(ctx,HREC&&!HREC.g?upFig:null);
+  /* the same thing once more, into the little picture that says what is covered; lights and sparks it gives off are not counted twice */
+  const upMask=it=>UPFIX.mask(ctx,g=>{const c0=ctx,n=lights.length,p=parts.length;ctx=g;try{if(it.k==0){const[X,Y]=iso(it.i,it.j);drawObj(it.o,it.i,it.j,X,Y+HH,1)}else it.f(g)}finally{ctx=c0;lights.length=n;parts.length=p}});
+  let upc=null;
   for(const it of list){
-    if(UPO){const o=it.k==0?UPFIX.box(it.o):null;if(o){const[x,y]=iso(it.i,it.j);UPFIX.cover(ctx,x,y+HH*2,o)}else if(it.b)UPFIX.cover(ctx,it.b[0],it.b[1],[it.b[2],it.b[3]]);else upEnd()}
+    if(UPO){if(upc){upMask(upc);upc=null}const o=it.k==0?UPFIX.box(it.o):null;if(o){const[x,y]=iso(it.i,it.j);if(UPFIX.cover(x,y+HH*2,o))upc=it}else if(it.b){if(UPFIX.cover(it.b[0],it.b[1],[it.b[2],it.b[3]]))upc=it}else upEnd()}
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: the painted drake bones are wider than the old ones, so they fade over their whole width */if(FIREART&&it.o==44&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<60&&PY<Y+6&&PY>Y-80)a=.38;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;if(UPO)a=1;drawObj(it.o,it.i,it.j,X,Y,a)}
@@ -15863,7 +15868,7 @@ function draw(){
     else{const[X,Y]=isoP();ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
-  if(UPO)upEnd();
+  if(UPO){if(upc)upMask(upc);upEnd()}
   if(HEROTOP&&HCROWD&&HREC&&!P.dead){const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;heroRim(r.c,r.sx,r.w,r.h,r.dx,r.dy,r.dw,r.dh,.3,'rgb(255,244,226)');if(!figClear(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)){ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)}ctx.restore()};
     /* PC with 선명한 화면 off draws the hero through graded() (colour grade + crisp outline in an offscreen sprite): the redraw goes through it again, sprite only (no shadow, no bars) */
     if(r.g)graded(PX,PY,134,124,67,104,one,true);else one()}

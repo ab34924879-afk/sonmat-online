@@ -1,7 +1,7 @@
 /* 손맛 온라인 · 새 그림 없이 화면 다듬기 (UPFIX). No new art: four switches, each on its own, all off until the operator approves them.
    f) floor : a desktop bakes every ground chunk at the scale the screen shows (gFit in index.html). Only the regions with a clarity look had it; the
       rest, dungeons too, was baked at 1.4 and stretched. The number of kept chunks goes down with it, so the memory stays about the same.
-   o) cover : when something stands in front of the hero, only the part of it the hero overlaps is seen through. Before, the whole building or tree turned
+   o) cover : when something stands in front of the hero, the hidden part of him shows as a thin silhouette, and only that part. Before, the whole building or tree turned
       see-through (and washed the hero out with it), and in 여명의 마을 nothing did, so the hero vanished behind the houses.
    t) towns : 바람항 and 여명의 마을 get a clarity look of their own (world/clarity.js LOOK wind, dawn).
    r) ruins : old flagstones and dungeon paving no longer end tile by tile: flagstones blend into the ground round them (fieldfx class 22), paving is laid stone by stone (stones).
@@ -17,25 +17,32 @@ U.fs=Math.max(1.4,Math.min(2,+(/[?&]ups=([\d.]+)/.exec(location.search)||[])[1]|
 if(U.f&&(navigator.deviceMemory&&navigator.deviceMemory<=4||navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2))U.f=false;
 
 /* ---- o ---- */
-/* the hero is drawn once more over what covers him, see-through: the wall stays solid all round, and shows through him, more toward the feet,
-   so he reads as standing behind it and not on it */
-const BW=120,BH=112,FOOT=92,TOP=.84,LOW=.36;/* box round him in world px, his feet FOOT below its top; how much of him shows at the head and at the feet */
-let S=null,G=null,mk=0,hero=null,run=false,bx=0,by=0,bw=0,bh=0,seen=0;
-function size(k){bw=Math.ceil(BW*k);bh=Math.ceil(BH*k);if(!S){S=document.createElement('canvas');G=S.getContext('2d')}S.width=bw;S.height=bh;mk=k}
+/* the part of the hero that is really behind something shows as a thin, flat silhouette; the part that sticks out is the hero as he always is.
+   What covers him is drawn a second time into a small box round him, and that decides it pixel by pixel: he goes in and comes out with the wall's own edge,
+   nothing switches, and the wall keeps its colour and sharpness everywhere else */
+const BW=130,BH=124,FOOT=100;/* box round him in world px, his feet FOOT below its top */
+U.sil={fill:'24,32,48',fa:.5,edge:'196,210,226',ea:.85};/* no glow: one flat tone and a hairline edge */
+let S=null,G=null,Q=null,GQ=null,K=null,GK=null,mk=0,hero=null,run=false,bx=0,by=0,bw=0,bh=0;
+function size(k){bw=Math.ceil(BW*k);bh=Math.ceil(BH*k);const m=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]};if(!S){[S,G]=m();[Q,GQ]=m();[K,GK]=m()}for(const c of[S,Q,K]){c.width=bw;c.height=bh}mk=k}
 /* half width and height (world px) of the things that can hide a person, by map code; nothing low is ever seen through */
 const BOX={1:[70,150],35:[70,190],20:[60,140],23:[60,140],3:[40,120],18:[40,120],36:[60,140],38:[80,110],39:[80,110],44:[90,110],47:[60,110],26:[50,90],24:[60,130],21:[40,64],31:[150,190],29:[200,260],9:[130,210],25:[130,190]};
-U.box=o=>BOX[o]||null;
-U.begin=dt=>{seen=Math.max(0,seen-(dt||0)*6);hero=null;run=false};
+U.box=o=>BOX[o]||null;/* people are not in it: lines across an NPC's face look worse than standing behind him */
+U.begin=()=>{hero=null;run=false};
 U.hero=(X,Y)=>{hero=[X,Y]};
-/* a thing standing in front of the hero is about to be drawn: X, Y its foot, b its box */
-U.cover=(c,X,Y,b)=>{if(hero&&b&&!run&&Math.abs(X-hero[0])<=b[0]+14&&Y-b[1]<=hero[1]-4&&Y>=hero[1]-58)run=true};
+/* does this thing (X, Y its foot, b its box) stand in front of the hero, near enough to hide some of him? Then mask() gets it drawn again */
+U.cover=(X,Y,b)=>!!(hero&&b&&Math.abs(X-hero[0])<=b[0]+26&&Y-b[1]<=hero[1]+4&&Y>=hero[1]-70);
+U.mask=(c,draw)=>{const T=c.getTransform(),k=T.a;if(!run){if(Math.abs(k-mk)>1e-4)size(k);bx=Math.round(T.a*hero[0]+T.e-bw/2);by=Math.round(T.d*(hero[1]-FOOT)+T.f);GK.setTransform(1,0,0,1,0,0);GK.globalAlpha=1;GK.globalCompositeOperation='source-over';GK.clearRect(0,0,bw,bh);run=true}
+  GK.save();GK.setTransform(T.a,T.b,T.c,T.d,T.e-bx,T.f-by);GK.imageSmoothingQuality=c.imageSmoothingQuality;try{draw(GK)}finally{GK.restore()}};
 /* after the last of them, and before anything else is drawn. fig(g) draws the hero's picture alone, at the place it was drawn, moved by -bx, -by */
-U.end=(c,fig,dt)=>{if(!run)return;run=false;if(!fig)return;const T=c.getTransform(),k=T.a;if(Math.abs(k-mk)>1e-4)size(k);
-  bx=Math.round(T.a*hero[0]+T.e-bw/2);by=Math.round(T.d*(hero[1]-FOOT)+T.f);seen=Math.min(1,seen+(dt||0)*12);
-  G.setTransform(1,0,0,1,0,0);G.globalCompositeOperation='source-over';G.globalAlpha=1;G.clearRect(0,0,bw,bh);G.save();fig(G,bx,by);G.restore();
-  G.setTransform(1,0,0,1,0,0);G.globalAlpha=1;G.globalCompositeOperation='destination-in';const q=G.createLinearGradient(0,(FOOT-52)*k,0,FOOT*k),e=1-seen;/* he sinks in over a few frames instead of switching */
-  q.addColorStop(0,'rgba(0,0,0,'+(TOP+(1-TOP)*e)+')');q.addColorStop(.45,'rgba(0,0,0,'+(TOP-.08+(1.08-TOP)*e)+')');q.addColorStop(1,'rgba(0,0,0,'+(LOW+(1-LOW)*e)+')');G.fillStyle=q;G.fillRect(0,0,bw,bh);
-  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(S,bx,by);c.restore()};
+const flat=(g,op,al)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=al==null?1:al;g.globalCompositeOperation=op};
+U.end=(c,fig)=>{if(!run)return;run=false;if(!fig)return;const L=U.sil,w=Math.max(1,Math.round(mk*.55));
+  flat(G,'source-over');G.clearRect(0,0,bw,bh);G.save();fig(G,bx,by);G.restore();
+  flat(GQ,'source-over');GQ.clearRect(0,0,bw,bh);for(const[x,y]of[[w,0],[-w,0],[0,w],[0,-w]])GQ.drawImage(S,x,y);
+  flat(GQ,'source-in');GQ.fillStyle='rgb('+L.edge+')';GQ.fillRect(0,0,bw,bh);flat(GQ,'destination-out');GQ.drawImage(S,0,0);
+  flat(GQ,'destination-in',L.ea);GQ.fillRect(0,0,bw,bh);
+  flat(G,'source-in');G.fillStyle='rgb('+L.fill+')';G.fillRect(0,0,bw,bh);flat(GQ,'destination-over',L.fa);GQ.drawImage(S,0,0);
+  flat(GQ,'destination-in');GQ.drawImage(K,0,0);GQ.drawImage(K,0,0);/* twice: a thin shadow or a leaf's soft edge hides nobody */
+  c.save();flat(c,'source-over');c.drawImage(Q,bx,by);c.restore()};
 
 /* ---- r, inside dungeons ---- */
 /* paving laid stone by stone. A stone is there or it is not, so the edge follows the stones: crisp, uneven, no fading. Every stone comes from the

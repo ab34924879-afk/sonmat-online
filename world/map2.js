@@ -148,7 +148,7 @@ function ui(){if(ov)return;const s=document.createElement('style');s.textContent
   cv.addEventListener('pointerdown',e=>{if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}tp.set(e.pointerId,pos(e));if(tp.size==1)mv=0;else{const[a,b]=[...tp.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=Zm;mv=99}e.stopPropagation()});
   cv.addEventListener('pointermove',e=>{const o=tp.get(e.pointerId);if(!o)return;const n=pos(e);tp.set(e.pointerId,n);if(tp.size==1){mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(mv>7){const f=fit();px_-=(n[0]-o[0])/f.s;py_-=(n[1]-o[1])/f.s;paint()}}else if(tp.size==2){const[a,b]=[...tp.values()];zoom(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0/Zm,[(a[0]+b[0])/2,(a[1]+b[1])/2])}});
   for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{const o=tp.get(e.pointerId);tp.delete(e.pointerId);if(o&&ev=='pointerup'&&mv<=7&&!tp.size)tap(pos(e))});
-  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,pos(e))},{passive:false});addEventListener('resize',()=>{if(open_){shape();paint()}})}
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,pos(e))},{passive:false});addEventListener('resize',()=>{if(open_){shape();head();panel();paint()}})}
 /* 화면 맞춤: 지도 전체가 들어가는 배율 x 확대 */
 const FR=[-3200,900,41400,21900],/* 세계 지도에서 땅이 있는 자리 */sheetR=()=>{if(view=='world')return WD.rect;const r=rOf(view);return[r[0]*32+OX,r[2]*16,r[1]*32+OX,r[3]*16]},rect=()=>view=='world'?FR:sheetR(),isTall=()=>ov.clientHeight>ov.clientWidth*1.1;
 function shape(){ov.classList.toggle('tall',isTall())}

@@ -1,7 +1,7 @@
 /* 손맛 온라인 · PC 하단 창을 폰 가로 화면(b553·b555)과 같은 모양으로 정리 (b578). PC(마우스)에만 적용, 폰은 그대로. 끄기 ?pc3=0
    왼쪽 정보 | 가운데 HP·MP와 채팅 | 오른쪽 단축칸. 양옆 폭이 같아 HP·MP가 화면 한가운데에서 좌우 대칭이 된다.
    크기·자리·색만 바꾸고 단축키, 버튼 기능, 끌어놓기는 건드리지 않는다. */
-html.pc3 body.pch.dock:not(.touch){--iron:#3b3e45;--ironHi:#53575f;--taupe:#6b6358;--taupeHi:#d2c6ad;--ivory:#ebe2cf;--navy:linear-gradient(#141822,#0e1119);--line2:#3f424a;--H:146px;--side:476px;--mid:390px}
+html.pc3 body.pch.dock:not(.touch){--iron:#3b3e45;--ironHi:#53575f;--taupe:#6b6358;--taupeHi:#d2c6ad;--ivory:#ebe2cf;--navy:linear-gradient(#141822,#0e1119);--line2:#3f424a;--H:146px;--side:366px;--mid:390px}
 
 /* ---------- 틀: 양옆 같은 폭, 가운데는 화면 중앙 ---------- */
 html.pc3 body.pch.dock:not(.touch) #dkFrame{--s:min(var(--side),calc((100% - 24px - var(--mid)) / 2));grid-template-columns:var(--s) minmax(0,1fr) var(--s);gap:12px;padding:10px 14px calc(8px + env(safe-area-inset-bottom));
@@ -15,11 +15,12 @@ html.pc3 body.pch.dock:not(.touch) .dkNm{font-size:15px;line-height:20px;padding
 html.pc3 body.pch.dock:not(.touch) .dkLv{line-height:20px;padding:2px 10px}
 html.pc3 body.pch.dock:not(.touch) .dkXpBar{border-color:#000;box-shadow:0 0 0 1px var(--line2)}
 html.pc3 body.pch.dock:not(.touch) .dkSt{grid-auto-rows:minmax(0,1fr);gap:4px}
-html.pc3 body.pch.dock:not(.touch) .dkSt .dkRow{grid-column:auto;padding:0 9px;color:#b9ad93}
+html.pc3 body.pch.dock:not(.touch) .dkSt .dkRow{grid-column:auto;padding:0 7px;color:#b9ad93}
 /* 직업은 이름 줄에 이미 나온다 (폰과 같음) */
 html.pc3 body.pch.dock:not(.touch) .dkSt .dkRow:first-child{display:none}
-html.pc3 body.pch.dock:not(.touch) .dkSt .dkWh{color:#b9ad93;white-space:nowrap}
-html.pc3 body.pch.dock:not(.touch) #dkMenu{grid-row:1/span 4;grid-template-columns:repeat(2,71px);gap:4px}
+html.pc3 body.pch.dock:not(.touch) .dkSt .dkWh{font-size:0}/* 그림과 스킬 이름만. 설명은 마우스를 올리면 나온다 */
+html.pc3 body.pch.dock:not(.touch) .dkSt .dkWh b{font-size:13px;letter-spacing:-.3px}
+html.pc3 body.pch.dock:not(.touch) #dkMenu{grid-row:1/span 4;grid-template-columns:repeat(2,62px);gap:4px}
 html.pc3 body.pch.dock:not(.touch) #dkMenu button.gu{opacity:1;border:1px solid var(--iron)!important;border-radius:7px!important;background:var(--navy)!important;box-shadow:inset 0 0 0 1px var(--taupe)!important;color:var(--ivory)}
 html.pc3 body.pch.dock:not(.touch) #dkMenu button.gu::before{display:none}
 html.pc3 body.pch.dock:not(.touch) #dkMenu button.gu .guI{width:28px;height:28px}
@@ -28,7 +29,7 @@ html.pc3 body.pch.dock:not(.touch) #dkMenu button.gu kbd{left:6px;top:4px;font-s
 html.pc3 body.pch.dock:not(.touch) #dkMenu button.gu:active{transform:none;box-shadow:inset 0 0 0 1px var(--taupe),inset 0 4px 6px #000a!important}
 
 /* ---------- 가운데: HP | 해·달 | MP 가 창 안에서 한 줄로 ---------- */
-html.pc3 body.pch.dock:not(.touch) #dkC{height:var(--H);gap:5px;width:100%;max-width:700px;justify-self:center}
+html.pc3 body.pch.dock:not(.touch) #dkC{height:var(--H);gap:5px;width:100%;max-width:760px;justify-self:center}
 html.pc3 body.pch.dock:not(.touch) #dkTop{flex:none;margin:1px 3px 1px;height:22px}
 html.pc3 body.pch.dock:not(.touch) .dbar{--bh:22px;flex:1 1 0;min-width:0;box-shadow:0 0 0 3.5px #0b0c10,inset 0 2px 4px #000}
 html.pc3 body.pch.dock:not(.touch) .dbar span{font-size:15px;line-height:21px;font-weight:700;letter-spacing:0;white-space:nowrap}
@@ -58,18 +59,27 @@ html.pc3 body.pch.dock:not(.touch) #dkChat button{border:1px solid var(--iron);b
 html.pc3 body.pch.dock:not(.touch) #dkC:has(#chBox.up) #chBox{order:-1}
 html.pc3 body.pch.dock:not(.touch) #chBox.up #dkLog{background:#0b0e17f5;box-shadow:inset 0 0 0 1px var(--taupe),0 -8px 24px #000c}
 
-/* ---------- 오른쪽: 10칸씩 세 줄. 1~0 / F1~F10 / F11·F12·E·R·T 와 공격·Q ---------- */
-html.pc3 body.pch.dock:not(.touch) #dkR{height:var(--H)}
-html.pc3 body.pch.dock:not(.touch) #hot{--hs:min(44px,calc((100cqw - 36px) / 10));grid-template-columns:repeat(10,var(--hs))!important;grid-template-rows:repeat(3,var(--hs))!important;gap:min(8px,calc((var(--H) - var(--hs)*3) / 2)) 4px!important;justify-content:end}
-html.pc3 body.pch.dock:not(.touch) #hot .num{grid-row:1!important}
-html.pc3 body.pch.dock:not(.touch) #hot .fk{grid-row:2!important}
-html.pc3 body.pch.dock:not(.touch) #hot :is(.fk[data-hs="20"],.fk[data-hs="21"],.ek){grid-row:3!important}
+/* ---------- 오른쪽: 12칸(6칸씩 두 줄)만 보이고 1·2 로 넘긴다. 아래에 공격과 Q ----------
+   1 = 1~0·E·R, 2 = F1~F12. 남는 T 는 3쪽: T에 넣은 것이 있거나 무언가를 끄는 동안에만 3 버튼이 나온다.
+   보이지 않는 칸의 단축키도 그대로 눌린다 */
+html.pc3 body.pch.dock:not(.touch) #dkR{height:var(--H);display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px}
+html.pc3 body.pch.dock:not(.touch) #dkR #dkTabs{display:flex;flex-direction:column;gap:4px;margin:0}
+html.pc3 body.pch.dock:not(.touch) #dkTabs button{flex:1;width:30px;height:auto;min-height:0;padding:0;font-size:0;border:1px solid #2c2e34;border-radius:6px;background:#0c0e14;box-shadow:none;color:#8d877b}
+html.pc3 body.pch.dock:not(.touch) #dkTabs button::before{content:'1';font-size:15px;font-weight:700}
+html.pc3 body.pch.dock:not(.touch) #dkTabs button[data-pg=f]::before{content:'2'}
+html.pc3 body.pch.dock:not(.touch) #dkTabs button[data-pg=x]::before{content:'3'}
+html.pc3 body.pch.dock:not(.touch) #dkTabs button:hover{color:var(--ivory)}
+html.pc3 body.pch.dock:not(.touch) #dkTabs button.on{border-color:var(--ironHi);background:linear-gradient(#222836,#171b26);box-shadow:inset 0 0 0 1px var(--taupeHi);color:var(--ivory)}
+html.pc3 body.pch.dock:not(.touch) #hot{--hs:min(52px,calc((100cqw - 54px) / 6));grid-template-columns:repeat(6,var(--hs))!important;grid-template-rows:var(--hs) var(--hs) 30px!important;gap:4px!important;justify-content:end;align-content:space-between}
+html.pc3 body.pch.dock:not(.touch) #hot .hs{grid-row:auto!important}
+html.pc3 body.pch.dock:not(.touch) #hot[data-pg=n] :is(.fk,[data-hs="24"]),html.pc3 body.pch.dock:not(.touch) #hot[data-pg=f] :is(.num,.ek),html.pc3 body.pch.dock:not(.touch) #hot[data-pg=x] .hs:not([data-hs="24"]){display:none!important}
+html.pc3 body.pch.dock:not(.touch).dragging #dkTabs button[data-pg=x]{display:block}
 html.pc3 body.pch.dock:not(.touch) #hot .hs{border:1px solid var(--iron)!important;border-image:none!important;border-radius:7px;background:var(--navy)!important;box-shadow:inset 0 0 0 1px var(--taupe)!important}
-html.pc3 body.pch.dock:not(.touch) #hot .hs .hl{color:var(--ivory);max-width:none;padding:0;overflow:visible;text-overflow:clip;letter-spacing:-.6px}
+html.pc3 body.pch.dock:not(.touch) #hot .hs .hl{font-size:11px;line-height:12px;color:var(--ivory);max-width:none;padding:0;overflow:visible;text-overflow:clip;letter-spacing:-.6px}
 html.pc3 body.pch.dock:not(.touch) #hot .hs kbd{z-index:2}
 html.pc3 body.pch.dock:not(.touch) #hot .hs.wsel::after{top:3px;bottom:auto;right:3px}/* 휠 표시는 이름·개수와 겹치지 않게 위로 */
-html.pc3 body.pch.dock:not(.touch) #hot #bSpin svg{width:calc(var(--hs)*.52);height:calc(var(--hs)*.52)}
-html.pc3 body.pch.dock:not(.touch) #hot #bSpin #skN{font-size:10.5px;line-height:12px;letter-spacing:-.3px}
+html.pc3 body.pch.dock:not(.touch) #hot #bSpin svg{width:22px;height:22px}
+html.pc3 body.pch.dock:not(.touch) #hot #bSpin #skN{font-size:11.5px;line-height:12px;letter-spacing:-.3px}
 html.pc3 body.pch.dock:not(.touch) #bver{right:6px!important;bottom:calc(var(--dockH,0px) + 4px)!important}
 html.pc3 body.pch.dock:not(.touch) #hot .hs kbd{left:4px;top:2px;color:#d8c9a4}
 html.pc3 body.pch.dock:not(.touch) #hot .hs .n{right:4px}
@@ -77,9 +87,9 @@ html.pc3 body.pch.dock:not(.touch) #hot .hs.empty{opacity:1!important;border-col
 html.pc3 body.pch.dock:not(.touch) #hot .hs.empty kbd{color:#8d877b;opacity:1}
 html.pc3 body.pch.dock:not(.touch) #hot .hs.wsel{border-color:var(--ironHi)!important;box-shadow:inset 0 0 0 1px var(--taupeHi)!important;background:linear-gradient(#222836,#171b26)!important}
 html.pc3 body.pch.dock:not(.touch) #hot .hs.drop{filter:brightness(1.4)}
-html.pc3 body.pch.dock:not(.touch) #hot :is(.atk,#bSpin){height:var(--hs)!important;border:1px solid var(--iron)!important;border-radius:7px;color:var(--ivory)}
-html.pc3 body.pch.dock:not(.touch) #hot .atk{grid-row:3;grid-column:6/span 3!important;font-size:14px;font-weight:700;gap:6px;background:linear-gradient(#5e2a24,#2c1311)!important;box-shadow:inset 0 0 0 1px #8f6a5a!important}
-html.pc3 body.pch.dock:not(.touch) #hot #bSpin{grid-row:3;grid-column:9/span 2!important;flex-direction:column;gap:1px;background:linear-gradient(#222836,#171b26)!important;box-shadow:inset 0 0 0 1px var(--taupe)!important}
+html.pc3 body.pch.dock:not(.touch) #hot :is(.atk,#bSpin){height:30px!important;border:1px solid var(--iron)!important;border-radius:7px;color:var(--ivory)}
+html.pc3 body.pch.dock:not(.touch) #hot .atk{grid-row:3;grid-column:1/span 4!important;font-size:14px;font-weight:700;gap:6px;background:linear-gradient(#5e2a24,#2c1311)!important;box-shadow:inset 0 0 0 1px #8f6a5a!important}
+html.pc3 body.pch.dock:not(.touch) #hot #bSpin{grid-row:3;grid-column:5/span 2!important;gap:4px;padding-left:12px;background:linear-gradient(#222836,#171b26)!important;box-shadow:inset 0 0 0 1px var(--taupe)!important}
 html.pc3 body.pch.dock:not(.touch) #hot :is(.atk,#bSpin) kbd{left:5px;top:2px;font-size:9.5px;line-height:11px;color:#d8c9a4}
 html.pc3 body.pch.dock:not(.touch) #hot :is(.atk,#bSpin):active{filter:brightness(1.13)}
 
@@ -88,7 +98,6 @@ html.pc3 body.pch:not(.touch) #sndRow{gap:3px;min-width:200px}
 html.pc3 body.pch:not(.touch) #sndRow button{flex:1 1 auto;min-width:0;padding:3px 0;font-size:10px;letter-spacing:-.4px}
 html.pc3 body.pch:not(.touch) #sndRow #fsBtn{flex:0 0 20px}
 
-/* 좁은 창: 휠 버튼 칸은 그림과 스킬 이름만 */
-@media (max-width:1330px){html.pc3 body.pch.dock:not(.touch) .dkSt .dkWh{font-size:0}html.pc3 body.pch.dock:not(.touch) .dkSt .dkWh b{font-size:13.5px}}
-@media (max-width:1199px){html.pc3 body.pch.dock:not(.touch){--mid:300px}html.pc3 body.pch.dock:not(.touch) #dkMenu{grid-template-columns:repeat(2,52px)}}
+/* 좁은 창 */
+@media (max-width:1099px){html.pc3 body.pch.dock:not(.touch){--mid:300px}html.pc3 body.pch.dock:not(.touch) #dkMenu{grid-template-columns:repeat(2,52px)}}
 @media (max-width:900px){html.pc3 body.pch.dock:not(.touch){--mid:240px}html.pc3 body.pch.dock:not(.touch) #dkMenu{grid-template-columns:repeat(2,44px)}html.pc3 body.pch.dock:not(.touch) .dbar span{font-size:12px}}

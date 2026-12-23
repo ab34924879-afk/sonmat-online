@@ -68,8 +68,10 @@ PL.post=()=>{const ci=PL.ci,cj=PL.cj,q0=(a,b)=>id(ci+a,cj+b);{const[px,py]=PL.ap
 };
 /* drawing */
 const PLI={};for(const k of['arena_b','arena_f','arena_k','arena_n','sign','inn','guard','store','house1','house2','gateA','gateB','fountain','dummy','target','rack','board','stallA','stallB','table','bench','hall']){const m=new Image();m.src='art/town/'+k+'.webp?v=1';PLI[k]=m}
+/* world/upfix.js t: the light clarity copy the approved regions' props get, made in memory */
+const PIC=m=>window.UPFIX&&UPFIX.t&&window.CLARITY&&CLARITY.artOn?CLARITY.img(m,CLARITY.LOOK.dawn):m;
 function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI[k];if(!m.naturalWidth)return;const[X,Y]=iso(ci+x,cj+y),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>W||Y-h>H||Y+80<0)return;
-   list.push({d:d,k:9,f:c=>{c.save();c.translate(X,Y+(o.dy||0));if(o.mir)c.scale(-1,1);c.drawImage(m,-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};
+   list.push({d:d,k:9,b:h>46?[X,Y+(o.dy||0),w/2,h]:null,f:c=>{c.save();c.translate(X,Y+(o.dy||0));if(o.mir)c.scale(-1,1);c.drawImage(PIC(m),-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};
  for(const[k,a,b,n,w,mir]of PL.B)put(k,a+n,b+n,w,ci+cj+a+b+n-.1,{dy:5,mir,li:[[-40,-50,60],[40,-50,60]]});
  const[px,py]=PL.ap;put('hall',px-5,py+2,215,ci+cj+px-8+py-1+2.9,{dy:5,li:[[-40,-50,70]]});
  put('gateA',px-2.5,py+6.5,150,ci+cj+px+py+4.3,{dy:32});
@@ -87,7 +89,7 @@ const ARK=590/1280,ARQ=(p,x)=>{for(let k=1;k<p.length;k++)if(x<=p[k][0]){const[a
  ARD=y=>PL.ci+PL.cj+PL.A.x+PL.A.y+7.6+(y-752)*ARK/16;
 function plArena(list){const[X,Y]=iso(PL.ci+PL.A.x+3.8,PL.cj+PL.A.y+3.8),b=PLI.arena_b,x0=X-295,y0=Y-752*ARK;if(!b.naturalWidth||X+300<0||X-300>W||y0>H||Y<0)return;
  list.push({d:ARD(0)-3,k:9,f:c=>{c.drawImage(b,x0,y0,590,752*ARK);const n=PLI.arena_n;if(NK>.02&&n.naturalWidth){c.globalAlpha=Math.min(1,NK);c.drawImage(n,x0,y0,590,752*ARK);c.globalAlpha=1}}});
- const cut=(m,sx,sw,sy,sh,d)=>{if(m.naturalWidth)list.push({d,k:9,f:c=>c.drawImage(m,sx,sy,sw,sh,x0+sx*ARK,y0+sy*ARK,sw*ARK,sh*ARK)})};
+ const cut=(m,sx,sw,sy,sh,d)=>{if(m.naturalWidth)list.push({d,k:9,b:[x0+(sx+sw/2)*ARK,y0+(sy+sh)*ARK,sw*ARK/2,sh*ARK],f:c=>c.drawImage(m,sx,sy,sw,sh,x0+sx*ARK,y0+sy*ARK,sw*ARK,sh*ARK)})};
  for(let x=0;x<1280;x+=40){const e=Math.min(x+20,1260-x);cut(PLI.arena_k,x,40,0,520,ARD(ARQ(ARO,e)));if(e<548)cut(PLI.arena_f,x,40,270,482,ARD(ARQ(ARF,e)))}}
 /* the same outline is solid; the arch in the north and the steps in the south stay open */
 PL.wall=()=>{const t=([sx,sy])=>{const u=(sx-640)*ARK/32+PL.A.x-PL.A.y,v=(sy-752)*ARK/16+PL.A.x+PL.A.y+7.6;return[(u+v)/2,(v-u)/2]},m=([x,y])=>[1280-x,y],

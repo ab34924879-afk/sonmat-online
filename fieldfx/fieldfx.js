@@ -47,7 +47,10 @@ const CL=[
  /*19 camp grass */{ph:'grass', tl:2.4,a:1,  base:'hsl(110,26%,31%)',mul:'hsl(118,13%,88%)'},
  /*20 camp floor */{ph:'forest',tl:2.8,a:1,  base:'hsl(100,22%,24%)', mul:'hsl(112,12%,82%)'},
  /* b493 A (검은 바닥, E.darkW 지역만): the same dark ground a little lighter, same hue and photo texture */
- /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'}];
+ /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'},
+ /* world/upfix.js r (picked by E.nx only when it is on): old flagstones and dungeon paving, the same photo, stones and colours as the tiles had */
+ /*22 flagstones */{ph:'ruinst',tl:1.6,a:1,  base:'hsl(150,6%,32%)', mul:'hsl(160,10%,87%)'},
+ /*23 dun. paving*/{ph:'',      tl:5,  a:0,  base:'hsl(34,8%,47%)',  mul:'#fff'}];
 const NC=CL.length;
 function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
@@ -106,6 +109,11 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
     for(let i=0;i<220;i++){const px=r()*S,py=r()*S;wrap(px,py,(a,b)=>{x.fillStyle='rgba(255,235,220,.22)';x.fillRect(a,b,Z*.9,Z*.9)})}}
   else if(k==17){spk(1400,'30,6,0','230,150,110',1.3);crk(16,'rgba(25,6,2,.6)',1.5);peb(46,12,26,30,3);
     for(let i=0;i<14;i++){const px=r()*S,py=r()*S,w=(14+r()*22)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(10,2,0,.28)');q.addColorStop(1,'rgba(10,2,0,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
+  else if(k==23){/* irregular rounded stones, sizes and colours of the drawn cobbles (index.html cobble) */const Q=S/5;
+    for(let i=0;i<275;i++){const px=r()*S,py=r()*S,w=(.08+r()*.093)*Q,n=5+(r()*3|0),a0=r()*6.283,L=57.5+(r()-.5)*9,hu=34+r()*6,pts=[];for(let v=0;v<n;v++){const a=a0+v/n*6.283,q=w*(.75+r()*.35);pts.push([Math.cos(a)*q,Math.sin(a)*q])}
+      wrap(px,py,(a,b)=>{const P=(ox,oy)=>{x.beginPath();pts.forEach((p,j)=>x[j?'lineTo':'moveTo'](a+p[0]+ox,b+p[1]+oy));x.closePath();x.fill()};x.fillStyle=`hsla(${hu},9%,${L-7}%,.55)`;P(Q*.04,Q*.025);
+        const q=x.createLinearGradient(a-w*.7,b-w*.7,a+w*.7,b+w*.7);q.addColorStop(0,`hsl(${hu},9%,${L+5}%)`);q.addColorStop(1,`hsl(${hu},9%,${L-2}%)`);x.fillStyle=q;P(0,0)})}
+    spk(300,'40,34,28','255,250,235',.8)}
   else if(k==18){spk(1700,'20,12,8','200,185,170',1.1);peb(90,20,6,34,2.4);
     for(let i=0;i<10;i++){const px=r()*S,py=r()*S,w=(18+r()*20)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(210,195,180,.1)');q.addColorStop(1,'rgba(210,195,180,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
 }
@@ -205,8 +213,8 @@ function* groundGen(g,E){
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
   /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 22 classes now) */
-  let wvM=0,ownP=false;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
-  const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:-c-2;wv[k]+=w;wvM|=1<<k};
+  let wvM=0,ownP=false,ownK=0;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
+  const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:c==-15&&ownK>21?ownK:-c-2;/* flagstones and paving (22, 23) run straight up to a dungeon wall */wv[k]+=w;wvM|=1<<k};
   for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
     /* skip chunks with no natural ground */
     let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls.get(j*N+i)>=0){any=true;break}
@@ -222,12 +230,13 @@ function* groundGen(g,E){
       let wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
       let pf=0;if(pfB){const f=pf=pfAt(u,v);if(f>0){wu+=((vn(u*.8,v*.8,71)-.5)*PEA+(vn(u*2.3,v*2.3,73)-.5)*PEB)*f;wvv+=((vn(u*.8,v*.8,72)-.5)*PEA+(vn(u*2.3,v*2.3,74)-.5)*PEB)*f}}
       const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
-      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;
+      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;ownK=oc;
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
       /* b389 speed: only the few classes this pixel touched are visited (wvM holds them as bits, lowest first), never all twenty;
          every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
       const dkw=DKW&&(wvM&128)?DKW(u,v):0;
       const soft=(dkw>0&&(wvM&~(128|1<<NC)))||(DES&&(wvM&16)&&(wvM&39)&&DES(u,v));
+      if(wvM&12582912)pf=Math.max(pf,.85);/* classes 22, 23: laid stone ends crisply, it does not fade out */
       let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=soft?(DES&&(wvM&16)?w*Math.sqrt(w):w*w*Math.sqrt(w)):w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b474: a crisper edge on paths */wv[k]=w4;s+=w4}}
       for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */

@@ -94,6 +94,15 @@ function rim(c,cw,hd){try{const w=c.width,h=c.height,t=document.createElement('c
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),d=hd?1:Math.max(1,Math.round(cw/200));
   g.globalAlpha=hd?.5:.42;for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d]])g.drawImage(t,a,b);g.globalAlpha=hd?0:.22;if(g.globalAlpha)for(const[a,b]of[[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(t,a,b);
   g.globalAlpha=1;g.drawImage(c,0,0);t.width=t.height=0;return o}catch(e){return c}}
+/* B-113: over half of every cell is empty, so a strip keeps only the part its row really uses (sprite/herobox.js, measured ahead of time;
+   ?crop=0 = whole cells as before). Offsets and cell width change in steps of 8 px, so the browser's shrinking lands on the same pixel groups and the
+   picture on screen stays the same. c.box tells world/figclear.js where the piece sits in its cell. The free edge covers the edge line and the calm walk's shift */
+const CROP=Q.get('crop')!=='0';
+function crop(c,S,r,cw,q,A){const R=CROP&&window.HEROBOX&&HEROBOX[S.src]&&HEROBOX[S.src][r];if(!R)return null;
+  let m=3,u=3;if(A)for(const a of A){m=Math.max(m,3+Math.abs(a[1])*q);u=Math.max(u,3+cw*Math.abs(1-a[0]))}
+  const ox=Math.max(0,Math.floor((R[0]*q-m)/8)*8),oy=Math.max(0,Math.floor((R[1]*q-u)/8)*8),w=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[2]*q+m))+ox)/8),h=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[3]*q+u))+oy)/8);
+  if(w*h>cw*cw*.92)return null;const d=document.createElement('canvas');d.width=w*S.n;d.height=h;const g=d.getContext('2d'),cx=Math.min(w,cw-ox),cy=Math.min(h,cw-oy);
+  for(let k=0;k<S.n;k++)g.drawImage(c,k*cw+ox,oy,cx,cy,k*w,0,cx,cy);return{c:d,w,h,ox,oy}}
 function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new Image();im.decoding='async';
   im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
     /* b445 sharp sets (elf first, as the sample): the strip is cut at the size the figure really has on screen (field zoom included),
@@ -105,7 +114,8 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
           g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
-      S.strips.push({c:RIM?(SOFTRIM?rimSoft(c):rim(c,cw,S.hd&&!COARSE)):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
+      const B=crop(c,S,r,cw,q,A),d=B?B.c:c,e=RIM?(SOFTRIM?rimSoft(d):rim(d,cw,S.hd&&!COARSE)):d;if(B)e.box={ox:B.ox,oy:B.oy,s:cw};if(e!==c)c.width=0;if(B&&e!==d)d.width=0;
+      S.strips.push(B?{c:e,w:B.w,h:B.h,ox:B.ox,oy:B.oy}:{c:e,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
   im.src='art/characters/'+S.src+'?v=465'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};
@@ -139,7 +149,7 @@ function crowded(look,v){const ks=live();if(ks.length<MAXSETS-2)return;const own
   if(k)return SETS[k];return ks.length>=MAXSETS?SETS[ks[0]]:undefined/* still loading: wait for it */}
 function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));const on=new Set(live());
   for(const k of ks.slice(0,ks.length-6)){if(on.has(k))continue;const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
-K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
+K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}for(const a in S.mv||{})for(const q of S.mv[a].strips||[])px+=q.c.width*q.c.height}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
 K.has=function(look,mine){return !!look&&ready(sheets(look,mine))};
 /* b449: no old hero first. Until a hero's drawn set has loaded, nothing stands in its place (the 3D or hand-drawn hero used to show for a few
    seconds on entering the game, then swap to the drawn one). wait() is true while the set is on its way; a set that failed, or is still missing
@@ -150,8 +160,8 @@ K.wait=function(look,mine){if(!K.on||!look)return false;const SH=sheets(look,min
   const t=performance.now();if(!WT.has(SH))WT.set(SH,t);return t-WT.get(SH)<12000};
 function fade(SH){if(!WT.has(SH))return 1;let r=0;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&SH[a].rt>r)r=SH[a].rt;const v=(performance.now()-r)/260;if(v>=1){WT.delete(SH);return 1}return Math.max(0,v)}K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
-function out(S,row,k){const s=S.strips[row],d=(S.C-222)/2;
-  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[S.src]?shxOf(SHADOWX[S.src][row],k):2}}
+function out(S,row,k,shSrc,shK){const s=S.strips[row],d=(S.C-222)/2;
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[shSrc||S.src]?shxOf(SHADOWX[shSrc||S.src][row],shSrc?shK:k):2}}
 function shxOf(v,k){return Array.isArray(v)?v[k]||0:v||0}
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
    ent: the hero (the player or another player), which keeps its own death clock.
@@ -167,11 +177,40 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;
+  if(MIXON&&S!==SH.die){const own=ent===K.me,X=mixSheet(look,SH,an,own||S===SH.atk,own);if(X&&(own?ent.mix:S===SH.atk)&&f>0&&f<7){K.n++;K.last=[an,row,f];const o=out(X,row,f-1,SH.atk.src,f);o.a=1;return o}}
   K.n++;/* draw count, read by the test harness */K.last=[an,row,f];const o=out(S,row,f);o.a=fade(SH);return o};
 /* b449: start downloading your own hero's sheets as soon as this file runs (the save already says who you are), not when the field first draws.
    The class's plain set only; a weapon's own set follows once the items are known (the plain set covers it meanwhile). */
 try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot');if(a&&/^[012]$/.test(sl||'')){
   const o=JSON.parse(localStorage.getItem('ashen-frontier-proto-v1:'+a)||'null'),s=o&&Array.isArray(o.slots)?o.slots[+sl]:(sl==='0'?o:null);
   if(s&&s.lv&&['knight','elf','mage','squire'].includes(s.cls))sheetsK({cls:s.cls,g:s.gender==='f'?'f':'m'},'',true)}}catch(e){}
+/* B-113 more plain-attack motions (?atkmix=0 = the one drawn swing for every blow, as before). The approved attack8 sheet stays blow sA (right to left);
+   sB backhand, sC overhead and sE thrust have their own sheets of 6 frames (1..6), frames 0 and 7 are the approved sheet's guard pose, so every blow
+   starts and ends on the same picture. For your own hero only the plain attack uses them (ent.mix is set by doAttack, skills clear it). Other players' blows
+   arrive as the same sA/sB/sC/sE they always sent, so they are shown from the same sheets and nothing new goes over the network; their sheets are shared by
+   everyone with that look, load on the first such blow and only while the sharp-set memory budget (HDMB) allows. While a sheet is still loading, or when
+   there is no room, the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
+const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back6v2',sC:'over6v2',sE:'thrust6v3'}};
+function mixKey(look){const v=look&&wvar(look),k=v?look.cls+'_'+look.g+'_'+v:'';return MIXON&&MIX[k]?k:''}
+/* the extra sheets of a look nobody has shown for a minute are let go (they load again on the next such blow) */
+let relT=0;function mixFree(){const t=performance.now();if(t-relT<5000)return;relT=t;for(const k in SETS){const s=SETS[k];if(s&&s.mv&&t-(s.used||0)>60000){for(const a in s.mv)s.mv[a].strips=null;if(s.hdMB)s.hdMB-=s.mv.sB.mb;s.mv=null}}}
+function mixSheet(look,SH,an,load0,own){mixFree();const k=mixKey(look);if(!k||SH!==SETS[k])return null;
+  /* not enumerable: the set's own loops (ready, bad, fade, trim) keep looking at the five approved sheets only */
+  if(!SH.mv){if(!load0||!MIX[k][an]&&!own)return null;const mv={};for(const a in MIX[k])mv[a]={src:k+'_atk_'+MIX[k][a]+'.webp',C:300,n:6,B:194,hd:SH.atk.hd};
+    const mb=setMB(mv,SH.atk.hd);if(!own&&SH.hdMB&&hdUsed()+mb>HDMB)return null;if(SH.hdMB)SH.hdMB+=mb;for(const a in mv){mv[a].mb=mb;load(mv[a])}Object.defineProperty(SH,'mv',{value:mv,writable:true,configurable:true})}
+  const S=SH.mv[an];return S&&S.ready?S:null}
+K.mixes=look=>!!mixKey(look);
+/* the sheet the blade trail should follow for blow an, or '' for the approved one */
+K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
+/* how that blow reads on the struck body, from the drawn blade tips: the edge crosses the screen along x,y (none for a thrust); at contact the blade's point is tx,ty px from
+   the hero's feet and points along bx,by (row: sheet row) */
+/* where the blade is drawn in frame k (4 contact, 5, 6 just after it): its point x,y in px from the feet, the way it points, its length; null for any other frame */
+K.blade=(look,an,row,k)=>{const s=an==='sA'?mixKey(look)+'_attack8.webp':K.mixSrc(look,an),T=window.BLADEPOS&&BLADEPOS[s],b=T&&T[row]&&T[row][k-4];return b?{x:b[0]*K.H,y:b[1]*K.H,bx:b[2],by:b[3],l:b[4]*K.H}:null};
+K.mixBlow=(look,an,row)=>{
+  /* the approved swing keeps its own trail; only its contact blade is told here, so its hit effect can be shaped too (base:1) */
+  if(an==='sA'){const b=K.blade(look,an,row,4);return b&&{tx:b.x,ty:b.y,bx:b.bx,by:b.by,base:1}}
+  const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
+  const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:an==='sE'};if(o.thrust)return o;
+  const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);if(l<.05)return null;o.x=x/l;o.y=y/l;return o};
 window.KSPR=K;
 })();

@@ -9,7 +9,7 @@
    (4) 기술(내려찍기, 도약, 독침 등)과 화살은 몸이 있는 실제 자리에서 나간다.
    (5) 선택: 화면에 보이는 부분을 기준으로 누른 곳의 몬스터를 고른다. */
 (function(){'use strict';
-const MODES={b25:{k:1.1,fit:5.1,rb:0,dt:7,bk:2.6,ki:.5,cap:12},body:{k:1.1,fit:5,few:.8,rb:.65,dt:6,bk:2.2,ki:.86,cap:30}},Q=(location.search.match(/[?&]crowd=(b25|body|1)\b/)||[])[1];
+const MODES={b25:{k:1.1,fit:5.1,rb:0,dt:7,bk:2.6,ki:.5,cap:12},body:{k:1.1,fit:5,few:.8,rb:.65,dt:6,bk:2.2,ki:.86,cap:30},wide:{k:1.3,fit:5,few:3,rb:1,dt:6,bk:2.2,ki:1,cap:30,inn:.8,far:1.75,kx:21,ky:27}},Q=(location.search.match(/[?&]crowd=(b25|body|wide|1)\b/)||[])[1];
 const C=window.CROWD={on:!!Q,mode:MODES[Q]?Q:'body',MODES,rimk:/[?&]rim=1\b/.test(location.search)?1:.85};
 let G=null,now=0,TG0=null,V=MODES.body,KK=1;const E=[],ALL=[];
 /* G: {P,HW,HH,free,los,move,stop(dx,dy) melee stopping distance,bodyR(m),height(m),iso,ZM(),vis() monsters drawn last frame,speed(m)} */
@@ -20,12 +20,12 @@ const ux=(x,y)=>(x-y)*G.HW,uy=(x,y)=>(x+y)*G.HH*YK;
 const BW=new Map();
 function bw(m){let w=BW.get(m.type);if(w)return w;const M=window.MOBART_META&&MOBART_META[m.type],h=G.height(m);
   w=M&&M.idle?M.idle[1]/M.h*h*.7:h*.52;w=Math.max(17,Math.min(h*1.1,88,w));BW.set(m.type,w);return w}
-C.width=bw;
+C.width=bw;C.dbg=()=>[KK,FEW];
 /* the old stopping distance in that direction: a melee monster strikes from here or nearer */
 const reach0=(m,dx,dy)=>G.stop(dx||.01,dy)+G.bodyR(m);
 /* the reach of the body: the same, or (mode with V.rb) longer by a share of the monster's own width, but never out of the ground a spell round the hero covers */
-const FARR=1.55;
-const reach=(m,dx,dy)=>{const r=reach0(m,dx,dy);if(!V.rb||m===TG0)return r;const d=Math.hypot(dx,dy)||.01;return Math.max(r,Math.min(FARR,r+V.rb*bw(m)/(Math.hypot(ux(dx,dy),uy(dx,dy)/YK)/d||1)))};
+const FARR=1.55;let FEW=1;/* 1 while the crowd is small, 0 once it is so large that the widest ring would leave the ground an area spell covers */
+const reach=(m,dx,dy)=>{const r=reach0(m,dx,dy);if(m===TG0)/* the one the hero is fighting stands well inside the hero's own swing, so that the hero never has to keep stepping after it */return Math.min(V.kx?r+.3:r,G.swing(m)-.12);if(!V.rb)return r;const d=Math.hypot(dx,dy)||.01;return Math.max(r,Math.min(V.far?FARR+(V.far-FARR)*FEW:FARR,r+V.rb*bw(m)/(Math.hypot(ux(dx,dy),uy(dx,dy)/YK)/d||1)))};
 /* places are kept relative to the guide point, so they move along with it */
 /* very broad bodies need less than their full width between their feet: they stand one behind another without hiding each other */
 const BIG=36;C.side=1;
@@ -39,23 +39,26 @@ function room(m,x,y,lo){const X=ux(x,y),Y=uy(x,y),w=bw(m),I=near(m,x,y);let g=1,
     if(!hid&&Math.abs(a)<(w+bw(o))*.5*COV*KK){const v=J?b:b/YK,f=v>0?m:o,k=v>0?o:m;if(Math.abs(v)<(G.height(f)-G.height(k)*.5)*KK*KK)hid=true}}return hid?Math.max(.05,g-HID):g}
 /* where a monster stands or is going to stand */
 const at=(o,k)=>o._gx==null?(k?o.y:o.x):o._sk?(k?o._sy:o._sx):(k?hy(o):hx(o));
-function cost(m,x,y,ox,oy){const P=G.P,d=Math.hypot(x-P.x,y-P.y),q=m.t.ranged||reach(m,x-P.x,y-P.y),g=Math.hypot(m._gx-P.x,m._gy-P.y),w=!m.t.ranged&&g<q*1.15?Math.max(q*INN,Math.min(q,d)):Math.max(m.t.ranged?0:q,Math.min(m.t.ranged||99,g));
+function cost(m,x,y,ox,oy){const P=G.P,d=Math.hypot(x-P.x,y-P.y),q=m.t.ranged||reach(m,x-P.x,y-P.y),g=Math.hypot(m._gx-P.x,m._gy-P.y),w=!m.t.ranged&&g<q*1.15?Math.max(q*(inn()),Math.min(q,d)):Math.max(m.t.ranged?0:q,Math.min(m.t.ranged||99,g));
   /* as far from the hero as its guide: nobody arrives earlier than its own pace, archers keep their range */
-  return(d>w?(d-w)*(m.t.ranged&&d>q?3:1.1)+(!m.t.ranged&&g<q*1.15&&d>q*1.01?.6:0):(w-d)*1.5)*(m===TG0?4:1)/* the one the hero is fighting stands up to the hero */+Math.hypot(ox,oy)*.45+Math.hypot(x-m.x,y-m.y)*.35+(Math.abs(ux(x-P.x,y-P.y))<15&&Math.abs(uy(x-P.x,y-P.y)+24)<20?.6:0)/* right behind the hero nobody could be seen */}
+  return(d>w?(d-w)*(m.t.ranged&&d>q?3:1.1)+(!m.t.ranged&&g<q*1.15&&d>q*1.01?.6:0):(w-d)*1.5)*(m===TG0?4:1)/* the one the hero is fighting stands up to the hero */+Math.hypot(ox,oy)*.45+Math.hypot(x-m.x,y-m.y)*.35+(Math.abs(ux(x-P.x,y-P.y))<15&&Math.abs(uy(x-P.x,y-P.y)+24)<20?.6:0)+(m.t.ranged?0:front(x,y))/* right behind the hero nobody could be seen */}
+/* mode with V.kx: the strip of ground right before and behind the hero, where a body would cover the hero or be covered, is left free while there is room elsewhere */
+const front=(x,y)=>{if(!V.kx)return 0;const a=Math.abs(ux(x-G.P.x,y-G.P.y)),b=Math.abs(uy(x-G.P.x,y-G.P.y));return a<V.kx&&b<V.ky?1.1*(1-a/V.kx*.5):0};
 const stand=(m,x,y)=>G.free(x,y,.3,true)&&G.los(x,y,m._gx,m._gy);
 /* how far in a melee monster may stand, as a share of its reach: never up to the middle of the hero */
+const inn=()=>V.inn?INN+(V.inn-INN)*FEW:INN;
 const HID=.6,INN=.62,ROOM=1.2,LOW=.75,BAD=.6,HOLD=.8;
 /* how many others live inside the striking distance: a few places there are kept free for those who come in to strike */
 function inside(m){const P=G.P;let n=0;for(const o of E)if(o!==m&&o._gx!=null&&!o.t.ranged){const dx=hx(o)-P.x,dy=hy(o)-P.y;if(Math.hypot(dx,dy)<reach(o,dx,dy))n++}return n}
 function choose(m,better,far){const P=G.P,hd=Math.hypot(m._gx-P.x,m._gy-P.y)<8,full=hd&&!m.t.ranged&&m!==TG0&&inside(m)>=V.cap;let b=null,bc=better?cost(m,hx(m),hy(m),m._tx,m._ty)+(1-room(m,hx(m),hy(m),0))*ROOM-.35:1e9;
   for(let r=0;r<NR;r++)for(let k=0;k<(r?NA:1);k++){const a=m._ca+k/NA*6.283+r*.7,X=Math.cos(a)*r*STEP/G.HW,Y=Math.sin(a)*r*STEP*FLAT/G.HH,ox=(X+Y)/2,oy=(Y-X)/2;if(ox*ox+oy*oy>far*far)continue;const x=m._gx+ox,y=m._gy+oy;
-      if(hd){const dx=x-P.x,dy=y-P.y;if(Math.hypot(dx,dy)<reach(m,dx,dy)*(full?1.02:INN))continue}
+      if(hd){const dx=x-P.x,dy=y-P.y;if(Math.hypot(dx,dy)<reach(m,dx,dy)*(full?1.02:inn()))continue}
       let c=cost(m,x,y,ox,oy);if(c>=bc)continue;const g=room(m,x,y,LOW);if(!g)continue;c+=(1-g)*ROOM;if(c>=bc||r&&!stand(m,x,y))continue;b=[ox,oy];bc=c}
   if(b){m._tx=b[0];m._ty=b[1];m._cs=now+.5+m._cr*.5;return true}
   if(!better)m._cs=now+.5;return false}
 const drop=m=>{m._gx=m._gy=null;m._sk=0;m._fh=false};
 /* before the monster loop: the loop runs its old rules on the guide points */
-C.begin=function(mobs,dt){V=MODES[C.mode]||MODES.body;now+=dt;E.length=ALL.length=0;const P=G.P;
+C.begin=function(mobs,dt){V=MODES[C.mode]||MODES.wide;now+=dt;E.length=ALL.length=0;const P=G.P;
   for(const m of mobs){if(m.pk||m.dead||m.t.guard||Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>30){if(m._gx!=null)drop(m);continue}ALL.push(m);
     if(m.st!=='chase'||m.t.boss){if(m._gx!=null)drop(m);continue}
     if(m._cr==null){m._cr=((m.hx*12.9898+m.hy*78.233+(m.ph||0)*3.7)%1+1)%1;m._ca=m._cr*6.283}
@@ -73,16 +76,16 @@ C.may=function(m){if(m._gx==null||m._in)return true;const P=G.P,dx=m._rx-P.x,dy=
   if(!(m.t.ranged?d<=m.t.ranged+.3:d<=reach(m,dx,dy)+.04))return false;body(m);return true};
 C.end=function(dt){const P=G.P;HV[2]=P.x-HV[0];HV[3]=P.y-HV[1];HV[0]=P.x;HV[1]=P.y;TG0=G.target();let n=6;
   for(const m of E){if(m._in===2){m._gx=m.x;m._gy=m.y;m._tx=m._ty=0}else if(m._in!==1){m._gx=m.x;m._gy=m.y;m.x=m._rx;m.y=m._ry}if(m.st!=='chase'||m.dead)drop(m)}
-  const L=E.length;let BS=0;for(const m of E)BS+=bw(m)*bw(m)/576;/* the widest spacing with which this many bodies (counted by their area) still fit into the ground a spell round the hero covers */KK=Math.max(.45,Math.min(V.k,(V.fit+(V.few||0)*Math.max(0,Math.min(1,(34-BS)/14)))/Math.sqrt(BS||1)));/* few: a little wider while the crowd is small */const far=2.2+.045*Math.min(40,L);
+  const L=E.length;let BS=0;for(const m of E)BS+=bw(m)*bw(m)/576;/* the widest spacing with which this many bodies (counted by their area) still fit into the ground a spell round the hero covers */KK=Math.max(.45,Math.min(V.k,(V.fit+(V.few||0)*(FEW=Math.max(0,Math.min(1,(34-BS)/14))))/Math.sqrt(BS||1)));/* few: a little wider while the crowd is small */const far=2.2+.045*Math.min(40,L);
   for(const m of E){if(m._gx==null||m.act||now<m._cs||n<=0)continue;const x=hx(m),y=hy(m),dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy),q=m.t.ranged||reach(m,dx,dy);
-    const bad=!room(m,x,y,BAD)||d<reach(m,dx,dy)*INN*.85||(m._tx||m._ty)&&!stand(m,x,y);
+    const bad=!room(m,x,y,BAD)||d<reach(m,dx,dy)*(inn())*.85||(m._tx||m._ty)&&!stand(m,x,y);
     if(bad){n--;choose(m,false,far)}else if(d>q+(m===TG0?.05:.03)){n--;if(!choose(m,true,far))m._cs=now+.6+m._cr*.6}}
   for(const m of E){if(m._gx==null)continue;if(!m.act&&!(m.hs>0&&!(m.ak>0)))walk(m,dt);if(!m.act&&C.side)aside(m,dt);if(!m.act){const e=P.x-m.x-P.y+m.y;if(Math.abs(e)>.12)m.face=e>=0?1:-1}m._rx=m.x;m._ry=m.y}};
 /* the hero is never blocked, so nobody can be boxed in. Instead a monster gives way: it steps aside, square to the hero's course, when the hero
    comes running at it, and nobody stays on or walks over the hero's own feet */
 const HV=[0,0,0,0],FEET=.42,GIVE=5.5;
 function aside(m,dt){const P=G.P,px=m.x-P.x,py=m.y-P.y,d=Math.hypot(px,py);if(d>1.6||!dt)return;const v=Math.hypot(HV[2],HV[3]);let sx=0,sy=0,w=0;
-  if(v/dt>.8&&v<1){const ux=HV[2]/v,uy=HV[3]/v,a=px*ux+py*uy,c=px*-uy+py*ux,s=c||m._cr-.5;if(a>-.25&&a<1.3&&Math.abs(c)<FEET){const k=s>0?1:-1;sx=-uy*k;sy=ux*k;w=FEET-Math.abs(c)}}
+  if(m!==TG0&&v/dt>.8&&v<1){/* not the one the hero is walking up to: it would keep backing off for ever */const ux=HV[2]/v,uy=HV[3]/v,a=px*ux+py*uy,c=px*-uy+py*ux,s=c||m._cr-.5;if(a>-.25&&a<1.3&&Math.abs(c)<FEET){const k=s>0?1:-1;sx=-uy*k;sy=ux*k;w=FEET-Math.abs(c)}}
   if(!w&&d<FEET){const r=d||1;sx=px/r||.7;sy=py/r||.7;w=FEET-d}
   if(w>0){const st=Math.min(w,GIVE*dt);G.move(m,sx*st,sy*st,.3,true)}}
 /* tiles a second: a quick leap in to strike, then a brisk step back to the place */
@@ -106,11 +109,11 @@ function walk(m,dt){const P=G.P,sp=G.speed(m),gd=Math.hypot(m._gx-P.x,m._gy-P.y)
   if(m._lag>.3)m._tx=m._ty=0;if(m._lag>.7){m._lag=0;m._gx=m.x;m._gy=m.y;m._at=now;m._cs=now+1;m.path=null}}
 /* a place to strike from: any point within the old reach, not only on its edge, that nobody else stands on or is walking to.
    The one the hero is fighting keeps it as its place */
-const RS=[.95,.78,.6];
+const RS=[.95,.78,.6],RW=[.98,.9,.82];
 function crush(m,x,y){let c=0;for(const o of ALL){if(o===m)continue;const X=ux(at(o,0)-x,at(o,1)-y),Y=uy(at(o,0)-x,at(o,1)-y),w=(bw(m)+bw(o))*.5*Math.max(.45,KK*.9),q=X*X+Y*Y;if(q<w*w)c+=.25*(1-Math.sqrt(q)/w);const v=Y/YK,g2=X*X+v*v,gp=10*Math.max(1,(bw(m)+bw(o))/50);if(g2<gp*gp)c+=.3+1.2*(1-Math.sqrt(g2)/gp)}return c}
 function strikeSpot(m,px,py){const P=G.P;
-  if(!m._sk||m._skt<now&&crush(m,m._sx,m._sy)>.5){let b=null,bc=1e9;const a0=Math.atan2(py,px);
-    for(let i=0;i<16;i++)for(const f of RS){const a=a0+(i&1?1:-1)*((i+1)>>1)*.393,cx=Math.cos(a),cy=Math.sin(a),r=reach(m,cx,cy)*f,x=P.x+cx*r,y=P.y+cy*r;let c=Math.hypot(x-m.x,y-m.y)*.5;if(c>=bc)continue;c+=crush(m,x,y);if(c<bc&&G.free(x,y,.3,true)){bc=c;b=[x,y]}}
+  if(!m._sk||m===TG0&&Math.hypot(m._ox,m._oy)>reach(m,m._ox,m._oy)+.02||m._skt<now&&crush(m,m._sx,m._sy)>.5){let b=null,bc=1e9;const a0=Math.atan2(py,px);
+    for(let i=0;i<16;i++)for(const f of V.kx?RW:RS){const a=a0+(i&1?1:-1)*((i+1)>>1)*.393,cx=Math.cos(a),cy=Math.sin(a),r=reach(m,cx,cy)*f,x=P.x+cx*r,y=P.y+cy*r;let c=Math.hypot(x-m.x,y-m.y)*.5;if(c>=bc)continue;c+=crush(m,x,y)+front(x,y);if(c<bc&&G.free(x,y,.3,true)){bc=c;b=[x,y]}}
     if(!b)b=[P.x+Math.cos(a0)*reach(m,px,py)*.95,P.y+Math.sin(a0)*reach(m,px,py)*.95];
     m._sk=1;m._ox=b[0]-P.x;m._oy=b[1]-P.y;m._skt=now+.3}
   m._sx=P.x+m._ox;m._sy=P.y+m._oy;if(m===TG0){m._tx=m._sx-m._gx;m._ty=m._sy-m._gy}return[m._sx,m._sy]}

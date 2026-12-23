@@ -45,7 +45,7 @@ R.kind=im=>{let k=KIND.get(im);if(k!==undefined)return k;k='';
   if(im.mob){if(MOBK[im.mob]&&im.geo){k=MOBK[im.mob];GEO.set(im,im.geo)}}/* motion packs (?mo=1) draw from a canvas that carries its own name and measures */
   else if(im.src){const m=/\/mobs\/(?:soft\/)?([a-z0-9]+)_([a-z]+)\./.exec(im.src),M=m&&MOBK[m[1]]&&window.MOBART_META&&MOBART_META[m[1]];if(M&&M[m[2]]){k=MOBK[m[1]];const c=M[m[2]];CELLS.set(im,c[0]);ANIM.set(im,m[2]);GEO.set(im,[c[4]/c[2],M.h/c[2]])}}
   else if(window.KSPR)for(const n in KSPR.sets){const S=KSPR.sets[n];const q0=/^(knight_m|knight_f|elf|mage)(_|$)/.exec(n);if(S&&q0)for(const T of[S,S.mv||{}])for(const a in T)if(T[a]&&T[a].strips&&T[a].strips.some(q=>q.c===im)){k={knight_m:'hero',knight_f:'kf',elf:n.slice(0,5)}[q0[1]]||q0[1];
-    const C=T[a].C,B=im.box,s=B?B.s:im.height,oy=B?B.oy:0;GEO.set(im,[((C-20)/C*s-oy)/im.height,194/C*s/im.height]);CELLS.set(im,Math.round(im.width/(T[a].strips.find(q=>q.c===im).w||im.height)))}}/* mv, box: extra attack strips and strips with their empty edges cut off, where they exist */
+    const C=T[a].C;GEO.set(im,[(C-20)/C,194/C]);CELLS.set(im,Math.round(im.width/(T[a].strips.find(q=>q.c===im).w||im.height)))}}/* mv: extra attack strips. GEO is measured in the whole cell, also for a strip with its empty edges cut off (im.box) */
   KIND.set(im,k);return k};
 /* materials of the figures added after the approval. a,b,c = r,g,b; s = saturation, L = brightness. Order matters: light sources first, then skin */
 const MAT={kf:(a,b,c,s,L)=>skin(a,b,c,s,L)?'face':s<.24&&L>70?'metal':'cloth',
@@ -58,15 +58,15 @@ const MAT={kf:(a,b,c,s,L)=>skin(a,b,c,s,L)?'face':s<.24&&L>70?'metal':'cloth',
 const BM={scorp:'sting'};/* what the sharp edge is made of, where it is not metal */
 MAT.elf_m=MAT.elf_f=MAT.elf;
 const skin=(a,b,c,s,L)=>a>b&&b>c&&s>.14&&s<.5&&L>115&&a-b>=(b-c)*.8,brown=(a,b,c,s,L)=>a>b&&b>=c&&s>.18&&L<115;
-/* silhouettes, 72 px tall at most: upper half with the fade toward the head, lower half the feet only */
+/* silhouettes, 72 px tall at most: upper half with the fade toward the head, lower half the feet only. F, oy: the whole cell's height and where a cut strip (im.box) starts in it, so the fade stays the same */
 const SIL=new Map();let ids=0;const IDS=new WeakMap();
 function sil(im,sx,sy,w,h,rgb,foot){let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);const k=i+'|'+sy+'|'+rgb+(R.f?'f':'');let S=SIL.get(k);
-  if(!S){const q=Math.min(1,72/h),n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={W,H,c:mk(W*n,H*2),ok:[]};
+  if(!S){const B=im.box,q=Math.min(1,72/(B?B.s:h)),n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={W,H,F:B?B.s*q:H,oy:B?B.oy*q:0,c:mk(W*n,H*2),ok:[]};
     if(SIL.size>90){const o=SIL.keys().next().value,O=SIL.get(o);O.c.width=0;SIL.delete(o)}}
   else SIL.delete(k);SIL.set(k,S);
   const c=S.i=Math.round(sx/w);if(!S.ok[c]){S.ok[c]=1;const L=R.LOOK,fy=foot*S.H;
     for(const feet of[0,1]){const g=S.c.getContext('2d');g.save();g.translate(0,feet*S.H);g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);
-      g.globalCompositeOperation='source-in';const G=g.createLinearGradient(0,feet?fy-S.H*L.foot.part:0,0,fy);G.addColorStop(0,`rgba(${rgb},${feet?0:Fv('cast','head')})`);if(!feet&&R.f)G.addColorStop(.6,`rgba(${rgb},.6)`);if(feet)G.addColorStop(.5,`rgba(${rgb},.8)`);G.addColorStop(1,`rgba(${rgb},1)`);
+      g.globalCompositeOperation='source-in';const G=g.createLinearGradient(0,feet?fy-S.F*L.foot.part:-S.oy,0,fy);G.addColorStop(0,`rgba(${rgb},${feet?0:Fv('cast','head')})`);if(!feet&&R.f)G.addColorStop(.6,`rgba(${rgb},.6)`);if(feet)G.addColorStop(.5,`rgba(${rgb},.8)`);G.addColorStop(1,`rgba(${rgb},1)`);
       g.fillStyle=G;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}}
   return S}
 /* drawn instead of the plain cast: lx,ly the direction FIGS worked out (fires turn it), a: 0..1, z: the region's own strength */
@@ -84,9 +84,16 @@ function* blur(p,w,h,r){const t=new Float32Array(w*h),n=2*r+1;for(let k=0;k<2;k+
     const c=new Float32Array(w);for(let y=0;y<=r&&y<h;y++)for(let x=0;x<w;x++)c[x]+=t[y*w+x];
     for(let y=0;y<h;y++){const o=y*w;for(let x=0;x<w;x++)p[o+x]=c[x]/n;const a=y+r+1<h?(y+r+1)*w:-1,b=y-r>=0?(y-r)*w:-1;for(let x=0;x<w;x++)c[x]+=(a<0?0:t[a+x])-(b<0?0:t[b+x])}yield}return p}
 /* d: pixels of a strip W x H, im: the sheet it came from, kind: 'hero' | 'orc' | 'stone'. Changes brightness only */
-R.shade=function*(d,W,H,kind,im){const N=W*H,A=new Float32Array(N),l=new Float32Array(N);let y0=H,y1=0;
+/* row: the FIGS row. A strip with its empty edges cut off (im.box) has its frames close together: they are set apart again for the work, so no frame's light
+   runs into the next one, and its feet are looked up in the whole cell. The result is the same as with the whole cells */
+R.shade=function*(d,W,H,kind,im,row){if(!row||!im.box){yield* shade(d,W,H,kind,im);return}
+  row.apart=1;const n=row.n,w=W/n,p=PAD,w2=w+p*2,D=new Uint8ClampedArray(w2*n*H*4);for(let y=0;y<H;y++)for(let c=0;c<n;c++){const o=(y*W+c*w)*4;D.set(d.subarray(o,o+w*4),(y*w2*n+c*w2+p)*4)}yield;
+  yield* shade(D,w2*n,H,kind,im,Math.ceil(im.box.s*row.Z)+2,row.iy);yield;
+  for(let y=0;y<H;y++)for(let c=0;c<n;c++){const o=(y*w2*n+c*w2+p)*4;d.set(D.subarray(o,o+w*4),(y*W+c*w)*4)}};
+const PAD=24;
+function* shade(d,W,H,kind,im,H0,iy){const N=W*H,A=new Float32Array(N),l=new Float32Array(N);let y0=H,y1=0;
   for(let i=0,k=0;i<N;i++,k+=4){A[i]=d[k+3]/255;l[i]=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*A[i];if(A[i]>.5){const y=i/W|0;if(y<y0)y0=y;if(y>y1)y1=y}}yield;
-  const ge=GEO.get(im);if(ge){y1=ge[0]*H;y0=y1-ge[1]*H}const fh=Math.max(8,y1-y0),r=Math.max(2,Math.round(fh*.045)),B=yield* blur(A.slice(),W,H,r),M=yield* blur(l.slice(),W,H,r);/* M/B: the local mean brightness of the figure itself, background left out */
+  const ge=GEO.get(im);if(ge){const h=H0||H;y1=ge[0]*h-(iy||0);y0=y1-ge[1]*h}const fh=Math.max(8,y1-y0),r=Math.max(2,Math.round(fh*.045)),B=yield* blur(A.slice(),W,H,r),M=yield* blur(l.slice(),W,H,r);/* M/B: the local mean brightness of the figure itself, background left out */
   let F=null;if(R.n)F=yield* blur(l.slice(),W,H,1);
   const MT=MAT[kind],FL=R.f?R.LOOK.F:null,gain=FL&&FL.gain[kind]||1,FC=R.LOOK.F.face,ds=FL&&FL.low[kind]||1,S=R.LOOK.shade,SM=FL&&FL.mat[kind]?Object.assign({},S,FL.mat[kind]):S,Q=R.LOOK.normal,lx=-.58,ly=-.5,lz=.64,fold=R.m?Q.mixFold:Q.fold;let sum=0,num=0;const nf=R.n?new Float32Array(N):null;/* mixFold: with m on, the folds are already deepened there */
   if(R.n){for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*W+1;x<W-1;x++,i++){if(A[i]<.03)continue;/* height = roundness + painted light and dark */const nx=-(B[i+1]-B[i-1])*r*Q.round-(F[i+1]-F[i-1])/255*fold,ny=-(B[i+W]-B[i-W])*r*Q.round-(F[i+W]-F[i-W])/255*fold;nf[i]=(nx*lx+ny*ly+lz)/Math.sqrt(nx*nx+ny*ny+1)/lz;sum+=nf[i]*A[i];num+=A[i]}}sum=sum/Math.max(1,num)||1}/* the mean stays 1: the figure as a whole gets neither darker nor lighter */
@@ -123,7 +130,10 @@ R.rock=s=>{if(!R.m&&!R.n||!s.painted)return s;const o=s.rel;if(o&&o.src===s.c&&o
    toward the light, metal and lit muscle are stronger and all the rest weaker: the shapes come forward, the scene stays as dark, and a frame has as many draws as before.
    Made from the finished row when night first needs it; until then the plain row stands in. D: FIGS row */
 const NQ=[];
-function* nightG(D){const n=D.n,W=D.W,H=D.H,w=W*n,g0=mk(w,H),g=g0.getContext('2d',{willReadFrequently:true});g.drawImage(D.c,0,0);const I=g.getImageData(0,0,w,H),d=I.data,N=w*H,A=new Float32Array(N),L=new Float32Array(N);yield;
+/* the night copy looks at its surroundings too, so frames that sit close together are set apart in the same way */
+function* nightG(D){if(!D.apart)return yield* night(D);const n=D.n,w=D.W,H=D.H,w2=w+PAD*2,put=(c,a,b)=>{const o=mk((b?w:w2)*n,H),g=o.getContext('2d');for(let i=0;i<n;i++)g.drawImage(c,i*a+(b?PAD:0),0,w,H,i*(b?w:w2)+(b?0:PAD),0,w,H);return o};
+  const c=put(D.c,w,0),N=yield* night({n,W:w2,H,c,kd:D.kd}),o=put(N,w2,1);c.width=0;N.width=0;return o}
+function* night(D){const n=D.n,W=D.W,H=D.H,w=W*n,g0=mk(w,H),g=g0.getContext('2d',{willReadFrequently:true});g.drawImage(D.c,0,0);const I=g.getImageData(0,0,w,H),d=I.data,N=w*H,A=new Float32Array(N),L=new Float32Array(N);yield;
   for(let i=0,k=0;i<N;i++,k+=4){A[i]=d[k+3]/255;L[i]=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*A[i]}yield;const B=yield* blur(A.slice(),w,H,1),M=yield* blur(L.slice(),w,H,4),MA=yield* blur(A.slice(),w,H,4),F=R.LOOK.F,dim=F.ndim[D.kd]||F.dim,bn=F.bladen[D.kd]||0;
   /* the blade: metal in one piece at the edge of the figure (grey rags are metal in specks only) */
   let K=null;if(bn){K=new Float32Array(N);for(let i=0,k=0;i<N;i++,k+=4)if(A[i]>.5){const a=d[k],b=d[k+1],c=d[k+2],m=Math.max(a,b,c);if(MAT[D.kd](a,b,c,m?(m-Math.min(a,b,c))/m:0,L[i]/A[i])==(BM[D.kd]||'metal'))K[i]=1}yield;

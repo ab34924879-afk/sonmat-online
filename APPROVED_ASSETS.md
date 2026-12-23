@@ -25,6 +25,7 @@
 | 거미 숲 강물 (물결·수심·물가 돌, 밤 중간 밝기 +5%) | 2026-12-23 | 538 | 96점 | `fieldfx/water.js`, `art/field/w{bed,deep,rock}.webp`, `?water=0`, `?wnight=0` | 폰 확인 완료. 다른 강·호수·바다는 B-074 |
 | 큰 강 나머지·연못·호수 (지역별 물 색, 여명의 들·거친 땅 조정) | 2026-12-23 | 543 | 95점 | `fieldfx/water.js`, `?water=0` | 폰 밝기·낮밤 전환 확인 완료. 걷기 끊김 수정 551·562 |
 | 바다 (모래·눈·화산재 해안, 너울·물자락·잔물결) | 2026-12-23 | 562 | 93점 | `fieldfx/sea.js`, `art/field/wsea.webp`, `wseabed.webp`, `?sea=0` | 폰 확인 완료(모습 좋음, 해안 걷기 110.8 → 111.6 FPS) |
+| 남자 기사 한손검 기본 공격 4종 (기존 베기, 반대 베기, 내려치기, 찌르기의 동작·검광·찌르기 섬광·휘두르는 소리, 밤에는 5~10% 어둡게) | 2026-12-24 | 582 | 96점 (95·94·97·96) | `art/characters/knight_m_w1h_atk_{back6v2,over6v2,thrust6v3}.webp`, `sprite/atkmix.js`, `sprite/hero-sprites.js`, `sprite/herobox.js`, `fieldfx/hitfeel.js` FOURS·bare, `?atkmix=0`, `?hitfx=2`, `?fxnight=0` | 폰 확인 완료(26분 연속 60 FPS) |
 | 사냥터 바닥 명도 (풀잎 끝 색, 풀잎 겹침 45%, 풀 다발 72%, 키 큰 풀 덧칠 20%, 늦게 로드된 바닥 다시 굽기) | 2026-12-21 | 472 | 95.4점 | `index.html` 바닥 그리기, `fieldfx/fieldfx.js`, `?fieldtone=0`, `?talldim=` | 실기기 성능 (B-005) |
 | 솔빛 길 경계 (마을 광장 돌바닥 가장자리, 흙길·풀밭 경계, 돌바닥 칸 경계 턱 제거) | 2026-12-21 | 474 시안 → main 479 (PR 156) | 96.5점 (자연스러움 97, 선명도 96, 그림체 통일 96, 플레이 가독성 97) | `fieldfx/fieldfx.js` pathEdge, `index.html` pathEdge·돌바닥, `?pathedge=0` | 실기기 FPS (B-002) |
 | 길 경계 다른 지역 확대 (본토 흙길, 여명의 마을·바람항·붉은모래 마을·잿불 마을 돌바닥, 사막 모래 경계. 솔빛·눈·얼음·화염 들판·단상은 유지) | 2026-12-21 | 482 (PR 166) | 97.0점, 지형 그래픽 최종 승인 | `index.html` pathEdge·PEXT·PEPLAT·PEPAVE, 복구 `?pathedge=0` / `?pathedge=solbit` |

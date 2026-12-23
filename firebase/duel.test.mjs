@@ -40,7 +40,7 @@ let n=0,hits=0;for(;n<90;n++){const q=await Promise.all([A.go('hit',{id,k:'atk'}
 ok('HP가 0이 되면 끝남',d.st=='done'&&d.res.why=='hp'&&d[d.res.w=='a'?'b':'a'].hp==0,d.res);console.log('     때린 횟수',hits,'걸린 시간',((d.res.t-d.t0)/1000).toFixed(1)+'초');
 r=await A.go('hit',{id,k:'atk'});ok('끝난 뒤 공격은 거절',!r.ok,r);r=await A.db('GET','duelp/'+id);ok('끝나도 재료는 못 읽음',r.st==401,r);
 async function start(){await both();const q=await A.go('ask',{to:B.uid,slot:0});if(!q.ok)return q;const y=await B.go('yes',{from:A.uid,slot:0});if(y.ok){const d=await now();await sleep(Math.max(0,d.t0-Date.now())+100);await both()}return y}
-r=await start();ok('바로 다시 결투',r.ok,r);await B.at(322.6,330.4);await sleep(200);await A.at(A.x,A.y);await A.go('check',{id:r.id});await sleep(1200);await B.at(322.6,330.4);await A.go('check',{id:r.id});d=await now();
+r=await start();ok('바로 다시 결투',r.ok,r);await B.at(325.1,332.9);await sleep(200);await A.at(A.x,A.y);await A.go('check',{id:r.id});await sleep(1200);await B.at(325.1,332.9);await A.go('check',{id:r.id});d=await now();
 ok('밖으로 나가면 짐',d.st=='done'&&d.res.why=='out'&&d.res.w=='a',d);
 B.x=317;B.y=324;
 for(let i=1;i<=3;i++){r=await start();ok(`끊김 시험 ${i}번째 시작`,r.ok,r);if(!r.ok)break;await A.db('DELETE','pres/yeomyeong/L0/'+A.uid);const t=Date.now();while(Date.now()-t<16000){await B.at(317,324);await B.go('check',{id:r.id});d=await now();if(d.st=='done')break;await sleep(900)}ok('돌아오지 않으면 무효',d.st=='done'&&d.res.why=='cut'&&!d.res.w,d.res)}

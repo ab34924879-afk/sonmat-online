@@ -1,4 +1,4 @@
-"""Natural idle, guard and walk sheets for painted monsters (B-102 draft):  python3 tools/build_mobmo.py [type ...]
+"""Natural idle, guard and walk sheets for painted monsters (B-106 draft):  python3 tools/build_mobmo.py [type ...]
 
 Nothing is drawn anew. ONE approved idle picture per facing is taken apart at its joints (shoulder, elbow, hand, weapon, neck, hip, knee, ankle)
 and posed like a jointed figure, so the monster stays the same painting while single parts of it move.

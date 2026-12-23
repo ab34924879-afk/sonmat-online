@@ -94,6 +94,15 @@ function rim(c,cw,hd){try{const w=c.width,h=c.height,t=document.createElement('c
   const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d'),d=hd?1:Math.max(1,Math.round(cw/200));
   g.globalAlpha=hd?.5:.42;for(const[a,b]of[[d,0],[-d,0],[0,d],[0,-d]])g.drawImage(t,a,b);g.globalAlpha=hd?0:.22;if(g.globalAlpha)for(const[a,b]of[[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(t,a,b);
   g.globalAlpha=1;g.drawImage(c,0,0);t.width=t.height=0;return o}catch(e){return c}}
+/* B-113: over half of every cell is empty, so a strip keeps only the part its row really uses (sprite/herobox.js, measured ahead of time;
+   ?crop=0 = whole cells as before). Offsets and cell width change in steps of 8 px, so the browser's shrinking lands on the same pixel groups and the
+   picture on screen stays the same. c.box tells world/figclear.js where the piece sits in its cell. The free edge covers the edge line and the calm walk's shift */
+const CROP=Q.get('crop')!=='0';
+function crop(c,S,r,cw,q,A){const R=CROP&&window.HEROBOX&&HEROBOX[S.src]&&HEROBOX[S.src][r];if(!R)return null;
+  let m=3,u=3;if(A)for(const a of A){m=Math.max(m,3+Math.abs(a[1])*q);u=Math.max(u,3+cw*Math.abs(1-a[0]))}
+  const ox=Math.max(0,Math.floor((R[0]*q-m)/8)*8),oy=Math.max(0,Math.floor((R[1]*q-u)/8)*8),w=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[2]*q+m))+ox)/8),h=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[3]*q+u))+oy)/8);
+  if(w*h>cw*cw*.92)return null;const d=document.createElement('canvas');d.width=w*S.n;d.height=h;const g=d.getContext('2d'),cx=Math.min(w,cw-ox),cy=Math.min(h,cw-oy);
+  for(let k=0;k<S.n;k++)g.drawImage(c,k*cw+ox,oy,cx,cy,k*w,0,cx,cy);return{c:d,w,h,ox,oy}}
 function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new Image();im.decoding='async';
   im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
     /* b445 sharp sets (elf first, as the sample): the strip is cut at the size the figure really has on screen (field zoom included),
@@ -105,7 +114,8 @@ function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new I
       if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
           g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
-      S.strips.push({c:RIM?(SOFTRIM?rimSoft(c):rim(c,cw,S.hd&&!COARSE)):c,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
+      const B=crop(c,S,r,cw,q,A),d=B?B.c:c,e=RIM?(SOFTRIM?rimSoft(d):rim(d,cw,S.hd&&!COARSE)):d;if(B)e.box={ox:B.ox,oy:B.oy,s:cw};if(e!==c)c.width=0;if(B&&e!==d)d.width=0;
+      S.strips.push(B?{c:e,w:B.w,h:B.h,ox:B.ox,oy:B.oy}:{c:e,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
   im.src='art/characters/'+S.src+'?v=465'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};
@@ -167,7 +177,7 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;
-  if(MIXON&&ent===K.me&&S!==SH.die){const X=mixSheet(look,SH,an,true);if(X&&ent.mix&&f>0&&f<7){K.n++;K.last=[an,row,f];const o=out(X,row,f-1,SH.atk.src,f);o.a=1;return o}}
+  if(MIXON&&S!==SH.die){const own=ent===K.me,X=mixSheet(look,SH,an,own||S===SH.atk,own);if(X&&(own?ent.mix:S===SH.atk)&&f>0&&f<7){K.n++;K.last=[an,row,f];const o=out(X,row,f-1,SH.atk.src,f);o.a=1;return o}}
   K.n++;/* draw count, read by the test harness */K.last=[an,row,f];const o=out(S,row,f);o.a=fade(SH);return o};
 /* b449: start downloading your own hero's sheets as soon as this file runs (the save already says who you are), not when the field first draws.
    The class's plain set only; a weapon's own set follows once the items are known (the plain set covers it meanwhile). */
@@ -176,16 +186,24 @@ try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot
   if(s&&s.lv&&['knight','elf','mage','squire'].includes(s.cls))sheetsK({cls:s.cls,g:s.gender==='f'?'f':'m'},'',true)}}catch(e){}
 /* B-113 more plain-attack motions (?atkmix=0 = the one drawn swing for every blow, as before). The approved attack8 sheet stays blow sA (right to left);
    sB backhand, sC overhead and sE thrust have their own sheets of 6 frames (1..6), frames 0 and 7 are the approved sheet's guard pose, so every blow
-   starts and ends on the same picture. Only your own hero's plain attack uses them (ent.mix is set by doAttack, skills clear it); while a sheet is still
-   loading the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
+   starts and ends on the same picture. For your own hero only the plain attack uses them (ent.mix is set by doAttack, skills clear it). Other players' blows
+   arrive as the same sA/sB/sC/sE they always sent, so they are shown from the same sheets and nothing new goes over the network; their sheets are shared by
+   everyone with that look, load on the first such blow and only while the sharp-set memory budget (HDMB) allows. While a sheet is still loading, or when
+   there is no room, the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
 const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back',sC:'over',sE:'thrust'}};
 function mixKey(look){const v=look&&wvar(look),k=v?look.cls+'_'+look.g+'_'+v:'';return MIXON&&MIX[k]?k:''}
-function mixSheet(look,SH,an,load0){const k=mixKey(look);if(!k||SH!==SETS[k])return null;
+/* the extra sheets of a look nobody has shown for a minute are let go (they load again on the next such blow) */
+let relT=0;function mixFree(){const t=performance.now();if(t-relT<5000)return;relT=t;for(const k in SETS){const s=SETS[k];if(s&&s.mv&&t-(s.used||0)>60000){for(const a in s.mv)s.mv[a].strips=null;if(s.hdMB)s.hdMB-=s.mv.sB.mb;s.mv=null}}}
+function mixSheet(look,SH,an,load0,own){mixFree();const k=mixKey(look);if(!k||SH!==SETS[k])return null;
   /* not enumerable: the set's own loops (ready, bad, fade, trim) keep looking at the five approved sheets only */
-  if(!SH.mv){if(!load0)return null;const mv={};for(const a in MIX[k]){const S=mv[a]={src:k+'_atk_'+MIX[k][a]+'6.webp',C:300,n:6,B:194,hd:SH.atk.hd};load(S)}Object.defineProperty(SH,'mv',{value:mv})}
+  if(!SH.mv){if(!load0||!MIX[k][an]&&!own)return null;const mv={};for(const a in MIX[k])mv[a]={src:k+'_atk_'+MIX[k][a]+'6v2.webp',C:300,n:6,B:194,hd:SH.atk.hd};
+    const mb=setMB(mv,SH.atk.hd);if(!own&&SH.hdMB&&hdUsed()+mb>HDMB)return null;if(SH.hdMB)SH.hdMB+=mb;for(const a in mv){mv[a].mb=mb;load(mv[a])}Object.defineProperty(SH,'mv',{value:mv,writable:true,configurable:true})}
   const S=SH.mv[an];return S&&S.ready?S:null}
 K.mixes=look=>!!mixKey(look);
 /* the sheet the blade trail should follow for blow an, or '' for the approved one */
 K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
+/* how that blow reads on the struck body, from the drawn blade tips: {thrust} or the way the edge crosses the screen {x,y} (row: sheet row) */
+K.mixBlow=(look,an,row)=>{const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;if(an==='sE')return{thrust:1};
+  const a=T[row][3],b=T[row][4];if(!a||!b)return null;const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);return l>.05?{x:x/l,y:y/l}:null};
 window.KSPR=K;
 })();

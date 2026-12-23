@@ -4,7 +4,7 @@ motion starts and ends on exactly the same picture.
 Input: raw 2400x1200 RGBA drawings (4x2 cells of 600 px), one per facing: {raw}/{facing}_{motion}.png
 Each frame is moved by up to 6 px so its boots sit on the boots of the same frame of the approved sheet (no foot sliding between motions).
 Blade tips for the sword trail: TIPS are read off the drawings by eye (cell px / 1.2), then snapped to the end of the blade.
-  python3 -I tools/build_atkmix.py RAW_DIR      (writes art/characters/*_atk_*6.webp, sprite/atkmix.js, tools/out/atkmix_*.png)"""
+  python3 -I tools/build_atkmix.py RAW_DIR      (writes art/characters/*_atk_*6v2.webp, sprite/atkmix.js, tools/out/atkmix_*.png)"""
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -14,14 +14,14 @@ AX=[114,113,113,110,107,102,110,117]
 ROWS='S SW W NW N NE E SE'.split()
 C,B,FY=300,194.0,280
 TIPS={
- 'back':{'S':[(186,63),(174,63),(176,167),(92,213)],'SW':[(188,64),(184,60),(25,155),(16,121)],'W':[(186,66),(177,57),(17,123),(5,116)],'NW':[(62,77),(60,77),(23,87),(14,81)],
-         'N':[(79,67),(70,74),(157,78),(211,103)],'NE':[(75,71),(69,70),(214,100),(238,120)],'E':[(188,67),(80,63),(213,122),(236,122)],'SE':[(182,62),(122,57),(217,120),(224,166)]},
- 'over':{'S':[(110,32),(121,18),(102,70),(127,195)],'SW':[(94,23),(134,6),(40,65),(30,208)],'W':[(92,12),(139,6),(24,56),(11,158)],'NW':[(95,23),(133,7),(28,62),(27,153)],
-         'N':[(140,30),(132,17),(165,60),(186,114)],'NE':[(146,30),(119,10),(212,71),(224,152)],'E':[(141,25),(94,12),(203,55),(219,172)],'SE':[(113,25),(104,6),(220,89),(211,172)]},
- 'thrust':{'S':[(54,192),(52,188),(112,208),(121,212)],'SW':[(44,168),(48,164),(18,162),(8,145)],'W':[(39,138),(44,138),(9,132),(5,115)],'NW':[(60,102),(60,102),(30,96),(14,88)],
-         'N':[(167,110),(166,113),(176,105),(189,94)],'NE':[(187,117),(174,121),(201,105),(227,85)],'E':[(181,142),(177,145),(204,135),(242,122)],'SE':[(160,172),(167,168),(209,163),(238,148)]}}
-# frame k takes the drawing of frame v: the NW backhand's drawn frame 5 lifts the blade straight up between two forward poses
-SAME={('back','NW'):{5:4}}
+ 'back':{'S':[(188,50),(180,50),(192,181),(62,186)],'SW':[(174,52),(171,37),(140,203),(34,175)],'W':[(185,40),(167,35),(50,195),(19,138)],'NW':[(143,50),(160,46),(33,195),(19,125)],
+         'N':[(61,55),(59,58),(55,62),(206,71)],'NE':[(73,60),(65,60),(196,73),(229,90)],'E':[(84,50),(71,59),(214,95),(219,152)],'SE':[(140,45),(111,45),(215,134),(170,187)]},
+ 'over':{'S':[(110,32),(121,18),(102,70),(133,204)],'SW':[(94,23),(134,6),(40,65),(28,212)],'W':[(92,12),(139,6),(24,56),(12,157)],'NW':[(95,23),(133,7),(28,62),(27,154)],
+         'N':[(140,30),(132,17),(165,60),(186,116)],'NE':[(146,30),(119,10),(212,71),(229,155)],'E':[(141,25),(94,12),(203,55),(219,173)],'SE':[(113,25),(104,6),(220,89),(214,180)]},
+ 'thrust':{'S':[(55,192),(58,194),(123,222),(119,222)],'SW':[(66,161),(59,161),(21,153),(8,149)],'W':[(58,137),(57,140),(6,124),(7,117)],'NW':[(69,104),(61,104),(28,97),(14,87)],
+         'N':[(157,97),(158,104),(164,98),(175,85)],'NE':[(180,120),(174,123),(203,106),(234,81)],'E':[(172,139),(171,142),(215,132),(247,117)],'SE':[(152,168),(154,167),(207,168),(242,145)]}}
+# frame k takes the drawing of frame v (none needed since the second round of drawings)
+SAME={}
 ref=Image.open(f'art/characters/{HERO}_attack8.webp').convert('RGBA')
 def boots(c):
     a=np.asarray(c).astype(np.float32);return a[232:290,:,:3].mean(2)*(a[232:290,:,3]/255),a[232:290,:,3]/255
@@ -50,8 +50,12 @@ for m in TIPS:
                 if near.sum()<3:print('no blade near',m,d,k,(gx,gy));continue
                 q=np.hypot(xx[near]-150,yy[near]-170) if m!='thrust' or d!='S' else yy[near]
                 i=int(np.argmax(q));tx,ty=int(xx[near][i]),int(yy[near][i]);tr[k]=[round((tx-AX[r]-39)/B,4),round((ty-FY)/B,4)]
+                if m=='thrust':# and the way the blade points: the long axis of the last 26 px of blade
+                    nb=np.hypot(xx-tx,yy-ty)<26;px,py=xx[nb]-tx,yy[nb]-ty;w,v=np.linalg.eigh(np.cov(px,py));vx,vy=v[:,1]
+                    if vx*px.mean()+vy*py.mean()>0:vx,vy=-vx,-vy
+                    tr[k]+=[round(float(vx),3),round(float(vy),3)]
         tips.append(tr)
-    n=f'{HERO}_atk_{m}6.webp';sheet.save(f'art/characters/{n}',quality=90,method=6,alpha_quality=95);table[n]=tips
+    n=f'{HERO}_atk_{m}6v2.webp';sheet.save(f'art/characters/{n}',quality=90,method=6,alpha_quality=95);table[n]=tips
     dbg=Image.new('RGBA',sheet.size,(90,110,80,255));dbg.alpha_composite(sheet);g=ImageDraw.Draw(dbg)
     for r in range(8):
         for k in range(1,5):

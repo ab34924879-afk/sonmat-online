@@ -50,15 +50,14 @@ U.stones=function*(g,E){const{T,N,HW,HH,OX,STONE,CAVE,noise,i0,i1,j0,j1}=E,at=(i
       const x=u+(noise(u*.9,v*.9,71)-.5)*.9-.5,y=v+(noise(u*.9,v*.9,72)-.5)*.9-.5,X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,f=st(X,Y)*(1-fx)*(1-fy)+st(X+1,Y)*fx*(1-fy)+st(X,Y+1)*(1-fx)*fy+st(X+1,Y+1)*fx*fy;
       const lone=f>.3&&H(p,q,3)<(f-.3)*2.2;/* a few loose ones past the edge */if(f<=.5&&!lone)continue;
       if(at(Math.floor(u-.26),Math.floor(v))==CAVE||at(Math.floor(u+.26),Math.floor(v))==CAVE||at(Math.floor(u),Math.floor(v-.26))==CAVE||at(Math.floor(u),Math.floor(v+.26))==CAVE)continue;
-      const w=(f>.5?.245:.15)*(.8+H(p,q,4)*.36),n=5+(H(p,q,5)*3|0),a0=H(p,q,6)*6.283,P=[];for(let z=0;z<n;z++){const t=a0+z/n*6.283,rr=w*(.84+H(p*9+z,q,7)*.34),du=Math.cos(t)*rr*1.08,dv=Math.sin(t)*rr;P.push((du-dv)*HW,(du+dv)*HH)}
+      const w=(f>.5?.245:.15)*(.8+H(p,q,4)*.36),n=7+(H(p,q,5)*3|0),a0=H(p,q,6)*6.283,P=[];for(let z=0;z<n;z++){const t=a0+z/n*6.283,rr=w*(.8+H(p*9+z,q,7)*.42),du=Math.cos(t)*rr*1.08,dv=Math.sin(t)*rr;P.push((du-dv)*HW,(du+dv)*HH)}
       L.push([(u-v)*HW+OX,(u+v)*HH,P,H(p,q,8),f])}}}
   if(!L.length)return;
-  const path=(l,k,ox,oy)=>{const P=l[2],X=l[0]+ox,Y=l[1]+oy;g.moveTo(X+P[0]*k,Y+P[1]*k);for(let z=2;z<P.length;z+=2)g.lineTo(X+P[z]*k,Y+P[z+1]*k);g.closePath()};
+  const path=(l,k,ox,oy)=>{const P=l[2],X=l[0]+ox,Y=l[1]+oy;const n=P.length,e=.28;for(let z=0;z<n;z+=2){const a=(z+n-2)%n,b=(z+2)%n;g[z?'lineTo':'moveTo'](X+(P[z]+(P[a]-P[z])*e)*k,Y+(P[z+1]+(P[a+1]-P[z+1])*e)*k);g.quadraticCurveTo(X+P[z]*k,Y+P[z+1]*k,X+(P[z]+(P[b]-P[z])*e)*k,Y+(P[z+1]+(P[b+1]-P[z+1])*e)*k)}g.closePath()};
   const all=function*(k,ox,oy,fill){for(let n=0;n<L.length;n+=400){g.fillStyle=fill;g.beginPath();for(let m=n;m<Math.min(L.length,n+400);m++)path(L[m],k,ox,oy);g.fill('nonzero');yield 0}};
-  yield*all(1.38,.4,1.3,'hsl(32,10%,19%)');/* the dark line under the edge */
-  yield*all(1.38,0,0,'hsl(34,8%,38%)');/* mortar: under the stones it closes to one bed */
-  for(let n=0;n<L.length;n++){if(n%160==159)yield 0;const l=L[n],c=l[3],Li=44+c*8,h=33+c*7;g.fillStyle=`hsl(${h},8%,${Li-9}%)`;g.beginPath();path(l,1,.5,.9);g.fill();g.fillStyle=`hsl(${h},9%,${Li}%)`;g.beginPath();path(l,1,0,0);g.fill();
-    /* worn faces: a few pits and a hairline of light on the upper left */
-    g.strokeStyle='rgba(255,246,226,.13)';g.lineWidth=.7;g.beginPath();path(l,.86,-.3,-.5);g.stroke();
-    if(c>.45)for(let z=0;z<4;z++){const a=H(n0(l[0]),n0(l[1]),20+z)*6.283,d=H(n0(l[0]),n0(l[1]),30+z)*8;g.fillStyle=z&1?'rgba(28,24,20,.28)':'rgba(255,248,230,.14)';g.fillRect(l[0]+Math.cos(a)*d*1.3,l[1]+Math.sin(a)*d*.65,1.5,.9)}}};
+  yield*all(1.24,.5,1.2,'hsl(32,10%,17%)');/* the dark line under the edge */
+  yield*all(1.24,0,0,'hsl(34,8%,31%)');/* mortar: under the stones it closes to one bed */
+  for(let n=0;n<L.length;n++){if(n%160==159)yield 0;const l=L[n],c=l[3],Li=45+c*9,h=33+c*7;g.fillStyle=`hsl(${h},8%,${Li-9}%)`;g.beginPath();path(l,1,.5,.9);g.fill();g.fillStyle=`hsl(${h},9%,${Li}%)`;g.beginPath();path(l,1,0,0);g.fill();}
+  /* the grain of real stone, from the paving photo the game already has */
+  if(E.pat)for(let n=0;n<L.length;n+=200){g.save();g.beginPath();for(let m=n;m<Math.min(L.length,n+200);m++)path(L[m],1.24,0,0);g.globalCompositeOperation='overlay';g.globalAlpha=.8;g.fillStyle=E.pat;g.fill('nonzero');g.globalCompositeOperation='color';g.globalAlpha=.92;g.fillStyle='hsl(36,9%,50%)';g.fill('nonzero');g.restore();yield 0}};
 })();

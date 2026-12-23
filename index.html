@@ -13059,7 +13059,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   if(FXG&&FNR)for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){const q=id(i,j);if(FNR(q)!=22)continue;rT(i,j,9);const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
     if(h<.35){g.fillStyle='rgba(84,128,58,.5)';for(let k=0;k<5;k++){const[x,y]=inD(X,Y);g.beginPath();g.ellipse(x,y,3+r()*5,1.5+r()*2.4,0,0,6.283);g.fill()}}
     else if(h>.7&&r()<.55){const[x,y]=inD(X,Y),m=r()<.5?-1:1;g.strokeStyle='rgba(15,12,20,.5)';g.lineWidth=.9;g.beginPath();g.moveTo(x-10*m,y-4+r()*3);g.lineTo(x-2*m,y+r()*3);g.lineTo(x+4*m,y-2+r()*3);g.lineTo(x+(8+r()*6)*m,y+3+r()*3);g.stroke()}}
-  if(FXG&&FNR&&DLAY)yield*UPFIX.stones(g,{T,N,HW,HH,OX,STONE,CAVE,noise,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});
+  if(FXG&&FNR&&DLAY)yield*UPFIX.stones(g,{pat:gp('cobble',5.5),T,N,HW,HH,OX,STONE,CAVE,noise,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});
   if(FXG&&window.FIRENEST)try{FIRENEST.ground(g,FXE)}catch(e){console.warn('FIRENEST',e)}
   /* b382 빙결 호수: deep water shows dark teal through the middle of the ice, long pressure cracks run across it, wind-swept snow lies in streaks.
      Drawn in tile space through the iso transform, baked once with the ground chunk */
@@ -15826,7 +15826,7 @@ function draw(){
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
-      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);if(WGO)gStep(MOBILE?8:12,2);else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(J.full?3:now?(MOBILE?10:12):MOBILE?5:7,now&&!J.full?4:1)}}}}
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);if(WGO)gStep(MOBILE?8:12,2);else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(J.full?3:now?(MOBILE?10:12):MOBILE?5:7,now&&!J.full?4:J.full?2:1)}}}}
   {const w=(CLP||UPF)&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
   if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);

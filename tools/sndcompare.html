@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>손맛 소리 비교</title>
-<meta name="claude:search" content="손맛 온라인의 지금 소리와 1차, 2차 시안을 번갈아 들어 보는 비교 청취 화면. 성취음 7개, 전투 소리, 지역 이동 음악, 음량 조절을 듣고 평가를 골라 결과를 복사한다. 흰 바탕에 짙은 솔잎색.">
+<meta name="claude:search" content="손맛 온라인의 지금 소리와 3차 후보를 번갈아 들어 보는 비교 청취 화면. 실제 녹음으로 만든 성취음 8개, 여행 음악 4곡, 전투 소리, 음량 조절을 듣고 평가를 골라 결과를 복사한다. 흰 바탕에 짙은 솔잎색.">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1f1a);--ink:light-dark(#14241e,#e9f2ec);--dim:light-dark(#52645c,#a5b8ae);--line:light-dark(#cbd8d0,#2d463c);--pine:light-dark(#14493a,#1b5a48);--soft:light-dark(#e8f1ec,#17302a);--hot:light-dark(#c23a22,#ff8268)}
@@ -20,61 +20,74 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 <header><div><h1>손맛 소리 비교</h1><p>지금 게임의 소리와 시안을 같은 소리 장치로 번갈아 들어요. 게임에는 아직 넣지 않았어요. 폰 볼륨은 한 번 정한 뒤 바꾸지 말고 들어 주세요.</p></div></header>
 <main>
 <div id="say" role="status">음악 불러오는 중</div>
-<h2>성취음 7개</h2><p>지금 게임 소리, 1차 시안, 2차 시안을 차례로 들어 보세요. 반복 듣기로는 오래 들어도 피곤하지 않은지 확인할 수 있어요.</p>
+<h2>성취음 3차 후보</h2><p>이번에는 전자 합성음을 쓰지 않았어요. 실제 악기 연주와 쇠, 나무, 유리를 때리고 깨뜨린 녹음을 겹쳐 만들었어요. 소리마다 가와 나 두 가지예요.</p>
 <div class="row"><button id="match" aria-pressed="false">크기 맞춰 듣기</button><button id="rep" aria-pressed="false">5번 반복 듣기</button></div>
 <p class="dim">크기 맞춰 듣기는 음량 차이를 없애고 음색만 비교할 때 켜요. 끄면 파일 그대로의 크기로 들려요.</p>
-<div class="row"><button data-all="0">지금 모두 듣기</button><button data-all="1">1차 모두 듣기</button><button data-all="2">2차 모두 듣기</button></div><p></p>
+<div class="row"><button data-all="0">지금 모두 듣기</button><button data-all="1">가 모두 듣기</button><button data-all="2">나 모두 듣기</button></div><p></p>
 <div id="ach"></div>
+<h2>여행 음악 후보</h2><p>이끼 들판 같은 초보 사냥터에서 나오는 음악이에요. 여유롭게 여행하는 느낌에 가장 가까운 곡을 골라 주세요. 다섯 곡의 크기는 같게 맞췄어요.</p><div id="tr"></div><div class="row" style="margin-top:8px"><button id="tstop">음악 멈춤</button></div><div class="row vote" id="v_travel" style="margin-top:8px"></div>
 <h2>전투 소리</h2><p>10마리와 싸우는 12초 장면이에요. 시안은 휘두르기와 발소리를 키우고, 치명타가 찌그러지지 않게 하고, 멀리 있는 궁수와 마법사 소리를 줄였어요.</p>
 <div class="row"><button class="main" id="f0">지금 듣기</button><button class="main" id="f1">시안 듣기</button><button id="stop">멈춤</button></div><div class="row vote" id="v_fight" style="margin-top:8px"></div>
-<h2>지역 이동 음악</h2><p>두 지역을 오가 보세요. 지금은 돌아올 때마다 곡이 처음부터 나오고, 시안은 듣던 곳부터 이어져요. 경계에서 잠깐 넘어간 것으로는 곡이 바뀌지 않아요.</p>
+<h2>음악이 이어지는 방식</h2><p>두 지역을 오가 보세요. 지금은 돌아올 때마다 곡이 처음부터 나오고, 시안은 듣던 곳부터 이어져요. 경계에서 잠깐 넘어간 것으로는 곡이 바뀌지 않아요.</p>
 <div class="row" id="mus"><button id="m0" aria-pressed="false">지금 방식</button><button id="m1" aria-pressed="true">시안 방식</button></div>
 <div class="row" style="margin-top:8px"><button class="main" id="z0">솔빛 마을로</button><button class="main" id="z1">이끼 들판으로</button><button id="edge">경계 오가기 10초</button><button id="mstop">음악 끄기</button></div><div class="row vote" id="v_music" style="margin-top:8px"></div>
 <h2>음량 따로 조절</h2><p>시안에서만 움직여요. 전투 소리의 '시안 듣기'가 나오는 동안 바꿔 보세요.</p><div class="box" id="vol"></div>
-<h2>결과 보내기</h2><textarea id="memo" placeholder="덧붙일 말 (예: 레벨업이 종소리가 너무 길어요)" aria-label="덧붙일 말"></textarea>
+<h2>녹음 출처와 이용 조건</h2><p>모두 CC0라서 상업적으로 무료로 쓸 수 있고 표기 의무도 없어요. 각 배포 페이지에서 확인했어요.</p><div id="src"></div>
+<h2>결과 보내기</h2><textarea id="memo" placeholder="덧붙일 말 (예: 레벨업이 강화 성공은 더 짧게)" aria-label="덧붙일 말"></textarea>
 <div class="row" style="margin-top:8px"><button class="main" id="copy">결과 복사</button></div><textarea id="res" readonly aria-label="복사할 결과" style="margin-top:8px"></textarea>
 </main>
 <script src="engine.js"></script>
 <script>{
 const $=i=>document.getElementById(i),say=t=>$('say').textContent=t;
-const A=[['enhOk','enh_ok','강화 성공','지금은 장비 줍기와 같은 소리'],['dropRare','drop_rare','희귀 장비 드롭','지금은 소리가 없음'],['lvlUp','level_up','레벨업','지금은 버프와 같은 소리'],['cls2','job2_complete','2차 전직',''],['enhFail','enh_fail','강화 실패','지금은 증발과 같은 소리'],['enhBreak','enh_break','장비 증발','지금은 실패와 같은 소리'],['buffOn','buff_start','버프 시작','지금은 레벨업과 같은 소리']];
-/* loudest 50 ms of the present sounds as heard in the game, dBFS */const NOW={enhOk:-24.9,dropRare:-21.3,lvlUp:-21.3,cls2:-23.5,enhFail:-29,enhBreak:-28.6,buffOn:-21.3};
+const A=[['enhOk','enh_ok','강화 성공','가: 쇠를 제대로 때린 한 방. 나: 대장장이의 두 번 두드림'],['enhFail','enh_fail','강화 실패','가: 둔탁하게 막힌 쇠. 나: 뚝 끊기는 모루와 부러지는 나무'],['enhBreak','enh_break','장비 증발','가: 쇠와 유리가 깨져 흩어짐. 나: 돌처럼 부서지고 파편이 떨어짐'],['lvlUp','level_up','레벨업','가: 하프와 현악. 나: 파이프오르간과 하프, 종'],['jobK','job1_complete','1차 전직 완료','가: 북과 금관 화음. 나: 현악과 호른, 종. 지금은 기사 전직음이 나와요'],['cls2','job2_complete','2차 전직','가: 세 번 쌓아 올리는 금관과 심벌, 징. 나: 현악, 오르간, 하프와 울리는 종'],['dropRare','drop_rare','희귀 장비 드롭','가: 반짝이는 금속 종. 나: 하프가 쓸고 올라가 큰 종. 지금은 소리가 없음'],['buffOn','buff_start','버프 시작','가: 부드러운 하프 세 음과 비올라. 나: 하프 두 음과 바이올린']];
+const MU=[['now','지금 음악','Pretty Maiden · Mageonduty','audio/bgm/plains.mp3',-14.8],['road','여행 1','The road we use to travel when we were kids · Komiku. 어린 시절의 여행길을 그린 곡','audio/bgm2/road.mp3',-17.4],['river','여행 2','Down the river · Komiku. 강을 따라 내려가는 곡. 음이 가장 드문드문해요','audio/bgm2/river.mp3',-17.5],['grass','여행 3','GrassLands · DST. 중세 풍의 순한 넓은 들판 곡','audio/bgm2/grass.mp3',-17.4],['meadow','여행 4','Lost in the Meadows · HaelDB. 아주 부드러운 초원 곡','audio/bgm2/meadow.mp3',-17.4]];
+const SR=[['하프, 종, 글로켄슈필, 오르간, 모루, 브레이크 드럼, 심벌, 징, 큰북','VCSL · Versilian Studios','https://github.com/sgossner/VCSL'],['호른, 트럼펫, 트롬본, 튜바, 현악, 팀파니, 윈드차임','VSCO 2 Community Edition · Versilian Studios','https://github.com/sgossner/VSCO-2-CE'],['모루를 치는 망치','Blacksmith\'s Hammer','https://opengameart.org/content/blacksmiths-hammer'],['쇠와 나무','100 CC0 metal and wood SFX · rubberduck','https://opengameart.org/content/100-cc0-metal-and-wood-sfx'],['깨지고 떨어지는 소리','75 CC0 breaking / falling / hit SFX · rubberduck','https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx'],['유리','Glass Break · Till Behrend','https://opengameart.org/content/glass-break'],['여행 1','Komiku (Loyalty Freak Music)','https://opengameart.org/content/the-road-we-use-to-travel-when-we-were-kids'],['여행 2','Komiku (Loyalty Freak Music)','https://opengameart.org/content/down-the-river'],['여행 3','DST','https://opengameart.org/content/grasslands-theme'],['여행 4','HaelDB','https://opengameart.org/content/lost-in-the-meadows']];
+/* loudest 50 ms of the present sounds as heard in the game, dBFS */const NOW={jobK:-19.2,enhOk:-24.9,dropRare:-21.3,lvlUp:-21.3,cls2:-23.5,enhFail:-29,enhBreak:-28.6,buffOn:-21.3};
 const P={x:0,y:0},cfg=on=>{const s=mkSND2();s.set(on?'1':'0');return s},S=[mkSND('now',cfg(0),P),mkSND('draft',cfg(1),P)];
-const raw=[,{},{}],K='snd-compare-votes';let match=false,rep=false,ver=2,T=[],V={};try{V=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const raw=[,{},{}],K='snd-compare-votes3';let match=false,rep=false,ver=1,T=[],V={};try{V=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}res()};
 /* music is fetched whole into blob: addresses, so it can pass through the sound engine wherever the page is framed */
 window.BGMURL={};let tp=null;const tunes=()=>{say('음악 불러오는 중');return tp=tp||Promise.all(['town','plains'].map(async n=>{const r=await fetch('audio/bgm/'+n+'.mp3');if(!r.ok)throw 0;BGMURL[n]=URL.createObjectURL(await r.blob())})).then(()=>true).catch(()=>{tp=null;say('음악을 못 불러왔어요. 다시 눌러 주세요.');return false})};/* the engines read these addresses when they start, so nothing can be pressed before */document.querySelector('main').inert=true;tunes().then(ok=>{document.querySelector('main').inert=false;if(ok)say('준비됐어요. 아무 소리나 눌러 보세요.')});
 /* wake one engine, silence the other; resolves when its files are in */
-let cur=-1;async function use(k){S[k].init();S[k].wake();S[1-k].pause();cur=k;const n=()=>Object.keys(S[k].SB).filter(x=>!x.startsWith('v2/')).length;for(let i=0;i<200&&n()<61;i++){say(`소리 불러오는 중 ${n()} / 61`);await new Promise(r=>setTimeout(r,60))}if(S[k].ctx&&S[k].ctx.state!='running')await S[k].ctx.resume();say(n()<61?'일부 소리를 못 불러왔어요. 새로 고침해 주세요.':'');put()}
+let cur=-1;async function use(k){if(k&&tk)toff();S[k].init();S[k].wake();S[1-k].pause();cur=k;const n=()=>Object.keys(S[k].SB).filter(x=>!x.startsWith('v3a/')).length;for(let i=0;i<200&&n()<61;i++){say(`소리 불러오는 중 ${n()} / 61`);await new Promise(r=>setTimeout(r,60))}if(S[k].ctx&&S[k].ctx.state!='running')await S[k].ctx.resume();say(n()<61?'일부 소리를 못 불러왔어요. 새로 고침해 주세요.':'');put()}
 const loud=b=>{const d=b.getChannelData(0),w=Math.round(b.sampleRate*.05);let s=0,m=0;for(let i=0;i<d.length;i++){s+=d[i]*d[i];if(i>=w)s-=d[i-w]*d[i-w];if(s>m)m=s}return 10*Math.log10(m/w+1e-12)};
 /* new files go in as they are; with matching on, each is scaled so its loudest moment equals the present sound (the game's chain takes 2.3 dB off; the rare drop has no present sound and uses the level-up one) */
-function put(){const c=S[1].ctx;for(const[k,f]of A){const b=raw[ver][f];if(!b||!c)continue;let g=1;if(match)g=Math.pow(10,(NOW[k]+2.3-loud(b))/20);const o=c.createBuffer(1,b.length,b.sampleRate),x=b.getChannelData(0),y=o.getChannelData(0);for(let i=0;i<x.length;i++)y[i]=Math.max(-1,Math.min(1,x[i]*g));S[1].SB['v2/'+f]=o}}
+/* the 1st-job sound has no name of its own in the draft, so it borrows the 2nd-job slot and passes through the same chain */
+function put(e){const c=S[1].ctx;for(const[k,f]of A){const b=raw[ver][f];if(!b||!c||k=='jobK'&&e!='jobK'||k=='cls2'&&e=='jobK')continue;let g=1;if(match)g=Math.pow(10,(NOW[k]+2.3-loud(b))/20);const o=c.createBuffer(1,b.length,b.sampleRate),x=b.getChannelData(0),y=o.getChannelData(0);for(let i=0;i<x.length;i++)y[i]=Math.max(-1,Math.min(1,x[i]*g));S[1].SB['v3a/'+(k=='jobK'?'job2_complete':f)]=o}}
 const later=(f,ms)=>T.push(setTimeout(f,ms)),stop=()=>{T.forEach(clearTimeout);T=[]};
-/* v: 0 the present game, 1 and 2 the two drafts; both drafts go through the same engine under the same key */
-const has=(v,e)=>v?!!raw[v][A.find(a=>a[0]==e)[1]]:e!='dropRare',NM=['지금','1차','2차'],gap=e=>e=='cls2'||e=='lvlUp'?3000:2100;
-async function one(v,e){if(v)ver=v;await use(v?1:0);S[v?1:0].play(e);say(`${A.find(a=>a[0]==e)[2]} · ${NM[v]}`)}
+/* v: 0 the present game, 1 and 2 the two candidates; both drafts go through the same engine under the same key */
+const has=(v,e)=>v?!!raw[v][A.find(a=>a[0]==e)[1]]:e!='dropRare',NM=['지금','가','나'],gap=e=>e=='cls2'?6000:e=='jobK'?4500:e=='lvlUp'?3000:2100;
+async function one(v,e){if(v)ver=v;await use(v?1:0);if(v){put(e);S[1].play(e=='jobK'?'cls2':e)}else S[0].play(e);say(`${A.find(a=>a[0]==e)[2]} · ${NM[v]}`)}
 function seq(L){stop();let t=0;L=L.filter(([v,e])=>has(v,e));L.forEach(([v,e],i)=>{if(i)later(()=>one(v,e),t);t+=gap(e)});if(L.length)one(...L[0])}
-$('ach').innerHTML=A.map(([e,f,n,d])=>`<div class="it"><div><b>${n}</b><span class="dim">${d||'지금은 5음 합성음'}</span></div><div class="row"><button data-p="0" data-e="${e}"${e=='dropRare'?' disabled':''}>${e=='dropRare'?'지금 없음':'지금'}</button><button data-p="1" data-e="${e}">1차</button><button class="main" data-p="2" data-e="${e}">2차</button><button data-p="3" data-e="${e}">이어 듣기</button></div><div class="row vote" id="v_${e}2"></div></div>`).join('');
-const VS=[...A.map(a=>[a[0]+'2',a[2],['2차 좋음','1차 좋음','지금이 나음','2차 조금 고치기','둘 다 전자음 같음']]),['fight','전투 소리',['시안 좋음','조금 고치기','지금이 나음']],['music','지역 이동 음악',['시안 좋음','조금 고치기','지금이 나음']]];
+$('ach').innerHTML=A.map(([e,f,n,d])=>`<div class="it"><div><b>${n}</b><span class="dim">${d}</span></div><div class="row"><button data-p="0" data-e="${e}"${e=='dropRare'?' disabled':''}>${e=='dropRare'?'지금 없음':'지금'}</button><button class="main" data-p="1" data-e="${e}">가</button><button class="main" data-p="2" data-e="${e}">나</button><button data-p="3" data-e="${e}">이어 듣기</button></div><div class="row vote" id="v_${e}"></div></div>`).join('');
+$('tr').innerHTML=MU.map(([k,n,d])=>`<div class="it"><div><b>${n}</b><span class="dim">${d}</span></div><div class="row"><button class="main" data-m="${k}" aria-pressed="false">듣기</button></div></div>`).join('');
+$('src').innerHTML=SR.map(([w,n,u])=>`<div class="it"><div><b>${w}</b><a href="${u}">${n}</a></div></div>`).join('');
+const VS=[...A.map(a=>[a[0],a[2],['가 좋음','나 좋음','조금 고치기','전자음 같음','지금이 나음']]),['fight','전투 소리',['시안 좋음','조금 고치기','지금이 나음']],['travel','여행 음악',[...MU.slice(1).map(m=>m[1]),'지금이 나음','다른 곡 찾기']],['music','음악이 이어지는 방식',['시안 좋음','조금 고치기','지금이 나음']]];
 for(const[k,,o]of VS)$('v_'+k).innerHTML=o.map(t=>`<button data-v="${k}" data-t="${t}" aria-pressed="${V[k]==t}">${t}</button>`).join('');
 const dec=async(v,f,b)=>{raw[v][f]=await new OfflineAudioContext(1,1,44100).decodeAudioData(b)};
 $('rep').onclick=()=>{rep=!rep;$('rep').setAttribute('aria-pressed',rep)};$('match').onclick=()=>{match=!match;$('match').setAttribute('aria-pressed',match);put()};
 /* one scripted fight, the same for both engines */
-async function fight(k){stop();await use(k);const s=S[k],w=['','','dagger','two'];P.x=P.y=0;const at=(t,n,o)=>later(()=>s.play(n,o),t);
+async function fight(k){stop();toff();await use(k);const s=S[k],w=['','','dagger','two'];P.x=P.y=0;const at=(t,n,o)=>later(()=>s.play(n,o),t);
   for(let t=0;t<1500;t+=330)at(t,'step');for(let i=0;i<11;i++){const t=1500+i*900,ty=['orc','goblin','gwolf','skel','sgolem'][i%5];at(t,'swing',{c:i%4,w:w[(i/3|0)%4]});if(i==4){at(t+148,'miss');continue}at(t+148,'hit',{type:ty,w:'sword',crit:i%3==2,dx:1,dy:0});if(i%3==2)at(t+190,'die',{type:ty,dx:1,dy:0});if(i%3==2)at(t+700,'coin')}
   for(let i=0;i<13;i++){const d=[3,11,6,12,9][i%5];at(1700+i*760,i%2?'zap':'bow',{mob:{x:d,y:0}});at(1720+i*760,i%2?'bow':'zap',{mob:{x:0,y:d+1}})}for(let i=0;i<5;i++)at(2600+i*1900,'hurt',{fem:false,heavy:i==3});at(10900,'pick');later(()=>say(''),12000);say(k?'시안 재생 중':'지금 소리 재생 중')}
 $('f0').onclick=()=>fight(0);$('f1').onclick=()=>fight(1);$('stop').onclick=()=>{stop();say('')};
+/* travel tracks: one player and one gain, so all five are heard at the same loudness on a phone too */
+let te=null,tg=null,tk='';const TB={},tmark=k=>{tk=k;for(const b of document.querySelectorAll('[data-m]')){const on=b.dataset.m==k;b.setAttribute('aria-pressed',on);b.textContent=on?'듣는 중':'듣기'}};
+const toff=()=>{if(te)te.pause();tmark('')};
+async function travel(k){stop();off();const[,n,,u,l]=MU.find(m=>m[0]==k);tmark(k);await use(0);const c=S[0].ctx;if(!te){te=new Audio();te.loop=true;tg=c.createGain();c.createMediaElementSource(te).connect(tg).connect(c.destination)}te.pause();
+  try{if(!TB[k]){say(n+' 불러오는 중');const r=await fetch(u);if(!r.ok)throw 0;TB[k]=URL.createObjectURL(await r.blob())}if(tk!=k)return;tg.gain.value=.6*Math.pow(10,(-17.4-l)/20);te.src=TB[k];await te.play();say(n+' 재생 중')}catch(e){if(tk==k){tmark('');say(n+'을 못 틀었어요. 다시 눌러 주세요.')}}}
+$('tstop').onclick=()=>{toff();say('')};
 let mk=1,zone='',ti=0;const feed=()=>{if(zone)S[mk].setZone(zone)};setInterval(feed,100);
-async function go(z){await use(mk);if(!await tunes())return;S[mk].setBgm(true);zone=z?'field':'village';say((mk?'시안 방식':'지금 방식')+' · '+(z?'이끼 들판':'솔빛 마을'));$('z0').setAttribute('aria-pressed',!z);$('z1').setAttribute('aria-pressed',!!z)}
+async function go(z){toff();await use(mk);if(!await tunes())return;S[mk].setBgm(true);zone=z?'field':'village';say((mk?'시안 방식':'지금 방식')+' · '+(z?'이끼 들판':'솔빛 마을'));$('z0').setAttribute('aria-pressed',!z);$('z1').setAttribute('aria-pressed',!!z)}
 const off=()=>{clearInterval(ti);for(const s of S)if(s.ctx)s.setBgm(false);zone='';$('z0').setAttribute('aria-pressed',false);$('z1').setAttribute('aria-pressed',false)};
 for(const k of[0,1]){$('m'+k).onclick=()=>{off();mk=k;$('m0').setAttribute('aria-pressed',!k);$('m1').setAttribute('aria-pressed',!!k);go(0)};$('z'+k).onclick=()=>{clearInterval(ti);go(k)}}
 $('edge').onclick=async()=>{clearInterval(ti);await go(0);let n=0;ti=setInterval(()=>{n++;zone=n%2&&n<10?'field':'village';say(`경계 오가는 중 ${n} / 10`);if(n>=10){clearInterval(ti);say('')}},1000)};$('mstop').onclick=()=>{off();say('')};
 $('vol').innerHTML=[['bgm','배경음악'],['fx','전투음'],['amb','환경음'],['ui','UI음']].map(([k,n])=>`<label class="sl" for="s_${k}">${n}<input type="range" id="s_${k}" min="0" max="100" value="${Math.round(S[1].vol(k)*100)}"><output id="o_${k}">${Math.round(S[1].vol(k)*100)}</output></label>`).join('')+'<p class="dim" style="margin:6px 0 0">환경음에는 지금 발소리와 문 소리만 들어 있어요.</p>';
 for(const k of['bgm','fx','amb','ui'])$('s_'+k).oninput=e=>{S[1].setVol(k,e.target.value/100);$('o_'+k).textContent=e.target.value};
-function res(){$('res').value='[손맛 온라인 소리 비교 결과]\n'+VS.map(([k,n])=>`${n}: ${V[k]||'아직 안 고름'}`).join('\n')+(A.some(a=>V[a[0]])?'\n1차만 있을 때 고른 평가: '+A.filter(a=>V[a[0]]).map(a=>a[2]+' '+V[a[0]]).join(', '):'')+($('memo').value.trim()?'\n덧붙임: '+$('memo').value.trim():'')}
+function res(){$('res').value='[손맛 온라인 소리 비교 결과]\n'+VS.map(([k,n])=>`${n}: ${V[k]||'아직 안 고름'}`).join('\n')+($('memo').value.trim()?'\n덧붙임: '+$('memo').value.trim():'')}
 $('memo').value=V.memo||'';$('memo').oninput=()=>{V.memo=$('memo').value;keep()};
 $('copy').onclick=async()=>{res();try{await navigator.clipboard.writeText($('res').value);say('결과를 복사했어요.')}catch(e){$('res').focus();$('res').select();say('아래 글을 길게 눌러 복사해 주세요.')}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){off();const k=+b.dataset.p,e=b.dataset.e;seq(k==3?[[0,e],[1,e],[2,e]]:Array(rep?5:1).fill([k,e]))}if(b.dataset.all){off();seq(A.map(a=>[+b.dataset.all,a[0]]))}if(b.dataset.v){V[b.dataset.v]=b.dataset.t;for(const x of document.querySelectorAll(`[data-v=${b.dataset.v}]`))x.setAttribute('aria-pressed',x===b);keep()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)travel(b.dataset.m);if(b.dataset.e){off();toff();const k=+b.dataset.p,e=b.dataset.e;seq(k==3?[[0,e],[1,e],[2,e]]:Array(rep?5:1).fill([k,e]))}if(b.dataset.all){off();toff();seq(A.map(a=>[+b.dataset.all,a[0]]))}if(b.dataset.v){V[b.dataset.v]=b.dataset.t;for(const x of document.querySelectorAll(`[data-v=${b.dataset.v}]`))x.setAttribute('aria-pressed',x===b);keep()}});
 res();
-for(const v of[1,2])for(const[,f]of A)fetch('audio/sfx2/'+(v==2?'v2/':'')+f+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>dec(v,f,b)).catch(()=>say(`${v}차 ${f}.wav를 못 불러왔어요. 새로 고침해 주세요.`));
+for(const v of[1,2])for(const[,f]of A)fetch('audio/sfx2/'+(v==2?'v3b/':'v3a/')+f+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>dec(v,f,b)).catch(()=>say(`${NM[v]} ${f}.wav를 못 불러왔어요. 새로 고침해 주세요.`));
 }</script></body></html>

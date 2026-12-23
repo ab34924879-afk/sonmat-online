@@ -9324,7 +9324,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);for(let k=0;k<3;k++)setTimeout(()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}},k*170);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
@@ -9947,7 +9947,7 @@ const SND=(()=>{
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
      local file) everything falls back to the synthesised sounds above. */
-  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',thicket:'thicket',plains:S2.m?'rejoice':'plains'/* b570: chosen by the operator; ?snd=0 plays the old track */,title:'title',meadow:'meadow'};
+  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',thicket:'thicket',plains:S2.m?'rejoice':'plains'/* b571: chosen by the operator; ?snd=0 plays the old track */,title:'title',meadow:'meadow'};
   const MUS={ok:false,el:null,g:null,name:null,tm:0};
   /* b355: the title track is fetched whole as soon as the page loads and played from memory, so the first screen
      has music right away instead of waiting for the tap and then for the file to stream in */
@@ -10201,7 +10201,7 @@ let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefaul
   const L=[],ORD=[10,11,12,13,14,15,16,17,18,19,20,21,0,1,2,3,4,5,6,7,8,9,22,23,24];for(const q of ORD){const v=P.hot[q];if(v&&wOK(v)&&!L.includes(v))L.push(v)}if(!L.length)return;let i=L.indexOf(wsk);i=i<0?0:(i+(e.deltaY>0?1:-1)+L.length)%L.length;
   wsk=L[i];try{localStorage.setItem('ashen-frontier-wsk',wsk)}catch(_){}SND.play('click');toast(`휠 버튼: ${wName(wsk)}`);renderHot()},{passive:false});
 /* hold the middle (wheel) button: repeats the chosen skill or potion with no cooldown; the browser's autoscroll is blocked */
-let midHeld=false,midT=0,tHold=null,tSup=0,tTapSup=0;const tRel=e=>{if(tHold&&(!e||e.pointerId==null||tHold.id==e.pointerId)){if(tHold.rep&&tHold.v!='sk:main')tSup=performance.now()+400;tHold=null}};addEventListener('pointerup',tRel,true);addEventListener('pointercancel',tRel,true);addEventListener('blur',()=>tRel());addEventListener('pointermove',e=>{if(tHold&&tHold.id==e.pointerId&&!tHold.rep&&Math.hypot(e.clientX-tHold.x,e.clientY-tHold.y)>12)tHold=null},true);
+let midHeld=false,midT=0,tHold=null,tSup=0,tTapSup=0;const tRel=e=>{if(tHold&&(!e||e.pointerId==null||tHold.id==e.pointerId)){if(tHold.rep&&tHold.sup&&tHold.v!='sk:main')tSup=performance.now()+400;tHold=null}};addEventListener('pointerup',tRel,true);addEventListener('pointercancel',tRel,true);addEventListener('blur',()=>tRel());addEventListener('pointermove',e=>{if(tHold&&tHold.id==e.pointerId&&!tHold.rep&&Math.hypot(e.clientX-tHold.x,e.clientY-tHold.y)>12)tHold=null},true);
 /* wheel-press on a monster: make it the target first, so the armed wheel skill fires at it right away */
 function midPick(e){if(e.target!==cv||P.dead)return;const m=mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
 addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;if(!midHeld)midPick(e);midHeld=true;midT=0},true);
@@ -10257,9 +10257,13 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curS
 {const cl=()=>{if(curM)curUpd();requestAnimationFrame(cl)};requestAnimationFrame(cl)}
 const bind=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 $('bTgt').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget()});
-let btnHeld=false;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;{if(drag&&drag.btn)return;const dn=!(target&&!target.dead)&&!window.__INT.on&&NPCS.find(n=>n.inside&&dist(P,n)<2.4&&(!n.inside.F||SHOPW.isIn(n.inside)));if(dn){openShop(dn);return}}doAttack();
+let btnHeld=false,atkNext=null;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;{if(drag&&drag.btn)return;const dn=!(target&&!target.dead)&&!window.__INT.on&&NPCS.find(n=>n.inside&&dist(P,n)<2.4&&(!n.inside.F||SHOPW.isIn(n.inside)));if(dn){openShop(dn);return}}
+  /* b571: nothing picked: this one press picks the nearest monster already in reach (one fighting the hero first) and strikes it. It never looks further, and when that
+     monster falls the attack ends there: the next one needs another press */
+  if(started&&!P.dead&&!P.voy&&!(target&&!target.dead)){let b=null,bs=1e9;for(const m of FOES()){if(m.dead||calm(m)||layOf(m)!=layOf(P))continue;const d=dist(P,m);if(d>Math.max(2.5,rangeP(m))||!los(P.x,P.y,m.x,m.y))continue;const sc=d-(m.st=='chase'&&m.aggro?100:0);if(sc<bs){bs=sc;b=m}}if(b)target=b}
+  doAttack();
   /* one tap is enough: lock on to the target (picked or just hit) and keep attacking it until it dies, the same as tapping the monster itself */
-  const tm=target||P.pend;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro))atkLock(tm)});
+  const tm=target||P.pend;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)){atkLock(tm);/* b571: pressed while the stick is held: the order waits for the stick to be let go */atkNext=joy.x||joy.y?{m:tm,t:1.5}:null}});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('pointerup',()=>{for(const b of document.querySelectorAll('.tsk,#bTgt,#bAtk')){b._up=true;clearTimeout(b._lp);b.classList.remove('lift')}},true);
 /* b334 touch button cells: target, attack and the four skill slots each own one of six cells; they can swap cells but never leave the grid */
@@ -11350,7 +11354,11 @@ const icU=(s,p)=>s.replace(/\bid="([\w-]+)"/g,`id="$1_${p}"`).replace(/url\(#([\
 let hotSig='';const STORE_MAX=40;P.store=P.store||[];
 /* the two round skill buttons on touch screens: anything from the skill window (or a hp/mp potion) can be dragged onto them */
 P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);let spinSvg=null;
-function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
+/* b571: a skill pressed in the last half second of its cooldown is not lost: that one press goes off the moment the cooldown ends.
+   Cooldown, MP and damage are untouched, and one press is still one cast */
+let skBuf=null;function skEarly(v,go){skBuf=null;if(!started||P.dead||v=='sk:atk'||skReady(v))return false;if((v=='sk:main'?P.skCd:P.cds[v])>.5)return false;skBuf={v,go,t:.6,tg:target};return true}
+function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||blockUI()||target!==b.tg){skBuf=null;return}if(skReady(b.v)){skBuf=null;b.go()}}
+function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
   ic.innerHTML=h0?icU(h0.ic,'t0'):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'?'':'none';b0.classList.toggle('empty',!h0);
@@ -11358,7 +11366,7 @@ function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.que
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?icU(h.ic,'h'+k):'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${HK[k]}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
-  if(SKL[v]){SKL[v]().use();keepAtk();return}
+  if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
   if(CONS[v]){CONS[v].use();return}
   if(!started||P.dead)return;if(Object.values(INV.eq).includes(v)){toast(`${nameK(v)}은(는) 이미 착용 중이에요`);return}
   const i=INV.bag.indexOf(v);if(i<0){toast(`가방에 ${nameK(v)}이(가) 없어요`);return}equipFromBag(i);if(uiOpen=='invOv')renderInv()}
@@ -12266,10 +12274,13 @@ $('dkNm').onclick=()=>$('me').click();
 $('chatIn').addEventListener('focus',()=>keys.clear());
 $('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;if(window.DUEL&&DUEL.cmd(t))return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff','lc');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
-document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false};if(e.pointerType=='touch')b._tap={id:e.pointerId,x:e.clientX,y:e.clientY}});
+document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false,sup:1};b._now=false;
+  /* b571: a skill goes off as the finger lands, like the round buttons (it used to wait for the finger to lift). Potions, scrolls and gear still go on release, and so does everything while a window is open for dragging */
+  if(e.pointerType=='touch'&&v&&SKL[v]&&wOK(v)&&!uiOpen){b._now=true;b._tap=null;useHot(k);if(tHold)tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true};return}
+  if(e.pointerType=='touch')b._tap={id:e.pointerId,x:e.clientX,y:e.clientY}});
   /* touch: use the slot on pointerup, because browsers send no click for a second finger while the joystick is held */
   b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
-  b.addEventListener('click',e=>{if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
+  b.addEventListener('click',e=>{if(b._now){b._now=false;return}if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
 function fitEq(){const pn=$('eqOv').querySelector('.pnl');if(ui3On()){if(!pn.style.height)pn.style.maxHeight=Math.max(160,hudRect().top-8)+'px'}else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
 addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
@@ -12840,7 +12851,7 @@ for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();
-function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e){}
+function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
   time+=dt;
   // player
   P.atkCd=Math.max(0,P.atkCd-dt);P.skCd=Math.max(0,P.skCd-dt);P.swingT=Math.max(0,P.swingT-dt);if(P.bnc>0)P.bnc=Math.max(0,P.bnc-dt);P.chopT=Math.max(0,(P.chopT||0)-dt);P.shotT=Math.max(0,P.shotT-dt);stepProj(dt);P.spinT=Math.max(0,P.spinT-dt);
@@ -12855,6 +12866,8 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     /* auto-attack keeps going while moving; when the held target dies the attack stops there (no switching to another monster) */
     /* b438: a move order (keys or joystick) ends the attack order; a plain click's order ends after its one blow */
     if(mobHold&&manual)atkStop();
+    /* b571: attack pressed with the stick held: once the stick is let go (within 1.5 s) the hero stands and keeps striking that monster, if it is still picked and in reach */
+    if(atkNext){const q=atkNext;if((q.t-=dt)<=0||q.m.dead||target!==q.m)atkNext=null;else if(!manual){atkNext=null;if(!mobHold&&dist(P,q.m)<=rangeP(q.m)+.3&&los(P.x,P.y,q.m.x,q.m.y))atkLock(q.m,true)}}
     if(mOnce&&(mobHold!==mOnce.m||atkSeq>mOnce.n)){if(mobHold===mOnce.m&&!(mPress&&mPress.m===mobHold))mobHold=null;mOnce=null}
     if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}

@@ -31,6 +31,7 @@ R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: 
     hat:{goblin:.24},/* a woven hat: the top of the figure, this share of its height, is smoother than the straw cape below */
     blade:{goblin:.22,scorp:.34},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
     bladen:{goblin:1.6,scorp:.8},/* the same at night, on the blade alone: only its lit edge, in the night layer */
+    tuck:{scorp:{rows:[1,2,3],fade:[[.5,.1],[.72,.45],[.86,.9]]}},/* facing left the raised tail throws its thin shadow to the right, out of the round spot, where it reads as a loose loop: there the upper part of the thrown shadow fades out (place from the top to the feet, strength) */
     glint:{scorp:.6},/* night layer: less contrast on a hard shell, or its small highlights sparkle */
     calm:{boar:.17},/* at night only (the night scene caps bright channels, so the drawn value has to drop more than what is seen: about 3 to 5 %): the brightest spots of the bare forehead and snout, this much lower; tusks, thorns and fur keep theirs */
     seam:{elf_f:.24},/* below the waist, where leather meets the green cloak: a thin darker line on the leather and a slight lift on the cloth, this strong */
@@ -60,19 +61,19 @@ MAT.elf_m=MAT.elf_f=MAT.elf;
 const skin=(a,b,c,s,L)=>a>b&&b>c&&s>.14&&s<.5&&L>115&&a-b>=(b-c)*.8,brown=(a,b,c,s,L)=>a>b&&b>=c&&s>.18&&L<115;
 /* silhouettes, 72 px tall at most: upper half with the fade toward the head, lower half the feet only. F, oy: the whole cell's height and where a cut strip (im.box) starts in it, so the fade stays the same */
 const SIL=new Map();let ids=0;const IDS=new WeakMap();
-function sil(im,sx,sy,w,h,rgb,foot){let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);const k=i+'|'+sy+'|'+rgb+(R.f?'f':'');let S=SIL.get(k);
+function sil(im,sx,sy,w,h,rgb,foot,tuck){let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);const k=i+'|'+sy+'|'+rgb+(R.f?'f':'')+(tuck?'t':'');let S=SIL.get(k);
   if(!S){const B=im.box,q=Math.min(1,72/(B?B.s:h)),n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={W,H,F:B?B.s*q:H,oy:B?B.oy*q:0,c:mk(W*n,H*2),ok:[]};
     if(SIL.size>90){const o=SIL.keys().next().value,O=SIL.get(o);O.c.width=0;SIL.delete(o)}}
   else SIL.delete(k);SIL.set(k,S);
   const c=S.i=Math.round(sx/w);if(!S.ok[c]){S.ok[c]=1;const L=R.LOOK,fy=foot*S.H;
     for(const feet of[0,1]){const g=S.c.getContext('2d');g.save();g.translate(0,feet*S.H);g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);
-      g.globalCompositeOperation='source-in';const G=g.createLinearGradient(0,feet?fy-S.F*L.foot.part:-S.oy,0,fy);G.addColorStop(0,`rgba(${rgb},${feet?0:Fv('cast','head')})`);if(!feet&&R.f)G.addColorStop(.6,`rgba(${rgb},.6)`);if(feet)G.addColorStop(.5,`rgba(${rgb},.8)`);G.addColorStop(1,`rgba(${rgb},1)`);
+      g.globalCompositeOperation='source-in';const G=g.createLinearGradient(0,feet?fy-S.F*L.foot.part:-S.oy,0,fy);G.addColorStop(0,`rgba(${rgb},${feet||tuck?0:Fv('cast','head')})`);if(!feet&&tuck)for(const[at,al]of tuck)G.addColorStop(at,`rgba(${rgb},${al})`);else if(!feet&&R.f)G.addColorStop(.6,`rgba(${rgb},.6)`);if(feet)G.addColorStop(.5,`rgba(${rgb},.8)`);G.addColorStop(1,`rgba(${rgb},1)`);
       g.fillStyle=G;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}}
   return S}
 /* drawn instead of the plain cast: lx,ly the direction FIGS worked out (fires turn it), a: 0..1, z: the region's own strength */
-R.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,lx,ly,rgb,z)=>{const L=R.LOOK,S=sil(im,sx,sy,w,h,rgb,-dy/dh),x0=S.i*S.W;ctx.save();ctx.imageSmoothingQuality='low';const pa=ctx.globalAlpha,kd=KIND.get(im),per=t=>{const q=R.f&&L.F[t][kd];return q?q[0]+(q[1]-q[0])*nk:1};
+R.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,lx,ly,rgb,z)=>{const L=R.LOOK,tu=R.f&&L.F.tuck[KIND.get(im)],tk=!flip&&tu,S=sil(im,sx,sy,w,h,rgb,-dy/dh,tk&&tk.rows.includes(Math.round(sy/h))?tk.fade:null),x0=S.i*S.W;ctx.save();ctx.imageSmoothingQuality='low';const pa=ctx.globalAlpha,kd=KIND.get(im),per=t=>{const q=R.f&&L.F[t][kd];return q?q[0]+(q[1]-q[0])*nk:1};
   ctx.save();ctx.globalAlpha=pa*per('castk')*Math.min(1,a*z*(Fv('cast','day')+(Fv('cast','night')-Fv('cast','day'))*nk));ctx.transform(flip?-1:1,0,-lx*Fv('cast','len'),-ly*Fv('cast','len'),0,0);ctx.drawImage(S.c,x0,0,S.W,S.H,dx,dy,dw,dh);ctx.restore();
-  ctx.globalAlpha=pa*per('footk')*a*(Fv('foot','day')+(Fv('foot','night')-Fv('foot','day'))*nk);ctx.translate(L.foot.dx,L.foot.dy);if(flip)ctx.scale(-1,1);ctx.drawImage(S.c,x0,S.H,S.W,S.H,dx,dy,dw,dh);ctx.restore();R.fed=1;const sp=R.LOOK.F.spots[KIND.get(im)]||R.LOOK.F.spot;R.spot=sp[0]+(sp[1]-sp[0])*nk/* the round spot that follows leaves out its small core between the feet (softShadow): as many draws as before */};
+  ctx.globalAlpha=pa*per('footk')*a*(Fv('foot','day')+(Fv('foot','night')-Fv('foot','day'))*nk);ctx.translate(L.foot.dx,L.foot.dy);if(flip)ctx.scale(-1,1);if(tu)ctx.drawImage(S.c,x0,S.H+1,S.W,S.H-1,dx,dy+dh/S.H,dw,dh-dh/S.H);/* without the first line, which picks up a trace of the picture above it */else ctx.drawImage(S.c,x0,S.H,S.W,S.H,dx,dy,dw,dh);ctx.restore();R.fed=1;const sp=R.LOOK.F.spots[KIND.get(im)]||R.LOOK.F.spot;R.spot=sp[0]+(sp[1]-sp[0])*nk/* the round spot that follows leaves out its small core between the feet (softShadow): as many draws as before */};
 /* a rock's shadow, painted into the ground */
 R.stone=(g,s,X,Y)=>{const L=R.LOOK.stone,W=s.c.width,H=s.c.height;const S=s.rsh||(s.rsh=(()=>{const c=mk(W,H),q=c.getContext('2d');q.drawImage(s.c,0,0);q.globalCompositeOperation='source-in';const G=q.createLinearGradient(0,0,0,H);G.addColorStop(0,`rgba(${L.rgb},.45)`);G.addColorStop(1,`rgba(${L.rgb},1)`);q.fillStyle=G;q.fillRect(0,0,W,H);return c})());
   g.save();g.translate(X,Y);g.globalAlpha=L.contact;g.fillStyle=(()=>{const f=g.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,`rgba(${L.rgb},1)`);f.addColorStop(.6,`rgba(${L.rgb},.75)`);f.addColorStop(1,`rgba(${L.rgb},0)`);return f})();

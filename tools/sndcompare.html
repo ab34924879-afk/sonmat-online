@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>손맛 소리 비교</title>
+<meta name="claude:search" content="손맛 온라인의 지금 소리와 새 소리를 번갈아 들어 보는 비교 청취 화면. 성취음 7개, 전투 소리, 지역 이동 음악, 음량 조절을 듣고 평가를 골라 결과를 복사한다. 흰 바탕에 짙은 솔잎색.">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1f1a);--ink:light-dark(#14241e,#e9f2ec);--dim:light-dark(#52645c,#a5b8ae);--line:light-dark(#cbd8d0,#2d463c);--pine:light-dark(#14493a,#1b5a48);--soft:light-dark(#e8f1ec,#17302a);--hot:light-dark(#c23a22,#ff8268)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",sans-serif;overflow-x:clip}
+header{background:var(--pine);color:#fff}header>div,main{max-width:900px;margin:auto;padding:22px 16px}h1{font-size:32px;line-height:1.1;margin:0 0 8px}header p{margin:0;max-width:60ch}
+h2{font-size:22px;margin:28px 0 4px}p{margin:4px 0 12px;max-width:66ch}.dim{color:var(--dim);font-size:14px}
+button,.file{font:inherit;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--pine);border-color:var(--pine);color:#fff}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.it{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}.it b{display:block}.it .vote{grid-column:1/-1}
+.vote button{min-height:44px;font-size:14px;padding:4px 12px}.file{display:inline-flex;align-items:center}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.box{background:var(--soft);border-radius:10px;padding:14px}label.sl{display:grid;grid-template-columns:5.5em 1fr 3em;gap:10px;align-items:center;min-height:44px}input[type=range]{width:100%;accent-color:var(--hot)}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}#say{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:6px 0;color:var(--hot)}#say:empty{display:none}
+@media(max-width:560px){.it{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div><h1>손맛 소리 비교</h1><p>지금 게임의 소리와 시안을 같은 소리 장치로 번갈아 들어요. 게임에는 아직 넣지 않았어요. 폰 볼륨은 한 번 정한 뒤 바꾸지 말고 들어 주세요.</p></div></header>
+<main>
+<div id="say" role="status">소리 파일은 첫 단추를 누를 때 불러와요.</div>
+<h2>새 성취음 7개</h2><p id="ach0"></p>
+<div class="row"><label class="file" id="pickL">ZIP 또는 WAV 불러오기<input type="file" id="pick" multiple accept=".zip,.wav,audio/wav,application/zip"></label><button id="match" aria-pressed="false">크기 맞춰 듣기</button></div>
+<p class="dim">불러온 파일은 이 화면에서만 들리고 어디로도 보내지 않아요. '크기 맞춰 듣기'는 음량 차이를 없애고 음색만 비교할 때 켜요.</p>
+<div id="ach"></div>
+<h2>전투 소리</h2><p>10마리와 싸우는 12초 장면이에요. 시안은 휘두르기와 발소리를 키우고, 치명타가 찌그러지지 않게 하고, 멀리 있는 궁수와 마법사 소리를 줄였어요.</p>
+<div class="row"><button class="main" id="f0">지금 듣기</button><button class="main" id="f1">시안 듣기</button><button id="stop">멈춤</button></div><div class="row vote" id="v_fight" style="margin-top:8px"></div>
+<h2>지역 이동 음악</h2><p>두 지역을 오가 보세요. 지금은 돌아올 때마다 곡이 처음부터 나오고, 시안은 듣던 곳부터 이어져요. 경계에서 잠깐 넘어간 것으로는 곡이 바뀌지 않아요.</p>
+<div class="row" id="mus"><button id="m0" aria-pressed="false">지금 방식</button><button id="m1" aria-pressed="true">시안 방식</button></div>
+<div class="row" style="margin-top:8px"><button class="main" id="z0">솔빛 마을로</button><button class="main" id="z1">이끼 들판으로</button><button id="edge">경계 오가기 10초</button><button id="mstop">음악 끄기</button></div><div class="row vote" id="v_music" style="margin-top:8px"></div>
+<h2>음량 따로 조절</h2><p>시안에서만 움직여요. 전투 소리의 '시안 듣기'가 나오는 동안 바꿔 보세요.</p><div class="box" id="vol"></div>
+<h2>결과 보내기</h2><textarea id="memo" placeholder="덧붙일 말 (예: 레벨업이 전자음 같아요)" aria-label="덧붙일 말"></textarea>
+<div class="row" style="margin-top:8px"><button class="main" id="copy">결과 복사</button></div><textarea id="res" readonly aria-label="복사할 결과" style="margin-top:8px"></textarea>
+</main>
+<script src="engine.js"></script>
+<script>{
+const $=i=>document.getElementById(i),HAVE=/*HAVE*/[],say=t=>$('say').textContent=t;
+const A=[['enhOk','enh_ok','강화 성공','지금은 장비 줍기와 같은 소리'],['dropRare','drop_rare','희귀 장비 드롭','지금은 소리가 없음'],['lvlUp','level_up','레벨업','지금은 버프와 같은 소리'],['cls2','job2_complete','2차 전직',''],['enhFail','enh_fail','강화 실패','지금은 증발과 같은 소리'],['enhBreak','enh_break','장비 증발','지금은 실패와 같은 소리'],['buffOn','buff_start','버프 시작','지금은 레벨업과 같은 소리']];
+/* loudest 50 ms of the present sounds as heard in the game, dBFS */const NOW={enhOk:-24.9,dropRare:-21.3,lvlUp:-21.3,cls2:-23.5,enhFail:-29,enhBreak:-28.6,buffOn:-21.3};
+const P={x:0,y:0},cfg=on=>{const s=mkSND2();s.set(on?'1':'0');return s},S=[mkSND('now',cfg(0),P),mkSND('draft',cfg(1),P)];
+const raw={},K='snd-compare-votes';let match=false,T=[],V={};try{V=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}res()};
+/* wake one engine, silence the other; resolves when its files are in */
+let cur=-1;async function use(k){S[k].init();S[k].wake();S[1-k].pause();cur=k;const n=()=>Object.keys(S[k].SB).filter(x=>!A.some(a=>a[1]==x)).length;for(let i=0;i<200&&n()<61;i++){say(`소리 불러오는 중 ${n()} / 61`);await new Promise(r=>setTimeout(r,60))}if(S[k].ctx&&S[k].ctx.state!='running')await S[k].ctx.resume();say(n()<61?'일부 소리를 못 불러왔어요. 새로 고침해 주세요.':'');put()}
+const loud=b=>{const d=b.getChannelData(0),w=Math.round(b.sampleRate*.05);let s=0,m=0;for(let i=0;i<d.length;i++){s+=d[i]*d[i];if(i>=w)s-=d[i-w]*d[i-w];if(s>m)m=s}return 10*Math.log10(m/w+1e-12)};
+/* new files go in as they are; with matching on, each is scaled so its loudest moment equals the present sound (the game's chain takes 2.3 dB off; the rare drop has no present sound and uses the level-up one) */
+function put(){const c=S[1].ctx;for(const[k,f]of A){const b=raw[f];if(!b||!c)continue;let g=1;if(match)g=Math.pow(10,(NOW[k]+2.3-loud(b))/20);const o=c.createBuffer(1,b.length,b.sampleRate),x=b.getChannelData(0),y=o.getChannelData(0);for(let i=0;i<x.length;i++)y[i]=Math.max(-1,Math.min(1,x[i]*g));S[1].SB[f]=o}}
+const later=(f,ms)=>T.push(setTimeout(f,ms)),stop=()=>{T.forEach(clearTimeout);T=[]};
+async function one(k,e){stop();await use(k);S[k].play(e)}
+async function both(e){stop();await use(0);S[0].play(e);later(()=>one(1,e),2600)}
+$('ach').innerHTML=A.map(([e,f,n,d])=>`<div class="it"><div><b>${n}</b><span class="dim">${d||'지금은 5음 합성음'}</span></div><div class="row"><button data-p="0" data-e="${e}"${e=='dropRare'?' disabled':''}>${e=='dropRare'?'지금 없음':'지금'}</button><button class="main" data-p="1" data-e="${e}" data-f="${f}">새 소리</button><button data-p="2" data-e="${e}" data-f="${f}">이어 듣기</button></div><div class="row vote" id="v_${e}"></div></div>`).join('');
+const VS=[...A.map(a=>[a[0],a[2],['새 소리 좋음','조금 고치기','전자음 같음','지금이 나음']]),['fight','전투 소리',['시안 좋음','조금 고치기','지금이 나음']],['music','지역 이동 음악',['시안 좋음','조금 고치기','지금이 나음']]];
+for(const[k,,o]of VS)$('v_'+k).innerHTML=o.map(t=>`<button data-v="${k}" data-t="${t}" aria-pressed="${V[k]==t}">${t}</button>`).join('');
+const ready=()=>{for(const b of document.querySelectorAll('[data-f]'))b.disabled=!raw[b.dataset.f]||b.dataset.p=='2'&&b.dataset.e=='dropRare';const n=A.filter(a=>raw[a[1]]).length;$('ach0').textContent=n==7?'새 소리 7개가 준비됐어요.':n?`새 소리 ${n}개를 불러왔어요. 나머지 ${7-n}개는 아직 없어요.`:'새 소리 파일이 아직 없어요. ChatGPT에게 받은 ZIP을 그대로 불러오면 바로 들을 수 있어요.'};
+async function dec(f,buf){const c=new OfflineAudioContext(1,1,44100),b=await c.decodeAudioData(buf);raw[f]=b}
+/* ZIP: read the central directory, inflate with the browser's own DecompressionStream */
+async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw Error('ZIP 파일이 아니에요');const L=[];let p=d.getUint32(e+16,true);for(let i=d.getUint16(e+10,true);i>0;i--){const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),o=d.getUint32(p+42,true),nm=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);if(!/\.wav$/i.test(nm)||/__MACOSX/.test(nm))continue;const a=o+30+d.getUint16(o+26,true)+d.getUint16(o+28,true),x=u.slice(a,a+cs);L.push([nm,m?await new Response(new Blob([x]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():x.buffer])}return L}
+$('pick').onchange=async e=>{let n=0,bad=[];for(const f of e.target.files)try{const b=await f.arrayBuffer(),L=/\.zip$/i.test(f.name)||new DataView(b).getUint32(0,true)==0x04034b50?await unzip(b):[[f.name,b]];for(const[nm,w]of L){const k=A.find(a=>nm.toLowerCase().includes(a[1]));if(k){await dec(k[1],w);n++}else bad.push(nm.split('/').pop())}}catch(x){bad.push(f.name)}e.target.value='';put();ready();say(n?`${n}개를 불러왔어요.`+(bad.length?` 이름이 다르거나 못 연 파일: ${bad.join(', ')}`:''):`맞는 파일을 못 찾았어요. ${bad.join(', ')}`)};
+$('match').onclick=()=>{match=!match;$('match').setAttribute('aria-pressed',match);put()};
+/* one scripted fight, the same for both engines */
+async function fight(k){stop();await use(k);const s=S[k],w=['','','dagger','two'];P.x=P.y=0;const at=(t,n,o)=>later(()=>s.play(n,o),t);
+  for(let t=0;t<1500;t+=330)at(t,'step');for(let i=0;i<11;i++){const t=1500+i*900,ty=['orc','goblin','gwolf','skel','sgolem'][i%5];at(t,'swing',{c:i%4,w:w[(i/3|0)%4]});if(i==4){at(t+148,'miss');continue}at(t+148,'hit',{type:ty,w:'sword',crit:i%3==2,dx:1,dy:0});if(i%3==2)at(t+190,'die',{type:ty,dx:1,dy:0});if(i%3==2)at(t+700,'coin')}
+  for(let i=0;i<13;i++){const d=[3,11,6,12,9][i%5];at(1700+i*760,i%2?'zap':'bow',{mob:{x:d,y:0}});at(1720+i*760,i%2?'bow':'zap',{mob:{x:0,y:d+1}})}for(let i=0;i<5;i++)at(2600+i*1900,'hurt',{fem:false,heavy:i==3});at(10900,'pick');later(()=>say(''),12000);say(k?'시안 재생 중':'지금 소리 재생 중')}
+$('f0').onclick=()=>fight(0);$('f1').onclick=()=>fight(1);$('stop').onclick=()=>{stop();say('')};
+let mk=1,zone='',ti=0;const feed=()=>{if(zone)S[mk].setZone(zone)};setInterval(feed,100);
+async function go(z){await use(mk);S[mk].setBgm(true);zone=z?'field':'village';say((mk?'시안 방식':'지금 방식')+' · '+(z?'이끼 들판':'솔빛 마을'));$('z0').setAttribute('aria-pressed',!z);$('z1').setAttribute('aria-pressed',!!z)}
+const off=()=>{clearInterval(ti);for(const s of S)if(s.ctx)s.setBgm(false);zone='';$('z0').setAttribute('aria-pressed',false);$('z1').setAttribute('aria-pressed',false)};
+for(const k of[0,1]){$('m'+k).onclick=()=>{off();mk=k;$('m0').setAttribute('aria-pressed',!k);$('m1').setAttribute('aria-pressed',!!k);go(0)};$('z'+k).onclick=()=>{clearInterval(ti);go(k)}}
+$('edge').onclick=async()=>{clearInterval(ti);await go(0);let n=0;ti=setInterval(()=>{n++;zone=n%2&&n<10?'field':'village';say(`경계 오가는 중 ${n} / 10`);if(n>=10){clearInterval(ti);say('')}},1000)};$('mstop').onclick=()=>{off();say('')};
+$('vol').innerHTML=[['bgm','배경음악'],['fx','전투음'],['amb','환경음'],['ui','UI음']].map(([k,n])=>`<label class="sl" for="s_${k}">${n}<input type="range" id="s_${k}" min="0" max="100" value="${Math.round(S[1].vol(k)*100)}"><output id="o_${k}">${Math.round(S[1].vol(k)*100)}</output></label>`).join('')+'<p class="dim" style="margin:6px 0 0">환경음에는 지금 발소리와 문 소리만 들어 있어요.</p>';
+for(const k of['bgm','fx','amb','ui'])$('s_'+k).oninput=e=>{S[1].setVol(k,e.target.value/100);$('o_'+k).textContent=e.target.value};
+function res(){$('res').value='[손맛 온라인 소리 비교 결과]\n'+VS.map(([k,n])=>`${n}: ${V[k]||'아직 안 고름'}`).join('\n')+($('memo').value.trim()?'\n덧붙임: '+$('memo').value.trim():'')}
+$('memo').value=V.memo||'';$('memo').oninput=()=>{V.memo=$('memo').value;keep()};
+$('copy').onclick=async()=>{res();try{await navigator.clipboard.writeText($('res').value);say('결과를 복사했어요.')}catch(e){$('res').focus();$('res').select();say('아래 글을 길게 눌러 복사해 주세요.')}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){off();const k=+b.dataset.p;k==2?both(b.dataset.e):one(k,b.dataset.e)}if(b.dataset.v){V[b.dataset.v]=b.dataset.t;for(const x of document.querySelectorAll(`[data-v=${b.dataset.v}]`))x.setAttribute('aria-pressed',x===b);keep()}});
+ready();res();
+for(const f of HAVE)fetch('audio/sfx2/'+f+'.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>dec(f,b)).then(()=>{put();ready()}).catch(()=>say(f+'.wav를 못 불러왔어요.'));
+}</script></body></html>

@@ -30,7 +30,7 @@ function* build(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getContex
   g.putImageData(I,0,0);yield;
   /* a plain canvas, so the browser can keep it on the graphics card */
   const o=mk(W*n,H);o.getContext('2d').drawImage(c,0,0);c.width=0;R.c=o}
-function drop(k,R){ROWS.delete(k);if(R.c){bytes-=R.b+(R.nc?R.nb:0);R.c.width=0;R.c=null;if(R.nc){R.nc.width=0;R.nc=null}}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
+function drop(k,R){ROWS.delete(k);if(R.c){bytes-=R.b+(R.nc?R.nb:0);R.c.width=0;R.c=null;if(R.nc){R.nc.width=0;R.nc=null}if(R.nbase){R.nbase.width=0;R.nbase=null}}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
 /* called once a frame */
 F.tick=ms=>{tick++;if(!Q.length){if(window.RELIEF){const a=RELIEF.step(ms);if(a&&(bytes+=a)>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}return}const t0=performance.now();while(Q.length){const R=Q[0];if(!R.it||tick-R.used>90){if(R.it)drop(R.k,R);Q.shift();continue}
     if(R.it.next().done){R.it=null;R.b=R.c.width*R.c.height*4;bytes+=R.b;Q.shift();
@@ -45,10 +45,10 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas
   if(Math.abs(T.b)<1e-4&&Math.abs(T.c)<1e-4&&Math.abs(Math.abs(T.a)-k0)<k0*.004&&Math.abs(T.d-k0)<k0*.012){/* standing straight: whole pixels, no smoothing. The camera is rounded once for all */
     const f=T.a<0?-1:1,x0=f<0?T.e-(dx+dw)*k0:T.e+dx*k0,y0=T.f+(dy+dh)*k0-dh*k0,x=Math.round(x0+cx)-Math.round(cx),y=Math.round(y0+cy)-Math.round(cy);
     ctx.setTransform(f,0,0,1,f<0?x+Math.round(pw)+1:x-1,y-1);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(window.RELIEF?RELIEF.night(R,la):R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
+    ctx.drawImage(window.RELIEF?RELIEF.under(R,la):R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(window.RELIEF?RELIEF.night(R,la):R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
   else{/* leaning, hopping or squashed: the same cell through the pose, still about 1:1 */
     const px=dw/pw,py=dh/ph,x=dx-px,y=dy-py;ctx.imageSmoothingQuality='low';
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(window.RELIEF?RELIEF.night(R,la):R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
+    ctx.drawImage(window.RELIEF?RELIEF.under(R,la):R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(window.RELIEF?RELIEF.night(R,la):R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
   ctx.imageSmoothingEnabled=sm;ctx.restore();return true};
 /* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height.
    zone: [colour, strength]. LOOK.fire: how much a fire turns the shadow by day and by night, and the most strength it gives at night */

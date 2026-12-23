@@ -103,3 +103,39 @@
 | Blacksmith's Hammer | 강화 실패 | https://opengameart.org/content/blacksmiths-hammer |
 | rubberduck, 100 CC0 metal and wood SFX | 강화 실패, 장비 증발 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 | rubberduck, 75 CC0 breaking / falling / hit SFX | 장비 증발 | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+
+## 몬스터 공격음·캐릭터 피격 목소리·활 (audio/mob, audio/hero, 빌드 580)
+
+모두 CC0 실제 녹음을 자르고 겹쳐 만들었습니다. 전자 합성음은 쓰지 않았습니다. 묶음 c는 ChatGPT v2, d는 v3, e는 새 활, h는 여명기사 남자입니다.
+
+- RPG male adventurer voice clips · wolfwoot — https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg
+- Female RPG voice starter pack · cicifyre — https://opengameart.org/content/female-rpg-voice-starter-pack
+- Male grunt, yelling · HaelDB — https://opengameart.org/content/male-gruntyelling-sounds
+- 15 vocal male strain, hurt · qubodup — https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+- Hurt sound effects · EZduzziteh — https://opengameart.org/content/hurt-sound-effects
+- Gorilla sounds · AntumDeluge — https://opengameart.org/content/gorilla-sounds
+- Big scary troll · Darsycho — https://opengameart.org/content/big-scary-troll-sounds
+- Monster snarls · Darsycho — https://opengameart.org/content/monster-snarls
+- Ghost voices · qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling
+- 75 CC0 breaking SFX · rubberduck — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+- 37 hits and punches · Independent.nu — https://opengameart.org/content/37-hitspunches
+- Skeleton SFX · Colodical — https://opengameart.org/content/skeletonsfxshortpack
+- Catching fire · themightyglider — https://opengameart.org/content/catching-fire
+- 80 CC0 creature SFX · rubberduck — https://opengameart.org/content/80-cc0-creature-sfx
+- 80 CC0 creature SFX 2 · rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2
+- 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
+- 25 CC0 mud SFX · rubberduck — https://opengameart.org/content/25-cc0-mud-sfx
+- 100 CC0 metal and wood SFX · rubberduck — https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Swish, bamboo stick · qubodup — https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- Dog snarl, grunt, grumble · qubodup — https://opengameart.org/content/dog-snarl-grunt-grumble
+- Ghost breath · qubodup — https://opengameart.org/content/ghost-breath
+- Battle sound effects · artisticdude — https://opengameart.org/content/battle-sound-effects
+- Bear growls · U.S. Fish & Wildlife Service, AntumDeluge — https://opengameart.org/content/bear-growls
+- Bones 2 · AntumDeluge — https://opengameart.org/content/bones-2
+- Dog growl · bonebrah — https://opengameart.org/content/dog-growl
+- 16 monster growls · StarNinjas — https://opengameart.org/content/16-monster-growls
+- Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+- Wet squish impacts · Independent.nu — https://opengameart.org/content/8-wet-squish-slurp-impacts
+- Moving boulder · themightyglider — https://opengameart.org/content/moving-boulder
+- Breaking rock · themightyglider — https://opengameart.org/content/breaking-rock
+- Magic spell SFX · JaggedStone — https://opengameart.org/content/magic-spell-sfx

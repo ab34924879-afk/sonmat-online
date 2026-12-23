@@ -120,8 +120,11 @@ const FOURS=[
 function cutPath(ctx,a,b,sag,w,m,q0,q1,ox,oy){const nx=-(b[1]-a[1]),ny=b[0]-a[0],l=Math.hypot(nx,ny)||1,N=12,U=[],D=[];
   for(let i=0;i<=N;i++){const e=i/N,q=q0+(q1-q0)*e,s=Math.sin(q*Math.PI)*sag,x=a[0]+(b[0]-a[0])*q+nx/l*s+ox,y=a[1]+(b[1]-a[1])*q+ny/l*s+oy,h=w/2*(e<m?Math.pow(e/m,.8):Math.pow((1-e)/(1-m),.7));U.push([x+nx/l*h,y+ny/l*h]);D.push([x-nx/l*h,y-ny/l*h])}
   ctx.beginPath();ctx.moveTo(U[0][0],U[0][1]);for(const p of U)ctx.lineTo(p[0],p[1]);for(let i=N;i>=0;i--)ctx.lineTo(D[i][0],D[i][1]);ctx.closePath()}
-/* the drawn blade stays bare: nothing is painted on the strip it covers in the picture on screen now (b: its point, way and length) */
-function bare(ctx,b){const w=b.w||2.8,nx=-b.by*w,ny=b.bx*w,x0=b.x-b.bx*b.l,y0=b.y-b.by*b.l;ctx.beginPath();ctx.rect(b.x-900,b.y-900,1800,1800);ctx.moveTo(b.x+nx*.4,b.y+ny*.4);ctx.lineTo(x0+nx,y0+ny);ctx.lineTo(x0-nx,y0-ny);ctx.lineTo(b.x-nx*.4,b.y-ny*.4);ctx.closePath();ctx.clip('evenodd')}
+/* the drawn blade stays bare: nothing is painted on the strip it covers in the picture on screen now (b: its point, way and length).
+   The heavy cut is wide and bright, so it also keeps a clear margin beside the blade and past its point (CHOP), and leaves out the grip and the hand (9 px back, closed to a tip):
+   seen from behind at an angle the light stood between hand and blade, and the sword looked cut off */
+const CHOP=5;
+function bare(ctx,b,id){const h=id==2,w=h?CHOP:2.8,nx=-b.by*w,ny=b.bx*w,x0=b.x-b.bx*b.l,y0=b.y-b.by*b.l,q=h?.7:.4,x1=b.x+(h?b.bx*3:0),y1=b.y+(h?b.by*3:0);ctx.beginPath();ctx.rect(b.x-900,b.y-900,1800,1800);ctx.moveTo(x1+nx*q,y1+ny*q);if(h){ctx.lineTo(x0-b.bx*9+nx*.8,y0-b.by*9+ny*.8);ctx.lineTo(x0-b.bx*14,y0-b.by*14);ctx.lineTo(x0-b.bx*9-nx*.8,y0-b.by*9-ny*.8)}else{ctx.lineTo(x0+nx,y0+ny);ctx.lineTo(x0-nx,y0-ny)}ctx.lineTo(x1-nx*q,y1-ny*q);ctx.closePath();ctx.clip('evenodd')}
 function star(ctx,x,y,ax,ay,f,b,s,k){const nx=-ay,ny=ax;ctx.beginPath();ctx.moveTo(x+ax*f,y+ay*f);for(const[p,q]of[[k,k],[0,s],[-k,k],[-b,0],[-k,-k],[0,-s],[k,-k]])ctx.lineTo(x+ax*p+nx*q,y+ay*p+ny*q);ctx.closePath()}
 function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=T.w*s,hd=Math.min(1,(t+.012)/.04),tl=Math.max(0,(t-.055)/(f.life-.055)),al=1-tl*tl,dm=dim();ctx.save();
   const dark=`rgba(20,14,10,${.6*al})`,body=`rgba(${T.c},${.95*al*dm})`,core=`rgba(255,255,255,${al*DIM})`;
@@ -142,7 +145,7 @@ function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=
   ctx.restore()}
 
 H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  if(FOUR)for(let i=FX.length-1;i>=0;i--){const f=FX[i],b=f.four&&f.at&&f.at();if(b){/* while the contact picture is up, the flash of the thrust sits exactly on its drawn point */if(f.four.id==3&&b.k==4){f.x=b.x+b.bx*2;f.y=b.y+b.by*2}bare(ctx,b);break}}
+  if(FOUR)for(let i=FX.length-1;i>=0;i--){const f=FX[i],b=f.four&&f.at&&f.at();if(b){/* while the contact picture is up, the flash of the thrust sits exactly on its drawn point */if(f.four.id==3&&b.k==4){f.x=b.x+b.bx*2;f.y=b.y+b.by*2}bare(ctx,b,f.four.id);break}}
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
     if(f.k=='dust'){ctx.globalCompositeOperation='source-over';const e=1-(1-u)*(1-u),R=f.r*(.5+.7*e);ctx.strokeStyle=`rgba(120,104,84,${.45*(1-u)})`;ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.38,0,0,6.283);ctx.stroke();
       ctx.fillStyle=`rgba(90,78,64,${.18*(1-u)})`;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.8,R*.3,0,0,6.283);ctx.fill();continue}
@@ -232,7 +235,7 @@ H.trailStab=function(ctx,tip,way,k,u){if(k<3)return;const fade=k<=4?1:Math.max(0
     ctx.strokeStyle=`rgba(20,14,10,${.3*fade})`;ctx.lineWidth=w+1.2;ctx.beginPath();ctx.moveTo(x0+nx*Math.sign(o)*.8,y0+ny*Math.sign(o)*.8);ctx.lineTo(x1,y1);ctx.stroke();
     const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(215,234,255,0)');g.addColorStop(.6,`rgba(225,238,255,${.5*fade})`);g.addColorStop(1,`rgba(245,250,255,${.7*fade})`);ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
   ctx.restore()};
-H.bare=(ctx,b)=>{if(FOUR)bare(ctx,b)};
+H.bare=(ctx,b,id)=>{if(FOUR)bare(ctx,b,id)};
 /* for side-by-side checks only: 2 = the round 2 effects, 3 = these, dim = the light 10% down */
 H.look=(n,d,night)=>{FOUR=n!==2;DIM=d?.84:1;if(night!=null)NIGHT=night?.15:0};
 H.stats=()=>({fx:FX.length,sp:SP.length,last:FX.length?FX[FX.length-1]:null});

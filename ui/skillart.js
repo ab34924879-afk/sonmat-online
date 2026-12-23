@@ -1,4 +1,4 @@
-/* 스킬 그림 15개 (B-106): 새벽빛 치유, 생명의 샘, 별빛 각성, 2차 전직 스킬 12개.
+/* 스킬 그림 16개 (B-107): 벼락치기, 새벽빛 치유, 생명의 샘, 별빛 각성, 2차 전직 스킬 12개.
    금테, 유리 반사, 안쪽 어두운 선은 index.html의 SKBOX가 그려서 화염구·벼락치기와 같은 값. 여기에는 금테 안쪽 그림만 있음.
    예전 그림은 index.html의 SKI, SKI2에 그대로 남아 있음. */
 window.SKART=box=>{
@@ -11,6 +11,12 @@ const S=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${
 const ray=(n,r0,r1,w,cx,cy,off=0)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2+off,c=Math.cos(a),s=Math.sin(a),f=v=>+v.toFixed(1);return`M${f(cx+c*r1)} ${f(cy+s*r1)}L${f(cx+c*r0-s*w)} ${f(cy+s*r0+c*w)} ${f(cx+c*r0+s*w)} ${f(cy+s*r0-c*w)}z`}).join('');
 const star=(x,y,r)=>`M${x} ${y-r}L${x+r*.24} ${y-r*.24} ${x+r} ${y} ${x+r*.24} ${y+r*.24} ${x} ${y+r} ${x-r*.24} ${y+r*.24} ${x-r} ${y} ${x-r*.24} ${y-r*.24}z`;
 return{
+/* 벼락치기: 굵은 벼락 한 줄기가 곧게 내리꽂혀 한 점을 꿰뚫음 (벼락비의 구름, 여러 줄기, 넓은 원과 겹치지 않게) */
+thunder:box('kAB','#1d3f9c','#040817',k=>{
+  const V='M24 -4H45L38 17H47L36 34H43L31 54 29 38H20L27 21H17z';
+  return `<ellipse cx="31" cy="54" rx="13" ry="3.6" fill="#2f8dff" stroke="#071a52" stroke-width="1.4"/>`+P('M31 58L25 55 13 57 21 51 14 43 26 49 31 44 36 49 48 43 41 51 49 57 37 55z','#9ad6ff','#071a52',1.8)+
+  P(V,'#071a52','#071a52',5.6)+P(V,'#2f8dff','#2f8dff',1.8)+
+  P('M28 -4H40.5L33.5 20H41.5L32.6 37H38L31.4 49 32.2 35.5H25L31.8 18.5H23.4z','#ffffff','#c8eaff',1.4)}),
 /* 새벽빛 치유: 빛나는 십자와 두 잎 */
 heal:box('kAH','#22843f','#04150a',k=>D(rg(k+'g',[[0,'#f4ffd0',.95],[.5,'#9df07c',.45],[1,'#6fe060',0]])+lg(k+'c',['#ffffff','#d9ffb8','#7fdc62']))+
   `<circle cx="32" cy="30" r="25" fill="url(#${k}g)"/>`+P(ray(8,17,26,2.2,32,30,.3927),'#e9ffb4','none',0)+

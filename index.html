@@ -11488,7 +11488,7 @@ const FBFX=(()=>{
         ctx.globalAlpha=a;ctx.strokeStyle=`rgb(${c})`;ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-vx/l*ln,Y-vy/l*ln);ctx.stroke()}}}
     ctx.restore()}
   return{fly,boom,draw}})();
-/* 벼락치기 이펙트 (TBFX): every wave drops several thick blue-white bolts from the sky around the target.
+/* 벼락치기 이펙트 (TBFX): one thick blue-white bolt falls from the sky onto the target (spear).
    Each bolt has a wide soft halo, a bright core, branching forks that split again, two or three re-strikes that flicker,
    bloom along its length, and a hard flash on the ground with crawling arcs, sparks and a short scorch.
    No ground circle. Bolt shapes are rebuilt only on a re-strike, so most frames just stroke stored paths.
@@ -11499,27 +11499,29 @@ const TBFX=(()=>{
   /* jagged channel by midpoint displacement; sideways jitter is wide, vertical jitter small, so it reads as falling */
   function zig(x0,y0,x1,y1,dsp,n){let P=[[x0,y0],[x1,y1]];for(let it=0;it<n;it++){const Q=[P[0]];for(let q=1;q<P.length;q++){const[a0,b0]=P[q-1],[a1,b1]=P[q],dx=a1-a0,dy=b1-b0,l=Math.hypot(dx,dy)||1,o=(Math.random()-.5)*dsp;
       Q.push([(a0+a1)/2-dy/l*o,(b0+b1)/2+dx/l*o*.6],P[q])}P=Q;dsp*=.5}return P}
-  function shape(b){const lo=LQ>=2,it=lo?4:MOBILE||LQ?5:6;b.sp=zig(b.x0,-b.top,rnd(-3,3),-2,b.big?150:115,it);b.fk=[];
-    const nf=b.big?(lo?2:4):(lo?1:3);
+  function shape(b){const lo=LQ>=2,it=lo?4:MOBILE||LQ?5:6;b.sp=zig(b.x0,-b.top,rnd(-3,3),-2,b.fat?62:b.big?150:115,it);b.fk=[];
+    const nf=b.fat?1:b.big?(lo?2:4):(lo?1:3);
     for(let k=0;k<nf;k++){const i0=Math.floor(b.sp.length*rnd(.15,.7)),s=b.sp[i0],dir=Math.random()<.5?-1:1,len=rnd(60,b.big?190:140),ang=rnd(.35,1.05)*dir,ex=s[0]+Math.sin(ang)*len,ey=s[1]+Math.cos(ang)*len;
       const f=zig(s[0],s[1],ex,ey,len*.45,lo?3:4);b.fk.push([f,1]);
       if(!lo&&Math.random()<.65){const j=Math.floor(f.length*rnd(.3,.7)),t=f[j],l2=len*rnd(.3,.5),a2=ang+rnd(-.6,.6);b.fk.push([zig(t[0],t[1],t[0]+Math.sin(a2)*l2,t[1]+Math.cos(a2)*l2,l2*.5,3),2])}}
     /* a few glow spots along the channel for the bloom */
     b.gl=[];for(let k=1;k<=(lo?3:5);k++)b.gl.push(b.sp[Math.floor(k/((lo?3:5)+1)*b.sp.length)])}
-  function bolt(x,y,big,delay){const b={x,y,big,t:-delay,life:big?.55:.42,top:rnd(400,470),x0:rnd(-110,110),rs:[.09,.2].map(v=>v+rnd(-.02,.02)),ri:0,arc:[],arcT:-1,spk:[]};
+  function bolt(x,y,big,delay,fat){const b={x,y,big,fat,t:-delay,life:big?.55:.42,top:rnd(400,470),x0:fat?rnd(-24,24):rnd(-110,110),rs:[.09,.2].map(v=>v+rnd(-.02,.02)),ri:0,arc:[],arcT:-1,spk:[]};
     shape(b);const ns=LQ>=2?4:MOBILE||LQ?7:11;for(let k=0;k<ns*(big?1.4:1);k++){const a=rnd(0,6.283),v=rnd(50,150);b.spk.push([Math.cos(a)*v,Math.sin(a)*v*.5-rnd(60,170),rnd(0,.12)])}
     BL.push(b)}
-  /* one wave of 벼락치기: a heavy bolt on the target plus side bolts, aimed at monsters in range first, otherwise random spots */
+  /* the earlier area version of 벼락치기 (kept, not used now): a heavy bolt on the target plus side bolts, aimed at monsters in range first, otherwise random spots */
   function strike(cx,cy,RR,nSide){bolt(cx+rnd(-.15,.15),cy+rnd(-.15,.15),1,0);
     const tg=typeof mobs!='undefined'?mobs.filter(q=>!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR&&Math.hypot(q.x-cx,q.y-cy)>.5).sort(()=>Math.random()-.5):[];
     for(let k=0;k<nSide;k++){let x,y;if(tg[k]){x=tg[k].x;y=tg[k].y}else{const a=rnd(0,6.283),r=rnd(.7,RR-.2);x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r}bolt(x,y,0,rnd(.02,.12))}}
+  /* 벼락치기: one thick, near-vertical bolt on a single spot (fat: wider stroke, fewer forks, little sideways jitter) */
+  function spear(x,y){bolt(x,y,1,0,1)}
   const path=P=>{ctx.beginPath();for(let q=0;q<P.length;q++){const p=P[q];q?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke()};
   /* brightness over time: strike, dip, re-strike, dip, weaker re-strike, then fade */
   const amp=t=>t<.06?1:t<.09?.35:t<.15?1:t<.2?.3:t<.26?.8:Math.max(0,.55-(t-.26)*2.2);
   function draw(){if(!BL.length)return;const dt=Math.min(.05,frameDt||.016),lo=LQ>=2,lite=lo||MOBILE||LQ;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     for(let i=BL.length-1;i>=0;i--){const b=BL[i];b.t+=dt;if(b.t>b.life+.35){BL.splice(i,1);continue}if(b.t<0)continue;
       if(b.ri<b.rs.length&&b.t>b.rs[b.ri]){b.ri++;shape(b)}
-      const[X,Y]=iso(b.x,b.y),a=b.t<b.life?amp(b.t):0,W=b.big?1.3:1,g=Math.max(0,1-b.t*3.2);
+      const[X,Y]=iso(b.x,b.y),a=b.t<b.life?amp(b.t):0,W=b.fat?2.6:b.big?1.3:1,V=b.fat?1:W,g=Math.max(0,1-b.t*3.2);
       /* scorch first, under the light */
       if(b.t>.05){ctx.globalCompositeOperation='source-over';const sc=Math.min(1,(b.life+.35-b.t)*2.5);ctx.fillStyle=`rgba(16,18,30,${.32*sc})`;ctx.beginPath();ctx.ellipse(X,Y,b.big?22:15,b.big?9:6,0,0,6.283);ctx.fill()}
       ctx.globalCompositeOperation='lighter';
@@ -11528,7 +11530,7 @@ const TBFX=(()=>{
         /* halo, glow, core: wide and faint to thin and white */
         const L=SOFT?(lite?[[4.5*W,'80,130,255',.18],[2.2*W,'160,210,255',.7],[1.1*W,'255,255,255',.95]]:[[9*W,'70,100,255',.06],[4.5*W,'90,150,255',.16],[2.4*W,'170,215,255',.7],[1.2*W,'255,255,255',.95]]):lite?[[7*W,'80,130,255',.28],[3.2*W,'160,210,255',.8],[1.4*W,'255,255,255',1]]:[[16*W,'70,100,255',.1],[8*W,'90,150,255',.24],[3.4*W,'170,215,255',.8],[1.5*W,'255,255,255',1]];
         for(const[w,c,o]of L){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;path(b.sp)}
-        for(const[f,d]of b.fk){const s=d==1?1:.6;if(!lite){ctx.strokeStyle=`rgba(90,160,255,${.22*a*s})`;ctx.lineWidth=6*s*W;path(f)}ctx.strokeStyle=`rgba(180,222,255,${.7*a*s})`;ctx.lineWidth=2*s*W;path(f);ctx.strokeStyle=`rgba(255,255,255,${.85*a*s})`;ctx.lineWidth=.9*s;path(f)}
+        for(const[f,d]of b.fk){const s=d==1?1:.6;if(!lite){ctx.strokeStyle=`rgba(90,160,255,${.22*a*s})`;ctx.lineWidth=6*s*V;path(f)}ctx.strokeStyle=`rgba(180,222,255,${.7*a*s})`;ctx.lineWidth=2*s*V;path(f);ctx.strokeStyle=`rgba(255,255,255,${.85*a*s})`;ctx.lineWidth=.9*s;path(f)}
         for(const p of b.gl)glow(p[0],p[1],b.big?30:22,'100,150,255',(SOFT?.07:.15)*a);
         /* where it leaves the cloud */
         glow(b.sp[0][0],-b.top+10,b.big?50:34,'140,190,255',.25*a);
@@ -11541,7 +11543,7 @@ const TBFX=(()=>{
       ctx.lineWidth=1.2;for(const p of b.spk){const tt=b.t-p[2];if(tt<0||tt>.5)continue;const x=X+p[0]*tt,y=Y-4+p[1]*tt+300*tt*tt,vy=p[1]+600*tt,al=1-tt/.5;
         ctx.strokeStyle=`rgba(${tt<.2?'235,248,255':'140,200,255'},${al})`;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p[0]*.025,y-vy*.025);ctx.stroke()}}
     ctx.restore()}
-  return{strike,draw}})();
+  return{strike,spear,draw}})();
 /* 질풍 돌격 (DASH): the knight's own skill, learned on becoming a knight.
    The knight lunges up to 5.5 tiles at the chosen monster (or 3.5 tiles straight ahead with none chosen), cutting every monster
    on the way, and lands one heavy overhead strike on the target at the end. Walls stop the lunge.
@@ -11859,16 +11861,17 @@ function doHeal(big){const k=big?'sk:heal2':'sk:heal',mp=big?42:14;if(!started||
   if(r){NET.heal(r.uid,n);healFx(r.dx,r.dy,big);faceTo({x:r.dx,y:r.dy});float(r.dx,r.dy,'+'+n,'#9ff0a0')}else{healSelf(n);healFx(P.x,P.y,big)}
   if(big)for(const o of NET.list())if(o!==r&&NET.inParty(o)&&Math.hypot(o.dx-(r?r.dx:P.x),o.dy-(r?r.dy:P.y))<5){const h=Math.round(n/2);NET.heal(o.uid,h);healFx(o.dx,o.dy,false)}
   if(big&&r&&Math.hypot(r.dx-P.x,r.dy-P.y)<5)healSelf(Math.round(n/2));save()}
+/* 벼락치기: one thick bolt drops straight onto the chosen monster and strikes only that one (B-116; it used to strike everything within 2.2 tiles three times at x0.7).
+   In a duel the server still counts three strikes of x0.7 per cast, so there the same single opponent is struck three times as before */
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){return}
-  const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});const cx=A.x,cy=A.y,RR=2.2;
-  skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
-  for(let w=0;w<3;w++)setTimeout(()=>{if(!started)return;const nB=w==1?(LQ>=2?2:3):(LQ>=2?1:2);
-      TBFX.strike(cx,cy,RR,nB);
-      SND.play('spThunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=window.HITFEEL?.05:.12;
-      for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7,SPDICE.thunder);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
-      if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:cx,y:cy,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
+  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
+  const n=m.duel?3:1,mult=m.duel?.7:3.6;
+  for(let w=0;w<n;w++)setTimeout(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
+      SND.play('spThunder');shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
+      hit(m,mult,SPDICE.thunder);skfx.push({k:'zap',m,x:m.x,y:m.y,t:0,life:.4});
+      if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
    each bolt strikes everything within ~0.9 tiles of where it lands, so monsters packed together take several hits */
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
@@ -11899,7 +11902,7 @@ const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:
   'sk:brain':()=>({ic:SKI.brain,name:'벼락비',short:'벼락비',desc:'대상 주변 반경 3.4칸 위로 먹구름을 부르고, 약 2.4초 동안 가는 벼락을 비처럼 쏟아붓습니다. 벼락은 몬스터를 노려 떨어지고, 떨어진 자리 근처의 적을 모두 맞혀요. 몰려 있는 적일수록 여러 번 맞아요. 별술사 전용 · 지팡이 필요.',cost:'MP 45 · 재사용 12초',use:doBRain}),
   'sk:heal':()=>({ic:SKI.heal,name:'새벽빛 치유',short:'새벽치유',desc:`따뜻한 새벽빛으로 HP를 ${healAmt(0)[0]}~${healAmt(0)[1]} 회복합니다. 왼쪽 파티 창에서 고른 파티원이 있으면 그 파티원을, 없으면 자신을 치유해요. 아군에게는 벽이 있어도 닿아요(9칸 안). 별술사 전용 · 지팡이 필요.`,cost:'MP 14 · 재사용 2초',use:()=>doHeal(0)}),
   'sk:heal2':()=>({ic:SKI.heal2,name:'생명의 샘',short:'생명의샘',desc:`발밑에서 생명의 샘이 솟아 HP를 ${healAmt(1)[0]}~${healAmt(1)[1]} 회복하고, 주변 5칸 안의 다른 파티원도 그 절반만큼 함께 회복합니다. 대상은 새벽빛 치유와 같아요. 별술사 전용 · 지팡이 필요.`,cost:'MP 42 · 재사용 9초',use:()=>doHeal(1)}),
-  'sk:thunder':()=>({ic:SKI.thunder,name:'벼락치기',short:'벼락치기',desc:'대상 주변 반경 2.2칸에 하늘에서 벼락을 세 번 내리꽂아 범위 안 모든 적을 맞힙니다. 별술사 전용 · 지팡이 필요.',cost:'MP 25 · 재사용 6초',use:doThunder}),
+  'sk:thunder':()=>({ic:SKI.thunder,name:'벼락치기',short:'벼락치기',desc:'대상 하나에게 하늘에서 굵은 벼락을 내리꽂아 큰 피해를 줍니다. 별술사 전용 · 지팡이 필요.',cost:'MP 25 · 재사용 6초',use:doThunder}),
   'sk:sight':()=>({ic:SKI.sight,name:'바람의 시야',short:'바람시야',desc:'5분 동안 활 사거리 +1.2칸. 바람이 먼 곳의 적까지 보여줘요. 숲그림자 전용 · 활 필요.',cost:'MP 20',use:doSight}),
   'sk:edge':()=>({ic:SKI.edge,name:'날 선 바람',short:'날선바람',desc:'5분 동안 공격력 +5. 화살 끝에 날카로운 바람이 감겨요. 숲그림자 전용.',cost:'MP 25',use:doEdge}),
   'sk:gale':()=>({ic:SKI.gale,name:'바람걸음',short:'바람걸음',desc:'5분 동안 이동 속도 +25%. 속도 물약과 함께 쓰면 곱해져요(약 1.4배). 공격 속도는 그대로예요. 숲그림자 전용.',cost:'MP 15',use:doGale})};SKL['sk:whirl']=()=>KN.whirlInfo();SKL['sk:dawn']=()=>KN.dawnInfo();SKL['sk:star']=()=>KN.starInfo();SKL_KEYS.push('sk:whirl','sk:dawn','sk:star');SKL['sk:dash']=()=>DASH.info();SKL_KEYS.push('sk:dash');

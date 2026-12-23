@@ -24,6 +24,6 @@ S.FAR=13;S.dist=d=>d>S.FAR?0:1/(1+Math.max(0,d-2)*.14)*Math.min(1,(S.FAR-d)/3+.1
 /* end of the chain: a little headroom, then a fast limiter (its built-in make-up gain is taken back by `post`) */
 S.out=(A,comp)=>{const l=A.createDynamicsCompressor(),post=A.createGain();l.threshold.value=-2;l.knee.value=0;l.ratio.value=20;l.attack.value=.001;l.release.value=.08;
   post.gain.value=Math.pow(10,-1.14/20);comp.connect(l);l.connect(post);post.connect(A.destination)};
-S.NEW={enhOk:'enh_ok',dropRare:'drop_rare',lvlUp:'level_up',cls2:'job2_complete',enhFail:'enh_fail',enhBreak:'enh_break',buffOn:'buff_start'};
+S.NEW={enhOk:'v2/enh_ok',dropRare:'v2/drop_rare',lvlUp:'v2/level_up',cls2:'v2/job2_complete',enhFail:'v2/enh_fail',enhBreak:'v2/enh_break',buffOn:'v2/buff_start'};
 window.SND2=S;
 })();

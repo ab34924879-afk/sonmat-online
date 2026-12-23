@@ -873,7 +873,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 /* keep the lore inside the parchment, above the seal, on every screen */
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
-<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=425"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
+<script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=426"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
 <script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=1"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');{/* b553 폰 버튼 C안이 기본. ?hot10=0 은 552까지의 모습, 1·2 는 시안 A·B */const h=/[?&]hot10=([0-3])/.exec(location.search),k=h?+h[1]:3;if(k)document.documentElement.classList.add('hot10','hot10'+'abc'[k-1])}{/* b555 하단 창 무광 철색이 기본(버튼 C안과 한 벌). ?iron=0 이면 금색 창, 1 이면 메뉴 버튼만 금색 */const h=/[?&]iron=([0-2])/.exec(location.search),k=h?+h[1]:/[?&]hot10=[0-2]/.test(location.search)?0:2;if(k)document.documentElement.classList.add('iron','iron'+k)}document.write('<link rel="stylesheet" href="ui/ui3.css?v=564">')}</script>
@@ -885,6 +885,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=2"><\/script><script src="world/map2.js?v=574"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=5"><\/script>')</script>
+<script>/* B-107 스킬 그림 16개 (빌드 575부터 기본). ?skart=0 이면 예전 그림 */if(!/[?&]skart=0\b/.test(location.search))document.documentElement.classList.add('skart2'),document.write('<script src="ui/skillart.js?v=575"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
 <script src="world/firenest.js?v=556"></script>
 <script src="world/stairs.js?v=541"></script>
@@ -11380,7 +11381,7 @@ SKI.heal='<svg viewBox="0 0 64 64"><defs><radialGradient id="kHL" cx="50%" cy="4
 SKI.heal2='<svg viewBox="0 0 64 64"><defs><radialGradient id="kH2" cx="50%" cy="60%" r="75%"><stop offset="0" stop-color="#1f5a4a"/><stop offset="1" stop-color="#061410"/></radialGradient><linearGradient id="kH2w" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7af0c0"/><stop offset=".6" stop-color="#d8fff0"/><stop offset="1" stop-color="#fffbe0" stop-opacity=".2"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="11" fill="url(#kH2)"/><ellipse cx="32" cy="50" rx="20" ry="6" fill="#9af0c8" opacity=".35"/><ellipse cx="32" cy="50" rx="13" ry="3.6" fill="#e8fff4" opacity=".55"/><path d="M27 50c-1-12 1-24 5-36 4 12 6 24 5 36z" fill="url(#kH2w)"/><path d="M32 16c-6 6-14 8-18 16M32 16c6 6 14 8 18 16" stroke="#d8fff0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="14" cy="33" r="2.4" fill="#fffbe0"/><circle cx="50" cy="33" r="2.4" fill="#fffbe0"/><circle cx="20" cy="42" r="1.8" fill="#c8ffe8"/><circle cx="44" cy="42" r="1.8" fill="#c8ffe8"/><path d="M32 8l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff6c8"/><rect x="2.5" y="2.5" width="59" height="59" rx="10.5" fill="none" stroke="#c9a25a" stroke-opacity=".7"/></svg>';
 /* 벼락치기·벼락비 새 그림: 다른 스킬과 똑같은 금테, 유리 반사, 안쪽 어두운 선. 그림은 테두리 안쪽으로만 잘라 둠. 예전 그림은 위 SKI에 그대로 있고 ?skart=0 이면 예전 그림 */
 if(!/[?&]skart=0/.test(location.search)){
-  const box=(k,c0,c1,art)=>`<svg viewBox="0 0 64 64"><defs><radialGradient id="${k}B" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></radialGradient><linearGradient id="${k}F" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#d9a53a"/><stop offset=".7" stop-color="#8a5a14"/><stop offset="1" stop-color="#f4cf6a"/></linearGradient><linearGradient id="${k}G" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="${k}L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e2f6ff"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="${k}C" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4c4ee"/><stop offset=".5" stop-color="#6f80b8"/><stop offset="1" stop-color="#38446f"/></linearGradient><clipPath id="${k}P"><rect x="4" y="4" width="56" height="56" rx="9"/></clipPath></defs><rect x="2" y="2" width="60" height="60" rx="11" fill="url(#${k}B)"/><g clip-path="url(#${k}P)">${art(k)}<path d="M6 8q26-8 52 0v16q-26-10-52 0z" fill="url(#${k}G)"/></g><rect x="2.5" y="2.5" width="59" height="59" rx="10.5" fill="none" stroke="url(#${k}F)" stroke-width="3"/><rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1.2"/></svg>`;
+  const box=window.SKBOX=(k,c0,c1,art)=>`<svg viewBox="0 0 64 64"><defs><radialGradient id="${k}B" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></radialGradient><linearGradient id="${k}F" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#d9a53a"/><stop offset=".7" stop-color="#8a5a14"/><stop offset="1" stop-color="#f4cf6a"/></linearGradient><linearGradient id="${k}G" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="${k}L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e2f6ff"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="${k}C" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4c4ee"/><stop offset=".5" stop-color="#6f80b8"/><stop offset="1" stop-color="#38446f"/></linearGradient><clipPath id="${k}P"><rect x="4" y="4" width="56" height="56" rx="9"/></clipPath></defs><rect x="2" y="2" width="60" height="60" rx="11" fill="url(#${k}B)"/><g clip-path="url(#${k}P)">${art(k)}<path d="M6 8q26-8 52 0v16q-26-10-52 0z" fill="url(#${k}G)"/></g><rect x="2.5" y="2.5" width="59" height="59" rx="10.5" fill="none" stroke="url(#${k}F)" stroke-width="3"/><rect x="5.5" y="5.5" width="53" height="53" rx="8" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1.2"/></svg>`;
   /* 벼락치기: 굵은 벼락 한 줄기가 땅에 꽂혀 터짐 */
   SKI.thunder=box('kLT','#2549ac','#060b26',k=>
     `<path d="M4 4H60V14Q53 20 46 15Q40 21 32 16Q24 21 18 15Q10 20 4 14z" fill="#1b2752" stroke="#5c74c4" stroke-width="1.2"/>`+
@@ -11487,7 +11488,7 @@ const FBFX=(()=>{
         ctx.globalAlpha=a;ctx.strokeStyle=`rgb(${c})`;ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-vx/l*ln,Y-vy/l*ln);ctx.stroke()}}}
     ctx.restore()}
   return{fly,boom,draw}})();
-/* 벼락치기 이펙트 (TBFX): every wave drops several thick blue-white bolts from the sky around the target.
+/* 벼락치기 이펙트 (TBFX): one thick blue-white bolt falls from the sky onto the target (spear).
    Each bolt has a wide soft halo, a bright core, branching forks that split again, two or three re-strikes that flicker,
    bloom along its length, and a hard flash on the ground with crawling arcs, sparks and a short scorch.
    No ground circle. Bolt shapes are rebuilt only on a re-strike, so most frames just stroke stored paths.
@@ -11498,27 +11499,29 @@ const TBFX=(()=>{
   /* jagged channel by midpoint displacement; sideways jitter is wide, vertical jitter small, so it reads as falling */
   function zig(x0,y0,x1,y1,dsp,n){let P=[[x0,y0],[x1,y1]];for(let it=0;it<n;it++){const Q=[P[0]];for(let q=1;q<P.length;q++){const[a0,b0]=P[q-1],[a1,b1]=P[q],dx=a1-a0,dy=b1-b0,l=Math.hypot(dx,dy)||1,o=(Math.random()-.5)*dsp;
       Q.push([(a0+a1)/2-dy/l*o,(b0+b1)/2+dx/l*o*.6],P[q])}P=Q;dsp*=.5}return P}
-  function shape(b){const lo=LQ>=2,it=lo?4:MOBILE||LQ?5:6;b.sp=zig(b.x0,-b.top,rnd(-3,3),-2,b.big?150:115,it);b.fk=[];
-    const nf=b.big?(lo?2:4):(lo?1:3);
+  function shape(b){const lo=LQ>=2,it=lo?4:MOBILE||LQ?5:6;b.sp=zig(b.x0,-b.top,rnd(-3,3),-2,b.fat?62:b.big?150:115,it);b.fk=[];
+    const nf=b.fat?1:b.big?(lo?2:4):(lo?1:3);
     for(let k=0;k<nf;k++){const i0=Math.floor(b.sp.length*rnd(.15,.7)),s=b.sp[i0],dir=Math.random()<.5?-1:1,len=rnd(60,b.big?190:140),ang=rnd(.35,1.05)*dir,ex=s[0]+Math.sin(ang)*len,ey=s[1]+Math.cos(ang)*len;
       const f=zig(s[0],s[1],ex,ey,len*.45,lo?3:4);b.fk.push([f,1]);
       if(!lo&&Math.random()<.65){const j=Math.floor(f.length*rnd(.3,.7)),t=f[j],l2=len*rnd(.3,.5),a2=ang+rnd(-.6,.6);b.fk.push([zig(t[0],t[1],t[0]+Math.sin(a2)*l2,t[1]+Math.cos(a2)*l2,l2*.5,3),2])}}
     /* a few glow spots along the channel for the bloom */
     b.gl=[];for(let k=1;k<=(lo?3:5);k++)b.gl.push(b.sp[Math.floor(k/((lo?3:5)+1)*b.sp.length)])}
-  function bolt(x,y,big,delay){const b={x,y,big,t:-delay,life:big?.55:.42,top:rnd(400,470),x0:rnd(-110,110),rs:[.09,.2].map(v=>v+rnd(-.02,.02)),ri:0,arc:[],arcT:-1,spk:[]};
+  function bolt(x,y,big,delay,fat){const b={x,y,big,fat,t:-delay,life:big?.55:.42,top:rnd(400,470),x0:fat?rnd(-24,24):rnd(-110,110),rs:[.09,.2].map(v=>v+rnd(-.02,.02)),ri:0,arc:[],arcT:-1,spk:[]};
     shape(b);const ns=LQ>=2?4:MOBILE||LQ?7:11;for(let k=0;k<ns*(big?1.4:1);k++){const a=rnd(0,6.283),v=rnd(50,150);b.spk.push([Math.cos(a)*v,Math.sin(a)*v*.5-rnd(60,170),rnd(0,.12)])}
     BL.push(b)}
-  /* one wave of 벼락치기: a heavy bolt on the target plus side bolts, aimed at monsters in range first, otherwise random spots */
+  /* the earlier area version of 벼락치기 (kept, not used now): a heavy bolt on the target plus side bolts, aimed at monsters in range first, otherwise random spots */
   function strike(cx,cy,RR,nSide){bolt(cx+rnd(-.15,.15),cy+rnd(-.15,.15),1,0);
     const tg=typeof mobs!='undefined'?mobs.filter(q=>!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR&&Math.hypot(q.x-cx,q.y-cy)>.5).sort(()=>Math.random()-.5):[];
     for(let k=0;k<nSide;k++){let x,y;if(tg[k]){x=tg[k].x;y=tg[k].y}else{const a=rnd(0,6.283),r=rnd(.7,RR-.2);x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r}bolt(x,y,0,rnd(.02,.12))}}
+  /* 벼락치기: one thick, near-vertical bolt on a single spot (fat: wider stroke, fewer forks, little sideways jitter) */
+  function spear(x,y){bolt(x,y,1,0,1)}
   const path=P=>{ctx.beginPath();for(let q=0;q<P.length;q++){const p=P[q];q?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke()};
   /* brightness over time: strike, dip, re-strike, dip, weaker re-strike, then fade */
   const amp=t=>t<.06?1:t<.09?.35:t<.15?1:t<.2?.3:t<.26?.8:Math.max(0,.55-(t-.26)*2.2);
   function draw(){if(!BL.length)return;const dt=Math.min(.05,frameDt||.016),lo=LQ>=2,lite=lo||MOBILE||LQ;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     for(let i=BL.length-1;i>=0;i--){const b=BL[i];b.t+=dt;if(b.t>b.life+.35){BL.splice(i,1);continue}if(b.t<0)continue;
       if(b.ri<b.rs.length&&b.t>b.rs[b.ri]){b.ri++;shape(b)}
-      const[X,Y]=iso(b.x,b.y),a=b.t<b.life?amp(b.t):0,W=b.big?1.3:1,g=Math.max(0,1-b.t*3.2);
+      const[X,Y]=iso(b.x,b.y),a=b.t<b.life?amp(b.t):0,W=b.fat?2.6:b.big?1.3:1,V=b.fat?1:W,g=Math.max(0,1-b.t*3.2);
       /* scorch first, under the light */
       if(b.t>.05){ctx.globalCompositeOperation='source-over';const sc=Math.min(1,(b.life+.35-b.t)*2.5);ctx.fillStyle=`rgba(16,18,30,${.32*sc})`;ctx.beginPath();ctx.ellipse(X,Y,b.big?22:15,b.big?9:6,0,0,6.283);ctx.fill()}
       ctx.globalCompositeOperation='lighter';
@@ -11527,7 +11530,7 @@ const TBFX=(()=>{
         /* halo, glow, core: wide and faint to thin and white */
         const L=SOFT?(lite?[[4.5*W,'80,130,255',.18],[2.2*W,'160,210,255',.7],[1.1*W,'255,255,255',.95]]:[[9*W,'70,100,255',.06],[4.5*W,'90,150,255',.16],[2.4*W,'170,215,255',.7],[1.2*W,'255,255,255',.95]]):lite?[[7*W,'80,130,255',.28],[3.2*W,'160,210,255',.8],[1.4*W,'255,255,255',1]]:[[16*W,'70,100,255',.1],[8*W,'90,150,255',.24],[3.4*W,'170,215,255',.8],[1.5*W,'255,255,255',1]];
         for(const[w,c,o]of L){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;path(b.sp)}
-        for(const[f,d]of b.fk){const s=d==1?1:.6;if(!lite){ctx.strokeStyle=`rgba(90,160,255,${.22*a*s})`;ctx.lineWidth=6*s*W;path(f)}ctx.strokeStyle=`rgba(180,222,255,${.7*a*s})`;ctx.lineWidth=2*s*W;path(f);ctx.strokeStyle=`rgba(255,255,255,${.85*a*s})`;ctx.lineWidth=.9*s;path(f)}
+        for(const[f,d]of b.fk){const s=d==1?1:.6;if(!lite){ctx.strokeStyle=`rgba(90,160,255,${.22*a*s})`;ctx.lineWidth=6*s*V;path(f)}ctx.strokeStyle=`rgba(180,222,255,${.7*a*s})`;ctx.lineWidth=2*s*V;path(f);ctx.strokeStyle=`rgba(255,255,255,${.85*a*s})`;ctx.lineWidth=.9*s;path(f)}
         for(const p of b.gl)glow(p[0],p[1],b.big?30:22,'100,150,255',(SOFT?.07:.15)*a);
         /* where it leaves the cloud */
         glow(b.sp[0][0],-b.top+10,b.big?50:34,'140,190,255',.25*a);
@@ -11540,7 +11543,7 @@ const TBFX=(()=>{
       ctx.lineWidth=1.2;for(const p of b.spk){const tt=b.t-p[2];if(tt<0||tt>.5)continue;const x=X+p[0]*tt,y=Y-4+p[1]*tt+300*tt*tt,vy=p[1]+600*tt,al=1-tt/.5;
         ctx.strokeStyle=`rgba(${tt<.2?'235,248,255':'140,200,255'},${al})`;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p[0]*.025,y-vy*.025);ctx.stroke()}}
     ctx.restore()}
-  return{strike,draw}})();
+  return{strike,spear,draw}})();
 /* 질풍 돌격 (DASH): the knight's own skill, learned on becoming a knight.
    The knight lunges up to 5.5 tiles at the chosen monster (or 3.5 tiles straight ahead with none chosen), cutting every monster
    on the way, and lands one heavy overhead strike on the target at the end. Walls stop the lunge.
@@ -11793,10 +11796,12 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
       const big=f.big,top=big?380:300;
       const zig=(x0,y0,x1,y1,dsp,n)=>{let P=[[x0,y0],[x1,y1]];for(let it=0;it<n;it++){const Q=[P[0]];for(let q=1;q<P.length;q++){const[a0,b0]=P[q-1],[a1,b1]=P[q];Q.push([(a0+a1)/2+(R()-.5)*dsp,(b0+b1)/2+(R()-.5)*dsp*.25],P[q])}P=Q;dsp*=.55}return P};
       if(!f.sp||time-f.rt>.045){f.rt=time;const x0=f.x0!=null?f.x0:(f.x0=(R()-.5)*90);f.sp=zig(x0,-top,0,-2,big?70:52,6);
-        f.fk=[];const nf=big?4:2;for(let b=0;b<nf;b++){const s0=f.sp[8+Math.floor(R()*(f.sp.length*.6))],dir=R()<.5?-1:1,len=40+R()*(big?90:60);f.fk.push(zig(s0[0],s0[1],s0[0]+dir*len*.7,s0[1]+len,big?26:18,4))}}
+        f.fk=[];const nf=big?4:2;for(let b=0;b<nf;b++){const s0=f.sp[8+Math.floor(R()*(f.sp.length*.6))],dir=R()<.5?-1:1,len=40+R()*(big?90:60);f.fk.push(zig(s0[0],s0[1],s0[0]+dir*len*.7,s0[1]+len,big?26:18,4))}
+        /* 벼락비: every bolt and fork stays inside the drawn circle (f.lim); the damage area is not touched here */
+        if(f.lim){const[LX,LY]=iso(f.lim.x,f.lim.y),lx=LX-X,ly=LY-Y,lr=f.lim.R*HW*1.42,w=lr*.96;f.lb=[lx,ly,lr];for(const pp of[f.sp,...f.fk])for(const q of pp){let e=q[0]-lx;if(Math.abs(e)>w)e=Math.sign(e)*Math.max(0,2*w-Math.abs(e));/* folded back, so the edge never reads as a straight line */q[0]=lx+e;q[1]=Math.min(q[1],ly+Math.sqrt(Math.max(0,lr*lr-(q[0]-lx)**2))*.5-2)}}}
       if(!f.spk){f.spk=[];for(let k=0;k<(big?16:9);k++){const a=R()*6.283,v=50+R()*120;f.spk.push([0,-4,Math.cos(a)*v,-(40+R()*140),R()*.25])}}
       const on=u<.1||(u>.17&&u<.25)||(u>.34&&u<.4),a=on?1:Math.max(0,.45-u)*.9,W=big?1.25:1;
-      ctx.save();ctx.translate(X,Y);ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='lighter';
+      ctx.save();ctx.translate(X,Y);/* shock ring and sparks stop at the circle's edge: a column above, the front half of the circle below */if(f.lb){const[lx,ly,lr]=f.lb;ctx.beginPath();ctx.moveTo(lx-lr,-900);ctx.lineTo(lx-lr,ly);ctx.ellipse(lx,ly,lr,lr*.5,0,Math.PI,0,true);ctx.lineTo(lx+lr,-900);ctx.closePath();ctx.clip()}ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='lighter';
       const path=P=>{ctx.beginPath();P.forEach(([x,y],q)=>q?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()};
       if(a>.02){for(const[w,c,o]of[[6*W,'90,150,255',.14],[2.4*W,'150,205,255',.55],[.9*W,'255,255,255',1]]){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;path(f.sp)}
         for(const fk of f.fk){ctx.strokeStyle=`rgba(150,205,255,${.4*a})`;ctx.lineWidth=1.6*W;path(fk);ctx.strokeStyle=`rgba(240,250,255,${.8*a})`;ctx.lineWidth=.7;path(fk)}
@@ -11821,7 +11826,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
         ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,rr*.88,0,6.283);ctx.stroke();ctx.rotate(-time*1.6);ctx.fillStyle=`rgba(220,240,255,${.9*fade})`;for(let k=0;k<12;k++){ctx.rotate(.5236);ctx.beginPath();ctx.moveTo(rr*.9,0);ctx.lineTo(rr*.97,-2.5);ctx.lineTo(rr*1.04,0);ctx.lineTo(rr*.97,2.5);ctx.fill()}}
         ctx.restore();
       ctx.globalCompositeOperation='source-over';const cy2=Y-250;ctx.save();ctx.translate(X,cy2);ctx.scale(1,.38);
-        if(!f.cl){f.cl=[];for(let k=0;k<(LQ>=2?5:9);k++)f.cl.push([(R()-.5)*rr*1.7,(R()-.5)*rr*.9,rr*(.35+R()*.3)])}
+        if(!f.cl){f.cl=[];for(let k=0;k<(LQ>=2?5:9);k++)f.cl.push([(R()-.5)*rr*1.1,(R()-.5)*rr*.9,rr*(.35+R()*.2)])}
         for(const[cx,cy,r]of f.cl){ctx.fillStyle=rad(ctx,cx,cy,0,r,[`rgba(40,48,80,${.75*fade})`,`rgba(30,36,64,${.4*fade})`,'rgba(20,24,48,0)']);ctx.fillRect(cx-r,cy-r,r*2,r*2)}
         ctx.restore();ctx.globalCompositeOperation='lighter';if((time*7|0)%3==0)glow(X+(R()-.5)*rr,cy2+(R()-.5)*20,40,'140,190,255',.35*fade)}
     else if(f.k=='slash'){const a=1-u,cy=Y-22,sp=.55+u*.6;ctx.save();ctx.translate(X,cy);ctx.rotate(-.55+f.a);ctx.scale(sp,sp);ctx.lineCap='round';
@@ -11858,16 +11863,17 @@ function doHeal(big){const k=big?'sk:heal2':'sk:heal',mp=big?42:14;if(!started||
   if(r){NET.heal(r.uid,n);healFx(r.dx,r.dy,big);faceTo({x:r.dx,y:r.dy});float(r.dx,r.dy,'+'+n,'#9ff0a0')}else{healSelf(n);healFx(P.x,P.y,big)}
   if(big)for(const o of NET.list())if(o!==r&&NET.inParty(o)&&Math.hypot(o.dx-(r?r.dx:P.x),o.dy-(r?r.dy:P.y))<5){const h=Math.round(n/2);NET.heal(o.uid,h);healFx(o.dx,o.dy,false)}
   if(big&&r&&Math.hypot(r.dx-P.x,r.dy-P.y)<5)healSelf(Math.round(n/2));save()}
+/* 벼락치기: one thick bolt drops straight onto the chosen monster and strikes only that one (B-116; it used to strike everything within 2.2 tiles three times at x0.7).
+   In a duel the server still counts three strikes of x0.7 per cast, so there the same single opponent is struck three times as before */
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){return}
-  const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});const cx=A.x,cy=A.y,RR=2.2;
-  skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:1.25,nc:1});
-  for(let w=0;w<3;w++)setTimeout(()=>{if(!started)return;const nB=w==1?(LQ>=2?2:3):(LQ>=2?1:2);
-      TBFX.strike(cx,cy,RR,nB);
-      SND.play('spThunder');shake=Math.max(shake||0,w==2?.22:.14);flashT=window.HITFEEL?.05:.12;
-      for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR||q===m&&!q.dead){hit(q,.7,SPDICE.thunder);skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}
-      if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:cx,y:cy,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
+  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
+  const n=m.duel?3:1,mult=m.duel?.7:3.6;
+  for(let w=0;w<n;w++)setTimeout(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
+      SND.play('spThunder');shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
+      hit(m,mult,SPDICE.thunder);skfx.push({k:'zap',m,x:m.x,y:m.y,t:0,life:.4});
+      if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
    each bolt strikes everything within ~0.9 tiles of where it lands, so monsters packed together take several hits */
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
@@ -11878,8 +11884,9 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
   const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}
-      skfx.push({k:'tbolt',x:bx,y:by,t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
-      setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
+      /* drawn landing point: pulled inside the circle when the aimed spot falls past its edge (the hit test below keeps bx, by) */const bd=Math.hypot(bx-cx,by-cy),bq=Math.min(1,RR*.9/(bd||1));
+      skfx.push({k:'tbolt',x:cx+(bx-cx)*bq,y:cy+(by-cy)*bq,lim:{x:cx,y:cy,R:RR},t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
+      setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
     SND.play('spThunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
@@ -11898,7 +11905,7 @@ const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:
   'sk:brain':()=>({ic:SKI.brain,name:'벼락비',short:'벼락비',desc:'대상 주변 반경 3.4칸 위로 먹구름을 부르고, 약 2.4초 동안 가는 벼락을 비처럼 쏟아붓습니다. 벼락은 몬스터를 노려 떨어지고, 떨어진 자리 근처의 적을 모두 맞혀요. 몰려 있는 적일수록 여러 번 맞아요. 별술사 전용 · 지팡이 필요.',cost:'MP 45 · 재사용 12초',use:doBRain}),
   'sk:heal':()=>({ic:SKI.heal,name:'새벽빛 치유',short:'새벽치유',desc:`따뜻한 새벽빛으로 HP를 ${healAmt(0)[0]}~${healAmt(0)[1]} 회복합니다. 왼쪽 파티 창에서 고른 파티원이 있으면 그 파티원을, 없으면 자신을 치유해요. 아군에게는 벽이 있어도 닿아요(9칸 안). 별술사 전용 · 지팡이 필요.`,cost:'MP 14 · 재사용 2초',use:()=>doHeal(0)}),
   'sk:heal2':()=>({ic:SKI.heal2,name:'생명의 샘',short:'생명의샘',desc:`발밑에서 생명의 샘이 솟아 HP를 ${healAmt(1)[0]}~${healAmt(1)[1]} 회복하고, 주변 5칸 안의 다른 파티원도 그 절반만큼 함께 회복합니다. 대상은 새벽빛 치유와 같아요. 별술사 전용 · 지팡이 필요.`,cost:'MP 42 · 재사용 9초',use:()=>doHeal(1)}),
-  'sk:thunder':()=>({ic:SKI.thunder,name:'벼락치기',short:'벼락치기',desc:'대상 주변 반경 2.2칸에 하늘에서 벼락을 세 번 내리꽂아 범위 안 모든 적을 맞힙니다. 별술사 전용 · 지팡이 필요.',cost:'MP 25 · 재사용 6초',use:doThunder}),
+  'sk:thunder':()=>({ic:SKI.thunder,name:'벼락치기',short:'벼락치기',desc:'대상 하나에게 하늘에서 굵은 벼락을 내리꽂아 큰 피해를 줍니다. 별술사 전용 · 지팡이 필요.',cost:'MP 25 · 재사용 6초',use:doThunder}),
   'sk:sight':()=>({ic:SKI.sight,name:'바람의 시야',short:'바람시야',desc:'5분 동안 활 사거리 +1.2칸. 바람이 먼 곳의 적까지 보여줘요. 숲그림자 전용 · 활 필요.',cost:'MP 20',use:doSight}),
   'sk:edge':()=>({ic:SKI.edge,name:'날 선 바람',short:'날선바람',desc:'5분 동안 공격력 +5. 화살 끝에 날카로운 바람이 감겨요. 숲그림자 전용.',cost:'MP 25',use:doEdge}),
   'sk:gale':()=>({ic:SKI.gale,name:'바람걸음',short:'바람걸음',desc:'5분 동안 이동 속도 +25%. 속도 물약과 함께 쓰면 곱해져요(약 1.4배). 공격 속도는 그대로예요. 숲그림자 전용.',cost:'MP 15',use:doGale})};SKL['sk:whirl']=()=>KN.whirlInfo();SKL['sk:dawn']=()=>KN.dawnInfo();SKL['sk:star']=()=>KN.starInfo();SKL_KEYS.push('sk:whirl','sk:dawn','sk:star');SKL['sk:dash']=()=>DASH.info();SKL_KEYS.push('sk:dash');
@@ -12104,6 +12111,8 @@ const SKI2={
   ml2:ic('#6a6040','#0a0804','<path d="M32 4l5 40h-10z" fill="#fffbe8"/><path d="M32 4l5 40h-10z" fill="#ffe8a0" opacity=".4" transform="scale(1.3) translate(-7.4 -1)"/><ellipse cx="32" cy="50" rx="14" ry="5" fill="#fff6d0" opacity=".7"/><path d="M18 50l-6 6M46 50l6 6" stroke="#fff" stroke-width="2"/>'),
   md1:ic('#2a1050','#04020a','<circle cx="34" cy="26" r="13" fill="#0a0414" stroke="#b080ff" stroke-width="2.4"/><circle cx="34" cy="26" r="6" fill="#6a2ad0"/><path d="M24 36L10 56M30 40L22 58M40 38l-2 18" stroke="#9a6aff" stroke-width="2" stroke-linecap="round"/><ellipse cx="30" cy="54" rx="20" ry="5" fill="none" stroke="#c8a8ff" stroke-width="1.4"/>'),
   md2:ic('#24104a','#040208','<path d="M32 10l18 8v14c0 11-8 18-18 22-10-4-18-11-18-22V18z" fill="#1a0a34" stroke="#b890ff" stroke-width="2"/><path d="M32 18l4 10 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#c8a8ff"/>')};
+/* 나머지 스킬 그림 15개와 벼락치기 (ui/skillart.js, B-107): 빌드 575부터 기본, ?skart=0 이면 읽지 않음 */
+if(window.SKART&&window.SKBOX){const A=SKART(SKBOX);for(const k in A)(SKI2[k]?SKI2:SKI)[k]=A[k]}
 const INFO={
   'sk:kl1':()=>({ic:SKI2.kl1,name:'해무리 방벽',short:'해무리',desc:'5분 동안 받는 피해 -20%, AC -2. 머리 뒤의 해무리가 더 밝게 타올라요. 새벽수호자 전용.',cost:'MP 18',use:kl1}),
   'sk:kl2':()=>({ic:SKI2.kl2,name:'태양 방패치기',short:'방패치기',desc:'방패로 땅을 내리쳐 주변 1.9칸 안 모든 몬스터를 치고(공격력 x1.0) 1.6초 기절시켜요. 보스는 기절하지 않아요. 새벽수호자 전용.',cost:'MP 12 · 재사용 7초',use:kl2}),

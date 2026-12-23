@@ -54,13 +54,17 @@ B.sheets=t=>{if(!on(t))return sheets0(t);if(!PACK[t].file)return null;const L=[]
 /* fam: [seconds to turn by one eighth, seconds one attack column shows, share of the standing time it moves, how often it does one of its own gestures] */
 const FAM={blob:[.035,.035,1,0],small:[.035,.032,.72,.55],bug:[.035,.03,.55,.6],beast:[.04,.032,.8,.5],human:[.045,.04,.8,.5],bone:[.045,.04,.4,.45],spirit:[.05,.045,1,0],giant:[.07,.052,.85,.45],golem:[.085,.055,.35,.4]};
 /* two numbers of its own per monster, from the place it was born (not Math.random, so the game's dice are never touched) */
-const fr=v=>v-Math.floor(v),seed=m=>m._mo||(m._mo={a:fr(Math.sin(m.hx*12.9898+m.hy*78.233)*43758.5453),b:fr(Math.sin(m.hx*39.346+m.hy*11.135)*24634.6345),d:null,td:0,f:0,tw:0,aw:0,wo:0,px:0,py:0,k:0,an:'',t0:0,ak:-1,kt:0,re:0,fl:0,th:-9,A:null});
+const fr=v=>v-Math.floor(v),seed=m=>m._mo||(m._mo={a:fr(Math.sin(m.hx*12.9898+m.hy*78.233)*43758.5453),b:fr(Math.sin(m.hx*39.346+m.hy*11.135)*24634.6345),d:null,td:0,f:0,tw:0,aw:0,wo:0,px:0,py:0,k:0,an:'',t0:0,ak:-1,kt:0,re:0,fl:0,th:-9,A:null,rq:-1,rt:0,ld:0,lt:-9,w0:-9});
 /* the facing to show now, stepping round one eighth at a time */
-function turn(m,s,d,time,atk){d=((d%8)+8)%8;if(s.d==null||m.dead||time<s.td||time-s.sn>.5){s.d=d;s.td=s.sn=time;return d}s.sn=time;if(d===s.d){s.td=time;return d}
+function turn(m,s,d,time,atk){d=((d%8)+8)%8;if(s.d==null||m.dead||time<s.td||time-s.sn>.5){s.d=d;s.td=s.sn=time;return d}s.sn=time;if(d===s.d){s.td=time;s.rq=d;return d}
+  /* a side step of a few frames, or a way that weaves round others, does not swing the body to and fro: a facing has to be asked for a moment before it is taken,
+     longer when it would turn back to where it has just come from. A blow is never kept waiting */
+  if(d!==s.rq){s.rq=d;s.rt=time}
+  if(!atk&&m.st==='chase'){const e=(d-s.d+12)%8-4,back=e&&s.ld&&Math.sign(e)!==s.ld&&time-s.lt<.5;if(time-s.rt<(back?.18:m._amt>0&&s.an!=='walk'||time-s.w0<.1?.09:0))return s.d}
   let e=(d-s.d+12)%8-4;
   if(Math.abs(e)===1&&m._afa!=null){/* stay with the facing it has until the new one is clearly nearer */const c=Math.cos(m._afa),n=Math.sin(m._afa),a=Math.atan2((c+n)/2,c-n)/(Math.PI/4),r=a-Math.round(a);if(Math.sign(r)===-e&&Math.abs(r)>.36)return s.d}
   if(e===-4)e=s.a<.5?-4:4;
-  const w=atk?.022:FAM[META[m.type].fam][0];if(time-s.td>=w){const n=Math.min(Math.abs(e),Math.max(1,Math.floor((time-s.td)/w)));s.d=(s.d+Math.sign(e)*n+8)%8;s.td=time}
+  const w=atk?.022:FAM[META[m.type].fam][0];if(time-s.td>=w){const n=Math.min(Math.abs(e),Math.max(1,Math.floor((time-s.td)/w)));s.d=(s.d+Math.sign(e)*n+8)%8;s.td=s.lt=time;s.ld=Math.sign(e)}
   return s.d}
 /* attack: the key says which painted moment it is (the game's own clock), the columns of that key play while it lasts */
 function blow(m,s,M,time){const n=6;let k;if(m._ft!=null){if(m._ft<0)return-1;k=Math.min(n-1,m._ft)}else if(m.ak>0)k=Math.max(0,Math.min(n-1,Math.floor((1-m.ak)*n)));else return-1;
@@ -74,7 +78,7 @@ function backward(m,s,time){const x=m.x-s.px,y=m.y-s.py,v=Math.hypot(x,y)||1,c=(
 function pose(m,s,M,time){const n=M.walk[0][0],G=FAM[M.fam],fresh=time-s.sw>.5,was=s.an;let an=m._amt>0?'walk':'idle',k;s.sw=time;
   if(an==='walk'){const aw=m._awk||0,go=was==='walk';
     if(m._fh&&!go&&!fresh&&aw-s.aw<.5)an='guard';/* in the fight it shifts its place by a hair now and then: no step for less than .07 tile */
-    else{if(!go){/* set off from the frame where the feet are together, the other foot first each time */s.wo=(s.left=!s.left)?.25:.75;s.aw=aw;s.f=s.wo*n;s.tw=time;s.vb=null;s.bk=false}
+    else{if(!go){/* set off from the frame where the feet are together, the other foot first each time */s.wo=(s.left=!s.left)?.25:.75;s.aw=aw;s.f=s.wo*n;s.tw=s.w0=time;s.vb=null;s.bk=false}
       if(aw!==s.aw){/* stepping back while it faces the hero (m._fh, world/crowd.js): the same steps, backwards */const back=m._fh&&!M.loop&&backward(m,s,time);let q=(aw-s.aw)/7/M.cyc;if(m._fh)q=Math.min(q,4*Math.min(.1,time-s.tx));/* a quick dash in: no more than four strides a second */s.f=(s.f+(back?-q:q)*n)%n;if(s.f<0)s.f+=n;s.aw=aw;s.tw=time}
       else if(go&&time-s.tw>.05){/* it has stopped: put the raised foot down where the feet pass each other, then stand */
         const f=s.f%n,to=M.loop?(f<n*.6?n*.6:f):f<=n/4?n/4:f<=n*.75?n*.75:n*1.25,g=f+(time-s.tw-.05)/.24*n;if(g>=to||M.fam==='spirit')an='idle';else k=Math.floor(g)%n}

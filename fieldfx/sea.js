@@ -48,10 +48,10 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
   /* a narrow shade under the land */
   const sh=[[6,.14],[3,.24]].map(([o,a])=>{const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));return[p,`rgba(14,20,18,${a})`]});
   /* 3 sand and pebbles, the painted surface over them, deep water; 4 the tone of the coast and its shade */
-  yield*pieces(g,E,L,wat,function*(s,b,at,A){const all=f=>{s.fillStyle=f;s.fillRect(bx,by,bw+2,bh+2)};all(bed);if(k1)all(k1);
-    b.globalCompositeOperation='copy';at(b);b.fillStyle=top;b.fillRect(bx,by,bw+2,bh+2);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);
+  yield*pieces(g,E,L,wat,edge,function*(s,b,at,A,bank){const all=f=>{s.fillStyle=f;s.fillRect(bx,by,bw+2,bh+2)};all(bed);if(k1)all(k1);yield A;yield 1;
+    b.globalCompositeOperation='copy';at(b);b.fillStyle=top;b.fillRect(bx,by,bw+2,bh+2);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);yield b.canvas;yield 1;
     s.setTransform(1,0,0,1,0,0);s.drawImage(b.canvas,0,0);at(s);s.save();iso(s);s.drawImage(d2,0,0);s.restore();yield A;yield 1;
-    if(k2)all(k2);for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
+    if(k2)all(k2);if(bank)for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
   /* 5 waterline: the same thin broken lip as the rivers have; the moving wash does the rest */
   lip(g,E,edge,[190,204,196],30,17,.5,.48,1.8,.45,1.4);yield 1;
   /* 6 pebbles in the shallows of earth and ash coasts; sand and snow shores stay clean. Water side only */

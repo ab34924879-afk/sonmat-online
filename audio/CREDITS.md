@@ -31,7 +31,7 @@
 
 - **Kenney – Impact Sounds** (CC0): 주먹/부드러운/채굴/금속/판/나무 타격 — https://kenney.nl/assets/impact-sounds
 - **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
-- **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creature-sfx-2
+- **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 - **Ben Burnes (Abstraction) – Micro Pack: Organic Wooshes** (CC0, Swish 1–3) — 영혼 계열 타격의 바람 소리
 
@@ -55,7 +55,7 @@
 
 길이 다듬기(캐릭터 신음 0.13~0.15초, 몬스터 0.38초), 고음 깎기, 살짝 거칠게, 앞부분 정렬, 끝 페이드, 음량 맞춤만 했습니다. 모두 CC0.
 
-- **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creature-sfx-2
+- **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 80 CC0 creature SFX** (hurt_02, hurt_03, hurt_04, grunt_01, grunt_03) 와 **80 CC0 creature SFX #2** (grunt_06, grunt_09), **80 CC0 RPG SFX** (creature_hurt_01, creature_hurt_02): 몬스터 비명 mc_small1–2, mc_big1–2, mc_beast1–2, mc_boar1–2, mc_undead1–2 — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-rpg-sfx
 - 받은 곳: GitHub 미러 Robj1925/free-sfx-library
 

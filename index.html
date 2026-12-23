@@ -14270,7 +14270,7 @@ const GEST={ms:600,n:110},GSOFT={on:!/[?&]gsoft=0\b/.test(location.search),x:nul
 /* once a frame: scroll speed in world px a second */
 function gScroll(){const G=GSOFT,dt=Math.max(.001,frameDt);G.dt+=(Math.min(.05,dt)-G.dt)*.06;if(G.x!=null&&Math.hypot(camX-G.x,camY-G.y)<300){const k=Math.min(1,dt*8);G.vx+=((camX-G.x)/dt-G.vx)*k;G.vy+=((camY-G.y)/dt-G.vy)*k}else G.vx=G.vy=0;G.x=camX;G.y=camY}
 /* [ms, shares] for this frame, or null where the old fixed amounts stay (60 Hz) */
-function gPace(J,sx,sy,ex,ey){const G=GSOFT;if(!G.on||!GDRAIN||G.dt>.0125)return null;const x=J.cx*GCH,y=J.cy*GCH,
+function gPace(J,sx,sy,ex,ey){const G=GSOFT;if(!G.on||!GDRAIN||G.dt>.0125||GCK.has(J.k)/* only being touched up */)return null;const x=J.cx*GCH,y=J.cy*GCH,
   /* seconds until it shows, on each axis */ax=(a,b,v,lo,hi)=>a<hi&&b>lo?0:a>=hi?(v>5?(a-hi)/v:1e9):(v<-5?(lo-b)/-v:1e9),t=Math.max(ax(x,x+GCH,G.vx,sx,ex),ax(y,y+GCH,G.vy,sy,ey));if(t>=1e9)return[3,1];
   /* 2x: the next chunk may be waiting behind this one */const f=Math.max(1,(t-.15)/G.dt)/2;return[Math.max(3,Math.min(MOBILE?10:12,(GEST.ms-(J.ms||0))/f)),Math.max(1,Math.min(4,Math.ceil((GEST.n-(J.n||0))/f)))]}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);

@@ -2,8 +2,8 @@
    승패와 피해는 서버 심판 함수(functions/duel.js)가 정하고, 여기는 화면과 조작만 맡는다.
    결투하는 동안 상대는 몬스터처럼 고를 수 있는 foe 하나로 두고, 게임의 hit()이 foe를 때리면 서버로 보낸다. */
 window.DUEL=(()=>{'use strict';
-const RING={x:317.9,y:325.6,s:6.5,d:11.2,near:12.1};/* functions/duel.js의 RING과 같아야 함 */
-const EXIT={x:325.1,y:332.9},SPOT={a:[-1.5,1.5],b:[1.5,-1.5]};
+const RING={x:319.2,y:326.9,s:7.8,d:13.8,near:14.7};/* functions/duel.js의 RING과 같아야 함 */
+const EXIT={x:327.7,y:335.5},SPOT={a:[-1.5,1.5],b:[1.5,-1.5]};
 const NAMES={place:'두 사람 모두 결투장 안에 있어야 해요',busy:'지금 다른 결투가 진행 중이에요',asked:'상대가 다른 신청에 답하는 중이에요',save:'캐릭터 저장을 확인하지 못했어요. 잠시 뒤 다시 해 주세요',gone:'신청 시간이 지났어요',rate:'잠시 뒤 다시 해 주세요'};
 let E=null,D=null,id=null,side=null,foe=null,on=false,keep=null,hold=false,off=0,seen=0,asked=0,askT=0,chkT=0,boxT=0,sig='',lastEv='',ask=null,pop=null,doneId='';
 const S={now:null,ask:null};
@@ -68,7 +68,7 @@ const cast=(a,k)=>{if(on)send({a,k})};
 function show(v){if(now()-v.t>4000||!D[v.by])return;const b=D[v.by],o=D[v.by=='a'?'b':'a'],A=pos(b.u),T=pos(o.u);
   if(v.y=='heal'){if(A)E.float(A.x,A.y,'+'+v.d,'#9ff0a0');return}if(v.y!='hit'||!T)return;
   if(v.m){E.float(T.x,T.y,'빗나감','#dfe6ee');E.snd('miss');return}
-  E.fx(T,A||T,v,b.c);E.float(T.x,T.y,'-'+v.d,v.c?'#ffd23f':o.u===me()?'#ff8a7a':'#ffffff')}
+  E.fx(T,A||T,v,b.c);if(o.u===me())E.snd('hurt',{fem:E.P.gender=='f',heavy:v.d>=E.maxHp()*.12,cls:E.P.cls});/* 내가 맞으면 사냥할 때와 같은 피격 목소리 */E.float(T.x,T.y,'-'+v.d,v.c?'#ffd23f':o.u===me()?'#ff8a7a':'#ffffff')}
 
 /* ---------- 매 프레임 ---------- */
 let subT=0;

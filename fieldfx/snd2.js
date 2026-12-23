@@ -11,7 +11,7 @@ const KEYS='vndma',S={KEYS};
 S.set=v=>{v=v==='1'?KEYS:String(v||'');for(const k of KEYS)S[k]=v.includes(k)?1:0;S.any=[...KEYS].some(k=>S[k])?1:0};
 S.set((/[?&]snd=([a-z0-9]+)/.exec(location.search)||[])[1]||'1');
 /* which slider a sound belongs to; everything not listed is UI */
-const CAT={};for(const n of'swing hit bow spFireCast spFireHit spFarrow spCharge spThunder spHeal zap fire thunder boom spin die miss clang hurt dead'.split(' '))CAT[n]='fx';for(const n of['step','door'])CAT[n]='amb';
+const CAT={};for(const n of'swing hit bow spFireCast spFireHit spFarrow spCharge spThunder spHeal zap fire thunder boom spin die miss clang hurt dead mobA'.split(' '))CAT[n]='fx';for(const n of['step','door'])CAT[n]='amb';
 S.cat=n=>CAT[n]||'ui';
 /* loudness steps in dB, from the b564 measurements. Hits, deaths, spells and the first class change are approved and stay as they are */
 const DB={swing:7,miss:7,step:12,spin:8,zap:5,door:9,click:4,open:4,equip:4,coin:2,buy:4,potion:1,enhOk:3,pick:1,enhFail:5,enhBreak:5};

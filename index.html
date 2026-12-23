@@ -1156,7 +1156,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=568"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=569"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9712,7 +9712,7 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
 function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12});
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -9786,7 +9786,7 @@ function cycleTarget(){if(!started||P.dead)return;
 /* ---------- sound: everything is synthesised live with Web Audio (original effects and music, no audio files) ---------- */
 const SND=(()=>{
   const PREF='ashen-frontier-sound';let pref={bgm:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
-  const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
+  const MA=window.MATK||{};/* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
   const vol=k=>S2.v&&pref.v&&pref.v[k]!=null?pref.v[k]:1;
   function init(){if(halted)return;if(A){if(A.state!='running')A.resume();if(MUS.el&&MUS.el.paused)musRun(true);return}
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;A=new AC();
@@ -9822,7 +9822,7 @@ const SND=(()=>{
   /* b318 hero grunt '윽 / 으억': our own synthesis, no samples. Male about 145 Hz, female about 290 Hz; four vowel shapes picked at random so repeats never sound identical; at most one every 0.28 s */
   let grT=-9,grK=-1;
   const VOS={m:['vo_m1','vo_m2','vo_m3','vo_m4'],f:['vo_f1','vo_f2','vo_f3']};let voL='';
-  function grunt(fem,heavy,gap=.28){const t=now();if(t-grT<gap)return;grT=t;
+  function grunt(fem,heavy,gap=.28,cls=''){const t=now();if(t-grT<gap)return;grT=t;if(MA.vo&&cls&&MA.cry({cls,fem},heavy,{smp,rnd}))return;
     /* recorded human grunts (CC0, see CREDITS) when loaded, never the same one twice in a row; the synthesis below is only the offline fallback */
     {const L=VOS[fem?'f':'m'].filter(n=>SB[n]&&n!=voL);if(L.length){const n=L[Math.floor(Math.random()*L.length)];voL=n;smp(n,{rate:rnd(.96,1.04)*(heavy?.93:1),v:heavy?1:.82});return}}
    let k;do{k=Math.floor(Math.random()*4)}while(k==grK);grK=k;
@@ -9960,7 +9960,7 @@ const SND=(()=>{
     enhFail:()=>{tone(300,.35,{type:'square',to:140,v:.08,lp:900});noise(.2,{ft:'lowpass',f:500,v:.15})},
     miss:()=>{noise(.16,{ft:'bandpass',f:2600,to:900,q:1.6,v:.16,a:.02});noise(.1,{ft:'highpass',f:5000,v:.05,a:.01,t:now()+.03})},
     clang:(o={})=>{const t=now(),b=o.big?.8:1;tone(95*b,.09,{to:60,v:.32});[1180,2150,3240,4410].forEach((f,i)=>tone(f*b*rnd(.97,1.03),.32-i*.06,{type:i?'sine':'triangle',v:.13-i*.025,wet:.3,t:t+.003*i}));noise(.04,{ft:'highpass',f:3800,v:.3});noise(.12,{ft:'bandpass',f:6000,to:3000,q:3,v:.06,t:t+.02})},
-    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v});grunt(!!o.fem,!!o.heavy,gap)},
+    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v});grunt(!!o.fem,!!o.heavy,gap,o.cls)},
     step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
@@ -9993,7 +9993,7 @@ const SND=(()=>{
     for(const a of Object.values(DIEK))for(const n of a)names.push('die_'+n);/* b318 hero grunts and monster pain cries */for(const n of['vo_m1','vo_m2','vo_m3','vo_m4','vo_f1','vo_f2','vo_f3'])names.push(n);for(const k of['small','big','beast','boar','undead'])for(let i=1;i<=2;i++)names.push('mc_'+k+i);
     for(const n of['sp_fire_cast','sp_fire_hit','sp_farrow','sp_charge','sp_thunder','sp_heal'])names.push(n);
     /* b355: the effects wait until the music is playing (or 2.5 s), so the title track gets the network first */
-    let sfxGo=false;const sfxLoad=()=>{if(sfxGo)return;sfxGo=true;for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});if(S2.a)for(const n of new Set(Object.values(S2.NEW)))fetch(AUD+'ach/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});};setTimeout(sfxLoad,2500);
+    let sfxGo=false;const sfxLoad=()=>{if(sfxGo)return;sfxGo=true;for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});if(MA.files)for(const n of MA.files())fetch(AUD+n+'.wav?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});if(S2.a)for(const n of new Set(Object.values(S2.NEW)))fetch(AUD+'ach/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});};setTimeout(sfxLoad,2500);
     /* one music player, first started inside this tap so that phones let it play again on later region changes */
     const el=new Audio();el.loop=true;el.preload='auto';
     try{const src=A.createMediaElementSource(el),g=A.createGain();g.gain.value=0;src.connect(g);g.connect(musBus);MUS.el=el;MUS.g=g}catch(e){return}
@@ -10044,6 +10044,7 @@ const SND=(()=>{
     smp(n,{rate:rnd(.95,1.04)*(o.big?.9:1)*(window.FEEL2&&FEEL2.s?FEEL2.rate(o.h):1),v:o.big?1:.85});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
   {const h0=FX.hit,d0=FX.die;FX.hit=(o={})=>{if(!sHit(o))h0(o)};FX.die=(o={})=>{if(!sDie(o))d0(o)}
    if(S2.a){const old={...FX};for(const k in S2.NEW)FX[k]=o=>{if(!smp(S2.NEW[k]))old[k](o)};FX.pick=()=>old.enhOk()}}
+  if(MA.atk){const ctx={smp,now,rnd},shot=k=>{const old=FX[k];FX[k]=o=>{if(!(o&&o.mob&&MA.attack(o,ctx)))old(o)}};FX.mobA=o=>{MA.attack(o,ctx)};shot('bow');shot('zap');{const old=FX.bow;FX.bow=o=>{if(o&&o.mob||!MA.shoot(ctx))old(o)}}}
   function play(n,o){if(!A||!pref.sfx||A.state!='running')return;let pn=null;
     if(o&&o.dx!=null&&A.createStereoPanner){const sx=(o.dx-o.dy),dd=Math.hypot(o.dx,o.dy);pn=A.createStereoPanner();pn.pan.value=Math.max(-.75,Math.min(.75,sx/9));const g=A.createGain();g.gain.value=1/(1+Math.max(0,dd-2)*.06);pn.connect(g);g.connect(CB?CB.fx:sfxBus);outBus=pn;setTimeout(()=>{try{g.disconnect()}catch(e){}},4000)}
     if(S2.any&&!pn){/* one gain for the whole event (and its reverb): category, loudness step, distance, stacking */
@@ -12994,7 +12995,7 @@ function guardAI(m,dt){m.cd-=dt;m.fl-=dt;m.lunge=Math.max(0,m.lunge-dt*4);if(m.a
   if(m.aggro&&(P.dead||dh>12||P.voy)){m.aggro=false;m.st='return'}
   if(m.aggro){m.st='chase';const ex=P.x-m.x,ey=P.y-m.y,L=Math.hypot(ex,ey);m.face=(ex-ey)>=0?1:-1;
     const gs=MELEE_STOP*meleeF(m,P);if(L>gs+.1){const st=Math.min(L-gs,m.t.spd*dt);m.x+=ex/L*st;m.y+=ey/L*st}
-    else if(m.cd<=0){m.cd=m.t.cd;m.am=((m.am||0)+1)%3;m.ak=1;m.lunge=.6;hurt(m);if(!m.warned){m.warned=1;toast(`경비병: ${P.pk>0?'멈춰라, 살인자!':'감히 경비병에게 칼을 들이대다니!'}`)}}}
+    else if(m.cd<=0){m.cd=m.t.cd;m.am=((m.am||0)+1)%3;m.ak=1;m.lunge=.6;if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(!m.warned){m.warned=1;toast(`경비병: ${P.pk>0?'멈춰라, 살인자!':'감히 경비병에게 칼을 들이대다니!'}`)}}}
   else{const ex=m.hx-m.x,ey=m.hy-m.y,L=Math.hypot(ex,ey);m.warned=0;if(L>.05){const st=Math.min(L,m.t.spd*.8*dt);m.x+=ex/L*st;m.y+=ey/L*st;m.face=(ex-ey)>=0?1:-1}else{m.st='idle';m.face=1}
     m.hp=Math.min(m.t.hp,m.hp+m.t.hp*(L>.05?.2:.04)*dt)}}
 function drawGuardMob(m){const a=m.dead?Math.max(0,m.die/.6):1;if(a<=0)return;ctx.save();ctx.globalAlpha=a;
@@ -13264,7 +13265,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
-      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
+      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{

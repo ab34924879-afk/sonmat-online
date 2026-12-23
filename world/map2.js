@@ -2,8 +2,8 @@
    지도 바탕은 게임 화면을 그대로 줄여 구운 그림(art/map/*.webp, tools/map)이라 건물·길·강·호수·울타리가 실제와 같은 자리에 있습니다.
    바탕은 옆 캔버스에 한 번만 그려 두고, 매 프레임에는 그 그림을 옮기고 내 화살표만 그립니다.
    읽기만 하는 화면입니다: 지형·충돌·몬스터·저장·Firebase를 건드리지 않고, 자동 이동과 몬스터 위치 표시가 없습니다.
-   지금은 시안이라 기본은 꺼짐. 켜기 ?map2=1 */
-window.MAP2=!/[?&]map2=1\b/.test(location.search)||!window.MAP2DATA?null:(()=>{'use strict';
+   빌드 567부터 기본. 끄기 ?map2=0 */
+window.MAP2=/[?&]map2=0\b/.test(location.search)||!window.MAP2DATA?null:(()=>{'use strict';
 const D=window.MAP2DATA,V='?v=2',SH=D.sheets,WD=D.world,OX=21120,$=i=>document.getElementById(i);
 let E=null,ready=false;const lay=()=>E.lay();
 /* 세계 좌표(칸) -> 지도 px(칸 하나 = 가로 64, 세로 32) */

@@ -202,8 +202,10 @@ function mixSheet(look,SH,an,load0,own){mixFree();const k=mixKey(look);if(!k||SH
 K.mixes=look=>!!mixKey(look);
 /* the sheet the blade trail should follow for blow an, or '' for the approved one */
 K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
-/* how that blow reads on the struck body, from the drawn blade tips: {thrust} or the way the edge crosses the screen {x,y} (row: sheet row) */
-K.mixBlow=(look,an,row)=>{const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;if(an==='sE')return{thrust:1};
-  const a=T[row][3],b=T[row][4];if(!a||!b)return null;const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);return l>.05?{x:x/l,y:y/l}:null};
+/* how that blow reads on the struck body, from the drawn blade tips: the edge crosses the screen along x,y (none for a thrust); at contact the blade's point is tx,ty px from
+   the hero's feet and points along bx,by (row: sheet row) */
+K.mixBlow=(look,an,row)=>{const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
+  const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:an==='sE'};if(o.thrust)return o;
+  const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);if(l<.05)return null;o.x=x/l;o.y=y/l;return o};
 window.KSPR=K;
 })();

@@ -50,7 +50,7 @@ for m in TIPS:
                 if near.sum()<3:print('no blade near',m,d,k,(gx,gy));continue
                 q=np.hypot(xx[near]-150,yy[near]-170) if m!='thrust' or d!='S' else yy[near]
                 i=int(np.argmax(q));tx,ty=int(xx[near][i]),int(yy[near][i]);tr[k]=[round((tx-AX[r]-39)/B,4),round((ty-FY)/B,4)]
-                if m=='thrust':# and the way the blade points: the long axis of the last 26 px of blade
+                if m=='thrust' or k==4:# and the way the blade points: the long axis of the last 26 px of blade
                     nb=np.hypot(xx-tx,yy-ty)<26;px,py=xx[nb]-tx,yy[nb]-ty;w,v=np.linalg.eigh(np.cov(px,py));vx,vy=v[:,1]
                     if vx*px.mean()+vy*py.mean()>0:vx,vy=-vx,-vy
                     tr[k]+=[round(float(vx),3),round(float(vy),3)]

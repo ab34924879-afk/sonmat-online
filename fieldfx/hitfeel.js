@@ -61,7 +61,10 @@ H.vh=f=>{VH=f};
 H.hit=function(m,o){bake();const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o.ay);let dx=X-AX,dy=Y-AY,dl=Math.hypot(dx,dy);if(dl<1){dx=m.face<0?-1:1;dy=0;dl=1}dx/=dl;dy/=dl;
   const L=o.mv&&o.mv.thrust?LOOK.thrust:LOOK[o.wp]||LOOK[o.kind]||LOOK.slash,h=cl(16,120,VH(m)),boss=!!o.boss,lq=o.lq|0,sc=(boss?1.3:1)*(o.crit?1.25:1)*cl(.75,1.25,h/54);
   /* the struck face: a little in from the body's edge toward the attacker, about mid-height */
-  const r=cl(6,30,h*.3),cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
+  const r=cl(6,30,h*.3);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
+  /* B-113: a drawn blow lands where its blade is: the point of the drawn blade (its outer 18 px) nearest to the middle of the body */
+  if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
+    /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
   if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
   /* sparks thrown out along the blow, in a cone */
   let n=Math.round(L.n*(o.crit?1.6:1)*(boss?1.3:1)*(MOB?.75:1)*(lq>=2?.6:1));
@@ -117,9 +120,9 @@ H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.s
     /* b460 (검수): about 25% smaller, 20% thinner and 18% dimmer, so the mage's arm and the struck body read through it */if(L.ring){const R=(7.5+19.5*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.66*a;ctx.strokeStyle=`rgb(${L.core})`;ctx.lineWidth=(2.4*a+.6)*.8;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.62,Math.atan2(f.dy,f.dx),0,6.283);ctx.stroke()}
     /* arrows and the fire arrow: a short streak through the body along the shot */
     if(L.line){/* the fire arrow's streak runs on through the body and out of the far side, so the direction reads at once */const fa=L===LOOK.flame,Ls=(fa?Math.max(46,f.h*.9):22)*s,hd=Math.min(1,f.t/(fa?.06:.05)),x0=f.x-f.dx*Ls*(fa?.25:.5),y0=f.y-f.dy*Ls*(fa?.25:.5);for(const[w,col,al]of[[6*s,L.glow,.45],[2*s,L.core,1]]){ctx.globalAlpha=al*a;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+f.dx*Ls*hd,y0+f.dy*Ls*hd);ctx.stroke()}}
-    if(L.stab){const Ls=24*s*(f.boss?1.2:1),hd=Math.min(1,f.t/.035),tl=Math.max(0,(f.t-.05)/.09);if(tl<1){const x1=f.x+f.dx*4*s,y1=f.y+f.dy*4*s,q0=Math.max(0,tl),at=q=>[x1-f.dx*Ls*(1-q),y1-f.dy*Ls*(1-q)],[ax,ay]=at(q0),[bx,by]=at(Math.max(q0,hd));
-      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.5*(1-tl);ctx.strokeStyle='rgb(24,16,10)';ctx.lineWidth=3.4*s;ctx.beginPath();ctx.moveTo(ax+.6,ay+.8);ctx.lineTo(bx+.6,by+.8);ctx.stroke();ctx.globalCompositeOperation='lighter';
-      for(const[w,col,al]of[[4*s,L.glow,.4],[1.6*s,L.core,1]]){ctx.globalAlpha=al*(1-tl);ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke()}}}
+    if(L.stab){const Ls=13*s*(f.boss?1.2:1),hd=Math.min(1,f.t/.035),tl=Math.max(0,(f.t-.05)/.09);if(tl<1){const x1=f.x+f.dx*4*s,y1=f.y+f.dy*4*s,q0=Math.max(0,tl),at=q=>[x1-f.dx*Ls*(1-q),y1-f.dy*Ls*(1-q)],[ax,ay]=at(q0),[bx,by]=at(Math.max(q0,hd));
+      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.5*(1-tl);ctx.strokeStyle='rgb(24,16,10)';ctx.lineWidth=2.8*s;ctx.beginPath();ctx.moveTo(ax+.6,ay+.8);ctx.lineTo(bx+.6,by+.8);ctx.stroke();ctx.globalCompositeOperation='lighter';
+      for(const[w,col,al]of[[3.4*s,L.glow,.35],[1.4*s,L.core,.95]]){ctx.globalAlpha=al*(1-tl);ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke()}}}
     /* the fireball: a round blast ring */
     if(L.burst){/* small and quick: the fireball's own blast carries the size */const R=(6+16*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.55*a*a;ctx.strokeStyle=`rgb(${L.glow})`;ctx.lineWidth=2.6*a+.6;ctx.beginPath();ctx.ellipse(f.x,f.y+4,R,R*.7,0,0,6.283);ctx.stroke()}
     /* lightning: a few short forked arcs jumping off the body, re-drawn every 40 ms so they crackle */
@@ -176,9 +179,9 @@ H.trailTips=function(ctx,tips,sh,k,u,two,cs,dag){const T=tips.map((p,i)=>p?i:-1)
 /* B-113 the path of a thrust: two thin straight lines along the drawn blade, narrowing to its point and never past it. tip,way: the drawn tip and the way
    the blade points; k: the frame on screen (3 driving, 4 landed) */
 H.trailStab=function(ctx,tip,way,k,u){if(k<3)return;const fade=k<=4?1:Math.max(0,1-(u-.458)/.12);if(fade<=0)return;const nx=-way[1],ny=way[0];ctx.save();ctx.lineCap='round';
-  for(const[o,l,w]of[[2.6,k==3?16:25,1.3],[-2.6,k==3?11:18,1.1]]){const x1=tip[0]-way[0]*3+nx*o*.25,y1=tip[1]-way[1]*3+ny*o*.25,x0=tip[0]-way[0]*l+nx*o,y0=tip[1]-way[1]*l+ny*o;
+  for(const[o,l,w]of[[3,k==3?15:21,1],[-3,k==3?10:15,.9]]){const x1=tip[0]-way[0]*3+nx*o*.25,y1=tip[1]-way[1]*3+ny*o*.25,x0=tip[0]-way[0]*l+nx*o,y0=tip[1]-way[1]*l+ny*o;
     ctx.strokeStyle=`rgba(20,14,10,${.3*fade})`;ctx.lineWidth=w+1.2;ctx.beginPath();ctx.moveTo(x0+nx*Math.sign(o)*.8,y0+ny*Math.sign(o)*.8);ctx.lineTo(x1,y1);ctx.stroke();
-    const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(215,234,255,0)');g.addColorStop(.6,`rgba(235,245,255,${.75*fade})`);g.addColorStop(1,`rgba(255,255,255,${.9*fade})`);ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
+    const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(215,234,255,0)');g.addColorStop(.6,`rgba(225,238,255,${.5*fade})`);g.addColorStop(1,`rgba(245,250,255,${.7*fade})`);ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
   ctx.restore()};
 H.stats=()=>({fx:FX.length,sp:SP.length});
 window.HITFEEL=H;

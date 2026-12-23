@@ -66,11 +66,12 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
   if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
   if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
-  const four=FOUR&&o.mv&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
+  const four=FOUR&&o.mv&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
     /* which way each cut runs: the diagonal falls from the raised side in across the blade, the level one goes the way its blade does */
     F.sg=four.id==0?(v.bx<0?1:-1):v.x!=null&&Math.abs(v.x)>.15?Math.sign(v.x):v.bx<0?-1:1;
     /* the diagonal cut sits on the struck body, clear of the hero's own legs */if(four.id==0){F.x+=(X-F.x)*.85;F.y+=(Y-h*.55-F.y)*.85}
     /* seen from behind, the two light cuts open toward the blade's side, not square across the hero's back */if(four.id<2&&dy<-.8){F.x+=(F.bl[0]-F.x)*(four.id?.8:.45);if(four.id)F.y=F.bl[1]+16}
+    /* the level cut leans with the drawn sweep, up to 24 degrees, so it still reads as level */F.tl=four.id==1&&v.y!=null?cl(-.42,.42,Math.atan2(v.y,Math.abs(v.x))):0;
     if(four.id==3){F.x=F.bl[0]+v.bx*2;F.y=F.bl[1]+v.by*2}cx=F.x;cy=F.y;
     /* sparks: a few along the cut, up and out for the heavy one, a tight cone ahead of the point for the thrust */
     const k=Math.round(four.n*(o.crit?1.6:1)*(boss?1.3:1)*(MOB?.75:1)*(lq>=2?.6:1));
@@ -108,6 +109,8 @@ function jag(g,x0,y0,x1,y1,seg,amp,s){g.moveTo(x0,y0);for(let i=1;i<seg;i++){con
    0 a short diagonal cut · 1 a level cut the other way · 2 a heavy cut falling from above · 3 a short flash held at the point.
    Flat crisp shapes with a thin dark edge, no halo. Pictures only: nothing here is read back by the fight. */
 let FOUR=!/[?&]hitfx=2\b/.test(location.search),DIM=/[?&]fxdim=1\b/.test(location.search)?.84:1;
+/* at night the coloured body and the trail step down a little so they do not glare on dark ground; the white core of the hit keeps its full light */
+let NIGHT=/[?&]fxnight=0\b/.test(location.search)?0:.15;const dim=()=>DIM*(1-NIGHT*(window.DAYNIGHT&&+DAYNIGHT.k||0));
 const FOURS=[
   {id:0,life:.15,len:30,w:5,c:'255,238,206',n:4,sv:95,sp:['255,246,220','255,222,160']},
   {id:1,life:.17,len:36,w:4.6,c:'168,214,255',n:4,sv:130,sp:['225,242,255','160,210,255']},
@@ -117,11 +120,11 @@ const FOURS=[
 function cutPath(ctx,a,b,sag,w,m,q0,q1,ox,oy){const nx=-(b[1]-a[1]),ny=b[0]-a[0],l=Math.hypot(nx,ny)||1,N=12,U=[],D=[];
   for(let i=0;i<=N;i++){const e=i/N,q=q0+(q1-q0)*e,s=Math.sin(q*Math.PI)*sag,x=a[0]+(b[0]-a[0])*q+nx/l*s+ox,y=a[1]+(b[1]-a[1])*q+ny/l*s+oy,h=w/2*(e<m?Math.pow(e/m,.8):Math.pow((1-e)/(1-m),.7));U.push([x+nx/l*h,y+ny/l*h]);D.push([x-nx/l*h,y-ny/l*h])}
   ctx.beginPath();ctx.moveTo(U[0][0],U[0][1]);for(const p of U)ctx.lineTo(p[0],p[1]);for(let i=N;i>=0;i--)ctx.lineTo(D[i][0],D[i][1]);ctx.closePath()}
+/* the drawn blade stays bare: nothing is painted on the strip it covers in the picture on screen now (b: its point, way and length) */
+function bare(ctx,b){const w=b.w||2.8,nx=-b.by*w,ny=b.bx*w,x0=b.x-b.bx*b.l,y0=b.y-b.by*b.l;ctx.beginPath();ctx.rect(b.x-900,b.y-900,1800,1800);ctx.moveTo(b.x+nx*.4,b.y+ny*.4);ctx.lineTo(x0+nx,y0+ny);ctx.lineTo(x0-nx,y0-ny);ctx.lineTo(b.x-nx*.4,b.y-ny*.4);ctx.closePath();ctx.clip('evenodd')}
 function star(ctx,x,y,ax,ay,f,b,s,k){const nx=-ay,ny=ax;ctx.beginPath();ctx.moveTo(x+ax*f,y+ay*f);for(const[p,q]of[[k,k],[0,s],[-k,k],[-b,0],[-k,-k],[0,-s],[k,-k]])ctx.lineTo(x+ax*p+nx*q,y+ay*p+ny*q);ctx.closePath()}
-function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=T.w*s,hd=Math.min(1,(t+.012)/.04),tl=Math.max(0,(t-.055)/(f.life-.055)),al=1-tl*tl;ctx.save();
-  /* the drawn blade stays bare: nothing is painted on the strip it covers while it is on the body */
-  if(t<.1){const v=f.v,[x,y]=f.bl,nx=-v.by*2.8,ny=v.bx*2.8,x0=x-v.bx*21,y0=y-v.by*21;ctx.beginPath();ctx.rect(x-300,y-300,600,600);ctx.moveTo(x+nx*.4,y+ny*.4);ctx.lineTo(x0+nx,y0+ny);ctx.lineTo(x0-nx,y0-ny);ctx.lineTo(x-nx*.4,y-ny*.4);ctx.closePath();ctx.clip('evenodd')}
-  const dark=`rgba(20,14,10,${.6*al})`,body=`rgba(${T.c},${.95*al*DIM})`,core=`rgba(255,255,255,${al*DIM})`;
+function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=T.w*s,hd=Math.min(1,(t+.012)/.04),tl=Math.max(0,(t-.055)/(f.life-.055)),al=1-tl*tl,dm=dim();ctx.save();
+  const dark=`rgba(20,14,10,${.6*al})`,body=`rgba(${T.c},${.95*al*dm})`,core=`rgba(255,255,255,${al*DIM})`;
   if(T.id==3){const g=t<.03?.75+t/.12:1-tl*.55,ax=f.v.bx,ay=f.v.by;
     for(const[k,c]of[[1.18,dark],[1,body],[.62,core]]){ctx.fillStyle=c;star(ctx,f.x,f.y,ax,ay,L*g*k,L*.42*g*k,L*.6*g*k,W*.42*g*k)
       ;ctx.fill()}
@@ -130,7 +133,7 @@ function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=
     ctx.restore();return}
   const cuts=f.crit?2:1;for(let c=0;c<cuts;c++){let a,b,sag,m;const z=c?.7:1,h=L/2*z;
     if(T.id==0){const g=c?-f.sg:f.sg;a=[f.x-g*h*.72,f.y-h*.72];b=[f.x+g*h*.72,f.y+h*.72];sag=-g*L*.1;m=.6}
-    else if(T.id==1){const y=f.y+(c?-7*s:0);a=[f.x-f.sg*h,y-1.5];b=[f.x+f.sg*h,y+1.5];sag=f.sg*L*.11*(f.dy<-.1?-1:1);m=.62}
+    else if(T.id==1){const y=f.y+(c?-7*s:0),dx=f.sg*h*Math.cos(f.tl),dy=h*Math.sin(f.tl)+1.5;a=[f.x-dx,y-dy];b=[f.x+dx,y+dy];sag=f.sg*L*.11*(f.dy<-.1?-1:1);m=.62}
     else{const x=f.x+(c?f.sg*8*s:0);a=[x-f.sg*5*s,f.y-L*.8*z];b=[x,f.y+L*.2];sag=-f.sg*4*s;m=.7}
     const q0=T.id==2?tl*.8:tl*.7;if(q0>=hd)continue;
     for(const[k,w,col,o]of[[0,W+2.4,dark,.5],[1,W,body,0],[2,W*.42,core,0]]){ctx.fillStyle=col;cutPath(ctx,a,b,sag,w*z*(1-tl*.55),m,q0,hd,o,o);ctx.fill()}}
@@ -139,6 +142,7 @@ function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=
   ctx.restore()}
 
 H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  if(FOUR)for(let i=FX.length-1;i>=0;i--){const f=FX[i],b=f.four&&f.at&&f.at();if(b){/* while the contact picture is up, the flash of the thrust sits exactly on its drawn point */if(f.four.id==3&&b.k==4){f.x=b.x+b.bx*2;f.y=b.y+b.by*2}bare(ctx,b);break}}
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
     if(f.k=='dust'){ctx.globalCompositeOperation='source-over';const e=1-(1-u)*(1-u),R=f.r*(.5+.7*e);ctx.strokeStyle=`rgba(120,104,84,${.45*(1-u)})`;ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.38,0,0,6.283);ctx.stroke();
       ctx.fillStyle=`rgba(90,78,64,${.18*(1-u)})`;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.8,R*.3,0,0,6.283);ctx.fill();continue}
@@ -209,7 +213,7 @@ H.trail=function(ctx,px,py,ux,uy,u,cut,two,dagger,cs,reach){if(u<=.02)return;let
 function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return[.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]}
 H.trailTips=function(ctx,tips,sh,k,u,two,cs,dag,mix){const F4=FOUR&&mix?FOURS[cs&3]:null;/* B-113: in the mix the path is a quiet ribbon in the blow's own colour, so the hit shape is what tells the blows apart */const T=tips.map((p,i)=>p?i:-1).filter(i=>i>=0);if(T.length<2)return;const last=Math.min(k,4)-1;if(last<1)return;
   const pts=[];for(let i=0;i<=last;i++)if(tips[i])pts.push(tips[i]);if(pts.length<2)return;
-  const fade=(k<=4?1:Math.max(0,1-(u-.458)/.16))*(F4?.62*DIM:1);if(fade<=0)return;
+  const fade=(k<=4?1:Math.max(0,1-(u-.458)/.16))*(F4?.62*dim():1);if(fade<=0)return;
   /* a smooth line through the tips (each piece cut in 6), the last stretch is the newest motion */
   const P=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let j=0;j<6;j++)P.push(cr(p0,p1,p2,p3,j/6))}P.push(pts[pts.length-1]);
   /* only the most recent sweep shows (about the last two frames of motion), so a long wind-up does not leave a ring round the hero */
@@ -228,8 +232,9 @@ H.trailStab=function(ctx,tip,way,k,u){if(k<3)return;const fade=k<=4?1:Math.max(0
     ctx.strokeStyle=`rgba(20,14,10,${.3*fade})`;ctx.lineWidth=w+1.2;ctx.beginPath();ctx.moveTo(x0+nx*Math.sign(o)*.8,y0+ny*Math.sign(o)*.8);ctx.lineTo(x1,y1);ctx.stroke();
     const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(215,234,255,0)');g.addColorStop(.6,`rgba(225,238,255,${.5*fade})`);g.addColorStop(1,`rgba(245,250,255,${.7*fade})`);ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
   ctx.restore()};
+H.bare=(ctx,b)=>{if(FOUR)bare(ctx,b)};
 /* for side-by-side checks only: 2 = the round 2 effects, 3 = these, dim = the light 10% down */
-H.look=(n,dim)=>{FOUR=n!==2;DIM=dim?.84:1};
-H.stats=()=>({fx:FX.length,sp:SP.length});
+H.look=(n,d,night)=>{FOUR=n!==2;DIM=d?.84:1;if(night!=null)NIGHT=night?.15:0};
+H.stats=()=>({fx:FX.length,sp:SP.length,last:FX.length?FX[FX.length-1]:null});
 window.HITFEEL=H;
 })();

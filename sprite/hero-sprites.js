@@ -204,10 +204,11 @@ K.mixes=look=>!!mixKey(look);
 K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
 /* how that blow reads on the struck body, from the drawn blade tips: the edge crosses the screen along x,y (none for a thrust); at contact the blade's point is tx,ty px from
    the hero's feet and points along bx,by (row: sheet row) */
+/* where the blade is drawn in frame k (4 contact, 5, 6 just after it): its point x,y in px from the feet, the way it points, its length; null for any other frame */
+K.blade=(look,an,row,k)=>{const s=an==='sA'?mixKey(look)+'_attack8.webp':K.mixSrc(look,an),T=window.BLADEPOS&&BLADEPOS[s],b=T&&T[row]&&T[row][k-4];return b?{x:b[0]*K.H,y:b[1]*K.H,bx:b[2],by:b[3],l:b[4]*K.H}:null};
 K.mixBlow=(look,an,row)=>{
   /* the approved swing keeps its own trail; only its contact blade is told here, so its hit effect can be shaped too (base:1) */
-  if(an==='sA'){const s=mixKey(look)+'_attack8.webp',W=window.BLADEWAY&&BLADEWAY[s],B=window.BLADETIP&&BLADETIP[s];if(!W||!B||!B[row]||!B[row][4])return null;
-    return{tx:B[row][4][0]*K.H,ty:B[row][4][1]*K.H,bx:W[row][0],by:W[row][1],base:1}}
+  if(an==='sA'){const b=K.blade(look,an,row,4);return b&&{tx:b.x,ty:b.y,bx:b.bx,by:b.by,base:1}}
   const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
   const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:an==='sE'};if(o.thrust)return o;
   const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);if(l<.05)return null;o.x=x/l;o.y=y/l;return o};

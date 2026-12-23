@@ -24,6 +24,13 @@ TIPS={
 # contact frames where a boot touches the blade, so its way (and once its tip) is read by eye
 WAY={('back','SE'):(.8,.6),('over','S'):(.1,.995),('thrust','S'):(-.05,.999)}
 # frame k takes the drawing of frame v (none needed since the second round of drawings)
+# where the blade is drawn right after contact, frames 5 and 6 per facing: guard x,y, point x,y (300 px cell, read by eye), so the hit effect can step round it
+AFTER={
+ 'sA':[((155,191,189,247) ,(134,191,155,245)) ,((137,198,94,265) ,(116,178,84,242)) ,((106,192,61,249) ,(109,179,67,234)) ,((106,179,72,235) ,(110,173,75,210)) ,((190,173,217,200) ,(192,169,213,203)) ,((181,184,221,223) ,(182,177,217,215)) ,((181,192,222,252) ,(169,179,219,218)) ,((171,197,216,244) ,(164,171,210,225))],
+ 'back':[((68,173,15,199) ,(91,186,44,217)) ,((65,149,12,139) ,(100,182,42,220)) ,((80,117,26,84) ,(93,176,28,221)) ,((105,100,68,60) ,(93,150,38,145)) ,((221,126,267,122) ,(205,171,244,200)) ,((220,158,277,176) ,(190,184,231,229)) ,((183,184,239,234) ,(171,183,225,235)) ,((109,188,77,253) ,(142,189,173,258))],
+ 'over':[((148,207,155,272) ,(141,194,152,256)) ,((92,218,39,263) ,(109,198,57,252)) ,((83,200,24,239) ,(92,189,37,235)) ,((84,206,33,227) ,(103,182,60,212)) ,((201,191,233,208) ,(190,179,219,206)) ,((214,188,263,226) ,(202,187,247,225)) ,((194,194,252,233) ,(181,189,239,226)) ,((196,209,248,252) ,(174,188,227,239))],
+ 'thrust':[((135,179,145,263) ,(117,182,82,251)) ,((95,155,34,183) ,(112,168,68,225)) ,((94,147,32,148) ,(109,173,50,207)) ,((84,131,33,115) ,(109,160,62,188)) ,((185,133,202,107) ,(182,159,205,140)) ,((208,138,260,117) ,(176,172,217,208)) ,((164,157,234,155) ,(155,176,216,205)) ,((162,153,234,177) ,(151,178,214,217))],
+}
 # round 3: the thrusting blade keeps about one length through its frames. (facing,frame): where the blade leaves the guard, its point (600 px cell), length factor, half width
 LEN={('S',3):(291,376,296,520,1.10,9),('SE',1):(266,347,366,400,1.2,10),('SE',2):(275,357,379,410,1.2,10),('N',3):(382,258,397,233,1.45,6.5),('N',4):(391,229,421,204,1.22,6.5),('N',5):(377,255,401,223,1.32,7),
  ('NE',4):(479,227,566,195,1.13,8),('E',3):(371,320,519,322,.94,10),('E',5):(345,315,510,309,.83,10)}
@@ -95,5 +102,13 @@ for r in range(8):
 with open('sprite/atkmix.js','w') as f:
     f.write('/* blade tips of the extra attack motions (tools/build_atkmix.py), same units as sprite/bladetip.js: merged into BLADETIP */\n')
     f.write('window.BLADETIP=Object.assign(window.BLADETIP||{},'+json.dumps(table,separators=(',',':'))+');\n')
-    f.write('/* which way the drawn blade of the approved swing points at contact, per row (used by fieldfx/hitfeel.js) */\n')
-    f.write('window.BLADEWAY='+json.dumps({HERO+'_attack8.webp':ways},separators=(',',':'))+';\n')
+    f.write('/* where the drawn blade is at contact and just after it, per row and frame 4,5,6: point x,y (as above), way it points, length (used by fieldfx/hitfeel.js) */\n')
+    pos={}
+    for m,rows in AFTER.items():
+        n=f'{HERO}_attack8.webp' if m=='sA' else f'{HERO}_atk_{m}6v{3 if m=="thrust" else 2}.webp';pos[n]=[]
+        for r in range(8):
+            at=[]
+            for gx,gy,tx,ty in rows[r]:
+                l=float(np.hypot(tx-gx,ty-gy));at.append([round((tx-AX[r]-39)/B,3),round((ty-FY)/B,3),round((tx-gx)/l,3),round((ty-gy)/l,3),round(l/B,3)])
+            c=sw[r][4][:2]+ways[r] if m=='sA' else table[n][r][4];pos[n].append([[*c,at[0][4]],*at])
+    f.write('window.BLADEPOS='+json.dumps(pos,separators=(',',':'))+';\n')

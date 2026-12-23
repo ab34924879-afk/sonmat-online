@@ -1156,7 +1156,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=568"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=578"></script><script src="fieldfx/mobatk.js?v=1"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9786,7 +9786,7 @@ function cycleTarget(){if(!started||P.dead)return;
 /* ---------- sound: everything is synthesised live with Web Audio (original effects and music, no audio files) ---------- */
 const SND=(()=>{
   const PREF='ashen-frontier-sound';let pref={bgm:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
-  const MA=window.MATK||{};/* fieldfx/mobatk.js: off unless ?atk= or ?vo= */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
+  const MA=window.MATK||{};/* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
   const vol=k=>S2.v&&pref.v&&pref.v[k]!=null?pref.v[k]:1;
   function init(){if(halted)return;if(A){if(A.state!='running')A.resume();if(MUS.el&&MUS.el.paused)musRun(true);return}
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;A=new AC();

@@ -68,11 +68,14 @@ function blow(m,s,M,time){const n=6;let k;if(m._ft!=null){if(m._ft<0)return-1;k=
 /* struck: 0.3 s, never over its own blow. A new hit during it only starts again once the first jolt is over */
 const HITS=[.07,.14,.22,.30];
 function struck(m,s,time){if(m.fl>s.fl+.02&&time-s.th>.12)s.th=time;s.fl=m.fl;const p=time-s.th;return p>=0&&p<.30?HITS.findIndex(v=>p<v):-1}
+/* in a fight, facing the hero: does it walk backwards? Judged over the last tenth of a second, and only when clearly so. When it goes round the hero sideways
+   the share of its way that leads towards the hero keeps changing sign, and the feet must not tread to and fro with it */
+function backward(m,s,time){const x=m.x-s.px,y=m.y-s.py,v=Math.hypot(x,y)||1,c=(x*Math.cos(m._afa)+y*Math.sin(m._afa))/v;s.vb=s.vb==null?c:s.vb+(c-s.vb)*Math.min(1,(time-s.tx)/.1);return s.bk=s.vb<(s.bk?.1:-.45)}
 function pose(m,s,M,time){const n=M.walk[0][0],G=FAM[M.fam],fresh=time-s.sw>.5,was=s.an;let an=m._amt>0?'walk':'idle',k;s.sw=time;
   if(an==='walk'){const aw=m._awk||0,go=was==='walk';
     if(m._fh&&!go&&!fresh&&aw-s.aw<.5)an='guard';/* in the fight it shifts its place by a hair now and then: no step for less than .07 tile */
-    else{if(!go){/* set off from the frame where the feet are together, the other foot first each time */s.wo=(s.left=!s.left)?.25:.75;s.aw=aw;s.f=s.wo*n;s.tw=time}
-      if(aw!==s.aw){/* stepping back while it faces the hero (m._fh, world/crowd.js): the same steps, backwards */const back=m._fh&&!M.loop&&(m.x-s.px)*Math.cos(m._afa)+(m.y-s.py)*Math.sin(m._afa)<0;let q=(aw-s.aw)/7/M.cyc;if(m._fh)q=Math.min(q,4*Math.min(.1,time-s.tx));/* a quick dash in: no more than four strides a second */s.f=(s.f+(back?-q:q)*n)%n;if(s.f<0)s.f+=n;s.aw=aw;s.tw=time}
+    else{if(!go){/* set off from the frame where the feet are together, the other foot first each time */s.wo=(s.left=!s.left)?.25:.75;s.aw=aw;s.f=s.wo*n;s.tw=time;s.vb=null;s.bk=false}
+      if(aw!==s.aw){/* stepping back while it faces the hero (m._fh, world/crowd.js): the same steps, backwards */const back=m._fh&&!M.loop&&backward(m,s,time);let q=(aw-s.aw)/7/M.cyc;if(m._fh)q=Math.min(q,4*Math.min(.1,time-s.tx));/* a quick dash in: no more than four strides a second */s.f=(s.f+(back?-q:q)*n)%n;if(s.f<0)s.f+=n;s.aw=aw;s.tw=time}
       else if(go&&time-s.tw>.05){/* it has stopped: put the raised foot down where the feet pass each other, then stand */
         const f=s.f%n,to=M.loop?(f<n*.6?n*.6:f):f<=n/4?n/4:f<=n*.75?n*.75:n*1.25,g=f+(time-s.tw-.05)/.24*n;if(g>=to||M.fam==='spirit')an='idle';else k=Math.floor(g)%n}
       if(an==='walk'&&k==null)k=Math.floor(s.f)%n}}

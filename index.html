@@ -115,6 +115,27 @@ body{display:grid;place-items:center}
 #hot kbd{position:absolute;left:4px;top:2px;font:11px 'Gowun Dodum',sans-serif;color:var(--gold)}
 #hot .n{position:absolute;right:5px;top:3px;font-size:12px;color:#f3d98a}
 #hot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#000b}
+/* B-108 skill state over the icon only, so the name, the key and the gold frame stay clear. cd = cooling down (dark, clock sweep, seconds), nomp = not enough MP (grey-blue, "MP") */
+/* the wrap shrinks with the slot just as the bare icon did, so nothing moves */.skw{display:inline-grid;min-height:0;grid-template:minmax(0,1fr)/auto}.skw>svg,.skw>.sks{grid-area:1/1}.hi>.skw>svg{max-height:100%;margin:0!important}
+/* the top gap ui2.css / ui3.css give the icon goes on the wrap instead, so the overlay sits exactly on the picture */
+html.ui3 body.touch.dock:not(.port) .hi>.skw{margin-top:2px}html.hot10.ui3 body.touch.dock:not(.port) .hi>.skw{margin-top:1px}
+@media (pointer:fine) and (max-width:1599px){body.pch.dock:not(.touch) .hi>.skw{margin-top:4px}}
+.sks{position:relative;align-self:end;justify-self:center;width:100%;aspect-ratio:1;container-type:size;visibility:hidden;pointer-events:none;line-height:1;--d:#04060cdb;--e:#04060c59}
+.cd2>.sks,.nomp>.sks{visibility:visible}
+.sks::before{content:"";position:absolute;inset:6%;border-radius:12%}
+.cd2>.sks::before{background:conic-gradient(var(--e) var(--p,0%),var(--d) 0)}
+.nomp>.sks{--d:#031450e6;--e:#1c5ce08c}.nomp:not(.cd2)>.sks::before{background:#0a2f94a6}
+.nomp>.sks::before{box-shadow:inset 0 0 0 1.5px #58a6ff}
+.skw.nomp>svg{filter:grayscale(1) brightness(.8)}
+.skn,.skm{position:absolute;left:-4px;right:-4px;text-align:center;font-family:Arial,'Noto Sans KR',sans-serif;font-weight:700;letter-spacing:-.5px;white-space:nowrap;display:none}
+.skn{top:50%;transform:translateY(-50%);font-size:16px;font-size:max(14px,62cqh);color:#fff;text-shadow:0 0 2px #000,0 1px 1px #000,1px 0 1px #000,-1px 0 1px #000}
+.skm{bottom:8%;font-size:10px;font-size:max(10px,34cqh);color:#cfe6ff;text-shadow:0 0 2px #001a50,0 1px 1px #001a50,1px 0 1px #001a50,-1px 0 1px #001a50}
+.cd2>.sks>.skn,.nomp>.sks>.skm{display:block}
+.cd2.nomp>.sks>.skn{top:36%;font-size:14px;font-size:max(13px,50cqh)}.cd2.nomp>.sks>.skm{bottom:4%}
+.hi .sks{width:auto;height:100%;max-height:100%;box-sizing:border-box}
+#tCtl .sks::before{inset:0;border-radius:50%}#tCtl .skn{font-size:16px}
+/* small icons: no room for two lines, so both states together = the number on blue */
+@container (max-width:25px){.cd2.nomp>.sks>.skm{display:none}.cd2.nomp>.sks>.skn{top:50%;font-size:max(14px,62cqh)}#tCtl .cd2.nomp>.sks>.skn{font-size:16px}}
 #hot svg{width:28px;height:28px}
 #hot .hs .hi{display:contents}#hot .hs .hl{font-weight:400;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}#hot .hs.empty{opacity:.55;border-style:dashed}#hot .hs .en{position:absolute;right:3px;bottom:16px;font-style:normal;font-size:10px;color:#ffd36a}
 #hot .hs.drop{outline:2px solid var(--gold);background:#3a3010}
@@ -11351,6 +11372,16 @@ function hotItem(v){if(!v)return null;if(SKL[v]){const S=SKL[v]();return{ic:S.ic
   const it=IT(v);if(!it)return null;const own=INV.bag.includes(v)||Object.values(INV.eq).includes(v);return{ic:icon(v),n:own?'':'0',name:it.name,gear:true}}
 /* the same skill can sit in a slot of the hidden hotbar page and on a round button: each copy of an icon gets its own gradient ids, because a gradient inside a display:none slot does not paint */
 const icU=(s,p)=>s.replace(/\bid="([\w-]+)"/g,`id="$1_${p}"`).replace(/url\(#([\w-]+)\)/g,`url(#$1_${p})`).replace(/href="#([\w-]+)"/g,`href="#$1_${p}"`);
+/* B-108: what a skill slot shows. It only reads P.skCd / P.cds / P.mp, the same values the cast checks, and never changes them. ?skst=0 = the look before */
+const SKST=!/[?&]skst=0\b/.test(location.search);
+const skWrap=(v,s)=>SKST&&v!='sk:atk'&&SKL[v]?`<span class="skw">${s}<span class="sks"><span class="skn"></span><span class="skm">MP</span></span></span>`:s;
+let skSlots=[];const skTot={},skLast={};/* length of the running cooldown, seen when it starts */
+function skScan(){skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.querySelector('.sks');if(el)skSlots.push({v,w:el.parentNode,el,n:el.firstChild,mp:+(/MP (\d+)/.exec(SKL[v]().cost)||[0,0])[1],c:0,s:-1,p:-1})};
+  document.querySelectorAll('#hot .hs').forEach(b=>add(P.hot[+b.dataset.hs],b));['bSpin','bTs1','bTs2','bTs3'].forEach((id,i)=>add(P.tsk[i],$(id)));skPaint()}
+function skPaint(){for(const o of skSlots){const v=o.v,cd=v=='sk:main'?P.skCd:P.cds[v]||0,on=v=='sk:main'||knows(v);
+  if(cd>(skLast[v]||0)+.05)skTot[v]=cd;skLast[v]=cd;
+  const c=!on?0:(cd>0?1:0)|(P.mp<o.mp?2:0);if(c!==o.c){o.c=c;o.w.className='skw'+(c&1?' cd2':'')+(c&2?' nomp':'')}
+  if(c&1){const s=Math.ceil(cd),p=Math.min(60,Math.floor((1-cd/(skTot[v]||cd))*60));if(s!==o.s){o.s=s;o.n.textContent=s}if(p!==o.p){o.p=p;o.el.style.setProperty('--p',(p/60*100).toFixed(1)+'%')}}}}
 let hotSig='';const STORE_MAX=40;P.store=P.store||[];
 /* the two round skill buttons on touch screens: anything from the skill window (or a hp/mp potion) can be dragged onto them */
 P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);let spinSvg=null;
@@ -11361,10 +11392,10 @@ function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||block
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?icU(h0.ic,'t0'):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'?'':'none';b0.classList.toggle('empty',!h0);
-  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?icU(h1.ic,'t'+i):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}}
-function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
-  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?icU(h.ic,'h'+k):'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});if(window.hot10Up)hot10Up()}
+  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);
+  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
+function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
+  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?h.name:'';b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||h.name):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${HK[k]}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
   if(CONS[v]){CONS[v].use();return}
@@ -16157,10 +16188,10 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   $('hpb').style.width=(P.hp/mh*100)+'%';setT('hpt',`${Math.ceil(P.hp)} / ${mh}`);/* b568: writing the same text again still makes the browser restyle the page, once a frame */
   $('mpb').style.width=(P.mp/mp*100)+'%';setT('mpt',`${Math.floor(P.mp)} / ${mp}`);
   $('xpb').style.width=(P.lv>=MAXLV?100:P.xp/xpNext()*100)+'%';setT('lv',P.lv>=MAXLV?`Lv ${P.lv} · MAX`:`Lv ${P.lv} · ${Math.floor(P.xp/xpNext()*100)}%`);
-  setT('gold','금화 '+P.gold);renderHot();
+  setT('gold','금화 '+P.gold);renderHot();skPaint();
   if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);if(window.UI3){$('dkHpt').classList.toggle('lg',mh>999);$('dkMpt').classList.toggle('lg',mp>999)}setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='mana')return `<div title="마나 회복 증가"><svg viewBox="0 0 32 32"><path d="M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z" fill="#1c2640"/><path d="M9.5 18a6.5 6.5 0 0 0 13 0z" fill="#4a86e8"/><path d="M16 12v10M12.5 17.5L16 21l3.5-3.5" stroke="#d8ecff" stroke-width="1.6" fill="none" transform="rotate(180 16 17)"/><rect x="12" y="3" width="8" height="3" rx="1" fill="#c9a227"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
-  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}$('spinCd').style.height=(P.skCd/3*100)+'%';
+  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}if(!SKST)$('spinCd').style.height=(P.skCd/3*100)+'%';
   const t=null;if(!$('tgt').hidden)$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster
   if(t){$('tgn').textContent=t.t.name;$('tgl').textContent='Lv '+t.t.lv;$('tgb').style.width=(t.hp/t.t.hp*100)+'%'}
 }

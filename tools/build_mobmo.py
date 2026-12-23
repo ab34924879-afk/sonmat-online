@@ -186,6 +186,9 @@ def split(im, row, arms, H, lend=None):
             poly = np.zeros((h, w), np.uint8)
             cv2.fillPoly(poly, [np.int32(np.round(L['poly']))], 1)
             hid = ~m & solid & (hid | (poly > 0) & front | (d < 1.6))
+            if 'under' in L:                  # the part of the leg a hanging cloth hides
+                cv2.fillPoly(poly, [np.int32(np.round(L['under']))], 2)
+                hid |= (poly == 2) & ~m
             lay[hid] = im[iy[hid], ix[hid]] * [.82, .82, .82, 1]
         out.append((L, lay))
     for A in arms:
@@ -583,7 +586,8 @@ def shift(row):
     q['nodes'] = {n: [(c[0] + P, c[1] + P) + tuple(c[2:]) for c in cs] for n, cs in row.get('nodes', {}).items()}
     q['body'] = [(a + P, b + P, c, d) for a, b, c, d in row.get('body', [])]
     if 'legs' in row:
-        q['legs'] = [dict(L, poly=[(x + P, y + P) for x, y in L['poly']], hip=(L['hip'][0] + P, L['hip'][1] + P)) for L in row['legs']]
+        q['legs'] = [dict(L, poly=[(x + P, y + P) for x, y in L['poly']], hip=(L['hip'][0] + P, L['hip'][1] + P),
+                          **({'under': [(x + P, y + P) for x, y in L['under']]} if 'under' in L else {})) for L in row['legs']]
     return q
 
 

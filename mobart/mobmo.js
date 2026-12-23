@@ -26,6 +26,8 @@ const sheets0=B.sheets;B.sheets=t=>{const L=sheets0(t);if(!L||!META[t]||!(F.i||F
 const FAM={blob:[.035,.10],small:[.035,.08],bug:[.035,.13],beast:[.04,.14],human:[.045,.05],bone:[.045,.05],spirit:[.05,.08],giant:[.07,.035],golem:[.085,.03]};
 /* the painted attack frame on which the blow lands (the same reading as fieldfx/feel2.js). Not listed: 4 */
 const STRIKE={slime:3,gwolf:3,skel:3,spider:3};
+/* painted smaller in the attack and falling sheets than when standing: brought to the same body size, so it does not shrink as it strikes [attack, fall] */
+const BIG={slime:[1.13,1.06],mushr:[1.07,1],spider:[1.22,1.15],ogre:[1.07,1],orc:[1.05,1]};
 /* two numbers of its own per monster, from the place it was born (not Math.random, so the game's dice are never touched) */
 const fr=v=>v-Math.floor(v),seed=m=>m._mo||(m._mo={a:fr(Math.sin(m.hx*12.9898+m.hy*78.233)*43758.5453),b:fr(Math.sin(m.hx*39.346+m.hy*11.135)*24634.6345),d:null,td:0,x:0,tx:0,f:0,tw:0,aw:0,wo:0,k:0,an:'',t0:0});
 /* the facing to show now, stepping round one eighth at a time */
@@ -43,11 +45,11 @@ function fall(m,A){const t=m.type,c=DIE[t];let D=DIM[t];if(!D){D=DIM[t]=new Imag
   if(A&&A.an==='die'&&D.complete&&D.naturalWidth){A.sx=Math.round(A.sx/A.w)*c[1];A.im=D;A.w=c[1];A.h=c[2];A.fx=c[3];A.fy=c[4]}return A}
 B.pick=function(m,time,d,H){if(F.d&&DIE[m.type])return fall(m,pick0(m,time,d,H));const M=META[m.type];if(!M||!(F.i||F.w||F.t||F.a))return pick0(m,time,d,H);
   const s=seed(m);if(F.t)d=turn(m,s,d,time,m.ak>0);
-  const A=pick0(m,time,d,H);if(!A||m.dead)return A;const row=ROW[((d%8)+8)%8],dt=Math.max(0,Math.min(.1,time-s.tx));s.tx=time;
+  const A=pick0(m,time,d,H);if(!A)return A;if(m.dead){if(F.i&&BIG[m.type]&&A.an==='die')A.sc*=BIG[m.type][1];return A}const row=ROW[((d%8)+8)%8],dt=Math.max(0,Math.min(.1,time-s.tx));s.tx=time;
   if(F.a){/* how far the body leans into the blow: eased, so it reads as one push */const h=BM[m.type].h,S=STRIKE[m.type]||4,k=Math.round(A.sx/A.w),R=FAM[M.fam][1]*h;
     const to=A.an!=='atk'?0:k===S-1?-.35*R:k===S?R:k>S?.45*R:-.15*R;s.x+=(to-s.x)*(1-Math.exp(-dt*(to===R?38:16)));
     if(Math.abs(s.x)>.2){A.fx-=UX[row]*s.x;A.fy-=UY[row]*s.x}}
-  if(A.an==='atk'){s.an='atk';return A}
+  if(A.an==='atk'){s.an='atk';if(F.i&&BIG[m.type])A.sc*=BIG[m.type][0];return A}
   const T=SETS[m.type]||((F.i||F.w)&&load(m.type));if(!T||!T.ready)return A;
   let an=A.an,k=0;const was=s.an,n=M.walk[0],fresh=time-s.sw>.5;s.sw=time;
   if(m.fl>0&&was&&was!=='atk'&&!fresh&&(was==='walk'?F.w:F.i)){an=was;k=s.k}/* struck: hold the pose it was in */

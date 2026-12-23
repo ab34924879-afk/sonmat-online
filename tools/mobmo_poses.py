@@ -165,8 +165,8 @@ class Golem(Biped):
         return dict(chest=0, arm={'wpn': dict(up=-.010 * b), 'off': dict(up=-.010 * (1 - b))}, tilt=.010 * (2 * b - 1), head=(0, 0, 0), node={})
 
     def gesture(s, G, a, c, q):
-        return dict(pel=(.030 * q * a - .012 * q * c, .006 * a), tilt=-.055 * q * a, head=(-3 * a + 6 * c * G.side, -.012 * a + .020 * c * (1 - G.side), 0),
-                    arm={'off': dict(up=.055 * c, fw=.05 * c), 'wpn': dict(up=-.012 * a, fw=.03 * a)})
+        return dict(pel=(.042 * q * a - .020 * q * c, .012 * a), tilt=-.085 * q * a + .03 * q * c, head=(-5 * a + 9 * c * G.side, -.016 * a + .028 * c * (1 - G.side), 0),
+                    arm={'off': dict(up=.10 * c, fw=.09 * c), 'wpn': dict(up=.03 * a, fw=.06 * a)})
 
     def guard(s, G, b):
         r = Biped.guard(s, G, b)

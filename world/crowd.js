@@ -66,8 +66,9 @@ C.spread=function(m,sp){if(m.path&&m.path.length||m.slide)return;const P=G.P,ex=
 C.taken=function(m,x,y){const X=ux(x,y),Y=uy(x,y),w=bw(m);for(const o of NEAR){if(o===m||o.dead||o.st==='chase')continue;const n=(w+bw(o))*.5;if(Math.hypot(X-ux(o.tx,o.ty),Y-uy(o.tx,o.ty))<n||Math.hypot(X-ux(o.x,o.y),Y-uy(o.x,o.y))<n)return true}return false};
 /* the chosen monster: a thin solid gold line round its painted outline (no glow), so it is told apart inside a crowd. The picture itself is not changed */
 let RC=null,RK='';
-C.rim=function(ctx,A,dx,dy,dw,dh){if(!RC)RC=document.createElement('canvas');const k=A.im.src+A.sx+','+A.sy;if(k!==RK){RK=k;RC.width=A.w;RC.height=A.h;const g=RC.getContext('2d');g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,A.w,A.h);g.globalCompositeOperation='source-in';g.fillStyle='#ffd45e';g.fillRect(0,0,A.w,A.h)}
-  const T=ctx.getTransform(),o=1.1*Math.min(3,window.devicePixelRatio||1)/(Math.hypot(T.a,T.b)||1),d=o*.7;for(const[x,y]of[[o,0],[-o,0],[0,o],[0,-o],[d,d],[-d,d],[d,-d],[-d,-d]])ctx.drawImage(RC,dx+x,dy+y,dw,dh)};
+C.rim=function(ctx,A,dx,dy,dw,dh){if(!RC)RC=document.createElement('canvas');const T=ctx.getTransform(),z=dw/A.w,o=1.1*Math.min(3,window.devicePixelRatio||1)/(Math.hypot(T.a,T.b)||1)/z,p=Math.ceil(o)+1,w=A.w+p*2,h=A.h+p*2,k=A.im.src+A.sx+','+A.sy+','+o.toFixed(2);
+  if(k!==RK){/* made once per picture frame, then drawn with a single call */RK=k;RC.width=w;RC.height=h;const g=RC.getContext('2d'),d=o*.7;for(const[x,y]of[[o,0],[-o,0],[0,o],[0,-o],[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(A.im,A.sx,A.sy,A.w,A.h,p+x,p+y,A.w,A.h);g.globalCompositeOperation='source-in';g.fillStyle='#ffd45e';g.fillRect(0,0,w,h)}
+  ctx.drawImage(RC,0,0,w,h,dx-p*z,dy-p*z,w*z,h*z)};
 /* ---------- choosing by what is seen ---------- */
 let K=null,KG=null;const D=26;
 /* L: live monsters drawn this frame; (sx,sy) in game px. finger: reach of the pointer in game px. cur: current target.

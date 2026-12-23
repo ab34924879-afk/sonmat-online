@@ -27,6 +27,25 @@ def tiles(X0,Y0,s,w,h):   # tile index of each pixel
     i=np.floor((X+Y)/2).astype(int);j=np.floor((Y-X)/2).astype(int);ok=(i>=0)&(j>=0)&(i<N)&(j<N);return np.clip(i,0,N-1),np.clip(j,0,N-1),ok
 def blur(m,r):return np.asarray(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)),np.uint8)
 TT=(np.frombuffer(d['t'].encode(),np.uint8).reshape(N,N)-97)
+# 길로 이어진 흙·돌길만 (작은 흙 얼룩은 길이 아님)
+ROAD=((TT==1)|(TT==3));_s=np.zeros((N,N),bool)
+for _y,_x in zip(*np.nonzero(ROAD)):
+    if _s[_y,_x]:continue
+    st=[(_y,_x)];_s[_y,_x]=True;L=[]
+    while st:
+        y,x=st.pop();L.append((y,x))
+        for a_,b_ in((1,0),(-1,0),(0,1),(0,-1)):
+            v,u=y+a_,x+b_
+            if 0<=v<N and 0<=u<N and ROAD[v,u] and not _s[v,u]:_s[v,u]=True;st.append((v,u))
+    A=np.array(L)
+    if max(np.ptp(A[:,0]),np.ptp(A[:,1]))<46:ROAD[A[:,0],A[:,1]]=False
+def roads(im,i,j,ok,s):  # 지역 지도: 길 옆은 어둡게, 길은 밝게 해서 주변 땅과 또렷이 나눔
+    w,h=im.size;m=ROAD[j,i]&ok&np.isin(G[j,i],[ks.index(q) for q in('sol','dawn','wolf','web','web2','rough','orc','desert')]);q=max(1.2,s*10)
+    for x_,y_,r_ in((138,138,14),(306,306,19),(531,264,10),(440,481,14)):m&=np.hypot(i-x_,j-y_)>r_   # 마을 안은 그대로
+    thin=255-np.clip((blur(m,s*150).astype(int)-86)*5,0,255)   # 넓은 흙바닥은 길이 아님
+    e=np.clip(blur(m,q*2).astype(int)*2,0,255)*thin//255;c=np.clip((blur(m,q*1.1).astype(int)-76)*3,0,255)*thin//255
+    im=Image.composite(Image.blend(im,Image.new('RGB',(w,h),(40,28,14)),.42),im,Image.fromarray(e.astype(np.uint8)))
+    return Image.composite(Image.blend(im,Image.new('RGB',(w,h),(226,196,140)),.5),im,Image.fromarray(c.astype(np.uint8)))
 def even(im,i,j,ok,k=.6,R=26,road=.42):  # calm the big dark cloudy patches of the ground, and lift roads so they read at map size
     w,h=im.size;t=TT[j,i];land=(t!=2)&(t!=8)&ok;q=(max(1,w//4),max(1,h//4))
     m=Image.fromarray((land*255).astype(np.uint8));z=Image.composite(im,Image.new('RGB',(w,h)),m)
@@ -48,6 +67,7 @@ for k,r in R.items():
     i,j,ok=tiles(X0,Y0,s,w,h)
     im=even(im,i,j,ok,road=.34 if r.get('k') else .08,R=26 if r.get('k') else 60)
     if r.get('k'):
+        im=roads(im,i,j,ok,s)
         g=G[j,i];wat=(g==0)|WAT[j,i]&(g==0);m=((g==ks.index(r['k']))|wat)&ok;soft=blur(m,3.5)
         dim=Image.fromarray((90+soft*(165/255)).astype(np.uint8));dark=Image.new('RGB',(w,h),(18,15,12));im=Image.composite(im,dark,dim)
         core=blur((g==ks.index(r['k']))|~ok|wat,2.2).astype(int);e=np.abs(core-128)<34;ed=Image.fromarray((e*150).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6));im.paste(Image.new('RGB',(w,h),(232,200,130)),(0,0),ed)

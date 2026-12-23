@@ -13,7 +13,8 @@
 | harbor.mp3 | 바람항 (나루 마을, 선착장) | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
 | ember.mp3 | 잿불 마을 | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |
 | meadow.mp3 | (지금은 안 씀) | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
-| plains.mp3 | 초보 사냥터: 이끼 들판, 솔빛 들녘, 가시덤불 숲, 용기의 평원, 무너진 감시탑 | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
+| rejoice.mp3 | 초보 사냥터: 이끼 들판, 솔빛 들녘, 가시덤불 숲, 용기의 평원, 무너진 감시탑 (빌드 570, 음량 -16.5 LUFS) | Medieval: Rejoicing | RandomMind | https://opengameart.org/content/medieval-rejoicing |
+| plains.mp3 | (빌드 570부터 안 씀, `?snd=0`에서만) 초보 사냥터: 이끼 들판, 솔빛 들녘, 가시덤불 숲, 용기의 평원, 무너진 감시탑 | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
 | field.mp3 | (지금은 안 씀) | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
 | thicket.mp3 | (지금은 안 씀) | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
 | forest.mp3 | (지금은 안 씀) | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |

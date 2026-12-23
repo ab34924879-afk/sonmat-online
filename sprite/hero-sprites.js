@@ -121,15 +121,24 @@ function sheetsK(look,v,mine){if(K.mode==='knight'&&!(look.g==='m'&&look.cls==='
   const key=look.cls+'_'+look.g+(v?'_'+v:'');
   /* your own hero met a set first cut at the normal size for someone else: cut it again sharp, once */
   if(mine&&SETS[key]&&!SETS[key].hdMB&&isHD(look.cls,look.g)){const S=SETS[key];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[key]}
+  if(!(key in SETS)&&!mine){const c=crowded(look,v);if(c!==undefined)return c}
   if(!(key in SETS)){const s=setFor(look.cls,look.g,v);if(s&&s.walk&&CALM&&C8)s.walk.calm=true;
     if(s&&isHD(look.cls,look.g)){const mb=setMB(s,true);if(mine||hdUsed()+mb<=HDMB){for(const a in s)s[a].hd=true;s.hdMB=mb}}SETS[key]=s;if(s){s.used=performance.now();for(const a in s)if(a!=='used'&&a!=='hdMB')load(s[a])}trim()}
   const S=SETS[key];if(S)S.used=performance.now();return S}
 function ready(SH){if(!SH)return false;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&!SH[a].ready)return false;return true}
 /* the weapon's own set once it is ready; until then the class's plain set if that one is already drawn (no 3D pop on a weapon swap) */
 function sheets(look,mine){const v=wvar(look),S=sheetsK(look,v,mine);if(!v||ready(S))return S;const B=SETS[look.cls+'_'+look.g];return ready(B)?B:S}
-/* keep at most 6 sets cut into strips (each is ~10-40 MB of canvas on a phone); the least recently drawn one is dropped and re-cut if it comes back */
-function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));
-  for(const k of ks.slice(0,ks.length-6)){const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
+/* keep at most 6 sets cut into strips (each is ~10-40 MB of canvas on a phone); the least recently drawn one is dropped and re-cut if it comes back.
+   b568: a set still on screen is never dropped. With 7 different looks in view each one threw out the next, so all of them were loaded and cut
+   again on every frame and the game all but stood still */
+const LIVE=2000,MAXSETS=COARSE?8:12,live=()=>{const t=performance.now();return Object.keys(SETS).filter(k=>SETS[k]&&t-(SETS[k].used||0)<LIVE)};
+/* another player's look that is not loaded yet, while 6 or more (PC 10) are in view: first the same class and gender with another weapon, and when
+   all places are taken the same class, so nobody disappears. undefined = there is room, load it */
+function crowded(look,v){const ks=live();if(ks.length<MAXSETS-2)return;const own=look.cls+'_'+look.g,pick=f=>ks.find(k=>f(k)&&ready(SETS[k])),
+    k=pick(k=>k===own)||pick(k=>k.startsWith(own+'_'))||(ks.length>=MAXSETS&&(pick(k=>k.startsWith(look.cls+'_'))||pick(()=>true)));
+  if(k)return SETS[k];return ks.length>=MAXSETS?SETS[ks[0]]:undefined/* still loading: wait for it */}
+function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));const on=new Set(live());
+  for(const k of ks.slice(0,ks.length-6)){if(on.has(k))continue;const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
 K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
 K.has=function(look,mine){return !!look&&ready(sheets(look,mine))};
 /* b449: no old hero first. Until a hero's drawn set has loaded, nothing stands in its place (the 3D or hand-drawn hero used to show for a few

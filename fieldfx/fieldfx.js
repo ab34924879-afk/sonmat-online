@@ -47,7 +47,9 @@ const CL=[
  /*19 camp grass */{ph:'grass', tl:2.4,a:1,  base:'hsl(110,26%,31%)',mul:'hsl(118,13%,88%)'},
  /*20 camp floor */{ph:'forest',tl:2.8,a:1,  base:'hsl(100,22%,24%)', mul:'hsl(112,12%,82%)'},
  /* b493 A (검은 바닥, E.darkW 지역만): the same dark ground a little lighter, same hue and photo texture */
- /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'}];
+ /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'},
+ /* world/upfix.js r (picked by E.nx only when it is on): old flagstones, the same photo and colours as the tiles had */
+ /*22 flagstones */{ph:'ruinst',tl:1.6,a:1,  base:'hsl(150,6%,32%)', mul:'hsl(160,10%,87%)'}];
 const NC=CL.length;
 function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
@@ -201,12 +203,12 @@ function* groundGen(g,E){
   const C=k=>(k>=0?k:-1);
   const R=E.maskRes||(MOB?5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
   const tex=[];for(let k=0;k<NC;k++)tex[k]=null;
-  const pat=(x,k)=>{const cv=E.cl?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,E.cl):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
+  const pat=(x,k)=>{const lk=E.cl||(k==22&&window.CLARITY&&UPFIX.lk)/* the stone photo is far bigger than shown: unshrunk it turns to grit */,cv=lk?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,lk):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
   /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 22 classes now) */
-  let wvM=0,ownP=false;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
-  const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:-c-2;wv[k]+=w;wvM|=1<<k};
+  let wvM=0,ownP=false,ownK=0;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
+  const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:c==-15&&ownK>21?ownK:-c-2;/* flagstones (22) run straight up to a dungeon wall */wv[k]+=w;wvM|=1<<k};
   for(let cj0=j0b;cj0<j1b;cj0+=CH)for(let ci0=i0b;ci0<i1b;ci0+=CH){const ci1=Math.min(i1b,ci0+CH),cj1=Math.min(j1b,cj0+CH);
     /* skip chunks with no natural ground */
     let any=false;for(let j=cj0;j<cj1&&!any;j++)for(let i=ci0;i<ci1;i++)if(cls.get(j*N+i)>=0){any=true;break}
@@ -222,12 +224,13 @@ function* groundGen(g,E){
       let wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
       let pf=0;if(pfB){const f=pf=pfAt(u,v);if(f>0){wu+=((vn(u*.8,v*.8,71)-.5)*PEA+(vn(u*2.3,v*2.3,73)-.5)*PEB)*f;wvv+=((vn(u*.8,v*.8,72)-.5)*PEA+(vn(u*2.3,v*2.3,74)-.5)*PEB)*f}}
       const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
-      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;
+      const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;ownK=oc;
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
       /* b389 speed: only the few classes this pixel touched are visited (wvM holds them as bits, lowest first), never all twenty;
          every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
       const dkw=DKW&&(wvM&128)?DKW(u,v):0;
       const soft=(dkw>0&&(wvM&~(128|1<<NC)))||(DES&&(wvM&16)&&(wvM&39)&&DES(u,v));
+      if(wvM&4194304)pf=Math.max(pf,.85);/* class 22: laid stone ends crisply, it does not fade out */
       let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=soft?(DES&&(wvM&16)?w*Math.sqrt(w):w*w*Math.sqrt(w)):w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b474: a crisper edge on paths */wv[k]=w4;s+=w4}}
       for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */

@@ -44,6 +44,10 @@ snow:{ok:1,oldWater:1,pave:0,tex:1.1,art:{amt:.35,lim:11},grain:.02,trees:[1,35]
 /* black rock lit from below by lava: no direction from the sky light, only the contact line */
 fire:{ok:1,oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:14},grain:.035,
   contact:{rgb:'8,3,3',lines:[[13,.14],[7,.18],[3,.26]],root:{rgb:'8,3,3',x:2,y:1,rx:13,ry:5,a:.4}},cast:null}};
+/* 바람항 and 여명의 마을 (world/upfix.js t, waiting for approval): 솔빛's reviewed values, no stronger; the monsters' night values are left out because none live here.
+   여명's fences of the arena, fountain and gates are blocks on the map without a block's shape, so only the contact line is laid there and trees keep their shadow */
+{const s=C.LOOK.sol,ok=window.UPFIX&&UPFIX.t?1:0,k=['ok','pave','tex','art','grain','contact','cast'],o={};for(const n of k)o[n]=s[n];
+  C.LOOK.wind=Object.assign({},o,{ok,oldWater:1});C.LOOK.dawn=Object.assign({},o,{ok,oldWater:1})}
 {const q=(/[?&]clr=([a-z,]*)/.exec(location.search)||[])[1]||'',w=q.split(',');for(const k in C.LOOK)C.LOOK[k].k=k;
   C.live=Object.values(C.LOOK).filter(L=>L.ok||q=='all'||w.includes(L.k))}/* the regions shown with their look */
 

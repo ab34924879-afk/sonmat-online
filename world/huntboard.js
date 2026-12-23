@@ -84,8 +84,8 @@ function open(n){const o=ui(),b=n.hb,lv=E.P().lv;o.querySelector('h3').textConte
   E.showUI('huntOv');o.querySelector('.hbL').scrollTop=0}
 /* 그림: 다른 소품처럼 깊이 순서에 끼움. 주인공이 뒤에 서면 비쳐 보이게 */
 function push(list,V){if(!E||!img.naturalWidth)return;for(const n of E.NPCS){if(n.kind!='hunt')continue;const[X,Y]=E.iso(n.x,n.y);if(X<-60||X>V.W+60||Y<-20||Y>V.H+110)continue;
-    list.push({d:n.x+n.y,k:9,f:c=>{const P=E.P(),[px,py]=E.iso(P.x,P.y),hid=P.x+P.y<n.x+n.y&&Math.abs(px-X)<44&&py>Y-86;
-      c.save();c.translate(X,Y);V.shadow(2,-1,34,8);if(hid)c.globalAlpha=.5;c.imageSmoothingQuality='high';c.drawImage(img,-W/2,-H+9,W,H);c.restore()}});
+    list.push({d:n.x+n.y,k:9,b:[X,Y+9,W/2,H],f:c=>{const P=E.P(),[px,py]=E.iso(P.x,P.y),hid=P.x+P.y<n.x+n.y&&Math.abs(px-X)<44&&py>Y-86;
+      c.save();c.translate(X,Y);V.shadow(2,-1,34,8);if(hid&&!(window.UPFIX&&UPFIX.o))c.globalAlpha=.5;c.imageSmoothingQuality='high';c.drawImage(img,-W/2,-H+9,W,H);c.restore()}});
     if(V.NK>.02)V.lights.push([X-31,Y-34,44,'255,190,110',.3*V.NK])}}
 const hit=(n,sx,sy)=>{const[X,Y]=E.iso(n.x,n.y);return Math.abs(sx-X)<W/2&&sy>Y-H+8&&sy<Y+10};
 return{apply,push,open,hit,H,area:k=>area(k),B,A}})();

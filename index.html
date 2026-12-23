@@ -11886,7 +11886,7 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}
       /* drawn landing point: pulled inside the circle when the aimed spot falls past its edge (the hit test below keeps bx, by) */const bd=Math.hypot(bx-cx,by-cy),bq=Math.min(1,RR*.9/(bd||1));
       skfx.push({k:'tbolt',x:cx+(bx-cx)*bq,y:cy+(by-cy)*bq,lim:{x:cx,y:cy,R:RR},t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
-      setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
+      setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
     SND.play('spThunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}

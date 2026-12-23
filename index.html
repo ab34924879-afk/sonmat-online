@@ -1116,7 +1116,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=2"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=3"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=566"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
@@ -9309,7 +9309,7 @@ function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=pr
   if(q.m){if(q.m.dead)q.m=null;else if(Math.hypot(q.m.x-q.x,q.m.y-q.y)<.45+(window.MOBR?MOBR(q.m):0))hitM=q.m}
   /* a shot loosed with no target flies to its range and fades: only the chosen target can be hit */
   if(q.k!='arrow'&&q.k!='fire'&&R()<.7)parts.push({x:q.x,y:q.y,vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:22,t:0,life:.3,col:q.k=='fire'?'#ffb347':'#9fd8ff'});
-  if(hitM){if(q.k=='fire'){SND.play('spFireHit');hit(hitM,q.mult,q.spd);const bf=()=>FBFX.boom(hitM.x,hitM.y);window.CROWD?CROWD.at(hitM,bf):bf()}else{hit(hitM,q.mult,q.spd);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
+  if(hitM){if(q.k=='fire'){SND.play('spFireHit');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}}proj.splice(i,1)}
   else if(q.t>q.life)proj.splice(i,1)}}
 const EBMP=3,SPRG=BAL_RANGE.spell;
 /* every mage spell reaches as far as 화염구 (7 tiles) and goes off where the mage stands or walks: a running chase is dropped, out of reach it walks only to spell range */
@@ -9371,7 +9371,7 @@ function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DU
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
   /* b446 타격감: the struck side gets a short cut, flare and sparks shaped by the weapon or spell, and the body is pushed back a few pixels (fieldfx/hitfeel.js; drawing only) */
-  if(window.HITFEEL){const hk=sp?(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'?'blunt':'slash';const hf=()=>HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,lq:LQ,iso,wp:hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):''}),sh=window.CROWD?CROWD.at(m,hf):hf();if(sh)shake=Math.max(shake||0,sh)}
+  if(window.HITFEEL){const hk=sp?(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,lq:LQ,iso,wp:hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):''});if(sh)shake=Math.max(shake||0,sh)}
   else{for(let i=0;i<(crit?9:5);i++){const a=R()*6.283,v=2+R()*3;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:18+R()*12,vz:40+R()*40,t:0,life:.25,ln:true,col:crit?'#ffe27a':'#fff6e0'})}hitFx.push({x:m.x,y:m.y,t:0,crit})}
   for(let i=0;i<(window.HITFEEL?3:5);i++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:16+R()*10,t:0,life:.35,col:({slime:'#9fe06a',bslime:'#ff9ad0',ashk:'#c8c4bc',ashm:'#b8a8ff',boar:'#d9a066',goblin:'#8ab84a',miner:'#e0b070',orc:'#a0c060',orcw:'#a0c060',lizard:'#b0c060',scorp:'#e06040',kscorp:'#ffd040',mummy:'#e8dcb0',bandit:'#d8b080',orca:'#a0c060',orcl:'#c8e070',dwarf:'#e0a070',zombie:'#8aa070',skull:'#90ffb0',skel:'#f0e8d0',wraith:'#b0c8ff',dknight:'#c090ff',gskel:'#e8dcb8',gsham:'#80f0d0',ggrd:'#a8b0a0',gwraith:'#a8e8ff',gking:'#ffd870',sgolem:'#b0aca0',rgolem:'#80d8ff',cgolem:'#c8a0ff',mgolem:'#ff8040',tgolem:'#ffd080',lslime:'#ff7030',salam:'#ff9040',fspirit:'#ffc060',ogolem:'#8a60b0',flord:'#ff5020'})[m.type]||'#c6f6ff'});
   weaponProc(m,dmg);
@@ -9487,7 +9487,7 @@ const ISLEDROP={gold:0.6,
     if(it){put({k:'item',it,rr:it in row[2]&&!CONS[it]?1:0},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 const RESPF=.5;function kill(m){
-  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL){const df=()=>HITFEEL.die(m,iso);window.CROWD?CROWD.at(m,df):df()}m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
+  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   P.xp+=m.t.xp;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
@@ -12860,7 +12860,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
   if(P.psnF>0)P.psnF=Math.max(0,P.psnF-dt*2.2);if(P.dot&&!P.dead){P.psnB=(P.psnB||0)-dt;if(P.psnB<=0){P.psnB=.09+R()*.08;const a=R()*6.283,r=R()*.28;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:0,vy:0,z:8+R()*34,vz:18+R()*16,fl:1,t:0,life:.7+R()*.5,col:R()<.7?'#8ef04a':'#c8ff8a'})}}
   if(P.dot){if(P.dead||safe)P.dot=null;else{P.dot.t-=dt;P.dot.acc+=dt;if(P.dot.acc>=1){P.dot.acc-=1;P.hp-=P.dot.dps;P.psnF=1;P.last=0;void 0;if(P.hp<=0){P.hp=1}}if(P.dot.t<=0)P.dot=null}}
   for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])target=null;mobs.splice(k,1)}
-  const PLAY=DLAY;
+  const PLAY=DLAY,CW=window.CROWD&&CROWD.on?CROWD:null;/* ?crowd=1 (world/crowd.js) */if(CW)CW.begin(mobs,dt);
   for(const m of mobs){if(m.pk)continue;
     if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
     if(m.t.guard){guardAI(m,dt);continue}
@@ -12873,10 +12873,10 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
     if(m.st=='chase'){
       const hr=RG[id(Math.floor(m.hx),Math.floor(m.hy))];if(safe||hr&&RG[id(Math.floor(P.x),Math.floor(P.y))]!=hr){m.sw=(m.sw||0)+dt;if(m.sw>5){m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}}else m.sw=0;
       if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
-      if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
+      if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&(CW?CW.skill(m,()=>mobSkill(m,m.lay===PLAY?dist(m,P):999,dt)):mobSkill(m,dp,dt))){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
-      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow')}else{hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
+      else if((m.stuck=0)||m.cd<=0&&!safe&&(!CW||CW.may(m))){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow')}else{hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{
@@ -12884,6 +12884,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{bossTick(dt)}catch(e
       const ex=m.tx-m.x,ey=m.ty-m.y,L=Math.hypot(ex,ey);if(L>.1){const s=m.t.spd*.45*dt/L,ox=m.x;move(m,ex*s,ey*s,.3,true);m.face=(ex-ey)>=0?1:-1;if(m.x==ox&&Math.abs(ey*s)>0&&m.y==m.y){}}
     }
   }
+  if(CW)CW.end(dt);
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
     if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('enhOk');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
@@ -15449,9 +15450,9 @@ const mobH=m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1);
 function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
   if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
-  if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
+  if(!m.dead&&(m.ak>0||m.st=='chase'&&(mv<.002||m._fh/* stepping in and back in a fight, world/crowd.js */))&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
-  const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1):null;/* ?feel=t: the attack frame follows the real blow */
+  const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1&&!m._fh):null;/* ?feel=t: the attack frame follows the real blow */
   return MOBART.pick(m,time,d,H)}
 /* b476 캐릭터·몬스터 윤곽 대비: heroes and painted monsters are lifted a step above the ground by drawing the same frame once more
    in 'screen' (it brightens the sprite's own darks and mids, keeps its colours and edges; no outline, glow or halo, the ground is untouched).
@@ -15783,7 +15784,7 @@ function mobHeadH(m){const M=window.MOBART&&window.MOBART_META&&MOBART_META[m.ty
 const npBarTop=(hy,bh)=>hy-NP_HG/ZM-bh;/* hy: y of the head top */
 const npNameY=(hy,bh,fz)=>(bh?npBarTop(hy,bh)-NP_NG/ZM:hy-NP_HG/ZM)-fz*.06;/* alphabetic baseline; Hangul sits a hair below it */
 const pHpTop=Y=>npBarTop(Y-heroHeadH(),6);
-function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;const CW=window.CROWD&&CROWD.on?CROWD:null;try{if(CW)CW.begin(frameDt,target);draw()}finally{if(CW)CW.end();W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
+function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;const CW=window.CROWD&&CROWD.on?CROWD:null;try{if(CW)CW.show(frameDt);draw()}finally{if(CW)CW.hide();W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 function draw(){
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
@@ -16168,7 +16169,7 @@ addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.a
 {const back=()=>{if(started)return;sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
 $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');openShop0(I.n)}};$('intOut').onclick=()=>exitShop();$('intCv').onclick=()=>{const I=window.__INT;if(I.on&&I.n&&!uiOpen)openShop0(I.n)};
 if(window.MOBSIZE)MOBSIZE(MT);
-if(window.CROWD)CROWD.init({P,HW,HH,free,los,iso,ZM:()=>ZM,vis:()=>MVIS,fx:()=>[parts,skfx,hitFx,FIRES],sparks:parts,shots:()=>proj,eshots:()=>eproj,drops:()=>drops,stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
+if(window.CROWD)CROWD.init({P,target:()=>target,HW,HH,free,los,move,iso,ZM:()=>ZM,vis:()=>MVIS,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});
 if(ACCT)$('goBtn').focus();

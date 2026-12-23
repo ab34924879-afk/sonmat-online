@@ -9947,7 +9947,7 @@ const SND=(()=>{
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
      local file) everything falls back to the synthesised sounds above. */
-  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',thicket:'thicket',plains:'plains',title:'title',meadow:'meadow'};
+  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',thicket:'thicket',plains:S2.m?'rejoice':'plains'/* b570: chosen by the operator; ?snd=0 plays the old track */,title:'title',meadow:'meadow'};
   const MUS={ok:false,el:null,g:null,name:null,tm:0};
   /* b355: the title track is fetched whole as soon as the page loads and played from memory, so the first screen
      has music right away instead of waiting for the tap and then for the file to stream in */

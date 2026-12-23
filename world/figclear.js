@@ -9,9 +9,9 @@
    l) glow  : lamps, windows and campfires wash the picture out less: about 70% less by day, 30% less at night (set apart in LOOK.glow), and where several
       lights pile up on one spot their sum is held, so the paving and the people beside a fire keep their colours. Skill, arrow and poison lights are left alone.
    Files in art/ are never changed. Rows are made a couple of milliseconds a frame; until one is ready the figure is drawn as before.
-   Off until approved: ?fig=cdl shows all three, one letter shows that one alone, ?fig=0 none. */
+   On since build 561 (approved). ?fig=c, ?fig=d or ?fig=l shows one of them alone, ?fig=0 none. */
 (function(){'use strict';
-const DEF='',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
+const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
 const F=window.FIGS={};F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */

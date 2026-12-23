@@ -881,7 +881,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=551"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=2"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=561"></script><script src="world/newtown.js?v=2"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=4"><\/script>')</script>
 <script src="world/props.js?v=405"></script>
@@ -15409,7 +15409,7 @@ function figDraw(f,dx,dy,dw,dh){const s=f.s;if(figClear(s.c,f.sx,0,s.w,s.h,dx,dy
   const k=Math.round(f.sx/s.w);if(!m.ok[k]){m.ok[k]=1;const g=m.c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s.c,k*s.w,0,s.w,s.h,k*m.w+1,1,s.w*Z,s.h*Z)}
   const cx=camX*T.a,cy=camY*T.a,x=(Math.round(dx*T.a+T.e+cx)-Math.round(cx)-1-T.e)/T.a,y=(Math.round(dy*T.a+T.f+cy)-Math.round(cy)-1-T.f)/T.a,w=m.w/T.a,h=m.h/T.a,q=ctx.imageSmoothingQuality;
   ctx.imageSmoothingQuality='low';ctx.drawImage(m.c,k*m.w,0,m.w,m.h,x,y,w,h);liftDraw(m.c,k*m.w,0,m.w,m.h,x,y,w,h);ctx.imageSmoothingQuality=q}
-let FIGLN=0;/* 캐릭터·몬스터 또렷하게, 방향 그림자 (world/figclear.js, ?fig=cdl until approved). figClear: true = drawn there, night lift included;
+let FIGLN=0;/* 캐릭터·몬스터 또렷하게, 방향 그림자 (world/figclear.js, ?fig=0 turns them off). figClear: true = drawn there, night lift included;
    figCast: the faint shadow in the figure's own shape. No sun below ground, so no direction there */
 function figClear(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const k=DPR*ZM;return!!window.FIGS&&FIGS.clear&&FIGS.draw(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k,camX*k,camY*k,LIFTA*f,f>0&&!LIFT0)}
 const FZN=new Uint8Array(N*N),FZK=['','sol','orc','spider','desert','snow','fire'];

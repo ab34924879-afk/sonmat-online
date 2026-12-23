@@ -12,7 +12,7 @@ const C=window.CROWD={on:/[?&]crowd=1\b/.test(location.search),rimk:/[?&]rim=1\b
 let G=null,now=0,TG0=null;const ALL=[];
 /* G: {P,target(),HW,HH,free,los,move,chase(m,dt,d) the old way of walking (finds the way round walls),stop(dx,dy) melee stopping distance,swing(m) the hero's reach,bodyR(m),height(m),iso,ZM(),speed(m)} */
 C.init=g=>{G=g};
-const K=C.K={near:.94,var:.34,far:1.6,rb:1,slack:.12,sp:.92,min:12,yk:1.35,body:.75,blow:.28,look:.42,late:.35,lcap:.25,rt:.06,keep:.25,mb:11,stop:.3,by:.35,big:62,wk:.7,lane:.35,lw:.95,fol:.92,yt:.6,go:.08,hs:.02,fx:.56,kb:.8,nf:1,det:.9,lay:.3};
+const K=C.K={near:.94,var:.34,far:1.6,rb:1,slack:.12,sp:.92,min:12,yk:1.35,body:.75,blow:.28,look:.42,late:.35,lcap:.25,rt:.06,keep:.25,mb:11,stop:.3,by:.35,big:62,wk:.7,lane:.35,lw:.95,fol:.92,yt:.6,go:.08,hs:.02,fx:.56,kb:.85,nf:1,gm:19,kn:.1,rw:.8,det:.9,lay:.3};
 /* body width on screen (px at zoom 1): from the painted idle cell, which also holds weapon and tail, so a share of it */
 const BW=new Map();
 function bw(m){let w=BW.get(m.type);if(w)return w;const M=window.MOBART_META&&MOBART_META[m.type],h=G.height(m);
@@ -39,7 +39,7 @@ const mine=(m,r)=>m.t.ranged?r*(.82+.14*m._cr):m===TG0?Math.max(.55,Math.min(r*.
 function place(m){const P=G.P,dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||.01,a0=Math.atan2(dy,dx);let b=null,bc=1e9;
   for(let k=0;k<31;k++){const da=((k+1)>>1)*.205*(k&1?1:-1)*(m._cr<.5?1:-1);if(Math.abs(da)*.8>=bc)break;const cx=Math.cos(a0+da),cy=Math.sin(a0+da),R=RD(m,cx,cy),r0=mine(m,R);
     for(let j=0;j<3;j++){const r=j===0?r0:j===1?R*K.near:R*.7,x=P.x+cx*r,y=P.y+cy*r,w=Math.abs(da)*Math.min(d,r+.6)+Math.abs(d-r)*.8;
-      const c=w+front(x,y,m)+(j?.45:0)+(m._v>.3?Math.abs(turn(Math.atan2(y-m.y,x-m.x),m._hd))*K.keep:0);if(c>=bc||K.nf&&bw(m)>BIG&&m!==TG0&&front(x,y,m)||m._no>now&&Math.hypot(P.x+m._nx-x,P.y+m._ny-y)<.7||!G.free(x,y,.3,true)||!room(m,x,y,w)||!G.los(x,y,P.x,P.y))continue;b=[x,y];bc=c}}
+      const c=w+front(x,y,m)+(j?.45:0)+(m._v>.3?Math.abs(turn(Math.atan2(y-m.y,x-m.x),m._hd))*K.keep:0);if(c>=bc||K.nf&&bw(m)>BIG&&front(x,y,m)||m._no>now&&Math.hypot(P.x+m._nx-x,P.y+m._ny-y)<.7||!G.free(x,y,.3,true)||!room(m,x,y,w)||!G.los(x,y,P.x,P.y))continue;b=[x,y];bc=c}}
   return b}
 /* no place left: somewhere behind the others, near where it is */
 function waitAt(m){const P=G.P,dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||.01,a0=Math.atan2(dy,dx);let b=null,bc=1e9;
@@ -52,7 +52,7 @@ function step(m,tx,ty,dt,bd){const P=G.P,sp=G.speed(m),ex=tx-m.x,ey=ty-m.y,D=Mat
   for(const o of OFF){const a=a0+o,t=Math.abs(o)*.6+Math.abs(turn(a,hd))*.35+(m._sd&&o*m._sd<0?.3:0);if(t>=bc)continue;const x=m.x+Math.cos(a)*L,y=m.y+Math.sin(a)*L;
     if(!G.free(m.x+Math.cos(a)*.12,m.y+Math.sin(a)*.12,.3,true))continue;
     {const h=Math.hypot(x-P.x,y-P.y);if(h<.55&&h<Math.hypot(m.x-P.x,m.y-P.y))continue}
-    let ok=true;if(!(m._gh>now))for(const q of ALL){if(q===m)continue;const g1=gap(x,y,q.x,q.y);let n=want(m,q)*(m===TG0?.35:bd||K.body);if(n<K.mb&&m!==TG0)n=K.mb;/* the one the hero fights gets through more easily */if(g1<n){const g0=gap(m.x,m.y,q.x,q.y);if(g1<g0){/* walking the same way: only keep behind it */ok=false;break}}}
+    let ok=true;const gh=m._gh>now;for(const q of ALL){if(q===m||gh&&!q._ho)continue;const g1=gap(x,y,q.x,q.y);let n=want(m,q)*(m===TG0?.35:bd||K.body);if(n<K.mb&&m!==TG0)n=K.mb;if(gh)n=Math.min(n,K.gm);/* even one that squeezes past never goes in between those who stand *//* the one the hero fights gets through more easily */if(g1<n){const g0=gap(m.x,m.y,q.x,q.y);if(g1<g0){/* walking the same way: only keep behind it */ok=false;break}}}
     if(ok){ba=a;bc=t}}
   if(ba==null){m._v=0;m._st=now+K.stop;return false}
   const o=turn(ba,a0);m._sd=Math.abs(o)>.2?Math.sign(o):0;const e=turn(ba,hd),w=11*dt;m._hd=Math.abs(e)<=w?ba:hd+Math.sign(e)*w;
@@ -70,7 +70,9 @@ C.go=function(m,dt,d){const P=G.P,dx=m.x-P.x,dy=m.y-P.y,R=RD(m,dx,dy);m._cw=1;m.
   if(m._yu>now&&d<R+1.2){/* it has just stepped aside: it stays there for a moment */if(m._ho===1&&d<=R+K.slack&&(!run||by))return 0;m._v=0;return 2}
   if(m._ho){const see=d<=R+K.slack&&G.los(m.x,m.y,P.x,P.y);
     if(see&&m._ho===1&&!(m===TG0&&!m.t.ranged&&!(m.ak>0)&&d>G.swing(m)+.15&&!run&&Math.hypot(P.x-m._hx,P.y-m._hy)>.4)){/* its place: it stays, whoever comes (only the one the hero fights steps up when the hero has moved off) */if(run){if(by)return 0;if(m.ak>K.blow||(m===TG0?Math.hypot(P.x-m._hx,P.y-m._hy)<.08:d<=R+K.slack-K.hs))return 2;/* the hero runs off: after it, without waiting until it is far */m._rt+=dt;if(m!==TG0&&m._rt<.02+K.rt*m._cr)return 2;leave(m);return 2}m._rt=0;if(m.ak>0||!(now>m._ck))return 0;m._ck=now+.4;
-      if(d<.4||squashed(m)){leave(m);return 2}return 0}
+      if(d<.4||squashed(m)){leave(m);return 2}
+      /* a large one that has come to stand right before the hero because the hero was thrown back or stepped there: it walks once to a free place at the side, if there is one */
+      if(K.kn&&bw(m)>BIG&&now>m._ht+.5&&front(m.x,m.y,m)&&(K.kn<.2||Math.hypot(P.x-m._hx,P.y-m._hy)>K.kn)){const g=place(m);if(g){leave(m);m.ak=0;m._g=g;m._gp=[P.x,P.y];m._gk=1;m._gt=now+.3;return 2}m._ck=now+1}return 0}
     if(m.ak>K.blow)return 2;/* the blow is finished first */
     if(see&&m._ho===2&&!run&&!(K.nf&&bw(m)>BIG&&front(m.x,m.y,m))){settle(m,1);return 0}
     if(m._ho===2){/* waiting behind the others */if(d<(m._wd||9)+.7&&!(now>m._ck))return 2;m._ck=now+.3+m._cr*.35;const g=!run&&d<R+4?place(m):null;if(!g&&d<(m._wd||9)+.7)return 2;leave(m);if(g){m._g=g;m._gp=[P.x,P.y];m._gk=1;m._gt=now+.3}}
@@ -94,7 +96,7 @@ C.go=function(m,dt,d){const P=G.P,dx=m.x-P.x,dy=m.y-P.y,R=RD(m,dx,dy);m._cw=1;m.
   return 2};
 /* the way to a place on another side leads round the others, not through them */
 function round(m,g){const P=G.P,dx=m.x-P.x,dy=m.y-P.y,a=Math.atan2(dy,dx),e=turn(Math.atan2(g[1]-P.y,g[0]-P.x),a);if(Math.abs(e)<K.det)return g;
-  let r=Math.hypot(dx,dy);r=Math.max(r,RD(m,dx,dy)+.35);if(m.t.ranged)return g;const b=a+Math.sign(e)*K.det,x=P.x+Math.cos(b)*r,y=P.y+Math.sin(b)*r;return G.free(x,y,.3,true)?[x,y]:g}
+  let r=Math.hypot(dx,dy);r=Math.max(r,RD(m,dx,dy)+(bw(m)>BIG?K.rw:.35));if(m.t.ranged)return g;const b=a+Math.sign(e)*K.det,x=P.x+Math.cos(b)*r,y=P.y+Math.sin(b)*r;return G.free(x,y,.3,true)?[x,y]:g}
 /* set down on top of another (after a leap, a rush or a gale): the later one looks for a place of its own */
 function squashed(m){for(const o of ALL)if(o!==m&&o._ho===1&&o._ht<=m._ht&&gap(m.x,m.y,o.x,o.y)<want(m,o)*.45)return true;return false}
 C.begin=function(mobs,dt){now+=dt;ALL.length=0;const P=G.P;TG0=G.target();let S=0;
@@ -103,7 +105,7 @@ C.begin=function(mobs,dt){now+=dt;ALL.length=0;const P=G.P;TG0=G.target();let S=
     if(Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<8&&!m.t.ranged){const w=Math.min(bw(m),BIG);S+=w*w}
     if(m._cw&&(m.act||m.x!==m._rx||m.y!==m._ry)){/* a skill or a gale takes it elsewhere: there it looks round anew */if(m.x!==m._rx||m.y!==m._ry)leave(m)}}
   const k=Math.max(K.kmin,Math.min(1,Math.sqrt(K.fit/(S/576||1))));KK+=(k-KK)*Math.min(1,dt*2)};
-K.fit=9;K.kmin=.5;
+K.fit=9;K.kmin=.62;
 C.end=function(dt){const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=Math.hypot(vx,vy);HV[0]=P.x;HV[1]=P.y;if(v>1e-4&&v<1){HV[3]=vx/v;HV[4]=vy/v}HV[2]=v/dt>.8&&v<1&&!P.pend/* not when stepping up to its target */?HV[2]+dt:0;
   if(HV[2]>.2)for(const m of ALL)if(m._cw&&!m.act&&!(m.ak>.62)&&m!==TG0)yield_(m,vx/v,vy/v,dt);
   for(const m of ALL)if(m._cw){if(m._mvd){const e=Math.cos(m._hd)-Math.sin(m._hd);if(Math.abs(e)>.1)m.face=e>=0?1:-1}m._rx=m.x;m._ry=m.y}};
@@ -124,7 +126,7 @@ C.rim=function(ctx,A,dx,dy,dw,dh){if(!RC)RC=document.createElement('canvas');con
 /* a finger lands a few px off, and people aim at the part of a monster they can see, mostly at its middle. So each monster is asked:
    had it been the one aimed at, how likely is a finger exactly here? Its visible part (owned pixels, feet included) is what counts, never the hidden
    part, and a small visible part counts as much as a large one. A slim one between two big bodies or behind a big one stays choosable this way */
-const TG=64,TP=1.4,PK={m:.45,cur:1.15,s:5,own:1.5,c:3.5,r:14},PM={m:.45,cur:1.15,s:2.5,own:12,c:12,r:2.5};let TK=null,TX=null;C.PK=PK;C.PM=PM;
+const TG=64,TP=1.4,PK={m:.45,cur:1.15,s:5,own:2,c:3.5,r:14},PM={m:.45,cur:1.15,s:2.5,own:12,c:12,r:2.5};let TK=null,TX=null;C.PK=PK;C.PM=PM;
 function pickT(A,sx,sy,z,cur,PK){if(!TK){TK=document.createElement('canvas');TK.width=TK.height=TG;TX=TK.getContext('2d',{willReadFrequently:true})}
   const own=new Uint8Array(TG*TG),k=z/TP;let best=null,bs=0;
   for(const[m,X,Y]of A){const a=m._art;if(!a)continue;TX.setTransform(1,0,0,1,0,0);TX.clearRect(0,0,TG,TG);TX.setTransform(k,0,0,k,(X-sx)*k+TG/2+.5,(Y-(m.jz||0)-sy)*k+TG/2+.5);if(a.flip)TX.scale(-1,1);

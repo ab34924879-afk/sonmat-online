@@ -11,6 +11,9 @@ def rep(a, b):
     assert snd.count(a) == 1, (snd.count(a), a); snd = snd.replace(a, b)
 rep('window.SND2||{}', 'SND2'); rep("'ashen-frontier-sound'", "'snd-compare-'+tag"); rep('let pref={bgm:true,', 'let pref={bgm:false,')
 rep('return{init,play,', 'return{SB,init,play,'); rep('  preTitle();\n', ''); rep('setTimeout(sfxLoad,2500)', 'sfxLoad()')
+# 화면이 격리된 틀 안에서 열려도 음악이 소리 장치를 지나도록 미리 받아 둔 주소(blob)를 씁니다
+assert snd.count("AUD+'bgm/'+t+'.mp3'") == 2; snd = snd.replace("AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'')", "window.BGMURL[t]")
+assert 'window.BGMURL[t]' in snd and "'bgm/'+t" not in snd
 a = s.index('const ABYSS='); ab = s[a:s.index(']];', a)+3]
 ice = re.findall(r"^\s*(?:const ICEM=\[)?\['(\w+)','(\w+)',\{name:", s, re.M)
 assert len(ice) == 13, len(ice)

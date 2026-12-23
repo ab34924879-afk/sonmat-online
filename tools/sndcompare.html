@@ -19,7 +19,7 @@ textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid v
 </style></head><body>
 <header><div><h1>손맛 소리 비교</h1><p>지금 게임의 소리와 시안을 같은 소리 장치로 번갈아 들어요. 게임에는 아직 넣지 않았어요. 폰 볼륨은 한 번 정한 뒤 바꾸지 말고 들어 주세요.</p></div></header>
 <main>
-<div id="say" role="status">소리 파일은 첫 단추를 누를 때 불러와요.</div>
+<div id="say" role="status">음악 불러오는 중</div>
 <h2>새 성취음 7개</h2><p id="ach0"></p>
 <div class="row"><label class="file" id="pickL">ZIP 또는 WAV 불러오기<input type="file" id="pick" multiple accept=".zip,.wav,audio/wav,application/zip"></label><button id="match" aria-pressed="false">크기 맞춰 듣기</button></div>
 <p class="dim">불러온 파일은 이 화면에서만 들리고 어디로도 보내지 않아요. '크기 맞춰 듣기'는 음량 차이를 없애고 음색만 비교할 때 켜요.</p>
@@ -41,6 +41,8 @@ const A=[['enhOk','enh_ok','강화 성공','지금은 장비 줍기와 같은 �
 const P={x:0,y:0},cfg=on=>{const s=mkSND2();s.set(on?'1':'0');return s},S=[mkSND('now',cfg(0),P),mkSND('draft',cfg(1),P)];
 const raw={},K='snd-compare-votes';let match=false,T=[],V={};try{V=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}res()};
+/* music is fetched whole into blob: addresses, so it can pass through the sound engine wherever the page is framed */
+window.BGMURL={};let tp=null;const tunes=()=>{say('음악 불러오는 중');return tp=tp||Promise.all(['town','plains'].map(async n=>{const r=await fetch('audio/bgm/'+n+'.mp3');if(!r.ok)throw 0;BGMURL[n]=URL.createObjectURL(await r.blob())})).then(()=>true).catch(()=>{tp=null;say('음악을 못 불러왔어요. 다시 눌러 주세요.');return false})};/* the engines read these addresses when they start, so nothing can be pressed before */document.querySelector('main').inert=true;tunes().then(ok=>{document.querySelector('main').inert=false;if(ok)say('준비됐어요. 아무 소리나 눌러 보세요.')});
 /* wake one engine, silence the other; resolves when its files are in */
 let cur=-1;async function use(k){S[k].init();S[k].wake();S[1-k].pause();cur=k;const n=()=>Object.keys(S[k].SB).filter(x=>!A.some(a=>a[1]==x)).length;for(let i=0;i<200&&n()<61;i++){say(`소리 불러오는 중 ${n()} / 61`);await new Promise(r=>setTimeout(r,60))}if(S[k].ctx&&S[k].ctx.state!='running')await S[k].ctx.resume();say(n()<61?'일부 소리를 못 불러왔어요. 새로 고침해 주세요.':'');put()}
 const loud=b=>{const d=b.getChannelData(0),w=Math.round(b.sampleRate*.05);let s=0,m=0;for(let i=0;i<d.length;i++){s+=d[i]*d[i];if(i>=w)s-=d[i-w]*d[i-w];if(s>m)m=s}return 10*Math.log10(m/w+1e-12)};
@@ -64,7 +66,7 @@ async function fight(k){stop();await use(k);const s=S[k],w=['','','dagger','two'
   for(let i=0;i<13;i++){const d=[3,11,6,12,9][i%5];at(1700+i*760,i%2?'zap':'bow',{mob:{x:d,y:0}});at(1720+i*760,i%2?'bow':'zap',{mob:{x:0,y:d+1}})}for(let i=0;i<5;i++)at(2600+i*1900,'hurt',{fem:false,heavy:i==3});at(10900,'pick');later(()=>say(''),12000);say(k?'시안 재생 중':'지금 소리 재생 중')}
 $('f0').onclick=()=>fight(0);$('f1').onclick=()=>fight(1);$('stop').onclick=()=>{stop();say('')};
 let mk=1,zone='',ti=0;const feed=()=>{if(zone)S[mk].setZone(zone)};setInterval(feed,100);
-async function go(z){await use(mk);S[mk].setBgm(true);zone=z?'field':'village';say((mk?'시안 방식':'지금 방식')+' · '+(z?'이끼 들판':'솔빛 마을'));$('z0').setAttribute('aria-pressed',!z);$('z1').setAttribute('aria-pressed',!!z)}
+async function go(z){await use(mk);if(!await tunes())return;S[mk].setBgm(true);zone=z?'field':'village';say((mk?'시안 방식':'지금 방식')+' · '+(z?'이끼 들판':'솔빛 마을'));$('z0').setAttribute('aria-pressed',!z);$('z1').setAttribute('aria-pressed',!!z)}
 const off=()=>{clearInterval(ti);for(const s of S)if(s.ctx)s.setBgm(false);zone='';$('z0').setAttribute('aria-pressed',false);$('z1').setAttribute('aria-pressed',false)};
 for(const k of[0,1]){$('m'+k).onclick=()=>{off();mk=k;$('m0').setAttribute('aria-pressed',!k);$('m1').setAttribute('aria-pressed',!!k);go(0)};$('z'+k).onclick=()=>{clearInterval(ti);go(k)}}
 $('edge').onclick=async()=>{clearInterval(ti);await go(0);let n=0;ti=setInterval(()=>{n++;zone=n%2&&n<10?'field':'village';say(`경계 오가는 중 ${n} / 10`);if(n>=10){clearInterval(ti);say('')}},1000)};$('mstop').onclick=()=>{off();say('')};

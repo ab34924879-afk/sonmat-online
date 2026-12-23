@@ -911,7 +911,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=504"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=561"></script><script src="world/newtown.js?v=4"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=573"></script><script src="world/newtown.js?v=4"></script><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=2"><\/script><script src="world/map2.js?v=577"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
@@ -1151,10 +1151,11 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script><script src="fieldfx/hitfeel.js?v=579"></script><script src="fieldfx/feel2.js?v=566"></script>
+<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/hitfeel.js?v=582"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
-<script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/hero-sprites.js?v=568"></script>
+<script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/hero-sprites.js?v=579"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
 <script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script>
 <script>
@@ -9193,7 +9194,7 @@ function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+15
   const d=(Math.round(Math.atan2(r.fy??1,r.fx??0)/(Math.PI/4))+8)%8;
   if(heroOn&&window.KSPR&&KSPR.wait(look))return;/* b449: drawn set still loading, show nothing rather than the old look */
   if(H3&&!H3.broken&&heroOn){let an='idle',k=Math.floor(time*4);
-    if(r.act&&r.actT>0&&H3.ANIMS[r.act]){const D=NET.ACTD[r.act];an=r.act;k=/^s[ABC]$/.test(an)&&H3.mk?H3.mk(1-r.actT/D):Math.min(H3.ANIMS[an]-1,Math.floor((1-r.actT/D)*H3.ANIMS[an]))}
+    if(r.act&&r.actT>0&&H3.ANIMS[r.act]){const D=NET.ACTD[r.act];an=r.act;k=/^s[ABCE]$/.test(an)&&H3.mk?H3.mk(1-r.actT/D):Math.min(H3.ANIMS[an]-1,Math.floor((1-r.actT/D)*H3.ANIMS[an]))}
     else if(r.mv>.05){an='walk';k=Math.floor(((r.walk*9/(2*Math.PI))%1+1)%1*H3.ANIMS.walk)}
     /* b279: another player's look is baked ahead (idle and walk, all directions) as soon as they appear, and the strip they need right now
        jumps the queue, so they show in their own gear and walk smoothly instead of waiting behind monster bakes */
@@ -9321,6 +9322,8 @@ function pickSk(rg){const t=target&&!target.dead?target:null;if(t&&dist(P,t)<=rg
 var CURSK=null;function skQueue(m,rg){if(!CURSK||!m||m.dead||dist(P,m)>14)return false;P.skQ={v:CURSK,m,t:4,rg};P.mv={x:m.x,y:m.y};P.pend=null;return true}
 function skQTick(dt){const q=P.skQ;if(!q)return;q.t-=dt;if(q.t<=0||q.m.dead||target!==q.m||P.dead){P.skQ=null;return}if(dist(P,q.m)<=Math.max(rangeP(q.m),(q.rg||0)-.1)&&los(P.x,P.y,q.m.x,q.m.y)){P.skQ=null;P.mv=null;CURSK=q.v;try{SKL[q.v]&&SKL[q.v]().use()}finally{CURSK=null}if(P.cls!='mage')keepAtk()}else P.mv={x:q.m.x,y:q.m.y}}
 function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los(P.x,P.y,target.x,target.y))return target;blockedMsg();return false}if(strict&&skQueue(target))return false;float(P.x,P.y,'사거리 밖','#ddd');return false}return null}
+/* B-113: ten blows at a time, 3 cuts, 3 backhands, 2 overheads, 2 thrusts, shuffled until no blow follows itself */
+let MIXB=[],MIXL=-1;function mixNext(){if(!MIXB.length){const b=[0,0,0,1,1,1,2,2,3,3];for(let t=0;t<400;t++){for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[9]!==MIXL&&b.every((v,i)=>!i||v!==b[i-1]))break}MIXB=b}return MIXL=MIXB.pop()}
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
   if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
@@ -9328,7 +9331,7 @@ function doAttack(){
   const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
-  if(kind!='bow'){P.swingT=swDur();/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;SND.play('swing',{c:P.cs,w:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */const lag=Math.round(P.swingT*impU(P.cs)*1000);setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1)},lag)}return}
+  if(kind!='bow'){P.swingT=swDur();/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=mixNext()}SND.play('swing',{c:P.cs,w:P.mix?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */const lag=Math.round(P.swingT*impU(P.cs)*1000);setTimeout(()=>{if(P.dead||m.dead)return;hit(m,1)},lag)}return}
   P.shotT=.32;P.cv='';if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
@@ -9369,7 +9372,7 @@ function doSpin(free){
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);P.chopT=.46;SND.play('spin');
-  setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
+  setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})},180);
 }
@@ -9404,7 +9407,7 @@ function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DU
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
   /* b446 타격감: the struck side gets a short cut, flare and sparks shaped by the weapon or spell, and the body is pushed back a few pixels (fieldfx/hitfeel.js; drawing only) */
-  if(window.HITFEEL){const hk=sp?sp.hk||(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,lq:LQ,iso,wp:hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):''});if(sh)shake=Math.max(shake||0,sh)}
+  if(window.HITFEEL){const hk=sp?sp.hk||(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,mv:hk=='slash'&&P.mix&&window.KSPR&&KSPR.mixBlow?KSPR.mixBlow({g:P.gender,cls:P.cls,eq:INV.eq},['sA','sB','sC','sE'][P.cs],(((P.hd??0)%8)+14)%8):null,ln:P.mix?heroLunge(.42):null,at:P.mix?heroBlade(atkSeq):null,lq:LQ,iso,wp:hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):''});if(sh)shake=Math.max(shake||0,sh)}
   else{for(let i=0;i<(crit?9:5);i++){const a=R()*6.283,v=2+R()*3;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:18+R()*12,vz:40+R()*40,t:0,life:.25,ln:true,col:crit?'#ffe27a':'#fff6e0'})}hitFx.push({x:m.x,y:m.y,t:0,crit})}
   for(let i=0;i<(window.HITFEEL?3:5);i++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:16+R()*10,t:0,life:.35,col:({slime:'#9fe06a',bslime:'#ff9ad0',ashk:'#c8c4bc',ashm:'#b8a8ff',boar:'#d9a066',goblin:'#8ab84a',miner:'#e0b070',orc:'#a0c060',orcw:'#a0c060',lizard:'#b0c060',scorp:'#e06040',kscorp:'#ffd040',mummy:'#e8dcb0',bandit:'#d8b080',orca:'#a0c060',orcl:'#c8e070',dwarf:'#e0a070',zombie:'#8aa070',skull:'#90ffb0',skel:'#f0e8d0',wraith:'#b0c8ff',dknight:'#c090ff',gskel:'#e8dcb8',gsham:'#80f0d0',ggrd:'#a8b0a0',gwraith:'#a8e8ff',gking:'#ffd870',sgolem:'#b0aca0',rgolem:'#80d8ff',cgolem:'#c8a0ff',mgolem:'#ff8040',tgolem:'#ffd080',lslime:'#ff7030',salam:'#ff9040',fspirit:'#ffc060',ogolem:'#8a60b0',flord:'#ff5020'})[m.type]||'#c6f6ff'});
   weaponProc(m,dmg);
@@ -9932,6 +9935,10 @@ const SND=(()=>{
        sweep that peaks just before the blade lands (.19 s in); one-hand swords, staves and the gale keep the plain whoosh */
     swing:(o=0)=>{const{c=0,w=''}=typeof o=='object'?o:{c:o},p=[1,1.12,.9,1.05][c]||1,t=now();
       if(w=='dagger'){noise(.075,{f:4800*p,to:2300*p,q:1.6,v:.22,a:.01,t});return}
+      /* B-113 the drawn one-hand blows: a backhand rises a little, an overhead is lower and swells into the blow, a thrust is short and thin. One sound each, about as loud as the plain whoosh */
+      if(w=='back'){noise(.16,{f:1500,to:2500,q:1.5,v:.25,a:.03,t});return}
+      if(w=='over'){noise(.21,{f:1500,to:330,q:1.2,v:.31,a:.07,t});return}
+      if(w=='thrust'){noise(.1,{f:3600,to:1900,q:2.4,v:.27,a:.035,t:t+.04});return}
       if(w=='two'){noise(.42,{f:1100*p,to:240*p,q:1.2,v:.26,a:.12,t});noise(.44,{ft:'lowpass',f:520*p,to:150*p,q:.8,v:.18,a:.12,t});return}
       noise(.16,{f:2200*p,to:500*p,q:1.4,v:.28,a:.02,t})},
     hit:(o={})=>{impact(o);const vo=VO[o.type];if(vo){hitBy(vo[0],{p:vo[1],fire:vo[2],big:o.big});if(o.crit){tone(1320,.18,{type:'triangle',v:.18,wet:.4});noise(.05,{ft:'highpass',f:4000,v:.2})}return}tone(150,.12,{to:55,v:.55});noise(.07,{ft:'lowpass',f:1800,v:.35});if(o.slime)tone(320,.14,{to:110,v:.22,type:'triangle'});if(o.crit){tone(1320,.18,{type:'triangle',v:.18,wet:.4});noise(.05,{ft:'highpass',f:4000,v:.2})}},
@@ -11627,7 +11634,7 @@ const DASH=(()=>{
       if(D.go>=D.len-1e-3){D.end=true;D.endT=D.t;kick(P.x,P.y,-D.ux*.3,-D.uy*.3,.7);FX.push({k:'w',x:P.x,y:P.y,ux:D.ux,uy:D.uy,len:Math.max(.6,D.go),t:0,life:.32})}}
     else P.lean=D.lean*.16*Math.max(0,1-(D.t-D.endT)/.12);
     /* the overhead strike lands once the run is over and the swing has wound up */
-    if(D.end&&!D.struck&&D.t>=Math.max(D.endT,.17)){D.struck=true;P.swingT=.12;P.cs=2;const m=D.m;
+    if(D.end&&!D.struck&&D.t>=Math.max(D.endT,.17)){D.struck=true;P.swingT=.12;P.cs=2,P.mix=0;const m=D.m;
       if(m&&!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<1.6){faceTo(m);hit(m,1.6);SND.play('boom');shake=Math.max(shake||0,.09);FX.push({k:'s',x:m.x,y:m.y,t:0,life:.34,a:Math.atan2((D.ux+D.uy)*HH,(D.ux-D.uy)*HW)});
         if(LQ<2)for(let k=0;k<(MOBILE?4:7);k++)parts.push({x:m.x+(Math.random()-.5)*.2,y:m.y+(Math.random()-.5)*.2,vx:(Math.random()-.5)*2.4,vy:(Math.random()-.5)*2.4,z:6,vz:40+Math.random()*40,t:0,life:.35,col:k%2?'#ffe6a8':'#fffaf0'})}
       else SND.play('swing',{w:swingW()})}
@@ -11703,7 +11710,7 @@ const KN=(()=>{
   function whirl(free){if(!started||P.dead||P.voy||P.raft||W)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}if(!knows('sk:whirl')){toast('스킬 상인에게서 배워야 해요');return}
     if(typeof DASH!='undefined'&&DASH.busy())return;if(!free&&P.cds['sk:whirl']>0)return;if(P.mp<WMP){return}
     P.mp-=WMP;if(!free)P.cds['sk:whirl']=WCD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.6);
-    const a0=Math.atan2(P.fy,P.fx);W={t:0,a0,fx:P.fx,fy:P.fy,dir:Math.cos(a0)>=0?-1:1,cut:0};P.swingT=.28;P.cs=1;SND.play('spin')}
+    const a0=Math.atan2(P.fy,P.fx);W={t:0,a0,fx:P.fx,fy:P.fy,dir:Math.cos(a0)>=0?-1:1,cut:0};P.swingT=.28;P.cs=1,P.mix=0;SND.play('spin')}
   const spinA=t=>{const u=Math.min(1,t/.52);return W.a0+W.dir*3*Math.PI*(1-Math.pow(1-u,2.2))};
   function cut(){const R=wr(),mult=W.cut?.7:.9;let n=0;
     for(const q of FOES()){if(q.dead||calm(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)<R){hit(q,mult);n++;FX.push({k:'c',x:q.x,y:q.y,t:0,life:.26,a:Math.atan2(q.y-P.y+q.x-P.x,q.x-P.x-(q.y-P.y))+1.4+rnd(-.3,.3)})}}
@@ -11713,8 +11720,8 @@ const KN=(()=>{
   function step(dt){if(window.J2)J2.step(dt);
     if(DC){DC.t+=dt;if(DC.t>1.1)DC=null}if(SC){SC.t+=dt;if(SC.t>1.3)SC=null}
     if(!W)return;W.t+=dt;const a=spinA(W.t);P.fx=Math.cos(a);P.fy=Math.sin(a);
-    if(W.cut==0&&W.t>=.14)cut();if(W.cut==1&&W.t>=.34){cut();P.swingT=.28;P.cs=2}
-    if(W.t>=.26&&W.t-dt<.26){P.swingT=.28;P.cs=2}
+    if(W.cut==0&&W.t>=.14)cut();if(W.cut==1&&W.t>=.34){cut();P.swingT=.28;P.cs=2,P.mix=0}
+    if(W.t>=.26&&W.t-dt<.26){P.swingT=.28;P.cs=2,P.mix=0}
     if(W.t>.6){P.fx=W.fx;P.fy=W.fy;W=null}}
   /* the blade ribbon around the body, in hero-local space; side -1 = far half (behind the knight), 1 = near half */
   function ribbon(side){if(!W)return;const t=W.t;if(t>.6)return;const head=spinA(t),fade=t<.05?t/.05:t>.48?Math.max(0,1-(t-.48)/.12):1,L=1.9,n=lite()?10:16,rx=50,ry=19,yc=-24,tl=.35;
@@ -12377,11 +12384,11 @@ function face(){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy
 /* 새벽수호자 */
 function kl1(){buff('sk:kl1','j2wall',18,'해무리 방벽','#ffe2a0','255,214,130')}
 function kl2(free){if(!need('sk:kl2'))return;if(!free&&P.cds['sk:kl2']>0)return;if(P.mp<12)return;P.mp-=12;if(!free)P.cds['sk:kl2']=7;P.chopT=.46;SND.play('spin');
-  setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2;SND.play('boom');shake=Math.max(shake||0,.14);const Rr=1.9;for(const q of mobsIn(P.x,P.y,Rr)){hit(q,1,null,'kl2');if(!q.dead)stun(q,1.6)}
+  setTimeout(()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;SND.play('boom');shake=Math.max(shake||0,.14);const Rr=1.9;for(const q of mobsIn(P.x,P.y,Rr)){hit(q,1,null,'kl2');if(!q.dead)stun(q,1.6)}
     FX.push({k:'sun',x:P.x,y:P.y,t:0,life:.6,R:Rr})},200)}
 /* 칠흑기사 */
 function kd1(free){if(!need('sk:kd1'))return;if(!free&&P.cds['sk:kd1']>0)return;if(P.mp<14)return;
-  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<3?target:null;if(m)faceTo(m);P.mp-=14;if(!free)P.cds['sk:kd1']=5;P.swingT=.28;P.cs=1;SND.play('spin');
+  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<3?target:null;if(m)faceTo(m);P.mp-=14;if(!free)P.cds['sk:kd1']=5;P.swingT=.28;P.cs=1,P.mix=0;SND.play('spin');
   const[fx,fy]=face(),Rr=2.6;setTimeout(()=>{if(P.dead)return;let got=0;for(const q of mobsIn(P.x,P.y,Rr)){const dx=q.x-P.x,dy=q.y-P.y,d=Math.hypot(dx,dy)||1;if((dx*fx+dy*fy)/d<.5&&d>.6)continue;const h0=q.hp;hit(q,1.4);got+=Math.max(0,h0-Math.max(0,q.hp))}
     if(got>0){const v=Math.max(1,Math.round(got*.2)),b=P.hp;P.hp=Math.min(maxHp(),P.hp+v);if(P.hp>b)float(P.x,P.y,'+'+Math.round(P.hp-b),'#ff9aa8')}
     SND.play('boom');shake=Math.max(shake||0,.08);FX.push({k:'cres',x:P.x,y:P.y,fx,fy,t:0,life:.42,R:Rr})},140)}
@@ -15567,7 +15574,7 @@ function drawPlayer(px,py,o){
     /* b408: the facing row changes only once the heading is 8 degrees past the middle line between two rows, so a wavering stick or a path along a diagonal doesn't flip the figure back and forth */
     const fa=Math.atan2(P.fy,P.fx)/(Math.PI/4);let d=(Math.round(fa)+8)%8;if(window.KSPR&&KSPR.calm&&P.hd!=null&&d!==P.hd){let df=fa-P.hd;df=((df%8)+12)%8-4;if(Math.abs(df)<.5+8/45)d=P.hd}P.hd=d;
     if(P.chopT>0){an='sD';k=Math.min(7,Math.floor((1-P.chopT/.46)*8))}
-    else if(P.swingT>0){an=['sA','sB','sC','sE'][P.cs||0];k=H3.mk(actU('sw',P.swingT))}
+    else if(P.swingT>0){an=['sA','sB','sC','sE'][P.cs||0];k=swF(H3.mk(actU('sw',P.swingT)))}
     else if(P.shotT>0){an=P.cv&&wKind()=='staff'?P.cv:'shot';k=Math.min(7,Math.floor(actU('sh',P.shotT)*8))}
     else if(P.last<.26&&P.hp>0){an='hit';k=P.last<.14?0:1}
     else if(mk>.02){an='walk';k=Math.floor(((P.walk*9/(2*Math.PI))%1+1)%1*HERO3D.ANIMS.walk)}
@@ -16130,13 +16137,18 @@ function graded(X,Y,w,h,ox,oy,fn,ol){if((LQ>=1||MOBILE)&&!ol){ctx.save();ctx.tra
 /* sword trail: a bright crescent that follows the swing; bow string flash */
 let heroOn=true,HDIR=0,heroPW=39;
 /* b341 lunge: the hero's sprite eases back a hair in the wind-up, drives forward along the facing as the blade comes through, holds at the impact and slides back to place */
-function heroLunge(){if(P.chopT>0||!(P.swingT>0||P.shotT>0))return[0,0];const sm=x=>x*x*(3-2*x),wi=IT(INV.eq.w),wk=wKind();let l,A;
-  if(P.swingT>0){const a=actU('sw',P.swingT);l=a<.28?-.3*sm(a/.28):a<.415?-.3+1.3*sm((a-.28)/.135):a<.56?1:1-sm((a-.56)/.44);A=wk=='staff'?4:wi&&wi.dagger?6:wi&&wi.hands==2?7.5:5.5}
+function heroLunge(at){if(P.chopT>0||!(P.swingT>0||P.shotT>0))return[0,0];const sm=x=>x*x*(3-2*x),wi=IT(INV.eq.w),wk=wKind();let l,A;
+  if(P.swingT>0){const a=at||actU('sw',P.swingT);l=a<.28?-.3*sm(a/.28):a<.415?-.3+1.3*sm((a-.28)/.135):a<.56?1:1-sm((a-.56)/.44);A=wk=='staff'?4:wi&&wi.dagger?6:wi&&wi.hands==2?7.5:5.5}
   /* shots: the bow kicks the archer back a hair as the string snaps, a spell pushes the caster forward into it */
   else{const a=actU('shl',P.shotT);if(wk=='bow'){l=a<.12?0:a<.2?-sm((a-.12)/.08):-(1-sm((a-.2)/.5));if(a>.7)l=0;A=2.5}else{l=a<.1?sm(a/.1):a<.4?1:1-sm((a-.4)/.5);if(a>.9)l=0;A=3.5}}
   const
     d8=Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))*(Math.PI/4),fx=Math.cos(d8),fy=Math.sin(d8)*.5,fl=Math.hypot(fx,fy);return[fx/fl*l*A,fy/fl*l*A]}
 let TRAILAT=null;
+/* B-113: where the blade of blow n is drawn on the screen right now (null once it is over), so the hit effect can step round it */
+function heroBlade(n){return()=>{if(atkSeq!==n||!P.mix||!(P.swingT>0)||!window.KSPR||!KSPR.blade)return null;const b=KSPR.blade({g:P.gender,cls:P.cls,eq:INV.eq},['sA','sB','sC','sE'][P.cs],(((P.hd??0)%8)+14)%8,swF(HERO3D.mk(actU('sw',P.swingT))));if(!b)return null;const[X,Y]=isoP(),[lx,ly]=heroLunge();b.x+=X+lx;b.y+=Y+ly;b.k=SWF.k;return b}}
+/* B-113: at 30 frames a second the contact picture (frame 4, on screen for 25 ms) could fall between two screens, so the blow landed on the follow-through.
+   For the drawn one-hand blows it is always shown once, on the screen where the damage lands */
+let SWF={q:-1,k:0,t:-1};function swF(k){if(!P.mix)return k;const n=atkSeq;if(SWF.q!==n)SWF={q:n,k:0,t:-1};else if(SWF.t===time)return SWF.k;if(k>4&&SWF.k<4)k=4;SWF.k=k;SWF.t=time;return k}
 function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const a0=actU('sw',P.swingT),[lx,ly]=heroLunge();px+=lx;py+=ly;
     /* b341: the crescent races out while the blade crosses (.27 to the impact at .415), then lingers through the follow-through */
     const u=Math.min(1,Math.max(0,a0<.415?.78*(a0-.27)/.145:.78+.22*(a0-.415)/.3)),cs=P.cs||0;if(u<=.02)return;
@@ -16147,8 +16159,8 @@ function drawTrail(px,py){if(P.swingT>0&&!(P.chopT>0)){const a0=actU('sw',P.swin
     const wi=IT(INV.eq.w),cut=(wKind()=='staff'?['vert','level','thrust','rise']:wi&&wi.dagger?['thrust','level','rise','vert']:wi&&wi.hands==2?['vert','diag','level','rise']:['diag','level','vert','thrust'])[cs],
       tilt={level:0,diag:.6,vert:-.95,rise:-.95,thrust:1.45}[cut],nx0=-uy,ny0=ux,nx=nx0*Math.cos(tilt)-ny0*Math.sin(tilt),ny=nx0*Math.sin(tilt)+ny0*Math.cos(tilt),sp=cut=='rise'||cut=='level'&&wi&&wi.dagger?-1:1;
     /* b450: a sheet whose blade tips were checked frame by frame (sprite/bladetip.js) draws the trail through the drawn tips */
-    if(window.HITFEEL&&window.BLADETIP&&window.KSPR&&window.HERO3D&&P.hd!=null&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})){const lk={g:P.gender,cls:P.cls,eq:INV.eq},v=KSPR.wvar(lk),src=v?`${P.cls}_${P.gender=='f'?'f':'m'}_${v}_attack8.webp`:`${P.cls}_${P.gender=='f'?'f':'m'}_attack8_claude.webp`,TB=BLADETIP[src];
-      if(TB){const row=((P.hd%8)+8+6)%8,k=HERO3D.mk(a0),Hh=KSPR.H,tips=[1,2,3,4].map(f=>TB[row][f]?[px+TB[row][f][0]*Hh,py+TB[row][f][1]*Hh]:null);HITFEEL.trailTips(ctx,tips,[px,py-Hh*.72],k,a0,!!(wi&&wi.hands==2),cs,!!(wi&&wi.dagger));return}}
+    if(window.HITFEEL&&window.BLADETIP&&window.KSPR&&window.HERO3D&&P.hd!=null&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})){const lk={g:P.gender,cls:P.cls,eq:INV.eq},v=KSPR.wvar(lk),mxs=P.mix&&KSPR.mixSrc?KSPR.mixSrc(lk,['sA','sB','sC','sE'][cs]):'',src=mxs?mxs:v?`${P.cls}_${P.gender=='f'?'f':'m'}_${v}_attack8.webp`:`${P.cls}_${P.gender=='f'?'f':'m'}_attack8_claude.webp`,TB=BLADETIP[src];
+      if(TB){const row=((P.hd%8)+8+6)%8,k=swF(HERO3D.mk(a0)),Hh=KSPR.H,tips=[1,2,3,4].map(f=>TB[row][f]?[px+TB[row][f][0]*Hh,py+TB[row][f][1]*Hh]:null);if(mxs)tips[0]=null;/* B-113: the trail starts at the top of the wind-up, so raising the blade leaves no hook */if(P.mix&&HITFEEL.bare){const b=heroBlade(atkSeq)();if(b){ctx.save();HITFEEL.bare(ctx,b,cs);const q=TB[row][Math.min(4,k)];if(mxs&&cs==3){if(q&&q.length>3)HITFEEL.trailStab(ctx,[px+q[0]*Hh,py+q[1]*Hh],[q[2],q[3]],k,a0)}else HITFEEL.trailTips(ctx,tips,[px,py-Hh*.72],k,a0,!!(wi&&wi.hands==2),cs,!!(wi&&wi.dagger),P.mix);ctx.restore();return}}if(mxs&&cs==3){const q=TB[row][Math.min(4,k)];if(q&&q.length>3)HITFEEL.trailStab(ctx,[px+q[0]*Hh,py+q[1]*Hh],[q[2],q[3]],k,a0);return}HITFEEL.trailTips(ctx,tips,[px,py-Hh*.72],k,a0,!!(wi&&wi.hands==2),cs,!!(wi&&wi.dagger),P.mix);return}}
     if(window.HITFEEL){const tg=target&&!target.dead&&dist(P,target)<2.5?iso(target.x,target.y):null;HITFEEL.trail(ctx,px,py,ux,uy,u,cut,!!(wi&&wi.hands==2),!!(wi&&wi.dagger),cs,tg?Math.hypot(tg[0]-px+lx,tg[1]-py+ly):0);return}
     const cx=px+ux*(cut=='thrust'?26:21),cyy=py-(cut=='vert'?28:22)+uy*14,L=cut=='thrust'?20:cut=='vert'?30:wi&&wi.hands==2?32:27,bul=cut=='thrust'?2:cut=='vert'?9:12,fade=1-Math.max(0,(u-.84)/.16);
     const pt=t=>{const s2=(t*2-1)*sp,b=(1-s2*s2)*bul;return[cx+nx*L*s2+ux*b,cyy+ny*L*s2+uy*b*.8]};

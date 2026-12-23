@@ -50,6 +50,11 @@ const pathOf=P=>{const p=new Path2D();for(const o of P){const n=o.length,a=o[n-1
 let RB=null;/* 거친 땅: the same stones 6.5% brighter */
 const rockB=()=>{if(!RB){const a=IM.wrock,g=(RB=mk(a.width,a.height)).getContext('2d');g.drawImage(a,0,0);g.globalCompositeOperation='color-dodge';g.fillStyle='rgb(16,16,16)';g.fillRect(0,0,a.width,a.height);g.globalCompositeOperation='destination-in';g.drawImage(a,0,0)}return RB};
 const stone=(g,k,x,y,s,fl,br)=>{const b=M.rock[k],w=b[2]*s,h=b[3]*s;g.save();g.translate(x,y);if(fl)g.scale(-1,1);g.drawImage(br?rockB():IM.wrock,b[0],b[1],b[2],b[3],-w/2,-h*.8,w,h);g.restore()};
+/* the pale lip of a waterline. Strength and width follow a noise along the line; both are rounded to small steps so the whole line goes down in a few dozen
+   strokes. One stroke per piece of line was over 500 of them for a chunk with a river, and phones paid for each */
+function lip(g,E,edge,rgb,nx,ny,v0,a0,ak,am,wk){const B=new Map();for(const o of edge)for(let k=0,last=-1;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length],v=E.noise(p[0]/nx,p[1]/ny,71);if(v<v0||Math.hypot(q[0]-p[0],q[1]-p[1])>40){last=-1;continue}
+    const a=Math.max(1,Math.round(Math.min(am,(v-a0)*ak)*25)),w=Math.round((.7+(v-v0)*wk)*10),key=a*100+w;let b=B.get(key);if(!b)B.set(key,b=new Path2D());if(key!=last)b.moveTo(p[0],p[1]+.8);b.lineTo(q[0],q[1]+.8);last=key}
+  g.lineCap=g.lineJoin='round';for(const[k,b]of B){g.strokeStyle=`rgba(${rgb},${((k/100|0)/25).toFixed(2)})`;g.lineWidth=k%100/10;g.stroke(b)}}
 /* the water of a chunk is put together piece by piece on a side canvas and cut to the waterline once, at the end. Cutting the chunk itself (a clip) makes the
    browser work that long curved edge out again for every layer and every share, which showed on phones as slower walking along a bank.
    L: tiles with water near them. Pieces cover only their part of the chunk, at most half of it a side. draw(s,b,at): s = the piece, b = a second canvas of its size,
@@ -93,18 +98,17 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
   const iso=c=>{c.transform(HW/D,HH/D,-HW/D,HH/D,...PX(a0-1,b0-1));c.imageSmoothingEnabled=true},bed=g.createPattern(IM.wbed,'repeat'),deep=g.createPattern(IM.wdeep,'repeat');
   /* a sandy bed is paler and warmer: the same pebbles, washed over with the colour of the beach. Over sand the water is also a little clearer and bluer-green; still muted */
   const s1=sandy>.02?lay(tone([168,134,84,0],[168,134,84,104])):null,s2=sandy>.02?lay(tone([58,118,112,0],[58,118,112,52])):null;
-  /* 여명의 들: the river 6-7% brighter. Dodging by an even grey multiplies what is there, so texture and contrast stay */
-  const dg=dawn>.01?lay(tile(q=>{const v=255*.06*DN[q];return[v,v,v,255]})):null;
+  /* 여명의 들: the river 6-7% brighter. The picture is added to itself at that strength (the same result as dodging by an even grey, without a blend that phones are slow at), so texture and contrast stay */
+  const dg=dawn>.01?lay(tile(q=>{const v=.06*DN[q];return[0,0,0,255*v/(1-v)]})):null;
   /* the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
   const sh=[[7,.2],[3.5,.34]].map(([o,a])=>{const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));return[p,tuned?lay(tile(q=>[14,20,14,255*a*ease(q)])):`rgba(14,20,14,${a})`]});
   /* 3 bed, sand, painted surface let through by depth, deep water; 4 region tones and the shade of the bank */
   yield*pieces(g,E,L,wat,function*(s,b,at,A){const all=f=>{s.fillStyle=f;s.fillRect(bx,by,bw+2,bh+2)};all(bed);if(s1)all(s1);
     b.globalCompositeOperation='copy';at(b);b.fillStyle=deep;b.fillRect(bx,by,bw+2,bh+2);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);
     s.setTransform(1,0,0,1,0,0);s.drawImage(b.canvas,0,0);at(s);s.save();iso(s);s.drawImage(d2,0,0);s.restore();yield A;yield 1;
-    if(s2)all(s2);if(dg){s.globalCompositeOperation='color-dodge';all(dg);s.globalCompositeOperation='source-over'}for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
+    if(s2)all(s2);if(dg){b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.drawImage(A,0,0);at(b);b.globalCompositeOperation='destination-in';b.fillStyle=dg;b.fillRect(bx,by,bw+2,bh+2);s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='lighter';s.drawImage(b.canvas,0,0);s.globalCompositeOperation='source-over';at(s)}for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
   /* 5 waterline: a thin pale lip, broken up and uneven, never an outline all the way round */
-  g.lineCap='round';for(const o of edge)for(let k=0;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length],v=E.noise(p[0]/26,p[1]/15,71);if(v<.48)continue;if(Math.hypot(q[0]-p[0],q[1]-p[1])>40)continue;
-    g.strokeStyle=`rgba(178,194,166,${Math.min(.55,(v-.46)*2).toFixed(2)})`;g.lineWidth=.7+(v-.48)*1.6;g.beginPath();g.moveTo(p[0],p[1]+.8);g.lineTo(q[0],q[1]+.8);g.stroke()}
+  lip(g,E,edge,[178,194,166],26,15,.48,.46,2,.55,1.6);yield 1;
   /* 6 stones: on the water side of the line only, so they never look like something to walk round. Seeded by tile, so chunks agree */
   const st=[];for(const[i,j]of L){const h0=H(i,j,5)/(.25+1.5*sst(.38,.72,E.noise(i/4.3,j/4.3,45)));if(K[j*N+i]!=1||h0>.36)continue;const x=i+.25+H(i,j,6)*.5,y=j+.25+H(i,j,7)*.5,f=field(E,x,y);if(f>.47||E.O[j*N+i])continue;const z=depth(E,x,y);if(z>1.5)continue;const[X,Y]=PX(x,y),h1=H(i,j,8);
     const kind=h0<.03&&f<.4?4+(h1*4|0):h0<.12?(h1*4|0):8+(h1*4|0);st.push([Y,X,kind,(kind>7?.36:.2)+H(i,j,9)*(kind>7?.2:.26),h1*7%1<.5,RG[j*N+i]>.5])}
@@ -149,5 +153,5 @@ function flow(c,E){if(!W.ready||!K)return;if(!WV)waves();if(!AN)AN=new Uint8Arra
     c.setTransform(E.S*(ax-ay)*HW*s,E.S*(ax+ay)*HH*s,0,E.S*30*s,E.S*(X+(fx-fy)*HW*t),E.S*(Y+(fx+fy)*HH*t));
     c.globalAlpha=a*(dk?.45:.25+.24*h)*(pd?.6:1);c.drawImage(WV[dk],0,(k-2)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
   c.restore()}
-const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:!/[?&]wnight=0\b/.test(location.search),lift:/[?&]wnight=0\b/.test(location.search)?0:1,field,lib:{mk,H,sst,outline,pathOf,field,depth,stone,pieces},onReady:f=>W.ready?f():cbs.push(f)};
+const W=window.WATERFX={ready:false,init,on,paint,flow,mid,night,keep:!/[?&]wnight=0\b/.test(location.search),lift:/[?&]wnight=0\b/.test(location.search)?0:1,field,lib:{mk,H,sst,outline,pathOf,field,depth,stone,pieces,lip},onReady:f=>W.ready?f():cbs.push(f)};
 })();

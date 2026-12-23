@@ -177,7 +177,7 @@ function base(f,dpr){const g=B.getContext('2d'),W=Math.round(f.w*dpr),H=Math.rou
     /* 지금 지역은 금색, 고른 지역은 흰색 테두리 */
     const ring=(k,c,w)=>{poly(g,k,f);g.lineJoin='round';g.lineWidth=w+3;g.strokeStyle='#120c07b0';g.stroke();g.lineWidth=w;g.strokeStyle=c;g.stroke()};if(pick&&pick!=hk)ring(pick,'#ffffff',2.4);ring(hk,'#ffcf5a',2.8);
     for(const[k,x,y]of[['ship',...rt.s1],['ship',...rt.s2],['ship',...rt.s3],['air',...rt.a]]){const a=X(x,y),b=Y(x,y);if(!tiny)put(a,b,ir*1.7,ir*1.7,true);icon(g,k,a,b,ir*(tiny?.55:.78))}
-    const mp=pos0();put(X(...mp),Y(...mp),ir*2,ir*2,true);
+    put(f.w-28,f.h-68,60,140,true);/* 오른쪽 아래 단추 자리 */const mp=pos0();put(X(...mp),Y(...mp),ir*2,ir*2,true);
     for(const L of[TW,DG])for(const k in L){const o=L[k],a=X(...(L==TW?[o.x,o.y]:[o[1],o[2]])),b=Y(...(L==TW?[o.x,o.y]:[o[1],o[2]]));if(!tiny)put(a,b+fz*.75,fz*1.2,fz*1.2,true)}
     for(const k in R){const a=R[k].at,F=tiny?11.5:fz+(big?5:3);g.font=FONT(F);const n=R[k].n,l=lvT(k),w=Math.max(g.measureText(n).width,tiny?0:70)+(tiny?2:6),h=F*(tiny?1.1:2.35);for(const[dx,dy]of[[0,0],[0,-.6],[0,.6],[0,-1],[0,1],[.4,0],[-.4,0],[.4,.7],[-.4,.7],[.4,-.7],[-.4,-.7],[0,1.5],[0,-1.5]]){let x=X(...a);if(x<-w*.3||x>f.w+w*.3)break;x=Math.max(w/2+3,Math.min(f.w-w/2-3,x+dx*w));const y=Y(...a)+dy*h;if(!put(x,y,w,h))continue;text(g,n,x,tiny?y:y-F*.52,F,k==hk?'#ffdc7a':'#fff8e8');if(!tiny)text(g,l,x,y+F*.62,F*.86,'#ffe2a6');break}}
     /* 마을과 던전: 그림 바로 아래에 작은 아이콘과 이름 */

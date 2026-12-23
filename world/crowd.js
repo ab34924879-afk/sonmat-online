@@ -9,7 +9,7 @@
    (4) 기술(내려찍기, 도약, 독침 등)과 화살은 몸이 있는 실제 자리에서 나간다.
    (5) 선택: 화면에 보이는 부분을 기준으로 누른 곳의 몬스터를 고른다. */
 (function(){'use strict';
-const MODES={b25:{k:1.1,fit:5.1,rb:0,dt:7,bk:2.6,ki:.5,cap:12},body:{k:1.1,fit:5,rb:.65,dt:6,bk:2.2,ki:.86,cap:30}},Q=(location.search.match(/[?&]crowd=(b25|body|1)\b/)||[])[1];
+const MODES={b25:{k:1.1,fit:5.1,rb:0,dt:7,bk:2.6,ki:.5,cap:12},body:{k:1.1,fit:5,few:.8,rb:.65,dt:6,bk:2.2,ki:.86,cap:30}},Q=(location.search.match(/[?&]crowd=(b25|body|1)\b/)||[])[1];
 const C=window.CROWD={on:!!Q,mode:MODES[Q]?Q:'body',MODES,rimk:/[?&]rim=1\b/.test(location.search)?1:.85};
 let G=null,now=0,TG0=null,V=MODES.body,KK=1;const E=[],ALL=[];
 /* G: {P,HW,HH,free,los,move,stop(dx,dy) melee stopping distance,bodyR(m),height(m),iso,ZM(),vis() monsters drawn last frame,speed(m)} */
@@ -24,7 +24,7 @@ C.width=bw;
 /* the old stopping distance in that direction: a melee monster strikes from here or nearer */
 const reach0=(m,dx,dy)=>G.stop(dx||.01,dy)+G.bodyR(m);
 /* the reach of the body: the same, or (mode with V.rb) longer by a share of the monster's own width, but never out of the ground a spell round the hero covers */
-const FARR=1.4;
+const FARR=1.55;
 const reach=(m,dx,dy)=>{const r=reach0(m,dx,dy);if(!V.rb||m===TG0)return r;const d=Math.hypot(dx,dy)||.01;return Math.max(r,Math.min(FARR,r+V.rb*bw(m)/(Math.hypot(ux(dx,dy),uy(dx,dy)/YK)/d||1)))};
 /* places are kept relative to the guide point, so they move along with it */
 /* very broad bodies need less than their full width between their feet: they stand one behind another without hiding each other */
@@ -73,7 +73,7 @@ C.may=function(m){if(m._gx==null||m._in)return true;const P=G.P,dx=m._rx-P.x,dy=
   if(!(m.t.ranged?d<=m.t.ranged+.3:d<=reach(m,dx,dy)+.04))return false;body(m);return true};
 C.end=function(dt){const P=G.P;HV[2]=P.x-HV[0];HV[3]=P.y-HV[1];HV[0]=P.x;HV[1]=P.y;TG0=G.target();let n=6;
   for(const m of E){if(m._in===2){m._gx=m.x;m._gy=m.y;m._tx=m._ty=0}else if(m._in!==1){m._gx=m.x;m._gy=m.y;m.x=m._rx;m.y=m._ry}if(m.st!=='chase'||m.dead)drop(m)}
-  const L=E.length;let BS=0;for(const m of E)BS+=bw(m)*bw(m)/576;/* the widest spacing with which this many bodies (counted by their area) still fit into the ground a spell round the hero covers */KK=Math.max(.45,Math.min(V.k,V.fit/Math.sqrt(BS||1)));const far=2.2+.045*Math.min(40,L);
+  const L=E.length;let BS=0;for(const m of E)BS+=bw(m)*bw(m)/576;/* the widest spacing with which this many bodies (counted by their area) still fit into the ground a spell round the hero covers */KK=Math.max(.45,Math.min(V.k,(V.fit+(V.few||0)*Math.max(0,Math.min(1,(34-BS)/14)))/Math.sqrt(BS||1)));/* few: a little wider while the crowd is small */const far=2.2+.045*Math.min(40,L);
   for(const m of E){if(m._gx==null||m.act||now<m._cs||n<=0)continue;const x=hx(m),y=hy(m),dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy),q=m.t.ranged||reach(m,dx,dy);
     const bad=!room(m,x,y,BAD)||d<reach(m,dx,dy)*INN*.85||(m._tx||m._ty)&&!stand(m,x,y);
     if(bad){n--;choose(m,false,far)}else if(d>q+(m===TG0?.05:.03)){n--;if(!choose(m,true,far))m._cs=now+.6+m._cr*.6}}

@@ -1,0 +1,22 @@
+/* 부하 시험: 서버를 따로 켜고 가짜 접속자 여러 명이 몰려다니며 사냥하게 한다. 컴퓨터 한 대 안에서만 돈다.
+   node gameserver/load.js 사람수 [party|crowd] [초]
+   party: 5명씩 흩어짐 (사냥터를 여러 벌 둔 것처럼 40명에 한 벌), crowd: 전원이 같은 사냥터 한 벌의 보스 앞에 모임 */
+'use strict';
+const {fork}=require('child_process');
+if(process.argv[2]=='srv'){process.on('disconnect',()=>process.exit(0));const n=+process.argv[3],{WebSocketServer}=require('ws'),core=require('./core.js'),stat=require('../functions/duelstat.js'),reg=require('./region.json'),H=require('./chars.js');
+  const fs=require('fs'),f='/tmp/mmo-load-'+process.pid+'.jsonl';let writes=0,out=0,inn=0,msgs=0;const Ws=[];for(let i=0;i<n;i++)Ws.push(core.create(reg,stat,{bossResp:20,store:{load:u=>H.make(u),save:D=>{writes++;fs.appendFileSync(f,D.map(e=>JSON.stringify(e)+'\n').join(''))}}}));
+  const wss=new WebSocketServer({port:0,host:'127.0.0.1'},()=>process.send({port:wss.address().port}));
+  wss.on('connection',ws=>{let c;ws.on('message',b=>{inn+=b.length;const o=JSON.parse(b);if(!c){const W=Ws[o.w];c=W.join(o.u,m=>{const s=JSON.stringify(m);out+=s.length+4;msgs++;ws.send(s)},{});const p=W.pl.get(o.u);p.x=o.x;p.y=o.y;p.bud=5;W.god=1;return}c.msg(o)});ws.on('close',()=>c&&c.leave())});
+  const T=[];let last=performance.now(),acc=0;setInterval(()=>{const a=performance.now();acc=Math.min(.5,acc+(a-last)/1000);last=a;while(acc>=.05){acc-=.05;const t0=performance.now();for(const W of Ws){W.tick();for(const p of W.pl.values())p.hp=p.S.maxHp()}T.push(performance.now()-t0)}},10);
+  process.on('message',m=>{if(m=='start'){T.length=0;out=inn=msgs=writes=0;global.c0=process.cpuUsage();global.t0=performance.now();for(const W of Ws)W.stats.kills=W.stats.hits=0}
+    if(m=='stop'){const c=process.cpuUsage(global.c0),s=(performance.now()-global.t0)/1000;T.sort((a,b)=>a-b);process.send({cpu:(c.user+c.system)/1e4/s,rss:process.memoryUsage().rss/1048576,p95:T[T.length*.95|0],max:T[T.length-1],ticks:T.length/s,out:out/s,inn:inn/s,msgs:msgs/s,writes:writes/s,kills:Ws.reduce((a,W)=>a+W.stats.kills,0),hits:Ws.reduce((a,W)=>a+W.stats.hits,0),rej:Ws.map(W=>W.stats.rejects)[0]});fs.unlinkSync(f)}});
+}else{const N=+process.argv[2],crowd=process.argv[3]=='crowd',SEC=+process.argv[4]||20,WS=require('ws'),reg=require('./region.json'),n=crowd?1:Math.ceil(N/40),s=fork(__filename,['srv',n]);
+  const mob=reg.mobs.filter(m=>m[1]!='orcl'),boss=reg.mobs.find(m=>m[1]=='orcl');let lat=[];
+  s.on('message',async m=>{if(m.port){for(let i=0;i<N;i++){const w=crowd?0:i%n,g=Math.floor(i/n/5),b=crowd?boss:mob[(g*17)%mob.length],cls=['knight','elf','mage'][i%3],sp=1.4,o={x:b[2]+(i%5)*.4-.8,y:b[3]+(i%3)*.4-.4,q:0,m:new Map()},c=new WS('ws://127.0.0.1:'+m.port);
+      c.on('open',()=>c.send(JSON.stringify({w,u:`t-${cls}-${i}`,x:o.x,y:o.y})));
+      c.on('message',d=>{const v=JSON.parse(d);if(v.t=='hi'){for(const r of v.mobs)o.m.set(r[0],[r[2],r[3],r[5]]);c.send(JSON.stringify({t:'pos',v:{n:'x',x:o.x,y:o.y,fx:0,fy:1,a:'',ak:0,t:Date.now()}}))}if(v.t=='back'){o.x=v.x;o.y=v.y}if(v.t=='pong')lat.push(performance.now()-v.c);if(v.m)for(const r of v.m)o.m.set(r[0],[r[1],r[2],r[4]])});
+      let k=0;const R=cls=='knight'?1:6,me=setInterval(()=>{if(c.readyState!=1)return;k++;let B=null,bd=99;for(const[id,r]of o.m)if(r[2]!=3){const e=Math.hypot(r[0]-b[2],r[1]-b[3]);if(e>(crowd?9:12))continue;const d=Math.hypot(r[0]-o.x,r[1]-o.y)+(id==o.id?-1:0);if(d<bd){bd=d;B=[id,r]}}if(!B)return;o.id=B[0];
+          const d=Math.hypot(B[1][0]-o.x,B[1][1]-o.y);if(d>R){o.x+=(B[1][0]-o.x)/d*sp*.1;o.y+=(B[1][1]-o.y)/d*sp*.1;c.send(JSON.stringify({t:'pos',v:{x:+o.x.toFixed(2),y:+o.y.toFixed(2),fx:.5,fy:.5,a:'',ak:k,h:100,t:Date.now()}}))}else if(k%10==0){c.send(JSON.stringify({t:'hit',i:B[0],k:cls=='mage'?'fire':'atk',q:++o.q}));c.send(JSON.stringify({t:'pos',v:{x:+o.x.toFixed(2),y:+o.y.toFixed(2),fx:.5,fy:.5,a:'sA',ak:k,h:100,t:Date.now()}}))}
+          if(k%20==0)c.send(JSON.stringify({t:'ping',c:performance.now()}))},100)}
+      await new Promise(r=>setTimeout(r,4000));lat=[];s.send('start');setTimeout(()=>s.send('stop'),SEC*1000);return}
+    lat.sort((a,b)=>a-b);console.log(`${N}명 ${crowd?'한곳':'흩어짐'} | CPU 한 개의 ${m.cpu.toFixed(1)}% | RAM ${m.rss.toFixed(0)}MB | 한 박자 95% ${m.p95.toFixed(2)}ms 최대 ${m.max.toFixed(1)}ms (${m.ticks.toFixed(1)}/초) | 한 명당 받기 ${(m.out/N/1024).toFixed(2)}KB/초 보내기 ${(m.inn/N/1024).toFixed(2)}KB/초 | 저장 ${m.writes.toFixed(1)}번/초 | 처치 ${m.kills} 공격 ${m.hits} | 왕복 95% ${(lat[lat.length*.95|0]||0).toFixed(0)}ms | 거절 ${JSON.stringify(m.rej)}`);process.exit(0)})}

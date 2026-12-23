@@ -1,0 +1,10 @@
+/* 사냥 속도 비교: 같은 캐릭터가 HP를 아주 크게 늘린 같은 오크 전사를 계속 때려서 1초당 피해와 때린 횟수를 잰다.
+   지금 게임(raw)과 서버 시험판(왕복 지연을 넣을 수 있음).  node gameserver/test_speed.js 직업 [초] [한쪽 지연 ms] */
+'use strict';
+const {open,end}=require('./testgame.js'),serve=require('./server.js'),c=process.argv[2]||'knight',SEC=+process.argv[3]||40,LAG=+process.argv[4]||0,port=8800+({knight:1,elf:2,mage:3})[c],BIG=1e6;
+(async()=>{const S=serve(port),u='t-'+c+'-9',mid=S.W.mobs.find(m=>m.type=='orcw').id;if(LAG){const j=S.W.join;S.W.join=(u,s,me)=>{const l=j(u,m=>setTimeout(s,LAG,m),me);return l&&{msg:o=>setTimeout(()=>l.msg(o),LAG),leave:l.leave}}}
+ const run=async isRaw=>{const X=await open({acc:u,ws:isRaw?0:port}),at=await X.ev(i=>{const m=window.MMO?MMO.by.get(i):mobs[i];if(!window.MMO){m.hp=1e6}return[m.x,m.y]},mid);
+  if(isRaw)await X.ev(a=>{P.x=a[0]+.9;P.y=a[1];0},at);else{const p=S.W.pl.get(u),m=S.W.byId.get(mid);m.hp=BIG;p.x=m.x+.9;p.y=m.y;p.bud=5;p.send({t:'back',x:p.x,y:p.y})}
+  await X.ev(i=>{const m=window.MMO?MMO.by.get(i):mobs[i];let n=0,k=P.swingT,ps=proj.length;window.__R=()=>({hp:m.hp,sw:atkSeq,t:performance.now()});setInterval(()=>{P.mp=maxMp();if(!window.MMO)P.hp=maxHp();target=m;const d=dist(P,m),rg=wKind()=='staff'?6:rangeP(m);if(d<=rg&&los(P.x,P.y,m.x,m.y)){P.mv=null;P.pend=null;if(P.cls=='mage'){if(P.skCd<=0)doSpin()}else if(P.atkCd<=0)doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=null}},30)},mid);
+  const iv=isRaw?0:setInterval(()=>{const p=S.W.pl.get(u);p.hp=p.S.maxHp()},200);await new Promise(r=>setTimeout(r,3000));const a=await X.ev(()=>__R());await new Promise(r=>setTimeout(r,SEC*1000));const b=await X.ev(()=>__R());clearInterval(iv);await X.close();const s=(b.t-a.t)/1000;return[(a.hp-b.hp)/s,(b.sw-a.sw)/s]};
+ const[a,b]=await Promise.all([run(true),run(false)]);console.log(c,`왕복 ${LAG*2}ms | 지금 게임 초당 피해 ${a[0].toFixed(1)}, 공격 ${a[1].toFixed(2)}번 | 시험판 초당 피해 ${b[0].toFixed(1)}, 공격 ${b[1].toFixed(2)}번 | 피해 ${(100*b[0]/a[0]).toFixed(0)}%, 거절`,JSON.stringify(S.W.stats.rejects));await end();S.close();process.exit(0)})().catch(e=>{console.log('FAIL',c,e.message);process.exit(1)});

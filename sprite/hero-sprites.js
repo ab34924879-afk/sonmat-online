@@ -139,7 +139,7 @@ function crowded(look,v){const ks=live();if(ks.length<MAXSETS-2)return;const own
   if(k)return SETS[k];return ks.length>=MAXSETS?SETS[ks[0]]:undefined/* still loading: wait for it */}
 function trim(){const ks=Object.keys(SETS).filter(k=>SETS[k]);if(ks.length<=6)return;ks.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));const on=new Set(live());
   for(const k of ks.slice(0,ks.length-6)){if(on.has(k))continue;const S=SETS[k];for(const a in S)if(S[a]&&S[a].strips)S[a].strips=null;delete SETS[k]}}
-K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
+K.mem=()=>{let px=0,hd=0;for(const k in SETS){const S=SETS[k];if(!S)continue;if(S.hdMB)hd++;for(const a in S){const s=S[a];if(s&&s.strips)for(const q of s.strips)px+=q.c.width*q.c.height}for(const a in S.mv||{})for(const q of S.mv[a].strips||[])px+=q.c.width*q.c.height}return{sets:Object.keys(SETS).filter(k=>SETS[k]).length,hd,mb:Math.round(px*4/1e6)}};
 K.has=function(look,mine){return !!look&&ready(sheets(look,mine))};
 /* b449: no old hero first. Until a hero's drawn set has loaded, nothing stands in its place (the 3D or hand-drawn hero used to show for a few
    seconds on entering the game, then swap to the drawn one). wait() is true while the set is on its way; a set that failed, or is still missing
@@ -150,8 +150,8 @@ K.wait=function(look,mine){if(!K.on||!look)return false;const SH=sheets(look,min
   const t=performance.now();if(!WT.has(SH))WT.set(SH,t);return t-WT.get(SH)<12000};
 function fade(SH){if(!WT.has(SH))return 1;let r=0;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&SH[a].rt>r)r=SH[a].rt;const v=(performance.now()-r)/260;if(v>=1){WT.delete(SH);return 1}return Math.max(0,v)}K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
-function out(S,row,k){const s=S.strips[row],d=(S.C-222)/2;
-  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[S.src]?shxOf(SHADOWX[S.src][row],k):2}}
+function out(S,row,k,shSrc,shK){const s=S.strips[row],d=(S.C-222)/2;
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[shSrc||S.src]?shxOf(SHADOWX[shSrc||S.src][row],shSrc?shK:k):2}}
 function shxOf(v,k){return Array.isArray(v)?v[k]||0:v||0}
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
    ent: the hero (the player or another player), which keeps its own death clock.
@@ -167,11 +167,25 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;
+  if(MIXON&&ent===K.me&&S!==SH.die){const X=mixSheet(look,SH,an,true);if(X&&ent.mix&&f>0&&f<7){K.n++;K.last=[an,row,f];const o=out(X,row,f-1,SH.atk.src,f);o.a=1;return o}}
   K.n++;/* draw count, read by the test harness */K.last=[an,row,f];const o=out(S,row,f);o.a=fade(SH);return o};
 /* b449: start downloading your own hero's sheets as soon as this file runs (the save already says who you are), not when the field first draws.
    The class's plain set only; a weapon's own set follows once the items are known (the plain set covers it meanwhile). */
 try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot');if(a&&/^[012]$/.test(sl||'')){
   const o=JSON.parse(localStorage.getItem('ashen-frontier-proto-v1:'+a)||'null'),s=o&&Array.isArray(o.slots)?o.slots[+sl]:(sl==='0'?o:null);
   if(s&&s.lv&&['knight','elf','mage','squire'].includes(s.cls))sheetsK({cls:s.cls,g:s.gender==='f'?'f':'m'},'',true)}}catch(e){}
+/* B-113 more plain-attack motions (?atkmix=0 = the one drawn swing for every blow, as before). The approved attack8 sheet stays blow sA (right to left);
+   sB backhand, sC overhead and sE thrust have their own sheets of 6 frames (1..6), frames 0 and 7 are the approved sheet's guard pose, so every blow
+   starts and ends on the same picture. Only your own hero's plain attack uses them (ent.mix is set by doAttack, skills clear it); while a sheet is still
+   loading the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
+const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back',sC:'over',sE:'thrust'}};
+function mixKey(look){const v=look&&wvar(look),k=v?look.cls+'_'+look.g+'_'+v:'';return MIXON&&MIX[k]?k:''}
+function mixSheet(look,SH,an,load0){const k=mixKey(look);if(!k||SH!==SETS[k])return null;
+  /* not enumerable: the set's own loops (ready, bad, fade, trim) keep looking at the five approved sheets only */
+  if(!SH.mv){if(!load0)return null;const mv={};for(const a in MIX[k]){const S=mv[a]={src:k+'_atk_'+MIX[k][a]+'6.webp',C:300,n:6,B:194,hd:SH.atk.hd};load(S)}Object.defineProperty(SH,'mv',{value:mv})}
+  const S=SH.mv[an];return S&&S.ready?S:null}
+K.mixes=look=>!!mixKey(look);
+/* the sheet the blade trail should follow for blow an, or '' for the approved one */
+K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
 window.KSPR=K;
 })();

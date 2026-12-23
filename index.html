@@ -11389,7 +11389,7 @@ function skScan(){skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.que
   document.querySelectorAll('#hot .hs').forEach(b=>add(P.hot[+b.dataset.hs],b));['bSpin','bTs1','bTs2','bTs3'].forEach((id,i)=>add(P.tsk[i],$(id)));skPaint()}
 function skPaint(){for(const o of skSlots){const v=o.v,cd=v=='sk:main'?P.skCd:P.cds[v]||0,on=v=='sk:main'||knows(v);
   if(cd>(skLast[v]||0)+.05)skTot[v]=cd;skLast[v]=cd;
-  const c=!on?0:(cd>0?1:0)|(P.mp<o.mp?2:0);if(c!==o.c){o.c=c;o.w.className='skw'+(c&1?' cd2':'')+(c&2?' nomp':'')}
+  const c=!on?0:(cd>0&&skTot[v]>1/* a wait of a second or less (화염구) would only flicker */?1:0)|(P.mp<o.mp?2:0);if(c!==o.c){o.c=c;o.w.className='skw'+(c&1?' cd2':'')+(c&2?' nomp':'')}
   if(c&1){const s=Math.ceil(cd),p=Math.min(60,Math.floor((1-cd/(skTot[v]||cd))*60));if(s!==o.s){o.s=s;o.n.textContent=s}if(p!==o.p){o.p=p;o.el.style.setProperty('--p',(p/60*100).toFixed(1)+'%')}}}}
 let hotSig='';const STORE_MAX=40;P.store=P.store||[];
 /* the two round skill buttons on touch screens: anything from the skill window (or a hp/mp potion) can be dragged onto them */

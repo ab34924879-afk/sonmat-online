@@ -10044,7 +10044,7 @@ const SND=(()=>{
     smp(n,{rate:rnd(.95,1.04)*(o.big?.9:1)*(window.FEEL2&&FEEL2.s?FEEL2.rate(o.h):1),v:o.big?1:.85});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
   {const h0=FX.hit,d0=FX.die;FX.hit=(o={})=>{if(!sHit(o))h0(o)};FX.die=(o={})=>{if(!sDie(o))d0(o)}
    if(S2.a){const old={...FX};for(const k in S2.NEW)FX[k]=o=>{if(!smp(S2.NEW[k]))old[k](o)};FX.pick=()=>old.enhOk()}}
-  if(MA.atk){const ctx={smp,now,rnd},shot=k=>{const old=FX[k];FX[k]=o=>{if(!(o&&o.mob&&MA.attack(o,ctx)))old(o)}};FX.mobA=o=>{MA.attack(o,ctx)};shot('bow');shot('zap')}
+  if(MA.atk){const ctx={smp,now,rnd},shot=k=>{const old=FX[k];FX[k]=o=>{if(!(o&&o.mob&&MA.attack(o,ctx)))old(o)}};FX.mobA=o=>{MA.attack(o,ctx)};shot('bow');shot('zap');{const old=FX.bow;FX.bow=o=>{if(o&&o.mob||!MA.shoot(ctx))old(o)}}}
   function play(n,o){if(!A||!pref.sfx||A.state!='running')return;let pn=null;
     if(o&&o.dx!=null&&A.createStereoPanner){const sx=(o.dx-o.dy),dd=Math.hypot(o.dx,o.dy);pn=A.createStereoPanner();pn.pan.value=Math.max(-.75,Math.min(.75,sx/9));const g=A.createGain();g.gain.value=1/(1+Math.max(0,dd-2)*.06);pn.connect(g);g.connect(CB?CB.fx:sfxBus);outBus=pn;setTimeout(()=>{try{g.disconnect()}catch(e){}},4000)}
     if(S2.any&&!pn){/* one gain for the whole event (and its reverb): category, loudness step, distance, stacking */

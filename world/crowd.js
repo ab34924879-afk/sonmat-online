@@ -9,7 +9,7 @@
    (4) 기술(내려찍기, 도약, 독침 등)과 화살은 몸이 있는 실제 자리에서 나간다.
    (5) 선택: 화면에 보이는 부분을 기준으로 누른 곳의 몬스터를 고른다. */
 (function(){'use strict';
-const MODES={b25:{k:1.1,fit:5.1,rb:0,dt:7,bk:2.6,ki:.5,cap:12},body:{k:1.1,fit:5.7,rb:.65,dt:6,bk:2.2,ki:.86,cap:30}},Q=(location.search.match(/[?&]crowd=(b25|body|1)\b/)||[])[1];
+const MODES={b25:{k:1.1,fit:5.1,rb:0,dt:7,bk:2.6,ki:.5,cap:12},body:{k:1.1,fit:5,rb:.65,dt:6,bk:2.2,ki:.86,cap:30}},Q=(location.search.match(/[?&]crowd=(b25|body|1)\b/)||[])[1];
 const C=window.CROWD={on:!!Q,mode:MODES[Q]?Q:'body',MODES,rimk:/[?&]rim=1\b/.test(location.search)?1:.85};
 let G=null,now=0,TG0=null,V=MODES.body,KK=1;const E=[],ALL=[];
 /* G: {P,HW,HH,free,los,move,stop(dx,dy) melee stopping distance,bodyR(m),height(m),iso,ZM(),vis() monsters drawn last frame,speed(m)} */
@@ -27,11 +27,13 @@ const reach0=(m,dx,dy)=>G.stop(dx||.01,dy)+G.bodyR(m);
 const FARR=1.4;
 const reach=(m,dx,dy)=>{const r=reach0(m,dx,dy);if(!V.rb||m===TG0)return r;const d=Math.hypot(dx,dy)||.01;return Math.max(r,Math.min(FARR,r+V.rb*bw(m)/(Math.hypot(ux(dx,dy),uy(dx,dy)/YK)/d||1)))};
 /* places are kept relative to the guide point, so they move along with it */
+/* very broad bodies need less than their full width between their feet: they stand one behind another without hiding each other */
+const BIG=36;C.side=1;
 const hx=m=>m._gx+m._tx,hy=m=>m._gy+m._ty;
 /* how much of its wished-for room a monster would have there: 1 all of it, 0 on top of another */
 const near=(m,x,y)=>{const dx=x-G.P.x,dy=y-G.P.y;return!m.t.ranged&&Math.abs(dx)+Math.abs(dy)<4&&Math.hypot(dx,dy)<=reach(m,dx,dy)*1.01};
 function room(m,x,y,lo){const X=ux(x,y),Y=uy(x,y),w=bw(m),I=near(m,x,y);let g=1,hid=false;for(const o of ALL){if(o===m)continue;
-    const ox=o._gx==null?o.x:hx(o),oy=o._gx==null?o.y:hy(o),a=X-ux(ox,oy);let b=Y-uy(ox,oy),n=(w+bw(o))*.5*KK;const J=I&&near(o,ox,oy);if(J){/* both within striking distance, where there is little room: closer, but never on one another */b/=YK;n=Math.max(10.5,(w+bw(o))*.5*V.ki*KK)}
+    const ox=o._gx==null?o.x:hx(o),oy=o._gx==null?o.y:hy(o),a=X-ux(ox,oy);let b=Y-uy(ox,oy),n=(Math.min(w,BIG)+Math.min(bw(o),BIG))*.5*KK;const J=I&&near(o,ox,oy);if(J){/* both within striking distance, where there is little room: closer, but never on one another */b/=YK;n=Math.max(10.5,(w+bw(o))*.5*V.ki*KK)}
     const q=a*a+b*b;{const v=J?b:b/YK;if(a*a+v*v<(lo>.7?90:66))return 0}if(q<g*g*n*n){g=Math.sqrt(q)/n;if(g<lo)return 0}
     /* a tall body in front must not hide a short one behind it */
     if(!hid&&Math.abs(a)<(w+bw(o))*.5*COV*KK){const v=J?b:b/YK,f=v>0?m:o,k=v>0?o:m;if(Math.abs(v)<(G.height(f)-G.height(k)*.5)*KK*KK)hid=true}}return hid?Math.max(.05,g-HID):g}
@@ -69,13 +71,20 @@ C.skill=function(m,f){if(m._gx==null||m._in)return f();
 /* its turn has come: may it strike? A melee monster only when its body really is within reach */
 C.may=function(m){if(m._gx==null||m._in)return true;const P=G.P,dx=m._rx-P.x,dy=m._ry-P.y,d=Math.hypot(dx,dy);
   if(!(m.t.ranged?d<=m.t.ranged+.3:d<=reach(m,dx,dy)+.04))return false;body(m);return true};
-C.end=function(dt){const P=G.P;TG0=G.target();let n=6;
+C.end=function(dt){const P=G.P;HV[2]=P.x-HV[0];HV[3]=P.y-HV[1];HV[0]=P.x;HV[1]=P.y;TG0=G.target();let n=6;
   for(const m of E){if(m._in===2){m._gx=m.x;m._gy=m.y;m._tx=m._ty=0}else if(m._in!==1){m._gx=m.x;m._gy=m.y;m.x=m._rx;m.y=m._ry}if(m.st!=='chase'||m.dead)drop(m)}
   const L=E.length;let BS=0;for(const m of E)BS+=bw(m)*bw(m)/576;/* the widest spacing with which this many bodies (counted by their area) still fit into the ground a spell round the hero covers */KK=Math.max(.45,Math.min(V.k,V.fit/Math.sqrt(BS||1)));const far=2.2+.045*Math.min(40,L);
   for(const m of E){if(m._gx==null||m.act||now<m._cs||n<=0)continue;const x=hx(m),y=hy(m),dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy),q=m.t.ranged||reach(m,dx,dy);
     const bad=!room(m,x,y,BAD)||d<reach(m,dx,dy)*INN*.85||(m._tx||m._ty)&&!stand(m,x,y);
     if(bad){n--;choose(m,false,far)}else if(d>q+(m===TG0?.05:.03)){n--;if(!choose(m,true,far))m._cs=now+.6+m._cr*.6}}
-  for(const m of E){if(m._gx==null)continue;if(!m.act&&!(m.hs>0&&!(m.ak>0)))walk(m,dt);if(!m.act){const e=P.x-m.x-P.y+m.y;if(Math.abs(e)>.12)m.face=e>=0?1:-1}m._rx=m.x;m._ry=m.y}};
+  for(const m of E){if(m._gx==null)continue;if(!m.act&&!(m.hs>0&&!(m.ak>0)))walk(m,dt);if(!m.act&&C.side)aside(m,dt);if(!m.act){const e=P.x-m.x-P.y+m.y;if(Math.abs(e)>.12)m.face=e>=0?1:-1}m._rx=m.x;m._ry=m.y}};
+/* the hero is never blocked, so nobody can be boxed in. Instead a monster gives way: it steps aside, square to the hero's course, when the hero
+   comes running at it, and nobody stays on or walks over the hero's own feet */
+const HV=[0,0,0,0],FEET=.42,GIVE=5.5;
+function aside(m,dt){const P=G.P,px=m.x-P.x,py=m.y-P.y,d=Math.hypot(px,py);if(d>1.6||!dt)return;const v=Math.hypot(HV[2],HV[3]);let sx=0,sy=0,w=0;
+  if(v/dt>.8&&v<1){const ux=HV[2]/v,uy=HV[3]/v,a=px*ux+py*uy,c=px*-uy+py*ux,s=c||m._cr-.5;if(a>-.25&&a<1.3&&Math.abs(c)<FEET){const k=s>0?1:-1;sx=-uy*k;sy=ux*k;w=FEET-Math.abs(c)}}
+  if(!w&&d<FEET){const r=d||1;sx=px/r||.7;sy=py/r||.7;w=FEET-d}
+  if(w>0){const st=Math.min(w,GIVE*dt);G.move(m,sx*st,sy*st,.3,true)}}
 /* tiles a second: a quick leap in to strike, then a brisk step back to the place */
 const dart=s=>Math.max(V.dt,s*1.8),back=s=>Math.max(2.6,s*V.bk);
 function walk(m,dt){const P=G.P,sp=G.speed(m),gd=Math.hypot(m._gx-P.x,m._gy-P.y),gr=reach0(m,m._gx-P.x,m._gy-P.y);let X=hx(m),Y=hy(m),v=0;const px=m.x-P.x,py=m.y-P.y,d=Math.hypot(px,py)||.01,rr=reach(m,px,py);

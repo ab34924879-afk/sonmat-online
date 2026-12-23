@@ -29,7 +29,7 @@ orc:{ok:1,oldWater:1,pave:0,tex:1.5,art:{amt:.5,lim:15},grain:.03,
   contact:{rgb:'26,16,8',lines:[[13,.12],[7,.17],[3,.24]],root:{rgb:'24,16,10',x:2,y:1,rx:13,ry:5,a:.46}},
   cast:{rgb:'26,18,14',steps:[[46,.12],[36,.13],[24,.14]],slope:.24,crown:{rgb:'24,18,14',x:24,y:6,rx:46,ry:17,a:.3}}},
 /* already dark: shadows stay light so the ground does not close up under the monsters */
-spider:{oldWater:1,night:{vspider:.07},nightUp:{vspider:.14},nightShadow:{vspider:.85},/* the venom spider sinks into the night ground here too: the values approved on 솔빛, and nightUp makes its whole body 6 to 7% brighter on the screen at night (asked in the review) */
+spider:{ok:1,oldWater:1,night:{vspider:.07},nightUp:{vspider:.14},nightShadow:{vspider:.85},/* the venom spider sinks into the night ground here too: the values approved on 솔빛, and nightUp makes its whole body 6 to 7% brighter on the screen at night (asked in the review) */
   pave:0,tex:1.5,art:{amt:.55,lim:16},grain:.03,
   contact:{rgb:'8,8,12',lines:[[13,.1],[7,.14],[3,.2]],root:{rgb:'8,9,14',x:2,y:1,rx:13,ry:5,a:.42}},
   cast:{rgb:'8,9,14',steps:[[46,.09],[36,.1],[24,.11]],slope:.24,crown:{rgb:'8,10,14',x:24,y:6,rx:46,ry:17,a:.24}}},

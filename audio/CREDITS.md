@@ -31,7 +31,7 @@
 
 - **Kenney – Impact Sounds** (CC0): 주먹/부드러운/채굴/금속/판/나무 타격 — https://kenney.nl/assets/impact-sounds
 - **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
-- **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creature-sfx-2
+- **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 - **Ben Burnes (Abstraction) – Micro Pack: Organic Wooshes** (CC0, Swish 1–3) — 영혼 계열 타격의 바람 소리
 
@@ -55,7 +55,7 @@
 
 길이 다듬기(캐릭터 신음 0.13~0.15초, 몬스터 0.38초), 고음 깎기, 살짝 거칠게, 앞부분 정렬, 끝 페이드, 음량 맞춤만 했습니다. 모두 CC0.
 
-- **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creature-sfx-2
+- **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 80 CC0 creature SFX** (hurt_02, hurt_03, hurt_04, grunt_01, grunt_03) 와 **80 CC0 creature SFX #2** (grunt_06, grunt_09), **80 CC0 RPG SFX** (creature_hurt_01, creature_hurt_02): 몬스터 비명 mc_small1–2, mc_big1–2, mc_beast1–2, mc_boar1–2, mc_undead1–2 — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-rpg-sfx
 - 받은 곳: GitHub 미러 Robj1925/free-sfx-library
 
@@ -89,3 +89,16 @@
 | sp_charge | 벼락·낙뢰 시전 (전기가 모이는 소리) |
 | sp_thunder | 벼락이 떨어질 때 |
 | sp_heal | 치유 |
+
+## 성취음 (`audio/ach`, 빌드 569) · 모두 CC0 1.0, 상업적 이용 가능, 표기 의무 없음 (2026-12-23 확인)
+
+실제 연주와 타격 녹음을 겹치고 자르고 짧은 잔향을 더함. 다시 만드는 도구: `tools/build_ach3.py`(강화 성공은 가, 나머지는 나).
+파일: enh_ok 강화 성공, enh_fail 강화 실패, enh_break 장비 증발, level_up 레벨업, job1_complete 1차 전직 완료, job2_complete 2차 전직, drop_rare 희귀 장비 드롭
+
+| 원본 | 쓴 소리 | 주소 |
+| --- | --- | --- |
+| VCSL (Versilian Community Sample Library) | 하프, 튜블러 벨, 글로켄슈필, 파이프오르간, 모루, 브레이크 드럼, 심벌, 큰북 | https://github.com/sgossner/VCSL |
+| VSCO 2 Community Edition (Versilian Studios) | 호른, 트럼펫, 트롬본, 튜바, 바이올린, 비올라, 첼로, 팀파니, 윈드차임 | https://github.com/sgossner/VSCO-2-CE |
+| Blacksmith's Hammer | 강화 실패 | https://opengameart.org/content/blacksmiths-hammer |
+| rubberduck, 100 CC0 metal and wood SFX | 강화 실패, 장비 증발 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| rubberduck, 75 CC0 breaking / falling / hit SFX | 장비 증발 | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |

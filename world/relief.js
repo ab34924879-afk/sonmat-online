@@ -16,31 +16,32 @@ const v=(/[?&]relief=([a-z]*)/.exec(location.search)||[])[1]||'';if(!v)return;
 const R=window.RELIEF={};R.set=q=>{R.key=q;for(const c of'smnf')R[c]=q.includes(c)};R.set(v);/* set: switch while playing (the test page) */
 R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: the share left at the top; len: a little longer than the plain one */
   foot:{day:.8,night:.6,part:.12,dx:1.7,dy:1.5},/* the lowest part of the figure, moved this far to the lower right */
-  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,face:.12,fabric:.16,leather:.2,gold:.36,straw:.2,hat:.09,glow:0,lim:24},
-  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,face:.4,fabric:.5,leather:.55,gold:1,straw:.5,hat:.7,glow:0,lo:.68,hi:1.24},
+  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,face:.12,fabric:.16,leather:.2,gold:.36,straw:.2,hat:.09,fur:.17,hide:.12,bone:.34,vine:.42,glow:0,lim:24},
+  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,face:.4,fabric:.5,leather:.55,gold:1,straw:.5,hat:.7,fur:.4,hide:.5,bone:.7,vine:.75,glow:0,lo:.68,hi:1.24},
   stone:{rgb:'20,14,10',cast:.62,lie:[.72,.24],contact:.8},
   /* what f changes */
-  F:{cast:{day:.54,night:.26,head:.16,len:1},spot:[.5,.85],/* the round spot by day and by night */spots:{goblin:[.75,.62]},/* small bodies: their own feet are only a few pixels, so more of the round contact shadow stays */foot:{day:.8,night:.8},stone:{cast:.54,lie:[.61,.2]},
+  F:{cast:{day:.54,night:.26,head:.16,len:1},spot:[.5,.85],/* the round spot by day and by night */spots:{goblin:[.75,.62],boar:[.75,.62]},/* small bodies: their own feet are only a few pixels, so more of the round contact shadow stays */foot:{day:.8,night:.8},stone:{cast:.54,lie:[.61,.2]},
     armor:.08,/* the brightest metal between neck and waist, this much lower */skin:.975,skinHi:.72,leather:.6,/* the share of the added light kept on skin and leather */
     root:.16,/* how much darker the foot of a rock is */edge:1.5,metal:.75,muscle:.7,dim:.78,
-    face:[.95,1.04],/* a face keeps its painting: at most this much darker or lighter */gain:{kf:1.03,mage:1.032},even:{elf_m:1,elf_f:1,goblin:1},/* gain: evens out the mean brightness of the whole figure. even: the same frame by frame, so every frame keeps the brightness it was drawn with and moving adds no flicker (faces and light sources are left alone) */
-    low:{elf_m:.55,elf_f:.55,mage:.55,goblin:.7},ndim:{elf_m:.95,elf_f:.95,mage:.92,goblin:.9},/* figures in dark leather and robes: less darkening toward the feet, and more of the night lift kept, or their legs sink into dark ground */fabric:.75,
+    face:[.95,1.04],/* a face keeps its painting: at most this much darker or lighter */gain:{kf:1.03,mage:1.032},even:{elf_m:1,elf_f:1,goblin:1,boar:1},/* gain: evens out the mean brightness of the whole figure. even: the same frame by frame, so every frame keeps the brightness it was drawn with and moving adds no flicker (faces and light sources are left alone) */
+    still:{orc:'die'},/* an approved figure whose light may only be steadied: in this motion every frame gets the brightness its first frame has against the drawing; the first frame and all other motions stay as approved */
+    low:{elf_m:.55,elf_f:.55,mage:.55,goblin:.7,boar:.75},ndim:{elf_m:.95,elf_f:.95,mage:.92,goblin:.9,boar:.78},/* figures in dark leather and robes: less darkening toward the feet, and more of the night lift kept, or their legs sink into dark ground */fabric:.75,
     mat:{elf_m:{fabric:.34,leather:.28},elf_f:{fabric:.24,leather:.36},goblin:{straw:.46,metal:.8}},/* a kind's own strength where it differs from the shared one: the elf's cloak folds, the elf woman's leather edges,
       the goblin's deep-layered straw cape and its sickle (reviews 2026-12-23) */
     hat:{goblin:.24},/* a woven hat: the top of the figure, this share of its height, is smoother than the straw cape below */
     blade:{goblin:.22},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
     bladen:{goblin:1.6},/* the same at night, on the blade alone: only its lit edge, in the night layer */
     seam:{elf_f:.24},/* below the waist, where leather meets the green cloak: a thin darker line on the leather and a slight lift on the cloth, this strong */
-    castk:{goblin:[.62,.6]},footk:{goblin:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
+    castk:{goblin:[.62,.6],boar:[.7,.6]},footk:{goblin:[1,.7],boar:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
 const Fv=(k,q)=>R.f&&R.LOOK.F[k][q]!=null?R.LOOK.F[k][q]:R.LOOK[k][q];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* which subject a picture belongs to: 'hero' (the approved male knight), 'kf' female knight, 'elf', 'mage', 'orc' or ''. The approved ones keep their exact values;
    the others sort their pixels into the materials of the shared standard (docs/art/입체감-공통기준.md) with MAT */
 const KIND=new WeakMap(),GEO=new WeakMap();/* GEO: where the feet are and how tall the figure stands, as shares of the cell, so every motion of a figure is shaded alike */
-const MOBK={orc:'orc',goblin:'goblin'},CELLS=new WeakMap();/* CELLS: how many frames a sheet row holds *//* monsters so far: sheet name, kind */
+const MOBK={orc:'orc',goblin:'goblin',boar:'boar'},CELLS=new WeakMap(),ANIM=new WeakMap();/* CELLS: how many frames a sheet row holds *//* monsters so far: sheet name, kind */
 R.kind=im=>{let k=KIND.get(im);if(k!==undefined)return k;k='';
   if(im.mob){if(MOBK[im.mob]&&im.geo){k=MOBK[im.mob];GEO.set(im,im.geo)}}/* motion packs (?mo=1) draw from a canvas that carries its own name and measures */
-  else if(im.src){const m=/\/mobs\/(?:soft\/)?([a-z0-9]+)_([a-z]+)\./.exec(im.src),M=m&&MOBK[m[1]]&&window.MOBART_META&&MOBART_META[m[1]];if(M&&M[m[2]]){k=MOBK[m[1]];const c=M[m[2]];CELLS.set(im,c[0]);GEO.set(im,[c[4]/c[2],M.h/c[2]])}}
+  else if(im.src){const m=/\/mobs\/(?:soft\/)?([a-z0-9]+)_([a-z]+)\./.exec(im.src),M=m&&MOBK[m[1]]&&window.MOBART_META&&MOBART_META[m[1]];if(M&&M[m[2]]){k=MOBK[m[1]];const c=M[m[2]];CELLS.set(im,c[0]);ANIM.set(im,m[2]);GEO.set(im,[c[4]/c[2],M.h/c[2]])}}
   else if(window.KSPR)for(const n in KSPR.sets){const S=KSPR.sets[n];const q0=/^(knight_m|knight_f|elf|mage)(_|$)/.exec(n);if(S&&q0)for(const T of[S,S.mv||{}])for(const a in T)if(T[a]&&T[a].strips&&T[a].strips.some(q=>q.c===im)){k={knight_m:'hero',knight_f:'kf',elf:n.slice(0,5)}[q0[1]]||q0[1];
     const C=T[a].C,B=im.box,s=B?B.s:im.height,oy=B?B.oy:0;GEO.set(im,[((C-20)/C*s-oy)/im.height,194/C*s/im.height]);CELLS.set(im,Math.round(im.width/(T[a].strips.find(q=>q.c===im).w||im.height)))}}/* mv, box: extra attack strips and strips with their empty edges cut off, where they exist */
   KIND.set(im,k);return k};
@@ -48,7 +49,8 @@ R.kind=im=>{let k=KIND.get(im);if(k!==undefined)return k;k='';
 const MAT={kf:(a,b,c,s,L)=>skin(a,b,c,s,L)?'face':s<.24&&L>70?'metal':'cloth',
   elf:(a,b,c,s,L)=>skin(a,b,c,s,L)?'face':s<.16&&L>125?'metal':brown(a,b,c,s,L)?'leather':'fabric',
   mage:(a,b,c,s,L)=>Math.min(a,b,c)>205?'glow':skin(a,b,c,s,L)?'face':a>b&&b>c&&s>.45&&L>115?'gold':brown(a,b,c,s,L)?'leather':'fabric',
-  goblin:(a,b,c,s,L)=>b>=a*.97&&b>c*1.12?'skin':s<.2&&b<c*1.12?'metal':a>b&&b>c&&s>.24&&L>88?'straw':'leather'};
+  goblin:(a,b,c,s,L)=>b>=a*.97&&b>c*1.12?'skin':s<.2&&b<c*1.12?'metal':a>b&&b>c&&s>.24&&L>88?'straw':'leather',
+  /* coarse fur, the bare snout, tusks, the thorny vines on the back */boar:(a,b,c,s,L)=>L>150&&s<.36?'bone':b>=a*.9&&s>.28&&b>c*1.2?'vine':L>122&&b<a*.85?'hide':'fur'};
 MAT.elf_m=MAT.elf_f=MAT.elf;
 const skin=(a,b,c,s,L)=>a>b&&b>c&&s>.14&&s<.5&&L>115&&a-b>=(b-c)*.8,brown=(a,b,c,s,L)=>a>b&&b>=c&&s>.18&&L<115;
 /* silhouettes, 72 px tall at most: upper half with the fade toward the head, lower half the feet only */
@@ -84,7 +86,7 @@ R.shade=function*(d,W,H,kind,im){const N=W*H,A=new Float32Array(N),l=new Float32
   const MT=MAT[kind],FL=R.f?R.LOOK.F:null,gain=FL&&FL.gain[kind]||1,FC=R.LOOK.F.face,ds=FL&&FL.low[kind]||1,S=R.LOOK.shade,SM=FL&&FL.mat[kind]?Object.assign({},S,FL.mat[kind]):S,Q=R.LOOK.normal,lx=-.58,ly=-.5,lz=.64,fold=R.m?Q.mixFold:Q.fold;let sum=0,num=0;const nf=R.n?new Float32Array(N):null;/* mixFold: with m on, the folds are already deepened there */
   if(R.n){for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*W+1;x<W-1;x++,i++){if(A[i]<.03)continue;/* height = roundness + painted light and dark */const nx=-(B[i+1]-B[i-1])*r*Q.round-(F[i+1]-F[i-1])/255*fold,ny=-(B[i+W]-B[i-W])*r*Q.round-(F[i+W]-F[i-W])/255*fold;nf[i]=(nx*lx+ny*ly+lz)/Math.sqrt(nx*nx+ny*ny+1)/lz;sum+=nf[i]*A[i];num+=A[i]}}sum=sum/Math.max(1,num)||1}/* the mean stays 1: the figure as a whole gets neither darker nor lighter */
   /* where the hat ends in each frame: from the first row with a wide enough run of straw */
-  const fx=FL&&FL.even[kind]&&CELLS.get(im)?new Uint8Array(N):null;let hat=null;const bl=FL&&FL.blade[kind]||0;if(FL&&FL.hat[kind]&&CELLS.get(im)){const n=CELLS.get(im),cw=W/n,need=fh*.16;hat=new Float32Array(n).fill(-1);
+  const st=FL&&FL.still[kind]&&FL.still[kind]==ANIM.get(im),fx=FL&&(FL.even[kind]||st)&&CELLS.get(im)?new Uint8Array(N):null;let hat=null;const bl=FL&&FL.blade[kind]||0;if(FL&&FL.hat[kind]&&CELLS.get(im)){const n=CELLS.get(im),cw=W/n,need=fh*.16;hat=new Float32Array(n).fill(-1);
     for(let c=0;c<n;c++){for(let y=1;y<H-1&&hat[c]<0;y++){let q=0;for(let x=Math.ceil(c*cw);x<(c+1)*cw;x++){const i=y*W+x,k=i*4;if(A[i]<.5)continue;const a=d[k],b=d[k+1],e=d[k+2],m=Math.max(a,b,e);if(MT(a,b,e,m?(m-Math.min(a,b,e))/m:0,l[i]/A[i])=='straw')q++}if(q>=need)hat[c]=y+fh*FL.hat[kind]}}yield}
   /* share of cloak around each pixel: 0 leather, 1 cloth, in between along the seam */
   const sk=FL&&FL.seam[kind]||0;let SE=null;if(sk){SE=new Float32Array(N);for(let i=0,k=0;i<N;i++,k+=4)if(A[i]>.03&&d[k+1]>d[k]*.9&&Math.max(d[k],d[k+1])>d[k+2]*1.25)SE[i]=A[i];yield;const q=Math.max(1,Math.round(fh*.012)),AB=yield* blur(A.slice(),W,H,q);yield* blur(SE,W,H,q);for(let i=0;i<N;i++)SE[i]/=Math.max(.05,AB[i]);
@@ -95,17 +97,18 @@ R.shade=function*(d,W,H,kind,im){const N=W*H,A=new Float32Array(N),l=new Float32
         const gx=(B[i+1]-B[i-1])*r,gy=(B[i+W]-B[i-W])*r;let e=(gx*.7+gy*.7)*S.side*2;f*=1+(e>.12?.12:e<-.12?-.12:e);/* the side turned from the light */
         let q=(L-M[i]/Math.max(.05,B[i]))*SM[mat];q=q>S.lim?S.lim:q<-S.lim?-S.lim:q;f*=Math.max(.6,(L+q)/Math.max(12,L))}
       if(R.n){const s=1+(nf[i]/sum-1)*Q[mat]*.7;f*=s<Q.lo?Q.lo:s>Q.hi?Q.hi:s}
-      if(FL){const t=(y-y0)/fh;if(mat=='skin'){if(f>1)f=1+(f-1)*FL.skinHi;f*=FL.skin}else if((mat=='leather'||mat=='straw'||mat=='hat'||kind=='orc'&&mat=='cloth')&&f>1)f=1+(f-1)*FL.leather;
+      if(FL){const t=(y-y0)/fh;if(mat=='hide'){if(f>1)f=1+(f-1)*FL.skinHi}else if(mat=='skin'){if(f>1)f=1+(f-1)*FL.skinHi;f*=FL.skin}else if((mat=='leather'||mat=='straw'||mat=='hat'||mat=='fur'||mat=='vine'||kind=='orc'&&mat=='cloth')&&f>1)f=1+(f-1)*FL.leather;
         else if(mat=='fabric'&&f>1)f=1+(f-1)*FL.fabric;
         else if(kind=='stone'&&t>.72){const q=Math.min(1,(t-.72)/.28);f*=1-FL.root*q*q}
         else if((kind=='hero'||kind=='kf')&&mat=='metal'&&t>.13&&t<.45){let q=(mx*f-150)/50;q=q<0?0:q>1?1:q;f*=1-FL.armor*q*Math.min(1,(t-.13)/.05,(.45-t)/.05)}}
       if(MT){f*=gain;if(SE&&mat!='face'&&mat!='metal'&&L<125){const t=(y-y0)/fh,u=SE[i],w=Math.min(1,(t-.42)/.06,(.86-t)/.06);if(w>0)f*=1+sk*w*4*u*(1-u)*(u<.5?-1:.4)}
         if(bl&&mat=='metal'){let e=((A[i+1]-A[i-1])*.6+(A[i+W]-A[i-W])*.5)*1.2;f*=1+bl*(e>1?1:e<-1?-1:e)}if(mat=='face')f=f<FC[0]?FC[0]:f>FC[1]?FC[1]:f;else if(mat=='glow')f=1;if(fx)fx[i]=mat=='face'||mat=='glow'?2:1}
+      if(st)fx[i]=1;
       if(f>1){const u=mx*f;if(u>190)f=Math.max(1,(190+50*(1-Math.exp((190-u)/50)))/mx)}/* bright parts level off at 240, so armour never turns to a white gloss; a pixel painted brighter stays as it is */
       d[k]=a*f;d[k+1]=b*f;d[k+2]=c*f}}
-  if(fx){const n=CELLS.get(im),cw=W/n;for(let c=0;c<n;c++){yield;const x0=Math.round(c*cw),x1=Math.round((c+1)*cw);let was=0,fix=0,now=0;
+  if(fx){const n=CELLS.get(im),cw=W/n;let aim=1;for(let c=0;c<n;c++){yield;const x0=Math.round(c*cw),x1=Math.round((c+1)*cw);let was=0,fix=0,now=0;
       for(let y=1;y<H-1;y++)for(let x=x0;x<x1;x++){const i=y*W+x,m=fx[i];if(!m)continue;const k=i*4,L=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*A[i];was+=l[i];if(m==2)fix+=L;else now+=L}
-      let q=now>0?(was-fix)/now:1;q=q<.88?.88:q>1.14?1.14:q;if(Math.abs(q-1)<.002)continue;
+      if(st&&!c){aim=was>0?now/was:1;continue}let q=now>0?(was*aim-fix)/now:1;q=q<.88?.88:q>1.14?1.14:q;if(Math.abs(q-1)<.002)continue;
       for(let y=1;y<H-1;y++)for(let x=x0;x<x1;x++){const i=y*W+x;if(fx[i]!=1)continue;const k=i*4,mx=Math.max(d[k],d[k+1],d[k+2]),f=q>1&&mx*q>240?Math.max(1,240/mx):q;d[k]*=f;d[k+1]*=f;d[k+2]*=f}}}};
 /* a rock's picture with its shading, made once */
 R.rock=s=>{if(!R.m&&!R.n||!s.painted)return s;const o=s.rel;if(o&&o.src===s.c&&o.key==R.key)return o;const w=s.c.width,h=s.c.height,c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(s.c,0,0);const I=g.getImageData(0,0,w,h);for(const _ of R.shade(I.data,w,h,'stone'));g.putImageData(I,0,0);

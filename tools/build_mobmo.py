@@ -297,6 +297,13 @@ def step(ph, duty):
     return -1 + 2 * float(sm(s)), float(np.sin(np.pi * s) ** .8), float(-.75 + 1.25 * sm(s * 1.15))
 
 
+def outline(shape, pts):
+    """1 inside the outline (cell coordinates), soft over a pixel"""
+    g = np.zeros(shape[:2], np.float32)
+    cv2.fillPoly(g, [np.int32(np.round(np.add(pts, PAD)))], 1)
+    return cv2.GaussianBlur(g, (0, 0), .6)[..., None]
+
+
 class Fig:
     """one facing of a jointed monster"""
 
@@ -310,6 +317,8 @@ class Fig:
         P = PAD
         s.arms = [dict(A, j=[(x + P, y + P) for x, y in A['j']], poly=[(x + P, y + P) for x, y in A['poly'] or []], w=max(max(q) if isinstance(q, tuple) else q for q in A['r'])) for A in (JOINTS.get(typ) or [[]] * 5)[r]]
         s.legs, s.arms, s.body = split(im, row, s.arms, H, R.get('lender'))
+        if 'base' in row:                         # the hips end in a rounded stone, not in the cut of a thigh
+            s.body = s.body * outline(im.shape, [(-P, -P), *row['base'], (im.shape[1], -P)])
         for A in s.arms:
             A['c'] = Chain(A['j'], im.shape[:2])
         L2 = []
@@ -318,6 +327,11 @@ class Fig:
                 c = L['copy']
                 lay = cv2.warpAffine(lay, np.float32([[1, 0, c[0]], [0, 1, c[1]]]), (lay.shape[1], lay.shape[0])) * np.float32([.8, .8, .8, 1])
                 L = dict(L, hip=(L['hip'][0], L['hip'][1]))
+            if 'keep' in L:                       # dark slivers of what stood beside the leg go
+                lay = lay * outline(im.shape, L['keep'])
+            if 'slant' in L:                      # the thigh of a borrowed leg leans in to this hip, the foot stays
+                y0, k = L['slant'][0] + P, L['slant'][1]
+                lay = cv2.remap(lay, np.float32(s.x - k * np.maximum(0, y0 - s.y)), np.float32(s.y), cv2.INTER_LINEAR)
             j = feet(L, lay, H, s.side)
             if j is not None:
                 L2.append(dict(L, lay=lay, j=j, c=Chain(j, im.shape[:2])))

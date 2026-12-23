@@ -8,7 +8,7 @@
      h  맞는 자세 시험: 돌 골렘, 오우거, 스켈레톤(방패), 청동 태엽 전갈(기계)
      d  쓰러지는 그림 오류 고침: 청동 태엽 전갈이 남서쪽으로 쓰러질 때 두 마리로 보이던 것 (tools/fix_mob_die.py)
    메모리: 한 종류의 그림은 파일 하나(<종류>.pack)에 동작·방향별로 따로 들어 있고, 화면에 나온 동작·방향만 풀어 둡니다. 같은 종류는 몇 마리든 함께 씁니다.
-   푼 그림의 합이 한도(CAP)를 넘으면 오래 안 쓴 것부터, 한도 안이어도 45초 동안 안 쓴 것은 비웁니다. m이 켜진 종류는 원래 시트를 아예 불러오지 않습니다. */
+   푼 그림의 합이 한도(CAP)를 넘으면 오래 안 쓴 것부터, 한도 안이어도 12초 동안 안 쓴 것은 비웁니다. m이 켜진 종류는 원래 시트를 아예 불러오지 않습니다. */
 (function(){'use strict';
 const KEYS='mthd',q=(/[?&]mo=([a-z0-9]+)/.exec(location.search)||[])[1]||'',META=window.MOBMO_META,B=window.MOBART,BM=window.MOBART_META;
 const F={m:0,t:0,h:0,d:0,KEYS};window.MOBMO=F;
@@ -21,26 +21,26 @@ const ROW=[2,1,0,1,2,3,4,3],FLIP=[1,1,0,0,0,0,0,1];
 
 /* ---------- the pictures ---------- */
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
-F.CAP=(COARSE?40:80)*1e6;F.KEEP=45;/* bytes of opened strips; seconds an unused strip stays */
+F.CAP=(COARSE?40:80)*1e6;F.KEEP=12;/* bytes of opened strips; seconds an unused strip stays */
 const PACK={},OPEN=new Set();let bytes=0,peak=0,tick=0,now=0,clk=-1;
 /* file: null while it loads, false if it could not be had (then the painted sheets are used as before) */
 function pack(t){let p=PACK[t];if(p)return p;p=PACK[t]={file:null,s:{}};
-  fetch('art/mobs/mo/'+t+'.pack?v=3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{p.file=b},e=>{p.file=false;console.warn('MOBMO: missing',t,e)});return p}
+  fetch('art/mobs/mo/'+t+'.pack?v=3').then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>{p.file=b},e=>{p.file=false;console.warn('MOBMO: missing',t,e)});return p}
 /* one strip = one motion in one facing. Its canvas object lives on when it is emptied, so what world/figclear.js made from it stays valid */
-function strip(t,an,r){const p=pack(t);if(!p.file)return null;const k=an+r;let S=p.s[k];if(!S){const c=META[t][an][r];S=p.s[k]={c,cv:document.createElement('canvas'),st:0,used:now,tk:tick};S.cv.width=S.cv.height=0}
-  S.used=now;S.tk=tick;if(!S.st){S.st=1;const c=S.c,b=new Blob([new Uint8Array(p.file,c[5],c[6])],{type:'image/webp'});
+function strip(t,an,r){const p=pack(t);if(!p.file)return null;const k=an+r;let S=p.s[k];if(!S){const c=META[t][an][r];S=p.s[k]={c,cv:document.createElement('canvas'),st:0,used:now,tk:tick};S.cv.width=S.cv.height=1;S.cv.src=t+'/'+k/* a name, as an <img> has: world/crowd.js tells pictures apart by it */}
+  S.used=now;S.tk=tick;if(!S.st){S.st=1;const c=S.c,b=p.file.slice(c[5],c[5]+c[6],'image/webp');
     open(b).then(im=>{S.cv.width=c[0]*c[1];S.cv.height=c[2];S.cv.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0);if(im.close)im.close();S.st=2;S.used=now;S.tk=tick;OPEN.add(S);bytes+=c[0]*c[1]*c[2]*4;if(bytes>peak)peak=bytes;if(bytes>F.CAP)tidy()},e=>{S.st=3;console.warn('MOBMO: cannot open',t,an,r,e)})}
   return S.st===2?S:null}
 const open=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{ok(im);URL.revokeObjectURL(u)};im.onerror=no;im.src=u});
 /* never one that was drawn in the last seconds: figclear.js may still be reading it */
 const REST=6;
-function shut(S){OPEN.delete(S);bytes-=S.c[0]*S.c[1]*S.c[2]*4;S.cv.width=S.cv.height=0;S.st=0}
+function shut(S){OPEN.delete(S);bytes-=S.c[0]*S.c[1]*S.c[2]*4;S.cv.width=S.cv.height=1;S.st=0}/* 1 x 1, not 0: a late reader then draws nothing instead of failing */
 function tidy(){for(const S of OPEN)if(now-S.used>F.KEEP&&tick-S.tk>240)shut(S);if(bytes<=F.CAP)return;
   for(const S of[...OPEN].sort((a,b)=>a.used-b.used)){if(bytes<=F.CAP*.85)break;if(now-S.used>REST&&tick-S.tk>240)shut(S)}}
 /* real time, not game time: the game clock may jump */
 let last=0;const beat=time=>{if(time===clk)return;clk=time;tick++;now=performance.now()/1000;if(now-last>2){last=now;tidy()}};
 setInterval(()=>{now=performance.now()/1000;tick+=60;tidy()},5000);/* also when no such monster is on screen any more */
-F.info=()=>({open:OPEN.size,mb:+(bytes/1e6).toFixed(1),peak:+(peak/1e6).toFixed(1),files:+(Object.values(PACK).reduce((a,p)=>a+(p.file?p.file.byteLength:0),0)/1e6).toFixed(1),types:Object.keys(PACK).length});
+F.info=()=>({open:OPEN.size,mb:+(bytes/1e6).toFixed(1),peak:+(peak/1e6).toFixed(1),files:+(Object.values(PACK).reduce((a,p)=>a+(p.file?p.file.size:0),0)/1e6).toFixed(1),types:Object.keys(PACK).length});
 const on=t=>F.m&&F.has(t)&&pack(t).file!==false;
 /* the area warm-up: the standing and walking strips of the types that live here */
 const sheets0=B.sheets,ready0=B.ready;

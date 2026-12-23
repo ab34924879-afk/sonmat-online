@@ -137,6 +137,7 @@ html.ui3 body.touch.dock:not(.port) .hi>.skw{margin-top:2px}html.hot10.ui3 body.
 /* B-108 phone: skill names of four letters and more fit inside the slot frame and the round button, nothing cut (data-nl = letters in the name, skills only; long gear names keep their dots) */
 body.touch.dock #hot .hs[data-nl] .hl,body.touch.dock #tCtl .tsk[data-nl] .tn{max-width:none!important;overflow:visible!important;text-overflow:clip}
 body.touch.dock.port #hot .hs[data-nl="5"] .hl{letter-spacing:-.5px}
+/* the mouse-wheel mark sat on the last letter; phones have no wheel (landscape already hides it) */body.touch.dock.port #hot .hs.wsel::after{display:none!important}
 html.hot10.ui3 body.touch.dock:not(.port) #hot .hs[data-nl="4"] .hl{font-size:10px;letter-spacing:-.8px;position:relative;top:.5px}
 html.hot10.ui3 body.touch.dock:not(.port) #hot .hs[data-nl="5"] .hl{font-size:9px;letter-spacing:-1.4px}
 html.ui3 body.touch.dock:not(.port) #tCtl .tsk[data-nl="4"] .tn{font-size:9.5px;letter-spacing:-.6px}

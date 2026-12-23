@@ -9324,7 +9324,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b570: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
@@ -9947,7 +9947,7 @@ const SND=(()=>{
      music: one track per region, streamed through two <audio> elements that crossfade on a region change.
      hits and deaths: short pre-mixed samples per monster body type. If a file cannot load (offline, opened as a
      local file) everything falls back to the synthesised sounds above. */
-  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',thicket:'thicket',plains:'plains',title:'title',meadow:'meadow'};
+  const AUD='audio/',BGM={town:'town',harbor:'harbor',ember:'ember',field:'field',forest:'forest',wolf:'wolf',orc:'orc',desert:'desert',giant:'giant',volcano:'volcano',sea:'sea',dungeon:'dungeon',thicket:'thicket',plains:S2.m?'rejoice':'plains'/* b571: chosen by the operator; ?snd=0 plays the old track */,title:'title',meadow:'meadow'};
   const MUS={ok:false,el:null,g:null,name:null,tm:0};
   /* b355: the title track is fetched whole as soon as the page loads and played from memory, so the first screen
      has music right away instead of waiting for the tap and then for the file to stream in */
@@ -10258,12 +10258,12 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curS
 const bind=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 $('bTgt').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget()});
 let btnHeld=false,atkNext=null;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;{if(drag&&drag.btn)return;const dn=!(target&&!target.dead)&&!window.__INT.on&&NPCS.find(n=>n.inside&&dist(P,n)<2.4&&(!n.inside.F||SHOPW.isIn(n.inside)));if(dn){openShop(dn);return}}
-  /* b570: nothing picked: this one press picks the nearest monster already in reach (one fighting the hero first) and strikes it. It never looks further, and when that
+  /* b571: nothing picked: this one press picks the nearest monster already in reach (one fighting the hero first) and strikes it. It never looks further, and when that
      monster falls the attack ends there: the next one needs another press */
   if(started&&!P.dead&&!P.voy&&!(target&&!target.dead)){let b=null,bs=1e9;for(const m of FOES()){if(m.dead||calm(m)||layOf(m)!=layOf(P))continue;const d=dist(P,m);if(d>Math.max(2.5,rangeP(m))||!los(P.x,P.y,m.x,m.y))continue;const sc=d-(m.st=='chase'&&m.aggro?100:0);if(sc<bs){bs=sc;b=m}}if(b)target=b}
   doAttack();
   /* one tap is enough: lock on to the target (picked or just hit) and keep attacking it until it dies, the same as tapping the monster itself */
-  const tm=target||P.pend;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)){atkLock(tm);/* b570: pressed while the stick is held: the order waits for the stick to be let go */atkNext=joy.x||joy.y?{m:tm,t:1.5}:null}});
+  const tm=target||P.pend;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)){atkLock(tm);/* b571: pressed while the stick is held: the order waits for the stick to be let go */atkNext=joy.x||joy.y?{m:tm,t:1.5}:null}});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
 addEventListener('pointerup',()=>{for(const b of document.querySelectorAll('.tsk,#bTgt,#bAtk')){b._up=true;clearTimeout(b._lp);b.classList.remove('lift')}},true);
 /* b334 touch button cells: target, attack and the four skill slots each own one of six cells; they can swap cells but never leave the grid */
@@ -11354,7 +11354,7 @@ const icU=(s,p)=>s.replace(/\bid="([\w-]+)"/g,`id="$1_${p}"`).replace(/url\(#([\
 let hotSig='';const STORE_MAX=40;P.store=P.store||[];
 /* the two round skill buttons on touch screens: anything from the skill window (or a hp/mp potion) can be dragged onto them */
 P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);let spinSvg=null;
-/* b570: a skill pressed in the last half second of its cooldown is not lost: that one press goes off the moment the cooldown ends.
+/* b571: a skill pressed in the last half second of its cooldown is not lost: that one press goes off the moment the cooldown ends.
    Cooldown, MP and damage are untouched, and one press is still one cast */
 let skBuf=null;function skEarly(v,go){skBuf=null;if(!started||P.dead||v=='sk:atk'||skReady(v))return false;if((v=='sk:main'?P.skCd:P.cds[v])>.5)return false;skBuf={v,go,t:.6,tg:target};return true}
 function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||blockUI()||target!==b.tg){skBuf=null;return}if(skReady(b.v)){skBuf=null;b.go()}}
@@ -12275,7 +12275,7 @@ $('chatIn').addEventListener('focus',()=>keys.clear());
 $('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;if(window.DUEL&&DUEL.cmd(t))return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff','lc');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
 document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false,sup:1};b._now=false;
-  /* b570: a skill goes off as the finger lands, like the round buttons (it used to wait for the finger to lift). Potions, scrolls and gear still go on release, and so does everything while a window is open for dragging */
+  /* b571: a skill goes off as the finger lands, like the round buttons (it used to wait for the finger to lift). Potions, scrolls and gear still go on release, and so does everything while a window is open for dragging */
   if(e.pointerType=='touch'&&v&&SKL[v]&&wOK(v)&&!uiOpen){b._now=true;b._tap=null;useHot(k);if(tHold)tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true};return}
   if(e.pointerType=='touch')b._tap={id:e.pointerId,x:e.clientX,y:e.clientY}});
   /* touch: use the slot on pointerup, because browsers send no click for a second finger while the joystick is held */
@@ -12866,7 +12866,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     /* auto-attack keeps going while moving; when the held target dies the attack stops there (no switching to another monster) */
     /* b438: a move order (keys or joystick) ends the attack order; a plain click's order ends after its one blow */
     if(mobHold&&manual)atkStop();
-    /* b570: attack pressed with the stick held: once the stick is let go (within 1.5 s) the hero stands and keeps striking that monster, if it is still picked and in reach */
+    /* b571: attack pressed with the stick held: once the stick is let go (within 1.5 s) the hero stands and keeps striking that monster, if it is still picked and in reach */
     if(atkNext){const q=atkNext;if((q.t-=dt)<=0||q.m.dead||target!==q.m)atkNext=null;else if(!manual){atkNext=null;if(!mobHold&&dist(P,q.m)<=rangeP(q.m)+.3&&los(P.x,P.y,q.m.x,q.m.y))atkLock(q.m,true)}}
     if(mOnce&&(mobHold!==mOnce.m||atkSeq>mOnce.n)){if(mobHold===mOnce.m&&!(mPress&&mPress.m===mobHold))mobHold=null;mOnce=null}
     if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}

@@ -29,6 +29,8 @@ R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: 
       the goblin's deep-layered straw cape and its sickle (reviews 2026-12-23) */
     hat:{goblin:.24},/* a woven hat: the top of the figure, this share of its height, is smoother than the straw cape below */
     blade:{goblin:.22},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
+    bladen:{goblin:1.6},/* the same at night, on the blade alone: only its lit edge, in the night layer */
+    seam:{elf_f:.24},/* below the waist, where leather meets the green cloak: a thin darker line on the leather and a slight lift on the cloth, this strong */
     castk:{goblin:[.62,.6]},footk:{goblin:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
 const Fv=(k,q)=>R.f&&R.LOOK.F[k][q]!=null?R.LOOK.F[k][q]:R.LOOK[k][q];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -84,6 +86,9 @@ R.shade=function*(d,W,H,kind,im){const N=W*H,A=new Float32Array(N),l=new Float32
   /* where the hat ends in each frame: from the first row with a wide enough run of straw */
   const fx=FL&&FL.even[kind]&&CELLS.get(im)?new Uint8Array(N):null;let hat=null;const bl=FL&&FL.blade[kind]||0;if(FL&&FL.hat[kind]&&CELLS.get(im)){const n=CELLS.get(im),cw=W/n,need=fh*.16;hat=new Float32Array(n).fill(-1);
     for(let c=0;c<n;c++){for(let y=1;y<H-1&&hat[c]<0;y++){let q=0;for(let x=Math.ceil(c*cw);x<(c+1)*cw;x++){const i=y*W+x,k=i*4;if(A[i]<.5)continue;const a=d[k],b=d[k+1],e=d[k+2],m=Math.max(a,b,e);if(MT(a,b,e,m?(m-Math.min(a,b,e))/m:0,l[i]/A[i])=='straw')q++}if(q>=need)hat[c]=y+fh*FL.hat[kind]}}yield}
+  /* share of cloak around each pixel: 0 leather, 1 cloth, in between along the seam */
+  const sk=FL&&FL.seam[kind]||0;let SE=null;if(sk){SE=new Float32Array(N);for(let i=0,k=0;i<N;i++,k+=4)if(A[i]>.03&&d[k+1]>d[k]*.9&&Math.max(d[k],d[k+1])>d[k+2]*1.25)SE[i]=A[i];yield;const q=Math.max(1,Math.round(fh*.012)),AB=yield* blur(A.slice(),W,H,q);yield* blur(SE,W,H,q);for(let i=0;i<N;i++)SE[i]/=Math.max(.05,AB[i]);
+    /* a figure that is falling or lying has no waist line to go by: those frames are left out */const n=CELLS.get(im)||1,cw=W/n;for(let c=0;c<n;c++){yield;const x0=Math.round(c*cw),x1=Math.round((c+1)*cw);let top=-1;for(let y=0;y<H&&top<0;y++){let q=0;for(let x=x0;x<x1;x++)if(A[y*W+x]>.5)q++;if(q>fh*.05)top=y}if(top<0||top>y0+fh*.12)for(let y=0;y<H;y++)SE.fill(0,y*W+x0,y*W+x1)}}
   for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*W+1,k=i*4;x<W-1;x++,i++,k+=4){if(d[k+3]<8)continue;const a=d[k],b=d[k+1],c=d[k+2],mx=Math.max(a,b,c),mn=Math.min(a,b,c),sat=mx?(mx-mn)/mx:0,L=l[i]/A[i];
       let mat=MT?MT(a,b,c,sat,L):kind=='stone'?'stone':sat<.24&&L>70?'metal':kind=='orc'&&b>=a*.97&&b>c*1.15?'skin':'cloth';let f=1;if(hat&&mat=='straw'&&y<hat[Math.min(hat.length-1,x*hat.length/W|0)])mat='hat';
       if(R.m){const t=Math.max(0,Math.min(1.1,(y-y0)/fh));f*=1+S.top*ds-(S.top+S.low)*ds*t*t;/* light falls off toward the ground */
@@ -94,7 +99,8 @@ R.shade=function*(d,W,H,kind,im){const N=W*H,A=new Float32Array(N),l=new Float32
         else if(mat=='fabric'&&f>1)f=1+(f-1)*FL.fabric;
         else if(kind=='stone'&&t>.72){const q=Math.min(1,(t-.72)/.28);f*=1-FL.root*q*q}
         else if((kind=='hero'||kind=='kf')&&mat=='metal'&&t>.13&&t<.45){let q=(mx*f-150)/50;q=q<0?0:q>1?1:q;f*=1-FL.armor*q*Math.min(1,(t-.13)/.05,(.45-t)/.05)}}
-      if(MT){f*=gain;if(bl&&mat=='metal'){let e=((A[i+1]-A[i-1])*.6+(A[i+W]-A[i-W])*.5)*1.2;f*=1+bl*(e>1?1:e<-1?-1:e)}if(mat=='face')f=f<FC[0]?FC[0]:f>FC[1]?FC[1]:f;else if(mat=='glow')f=1;if(fx)fx[i]=mat=='face'||mat=='glow'?2:1}
+      if(MT){f*=gain;if(SE&&mat!='face'&&mat!='metal'&&L<125){const t=(y-y0)/fh,u=SE[i],w=Math.min(1,(t-.42)/.06,(.86-t)/.06);if(w>0)f*=1+sk*w*4*u*(1-u)*(u<.5?-1:.4)}
+        if(bl&&mat=='metal'){let e=((A[i+1]-A[i-1])*.6+(A[i+W]-A[i-W])*.5)*1.2;f*=1+bl*(e>1?1:e<-1?-1:e)}if(mat=='face')f=f<FC[0]?FC[0]:f>FC[1]?FC[1]:f;else if(mat=='glow')f=1;if(fx)fx[i]=mat=='face'||mat=='glow'?2:1}
       if(f>1){const u=mx*f;if(u>190)f=Math.max(1,(190+50*(1-Math.exp((190-u)/50)))/mx)}/* bright parts level off at 240, so armour never turns to a white gloss; a pixel painted brighter stays as it is */
       d[k]=a*f;d[k+1]=b*f;d[k+2]=c*f}}
   if(fx){const n=CELLS.get(im),cw=W/n;for(let c=0;c<n;c++){yield;const x0=Math.round(c*cw),x1=Math.round((c+1)*cw);let was=0,fix=0,now=0;
@@ -109,10 +115,13 @@ R.rock=s=>{if(!R.m&&!R.n||!s.painted)return s;const o=s.rel;if(o&&o.src===s.c&&o
    Made from the finished row when night first needs it; until then the plain row stands in. D: FIGS row */
 const NQ=[];
 function* nightG(D){const n=D.n,W=D.W,H=D.H,w=W*n,g0=mk(w,H),g=g0.getContext('2d',{willReadFrequently:true});g.drawImage(D.c,0,0);const I=g.getImageData(0,0,w,H),d=I.data,N=w*H,A=new Float32Array(N),L=new Float32Array(N);yield;
-  for(let i=0,k=0;i<N;i++,k+=4){A[i]=d[k+3]/255;L[i]=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*A[i]}yield;const B=yield* blur(A.slice(),w,H,1),M=yield* blur(L.slice(),w,H,4),MA=yield* blur(A.slice(),w,H,4),F=R.LOOK.F,dim=F.ndim[D.kd]||F.dim;
+  for(let i=0,k=0;i<N;i++,k+=4){A[i]=d[k+3]/255;L[i]=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*A[i]}yield;const B=yield* blur(A.slice(),w,H,1),M=yield* blur(L.slice(),w,H,4),MA=yield* blur(A.slice(),w,H,4),F=R.LOOK.F,dim=F.ndim[D.kd]||F.dim,bn=F.bladen[D.kd]||0;
+  /* the blade: metal in one piece at the edge of the figure (grey rags are metal in specks only) */
+  let K=null;if(bn){K=new Float32Array(N);for(let i=0,k=0;i<N;i++,k+=4)if(A[i]>.5){const a=d[k],b=d[k+1],c=d[k+2],m=Math.max(a,b,c);if(MAT[D.kd](a,b,c,m?(m-Math.min(a,b,c))/m:0,L[i]/A[i])=='metal')K[i]=1}yield;
+    const S=yield* blur(K.slice(),w,H,2),V=yield* blur(A.slice(),w,H,2);for(let i=0;i<N;i++)K[i]=K[i]&&S[i]/Math.max(.05,V[i])>.55&&MA[i]<.8?1:0;yield* blur(K,w,H,1)}
   for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*w+1,k=i*4;x<w-1;x++,i++,k+=4){if(d[k+3]<8)continue;const a=d[k],b=d[k+1],c=d[k+2],mx=Math.max(a,b,c),sat=mx?(mx-Math.min(a,b,c))/mx:0,l=L[i]/Math.max(.05,A[i]);
       let e=((B[i+1]-B[i-1])*.6+(B[i+w]-B[i-w])*.5)*3;e=e<0?0:e>1?1:e;/* outline toward the upper left */
-      let q=(l-M[i]/Math.max(.05,MA[i]))/28;q=q<-1?-1:q>1?1:q;const f=Math.max(.2,dim+F.edge*e+(sat<.3&&l>60?F.metal:F.muscle)*q);
+      let q=(l-M[i]/Math.max(.05,MA[i]))/28;q=q<-1?-1:q>1?1:q;const f=Math.max(.2,dim+F.edge*e+(sat<.3&&l>60?F.metal:F.muscle)*q)+(K&&K[i]>.2?bn*Math.max(0,Math.min(1,((K[i+1]-K[i-1])*.6+(K[i+w]-K[i-w])*.5)*2.5)):0);
       d[k]=Math.min(235,a*f);d[k+1]=Math.min(235,b*f);d[k+2]=Math.min(235,c*f)}}
   g.putImageData(I,0,0);yield;const o=mk(w,H);o.getContext('2d').drawImage(g0,0,0);g0.width=0;return o}
 R.night=(D,la)=>{if(!R.f||!D.kd||la<.02)return D.c;if(D.nc)return D.nc;if(!D.nq){D.nq=1;NQ.push([D,nightG(D)])}return D.c};

@@ -190,13 +190,13 @@ try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot
    arrive as the same sA/sB/sC/sE they always sent, so they are shown from the same sheets and nothing new goes over the network; their sheets are shared by
    everyone with that look, load on the first such blow and only while the sharp-set memory budget (HDMB) allows. While a sheet is still loading, or when
    there is no room, the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
-const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back',sC:'over',sE:'thrust'}};
+const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back6v2',sC:'over6v2',sE:'thrust6v3'}};
 function mixKey(look){const v=look&&wvar(look),k=v?look.cls+'_'+look.g+'_'+v:'';return MIXON&&MIX[k]?k:''}
 /* the extra sheets of a look nobody has shown for a minute are let go (they load again on the next such blow) */
 let relT=0;function mixFree(){const t=performance.now();if(t-relT<5000)return;relT=t;for(const k in SETS){const s=SETS[k];if(s&&s.mv&&t-(s.used||0)>60000){for(const a in s.mv)s.mv[a].strips=null;if(s.hdMB)s.hdMB-=s.mv.sB.mb;s.mv=null}}}
 function mixSheet(look,SH,an,load0,own){mixFree();const k=mixKey(look);if(!k||SH!==SETS[k])return null;
   /* not enumerable: the set's own loops (ready, bad, fade, trim) keep looking at the five approved sheets only */
-  if(!SH.mv){if(!load0||!MIX[k][an]&&!own)return null;const mv={};for(const a in MIX[k])mv[a]={src:k+'_atk_'+MIX[k][a]+'6v2.webp',C:300,n:6,B:194,hd:SH.atk.hd};
+  if(!SH.mv){if(!load0||!MIX[k][an]&&!own)return null;const mv={};for(const a in MIX[k])mv[a]={src:k+'_atk_'+MIX[k][a]+'.webp',C:300,n:6,B:194,hd:SH.atk.hd};
     const mb=setMB(mv,SH.atk.hd);if(!own&&SH.hdMB&&hdUsed()+mb>HDMB)return null;if(SH.hdMB)SH.hdMB+=mb;for(const a in mv){mv[a].mb=mb;load(mv[a])}Object.defineProperty(SH,'mv',{value:mv,writable:true,configurable:true})}
   const S=SH.mv[an];return S&&S.ready?S:null}
 K.mixes=look=>!!mixKey(look);
@@ -204,7 +204,11 @@ K.mixes=look=>!!mixKey(look);
 K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
 /* how that blow reads on the struck body, from the drawn blade tips: the edge crosses the screen along x,y (none for a thrust); at contact the blade's point is tx,ty px from
    the hero's feet and points along bx,by (row: sheet row) */
-K.mixBlow=(look,an,row)=>{const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
+K.mixBlow=(look,an,row)=>{
+  /* the approved swing keeps its own trail; only its contact blade is told here, so its hit effect can be shaped too (base:1) */
+  if(an==='sA'){const s=mixKey(look)+'_attack8.webp',W=window.BLADEWAY&&BLADEWAY[s],B=window.BLADETIP&&BLADETIP[s];if(!W||!B||!B[row]||!B[row][4])return null;
+    return{tx:B[row][4][0]*K.H,ty:B[row][4][1]*K.H,bx:W[row][0],by:W[row][1],base:1}}
+  const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
   const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:an==='sE'};if(o.thrust)return o;
   const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);if(l<.05)return null;o.x=x/l;o.y=y/l;return o};
 window.KSPR=K;

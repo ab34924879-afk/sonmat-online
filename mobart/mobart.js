@@ -24,7 +24,7 @@ A.pick=function(m,time,d,H){const M=META[m.type];if(!M)return null;const S=SETS[
   let an='idle',k=0;const n=a=>M[a]?M[a][0]:1;
   if(m.dead&&S.img.die){an='die';k=Math.min(n('die')-1,Math.floor((1-m.die/.6)*n('die')*1.5))}
   else if(m.dead){an='idle'}
-  else if(m.ak>0&&S.img.atk){an='atk';k=Math.max(0,Math.min(n('atk')-1,Math.floor((1-m.ak)*n('atk'))))}
+  else if((m._ft!=null?m._ft>=0:m.ak>0)&&S.img.atk){an='atk';k=m._ft!=null?Math.min(n('atk')-1,m._ft):Math.max(0,Math.min(n('atk')-1,Math.floor((1-m.ak)*n('atk'))))}/* _ft: the attack frame chosen by fieldfx/feel2.js (-1 = none), null when it is off */
   else if(m.fl>0){an='idle';k=0}
   else if(m._amt>0&&S.img.walk){an='walk';k=Math.floor(m._awk||0)%n('walk')}
   else{an='idle';k=Math.floor(time*4+m.ph*3)%n('idle')}

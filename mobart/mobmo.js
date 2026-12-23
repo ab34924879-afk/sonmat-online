@@ -1,7 +1,7 @@
 /* 손맛 온라인 · 몬스터 대기 자세와 걸음 다듬기 (mobart/mobmo.js, 시안. 기본 꺼짐)
    그림만 바꿉니다. 공격 속도, 피해량, 공격 범위, 이동 속도, 위치, 저장은 건드리지 않습니다. 원래 그림(art/mobs/*)도 그대로 둡니다.
    art/mobs/mo/에 새 대기·걷기 시트가 있는 대표 몬스터에만 적용됩니다(tools/build_mobmo.py가 승인된 대기 그림 한 장을 조금씩 굽혀서 만듦).
-   켜기: ?mo=1 (모두) 또는 글자를 골라서 ?mo=iwta. 몬스터 겹침(?crowd), 타격 시점(?feel) 시안과 따로 켜고 끕니다.
+   켜기: ?mo=1 (i, w, t) 또는 글자를 골라서 ?mo=iwta. a는 승인된 타격감(빌드 566)에 더해지므로 글자로 적을 때만 켜짐. 몬스터 겹침(?crowd), 타격 시점(?feel) 시안과 따로 켜고 끕니다.
      i  대기: 서로 다른 네 장을 번갈아 보이던 것을 한 자세의 호흡으로. 빠르기는 몸집에 맞게, 시작 시점은 한 마리마다 다르게
      w  걷기: 두 발이 번갈아 나가고, 디딘 발이 땅에서 밀리지 않게 실제 걸은 거리로 장면을 넘김. 멈출 때는 딛던 걸음을 마저 딛고 섬
      t  방향 전환: 반대로 돌 때 옆모습을 거쳐 돌고, 두 방향의 경계에서 왔다 갔다 하지 않음
@@ -9,7 +9,7 @@
 (function(){'use strict';
 const KEYS='iwta',q=(/[?&]mo=([a-z0-9]+)/.exec(location.search)||[])[1]||'',META=window.MOBMO_META,B=window.MOBART,BM=window.MOBART_META;
 const F={i:0,w:0,t:0,a:0,KEYS};window.MOBMO=F;
-F.set=v=>{v=v==='1'?KEYS:String(v||'');for(const k of KEYS)F[k]=v.includes(k)?1:0;return F.str()};
+F.set=v=>{v=v==='1'?'iwt':String(v||'');for(const k of KEYS)F[k]=v.includes(k)?1:0;return F.str()};
 F.str=()=>[...KEYS].filter(k=>F[k]).join('');
 F.set(q);
 if(!META||!B)return;

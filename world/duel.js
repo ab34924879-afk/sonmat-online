@@ -2,8 +2,8 @@
    승패와 피해는 서버 심판 함수(functions/duel.js)가 정하고, 여기는 화면과 조작만 맡는다.
    결투하는 동안 상대는 몬스터처럼 고를 수 있는 foe 하나로 두고, 게임의 hit()이 foe를 때리면 서버로 보낸다. */
 window.DUEL=(()=>{'use strict';
-const RING={x:316.6,y:324.3,s:5.2,d:8.6,near:9.5};/* functions/duel.js의 RING과 같아야 함 */
-const EXIT={x:322.5,y:330.3},SPOT={a:[-1.5,1.5],b:[1.5,-1.5]};
+const RING={x:319.2,y:326.9,s:7.8,d:13.8,near:14.7};/* functions/duel.js의 RING과 같아야 함 */
+const EXIT={x:327.7,y:335.5},SPOT={a:[-1.5,1.5],b:[1.5,-1.5]};
 const NAMES={place:'두 사람 모두 결투장 안에 있어야 해요',busy:'지금 다른 결투가 진행 중이에요',asked:'상대가 다른 신청에 답하는 중이에요',save:'캐릭터 저장을 확인하지 못했어요. 잠시 뒤 다시 해 주세요',gone:'신청 시간이 지났어요',rate:'잠시 뒤 다시 해 주세요'};
 let E=null,D=null,id=null,side=null,foe=null,on=false,keep=null,hold=false,off=0,seen=0,asked=0,askT=0,chkT=0,boxT=0,sig='',lastEv='',ask=null,pop=null,doneId='';
 const S={now:null,ask:null};
@@ -73,7 +73,7 @@ function show(v){if(now()-v.t>4000||!D[v.by])return;const b=D[v.by],o=D[v.by=='a
 /* ---------- 매 프레임 ---------- */
 let subT=0;
 function tick(dt){if(!E||!E.cloud.S||E.net.down)return;const P=E.P,t=Date.now();
-  if((subT-=dt)<=0){subT=.5;const c=near(P,13);if(c&&!ES.now){sub('now','now');sub('ask','ask/'+me())}else if(!c&&!on&&ES.now&&!near(P,18)){unsub();D=null}for(const k in ES)if(t-ES[k].t>50*60e3)ES[k].open()}
+  if((subT-=dt)<=0){subT=.5;const c=near(P,16);if(c&&!ES.now){sub('now','now');sub('ask','ask/'+me())}else if(!c&&!on&&ES.now&&!near(P,21)){unsub();D=null}for(const k in ES)if(t-ES[k].t>50*60e3)ES[k].open()}
   if(on){
     if(!D||D.id!==id||now()>D.end+20000){big('무효','결투장 서버와 연결이 끊김','',3000);doneId=id;restore();E.save();hud();return}
     const q=D[side],o=D[side=='a'?'b':'a'],r=E.net.list().find(r=>r.uid===o.u);
@@ -94,7 +94,7 @@ const css=`#duelHud{position:fixed;z-index:12;left:50%;top:env(safe-area-inset-t
 function dom(){if(box)return;const s=document.createElement('style');s.textContent=css;document.head.append(s);box=document.createElement('div');box.id='duelHud';box.hidden=true;box.innerHTML='<b></b><em></em><b></b><small></small>';cen=document.createElement('div');cen.id='duelBig';cen.hidden=true;document.body.append(box,cen)}
 function big(t,sub,cls,ms){dom();cen.className=cls||'';cen.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;cen.append(s)}cen.hidden=false;clearTimeout(cenT);cenT=setTimeout(()=>{cen.hidden=true;cnt=''},ms)}
 /* 이름, 남은 시간, '결투' 글씨만. 서로의 HP는 보여 주지 않는다 (운영자 요청) */
-function hud(){const show=D&&(live(D)&&D.st=='fight'||D.st=='done'&&D.res&&now()-D.res.t<3500)&&near(E.P,13);if(!show){if(box&&!box.hidden)box.hidden=true;sig='';return}dom();boxId=D.id;
+function hud(){const show=D&&(live(D)&&D.st=='fight'||D.st=='done'&&D.res&&now()-D.res.t<3500)&&near(E.P,16);if(!show){if(box&&!box.hidden)box.hidden=true;sig='';return}dom();boxId=D.id;
   const n=now(),left=Math.max(0,Math.ceil((D.end-Math.max(n,D.t0))/1000)),gone=D.a.off||D.b.off,s=[left,D.st,!!gone].join();
   if(s!==sig){sig=s;box.hidden=false;const[x,y]=box.querySelectorAll('b');x.textContent=D.a.n+' Lv '+D.a.l;y.textContent=D.b.n+' Lv '+D.b.l;
     box.querySelector('em').textContent=D.st=='done'?'끝':Math.floor(left/60)+':'+String(left%60).padStart(2,'0');box.querySelector('small').textContent=gone?'재접속 대기':'결투'}

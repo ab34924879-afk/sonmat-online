@@ -11,7 +11,7 @@ const ASK_MS = 27000;            // 신청 유효 시간 (화면에는 25초)
 const GONE = 10000, STALE = 13000; // 접속 끊김 판정: 접속 정보가 사라짐 / 있지만 갱신이 멈춤 (게임은 5초마다 보냄)
 const BAN_N = 3, BAN_MS = 600000;  // 하루 3번 끊기면 10분 신청 제한
 /* 새 여명의 마을 결투장 (world/newtown.js). 바닥은 네 벽 안, 북쪽 문과 남쪽 계단은 x+y로 자른다. world/duel.js의 RING과 같아야 한다 */
-const RING = { x: 316.6, y: 324.3, s: 5.2, d: 8.6, near: 9.5 };
+const RING = { x: 319.2, y: 326.9, s: 7.8, d: 13.8, near: 14.7 };
 const inRing = p => { const a = p.x - RING.x, b = p.y - RING.y; return Math.abs(a) <= RING.s && Math.abs(b) <= RING.s && Math.abs(a + b) <= RING.d; };
 const nearRing = p => Math.hypot(p.x - RING.x, p.y - RING.y) <= RING.near;
 

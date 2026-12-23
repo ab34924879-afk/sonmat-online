@@ -4,17 +4,20 @@
    2. Between two shots on a held target the archer takes, nocks and draws the next arrow (frames 1..3 of the approved sheet, which plain shots never showed).
    3. A long thin streak and one fine curl of wind follow the arrow; skill arrows keep their own brighter wind.
    4. On the hit the arrow stays in the body for a moment and two short lines of wind part around it.
+   5. The man's south-west row was drawn with the bow on his far side, aiming to the lower right and away from the target, so the arrow had to cross his
+      body. When he shoots that way his south-east frames are shown mirrored (side, mirror), for skills too, so the bow stays in one hand through a fight; the sheet itself is untouched, and the woman's row is right.
    Everything is painted once into small sprites and only stamped afterwards. */
 (()=>{
   if(!/[?&]bowfx=1\b/.test(location.search))return;
   /* the bow hand at the release (frame 5 of elf_*_attack8_claude.webp), px in the 300 px cell; rows S,SW,W,NW,N,NE,E,SE */
-  const HAND={m:[[186,130],[183,135],[100,132],[102,113],[107,113],[180,106],[200,118],[203,122]],
+  const HAND={m:[[186,130],[105,122]/* the south-east picture mirrored, see side() */,[100,132],[102,113],[107,113],[180,106],[200,118],[203,122]],
               f:[[187,137],[116,140],[100,125],[100,114],[103,118],[180,112],[202,118],[200,136]]};
   const FOOTX=[153,152,152,149,146,141,149,156],FOOTY=280,PX=54/194;/* the feet in the cell and the sheet's scale in the game (sprite/hero-sprites.js) */
   const HOLD=.035,/* the sheet's own arrow is still on the string this long */STUCK=.17,S=4,WIND='190,240,205',CORE='255,255,248',DARK='22,30,22';
   let VH=()=>40;const FX=[],MAXFX=14;
   const cl=(a,b,v)=>v<a?a:v>b?b:v,dim=()=>1-.08*(window.DAYNIGHT&&+DAYNIGHT.k||0);
   const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w*S;c.height=h*S;const x=c.getContext('2d');x.scale(S,S);x.lineCap='round';f(x);return c};
+  const MIR=new WeakMap();
   let C=null;const get=()=>C||(C={
     /* 60 x 6, the arrow's end on the right: a dark underside so it reads on bright ground, a pale green body, a white core */
     tail:mk(60,6,x=>{const g=(c,a,p)=>{const q=x.createLinearGradient(0,0,60,0);q.addColorStop(0,`rgba(${c},0)`);q.addColorStop(p,`rgba(${c},${a*.45})`);q.addColorStop(1,`rgba(${c},${a})`);return q},
@@ -64,7 +67,14 @@
         ctx.restore()}
       ctx.restore()},
     /* the next arrow: cd seconds until the bow is ready again → sheet frame 1 (reach back), 2 (nock), 3 (draw), or 0 */
-    ready(cd){return cd<=0||cd>.25?0:cd>.17?1:cd>.08?2:3}
+    ready(cd,flip){return cd<=0?0:cd>.25?(flip?7:0)/* the mirrored pose is kept between two shots, so the bow never changes hands in a fight */:cd>.17?1:cd>.08?2:3},
+    /* true for the one row that is shown mirrored: the man facing south-west (d 3) */
+    side(g,d){return g!='f'&&d==3},
+    /* a sprite strip with every cell turned left to right about the feet (fx0), made once per strip */
+    mirror(f,fx0){const s=f.s;let m=MIR.get(s);if(!m){const n=Math.round(s.c.width/s.w),c=document.createElement('canvas');c.width=s.c.width;c.height=s.c.height;const x=c.getContext('2d');
+        for(let k=0;k<n;k++){x.setTransform(-1,0,0,1,k*s.w+s.w,0);x.drawImage(s.c,k*s.w,0,s.w,s.h,0,0,s.w,s.h)}
+        const b=s.c.box;if(b)c.box={ox:b.s-b.ox-s.w,oy:b.oy,s:b.s};m={c,w:s.w,h:s.h,ox:2*fx0-s.ox-s.w,oy:s.oy};MIR.set(s,m)}
+      return{s:m,sx:f.sx}}
   };
   window.BOWFX=B;
 })();

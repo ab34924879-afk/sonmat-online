@@ -48,12 +48,8 @@ const LOOK={
   dagger:{core:'255,250,235',glow:'255,214,140',spark:['255,246,214','255,206,120'],n:4,kb:4,g:420,cut:1,len:.62,wid:.75,ph:.05},
   rapier:{core:'245,252,255',glow:'190,225,255',spark:['240,248,255','190,220,255'],n:4,kb:5,g:420,cut:1,len:1.15,wid:.55,ph:.07},
   two:{core:'255,248,228',glow:'255,200,120',spark:['255,240,200','255,190,100'],n:7,kb:10,g:460,cut:1,len:1.28,wid:1.3,ph:.12,hold:.05},
-  /* ?magefx=1 (fieldfx/magefx.js): the staff's plain blow; that file draws the burst, so here only the push (as blunt), a small flare and a few sparks */
-  staff:{core:'235,255,255',glow:'110,226,236',spark:['225,252,255','130,226,236'],n:4,kb:8,g:260},
   /* 새 스킬 (index.html의 SK40): 서리 화살, 마력탄 */
   frost:{core:'240,252,255',glow:'110,205,255',spark:['226,248,255','130,210,250'],n:6,kb:3,g:380,line:1},
-  /* ?frostfx=1 (fieldfx/frostfx.js): that file throws the ice, so here only the push and a small pale flare */
-  ice:{core:'232,238,242',glow:'178,198,212',spark:['226,234,240','176,196,212'],n:3,kb:3,g:380},
   star:{core:'240,242,255',glow:'140,150,255',spark:['220,226,255','150,160,255'],n:4,kb:2.5,g:200,line:1},
   bolt:{core:'235,248,255',glow:'110,190,255',spark:['210,240,255','140,200,255'],n:7,kb:3.5,g:300,arcs:3},
   storm:{core:'240,230,255',glow:'160,120,255',spark:['220,205,255','150,170,255'],n:4,kb:2.5,g:300,arcs:2}};
@@ -64,19 +60,15 @@ function pushSp(x,y,vx,vy,life,col,w,g){if(SP.length>=MAXSP)SP.shift();SP.push({
 /* ---------- api ---------- */
 const H={};
 H.vh=f=>{VH=f};
-/* where a blow shows on a body that stands behind the hero on screen (B-128, B-125): null when it does not. X,Y the body's feet, A the hero's feet, T the weapon's point, all in screen px.
-   The usual spot is kept while it can be seen; if the hero stands before it, the nearest part of the body on the weapon's side is taken instead */
-H.seen=(m,X,Y,A,T)=>{if(Y>A[1]-3)return null;const h=cl(16,120,VH(m));let x=X,y=Y-h*.5;if(Math.abs(x-A[0])<17&&y>A[1]-60){const g=T[0]<A[0]-3?-1:T[0]>A[0]+3?1:0;/* beside the hero, not on the weapon's own light */x=A[0]+(g||1)*17;y=cl(Y-h*.88,Y-h*.45,T[1])}return{x,y}};
 /* m: struck monster; o: {ax,ay attacker tile pos, kind, crit, boss, cs combo step, lq, iso} → returns screen shake to add (0 = none) */
 H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o.ay);let dx=X-AX,dy=Y-AY,dl=Math.hypot(dx,dy);if(dl<1){dx=m.face<0?-1:1;dy=0;dl=1}dx/=dl;dy/=dl;
   const L=o.mv&&o.mv.thrust?LOOK.thrust:LOOK[o.wp]||LOOK[o.kind]||LOOK.slash,h=cl(16,120,VH(m)),boss=!!o.boss,lq=o.lq|0,sc=(boss?1.3:1)*(o.crit?1.25:1)*cl(.75,1.25,h/54);
   /* the struck face: a little in from the body's edge toward the attacker, about mid-height */
-  const r=cl(6,30,h*.3)*(o.wp==='staff'?.25:o.thin?.6:1);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
+  const r=cl(6,30,h*.3)*(o.thin?.6:1);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
   /* B-113: a drawn blow lands where its blade is: the point of the drawn blade (its outer 18 px) nearest to the middle of the body */
   if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
   if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,thin:!!o.thin,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
-  /* a spot chosen by H.seen: the look is drawn behind the hero (H.back, index.html) */const B=o.spot;if(B){cx=B.x;cy=B.y;const F=FX[FX.length-1];F.x=cx;F.y=cy;F.bk=1;if(B.way)F.way=B.way}
   const four=FOUR&&o.mv&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
     /* which way each cut runs: the diagonal falls from the raised side in across the blade, the level one goes the way its blade does */
     F.sg=four.id==0?(v.bx<0?1:-1):v.x!=null&&Math.abs(v.x)>.15?Math.sign(v.x):v.bx<0?-1:1;
@@ -91,7 +83,7 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
   /* sparks thrown out along the blow, in a cone */
   let n=Math.round(L.n*(o.crit?1.6:1)*(boss?1.3:1)*(MOB?.75:1)*(lq>=2?.6:1));
   if(!four)for(let i=0;i<n;i++){const a=Math.atan2(dy,dx)+(rnd()-.5)*(L.burst?6.28:L.stab?.8:1.9),v=(L.burst?70:120)+rnd()*(L.burst?110:170);
-    pushSp(cx,cy,Math.cos(a)*v,Math.sin(a)*v-(L.g<0?30:25),.16+rnd()*.16,L.spark[i&1],1.1+rnd()*.9,L.g);if(B)SP[SP.length-1].bk=1}
+    pushSp(cx,cy,Math.cos(a)*v,Math.sin(a)*v-(L.g<0?30:25),.16+rnd()*.16,L.spark[i&1],1.1+rnd()*.9,L.g)}
   /* push: small monsters fly a bit more, big ones less; a boss only shudders */
   const sz=h<34?1.35:h>84?.6:1,A=boss?0:L.kb*sz*(o.crit?1.5:1)*(MOB?1.3:1);/* b455: a phone shows the field smaller, so the push travels a little further there */KB.set(m,{t0:clk,dx,dy,A,sh:boss?1.6:1.2,dead:false,hold:L.hold||0,ph:L.ph?L.ph*(MOB?1.3:1):PH});
   return o.crit?(boss?.07:.05):0};
@@ -155,11 +147,9 @@ function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=
   if(T.id==2&&t>.02){const r=(5+7*Math.min(1,t/.08))*s;for(const g of[-1,1])for(const[w,col]of[[3,dark],[1.5,core]]){ctx.strokeStyle=col;ctx.lineWidth=w*(1-tl*.6);ctx.beginPath();ctx.moveTo(f.x+g*r*.55,f.y+L*.2-r*.1);ctx.lineTo(f.x+g*r*1.15,f.y+L*.2-r*.5);ctx.stroke()}}
   ctx.restore()}
 
-H.back=()=>FX.some(f=>f.bk)||SP.some(p=>p.bk);
-/* bk: only what lies behind the hero (true) or only the rest */
-H.draw=function(ctx,dt,lq,bk){bk=!!bk;if(!bk)clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   if(FOUR)for(let i=FX.length-1;i>=0;i--){const f=FX[i],b=f.four&&f.at&&f.at();if(b){/* while the contact picture is up, the flash of the thrust sits exactly on its drawn point */if(f.four.id==3&&b.k==4){f.x=b.x+b.bx*2;f.y=b.y+b.by*2}bare(ctx,b,f.four.id);break}}
-  for(let i=FX.length-1;i>=0;i--){const f=FX[i];if(!!f.bk!==bk)continue;f.t+=dt;if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
     if(f.k=='dust'){ctx.globalCompositeOperation='source-over';const e=1-(1-u)*(1-u),R=f.r*(.5+.7*e);ctx.strokeStyle=`rgba(120,104,84,${.45*(1-u)})`;ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.38,0,0,6.283);ctx.stroke();
       ctx.fillStyle=`rgba(90,78,64,${.18*(1-u)})`;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.8,R*.3,0,0,6.283);ctx.fill();continue}
     if(f.k=='scrape'){ctx.globalCompositeOperation='source-over';const v=Math.min(1,Math.max(0,f.t-HOLD)/.28),e=1-(1-v)*(1-v)*(1-v),L=f.A*e,al=.55*(u<.6?1:1-(u-.6)/.4);if(L<1)continue;
@@ -196,7 +186,7 @@ H.draw=function(ctx,dt,lq,bk){bk=!!bk;if(!bk)clk+=dt;if(!FX.length&&!SP.length)r
     if(f.boss&&u<.9){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;const R=(18+26*u)*s;ctx.strokeStyle=`rgba(110,96,80,${.35*(1-u/.9)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.X,f.Y,R,R*.36,0,0,6.283);ctx.stroke()}}
   /* sparks: short streaks along their flight, with gravity (embers float up) */
   ctx.globalCompositeOperation='lighter';
-  for(let i=SP.length-1;i>=0;i--){const p=SP[i];if(!!p.bk!==bk)continue;p.t+=dt;if(p.t>=p.life){SP.splice(i,1);continue}p.vy+=p.g*dt;p.vx*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.t/p.life;
+  for(let i=SP.length-1;i>=0;i--){const p=SP[i];p.t+=dt;if(p.t>=p.life){SP.splice(i,1);continue}p.vy+=p.g*dt;p.vx*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.t/p.life;
     ctx.globalAlpha=a;ctx.strokeStyle=`rgb(${p.col})`;ctx.lineWidth=p.w;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.024,p.y-p.vy*.024);ctx.stroke()}
   ctx.restore()};
 

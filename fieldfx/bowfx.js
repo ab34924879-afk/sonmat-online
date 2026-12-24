@@ -1,4 +1,4 @@
-/* B-113 요정 활 기본 공격 (?bowfx=1, off by default until the owner approves it). Pictures only: the arrow's real path, speed, reach, hit time and damage stay
+/* B-113 요정 활 공격, 운영자 최종 승인 2026-12-24 (?bowfx=0 turns it off). Pictures only: the arrow's real path, speed, reach, hit time and damage stay
    the game's own (shoot / stepProj in index.html), and nothing here uses the game's random numbers or goes over the network.
    1. The arrow leaves from the drawn bow hand (it used to start at the waist, below the bow) and flies in one straight line to the spot where the hit shows.
    2. Between two shots on a held target the archer takes, nocks and draws the next arrow (frames 1..3 of the approved sheet, which plain shots never showed).
@@ -9,7 +9,7 @@
    6. Skill arrows leave from the same bow hand; their shape, colours, speed and hit effects are the ones they had.
    Everything is painted once into small sprites and only stamped afterwards. */
 (()=>{
-  if(!/[?&]bowfx=1\b/.test(location.search))return;
+  if(/[?&]bowfx=0\b/.test(location.search))return;
   /* the bow hand at the release (frame 5 of elf_*_attack8_claude.webp), px in the 300 px cell; rows S,SW,W,NW,N,NE,E,SE */
   const HAND={m:[[186,130],[105,122]/* the south-east picture mirrored, see side() */,[100,132],[102,113],[107,113],[180,106],[200,118],[203,122]],
               f:[[187,137],[116,140],[100,125],[100,114],[103,118],[180,112],[202,118],[200,136]]};

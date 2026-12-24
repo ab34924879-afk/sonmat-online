@@ -407,16 +407,15 @@ const shows=bd=>!!bd&&bd.cut>0;
 function boxDist(bd,x,y){const F=bd.F,dx=Math.max(F.x0-x,0,x-F.x1),dy=Math.max(F.y0-y,0,y-F.y1);return Math.hypot(dx,dy)}
 function near(bd){if(!E||!bd||!bd.F)return false;const P=E.P();return!inBox(bd,P.x,P.y)&&boxDist(bd,P.x,P.y)<1.15}
 function nearShop(){if(!E)return null;for(const bd of SH)if(bd.npc&&near(bd))return bd.npc;return null}
-/* a click on the house itself: its walls and roof, as drawn (screen coords without zoom, like iso()) */
-function hits(bd,sx,sy){if(!E||!bd||!bd.F)return false;const F=bd.F,k=F.k,up=118*k,pts=[];
-  for(const[x,y]of[[F.x0,F.y0],[F.x1,F.y0],[F.x1,F.y1],[F.x0,F.y1]]){const[X,Y]=E.iso(x,y);pts.push([X,Y],[X,Y-up])}
-  /* convex hull test: inside if on the same side of every hull edge */
-  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],hi=[];
-  for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
-  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
-  const h=lo.slice(0,-1).concat(hi.slice(0,-1));for(let i=0;i<h.length;i++){if(cr(h[i],h[(i+1)%h.length],[sx,sy])<0)return false}return true}
+/* b599 what a press on the shop means (screen coords without zoom, like iso()).
+   seen: the shop is opened up and this point is not covered by the counter in front of the keeper */
+function seen(bd,sx,sy){if(!E||!bd||!bd.F||bd.cut<.5)return false;const F=bd.F,a=F.aC-.32,z=15*F.k,[X0,Y0]=E.iso(...F.W(a,F.b0)),[X1,Y1]=E.iso(...F.W(a,F.b1));
+  return sy<Y0+(Y1-Y0)*(sx-X0)/(X1-X0)-z}
+/* doorHit: the point is on the front door of the closed house, r px of slack (the painted door stands about .75 tile off the middle of the wall, away from the front corner) */
+function doorHit(bd,sx,sy,r){if(!E||!bd||!bd.F||bd.cut>=.5)return false;const F=bd.F,c=F.bc-.74,w=.5,[X0,Y0]=E.iso(...F.W(F.a1,c-w)),[X1,Y1]=E.iso(...F.W(F.a1,c+w)),t=(sx-X0)/(X1-X0),m=r/Math.abs(X1-X0);
+  if(t<-m||t>1+m)return false;const y=Y0+(Y1-Y0)*t;return sy<y+r&&sy>y-40*F.k-r}
 
-window.SHOPW={init,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,hits,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
+window.SHOPW={init,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
 })();
 
 /* ---------- shop signs: one hanging sign per trade, drawn into the building sprite ----------

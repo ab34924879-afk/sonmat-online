@@ -1,4 +1,4 @@
-/* B-136 전투 이펙트 시안 (?fx2=1, off by default until the owner approves it). Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
+/* B-136 전투 이펙트. On in the game: v and l (approved by the owner on video, build 600). m, b, r wait for the phone test: ?fx2=1 shows them all, ?fx2=0 is the old look. Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
    the game's random numbers stay the game's own (index.html). One exception, asked for by the owner: the windup of a scorpion's sting and of a charge is 1 s (X.wind).
    Every piece is one painted sprite of art/field/fx2.webp (tools/build_fx2.py), stamped with drawImage: no gradients, blurs or lights per frame.
    v  scorpion venom: the sting in flight, the splash, drops instead of round dots; a poisoned hero keeps the hero's own colours (thin vapour, drops, a stain at the feet)
@@ -11,7 +11,7 @@
 (()=>{'use strict';
   const q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0,z:0};window.FX2=X;
   X.set=s=>{for(const k of'vmblrz')X[k]=!!s&&s!=='0'&&(k!='z'&&s[0]==='1'||s.includes(k))&&ok;want=s};
-  let want=q?q[1]:'',ok=false;const im=new Image(),load=()=>{if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{if(s&&s!=='0')load();set0(s)};
+  let want=q?q[1]:'vl',ok=false;const im=new Image(),load=()=>{if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{if(s&&s!=='0')load();set0(s)};
   X.ready=()=>ok;
   const T={arc:[0,0,560,549],gold:[564,0,400,375],sp0:[0,553,120,98],v2:[124,553,44,90],l1:[172,553,760,87],v0:[936,553,44,79],sp1:[0,655,120,76],v1:[124,655,44,73],l0:[172,655,760,72],burst:[0,735,120,70],v3:[124,735,44,66],d2:[172,735,30,58],d3:[206,735,22,57],l2:[232,735,760,56],d1:[0,809,30,53],dust0:[34,809,110,53],dust1:[148,809,110,53],cut1:[262,809,170,48],d0:[436,809,26,47],scuff:[466,809,60,47],pud:[530,809,132,36],cut0:[666,809,150,33],b3:[820,809,56,33],dart:[880,809,96,30],sand:[0,866,64,27],b0:[68,866,36,21],b1:[108,866,40,21],stab:[152,866,110,20],b2:[266,866,36,16]},
     /* the middle of each ring and its mean radius in the picture */RING={gold:[203.7,188.9,152.7],arc:[282.0,277.1,213.8]};
@@ -22,7 +22,7 @@
 
   /* ---------- the two long warnings: 1 s, blinking faster and faster, on the body itself; nothing on the ground ---------- */
   /* how long the windup of a sting or a charge lasts while the new look is on (0: the game's own .55 / .6 s). Read by mobSkill, the only thing here that the fight uses */
-  const LONG=1;X.wind=k=>k=='sting'&&X.v||k=='charge'&&X.l?LONG:0;
+  const LONG=1;X.wind=(k,t)=>window.MOBART&&MOBART.ready(t)/* its painted body carries the warning; without one the mark on the ground stays */&&(k=='sting'&&X.v&&VT[t]||k=='charge'&&X.l)?LONG:0;
   const act=(m,k,more=0)=>m.act&&m.act.k==k&&!m.dead&&m.act.lg&&m.act.t<LONG+more?m.act.t:-1;
   /* 0..1: from two blinks a second to seven, full at the very moment of the blow */
   const blink=t=>.5-.5*Math.cos(6.2832*(2*t+2.5*t*t));
@@ -94,7 +94,7 @@
   /* ---------- the small flying bits (parts): anything that was a round dot and belongs to a tested effect. true = drawn here ---------- */
   X.part=(c,p,x,y,i)=>{const u=p.t/p.life,a=1-u*u;if(p.hb&&X.b){const n=['b0','b1','b3'][i%3],w=[9,10,13][i%3];put(c,n,x,y,w*(1-.3*u),a,i+u*5*(i&1?1:-1));return true}
     if(GREEN.has(p.col)&&X.v){if(p.fl||(p.up??=p.vz>0))return true;/* up: rose from a scorpion about to sting; its tail tells that now *//* those round the hero: sickFront draws them */const n='d'+(i&3);put(c,n,x,y+14*u*u,[4.6,5,5.2,4.2][i&3],a,(i&1?.35:-.3));return true}
-    if(EARTH.has(p.col)&&X.b){put(c,i&3?'b3':'dust0',x,y,i&3?10:17,(i&3?.9:.5)*a,i);return true}return false};
+    if(X.b?EARTH.has(p.col):X.l&&p.col=='#b8a888'/* the dust behind a dash */){put(c,i&3?'b3':'dust0',x,y,i&3?10:17,(i&3?.9:.5)*a,i);return true}return false};
 
   /* ---------- m: the air ---------- */
   let calm=1;X.air=(c,list,o)=>{calm=cl(0,1,calm+(o.fight?-o.dt*2.5:o.dt*.5));if(calm<.02)return;c.save();c.globalCompositeOperation='source-over';const n=o.desert?14:10,W=o.W,H=o.H;

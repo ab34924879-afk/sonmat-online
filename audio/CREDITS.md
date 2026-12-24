@@ -139,3 +139,14 @@
 - Moving boulder · themightyglider — https://opengameart.org/content/moving-boulder
 - Breaking rock · themightyglider — https://opengameart.org/content/breaking-rock
 - Magic spell SFX · JaggedStone — https://opengameart.org/content/magic-spell-sfx
+
+## 무기 휘두르는 소리와 늑대 비명 (audio/wep, 빌드 585)
+
+모두 CC0 실제 녹음을 자르고 겹치고 빠르기를 바꿔 만들었습니다(`tools/build_weapon.py`, `tools/build_wolfcry.py`). 전자 합성음은 쓰지 않았습니다.
+
+- Swish, bamboo stick · qubodup — https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- Swishes sound pack · artisticdude — https://opengameart.org/content/swishes-sound-pack
+- Battle sound effects · artisticdude — https://opengameart.org/content/battle-sound-effects
+- 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
+- Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+- 9 dog sounds (늑대 비명) — https://opengameart.org/content/dog-sounds

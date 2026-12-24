@@ -11886,6 +11886,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
       for(const[w,c,o]of[[5,f.c||'255,140,50',.45],[2,f.c2||'255,230,170',.95]]){ctx.strokeStyle=`rgba(${c},${o*a})`;ctx.lineWidth=w;ctx.beginPath();for(const pts of f.ln){pts.forEach(([x,y],q)=>{const X2=x*HW*1.6*Math.min(1,f.t*9),Y2=y*HW*1.6*Math.min(1,f.t*9);q?ctx.lineTo(X2,Y2):ctx.moveTo(X2,Y2)})}ctx.stroke()}
       ctx.restore()}}
     else if(f.k=='farrow'){const m=f.m;if(f.sx==null){f.sx=P.x;f.sy=P.y;f.tp=window.MAGEFX&&MAGEFX.tip(time);SND.play('spFarrow')}
+      if(f.tp&&f.t<.12&&window.STAFF2){/* B-132 the arrows stay on the crystal while the long staff goes out */f.tp=MAGEFX.tip(time)||f.tp;f.tr.length=0}
       const[AX,AY]=iso(f.sx,f.sy),[BX,BY]=iso(m.x,m.y),ax=AX+(f.tp?f.tp[0]:f.side*22),ay=AY+(f.tp?f.tp[1]:-48-Math.abs(f.side)*8),bx=BX,by=BY-22,cx=(ax+bx)/2+f.side*70,cy=Math.min(ay,by)-70-(f.side?0:30);
       const e=u*u*(3-2*u)*.4+u*.6,qx=(1-e)*(1-e)*ax+2*(1-e)*e*cx+e*e*bx,qy=(1-e)*(1-e)*ay+2*(1-e)*e*cy+e*e*by;
       if(f.t<.08){const s=f.t/.08;glow(ax,ay,22*s,'255,140,50',.9)}

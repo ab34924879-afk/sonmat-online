@@ -46,7 +46,7 @@ function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{
   return''}
 function setFor(cls,g,v){
   if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194},o={walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w,map:AMAP[v]},
-    hit:{src:b+'hit2.webp',n:2,...w},die:{src:b+'die5.webp',n:5,...w}};/* B-132 the tall staff held with both hands (sprite/staff2.js, ?staff2=1) */if(v==='s2h'&&window.STAFF2)for(const a in o)o[a].src=STAFF2.src(o[a].src);return o}
+    hit:{src:b+'hit2.webp',n:2,...w},die:{src:b+'die5.webp',n:5,...w}};/* B-132 the tall staff held with both hands (sprite/staff2.js, ?staff2=1) */if(v==='s2h'&&window.STAFF2){for(const a in o)o[a].src=STAFF2.src(o[a].src);/* its half-way frame back (index 5) is shown, or the long staff would leap from full reach to rest */o.atk.map=[0,1,2,3,3,5,6,7];/* a spell thrown at a body leaves at once: the staff goes straight out, without the lift, so the spell never leaves before it points */o.atk.cast=[0,2,3,3,3,5,6,7]}return o}
   if(cls==='knight'&&g==='m'){
     const s={walk:C8?{src:'knight_m_walk8_claude.webp',C:222,n:8,B:194}:WQ==='8'?{src:'sonmat_knight_m_walk8_8dir.png',C:222,n:8,B:178}:{src:'sonmat_knight_walk_8dir_4frames.png',C:222,n:4,B:194}};
     if(C8&&Q.get('anims')!=='walk')Object.assign(s,{idle:{src:'knight_m_idle6_claude.webp',C:222,n:6,B:194},atk:{src:'knight_m_attack8_claude.webp',C:300,n:8,B:194},
@@ -173,7 +173,7 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   const row=((d%8)+8+6)%8;let S,f;
   if(an==='walk'){S=SH.walk;f=Math.floor((((walk*RATE*9/(2*Math.PI))%1)+1)%1*S.n)%S.n}
   else if(an==='idle'){S=SH.idle;f=((k|0)%6+6)%6}
-  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0));if(S.map)f=S.map[f]}
+  else if(an==='sA'||an==='sB'||an==='sC'||an==='sD'||an==='sE'||an==='shot'||an==='cB'||an==='cC'||an==='cD'){S=SH.atk;f=Math.max(0,Math.min(7,k|0));if(S.map)f=(S.cast&&(an==='shot'||an==='cC')?S.cast:S.map)[f]}
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;

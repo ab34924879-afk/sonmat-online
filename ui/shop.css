@@ -11,12 +11,20 @@
 #shopL .it.sp .tx{min-width:0}
 #shopL .it.sp .tx b{font-size:16px;font-weight:700;color:#fff}
 #shopL .it.sp .tx u{display:inline-block;white-space:nowrap;margin-left:7px;padding:1px 6px;text-decoration:none;font-size:12px;color:#d9c79c;border:1px solid #57492c}
-#shopL .it.sp .tx em{margin-left:3px;font-size:14px;color:#a5e08d}
+#shopL .it.sp .tx em{display:inline-block;margin-left:3px;font-size:14px;color:#a5e08d}
 #shopL .it.sp .tx small{margin-top:2px;font-size:12.5px;color:#bdb39d}
-#shopL .it.sp .pc{flex:none;min-width:84px;text-align:right;white-space:nowrap}
-#shopL .it.sp .pc span{display:inline-flex;align-items:center;font-size:21px;line-height:24px;font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}
-#shopL .it.sp .pc small{display:block;font-size:12.5px;line-height:15px;color:#ff9c8c}
-#shopL .it.sp.no .pc span{color:#ff9c8c}
+body:not(.touch) #shopOv .pnl:has(.sp){width:min(580px,100%)}
+#shopL .it.sp .pc{flex:none;width:178px}
+#shopL .it.sp .pr{display:flex;align-items:baseline;justify-content:flex-end;gap:7px;white-space:nowrap}
+#shopL .it.sp .pr span{display:inline-flex;align-items:center;font-size:21px;line-height:24px;font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}
+#shopL .it.sp .pr small{font-size:12.5px;line-height:15px;color:#cfc4ad;font-variant-numeric:tabular-nums}
+#shopL .it.sp.no .pr :is(span,small){color:#ff9c8c}
+/* b600 줄마다 수량 고르기 */
+#shopL .it.sp .qs{display:flex;justify-content:flex-end;margin-top:4px}
+#shopL .it.sp .qs>*{box-sizing:border-box;min-width:32px;min-height:32px;height:32px;margin-left:-1px;padding:0 4px;border:1px solid #6b5a36;border-radius:0;background:#201d1a;color:#f3e3bb;font-size:16px;font-weight:700;touch-action:manipulation}
+#shopL .it.sp .qs>b,#shopL .it.sp .qs>.n{min-width:42px;background:#000;color:#fff;text-align:center;line-height:30px;font-variant-numeric:tabular-nums}
+#shopL .it.sp .qs>button:disabled{color:#6d6552;background:#15130f}
+#shopL .it.sp .qs>[data-sd="10"],#shopL .it.sp .qs>[data-sd="all"]{min-width:44px;font-size:14px}
 #shopL .it.sp button{flex:none;min-width:64px;min-height:44px;padding:0 12px;font-size:16px;font-weight:700;color:#201503;background:#e9bd58;border:1px solid #fbe3a0;border-radius:5px}
 #shopL .it.sp button.sell{color:#0d2210;background:#8fd09a;border-color:#c5efcb}
 #shopL .it.sp button.arm{min-width:84px;color:#fff;background:#b8332a;border-color:#ff9c8c}
@@ -38,14 +46,23 @@ html.ui3 body.touch.dock:not(.port) #shopL .it.sp .tx b{font-size:15px}
 html.ui3 body.touch.dock:not(.port) #shopL .it.sp .tx em{font-size:13px}
 html.ui3 body.touch.dock:not(.port) #shopL .it.sp .tx small{font-size:12px}
 html.ui3 body.touch.dock:not(.port) #shopL .it.sp button{font-size:15px}
+/* 터치: 수량 버튼을 손가락 크기로 */
+body.touch #shopL .it.sp .pc{width:178px}
+html body.touch.dock:not(#_) #shopL .it.sp .qs>*{min-width:40px;min-height:40px;height:40px;line-height:38px}
 /* 폰 세로: 이름이 눌리지 않게 가격과 버튼 폭을 줄인다 */
 @media (max-width:480px){
  #shopL .it.sp{gap:8px;padding:9px 7px}
  #shopL .it.sp .tx em{display:block;margin:1px 0 0}
- #shopL .it.sp .pc{min-width:62px}
- #shopL .it.sp .pc span{font-size:19px}
+ /* 이름은 윗줄 전체, 수량과 가격과 버튼은 아랫줄 */
+ #shopL .it.sp{flex-wrap:wrap}
+ #shopL .it.sp .tx{flex:1 1 calc(100% - 60px)}
+ body.touch #shopL .it.sp .pc,#shopL .it.sp .pc{flex:1 1 calc(100% - 70px);width:auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #shopL .it.sp .qs{order:-1;margin:0 0 0 1px}
+ #shopL .it.sp .pr{flex:1;flex-direction:column;align-items:flex-end;gap:0}
+ #shopL .it.sp .pr span{order:-1}
+ #shopL .it.sp .pr span{font-size:20px}
  #shopL .it.sp button{min-width:54px;padding:0 8px;font-size:15px}
- #shopL .it.sp button.arm{min-width:54px;white-space:normal;width:54px}
+ #shopL .it.sp button.arm{min-width:54px;white-space:normal;width:54px;line-height:18px}
  #shopOv .ph #shopG{flex-direction:column;align-items:flex-end;gap:0}
  #shopOv .ph .mg{font-size:18px}#shopOv .ph .bg{font-size:13px}
 }

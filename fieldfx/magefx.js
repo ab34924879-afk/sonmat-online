@@ -1,4 +1,4 @@
-/* B-132 법사 양손 지팡이 (owner approved, on by default; off with ?staff2=0). The one-handed staff (B-128) waits for its own approval: ?magefx=1.
+/* B-128, B-132 법사 지팡이 (owner approved, on by default). Off for the one-handed staff with ?magefx=0; the two-handed one also needs ?staff2=0.
    Pictures only: a spell's real path, speed, reach, hit time and damage stay
    the game's own (shoot / stepProj, farrow, doAttack in index.html), and nothing here uses the game's random numbers or goes over the network.
    1. Fireball and frost arrow gather at the staff's crystal while the staff is held out, leave from it and fly straight to the spot where the hit shows.
@@ -8,7 +8,7 @@
       blow reads as the staff's also when the drawn staff points sideways (south, north). The sword-like arcs and the big ring are left out.
    The sheets are untouched: TIP says where the crystal is in each drawn frame. */
 (()=>{
-  const ALL=/[?&]magefx=1\b/.test(location.search),TWO=!/[?&]staff2=0\b/.test(location.search);if(!ALL&&!TWO)return;
+  const ALL=!/[?&]magefx=0\b/.test(location.search),TWO=!/[?&]staff2=0\b/.test(location.search);if(!ALL&&!TWO)return;
   /* the crystal in mage_{m,f}_{s1h,s2h}_attack8.webp, px in the 300 px cell: x,y of frames 0..7; rows S,SW,W,NW,N,NE,E,SE */
   const TIP={m1:[[130,102,117,105,213,117,220,116,209,117,204,117,132,102,130,102],[111,122,80,112,87,116,88,117,91,107,80,122,117,124,115,124],[119,111,89,115,60,115,61,119,68,108,74,118,120,113,122,113],[104,105,92,118,75,116,58,119,59,108,87,109,100,111,100,108],[189,106,202,109,226,106,223,104,224,104,202,104,192,106,189,106],[189,112,183,112,224,113,258,116,227,112,225,115,187,112,189,116],[199,115,116,114,228,119,233,124,228,115,191,113,201,116,201,116],[133,111,106,122,225,122,250,125,221,121,227,120,142,128,135,110]],
     m2:[[135,93,144,72,136,94,135,121,136,125,134,124,131,89,130,92],[126,90,134,72,114,92,106,132,114,139,109,106,123,88,124,88],[124,92,130,73,102,95,78,108,89,110,95,109,102,97,118,87],[115,89,116,62,103,78,93,90,92,92,102,90,109,84,113,90],[172,88,163,66,187,85,192,89,191,91,185,90,175,87,173,88],[170,88,159,75,190,89,203,98,198,98,191,99,178,88,168,88],[175,88,166,70,203,88,224,117,220,116,217,114,205,98,176,88],[137,89,146,79,197,103,202,151,199,151,197,149,192,94,134,89]],
@@ -37,7 +37,7 @@
     /* the two-handed staff is up */
     two(){return !!window.STAFF2&&nowV=='s2h'},
     /* a spell was loosed */
-    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:M.two()?Math.min(.125,Math.max(0,d-r)/q.sp*.6)/* B-132 until the long staff is fully out */:Math.min(HOLD,Math.max(0,d-r)/q.sp*.4),c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
+    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:Math.min(M.two()?.125:q.k=='fire'?HOLD:.165/* the frost cast lifts the short staff a little longer */,Math.max(0,d-r)/q.sp*.6)/* until the staff is out */,c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
     /* one flying spell: f(x,y,angle,X offset,Y offset) draws the game's own picture of it at its shown place */
     fly(ctx,q,X,Y,P,o,f){const w=q.mw,iso=o.iso;
       if(q.t<w.hold&&!w.l){const s=M.tip(o.time);if(s){const A=iso(P.x,P.y);w.s=s;gather(ctx,A[0]+s[0],A[1]+s[1],cl(0,1,q.t/w.hold),COL[w.c],1)}return}

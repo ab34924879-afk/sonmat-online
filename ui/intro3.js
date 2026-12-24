@@ -18,7 +18,7 @@
   const STEPS=[[0,'play'],[.5,'s1'],[1.7,'s2'],[2.5,'s3'],[3,'s4'],[3.6,'s5'],[4.8,'s6'],[5.4,'s7'],[6.8,'ready']];
   let ran=false;
   function run(L,done){if(ran)return;ran=true;
-    const el=document.createElement('div');el.id='in3';
+    const el=document.createElement('div');el.id='in3';if(!window.IN3_FLAT)el.className='sw';
     el.innerHTML='<div class="pic"></div><div class="fog"></div><div class="sh"></div><div class="hush"></div><div class="ems"></div>'+
       '<div class="tx"><p class="a a1">자동 사냥도 없다.</p><p class="a a2">강해지는 캐시템도 없다.</p><div class="ru"></div>'+
       '<p class="b b1"><s>오로지 내 손으로</s><em aria-hidden="true">오로지 내 손으로</em></p><p class="b b2"><s>강해지리라</s><em aria-hidden="true">강해지리라</em></p>'+

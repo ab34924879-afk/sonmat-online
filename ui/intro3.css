@@ -34,15 +34,23 @@
 #in3 .b em{font-style:normal;position:absolute;inset:0;background:linear-gradient(180deg,#fff3cf 12%,#f5d182 46%,#d29a3e 70%,#f0c56a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transition:opacity 1s ease .3s}
 #in3.s4 .b1,#in3.s5 .b2{opacity:1;transform:none}
 #in3.s5 .b em{opacity:1}
+/* as it turns to gold the last word swells 3% once and settles */
+#in3.sw.s5 .b2{animation:in3Swell .95s ease-in-out .42s 1}
+@keyframes in3Swell{0%,100%{scale:1}42%{scale:1.03}}
 /* the vow */
-#in3 .c{margin-top:calc(var(--g)*1.15);font-size:clamp(17px,min(5.7vw,3.5vh),42px);line-height:1.4;letter-spacing:.04em;color:#fbf0d6;text-shadow:0 2px 0 #1a0f06,0 3px 6px #000,0 0 12px rgba(0,0,0,.85)}
+#in3 .c{position:relative;margin-top:calc(var(--g)*1.15);font-size:clamp(17px,min(5.7vw,3.5vh),42px);line-height:1.4;letter-spacing:.04em;color:#fbf0d6;text-shadow:0 2px 0 #1a0f06,0 3px 6px #000,0 0 12px rgba(0,0,0,.85)}
+/* upright, the vow crosses the edge of the sunset: a faint shade sits behind it */
+#in3 .c::before{content:'';position:absolute;z-index:-1;inset:-.9em -1.4em;background:radial-gradient(closest-side,rgba(5,5,9,.62),rgba(5,5,9,.4) 55%,rgba(5,5,9,0));opacity:0;transition:opacity .5s ease}
+#in3.s6 .c::before{opacity:1}
 #in3 .c span{display:inline-block;opacity:0}
 #in3 .c1{transform:translateY(8px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
 #in3 .c2{color:#ffd9a0;transform:scale(1.4);transition:opacity .16s ease-out,transform .32s cubic-bezier(.3,0,.15,1)}
 #in3.s6 .c1,#in3.s7 .c2{opacity:1;transform:none}
-#in3 .go3{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom,0px));text-align:center;font-family:'SonmatTitle','SonmatBrand','Gowun Batang',serif;font-size:clamp(15px,min(4.2vw,2.4vh),24px);letter-spacing:.18em;color:#f3e3bd;text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0}
-#in3.ready .go3{animation:in3Go 2.4s ease-in-out infinite}
-@keyframes in3Go{0%{opacity:0}35%,65%{opacity:1}100%{opacity:.35}}
+/* the prompt: clear of the navigation bar, bright on the rock, and it only breathes, it never goes out */
+#in3 .go3{position:absolute;left:0;right:0;bottom:calc(max(5vh,30px) + env(safe-area-inset-bottom,0px));text-align:center;font-family:'SonmatTitle','SonmatBrand','Gowun Batang',serif;font-size:clamp(19px,min(5vw,2.9vh),30px);line-height:1.4;letter-spacing:.16em;margin-right:-.16em;color:#fff9e8;-webkit-text-stroke:.35px #fff9e8;text-shadow:0 2px 2px #000,0 0 5px #000,0 0 12px rgba(0,0,0,.9);opacity:0}
+#in3.ready .go3{animation:in3GoIn .6s ease-out both,in3Go 2.8s ease-in-out .6s infinite}
+@keyframes in3GoIn{from{opacity:0}to{opacity:1}}
+@keyframes in3Go{0%,100%{opacity:1}50%{opacity:.88}}
 /* wide screens: the knight and the citadel hold the right side, the words hold the dark sky on the left */
 @media (min-aspect-ratio:1/1){
   #in3{--g:2.4vh}
@@ -56,11 +64,14 @@
   #in3 .b{font-size:clamp(24px,min(4.5vw,10vh),84px)}
   #in3 .b2{font-size:clamp(30px,min(5.9vw,13vh),110px)}
   #in3 .c{font-size:clamp(15px,min(2.35vw,5.4vh),40px)}
-  #in3 .go3{font-size:clamp(14px,min(1.7vw,4vh),24px);bottom:calc(3.6vh + env(safe-area-inset-bottom,0px))}
+  #in3 .c::before{display:none}
+  #in3 .go3{font-size:clamp(18px,min(2.05vw,4.8vh),30px);bottom:calc(max(3.6vh,16px) + env(safe-area-inset-bottom,0px))}
 }
 /* squarer screens (tablets held sideways, small windows): keep the castle in view and lift the words into the sky */
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
   #in3 .pic .h{object-position:76% 50%}
-  #in3 .tx{width:50vw;top:9vh;bottom:auto}
+  #in3 .tx{width:50vw;top:8vh;bottom:auto}
+  #in3 .a{font-size:clamp(18px,2.85vw,42px)}#in3 .b{font-size:clamp(30px,5.3vw,84px)}#in3 .b2{font-size:clamp(36px,6.8vw,110px)}#in3 .c{font-size:clamp(18px,2.85vw,42px)}
+  #in3 .go3{font-size:clamp(20px,2.4vw,30px)}
 }
-@media (prefers-reduced-motion:reduce){#in3 .pic,#in3 .fog,#in3 .em{animation:none}#in3 .a,#in3 .b,#in3 .c span{transform:none}#in3.ready .go3{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#in3 .pic,#in3 .fog,#in3 .em{animation:none}#in3 .a,#in3 .b,#in3 .c span{transform:none}#in3.sw.s5 .b2{animation:none}#in3.ready .go3{animation:none;opacity:1}}

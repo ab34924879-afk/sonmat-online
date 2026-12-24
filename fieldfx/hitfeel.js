@@ -52,6 +52,8 @@ const LOOK={
   staff:{core:'235,255,255',glow:'110,226,236',spark:['225,252,255','130,226,236'],n:4,kb:8,g:260},
   /* 새 스킬 (index.html의 SK40): 서리 화살, 마력탄 */
   frost:{core:'240,252,255',glow:'110,205,255',spark:['226,248,255','130,210,250'],n:6,kb:3,g:380,line:1},
+  /* ?frostfx=1 (fieldfx/frostfx.js): that file throws the ice, so here only the push and a small pale flare */
+  ice:{core:'232,238,242',glow:'178,198,212',spark:['226,234,240','176,196,212'],n:3,kb:3,g:380},
   star:{core:'240,242,255',glow:'140,150,255',spark:['220,226,255','150,160,255'],n:4,kb:2.5,g:200,line:1},
   bolt:{core:'235,248,255',glow:'110,190,255',spark:['210,240,255','140,200,255'],n:7,kb:3.5,g:300,arcs:3},
   storm:{core:'240,230,255',glow:'160,120,255',spark:['220,205,255','150,170,255'],n:4,kb:2.5,g:300,arcs:2}};

@@ -1,0 +1,57 @@
+/* b598 창고 창: 큰 글씨, 맡기기/꺼내기 두 탭, 금화 보관. 다른 상점 창은 건드리지 않는다 */
+#shopOv[data-kind="store"] #shopW{display:none}
+html body #shopOv[data-kind="store"] .ph h3{font-size:24px}
+html body #shopOv[data-kind="store"] #shopG{font-size:17px}
+html body #shopOv[data-kind="store"] .ph .x{font-size:17px;min-height:44px;min-width:64px}
+html body #shopOv[data-kind="store"] .tabs{gap:8px;margin:8px 0}
+html body #shopOv[data-kind="store"] #tabBuy,html body #shopOv[data-kind="store"] #tabSell{font-size:20px;font-weight:700;min-height:52px}
+html body #shopOv[data-kind="store"] #shopL .it{gap:12px;padding:8px 10px;margin-top:6px;align-items:center}
+html body #shopOv[data-kind="store"] #shopL .it .ic{flex:none}
+html body #shopOv[data-kind="store"] #shopL .it .ic>:not(svg):not(img):not(canvas){display:none}/* 강화 숫자는 이름에 이미 있음 */
+html body #shopOv[data-kind="store"] #shopL .it .ic svg{width:42px;height:42px;display:block}
+html body #shopOv[data-kind="store"] #shopL .it .tx{min-width:0;font-size:20px;line-height:26px}
+html body #shopOv[data-kind="store"] #shopL .it .tx b{font-size:20px;font-weight:700}
+html body #shopOv[data-kind="store"] #shopL .it.gold .tx b{color:#ffd76a}
+html body #shopOv[data-kind="store"] #shopL .it button{font-size:19px;font-weight:700;min-height:48px;min-width:92px}
+html body #shopOv[data-kind="store"] #shopL .it button:disabled{background:#4a463c;color:#a79f8c}
+html body #shopOv[data-kind="store"] #shopL .say{font-size:19px;text-align:center;margin:18px 0}
+
+#bankBox{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:3}
+#bankBox[hidden]{display:none}
+#bankBox .qb{width:min(400px,94%);box-sizing:border-box;padding:16px;text-align:center;background:linear-gradient(#2a2318,#1a150e);border:1px solid var(--gold);border-radius:12px;box-shadow:0 8px 30px #000a}
+#bankBox #bankT{font-size:23px}
+#bankBox #bankH{margin:4px 0 10px;font-size:18px;color:#ffd76a}
+#bankBox input{width:100%;box-sizing:border-box;min-height:54px;font:inherit;font-size:26px;font-weight:700;text-align:center;color:#fff;background:#0009;border:1px solid var(--gold);border-radius:8px}
+#bankBox button{flex:1;min-height:48px;font:inherit;font-size:18px;font-weight:700;color:#f3e6c8;background:#0006;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+#bankBox .bq,#bankBox .qa{display:flex;gap:8px;margin-top:10px}
+#bankBox .qa button{font-size:20px;min-height:52px}
+#bankBox #bankOk{background:var(--gold);color:#2a1d05}
+#bankBox #bankOk:disabled{background:#4a463c;color:#a79f8c;cursor:default}
+
+/* 폰 가로: 높이가 낮아 간격만 줄이고 글씨는 크게 둔다 */
+@media (max-height:520px){
+html body #shopOv[data-kind="store"] .ph h3{font-size:20px}
+html body #shopOv[data-kind="store"] .tabs{margin:3px 0 4px}
+html body #shopOv[data-kind="store"] #tabBuy,html body #shopOv[data-kind="store"] #tabSell{font-size:18px;min-height:44px}
+html body #shopOv[data-kind="store"] #shopL .it{padding:4px 10px;margin-top:4px}
+html body #shopOv[data-kind="store"] #shopL .it .tx,html body #shopOv[data-kind="store"] #shopL .it .tx b{font-size:18px;line-height:23px}
+html body #shopOv[data-kind="store"] #shopL .it .ic svg{width:36px;height:36px}
+html body #shopOv[data-kind="store"] #shopL .it button{font-size:18px;min-height:44px}
+html body #shopOv[data-kind="store"] #shopL .say{margin:8px 0;font-size:18px}
+#bankBox .qb{padding:10px 14px}#bankBox #bankH{margin:0 0 6px}#bankBox input{min-height:44px;font-size:23px}
+#bankBox .bq,#bankBox .qa{margin-top:7px}#bankBox button,#bankBox .qa button{min-height:44px}
+}
+
+/* PC: 모니터에서 멀리 봐도 읽히게 한 단계 더 크게 */
+@media (min-height:600px){
+html body:not(.touch) #shopOv[data-kind="store"] .pnl{width:min(660px,100%)}
+html body:not(.touch) #shopOv[data-kind="store"] .ph h3{font-size:28px}
+html body:not(.touch) #shopOv[data-kind="store"] #shopG,html body:not(.touch) #shopOv[data-kind="store"] .ph .x{font-size:20px}
+html body:not(.touch) #shopOv[data-kind="store"] #tabBuy,html body:not(.touch) #shopOv[data-kind="store"] #tabSell{font-size:24px;min-height:58px}
+html body:not(.touch) #shopOv[data-kind="store"] #shopL .it .tx,html body:not(.touch) #shopOv[data-kind="store"] #shopL .it .tx b{font-size:24px;line-height:30px}
+html body:not(.touch) #shopOv[data-kind="store"] #shopL .it button{font-size:22px;min-height:52px;min-width:112px}
+html body:not(.touch) #shopOv[data-kind="store"] #shopL .say{font-size:22px}
+body:not(.touch) #bankBox .qb{width:min(480px,94%)}
+body:not(.touch) #bankBox #bankT{font-size:27px}body:not(.touch) #bankBox #bankH{font-size:22px}
+body:not(.touch) #bankBox input{font-size:30px}body:not(.touch) #bankBox button{font-size:21px}body:not(.touch) #bankBox .qa button{font-size:24px}
+}

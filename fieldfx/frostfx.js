@@ -1,4 +1,4 @@
-/* B-129 서리 화살 이펙트 (?frostfx=1, off by default until the owner approves it). Pictures only: damage, reach, flight, the moment of the hit and the 3-second slow
+/* B-129 서리 화살 이펙트 (owner approved, on by default; off with ?frostfx=0). Pictures only: damage, reach, flight, the moment of the hit and the 3-second slow
    stay the game's own (SK40 in index.html), nothing here uses the game's random numbers, adds a light or goes over the network.
    cast    a small cold light on the staff's crystal (fieldfx/magefx.js gather)
    flight  one clear sliver of ice, two short faint after-images and a thin wisp of cold
@@ -7,7 +7,7 @@
    end     the crystals sink and the rime fades during the last half second
    Every piece is one painted sprite of art/field/frostfx.webp (tools/build_frostfx.py), so a frame only stamps a few pictures per slowed monster. */
 (()=>{
-  if(!/[?&]frostfx=1\b/.test(location.search))return;
+  if(/[?&]frostfx=0\b/.test(location.search))return;
   const T={c0:[0,0,104,73],c1:[108,0,112,40],c2:[224,0,84,92],c3:[312,0,96,48],r0:[0,96,216,93],r1:[220,96,216,106],arrow:[0,206,152,37],mist:[156,206,128,60],s0:[288,206,44,33],s1:[336,206,44,31],s2:[384,206,44,36],s3:[432,206,36,36]};
   const im=new Image();let ok=false;im.onload=()=>{ok=true};im.src='art/field/frostfx.webp?v=2';
   let VH=()=>40;const ON=new WeakMap(),SLOW=3,cl=(a,b,v)=>v<a?a:v>b?b:v,out=u=>1-(1-u)*(1-u);

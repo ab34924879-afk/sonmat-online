@@ -1,11 +1,11 @@
-/* B-125 기사 방패치기 이펙트 (?knightfx=1, off by default until the owner approves it). Pictures only: the push, damage, reach and the moment of the blow stay the game's own
+/* B-125 기사 방패치기 이펙트 (owner approved, on by default; off with ?knightfx=0). Pictures only: the push, damage, reach and the moment of the blow stay the game's own
    (SK40 bash in index.html), nothing here uses the game's random numbers, adds a light or goes over the network.
    drive   the drawn shield leaves a faint after-image of its worn rim, and a thin front of pushed air runs from it to the struck body
    blow    a short lopsided smear of light where the shield meets the body, one broken shock behind it, three small bits of steel
    push    low dust under the struck monster and along the ground it is driven over
    Every piece is one painted sprite of art/field/bashfx.webp (tools/build_bashfx.py). */
 (()=>{
-  if(!/[?&]knightfx=1\b/.test(location.search))return;
+  if(/[?&]knightfx=0\b/.test(location.search))return;
   const T={w0:[0,0,56,97],w1:[60,0,56,98],rim:[120,0,64,105],hit:[188,0,112,95],d0:[304,0,128,67],d1:[0,109,128,62],d2:[132,109,128,61],d3:[264,109,128,55],s0:[396,109,40,34],s1:[440,109,40,31],s2:[0,175,36,22],s3:[40,175,36,21]};
   const im=new Image();let ok=false;im.onload=()=>{ok=true};im.src='art/field/bashfx.webp?v=1';
   const cl=(a,b,v)=>v<a?a:v>b?b:v,out=u=>1-(1-u)*(1-u);

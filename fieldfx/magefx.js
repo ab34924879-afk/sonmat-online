@@ -1,4 +1,5 @@
-/* B-128 법사 지팡이 (?magefx=1, off by default until the owner approves it). Pictures only: a spell's real path, speed, reach, hit time and damage stay
+/* B-132 법사 양손 지팡이 (owner approved, on by default; off with ?staff2=0). The one-handed staff (B-128) waits for its own approval: ?magefx=1.
+   Pictures only: a spell's real path, speed, reach, hit time and damage stay
    the game's own (shoot / stepProj, farrow, doAttack in index.html), and nothing here uses the game's random numbers or goes over the network.
    1. Fireball and frost arrow gather at the staff's crystal while the staff is held out, leave from it and fly straight to the spot where the hit shows.
       They used to start at the waist, before the staff had moved.
@@ -7,14 +8,14 @@
       blow reads as the staff's also when the drawn staff points sideways (south, north). The sword-like arcs and the big ring are left out.
    The sheets are untouched: TIP says where the crystal is in each drawn frame. */
 (()=>{
-  if(!/[?&]magefx=1\b/.test(location.search))return;
+  const ALL=/[?&]magefx=1\b/.test(location.search),TWO=!/[?&]staff2=0\b/.test(location.search);if(!ALL&&!TWO)return;
   /* the crystal in mage_{m,f}_{s1h,s2h}_attack8.webp, px in the 300 px cell: x,y of frames 0..7; rows S,SW,W,NW,N,NE,E,SE */
   const TIP={m1:[[130,102,117,105,213,117,220,116,209,117,204,117,132,102,130,102],[111,122,80,112,87,116,88,117,91,107,80,122,117,124,115,124],[119,111,89,115,60,115,61,119,68,108,74,118,120,113,122,113],[104,105,92,118,75,116,58,119,59,108,87,109,100,111,100,108],[189,106,202,109,226,106,223,104,224,104,202,104,192,106,189,106],[189,112,183,112,224,113,258,116,227,112,225,115,187,112,189,116],[199,115,116,114,228,119,233,124,228,115,191,113,201,116,201,116],[133,111,106,122,225,122,250,125,221,121,227,120,142,128,135,110]],
     m2:[[135,93,144,72,136,94,135,121,136,125,134,124,131,89,130,92],[126,90,134,72,114,92,106,132,114,139,109,106,123,88,124,88],[124,92,130,73,102,95,78,108,89,110,95,109,102,97,118,87],[115,89,116,62,103,78,93,90,92,92,102,90,109,84,113,90],[172,88,163,66,187,85,192,89,191,91,185,90,175,87,173,88],[170,88,159,75,190,89,203,98,198,98,191,99,178,88,168,88],[175,88,166,70,203,88,224,117,220,116,217,114,205,98,176,88],[137,89,146,79,197,103,202,151,199,151,197,149,192,94,134,89]],
     f1:[[119,121,121,104,213,116,234,123,210,119,204,123,119,122,119,123],[120,101,123,103,119,111,117,111,115,99,117,104,111,102,115,102],[112,107,97,115,84,121,81,121,87,126,94,119,112,108,118,98],[185,110,211,111,72,121,60,129,67,103,85,106,101,104,109,109],[186,123,208,120,234,113,242,111,241,110,219,120,183,124,185,124],[187,108,203,111,228,111,232,107,228,107,206,114,188,107,185,108],[182,106,200,118,224,106,222,117,227,109,207,114,184,105,187,108],[196,135,109,121,233,117,240,117,229,116,236,119,191,135,197,134]],
     f2:[[131,93,134,66,126,93,142,128,140,127,132,111,129,99,132,94],[124,95,125,72,109,100,107,130,111,127,111,127,116,94,122,90],[122,94,136,69,90,99,90,126,97,126,95,124,95,108,119,95],[169,91,135,66,100,89,88,98,94,95,99,97,100,90,168,90],[171,90,154,67,184,81,195,92,194,92,190,92,175,88,171,91],[164,91,160,70,183,82,204,93,192,92,182,89,174,81,161,87],[167,91,174,75,205,90,212,110,207,108,199,103,191,91,167,90],[133,94,131,74,190,92,193,116,195,119,193,121,189,114,134,92]]};
   const PX=54/194,HOLD=.13,/* the staff is out by then */RUN=.06,/* the spark's way from the crystal to the body */
-    COL={hit:['110,226,236','235,255,255'],fire:['255,140,50','255,240,190'],frost:['110,205,255','240,252,255'],star:['140,160,255','242,244,255']},DARK='14,22,34';if(/[?&]frostfx=1\b/.test(location.search))COL.frost=['176,204,222','244,249,252'];
+    COL={hit:['110,226,236','235,255,255'],fire:['255,140,50','255,240,190'],frost:['110,205,255','240,252,255'],star:['140,160,255','242,244,255']},DARK='14,22,34';if(!/[?&]frostfx=0\b/.test(location.search))COL.frost=['176,204,222','244,249,252'];
   let VH=()=>40,sw=null,now=null,nowT=-1,nowV='';const FX=[];
   const cl=(a,b,v)=>v<a?a:v>b?b:v,dim=()=>1-.08*(window.DAYNIGHT&&+DAYNIGHT.k||0);
   /* the spot the hit is shown at (same rule as fieldfx/hitfeel.js); g .25 for the plain blow, well inside the body */
@@ -29,12 +30,14 @@
   const M={
     vh(f){VH=f},
     /* the look has a drawn staff set whose crystal is known */
-    on(P,eq){const v=P.cls=='mage'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq})&&KSPR.wvar({g:P.gender,cls:P.cls,eq});return v=='s1h'||v=='s2h'?v:''},
+    on(P,eq){const v=P.cls=='mage'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq})&&KSPR.wvar({g:P.gender,cls:P.cls,eq});return v=='s2h'||ALL&&v=='s1h'?v:''},
     /* told by drawPlayer each frame: which frame of the attack sheet is up (row, f), the foot in the cell and the lean of the body → crystal in px from the hero's feet */
     pose(P,v,an,row,f,fx,fy,lx,ly,t){now=null;nowV=v;const id=v&&(P.gender=='f'?'f':'m')+v[1],s=v&&(window.STAFF2&&STAFF2.tip[id]/* B-132 the two-handed sheets have their own table (sprite/staff2.js) */||TIP[id]);if(!s||!/^(s[ABCE]|shot|c[BCD])$/.test(an))return;const r=s[row];if(!r)return;now=[r[f*2]*PX-fx+lx,r[f*2+1]*PX-fy+ly];nowT=t},
     tip(t){return now&&t-nowT<.12?now:null},
+    /* the two-handed staff is up */
+    two(){return !!window.STAFF2&&nowV=='s2h'},
     /* a spell was loosed */
-    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:window.STAFF2&&nowV=='s2h'?Math.min(.125,Math.max(0,d-r)/q.sp*.6)/* B-132 until the long staff is fully out */:Math.min(HOLD,Math.max(0,d-r)/q.sp*.4),c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
+    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:M.two()?Math.min(.125,Math.max(0,d-r)/q.sp*.6)/* B-132 until the long staff is fully out */:Math.min(HOLD,Math.max(0,d-r)/q.sp*.4),c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
     /* one flying spell: f(x,y,angle,X offset,Y offset) draws the game's own picture of it at its shown place */
     fly(ctx,q,X,Y,P,o,f){const w=q.mw,iso=o.iso;
       if(q.t<w.hold&&!w.l){const s=M.tip(o.time);if(s){const A=iso(P.x,P.y);w.s=s;gather(ctx,A[0]+s[0],A[1]+s[1],cl(0,1,q.t/w.hold),COL[w.c],1)}return}

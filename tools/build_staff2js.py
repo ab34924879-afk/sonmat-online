@@ -32,10 +32,10 @@ for gi, g in enumerate('mf'):
 if len(sys.argv) > 1: marks.save(sys.argv[1])
 J = lambda o: json.dumps(o, separators=(',', ':'))
 have = [f[:-5] for f in F]
-open('sprite/staff2.js', 'w').write(f'''/* B-132 법사 양손 지팡이를 두 손으로 쥔 그림 (?staff2=1, off by default until the owner approves it). Pictures only: swing speed, reach, damage and hit time stay the game's own.
+open('sprite/staff2.js', 'w').write(f'''/* B-132 법사 양손 지팡이를 두 손으로 쥔 그림 (owner approved, on by default; ?staff2=0 shows the older one-hand grip). Pictures only: swing speed, reach, damage and hit time stay the game's own.
    Made by tools/build_staff2js.py. src() swaps a tall-staff sheet for the two-handed one where it is drawn; the one-handed staff is not touched */
 (()=>{{
-  if(!/[?&]staff2=1\\b/.test(location.search))return;
+  if(/[?&]staff2=0\\b/.test(location.search))return;
   const HAVE={J(have)};
   Object.assign(window.HEROBOX||{{}},{J(tab('herobox.js', 'HEROBOX'))});
   Object.assign(window.WALKCALM||{{}},{J(tab('walkcalm.js', 'WALKCALM'))});

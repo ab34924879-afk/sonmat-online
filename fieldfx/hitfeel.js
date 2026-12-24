@@ -48,13 +48,13 @@ const LOOK={
   dagger:{core:'255,250,235',glow:'255,214,140',spark:['255,246,214','255,206,120'],n:4,kb:4,g:420,cut:1,len:.62,wid:.75,ph:.05},
   rapier:{core:'245,252,255',glow:'190,225,255',spark:['240,248,255','190,220,255'],n:4,kb:5,g:420,cut:1,len:1.15,wid:.55,ph:.07},
   two:{core:'255,248,228',glow:'255,200,120',spark:['255,240,200','255,190,100'],n:7,kb:10,g:460,cut:1,len:1.28,wid:1.3,ph:.12,hold:.05},
-  /* ?magefx=1 (fieldfx/magefx.js): the staff's plain blow; that file draws the burst, so here only the push (as blunt), a small flare and a few sparks */
+  /* fieldfx/magefx.js: the staff's plain blow; that file draws the burst, so here only the push (as blunt), a small flare and a few sparks */
   staff:{core:'235,255,255',glow:'110,226,236',spark:['225,252,255','130,226,236'],n:4,kb:8,g:260},
   /* 새 스킬 (index.html의 SK40): 서리 화살, 마력탄 */
   frost:{core:'240,252,255',glow:'110,205,255',spark:['226,248,255','130,210,250'],n:6,kb:3,g:380,line:1},
-  /* ?knightfx=1 (fieldfx/bashfx.js): that file draws the shield's blow, so here only the push (as blunt), no flare */
+  /* fieldfx/bashfx.js: that file draws the shield's blow, so here only the push (as blunt), no flare */
   bash:{core:'240,232,214',glow:'150,136,112',spark:['214,206,190','190,150,104'],n:3,kb:8,g:520,plain:1},
-  /* ?frostfx=1 (fieldfx/frostfx.js): that file throws the ice, so here only the push and a small pale flare */
+  /* fieldfx/frostfx.js: that file throws the ice, so here only the push and a small pale flare */
   ice:{core:'232,238,242',glow:'178,198,212',spark:['226,234,240','176,196,212'],n:3,kb:3,g:380},
   star:{core:'240,242,255',glow:'140,150,255',spark:['220,226,255','150,160,255'],n:4,kb:2.5,g:200,line:1},
   bolt:{core:'235,248,255',glow:'110,190,255',spark:['210,240,255','140,200,255'],n:7,kb:3.5,g:300,arcs:3},

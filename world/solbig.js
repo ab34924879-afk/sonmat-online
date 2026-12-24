@@ -52,7 +52,9 @@ const kd={smith:'weapon',sage:'skill'}[k]||k,p=NPCS.find(p=>p.kind==kd&&Math.hyp
     for(let r=25.5;r<36&&!ok;r+=.8)for(let k=0;k<=8&&!ok;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.09,u=C+Math.cos(a)*r,v=C+Math.sin(a)*r;if(e.free(u,v,.6,true))ok=[u,v]}
     if(ok){m.x=m.hx=m.tx=ok[0];m.y=m.hy=m.ty=ok[1];n++}}
   return SB.moved=n}
+/* 살림집 뒤에 선 내 캐릭터가 가려지면 상점처럼 집을 옅게 */
+function veil(i,j,x,y,w,h){const P=E.P(),[X,Y]=E.iso(P.x,P.y);return P.x+P.y<i+j+5&&X>x+8&&X<x+w-8&&Y>y+12&&Y-30<y+h-20?.45:1}
 /* 살림집 그림 */
 function push(list,V){if(!E)return;const{C,iso}=E;for(const[k,i,j,w]of HOUSES){const m=IM[k];if(!m||!m.naturalWidth)continue;const[X,Y]=iso(C+i+3,C+j+3),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>V.W||Y-h>V.H||Y+40<0)continue;
-  const c=V.look?V.look(m,C+i,C+j):m;list.push({d:C+i+C+j+2.9,k:9,f:g=>g.drawImage(c,X-w/2,Y+5-h,w,h)});if(V.NK>.02)for(const s of[-40,40])V.lights.push([X+s,Y-45,60,'255,190,110',.28*V.NK])}}
-const SB={R,Z,apply,push,moved:0};return SB})();
+  const c=V.look?V.look(m,C+i,C+j):m,a=veil(C+i,C+j,X-w/2,Y+5-h,w,h);list.push({d:C+i+C+j+2.9,k:9,f:g=>{const o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(c,X-w/2,Y+5-h,w,h);g.globalAlpha=o}});if(V.NK>.02)for(const s of[-40,40])V.lights.push([X+s,Y-45,60,'255,190,110',.28*V.NK])}}
+const SB={R,Z,apply,push,veil:(...a)=>E?veil(...a):1,moved:0};return SB})();

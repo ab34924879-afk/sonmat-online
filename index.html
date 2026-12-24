@@ -70,6 +70,8 @@
 .rcBox .rcNote{color:inherit;opacity:.75}.rcBox .rcLead{color:inherit}
 /* b586 phones: the HP and MP bars change with every blow. On a layer of their own only the bar is painted again, not the whole bottom panel */
 html.perf2 body.touch.dock .dbar{will-change:transform}
+/* b587 phones: the bar glides to its new length in 4 small steps, not on every frame. In a crowd the HP changes without a break, and a glide repainted on every frame cost the A16 about 14 FPS */
+html.perf2 body.touch.dock .dbar i{transition-timing-function:steps(4)}
 </style>
 <link rel="apple-touch-icon" href="icons/brand-apple-touch.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">

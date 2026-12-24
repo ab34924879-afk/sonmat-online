@@ -212,3 +212,13 @@ html.iron2.ui3 body.touch.dock:not(.port) #dkMenu button.gu .guT{color:#ebe2cf}
 html.iron2.ui3 body.touch.dock:not(.port) #dkMenu button.gu:active{filter:brightness(1.13);transform:none;box-shadow:inset 0 0 0 1px #6b6358,inset 0 4px 6px #000a!important}
 html.iron2.ui3 body.touch.dock:not(.port) #dkChat button{border:1px solid #3b3e45!important;background:linear-gradient(#222836,#171b26)!important;box-shadow:inset 0 0 0 1px #6b6358;color:#ebe2cf}
 }
+
+/* ---------- b615 단축창 1·2·3: 단추를 누르기 쉽게. 가로는 단축칸 왼쪽의 빈 자리만큼 넓게(최대 44px), 세로는 높이 16 → 26px. 4번은 PC에서 넣어 둔 것이 남을 때만 ---------- */
+html.hot10.ui3 body.touch.dock:not(.port) #dkR{grid-template-columns:minmax(0,1fr) 226px}
+html.hot10.ui3 body.touch.dock:not(.port) #dkFrame{grid-template-columns:188px minmax(0,1fr) calc(229px + clamp(32px,4.8vw,44px))}
+html.hot10.ui3 body.touch.dock:not(.port) #dkTabs button{width:100%}
+html.hot10.ui3 body.touch.dock:not(.port) #dkTabs button[data-pg=y]::before{content:'4'}
+html.hot10.ui3 body.touch.dock:not(.port) #hot[data-pg=y]{grid-template-columns:repeat(6,35px);gap:3px}
+html.hot10.ui3 body.touch.dock:not(.port) #hot[data-pg=y] button.hs{width:35px}
+body.touch.dock.port #dkTabs button{height:26px;font-size:12px}
+body.touch.dock.port #dkTabs button[hidden]{display:none}

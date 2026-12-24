@@ -5,10 +5,11 @@ html.pc4 body.pch.dock:not(.touch){--side:428px;--mid:500px}
 @media (max-width:1199px){html.pc4 body.pch.dock:not(.touch){--mid:290px}}
 @media (max-width:900px){html.pc4 body.pch.dock:not(.touch){--mid:240px}}
 
-/* ---------- 단축칸: 7칸씩 두 줄. 1 = 1~0·E·R·T·G, 2 = F1~F12·Z·B ---------- */
+/* ---------- 단축칸: 7칸씩 두 줄. 1 = 1~0·E·R·T·G, 2 = F1~F12·Z·B, 3 = Shift+1~0·E·R·T·G (b615) ---------- */
 html.pc4 body.pch.dock:not(.touch) #hot{--hs:min(52px,calc((100cqw - 58px) / 7));grid-template-columns:repeat(7,var(--hs))!important}
 html.pc4 body.pch.dock:not(.touch) #hot[data-pg=n] [data-hs="24"]{display:flex!important}
-html.pc4 body.pch.dock:not(.touch) #dkTabs button[data-pg=x]{display:none!important}
+html.pc4 body.pch.dock:not(.touch) #hot[data-pg=x] .hs.xs{display:flex!important}
+html.pc4 body.pch.dock:not(.touch) #hot:is([data-pg=n],[data-pg=f]) .hs.xs,html.pc4 body.pch.dock:not(.touch) #hot[data-pg=x] .hs:not(.xs){display:none!important}
 html.pc4 body.pch.dock:not(.touch) #hot .atk{grid-column:1/span 5!important}
 html.pc4 body.pch.dock:not(.touch) #hot #bSpin{grid-column:6/span 2!important}
 
@@ -19,6 +20,7 @@ html.pc4 body.pch.dock:not(.touch) #hot .hs .hi{line-height:0}
 html.pc4 body.pch.dock:not(.touch) #hot .hs svg{width:calc(var(--hs) * .52);height:calc(var(--hs) * .52);margin:0}
 html.pc4 body.pch.dock:not(.touch) #hot .hs:not(.empty) .hl{display:block!important;width:100%;font-size:11px;line-height:13px;letter-spacing:-.7px;word-spacing:-1px;text-align:center;white-space:nowrap;overflow:hidden;color:#f4ecdc;text-shadow:0 1px 0 #000,0 0 1px #000,0 0 2px #000}
 html.pc4 body.pch.dock:not(.touch) #hot .hs .n{top:1px;bottom:auto;right:3px;z-index:2}
+html.pc4 body.pch.dock:not(.touch) #hot .hs.xs kbd{font-size:11px}
 /* 긴 장비 이름은 두 줄 */
 html.pc4 body.pch.dock:not(.touch) #hot .hs.ln2 .hl{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:10px;line-height:11px;max-height:22px}
 html.pc4 body.pch.dock:not(.touch) #hot .hs.ln2 svg{width:calc(var(--hs) * .4);height:calc(var(--hs) * .4)}
@@ -32,12 +34,23 @@ html.pc4 body:not(.touch) #invOv{--ic:62px}
 @media (max-width:1599px){html.pc4 body:not(.touch) #invOv{--ic:54px}}
 html.pc4 body:not(.touch) #invOv .pnl{padding:12px 14px}
 html.pc4 body:not(.touch) #invOv :is(#invCons,#invGrid){grid-template-columns:repeat(8,var(--ic));gap:5px}
-html.pc4 body:not(.touch) #invOv .cell{padding:calc(var(--ic) * .17) 1px 1px}
-html.pc4 body:not(.touch) #invOv .cell svg{width:calc(var(--ic) * .7)}
+/* b615: 칸 아래에 이름(긴 이름은 두 줄), 위쪽 줄은 단축키·착용 표시와 개수. 창을 아래로 늘리면(.tall) 칸이 함께 길어진다 */
+html.pc4 body:not(.touch) #invOv .cell{aspect-ratio:auto;height:auto;min-height:calc(var(--ic) * 1.26);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 2px 4px;overflow:hidden}
+html.pc4 body:not(.touch) #invOv .cell svg{flex:none;width:calc(var(--ic) * .62);margin:0}
+html.pc4 body:not(.touch) #invOv .cell:has(.nm.l2) svg{width:calc(var(--ic) * .52)}
+html.pc4 body:not(.touch) #invOv .cell .nm,html.pc4 body:not(.touch) #invOv .cell .nm.l2{display:block;position:static;width:100%;flex:none;font-size:11.5px;line-height:13px;letter-spacing:-.6px;color:#f4ecdc;text-align:center;text-shadow:0 1px 0 #000,0 0 1px #000,0 0 2px #000}
+html.pc4 body:not(.touch) #invOv .cell .nm.l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;font-size:11px;line-height:12px}
+html.pc4 body:not(.touch) #invOv .pnl.tall{display:flex;flex-direction:column}
+html.pc4 body:not(.touch) #invOv .pnl.tall>*{flex:none}
+html.pc4 body:not(.touch) #invOv .pnl.tall>#invGrid{flex:1 0 auto;grid-auto-rows:1fr}
+html.pc4 body:not(.touch) #invOv .rszB{height:18px}
+html.pc4 body:not(.touch) #invOv .rszB::after{width:110px;margin-left:-55px;top:8px;height:5px;background:#f0c35acc}
+#nmTip{position:fixed;z-index:9990;pointer-events:none;max-width:320px;padding:5px 11px;border:1px solid #6b6358;border-radius:6px;background:#0c0e14f5;color:#f7efdf;font-size:15px;line-height:20px;font-weight:700;box-shadow:0 3px 10px #000a;white-space:nowrap}
+#nmTip[hidden]{display:none}
 html.pc4 body:not(.touch) #invOv .cell :is(span,.en){font-size:13px;line-height:13px;top:2px;right:4px}
 html.pc4 body:not(.touch) #invOv .cell kbd{font-size:12px;line-height:13px;top:2px;left:5px}
 html.pc4 body:not(.touch) #invOv .cell .wtag{font-size:10.5px;line-height:13px;top:2px;left:3px;padding:0 3px}
-html.pc4 body:not(.touch) #invOv .hint::after{content:'끌어서 단축칸에 등록 · 밖으로 끌면 해제 · 누르면 설명 · 아래 모서리를 끌면 크기 조절';font-size:12.5px}
+html.pc4 body:not(.touch) #invOv .hint::after{content:'끌어서 단축칸에 등록 · 누르면 설명 · 아래 모서리와 막대를 끌면 창 크기 조절';font-size:12.5px}
 html.pc4 body:not(.touch) #invOv .hint{width:0;min-width:100%}/* 안내 글이 길어도 창 폭은 칸이 정한다 */
 html.pc4 body:not(.touch) #invOv h4{margin:8px 0 6px;font-size:15px}
 html.pc4 body:not(.touch) #invOv #invG{font-size:14px}

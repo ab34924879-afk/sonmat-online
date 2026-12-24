@@ -12,7 +12,7 @@ const note=(k,a,b)=>{if(K.bad.length<300)K.bad.push([+t.toFixed(2),k,a.type,b?b.
 const RED=new Set(),air=m=>!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);/* in the air it takes no ground */
 /* once per frame after the game has moved. reach(m): may it strike from where it is */
 K.tick=(mobs,dt,reach)=>{t+=dt;const R=K.R,P=G.P,L=[];R.f++;R.sec+=dt;RED.clear();if(hyp(P.x-hx,P.y-hy)>1e-4)hm=t;hx=P.x;hy=P.y;
-  for(const m of mobs){if(m.dead||m.pk||hyp(m.x-P.x,m.y-P.y)>9)continue;const w=was.get(m),q={m,x:m.x,y:m.y,ak:m.ak||0,mv:0,h:null,pr:w?w.pr:null,ok:true,fc:!!(m.act||m._sp&&m._sp.fc||m.t.boss)};L.push(q);
+  for(const m of mobs){if(m.dead||m.pk||hyp(m.x-P.x,m.y-P.y)>9)continue;let w=was.get(m);if(w&&w.n!==R.f-1)w=null;/* it was out of sight last frame: nothing to compare with */const q={m,n:R.f,x:m.x,y:m.y,ak:m.ak||0,mv:0,h:null,pr:w?w.pr:null,ok:true,fc:!!(m.act||m._sp&&m._sp.fc||m.t.boss)};L.push(q);
     if(w){const dx=m.x-w.x,dy=m.y-w.y,l=hyp(dx,dy);q.mv=l;q.ox=w.x;q.oy=w.y;const can=reach(m);if(can)R.strike++;else if(l<1e-4)R.wait++;else R.walk++;
       if(q.ak>w.ak+.5&&!m.act){R.blow++;if(!w.can&&!can){R.far++;note('사거리 밖 공격',m)}}
       if(l>1e-4&&!q.fc){const d=Math.atan2(dy,dx);if(w.h!=null&&Math.abs(Math.atan2(Math.sin(d-w.h),Math.cos(d-w.h)))>1.5)R.flip++;q.h=d;

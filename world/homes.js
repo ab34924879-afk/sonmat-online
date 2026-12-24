@@ -7,18 +7,18 @@ if(/[?&](homes|soltown)=0\b/.test(location.search)||!window.SOLBIG)return null;
 const HW=32,HH=16,K=3,H=78,DW=.56,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* i,j: 집 칸(모닥불 기준) · dx: 문 가운데 · hit: 그려진 문의 자리와 크기(앞 모서리에서 잰 px) · fur: 가구 자리 [x0,y0,x1,y1] (방 뒤 모서리에서 잰 칸) · fire: 불 자리 */
 const HOMES=[
-  {k:'house1',at:[15,5],dx:1.45,hit:[-64,-84,-35,-28],fur:[[0,0,1.1,1.5],[0,1.4,.45,2],[.6,0,1.7,.45],[1.6,0,2.9,.5]],fire:[[32,-110,70],[-57,-110,34]]},
-  {k:'house2',at:[0,16],dx:1.11,hit:[-73,-75,-48,-26],fur:[[0,.9,.6,2.1],[0,2,.5,2.8],[0,0,2,.6],[1.9,0,2.9,.5]],fire:[]},
-  {k:'cottage',at:[5,15],dx:1.3,hit:[-69,-82,-41,-28],fur:[[0,.8,.5,2.8],[0,0,1.7,.5],[1.6,0,3.1,.8]],fire:[[-43,-92,70]]}];
+  {k:'house1',at:[15,5],dx:1.23,hit:[-64,-84,-35,-28],fur:[[0,0,1.1,1.5],[0,1.4,.45,2],[.6,0,1.7,.45],[1.6,0,2.9,.5]],fire:[[32,-110,70],[-57,-110,34]]},
+  {k:'house2',at:[0,16],dx:1.13,hit:[-73,-75,-48,-26],fur:[[0,.9,.6,2.1],[0,2,.5,2.8],[0,0,2,.6],[1.9,0,2.9,.5]],fire:[]},
+  {k:'cottage',at:[5,15],dx:1.18,hit:[-69,-82,-41,-28],fur:[[0,.8,.5,2.8],[0,0,1.7,.5],[1.6,0,3.1,.8]],fire:[[-43,-98,70]]}];
 let E=null;const map=new Map(),key=(i,j)=>i*4096+j;
-function init(o){E=o;for(const h of HOMES){h.i=E.C+h.at[0];h.j=E.C+h.at[1];h.x1=h.i+2.75;h.y1=h.j+2.75;h.x0=h.i-.75;h.y0=h.j-.75;h.bc=h.i+h.dx;h.door={x:h.bc,y:h.y1+.75};h.cut=0;h.op=h.inn=false;
+function init(o){E=o;for(const h of HOMES){h.i=E.C+h.at[0];h.j=E.C+h.at[1];h.x1=h.i+2.75;h.y1=h.j+2.75;h.x0=h.i-.75;h.y0=h.j-.75;h.bc=h.i+h.dx;h.door={x:h.bc,y:h.y1+.75};h.cut=h.dt=0;h.op=h.inn=false;
     for(let i=h.i-1;i<h.i+3;i++)for(let j=h.j-1;j<h.j+3;j++)map.set(key(i,j),h)}}
 const at=(i,j)=>{const h=map.get(key(i,j));return h&&h.i==i&&h.j==j?h:null};
 const foot=(h,x,y)=>x>=h.i&&y>=h.j&&x<h.i+3&&y<h.j+3;
 const room=(h,x,y)=>x>h.x0&&y>h.y0&&x<h.x1&&y<h.y1+.05;
 /* -1: 이 집과 상관없음(예전 판정 그대로), 0 열림, 1 막힘 */
 function solid(x,y){const h=map.get(key(Math.floor(x),Math.floor(y)));if(!h||!(h.op||h.inn))return -1;
-  if(h.op&&Math.abs(x-h.bc)<DW&&y>h.y1-(h.inn?.35:1.1))return 0;
+  if((h.inn||h.dt>.6)&&Math.abs(x-h.bc)<DW&&y>h.y1-(h.inn?.35:1.1))return 0;
   if(!h.inn)return foot(h,x,y)?1:-1;
   if(x<h.x0+.3||y<h.y0+.3||x>h.x1-.3||y>h.y1-.3)return 1;
   const u=x-h.x0,v=y-h.y0;for(const q of h.fur)if(u>q[0]&&v>q[1]&&u<q[2]&&v<q[3])return 1;return 0}
@@ -48,31 +48,28 @@ function tick(dt){if(!E)return;const P=E.P(),off=E.lay()||P.voy||P.raft||P.dead;
   for(const h of HOMES){const dx=P.x-h.bc,fw=P.y-h.door.y,near=Math.abs(P.x-h.x1)+Math.abs(P.y-h.y1)<34;if(near&&!h.im)load(h);
     h.inn=!E.lay()&&(h.inn?room(h,P.x,P.y):foot(h,P.x,P.y)&&P.x<h.x1&&P.y<h.y1-.05);
     const o=h.inn||!off&&Math.abs(dx)<.95&&fw>-1.3&&fw<.6;if(o&&!h.op)E.sfx('door');h.op=o;
+    /* 문짝: 닫힘, 반쯤, 활짝을 0.3초에 걸쳐 */
+    h.dt=clamp(h.dt+(o?dt:-dt)/.3,0,1);if(near&&h.im&&!h.warm&&h.im.ajar.ok&&h.im.open.ok){h.warm=1;E.look(h.im.ajar,h.i,h.j);E.look(h.im.open,h.i,h.j)}
     /* 방 그림을 다 받기 전에는 지붕을 걷지 않음 */
-    h.cut=clamp(h.cut+(h.inn&&h.im&&h.im.room.naturalWidth?dt:-dt)*3.2,0,1);
+    h.cut=clamp(h.cut+(h.inn&&h.im&&h.im.room.ok&&FR.ok?dt:-dt)*3.2,0,1);
     /* 방이 보이는 동안 방 자리와 바로 뒤의 풀, 나무, 등불을 잠시 치움 */
     if(h.cut>0&&!h.hid){h.hid=[];for(let i=h.i-3;i<h.i+3;i++)for(let j=h.j-3;j<h.j+3;j++){const q=E.id(i,j),v=E.O[q];if(!v||v==9||v==10||v==8)continue;h.hid.push([q,v]);E.O[q]=0}}
     else if(!h.cut&&h.hid){for(const[q,v]of h.hid)if(!E.O[q])E.O[q]=v;h.hid=null}}}
 /* 정원 장식(world/lanes.js)이 열린 방 위에 그려지지 않게 */
 const hides=(x,y,w,l)=>{for(const h of HOMES)if(h.cut>0&&x+w>h.i-3&&y+l>h.j-3&&x<h.i+3&&y<h.j+3)return true;return false};
-function load(h){h.im={};for(const n of['room','open']){const m=h.im[n]=new Image();m.decoding='async';m.src=`art/homes/${h.k}-${n}.webp?v=1`}}
-const cut=(i,j)=>{const h=at(i,j);return h?h.cut:0};
-const open=(i,j)=>{const h=at(i,j);return h&&h.op&&h.im&&h.im.open.naturalWidth?h.im.open:null};
-/* 앞벽은 낮은 돌턱만 남김 */
-function stub(h){const c=document.createElement('canvas'),w=248,t=150;c.width=w*K;c.height=t*K;const g=c.getContext('2d');g.scale(K,K);const Q=(x,y,z=0)=>[w/2+((x-y)-(h.x1-h.y1))*HW,t-8+((x+y)-(h.x1+h.y1))*HH-z];
-  const poly=(p,f)=>{g.beginPath();p.forEach((q,n)=>n?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle='#1e140c';g.lineWidth=.8;g.stroke()};
-  const wall=(a,b,col)=>{const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.34)),L=k=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n];
-    for(let k=0;k<n;k++){const s=[.94,1.06,.88,1][k%4];poly([Q(...L(k)),Q(...L(k+1)),Q(...L(k+1),8),Q(...L(k),8)],`rgb(${col.map(v=>v*s|0)})`)}
-    poly([Q(...a,8),Q(...b,8),Q(...b,11.5),Q(...a,11.5)],'#6a4527')};
-  wall([h.x1,h.y0],[h.x1,h.y1],[92,86,78]);wall([h.x0,h.y1],[h.bc-DW,h.y1],[112,104,94]);wall([h.bc+DW,h.y1],[h.x1,h.y1],[112,104,94]);
-  poly([Q(h.bc-DW,h.y1),Q(h.bc+DW,h.y1),Q(h.bc+DW,h.y1+.16),Q(h.bc-DW,h.y1+.16)],'#7a7468');
-  for(const s of[-1,1]){const x=h.bc+s*DW;poly([Q(x-.05,h.y1),Q(x+.05,h.y1),Q(x+.05,h.y1,22),Q(x-.05,h.y1,22)],'#5a3a22')}
-  return{c,w,t}}
-function push(list){if(!E||E.lay())return;for(const h of HOMES){const a=h.cut;if(!a)continue;const m=h.im.room,f=h.st||(h.st=stub(h));
+/* 그림은 가까이 왔을 때 미리 받아 풀어 둠: 들어서는 순간에 멈칫하지 않게 */
+const get=n=>{const m=new Image();m.src=`art/homes/${n}.webp?v=2`;m.decode().then(()=>m.ok=1).catch(()=>{m.onload=()=>m.ok=1;if(m.complete&&m.naturalWidth)m.ok=1});return m};let FR={};
+function load(h){h.im={};for(const n of['room','ajar','open'])h.im[n]=get(h.k+'-'+n);if(!FR.src)FR=get('front')}
+/* 방이 집 밑에 먼저 다 깔린 뒤에 집이 옅어짐: 바뀌는 중간에 땅이 비쳐 어두워지지 않게 */
+const out=c=>clamp(c*2-1,0,1);
+const cut=(i,j)=>{const h=at(i,j);return h?out(h.cut):0};
+const open=(i,j)=>{const h=at(i,j);if(!h||!h.im||h.dt<.2)return null;const m=h.dt<.65?h.im.ajar:h.im.open;return m.ok?m:null};
+/* 앞벽은 땅에 붙은 낮은 돌벽만 남김 (art/homes/front.webp, 세 집이 같이 씀). 방 앞 모서리가 그림의 (145,140) */
+function push(list){if(!E||E.lay())return;for(const h of HOMES){if(!h.cut)continue;const a=Math.min(1,h.cut*2),a2=out(h.cut);const m=h.im.room;
     list.push({d:h.x0+h.y0-.5,k:9,f:g=>{const[X,Y]=E.iso(h.x1,h.y1),w=m.naturalWidth/K,t=m.naturalHeight/K,o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(m,X-w/2,Y-t+8,w,t);g.globalAlpha=o;
-      const T=E.time(),nk=E.night();for(const[u,v,r]of h.fire){const x=X+u,y=Y+v,s=.85+.15*Math.sin(T*9+u)*Math.sin(T*5.3);if(nk>.02)E.light([x,y,r*s,'255,186,104',.3*nk*a])}
+      const T=E.time(),nk=E.night();for(const[u,v,r]of h.fire){const x=X+u,y=Y+v,s=.85+.15*Math.sin(T*9+u)*Math.sin(T*5.3);if(nk>.02)E.light([x,y,r*s,'255,186,104',.2*nk*a])}
       if(nk>.02)E.light([X,Y-62,120,'255,196,128',.24*nk*a])}});
-    list.push({d:h.x1+h.y1+.6,k:9,f:g=>{const[X,Y]=E.iso(h.x1,h.y1),o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(f.c,X-f.w/2,Y-f.t+8,f.w,f.t);g.globalAlpha=o}})}}
+    list.push({d:h.x1+h.y1+.6,k:9,f:g=>{const[X,Y]=E.iso(h.x1,h.y1),o=g.globalAlpha;g.globalAlpha=o*a2;g.drawImage(FR,X-145,Y-140,290,190);g.globalAlpha=o}})}}
 /* 누른 자리가 닫힌 집의 그려진 문 위인지 (화면 좌표, iso()와 같은 자). r: 손가락 여유 */
 function doorAt(sx,sy,touch,z){if(!E||E.lay())return null;const r=(touch?8:0)/z;for(const h of HOMES){if(h.cut>=.5)continue;const[X,Y]=E.iso(h.i+3,h.j+3),d=h.hit,x=sx-X;if(x<d[0]-r||x>d[2]+r)continue;const s=(x-(d[0]+d[2])/2)*.5,y=sy-Y-s;if(y>d[1]-r&&y<d[3]+r)return h}return null}
 return{init,solid,steer,tick,push,enter,leave,doorAt,cut,open,hides,inside,list:HOMES}})();

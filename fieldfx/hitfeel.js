@@ -79,7 +79,7 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
   if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,thin:!!o.thin,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
   /* a spot chosen by H.seen: the look is drawn behind the hero (H.back, index.html) */const B=o.spot,kx=dx,ky=dy;if(B){cx=B.x;cy=B.y;const F=FX[FX.length-1];F.x=cx;F.y=cy;F.bk=1;if(B.way)F.way=B.way;if(B.k){/* a short cut that stays on the trunk, its sparks thrown on along it */F.sc*=B.k;F.len=B.k;dx=B.way.x;dy=B.way.y}}
-  const four=FOUR&&o.mv&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
+  const four=FOUR&&o.mv&&!o.mv.plain&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
     /* which way each cut runs: the diagonal falls from the raised side in across the blade, the level one goes the way its blade does */
     F.sg=four.id==0?(v.bx<0?1:-1):v.x!=null&&Math.abs(v.x)>.15?Math.sign(v.x):v.bx<0?-1:1;
     /* the diagonal cut sits on the struck body, clear of the hero's own legs */if(four.id==0){F.x+=(X-F.x)*.85;F.y+=(Y-h*.55-F.y)*.85}

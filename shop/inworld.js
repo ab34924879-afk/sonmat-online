@@ -29,11 +29,13 @@ const byTile=new Map();
 const key=(i,j)=>i*4096+j;
 
 /* room space: a = depth from the back wall to the door face, b = along the door face */
-function frame(bd){const g=bd.g|0,R=bd.dr=='R';
-  const x0=bd.i+.25-g,x1=bd.i+2.75,y0=bd.j+.25-g,y1=bd.j+2.75;
+/* bd.z (world/solbig.js): the same room z times larger, measured from the front corner. bd.V is that room at its old size: the art and the
+   furniture are laid out there and drawn z times larger, so walls, counter and wares keep their places */
+function frame(bd,z=bd.z){const g=bd.g|0,R=bd.dr=='R',n=bd.n||3,s=bd.z?2.5*bd.k0*(z||1):2.5+g;
+  const x1=bd.i+n-.25,x0=x1-s,y1=bd.j+n-.25,y0=y1-s,zz=z||1;
   const a0=R?x0:y0,a1=R?x1:y1,b0=R?y0:x0,b1=R?y1:x1,bc=(b0+b1)/2;
   const W=(a,b)=>R?[a,b]:[b,a],A=(x,y)=>R?[x,y]:[y,x];
-  return{g,R,x0,x1,y0,y1,a0,a1,b0,b1,bc,aC:a0+1.2,W,A,k:(x1-x0)/2.5}}
+  return{g,R,x0,x1,y0,y1,a0,a1,b0,b1,bc,aC:a0+1.2*zz,W,A,k:(x1-x0)/2.5}}
 
 /* b503 shop2: painted interiors and roomier shops (?shop2=0 = the old look). A grass tuft or a wild flower (5, 13) behind a shop
    no longer stops it growing one tile back, so the small potion and sage shops get the same 3.5-tile room as the smithy. */
@@ -42,26 +44,26 @@ function init(o){E=o;SH.length=0;byTile.clear();const SM0=o.SMALL||[];if(SHOP2)o
   for(const bd of o.BLD){const n=bd.npc;if(!n||!LOOK[bd.kind])continue;
     const d0=o.bldDoor(bd);bd.dr=d0.ox?'R':'L';
     /* grow one tile towards the back when those tiles hold nothing but grass or small props */
-    let ok=true;const extra=[];for(let a=-1;a<3;a++){extra.push([bd.i-1,bd.j+a],[bd.i+a,bd.j-1])}
+    let ok=!bd.z;const extra=[];if(ok)for(let a=-1;a<3;a++){extra.push([bd.i-1,bd.j+a],[bd.i+a,bd.j-1])}
     for(const[i,j]of extra){const q=o.id(i,j),v=o.O[q];if(v&&!(o.SMALL||[]).includes(v)){ok=false;break}if(o.T&&o.WATER!=null&&o.T[q]===o.WATER){ok=false;break}}
     /* b503: growing only because of a tuft or flower must not leave a corner-to-corner squeeze between the new back wall and a fence
        or house (two free tiles touching only at a corner): that would cut a lane the player walks today */
     if(ok&&SHOP2&&extra.some(([i,j])=>{const v=o.O[o.id(i,j)];return v&&!SM0.includes(v)})){const hard=(i,j)=>{const v=o.O[o.id(i,j)];return!!v&&!o.SMALL.includes(v)&&!extra.some(t=>t[0]==i&&t[1]==j)},free=(i,j)=>!hard(i,j)&&!extra.some(t=>t[0]==i&&t[1]==j)&&!(i>=bd.i&&i<bd.i+3&&j>=bd.j&&j<bd.j+3);
       for(const[i,j]of extra)for(const[di,dj]of[[1,1],[1,-1],[-1,1],[-1,-1]])if(hard(i+di,j+dj)&&free(i+di,j)&&free(i,j+dj)){ok=false;break}}
     bd.g=ok?1:0;if(ok)for(const[i,j]of extra){const q=o.id(i,j);o.O[q]=10}
-    const F=bd.F=frame(bd);
+    const F=bd.F=frame(bd);if(bd.z)bd.V=frame(bd,1);
     /* the door sits in the middle of the (possibly longer) front face */
     bd.door=F.R?{x:F.x1+.75,y:F.bc,ox:1,oy:0}:{x:F.bc,y:F.y1+.75,ox:0,oy:1};
     /* keep the doorstep clear: a lamp post in the way moves two tiles along the wall, small clutter is taken away */
     for(let s=1;s<=2;s++)for(const t of[-1,0])for(const o2 of[0]){const[ti,tj]=F.R?[Math.floor(bd.door.x-.75)+s,Math.floor(bd.door.y+t*.99)]:[Math.floor(bd.door.x+t*.99),Math.floor(bd.door.y-.75)+s];const q=o.id(ti,tj),v=o.O[q];if(!v||v==10||v==9)continue;
       if(v==7){const[ui,uj]=F.R?[ti,tj+(t<0?-2:2)]:[ti+(t<0?-2:2),tj],q2=o.id(ui,uj);if(!o.O[q2])o.O[q2]=7}if(v==7||(o.SMALL||[]).includes(v)||v==16)o.O[q]=0}
     /* the keeper stands behind the counter, facing the door */
-    const[nx,ny]=F.W(F.a0+.62,F.bc);n.x=nx;n.y=ny;n.dx=bd.door.x;n.dy=bd.door.y;
+    const[nx,ny]=F.W(F.a0+.62*(bd.z||1),F.bc);n.x=nx;n.y=ny;n.dx=bd.door.x;n.dy=bd.door.y;
     bd.cut=0;bd.art=null;bd.props=[];
-    for(let i=bd.i-1;i<bd.i+3;i++)for(let j=bd.j-1;j<bd.j+3;j++)byTile.set(key(i,j),bd);
+    for(let i=bd.i-1;i<bd.i+(bd.n||3);i++)for(let j=bd.j-1;j<bd.j+(bd.n||3);j++)byTile.set(key(i,j),bd);
     SH.push(bd)}
-  for(const bd of SH)bd.props=props(bd);
-  for(const bd of SH)p2img(bd.kind);
+  for(const bd of SH){bd.props=props(bd);if(bd.z){const F=bd.F,V=bd.V,z=bd.z;bd.props=bd.props.map(q=>[F.a1-(V.a1-q[0])*z,F.b1-(V.b1-q[1])*z,q[2]*z,q[3]])}}
+  for(const bd of SH)p2img(bd.kind,bd.z);
   /* roomy lanes: a barrel, crate or anvil standing one tile off a wall, fence, tree or another prop leaves only a squeeze between them, so it goes */
   const HARD=[1,8,9,10,13,14,15,7,12,16,17],CL=[12,16,17],seen=new Set();
   for(const bd of o.BLD)for(let i=bd.i-4;i<=bd.i+6;i++)for(let j=bd.j-4;j<=bd.j+6;j++){const q=o.id(i,j);if(seen.has(q)||!CL.includes(o.O[q]))continue;seen.add(q);
@@ -70,7 +72,7 @@ function init(o){E=o;SH.length=0;byTile.clear();const SM0=o.SMALL||[];if(SHOP2)o
   for(const bd of SH)if(bd.kind=='smith')for(let i=bd.i-4;i<=bd.i+6;i++)for(let j=bd.j-4;j<=bd.j+6;j++){const q=o.id(i,j);if(o.O[q]==16)o.O[q]=0}}
 
 /* solid floor props on the customer side, as circles in room space (a,b,r) */
-function props(bd){const F=bd.F,p=[];
+function props(bd){const F=bd.V||bd.F,p=[];
   if(bd.kind=='smith')p.push([F.a1-.55,F.b0+.5,.38,'anvil'],[F.a1-.45,F.b1-.45,.3,'barrel']);
   else if(bd.kind=='potion')p.push([F.a1-.6,F.b0+.55,.42,'cauldron'],[F.a1-.4,F.b1-.4,.28,'sacks']);
   else if(bd.kind=='sage')p.push([F.a1-.6,F.b0+.5,.3,'orb'],[F.a1-.4,F.b1-.38,.26,'lectern']);
@@ -86,7 +88,7 @@ function solid(x,y){if(window.LANES){const l=LANES.solid(x,y);if(l>=0)return l}c
   /* b501: a shop that did not grow keeps the tiles behind it as plain ground (they were blocked though nothing stands there) */
   if(a<F.a0-.25||b<F.b0-.25)return -1;/* with the .25 strip outside, every wall is .55 thick: wider than the player (.52), so nobody can stand astride one */
   /* the doorway: open only while the door is open */
-  if(Math.abs(b-F.bc)<.44&&a>F.a1-.3)return bd.op?0:1;
+  if(Math.abs(b-F.bc)<(bd.z?.62:.44)&&a>F.a1-.3)return bd.op?0:1;
   if(a<=F.a0+wt||a>=F.a1-wt||b<=F.b0+wt||b>=F.b1-wt)return 1;
   if(a<F.aC)return 1;/* counter and the keeper's side */
   for(const q of bd.props)if(Math.hypot(a-q[0],b-q[1])<Math.max(q[2],.38))return 1;
@@ -122,7 +124,7 @@ function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);
     /* b505: the door opens only for someone right at it: within about 1.3 tiles of the wall straight out in front (door point sits .75 out from the wall) and about a door's width either side
        (it used to open for anyone within 1.6 tiles, beside it or behind the corner too) */
     const ux=P.x-bd.door.x,uy=P.y-bd.door.y,fw=ux*bd.door.ox+uy*bd.door.oy,sd=Math.abs(ux*bd.door.oy-uy*bd.door.ox);
-    const o=!P.dead&&(inside||fw>-1.3&&fw<.6&&sd<.95||P._shopGo===bd&&dd<1.4);if(o&&!bd.op)E.sfx('door');bd.op=o;
+    const o=!P.dead&&(inside||fw>-1.3&&fw<.6&&sd<(bd.z?1.3:.95)||P._shopGo===bd&&dd<1.4);if(o&&!bd.op)E.sfx('door');bd.op=o;
     bd.cut=clamp(bd.cut+(inside?dt*3.2:-dt*3.2),0,1);
     /* while the shop is opened up, street props standing right behind its back walls would be drawn over the room: lift them out until the roof is back */
     if(bd.cut>0&&!bd.hid){bd.hid=[];for(let i=Math.floor(F.x0)-2;i<=Math.ceil(F.x1)+1;i++)for(let j=Math.floor(F.y0)-2;j<=Math.ceil(F.y1)+1;j++){const cx=i+.5,cy=j+.5;
@@ -137,7 +139,7 @@ function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);
 
 /* ---------------- art ---------------- */
 /* offscreen canvas anchored at the building's front ground corner (x1,y1) */
-function canvasFor(bd){const F=bd.F,k=F.k,w=Math.ceil(190*k),h=Math.ceil(150*k)+40;const c=mk(w*S2,h*S2),g=c.getContext('2d');g.scale(S2,S2);const OX=w/2,OY=h-8;
+function canvasFor(bd){const F=bd.V||bd.F,k=F.k,w=Math.ceil(190*k),h=Math.ceil(150*k)+40;const c=mk(w*S2,h*S2),g=c.getContext('2d');g.scale(S2,S2);const OX=w/2,OY=h-8;
   const Q=(x,y,z=0)=>[OX+((x-y)-(F.x1-F.y1))*HW,OY+((x+y)-(F.x1+F.y1))*HH-z];return{c,g,w,h,OX,OY,Q}}
 function speck(g,pts,n,r,cols,rr){g.save();poly(g,pts);g.clip();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   for(let k=0;k<n;k++){g.fillStyle=cols[rr()*cols.length|0];g.fillRect(x0+rr()*(x1-x0),y0+rr()*(y1-y0),r*(.5+rr()),r*(.4+rr()*.6))}g.restore()}
@@ -236,7 +238,7 @@ function rich(bd,g,Q,F,H,k,r,L){const kind=bd.kind,fp=(a,b,z=0)=>Q(...F.W(a,b),z
   }
 }
 
-function buildArt(bd){const F=bd.F,L=LOOK[bd.kind],r=rng(bd.i*131+bd.j*7),k=F.k,H=Math.round(56*k);
+function buildArt(bd){const F=bd.V||bd.F,L=LOOK[bd.kind],r=rng(bd.i*131+bd.j*7),k=F.k,H=Math.round(56*k);
   const B=canvasFor(bd),g=B.g,Q=B.Q,{x0,x1,y0,y1}=F;
   /* ---- floor ---- */
   const fl=[Q(x0,y0),Q(x1,y0),Q(x1,y1),Q(x0,y1)];poly(g,fl,rgb(L.fl,.8));
@@ -351,7 +353,7 @@ function buildArt(bd){const F=bd.F,L=LOOK[bd.kind],r=rng(bd.i*131+bd.j*7),k=F.k,
   face([F.x0,F.y1],[F.x1,F.y1],!F.R);face([F.x1,F.y1],[F.x1,F.y0],F.R);
   bd.art={B,C,Fr,H};bd.sp=bd.sp||[];return bd.art}
 
-function blit(ctx,L,bd,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(L.c,X-L.OX,Y-L.OY,L.w,L.h);ctx.restore()}
+function blit(ctx,L,bd,alpha){const F=bd.F,z=bd.z||1,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(L.c,X-L.OX*z,Y-L.OY*z,L.w*z,L.h*z);ctx.restore()}
 
 /* the house seen from outside, grown with the building: the original sprite scaled about the front corner */
 function drawOutside(ctx,bd,alpha){const s=E.spr(bd),F=bd.F,k=F.k,[X,Y]=E.iso(F.x1,F.y1),P=E.P(),[PX,PY]=E.iso(P.x,P.y);
@@ -360,7 +362,7 @@ function drawOutside(ctx,bd,alpha){const s=E.spr(bd),F=bd.F,k=F.k,[X,Y]=E.iso(F.
   /* b333 at night the windows are lit from inside */
   const nk=E.night?E.night():0;if(nk>.02&&s.win&&E.light){const t=E.time();for(const[wx,wy]of s.win)E.light([X+k*wx,Y+k*(wy-40),36*k,'255,186,104',.36*nk*alpha*(.92+.08*Math.sin(t*2.1+wx))])}}
 
-function fx(ctx,bd,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1),o=[X-bd.art.B.OX,Y-bd.art.B.OY],t=E.time();ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='lighter';
+function fx(ctx,bd,alpha){const F=bd.V||bd.F,z=bd.z||1,[X,Y]=E.iso(bd.F.x1,bd.F.y1),o=[-bd.art.B.OX,-bd.art.B.OY],t=E.time();ctx.save();ctx.translate(X,Y);ctx.scale(z,z);ctx.globalAlpha=alpha;ctx.globalCompositeOperation='lighter';
   const fl=.75+.15*Math.sin(t*9.1)+.1*Math.sin(t*23.7+1);
   if(bd.fire)for(const[x,y]of bd.fire){ctx.fillStyle=RG(ctx,o[0]+x,o[1]+y,14*F.k*fl,['rgba(255,170,60,.9)','rgba(255,90,20,.35)','rgba(255,60,10,0)']);ctx.beginPath();ctx.arc(o[0]+x,o[1]+y,14*F.k,0,TAU);ctx.fill();
     for(let m=0;m<3;m++){const ph=(t*1.7+m*.37+x*.01)%1;ctx.fillStyle=`rgba(255,${200-ph*120|0},80,${1-ph})`;ctx.fillRect(o[0]+x+Math.sin(m*7+t*3)*4,o[1]+y-4-ph*22,1.2,1.2)}}
@@ -385,15 +387,15 @@ function fx(ctx,bd,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1),o=[X-bd.art.B.OX,Y
    code-drawn rooms above, registered back onto them by tools/build_shopint.py, so walls, counter and wares stay where they were.
    Each was made for one room size (k0) and door side (R0); other shops of the same trade get it scaled and mirrored. ?shop2=0 = old look. */
 const P2M={smith:[1.4,1],armor:[1.4,1],potion:[1.4,0],sage:[1,0],jewel:[1.4,1]},P2I={};
-function p2img(kind){if(!SHOP2||!P2M[kind])return null;let o=P2I[kind];if(!o){o=P2I[kind]={b:new Image(),c:new Image()};for(const n of['b','c']){o[n].decoding='async';o[n].src='art/shop/'+kind+'-'+n+'.webp?v=503'}}
+function p2img(kind,hr){if(hr)kind='big/'+kind;if(!SHOP2||!P2M[kind.replace('big/','')])return null;let o=P2I[kind];if(!o){o=P2I[kind]={b:new Image(),c:new Image()};for(const n of['b','c']){o[n].decoding='async';o[n].src='art/shop/'+kind+'-'+n+'.webp?v=503'}}
   return o.b.complete&&o.b.naturalWidth&&o.c.complete&&o.c.naturalWidth?o:null}
-function paint2(bd){const A=bd.art,im=p2img(bd.kind);if(!A||bd.p2||!im)return;const[k0,R0]=P2M[bd.kind],F=bd.F,f=F.k/k0,mir=(F.R?1:0)!==R0;
-  for(const[n,L]of[['b',A.B],['c',A.C]]){const c=mk(L.w*S2,L.h*S2),g=c.getContext('2d'),I=im[n],w0=I.naturalWidth/S2,h0=I.naturalHeight/S2,OX0=w0/2,OY0=h0-8;
-    g.scale(S2,S2);g.translate(L.OX,L.OY);if(mir)g.scale(-1,1);g.drawImage(I,-OX0*f,-OY0*f,w0*f,h0*f);L.c=c}
+function paint2(bd){const A=bd.art,im=p2img(bd.kind,bd.z);if(!A||bd.p2||!im)return;/* big: painted at twice the pixels */const hr=bd.z?2:1,S3=S2*hr,[k0,R0]=P2M[bd.kind],F=bd.V||bd.F,f=F.k/k0,mir=(F.R?1:0)!==R0;
+  for(const[n,L]of[['b',A.B],['c',A.C]]){const c=mk(L.w*S3,L.h*S3),g=c.getContext('2d'),I=im[n],w0=I.naturalWidth/S3,h0=I.naturalHeight/S3,OX0=w0/2,OY0=h0-8;
+    g.scale(S3,S3);g.translate(L.OX,L.OY);if(mir)g.scale(-1,1);g.drawImage(I,-OX0*f,-OY0*f,w0*f,h0*f);L.c=c}
   bd.p2=1}
 /* add this shop's pieces to the frame's depth-sorted draw list. k:9 items carry their own draw function. */
 function push(list,bd){const F=bd.F,c=bd.cut,base=F.x0+F.y0-.5;
-  if(c<1)list.push({d:bd.i+bd.j+2.9+(F.g?0:0),k:9,f:ctx=>drawOutside(ctx,bd,1-c)});
+  if(c<1)list.push({d:bd.i+bd.j+(bd.n||3)-.1,k:9,f:ctx=>drawOutside(ctx,bd,1-c)});
   if(c>0){if(!bd.art)buildArt(bd);paint2(bd);const A=bd.art;
     list.push({d:base,k:9,f:ctx=>{blit(ctx,A.B,bd,c)}});
     list.push({d:base+.05,k:4,e:bd.npc});
@@ -409,10 +411,10 @@ function near(bd){if(!E||!bd||!bd.F)return false;const P=E.P();return!inBox(bd,P
 function nearShop(){if(!E)return null;for(const bd of SH)if(bd.npc&&near(bd))return bd.npc;return null}
 /* b599 what a press on the shop means (screen coords without zoom, like iso()).
    seen: the shop is opened up and this point is not covered by the counter in front of the keeper */
-function seen(bd,sx,sy){if(!E||!bd||!bd.F||bd.cut<.5)return false;const F=bd.F,a=F.aC-.32,z=15*F.k,[X0,Y0]=E.iso(...F.W(a,F.b0)),[X1,Y1]=E.iso(...F.W(a,F.b1));
+function seen(bd,sx,sy){if(!E||!bd||!bd.F||bd.cut<.5)return false;const F=bd.F,a=F.aC-.32*(bd.z||1),z=15*F.k,[X0,Y0]=E.iso(...F.W(a,F.b0)),[X1,Y1]=E.iso(...F.W(a,F.b1));
   return sy<Y0+(Y1-Y0)*(sx-X0)/(X1-X0)-z}
 /* doorHit: the point is on the front door of the closed house, r px of slack (the painted door stands about .75 tile off the middle of the wall, away from the front corner) */
-function doorHit(bd,sx,sy,r){if(!E||!bd||!bd.F||bd.cut>=.5)return false;const F=bd.F,c=F.bc-.74,w=.5,[X0,Y0]=E.iso(...F.W(F.a1,c-w)),[X1,Y1]=E.iso(...F.W(F.a1,c+w)),t=(sx-X0)/(X1-X0),m=r/Math.abs(X1-X0);
+function doorHit(bd,sx,sy,r){if(!E||!bd||!bd.F||bd.cut>=.5)return false;const F=bd.F,s=bd.z||1,c=F.bc-.74*s,w=.5*s,[X0,Y0]=E.iso(...F.W(F.a1,c-w)),[X1,Y1]=E.iso(...F.W(F.a1,c+w)),t=(sx-X0)/(X1-X0),m=r/Math.abs(X1-X0);
   if(t<-m||t>1+m)return false;const y=Y0+(Y1-Y0)*t;return sy<y+r&&sy>y-40*F.k-r}
 
 window.SHOPW={init,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};

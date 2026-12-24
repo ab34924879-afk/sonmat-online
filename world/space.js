@@ -67,8 +67,10 @@ const stands=o=>!o._sp.on||o._sp.h>0;/* whoever is not walking under this engine
 const forced=(m,why)=>{const f=S.stat.forced;f[why]=(f[why]||0)+1;if(S.log)S.log(why,m)};
 /* a walk of its own: along the ground first (walls), then nobody's ground may be entered. false: it stays where it was */
 let WF=K.wf;/* while they run after the hero they keep the full ground between them, so that they can stand at once where it stops */
+const AIR=[];/* those in the middle of a leap: nobody walks to where they are coming down */
 function walk(m,dx,dy){const s=m._sp,x=m.x,y=m.y,Q=near(x,y,2.6,NQ);const n=Math.max(1,Math.ceil(hyp(dx,dy)/.08));
-  for(let i=0;i<n;i++){const ox=m.x,oy=m.y;G.move(m,dx/n,dy/n);for(const o of Q){if(o===m)continue;const q=o._sp,g=sep(m.x,m.y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*WF-.05){const h=sep(ox,oy,s.px,s.py,o.x,o.y,q.px,q.py);if(!(g<h-1e-9||h<1&&gap(m.x,m.y,o.x,o.y)<gap(ox,oy,o.x,o.y)))continue;m.x=ox;m.y=oy;sync(m);return i>0}}}
+  for(let i=0;i<n;i++){const ox=m.x,oy=m.y;G.move(m,dx/n,dy/n);for(const o of Q){if(o===m)continue;const q=o._sp,g=sep(m.x,m.y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*WF-.05){const h=sep(ox,oy,s.px,s.py,o.x,o.y,q.px,q.py);if(!(g<h-1e-9||h<1&&gap(m.x,m.y,o.x,o.y)<gap(ox,oy,o.x,o.y)))continue;m.x=ox;m.y=oy;sync(m);return i>0}}
+    for(const o of AIR){const g=o._sp.g;if(o!==m&&g&&gap(m.x,m.y,g[0],g[1])<need(m,o)*WF&&gap(m.x,m.y,g[0],g[1])<gap(ox,oy,g[0],g[1])){m.x=ox;m.y=oy;sync(m);return i>0}}}
   sync(m);return m.x!==x||m.y!==y}
 /* the game's own movers. Roaming and going home look for a way round */
 S.move=(m,dx,dy,why)=>{const s=m._sp;if(!s||!s.in){G.move(m,dx,dy);return}
@@ -76,13 +78,14 @@ S.move=(m,dx,dy,why)=>{const s=m._sp;if(!s||!s.in){G.move(m,dx,dy);return}
   /* a rush and a blow that throws back: bodies stop them as a wall does (the game ends a rush that does not get on). A boss goes its old way and the others make room */
   if(m.t.boss)G.move(m,dx,dy);else walk(m,dx,dy);sync(m);if(!s.fc)forced(m,why);s.fc=2;free_(m)};
 /* a leap comes down on free ground next to its mark, not on top of anybody. The mark, its circle and its damage stay as they are */
-S.land=(m,a)=>{if(a.lx==null){a.lx=a.tx;a.ly=a.ty;const s=m._sp;if(s&&s.in&&!m.t.boss){let b=1e9;for(let r=0;r<=3.6&&r<b;r+=.2)for(let i=0,n=r?12:1;i<n;i++){const e=s.cr*6+i*.5236,x=a.tx+cos(e)*r,y=a.ty+sin(e)*r,c=r+hyp(x-m.x,y-m.y)*.2;if(c<b&&clear(m,x,y,1)&&open(m,x,y)&&G.free(x,y)&&G.los(x,y,a.tx,a.ty)){b=c;a.lx=x;a.ly=y}}if(b===1e9){a.lx=m.x;a.ly=m.y}else reserve(m,a.lx,a.ly,1)/* kept for it while it is in the air */}}return a};
+S.land=(m,a)=>{if(a.lx==null){a.lx=a.tx;a.ly=a.ty;const s=m._sp;if(s&&s.in&&!m.t.boss){let b=1e9;for(let r=0;r<=3.6&&r<b;r+=.2)for(let i=0,n=r?12:1;i<n;i++){const e=s.cr*6+i*.5236,x=a.tx+cos(e)*r,y=a.ty+sin(e)*r,c=r+hyp(x-m.x,y-m.y)*.2;if(c<b&&clear(m,x,y,1)&&open(m,x,y)&&G.free(x,y)&&G.los(x,y,a.tx,a.ty)&&!near(x,y,2.6,NQ).some(o=>o!==m&&gap(x,y,o.x,o.y)<need(m,o)*K.wf)){b=c;a.lx=x;a.ly=y}}if(b===1e9){a.lx=m.x;a.ly=m.y}else reserve(m,a.lx,a.ly,1)/* kept for it while it is in the air */}}return a};
 /* set down by something else: respawn, stairs, a jump, the rescue out of a wall */
 S.put=(m,why)=>{const s=m._sp;if(!s)return;forced(m,why);if(why==='fix')S.stat.fix++;if(why==='spawn'||why==='layer')s.life++;wipe(m);sync(m)};
 /* ---------- places ---------- */
 const mk=()=>K[S.mode];
 /* the hero's ground. In front it keeps so far off that the hero's trunk stays in sight */
-function clear(m,x,y,f){const P=G.P,M=mk(),w=foot(m);vec(m,P.x-x,P.y-y);if(sep(x,y,VX,VY,P.x,P.y,0,0)<(w+M.hero)*.5*f)return false;const u=x-P.x,v=y-P.y,X=abs(u-v)*G.HW,Y=(u+v)*G.HH;return!(Y>0&&X<w*.5+5&&Y<Math.min(tall(m)*M.fy,60)*f)}
+const front=(m,M)=>{const h=tall(m);return h>60?h-18:h*M.fy};/* px on screen: one much taller than the hero stays far enough down for the hero's upper body to be seen over its head */
+function clear(m,x,y,f){const P=G.P,M=mk(),w=foot(m);vec(m,P.x-x,P.y-y);if(sep(x,y,VX,VY,P.x,P.y,0,0)<(w+M.hero)*.5*f)return false;const u=x-P.x,v=y-P.y,X=abs(u-v)*G.HW,Y=(u+v)*G.HH;return!(Y>0&&X<w*.5+5&&Y<front(m,M)*f)}
 /* nobody stands here and nobody has it reserved. In place() one that is much nearer (K.give) may take a reservation over: the other loses it in the same moment (reserve), so a place never has two owners */
 function open(m,x,y,f){f=f||1;vec(m,G.P.x-x,G.P.y-y);const px=VX,py=VY;for(const o of near(x,y,2.6,NB))if(o!==m&&stands(o)&&sep(x,y,px,py,o.x,o.y,o._sp.px,o._sp.py)<need(m,o)*f-.01)return false;
   for(const o of MV){const g=o._sp.g;if(o!==m&&g&&!o._sp.h&&sep(x,y,px,py,g[0],g[1],g[2],g[3])<need(m,o)*f-.01)return false}return true}
@@ -193,7 +196,7 @@ S.go=(m,dt)=>{const P=G.P,s=st(m),dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s
   if(s.h===3){if(m.ak>K.blow)return 2;s.h=0;ver++;if(!run&&can(m)&&full1(m)){settle(m,1);return 0}}
   if(s.h===1){if(can(m)){s.out=0;if(m.ak>0||now<s.ck)return 0;s.ck=now+.35;const o=over(m);if(o){if(o===2){S.stat.hero++;if(S.log)S.log('hero',m)}if(o===1){aside1(m,1);return 2}if(place(m,1))leave(m);else return 0;return 2}return 0}
     if(m.ak>K.blow)return 2;s.out+=dt;if(s.out<(run?.02:.05)+.12*s.cr)return 2;leave(m)}
-  else if(s.h===2){if(now>=s.ov){s.ov=now+.3+s.cr*.1;if(over(m)===1&&!run){aside1(m,2);return 2}}const c=can(m);if(c&&!run&&d<=lim(m,m.x,m.y)&&full1(m)){settle(m,1);return 0}
+  else if(s.h===2){if(now>=s.ov){s.ov=now+.3+s.cr*.1;const o=run?0:over(m);if(o===1||o===2&&tall(m)>60){aside1(m,2);return 2}}const c=can(m);if(c&&!run&&d<=lim(m,m.x,m.y)&&full1(m)){settle(m,1);return 0}
     if(d<=s.wd+.5||hyp(P.x-s.hx,P.y-s.hy)<K.shift&&d<R+K.wait){if(s.ask)return 2;if(s.vc!==vac){/* a place has come free: the nearest go first, each a moment after the other */s.vc=vac;s.ck=now+.08+s.cr*.2+Math.max(0,d-R)*.25;return 2}if(now>=s.ck){s.ck=now+.6+s.cr*.5;ask(m)}return 2}
     leave(m)}
   m.ak=0;/* on its way it is no longer in the pose of its last blow */
@@ -225,9 +228,9 @@ function aside(m,ux,uy,dt){const P=G.P,s=m._sp,x=m.x-P.x,y=m.y-P.y,a=x*ux+y*uy,c
   const a0=m.ak;for(const k of abs(c)<.15?[k0,-k0]:[k0])if(walk(m,-uy*k*l,ux*k*l)){if(s.h||s.g)free_(m);m.ak=0;s.yu=now+.3;s.hd=Math.atan2(ux*k,-uy*k);s.mvd=1;return}m.ak=a0}
 let mobs0=[];
 S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer();if(l!==layer){layer=l;FULL.clear();TER.clear();ver++}if((terT+=dt)>5){terT=0;TER.clear()}
-  for(const k of USED)HS[k].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=0;
+  for(const k of USED)HS[k].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=AIR.length=0;
   for(const m of mobs){const s=m._sp;if(m.pk||m.dead||abs(m.x-P.x)+abs(m.y-P.y)>30){if(s&&s.in){s.in=0;if(s.on){wipe(m);s.on=0}if(m.dead)s.life++}continue}
-    const q=s||st(m);q.air=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;toHero(m);ver++}if(shp(m).c){if(q.on&&q.h===2)TURN.push(m);else if(q.on?q.h:m.st==='chase')toHero(m);else if(!q.on&&(m.x!==q.rx||m.y!==q.ry)){vec(m,m.x-q.rx,m.y-q.ry);q.px=VX;q.py=VY}}ALL.push(m);if(!q.air)add(m);
+    const q=s||st(m);q.air=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;toHero(m);ver++}if(shp(m).c){if(q.on&&q.h===2)TURN.push(m);else if(q.on?q.h:m.st==='chase')toHero(m);else if(!q.on&&(m.x!==q.rx||m.y!==q.ry)){vec(m,m.x-q.rx,m.y-q.ry);q.px=VX;q.py=VY}}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
     if(m.st!=='chase'||m.t.boss||m.t.guard){if(q.on){wipe(m);q.on=0}continue}
     if(q.on){if(!q.air&&(m.x!==q.rx||m.y!==q.ry)){if(m.act&&!q.fc)forced(m,m.act.k);q.fc=2;wipe(m)}MV.push(m)}}
   for(let i=RQ.length-1;i>=0;i--)if(!RQ[i]._sp.on||RQ[i].dead){RQ[i]._sp.ask=0;RQ.splice(i,1)}

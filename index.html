@@ -1174,7 +1174,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/hero-sprites.js?v=579"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=4"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=5"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -10052,7 +10052,7 @@ const SND=(()=>{
     el.addEventListener('error',()=>{if(PK.login&&MUS.name=='title'){PK.login=false;titleUrl='';titleP=null;MUS.name=null;bgmPick(want,true);return}if(el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});el.addEventListener('playing',sfxLoad,{once:true});
     MUS.ok=true;bgmPick(want,true)}
   /* region name (as shown in the corner tag) -> music track */
-  const mLv=t=>!PK.login?1:t=='title'?PK.MUS.v:PK.MUS.town.includes(t)?PK.MUS.tv:1;
+  const mLv=t=>!PK.login?1:t=='title'?PK.MUS.v:PK.MUS.old.includes(t)?PK.MUS.tv:1;
   function areaTrack(z){if(!started)return'title';let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}
     if(/바람항/.test(n))return'harbor';if(/잿불/.test(n))return'ember';if(z=='village')return'town';if(/잿빛 바다|해협/.test(n))return'sea';
     if(z=='dark'||/던전 [123]층|탑 \d+층/.test(n))return'dungeon';if(z=='volcano'||/화염의 섬|분화구/.test(n))return'volcano';

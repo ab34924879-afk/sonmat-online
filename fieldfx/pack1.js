@@ -29,10 +29,12 @@ M.attack=(o,{smp,now,rnd})=>{const f=M.on&&o&&o.mob&&T[o.mob.type];if(!f)return 
 M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=now(),n=t-ht>.06?0:hn;if(n>2){note('hit',o.by,'생략: 0.06초 안의 '+(++hn)+'번째');return true}
   const v=M.vol*[1,.5,.35][n],ok=smp(DIR[M.rev]+f[1],{rate:rnd(.97,1.03),v});note('hit',o.by,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;if(!n)ht=t;hn=n+1;return true};
 /* music (settings under test, from the review of 12-24). v: login music at 50% of the file after the music (.5) and master (.8) levels;
-   tv: the village tracks at 56% of what the game plays now; fin / fout: the login music in and out; go: the wait before the world is asked for after
+   tv: the tracks named in old, village and hunting ground alike, at 56% of what the game plays now; fin / fout: the login music in and out; go: the wait before the world is asked for after
    the start button (s); the fade goes on until the answer comes; rest: pause before the song starts again (ms).
    The page loads again between signing in, choosing a character and the world, so the place in the song is carried over */
-M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,town:['town','harbor','ember']};
+/* old is a closed list of file names (audio/bgm), as they were on 12-24. Do not add to it: a new or replaced song is levelled in its own file, gets a new file name
+   and plays as it is, so the 56% is never applied to it a second time */
+M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['town','harbor','ember','rejoice','plains','orc','desert','sea','dungeon','volcano','field','forest','wolf','giant','thicket','meadow']};
 /* the hero's cry when struck, -3 dB while the new monster sounds are on */
 M.vo=.708;
 const K='af-lgm';

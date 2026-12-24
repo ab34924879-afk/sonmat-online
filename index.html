@@ -1066,7 +1066,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
       <dt>Q</dt><dd>스킬: 일격필살 · 연속 사격 · 화염구</dd>
       <dt>1~0 / F1~F12 / E R T G Z B</dt><dd>단축키 (가방·스킬창에서 끌어다 등록)</dd>
       <dt>K</dt><dd>스킬창</dd>
-      <dt>1 / 2</dt><dd>하급 체력 물약 / 마나 물약 (중급·고급 물약은 단축칸에 등록해 쓰세요)</dd>
+      <dt>1 / 2</dt><dd>일반 체력 물약 / 마나 물약 (중급·고급 물약은 단축칸에 등록해 쓰세요)</dd>
       <dt>3 / 4 / 5</dt><dd>랜덤이동 / 마을귀환 / 무기 강화 주문서</dd>
       <dt>6</dt><dd>속도 향상 물약 (한 병에 5분, 최대 6병 30분까지 쌓여요 · 이동·공격 속도 33%↑)</dd>
       <dt>V</dt><dd>전직 (레벨 10부터)</dd>
@@ -9437,8 +9437,8 @@ function doSpin(free){
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
 }
-/* health potions in three grades, on the classic scale: 하급 12~18, 중급 40~50, 고급 70~80 */
-const POTG={0:['pot0',10,15,'초급'],1:['pot',12,18,'하급'],2:['pot2',40,50,'중급'],3:['pot3',70,80,'고급']};
+/* health potions in three grades, on the classic scale: 일반 12~18, 중급 40~50, 고급 70~80 */
+const POTG={0:['pot0',10,15,'초급'],1:['pot',12,18,'일반'],2:['pot2',40,50,'중급'],3:['pot3',70,80,'고급']};
 function drink(g=1){if(window.DUEL&&DUEL.busy())return;
   if(!started||P.dead)return;if(g==1&&!(P.pot>0)&&P.pot0>0)g=0;const[f,lo,hi,nm]=POTG[g]||POTG[1];
   if(!(P[f]>0)){log(`${nm} 체력 물약이 없습니다.`,'#e9a');return}
@@ -9550,7 +9550,7 @@ const OPTDROP=(()=>{const isOpt=k=>{const it=ITEMS[k];if(!it)return false;
     ok:(t,k)=>!OPT.has(k)||t.boss||(t.lv||0)>=30}})();
 /* 솔빛 섬 드롭 표 (B-015, 운영자 승인 2026-12-22). 몬스터: [물약 %, 초보 장비 %, 장신구·일반 장비 %].
    한 번 처치에 물약 한 번, 장비 한 번만 뽑으므로 일반 몬스터는 금화를 빼고 최대 2개. 본토는 kill()의 예전 규칙 그대로.
-   물약: c0 초급 체력, h1 하급 체력, h2 중급 체력, mp 마나, s0 초급 속도, sp 속도 향상, an 해독제 */
+   물약: c0 초급 체력, h1 일반 체력, h2 중급 체력, mp 마나, s0 초급 속도, sp 속도 향상, an 해독제 */
 const ISLEDROP={gold:0.6,
   field:{slime:[{c0:25},{s_cotton:1},{s_silk:0.05}],
     goblin:[{c0:15,s0:3},{w_dagger:1,h_leather:0.8},{g_sylv:0.03}],
@@ -9590,7 +9590,7 @@ const RESPF=.5;function kill(m){
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
   if(isle)ISLEDROP.drop(m,isle);else{
-  /* health potion grade by monster level: Lv1~15 하급, 16~25 중급, 26+ 중급 or 고급 at random */
+  /* health potion grade by monster level: Lv1~15 일반, 16~25 중급, 26+ 중급 or 고급 at random */
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
   if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}
@@ -11011,7 +11011,7 @@ SV.spd0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.spd.split('#70f09a').
 const cicon=k=>svgFill(SV[k]||'');
 const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
 const CONS={hp0:{name:'초급 체력 물약',price:8,desc:'체력을 10~15 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
-  hp:{name:'하급 체력 물약',price:20,desc:'체력을 12~18 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
+  hp:{name:'일반 체력 물약',price:20,desc:'체력을 12~18 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 체력 물약',price:60,desc:'체력을 40~50 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
   hp3:{name:'고급 체력 물약',price:130,desc:'체력을 70~80 사이로 랜덤 회복',key:'',get:()=>P.pot3||0,add:n=>P.pot3=(P.pot3||0)+n,use:()=>drink(3)},
   mp:{name:'마나 물약',price:25,desc:'5분 동안 MP 자연 회복량 증가, 최대 6병(30분)까지 시간이 쌓여요 (WIS가 높을수록 크게: 기사 +1, 숲그림자 +3, 별술사 +7)',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
@@ -11449,7 +11449,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   gradBanner('여명의 들','솔빛 섬을 졸업했어요 · 이제부터 진짜 모험이 시작돼요',5);
   for(let k=0;k<46;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/46*6.28)*3,vy:Math.sin(k/46*6.28)*3,z:6,vz:70+R()*30,t:0,life:1.1,col:k%2?'#ffd23f':'#fff3c0'});
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
-  log('솔빛 마을의 졸업 선물을 받았어요: 하급 체력 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
+  log('솔빛 마을의 졸업 선물을 받았어요: 일반 체력 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
 function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
@@ -11529,9 +11529,9 @@ addEventListener('resize',()=>{if(uiOpen=='invOv')fitInv()});
 /* ---------- hotbar 1-6: each slot holds a consumable (hp, mp, tp, ret, enh, spd) or a piece of gear (wear on press) ---------- */
 P.hot=(P.hot||['hp0','mp','tp','ret','enh','spd']).concat(Array(28).fill(null)).slice(0,28);/* b596: 25 → 28칸 (G·Z·B). 예전 저장은 뒤에 빈 칸 3개만 붙는다 */if(!P.hotV2){P.hot[10]=P.hot[10]||'sk:main';P.hot[11]=P.hot[11]||'sk:atk';P.hotV2=1}
 /* short labels so potions and scrolls fit the round touch buttons and the small hotbar slots; the full name stays in the tooltip */
-const HOTSHORT={hp0:'초급',hp:'하급',hp2:'중급',hp3:'고급',mp:'마나',spd0:'초급속도',spd:'속도',boost:'투지',anti:'해독',tp:'랜덤',ret:'귀환'};
+const HOTSHORT={hp0:'초급',hp:'일반',hp2:'중급',hp3:'고급',mp:'마나',spd0:'초급속도',spd:'속도',boost:'투지',anti:'해독',tp:'랜덤',ret:'귀환'};
 /* b596: PC slots are wide enough for the kind of the item, not just its grade ("초급" alone did not say of what) */
-const HOTPC={hp0:'초급 체력',hp:'하급 체력',hp2:'중급 체력',hp3:'고급 체력',mp:'마나 물약',spd0:'초급 속도',spd:'속도 물약',boost:'투지 물약',tp:'랜덤이동',ret:'마을귀환',enh:'무기 강화',aenh:'방어 강화',jenh:'장신 강화',wsafe:'무기 안전',asafe:'방어 안전',jsafe:'장신 안전',benh:'축복 무기',baenh:'축복 방어',bjenh:'축복 장신'};
+const HOTPC={hp0:'초급 체력',hp:'일반 체력',hp2:'중급 체력',hp3:'고급 체력',mp:'마나 물약',spd0:'초급 속도',spd:'속도 물약',boost:'투지 물약',tp:'랜덤이동',ret:'마을귀환',enh:'무기 강화',aenh:'방어 강화',jenh:'장신 강화',wsafe:'무기 안전',asafe:'방어 안전',jsafe:'장신 안전',benh:'축복 무기',baenh:'축복 방어',bjenh:'축복 장신'};
 function pc4On(){return document.documentElement.classList.contains('pc4')&&!document.body.classList.contains('touch')}
 function hotItem(v){if(!v)return null;if(SKL[v]){const S=SKL[v]();return{ic:S.ic,n:'',name:S.short}}if(CONS[v])return{ic:cicon(v),n:CONS[v].get(),full:CONS[v].name,name:HOTSHORT[v]||CONS[v].name.replace('랜덤이동주문서','랜덤').replace('마을귀환주문서','귀환').replace(/ 주문서| 물약/,'').replace('체력','물약').replace('무기 강화 안전','무기안전').replace('방어구 강화 안전','방어안전').replace('방어구 강화','방어강화').replace('무기 강화','강화').replace('속도 향상','속도').replace('마을 귀환','귀환')};
   const it=IT(v);if(!it)return null;const own=INV.bag.includes(v)||Object.values(INV.eq).includes(v);return{ic:icon(v),n:own?'':'0',name:it.name,gear:true}}
@@ -16278,7 +16278,7 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(
 function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r=0;
   if(d.k=='gold'){t=fmtN(d.n)+' 금화';c='#ffd86a'}else if(d.k=='item'){const C=CONS[d.it];t=C?C.name:IT(d.it).name;c='#ffe9a8';r=1;d.rk=window.RAREMK?RAREMK.rank(d,OPTDROP.OPT):0;if(d.rk)c=RAREMK.TEXT[d.rk]}
   else if(d.k=='anti'){t='해독제'+x;c='#d2f29a'}else if(d.k=='mpot'){t='마나 물약'+x;c='#a8ccff'}else if(d.k=='spot'){t='속도 물약'+x;c='#a6eca2'}else if(d.k=='spot0'){t='초급 속도 물약'+x;c='#d3e6b4'}
-  else{t=['초급','하급','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
+  else{t=['초급','일반','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[];
 /* B-134 phones: coins, bottles and name plates are painted once (same code, same colours) and copied on whole screen pixels. A long area-spell hunt leaves

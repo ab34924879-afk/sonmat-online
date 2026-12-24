@@ -917,7 +917,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');{/* b553 폰 버튼 C안이 기본. ?hot10=0 은 552까지의 모습, 1·2 는 시안 A·B */const h=/[?&]hot10=([0-3])/.exec(location.search),k=h?+h[1]:3;if(k)document.documentElement.classList.add('hot10','hot10'+'abc'[k-1])}{/* b555 하단 창 무광 철색이 기본(버튼 C안과 한 벌). ?iron=0 이면 금색 창, 1 이면 메뉴 버튼만 금색 */const h=/[?&]iron=([0-2])/.exec(location.search),k=h?+h[1]:/[?&]hot10=[0-2]/.test(location.search)?0:2;if(k)document.documentElement.classList.add('iron','iron'+k)}document.write('<link rel="stylesheet" href="ui/ui3.css?v=564">')}</script>
 <script>/* b578 PC 하단 창을 폰과 같은 모양으로 (ui/pc3.css). ?pc3=0 이면 577까지의 금색 창 */if(!/[?&](uihq|pchud|ui2|pc3)=0\b/.test(location.search)&&document.documentElement.classList.contains('hot10')){document.documentElement.classList.add('pc3');document.write('<link rel="stylesheet" href="ui/pc3.css?v=578">');/* b596 PC 단축칸 14칸씩·아이템 이름·큰 가방 창 (ui/pc4.css). ?pc4=0 이면 595까지의 12칸 */if(!/[?&]pc4=0\b/.test(location.search)){document.documentElement.classList.add('pc4');document.write('<link rel="stylesheet" href="ui/pc4.css?v=596">')}}</script>
-<link rel="stylesheet" href="ui/shop.css?v=598"><!-- b598 상점 가격 칸 -->
+<link rel="stylesheet" href="ui/shop.css?v=603"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=602"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
@@ -11133,26 +11133,30 @@ const STARTER=new Set(['w_dagger','w_iron','bw_hunt','st_oak','of_orb1','of_book
 let shopStarter=false;
 /* b598 price column (ui/shop.css): coin + big number, and the button only says what it does */
 const won=n=>Math.floor(n||0).toLocaleString('ko-KR'),COIN='<i class="coin"></i>';
-const priceRow=(ic,name,st,desc,price,btn,tag)=>{const lack=price-P.gold,no=!btn.sell&&lack>0;return `<div class="it sp${no?' no':''}"><div class="ic">${ic}</div><div class="tx"><b>${name}</b>${tag?`<u>${tag}</u>`:''} <em>${st}</em><small>${desc}</small></div><div class="pc"><span>${COIN}${won(price)}</span>${no?`<small>${won(lack)} 부족</small>`:''}</div><button ${btn.at} class="${btn.c||''}">${btn.t}</button></div>`};
-const buyRow=(ic,name,st,desc,price,at,tag)=>priceRow(ic,name,st,desc,price,{at,t:'사기',c:P.gold<price?'poor':''},tag);
+/* b603: every row has its own quantity (− n +) and shows the total. SN remembers it by row key: c:물약, i:장비, s:팔 장비 */
+let SN={};const snMax=id=>{const t=id[0],k=id.slice(2);if(t=='s')return INV.bag.filter(x=>x==k).length;const p=t=='c'?CONS[k].price:ITEMS[k].price,m=Math.floor(P.gold/p);return Math.max(1,Math.min(999,t=='c'?m:Math.min(m,BAG_MAX-INV.bag.length)))},
+  snOf=id=>Math.max(1,Math.min(SN[id]||1,snMax(id)));
+const priceRow=(ic,name,st,desc,price,id,btn,tag)=>{const n=snOf(id),mx=snMax(id),sell=id[0]=='s',tot=price*n,lack=sell?0:tot-P.gold,no=lack>0,sb=(d,t,off,l)=>`<button class="q" data-sn="${id}" data-sd="${d}" aria-label="${l}" ${off?'disabled':''}>${t}</button>`;
+  return `<div class="it sp${no?' no':''}"><div class="ic">${ic}</div><div class="tx"><b>${name}</b>${tag?`<u>${tag}</u>`:''} <em>${st}</em><small>${desc}</small></div><div class="pc"><div class="pr">${no?`<small>${won(lack)} 부족</small>`:n>1?`<small>${won(price)} × ${n}</small>`:''}<span>${COIN}${won(tot)}</span></div>${sell&&mx<2?'':`<div class="qs">${sb(-1,'−',n<2,'한 개 줄이기')}${sell?`<b>${n}</b>`:`<button class="q n" data-sbox="${id}" aria-label="수량 입력">${n}</button>`}${sb(1,'+',n>=mx,'한 개 늘리기')}${sell?sb('all','전부',n>=mx,'전부'):id[0]=='c'?sb(10,'+10',n>=mx,'열 개 늘리기'):''}</div>`}</div><button ${btn.at} class="${btn.c||''}">${btn.t}</button></div>`};
+const buyRow=(ic,name,st,desc,price,id,tag)=>priceRow(ic,name,st,desc,price,id,{at:`data-buyn="${id}"`,t:'사기',c:P.gold<price?'poor':''},tag);
 const shopGold=t=>{$('shopG').innerHTML=`<span class="mg">${COIN}${won(P.gold)}</span><span class="bg">${t}</span>`};
 /* selling: 40% of the shop price (5 gold for starter gear), plus 25 gold per enhancement step */
-let shopTab='buy',sellArm=-1;
+let shopTab='buy',sellArm='';
 const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};
 function renderSell(){let h='<h4>가방의 장비 팔기</h4>';
   if(!INV.bag.length)h+='<p class="say">가방이 비어 있어요. 착용 중인 장비는 장비 창(C)에서 벗으면 여기서 팔 수 있어요.</p>';
-  INV.bag.forEach((k,i)=>{const it=IT(k);if(!it)return;const v=sellPrice(k);h+=priceRow(icon(k),nameK(k),stat(it,enhK(k)),it.desc,v,{sell:1,at:`data-sell="${i}"`,c:sellArm==i?'arm':'sell',t:sellArm==i?'정말 팔기':'팔기'})});
+  for(const k of new Set(INV.bag)){const it=IT(k);if(!it)continue;const c=INV.bag.filter(x=>x==k).length;h+=priceRow(icon(k),nameK(k),stat(it,enhK(k)),it.desc+(c>1?` · ${c}개 있음`:''),sellPrice(k),'s:'+k,{at:`data-sell="${k}"`,c:sellArm==k?'arm':'sell',t:sellArm==k?'정말 팔기':'팔기'})}
   h+='<p class="say">착용 중인 장비는 팔 수 없어요. 먼저 장비 창에서 벗어 주세요. 버튼을 한 번 더 눌러야 팔려요.</p>';return h}
 function renderShop(kind){
   if(kind=='airship'){const b=airNow(),ice=ISL[id(Math.floor(P.x),Math.floor(P.y))]==2;$('shopT').textContent='비행선 탑승권';shopGold(`탑승권 ${P.aticket}장`);$('shopW').textContent=ice?'"돌아가실 땐 이 승강장에서 타세요. 탑승권은 여기서도 팔아요."':'"서리 왕국은 하늘길로만 갈 수 있어요. 탑승권 한 장이면 한 번 건너가요."';$('tabBuy').parentNode.style.display='none';
     const st=b.st=='dockA'?`솔빛 승강장에 내려와 있음 · ${mmss(b.left)} 뒤 출발`:b.st=='dockB'?`서리 왕국 승강장에 내려와 있음 · ${mmss(b.left)} 뒤 출발`:b.dir?`솔빛 승강장으로 비행 중 · ${mmss(b.left)} 뒤 도착`:`서리 왕국으로 비행 중 · ${mmss(b.left)} 뒤 도착`;
     const c=CONS.aticket;let h=`<h4>비행선 시간표</h4><p class="hint">비행선은 8분 20초마다 한 바퀴 돌아요.<br>솔빛 승강장 2분 10초 → 서리 왕국까지 2분 비행 → 서리 왕국 승강장 2분 10초 → 솔빛 승강장까지 2분 비행</p><p class="hint"><b>지금:</b> ${st}</p><p class="hint">비행선이 내려와 있을 때 탑승권을 가지고 승강장 가운데로 가면 자동으로 올라타요. 탑승권 1장으로 한 번 건너요.</p><h4>탑승권</h4>`;
-    h+=buyRow(cicon('aticket'),c.name,`보유 ${c.get()}장`,c.desc,c.price,'data-qc="aticket"');
+    h+=buyRow(cicon('aticket'),c.name,`보유 ${c.get()}장`,c.desc,c.price,'c:aticket');
     $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;return}
   if(kind=='ferry'){const b=boatNow(),isl=ISL[id(Math.floor(P.x),Math.floor(P.y))];$('shopT').textContent='배표 판매소';shopGold(`배표 ${P.ticket}장`);$('shopW').textContent=isl?'"돌아갈 땐 이 선착장에서 배를 타요. 표는 여기서도 팔아요."':'"화염의 섬은 배로만 갈 수 있소. 표 한 장이면 한 번 건너가지."';$('tabBuy').parentNode.style.display='none';
     const st=b.st=='dockH'?`바람항에 정박 중 · ${mmss(b.left)} 뒤 출항`:b.st=='dockI'?`화염의 섬에 정박 중 · ${mmss(b.left)} 뒤 출항`:b.st=='sail'?(b.dir?`바람항으로 항해 중 · ${mmss(b.left)} 뒤 도착`:`화염의 섬으로 항해 중 · ${mmss(b.left)} 뒤 도착`):`항구를 떠나 있음 · 다음 바람항 입항까지 ${mmss(b.left)}`;
     const c=CONS.ticket;let h=`<h4>배 시간표</h4><p class="hint">배는 10분마다 (매시 0·10·20·30·40·50분) 바람항에 들어와요.<br>바람항 정박 2분 30초 → 화염의 섬까지 1분 40초 항해 → 섬 정박 2분 30초 → 바람항까지 1분 40초 항해</p><p class="hint"><b>지금:</b> ${st}</p><p class="hint">배가 정박해 있을 때 배표를 가지고 선착장 끝으로 가면 자동으로 올라타요. 표 1장으로 한 번 건너요.</p><h4>배표</h4>`;
-    h+=buyRow(cicon('ticket'),c.name,`보유 ${c.get()}장`,c.desc,c.price,'data-qc="ticket"');
+    h+=buyRow(cicon('ticket'),c.name,`보유 ${c.get()}장`,c.desc,c.price,'c:ticket');
     $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;return}
   $('tabBuy').textContent=kind=='store'?'창고에 맡기기':'사기';$('tabSell').textContent=kind=='store'?'창고에서 꺼내기':'팔기';
   if(kind=='store'){const out=shopTab=='sell',L=out?P.store:INV.bag,g=out?P.bank:P.gold;$('shopT').textContent='창고';$('shopG').textContent=`창고 ${P.store.length}/${STORE_MAX}`;$('shopW').textContent='';
@@ -11173,9 +11177,9 @@ function renderShop(kind){
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){if(!few)h+=`<h4>${label}</h4>`;
-    if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,`data-qc="${k}"`)}
+    if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
     else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(few&&!STARTER.has(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
-      h+=buyRow(icon(k),it.name,stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,`data-qi="${k}"`,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}}
+      h+=buyRow(icon(k),it.name,stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}}
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
 /* b602 창고 금화: 맡기기/꺼내기 금액 창. 금화와 맡긴 금화를 한 번에 바꾸고 바로 한 번 저장하므로 중간에 꺼져도 둘 중 하나만 바뀌지 않는다 */
@@ -11197,18 +11201,19 @@ function qtyDraw(){const f=qInfo(),v=$('qtyV');let n=Math.floor(+v.value)||1;n=M
   $('qtyIc').innerHTML=f.ic;$('qtyN').textContent=f.name;$('qtyP').textContent=`개당 ${won(f.price)} 금화 · ${f.own} · 보유 금화 ${won(P.gold)}`;
   const tot=f.price*n,bad=P.gold<tot?'금화가 부족해요':(QB.t=='i'&&n>f.room)?'가방 칸이 부족해요':'';
   $('qtyT').innerHTML=`<span>${n}개 합계</span><b>${COIN}${won(tot)}</b>${bad?`<small>${bad}</small>`:''}`;$('qtyT').className=bad?'bad':'';$('qtyOk').disabled=!!bad}
-function openQty(t,k){QB.t=t;QB.k=k;$('qtyV').value=1;$('qtyBox').hidden=false;SND.play('click');qtyDraw()}
+function openQty(t,k,n=1){QB.t=t;QB.k=k;$('qtyV').value=n;$('qtyBox').hidden=false;SND.play('click');qtyDraw()}
 function closeQty(){$('qtyBox').hidden=true;QB.t=null}
 $('qtyBox').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-qd]');if(e.target==$('qtyBox')){closeQty();return}if(!b)return;SND.play('click');const v=$('qtyV');
   v.value=b.dataset.qd=='max'?Math.max(1,qInfo().max):Math.max(1,(Math.floor(+v.value)||1)+ +b.dataset.qd);qtyDraw()});
 $('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
-$('qtyOk').onclick=()=>{const f=qInfo(),n=Math.max(1,Math.floor(+$('qtyV').value)||1),cost=f.price*n,kind=$('shopOv').dataset.kind;
+function buyN(t,k,n){const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n,kind=$('shopOv').dataset.kind;
   if(P.gold<cost){toast('금화가 부족합니다');return}
-  if(QB.t=='c'){const c=CONS[QB.k];P.gold-=cost;c.add(n);log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a')}
-  else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(QB.k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${cost} 금화)`,'#f0c35a')}
-  SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)};
-for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm=-1;SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
+  if(t=='c'){P.gold-=cost;f.add(n);log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
+  else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
+  delete SN[t+':'+k];SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)}
+$('qtyOk').onclick=()=>buyN(QB.t,QB.k,Math.max(1,Math.floor(+$('qtyV').value)||1));
+for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;sellArm='';SN={};SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
 
 /* ---------- shop interiors: walk to the door, it swings open, and you step inside to meet the keeper ---------- */
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},
@@ -11418,7 +11423,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 하급 체력 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm=-1;shopStarter=!!n.starter;closeQty();closeBank();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(!clsOk(it)){toast(`${clsOnly(it)} 장비예요${P.lv<CLS_LV&&!(it.cls2&&it.cls2.includes('squire'))?` (레벨 ${CLS_LV}에 전직)`:''}`);return}
@@ -12762,10 +12767,12 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.bank){openBank(b.dataset.bank);return}
   if(b.dataset.stin!=null){const i=+b.dataset.stin,k=INV.bag[i];if(!k)return;if(P.store.length>=STORE_MAX){toast('창고가 가득 찼어요');return}INV.bag.splice(i,1);P.store.push(k);SND.play('equip');log(`${nameK(k)}을(를) 창고에 맡겼습니다.`,'#cfe8ff');save();renderShop(kind);return}
   if(b.dataset.stout!=null){const i=+b.dataset.stout,k=P.store[i];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.store.splice(i,1);INV.bag.push(k);SND.play('equip');log(`${nameK(k)}을(를) 창고에서 꺼냈습니다.`,'#cfe8ff');save();renderShop(kind);return}
-  if(b.dataset.qc||b.dataset.qi){openQty(b.dataset.qc?'c':'i',b.dataset.qc||b.dataset.qi);return}
+  if(b.dataset.sn){const q=b.dataset.sn,d=b.dataset.sd;SN[q]=Math.max(1,Math.min(snMax(q),d=='all'?999:d=='10'&&snOf(q)==1?10:snOf(q)+ +d));sellArm='';SND.play('click');renderShop(kind);return}
+  if(b.dataset.sbox){const q=b.dataset.sbox;openQty(q[0],q.slice(2),snOf(q));return}
+  if(b.dataset.buyn){const q=b.dataset.buyn;buyN(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
-  else if(b.dataset.sell!=null){const i=+b.dataset.sell,k=INV.bag[i];if(!k)return;if(sellArm!=i){sellArm=i;renderShop(kind);return}
-    const v=sellPrice(k);lostAdd(k,'상점 판매');INV.bag.splice(i,1);P.gold+=v;sellArm=-1;SND.play('coin');log(`${nameK(k)}을(를) 팔았습니다. (+${v} 금화)`,'#f0c35a');save()}
+  else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(sellArm!=k){sellArm=k;renderShop(kind);return}
+    const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;

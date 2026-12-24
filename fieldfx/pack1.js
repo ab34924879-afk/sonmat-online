@@ -24,9 +24,13 @@ M.attack=(o,{smp,now,rnd})=>{const f=M.on&&o&&o.mob&&T[o.mob.type];if(!f)return 
 /* blows landing within 60 ms: the second and third are quieter, more are left out */
 M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=now(),n=t-ht>.06?0:hn;if(n>2)return true;
   if(!smp('pack1/'+f[1],{rate:rnd(.97,1.03),v:vol(f[1])*[1,.5,.35][n]}))return false;if(!n)ht=t;hn=n+1;return true};
-/* login music. .625 here is 25% of the file after the music (.5) and master (.8) levels; .8 s in, .8 s out, 2 s of rest before it starts again (the maker's answer of 12-24, which replaces the package guide).
+/* music (settings under test, from the review of 12-24). v: login music at 50% of the file after the music (.5) and master (.8) levels;
+   tv: the village tracks at 56% of what the game plays now; fin / fout: the login music in and out; go: when the world is asked for after the
+   start button (s), before the fade is over so that entering waits as little as possible; rest: pause before the song starts again (ms).
    The page loads again between signing in, choosing a character and the world, so the place in the song is carried over */
-M.MUS={src:'pack1/login.mp3',v:.625,fin:.8,fout:.8,rest:2000};
+M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:.1,rest:2000,tv:.56,town:['town','harbor','ember']};
+/* the hero's cry when struck, -3 dB while the new monster sounds are on */
+M.vo=.708;
 const K='af-lgm';
 M.keep=el=>{try{sessionStorage.setItem(K,JSON.stringify([el.ended?0:el.currentTime,Date.now()]))}catch(e){}};
 M.back=()=>{try{const[t,d]=JSON.parse(sessionStorage.getItem(K)||'[0,0]');sessionStorage.removeItem(K);return Date.now()-d<20000?t:0}catch(e){return 0}};

@@ -33,12 +33,13 @@
       i.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;animation-duration:${(8+Math.random()*8).toFixed(1)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s;--dx:${((Math.random()-.5)*140)|0}px`;em.append(i)}
     let t=0,last=0,n=0,armed=false,down=false;
     const tick=now=>{if(last)t+=Math.min(.1,(now-last)/1000);last=now;while(n<STEPS.length&&t>=STEPS[n][0])el.classList.add(STEPS[n++][1]);
-      if(n<STEPS.length)requestAnimationFrame(tick);else{armed=true;put('h');put('v')}};
+      if(n<STEPS.length)requestAnimationFrame(tick);else{setTimeout(()=>{armed=true},600);put('h');put('v')}};   /* the prompt is fully up before a press can count */
     const leave=()=>{if(!armed)return;armed=false;removeEventListener('keydown',key,true);removeEventListener('resize',turn);
       if(box)box.inert=false;el.classList.add('out');done();setTimeout(()=>el.remove(),1000)};
-    /* a press that began before the last line was up does not count */
-    el.addEventListener('pointerdown',()=>{down=armed});el.addEventListener('click',()=>{if(down)leave()});
-    const key=e=>{if(e.ctrlKey||e.altKey||e.metaKey||/^F\d/.test(e.key))return;if(!armed||e.repeat)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();leave()}};
+    /* a press that began before the prompt was up does not count, nor does one out of a run of quick taps still going on from before it */
+    let tap=-1e9;const fresh=()=>{const n=performance.now(),q=n-tap>450;tap=n;return armed&&q};
+    el.addEventListener('pointerdown',()=>{down=fresh()});el.addEventListener('click',()=>{if(down)leave()});
+    const key=e=>{if(e.ctrlKey||e.altKey||e.metaKey||/^F\d/.test(e.key))return;if(e.repeat){tap=performance.now();return}if(e.key==='Enter'||e.key===' '){e.preventDefault();if(fresh())leave()}};
     addEventListener('keydown',key,true);
     const go=()=>requestAnimationFrame(tick);
     within(Promise.all([art,font]),9000).then(()=>window.BOOT?BOOT.end():0).then(go);

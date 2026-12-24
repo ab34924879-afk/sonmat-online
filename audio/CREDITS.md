@@ -150,3 +150,7 @@
 - 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
 - Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
 - 9 dog sounds (늑대 비명) — https://opengameart.org/content/dog-sounds
+
+## 사운드 1차 묶음 (audio/pack1, 시험 브랜치 전용)
+
+로그인 음악과 사막 몬스터 3종의 공격·명중 효과음은 OpenAI Sound로 생성한 뒤 게임용으로 편집했습니다. CC0가 아니며, 상업 게임 이용과 출처 표기 의무는 확인 불가입니다. 자세한 기록: `audio/pack1/LICENSES.md`

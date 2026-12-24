@@ -79,7 +79,7 @@ html.perf2 body.touch.dock .dbar i{transition-timing-function:steps(4)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" href="fonts/songmyung-title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="portrait/bg/emblem.webp?v=1" as="image">
-<script>/* 오프닝 3차 (ui/intro3.js). ?intro3=0 이면 예전 오프닝 */if(!/[?&]intro3=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/intro3.css?v=3"><script src="ui/intro3.js?v=4"><\/script>')</script>
+<script>/* 오프닝 3차 (ui/intro3.js). ?intro3=0 이면 예전 오프닝 */if(!/[?&]intro3=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/intro3.css?v=4"><script src="ui/intro3.js?v=5"><\/script>')</script>
 <link rel="preload" href="fonts/songmyung-ui.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -960,7 +960,6 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <!-- b493: the page is one large file; until its scripts have run, the character screen behind is still empty, so a phone showed a bare dark
      screen for a while on start. This plain loading card covers that wait and goes away as soon as the page is ready. -->
 <style>#bootLd{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 70% 46% at 50% 44%,#1d1714,#0d0e11 78%);color:#efe6d2;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;transition:opacity .28s ease;pointer-events:none}
-#bootLd.first{pointer-events:auto}
 #bootLd.out{opacity:0}#bootLd img{width:min(168px,34vh);height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 5px rgba(0,0,0,.8))}
 #bootLd b{margin-top:min(14px,2vh);font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:min(42px,11vh);line-height:1.25;letter-spacing:.08em;margin-right:-.08em;color:#ead6a6;text-shadow:0 2px 0 #000,0 3px 6px #000}
 #bootLd u{text-decoration:none;font-family:'SonmatLatin','Cinzel',serif;font-size:13px;letter-spacing:.34em;margin-right:-.34em;color:#c9a467}
@@ -969,19 +968,16 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 #bootLd small{font-size:14px;color:#dccfae;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 @media (min-width:900px) and (min-height:600px){#bootLd img{width:192px}#bootLd b{font-size:48px}#bootLd u{font-size:15px}#bootLd .bl{width:344px;height:7px}#bootLd small{font-size:16px}}</style>
 <div id="bootLd" aria-live="polite"><img src="portrait/bg/emblem.webp?v=1" alt="" width="168" height="168"><b>손맛 온라인</b><u>SONMAT ONLINE</u><div class="bl"><i></i></div><small>게임을 불러오는 중 <span>0%</span></small></div>
-<script>/* the bar follows what has really arrived: BOOT.at(n) marks how much of this page has been read, BOOT.part() the opening's painting and
-   lettering. On the first screen of a visit the card stays up at least a second from its first drawn frame, however fast (or cached) the page
-   is: with a warm cache the page used to finish before the card was ever drawn, so the opening seemed to start by itself. */
-(function(){var e=document.getElementById('bootLd'),bar=e.querySelector('i'),pc=e.querySelector('span'),first=!!(window.INTRO3&&INTRO3.first),MIN=first?1000:0,page=0,part={art:!first,font:!first},t0=0,gone=false,cur=0;
-  if(first)e.classList.add('first');
-  /* between two marks (the last stretch is one long script) the bar creeps on, but never past what the next mark will show */
-  function show(){var real=page*.7+(part.art?20:0)+(part.font?10:0),cap=real+.7*({6:20,30:8,40:4,45:42}[page]||0);cur=page>=100&&part.art&&part.font?100:Math.max(cur,real,cur+(cap-cur)*.04);var v=Math.round(cur);bar.style.transform='scaleX('+v/100+')';pc.textContent=v+'%'}
+<script>/* BOOT.at(n) marks how much of this page has been read, BOOT.part() the opening's painting and lettering. The first screen of a visit has no
+   loading card: the opening's own painting comes up at once and the page loads behind it; the lines start when it is ready (ui/intro3.js).
+   Other loads (after signing in, with ?intro3=0) keep the card with its bar. */
+(function(){var e=document.getElementById('bootLd'),bar=e.querySelector('i'),first=!!(window.INTRO3&&INTRO3.first),page=0,part={art:!first,font:!first},gone=false,cur=0,pc=e.querySelector('span');
+  if(first){e.hidden=true;e.style.display='none';pc=INTRO3.pre()}
+  /* between two marks (the last stretch is one long script) the number creeps on, but never past what the next mark will show */
+  function show(){var real=page*.7+(part.art?20:0)+(part.font?10:0),cap=real+.7*({6:20,30:8,40:4,45:42}[page]||0);cur=real>=100?100:Math.max(cur,real,cur+(cap-cur)*.04);var v=Math.round(cur);bar.style.transform='scaleX('+v/100+')';pc.textContent=v+'%'}
+  function off(){if(gone)return;gone=true;e.classList.add('out');setTimeout(function(){e.remove()},320);if(first)INTRO3.drop()}
   (function creep(){if(gone)return;show();setTimeout(creep,90)})();
-  function off(){if(gone)return;gone=true;e.classList.add('out');setTimeout(function(){e.remove()},320)}
-  requestAnimationFrame(function(){requestAnimationFrame(function(){t0=performance.now()})});
-  window.BOOT={at:function(n){page=Math.max(page,n);show()},part:function(k){part[k]=true;show()},
-    end:function(){return new Promise(function(ok){(function w(){if(!t0||performance.now()-t0<MIN-300)return setTimeout(w,30);
-      page=100;part.art=part.font=true;show();setTimeout(function(){off();ok()},first?430:0)})()})}};
+  window.BOOT={at:function(n){page=Math.max(page,n);show()},part:function(k){part[k]=true;show()},end:function(){gone=true;e.remove()}};
   document.addEventListener('DOMContentLoaded',function(){BOOT.at(100);if(!first)off()});
   addEventListener('load',function(){setTimeout(off,first?12000:0)});setTimeout(off,60000);BOOT.at(6)})()</script>
 <div id="game">

@@ -1,6 +1,6 @@
 /* 손맛 온라인 · 오프닝 (인트로) 3차. Script: ui/intro3.js. ?intro3=0 shows the previous opening.
    Only opacity and transform move here, so every step runs on the compositor and stays smooth on low-end phones. No blur, no shake, no flash. */
-#in3{position:fixed;inset:0;z-index:5;overflow:hidden;background:#07080b;cursor:default;touch-action:none;opacity:1;transition:opacity .5s ease;--g:2.2vh}
+#in3{position:fixed;inset:0;z-index:60;overflow:hidden;background:#07080b;cursor:default;touch-action:none;opacity:1;transition:opacity .5s ease;--g:2.2vh}
 #in3.out{opacity:0;pointer-events:none}
 #in3.ready{cursor:pointer}
 /* the sign-in box waits until the words are gone, so the two never show through each other */
@@ -51,6 +51,9 @@
 /* the prompt: clear of the navigation bar, bright on the rock, and it only breathes, it never goes out */
 #in3 .go3{position:absolute;left:0;right:0;bottom:calc(max(5vh,30px) + env(safe-area-inset-bottom,0px));text-align:center;font-family:'SonmatTitle','SonmatBrand','Gowun Batang',serif;font-size:clamp(19px,min(5vw,2.9vh),30px);line-height:1.4;letter-spacing:.16em;margin-right:-.16em;color:#fff9e8;-webkit-text-stroke:.35px #fff9e8;text-shadow:0 2px 2px #000,0 0 5px #000,0 0 12px rgba(0,0,0,.9);opacity:0}
 #in3.ready .go3{animation:in3GoIn .6s ease-out both,in3Go 2.8s ease-in-out .6s infinite}
+#in3 .wt{position:absolute;left:0;right:0;bottom:calc(max(5vh,24px) + env(safe-area-inset-bottom,0px));text-align:center;font-size:15px;color:#e6d8b6;text-shadow:0 1px 3px #000;opacity:0;animation:in3GoIn .5s ease 3.5s both}
+#in3 .wt b{font-weight:400;font-variant-numeric:tabular-nums}
+#in3.on .wt{display:none}
 @keyframes in3GoIn{from{opacity:0}to{opacity:1}}
 @keyframes in3Go{0%,100%{opacity:1}50%{opacity:.88}}
 /* wide screens: the knight and the citadel hold the right side, the words hold the dark sky on the left */

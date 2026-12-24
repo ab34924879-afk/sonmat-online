@@ -38,11 +38,13 @@ const WV=Q.get('wlook')!=='0';
    Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
 const AMAP={s1h:[0,1,2,3,3,4,6,7],s2h:[0,1,2,3,3,4,6,7]};
 const WSETS={knight_m:['dagger','w1h','w2h'],knight_f:['dagger','w1h','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
+/* B-141 the squire's dagger and two-handed greatsword (sprite/squirewpn.js) */if(window.SQWPN)WSETS.squire_m=WSETS.squire_f=['dagger','w2h'];
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
   if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'w1h';
   if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'s2h';
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
+  if(window.SQWPN&&look.cls==='squire'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
   return''}
 function setFor(cls,g,v){
   if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194},o={walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w,map:AMAP[v]},
@@ -160,8 +162,8 @@ K.wait=function(look,mine){if(!K.on||!look)return false;const SH=sheets(look,min
   const t=performance.now();if(!WT.has(SH))WT.set(SH,t);return t-WT.get(SH)<12000};
 function fade(SH){if(!WT.has(SH))return 1;let r=0;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&SH[a].rt>r)r=SH[a].rt;const v=(performance.now()-r)/260;if(v>=1){WT.delete(SH);return 1}return Math.max(0,v)}K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
-function out(S,row,k,shSrc,shK){const s=S.strips[row],d=(S.C-222)/2;
-  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[shSrc||S.src]?shxOf(SHADOWX[shSrc||S.src][row],shSrc?shK:k):2}}
+function out(S,row,k,shSrc,shK){const s=S.strips[row],sd=window.SQWPN&&SQWPN.off[S.src],d=(S.C-222)/2;/* sd: a figure drawn aside in its cell to make room for a long sword (B-141) */
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d+(sd?sd[row]:0))*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[shSrc||S.src]?shxOf(SHADOWX[shSrc||S.src][row],shSrc?shK:k):2}}
 function shxOf(v,k){return Array.isArray(v)?v[k]||0:v||0}
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
    ent: the hero (the player or another player), which keeps its own death clock.
@@ -192,6 +194,8 @@ try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot
    there is no room, the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
 const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back6v2',sC:'over6v2',sE:'thrust6v3'}};
 /* B-138 the squire has two: the approved swing and a backhand, one after the other (sprite/squireatk.js) */if(window.SQATK)MIX.squire_m=MIX.squire_f={sB:'back6'};
+/* B-141 so do its dagger (cut, thrust) and greatsword (downward cut, level cut); thrust:1 = the second blow is a thrust */
+if(window.SQWPN)for(const g of'mf'){MIX['squire_'+g+'_dagger']={sB:'thrust6'};MIX['squire_'+g+'_w2h']={sB:'back6'}}
 function mixKey(look){const v=look&&wvar(look),k=look?look.cls+'_'+look.g+(v?'_'+v:''):'';return MIXON&&MIX[k]?k:''}
 /* the extra sheets of a look nobody has shown for a minute are let go (they load again on the next such blow) */
 let relT=0;function mixFree(){const t=performance.now();if(t-relT<5000)return;relT=t;for(const k in SETS){const s=SETS[k];if(s&&s.mv&&t-(s.used||0)>60000){for(const a in s.mv)s.mv[a].strips=null;if(s.hdMB)s.hdMB-=s.mv.sB.mb;s.mv=null}}}
@@ -203,6 +207,8 @@ function mixSheet(look,SH,an,load0,own){mixFree();const k=mixKey(look);if(!k||SH
 K.mixes=look=>!!mixKey(look);
 /* this look strikes with two motions in turn, and keeps the plain hit look and trail it always had */
 K.pair=look=>mixKey(look).startsWith('squire');
+/* blow an of this look is a straight thrust */
+K.stab=(look,an)=>an==='sE'||(MIX[mixKey(look)]||{})[an]==='thrust6';
 /* the sheet the blade trail should follow for blow an, or '' for the approved one */
 K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
 /* how that blow reads on the struck body, from the drawn blade tips: the edge crosses the screen along x,y (none for a thrust); at contact the blade's point is tx,ty px from
@@ -213,7 +219,7 @@ K.mixBlow=(look,an,row)=>{
   /* the approved swing keeps its own trail; only its contact blade is told here, so its hit effect can be shaped too (base:1) */
   if(an==='sA'){const b=K.blade(look,an,row,4);return b&&{tx:b.x,ty:b.y,bx:b.bx,by:b.by,base:1}}
   const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
-  const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:an==='sE'};if(K.pair(look))o.plain=1;if(o.thrust)return o;
+  const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:K.stab(look,an)};if(K.pair(look))o.plain=1;if(o.thrust)return o;
   const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);if(l<.05)return null;o.x=x/l;o.y=y/l;return o};
 window.KSPR=K;
 })();

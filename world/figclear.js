@@ -21,7 +21,7 @@ const AMT=.55,LIM=16,BASE=.08;/* BASE: the day part of the lift (index.html LIFT
 const PREV=new Map();let ROWS=new Map(),bytes=0,Q=[],tick=0;const IDS=new WeakMap();let ids=0;
 const idOf=im=>{let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);return i};
 /* one row of n frames, w x h each in the sheet, at scale z: cells of W x H screen pixels with a clear pixel all round */
-function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
+function* build(R,im,sy,w,h,z){if(!F.P2||window.RELIEF&&(RELIEF.m||RELIEF.n)&&RELIEF.kind(im)/* the trial's light evens the frames of a row against each other, so it needs the whole row */){yield*build0(R,im,sy,w,h,z);return}
   /* b583: one cell at a time through one small work canvas, the same arithmetic as build0. No step handles the whole row, so none is long enough to be felt on
      a weaker phone, and a row no longer leaves a big canvas behind to be cleared away */
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
@@ -42,19 +42,20 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
   for(let y=1;y<H-1;y++){if(!(y&15))yield;for(let x=1,i=y*L+4;x<W*n-1;x++,i+=4){if(s[i+3]<250||s[i-1]<250||s[i+7]<250||s[i-L+3]<250||s[i+L+3]<250)continue;
     const l=s[i]*.3+s[i+1]*.59+s[i+2]*.11,a=(s[i-4]+s[i+4]+s[i-L]+s[i+L])*.3+(s[i-3]+s[i+5]+s[i-L+1]+s[i+L+1])*.59+(s[i-2]+s[i+6]+s[i-L+2]+s[i+L+2])*.11;
     let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[i]=s[i]+e;d[i+1]=s[i+1]+e;d[i+2]=s[i+2]+e}}
+  if(window.RELIEF&&(RELIEF.m||RELIEF.n)){const kd=R.kd=RELIEF.kind(im);if(kd){yield;yield* RELIEF.shade(d,W*n,H,kd,im,R)}}/* ?relief= trial only (world/relief.js) */
   if(R.lift){yield;for(let i=0;i<d.length;i++)if((i&3)!=3&&d[i|3])d[i]+=BASE*(d[i]-d[i]*d[i]/255)}/* what drawing the cell over itself with 'screen' at BASE does */
   g.putImageData(I,0,0);yield;
   /* a plain canvas, so the browser can keep it on the graphics card */
   const o=mk(W*n,H);o.getContext('2d').drawImage(c,0,0);c.width=0;R.c=o}
-function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
+function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b+(R.nc?R.nb:0);R.c.width=0;R.c=null;if(R.nc){R.nc.width=0;R.nc=null}if(R.nbase){R.nbase.width=0;R.nbase=null}}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
 /* called once a frame */
-F.tick=ms=>{tick++;if(!Q.length)return;const t0=performance.now();while(Q.length){const R=Q[0];if(!R.it||tick-R.used>90){if(R.it)drop(R.k,R);Q.shift();continue}
+F.tick=ms=>{tick++;if(!Q.length){if(window.RELIEF){const a=RELIEF.step(ms);if(a&&(bytes+=a)>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}return}const t0=performance.now();while(Q.length){const R=Q[0];if(!R.it||tick-R.used>90){if(R.it)drop(R.k,R);Q.shift();continue}
     if(R.it.next().done){R.it=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;Q.shift();
       if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
     if(performance.now()-t0>ms)break}};
 /* a cropped hero strip (im.box, sprite/hero-sprites.js): its place in the whole cell. fx,fy = the part of a screen pixel left over, kept inside the row, so
    the pixels and their places on screen are those of the whole cell */
-function row(im,sy,w,h,z,lift){const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':''),k=pk+'|'+Z;let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
+function row(im,sy,w,h,z,lift){const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':'')+(window.RELIEF?RELIEF.key:''),k=pk+'|'+Z;let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
   const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0};R.it=build(R,im,sy,w,h,Z);ROWS.set(k,R);Q.push(R);return R}
 /* draw frame (sx,sy,w,h) of im into dx,dy,dw,dh; k0 = screen pixels per world pixel, cx,cy = the camera in screen pixels, la = the lift against dark ground
    (index.html liftDraw), lift = this figure has one. true = drawn; false = not ready or not for this canvas, so the caller draws it the old way */
@@ -63,10 +64,10 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas
   if(!old&&Math.abs(T.b)<1e-4&&Math.abs(T.c)<1e-4&&Math.abs(Math.abs(T.a)-k0)<k0*.004&&Math.abs(T.d-k0)<k0*.012){/* standing straight: whole pixels, no smoothing. The camera is rounded once for all */
     const B=im.box,q=dw/w,f=T.a<0?-1:1,DX=B?dx-B.ox*q:dx,DW=B?B.s*q:dw,DY=B?dy-B.oy*dh/h:dy,x0=f<0?T.e-(DX+DW)*k0:T.e+DX*k0,y0=T.f+(DY+dh)*k0-dh*k0,x=Math.round(x0+cx)-Math.round(cx),y=Math.round(y0+cy)-Math.round(cy);
     ctx.setTransform(f,0,0,1,f<0?x+Math.round(B?B.s*R.Z:pw)+1-R.ix:x-1+R.ix,y-1+R.iy);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
+    ctx.drawImage(window.RELIEF?RELIEF.under(R,la):R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(window.RELIEF?RELIEF.night(R,la):R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
   else{/* leaning, hopping or squashed: the same cell through the pose, still about 1:1 */
     const px=dw/pw,py=dh/ph,x=dx-px*(1+R.fx),y=dy-py*(1+R.fy);ctx.imageSmoothingQuality='low';
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
+    ctx.drawImage(window.RELIEF?RELIEF.under(R,la):R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(window.RELIEF?RELIEF.night(R,la):R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
   ctx.imageSmoothingEnabled=sm;ctx.restore();return true};
 /* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height.
    zone: [colour, strength]. LOOK.fire: how much a fire turns the shadow by day and by night, and the most strength it gives at night */
@@ -91,7 +92,7 @@ F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a
     /* the light that reaches the figure best */let g=0,ux=0,uy=0;for(const f of FIRES){const X=x-f[0],Y=(y-f[1])*2,d=Math.hypot(X,Y),q=(1-d/(f[2]*1.5))*Math.min(1,d/18);if(q>g){g=q;ux=X/d;uy=Y/d}}
     g=Math.min(1,g*1.6);const W=g*(L.fire[0]+(L.fire[1]-L.fire[0])*nk),len=Math.hypot(L.lie[0],L.lie[1]*2);let lx=L.lie[0]*(1-W)+ux*len*W,ly=L.lie[1]*(1-W)+uy*len*.5*W;/* the same length whichever way it falls */const q=len/Math.max(.05,Math.hypot(lx,ly*2));lx*=q;ly*=q;if(Math.abs(ly)<.07)ly=ly<0?-.07:.07;
     const base=L.day+(L.night-L.day)*nk,al=base+Math.max(0,L.fire[2]-base)*W*nk;if(first){s.x=lx;s.y=ly;s.a=al}else{s.x+=(lx-s.x)*e;s.y+=(ly-s.y)*e;s.a+=(al-s.a)*e}s.t=tick}
-  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);ctx.save();ctx.globalAlpha*=A;
+  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;if(window.RELIEF&&RELIEF.s&&RELIEF.kind(im)){RELIEF.cast(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a*s.k,nk,s.x,s.y,Z[0],Z[1]);return}const S=sil(im,sx,sy,w,h,Z[0]);ctx.save();ctx.globalAlpha*=A;
   ctx.transform(flip?-1:1,0,-s.x,-s.y,0,0);ctx.imageSmoothingQuality='low';ctx.drawImage(S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
 /* L: [x,y,radius,'r,g,b',strength]; the first n of them belong to things standing in the world */
 const OWN={'140,200,225':1,'110,255,70':1};/* the grave-light of the dead, poison */

@@ -154,3 +154,5 @@
 ## 사운드 1차 묶음 (audio/pack1, 시험 브랜치 전용)
 
 로그인 음악과 사막 몬스터 3종의 공격·명중 효과음은 OpenAI Sound로 생성한 뒤 게임용으로 편집했습니다. CC0가 아니며, 상업 게임 이용과 출처 표기 의무는 확인 불가입니다. 자세한 기록: `audio/pack1/LICENSES.md`
+
+효과음 6종의 수정본 R2는 `audio/pack1r2/`에 있으며 조건은 같습니다. 자세한 기록: `audio/pack1r2/LICENSES.md`

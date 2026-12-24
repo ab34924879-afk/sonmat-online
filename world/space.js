@@ -109,10 +109,12 @@ function place(m,k){const P=G.P,s=m._sp,M=mk(),HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,d
   const bf=k===1&&!rg?far+1:k===2?3.2:3;
   for(const o of ALL){if(o===m)continue;const q=o._sp;const g=q.on&&!q.h?q.g:null;if(q.air&&!g)continue;if(q.on&&!q.h&&!g)continue;const x=g?g[0]:o.x,y=g?g[1]:o.y,n=need(m,o);
     if(hyp(x-P.x,y-P.y)<far+2.6){SP[sn]=g?g[2]:q.px;SQ[sn]=g?g[3]:q.py;SX[sn]=(x-y)*HW;SY[sn]=(x+y)*FY;SN[sn]=n;SO[sn]=o;sn++}
-    if((k===1&&!rg?hyp(x-P.x,y-P.y):hyp(x-m.x,y-m.y))<bf){BX[bn]=x;BY[bn]=y;BR[bn]=n*sl;BP[bn]=g?g[2]:q.px;BQ[bn]=g?g[3]:q.py;bn++}}
+    const h=hyp(x-P.x,y-P.y);if((k===1&&!rg?h:hyp(x-m.x,y-m.y))<bf||k===2&&h<R+.6){BX[bn]=x;BY[bn]=y;BR[bn]=n*sl;BP[bn]=g?g[2]:q.px;BQ[bn]=g?g[3]:q.py;bn++}}
   /* how far out body i is touched in the direction (ex,ey): its own half length and m's (which faces the hero there) count as far as they lie that way */
   const rad=(i,ex,ey)=>{let q=BR[i]+abs(BP[i]*ex+BQ[i]*ey);if(cm){const X=(P.x-BX[i]-P.y+BY[i])*HW-ex*q,Y=(P.x-BX[i]+P.y-BY[i])*FY-ey*q,l=Math.sqrt(X*X+Y*Y)||1;q+=cm*abs(X*ex+Y*ey)/l}return q};
-  if(k===1){for(const q of rg?[Math.min(d,R*(.82+.14*s.cr)),R*.98]:[R*(M.near-M.var*s.cr),R*.98])add1(P.x+dx/d*q,P.y+dy/d*q)}add1(m.x,m.y);
+  if(k===1){for(const q of rg?[Math.min(d,R*(.82+.14*s.cr)),R*.98]:[R*(M.near-M.var*s.cr),R*.98])add1(P.x+dx/d*q,P.y+dy/d*q)}
+  else for(let q=R+.25;q<d;q+=.45)add1(P.x+dx/d*q,P.y+dy/d*q);/* behind the others, but no further off than it must */
+  add1(m.x,m.y);
   const w1=(X,Y,i)=>add1(BX[i]+(X/HW+Y/FY)/2,BY[i]+(Y/FY-X/HW)/2);
   for(let i=0;i<bn;i++){const u=m.x-BX[i],v=m.y-BY[i],t=Math.atan2((u+v)*FY,(u-v)*HW),q=k===2?3:7;for(let e=0;e<q;e++){const a=t+(e&1?1:-1)*((e+1)>>1)*(k===2?.7:.5),ex=cos(a),ey=sin(a),r=rad(i,ex,ey);w1(ex*r,ey*r,i)}}
   if(!rg&&k===1)for(let i=0;i<bn;i++)for(let j=0;j<i;j++){const u=BX[j]-BX[i],v=BY[j]-BY[i],X=(u-v)*HW,Y=(u+v)*FY,L2=X*X+Y*Y,li=abs(BP[i])+abs(BQ[i])+cm,lj=abs(BP[j])+abs(BQ[j])+cm,q=BR[i]+BR[j]+li+lj;if(L2<1||L2>q*q)continue;const L=Math.sqrt(L2);
@@ -153,9 +155,10 @@ function way(m,g){const s=m._sp;s.way=null;if(straight(m,g[0],g[1]))return true;
 /* ---------- requests: worked off by time, not by frames, so every device decides equally fast ---------- */
 const RQ=[];let tok=0;
 const ask=m=>{const s=m._sp;if(!s.ask){s.ask=1;s.at=now;RQ.push(m)}};
-const nope=m=>{const q=!m.t.ranged&&m!==TG&&FULL.get(m.type);return q&&now<q[3]&&q[0]===rel&&q[1]===G.P.x&&q[2]===G.P.y};
+const fkey=m=>m.type+(Math.floor((Math.atan2(m.y-G.P.y,m.x-G.P.x)+TAU)/.7854)&7);/* those of a kind that come from the same side */
+const nope=m=>{const q=!m.t.ranged&&m!==TG&&FULL.get(fkey(m));return q&&now<q[3]&&q[0]===rel&&q[1]===G.P.x&&q[2]===G.P.y};
 function plan(m){const s=m._sp,P=G.P;S.stat.plan++;if(m.dead||!s.on||s.h===1||s.h===3)return;const old=s.g;s.g=null;const d=cdist(m);
-  if(d<reachC(m,m.x-P.x,m.y-P.y)+5&&HV[2]<=.12&&!nope(m)){for(let i=0;i<2;i++){const g=place(m,1);if(!g){if(!i&&s.no<=now&&!m.t.ranged&&m!==TG)FULL.set(m.type,[rel,P.x,P.y,now+.8]);break}const w0=s.h;if(way(m,g)){if(s.h===2)leave(m);reserve(m,g[0],g[1],1);return}s.h=w0;s.no=now+2;s.nx=g[0]-P.x;s.ny=g[1]-P.y}}
+  if(d<reachC(m,m.x-P.x,m.y-P.y)+5&&HV[2]<=.12&&!nope(m)){for(let i=0;i<2;i++){const g=place(m,1);if(!g){if(!i&&s.no<=now&&!m.t.ranged&&m!==TG)FULL.set(fkey(m),[rel,P.x,P.y,now+.8]);break}const w0=s.h;if(way(m,g)){if(s.h===2)leave(m);reserve(m,g[0],g[1],1);return}s.h=w0;s.no=now+2;s.nx=g[0]-P.x;s.ny=g[1]-P.y}}
   if(s.h===2){s.way=null;const g=d>s.wd+.45||d>reachC(m,m.x-P.x,m.y-P.y)+1.1?place(m,2):null;s.vc=vac;if(g&&hyp(g[0]-P.x,g[1]-P.y)<d-.45&&way(m,g)){leave(m);reserve(m,g[0],g[1],2)}return}
   if(old&&s.k===2&&hyp(P.x-s.hx,P.y-s.hy)<K.shift&&open(m,old[0],old[1])){s.g=old;s.vc=vac;return}
   const g=place(m,2);if(g&&way(m,g))reserve(m,g[0],g[1],2);else{s.way=null;ver++}}

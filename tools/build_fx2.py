@@ -39,3 +39,5 @@ for n, p in sorted(P, key=lambda q: -q[1].height):
 o = Image.new('RGBA', (AW, y + h))
 for p, x, y in pos: o.paste(p, (x, y))
 o.save(OUT, quality=90, method=6); print(o.size); print('T=' + json.dumps(T, separators=(',', ':')).replace('"', '')); print('RING=' + json.dumps(R, separators=(',', ':')).replace('"', ''))
+# 독침 예고(독액 줄기): 원본 trail.png의 첫 줄 → art/field/fx2t.webp
+p = small(cell('trail', (0, 90, 1536, 330), 60, 235), 760); p.save(OUT.replace('fx2.webp', 'fx2t.webp'), quality=90, method=6); print('t0', p.size)

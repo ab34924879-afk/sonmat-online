@@ -7718,7 +7718,7 @@ const cv=$('cv'),mm=$('mm'),mx=mm.getContext('2d');
    al: the game canvas is opaque, so the browser need not blend it with the page behind it. ov: the zone tint, the warm/cool grade and the lift are
    one full-screen wash instead of three. rim: the light edge around the hero is kept per frame of the hero instead of painted again every frame.
    drs: after a step up in resolution that did not hold, the next try waits longer (30 s, 1, 2, 4 ... at most 8 min) */
-const PERF2=(o=>({al:o,ov:o,rim:o,drs:o,sh:o,ui:o}))(!/[?&]perf2=0\b/.test(location.search)&&(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)));window.PERF2=PERF2;if(PERF2.ui)document.documentElement.classList.add('perf2');
+const PERF2=(o=>({al:o,ov:o,rim:o,drs:o,sh:o,ui:o,cut:o}))(!/[?&]perf2=0\b/.test(location.search)&&(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)));window.PERF2=PERF2;if(PERF2.ui)document.documentElement.classList.add('perf2');
 let ctx=cv.getContext('2d',PERF2.al?{alpha:false}:undefined);
 /* b316 큰 세계: every field is three times as wide and as long as before (nine times the ground), the classic-MMO proportion of a small
    hero to a wide land. WSC scales the old map coordinates; towns, buildings, roads, trees and props keep their own size. */
@@ -7745,7 +7745,11 @@ let DRS=1;
 /* b453 ?sharp=1: phones may draw up to DPR 2.4 (a 2.6-3x phone was stretched 1.3-1.5x at the old cap of 2); the floor stays DPR 1.6 */
 const MDPR=window.SHARPON?2.4:2;
 let DRSMIN=(()=>{const v=+new URLSearchParams(location.search).get('drsmin');return v>=.5&&v<=1?v:window.SHARPON?1.6/MDPR:.65})(),DRSFPS=window.SHARPON?45:50;
-let RSZN=0,DRSUP=0;function resize(){DPR=Math.min(LQ>=2?1:LQ>=1?1.5:(MOBILE?Math.max(1.3,MDPR*DRS):2),window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cv.style.width=W+'px';cv.style.height=H+'px';/* b499: setting a canvas size throws its picture away and re-allocates it even when the size is the same, so only touch it when it really changes */{const cw=Math.round(W*DPR),ch=Math.round(H*DPR);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;RSZN++}}}
+let RSZN=0,DRSUP=0;function resize(){DPR=Math.min(LQ>=2?1:LQ>=1?1.5:(MOBILE?Math.max(1.3,MDPR*DRS):2),window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cvFit()}
+/* PERF2.cut: the dock covers the bottom of a phone screen edge to edge and is not see-through, so the canvas ends 2px under the dock's top edge and nothing is painted behind it. W and H stay the whole screen: camera, zoom and scale do not change */
+function cvFit(){const cw=Math.round(W*DPR),fh=Math.round(H*DPR),d=PERF2.cut&&document.body.classList.contains('touch')?dockTop():0,ch=d>0?Math.min(fh,Math.ceil((d+2)*fh/H)):fh;cv.style.width=W+'px';cv.style.height=H*ch/fh+'px';
+  /* b499: setting a canvas size throws its picture away and re-allocates it even when the size is the same, so only touch it when it really changes */if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;RSZN++}}
+function dockTop(){const f=$('dkFrame');if(!f)return 0;const r=f.getBoundingClientRect();return r.height>0&&r.left<1&&r.right>W-1&&r.bottom>H-1&&r.top>H*.3?r.top:0}
 addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(resize,120));addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
 
 /* ---------- random & noise ---------- */
@@ -16546,7 +16550,7 @@ function layoutHUD(){const on=true,tc=document.body.classList.contains('touch'),
   else if(!tc&&$('bAtk').parentNode==$('tCtl')){h.prepend($('bAtk'),$('bSpin'));h.append($('bInv'),$('bSk'),$('bEq'))}
   /* b424 PC HUD (ui/pchud.css): bag, skills, gear and menu move to the left column under the character panel */
   if(!tc&&window.PCHUD&&$('bInv').parentNode!=$('dkMenu'))$('dkMenu').append($('bInv'),$('bSk'),$('bEq'),$('bMenu'));
-  if(on){const dr=$('dkR');dr.classList.toggle('wide',dr.clientWidth>=600)}dockPx=on?$('dock').getBoundingClientRect().height:0;document.body.style.setProperty('--dockH',dockPx+'px');const lg=$('log');lg.style.height=lg.style.width='';lg.style.display=''}
+  if(on){const dr=$('dkR');dr.classList.toggle('wide',dr.clientWidth>=600)}dockPx=on?$('dock').getBoundingClientRect().height:0;document.body.style.setProperty('--dockH',dockPx+'px');cvFit();const lg=$('log');lg.style.height=lg.style.width='';lg.style.display=''}
 /* phones held sideways: the minimap with its button row must stay clear of the round action buttons, so it shrinks a little when they would touch */
 /* b468: if even the full card would have to shrink below 80%, the short landscape screen folds it (body.mmTight, see the CSS) instead of letting it run under the buttons */
 let mmFitV=1,mmNatFull=0;function mmFit(){const box=$('mapbox'),wr=$('mapwrap'),tc=$('tCtl'),bc=document.body.classList;if(!box||!wr)return;let f=1,tight=false;

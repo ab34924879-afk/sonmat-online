@@ -16374,7 +16374,7 @@ const npNameY=(hy,bh,fz)=>(bh?npBarTop(hy,bh)-NP_NG/ZM:hy-NP_HG/ZM)-fz*.06;/* al
 const pHpTop=Y=>npBarTop(Y-heroHeadH(),6)-(P._nk||0)*pnLift()-(P._up||0);
 /* names of players on PC (user): pointing the mouse at the own hero or another adventurer shows the name between the HP bar and the head.
    The bar steps up by one line of text to make room, so the name never covers the figure. Phones have no cursor and keep the old layout. */
-const pnFz=()=>11/1.3,pnLift=()=>pnFz()*.95+2/ZM,pnPC=()=>!document.body.classList.contains('touch');
+const pnFz=npFz,pnLift=()=>pnFz()*.95+2/ZM,pnPC=()=>!document.body.classList.contains('touch');
 function pnHover(){if(!curM||!pnPC())return null;const sx=curM.x/ZM,sy=curM.y/ZM,h=heroHeadH();let b=null,by=-1e9;
   const t=(o,p)=>{if(Math.abs(sx-p[0])<16&&sy>p[1]-h-2&&sy<p[1]+5&&p[1]>by){by=p[1];b=o}};
   if(!P.dead&&!(window.DUEL&&DUEL.on))t(P,isoP());for(const r of NET.list())t(r,isoH(r.dx,r.dy));return b||NET.at(curM.x,curM.y)}

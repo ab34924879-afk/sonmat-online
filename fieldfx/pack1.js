@@ -35,6 +35,17 @@ M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=no
 /* old is a closed list of file names (audio/bgm), as they were on 12-24. Do not add to it: a new or replaced song is levelled in its own file, gets a new file name
    and plays as it is, so the 56% is never applied to it a second time */
 M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['town','harbor','ember','rejoice','plains','orc','desert','sea','dungeon','volcano','field','forest','wolf','giant','thicket','meadow']};
+/* the nine new songs, for comparing only: ?bgm9=1, or PACK1.nine.on at run time. Off, the game plays the songs it has now.
+   v: 1.2 x music .5 x master .8 = .48 of the file, the level the maker asked for; the 56% above is never applied to them.
+   Places with a song of their own (desert, orc and frost wilds, volcano, sea) keep it. sm_r2_desert is for the village 붉은모래, not the desert */
+const N9={on:/[?&]bgm9=1\b/.test(location.search),v:1.2,boss:'sm_r2_boss',is:t=>/^sm_r2_/.test(t||''),gap:()=>3000+Math.random()*3000};
+const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'};
+/* a boss fight: a living boss on this floor within 14 tiles that is after the player or was struck in the last 6 s. The song stays 4 s after the last of that,
+   or stops at once when the player is carried far away or to another floor */
+let bt=-9,bl=-99,bp=[0,0,0];const fight=o=>{if(bp[2]!=o.lay||Math.hypot(bp[0]-o.P.x,bp[1]-o.P.y)>16)bl=-99;if(o.now-bt>.25){bt=o.now;const P=o.P;if(P.dead)bl=-99;else for(const m of o.mobs)if(m.t&&m.t.boss&&!m.dead&&(m.lay||0)==(o.lay||0)&&Math.hypot(m.x-P.x,m.y-P.y)<14&&(m.st=='chase'||Date.now()-(m.lastHit||0)<6000)){bl=o.now;bp=[P.x,P.y,o.lay];break}}return o.now-bl<4};
+N9.pick=(k,z,o)=>{if(!N9.on)return null;if(fight(o))return N9.boss;
+  if(k=='town')return/여명/.test(z)?'sm_r2_dawn':/붉은모래/.test(z)?'sm_r2_desert':/서리/.test(z)?'sm_r2_frost':/솔빛/.test(z)?'sm_r2_solbit':null;return AREA[k]||null};
+M.nine=N9;
 /* the hero's cry when struck, -3 dB while the new monster sounds are on */
 M.vo=.708;
 const K='af-lgm';

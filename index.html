@@ -1174,7 +1174,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/hero-sprites.js?v=594"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=5"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=8"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -10052,9 +10052,13 @@ const SND=(()=>{
     if(PK.login){el.addEventListener('ended',()=>{if(MUS.el!==el||MUS.name!='title')return;MUS.rest=setTimeout(()=>{MUS.rest=0;if(MUS.el===el&&MUS.name=='title'&&!document.hidden)musRun(true)},PK.MUS.rest)});
       addEventListener('pagehide',()=>{if(MUS.name=='title'&&el.getAttribute('src'))PK.keep(el)});addEventListener('pointerup',()=>{if(!started)init()},{passive:true})/* a finger only unlocks sound when it lifts */}
     el.addEventListener('error',()=>{if(PK.login&&MUS.name=='title'){PK.login=false;titleUrl='';titleP=null;MUS.name=null;bgmPick(want,true);return}if(el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});el.addEventListener('playing',sfxLoad,{once:true});
-    MUS.ok=true;bgmPick(want,true)}
+    rest9(el);MUS.ok=true;bgmPick(want,true)}
   /* region name (as shown in the corner tag) -> music track */
-  const mLv=t=>!PK.login?1:t=='title'?PK.MUS.v:PK.MUS.old.includes(t)?PK.MUS.tv:1;
+  const mLv=t=>!PK.login?1:t=='title'?PK.MUS.v:PK.MUS.old.includes(t)?PK.MUS.tv:PK.nine&&PK.nine.is(t)?PK.nine.v:1;
+  /* under test (fieldfx/pack1.js nine): the nine new songs. They play once, rest a few seconds and start again; the boss song goes round */
+  const trk=z=>{const k=areaTrack(z),o=BGM[k];if(k=='title'||!PK.nine||!PK.login)return o;let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}return PK.nine.pick(k,n,{mobs,P,lay:DLAY,now:A.currentTime})||o};
+  const once=t=>!!PK.nine&&PK.nine.is(t)&&t!=PK.nine.boss;
+  const rest9=el=>el.addEventListener('ended',()=>{if(MUS.el!==el||!once(MUS.name)||MUS.rest)return;MUS.rest=setTimeout(()=>{MUS.rest=0;if(MUS.el===el&&once(MUS.name)&&!document.hidden)musRun(true)},PK.nine.gap())});
   function areaTrack(z){if(!started)return'title';let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}
     if(/바람항/.test(n))return'harbor';if(/잿불/.test(n))return'ember';if(z=='village')return'town';if(/잿빛 바다|해협/.test(n))return'sea';
     if(z=='dark'||/던전 [123]층|탑 \d+층/.test(n))return'dungeon';if(z=='volcano'||/화염의 섬|분화구/.test(n))return'volcano';
@@ -10062,8 +10066,8 @@ const SND=(()=>{
     if(/서리|빙결|얼어붙은/.test(n))return BGM.ice?'ice':'orc';if(/거미 숲|지하던전 입구|늑대|달의 제단|오크/.test(n))return'orc';
     if(/사막|오아시스|골렘|용광로|거인/.test(n))return'desert';return'plains'}
   /* a region change fades the old track out (0.7 s), swaps the file and fades the new one in */
-  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=BGM[areaTrack(z)];if(!t||t==MUS.name)return;MUS.name=t;
-    const el=MUS.el,g=MUS.g.gain,ct=A.currentTime,swap=()=>{if(MUS.name!==t)return;el.src=t=='title'&&titleUrl?titleUrl:AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');/* thicket was replaced under the same name: the query skips any cached copy */const lg=t=='title'&&PK.login;el.loop=!lg;clearTimeout(MUS.rest);MUS.rest=0;if(lg){if(!titleUrl)el.src=AUD+PK.MUS.src;const p=PK.back();if(p)el.currentTime=p}else if(PK.login)PK.back();const up=()=>{if(MUS.el!==el||MUS.name!==t)return;g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);g.linearRampToValueAtTime(mLv(t),A.currentTime+(lg?PK.MUS.fin:first&&!PK.login?.3:1.5))};
+  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=trk(z);if(!t||t==MUS.name)return;MUS.name=t;
+    const el=MUS.el,g=MUS.g.gain,ct=A.currentTime,swap=()=>{if(MUS.name!==t)return;el.src=t=='title'&&titleUrl?titleUrl:AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');/* thicket was replaced under the same name: the query skips any cached copy */const lg=t=='title'&&PK.login;el.loop=!lg&&!once(t);clearTimeout(MUS.rest);MUS.rest=0;if(lg){if(!titleUrl)el.src=AUD+PK.MUS.src;const p=PK.back();if(p)el.currentTime=p}else if(PK.login)PK.back();const up=()=>{if(MUS.el!==el||MUS.name!==t)return;g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);g.linearRampToValueAtTime(mLv(t),A.currentTime+(lg?PK.MUS.fin:first&&!PK.login?.3:1.5))};
     /* under test: the fade starts when the song is really heard, not while it is still loading */if(PK.login){g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);el.addEventListener('playing',up,{once:true})}else up();musRun(true)};
     clearTimeout(MUS.tm);if(t=='title'&&!titleUrl&&titleP){let done=false;const go=()=>{if(!done){done=true;swap()}};titleP.then(go);MUS.tm=setTimeout(go,3000);return}
     if(first||!el.getAttribute('src')){swap();return}
@@ -10072,13 +10076,13 @@ const SND=(()=>{
      and a border has to be crossed for 1.5 s before the music follows (a jump, such as a teleport, changes it at once) */
   let bPend=null,bAt=0,bx=0,by=0;
   function bgmPick2(z){if(!MUS.ok||!A)return;if(MUS.d2===undefined){MUS.d2=deck();bx=P.x;by=P.y}if(!MUS.name){bgmPick(z);return}
-    const t=BGM[areaTrack(z)],ct=A.currentTime,jump=Math.hypot(P.x-bx,P.y-by)>6;bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
+    const t=trk(z),ct=A.currentTime,jump=Math.hypot(P.x-bx,P.y-by)>6||!!PK.nine&&t==PK.nine.boss;bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
     if(bPend!=t){bPend=t;bAt=ct}if(!jump&&MUS.name!='title'&&ct-bAt<1.5)return;bPend=null;
     const o={el:MUS.el,g:MUS.g,name:MUS.name},n=MUS.d2;clearTimeout(MUS.tm);if(!n){bgmPick(z);return}
     const fade=(g,v,s)=>{g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(v,ct+s)};
-    const lg=o.name=='title'&&PK.login,out=lg?PK.MUS.fout:1.2;if(lg){clearTimeout(MUS.rest);MUS.rest=0}if(n.name!=t){n.el.loop=true;n.el.src=AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');n.name=t;n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(0,ct)}
+    const lg=o.name=='title'&&PK.login,out=lg?PK.MUS.fout:1.2;clearTimeout(MUS.rest);MUS.rest=0;if(n.name==t&&PK.nine&&t==PK.nine.boss)n.el.currentTime=0;if(n.name!=t){n.el.loop=!once(t);n.el.src=AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');n.name=t;n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(0,ct)}
     fade(o.g.gain,0,out);if(PK.login&&n.el.readyState<3)n.el.addEventListener('playing',()=>{if(MUS.el!==n.el||MUS.name!=t)return;const g=n.g.gain,c=A.currentTime;g.cancelScheduledValues(c);g.setValueAtTime(0,c);g.linearRampToValueAtTime(mLv(t),c+1.5)},{once:true});else fade(n.g.gain,mLv(t),1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},out*1000+100)}
-  function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);
+  function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);rest9(el);
     el.addEventListener('error',()=>{if(MUS.el===el&&el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});return{el,g,name:null}}catch(e){return null}}
   function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;const t=A.currentTime;if(k=='bgm'){if(pref.bgm)musBus.gain.setTargetAtTime(.5*v,t,.05);musWet.gain.setTargetAtTime(v,t,.05)}else CB[k].gain.setTargetAtTime(v,t,.05)}
   function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(on&&pref.bgm&&!halted){const p=el.play();p&&p.catch&&p.catch(()=>{})}else el.pause()}

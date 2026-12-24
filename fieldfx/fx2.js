@@ -6,10 +6,11 @@
    b  sword blows and blows taken: a painted steel cut, chips and grit, a small scuff on the hero
    l  the red warning lane of a sting or a charge: a crack or furrow that tears open along the same line in the same time
    r  magic circles of 벼락비 (lightning along the ground) and the teleport scrolls (a whirl of old gold)
+   z  only when asked for by name (?fx2=1z): where a bolt of 벼락비 lands, the current runs out over the ground
    ?fx2=vl keeps only the named parts; FX2.set('1' | '' | 'vl') switches while running (for comparisons). */
 (()=>{'use strict';
-  const q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0};window.FX2=X;
-  X.set=s=>{for(const k of'vmblr')X[k]=!!s&&s!=='0'&&(s==='1'||s.includes(k))&&ok;want=s};
+  const q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0,z:0};window.FX2=X;
+  X.set=s=>{for(const k of'vmblrz')X[k]=!!s&&s!=='0'&&(k!='z'&&s[0]==='1'||s.includes(k))&&ok;want=s};
   let want=q?q[1]:'',ok=false;const im=new Image(),load=()=>{if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{if(s&&s!=='0')load();set0(s)};
   X.ready=()=>ok;
   const T={arc:[0,0,560,549],gold:[564,0,400,375],sp0:[0,553,120,98],v2:[124,553,44,90],l1:[172,553,760,87],v0:[936,553,44,79],sp1:[0,655,120,76],v1:[124,655,44,73],l0:[172,655,760,72],burst:[0,735,120,70],v3:[124,735,44,66],d2:[172,735,30,58],d3:[206,735,22,57],l2:[232,735,760,56],d1:[0,809,30,53],dust0:[34,809,110,53],dust1:[148,809,110,53],cut1:[262,809,170,48],d0:[436,809,26,47],scuff:[466,809,60,47],pud:[530,809,132,36],cut0:[666,809,150,33],b3:[820,809,56,33],dart:[880,809,96,30],sand:[0,866,64,27],b0:[68,866,36,21],b1:[108,866,40,21],stab:[152,866,110,20],b2:[266,866,36,16]},
@@ -20,15 +21,18 @@
     c.save();c.translate(x,y);if(an)c.rotate(an);if(fy<0)c.scale(1,-1);c.drawImage(im,t[0],t[1],t[2],t[3],-w*ax,-h*ay,w,h);c.restore()}
 
   /* ---------- l: the warning lane ---------- */
+  let FL=null;const flare=()=>{if(!FL){FL=document.createElement('canvas');FL.width=FL.height=64;const g=FL.getContext('2d'),d=g.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,'rgba(255,206,120,1)');d.addColorStop(.35,'rgba(255,120,40,.6)');d.addColorStop(1,'rgba(200,50,10,0)');g.fillStyle=d;g.fillRect(0,0,64,64)}return FL};
   let lanes=0;X.tick=()=>{lanes=0};
   /* a,b: both ends on screen; nx,ny: one step sideways on the ground, so the mark lies flat; u 0..1 of the warning */
-  X.lane=(c,q,x0,y0,x1,y1,nx,ny,u)=>{const wide=q.w>=.5,n=wide?'l1':'l0',k=++lanes>4?.6:1,L=Math.hypot(x1-x0,y1-y0)||1,open=out(cl(0,1,u/.45)),a=cl(0,1,q.t/.06)*k*(u>1?.6:1);
+  X.lane=(c,q,x0,y0,x1,y1,nx,ny,u)=>{const wide=q.w>=.5,n=wide?'l1':'l0',k=++lanes>4?.7:1,L=Math.hypot(x1-x0,y1-y0)||1,WE=wide?42:38,open=out(cl(0,1,u/.45)),a=cl(0,1,q.t/.06)*k*(u>1?.6:1);
     /* a short lane shows a part of the picture, not a squeezed one, so stones and ember keep their size */
     const strip=(m,pic,W,al,add)=>{const t=T[m],z=W/t[3],sw=Math.min(t[2],L/z),s0=wide&&m=='l0'?0:t[2]-sw,w=sw*open;c.save();c.globalCompositeOperation=add?'lighter':'source-over';c.globalAlpha=al;c.transform((x1-x0)/sw,(y1-y0)/sw,nx*z,ny*z,x0,y0);
       c.drawImage(pic||im,(pic?0:t[0])+s0,pic?0:t[1],w,t[3],0,-t[3]/2,w,t[3]);c.restore()};
-    if(wide)strip('l1',0,38,a);strip('l0',0,wide?34:30,a);
+    if(wide)strip('l1',0,38,a);strip('l0',0,WE,a);
     /* the ember in it grows hot as the blow comes near: this is what warns, by day and by night */
-    strip('l0',tinted('l0','ember'),wide?34:30,a*(.55+.45*Math.min(1,u)),1);
+    strip('l0',tinted('l0','ember'),WE,a*(.8+.2*Math.min(1,u)),0);strip('l0',tinted('l0','ember'),WE,a*(.2+.35*Math.min(1,u)),1);
+    /* where it breaks open: one short flare at the monster's feet */
+    if(q.t<.24){const f=1-q.t/.24;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*f;const R=wide?26:21;c.drawImage(flare(),x0-R,y0-R*.55,R*2,R*1.1);c.restore();c.save();put(c,'b2',x0+6,y0-6-14*(1-f),9,f,-1.2);put(c,'b2',x0-7,y0-4-10*(1-f),7,f,-1.9);c.restore()}
     /* the tip throws up grit while the ground tears open */
     if(open<.98){const x=x0+(x1-x0)*open,y=y0+(y1-y0)*open;c.save();put(c,'b3',x,y-3,15,a);put(c,q.w<.5?'dust1':'dust0',x,y,24,.55*a,0,.5,.8);c.restore()}};
 
@@ -37,11 +41,16 @@
   X.sting=(c,x,y,an,q)=>{c.save();const t=q.t*60;put(c,'v'+((t/5|0)&3),x-Math.cos(an)*17,y-Math.sin(an)*17,13,.7,an+1.57);put(c,'dart',x,y,38,1,an,.78,.5,Math.cos(an)<0?-1:1);c.restore()};
   const SP=[];X.splash=(dx,dy)=>{if(!X.v)return;if(SP.length>3)SP.shift();SP.push({t:0,an:Math.atan2(dy,dx),k:'v'})};
   /* the poisoned hero: under and over the body, origin at the feet. f = the flash of a poison tick 1..0 */
-  X.sickBack=(c,time,f,on)=>{c.save();if(on)put(c,'pud',0,1,34,.8);wisp(c,time,0,f,on);c.restore()};
-  X.sickFront=(c,time,f,on)=>{c.save();wisp(c,time,1,f,on);
-    if(on)for(let i=0;i<3;i++){const p=time*.9+i*.37,u=p%1,k=Math.floor(p)*3+i,x=(hash(k)-.5)*20+(hash(k)<.5?-5:5),y=-30+hash(k+9)*16;put(c,'d'+(k&3),x,y+24*u*u,[5.6,6,6.2,5][k&3],u<.12?u/.12:u>.8?(1-u)*5:1)}
+  const lit=(c,n,x,y,w,a,an=0,sy=1)=>{if(a<=.01)return;const S=tinted(n,'venom'),h=w*S.height/S.width*sy;c.globalAlpha=a>1?1:a;if(!an){c.drawImage(S,x-w/2,y-h/2,w,h);return}c.save();c.translate(x,y);c.rotate(an);c.drawImage(S,-w/2,-h/2,w,h);c.restore()};
+  X.sickBack=(c,time,f,on)=>{if(!on)return;c.save();lit(c,'pud',0,2,46+2*Math.sin(time*2.1),.85,0,1.2);for(let i=0;i<2;i++)mist(c,time,i*2,0,f);c.restore()};
+  /* over the crowd, so it is still read with monsters pressed round the hero; only beside the body, never on it. X, Y: the feet */
+  X.sickFront=(c,time,f,on,X0,Y0)=>{if(!on)return;c.save();c.globalCompositeOperation='source-over';c.translate(X0,Y0);for(let i=0;i<4;i++)mist(c,time,i,1,f);
+    /* each drop swells beside the body, falls faster and faster, and breaks on the ground */
+    for(let i=0;i<4;i++){const p=time*.95+i*.25,u=p%1,k=Math.floor(p)*4+i,sd=i&1?1:-1,x=sd*(12+hash(k)*7),top=-34+hash(k+9)*10,S=.22;
+      if(u<S)lit(c,'d1',x,top,5.4*u/S,1);else if(u<.72){const q=(u-S)/(.72-S);lit(c,'d1',x,top+(2-top)*q*q,6.4,1,0,1+.5*q)}else{const q=(u-.72)/.28;lit(c,'sp1',x,1-3*q,10+9*q,1-q)}}
     c.restore()};
-  function wisp(c,time,fr,f,on){if(!on)return;for(let i=fr;i<4;i+=2){const p=time*.5+i*.27,u=p%1,k=Math.floor(p)*5+i,x=(i&2?1:-1)*(9+hash(k)*6)*(fr?1.15:.7);put(c,'v'+(k&3),x,-10-26*u,15+5*u,(.8+.2*f)*Math.sin(u*Math.PI))}}
+  /* light green vapour rising at the sides */
+  function mist(c,time,i,fr,f){const p=time*.55+i*.27,u=p%1,k=Math.floor(p)*5+i,sd=i&1?1:-1,x=sd*(fr?15+hash(k)*5:10+hash(k)*4)+Math.sin(time*2+i*2)*1.5;lit(c,'v'+(k&3),x,-7-28*u,14+6*u,(.62+.25*f)*Math.min(1,Math.sin(u*Math.PI)*1.5))}
 
   /* ---------- the small flying bits (parts): anything that was a round dot and belongs to a tested effect. true = drawn here ---------- */
   X.part=(c,p,x,y,i)=>{const u=p.t/p.life,a=1-u*u;if(p.hb&&X.b){const n=['b0','b1','b3'][i%3],w=[9,10,13][i%3];put(c,n,x,y,w*(1-.3*u),a,i+u*5*(i&1?1:-1));return true}
@@ -56,7 +65,7 @@
   /* ---------- b: blows ---------- */
   /* the hero is struck: a scuff on the side the blow came from, never over the face, at most two at a time */
   const HB=[];X.hurt=(dx,dy,big)=>{if(!X.b||HB.length>1||HB.length&&HB[HB.length-1].t<.07)return;const l=Math.hypot(dx,dy)||1;HB.push({t:0,dx:dx/l,dy:dy/l,big,i:HB.n=(HB.n||0)+1})};
-  X.heroFx=(c,dt,x,y)=>{if(!HB.length&&!SP.length)return;c.save();
+  X.heroFx=(c,dt,x,y)=>{if(LAST.length){X.wx=x;for(let i=LAST.length-1;i>=0;i--){const f=LAST[i];f.t+=dt;const u=f.t/(.7+.05*f.i);if(u>=1){LAST.splice(i,1);continue}/* after the landing the last flecks sink and go out one by one */X.fleck(c,x+f.x*(1+.35*u),y-f.z*(1-u)*.9-2,f.s*(1-.4*u),f.a*(1-u),f.i,{col:f.w.col,t:0},y)}}if(!HB.length&&!SP.length)return;c.save();
     for(let i=HB.length-1;i>=0;i--){const f=HB[i];f.t+=dt;const L=f.big?.22:.18,u=f.t/L;if(u>=1){HB.splice(i,1);continue}const px=x+f.dx*7,py=y-19+f.dy*5,e=out(u);put(c,'scuff',px,py,(f.big?26:21)*(.75+.25*e),u<.45?1:1-(u-.45)/.55,f.i*.7);
       for(let k=0;k<2;k++){const an=Math.atan2(f.dy,f.dx)+(k?-.8:.6),r=5+13*e;put(c,k?'b0':'b3',px+Math.cos(an)*r,py+Math.sin(an)*r*.8-5*u+14*u*u,k?6:9,1-u,f.i+u*4)}}
     for(let i=SP.length-1;i>=0;i--){const f=SP[i];f.t+=dt;const u=f.t/.3;if(u>=1){SP.splice(i,1);continue}const w=22+12*out(u);put(c,u<.4?'sp0':'sp1',x-Math.cos(f.an)*6,y-20-Math.sin(f.an)*5+6*u*u,w,u<.5?1:2-2*u,f.an+.5,.28,.7,Math.cos(f.an)<0?-1:1)}c.restore()};
@@ -72,7 +81,7 @@
   /* ---------- r: magic circles ---------- */
   /* a painted ring lying on the ground, its strands running at radius r (px) on average; rot turns it, sy -1 mirrors it */
   const TINT=new Map();function tinted(n,col){const k=n+col;let c=TINT.get(k);if(c)return c;const t=T[n];c=document.createElement('canvas');c.width=t[2];c.height=t[3];const g=c.getContext('2d');g.drawImage(im,t[0],t[1],t[2],t[3],0,0,t[2],t[3]);
-    if(col=='ember'){/* only the red heart of a crack: broken stone at its rim must not light up */const d=g.getImageData(0,0,t[2],t[3]),b=d.data;for(let i=0;i<b.length;i+=4){const h=cl(0,1,(b[i]-b[i+1]*1.3-6)/38);b[i]=255;b[i+1]=96+60*h;b[i+2]=44;b[i+3]*=h}g.putImageData(d,0,0)}else if(col=='dark'){g.globalCompositeOperation='source-in';g.fillStyle='#2a1608';g.fillRect(0,0,t[2],t[3])}else if(col){g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,t[2],t[3]);g.globalCompositeOperation='destination-in';g.drawImage(im,t[0],t[1],t[2],t[3],0,0,t[2],t[3])}TINT.set(k,c);return c}
+    if(col=='venom'||col=='bolt'){/* venom: the same picture in a clear light green; bolt: a crack redrawn as blue-white current */const V=col=='venom',d=g.getImageData(0,0,t[2],t[3]),b=d.data;for(let i=0;i<b.length;i+=4){if(V){const m=(b[i]+b[i+1]+b[i+2])/330+.12;b[i]=Math.min(190,128*m);b[i+1]=Math.min(208,156*m);b[i+2]=Math.min(120,70*m);b[i+3]=Math.min(255,b[i+3]*1.3)}else{const h=cl(0,1,(b[i]-b[i+1]*1.24-4)/30);b[i]=150+105*h;b[i+1]=205+50*h;b[i+2]=255;b[i+3]*=h}}g.putImageData(d,0,0)}else if(col=='ember'){/* only the red heart of a crack: broken stone at its rim must not light up */const d=g.getImageData(0,0,t[2],t[3]),b=d.data;for(let i=0;i<b.length;i+=4){const h=cl(0,1,(b[i]-b[i+1]*1.24-4)/30);b[i]=255;b[i+1]=88+66*h;b[i+2]=30;b[i+3]*=h}g.putImageData(d,0,0)}else if(col=='dark'){g.globalCompositeOperation='source-in';g.fillStyle='#2a1608';g.fillRect(0,0,t[2],t[3])}else if(col){g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,t[2],t[3]);g.globalCompositeOperation='destination-in';g.drawImage(im,t[0],t[1],t[2],t[3],0,0,t[2],t[3])}TINT.set(k,c);return c}
   /* the same strands in dark brown just below: the ring stays readable on pale sand without any glow */
   function ring(c,n,col,x,y,r,rot,a,sy=1,sh=.55){if(a<=.01||r<1)return;if(sh)ring(c,n,'dark',x,y+1.3,r,rot,a*sh,sy,0);const G=RING[n],k=r/G[2];c.save();c.translate(x,y);c.scale(1,.5);c.rotate(rot);c.scale(k,k*sy);c.globalAlpha=a>1?1:a;c.drawImage(tinted(n,col),-G[0],-G[1]);if(col!='dark'&&n=='gold'){c.globalCompositeOperation='lighter';c.globalAlpha*=.25;c.drawImage(tinted(n,col),-G[0],-G[1])}c.restore()}
   /* lightning keeps its circle but jumps: one of eight stands every 70 ms, now and then half gone. t since it opened, left till it ends */
@@ -80,13 +89,16 @@
     ring(c,'arc','',x,y,r*(.72+.28*op),(k&3)*1.5708+.25,a,k&4?-1:1);c.restore()};
   /* the small one at the caster's feet and the wave that opens the storm */
   X.spark=(c,x,y,r,u,seed)=>{const f=Math.floor(u*8)+(seed|0),k=Math.floor(hash(f)*8);c.save();c.globalCompositeOperation='source-over';ring(c,'arc','',x,y,r,(k&3)*1.5708,Math.min(1,u*8)*(1-u),k&4?-1:1);c.restore()};
+  /* option z: three to five uneven branches of current run out from the landing point and die away; each bolt has its own */
+  X.jolt=(c,x,y,u,seed,big)=>{if(u>=1)return;const T0=T.l0,S=tinted('l0','bolt'),n=big?5:3,o=out(cl(0,1,u/.35)),a=u<.4?1:1-(u-.4)/.6;c.save();c.globalCompositeOperation='source-over';for(let i=0;i<n;i++){const an=i*6.283/n+hash(seed+i)*1.1,L=(big?58:42)*(.6+.7*hash(seed+i+20)),s0=(hash(seed+i+40)*.55*T0[2])|0,sw=T0[2]*.4,k=L/sw;c.save();c.translate(x,y);c.scale(1,.5);c.rotate(an);c.globalAlpha=a*(hash(Math.floor(u*9)+i+seed)<.2?.45:1);c.scale(k,k*3*(i&1?1:-1));c.drawImage(S,s0,0,sw*o,T0[3],0,-T0[3]/2,sw*o,T0[3]);c.restore()}c.restore()};
   /* teleport: strands gather under the feet, turn faster and climb; half of the climbing turns stand behind the hero, half before. On arrival they come down and come apart */
   const col=c=>/^#(b78cff|7fe0a0)$/i.test(c)?'':c;/* the two scrolls: old gold. Stairs and towers keep the colour of their place */
   X.tone=c=>col(c)||'#e8c070';
-  X.warpBack=(c,x,y,out0,u,t,w)=>{const C=col(w.col),e=out(cl(0,1,u/.4)),a=out0?Math.min(1,u/.2):1-cl(0,1,(u-.25)/.75),R=out0?14+18*e:32+20*out(u);c.save();c.globalCompositeOperation='source-over';
+  X.warpBack=(c,x,y,out0,u,t,w)=>{const C=col(w.col),e=out(cl(0,1,u/.4)),a=(out0?Math.min(1,u/.2):1-cl(0,1,(u-.25)/.75))*.92,R=out0?14+18*e:32+20*out(u);c.save();c.globalCompositeOperation='source-over';
     ring(c,'gold',C,x,y,R,t*2.6,a);ring(c,'gold',C,x,y,R*.62,-t*3.4+1,a*.7,-1);climb(c,x,y,out0,u,t,C,0);c.restore()};
-  X.warpFront=(c,x,y,out0,u,t,w)=>{const C=col(w.col);c.save();c.globalCompositeOperation='source-over';climb(c,x,y,out0,u,t,C,1);c.restore()};
-  function climb(c,x,y,out0,u,t,C,front){for(let i=0;i<3;i++){const v=out0?cl(0,1,u*1.5-.25-i*.2):cl(0,1,1-u*1.35-i*.12);if(v<=0||v>=1)continue;const z=62*v,r=27-8*v,a=Math.min(.85,Math.sin(v*Math.PI)*1.3);c.save();c.beginPath();front?c.rect(x-60,y-z,120,60):c.rect(x-60,y-z-60,120,60);c.clip();ring(c,'gold',C,x,y-z,r,t*(3.4+i*.5)+i*2.1,a,1,.4);c.restore()}}
+  X.warpFront=(c,x,y,out0,u,t,w)=>{X.wx=x;if(out0)LAST.length=0;const C=col(w.col);c.save();c.globalCompositeOperation='source-over';climb(c,x,y,out0,u,t,C,1);c.restore()};
+  /* behind the body the turns climb to the head, thinner than before; in front they stop at the belt, so head, chest and arms stay in sight */
+  function climb(c,x,y,out0,u,t,C,front){for(let i=0;i<3;i++){const v=out0?cl(0,1,u*1.5-.25-i*.2):cl(0,1,1-u*1.35-i*.12);if(v<=0||v>=1)continue;const z=62*v,r=27-8*v,a=Math.min(.6,Math.sin(v*Math.PI)*1.1)*(front?cl(0,1,(20-z)/8):1);if(a<=.01)continue;c.save();c.beginPath();front?c.rect(x-60,y-z,120,60):c.rect(x-60,y-z-60,120,60);c.clip();ring(c,'gold',C,x,y-z,r,t*(3.4+i*.5)+i*2.1,a,1,.4);c.restore()}}
   /* flecks of the same gold instead of round lights */
-  X.fleck=(c,x,y,s,a,i,w)=>{c.save();c.globalCompositeOperation='source-over';const C=col(w.col)||'#e0b75c',S=tinted('b2',C),h=s*2.6;c.globalAlpha=a>1?1:a;c.translate(x,y);c.rotate(-1.1+(i%3)*.25);c.drawImage(S,-h/2,-h*.22,h,h*.44);c.restore()};
+  const LAST=[];X.fleck=(c,x,y,s,a,i,w,gy)=>{const z=gy-y;if(z>18&&z<56&&Math.abs(x-X.wx)<11)a*=.25;/* not over chest and face */if(w.t>1.3&&LAST.length<14&&!LAST.some(f=>f.i==i))LAST.push({i,x:x-X.wx,z,s,a:Math.max(.55,a),w,t:0});c.save();c.globalCompositeOperation='source-over';const C=col(w.col)||'#e0b75c',S=tinted('b2',C),h=s*2.6;c.globalAlpha=a>1?1:a;c.translate(x,y);c.rotate(-1.1+(i%3)*.25);c.drawImage(S,-h/2,-h*.22,h,h*.44);c.restore()};
   if(want&&want!=='0')load()})();

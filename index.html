@@ -1169,7 +1169,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="sprite/bladetip.js?v=465"></script>
-<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=1"></script><script src="fieldfx/hitfeel.js?v=592"></script><script src="fieldfx/feel2.js?v=566"></script>
+<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=2"></script><script src="fieldfx/hitfeel.js?v=592"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/hero-sprites.js?v=579"></script>
@@ -9817,7 +9817,7 @@ function setLayer(l){if(l===DLAY)return;const prev=DLAY;if(prev)swapTiles(prev);
 function keepAtk(){/* a skill on the picked target rolls straight into basic attacks (melee and bow); mages keep their distance, and a skill still walking to its target hands over when it lands */if(P.cls=='mage'||P.skQ)return;const tm=target;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)&&!calm(tm))mobHold=tm}
 function drinkAnti(){if(P.dead)return;if(!(P.anti>0)){toast('해독제가 없어요');return}if(!P.dot){toast('중독 상태가 아니에요');return}P.anti--;P.dot=null;P.psnF=0;SND.play('potion');for(let k=0;k<14;k++){const a=R()*6.283;parts.push({x:P.x+Math.cos(a)*.3,y:P.y+Math.sin(a)*.3,vx:Math.cos(a)*.8,vy:Math.sin(a)*.8,z:10+R()*20,vz:40+R()*40,t:0,life:.6,col:k%2?'#e8ffc0':'#c8f0ff'})}renderHot();save()}
 /* poisoned: the hero's body takes a soft sickly-green glaze that pulses, and flashes brighter on every poison tick */
-const psC=document.createElement('canvas');function psnTint(f,sc2,fx0,fy0){if(!P.dot&&!(P.psnF>0))return;if(window.FX2&&FX2.v){/* B-136: the body keeps its own colours; a tick only lights its edge (drawn before the body, see sickBack) */FX2.sickFront(ctx,time,P.psnF||0,!!P.dot);return}const w=Math.max(1,Math.ceil(f.s.w*sc2)),h=Math.max(1,Math.ceil(f.s.h*sc2));if(psC.width!=w)psC.width=w;if(psC.height!=h)psC.height=h;const g=psC.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#5cff2a';g.fillRect(0,0,w,h);ctx.globalAlpha=Math.min(.85,(P.dot?.24+.1*Math.sin(time*5):0)+.45*(P.psnF||0));ctx.drawImage(psC,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2);ctx.globalAlpha=1}
+const psC=document.createElement('canvas');function psnTint(f,sc2,fx0,fy0){if(!P.dot&&!(P.psnF>0))return;if(window.FX2&&FX2.v){/* B-136: the body keeps its own colours; a tick only lights its edge (drawn before the body, see sickBack) */return}const w=Math.max(1,Math.ceil(f.s.w*sc2)),h=Math.max(1,Math.ceil(f.s.h*sc2));if(psC.width!=w)psC.width=w;if(psC.height!=h)psC.height=h;const g=psC.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#5cff2a';g.fillRect(0,0,w,h);ctx.globalAlpha=Math.min(.85,(P.dot?.24+.1*Math.sin(time*5):0)+.45*(P.psnF||0));ctx.drawImage(psC,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2);ctx.globalAlpha=1}
 function cycleTarget(){if(!started||P.dead)return;
   const ok=m=>m&&!m.dead&&!calm(m)&&!(m.t.guard&&!m.aggro)&&dist(P,m)<11&&layOf(m)==layOf(P);
   /* monsters already fighting me come first (nearest first), then the rest by distance; a new attacker re-sorts the list */
@@ -11926,7 +11926,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
         if(on){ctx.fillStyle=`rgba(200,230,255,${.18*a})`;ctx.beginPath();ctx.ellipse(f.sp[0][0],-top,big?70:44,big?18:12,0,0,6.283);ctx.fill()}}
       /* impact */
       const g=Math.max(0,1-u*4.5);if(g>0)if(window.SPSPR&&SPSPR.bolt)SPSPR.impact(ctx,big,g);else{ctx.fillStyle=rad(ctx,0,-3,0,big?11:8,[`rgba(255,255,255,${.6*g})`,`rgba(170,215,255,${.3*g})`,'rgba(120,180,255,0)']);ctx.fillRect(-14,-14,28,28)}
-      if(f.lim&&window.FX2&&FX2.r){if(u<.5)FX2.spark(ctx,0,0,7+u*2*(big?34:24),u*2,f.x*9)}
+      if(f.lim&&window.FX2&&FX2.r){if(FX2.z)FX2.jolt(ctx,0,0,u/.8,f.x*9,big);else if(u<.5)FX2.spark(ctx,0,0,7+u*2*(big?34:24),u*2,f.x*9)}
       else if(u<.5){const s2=u/.5;ctx.save();ctx.scale(1,.45);ctx.strokeStyle=`rgba(210,238,255,${.7*(1-s2)})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,6+s2*(big?54:36),0,6.283);ctx.stroke();ctx.restore()}
       for(const p of f.spk){const tt=u*f.life-p[4];if(tt<0||tt>.55)continue;const x=p[2]*tt,y=p[1]+p[3]*tt+260*tt*tt,al=1-tt/.55;ctx.strokeStyle=`rgba(220,240,255,${al})`;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p[2]*.03,y-(p[3]+520*tt)*.03);ctx.stroke()}
       ctx.globalCompositeOperation='source-over';
@@ -12850,13 +12850,13 @@ function tickWarp(dt){unstick(dt);const w=P.warp;if(!w)return;w.t+=dt;P.vx=P.vy=
 /* nearest free spot, searched outward in rings (stairs arrivals, teleports, and a stuck player) */
 function freeNear(x,y){if(free(x,y,.26,false))return{x,y};for(let r=.5;r<=6;r+=.5)for(let k=0;k<16;k++){const a=k/16*6.283,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(free(X,Y,.26,false)&&(!DLAY||LAYS[DLAY].M[id(X|0,Y|0)]))return{x:X,y:Y}}return{x,y}}
 let stuckT=0;function unstick(dt){if(P.warp||P.voy||P.dead){stuckT=0;return}if(free(P.x,P.y,.26,false)){stuckT=0;return}stuckT+=dt;if(stuckT>.4){const p=freeNear(P.x,P.y);P.x=p.x;P.y=p.y;stuckT=0}}
-function warpF(){const w=P.warp;if(!w)return 0;return w.t<WOUT?wSm(.28,.96,w.t/WOUT):1-wSm(.06,.74,(w.t-WOUT)/WIN)}
+function warpF(){const w=P.warp;if(!w)return 0;if(window.FX2&&FX2.r)/* B-136: the figure stays whole until just before the jump and is back soon after it */return w.t<WOUT?wSm(.74,.99,w.t/WOUT):1-wSm(0,.3,(w.t-WOUT)/WIN);return w.t<WOUT?wSm(.28,.96,w.t/WOUT):1-wSm(.06,.74,(w.t-WOUT)/WIN)}
 /* the hero during a warp: only the part the light has not taken yet is drawn, with a bright seam where it melts */
 const WHH=58;
 function drawWarpHero(X,Y,drawFn){const w=P.warp,f=warpF();if(f>=.995)return;const out=w.t<WOUT,cut=out?Y-WHH*f-2:Y-2-WHH*(1-f);
   ctx.save();ctx.beginPath();if(out)ctx.rect(X-90,Y-260,180,cut-(Y-260));else ctx.rect(X-90,cut,180,Y+60-cut);ctx.clip();
   try{drawFn()}finally{ctx.restore()}
-  const sa=Math.min(1,f*6,(1-f)*6);if(sa>.01){ctx.save();ctx.globalCompositeOperation='lighter';const rgb=wRgb(w.col),s=lightSpr(rgb),sw=lightSpr('255,255,255');ctx.globalAlpha=.8*sa;ctx.drawImage(s,X-24,cut-6,48,12);ctx.globalAlpha=.85*sa;ctx.drawImage(sw,X-13,cut-3,26,6);ctx.restore()}}
+  const sa=Math.min(1,f*6,(1-f)*6);if(sa>.01){ctx.save();ctx.globalCompositeOperation='lighter';const F2=window.FX2&&FX2.r,rgb=wRgb(F2?FX2.tone(w.col):w.col),s=lightSpr(rgb),sw=lightSpr('255,255,255');ctx.globalAlpha=(F2?.5:.8)*sa;ctx.drawImage(s,X-24,cut-6,48,12);ctx.globalAlpha=.85*sa;ctx.drawImage(sw,X-13,cut-3,26,6);ctx.restore()}}
 function drawWarpGround(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,u=out?w.t/WOUT:(w.t-WOUT)/WIN,rgb=wRgb(w.col);
   const open=out?wEase(u/.38):1,a=out?Math.min(1,u/.25):1-wSm(.35,1,u),R0=out?24+9*open:33+8*wEase(u),rot=(P.warp.t)*(out?.9+u*2.2:3.1-u*2.4)+.3;
   if(window.FX2&&FX2.r){FX2.warpBack(ctx,X,Y,out,u,w.t,w);lights.push([X,Y-20,56,rgb,a*.16]);return}
@@ -12873,7 +12873,7 @@ function drawWarpFx(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,u=out?w.
   ctx.save();ctx.globalCompositeOperation='lighter';
   /* beam: rises and thickens while leaving, stands bright on arrival and thins away */
   const bh=out?230*wEase((u-.12)/.6):230,bw=out?5+wSm(.35,1,u)*17:22-wSm(0,.6,u)*18,ba=out?wSm(.15,.75,u)*.62:(1-wSm(.05,.55,u))*.7,flick=.92+.08*Math.sin(T*31);
-  if(bh>2&&ba>.01){const bs=warpBeam(F2?FX2.tone(w.col):w.col);ctx.globalAlpha=ba*flick*(F2?.38:1);ctx.drawImage(bs,X-bw,Y-bh,bw*2,bh+4);
+  if(bh>2&&ba>.01){const bs=warpBeam(F2?FX2.tone(w.col):w.col);ctx.globalAlpha=ba*flick*(F2?.26:1);ctx.drawImage(bs,X-bw,Y-bh,bw*2,bh+4);
     ctx.globalAlpha=ba*.22;ctx.drawImage(bs,X-bw*2.4,Y-bh*.7,bw*4.8,bh*.7+4)}
   /* light motes: spiral up the beam while leaving, drift down and settle while arriving */
   const nM=MOBILE||LQ>=1?10:16,sp=lightSpr(rgb),sw=lightSpr('255,255,255');
@@ -12881,7 +12881,7 @@ function drawWarpFx(X,Y){const w=P.warp;if(!w)return;const out=w.t<WOUT,u=out?w.
     if(out){const q=(u*1.35+ph)%1;if(u<.12+ph*.3)continue;z=q*(40+bh*.75);r=(1-q)*(30+sd*16)+5;al=Math.sin(q*Math.PI)*Math.min(1,u*2)}
     else{const q=wEase(Math.min(1,u*1.3+ph*.25));z=(1-q)*(60+sd*120);r=8+q*(28+sd*26);al=(1-q*q)*.95}
     const a=T*(2.2+sd)+i*2.4,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r*.5-z,sz=3+sd*4;
-    if(F2){FX2.fleck(ctx,x,y,sz,al*.9,i,w);continue}ctx.globalAlpha=al;ctx.drawImage(i%3?sp:sw,x-sz,y-sz,sz*2,sz*2)}
+    if(F2){FX2.fleck(ctx,x,y,sz,al*.8,i,w,Y);continue}ctx.globalAlpha=al;ctx.drawImage(i%3?sp:sw,x-sz,y-sz,sz*2,sz*2)}
   /* bloom at the heart of the beam right before the jump and right after landing */
   const bl=out?wSm(.82,1,u):1-wSm(0,.3,u);if(bl>.01&&!F2){ctx.globalAlpha=bl*.5;ctx.drawImage(sp,X-60,Y-110,120,120);ctx.globalAlpha=bl*.4;ctx.drawImage(sw,X-26,Y-78,52,52)}
   ctx.restore()}
@@ -16407,7 +16407,7 @@ function draw(){
   drawHealFx();
   if(window.BOWFX)BOWFX.draw(ctx,frameDt,iso,window.HITFEEL&&HITFEEL.off);
   if(window.HITFEEL)HITFEEL.draw(ctx,frameDt,LQ);
-  if(window.FX2&&!P.dead){const[X,Y]=isoP();FX2.heroFx(ctx,frameDt,X,Y)}
+  if(window.FX2&&!P.dead){const[X,Y]=isoP();if(FX2.v&&P.dot&&!P.warp)FX2.sickFront(ctx,time,P.psnF||0,1,X,Y);FX2.heroFx(ctx,frameDt,X,Y)}
   for(let i=hitFx.length-1;i>=0;i--){const f=hitFx[i];f.t+=frameDt;if(f.t>.18||LQ>=2){hitFx.splice(i,1);continue}const[X,Y]=iso(f.x,f.y),u=f.t/.18,rr=(f.crit?30:18)*(.5+u);ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y-26,0,rr,[`rgba(255,240,200,${(1-u)*.8})`,'rgba(255,200,120,0)']);ctx.fillRect(X-rr,Y-26-rr,rr*2,rr*2);
     if(f.crit){ctx.strokeStyle=`rgba(255,230,140,${1-u})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y-4,rr*1.3,rr*.6,0,0,6.283);ctx.stroke()}ctx.globalCompositeOperation='source-over'}
   if(flashT>0){flashT-=frameDt;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(120,170,255,${Math.max(0,flashT)*1.1})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}

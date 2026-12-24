@@ -35,7 +35,7 @@
     const tick=now=>{if(last)t+=Math.min(.1,(now-last)/1000);last=now;while(n<STEPS.length&&t>=STEPS[n][0])el.classList.add(STEPS[n++][1]);
       if(n<STEPS.length)requestAnimationFrame(tick);else{setTimeout(()=>{armed=true},600);put('h');put('v')}};   /* the prompt is fully up before a press can count */
     const leave=()=>{if(!armed)return;armed=false;removeEventListener('keydown',key,true);removeEventListener('resize',turn);
-      if(box)box.inert=false;el.classList.add('out');done();setTimeout(()=>el.remove(),1000)};
+      if(box)box.inert=false;el.classList.add('out');L.classList.add('in3w');done();setTimeout(()=>{el.remove()},600);setTimeout(()=>L.classList.remove('in3w'),1700)};
     /* a press that began before the prompt was up does not count, nor does one out of a run of quick taps still going on from before it */
     let tap=-1e9;const fresh=()=>{const n=performance.now(),q=n-tap>450;tap=n;return armed&&q};
     el.addEventListener('pointerdown',()=>{down=fresh()});el.addEventListener('click',()=>{if(down)leave()});

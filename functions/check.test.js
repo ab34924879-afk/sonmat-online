@@ -29,6 +29,8 @@ t('take 5M gold out of storage', checkSave(box(ch({ store: ['a_plate', 'gold:500
 t('put gold into storage', checkSave(box(ch()), box(ch({ gold: 0, store: ['gold:50000'] })), 0.1), '');
 t('stored gold from nowhere', checkSave(box(ch()), box(ch({ store: ['gold:10000000'] })), 0.1), 'gold-fast');
 t('stored gold negative', checkSave(box(ch()), box(ch({ store: ['gold:-5'] })), 1), 'gold-bad');
+t('store potions', checkSave(box(ch()), box(ch({ pot: 5, store: ['cons:hp:15'] })), 0.1), '');
+t('stored potions 1e9', checkSave(box(ch()), box(ch({ store: ['cons:hp:1000000000'] })), 1), 'count-cap');
 t('gold negative', checkSave(box(ch()), box(ch({ gold: -5 })), 1), 'gold-bad');
 t('enhance +99', checkSave(box(ch()), box(ch({ enh: 99 })), 1), 'enh-cap');
 t('potions 1e9', checkSave(box(ch()), box(ch({ pot: 1e9 })), 1), 'count-cap');

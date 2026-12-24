@@ -83,7 +83,7 @@ S.state=st;
 const HC=2,HN2=64,HS=Array.from({length:HN2*HN2},()=>[]),hk=(x,y)=>(Math.floor(x/HC)&63)*HN2+(Math.floor(y/HC)&63),USED=[];/* the table is 128 tiles wide and wraps round; all bodies are within 30 tiles of the hero */
 function add(m){const k=hk(m.x,m.y),a=HS[k];if(!a.length)USED.push(k);a.push(m);m._sp.cell=k}
 function sync(m){const s=m._sp;if(!s||!s.in)return;const k=hk(m.x,m.y);if(k===s.cell)return;const a=HS[s.cell],i=a.indexOf(m);if(i>=0){a[i]=a[a.length-1];a.pop()}add(m)}
-function near(x,y,r,out){out.length=0;for(let i=Math.floor((x-r)/HC),I=Math.floor((x+r)/HC);i<=I;i++)for(let j=Math.floor((y-r)/HC),J=Math.floor((y+r)/HC);j<=J;j++){const a=HS[(i&63)*HN2+(j&63)];for(let q=0;q<a.length;q++)out.push(a[q])}return out}
+function near(x,y,r,out){out.length=0;if(!(r<40))r=40;/* nobody the engine knows is further off (begin): never a walk over half the world */for(let i=Math.floor((x-r)/HC),I=Math.floor((x+r)/HC);i<=I;i++)for(let j=Math.floor((y-r)/HC),J=Math.floor((y+r)/HC);j<=J;j++){const a=HS[(i&63)*HN2+(j&63)];for(let q=0;q<a.length;q++)out.push(a[q])}return out}
 const NB=[],NQ=[],NS=[];
 /* how far away (tiles) somebody may stand and still touch m: from its own size and that of the largest one about. 30.5 px is the least a tile measures on this ground */
 let BIG=20;const NR=m=>{const q=shp(m);return(q.r+q.c+BIG)/30.5+.12};
@@ -398,8 +398,11 @@ const FEET=.42;
 function aside(m,ux,uy,dt){const P=G.P,s=m._sp,x=m.x-P.x,y=m.y-P.y,a=x*ux+y*uy,c=x*-uy+y*ux;if(a<-.2||a>1.1||abs(c)>=FEET)return;const l=Math.min(FEET-abs(c),Math.max(3,G.speed(m)*1.5)*dt),k0=s.au>now&&abs(c)<.3?s.as:(c||s.cr-.5)>0?1:-1;/* the side once taken is kept */
   const a0=m.ak;for(const k of abs(c)<.15&&!(s.au>now)?[k0,-k0]:[k0])if(walk(m,-uy*k*l,ux*k*l)){s.as=k;s.au=now+.5;if(s.h||s.g)free_(m);m.ak=0;s.yu=now+.3;s.hd=Math.atan2(ux*k,-uy*k);s.mvd=1;return}m.ak=a0}
 let mobs0=[];
-const NEWS=[];let cold=false;/* switched on while the game runs: they are in sight already */
+const NEWS=[],WAS=[];let gen=0;let cold=false;/* switched on while the game runs: they are in sight already */
 S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer(),jump=l!==layer||hyp(P.x-HV[0],P.y-HV[1])>4;NEWS.length=0;if(l!==layer){layer=l;FULL.clear();FZ.clear();TER.clear();FT2.clear();ftT=0;fcur=-1;FO[0].lay=FO[1].lay=-1;/* other ground: a map half made of the last one is thrown away */ver++}if((terT+=dt)>5){terT=0;TER.clear()}
+  WAS.length=0;for(const m of ALL)WAS.push(m);gen++;for(const m of mobs)if(m._sp)m._sp.gen=gen;
+  /* taken out of the game's list since (a summon that fades, a floor cleared): what it held goes back at once, and nothing it asked for is looked into any more */
+  for(const m of WAS){const s=m._sp;if(s.gen!==gen&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;s.fall=s.hop=null}}
   for(const k of USED)HS[k].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=AIR.length=0;BIG=8;
   for(const m of mobs){const s=m._sp;if(m.pk||m.dead||m.lay!=null&&m.lay!==layer/* on another floor at the same spot of the map */||abs(m.x-P.x)+abs(m.y-P.y)>30){if(s&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;if(s.fall){s.fall=null;m.jz=0}s.hop=null;s.bt=0;if(m.dead){s.life++;s.born=1}}continue}
     const q=s||st(m),fl=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(q.air&&!fl&&!q.fall&&q.la&&hyp(m.x-q.la.lx,m.y-q.la.ly)>.02)q.fall=[m.x,m.y,q.jz];/* broken off up there */if(q.hop&&!fl){q.fall=q.hop;q.hop=null;reserve(m,q.fall[0],q.fall[1],1,true)}q.air=fl||!!q.fall;q.jz=fl?m.jz||0:0;if(!fl)q.la=null;if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;side0(m);q.new=1;ver++;if(!cold&&!q.air&&!m.t.boss&&!m.t.guard&&(jump||!s||s.born||!(G.seen&&G.seen(m))))NEWS.push(m);q.born=0}if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);if(!q.air&&(q.new||(q.on?q.h:m.st==='chase'||m.x!==q.rx||m.y!==q.ry)))TURN.push(m)}else{q.new=0;BIG=Math.max(BIG,shp(m).r)}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
@@ -407,7 +410,7 @@ S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;
     if(q.on){if(!q.air&&(m.x!==q.rx||m.y!==q.ry)){if(m.act&&!q.fc)forced(m,m.act.k);q.fc=2;wipe(m)}MV.push(m)}}
   /* the game's map puts some monsters down on one another (their homes are drawn by lot). Before the hero sees them, out of sight or while a stairway or a leap across the map still hides them, each gets ground of its own. Once in sight nobody is ever set anywhere: they walk */
   for(const m of NEWS)if(touch(m,m.x,m.y)){const b=spot(m,m.x,m.y,5,m.x,m.y);if(b){m.x=b[0];m.y=b[1];sync(m);m._sp.rx=m.x;m._sp.ry=m.y;S.stat.apart=(S.stat.apart||0)+1}}cold=false;
-  for(let i=RQ.length-1;i>=0;i--)if(!RQ[i]._sp.on||RQ[i].dead){RQ[i]._sp.ask=0;RQ.splice(i,1)}
+  for(let i=RQ.length-1;i>=0;i--)if(!RQ[i]._sp.on||RQ[i].dead||RQ[i]._sp.gen!==gen&&!RQ[i]._sp.in){RQ[i]._sp.ask=0;RQ.splice(i,1)}
   /* every long body that does not walk turns here: after the hero, or the way it went when it only roams */
   for(const m of TURN){const s=m._sp,rx=m.x-s.rx,ry=m.y-s.ry;if(s.new){s.new=0;fit(m)}if(s.on||m.st==='chase'&&!m.t.boss)toHero(m);else if(rx||ry){swing(m,rx,ry);s.hd=Math.atan2(ry,rx)}}
   for(const m of AIR)if(m._sp.fall){if(!m._sp.g)reserve(m,m.x,m.y,1,true);fall(m,dt)}
@@ -427,7 +430,7 @@ S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.
   if(HV[2]>.1)for(const m of ALL)if(m._sp.on&&!m.act&&!(m.ak>.62)&&m!==TG)aside(m,vx/v,vy/v,dt);
   for(const m of ALL){const s=m._sp;if(s.mvd&&s.on){const e=cos(s.hd)-sin(s.hd);if(abs(e)>.1)m.face=e>=0?1:-1}s.rx=m.x;s.ry=m.y}if(S.frame)S.frame(mobs0,dt)/* ?spacedbg=1 */};
 /* off again: no trace is left */
-S.dbg={now:()=>now,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
+S.dbg={now:()=>now,ask,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
 S.set=mode=>{FULL.clear();FT2.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;ALL.length=MV.length=RQ.length=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
 })();

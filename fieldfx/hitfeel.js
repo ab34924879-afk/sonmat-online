@@ -48,6 +48,8 @@ const LOOK={
   dagger:{core:'255,250,235',glow:'255,214,140',spark:['255,246,214','255,206,120'],n:4,kb:4,g:420,cut:1,len:.62,wid:.75,ph:.05},
   rapier:{core:'245,252,255',glow:'190,225,255',spark:['240,248,255','190,220,255'],n:4,kb:5,g:420,cut:1,len:1.15,wid:.55,ph:.07},
   two:{core:'255,248,228',glow:'255,200,120',spark:['255,240,200','255,190,100'],n:7,kb:10,g:460,cut:1,len:1.28,wid:1.3,ph:.12,hold:.05},
+  /* ?magefx=1 (fieldfx/magefx.js): the staff's plain blow; that file draws the burst, so here only the push (as blunt), a small flare and a few sparks */
+  staff:{core:'235,255,255',glow:'110,226,236',spark:['225,252,255','130,226,236'],n:4,kb:8,g:260},
   /* 새 스킬 (index.html의 SK40): 서리 화살, 마력탄 */
   frost:{core:'240,252,255',glow:'110,205,255',spark:['226,248,255','130,210,250'],n:6,kb:3,g:380,line:1},
   star:{core:'240,242,255',glow:'140,150,255',spark:['220,226,255','150,160,255'],n:4,kb:2.5,g:200,line:1},
@@ -64,7 +66,7 @@ H.vh=f=>{VH=f};
 H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o.ay);let dx=X-AX,dy=Y-AY,dl=Math.hypot(dx,dy);if(dl<1){dx=m.face<0?-1:1;dy=0;dl=1}dx/=dl;dy/=dl;
   const L=o.mv&&o.mv.thrust?LOOK.thrust:LOOK[o.wp]||LOOK[o.kind]||LOOK.slash,h=cl(16,120,VH(m)),boss=!!o.boss,lq=o.lq|0,sc=(boss?1.3:1)*(o.crit?1.25:1)*cl(.75,1.25,h/54);
   /* the struck face: a little in from the body's edge toward the attacker, about mid-height */
-  const r=cl(6,30,h*.3)*(o.thin?.6:1);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
+  const r=cl(6,30,h*.3)*(o.wp==='staff'?.25:o.thin?.6:1);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
   /* B-113: a drawn blow lands where its blade is: the point of the drawn blade (its outer 18 px) nearest to the middle of the body */
   if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}

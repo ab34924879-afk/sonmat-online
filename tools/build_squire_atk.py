@@ -60,6 +60,6 @@ for n in table:
     for r in range(8):
         c=a[r*C:r*C+C].reshape(C,6,C).any(1);ys=np.nonzero(c.any(1))[0];xs=np.nonzero(c.any(0))[0];box[n].append([int(xs[0]),int(ys[0]),int(xs[-1])+1,int(ys[-1])+1])
 with open('sprite/squireatk.js','w') as f:
-    f.write('''/* B-138 견습 모험가의 두 번째 기본 공격, 반대 베기 (?sqatk=1, off by default until the owner approves it). Pictures only: attack speed, reach, damage and hit time stay the game's own.
+    f.write('''/* B-138 견습 모험가의 두 번째 기본 공격, 반대 베기 (owner approved, on by default; off with ?sqatk=0). Pictures only: attack speed, reach, damage and hit time stay the game's own.
    Made by tools/build_squire_atk.py. Blade tips in the units of sprite/bladetip.js; sprite/hero-sprites.js (MIX) shows the sheets while SQATK is set */
-if(/[?&]sqatk=1\\b/.test(location.search)){window.SQATK=1;window.BLADETIP=Object.assign(window.BLADETIP||{},'''+json.dumps(table,separators=(',',':'))+');Object.assign(window.HEROBOX||{},'+json.dumps(box,separators=(',',':'))+')}\n')
+if(!/[?&]sqatk=0\\b/.test(location.search)){window.SQATK=1;window.BLADETIP=Object.assign(window.BLADETIP||{},'''+json.dumps(table,separators=(',',':'))+');Object.assign(window.HEROBOX||{},'+json.dumps(box,separators=(',',':'))+')}\n')

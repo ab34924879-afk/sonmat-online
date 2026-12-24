@@ -1,0 +1,51 @@
+/* b598 상점 목록: 가격을 버튼에서 빼서 오른쪽에 크게 세운다.
+   사고파는 줄(.it.sp)만 바꾸고, 창고와 스킬 상인의 줄은 건드리지 않는다. */
+#shopOv .coin{display:inline-block;flex:none;box-sizing:border-box;width:.82em;height:.82em;margin-right:.3em;border-radius:50%;border:1.5px solid #6b4310;background:linear-gradient(135deg,#ffe69a 0 45%,#d9982c 46%);box-shadow:inset 0 0 0 1.5px #f6c95a}
+#shopOv .ph #shopG{display:flex;align-items:center;gap:12px;font-size:14px;color:#d8cdb4;white-space:nowrap}
+#shopOv .ph .mg{display:inline-flex;align-items:center;font-size:20px;font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}
+#shopOv .ph .bg{font-size:14px;color:#d8cdb4}
+
+#shopL .it.sp{gap:12px;margin-top:0;padding:9px 10px;border-radius:0;background:#0b0c10;border:1px solid #3b3323;border-bottom-width:0}
+#shopL .it.sp:last-of-type,#shopL .it.sp:has(+ :not(.sp)){border-bottom-width:1px}
+#shopL .it.sp .ic{flex:none;padding:3px;background:#1b1a1f;border:1px solid #57492c}
+#shopL .it.sp .tx{min-width:0}
+#shopL .it.sp .tx b{font-size:16px;font-weight:700;color:#fff}
+#shopL .it.sp .tx u{display:inline-block;white-space:nowrap;margin-left:7px;padding:1px 6px;text-decoration:none;font-size:12px;color:#d9c79c;border:1px solid #57492c}
+#shopL .it.sp .tx em{margin-left:3px;font-size:14px;color:#a5e08d}
+#shopL .it.sp .tx small{margin-top:2px;font-size:12.5px;color:#bdb39d}
+#shopL .it.sp .pc{flex:none;min-width:84px;text-align:right;white-space:nowrap}
+#shopL .it.sp .pc span{display:inline-flex;align-items:center;font-size:21px;line-height:24px;font-weight:700;color:#ffe08a;font-variant-numeric:tabular-nums}
+#shopL .it.sp .pc small{display:block;font-size:12.5px;line-height:15px;color:#ff9c8c}
+#shopL .it.sp.no .pc span{color:#ff9c8c}
+#shopL .it.sp button{flex:none;min-width:64px;min-height:44px;padding:0 12px;font-size:16px;font-weight:700;color:#201503;background:#e9bd58;border:1px solid #fbe3a0;border-radius:5px}
+#shopL .it.sp button.sell{color:#0d2210;background:#8fd09a;border-color:#c5efcb}
+#shopL .it.sp button.arm{min-width:84px;color:#fff;background:#b8332a;border-color:#ff9c8c}
+#shopL .it.sp button.poor{color:#b5ac98;background:#26241f;border-color:#57503f}
+
+#shopOv .tabs button{font-size:16px;font-weight:700}
+#shopOv .tabs button.on{color:#201503}
+
+#qtyBox .qh b{font-size:17px}
+#qtyBox .qh small{font-size:13px}
+#qtyT{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;font-size:15px}
+#qtyT b{display:inline-flex;align-items:center;font-size:25px;color:#ffe08a;font-variant-numeric:tabular-nums}
+#qtyT.bad b{color:#ff9c8c}
+#qtyT small{flex-basis:100%;text-align:center;font-size:14px}
+
+/* 폰 가로: 한 화면에 줄이 더 보이게 */
+html.ui3 body.touch.dock:not(.port) #shopL .it.sp{margin-top:0;padding:4px 8px;gap:9px}
+html.ui3 body.touch.dock:not(.port) #shopL .it.sp .tx b{font-size:15px}
+html.ui3 body.touch.dock:not(.port) #shopL .it.sp .tx em{font-size:13px}
+html.ui3 body.touch.dock:not(.port) #shopL .it.sp .tx small{font-size:12px}
+html.ui3 body.touch.dock:not(.port) #shopL .it.sp button{font-size:15px}
+/* 폰 세로: 이름이 눌리지 않게 가격과 버튼 폭을 줄인다 */
+@media (max-width:480px){
+ #shopL .it.sp{gap:8px;padding:9px 7px}
+ #shopL .it.sp .tx em{display:block;margin:1px 0 0}
+ #shopL .it.sp .pc{min-width:62px}
+ #shopL .it.sp .pc span{font-size:19px}
+ #shopL .it.sp button{min-width:54px;padding:0 8px;font-size:15px}
+ #shopL .it.sp button.arm{min-width:54px;white-space:normal;width:54px}
+ #shopOv .ph #shopG{flex-direction:column;align-items:flex-end;gap:0}
+ #shopOv .ph .mg{font-size:18px}#shopOv .ph .bg{font-size:13px}
+}

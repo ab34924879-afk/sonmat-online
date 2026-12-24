@@ -15,7 +15,7 @@
     f2:[[131,93,134,66,126,93,142,128,140,127,132,111,129,99,132,94],[124,95,125,72,109,100,107,130,111,127,111,127,116,94,122,90],[122,94,136,69,90,99,90,126,97,126,95,124,95,108,119,95],[169,91,135,66,100,89,88,98,94,95,99,97,100,90,168,90],[171,90,154,67,184,81,195,92,194,92,190,92,175,88,171,91],[164,91,160,70,183,82,204,93,192,92,182,89,174,81,161,87],[167,91,174,75,205,90,212,110,207,108,199,103,191,91,167,90],[133,94,131,74,190,92,193,116,195,119,193,121,189,114,134,92]]};
   const PX=54/194,HOLD=.13,/* the staff is out by then */RUN=.06,/* the spark's way from the crystal to the body */
     COL={hit:['110,226,236','235,255,255'],fire:['255,140,50','255,240,190'],frost:['110,205,255','240,252,255'],star:['140,160,255','242,244,255']},DARK='14,22,34';if(/[?&]frostfx=1\b/.test(location.search))COL.frost=['176,204,222','244,249,252'];
-  let VH=()=>40,sw=null,now=null,nowT=-1;const FX=[];
+  let VH=()=>40,sw=null,now=null,nowT=-1,nowV='';const FX=[];
   const cl=(a,b,v)=>v<a?a:v>b?b:v,dim=()=>1-.08*(window.DAYNIGHT&&+DAYNIGHT.k||0);
   /* the spot the hit is shown at (same rule as fieldfx/hitfeel.js); g .25 for the plain blow, well inside the body */
   function spot(m,iso,A,g=1){const[X,Y]=iso(m.x,m.y);let dx=X-A[0],dy=Y-A[1];const l=Math.hypot(dx,dy)||1,h=cl(16,120,VH(m)),r=cl(6,30,h*.3)*g;dx/=l;dy/=l;return[X-dx*r,Y-h*.5-dy*r*.45]}
@@ -31,10 +31,10 @@
     /* the look has a drawn staff set whose crystal is known */
     on(P,eq){const v=P.cls=='mage'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq})&&KSPR.wvar({g:P.gender,cls:P.cls,eq});return v=='s1h'||v=='s2h'?v:''},
     /* told by drawPlayer each frame: which frame of the attack sheet is up (row, f), the foot in the cell and the lean of the body → crystal in px from the hero's feet */
-    pose(P,v,an,row,f,fx,fy,lx,ly,t){now=null;const s=v&&TIP[(P.gender=='f'?'f':'m')+v[1]];if(!s||!/^(s[ABCE]|shot|c[BCD])$/.test(an))return;const r=s[row];if(!r)return;now=[r[f*2]*PX-fx+lx,r[f*2+1]*PX-fy+ly];nowT=t},
+    pose(P,v,an,row,f,fx,fy,lx,ly,t){now=null;nowV=v;const id=v&&(P.gender=='f'?'f':'m')+v[1],s=v&&(window.STAFF2&&STAFF2.tip[id]/* B-132 the two-handed sheets have their own table (sprite/staff2.js) */||TIP[id]);if(!s||!/^(s[ABCE]|shot|c[BCD])$/.test(an))return;const r=s[row];if(!r)return;now=[r[f*2]*PX-fx+lx,r[f*2+1]*PX-fy+ly];nowT=t},
     tip(t){return now&&t-nowT<.12?now:null},
     /* a spell was loosed */
-    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:Math.min(HOLD,Math.max(0,d-r)/q.sp*.4),c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
+    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:Math.min(window.STAFF2&&nowV=='s2h'?.165/* B-132 the heavier staff is out a little later */:HOLD,Math.max(0,d-r)/q.sp*.4),c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
     /* one flying spell: f(x,y,angle,X offset,Y offset) draws the game's own picture of it at its shown place */
     fly(ctx,q,X,Y,P,o,f){const w=q.mw,iso=o.iso;
       if(q.t<w.hold&&!w.l){const s=M.tip(o.time);if(s){const A=iso(P.x,P.y);w.s=s;gather(ctx,A[0]+s[0],A[1]+s[1],cl(0,1,q.t/w.hold),COL[w.c],1)}return}

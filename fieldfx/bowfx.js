@@ -32,7 +32,7 @@
   /* the bow hand of a figure facing game direction d, in game px from its feet */
   function hand(g,d){const row=((d%8)+14)%8,H=HAND[g=='f'?'f':'m'][row];return[(H[0]-FOOTX[row])*PX,(H[1]-FOOTY)*PX]}
   /* where the arrow is shown (q.bo: offset from the game's own path, angle, way flown): bow hand → hit spot. Returns the bow hand's spot, null while it is held on the string */
-  function path(q,X,Y,o){if(q.t<HOLD&&!q.bo)return null;const w=q.bw,iso=o.iso;if(!q.bo){w.l=hand(o.g,o.d);w.p0=null}
+  function path(q,X,Y,o){if(q.t<HOLD&&!q.bo)return null;const w=q.bw,iso=o.iso;if(!q.bo){w.l=hand(o.g,o.d);w.p0=null;if(o.p){/* he may already be leaping back: start at the bow as it is now */w.x=o.p.x;w.y=o.p.y}}
     const A=iso(w.x,w.y),s=[A[0]+w.l[0],A[1]+w.l[1]];
     if(q.m){const e=spot(q.m,iso,A),d=Math.hypot(q.m.x-q.x,q.m.y-q.y);let p=cl(0,1,1-(d-w.r)/Math.max(.05,w.d-w.r));if(w.p0==null)w.p0=Math.min(.9,p);p=(p-w.p0)/(1-w.p0);
       const an=Math.atan2(e[1]-s[1],e[0]-s[0]),c=Math.cos(an),n=Math.sin(an),x=s[0]+c*4+(e[0]-c*10-s[0]-c*4)*p,y=s[1]+n*4+(e[1]-n*10-s[1]-n*4)*p;
@@ -49,10 +49,14 @@
       const b=q.bo;B.arrow(ctx,X+b.ox,Y+b.oy,b.an,b.far,q.t,o.lq);
       if(o.lq<2)window.ARROWFX.sprites&&(ctx.save(),ctx.globalAlpha*=.3,ctx.translate(X,Yg),ctx.rotate(Math.atan2(Math.sin(b.an)*.5,Math.cos(b.an))),ctx.drawImage(ARROWFX.sprites().sh,-13,-2,26,4),ctx.restore());
       return true},
-    /* a skill arrow keeps its own picture (f draws it at x, y, angle); only the place it leaves from changes, and its trail never reaches back past the bow */
-    skill(ctx,q,X,Y,o,f){if(!path(q,X,Y,o))return;const b=q.bo,x=X+b.ox,y=Y+b.oy,cut=b.far<60;
-      if(cut){ctx.save();const c=Math.cos(b.an),n=Math.sin(b.an),L=-b.far-18,P=(u,v)=>[x+c*u-n*v,y+n*u+c*v];ctx.beginPath();ctx.moveTo(...P(L,-60));ctx.lineTo(...P(90,-60));ctx.lineTo(...P(90,60));ctx.lineTo(...P(L,60));ctx.clip()}
-      f(x,y,b.an);if(cut)ctx.restore()},
+    /* a skill arrow keeps its own picture (f draws it at x, y, angle; its 4th argument is how much of its light to show). It leaves the bow just as a plain
+       arrow does: same hand, same snap of the string, and behind the bow hand only the plain wooden arrow shows. Its bright wind and light start at the bow, never on the arm or body */
+    skill(ctx,q,X,Y,o,f){if(!path(q,X,Y,o))return;const b=q.bo,w=q.bw,x=X+b.ox,y=Y+b.oy,c=Math.cos(b.an),n=Math.sin(b.an),L=-b.far,cut=b.far<90;
+      if(!w.out){w.out=1;const A=o.iso(w.x,w.y);push({k:'gust',x:A[0]+w.l[0],y:A[1]+w.l[1],an:b.an,life:.15})}
+      const box=(u0,u1)=>{const P=(u,v)=>[x+c*u-n*v,y+n*u+c*v];ctx.beginPath();ctx.moveTo(...P(u0,-60));ctx.lineTo(...P(u1,-60));ctx.lineTo(...P(u1,60));ctx.lineTo(...P(u0,60));ctx.clip()};
+      if(b.far<20){ctx.save();box(-60,L);ctx.translate(x,y);ctx.rotate(b.an);ctx.drawImage(ARROWFX.sprites().elf,-20,-4.5,34,9);ctx.restore()}
+      if(cut){ctx.save();box(L,120)}
+      f(x,y,b.an,cl(0,1,b.far/40));if(cut)ctx.restore()},
     hand,
     arrow(ctx,x,y,an,far,t,lq){const c=get(),L=Math.min(56,far+4),a=dim();ctx.save();ctx.translate(x,y);ctx.rotate(an);const pa=ctx.globalAlpha;ctx.globalAlpha=pa*a;
       if(L>8){ctx.drawImage(c.tail,-14-L,-3,L,6);if(lq<2&&far>44){ctx.save();if(Math.floor(t*22)&1)ctx.scale(1,-1);ctx.globalAlpha*=.8;ctx.drawImage(c.curl,-50,-7,34,14);ctx.restore()}}

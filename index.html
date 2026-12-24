@@ -13364,7 +13364,7 @@ let TGRI=null;const TGOFF=/[?&]uihq=0\b/.test(location.search);function tgtRing(
   im.src='ui/hq/tgt-ring.webp?v=423'}return boss?TGRI.b:TGRI.g}
 function drawTgtMark(X,Y,m){if(m!==TGTM){TGTM=m;TGTT0=time}
   const h=m.t&&m.t.h||36,boss=m.t&&m.t.boss,k=Math.min(1,(time-TGTT0)/.32),e=1-(1-k)*(1-k)*(1-k),
-    r0=Math.max(15,Math.min(42,11+h*.27)),r=r0*(1+.3*(1-e))*(1+.02*Math.sin(time*2.2)),ry=.46,col=boss?'255,150,95':'255,214,120',a=e*(window.CROWD&&CROWD.on?CROWD.ring(TELE.length>0):1)/* the ring steps back while an attack area is marked on the ground */;
+    r0=Math.max(15,Math.min(42,11+h*.27)),r=r0*(1+.3*(1-e))*(1+.02*Math.sin(time*2.2)),ry=.46,col=boss?'255,150,95':'255,214,120',a=e;
   ctx.save();ctx.globalAlpha=a*.8;const gl=tgtGlow(),gw=r*2.9;ctx.drawImage(gl,X-gw/2,Y-gw*ry/2,gw,gw*ry);
   /* b420: the painted gold rune ring (ui/hq/tgt-ring.webp) lies flat on the ground and turns slowly; bosses get a red-gold copy tinted once */
   const RI=tgtRing(boss);if(RI){const D=Math.max(r,22)*2.6/.86;ctx.translate(X,Y);ctx.scale(1,ry);
@@ -16009,7 +16009,7 @@ function drawMobArt(m,A){if(window.CROWD&&CROWD.on)m._art=A;/* what is on screen
   const mfx=A.an=='atk'||m._ft!=null?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
-  /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{if(m===target&&!m.dead&&window.CROWD&&CROWD.on)CROWD.rim(ctx,A,dx,dy,dw,dh);const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);
+  /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);
   if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   ctx.restore();if(mfx)mfx()}
@@ -16122,13 +16122,15 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   const k=Math.sin(Math.PI*Math.min(1,p/.5));ctx.translate(f*k*9,0);ctx.rotate(f*k*.17);
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
+/* the name under the mouse; with ?crowd=1 / ?space= a finger leaves none behind, so only the chosen one is named */
+const hovN=m=>m==hover&&!(window.CROWD&&CROWD.on&&!curM);
 function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
-  if(m.dead)return;let[X,Y]=iso(m.x,m.y);if(m==target&&m._lpx&&window.CROWD&&CROWD.on)X+=m._lpx;const hy0=Y-mobHeadH(m)+oy,show=m==target||m==hover,hb=m.hp<m.t.hp||show;
+  if(m.dead)return;let[X,Y]=iso(m.x,m.y);if(m==target&&m._lpx&&window.CROWD&&CROWD.on)X+=m._lpx;const hy0=Y-mobHeadH(m)+oy,show=m==target||hovN(m),hb=m.hp<m.t.hp||show;
   /* b480 (user: "몬스터 공격시 HP바가 점점 위로 올라가"): the plate always stays over its own monster's head. The b458/b460 lift that moved a
      nearby target's plate up above the hero's head is gone; the bar no longer rises while fighting. */
   if(!hb&&!show)return;
   const plate=(hy,al)=>{if(al<=.01)return;ctx.save();ctx.globalAlpha*=al;const top=npBarTop(hy,5);
-    const tk=m==target&&window.CROWD&&CROWD.on;/* the chosen one: a gold frame round its bar, a slightly larger name */if(hb){if(tk){const q=1/ZM;ctx.fillStyle=CROWD.gold();ctx.fillRect(X-19-q*1.4,top-q*1.4,38+q*2.8,5+q*2.8);ctx.fillStyle='#1a1008';ctx.fillRect(X-19,top,38,5)}else ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
+    const tk=m==target&&window.CROWD&&CROWD.on;/* the chosen one is told by its name alone (user, 2026-12-24): no gold on the body, the bar or the ground, only a slightly larger name */if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
     if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${tk?'bold ':''}${((tk?11.5:10.5)/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=(tk?3:2.4)/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
     ctx.restore()};
   plate(hy0,1);
@@ -16144,7 +16146,7 @@ function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
+  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||hovN(m),hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
   L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[],U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
@@ -16154,7 +16156,7 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(
     if(!ok){m._lpy=0;continue}
     m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if(U3&&l.pr==2&&!P.dead){/* ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
     /* ?crowd=1: the target's plate steps aside when it would cover the hero's face or health bar */if(l.pr==2&&window.CROWD&&CROWD.on)m._lpx=CROWD.aside(m,P.dead?null:[PX-20,hT-1,PX+20,PY-heroHeadH()+17],[r[0],r[1]+dy,r[2],r[3]+dy],frameDt);
-    const nn=l.pr==2&&!P.dead&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
+    const nn=l.pr==2&&!P.dead&&!(window.CROWD&&CROWD.on)/* there the plate has stepped aside, and the name must not be missing */&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -16315,7 +16317,7 @@ function draw(){
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
   }if(window.LANES)LANES.push(list,visR(360,480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights,people:NET.list().map(r=>({x:r.dx,y:r.dy})).concat(P)});if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
-  if(target&&!target.duel/* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
+  if(target&&!target.duel&&!(window.CROWD&&CROWD.on)/* ?crowd=1, ?space=: the name alone tells who is chosen. */ /* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:d.x+d.y-.1,k:1,e:d});
   /* only monsters near the screen go into the draw list: the field holds thousands */
   {const[i0,i1,j0,j1]=visR(360,480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}

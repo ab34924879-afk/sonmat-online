@@ -8,7 +8,7 @@
    (4) 기다리기: 설 틈이 없으면 바깥에 서서 틈이 나기를 기다린다. 틈이 나면 가까운 몬스터가 걸어 들어온다.
    (5) 선택: 화면에 보이는 부분을 기준으로 누른 곳의 몬스터를 고른다. */
 (function(){'use strict';
-const C=window.CROWD={on:/[?&]crowd=1\b/.test(location.search),rimk:/[?&]rim=1\b/.test(location.search)?1:.85};
+const C=window.CROWD={on:/[?&]crowd=1\b/.test(location.search)};
 let G=null,now=0,TG0=null;const ALL=[];
 /* G: {P,target(),HW,HH,free,los,move,chase(m,dt,d) the old way of walking (finds the way round walls),stop(dx,dy) melee stopping distance,swing(m) the hero's reach,bodyR(m),height(m),iso,ZM(),speed(m)} */
 C.init=g=>{G=g};
@@ -114,14 +114,7 @@ const HV=[0,0,0,1,0],FEET=.42;
 function yield_(m,ux,uy,dt){const P=G.P,px=m.x-P.x,py=m.y-P.y,a=px*ux+py*uy,c=px*-uy+py*ux;if(a<-.2||a>1.1||Math.abs(c)>=FEET)return;const k=(c||m._cr-.5)>0?1:-1,s=Math.min(FEET-Math.abs(c),Math.max(3,G.speed(m)*1.5)*dt);
   m.ak=0;m._yu=now+K.yt;m._ht=now;G.move(m,-uy*k*s,ux*k*s,.3,true);m._hd=Math.atan2(ux*k,-uy*k);m._mvd=1}
 /* ---------- drawing ---------- */
-let RG=1;C.ring=on=>RG+=((on?.35:1)-RG)*.12;
 C.aside=(m,h,q,dt)=>{let w=0;if(h&&q[0]<h[2]&&q[2]>h[0]&&q[1]<h[3]&&q[3]>h[1]){const a=h[2]-q[0]+2,b=h[0]-q[2]-2;w=G.iso(m.x,m.y)[0]>=(h[0]+h[2])/2?a:b;if(Math.abs(w)>46)w=Math.sign(w)*46}const c=m._lpx||0,n=c+(w-c)*Math.min(1,dt*9);return Math.abs(n)<.05&&!w?0:n};
-C.gold=()=>C.rimk<1?'#dfb94f':'#ffd45e';
-/* the chosen monster: a thin solid gold line round its painted outline (no glow), so it is told apart inside a crowd. The picture itself is not changed */
-let RC=null,RK='';
-C.rim=function(ctx,A,dx,dy,dw,dh){if(!RC)RC=document.createElement('canvas');const T=ctx.getTransform(),z=dw/A.w,o=1.1*C.rimk*Math.min(3,window.devicePixelRatio||1)/(Math.hypot(T.a,T.b)||1)/z,p=Math.ceil(o)+1,w=A.w+p*2,h=A.h+p*2,k=A.im.src+A.sx+','+A.sy+','+o.toFixed(2)+C.rimk;
-  if(k!==RK){/* made once per picture frame, then drawn with a single call */RK=k;RC.width=w;RC.height=h;const g=RC.getContext('2d'),d=o*.7;for(const[x,y]of[[o,0],[-o,0],[0,o],[0,-o],[d,d],[-d,d],[d,-d],[-d,-d]])g.drawImage(A.im,A.sx,A.sy,A.w,A.h,p+x,p+y,A.w,A.h);g.globalCompositeOperation='source-in';g.fillStyle=C.gold();g.fillRect(0,0,w,h)}
-  ctx.drawImage(RC,0,0,w,h,dx-p*z,dy-p*z,w*z,h*z)};
 /* ---------- choosing by what is seen ---------- */
 /* a finger lands a few px off, and people aim at the part of a monster they can see, mostly at its middle. So each monster is asked:
    had it been the one aimed at, how likely is a finger exactly here? Its visible part (owned pixels, feet included) is what counts, never the hidden

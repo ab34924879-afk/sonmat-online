@@ -16,32 +16,32 @@ const v=(/[?&]relief=([a-z]*)/.exec(location.search)||[])[1]||'';if(!v)return;
 const R=window.RELIEF={};R.set=q=>{R.key=q;for(const c of'smnf')R[c]=q.includes(c)};R.set(v);/* set: switch while playing (the test page) */
 R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: the share left at the top; len: a little longer than the plain one */
   foot:{day:.8,night:.6,part:.12,dx:1.7,dy:1.5},/* the lowest part of the figure, moved this far to the lower right */
-  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,face:.12,fabric:.16,leather:.2,gold:.36,straw:.2,hat:.09,fur:.17,hide:.12,bone:.34,vine:.42,shell:.4,joint:.1,belly:.12,sting:.3,scale:.3,frill:.2,rust:.36,wrap:.24,dry:.2,glow:0,lim:24},
-  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,face:.4,fabric:.5,leather:.55,gold:1,straw:.5,hat:.7,fur:.4,hide:.5,bone:.7,vine:.75,shell:.95,joint:.3,belly:.35,sting:.7,scale:.8,frill:.45,rust:.8,wrap:.62,dry:.5,glow:0,lo:.68,hi:1.24},
+  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,face:.12,fabric:.16,leather:.2,gold:.36,straw:.2,hat:.09,fur:.17,hide:.12,bone:.34,vine:.42,shell:.4,joint:.1,belly:.12,sting:.3,scale:.3,frill:.2,rust:.36,wrap:.24,dry:.2,bow:.34,glow:0,lim:24},
+  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,face:.4,fabric:.5,leather:.55,gold:1,straw:.5,hat:.7,fur:.4,hide:.5,bone:.7,vine:.75,shell:.95,joint:.3,belly:.35,sting:.7,scale:.8,frill:.45,rust:.8,wrap:.62,dry:.5,bow:.7,glow:0,lo:.68,hi:1.24},
   stone:{rgb:'20,14,10',cast:.62,lie:[.72,.24],contact:.8},
   /* what f changes */
-  F:{cast:{day:.54,night:.26,head:.16,len:1},spot:[.5,.85],/* the round spot by day and by night */spots:{goblin:[.75,.62],boar:[.75,.62],scorp:[.95,.62],lizard:[.95,1],mummy:[.9,1]},/* small bodies: their own feet are only a few pixels, so more of the round contact shadow stays */foot:{day:.8,night:.8},stone:{cast:.54,lie:[.61,.2]},
+  F:{cast:{day:.54,night:.26,head:.16,len:1},spot:[.5,.85],/* the round spot by day and by night */spots:{goblin:[.75,.62],boar:[.75,.62],scorp:[.95,.62],lizard:[.95,1],mummy:[.9,1],bandit:[.95,1]},/* small bodies: their own feet are only a few pixels, so more of the round contact shadow stays */foot:{day:.8,night:.8},stone:{cast:.54,lie:[.61,.2]},
     armor:.08,/* the brightest metal between neck and waist, this much lower */skin:.975,skinHi:.72,leather:.6,/* the share of the added light kept on skin and leather */
     root:.16,/* how much darker the foot of a rock is */edge:1.5,metal:.75,muscle:.7,dim:.78,
-    face:[.95,1.04],/* a face keeps its painting: at most this much darker or lighter */gain:{kf:1.03,mage:1.032},even:{elf_m:1,elf_f:1,goblin:1,boar:1,scorp:1,lizard:1,mummy:1},/* gain: evens out the mean brightness of the whole figure. even: the same frame by frame, so every frame keeps the brightness it was drawn with and moving adds no flicker (faces and light sources are left alone) */
+    face:[.95,1.04],/* a face keeps its painting: at most this much darker or lighter */gain:{kf:1.03,mage:1.032},even:{elf_m:1,elf_f:1,goblin:1,boar:1,scorp:1,lizard:1,mummy:1,bandit:1},/* gain: evens out the mean brightness of the whole figure. even: the same frame by frame, so every frame keeps the brightness it was drawn with and moving adds no flicker (faces and light sources are left alone) */
     still:{orc:'die'},/* an approved figure whose light may only be steadied: in this motion every frame gets the brightness its first frame has against the drawing; the first frame and all other motions stay as approved */
-    low:{elf_m:.55,elf_f:.55,mage:.55,goblin:.7,boar:.75,scorp:.7,lizard:.5,mummy:.6},ndim:{elf_m:.95,elf_f:.95,mage:.92,goblin:.9,boar:.78,scorp:.8,lizard:.9,mummy:.84},/* figures in dark leather and robes: less darkening toward the feet, and more of the night lift kept, or their legs sink into dark ground */fabric:.75,
+    low:{elf_m:.55,elf_f:.55,mage:.55,goblin:.7,boar:.75,scorp:.7,lizard:.5,mummy:.6,bandit:.45},ndim:{elf_m:.95,elf_f:.95,mage:.92,goblin:.9,boar:.78,scorp:.8,lizard:.9,mummy:.84,bandit:.95},/* figures in dark leather and robes: less darkening toward the feet, and more of the night lift kept, or their legs sink into dark ground */fabric:.75,
     mat:{elf_m:{fabric:.34,leather:.28},elf_f:{fabric:.24,leather:.36},goblin:{straw:.46,metal:.8}},/* a kind's own strength where it differs from the shared one: the elf's cloak folds, the elf woman's leather edges,
       the goblin's deep-layered straw cape and its sickle (reviews 2026-12-23) */
     hat:{goblin:.24},/* a woven hat: the top of the figure, this share of its height, is smoother than the straw cape below */
-    blade:{goblin:.22,scorp:.34,lizard:.2},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
-    bladen:{goblin:1.6,scorp:.8,lizard:.7},/* the same at night, on the blade alone: only its lit edge, in the night layer */
-    tuck:{scorp:{rows:[1,2,3],fade:[[.5,.1],[.72,.45],[.86,.9]]},lizard:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},mummy:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]}},/* facing left the raised tail throws its thin shadow to the right, out of the round spot, where it reads as a loose loop: there the upper part of the thrown shadow fades out (place from the top to the feet, strength). The lizard's outstretched blade and the mummy's arms do the same when they strike to the right (flip) */
-    glint:{scorp:.6,lizard:.7,mummy:.6},/* night layer: less contrast on a hard shell or on scales, or their small highlights sparkle */
+    blade:{goblin:.22,scorp:.34,lizard:.2,bandit:.26},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
+    bladen:{goblin:1.6,scorp:.8,lizard:.7,bandit:1},/* the same at night, on the blade alone: only its lit edge, in the night layer */
+    tuck:{scorp:{rows:[1,2,3],fade:[[.5,.1],[.72,.45],[.86,.9]]},lizard:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},mummy:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},bandit:{flip:1,anim:'atk',rows:[2,3,4],plain:[0,1],fade:[[.45,.06],[.66,.3],[.84,.8]]}},/* facing left the raised tail throws its thin shadow to the right, out of the round spot, where it reads as a loose loop: there the upper part of the thrown shadow fades out (place from the top to the feet, strength). The lizard's outstretched blade and the mummy's arms do the same when they strike to the right (flip); so do the archer's bow and arrow, which the two front rows already draw to the right (plain: rows that are not turned) */
+    glint:{scorp:.6,lizard:.7,mummy:.6,bandit:.8},/* night layer: less contrast on a hard shell or on scales, or their small highlights sparkle */
     calm:{boar:.17},/* at night only (the night scene caps bright channels, so the drawn value has to drop more than what is seen: about 3 to 5 %): the brightest spots of the bare forehead and snout, this much lower; tusks, thorns and fur keep theirs */
     seam:{elf_f:.24},/* below the waist, where leather meets the green cloak: a thin darker line on the leather and a slight lift on the cloth, this strong */
-    castk:{goblin:[.62,.6],boar:[.7,.6],scorp:[.75,.6],lizard:[.9,.9],mummy:[.9,.9]},footk:{goblin:[1,.7],boar:[1,.7],scorp:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
+    castk:{goblin:[.62,.6],boar:[.7,.6],scorp:[.75,.6],lizard:[.9,.9],mummy:[.9,.9],bandit:[.9,.9]},footk:{goblin:[1,.7],boar:[1,.7],scorp:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
 const Fv=(k,q)=>R.f&&R.LOOK.F[k][q]!=null?R.LOOK.F[k][q]:R.LOOK[k][q];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* which subject a picture belongs to: 'hero' (the approved male knight), 'kf' female knight, 'elf', 'mage', 'orc' or ''. The approved ones keep their exact values;
    the others sort their pixels into the materials of the shared standard (docs/art/입체감-공통기준.md) with MAT */
 const KIND=new WeakMap(),GEO=new WeakMap();/* GEO: where the feet are and how tall the figure stands, as shares of the cell, so every motion of a figure is shaded alike */
-const MOBK={orc:'orc',goblin:'goblin',boar:'boar',scorp:'scorp',lizard:'lizard',mummy:'mummy'},CELLS=new WeakMap(),ANIM=new WeakMap();/* CELLS: how many frames a sheet row holds *//* monsters so far: sheet name, kind */
+const MOBK={orc:'orc',goblin:'goblin',boar:'boar',scorp:'scorp',lizard:'lizard',mummy:'mummy',bandit:'bandit'},CELLS=new WeakMap(),ANIM=new WeakMap();/* CELLS: how many frames a sheet row holds *//* monsters so far: sheet name, kind */
 R.kind=im=>{let k=KIND.get(im);if(k!==undefined)return k;k='';
   if(im.mob){if(MOBK[im.mob]&&im.geo){k=MOBK[im.mob];GEO.set(im,im.geo)}}/* motion packs (?mo=1) draw from a canvas that carries its own name and measures */
   else if(im.src){const m=/\/mobs\/(?:soft\/)?([a-z0-9]+)_([a-z]+)\./.exec(im.src),M=m&&MOBK[m[1]]&&window.MOBART_META&&MOBART_META[m[1]];if(M&&M[m[2]]){k=MOBK[m[1]];const c=M[m[2]];CELLS.set(im,c[0]);ANIM.set(im,m[2]);GEO.set(im,[c[4]/c[2],M.h/c[2]])}}
@@ -59,8 +59,10 @@ const MAT={kf:(a,b,c,s,L)=>skin(a,b,c,s,L)?'face':s<.24&&L>70?'metal':'cloth',
   /* the desert lizard warrior: yellow scales (softer than metal), the thin pale crest and the cream cloth, the blue apron, the grey shield and pauldrons, the reddish worn blade and straps, dark leather */
   lizard:(a,b,c,s,L)=>c>=a*.98?'fabric':s<.33&&L>58&&L<150&&c>b*.8?'metal':L>138&&c>b*.7?'frill':b>a*.77&&c<b*.74&&L>66?'scale':b<a*.76&&L>52&&s>.38?'rust':'leather',
   /* linen strips (matt, their edges and the gaps between them carry the depth), the gold collar, dried dark skin; the blue eyes are a light and stay as painted */
-  mummy:(a,b,c,s,L)=>c>a*1.04&&s>.16?'glow':s>.41&&b>a*.78&&L>72?'gold':L<78?'dry':'wrap'};
-const BM={scorp:'sting',lizard:'rust'};/* what the sharp edge is made of, where it is not metal */
+  mummy:(a,b,c,s,L)=>c>a*1.04&&s>.16?'glow':s>.41&&b>a*.78&&L>72?'gold':L<78?'dry':'wrap',
+  /* pale head cloth and sashes, the red shoulder cloth, the grey bow and quiver, dark leather */
+  bandit:(a,b,c,s,L)=>L>116&&s<.42?'wrap':a>b*1.3&&c>b*.88&&L>50?'fabric':s<.2&&L>26&&L<112?'bow':'leather'};
+const BM={scorp:'sting',lizard:'rust',bandit:'bow'};/* what the sharp edge is made of, where it is not metal */
 MAT.elf_m=MAT.elf_f=MAT.elf;
 const skin=(a,b,c,s,L)=>a>b&&b>c&&s>.14&&s<.5&&L>115&&a-b>=(b-c)*.8,brown=(a,b,c,s,L)=>a>b&&b>=c&&s>.18&&L<115;
 /* silhouettes, 72 px tall at most: upper half with the fade toward the head, lower half the feet only. F, oy: the whole cell's height and where a cut strip (im.box) starts in it, so the fade stays the same */
@@ -75,7 +77,7 @@ function sil(im,sx,sy,w,h,rgb,foot,tuck){let i=IDS.get(im);if(!i)IDS.set(im,i=++
       g.fillStyle=G;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}}
   return S}
 /* drawn instead of the plain cast: lx,ly the direction FIGS worked out (fires turn it), a: 0..1, z: the region's own strength */
-R.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,lx,ly,rgb,z)=>{const L=R.LOOK,tu=R.f&&L.F.tuck[KIND.get(im)],tk=tu&&!flip==!tu.flip&&(!tu.anim||ANIM.get(im)==tu.anim)&&tu,S=sil(im,sx,sy,w,h,rgb,-dy/dh,tk&&tk.rows.includes(Math.round(sy/h))?tk.fade:null),x0=S.i*S.W;ctx.save();ctx.imageSmoothingQuality='low';const pa=ctx.globalAlpha,kd=KIND.get(im),per=t=>{const q=R.f&&L.F[t][kd];return q?q[0]+(q[1]-q[0])*nk:1};
+R.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,lx,ly,rgb,z)=>{const L=R.LOOK,tu=R.f&&L.F.tuck[KIND.get(im)],tk=tu&&(!tu.anim||ANIM.get(im)==tu.anim)&&(!flip==!tu.flip?tu.rows:tu.plain),S=sil(im,sx,sy,w,h,rgb,-dy/dh,tk&&tk.includes(Math.round(sy/h))?tu.fade:null),x0=S.i*S.W;ctx.save();ctx.imageSmoothingQuality='low';const pa=ctx.globalAlpha,kd=KIND.get(im),per=t=>{const q=R.f&&L.F[t][kd];return q?q[0]+(q[1]-q[0])*nk:1};
   ctx.save();ctx.globalAlpha=pa*per('castk')*Math.min(1,a*z*(Fv('cast','day')+(Fv('cast','night')-Fv('cast','day'))*nk));ctx.transform(flip?-1:1,0,-lx*Fv('cast','len'),-ly*Fv('cast','len'),0,0);ctx.drawImage(S.c,x0,0,S.W,S.H,dx,dy,dw,dh);ctx.restore();
   ctx.globalAlpha=pa*per('footk')*a*(Fv('foot','day')+(Fv('foot','night')-Fv('foot','day'))*nk);ctx.translate(L.foot.dx,L.foot.dy);if(flip)ctx.scale(-1,1);if(tu)ctx.drawImage(S.c,x0,S.H+1,S.W,S.H-1,dx,dy+dh/S.H,dw,dh-dh/S.H);/* without the first line, which picks up a trace of the picture above it */else ctx.drawImage(S.c,x0,S.H,S.W,S.H,dx,dy,dw,dh);ctx.restore();R.fed=1;const sp=R.LOOK.F.spots[KIND.get(im)]||R.LOOK.F.spot;R.spot=sp[0]+(sp[1]-sp[0])*nk/* the round spot that follows leaves out its small core between the feet (softShadow): as many draws as before */};
 /* a rock's shadow, painted into the ground */

@@ -1103,7 +1103,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <div class="ov side" id="skOv" hidden><div class="pnl"><div class="ph"><h3>스킬</h3><button class="x" id="skX" aria-label="닫기">닫기</button></div><div id="skL"></div></div></div>
 <div class="ov" id="codeOv" hidden><div class="pnl"><div class="ph"><h3 id="codeT">저장 코드</h3><button class="x" id="codeX" aria-label="닫기">닫기</button></div><p class="say" id="codeSay"></p><textarea id="codeTx" spellcheck="false" autocomplete="off"></textarea><div class="codeRow"><button id="codeGo">불러오기</button></div></div></div>
 <div class="ov" id="clsOv" hidden><div class="pnl"><div class="ph"><h3>전직</h3><button class="x" id="clsX" aria-label="닫기">닫기</button></div><p class="say">레벨 10이 되었어요. 한 번 고르면 바꿀 수 없어요. 숲그림자와 별술사는 전용 무기를 받아요.</p>
-<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>여명기사</b><small>검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초), 일격필살. 레벨당 HP 9~15 · MP +1.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>숲그림자</b><small>사냥꾼 활 지급. 10레벨마다 AC -1. 사거리 4칸, 공격 0.96초, 치명타 20%, 연속 사격. 레벨당 HP 8~13 · MP +4.5.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>별술사</b><small>참나무 지팡이 지급. 10레벨마다 AC -1. 기본 공격은 지팡이 근접, 스킬은 화염구(MP 3 · 0.96초). 레벨당 HP 6~9 · MP +8.</small></button></div></div></div>
+<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>여명기사</b><small>검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초), 일격필살. 레벨당 HP 9~15 · MP +1.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>숲그림자</b><small>사냥꾼 활 지급. 10레벨마다 AC -1. 사거리 4칸, 공격 0.96초, 치명타 20%, 연속 사격. 레벨당 HP 8~13 · MP +4.5.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>별술사</b><small>참나무 지팡이 지급. 10레벨마다 AC -1. 기본 공격은 지팡이 근접, 스킬은 화염구(MP 3 · 0.96초). 레벨당 HP 6~9 · MP +8.</small></button></div></div></div>
 
 <div class="ov dk" id="login" hidden><canvas class="dkSky"></canvas><div class="dkArt t"><i></i></div><div class="dkArt g"><i></i></div><div class="dkScrim"></div><div class="dkFog"></div><div class="dkShade"></div><div class="dkEmb"></div><div class="dkIntro" aria-hidden="true"><p class="m1">자동 사냥도 없다.<br>강해지는 캐시템도 없다.</p><div class="rule"></div><p class="m2">오로지 내 손으로<br>강해지리라</p><p class="m3">어설픈 각오라면, 검을 들지 마라!</p><div class="skip">화면을 누르면 시작</div></div><form class="box" id="loginF" autocomplete="off">
     <div class="dkCrest" aria-hidden="true"><img src="portrait/bg/crest.webp?v=364" alt="" width="256" height="256" decoding="async"></div><h1 class="dkLogo">손맛 온라인</h1><div class="dkOrn dkMotto"><small>돈보다 노력, 자동보다 손맛</small><b>오로지 내 손으로 강해지리라</b><i></i></div><div class="dkPanel"><p class="sub" style="margin:0 0 6px">어서 오세요, 모험가님! 계정에 접속하세요</p>
@@ -8381,8 +8381,8 @@ const ITEMS={
   w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0,desc:'나무를 깎아 만든 연습용 기사검'},
   w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80,desc:'마을 대장간에서 벼린 튼튼한 강철 검'},
   w_knight:{slot:'w',hands:1,kind:'sword',name:'은빛 기사검',dmg:[1,10],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
-  w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[1,4],price:60,desc:'짧고 가벼운 단검 · 공격이 가장 빨라요 (0.84초)'},
-  w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'그림자 단검',dmg:[2,10],price:850,desc:'검게 벼린 날의 단검 · 공격이 가장 빨라요 (0.84초)'},
+  w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[1,4],price:60,desc:'짧고 가벼운 단검 · 공격이 가장 빨라요 (0.80초)'},
+  w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'그림자 단검',dmg:[2,10],price:850,desc:'검게 벼린 날의 단검 · 공격이 가장 빨라요 (0.80초)'},
   w_great:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'강철 대검',dmg:[1,17],price:160,desc:'두 손으로 휘두르는 묵직한 대검'},
   w_claymore:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'기사단 대검',dmg:[1,20],price:450,desc:'금빛 가드의 긴 양손 대검'},
   /* b369 여명기사·숲그림자 공용 한손검: an elf can close in with a blade and still raise a shield; knight-only blades stay stronger */
@@ -8828,8 +8828,9 @@ const aspdUp=e=>e>=9?e-7:0;
 /* BAL_RANGE (tiles): bow reach and spell reach, tuned so both reach well across the phone screen (about 3/4 of the way to its edge) */
 /* BAL_ASPD: seconds between plain attacks with no speed buff. Measured in the classic game: a one-hand sword under haste swings every
    about 0.71 s (14 blows in 10 s), so about 0.95 s unhasted; an unhasted bow fires 97 times a minute (about 0.62 s).
-   A staff blow is a mage's heavy, slow swing. */
-const BAL_ASPD={dagger:.9,one:.94,two:1.07,bow:.62,staff:1.2};
+   A staff blow is a mage's heavy, slow swing.
+   b606: the owner set the blades apart: dagger 0.80, one-hand 0.90, two-hand 1.05 (were 0.90, 0.94, 1.07). */
+const BAL_ASPD={dagger:.8,one:.9,two:1.05,bow:.62,staff:1.2};
 /* BAL_MPR: natural MP per tick by WIS, as in the classic game (WIS 14 or less 1, 15~16 2, 17~18 3, 19+ 4).
    Skills are the spice and plain attacks the meal: spend MP and it comes back slowly. */
 /* b372: a knight's low WIS would give +1 per tick from a mana potion; knights get +2 */
@@ -13327,7 +13328,7 @@ function setName(){$('pname').textContent=`${CL().t} ${P.nm||defName()}`;$('name
   renderTs()}
 $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});$('nameIn').addEventListener('compositionend',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 10 (CLS_LV): knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
-const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(한손검 0.88초 · 단검 0.84초 · 양손검 1초)과 일격필살. 전직 후 레벨당 HP 9~15 · MP +1.'},
+const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초)과 일격필살. 전직 후 레벨당 HP 9~15 · MP +1.'},
   elf:{w:'bw_hunt',txt:'숲의 궁수. 10레벨마다 AC -1. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP 8~13 · MP +4.5.'},
   mage:{w:'st_oak',txt:'마력의 학자. 10레벨마다 AC -1. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 화염구(MP 3 · 0.96초마다, 제자리·이동 중 시전). 전직 후 레벨당 HP 6~9 · MP +8.'}};
 function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}

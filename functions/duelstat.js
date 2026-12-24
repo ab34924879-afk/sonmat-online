@@ -139,7 +139,7 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',wDice=()=>wpn()?.dmg||[1,1];
 const atkBonus=()=>baseAtk()+enhK(INV.eq.w)+gearSum('atk')+(P.cls=='elf'&&P.buffs&&P.buffs.some(b=>b.kind=='edge'&&b.t>0)?5:0)+(P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0)?3:0)+(window.J2?J2.atk():0);
 const aspdUp=e=>e>=9?e-7:0;
-const BAL_ASPD={dagger:.9,one:.94,two:1.07,bow:.62,staff:1.2};
+const BAL_ASPD={dagger:.8,one:.9,two:1.05,bow:.62,staff:1.2};
 const BAL_RANGE={bow:6.4,spell:7.6,sight:1.2,melee:.78,meleeAny:1.35};const MELEE_FMAX=1.9;
 const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (melee depends on the screen direction); with no m the old all-round reach */const rangeP=m=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):m?BAL_RANGE.melee*1.9:BAL_RANGE.meleeAny},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
   atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w),A=BAL_ASPD;return(k=='bow'?A.bow:k=='staff'?A.staff:it&&it.dagger?A.dagger:it&&it.hands==2?A.two:A.one)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};

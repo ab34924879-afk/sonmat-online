@@ -50,13 +50,17 @@
     swing(m,th){sw={m,th,t:0}},
     /* the damage really landed (a miss leaves no burst): the look of the hit in fieldfx/hitfeel.js */
     land(m){if(sw&&sw.m===m)sw.hit=1;return'staff'},
-    draw(ctx,dt,P,iso,time){
-      if(sw){const w=sw;w.t+=dt;const s=M.tip(time),A=iso(P.x,P.y);if(s)w.a=[A[0]+s[0],A[1]+s[1]];
+    /* where the plain blow shows when the body stands behind the mage (fieldfx/hitfeel.js H.seen), so the hit look sits on the same spot */
+    seen(m,X,Y,A,t){const s=M.tip(t)||sw&&sw.s;return window.HITFEEL&&HITFEEL.seen&&s?HITFEEL.seen(m,X,Y,A,[A[0]+s[0],A[1]+s[1]]):null},
+    /* the light gathering on the staff is the mage's own and goes in front; the streak and the burst belong to the struck body and go through back() when it stands behind the mage */
+    draw(ctx,dt,P,iso,time,back){
+      if(sw){const w=sw;w.t+=dt;const s=M.tip(time),A=iso(P.x,P.y);if(s){w.s=s;w.a=[A[0]+s[0],A[1]+s[1]]}
         const left=w.th-w.t;if(!(P.swingT>0)&&left>0||left<-.09||P.dead)sw=null;
         else if(w.a){if(left>RUN){if(left<RUN+.16&&s)gather(ctx,w.a[0],w.a[1],1-(left-RUN)/.16,COL.hit,0)}
-          else if(w.m&&(!w.m.dead||left<=0)){if(!w.m.dead||!w.e)w.e=spot(w.m,iso,A,.25);const h=cl(0,1,1-left/RUN),b=cl(0,1,-left/.09),at=u=>[w.a[0]+(w.e[0]-w.a[0])*u,w.a[1]+(w.e[1]-w.a[1])*u];if(b<1)spark(ctx,at(b*.85),at(h),3.4*(1-b*.6),COL.hit,1-b*b);
-            if(w.hit&&!w.b){w.b=1;FX.push({x:w.e[0],y:w.e[1],an:Math.atan2(w.e[1]-w.a[1],w.e[0]-w.a[0]),t:0})}}}}
-      for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const u=f.t/.16;if(u>=1){FX.splice(i,1);continue}
-        /* the burst: seven short rays thrown open, longest straight on */
-        const e=1-(1-u)*(1-u);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.an);ctx.lineCap='round';for(let k=0;k<7;k++){const n=k*.8976,L=(k==0?10:k==1||k==6?8:6)*(1-u*.7),r=3+7*e;for(const[w,col,a]of[[3,DARK,.4],[1.7,COL.hit[0],1],[.8,COL.hit[1],1]]){ctx.globalAlpha=a*(1-u)*dim();ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(Math.cos(n)*r,Math.sin(n)*r);ctx.lineTo(Math.cos(n)*(r+L),Math.sin(n)*(r+L));ctx.stroke()}}ctx.restore()}}};
+          else if(w.m&&(!w.m.dead||left<=0)){if(!w.m.dead||!w.e){const q=iso(w.m.x,w.m.y),v=w.v=M.seen(w.m,q[0],q[1],A,time);w.e=v?[v.x,v.y]:spot(w.m,iso,A,.25)}const h=cl(0,1,1-left/RUN),b=cl(0,1,-left/.09),at=u=>[w.a[0]+(w.e[0]-w.a[0])*u,w.a[1]+(w.e[1]-w.a[1])*u],bk=!!w.v;
+            if(b<1){const f=g=>spark(g,at(b*.85),at(h),3.4*(1-b*.6),COL.hit,1-b*b);bk&&back?back(f):f(ctx)}
+            if(w.hit&&!w.b){w.b=1;FX.push({x:w.e[0],y:w.e[1],an:Math.atan2(w.e[1]-w.a[1],w.e[0]-w.a[0]),t:0,bk})}}}}
+      for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=.16)FX.splice(i,1);else if(f.bk&&back)back(g=>burst(g,f));else burst(ctx,f)}}};
+  /* the burst: seven short rays thrown open, longest straight on */
+  function burst(ctx,f){const u=f.t/.16,e=1-(1-u)*(1-u);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.an);ctx.lineCap='round';for(let k=0;k<7;k++){const n=k*.8976,L=(k==0?10:k==1||k==6?8:6)*(1-u*.7),r=3+7*e;for(const[w,col,a]of[[3,DARK,.4],[1.7,COL.hit[0],1],[.8,COL.hit[1],1]]){ctx.globalAlpha=a*(1-u)*dim();ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(Math.cos(n)*r,Math.sin(n)*r);ctx.lineTo(Math.cos(n)*(r+L),Math.sin(n)*(r+L));ctx.stroke()}}ctx.restore()}
   window.MAGEFX=M})();

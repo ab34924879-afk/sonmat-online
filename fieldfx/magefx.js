@@ -1,4 +1,4 @@
-/* B-124 법사 지팡이 (?magefx=1, off by default until the owner approves it). Pictures only: a spell's real path, speed, reach, hit time and damage stay
+/* B-128 법사 지팡이 (?magefx=1, off by default until the owner approves it). Pictures only: a spell's real path, speed, reach, hit time and damage stay
    the game's own (shoot / stepProj, farrow, doAttack in index.html), and nothing here uses the game's random numbers or goes over the network.
    1. Fireball, magic bolt and frost arrow gather at the staff's crystal while the staff is held out, leave from it and fly straight to the spot where the hit shows.
       They used to start at the waist, before the staff had moved.

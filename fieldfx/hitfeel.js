@@ -64,7 +64,7 @@ function pushSp(x,y,vx,vy,life,col,w,g){if(SP.length>=MAXSP)SP.shift();SP.push({
 /* ---------- api ---------- */
 const H={};
 H.vh=f=>{VH=f};
-/* where a blow shows on a body that stands behind the hero on screen (B-124, B-125): null when it does not. X,Y the body's feet, A the hero's feet, T the weapon's point, all in screen px.
+/* where a blow shows on a body that stands behind the hero on screen (B-128, B-125): null when it does not. X,Y the body's feet, A the hero's feet, T the weapon's point, all in screen px.
    The usual spot is kept while it can be seen; if the hero stands before it, the nearest part of the body on the weapon's side is taken instead */
 H.seen=(m,X,Y,A,T)=>{if(Y>A[1]-3)return null;const h=cl(16,120,VH(m));let x=X,y=Y-h*.5;if(Math.abs(x-A[0])<17&&y>A[1]-60){const g=T[0]<A[0]-3?-1:T[0]>A[0]+3?1:0;/* beside the hero, not on the weapon's own light */x=A[0]+(g||1)*17;y=cl(Y-h*.88,Y-h*.45,T[1])}return{x,y}};
 /* m: struck monster; o: {ax,ay attacker tile pos, kind, crit, boss, cs combo step, lq, iso} → returns screen shake to add (0 = none) */

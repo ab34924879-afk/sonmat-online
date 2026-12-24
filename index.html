@@ -8397,6 +8397,10 @@ NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.1,y:RFT1.y-1.4,tx:RFT1.tx,ty:RFT
   {kind:'talk',look:'fisher',x:IKV.x+2.2,y:IKV.y+1.6,name:'얼음낚시꾼 마루',title:'낚시꾼',say:['호수가 꽁꽁 얼어서 구멍 뚫고 낚시나 하려 했는데, 골렘이 자꾸 와서 말이죠.','비행선은 8분 20초마다 한 바퀴 돌아요. 표는 비행사 서윤한테 사요.','추우면 마을 화로 곁에 있어요. 마을 안에서는 체력이 빨리 차요.']});
 /* b368: armour AC trimmed to fit the slow base growth (1 per 10 levels); knight gear stays the sturdiest, then elf, then mage */
 const ITEMS={
+  /* 견습 시작 무기 3종. nb: 강화·창고 불가, 상점에서는 0 금화로 버리기만 된다. mpf .1 = 10초에 MP 1 */
+  b_sword:{slot:'w',hands:1,kind:'sword',nb:1,mpf:.1,name:'초보자 한손검',dmg:[2,4],price:0,desc:'견습에게 나눠 주는 가벼운 한손검 · 전용 스킬 일격필살 · 강화와 창고 보관 불가'},
+  b_bow:{slot:'w',hands:2,kind:'bow',cls2:['squire','elf'],nb:1,mpf:.1,name:'초보자 활',dmg:[1,1],price:0,desc:'견습에게 나눠 주는 물푸레나무 활 · 전용 스킬 질풍의 화살 · 강화와 창고 보관 불가'},
+  b_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],nb:1,mpf:.1,sp:0,name:'초보자 지팡이',dmg:[2,6],price:0,desc:'견습에게 나눠 주는 떡갈나무 지팡이 · 전용 스킬 에너지 볼트 · 강화와 창고 보관 불가'},
   w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0,desc:'나무를 깎아 만든 연습용 기사검'},
   w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80,desc:'마을 대장간에서 벼린 튼튼한 강철 검'},
   w_knight:{slot:'w',hands:1,kind:'sword',name:'은빛 기사검',dmg:[1,10],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
@@ -8520,7 +8524,8 @@ const SLOTS={w:'무기',sh:'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',
 const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mp:30,mpf:5}},guard:{name:'수호',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'용맹',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용린',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'질풍',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'월광',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'극광',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'성운',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'맥동',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'격노',2:{atk:2},3:{atk:5}},spring:{name:'샘물',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
 const BAG_MAX=30;
 /* new tiers reuse an existing model, recoloured: b = model key, t = [tint colour, strength, glow] */
-const HLOOK=window.HLOOK={a_valor:{b:'a_plate',t:[0x3a6ad8,.45,0]},h_valor:{b:'h_guard',t:[0x3a6ad8,.45,0]},g_valor:{b:'g_guard',t:[0x3a6ad8,.45,0]},b_valor:{b:'b_guard',t:[0x3a6ad8,.45,0]},
+const HLOOK=window.HLOOK={b_sword:{b:'w_practice',t:[0xd8e0e6,.3,0]},b_bow:{b:'bw_hunt',t:[0xc8a878,.2,0]},b_staff:{b:'st_oak',t:[0x9a6a40,.1,0]},
+  a_valor:{b:'a_plate',t:[0x3a6ad8,.45,0]},h_valor:{b:'h_guard',t:[0x3a6ad8,.45,0]},g_valor:{b:'g_guard',t:[0x3a6ad8,.45,0]},b_valor:{b:'b_guard',t:[0x3a6ad8,.45,0]},
   a_dragon:{b:'a_plate',t:[0xc0281e,.5,.1]},h_dragon:{b:'h_guard',t:[0xc0281e,.5,.1]},g_dragon:{b:'g_guard',t:[0xc0281e,.5,.1]},b_dragon:{b:'b_guard',t:[0xc0281e,.5,.1]},
   a_gale:{b:'a_sylph',t:[0x2a64c8,.74,0,0xd8a838]},h_gale:{b:'h_sylv',t:[0x2a64c8,.72,0,0xd8a838]},g_gale:{b:'g_sylv',t:[0x2a64c8,.72,0,0xd8a838]},b_gale:{b:'b_elf',t:[0x2a64c8,.72,0,0xd8a838]},
   a_moon:{b:'a_sylph',t:[0x163c96,.84,.1,0xf4c64c]},h_moon:{b:'h_sylv',t:[0x163c96,.82,.1,0xf4c64c]},g_moon:{b:'g_sylv',t:[0x163c96,.82,.08,0xf4c64c]},b_moon:{b:'b_elf',t:[0x163c96,.82,.08,0xf4c64c]},
@@ -9289,7 +9294,7 @@ function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.
 const GONE=['sk:mbolt'];
 try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=s.xp;P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.hpF=s.hpF>=1?s.hpF|0:s.lv;P.hpP=Array.isArray(s.hpP)?s.hpP.filter(L=>L>1&&L<=s.lv&&L%1==0):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store)){P.store=s.store.filter(x=>typeof x=='string'&&!isTok(x));P.bank=bankIn(s.store);P.sc=consIn(s.store)}if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'&&!GONE.includes(x)?x:null);if(Array.isArray(s.tsk))P.tsk=[0,1,2,3].map(i=>GONE.includes(s.tsk[i])?null:s.tsk[i]??null);if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string'&&!GONE.includes(k));
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
-  else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
+  else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else{P.gold=30;/* 새 캐릭터만: 초보자 무기 셋을 모두 받고 한손검을 들고 시작. 저장이 있는 캐릭터는 그대로 */INV.eq.w='b_sword';INV.bag=['b_bow','b_staff']}}catch(e){P.gold=30}
 try{const s=SLOT==null?null:readBox().slots[SLOT];P.lost=s&&Array.isArray(s.lost)?s.lost.slice(0,30):[]}catch(e){P.lost=[]}
 function lostAdd(k,why){if(!k)return;P.lost=P.lost||[];P.lost.unshift({k,why,t:Date.now()});P.lost.length=Math.min(P.lost.length,30)}
 P.hp=maxHp();P.mp=maxMp();
@@ -9432,9 +9437,29 @@ const EBMP=3,SPRG=BAL_RANGE.spell;
 /* b451: an attack order the player locked on (drag on the monster) survives the spell, so staff blows carry on between casts, as for the knight */
 const keepLock=m=>m&&mobHold===m&&m.lockT;
 function spellPick(){const m=pickSk(SPRG);if(m&&mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}return m}
+/* 견습의 무기별 스킬: 든 무기의 것 하나만 쓴다. 일격필살은 단검, 한손검, 양손검 모두. mp 소모, cd 재사용(초), m 무기 피해 배율, d 주문 피해.
+   무기를 바꿔도 재사용 시간은 이어진다. 전직한 캐릭터의 스킬은 아래 doSpin 그대로 */
+const SQSK={sword:{n:'일격필살',mp:3,cd:4,m:1.5},bow:{n:'질풍의 화살',mp:4,cd:5,m:2.5,draw:.24},staff:{n:'에너지 볼트',mp:3,cd:3,d:Object.assign([12,20],{hk:'star'})}};
+const sqSk=()=>{const w=wpn();return w?SQSK[w.kind]||null:null};
+function doSquire(free){const S=sqSk(),kind=wKind();
+  if(!S){float(P.x,P.y,'전용 스킬 없음','#ddd');return}
+  if(P.skCd>0||P.mp<S.mp)return;
+  if(window.DUEL&&DUEL.on&&kind!='sword'){toast('이 스킬은 아직 결투에서 쓸 수 없어요');return}
+  const m=kind=='sword'?pickT(rangeP()+.6,true):pickSk(kind=='bow'?rangeP():SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
+  P.mp-=S.mp;P.skCd=S.cd;faceTo(m);setTarget(m);const FX=window.SQUIREFX;
+  if(kind=='sword'){chopStart();SND.play('spin');
+    blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2;P.mix=0;if(!m.dead){faceTo(m);hit(m,S.m)}SND.play('boom');shake=Math.max(shake||0,.06);
+      skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4})});return}
+  P.lastAtk=time;P.atkCd=Math.max(P.atkCd,atkCdP());P.cv='';
+  if(kind=='bow'){/* 시위를 당기는 동안 바람이 모이고, 놓을 때 한 발만 나간다 */P.sqDraw=S.draw;if(FX)FX.gather(P,S.draw,'wind');
+    blowIn(S.draw,()=>{P.sqDraw=0;if(P.dead||m.dead)return;faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,S.m,{sk:1,...(FX?{fly:FX.arrow,boom:FX.gust}:{})})});return}
+  if(mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
+  P.shotT=.4;SND.play('spCharge');shoot('eb',m,1,{spd:S.d,life:2.2,...(FX?{fly:FX.bolt,boom:FX.pop}:{})});
+}
 function doSpin(free){
   if(!started||P.dead||P.voy)return;
   if(P.skCd>0&&!free)return;const cdS=P.skCd;
+  if(P.cls=='squire')return doSquire(free);
   const kind=wKind();
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
@@ -11066,7 +11091,7 @@ maxE=k=>{const t=enhType(k);return opChar()?(t=='w'?15:t=='j'?9:10):t=='j'?0:9},
 /* armour scrolls enhance armour, shirts (same rules as armour) and accessories (their own stats grow ~15% per level) */
 const isAccIt=it=>!!it&&['r','n','e'].includes(it.slot);
 const isArmorIt=it=>!!it&&!it.dmg&&(!!it.def||it.slot=='s'||isAccIt(it));
-const enhType=k=>{const it=IT(k);return !it?null:it.slot=='w'?'w':isAccIt(it)?'j':isArmorIt(it)?'a':null};
+const enhType=k=>{const it=IT(k);return !it||it.nb?null:it.slot=='w'?'w':isAccIt(it)?'j':isArmorIt(it)?'a':null};
 const SKN={w:'enh',a:'aenh',j:'jenh'},BSKN={w:'benh',a:'baenh',j:'bjenh'},SFN={w:'wsafe',a:'asafe',j:'jsafe'},TNM={w:'무기',a:'방어구',j:'장신구'},SLN={w:['w'],a:['a','sh','h','u','c','s','p','g','b'],j:['r1','r2','n','e']},CTY={enh:'w',benh:'w',aenh:'a',baenh:'a',jenh:'j',bjenh:'j'},SFT={wsafe:'w',asafe:'a',jsafe:'j'};
 let EN={ref:null,scroll:false,safe:false,want:'w',pick:null};
 /* scroll first, then the item: clicking an enhance scroll enters pick mode; the next weapon/armour clicked (bag or worn) is enhanced */
@@ -11180,10 +11205,10 @@ const buyRow=(ic,name,st,desc,price,id,tag)=>priceRow(ic,name,st,desc,price,id,{
 const shopGold=t=>{$('shopG').innerHTML=`<span class="mg">${COIN}${won(P.gold)}</span><span class="bg">${t}</span>`};
 /* selling: 40% of the shop price (5 gold for starter gear), plus 25 gold per enhancement step */
 let shopTab='buy',sellArm='';
-const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};
+const sellPrice=k=>{const it=IT(k);return it.nb?0:Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};
 function renderSell(){let h='<h4>가방의 장비 팔기</h4>';
   if(!INV.bag.length)h+='<p class="say">가방이 비어 있어요. 착용 중인 장비는 장비 창(C)에서 벗으면 여기서 팔 수 있어요.</p>';
-  for(const k of new Set(INV.bag)){const it=IT(k);if(!it)continue;const c=INV.bag.filter(x=>x==k).length;h+=priceRow(icon(k),nameK(k),stat(it,enhK(k)),it.desc+(c>1?` · ${c}개 있음`:''),sellPrice(k),'s:'+k,{at:`data-sell="${k}"`,c:sellArm==k?'arm':'sell',t:sellArm==k?'정말 팔기':'팔기'})}
+  for(const k of new Set(INV.bag)){const it=IT(k);if(!it)continue;const c=INV.bag.filter(x=>x==k).length;h+=priceRow(icon(k),nameK(k),stat(it,enhK(k)),it.desc+(c>1?` · ${c}개 있음`:''),sellPrice(k),'s:'+k,{at:`data-sell="${k}"`,c:sellArm==k?'arm':'sell',t:it.nb?sellArm==k?'정말 버리기':'버리기':sellArm==k?'정말 팔기':'팔기'})}
   h+='<p class="say">착용 중인 장비는 팔 수 없어요. 먼저 장비 창에서 벗어 주세요. 버튼을 한 번 더 눌러야 팔려요.</p>';return h}
 function renderShop(kind){
   if(kind=='airship'){const b=airNow(),ice=ISL[id(Math.floor(P.x),Math.floor(P.y))]==2;$('shopT').textContent='비행선 탑승권';shopGold(`탑승권 ${P.aticket}장`);$('shopW').textContent=ice?'"돌아가실 땐 이 승강장에서 타세요. 탑승권은 여기서도 팔아요."':'"서리 왕국은 하늘길로만 갈 수 있어요. 탑승권 한 장이면 한 번 건너가요."';$('tabBuy').parentNode.style.display='none';
@@ -11238,11 +11263,11 @@ function bankDraw(){const L=$('shopL'),y=L.scrollTop;renderShop('store');L.scrol
 function bankPick(){if(!bankM)return;const id=bankK?'c:'+bankK:'gold',n=bankN();closeBank();if(n>0)PK[id]=n;else delete PK[id];SND.play('click');bankDraw()}
 function pickRow(id){const out=shopTab=='sell';if(id=='gold'||id.startsWith('c:')){const k=id=='gold'?null:id.slice(2);
     bankM=out?'out':'in';bankK=k;const one=bankMax()==1;bankM=bankK=null;if(!one){openBank(out?'out':'in',k);return}if(PK[id])delete PK[id];else PK[id]=1}
-  else if(PK[id])delete PK[id];else{const k=(out?P.store:INV.bag)[+id.slice(2)];if(k)PK[id]=k}
+  else if(PK[id])delete PK[id];else{const k=(out?P.store:INV.bag)[+id.slice(2)];if(k&&!out&&IT(k).nb){toast('초보자 무기는 창고에 맡길 수 없어요');return}if(k)PK[id]=k}
   SND.play('click');bankDraw()}
 /* 고른 것을 한 번에 옮기고 한 번만 저장. 그 사이 줄어든 개수는 있는 만큼만, 자리가 모자라면 아무것도 옮기지 않는다 */
 function bankGo(){const out=shopTab=='sell',S=PK,from=out?P.store:INV.bag,to=out?INV.bag:P.store,got=[];
-  const gi=Object.keys(S).filter(q=>q.startsWith('g:')&&from[+q.slice(2)]===S[q]).map(q=>+q.slice(2)).sort((a,b)=>b-a);
+  const gi=Object.keys(S).filter(q=>q.startsWith('g:')&&from[+q.slice(2)]===S[q]&&(out||!IT(S[q]).nb)).map(q=>+q.slice(2)).sort((a,b)=>b-a);
   const free=(out?BAG_MAX:STORE_MAX)-to.length;if(gi.length>free){toast(`${out?'가방':'창고'}에 장비 칸이 ${Math.max(0,free)}칸 남았어요`);return}
   PK={};
   if(S.gold){const n=Math.min(S.gold,Math.max(0,Math.floor((out?P.bank:P.gold)||0)));if(n>0){P.bank+=out?-n:n;P.gold+=out?n:-n;got.push('금화 '+won(n))}}
@@ -11590,7 +11615,7 @@ function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||block
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
+  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='squire'?SKL['sk:main']().short:P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
   for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?pc4On()&&HOTPC[P.hot[k]]||h.name:'';b.classList.toggle('ln2',!!h&&!!h.gear&&h.name.length>5);skNL(b,P.hot[k],b.querySelector('.hl'));b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||(pc4On()&&SKL[P.hot[k]]?SKL[P.hot[k]]().name:h.name)):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
@@ -12131,7 +12156,8 @@ function doEdge(){if(elfBuff('sk:edge',25,'날 선 바람','#bfeaff','150,215,25
 function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<15){return}
   P.mp-=15;addBuff('gale',1.25,300);SND.play('spin',{air:1});void 0;for(let k=0;k<18;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/18*6.28)*2.2,vy:Math.sin(k/18*6.28)*2.2,z:6,vz:30,t:0,life:.5,col:k%2?'#bff5cf':'#7fe0b0'})}
 const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow','sk:heal','sk:heal2'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'지팡이 치기':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`지팡이로 근접 공격 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
-  'sk:main':()=>{const k=wKind();return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
+  'sk:main':()=>{const k=wKind();if(P.cls=='squire'){const S=sqSk();return !S?{ic:SKI.spin,name:'전용 스킬 없음',short:'스킬 없음',desc:'무기를 들면 그 무기의 스킬을 쓸 수 있어요. 검은 일격필살, 활은 질풍의 화살, 지팡이는 에너지 볼트예요.',cost:'',use:doSpin}
+      :{ic:k=='bow'?SKI.multi:k=='staff'?SKI.bolt||SKI.fire:SKI.spin,name:S.n,short:S.n.replace('의 ',' '),desc:(k=='bow'?`시위에 바람을 모아 강한 화살 한 발을 쏩니다. 활 피해의 ${S.m}배.`:k=='staff'?`지팡이 끝에서 푸른 마력을 쏩니다. 피해 ${S.d[0]}~${S.d[1]} + 주문력.`:`무기를 크게 내리쳐 하나에게 강한 피해를 줍니다. 무기 피해의 ${S.m}배.`)+(k=='sword'?' 단검, 한손검, 양손검으로 쓸 수 있어요.':' 이 무기를 들었을 때만 쓸 수 있어요.'),cost:`MP ${S.mp} · 재사용 ${S.cd}초`,use:doSpin}}return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
     :P.cls=='mage'?{ic:SKI.fire||SKI.bolt,name:'화염구',short:'화염구',desc:'선택한 몬스터에게 화염구를 날립니다. 서 있거나 걸으면서 쏘고, 다가가 붙지 않아요. 피해 9~18 + 주문력(레벨/4 · 지팡이 SP).',cost:'MP 3 · 0.96초마다',use:doSpin}
     :{ic:SKI.spin,name:'일격필살',short:'일격필살',desc:'선택한 몬스터 하나에게 강한 일격을 날립니다. 주변 몬스터는 건드리지 않아요.',cost:'MP 3 · 재사용 3초',use:doSpin}},
   'sk:rain':()=>({ic:SKI.rain,name:'화살비',short:'화살비',desc:'대상 주변 반경 2.3칸에 화살을 세 번 쏟아부어 범위 안 모든 적을 맞힙니다. 숲그림자 전용 · 활 필요.',cost:'MP 20 · 재사용 6초',use:doRain}),
@@ -12832,7 +12858,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.buyn){const q=b.dataset.buyn;buyN(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
   else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(sellArm!=k){sellArm=k;renderShop(kind);return}
-    const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
+    const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,IT(k).nb?'버림':'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) ${IT(k).nb?'버렸습니다.':`팔았습니다. (+${won(v)} 금화)`}`,'#f0c35a');save()}
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
@@ -13240,7 +13266,7 @@ function nearNPC(){if(P.voy)return null;let b=null,bd=2.2;for(const n of NPCS){i
    Everyone still starts as a squire: the emblems only preview. The stage loop only runs while this screen is open. ---------- */
 const CRT={hall:null,shots:{},bust:{},t0:performance.now(),raf:0,lastHero:0,view:'squire',scrollW:0,scrollH:0};
 const CR_NAMES={m:['리온','카엘','도윤','루벤','세린','하람','이안','라온','태오','에단','무진','시온'],f:['리아','세아','하린','엘라','유나','미르','소린','아린','나엘','루미','다온','이브']};
-const CR_GEAR={squire:{w:'w_practice',a:'a_practice'},knight:{w:'w_iron',a:'a_mail',sh:'sh_wood'},elf:{w:'bw_hunt',a:'a_leather'},mage:{w:'st_oak',a:'a_robe'}};
+const CR_GEAR={squire:{w:'b_sword',a:'a_practice'},knight:{w:'w_iron',a:'a_mail',sh:'sh_wood'},elf:{w:'bw_hunt',a:'a_leather'},mage:{w:'st_oak',a:'a_robe'}};
 const CR_STAT=[['힘',{squire:3,knight:5,elf:3,mage:1}],['민첩',{squire:3,knight:2,elf:5,mage:2}],['체력',{squire:3,knight:5,elf:3,mage:2}],['지혜',{squire:2,knight:2,elf:3,mage:5}],['마력',{squire:2,knight:1,elf:3,mage:5}],['손맛',{squire:5,knight:5,elf:5,mage:5}]];
 const CR_TXT={
   squire:['견습 모험가','모든 모험가의 첫걸음',`<p>솔빛 마을의 문을 처음 두드리는 모험가는 누구나 <b>견습 모험가</b>로 시작합니다. 손에 쥔 것은 수련용 검 한 자루와 낡은 누비 갑옷뿐입니다.</p><p>이 땅에는 대신 싸워 주는 자동 사냥이 없고, 돈으로 살 수 있는 힘도 없습니다. 직접 휘두른 한 번 한 번이 쌓여 강해질 뿐입니다.</p><p>레벨 10이 되면 <b>여명기사</b>, <b>숲그림자</b>, <b>별술사</b> 가운데 하나의 길을 고르게 됩니다.</p><p class="crNote">처음에는 누구나 견습 모험가로 시작해요.</p>`],
@@ -16796,7 +16822,7 @@ let bTgtE=null;function hud(){if(time-hudT>.5||hudT>time){hudT=time;layoutHUD();
   setT('gold','금화 '+P.gold);renderHot();skPaint();
   if(document.body.classList.contains('dock')){setT('dkNm',$('pname').textContent);setT('dkLv','Lv '+P.lv);setT('dkXp',P.lv>=MAXLV?'MAX':(P.xp/xpNext()*100).toFixed(4)+'%');$('dkXpb').style.width=$('xpb').style.width;$('dkHp').style.width=$('hpb').style.width;$('dkMp').style.width=$('mpb').style.width;if(window.uiHQ)uiHQ(P.hp/mh,P.mp/mp);if(window.UI3){$('dkHpt').classList.toggle('lg',mh>999);$('dkMpt').classList.toggle('lg',mp>999)}setT('dkHpt','HP '+Math.ceil(P.hp)+' / '+mh);setT('dkMpt','MP '+Math.floor(P.mp)+' / '+mp);setT('dkCls',CL().t);setT('dkAtk',atkTxt());setT('dkDef',acTxt(defP()));setT('dkGold',fmtN(P.gold));setT('dkWh',wName(wsk))}
   {const h=P.buffs.map(b=>{const t=Math.ceil(b.t);if(b.kind=='gale'||b.kind=='sight'||b.kind=='edge'||b.kind=='dawn'||b.kind=='star')return `<div title="${{gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',dawn:'여명의 가호',star:'별빛 각성'}[b.kind]}">${SKI[b.kind]}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='mana')return `<div title="마나 회복 증가"><svg viewBox="0 0 32 32"><path d="M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z" fill="#1c2640"/><path d="M9.5 18a6.5 6.5 0 0 0 13 0z" fill="#4a86e8"/><path d="M16 12v10M12.5 17.5L16 21l3.5-3.5" stroke="#d8ecff" stroke-width="1.6" fill="none" transform="rotate(180 16 17)"/><rect x="12" y="3" width="8" height="3" rx="1" fill="#c9a227"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;if(b.kind=='curse')return `<div title="저주: 이동 느려짐"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2a1a40" stroke="#9a7ae0" stroke-width="1.5"/><path d="M16 7l2.5 6.5L25 16l-6.5 2.5L16 25l-2.5-6.5L7 16l6.5-2.5z" fill="none" stroke="#d4c0ff" stroke-width="1.4"/><circle cx="16" cy="16" r="2.4" fill="#b89cff"/></svg>${t}</div>`;if(b.kind=='boost')return `<div title="투지">${cicon('boost')}${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`;return `<div title="속도 향상"><svg viewBox="0 0 32 32"><path d=\"M13 4h6v6l5 6a8 8 0 1 1-16 0l5-6z\" fill=\"#23362a\"/><path d=\"M9.5 18a6.5 6.5 0 0 0 13 0z\" fill=\"#4cd07a\"/><path d=\"M17 13l-4 7h3l-1 6 5-8h-3l1-5z\" fill=\"#fff6b0\" stroke=\"#1e140c\" stroke-width=\".6\"/><rect x=\"12\" y=\"3\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#c9a227\"/></svg>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>`}).join('');if($('buffs').dataset.h!=h){$('buffs').dataset.h=h;$('buffs').innerHTML=h}}
-  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}if(!SKST)$('spinCd').style.height=(P.skCd/3*100)+'%';
+  {const w=IT(INV.eq.w),a=IT(INV.eq.a),wn=w?nameK(INV.eq.w):'맨손',an=a?a.name:'갑옷 없음',ws=atkTxt();if($('eqWn').textContent!=wn)$('eqWn').textContent=wn;if($('eqWs').textContent!=ws)$('eqWs').textContent=ws;if($('eqAn').textContent!=an){$('eqAn').textContent=an;$('eqAs').textContent=a?'AC -'+a.def:''}}if(!SKST)$('spinCd').style.height=Math.min(100,P.skCd/(P.cls=='squire'?(sqSk()||{cd:3}).cd:3)*100)+'%';
   const t=null;if(!$('tgt').hidden)$('tgt').hidden=true; // target panel removed: name, level and HP already show above the monster
   if(t){$('tgn').textContent=t.t.name;$('tgl').textContent='Lv '+t.t.lv;$('tgb').style.width=(t.hp/t.t.hp*100)+'%'}
 }

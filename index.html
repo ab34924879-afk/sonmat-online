@@ -834,7 +834,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 }
 }
 </style>
-<script src="shop/inworld.js?v=507"></script>
+<script src="shop/inworld.js?v=599"></script>
 <style id="crtCss">
 /* ---------- character creation v2: parchment scroll, spotlit hero, gold class emblems, temperament pips (our own design) ---------- */
 #start.crt{z-index:7;align-items:stretch;justify-content:center}
@@ -10323,8 +10323,8 @@ cv.addEventListener('mousedown',e=>{if(e.button!==2||!started||P.dead)return;rcN
 cv.addEventListener('contextmenu',e=>{if(e.pointerType!='touch')e.preventDefault()});
 cv.addEventListener('pointerdown',e=>{
   if(!started||P.dead||e.button>0)return;
-  const npc=npcAt(e.offsetX,e.offsetY);
-  if(npc){mobHold=null;P.pend=null;if(npc.inside&&window.SHOPW&&npc.inside.F){openShop(npc);return}if(npcNear(npc))openShop(npc);else{const dr=npc.inside?bldDoor(npc.inside):null;P.mv=dr?{x:dr.x+dr.ox*.6,y:dr.y+dr.oy*.6}:{x:npc.x,y:npc.y};P.talk=npc}return}
+  const tch=e.pointerType!='mouse',npc=npcAt(e.offsetX,e.offsetY,tch)||shopDoorAt(e.offsetX,e.offsetY,tch);
+  if(npc){mobHold=null;P.pend=null;if(npc.inside&&window.SHOPW&&npc.inside.F){if(SHOPW.isIn(npc.inside))openShop(npc);else SHOPW.enter(npc.inside);return}if(npcNear(npc))openShop(npc);else{const dr=npc.inside?bldDoor(npc.inside):null;P.mv=dr?{x:dr.x+dr.ox*.6,y:dr.y+dr.oy*.6}:{x:npc.x,y:npc.y};P.talk=npc}return}
   P.talk=null;
   const m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);
   if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
@@ -10361,7 +10361,7 @@ function curSet(k){if(cv._ck===k)return;cv._ck=k;for(const c of CURK)cv.classLis
 function curMob(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
 function dropAt(sx,sy){sx/=ZM;sy/=ZM;const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(Math.hypot(sx-X,sy-(Y-4))<18)return d}return null}
 function curUpd(){const q=curM;if(!q||!started||document.body.classList.contains('touch')){curSet(null);return}
-  if(npcAt(q.x,q.y)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
+  if(npcAt(q.x,q.y)||shopDoorAt(q.x,q.y)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
   if(dropAt(q.x,q.y)){curSet('itm');return}curSet(NET.at(q.x,q.y)?'hov':null)}
 cv.addEventListener('pointermove',e=>{if(groundHold)holdPos={x:e.offsetX,y:e.offsetY};if(e.pointerType=='mouse'){hover=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);curM={x:e.offsetX,y:e.offsetY,mod:e.ctrlKey||e.shiftKey};curUpd()}else{curM=null;curSet(null)}});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curSet(null)}});
@@ -13125,11 +13125,27 @@ if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:(
   routes:()=>MAP2.rt||(MAP2.rt={ship1:shipRoute(SHIPA,SHIPB).pts.map(p=>[p.x,p.y]),ship2:FROUTE.pts,air:AROUTE.pts,s1:[RFT1.x,RFT1.y],s2:[FNP.x+4,FNP.y],s3:[SHIPB.x,SHIPB.y],a:[AP.x,AP.y]}),
   /* 던전: 지금 층의 바닥 칸과 계단 자리만 빌려줌 (읽기만) */
   dng:()=>{const l=layOf(P);return{l,T,N,cave:CAVE,M:LAYS[l].M,f:l==1?dunR:l==2?towF:l==3?sdnR:fcvR,ports:DPORT.filter(p=>p.fl==l).map(p=>[p.x,p.y,p.lay?p.nm.replace(/^.*?(\d층).*$/,'$1'):'지상'])}}});
-function npcAt(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=28;for(const n of NPCS){if(npcOff(n))continue;const[X,Y]=iso(n.x,n.y);let d=Math.hypot(sx-X,sy-(Y-24));if(n.kind=='hunt'&&d>14&&HUNTBOARD.hit(n,sx,sy))d=14;
-  /* a shop keeper inside a house: the door, the sign above it and the 'tap to enter' text all count, with a generous touch area */
-  if(n.inside&&window.SHOPW&&SHOPW.hits&&SHOPW.hits(n.inside,sx,sy))d=Math.min(d,6);
-  if(n.inside){const dr=bldDoor(n.inside),[DX,DY]=iso(dr.x,dr.y);d=Math.min(d,Math.hypot(sx-DX,sy-(DY-22))*.6,Math.abs(sx-X)<70&&sy>Y-110&&sy<Y-40?8:99)}
-  if(d<bd){bd=d;b=n}}return b}
+/* b599: a village person answers only to a press on the drawn figure itself, not on the ground, the house or the room around it.
+   npcFig(n,x,y,r): is there a painted pixel of the figure within r of this point (screen coords without zoom, like iso()).
+   A mouse gets 2 px of slack, a finger 12 (hardly any below the feet, where the floor is). */
+const NPCMASK=new Map();
+function npcMask(A){let m=NPCMASK.get(A);if(m)return m;const w=A.c.width,h=A.c.height,c=document.createElement('canvas');c.width=w;c.height=h;/* read a copy, so the canvas the game draws from stays on the GPU */
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(A.c,0,0);const d=g.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+3]>60?1:0;m={w,h,a};NPCMASK.set(A,m);return m}
+function npcFig(n,sx,sy,r){const[X,Y]=iso(n.x,n.y),dx=sx-X,dy=sy-Y;if(dy>Math.min(r,3)||Math.abs(dx)>60||dy<-100)return false;
+  const A=window.NPCART&&NPCART.get(n.name);if(!A)return Math.abs(dx)<=11+r&&dy>=-46-r;/* figures without a painted picture: the body's box */
+  const m=npcMask(A),k=m.w/A.w,x=((n.fr?-dx:dx)+A.fx)*k,y=(dy+A.fy)*k,R=r*k;
+  for(let j=Math.max(0,Math.ceil(y-R));j<=Math.min(m.h-1,y+R);j++)for(let i=Math.max(0,Math.ceil(x-R));i<=Math.min(m.w-1,x+R);i++)if(m.a[j*m.w+i]&&(i-x)**2+(j-y)**2<=R*R)return true;
+  return false}
+function npcAt(sx,sy,touch){sx/=ZM;sy/=ZM;const r=(touch?12:2)/ZM;let b=null,bd=1e9;for(const n of NPCS){if(npcOff(n))continue;
+  if(n.kind=='hunt'){if(!HUNTBOARD.hit(n,sx,sy))continue}
+  else if(n.inside){/* a shop keeper is seen only while the shop is opened up, and only above the counter */
+    if(!n.inside.F||!window.SHOPW||!SHOPW.seen(n.inside,sx,sy)||!npcFig(n,sx,sy,r))continue}
+  else if(!npcFig(n,sx,sy,r))continue;
+  const[X,Y]=iso(n.x,n.y),d=Math.hypot(sx-X,sy-(Y-24));if(d<bd){bd=d;b=n}}return b}
+/* the door of a closed shop: pressing it only walks in (no trade window) */
+function shopDoorAt(sx,sy,touch){sx/=ZM;sy/=ZM;const r=(touch?8:0)/ZM;for(const n of NPCS)if(n.inside&&!npcOff(n)){const bd=n.inside;
+  if(bd.F&&window.SHOPW){if(SHOPW.doorHit(bd,sx,sy,r))return n}
+  else{const d=bldDoor(bd),[X,Y]=iso(d.x,d.y);if(Math.abs(sx-X)<14+r&&sy<Y+r&&sy>Y-44-r)return n}}return null}
 const npcNear=n=>!P.voy&&dist(P,n)<(n.inside?2.5:1.8);
 function nearNPC(){if(P.voy)return null;let b=null,bd=2.2;for(const n of NPCS){if(npcOff(n))continue;const d=dist(P,n);if(d<bd){bd=d;b=n}}return b}
 /* character select on the start screen */

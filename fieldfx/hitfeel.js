@@ -64,11 +64,11 @@ H.vh=f=>{VH=f};
 H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[X,Y]=iso(m.x,m.y),[AX,AY]=iso(o.ax,o.ay);let dx=X-AX,dy=Y-AY,dl=Math.hypot(dx,dy);if(dl<1){dx=m.face<0?-1:1;dy=0;dl=1}dx/=dl;dy/=dl;
   const L=o.mv&&o.mv.thrust?LOOK.thrust:LOOK[o.wp]||LOOK[o.kind]||LOOK.slash,h=cl(16,120,VH(m)),boss=!!o.boss,lq=o.lq|0,sc=(boss?1.3:1)*(o.crit?1.25:1)*cl(.75,1.25,h/54);
   /* the struck face: a little in from the body's edge toward the attacker, about mid-height */
-  const r=cl(6,30,h*.3);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
+  const r=cl(6,30,h*.3)*(o.thin?.6:1);let cx=X-dx*r,cy=Y-h*.5-dy*r*.45;
   /* B-113: a drawn blow lands where its blade is: the point of the drawn blade (its outer 18 px) nearest to the middle of the body */
   if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
-  if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
+  if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,thin:!!o.thin,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
   const four=FOUR&&o.mv&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
     /* which way each cut runs: the diagonal falls from the raised side in across the blade, the level one goes the way its blade does */
     F.sg=four.id==0?(v.bx<0?1:-1):v.x!=null&&Math.abs(v.x)>.15?Math.sign(v.x):v.bx<0?-1:1;
@@ -174,7 +174,7 @@ H.draw=function(ctx,dt,lq){clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.s
     /* a staff blow: a short shock ring on the struck side */
     /* b460 (검수): about 25% smaller, 20% thinner and 18% dimmer, so the mage's arm and the struck body read through it */if(L.ring){const R=(7.5+19.5*(1-(1-u)*(1-u)))*s;ctx.globalAlpha=.66*a;ctx.strokeStyle=`rgb(${L.core})`;ctx.lineWidth=(2.4*a+.6)*.8;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.62,Math.atan2(f.dy,f.dx),0,6.283);ctx.stroke()}
     /* arrows and the fire arrow: a short streak through the body along the shot */
-    if(L.line){/* the fire arrow's streak runs on through the body and out of the far side, so the direction reads at once */const fa=L===LOOK.flame,Ls=(fa?Math.max(46,f.h*.9):22)*s,hd=Math.min(1,f.t/(fa?.06:.05)),x0=f.x-f.dx*Ls*(fa?.25:.5),y0=f.y-f.dy*Ls*(fa?.25:.5);for(const[w,col,al]of[[6*s,L.glow,.45],[2*s,L.core,1]]){ctx.globalAlpha=al*a;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+f.dx*Ls*hd,y0+f.dy*Ls*hd);ctx.stroke()}}
+    if(L.line){/* the fire arrow's streak runs on through the body and out of the far side, so the direction reads at once */const fa=L===LOOK.flame,/* B-113: a plain bow shot leaves the drawn arrow in the body (fieldfx/bowfx.js), so its streak is half as thick */lw=f.thin?.5:1,Ls=(fa?Math.max(46,f.h*.9):f.thin?18:22)*s,hd=Math.min(1,f.t/(fa?.06:.05)),x0=f.x-f.dx*Ls*(fa?.25:.5),y0=f.y-f.dy*Ls*(fa?.25:.5);for(const[w,col,al]of[[6*s*lw,L.glow,.45],[2*s*lw,L.core,1]]){ctx.globalAlpha=al*a;ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+f.dx*Ls*hd,y0+f.dy*Ls*hd);ctx.stroke()}}
     if(L.stab){const Ls=13*s*(f.boss?1.2:1),hd=Math.min(1,f.t/.035),tl=Math.max(0,(f.t-.05)/.09);if(tl<1){const x1=f.x+f.dx*4*s,y1=f.y+f.dy*4*s,q0=Math.max(0,tl),at=q=>[x1-f.dx*Ls*(1-q),y1-f.dy*Ls*(1-q)],[ax,ay]=at(q0),[bx,by]=at(Math.max(q0,hd));
       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.5*(1-tl);ctx.strokeStyle='rgb(24,16,10)';ctx.lineWidth=2.8*s;ctx.beginPath();ctx.moveTo(ax+.6,ay+.8);ctx.lineTo(bx+.6,by+.8);ctx.stroke();ctx.globalCompositeOperation='lighter';
       for(const[w,col,al]of[[3.4*s,L.glow,.35],[1.4*s,L.core,.95]]){ctx.globalAlpha=al*(1-tl);ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke()}}}

@@ -16,34 +16,34 @@ const v=(/[?&]relief=([a-z]*)/.exec(location.search)||[])[1]||'';if(!v)return;
 const R=window.RELIEF={};R.set=q=>{R.key=q;for(const c of'smnf')R[c]=q.includes(c)};R.set(v);/* set: switch while playing (the test page) */
 R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: the share left at the top; len: a little longer than the plain one */
   foot:{day:.8,night:.6,part:.12,dx:1.7,dy:1.5},/* the lowest part of the figure, moved this far to the lower right */
-  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,face:.12,fabric:.16,leather:.2,gold:.36,straw:.2,hat:.09,fur:.17,hide:.12,bone:.34,vine:.42,shell:.4,joint:.1,belly:.12,sting:.3,scale:.3,frill:.2,rust:.36,wrap:.24,dry:.2,bow:.34,glow:0,lim:24},
-  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,face:.4,fabric:.5,leather:.55,gold:1,straw:.5,hat:.7,fur:.4,hide:.5,bone:.7,vine:.75,shell:.95,joint:.3,belly:.35,sting:.7,scale:.8,frill:.45,rust:.8,wrap:.62,dry:.5,bow:.7,glow:0,lo:.68,hi:1.24},
+  shade:{top:.07,low:.17,side:.1,metal:.5,skin:.32,cloth:.26,stone:.4,face:.12,fabric:.16,leather:.2,gold:.36,straw:.2,hat:.09,fur:.17,hide:.12,bone:.34,vine:.42,shell:.4,joint:.1,belly:.12,sting:.3,scale:.3,frill:.2,rust:.36,wrap:.24,dry:.2,bow:.34,plate:.36,glow:0,lim:24},
+  normal:{round:3,fold:3.4,mixFold:1.2,metal:1.2,skin:1,cloth:.8,stone:1.1,face:.4,fabric:.5,leather:.55,gold:1,straw:.5,hat:.7,fur:.4,hide:.5,bone:.7,vine:.75,shell:.95,joint:.3,belly:.35,sting:.7,scale:.8,frill:.45,rust:.8,wrap:.62,dry:.5,bow:.7,plate:.75,glow:0,lo:.68,hi:1.24},
   stone:{rgb:'20,14,10',cast:.62,lie:[.72,.24],contact:.8},
   /* what f changes */
-  F:{cast:{day:.54,night:.26,head:.16,len:1},spot:[.5,.85],/* the round spot by day and by night */spots:{goblin:[.75,.62],boar:[.75,.62],scorp:[.95,.62],lizard:[.95,1],mummy:[.9,1],bandit:[.95,1]},/* small bodies: their own feet are only a few pixels, so more of the round contact shadow stays */foot:{day:.8,night:.8},stone:{cast:.54,lie:[.61,.2]},
+  F:{cast:{day:.54,night:.26,head:.16,len:1},spot:[.5,.85],/* the round spot by day and by night */spots:{goblin:[.75,.62],boar:[.75,.62],scorp:[.95,.62],lizard:[.95,1],mummy:[.9,1],bandit:[.95,1],sworm:[.9,.9]},/* small bodies: their own feet are only a few pixels, so more of the round contact shadow stays */foot:{day:.8,night:.8},stone:{cast:.54,lie:[.61,.2]},
     armor:.08,/* the brightest metal between neck and waist, this much lower */skin:.975,skinHi:.72,leather:.6,/* the share of the added light kept on skin and leather */
     root:.16,/* how much darker the foot of a rock is */edge:1.5,metal:.75,muscle:.7,dim:.78,
-    face:[.95,1.04],/* a face keeps its painting: at most this much darker or lighter */gain:{kf:1.03,mage:1.032},even:{elf_m:1,elf_f:1,goblin:1,boar:1,scorp:1,lizard:1,mummy:1,bandit:1},/* gain: evens out the mean brightness of the whole figure. even: the same frame by frame, so every frame keeps the brightness it was drawn with and moving adds no flicker (faces and light sources are left alone) */
+    face:[.95,1.04],/* a face keeps its painting: at most this much darker or lighter */gain:{kf:1.03,mage:1.032},even:{elf_m:1,elf_f:1,goblin:1,boar:1,scorp:1,lizard:1,mummy:1,bandit:1,sworm:1},/* gain: evens out the mean brightness of the whole figure. even: the same frame by frame, so every frame keeps the brightness it was drawn with and moving adds no flicker (faces and light sources are left alone) */
     still:{orc:'die'},/* an approved figure whose light may only be steadied: in this motion every frame gets the brightness its first frame has against the drawing; the first frame and all other motions stay as approved */
-    low:{elf_m:.55,elf_f:.55,mage:.55,goblin:.7,boar:.75,scorp:.7,lizard:.5,mummy:.6,bandit:.45},ndim:{elf_m:.95,elf_f:.95,mage:.92,goblin:.9,boar:.78,scorp:.8,lizard:.9,mummy:.84,bandit:.95},/* figures in dark leather and robes: less darkening toward the feet, and more of the night lift kept, or their legs sink into dark ground */fabric:.75,
+    low:{elf_m:.55,elf_f:.55,mage:.55,goblin:.7,boar:.75,scorp:.7,lizard:.5,mummy:.6,bandit:.45,sworm:.5},ndim:{elf_m:.95,elf_f:.95,mage:.92,goblin:.9,boar:.78,scorp:.8,lizard:.9,mummy:.84,bandit:.95,sworm:.92},/* figures in dark leather and robes: less darkening toward the feet, and more of the night lift kept, or their legs sink into dark ground */fabric:.75,
     mat:{elf_m:{fabric:.34,leather:.28},elf_f:{fabric:.24,leather:.36},goblin:{straw:.46,metal:.8}},/* a kind's own strength where it differs from the shared one: the elf's cloak folds, the elf woman's leather edges,
       the goblin's deep-layered straw cape and its sickle (reviews 2026-12-23) */
     hat:{goblin:.24},/* a woven hat: the top of the figure, this share of its height, is smoother than the straw cape below */
     blade:{goblin:.22,scorp:.34,lizard:.2,bandit:.26},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
     bladen:{goblin:1.6,scorp:.8,lizard:.7,bandit:1.6},/* the same at night, on the blade alone: only its lit edge, in the night layer */
     tuck:{scorp:{rows:[1,2,3],fade:[[.5,.1],[.72,.45],[.86,.9]]},lizard:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},mummy:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},bandit:{flip:1,anim:'atk',rows:[2,3,4],plain:[0,1],fade:[[.45,.06],[.66,.3],[.84,.8]]}},/* facing left the raised tail throws its thin shadow to the right, out of the round spot, where it reads as a loose loop: there the upper part of the thrown shadow fades out (place from the top to the feet, strength). The lizard's outstretched blade and the mummy's arms do the same when they strike to the right (flip); so do the archer's bow and arrow, which the two front rows already draw to the right (plain: rows that are not turned) */
-    glint:{scorp:.6,lizard:.7,mummy:.6,bandit:.8},/* night layer: less contrast on a hard shell or on scales, or their small highlights sparkle */
+    glint:{scorp:.6,lizard:.7,mummy:.6,bandit:.8,sworm:.7},/* night layer: less contrast on a hard shell or on scales, or their small highlights sparkle */
     calm:{boar:.17},/* at night only (the night scene caps bright channels, so the drawn value has to drop more than what is seen: about 3 to 5 %): the brightest spots of the bare forehead and snout, this much lower; tusks, thorns and fur keep theirs */
     soft:{mummy:.11},/* at night only: the bandages of the head (HEAD), this much lower where they lie in one bright piece. It goes by the brightness around each pixel, so the strips and the gaps between them keep their contrast; the body, the gold, the eyes and the day stay as they are */
-    bal:{bandit:{cloth:.28,fold:.2,mid:.11,bow:.9}},/* at night only, for a figure of pale cloth on dark leather: the cloth this much lower where it is bright (by the brightness around each pixel, so its folds stay) and fold: the dark lines of the folds this much deeper, the middle tones of the leather this much higher (its darkest shadows stay), and thin parts that stand free of the body (the bow, the arrow, the top of the quiver) */
+    bal:{bandit:{cloth:.28,fold:.2,mid:.11,bow:.9},sworm:{cloth:.1,fold:0,mid:0,bow:0}},/* at night only, for a figure of pale cloth on dark leather: the cloth this much lower where it is bright (by the brightness around each pixel, so its folds stay) and fold: the dark lines of the folds this much deeper, the middle tones of the leather this much higher (its darkest shadows stay), and thin parts that stand free of the body (the bow, the arrow, the top of the quiver) */
     seam:{elf_f:.24},/* below the waist, where leather meets the green cloak: a thin darker line on the leather and a slight lift on the cloth, this strong */
-    castk:{goblin:[.62,.6],boar:[.7,.6],scorp:[.75,.6],lizard:[.9,.9],mummy:[.9,.9],bandit:[.9,.9]},footk:{goblin:[1,.7],boar:[1,.7],scorp:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
+    castk:{goblin:[.62,.6],boar:[.7,.6],scorp:[.75,.6],lizard:[.9,.9],mummy:[.9,.9],bandit:[.9,.9],sworm:[.9,.9]},footk:{goblin:[1,.7],boar:[1,.7],scorp:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
 const Fv=(k,q)=>R.f&&R.LOOK.F[k][q]!=null?R.LOOK.F[k][q]:R.LOOK[k][q];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* which subject a picture belongs to: 'hero' (the approved male knight), 'kf' female knight, 'elf', 'mage', 'orc' or ''. The approved ones keep their exact values;
    the others sort their pixels into the materials of the shared standard (docs/art/입체감-공통기준.md) with MAT */
 const KIND=new WeakMap(),GEO=new WeakMap();/* GEO: where the feet are and how tall the figure stands, as shares of the cell, so every motion of a figure is shaded alike */
-const MOBK={orc:'orc',goblin:'goblin',boar:'boar',scorp:'scorp',lizard:'lizard',mummy:'mummy',bandit:'bandit'},CELLS=new WeakMap(),ANIM=new WeakMap();/* CELLS: how many frames a sheet row holds *//* monsters so far: sheet name, kind */
+const MOBK={orc:'orc',goblin:'goblin',boar:'boar',scorp:'scorp',lizard:'lizard',mummy:'mummy',bandit:'bandit',sworm:'sworm'},CELLS=new WeakMap(),ANIM=new WeakMap();/* CELLS: how many frames a sheet row holds *//* monsters so far: sheet name, kind */
 R.kind=im=>{let k=KIND.get(im);if(k!==undefined)return k;k='';
   if(im.mob){if(MOBK[im.mob]&&im.geo){k=MOBK[im.mob];GEO.set(im,im.geo)}}/* motion packs (?mo=1) draw from a canvas that carries its own name and measures */
   else if(im.src){const m=/\/mobs\/(?:soft\/)?([a-z0-9]+)_([a-z]+)\./.exec(im.src),M=m&&MOBK[m[1]]&&window.MOBART_META&&MOBART_META[m[1]];if(M&&M[m[2]]){k=MOBK[m[1]];const c=M[m[2]];CELLS.set(im,c[0]);ANIM.set(im,m[2]);GEO.set(im,[c[4]/c[2],M.h/c[2]])}}
@@ -63,7 +63,9 @@ const MAT={kf:(a,b,c,s,L)=>skin(a,b,c,s,L)?'face':s<.24&&L>70?'metal':'cloth',
   /* linen strips (matt, their edges and the gaps between them carry the depth), the gold collar, dried dark skin; the blue eyes are a light and stay as painted */
   mummy:(a,b,c,s,L)=>c>a*1.04&&s>.16?'glow':s>.41&&b>a*.78&&L>72?'gold':L<78?'dry':'wrap',
   /* pale head cloth and sashes, the red shoulder cloth, the grey bow and quiver, dark leather */
-  bandit:(a,b,c,s,L)=>L>116&&s<.42?'wrap':a>b*1.3&&c>b*.88&&L>50?'fabric':s<.2&&L>26&&L<112?'bow':'leather'};
+  bandit:(a,b,c,s,L)=>L>116&&s<.42?'wrap':a>b*1.3&&c>b*.88&&L>50?'fabric':s<.2&&L>26&&L<112?'bow':'leather',
+  /* the sand worm: matt ring plates with dark gaps, the dark wet mouth, the pale teeth; the heap of sand at its foot counts as plate */
+  sworm:(a,b,c,s,L)=>L<92&&c>b*.88?'joint':L>150&&s<.22?'bone':'plate'};
 const BM={scorp:'sting',lizard:'rust',bandit:'bow'};/* what the sharp edge is made of, where it is not metal */
 MAT.elf_m=MAT.elf_f=MAT.elf;
 const skin=(a,b,c,s,L)=>a>b&&b>c&&s>.14&&s<.5&&L>115&&a-b>=(b-c)*.8,brown=(a,b,c,s,L)=>a>b&&b>=c&&s>.18&&L<115;
@@ -121,7 +123,7 @@ function* shade(d,W,H,kind,im,H0,iy){const N=W*H,A=new Float32Array(N),l=new Flo
       if(FL){const t=(y-y0)/fh;if(mat=='hide'||mat=='belly'){if(f>1)f=1+(f-1)*FL.skinHi}else if(mat=='skin'){if(f>1)f=1+(f-1)*FL.skinHi;f*=FL.skin}else if((mat=='leather'||mat=='straw'||mat=='hat'||mat=='fur'||mat=='vine'||mat=='dry'||kind=='orc'&&mat=='cloth')&&f>1)f=1+(f-1)*FL.leather;
         else if(mat=='joint')f=Math.min(1,f)*.84;/* the gaps stay dark, so the plates read apart */
         else if((mat=='fabric'||mat=='shell'||mat=='sting'||mat=='scale'||mat=='frill'||mat=='rust')&&f>1)f=1+(f-1)*FL.fabric;
-        else if(mat=='wrap'&&f>1)f=1+(f-1)*FL.leather*Math.max(0,Math.min(1,(185-L)/70));/* pale linen is given no more light where it is bright already, or the lines between the strips fade */
+        else if((mat=='wrap'||mat=='plate')&&f>1)f=1+(f-1)*FL.leather*Math.max(0,Math.min(1,(185-L)/70));/* pale linen and pale plates are given no more light where it is bright already, or the lines between the strips and rings fade */
         else if(kind=='stone'&&t>.72){const q=Math.min(1,(t-.72)/.28);f*=1-FL.root*q*q}
         else if((kind=='hero'||kind=='kf')&&mat=='metal'&&t>.13&&t<.45){let q=(mx*f-150)/50;q=q<0?0:q>1?1:q;f*=1-FL.armor*q*Math.min(1,(t-.13)/.05,(.45-t)/.05)}}
       if(MT){f*=gain;if(SE&&mat!='face'&&mat!='metal'&&L<125){const t=(y-y0)/fh,u=SE[i],w=Math.min(1,(t-.42)/.06,(.86-t)/.06);if(w>0)f*=1+sk*w*4*u*(1-u)*(u<.5?-1:.4)}
@@ -160,7 +162,7 @@ function* night(D){const n=D.n,W=D.W,H=D.H,w=W*n,g0=mk(w,H),g=g0.getContext('2d'
       const t=Math.max(0,Math.min(1,(M[i]/Math.max(.05,MA[i])-90)/45)),f=1-sf*t*Math.max(0,Math.min(1,(R1-Math.hypot(x-hx,y-hy))/(2.5*Z)))*Math.max(0,Math.min(1,(l-70)/50));e[k]=d[k]=a*f;e[k+1]=d[k+1]=b*f;e[k+2]=d[k+2]=q*f}}
     g1.getContext('2d').putImageData(J,0,0);D.nbase=mk(w,H);D.nbase.getContext('2d').drawImage(g1,0,0);g1.width=0;yield}
   const bl=F.bal[D.kd];if(bl){const g1=mk(w,H),J=g.getImageData(0,0,w,H),e=J.data,u=(v,a,b)=>v<=a?0:v>=b?1:(v-a)/(b-a);for(let i=0,k=0;i<N;i++,k+=4){if(!(i%(w*8)))yield;if(A[i]<.5)continue;const a=d[k],b=d[k+1],c=d[k+2],m=Math.max(a,b,c),l=L[i]/A[i],t=MAT[D.kd](a,b,c,m?(m-Math.min(a,b,c))/m:0,l),lm=M[i]/Math.max(.05,MA[i]);
-      const f=t=='wrap'?(1-bl.cloth*u(lm,80,130)*u(l,90,140))*(1-bl.fold*Math.max(0,Math.min(1,(lm-l)/30))):1+bl.mid*u(l,26,46)*(1-u(l,84,116))+bl.bow*(1-u(MA[i],.3,.4))*u(l,24,42)*(1-u(l,120,150));e[k]=d[k]=a*f;e[k+1]=d[k+1]=b*f;e[k+2]=d[k+2]=c*f}
+      const f=t=='wrap'||t=='plate'||t=='bone'?(1-bl.cloth*u(lm,80,130)*u(l,90,140))*(1-bl.fold*Math.max(0,Math.min(1,(lm-l)/30))):1+bl.mid*u(l,26,46)*(1-u(l,84,116))+bl.bow*(1-u(MA[i],.3,.4))*u(l,24,42)*(1-u(l,120,150));e[k]=d[k]=a*f;e[k+1]=d[k+1]=b*f;e[k+2]=d[k+2]=c*f}
     g1.getContext('2d').putImageData(J,0,0);D.nbase=mk(w,H);D.nbase.getContext('2d').drawImage(g1,0,0);g1.width=0;yield}
   for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*w+1,k=i*4;x<w-1;x++,i++,k+=4){if(d[k+3]<8)continue;const a=d[k],b=d[k+1],c=d[k+2],mx=Math.max(a,b,c),sat=mx?(mx-Math.min(a,b,c))/mx:0,l=L[i]/Math.max(.05,A[i]);
       let e=((B[i+1]-B[i-1])*.6+(B[i+w]-B[i-w])*.5)*3;e=e<0?0:e>1?1:e;/* outline toward the upper left */

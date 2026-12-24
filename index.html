@@ -1149,7 +1149,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=10"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=1"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=10"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=1"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/hitfeel.js?v=582"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -9654,7 +9654,7 @@ function mobSkill(m,dp,dt){
   if(a.k=='charge'){if(a.t<a.wind){m.lunge=.3;return true}const sp=10*dt,L=Math.hypot(a.tx-m.x,a.ty-m.y);
     if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;mobMv(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),'charge');m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
     if(!a.hit&&dist(m,P)<.95){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
-  if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);m.x=a.sx+(a.tx-a.sx)*u;m.y=a.sy+(a.ty-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
+  if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);const l_=window.SPACE&&SPACE.on?SPACE.land(m,a):null,lx=l_?l_.lx:a.tx,ly=l_?l_.ly:a.ty;m.x=a.sx+(lx-a.sx)*u;m.y=a.sy+(ly-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
     if(u>=1){m.jz=0;if(solid(m.x,m.y)||town(m.x,m.y)){m.x=a.sx;m.y=a.sy}if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5);knock(m,.8)}shake=Math.max(shake||0,m.t.boss?.22:.13);if(window.HITFEEL)HITFEEL.quake(a.tx,a.ty,a.r,iso,!!m.t.boss);ring(a.tx,a.ty,a.r,'#c8b090',14);SND.play('die',{big:true,mob:m});done()}return true}
   if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r){hurt(m,a.k=='nova'?1.8:1.3,a.k=='nova'?1:0);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);if(window.HITFEEL)HITFEEL.quake(m.x,m.y,a.r,iso,!!m.t.boss||a.k=='nova');ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13);m.lunge=1;done();return true}
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
@@ -15869,7 +15869,7 @@ const mobH=m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1);
 function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
   if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
-  if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
+  if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=(window.SPACE&&SPACE.on?SPACE.look(m):null)??Math.atan2(P.y-m.y,P.x-m.x);
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
   const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1):null;/* ?feel=t: the attack frame follows the real blow */
   return MOBART.pick(m,time,d,H)}
@@ -16375,6 +16375,7 @@ function draw(){
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
   if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
   ctx.textAlign='center';
+  if(window.SPACE&&SPACE.draw)SPACE.draw(ctx,mobs);/* ?spacedbg=1 */
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;
   if(!EDGE||EDGE.w!=W||EDGE.h!=H){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.38,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,10,8,.36)');EDGE={w:W,h:H,g}}ctx.fillStyle=EDGE.g;ctx.fillRect(0,0,W,H);

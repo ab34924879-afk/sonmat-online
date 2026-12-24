@@ -1169,7 +1169,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
-<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=8"></script><script src="fieldfx/hitfeel.js?v=596"></script><script src="fieldfx/feel2.js?v=566"></script>
+<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=9"></script><script src="fieldfx/hitfeel.js?v=596"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=29"></script><script src="fieldart/fieldart.js?v=8"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/hero-sprites.js?v=594"></script>
@@ -9669,18 +9669,18 @@ function mobSkill(m,dp,dt){
     const ok=MSK[m.type].filter(k=>skRange(k,dp)&&(k!='summon'||mobs.filter(x=>x.tmp&&x.owner==m&&!x.dead).length<3));if(!ok.length)return false;
     const k=ok[Math.floor(R()*ok.length)];m.skCd=(m.t.boss?3.2:5.5)*(m.enr?.65:1)+R()*3;
     const A={k,t:0,sx:m.x,sy:m.y,tx:P.x,ty:P.y,hit:false};m.act=A;
-    if(k=='charge'){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;A.dx=dx/L;A.dy=dy/L;A.len=Math.min(7,L+1.2);A.tx=m.x+A.dx*A.len;A.ty=m.y+A.dy*A.len;/* B-136: told by an aura on the body for 2 s instead of a mark on the ground */if(!(A.wind=window.FX2&&FX2.wind(k))){A.wind=.6;TELE.push({m,k:'line',x:m.x,y:m.y,x1:A.tx,y1:A.ty,w:.55,t:0,dur:.6})}}
+    if(k=='charge'){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;A.dx=dx/L;A.dy=dy/L;A.len=Math.min(7,L+1.2);A.tx=m.x+A.dx*A.len;A.ty=m.y+A.dy*A.len;/* B-136: told by an aura on the body for 1 s instead of a mark on the ground */if(!(A.lg=A.wind=window.FX2&&FX2.wind(k))){A.wind=.6;TELE.push({m,k:'line',x:m.x,y:m.y,x1:A.tx,y1:A.ty,w:.55,t:0,dur:.6})}}
     else if(k=='leap'){A.wind=.35;A.air=.55;A.r=m.t.boss?2:1.5;TELE.push({m,k:'circ',x:P.x,y:P.y,r:A.r,t:0,dur:.9})}
     else if(k=='slam'){A.r=m.t.boss?2.4:1.8;A.wind=.85;TELE.push({m,k:'circ',x:m.x,y:m.y,r:A.r,t:0,dur:.85,follow:true})}
     else if(k=='mark'){A.r=1.3;A.wind=1.05;TELE.push({m,k:'circ',x:P.x,y:P.y,r:A.r,t:0,dur:1.05,col:'150,110,255'})}
     else if(k=='rock'){/* golems lift rocks out of their own body, then hurl them where you stood */A.r=m.t.boss?1.8:1.3;A.wind=1.1;A.fly=.55;TELE.push({m,k:'circ',x:P.x,y:P.y,r:A.r,t:0,dur:A.wind+A.fly})}
-    else if(k=='sting'){/* scorpions raise the tail and shoot a venom needle along a marked line */if(!(A.wind=window.FX2&&FX2.wind(k))){A.wind=.55;const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;TELE.push({m,k:'line',x:m.x,y:m.y,x1:m.x+dx/L*6.5,y1:m.y+dy/L*6.5,w:.35,t:0,dur:.55})}}
+    else if(k=='sting'){/* scorpions raise the tail and shoot a venom needle along a marked line */if(!(A.lg=A.wind=window.FX2&&FX2.wind(k))){A.wind=.55;const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;TELE.push({m,k:'line',x:m.x,y:m.y,x1:m.x+dx/L*6.5,y1:m.y+dy/L*6.5,w:.35,t:0,dur:.55})}}
     else if(k=='nova'){A.r=3.4;A.wind=1.3;TELE.push({m,k:'circ',x:m.x,y:m.y,r:A.r,t:0,dur:1.3,follow:true})}
     else if(k=='volley'){A.wind=.45}else if(k=='poison'){A.wind=.35}else if(k=='summon'){A.wind=.9}
     m.ak=1;m.am=k=='slam'||k=='nova'||k=='leap'||k=='rock'?1:2;return true}
   a.t+=dt;const ex=P.x-m.x,ey=P.y-m.y;if(a.k!='charge')m.face=(ex-ey)>=0?1:-1;
   const done=()=>{m.act=null;for(let i=TELE.length-1;i>=0;i--)if(TELE[i].m==m)TELE.splice(i,1)};
-  if(a.k=='charge'){if(a.t<a.wind){m.lunge=.3;/* a long windup keeps its aim on the hero and locks it .6 s before the dash, as long as the short one gave to step aside */if(a.wind>1&&a.t<a.wind-.6){const L=dp||1;a.dx=ex/L;a.dy=ey/L;a.len=Math.min(7,L+1.2);a.tx=m.x+a.dx*a.len;a.ty=m.y+a.dy*a.len}return true}const sp=10*dt,L=Math.hypot(a.tx-m.x,a.ty-m.y);
+  if(a.k=='charge'){if(a.t<a.wind){m.lunge=.3;/* a long windup keeps its aim on the hero and locks it .6 s before the dash, as long as the short one gave to step aside */if(a.lg&&a.t<a.wind-.6){const L=dp||1;a.dx=ex/L;a.dy=ey/L;a.len=Math.min(7,L+1.2);a.tx=m.x+a.dx*a.len;a.ty=m.y+a.dy*a.len}return true}const sp=10*dt,L=Math.hypot(a.tx-m.x,a.ty-m.y);
     if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;move(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),.3,true);m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
     if(!a.hit&&dist(m,P)<.95){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
   if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);m.x=a.sx+(a.tx-a.sx)*u;m.y=a.sy+(a.ty-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
@@ -16013,7 +16013,7 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   figCast(m,m.x,m.y,A.im,A.sx,A.sy,A.w,A.h,-A.fx*sc,-A.fy*sc,A.w*sc,A.h*sc,A.flip,m.dead?Math.max(0,Math.min(1,(m.die-.3)/.25)):1);
   if(m.dead)ctx.globalAlpha*=Math.min(1,m.die/.22);
   else if(fl){const k=m.fl/.12;ctx.rotate(-(m.face||1)*.08*k);ctx.scale(1+.04*k,1-.05*k)}
-  else if(m.act&&m.act.t<(m.act.wind||0)){const w=m.act.wind,k=w<2?m.act.t/w:Math.max(0,1-(w-m.act.t)/.6);ctx.translate(Math.sin(time*60)*k*1.2,0);ctx.scale(1+.06*k,1-.08*k)}
+  else if(m.act&&m.act.t<(m.act.wind||0)){const w=m.act.wind,k=!m.act.lg?m.act.t/w:Math.max(0,1-(w-m.act.t)/.6);ctx.translate(Math.sin(time*60)*k*1.2,0);ctx.scale(1+.06*k,1-.08*k)}
   if(m.enr&&!m.dead){const gl=.6+.4*Math.sin(time*8);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,0,-20,0,60,[`rgba(255,60,30,${.35*gl})`,'rgba(255,60,30,0)']);ctx.fillRect(-60,-80,120,100);ctx.restore()}
   if(m.jz){ctx.translate(0,-m.jz)}
   const sw=Math.max(8,Math.min(60,A.w*sc*.36)),onS=clT(m.x|0,m.y|0),gA=ctx.globalAlpha,gK=onS?1-(1-CLARITY.nightShadow(onS,m.type))*NK:1;/* the night spot under one dark kind a little lighter (world/clarity.js LOOK nightShadow) */ctx.globalAlpha=gA*gK;if(!m.dead||m.die>.3)(SOFTMOB[m.type]?softShadow:shadow)(1,0,sw,sw*.34);ctx.globalAlpha=gA;
@@ -16023,10 +16023,10 @@ function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ct
   if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
   const mfx=A.an=='atk'||m._ft!=null?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
-  if(window.FX2&&FX2.l&&m.act)FX2.aura(ctx,m,A,dx,dy,sc,0);
+  if(window.FX2&&FX2.l&&m.act)FX2.aura(ctx,m,A,dx,dy,sc);
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);
-  if(window.FX2&&m.act){if(FX2.v)FX2.tail(ctx,m,A,dx,dy,sc);if(FX2.l)FX2.aura(ctx,m,A,dx,dy,sc,1)}
+  if(window.FX2&&FX2.v&&m.act)FX2.tail(ctx,m,A,dx,dy,sc);
   if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   ctx.restore();if(mfx)mfx()}
@@ -16044,7 +16044,7 @@ function drawMob0(m,F3){
   /* body language: breathing when idle, a recoil when struck, a crouch while winding up a special attack, and a fall to the side on death */
   if(m.dead){const u=1-m.die/.6;ctx.globalAlpha=Math.min(1,m.die/.35);if(!F3){ctx.rotate(-(m.face||1)*u*1.25);ctx.translate(0,u*4)}}
   else{const br=1+Math.sin(m.ph*2.4)*.018;if(m.fl>0){const k=m.fl/.12;ctx.rotate(-(m.face||1)*.16*k);ctx.scale(1+.05*k,1-.06*k)}
-    else if(m.act&&m.act.t<(m.act.wind||0)){const w=m.act.wind,k=w<2?m.act.t/w:Math.max(0,1-(w-m.act.t)/.6);ctx.translate(Math.sin(time*60)*k*1.2,0);ctx.scale(1+.06*k,1-.08*k)}else ctx.scale(1,br)}
+    else if(m.act&&m.act.t<(m.act.wind||0)){const w=m.act.wind,k=!m.act.lg?m.act.t/w:Math.max(0,1-(w-m.act.t)/.6);ctx.translate(Math.sin(time*60)*k*1.2,0);ctx.scale(1+.06*k,1-.08*k)}else ctx.scale(1,br)}
   if(m.enr&&!m.dead){const gl=.6+.4*Math.sin(time*8);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,0,-20,0,60,[`rgba(255,60,30,${.35*gl})`,'rgba(255,60,30,0)']);ctx.fillRect(-60,-80,120,100);ctx.restore()}
   if(m.jz){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,16,6,0,0,6.283);ctx.fill();ctx.translate(0,-m.jz)}
   const mfx=mobMotion(m);

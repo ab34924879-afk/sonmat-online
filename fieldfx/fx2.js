@@ -1,10 +1,10 @@
 /* B-136 전투 이펙트 시안 (?fx2=1, off by default until the owner approves it). Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
-   the game's random numbers stay the game's own (index.html). One exception, asked for by the owner: the windup of a scorpion's sting and of a charge is 2 s (X.wind).
+   the game's random numbers stay the game's own (index.html). One exception, asked for by the owner: the windup of a scorpion's sting and of a charge is 1 s (X.wind).
    Every piece is one painted sprite of art/field/fx2.webp (tools/build_fx2.py), stamped with drawImage: no gradients, blurs or lights per frame.
    v  scorpion venom: the sting in flight, the splash, drops instead of round dots; a poisoned hero keeps the hero's own colours (thin vapour, drops, a stain at the feet)
    m  the drifting yellow lights in the air (motes): wind-blown sand in the desert, faint dust elsewhere, none while fighting
    b  sword blows and blows taken: a painted steel cut, chips and grit, a small scuff on the hero
-   l  a charging monster: a thin red aura on its body, blinking faster and faster for 2 s, instead of a mark on the ground
+   l  a charging monster: a pale red haze that rises off its body like smoke, blinking faster and faster for 1 s, instead of a mark on the ground
    r  magic circles of 벼락비 (lightning along the ground) and the teleport scrolls (a whirl of old gold)
    z  only when asked for by name (?fx2=1z): where a bolt of 벼락비 lands, the current runs out over the ground
    ?fx2=vl keeps only the named parts; FX2.set('1' | '' | 'vl') switches while running (for comparisons). */
@@ -20,12 +20,12 @@
   function put(c,n,x,y,w,a,an=0,ax=.5,ay=.5,fy=1){if(a<=.01||w<=.3)return;const t=T[n],h=w*t[3]/t[2];c.globalAlpha=a>1?1:a;if(!an&&fy>0){c.drawImage(im,t[0],t[1],t[2],t[3],x-w*ax,y-h*ay,w,h);return}
     c.save();c.translate(x,y);if(an)c.rotate(an);if(fy<0)c.scale(1,-1);c.drawImage(im,t[0],t[1],t[2],t[3],-w*ax,-h*ay,w,h);c.restore()}
 
-  /* ---------- the two long warnings: 2 s, blinking faster and faster, on the body itself; nothing on the ground ---------- */
+  /* ---------- the two long warnings: 1 s, blinking faster and faster, on the body itself; nothing on the ground ---------- */
   /* how long the windup of a sting or a charge lasts while the new look is on (0: the game's own .55 / .6 s). Read by mobSkill, the only thing here that the fight uses */
-  const LONG=2;X.wind=k=>k=='sting'&&X.v||k=='charge'&&X.l?LONG:0;
-  const act=(m,k)=>m.act&&m.act.k==k&&!m.dead&&m.act.wind==LONG&&m.act.t<LONG?m.act.t:-1;
-  /* 0..1: from one and a half blinks a second to seven, full at the very moment of the blow */
-  const blink=t=>.5-.5*Math.cos(6.2832*(1.5*t+1.375*t*t));
+  const LONG=1;X.wind=k=>k=='sting'&&X.v||k=='charge'&&X.l?LONG:0;
+  const act=(m,k,more=0)=>m.act&&m.act.k==k&&!m.dead&&m.act.lg&&m.act.t<LONG+more?m.act.t:-1;
+  /* 0..1: from two blinks a second to seven, full at the very moment of the blow */
+  const blink=t=>.5-.5*Math.cos(6.2832*(2*t+2.5*t*t));
   /* v  the scorpion's tail rears (the first frames of its own attack picture) and fills with venom.
      vt_<kind>.webp: only the tail of that picture, repainted (tools/build_venomtail.py); VT: where its cell lies in the big one. The scorpion's own sheets stay as they are */
   const VT={scorp:[34,2,114,99],kscorp:[157,2,180,131],bscorp:[56,1,137,108]},VI={};
@@ -34,16 +34,23 @@
     const u=t/LONG,b=blink(t),k=A.sx/A.w|0,r=A.sy/A.h|0,a=c.globalAlpha,op=c.globalCompositeOperation,d=()=>c.drawImage(I,k*V[2],r*V[3],V[2],V[3],dx+V[0]*sc,dy+V[1]*sc,V[2]*sc,V[3]*sc);
     c.globalCompositeOperation='source-over';c.globalAlpha=a*(.15+.4*u+(.85-.4*u)*b);d();c.globalCompositeOperation='lighter';c.globalAlpha=a*b*(.2+.45*u);d();c.globalAlpha=a;c.globalCompositeOperation=op};
   X.warm=t=>{if(VT[t]&&!VI[t]){VI[t]=new Image();VI[t].src='art/field/vt_'+t+'.webp?v=1'}};
-  /* l  a monster about to charge: a thin red aura around its own outline. Its cell is turned red once per frame of its picture and kept small; drawn behind the body, then once faintly over it */
-  const AUR=new Map(),AZ=1.5,AP=7;
+  /* l  a monster about to charge: a pale red haze close around its own outline and thin smoke rising off its edges, all behind the body, so the body stays clear.
+     Per frame of its picture, once: the haze (its cell turned red, kept small) and where its left and right edges are */
+  const AUR=new Map(),AZ=1,AP=9,BN=12,HAZE='#d8604e';
   function aura(A,sc){const key=A.im.src+A.sx+','+A.sy+','+(sc*100|0);let o=AUR.get(key);if(o){AUR.delete(key);AUR.set(key,o);return o}
     const w=Math.ceil(A.w*sc*AZ),h=Math.ceil(A.h*sc*AZ),P=Math.ceil(AP*AZ),mk=(W,H)=>{const e=document.createElement('canvas');e.width=W;e.height=H;return e},s=mk(w,h),g=s.getContext('2d');
-    g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#ff2a1c';g.fillRect(0,0,w,h);
-    const e=mk(w+P*2,h+P*2),G=e.getContext('2d');for(const[R,n,al]of[[5,16,.05],[3.2,12,.09],[1.7,10,.2]]){G.globalAlpha=al;for(let i=0;i<n;i++){const q=i/n*6.2832;G.drawImage(s,P+Math.cos(q)*R*AZ,P+Math.sin(q)*R*AZ)}}
-    o={s,e,P};AUR.set(key,o);if(AUR.size>90)AUR.delete(AUR.keys().next().value);return o}
-  X.aura=(c,m,A,dx,dy,sc,over)=>{const t=act(m,'charge');if(t<0)return;const u=t/LONG,b=blink(t),o=aura(A,sc),a=c.globalAlpha,op=c.globalCompositeOperation;
-    if(over){c.globalCompositeOperation='source-over';c.globalAlpha=a*b*(.06+.1*u);c.drawImage(o.s,dx,dy,o.s.width/AZ,o.s.height/AZ)}
-    else{c.globalAlpha=a*(.1+.1*u+(.5+.2*u)*b);c.drawImage(o.e,dx-o.P/AZ,dy-o.P/AZ,o.e.width/AZ,o.e.height/AZ)}
+    g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=HAZE;g.fillRect(0,0,w,h);
+    const e=mk(w+P*2,h+P*2),G=e.getContext('2d');for(const[R,n,al]of[[7.5,16,.035],[5,14,.05],[2.6,10,.07]]){G.globalAlpha=al;for(let i=0;i<n;i++){const q=i/n*6.2832;G.drawImage(s,P+Math.cos(q)*R*AZ,P+(Math.sin(q)*R-1.5)*AZ)}}
+    const t=mk(BN*2,BN),T=t.getContext('2d',{willReadFrequently:true});T.drawImage(s,0,0,BN*2,BN);const d=T.getImageData(0,0,BN*2,BN).data,E=[];for(let y=0;y<BN;y++){let l=-1,r=-1;for(let x=0;x<BN*2;x++)if(d[(y*BN*2+x)*4+3]>70){if(l<0)l=x;r=x+1}if(l>=0)E.push([l/BN/2*w/AZ,r/BN/2*w/AZ,(y+.5)/BN*h/AZ])}
+    o={e,P,E};AUR.set(key,o);if(AUR.size>90)AUR.delete(AUR.keys().next().value);return o}
+  /* three torn wisps, painted once */
+  let WSP=null;const wisps=()=>{if(!WSP){WSP=[1,2,3].map(n=>{const S=64,o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d');for(let i=0;i<26;i++){const u=i/25,x=S/2+Math.sin(u*4.2+n*2.1)*S*.15*(.4+u)+(hash(n*50+i)-.5)*S*.12,y=S*(.84-.68*u),r=S*(.17-.09*u)*(.7+.6*hash(n*90+i)),d=g.createRadialGradient(x,y,0,x,y,r);
+        d.addColorStop(0,'rgba(222,104,84,.2)');d.addColorStop(.55,'rgba(216,96,78,.1)');d.addColorStop(1,'rgba(210,90,74,0)');g.fillStyle=d;g.fillRect(0,0,S,S)}return o})}return WSP};
+  const WN=14,WL=.6;
+  X.aura=(c,m,A,dx,dy,sc)=>{const t=act(m,'charge',.35);if(t<0)return;const u=Math.min(1,t/LONG),b=t<LONG?blink(t):1-(t-LONG)/.35,o=aura(A,sc),a=c.globalAlpha,op=c.globalCompositeOperation,E=o.E,W=wisps(),s=(m.ph||0)*13;c.globalCompositeOperation='source-over';
+    if(t<LONG){c.globalAlpha=a*(.12+.1*u+(.5+.12*u)*b);c.drawImage(o.e,dx-o.P/AZ,dy-o.P/AZ,o.e.width/AZ,o.e.height/AZ)}
+    if(E.length)for(let i=0;i<WN;i++){const v=(t-i*(LONG/WN)+.12)/WL;if(v<=0||v>=1)continue;const q=E[hash(s+i)*E.length*.85|0],e=i&1,x=dx+(e?q[1]-1:q[0]+1)+(e?1:-1)*v*3,y=dy+q[2]-v*15,z=(13+9*v)*(.8+.4*hash(s+i+40))*(E.length&&(E[E.length-1][2]-E[0][2])>60?1.35:1);
+      c.globalAlpha=a*Math.sin(Math.PI*Math.sqrt(v))*(.45+.45*b);c.drawImage(W[i%3],x-z/2,y-z*.75,z,z*1.25)}
     c.globalAlpha=a;c.globalCompositeOperation=op};
 
   /* ---------- v: venom ---------- */

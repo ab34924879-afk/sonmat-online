@@ -10,7 +10,7 @@
   const im=new Image();let ok=false;im.onload=()=>{ok=true};im.src='art/field/bashfx.webp?v=1';
   const cl=(a,b,v)=>v<a?a:v>b?b:v,out=u=>1-(1-u)*(1-u);
   /* the middle of the drawn shield (frame 0 of knight_*_w1h_attack8.webp), px from the feet; rows S,SW,W,NW,N,NE,E,SE */
-  const SH={m:[[10,-28],[5,-26],[2,-25],[-5,-25],[-11,-28],[-10,-33],[9,-35],[10,-35]],f:[[9,-31],[4,-31],[1,-28],[-8,-33],[-9,-31],[-9,-38],[8,-35],[11,-34]]};
+  const SH={m:[[10,-28],[7,-28],[2,-26],[-5,-29],[-11,-28],[-8,-41],[9,-35],[10,-35]],f:[[9,-31],[6,-35],[2,-33],[-8,-37],[-9,-31],[-7,-45],[9,-41],[12,-36]]};
   /* one sprite, w px wide in the game, its middle on x, y, turned by an (its top stays up when it flies to the left) */
   function put(ctx,n,x,y,w,a,an=0,sy=1){if(a<=.01)return;const t=T[n],h=w*t[3]/t[2];ctx.save();ctx.translate(x,y);if(an)ctx.rotate(an);if(Math.cos(an)<-.01)sy=-sy;if(sy!==1)ctx.scale(1,sy);ctx.globalAlpha=a;ctx.drawImage(im,t[0],t[1],t[2],t[3],-w/2,-h/2,w,h);ctx.restore()}
   const flat=(ctx,n,x,y,w,a,flip)=>{if(a<=.01)return;const t=T[n],h=w*t[3]/t[2];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.globalAlpha=a;ctx.drawImage(im,t[0],t[1],t[2],t[3],-w/2,-h*.86,w,h);ctx.restore()};
@@ -18,8 +18,8 @@
     /* t seconds since the press (the blow lands at .15); X,Y the knight's feet, dx,dy the way of the blow on screen, dist px to the struck body, to: where the blow shows when that body is hidden (px from the feet), k size */
     drive(ctx,t,X,Y,dx,dy,g,d,dist,k,to){const s=SH[g=='f'?'f':'m'][((d%8)+14)%8],p=out(cl(0,1,t/.15)),bx=X+s[0],by=Y+s[1],an=Math.atan2(dy,dx),L=Math.max(8,dist-6);
       if(t<.19)put(ctx,'rim',bx+dx*7*p,by+dy*7*p,17*k,.5*cl(0,1,t/.05)*(t<.13?1:1-(t-.13)/.06),0,dx<-.05?1:1.0001);
-      /* the front starts at the shield and closes on the middle of the body */
-      const u=cl(0,1,(t-.03)/.13);if(u>0&&t<.21){const x=bx+(X+(to?to[0]:dx*L)-bx)*u,y=by+(Y+(to?to[1]:dy*L-24)-by)*u;put(ctx,'w0',x,y,(13+4*u)*k,.85*cl(0,1,(t-.03)/.04)*(t<.16?1:1-(t-.16)/.05),an,.95)}},
+      /* the front stands on the shield's face for the first 50 ms, so the eye takes the shield and not the sword as its source, then runs to the middle of the body */
+      const fx=bx+dx*4,fy=by+dy*4,u=Math.pow(cl(0,1,(t-.05)/.105),1.4);if(t<.21){const x=fx+(X+(to?to[0]:dx*L)-fx)*u,y=fy+(Y+(to?to[1]:dy*L-24)-fy)*u;put(ctx,'w0',x,y,(13+4*u)*k,.85*cl(.35,1,t/.03)*(t<.16?1:1-(t-.16)/.05),an,.95)}},
     /* t seconds since the blow; X,Y the struck body's feet */
     blow(ctx,t,X,Y,dx,dy,k){const an=Math.atan2(dy,dx),x=X-dx*5,y=Y-24-dy*5;
       if(t<.12){const e=out(t/.12);put(ctx,'hit',x+dx*4*e,y+dy*4*e,(30+9*e)*k,t<.06?1:1-(t-.05)/.07,an)}

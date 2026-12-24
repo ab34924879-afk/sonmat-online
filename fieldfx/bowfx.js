@@ -5,7 +5,7 @@
    3. A long thin streak and one fine curl of wind follow the arrow; skill arrows keep their own brighter wind.
    4. On the hit the arrow stays in the body for a moment and two short lines of wind part around it.
    5. The man's south-west row was drawn with the bow on his far side, aiming to the lower right and away from the target, so the arrow had to cross his
-      body. When he shoots that way his south-east frames are shown mirrored (side, mirror), for skills too, so the bow stays in one hand through a fight; the sheet itself is untouched, and the woman's row is right.
+      body. When he shoots that way his south-east frames are shown mirrored (side, stance, mirror), for skills too; the sheet itself is untouched, and the woman's row is right.
    Everything is painted once into small sprites and only stamped afterwards. */
 (()=>{
   if(!/[?&]bowfx=1\b/.test(location.search))return;
@@ -67,9 +67,12 @@
         ctx.restore()}
       ctx.restore()},
     /* the next arrow: cd seconds until the bow is ready again → sheet frame 1 (reach back), 2 (nock), 3 (draw), or 0 */
-    ready(cd,flip){return cd<=0?0:cd>.25?(flip?7:0)/* the mirrored pose is kept between two shots, so the bow never changes hands in a fight */:cd>.17?1:cd>.08?2:3},
+    ready(cd){return cd<=0||cd>.25?0:cd>.17?1:cd>.08?2:3},
     /* true for the one row that is shown mirrored: the man facing south-west (d 3) */
     side(g,d){return g!='f'&&d==3},
+    /* mirrored from his first shot that way until he walks, turns or puts the bow away: shots, the pause between them, being hit and standing afterwards.
+       Swapping back while he stands still would show the bow jump from hand to hand; the first step of the walk hides it */
+    stance(P,on){if(!on)P.bside=0;else if(P.shotT>0)P.bside=1;else if(P.moving)P.bside=0;return!!P.bside},
     /* a sprite strip with every cell turned left to right about the feet (fx0), made once per strip */
     mirror(f,fx0){const s=f.s;let m=MIR.get(s);if(!m){const n=Math.round(s.c.width/s.w),c=document.createElement('canvas');c.width=s.c.width;c.height=s.c.height;const x=c.getContext('2d');
         for(let k=0;k<n;k++){x.setTransform(-1,0,0,1,k*s.w+s.w,0);x.drawImage(s.c,k*s.w,0,s.w,s.h,0,0,s.w,s.h)}

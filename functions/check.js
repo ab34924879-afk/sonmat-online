@@ -34,7 +34,7 @@ function progress(s) {
   const lv = num(s.lv), xp = num(s.xp) || 0;
   return lv + Math.max(0, Math.min(1, xp / xpNeed(lv)));
 }
-// 창고에 맡긴 금화 (빌드 599, 게임 index.html bankIn과 같은 규칙): 창고 목록의 'gold:금액' 한 줄. 이상한 값은 NaN
+// 창고에 맡긴 금화 (빌드 600, 게임 index.html bankIn과 같은 규칙): 창고 목록의 'gold:금액' 한 줄. 이상한 값은 NaN
 const bankOf = s => {
   const x = Array.isArray(s.store) ? s.store.find(k => typeof k === 'string' && k.startsWith('gold:')) : null;
   if (!x) return 0;

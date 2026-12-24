@@ -52,6 +52,8 @@ const LOOK={
   staff:{core:'235,255,255',glow:'110,226,236',spark:['225,252,255','130,226,236'],n:4,kb:8,g:260},
   /* 새 스킬 (index.html의 SK40): 서리 화살, 마력탄 */
   frost:{core:'240,252,255',glow:'110,205,255',spark:['226,248,255','130,210,250'],n:6,kb:3,g:380,line:1},
+  /* ?knightfx=1 (fieldfx/bashfx.js): that file draws the shield's blow, so here only the push (as blunt), no flare */
+  bash:{core:'240,232,214',glow:'150,136,112',spark:['214,206,190','190,150,104'],n:3,kb:8,g:520,plain:1},
   /* ?frostfx=1 (fieldfx/frostfx.js): that file throws the ice, so here only the push and a small pale flare */
   ice:{core:'232,238,242',glow:'178,198,212',spark:['226,234,240','176,196,212'],n:3,kb:3,g:380},
   star:{core:'240,242,255',glow:'140,150,255',spark:['220,226,255','150,160,255'],n:4,kb:2.5,g:200,line:1},
@@ -76,7 +78,7 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
   if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
   if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,thin:!!o.thin,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
-  /* a spot chosen by H.seen: the look is drawn behind the hero (H.back, index.html) */const B=o.spot;if(B){cx=B.x;cy=B.y;const F=FX[FX.length-1];F.x=cx;F.y=cy;F.bk=1;if(B.way)F.way=B.way}
+  /* a spot chosen by H.seen: the look is drawn behind the hero (H.back, index.html) */const B=o.spot,kx=dx,ky=dy;if(B){cx=B.x;cy=B.y;const F=FX[FX.length-1];F.x=cx;F.y=cy;F.bk=1;if(B.way)F.way=B.way;if(B.k){/* a short cut that stays on the trunk, its sparks thrown on along it */F.sc*=B.k;F.len=B.k;dx=B.way.x;dy=B.way.y}}
   const four=FOUR&&o.mv&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
     /* which way each cut runs: the diagonal falls from the raised side in across the blade, the level one goes the way its blade does */
     F.sg=four.id==0?(v.bx<0?1:-1):v.x!=null&&Math.abs(v.x)>.15?Math.sign(v.x):v.bx<0?-1:1;
@@ -93,7 +95,7 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
   if(!four)for(let i=0;i<n;i++){const a=Math.atan2(dy,dx)+(rnd()-.5)*(L.burst?6.28:L.stab?.8:1.9),v=(L.burst?70:120)+rnd()*(L.burst?110:170);
     pushSp(cx,cy,Math.cos(a)*v,Math.sin(a)*v-(L.g<0?30:25),.16+rnd()*.16,L.spark[i&1],1.1+rnd()*.9,L.g);if(B)SP[SP.length-1].bk=1}
   /* push: small monsters fly a bit more, big ones less; a boss only shudders */
-  const sz=h<34?1.35:h>84?.6:1,A=boss?0:L.kb*sz*(o.crit?1.5:1)*(MOB?1.3:1);/* b455: a phone shows the field smaller, so the push travels a little further there */KB.set(m,{t0:clk,dx,dy,A,sh:boss?1.6:1.2,dead:false,hold:L.hold||0,ph:L.ph?L.ph*(MOB?1.3:1):PH});
+  const sz=h<34?1.35:h>84?.6:1,A=boss?0:L.kb*sz*(o.crit?1.5:1)*(MOB?1.3:1);/* b455: a phone shows the field smaller, so the push travels a little further there */KB.set(m,{t0:clk,dx:kx,dy:ky,A,sh:boss?1.6:1.2,dead:false,hold:L.hold||0,ph:L.ph?L.ph*(MOB?1.3:1):PH});
   return o.crit?(boss?.07:.05):0};
 /* the killing blow: slide back along the last push and settle, a dust ring and a few bits at the feet */
 H.die=function(m,iso){bake();const k=KB.get(m),[X,Y]=iso(m.x,m.y),h=cl(16,120,VH(m));let dx=k?k.dx:(m.face<0?1:-1),dy=k?k.dy:0;
@@ -173,9 +175,9 @@ H.draw=function(ctx,dt,lq,bk){bk=!!bk;if(!bk)clk+=dt;if(!FX.length&&!SP.length)r
     /* soft halo: small and quick so the body stays readable */
     {const R=(f.boss?18:11)*s*(L.burst?1.4:1)*(.6+.5*u),al=(L.burst?.55:.22)*a*a;/* b459: dimmer halo */if(al>.02&&lq<2||L.burst){ctx.globalAlpha=al;ctx.drawImage(tint(GLOW,L.glow),f.x-R,f.y-R,R*2,R*2)}}
     /* the hot point: a crisp four-point flare, biggest in the first 50 ms */
-    {const R=(f.crit?12:8)*s*(u<.25?.7+1.2*u:1-.9*(u-.25)),al=(u<.35?1:Math.max(0,1-(u-.35)/.25))*.85;/* b459: smaller and gone sooner, so the blade and the flinch read through it */ctx.globalAlpha=al;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.dy,f.dx)+.3);ctx.drawImage(tint(STAR,L.glow),-R,-R,R*2,R*2);ctx.restore()}
+    if(!L.plain){const R=(f.crit?12:8)*s*(u<.25?.7+1.2*u:1-.9*(u-.25)),al=(u<.35?1:Math.max(0,1-(u-.35)/.25))*.85;/* b459: smaller and gone sooner, so the blade and the flinch read through it */ctx.globalAlpha=al;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.dy,f.dx)+.3);ctx.drawImage(tint(STAR,L.glow),-R,-R,R*2,R*2);ctx.restore()}
     /* the cut: a thin bright line across the blow that races through in 50 ms and then thins away (X on a critical) */
-    if(L.cut){const cuts=f.crit?2:1;for(let c=0;c<cuts;c++){const tilt=[.55,-.15,1.15,.35][f.cs&3]+(c?1.35:0),wc=c?Math.cos(1.35):1,ws=c?Math.sin(1.35):0,/* B-113: a drawn blow is cut the way its blade crosses the screen */nx=f.way?f.way.x*wc-f.way.y*ws:-f.dy*Math.cos(tilt)-f.dx*Math.sin(tilt),ny=f.way?f.way.x*ws+f.way.y*wc:f.dx*Math.cos(tilt)-f.dy*Math.sin(tilt),Lc=cl(16,62,f.h*.5)*(f.crit?1.2:1)*(f.boss?1.2:1)*(L.len||1),lw=L.wid||1,
+    if(L.cut){const cuts=f.crit?2:1;for(let c=0;c<cuts;c++){const tilt=[.55,-.15,1.15,.35][f.cs&3]+(c?1.35:0),wc=c?Math.cos(1.35):1,ws=c?Math.sin(1.35):0,/* B-113: a drawn blow is cut the way its blade crosses the screen */nx=f.way?f.way.x*wc-f.way.y*ws:-f.dy*Math.cos(tilt)-f.dx*Math.sin(tilt),ny=f.way?f.way.x*ws+f.way.y*wc:f.dx*Math.cos(tilt)-f.dy*Math.sin(tilt),Lc=cl(16,62,f.h*.5)*(f.crit?1.2:1)*(f.boss?1.2:1)*(L.len||1)*(f.len||1),lw=L.wid||1,
         d=c?.03:0,v=Math.max(0,f.t-d),hd=Math.min(1,v/.05),tl=Math.max(0,(v-.04)/.08),x0=f.x-nx*Lc/2,y0=f.y-ny*Lc/2,bx=f.dx*Lc*.12,by=f.dy*Lc*.12;if(v<=0||tl>=1)continue;
         const P=q=>[x0+nx*Lc*q+bx*Math.sin(q*Math.PI),y0+ny*Lc*q+by*Math.sin(q*Math.PI)];
         /* b455: a thin dark line under the bright cut, so it reads on a pale body or bright ground too (contrast, not more glow) */

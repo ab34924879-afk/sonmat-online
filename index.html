@@ -9602,7 +9602,7 @@ MSK.sboss=['charge','slam','nova','summon'];
 const MSK_LV=20,mobNoSk=m=>!m.t.boss&&(m.t.lv||1)<=MSK_LV;const MINION={iqueen:'fcguard',bogel:'bogm',sboss:'skull',dlord:'skel2',wwalpha:'wwolf',orcl:'orc',kscorp:'scorp',gking:'gskel',tgolem:'sgolem',flord:'fspirit'};
 const TELE=[];
 function skRange(k,dp){return k=='charge'?dp>2&&dp<6.5:k=='leap'?dp>1.8&&dp<6.5:k=='slam'?dp<1.7:k=='poison'?dp<1.25:k=='mark'||k=='volley'?dp<7.5:k=='rock'?dp>1.2&&dp<7:k=='sting'?dp>.7&&dp<6.5:k=='nova'?dp<3:k=='summon'}
-function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false)}
+function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;if(window.SPACE)SPACE.thrown=1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false);if(window.SPACE)SPACE.thrown=0}
 /* 레벨업 이펙트 (LVFX): a clean golden rise around the hero, about 1.8 s.
    ground: a soft pool of light and two thin waves rolling out over the ground
    column: a slim beam shoots up from the feet and thins away

@@ -25,7 +25,7 @@ for k in sys.argv[1:]:
         o=mv(load(f'out/{k}_o.png'));bc=-(w/2+DOFF[k]);m=Image.new('L',c.size,0);ImageDraw.Draw(m).polygon([g.Q(0,bc-.56,3),g.Q(0,bc+.56,3),g.Q(0,bc+.56,62),g.Q(0,bc-.56,62)],fill=255);m=m.filter(ImageFilter.GaussianBlur(2));q=o.copy();q.putalpha(c.getchannel('A'));save(Image.composite(q,c,m),k+'-o')
     if os.path.exists(f'out/{k}-b.png'):
         s=premul(load(f'out/{k}-b.png'));Q=lambda a,b,z=0:g.Q(a,b,z);H=60
-        T={'L':Q(-d,0),'R':Q(0,-w),'F':Q(0,0),'B':Q(-d,-w),'TL':Q(-d,0,H),'T':Q(-d,-w,H),'TR':Q(0,-w,H)};S={**T,**{n:tuple(P[n]) for n in'LRFB'}}
+        T={'L':Q(-d,0),'R':Q(0,-w),'F':Q(0,0),'B':Q(-d,-w),'TL':Q(-d,0,H),'T':Q(-d,-w,H),'TR':Q(0,-w,H)};S={**T,**{n:tuple(v) for n,v in P.items() if n!='f'}}
         # 가장자리가 잘리지 않게 바깥으로 조금 넓힌 삼각형들
         r=Image.new('RGBA',s.size)
         for n in(('TL','T','B'),('TL','B','L'),('T','TR','R'),('T','R','B'),('L','B','F'),('B','R','F')):tri(s,r,[S[v] for v in n],[T[v] for v in n])

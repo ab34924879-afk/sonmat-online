@@ -408,7 +408,7 @@ function lowPush(list,bd){const F=bd.F,c=bd.cut,P=E.P(),ps=P.x+P.y,S=F.x1+F.y1,b
   let d=S-4.6;if(P.x>=F.x1-.05||P.y>=F.y1-.05)d=Math.min(d,ps-.05);else if(!inBox(bd,P.x,P.y))d=Math.max(d,ps+.05);
   if(c<1)list.push({d,k:9,f:ctx=>{const m=lowSharp(bd,bd.op?'o':'c');if(!m)return;const[X,Y]=E.iso(F.x1,F.y1),[PX,PY]=E.iso(P.x,P.y),R=F.R?1:-1,dx=(PX-X)*R;
     /* 지붕이나 벽에 가려지면 옅게 */
-    const t=dx>0?dx/32:-dx/32,far=dx>0?bd.low.w:bd.low.d,hid=P.x<F.x1&&P.y<F.y1&&t<far+.3&&PY<Y-t*16&&PY>Y-t*16-2*16*Math.min(bd.low.w,bd.low.d)-105;
+    const t=dx>0?dx/32:-dx/32,far=dx>0?bd.low.w:bd.low.d,hid=P.x<F.x1&&P.y<F.y1&&t<far+.3&&PY<Y-t*16&&PY>Y-t*16-32*Math.max(0,dx>0?Math.min(bd.low.w-t,bd.low.d):Math.min(bd.low.d-t,bd.low.w))-70;
     lowDraw(ctx,bd,m,(1-c)*(hid?.45:1));if(nk>.02&&E.light){const W=(a,b,z)=>{const[x,y]=E.iso(...F.W(F.a1+a,F.b1+b));return[x,y-z]},T=E.time();
       for(const[x,y]of[W(-bd.low.d/2,0,32),W(0,bd.low.w>4?-1.1:-bd.low.w+.65,32),W(.1,F.bc-F.b1+.86,42)])E.light([x,y,36,'255,186,104',.36*nk*(1-c)*(.92+.08*Math.sin(T*2.1+x))])}}});
   if(c>0&&ok(im.b)){list.push({d:base,k:9,f:ctx=>lowDraw(ctx,bd,im.b,c)});list.push({d:base+.05,k:4,e:bd.npc});

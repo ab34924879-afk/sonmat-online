@@ -7,7 +7,7 @@ def go(name,srcs,prompt):
     if not r.ok:print(name,r.status_code,r.text[:300]);return
     j=r.json();u=j.get('usage',{});d=u.get('input_tokens_details',{});c=(d.get('text_tokens',0)*5+d.get('image_tokens',0)*8+u.get('output_tokens',0)*30)/1e6
     open(f'out/{name}.png','wb').write(base64.b64decode(j['data'][0]['b64_json']));s=f'{name} ${c:.4f} {json.dumps(u)}';print(s,flush=True);open('cost.log','a').write(s+'\n')
-m,k=sys.argv[1:3]
+m,k=sys.argv[1:3] if __name__=="__main__" else ("","")
 if m=='out':go(k,[f'in/{k}.png',f'../raw/{k}_1.png'],P.format(d=D[k]['out']))
 if m=='in':go(k+'-b',[f'in/{k}-b.png',f'../raw/{k}-b.png'],I.format(d=D[k]['in']))
 if m=='open':go(k+'_o',[f'out/{k}.png'],O)

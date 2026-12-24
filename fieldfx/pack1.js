@@ -4,11 +4,12 @@
      공격음  벌레와 전갈은 때리기 직전의 준비 동작이 보일 때 한 번, 궁수의 화살과 전갈의 독침은 떠나는 순간 한 번
      명중음  실제로 체력이 깎이는 순간에만 한 번(hurt). 회피하거나 빗나가면 나지 않고, 독 지속 피해는 hurt를 거치지 않아 나지 않음 */
 (function(){'use strict';
-const q=(/[?&]pk1=([a-z0-9]+)/.exec(location.search)||[])[1]||'1';
+/* only these three are read; anything else (the old ?pk1=l that made the sounds louder too) is the normal setting */
+const q=(/[?&]pk1=(0|m|s)(?![a-z0-9])/.exec(location.search)||[])[1]||'1';
 const T={bandit:['bow_release','arrow_hit'],sworm:['worm_attack','worm_hit'],scorp:['scorpion_attack','scorpion_hit']};
 /* how long before the blow the attack is heard (s): the raise that fieldfx/feel2.js draws is on screen by then */
 const LEAD={sworm:.21,scorp:.195};
-const M={on:q=='1'||q.includes('s'),login:q=='1'||q.includes('m'),vol:.6,T,LEAD};
+const M={on:q=='1'||q=='s',login:q=='1'||q=='m',vol:.6,T,LEAD};
 const DIR={1:'pack1/',2:'pack1r2/'},pr=(/[?&]pkr=(\w+)/.exec(location.search)||[])[1];
 M.rev=pr=='1'?1:2;
 M.files=()=>M.on?(pr=='all'?[1,2]:[M.rev]).flatMap(k=>Object.values(T).flat().map(n=>DIR[k]+n)):[];

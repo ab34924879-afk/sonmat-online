@@ -12,7 +12,7 @@ const Q0=(/[?&]space=(s|e1[234]|e)\b/.exec(location.search)||[])[1]||'';
 const S=window.SPACE={on:!!Q0,mode:nm(Q0),far:FAR};
 const TAU=Math.PI*2,cos=Math.cos,sin=Math.sin,hyp=Math.hypot,abs=Math.abs;
 /* wf: how near one may walk past another (share of the full ground, never changes with numbers); plan: requests worked off per second; work: how much looking for places fits into a 60th of a second (bodies compared), the rest waits for the next frame */
-const K=S.K={yk:1.35,wf:.9,wr:1,soft:.35,hide:16,seen:.2,hw:4,cov:.35,inn:.5,look:.55,hold:.9,give:.5,life:4,plan:120,work:600,cap:600,wait:3.4,side:.9,bw:1.5,throw:9,fly:12,shift:.35,lane:.35,lw:.95,blow:.28,late:.35,lcap:.25,rot:.12,minr:7,
+const K=S.K={yk:1.35,wf:.9,wr:1,soft:.35,hide:16,seen:.2,hw:4,cov:.35,inn:.5,look:.55,hold:.9,give:.5,life:4,plan:120,work:600,cap:600,air:8,wait:3.4,side:.9,bw:1.5,throw:9,fly:12,shift:.35,lane:.35,lw:.95,blow:.28,late:.35,lcap:.25,rot:.12,minr:7,
   /* the same for S and every E: width of the hero's ground, how much of a low monster's height stays free in front of the hero, where on the way in it likes to stop */
   hero:12,fy:.5,near:.97,var:.2};
 const N0=()=>({plan:0,way:0,raster:0,settle:0,unsettle:0,expire:0,yield:0,over:0,loose:0,hero:0,fix:0,jump:0,refused:{},tight:0,turnwait:0,held:0,forced:{}});
@@ -23,7 +23,7 @@ S.init=g=>{G=g;was=C.on;if(S.on)C.on=true/* drawing and choosing by sight come f
 /* ---------- sizes ---------- */
 const META={},FT=new Map();S.badMeta=[];S.noMeta=[];/* kinds met in the game without a line in the table: they get a round ground guessed from the picture, and that is said aloud */
 /* one line of the table is used only if all of it makes sense */
-S.checkMeta=(k,q)=>{const n=v=>typeof v==='number'&&v>0&&v<400,e=[];if(!q||typeof q!=='object')return['없음'];for(const f of['ground','trunk','tall','arm'])if(!n(q[f]))e.push(f);if(!Array.isArray(q.pic)||q.pic.length!==8||!q.pic.every(n))e.push('pic');if(q.long!=null&&(!Array.isArray(q.long)||q.long.length!==2||!q.long.every(n)||q.long[1]<q.long[0]))e.push('long');for(const f in q)if(!['ground','trunk','tall','arm','pic','long'].includes(f))e.push('모르는 항목 '+f);return e};
+S.checkMeta=(k,q)=>{const n=v=>typeof v==='number'&&v>0&&v<400,e=[];if(!q||typeof q!=='object')return['없음'];for(const f of['ground','trunk','tall','arm'])if(!n(q[f]))e.push(f);if(!Array.isArray(q.pic)||q.pic.length!==8||!q.pic.every(n))e.push('pic');if(q.long!=null&&(!Array.isArray(q.long)||q.long.length!==2||!q.long.every(n)||q.long[1]<q.long[0]))e.push('long');if(q.miss!=null&&(!Array.isArray(q.miss)||q.miss.length!==16||!q.miss.every(v=>v>=0&&v<100)))e.push('miss');for(const f in q)if(!['ground','trunk','tall','arm','pic','long','miss'].includes(f))e.push('모르는 항목 '+f);return e};
 S.meta=(k,q)=>{const e=S.checkMeta(k,q);if(e.length){S.badMeta.push(k+': '+e.join(', '));console.warn('spacemeta',k,e.join(', '));return false}META[k]=q;FT.delete(k);return true};
 for(const k in window.SPACEMETA||{})S.meta(k,window.SPACEMETA[k]);
 /* the ground a body takes: a capsule along the way it faces, r: half its width, c: half the length of its middle line. Those on two feet are round (c 0) */
@@ -66,8 +66,10 @@ const turn=(a,b)=>{let e=a-b;while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;retu
 /* ---------- distances: the body radius is taken off once, in edge() ---------- */
 const cdist=m=>hyp(m.x-G.P.x,m.y-G.P.y),edge=m=>cdist(m)-G.bodyR(m);
 const reachS=(m,dx,dy)=>G.stop(dx||.001,dy);/* from the edge, exactly the game's own rule */
+/* how far the painted weapon falls short of the hero's body when it strikes from 1.2 tiles (miss in the table, px, by the bearing it stands at: measured on the pictures, see docs/crowd-space-result.md). It comes closer by as much, less K.air px, but never closer than the game's own distance: what is seen to hit is what hits */
+const short=(q,dx,dy)=>{if(!q||!q.miss)return 0;const a=(Math.atan2(dy,dx)+TAU)%TAU/.39269908,i=Math.floor(a),t=a-i;return Math.max(0,q.miss[i&15]*(1-t)+q.miss[(i+1)&15]*t-K.air)};
 /* E: from the centre. The old distance plus the length of arm and weapon (arm in the table, not the width of the picture), never more than FAR (or the old distance where that is longer) */
-const reachE=(m,dx,dy)=>{const b=G.stop(dx||.001,dy)+G.bodyR(m),d=hyp(dx,dy)||.001,X=(dx-dy)*G.HW,Y=(dx+dy)*G.HH,p=hyp(X,Y)/d||1,q=META[m.type];return Math.max(b,Math.min(FAR[S.mode],b+(q?q.arm:foot(m))/p))};
+const reachE=(m,dx,dy)=>{const b=G.stop(dx||.001,dy)+G.bodyR(m),d=hyp(dx,dy)||.001,X=(dx-dy)*G.HW,Y=(dx+dy)*G.HH,p=hyp(X,Y)/d||1,q=META[m.type];return Math.max(b,Math.min(FAR[S.mode],b+(q?q.arm:foot(m))/p,(w=>w>0?1.2-w/p:9)(short(q,dx,dy))))};
 /* farthest centre distance to strike from, at the bearing (dx,dy) */
 const reachC=(m,dx,dy)=>m.t.ranged?m.t.ranged+G.bodyR(m):FAR[S.mode]?reachE(m,dx,dy):reachS(m,dx,dy)+G.bodyR(m);S.reach=m=>reachC(m,m.x-G.P.x,m.y-G.P.y);
 /* the farthest it reaches at any bearing: no use in looking at places beyond */

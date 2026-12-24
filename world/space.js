@@ -77,7 +77,7 @@ const MO=new Map();const most=m=>{const k=m.type+S.mode;let r=MO.get(k);if(r==nu
 const can=m=>{const P=G.P,dx=m.x-P.x,dy=m.y-P.y;return(m.t.ranged?edge(m)<=m.t.ranged:FAR[S.mode]?hyp(dx,dy)<=reachE(m,dx,dy):edge(m)<=reachS(m,dx,dy))&&G.los(m.x,m.y,P.x,P.y)};S.can=can;
 /* ---------- state ---------- */
 /* h: 0 on its way, 1 stands in its place, 2 waits behind, 3 stands for one blow at a running hero's heels */
-const st=m=>m._sp||(m._sp={id:++ids,cr:((m.hx*12.9898+m.hy*78.233+(m.ph||0)*3.7)%1+1)%1,on:0,h:0,g:null,k:0,way:null,exp:0,prog:0,pd:9,life:0,lay:0,v:0,hd:0,sd:0,stop:0,bl:0,ask:0,at:0,out:0,lg:null,ht:0,ov:0,idle:0,tw:0,lk:null,born:0,fa:0,hx:0,hy:0,wd:0,vc:0,ck:0,yu:0,no:0,nx:0,ny:0,cl:0,lt:0,ls:false,nt:0,wx:null,wy:0,rt:0,up:0,jam:0,bk:0,bx:0,by:0,re:0,ru:0,rw:0,rs:0,as:0,au:0,fu:0,fz:null,mk:0,mt:0,mx:1e9,my:0,dk:-1,dw:0,ds:0,dg:0,dc:-9,dl:0,dp:-1,df:0,mvd:0,rx:0,ry:0,cell:0,since:0,px:0,py:0,tight:0,tk:0,fx:0,miss:0,two:0,sh:0,bt:0,turned:0,air:false,fall:null,hop:null,la:null,jz:0,pt:-1,gave:-9,mvt:0});
+const st=m=>m._sp||(m._sp={id:++ids,cr:((m.hx*12.9898+m.hy*78.233+(m.ph||0)*3.7)%1+1)%1,on:0,h:0,g:null,k:0,way:null,exp:0,prog:0,pd:9,life:0,lay:0,v:0,hd:0,sd:0,stop:0,bl:0,ask:0,at:0,out:0,lg:null,ht:0,ov:0,idle:0,tw:0,lk:null,born:0,fa:0,hx:0,hy:0,wd:0,vc:0,ck:0,yu:0,no:0,nx:0,ny:0,cl:0,lt:0,ls:false,nt:0,wx:null,wy:0,rt:0,up:0,jam:0,bk:0,bx:0,by:0,re:0,ru:0,rw:0,rs:0,as:0,au:0,fu:0,fz:null,fw:0,hw:0,mk:0,mt:0,ax:0,ay:0,an:0,mx:1e9,my:0,dk:-1,dw:0,ds:0,dg:0,dc:-9,dl:0,dp:-1,df:0,mvd:0,rx:0,ry:0,cell:0,since:0,px:0,py:0,tight:0,tk:0,fx:0,miss:0,two:0,sh:0,bt:0,turned:0,air:false,fall:null,hop:null,la:null,jz:0,pt:-1,gave:-9,mvt:0});
 S.state=st;
 /* ---------- who is where: ground squares of two tiles ---------- */
 const HC=2,HN2=64,HS=Array.from({length:HN2*HN2},()=>[]),hk=(x,y)=>(Math.floor(x/HC)&63)*HN2+(Math.floor(y/HC)&63),USED=[];/* the table is 128 tiles wide and wraps round; all bodies are within 30 tiles of the hero */
@@ -163,7 +163,7 @@ function reserve(m,x,y,k,fly){const s=m._sp;vec(m,G.P.x-x,G.P.y-y);const px=VX,p
 const take=(m,b)=>reserve(m,b[0],b[1],hyp(b[0]-G.P.x,b[1]-G.P.y)<=lim(m,b[0],b[1])?1:2);/* for a substitute place: what it is good for depends on where it is */
 /* the same for every monster, chosen by the player or not */
 const lim=(m,x,y)=>reachC(m,x-G.P.x,y-G.P.y)*.985;
-const no=(m,x,y)=>{const s=m._sp;if(!(s.no>now))return false;for(const q of s.nl)if(q[2]>now&&(q[3]==null||q[3]===vac&&hyp(G.P.x-q[4],G.P.y-q[5])<.3)&&hyp(G.P.x+q[0]-x,G.P.y+q[1]-y)<.5)return true;return false};
+const no=(m,x,y)=>{const s=m._sp;if(!(s.no>now))return false;for(const q of s.nl)if(q[2]>now&&(q[3]==null||q[3]===vac&&hyp(G.P.x-q[4],G.P.y-q[5])<.3)&&hyp(G.P.x+q[0]-x,G.P.y+q[1]-y)<(q[3]==null?.5:.3))return true;return false};
 /* remembers for t seconds that it could not get to (x,y): the last few such places. tried: it has walked there and did not get through, so there is no use in trying again before one of those who strike there leaves or the hero moves */
 const deny=(m,x,y,t,tried)=>{const s=m._sp;if(!(s.no>now))s.nl=[];else if(s.nl.length>7)s.nl.shift();s.nl.push(tried?[x-G.P.x,y-G.P.y,now+t,vac,G.P.x,G.P.y]:[x-G.P.x,y-G.P.y,now+t]);s.no=Math.max(s.no||0,now+t)};
 /* candidate places in reused rows [cost,x,y] */
@@ -180,7 +180,7 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
   /* is there room among those that stand and the places taken */
   let last=0;/* whoever was in the way of the last candidate is asked first */
   const room=(x,y)=>{const X=(x-y)*HW,Y=(x+y)*FY;vec(m,P.x-x,P.y-y);const px=VX,py=VY;let ok=true,dg=-1;for(let z=-1;z<sn;z++){const i=z<0?last:z;if(i>=sn)break;UN++;const a=SX[i]-X,e=SY[i]-Y,n=SN[i]*fn-.01;if((a*a+e*e<n*n)||(cm||SP[i]||SQ[i])&&sd2(a,e,px,py,SP[i],SQ[i])<n*n){const o=SO[i]._sp;if(o.on&&!o.h&&!o.air&&(k<o.k||k===o.k&&(dg<0?dg=hyp(x-m.x,y-m.y)+K.give:dg)<hyp(o.g[0]-SO[i].x,o.g[1]-SO[i].y)))continue;last=i;ok=false;break}}return ok};
-  const far2=far*far,add1=(x,y)=>{const u=x-P.x,v=y-P.y,q2=u*u+v*v;if(q2>far2)return;const q=Math.sqrt(q2);cand(k===2?hyp(x-m.x,y-m.y)+q*1.1:abs(turn(Math.atan2(v,u),a0))*Math.min(d,q+.7)+abs(d-q)*.8+(rg?0:q*K.inn),x,y)};
+  const far2=far*far,add1=(x,y)=>{const u=x-P.x,v=y-P.y,q2=u*u+v*v;if(q2>far2)return;const q=Math.sqrt(q2);cand(k===2?hyp(x-m.x,y-m.y)+q*1.1:!rg&&d<.75?hyp(x-m.x,y-m.y)/* the hero stopped on top of it: the shortest way out */:abs(turn(Math.atan2(v,u),a0))*Math.min(d,q+.7)+abs(d-q)*.8+(rg?0:q*K.inn),x,y)};
   if(!rg||k===2){BX[0]=P.x;BY[0]=P.y;BR[0]=(foot(m)+K.hero)*.5*(1.01+.12*s.cr);BP[0]=BQ[0]=0;bn=1}
   /* the ground that is taken: whoever stands, and every reservation it may not take over (see open) */
   const bf=k===1&&!rg?far+1:k===2?3.2:3;
@@ -199,7 +199,7 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
       for(let n=li+lj?3:1;n--;){const p=(L2+a*a-b*b)/(2*L),h2=a*a-p*p;ok=h2>=0;if(!ok)break;const h=Math.sqrt(h2)*e;x=(X*p-Y*h)/L;y=(Y*p+X*h)/L;if(n){a=rad(i,x/a,y/a);b=rad(j,(x-X)/b,(y-Y)/b)}}
       if(ok)w1(x,y,i)}}
   /* nothing found that way, or no way to it: a wall may bound the room that is left, and then no body touches it. The ground about the hero is gone through square by square */
-  if(fl&&rg)for(let i=0;i<wn;i++){const t=WQ[i];add1((t%GN+WR.x+.5)*CS,(((t/GN)|0)+WR.y+.5)*CS)}
+  if(fl&&rg)for(let i=0;i<W1.n;i++){const t=W1.q[i];add1((t%GN+W1.x+.5)*CS,(((t/GN)|0)+W1.y+.5)*CS)}
   if(fl&&!rg){const n=Math.ceil(R/.15);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(i*i+j*j<=n*n&&i*i+j*j>5)add1(P.x+i*.15,P.y+j*.15)}
   /* cheapest first; a place where arms and weapons would cover a neighbour costs a little more */
   let b=null,bc=1e9;const u1=UN+K.cap;UN+=cn*.35+bn*4;heap();while(cn){const w=cpop();if(w[0]>=bc||b&&UN>u1)break;/* the rest can only be dearer; or it has looked long enough and has a good one */const x=w[1],y=w[2];UN+=.25;
@@ -219,7 +219,7 @@ const ground=(i,j)=>{const k=i*65536+j;let v=TER.get(k);if(v==null){v=G.free((i+
 const cls=m=>{const w=foot(m)+shp(m).c*.6;return w<=SZ[0]?0:w<=SZ[1]?1:w<=SZ[2]?2:3};
 function raster(c){const r=RS[c],P=G.P,X=Math.floor(P.x/CS)-GN/2,Y=Math.floor(P.y/CS)-GN/2;if(r.ver===ver&&r.x===X&&r.y===Y)return r;S.stat.raster++;UN+=250;r.ver=ver;r.x=X;r.y=Y;const A=r.a;A.fill(0);
   for(const o of ALL){if(o._sp.air||!stands(o))continue;const q=o._sp,n=(SZ[c]+foot(o))*.5*K.wf*.96,R=Math.ceil((n+shp(o).c)/22/CS*.75)+1,ci=Math.floor(o.x/CS)-X,cj=Math.floor(o.y/CS)-Y;for(let j=Math.max(0,cj-R);j<=Math.min(GN-1,cj+R);j++)for(let i=Math.max(0,ci-R);i<=Math.min(GN-1,ci+R);i++)if(sep((i+X+.5)*CS,(j+Y+.5)*CS,0,0,o.x,o.y,q.px,q.py)<n)A[j*GN+i]=1}
-  {const ci=Math.floor(P.x/CS)-X,cj=Math.floor(P.y/CS)-Y;for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++)if(hyp((i+X+.5)*CS-P.x,(j+Y+.5)*CS-P.y)<.55)A[j*GN+i]=1}return r}
+  {const ci=Math.floor(P.x/CS)-X,cj=Math.floor(P.y/CS)-Y;for(let j=cj-3;j<=cj+3;j++)for(let i=ci-3;i<=ci+3;i++)if(gap((i+X+.5)*CS,(j+Y+.5)*CS,P.x,P.y)<(SZ[c]+K.hero)*.5*.88)A[j*GN+i]=1}return r}
 const QD=new Float32Array(GN*GN),QP=new Int16Array(GN*GN),QS=new Int32Array(GN*GN),QC=new Int32Array(GN*GN),NMAX=600,HK=new Float32Array(NMAX*8+16),HI=new Int16Array(NMAX*8+16);let HN=0,stamp=0;/* a square opened adds eight at most, so the heap cannot run over */
 const D8=[1,0,1,-1,0,1,0,1,1,0,-1,1,1,1,1.42,-1,-1,1.42,1,-1,1.42,-1,1,1.42];
 function hpush(d,k){let i=HN++;while(i){const p=(i-1)>>1;if(HK[p]<=d)break;HK[i]=HK[p];HI[i]=HI[p];i=p}HK[i]=d;HI[i]=k}
@@ -228,7 +228,9 @@ function hpop(){const r=HI[0],d=HK[--HN],k=HI[HN];let i=0;for(;;){let c=i*2+1;if
 /* what the lengths of two bodies add when one walks towards the other */
 const along=(m,o,X,Y)=>{const c=shp(m).c,q=o._sp;if(!c&&!q.px&&!q.py)return 0;return(c*.7+abs(q.px*X+q.py*Y)/(Math.sqrt(X*X+Y*Y)||1))*.85};
 function hit(m,cx,cy,L,Q,only){const X=(cx-cy)*G.HW,Y=(cx+cy)*G.HH*K.yk,v2=X*X+Y*Y;let b=1;for(const o of Q){if(o===m||only&&!stands(o))continue;const u=o.x-m.x,v=o.y-m.y,ox=(u-v)*G.HW,oy=(u+v)*G.HH*K.yk,n=need(m,o)*WF+along(m,o,ox,oy),t=(ox*X+oy*Y)/v2;if(t<=0)continue;const g2=ox*ox+oy*oy,c2=g2-t*t*v2;if(c2>=n*n)continue;if(g2<n*n)return 0;const e=(t-Math.sqrt((n*n-c2)/v2))/L;if(e<b)b=Math.max(0,e)}return b}
-const straight=(m,x,y)=>{const u=x-m.x,v=y-m.y,L=hyp(u,v);if(L<.05)return true;const P=G.P,t=((P.x-m.x)*u+(P.y-m.y)*v)/(L*L);if(t>0&&t<1&&hyp(m.x+u*t-P.x,m.y+v*t-P.y)<.5&&hyp(x-P.x,y-P.y)>.4)return false;return hit(m,u/L,v/L,L,near(m.x+u/2,m.y+v/2,L/2+NR(m),NS),true)>=1&&line(m.x,m.y,x,y,0)/* what one can see over (water, a low fence) one can not always walk over */};
+/* how near its middle comes to the hero's on its way past, px: it goes round the hero, not through */
+const hr=m=>(foot(m)+K.hero)*.5*.88;
+const straight=(m,x,y)=>{const u=x-m.x,v=y-m.y,L=hyp(u,v);if(L<.05)return true;const P=G.P,a=P.x-m.x,b=P.y-m.y,X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk,A=(a-b)*G.HW,B=(a+b)*G.HH*K.yk,t=(A*X+B*Y)/(X*X+Y*Y),h=hr(m);if(t>0&&t<1&&hyp(A-X*t,B-Y*t)<h&&A*A+B*B>h*h)return false;return hit(m,u/L,v/L,L,near(m.x+u/2,m.y+v/2,L/2+NR(m),NS),true)>=1&&line(m.x,m.y,x,y,0)/* what one can see over (water, a low fence) one can not always walk over */};
 /* is (x,y) a step out of those it was set down in, and into nobody else */
 const out=(m,x,y)=>{const s=m._sp;for(const o of near(x,y,NR(m),PB)){if(o===m||!stands(o))continue;const q=o._sp,g=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*K.wf&&g<S.sep(m,o)+.5)return false}return true};
 /* A place shut in by those that stand is mostly a small pocket: looked at from inside, that shows after a few squares, where the search from outside would go through hundreds */
@@ -238,11 +240,12 @@ function shut(r,ex,ey,sx,sy){const A=r.a;stamp++;let n=0,h=0;const add=(i,j)=>{i
 /* the last bit from the middle of a square to the place itself, past those that stand: the squares are too coarse for it */
 function leg(m,x,y,gx,gy){const s=m._sp,u=gx-x,v=gy-y,l=hyp(u,v);if(l<.05)return true;const n=Math.ceil(l/.12),Q=near(gx,gy,NR(m)+l,NS);for(const o of Q){if(o===m||!stands(o))continue;const q=o._sp,w=need(m,o)*K.wf*.98;let z=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);for(let i=1;i<=n;i++){const e=sep(x+u*i/n,y+v*i/n,s.px,s.py,o.x,o.y,q.px,q.py);if(e<w&&e<z-.01)return false;z=e}}return true}
 /* All the ground m can walk to near the hero, between those that stand. When the cheapest place turned out to have no way, only places on this ground are compared (place with fl): else the same few behind a wall or a comrade would come up again and again and the one it can get to would never have its turn */
-const WT=new Int32Array(GN*GN),WQ=new Int16Array(GN*GN);let wid=0,wn=0,WR=null;
-function flood(m){const r=WR=raster(cls(m)),A=r.a,P=G.P,sx=Math.floor(m.x/CS)-r.x,sy=Math.floor(m.y/CS)-r.y;wid++;if(sx<0||sy<0||sx>=GN||sy>=GN)return false;let h=0,n=0;WT[sy*GN+sx]=wid;WQ[n++]=sy*GN+sx;const L=Math.max(cdist(m),most(m)+1)+1.6;
-  while(h<n){const t=WQ[h++],i=t%GN,j=(t/GN)|0;for(let q=0;q<24;q+=3){const p=i+D8[q],w=j+D8[q+1];if(p<0||w<0||p>=GN||w>=GN)continue;const u=w*GN+p;if(WT[u]===wid||A[u]&&abs(p-sx)+abs(w-sy)>1||!ground(p+r.x,w+r.y))continue;if(p!==i&&w!==j&&(!ground(p+r.x,j+r.y)||!ground(i+r.x,w+r.y)))continue;if(hyp((p+r.x+.5)*CS-P.x,(w+r.y+.5)*CS-P.y)>L)continue;WT[u]=wid;WQ[n++]=u}}
-  wn=n;UN+=n*.4;S.stat.flood=(S.stat.flood||0)+1;return true}
-const wet=(m,x,y)=>{const r=WR,i=Math.floor(x/CS)-r.x,j=Math.floor(y/CS)-r.y;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const p=i+a,w=j+b;if(p>=0&&w>=0&&p<GN&&w<GN&&WT[w*GN+p]===wid&&leg(m,(p+r.x+.5)*CS,(w+r.y+.5)*CS,x,y))return true}return false};
+const FLD=SZ.map(()=>({t:new Uint8Array(GN*GN),q:new Int16Array(GN*GN),n:0,ver:-1,x:0,y:0}));let W1=null;/* the last flood per body size: whoever stands on the same ground uses it as well */
+const inside=(m,f)=>{const i=Math.floor(m.x/CS)-f.x,j=Math.floor(m.y/CS)-f.y;return i>=0&&j>=0&&i<GN&&j<GN&&f.t[j*GN+i]===1};
+function flood(m){const c=cls(m),r=raster(c),f=W1=FLD[c],A=r.a,P=G.P;if(f.ver===r.ver&&f.x===r.x&&f.y===r.y&&inside(m,f))return true;const sx=Math.floor(m.x/CS)-r.x,sy=Math.floor(m.y/CS)-r.y;f.ver=-1;if(sx<0||sy<0||sx>=GN||sy>=GN)return false;f.ver=r.ver;f.x=r.x;f.y=r.y;const T=f.t,Q=f.q;T.fill(0);let h=0,n=0;T[sy*GN+sx]=1;Q[n++]=sy*GN+sx;const L=Math.max(cdist(m),most(m)+1,5)+1.6;
+  while(h<n){const t=Q[h++],i=t%GN,j=(t/GN)|0;for(let q=0;q<24;q+=3){const p=i+D8[q],w=j+D8[q+1];if(p<0||w<0||p>=GN||w>=GN)continue;const u=w*GN+p;if(T[u]||A[u]&&abs(p-sx)+abs(w-sy)>1||!ground(p+r.x,w+r.y))continue;if(p!==i&&w!==j&&(!ground(p+r.x,j+r.y)||!ground(i+r.x,w+r.y)))continue;const a=(p+r.x+.5)*CS-P.x,b=(w+r.y+.5)*CS-P.y;if(a*a+b*b>L*L)continue;T[u]=1;Q[n++]=u}}
+  f.n=n;UN+=n*.4;S.stat.flood=(S.stat.flood||0)+1;return true}
+const wet=(m,x,y)=>{const r=W1,i=Math.floor(x/CS)-r.x,j=Math.floor(y/CS)-r.y;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const p=i+a,w=j+b;if(p>=0&&w>=0&&p<GN&&w<GN&&r.t[w*GN+p]&&leg(m,(p+r.x+.5)*CS,(w+r.y+.5)*CS,x,y))return true}return false};
 /* false: there is no way at all */
 function way(m,g){const s=m._sp;s.way=null;if(straight(m,g[0],g[1]))return true;S.stat.way++;const r=raster(cls(m)),A=r.a,sx=Math.floor(m.x/CS)-r.x,sy=Math.floor(m.y/CS)-r.y,ex=Math.floor(g[0]/CS)-r.x,ey=Math.floor(g[1]/CS)-r.y;if(sx<0||sy<0||ex<0||ey<0||sx>=GN||sy>=GN||ex>=GN||ey>=GN)return true;
   if(!s.tight&&shut(r,ex,ey,sx,sy)){S.stat.shut=(S.stat.shut||0)+1;return false}
@@ -281,12 +284,14 @@ const ahead=(m,x,y)=>{const u=x-m.x,v=y-m.y,l=hyp(u,v)||1;return hit(m,u/l,v/l,.
 function uncork(m,x,y){const u=x-m.x,v=y-m.y,l=hyp(u,v)||1;for(const o of near(m.x,m.y,NR(m)+.5,NS)){if(o===m||!o.t.ranged||!o._sp.on||!o._sp.h||o._sp.up>now||o.ak>K.blow)continue;const a=o.x-m.x,b=o.y-m.y,e=hyp(a,b)||1;if((a*u+b*v)/(e*l)>.35&&S.sep(m,o)<need(m,o)*1.5&&hyp(o.x-G.P.x,o.y-G.P.y)>2.2){o._sp.up=now+1.4;S.stat.uncork=(S.stat.uncork||0)+1}}}
 /* Several come to a narrow place from different sides and hold each other fast there. Whoever has the shorter way left goes first: those who touch it and have the longer way, on their feet or waiting, take a step back, and so do those behind them */
 function giveway(m,x,y,wide){const w=round1(m);for(const o of near(m.x,m.y,NR(m)+.3,NQ).slice()){const q=o._sp;if(o===m||!q.on||q.h===1||q.h===3||o.ak>0||q.air||q.bk>now||S.sep(m,o)>need(m,o)*1.2)continue;const v=round1(o);if(v<w-.01||v-w<.01&&q.id<m._sp.id)continue;const a=o.x-m.x,b=o.y-m.y,e=hyp(a,b)||1;if(!wide&&(a*x+b*y)/e<.2)continue;/* wedged between a corner and somebody beside or behind it: that one goes back as well */if(q.h)leave(o);q.bk=now+.35+q.cr*.2;q.bx=a/e;q.by=b/e;S.stat.back=(S.stat.back||0)+1}}
+const tightspot=m=>{for(let i=0;i<8;i++)if(!G.free(m.x+cos(i*.785)*.6,m.y+sin(i*.785)*.6))return true;return false};
 /* its feet are inside a wall (thrown or set down there): it walks out to the nearest open ground, it is not lifted out */
 function climb(m,dt){for(let r=.06;r<1.6;r+=.08)for(let i=0;i<16;i++){const a=i*.3927,x=m.x+cos(a)*r,y=m.y+sin(a)*r;if(!G.free(x,y)||r<.9&&touch(m,x,y))continue;const l=Math.min(1,G.speed(m)*dt/r);m.x+=(x-m.x)*l;m.y+=(y-m.y)*l;sync(m);m._sp.mvd=1;m._sp.hd=a;return true}return false}
 /* ---------- requests: worked off by time, not by frames, so every device decides equally fast ---------- */
 const RQ=[];let tok=0,bud=0;
 const ask=m=>{const s=m._sp;if(!s.ask){s.ask=1;s.at=now;RQ.push(m)}};
 const fkey=m=>m.type+(Math.floor((Math.atan2(m.y-G.P.y,m.x-G.P.x)+TAU)/.7854)&7);/* those of a kind that come from the same side */
+const FZ=new Map();/* the same after the whole ground was gone through: then it holds for all of that kind who stand on the same ground, from whatever side */
 const nope=m=>{const q=!m.t.ranged&&FULL.get(fkey(m));return q&&now<q[3]&&q[0]===rel&&q[1]===G.P.x&&q[2]===G.P.y};
 /* can a long body, arriving at g the way it will, still come round to face the hero there, between those that stand? Else it would lie across in a place it holds for nothing */
 function turns(m,g){const s=m._sp;if(!shp(m).c)return true;const w=s.way,q=w&&w.length>1?w[w.length-2]:m,x0=m.x,y0=m.y,p0=s.px,q0=s.py;const ux=g[0]-(q===m?m.x:q[0]),uy=g[1]-(q===m?m.y:q[1]);if(hyp(ux,uy)>.12){vec(m,ux,uy);s.px=VX;s.py=VY}m.x=g[0];m.y=g[1];const ok=swing(m,G.P.x-g[0],G.P.y-g[1],stands);m.x=x0;m.y=y0;s.px=p0;s.py=q0;return ok}
@@ -299,7 +304,7 @@ const go2=(m,g,k)=>{const s=m._sp,w=s.way;if(s.h)leave(m);if(reserve(m,g[0],g[1]
 /* how much is hidden when m waits at (x,y): of the one it covers most, or of itself (0 to 1), as in place() */
 function cover(m,x,y){const P=G.P,X=(x-y)*G.HW,Y=(x+y)*G.HH,fa=full(m,Math.atan2(y-P.y,x-P.x)),hm=tall(m);let w=0;for(const o of near(x,y,3,NQ)){const og=o._sp.g;if(o===m||!stands(o)&&!og)continue;const ox=stands(o)?o.x:og[0],oy=stands(o)?o.y:og[1],a=(ox-oy)*G.HW-X,v=(ox+oy)*G.HH-Y,fo=full(o,Math.atan2(oy-P.y,ox-P.x)),ho=tall(o),wb=v>0?fa:fo,wf=v>0?fo:fa,hx=Math.min(1,((wb+wf*.8)*.5-abs(a))/wb),hy=Math.min(1,((v>0?ho:hm)-abs(v))/(v>0?hm:ho));if(hx>0&&hy>0)w=Math.max(w,hx*hy)}return w}
 function plan(m){const s=m._sp,P=G.P;S.stat.plan++;if(m.dead||!s.on||s.h===1||s.h===3){s.two=0;return}const old=s.g;s.g=null;const d=cdist(m);let f1=false;
-  if(!s.two&&d<reachC(m,m.x-P.x,m.y-P.y)+5&&HV[2]<=.12&&(d<reachC(m,m.x-P.x,m.y-P.y)+.2||!nope(m))){/* who stands right behind the front looks for itself: the gap may be a hand's breadth away */f1=true;const z=s.fz;if(!(z&&now<z[3]&&z[0]===rel&&z[1]===P.x&&z[2]===P.y))for(let i=0;i<2;i++){const fl=s.fu>now&&flood(m),g=place(m,1,fl);if(!g){if(fl){s.fz=[rel,P.x,P.y,now+1.2];if(!m.t.ranged){if(s.no<=now)FULL.set(fkey(m),[rel,P.x,P.y,now+.8]);moveup(m)}}/* nothing to be had until somebody leaves or the hero moves */else{s.fu=now+4;if(UN<K.work*.6)continue}break}const w0=s.h;if(reach(m,g)){go2(m,g,1);return}s.h=w0;deny(m,g[0],g[1],1);s.fu=now+4;if(UN>K.work*.35)break/* the next one is tried another moment */}}
+  if(!s.two&&d<reachC(m,m.x-P.x,m.y-P.y)+5&&HV[2]<=.12&&(d<reachC(m,m.x-P.x,m.y-P.y)+.2||!nope(m))){/* who stands right behind the front looks for itself: the gap may be a hand's breadth away */f1=true;const old1=z=>z&&now<z[3]&&z[0]===rel&&z[1]===P.x&&z[2]===P.y;if(!old1(s.fz)&&!(old1(FZ.get(m.type))&&inside(m,FLD[cls(m)])))for(let i=0;i<2;i++){const fl=s.fu>now&&flood(m),g=place(m,1,fl);if(!g){if(fl){s.fz=[rel,P.x,P.y,now+1.2];if(s.no<=now)FZ.set(m.type,s.fz);if(!m.t.ranged){if(s.no<=now)FULL.set(fkey(m),[rel,P.x,P.y,now+.8]);moveup(m)}}/* nothing to be had until somebody leaves or the hero moves */else{s.fu=now+4;if(UN<K.work*.6)continue}break}const w0=s.h;if(reach(m,g)){go2(m,g,1);return}s.h=w0;deny(m,g[0],g[1],1);s.fu=now+4;if(UN>K.work*.35)break/* the next one is tried another moment */}}
   if(s.h===2&&s.tight){/* no ground of its own: any place it can get to will do */s.way=null;s.vc=vac;for(const k of ONE){if(k>0&&(f1||s.two))continue;if(UN>K.work*.45&&s.two<2){s.two=s.two?2:1;ask(m);return}/* the rest another moment */const g=place(m,k<0?2:1);if(g&&(k<0?way:reach)(m,g)){s.two=0;go2(m,g,k<0?2:1);return}}if(UN>K.work*.45&&s.two<2){s.two=2;ask(m);return}s.two=0;const g=spot(m,m.x,m.y,3.4,m.x,m.y);UN+=300;if(g&&way(m,g))go2(m,g,hyp(g[0]-P.x,g[1]-P.y)<=lim(m,g[0],g[1])?1:2);return}
   if(s.h===2){s.way=null;if(UN>K.work*.45&&!s.two){s.two=1;ask(m);return}s.two=0;const nr=d>s.wd+.45||d>reachC(m,m.x-P.x,m.y-P.y)+1.1,cv=now>s.mvt?cover(m,m.x,m.y):0,g=nr||cv>K.cov?place(m,2):null;s.vc=vac;if(!g)return;const e=hyp(g[0]-P.x,g[1]-P.y);
     if((nr&&e<d-.45||cv>K.cov&&e<d+1&&cover(m,g[0],g[1])<cv-.25)&&way(m,g)){s.mvt=now+3;go2(m,g,2)}return}/* it waits right in front of a smaller one, or behind a large one: a few steps to where both are seen, not more often than every three seconds */
@@ -313,10 +318,10 @@ function work(dt){tok=Math.min(8,tok+dt*K.plan);if(!RQ.length)return;/* counted 
 const OFF=[0,.3,-.3,.6,-.6,.95,-.95,1.3,-1.3,1.7,-1.7,2.1,-2.1];
 const TX=[],TY=[],TN=[],TG2=[];
 function step(m,tx,ty,dt){const P=G.P,s=m._sp,ex=tx-m.x,ey=ty-m.y,D=hyp(ex,ey);if(D<.004)return true;if(s.stop>now){s.v=0;return false}
-  const a0=Math.atan2(ey,ex),L=Math.min(K.look,D),hd=s.v>.05?s.hd:a0,h0=cdist(m);let ba=null,bc=-9;/* whoever is close enough to matter, seen from here */
+  const a0=Math.atan2(ey,ex),L=Math.min(K.look,D),hd=s.v>.05?s.hd:a0,h0=gap(m.x,m.y,P.x,P.y),hm=hr(m);let ba=null,bc=-9;/* whoever is close enough to matter, seen from here */
   let qn=0;for(const o of near(m.x,m.y,NR(m)+L*1.55+.1,NS)){if(o===m)continue;const u=o.x-m.x,v=o.y-m.y,X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk,n=need(m,o)*WF+along(m,o,X,Y),g2=X*X+Y*Y;if(g2<(n+47*L)*(n+47*L)){TX[qn]=X;TY[qn]=Y;TN[qn]=n*n;TG2[qn]=g2;qn++}}
  
-  for(const o of OFF){const a=a0+o,cost=abs(o)*.55+abs(turn(a,hd))*.3+(s.sd&&o*s.sd<0?.35:0);if(1.1-cost<=bc)continue;const cx=cos(a),cy=sin(a);const h=hyp(m.x+cx*L-P.x,m.y+cy*L-P.y);if(h<.45&&h<h0)continue;
+  for(const o of OFF){const a=a0+o,cost=abs(o)*.55+abs(turn(a,hd))*.3+(s.sd&&o*s.sd<0?.35:0);if(1.1-cost<=bc)continue;const cx=cos(a),cy=sin(a);const lh=Math.min(L,.3),h=gap(m.x+cx*lh,m.y+cy*lh,P.x,P.y);if(h<hm&&h<h0)continue;
     let f=1;if(qn){const X=(cx-cy)*G.HW,Y=(cx+cy)*G.HH*K.yk,v2=X*X+Y*Y;for(let i=0;i<qn;i++){const t=(TX[i]*X+TY[i]*Y)/v2;if(t<=0)continue;const c2=TG2[i]-t*t*v2;if(c2>=TN[i])continue;if(TG2[i]<TN[i]){f=0;break}const e=(t-Math.sqrt((TN[i]-c2)/v2))/L;if(e<f)f=Math.max(0,e)}}if(f<.2)continue;const c=f*1.1-cost;if(c>bc&&G.free(m.x+cx*Math.min(.14,D),m.y+cy*Math.min(.14,D))){bc=c;ba=a}}
   /* the last steps into a gap between long bodies: the look ahead takes them for wider than they are, the step itself (walk) measures exactly */
   let tight=false;if(ba==null&&D<.7){ba=a0;tight=true}
@@ -344,9 +349,12 @@ const T=[0,0];
 S.go=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s.on=1;s.since=now;MV.push(m)}s.mvd=0;s.fc=0;if(s.fall)return 2;
   const run=HV[2]>.12&&!m.t.ranged,R=reachC(m,dx,dy);
   /* a wall between, or nothing but a long way round: the shared map of ways leads (trail) */
-  const wl=sees(m,d),wall=!wl&&!(m.t.ranged&&d<=R&&G.los(m.x,m.y,P.x,P.y))&&(!G.los(m.x,m.y,P.x,P.y)||round1(m)>d+1.2),corked=s.up>now&&d>2,far=d>=R+3.2||wall||corked;if(corked&&s.h&&!(m.ak>K.blow))leave(m);if(!s.air&&!G.free(m.x,m.y)&&climb(m,dt)){if(s.h||s.g)free_(m);return 2}
-  if(s.h===2&&far&&now>=s.rt){/* it stopped behind others on the way. As soon as they have moved on it follows */s.rt=now+.25+s.cr*.2;if((wl?ahead(m,P.x,P.y):trail(m)?ahead(m,s.wx,s.wy):round1(m)<0)||now-s.ht>1+s.cr)leave(m);else if(wl)uncork(m,P.x,P.y);else if(s.wx!=null)uncork(m,s.wx,s.wy)}
-  if(s.bk>now){if(!s.h&&!(m.ak>0)){if(s.g)free_(m);const x0=m.x,y0=m.y;step(m,m.x+s.bx*.6,m.y+s.by*.6,dt);if(hyp(m.x-x0,m.y-y0)<G.speed(m)*dt*.3)giveway(m,s.bx,s.by,false);return 2}s.bk=0}
+  const wl=sees(m,d),wa=!wl&&!(m.t.ranged&&d<=R&&G.los(m.x,m.y,P.x,P.y)),wall=wa&&(s.fw>now||!G.los(m.x,m.y,P.x,P.y)||round1(m)>d+1.2),corked=s.up>now&&d>2,far=d>=R+3.2||wall||corked;if(wall&&!(s.fw>now))s.fw=now+1.5;/* it keeps to the map for a while: the other way finding may know another way round, and at the edge of sight it would go to and fro between the two */if(corked&&s.h&&!(m.ak>K.blow))leave(m);if(!s.air&&!G.free(m.x,m.y)&&climb(m,dt)){if(s.h||s.g)free_(m);return 2}
+  if(s.h===2&&far&&now>=s.rt){/* it stopped behind others on the way. As soon as they have moved on it follows */s.rt=now+.25+s.cr*.2;const ok=wl?ahead(m,P.x,P.y):trail(m)?ahead(m,s.wx,s.wy):round1(m)<0;if(!ok&&(wl||s.wx!=null))uncork(m,wl?P.x:s.wx,wl?P.y:s.wy);if(ok||now-s.ht>1+s.cr)leave(m)}
+  if(s.bk>now){if(!s.h&&!(m.ak>0)){if(s.g)free_(m);const x0=m.x,y0=m.y;step(m,m.x+s.bx*.6,m.y+s.by*.6,dt);if(hyp(m.x-x0,m.y-y0)<G.speed(m)*dt*.3)giveway(m,s.bx,s.by,false);return 2}s.bk=0;if(!s.h)s.hw=now+.45/* and lets the other one pass */}
+  if(s.hw>now&&!s.h&&!(m.ak>0)){s.v=0;s.idle=0;return 2}
+  /* on its feet for long and yet on the same spot, going to and fro: what it was after is dropped, those who touch it make room */
+  if(s.h||hyp(m.x-s.ax,m.y-s.ay)>.35){s.ax=m.x;s.ay=m.y;s.an=now}else if(now-s.an>2.5&&!run){s.an=now;S.stat.loop=(S.stat.loop||0)+1;if(s.g){deny(m,s.g[0],s.g[1],9,true);free_(m)}s.fu=now+4;s.nt=0;s.wx=null;giveway(m,0,0,true)}
   if(s.yu>now&&d<R+1.2){s.v=0;return s.h===1&&can(m)?0:s.h?2:idle(m,dt,true)}
   if(s.h===3){if(m.ak>K.blow)return 2;s.h=0;ver++;if(!run&&post(m)){settle(m,1);return 0}}
   if(s.h===1){if(can(m)){s.out=0;/* the hero has gone round it and there is no room to turn: it does not strike sideways */if(!(m.ak>0)&&off(m)>K.side){s.tw+=dt;S.stat.turnwait+=dt;if(s.tw>.5){leave(m);ask(m)}return 2}s.tw=0;if(m.ak>0||now<s.ck)return 0;s.ck=now+.35;const o=over(m);if(o){if(o===2){S.stat.hero++;if(S.log)S.log('hero',m)}if(o===1){aside1(m,1);return 2}if(place(m,1))leave(m);else return 0;return 2}return 0}
@@ -356,7 +364,7 @@ S.go=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,
     leave(m)}
   m.ak=0;/* on its way it is no longer in the pose of its last blow */
   if(run){if(can(m)&&!(m.cd>0)&&open(m,m.x,m.y,.92)&&toHero(m)){free_(m);s.h=3;s.v=0;ver++;return 0}const q=d-R;if(q<-.05)s.cl=1;else if(q>.25)s.cl=0;if(s.cl){s.v=0;if(s.g)free_(m);return 2}}else s.cl=0;
-  if(run||far){if(s.g)free_(m);const fr=G.free(m.x,m.y);if(fr&&(wl||trail(m))){const X=wl?P.x-m.x:s.wx-m.x,Y=wl?P.y-m.y:s.wy-m.y,l=hyp(X,Y)||1;m.stuck=0;m.path=null;T[0]=X/l;T[1]=Y/l;if(run&&wl&&m!==TG&&d<7)lane(m,dx,dy,T);const q=wl?1:Math.min(1,Math.max(l,.05));const x0=m.x,y0=m.y,wf0=WF;if(!wl)WF=K.wf;step(m,m.x+T[0]*q,m.y+T[1]*q,dt);WF=wf0;if(hyp(m.x-x0,m.y-y0)<G.speed(m)*dt*.3){if((s.jam+=dt)>.5){s.jam=.2;uncork(m,m.x+T[0],m.y+T[1]);if(!wl)giveway(m,T[0],T[1],true)}}else s.jam=0;return run?2:idle(m,dt,d<R+K.wait+3)}
+  if(run||far){if(s.g)free_(m);const fr=G.free(m.x,m.y);if(fr&&(wl||trail(m))){const X=wl?P.x-m.x:s.wx-m.x,Y=wl?P.y-m.y:s.wy-m.y,l=hyp(X,Y)||1;m.stuck=0;m.path=null;T[0]=X/l;T[1]=Y/l;if(run&&wl&&m!==TG&&d<7)lane(m,dx,dy,T);const q=wl?1:Math.min(1,Math.max(l,.05));const x0=m.x,y0=m.y,wf0=WF;if(!wl)WF=K.wf;step(m,m.x+T[0]*q,m.y+T[1]*q,dt);WF=wf0;if(hyp(m.x-x0,m.y-y0)<G.speed(m)*dt*.3){if((s.jam+=dt)>.5){s.jam=.2;uncork(m,m.x+T[0],m.y+T[1]);giveway(m,T[0],T[1],true)}}else s.jam=0;return run?2:idle(m,dt,d<R+K.wait+3,1.1)}
     /* far, or round a corner: the game's own way finding gives the course, the step is ours */const x=m.x,y=m.y;if(s.g)free_(m);G.chase(m,dt);if(s.fx){s.fx=0;sync(m);return 2}/* lifted out of a wall by the game's rescue, and set down on free ground (put) */const ux=m.x-x,uy=m.y-y,u=hyp(ux,uy);if(u>G.speed(m)*dt*2+.05)S.stat.jump++;/* whatever it was, only the direction is taken */m.x=x;m.y=y;sync(m);
     T[0]=u>1e-5?ux/u:-dx/d;T[1]=u>1e-5?uy/u:-dy/d;if(run&&m!==TG&&d<7&&u>1e-5&&T[0]*-dx/d+T[1]*-dy/d>.95)lane(m,dx,dy,T);step(m,x+T[0],y+T[1],dt);return run?2:idle(m,dt,d<R+K.wait+3)/* shut in on the way: it stands properly and looks for a place from there */}
   const g=s.g;
@@ -373,21 +381,21 @@ S.go=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,
   let tx=g[0],ty=g[1];if(s.way){const w=s.way;while(w.length>1&&hyp(w[0][0]-m.x,w[0][1]-m.y)<.25)w.shift();for(let i=Math.min(4,w.length-1);i>0;i--)if(straight(m,w[i][0],w[i][1])){w.splice(0,i);break}tx=w[0][0];ty=w[0][1]}
   if(step(m,tx,ty,dt))s.bl=Math.max(0,s.bl-dt);else{s.bl+=dt;if(s.bl>.5){/* two in each other's way: the one with the longer way left gives in */s.bl=0;let w=null;for(const o of near(m.x,m.y,NR(m)*1.25,NB))if(o!==m&&o._sp.on&&!o._sp.h&&o._sp.g&&S.sep(m,o)<need(m,o)*1.25){w=o;break}
       if(w){const wl=hyp(w._sp.g[0]-w.x,w._sp.g[1]-w.y);if(rl>wl+.05||abs(rl-wl)<=.05&&s.id>w._sp.id){S.stat.yield++;free_(m);if(full1(m)){settle(m,2);s.ck=now+.5}else{const b=beside(m,.8);if(b)reserve(m,b[0],b[1],2)}return 2}}
-      else ask(m)}}
+      else ask(m);if(tightspot(m))giveway(m,tx-m.x,ty-m.y,true)}}
   return idle(m,dt,d<R+K.wait)};
 /* it stands properly where it is; without its full ground it takes a step aside; shut in on all sides it stays, and those beside it whose ground it touches step away one by one (over) */
 /* the nearest ground within a short step where a long body has room to come round to the hero */
 function pivot(m){const s=m._sp,P=G.P,x0=m.x,y0=m.y,p0=s.px,q0=s.py;let r1=null;for(let r=.08;r<=.5&&!r1;r+=.08)for(let i=0;i<10;i++){const a=s.cr*6+i*.628,x=x0+cos(a)*r,y=y0+sin(a)*r;if(hyp(x-P.x,y-P.y)>lim(m,x,y)||!clear(m,x,y,1)||!open(m,x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y))continue;m.x=x;m.y=y;const ok=swing(m,P.x-x,P.y-y);m.x=x0;m.y=y0;s.px=p0;s.py=q0;if(ok&&straight(m,x,y)){r1=[x,y];break}}return r1}
 function stay(m){const s=m._sp;if(full1(m))settle(m,2);else if(!aside1(m,2)){settle(m,2);s.ht=-1;s.ck=now+1.2;s.tight=1;s.tk=now+.35}}
 /* a walker that has stood still for a moment (nowhere to go, or shut in) stands properly: where it is when it has its full ground there, else a step aside */
-function idle(m,dt,close){const s=m._sp;if(s.mvd)s.idle=0;else if((s.idle+=dt)>.35&&close){s.idle=0;stay(m)}return 2}
+function idle(m,dt,close,t){const s=m._sp;if(s.mvd)s.idle=0;else if((s.idle+=dt)>(t||.35)&&close){s.idle=0;stay(m)}return 2}
 /* the hero runs through: whoever is in the way takes a step to the freer side, if there is one. The hero is not held up either way */
 const FEET=.42;
 function aside(m,ux,uy,dt){const P=G.P,s=m._sp,x=m.x-P.x,y=m.y-P.y,a=x*ux+y*uy,c=x*-uy+y*ux;if(a<-.2||a>1.1||abs(c)>=FEET)return;const l=Math.min(FEET-abs(c),Math.max(3,G.speed(m)*1.5)*dt),k0=s.au>now&&abs(c)<.3?s.as:(c||s.cr-.5)>0?1:-1;/* the side once taken is kept */
   const a0=m.ak;for(const k of abs(c)<.15&&!(s.au>now)?[k0,-k0]:[k0])if(walk(m,-uy*k*l,ux*k*l)){s.as=k;s.au=now+.5;if(s.h||s.g)free_(m);m.ak=0;s.yu=now+.3;s.hd=Math.atan2(ux*k,-uy*k);s.mvd=1;return}m.ak=a0}
 let mobs0=[];
 const NEWS=[];let cold=false;/* switched on while the game runs: they are in sight already */
-S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer(),jump=l!==layer||hyp(P.x-HV[0],P.y-HV[1])>4;NEWS.length=0;if(l!==layer){layer=l;FULL.clear();TER.clear();ver++}if((terT+=dt)>5){terT=0;TER.clear()}
+S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer(),jump=l!==layer||hyp(P.x-HV[0],P.y-HV[1])>4;NEWS.length=0;if(l!==layer){layer=l;FULL.clear();FZ.clear();TER.clear();ver++}if((terT+=dt)>5){terT=0;TER.clear()}
   for(const k of USED)HS[k].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=AIR.length=0;BIG=8;
   for(const m of mobs){const s=m._sp;if(m.pk||m.dead||m.lay!=null&&m.lay!==layer/* on another floor at the same spot of the map */||abs(m.x-P.x)+abs(m.y-P.y)>30){if(s&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;if(s.fall){s.fall=null;m.jz=0}s.hop=null;s.bt=0;if(m.dead){s.life++;s.born=1}}continue}
     const q=s||st(m),fl=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(q.air&&!fl&&!q.fall&&q.la&&hyp(m.x-q.la.lx,m.y-q.la.ly)>.02)q.fall=[m.x,m.y,q.jz];/* broken off up there */if(q.hop&&!fl){q.fall=q.hop;q.hop=null;reserve(m,q.fall[0],q.fall[1],1,true)}q.air=fl||!!q.fall;q.jz=fl?m.jz||0:0;if(!fl)q.la=null;if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;side0(m);q.new=1;ver++;if(!cold&&!q.air&&!m.t.boss&&!m.t.guard&&(jump||!s||s.born||!(G.seen&&G.seen(m))))NEWS.push(m);q.born=0}if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);if(!q.air&&(q.new||(q.on?q.h:m.st==='chase'||m.x!==q.rx||m.y!==q.ry)))TURN.push(m)}else{q.new=0;BIG=Math.max(BIG,shp(m).r)}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
@@ -417,5 +425,5 @@ S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.
 /* off again: no trace is left */
 S.dbg={now:()=>now,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
-S.set=mode=>{FULL.clear();const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;ALL.length=MV.length=RQ.length=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
+S.set=mode=>{FULL.clear();FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;ALL.length=MV.length=RQ.length=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
 })();

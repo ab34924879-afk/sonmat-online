@@ -70,6 +70,8 @@
 .rcBox .rcNote{color:inherit;opacity:.75}.rcBox .rcLead{color:inherit}
 /* b586 phones: the HP and MP bars change with every blow. On a layer of their own only the bar is painted again, not the whole bottom panel */
 html.perf2 body.touch.dock .dbar{will-change:transform}
+/* b587 phones: the bar glides to its new length in 4 small steps, not on every frame. In a crowd the HP changes without a break, and a glide repainted on every frame cost the A16 about 14 FPS */
+html.perf2 body.touch.dock .dbar i{transition-timing-function:steps(4)}
 </style>
 <link rel="apple-touch-icon" href="icons/brand-apple-touch.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1051,6 +1053,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
       <dt>C</dt><dd>장비 창</dd>
       <dt>Tab (또는 I)</dt><dd>가방 열기/닫기</dd>
       <dt>X</dt><dd>가까운 대상 바꾸기</dd>
+      <dt>몬스터 오른쪽 클릭</dt><dd>겹쳐 있는 몬스터를 누를 때마다 차례로 타겟 바꾸기 (이어서 클릭하면 고른 몬스터를 공격)</dd>
       <dt>Ctrl + 휠 / + −</dt><dd>PC에서 화면 확대·축소</dd><dt>휠 버튼 누르고 있기</dt><dd>클릭해서 고른 스킬·물약 연속 사용</dd>
       <dt id="kM">M</dt><dd id="kMt">배경음악 켜기/끄기 (미니맵 아래 버튼으로도 조절)</dd>
     </dl>
@@ -10264,18 +10267,36 @@ let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefaul
 /* hold the middle (wheel) button: repeats the chosen skill or potion with no cooldown; the browser's autoscroll is blocked */
 let midHeld=false,midT=0,tHold=null,tSup=0,tTapSup=0;const tRel=e=>{if(tHold&&(!e||e.pointerId==null||tHold.id==e.pointerId)){if(tHold.rep&&tHold.sup&&tHold.v!='sk:main')tSup=performance.now()+400;tHold=null}};addEventListener('pointerup',tRel,true);addEventListener('pointercancel',tRel,true);addEventListener('blur',()=>tRel());addEventListener('pointermove',e=>{if(tHold&&tHold.id==e.pointerId&&!tHold.rep&&Math.hypot(e.clientX-tHold.x,e.clientY-tHold.y)>12)tHold=null},true);
 /* wheel-press on a monster: make it the target first, so the armed wheel skill fires at it right away */
-function midPick(e){if(e.target!==cv||P.dead)return;const m=mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
+function midPick(e){if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
 addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;if(!midHeld)midPick(e);midHeld=true;midT=0},true);
 addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;midPick(e);midHeld=true;midT=0},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
 function mobAt(sx,sy,touch){sx/=ZM;sy/=ZM;if(window.CROWD&&CROWD.on&&!(window.DUEL&&DUEL.on))return CROWD.pick(MVIS,sx,sy,target,touch);/* click area follows the body: centre at mid-height, radius grows with size (small ones keep a finger-sized minimum) */let b=null,bd=1;for(const m of FOES()){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
 let lastMC=null;
+/* b588 PC right click: each press moves the target to the next monster under the mouse, however they overlap, and comes round to the first again.
+   Only the target changes (like X): no walking, and a running attack on the old target stops. RCLK keeps the round (l: monsters in order, x/y: where the mouse was),
+   so monsters that shuffle between presses do not make it bounce between the same two. */
+let RCLK=null;
+/* how far the point is from the body, 1 = edge of mobAt's click area */
+function rcD(m,sx,sy){const[X,Y]=iso(m.x,m.y);return Math.hypot(sx/ZM-X,sy/ZM-(Y-m.t.h*.45))/Math.max(24,m.t.h*.55)}
+/* the monster picked by right click stays the one under the mouse for the next left or wheel click, until the mouse moves away or the target changes */
+function rcAt(sx,sy){const m=RCLK&&RCLK.m;return m&&m===target&&!m.dead&&Math.hypot(sx-RCLK.x,sy-RCLK.y)<=24&&rcD(m,sx,sy)<1?m:null}
+function rcNext(sx,sy){const ok=(m,k)=>!m.dead&&!calm(m)&&rcD(m,sx,sy)<k,now=performance.now();
+  const L=(window.DUEL&&DUEL.on?FOES():MVIS).filter(m=>ok(m,1)).sort((a,b)=>rcD(a,sx,sy)-rcD(b,sx,sy));
+  /* same spot within 4 s: keep the order, drop those that left, add newcomers at the end */
+  const old=RCLK&&now-RCLK.t<4000&&Math.hypot(sx-RCLK.x,sy-RCLK.y)<=24?RCLK.l.filter(m=>ok(m,1.35)):[],l=old.concat(L.filter(m=>!old.includes(m)));
+  if(!l.length)return;const m=l[(l.indexOf(target)+1)%l.length];RCLK={l,m,x:sx,y:sy,t:now};if(m===target)return;
+  if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}mOnce=null;mPress=null;P.skQ=null;setTarget(m);hover=m;faceTo(m);SND.play('click')}
+/* mousedown, not pointerdown: a right press while the left button is held sends no pointerdown */
+cv.addEventListener('mousedown',e=>{if(e.button!==2||!started||P.dead)return;rcNext(e.offsetX,e.offsetY)});
+/* no browser menu over the field (a long touch keeps its old behaviour) */
+cv.addEventListener('contextmenu',e=>{if(e.pointerType!='touch')e.preventDefault()});
 cv.addEventListener('pointerdown',e=>{
   if(!started||P.dead||e.button>0)return;
   const npc=npcAt(e.offsetX,e.offsetY);
   if(npc){mobHold=null;P.pend=null;if(npc.inside&&window.SHOPW&&npc.inside.F){openShop(npc);return}if(npcNear(npc))openShop(npc);else{const dr=npc.inside?bldDoor(npc.inside):null;P.mv=dr?{x:dr.x+dr.ox*.6,y:dr.y+dr.oy*.6}:{x:npc.x,y:npc.y};P.talk=npc}return}
   P.talk=null;
-  const m=mobAt(e.offsetX,e.offsetY,e.pointerType!='mouse');
+  const m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY,e.pointerType!='mouse');
   if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
   OSEL=null;/* clicking a monster or the ground lets go of the selected adventurer */
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
@@ -10312,7 +10333,7 @@ function dropAt(sx,sy){sx/=ZM;sy/=ZM;const LP=layOf(P);for(const d of drops){if(
 function curUpd(){const q=curM;if(!q||!started||document.body.classList.contains('touch')){curSet(null);return}
   if(npcAt(q.x,q.y)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
   if(dropAt(q.x,q.y)){curSet('itm');return}curSet(NET.at(q.x,q.y)?'hov':null)}
-cv.addEventListener('pointermove',e=>{if(groundHold)holdPos={x:e.offsetX,y:e.offsetY};if(e.pointerType=='mouse'){hover=mobAt(e.offsetX,e.offsetY);curM={x:e.offsetX,y:e.offsetY,mod:e.ctrlKey||e.shiftKey};curUpd()}else{curM=null;curSet(null)}});
+cv.addEventListener('pointermove',e=>{if(groundHold)holdPos={x:e.offsetX,y:e.offsetY};if(e.pointerType=='mouse'){hover=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);curM={x:e.offsetX,y:e.offsetY,mod:e.ctrlKey||e.shiftKey};curUpd()}else{curM=null;curSet(null)}});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curSet(null)}});
 /* a monster can walk under a still mouse: re-check once a frame while a real mouse is over the game (nothing runs for touch or when the mouse is away) */
 {const cl=()=>{if(curM)curUpd();requestAnimationFrame(cl)};requestAnimationFrame(cl)}

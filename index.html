@@ -9437,9 +9437,8 @@ function doSpin(free){
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
 }
-/* b611 체력 물약: 리니지 클래식의 빨간(6~27), 주홍(26~68), 맑은(44~107) 물약 회복 범위 (출처는 WORKLOG 빌드 611).
-   [저장 이름, 더하는 값, 8면 주사위 수, 이름, 초급만: 고른 범위 끝]. 주사위 합이라 가운데 값이 자주 나온다: 평균 16.5, 47, 75.5 */
-const POTG={0:['pot0',10,0,'초급',15],1:['pot',3,3,'일반'],2:['pot2',20,6,'중급'],3:['pot3',35,9,'고급']},potHeal=g=>{const[,b,n,,hi]=POTG[g];if(hi)return b+Math.floor(R()*(hi-b+1));let v=b;for(let i=0;i<n;i++)v+=1+Math.floor(R()*8);return v};
+/* b614 체력 물약 회복 범위: 운영자가 정한 값. 범위 안에서 고르게 나온다 (평균 12.5, 21, 45, 72.5) */
+const POTG={0:['pot0',8,17,'초급'],1:['pot',12,30,'일반'],2:['pot2',35,55,'중급'],3:['pot3',60,85,'고급']},potHeal=g=>{const[,lo,hi]=POTG[g];return lo+Math.floor(R()*(hi-lo+1))};
 function drink(g=1){if(window.DUEL&&DUEL.busy())return;
   if(!started||P.dead)return;if(g==1&&!(P.pot>0)&&P.pot0>0)g=0;if(!POTG[g])g=1;const f=POTG[g][0],nm=POTG[g][3];
   if(!(P[f]>0)){log(`${nm} 물약이 없습니다.`,'#e9a');return}
@@ -11011,10 +11010,10 @@ SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').jo
 SV.spd0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.spd.split('#70f09a').join('#d6e88a').split('#14703a').join('#66752a').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
 const cicon=k=>svgFill(SV[k]||'');
 const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
-const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 10~15 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
-  hp:{name:'일반 물약',price:20,desc:'체력을 6~27 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
-  hp2:{name:'중급 물약',price:60,desc:'체력을 26~68 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
-  hp3:{name:'고급 물약',price:130,desc:'체력을 44~107 사이로 랜덤 회복',key:'',get:()=>P.pot3||0,add:n=>P.pot3=(P.pot3||0)+n,use:()=>drink(3)},
+const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 8~17 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
+  hp:{name:'일반 물약',price:20,desc:'체력을 12~30 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
+  hp2:{name:'중급 물약',price:60,desc:'체력을 35~55 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
+  hp3:{name:'고급 물약',price:130,desc:'체력을 60~85 사이로 랜덤 회복',key:'',get:()=>P.pot3||0,add:n=>P.pot3=(P.pot3||0)+n,use:()=>drink(3)},
   mp:{name:'마나 물약',price:25,desc:'5분 동안 MP 자연 회복량 증가, 최대 6병(30분)까지 시간이 쌓여요 (WIS가 높을수록 크게: 기사 +1, 숲그림자 +3, 별술사 +7)',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
   tp:{name:'랜덤이동주문서',price:30,desc:'지금 있는 땅(섬·대륙, 던전은 그 층) 안의 아무 곳으로 무작위 이동',key:'3',get:()=>P.tp,add:n=>P.tp+=n,use:()=>useTeleport()},
   ret:{name:'마을귀환주문서',price:25,desc:'솔빛 마을 모닥불 곁으로 돌아감',key:'4',get:()=>P.ret,add:n=>P.ret+=n,use:()=>useReturn()},

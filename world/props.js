@@ -87,7 +87,19 @@ function flames(ctx,X,Y,t,seed){ctx.save();
   for(const[c,sc]of L)for(const[bx,w,hs,ph]of T){const hgt=(26+7*Math.sin(t*8.3+ph+seed)+3*Math.sin(t*13.1+ph*2))*hs*sc,lean=Math.sin(t*5.7+ph+seed)*3*hs;tongue(X+bx*sc,w*sc,hgt,lean,c)}
   ctx.globalCompositeOperation='lighter';tongue(X+Math.sin(t*6)*.6,3,12+2*Math.sin(t*11),Math.sin(t*7)*1.2,'rgba(255,240,190,.75)');
   for(let k=0;k<6;k++){const ph=(t*.7+k*.167+seed*.1)%1,x=X+Math.sin(k*2.3+t*2.2)*(3+ph*9),y=Y-14-ph*40;ctx.fillStyle=`rgba(255,${210-ph*130|0},90,${(1-ph)*.9})`;ctx.fillRect(x,y,1.4,1.4)}ctx.restore()}
+/* painted campfire (art/field/campfire.webp, built by tools/build_campfire.py): hearth, 24-frame flame loop, near stones and logs over the flame's foot.
+   Stored at 4 px per game px; a normal view (under 2.2x) uses a half-size copy made once, so it stays crisp and costs three small drawImage calls. Off: ?campfire=0 */
+const CF={im:null,ok:false,hi:null,lo:null};
+if(!/[?&]campfire=0\b/.test(location.search)){const im=CF.im=new Image();im.decoding='async';im.onload=()=>{CF.ok=true};im.onerror=()=>console.warn('PROPS: missing campfire');im.src='art/field/campfire.webp?v=1'}
+function cfSheet(k){const n=k<2.2?'lo':'hi';if(!CF[n]){const f=n=='lo'?.5:1,c=document.createElement('canvas');c.width=CF.im.width*f;c.height=CF.im.height*f;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(CF.im,0,0,c.width,c.height);CF[n]={c,s:4*f}}return CF[n]}
+function campfire(ctx,X,Y,t,seed){const m=ctx.getTransform(),{c,s}=cfSheet(Math.hypot(m.a,m.b)),k=Math.floor(t*15+seed*7)%24;
+  shadowE(ctx,X+2,Y+3,28,11,.26);
+  ctx.drawImage(c,0,204*s,64*s,44*s,X-32,Y-27,64,44);
+  ctx.drawImage(c,(k%8)*44*s,(k>>3)*68*s,44*s,68*s,X-22,Y-61,44,68);
+  ctx.drawImage(c,64*s,204*s,64*s,44*s,X-32,Y-27,64,44);
+  /* a few sparks */for(let q=0;q<5;q++){const u=(t*.55+q*.2+seed*.1)%1,r=1-u*.5;ctx.fillStyle=`rgba(255,${214-u*120|0},96,${Math.min(1,(1-u)*1.6)})`;ctx.fillRect(X+Math.sin(q*2.3+t*2.2)*(4+u*9),Y-22-u*46,r,r*1.5)}}
 function draw(ctx,o,i,j,X,Y,a,time,lights){
+  if(o==4&&CF.ok){lights.push([X,Y-14,170,'255,150,60',.46+.07*Math.sin(time*9)]);ctx.globalAlpha=a;campfire(ctx,X,Y,time,i+j);ctx.globalAlpha=1;return true}
   /* b405: painted well / street lamp / campfire ring (art/field/vprop.webp); the lamp glow and the flames stay live */
   const PA=window.FIELDART&&FIELDART.n('vprop')?FIELDART.cells.vprop:null;
   if(PA&&(o==11||o==7||o==4)){const p=PA[o==11?0:o==7?1:2];ctx.globalAlpha=a;

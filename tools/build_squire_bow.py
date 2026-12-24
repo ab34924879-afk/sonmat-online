@@ -61,12 +61,15 @@ def paint(c,g):
     ol=np.stack([L*.90,L*.89,L*.71],-1)*.94;tan=np.where((den>.5)[...,None],np.stack([L*1.10,L*.93,L*.72],-1)*.80,np.stack([L*1.10,L*.86,L*.64],-1)*.80)
     wg=gaussian_filter(gr.astype(np.float32),.6)[...,None];wt=gaussian_filter(gold.astype(np.float32),.6)[...,None]
     o[...,:3]=o[...,:3]*(1-wg)+ol*wg;o[...,:3]=o[...,:3]*(1-wt)+tan*wt;return o
+def thick(m):
+    """머리카락 덩어리만: 활처럼 가는 것은 뺀다"""
+    return m&binary_dilation(binary_opening(m,np.ones((8,8))),np.ones((3,3)),iterations=5)
 def hairf(c,cx):
     h,s,v=hsv(c);p=(c[...,3]>30)&(h>21)&(h<44)&(s>.14)&(s<.47)&(v>.42)&(abs(xx-cx)<46)&(yy<200)
     p=binary_opening(p,np.ones((2,2)));L,n=label(binary_dilation(p,np.ones((3,3))))
     if n:
         sz=np.bincount(L.ravel());sz[0]=0;up=np.array([0]+[np.nonzero((L==i).any(1))[0][0] for i in range(1,n+1)]);p&=np.isin(L,np.nonzero((sz>60)&(up<134))[0])
-    q=binary_dilation(p,np.ones((3,3)),iterations=2)&(h>18)&(h<50)&(s<.55)&(c[...,3]>30);return gaussian_filter(q.astype(np.float32),.7)
+    q=binary_dilation(p,np.ones((3,3)),iterations=2)&(h>18)&(h<50)&(s<.55)&(c[...,3]>30);q=thick(q);return gaussian_filter(q.astype(np.float32),.7)
 def build(g,r,c,pre,ref,m,H,off,MT=None):
     q,dx,dy=find(c,ref,m,pre);M=roll(m,dx,dy);R=roll(ref,dx,dy)
     fg=M&(np.abs(c[...,:3]-R[...,:3]).max(-1)>62);fg=binary_opening(fg,np.ones((3,3)));fg=binary_dilation(fg,np.ones((3,3)))&M
@@ -108,7 +111,7 @@ def hairm(c):
     """남자 요정의 금발 자리 (쓰러지는 장면)"""
     h,s,v=hsv(c);a=c[...,3]>30;p=a&(h>24)&(h<48)&(s>.25)&(s<.72)&(v>.4);p=binary_opening(p,np.ones((2,2)));L,n=label(binary_dilation(p,np.ones((3,3)),iterations=2))
     if not n:return np.zeros(a.shape,np.float32)
-    core=binary_erosion(p,np.ones((3,3)));sz=np.bincount((L*core).ravel(),minlength=n+1);sz[0]=0;ok=np.nonzero(sz>.25*sz.max())[0];b=L==min(ok,key=lambda i:np.nonzero((L==i)&p)[0].mean()-sz[i]*.1);return gaussian_filter((b&a&(h>18)&(h<52)&(s>.2)).astype(np.float32),.7)
+    core=binary_erosion(p,np.ones((3,3)));sz=np.bincount((L*core).ravel(),minlength=n+1);sz[0]=0;ok=np.nonzero(sz>.25*sz.max())[0];b=L==min(ok,key=lambda i:np.nonzero((L==i)&p)[0].mean()-sz[i]*.1);return gaussian_filter(thick(b&a&(h>18)&(h<52)&(s>.2)).astype(np.float32),.7)
 def skin(c):
     """살빛. 뾰족한 귀(얼굴 옆의 작은 살빛 조각)는 빼서 머리카락으로 덮는다"""
     b=c.copy();w=gaussian_filter(c[...,3],1.2)+1e-3
@@ -124,12 +127,13 @@ def hairlow(c):
     """여자 요정의 긴 금발 자리 (쓰러지는 장면, 머리가 낮다)"""
     h,s,v=hsv(c);p=(c[...,3]>30)&(h>21)&(h<46)&(s>.12)&(s<.5)&(v>.4);p=binary_opening(p,np.ones((2,2)));L,n=label(binary_dilation(p,np.ones((3,3)),iterations=2))
     if not n:return np.zeros(p.shape,np.float32)
-    sz=np.bincount((L*p).ravel());sz[0]=0;b=L==sz.argmax();return gaussian_filter((b&(c[...,3]>30)&((h<52)|(h>340))&(s<.58)&(v>.3)&~skin(c)).astype(np.float32),.7)
+    sz=np.bincount((L*p).ravel());sz[0]=0;b=L==sz.argmax();return gaussian_filter((thick(b&(c[...,3]>30)&((h<52)|(h>340))&(s<.58)&(v>.3))&~skin(c)).astype(np.float32),.7)
 def fallen(g,r,c):
     o=paint(c,g);w=(hairm(c) if g=='m' else hairlow(c))[...,None];L=c[...,:3].mean(-1)
     br=np.stack([L*.52,L*.44,L*.38],-1) if g=='m' else np.stack([L*.80,L*.605,L*.50],-1)*.86;o[...,:3]=o[...,:3]*(1-w)+br*w;return o
 def clean(x):
-    x=x.clip(0,255);x[x[...,3]<14]=0;L,n=label(x[...,3]>0,np.ones((3,3)))
+    """부스러기를 지우고, 밝기 폭을 승인된 견습 그림과 맞춘다 (흰 셔츠가 없어 어둡게 보이던 것)"""
+    l=x[...,:3].mean(-1,keepdims=True);x=x.copy();x[...,:3]*=1.08+.13*np.clip(l/150,0,1);x=x.clip(0,255);x[x[...,3]<14]=0;L,n=label(x[...,3]>0,np.ones((3,3)))
     if n>1:z=np.bincount(L.ravel());z[0]=0;x[~np.isin(L,np.nonzero(z>max(40,.004*z.max()))[0])]=0
     return x
 def row(a):

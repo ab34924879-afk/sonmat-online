@@ -8397,10 +8397,10 @@ NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.1,y:RFT1.y-1.4,tx:RFT1.tx,ty:RFT
   {kind:'talk',look:'fisher',x:IKV.x+2.2,y:IKV.y+1.6,name:'얼음낚시꾼 마루',title:'낚시꾼',say:['호수가 꽁꽁 얼어서 구멍 뚫고 낚시나 하려 했는데, 골렘이 자꾸 와서 말이죠.','비행선은 8분 20초마다 한 바퀴 돌아요. 표는 비행사 서윤한테 사요.','추우면 마을 화로 곁에 있어요. 마을 안에서는 체력이 빨리 차요.']});
 /* b368: armour AC trimmed to fit the slow base growth (1 per 10 levels); knight gear stays the sturdiest, then elf, then mage */
 const ITEMS={
-  /* 견습 시작 무기 3종. nb: 강화·창고 불가, 상점에서는 0 금화로 버리기만 된다. mpf .1 = 10초에 MP 1 */
-  b_sword:{slot:'w',hands:1,kind:'sword',nb:1,mpf:.1,name:'초보자 한손검',dmg:[2,4],price:0,desc:'견습에게 나눠 주는 가벼운 한손검 · 전용 스킬 일격필살 · 강화와 창고 보관 불가'},
-  b_bow:{slot:'w',hands:2,kind:'bow',cls2:['squire','elf'],nb:1,mpf:.1,name:'초보자 활',dmg:[1,1],price:0,desc:'견습에게 나눠 주는 물푸레나무 활 · 전용 스킬 질풍의 화살 · 강화와 창고 보관 불가'},
-  b_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],nb:1,mpf:.1,sp:0,name:'초보자 지팡이',dmg:[2,6],price:0,desc:'견습에게 나눠 주는 떡갈나무 지팡이 · 전용 스킬 에너지 볼트 · 강화와 창고 보관 불가'},
+  /* 견습 시작 무기 3종. nb: 강화·창고 불가, 상점에서는 0 금화로 버리기만 된다. MP 회복 옵션은 없다: 견습의 회복은 무엇을 들든 같다 */
+  b_sword:{slot:'w',hands:1,kind:'sword',nb:1,name:'초보자 한손검',dmg:[2,4],price:0,desc:'견습에게 나눠 주는 가벼운 한손검 · 전용 스킬 일격필살 · 강화와 창고 보관 불가'},
+  b_bow:{slot:'w',hands:2,kind:'bow',cls2:['squire','elf'],nb:1,name:'초보자 활',dmg:[1,1],price:0,desc:'견습에게 나눠 주는 물푸레나무 활 · 전용 스킬 질풍의 화살 · 강화와 창고 보관 불가'},
+  b_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],nb:1,sp:0,name:'초보자 지팡이',dmg:[2,6],price:0,desc:'견습에게 나눠 주는 떡갈나무 지팡이 · 전용 스킬 에너지 볼트 · 강화와 창고 보관 불가'},
   w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0,desc:'나무를 깎아 만든 연습용 기사검'},
   w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80,desc:'마을 대장간에서 벼린 튼튼한 강철 검'},
   w_knight:{slot:'w',hands:1,kind:'sword',name:'은빛 기사검',dmg:[1,10],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
@@ -8414,7 +8414,7 @@ const ITEMS={
   w_frost:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],top:1,name:'서리달 장검',dmg:[3,14],desc:'여명기사·숲그림자 공용 · 달빛을 머금은 넓은 날에 서리 룬이 은은하게 빛난다. 강한 보스에게서만 얻을 수 있다'},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[1,6],price:60,desc:'숲그림자 전용 · 단단한 물푸레나무 활'},
   bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,7],price:320,desc:'숲그림자 전용 · 은실 시위를 건 긴 활'},
-  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
+  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요 · 초당 MP +1은 법사(별술사) 전직 후 착용 시 적용'},
   st_star:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 한손 지팡이 · 별빛 보석을 감싼 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   sh_wood:{slot:'sh',name:'나무 방패',def:1,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
   sh_kite:{slot:'sh',name:'철 카이트 방패',def:2,price:180,desc:'문장이 그려진 긴 철 방패'},
@@ -8540,7 +8540,7 @@ const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n'
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 /* high enhancement bonus: weapon +1 attack per level for +5~+8 and +2 from +9; armour +10 HP per level for +5~+8 and +20 from +9 */
 const armAtk=e=>Math.max(0,e-8),accHi=e=>Math.max(0,e-6),earHp=(it,e)=>it&&(it.slot=='e'||it.slot=='n')?2*accHi(e):0,neckAtk=(it,e)=>it&&(it.slot=='n'||it.slot=='e'||it.slot=='r')?accHi(e):0,enhHi=e=>Math.max(0,Math.min(e,8)-4)+2*Math.max(0,e-8),isArmEnh=it=>it&&!it.dmg&&(it.def||it.slot=='s')&&!['r','n','e'].includes(it.slot),accV=(v,k,e)=>!v||!e?v||0:k=='atk'?v+Math.floor((e+1)/2):v+Math.max(e,Math.round(v*.15*e)),uBon=(it,e)=>it&&it.ub&&e>2?(e-2)*(it.ub=='atk'?1:20):0,sv=(it,k,e)=>['r','n','e'].includes(it.slot)?accV(it[k],k,e):(it[k]||0)+(it.ub==k?uBon(it,e):0)+(it.pb==k?10*Math.max(0,e):0);
-const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
+const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k]&&!(k=='mpf'&&s=='w'&&P.cls!='mage'&&/^st_oak(\+|$)/.test(INV.eq[s])/* 참나무 지팡이의 초당 MP는 법사로 전직해 들고 있을 때만 */))t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
 
 /* ---------- monsters ---------- */
 const MT={
@@ -9414,7 +9414,7 @@ function doAttack(){
   const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
-  if(kind!='bow'){swStart(swDur());/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=KSPR.pair&&KSPR.pair({g:P.gender,cls:P.cls,eq:INV.eq})?P.combo&1/* B-138 one, then the other */:mixNext()}SND.play('swing',{c:P.cs,w:P.mix&&!swingW()?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */if(window.MAGEFX&&MAGEFX.on(P,INV.eq))MAGEFX.swing(m,P.swingT*impU(P.cs));blowIn(P.swingT*impU(P.cs),()=>{if(P.dead||m.dead)return;hit(m,1)},1)}return}
+  if(kind!='bow'){swStart(swDur());/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=KSPR.pair&&KSPR.pair({g:P.gender,cls:P.cls,eq:INV.eq})?P.combo&1/* B-138 one, then the other */:mixNext()}SND.play('swing',{c:P.cs,w:P.mix&&!swingW()?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */if(window.MAGEFX&&MAGEFX.on(P,INV.eq))MAGEFX.swing(m,P.swingT*impU(P.cs));const w0=INV.eq.w;blowIn(P.swingT*impU(P.cs),()=>{if(P.dead||m.dead||P.cls=='squire'&&INV.eq.w!==w0/* 견습: 맞기 전에 무기를 바꾸면 그 공격은 없던 일 */)return;hit(m,1)},1)}return}
   P.shotT=.32;P.cv='';if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
@@ -9423,16 +9423,18 @@ function aheadPt(d){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+
 /* 활 그림이 있는 사람: 요정, 그리고 활을 든 견습. bowG: 활 쥔 손 표의 이름 (fieldfx/bowfx.js) */
 const bowHero=()=>P.cls=='elf'||P.cls=='squire'&&!!window.SQWPN&&wKind()=='bow',bowG=()=>(P.cls=='squire'?'s':'')+(P.gender=='f'?'f':'m');
 function shoot(k,m,mult,extra){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy)/2,wy=(2*sy-sx)/2,wl=Math.hypot(wx,wy)||1;
-  const sp=k=='arrow'?11:k=='fire'?7.5:8.5;proj.push({k,tg:!!m,x:P.x+wx/wl*.35,y:P.y+wy/wl*.35,vx:wx/wl*sp,vy:wy/wl*sp,sp,m,mult,life:rangeP()/sp+.25,t:0,...extra});if(extra&&extra.life)proj[proj.length-1].life=extra.life;
+  const sp=k=='arrow'?11:k=='fire'?7.5:8.5;proj.push({k,tg:!!m,x:P.x+wx/wl*.35,y:P.y+wy/wl*.35,vx:wx/wl*sp,vy:wy/wl*sp,sp,m,mult,life:rangeP()/sp+.25,t:0,...extra});if(P.cls=='squire'){const q=proj[proj.length-1],[a,b]=wDice();q.w0=INV.eq.w;q.dc=[a,b,atkBonus(),spellBonus()]}if(extra&&extra.life)proj[proj.length-1].life=extra.life;
   /* B-113 bow pictures (fieldfx/bowfx.js): own arrows only; a skill arrow (extra) just gets the bow hand as its starting place */if(window.BOWFX&&k=='arrow'&&bowHero()&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq}))BOWFX.loose(proj[proj.length-1],P,.45+(m&&window.MOBR?MOBR(m):0),extra?1:0);
   /* B-128 staff pictures (fieldfx/magefx.js): own spells start at the staff's crystal */if(window.MAGEFX&&(k=='fire'||k=='mb'||k=='eb')&&MAGEFX.on(P,INV.eq))MAGEFX.loose(proj[proj.length-1],P,.45+(m&&window.MOBR?MOBR(m):0))}
+/* 견습이 쏜 뒤 무기를 바꿔도 피해는 쏠 때의 무기로 센다 (hit 이 읽는다) */
+let HDICE=null;
 function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=proj[i];q.t+=dt;
   if(q.m&&!q.m.dead){const dx=q.m.x-q.x,dy=q.m.y-q.y,d=Math.hypot(dx,dy)||1;q.vx=dx/d*q.sp;q.vy=dy/d*q.sp}
   q.x+=q.vx*dt;q.y+=q.vy*dt;let hitM=null;if(sightBlock(q.x,q.y)){if(q.k=='fire')FBFX.boom(q.x,q.y,.6);else wallPuff(q.x,q.y);proj.splice(i,1);continue}
   if(q.m){if(q.m.dead)q.m=null;else if(Math.hypot(q.m.x-q.x,q.m.y-q.y)<.45+(window.MOBR?MOBR(q.m):0))hitM=q.m}
   /* a shot loosed with no target flies to its range and fades: only the chosen target can be hit */
   if(q.k!='arrow'&&q.k!='fire'&&q.k!='eb'&&R()<.7){/* its sparkle trail follows the shown place (B-128) */const g=q.mw&&window.MAGEFX?MAGEFX.at(q,HW,HH):[0,0,.3];parts.push({x:q.x+g[0],y:q.y+g[1],vx:(R()-.5)*.6,vy:(R()-.5)*.6,z:22,t:0,life:window.ICEFX&&ICEFX.ready()&&q.spd&&q.spd.hk=='frost'?0:g[2],col:q.k=='fire'?'#ffb347':'#9fd8ff'})}
-  if(hitM){/* B-113: the arrow stays in the body only when the shot really landed */if(q.bw&&!q.bw.sk){const h0=hitM.hp;BOWFX.thin=1;try{hit(hitM,q.mult,q.spd)}finally{BOWFX.thin=0}if(hitM.duel||hitM.hp<h0)BOWFX.land(q,hitM,iso)}else if(q.k=='fire'){SND.play('spFireHit');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk&&!q.sq){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}if(q.boom)q.boom(q,hitM)}proj.splice(i,1)}
+  if(hitM){HDICE=q.dc&&q.w0!==INV.eq.w?q.dc:null;try{/* B-113: the arrow stays in the body only when the shot really landed */if(q.bw&&!q.bw.sk){const h0=hitM.hp;BOWFX.thin=1;try{hit(hitM,q.mult,q.spd)}finally{BOWFX.thin=0}if(hitM.duel||hitM.hp<h0)BOWFX.land(q,hitM,iso)}else if(q.k=='fire'){SND.play('spFireHit');hit(hitM,q.mult,q.spd);FBFX.boom(hitM.x,hitM.y)}else{hit(hitM,q.mult,q.spd);if(q.sk&&!q.sq){skfx.push({k:'burst',x:hitM.x,y:hitM.y,t:0,life:.28,c:'120,235,255',n:7,s:.4})}if(q.boom)q.boom(q,hitM)}}finally{HDICE=null}proj.splice(i,1)}
   else if(q.t>q.life)proj.splice(i,1)}}
 const EBMP=3,SPRG=BAL_RANGE.spell;
 /* every mage spell reaches as far as 화염구 (7 tiles) and goes off where the mage stands or walks: a running chase is dropped, out of reach it walks only to spell range */
@@ -9448,13 +9450,13 @@ function doSquire(free){const S=sqSk(),kind=wKind();
   if(P.skCd>0||P.mp<S.mp)return;
   if(window.DUEL&&DUEL.on&&kind!='sword'){toast('이 스킬은 아직 결투에서 쓸 수 없어요');return}
   const m=kind=='sword'?pickT(rangeP()+.6,true):pickSk(kind=='bow'?rangeP():SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=S.mp;P.skCd=S.cd;faceTo(m);setTarget(m);const FX=window.SQUIREFX;
+  P.mp-=S.mp;P.skCd=S.cd;faceTo(m);setTarget(m);const FX=window.SQUIREFX,w0=INV.eq.w;/* 발동 전에 무기를 바꾸면 취소된다 (MP와 재사용 시간은 그대로) */
   if(kind=='sword'){chopStart();SND.play('spin');
-    blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2;P.mix=0;if(!m.dead){faceTo(m);hit(m,S.m)}SND.play('boom');shake=Math.max(shake||0,.06);
+    blowIn(CHOPHIT,()=>{if(P.dead||INV.eq.w!==w0)return;P.swingT=.12;P.cs=2;P.mix=0;if(!m.dead){faceTo(m);hit(m,S.m)}SND.play('boom');shake=Math.max(shake||0,.06);
       skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4})});return}
   P.lastAtk=time;P.atkCd=Math.max(P.atkCd,atkCdP());P.cv='';
   if(kind=='bow'){/* 시위를 당기는 동안 바람이 모이고, 놓을 때 한 발만 나간다 */P.sqDraw=S.draw;P.sqT0=time;if(FX)FX.gather(P,S.draw,'wind');
-    blowIn(S.draw,()=>{P.sqDraw=0;if(P.dead||m.dead)return;faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,S.m,{sk:1,...(FX?{sq:1,fly:(q,x,y,a)=>FX.arrow(ctx,q,x,y,a),boom:FX.gust}:{})})});return}
+    blowIn(S.draw,()=>{P.sqDraw=0;if(P.dead||m.dead||INV.eq.w!==w0)return;faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,S.m,{sk:1,...(FX?{sq:1,fly:(q,x,y,a)=>FX.arrow(ctx,q,x,y,a),boom:FX.gust}:{})})});return}
   if(mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
   P.shotT=.4;SND.play('spCharge');shoot('eb',m,1,{spd:S.d,life:2.2,...(FX?{fly:(q,x,y,a)=>FX.bolt(ctx,q,x,y,a,iso),boom:FX.pop}:{})});
 }
@@ -9509,7 +9511,7 @@ function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.8
   if(gl){/* glance: sparks where the blade met the armour, the arm is thrown back */SND.play('clang',{big:!!m.t.boss});P.bnc=.16;P.bjx=m.x-m.y<P.x-P.y?2.2:-2.2;for(let i=0;i<(LQ<2?7:4);i++){const a=R()*6.283,v=2.5+R()*3.5;parts.push({x:m.x+(P.x-m.x)*.25,y:m.y+(P.y-m.y)*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:20+R()*8,vz:30+R()*40,t:0,life:.22,ln:true,col:i%2?'#ffd890':'#ffffff'})}}
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
 function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
-  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
+  const[da,db]=sp||HDICE||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?HDICE?HDICE[3]:spellBonus():HDICE?HDICE[2]:atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
   m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
@@ -11519,8 +11521,8 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.ba
   if(slot=='sh'&&!it.kind&&P.cls=='mage'){toast('별술사는 방패 대신 수정구나 마법서를 들어요');return}
   INV.bag.splice(i,1);const prev=INV.eq[slot];INV.eq[slot]=k;if(prev)INV.bag.push(prev);
   if(slot=='w'&&it.hands==2&&INV.eq.sh){const o=IT(INV.eq.sh);INV.bag.push(INV.eq.sh);INV.eq.sh=null;log(o&&o.kind?'양손 지팡이를 들어 보조구를 가방에 넣었습니다.':'양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a')}
-  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
-function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
+  P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
+function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
   $('invG').textContent=(ui3On()?'':`금화 ${P.gold} · `)+`${INV.bag.length}/${BAG_MAX}${ui3On()?'':'칸'}`;/* ui3: the gold is the first cell and also on the HUD */
   $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd>${nmH(c.name)}</button>`).join('');

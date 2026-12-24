@@ -6,6 +6,7 @@
    4. On the hit the arrow stays in the body for a moment and two short lines of wind part around it.
    5. The man's south-west row was drawn with the bow on his far side, aiming to the lower right and away from the target, so the arrow had to cross his
       body. When he shoots that way his south-east frames are shown mirrored (side, stance, mirror), for skills too; the sheet itself is untouched, and the woman's row is right.
+   6. Skill arrows leave from the same bow hand; their shape, colours, speed and hit effects are the ones they had.
    Everything is painted once into small sprites and only stamped afterwards. */
 (()=>{
   if(!/[?&]bowfx=1\b/.test(location.search))return;
@@ -28,28 +29,36 @@
       x.strokeStyle=`rgba(${c},${a*Math.sin(Math.PI*Math.min(1,.08+u))})`;x.lineWidth=w;x.beginPath();x.moveTo(...f(u));x.lineTo(...f(v));x.stroke()}}})});
   /* the spot the hit is shown at (same rule as fieldfx/hitfeel.js) */
   function spot(m,iso,A){const[X,Y]=iso(m.x,m.y);let dx=X-A[0],dy=Y-A[1];const l=Math.hypot(dx,dy)||1,h=cl(16,120,VH(m)),r=cl(6,30,h*.3)*.6;dx/=l;dy/=l;return[X-dx*r,Y-h*.5-dy*r*.45]}
+  /* the bow hand of a figure facing game direction d, in game px from its feet */
+  function hand(g,d){const row=((d%8)+14)%8,H=HAND[g=='f'?'f':'m'][row];return[(H[0]-FOOTX[row])*PX,(H[1]-FOOTY)*PX]}
+  /* where the arrow is shown (q.bo: offset from the game's own path, angle, way flown): bow hand → hit spot. Returns the bow hand's spot, null while it is held on the string */
+  function path(q,X,Y,o){if(q.t<HOLD&&!q.bo)return null;const w=q.bw,iso=o.iso;if(!q.bo){w.l=hand(o.g,o.d);w.p0=null}
+    const A=iso(w.x,w.y),s=[A[0]+w.l[0],A[1]+w.l[1]];
+    if(q.m){const e=spot(q.m,iso,A),d=Math.hypot(q.m.x-q.x,q.m.y-q.y);let p=cl(0,1,1-(d-w.r)/Math.max(.05,w.d-w.r));if(w.p0==null)w.p0=Math.min(.9,p);p=(p-w.p0)/(1-w.p0);
+      const an=Math.atan2(e[1]-s[1],e[0]-s[0]),c=Math.cos(an),n=Math.sin(an),x=s[0]+c*4+(e[0]-c*10-s[0]-c*4)*p,y=s[1]+n*4+(e[1]-n*10-s[1]-n*4)*p;
+      q.bo={ox:x-X,oy:y-Y,an,far:Math.hypot(x-s[0],y-s[1])}}
+    else if(!q.bo)q.bo={ox:s[0]-X,oy:s[1]-Y,an:o.an,far:0};
+    else if(!w.d)q.bo.far+=9;
+    return s}
   function push(f){if(FX.length>=MAXFX)FX.shift();f.t=0;FX.push(f)}
   const B={thin:0,/* 1 while a plain shot is being dealt, read by the hit effect */
     vh(f){VH=f},
     /* one flying arrow; o.g gender, o.d game direction (0 E .. 7 NE). X,Y,Yg: the game's own path and the ground under it */
-    fly(ctx,q,X,Y,Yg,o){if(!q.bw)return false;if(q.t<HOLD&&!q.bo)return true;
-      const w=q.bw,iso=o.iso;
-      if(!q.bo){const row=((o.d%8)+14)%8,H=HAND[o.g=='f'?'f':'m'][row];w.l=[(H[0]-FOOTX[row])*PX,(H[1]-FOOTY)*PX];w.p0=null}
-      const A=iso(w.x,w.y),s=[A[0]+w.l[0],A[1]+w.l[1]];
-      if(q.m){const e=spot(q.m,iso,A),d=Math.hypot(q.m.x-q.x,q.m.y-q.y);let p=cl(0,1,1-(d-w.r)/Math.max(.05,w.d-w.r));if(w.p0==null)w.p0=Math.min(.9,p);p=(p-w.p0)/(1-w.p0);
-        const an=Math.atan2(e[1]-s[1],e[0]-s[0]),c=Math.cos(an),n=Math.sin(an),x=s[0]+c*4+(e[0]-c*10-s[0]-c*4)*p,y=s[1]+n*4+(e[1]-n*10-s[1]-n*4)*p;
-        q.bo={ox:x-X,oy:y-Y,an,far:Math.hypot(x-s[0],y-s[1])}}
-      else if(!q.bo)q.bo={ox:s[0]-X,oy:s[1]-Y,an:o.an,far:0};
-      else if(!w.d)q.bo.far+=9;
+    fly(ctx,q,X,Y,Yg,o){if(!q.bw)return false;const s=path(q,X,Y,o);if(!s)return true;const w=q.bw;
       if(!w.out){w.out=1;push({k:'gust',x:s[0],y:s[1],an:q.bo.an,life:.15})}
       const b=q.bo;B.arrow(ctx,X+b.ox,Y+b.oy,b.an,b.far,q.t,o.lq);
       if(o.lq<2)window.ARROWFX.sprites&&(ctx.save(),ctx.globalAlpha*=.3,ctx.translate(X,Yg),ctx.rotate(Math.atan2(Math.sin(b.an)*.5,Math.cos(b.an))),ctx.drawImage(ARROWFX.sprites().sh,-13,-2,26,4),ctx.restore());
       return true},
+    /* a skill arrow keeps its own picture (f draws it at x, y, angle); only the place it leaves from changes, and its trail never reaches back past the bow */
+    skill(ctx,q,X,Y,o,f){if(!path(q,X,Y,o))return;const b=q.bo,x=X+b.ox,y=Y+b.oy,cut=b.far<60;
+      if(cut){ctx.save();const c=Math.cos(b.an),n=Math.sin(b.an),L=-b.far-18,P=(u,v)=>[x+c*u-n*v,y+n*u+c*v];ctx.beginPath();ctx.moveTo(...P(L,-60));ctx.lineTo(...P(90,-60));ctx.lineTo(...P(90,60));ctx.lineTo(...P(L,60));ctx.clip()}
+      f(x,y,b.an);if(cut)ctx.restore()},
+    hand,
     arrow(ctx,x,y,an,far,t,lq){const c=get(),L=Math.min(56,far+4),a=dim();ctx.save();ctx.translate(x,y);ctx.rotate(an);const pa=ctx.globalAlpha;ctx.globalAlpha=pa*a;
       if(L>8){ctx.drawImage(c.tail,-14-L,-3,L,6);if(lq<2&&far>44){ctx.save();if(Math.floor(t*22)&1)ctx.scale(1,-1);ctx.globalAlpha*=.8;ctx.drawImage(c.curl,-50,-7,34,14);ctx.restore()}}
       ctx.globalAlpha=pa;ctx.drawImage(ARROWFX.sprites().elf,-20,-4.5,34,9);ctx.restore()},
-    /* a plain shot was loosed: remember where from and how far the target was */
-    loose(q,P,r){q.bw={x:P.x,y:P.y,r,d:q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):0}},
+    /* a shot was loosed: remember where from and how far the target was; sk 1 for a skill arrow */
+    loose(q,P,r,sk){q.bw={sk,x:P.x,y:P.y,r,d:q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):0}},
     /* the arrow met its target */
     land(q,m,iso){const A=iso(q.bw.x,q.bw.y),e=spot(m,iso,A),M=iso(m.x,m.y);let an=q.bo&&q.bo.an;if(an==null)an=Math.atan2(e[1]-A[1]+38,e[0]-A[0]);
       push({k:'stick',m,ox:e[0]-M[0],oy:e[1]-M[1],an,far:q.bo?q.bo.far:30,life:STUCK})},

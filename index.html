@@ -9248,7 +9248,9 @@ function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.
   ctx.fillStyle='rgba(250,246,234,.95)';ctx.strokeStyle='rgba(40,28,14,.8)';ctx.lineWidth=1/z;ctx.beginPath();ctx.roundRect(x0,y0,w,h,8/z);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(X-tip,bot-.3/z);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot-.3/z);ctx.fill();ctx.beginPath();ctx.moveTo(X-tip,bot);ctx.lineTo(X,bot+tip);ctx.lineTo(X+tip,bot);ctx.stroke();
   ctx.fillStyle='#120a02';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=s.xp;P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.hpF=s.hpF>=1?s.hpF|0:s.lv;P.hpP=Array.isArray(s.hpP)?s.hpP.filter(L=>L>1&&L<=s.lv&&L%1==0):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store))P.store=s.store.filter(x=>typeof x=='string');if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'?x:null);if(Array.isArray(s.tsk))P.tsk=[s.tsk[0]??null,s.tsk[1]??null,s.tsk[2]??null,s.tsk[3]??null];if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string');
+/* skills taken out of the game: a save that still holds one drops it here, from the learned list and from every quick slot (b593 마력탄) */
+const GONE=['sk:mbolt'];
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=s.xp;P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.hpF=s.hpF>=1?s.hpF|0:s.lv;P.hpP=Array.isArray(s.hpP)?s.hpP.filter(L=>L>1&&L<=s.lv&&L%1==0):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store))P.store=s.store.filter(x=>typeof x=='string');if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'&&!GONE.includes(x)?x:null);if(Array.isArray(s.tsk))P.tsk=[0,1,2,3].map(i=>GONE.includes(s.tsk[i])?null:s.tsk[i]??null);if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string'&&!GONE.includes(k));
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k)).slice(0,BAG_MAX);for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 try{const s=SLOT==null?null:readBox().slots[SLOT];P.lost=s&&Array.isArray(s.lost)?s.lost.slice(0,30):[]}catch(e){P.lost=[]}
@@ -12042,12 +12044,12 @@ const ADV=40;
 const NEW={
   'sk:guard':{cls:'knight',lv:10,mp:3,cd:10},'sk:bash':{cls:'knight',lv:15,mp:5,cd:8},'sk:pull':{cls:'knight',lv:30,mp:8,cd:12},
   'sk:aim':{cls:'elf',lv:10,mp:6,cd:8},'sk:evade':{cls:'elf',lv:15,mp:9,cd:12},'sk:back':{cls:'elf',lv:30,mp:12,cd:8},
-  'sk:mbolt':{cls:'mage',lv:10,mp:0,cd:3},'sk:frost':{cls:'mage',lv:15,mp:10,cd:8},'sk:blink':{cls:'mage',lv:30,mp:15,cd:10}};
+  'sk:frost':{cls:'mage',lv:15,mp:10,cd:8},'sk:blink':{cls:'mage',lv:30,mp:15,cd:10}};
 /* learned by themselves when a new-way hero reaches the level */
 const AUTO={
   knight:[[10,'sk:guard'],[10,'sk:dawn'],[15,'sk:bash']],
   elf:[[10,'sk:aim'],[10,'sk:gale'],[15,'sk:evade'],[15,'sk:sight'],[20,'sk:edge']],
-  mage:[[10,'sk:mbolt'],[10,'sk:farrow'],[10,'sk:heal'],[15,'sk:frost'],[20,'sk:star'],[20,'sk:heal2']]};
+  mage:[[10,'sk:farrow'],[10,'sk:heal'],[15,'sk:frost'],[20,'sk:star'],[20,'sk:heal2']]};
 const PASS={
   knight:{lv:20,id:'iron',name:'철벽 의지',desc:'체력이 30% 아래로 내려가면 받는 피해가 15% 줄어요.'},
   elf:{lv:20,id:'wind',name:'바람의 가호',desc:'맞으면 2초 동안 이동 속도가 15% 올라요. 10초마다 한 번.'},
@@ -12120,7 +12122,7 @@ const shopNote=()=>on()?'<p class="hint">이 캐릭터는 레벨이 오르면 �
 
 /* ---------- casting ---------- */
 let SH=null,EV=null,AIM=null,MV=null,OATH=null,WIND=0,windCd=0,IRON=0;const PUSH=[],SLOW=new Set(),FX=[];
-const MAG={bolt:Object.assign([9,18],{hk:'star'}),frost:Object.assign([9,18],{hk:'frost'})};
+const MAG={frost:Object.assign([9,18],{hk:'frost'})};
 function ready(k,w){const n=NEW[k];if(!started||P.dead||P.voy||P.raft||AIM||MV||DASH.busy()||KN.busy())return false;
   if(!own(k)){toast('아직 배우지 않은 스킬이에요');return false}
   if(duel()){toast('결투장에서는 쓸 수 없는 스킬이에요');return false}
@@ -12148,10 +12150,9 @@ function evade(){if(!ready('sk:evade','bow'))return;pay('sk:evade');EV={t:0};SND
 function back(){if(!ready('sk:back','bow'))return;const m=needT(pickSk(rangeP()));if(!m)return;pay('sk:back');faceTo(m);setTarget(m);P.mv=null;P.pend=null;mobHold=null;const[ux,uy]=unit(m.x,m.y,P.x,P.y);
   P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1.2,{sk:1,fly:windArrow});MV={ux,uy,len:2.5,go:0,t:0};FX.push({k:'gust',x:P.x,y:P.y,ux,uy,t:0,life:.45})}
 
-function mbolt(){if(!ready('sk:mbolt','staff')||P.skCd>0)return;const m=needT(spellPick());if(!m)return;pay('sk:mbolt');act(m,.4,'');SND.play('zap');shoot('mb',m,.6,{spd:MAG.bolt,life:2,fly:starFly,boom:(q,t)=>FX.push({k:'star',x:t.x,y:t.y,t:0,life:.3})})}
 function frost(){if(!ready('sk:frost','staff')||P.skCd>0)return;const m=needT(spellPick());if(!m)return;pay('sk:frost');act(m,.45,'cC');SND.play('spCharge');FX.push({k:'fcast',x:P.x,y:P.y,t:0,life:.4});
   shoot('mb',m,1,{spd:MAG.frost,life:2,fly:iceFly,boom:(q,t)=>{FX.push({k:'ice',x:t.x,y:t.y,t:0,life:.6});SND.play('zap');if(!t.dead){t.slowU=time+3;SLOW.add(t)}}})}
-/* one spell action, as long as 화염구's: it shares that wait, so a free bolt never comes on top of the normal casting pace */
+/* one spell action, as long as 화염구's: it shares that wait, so another spell never comes on top of the normal casting pace */
 function act(m,sh,cv){const cd=.96/(P.spdMul||1);P.lastAtk=time;P.skCd=Math.max(P.skCd,cd);P.atkCd=Math.max(P.atkCd,cd);P.shotT=sh;P.cv=cv;faceTo(m);setTarget(m)}
 function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-P.x,uy=f.y-P.y,x0=P.x,y0=P.y;let go=0;
   /* short steps through the usual walking test, so walls, water and gates stop it as they stop a walk */
@@ -12227,7 +12228,6 @@ function leaves(side){const t=EV.t,a=fade(t/3,.88);ctx.globalAlpha=a;for(let j=0
 function arrowBody(L,c,hi){line([[-L,0],[6,0]],c,E.e,1.8);poly([[13,0],[4,-4.2],[6,0],[4,4.2]]);ink(hi,E.e,1.8);for(const s of[-1,1]){poly([[-L,0],[-L-5,s*3.6],[-L+3,s*3.4],[-L+7,0]]);ink(c,E.e,1.2)}}
 function windArrow(q,X,Y,an){ctx.save();ctx.translate(X,Y);ctx.rotate(an);for(let j=0;j<2;j++){const p=[];for(let i=0;i<=7;i++){const x=-4-i*4.2;p.push([x,Math.sin(q.t*30+i*.9+j*Math.PI)*(1.2+i*.5)])}ctx.globalAlpha=.85;line(p,'#9af5d2',E.e,1.3)}ctx.globalAlpha=1;arrowBody(13,'#e6d29a','#f4fff8');ctx.restore()}
 function aimArrow(q,X,Y,an){q.an=an;ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.globalAlpha=.9;poly([[-52,0],[-14,-2.6],[2,0],[-14,2.6]]);ink('#ffe48a',E.k,1.6);ctx.globalAlpha=1;poly([[-34,0],[-10,-1],[2,0],[-10,1]]);ctx.fillStyle='#fff';ctx.fill();arrowBody(15,'#fff1c0','#ffffff');ctx.restore()}
-function starFly(q,X,Y,an){ctx.save();ctx.translate(X,Y);for(let i=3;i>0;i--){const x=-Math.cos(an)*i*7.5,y=-Math.sin(an)*i*7.5;starP(x,y,5.2-i*1.1,.32,4,q.t*9+i);ink(i>1?'#6f6bf0':'#8fb0ff',E.m,1.4)}starP(0,0,8.5,.36,4,q.t*9);ink('#a9c6ff',E.m,2.4);starP(0,0,5,.4,4,q.t*9);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}
 function iceFly(q,X,Y,an){ctx.save();ctx.translate(X,Y);ctx.rotate(an);for(let i=0;i<3;i++){const u=(q.t*5+i/3)%1;ctx.globalAlpha=1-u;shard(-10-u*20,(i-1)*5*(.4+u),Math.PI,6*(1-u)+2,1.8,'#c9f1ff',E.m)}ctx.globalAlpha=1;
   poly([[17,0],[4,-5.6],[-15,-2.6],[-10,0],[-15,2.6],[4,5.6]]);ink('#6cc8f5',E.m,2.4);poly([[17,0],[4,-5.6],[-15,-2.6],[-10,0]]);ctx.fillStyle='#d8f6ff';ctx.fill();line([[-8,-.4],[12,-.2]],'#ffffff','rgba(255,255,255,0)',1.1);ctx.restore()}
 
@@ -12250,7 +12250,6 @@ const DR={
   /* 뒷바람 사격: the air kicked away where the elf jumped from */
   gust(f,u,X,Y){const e=pop(u),[sx,sy,an]=scr(f.ux,f.uy);ctx.globalAlpha=fade(u,.4);for(let i=0;i<4;i++){const o=(i-1.5)*8,d=6+i%2*7+e*36,l=15*(1-u)+3;line([[X+sx*d-sy*o,Y-14-i*5+sy*d+sx*o*.5],[X+sx*(d+l)-sy*o,Y-14-i*5+sy*(d+l)+sx*o*.5]],'#c9ffe6',E.e,1.7)}
     ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);cres(12+e*24,8*(1-u),an+Math.PI-1.2,an+Math.PI+1.2);ink('#8df0c8',E.e,2);cres(6+e*13,5*(1-u),an+Math.PI-1,an+Math.PI+1);ink('#e9fff2',E.e,1.6);ctx.restore()},
-  star(f,u,X,Y){const e=pop(u);ctx.globalAlpha=fade(u,.4);for(let i=0;i<5;i++){const q=i/5*TAU+.5;starP(X+Math.cos(q)*e*19,Y-24+Math.sin(q)*e*16,5.5*(1-u*.6),.34);ink(i%2?'#8f8bff':'#a9c6ff',E.m,1.6)}if(u<.5){starP(X,Y-24,15*(1-u),.24);ink('#fff',E.m,2)}},
   fcast(f,u,X,Y){const e=pop(u);ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.rotate(u*.8);ctx.globalAlpha=fade(u,.5);for(let i=0;i<6;i++){const q=i/6*TAU,c=Math.cos(q),s=Math.sin(q),R=8+e*18;line([[c*5,s*5],[c*R,s*R]],'#c9f1ff',E.m,2);for(const w of[-.5,.5])line([[c*R*.62,s*R*.62],[c*R*.62+Math.cos(q+w)*6,s*R*.62+Math.sin(q+w)*6]],'#c9f1ff',E.m,1.4)}ctx.restore()},
   /* 서리 화살: ice stands up round the struck monster, then breaks */
   ice(f,u,X,Y){const e=u<.2?pop(u/.2):1,a=fade(u,.6),n=lite()?6:8;ctx.globalAlpha=a;ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.beginPath();for(let i=0;i<=20;i++){const q=i/20*TAU,R=(27+(i%2?4:-3))*e;i?ctx.lineTo(Math.cos(q)*R,Math.sin(q)*R):ctx.moveTo(Math.cos(q)*R,Math.sin(q)*R)}ctx.closePath();ctx.strokeStyle=E.m;ctx.lineWidth=4.4;ctx.stroke();ctx.strokeStyle='#bfeeff';ctx.lineWidth=2.2;ctx.stroke();ctx.restore();
@@ -12284,7 +12283,6 @@ const INFO={
   'sk:aim':['정밀 사격','정밀사격','0.6초 동안 멈춰 서서 겨눈 뒤 강한 화살 한 발을 쏴요(공격력 x1.6). 숲그림자 전용.',aim],
   'sk:evade':['회피 사격','회피사격','3초 안에 들어오는 다음 공격 한 번을 피하고, 때린 몬스터에게 곧바로 화살을 되쏴요. 숲그림자 전용.',evade],
   'sk:back':['뒷바람 사격','뒷바람','선택한 몬스터에게 화살을 쏘면서(공격력 x1.2) 2.5칸 뒤로 물러나요. 숲그림자 전용.',back],
-  'sk:mbolt':['마력탄','마력탄','마나 없이 쏘는 약한 별빛 탄환이에요. 피해는 화염구의 60%. 별술사 전용.',mbolt],
   'sk:frost':['서리 화살','서리화살','화염구만큼 아픈 얼음 화살이에요. 맞은 몬스터는 3초 동안 30% 느려져요. 별술사 전용.',frost],
   'sk:blink':['별빛 발자국','별빛발자국','바라보는 쪽으로 3칸 순간이동해요. 벽이나 물은 넘지 못해요. 별술사 전용.',blink]};
 /* runs once inside the game script, after every skill table exists */

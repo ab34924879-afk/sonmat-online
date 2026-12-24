@@ -68,6 +68,8 @@
 .acInfo{margin:2px 0 6px;font-size:12.5px;line-height:1.5;opacity:.85}
 .rcBox{margin-top:10px}
 .rcBox .rcNote{color:inherit;opacity:.75}.rcBox .rcLead{color:inherit}
+/* b586 phones: the HP and MP bars change with every blow. On a layer of their own only the bar is painted again, not the whole bottom panel */
+html.perf2 body.touch.dock .dbar{will-change:transform}
 </style>
 <link rel="apple-touch-icon" href="icons/brand-apple-touch.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7713,7 +7715,7 @@ const cv=$('cv'),mm=$('mm'),mx=mm.getContext('2d');
    al: the game canvas is opaque, so the browser need not blend it with the page behind it. ov: the zone tint, the warm/cool grade and the lift are
    one full-screen wash instead of three. rim: the light edge around the hero is kept per frame of the hero instead of painted again every frame.
    drs: after a step up in resolution that did not hold, the next try waits longer (30 s, 1, 2, 4 ... at most 8 min) */
-const PERF2=(o=>({al:o,ov:o,rim:o,drs:o,sh:o}))(!/[?&]perf2=0\b/.test(location.search)&&(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)));window.PERF2=PERF2;
+const PERF2=(o=>({al:o,ov:o,rim:o,drs:o,sh:o,ui:o}))(!/[?&]perf2=0\b/.test(location.search)&&(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)));window.PERF2=PERF2;if(PERF2.ui)document.documentElement.classList.add('perf2');
 let ctx=cv.getContext('2d',PERF2.al?{alpha:false}:undefined);
 /* b316 큰 세계: every field is three times as wide and as long as before (nine times the ground), the classic-MMO proportion of a small
    hero to a wide land. WSC scales the old map coordinates; towns, buildings, roads, trees and props keep their own size. */
@@ -16495,7 +16497,10 @@ function buildMiniDun0(){let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let q=0;q<N*N;q++
   b.setTransform(k,0,0,k,0,0);const lab=(t,x,y)=>{const a=(x-y-uc)*s2+75,c=(x+y-vc)*s2/2+40;b.font='bold 7px "Gowun Dodum",sans-serif';b.textAlign='center';b.lineWidth=2;b.strokeStyle='#000d';b.strokeText(t,a,c);b.fillStyle='#e8d8ff';b.fillText(t,a,c)};
   lab('1층',34*WSC,152*WSC);lab('2층',34*WSC,198*WSC);b.strokeStyle='#3a2a12';b.lineWidth=2;b.strokeRect(1,1,148,78);b.strokeStyle='#b890ff';b.lineWidth=.8;b.strokeRect(1.6,1.6,146.8,76.8)}
 if(!MENU){buildMini();buildMiniDun();addEventListener('resize',()=>{buildMini();buildMiniDun()});document.fonts?.ready.then(buildMini)}
-let mmChk=0;function drawMini(){if(--mmChk<=0){mmChk=30;/* B-060: the zone name changes the card width and with it the map size, and every change used to repaint the whole world map (0.5 s on a phone). Repaint only to get sharper, and only while standing still */{const p=drawMini.p||(drawMini.p=[0,0,0]);p[2]=p[0]==P.x&&p[1]==P.y?p[2]+1:0;p[0]=P.x;p[1]=P.y;if(p[2]>=2&&mmK()>MK){buildMini();buildMiniDun()}}}if(window.MAP2&&MAP2.mini(mx,mm))return;const k=MK,s=150/(2*N),inD=layOf(P);const Zm=inD||!mmHi.width||MMZ<=1.01?1:MMZ;let cxz=75,cyz=40;mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,mm.width,mm.height);
+/* b586 phones: the minimap is a second canvas over the game, so painting it costs every frame. It is painted again only when the hero, the way the hero faces,
+   the zoom or the size has changed (30 times a second at most), and four times a second otherwise */
+let mmAt=0,mmSig='';function mmSkip(){const n=performance.now(),g=[P.x,P.y,P.fx,P.fy,MMZ,DLAY,mm.width,mm.height,mm.clientWidth].join();if(n-mmAt<(g==mmSig?250:30))return true;mmAt=n;mmSig=g;return false}
+let mmChk=0;function drawMini(){if(PERF2.ui&&mmSkip())return;if(--mmChk<=0){mmChk=PERF2.ui?3:30;/* B-060: the zone name changes the card width and with it the map size, and every change used to repaint the whole world map (0.5 s on a phone). Repaint only to get sharper, and only while standing still */{const p=drawMini.p||(drawMini.p=[0,0,0]);p[2]=p[0]==P.x&&p[1]==P.y?p[2]+1:0;p[0]=P.x;p[1]=P.y;if(p[2]>=2&&mmK()>MK){buildMini();buildMiniDun()}}}if(window.MAP2&&MAP2.mini(mx,mm))return;const k=MK,s=150/(2*N),inD=layOf(P);const Zm=inD||!mmHi.width||MMZ<=1.01?1:MMZ;let cxz=75,cyz=40;mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,mm.width,mm.height);
   if(Zm>1){/* a dragged view drifts back to the player a few seconds after the finger lifts */if(!MMPAN.on&&(MMPAN.u||MMPAN.v)&&performance.now()-MMPAN.t>3500){MMPAN.u*=.86;MMPAN.v*=.86;if(Math.abs(MMPAN.u)+Math.abs(MMPAN.v)<.05)MMPAN.u=MMPAN.v=0}
     const pu0=(P.x-P.y)*s+75,pv0=(P.x+P.y)*s/2+2,pu=pu0+MMPAN.u,pv=pv0+MMPAN.v;cxz=Math.max(75/Zm,Math.min(150-75/Zm,pu));cyz=Math.max(40/Zm,Math.min(80-40/Zm,pv));MMPAN.u=cxz-pu0;MMPAN.v=cyz-pv0;const k2=mmHi.width/150;mx.fillStyle='#0c110e';mx.fillRect(0,0,mm.width,mm.height);mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mmHi,(cxz-75/Zm)*k2,(cyz-40/Zm)*k2,150/Zm*k2,80/Zm*k2,0,0,mm.width,mm.height)}
   else{mx.drawImage(inD==4?mmFcv:inD==3?mmSdn:inD==2?mmTow:inD?mmDun:mmBase,0,0);MMPAN.u=MMPAN.v=0}mx.setTransform(k,0,0,k,0,0);

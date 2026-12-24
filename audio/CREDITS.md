@@ -158,3 +158,5 @@
 효과음 6종의 수정본 R2는 `audio/pack1r2/`에 있으며 조건은 같습니다. 자세한 기록: `audio/pack1r2/LICENSES.md`
 
 신규 음악 9곡(`audio/bgm/sm_r2_*.mp3`, 시험 브랜치 전용, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 자세한 기록: `audio/pack2/LICENSES.md`
+
+보스전 곡의 수정본 `audio/bgm/sm_r3_boss.mp3`도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack3/LICENSES.md`

@@ -38,13 +38,14 @@ const WV=Q.get('wlook')!=='0';
    Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
 const AMAP={s1h:[0,1,2,3,3,4,6,7],s2h:[0,1,2,3,3,4,6,7]};
 const WSETS={knight_m:['dagger','w1h','w2h'],knight_f:['dagger','w1h','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
-/* B-141 the squire's dagger and two-handed greatsword (sprite/squirewpn.js) */if(window.SQWPN)WSETS.squire_m=WSETS.squire_f=['dagger','w2h'];
+/* B-141 the squire's dagger and two-handed greatsword (sprite/squirewpn.js) */if(window.SQWPN){WSETS.squire_m=WSETS.squire_f=['dagger','w2h','bow','staff'];AMAP.staff=AMAP.s1h}
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
   if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'w1h';
   if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'s2h';
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
   if(window.SQWPN&&look.cls==='squire'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
+  /* 견습의 활과 지팡이 (sprite/squirewpn2.js) */if(window.SQWPN&&look.cls==='squire'&&(it.kind==='bow'||it.kind==='staff'))return it.kind;
   return''}
 function setFor(cls,g,v){
   if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194},o={walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w,map:AMAP[v]},

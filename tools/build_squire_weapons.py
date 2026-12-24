@@ -108,9 +108,9 @@ def tab(f, v): return {k: x for k, x in json.loads(re.search(r'window\.' + v + r
 sh = tab('shadowx.js', 'SHADOWX')   # the ground shadow counts from the spot where the figure stands
 for f, v in sh.items(): v[:] = [[round(q - w * 54 / B, 1) for q in x] if isinstance(x, list) else round(x - w * 54 / B, 1) for x, w in zip(v, OFF.get(f, [0] * 8))]
 J = lambda o: json.dumps(o, separators=(',', ':'))
-open('sprite/squirewpn.js', 'w').write(f'''/* B-141 견습 모험가의 양손검과 단검 그림, 무기마다 공격 두 가지 (test, off by default until approved: ?sqwpn=1). Pictures only: attack speed, reach, damage and hit time stay the game's own.
+open('sprite/squirewpn.js', 'w').write(f'''/* B-141 견습 모험가의 양손검과 단검 그림, 무기마다 공격 두 가지 (시험 브랜치에서는 켜 둔다, ?sqwpn=0 이면 끔). Pictures only: attack speed, reach, damage and hit time stay the game's own.
    Made by tools/build_squire_weapons.py (dagger: tools/build_squire_dagger.py). sprite/hero-sprites.js picks the sheets while SQWPN is set */
-if(/[?&]sqwpn=1\\b/.test(location.search)){{window.SQWPN={{off:{J(OFF)}}};
+if(!/[?&]sqwpn=0\\b/.test(location.search)){{window.SQWPN={{off:{J(OFF)}}};
   window.BLADETIP=Object.assign(window.BLADETIP||{{}},{J(tips)});
   Object.assign(window.HEROBOX||{{}},{J(tab('herobox.js', 'HEROBOX'))});
   Object.assign(window.WALKCALM||{{}},{J(tab('walkcalm.js', 'WALKCALM'))});

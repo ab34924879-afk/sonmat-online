@@ -1,10 +1,10 @@
 /* B-136 전투 이펙트 시안 (?fx2=1, off by default until the owner approves it). Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
-   the game's random numbers stay the game's own (index.html); nothing here is read back by the fight or goes over the network.
+   the game's random numbers stay the game's own (index.html). One exception, asked for by the owner: the windup of a scorpion's sting and of a charge is 2 s (X.wind).
    Every piece is one painted sprite of art/field/fx2.webp (tools/build_fx2.py), stamped with drawImage: no gradients, blurs or lights per frame.
    v  scorpion venom: the sting in flight, the splash, drops instead of round dots; a poisoned hero keeps the hero's own colours (thin vapour, drops, a stain at the feet)
    m  the drifting yellow lights in the air (motes): wind-blown sand in the desert, faint dust elsewhere, none while fighting
    b  sword blows and blows taken: a painted steel cut, chips and grit, a small scuff on the hero
-   l  the red warning lane of a sting or a charge: a crack or furrow that tears open along the same line in the same time
+   l  a charging monster: a thin red aura on its body, blinking faster and faster for 2 s, instead of a mark on the ground
    r  magic circles of 벼락비 (lightning along the ground) and the teleport scrolls (a whirl of old gold)
    z  only when asked for by name (?fx2=1z): where a bolt of 벼락비 lands, the current runs out over the ground
    ?fx2=vl keeps only the named parts; FX2.set('1' | '' | 'vl') switches while running (for comparisons). */
@@ -20,29 +20,31 @@
   function put(c,n,x,y,w,a,an=0,ax=.5,ay=.5,fy=1){if(a<=.01||w<=.3)return;const t=T[n],h=w*t[3]/t[2];c.globalAlpha=a>1?1:a;if(!an&&fy>0){c.drawImage(im,t[0],t[1],t[2],t[3],x-w*ax,y-h*ay,w,h);return}
     c.save();c.translate(x,y);if(an)c.rotate(an);if(fy<0)c.scale(1,-1);c.drawImage(im,t[0],t[1],t[2],t[3],-w*ax,-h*ay,w,h);c.restore()}
 
-  /* ---------- l: the warning lane ---------- */
-  let FL=null;const flare=()=>{if(!FL){FL=document.createElement('canvas');FL.width=FL.height=64;const g=FL.getContext('2d'),d=g.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,'rgba(255,206,120,1)');d.addColorStop(.35,'rgba(255,120,40,.6)');d.addColorStop(1,'rgba(200,50,10,0)');g.fillStyle=d;g.fillRect(0,0,64,64)}return FL};
-  let lanes=0;X.tick=()=>{lanes=0};
-  /* the warning of a sting: while the scorpion winds up, its tail rears (the first frames of its own attack picture) and fills with venom.
+  /* ---------- the two long warnings: 2 s, blinking faster and faster, on the body itself; nothing on the ground ---------- */
+  /* how long the windup of a sting or a charge lasts while the new look is on (0: the game's own .55 / .6 s). Read by mobSkill, the only thing here that the fight uses */
+  const LONG=2;X.wind=k=>k=='sting'&&X.v||k=='charge'&&X.l?LONG:0;
+  const act=(m,k)=>m.act&&m.act.k==k&&!m.dead&&m.act.wind==LONG&&m.act.t<LONG?m.act.t:-1;
+  /* 0..1: from one and a half blinks a second to seven, full at the very moment of the blow */
+  const blink=t=>.5-.5*Math.cos(6.2832*(1.5*t+1.375*t*t));
+  /* v  the scorpion's tail rears (the first frames of its own attack picture) and fills with venom.
      vt_<kind>.webp: only the tail of that picture, repainted (tools/build_venomtail.py); VT: where its cell lies in the big one. The scorpion's own sheets stay as they are */
-  const VT={scorp:[34,2,114,99],kscorp:[157,2,180,131],bscorp:[56,1,137,108]},VI={},wind=m=>m.act&&m.act.k=='sting'&&!m.dead&&m.act.t<m.act.wind?m.act.t/m.act.wind:-1;
-  X.rear=m=>{if(!X.v||!VT[m.type])return null;const u=wind(m);return u<0?null:Math.min(4,u*6|0)};
-  X.tail=(c,m,A,dx,dy,sc,time)=>{const V=VT[m.type];if(!V||A.an!='atk')return;const u=wind(m);if(u<0)return;let I=VI[m.type];if(!I){I=VI[m.type]=new Image();I.src='art/field/vt_'+m.type+'.webp?v=1'}if(!I.complete||!I.width)return;
-    const k=A.sx/A.w|0,r=A.sy/A.h|0,a=c.globalAlpha,op=c.globalCompositeOperation,d=()=>c.drawImage(I,k*V[2],r*V[3],V[2],V[3],dx+V[0]*sc,dy+V[1]*sc,V[2]*sc,V[3]*sc);
-    c.globalCompositeOperation='source-over';c.globalAlpha=a*Math.min(1,.25+u*1.9);d();if(u>.45){c.globalCompositeOperation='lighter';c.globalAlpha=a*(.28+.16*Math.sin(time*26))*Math.min(1,(u-.45)/.2);d()}c.globalAlpha=a;c.globalCompositeOperation=op};
+  const VT={scorp:[34,2,114,99],kscorp:[157,2,180,131],bscorp:[56,1,137,108]},VI={};
+  X.rear=m=>{if(!X.v||!VT[m.type])return null;const t=act(m,'sting');return t<0?null:t>LONG-.15?4:Math.min(3,t*8|0)};
+  X.tail=(c,m,A,dx,dy,sc)=>{const V=VT[m.type];if(!V||A.an!='atk')return;const t=act(m,'sting');if(t<0)return;X.warm(m.type);const I=VI[m.type];if(!I.complete||!I.width)return;
+    const u=t/LONG,b=blink(t),k=A.sx/A.w|0,r=A.sy/A.h|0,a=c.globalAlpha,op=c.globalCompositeOperation,d=()=>c.drawImage(I,k*V[2],r*V[3],V[2],V[3],dx+V[0]*sc,dy+V[1]*sc,V[2]*sc,V[3]*sc);
+    c.globalCompositeOperation='source-over';c.globalAlpha=a*(.15+.4*u+(.85-.4*u)*b);d();c.globalCompositeOperation='lighter';c.globalAlpha=a*b*(.2+.45*u);d();c.globalAlpha=a;c.globalCompositeOperation=op};
   X.warm=t=>{if(VT[t]&&!VI[t]){VI[t]=new Image();VI[t].src='art/field/vt_'+t+'.webp?v=1'}};
-  /* a,b: both ends on screen; nx,ny: one step sideways on the ground, so the mark lies flat; u 0..1 of the warning */
-  X.lane=(c,q,x0,y0,x1,y1,nx,ny,u)=>{if(q.w<.5)return;/* a sting has no mark on the ground: the tail tells it, see X.tail */const wide=q.w>=.5,n=wide?'l1':'l0',k=++lanes>4?.7:1,L=Math.hypot(x1-x0,y1-y0)||1,WE=wide?42:38,open=out(cl(0,1,u/.45)),a=cl(0,1,q.t/.06)*k*(u>1?.6:1);
-    /* a short lane shows a part of the picture, not a squeezed one, so stones and ember keep their size */
-    const strip=(m,pic,W,al,add)=>{const t=T[m],z=W/t[3],sw=Math.min(t[2],L/z),s0=wide&&m=='l0'?0:t[2]-sw,w=sw*open;c.save();c.globalCompositeOperation=add?'lighter':'source-over';c.globalAlpha=al;c.transform((x1-x0)/sw,(y1-y0)/sw,nx*z,ny*z,x0,y0);
-      c.drawImage(pic||im,(pic?0:t[0])+s0,pic?0:t[1],w,t[3],0,-t[3]/2,w,t[3]);c.restore()};
-    if(wide)strip('l1',0,38,a);strip('l0',0,WE,a);
-    /* the ember in it grows hot as the blow comes near: this is what warns, by day and by night */
-    strip('l0',tinted('l0','ember'),WE,a*(.8+.2*Math.min(1,u)),0);strip('l0',tinted('l0','ember'),WE,a*(.2+.35*Math.min(1,u)),1);
-    /* where it breaks open: one short flare at the monster's feet */
-    if(q.t<.24){const f=1-q.t/.24;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*f;const R=wide?26:21;c.drawImage(flare(),x0-R,y0-R*.55,R*2,R*1.1);c.restore();c.save();put(c,'b2',x0+6,y0-6-14*(1-f),9,f,-1.2);put(c,'b2',x0-7,y0-4-10*(1-f),7,f,-1.9);c.restore()}
-    /* the tip throws up grit while the ground tears open */
-    if(open<.98){const x=x0+(x1-x0)*open,y=y0+(y1-y0)*open;c.save();put(c,'b3',x,y-3,15,a);put(c,q.w<.5?'dust1':'dust0',x,y,24,.55*a,0,.5,.8);c.restore()}};
+  /* l  a monster about to charge: a thin red aura around its own outline. Its cell is turned red once per frame of its picture and kept small; drawn behind the body, then once faintly over it */
+  const AUR=new Map(),AZ=1.5,AP=7;
+  function aura(A,sc){const key=A.im.src+A.sx+','+A.sy+','+(sc*100|0);let o=AUR.get(key);if(o){AUR.delete(key);AUR.set(key,o);return o}
+    const w=Math.ceil(A.w*sc*AZ),h=Math.ceil(A.h*sc*AZ),P=Math.ceil(AP*AZ),mk=(W,H)=>{const e=document.createElement('canvas');e.width=W;e.height=H;return e},s=mk(w,h),g=s.getContext('2d');
+    g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#ff2a1c';g.fillRect(0,0,w,h);
+    const e=mk(w+P*2,h+P*2),G=e.getContext('2d');for(const[R,n,al]of[[5,16,.05],[3.2,12,.09],[1.7,10,.2]]){G.globalAlpha=al;for(let i=0;i<n;i++){const q=i/n*6.2832;G.drawImage(s,P+Math.cos(q)*R*AZ,P+Math.sin(q)*R*AZ)}}
+    o={s,e,P};AUR.set(key,o);if(AUR.size>90)AUR.delete(AUR.keys().next().value);return o}
+  X.aura=(c,m,A,dx,dy,sc,over)=>{const t=act(m,'charge');if(t<0)return;const u=t/LONG,b=blink(t),o=aura(A,sc),a=c.globalAlpha,op=c.globalCompositeOperation;
+    if(over){c.globalCompositeOperation='source-over';c.globalAlpha=a*b*(.06+.1*u);c.drawImage(o.s,dx,dy,o.s.width/AZ,o.s.height/AZ)}
+    else{c.globalAlpha=a*(.1+.1*u+(.5+.2*u)*b);c.drawImage(o.e,dx-o.P/AZ,dy-o.P/AZ,o.e.width/AZ,o.e.height/AZ)}
+    c.globalAlpha=a;c.globalCompositeOperation=op};
 
   /* ---------- v: venom ---------- */
   const GREEN=new Set(['#9ae04a','#c8ff80','#8ef04a','#c8ff8a']),EARTH=new Set(['#b8a888','#c8b090','#c8ac80','#a89878','#8a7a64','#5e5448','#b8aa90','#d8c8a0','#6a5a44']);
@@ -111,7 +113,7 @@
   /* ---------- r: magic circles ---------- */
   /* a painted ring lying on the ground, its strands running at radius r (px) on average; rot turns it, sy -1 mirrors it */
   const TINT=new Map();function tinted(n,col){const k=n+col;let c=TINT.get(k);if(c)return c;const t=T[n];c=document.createElement('canvas');c.width=t[2];c.height=t[3];const g=c.getContext('2d');g.drawImage(im,t[0],t[1],t[2],t[3],0,0,t[2],t[3]);
-    if(col=='venom'||col=='bolt'){/* venom: the same picture in a clear light green; bolt: a crack redrawn as blue-white current */const V=col=='venom',d=g.getImageData(0,0,t[2],t[3]),b=d.data;for(let i=0;i<b.length;i+=4){if(V){const m=(b[i]+b[i+1]+b[i+2])/330+.12;b[i]=Math.min(190,128*m);b[i+1]=Math.min(208,156*m);b[i+2]=Math.min(120,70*m);b[i+3]=Math.min(255,b[i+3]*1.3)}else{const h=cl(0,1,(b[i]-b[i+1]*1.24-4)/30);b[i]=150+105*h;b[i+1]=205+50*h;b[i+2]=255;b[i+3]*=h}}g.putImageData(d,0,0)}else if(col=='ember'){/* only the red heart of a crack: broken stone at its rim must not light up */const d=g.getImageData(0,0,t[2],t[3]),b=d.data;for(let i=0;i<b.length;i+=4){const h=cl(0,1,(b[i]-b[i+1]*1.24-4)/30);b[i]=255;b[i+1]=88+66*h;b[i+2]=30;b[i+3]*=h}g.putImageData(d,0,0)}else if(col=='dark'){g.globalCompositeOperation='source-in';g.fillStyle='#2a1608';g.fillRect(0,0,t[2],t[3])}else if(col){g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,t[2],t[3]);g.globalCompositeOperation='destination-in';g.drawImage(im,t[0],t[1],t[2],t[3],0,0,t[2],t[3])}TINT.set(k,c);return c}
+    if(col=='venom'||col=='bolt'){/* venom: the same picture in a clear light green; bolt: a crack redrawn as blue-white current */const V=col=='venom',d=g.getImageData(0,0,t[2],t[3]),b=d.data;for(let i=0;i<b.length;i+=4){if(V){const m=(b[i]+b[i+1]+b[i+2])/330+.12;b[i]=Math.min(190,128*m);b[i+1]=Math.min(208,156*m);b[i+2]=Math.min(120,70*m);b[i+3]=Math.min(255,b[i+3]*1.3)}else{const h=cl(0,1,(b[i]-b[i+1]*1.24-4)/30);b[i]=150+105*h;b[i+1]=205+50*h;b[i+2]=255;b[i+3]*=h}}g.putImageData(d,0,0)}else if(col=='dark'){g.globalCompositeOperation='source-in';g.fillStyle='#2a1608';g.fillRect(0,0,t[2],t[3])}else if(col){g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,t[2],t[3]);g.globalCompositeOperation='destination-in';g.drawImage(im,t[0],t[1],t[2],t[3],0,0,t[2],t[3])}TINT.set(k,c);return c}
   /* the same strands in dark brown just below: the ring stays readable on pale sand without any glow */
   function ring(c,n,col,x,y,r,rot,a,sy=1,sh=.55){if(a<=.01||r<1)return;if(sh)ring(c,n,'dark',x,y+1.3,r,rot,a*sh,sy,0);const G=RING[n],k=r/G[2];c.save();c.translate(x,y);c.scale(1,.5);c.rotate(rot);c.scale(k,k*sy);c.globalAlpha=a>1?1:a;c.drawImage(tinted(n,col),-G[0],-G[1]);if(col!='dark'&&n=='gold'){c.globalCompositeOperation='lighter';c.globalAlpha*=.25;c.drawImage(tinted(n,col),-G[0],-G[1])}c.restore()}
   /* lightning keeps its circle but jumps: one of eight stands every 70 ms, now and then half gone. t since it opened, left till it ends */

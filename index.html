@@ -13317,7 +13317,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
-      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);const cw=CW&&!m.t.boss?CW.go(m,dt,dp):dp>rr||!los(m.x,m.y,P.x,P.y)?1:0;if(cw){if(cw===1&&mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
+      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);const cw=CW&&!m.t.boss?CW.go(m,dt,dp):dp>rr||!los(m.x,m.y,P.x,P.y)?1:0;if(cw){const bx=m.x,by=m.y;/* where a boss stood: with ?space= it does not walk through the others */if(cw===1&&(mobChase(m,dt,dp)||m.t.boss&&window.SPACE&&SPACE.on&&SPACE.heavy(m,bx,by,dt))){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
       else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
@@ -15896,7 +15896,8 @@ const mobH=m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1);
 function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
   if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
-  if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=(window.SPACE&&SPACE.on?SPACE.look(m):null)??Math.atan2(P.y-m.y,P.x-m.x);
+  if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
+  if(!m.dead&&window.SPACE&&SPACE.on){const a=SPACE.look(m);if(a!=null)m._afa=a}
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
   const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1):null;/* ?feel=t: the attack frame follows the real blow */
   return MOBART.pick(m,time,d,H)}
@@ -16640,7 +16641,7 @@ addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.a
 {const back=()=>{if(started)return;sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
 $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');openShop0(I.n)}};$('intOut').onclick=()=>exitShop();$('intCv').onclick=()=>{const I=window.__INT;if(I.on&&I.n&&!uiOpen)openShop0(I.n)};
 if(window.MOBSIZE)MOBSIZE(MT);
-if(window.SPACE)SPACE.init({P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,swing:m=>rangeP(m),height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
+if(window.SPACE)SPACE.init({P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 if(window.CROWD)CROWD.init({P,chase:mobChase,target:()=>target,HW,HH,free,los,move,iso,ZM:()=>ZM,vis:()=>MVIS,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,swing:m=>rangeP(m),height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});

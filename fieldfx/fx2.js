@@ -1,4 +1,4 @@
-/* B-136 전투 이펙트. On in the game: v and l (approved by the owner on video, build 603). m, b, r wait for the phone test: ?fx2=1 shows them all, ?fx2=0 is the old look. Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
+/* B-136 전투 이펙트. On in the game: v and l (approved by the owner on video, build 604). m, b, r wait for the phone test: ?fx2=1 shows them all, ?fx2=0 is the old look. Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
    the game's random numbers stay the game's own (index.html). One exception, asked for by the owner: the windup of a scorpion's sting and of a charge is 1 s (X.wind).
    Every piece is one painted sprite of art/field/fx2.webp (tools/build_fx2.py), stamped with drawImage: no gradients, blurs or lights per frame.
    v  scorpion venom: the sting in flight, the splash, drops instead of round dots; a poisoned hero keeps the hero's own colours (thin vapour, drops, a stain at the feet)

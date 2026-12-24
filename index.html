@@ -8796,8 +8796,15 @@ const CL=()=>{const c=CLS[P.cls]||CLS.squire;return window.J2?J2.cl(c):c};
    MP ticks at 64 points (16 s standing): 1 (WIS 15-16: 2, WIS 17+: 3) + max(12, WIS-12).
    Each class carries the CON / WIS a classic-style player of that class usually has; inside a town counts as an inn (+5 HP, +5 MP a tick) */
 const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,20,16,14,12,11,10,9,3,2];
+/* rest bonus, on trial (?rest=1, off without it): once the hero has stood still outside a fight for 3 s, the natural recovery points come in 20% faster.
+   What a tick gives stays the same. Moving, attacking, casting or being hit starts the 3 s again and leaves the points already gathered alone;
+   a potion or a change of gear does not. Returns the extra points of this step, counting only the part of the step past the 3 s */
+const REST={on:/[?&]rest=1\b/.test(location.search),wait:3,k:.2};
+function restTick(dt,fight){const go=P.voy||P.raft||Math.hypot(P.x-P.rsX,P.y-P.rsY)>.35*dt/* carried, pushed or dashing: P.moving only knows walking */;P.rsX=P.x;P.rsY=P.y;
+  if(!REST.on||fight||go||P.moving||P.swingT>0||P.chopT>0||P.shotT>0||P.spinT>0){P.still=0;return 0}
+  const s=P.still||0;P.still=s+dt;return 4*REST.k*(Math.max(0,P.still-REST.wait)-Math.max(0,s-REST.wait))}
 function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,inTown=town(P.x,P.y),fight=time-(P.lastAtk||-9)<1.2||P.last<1.2;
-  const pt=(fight?1:P.moving?2:4)*dt;P.rgH=(P.rgH||0)+pt;P.rgM=(P.rgM||0)+pt;
+  const pt=(fight?1:P.moving?2:4)*dt+restTick(dt,fight);P.rgH=(P.rgH||0)+pt;P.rgM=(P.rgM||0)+pt;
   const lvI=P.lv>=30&&P.cls=='knight'?10:Math.min(10,P.lv)-1,hMax=RGLV[lvI]*4;
   if(P.rgH>=hMax){P.rgH-=hMax;if(P.rgH>hMax)P.rgH=0;const mb=P.lv>11&&con>=14?Math.min(14,con-12):1;
     const v=(Math.floor(R()*mb)+1+Math.max(1,con-10)+(inTown?5:0))*(1+gearSum('hpr')/100);P.hp=Math.min(maxHp(),P.hp+Math.round(v))}
@@ -12124,12 +12131,12 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
     SND.play('spThunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
-  P.mp-=mp;SND.play('spin',{air:1});void 0;skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
+  P.mp-=mp;P.still=0;SND.play('spin',{air:1});void 0;skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
   for(let q=0;q<16;q++)parts.push({x:P.x,y:P.y,vx:Math.cos(q/16*6.28)*1.8,vy:Math.sin(q/16*6.28)*1.8,z:8,vz:45,t:0,life:.55,col:q%2?col:'#ffffff'});return true}
 function doSight(){if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}if(elfBuff('sk:sight',20,'바람의 시야','#a8f5d8','150,240,200'))addBuff('sight',1,300)}
 function doEdge(){if(elfBuff('sk:edge',25,'날 선 바람','#bfeaff','150,215,255'))addBuff('edge',1,300)}
 function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<15){return}
-  P.mp-=15;addBuff('gale',1.25,300);SND.play('spin',{air:1});void 0;for(let k=0;k<18;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/18*6.28)*2.2,vy:Math.sin(k/18*6.28)*2.2,z:6,vz:30,t:0,life:.5,col:k%2?'#bff5cf':'#7fe0b0'})}
+  P.mp-=15;P.still=0;addBuff('gale',1.25,300);SND.play('spin',{air:1});void 0;for(let k=0;k<18;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/18*6.28)*2.2,vy:Math.sin(k/18*6.28)*2.2,z:6,vz:30,t:0,life:.5,col:k%2?'#bff5cf':'#7fe0b0'})}
 const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow','sk:heal','sk:heal2'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'지팡이 치기':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`지팡이로 근접 공격 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
   'sk:main':()=>{const k=wKind();return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
     :P.cls=='mage'?{ic:SKI.fire||SKI.bolt,name:'화염구',short:'화염구',desc:'선택한 몬스터에게 화염구를 날립니다. 서 있거나 걸으면서 쏘고, 다가가 붙지 않아요. 피해 9~18 + 주문력(레벨/4 · 지팡이 SP).',cost:'MP 3 · 0.96초마다',use:doSpin}
@@ -12246,7 +12253,7 @@ function ready(k,w){const n=NEW[k];if(!started||P.dead||P.voy||P.raft||AIM||MV||
   if(duel()){toast('결투장에서는 쓸 수 없는 스킬이에요');return false}
   if(w&&wKind()!=w){float(P.x,P.y,w=='bow'?'활 필요':'지팡이 필요','#ddd');return false}
   return!(P.cds[k]>0)&&P.mp>=n.mp}
-const pay=k=>{P.mp-=NEW[k].mp;P.cds[k]=NEW[k].cd};
+const pay=k=>{P.mp-=NEW[k].mp;P.still=0;P.cds[k]=NEW[k].cd};
 const needT=m=>{if(m===null)float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return m};
 const unit=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l,l]};
 /* slide a monster over the ground: walls stop it, and it does not act while it slides */

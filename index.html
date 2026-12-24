@@ -16184,12 +16184,12 @@ function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
 function isoP(){return isoH(P.x,P.y)}
 function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
-function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),HB=[PX-22,hT-2,PX+22,hT+8],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
+function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,HB=[PX-hNw,hT-2,PX+hNw,hT+8+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
-  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=[],U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
+  L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=PNB.slice(),U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
   for(const l of L){const m=l.m,r=l.r;let dy=0,ok=true;
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
@@ -16333,7 +16333,24 @@ function mobHeadH(m){const M=window.MOBART&&window.MOBART_META&&MOBART_META[m.ty
   return m.t.h*.8+(m.jz||0)}
 const npBarTop=(hy,bh)=>hy-NP_HG/ZM-bh;/* hy: y of the head top */
 const npNameY=(hy,bh,fz)=>(bh?npBarTop(hy,bh)-NP_NG/ZM:hy-NP_HG/ZM)-fz*.06;/* alphabetic baseline; Hangul sits a hair below it */
-const pHpTop=Y=>npBarTop(Y-heroHeadH(),6);
+const pHpTop=Y=>npBarTop(Y-heroHeadH(),6)-(P._nk||0)*pnLift()-(P._up||0);
+/* names of players on PC (user): pointing the mouse at the own hero or another adventurer shows the name between the HP bar and the head.
+   The bar steps up by one line of text to make room, so the name never covers the figure. Phones have no cursor and keep the old layout. */
+const pnFz=()=>11/1.3,pnLift=()=>pnFz()*.95+2/ZM,pnPC=()=>!document.body.classList.contains('touch');
+function pnHover(){if(!curM||!pnPC())return null;const sx=curM.x/ZM,sy=curM.y/ZM,h=heroHeadH();let b=null,by=-1e9;
+  const t=(o,p)=>{if(Math.abs(sx-p[0])<16&&sy>p[1]-h-2&&sy<p[1]+5&&p[1]>by){by=p[1];b=o}};
+  if(!P.dead&&!(window.DUEL&&DUEL.on))t(P,isoP());for(const r of NET.list())t(r,isoH(r.dx,r.dy));return b||NET.at(curM.x,curM.y)}
+/* top to bottom: HP bar, name, head. A bar of someone standing close steps above the shown name block, so no bar ever lies on a name;
+   where two names would meet, the one under the mouse stays */
+let PNB=[];function pnLayout(){PNB=[];if(!pnPC()){P._nk=P._up=0;return}const H=pnHover(),L=[],lf=pnLift(),fz=pnFz(),g=5/ZM,hh=heroHeadH();
+  const add=(o,p,nm,pr)=>L.push({o,X:p[0],hy:p[1]-hh,nm,pr,on:false});if(!P.dead&&!(window.DUEL&&DUEL.on))add(P,isoP(),P.nm||defName(),H===P?2:0);else P._nk=P._up=0;
+  for(const r of NET.list())add(r,isoH(r.dx,r.dy),r.v.n||'모험가',r===H?2:NET.inParty(r)||r.uid===OSEL||r.uid===PSEL?1:0);
+  L.sort((a,b)=>b.pr-a.pr||b.hy-a.hy);for(const c of L){if(!c.pr)break;const w=Math.max(20,fz*c.nm.length*.5+2),q=[c.X-w,c.hy-g-lf-6,c.X+w,c.hy];if(!PNB.some(b=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])){c.on=true;PNB.push(q)}}
+  for(const c of L){let up=0;if(!c.on)for(let k=0;k<4;k++){const t=c.hy-g-6-up,b=PNB.find(b=>c.X-20<b[2]&&c.X+20>b[0]&&t<b[3]&&t+6>b[1]);if(!b)break;up+=t+7-b[1]}
+    pnEase(c.o,c.on);const d=up-(c.o._up||0);c.o._up=Math.abs(d)<.3?up:(c.o._up||0)+d*Math.min(1,frameDt*22)}}
+const pnEase=(o,on)=>{const k=o._nk||0,d=(on?1:0)-k;return o._nk=Math.abs(d)<.02?(on?1:0):k+d*Math.min(1,frameDt*22)};
+function pnText(nm,X,hy,col,al){const fz=pnFz();ctx.save();ctx.globalAlpha*=al;ctx.font=`bold ${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=fz/4;ctx.strokeStyle='rgba(0,0,0,.8)';
+  const y=npNameY(hy,0,fz);ctx.strokeText(nm,X,y);ctx.fillStyle=col;ctx.fillText(nm,X,y);ctx.restore()}
 function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 /* the three washes of a phone (zone tint, warm top and cool bottom, lift of the shadows) worked out as one: at each height, what is left of the picture
    and what is added. Same result to within a step or two of 255 */
@@ -16492,12 +16509,14 @@ function draw(){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(LQ==0&&!MOBILE){if(!VIG||VIG.w!=W||VIG.h!=H){VIG={w:W,h:H,g:rad(ctx,W/2,H*.46,Math.min(W,H)*.42,Math.max(W,H)*.78,['rgba(0,0,0,0)','rgba(6,4,10,.3)'])}}ctx.fillStyle=VIG.g;ctx.fillRect(0,0,W,H)}
   drawDropLabels();
+  pnLayout();const PNT=[];
   if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
-  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),top=npBarTop(hy,6),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz),shn=pt||sel;if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
-    if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn?ny-fz*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
+  for(const r of NET.list()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),pc=pnPC(),shn=pt||sel,nk=pc?r._nk||0:0,top=npBarTop(hy,6)-(pc?nk*pnLift()+(r._up||0):0),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz);if(pc){if(nk)PNT.push([nm,X,hy,pt?'#a8f0b8':'#bfe0ff',nk])}else if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
+    if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn&&!pc?ny-fz*.9:!hb&&nk?npNameY(hy,0,pnFz())-pnFz()*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
-  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name is not shown over the hero (it is on the HUD); only the HP bar */}
+  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk])}
+  for(const a of PNT)pnText(...a);
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;

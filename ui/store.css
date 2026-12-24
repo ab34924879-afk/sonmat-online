@@ -12,9 +12,28 @@ html body #shopOv[data-kind="store"] #shopL .it .ic svg{width:42px;height:42px;d
 html body #shopOv[data-kind="store"] #shopL .it .tx{min-width:0;font-size:20px;line-height:26px}
 html body #shopOv[data-kind="store"] #shopL .it .tx b{font-size:20px;font-weight:700}
 html body #shopOv[data-kind="store"] #shopL .it.gold .tx b{color:#ffd76a}
-html body #shopOv[data-kind="store"] #shopL .it button{font-size:19px;font-weight:700;min-height:48px;min-width:92px}
-html body #shopOv[data-kind="store"] #shopL .it button:disabled{background:#4a463c;color:#a79f8c}
 html body #shopOv[data-kind="store"] #shopL .say{font-size:19px;text-align:center;margin:18px 0}
+html body #shopOv[data-kind="store"] #shopL .it .tx em{font-style:normal;color:#9fe08a;font-size:inherit;white-space:nowrap}
+
+/* b608 고르는 줄과 한 번에 옮기는 단추 */
+#bankGo{display:none}
+html body #shopOv[data-kind="store"] .pnl{display:flex;flex-direction:column;overflow:hidden}
+html body #shopOv[data-kind="store"] .pnl>*{flex:none}
+html body #shopOv[data-kind="store"] #shopL{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html body #shopOv[data-kind="store"] #shopL .it.pk{width:100%;box-sizing:border-box;min-height:60px;font:inherit;text-align:left;color:inherit;background:#0006;border:2px solid transparent;border-radius:10px;cursor:pointer}
+html body #shopOv[data-kind="store"] #shopL .it.pk.on{background:#4a3510;border-color:var(--gold)}
+html body #shopOv[data-kind="store"] #shopL .it.pk .tx{flex:1}
+html body #shopOv[data-kind="store"] #shopL .it.pk .ck{flex:none;min-width:34px;height:34px;box-sizing:border-box;padding:0 8px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border:2px solid #7d6a42;border-radius:8px;color:#2a1d05}
+html body #shopOv[data-kind="store"] #shopL .it.pk.on .ck{background:var(--gold);border-color:var(--gold)}
+html body #shopOv[data-kind="store"] #bankGo{display:block;width:100%;margin-top:8px;min-height:54px;font:inherit;font-size:22px;font-weight:700;color:#2a1d05;background:var(--gold);border:0;border-radius:10px;cursor:pointer}
+html body #shopOv[data-kind="store"] #bankGo:disabled{background:#4a463c;color:#a79f8c;cursor:default}
+@media (max-height:520px){
+html body #shopOv[data-kind="store"] .pnl{width:min(780px,100%);max-height:100%}
+html body #shopOv[data-kind="store"] #shopL:has(.pk){display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+html body #shopOv[data-kind="store"] #shopL .it.pk{margin-top:0;min-height:46px;padding:2px 8px;gap:8px}
+html body #shopOv[data-kind="store"] #shopL .it.pk .ck{font-size:17px;height:30px;min-width:30px;padding:0 6px}
+html body #shopOv[data-kind="store"] #bankGo{min-height:44px;font-size:19px;margin-top:5px}
+}
 
 #bankBox{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:3}
 #bankBox[hidden]{display:none}
@@ -24,9 +43,9 @@ html body #shopOv[data-kind="store"] #shopL .say{font-size:19px;text-align:cente
 #bankBox input{width:100%;box-sizing:border-box;min-height:54px;font:inherit;font-size:26px;font-weight:700;text-align:center;color:#fff;background:#0009;border:1px solid var(--gold);border-radius:8px}
 #bankBox button{flex:1;min-height:48px;font:inherit;font-size:18px;font-weight:700;color:#f3e6c8;background:#0006;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 #bankBox .bq,#bankBox .qa{display:flex;gap:8px;margin-top:10px}
+#bankBox .bq{gap:6px}#bankBox .bq button{padding:0;white-space:nowrap}
 #bankBox .qa button{font-size:20px;min-height:52px}
 #bankBox #bankOk{background:var(--gold);color:#2a1d05}
-#bankBox #bankOk:disabled{background:#4a463c;color:#a79f8c;cursor:default}
 
 /* 폰 가로: 높이가 낮아 간격만 줄이고 글씨는 크게 둔다 */
 @media (max-height:520px){
@@ -36,7 +55,6 @@ html body #shopOv[data-kind="store"] #tabBuy,html body #shopOv[data-kind="store"
 html body #shopOv[data-kind="store"] #shopL .it{padding:4px 10px;margin-top:4px}
 html body #shopOv[data-kind="store"] #shopL .it .tx,html body #shopOv[data-kind="store"] #shopL .it .tx b{font-size:18px;line-height:23px}
 html body #shopOv[data-kind="store"] #shopL .it .ic svg{width:36px;height:36px}
-html body #shopOv[data-kind="store"] #shopL .it button{font-size:18px;min-height:44px}
 html body #shopOv[data-kind="store"] #shopL .say{margin:8px 0;font-size:18px}
 #bankBox .qb{padding:10px 14px}#bankBox #bankH{margin:0 0 6px}#bankBox input{min-height:44px;font-size:23px}
 #bankBox .bq,#bankBox .qa{margin-top:7px}#bankBox button,#bankBox .qa button{min-height:44px}
@@ -49,7 +67,6 @@ html body:not(.touch) #shopOv[data-kind="store"] .ph h3{font-size:28px}
 html body:not(.touch) #shopOv[data-kind="store"] #shopG,html body:not(.touch) #shopOv[data-kind="store"] .ph .x{font-size:20px}
 html body:not(.touch) #shopOv[data-kind="store"] #tabBuy,html body:not(.touch) #shopOv[data-kind="store"] #tabSell{font-size:24px;min-height:58px}
 html body:not(.touch) #shopOv[data-kind="store"] #shopL .it .tx,html body:not(.touch) #shopOv[data-kind="store"] #shopL .it .tx b{font-size:24px;line-height:30px}
-html body:not(.touch) #shopOv[data-kind="store"] #shopL .it button{font-size:22px;min-height:52px;min-width:112px}
 html body:not(.touch) #shopOv[data-kind="store"] #shopL .say{font-size:22px}
 body:not(.touch) #bankBox .qb{width:min(480px,94%)}
 body:not(.touch) #bankBox #bankT{font-size:27px}body:not(.touch) #bankBox #bankH{font-size:22px}

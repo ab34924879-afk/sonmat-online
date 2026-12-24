@@ -319,5 +319,5 @@ S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.
 /* off again: no trace is left */
 S.dbg={place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
-S.set=mode=>{FULL.clear();if(!S.on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else C.on=was;for(const m of mobs0)if(m.act){delete m.act.lx;delete m.act.ly;delete m.act.lk}for(const m of ALL)delete m._sp;ALL.length=MV.length=RQ.length=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0};
+S.set=mode=>{FULL.clear();const on=S.on;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;for(const m of mobs0)if(m.act){delete m.act.lx;delete m.act.ly;delete m.act.lk}for(const m of ALL)delete m._sp;ALL.length=MV.length=RQ.length=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0};
 })();

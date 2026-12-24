@@ -34,6 +34,13 @@ function progress(s) {
   const lv = num(s.lv), xp = num(s.xp) || 0;
   return lv + Math.max(0, Math.min(1, xp / xpNeed(lv)));
 }
+// 창고에 맡긴 금화 (빌드 602, 게임 index.html bankIn과 같은 규칙): 창고 목록의 'gold:금액' 한 줄. 이상한 값은 NaN
+const bankOf = s => {
+  const x = Array.isArray(s.store) ? s.store.find(k => typeof k === 'string' && k.startsWith('gold:')) : null;
+  if (!x) return 0;
+  const n = Number(x.slice(5));
+  return Number.isSafeInteger(n) && n >= 0 ? n : NaN;
+};
 const pick = s => (s ? { nm: String(s.nm || '').slice(0, 24), lv: s.lv, xp: s.xp, gold: s.gold } : null);
 const COUNTS = ['pot', 'pot0', 'pot2', 'pot3', 'mpot', 'tp', 'ret', 'ticket', 'aticket', 'spot', 'spot0', 'bpot', 'anti'];
 const ENH = ['enh', 'aenh', 'benh', 'baenh', 'jenh', 'bjenh'];
@@ -69,12 +76,12 @@ function checkSave(beforeRaw, afterRaw, mins, grow) {
   for (let k = 0; k < 3; k++) {
     const a = A[k], b = B[k], r = [];
     if (!a) continue;
-    const lv = num(a.lv), gold = num(a.gold);
+    const lv = num(a.lv), bank = bankOf(a), gold = num(a.gold) + bank, was = b ? (num(b.gold) || 0) + (bankOf(b) || 0) : 0; // 가진 금화 + 맡긴 금화: 맡기고 꺼내는 것은 증가가 아니다
     // 말이 안 되는 값
     if (!(lv >= 1) || lv !== Math.floor(lv)) r.push('lv-bad');
     else if (lv > MAXLV + 1 && !(b && num(b.lv) >= lv)) r.push('lv-cap');
-    if (a.gold != null && !(gold >= 0)) r.push('gold-bad');
-    else if (gold > LIMIT.goldMax && !(b && num(b.gold) >= gold)) r.push('gold-cap');
+    if ((a.gold != null && !(num(a.gold) >= 0)) || !(bank >= 0)) r.push('gold-bad');
+    else if (gold > LIMIT.goldMax && !(b && was >= gold)) r.push('gold-cap');
     for (const f of ENH) if (a[f] != null && num(a[f]) > LIMIT.enhMax && !(b && num(b[f]) >= num(a[f]))) { r.push('enh-cap'); break; }
     for (const f of COUNTS) if (a[f] != null && num(a[f]) > LIMIT.countMax && !(b && num(b[f]) >= num(a[f]))) { r.push('count-cap'); break; }
     // 너무 빠른 증가: 같은 캐릭터(이름이 같음)일 때만 비교. 전직하면 직업이 바뀌므로 직업은 보지 않는다
@@ -84,7 +91,7 @@ function checkSave(beforeRaw, afterRaw, mins, grow) {
       if (gain > LIMIT.lvFree + m * LIMIT.lvPerMin) r.push('lv-fast');
     }
     if (same) {
-      const gg = gold - (num(b.gold) || 0);
+      const gg = gold - was;
       if (gg > LIMIT.goldFree + m * LIMIT.goldPerMin) r.push('gold-fast');
     } else if (beforeRaw && lv > LIMIT.newSlotLv) {
       // 서버에 기록이 있던 계정에 갑자기 높은 레벨 캐릭터가 생김 (저장 코드 가져오기일 수도 있어 표시만)

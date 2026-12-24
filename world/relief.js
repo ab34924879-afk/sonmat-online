@@ -30,10 +30,12 @@ R.LOOK={cast:{day:.62,night:.3,head:.3,len:1.18},/* strength at the feet; head: 
       the goblin's deep-layered straw cape and its sickle (reviews 2026-12-23) */
     hat:{goblin:.24},/* a woven hat: the top of the figure, this share of its height, is smoother than the straw cape below */
     blade:{goblin:.22,scorp:.34,lizard:.2,bandit:.26},/* metal gets this much more light on the edge toward the light and as much less on the other: a blade 2 px wide keeps its outline */
-    bladen:{goblin:1.6,scorp:.8,lizard:.7,bandit:1},/* the same at night, on the blade alone: only its lit edge, in the night layer */
+    bladen:{goblin:1.6,scorp:.8,lizard:.7,bandit:1.6},/* the same at night, on the blade alone: only its lit edge, in the night layer */
     tuck:{scorp:{rows:[1,2,3],fade:[[.5,.1],[.72,.45],[.86,.9]]},lizard:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},mummy:{flip:1,anim:'atk',rows:[1,2,3],fade:[[.45,.06],[.66,.3],[.84,.8]]},bandit:{flip:1,anim:'atk',rows:[2,3,4],plain:[0,1],fade:[[.45,.06],[.66,.3],[.84,.8]]}},/* facing left the raised tail throws its thin shadow to the right, out of the round spot, where it reads as a loose loop: there the upper part of the thrown shadow fades out (place from the top to the feet, strength). The lizard's outstretched blade and the mummy's arms do the same when they strike to the right (flip); so do the archer's bow and arrow, which the two front rows already draw to the right (plain: rows that are not turned) */
     glint:{scorp:.6,lizard:.7,mummy:.6,bandit:.8},/* night layer: less contrast on a hard shell or on scales, or their small highlights sparkle */
     calm:{boar:.17},/* at night only (the night scene caps bright channels, so the drawn value has to drop more than what is seen: about 3 to 5 %): the brightest spots of the bare forehead and snout, this much lower; tusks, thorns and fur keep theirs */
+    soft:{mummy:.11},/* at night only: the bandages of the head (HEAD), this much lower where they lie in one bright piece. It goes by the brightness around each pixel, so the strips and the gaps between them keep their contrast; the body, the gold, the eyes and the day stay as they are */
+    bal:{bandit:{cloth:.28,fold:.2,mid:.11,bow:.9}},/* at night only, for a figure of pale cloth on dark leather: the cloth this much lower where it is bright (by the brightness around each pixel, so its folds stay) and fold: the dark lines of the folds this much deeper, the middle tones of the leather this much higher (its darkest shadows stay), and thin parts that stand free of the body (the bow, the arrow, the top of the quiver) */
     seam:{elf_f:.24},/* below the waist, where leather meets the green cloak: a thin darker line on the leather and a slight lift on the cloth, this strong */
     castk:{goblin:[.62,.6],boar:[.7,.6],scorp:[.75,.6],lizard:[.9,.9],mummy:[.9,.9],bandit:[.9,.9]},footk:{goblin:[1,.7],boar:[1,.7],scorp:[1,.7]}/* the thrown and the foot shadow by day and by night, times the shared strength */}};/* night: lit edges, metal, muscles; dim: the rest of the night lift */
 const Fv=(k,q)=>R.f&&R.LOOK.F[k][q]!=null?R.LOOK.F[k][q]:R.LOOK[k][q];
@@ -93,7 +95,7 @@ function* blur(p,w,h,r){const t=new Float32Array(w*h),n=2*r+1;for(let k=0;k<2;k+
 /* d: pixels of a strip W x H, im: the sheet it came from, kind: 'hero' | 'orc' | 'stone'. Changes brightness only */
 /* row: the FIGS row. A strip with its empty edges cut off (im.box) has its frames close together: they are set apart again for the work, so no frame's light
    runs into the next one, and its feet are looked up in the whole cell. The result is the same as with the whole cells */
-R.shade=function*(d,W,H,kind,im,row){if(!row||!im.box){yield* shade(d,W,H,kind,im);return}
+R.shade=function*(d,W,H,kind,im,row){if(row&&HEAD[kind])row.hd=[ANIM.get(im),Math.round(parseInt(row.pk.split('|')[1])*row.Z/(row.H-2))];/* motion, row of the sheet */if(!row||!im.box){yield* shade(d,W,H,kind,im);return}
   row.apart=1;const n=row.n,w=W/n,p=PAD,w2=w+p*2,D=new Uint8ClampedArray(w2*n*H*4);for(let y=0;y<H;y++)for(let c=0;c<n;c++){const o=(y*W+c*w)*4;D.set(d.subarray(o,o+w*4),(y*w2*n+c*w2+p)*4)}yield;
   yield* shade(D,w2*n,H,kind,im,Math.ceil(im.box.s*row.Z)+2,row.iy);yield;
   for(let y=0;y<H;y++)for(let c=0;c<n;c++){const o=(y*w2*n+c*w2+p)*4;d.set(D.subarray(o,o+w*4),(y*W+c*w)*4)}};
@@ -138,6 +140,8 @@ R.rock=s=>{if(!R.m&&!R.n||!s.painted)return s;const o=s.rel;if(o&&o.src===s.c&&o
    toward the light, metal and lit muscle are stronger and all the rest weaker: the shapes come forward, the scene stays as dark, and a frame has as many draws as before.
    Made from the finished row when night first needs it; until then the plain row stands in. D: FIGS row */
 const NQ=[];
+/* where the head is in every frame, in pixels of the sheet's cell from its upper left corner: motion, row, x,y frame by frame (-99: hidden) */
+const HEAD={mummy:{idle:[[47,12,44,11,46,11,46,11],[38,19,40,19,40,20,40,19],[40,18,40,20,41,19,41,19],[41,16,43,17,40,18,42,18],[46,13,46,13,46,13,46,13]],walk:[[53,11,53,11,53,11,53,11,53,11,53,11],[35,29,35,29,34,30,35,29,34,29,35,29],[42,21,41,22,39,22,40,22,40,21,39,22],[45,22,44,22,44,22,44,22,43,23,43,23],[50,21,50,21,50,21,50,21,50,20,51,21]],atk:[[89,12,88,11,82,14,77,17,79,17,79,17],[84,14,83,14,78,16,72,19,68,20,67,21],[84,11,80,13,72,13,70,13,77,13,75,13],[89,12,79,12,74,13,74,14,77,14,75,13],[92,9,90,11,85,12,84,11,82,11,83,12]],die:[[95,11,83,33,70,43,66,65,73,98],[69,31,60,41,56,61,58,76,59,107],[71,36,62,38,58,47,57,77,46,106],[75,30,70,33,71,43,53,64,50,106],[84,24,84,33,75,51,77,74,-99,-99]]}};
 /* the night copy looks at its surroundings too, so frames that sit close together are set apart in the same way */
 function* nightG(D){if(!D.apart)return yield* night(D);const n=D.n,w=D.W,H=D.H,w2=w+PAD*2,put=(c,a,b)=>{const o=mk((b?w:w2)*n,H),g=o.getContext('2d');for(let i=0;i<n;i++)g.drawImage(c,i*a+(b?PAD:0),0,w,H,i*(b?w:w2)+(b?0:PAD),0,w,H);return o};
   const c=put(D.c,w,0),N=yield* night({n,W:w2,H,c,kd:D.kd}),o=put(N,w2,1);c.width=0;N.width=0;return o}
@@ -150,6 +154,14 @@ function* night(D){const n=D.n,W=D.W,H=D.H,w=W*n,g0=mk(w,H),g=g0.getContext('2d'
     const g1=mk(w,H),J=g.getImageData(0,0,w,H),e=J.data;let hit=0;for(let i=0,k=0;i<N;i++,k+=4){if(A[i]<.5||CM[i]<.002)continue;const a=d[k],b=d[k+1],c=d[k+2],m=Math.max(a,b,c),s=(m-Math.min(a,b,c))/m,l=L[i]/A[i];if(l<130||s>.4||b>a*.892)continue;
       const f=1-cm*Math.min(1,(l-128)/62)*Math.min(1,Math.max(0,CM[i]-.002)*300)*(.75+.25*Math.min(1,CM[i]*20))*Math.max(0,1-TK[i]*5);e[k]=a*f;e[k+1]=b*f;e[k+2]=c*f;hit=1}
     if(hit){g1.getContext('2d').putImageData(J,0,0);D.nbase=mk(w,H);D.nbase.getContext('2d').drawImage(g1,0,0)}g1.width=0;yield}
+  const sf=F.soft[D.kd]||0,hd=sf&&D.hd&&HEAD[D.kd]&&(HEAD[D.kd][D.hd[0]]||[])[D.hd[1]];if(hd){const g1=mk(w,H),J=g.getImageData(0,0,w,H),e=J.data,Z=D.Z;
+    for(let c=0;c<n;c++){const hx=c*W+1+hd[c*2]*Z,hy=1+hd[c*2+1]*Z,R1=12.5*Z;for(let y=Math.max(0,Math.floor(hy-R1));y<Math.min(H,hy+R1);y++)for(let x=Math.max(c*W,Math.floor(hx-R1));x<Math.min(c*W+W,hx+R1);x++){const i=y*w+x,k=i*4;if(A[i]<.03)continue;
+      const a=d[k],b=d[k+1],q=d[k+2],m=Math.max(a,b,q),l=L[i]/A[i];if(q>a*1.04||m&&(m-Math.min(a,b,q))/m>.41)continue;/* not the eyes, not the gold */
+      const t=Math.max(0,Math.min(1,(M[i]/Math.max(.05,MA[i])-90)/45)),f=1-sf*t*Math.max(0,Math.min(1,(R1-Math.hypot(x-hx,y-hy))/(2.5*Z)))*Math.max(0,Math.min(1,(l-70)/50));e[k]=d[k]=a*f;e[k+1]=d[k+1]=b*f;e[k+2]=d[k+2]=q*f}}
+    g1.getContext('2d').putImageData(J,0,0);D.nbase=mk(w,H);D.nbase.getContext('2d').drawImage(g1,0,0);g1.width=0;yield}
+  const bl=F.bal[D.kd];if(bl){const g1=mk(w,H),J=g.getImageData(0,0,w,H),e=J.data,u=(v,a,b)=>v<=a?0:v>=b?1:(v-a)/(b-a);for(let i=0,k=0;i<N;i++,k+=4){if(!(i%(w*8)))yield;if(A[i]<.5)continue;const a=d[k],b=d[k+1],c=d[k+2],m=Math.max(a,b,c),l=L[i]/A[i],t=MAT[D.kd](a,b,c,m?(m-Math.min(a,b,c))/m:0,l),lm=M[i]/Math.max(.05,MA[i]);
+      const f=t=='wrap'?(1-bl.cloth*u(lm,80,130)*u(l,90,140))*(1-bl.fold*Math.max(0,Math.min(1,(lm-l)/30))):1+bl.mid*u(l,26,46)*(1-u(l,84,116))+bl.bow*(1-u(MA[i],.3,.4))*u(l,24,42)*(1-u(l,120,150));e[k]=d[k]=a*f;e[k+1]=d[k+1]=b*f;e[k+2]=d[k+2]=c*f}
+    g1.getContext('2d').putImageData(J,0,0);D.nbase=mk(w,H);D.nbase.getContext('2d').drawImage(g1,0,0);g1.width=0;yield}
   for(let y=1;y<H-1;y++){if(!(y&7))yield;for(let x=1,i=y*w+1,k=i*4;x<w-1;x++,i++,k+=4){if(d[k+3]<8)continue;const a=d[k],b=d[k+1],c=d[k+2],mx=Math.max(a,b,c),sat=mx?(mx-Math.min(a,b,c))/mx:0,l=L[i]/Math.max(.05,A[i]);
       let e=((B[i+1]-B[i-1])*.6+(B[i+w]-B[i-w])*.5)*3;e=e<0?0:e>1?1:e;/* outline toward the upper left */
       let q=(l-M[i]/Math.max(.05,MA[i]))/28;q=q<-1?-1:q>1?1:q;const f=Math.max(.2,dim+F.edge*e+(sat<.3&&l>60?F.metal:F.muscle)*(F.glint[D.kd]||1)*q)+(K&&K[i]>.2?bn*Math.max(0,Math.min(1,((K[i+1]-K[i-1])*.6+(K[i+w]-K[i-w])*.5)*2.5)):0);

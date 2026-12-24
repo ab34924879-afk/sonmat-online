@@ -84,6 +84,9 @@ function checkSave(beforeRaw, afterRaw, mins, grow) {
     else if (gold > LIMIT.goldMax && !(b && was >= gold)) r.push('gold-cap');
     for (const f of ENH) if (a[f] != null && num(a[f]) > LIMIT.enhMax && !(b && num(b[f]) >= num(a[f]))) { r.push('enh-cap'); break; }
     for (const f of COUNTS) if (a[f] != null && num(a[f]) > LIMIT.countMax && !(b && num(b[f]) >= num(a[f]))) { r.push('count-cap'); break; }
+    // 창고에 맡긴 물약·주문서 (빌드 608): 'cons:종류:개수'
+    const sc = s => (s && Array.isArray(s.store) ? s.store : []).filter(k => typeof k === 'string' && k.startsWith('cons:'));
+    if (sc(a).some(k => !(Number(k.split(':')[2]) <= LIMIT.countMax) && !sc(b).includes(k)) && !r.includes('count-cap')) r.push('count-cap');
     // 너무 빠른 증가: 같은 캐릭터(이름이 같음)일 때만 비교. 전직하면 직업이 바뀌므로 직업은 보지 않는다
     const same = b && b.nm === a.nm;
     if (same && lv > LIMIT.lvLow) {

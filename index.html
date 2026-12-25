@@ -8800,14 +8800,17 @@ const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,2
    come in REST.h (HP) and REST.m (MP) times as fast. ?rest=1.5 sets both, ?resth= and ?restm= one of them; ?rest=1 is the first trial, 1.2.
    What a tick gives stays the same. Moving, attacking, casting or being hit starts the 3 s again and leaves the points already gathered alone;
    a potion or a change of gear does not. REST.x holds the extra seconds of this step, counting only the part of the step past the 3 s */
-const REST=(()=>{const q=new URLSearchParams(location.search),n=(k,d)=>{const v=parseFloat(q.get(k));return v>=1&&v<=5?v:d},a=n('rest',0),b=a==1?1.2:a||1,h=n('resth',b),m=n('restm',b);return{on:h>1||m>1,wait:3,h,m,x:0,bow:q.get('sqfight')=='1'}})();
+const REST=(()=>{const q=new URLSearchParams(location.search),n=(k,d)=>{const v=parseFloat(q.get(k));return v>=1&&v<=5?v:d},a=n('rest',0),b=a==1?1.2:a||1,h=n('resth',b),m=n('restm',b);return{on:h>1||m>1,wait:3,h,m,x:0,bow:q.get('sqfight')=='1',job:q.get('restjob')||'keep'}})();
+/* what happens to the bonus after the class change, on trial: ?restjob=off none, step (3 from level 10 falls to 1 at 20, scaled for other multipliers), keep the same for good */
+const REST_STEP=[[13,.75],[16,.5],[20,.25],[1e9,0]];
+const restK=()=>P.cls=='squire'||REST.job=='keep'?1:REST.job=='step'?REST_STEP.find(s=>P.lv<s[0])[1]:0;
 function restTick(dt){const act=Math.min(P.last,time-(P.lastAtk||-9),time-(P.lastAct??-9))<=dt*1.01/* an attack, a skill or a blow taken since the last step */;REST.x=0;const go=P.voy||P.raft||Math.hypot(P.x-P.rsX,P.y-P.rsY)>.35*dt/* carried, pushed or dashing: P.moving only knows walking */;P.rsX=P.x;P.rsY=P.y;
   if(!REST.on||act||go||P.moving){P.still=0;return}
   const s=P.still||0;P.still=s+dt;REST.x=Math.max(0,P.still-REST.wait)-Math.max(0,s-REST.wait)}
 /* ?sqfight=1, on trial, apprentices only: every attack and skill counts as fighting for 1.2 s. Without it a bow shot does not (B-142) */
 function sqFight(){const a=(P.swingT||0)+(P.chopT||0)+(P.shotT||0)+(P.spinT||0);if(a>(P.actS||0))P.lastAct=time;P.actS=a;return REST.bow&&P.cls=='squire'&&time-(P.lastAct??-9)<1.2}
 function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,inTown=town(P.x,P.y),sq=sqFight(),fight=sq||time-(P.lastAtk||-9)<1.2||P.last<1.2;
-  restTick(dt);const pt=(fight?1:P.moving?2:4)*dt;P.rgH=(P.rgH||0)+pt+4*(REST.h-1)*REST.x;P.rgM=(P.rgM||0)+pt+4*(REST.m-1)*REST.x;
+  restTick(dt);const pt=(fight?1:P.moving?2:4)*dt;const rx=4*REST.x*restK();P.rgH=(P.rgH||0)+pt+(REST.h-1)*rx;P.rgM=(P.rgM||0)+pt+(REST.m-1)*rx;
   const lvI=P.lv>=30&&P.cls=='knight'?10:Math.min(10,P.lv)-1,hMax=RGLV[lvI]*4;
   if(P.rgH>=hMax){P.rgH-=hMax;if(P.rgH>hMax)P.rgH=0;const mb=P.lv>11&&con>=14?Math.min(14,con-12):1;
     const v=(Math.floor(R()*mb)+1+Math.max(1,con-10)+(inTown?5:0))*(1+gearSum('hpr')/100);P.hp=Math.min(maxHp(),P.hp+Math.round(v))}

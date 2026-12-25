@@ -26,9 +26,11 @@ html.pty2 .cl{flex:1;min-width:0}
 html.pty2 .st{color:#f1dcae;font-weight:700}
 html.pty2 .bf{display:flex;gap:2px}html.pty2 .bf i{display:block;width:13px;height:13px;overflow:hidden;border-radius:2px}html.pty2 .bf :is(svg,img){width:13px;height:13px;display:block}
 
-/* 상태: 위험은 테두리만, 거리 밖은 조금 어둡게, 접속 종료는 회색. 깜빡임 없음 */
-html.pty2 .low .hb{box-shadow:0 0 0 1px #050302,0 0 0 2px var(--pLow)}
-html.pty2 #ptyBox .pr2.low{border-color:rgba(255,90,68,.75)}
+/* 상태: 위험은 HP바의 붉은 테두리와 경고 표시, 선택은 칸의 금색 테두리. 자리가 달라 함께 보인다. 거리 밖은 조금 어둡게, 접속 끊김은 회색. 깜빡임 없음 */
+html.pty2 .low .hb{box-shadow:0 0 0 1px var(--pLow),0 0 0 2px #050302}
+html.pty2 .wr{flex:none;width:14px;height:13px;fill:#ffcf4a}html.pty2 .wr .x{fill:none;stroke:#2a1206;stroke-width:1.7}
+html.pty2 .l1 .wr{margin-left:auto}
+html.pty2 .lw{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#ff8a76}html.pty2 .lw:empty{display:none}
 html.pty2 .far :is(.nm2,.no,.cl,.bf,.cr){opacity:.62}html.pty2 .far .hb u{background:#86291f}
 html.pty2 .dead .nm2{color:#b9a596}html.pty2 .dead .st{color:#ff9584}
 html.pty2 :is(.off,.away) :is(.nm2,.no,.cl){color:#8d8a84}html.pty2 :is(.off,.away) .hb{background:#2b2a29}html.pty2 :is(.off,.away) .st{color:#b4b0a8}html.pty2 .off .cr{fill:#8d8a84}
@@ -44,7 +46,7 @@ html.pty2b .pl2{display:flex;flex-direction:column}
 html.pty2b #ptyBox .pr2{border-radius:3px;padding:2px 8px}
 html.pty2b .pr2+.pr2::before{content:'';position:absolute;left:8px;right:8px;top:-1px;height:1px;background:rgba(237,227,205,.13)}
 
-html.pty2 #ptyBox .pr2.sel{border-color:var(--pSel);background:rgba(96,69,28,.62)}
+html.pty2 #ptyBox .pr2.sel{border-color:var(--pSel);box-shadow:0 0 0 1px var(--pSel);z-index:1;background:rgba(96,69,28,.62)}
 @media (hover:hover){html.pty2 #ptyBox .pr2:not(.sel):hover{background:rgba(74,55,32,.6)}}
 
 /* PC는 화면이 크면 왼쪽 위 전체를 1.3배, 1.55배로 키운다(index.html #top). 파티 창은 지시서 크기(가로 180~210px, 한 명 40~50px)로 되돌린다 */
@@ -60,7 +62,24 @@ html.pty2 body.touch .far .bf{display:none}
 html.pty2 body.touch .ptT::before,html.pty2 body.touch .ptS::before{content:'';position:absolute;top:-12px;height:38px}
 html.pty2 body.touch .ptT::before{left:0;right:44px}html.pty2 body.touch .ptS::before{right:0;width:44px}
 html.pty2 body.touch .shut .ptT::before,html.pty2 body.touch .shut .ptS::before{height:46px}
-/* 폰 가로: 조이스틱 오른쪽. 버프 표시는 조이스틱 위 왼쪽 칸에서 줄을 바꿔 파티 창을 밀지 않는다 */
-@media (max-height:520px){
-html.pty2 body.touch.dock:not(.port) #ptyBox{position:absolute;left:calc(142px + env(safe-area-inset-left));top:30px;width:155px}
-html.pty2 body.touch.dock:not(.port) #buffs:has(~#ptyBox:not([hidden])){max-width:134px}}
+/* 다친 파티원 고르기 (별술사, 폰): 오른손 단추들 왼쪽 */
+html.pty2 body.touch.dock #tCtl #bPty{position:absolute;right:calc(var(--S)*3 + var(--G)*3);bottom:0;gap:0;padding:0;border:1.5px solid #7d6237;background:rgba(27,18,13,.88)!important;box-shadow:0 0 0 1px #0b0805;color:#f1e7d0}
+html.pty2 body.touch.dock #tCtl #bPty[hidden]{display:none}
+html.pty2 #bPty svg{width:22px;height:22px;fill:#8fd19a}html.pty2 #bPty .c{fill:none;stroke:#e2bd6a;stroke-width:1.8}
+html.pty2 #bPty span{font-size:10px;line-height:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.pty2 body.touch.dock #tCtl #bPty.low{border-color:var(--pLow)}
+/* 폰: 내 HP·MP는 아래 큰 막대에 늘 있으므로 내 줄은 빼고 파티원만 둔다(내가 파티장이면 제목에 왕관).
+   가로: 싸움이 벌어지는 가운데를 비우려고 왼쪽 위 구석에 붙인다. 지역 이름, 시각, 버프는 창 오른쪽으로 비킨다. 창 아래는 조이스틱(위 끝: 화면 높이 - 220px)에 닿지 않는다 */
+html.pty2 .hc{display:none}html.pty2 body.touch #ptyBox .pr2.me{display:none}html.pty2 body.touch .ldme .hc{display:block}
+html.pty2 body.touch.dock.port #tCtl #bPty{right:0;bottom:calc(var(--S)*2 + var(--G)*2)}/* 폰 세로: 조이스틱과 겹치지 않게 맨 오른쪽 줄 위 */
+@media (orientation:portrait) and (max-width:380px){html.pty2 body.touch #ptyBox{width:142px}}
+@media (orientation:landscape) and (max-height:520px){
+html.pty2 body.touch.dock:not(.port) #ptyBox{position:absolute;left:0;top:-6px;width:155px;padding-bottom:2px}
+html.pty2 body.touch.dock:not(.port) .pl2{padding-top:1px}
+html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:161px}
+html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:170px}}
+/* 낮은 화면(브라우저 주소줄이 보이는 폰): 조이스틱 위에 자리가 모자라 조이스틱 오른쪽 맨 위에 붙이고, 지역 이름과 버프는 왼쪽에 그대로 둔다 */
+@media (orientation:landscape) and (max-height:385px){
+html.pty2 body.touch.dock:not(.port) #ptyBox{left:161px}
+html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:0}
+html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:150px}}

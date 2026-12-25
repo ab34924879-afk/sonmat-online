@@ -2,10 +2,12 @@
    ?party2=a  A안: 반투명 흑갈색 바탕과 얇은 앤티크 골드 테두리
    ?party2=b  B안: 테두리를 최소로 줄인 반투명 바탕
    표시 기준
-     내 캐릭터  머리 위 HP(빨강)·MP(파랑), 이름은 PC에서 마우스를 올리거나 폰에서 터치했을 때만
+     내 캐릭터  이름과 HP(빨강)·MP(파랑) (2026-12-25 1차 검수에서 이름을 늘 보이게 바꿈)
      파티원     이름과 HP만
      그 밖의 유저  이름만. HP는 화면에 그리지 않고, 받은 값도 갖고 있지 않으며, 파티가 없는 내 HP는 보내지도 않는다
-   회복·버프 대상(PSEL)만 바꾸고 몬스터 공격 대상과 스킬 조건은 건드리지 않는다. 고르는 것만으로 스킬이 나가지 않는다. */
+   회복·버프 대상(PSEL)만 바꾸고 몬스터 공격 대상과 스킬 조건은 건드리지 않는다. 고르는 것만으로 스킬이 나가지 않는다.
+   파티원 HP는 공유 서버(world/shared.js)가 파티원에게만 보내는 'pm' 소식으로 받는다 (docs/party-privacy.md).
+   그 서버가 없으면 시험용 주소(localhost, 집 안 공유기 주소)에서만 접속 정보에 HP를 싣는다. 정식 주소에서는 싣지도 읽지도 않는다. */
 (()=>{
 const m=/[?&]party2=([ab])\b/.exec(location.search);if(!m)return;
 document.documentElement.classList.add('pty2','pty2'+m[1]);
@@ -14,7 +16,12 @@ const CN={knight:'여명기사',elf:'숲그림자',mage:'별술사',squire:'견�
 /* 왼쪽부터 중요한 순서. 물약의 마나 회복처럼 전투에 바로 쓰이지 않는 것은 뺀다 */
 const BUF={dawn:'여명의 가호',star:'별빛 각성',gale:'바람걸음',sight:'바람의 시야',edge:'날 선 바람',boost:'투지',speed:'속도 향상'},BK=Object.keys(BUF);
 const CROWN='<svg class="cr" viewBox="0 0 16 12" aria-label="파티장"><path d="M1.5 2.5 4.6 5.6 8 1l3.4 4.6 3.1-3.1L13 11H3z"/></svg>';
+const WARN='<svg class="wr" viewBox="0 0 14 13" aria-label="체력 위험"><path d="M7 .8 13.6 12.4H.4z"/><path class="x" d="M7 4.6v3.6M7 9.6v1.3"/></svg>';
+const TRIAL=/^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
+const SV=()=>!!(window.SHARED&&SHARED.on);
+const SEAT=600e3;/* 접속이 끊긴 파티원의 자리를 남겨 두는 시간. 서버의 규칙과 같다 */
 const now=()=>performance.now();
+let PM=null,ldr='',founder=true,told=0;/* 서버가 보낸 파티 소식, 지금 파티장, 내가 만든 파티인지, 고르기 안내를 보여 준 횟수 */
 let E,box,list,cnt,rows=new Map(),shut=false,hudT=0,mine=0;
 try{shut=localStorage.getItem('sonmat-pty-shut')=='1'}catch(e){}
 
@@ -22,21 +29,33 @@ try{shut=localStorage.getItem('sonmat-pty-shut')=='1'}catch(e){}
 const join=new Map(),seenOn=new Map();/* uid -> 들어온 때, uid -> {t:물어본 때, on:접속 여부} */
 /* 같은 지역에 없는 파티원이 다른 지역에 있는지, 접속을 끊었는지 20초마다 한 번 물어본다 */
 function online(u){let s=seenOn.get(u);if(!s)seenOn.set(u,s={t:-1e9,on:null});
-  if(now()-s.t>20000){s.t=now();E.net.onl(u).then(v=>{if(v!==undefined)s.on=typeof v=='number'&&Date.now()-v<75000}).catch(()=>{})}return s.on}
+  if(now()-s.t>20000){s.t=now();E.net.onl(u).then(v=>{if(v!==undefined)s.on=typeof v=='number'&&Date.now()-v<75000;s.off=s.on?0:s.off||now()}).catch(()=>{})}return s.on}
 function buffs(){return BK.filter(k=>E.P.buffs.some(b=>b.kind==k&&b.t>0)).join(',')}
 const myHp=()=>E.P.dead?0:Math.max(1,Math.min(100,Math.round(E.P.hp/Math.max(1,E.maxHp())*100)));
 const sent=h=>E.P.dead?0:Math.max(1,h);/* 살아 있으면 0%로 보내지 않는다 (0은 사망) */
 const healer=()=>E.P.cls=='mage'&&(E.knows('sk:heal')||E.knows('sk:heal2'));
-function members(){const L=E.net.party();if(!L.length)return[];const pa=E.net.partyId,near=new Map(E.net.list().map(r=>[r.uid,r])),P=E.P,far=healer();
-  const out=L.map(e=>{const r=near.get(e.uid),v=e.here&&r?r.v:null;if(v&&v.pj)join.set(e.uid,v.pj);if(e.here)seenOn.delete(e.uid);
-    const st=!e.here?(online(e.uid)===false?'off':'away'):v&&v.h===0?'dead':far&&r&&Math.hypot(r.dx-P.x,r.dy-P.y)>REACH?'far':'';
-    return{u:e.uid,n:e.n,c:e.c,h:v?v.h:null,st,bf:v&&!st.match(/dead/)&&v.bf?String(v.bf).split(',').filter(k=>BUF[k]):[]}});
-  out.push({u:E.me(),n:E.name(),c:P.cls,h:myHp(),st:P.dead?'dead':'',bf:P.dead?[]:buffs().split(',').filter(Boolean),me:1});join.set(E.me(),mine||1);
-  const o=x=>x.u===pa?0:join.get(x.u)||1e15;out.sort((a,b)=>o(a)-o(b)||(a.u<b.u?-1:1));out.forEach(x=>x.ld=x.u===pa);return out}
+const stOf=(dead,x,y)=>dead?'dead':healer()&&Math.hypot(x-E.P.x,y-E.P.y)>REACH?'far':'';
+const cut=b=>b?String(b).split(',').map(q=>q.split(':')[0]).filter(k=>BUF[k]):[];
+/* 서버의 버프는 '종류:남은 초'이고 초는 걸린 때의 것이다. 여기서 세어 끝난 것은 뺀다 */
+const BT=new Map();const cutT=(u,b)=>b?String(b).split(',').filter(q=>{const[k,s]=q.split(':'),id=u+k;let o=BT.get(id);if(!o||o.s!==s)BT.set(id,o={s,t:now()});return BUF[k]&&(s==null||now()-o.t<s*1000)}).map(q=>q.split(':')[0]):[];
+const self=()=>({u:E.me(),n:E.name(),c:E.P.cls,h:myHp(),st:E.P.dead?'dead':'',bf:E.P.dead?[]:cut(buffs()),me:1});
+/* 명단: 들어온 순서. 파티장은 나가지 않은 사람 가운데 가장 먼저 들어온 사람이다.
+   파티장이 나가면 다음 사람이 이어받고, 접속이 끊긴 것만으로는 바뀌지 않는다. 자리를 남겨 두는 10분이 지나야 나간 것으로 본다 */
+function members(){if(SV()){if(!PM)return[];const near=new Map(E.net.list().map(r=>[r.uid,r]));
+    return PM.m.map(q=>{if(q.u===E.me())return Object.assign(self(),{ld:q.u===PM.ld});const r=near.get(q.u),off=q.s===1,aw=!off&&q.z!==E.lay();
+      return{u:q.u,n:q.n,c:q.c,h:off||aw?null:q.s===2?0:q.h,st:off?'off':aw?'away':stOf(q.s===2,r?r.dx:q.x,r?r.dy:q.y),bf:q.s===2?[]:cutT(q.u,q.b),ld:q.u===PM.ld}})}
+  const L=E.net.party();if(!L.length)return[];const pa=E.net.partyId,near=new Map(E.net.list().map(r=>[r.uid,r])),out=[];
+  for(const e of L){const r=near.get(e.uid),v=e.here&&r?r.v:null;if(v&&v.pj)join.set(e.uid,v.pj);if(e.here)seenOn.delete(e.uid);let st='';
+    if(!e.here){const on=online(e.uid),s=seenOn.get(e.uid);if(on===false&&now()-s.off>SEAT)continue;st=on===false?'off':'away'}else if(v)st=stOf(v.h===0,r.dx,r.dy);
+    out.push({u:e.uid,n:e.n,c:e.c,h:v&&v.h!=null?v.h:null,st,bf:v&&st!='dead'?cut(v.bf):[]})}
+  if(!out.length)return[];out.push(self());join.set(E.me(),mine||1);
+  const o=x=>join.get(x.u)??(x.u===pa?1:1e15);out.sort((a,b)=>o(a)-o(b)||(a.u===pa?-1:b.u===pa?1:a.u<b.u?-1:1));out.forEach((x,i)=>x.ld=!i);return out}
+/* 머리 위 막대에 쓸 파티원의 HP */
+const hpOf=r=>{if(!SV())return r.v.h;const q=PM&&PM.m.find(q=>q.u===r.uid);return q?q.s===2?0:q.h:null};
 
 /* ---------- 왼쪽 파티 창 ---------- */
-const WORD={off:'접속 종료',away:'다른 지역',dead:'사망',far:'거리 밖'};
-function build(){box=document.getElementById('ptyBox');box.innerHTML='<div class="ph2"><button class="ptT" type="button" aria-label="파티 목록 접기, 펼치기"><svg class="pp" viewBox="0 0 18 14" aria-hidden="true"><circle cx="6.5" cy="4" r="2.7"/><path d="M1.2 13c.2-3.4 2.3-5 5.3-5s5.1 1.6 5.3 5z"/><path d="M11.2 1.6a2.7 2.7 0 0 1 0 4.8M13.2 8.4c2.1.6 3.4 2.2 3.6 4.6"/></svg><b></b><svg class="ar" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5 6 2l4.5 4.5"/></svg></button><button class="ptS" type="button" aria-label="파티 메뉴"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button></div><div class="pl2"></div>';
+const WORD={off:'접속 끊김',away:'다른 지역',dead:'사망',far:'거리 밖'};
+function build(){box=document.getElementById('ptyBox');box.innerHTML='<div class="ph2"><button class="ptT" type="button" aria-label="파티 목록 접기, 펼치기"><svg class="pp" viewBox="0 0 18 14" aria-hidden="true"><circle cx="6.5" cy="4" r="2.7"/><path d="M1.2 13c.2-3.4 2.3-5 5.3-5s5.1 1.6 5.3 5z"/><path d="M11.2 1.6a2.7 2.7 0 0 1 0 4.8M13.2 8.4c2.1.6 3.4 2.2 3.6 4.6"/></svg><b></b><span class="hc">'+CROWN+'</span><span class="lw"></span><svg class="ar" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5 6 2l4.5 4.5"/></svg></button><button class="ptS" type="button" aria-label="파티 메뉴"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button></div><div class="pl2"></div>';
   cnt=box.querySelector('.ptT b');list=box.querySelector('.pl2');
   /* pointerdown: 조이스틱을 잡은 채 두 번째 손가락으로 눌러도 되게 (click은 오지 않는다) */
   box.addEventListener('pointerdown',e=>{if(e.button>0)return;const t=e.target.closest('button');if(!t)return;e.preventDefault();e.stopPropagation();
@@ -50,23 +69,35 @@ function row(){const b=document.createElement('button');b.type='button';b.innerH
 /* 바뀐 것만 고쳐 쓴다: 누르는 중인 줄이 새로 만들어지지 않고, 전투 중 화면 계산도 늘지 않는다 */
 function put(R,k,v,f){if(R.k[k]!==v){R.k[k]=v;f(v)}}
 function hud(force){if(!E)return;if(!force&&now()-hudT<200)return;hudT=now();if(!box)build();
-  const L=members();if(box.hidden!==!L.length)box.hidden=!L.length;if(!L.length){if(rows.size){list.textContent='';rows.clear()}if(E.sel())E.sel(null);join.clear();seenOn.clear();return}
-  const s=E.sel();if(s&&!L.some(x=>x.u===s&&x.st!='off'&&x.st!='away'))E.sel(null);
-  put(box._k||(box._k={k:{}}),'n',`파티 ${L.length}/${Math.max(MAX,L.length)}`,v=>cnt.textContent=v);put(box._k,'s',shut,v=>box.classList.toggle('shut',v));
+  const L=members();if(box.hidden!==!L.length)box.hidden=!L.length;if(!L.length){if(rows.size){list.textContent='';rows.clear()}if(E.sel())E.sel(null);ldr='';quick([]);join.clear();seenOn.clear();return}
+  /* 잠깐 다른 지역에 갔거나 접속이 끊긴 사람의 선택은 남긴다: 말없이 풀면 회복이 나에게 나간다. 파티를 나간 사람은 푼다 */
+  const s=E.sel();if(s&&!L.some(x=>x.u===s))E.sel(null);const ld=L.find(x=>x.ld);if(ld&&ld.u!==ldr){if(ldr)E.log(ld.me?'파티장이 되었어요.':`${ld.n}님이 파티장이 되었어요.`,'#ecca86');ldr=ld.u}quick(L);
+  put(box._k||(box._k={k:{}}),'n',`파티 ${L.length}/${Math.max(MAX,L.length)}`,v=>cnt.textContent=v);put(box._k,'s',shut,v=>box.classList.toggle('shut',v));put(box._k,'m',!!(ld&&ld.me),v=>box.classList.toggle('ldme',v));
+  put(box._k,'w',shut?L.filter(x=>!x.me&&x.h>0&&x.h<=LOW&&x.st!='off'&&x.st!='away').length:0,v=>box.querySelector('.lw').innerHTML=v?WARN+v:'');
   if(shut)return;const live=new Set(L.map(x=>x.u));for(const[u,R]of rows)if(!live.has(u)){R.b.remove();rows.delete(u)}
   L.forEach((x,i)=>{let R=rows.get(x.u);if(!R){rows.set(x.u,R=row());R.b.dataset.u=x.u}if(list.children[i]!==R.b)list.insertBefore(R.b,list.children[i]||null);
     const known=x.h!=null&&x.st!='off'&&x.st!='away';
     put(R,'c','pr2'+(x.st?' '+x.st:'')+(known&&x.h>0&&x.h<=LOW?' low':'')+(E.sel()===x.u?' sel':'')+(x.me?' me':'')+(x.n.length>8?' ln':''),v=>R.b.className=v);
-    put(R,'i',i+1,v=>R.no.textContent=v);put(R,'n',x.n,v=>R.nm.textContent=v);put(R,'l',x.ld,v=>{const o=R.l1.querySelector('.cr');if(o)o.remove();if(v)R.l1.insertAdjacentHTML('beforeend',CROWN)});
+    put(R,'i',i+1,v=>R.no.textContent=v);put(R,'n',x.n,v=>R.nm.textContent=v);put(R,'l',x.ld,v=>{const o=R.l1.querySelector('.cr');if(o)o.remove();if(v)R.nm.insertAdjacentHTML('afterend',CROWN)});
+    put(R,'w',known&&x.h>0&&x.h<=LOW,v=>{const o=R.l1.querySelector('.wr');if(o)o.remove();if(v)R.l1.insertAdjacentHTML('beforeend',WARN)});
     put(R,'h',known?x.h:0,v=>R.bar.style.width=v+'%');put(R,'p',known?x.h+'%':'',v=>R.pc.textContent=v);
     put(R,'j',CN[x.c]||'',v=>R.cl.textContent=v);put(R,'s',WORD[x.st]||'',v=>R.st.textContent=v);
     put(R,'b',known?x.bf.slice(0,3).join():'',v=>R.bf.innerHTML=v?v.split(',').map(k=>`<i title="${BUF[k]}">${E.icon(k)}</i>`).join(''):'')})}
 /* 창에서 고르든 화면의 캐릭터를 누르든 같은 회복·버프 대상이 된다. 나를 고르면 나에게 쓴다 */
-function pick(u){const x=members().find(q=>q.u===u);if(!x)return;if(x.st=='off'||x.st=='away'){E.toast(x.st=='off'?'접속을 종료한 파티원이에요':'다른 지역에 있는 파티원이에요');return}
-  const on=E.sel()!==u;E.sel(on?u:null);E.snd('click');hud(1);if(on)E.toast(x.me?'나를 선택했어요 (회복·버프 대상)':`${x.n}님을 선택했어요 (회복·버프 대상)`)}
+function pick(u){const x=members().find(q=>q.u===u);if(!x)return;const on=E.sel()!==u;if(on&&(x.st=='off'||x.st=='away')){E.toast(x.st=='off'?'접속이 끊긴 파티원이에요':'다른 지역에 있는 파티원이에요');return}
+  E.sel(on?u:null);E.snd('click');hud(1);if(on&&told++<2)E.float(x.me?'나를 회복 대상으로 골랐어요':`${x.n}님을 회복 대상으로 골랐어요`)/* 금색 테두리로 보이므로 안내는 두 번까지만: 전투 화면을 가리지 않게 */}
+/* 서버가 회복을 거절한 까닭 (화면과 서버가 잠깐 어긋났을 때만 온다) */
+const NO={dead:'쓰러져 있어 회복할 수 없어요',far:'대상이 너무 멀어요',zone:'대상이 다른 지역에 있어요',off:'대상의 접속이 끊겼어요',party:'같은 파티가 아니에요'};
+/* 회복할 수 없는 까닭. MP와 재사용 시간을 쓰기 전에 알려 준다. '' = 쓸 수 있음 */
+function why(mp){const s=E.sel(),x=s&&s!==E.me()&&members().find(q=>q.u===s);if(x){if(x.st=='off')return`${x.n}님은 접속이 끊겼어요`;if(x.st=='away')return`${x.n}님은 다른 지역에 있어요`;if(x.st=='dead')return`${x.n}님은 쓰러져 있어 회복할 수 없어요`;if(x.st=='far')return`${x.n}님이 너무 멀어요`}return E.P.mp<mp?`MP가 모자라요 (${mp} 필요)`:''}
+/* 폰의 오른손 쪽 단추: 닿는 거리에서 HP가 가장 낮은 파티원을 고른다. 고르기만 하고 스킬은 쓰지 않는다 */
+const hurt=L=>L.filter(x=>!x.me&&!x.st&&x.h>0&&x.h<100).sort((a,b)=>a.h-b.h);let qb=null,qt=-1e9;
+function quick(L){const on=L.length>1&&healer()&&document.body.classList.contains('touch');if(!on){if(qb&&!qb.hidden)qb.hidden=true;return}
+  if(!qb){const c=document.getElementById('tCtl');if(!c)return;qb=document.createElement('button');qb.type='button';qb.id='bPty';qb.setAttribute('aria-label','다친 파티원 고르기');qb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="c" d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M10 6.5h4V10h3.5v4H14v3.5h-4V14H6.5v-4H10z"/></svg><span></span>';c.appendChild(qb);qb._k={k:{}};
+    qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const H=hurt(members());if(!H.length){E.float('다친 파티원이 없어요');return}/* 늘 가장 위험한 사람부터. 2초 안에 다시 누르면 그다음 사람 */const n=now(),i=n-qt<2000?H.findIndex(x=>x.u===E.sel()):-1,x=H[(i+1)%H.length];qt=n;if(x.u!==E.sel())pick(x.u)})}
+  if(qb.hidden)qb.hidden=false;const H=hurt(L);put(qb._k,'t',H.length?H[0].h+'%':'파티원',v=>qb.lastChild.textContent=v);put(qb._k,'l',!!(H.length&&H[0].h<=LOW),v=>qb.classList.toggle('low',v))}
 
 /* ---------- 머리 위 ---------- */
-let meT=-1;
 /* 화면의 실제 점에 맞춰 그려 1배에서도 가장자리가 흐리지 않다. X: 가운데, B: 막대 묶음의 아래 (월드 px) */
 function geo(){const g=E.ctx(),T=g.getTransform(),k=T.a/E.zm(),w=2*Math.round(Math.max(36,Math.min(62,38*E.zm()))*k/2),pc=E.zm()>1.25;return{g,T,k,w,o:Math.max(1,Math.round(k)),hp:Math.round((pc?6:4)*k),mp:Math.round((pc?4:3)*k)}}
 function bars(G,X,B,h,mp){const{g,T,w,o}=G,H=o+G.hp+o+(mp==null?0:G.mp+o),x=Math.round(X*T.a+T.e)-w/2,y=Math.round(B*T.d+T.f)-H;
@@ -82,34 +113,38 @@ let PL=[],ME=null;
 /* 이름과 막대의 자리를 먼저 정한다. 몬스터 이름표는 여기서 돌려준 자리를 비켜 간다.
    내 막대가 가장 먼저, 다음이 파티원(겹치면 위로 비켜 늘 보임), 그 밖의 유저 이름은 겹치면 숨긴다(가리키는 사람은 보임) */
 function layout(){const g=E.ctx(),z=E.zm(),gap=5/z,f=fz(),hh=E.headH(),hov=E.hover(),out=[];PL=[];ME=null;const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-  if(!E.P.dead&&!E.duel()){const[X,Y]=E.isoP(),B=Y-hh-gap,H=barH(1),nm=hov===E.P||E.time()<meT?E.name():'',w=Math.max(21,nm?wid(g,nm)/2+2:0);ME={X,B,nm,ny:B-H-3/z};out.push([X-w,B-H-(nm?f+4/z:0)-1,X+w,B+1])}
+  if(!E.P.dead&&!E.duel()){const[X,Y]=E.isoP(),B=Y-hh-gap,H=barH(1),nm=E.name(),w=Math.max(21,nm?wid(g,nm)/2+2:0);ME={X,B,nm,ny:B-H-3/z};out.push([X-w,B-H-(nm?f+4/z:0)-1,X+w,B+1])}
   const L=[];for(const r of E.net.seen()){const[X,Y]=E.isoH(r.dx,r.dy);if(X<-90||X>E.W()+90||Y<-60||Y>E.H()+150)continue;const pt=E.net.inParty(r),pr=pt?2:r===hov||r.uid===E.osel()?1:0;L.push({r,X,Y,pt,pr})}
   L.sort((a,b)=>b.pr-a.pr||b.Y-a.Y);
-  for(const c of L){const r=c.r,B=c.Y-hh-gap,H=c.pt&&r.v.h!=null&&!E.hides(r.uid)?barH(0):0,nm=r.v.n||'모험가',w=Math.max(H?21:0,wid(g,nm)/2+2),q=[c.X-w,B-H-f-(H?3/z:0),c.X+w,B];let up=0;
+  for(const c of L){const r=c.r,B=c.Y-hh-gap,hv=c.pt?hpOf(r):null,H=hv!=null&&!E.hides(r.uid)?barH(0):0,nm=r.v.n||'모험가',w=Math.max(H?21:0,wid(g,nm)/2+2),q=[c.X-w,B-H-f-(H?3/z:0),c.X+w,B];let up=0;
     if(c.pt)for(let k=0;k<5;k++){const b=out.find(b=>hit([q[0],q[1]-up,q[2],q[3]-up],b));if(!b)break;up=q[3]-b[1]+1}
     const d=up-(r._u2||0);r._u2=Math.abs(d)<.3||Math.abs(d)>60?up:(r._u2||0)+d*Math.min(1,E.dt()*14);
-    c.show=c.pt||!!c.pr||!out.some(b=>hit(q,b));c.B=B-r._u2;c.h=H;c.nm=nm;c.ny=c.B-H-(H?3/z:0);if(c.show)out.push([q[0],q[1]-up,q[2],q[3]-up]);PL.push(c)}
+    c.hv=hv;c.show=c.pt||!!c.pr||!out.some(b=>hit(q,b));c.B=B-r._u2;c.h=H;c.nm=nm;c.ny=c.B-H-(H?3/z:0);if(c.show)out.push([q[0],q[1]-up,q[2],q[3]-up]);PL.push(c)}
   return out}
 function heads(){hud();const G=geo(),g=G.g,z=E.zm(),f=fz();g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  for(let i=PL.length-1;i>=0;i--){const c=PL[i];if(c.h)bars(G,c.X,c.B,c.r.v.h/100);if(c.show)text(g,c.nm,c.X,c.ny-f*.06,c.pt?'#a8f0b8':'#dfe9f2');const s=c.r.say;if(s&&s.t>0){s.t-=E.dt();E.bubble(s,c.X,c.show?c.ny-f*.95:c.B)}}
+  for(let i=PL.length-1;i>=0;i--){const c=PL[i];if(c.h)bars(G,c.X,c.B,c.hv/100);if(c.show)text(g,c.nm,c.X,c.ny-f*.06,c.pt?'#a8f0b8':'#dfe9f2');const s=c.r.say;if(s&&s.t>0){s.t-=E.dt();E.bubble(s,c.X,c.show?c.ny-f*.95:c.B)}}
   const P=E.P;if(P.say&&P.say.t>0&&!P.dead){P.say.t-=E.dt();const[X,Y]=E.isoP();E.bubble(P.say,X,ME?ME.ny-(ME.nm?f*.95:0):Y-E.headH()-5/z)}
   if(ME){bars(G,ME.X,ME.B,P.hp/E.maxHp(),P.mp/Math.max(1,E.maxMp()));if(ME.nm)text(g,ME.nm,ME.X,ME.ny-f*.06,'#fff2cf')}g.restore()}
 /* 고른 파티원의 발밑: 창의 선택 테두리와 같은 금색 */
 function ring(X,Y){const g=E.ctx();g.save();for(const[w,c]of[[3.4,'rgba(20,12,4,.7)'],[1.7,'#f0c35a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(X,Y,17,7.5,0,0,6.283);g.stroke()}g.restore()}
 
 window.PTY2={MAX,nameOn:()=>!!(ME&&ME.nm),layout,heads,ring,hud,barH:()=>barH(1),
-  init(e){E=e;hud(1)},
+  init(e){E=e;if(SV()){SHARED.onParty=p=>PTY2.pm(p);SHARED.onRej=v=>{const s=NO[v.r]||(/^sk:heal/.test(v.i)?v.s:'');if(s)E.float(s)};if(SHARED.party)PM=SHARED.party}hud(1)},
   /* 보내는 값: 파티가 있을 때만 HP, 들어온 때, 버프를 보낸다 */
-  join(pa){if(!pa){mine=0;try{sessionStorage.removeItem('af-ptyj')}catch(e){}return}if(mine)return;mine=Date.now();try{sessionStorage.setItem('af-ptyj',mine)}catch(e){}},
+  join(pa){if(!pa){mine=0;founder=true;PM=null;try{sessionStorage.removeItem('af-ptyj')}catch(e){}return}if(mine)return;mine=E&&founder&&pa===E.me()?1:Date.now();/* 파티를 만든 사람이 첫 번째 */try{sessionStorage.setItem('af-ptyj',mine)}catch(e){}},
   resume(pa){if(!pa)return;try{mine=+sessionStorage.getItem('af-ptyj')||0}catch(e){}if(!mine)this.join(pa)},
-  send:(pa,h,beat)=>pa&&E?{h:sent(h),pj:mine||1,bf:buffs()}:beat?{}:{h:null,pj:null,bf:null},
-  sig:(pa,h)=>pa&&E?sent(h)+buffs():'',
+  send:(pa,h,beat)=>SV()?{}:pa&&E&&TRIAL?{h:sent(h),pj:mine||1,bf:buffs()}:beat?{}:{h:null,pj:null,bf:null},
+  sig:(pa,h)=>pa&&E&&TRIAL&&!SV()?sent(h)+buffs():'',
   /* 받은 값: 같은 파티가 아니면 HP와 버프를 바로 버린다 */
-  got(v,same){if(!same){delete v.h;delete v.bf;delete v.pj}},
+  got(v,same){if(!same||!TRIAL||SV()){delete v.h;delete v.bf;delete v.pj}},
+  /* 서버의 파티 소식 {pa, ld:파티장, m:[{u,n,c,l,h,b,s:0 정상 1 끊김 2 쓰러짐,z:층,x,y}]}. 파티가 끝나면 pa가 비어 온다 */
+  pm(e){PM=e&&e.pa&&e.m&&e.m.length?e:null;if(!PM)BT.clear();hud(1)},
+  /* 회복 스킬을 누른 때: 쓸 수 없으면 까닭을 알리고 참 */
+  block(mp){const w=why(mp);if(w){E.float(w);E.snd('click')}return!!w},
+  accepting(){founder=false;mine=0},
   room(n){if(n<MAX)return true;E.toast(`파티가 가득 찼어요 (최대 ${MAX}명)`);return false},
   /* 다른 유저와 겹쳐 서 있으면 파티원이 먼저 눌린다 */
   near(sx,sy){const z=E.zm();let b=null,bd=16;for(const r of E.net.seen()){if(!E.net.inParty(r))continue;const[X,Y]=E.isoH(r.dx,r.dy),d=Math.hypot(sx/z-X,sy/z-(Y-24));if(d<bd){bd=d;b=r}}return b},
   /* 화면의 파티원을 누름: 처음이면 회복·버프 대상으로 고르고, 이미 고른 사람이면 예전처럼 메뉴를 연다 */
-  tap(r){if(!E.net.inParty(r)||E.sel()===r.uid)return false;pick(r.uid);return true},
-  touchMe(sx,sy){const z=E.zm(),[X,Y]=E.isoP(),h=E.headH();if(Math.abs(sx/z-X)<Math.max(14,20/z)&&sy/z>Y-h-4&&sy/z<Y+6)meT=E.time()+2.5}};
+  tap(r){if(!E.net.inParty(r)||E.sel()===r.uid)return false;pick(r.uid);return true}};
 })();

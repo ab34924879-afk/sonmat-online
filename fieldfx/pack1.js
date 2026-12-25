@@ -77,20 +77,36 @@ N9.done=t=>{if(t!=N9.boss){kt=-1;bm=null;bl=-99;N9.ready=null}};
 M.nine=N9;
 /* the hero's cry when struck, -3 dB while the new monster sounds are on */
 M.vo=.708;
-/* the sound was cut while the game stays on the screen (a phone call, another app taking the speaker): ask for it back, a few times and further and further apart,
-   and at the next touch if the browser says no. Only sound that was already running and that the player has on comes back, and only the deck that is meant to play.
-   Ten steady seconds start the count again. ?back=0 turns this off.
-   A pause from a headset or the phone's media controls is the player's own: the music then stays off until they press play there or switch the music on in the game */
+/* the sound was cut while the game stays on the screen (a phone call, another app taking the speaker): ask for it back, a few times and further and further apart.
+   Only sound that was already running and that the player has on comes back, and only the deck that is meant to play. ?back=0 turns this off.
+     interrupted   while the phone itself says the sound is taken (iPhone, newer Chrome) nothing is asked for; it is asked for once that is over. A touch, or coming back
+                   to the game, may still ask once, because some phones never say that it is over
+     one touch     one request, when the finger lifts (a finger only counts as the player's touch then). The very first sound after loading goes the same way
+     one place     SND.init (called by every touch, key and button), the return to the screen and the sound buttons all come through M.ask; none of them asks by itself
+     held          a pause from a headset or the phone's media controls is the player's own: the music stays off, also after the page loads again, until they press play there
+                   or switch the music on in the game
+     hidden        nothing is asked for while the screen is off, and an answer that comes too late is taken back
+   Ten steady seconds start the count of tries again */
+M.held=false;const HK='af-mheld',hold=v=>{M.held=v;try{v?sessionStorage.setItem(HK,'1'):sessionStorage.removeItem(HK)}catch(e){}try{M.heldUI&&M.heldUI()}catch(e){}};M.hold=hold;
 M.guard=({ctx,mus,run,pref,halted})=>{if(/[?&]back=0\b/.test(location.search))return;
-  const WAIT=[1,2,4,8,15,30];let ran=false,n=0,at=0,ok=0;
-  const need=()=>{const A=ctx();if(!A||halted()||document.hidden||A.state=='closed')return false;if(A.state=='running')ran=true;if(!ran)return false;
-    const m=mus(),el=m.el;return A.state!='running'&&(pref.bgm||pref.sfx)||!!(pref.bgm&&!M.held&&m.ok&&el&&el.paused&&!el.ended&&!m.rest&&el.getAttribute('src'))};
-  const go=()=>{const A=ctx();if(A.state!='running'){const p=A.resume();p&&p.catch&&p.catch(()=>{})}run(true);M.tries++};
-  M.tries=0;setInterval(()=>{const t=performance.now()/1000;if(!need()){at=0;if(!ok)ok=t;if(t-ok>10)n=0;return}ok=0;if(n>=WAIT.length)return;if(!at)at=t+WAIT[n];if(t>=at){at=0;n++;go()}},250);
-  /* a finger only counts as the player's touch when it lifts */
-  const touch=()=>{if(need()){n=0;at=0;go()}};for(const e of['pointerup','touchend','keydown'])addEventListener(e,touch,{passive:true,capture:true});addEventListener('focus',touch);
-  try{const S=navigator.mediaSession;if(S){S.setActionHandler('pause',()=>{M.held=true;run(false)});S.setActionHandler('play',()=>{M.held=false;run(true)})}}catch(e){}};
-M.held=false;
+  try{M.held=sessionStorage.getItem(HK)=='1'}catch(e){}
+  const WAIT=[1,2,4,8,15,30],now=()=>performance.now()/1000;let ran=false,n=0,at=0,ok=0,soft=0,hard=0,force=false,A0=null;
+  const taken=()=>{const A=ctx(),S=navigator.audioSession;return!!A&&A.state=='interrupted'||!!S&&S.state=='interrupted'};
+  const quietM=()=>{const m=mus(),el=m.el;return!!(pref.bgm&&!M.held&&m.ok&&el&&el.paused&&!m.rest&&el.getAttribute('src'))},quietA=()=>ctx().state!='running'&&(pref.bgm&&!M.held||pref.sfx);
+  const need=()=>{const A=ctx();if(!A||halted()||document.hidden||A.state=='closed')return false;if(A.state=='running')ran=true;return quietA()||quietM()};
+  /* SND asks these two: is the coming back looked after here, and must the music wait for now */
+  M.mine=()=>true;M.wait=()=>!force&&taken();
+  M.asks=[];
+  M.ask=why=>{const t=now(),own=why!='auto'&&why!='focus';if(!need()||!own&&(!ran||taken())||t<(own?hard:Math.max(soft,hard)))return false;
+    if(own)hard=t+.6;else soft=t+.6;at=0;M.asks.push(why);const A=ctx();force=true;
+    try{if(A.state!='running'){const p=A.resume();p&&p.then&&p.then(()=>{if(document.hidden&&A.state=='running')A.suspend()},()=>{})}if(quietM())run(true)}finally{force=false}return true};
+  const changed=()=>{if(!taken()&&need()&&ran){n=0;at=now()+.3}};
+  setInterval(()=>{const A=ctx(),t=now();if(A&&A!==A0){A0=A;A.addEventListener('statechange',changed)}
+    if(!need()){at=0;if(!ok)ok=t;if(t-ok>10)n=0;return}ok=0;if(taken()||!ran){at=0;return}if(at?t<at:n>=WAIT.length)return;if(!at){at=t+WAIT[n];return}n++;M.ask('auto')},250);
+  try{navigator.audioSession&&navigator.audioSession.addEventListener('statechange',changed)}catch(e){}
+  addEventListener('pointerup',()=>{if(M.ask('touch'))n=0},{passive:true,capture:true});addEventListener('keydown',e=>{if(!e.repeat&&M.ask('touch'))n=0},{passive:true,capture:true});
+  addEventListener('focus',()=>{if(M.ask('focus'))n=0});
+  try{const S=navigator.mediaSession,off=()=>{hold(true);run(false)};if(S){S.setActionHandler('pause',off);S.setActionHandler('play',()=>{hold(false);if(!document.hidden&&!M.ask('return'))run(true)});S.setActionHandler('stop',off)}}catch(e){}};
 const K='af-lgm';
 M.keep=el=>{try{sessionStorage.setItem(K,JSON.stringify([el.ended?0:el.currentTime,Date.now()]))}catch(e){}};
 M.back=()=>{try{const[t,d]=JSON.parse(sessionStorage.getItem(K)||'[0,0]');sessionStorage.removeItem(K);return Date.now()-d<20000?t:0}catch(e){return 0}};

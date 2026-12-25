@@ -11173,13 +11173,19 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
   const steps=bl?1+Math.floor(R()*3):1;let cur=e,safeUsed=false,boom=false,failed=false;
   for(let q=0;q<steps&&cur<maxE(k);q++){if(R()<ENH_RATE[cur]){cur++;continue}
     if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}boom=true;break}
-  if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
+  if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발'+TRAITUI.gone(k));log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
   else{if(cur>e){enSet(EN.ref,k.split('+')[0]+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'&&!isAccIt(IT(k))?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
     if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
   save();renderEnh();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
 /* B-197 trial screens: material gain on a kill, and engraving at the smith (weapon shops). Nothing here runs without ?trait=1 */
-const TRAITUI={sel:'',arm:'',
+const TRAITUI={sel:'',arm:'',sure:'',
+  /* the weapon is gone for good: its record goes with it, and the lost list keeps what was engraved. Off, or with no trait: '' */
+  gone(k){const id=TRAIT.on&&TRAIT.idOf(k),t=id&&TRAIT.s.tr[id];if(!t)return'';TRAIT.drop(TRAIT.s,id);log(`${nameK(k)}에 새긴 특성(${TRAIT.KIND[t.c].n})도 함께 사라졌습니다.`,'#ff9a8a');return` · 특성 ${TRAIT.KIND[t.c].n}`},
+  /* selling an engraved weapon asks first. Closing it any other way sells nothing */
+  warn(k,btn){const o=document.createElement('div'),t=TRAIT.s.tr[TRAIT.idOf(k)];o.id='trWarn';o.setAttribute('role','alertdialog');o.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px';
+    o.innerHTML=`<div style="max-width:340px;background:#1d1a17;border:1px solid #8a7550;border-radius:10px;padding:18px;color:#eee3cc;font-size:15px;line-height:1.6"><b style="font-size:17px">특성을 새긴 무기입니다</b><p style="margin:10px 0">이 무기(${nameH(k)})를 팔면 새긴 특성 <b>${t.k.map(x=>TRAIT.KIND[x].n).join(', ')}</b>도 함께 사라집니다. 특성에 쓴 재료와 금화는 돌려받지 못합니다.</p><p style="margin:0 0 14px">파는 값: ${won(sellPrice(k))} 금화</p><div style="display:flex;gap:10px"><button data-w="0" style="flex:1;min-height:46px;font-size:15px;background:#3a332a;border:1px solid #8a7550;border-radius:6px;color:#eee3cc">팔지 않기</button><button data-w="1" style="flex:1;min-height:46px;font-size:15px;background:#4a1f1a;border:1px solid #a8564a;border-radius:6px;color:#ffd2c8;word-break:keep-all">특성까지 없애고 팔기</button></div></div>`;
+    o.onclick=e=>{e.stopPropagation();const w=e.target.closest('[data-w]');if(!w&&e.target!==o)return;o.remove();if(w&&w.dataset.w==='1'&&INV.bag.includes(k)&&!$('shopOv').hidden){this.sure=k;const q=[...$('shopL').querySelectorAll('[data-sell]')].find(x=>x.dataset.sell===k);if(q)q.click();this.sure=''}};document.body.appendChild(o);o.querySelector('[data-w="0"]').focus()},
   kill(m){const t=m.t,k=TRAIT.kindOf(t);if(!k||R()>=TRAIT.chance(t))return;const n=++TRAIT.s.mat[k];log(`특성 재료를 얻었습니다: ${TRAIT.KIND[k].mat} (${n}개)`,'#cfe8ff')},
   list(){const o=[];for(const s of['w'])if(INV.eq[s])o.push({k:INV.eq[s],s});INV.bag.forEach((k,i)=>{if(IT(k).slot=='w')o.push({k,i})});return o},
   tab(kind){const T=$('tabBuy').parentNode;let b=$('tabTrait');if(!b){b=document.createElement('button');b.id='tabTrait';b.textContent='특성 새기기';b.onclick=()=>{SND.play('click');this.sel=this.arm='';this.draw()};T.appendChild(b)}
@@ -12873,8 +12879,8 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.sbox){const q=b.dataset.sbox;openQty(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buyn){const q=b.dataset.buyn;buyN(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(!GEAROPEN.ok(k,'shop'))return;if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
-  else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(sellArm!=k){sellArm=k;renderShop(kind);return}
-    const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
+  else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(TRAIT.line(k)&&TRAITUI.sure!==k){TRAITUI.warn(k,b);return}if(sellArm!=k&&TRAITUI.sure!==k){sellArm=k;renderShop(kind);return}
+    const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매'+TRAITUI.gone(k));INV.bag.splice(INV.bag.indexOf(k),1)}TRAITUI.sure='';P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;

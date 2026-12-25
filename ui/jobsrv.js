@@ -10,10 +10,12 @@ const NM={knight:'여명기사',elf:'숲그림자',mage:'별술사'};
 let E=null,busy=false,tag=null;
 function wait(on){busy=on;document.body.classList.toggle('jobwait',on);clearTimeout(wait.t);
   if(!tag){tag=document.createElement('div');tag.id='jobWait';tag.hidden=true;tag.setAttribute('role','status');tag.textContent='서버 확인 중';const s=document.createElement('style');s.textContent='body.jobwait #jwBtn{display:none!important}#jobWait{position:fixed;z-index:24;left:50%;top:calc(9% + env(safe-area-inset-top));transform:translateX(-50%);padding:7px 18px;pointer-events:none;border:1px solid #d9a441;border-radius:8px;background:#17120b;color:#ffe3a0;font-size:14px}#jobWait[hidden]{display:none}';document.head.append(s);document.body.append(tag)}
-  tag.hidden=true;if(on)wait.t=setTimeout(()=>{tag.hidden=false},350)}
+  tag.hidden=true;if(on)wait.t=setTimeout(()=>{tag.hidden=false;place()},350)}
+/* where the tag would lie over the minimap (phones held upright) it goes just below it, so 크게 stays in sight */
+function place(){tag.style.top='';const m=document.getElementById('mapbox'),a=tag.getBoundingClientRect(),b=m&&m.getBoundingClientRect();if(b&&b.width&&a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4)tag.style.top=Math.min(b.bottom+8,innerHeight*.4)+'px'}
 /* the record as it would be after the change; the hero in play is put back untouched, all in one go */
 function draft(c){const P=E.P,I=E.INV,k={cls:P.cls,clsLv:P.clsLv,hpA:P.hpA.slice(),hpP:P.hpP.slice(),hp:P.hp,mp:P.mp},eq={...I.eq},bag=I.bag.slice(),was=E.raw();
-  try{E.turn(c);E.save();return E.raw()}finally{Object.assign(P,k);for(const s in I.eq)if(!(s in eq))delete I.eq[s];Object.assign(I.eq,eq);I.bag.length=0;I.bag.push(...bag);E.put(was)}}
+  try{E.turn(c);E.save();return E.raw()}finally{Object.assign(P,k);for(const s in I.eq)if(!(s in eq))delete I.eq[s];Object.assign(I.eq,eq);I.bag.length=0;I.bag.push(...bag);E.put(was);/* save() wrote the new class beside the name */E.name()}}
 const slotOf=raw=>{try{return JSON.parse(raw).slots[E.slot]}catch(e){return null}};
 /* the server holds this change: now, and only now, the hero in play turns */
 function accept(raw){const s=slotOf(raw);if(!s||!NM[s.cls]||E.P.cls!=='squire')return;for(const L of s.hpP||[])if(!E.P.hpP.includes(L))E.P.hpP.push(L);E.apply(s.cls,s.hpA)}

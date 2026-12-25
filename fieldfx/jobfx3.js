@@ -142,13 +142,15 @@ if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;const none
 /* the first draw of a new figure's strip costs a long pause (the graphics card gets it then), so each strip the change will show is drawn once,
    tiny and unseen, a few frames apart, while the player is still in the window or the light is still rising */
 let WQ=[],wt=0,wc=null;const WD=new Set();
+/* sheets asked for in here are unpacked and cut in small turns, so choosing a class does not stop the game (sprite/hero-sprites.js softCut) */
+function soft(f){K.soft=true;try{return f()}finally{K.soft=false}}
 function warm(look,d){for(const an of['idle','sA','walk'])WQ.push([look,d,an,performance.now()]);if(!wt)wt=setInterval(()=>{const q=WQ[0];if(!q||performance.now()-q[3]>20000){WQ.shift();if(!WQ.length){clearInterval(wt);wt=0}return}
-    if(!K.has(q[0],true))return;WQ.shift();const f=P0(q[0],q[1],q[2]);if(!f||WD.has(f.f.s.c))return;if(WD.size>40)WD.clear();WD.add(f.f.s.c);if(!wc){wc=document.createElement('canvas');wc.width=wc.height=8}const x=wc.getContext('2d'),c=f.f.s.c;x.drawImage(c,0,0,c.width,c.height,0,0,8,8);x.getImageData(0,0,1,1)},70)}
+    if(!K.has(q[0],true))return;WQ.shift();const f=soft(()=>P0(q[0],q[1],q[2]));if(!f||WD.has(f.f.s.c))return;if(WD.size>40)WD.clear();WD.add(f.f.s.c);if(!wc){wc=document.createElement('canvas');wc.width=wc.height=8}const x=wc.getContext('2d'),c=f.f.s.c;x.drawImage(c,0,0,c.width,c.height,0,0,8,8);x.getImageData(0,0,1,1)},70)}
 
 window.JOBFX={on:true,v:3,PAL,env(e){E=e},
   /* read a class's picture and the hero's new look before they are needed */
-  pre(cls,look){art(cls);if(look&&K)try{K.has(look,true);warm(look,cd)}catch(e){}},
-  start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{K.has(o.neu,true);warm(o.neu,cd)}catch(e){}
+  pre(cls,look){art(cls);if(look&&K)try{soft(()=>K.has(look,true));warm(look,cd)}catch(e){}},
+  start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{soft(()=>K.has(o.neu,true));warm(o.neu,cd)}catch(e){}
     begin(ent,{...o,mine:true,old:o.old&&K&&K.has(o.old,true)?o.old:null});return true},
   back(c,lq,mob){paint(c,lq,mob,false)},front(c,lq,mob){paint(c,lq,mob,true)},
   active:ent=>!!get(ent),live:()=>LIVE.size,setClock(f){clock=f||(()=>performance.now()/1000)}};

@@ -83,7 +83,7 @@ const say=t=>G.toast(t);
    정식으로는 서버가 장비마다 번호(id)와 lock 값을 가진다. */
 const LOCK='sonmat-lock-draft',lkAll=()=>{try{return JSON.parse(localStorage.getItem(LOCK)||'{}')||{}}catch(e){return{}}},locked=k=>!isC(k)&&k!='gold'&&(lkAll()[G.who()]||[]).includes(k);
 function setLock(k,on){const a=lkAll(),w=G.who(),L=new Set(a[w]||[]);on?L.add(k):L.delete(k);a[w]=[...L];try{localStorage.setItem(LOCK,JSON.stringify(a))}catch(e){say('잠금을 저장하지 못했어요');return}
-  if(on&&!isStore()&&S.picks.has(k))S.picks.delete(k);G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔 수 없어요':'잠금을 풀었어요'}`)}
+  if(on&&S&&!isStore()&&S.picks.has(k))S.picks.delete(k);G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`)}
 const LKI='<svg class="lki" viewBox="0 0 16 16"><path d="M4.8 7V5a3.2 3.2 0 0 1 6.4 0v2"/><rect x="3" y="7" width="10" height="7" rx="1.2"/></svg>';
 const lockBtn=k=>`<button class="lkb${locked(k)?' on':''}" data-a="lock" data-k="${esc(k)}" aria-pressed="${locked(k)}">${LKI}<span>${locked(k)?'잠김':'잠금'}</span></button>`;
 async function buy(){const k=S.sel,n=S.qty,why=k&&whyBuy(k,n);if(!k||why){if(why)say(why);return}const cost=price(k)*n;
@@ -258,4 +258,4 @@ function click(e){if(performance.now()<mute){mute=0;return}const b=e.target.clos
   if(d.pq){const k=d.k,n=(S.picks.get(k)||0)+ +d.pq;if(n<1)S.picks.delete(k);else S.picks.set(k,Math.min(n,cnt(k)));mark();foot2();return}
   if(b.classList.contains('sl')){tapCell(b);return}
   if(b.classList.contains('rw')){const k=d.id;G.SND.play('click');if(S.multi){if(locked(k)){say('잠근 장비예요. 길게 누르거나 여러 개 고르기를 끄면 잠금을 풀 수 있어요');return}if(S.picks.has(k))S.picks.delete(k);else S.picks.set(k,cnt(k));mark();foot2();return}if(S.sel!=k){S.sel=k;S.qty=1}mark();foot()}}
-return{init(g){G=g},locked,sendTest:f=>{G.send=f}/* 시험용: 서버 대신 답할 함수를 끼운다 */,open,takes:n=>!!G&&(n.kind in EMB),get S(){return S},stock,statN,tx,snap,tally}})();
+return{init(g){G=g},locked,setLock,sendTest:f=>{G.send=f}/* 시험용: 서버 대신 답할 함수를 끼운다 */,open,takes:n=>!!G&&(n.kind in EMB),get S(){return S},stock,statN,tx,snap,tally}})();

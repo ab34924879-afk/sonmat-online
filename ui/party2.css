@@ -1,0 +1,66 @@
+/* 파티 창 시안 (ui/party2.js, ?party2=a 또는 b). 켰을 때만 읽힌다. 색은 상점·창고 시안(ui/trade.css)과 같은 값 */
+html.pty2{--pBg:rgba(27,18,13,.84);--pRow:rgba(18,12,8,.6);--pLine:#7d6237;--pLine2:#3d2f1d;--pSel:#e2bd6a;--pInk:#f1e7d0;--pDim:#b7a98b;--pLow:#ff5a44}
+html.pty2 #ptyBox,html.pty2 body.touch.dock:not(.port) #ptyBox{display:block;box-sizing:border-box;width:200px;margin:0;pointer-events:auto;color:var(--pInk);-webkit-user-select:none;user-select:none}
+html.pty2 #ptyBox[hidden],html.pty2 body.touch.dock:not(.port) #ptyBox[hidden]{display:none}
+html.pty2 #ptyBox button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.pty2 #ptyBox svg{display:block}
+html.pty2 .ph2{position:relative;display:flex;align-items:stretch;height:26px}
+html.pty2 #ptyBox .ptT{flex:1;display:flex;align-items:center;gap:6px;padding:0 4px 0 7px;min-width:0}
+html.pty2 .ptT b{flex:1;text-align:left;font-size:13px;font-weight:700;color:#ecca86;white-space:nowrap}
+html.pty2 .pp{width:16px;height:13px;fill:#c39a55}html.pty2 .pp path:last-child{fill:none;stroke:#c39a55;stroke-width:1.5}
+html.pty2 .ar{width:11px;height:8px;fill:none;stroke:#d8b878;stroke-width:1.8}html.pty2 .shut .ar{transform:scaleY(-1)}
+html.pty2 #ptyBox .ptS{flex:none;display:grid;place-items:center;width:32px}html.pty2 .ptS svg{width:14px;height:14px;fill:#d8b878}
+html.pty2 .shut .pl2{display:none}
+
+html.pty2 #ptyBox .pr2{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box;width:100%;height:46px;padding:2px 6px;text-align:left;border:1px solid transparent}
+html.pty2 .l1{display:flex;align-items:center;gap:5px;height:15px;line-height:15px;min-width:0}
+html.pty2 .no{flex:none;min-width:8px;font-style:normal;font-size:11px;font-weight:700;color:#d8b878;text-align:center}
+html.pty2 .nm2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:var(--pInk)}
+html.pty2 .me .nm2{color:#ffe7ae}
+html.pty2 .cr{flex:none;width:13px;height:10px;fill:#ecc05c}
+html.pty2 .hb{position:relative;display:block;height:12px;background:#3a1512;box-shadow:0 0 0 1px #050302}
+html.pty2 .hb u{position:absolute;left:0;top:0;bottom:0;background:#cf3528;text-decoration:none}
+html.pty2 .hb em{position:absolute;inset:0;text-align:center;font-style:normal;font-size:10.5px;line-height:11px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 1px 1px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
+html.pty2 .l3{display:flex;align-items:center;gap:4px;height:12px;line-height:11px;font-size:10.5px;white-space:nowrap;color:var(--pDim)}
+html.pty2 .cl{flex:1;min-width:0}
+html.pty2 .st{color:#f1dcae;font-weight:700}
+html.pty2 .bf{display:flex;gap:2px}html.pty2 .bf i{display:block;width:13px;height:13px;overflow:hidden;border-radius:2px}html.pty2 .bf :is(svg,img){width:13px;height:13px;display:block}
+
+/* 상태: 위험은 테두리만, 거리 밖은 조금 어둡게, 접속 종료는 회색. 깜빡임 없음 */
+html.pty2 .low .hb{box-shadow:0 0 0 1px #050302,0 0 0 2px var(--pLow)}
+html.pty2 #ptyBox .pr2.low{border-color:rgba(255,90,68,.75)}
+html.pty2 .far :is(.nm2,.no,.cl,.bf,.cr){opacity:.62}html.pty2 .far .hb u{background:#86291f}
+html.pty2 .dead .nm2{color:#b9a596}html.pty2 .dead .st{color:#ff9584}
+html.pty2 :is(.off,.away) :is(.nm2,.no,.cl){color:#8d8a84}html.pty2 :is(.off,.away) .hb{background:#2b2a29}html.pty2 :is(.off,.away) .st{color:#b4b0a8}html.pty2 .off .cr{fill:#8d8a84}
+
+/* A안 */
+html.pty2a #ptyBox{background:var(--pBg);border:1px solid var(--pLine);box-shadow:0 0 0 1px #0b0805;border-radius:4px;padding:0 4px 4px}
+html.pty2a #ptyBox.shut{padding-bottom:0}
+html.pty2a .pl2{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--pLine2);padding-top:3px}
+html.pty2a #ptyBox .pr2{background:var(--pRow);border-color:var(--pLine2);border-radius:3px}
+/* B안 */
+html.pty2b #ptyBox{background:rgba(16,12,8,.58);border-radius:4px;padding:0}
+html.pty2b .pl2{display:flex;flex-direction:column}
+html.pty2b #ptyBox .pr2{border-radius:3px;padding:2px 8px}
+html.pty2b .pr2+.pr2::before{content:'';position:absolute;left:8px;right:8px;top:-1px;height:1px;background:rgba(237,227,205,.13)}
+
+html.pty2 #ptyBox .pr2.sel{border-color:var(--pSel);background:rgba(96,69,28,.62)}
+@media (hover:hover){html.pty2 #ptyBox .pr2:not(.sel):hover{background:rgba(74,55,32,.6)}}
+
+/* PC는 화면이 크면 왼쪽 위 전체를 1.3배, 1.55배로 키운다(index.html #top). 파티 창은 지시서 크기(가로 180~210px, 한 명 40~50px)로 되돌린다 */
+@media (pointer:fine) and (min-width:1100px) and (min-height:680px){html.pty2 body:not(.touch) #ptyBox{zoom:.7693}}
+@media (pointer:fine) and (min-width:1600px) and (min-height:900px){html.pty2 body:not(.touch) #ptyBox{zoom:.6774}}
+
+/* 폰: 한 명당 터치 높이 44px */
+html.pty2 body.touch #ptyBox{width:155px}
+html.pty2 body.touch #ptyBox .pr2{height:44px;padding:1px 5px;gap:2px}
+html.pty2 body.touch .pl2{gap:0}
+html.pty2 body.touch .nm2{font-size:12px}html.pty2 body.touch .ln .l1{gap:4px}html.pty2 body.touch .ln .nm2{font-size:10.5px;letter-spacing:-.35px}/* 8글자가 넘는 이름도 왕관까지 다 보이게 */
+html.pty2 body.touch .far .bf{display:none}
+html.pty2 body.touch .ptT::before,html.pty2 body.touch .ptS::before{content:'';position:absolute;top:-12px;height:38px}
+html.pty2 body.touch .ptT::before{left:0;right:44px}html.pty2 body.touch .ptS::before{right:0;width:44px}
+html.pty2 body.touch .shut .ptT::before,html.pty2 body.touch .shut .ptS::before{height:46px}
+/* 폰 가로: 조이스틱 오른쪽. 버프 표시는 조이스틱 위 왼쪽 칸에서 줄을 바꿔 파티 창을 밀지 않는다 */
+@media (max-height:520px){
+html.pty2 body.touch.dock:not(.port) #ptyBox{position:absolute;left:calc(142px + env(safe-area-inset-left));top:30px;width:155px}
+html.pty2 body.touch.dock:not(.port) #buffs:has(~#ptyBox:not([hidden])){max-width:134px}}

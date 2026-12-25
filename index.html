@@ -930,6 +930,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
+<script>/* 파티 창과 머리 위 HP·MP바 시안 (ui/party2.js). 켜기 ?party2=a 또는 ?party2=b, 기본 꺼짐 */if(/[?&]party2=[ab]\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/party2.css?v=1"><script src="ui/party2.js?v=1"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
 <script>/* B-107 스킬 그림 16개 (빌드 575부터 기본). ?skart=0 이면 예전 그림 */if(!/[?&]skart=0\b/.test(location.search))document.documentElement.classList.add('skart2'),document.write('<script src="ui/skillart.js?v=575"><\/script>')</script>
@@ -9157,9 +9158,10 @@ const NET=(()=>{
     finally{inflight--;if(queued&&inflight<3){const q=queued;queued=null;send(q[0],q[1])}}}
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
   const myAnim=()=>P.chopT>0?'sD':P.swingT>0?['sA','sB','sC','sE'][P.cs||0]:P.shotT>0?(P.cv&&wKind()=='staff'?P.cv:'shot'):'';
-  let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
+  let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';if(window.PTY2)PTY2.join(pa);try{sessionStorage.setItem('af-party',pa)}catch(e){}};if(window.PTY2)PTY2.resume(pa);
+  /* 파티 시안(ui/party2.js): 파티가 있을 때만 HP를 보냄. 끄면 예전 그대로 */const hpOut=(h,beat)=>window.PTY2?PTY2.send(pa,h,beat):{h};
   const hpPct=()=>Math.max(0,Math.min(100,Math.round((window.DUEL&&DUEL.keep||P)/* in a duel others only get the HP from before it */.hp/Math.max(1,maxHp())*100)));
-  const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
+  const full=()=>({n:P.nm||'',pa,...hpOut(hpPct()),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
   /* b385 server safety: what other players send is checked before use. The database rules (firebase/database.rules.json) already refuse bad values;
      this keeps an older rule set or a broken client from crashing our screen: known fields must have the right type and length, unknown ones stay only as short plain values */
   const PSTR={n:24,pa:128,c:24,j:32,g:4,a:8,pi:128,m:120},PNUM={h:1,l:1,x:1,y:1,fx:1,fy:1,ak:1,t:1,pit:1,mt:1};
@@ -9177,13 +9179,13 @@ const NET=(()=>{
       /* each position is placed on the sender's own clock (shifted to ours by the smallest delay seen), so network jitter does not bunch them */
       const off=pn-st;r.off=r.off==null?off:Math.min(off,r.off+ (pn-(r.offT||pn))*.02);r.offT=pn;
       {const late=off-r.off;r.jit=Math.max(late,(r.jit||0)*.985)}if(!(r.lastT&&st<r.lastT)){const t=st+r.off;if(b.length){const gp=t-b[b.length-1].t;if(gp>20&&gp<1500)r.gap=r.gap?r.gap*.8+gp*.2:gp}r.lastT=st;b.push({t,x:v.x,y:v.y});if(b.length>32)b.shift()}else{delete v.x;delete v.y}}
-    const old=r.v;r.v=Object.assign({},old,v);r.seen=performance.now();
+    const old=r.v;r.v=Object.assign({},old,v);if(window.PTY2)PTY2.got(r.v,!!(pa?r.v.pa===pa:r.v.pa&&r.v.pa===me()));r.seen=performance.now();
     if(v.l!=null){if(r.lv!=null&&v.l>r.lv){r.lvAt=time;try{lvBurst(r.dx??r.v.x,r.dy??r.v.y)}catch(e){}}r.lv=v.l}if(v.eq||v.c||v.g)r.look={g:r.v.g||'m',cls:r.v.c||'squire',eq:r.v.eq||{}};if(!r.look)r.look={g:'m',cls:'squire',eq:{}};
     if(v.ak!=null&&v.ak!==old.ak&&r.v.a&&ACTD[r.v.a]){r.act=r.v.a;r.actT=ACTD[r.v.a]}
     /* party (step 1, inside each player's own entry): pi/pit = an invite to that uid, pa = party id (the leader's uid), h = HP % */
     if(v.pit&&v.pit!==old.pit&&r.v.pi===me()&&Math.abs(Date.now()-v.pit)<30000&&!(pa&&r.v.pa===pa)&&!SAFE.blocked(uid))ptyAsk(r);
-    if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa&&!SAFE.blocked(uid)){setPa(me());send('PATCH',{pa,t:Date.now()})}
-      if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
+    if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa&&!SAFE.blocked(uid)){setPa(me());send('PATCH',{pa,...(window.PTY2?hpOut(hpPct()):{}),t:Date.now()})}
+      if(pa&&v.pa===pa){if(window.PTY2)lastBeat=-1e9/* 새 파티원에게 내 HP를 바로 알림 */}if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
     if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
     if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000&&!SAFE.blocked(uid)){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc',uid);SAFE.onChat(uid,r.v.n||'모험가',t)}}
   function onEv(e){heard=performance.now();let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
@@ -9207,8 +9209,8 @@ const NET=(()=>{
     const now=performance.now(),an=myAnim();if(an&&an!==lastAn){lastAn=an;ak++}if(typeof settled=='undefined')settled=true;else if(!an)lastAn='';
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);
     if(ls!==lookSig){lookSig=ls;lastSig='';lastSend=now;lastBeat=now;send('PUT',full())}
-    else{const h=hpPct(),sig=[P.x.toFixed(2),P.y.toFixed(2),P.fx.toFixed(1),P.fy.toFixed(1),ak,h].join();
-      if(sig!==lastSig&&now-lastSend>90||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,h,t:Date.now()})}}
+    else{const h=hpPct(),sig=[P.x.toFixed(2),P.y.toFixed(2),P.fx.toFixed(1),P.fy.toFixed(1),ak,window.PTY2?PTY2.sig(pa,h):h].join();
+      if(sig!==lastSig&&now-lastSend>90||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,...hpOut(h,1),t:Date.now()})}}
     /* others are drawn 160 ms in the past and moved smoothly between the positions they sent, so late or bunched packets never make them jump */
     for(const r of others.values()){const v=r.v,b=r.buf;let tx=v.x,ty=v.y;
       /* drawn a little in the past: about one and a half update gaps (120 to 450 ms), so there is nearly always a next position to glide toward;
@@ -9238,19 +9240,20 @@ const NET=(()=>{
   const party=()=>{const t=Date.now(),here=new Set();const out=[];if(!pa){roster.clear();return out}
     for(const r of list())if(inParty(r)){here.add(r.uid);const e={uid:r.uid,n:r.v.n||'모험가',l:r.v.l|0,h:r.v.h??100,c:r.v.c,here:true,t};roster.set(r.uid,e);out.push(e)}
     for(const[u,e]of roster){if(here.has(u))continue;const o=others.get(u);if(o&&o.v.pa!==pa){roster.delete(u);continue}if(t-e.t>40*60e3){roster.delete(u);continue}out.push(Object.assign({},e,{here:false}))}return out};
-  const invite=r=>{if(!room||down){toast('온라인 연결 중이 아니에요');return}if(inParty(r)){toast('이미 같은 파티예요');return}send('PATCH',{pi:r.uid,pit:Date.now(),t:Date.now()});toast(`${r.v.n||'모험가'}님에게 파티를 신청했어요`);log(`${r.v.n||'모험가'}님에게 파티를 신청했어요.`,'#9ff0b0')};
-  const accept=r=>{setPa(r.v.pa||r.uid);send('PATCH',{pa,t:Date.now()});log(`${r.v.n||'모험가'}님의 파티에 들어갔어요.`,'#9ff0b0')};
+  const invite=r=>{if(!room||down){toast('온라인 연결 중이 아니에요');return}if(inParty(r)){toast('이미 같은 파티예요');return}if(window.PTY2&&!PTY2.room(party().length+1))return;send('PATCH',{pi:r.uid,pit:Date.now(),t:Date.now()});toast(`${r.v.n||'모험가'}님에게 파티를 신청했어요`);log(`${r.v.n||'모험가'}님에게 파티를 신청했어요.`,'#9ff0b0')};
+  const accept=r=>{if(window.PTY2){const q=r.v.pa||r.uid;if(!PTY2.room(list().filter(o=>o.uid===r.uid||o.v.pa===q).length))return}setPa(r.v.pa||r.uid);send('PATCH',{pa,...(window.PTY2?hpOut(hpPct()):{}),t:Date.now()});log(`${r.v.n||'모험가'}님의 파티에 들어갔어요.`,'#9ff0b0')};
   const heal=(uid,n)=>{if(!room||down)return;send('PATCH',{hl:{u:uid,n:n|0,t:Date.now()},t:Date.now()})};
-  const quit=()=>{if(!pa)return;roster.clear();setPa('');send('PATCH',{pa:'',t:Date.now()});log('파티를 떠났어요.','#c8c8c8')};
+  const quit=()=>{if(!pa)return;roster.clear();setPa('');for(const r of others.values())if(window.PTY2)PTY2.got(r.v,false);send('PATCH',{pa:'',...(window.PTY2?hpOut(hpPct()):{}),t:Date.now()});log('파티를 떠났어요.','#c8c8c8')};
   const hush=u=>{const r=others.get(u);if(r)r.say=null};/* b523: drop a blocked adventurer's open speech bubble */
-  return{tick,list,seen,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get down(){return down},get count(){return list().length}}})();
+  const onl=async u=>{const r=await fetch(await url(`online/${SRV()}/${u}`));return r.ok?r.json():undefined};/* ui/party2.js: 접속 종료인지 다른 지역인지 */
+  return{onl,me,tick,list,seen,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get down(){return down},get count(){return list().length}}})();
 /* party popups: tap another adventurer to invite or leave; an invite shows accept / decline for 25 seconds */
 function ptyPop(html,x,y,ms){let p=$('ptyPop');if(!p){p=document.createElement('div');p.id='ptyPop';document.body.appendChild(p)}p.innerHTML=html;p.hidden=false;
   const w=p.offsetWidth||180,h=p.offsetHeight||80;p.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';p.style.top=Math.max(6,Math.min(innerHeight-h-6,y-h-14))+'px';clearTimeout(p._t);if(ms)p._t=setTimeout(()=>{p.hidden=true},ms);return p}
 /* party panel (left, under the buff timers): each member's name, level and HP. Tapping one picks that member as the ally target
    for future heals and buffs; it never touches the monster target */
 let PSEL=null,ptySig='';
-function ptyHud(){const box=$('ptyBox');if(!box)return;const L=NET.party();if(PSEL&&!L.some(r=>r.uid===PSEL&&r.here))PSEL=null;
+function ptyHud(){if(window.PTY2)return PTY2.hud();const box=$('ptyBox');if(!box)return;const L=NET.party();if(PSEL&&!L.some(r=>r.uid===PSEL&&r.here))PSEL=null;
   const sig=L.map(r=>r.uid+':'+r.h+':'+r.l+':'+r.n+':'+r.here).join('|')+'#'+PSEL;if(sig===ptySig)return;ptySig=sig;box.hidden=!L.length;
   const CN={knight:'여명기사',elf:'숲그림자',mage:'별술사',squire:'견습'};
   box.innerHTML=L.map(r=>{const h=Math.max(0,Math.min(100,r.h)),c=h>50?'':h>25?' mid':' low';return `<button class="pm${r.uid===PSEL?' sel':''}${r.here?'':' away'}" data-u="${r.uid}"><span class="nl"><b>${String(r.n).replace(/[<>&"]/g,'')}</b><em>Lv ${r.l}${CN[r.c]?`<span class="cn"> ${CN[r.c]}</span>`:''}</em></span><i><u class="${c}" style="width:${h}%"></u></i>${r.here?'':'<small>다른 지역</small>'}</button>`}).join('')}
@@ -9264,7 +9267,7 @@ function ptyMenu(r,x,y){const nm=r.v.n||'모험가',same=NET.inParty(r);SND.play
 function ptyAsk(r){const nm=(r.v.n||'모험가').replace(/[<>&]/g,'');SND.play('open');log(`${nm}님이 파티를 신청했어요.`,'#9ff0b0');
   const p=ptyPop(`<b>파티 신청</b><small>${nm}님이 파티를 신청했어요</small><div><button data-p="a">수락</button><button data-p="x">거절</button></div>`,innerWidth/2,innerHeight*.42,25000);
   p.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();p.hidden=true;if(b.dataset.p=='a')NET.accept(r)}}
-function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150)return;if(target&&target.duel&&target.uid===r.uid)drawTgtMark(X,Y,target);else if(PSEL&&r.uid===PSEL){ctx.save();ctx.strokeStyle='rgba(130,240,150,.85)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}else if(OSEL&&r.uid===OSEL){ctx.save();ctx.strokeStyle='rgba(255,214,120,.9)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}const H3=window.HERO3D,look=r.look||{g:'m',cls:'squire',eq:{}};
+function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150)return;if(target&&target.duel&&target.uid===r.uid)drawTgtMark(X,Y,target);else if(window.PTY2&&PSEL&&r.uid===PSEL)PTY2.ring(X,Y);else if(PSEL&&r.uid===PSEL){ctx.save();ctx.strokeStyle='rgba(130,240,150,.85)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}else if(OSEL&&r.uid===OSEL){ctx.save();ctx.strokeStyle='rgba(255,214,120,.9)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}const H3=window.HERO3D,look=r.look||{g:'m',cls:'squire',eq:{}};
   const d=(Math.round(Math.atan2(r.fy??1,r.fx??0)/(Math.PI/4))+8)%8;
   if(heroOn&&window.KSPR&&KSPR.wait(look))return;/* b449: drawn set still loading, show nothing rather than the old look */
   if(H3&&!H3.broken&&heroOn){let an='idle',k=Math.floor(time*4);
@@ -10363,7 +10366,7 @@ cv.addEventListener('pointerdown',e=>{
   if(npc){mobHold=null;P.pend=null;if(npc.inside&&window.SHOPW&&npc.inside.F){if(SHOPW.isIn(npc.inside))openShop(npc);else SHOPW.enter(npc.inside);return}if(npcNear(npc))openShop(npc);else{const dr=npc.inside?bldDoor(npc.inside):null;P.mv=dr?{x:dr.x+dr.ox*.6,y:dr.y+dr.oy*.6}:{x:npc.x,y:npc.y};P.talk=npc}return}
   P.talk=null;
   const m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);
-  if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
+  if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){if(window.PTY2&&PTY2.tap(o))return;ptyMenu(o,e.clientX,e.clientY);return}if(tch&&window.PTY2)PTY2.touchMe(e.offsetX,e.offsetY)}
   OSEL=null;/* clicking a monster or the ground lets go of the selected adventurer */
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
   if(m&&e.pointerType!='mouse'){/* touch: one tap selects, a double tap on the same monster attacks it (keeps attacking while the joystick moves). PC: one click attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<480;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');/* b447: on a phone too, touching a monster and dragging downward starts the attack order, as with the mouse */mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq,touch:1};return}}
@@ -16308,7 +16311,7 @@ function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
 function isoP(){return isoH(P.x,P.y)}
 function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
-function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,HB=[PX-hNw,hT-2,PX+hNw,hT+8+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
+function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,HB=[PX-hNw,hT-2,PX+hNw,hT+pBarH()+2+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
@@ -16458,7 +16461,7 @@ function mobHeadH(m){const M=window.MOBART&&window.MOBART_META&&MOBART_META[m.ty
   return m.t.h*.8+(m.jz||0)}
 const npBarTop=(hy,bh)=>hy-NP_HG/ZM-bh;/* hy: y of the head top */
 const npNameY=(hy,bh,fz)=>(bh?npBarTop(hy,bh)-NP_NG/ZM:hy-NP_HG/ZM)-fz*.06;/* alphabetic baseline; Hangul sits a hair below it */
-const pHpTop=Y=>npBarTop(Y-heroHeadH(),6)-(P._nk||0)*pnLift()-(P._up||0);
+const pBarH=()=>window.PTY2?PTY2.barH():6;/* 시안은 HP 아래에 MP가 더 있음 */const pHpTop=Y=>npBarTop(Y-heroHeadH(),pBarH())-(P._nk||0)*pnLift()-(P._up||0);
 /* names of players on PC (user): pointing the mouse at the own hero or another adventurer shows the name between the HP bar and the head.
    The bar steps up by one line of text to make room, so the name never covers the figure. Phones have no cursor and keep the old layout. */
 const pnFz=npFz,pnLift=()=>pnFz()*.95+2/ZM,pnPC=()=>!document.body.classList.contains('touch');
@@ -16467,7 +16470,7 @@ function pnHover(){if(!curM||!pnPC())return null;const sx=curM.x/ZM,sy=curM.y/ZM
   if(!P.dead&&!(window.DUEL&&DUEL.on))t(P,isoP());for(const r of NET.seen())t(r,isoH(r.dx,r.dy));return b||NET.at(curM.x,curM.y)}
 /* top to bottom: HP bar, name, head. A bar of someone standing close steps above the shown name block, so no bar ever lies on a name;
    where two names would meet, the one under the mouse stays */
-let PNB=[];function pnLayout(){PNB=[];if(!pnPC()){P._nk=P._up=0;return}const H=pnHover(),L=[],lf=pnLift(),fz=pnFz(),g=5/ZM,hh=heroHeadH();
+let PNB=[];function pnLayout(){if(window.PTY2){P._nk=P._up=0;PNB=PTY2.layout();return}PNB=[];if(!pnPC()){P._nk=P._up=0;return}const H=pnHover(),L=[],lf=pnLift(),fz=pnFz(),g=5/ZM,hh=heroHeadH();
   const add=(o,p,nm,pr)=>L.push({o,X:p[0],hy:p[1]-hh,nm,pr,on:false});if(!P.dead&&!(window.DUEL&&DUEL.on))add(P,isoP(),P.nm||defName(),H===P?2:0);else P._nk=P._up=0;
   for(const r of NET.seen())add(r,isoH(r.dx,r.dy),r.v.n||'모험가',r===H?2:NET.inParty(r)||r.uid===OSEL||r.uid===PSEL?1:0);
   L.sort((a,b)=>b.pr-a.pr||b.hy-a.hy);for(const c of L){if(!c.pr)break;const w=Math.max(20,fz*c.nm.length*.5+2),q=[c.X-w,c.hy-g-lf-6,c.X+w,c.hy];if(!PNB.some(b=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])){c.on=true;PNB.push(q)}}
@@ -16640,11 +16643,12 @@ function draw(){
   pnLayout();const PNT=[];
   if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
+  if(window.PTY2)PTY2.heads();else{
   for(const r of NET.seen()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),pc=pnPC(),shn=pt||sel,nk=pc?r._nk||0:0,top=npBarTop(hy,6)-(pc?nk*pnLift()+(r._up||0):0),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz);if(pc){if(nk)PNT.push([nm,X,hy,pt?'#a8f0b8':'#bfe0ff',nk])}else if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn&&!pc?ny-fz*.9:!hb&&nk?npNameY(hy,0,pnFz())-pnFz()*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
   if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk])}
-  for(const a of PNT)pnText(...a);
+  for(const a of PNT)pnText(...a)}
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;
@@ -16894,6 +16898,9 @@ if(ACCT)$('goBtn').focus();
 /* entry2 loading screen: lift it once the hero's drawn set, the ground textures and two frames are in (at once if the game did not start).
    On leaving, the zone is kept so a reload shows the right region's picture */
 if(window.LDSCR){if(!started)LDSCR.done();else{let f=0;const ld=()=>{let ok=GTX.n>=11;try{if(ok&&window.KSPR&&KSPR.wait({g:P.gender,cls:P.cls,eq:INV.eq},1))ok=false}catch(e){}if(ok&&++f>2){LDSCR.done();return}requestAnimationFrame(ld)};requestAnimationFrame(ld)}}
+/* 파티 시안 (?party2=a|b): 게임 쪽 연결 */
+if(window.PTY2)PTY2.init({P,net:NET,me:NET.me,name:()=>P.nm||defName(),knows,maxHp,maxMp,toast,snd:k=>SND.play(k),pop:ptyPop,icon:k=>SKI[k]||cicon(k=='speed'?'spot':k),sel(u){if(u===undefined)return PSEL;PSEL=u},osel:()=>OSEL,ctx:()=>ctx,zm:()=>ZM,W:()=>W,H:()=>H,time:()=>time,dt:()=>frameDt,
+  isoP,isoH,headH:heroHeadH,hover:pnHover,bubble:sayBubble,duel:()=>!!(window.DUEL&&DUEL.on),hides:u=>!!(window.DUEL&&DUEL.hides(u))});
 /* B-062 결투 (?duel=1): 게임 쪽 연결. 규칙과 판정은 서버(functions/duel.js) */
 if(window.DUEL){const g=NPCS.find(p=>p.name=='결투 안내인 도하');if(g)g.say=['여기는 여명 결투장이오. 상대를 눌러 결투를 신청하거나 대화창에 /결투 라고 쓰시오.','결투장 밖으로 나가면 지는 것이고, 물약은 쓸 수 없소. 져도 잃는 것은 없소.']}
 if(window.DUEL)DUEL.init({P,rtdb:RTDB,cloud:CLOUD,net:{srv:()=>(srvOf()||SERVERS[0]).id,list:NET.list,get down(){return NET.down}},lay:()=>DLAY,slot:()=>SLOT,maxHp,maxMp,toast,log,float,save,closeUI,snd:(k,o)=>SND.play(k,o),pop:ptyPop,blocked:u=>SAFE.blocked(u),

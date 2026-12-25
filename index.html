@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/squirewpn.js?v=4"></script><script src="sprite/squirewpn2.js?v=3"></script><script src="sprite/hero-sprites.js?v=619b"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=627"></script><script src="fieldfx/jobfx2.js?v=627"></script><script src="fieldfx/jobfx3.js?v=627"></script><script src="ui/jobwin.js?v=627"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
+<script src="fieldfx/jobfx.js?v=627"></script><script src="fieldfx/jobfx2.js?v=627"></script><script src="fieldfx/jobfx3.js?v=628"></script><script src="ui/jobwin.js?v=628"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -13530,7 +13530,7 @@ if(SQPACK){const css=document.createElement('style');css.textContent=`#clsOv .pn
   const o0=openCls;openCls=()=>{ask.hidden=true;more(false);set(null);o0()};more(false);set(null)}
 /* ?jobfx=3: the small window in the field (ui/jobwin.js) stands in for the one above */
 if(window.JOBWIN){openCls=JOBWIN.open;JOBWIN.init({get P(){return P},get started(){return started},get mobs(){return mobs},get uiOpen(){return uiOpen},get INV(){return INV},CLS_LV,CLS_INFO,CLS,ITEMS,SND,GROWTH,BAL_ASPD,BAL_RANGE,CL,closeUI,toast:(t,b)=>toast(t,b),pickCls})}
-if(window.JOBFX&&JOBFX.env)JOBFX.env({get time(){return time},get lights(){return lights},isoP,isoH});
+if(window.JOBFX&&JOBFX.env)JOBFX.env({get time(){return time},get lights(){return lights},get mobs(){return mobs},isoP,isoH});
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();

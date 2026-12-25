@@ -19,16 +19,22 @@ function why(){if(!can())return'지금은 전직할 수 없어요';if(busy())ret
 
 const CSS=`#jwBtn,#jw{position:fixed;z-index:24;left:calc(10px + env(safe-area-inset-left));font-family:inherit}
 #jwBtn{min-height:44px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;border-radius:8px;border:1px solid #d9a441;background:#2a200e;color:#ffe3a0;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}#jwBtn[hidden],#jw[hidden],#jwNote[hidden]{display:none}#jwBtn i{width:9px;height:9px;transform:rotate(45deg);background:#ffcf5e;border:1px solid #fff0c0;animation:jwP 1.6s ease-in-out infinite}@keyframes jwP{50%{background:#a8741c}}
-#jw{width:264px;box-sizing:border-box;padding:6px 8px 8px;border-radius:10px;border:1px solid #a27a35;background:#17120bf2;color:#efe6d0;font-size:13px;line-height:1.35;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#jw .hd{display:flex;align-items:center;justify-content:space-between;height:30px}#jw .hd b{font-size:15px;color:#ffd98a;font-weight:700}#jw .x{width:44px;height:44px;margin:-7px -8px -7px 0;border:0;background:none;color:#d8c9a6;font:400 20px/1 inherit;cursor:pointer}
-#jw .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#jw .c3 button{position:relative;height:78px;padding:0;border-radius:7px;border:1px solid #6d5a34;background:#221a0f;color:#e9dcbc;font:inherit;cursor:pointer;overflow:hidden}#jw .c3 canvas{position:absolute;left:0;top:0;width:100%;height:100%}#jw .c3 span{position:absolute;left:0;right:0;bottom:0;height:20px;line-height:20px;font-size:13px;font-weight:700;background:#120d07e8;text-align:center}#jw .c3 .on{border-color:#ffd876;box-shadow:inset 0 0 0 1px #ffd876}#jw .c3 .on span{background:#6a4a14;color:#fff3cf}
+#jw{width:264px;box-sizing:border-box;padding:6px 6px 7px;border-radius:10px;border:1px solid #a27a35;background:#17120b;color:#efe6d0;font-size:14.2px;line-height:1.35;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#jw .hd{padding-left:2px;display:flex;align-items:center;justify-content:space-between;height:30px}#jw .hd b{font-size:15px;color:#ffd98a;font-weight:700}#jw .x{width:44px;height:44px;margin:-7px -8px -7px 0;border:0;background:none;color:#d8c9a6;font:400 20px/1 inherit;cursor:pointer}
+#jw .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}#jw .c3 button{position:relative;height:86px;padding:0;border-radius:7px;border:1px solid #6d5a34;background:#221a0f;color:#e9dcbc;font:inherit;cursor:pointer;overflow:hidden}#jw .c3 canvas{position:absolute;left:0;top:0;width:100%;height:100%}#jw .c3 span{position:absolute;left:0;right:0;bottom:0;height:20px;line-height:20px;font-size:14px;font-weight:700;background:#120d07e8;text-align:center}#jw .c3 .on{border-color:#ffd876;box-shadow:inset 0 0 0 1px #ffd876}#jw .c3 .on span{background:#6a4a14;color:#fff3cf}
 #jw .ln{min-height:20px;margin:6px 1px 7px;text-align:center;word-break:keep-all}#jw .ln.w{color:#ffb39a}
 #jw dl{margin:2px 2px 8px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}#jw dt{color:#c6b592;white-space:nowrap}#jw dd{margin:0;word-break:keep-all}
 #jw .qs{margin:6px 2px 9px;text-align:center}#jw .qs b{display:block;font-size:16px;color:#ffe3a0;margin-bottom:2px}#jw .qs .w{color:#ffb39a}
-#jw .bt{display:flex;gap:6px}#jw .bt button{min-height:44px;padding:0 12px;border-radius:7px;border:1px solid #8a6d38;background:#231b10;color:#e9dcbc;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}#jw .bt .go{flex:1;border-color:#ffd876;background:#5a3f12;color:#fff0c4;font-weight:700}#jw .bt .go:disabled{border-color:#5d5038;background:#1d1912;color:#a89d86;cursor:default}
+#jw .bt{display:flex;gap:6px}#jw .bt button{min-height:46px;padding:0 12px;border-radius:7px;border:1px solid #8a6d38;background:#231b10;color:#e9dcbc;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}#jw .bt .go{flex:1;border-color:#ffd876;background:#5a3f12;color:#fff0c4;font-weight:700}#jw .bt .go:disabled{border-color:#5d5038;background:#1d1912;color:#a89d86;cursor:default}
 #jwNote{position:fixed;z-index:24;left:50%;top:calc(9% + env(safe-area-inset-top));transform:translateX(-50%);padding:7px 22px 8px;text-align:center;pointer-events:none;border-top:1px solid #d9a441;border-bottom:1px solid #d9a441;background:#17120be0;color:#efe6d0;font-size:13px;white-space:nowrap}#jwNote b{display:block;font-size:18px;color:#ffd98a}
-@media (max-height:540px){#jw{padding:3px 8px 6px;width:252px}#jw .c3 button{height:64px}#jw .ln{margin:4px 1px 5px}#jw dl{gap:0 10px;font-size:12.5px;margin-bottom:5px}}
-@media (max-width:480px){#jw{width:232px}}`;
+@media (max-height:540px){#jw{padding:3px 6px 6px;width:252px}#jw .c3 button{height:71px}#jw .ln{margin:4px 1px 5px}#jw dl{gap:0 10px;font-size:13.6px;margin-bottom:5px}}
+@media (max-height:540px){#jw .hd{height:28px}}
+/* small phones on their side: lower, so the stick below stays free */
+@media (max-height:400px){#jw .hd{height:25px}#jw .c3 button{height:58px}#jw .ln{margin:2px 1px 3px}#jw dl{font-size:13px;line-height:1.2;margin:0 2px 4px}#jw .bt button{min-height:44px}}
+@media (max-height:370px){#jw .c3 button{height:50px}}
+@media (max-width:480px){#jw{width:232px}}
+/* upright phone with a short screen (a browser bar showing): lower, so the hero under it stays in sight */
+@media (max-width:480px) and (max-height:820px){#jw{padding:3px 6px 6px}#jw .hd{height:25px}#jw .c3 button{height:50px}#jw .ln{margin:2px 1px 3px}#jw dl{font-size:13px;line-height:1.2;gap:0 8px;margin:0 2px 4px}#jw .qs{margin:3px 2px 6px}#jw .bt{gap:4px}#jw .bt button{min-height:44px;padding:0 9px}}`;
 
 const n1=v=>v.toFixed(2)+'초',nw=s=>s.replace(/ /g,'\u00a0');
 const NM={knight:'여명기사',elf:'숲그림자',mage:'별술사'},SAY={knight:'앞장서는 전사 · 근접, 검과 방패',elf:'멀리 노리는 궁수 · 활',mage:'별빛을 쏘는 마법사 · 지팡이'};
@@ -38,7 +44,7 @@ function facts(c){const A=E.BAL_ASPD,B=E.BAL_RANGE,G=E.GROWTH.TABLES[E.GROWTH.TA
 
 const IM={};/* the approved portraits from character select, head and shoulders */
 function face(cv,c){const k=c+'_'+(E.P.gender==='f'?'f':'m');let im=IM[k];if(!im){im=IM[k]=new Image();im.decoding='async';im.src=`portrait/img2/${k}.webp?v=1`}
-  const d=()=>{if(!cv.isConnected)return;const r=cv.getBoundingClientRect(),z=Math.min(3,Math.max(2,devicePixelRatio||1)),w=cv.width=Math.round(r.width*z)||160,h=cv.height=Math.round(r.height*z)||150,g=cv.getContext('2d'),s=im.naturalWidth*FACE[k][2],q=FACE[k];g.imageSmoothingQuality='high';g.drawImage(im,im.naturalWidth*q[0]-s/2,im.naturalHeight*q[1],s,s*h/w,0,0,w,h)};
+  const d=()=>{if(!cv.isConnected)return;const r=cv.getBoundingClientRect(),z=Math.min(3,Math.max(2,devicePixelRatio||1)),w=cv.width=Math.round(r.width*z)||160,h=cv.height=Math.round(r.height*z)||150,g=cv.getContext('2d'),q=FACE[k],N=im.naturalWidth,s=Math.min(N,N*q[2]*.94/Math.min(1,(r.height-20)/46))/* a low cell zooms out so the name never covers the eyes */,x0=Math.max(0,Math.min(N-s,N*q[0]-s/2));g.imageSmoothingQuality='high';g.drawImage(im,x0,im.naturalHeight*q[1],s,s*h/w,0,0,w,h)};
   if(im.complete&&im.naturalWidth)d();else im.addEventListener('load',d,{once:true})}
 /* centre x, top y, width of the cut, as parts of the picture */
 const FACE={knight_m:[.68,.135,.5],elf_m:[.555,.16,.46],mage_m:[.57,.12,.5],knight_f:[.6,.15,.48],elf_f:[.63,.195,.44],mage_f:[.5,.135,.5]};
@@ -67,6 +73,8 @@ function state(w){const g=box.querySelector('.go');if(!g)return;const k=w?'w':vi
   g.disabled=!!k||!sel;g.textContent=w?(w[0]==='전'?'전투 중':'잠시 후'):view==='ask'?'전직하기':sel?NM[sel]+' 전직':'전직하기';const l=box.querySelector('.ln,.qs .w');if(l&&view!=='more'){if(w){l.dataset.o=l.dataset.o||l.textContent;l.textContent=w;l.classList.add('w')}else if(l.dataset.o){l.textContent=l.dataset.o;if(l.classList.contains('ln'))l.classList.remove('w');delete l.dataset.o}}}
 /* PC: under the zone name and party. Phone: the button sits there too, the open window takes the corner itself so the stick and the hero stay clear */
 function place(){let y=8;for(const id of['zTag','clk','ptyBox']){const e=$(id);if(!e||!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.width&&r.left<270&&r.bottom<innerHeight*.55)y=Math.max(y,r.bottom+8)}
+  /* narrow phone held upright: stop short of the map on the right */
+  {const m=$('mapwrap'),l=m&&m.offsetParent!==undefined?m.getBoundingClientRect():null;box.style.width=innerWidth<=480&&l&&l.width?Math.max(188,Math.min(232,Math.floor(l.left)-16))+'px':''}
   btn.style.top=Math.round(y)+'px';box.style.top=document.body.classList.contains('touch')?'calc(6px + env(safe-area-inset-top))':Math.round(y)+'px'}
 function show(){if(!can()||open()||busy())return;if(E.uiOpen)E.closeUI();note.hidden=true;view='pick';sel=null;E.SND.play('open');place();box.hidden=false;btn.hidden=true;draw()}
 function hide(){if(!open())return;E.SND.play('click');box.hidden=true;tick()}

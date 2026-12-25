@@ -20,14 +20,21 @@ const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)
 
 /* ---------- pictures: one sheet per class; F is its top row with the middle thinned, for the half drawn over the hero ---------- */
 const SH={};
+/* the half in front of the hero, by class: how strong at the sides, over the body, over the feet */
+const VEIL={knight:[.95,.1,.45],elf:[.6,.03,.3],mage:[.85,.05,.3]};
 function art(cls){let s=SH[cls];if(s)return s;s=SH[cls]={ok:0,im:new Image(),F:null};s.im.decoding='async';
   const bake=()=>{/* the sheet is kept as a canvas: a picture is decoded again at its first draw, a pause right as the effect starts */const im=s.im,k=document.createElement('canvas');k.width=CW*4;k.height=CH*2;k.getContext('2d').drawImage(im,0,0);s.im=k;const c=document.createElement('canvas');c.width=CW*4;c.height=CH;const g=c.getContext('2d');g.drawImage(s.im,0,0,CW*4,CH,0,0,CW*4,CH);g.globalCompositeOperation='destination-in';
-    /* per cell: full at the two sides and over the feet, a third over the body, so the hero always shows through */
-    const m=document.createElement('canvas');m.width=CW;m.height=CH;const q=m.getContext('2d');let r=q.createLinearGradient(50,0,CW-50,0);[[0,1],[.2,.95],[.36,.2],[.64,.2],[.8,.95],[1,1]].forEach(([o,a])=>r.addColorStop(o,`rgba(0,0,0,${a})`));q.fillStyle=r;q.fillRect(0,0,CW,CH);
-    r=q.createLinearGradient(0,CH*.76,0,CH*.9);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,1)');q.fillStyle=r;q.fillRect(0,0,CW,CH);
-    const w=document.createElement('canvas');w.width=CW*4;w.height=CH;const v=w.getContext('2d');for(let i=0;i<4;i++)v.drawImage(m,i*CW,0);g.drawImage(w,0,0);s.F=c;s.ok=1};
+    /* per cell: strong at the two sides, almost nothing over the body and face, little over the feet, so the hero and where they stand always show */const[sd,bd,ft]=VEIL[cls];
+    const m=document.createElement('canvas');m.width=CW;m.height=CH;const q=m.getContext('2d');let r=q.createLinearGradient(50,0,CW-50,0);[[0,sd],[.12,sd],[.27,bd],[.73,bd],[.88,sd],[1,sd]].forEach(([o,a])=>r.addColorStop(o,`rgba(0,0,0,${a})`));q.fillStyle=r;q.fillRect(0,0,CW,CH);
+    r=q.createLinearGradient(0,CH*.76,0,CH*.9);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,`rgba(0,0,0,${ft})`);q.fillStyle=r;q.fillRect(0,0,CW,CH);
+    const w=document.createElement('canvas');w.width=CW*4;w.height=CH;const v=w.getContext('2d');for(let i=0;i<4;i++)v.drawImage(m,i*CW,0);g.drawImage(w,0,0);s.F=c;s.dayIm=s.im;s.dayF=c;s.ok=1};
   s.im.onload=()=>{s.im.onload=null;const go=()=>setTimeout(bake,0);s.im.decode?s.im.decode().then(go,go):go()};
   s.im.onerror=()=>{s.bad=1;setTimeout(()=>{if(SH[cls]===s)delete SH[cls]},4000)};s.im.src=`art/field/jobfx_${cls}.webp?v=1`;return s}
+
+/* the forest green sinks into dark grass at night: a second pair of canvases, a little brighter, made the first time it is needed at night. Day keeps the painted colour */
+const GAIN={elf:.19};
+function tone(s,cls){const k=GAIN[cls]&&window.DAYNIGHT&&DAYNIGHT.k>.5;if(k&&!s.nIm){const up=c=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=GAIN[cls];g.drawImage(c,0,0);return o};s.nIm=up(s.dayIm);s.nF=up(s.dayF)}
+  s.im=k?s.nIm:s.dayIm;s.F=k?s.nF:s.dayF}
 
 /* ---------- state: kept beside the player objects, never in them ---------- */
 const ST=new WeakMap(),LIVE=new Set(),SEEN=new Map();let cur=null,cd=1/* the way your own hero faces */,tickT=0,E=null;
@@ -49,17 +56,19 @@ function tick(){for(const st of LIVE){let t=T(st);
   if(!LIVE.size){clearInterval(tickT);tickT=0}}
 
 /* ---------- drawing: origin at the hero's feet, plain blending so the paint keeps its own colour on snow, sand and at night ---------- */
-let g=null,lite=false,S=null,fr=false;
+let g=null,lite=false,S=null,fr=false,Q=1/* the whole effect's strength: lower while a monster is fighting right here */;
+/* a loose piece in front of the hero fades as it crosses the body; h = height over the feet */
+const clear=(x,h)=>fr&&h>2&&h<72?.12+.88*sm(11,21,Math.abs(x)):1;
 /* top-row picture i standing on the feet, z = size, up = how tall it stands so far (0..1, growing from the ground) */
 const FOOT={knight:372,elf:369,mage:344};
-function col(cls,i,z,a,up=1,dy=0){if(a<=.01||up<=0)return;const src=fr?S.F:S.im,k=z*.25,w=CW*k,f=FOOT[cls]*k*up;g.globalAlpha=Math.min(1,a);g.drawImage(src,i*CW,0,CW,CH,-w/2,5-f+dy,w,CH*k*up)}
+function col(cls,i,z,a,up=1,dy=0){if(a<=.01||up<=0)return;const src=fr?S.F:S.im,k=z*.25,w=CW*k,f=FOOT[cls]*k*up;g.globalAlpha=Math.min(1,a)*Q;g.drawImage(src,i*CW,0,CW,CH,-w/2,5-f+dy,w,CH*k*up)}
 /* bottom-row picture i centred on x,y; s = px per 288; rot */
-function bit(i,x,y,s,a,rot){if(a<=.01||s<=0)return;const h=s*CH/CW;g.globalAlpha=Math.min(1,a);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(S.im,i*CW,CH,CW,CH,-s/2,-h/2,s,h);g.restore()}else g.drawImage(S.im,i*CW,CH,CW,CH,x-s/2,y-h/2,s,h)}
+function bit(i,x,y,s,a,rot){if(a<=.01||s<=0)return;const h=s*CH/CW;g.globalAlpha=Math.min(1,a)*Q;if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(S.im,i*CW,CH,CW,CH,-s/2,-h/2,s,h);g.restore()}else g.drawImage(S.im,i*CW,CH,CW,CH,x-s/2,y-h/2,s,h)}
 /* a ring painted at the ground's angle, turned on the ground */
 function ring(i,s,a,rot){if(a<=.01)return;g.save();g.scale(1,.5);g.rotate(rot||0);g.scale(1,2);bit(i,0,0,s,a);g.restore()}
 /* one small piece out of a six-piece cell (three across, two down) */
 const SIX={knight:[[176,110,14,40],[39,111,42,119],[141,149,19,75],[175,155,27,49],[92,172,24,80],[216,174,28,68],[186,214,13,37]],elf:[[117,120,54,74],[188,120,61,75],[39,123,56,72],[186,223,71,59],[38,224,54,62],[112,225,59,59]],mage:[[109,98,70,69],[39,103,52,62],[199,103,49,59],[51,192,36,59],[199,200,38,45],[133,205,24,44]]};
-function six(cls,j,x,y,s,a,rot){if(a<=.01)return;const[u,v,w,h]=SIX[cls][j%SIX[cls].length],k=s/Math.max(w,h);g.save();g.translate(x,y);if(rot)g.rotate(rot);g.globalAlpha=Math.min(1,a);g.drawImage(S.im,2*CW+u,CH+v,w,h,-w*k/2,-h*k/2,w*k,h*k);g.restore()}
+function six(cls,j,x,y,s,a,rot){if(a<=.01)return;const[u,v,w,h]=SIX[cls][j%SIX[cls].length],k=s/Math.max(w,h);g.save();g.translate(x,y);if(rot)g.rotate(rot);g.globalAlpha=Math.min(1,a)*Q;g.drawImage(S.im,2*CW+u,CH+v,w,h,-w*k/2,-h*k/2,w*k,h*k);g.restore()}
 /* side of an orbiting piece: behind the hero or in front of it */
 const on=sn=>(sn>=0)===fr;
 
@@ -71,8 +80,8 @@ knight(st,t){const n=lite?6:9;
   /* splinters of light pulled in to the feet */
   if(t<.62)for(let i=0;i<n;i++){const d=hash(st.seed+i)*.2,u=cl(d,d+.42,t);if(u<=0||u>=1)continue;const th=i/n*6.283+hash(st.seed+i*3)*.6,sn=Math.sin(th);if(!on(sn))continue;const r=52*(1-eo(u))+13;six('knight',i,Math.cos(th)*r,sn*r*.5-6-10*u,15,Math.sin(u*3.14),0)}
   /* the pillar: crown, shoot up, full, shreds */
-  const Z=1.06;col('knight',0,Z,sm(.28,.42,t)*(1-sm(.56,.66,t)),sm(.28,.5,t));col('knight',1,Z,sm(.5,.58,t)*(1-sm(.74,.84,t)),.45+.55*sm(.5,.72,t));
-  col('knight',2,Z,sm(.72,.84,t)*(1-sm(1.16,1.4,t)),.75+.25*sm(.72,.9,t));col('knight',3,Z,sm(1.16,1.34,t)*(1-sm(1.55,1.95,t)),1,-14*sm(1.3,1.95,t));
+  const Z=1.06,O=.87;col('knight',0,Z,O*sm(.28,.42,t)*(1-sm(.56,.66,t)),sm(.28,.5,t));col('knight',1,Z,O*sm(.5,.58,t)*(1-sm(.74,.84,t)),.45+.55*sm(.5,.72,t));
+  col('knight',2,Z,O*sm(.72,.84,t)*(1-sm(1.16,1.4,t)),.75+.25*sm(.72,.9,t));col('knight',3,Z,O*sm(1.16,1.34,t)*(1-sm(1.55,1.95,t)),1,-14*sm(1.3,1.95,t));
   /* the last glint runs over the new armour */
   if(fr&&t>1.38&&t<1.86){const u=(t-1.38)/.48,z=Math.sin(u*3.14);bit(3,-9+18*u,-50+26*u,60*z+8,z)}},
 elf(st,t){const n=lite?7:11,out=eo(cl(1.45,END,t));
@@ -82,21 +91,29 @@ elf(st,t){const n=lite?7:11,out=eo(cl(1.45,END,t));
   col('elf',2,Z,sm(.76,.88,t)*(1-sm(1.36,1.52,t)),.7+.3*sm(.76,.94,t));if(t>1.36)col('elf',3,Z*(1+.35*out),sm(1.36,1.5,t)*(1-sm(1.62,END-.05,t)),1,0);
   /* leaves turning round the body, drawn in at first, thrown out at the end */
   for(let i=0;i<n;i++){const d=hash(st.seed+i)*.3,a=sm(d,d+.16,t)*(1-sm(1.7,END,t));const th=i/n*6.283+t*(6.4+hash(st.seed+i*5)*1.6),sn=Math.sin(th);if(!on(sn))continue;
-    const r=(58-34*eo((t-d)/.55))+hash(st.seed+i*3)*7+46*out,h=6+(i*17%56)*sm(.3,.9,t);six('elf',i,Math.cos(th)*r,sn*r*.42-h-8*out,11.5,a,th*1.4+i)}},
+    const r=(58-34*eo((t-d)/.55))+hash(st.seed+i*3)*7+46*out,h=6+(i*17%56)*sm(.3,.9,t);const x=Math.cos(th)*r;six('elf',i,x,sn*r*.42-h-8*out,11.5,a*clear(x,h),th*1.4+i)}},
 mage(st,t){const n=lite?6:10;
   if(!fr){/* the circle opens on the ground, turning slowly; it lets go outward at the end */
-    const a=sm(0,.3,t)*(1-sm(1.55,END-.05,t)),s=(40+72*eo(t/.45))+34*eo(cl(1.45,END,t));g.save();g.scale(1,.5);g.rotate(-1.2+t*1.1);bit(0,0,s*.0,s,a);g.restore()}
+    const a=sm(0,.3,t)*(1-sm(1.55,END-.05,t)),s=(36+65*eo(t/.45))+30*eo(cl(1.45,END,t));g.save();g.scale(1,.5);g.rotate(-1.2+t*1.1);bit(0,0,s*.0,s,a);g.restore()}
   const Z=1.08;col('mage',0,Z,sm(.26,.4,t)*(1-sm(.56,.68,t)));col('mage',1,Z,sm(.5,.62,t)*(1-sm(.76,.88,t)),.4+.6*sm(.5,.76,t));
   col('mage',2,Z,sm(.76,.9,t)*(1-sm(1.2,1.42,t)),.7+.3*sm(.76,.94,t));col('mage',3,Z,sm(1.2,1.4,t)*(1-sm(1.62,END,t)),1,-16*sm(1.3,END,t));
   /* stars and crystal shards climbing from the rim of the circle */
-  for(let i=0;i<n;i++){const d=.12+i/n*.95,u=(t-d)/.75;if(u<=0||u>=1)continue;const th=i*2.4+st.seed+u*2.2,sn=Math.sin(th);if(!on(sn))continue;const r=34-10*u;six('mage',i,Math.cos(th)*r,sn*r*.5-u*66,i%6>2?11:13,Math.sin(u*3.14)*(1-sm(1.7,END,t)),0)}
-  /* the light opens at the head of the new staff */
-  if(fr&&t>1.38){const p=tipOf(st),u=(t-1.38)/.6,z=eo(u);if(u<1)bit(1,p[0],p[1],20+44*z,1-sm(.45,1,u),.25*u)}}};
+  for(let i=0;i<n;i++){const d=.12+i/n*.95,u=(t-d)/.75;if(u<=0||u>=1)continue;const th=i*2.4+st.seed+u*2.2,sn=Math.sin(th);if(!on(sn))continue;const r=34-10*u;const x=Math.cos(th)*r;six('mage',i,x,sn*r*.5-u*66,i%6>2?11:13,Math.sin(u*3.14)*(1-sm(1.7,END,t))*clear(x,u*66),0)}
+  /* the light runs from the circle up to the head of the new staff, opens there, and two trails of stars leave it */
+  if(fr&&t>1.06){const p=tipOf(st),sx=p[0]<0?-1:1,bx=sx*Math.max(30,Math.abs(p[0])+14),by=3;
+    if(t<1.6){const u=cl(1.06,1.42,t),e=u*u*(3-2*u),hx=bx+(p[0]-bx)*e+sx*9*Math.sin(e*3.14),hy=by+(p[1]-by)*e;trail(bx+(p[0]-bx)*e*.25+sx*4,by+(p[1]-by)*Math.max(0,e-.62),hx,hy,sx,sm(1.06,1.16,t)*(1-sm(1.42,1.6,t)))}
+    if(t>1.38){const u=(t-1.38)/.6,z=eo(u);if(u<1){for(const k of[-1,1]){const an=k*(.5+1.5*z)-1.57,d=10+30*z;trail(p[0]+Math.cos(an-k*.75)*d*.75,p[1]+Math.sin(an-k*.75)*d*.75,p[0]+Math.cos(an)*d,p[1]+Math.sin(an)*d,k,sm(0,.12,u)*(1-sm(.6,1,u)))}
+      bit(1,p[0],p[1],22+42*z,1-sm(.5,1,u),.25*u)}}}}};
+/* the painted trail of stars (first arc of the last cell) laid from x0,y0 to its bright star at x1,y1 */
+function trail(x0,y0,x1,y1,side,a){const l=Math.hypot(x1-x0,y1-y0);if(a<=.01||l<5)return;const k=l/152;g.save();g.translate(x1,y1);g.rotate(Math.atan2(y1-y0,x1-x0));if(side<0)g.scale(1,-1);g.rotate(.467);g.scale(k,Math.max(k,.3));g.globalAlpha=Math.min(1,a)*Q;g.drawImage(S.im,3*CW+34,CH+56,206,104,34-178,56-83,206,104);g.restore()}
 /* where the staff's head is drawn right now; the tables belong to your own hero, another player's is taken as beside the head */
 function tipOf(st){try{if(st.mine&&window.MAGEFX&&E){const s=MAGEFX.tip(E.time);if(s)return s}}catch(e){}return[(st.d|0)>=2&&(st.d|0)<=5?-11:11,-54]}
 
-function paint(c,lq,mob,front){const st=get(cur);if(!st)return;S=art(st.cls);if(!S.ok)return;if(!front){tick();light(st,cur)}g=c;fr=front;lite=!!(mob||lq>0);
+function paint(c,lq,mob,front){const st=get(cur);if(!st)return;S=art(st.cls);if(!S.ok)return;tone(S,st.cls);if(!front){tick();light(st,cur);calm(st,cur)}g=c;Q=st.q;fr=front;lite=!!(mob||lq>0);
   g.save();g.imageSmoothingQuality='high';g.globalCompositeOperation='source-over';SCENE[st.cls](st,T(st));g.restore()}
+/* a monster fighting within two tiles comes first: the effect thins so its blows and the hits on it stay readable */
+function calm(st,ent){let near=false;try{const x=st.mine?ent.x:ent.dx,y=st.mine?ent.y:ent.dy;if(E&&E.mobs)for(const m of E.mobs)if(!m.dead&&(m.aggro||m.hurtT>0||m.fl>0)&&Math.abs(m.x-x)<2&&Math.abs(m.y-y)<2){near=true;break}}catch(e){}
+  const n=clock(),to=near?.68:1;st.q=st.q==null?to:st.q+(to-st.q)*Math.min(1,(n-st.qt)*9);st.qt=n}
 /* a small pool of its own light in the game's own lamp list, only seen at night */
 function light(st,ent){try{const t=T(st),a=sm(.1,.8,t)*(1-sm(1.4,END,t));if(a>.02&&E){const[X,Y]=st.mine?E.isoP():E.isoH(ent.dx,ent.dy);E.lights.push([X,Y-26,64,PAL[st.cls].l,.13*a])}}catch(e){}}
 

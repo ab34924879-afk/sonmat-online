@@ -10,8 +10,8 @@
     T2={great0:[0,0,190,200],great1:[194,0,190,200],great2:[388,0,190,200],great3:[582,0,190,200],great4:[776,0,190,200],cut0:[0,204,150,195],cut1:[154,204,150,195],cut2:[308,204,150,195],cut3:[462,204,150,195],cut4:[616,204,150,195],swirl:[770,204,170,164],hit:[0,403,190,143],pop0:[194,403,140,131],dirt:[338,403,220,101],gust1:[562,403,230,100],pop1:[796,403,130,98],gust0:[0,550,200,91],gust2:[204,550,110,70],wind0:[318,550,230,59],wind1:[552,550,230,59],stab:[786,550,230,51],s1:[0,645,40,37],g0:[44,645,60,37],bead:[108,645,110,33],s3:[222,645,35,32],s0:[261,645,33,29],s6:[298,645,16,27],g2:[318,645,50,26],s2:[372,645,32,25],g3:[408,645,46,22],g1:[458,645,63,21],s5:[525,645,28,19],g4:[557,645,35,18],g5:[596,645,33,17],s7:[633,645,22,14],s4:[659,645,40,12],g7:[703,645,26,12],g6:[733,645,31,10]};
   /* r 2: 2차 그림(지금 시안), 1: 1차 그림(비교용) */
   const A1={T:T1,src:'art/field/sqfx.webp?v=1'},A2={T:T2,src:'art/field/sqfx2.webp?v=1'},q0=/[?&]sqfx=([12])\b/.exec(location.search),FX=[],MAX=10;let want=!!q0||/[?&]sqpack=1\b/.test(location.search),rev=q0&&q0[1]=='1'?1:2,im,T,G=null;
-  /* 양손검 검기의 안쪽 채움만 10% 또는 15% 더 옅은 비교안 (tools/build_sqtwo.py). ?sqtwo=10 | 15 나 SQFX2.two(0 | 10 | 15) 로 고르고, 없으면 확정된 2차 그대로 */
-  const TW={};let tw=0;const two=v=>{tw=v==10||v==15?v:0;if(tw&&!TW[tw]){const i=new Image();i.src=`art/field/sqfx2-two${tw}.webp?v=1`;TW[tw]=i}};two(+(/[?&]sqtwo=(\d+)/.exec(location.search)||[])[1]);
+  /* 양손검 검기는 안쪽 채움을 15% 더 옅게 한 그림으로 확정 (검수 97.4점, tools/build_sqtwo.py). 비교는 ?sqtwo=0 | 10 이나 SQFX2.two(0 | 10 | 15) */
+  const TW={};let tw=0;const twLoad=()=>{if(want&&tw&&!TW[tw]){const i=new Image();i.src=`art/field/sqfx2-two${tw}.webp?v=1`;TW[tw]=i}},two=v=>{tw=v==10||v==15?v:0;twLoad()};{const q=/[?&]sqtwo=(\d+)/.exec(location.search);two(q?+q[1]:15)}
   const load=()=>{const S=rev==1?A1:A2;T=S.T;im=S.im;if(!im){im=S.im=new Image();im.onload=()=>{S.ok=true};im.src=S.src}S.im=im},ready=()=>(rev==1?A1:A2).ok;
   if(want)load();
   const on=()=>want&&ready(),cl=(a,b,v)=>v<a?a:v>b?b:v,out=u=>1-(1-u)*(1-u);
@@ -22,7 +22,7 @@
   /* 낱개 조각 n개가 앞으로 흩어진다. k: s 쇳조각, g 바람 줄기, e 결정 */
   const bits=(c,k,N,an,r0,r1,u,sc,drop,sp=1)=>{const e=out(u);for(let j=0;j<N;j++){const a=an+(((j*2.4)%2)-1)*sp,r=r0+(r1-r0)*(.6+.4*((j*.37)%1))*e,n=k+j%8,w=T[n][2]*sc*(1-u*.45);c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r+drop*u*u);c.rotate(a+(k=='g'?.2:.5));c.drawImage(im,...T[n],-w/2,-w/2*T[n][3]/T[n][2],w,w*T[n][3]/T[n][2]);c.restore()}};
   const push=f=>{if(FX.length>=MAX)FX.shift();f.t=0;FX.push(f)},hOf=m=>cl(24,80,((m.t&&m.t.h)||50));
-  const X=window.SQFX2={on,two,set(v,r){want=!!v;if(r)rev=r;FX.length=0;load()},
+  const X=window.SQFX2={on,two,set(v,r){want=!!v;if(r)rev=r;FX.length=0;load();twLoad()},
     /* 스킬 단추와 스킬 창의 아이콘: 든 무기마다 하나 (art/field/sqicon.webp, 지팡이는 sqicon-staff.webp, tools/build_sqicon.py). 꺼져 있으면 옛 아이콘 o */
     icon:(w,o)=>{if(!on()||!w)return o;const i=w.kind=='bow'?3:w.kind=='staff'?4:w.hands==2?2:w.dagger?0:1;if(i==4)return'<svg viewBox="0 0 64 64"><image href="art/field/sqicon-staff.webp?v=1" width="64" height="64"/></svg>';return`<svg viewBox="0 0 64 64"><image href="art/field/sqicon.webp?v=1" x="${-64*i}" width="320" height="64"/></svg>`},
     /* 일격필살이 닿은 순간. w: dagger | sword | two, A 견습의 화면 자리, B 몬스터의 화면 자리 */

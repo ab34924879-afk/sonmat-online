@@ -80,8 +80,12 @@ async function tx(req,want,fn){if(busy)return false;busy=true;if(SV()||need()||G
   /* 빠르게 두 번 눌린 것이 두 번 사지 않게 잠깐 잠근다 */setTimeout(()=>{busy=false},220);return!bad}
 /* 서버가 거래를 맡을 때: 거래 번호를 붙여 보내고, 답이 오기 전에는 화면의 물건과 금화를 바꾸지 않는다. 답이 없으면 같은 번호로 다시 묻는다 (서버는 한 번만 처리) */
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+/* 답이 너무 늦으면(late) 안 됐다고 하지 않고 같은 번호로 됐는지 묻는다. 그래도 모르면 모른다고 말한다 */
+async function askSv(m){let a=await SHARED.trade(m);if(!a||!a.late||!SHARED.tradeResult)return a||{why:'거래하지 못했어요'};say('답이 늦어 거래 결과를 확인하고 있어요');
+  for(let i=0;i<6;i++){let q=null;try{q=await SHARED.tradeResult(a.n)}catch(e){}if(q)return q.done?q:{why:'거래가 되지 않았어요. 물건과 금화는 그대로예요'};await new Promise(r=>setTimeout(r,2000))}
+  return{why:'거래 결과를 아직 확인하지 못했어요. 다시 연결되면 가방과 금화가 서버의 값으로 맞춰져요'}}
 async function remote(req){const sv=req.sv;delete req.sv;
-  if(!G.send){ov.classList.add('wait');let a;try{a=need()?{why:'서버와 연결된 뒤에 거래할 수 있어요'}:sv?await SHARED.trade(sv):{why:'이 캐릭터는 성장하면서 스스로 배워요'}}catch(e){a={why:'거래하지 못했어요. 가방과 금화를 확인해 주세요'}}finally{busy=false;ov.classList.remove('wait')}
+  if(!G.send){ov.classList.add('wait');let a;try{a=need()?{why:'서버와 연결된 뒤에 거래할 수 있어요'}:sv?await askSv(sv):{why:'이 캐릭터는 성장하면서 스스로 배워요'}}catch(e){a={why:'거래하지 못했어요. 가방과 금화를 확인해 주세요'}}finally{busy=false;ov.classList.remove('wait')}
     sig=sigOf();if(!a.why)return a;say(a.why);draw();return false}
   req={id:newId(),npc:S.n.name,...req};ov.classList.add('wait');let ans=null;
   try{for(let i=0;i<3&&!ans;i++){let t=0;try{ans=await Promise.race([G.send(req),new Promise((_,no)=>{t=setTimeout(()=>no(Error('늦음')),5000)})])}catch(e){}clearTimeout(t)}}
@@ -98,7 +102,7 @@ setInterval(()=>{if(!ov||ov.hidden||busy||drag||!SV())return;const n=sigOf();if(
 const LOCK='sonmat-lock-draft',lkAll=()=>{try{return JSON.parse(localStorage.getItem(LOCK)||'{}')||{}}catch(e){return{}}},locked=(r,u=uOf(r))=>!r||r=='gold'||isC(r)?false:SV()?u!=null&&lku(u):!need()&&(lkAll()[G.who()]||[]).includes(kOf(r));
 /* 되면 true. 서버일 때는 u(장비 번호)가 있어야 한다 */
 async function setLock(k,on,u){if(need()){say('서버와 연결된 뒤에 할 수 있어요');return false}
-  if(SV()){if(u==null||busy)return false;busy=true;let a;try{a=await SHARED.trade({op:'lock',id:u,on:on?1:0})}catch(e){a={why:'잠금을 바꾸지 못했어요'}}finally{busy=false}if(a.why){say(a.why);return false}G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`);return true}
+  if(SV()){if(u==null||busy)return false;busy=true;let a;try{a=await askSv({op:'lock',id:u,on:on?1:0})}catch(e){a={why:'잠금을 바꾸지 못했어요'}}finally{busy=false}if(a.why){say(a.why);return false}G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`);return true}
 const a=lkAll(),w=G.who(),L=new Set(a[w]||[]);on?L.add(k):L.delete(k);a[w]=[...L];try{localStorage.setItem(LOCK,JSON.stringify(a))}catch(e){say('잠금을 저장하지 못했어요');return false}
   if(on&&S&&!isStore()&&S.picks.has(k))S.picks.delete(k);G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`);return true}
 const LKI='<svg class="lki" viewBox="0 0 16 16"><path d="M4.8 7V5a3.2 3.2 0 0 1 6.4 0v2"/><rect x="3" y="7" width="10" height="7" rx="1.2"/></svg>';

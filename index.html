@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=12"></script><script src="fieldfx/pack1.js?v=28"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=13"></script><script src="fieldfx/pack1.js?v=29"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -8310,6 +8310,8 @@ const THIN=window.FLORA&&FLORA.thin?FLORA.thin({O,N,keep:(i,j,o)=>{const x=i+.5,
 /* 거미 숲 돌다리 (world/sbridge.js): its deck tiles are open water tiles marked 27 like the plank bridges, but drawn by SBRIDGE */
 if(window.SBRIDGE)SBRIDGE.build({N,T,O,WATER,DIRT,STONE});const SBON=(q)=>!!(window.SBRIDGE&&SBRIDGE.on(q%N+.5,((q/N)|0)+.5));
 const PLK=[],PLKM=new Uint8Array(N*N);for(const[i,j,ax]of PIER)PLK.push([i,j,0,ax]);for(let q=0;q<N*N;q++)if(O[q]==27)if(SBON(q))PLKM[q]=2;else PLK.push([q%N,(q/N)|0,1,Math.abs(RFX[q*2])>Math.abs(RFX[q*2+1])?1:0]);for(const[i,j]of PLK)PLKM[id(i,j)]=1;
+/* the ground under the hero's own foot, for the footsteps under test (fieldfx/nwsnd.js ?fs=). Only where the tile and the painted ground agree; '' (planks, bridges, shop floors, volcanic and icy rock, earth) keeps the old footstep */
+const stepG=q=>PIERM[q]||PLKM[q]||O[q]==27||O[q]==9||O[q]==10?'':T[q]==GR?'grass':T[q]==SAND?'sand':T[q]==SNOW||T[q]==FROST?'snow':T[q]==STONE&&!ISL[q]?'stone':'';
 const LAVAL=[];for(let q=0;q<N*N;q++)if(T[q]==LAVA)LAVAL.push(q);
 for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(a,b)]!=STONE)T[id(a,b)]=DIRT}
 /* b316: the old per-tile colour strings (TC) were never read; building them for the larger map only cost time, so they are gone */
@@ -10059,7 +10061,7 @@ const SND=(()=>{
     miss:()=>{noise(.16,{ft:'bandpass',f:2600,to:900,q:1.6,v:.16,a:.02});noise(.1,{ft:'highpass',f:5000,v:.05,a:.01,t:now()+.03})},
     clang:(o={})=>{const t=now(),b=o.big?.8:1;tone(95*b,.09,{to:60,v:.32});[1180,2150,3240,4410].forEach((f,i)=>tone(f*b*rnd(.97,1.03),.32-i*.06,{type:i?'sine':'triangle',v:.13-i*.025,wet:.3,t:t+.003*i}));noise(.04,{ft:'highpass',f:3800,v:.3});noise(.12,{ft:'bandpass',f:6000,to:3000,q:3,v:.06,t:t+.02})},
     hurt:(o={})=>{const own=PK.on&&PK.hit(o,{smp,now,rnd});let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}if(!own&&!(NW.hurt&&NW.hurt(v,{smp,rnd}))){tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v})}grunt(!!o.fem,!!o.heavy,gap,o.cls)},
-    step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
+    step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;if(NW.step&&NW.step({smp,rnd}))return;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
     equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
@@ -13484,7 +13486,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
-        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
+        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp){const q=id(Math.floor(P.x),Math.floor(P.y));if(window.NWSND&&NWSND.stepOn)NWSND.ground=stepG(q);SND.play('step',T[q]==STONE)}if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();

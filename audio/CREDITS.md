@@ -186,3 +186,7 @@
 강화 주문 R2(`audio/sonmat_new/buff_r2/`, `?bf=2`)도 같은 CC0 녹음을 ChatGPT가 다시 가공한 것입니다.
 
 몬스터 1차 후보(`audio/sonmat_new/mon_r1/`, `?ms=1`)는 ChatGPT의 OpenAI Sound로 생성해 편집한 소리입니다. 상업 이용 조건을 확인하기 전이라 시험에만 씁니다.
+
+몬스터 R2(`audio/sonmat_new/mon_r2/`, `?ms=2`)는 제공 자료 기준 OpenGameArt의 CC0 녹음을 ChatGPT가 겹쳐 만든 소리입니다. 만든 사람은 qubodup, StarNinjas, AntumDeluge, Vehicle(Jan Schupke)입니다. 늑대 네 파일(beast_r2_1~3, beast_fall_r2)에는 OpenAI Sound 생성음이 섞여 있어 상업 이용 조건을 확인하기 전에는 시험에만 씁니다.
+
+지형 발소리 A, B(`audio/sonmat_new/steps_ab1/`, `?fs=a`, `?fs=b`)는 OpenAI Sound로 생성해 ChatGPT가 편집한 비교용 소리입니다. 상업 이용 조건을 확인하기 전이라 시험에만 씁니다.

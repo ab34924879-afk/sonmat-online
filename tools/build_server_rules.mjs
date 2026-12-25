@@ -31,6 +31,7 @@ return{bNow,bWin,bLast,BIDLE}};
 /* 새 캐릭터가 처음 가진 것: P와 INV의 첫 값, 저장본이 없을 때의 금화 */
 one("else P.gold=30}catch(e){P.gold=30}");const p0=line('const P={nm:'),n0=k=>+(p0.match(new RegExp('[,{]'+k+':(\\d+)'))||[0,NaN])[1],born={gold:30,cons:{hp0:n0('pot0'),mp:n0('mpot'),tp:n0('tp'),ret:n0('ret')},eq:Object.fromEntries([...line('const INV={bag:[]').matchAll(/(\w+):'(\w+)'/g)].map(m=>[m[1],m[2]]))};if(Object.values(born.cons).some(v=>!(v>=0))||!born.eq.w)throw new Error('BORN');
 /* 상점과 강화: 값과 파는 목록. 식이 바뀌면 여기서 멈춘다 */
+/* 여객선 뱃삯과 솔빛 섬 졸업 선물 */const FARE=+t.slice(one('const fare='),one('const fare=')+20).match(/=(\d+)/)[1],gr=t.slice(one('function gradArrive()'),one('function gradArrive()')+1600).match(/P\.pot\+=(\d+);P\.ret=\(P\.ret\|\|0\)\+(\d+);P\.gold\+=(\d+)/),GRAD={cons:{hp:+gr[1],ret:+gr[2]},gold:+gr[3]};
 const cprice={};{const b=t.slice(one('const CONS={hp0:'),t.indexOf("SV.aticket=",one('const CONS={hp0:')));for(const m of b.matchAll(/(?:^|\n)\s*(?:const CONS=\{)?(\w+):\{name:'[^']*',price:(\d+)/g))cprice[m[1]]=+m[2];if(Object.keys(cprice).length!==22)throw new Error('CONS '+Object.keys(cprice).length)}
 const noshop=[...t.slice(one("if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if("),t.indexOf(')h+=',one("if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if("))).matchAll(/k!='(\w+)'/g)].map(m=>m[1]);const storeMax=+t.slice(one('const STORE_MAX='),one('const STORE_MAX=')+30).match(/=(\d+)/)[1];
 one("const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};");one("return opChar()?(t=='w'?15:t=='j'?9:10):t=='j'?0:9}");one("const steps=bl?1+Math.floor(R()*3):1;");
@@ -46,6 +47,7 @@ ${line('const WEPCAT=[')}
 ${line('const SHOPCAT={')}
 /* 상점에 놓이는 물건인가. 게임 renderShop의 조건 그대로 */
 const stocked=(k,it,cat,few)=>!${cut("(!it.price||(few&&!STARTER.has(k))||(cat=='staff'","continue;",true).replace(/continue;$/,'')};
+const FARE=${FARE},GRAD=${JSON.stringify(GRAD)};
 const CPRICE=${JSON.stringify(cprice)},NOSHOP=${JSON.stringify(noshop)},STORE_MAX=${storeMax};
 const START_W={knight:null,elf:'bw_hunt',mage:'st_oak'};
 /* 새 캐릭터: 처음 가진 것과 이름 규칙 */
@@ -53,7 +55,7 @@ const BORN=${JSON.stringify(born)};
 ${line('function cleanName(v){')}
 ${line('const BADW=')}
 ${line('const badName=').replace("||!!(window.CHATF&&CHATF.has(v))",'')}
-module.exports={BORN,cleanName,badName,MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};
+module.exports={FARE,GRAD,BORN,cleanName,badName,MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};
 `;
 one("elf:{w:'bw_hunt',txt:");one("mage:{w:'st_oak',txt:");one("const xpNeed=L=>XPN[Math.min(MAXLV,L)]");
 one('B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3;');one('const bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8)');

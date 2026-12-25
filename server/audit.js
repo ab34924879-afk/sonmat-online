@@ -14,6 +14,8 @@ module.exports=function audit(rows,d){const bad=[],no=(id,s)=>{if(bad.length<50)
       case'use':add(S.cons,v.k,-1);break;case'cls':if(v.w)make(id,v.id,v.w);break;
       case'buy':S.gold+=v.g;if(v.I){if(v.I.length!==v.q)no(id,'산 개수와 번호의 개수가 다름');for(const i of v.I)make(id,i,v.k)}else add(S.cons,v.k,v.q);break;
       case'sell':S.gold+=v.g;for(const[i,k]of v.L)gone(id,i,k);break;
+      case'board':case'unboard':{const n=r.kind==='board'?-v.n:v.n;if(v.k==='gold')S.gold+=n;else add(S.cons,v.k,n);break}
+      case'grad':if(S.grad)no(id,'졸업 선물을 두 번 받음');S.grad=1;S.gold+=v.gold;for(const k in v.cons)add(S.cons,k,v.cons[k]);break;case'spd0':add(S.cons,'spd0',-v.n);break;
       case'in':case'out':{const s=r.kind==='in'?1:-1;S.gold+=v.g;S.bank-=v.g;for(const k in v.c){add(S.cons,k,-s*v.c[k]);add(S.sc,k,s*v.c[k])}break}
       case'enh':for(const k of v.u)add(S.cons,k,-1);if(S.it[v.id]!==v.from)no(id,`강화 앞의 장비 ${v.from}, 셈한 것 ${S.it[v.id]}`);if(v.k)S.it[v.id]=v.k;else delete S.it[v.id];break}
     if(v&&v.g1!=null&&v.g1!==S.gold)no(id,`거래 뒤의 금화 ${v.g1}, 셈한 금화 ${S.gold}`);if(S.gold<0||S.bank<0||[S.cons,S.sc].some(o=>Object.values(o).some(n=>n<0)))no(id,'0보다 적어짐')}

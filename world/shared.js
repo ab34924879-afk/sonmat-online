@@ -51,6 +51,8 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);m.hpT=T;die(m,e.u)}return}
   case'award':if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
   case'me':mine(e.v);return;
+  /* 서버가 배에 태우지 않았다: 내려서 표와 금화를 서버의 것으로 */
+  case'novoy':P.voy=null;P.raft=null;mine({gold:me0.gold,cons:me0.cons});G.toast(e.s);return;
   case'tr':{const q=TR.get(e.n);if(q){TR.delete(e.n);q.r(e.v)}return}
   case'tq':{const q=TQ.get(e.n);if(q){TQ.delete(e.n);q(e.v)}return}
   case'slow':G.toast('서버가 저장하는 중이에요. 잠시만 기다려 주세요');return;
@@ -85,7 +87,7 @@ function die(m,u){const P=G.P;m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk
   G.SND.play('die',{type:m.type,h:G.mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type==='slime'||m.type==='bslime',big:!!m.t.boss||m.t.h>60});if(G.target===m)G.target=null;if(u===me&&window.TUT)try{TUT.ev('kill',m)}catch(e){}if(m.t.boss)G.toast(m.t.name+'을(를) 쓰러뜨렸다!',true)}
 /* ---------- 상: 번호가 있어서 다시 받아도 한 번만 들어간다 ---------- */
 /* 서버가 가진 캐릭터: 받은 그대로 보여 준다. 기기에서 바꿔도 0.4초 안에 서버의 것으로 돌아온다 */
-let me0={};const FLD=['lv','xp','cls','clsLv','gold','gender','nm'];
+let me0={};const FLD=['lv','xp','cls','clsLv','gold','gender','nm','grad'];
 function mine(v,first){Object.assign(me0,v);const P=G.P,l0=P.lv;for(const k of FLD)if(k in v)P[k]=v[k];for(const k of['hpA','learn'])if(v[k])P[k]=v[k].slice();if(v.bag)G.INV.bag=v.bag.slice();if(v.store)P.store=v.store.slice();if(v.sc)P.sc=Object.assign({},v.sc);if(v.bank!=null)P.bank=v.bank;for(const[a,b]of[['bid','bag'],['sid','store'],['eid','eq'],['lk','lock']])if(v[a])X.ids[b]=v[a];if(v.eq){for(const k in G.INV.eq)G.INV.eq[k]=null;Object.assign(G.INV.eq,v.eq)}if(v.cons)for(const k in G.CONS){const n=(v.cons[k]||0)-G.CONS[k].get();if(n)G.CONS[k].add(n)}
   if(first)P.hpP=[];else if(P.lv>l0){G.SND.play('lvlUp');G.lvFx();G.log(`레벨 ${P.lv}! 최대 체력 ${G.maxHp()}`,'#ffd23f')}P.hp=Math.min(P.hp,G.maxHp());sel0=mineSig();G.refresh()}
 let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.learn,G.INV.bag,G.INV.eq,G.P.store,G.P.bank,G.P.sc]);

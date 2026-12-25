@@ -55,7 +55,7 @@ module.exports=class Hero{
     if(Array.isArray(c.buffs)){const cur=P.buffs.filter(b=>b.kind==='curse'&&b.t>0);P.buffs=c.buffs.filter(b=>b&&typeof b.kind==='string'&&b.kind!=='curse').slice(0,16).map(b=>({kind:b.kind.slice(0,12),mul:num(b.mul,.5,BUFF[b.kind]||1,1),t:num(b.t,0,3600,0)})).concat(cur)}
     if(c.eq&&typeof c.eq==='object'){for(const k in this.INV.eq)delete this.INV.eq[k];let n=0;for(const k in c.eq)if(k.length<8&&typeof c.eq[k]==='string'&&n++<16)this.INV.eq[k]=c.eq[k].slice(0,80).replace(/\+(.*)$/,(s,n)=>/^\d{1,2}$/.test(n)&&n<=15?s:'')}this.buffs(0)}
   /* 서버가 가진 캐릭터를 쓴다: 기기가 보낸 레벨, 장비, 스킬은 듣지 않는다 */
-  own(ch){this.ch=ch;this.told={};const d=ch.d,P=this.P;this.INV.eq=d.eq;this.INV.bag=d.bag;P.hpA=d.hpA;P.learn=d.learn;this.sync();this.V=new Vital(this);this.tell()}
+  own(ch){this.ch=ch;this.told={};const d=ch.d,P=this.P;this.INV.eq=d.eq;this.INV.bag=d.bag;P.hpA=d.hpA;P.learn=d.learn;this.sync();this.V=new Vital(this);if(d.voy){/* 배 위에서 끊겼다: 탄 선착장으로 돌아왔으니 표를 돌려준다 */ch.alight(true);this.room.dirty.add(this)}this.tell()}
   sync(){const d=this.ch.d,P=this.P;P.lv=d.lv;P.cls=d.cls;P.clsLv=d.clsLv;P.learn=d.learn;P.hpA=d.hpA;Object.assign(this.INV,{eq:d.eq,bag:d.bag});Object.assign(this.look,{n:d.nm,g:d.gender,c:d.cls,l:d.lv,eq:Object.assign({},d.eq)})}
   changed(){this.sync();this.room.dirty.add(this)}
   /* 지난번에 알린 것과 다른 것만 */
@@ -71,7 +71,7 @@ module.exports=class Hero{
     for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===P.lay){let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
     if(this.fw.size>out.length+40)for(const[k,w]of this.fw)if(w.u!==this.room.tickN)this.fw.delete(k);return out}
   /* ---------- 한 틱 ---------- */
-  step(dt){const{P,G,room}=this;P.dead=!this.alive;if(this.V)this.V.step(dt);const safe=this.F.town(P.x,P.y)||this.voy,x0=P.x,y0=P.y;this.buffs(dt);
+  step(dt){const{P,G,room}=this;P.dead=!this.alive;if(this.ch&&this.ch.d.cons.spd0>0&&!this.voy&&P.lay!==3&&(P.lay||!W.home(P.x,P.y))&&this.ch.leaveHome())this.changed();if(this.V)this.V.step(dt);const safe=this.F.town(P.x,P.y)||this.voy,x0=P.x,y0=P.y;this.buffs(dt);
     const cm=this.mobs;for(const m of cm){m._a0=m.act;m._k0=m.ak}
     G.set({lay:P.lay,time:room.time,mobs:cm,safe});G.loop(dt);const born=cm.filter(m=>!m.sid);if(born.length)room.summoned(this,born);
     for(const m of cm){m.fresh=0;if(m.push)this.slide(m,dt);if(m._a0&&m.act!==m._a0)this.splash(m,m._a0);const a=m.act;if(a&&a.k==='charge'&&a.t>=a.wind)this.rushOthers(m,a);
@@ -102,13 +102,13 @@ module.exports=class Hero{
      한 번 쓰러지면 마을에서만 일어난다. 배는 선착장에서만 타고 그 배가 닿는 선착장에서만 내린다: 맞기 직전에만 켜서 피하거나 멀리 옮겨 갈 수 없다 */
   state(dead,voy,x,y,fix){const R=this.room,t=R.time,P=this.P;if(this.V&&dead&&!this.dead)dead=false;/* 쓰러졌는지는 서버가 안다 */if(dead&&!this.dead){this.voy=false;this.fall();return false}
     if(this.dead){if(dead){this.upT=0;return false}if(!this.upT)this.upT=t;if(t-this.downT>=2&&!P.lay&&this.F.town(P.x,P.y))this.wake();else if(t-this.upT>1.5){this.home();this.wake()}return false}
-    if(voy){if(!this.voy){const d=P.lay?null:dock(P.x,P.y);if(!d||t<(this.voyN||0)){if(t>=(this.voyN||0))R.reject(this,'voy','선착장이 아닌 곳에서 배');this.voyN=t+1;return true}this.voy=true;this.vs={line:d[0],side:d[1],t,x:P.x,y:P.y}}
+    if(voy){if(!this.voy){const d=P.lay?null:dock(P.x,P.y);if(!d||t<(this.voyN||0)){if(t>=(this.voyN||0))R.reject(this,'voy','선착장이 아닌 곳에서 배');this.voyN=t+1;return true}const no=this.ch&&this.ch.board(d[0]);if(no){R.reject(this,'voy',no);this.voyN=t+1;this.send({k:'novoy',s:no});return true}this.voy=true;this.vs={line:d[0],side:d[1],t,x:P.x,y:P.y};if(this.ch)this.changed()}
       this.path.length=0;if(fix===this.fix&&x>0&&y>0&&x<W.N&&y<W.N){P.x=x;P.y=y}return false}
     if(this.voy){this.land(x,y);return false}return true}
   fall(){this.dead=true;this.downT=this.room.time;this.upT=0;this.path.length=0;this.room.log('down',{u:this.uid})}
   wake(){this.dead=false;if(this.V)this.V.rise();this.room.log('up',{u:this.uid})}
   home(){this.room.release(this);this.setLay(0);this.setDown(...W.start);this.renew();this.correct()}
-  land(x,y){const d=dock(x,y),v=this.vs,P=this.P,ok=d&&d[0]===v.line&&(d[1]===v.side||this.room.time-v.t>=8);this.voy=false;this.path.length=0;this.knp.length=0;if(!ok)this.room.reject(this,'voy','배가 닿지 않는 곳에서 내림',{x,y});this.setDown(ok?x:v.x,ok?y:v.y);if(!ok||hyp(P.x-x,P.y-y)>.05)this.correct();return ok}
+  land(x,y){const d=dock(x,y),v=this.vs,P=this.P,ok=d&&d[0]===v.line&&(d[1]===v.side||this.room.time-v.t>=8);this.voy=false;this.path.length=0;this.knp.length=0;if(this.ch){const over=ok&&d[1]!==v.side;this.ch.alight(!over);if(over&&d[0]===2&&d[1]===1)this.ch.graduate();this.changed()}if(!ok)this.room.reject(this,'voy','배가 닿지 않는 곳에서 내림',{x,y});this.setDown(ok?x:v.x,ok?y:v.y);if(!ok||hyp(P.x-x,P.y-y)>.05)this.correct();return ok}
   /* 저장하거나 떠날 때의 자리: 배 위라면 배를 탄 선착장 */
   spot(){const p=this.voy?this.vs:this.P;return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),lay:this.voy?0:this.P.lay}}
   speed(){return W.speed*this.P.spdMul*this.P.mvMul*1.15/* 바람의 가호 */}

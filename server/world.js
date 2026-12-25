@@ -20,4 +20,4 @@ const floor=l=>{const L=LAY[l],solid=(x,y)=>at(L.solid,x,y,true),town=L.town?(x,
   const scroll=(x0,y0,R=Math.random)=>{const g=L.land,k0=g&&g[id(Math.floor(x0),Math.floor(y0))];if(!k0)return null;for(let k=0;k<20000;k++){const x=2+Math.floor(R()*(N-4))+.5,y=2+Math.floor(R()*(N-4))+.5;if(g[id(x|0,y|0)]!==k0||Math.hypot(x-x0,y-y0)<6||!free(x,y,.3,true))continue;
       if(l){if(!D.doors.some(d=>d.l===l&&Math.hypot(d.x-x,d.y-y)<2.5))return[x,y]}else{let o=0;for(const[a,b]of[[.8,0],[-.8,0],[0,.8],[0,-.8]])if(free(x+a,y+b,.3,true))o++;if(o>=3)return[x,y]}}return null};
   return{N,scroll,id,RG,MT,MSK,solid,town,sightBlock,heroSolid,free,los,tPass,MOBR:m=>BR[m.type]||0,MARTH:D.MARTH,M3MUL:D.M3MUL,FX2W:(k,t)=>(WIND[k]||[]).includes(t)?1:0,isle1}};
-module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,doors:D.doors,docks:D.docks,npcs:D.npcs||[],types:Object.keys(MT),floors:D.lays.map(floor)};
+module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,doors:D.doors,docks:D.docks,home:(x,y)=>D.isleE[Math.floor(y)]?.[Math.floor(x)]==='1',npcs:D.npcs||[],types:Object.keys(MT),floors:D.lays.map(floor)};

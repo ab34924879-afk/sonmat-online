@@ -11509,7 +11509,7 @@ function raftStep(dt,manual,ix=0,iy=0){const r=P.raft;if(!r)return false;r.t+=dt
 function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play('lvl');
   gradBanner('여명의 들','솔빛 섬을 졸업했어요 · 이제부터 진짜 모험이 시작돼요',5);
   for(let k=0;k<46;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/46*6.28)*3,vy:Math.sin(k/46*6.28)*3,z:6,vz:70+R()*30,t:0,life:1.1,col:k%2?'#ffd23f':'#fff3c0'});
-  P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
+  if(!SHARED.own){/* 공유 서버에서는 서버가 준다 */P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200}
   log('솔빛 마을의 졸업 선물을 받았어요: 일반 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
 function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}

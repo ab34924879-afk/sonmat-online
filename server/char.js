@@ -13,7 +13,7 @@ const Char=module.exports=class Char{
   static born(q){const o=q&&typeof q==='object'?q:{},v=typeof o.nm==='string'?o.nm.slice(0,40):'',nm=T.cleanName(v);if(nm!==v||(nm.match(/[가-힣]/g)||[]).length*2+(nm.match(/[^가-힣]/g)||[]).length<2||/[ㄱ-ㅎㅏ-ㅣ]/.test(nm))return'이 이름은 쓸 수 없어요';if(T.badName(nm))return'욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요';return Char.fresh({nm,gender:o.g==='f'?'f':'m',gold:T.BORN.gold,eq:T.BORN.eq,cons:T.BORN.cons})}
   /* 장비마다 번호 하나. 물건 이름의 목록(bag, store, eq)은 게임과 같은 모양 그대로 두고 번호는 같은 순서의 목록(bid, sid, eid)에 둔다.
      번호는 이 캐릭터 안에서 다시 쓰이지 않고, 끼고 벗고 맡기고 강화해도 따라다닌다. lk: 잠근 번호 */
-  name(){const d=this.d;d.idn=d.idn||0;d.store=d.store||[];d.bank=d.bank||0;d.sc=d.sc||{};d.lk=d.lk||{};d.tx=d.tx||[];d.ts=d.ts||0;for(const[a,b]of[['bag','bid'],['store','sid']]){if(!d[b])d[b]=[];while(d[b].length<d[a].length)d[b].push(++d.idn)}d.eid=d.eid||{};for(const s in d.eq)if(d.eq[s]&&!d.eid[s])d.eid[s]=++d.idn}
+  name(){const d=this.d;d.idn=d.idn||0;d.store=d.store||[];d.bank=d.bank||0;d.sc=d.sc||{};d.lk=d.lk||{};d.tx=d.tx||[];d.ts=d.ts||0;d.grad=d.grad||0;for(const[a,b]of[['bag','bid'],['store','sid']]){if(!d[b])d[b]=[];while(d[b].length<d[a].length)d[b].push(++d.idn)}d.eid=d.eid||{};for(const s in d.eq)if(d.eq[s]&&!d.eid[s])d.eid[s]=++d.idn}
   put(k,i,store){const d=this.d;(store?d.store:d.bag).push(k);i=i||++d.idn;(store?d.sid:d.bid).push(i);return i}
   take(i,store){const d=this.d;return[(store?d.store:d.bag).splice(i,1)[0],(store?d.sid:d.bid).splice(i,1)[0]]}
   wear(s,k,i){const d=this.d;d.eq[s]=k||null;if(k)d.eid[s]=i||++d.idn;else delete d.eid[s]}
@@ -43,9 +43,18 @@ const Char=module.exports=class Char{
     if(o.s!==d.ts+1)return{why:'지난 요청이에요. 가방을 확인하고 다시 해 주세요',old:1};const g0=d.gold,f=typeof o.op==='string'&&Object.prototype.hasOwnProperty.call(OPS,o.op)?OPS[o.op]:null,r=f?f(this,o,at,R):'잘못된 요청이에요';if(typeof r==='string')return{why:r};d.ts++;d.tx.push([n,r,h]);if(d.tx.length>100)d.tx.shift();this.touch(o.op,Object.assign({n,s:d.ts,g0,g1:d.gold},r));return r}
   /* 답을 못 받은 거래가 됐는지 묻기: 묻기만 하고 하지는 않는다 */
   result(n){const t=this.d.tx.find(t=>t[0]===n);return t?Object.assign({done:1},t[1]):{done:0}}
+  /* ---------- 배와 비행선 ----------
+     탈 때 표나 뱃삯을 내고 d.voy에 적어 둔다. 건너편에 내리면 쓴 것이 되고, 탄 쪽에 도로 내리면 돌려받는다.
+     배 위에서 서버가 꺼지거나 끊겨도 자리는 탄 선착장으로 남으므로, 다시 들어올 때 돌려준다: 표만 없어지거나 두 번 돌려받는 일은 없다 */
+  board(line){const d=this.d,[k,n]=[['ticket',1],['aticket',1],['gold',T.FARE]][line];if(d.voy)this.alight(true);if(k==='gold'?d.gold<n:!(d.cons[k]>=n))return k==='gold'?`뱃삯 ${n} 금화가 필요해요`:k==='ticket'?'배표가 있어야 배에 탈 수 있어요':'탑승권이 있어야 비행선에 탈 수 있어요';if(k==='gold')d.gold-=n;else d.cons[k]-=n;d.voy=[k,n];this.touch('board',{k,n});return''}
+  alight(back){const d=this.d,v=d.voy;if(!v)return;delete d.voy;const[k,n]=v;if(back){if(k==='gold')d.gold+=n;else d.cons[k]=(d.cons[k]||0)+n}this.touch(back?'unboard':'landed',{k,n})}
+  /* 솔빛 섬 졸업 선물: 한 캐릭터에 한 번 */
+  graduate(){const d=this.d;if(d.grad)return false;d.grad=1;d.gold+=T.GRAD.gold;for(const k in T.GRAD.cons)d.cons[k]=(d.cons[k]||0)+T.GRAD.cons[k];this.touch('grad',T.GRAD);return true}
+  /* 솔빛 섬을 벗어나면 초급 속도 물약은 사라진다 */
+  leaveHome(){const d=this.d,n=d.cons.spd0;if(!(n>0))return false;d.cons.spd0=0;this.touch('spd0',{n});return true}
   find(id){const d=this.d;let i=d.bid.indexOf(id);if(i>=0)return{k:d.bag[i],i};for(const s in d.eid)if(d.eid[s]===id)return{k:d.eq[s],s};return null}
   /* 기기에 보여 줄 것 */
-  view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts}=this.d;return{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts}}
+  view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts,grad}=this.d;return{grad,nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts}}
   /* 장부의 첫 줄: 처음 가진 것. 감사(audit.js)가 여기서부터 다시 셈한다 */
   static assets(d){const it={};d.bag.forEach((k,i)=>it[d.bid[i]]=k);d.store.forEach((k,i)=>it[d.sid[i]]=k);for(const s in d.eid)it[d.eid[s]]=d.eq[s];return{gold:d.gold,bank:d.bank,cons:Object.assign({},d.cons),sc:Object.assign({},d.sc),it}}
 };
@@ -55,7 +64,7 @@ const sellPrice=k=>Math.max(5,Math.floor((IT(k).price||0)*.4))+enh(k)*25,uniq=(L
 const KIND=it=>it.slot==='w'?'w':['r','n','e'].includes(it.slot)?'j':!it.dmg&&(it.def||it.slot==='s')?'a':null,SCROLL={w:['enh','benh','wsafe'],a:['aenh','baenh','asafe']},ENH_MAX=9;
 const OPS={
   /* 사기: k 물건, q 개수 */
-  buy(c,o,at){const d=c.d,{k,q}=o;if(typeof k!=='string'||!whole(q,999))return'수량이 잘못됐어요';const con=own(T.CPRICE,k);let p=0;if(con){if(T.NOSHOP.includes(k)||!at.some(([s])=>(T.SHOPCAT[s]||[]).some(x=>x[0]==='cons')))return'여기서 팔지 않는 물건이에요';p=T.CPRICE[k]}else{const it=own(ITEMS,k)?ITEMS[k]:null;if(!it||!at.some(([s,few])=>(T.SHOPCAT[s]||[]).some(x=>x[0]!=='cons'&&T.stocked(k,it,x[0],few&&(s==='weapon'||s==='armor')))))return'여기서 팔지 않는 물건이에요';p=it.price;if(q>T.BAG_MAX-d.bag.length)return'가방에 빈칸이 모자라요'}
+  buy(c,o,at){const d=c.d,{k,q}=o;if(typeof k!=='string'||!whole(q,999))return'수량이 잘못됐어요';const con=own(T.CPRICE,k);let p=0;if(con){if(k==='ticket'||k==='aticket'?!at.some(([s])=>s===(k==='ticket'?'ferry':'airship')):T.NOSHOP.includes(k)||!at.some(([s])=>(T.SHOPCAT[s]||[]).some(x=>x[0]==='cons')))return'여기서 팔지 않는 물건이에요';p=T.CPRICE[k]}else{const it=own(ITEMS,k)?ITEMS[k]:null;if(!it||!at.some(([s,few])=>(T.SHOPCAT[s]||[]).some(x=>x[0]!=='cons'&&T.stocked(k,it,x[0],few&&(s==='weapon'||s==='armor')))))return'여기서 팔지 않는 물건이에요';p=it.price;if(q>T.BAG_MAX-d.bag.length)return'가방에 빈칸이 모자라요'}
     const g=p*q;if(!(p>0)||g>d.gold)return'금화가 부족해요';if(con&&(d.cons[k]||0)+q>CONS_MAX)return'더 가질 수 없어요';d.gold-=g;const I=[];if(con)d.cons[k]=(d.cons[k]||0)+q;else for(let i=0;i<q;i++)I.push(c.put(k));return con?{k,q,g:-g}:{k,q,g:-g,I}},
   /* 팔기: L 가방 장비의 번호들, hot: 강화한 장비도 팔겠다고 확인함 */
   sell(c,o,at){const d=c.d,L=o.L;if(!at.some(([s])=>s!=='store'&&s!=='skill'))return'상인이 멀리 있어요';if(!uniq(L,T.BAG_MAX)||!L.length)return'팔 장비를 고르세요';const I=L.map(i=>d.bid.indexOf(i));if(I.some(i=>i<0))return'가방에 없는 물건이에요';if(L.some(i=>d.lk[i]))return'잠근 장비는 팔 수 없어요';const K=I.map(i=>d.bag[i]);if(o.hot!==1&&K.some(k=>enh(k)>0))return'강화한 장비가 들어 있어요';

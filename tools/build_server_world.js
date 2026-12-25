@@ -20,9 +20,10 @@ const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(ne
     const ready=MOBART.ready;MOBART.ready=()=>true;const wind={};for(const k in MT)for(const s of['sting','charge'])if(window.FX2&&FX2.wind(s,k))(wind[s]=wind[s]||[]).push(k);MOBART.ready=ready;
     const br={};for(const k in MT)br[k]=MOBR({type:k,t:MT[k]});
     const isle=[];for(let j=0;j<N;j++){let s='';for(let i=0;i<N;i++)s+=isle1(i+.5,j+.5)?1:0;isle.push(s)}
-    return{N,lays:[0,...Object.keys(LAYS).map(Number)],mobs:L,MT:T,MSK,wind,br,MARTH,M3MUL,speed:BASE_SPEED,PROCW,isle,RG:[...RG],C,RESPF,start:[C+1.5,C+3.5],
+    /* 초급 속도 물약을 가지고 있을 수 있는 섬과 선착장 (spd0Leave) */const isleE=[];for(let j=0;j<N;j++){let s='';for(let i=0;i<N;i++)s+=S1E(i+.5,j+.5)<1.08?1:0;isleE.push(s)}
+    return{N,lays:[0,...Object.keys(LAYS).map(Number)],mobs:L,MT:T,MSK,wind,br,MARTH,M3MUL,speed:BASE_SPEED,PROCW,isle,isleE,RG:[...RG],C,RESPF,start:[C+1.5,C+3.5],
       /* 층을 오가는 계단과 문, 배와 비행선이 닿는 곳 [이쪽들, 저쪽들] */doors:DPORT.map(p=>({l:p.fl,x:p.x,y:p.y,tl:p.lay,tx:p.tx,ty:p.ty})),docks:[[[[HPE.x,HPE.y]],[[IPE.x,IPE.y]]],[[[AP.x,AP.y]],[[IKP.x,IKP.y]]],[[[RFT1.x,RFT1.y],[RFT2.tx,RFT2.ty]],[[RFT2.x,RFT2.y],[RFT1.tx,RFT1.ty]]]],
-      /* 상인과 창고지기 */npcs:NPCS.filter(n=>['weapon','armor','smith','potion','acc','skill','store'].includes(n.kind)).map(n=>[n.kind,+n.x.toFixed(2),+n.y.toFixed(2),n.starter?1:0,n.name])}});
+      /* 상인과 창고지기 */npcs:NPCS.filter(n=>['weapon','armor','smith','potion','acc','skill','store','ferry','airship'].includes(n.kind)).map(n=>[n.kind,+n.x.toFixed(2),+n.y.toFixed(2),n.starter?1:0,n.name])}});
   const maps={};for(const l of head.lays){const t0=Date.now();
     maps[l]=await G(l=>{setLayer(l);const out={};const F={solid:(x,y)=>solid(x,y),sight:(x,y)=>sightBlock(x,y),hero:(x,y)=>!free(x,y,.04,false)};if(!l)F.town=(x,y)=>town(x,y);
       for(const k in F){const f=F[k],g=new Uint16Array(N*N),B=[],key=new Map();for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=f(i+.5,j+.5);let same=true;for(let a=0;a<8&&same;a++)for(let b=0;b<8;b++)if(f(i+(a+.5)/8,j+(b+.5)/8)!==c){same=false;break}

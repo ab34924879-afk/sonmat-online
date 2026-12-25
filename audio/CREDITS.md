@@ -174,3 +174,5 @@
 신규 스킬 효과음 10개(`audio/sonmat_new/skills/*.wav`, `?ns=1`에서만 재생)와 휴대폰용 음악 보정본 3곡(`audio/bgm/sm_*_mobile_r1.mp3`, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다.
 
 지팡이, 활 공격음과 양손검 명중음 R2(`audio/sonmat_new/weapons_r2/*.wav`, `?nw=4`와 `?nw=5`에서만 재생)는 OpenGameArt의 CC0 원본만 ChatGPT가 자르고 겹쳐 만들었습니다. 파일별 원본은 `audio/SOURCES-FILES.csv`에 있습니다.
+
+스킬 효과음 R2(`audio/sonmat_new/skills_r2/*.wav`, `?ns=2`에서만 재생)와 활 공격음 R3(`audio/sonmat_new/weapons_r3/*.wav`, `?nw=6`에서만 재생)도 OpenGameArt의 CC0 원본만 ChatGPT가 가공했습니다. 활 녹음은 Ben Jaszczak과 Brian Nelson(Still North Media)이 직접 녹음한 것입니다.

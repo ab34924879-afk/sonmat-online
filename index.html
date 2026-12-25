@@ -1202,7 +1202,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=9"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9716,7 +9716,7 @@ function mobSkill(m,dp,dt){
     else if(k=='nova'){A.r=3.4;A.wind=1.3;TELE.push({m,k:'circ',x:m.x,y:m.y,r:A.r,t:0,dur:1.3,follow:true})}
     else if(k=='volley'){A.wind=.45}else if(k=='poison'){A.wind=.35}else if(k=='summon'){A.wind=.9}
     m.ak=1;m.am=k=='slam'||k=='nova'||k=='leap'||k=='rock'?1:2;return true}
-  a.t+=dt;const ex=P.x-m.x,ey=P.y-m.y;if(a.k!='charge')m.face=(ex-ey)>=0?1:-1;
+  a.t+=dt;if(window.PACK1&&(a.k=='poison'||a.k=='slam')&&!a.snd&&PACK1.cue(m,a.wind-a.t,time,1)){a.snd=1;SND.play('mobA',{mob:m})}const ex=P.x-m.x,ey=P.y-m.y;if(a.k!='charge')m.face=(ex-ey)>=0?1:-1;
   const done=()=>{m.act=null;for(let i=TELE.length-1;i>=0;i--)if(TELE[i].m==m)TELE.splice(i,1)};
   if(a.k=='charge'){if(a.t<a.wind){m.lunge=.3;/* a long windup keeps its aim on the hero and locks it .6 s before the dash, as long as the short one gave to step aside */if(a.lg&&a.t<a.wind-.6){const L=dp||1;a.dx=ex/L;a.dy=ey/L;a.len=Math.min(7,L+1.2);a.tx=m.x+a.dx*a.len;a.ty=m.y+a.dy*a.len}return true}const sp=10*dt,L=Math.hypot(a.tx-m.x,a.ty-m.y);
     if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;move(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),.3,true);m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
@@ -9797,7 +9797,7 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
 function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls,by:m&&m.type});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -9871,7 +9871,7 @@ function cycleTarget(){if(!started||P.dead)return;
 /* ---------- sound: everything is synthesised live with Web Audio (original effects and music, no audio files) ---------- */
 const SND=(()=>{
   const PREF='ashen-frontier-sound';let pref={bgm:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
-  const MA=window.MATK||{},WS=window.WSND||{};/* fieldfx/wepsnd.js: ?wep=0 turns it off *//* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
+  const PK=window.PACK1||{},MA=window.MATK||{},WS=window.WSND||{};/* fieldfx/pack1.js: ?pk1=0 turns it off *//* fieldfx/wepsnd.js: ?wep=0 turns it off *//* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
   const vol=k=>S2.v&&pref.v&&pref.v[k]!=null?pref.v[k]:1;
   function init(){if(halted)return;if(A){if(A.state!='running')A.resume();if(MUS.el&&MUS.el.paused)musRun(true);return}
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;A=new AC();
@@ -9907,9 +9907,9 @@ const SND=(()=>{
   /* b318 hero grunt '윽 / 으억': our own synthesis, no samples. Male about 145 Hz, female about 290 Hz; four vowel shapes picked at random so repeats never sound identical; at most one every 0.28 s */
   let grT=-9,grK=-1;
   const VOS={m:['vo_m1','vo_m2','vo_m3','vo_m4'],f:['vo_f1','vo_f2','vo_f3']};let voL='';
-  function grunt(fem,heavy,gap=.28,cls=''){const t=now();if(t-grT<gap)return;grT=t;if(MA.vo&&cls&&MA.cry({cls,fem},heavy,{smp,rnd}))return;
+  function grunt(fem,heavy,gap=.28,cls=''){const t=now();if(t-grT<gap)return;grT=t;const sv=PK.on?(n,o)=>smp(n,{...o,v:o.v*PK.vo}):smp;if(MA.vo&&cls&&MA.cry({cls,fem},heavy,{smp:sv,rnd}))return;
     /* recorded human grunts (CC0, see CREDITS) when loaded, never the same one twice in a row; the synthesis below is only the offline fallback */
-    {const L=VOS[fem?'f':'m'].filter(n=>SB[n]&&n!=voL);if(L.length){const n=L[Math.floor(Math.random()*L.length)];voL=n;smp(n,{rate:rnd(.96,1.04)*(heavy?.93:1),v:heavy?1:.82});return}}
+    {const L=VOS[fem?'f':'m'].filter(n=>SB[n]&&n!=voL);if(L.length){const n=L[Math.floor(Math.random()*L.length)];voL=n;sv(n,{rate:rnd(.96,1.04)*(heavy?.93:1),v:heavy?1:.82});return}}
    let k;do{k=Math.floor(Math.random()*4)}while(k==grK);grK=k;
     const sh=[[[480,1350,2500],[420,1100,2450]],[[360,1500,2550],[420,1150,2400]],[[600,1150,2450],[450,950,2350]],[[380,1450,2500],[340,900,2300]]][k],
       f0=(fem?290:145)*(1+(Math.random()-.5)*.12),d=heavy?.3:.17,v=heavy?.5:.42,fs=fem?1.17:1;
@@ -10049,7 +10049,7 @@ const SND=(()=>{
     enhFail:()=>{tone(300,.35,{type:'square',to:140,v:.08,lp:900});noise(.2,{ft:'lowpass',f:500,v:.15})},
     miss:()=>{noise(.16,{ft:'bandpass',f:2600,to:900,q:1.6,v:.16,a:.02});noise(.1,{ft:'highpass',f:5000,v:.05,a:.01,t:now()+.03})},
     clang:(o={})=>{const t=now(),b=o.big?.8:1;tone(95*b,.09,{to:60,v:.32});[1180,2150,3240,4410].forEach((f,i)=>tone(f*b*rnd(.97,1.03),.32-i*.06,{type:i?'sine':'triangle',v:.13-i*.025,wet:.3,t:t+.003*i}));noise(.04,{ft:'highpass',f:3800,v:.3});noise(.12,{ft:'bandpass',f:6000,to:3000,q:3,v:.06,t:t+.02})},
-    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v});grunt(!!o.fem,!!o.heavy,gap,o.cls)},
+    hurt:(o={})=>{const own=PK.on&&PK.hit(o,{smp,now,rnd});let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}if(!own){tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v})}grunt(!!o.fem,!!o.heavy,gap,o.cls)},
     step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
@@ -10073,7 +10073,7 @@ const SND=(()=>{
   /* b355: the title track is fetched whole as soon as the page loads and played from memory, so the first screen
      has music right away instead of waiting for the tap and then for the file to stream in */
   let titleUrl='',titleP=null;
-  function preTitle(){if(titleP||location.protocol=='file:')return titleP;titleP=fetch(AUD+'bgm/title.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{titleUrl=URL.createObjectURL(b)}).catch(()=>{});return titleP}
+  function preTitle(){if(titleP||location.protocol=='file:')return titleP;titleP=fetch(AUD+(PK.login?PK.MUS.src:'bgm/title.mp3')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{titleUrl=URL.createObjectURL(b)}).catch(()=>{});return titleP}
   const SB={};let sLoaded=false,hitN=0,hitT=0,critT=0,hurtT=0,hurtN=0;
   const HITK={small:'flesh',big:'flesh',beast:'flesh',boar:'flesh',undead:'flesh',stone:'hard',crystal:'hard',metal:'metal',metalbug:'metal',bone:'bone',slime:'slime',insect:'shell',spirit:'spirit'};
   const DIEK={small:['small1','small2'],big:['big1','big2'],beast:['beast1','beast2'],boar:['boar'],undead:['undead1','undead2'],bone:['bone'],stone:['stone'],crystal:['stone'],metal:['metal'],metalbug:['metal'],insect:['insect'],slime:['slime'],cute:['cute1','cute2']};
@@ -10082,14 +10082,21 @@ const SND=(()=>{
     for(const a of Object.values(DIEK))for(const n of a)names.push('die_'+n);/* b318 hero grunts and monster pain cries */for(const n of['vo_m1','vo_m2','vo_m3','vo_m4','vo_f1','vo_f2','vo_f3'])names.push(n);for(const k of['small','big','beast','boar','undead'])for(let i=1;i<=2;i++)names.push('mc_'+k+i);
     for(const n of['sp_fire_cast','sp_fire_hit','sp_farrow','sp_charge','sp_thunder','sp_heal'])names.push(n);
     /* b355: the effects wait until the music is playing (or 2.5 s), so the title track gets the network first */
-    let sfxGo=false;const sfxLoad=()=>{if(sfxGo)return;sfxGo=true;for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});for(const n of[...(MA.files?MA.files():[]),...(WS.files?WS.files():[])])fetch(AUD+n+'.wav?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});if(S2.a)for(const n of new Set(Object.values(S2.NEW)))fetch(AUD+'ach/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});};setTimeout(sfxLoad,2500);
+    let sfxGo=false;const sfxLoad=()=>{if(sfxGo)return;sfxGo=true;for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});for(const n of[...(MA.files?MA.files():[]),...(WS.files?WS.files():[]),...(PK.files?PK.files():[])])fetch(AUD+n+'.wav?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});if(S2.a)for(const n of new Set(Object.values(S2.NEW)))fetch(AUD+'ach/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});};setTimeout(sfxLoad,2500);
     /* one music player, first started inside this tap so that phones let it play again on later region changes */
     const el=new Audio();el.loop=true;el.preload='auto';
     try{const src=A.createMediaElementSource(el),g=A.createGain();g.gain.value=0;src.connect(g);g.connect(musBus);MUS.el=el;MUS.g=g}catch(e){return}
     /* a track that will not load hands the music back to the synthesised themes */
-    el.addEventListener('error',()=>{if(el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});el.addEventListener('playing',sfxLoad,{once:true});
-    MUS.ok=true;bgmPick(want,true)}
+    if(PK.login){el.addEventListener('ended',()=>{if(MUS.el!==el||MUS.name!='title')return;MUS.rest=setTimeout(()=>{MUS.rest=0;if(MUS.el===el&&MUS.name=='title'&&!document.hidden)musRun(true)},PK.MUS.rest)});
+      addEventListener('pagehide',()=>{if(MUS.name=='title'&&el.getAttribute('src'))PK.keep(el)});addEventListener('pointerup',()=>{if(!started)init()},{passive:true})/* a finger only unlocks sound when it lifts */}
+    el.addEventListener('error',()=>{if(PK.login&&MUS.name=='title'){PK.login=false;titleUrl='';titleP=null;MUS.name=null;bgmPick(want,true);return}if(el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});el.addEventListener('playing',sfxLoad,{once:true});
+    rest9(el);MUS.ok=true;bgmPick(want,true)}
   /* region name (as shown in the corner tag) -> music track */
+  const mLv=t=>!PK.login?1:t=='title'?PK.MUS.v:PK.MUS.old.includes(t)?PK.MUS.tv:PK.nine&&PK.nine.is(t)?PK.nine.v:1;
+  /* under test (fieldfx/pack1.js nine): the nine new songs. They play once, rest a few seconds and start again; the boss song goes round */
+  const trk=z=>{const k=areaTrack(z),o=BGM[k];if(k=='title'||!PK.nine||!PK.login)return o;let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}return PK.nine.pick(k,n,{mobs,P,lay:DLAY,now:A.currentTime})||o};
+  const once=t=>!!PK.nine&&PK.nine.is(t)&&t!=PK.nine.boss;
+  const rest9=el=>el.addEventListener('ended',()=>{if(MUS.el!==el||!once(MUS.name)||MUS.rest)return;MUS.rest=setTimeout(()=>{MUS.rest=0;if(MUS.el===el&&once(MUS.name)&&!document.hidden)musRun(true)},PK.nine.gap())});
   function areaTrack(z){if(!started)return'title';let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}
     if(/바람항/.test(n))return'harbor';if(/잿불/.test(n))return'ember';if(z=='village')return'town';if(/잿빛 바다|해협/.test(n))return'sea';
     if(z=='dark'||/던전 [123]층|탑 \d+층/.test(n))return'dungeon';if(z=='volcano'||/화염의 섬|분화구/.test(n))return'volcano';
@@ -10097,8 +10104,9 @@ const SND=(()=>{
     if(/서리|빙결|얼어붙은/.test(n))return BGM.ice?'ice':'orc';if(/거미 숲|지하던전 입구|늑대|달의 제단|오크/.test(n))return'orc';
     if(/사막|오아시스|골렘|용광로|거인/.test(n))return'desert';return'plains'}
   /* a region change fades the old track out (0.7 s), swaps the file and fades the new one in */
-  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=BGM[areaTrack(z)];if(!t||t==MUS.name)return;MUS.name=t;
-    const el=MUS.el,g=MUS.g.gain,ct=A.currentTime,swap=()=>{if(MUS.name!==t)return;el.src=t=='title'&&titleUrl?titleUrl:AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');/* thicket was replaced under the same name: the query skips any cached copy */g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);g.linearRampToValueAtTime(1,A.currentTime+(first?.3:1.5));musRun(true)};
+  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=trk(z);if(!t||t==MUS.name)return;MUS.name=t;
+    const el=MUS.el,g=MUS.g.gain,ct=A.currentTime,swap=()=>{if(MUS.name!==t)return;el.src=t=='title'&&titleUrl?titleUrl:AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');/* thicket was replaced under the same name: the query skips any cached copy */const lg=t=='title'&&PK.login;el.loop=!lg&&!once(t);clearTimeout(MUS.rest);MUS.rest=0;if(lg){if(!titleUrl)el.src=AUD+PK.MUS.src;const p=PK.back();if(p)el.currentTime=p}else if(PK.login)PK.back();const up=()=>{if(MUS.el!==el||MUS.name!==t)return;g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);g.linearRampToValueAtTime(mLv(t),A.currentTime+(lg?PK.MUS.fin:first&&!PK.login?.3:1.5))};
+    /* under test: the fade starts when the song is really heard, not while it is still loading */if(PK.login){g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);el.addEventListener('playing',up,{once:true})}else up();musRun(true)};
     clearTimeout(MUS.tm);if(t=='title'&&!titleUrl&&titleP){let done=false;const go=()=>{if(!done){done=true;swap()}};titleP.then(go);MUS.tm=setTimeout(go,3000);return}
     if(first||!el.getAttribute('src')){swap();return}
     g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(0,ct+.7);MUS.tm=setTimeout(swap,750)}
@@ -10106,16 +10114,18 @@ const SND=(()=>{
      and a border has to be crossed for 1.5 s before the music follows (a jump, such as a teleport, changes it at once) */
   let bPend=null,bAt=0,bx=0,by=0;
   function bgmPick2(z){if(!MUS.ok||!A)return;if(MUS.d2===undefined){MUS.d2=deck();bx=P.x;by=P.y}if(!MUS.name){bgmPick(z);return}
-    const t=BGM[areaTrack(z)],ct=A.currentTime,jump=Math.hypot(P.x-bx,P.y-by)>6;bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
+    const t=trk(z),ct=A.currentTime,N9=PK.nine,won=!!N9&&MUS.name==N9.boss&&N9.won();
+    /* the boss is down: get the dungeon song ready at its start on the resting deck, so that both can cross at once */if(N9&&MUS.name==N9.boss&&N9.ready){const d=MUS.d2;if(d&&d.el.paused){if(d.name!=N9.ready){d.el.loop=!once(N9.ready);d.el.src=AUD+'bgm/'+N9.ready+'.mp3';d.name=N9.ready;d.g.gain.cancelScheduledValues(ct);d.g.gain.setValueAtTime(0,ct)}else if(d.el.currentTime>0)d.el.currentTime=0}}
+    const jump=Math.hypot(P.x-bx,P.y-by)>6||!!N9&&(t==N9.boss||won);bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
     if(bPend!=t){bPend=t;bAt=ct}if(!jump&&MUS.name!='title'&&ct-bAt<1.5)return;bPend=null;
     const o={el:MUS.el,g:MUS.g,name:MUS.name},n=MUS.d2;clearTimeout(MUS.tm);if(!n){bgmPick(z);return}
     const fade=(g,v,s)=>{g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(v,ct+s)};
-    if(n.name!=t){n.el.src=AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');n.name=t;n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(0,ct)}
-    fade(o.g.gain,0,1.2);fade(n.g.gain,1,1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},1300)}
-  function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);
+    const lg=o.name=='title'&&PK.login,out=lg?PK.MUS.fout:1.2;clearTimeout(MUS.rest);MUS.rest=0;const zero=!!N9&&t==N9.ready;if(n.name==t&&N9&&(t==N9.boss||zero)&&n.el.currentTime>0)n.el.currentTime=0;if(n.name!=t){n.el.loop=!once(t);n.el.src=AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');n.name=t;n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(0,ct)}
+    fade(o.g.gain,0,out);if(PK.login&&n.el.readyState<3)n.el.addEventListener('playing',()=>{if(MUS.el!==n.el||MUS.name!=t)return;const g=n.g.gain,c=A.currentTime;g.cancelScheduledValues(c);g.setValueAtTime(0,c);g.linearRampToValueAtTime(mLv(t),c+(zero?1.2:1.5))},{once:true});else fade(n.g.gain,mLv(t),zero?1.2:1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;if(N9)N9.done(t);musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},out*1000+100)}
+  function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);rest9(el);
     el.addEventListener('error',()=>{if(MUS.el===el&&el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});return{el,g,name:null}}catch(e){return null}}
   function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;const t=A.currentTime;if(k=='bgm'){if(pref.bgm)musBus.gain.setTargetAtTime(.5*v,t,.05);musWet.gain.setTargetAtTime(v,t,.05)}else CB[k].gain.setTargetAtTime(v,t,.05)}
-  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src'))return;if(on&&pref.bgm&&!halted){const p=el.play();p&&p.catch&&p.catch(()=>{})}else el.pause()}
+  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(on&&pref.bgm&&!halted){const p=el.play();p&&p.catch&&p.catch(()=>{})}else el.pause()}
   function smp(n,{rate=1,v=1,d=0}={}){const b=SB[n];if(!b)return false;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(outBus||sfxBus);s.start(now()+d);return true}
   const pick=(k,n)=>k+(1+Math.floor(Math.random()*n));
   /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
@@ -10136,10 +10146,11 @@ const SND=(()=>{
   /* swings, whirls and misses: recorded whooshes. `air` marks a sound that is no blade (a buff, a dodge, a gust), which keeps its old one */
   if(WS.on){const ctx={smp,rnd},wrap=(k,w)=>{const old=FX[k];FX[k]=o=>{if(typeof o=='number'||o&&o.air||!WS.swing(w(o||{}),ctx))old(o)}};wrap('swing',o=>o.w||'');wrap('spin',()=>'spin');wrap('miss',()=>'miss')}
   if(MA.atk){const ctx={smp,now,rnd},shot=k=>{const old=FX[k];FX[k]=o=>{if(!(o&&o.mob&&MA.attack(o,ctx)))old(o)}};FX.mobA=o=>{MA.attack(o,ctx)};shot('bow');shot('zap');{const old=FX.bow;FX.bow=o=>{if(o&&o.mob||!MA.shoot(ctx))old(o)}}}
+  if(PK.on){const ctx={smp,now,rnd};for(const k of['mobA','bow']){const old=FX[k];FX[k]=o=>{if(!PK.attack(o,ctx)&&old)old(o)}}}
   function play(n,o){if(!A||!pref.sfx||A.state!='running')return;let pn=null;
     if(o&&o.dx!=null&&A.createStereoPanner){const sx=(o.dx-o.dy),dd=Math.hypot(o.dx,o.dy);pn=A.createStereoPanner();pn.pan.value=Math.max(-.75,Math.min(.75,sx/9));const g=A.createGain();g.gain.value=1/(1+Math.max(0,dd-2)*.06);pn.connect(g);g.connect(CB?CB.fx:sfxBus);outBus=pn;setTimeout(()=>{try{g.disconnect()}catch(e){}},4000)}
     if(S2.any&&!pn){/* one gain for the whole event (and its reverb): category, loudness step, distance, stacking */
-      let k=1;const mb=o&&o.mob;if(S2.d){let dx=0,dy=0,d=0;if(mb){dx=mb.x-P.x;dy=mb.y-P.y;d=Math.hypot(dx,dy);k=S2.dist(d)}if(!k)return;if(!(mb&&n=='die')){k*=S2.gate(mb?'mob':n,now());if(!k)return}
+      let k=1;const mb=o&&o.mob;if(S2.d){let dx=0,dy=0,d=0;if(mb){dx=mb.x-P.x;dy=mb.y-P.y;d=Math.hypot(dx,dy);k=S2.dist(d)}if(!k){PK.skip&&PK.skip(o,'생략: 너무 멂');return}if(!(mb&&n=='die')){k*=S2.gate(mb?'mob':n,now());if(!k){PK.skip&&PK.skip(o,'생략: 0.12초 안의 세 번째부터');return}}
         if(mb&&A.createStereoPanner){pn=A.createStereoPanner();pn.pan.value=Math.max(-.75,Math.min(.75,(dx-dy)/9))}}
       k*=S2.gain(n,S2.a&&SB[S2.NEW[n]]);const g=A.createGain(),w=A.createGain();g.gain.value=w.gain.value=k;const c=CB&&CB[S2.cat(n)]||sfxBus;w.gain.value=k*(CB?vol(S2.cat(n)):1);if(pn){g.connect(pn);pn.connect(c)}else g.connect(c);w.connect(verb);outBus=g;wetBus=w;
       setTimeout(()=>{try{g.disconnect();w.disconnect();pn&&pn.disconnect()}catch(e){}},5000)}
@@ -10206,7 +10217,11 @@ const SND=(()=>{
   function pause(){try{musRun(false);if(MUS.d2)MUS.d2.el.pause();if(A&&A.state=='running')A.suspend()}catch(e){}}
   function wake(){try{if(A&&!halted&&A.state!='running'&&A.state!='closed')A.resume();musRun(true)}catch(e){}}
   preTitle();
-  return{init,play,setVol,vol,setZone,setBgm,setSfx,pref,halt,pause,wake,get ctx(){return A}}})();
+  /* fieldfx/pack1.js: the login music fades before the page loads again into the world; everything else goes on at once */
+  let going=false;function leave(go){const el=MUS.el;if(!PK.login||!A||A.state!='running'||MUS.name!='title'||!el||el.paused||!pref.bgm){go();return}if(going)return;going=true;
+    /* the page asks for the next one a little before the fade ends: this page plays on until the answer comes */
+    const g=MUS.g.gain,t=A.currentTime,v=Math.max(.001,g.value);g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.exponentialRampToValueAtTime(v*.01,t+PK.MUS.fout);g.setValueAtTime(0,t+PK.MUS.fout+.01);setTimeout(go,PK.MUS.go*1000)}
+  return{leave,init,play,setVol,vol,setZone,setBgm,setSfx,pref,halt,pause,wake,get ctx(){return A}}})();
 let gfxLock=false;{const g=localStorage.getItem('af-gfx');if(g!=null){LQ=+g;gfxLock=true;resize()}}
 /* b464 ?gfx=0|1|2 (높음|보통|낮음): fixes the quality for this visit only (not saved), so a phone can be measured at 화질 높음 with ?fps=1; the touch auto-drop to 보통 is skipped */
 {const q=new URLSearchParams(location.search).get('gfx');if(q==='0'||q==='1'||q==='2'){LQ=+q;gfxLock=true;resize()}}
@@ -10773,7 +10788,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
   const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src='portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
-  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}hardReload()};window.__e2Box=()=>bx.slots;
+  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}SND.leave(hardReload)};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
     if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해서 레벨 10에 여명기사·숲그림자·별술사로 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
@@ -13481,8 +13496,8 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
-      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
-      else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
+      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk&&!(window.PACK1&&PACK1.cued(m,time)))SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
+      else if(!safe){m._wu=time;if(window.PACK1&&PACK1.cue(m,m.cd,time))SND.play('mobA',{mob:m})}/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{
       m.wt-=dt;if(m.wt<=0){m.wt=2+R()*3;if(R()<.65){const a=R()*6.28,r=R()*2.5;m.tx=m.hx+Math.cos(a)*r;m.ty=m.hy+Math.sin(a)*r}}

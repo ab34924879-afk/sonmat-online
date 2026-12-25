@@ -150,3 +150,13 @@
 - 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
 - Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
 - 9 dog sounds (늑대 비명) — https://opengameart.org/content/dog-sounds
+
+## 사운드 1차 묶음 (audio/pack1, 시험 브랜치 전용)
+
+로그인 음악과 사막 몬스터 3종의 공격·명중 효과음은 OpenAI Sound로 생성한 뒤 게임용으로 편집했습니다. CC0가 아니며, 상업 게임 이용은 가능하다는 근거를 받았지만 최종 확인 전이고, 출처 표기가 필수라는 문구는 찾지 못했습니다(`audio/OPENAI-SOUND-TERMS.md`). 자세한 기록: `audio/pack1/LICENSES.md`
+
+효과음 6종의 수정본 R2는 `audio/pack1r2/`에 있으며 조건은 같습니다. 자세한 기록: `audio/pack1r2/LICENSES.md`
+
+신규 음악 9곡(`audio/bgm/sm_r2_*.mp3`, 시험 브랜치 전용, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 자세한 기록: `audio/pack2/LICENSES.md`
+
+보스전 곡의 수정본 `audio/bgm/sm_r3_boss.mp3`도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack3/LICENSES.md`

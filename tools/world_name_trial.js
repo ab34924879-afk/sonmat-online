@@ -21,7 +21,7 @@ const tryIn = (port, hello) => new Promise(r => { const w = new WS('ws://127.0.0
   const FINE = ['김영자', '사자왕', '바람검', '달빛', 'Knight', 'Sigma', 'Smith', 'modern', '관우', '서버린', '공지천', 'Magma', '영자야', '관리왕'], no = []; for (const nm of FINE) { const r = await mk(nm); if (!r.d) no.push([nm, r.q.why]); } T(`평범한 이름 ${FINE.length}가지는 만들어짐`, !no.length, no);
   /* 알아 둘 것: 규칙에 없는 비슷한 모양 */
   { const L = []; for (const nm of ['운영쟈', '관리쟈', '마스터', '총괄', '게임마스타', '사GM자', 'adrnin', '윤영자']) { const r = await mk(nm); L.push(nm + (r.d ? ' 됨' : ' 거절')); } console.log('참고', L.join(', ')); }
-  { const a = await mk('Ill왕'), b = await mk('lll왕'), c = await mk('O왕자'), d = await mk('0왕자'); console.log('참고', '대문자 I와 소문자 l만 다른 이름', b.d ? '됨' : '거절', '· 영문 O와 숫자 0만 다른 이름', d.d ? '됨' : '거절', !!a.d, !!c.d); }
+  { const L = []; for (const [x, y] of [['Ill왕', 'lll왕'], ['O왕자', '0왕자'], ['1번검', 'l번검'], ['Io별', 'l0별']]) { const a = await mk(x), b = await mk(y); if (!a.d || b.d) L.push([x, y]); } T('눈으로 구별하기 어려운 글자(I l 1, O 0)만 다른 이름 거절', !L.length, L); }
   /* 한꺼번에 */
   { const V = ['Tiger왕', 'tiger왕', 'TIGER왕', 'Ｔiger왕', 'Tiger왕'.normalize('NFD')], K = [...Array(120)].map((_, i) => acc('r' + i)), L = await Promise.all(K.map((tok, i) => tryIn(port, { tok, make: { nm: V[i % 5] } }))); const got = K.map((_, i) => st.load('t_usrr' + i, 0)).filter(Boolean); T('같은 이름을 120명이 한꺼번에 만들면 한 명만 됨', got.length === 1 && L.filter(q => q.hi).length === 1, [got.length, L.filter(q => q.hi).length]);
     const i = L.findIndex(q => !q.hi), q = await tryIn(port, { tok: K[i], make: { nm: '다른이름' } }); T('떨어진 사람은 다른 이름으로 바로 만들 수 있음', q.hi && st.load('t_usrr' + i, 0).nm === '다른이름', q.code); T('떨어진 시도는 장부에 남지 않음', st.ledger('t_usrr' + i).filter(l => l.kind === 'new').length === 1); }

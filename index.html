@@ -9381,6 +9381,10 @@ let MIXB=[],MIXL=-1;function mixNext(){if(!MIXB.length){const b=[0,0,0,1,1,1,2,2
 /* ?space=: the way to the picked monster is shut by others: the one in the way is struck first, until it falls; the pick stays */
 let WAYB=null;function wayB(m){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'||!m||m.dead)return WAYB=null;const ok=b=>!b.dead&&!b.pk&&b.st=='chase'&&!calm(b)&&layOf(b)==layOf(P)&&dist(P,b)<=rangeP(b)-.05&&los(P.x,P.y,b.x,b.y);
   if(WAYB&&WAYB.m===m&&ok(WAYB.b))return WAYB.b;WAYB=null;if(!SPACE.held())return null;const ux=m.x-P.x,uy=m.y-P.y,l=Math.hypot(ux,uy)||1;let b=null,bs=-1.1;for(const o of FOES()){if(o===m||Math.abs(o.x-P.x)>3||Math.abs(o.y-P.y)>3||!ok(o))continue;const s=((o.x-P.x)*ux+(o.y-P.y)*uy)/l/(dist(P,o)||1);if(s>bs){bs=s;b=o}}if(b)WAYB={m,b};return b}
+/* ?space=: caught on the corner of a wall on the way to the picked monster (B-140): it takes the tiles round the corner for a moment. WAYT: how long it has been held up */
+let WAYP=null,WAYT=0;function wayP(m,dt){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'&&los(P.x,P.y,m.x,m.y)&&dist(P,m)<=rangeP(m)){WAYP=null;return null}
+  if(WAYP&&(WAYP.m!==m||(WAYP.t-=dt)<=0))WAYP=null;if(!WAYP){if(WAYT<.5||wayB(m))return null;const L=gridPath(P.x,P.y,m.x,m.y,14);WAYT=0;if(!L||L.length<2)return null;WAYP={m,L,t:2.5}}
+  while(WAYP.L.length&&Math.hypot(WAYP.L[0][0]-P.x,WAYP.L[0][1]-P.y)<.3)WAYP.L.shift();if(!WAYP.L.length){WAYP=null;return null}return WAYP.L[0]}
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
   if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){const b=wayB(target);if(b){const t=target;P.mv=null;P.pend=null;target=b;try{doAttack()}finally{target=t}return}if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
@@ -13382,15 +13386,15 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const gw=P.pend?null:DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y):DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
-        if(P.pend&&L<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
+      if(P.mv){const gw=P.pend?wayP(P.pend,dt):DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y):DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+        if(P.pend&&(gw?dist(P,P.pend):L)<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
         else if(L<(groundHold?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */
     if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold){dx=dy=0;P.vx=P.vy=0}
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
-      if(spd>.05){const ox=P.x,oy=P.y;if(window.SPACE)SPACE.own=dt;move(P,P.vx*dt,P.vy*dt,.26,false);if(window.SPACE)SPACE.own=0;const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
+      if(spd>.05){const ox=P.x,oy=P.y;if(window.SPACE)SPACE.own=dt;move(P,P.vx*dt,P.vy*dt,.26,false);if(window.SPACE)SPACE.own=0;const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;WAYT=P.pend&&spd>1&&moved<.4?WAYT+dt:Math.max(0,WAYT-dt*2);
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
         /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}

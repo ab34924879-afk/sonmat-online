@@ -11,9 +11,9 @@ function mix(c){const o={...c};
     for(let t=F.length-1,sum=0;t>=0;t--){sum+=n[t];if(sum>=4){for(const k of F)delete o[k];o[F[t]]=4;break}}}
   return o}
 /* 요정이 활이 아닌 무기를 들었을 때. 몬스터와 싸울 때만 쓰고, 대결(PK)과 공성에는 쓰지 않는다 */
-const SW={lo:.5,hi:1,from:15,to:25,cut:.3,bowRest:5};
-/* 피해 증가: 레벨 15까지 +50%, 레벨 25부터 +100%, 그 사이는 레벨마다 +5% */
-const swordUp=lv=>SW.lo+(SW.hi-SW.lo)*Math.max(0,Math.min(1,(lv-SW.from)/(SW.to-SW.from)));
+const SW={lo:.5,mid:.75,hi:1,at:23,cut:.3,bowRest:5};
+/* 피해 증가 (4차 검수): 레벨 22까지 +50%, 레벨 23은 +75%, 레벨 24부터 +100%. 그 위로는 올리지 않는다 */
+const swordUp=lv=>lv<SW.at?SW.lo:lv==SW.at?SW.mid:SW.hi;
 const fits=(cls,kind)=>cls=='elf'&&kind!='bow'&&kind!='staff';
 /* 준 피해. blade: 손에 든 무기로 직접 벤 것. 화살과 화살비는 날아가는 동안 검으로 바꿔 들어도 늘지 않는다 */
 const deal=(dmg,o)=>api.sword&&fits(o.cls,o.kind)&&o.blade?Math.max(1,Math.round(dmg*(1+swordUp(o.lv)))):dmg;

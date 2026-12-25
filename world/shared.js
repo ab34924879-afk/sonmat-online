@@ -97,7 +97,7 @@ let look={};X.pres=b=>{if(!b)return;const v={};let n=0;for(const k in b)if(k!=='
 let shown=0,sx=NaN,sy=0,sd=0,sf=0,sT=0,lx=0,ly=0,lay=0,ease=null,cT=0,pT=0;const pb=new DataView(new ArrayBuffer(16));
 function pos(force){if(!up)return;const P=G.P,n=now(),x=ease?ease[2]:P.x,y=ease?ease[3]:P.y,a=Math.round(((Math.atan2(P.fy,P.fx)/TAU)%1+1)*256)&255,f=(P.dead?1:0)|(P.voy||P.raft?2:0),mv=!(Math.abs(x-sx)<.004&&Math.abs(y-sy)<.004)||f!==sf;if(!(mv&&(force||n-sT>64||f!==sf)||a!==sd&&n-sT>120||n-sT>1000))return;sx=x;sy=y;sd=a;sf=f;sT=n;inSeq=inSeq+1&65535;pb.setUint8(0,2);pb.setUint16(1,inSeq,true);pb.setFloat32(3,x,true);pb.setFloat32(7,y,true);pb.setUint8(11,a);pb.setUint8(12,f);pb.setUint8(13,fix);pb.setUint16(14,kn,true);ws.send(pb.buffer.slice(0))}
 /* ---------- 매 장면 ---------- */
-X.step=dt=>{const P=G.P,n=now();if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
+let stepT=0;X.step=dt=>{const P=G.P,n=now(),rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
   /* 서버의 말이 1.2초 끊기면 그 자리에 선다: 혼자 걸어가 서버와 어긋나지 않게 */
   if(up){const h=n-heard>1200;if(h!==X.hold){X.hold=h;banner(h?'연결이 불안정해요':'')}}
   if(G.lay!==lay){lay=G.lay;clear();ease=null;if(up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}
@@ -113,7 +113,7 @@ X.step=dt=>{const P=G.P,n=now();if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:800
     /* 내 캐릭터는 지금, 몬스터는 0.1초 전을 본다. 그 사이에 두 몸이 겹치는 만큼만, 많아야 0.45칸 바깥에 그린다. 자리와 판정은 서버의 것 그대로다 */
     if(near&&inside(qx,qy)){const a=qx-P.x,b=qy-P.y,l=hyp(a,b)||1,o=out(qx,qy,a/l,b/l,9);qx=o[0];qy=o[1];X.stat.held++}
     /* 화면이나 통신이 잠깐 멎었다 풀리면 순간이동하지 않고 빠르게 따라간다. 사이에 내 몸이 있으면 둘레로 돈다 */
-    {const a=qx-x0,b=qy-y0,l=hyp(a,b),w=14*dt;let x=qx,y=qy;if(m.sh&&l>w&&l<6){x=x0+a/l*w;y=y0+b/l*w;if(near&&l>.4&&inside(x,y)&&!inside(qx,qy)){const A=Math.atan2(y0-P.y,x0-P.x);let q=Math.atan2(qy-P.y,qx-P.x)-A;while(q>Math.PI)q-=TAU;while(q<-Math.PI)q+=TAU;const r=Math.max(.6,hyp(x0-P.x,y0-P.y)),v=w/r,c=A+Math.max(-v,Math.min(v,q)),o=out(P.x+Math.cos(c)*r,P.y+Math.sin(c)*r,Math.cos(c),Math.sin(c),9);x=o[0];y=o[1]}}m.x=x;m.y=y;m.sh=1}
+    {const a=qx-x0,b=qy-y0,l=hyp(a,b),w=14*Math.max(dt,rd);let x=qx,y=qy;if(m.sh&&l>w&&l<6){x=x0+a/l*w;y=y0+b/l*w;if(near&&l>.4&&inside(x,y)&&!inside(qx,qy)){const A=Math.atan2(y0-P.y,x0-P.x);let q=Math.atan2(qy-P.y,qx-P.x)-A;while(q>Math.PI)q-=TAU;while(q<-Math.PI)q+=TAU;const r=Math.max(.6,hyp(x0-P.x,y0-P.y)),v=w/r,c=A+Math.max(-v,Math.min(v,q)),o=out(P.x+Math.cos(c)*r,P.y+Math.sin(c)*r,Math.cos(c),Math.sin(c),9);x=o[0];y=o[1]}}m.x=x;m.y=y;m.sh=1}
     m.na=p[2];m.jz=p[3];m.face=Math.cos(p[2])-Math.sin(p[2])>=0?1:-1;
     if(m.act)actStep(m,dt)}
   if(S&&S.on){S.begin(G.mobs,dt);S.end(dt)}

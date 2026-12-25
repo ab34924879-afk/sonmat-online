@@ -54,11 +54,15 @@ M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['t
 /* the nine new songs, for comparing only: ?bgm9=1, or PACK1.nine.on at run time. Off, the game plays the songs it has now.
    v: 1.2 x music .5 x master .8 = .48 of the file, the level the maker asked for; the 56% above is never applied to them.
    Places with a song of their own (desert, orc and frost wilds, volcano, sea) keep it. sm_r2_desert is for the village 붉은모래, not the desert */
-const N9={on:/[?&]bgm9=1\b/.test(location.search),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_(r[23]|ab1)_/.test(t||''),
+const N9={on:/[?&]bgm9=1\b/.test(location.search),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_((r[23]|ab1)_|\w+_mobile_r1$)/.test(t||''),
   /* AB1: the maker's reworked ember, dungeon and field songs, chosen over their R2 (?ab1=0, or PACK1.nine.ab=false at run time, for the R2). Same level.
      The maker's MP3 plays; ?ab1=wav plays the WAV they were made from, for comparing */
   ab:!/[?&]ab1=0\b/.test(location.search),raw:/[?&]ab1=wav\b/.test(location.search),wav:t=>N9.raw&&/^sm_ab1_/.test(t||''),gap:()=>3000+Math.random()*3000};
-const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'},area=k=>AREA[k]&&(N9.ab&&k!='harbor'?AREA[k].replace('_r2_','_ab1_'):AREA[k]);
+/* R1 for phone speakers: the maker's rework of the ember, dungeon and boss songs, heard together with ?bgm9=1. Decided 12-25: ember plays its R1,
+   the dungeon and the boss keep the songs above. ?mr1=0: none of the three, ?mr1=1: all three, for comparing (PACK1.nine.mobile(0|1), or 'ember', at run time). Same level and same rules */
+const MR={ember:'sm_ember_mobile_r1',dungeon:'sm_dungeon_mobile_r1'};
+N9.mobile=v=>{N9.mr=v;N9.boss=v==1?'sm_boss_mobile_r1':'sm_r3_boss';return v};N9.mobile(+(/[?&]mr1=([01])\b/.exec(location.search)||[0,NaN])[1]);if(N9.mr!==N9.mr)N9.mobile('ember');
+const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'},area=k=>(N9.mr==1||N9.mr==k)&&MR[k]||AREA[k]&&(N9.ab&&k!='harbor'?AREA[k].replace('_r2_','_ab1_'):AREA[k]);
 /* a boss fight: a living boss on this floor within 14 tiles that is after the player or was struck in the last 6 s.
    The boss goes down: 4 s later the song of the place comes back at once (won); in a dungeon it starts from its beginning (ready) and crosses in 1.2 s.
    A new fight inside those 4 s keeps the boss song and forgets the return; another place or floor brings that place's song without waiting.

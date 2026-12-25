@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=2"></script><script src="fieldfx/pack1.js?v=19"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=4"></script><script src="fieldfx/pack1.js?v=21"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9441,7 +9441,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow',{ns:'rapid'});shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
@@ -9454,7 +9454,7 @@ function doSpin(free){
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
-  blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
+  blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom',{ns:'strike'});shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
 }
@@ -10164,6 +10164,7 @@ const SND=(()=>{
   if(WS.on){const ctx={smp,rnd},wrap=(k,w)=>{const old=FX[k];FX[k]=o=>{if(typeof o=='number'||o&&o.air||!(k=='swing'&&NW.swing&&NW.swing(w(o||{}),ctx))&&!WS.swing(w(o||{}),ctx))old(o)}};wrap('swing',o=>o.w||'');wrap('spin',()=>'spin');wrap('miss',()=>'miss')}
   if(MA.atk){const ctx={smp,now,rnd},shot=k=>{const old=FX[k];FX[k]=o=>{if(!(o&&o.mob&&MA.attack(o,ctx)))old(o)}};FX.mobA=o=>{MA.attack(o,ctx)};shot('bow');shot('zap');{const old=FX.bow;FX.bow=o=>{if(o&&o.mob||!(NW.shoot&&NW.shoot(ctx))&&!MA.shoot(ctx))old(o)}}}
   if(PK.on){const ctx={smp,now,rnd};for(const k of['mobA','bow']){const old=FX[k];FX[k]=o=>{if(!PK.attack(o,ctx)&&old)old(o)}}}
+  /* under test: the maker's skill and spell sounds, one for one in place of the old (fieldfx/nwsnd.js ?ns=1) */if(NW.skills)NW.skills(FX,{smp,rnd});
   function play(n,o){if(!A||!pref.sfx||A.state!='running')return;let pn=null;
     if(o&&o.dx!=null&&A.createStereoPanner){const sx=(o.dx-o.dy),dd=Math.hypot(o.dx,o.dy);pn=A.createStereoPanner();pn.pan.value=Math.max(-.75,Math.min(.75,sx/9));const g=A.createGain();g.gain.value=1/(1+Math.max(0,dd-2)*.06);pn.connect(g);g.connect(CB?CB.fx:sfxBus);outBus=pn;setTimeout(()=>{try{g.disconnect()}catch(e){}},4000)}
     if(S2.any&&!pn){/* one gain for the whole event (and its reverb): category, loudness step, distance, stacking */
@@ -12139,10 +12140,10 @@ function doHeal(big){const k=big?'sk:heal2':'sk:heal',mp=big?42:14;if(!started||
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
+  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
   const n=m.duel?3:1,mult=m.duel?.7:3.6;
   for(let w=0;w<n;w++)setTimeout(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
-      SND.play('spThunder');shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
+      SND.play('spThunder',{ns:'thunder'});shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
       hit(m,mult,SPDICE.thunder);skfx.push({k:'zap',m,x:m.x,y:m.y,t:0,life:.4});
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
 /* 벼락비 (lightning rain): a storm cloud gathers over the target area and thin bolts rain down for about 2.4 s;
@@ -12150,7 +12151,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){return}
   const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
+  P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1,f2:2});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255',f2:2});
   const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
@@ -12158,7 +12159,7 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
       /* drawn landing point: pulled inside the circle when the aimed spot falls past its edge (the hit test below keeps bx, by) */const bd=Math.hypot(bx-cx,by-cy),bq=Math.min(1,RR*.9/(bd||1));
       skfx.push({k:'tbolt',x:cx+(bx-cx)*bq,y:cy+(by-cy)*bq,lim:{x:cx,y:cy,R:RR},t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
       setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
-    SND.play('spThunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
+    SND.play('spThunder',{ns:'thunder',nv:w?.6:1});shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
   P.mp-=mp;SND.play('spin',{air:1});void 0;skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
@@ -12306,7 +12307,7 @@ function back(){if(!ready('sk:back','bow'))return;const m=needT(pickSk(rangeP())
   P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1.2,{sk:1,fly:windArrow});MV={ux,uy,len:2.5,go:0,t:0};FX.push({k:'gust',x:P.x,y:P.y,ux,uy,t:0,life:.45})}
 
 function frost(){if(!ready('sk:frost','staff')||P.skCd>0)return;const m=needT(spellPick());if(!m)return;pay('sk:frost');act(m,.45,'cC');SND.play('spCharge');FX.push({k:'fcast',x:P.x,y:P.y,t:0,life:.4});
-  shoot('mb',m,1,{spd:MAG.frost,life:2,fly:iceFly,boom:(q,t)=>{FX.push({k:'ice',x:t.x,y:t.y,t:0,life:.6});SND.play('zap');if(!t.dead){t.slowU=time+3;SLOW.add(t)}}})}
+  shoot('mb',m,1,{spd:MAG.frost,life:2,fly:iceFly,boom:(q,t)=>{FX.push({k:'ice',x:t.x,y:t.y,t:0,life:.6});SND.play('zap',{ns:'frost'});if(!t.dead){t.slowU=time+3;SLOW.add(t)}}})}
 /* one spell action, as long as 화염구's: it shares that wait, so another spell never comes on top of the normal casting pace */
 function act(m,sh,cv){const cd=.96/(P.spdMul||1);P.lastAtk=time;P.skCd=Math.max(P.skCd,cd);P.atkCd=Math.max(P.atkCd,cd);P.shotT=sh;P.cv=cv;faceTo(m);setTarget(m)}
 function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-P.x,uy=f.y-P.y,x0=P.x,y0=P.y;let go=0;
@@ -12630,7 +12631,7 @@ function ed1(free){if(!need('sk:ed1'))return;if(!free&&P.cds['sk:ed1']>0)return;
   for(let w=1;w<=3;w++)setTimeout(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr+.3)){if(q.j2r&&q.j2r>time){hit(q,.3);if(!q.dead)q.hs=Math.max(q.hs||0,q.j2r-time)}}},220+w*800)}
 function ed2(){buff('sk:ed2','j2mist',22,'밤안개','#d8b0ff','160,90,220')}
 /* 빛살현자 */
-function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0)return;if(P.mp<40)return;P.mp-=40;if(!free)P.cds['sk:ml1']=20;P.shotT=.45;P.cv='cD';SND.play('spHeal');
+function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0)return;if(P.mp<40)return;P.mp-=40;if(!free)P.cds['sk:ml1']=20;P.shotT=.45;P.cv='cD';SND.play('spHeal',{ns:'spring'});
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');

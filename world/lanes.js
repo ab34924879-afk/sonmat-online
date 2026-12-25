@@ -132,7 +132,7 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
 
 /* ---------- hooks ---------- */
 function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();window.__LANES_STATS=stats}
-function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;
+function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;if(window.HOMES&&HOMES.hides(p.x,p.y,p.w,p.h))continue;
   list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
 window.LANES={fix,push,tick,solid,stats,owns:null};
 })();

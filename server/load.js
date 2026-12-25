@@ -6,13 +6,15 @@
 const{fork}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const A=process.argv,arg=(k,d)=>{const i=A.indexOf('--'+k);return i>0?A[i+1]:d},zz=ms=>new Promise(r=>setTimeout(r,ms));
 const N=+arg('users',50),G=+arg('party',4),GATHER=!!+arg('gather',0),MOBS=+arg('mobs',0),SEC=+arg('sec',60),EVERY=+arg('every',0),CLS=['knight','elf','mage'],WEP={knight:'w_knight',elf:'bw_elven',mage:'st_star'};
-const pct=a=>{a=Float64Array.from(a).sort();const q=p=>+(a[Math.min(a.length-1,Math.floor(a.length*p))]||0).toFixed(2);return{p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)}};
+/* 틱 시간은 0.01ms 칸에 세기만 한다: 오래 재도 시험 도구가 메모리를 늘리지 않는다 */
+class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push(v){this.b[Math.min(100000,Math.floor(v*100))]++;this.n++;if(v>this.max)this.max=v}at(p){let c=0;const k=Math.min(this.n-1,Math.floor(this.n*p));for(let i=0;i<this.b.length;i++)if((c+=this.b[i])>k)return i/100;return 0}over(v){let c=0;for(let i=Math.ceil(v*100);i<this.b.length;i++)c+=this.b[i];return c}}
+const pct=a=>({p50:a.at(.5),p95:a.at(.95),p99:a.at(.99),max:+a.max.toFixed(2)});
 
 /* ---------- 게임 서버 쪽 ---------- */
 async function host(){const start=require('./server'),Room=require('./room'),Hero=require('./hero'),Store=require('./store'),{Auth}=require('./auth'),Char=require('./char'),W=require('./world');
   const file=arg('db'),st=new Store(file),_t=arg('tail')&&(st.tail=new(require('./tail').Tail)(st,arg('tail'))),au=new Auth(st),spots=[];const now=()=>performance.now();
   /* 비용을 나눠 잰다. 바깥쪽 이름이 안쪽 것을 빼고 센다 */
-  const C={};let cur=0,turn=[],stack=[];const wrap=(o,k,name,top)=>{const f=o[k];o[k]=function(...a){const t=now(),s={in:0};stack.push(s);try{return f.apply(this,a)}finally{const d=now()-t;stack.pop();C[name]=(C[name]||0)+d-s.in;if(stack.length)stack[stack.length-1].in+=d;else cur+=d}}};
+  const C={};let cur=0,turn=new Bins(),stack=[];const wrap=(o,k,name,top)=>{const f=o[k];o[k]=function(...a){const t=now(),s={in:0};stack.push(s);try{return f.apply(this,a)}finally{const d=now()-t;stack.pop();C[name]=(C[name]||0)+d-s.in;if(stack.length)stack[stack.length-1].in+=d;else cur+=d}}};
   {const f=Room.prototype.tick;Room.prototype.tick=function(){if(cur){turn.push(cur);cur=0}return f.call(this)}}
   wrap(Room.prototype,'tick','틱의 나머지');wrap(Room.prototype,'assign','몬스터 맡기기');wrap(Hero.prototype,'step','몬스터 판단과 이동');wrap(Hero.prototype,'hit','공격 판정');wrap(Hero.prototype,'claim','유저 걷기');wrap(Room.prototype,'snapshot','보낼 꾸러미 만들기');wrap(Room.prototype,'persist','저장');wrap(Room.prototype,'partyTick','파티 소식');
   const s=await start({port:0,host:'127.0.0.1',store:st}),R=s.room;
@@ -21,9 +23,9 @@ async function host(){const start=require('./server'),Room=require('./room'),Her
   const U=[];for(let i=0;i<N;i++){const id='load'+i,cls=CLS[i%3],[x,y]=spots[GATHER?0:Math.floor(i/G)%spots.length],d=Char.fresh({nm:'시험'+i,cls,lv:39,eq:{w:WEP[cls],a:'a_mail'},cons:{hp3:1e5,mp:1000}});d.pos={x:x+(GATHER?i%8*1.2-4:i%G),y:y+(GATHER?Math.floor(i/8)*1.2-4:0),lay:0};st.addAccount('t_'+id,Buffer.alloc(16),Buffer.alloc(16));st.save([{uid:'t_'+id,slot:0,data:d,log:[['new',Char.assets(d)]]}]);U.push({tok:au.issue('t_'+id),cls,at:[d.pos.x,d.pos.y],i})}
   /* 쓰러지면 제자리에서 일으킨다: 부하가 줄지 않게 하려는 시험용 */
   setInterval(()=>{for(const h of R.heroes.values())if(h.dead){const u=U[+h.uid.slice(6)];h.wake();R.warp({uid:h.uid,x:u.at[0],y:u.at[1],lay:0})}},1000).unref();
-  let t0=now(),cpu=process.cpuUsage();const reset=()=>{for(const k in C)delete C[k];turn=[];cur=0;s.net.in=s.net.out=0;s.net.t=Date.now();t0=now();cpu=process.cpuUsage();R.stat.kills=0;R.stat.rej={}};
-  const look=()=>{if(global.gc)global.gc();const ms=now()-t0,c=process.cpuUsage(cpu),m=process.memoryUsage(),T=pct(turn),n=turn.length||1;const size=f=>{try{return fs.statSync(f).size}catch(e){return 0}};
-    return{users:R.heroes.size,sec:Math.round(ms/1000),live:R.live.size,chase:[...R.live].filter(m=>m.st==='chase').length,ms:Object.assign(T,{over:+(turn.filter(v=>v>1000*R.dt).length/n*100).toFixed(3),rate:+(n/ms*1000).toFixed(1)}),cpu:+((c.user+c.system)/10/ms).toFixed(1),part:Object.fromEntries(Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,+(v/n).toFixed(3)])),outKBs:+(s.net.out/ms/R.heroes.size).toFixed(2),inKBs:+(s.net.in/ms/R.heroes.size).toFixed(2),kills:R.stat.kills,rej:R.stat.rej,err:R.stat.err||0,
+  let t0=now(),cpu=process.cpuUsage();const reset=()=>{for(const k in C)delete C[k];turn=new Bins();cur=0;s.net.in=s.net.out=0;s.net.t=Date.now();t0=now();cpu=process.cpuUsage();R.stat.kills=0;R.stat.rej={}};
+  const look=()=>{if(global.gc)global.gc();const ms=now()-t0,c=process.cpuUsage(cpu),m=process.memoryUsage(),T=pct(turn),n=turn.n||1;const size=f=>{try{return fs.statSync(f).size}catch(e){return 0}};
+    return{users:R.heroes.size,sec:Math.round(ms/1000),live:R.live.size,chase:[...R.live].filter(m=>m.st==='chase').length,ms:Object.assign(T,{over:+(turn.over(1000*R.dt)/n*100).toFixed(3),rate:+(n/ms*1000).toFixed(1)}),cpu:+((c.user+c.system)/10/ms).toFixed(1),part:Object.fromEntries(Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,+(v/n).toFixed(3)])),outKBs:+(s.net.out/ms/R.heroes.size).toFixed(2),inKBs:+(s.net.in/ms/R.heroes.size).toFixed(2),kills:R.stat.kills,rej:R.stat.rej,err:R.stat.err||0,
       rss:+(m.rss/1e6).toFixed(1),heap:+(m.heapUsed/1e6).toFixed(1),ext:+(m.external/1e6).toFixed(1),count:{몬스터:R.mobs.length,쓰러진:R.deadL.size,물건:R.drops.size,떠난유저:R.people.size,기록:R.logs.length,저장대기:R.dirty.size},ledger:st.db.prepare('SELECT COUNT(*) n FROM ledger').get().n,db:+((size(file)+size(file+'-wal'))/1e6).toFixed(1)}};
   process.on('message',async m=>{if(m==='reset'){reset();process.send({ok:1})}else if(m==='look')process.send({look:look()});else if(m==='end'){const bad=[];for(const u of R.heroes.values())R.dirty.add(u);R.persist();for(const r of require('./audit').all(st))if(r.bad.length)bad.push([r.uid,r.bad.slice(0,3)]);process.send({end:{bad:bad.length,why:bad.slice(0,3)}});await s.close();st.close();setTimeout(()=>process.exit(),100)}});
   process.send({port:s.port,U})}

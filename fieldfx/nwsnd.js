@@ -7,7 +7,10 @@
    ?nw=6 은 ?nw=4 에 활 공격음 R3(실제 활 녹음, audio/sonmat_new/weapons_r3/)를 더한 시험.
    망령, 정령 타격음은 출처가 확인된 CC0 녹음으로 만든 audio/sonmat_new/monsters/spirit_hit1~3 (2차 검수 승인). ?sp=0 이면 기존 hit_spirit1~3.
    ?ns=1 이면 스킬과 마법 10가지도 신규 음원(03-skills, audio/sonmat_new/skills/)으로 바꿔 듣는다. 기본은 기존 소리.
-   ?ns=2 는 그 가운데 화염구 시전, 화염구 명중, 연속 사격만 R2(CC0 원본, audio/sonmat_new/skills_r2/)로 바꾼 것. 나머지 7개는 ?ns=1 과 같음. 실행 중에는 NWSND.skillOn = 0, 1, 2.
+   ?ns=2 는 그 가운데 화염구 시전, 화염구 명중, 연속 사격만 R2(CC0 원본, audio/sonmat_new/skills_r2/)로 바꾼 것. 나머지 7개는 ?ns=1 과 같음. 실행 중에는 NWSND.skillOn = 0, 1, 2, 3.
+   ?ns=3 은 ?ns=2 에서 화염구 명중만 R3(음역을 다시 맞춘 새 파일, audio/sonmat_new/skills_r3/)로 바꾼 것. 시전 0.85, 연속 사격 0.77, 활 R3 1.15 는 12-26 검수에서 채택돼 고정.
+   ?sb=1 이면 방패치기가 맞는 순간의 쿵 소리(합성음)만 R1 세 가지(CC0 원본, audio/sonmat_new/shield_r1/)로 바꿔 듣는다. 휘두르는 소리, 몸에 맞는 소리, 방패 막기는 기존 그대로. 실행 중에는 NWSND.shieldOn = 0, 1.
+   ?ph=1 이면 캐릭터가 맞을 때의 합성 충격음만 R1 세 가지(CC0 녹음, audio/sonmat_new/player_hit_r1/)로 바꿔 듣는다. 남녀 목소리와 명중음 2안(전갈, 벌레, 화살)은 그대로. 실행 중에는 NWSND.hurtOn = 0, 1.
    ?bs=0 이면 수정 거수의 소리를 고치기 전으로 되돌린다.
    소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
 (function(){'use strict';
@@ -25,10 +28,10 @@ const HIT={sword:1.6,dagger:2.5,rapier:3.2,bow:1.8,staff:2};
 const OFF={sword:.034,dagger:.0174,rapier:.0146,staff:.0159,bow:.019},BOFF=.0435;
 /* R2: three takes each; the take just heard is never the next one. The two-handed take is weight only: the body sample (flesh, stone, bone ...) sounds as before, and the take
    stands where the synthesised thump was */
-const R2={staff:['weapons_r2/staff_attack_r2_',.42],bow:['weapons_r2/bow_attack_r2_',1.15],two:['weapons_r2/two_hit_r2_',.75],bow3:['weapons_r3/bow_attack_r3_',1.15],rapid:['skills_r2/skill_rapid_r2_',.77]},LAST={},RD='sonmat_new/',on2=()=>N.mode>=4;
+const R2={staff:['weapons_r2/staff_attack_r2_',.42],bow:['weapons_r2/bow_attack_r2_',1.15],two:['weapons_r2/two_hit_r2_',.75],bow3:['weapons_r3/bow_attack_r3_',1.15],rapid:['skills_r2/skill_rapid_r2_',.77],bash:['shield_r1/shield_hit_r1_',.6],hurt:['player_hit_r1/player_hit_r1_',.85]},LAST={},RD='sonmat_new/',on2=()=>N.mode>=4;
 const take=(k,spread,{smp,rnd},fv=1)=>{const l=LAST[k]||0,i=l?1+(l+Math.floor(Math.random()*2))%3:1+Math.floor(Math.random()*3);if(!smp(RD+R2[k][0]+i,{rate:rnd(1-spread,1+spread),v:R2[k][1]*fv}))return false;LAST[k]=i;return true};
 N.R2=R2;N.G={SW,HIT,BOW,OFF,BOFF};
-N.files=()=>[...(N.spirit?[1,2,3].map(i=>GH+i):[]),...(N.ask?Object.entries(R2).filter(e=>e[0]!='rapid').map(e=>e[1]).flatMap(a=>[1,2,3].map(i=>RD+a[0]+i)):[]),...(N.ask?['bow','dagger','rapier','staff','sword'].flatMap(k=>[DIR+k+'_attack',DIR+k+'_hit']):[])];
+N.files=()=>[...(N.spirit?[1,2,3].map(i=>GH+i):[]),...(N.ask?Object.entries(R2).filter(e=>e[0]!='rapid'&&e[0]!='bash'&&e[0]!='hurt').map(e=>e[1]).flatMap(a=>[1,2,3].map(i=>RD+a[0]+i)):[]),...(N.ask?['bow','dagger','rapier','staff','sword'].flatMap(k=>[DIR+k+'_attack',DIR+k+'_hit']):[])];
 N.set=m=>{N.mode=m;return m};
 N.swing=(w,{smp,rnd})=>{const k=w||'side',s=SW[k];if(!s||old(s[0]))return false;if(k=='staff'&&on2())return take('staff',.03,{smp,rnd});return smp(DIR+s[0]+'_attack',{rate:s[1]*rnd(.96,1.05),v:s[2]})};
 N.shoot=({smp,rnd})=>N.mode==6?take('bow3',.03,{smp,rnd}):N.mode==5?take('bow',.03,{smp,rnd}):!old('bow')&&smp(DIR+'bow_attack',{rate:rnd(.97,1.04),v:BOW,off:BOFF});
@@ -51,12 +54,20 @@ N.heavy=(o,w,{smp,rnd,n})=>{if(!N.boss||o.type!='sboss')return false;
    the sound it stands in for (the files are 7 to 22 dB quieter), with the true peak kept at or under -2 dB. nv: the waves of the thunder rain after the first step back */
 const SK={cast:['sp_fire_cast',5.2,0,.0585],fhit:['sp_fire_hit',4.2,.04,.0298],farrow:['sp_farrow',5,.06,.0504],charge:['sp_charge',8,0],thunder:['sp_thunder',7.2,.05],heal:['sp_heal',10,0,.0209],spring:['sp_spring',8,0],frost:['sp_frost',1.1,.03,.0109],strike:['skill_strike',1.9,.04,.0263],rapid:['skill_rapid',7,.04,.0241]},
   OWN={spFireCast:'cast',spFireHit:'fhit',spFarrow:'farrow',spHeal:'heal'},SD='sonmat_new/skills/';
-N.SK=SK;N.skillOn=+(/[?&]ns=([12])(?!\d)/.exec(location.search)||[0,0])[1];N.skillAsk=!!N.skillOn;
+N.SK=SK;N.skillOn=+(/[?&]ns=([123])(?!\d)/.exec(location.search)||[0,0])[1];N.skillAsk=!!N.skillOn;
 /* the three made again (?ns=2), at the gains of the sounds they stand in for, then lowered where the game measured too much: the hit from .95 (4.8 LU over in a phone's band), the volley from .80 (three together 1.1 LU over); the volley has three takes and never the same one twice running */
-const SK2={cast:['sp_fire_cast_r2',.85,0],fhit:['sp_fire_hit_r2',.66,.04]},SD2='sonmat_new/skills_r2/';N.SK2=SK2;{const f=N.files;N.files=()=>[...f(),...(N.skillAsk?[...Object.values(SK).map(a=>SD+a[0]),...Object.values(SK2).map(a=>SD2+a[0]),...[1,2,3].map(i=>RD+R2.rapid[0]+i)]:[])]}
+const SK2={cast:['sp_fire_cast_r2',.85,0],fhit:['sp_fire_hit_r2',.66,.04]},SD2='sonmat_new/skills_r2/';N.SK2=SK2;
+/* the fire hit once more (?ns=3): the R2 take with its bands set again, 40-300 Hz +2 dB, 300 Hz-4 kHz -4 dB, the top as it was; at the gain of the old sound */
+const SK3={fhit:['sp_fire_hit_r3',.95,.04,'sonmat_new/skills_r3/']};N.SK3=SK3;{const f=N.files;N.files=()=>[...f(),...(N.skillAsk?[...Object.values(SK).map(a=>SD+a[0]),...Object.values(SK2).map(a=>SD2+a[0]),...Object.values(SK3).map(a=>a[3]+a[0]),...[1,2,3].map(i=>RD+R2.rapid[0]+i)]:[])]}
+/* the shield's blow, under test (?sb=1): stands where the synthesised thump of the bash was, by the name the bash gives it. The strike and the rest that share the thump keep it */
+N.shieldOn=/[?&]sb=1(?!\d)/.test(location.search)?1:0;{const f=N.files,on=N.shieldOn;N.files=()=>[...f(),...(on?[1,2,3].map(i=>RD+R2.bash[0]+i):[])]}
+/* the hero struck, under test (?ph=1): stands where the synthesised thud was, softened by a crowd as that was (fv). The voice, and the blows that have a sound of their own, are not touched */
+N.hurtOn=/[?&]ph=1(?!\d)/.test(location.search)?1:0;{const f=N.files,on=N.hurtOn;N.files=()=>[...f(),...(on?[1,2,3].map(i=>RD+R2.hurt[0]+i):[])]}
+N.hurt=(fv,{smp,rnd})=>!!N.hurtOn&&take('hurt',.03,{smp,rnd},fv);
 N.skills=(FX,{smp,rnd})=>{for(const k of['spFireCast','spFireHit','spFarrow','spCharge','spThunder','spHeal','zap','boom','bow']){const old=FX[k];if(old)FX[k]=o=>{
-  const id=N.skillOn&&!(o&&o.mob)&&(o&&o.ns||OWN[k]);if(N.skillOn==2&&id=='rapid'&&take('rapid',.03,{smp,rnd}))return;
-  const b=N.skillOn==2&&SK2[id];if(b&&smp(SD2+b[0],{rate:rnd(1-b[2],1+b[2]),v:b[1]}))return;
+  if(o&&o.ns=='bash'){if(!(N.shieldOn&&take('bash',.03,{smp,rnd})))old(o);return}
+  const id=N.skillOn&&!(o&&o.mob)&&(o&&o.ns||OWN[k]);if(N.skillOn>=2&&id=='rapid'&&take('rapid',.03,{smp,rnd}))return;
+  const b=N.skillOn==3&&SK3[id]||N.skillOn>=2&&SK2[id];if(b&&smp((b[3]||SD2)+b[0],{rate:rnd(1-b[2],1+b[2]),v:b[1]}))return;
   const a=SK[id];if(!a||!smp(SD+a[0],{rate:rnd(1-a[2],1+a[2]),v:a[1]*(o&&o.nv||1),off:a[3]||0}))old(o)}}};
 window.NWSND=N;
 })();

@@ -34,7 +34,7 @@ M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=no
 /* 2 dB for 0.1 s, chosen by the maker's listening check (?duck=0 or ?duck=1.5 to compare, or PACK1.duck.on at run time): while a worm's blow or an arrow lands, the hero's cry and the weapon sounds
    that sound at that very moment step back by that much for 0.1 s (down in 5 ms, back up over the last 30 ms). The blow itself, the music and every other sound stay as they are.
    Blows close together share one step back: never deeper, and never longer than 0.12 s in all */
-const DK={on:+(/[?&]duck=(0|1\.5|2)(?![\d.])/.exec(location.search)||[0,2])[1],ms:.1,max:.12,by:{sworm:1,bandit:1},re:/^(hero\/|vo_|wep\/|hit_|sonmat_new\/(?!weapons\/bow_attack|weapons_r[23]\/bow_|skills_r2\/))/,n:0};
+const DK={on:+(/[?&]duck=(0|1\.5|2)(?![\d.])/.exec(location.search)||[0,2])[1],ms:.1,max:.12,by:{sworm:1,bandit:1},re:/^(hero\/|vo_|wep\/|hit_|sonmat_new\/(?!weapons\/bow_attack|weapons_r[23]\/bow_|skills_r[23]\/|shield_r1\/|player_hit_r1\/))/,n:0};
 let ds=-9,de=-9,dl=[];
 const low=x=>x.v*Math.pow(10,-DK.on/20),up=(x,t)=>{const e=de;x.g.setValueAtTime(low(x),Math.max(t,e-.03));x.g.linearRampToValueAtTime(x.v,e)};
 DK.hit=t=>{const run=t<de;if(!run)ds=t;const e=Math.min(t+DK.ms,ds+DK.max);if(run&&e<=de)return;const was=de;de=e;dl=dl.filter(x=>x.e>t);

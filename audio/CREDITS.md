@@ -176,3 +176,5 @@
 지팡이, 활 공격음과 양손검 명중음 R2(`audio/sonmat_new/weapons_r2/*.wav`, `?nw=4`와 `?nw=5`에서만 재생)는 OpenGameArt의 CC0 원본만 ChatGPT가 자르고 겹쳐 만들었습니다. 파일별 원본은 `audio/SOURCES-FILES.csv`에 있습니다.
 
 스킬 효과음 R2(`audio/sonmat_new/skills_r2/*.wav`, `?ns=2`에서만 재생)와 활 공격음 R3(`audio/sonmat_new/weapons_r3/*.wav`, `?nw=6`에서만 재생)도 OpenGameArt의 CC0 원본만 ChatGPT가 가공했습니다. 활 녹음은 Ben Jaszczak과 Brian Nelson(Still North Media)이 직접 녹음한 것입니다.
+
+화염구 명중 R3(`audio/sonmat_new/skills_r3/`, `?ns=3`), 방패치기 R1(`audio/sonmat_new/shield_r1/`, `?sb=1`), 피격음 R1(`audio/sonmat_new/player_hit_r1/`, `?ph=1`)도 제공 자료 기준 OpenGameArt의 CC0 원본입니다. 화염구 명중 R3는 R2 파일의 음역 비율만 Claude가 조정했고, 방패치기의 금속은 Vehicle(Jan Schupke), 젖은 수건은 qubodup의 녹음입니다.

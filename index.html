@@ -13413,8 +13413,8 @@ function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gende
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}
   P.hp=maxHp();P.mp=maxMp();closeUI();setName();
   /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
-  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),/* ?jobfx=2: what the big stage shows and watches (fieldfx/jobfx2.js) */info:{nm:P.nm,lv:P.lv,had:jOld.eq.w?nameK(jOld.eq.w):'',got:w?ITEMS[w].name:'',sk:{knight:'질풍 돌격',elf:'연속 사격',mage:'화염구'}[c],hp:()=>P.dead?0:P.hp,lite:()=>MOBILE||LQ>0},done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
-  log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
+  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),/* ?jobfx=2: what the big stage shows and watches (fieldfx/jobfx2.js) */info:{nm:P.nm,lv:P.lv,had:jOld.eq.w?nameK(jOld.eq.w):'',got:w?ITEMS[w].name:'',sk:{knight:'질풍 돌격',elf:'연속 사격',mage:'화염구'}[c],hp:()=>P.dead?0:P.hp,lite:()=>MOBILE||LQ>0},done:()=>toast(`${CL().t}로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}로 전직했습니다`,true)}
+  log(`${CL().t}로 전직했습니다.${w?` ${ITEMS[w].name}${(ITEMS[w].name.charCodeAt(ITEMS[w].name.length-1)-0xAC00)%28?'을':'를'} 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */

@@ -43,7 +43,7 @@ let S=null;
 /* ---------- opening ---------- */
 const start0=J.start;
 J.start=function(ent,o){const i=o.info,gd=o.neu&&o.neu.g=='f'?'f':'m';if(!i||S)return start0.apply(J,arguments);
-  const field=at=>start0.call(J,ent,{...o,info:null,old:at?null:o.old,at,snd:at?null:o.snd});
+  const field=at=>start0.call(J,ent,{...o,info:null,old:at?null:o.old,at,snd:at?null:o.snd,done:at?null:o.done/* 무대에서 이미 알려 줬으므로 작은 알림은 띄우지 않음 */});
   const s=S={cls:o.cls,o,i,field,p:J.PAL[o.cls],hp0:i.hp(),t0:-1,open:true,fired:{},seed:Math.floor(Math.random()*997)};
   /* 그림이 1.5초 안에 오지 않으면 필드 연출만 보여 준다 */
   Promise.race([Promise.all([load('squire_'+gd),load(o.cls+'_'+gd)]),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),1500))])

@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=13"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=14"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -10130,7 +10130,7 @@ const SND=(()=>{
   function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);rest9(el);
     el.addEventListener('error',()=>{if(MUS.el===el&&el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});return{el,g,name:null}}catch(e){return null}}
   function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;const t=A.currentTime;if(k=='bgm'){if(pref.bgm)musBus.gain.setTargetAtTime(.5*v,t,.05);musWet.gain.setTargetAtTime(v,t,.05)}else CB[k].gain.setTargetAtTime(v,t,.05)}
-  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(on&&pref.bgm&&!halted){const p=el.play();p&&p.catch&&p.catch(()=>{})}else el.pause()}
+  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(on&&pref.bgm&&!halted&&!PK.held){const p=el.play();p&&p.catch&&p.catch(()=>{})}else el.pause()}
   function smp(n,{rate=1,v=1,d=0}={}){const b=SB[n];if(!b)return false;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(outBus||sfxBus);s.start(now()+d);if(PK.duck&&PK.duck.on)PK.duck.add(n,g.gain,v,now(),d,b.duration/rate);return true}
   const pick=(k,n)=>k+(1+Math.floor(Math.random()*n));
   /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
@@ -10215,13 +10215,14 @@ const SND=(()=>{
       nextT+=e;step++}}}
   function setZone(z){want=z;if(S2.m)bgmPick2(z);else bgmPick(z)}
   function save(){try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}}
-  function setBgm(on){pref.bgm=on;save();if(musBus)musBus.gain.setTargetAtTime(on?.5*vol('bgm'):0,A.currentTime,.2);musRun(on)}
+  function setBgm(on){pref.bgm=on;PK.held=false;save();if(musBus)musBus.gain.setTargetAtTime(on?.5*vol('bgm'):0,A.currentTime,.2);musRun(on)}
   function setSfx(on){pref.sfx=on;save();if(sfxBus)sfxBus.gain.setTargetAtTime(on?.9:0,A.currentTime,.05)}
   let halted=false;
   function halt(){halted=true;try{musRun(false)}catch(e){}try{if(timer){clearInterval(timer);timer=null}}catch(e){}try{if(master)master.gain.setValueAtTime(0,A.currentTime)}catch(e){}try{if(A)A.close()}catch(e){}}
   function pause(){try{musRun(false);if(MUS.d2)MUS.d2.el.pause();if(A&&A.state=='running')A.suspend()}catch(e){}}
   function wake(){try{if(A&&!halted&&A.state!='running'&&A.state!='closed')A.resume();musRun(true)}catch(e){}}
   preTitle();
+  if(PK.guard)PK.guard({ctx:()=>A,mus:()=>MUS,run:musRun,pref,halted:()=>halted});
   /* fieldfx/pack1.js: the login music fades before the page loads again into the world; everything else goes on at once */
   let going=false;function leave(go){const el=MUS.el;if(!PK.login||!A||A.state!='running'||MUS.name!='title'||!el||el.paused||!pref.bgm){go();return}if(going)return;going=true;
     /* the page asks for the next one a little before the fade ends: this page plays on until the answer comes */

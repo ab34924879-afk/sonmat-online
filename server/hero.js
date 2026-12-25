@@ -95,7 +95,7 @@ module.exports=class Hero{
   walk(dt){const{P,S,path}=this,v=this.speed()*1.12;this.bud=Math.min(this.bud+v*dt,v*1.5);if(!path.length){this.stuck=0;return}let left=this.bud+this.ext,used=0,moved=0;
     while(path.length&&left>1e-4){const q=path[0],dx=q[0]-P.x,dy=q[1]-P.y,L=hyp(dx,dy);if(L<.004){path.shift();continue}const s=Math.min(L,left),x=P.x,y=P.y;S.hero(dx/L*s,dy/L*s,.26,dt);const g=hyp(P.x-x,P.y-y);left-=s;used+=s;moved+=g;if(hyp(q[0]-P.x,q[1]-P.y)<.02){path.shift();continue}if(g<s*.6||s<L){if(path.length>1&&g<s*.6)path.shift();else break}}
     const b=Math.min(this.bud,used);this.bud-=b;this.ext=Math.max(0,this.ext-(used-b));const e=path.length?hyp(path[path.length-1][0]-P.x,path[path.length-1][1]-P.y):0;
-    if(e>.1&&moved<this.speed()*dt*.3){this.stuck+=dt;if(e>.5&&this.stuck>.35||this.stuck>1.2)this.correct()}else this.stuck=0}
+    if(e>.1&&moved<this.speed()*dt*.3){this.stuck+=dt;if(e>.25&&this.stuck>.2||this.stuck>.7)this.correct()}else this.stuck=0}
   /* 돌격, 물러나기, 순간이동은 걷기보다 빠르다: 그 직업이 그 간격으로만 */
   leap(k,x,y){const L=LEAP[k],t=this.room.time;if(!L||this.P.cls!==L.cls||t<(this.lcd[k]||0)){this.room.reject(this,'leap','쓸 수 없는 이동 스킬 '+k);return}this.lcd[k]=t+L.cd*.85;
     if(k!=='blink'){this.ext=Math.min(9,this.ext+L.len);return}const P=this.P;if(!(isFinite(x)&&isFinite(y))||hyp(x-P.x,y-P.y)>L.len+.8||!this.F.free(x,y,.2,false)){this.room.reject(this,'leap','순간이동할 수 없는 곳');this.correct();return}this.path.length=0;P.x=x;P.y=y;if(!this.S.room(x,y)){this.setDown(x,y);this.correct()}}
@@ -119,7 +119,7 @@ module.exports=class Hero{
     if(q.k==='frost'&&!m.dead&&!this.miss)m.slowU=R.time+3;
     let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.fought=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
     if(this.miss)R.log('miss',{m:m.sid,u:this.uid,s:q.s,w:this.miss});
-    this.send({k:'hr',s:q.s,m:m.sid,l:m.life&255,d:dmg,c:this.crit?1:0,w:this.miss,hp:Math.max(0,m.hp)});
+    const r={k:'hr',s:q.s,m:m.sid,l:m.life&255,d:dmg,c:this.crit?1:0,w:this.miss,hp:Math.max(0,m.hp)};this.send(r);R.hr.push([r,m,m.life]);
     for(let i=0;i<this.kills.length;i++){const[o,a]=this.kills[i],b=i+1<this.kills.length?this.kills[i+1][1]:this.drops.length;R.killed(o,this,this.drops.slice(a,b))}this.kills.length=0;this.drops.length=0;this.G.set({mobs:this.mobs})}
   /* 사슬 당기기: 가까운 순서로 네 마리까지 */
   pull(ids){const R=this.room,t=R.time;if(this.P.cls!=='knight'||t<(this.lcd.pull||0)||!Array.isArray(ids)||!this.alive)return R.reject(this,'pull','쓸 수 없는 스킬');this.lcd.pull=t+12*.9;this.fought=t;let n=0;for(const i of ids.slice(0,4)){const m=R.byId.get(i);if(!m||m.dead||m.t.boss||m.t.guard||m.lay!==this.P.lay||this.G.dist(this.P,m)>5.4||!this.F.los(this.P.x,this.P.y,m.x,m.y))continue;const dx=this.P.x-m.x,dy=this.P.y-m.y,l=hyp(dx,dy)||1,c=m.st==='chase'&&m.tgt;m.aggro=true;m.st='chase';m.sw=0;R.aim(m,this,c);if(l>1.25){m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:l-1.15,dur:.32,t:-.17}}n++}return n}

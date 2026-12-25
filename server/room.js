@@ -8,7 +8,7 @@ const TI=new Map(W.types.map((t,i)=>[t,i]));
 const PICK=.65,OWN=15,LAST=60;/* 줍는 거리(칸), 가장 많이 때린 유저만 줍는 시간(초), 땅에 남는 시간(초) */
 module.exports=class Room{
   constructor(o={}){this.o=o;this.test=!!o.test;this.time=0;this.tickN=0;this.dt=1/30;this.t0=Date.now();this.mobs=[];this.byId=new Map();this.heroes=new Map();this.projN=0;this.dropN=0;this.logN=0;this.logs=[];this.epoch=Date.now().toString(36);this.people=new Map();this.stat={fix:0,rej:{},hits:0,kills:0,tick:[],peak:0};this.day={get night(){const s=(Date.now()/1000)%7200;return s>=3600&&s<7200}};
-    this.grid=W.floors.map(()=>new Map());this.drops=new Map();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();
+    this.grid=W.floors.map(()=>new Map());this.drops=new Map();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();this.hr=[];
     W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));this.bossTick()}
   add(o){const t=W.MT[o.type],m={sid:o.sid,type:o.type,ti:TI.get(o.type),t,lay:o.lay,x:o.x,y:o.y,hx:o.x,hy:o.y,hp:t.hp,st:'idle',wt:Math.random()*3,tx:o.x,ty:o.y,cd:0,fl:0,dead:!!(t.boss&&!o.tmp&&!o.up),die:0,resp:0,face:1,ph:Math.random()*6,aggro:false,lunge:0,life:0,own:null,tgt:null,fresh:1,gname:o.gname,dm:null};
     this.mobs.push(m);this.byId.set(m.sid,m);this.put(m);if(m.dead)this.deadL.add(m);return m}
@@ -84,6 +84,7 @@ module.exports=class Room{
     if(this.heroes.size)this.assign();
     for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.stat.err=(this.stat.err||0)+1;if(this.stat.err<20||this.test)console.error('step',h.uid,e);if(this.o.strict)throw e}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
       for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase'){m.dm=null;m.tgt=null}else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
+    /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
   /* 곧게 나는 화살과 독침은 길에 선 다른 유저도 맞힌다 */
   projOthers(h,q,dt){for(const o of this.heroes.values())if(o!==h&&o.alive&&o.P.lay===h.P.lay&&hyp(o.P.x-q.x,o.P.y-q.y)<.45&&!o.F.town(o.P.x,o.P.y)&&!q.m.dead){o.hurt(q.m,q.k==='sting'?.9:.8,q.k==='bolt'||q.k==='fbolt'?1:0);if(q.k==='sting')o.send({k:'dot',t:4,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m.sid});h.eproj.splice(h.eproj.indexOf(q),1);return}}
@@ -110,7 +111,7 @@ module.exports=class Room{
     for(const k of gone){b.writeUInt16LE(k,p);p+=2}for(const[i,x,y,d,f]of H){b.writeUInt16LE(i,p);b.writeUInt16LE(x,p+2);b.writeUInt16LE(y,p+4);b[p+6]=d;b[p+7]=f;p+=8}for(const k of hg){b.writeUInt16LE(k,p);p+=2}
     return Buffer.concat([b.subarray(0,p),q])}
   /* ---------- 시험용 ---------- */
-  state(l,x,y,r){const mobs=[];for(const m of this.mobs){if(l!=null&&m.lay!==l||x!=null&&hyp(m.x-x,m.y-y)>(r||30)||x==null&&!m.tgt&&!this.live.has(m)&&m.sid<59000)continue;const s=m._sp;mobs.push({id:m.sid,life:m.life,type:m.type,lay:m.lay,x:+m.x.toFixed(3),y:+m.y.toFixed(3),hp:Math.max(0,Math.round(m.hp)),max:m.t.hp,dead:m.dead,st:m.st,target:m.tgt?m.tgt.uid:null,air:(m.jz||0)>4,side:s?[+s.px.toFixed(2),+s.py.toFixed(2)]:m._side||[0,0]})}
+  state(l,x,y,r){const mobs=[];for(const m of this.mobs){if(l!=null&&m.lay!==l||x!=null&&hyp(m.x-x,m.y-y)>(r||30)||x==null&&!m.tgt&&!this.live.has(m)&&m.sid<59000)continue;const s=m._sp;mobs.push({id:m.sid,life:m.life,type:m.type,lay:m.lay,x:+m.x.toFixed(3),y:+m.y.toFixed(3),hp:Math.max(0,Math.round(m.hp)),max:m.t.hp,dead:m.dead,st:m.st,target:m.tgt?m.tgt.uid:null,air:(m.jz||0)>4,act:(m.act&&m.act.k||'')+(m.push?'P':''),side:s?[+s.px.toFixed(2),+s.py.toFixed(2)]:m._side||[0,0]})}
     return{tick:this.tickN,t:Math.round(this.time*1000),mobs,users:[...this.heroes.values()].map(h=>({uid:h.uid,id:h.hid,lay:h.P.lay,x:+h.P.x.toFixed(3),y:+h.P.y.toFixed(3),dead:h.dead,online:!!h.conn,seq:h.inSeq||0})),drops:[...this.drops.values()].map(d=>({id:d.id,x:d.x,y:d.y,it:d.it||d.k,n:d.n,owner:d.us}))}}
   /* 원하는 곳에 몬스터 n마리. clear: 둘레의 다른 몬스터는 시험이 끝날 때까지 치운다. hp: 몇 배로 */
   place(o){const l=o.lay|0,x=+o.x,y=+o.y,n=Math.min(200,o.n|0),types=[].concat(o.type||'orc').filter(t=>W.MT[t]),F=W.floors[l],r0=o.r0==null?2.5:+o.r0,ids=[];if(!F||!(x>0&&y>0)||!types.length)return{error:'x, y, type을 확인하세요'};

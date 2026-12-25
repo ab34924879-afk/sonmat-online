@@ -114,7 +114,6 @@ const HV=[0,0,0,1,0],FEET=.42;
 function yield_(m,ux,uy,dt){const P=G.P,px=m.x-P.x,py=m.y-P.y,a=px*ux+py*uy,c=px*-uy+py*ux;if(a<-.2||a>1.1||Math.abs(c)>=FEET)return;const k=(c||m._cr-.5)>0?1:-1,s=Math.min(FEET-Math.abs(c),Math.max(3,G.speed(m)*1.5)*dt);
   m.ak=0;m._yu=now+K.yt;m._ht=now;G.move(m,-uy*k*s,ux*k*s,.3,true);m._hd=Math.atan2(ux*k,-uy*k);m._mvd=1}
 /* ---------- drawing ---------- */
-C.aside=(m,h,q,dt)=>{let w=0;if(h&&q[0]<h[2]&&q[2]>h[0]&&q[1]<h[3]&&q[3]>h[1]){const a=h[2]-q[0]+2,b=h[0]-q[2]-2;w=G.iso(m.x,m.y)[0]>=(h[0]+h[2])/2?a:b;if(Math.abs(w)>46)w=Math.sign(w)*46}const c=m._lpx||0,n=c+(w-c)*Math.min(1,dt*9);return Math.abs(n)<.05&&!w?0:n};
 /* ---------- choosing by what is seen ---------- */
 /* a finger lands a few px off, and people aim at the part of a monster they can see, mostly at its middle. So each monster is asked:
    had it been the one aimed at, how likely is a finger exactly here? Its visible part (owned pixels, feet included) is what counts, never the hidden

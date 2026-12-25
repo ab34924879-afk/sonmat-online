@@ -26,7 +26,7 @@ const base=k=>String(k).split('+')[0];
 function allow(k,how){const g=OF.get(base(k));return g=='START'||g=='MAIN'||g=='HARD'&&how!='shop'}
 const on=typeof location!='undefined'&&/[?&]gearopen=1(&|$)/.test(location.search);
 const api={on,LIST,group:k=>OF.get(base(k))||null,allow,
-  /* 화면에서 부르는 검사: 시험판이 꺼져 있으면 언제나 통과 */
-  ok:(k,how)=>!on||allow(k,how)};
+  /* 게임이 부르는 검사: 꺼져 있으면 언제나 통과. 서버는 불러온 뒤 GEAROPEN.on = true 로 켠다 */
+  ok:(k,how)=>!api.on||allow(k,how)};
 if(typeof module!='undefined'&&module.exports)module.exports=api;else root.GEAROPEN=api;
 })(typeof window!='undefined'?window:globalThis);

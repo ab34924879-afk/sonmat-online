@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=9"></script><script src="fieldfx/pack1.js?v=25"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=10"></script><script src="fieldfx/pack1.js?v=26"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -11956,7 +11956,7 @@ const KN=(()=>{
   const dawnInfo=()=>({ic:SKI.dawn,name:'여명의 가호',short:'여명가호',desc:`${DSEC/60}분 동안 공격력 +3, AC -3. 새벽빛이 몸을 감싸고 은은한 금빛이 머물러요. 여명기사 전용.`,cost:`MP ${DMP}`,use:dawn});
   const dawnOn=()=>P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0);
   function dawn(){if(!started||P.dead)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}if(!knows('sk:dawn')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<DMP){return}
-    P.mp-=DMP;addBuff('dawn',1,DSEC);DC={t:0};SND.play('buffOn');float(P.x,P.y,'여명의 가호','#ffe2a0','sm');P.shotT=.4;P.cv='cD'}
+    P.mp-=DMP;addBuff('dawn',1,DSEC);DC={t:0};SND.play('buffOn',{ns:'dawn'});float(P.x,P.y,'여명의 가호','#ffe2a0','sm');P.shotT=.4;P.cv='cD'}
   /* the cast: a ring of light rising over the body, a soft flash; plus the lasting aura */
   function dawnDraw(side){const s=spr(),on=dawnOn();if(!on&&!DC)return;ctx.save();ctx.globalCompositeOperation='lighter';
     if(DC){const t=DC.t;
@@ -11975,7 +11975,7 @@ const KN=(()=>{
   const starInfo=()=>({ic:SKI.star,name:'별빛 각성',short:'별빛각성',desc:`${DSEC/60}분 동안 주문력 +3, MP 자연 회복 1.5배. 별자리가 몸을 한 바퀴 감싸고, 작은 별들이 가슴께를 천천히 돌아요. 별술사 전용 · 지팡이 필요 없음.`,cost:`MP ${SMP}`,use:star});
   const starOn=()=>P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0);
   function star(){if(!started||P.dead)return;if(P.cls!='mage'){toast('별술사 전용 기술이에요');return}if(!knows('sk:star')){toast('스킬 상인에게서 배워야 해요');return}if(P.mp<SMP){return}
-    P.mp-=SMP;addBuff('star',1,DSEC);const st=[];for(let i=0;i<7;i++)st.push([i/7*6.283+rnd(-.3,.3),rnd(-70,-14),rnd(.8,1.15)]);SC={t:0,st};SND.play('buffOn');float(P.x,P.y,'별빛 각성','#c8d4ff','sm');P.shotT=.4;P.cv='cD'}
+    P.mp-=SMP;addBuff('star',1,DSEC);const st=[];for(let i=0;i<7;i++)st.push([i/7*6.283+rnd(-.3,.3),rnd(-70,-14),rnd(.8,1.15)]);SC={t:0,st};SND.play('buffOn',{ns:'star'});float(P.x,P.y,'별빛 각성','#c8d4ff','sm');P.shotT=.4;P.cv='cD'}
   /* the cast: seven stars appear around the body, a constellation line runs through them while they turn, then they fall into the chest;
      the lasting aura: a faint violet pool and a few small stars circling the chest on a tilted ring */
   function starDraw(side){const s=spr(),on=starOn();if(!on&&!SC)return;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -12597,7 +12597,7 @@ function front(){const k=br();if(k)aura(k,1)}
 const need=(k,w)=>{if(!started||P.dead||P.voy)return false;if(!has(k)){toast('2차 전직 기술이에요');return false}if(w&&wKind()!=w){float(P.x,P.y,w=='bow'?'활 필요':'지팡이 필요','#ddd');return false}return true};
 const has=k=>{const b=B();return!!(b&&b.sk.includes(k))};
 const FX=[];let SANC=null;
-function buff(k,kind,mp,nm,col,c2){if(!need(k))return;if(P.mp<mp)return;P.mp-=mp;addBuff(kind,1,300);SND.play('buffOn');float(P.x,P.y,nm,col,'sm');P.shotT=.4;P.cv='cD';
+function buff(k,kind,mp,nm,col,c2){if(!need(k))return;if(P.mp<mp)return;P.mp-=mp;addBuff(kind,1,300);SND.play('buffOn',{ns:'buff'});float(P.x,P.y,nm,col,'sm');P.shotT=.4;P.cv='cD';
   skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.2,t:0,life:.5,c:c2});
   const n=lite()?10:18;for(let q=0;q<n;q++)parts.push({x:P.x,y:P.y,vx:Math.cos(q/n*6.28)*1.8,vy:Math.sin(q/n*6.28)*1.8,z:8,vz:45,t:0,life:.6,col:q%2?col:'#ffffff'})}
 const stun=(q,s)=>{if(q.t.boss)return;q.hs=Math.max(q.hs||0,s);q.j2r=time+s};

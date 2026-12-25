@@ -31,7 +31,7 @@ function clean(s){const o=fresh();if(!s||typeof s!='object')return o;for(const k
 /* 새기기 전에 묻기: {why} 또는 {how, mat, gold} */
 function quote(s,id,k,gold){if(typeof k!='string'||!own(KIND,k))return{why:'없는 특성이에요'};const r=own(s.tr,id)?s.tr[id]:null;if(r&&r.c==k)return{why:'이미 새겨진 특성이에요'};
   const how=!r?'first':r.k.includes(k)?'back':'change',c=COST[how],o={how,mat:c.mat,gold:c.gold};
-  if(s.mat[k]<c.mat)o.why=`${KIND[k].mat}이(가) ${c.mat-s.mat[k]}개 모자라요`;else if(!(gold>=c.gold))o.why='금화가 부족해요';return o}
+  if(s.mat[k]<c.mat)o.why=`${KIND[k].mat} ${c.mat-s.mat[k]}개가 더 필요해요`;else if(!(gold>=c.gold))o.why='금화가 부족해요';return o}
 /* 새기기, 바꾸기, 되돌리기. 되면 재료를 빼고 기록을 고친다. 금화는 부른 쪽에서 함께 뺀다. 실패할 확률은 없다 */
 function engrave(s,id,k,gold){const o=quote(s,id,k,gold);if(o.why)return o;s.mat[k]-=o.mat;const r=own(s.tr,id)?s.tr[id]:s.tr[id]={c:k,k:[]};r.c=k;if(!r.k.includes(k))r.k.push(k);return o}
 const drop=(s,id)=>{if(own(s.tr,id))delete s.tr[id]};

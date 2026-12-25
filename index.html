@@ -8884,7 +8884,7 @@ const fmtN=n=>n>=1e12?(n/1e12).toFixed(n>=1e13?0:1)+'조':n>=1e8?(n/1e8).toFixed
 /* accounts: id + password. Each account has its own save slot on this device; with CLOUD on, the slot is mirrored to the server. */
 /* B-197 B-198: these trials put new things in a save, so they keep their own save box and never sign in to the server */
 const GTBOX=TRAIT.on||GEARTRIAL.bow;
-const SKEY0=GTBOX?'sonmat-gear-trial-v1':'ashen-frontier-proto-v1',AKEY='ashen-frontier-accounts';
+const SKEY0=GTBOX?'sonmat-gear-trial-v1':'ashen-frontier-proto-v1',AKEY=GTBOX?'sonmat-gear-trial-accounts':'ashen-frontier-accounts';
 const ACCTS=(()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'{}')||{}}catch(e){return{}}})();
 /* Firebase project for cloud saves (public web config, safe to ship). Empty = device-only saves like before. */
 const FB=GTBOX?{}:{apiKey:'AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',projectId:'sonmat-online'};
@@ -11180,7 +11180,7 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
   save();renderEnh();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
 /* B-197 trial screens: material gain on a kill, and engraving at the smith (weapon shops). Nothing here runs without ?trait=1 */
 const TRAITUI={sel:'',arm:'',
-  kill(m){const t=m.t,k=TRAIT.kindOf(t);if(!k||R()>=TRAIT.chance(t))return;const n=++TRAIT.s.mat[k];log(`${TRAIT.KIND[k].mat}을(를) 얻었습니다. (${n}개)`,'#cfe8ff')},
+  kill(m){const t=m.t,k=TRAIT.kindOf(t);if(!k||R()>=TRAIT.chance(t))return;const n=++TRAIT.s.mat[k];log(`특성 재료를 얻었습니다: ${TRAIT.KIND[k].mat} (${n}개)`,'#cfe8ff')},
   list(){const o=[];for(const s of['w'])if(INV.eq[s])o.push({k:INV.eq[s],s});INV.bag.forEach((k,i)=>{if(IT(k).slot=='w')o.push({k,i})});return o},
   tab(kind){const T=$('tabBuy').parentNode;let b=$('tabTrait');if(!b){b=document.createElement('button');b.id='tabTrait';b.textContent='특성 새기기';b.onclick=()=>{SND.play('click');this.sel=this.arm='';this.draw()};T.appendChild(b)}
     b.hidden=kind!='weapon'&&kind!='smith';b.classList.remove('on')},
@@ -11190,7 +11190,7 @@ const TRAITUI={sel:'',arm:'',
       if(on)for(const k in K){const q=TRAIT.quote(S,id,k,P.gold),cur=S.tr[id]&&S.tr[id].c==k,ask=this.arm===k;h+=row('',K[k].n,cur?'새겨져 있음':'',`${K[k].t} 몬스터에게 피해 +${Math.round(K[k].up*100)}%`+(cur?'':` · ${q.how=='back'?'되돌리기':K[k].mat+' '+Math.min(S.mat[k],q.mat)+'/'+q.mat} · ${won(q.gold)} 금화`+(q.why?` · ${q.why}`:'')),cur?'':`<button data-tk="${k}"${q.why?' disabled':''}>${ask?'한 번 더 눌러 확정':q.how=='first'?'새기기':q.how=='back'?'되돌리기':'바꾸기'}</button>`)}});
     h+='<p class="hint">실패하지 않아요. 무기와 강화 수치는 그대로예요. 한 번 새긴 특성은 재료 없이 되돌릴 수 있어요. 비용은 시험값이에요.</p>';const L=$('shopL'),y=L.scrollTop;L.innerHTML=h;L.scrollTop=y;shopGold(`가방 ${INV.bag.length}/${BAG_MAX}`)},
   go(k){const w=this.list()[+this.sel];if(!w)return;const S=TRAIT.s;let id=TRAIT.idOf(w.k),nk=w.k;const q=TRAIT.quote(S,id,k,P.gold);if(q.why){toast(q.why);return}if(this.arm!==k){this.arm=k;this.draw();return}
-    if(!id){id=String(++S.n);nk=TRAIT.tag(w.k,id)}const o=TRAIT.engrave(S,id,k,P.gold);P.gold-=o.gold;if(w.s)INV.eq[w.s]=nk;else INV.bag[w.i]=nk;this.arm='';save();SND.play('enhOk');log(`${nameK(nk)}에 ${TRAIT.KIND[k].n}을(를) 새겼습니다.`,'#ffd23f');this.draw()}};
+    if(!id){id=String(++S.n);nk=TRAIT.tag(w.k,id)}const o=TRAIT.engrave(S,id,k,P.gold);P.gold-=o.gold;if(w.s)INV.eq[w.s]=nk;else INV.bag[w.i]=nk;this.arm='';save();SND.play('enhOk');log(`${nameK(nk)}에 새긴 특성: ${TRAIT.KIND[k].n}`,'#ffd23f');this.draw()}};
 if(TRAIT.on)$('shopL').addEventListener('click',e=>{const b=e.target.closest('[data-tw],[data-tk]');if(!b)return;e.stopPropagation();if(b.dataset.tw!=null){SND.play('click');TRAITUI.sel=TRAITUI.sel===b.dataset.tw?'':b.dataset.tw;TRAITUI.arm='';TRAITUI.draw()}else TRAITUI.go(b.dataset.tk)});
 const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp||!!window.__INT.on;
 /* b615 PC: the full name of an item appears at once when the mouse is over its bag or hotbar slot (the browser's own title came late and small) */

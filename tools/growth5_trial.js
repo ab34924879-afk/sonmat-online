@@ -20,7 +20,7 @@ const probe=`(()=>{const o={g:!!window.GROW5,lv:P.lv,xp:P.xp,key:SKEY,cloud:CLOU
   started=true;P.dead=false;setLayer(0);o.kill={};for(const[L,nm]of[[27,'돌이마 들소'],[20,'돌이마 들소'],[30,'돌이마 들소'],[29,'폐허 창지기'],[15,'협곡 파수장'],[39,'협곡 파수장'],[5,'회색 늑대']]){const m=mobs.find(m=>m.t.name==nm&&!m.dead);if(!m){o.kill[L+nm]=null;continue}P.lv=L;P.xp=0;kill(m);o.kill[L+nm]=P.xp}
   P.lv=20;P.xp=xpNeed(20)-1;{const m=mobs.find(m=>m.t.name=='돌이마 들소'&&!m.dead);if(m)kill(m)}o.up=[P.lv,P.xp];save();
   o.drop=[];if(window.GROW5)for(let L=1;L<=39;L++)for(let m=11;m<39;m++)if(GROW5.xp({lv:m+1},L)<GROW5.xp({lv:m},L))o.drop.push([L,m]);
-  const HB=window.HUNTBOARD;o.note=HB?['desert','rough','tower1','dun','wa','wb'].map(k=>HB.A[k]?(HB.A[k].fix||HB.A[k]).note:null):null;o.fire=HB.B.find(b=>b.L.includes('nest')).L;return o})()`;
+  const HB=window.HUNTBOARD;o.note=HB?['desert','rough','tower1','dun','wa','wb'].map(k=>HB.A[k]?(HB.A[k].fix||HB.A[k]).note:null):null;o.fire=HB.B.find(b=>b.L.includes('nest')).L;o.fnote=HB.A.fire.note;return o})()`;
 const a=await boot('?wmap3=1&grow5=1',G5,probe),b=await boot('?wmap3=1',null,probe),c=await boot('',null,probe),d=await boot('?grow5=1',null,`({g:!!window.GROW5,lv:P.lv,key:SKEY,cloud:CLOUD.on})`);
 T('시험 저장 자리에서만 읽음',a.g&&a.lv===30&&a.xp===1000&&a.key.includes(':grow5'),[a.lv,a.xp]);T('서버 저장이 꺼짐',a.cloud===false&&b.cloud===true);
 T('시험판에서 저장해도 진짜 저장은 한 글자도 같음',a.real===REAL);
@@ -33,6 +33,7 @@ T('24레벨 높아도 10레벨 차이까지만',near(k['15협곡 파수장'],B(1
 T('더 높은 몬스터가 경험치를 덜 주는 곳 없음 (유저 1~39, 몬스터 11~39)',!a.drop.length,a.drop.slice(0,5));
 T('레벨이 오르고 남은 경험치가 이어짐',a.up[0]===21&&a.up[1]>0,a.up);
 T('22~24, 28~29, 30, 34레벨 안내',/22~24/.test(a.note[0])&&/22~24/.test(a.note[1])&&/28~29/.test(a.note[2])&&/28~29/.test(a.note[3])&&/30부터/.test(a.note[4])&&/34부터/.test(a.note[5]),a.note);
+T('화염의 섬은 레벨 16부터',/레벨 16부터/.test(a.fnote),a.fnote);
 T('잿불 마을 게시판에 사막과 거친 땅',a.fire.includes('desert')&&a.fire.includes('rough'),a.fire);
 T('성장 시험판을 끄면 필요 경험치와 10% 손실이 그대로',!b.g&&!c.g&&''+b.need===''+c.need&&c.loss[4]===100000&&c.loss[6]===100000,c.need);
 T('?wmap3 없이 grow5만 붙이면 켜지지 않음',!d.g&&d.lv===30&&d.cloud===true&&!d.key.includes('grow5'),d);

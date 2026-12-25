@@ -34,8 +34,8 @@ function apply(e){E=e;const{MT,XPN,mobs,O,id,NPCS,DV,BLD}=e;
   if(w)NPCS.push({kind:'store',x:w.i+1.5,y:w.j+3.6,name:'창고지기 모루',title:'창고'});
   /* 사냥 안내판 두 개 (기존 게시판을 그대로 씀)와 기존 게시판의 사냥터 목록 */
   const HB=window.HUNTBOARD;if(HB){const fx=(a,b,n,z,note)=>({fix:{n,lo:KIND[a][1],hi:KIND[b-1][1],mobs:KIND.slice(a,b).map(k=>k[0]),boss:null,note,at:{x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}}});HB.A.wa=fx(0,4,'바람 풀밭',ZONE.A,'넓은 풀밭이에요. 레벨 30부터 알맞고, 빠른 표범이 오래 따라와요.');HB.A.wb=fx(4,9,'무너진 성벽',ZONE.B,'성벽 뒤에서 돌이 날아와요. 레벨 34부터 알맞고, 길목을 하나씩 잡으세요.');
-    /* 레벨별 안내 (4차 검수 승인): 22~24는 사막과 거친 땅, 28~29는 탑 1층과 지하던전 2층, 30부터 A, 34부터 B */
-    for(const[k,t]of[['desert','레벨 22~24에게 알맞아요. '],['rough','레벨 22~24에게 알맞아요. '],['tower1','레벨 28~29에게 알맞아요. '],['dun','2층은 레벨 28~29에게도 알맞아요. ']])if(HB.A[k])HB.A[k].note=t+HB.A[k].note;
+    /* 레벨별 안내 (4차 검수 승인. 16부터 화염의 섬은 직업 균형 3차 측정에 따른 시험 안내): 22~24는 사막과 거친 땅, 28~29는 탑 1층과 지하던전 2층, 30부터 A, 34부터 B */
+    for(const[k,t]of[['fire','레벨 16부터 바깥쪽 용암 사냥개에 도전할 만해요. '],['desert','레벨 22~24에게 알맞아요. '],['rough','레벨 22~24에게 알맞아요. '],['tower1','레벨 28~29에게 알맞아요. '],['dun','2층은 레벨 28~29에게도 알맞아요. ']])if(HB.A[k])HB.A[k].note=t+HB.A[k].note;
     for(const o of HB.B)if(o.L.includes('fire')&&!o.L.includes('desert'))o.L.push('desert','rough');
     for(const o of HB.B)if(o.L.includes('tower1'))o.L.splice(o.L.indexOf('tower1'),0,'wa','wb');
     for(const o of[{t:'평원 서쪽 문',x:552,y:402,L:['brave','wa','wb','tower1','tower2']},{t:'용기의 탑 앞',x:579,y:370,L:['wa','tower1','tower2','wb','brave']}]){const q=e.freeNear(o.x+.5,o.y+.5),i=Math.floor(q.x),j=Math.floor(q.y);O[id(i,j)]=10;NPCS.push({kind:'hunt',x:i+.5,y:j+.5,name:o.t,title:'사냥 정보 게시판',hb:o})}}

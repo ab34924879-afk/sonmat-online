@@ -1,8 +1,8 @@
 /* 손맛 온라인 · 상점과 창고 새 화면 (시안). 주소에 ?trade=a (거래 장부) 또는 ?trade=b (보관함)를 붙일 때만 읽는다. 기본은 예전 화면 그대로.
    모양만 새로 만들고 가격, 되팔기 값, 칸 수, 파는 물건은 게임의 값을 그대로 읽는다 (init으로 받는 G).
    물건과 금화가 움직이는 일은 모두 tx() 하나를 지난다: 옮기기 전을 적어 두고, 옮긴 뒤 합계를 맞춰 보고, 저장이 됐는지 다시 읽어 보고, 하나라도 어긋나면 되돌린다.
-   tx()는 요청 하나를 보내고 답을 기다리는 꼴이다. 지금은 G.send가 없어 기기 안에서 처리하고, 서버가 거래를 맡으면 G.send(req)로 이어진다 (docs/plan/상점창고-서버거래-설계.md).
-   장비 잠금은 시안이다: 게임 저장 데이터에는 쓰지 않고 따로 둔 자리(LOCK)에만 적는다. */
+   서버가 캐릭터를 맡으면(SHARED.own) 거래와 잠금은 모두 SHARED.trade()로 묻고, 기기는 물건과 금화를 스스로 바꾸지 않는다 (docs/plan/상점창고-서버거래-설계.md).
+   서버가 없을 때의 장비 잠금은 시안이다: 게임 저장 데이터에는 쓰지 않고 따로 둔 자리(LOCK)에만 적는다. */
 window.TRADE=(()=>{
 let G=null,ov=null,S=null,busy=false,fxT=0,tip=null,wide=false/* 폰 세로에서 상세를 펼쳤는지. 상점을 옮겨 다녀도 그대로 */;
 const $=q=>ov.querySelector(q),won=n=>Math.floor(n||0).toLocaleString('ko-KR'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -54,7 +54,14 @@ function stock(){const few=S.n.starter&&(S.kind=='armor'||S.kind=='weapon'),out=
 const owned=k=>isC(k)?G.CONS[k].get()||0:G.INV.bag.filter(x=>G.baseK(x)==k).length+Object.values(G.INV.eq).filter(x=>x&&G.baseK(x)==k).length;
 const price=k=>isC(k)?G.CONS[k].price:G.ITEMS[k].price,room=()=>G.BAG_MAX-G.INV.bag.length;
 const maxBuy=k=>{const m=Math.floor(G.P.gold/price(k));return Math.max(0,Math.min(999,isC(k)?m:Math.min(m,room())))};
-const cnt=k=>G.INV.bag.filter(x=>x==k).length;
+/* 서버가 맡은 캐릭터인지. need: 서버로 하기로 한 접속인데 아직 이어지지 않았으면 기기 안에서 거래하지 않는다 */
+const SV=()=>!!(window.SHARED&&SHARED.own),need=()=>!!window.SHARED&&!SHARED.own&&/[?&]srvtok=/.test(location.search);
+/* 판매 줄의 이름표: 'w_knight+7'은 잠기지 않은 같은 장비 묶음, 'w_knight+7#12'는 번호 12의 잠근 장비 하나 (서버일 때만) */
+const kOf=r=>r?r.split('#')[0]:r,uOf=r=>r&&r.includes('#')?+r.split('#')[1]:null;
+const uids=sd=>SHARED.ids[sd=='s'?'store':'bag'],lku=u=>!!SHARED.ids.lock[u];
+const openIds=k=>uids('b').filter((u,i)=>G.INV.bag[i]===k&&!lku(u));
+const cnt=r=>!SV()?G.INV.bag.filter(x=>x==r).length:uOf(r)!=null?+uids('b').includes(uOf(r)):openIds(r).length;
+const sellKeys=()=>SV()?[...new Set(G.INV.bag.map((k,i)=>lku(uids('b')[i])?k+'#'+uids('b')[i]:k))]:[...new Set(G.INV.bag)];
 
 /* ---------- 거래 ---------- */
 const consAll=()=>{const o={};for(const k in G.CONS)o[k]=G.CONS[k].get()||0;return o};
@@ -64,7 +71,7 @@ function restore(s){const P=G.P;P.gold=s.g;P.bank=s.b;P.sc=s.sc;put(P.store,s.st
 /* 가진 것 전부(가방+창고, 금화+맡긴 금화)의 합계 */
 const tally=s=>{const o={gold:s.g+s.b};for(const k of s.bag.concat(s.st))o[k]=(o[k]||0)+1;for(const k in s.c)o['c:'+k]=s.c[k]+(s.sc[k]||0);return o};
 /* want: 거래 뒤 합계가 얼마나 달라져야 하는지 {gold:-80, w_iron:+1}. 창고는 {} (하나도 달라지면 안 됨) */
-async function tx(req,want,fn){if(busy)return false;busy=true;if(G.send)return remote(req);const a=snap();let bad='';
+async function tx(req,want,fn){if(busy)return false;busy=true;if(SV()||need()||G.send)return remote(req);const a=snap();let bad='';
   try{fn();const b=snap(),A=tally(a),B=tally(b);for(const k of new Set([...Object.keys(A),...Object.keys(B),...Object.keys(want)]))if((B[k]||0)-(A[k]||0)!==(want[k]||0))bad='합계 '+k;
     if(!(b.g>=0&&b.b>=0&&b.bag.length<=Math.max(G.BAG_MAX,a.bag.length)&&b.st.length<=Math.max(G.STORE_MAX,a.st.length))||Object.values(b.c).some(v=>!(v>=0))||Object.values(b.sc).some(v=>!(v>=0)))bad=bad||'범위';
     if(!bad){G.save();const w=G.saved();if(!w||w.gold!==G.P.gold||JSON.stringify(w.inv&&w.inv.bag)!==JSON.stringify(G.INV.bag)||JSON.stringify(w.store)!==JSON.stringify(G.storeOut()))bad='저장'}}
@@ -73,21 +80,31 @@ async function tx(req,want,fn){if(busy)return false;busy=true;if(G.send)return r
   /* 빠르게 두 번 눌린 것이 두 번 사지 않게 잠깐 잠근다 */setTimeout(()=>{busy=false},220);return!bad}
 /* 서버가 거래를 맡을 때: 거래 번호를 붙여 보내고, 답이 오기 전에는 화면의 물건과 금화를 바꾸지 않는다. 답이 없으면 같은 번호로 다시 묻는다 (서버는 한 번만 처리) */
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-async function remote(req){req={id:newId(),npc:S.n.name,...req};ov.classList.add('wait');let ans=null;
+async function remote(req){const sv=req.sv;delete req.sv;
+  if(!G.send){ov.classList.add('wait');let a;try{a=need()?{why:'서버와 연결된 뒤에 거래할 수 있어요'}:sv?await SHARED.trade(sv):{why:'이 캐릭터는 성장하면서 스스로 배워요'}}catch(e){a={why:'거래하지 못했어요. 가방과 금화를 확인해 주세요'}}finally{busy=false;ov.classList.remove('wait')}
+    sig=sigOf();if(!a.why)return a;say(a.why);draw();return false}
+  req={id:newId(),npc:S.n.name,...req};ov.classList.add('wait');let ans=null;
   try{for(let i=0;i<3&&!ans;i++){let t=0;try{ans=await Promise.race([G.send(req),new Promise((_,no)=>{t=setTimeout(()=>no(Error('늦음')),5000)})])}catch(e){}clearTimeout(t)}}
   finally{busy=false;ov.classList.remove('wait')}
   if(ans&&ans.ok)return true;say(ans?ans.why||'거래하지 못했어요. 물건과 금화는 그대로예요':'서버의 답이 없어요. 다시 접속하면 거래가 됐는지 확인할 수 있어요');draw();return false}
 const say=t=>G.toast(t);
-/* ---------- 장비 잠금 (시안) ----------
+/* 늦게 온 답이나 다른 까닭으로 서버의 값이 바뀌면 열려 있는 창을 다시 그린다 */
+let sig='';const sigOf=()=>SV()?JSON.stringify([G.P.gold,G.P.bank,G.INV.bag,G.P.store,G.P.sc,SHARED.ids,consAll()]):'';
+setInterval(()=>{if(!ov||ov.hidden||busy||drag||!SV())return;const n=sigOf();if(n===sig)return;sig=n;if($('.md'))return;if(isStore()){for(const id of [...S.picks.keys()])if(!have(S.side,id))S.picks.delete(id);if(S.sel&&!have(S.side,S.sel)){S.sel=null;S.side=null;S.qty=1;S.picks.clear()}}else if(S.tab=='sell'&&S.sel&&!cnt(S.sel)){S.sel=null;S.qty=1}if(document.activeElement&&ov.contains(document.activeElement)&&document.activeElement.classList.contains('qv')){sig='';return}draw()},300);
+/* ---------- 장비 잠금 ----------
+   서버가 캐릭터를 맡으면 장비마다의 번호(u)로 하나씩 잠그고 서버에 남는다. 아래의 기기 안 잠금은 서버가 없을 때의 시안이다.
    지금 저장본은 장비를 'w_knight+7' 같은 글자로만 가져서 같은 장비 두 개를 구별하지 못한다. 그래서 시안에서는 이름과 강화 수치가 같은 장비가 함께 잠긴다.
-   정식으로는 서버가 장비마다 번호(id)와 lock 값을 가진다. */
-const LOCK='sonmat-lock-draft',lkAll=()=>{try{return JSON.parse(localStorage.getItem(LOCK)||'{}')||{}}catch(e){return{}}},locked=k=>!isC(k)&&k!='gold'&&(lkAll()[G.who()]||[]).includes(k);
-function setLock(k,on){const a=lkAll(),w=G.who(),L=new Set(a[w]||[]);on?L.add(k):L.delete(k);a[w]=[...L];try{localStorage.setItem(LOCK,JSON.stringify(a))}catch(e){say('잠금을 저장하지 못했어요');return}
-  if(on&&S&&!isStore()&&S.picks.has(k))S.picks.delete(k);G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`)}
+   */
+const LOCK='sonmat-lock-draft',lkAll=()=>{try{return JSON.parse(localStorage.getItem(LOCK)||'{}')||{}}catch(e){return{}}},locked=(r,u=uOf(r))=>!r||r=='gold'||isC(r)?false:SV()?u!=null&&lku(u):!need()&&(lkAll()[G.who()]||[]).includes(kOf(r));
+/* 되면 true. 서버일 때는 u(장비 번호)가 있어야 한다 */
+async function setLock(k,on,u){if(need()){say('서버와 연결된 뒤에 할 수 있어요');return false}
+  if(SV()){if(u==null||busy)return false;busy=true;let a;try{a=await SHARED.trade({op:'lock',id:u,on:on?1:0})}catch(e){a={why:'잠금을 바꾸지 못했어요'}}finally{busy=false}if(a.why){say(a.why);return false}G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`);return true}
+const a=lkAll(),w=G.who(),L=new Set(a[w]||[]);on?L.add(k):L.delete(k);a[w]=[...L];try{localStorage.setItem(LOCK,JSON.stringify(a))}catch(e){say('잠금을 저장하지 못했어요');return false}
+  if(on&&S&&!isStore()&&S.picks.has(k))S.picks.delete(k);G.SND.play('click');say(`${nameOf(k)}: ${on?'잠갔어요. 풀기 전에는 팔거나 강화할 수 없어요':'잠금을 풀었어요'}`);return true}
 const LKI='<svg class="lki" viewBox="0 0 16 16"><path d="M4.8 7V5a3.2 3.2 0 0 1 6.4 0v2"/><rect x="3" y="7" width="10" height="7" rx="1.2"/></svg>';
-const lockBtn=k=>`<button class="lkb${locked(k)?' on':''}" data-a="lock" data-k="${esc(k)}" aria-pressed="${locked(k)}">${LKI}<span>${locked(k)?'잠김':'잠금'}</span></button>`;
+const lockBtn=(k,u)=>{const l=locked(k,u);return `<button class="lkb${l?' on':''}" data-a="lock" data-k="${esc(k)}"${u!=null?` data-u="${u}"`:''} aria-pressed="${l}">${LKI}<span>${l?'잠김':'잠금'}</span></button>`};
 async function buy(){const k=S.sel,n=S.qty,why=k&&whyBuy(k,n);if(!k||why){if(why)say(why);return}const cost=price(k)*n;
-  if(!await tx({do:'buy',k,n},{gold:-cost,[isC(k)?'c:'+k:k]:n},()=>{G.P.gold-=cost;if(isC(k))G.CONS[k].add(n);else for(let i=0;i<n;i++)G.INV.bag.push(k)}))return;
+  if(!await tx({do:'buy',k,n,sv:{op:'buy',k,q:n}},{gold:-cost,[isC(k)?'c:'+k:k]:n},()=>{G.P.gold-=cost;if(isC(k))G.CONS[k].add(n);else for(let i=0;i<n;i++)G.INV.bag.push(k)}))return;
   G.SND.play('buy');G.log(`${nameOf(k)} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a');done(`${nameOf(k)} ${n}개를 샀어요`,-1);S.qty=1;draw()}
 const whyBuy=(k,n)=>{if(n>999)return'한 번에 999개까지 살 수 있어요';const c=price(k)*n;return c>G.P.gold?`금화가 ${won(c-G.P.gold)} 부족해요`:!isC(k)&&n>room()?room()>0?`가방에 빈칸이 ${room()}칸뿐이에요`:`가방이 가득 찼어요 (${G.INV.bag.length}/${G.BAG_MAX})`:''};
 /* 판매 목록: 여러 개 고르기면 고른 것 전부, 아니면 고른 하나 */
@@ -97,7 +114,7 @@ const sellSum=L=>L.reduce((t,[k,n])=>t+G.sellPrice(k)*n,0);
 async function sell(mode){let L=sellList();if(!L.length)return;const hot=L.filter(([k])=>G.enhK(k)>0);
   if(hot.length&&!mode){ask(L,hot);return}if(mode=='safe')L=L.filter(([k])=>!G.enhK(k));if(!L.length)return;
   const sum=sellSum(L),want={gold:sum};for(const[k,n]of L)want[k]=-n;
-  if(!await tx({do:'sell',items:L.map(([k,n])=>({k,n})),enh:mode=='all'},want,()=>{for(const[k,n]of L)for(let i=0;i<n;i++){const j=G.INV.bag.indexOf(k);if(j<0)throw Error('없는 물건');if(locked(k))throw Error('잠긴 장비');G.lostAdd(k,'상점 판매');G.INV.bag.splice(j,1)}G.P.gold+=sum}))return;
+  if(!await tx({do:'sell',items:L.map(([k,n])=>({k,n})),enh:mode=='all',sv:SV()?{op:'sell',L:L.flatMap(([k,n])=>openIds(k).slice(0,n)),hot:mode=='all'?1:0}:null},want,()=>{for(const[k,n]of L)for(let i=0;i<n;i++){const j=G.INV.bag.indexOf(k);if(j<0)throw Error('없는 물건');if(locked(k))throw Error('잠긴 장비');G.lostAdd(k,'상점 판매');G.INV.bag.splice(j,1)}G.P.gold+=sum}))return;
   const t=L.length>1?`${L.reduce((a,x)=>a+x[1],0)}개`:`${nameOf(L[0][0])}${L[0][1]>1?` ${L[0][1]}개`:''}`;G.SND.play('coin');G.log(`${L.map(([k,n])=>nameOf(k)+(n>1?` ${n}개`:'')).join(', ')}을(를) 팔았습니다. (+${won(sum)} 금화)`,'#f0c35a');
   S.picks.clear();if(S.sel&&!cnt(S.sel))S.sel=null;S.qty=1;done(`${t}를 팔았어요. 금화 +${won(sum)}`,1);draw()}
 async function learn(){const k=S.sel,Q=G.SKSHOP[k],w=whySkill(k);if(w){say(w);return}
@@ -111,7 +128,7 @@ const keyOf=id=>id=='gold'?'gold':id[0]=='c'?id.slice(2):id.split(':')[2];
 async function move(side,L){L=L.map(([id,n])=>[id,Math.min(n,have(side,id))]).filter(x=>x[1]>0);if(!L.length)return false;
   const P=G.P,out=side=='s',from=out?P.store:G.INV.bag,to=out?G.INV.bag:P.store,gi=L.filter(x=>x[0][0]=='g'&&x[0]!='gold').map(x=>+x[0].split(':')[1]).sort((a,b)=>b-a),free=(out?G.BAG_MAX:G.STORE_MAX)-to.length;
   if(gi.length>free){say(`${out?'가방':'창고'}에 빈칸이 ${Math.max(0,free)}칸뿐이에요`);return false}
-  const ok=await tx({do:out?'take':'put',items:L.map(([id,n])=>({k:keyOf(id),i:id[0]=='g'&&id!='gold'?+id.split(':')[1]:undefined,n}))},{},()=>{for(const[id,n]of L){if(id=='gold'){P.gold+=out?n:-n;P.bank=(P.bank||0)+(out?-n:n)}else if(id[0]=='c'){const k=id.slice(2);P.sc[k]=(P.sc[k]||0)+(out?-n:n);if(!(P.sc[k]>0))delete P.sc[k];G.CONS[k].add(out?n:-n)}}
+  const ok=await tx({do:out?'take':'put',items:L.map(([id,n])=>({k:keyOf(id),i:id[0]=='g'&&id!='gold'?+id.split(':')[1]:undefined,n})),sv:SV()?{op:out?'out':'in',L:gi.map(i=>uids(side)[i]).reverse(),c:Object.fromEntries(L.filter(x=>x[0][0]=='c').map(([id,n])=>[id.slice(2),n])),g:(L.find(x=>x[0]=='gold')||[0,0])[1]}:null},{},()=>{for(const[id,n]of L){if(id=='gold'){P.gold+=out?n:-n;P.bank=(P.bank||0)+(out?-n:n)}else if(id[0]=='c'){const k=id.slice(2);P.sc[k]=(P.sc[k]||0)+(out?-n:n);if(!(P.sc[k]>0))delete P.sc[k];G.CONS[k].add(out?n:-n)}}
     const mv=[];for(const i of gi)mv.unshift(from.splice(i,1)[0]);to.push(...mv)});if(!ok)return false;
   const nm=L.map(([id,n])=>{const k=keyOf(id);return k=='gold'?`금화 ${won(n)}`:nameOf(k)+(isC(k)?` ${won(n)}개`:'')});
   G.SND.play('crate');if(L.some(x=>x[0]=='gold'))G.SND.play('coin');G.log(`창고에${out?'서 찾았습니다':' 맡겼습니다'}: ${nm.join(', ')}`,'#cfe8ff');say(`${nm.length>1?`${nm.length}가지를`:nm[0]+(/개$|\d$/.test(nm[0])?'':'')} ${out?'찾았어요':'맡겼어요'}`);
@@ -162,8 +179,8 @@ const row=(id,pic,nm,sub,right,o={})=>`<button class="rw${o.on?' on':''}${o.off?
 function listHtml(){let h='';
   if(S.kind=='skill'){let last=null;for(const s of skills()){const K=G.SKL[s.base||s.k]();if(s.cls&&s.cls!=last){last=s.cls;h+=`<h4>${G.CLS[s.cls].t}</h4>`}h+=row(s.k,K.ic,esc(s.name||K.name),s.price?`Lv ${s.lv} · ${esc(K.cost)}`:esc(s.how),s.own?'<em>배움</em>':s.price?gold(s.price):`<em>Lv ${s.lv}</em>`,{on:S.sel==s.k,off:!s.own&&(s.price?!!whySkill(s.k):G.P.lv<s.lv),lack:!s.own&&s.price>G.P.gold})}return h}
   if(S.tab=='buy'){const st=stock();for(const[l,L]of st){if(st.length>1)h+=`<h4>${l}</h4>`;for(const k of L){const o=owned(k),lack=price(k)>G.P.gold;h+=row(k,picOf(k),nmH(k),(isC(k)?'':`${esc(brief(k))} · ${typeN(G.IT(k))}${only(G.IT(k))}`)+(o?`${isC(k)?'':' · '}<i class="hv">보유 ${won(o)}</i>`:isC(k)?'보유 0':''),gold(price(k)),{on:S.sel==k,off:lack,lack})}}return h}
-  const keys=[...new Set(G.INV.bag)].filter(k=>G.IT(k));if(!keys.length)h+='<p class="em0">가방에 팔 수 있는 장비가 없어요</p>';
-  for(const k of keys){const c=cnt(k);const lo=locked(k);h+=row(k,picOf(k),nmH(k),`${esc(brief(k))} · ${typeN(G.IT(k))}${only(G.IT(k))}`,(c>1?`<em>${c}개</em>`:'')+gold(G.sellPrice(k)),{on:!S.multi&&S.sel==k,pk:S.picks.has(k),ck:S.multi&&!lo,lock:lo,off:lo})}
+  const keys=sellKeys().filter(k=>G.IT(kOf(k)));if(!keys.length)h+='<p class="em0">가방에 팔 수 있는 장비가 없어요</p>';
+  for(const id of keys){const k=kOf(id),c=cnt(id),lo=locked(id);h+=row(id,picOf(k),nmH(k),`${esc(brief(k))} · ${typeN(G.IT(k))}${only(G.IT(k))}`,(c>1?`<em>${c}개</em>`:'')+gold(G.sellPrice(k)),{on:!S.multi&&S.sel==id,pk:S.picks.has(id),ck:S.multi&&!lo,lock:lo,off:lo})}
   const W=Object.values(G.INV.eq).filter(Boolean);if(W.length){h+='<h4>착용 중이라 팔 수 없음</h4>';for(const k of W)h+=row('',picOf(k),nmH(k),typeN(G.IT(k)),'<em>착용 중</em>',{off:1,dis:1})}
   return h+'<p class="nt">물약과 주문서는 상인이 사지 않아요.</p>'}
 function cells(side){const P=G.P,L=[];const g=have(side,'gold');if(g>0)L.push({id:'gold',k:'gold',n:g});
@@ -174,7 +191,8 @@ function cells(side){const P=G.P,L=[];const g=have(side,'gold');if(g>0)L.push({i
   return{use:L.filter(f),gear:A.filter(f),free:S.cat=='all'&&!q?(side=='s'?G.STORE_MAX-P.store.length:G.BAG_MAX-G.INV.bag.length):0}}
 const KO=['w','sh','h','u','c','a','s','p','g','b','r','n','e'];
 const short=n=>n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억':n>=1e4?(n/1e4).toFixed(n<1e5?1:0).replace(/\.0$/,'')+'만':won(n);
-const cell=(x,sd)=>{const e=isC(x.k)||x.k=='gold'?0:G.enhK(x.k),on=S.side==sd&&(S.multi?S.picks.has(x.id):S.sel==x.id);return `<button class="sl${on?' on':''}${x.lock?' off':''}" data-id="${esc(x.id)}" data-sd="${sd}" aria-label="${esc(x.k=='gold'?'금화':nameOf(x.k))}">${picOf(x.k)}${e?`<i class="pl">+${e}</i>`:''}${x.n>1||x.k=='gold'?`<i class="n">${short(on&&S.multi?S.picks.get(x.id):x.n)}</i>`:''}${on&&S.multi?'<i class="ck"></i>':''}${!(on&&S.multi)&&locked(x.k)?LKI:''}</button>`};
+const uCell=(sd,id)=>SV()&&id[0]=='g'&&id!='gold'?uids(sd)[+id.split(':')[1]]:null;
+const cell=(x,sd)=>{const lo=locked(x.k,uCell(sd,x.id)),e=isC(x.k)||x.k=='gold'?0:G.enhK(x.k),on=S.side==sd&&(S.multi?S.picks.has(x.id):S.sel==x.id);return `<button class="sl${on?' on':''}${x.lock?' off':''}" data-id="${esc(x.id)}" data-sd="${sd}" aria-label="${esc(x.k=='gold'?'금화':nameOf(x.k))}">${picOf(x.k)}${e?`<i class="pl">+${e}</i>`:''}${x.n>1||x.k=='gold'?`<i class="n">${short(on&&S.multi?S.picks.get(x.id):x.n)}</i>`:''}${on&&S.multi?'<i class="ck"></i>':''}${!(on&&S.multi)&&lo?LKI:''}</button>`};
 function pane(sd){const c=cells(sd),t=sd=='s'?'창고 보관함':'내 가방',n=sd=='s'?`${G.P.store.length}/${G.STORE_MAX}`:`${G.INV.bag.length}/${G.BAG_MAX}`;let h='';
   if(c.use.length)h+=`<h5>금화·소모품 <small>칸을 쓰지 않아요</small></h5><div class="gr">${c.use.map(x=>cell(x,sd)).join('')}</div>`;
   if(c.gear.length||c.free)h+=`<h5>장비 <small>${n}칸</small></h5><div class="gr">${c.gear.map(x=>cell(x,sd)).join('')}${'<i class="sl mt0"></i>'.repeat(Math.max(0,c.free))}</div>`;
@@ -186,20 +204,22 @@ function body(){const b=$('.bd');ov.dataset.tab=S.tab;ov.dataset.pane=S.pane;ov.
   if(!b.querySelector('.ls'))b.innerHTML='<div class="ls sc"></div><div class="dt sc"></div>';const l=b.querySelector('.ls'),y=l.scrollTop;l.innerHTML=listHtml();l.scrollTop=y;detail()}
 /* 스크롤은 그대로 두고 고른 표시만 바꾼다 */
 function mark(){if(isStore()){body();return}for(const r of ov.querySelectorAll('.rw[data-id]')){r.classList.toggle('on',!S.multi&&!!r.dataset.id&&r.dataset.id==S.sel);r.classList.toggle('pk',S.picks.has(r.dataset.id))}detail()}
-function card(k){if(k=='gold')return`<div class="tp"><span class="bi">${G.COINIC}</span><div><h4>금화</h4></div></div><p class="ds">${brief('gold')}</p>`;
+function card(r,u=uOf(r)){const k=kOf(r);if(k=='gold')return`<div class="tp"><span class="bi">${G.COINIC}</span><div><h4>금화</h4></div></div><p class="ds">${brief('gold')}</p>`;
   if(isC(k)){const c=G.CONS[k];return `<div class="tp"><span class="bi">${G.cicon(k)}</span><div><h4>${esc(c.name)}</h4><p class="ty">소모품 · 모든 직업</p></div></div><p class="ds">${esc(c.desc)}</p><p class="ow">가진 개수 <b>${won(c.get())}</b>${(G.P.sc||{})[k]?` · 창고에 <b>${won(G.P.sc[k])}</b>`:''}</p>`}
-  const it=G.IT(k),t=traits(k);return `<div class="tp"><span class="bi">${picOf(k)}</span><div><h4>${nmH(k)}</h4><p class="ty">${typeN(it)} · ${clsLine(it)}</p></div>${G.INV.bag.includes(k)||G.P.store.includes(k)?lockBtn(k):''}</div>${statTable(k)}${t.length?`<p class="tr0">${t.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:''}<p class="ds">${esc(it.desc)}</p>`}
+  const it=G.IT(k),t=traits(k);return `<div class="tp"><span class="bi">${picOf(k)}</span><div><h4>${nmH(k)}</h4><p class="ty">${typeN(it)} · ${clsLine(it)}</p></div>${SV()?u!=null?lockBtn(k,u):'':G.INV.bag.includes(k)||G.P.store.includes(k)?lockBtn(k):''}</div>${statTable(k)}${t.length?`<p class="tr0">${t.map(x=>`<span>${esc(x)}</span>`).join('')}</p>`:''}<p class="ds">${esc(it.desc)}</p>`}
 /* 폰 세로의 접힌 상세: 이름과 가장 중요한 차이 한 줄. 누르면 펼친다 */
 function foldLine(){if(wide)return'<span><b>상세 설명</b></span>';if(S.tab=='sell'&&S.multi){const n=sellList().reduce((a,x)=>a+x[1],0);return`<span><b>판매 예정 ${n}개</b><small>${n?'펼치면 개수를 바꿀 수 있어요':'위에서 팔 장비를 누르세요'}</small></span>`}
-  const k=S.sel;if(!k)return'<span><b>상세 설명</b></span>';if(S.kind=='skill'){const s=skills().find(x=>x.k==k);return s?`<span><b>${esc(s.name||G.SKL[s.base||k]().name)}</b><small>자세한 설명 보기</small></span>`:'<span></span>'}
+  const k=kOf(S.sel);if(!k)return'<span><b>상세 설명</b></span>';if(S.kind=='skill'){const s=skills().find(x=>x.k==k);return s?`<span><b>${esc(s.name||G.SKL[s.base||k]().name)}</b><small>자세한 설명 보기</small></span>`:'<span></span>'}
   if(isC(k))return`<span><b>${nmH(k)}</b><small>${esc(G.CONS[k].desc)}</small></span>`;
   const it=G.IT(k),A=statN(it,G.enhK(k)),wk=wornFor(it),B=wk?statN(G.IT(wk),G.enhK(wk)):null,o=[];for(const[f,l,fmt,num]of ROWS){const n=num||(v=>v||0),a=n(A[f]),b=B?n(B[f]):0,d=Math.round((a-b)*10)/10;if(d&&o.length<3)o.push(`${l.replace('방어 (AC)','방어')} <i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</i>`)}
   return`<span><b>${nmH(k)}</b><small>${wk?'착용 중과 비교: ':''}${o.join(', ')||'차이 없음'}</small></span>`}
+/* 판매에서 고른 줄이 가리키는 장비 번호: 잠기지 않은 묶음이면 그 가운데 첫 장비 */
+const rowU=r=>!SV()||!r||isC(r)?null:uOf(r)??openIds(r)[0]??null,selU=()=>S.tab=='sell'?rowU(S.sel):null;
 function detail(){const d=$('.dt');if(!d)return;let h='';
   if(S.kind=='skill'){const s=skills().find(x=>x.k==S.sel);if(!s){ov.classList.add('wide');d.innerHTML='<p class="em0">직업을 고른 뒤에 스킬을 볼 수 있어요</p>';return}const K=G.SKL[s.base||s.k](),w=s.price?whySkill(s.k):'';
     h=`<div class="tp"><span class="bi">${K.ic}</span><div><h4>${esc(s.name||K.name)}</h4><p class="ty">${G.CLS[s.cls||G.P.cls].t} · Lv ${s.lv}${K.cost?` · ${esc(K.cost)}`:''}</p></div></div><p class="ds">${esc(s.desc||K.desc)}</p><p class="ow">${s.own?'이미 배운 스킬이에요.':s.price?w||'지금 배울 수 있어요.':s.book?`레벨 ${s.book.ml} 이상 몬스터가 스킬북을 아주 드물게 떨어뜨려요. 조각 ${s.book.need}개를 모아도 한 권이 돼요.`:`레벨 ${s.lv}이 되면 따로 사지 않아도 스스로 배워요.`}</p>`}
   else if(S.tab=='sell'&&S.multi){const L=sellList();h=`<h4 class="lt">판매 예정 <small>${L.reduce((a,x)=>a+x[1],0)}개</small></h4>`+(L.length?L.map(([k,n])=>`<div class="pl0"><span class="ic">${picOf(k)}</span><b>${nmH(k)}</b>${cnt(k)>1?`<span class="qs"><button data-pq="-1" data-k="${k}" aria-label="하나 빼기">−</button><i>${n}</i><button data-pq="1" data-k="${k}" aria-label="하나 더">+</button></span>`:''}${gold(G.sellPrice(k)*n)}</div>`).join(''):'<p class="em0">왼쪽에서 팔 장비를 눌러 고르세요</p>')}
-  else if(S.sel)h=card(S.sel);else h=`<p class="em0">${S.tab=='sell'?'팔 장비를 고르세요':'물건을 고르세요'}</p>`;
+  else if(S.sel)h=card(S.sel,selU());else h=`<p class="em0">${S.tab=='sell'?'팔 장비를 고르세요':'물건을 고르세요'}</p>`;
   ov.classList.toggle('wide',wide);const y=d.dataset.k==S.sel?d.scrollTop:0;d.innerHTML=`<button class="dh" data-a="fold" aria-expanded="${wide}">${foldLine()}<u>${wide?'접기':'펼치기'}</u></button><div class="dc">${h}</div>`;d.dataset.k=S.sel||'';d.scrollTop=y}
 const stepper=(v,Q)=>`<div class="qy"><div class="sp"><button data-d="-1" aria-label="하나 줄이기">−</button><input class="qv" type="text" inputmode="numeric" autocomplete="off" value="${won(v)}" aria-label="수량"><button data-d="1" aria-label="하나 늘리기">+</button></div>${Q.length?`<div class="qk">${Q.map(([n,l])=>`<button data-q="${n}">${l}</button>`).join('')}</div>`:''}</div>`;
 function foot(){const f=$('.ft');let h='';
@@ -223,7 +243,7 @@ function foot2(){const f=$('.ft'),P=G.P;
 function modal(h){const o=$('.md');if(o)o.remove();const m=document.createElement('div');m.className='md';m.innerHTML=`<div class="mb">${h}</div>`;$('.pnl').appendChild(m);return m}
 function ask(L,hot){const sum=a=>a.reduce((t,x)=>t+x[1],0),n=sum(hot),rest=L.filter(x=>!G.enhK(x[0])),m=modal(`<h4>강화한 장비 ${n}개가 들어 있어요</h4><div class="ml">${hot.map(([k,c])=>`<div class="pl0"><span class="ic">${picOf(k)}</span><b>${nmH(k)}${c>1?` × ${c}`:''}</b>${gold(G.sellPrice(k)*c)}</div>`).join('')}</div><p>팔면 강화 수치까지 사라지고 되살 수 없어요.</p>${rest.length?`<button class="go sf" data-a="sellsafe"><span>강화 장비 빼고 ${sum(rest)}개 팔기</span>${gold(sellSum(rest))}</button>`:''}<label class="ag"><input type="checkbox" class="agc"><i class="ck"></i><span>강화한 장비 ${n}개도 파는 것을 확인했어요</span></label><div class="g2"><button class="go no" data-a="mx">팔지 않기</button><button class="go wn" data-a="sellok" disabled><span>${rest.length?`모두 ${sum(L)}개 팔기`:'팔기'}</span>${gold(sellSum(L))}</button></div>`);
   m.querySelector('.agc').onchange=e=>{m.querySelector('.wn').disabled=!e.target.checked};m.querySelector('.no').focus()}
-const infoCard=k=>modal(`<div class="ci">${card(k)}</div><div class="g2"><button class="go no" data-a="mx">닫기</button></div>`);
+const infoCard=(k,u)=>modal(`<div class="ci">${card(k,u)}</div><div class="g2"><button class="go no" data-a="mx">닫기</button></div>`);
 
 /* ---------- 누르기, 두 번 누르기, 끌기, 길게 누르기 ---------- */
 let drag=null,hold=0,mute=0,last={id:null,t:0};
@@ -232,7 +252,7 @@ const setQty=n=>{const s=isStore(),mx=s?have(S.side,S.sel):S.tab=='sell'?cnt(S.s
 function pickQty(){if(isStore()&&S.multi&&S.sel&&S.picks.has(S.sel)&&S.qty>0){S.picks.set(S.sel,S.qty);const c=[...ov.querySelectorAll('.sl.on .n')].find(x=>x.parentNode.dataset.id==S.sel);if(c)c.textContent=short(S.qty)}}
 function down(e){if(e.target==ov){G.closeUI();return}const c=e.target.closest('.sl[data-id],.rw[data-id]');if(!c||e.button>0)return;clearTimeout(hold);const x0=e.clientX,y0=e.clientY,id=e.pointerId;let live=true;
   if(e.pointerType!='mouse'){const k=c.classList.contains('sl')?keyOf(c.dataset.id):S.kind=='skill'?null:c.dataset.id;if(!k)return;const end=()=>{clearTimeout(hold);off()},mv=v=>{if(Math.hypot(v.clientX-x0,v.clientY-y0)>10)end()},off=()=>{removeEventListener('pointerup',end);removeEventListener('pointercancel',end);removeEventListener('pointermove',mv)};
-    addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('pointermove',mv);hold=setTimeout(()=>{off();mute=performance.now()+700;infoCard(k)},430);return}
+    addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('pointermove',mv);hold=setTimeout(()=>{off();mute=performance.now()+700;infoCard(k,c.classList.contains('sl')?uCell(c.dataset.sd,c.dataset.id):S.tab=='sell'?rowU(k):null)},430);return}
   if(!c.classList.contains('sl')||c.classList.contains('off'))return;const sd=c.dataset.sd,iid=c.dataset.id,html=c.querySelector('svg').outerHTML;
   const mv=v=>{if(v.pointerId!=id||!live)return;if(!drag){if(Math.hypot(v.clientX-x0,v.clientY-y0)<7)return;tipOff();drag=document.createElement('div');drag.className='trDrag';drag.innerHTML=html;document.body.appendChild(drag)}
       drag.style.transform=`translate(${v.clientX-26}px,${v.clientY-26}px)`;const o=document.elementFromPoint(v.clientX,v.clientY),p=o&&o.closest&&o.closest('.pa');ov.querySelectorAll('.pa').forEach(q=>q.classList.toggle('dr',q==p&&q.dataset.p!=sd))},
@@ -245,9 +265,10 @@ function tapCell(c){const id=c.dataset.id,sd=c.dataset.sd,t=performance.now();if
   last={id:sd+id,t};if(S.sel!=id||S.side!=sd){S.sel=id;S.side=sd;S.qty=1;G.SND.play('click');body();foot()}}
 function click(e){if(performance.now()<mute){mute=0;return}const b=e.target.closest('button');if(!b){if(e.target.classList.contains('md'))e.target.remove();return}if(b.disabled)return;const d=b.dataset,a=d.a;
   if(a=='x'){G.closeUI();return}if(a=='mx'){$('.md').remove();return}if(a=='sellok'){if(!$('.agc')||!$('.agc').checked)return;$('.md').remove();sell('all');return}if(a=='sellsafe'){$('.md').remove();sell('safe');return}
-  if(a=='lock'){const k=d.k,md=!!b.closest('.md');setLock(k,!locked(k));if(md)infoCard(k);if(!isStore()&&S.sel==k)S.qty=1;body();foot();return}if($('.md'))return;
+  if(a=='lock'){const k=d.k,md=!!b.closest('.md'),u=d.u?+d.u:null,on=!locked(k,u);if(!SV()){setLock(k,on);if(md)infoCard(k);if(!isStore()&&S.sel==k)S.qty=1;body();foot();return}
+    b.disabled=true;setLock(k,on,u).then(ok=>{if(ov.hidden)return;if(ok&&!isStore()&&S.tab=='sell'){S.picks.clear();if(!S.multi){S.sel=on?k+'#'+u:k;S.qty=1}}sig=sigOf();if($('.md'))infoCard(k,u);draw()});return}if($('.md'))return;
   if(a=='fold'){wide=!wide;G.SND.play('click');detail();return}
-  if(a=='go'||a=='in'||a=='out'){main();return}if(a=='info'){if(S.sel)infoCard(keyOf(S.sel));return}
+  if(a=='go'||a=='in'||a=='out'){main();return}if(a=='info'){if(S.sel)infoCard(keyOf(S.sel),uCell(S.side,S.sel));return}
   if(a=='multi'){S.multi=!S.multi;S.picks.clear();if(S.multi&&!isStore()&&S.sel&&!locked(S.sel))S.picks.set(S.sel,Math.max(1,S.qty));if(S.multi&&isStore()&&S.sel)S.picks.set(S.sel,Math.max(1,S.qty));if(!S.multi){S.qty=1;if(isStore())S.sel=null}G.SND.play('click');bar();body();foot();return}
   if(d.tab){if(S.tab==d.tab)return;S.tab=d.tab;S.multi=false;S.picks.clear();S.qty=1;first();G.SND.play('click');bar();body();$('.ls').scrollTop=0;foot();return}
   if(d.pane){S.pane=d.pane;if(S.side&&S.side!=S.pane){S.sel=null;S.picks.clear();S.side=null;S.qty=1}G.SND.play('click');bar();body();foot();return}

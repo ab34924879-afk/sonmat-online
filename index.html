@@ -1194,7 +1194,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=4"></script><script src="world/spacedbg.js?v=1"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=5"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=619"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -9415,7 +9415,7 @@ function wayB(m){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'||!m||m.dead){WAYG=
 /* ?space=: caught on the corner of a wall on the way to the picked monster (B-152): it takes the tiles round the corner for a moment. WAYT: how long it has been held up */
 let WAYP=null,WAYT=0;function wayP(m,dt){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'&&los(P.x,P.y,m.x,m.y)&&dist(P,m)<=rangeP(m)){WAYP=null;return null}
   if(WAYG&&WAYG.m===m){const G=WAYG.L;while(G.length&&Math.hypot(G[0][0]-P.x,G[0][1]-P.y)<.16)G.shift();if(G.length)return G[0];WAYG=null}
-  if(WAYP&&(WAYP.m!==m||(WAYP.t-=dt)<=0))WAYP=null;if(!WAYP){if(WAYT<.5||wayB(m))return null;const L=gridPath(P.x,P.y,m.x,m.y,14);WAYT=0;if(!L||L.length<2)return null;WAYP={m,L,t:2.5}}
+  if(WAYP&&(WAYP.m!==m||(WAYP.t-=dt)<=0)){/* a long wall takes longer than that: as long as it still lies between, the way is made anew from here, it does not turn back to the wall */const L=WAYP.m===m&&!los(P.x,P.y,m.x,m.y)&&gridPath(P.x,P.y,m.x,m.y,14);WAYP=L&&L.length>1?{m,L,t:2.5}:null}if(!WAYP){if(WAYT<.5||wayB(m))return null;/* it walks against a corner and gets nowhere: the fine map first (bodies and walls, quarter tiles), then the game's own */if(wKind()!='bow'){const W=SPACE.heroWay(m,rangeP(m)-.15);if(W&&W.length){WAYT=0;WAYG={m,L:W,t0:time,d:dist(P,m)};return W[0]}}const L=gridPath(P.x,P.y,m.x,m.y,14);WAYT=0;if(!L||L.length<2)return null;WAYP={m,L,t:2.5}}
   while(WAYP.L.length&&Math.hypot(WAYP.L[0][0]-P.x,WAYP.L[0][1]-P.y)<.3)WAYP.L.shift();if(!WAYP.L.length){WAYP=null;return null}return WAYP.L[0]}
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;

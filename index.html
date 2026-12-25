@@ -9404,14 +9404,14 @@ function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los
 let MIXB=[],MIXL=-1;function mixNext(){if(!MIXB.length){const b=[0,0,0,1,1,1,2,2,3,3];for(let t=0;t<400;t++){for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[9]!==MIXL&&b.every((v,i)=>!i||v!==b[i-1]))break}MIXB=b}return MIXL=MIXB.pop()}
 /* ?space=: the way to the picked monster is shut by others: the one in the way is struck first, until it falls; the pick stays */
 /* ?space=: something stands between the hero and the picked monster (owner's review, 2026-12-25). First a way round the bodies is looked for (SPACE.heroWay). Only when there is none at all, and only while the order to attack the picked one holds, the monster that shuts the way and is itself after the hero is struck. The picked one stays picked: as soon as a way opens the hero takes it. Melee only */
-let WAYB=null,WAYG=null,WAYN=0,WAYS=0;const wayShut=(m,b)=>{if(WAYN>time&&WAYN-time<9)return;WAYN=time+6;float(P.x,P.y,'길이 막혀 앞의 몬스터를 공격해요','#ddd')};
+let WAYB=null,WAYG=null,WAYN=0,WAYS=0;const wayShut=t=>{if(WAYN>time&&WAYN-time<9)return;WAYN=time+6;float(P.x,P.y,t||'길이 막혀 앞의 몬스터를 공격해요','#ddd')};
 function wayB(m){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'||!m||m.dead){WAYG=null;return WAYB=null}const ok=b=>!b.dead&&!b.pk&&b.st=='chase'&&!calm(b)&&layOf(b)==layOf(P)&&dist(P,b)<=rangeP(b)-.05&&los(P.x,P.y,b.x,b.y);
   /* on its way round. Held up again without having come nearer: that way is no good, it is not tried again for a while */
   if(WAYG){if(WAYG.m!==m||time<WAYG.t0||time-WAYG.t0>6)WAYG=null;else if(!SPACE.held()||time-WAYG.t0<.8)return null;else{if(WAYG.d-dist(P,m)<.4)WAYS=time+2.5;WAYG=null}}
   if(WAYS>time+3)WAYS=0;const again=WAYB&&WAYB.m===m&&ok(WAYB.b);if(!again){WAYB=null;if(!SPACE.held())return null}
   if(time>=WAYS&&(!again||time>=WAYB.t||time<WAYB.t-2)){const L=SPACE.heroWay(m,rangeP(m)-.15);if(L){WAYB=null;WAYG={m,L,t0:time,d:dist(P,m)};return null}if(again)WAYB.t=time+.6}
   if(again)return WAYB.b;
-  const ux=m.x-P.x,uy=m.y-P.y,l=Math.hypot(ux,uy)||1;let b=null,bs=-1.1;for(const o of FOES()){if(o===m||Math.abs(o.x-P.x)>3||Math.abs(o.y-P.y)>3||!ok(o))continue;const s=((o.x-P.x)*ux+(o.y-P.y)*uy)/l/(dist(P,o)||1);if(s>bs){bs=s;b=o}}if(b){WAYB={m,b,t:time+.6};wayShut(m,b)}return b}
+  const ux=m.x-P.x,uy=m.y-P.y,l=Math.hypot(ux,uy)||1;let b=null,bs=-1.1;for(const o of FOES()){if(o===m||Math.abs(o.x-P.x)>3||Math.abs(o.y-P.y)>3||!ok(o))continue;const s=((o.x-P.x)*ux+(o.y-P.y)*uy)/l/(dist(P,o)||1);if(s>bs){bs=s;b=o}}if(b){WAYB={m,b,t:time+.6};wayShut()}else if(time>=WAYS&&FOES().some(o=>o!==m&&!o.dead&&SPACE.touches(o)))wayShut('길이 막혔어요. 앞의 몬스터를 골라 주세요');/* what shuts the way is not after the hero: it is never struck unasked */return b}
 /* ?space=: caught on the corner of a wall on the way to the picked monster (B-152): it takes the tiles round the corner for a moment. WAYT: how long it has been held up */
 let WAYP=null,WAYT=0;function wayP(m,dt){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'&&los(P.x,P.y,m.x,m.y)&&dist(P,m)<=rangeP(m)){WAYP=null;return null}
   if(WAYG&&WAYG.m===m){const G=WAYG.L;while(G.length&&Math.hypot(G[0][0]-P.x,G[0][1]-P.y)<.16)G.shift();if(G.length)return G[0];WAYG=null}

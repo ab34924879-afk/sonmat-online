@@ -1,7 +1,7 @@
 'use strict';
 /* 유저 한 명. 게임의 규칙(gen/game.js)과 공간 엔진(engine.js)을 하나씩 가지고, 자기를 쫓거나 자기에게 가까운 몬스터를 움직인다.
    다른 유저와, 다른 유저의 엔진이 움직이는 몬스터는 몸(folk)으로만 보인다: 모두 같은 한 마리이고 서로의 자리에 들어가지 못한다 */
-const W=require('./world'),rules=require('./gen/game'),duelstat=require('../functions/duelstat'),engine=require('./engine');
+const W=require('./world'),rules=require('./gen/game'),duelstat=require('../functions/duelstat'),engine=require('./engine'),RW=require('./reward');
 const hyp=Math.hypot,num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const BUFF={speed:1.33,boost:1.2,gale:1.25};/* 게임에 있는 가장 센 값까지만 */
 const CLS=['squire','knight','elf','mage'];
@@ -36,7 +36,7 @@ const UNDEAD=new Set(['zombie','ghoul','mummy','bogm','skel','gskel','skull','wr
 const LEAP={dash:{len:7,cd:4.5,cls:'knight'},back:{len:2.8,cd:7,cls:'elf'},blink:{len:3.4,cd:9,cls:'mage'}};
 
 module.exports=class Hero{
-  constructor(room,uid,hid){this.room=room;this.uid=uid;this.hid=hid;this.mobs=[];this.fw=new Map();this.conn=null;this.look={};this.events=[];this.queue=[];this.hitSeq=0;this.tk=new Map();this.lcd={};this.path=[];this.bud=0;this.ext=0;this.stuck=0;this.kn=0;this.knp=[];this.fix=0;this.fixAck=0;this.dir=0;this.seen=new Map();this.awards=[];this.dead=false;this.voy=false;this.gone=0;this.hits=[];this.pty='';this.inv=new Map();this.fought=-1e9;this.hurtT=-1e9;this.owed=0;
+  constructor(room,uid,hid){this.room=room;this.uid=uid;this.hid=hid;this.mobs=[];this.fw=new Map();this.conn=null;this.look={};this.events=[];this.queue=[];this.hitSeq=0;this.tk=new Map();this.lcd={};this.path=[];this.bud=0;this.ext=0;this.stuck=0;this.kn=0;this.knp=[];this.fix=0;this.fixAck=0;this.dir=0;this.seen=new Map();this.awards=[];this.dead=false;this.voy=false;this.gone=0;this.hits=[];this.pty='';this.inv=new Map();this.ptyT=0;this.act=-1e9;this.part=0;this.partT=0;this.gainT=-1e9;this.lost=0;this.owed=0;
     const P=this.P={x:0,y:0,lay:0,lv:1,cls:'squire',clsLv:0,learn:[],hpA:[],buffs:[],spdMul:1,mvMul:1,dead:false,voy:null,dot:null},INV=this.INV={eq:{},bag:[]};this.setLay(0);
     const F=k=>(...a)=>this.F[k](...a),FL=Object.assign({},W.floors[0],{solid:(x,y)=>this.F.solid(x,y),town:(x,y)=>this.F.town(x,y),sightBlock:(x,y)=>this.F.sightBlock(x,y),free:(x,y,r,m)=>this.F.free(x,y,r,m),los:F('los'),tPass:(i,j)=>this.F.tPass(i,j)});
     this.stat=Object.assign(duelstat(P,INV,()=>false),{PROCW:W.PROCW});
@@ -76,6 +76,9 @@ module.exports=class Hero{
     if(P.dot){this.send({k:'dot',t:P.dot.t,dps:P.dot.dps,m:P.dot.m.sid});P.dot=null}
     /* 몬스터가 밀쳐 낸 만큼은 기기에도 알려 준다. 그 전에 떠난 위치 보고에는 그만큼을 더해서 듣는다 */
     this.knocked(P.x-x0,P.y-y0);if(this.alive)this.walk(dt)}
+  /* 참여 시간 (reward.js): 지금 남은 것, 더하기 */
+  joined(){return Math.max(0,this.part-(this.room.time-this.partT))}
+  joinIn(passive){const t=this.room.time,U=RW.RULES;if(!passive)this.act=t;if(t-this.gainT<1)return;this.gainT=t;this.part=Math.min(U.active,this.joined()+U.gain);this.partT=t}
   knocked(dx,dy){if(hyp(dx,dy)<.005)return;const k=++this.kn;this.knp.push([k,dx,dy]);if(this.knp.length>40)this.knp.shift();for(const q of this.path){q[0]+=dx;q[1]+=dy}this.send({k:'kn',i:k,dx:+dx.toFixed(3),dy:+dy.toFixed(3)})}
   /* 밀쳐진 몬스터 (방패 강타, 사슬 당기기): 게임의 SK40과 같은 미끄러짐 */
   slide(m,dt){const q=m.push;if(m.dead){m.push=null;return}const e=u=>1-(1-u)*(1-u),u0=Math.max(0,q.t/q.dur);q.t+=dt;if(q.t<=0)return;const u1=Math.min(1,q.t/q.dur),d=q.len*(e(u1)-e(u0));m.hs=Math.max(m.hs||0,.06);this.G.mobMv(m,q.ux*d,q.uy*d,'knock');if(u1>=1)m.push=null}
@@ -85,7 +88,7 @@ module.exports=class Hero{
   rushOthers(m,a){for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===this.P.lay&&!(a.hs&&a.hs.has(h))&&hyp(h.P.x-m.x,h.P.y-m.y)-W.floors[0].MOBR(m)<.95&&!h.F.town(h.P.x,h.P.y)){(a.hs=a.hs||new Set()).add(h);h.hurt(m,1.4,0);h.thrown(m,1.1)}}
   thrown(m,f){const P=this.P,x0=P.x,y0=P.y,dx=P.x-m.x,dy=P.y-m.y,L=hyp(dx,dy)||1;this.S.thrown=1;for(let k=0;k<6;k++)this.S.hero(dx/L*f/6,dy/L*f/6,.25,0);this.S.thrown=0;this.knocked(P.x-x0,P.y-y0)}
   /* 맞은 피해. 갑옷과 마법 저항까지 서버가 계산하고, 방패 올리기 같은 자기 보호 스킬은 기기가 뺀다 (시험판) */
-  hurt(m,k=1,mag=0){if(!this.alive)return;let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.mrCut(this.stat.mrP()))));this.fought=this.hurtT=this.room.time;this.send({k:'hurt',m:m.sid,d});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
+  hurt(m,k=1,mag=0){if(!this.alive)return;let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.mrCut(this.stat.mrP()))));this.lost=Math.min(5e3,this.lost+d);if(this.room.time-this.act<=RW.RULES.tank)this.joinIn(1);this.send({k:'hurt',m:m.sid,d});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
   /* ---------- 걷기: 기기가 말한 자리까지 서버가 직접 걸어 본다 ---------- */
   speed(){return W.speed*this.P.spdMul*this.P.mvMul*1.15/* 바람의 가호 */}
   claim(x,y,kn,fix){if(fix!==this.fix||!this.alive)return;for(const[k,a,b]of this.knp)if(k>kn){x+=a;y+=b}while(this.knp.length&&this.knp[0][0]<=kn)this.knp.shift();const P=this.P,q=this.path,l=q.length?q[q.length-1]:[P.x,P.y];
@@ -117,10 +120,10 @@ module.exports=class Hero{
     if(!m.dead&&!this.miss&&!m.t.boss){const s=q.d==='kl2'?1.6:q.d==='ed1'?2.5:0;if(s){m.hs=Math.max(m.hs||0,s);m.j2r=R.time+s}else if(q.x===.3&&m.j2r>R.time)m.hs=Math.max(m.hs||0,m.j2r-R.time);
       if(q.x===1.1){const dx=m.x-this.P.x,dy=m.y-this.P.y,l=hyp(dx,dy)||1;m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:1,dur:.16,t:0}}}
     if(q.k==='frost'&&!m.dead&&!this.miss)m.slowU=R.time+3;
-    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.fought=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
+    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.joinIn();if(!o.dm)o.dmT=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
     if(this.miss)R.log('miss',{m:m.sid,u:this.uid,s:q.s,w:this.miss});
     const r={k:'hr',s:q.s,m:m.sid,l:m.life&255,d:dmg,c:this.crit?1:0,w:this.miss,hp:Math.max(0,m.hp)};this.send(r);R.hr.push([r,m,m.life]);
     for(let i=0;i<this.kills.length;i++){const[o,a]=this.kills[i],b=i+1<this.kills.length?this.kills[i+1][1]:this.drops.length;R.killed(o,this,this.drops.slice(a,b))}this.kills.length=0;this.drops.length=0;this.G.set({mobs:this.mobs})}
   /* 사슬 당기기: 가까운 순서로 네 마리까지 */
-  pull(ids){const R=this.room,t=R.time;if(this.P.cls!=='knight'||t<(this.lcd.pull||0)||!Array.isArray(ids)||!this.alive)return R.reject(this,'pull','쓸 수 없는 스킬');this.lcd.pull=t+12*.9;this.fought=t;let n=0;for(const i of ids.slice(0,4)){const m=R.byId.get(i);if(!m||m.dead||m.t.boss||m.t.guard||m.lay!==this.P.lay||this.G.dist(this.P,m)>5.4||!this.F.los(this.P.x,this.P.y,m.x,m.y))continue;const dx=this.P.x-m.x,dy=this.P.y-m.y,l=hyp(dx,dy)||1,c=m.st==='chase'&&m.tgt;m.aggro=true;m.st='chase';m.sw=0;R.aim(m,this,c);if(l>1.25){m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:l-1.15,dur:.32,t:-.17}}n++}return n}
+  pull(ids){const R=this.room,t=R.time;if(this.P.cls!=='knight'||t<(this.lcd.pull||0)||!Array.isArray(ids)||!this.alive)return R.reject(this,'pull','쓸 수 없는 스킬');this.lcd.pull=t+12*.9;this.joinIn();let n=0;for(const i of ids.slice(0,4)){const m=R.byId.get(i);if(!m||m.dead||m.t.boss||m.t.guard||m.lay!==this.P.lay||this.G.dist(this.P,m)>5.4||!this.F.los(this.P.x,this.P.y,m.x,m.y))continue;const dx=this.P.x-m.x,dy=this.P.y-m.y,l=hyp(dx,dy)||1,c=m.st==='chase'&&m.tgt;m.aggro=true;m.st='chase';m.sw=0;R.aim(m,this,c);if(l>1.25){m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:l-1.15,dur:.32,t:-.17}}n++}return n}
 };

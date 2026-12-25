@@ -4,6 +4,7 @@ const Room=require('./room'),RW=require('./reward'),W=require('./world');
 let ok=0,bad=0;const T=(n,v,x)=>{if(v)ok++;else{bad++;console.log('실패',n,x===undefined?'':JSON.stringify(x))}};
 const X=415,Y=255,K={lv:35,cls:'knight',clsLv:30,hpA:[],eq:{w:'w_knight',a:'a_mail'}};
 const mk=(n,lv=[])=>{const R=new Room({test:true}),H=[];for(let i=0;i<n;i++){const h=R.join('u'+i,Object.assign({},K,{lv:lv[i]||35,x:X+i*1.2,y:Y+6}));h.conn={};h.sq=0;H.push(h)}return[R,H]};
+const full=(h,R)=>{h.part=30;h.partT=h.act=R.time};
 const run=(R,s)=>{for(let i=0;i<s*30;i++)R.tick()};
 const party=(R,H,id=H[0].uid)=>{for(const h of H.slice(1)){R.social(H[0],{pi:h.uid,pit:1});R.social(h,{pa:id})}};
 /* hp를 1로 두고 마지막 한 방을 때리게 한다 */
@@ -12,16 +13,29 @@ const put=(R,type='orc',x=X,y=Y)=>R.byId.get(R.place({x,y,n:1,type,clear:20,r0:.
 /* ---------- 보상 규칙 ---------- */
 {const xp=W.MT.orc.xp;
   {const[R,H]=mk(1);const m=put(R),r=slay(R,m,H[0],[]);T('혼자: 경험치 총량',r.sum===xp,r);T('한 번만 죽음',r.die===1);T('죽은 몬스터는 못 때림',(H[0].hit({s:++H[0].sq,m:m.sid,x:1,l:0}),R.stat.rej.hit>0))}
-  for(const n of[2,3,4]){const[R,H]=mk(n);party(R,H);for(const h of H)h.fought=R.time;const m=put(R),r=slay(R,m,H[0],H.map(h=>[h,10]));const v=Object.values(r.xp);T(n+'인 파티: 총량 그대로',r.sum===xp,r);T(n+'인 파티: 똑같이',v.length===n&&Math.max(...v)-Math.min(...v)<=1,r)}
-  {const[R,H]=mk(3);party(R,H);const m=put(R);H[1].fought=R.time;H[2].fought=-1e9;const r=slay(R,m,H[0],[[H[0],10]]);T('기여 없는 파티원은 제외',r.sum===xp&&r.xp.u1>0&&!r.xp.u2,r)}
-  {const[R,H]=mk(2);party(R,H);H[0].hurtT=-1e9;R.social(H[1],{hl:{u:'u0',n:50}});T('싸우지 않는 파티원 회복은 기여가 아님',H[1].fought<0);H[0].hurtT=R.time;R.social(H[1],{hl:{u:'u0',n:50}});const m=put(R),r=slay(R,m,H[0],[[H[0],10]]);T('회복만 해도 몫이 있음',r.sum===xp&&Math.abs(r.xp.u0-r.xp.u1)<=1,r)}
-  {const[R,H]=mk(2);party(R,H);const m=put(R);H[1].fought=R.time;H[1].P.x=X+60;const r=slay(R,m,H[0],[[H[0],10],[H[1],10]]);T('먼 파티원 제외, 총량은 그대로',r.sum===xp&&!r.xp.u1,r)}
-  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)h.fought=R.time;const m=put(R),r=slay(R,m,H[0],[[H[0],30],[H[1],0],[H[2],10]]);T('파티와 혼자인 유저: 준 피해만큼',r.sum===xp&&Math.abs(r.xp.u2-xp/4)<=2,r)}
+  for(const n of[2,3,4]){const[R,H]=mk(n);party(R,H);for(const h of H)full(h,R);const m=put(R),r=slay(R,m,H[0],H.map(h=>[h,10]));const v=Object.values(r.xp);T(n+'인 파티: 총량 그대로',r.sum===xp,r);T(n+'인 파티: 똑같이',v.length===n&&Math.max(...v)-Math.min(...v)<=1,r)}
+  {const[R,H]=mk(3);party(R,H);const m=put(R);full(H[1],R);H[2].part=0;const r=slay(R,m,H[0],[[H[0],10]]);T('기여 없는 파티원은 제외',r.sum===xp&&r.xp.u1>0&&!r.xp.u2,r)}
+  /* 회복: 몬스터에게 잃은 HP를 채운 만큼만 참여 */
+  {const[R,H]=mk(2);party(R,H);const heal=()=>{for(let i=0;i<8;i++){H[1].tk.clear();R.social(H[1],{hl:{u:'u0',n:50}});for(let k=0;k<33;k++)R.time+=1/30}};heal();T('가득 찬 파티원 되풀이 회복은 참여가 아님',H[1].joined()===0,H[1].joined());
+    H[0].lost=1e3;H[0].look.h=100;heal();T('기기가 HP 100%라고 한 파티원도 마찬가지',H[1].joined()===0);H[0].look.h=60;H[0].lost=1e3;heal();T('도움이 된 회복은 참여',H[1].joined()>=5,H[1].joined());const m=put(R),r=slay(R,m,H[0],[[H[0],10]]);T('회복만 한 법사도 똑같은 몫',r.sum===xp&&Math.abs(r.xp.u0-r.xp.u1)<=1,r)}
+  /* 툭 치기, 잠수, 쉬기 */
+  {const[R,H]=mk(2);party(R,H);H[1].joinIn();T('한 번 친 것으로는 참여가 아님',H[1].joined()<RW.RULES.enough);let m=put(R),r=slay(R,m,H[0],[[H[0],1000],[H[1],1]]);T('몬스터마다 한 번 툭 친 파티원 제외',r.sum===xp&&!r.xp.u1,r);
+    for(let i=0;i<20;i++){R.time+=1.1;H[1].joinIn()}R.time+=20;m=put(R);r=slay(R,m,H[0],[[H[0],10]]);T('싸우다 20초 쉰 파티원은 그대로 받음',r.sum===xp&&r.xp.u1>0,r);R.time+=15;m=put(R);r=slay(R,m,H[0],[[H[0],10]]);T('오래 쉬면 제외',r.sum===xp&&!r.xp.u1,r);
+    m=put(R);r=slay(R,m,H[0],[[H[0],50],[H[1],50]]);T('오랜만에 와서 제대로 싸우면 바로 받음',r.xp.u1>0&&r.sum===xp,r)}
+  {const[R,H]=mk(2);party(R,H);const m=put(R,'orc');for(let i=0;i<30;i++){R.time+=1.1;H[1].hurt(m)}T('서서 맞기만 하면 참여가 아님',H[1].joined()===0);H[1].joinIn();for(let i=0;i<8;i++){R.time+=1.1;H[1].hurt(m)}T('싸우면서 맞아 주면 참여',H[1].joined()>=5)}
+  /* 죽기 직전 가입, 탈퇴, 끊었다 오기 */
+  {const[R,H]=mk(3);const m=put(R);m.dm=new Map([['u0',10]]);m.dmT=R.time;R.time+=5;party(R,H.slice(0,2));full(H[0],R);full(H[1],R);const r=slay(R,m,H[0],[[H[0],10]]);T('싸움 뒤에 들어온 파티원 제외',r.sum===xp&&!r.xp.u1&&r.us.join()==='u0'||r.sum===xp&&!r.xp.u1&&!r.us,r)}
+  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)full(h,R);let m=put(R),tot=0;for(let i=0;i<6;i++){R.social(H[1],{pa:''});R.social(H[0],{pi:'u1',pit:1});R.social(H[1],{pa:H[0].pty})}let r=slay(R,m,H[0],[[H[0],10],[H[1],10]]);T('들락거려도 총량 그대로',r.sum===xp&&r.die===1,r);
+    m=put(R);R.social(H[1],{pa:''});r=slay(R,m,H[0],[[H[0],30],[H[1],10]]);T('나간 유저는 자기 피해만큼',r.sum===xp&&Math.abs(r.xp.u1-xp/4)<=2,r)}
+  {const[R,H]=mk(4);party(R,H.slice(0,2));party(R,H.slice(2));for(const h of H)full(h,R);let ok=1;for(let i=0;i<40;i++){for(const h of H)full(h,R);const m=put(R),r=slay(R,m,H[0],[[H[0],10],[H[1],10],[H[2],5],[H[3],35]]);if(r.sum!==xp||r.us&&r.us.join()!=='u2,u3'&&r.us.join()!=='u3,u2')ok=0;R.erase(m)}T('두 파티의 경쟁: 많이 때린 파티가 물건을 먼저, 경험치는 피해만큼',ok)}
+  {const[R,H]=mk(1);const m=put(R);R.drops.set(1,{id:1,lay:0,x:X,y:Y,k:'gold',n:5,us:['u0'],t:R.time});H[0].P.x=X;H[0].P.y=Y;R.pick(H[0],1);R.drop(H[0]);R.time+=6;R.tick();const b=R.join('u0',K);R.pick(b,1);T('주운 뒤 끊었다 와도 한 번',b.awards.length===1&&R.logs.filter(e=>e.k==='pick').length===1)}
+  {const[R,H]=mk(2);party(R,H);const m=put(R);full(H[1],R);H[1].P.x=X+60;const r=slay(R,m,H[0],[[H[0],10],[H[1],10]]);T('먼 파티원 제외, 총량은 그대로',r.sum===xp&&!r.xp.u1,r)}
+  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)full(h,R);const m=put(R),r=slay(R,m,H[0],[[H[0],30],[H[1],0],[H[2],10]]);T('파티와 혼자인 유저: 준 피해만큼',r.sum===xp&&Math.abs(r.xp.u2-xp/4)<=2,r)}
   {const[R,H]=mk(4);party(R,H);for(const h of H)h.owed=0;const S=new Map(H.map(h=>[h,0]));let tot=0;for(let i=0;i<100;i++)for(const{h,v}of RW.split(5,RW.groups([[H[0],1]],()=>H))){S.set(h,S.get(h)+v);tot+=v}const v=[...S.values()];T('끝자리도 오래 보면 똑같이',tot===500&&Math.max(...v)-Math.min(...v)<=1,v)}
-  {const[R,H]=mk(9);party(R,H);T('기본 4명까지',R.mates(H[0]).length===4,R.mates(H[0]).length);RW.RULES.partyMax=99;const[R2,G]=mk(9);party(R2,G);T('늘려도 8명까지',R2.mates(G[0]).length===8,R2.mates(G[0]).length);for(const h of G)h.fought=R2.time;const m=put(R2),r=slay(R2,m,G[0],[[G[0],1]]);T('8인도 총량 그대로',r.sum===xp&&Object.keys(r.xp).length===8,r);RW.RULES.partyMax=4}
+  {const[R,H]=mk(9);party(R,H);T('기본 4명까지',R.mates(H[0]).length===4,R.mates(H[0]).length);RW.RULES.partyMax=99;const[R2,G]=mk(9);party(R2,G);T('늘려도 8명까지',R2.mates(G[0]).length===8,R2.mates(G[0]).length);for(const h of G)full(h,R2);const m=put(R2),r=slay(R2,m,G[0],[[G[0],1]]);T('8인도 총량 그대로',r.sum===xp&&Object.keys(r.xp).length===8,r);RW.RULES.partyMax=4}
   {const[R,H]=mk(2);const v={pa:'u0'};R.social(H[1],v);T('신청 없이 남의 파티에 못 들어감',!H[1].pty&&!v.pa)}
-  {/* 드롭 수: 혼자와 4인이 같은 확률 */const n=p=>{const[R,H]=mk(4);if(p)party(R,H);let c=0;for(let i=0;i<600;i++){for(const h of H)h.fought=R.time;const m=put(R);c+=slay(R,m,H[0],[[H[0],1]]).drops;R.erase(m);R.drops.clear()}return c};const a=n(0),b=n(1);T('파티라고 더 떨어지지 않음',Math.abs(a-b)<4.5*Math.sqrt(a+b),[a,b])}
-  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)h.fought=R.time;R.drops.set(1,{id:1,lay:0,x:X,y:Y,k:'gold',n:5,us:['u0','u1'],t:R.time});for(const h of H){h.P.x=X;h.P.y=Y}R.pick(H[2],1);T('남의 물건은 15초 동안 못 주움',R.drops.has(1));R.pick(H[1],1);R.pick(H[0],1);T('물건은 한 번만',R.logs.filter(e=>e.k==='pick').length===1)}}
+  {/* 드롭 수: 혼자와 4인이 같은 확률 */const n=p=>{const[R,H]=mk(4);if(p)party(R,H);let c=0;for(let i=0;i<600;i++){for(const h of H)full(h,R);const m=put(R);c+=slay(R,m,H[0],[[H[0],1]]).drops;R.erase(m);R.drops.clear()}return c};const a=n(0),b=n(1);T('파티라고 더 떨어지지 않음',Math.abs(a-b)<4.5*Math.sqrt(a+b),[a,b])}
+  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)full(h,R);R.drops.set(1,{id:1,lay:0,x:X,y:Y,k:'gold',n:5,us:['u0','u1'],t:R.time});for(const h of H){h.P.x=X;h.P.y=Y}R.pick(H[2],1);T('남의 물건은 15초 동안 못 주움',R.drops.has(1));R.pick(H[1],1);R.pick(H[0],1);T('물건은 한 번만',R.logs.filter(e=>e.k==='pick').length===1)}}
 /* ---------- 속임수 ---------- */
 {const[R,H]=mk(1),h=H[0];const m=put(R);m.t=Object.assign({},m.t,{hp:1e6});m.hp=1e6;const rej=(n,q,why)=>{const a=R.logs.length;h.hit(q);const e=R.logs.slice(a);T(n,e.some(x=>x.k==='rej'&&(!why||x.why.includes(why)))&&!e.some(x=>x.k==='dmg'),e)};h.P.x=m.x+12;h.P.y=m.y;rej('먼 공격',{s:++h.sq,m:m.sid,x:1,l:0},'너무 먼');h.P.x=m.x+1;
   rej('부풀린 피해',{s:++h.sq,m:m.sid,x:50,l:0},'없는 공격');rej('숫자가 아닌 피해',{s:++h.sq,m:m.sid,x:{},l:0});rej('모르는 스킬',{s:++h.sq,m:m.sid,x:1,k:'zzz',l:0},'없는 공격');rej('번호가 이상함',{s:'1e9',m:m.sid,x:1,l:0});rej('없는 몬스터',{s:++h.sq,m:64999,x:1,l:0});rej('지난번에 죽은 그 몬스터',{s:++h.sq,m:m.sid,x:1,l:7});

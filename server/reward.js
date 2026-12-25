@@ -4,8 +4,12 @@
 const RULES={
   partyMax:4,      /* 정식 기본 인원. PARTY_CAP까지 올릴 수 있다 */
   range:20,        /* 죽은 몬스터에서 이만큼(칸) 안에 있어야 몫이 있다 */
-  active:30,       /* 이 시간(초) 안에 때리거나, 맞거나, 싸우는 파티원을 회복시킨 파티원만 몫이 있다 */
-  healFor:10,      /* 최근 이 시간(초) 안에 몬스터에게 맞은 파티원을 회복시켜야 기여로 친다 */
+  /* 참여 시간(초): 때리기, 도움이 된 회복, 싸우면서 맞아 주기가 한 번에 gain초씩 쌓이고(1초에 한 번까지, active초까지) 가만히 있으면 줄어든다.
+     계속 싸우던 유저는 30초 쉬어도 몫이 있고, 30초에 한 번 툭 치는 유저는 몫이 없다 */
+  active:30,gain:3,
+  enough:5,        /* 참여 시간이 이만큼은 있어야 한다: 한 번 때린 것으로는 모자란다 */
+  dealt:.1,        /* 또는 그 몬스터에게 파티가 준 피해의 1인 몫에서 이만큼을 넘게 혼자 냈거나 */
+  tank:15,         /* 이 시간(초) 안에 스스로 싸운 유저가 맞은 것만 참여로 친다: 서서 맞기만 하는 것은 아니다 */
   levelPow:0,      /* 파티 안에서 레벨의 몇 제곱에 비례해 나누나. 0이면 똑같이 */
   invite:60        /* 파티 신청이 살아 있는 시간(초) */
 };
@@ -13,7 +17,7 @@ const PARTY_CAP=8;
 const partyMax=()=>Math.max(1,Math.min(PARTY_CAP,RULES.partyMax|0));
 /* dealt: [[유저, 준 피해]...] (자격이 있는 유저만), mates(유저): 그 유저 파티의 자격 있는 파티원들(자신 포함)
    무리(파티 또는 혼자)끼리는 준 피해만큼, 파티 안에서는 RULES대로 나눈다. 큰 무리부터 [{d, L:[유저], W:[몫]}] */
-function groups(dealt,mates){const G=new Map();for(const[h,d]of dealt){const k=h.pty||h;let g=G.get(k);if(!g)G.set(k,g={d:0,top:h,td:-1,L:h.pty?mates(h):[h]});g.d+=d;if(d>g.td){g.td=d;g.top=h}}
+function groups(dealt,mates,key=h=>h.pty||h){const G=new Map();for(const[h,d]of dealt){const k=key(h);let g=G.get(k);if(!g)G.set(k,g={d:0,top:h,td:-1,L:k===h?[h]:mates(h)});g.d+=d;if(d>g.td){g.td=d;g.top=h}}
   const A=[...G.values()].sort((a,b)=>b.d-a.d),sum=A.reduce((s,g)=>s+g.d,0)||1;for(const g of A){const w=g.L.map(h=>Math.pow(Math.max(1,h.P.lv),RULES.levelPow)),t=w.reduce((s,v)=>s+v,0);g.W=w.map(v=>v/t*g.d/sum)}return A}
 /* 정수로 나누되 합은 언제나 xp와 같다. 남는 점수는 지금까지 가장 덜 받은 유저부터 1씩 */
 function split(xp,A){const P=[];for(const g of A)g.L.forEach((h,i)=>{const w=xp*g.W[i],v=Math.floor(w+1e-9);P.push({h,v});h.owed=(h.owed||0)+w-v});let left=xp-P.reduce((s,p)=>s+p.v,0);

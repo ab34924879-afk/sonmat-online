@@ -25,10 +25,10 @@ module.exports=class Room{
   /* ---------- 유저 ---------- */
   join(uid,c){let h=this.heroes.get(uid);const old=this.people.get(uid);if(!h){if(this.heroes.size>=250)return null;let id=0;const used=new Set([...this.heroes.values()].map(q=>q.hid));do{id=this.hidN=this.hidN%65000+1}while(used.has(id));h=new Hero(this,uid,id);h.setChar(c);
       const at=old&&old.lay!=null&&Date.now()-old.t<600e3?old:c;let l=at.lay|0;if(!W.floors[l])l=0;let x=+at.x,y=+at.y;if(!(x>0&&y>0&&x<W.N&&y<W.N)){[x,y]=W.start;l=0}h.setLay(l);if(!h.F.free(x,y,.2,false)&&!c.voy&&!c.dead){/* 물 위, 벽 안: 시작 마을 */[x,y]=l?[x,y]:W.start}h.P.x=x;h.P.y=y;this.heroes.set(uid,h);h.setDown(x,y);
-      if(old){h.pty=old.pty||'';h.owed=old.owed||0;h.awards=old.awards;h.awardN=old.awardN;h.hitSeq=old.hitSeq}else h.awardN=0;this.log('join',{u:uid,x:h.P.x,y:h.P.y})}
+      if(old){h.pty=old.pty||'';h.ptyT=old.ptyT||0;h.owed=old.owed||0;h.awards=old.awards;h.awardN=old.awardN;h.hitSeq=old.hitSeq}else h.awardN=0;this.log('join',{u:uid,x:h.P.x,y:h.P.y})}
     else{h.setChar(c);this.log('back',{u:uid})}h.gone=0;h.renew();h.events.length=0;h.fix=(h.fix+1)&255;h.path.length=0;return h}
   drop(h){h.gone=this.time||1e-3;h.conn=null;h.path.length=0;this.log('gone',{u:h.uid})}
-  leave(h){this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,{lay:h.P.lay,x:h.P.x,y:h.P.y,t:Date.now(),pty:h.pty,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq});this.log('leave',{u:h.uid})}
+  leave(h){this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,{lay:h.P.lay,x:h.P.x,y:h.P.y,t:Date.now(),pty:h.pty,ptyT:h.ptyT,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq});this.log('leave',{u:h.uid})}
   /* 이 유저의 엔진이 움직이던 몬스터를 내려놓는다 */
   release(h,gone){if(gone){for(const m of h.mobs.concat(h.out||[]))if(!m.own||m.own===h)this.unown(m);h.out=null}else for(const m of h.mobs){m.act=null;m.jz=0;m.own=null;m.wait=this.tickN;(h.out=h.out||[]).push(m)}h.mobs=[];h.eproj.length=0;for(const m of this.live)if(m.tgt===h)m.tgt=null}
   unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
@@ -38,8 +38,8 @@ module.exports=class Room{
   other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.uid)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.uid);if(d>bd){bd=d;b=h}}return b}
   assign(){const H=[...this.heroes.values()],near=new Set();for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
     for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
-    for(const m of near){if(m.st==='idle'&&m.own&&!m.rest&&(this.tickN+m.sid)%6&&m.own.P.lay===m.lay&&m.own.alive)continue;/* 쉬는 몬스터의 담당은 가끔만 다시 고른다 */this.live.add(m);if(m.rest){m.rest=0;if(m.st!=='idle'){Object.assign(m,{st:'idle',aggro:false,hp:m.t.hp,x:m.hx,y:m.hy,wt:1,act:null,jz:0,path:null,fresh:1});m.dm=null;m.tgt=null;this.put(m)}}
-      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null;m.dm=null}}to=m.tgt}
+    for(const m of near){if(m.st==='idle'&&m.own&&!m.rest&&(this.tickN+m.sid)%6&&m.own.P.lay===m.lay&&m.own.alive)continue;/* 쉬는 몬스터의 담당은 가끔만 다시 고른다 */this.live.add(m);if(m.rest){m.rest=0;if(m.st!=='idle'){Object.assign(m,{st:'idle',aggro:false,hp:m.t.hp,x:m.hx,y:m.hy,wt:1,act:null,jz:0,path:null,fresh:1});m.dm=m.dmT=null;m.tgt=null;this.put(m)}}
+      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null;m.dm=m.dmT=null}}to=m.tgt}
       if(!to){const d=h=>hyp(h.P.x-m.x,h.P.y-m.y),c=m.own;let b=null,bd=1e9;for(const h of H)if(h.P.lay===m.lay){const q=d(h)-(h===c?4:0);if(q<bd){bd=q;b=h}}to=b}
       if(m.own!==to){if(m.own)this.take(m);else if(m.wait!==this.tickN&&to){/* 상태를 미리 만들어 두어야 새로 나타난 것으로 여겨 자리를 옮기지 않는다 */m.own=to;if(!m.fresh)to.S.state(m).born=0;to.mobs.push(m)}}}}
   /* 한 엔진에서 빼내어 한 틱 쉬게 한다. 그 엔진은 다음 시작에서 이 몬스터가 맡았던 자리를 돌려준다 */
@@ -49,25 +49,27 @@ module.exports=class Room{
   /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
   killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
     /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저 (멀리 떠난 유저의 몫은 남은 유저에게 간다) */
-    const near=q=>q.P.lay===m.lay&&!q.gone&&hyp(q.P.x-m.x,q.P.y-m.y)<=RW.RULES.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
-    const A=RW.groups(D,q=>this.mates(q).filter(o=>D.some(d=>d[0]===o)||near(o)&&this.time-o.fought<=RW.RULES.active)),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
+    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
+    /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
+    const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
+    const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
     for(const{h:q,v}of RW.split(m.t.xp,A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0});this.log('xp',{m:m.sid,l,u:q.uid,v})}
-    const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=null}
+    const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=m.dmT=null}
   /* ---------- 파티: 누가 누구와 한 파티인지도 서버가 정한다 ---------- */
   mates(h){return h.pty?[...this.heroes.values()].filter(q=>q.pty===h.pty):[h]}
   members(id){let n=0;for(const q of this.heroes.values())if(q.pty===id)n++;for(const[u,p]of this.people)if(p.pty===id&&!this.heroes.has(u)&&Date.now()-p.t<600e3)n++;return n}
   /* 기기가 보낸 파티 소식을 확인한다: 신청(pi), 들어가기와 나가기(pa), 회복(hl) */
   social(h,v){if(v.pi&&v.pit){const q=this.heroes.get(v.pi);if(q&&q!==h)q.inv.set(h.uid,this.time)}
     if(v.pa!=null&&v.pa!==h.pty){const X=v.pa;let why='';if(X){let by=null;for(const[u,t]of h.inv){const q=this.heroes.get(u);if(q&&this.time-t<RW.RULES.invite&&(q.pty===X||!q.pty&&X===u))by=q}
-        if(!by)why='파티 신청을 받지 않았어요';else if(!by.pty&&this.members(X))why='예전 파티가 아직 남아 있어요';else if(Math.max(1,this.members(X))>=RW.partyMax())why=`파티는 ${RW.partyMax()}명까지예요`;else{if(!by.pty){by.pty=X;by.look.pa=X;by.send({k:'pty',pa:X});for(const q of this.heroes.values())if(q!==by&&q.conn&&q.P.lay===by.P.lay)q.send({k:'pr',u:by.uid,v:{pa:X}})}h.pty=X;h.inv.clear();this.log('party',{u:h.uid,pa:X})}}else{h.pty='';this.log('party',{u:h.uid,pa:''})}
+        if(!by)why='파티 신청을 받지 않았어요';else if(!by.pty&&this.members(X))why='예전 파티가 아직 남아 있어요';else if(Math.max(1,this.members(X))>=RW.partyMax())why=`파티는 ${RW.partyMax()}명까지예요`;else{if(!by.pty){by.pty=X;by.ptyT=this.time;by.look.pa=X;by.send({k:'pty',pa:X});for(const q of this.heroes.values())if(q!==by&&q.conn&&q.P.lay===by.P.lay)q.send({k:'pr',u:by.uid,v:{pa:X}})}h.pty=X;h.ptyT=this.time;h.inv.clear();this.log('party',{u:h.uid,pa:X})}}else{h.pty='';this.log('party',{u:h.uid,pa:''})}
       if(why){this.reject(h,'party',why);h.send({k:'pty',pa:h.pty,why});v.pa=h.pty}}
-    if(v.hl){const q=this.heroes.get(v.hl.u);if(!q||q===h||!h.pty||q.pty!==h.pty||!h.alive||q.P.lay!==h.P.lay||hyp(q.P.x-h.P.x,q.P.y-h.P.y)>RW.RULES.range||!h.take('heal',16,8)){this.reject(h,'heal','회복시킬 수 없는 대상');delete v.hl}else if(this.time-q.hurtT<=RW.RULES.healFor){h.fought=this.time;this.log('heal',{u:h.uid,to:q.uid,v:v.hl.n})}}}
+    if(v.hl){const q=this.heroes.get(v.hl.u);if(!q||q===h||!h.pty||q.pty!==h.pty||!h.alive||q.P.lay!==h.P.lay||hyp(q.P.x-h.P.x,q.P.y-h.P.y)>RW.RULES.range||!h.take('heal',16,8)){this.reject(h,'heal','회복시킬 수 없는 대상');delete v.hl}else{/* 몬스터에게 잃은 HP를 채운 만큼만 도움이다: 가득 찬 파티원에게 되풀이하는 회복은 참여가 아니다 */const e=Math.min(v.hl.n,q.lost);q.lost-=e;if(e>=1&&!(q.look.h>=100))h.joinIn();this.log('heal',{u:h.uid,to:q.uid,v:v.hl.n,e})}}}
   award(h,a){a.i=++h.awardN;h.awards.push(a);if(h.awards.length>500)h.awards.shift();h.send({k:'award',a})}
   ack(h,i){while(h.awards.length&&h.awards[0].i<=i)h.awards.shift()}
   pick(h,id){const d=this.drops.get(id),no=w=>{this.reject(h,'pick',w,{id});h.send({k:'nopick',id})};if(!d)return no('없는 물건');if(!h.alive||d.lay!==h.P.lay||hyp(d.x-h.P.x,d.y-h.P.y)>PICK+.6)return no('너무 먼 물건');if(!d.us.includes(h.uid)&&this.time-d.t<OWN)return no('다른 유저의 물건');
     this.drops.delete(id);this.log('pick',{id,u:h.uid,it:d.it||d.k,c:d.n});this.award(h,{d:{k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr},id})}
   /* ---------- 다시 태어나기 ---------- */
-  spawn(m){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,act:null,ak:0,jz:0,hs:0,cd:0,slowU:0,j2r:0,path:null,slide:null,push:null,enr:false,_enr:0,skCd:undefined,sw:0,stuck:0,dm:null,tgt:null,fresh:1,life:m.life+1});delete m._sp;m._side=null;this.put(m);this.deadL.delete(m);this.log('spawn',{m:m.sid,type:m.type,l:m.life,x:m.x,y:m.y})}
+  spawn(m){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,act:null,ak:0,jz:0,hs:0,cd:0,slowU:0,j2r:0,path:null,slide:null,push:null,enr:false,_enr:0,skCd:undefined,sw:0,stuck:0,dm:null,dmT:null,tgt:null,fresh:1,life:m.life+1});delete m._sp;m._side=null;this.put(m);this.deadL.delete(m);this.log('spawn',{m:m.sid,type:m.type,l:m.life,x:m.x,y:m.y})}
   clear(m,r){for(const h of this.heroes.values())if(h.P.lay===m.lay&&hyp(h.P.x-m.hx,h.P.y-m.hy)<=r)return false;return true}
   bossKilled(m){this.BST[m.type]={kw:boss.bWin(boss.bNow())};m.bossUp=false}
   bossTick(){const now=boss.bNow(),w=boss.bWin(now),real=Date.now();for(const m of this.bosses||(this.bosses=this.mobs.filter(m=>m.t.boss&&!m.tmp))){if(m.manual)continue;const at=boss.bLast(m.type,now);
@@ -83,7 +85,7 @@ module.exports=class Room{
     for(const h of this.heroes.values())if(h.hits.length){for(const q of h.hits.splice(0))try{h.hit(q)}catch(e){this.o.debug&&console.error(e)}h.quick=true}
     if(this.heroes.size)this.assign();
     for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.stat.err=(this.stat.err||0)+1;if(this.stat.err<20||this.test)console.error('step',h.uid,e);if(this.o.strict)throw e}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
-      for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase'){m.dm=null;m.tgt=null}else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
+      for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase'){m.dm=m.dmT=null;m.tgt=null}else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
     /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
   /* 곧게 나는 화살과 독침은 길에 선 다른 유저도 맞힌다 */

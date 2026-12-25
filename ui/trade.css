@@ -1,9 +1,10 @@
 /* 손맛 온라인 · 상점과 창고 새 화면 (시안, ui/trade.js). A안 거래 장부 = html.trA, B안 보관함 = html.trB. 구조는 같고 재질과 목록 모양만 다르다 */
-#trOv{--ink:#f1e7d0;--dim:#b7a98b;--gd:#e2bd6a;--ln:#7d6237;--ln2:#3d2f1d;--acc:#8d6a35;--accT:#f0d9a6;--in:#120c08;--s:52px;
+#trOv{--ink:#f1e7d0;--dim:#d6c9ab;--gd:#e2bd6a;--ln:#7d6237;--ln2:#3d2f1d;--acc:#8d6a35;--accT:#f0d9a6;--in:#120c08;--s:52px;
   z-index:12;padding:12px;color:var(--ink);font:15px/1.4 'Gowun Dodum',system-ui,sans-serif;background:#080504c7;align-items:center;justify-content:center;overflow:hidden}
 #trOv[hidden],#trTip[hidden]{display:none}
 #trOv *{box-sizing:border-box}
 #trOv i{font-style:normal}
+#trOv :is(small,p){word-break:keep-all;overflow-wrap:anywhere}
 /* 업종 색: 제목 아래 선, 고른 탭, 상점 그림 바탕에만 */
 #trOv[data-kind=weapon],#trOv[data-kind=smith]{--acc:#4d6478;--accT:#c9d8e4}
 #trOv[data-kind=armor]{--acc:#7a2c26;--accT:#f0c4b8}
@@ -13,7 +14,7 @@
 #trOv[data-kind=acc]{--acc:#2f5f5a;--accT:#bfe0da}
 
 #trOv .pnl{position:relative;display:flex;flex-direction:column;width:min(1000px,100%);height:min(660px,100%);max-height:none;padding:0;overflow:hidden;border-radius:6px;
-  background:url(trade/leather.webp) 0 0/320px #1b120d;border:1px solid var(--ln);box-shadow:0 0 0 1px #000,0 14px 40px #000a}
+  background:linear-gradient(#160e09b8,#160e09b8),url(trade/leather.webp) 0 0/320px #1b120d;border:1px solid var(--ln);box-shadow:0 0 0 1px #000,0 14px 40px #000a}
 #trOv button,#trOv input,#trOv select{font:inherit;color:inherit}
 #trOv button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #trOv button:focus-visible,#trOv input:focus-visible,#trOv select:focus-visible{outline:2px solid #f6e3b4;outline-offset:1px}
@@ -24,7 +25,7 @@
 #trOv .gd{display:inline-flex;align-items:center;white-space:nowrap;font-weight:700;color:var(--gd);font-variant-numeric:tabular-nums}
 /* 장비 이름과 강화 수치는 어디서나 같은 상아색 한 가지 (장비 표시 원칙) */
 #trOv .gn,#trOv .pl{color:#e8dec5;font-weight:700;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000}
-#trOv small{font-size:13px;color:var(--dim)}
+#trOv small{font-size:14.5px;color:var(--dim)}
 
 /* 위: 상점 이름, 상인, 금화 */
 #trOv .hd{flex:none;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-bottom:2px solid var(--acc)}
@@ -35,7 +36,7 @@
 #trOv .ti q{margin-left:8px;color:var(--dim)}
 #trOv .pu{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 #trOv .pu .gd{font-size:20px;line-height:24px}
-#trOv .pu .ro{font-size:13.5px;color:var(--dim)}#trOv .pu .ro b{color:var(--ink)}
+#trOv .pu .ro{font-size:14.5px;color:var(--dim)}#trOv .pu .ro b{color:var(--ink)}
 #trOv .cx{flex:none;width:46px;height:46px;padding:0;border:1px solid var(--ln);border-radius:5px;background:var(--in)}
 #trOv .cx svg{width:20px;height:20px;display:block;margin:auto;stroke:#e6d3a4;stroke-width:2.2;fill:none;stroke-linecap:round}
 
@@ -67,45 +68,45 @@
 #trOv .ls{flex:1.12;min-width:0;padding:0 0 10px}
 #trOv .ls h4{padding:12px 14px 5px;font:700 14px 'Gowun Batang',serif;color:var(--accT)}
 #trOv .dt{flex:1;min-width:0;padding:16px 18px;border-left:1px solid var(--ln2);background:#0d08055c}
-#trOv .rw{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:5px 14px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln2);border-radius:0;position:relative}
+#trOv .rw{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:5px 14px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln2);border-radius:0;position:relative}
 #trOv .rw .ic,#trOv .si .ic,#trOv .pl0 .ic{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--in);border:1px solid var(--ln2);border-radius:4px;overflow:hidden}
 #trOv :is(.rw,.si,.pl0) .ic svg{width:38px;height:38px;display:block}
 #trOv .rw .tx{flex:1;min-width:0;display:flex;flex-direction:column}
-#trOv .rw .tx b{font-size:16px;line-height:21px;font-weight:700;color:#fbf3df}
-#trOv .rw .tx small{line-height:17px;color:var(--dim);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#trOv .rw .tx b{font-size:17px;line-height:22px;font-weight:700;color:#fbf3df}
+#trOv .rw .tx small{font-size:15px;line-height:19px;color:var(--dim);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #trOv .rw .rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-#trOv .rw .rt .gd{font-size:17px}
-#trOv .rw .rt em,#trOv .rw em{font-style:normal;font-size:13.5px;color:var(--dim);white-space:nowrap}
+#trOv .rw .rt .gd{font-size:18px}
+#trOv .rw .rt em,#trOv .rw em{font-style:normal;font-size:15px;color:var(--dim);white-space:nowrap}
 #trOv .rw.off .ic{opacity:.62}#trOv .rw.off .gd{color:#a98f5c}#trOv .rw.lk .gd{color:#e08a70}
 #trOv .rw:disabled{cursor:default}
 #trOv .rw:is(.on,.pk){background:#3a2913;box-shadow:inset 0 0 0 1.5px var(--gd)}
 @media (hover:hover){#trOv .rw:not(.on,.pk,:disabled):hover{background:#2a1d10}}
 #trOv .em0{padding:28px 16px;text-align:center;color:var(--dim)}
-#trOv .nt{padding:10px 14px 4px;font-size:13.5px;color:var(--dim)}
+#trOv .nt{padding:10px 14px 4px;font-size:15px;color:var(--dim)}
 
 /* 상세 */
 #trOv .tp{display:flex;align-items:center;gap:14px}
 #trOv .bi{flex:none;width:84px;height:84px;display:flex;align-items:center;justify-content:center;background:var(--in);border:1px solid var(--ln);border-radius:5px}
 #trOv .bi svg{width:72px;height:72px;display:block}
 #trOv .tp h4{font-size:21px;line-height:27px;font-weight:700;color:#fdf5e1}
-#trOv .ty{margin-top:3px;font-size:14px;color:var(--dim)}
+#trOv .ty{margin-top:3px;font-size:15px;color:var(--dim)}
 #trOv .cl{color:var(--ink)}#trOv .cl.no{color:#e59a80}
 #trOv .st{width:100%;margin-top:12px;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#trOv .st thead td{padding:0 6px 4px;font-size:13px;color:var(--dim)}
+#trOv .st thead td{padding:0 6px 4px;font-size:14.5px;color:var(--dim)}
 #trOv .st tbody tr{border-top:1px solid var(--ln2)}
 #trOv .st th{padding:5px 0;text-align:left;font-weight:400;color:#d8cab0;white-space:nowrap}
 #trOv .st td{padding:5px 6px;text-align:right;white-space:nowrap}
 #trOv .st .v{font-size:18px;font-weight:700;color:#fff}
 #trOv .st .w{color:var(--dim)}
 #trOv .st .d{width:62px;padding-right:0;color:var(--dim)}#trOv .st .up{color:#a9d07c}#trOv .st .dn{color:#ee9478}
-#trOv .cmp{margin-top:7px;padding-top:7px;border-top:1px solid var(--ln2);font-size:13.5px;color:var(--dim)}
-#trOv .tr0{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:8px;font-size:14px;color:#e4d6b6}
-#trOv .ds{margin-top:10px;color:#cdbf9f;line-height:1.5}
-#trOv .ow{margin-top:8px;font-size:14px;color:var(--dim)}#trOv .ow b{color:var(--ink)}
+#trOv .cmp{margin-top:7px;padding-top:7px;border-top:1px solid var(--ln2);font-size:15px;color:var(--dim)}
+#trOv .tr0{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:8px;font-size:15px;color:#e4d6b6}
+#trOv .ds{margin-top:10px;font-size:15.5px;color:#e0d3b5;line-height:1.5}
+#trOv .ow{margin-top:8px;font-size:15px;color:var(--dim)}#trOv .ow b{color:var(--ink)}
 #trOv .lt{font:700 17px 'Gowun Batang',serif;color:#f0dcae;padding-bottom:6px}
 #trOv .pl0{display:flex;align-items:center;gap:9px;min-height:52px;padding:3px 0;border-top:1px solid var(--ln2)}
 #trOv .pl0 b{flex:1;min-width:0;font-size:15.5px}
-#trOv .qs{display:flex;align-items:center}#trOv .qs button{width:44px;height:44px;padding:0;font-size:20px;border:1px solid var(--ln2);background:var(--in);border-radius:4px}#trOv .qs i{min-width:28px;text-align:center;font-weight:700}
+#trOv .qs{display:flex;align-items:center}#trOv .qs button{width:48px;height:48px;padding:0;font-size:20px;border:1px solid var(--ln2);background:var(--in);border-radius:4px}#trOv .qs i{min-width:28px;text-align:center;font-weight:700}
 
 /* 아래: 수량, 합계, 단추 */
 #trOv .ft{flex:none;display:flex;align-items:center;gap:14px;min-height:74px;padding:10px 14px;border-top:1px solid var(--ln);background:#0c0705a8}
@@ -120,8 +121,8 @@
 #trOv .qk button:disabled{opacity:.4;cursor:default}
 #trOv .sm{flex:1;min-width:0;text-align:right}
 #trOv .sm p,#trOv .md .tt{display:flex;justify-content:flex-end;align-items:center;gap:9px}
-#trOv .tt span:first-child,#trOv .af span:first-child{font-size:14px;color:var(--dim)}
-#trOv .tt .gd{font-size:22px;line-height:27px}#trOv .af .gd{font-size:15px;color:#cdb586}
+#trOv .tt span:first-child,#trOv .af span:first-child{font-size:15px;color:var(--dim)}
+#trOv .tt .gd{font-size:22px;line-height:27px}#trOv .af .gd{font-size:16px;color:#dcc48f}
 #trOv .wy{font-size:15px;font-weight:700;color:#f0a084}#trOv .wy.ok{font-weight:400;color:var(--ink);text-align:left;justify-content:flex-start}
 #trOv .go{flex:none;min-width:150px;height:52px;padding:0 16px;font-size:18px;font-weight:700;color:#231505;background:#d7ad58;border:1px solid #f0d48e;border-radius:5px;white-space:nowrap}
 #trOv .go:active{background:#bf9543}
@@ -135,29 +136,44 @@
 #trOv .hh{flex:none}
 #trOv .ph4{display:flex;align-items:baseline;gap:8px;padding:9px 14px 0;font:700 17px 'Gowun Batang',serif;color:#f0dcae}#trOv .ph4 small{font-family:'Gowun Dodum',sans-serif;font-weight:400}
 #trOv .pa .sc{flex:1;min-height:0;padding:0 14px 12px}
-#trOv h5{margin:9px 0 5px;font-size:14px;font-weight:400;color:#d8cab0}
+#trOv h5{margin:9px 0 5px;font-size:15px;font-weight:400;color:#d8cab0}
 #trOv h5 small{margin-left:5px}
 #trOv .gr{display:grid;grid-template-columns:repeat(auto-fill,var(--s));gap:5px;justify-content:start}
 #trOv .sl{position:relative;width:var(--s);height:var(--s);padding:0;display:flex;align-items:center;justify-content:center;background:var(--in);border:1px solid #55422a;border-radius:4px}
 #trOv .sl.mt0{border-color:#33271a;background:#0d08055c}
-#trOv .sl svg{width:42px;height:42px;display:block;pointer-events:none}
-#trOv .sl .pl,#trOv .sl .n{position:absolute;right:2px;font-size:15px;line-height:16px;font-weight:700;pointer-events:none;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000}
-#trOv .sl .pl{top:1px}#trOv .sl .n{bottom:1px;color:#fff;font-variant-numeric:tabular-nums}
+#trOv .sl>svg:not(.lki){width:42px;height:42px;display:block;pointer-events:none}
+#trOv .sl .pl,#trOv .sl .n{position:absolute;right:0;padding:0 2px;font-size:17px;line-height:17px;font-weight:700;pointer-events:none;background:#0a0604d9;border-radius:3px;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000}
+#trOv .sl .pl{top:0}#trOv .sl .n{bottom:0;color:#fff;font-variant-numeric:tabular-nums}
 #trOv .sl .ck{position:absolute;left:1px;top:1px;width:18px;height:18px;background-size:14px}
 #trOv .sl.on{border-color:var(--gd);box-shadow:0 0 0 1px var(--gd);background:#3a2913}
 #trOv .sl.off{opacity:.45}
 @media (hover:hover){#trOv .sl[data-id]:not(.on):hover{border-color:#b8935a}}
 #trOv .si{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;text-align:left;background:none;border:0}
 #trOv .si>div{flex:1;min-width:0}#trOv .si b{display:block;font-size:17px;line-height:22px;color:#fdf5e1}
-#trOv .si small{line-height:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#trOv .si u{flex:none;font-size:13.5px;color:var(--dim);text-underline-offset:3px}
+#trOv .si small{line-height:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#trOv .si u{flex:none;font-size:15px;color:var(--dim);text-underline-offset:3px}
 #trTip{position:fixed;z-index:30;max-width:280px;padding:7px 10px;font:14px/1.4 'Gowun Dodum',system-ui,sans-serif;color:#f1e7d0;background:#150e09;border:1px solid #7d6237;border-radius:4px;pointer-events:none}
-#trTip b{font-size:16px;color:#fdf5e1}#trTip i{font-style:normal;color:#ffd676}#trTip small{display:block;color:#b7a98b;font-size:13px}
+#trTip b{font-size:17px;color:#e8dec5}#trTip i{font-style:normal}#trTip small{display:block;color:#d6c9ab;font-size:14.5px}
 .trDrag{position:fixed;left:0;top:0;z-index:31;width:52px;height:52px;pointer-events:none}.trDrag svg{width:52px;height:52px}
 
+/* 장비 잠금: 자물쇠는 기능 표시라 상아색 한 가지, 빛이나 등급 색 없음 */
+#trOv .lki{flex:none;width:16px;height:16px;fill:none;stroke:#e8dec5;stroke-width:1.8}#trOv .lki rect{fill:#e8dec5}
+#trOv .rw .tx .lki{display:inline-block;margin-left:6px;vertical-align:-2px}
+#trOv .sl .lki{position:absolute;left:0;bottom:0;width:20px;height:20px;padding:2px;background:#0a0604e6;border-radius:3px;pointer-events:none}
+#trOv .lkb{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;min-width:84px;height:48px;padding:0 12px;border:1px solid var(--ln);border-radius:5px;background:var(--in);color:var(--ink)}
+#trOv .lkb:not(.on) .lki rect{fill:none}#trOv .lkb.on{border-color:var(--gd);background:#3a2913}
+/* 접고 펼치는 상세 (폰 세로에서만 보인다) */
+#trOv .dh{display:none}
+/* 서버의 답을 기다리는 동안 다른 것을 누르지 못하게 */
+#trOv.wait .pnl{pointer-events:none}#trOv.wait .go{opacity:.6}
+
 /* 확인 창 */
+#trOv .go.sf{display:flex;justify-content:space-between;align-items:center;width:100%}#trOv .mb .go .gd{color:inherit;font-size:16px}
+#trOv .mb .go.wn{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px}#trOv .mb .go.wn:disabled{color:#a99a7c;background:#2b2016;border-color:#4a3a24}
+#trOv .ag{word-break:keep-all;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 10px;border:1px solid var(--ln2);border-radius:5px;background:var(--in);cursor:pointer}
+#trOv .agc{position:absolute;opacity:0;width:1px;height:1px}#trOv .agc:checked+.ck{border-color:#f3dba0;background:var(--gd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.4 3.4L13 4.6' fill='none' stroke='%23221405' stroke-width='2.4'/%3E%3C/svg%3E") center/16px no-repeat}#trOv .agc:focus-visible+.ck{outline:2px solid #f6e3b4;outline-offset:2px}
 #trOv .md{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;background:#060302b8}
-#trOv .mb{display:flex;flex-direction:column;gap:10px;width:min(430px,100%);max-height:100%;padding:16px;background:url(trade/leather.webp) 0 0/320px #1b120d;border:1px solid var(--gd);border-radius:6px}
+#trOv .mb{display:flex;flex-direction:column;gap:10px;width:min(430px,100%);max-height:100%;padding:16px;background:linear-gradient(#160e09c8,#160e09c8),url(trade/leather.webp) 0 0/320px #1b120d;border:1px solid var(--gd);border-radius:6px}
 #trOv .mb>h4{font:700 19px 'Gowun Batang',serif;color:#f0dcae}
 #trOv .ml,#trOv .ci{min-height:0;overflow-y:auto;touch-action:pan-y}#trOv .mb>*{flex:none}#trOv .mb>.ml,#trOv .mb>.ci{flex:0 1 auto}
 #trOv .mb>p:not(.tt){color:#e4d6b6}
@@ -193,27 +209,28 @@ html.trB #trOv :is(.dt,.ft,.mb) small,html.trB #trOv .pa :is(small,.em0){color:#
 }
 /* 폰 가로 */
 @media (max-height:520px) and (min-width:700px){
-#trOv{--s:50px}
-#trOv .hd{gap:10px;padding:3px 8px 3px 12px}
+#trOv{--s:52px}
+#trOv .hd{gap:10px;padding:2px 8px 2px 12px}
 #trOv .em{width:38px;height:38px}
-#trOv .ti{display:flex;align-items:baseline;gap:10px}#trOv .ti h3{font-size:19px;white-space:nowrap}#trOv .ti p{margin:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trOv .ti{display:flex;align-items:baseline;gap:10px}#trOv .ti h3{font-size:19px;white-space:nowrap}#trOv .ti p{margin:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #trOv .pu{flex-direction:row;align-items:baseline;gap:12px}#trOv .pu .gd{font-size:18px}
-#trOv .cx{height:44px}
-#trOv .tb{padding:4px 12px}
-#trOv .rw{min-height:52px;padding:3px 12px}
+#trOv .cx{width:52px;height:48px}
+#trOv .tb{padding:3px 12px}
+#trOv :is(.tabs,.ch) button,#trOv .mt,#trOv .sr,#trOv .so{min-height:48px}
+#trOv .rw{min-height:56px;padding:4px 12px}
 #trOv .dt{padding:9px 14px}
 #trOv .bi{width:56px;height:56px}#trOv .bi svg{width:50px;height:50px}
 #trOv .tp h4{font-size:18px;line-height:23px}
 #trOv .st{margin-top:5px}#trOv .st :is(th,td){padding-top:2px;padding-bottom:2px}#trOv .st .v{font-size:16px}
 #trOv .ds{margin-top:6px}#trOv .cmp{margin-top:3px;padding-top:4px}
 #trOv .ft{min-height:58px;padding:5px 12px;gap:12px}
-#trOv .sp :is(button,input),#trOv .qk button{height:46px}#trOv .go{height:46px}
+#trOv .sp :is(button,input),#trOv .qk button,#trOv .go{height:48px}#trOv .sp button{width:52px}#trOv .qk button{min-width:52px}
 #trOv .tt .gd{font-size:19px;line-height:23px}
-#trOv .ph4{padding:5px 12px 0;font-size:15px}#trOv .pa .sc{padding:0 12px 8px}#trOv h5{margin:4px 0 3px;font-size:13px}
+#trOv .ph4{padding:5px 12px 0;font-size:15px}#trOv .pa .sc{padding:0 12px 8px}#trOv h5{margin:4px 0 3px;font-size:14.5px}
 #trOv .mb{padding:12px;gap:7px;width:min(520px,100%)}
 /* 상점은 구매와 판매 탭을 제목 줄로 올려 목록을 한 줄 더 보여 준다 */
-#trOv:not([data-kind=store]) .tb{position:absolute;right:calc(290px + env(safe-area-inset-right,0px));top:env(safe-area-inset-top,0px);padding:3px 0;border:0;background:none;gap:8px}
-#trOv:not([data-kind=store]) .tabs button{min-width:74px;font-size:16px;padding:0 8px}
+#trOv:not([data-kind=store]) .tb{position:absolute;right:calc(290px + env(safe-area-inset-right,0px));top:env(safe-area-inset-top,0px);padding:2px 0;border:0;background:none;gap:8px}
+#trOv:not([data-kind=store]) .tabs button{min-width:80px;font-size:16px;padding:0 8px}
 #trOv:not([data-kind=store]) .mt{padding:0 9px}
 #trOv:not([data-kind=store],[data-kind=skill]) .ti q{display:none}
 }
@@ -221,7 +238,7 @@ html.trB #trOv :is(.dt,.ft,.mb) small,html.trB #trOv .pa :is(small,.em0){color:#
 #trOv .ch button{padding:0 8px}#trOv .tb{gap:6px}#trOv .mw .mt{padding:0 8px}
 #trOv:not([data-kind=store],[data-kind=skill]) .ti p{display:none}#trOv:not([data-kind=store],[data-kind=skill]) .ro{display:none}
 #trOv:not([data-kind=store]) .tb{right:calc(170px + env(safe-area-inset-right,0px))}
-#trOv .so{width:92px}#trOv .si u,#trOv .si small,#trOv .qk [data-q="1"]{display:none}#trOv .ft .g2 .go{min-width:84px;padding:0 10px}#trOv[data-kind=store] .ft{gap:8px}#trOv[data-kind=store] .sp input{width:54px}#trOv .go{min-width:120px}#trOv .sp input{width:62px}
+#trOv .so{width:92px}#trOv .si u,#trOv .si small,#trOv .qk [data-q="1"],#trOv .qk [data-q="100"]{display:none}#trOv .ft .g2 .go{min-width:84px;padding:0 10px}#trOv[data-kind=store] .ft{gap:8px}#trOv[data-kind=store] .sp input{width:54px}#trOv .go{min-width:120px}#trOv .sp input{width:62px}
 }
 /* 폰 세로: 목록 위, 상세 아래, 단추는 맨 아래 */
 @media (max-width:699px){
@@ -232,23 +249,32 @@ html.trB #trOv :is(.dt,.ft,.mb) small,html.trB #trOv .pa :is(small,.em0){color:#
 #trOv .pu .gd{font-size:18px}
 #trOv .tb{padding:8px 10px;gap:7px}
 #trOv .tabs{flex:1}#trOv .tabs button{flex:1;min-width:0;padding:0 8px}
+#trOv :is(.tabs button,.mt,.cx){min-height:48px}#trOv .cx{width:48px}#trOv .sp button{width:48px}
 #trOv .bd{flex-direction:column}
 #trOv .ls{flex:1.15;min-height:0}
-#trOv .dt{flex:1;min-height:0;border-left:0;border-top:2px solid var(--ln);padding:11px 14px}
+/* 상세는 접어 두고 목록을 더 보여 준다. 줄을 누르면 펼친다 */
+#trOv .dt{flex:none;border-left:0;border-top:1px solid var(--ln);padding:0;overflow:hidden}
+#trOv .dc{display:none;padding:4px 14px 12px}
+#trOv .dh{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:5px 14px;text-align:left;border:0;background:#1f150d}
+#trOv .dh span{flex:1;min-width:0}#trOv .dh b{display:block;font-size:16.5px;line-height:21px}#trOv .dh small{display:block;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trOv .dh .up{color:#a9d07c}#trOv .dh .dn{color:#ee9478}
+#trOv .dh u{flex:none;font-size:15px;color:var(--ink);text-underline-offset:3px}
+#trOv.wide .dt{flex:1.15;min-height:0;overflow-y:auto}#trOv.wide .dc{display:block}#trOv.wide .dh{position:sticky;top:0;z-index:1}
 #trOv .bi{width:64px;height:64px}#trOv .bi svg{width:56px;height:56px}
 #trOv .tp h4{font-size:19px;line-height:24px}
 #trOv .st{margin-top:7px}#trOv .st :is(th,td){padding-top:3px;padding-bottom:3px}
 #trOv .rw{padding:5px 10px}
 #trOv .ft{flex-wrap:wrap;gap:9px;padding:9px 10px}
 #trOv .qy{width:100%}#trOv .sp input{width:62px}#trOv .qk{flex:1}#trOv .qk button{flex:1;min-width:0;padding:0 3px}#trOv .qk small{display:none}
+#trOv .qk:has([data-q=all]) [data-q="10"]{display:none}#trOv .qk [data-q=all]{flex:2}#trOv .mb .g2 .go{font-size:17px}#trOv .mb .g2 .wn{flex:1.5}
 #trOv .sm{text-align:left}#trOv .sm p{justify-content:flex-start}
 #trOv .go{min-width:150px}
 /* 창고 */
 #trOv .pn{display:flex}
 #trOv[data-kind=store] .tb{flex-wrap:wrap}
 #trOv[data-kind=store] .tabs{flex:1 1 100%}
-#trOv .ch{flex:1 1 100%}#trOv .ch button{flex:1;padding:0 3px;font-size:14.5px}
-#trOv .so{width:96px}#trOv .mw .mt{padding:0 9px;font-size:14px}
+#trOv .ch{flex:1 1 100%}#trOv .ch button,#trOv .sr,#trOv .so{min-height:48px}#trOv .ch button{flex:1;padding:0 3px;font-size:15px}
+#trOv .so{width:96px}#trOv .mw .mt{padding:0 9px;font-size:15px}
 #trOv[data-kind=store] .dt{display:none}
 #trOv[data-pane=b] .pa[data-p=s],#trOv[data-pane=s] .pa[data-p=b]{display:none}
 #trOv .pa+.pa{border-left:0!important}#trOv .hh{display:none}
@@ -257,4 +283,4 @@ html.trB #trOv :is(.dt,.ft,.mb) small,html.trB #trOv .pa :is(small,.em0){color:#
 #trOv .ft .g2{width:100%}#trOv .ft .g2 .go{flex:1}
 html.trB #trOv .dt{border-left:0;border-top:3px solid #3c3a38}
 }
-@media (max-width:379px){#trOv{--s:46px}#trOv .ti h3{font-size:17px}#trOv .em{width:38px;height:38px}}
+@media (max-width:379px){#trOv{--s:46px}#trOv .sp button{width:46px}#trOv .sp input{width:52px}#trOv .qy{gap:5px}#trOv .qk{gap:3px}#trOv .qk button{padding:0}#trOv .ti h3{font-size:17px}#trOv .em{width:38px;height:38px}}

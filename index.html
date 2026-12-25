@@ -927,6 +927,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=626"></script>
+<script src="data/gearopen.js?v=1"></script><!-- B-190 장비 획득 허용 목록: 시험판 ?gearopen=1 (기본 꺼짐) -->
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
@@ -9605,7 +9606,7 @@ const ISLEDROP={gold:0.6,
   one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
-    if(it)put({k:'item',it},1.2)}};
+    if(it&&(CONS[it]||GEAROPEN.ok(it,'isle')))put({k:'item',it},1.2)}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
@@ -9619,8 +9620,8 @@ const RESPF=.5;function kill(m){
   /* health potion grade by monster level: Lv1~15 일반, 16~25 중급, 26+ 중급 or 고급 at random */
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
-  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
-  if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
+  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);/* the roll stays as it was, so an open item does not become more common when others are closed */if(ok&&GEAROPEN.ok(ok,'drop')){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
+  if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;if(CONS[k]||GEAROPEN.ok(k,m.t.boss?'boss':'drop'))drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
@@ -11227,10 +11228,11 @@ function renderShop(kind){
   $('shopW').textContent=shopStarter&&(kind=='armor'||kind=='weapon')?(kind=='armor'?'"처음엔 가볍고 튼튼한 게 최고지. 더 좋은 갑주는 여객선을 타고 여명의 마을에 가면 있네."':'"처음 쥐기 좋은 무기만 골라 두었소. 더 좋은 무기는 여객선을 타고 여명의 마을에 가면 있소."'):kind=='armor'?'"좋은 갑주는 목숨을 두 번 구하지. 티셔츠도 여기서 파니 갑옷 안에 꼭 받쳐 입게."':kind=='weapon'?'"검이든 활이든 지팡이든 손에 맞는 걸 고르시오. 쓰지 않는 무기는 팔기 탭에서 사 주겠소."':kind=='acc'?'"반지·목걸이·귀걸이를 같은 보석으로 맞추면 세트 효과가 깨어나요. 2개면 조금, 3개면 크게!"':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
-  const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){if(!few)h+=`<h4>${label}</h4>`;
+  const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){const h0=h;if(!few)h+=`<h4>${label}</h4>`;const h1=h;
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
-    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(few&&!STARTER.has(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
-      h+=buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}}
+    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||!GEAROPEN.ok(k,'shop')||(few&&!STARTER.has(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
+      h+=buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}
+    if(GEAROPEN.on&&h==h1)h=h0/* a kind with nothing on sale yet shows no empty title */}
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
 /* b602 창고 금화: 맡기기/꺼내기 금액 창. 금화와 맡긴 금화를 한 번에 바꾸고 바로 한 번 저장하므로 중간에 꺼져도 둘 중 하나만 바뀌지 않는다 */
@@ -11276,7 +11278,7 @@ $('qtyBox').addEventListener('click',e=>{e.stopPropagation();const b=e.target.cl
   v.value=b.dataset.qd=='max'?Math.max(1,qInfo().max):Math.max(1,(Math.floor(+v.value)||1)+ +b.dataset.qd);qtyDraw()});
 $('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
-function buyN(t,k,n){const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n,kind=$('shopOv').dataset.kind;
+function buyN(t,k,n){if(t!='c'&&!GEAROPEN.ok(k,'shop'))return;const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n,kind=$('shopOv').dataset.kind;
   if(P.gold<cost){toast('금화가 부족합니다');return}
   if(t=='c'){P.gold-=cost;f.add(n);log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
   else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
@@ -12840,7 +12842,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.sn){const q=b.dataset.sn,d=b.dataset.sd;SN[q]=Math.max(1,Math.min(snMax(q),d=='all'?999:d=='10'&&snOf(q)==1?10:snOf(q)+ +d));sellArm='';SND.play('click');renderShop(kind);return}
   if(b.dataset.sbox){const q=b.dataset.sbox;openQty(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buyn){const q=b.dataset.buyn;buyN(q[0],q.slice(2),snOf(q));return}
-  if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
+  if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(!GEAROPEN.ok(k,'shop'))return;if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
   else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(sellArm!=k){sellArm=k;renderShop(kind);return}
     const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
   else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}

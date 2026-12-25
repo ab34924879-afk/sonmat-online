@@ -1,0 +1,32 @@
+/* 장비 획득 허용 목록 (GEAROPEN, B-190). 시험판: 주소에 ?gearopen=1 이 있을 때만 켜진다. 정식 게임은 승인 전까지 그대로다.
+   새로 얻는 순간만 검사한다. 이미 가진 장비의 착용, 강화, 판매, 보관, 저장은 건드리지 않는다.
+   화면과 서버가 이 파일 하나를 함께 쓴다 (브라우저: window.GEAROPEN, Node: require).
+   장비를 새로 낼 때는 HOLD나 LATER에서 OPEN이나 HARD로 한 줄만 옮긴다. 어느 목록에도 없는 새 장비는 닫힌 것으로 본다. */
+(root=>{
+const L=s=>s.trim().split(/\s+/);
+const LIST={
+  /* 시작 17 */
+  START:L(`w_practice w_iron w_great bw_hunt st_oak sh_wood h_leather a_practice a_leather s_cotton p_cloth p_leather g_leather c_wander b_leather of_orb1 of_book1`),
+  /* 대표 32 */
+  MAIN:L(`w_knight w_dagger w_claymore w_leaf bw_elven st_star st_elder sh_kite h_iron a_mail a_plate a_sylph a_robe s_silk g_iron b_iron b_elf h_sylv g_sylv
+    h_star g_star b_star h_guard g_guard b_guard of_orb2 of_book2 r_power r_guard r_life n_bone e_copper`),
+  /* 어렵게 얻는 5: 사냥으로만 얻고 상점에서는 팔지 않는다 */
+  HARD:L(`w_tide st_aurora c_ember p_vigor p_arcane`),
+  /* 보류 7 */
+  HOLD:L(`bw_gale r_pulse n_pulse e_pulse r_spring n_spring e_spring`),
+  /* 추후 51 */
+  LATER:L(`w_shadow w_frost w_rune w_dragon bw_moon st_astral st_constel st_polar st_nebula of_orb3 of_book3 of_orb4 of_book4 c_dusk c_phoenix
+    a_valor h_valor g_valor b_valor a_gale h_gale g_gale b_gale a_aurora h_aurora g_aurora b_aurora
+    a_dragon h_dragon g_dragon b_dragon a_moon h_moon g_moon b_moon a_astral h_astral g_astral b_astral
+    u_k_atk u_k_hp u_k_mp u_e_atk u_e_hp u_e_mp u_m_atk u_m_hp u_m_mp r_fury n_fury e_fury`)};
+const OF=new Map();for(const g in LIST)for(const k of LIST[g])OF.set(k,g);
+/* 저장된 이름에는 강화 수치가 붙는다 (예: w_knight+3) */
+const base=k=>String(k).split('+')[0];
+/* how: 새 장비가 생기는 길. drop, boss, isle, gift, event, craft 와 shop, 그리고 다른 유저에게 넘어가는 trade, mail */
+function allow(k,how){const g=OF.get(base(k));return g=='START'||g=='MAIN'||g=='HARD'&&how!='shop'}
+const on=typeof location!='undefined'&&/[?&]gearopen=1(&|$)/.test(location.search);
+const api={on,LIST,group:k=>OF.get(base(k))||null,allow,
+  /* 화면에서 부르는 검사: 시험판이 꺼져 있으면 언제나 통과 */
+  ok:(k,how)=>!on||allow(k,how)};
+if(typeof module!='undefined'&&module.exports)module.exports=api;else root.GEAROPEN=api;
+})(typeof window!='undefined'?window:globalThis);

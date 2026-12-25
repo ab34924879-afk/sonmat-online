@@ -1,10 +1,11 @@
 // 진짜 Firebase로는 한 요청도 나가지 않는다: 가상 서버로 돌리거나 끊는다
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=process.env.GAME?path.resolve(process.env.GAME)+'/':path.join(__dirname,'../../'),PJ='demo-sonmat',MT={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2'};
-let base,srv,br;exports.blocked=new Set();
+const DEAD={server:'http://127.0.0.1:9',bypass:'127.0.0.1'};/* 바깥으로 나가는 길을 없는 곳으로 */let base,srv,br;exports.blocked=new Set();
 exports.up=async()=>{srv=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/index.html';const f=path.join(ROOT,p);fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}
   if(p==='/index.html'){let s=b.toString();const a="addEventListener('pagehide',()=>{try{if(started)sessionStorage.setItem('af-ldz'";if(s.split(a).length!==2)throw'hook';s=s.replace(a,'window.__ev=s=>eval(s);\n'+a);b=Buffer.from(s)}
-  r.writeHead(200,{'content-type':MT[p.split('.').pop()]||'application/octet-stream','cache-control':'max-age=600'});r.end(b)})});await new Promise(r=>srv.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+srv.address().port;br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']})};
+  /* 창이 닫힐 때 보내는 요청(keepalive)은 아래의 가로채기를 거치지 않는다. 그래서 게임 파일 속 진짜 주소를 없는 주소로 바꿔 내준다 */if(/\.(html|js)$/.test(p))b=Buffer.from(b.toString().replace(/([a-z0-9.-]+)\.(googleapis\.com|firebasedatabase\.app)/g,'$1.$2.invalid'));
+  r.writeHead(200,{'content-type':MT[p.split('.').pop()]||'application/octet-stream','cache-control':'max-age=600'});r.end(b)})});await new Promise(r=>srv.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+srv.address().port;br=await chromium.launch({proxy:DEAD,args:['--use-gl=angle','--use-angle=swiftshader','--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']})};
 exports.down=async()=>{await br.close();srv.close()};
 const sleep=exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const FS=`http://127.0.0.1:8080/v1/projects/${PJ}/databases/(default)/documents/`,AU='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:';
@@ -21,12 +22,12 @@ exports.account=async(h)=>{const id='j'+run+(n++),pw='test1234';const r=await J(
 // 기기 한 대. net: 서버 저장 요청을 다루는 법
 const ARGS=['--use-gl=angle','--use-angle=swiftshader','--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'];
 // 강제 종료 시험용: 기기 저장이 디스크에 남는 브라우저. kill()은 브라우저를 kill -9 한다
-exports.device=async dir=>{const c=await chromium.launchPersistentContext(dir,{viewport:{width:640,height:360},serviceWorkers:'block',args:ARGS});await wire(c);c.kill=()=>{require('child_process').execSync(`pkill -9 -f -- "[-]-user-data-dir=${dir}" || true`)};return c};
+exports.device=async dir=>{const c=await chromium.launchPersistentContext(dir,{proxy:DEAD,viewport:{width:640,height:360},serviceWorkers:'block',args:ARGS});await wire(c);c.kill=()=>{require('child_process').execSync(`pkill -9 -f -- "[-]-user-data-dir=${dir}" || true`)};return c};
 exports.ctx=async(vp)=>{const c=await br.newContext({viewport:vp||{width:640,height:360},serviceWorkers:'block'});return wire(c)};
 const wire=async c=>{c.net={off:false,err:0,cutAfter:false,holdAnswer:0,delay:0,dropAnswer:0,hang:0,log:[]};
-  await c.route('**/*',async rt=>{const q=rt.request(),u=q.url();if(u.startsWith(base)||/^(data|blob):/.test(u))return rt.continue();
+  await c.route('**/*',async rt=>{const q=rt.request(),u=q.url().replace(/(googleapis\.com|firebasedatabase\.app)\.invalid/,'$1');if(u.startsWith(base)||/^(data|blob):/.test(u))return rt.continue();
     let t=null;if(u.startsWith('https://firestore.googleapis.com/'))t=u.replace('https://firestore.googleapis.com','http://127.0.0.1:8080').replace('/projects/sonmat-online/',`/projects/${PJ}/`);else if(/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(u))t=u.replace('https://','http://127.0.0.1:9099/');
-    if(!t){exports.blocked.add(new URL(u).host);return rt.abort()}
+    /* 가로챌 주소 */if(!t){exports.blocked.add(new URL(u).host);return rt.abort()}
     try{if(c.net.off)return await rt.abort('internetdisconnected');if(c.net.err==='before')return await rt.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"error":{"code":503,"status":"UNAVAILABLE"}}'});const pa=q.method()==='PATCH';if(pa&&c.net.hang>0){c.net.hang--;c.net.late=async()=>{const r=await exports.save(t,q.headers().authorization,q.postData());return r.status};return}
       if(c.net.delay)await sleep(c.net.delay);const h={};for(const k of['authorization','content-type'])if(q.headers()[k])h[k]=q.headers()[k];
       const r=pa?await exports.save(t,h.authorization,q.postData()):await fetch(t,{method:q.method(),headers:h,body:q.postData()||undefined}),b=pa?r.text:await r.text();if(pa){let s={};try{s=JSON.parse(JSON.parse(q.postData()).fields.data.stringValue).slots[0]}catch(e){}c.net.log.push([r.status,s.cls])}

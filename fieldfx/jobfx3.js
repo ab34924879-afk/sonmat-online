@@ -21,7 +21,7 @@ const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)
 /* ---------- pictures: one sheet per class; F is its top row with the middle thinned, for the half drawn over the hero ---------- */
 const SH={};
 /* the half in front of the hero, by class: how strong at the sides, over the body, over the feet */
-const VEIL={knight:[.95,.1,.45],elf:[.6,.03,.3],mage:[.85,.05,.3]};
+const VEIL={knight:[.9,.09,.42],elf:[.6,.03,.3],mage:[.85,.03,.3]};
 function art(cls){let s=SH[cls];if(s)return s;s=SH[cls]={ok:0,im:new Image(),F:null};s.im.decoding='async';
   const bake=()=>{/* the sheet is kept as a canvas: a picture is decoded again at its first draw, a pause right as the effect starts */const im=s.im,k=document.createElement('canvas');k.width=CW*4;k.height=CH*2;k.getContext('2d').drawImage(im,0,0);s.im=k;const c=document.createElement('canvas');c.width=CW*4;c.height=CH;const g=c.getContext('2d');g.drawImage(s.im,0,0,CW*4,CH,0,0,CW*4,CH);g.globalCompositeOperation='destination-in';
     /* per cell: strong at the two sides, almost nothing over the body and face, little over the feet, so the hero and where they stand always show */const[sd,bd,ft]=VEIL[cls];
@@ -58,7 +58,7 @@ function tick(){for(const st of LIVE){let t=T(st);
 /* ---------- drawing: origin at the hero's feet, plain blending so the paint keeps its own colour on snow, sand and at night ---------- */
 let g=null,lite=false,S=null,fr=false,Q=1/* the whole effect's strength: lower while a monster is fighting right here */;
 /* a loose piece in front of the hero fades as it crosses the body; h = height over the feet */
-const clear=(x,h)=>fr&&h>2&&h<72?.12+.88*sm(11,21,Math.abs(x)):1;
+const clear=(x,h,lo=.12,w=0)=>fr&&h>2&&h<72?lo+(1-lo)*sm(11+w,21+w,Math.abs(x)):1;
 /* top-row picture i standing on the feet, z = size, up = how tall it stands so far (0..1, growing from the ground) */
 const FOOT={knight:372,elf:369,mage:344};
 function col(cls,i,z,a,up=1,dy=0){if(a<=.01||up<=0)return;const src=fr?S.F:S.im,k=z*.25,w=CW*k,f=FOOT[cls]*k*up;g.globalAlpha=Math.min(1,a)*Q;g.drawImage(src,i*CW,0,CW,CH,-w/2,5-f+dy,w,CH*k*up)}
@@ -98,7 +98,7 @@ mage(st,t){const n=lite?6:10;
   const Z=1.08;col('mage',0,Z,sm(.26,.4,t)*(1-sm(.56,.68,t)));col('mage',1,Z,sm(.5,.62,t)*(1-sm(.76,.88,t)),.4+.6*sm(.5,.76,t));
   col('mage',2,Z,sm(.76,.9,t)*(1-sm(1.2,1.42,t)),.7+.3*sm(.76,.94,t));col('mage',3,Z,sm(1.2,1.4,t)*(1-sm(1.62,END,t)),1,-16*sm(1.3,END,t));
   /* stars and crystal shards climbing from the rim of the circle */
-  for(let i=0;i<n;i++){const d=.12+i/n*.95,u=(t-d)/.75;if(u<=0||u>=1)continue;const th=i*2.4+st.seed+u*2.2,sn=Math.sin(th);if(!on(sn))continue;const r=34-10*u;const x=Math.cos(th)*r;six('mage',i,x,sn*r*.5-u*66,i%6>2?11:13,Math.sin(u*3.14)*(1-sm(1.7,END,t))*clear(x,u*66),0)}
+  for(let i=0;i<n;i++){const d=.12+i/n*.95,u=(t-d)/.75;if(u<=0||u>=1)continue;const th=i*2.4+st.seed+u*2.2,sn=Math.sin(th);if(!on(sn))continue;const r=34-10*u;const x=Math.cos(th)*r;six('mage',i,x,sn*r*.5-u*66,i%6>2?11:13,Math.sin(u*3.14)*(1-sm(1.7,END,t))*clear(x,u*66,.05,2),0)}
   /* the light runs from the circle up to the head of the new staff, opens there, and two trails of stars leave it */
   if(fr&&t>1.06){const p=tipOf(st),sx=p[0]<0?-1:1,bx=sx*Math.max(30,Math.abs(p[0])+14),by=3;
     if(t<1.6){const u=cl(1.06,1.42,t),e=u*u*(3-2*u),hx=bx+(p[0]-bx)*e+sx*9*Math.sin(e*3.14),hy=by+(p[1]-by)*e;trail(bx+(p[0]-bx)*e*.25+sx*4,by+(p[1]-by)*Math.max(0,e-.62),hx,hy,sx,sm(1.06,1.16,t)*(1-sm(1.42,1.6,t)))}
@@ -142,13 +142,15 @@ if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;const none
 /* the first draw of a new figure's strip costs a long pause (the graphics card gets it then), so each strip the change will show is drawn once,
    tiny and unseen, a few frames apart, while the player is still in the window or the light is still rising */
 let WQ=[],wt=0,wc=null;const WD=new Set();
+/* sheets asked for in here are unpacked and cut in small turns, so choosing a class does not stop the game (sprite/hero-sprites.js softCut) */
+function soft(f){K.soft=true;try{return f()}finally{K.soft=false}}
 function warm(look,d){for(const an of['idle','sA','walk'])WQ.push([look,d,an,performance.now()]);if(!wt)wt=setInterval(()=>{const q=WQ[0];if(!q||performance.now()-q[3]>20000){WQ.shift();if(!WQ.length){clearInterval(wt);wt=0}return}
-    if(!K.has(q[0],true))return;WQ.shift();const f=P0(q[0],q[1],q[2]);if(!f||WD.has(f.f.s.c))return;if(WD.size>40)WD.clear();WD.add(f.f.s.c);if(!wc){wc=document.createElement('canvas');wc.width=wc.height=8}const x=wc.getContext('2d'),c=f.f.s.c;x.drawImage(c,0,0,c.width,c.height,0,0,8,8);x.getImageData(0,0,1,1)},70)}
+    if(!K.has(q[0],true))return;WQ.shift();const f=soft(()=>P0(q[0],q[1],q[2]));if(!f||WD.has(f.f.s.c))return;if(WD.size>40)WD.clear();WD.add(f.f.s.c);if(!wc){wc=document.createElement('canvas');wc.width=wc.height=8}const x=wc.getContext('2d'),c=f.f.s.c;x.drawImage(c,0,0,c.width,c.height,0,0,8,8);x.getImageData(0,0,1,1)},70)}
 
 window.JOBFX={on:true,v:3,PAL,env(e){E=e},
   /* read a class's picture and the hero's new look before they are needed */
-  pre(cls,look){art(cls);if(look&&K)try{K.has(look,true);warm(look,cd)}catch(e){}},
-  start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{K.has(o.neu,true);warm(o.neu,cd)}catch(e){}
+  pre(cls,look){art(cls);if(look&&K)try{soft(()=>K.has(look,true));warm(look,cd)}catch(e){}},
+  start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{soft(()=>K.has(o.neu,true));warm(o.neu,cd)}catch(e){}
     begin(ent,{...o,mine:true,old:o.old&&K&&K.has(o.old,true)?o.old:null});return true},
   back(c,lq,mob){paint(c,lq,mob,false)},front(c,lq,mob){paint(c,lq,mob,true)},
   active:ent=>!!get(ent),live:()=>LIVE.size,setClock(f){clock=f||(()=>performance.now()/1000)}};

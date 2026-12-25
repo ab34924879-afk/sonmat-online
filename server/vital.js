@@ -1,7 +1,7 @@
 'use strict';
 /* 3단계: 서버가 가진 캐릭터의 HP, MP, 자연 회복, 물약, 스킬의 MP와 재사용 시간, 버프, 맞을 때의 방어 스킬.
    수치와 식은 게임의 것 그대로다 (index.html의 regenTick, drink*, SK40, J2). 기기는 "이 스킬을 쓴다", "이 물약을 마신다"고만 말한다 */
-const hyp=Math.hypot,R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const hyp=Math.hypot,R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),SPR=7.6; /* 마법이 닿는 거리 (hero.js의 SP) */
 const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,20,16,14,12,11,10,9,3,2];
 const wisMp=w=>w>=19?4:w>=17?3:w>=15?2:1,potMp=(c,w)=>c==='knight'?2:w<=12?1:w-11;
 const POT={hp0:[8,17],hp:[12,30],hp2:[35,55],hp3:[60,85]};
@@ -12,9 +12,9 @@ const CAST={
  'sk:main':{mp:h=>h.stat.wKind()==='bow'?10:3,cd:h=>h.P.cls==='mage'&&h.stat.wKind()==='staff'?.96/h.P.spdMul:3,hits:h=>h.stat.wKind()==='bow'?3:1},
  'sk:guard':{cls:'knight',mp:3,cd:10,fx:v=>{v.SH={t:0,hit:0}}},'sk:bash':{cls:'knight',mp:5,cd:8,hits:1},'sk:pull':{cls:'knight',mp:8,cd:12},'sk:dash':{cls:'knight',mp:4,cd:5,hits:1,free:1},
  'sk:whirl':{cls:'knight',mp:6,cd:7,hits:3,aoe:1},'sk:dawn':{cls:'knight',mp:8,buff:['dawn',1]},
- 'sk:aim':{cls:'elf',w:'bow',mp:6,cd:8,hits:1},'sk:evade':{cls:'elf',w:'bow',mp:9,cd:12,fx:v=>{v.EV=3}},'sk:back':{cls:'elf',w:'bow',mp:12,cd:8,hits:1},'sk:rain':{cls:'elf',w:'bow',mp:20,cd:6,hits:3,aoe:1},
+ 'sk:aim':{cls:'elf',w:'bow',mp:6,cd:8,hits:1},'sk:evade':{cls:'elf',w:'bow',mp:9,cd:12,fx:v=>{v.EV=3}},'sk:back':{cls:'elf',w:'bow',mp:12,cd:8,hits:1},'sk:rain':{cls:'elf',w:'bow',mp:20,cd:6,hits:3,aoe:1,at:h=>[h.stat.rangeP()+1.8,h.P.learn.includes('up:rain')?2.7:2.3]},
  'sk:gale':{cls:'elf',mp:15,buff:['gale',1.25]},'sk:sight':{cls:'elf',mp:20,buff:['sight',1]},'sk:edge':{cls:'elf',mp:25,buff:['edge',1]},
- 'sk:frost':{cls:'mage',w:'staff',mp:10,cd:8,hits:1},'sk:blink':{cls:'mage',w:'staff',mp:15,cd:10},'sk:farrow':{cls:'mage',w:'staff',mp:18,cd:4,hits:3},'sk:thunder':{cls:'mage',w:'staff',mp:25,cd:6,hits:1},'sk:brain':{cls:'mage',w:'staff',mp:45,cd:12,hits:30,aoe:1},
+ 'sk:frost':{cls:'mage',w:'staff',mp:10,cd:8,hits:1},'sk:blink':{cls:'mage',w:'staff',mp:15,cd:10},'sk:farrow':{cls:'mage',w:'staff',mp:18,cd:4,hits:3},'sk:thunder':{cls:'mage',w:'staff',mp:25,cd:6,hits:1},'sk:brain':{cls:'mage',w:'staff',mp:45,cd:12,hits:24,sum:38/* 벼락은 24줄기: 한 마리만 있으면 모두 맞을 수 있고, 몰려 있으면 합쳐 37번까지 (4천 번 어림) */,aoe:1,at:h=>[SPR+1.5,h.P.learn.includes('up:brain')?4:3.4]},
  'sk:star':{cls:'mage',mp:20,buff:['star',1]},'sk:heal':{cls:'mage',w:'staff',mp:14,cd:2,heal:0},'sk:heal2':{cls:'mage',w:'staff',mp:42,cd:9,heal:1},
  'sk:kl1':{br:'kl',mp:18,buff:['j2wall',1]},'sk:kl2':{br:'kl',mp:12,cd:7,hits:1,aoe:1},'sk:kd1':{br:'kd',mp:14,cd:5,hits:1,aoe:1},'sk:kd2':{br:'kd',mp:20,buff:['j2pact',1]},
  'sk:el1':{br:'el',w:'bow',mp:22,cd:6,hits:1,aoe:1},'sk:el2':{br:'el',mp:20,buff:['j2eye',1]},'sk:ed1':{br:'ed',mp:24,cd:9,hits:4,aoe:1},'sk:ed2':{br:'ed',mp:22,buff:['j2mist',1]},
@@ -24,11 +24,11 @@ const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk
 const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
 const val=(v,h)=>typeof v==='function'?v(h):v;
 module.exports=class Vital{
-  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
+  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
     const X=this.max();if(d.hp==null){this.hp=X[0];this.mp=X[1]}else if(d.hp<=0){/* 쓰러진 채 나갔다: 부활한 것과 같이 마을에서 시작 */this.hp=1;this.mp=d.mp||0;this.rise();h.reborn=true}else{this.hp=Math.min(X[0],d.hp);this.mp=Math.min(X[1],Math.max(0,d.mp||0))}this.store()}
   max(){return[this.h.stat.maxHp(),this.h.stat.maxMp()]}
   /* 저장할 것. 싸우는 동안의 HP는 5초마다와 나갈 때만 적는다 */
-  store(){const d=this.h.ch.d;d.hp=this.h.dead?0:+this.hp.toFixed(1);d.mp=+this.mp.toFixed(1);d.buffs=this.h.P.buffs.filter(b=>b.kind!=='curse'&&b.t>1).map(b=>[b.kind,b.mul,Math.round(b.t)])}
+  store(){const d=this.h.ch.d;d.hp=this.h.dead?0:+this.hp.toFixed(1);d.mp=+this.mp.toFixed(1);d.cds={};for(const k in this.cd){const s=this.cd[k]-this.h.room.time;if(s>.5)d.cds[k]=Math.round(Date.now()+s*1000)}d.buffs=this.h.P.buffs.filter(b=>b.kind!=='curse'&&b.t>1).map(b=>[b.kind,b.mul,Math.round(b.t)])}
   on(k){return this.h.P.buffs.some(b=>b.kind===k&&b.t>0)}
   pas(id){const P=this.h.P;return P.lv>=20&&P.learn.includes('m:sk40')&&{knight:'iron',elf:'wind',mage:'flow'}[P.cls]===id}
   full(){[this.hp,this.mp]=this.max()}
@@ -37,17 +37,17 @@ module.exports=class Vital{
   tellBuffs(){this.h.send({k:'bf',b:this.h.P.buffs.filter(b=>b.kind!=='curse').map(b=>[b.kind,b.mul,+b.t.toFixed(1)])})}
   /* ---------- 스킬 ---------- */
   knows(k,c){const h=this.h,P=h.P;if(c.br)return h.stat.br()===c.br;if(c.cls&&P.cls!==c.cls)return false;return k==='sk:main'||c.free||P.learn.includes(k)}
-  cast(k,u){this.why='';const h=this.h,c=Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
-    const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null;
+  cast(k,u,x,y){this.why='';const h=this.h,c=Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
+    const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null,A=null;/* 땅에 쓰는 스킬: 떨어질 자리를 먼저 말하고, 그 둥근 자리 안만 맞는다 */if(c.at){const[r,R]=c.at(h);if(typeof x!=='number'||typeof y!=='number'||!(hyp(x-h.P.x,y-h.P.y)<=r+.9))return'너무 먼 곳이에요';A=[x,y,R+1.1]}
     if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,10);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
-    this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
+    this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
     if(c.buff)this.buff(c.buff[0],c.buff[1],300);if(c.fx)c.fx(this,h);
     if(c.heal!=null){const P=h.P,sp=h.stat.spellBonus(),n=c.heal?ri(60+P.lv*2+sp*2,90+P.lv*3+sp*3):ri(18+Math.floor(P.lv*.8)+sp,30+P.lv+sp*2),o=q||h,v=Math.round(o.V.heal(n));if(q){const e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();h.room.log('heal',{u:h.uid,to:q.uid,v,e})}o.send({k:'heal',v,big:c.heal,u:h.uid});if(c.heal)this.near(o,5,q,Math.round(n/2))}
     return''}
   /* 가까운 파티원에게도 (큰 치유, 빛의 성역) */
   near(o,r,not,n){const h=this.h;for(const q of h.room.mates(h))if(q!==h&&q!==not&&q.V&&q.alive&&q.P.lay===o.P.lay&&hyp(q.P.x-o.P.x,q.P.y-o.P.y)<r){const v=Math.round(q.V.heal(n)),e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();if(v)q.send({k:'heal',v,big:0,u:h.uid})}}
   /* 스킬 공격: 쓴 만큼만 맞힐 수 있다 */
-  ticket(name,sid){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);return true}}return false}
+  ticket(name,sid,m){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}if(q.A&&(!m||m.lay!==q.lay||hyp(m.x-q.A[0],m.y-q.A[1])>q.A[2])||q.sum<1)continue;const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);q.sum--;return true}}return false}
   /* ---------- 물약 ---------- */
   use(k){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
     if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';this.heal(ri(...POT[k]))}

@@ -12098,7 +12098,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
 function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
+  P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;SHARED.at=[cx,cy];
   for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
     setTimeout(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
@@ -12141,7 +12141,7 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
   if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){return}
   const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
   P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
-  skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1,f2:2});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255',f2:2});
+  SHARED.at=[cx,cy];skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1,f2:2});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255',f2:2});
   const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}

@@ -90,7 +90,7 @@ let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.lea
 function shown1(a){X.got=(X.got||0)+1;if(a.d){const d=a.d;G.SND.play(d.k==='item'?'pick':'coin');if(d.k==='gold')G.log(`금화 ${d.n}을(를) 주웠습니다.`,'#ffd23f');return}const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));for(const[k,n]of a.bk||[]){G.SND.play(n?'pick':'dropRare');G.log(n?`스킬북 조각을 얻었습니다. (${n}개)`:'스킬북을 얻었습니다! 스킬 창(K)에서 확인하세요.','#ffd23f')}}
 let V={h:0,m:0},pend=[],castN=0;
 /* 스킬: MP를 쓴 스킬이면 먼저 "썼다"고 말하고, 그 사이에 나온 말(돌격, 당기기)은 그 뒤에 보낸다. MP는 서버의 답이 올 때까지 미리 빼 둔다 */
-X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send({t:'cast',k,i:castN,u:X.hu||undefined})}L.forEach(send)}};
+X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=X.at=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send(Object.assign({t:'cast',k,i:castN,u:X.hu||undefined},X.at?{x:+X.at[0].toFixed(2),y:+X.at[1].toFixed(2)}:null))}L.forEach(send)}};
 function vit(){const P=G.P;if(V.h>0&&!P.dead)P.hp=V.h;if(!P.dead)P.mp=Math.max(0,pend.reduce((a,p)=>a-p[1],V.m))}
 /* 거래 (사기, 팔기, 창고, 강화, 잠금): 하고 싶은 일만 보내고 서버의 답을 기다린다. 답이 {why}면 안 된 것이고 아무것도 바뀌지 않았다.
    끊겨서 답을 못 받으면 다시 이어졌을 때 같은 번호로 또 묻는다: 서버는 같은 번호를 두 번 하지 않는다.

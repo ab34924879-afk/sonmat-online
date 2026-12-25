@@ -9462,8 +9462,8 @@ function doSquire(free){const S=sqSk(),kind=wKind();
   const m=kind=='sword'?pickT(rangeP()+.6,true):pickSk(kind=='bow'?rangeP():SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=S.mp;P.skCd=S.cd;faceTo(m);setTarget(m);const FX=window.SQUIREFX,w0=INV.eq.w;/* 발동 전에 무기를 바꾸면 취소된다 (MP와 재사용 시간은 그대로) */
   if(kind=='sword'){chopStart();SND.play('spin');
-    blowIn(CHOPHIT,()=>{if(P.dead||INV.eq.w!==w0)return;P.swingT=.12;P.cs=2;P.mix=0;const F2=window.SQFX2&&SQFX2.on();/* 새 그림(?sqfx=1): 무기마다 다른 일격 */if(!m.dead){faceTo(m);P.sqHit=F2;hit(m,S.m);P.sqHit=false}SND.play('boom');shake=Math.max(shake||0,.06);
-      if(F2){SQFX2.strike(m,(w=>w.hands==2?'two':w.dagger?'dagger':'sword')(IT(w0)),iso(P.x,P.y),iso(m.x,m.y));return}
+    blowIn(CHOPHIT,()=>{if(P.dead||INV.eq.w!==w0)return;P.swingT=.12;P.cs=2;P.mix=0;const F2=window.SQFX2&&SQFX2.on();/* 새 그림(?sqfx=2): 무기마다 다른 일격 */if(!m.dead){faceTo(m);P.sqHit=F2;hit(m,S.m);P.sqHit=false}SND.play('boom');shake=Math.max(shake||0,.06);
+      if(F2){SQFX2.strike(m,(w=>w.hands==2?'two':w.dagger?'dagger':'sword')(IT(w0)),iso(P.x,P.y),iso(m.x,m.y),P.gender);return}
       skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4})});return}
   P.lastAtk=time;P.atkCd=Math.max(P.atkCd,atkCdP());P.cv='';
   if(kind=='bow'){/* 시위를 당기는 동안 바람이 모이고, 놓을 때 한 발만 나간다 */P.sqDraw=S.draw;P.sqT0=time;if(FX)FX.gather(P,S.draw,'wind');

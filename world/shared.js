@@ -60,6 +60,9 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'dgone':for(const i of e.d){const o=DR.get(i);if(o){DR.delete(i);const k=G.drops.indexOf(o);if(k>=0)G.drops.splice(k,1)}}return;
   case'who':{const u=H.get(e.h);if(!u)return;u.uid=e.u;byU.set(e.u,u);const b=u.b[u.b.length-1];G.NET.upd(e.u,Object.assign({},e.v,{x:b[1],y:b[2],fx:0,fy:1,t:Date.now(),mt:undefined,pit:undefined}));return}
   case'pr':G.NET.upd(e.u,e.v);return;
+  /* 파티원의 HP는 파티원에게만 온다. X.party: 새 파티 창이 읽는 명단 {pa,ld,m,t} */
+  case'pm':X.party=e.m.length?{pa:e.pa,ld:e.ld,m:e.m,t:now()}:null;for(const p of e.m)if(byU.has(p.u))G.NET.upd(p.u,{h:p.h});if(X.onParty)X.onParty(X.party);return;
+  case'rej':if(X.onRej)X.onRej(e);else if(e.r)G.toast(e.s);return;
   case'pos':fix=e.i;X.stat.fix++;if(e.l!==G.lay||hyp(e.x-P.x,e.y-P.y)>1.5){G.warp(e.x,e.y,e.l);lay=G.lay;ease=null}else ease=[e.x-P.x,e.y-P.y,e.x,e.y];lx=P.x;ly=P.y;return;
   case'kn':kn=e.i&65535;G.raw(e.dx,e.dy);lx=P.x;ly=P.y;return;
   case'pty':G.NET.setPty(e.pa);if(look.pa!=null)look.pa=e.pa;if(e.why)G.toast(e.why);return;

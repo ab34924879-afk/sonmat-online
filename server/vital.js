@@ -21,6 +21,7 @@ const CAST={
  'sk:ml1':{br:'ml',w:'staff',mp:40,cd:20,fx:(v,h)=>{v.SA={x:h.P.x,y:h.P.y,lay:h.P.lay,t:10,k:0}}},'sk:ml2':{br:'ml',w:'staff',mp:16,cd:2.5,hits:1},'sk:md1':{br:'md',w:'staff',mp:50,cd:11,hits:1,aoe:1},'sk:md2':{br:'md',mp:28,buff:['j2void',1]}};
 /* hero.js의 RULE 이름과 스킬 */
 const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk:main','삼연사':'sk:main','화염구':'sk:main','회전 베기':'sk:whirl','질풍 돌격':'sk:dash','조준 사격':'sk:aim','방패 강타':'sk:bash','물러나 쏘기':'sk:back','화살비':'sk:rain','독가시 덩굴':'sk:ed1','빛살 관통':'sk:el1','그림자 베기':'sk:kd1','불화살':'sk:farrow','벼락치기':'sk:thunder','벼락비':'sk:brain','서리 화살':'sk:frost','빛의 창':'sk:ml2','빛의 창(언데드)':'sk:ml2','공허 낙하':'sk:md1'};
+const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
 const val=(v,h)=>typeof v==='function'?v(h):v;
 module.exports=class Vital{
   constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;
@@ -36,9 +37,9 @@ module.exports=class Vital{
   tellBuffs(){this.h.send({k:'bf',b:this.h.P.buffs.filter(b=>b.kind!=='curse').map(b=>[b.kind,b.mul,+b.t.toFixed(1)])})}
   /* ---------- 스킬 ---------- */
   knows(k,c){const h=this.h,P=h.P;if(c.br)return h.stat.br()===c.br;if(c.cls&&P.cls!==c.cls)return false;return k==='sk:main'||c.free||P.learn.includes(k)}
-  cast(k,u){const h=this.h,c=Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
+  cast(k,u){this.why='';const h=this.h,c=Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
     const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null;
-    if(c.heal!=null&&u){q=h.room.heroes.get(u);if(!q||!q.V||q===h||!h.pty||q.pty!==h.pty||!q.alive||q.P.lay!==h.P.lay||hyp(q.P.x-h.P.x,q.P.y-h.P.y)>10)return'회복시킬 수 없는 대상'}
+    if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,10);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
     this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
     if(c.buff)this.buff(c.buff[0],c.buff[1],300);if(c.fx)c.fx(this,h);
     if(c.heal!=null){const P=h.P,sp=h.stat.spellBonus(),n=c.heal?ri(60+P.lv*2+sp*2,90+P.lv*3+sp*3):ri(18+Math.floor(P.lv*.8)+sp,30+P.lv+sp*2),o=q||h,v=Math.round(o.V.heal(n));if(q){const e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();h.room.log('heal',{u:h.uid,to:q.uid,v,e})}o.send({k:'heal',v,big:c.heal,u:h.uid});if(c.heal)this.near(o,5,q,Math.round(n/2))}
@@ -74,6 +75,6 @@ module.exports=class Vital{
     this.tell()}
   poison(t,dps){this.dot={t,dps,a:0}}
   /* 화면의 숫자가 달라질 때만 알린다. n: 여기까지 들은 스킬 번호 (기기가 미리 뺀 MP를 거기까지 지운다) */
-  tell(){const h=this.h,a=Math.ceil(this.hp),b=Math.floor(this.mp),s=a+'/'+b+'/'+this.n;if(s===this.sent)return;this.sent=s;h.send({k:'vit',h:a,m:b,n:this.n});const p=Math.max(0,Math.min(100,Math.round(this.hp/this.max()[0]*100)));h.look.h=p}
+  tell(){const h=this.h,a=Math.ceil(this.hp),b=Math.floor(this.mp),s=a+'/'+b+'/'+this.n;if(s===this.sent)return;this.sent=s;h.send({k:'vit',h:a,m:b,n:this.n});const p=Math.max(0,Math.min(100,Math.round(this.hp/this.max()[0]*100)));h.hpP=p}
 };
 module.exports.CAST=CAST;module.exports.OF=OF;

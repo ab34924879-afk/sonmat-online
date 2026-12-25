@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=11"></script><script src="fieldfx/pack1.js?v=27"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=12"></script><script src="fieldfx/pack1.js?v=28"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9485,7 +9485,7 @@ function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.8
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
 function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
   const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
-  m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),sp:!!sp,h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
+  m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,ko:m.hp<=0,type:m.type,w:wKind(),sp:!!sp,h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
   /* b446 타격감: the struck side gets a short cut, flare and sparks shaped by the weapon or spell, and the body is pushed back a few pixels (fieldfx/hitfeel.js; drawing only) */
@@ -9970,9 +9970,9 @@ const SND=(()=>{
   /* b318 pain cries of struck monsters (our own synthesis), at most one every 0.2 s so arrow rain or a crowd never turns into a choir */
   let cryT=-9;
   const MCS={small:['mc_small1','mc_small2'],big:['mc_big1','mc_big2'],beast:['mc_beast1','mc_beast2'],boar:['mc_boar1','mc_boar2'],undead:['mc_undead1','mc_undead2']};
-  function mcry(k,p){if(!p)return;const t=now();if(t-cryT<.2)return;const q=p*rnd(.92,1.08);
+  function mcry(k,p,S=smp){if(!p)return;const t=now();if(t-cryT<.2)return;const q=p*rnd(.92,1.08);
     /* recorded creature cries (CC0) per body type, pitched by the monster's own voice so a goblin and an orc differ; synthesis is the fallback */
-    {const L=(MCS[k]||[]).filter(n=>SB[n]);if(L.length){const base={small:300,big:140,beast:330,boar:200,undead:110}[k]||200;smp(L[Math.floor(Math.random()*L.length)],{rate:Math.max(.7,Math.min(1.35,Math.pow(p/base,.5)))*rnd(.95,1.05),v:.7});cryT=t;return}}
+    {const L=(MCS[k]||[]).filter(n=>SB[n]);if(L.length){const base={small:300,big:140,beast:330,boar:200,undead:110}[k]||200;S(L[Math.floor(Math.random()*L.length)],{rate:Math.max(.7,Math.min(1.35,Math.pow(p/base,.5)))*rnd(.95,1.05),v:.7});cryT=t;return}}
    
     switch(k){
       case 'small':if(!vOk())return;voice({f0:q*1.4,f1:q*.9,d:.13,vw:['e','eo'],v:.34,g:.25,q:4,wet:.12});breath(t+.01,.12,1300,.07,.1);break;
@@ -10149,7 +10149,7 @@ const SND=(()=>{
   function sHit(o){const vo=VO[o.type],kind=vo?vo[0]:o.slime?'slime':'small',hk=HITK[kind]||'flesh',n0=pick('hit_'+hk,3),n=NW.sample?NW.sample(n0,SB):n0;if(!SB[n])return false;
     const t=now();if(t-hitT>.06){hitT=t;hitN=0}if(++hitN>3)return true;/* arrow rain: at most 3 hit samples in any 60 ms */
     const F2=window.FEEL2&&FEEL2.s,fv=F2?[1,.6,.4][hitN-1]:1,fr=F2?FEEL2.rate(o.h)*(o.wp=='dagger'?1.25:o.wp=='rapier'?1.1:o.wp=='two'?.88:1):1;/* ?feel=s: pitch by size and weapon, stacked hits quieter, one critical layer at a time */
-    smp(n,{rate:rnd(.93,1.07)*(o.big?.86:1)*fr,v:(o.big?1:.9)*fv*(F2&&o.wp=='dagger'?.8:1)});if(!WS.on||!WS.cry(o.type,vo?vo[1]:0,{smp,rnd,now}))mcry(kind,vo?vo[1]:0);if(hitN==1&&NW.heavy&&NW.heavy(o,'hit',{smp,rnd,n}))hitN++;if(o.crit&&!(F2&&t-critT<.06)){critT=t;smp('hit_crit',{rate:rnd(.97,1.03),v:.85})}
+    /* fieldfx/nwsnd.js ?ms=1: four monsters under test bring their own cry or shell; a blow that kills leaves the voice to the death */const ms=(p,k)=>NW.mon&&NW.mon(p,o.type)?(f,a)=>NW.monPlay(p,o.type,f,a,k,{smp,rnd}):smp;ms('body',fv)(n,{rate:rnd(.93,1.07)*(o.big?.86:1)*fr,v:(o.big?1:.9)*fv*(F2&&o.wp=='dagger'?.8:1)});if(o.ko&&NW.mon&&NW.mon('cry',o.type));else if(!WS.on||!WS.cry(o.type,vo?vo[1]:0,{smp:ms('cry',1),rnd,now}))mcry(kind,vo?vo[1]:0,ms('cry',1));if(hitN==1&&NW.heavy&&NW.heavy(o,'hit',{smp,rnd,n}))hitN++;if(o.crit&&!(F2&&t-critT<.06)){critT=t;smp('hit_crit',{rate:rnd(.97,1.03),v:.85})}
     const nw=!!NW.hit&&NW.hit(o,fv,{smp,rnd});/* the new weapon part stands in for the synthesised one */if(!nw&&F2&&hitN==1){if(o.wp=='two')tone(78,.16,{to:40,v:.34,a:.004,t});else if(o.wp=='dagger')noise(.03,{ft:'bandpass',f:4600,q:2,v:.4,a:.001,t});else if(o.wp=='rapier')tone(2900,.13,{type:'triangle',to:2300,v:.09,a:.001,t})}
     if(nw);else if(o.w=='bow')noise(.03,{ft:'bandpass',f:5200,q:5,v:.07,t:t+.01});else if(o.w=='staff')tone(1320*rnd(.95,1.05),.18,{type:'triangle',to:2640,v:.035,wet:.6});
     if(vo&&vo[2])noise(.18,{ft:'highpass',f:4500,v:.08,a:.02});return true}
@@ -10157,7 +10157,7 @@ const SND=(()=>{
   function sDie(o){const vo=VO[NW.body?NW.body(o):o.type],kind=o.type=='mushr'?'cute':vo?vo[0]:o.slime?'slime':o.big?'big':'small',L=DIEK[kind];if(!L)return false;
     const n='die_'+L[Math.floor(Math.random()*L.length)];if(!SB[n])return false;
     const t=now();if(t-dieT>.18){dieT=t;dieN=0}if(++dieN>3)return true;
-    smp(n,{rate:rnd(.95,1.04)*(o.big?.9:1)*(window.FEEL2&&FEEL2.s?FEEL2.rate(o.h):1),v:o.big?1:.85});if(NW.heavy)NW.heavy(o,'die',{smp,rnd,n});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
+    (NW.mon&&NW.mon('die',o.type)?(f,a)=>NW.monPlay('die',o.type,f,a,1,{smp,rnd}):smp)(n,{rate:rnd(.95,1.04)*(o.big?.9:1)*(window.FEEL2&&FEEL2.s?FEEL2.rate(o.h):1),v:o.big?1:.85});if(NW.heavy)NW.heavy(o,'die',{smp,rnd,n});if(vo&&vo[2]){noise(.7,{ft:'highpass',f:3600,v:.1,a:.06,t:t+.05,wet:.4});crackle(t+.05,8,.6,.1)}return true}
   {const h0=FX.hit,d0=FX.die;FX.hit=(o={})=>{if(!sHit(o))h0(o)};FX.die=(o={})=>{if(!sDie(o))d0(o)}
    if(S2.a){const old={...FX};for(const k in S2.NEW)FX[k]=o=>{if(!smp(S2.NEW[k]))old[k](o)};FX.pick=()=>old.enhOk()}}
   /* swings, whirls and misses: recorded whooshes. `air` marks a sound that is no blade (a buff, a dodge, a gust), which keeps its old one */

@@ -184,3 +184,5 @@
 강화 주문 R1(`audio/sonmat_new/buff_r1/`, `?bf=1`)은 제공 자료 기준 CC0 녹음입니다. 금속은 Vehicle(Jan Schupke), 대나무는 qubodup의 녹음이고 ChatGPT가 가공했습니다.
 
 강화 주문 R2(`audio/sonmat_new/buff_r2/`, `?bf=2`)도 같은 CC0 녹음을 ChatGPT가 다시 가공한 것입니다.
+
+몬스터 1차 후보(`audio/sonmat_new/mon_r1/`, `?ms=1`)는 ChatGPT의 OpenAI Sound로 생성해 편집한 소리입니다. 상업 이용 조건을 확인하기 전이라 시험에만 씁니다.

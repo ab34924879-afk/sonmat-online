@@ -11170,7 +11170,7 @@ const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eq
     T.textContent=c.dataset.tn;T.hidden=false;const r=c.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2))+'px';T.style.top=(r.top-h-5<4?r.bottom+5:r.top-h-5)+'px'});
   document.documentElement.addEventListener('pointerleave',off);for(const n of['pointerdown','keydown','wheel','blur'])addEventListener(n,off,{capture:true,passive:true})}
 function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;EN.pick=null;cv.focus?.()}
-function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;if(window.keepWin)requestAnimationFrame(window.keepWin);keys.clear();btnHeld=false;groundHold=false}
+function showUI(id){closeUI();if(id=='clsOv'&&window.JOBST)JOBST.pre(P.gender);SND.play('open');uiOpen=id;$(id).hidden=false;if(window.keepWin)requestAnimationFrame(window.keepWin);keys.clear();btnHeld=false;groundHold=false}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
 const WEPCAT=[['w','무기 (검)'],['bow','숲그림자 활'],['staff','별술사 한손 지팡이'],['staff2','별술사 양손 지팡이'],['oh','별술사 수정구·마법서']],ARMCAT=[['s','티셔츠'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발'],['u','견갑'],['c','망토']];
 /* b414: 솔빛 마을은 무기 상점(weapon)과 방어구 상점(armor)이 따로, 다른 마을 대장간(smith)은 둘 다 판다. 티셔츠는 방어구를 파는 곳에서 판다 */
@@ -13400,7 +13400,7 @@ $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanNa
 const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초)과 일격필살. 전직 후 레벨당 HP 9~15 · MP +1.'},
   elf:{w:'bw_hunt',txt:'숲의 궁수. 10레벨마다 AC -1. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP 8~13 · MP +4.5.'},
   mage:{w:'st_oak',txt:'마력의 학자. 10레벨마다 AC -1. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 화염구(MP 3 · 0.96초마다, 제자리·이동 중 시전). 전직 후 레벨당 HP 6~9 · MP +8.'}};
-function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}window.JOBST&&JOBST.pre(P.gender);showUI('clsOv');drawClsPicks()}
+function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}
 function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(const c of['knight','elf','mage']){const cv2=$('ck'+c),x=cv2.getContext('2d'),s=2;cv2.width=110*s;cv2.height=140*s;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,110,140);
   const eq={...INV.eq};if(CLS_INFO[c].w){eq.w=CLS_INFO[c].w;eq.sh=null}
   const gl=x.createRadialGradient(55,66,4,55,70,70);gl.addColorStop(0,{knight:'rgba(230,90,80,.35)',elf:'rgba(120,220,140,.32)',mage:'rgba(170,120,255,.35)'}[c]);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,110,140);

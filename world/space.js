@@ -306,6 +306,35 @@ const NW=new Uint8Array(441),NWQ=new Int16Array(441);
 function nearway(m,f,A){NW.fill(0);let n=0,b=32767;NW[220]=1;NWQ[n++]=220;const i0=Math.floor(m.x/CS)-f.x,j0=Math.floor(m.y/CS)-f.y;for(let h=0;h<n;h++){const k=NWQ[h],i=k%21,j=(k/21)|0,x=m.x+(i-10)*.125,y=m.y+(j-10)*.125,p=Math.floor(x/CS)-f.x,q=Math.floor(y/CS)-f.y;if(abs(p-i0)<2&&abs(q-j0)<2&&A[q*FN+p]<b&&hyp((p+f.x+.5)*CS-x,(q+f.y+.5)*CS-y)<.12)b=A[q*FN+p];for(let d=0;d<4;d++){const a=i+(d<2?d*2-1:0),c=j+(d>1?d*2-5:0);if(a<0||c<0||a>20||c>20||NW[c*21+a])continue;NW[c*21+a]=1;if(G.free(m.x+(a-10)*.125,m.y+(c-10)*.125))NWQ[n++]=c*21+a}}S.stat.nearway=(S.stat.nearway||0)+1;return b}
 /* the walk to the hero round the walls, in tiles. Unknown (no map yet, too far): -1. No way: 1e9 */
 function round1(m){const f=FO[fi];fneed=1;if(f.lay!==layer||hyp(G.P.x-f.px,G.P.y-f.py)>5)return-1;const i=Math.floor(m.x/CS)-f.x,j=Math.floor(m.y/CS)-f.y;if(i<1||j<1||i>=FN-1||j>=FN-1)return-1;const A=FD[fi],s=m._sp,own=A[j*FN+i]<32767;if(!own&&now<s.r1t&&s.r1f===f.at)return s.r1;let b=32767,b2=32767;for(let a=-1;a<2;a++)for(let c=-1;c<2;c++){const v=A[(j+c)*FN+i+a];if(v>=b)continue;/* from a square that has no way itself, a neighbour's way counts only if one can walk over there: it may lie behind a thin wall */if(own||line(m.x,m.y,(i+a+f.x+.5)*CS,(j+c+f.y+.5)*CS,0))b=v;else b2=Math.min(b2,v)}if(b>=32767&&b2<32767)b=nearway(m,f,A);const w=b>=32767?1e9:b*CS/5;if(!own){s.r1=w;s.r1t=now+.25;s.r1f=f.at}return w}
+/* ---------- the way home ----------
+   The game walks a monster home in a straight line, and gives up after 25 seconds wherever it is: behind a tree or a wall it stayed there for good. Here it looks for a way over the ground, at its own pace, round walls and bodies. Nothing is set anywhere.
+   l: the length of this step. Returns how often it has got no nearer for two and a half seconds */
+/* the game asks only at the four corners of a body, so a thin trunk between them goes unseen: the way home asks in the middle as well */
+const open9=(x,y)=>G.free(x,y)&&!(G.solid&&(G.solid(x,y)||G.solid(x+.15,y)||G.solid(x-.15,y)||G.solid(x,y+.15)||G.solid(x,y-.15))),
+  bare=(x,y,tx,ty,r)=>{const u=tx-x,v=ty-y,L=hyp(u,v)-r;if(L<=0)return true;const n=Math.ceil(L/.08),a=u/(L+r)*L/n,b=v/(L+r)*L/n;for(let i=1;i<=n;i++)if(!open9(x+a*i,y+b*i))return false;return true};
+/* the search: over points half a tile apart (a quarter where that finds none), the nearest to home first, a piece in each frame and one monster at a time */
+let HJ=null;const HW8=[],homeIn=(H,n)=>{let i=H.push(n)-1;while(i){const p=i-1>>1;if(H[p].f<=n.f)break;H[i]=H[p];i=p}H[i]=n},homeOut=H=>{const r=H[0],n=H.pop();if(H.length){let i=0;for(;;){let c=i*2+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1].f<H[c].f)c++;if(H[c].f>=n.f)break;H[i]=H[c];i=c}H[i]=n}return r};
+const N8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.415],[1,-1,1.415],[-1,1,1.415],[-1,-1,1.415]];
+const seek=(m,g)=>{const s=m._sp,J={m,g,x:m.x,y:m.y,hx:m.hx,hy:m.hy,H:[],V:new Map(),n:0,B:null};
+  /* it has got no further for a while: whoever stands in the way (another player, a man at rest, one that comes the other way) counts as a wall this time */
+  if(s.hm&&s.hm.fail%2&&s.in){J.B=[];for(const o of near(m.x,m.y,9,[])){if(o===m||!o.folk&&o.st==='return'&&(o._sp.id<s.id||hyp(o.x-m.x,o.y-m.y)>2))continue;if(hyp(o.x-m.hx,o.y-m.hy)>1)J.B.push([o.x,o.y,(shp(m).r+shp(m).c+shp(o).r+shp(o).c)*WF])}}
+  const i0=Math.round(m.x/g),j0=Math.round(m.y/g);for(let r=0;r<3;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(Math.max(abs(i),abs(j))===r&&open9((i0+i)*g,(j0+j)*g)&&(open9(m.x,m.y)?bare:line)(m.x,m.y,(i0+i)*g,(j0+j)*g,0))put(J,i0+i,j0+j,hyp((i0+i)*g-m.x,(j0+j)*g-m.y),null);return J};
+const put=(J,i,j,c,p)=>{const k=i*8192+j,o=J.V.get(k);if(o&&(o.c<=c+1e-6||o.shut))return;const n={i,j,c,p,f:c+hyp(i*J.g-J.hx,j*J.g-J.hy)*1.2,k,shut:false};J.V.set(k,n);homeIn(J.H,n)};
+/* 0: not done yet, null: no way, else the points of the way */
+const seekOn=(J,lim)=>{const g=J.g;while(lim-->0){if(!J.H.length||++J.n>(g<.5?26000:16000))return null;const n=homeOut(J.H);if(n.shut||J.V.get(n.k)!==n)continue;n.shut=true;const x=n.i*g,y=n.j*g,d=hyp(x-J.hx,y-J.hy);if(d<.8&&(bare(x,y,J.hx,J.hy,.3)||d<.5)){const L=[[J.hx,J.hy]];for(let q=n;q;q=q.p)L.push([q.i*g,q.j*g]);return L.reverse()}
+    for(const[a,b,w]of N8){const i=n.i+a,j=n.j+b,o=J.V.get(i*8192+j);if(o&&(o.shut||o.c<=n.c+w*g))continue;const X=i*g,Y=j*g;if(J.B&&J.B.some(q=>{const u=q[0]-X,v=q[1]-Y;return hyp((u-v)*G.HW,(u+v)*G.HH*K.yk)<q[2]&&hyp(q[0]-X,q[1]-Y)<hyp(q[0]-x,q[1]-y)}))continue;if(abs(X-J.hx)+abs(Y-J.hy)>90||!open9(X,Y)||!open9(x+a*g/2,y+b*g/2)||a&&b&&(!open9(X,y)||!open9(x,Y)))continue;put(J,i,j,n.c+w*g,n)}}return 0};
+S.seeks=()=>{while(HW8.length&&(!HJ)){const m=HW8.shift();m._sp.hq=0;if(m.st==='return'&&!m.dead)HJ=seek(m,.5)}
+  if(!HJ)return;const J=HJ,m=J.m,h=m._sp.hm;if(m.st!=='return'||m.dead||!h){HJ=null;return}
+  const r=seekOn(J,160);if(r===0)return;if(!r&&J.g>.3){HJ=seek(m,.25);return}HJ=null;S.stat.home=(S.stat.home||0)+1;h.ask=0;h.L=r;h.b=1e9;h.bt=now;h.nt=now+(r?0:4+m._sp.cr*2);
+  if(r)/* it has walked on meanwhile: join where it can see */for(let i=Math.min(24,r.length-1);i>0;i--)if(bare(m.x,m.y,r[i][0],r[i][1],0)){r.splice(0,i);break}};
+S.home=(m,l)=>{const s=st(m);let h=s.hm;if(!h||now-h.at>1||h.hx!==m.hx||h.hy!==m.hy)h=s.hm={hx:m.hx,hy:m.hy,L:null,nt:now,b:1e9,bt:now,fail:0,ot:-9,ox:0,oy:0};h.at=now;
+  if(h.L)while(h.L.length&&hyp(h.L[0][0]-m.x,h.L[0][1]-m.y)<.1)h.L.shift();
+  if(now>=h.nt){if(bare(m.x,m.y,m.hx,m.hy,.3)){h.L=null;h.nt=now+.6+s.cr*.4}else if(h.L&&h.L.length){for(let i=Math.min(6,h.L.length-1);i>0;i--)if(bare(m.x,m.y,h.L[i][0],h.L[i][1],0)){h.L.splice(0,i);break}h.nt=now+.25+s.cr*.1}else if(!s.hq&&!(HJ&&HJ.m===m)){s.hq=1;HW8.push(m)}}
+  let tx=m.hx,ty=m.hy,w=0;if(h.L&&h.L.length){[tx,ty]=h.L[0];w=h.L.length}const r=hyp(tx-m.x,ty-m.y)+w;if(r<h.b-.12||w&&w<h.w){h.b=r;h.bt=now}h.w=w;
+  if(now-h.bt>.5&&now>h.ot+.3&&walls(m)){const q=corner(m,tx,ty);if(q){h.ox=q[0];h.oy=q[1];h.ot=now+.6}else h.ot=now}
+  if(h.ot>now){if(hyp(h.ox-m.x,h.oy-m.y)<.015)h.ot=now;else{tx=h.ox;ty=h.oy}}
+  if(now-h.bt>2.5){h.bt=now;h.b=1e9;h.L=null;h.nt=now;if(!s.hq&&!(HJ&&HJ.m===m))h.fail++}
+  const u=tx-m.x,v=ty-m.y,L=hyp(u,v);if(L>1e-6){const k=Math.min(l,L)/L;S.move(m,u*k,v*k,'home')}return h.fail};
 /* is it coming round to the hero, and how many tiles has it to go. 0: it is not */
 S.comes=m=>{const s=m._sp;if(!s||!s.on||m.t.ranged||m.st!=='chase')return 0;const w=round1(m);return w>=0&&w<1e9?w+.1:0};
 /* where to walk next: as far down the map as can be walked in a straight line. false: the map does not help here */
@@ -513,7 +542,7 @@ S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;
     const q=s||st(m),fl=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(q.air&&!fl&&!q.fall&&q.la&&hyp(m.x-q.la.lx,m.y-q.la.ly)>.02)q.fall=[m.x,m.y,q.jz];/* broken off up there */if(q.hop&&!fl){q.fall=q.hop;q.hop=null;reserve(m,q.fall[0],q.fall[1],1,true)}q.air=fl||!!q.fall;q.jz=fl?m.jz||0:0;if(!fl)q.la=null;if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;side0(m);q.new=1;ver++;if(!cold&&!q.air&&!m.t.boss&&!m.t.guard&&(jump||!s||s.born||!(G.seen&&G.seen(m))))NEWS.push(m);q.born=0}if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);if(!q.air&&(q.new||(q.on?q.h:m.st==='chase'||m.x!==q.rx||m.y!==q.ry)))TURN.push(m)}else{q.new=0;BIG=Math.max(BIG,shp(m).r)}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
     if(m.st!=='chase'||m.t.boss||m.t.guard){if(q.on){wipe(m);q.on=0}else if(q.g&&!q.air)q.g=null;/* it has landed */continue}
     if(q.on){if(!q.air&&(m.x!==q.rx||m.y!==q.ry)){if(m.act&&!q.fc)forced(m,m.act.k);q.fc=2;wipe(m)}MV.push(m)}}
-  folk();
+  folk();S.seeks();
   /* the game's map puts some monsters down on one another (their homes are drawn by lot). Before the hero sees them, out of sight or while a stairway or a leap across the map still hides them, each gets ground of its own. Once in sight nobody is ever set anywhere: they walk */
   if(jump)for(const m of ALL)if(hs(m)<nh(m)*K.hf&&!m._sp.air&&!NEWS.includes(m))NEWS.push(m);/* the hero has just come down there by a stairway or a scroll */
   for(const m of NEWS)if(hs(m)<nh(m)||touch(m,m.x,m.y)){const b=spot(m,m.x,m.y,5,m.x,m.y);if(b){m.x=b[0];m.y=b[1];sync(m);m._sp.rx=m.x;m._sp.ry=m.y;S.stat.apart=(S.stat.apart||0)+1}}cold=false;

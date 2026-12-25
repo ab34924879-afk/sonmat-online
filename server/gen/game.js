@@ -7,7 +7,7 @@ const {maxHp,defP,atkBonus,spellBonus,wDice,wKind,atkCdP,CL,mrP,hitChance,enhK,p
 const Math=E.Math,Date=E.Date;
 const HW=32,HH=16,HDIR=0,started=true,LQ=9,HUSH={push(){},splice(){},length:0};
 const parts=HUSH,TELE=E.tele,eproj=E.eproj,skfx=HUSH,hitFx=HUSH,GUSTS=E.gusts,FIRES=E.fires,drops=E.drops;
-const window={MOBR,FX2:{wind:FX2W},SK40:{slow:m=>m.slowU>time?.7:1},DAYNIGHT:E.day},SK40=window.SK40,FX2=window.FX2,DAYNIGHT=E.day;
+const window={MOBR,FX2:{wind:FX2W,splash(){}/* 그림 */},SK40:{slow:m=>m.slowU>time?.7:1},DAYNIGHT:E.day},SK40=window.SK40,FX2=window.FX2,DAYNIGHT=E.day;
 const SND=E.snd,CONS={},fmtN=v=>v,IT=k=>ITEMS[k],float=()=>{},ring=()=>{},toast=()=>{},log=()=>{},wallPuff=()=>{},blockedMsg=()=>{E.blocked()},guardAI=()=>{},mobH=()=>0,bossKilled=E.bossKilled,addBuff=E.addBuff,iso=()=>[0,0],knBash=()=>false,backSpot=()=>null;
 let DLAY=0,time=0,mobs=[],shake=0,target=null,safe=false,SPACE=null;
 const hurt=E.hurt,whiff=E.whiff;

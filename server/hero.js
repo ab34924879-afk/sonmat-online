@@ -36,7 +36,7 @@ const UNDEAD=new Set(['zombie','ghoul','mummy','bogm','skel','gskel','skull','wr
 const LEAP={dash:{len:7,cd:4.5,cls:'knight'},back:{len:2.8,cd:7,cls:'elf'},blink:{len:3.4,cd:9,cls:'mage'}};
 
 module.exports=class Hero{
-  constructor(room,uid,hid){this.room=room;this.uid=uid;this.hid=hid;this.mobs=[];this.fw=new Map();this.conn=null;this.look={};this.events=[];this.queue=[];this.hitSeq=0;this.tk=new Map();this.lcd={};this.path=[];this.bud=0;this.ext=0;this.stuck=0;this.kn=0;this.knp=[];this.fix=0;this.fixAck=0;this.dir=0;this.seen=new Map();this.awards=[];this.dead=false;this.voy=false;this.gone=0;this.hits=[];
+  constructor(room,uid,hid){this.room=room;this.uid=uid;this.hid=hid;this.mobs=[];this.fw=new Map();this.conn=null;this.look={};this.events=[];this.queue=[];this.hitSeq=0;this.tk=new Map();this.lcd={};this.path=[];this.bud=0;this.ext=0;this.stuck=0;this.kn=0;this.knp=[];this.fix=0;this.fixAck=0;this.dir=0;this.seen=new Map();this.awards=[];this.dead=false;this.voy=false;this.gone=0;this.hits=[];this.pty='';this.inv=new Map();this.fought=-1e9;this.hurtT=-1e9;this.owed=0;
     const P=this.P={x:0,y:0,lay:0,lv:1,cls:'squire',clsLv:0,learn:[],hpA:[],buffs:[],spdMul:1,mvMul:1,dead:false,voy:null,dot:null},INV=this.INV={eq:{},bag:[]};this.setLay(0);
     const F=k=>(...a)=>this.F[k](...a),FL=Object.assign({},W.floors[0],{solid:(x,y)=>this.F.solid(x,y),town:(x,y)=>this.F.town(x,y),sightBlock:(x,y)=>this.F.sightBlock(x,y),free:(x,y,r,m)=>this.F.free(x,y,r,m),los:F('los'),tPass:(i,j)=>this.F.tPass(i,j)});
     this.stat=Object.assign(duelstat(P,INV,()=>false),{PROCW:W.PROCW});
@@ -85,7 +85,7 @@ module.exports=class Hero{
   rushOthers(m,a){for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===this.P.lay&&!(a.hs&&a.hs.has(h))&&hyp(h.P.x-m.x,h.P.y-m.y)-W.floors[0].MOBR(m)<.95&&!h.F.town(h.P.x,h.P.y)){(a.hs=a.hs||new Set()).add(h);h.hurt(m,1.4,0);h.thrown(m,1.1)}}
   thrown(m,f){const P=this.P,x0=P.x,y0=P.y,dx=P.x-m.x,dy=P.y-m.y,L=hyp(dx,dy)||1;this.S.thrown=1;for(let k=0;k<6;k++)this.S.hero(dx/L*f/6,dy/L*f/6,.25,0);this.S.thrown=0;this.knocked(P.x-x0,P.y-y0)}
   /* 맞은 피해. 갑옷과 마법 저항까지 서버가 계산하고, 방패 올리기 같은 자기 보호 스킬은 기기가 뺀다 (시험판) */
-  hurt(m,k=1,mag=0){if(!this.alive)return;let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.mrCut(this.stat.mrP()))));this.send({k:'hurt',m:m.sid,d});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
+  hurt(m,k=1,mag=0){if(!this.alive)return;let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.mrCut(this.stat.mrP()))));this.fought=this.hurtT=this.room.time;this.send({k:'hurt',m:m.sid,d});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
   /* ---------- 걷기: 기기가 말한 자리까지 서버가 직접 걸어 본다 ---------- */
   speed(){return W.speed*this.P.spdMul*this.P.mvMul*1.15/* 바람의 가호 */}
   claim(x,y,kn,fix){if(fix!==this.fix||!this.alive)return;for(const[k,a,b]of this.knp)if(k>kn){x+=a;y+=b}while(this.knp.length&&this.knp[0][0]<=kn)this.knp.shift();const P=this.P,q=this.path,l=q.length?q[q.length-1]:[P.x,P.y];
@@ -117,10 +117,10 @@ module.exports=class Hero{
     if(!m.dead&&!this.miss&&!m.t.boss){const s=q.d==='kl2'?1.6:q.d==='ed1'?2.5:0;if(s){m.hs=Math.max(m.hs||0,s);m.j2r=R.time+s}else if(q.x===.3&&m.j2r>R.time)m.hs=Math.max(m.hs||0,m.j2r-R.time);
       if(q.x===1.1){const dx=m.x-this.P.x,dy=m.y-this.P.y,l=hyp(dx,dy)||1;m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:1,dur:.16,t:0}}}
     if(q.k==='frost'&&!m.dead&&!this.miss)m.slowU=R.time+3;
-    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
+    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.fought=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
     if(this.miss)R.log('miss',{m:m.sid,u:this.uid,s:q.s,w:this.miss});
     this.send({k:'hr',s:q.s,m:m.sid,l:m.life&255,d:dmg,c:this.crit?1:0,w:this.miss,hp:Math.max(0,m.hp)});
     for(let i=0;i<this.kills.length;i++){const[o,a]=this.kills[i],b=i+1<this.kills.length?this.kills[i+1][1]:this.drops.length;R.killed(o,this,this.drops.slice(a,b))}this.kills.length=0;this.drops.length=0;this.G.set({mobs:this.mobs})}
   /* 사슬 당기기: 가까운 순서로 네 마리까지 */
-  pull(ids){const R=this.room,t=R.time;if(this.P.cls!=='knight'||t<(this.lcd.pull||0)||!Array.isArray(ids)||!this.alive)return R.reject(this,'pull','쓸 수 없는 스킬');this.lcd.pull=t+12*.9;let n=0;for(const i of ids.slice(0,4)){const m=R.byId.get(i);if(!m||m.dead||m.t.boss||m.t.guard||m.lay!==this.P.lay||this.G.dist(this.P,m)>5.4||!this.F.los(this.P.x,this.P.y,m.x,m.y))continue;const dx=this.P.x-m.x,dy=this.P.y-m.y,l=hyp(dx,dy)||1,c=m.st==='chase'&&m.tgt;m.aggro=true;m.st='chase';m.sw=0;R.aim(m,this,c);if(l>1.25){m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:l-1.15,dur:.32,t:-.17}}n++}return n}
+  pull(ids){const R=this.room,t=R.time;if(this.P.cls!=='knight'||t<(this.lcd.pull||0)||!Array.isArray(ids)||!this.alive)return R.reject(this,'pull','쓸 수 없는 스킬');this.lcd.pull=t+12*.9;this.fought=t;let n=0;for(const i of ids.slice(0,4)){const m=R.byId.get(i);if(!m||m.dead||m.t.boss||m.t.guard||m.lay!==this.P.lay||this.G.dist(this.P,m)>5.4||!this.F.los(this.P.x,this.P.y,m.x,m.y))continue;const dx=this.P.x-m.x,dy=this.P.y-m.y,l=hyp(dx,dy)||1,c=m.st==='chase'&&m.tgt;m.aggro=true;m.st='chase';m.sw=0;R.aim(m,this,c);if(l>1.25){m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:l-1.15,dur:.32,t:-.17}}n++}return n}
 };

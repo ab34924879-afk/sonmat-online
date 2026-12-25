@@ -34,7 +34,7 @@ function rm(id){const m=M.get(id);if(!m)return;M.delete(id);if(m.dead&&m.die>0){
 function snap(v){let p=3;if(v.getUint8(2)!==G.lay)return;/* 내가 방금 떠난 층의 것 */if(v.getUint8(1))clear();const T=v.getUint32(p,true);p+=6;const t=T*dtS;X.stat.snap++;prevT=tk*dtS;tk=T;clock(t);X.sx=v.getFloat32(p,true);X.sy=v.getFloat32(p+4,true);p+=8;const n=v.getUint16(p,true),g=v.getUint16(p+2,true);p+=4;
   for(let i=0;i<n;i++){const id=v.getUint16(p,true),f=v.getUint8(p+2),x=v.getUint16(p+3,true)/96,y=v.getUint16(p+5,true)/96,a=v.getUint8(p+7)/256*TAU,hp=v.getUint16(p+8,true);p+=10;let m=M.get(id);if(f&1){const ti=v.getUint8(p),lf=v.getUint8(p+1),hx=v.getUint16(p+2,true)/96,hy=v.getUint16(p+4,true)/96,mx=v.getUint16(p+6,true);p+=8;if(m&&m.life!==lf){rm(id);m=null}if(!m){m=mk(id,ti,lf,hx,hy,mx);m.x=x;m.y=y;m.na=a;M.set(id,m);G.mobs.push(m)}}const z=f&16?v.getUint8(p++):0;if(!m)continue;
     const b=m.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2],l[3],l[4]]);b.push([t,x,y,a,z]);if(b.length>40)b.shift();
-    if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;m.hp=hp}m.f=f;if(f&8&&!m.dead)die(m,0)}
+    if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;m.hp=hp;m.hpT=T}m.f=f;if(f&8&&!m.dead)die(m,0)}
   for(let i=0;i<g;i++,p+=2)rm(v.getUint16(p,true));const N=v.byteLength,nh=v.getUint8(N-2),ng=v.getUint8(N-1);
   for(let i=0;i<nh;i++,p+=8){const id=v.getUint16(p,true),u=H.get(id)||(H.set(id,{id,uid:'',b:[]}),H.get(id)),b=u.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2]]);b.push([t,v.getUint16(p+2,true)/96,v.getUint16(p+4,true)/96]);if(b.length>40)b.shift();u.d=v.getUint8(p+6)/256*TAU;u.fl=v.getUint8(p+7)}
   for(let i=0;i<ng;i++,p+=2){const id=v.getUint16(p,true),u=H.get(id);if(u){H.delete(id);if(u.uid)G.NET.gone(u.uid)}}}
@@ -45,8 +45,8 @@ const byU=new Map();X.at=uid=>{const u=byU.get(uid);if(!u||!u.b.length||off==nul
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dot','curse','enr']);
 function event(e,T){if(LATER.has(e.k)){Q.push([T*dtS,e]);return}now1(e,T)}
 function now1(e,T){const P=G.P;switch(e.k){
-  case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T+1;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
-  case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);die(m,e.u)}return}
+  case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
+  case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);m.hpT=T;die(m,e.u)}return}
   case'award':AW.push(e.a);awards();return;
   case'drop':{const d=e.d;if(d.l!==G.lay||DR.has(d.id))return;const o={net:true,id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,t:d.t,lay:G.lay,mine:d.u,until:now()+d.o*1000};if(d.g!=null)o.g=d.g;if(d.it)o.it=d.it;if(d.rr)o.rr=d.rr;DR.set(d.id,o);G.drops.push(o);if(d.u&&d.t<.5&&d.k==='item'&&d.rr)G.SND.play('dropRare');return}
   case'dgone':for(const i of e.d){const o=DR.get(i);if(o){DR.delete(i);const k=G.drops.indexOf(o);if(k>=0)G.drops.splice(k,1)}}return;
@@ -54,6 +54,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'pr':G.NET.upd(e.u,e.v);return;
   case'pos':fix=e.i;X.stat.fix++;if(e.l!==G.lay||hyp(e.x-P.x,e.y-P.y)>1.5){G.warp(e.x,e.y,e.l);lay=G.lay;ease=null}else ease=[e.x-P.x,e.y-P.y,e.x,e.y];lx=P.x;ly=P.y;return;
   case'kn':kn=e.i&65535;G.raw(e.dx,e.dy);lx=P.x;ly=P.y;return;
+  case'pty':G.NET.setPty(e.pa);if(look.pa!=null)look.pa=e.pa;if(e.why)G.toast(e.why);return;
   case'pong':X.rtt=now()-e.c;return}}
 function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
   case'hurt':if(!P.dead&&!P.voy)G.hurt(m||{x:null,t:{lv:1,atk:1},type:''},1,0,e.d);return;
@@ -83,7 +84,7 @@ X.pull=L=>{pos(true);send({t:'pull',m:L.map(m=>m.sid)})};
 let leapN=0;X.leap=k=>{pos(true);if(k==='blink'){leapN=2;/* 자리가 다 바뀐 뒤에 불린다 */}else send({t:'leap',s:k})};
 X.pick=d=>{const n=now();if(!up||d.ask>n)return;if(!d.mine&&n<d.until){if(!d.say){d.say=1;G.toast('다른 모험가가 먼저 주울 수 있는 물건이에요')}return}if(d.k==='item'&&!G.CONS[d.it]&&G.INV.bag.length>=G.BAG_MAX){if(!d.warn){d.warn=1;G.toast('가방이 가득 찼어요')}return}d.ask=n+1500;pos(true);send({t:'pick',id:d.id})};
 let look={};X.pres=b=>{if(!b)return;const v={};let n=0;for(const k in b)if(k!=='x'&&k!=='y'&&k!=='fx'&&k!=='fy'&&k!=='t'&&k!=='a'&&JSON.stringify(b[k])!==JSON.stringify(look[k])){v[k]=b[k];n++}if(!n)return;if(v.ak!=null)v.a=b.a;Object.assign(look,v);delete look.hl;delete look.m;delete look.mt;delete look.pi;delete look.pit;send({t:'pr',v})};
-let sx=NaN,sy=0,sd=0,sf=0,sT=0,lx=0,ly=0,lay=0,ease=null,cT=0,pT=0;const pb=new DataView(new ArrayBuffer(16));
+let shown=0,sx=NaN,sy=0,sd=0,sf=0,sT=0,lx=0,ly=0,lay=0,ease=null,cT=0,pT=0;const pb=new DataView(new ArrayBuffer(16));
 function pos(force){if(!up)return;const P=G.P,n=now(),x=ease?ease[2]:P.x,y=ease?ease[3]:P.y,a=Math.round(((Math.atan2(P.fy,P.fx)/TAU)%1+1)*256)&255,f=(P.dead?1:0)|(P.voy||P.raft?2:0),mv=!(Math.abs(x-sx)<.004&&Math.abs(y-sy)<.004)||f!==sf;if(!(mv&&(force||n-sT>64||f!==sf)||a!==sd&&n-sT>120||n-sT>1000))return;sx=x;sy=y;sd=a;sf=f;sT=n;inSeq=inSeq+1&65535;pb.setUint8(0,2);pb.setUint16(1,inSeq,true);pb.setFloat32(3,x,true);pb.setFloat32(7,y,true);pb.setUint8(11,a);pb.setUint8(12,f);pb.setUint8(13,fix);pb.setUint16(14,kn,true);ws.send(pb.buffer.slice(0))}
 /* ---------- 매 장면 ---------- */
 X.step=dt=>{const P=G.P,n=now();if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
@@ -92,14 +93,14 @@ X.step=dt=>{const P=G.P,n=now();if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:800
   if(G.lay!==lay){lay=G.lay;clear();ease=null;if(up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}
   else{const d=hyp(P.x-lx,P.y-ly);if(leapN>0&&--leapN>=0&&d>.3){leapN=0;send({t:'leap',s:'blink',x:P.x,y:P.y});sx=P.x;sy=P.y}else if(d>2.6&&!P.voy&&!P.raft&&up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}
   if(ease){const k=Math.min(1,dt*10),a=ease[2]-P.x,b=ease[3]-P.y;if(hyp(a,b)<.03||hyp(a,b)>2.5)ease=null;else{P.x+=a*k;P.y+=b*k;lx=P.x;ly=P.y}}
-  const S=window.SPACE,t=off==null?0:srvT();
+  const S=window.SPACE,t=off==null?0:srvT();shown=t;
   while(Q.length&&(Q[0][0]<=t||Q.length>400)){const e=Q.shift();try{show(e[1])}catch(er){console.error('srv',e[1].k,er)}}
   for(let i=G.mobs.length-1;i>=0;i--){const m=G.mobs[i];if(!m.net)continue;if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.gone&&m.die<=0)G.mobs.splice(i,1);continue}
     const f=m.f||0;m.st=f&2?'chase':f&4?'return':'idle';m.aggro=!!(f&2);m.enr=!!(f&32);m.fl-=dt;if(m.hs>0)m.hs-=dt;m.lunge=Math.max(0,m.lunge-dt*4);if(m.shot)m.shot=Math.max(0,m.shot-dt);
     if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am===2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am===1&&pk>.4&&m.ak<=.4&&m.t.boss)G.shake=.18}m.ph+=dt;
-    const p=at(m.b,t),x0=m.x,y0=m.y;m.x=p[0];m.y=p[1];m.na=p[2];m.jz=p[3];m.face=Math.cos(p[2])-Math.sin(p[2])>=0?1:-1;
+    const p=at(m.b,t),x0=m.x,y0=m.y,far=m.sh?hyp(p[0]-x0,p[1]-y0):0;/* 화면이나 통신이 잠깐 멎었다 풀리면 순간이동하지 않고 빠르게 따라간다 */{const a=p[0]-x0,b=p[1]-y0,l=hyp(a,b),w=14*dt;if(l>w&&l<6&&m.sh){m.x=x0+a/l*w;m.y=y0+b/l*w}else{m.x=p[0];m.y=p[1]}m.sh=1}m.na=p[2];m.jz=p[3];m.face=Math.cos(p[2])-Math.sin(p[2])>=0?1:-1;
     /* 내 캐릭터는 지금, 몬스터는 0.1초 전을 본다. 그 사이로 몬스터가 내 몸에 들어오는 만큼은 한 발 앞에서 멈춰 보인다 */
-    if(S&&S.on&&!P.voy&&!(m.jz>4)&&Math.abs(m.x-P.x)<3&&Math.abs(m.y-P.y)<3&&S.state(m)){const nh=S.heroNeed(m),g1=S.heroSep(m);if(g1<nh*.96){const nx=m.x,ny=m.y;m.x=x0;m.y=y0;const g0=S.heroSep(m);if(g0<=g1||hyp(nx-x0,ny-y0)>.5){m.x=nx;m.y=ny;let a=nx-P.x,b=ny-P.y;const l=hyp(a,b)||1;a/=l;b/=l;for(let k=1;k<=9;k++){m.x=nx+a*k*.05;m.y=ny+b*k*.05;if(S.heroSep(m)>=nh*.96)break}}X.stat.held++}}
+    if(S&&S.on&&!P.voy&&!(m.jz>4)&&Math.abs(m.x-P.x)<3&&Math.abs(m.y-P.y)<3&&S.state(m)){const nh=S.heroNeed(m),g1=S.heroSep(m);if(g1<nh*.96){const nx=m.x,ny=m.y;m.x=x0;m.y=y0;const g0=S.heroSep(m);if(g0<=g1||far>.4/* 너무 뒤처졌다: 내 몸을 돌아서 따라간다 */){m.x=nx;m.y=ny;let a=nx-P.x,b=ny-P.y;const l=hyp(a,b)||1;a/=l;b/=l;for(let k=1;k<=9;k++){m.x=nx+a*k*.05;m.y=ny+b*k*.05;if(S.heroSep(m)>=nh*.96)break}}X.stat.held++}}
     if(m.act)actStep(m,dt)}
   if(S&&S.on){S.begin(G.mobs,dt);S.end(dt)}
   if(up){if(HITQ.length){pos(true);send({t:'h',a:HITQ.splice(0)})}else pos();if(n-cT>400){cT=n;const c=char(),s=csig(c);if(s!==sig){sig=s;send({t:'c',c})}if(AW.length)awards();for(const u of H.values())if(u.uid)G.NET.upd(u.uid,{})}if(n-pT>3000){pT=n;send({t:'ping',c:n})}}};
@@ -109,6 +110,6 @@ function actStep(m,dt){const a=m.act,P=G.P;a.t+=dt;if(a.k==='charge'){m.lunge=a.
 /* 몬스터가 쏜 것: 그림만 난다. 맞았는지는 서버가 말한다 */
 X.eproj=dt=>{const P=G.P;for(let i=G.eproj.length-1;i>=0;i--){const q=G.eproj[i];q.t+=dt;if(q.fx!=null){q.x+=q.fx*9*dt;q.y+=q.fy*9*dt;if(q.t>1.2)G.eproj.splice(i,1);continue}let x=P.x,y=P.y;if(q.u!==me){const u=H.get(q.u),p=u&&u.b.length?at(u.b,srvT()):null;if(!p){G.eproj.splice(i,1);continue}x=p[0];y=p[1]}const a=x-q.x,b=y-q.y,L=hyp(a,b),s=10*dt;q.vx=a/(L||1);q.vy=b/(L||1);if(L<=s+.2||q.t>2){G.eproj.splice(i,1);continue}q.x+=q.vx*s;q.y+=q.vy*s}};
 X.init=g=>{G=g;clear();G.mobs.length=0;G.drops.length=0;lay=G.lay;addEventListener('pagehide',()=>{if(ws){const w=ws;ws=null;up=false;w.close()}});addEventListener('online',()=>{if(!ws){back=500;clearTimeout(tryT);open()}})};
-/* ---------- 시험용: 지금 화면에 보이는 것 ---------- */
-X.view=()=>({up,id:me,tick:off==null?0:srvT()/dtS,latest:tk,delay:D,rtt:X.rtt,x:G.P.x,y:G.P.y,mobs:[...M.values()].map(m=>({id:m.sid,life:m.life,type:m.type,x:m.x,y:m.y,hp:m.hp,dead:m.dead,st:m.st,air:(m.jz||0)>4})),users:[...H.values()].map(u=>{const p=u.b.length?at(u.b,srvT()):[0,0];return{uid:u.uid,x:p[0],y:p[1]}}),drops:[...DR.keys()],xp:G.P.xp,got:X.got||0,stat:X.stat})
+/* ---------- 시험용: 지금 화면에 보이는 것. tick: 몬스터와 다른 유저의 자리가 서버의 몇 번째 틱 것인가, at: 그 HP와 죽음은 몇 번째 틱 것인가 ---------- */
+X.view=()=>({up,id:me,tick:shown/dtS,latest:tk,delay:D,rtt:X.rtt,x:G.P.x,y:G.P.y,mobs:[...M.values()].map(m=>({id:m.sid,life:m.life,type:m.type,x:m.x,y:m.y,hp:m.hp,dead:m.dead,at:Math.max(tk,m.hpT),st:m.st,air:(m.jz||0)>4})),users:[...H.values()].map(u=>{const p=u.b.length?at(u.b,shown):[0,0];return{uid:u.uid,x:p[0],y:p[1]}}),drops:[...DR.keys()],xp:G.P.xp,got:X.got||0,stat:X.stat})
 })();

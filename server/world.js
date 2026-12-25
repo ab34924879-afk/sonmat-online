@@ -1,0 +1,20 @@
+'use strict';
+/* 모두가 함께 쓰는 땅과 표. 게임에서 그대로 옮긴 server/gen/world.json.gz 를 읽는다 (만들기: tools/build_server_world.js).
+   벽, 시야, 마을은 1/16칸까지 게임의 함수에 물어 적은 것이라 게임과 같다 */
+const fs=require('fs'),path=require('path'),zlib=require('zlib');
+const D=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'gen/world.json.gz'))));
+const N=D.N,id=(x,y)=>y*N+x;
+const read=o=>{const g=new Uint16Array(N*N);let k=0;for(let i=0;i<o.g.length;i+=2){g.fill(o.g[i],k,k+o.g[i+1]);k+=o.g[i+1]}if(k!==N*N)throw new Error('땅 자료가 깨짐');
+  const b=new Uint16Array(o.b.length*16);o.b.forEach((s,i)=>{for(let q=0;q<16;q++)b[i*16+q]=parseInt(s.substr(q*4,4),16)});return{g,b}};
+const LAY=D.lays.map(l=>{const m=D.maps[l];return{solid:read(m.solid),sight:read(m.sight),hero:read(m.hero),town:m.town?read(m.town):null}});
+const at=(M,x,y,out)=>{const i=Math.floor(x),j=Math.floor(y);if(!(i>=0&&j>=0&&i<N&&j<N))return out;const v=M.g[j*N+i];return v<2?v===1:(M.b[(v-2)*16+Math.floor((y-j)*16)]>>Math.floor((x-i)*16)&1)===1};
+const MT=D.MT,MSK=D.MSK,RG=D.RG,WIND=D.wind,BR=D.br;
+for(const k in MT)Object.freeze(MT[k].gold);
+const isle1=(x,y)=>{const r=D.isle[Math.floor(y)];return!!r&&r[Math.floor(x)]==='1'};
+/* 한 층의 땅. 게임의 solid, town, sightBlock, free, los, tPass 와 같은 뜻 */
+const floor=l=>{const L=LAY[l],solid=(x,y)=>at(L.solid,x,y,true),town=L.town?(x,y)=>at(L.town,x,y,false):()=>false,sightBlock=(x,y)=>at(L.sight,x,y,true),heroSolid=(x,y)=>at(L.hero,x,y,true);
+  const free=(x,y,r,mob)=>{for(let k=0;k<4;k++){const a=x+(k&1?r:-r),b=y+(k&2?r:-r);if(mob?solid(a,b)||town(a,b):heroSolid(a,b))return false}return true};
+  const los=(ax,ay,bx,by)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true};
+  const tPass=(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&!solid(i+.5,j+.5)&&!town(i+.5,j+.5);
+  return{N,id,RG,MT,MSK,solid,town,sightBlock,heroSolid,free,los,tPass,MOBR:m=>BR[m.type]||0,MARTH:D.MARTH,M3MUL:D.M3MUL,FX2W:(k,t)=>(WIND[k]||[]).includes(t)?1:0,isle1}};
+module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,types:Object.keys(MT),floors:D.lays.map(floor)};

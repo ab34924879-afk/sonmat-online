@@ -1194,7 +1194,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=4"></script><script src="world/spacedbg.js?v=1"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=5"></script><script src="world/shared.js?v=1"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=619"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -9145,13 +9145,14 @@ function blowTick(dt){if(!BLOWQ.length)return;const L=BLOWQ;BLOWQ=[];const due=[
 const ACTU={};function actU(n,T){const s=ACTU[n]||(ACTU[n]={d:0,p:0});if(T>s.p+1e-4)s.d=T;s.p=T;return T>0&&s.d>0?Math.max(0,Math.min(.999,1-T/s.d)):0}
 const NET=(()=>{
   const others=new Map();let es=null,room=null,openT=0,lastSend=0,lastBeat=0,lastSig='',lookSig='',ak=0,lastAn='',sending=false,queued=null,down=false,fails=0,retryT=0,hello=false;
-  const me=()=>CLOUD.S&&CLOUD.S.uid,ok=()=>!!(CLOUD.on&&CLOUD.S&&ACCT&&started&&SLOT!=null);
+  const SV=()=>window.SHARED&&SHARED.on;/* 몬스터 공유 서버를 쓸 때는 다른 유저도 그 서버로 만난다: Firebase에는 아무것도 보내지 않는다 */
+  const me=()=>SV()?SHARED.uid:CLOUD.S&&CLOUD.S.uid,ok=()=>SV()?!!(started&&SLOT!=null):!!(CLOUD.on&&CLOUD.S&&ACCT&&started&&SLOT!=null);
   const ACTD={sA:.38,sB:.38,sC:.38,sE:.38,sD:.46,shot:.4,cB:.45,cC:.45,cD:.45,hit:.2};
   const url=async p=>`${RTDB}/${p}.json?auth=${encodeURIComponent(await CLOUD.tok())}`;
   /* b279: up to three writes in flight (one at a time capped movement updates at one per round trip, so other players saw us move in bursts).
      A write that has to wait is merged into the waiting one, so a party, heal or chat field is never dropped by a newer position */
   let inflight=0,heard=0;/* heard: when the stream last said anything (our own beat comes back on it every 5 s) */
-  async function send(method,body,ka){if(!ka&&inflight>=3){if(queued&&method=='PATCH')Object.assign(queued[1],body);else queued=[method,body];return}inflight++;
+  async function send(method,body,ka){if(SV()){SHARED.pres(body);return}if(!ka&&inflight>=3){if(queued&&method=='PATCH')Object.assign(queued[1],body);else queued=[method,body];return}inflight++;
     try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
     catch(e){fails++}
     finally{inflight--;if(queued&&inflight<3){const q=queued;queued=null;send(q[0],q[1])}}}
@@ -9192,42 +9193,42 @@ const NET=(()=>{
     else{const o={};o[p[1]]=d;upd(p[0],o)}
     if(!hello){hello=true;const n=[...others.values()].length;if(n)log(`이 지역에 다른 모험가 ${n}명이 함께 있어요.`,'#cfe6ff')}}
   function close(){if(es){try{es.close()}catch(e){}es=null}others.clear()}
-  async function open(){close();if(down||!ok())return;try{const u=await url(`pres/${room}`);es=new EventSource(u);openT=heard=performance.now();
+  async function open(){if(SV())return;close();if(down||!ok())return;try{const u=await url(`pres/${room}`);es=new EventSource(u);openT=heard=performance.now();
       es.addEventListener('put',onEv);es.addEventListener('patch',onEv);
       es.addEventListener('auth_revoked',()=>open());es.addEventListener('cancel',()=>retry(30000));es.addEventListener('open',()=>{fails=0;back=1000});
       es.onerror=()=>{if(es&&es.readyState===2)retry()}}catch(e){retry()}}
   let back=1000;function retry(ms){if(es){try{es.close()}catch(e){}es=null}clearTimeout(retryT);const w=ms||back;back=Math.min(10000,back*2);retryT=setTimeout(()=>{if(room)open()},w)}
-  function enter(){const r=roomOf();if(r===room)return;const prev=room;if(prev&&me())fetch(`${RTDB}/pres/${prev}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE'}).catch(()=>{});
+  function enter(){const r=roomOf();if(r===room)return;const prev=room;if(prev&&me()&&!SV())fetch(`${RTDB}/pres/${prev}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE'}).catch(()=>{});
     room=r;lookSig='';hello=false;open()}
   function tick(dt){if(!ok()||down)return;if(room!==roomOf())enter();if(!room)return;
     if(es&&performance.now()-openT>50*60e3)open();
     /* b565: after a dropped connection the stream can stay "open" and silent for good, and everyone else disappeared until the hourly reconnect */
     if(es&&performance.now()-heard>30000){heard=performance.now();lookSig='';open()}
-    if(performance.now()-onBeat>30000){onBeat=performance.now();url(`online/${SRV()}/${me()}`).then(u=>fetch(u,{method:'PUT',body:JSON.stringify(Date.now())})).catch(()=>{})}/* the login token lasts an hour: reconnect with a fresh one */
+    if(!SV()&&performance.now()-onBeat>30000){onBeat=performance.now();url(`online/${SRV()}/${me()}`).then(u=>fetch(u,{method:'PUT',body:JSON.stringify(Date.now())})).catch(()=>{})}/* the login token lasts an hour: reconnect with a fresh one */
     const now=performance.now(),an=myAnim();if(an&&an!==lastAn){lastAn=an;ak++}if(typeof settled=='undefined')settled=true;else if(!an)lastAn='';
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);
     if(ls!==lookSig){lookSig=ls;lastSig='';lastSend=now;lastBeat=now;send('PUT',full())}
     else{const h=hpPct(),sig=[P.x.toFixed(2),P.y.toFixed(2),P.fx.toFixed(1),P.fy.toFixed(1),ak,h].join();
       if(sig!==lastSig&&now-lastSend>90||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,h,t:Date.now()})}}
     /* others are drawn 160 ms in the past and moved smoothly between the positions they sent, so late or bunched packets never make them jump */
-    for(const r of others.values()){const v=r.v,b=r.buf;let tx=v.x,ty=v.y;
+    for(const r of others.values()){const v=r.v,b=r.buf;let tx=v.x,ty=v.y;const sv=SV()&&SHARED.at(r.uid);
       /* drawn a little in the past: about one and a half update gaps (120 to 450 ms), so there is nearly always a next position to glide toward;
          if the next one is late, keep gliding along the last direction for a moment instead of stopping dead */
       const D=Math.max(120,Math.min(520,(r.gap||140)*1.15+(r.jit||60)+30));r.D=r.D?r.D+(D-r.D)*Math.min(1,dt*2):D;const rt=now-r.D;
-      if(b.length){let k=b.length-1;while(k>0&&b[k-1].t>rt)k--;const A=b[Math.max(0,k-1)],B=b[k];
+      if(sv){tx=sv[0];ty=sv[1]}else if(b.length){let k=b.length-1;while(k>0&&b[k-1].t>rt)k--;const A=b[Math.max(0,k-1)],B=b[k];
         if(A===B||B.t<=rt){const Lt=b[b.length-1],Pv=b.length>1?b[b.length-2]:Lt,over=rt-Lt.t,sp=Math.max(1,Lt.t-Pv.t);
           if(Lt!==Pv&&over<220&&Lt.t-Pv.t<600&&Math.hypot(Lt.x-Pv.x,Lt.y-Pv.y)>.02){const u=over/sp*Math.max(0,1-over/220);tx=Lt.x+(Lt.x-Pv.x)*Math.min(.6,u);ty=Lt.y+(Lt.y-Pv.y)*Math.min(.6,u)}else{tx=Lt.x;ty=Lt.y}}
         else{const u=Math.max(0,Math.min(1,(rt-A.t)/Math.max(1,B.t-A.t)));tx=A.x+(B.x-A.x)*u;ty=A.y+(B.y-A.y)*u}
         while(b.length>2&&b[1].t<rt-600)b.shift()}
       /* ease toward the target point so a correction never snaps */
-      if(r.dx!=null&&Math.hypot(tx-r.dx,ty-r.dy)>.35&&Math.hypot(tx-r.dx,ty-r.dy)<6){const kk=Math.min(1,dt*14);tx=r.dx+(tx-r.dx)*kk;ty=r.dy+(ty-r.dy)*kk}
+      if(!sv&&r.dx!=null&&Math.hypot(tx-r.dx,ty-r.dy)>.35&&Math.hypot(tx-r.dx,ty-r.dy)<6){const kk=Math.min(1,dt*14);tx=r.dx+(tx-r.dx)*kk;ty=r.dy+(ty-r.dy)*kk}
       const mx=tx-r.dx,my=ty-r.dy,mvd=Math.hypot(mx,my);
       if(mvd>6){r.dx=tx;r.dy=ty;r.mv=0}else{r.dx=tx;r.dy=ty;r.walk+=mvd/WALK_REF;const sp=mvd/Math.max(dt,1e-3);r.mv+=(Math.min(1,sp/BASE_SPEED)-r.mv)*Math.min(1,dt*12);if(mvd>.003){r.fx=mx-my;r.fy=(mx+my)/2}}
       if(r.fx==null){r.fx=v.fx??0;r.fy=v.fy??1}if(r.mv<.05&&mvd<.003&&v.fx!=null){r.fx=v.fx;r.fy=v.fy}
       if(r.actT>0)r.actT-=dt}}
   const list=()=>{const t=performance.now(),a=[];for(const r of others.values())if(t-r.seen<15000)a.push(r);return a};
   const say=t=>{if(!ok()||down||!room)return;send('PATCH',{m:t.slice(0,120),mt:Date.now(),t:Date.now()})};
-  const leave=()=>{onBeat=0;if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}close();room=null};
+  const leave=()=>{onBeat=0;if(SV())return;if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}close();room=null};
   addEventListener('pagehide',leave);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
   const at=(sx,sy)=>{sx/=ZM;sy/=ZM;let b=null,bd=24;for(const r of list()){if(!DLAY&&window.SHOPW&&SHOPW.hides(r.dx,r.dy))continue;const[X,Y]=isoH(r.dx,r.dy),d=Math.hypot(sx-X,sy-(Y-24));if(d<bd){bd=d;b=r}}return b};
@@ -9242,7 +9243,7 @@ const NET=(()=>{
   const heal=(uid,n)=>{if(!room||down)return;send('PATCH',{hl:{u:uid,n:n|0,t:Date.now()},t:Date.now()})};
   const quit=()=>{if(!pa)return;roster.clear();setPa('');send('PATCH',{pa:'',t:Date.now()});log('파티를 떠났어요.','#c8c8c8')};
   const hush=u=>{const r=others.get(u);if(r)r.say=null};/* b523: drop a blocked adventurer's open speech bubble */
-  return{tick,list,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get down(){return down},get count(){return list().length}}})();
+  return{tick,upd,gone:u=>others.delete(u),wipe(){others.clear();lookSig=''},list,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get down(){return down},get count(){return list().length}}})();
 /* party popups: tap another adventurer to invite or leave; an invite shows accept / decline for 25 seconds */
 function ptyPop(html,x,y,ms){let p=$('ptyPop');if(!p){p=document.createElement('div');p.id='ptyPop';document.body.appendChild(p)}p.innerHTML=html;p.hidden=false;
   const w=p.offsetWidth||180,h=p.offsetHeight||80;p.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';p.style.top=Math.max(6,Math.min(innerHeight-h-6,y-h-14))+'px';clearTimeout(p._t);if(ms)p._t=setTimeout(()=>{p.hidden=true},ms);return p}
@@ -9434,7 +9435,7 @@ function shoot(k,m,mult,extra){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.f
   const sp=k=='arrow'?11:k=='fire'?7.5:8.5;proj.push({k,tg:!!m,x:P.x+wx/wl*.35,y:P.y+wy/wl*.35,vx:wx/wl*sp,vy:wy/wl*sp,sp,m,mult,life:rangeP()/sp+.25,t:0,...extra});if(extra&&extra.life)proj[proj.length-1].life=extra.life;
   /* B-113 bow pictures (fieldfx/bowfx.js): own arrows only; a skill arrow (extra) just gets the bow hand as its starting place */if(window.BOWFX&&k=='arrow'&&P.cls=='elf'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq}))BOWFX.loose(proj[proj.length-1],P,.45+(m&&window.MOBR?MOBR(m):0),extra?1:0);
   /* B-128 staff pictures (fieldfx/magefx.js): own spells start at the staff's crystal */if(window.MAGEFX&&(k=='fire'||k=='mb')&&MAGEFX.on(P,INV.eq))MAGEFX.loose(proj[proj.length-1],P,.45+(m&&window.MOBR?MOBR(m):0))}
-function stepProj(dt){stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=proj[i];q.t+=dt;
+function stepProj(dt){if(window.SHARED&&SHARED.on)SHARED.eproj(dt);else stepEProj(dt);for(let i=proj.length-1;i>=0;i--){const q=proj[i];q.t+=dt;
   if(q.m&&!q.m.dead){const dx=q.m.x-q.x,dy=q.m.y-q.y,d=Math.hypot(dx,dy)||1;q.vx=dx/d*q.sp;q.vy=dy/d*q.sp}
   q.x+=q.vx*dt;q.y+=q.vy*dt;let hitM=null;if(sightBlock(q.x,q.y)){if(q.k=='fire')FBFX.boom(q.x,q.y,.6);else wallPuff(q.x,q.y);proj.splice(i,1);continue}
   if(q.m){if(q.m.dead)q.m=null;else if(Math.hypot(q.m.x-q.x,q.m.y-q.y)<.45+(window.MOBR?MOBR(q.m):0))hitM=q.m}
@@ -9496,8 +9497,8 @@ function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,
 function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.85,df/(df+lv+6)*1.4);m.aggro=true;if(m.st!='return')m.st='chase';
   if(gl){/* glance: sparks where the blade met the armour, the arm is thrown back */SND.play('clang',{big:!!m.t.boss});P.bnc=.16;P.bjx=m.x-m.y<P.x-P.y?2.2:-2.2;for(let i=0;i<(LQ<2?7:4);i++){const a=R()*6.283,v=2.5+R()*3.5;parts.push({x:m.x+(P.x-m.x)*.25,y:m.y+(P.y-m.y)*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:20+R()*8,vz:30+R()*40,t:0,life:.22,ln:true,col:i%2?'#ffd890':'#ffffff'})}}
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
-function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
-  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
+function hit(m,mult,sp,dk){if(P.voy)return;/* 몬스터 공유 서버 (world/shared.js): 결과는 서버가 정하고 SV로 돌아온다 */const SV=m.net?SHARED.ask(m,mult,sp,dk):null;if(m.net&&!SV)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(SV?SV.w:!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
+  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;let crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);if(SV){dmg=0;crit=SV.c}
   m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
@@ -9506,7 +9507,7 @@ function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DU
   else{for(let i=0;i<(crit?9:5);i++){const a=R()*6.283,v=2+R()*3;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:18+R()*12,vz:40+R()*40,t:0,life:.25,ln:true,col:crit?'#ffe27a':'#fff6e0'})}hitFx.push({x:m.x,y:m.y,t:0,crit})}
   for(let i=0;i<(window.HITFEEL?3:5);i++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:16+R()*10,t:0,life:.35,hb:1,col:({slime:'#9fe06a',bslime:'#ff9ad0',ashk:'#c8c4bc',ashm:'#b8a8ff',boar:'#d9a066',goblin:'#8ab84a',miner:'#e0b070',orc:'#a0c060',orcw:'#a0c060',lizard:'#b0c060',scorp:'#e06040',kscorp:'#ffd040',mummy:'#e8dcb0',bandit:'#d8b080',orca:'#a0c060',orcl:'#c8e070',dwarf:'#e0a070',zombie:'#8aa070',skull:'#90ffb0',skel:'#f0e8d0',wraith:'#b0c8ff',dknight:'#c090ff',gskel:'#e8dcb8',gsham:'#80f0d0',ggrd:'#a8b0a0',gwraith:'#a8e8ff',gking:'#ffd870',sgolem:'#b0aca0',rgolem:'#80d8ff',cgolem:'#c8a0ff',mgolem:'#ff8040',tgolem:'#ffd080',lslime:'#ff7030',salam:'#ff9040',fspirit:'#ffc060',ogolem:'#8a60b0',flord:'#ff5020'})[m.type]||'#c6f6ff'});
   if(bkS)for(let i=np;i<parts.length;i++)parts[i].bk=1;
-  weaponProc(m,dmg);
+  if(SV)return;weaponProc(m,dmg);
   if(m.hp<=0)kill(m)
 }
 /* +6 and higher weapons: a chance per hit to call down lightning (swords, staves) or a gale (bows, staves).
@@ -9633,9 +9634,11 @@ const RESPF=.5;function kill(m){
   /* rare gear on the ground: one sound per kill, only for the player whose drop it is (drops live on their own device). fieldfx/snd2.js a */
   if(drops.slice(dn0).some(d=>d.k=='item'&&(d.rr||OPTDROP.OPT.has(d.it))))SND.play('dropRare');
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
+  lvCheck();save()
+}
+function lvCheck(){
   if(P.lv>=MAXLV)P.xp=0;while(P.lv<MAXLV&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
-  save()
 }
 /* ---------- monster special attacks ----------
    every attack is shown on the ground first (red line or circle) so it can be dodged:
@@ -9812,8 +9815,8 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 /* monster MR: bosses and spell casters carry it, brutes have none */
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
-function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+function hurt(m,k=1,mag=0,sv){if(P.voy)return;
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(sv!=null)dmg=sv;/* 서버가 정한 피해 */if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -9855,7 +9858,7 @@ const bLast=(type,now)=>{const r=Math.floor(now/BRND),a=bPlan(r)[type];return a<
 let bossT=0,bossHi=false,bossIn=0;
 function bossKilled(m){BST[m.type]={kw:bWin(bNow())};m.bossUp=false;bSave()}
 function bossTick(dt){bossT-=dt;if(bossT>0)return;bossT=1;const now=bNow(),w=bWin(now),real=Date.now(),here=[];
-  for(const m of mobs){if(!m.t.boss||m.tmp)continue;const at=bLast(m.type,now);
+  for(const m of mobs){if(!m.t.boss||m.tmp||m.net)continue;const at=bLast(m.type,now);
     if(!m.dead&&m.bossUp){if(real-(m.lastHit||m.upAt||real)>BIDLE){m.dead=true;m.die=0;m.bossUp=false;m.aggro=false;m.bAt=at;if(Math.hypot(P.x-m.x,P.y-m.y)<20)log(`${m.t.name}이(가) 자취를 감췄습니다.`,'#c8b8ff')}}
     else if(!m.dead&&!m.bossUp){m.dead=true;m.die=0}
     else if(m.dead&&m.die<=0&&now-at<BIDLE&&m.bAt!==at&&(BST[m.type]||{}).kw!==w&&!town(m.hx,m.hy)&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){const t0=real-(now-at);
@@ -11816,7 +11819,7 @@ const DASH=(()=>{
     else{const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=sx/2+sy,wy=sy-sx/2,wl=Math.hypot(wx,wy)||1;ux=wx/wl;uy=wy/wl;len=FWD}
     P.mp-=MP;if(!free)P.cds['sk:dash']=CD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.45);
     D={m,ux,uy,len,go:0,t:0,x0:P.x,y0:P.y,hit:new Set(m?[m]:[]),end:false,struck:false,gT:-1,lean:((ux-uy)>=0?1:-1)};
-    chopStart();SND.play('spin');kick(P.x,P.y,ux,uy,1)}
+    if(window.SHARED&&SHARED.on)SHARED.leap('dash');chopStart();SND.play('spin');kick(P.x,P.y,ux,uy,1)}
   /* dust thrown back from the feet; k scales it */
   function kick(x,y,ux,uy,k){const n=Math.round((LQ>=2?2:MOBILE||LQ?4:6)*k);for(let i=0;i<n;i++)FX.push({k:'d',x:x+rnd(-.12,.12),y:y+rnd(-.12,.12),vx:-ux*rnd(.6,1.6)+rnd(-.5,.5),vy:-uy*rnd(.6,1.6)+rnd(-.5,.5),t:0,life:rnd(.45,.7),s0:rnd(5,8),s1:rnd(14,20),v:i%3,z:rnd(0,4)})}
   function busy(){return!!D}
@@ -12267,7 +12270,7 @@ const pay=k=>{P.mp-=NEW[k].mp;P.cds[k]=NEW[k].cd};
 const needT=m=>{if(m===null)float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return m};
 const unit=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l,l]};
 /* slide a monster over the ground: walls stop it, and it does not act while it slides */
-const slide=(m,ux,uy,len,dur)=>{m.path=null;m.act=null;PUSH.push({m,ux,uy,len,dur,t:0})};
+const slide=(m,ux,uy,len,dur)=>{if(m.net)return;/* 서버가 민다 */m.path=null;m.act=null;PUSH.push({m,ux,uy,len,dur,t:0})};
 
 function guardUp(){if(!ready('sk:guard'))return;pay('sk:guard');SH={t:0};SND.play('clang')}
 function bash(){if(!ready('sk:bash'))return;const m=needT(pickT(rangeP(target)+.6,true));if(!m)return;pay('sk:bash');faceTo(m);setTarget(m);P.mv=null;P.pend=null;swStart(.3);P.cs=1;P.bashQ=atkSeq+1;P.atkCd=Math.max(P.atkCd,.45);SND.play('spin');
@@ -12277,13 +12280,13 @@ function bash(){if(!ready('sk:bash'))return;const m=needT(pickT(rangeP(target)+.
 function pull(){if(!ready('sk:pull'))return;const R=4.5,L=FOES().filter(m=>!m.dead&&!m.t.boss&&!calm(m)&&!m.pk&&dist(P,m)<=R&&los(P.x,P.y,m.x,m.y)).sort((a,b)=>dist(P,a)-dist(P,b)).slice(0,4);
   if(!L.length){float(P.x,P.y,'가까운 몬스터가 없어요','#ddd');return}
   pay('sk:pull');P.mv=null;P.pend=null;P.chopT=.46;P.atkCd=Math.max(P.atkCd,.5);SND.play('buffOn');OATH={k:'oath',x:P.x,y:P.y,R,t:0,life:.8};FX.push(OATH);
-  for(const m of L){const[ux,uy,l]=unit(m.x,m.y,P.x,P.y);m.aggro=true;m.st='chase';m.sw=0;m.lastHit=Date.now();FX.push({k:'chain',m,t:0,life:.62});if(l>1.25)setTimeout(()=>{if(!m.dead)slide(m,ux,uy,l-1.15,.32)},170)}
+  if(window.SHARED&&SHARED.on)SHARED.pull(L);for(const m of L){const[ux,uy,l]=unit(m.x,m.y,P.x,P.y);m.aggro=true;m.st='chase';m.sw=0;m.lastHit=Date.now();FX.push({k:'chain',m,t:0,life:.62});if(l>1.25)setTimeout(()=>{if(!m.dead)slide(m,ux,uy,l-1.15,.32)},170)}
   setTimeout(()=>{SND.play('boom');shake=Math.max(shake||0,.07)},470)}
 
 function aim(){if(!ready('sk:aim','bow'))return;const m=needT(pickSk(rangeP()));if(!m)return;pay('sk:aim');faceTo(m);setTarget(m);P.mv=null;P.pend=null;AIM={m,t:0};FX.push({k:'aim',m,t:0,life:.6});SND.play('spCharge')}
 function evade(){if(!ready('sk:evade','bow'))return;pay('sk:evade');EV={t:0};SND.play('swing',{w:'dagger',air:1})}
 function back(){if(!ready('sk:back','bow'))return;const m=needT(pickSk(rangeP()));if(!m)return;pay('sk:back');faceTo(m);setTarget(m);P.mv=null;P.pend=null;mobHold=null;const[ux,uy]=unit(m.x,m.y,P.x,P.y);
-  P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1.2,{sk:1,fly:windArrow});MV={ux,uy,len:2.5,go:0,t:0};FX.push({k:'gust',x:P.x,y:P.y,ux,uy,t:0,life:.45})}
+  P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1.2,{sk:1,fly:windArrow});MV={ux,uy,len:2.5,go:0,t:0};if(window.SHARED&&SHARED.on)SHARED.leap('back');FX.push({k:'gust',x:P.x,y:P.y,ux,uy,t:0,life:.45})}
 
 function frost(){if(!ready('sk:frost','staff')||P.skCd>0)return;const m=needT(spellPick());if(!m)return;pay('sk:frost');act(m,.45,'cC');SND.play('spCharge');FX.push({k:'fcast',x:P.x,y:P.y,t:0,life:.4});
   shoot('mb',m,1,{spd:MAG.frost,life:2,fly:iceFly,boom:(q,t)=>{FX.push({k:'ice',x:t.x,y:t.y,t:0,life:.6});SND.play('zap');if(!t.dead){t.slowU=time+3;SLOW.add(t)}}})}
@@ -12293,7 +12296,7 @@ function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-
   /* short steps through the usual walking test, so walls, water and gates stop it as they stop a walk */
   if(sp)SPACE.raw=1;for(let i=0;i<30;i++){const ox=P.x,oy=P.y;move(P,ux*.1,uy*.1,.26,false);const g=(P.x-ox)*ux+(P.y-oy)*uy;if(g<.05){P.x=ox;P.y=oy;break}go+=g;if(sp&&SPACE.room(P.x,P.y)){gx=P.x;gy=P.y;gg=go}}if(sp){SPACE.raw=0;P.x=gx;P.y=gy;go=gg}
   if(go<.4){P.x=x0;P.y=y0;float(P.x,P.y,'막혀 있어요','#ddd');return}
-  pay('sk:blink');P.mv=null;P.pend=null;mobHold=null;P.vx=P.vy=0;SND.play('teleIn');FX.push({k:'steps',x:x0,y:y0,x2:P.x,y2:P.y,t:0,life:.8})}
+  if(window.SHARED&&SHARED.on)SHARED.leap('blink');pay('sk:blink');P.mv=null;P.pend=null;mobHold=null;P.vx=P.vy=0;SND.play('teleIn');FX.push({k:'steps',x:x0,y:y0,x2:P.x,y2:P.y,t:0,life:.8})}
 
 /* damage on its way to the hero; 0 means it never landed */
 function guard(d,m){if(duel())return d;
@@ -13424,6 +13427,8 @@ for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();
+/* 주운 물건 하나가 가방에 들어간다. false: 가방이 가득 찼다 */
+function gotDrop(d){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}return false}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}return true}
 function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
   time+=dt;
   // player
@@ -13457,7 +13462,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */
-    if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold){dx=dy=0;P.vx=P.vy=0}
+    if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold||window.SHARED&&SHARED.hold){dx=dy=0;P.vx=P.vy=0}
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;if(window.SPACE)SPACE.own=dt;move(P,P.vx*dt,P.vy*dt,.26,false);if(window.SPACE)SPACE.own=0;const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;WAYT=P.pend&&spd>1&&moved<.4?WAYT+dt:Math.max(0,WAYT-dt*2);
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
@@ -13477,6 +13482,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   if(P.psnF>0)P.psnF=Math.max(0,P.psnF-dt*2.2);if(P.dot&&!P.dead){P.psnB=(P.psnB||0)-dt;if(P.psnB<=0){P.psnB=.09+R()*.08;const a=R()*6.283,r=R()*.28;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:0,vy:0,z:8+R()*34,vz:18+R()*16,fl:1,t:0,life:.7+R()*.5,col:R()<.7?'#8ef04a':'#c8ff8a'})}}
   if(P.dot){if(P.dead||safe)P.dot=null;else{P.dot.t-=dt;P.dot.acc+=dt;if(P.dot.acc>=1){P.dot.acc-=1;P.hp-=P.dot.dps;P.psnF=1;P.last=0;void 0;if(P.hp<=0){P.hp=1}}if(P.dot.t<=0)P.dot=null}}
   for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])target=null;mobs.splice(k,1)}
+  if(window.SHARED&&SHARED.on)SHARED.step(dt);else{/* 몬스터를 서버가 움직일 때는 받은 대로 보여 주기만 한다 */
   const PLAY=DLAY,CW=window.SPACE&&SPACE.on?SPACE:window.CROWD&&CROWD.on?CROWD:null;/* ?space=s|e (world/space.js), ?crowd=1 (world/crowd.js) */if(CW)CW.begin(mobs,dt);
   for(const m of mobs){if(m.pk)continue;
     if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.SPACE&&SPACE.on)SPACE.put(m,'spawn');if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
@@ -13503,9 +13509,10 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   }
   if(CW)CW.end(dt);
   // drops
+  }
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
-    if(d.t>60)drops.splice(i,1)}
+    if(!P.dead&&dist(P,d)<.65){if(d.net){SHARED.pick(d);continue}if(!gotDrop(d))continue;drops.splice(i,1);save();continue}
+    if(d.t>60&&!d.net)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}
   if(clickFx){clickFx.t+=dt;if(clickFx.t>.5)clickFx=null}
@@ -16892,6 +16899,7 @@ $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');
 if(window.MOBSIZE)MOBSIZE(MT);
 if(window.SPACE)SPACE.init({folk:()=>NET.list()/* other players near, monsters go round them */,arm:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return BAL_RANGE.melee*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}])/* how far a blade reaches that way */,hwalk:(dx,dy,r)=>{SPACE.raw=1;try{move(P,dx,dy,r,false)}finally{SPACE.raw=0}},seen:m=>MVIS.includes(m)/* drawn in the last picture */,P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 if(window.CROWD)CROWD.init({P,chase:mobChase,target:()=>target,HW,HH,free,los,move,iso,ZM:()=>ZM,vis:()=>MVIS,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,swing:m=>rangeP(m),height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
+if(window.SHARED&&SHARED.on)SHARED.init({P,INV,mobs,drops,eproj,TELE,MT,SND,R,HW,HH,iso,CONS,BAG_MAX,NET,save,toast,log,float,ring,hit,hurt,lvCheck,gotDrop,addBuff,healSelf,fmtN,mobH,MOBR:m=>window.MOBR?MOBR(m):0,free,PKD,uid:()=>CLOUD.S&&CLOUD.S.uid,get lay(){return DLAY},get time(){return time},get started(){return started&&SLOT!=null},get target(){return target},set target(v){target=v},set shake(v){shake=Math.max(shake||0,v)},stop(){mobHold=null;if(P.pend){P.pend=null;P.mv=null}},SPDICE,warp(x,y,l){if(l!==DLAY)setLayer(l);P.x=x;P.y=y;P.vx=P.vy=0;P.mv=null;P.pend=null},raw(dx,dy){if(window.SPACE&&SPACE.on){SPACE.thrown=1;move(P,dx,dy,.25,false);SPACE.thrown=0}else move(P,dx,dy,.25,false)}});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});
 if(ACCT)$('goBtn').focus();

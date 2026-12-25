@@ -32,9 +32,10 @@ const foot=m=>shp(m).r*2;S.foot=foot;
 /* the picture's whole width when it stands at angle a and faces the hero */
 const full=(m,a)=>{const q=META[m.type];return q?q.pic[G.dir(a+Math.PI)]:foot(m)*1.2};
 S.wide=m=>full(m,Math.atan2(m.y-G.P.y,m.x-G.P.x));
-/* other players near (G.folk): they stand in the table as bodies as wide as the hero's own, so that monsters go round them too. They come and go as the server says, so nothing here moves them, a monster that stands does not leave its place because one walks up to it, and the hero passes them freely */
+/* other players near (G.folk): they stand in the table as bodies as wide as the hero's own, so that monsters go round them too. They come and go as the server says, so nothing here moves them, a monster that stands does not leave its place because one walks up to it, and the hero passes them freely.
+   r.body (server/): a monster that another player's engine steers. It takes its own ground, {type,px,py}: its kind and side, and it is as solid for the hero as any other */
 META._folk={ground:K.hero,trunk:K.hero,tall:50,arm:1,pic:[30,30,30,30,30,30,30,30]};const FOLK=[];let folkN=0,folkT=0;
-function folk(){FOLK.length=0;if(!G.folk)return;let mv=false;for(const r of G.folk()){const x=r.dx,y=r.dy;if(!isFinite(x)||!isFinite(y)||r.v&&r.v.h<=0||abs(x-G.P.x)+abs(y-G.P.y)>24)continue;const o=r._sb||(r._sb={type:'_folk',folk:true,t:{boss:true,guard:true,spd:0},x,y,hx:0,hy:0,ph:0,ak:0,st:'idle'}),s=st(o);o.x=x;o.y=y;s.in=1;s.on=0;FOLK.push(o);add(o);if(hyp(x-s.rx,y-s.ry)>.25)mv=true}
+function folk(){FOLK.length=0;if(!G.folk)return;let mv=false;for(const r of G.folk()){const x=r.dx,y=r.dy;if(!isFinite(x)||!isFinite(y)||r.v&&r.v.h<=0||abs(x-G.P.x)+abs(y-G.P.y)>24)continue;const b=r.body,o=r._sb||(r._sb={type:b?b.type:'_folk',body:!!b,folk:true,t:{boss:true,guard:true,spd:0},x,y,hx:0,hy:0,ph:0,ak:0,st:'idle'}),s=st(o);o.x=x;o.y=y;s.in=1;s.on=0;if(b){s.px=b.px;s.py=b.py;BIG=Math.max(BIG,shp(o).r+shp(o).c)}FOLK.push(o);add(o);if(hyp(x-s.rx,y-s.ry)>.25)mv=true}
   BIG=Math.max(BIG,FOLK.length?K.hero*.5:0);if(FOLK.length!==folkN||mv&&now-folkT>.3){folkN=FOLK.length;folkT=now;for(const o of FOLK){o._sp.rx=o.x;o._sp.ry=o.y}ver++}}
 const tall=m=>{const q=META[m.type];return q?q.tall:G.height(m)};
 const need=(a,b)=>shp(a).r+shp(b).r;S.need=need;
@@ -79,7 +80,7 @@ const side=(m,w)=>{const s=m._sp,X=s.px/G.HW,Y=s.py/(G.HH*K.yk),a=Math.atan2(Y-X
 /* how far it still has to turn to look at the hero */
 const off=m=>{if(!shp(m).c)return 0;const w=Math.atan2(G.P.y-m.y,G.P.x-m.x);return abs(turn(side(m,w),w))};
 /* when it comes into the table its side is the one its picture shows */
-const side0=m=>{const a=m._afa??(m.st==='chase'?Math.atan2(G.P.y-m.y,G.P.x-m.x):m.face<0?Math.PI*.75:Math.PI*.25);vec(m,cos(a),sin(a));m._sp.px=VX;m._sp.py=VY};
+const side0=m=>{if(m._side){m._sp.px=m._side[0];m._sp.py=m._side[1];return}const a=m._afa??(m.st==='chase'?Math.atan2(G.P.y-m.y,G.P.x-m.x):m.face<0?Math.PI*.75:Math.PI*.25);vec(m,cos(a),sin(a));m._sp.px=VX;m._sp.py=VY};
 const turn=(a,b)=>{let e=a-b;while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;return e};
 /* ---------- distances: the body radius is taken off once, in edge() ---------- */
 const cdist=m=>hyp(m.x-G.P.x,m.y-G.P.y),edge=m=>cdist(m)-G.bodyR(m);
@@ -427,16 +428,16 @@ function idle(m,dt,close,t){const s=m._sp;if(s.mvd)s.idle=0;else if((s.idle+=dt)
    Where there is no way round it stands: nobody is pushed or steps aside for it. The way on is over a dead one */
 const HQ=[];let jt=-9,jx=0,jy=0,jl=0,jam=-9,stk=-9,lt=-9,lx=0,ly=0,lu=0,lv=0,jw=0,jux=0,juy=0,hk1=0,hkt=0,hks=-9;
 const hbad=(x,y,x0,y0)=>{for(const o of HQ){const q=o._sp,n=nh(o)*K.hf,g=hsep(o,o.x,o.y,q.px,q.py,x,y);if(g<n){const b1=h1(o,x,y);if(b1<n&&b1<h1(o,x0,y0)-1e-7)return true;if(G.arm&&b1>=n){/* only its height asks for more room than its body: never so much that it cannot be struck */const a=o.x-x,b=o.y-y;if(hyp(a,b)>=G.arm(a,b)-.12)continue}const h=hsep(o,o.x,o.y,q.px,q.py,x0,y0);if(g<h-1e-7||h<1&&gap(o.x,o.y,x,y)<gap(o.x,o.y,x0,y0))return true}}return false};
-const about=(L)=>{near(G.P.x,G.P.y,(K.hero*.5+BIG)/K.fmin/TD()+.12+L,HQ);for(let i=HQ.length;i--;)if(HQ[i].dead||HQ[i].pk||HQ[i].folk||HQ[i]._sp.air){HQ[i]=HQ[HQ.length-1];HQ.pop()}};
+const about=(L)=>{near(G.P.x,G.P.y,(K.hero*.5+BIG)/K.fmin/TD()+.12+L,HQ);for(let i=HQ.length;i--;)if(HQ[i].dead||HQ[i].pk||HQ[i].folk&&!HQ[i].body||HQ[i]._sp.air){HQ[i]=HQ[HQ.length-1];HQ.pop()}};
 /* is there room for the hero at (x,y) (skills that go over the heads of others and come down there) */
-S.room=(x,y)=>{about(0);near(x,y,(K.hero*.5+BIG)/K.fmin/TD()+.2,HQ);for(const o of HQ)if(!o.dead&&!o.pk&&!o.folk&&!o._sp.air&&hsep(o,o.x,o.y,o._sp.px,o._sp.py,x,y)<nh(o)*K.hf)return false;return true};
+S.room=(x,y)=>{about(0);near(x,y,(K.hero*.5+BIG)/K.fmin/TD()+.2,HQ);for(const o of HQ)if(!o.dead&&!o.pk&&!(o.folk&&!o.body)&&!o._sp.air&&hsep(o,o.x,o.y,o._sp.px,o._sp.py,x,y)<nh(o)*K.hf)return false;return true};
 /* shut in by bodies: it wants to walk on and cannot */S.held=()=>now<stk+.7;
 S.touches=m=>!!(m._sp&&m._sp.in)&&hs(m)<nh(m)*K.hf*1.12;
 /* a way for the hero round the bodies to where it can strike m (rch: how near that is), as points to walk to. null: every way is shut, by bodies or walls. Squares of a quarter tile, eight tiles about; when m is further off, any way out to the edge on m's side will do */
 const HWN=65,HWC=.25,HWA=new Uint8Array(HWN*HWN),HWD=new Float32Array(HWN*HWN),HWP=new Int16Array(HWN*HWN),HWB=Array.from({length:8},()=>[]);
 S.heroWay=(m,rch)=>{const P=G.P,h=HWN>>1,at=(i,j)=>[P.x+(i-h)*HWC,P.y+(j-h)*HWC];S.stat.hway=(S.stat.hway||0)+1;HWA.fill(0);HWD.fill(1e9);const Q=near(P.x,P.y,12,PB);
   /* 1: a body is there, 2: known to be open. The hero's own height rule counts as in its walk */
-  for(const o of Q){if(o.dead||o.pk||o.folk||o._sp.air)continue;const q=o._sp,n=nh(o)*K.hf,R=Math.ceil(((n+shp(o).c)/K.fmin/TD()+.05)/HWC)+1,ci=Math.round((o.x-P.x)/HWC)+h,cj=Math.round((o.y-P.y)/HWC)+h;for(let j=Math.max(0,cj-R);j<=Math.min(HWN-1,cj+R);j++)for(let i=Math.max(0,ci-R);i<=Math.min(HWN-1,ci+R);i++){const k=j*HWN+i;if(HWA[k])continue;const[x,y]=at(i,j);if(h1(o,x,y)<n){HWA[k]=1;continue}if(hsep(o,o.x,o.y,q.px,q.py,x,y)<n){const a=o.x-x,b=o.y-y;if(!(G.arm&&hyp(a,b)>=G.arm(a,b)-.12))HWA[k]=1}}}
+  for(const o of Q){if(o.dead||o.pk||o.folk&&!o.body||o._sp.air)continue;const q=o._sp,n=nh(o)*K.hf,R=Math.ceil(((n+shp(o).c)/K.fmin/TD()+.05)/HWC)+1,ci=Math.round((o.x-P.x)/HWC)+h,cj=Math.round((o.y-P.y)/HWC)+h;for(let j=Math.max(0,cj-R);j<=Math.min(HWN-1,cj+R);j++)for(let i=Math.max(0,ci-R);i<=Math.min(HWN-1,ci+R);i++){const k=j*HWN+i;if(HWA[k])continue;const[x,y]=at(i,j);if(h1(o,x,y)<n){HWA[k]=1;continue}if(hsep(o,o.x,o.y,q.px,q.py,x,y)<n){const a=o.x-x,b=o.y-y;if(!(G.arm&&hyp(a,b)>=G.arm(a,b)-.12))HWA[k]=1}}}
   const s0=h*HWN+h,far=hyp(m.x-P.x,m.y-P.y)>7.4;HWD[s0]=0;HWP[s0]=-1;for(const b of HWB)b.length=0;HWB[0].push(s0);let left=1,c=0,e=-1;
   while(left){const B=HWB[c&7];if(!B.length){c++;continue}const k=B.pop();left--;if(HWD[k]!==c)continue;const i=k%HWN,j=(k/HWN)|0,[x,y]=at(i,j);const d=hyp(m.x-x,m.y-y);
     if(k!==s0&&(far?(i===0||j===0||i===HWN-1||j===HWN-1)&&d<hyp(m.x-P.x,m.y-P.y)-3:d<=rch&&G.los(x,y,m.x,m.y))){e=k;break}
@@ -466,12 +467,13 @@ S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;
   for(const m of WAS){const s=m._sp;if(s.gen!==gen&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;s.fall=s.hop=null}}
   for(const k of USED)HS[k].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=AIR.length=0;BIG=8;
   for(const m of mobs){const s=m._sp;if(m.pk||m.dead||m.lay!=null&&m.lay!==layer/* on another floor at the same spot of the map */||abs(m.x-P.x)+abs(m.y-P.y)>30){if(s&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;if(s.fall){s.fall=null;m.jz=0}s.hop=null;s.bt=0;if(m.dead){s.life++;s.born=1}}continue}
-    const q=s||st(m),fl=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(q.air&&!fl&&!q.fall&&q.la&&hyp(m.x-q.la.lx,m.y-q.la.ly)>.02)q.fall=[m.x,m.y,q.jz];/* broken off up there */if(q.hop&&!fl){q.fall=q.hop;q.hop=null;reserve(m,q.fall[0],q.fall[1],1,true)}q.air=fl||!!q.fall;q.jz=fl?m.jz||0:0;if(!fl)q.la=null;if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;side0(m);q.new=1;ver++;if(!cold&&!q.air&&!m.t.boss&&!m.t.guard&&(jump||!s||s.born||!(G.seen&&G.seen(m))))NEWS.push(m);q.born=0}if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);if(!q.air&&(q.new||(q.on?q.h:m.st==='chase'||m.x!==q.rx||m.y!==q.ry)))TURN.push(m)}else{q.new=0;BIG=Math.max(BIG,shp(m).r)}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
+    const q=s||st(m),fl=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(q.air&&!fl&&!q.fall&&q.la&&hyp(m.x-q.la.lx,m.y-q.la.ly)>.02)q.fall=[m.x,m.y,q.jz];/* broken off up there */if(q.hop&&!fl){q.fall=q.hop;q.hop=null;reserve(m,q.fall[0],q.fall[1],1,true)}q.air=fl||!!q.fall;q.jz=fl?m.jz||0:0;if(!fl)q.la=null;if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;side0(m);q.new=1;ver++;if(!m.net&&!cold&&!q.air&&!m.t.boss&&!m.t.guard&&(jump||!s||s.born||!(G.seen&&G.seen(m))))NEWS.push(m);q.born=0}if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);if(!m.net&&!q.air&&(q.new||(q.on?q.h:m.st==='chase'||m.x!==q.rx||m.y!==q.ry)))TURN.push(m)}else{q.new=0;BIG=Math.max(BIG,shp(m).r)}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
+    if(m.net){vec(m,cos(m.na||0),sin(m.na||0));q.px=VX;q.py=VY;q.new=0;q.air=(m.jz||0)>4;continue}/* the server moves it: here it is only a body the hero goes round */
     if(m.st!=='chase'||m.t.boss||m.t.guard){if(q.on){wipe(m);q.on=0}else if(q.g&&!q.air)q.g=null;/* it has landed */continue}
     if(q.on){if(!q.air&&(m.x!==q.rx||m.y!==q.ry)){if(m.act&&!q.fc)forced(m,m.act.k);q.fc=2;wipe(m)}MV.push(m)}}
   folk();
   /* the game's map puts some monsters down on one another (their homes are drawn by lot). Before the hero sees them, out of sight or while a stairway or a leap across the map still hides them, each gets ground of its own. Once in sight nobody is ever set anywhere: they walk */
-  if(jump)for(const m of ALL)if(hs(m)<nh(m)*K.hf&&!m._sp.air&&!NEWS.includes(m))NEWS.push(m);/* the hero has just come down there by a stairway or a scroll */
+  if(jump)for(const m of ALL)if(!m.net&&hs(m)<nh(m)*K.hf&&!m._sp.air&&!NEWS.includes(m))NEWS.push(m);/* the hero has just come down there by a stairway or a scroll */
   for(const m of NEWS)if(hs(m)<nh(m)||touch(m,m.x,m.y)){const b=spot(m,m.x,m.y,5,m.x,m.y);if(b){m.x=b[0];m.y=b[1];sync(m);m._sp.rx=m.x;m._sp.ry=m.y;S.stat.apart=(S.stat.apart||0)+1}}cold=false;
   for(let i=RQ.length-1;i>=0;i--)if(!RQ[i]._sp.on||RQ[i].dead||RQ[i]._sp.gen!==gen&&!RQ[i]._sp.in){RQ[i]._sp.ask=0;RQ.splice(i,1)}
   /* every long body that does not walk turns here: after the hero, or the way it went when it only roams */
@@ -485,7 +487,7 @@ function fit(m){const s=m._sp,Q=near(m.x,m.y,NR(m),NQ),w=(x,y)=>{let b=9;for(con
 /* the way a long body really lies, for its picture: the two never differ. null: a round one, the game's own rule */
 const want=m=>{const s=m._sp,w=Math.atan2(G.P.y-m.y,G.P.x-m.x);if(!shp(m).c)return s.on?s.mvd&&!s.sh&&!(m.ak>0)?s.hd:w:m._afa??null;return side(m,s.on&&(!s.mvd||s.sh)||m.st==='chase'&&!s.on?w:s.mvd?s.hd:m._afa??s.hd)};
 /* The picture has eight sides. It goes over to the next only when that is clearly meant: ten degrees past the edge, or for a while, and back to the one before still later. The walk itself is not touched */
-S.look=m=>{const s=m._sp;if(!s||!s.in)return null;const w=want(m);if(w==null)return null;const k=G.dir(w);if(s.dk<0||m.dead||now-s.dl>.5){s.dk=k;s.df=w;s.dg=0;s.dl=now;return w}s.dl=now;if(k===s.dk){s.df=w;s.dg=0;return w}
+S.look=m=>{if(m.net)return m.na;const s=m._sp;if(!s||!s.in)return null;const w=want(m);if(w==null)return null;const k=G.dir(w);if(s.dk<0||m.dead||now-s.dl>.5){s.dk=k;s.df=w;s.dg=0;s.dl=now;return w}s.dl=now;if(k===s.dk){s.df=w;s.dg=0;return w}
   if(!s.dg){s.dg=now||1e-6}if(s.dw!==k){s.dw=k;s.ds=now}const edge=G.dir(w+.17)===s.dk||G.dir(w-.17)===s.dk,a=now-s.ds,b=now-s.dg;
   const back=abs(turn(s.df,w))>1.7;if(shp(m).c){/* head and tail change places a moment later, the line they lie on goes with the body all the same */if(!back)s.bf=0;else{if(!s.bf)s.bf=now||1e-6;if(!(m.ak>0)&&now-s.bf<(now-s.dc<.3?.16:.05)){const z=w+Math.PI;s.dk=G.dir(z);s.df=z;s.dg=0;return z}s.bf=0;s.dg=0;s.dc=now;s.dp=s.dk;s.dk=k;s.df=w;return w}}/* a long body comes round by itself step by step (swing): its picture goes with it at once */if(shp(m).c&&!back&&!edge||m.ak>0&&abs(turn(s.df,w))>.9/* nobody strikes with its back to the hero */||(back?a>=(now-s.dc<.3?.16:.05):k===s.dp&&now-s.dc<.7?a>=.3:edge?a>=.35:m.ak>.8?true:a>=.07)||b>=.45){s.dp=s.dk;s.dc=now;s.dk=k;s.df=w;s.dg=0;return w}if(shp(m).c&&!back)for(const e of[.09,-.09,.18,-.18])if(G.dir(w+e)===s.dk)return s.df=w+e;return s.df};const TURN=[];
 S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.y;if(v>1e-4&&v<1){HV[3]=vx/v;HV[4]=vy/v}HV[2]=v/dt>.8&&v<1&&!P.pend?HV[2]+dt:0;

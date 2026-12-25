@@ -1,0 +1,84 @@
+/* 몬스터 공유 서버(server/)가 쓸 게임 규칙을 index.html에서 글자 그대로 옮겨 server/gen/game.js를 만든다.
+   몬스터의 배회, 추격, 공격, 특수 공격, 명중, 피해, 처치, 드롭 식이 게임과 하나가 되도록 손으로 다시 쓰지 않는다.
+   node tools/build_server_rules.mjs          만들기
+   node tools/build_server_rules.mjs --check  게임과 같은지만 확인 (server의 npm test가 씀) */
+import {readFileSync,writeFileSync} from 'node:fs';
+const R=new URL('../',import.meta.url),t=readFileSync(new URL('index.html',R),'utf8'),OUT=new URL('server/gen/game.js',R);
+const one=a=>{const i=t.indexOf(a);if(i<0||t.indexOf(a,i+1)>=0)throw new Error((i<0?'게임에서 찾지 못함: ':'여러 개 있음: ')+a);return i};
+const cut=(a,b,inc)=>{const i=one(a),j=t.indexOf(b,i+a.length);if(j<0)throw new Error('끝을 찾지 못함: '+a);return t.slice(i,inc?j+b.length:j)};
+const line=a=>cut('\n'+a,'\n').slice(1).trimEnd();
+const swap=(s,a,b)=>{if(s.split(a).length!==2)throw new Error('바꿀 곳이 하나가 아님: '+a);return s.replace(a,()=>b)};
+/* 처치: 보상 판정까지만 쓴다. 레벨 올리기와 저장은 유저의 기기가 상을 받을 때 한다 */
+let kill=cut('const RESPF=.5;function kill(m){','  lvCheck();save()')+'}';
+kill=swap(kill,'P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);','E.xp(m,m.t.xp);');
+let hit=cut('function hit(m,mult,sp,dk){','weaponProc(m,dmg);\n  if(m.hp<=0)kill(m)\n}',true);
+/* 게임이 서버의 결과를 받는 자리들(SV)은 서버에는 없다 */
+hit=swap(hit,"/* 몬스터 공유 서버 (world/shared.js): 결과는 서버가 정하고 SV로 돌아온다 */const SV=m.net?SHARED.ask(m,mult,sp,dk):null;if(m.net&&!SV)return;",'');hit=swap(hit,'if(SV?SV.w:!(sp','if(!(sp');hit=swap(hit,'if(SV){dmg=0;crit=SV.c}','');hit=swap(hit,'if(SV)return;weaponProc','weaponProc');
+const loop=cut('  const PLAY=DLAY,CW=window.SPACE&&SPACE.on','  // drops\n');
+/* 화면 쪽 hurt()의 앞부분과 같은 식인지 확인만 한다 */
+one("let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));");
+const boss=`/* 자동으로 만든 파일. 고치지 마세요: node tools/build_server_rules.mjs (게임의 보스 시간표 그대로) */
+'use strict';
+module.exports=MT=>{
+${line('function hash(i,j){')}
+${t.slice(one('function hash(i,j){')).split('\n')[0].endsWith('}')?'':t.slice(one('function hash(i,j){')).split('\n')[1]}
+const B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3,bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8);
+${line('const BTY=')}
+${line('const bMix=')}
+${cut('let bPlR=null,bPl=null;','/* the latest appearance')}${line('const bLast=')}
+return{bNow,bWin,bLast,BIDLE}};
+`;
+one('B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3;');one('const bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8)');
+const js=`/* 자동으로 만든 파일. 고치지 마세요: node tools/build_server_rules.mjs (게임 index.html의 전투 규칙 그대로) */
+'use strict';
+/* W: 모두가 함께 쓰는 땅과 표 (server/world.js), E: 이 유저 한 명의 것 (server/room.js) */
+module.exports=function(W,E){
+const {N,id,RG,MT,MSK,solid,town,sightBlock,free,los,tPass,MOBR,MARTH,M3MUL,FX2W,isle1}=W,{P,INV,R,stat}=E;
+const {maxHp,defP,atkBonus,spellBonus,wDice,wKind,atkCdP,CL,mrP,hitChance,enhK,procKind,procChance,ITEMS,PROCW}=stat;
+const Math=E.Math,Date=E.Date;
+const HW=32,HH=16,HDIR=0,started=true,LQ=9,HUSH={push(){},splice(){},length:0};
+const parts=HUSH,TELE=E.tele,eproj=E.eproj,skfx=HUSH,hitFx=HUSH,GUSTS=E.gusts,FIRES=E.fires,drops=E.drops;
+const window={MOBR,FX2:{wind:FX2W},SK40:{slow:m=>m.slowU>time?.7:1},DAYNIGHT:E.day},SK40=window.SK40,FX2=window.FX2,DAYNIGHT=E.day;
+const SND=E.snd,CONS={},fmtN=v=>v,IT=k=>ITEMS[k],float=()=>{},ring=()=>{},toast=()=>{},log=()=>{},wallPuff=()=>{},blockedMsg=()=>{E.blocked()},guardAI=()=>{},mobH=()=>0,bossKilled=E.bossKilled,addBuff=E.addBuff,iso=()=>[0,0],knBash=()=>false,backSpot=()=>null;
+let DLAY=0,time=0,mobs=[],shake=0,target=null,safe=false,SPACE=null;
+const hurt=E.hurt,whiff=E.whiff;
+/* 유저 몸은 엔진(SPACE.hero)을 거쳐야만 움직인다. 몬스터 걸음은 게임과 같다 */
+const move=(e,dx,dy,r,mob)=>{if(!mob){if(SPACE.raw)E.hwalk(dx,dy);else SPACE.hero(dx,dy,r,SPACE.own||0);return}if(free(e.x+dx,e.y,r,true))e.x+=dx;if(free(e.x,e.y+dy,r,true))e.y+=dy};
+${line('const MELEE_STOP=')}
+${line('const BAL_RANGE=')}
+${line('const meleeF=')}
+${line('const dist=')}
+${line('const calm=')}
+${line('function mobSD(')}
+${line('const BAL_MR=')}
+${line('const mrCut=')}
+${line('const MHX=')}
+${line('const UNDEAD=')}
+${line('const nightUD=')}
+${cut('function mobBlow(m,k,mag){','return Math.max(1,Math.round(raw-cut))}',true)}
+${cut('function mobMR(t){',':0}',true)}
+${cut('const MSK_LV=20,mobNoSk=','const TELE=')}
+${line('function skRange(')}
+${line('function knock(')}
+${cut('function mobSkill(m,dp,dt){','function drawTele(){')}
+${cut('function gridPath(','/* a monster moved by something other')}
+${line('const mobMv=')}
+${cut('function unstick(m){','const MHX=').replace(/\/\* monster blows after[\s\S]*$/,'')}
+${line('function stepEProj(dt){')}
+${t.slice(one('function stepEProj(dt){')).split('\n')[1]}
+${cut('const OPTDROP=(()=>{','})();',true)}
+${cut('const ISLEDROP={gold','/* b365: ordinary monsters')}
+${kill}
+let procLock=false;
+${cut('function weaponProc(m,dmg){','procLock=false}',true)}
+${hit}
+function loop(dt){
+${loop}}
+const stop=(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),arm=(o=>(x,y)=>{o[1].x=x;o[1].y=y;return BAL_RANGE.melee*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]);
+return{loop,stepEProj,hit,kill,mobBlow,mobMR,mobMv,move,dist,calm,meleeF,mrCut,mrResist,
+  set:(o)=>{if(o.lay!=null)DLAY=o.lay;if(o.time!=null)time=o.time;if(o.mobs)mobs=o.mobs;if(o.safe!=null)safe=o.safe},get mobs(){return mobs},
+  use(S,x){SPACE=window.SPACE=S;S.init(Object.assign({P,chase:mobChase,target:()=>null,HW,HH,arm,stop,free:(x,y)=>free(x,y,.3,true),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>1,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*SK40.slow(m),bodyR:MOBR,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1),hwalk:(dx,dy,r)=>{S.raw=1;try{move(P,dx,dy,r,false)}finally{S.raw=0}}},x))}}};
+`;
+const FILES=[[OUT,js],[new URL('server/gen/boss.js',R),boss]];
+if(process.argv.includes('--check')){for(const[f,v]of FILES){let o='';try{o=readFileSync(f,'utf8')}catch(e){}if(o!==v){console.error('FAIL',f.pathname.split('/').pop(),'이(가) 게임과 다름: node tools/build_server_rules.mjs 를 실행하세요');process.exit(1)}}console.log('ok   서버의 전투 규칙과 보스 시간표가 게임과 같음')}
+else for(const[f,v]of FILES){writeFileSync(f,v);console.log(f.pathname.split('/').pop(),v.length)}

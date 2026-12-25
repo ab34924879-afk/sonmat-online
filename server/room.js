@@ -6,10 +6,16 @@ const boss=require('./gen/boss')(W.MT),RW=require('./reward');
 const CELL=8,GW=Math.ceil(W.N/CELL),SEE=26,LOSE=30,LIVE=30,CALM=18;/* 보이기 시작, 안 보이기, 움직이기 시작하는 거리(칸). 싸우지 않는 몬스터는 CALM 안에서만 움직인다 (화면에 담기는 것은 약 16칸까지) */
 const TI=new Map(W.types.map((t,i)=>[t,i]));
 const PICK=.65,OWN=15,LAST=60;/* 줍는 거리(칸), 가장 많이 때린 유저만 줍는 시간(초), 땅에 남는 시간(초) */
+/* 바닥의 물건: 번호로도 찾고, 32칸 네모로도 찾는다. 자리는 바뀌지 않는다 */
+class Drops extends Map{at(l,x,y){return l*1e4+Math.floor(y/32)*100+Math.floor(x/32)}
+  set(i,d){this.g=this.g||new Map();const k=this.at(d.lay,d.x,d.y);let s=this.g.get(k);if(!s)this.g.set(k,s=new Map());s.set(i,d);return super.set(i,d)}
+  delete(i){const d=this.get(i);if(d)this.g.get(this.at(d.lay,d.x,d.y)).delete(i);return super.delete(i)}
+  clear(){this.g=new Map();super.clear()}
+  near(l,x,y,r,f){if(!this.g)return;for(let j=Math.floor((y-r)/32);j<=Math.floor((y+r)/32);j++)for(let i=Math.floor((x-r)/32);i<=Math.floor((x+r)/32);i++){const s=this.g.get(l*1e4+j*100+i);if(s)for(const d of s.values())if(Math.abs(d.x-x)<r&&Math.abs(d.y-y)<r)f(d)}}}
 const SEAT=600e3;/* 끊긴 유저의 자리와 파티를 남겨 두는 시간 */
 module.exports=class Room{
   constructor(o={}){this.o=o;this.test=!!o.test;this.time=0;this.tickN=0;this.dt=1/30;this.t0=Date.now();this.mobs=[];this.byId=new Map();this.heroes=new Map();this.projN=0;this.dropN=0;this.logN=0;this.logs=[];this.epoch=Date.now().toString(36);this.people=new Map();this.stat={fix:0,rej:{},hits:0,kills:0,tick:[],peak:0};this.day={get night(){const s=(Date.now()/1000)%7200;return s>=3600&&s<7200}};
-    this.grid=W.floors.map(()=>new Map());this.drops=new Map();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();this.hr=[];this.dirty=new Set();this.lead=new Map();/* 파티 번호: 파티장 */this.ptySeq=0;
+    this.grid=W.floors.map(()=>new Map());this.drops=new Drops();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();this.hr=[];this.dirty=new Set();this.lead=new Map();/* 파티 번호: 파티장 */this.ptySeq=0;
     W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));this.bossTick()}
   add(o){const t=W.MT[o.type],m={sid:o.sid,type:o.type,ti:TI.get(o.type),t,lay:o.lay,x:o.x,y:o.y,hx:o.x,hy:o.y,hp:t.hp,st:'idle',wt:Math.random()*3,tx:o.x,ty:o.y,cd:0,fl:0,dead:!!(t.boss&&!o.tmp&&!o.up),die:0,resp:0,face:1,ph:Math.random()*6,aggro:false,lunge:0,life:0,own:null,tgt:null,fresh:1,gname:o.gname,dm:null};
     this.mobs.push(m);this.byId.set(m.sid,m);this.put(m);if(m.dead)this.deadL.add(m);return m}
@@ -133,7 +139,7 @@ module.exports=class Room{
     for(const[k,s]of seen)if(typeof k==='number'&&s.u!==this.tickN){seen.delete(k);gone.push(k)}
     const H=[],hg=[],hs=h.hs||(h.hs=new Map());for(const o of this.heroes.values())if(o!==h&&!o.gone&&o.P.lay===P.lay&&Math.max(Math.abs(o.P.x-P.x),Math.abs(o.P.y-P.y))<LOSE){const x=X(o.P.x*96),y=X(o.P.y*96),f=(o.dead?1:0)|(o.voy?2:0);let s=hs.get(o.hid);if(!s){hs.set(o.hid,s={});h.events.push({k:'who',h:o.hid,u:o.uid,v:o.look})}s.u=this.tickN;if(s.x===x&&s.y===y&&s.d===o.dir&&s.f===f)continue;s.x=x;s.y=y;s.d=o.dir;s.f=f;H.push([o.hid,x,y,o.dir,f])}
     for(const[k,s]of hs)if(s.u!==this.tickN){hs.delete(k);hg.push(k)}
-    const D=[],dg=[],ds=h.ds||(h.ds=new Set()),on=new Set();for(const d of this.drops.values())if(d.lay===P.lay&&Math.abs(d.x-P.x)<LOSE&&Math.abs(d.y-P.y)<LOSE){on.add(d.id);if(!ds.has(d.id)){ds.add(d.id);h.events.push({k:'drop',d:{id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr,u:d.us.includes(h.uid)?1:0,l:d.lay,o:Math.max(0,+(OWN-(this.time-d.t)).toFixed(1)),t:+(this.time-d.t).toFixed(1)}})}}
+    const D=[],dg=[],ds=h.ds||(h.ds=new Set()),on=new Set();if(this.drops.size)this.drops.near(P.lay,P.x,P.y,LOSE,d=>{on.add(d.id);if(!ds.has(d.id)){ds.add(d.id);h.events.push({k:'drop',d:{id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr,u:d.us.includes(h.uid)?1:0,l:d.lay,o:Math.max(0,+(OWN-(this.time-d.t)).toFixed(1)),t:+(this.time-d.t).toFixed(1)}})}});
     for(const i of ds)if(!on.has(i)){ds.delete(i);dg.push(i)}if(dg.length)h.events.push({k:'dgone',d:dg});
     let n=21;for(const a of add)n+=10+(a[1]&1?8:0)+(a[1]&16?1:0);n+=gone.length*2+H.length*8+hg.length*2;const b=Buffer.allocUnsafe(n);let p=0;
     b[p++]=1;b[p++]=h.anew?1:0;b[p++]=P.lay;h.anew=false;b.writeUInt32LE(this.tickN,p);p+=4;b.writeUInt16LE(h.inSeq||0,p);p+=2;b.writeFloatLE(P.x,p);p+=4;b.writeFloatLE(P.y,p);p+=4;b.writeUInt16LE(add.length,p);p+=2;b.writeUInt16LE(gone.length,p);p+=2;

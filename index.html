@@ -929,7 +929,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/lanes.js?v=626"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
-<script src="world/mastery.js?v=1"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
+<script src="world/mastery.js?v=2"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
@@ -8547,9 +8547,9 @@ const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITE
 /* b410: the drawn heroes pick a weapon set from the item (sprite/hero-sprites.js) */
 if(window.KSPR)KSPR.item=IT;
 const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b','a']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
-/* 견습 패키지 후보: 견습이 가죽 모자, 갑옷, 장갑, 장화를 입은 부위 수에 따라 HP가 1초에 이만큼 더 찬다(누적값, B안). 장비 자체의 능력치는 그대로이고 전직하면 끝난다.
+/* 견습 패키지 후보: 견습이 가죽 모자, 갑옷, 장갑, 장화를 입은 부위 수에 따라 HP가 1초에 이만큼 더 찬다(누적값, 검수에서 고른 D안). 장비 자체의 능력치는 그대로이고 전직하면 끝난다.
    ?sethp=0.1,0.2,0.4,0.8 처럼 1~4부위 값을 쉼표로, ?sethp=0.3 처럼 하나면 4부위만. ?sethp=0 이면 끈다 */
-const SQHP=(()=>{const q=new URLSearchParams(location.search),s=q.get('sethp')||'',v=s.split(',').map(x=>x===''?NaN:+x),ok=v.every(x=>x>=0&&x<=1.5);return q.get('sqpack')!='1'?[0,0,0,0]:ok&&v.length==4?v:ok&&v.length==1?[0,0,0,v[0]]:[.1,.2,.3,.6]})(),
+const SQHP=(()=>{const q=new URLSearchParams(location.search),s=q.get('sethp')||'',v=s.split(',').map(x=>x===''?NaN:+x),ok=v.every(x=>x>=0&&x<=1.5);return q.get('sqpack')!='1'?[0,0,0,0]:ok&&v.length==4?v:ok&&v.length==1?[0,0,0,v[0]]:[.1,.2,.4,.8]})(),
   LEATHER4=()=>P.cls=='squire'?SQHP[['h','a','g','b'].filter(s=>baseK(INV.eq[s])==s+'_leather').length-1]||0:0;
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t+(k=='hpf'?LEATHER4():0)};
 /* high enhancement bonus: weapon +1 attack per level for +5~+8 and +2 from +9; armour +10 HP per level for +5~+8 and +20 from +9 */
@@ -16432,7 +16432,7 @@ function isoH(x,y){const p=iso(x,y);p[1]-=USTAIR.z(x,y);return p}
 function isoP(){return isoH(P.x,P.y)}
 function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
-function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,HB=[PX-hNw,hT-2,PX+hNw,hT+8+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
+function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,mT=window.MASTERY&&MASTERY.mine()?pnFz()+5/ZM:0/* 내 칭호 자리 */,HB=[PX-Math.max(hNw,mT&&40/ZM),hT-2-mT,PX+Math.max(hNw,mT&&40/ZM),hT+8+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
   for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
@@ -16763,11 +16763,13 @@ function draw(){
   pnLayout();const PNT=[];
   if(PLATES2)drawLabels();else for(const m of MVIS)drawLabel(m);
   for(const n of NPCS)if(!npcOff(n))drawNPCLabel(n);
+  const MSTL=[],MSTB=[];/* 머리 위 칭호 (시험: world/mastery.js) */
   for(const r of NET.seen()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),pc=pnPC(),shn=pt||sel,nk=pc?r._nk||0:0,top=npBarTop(hy,6)-(pc?nk*pnLift()+(r._up||0):0),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz);if(pc){if(nk)PNT.push([nm,X,hy,pt?'#a8f0b8':'#bfe0ff',nk])}else if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
+    if(window.MASTERY){MSTB.push([X-22,top-2,X+22,hy]);if(shn&&!pc)MSTB.push([X-fz*nm.length*.5,ny-fz,X+fz*nm.length*.5,ny+2]);if(r.v.mt&&!(r.say&&r.say.t>0))MSTL.push([r.v.mt,X,shn&&!pc?ny-fz:top,1+Math.hypot(r.dx-P.x,r.dy-P.y)])}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn&&!pc?ny-fz*.9:!hb&&nk?npNameY(hy,0,pnFz())-pnFz()*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
-  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk]);if(window.MASTERY)MASTERY.over(ctx,X,top-4/ZM,pnFz()*.92)}
-  for(const a of PNT)pnText(...a);
+  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk]);if(window.MASTERY&&MASTERY.mine()&&!(P.say&&P.say.t>0))MSTL.push([MASTERY.mine(),X,top,0])}
+  for(const a of PNT)pnText(...a);if(window.MASTERY)MASTERY.heads(ctx,MSTL,MSTB,pnFz()*.92,ZM);
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;

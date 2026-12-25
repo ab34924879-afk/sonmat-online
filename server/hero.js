@@ -148,7 +148,7 @@ module.exports=class Hero{
     if(!m.dead&&!this.miss&&!m.t.boss){const s=q.d==='kl2'?1.6:q.d==='ed1'?2.5:0;if(s){m.hs=Math.max(m.hs||0,s);m.j2r=R.time+s}else if(q.x===.3&&m.j2r>R.time)m.hs=Math.max(m.hs||0,m.j2r-R.time);
       if(q.x===1.1){const dx=m.x-this.P.x,dy=m.y-this.P.y,l=hyp(dx,dy)||1;m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:1,dur:.16,t:0}}}
     if(q.k==='frost'&&!m.dead&&!this.miss)m.slowU=R.time+3;
-    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.joinIn();if(!o.dm)o.dmT=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
+    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.joinIn();if(!o.dm)o.dmT=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);(o.dm.lv=o.dm.lv||{})[this.uid]=this.P.lv;/* 떠난 뒤에도 레벨 차이를 셈하려고 */R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
     if(this.V)this.V.dealt(q,dmg);if(this.miss)R.log('miss',{m:m.sid,u:this.uid,s:q.s,w:this.miss});
     const r={k:'hr',s:q.s,m:m.sid,l:m.life&255,d:dmg,c:this.crit?1:0,w:this.miss,hp:Math.max(0,m.hp)};this.send(r);R.hr.push([r,m,m.life]);
     for(let i=0;i<this.kills.length;i++){if(this.V)this.V.kill();const[o,a]=this.kills[i],b=i+1<this.kills.length?this.kills[i+1][1]:this.drops.length;R.killed(o,this,this.drops.slice(a,b))}this.kills.length=0;this.drops.length=0;this.G.set({mobs:this.mobs})}

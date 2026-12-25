@@ -59,11 +59,11 @@ module.exports=class Room{
   erase(m){if(m.own){const i=m.own.mobs.indexOf(m);if(i>=0)m.own.mobs.splice(i,1)}const a=this.grid[m.lay].get(m.gk);a.splice(a.indexOf(m),1);this.byId.delete(m.sid);this.mobs.splice(this.mobs.indexOf(m),1);this.live.delete(m);this.deadL.delete(m)}
   /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
   killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
-    /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저 (멀리 떠난 유저의 몫은 남은 유저에게 간다) */
-    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
+    /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저. 떠난 유저가 준 피해의 몫은 남은 유저에게 가되, 그 유저와의 레벨 차이만큼 깎인다: 높은 유저가 거의 잡아 주고 자리를 비워도 낮은 유저가 더 받지 않는다 */
+    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q)),here=new Set(D.map(([q])=>q.uid)),left=D.length?[...(m.dm||[])].filter(([u])=>!here.has(u)).map(([u,d])=>[m.dm.lv&&m.dm.lv[u]||1,d]):[];if(!D.length)D.push([h,1]);
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
     const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
-    const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0)/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
+    const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0)/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key);RW.absent(A,left);const top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
     for(const{h:q,v}of RW.split(q=>GROW.xp(m.t,q.P.lv),A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v})}
     const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=m.dmT=null}
   /* ---------- 파티: 누가 누구와 한 파티인지도 서버가 정한다 ---------- */

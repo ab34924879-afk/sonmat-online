@@ -33,6 +33,7 @@ const RULE={
  'md1|1':[{n:'공허 낙하',ok:h=>mage(h)&&h.stat.br(),cd:11,w:1,aoe:1,r:SP+3.3}]};
 function mage(h){return h.P.cls==='mage'}
 const UNDEAD=new Set(['zombie','ghoul','mummy','bogm','skel','gskel','skull','wraith','gwraith','banshee','zombie2','skull2','skel2','wraith2','ghoul2','banshee2','iwraith','ighoul']);
+const dock=(x,y)=>{for(let i=0;i<W.docks.length;i++)for(const s of[0,1])for(const p of W.docks[i][s])if(hyp(p[0]-x,p[1]-y)<4)return[i,s];return null};
 const LEAP={dash:{len:7,cd:4.5,cls:'knight'},back:{len:2.8,cd:7,cls:'elf'},blink:{len:3.4,cd:9,cls:'mage'}};
 
 module.exports=class Hero{
@@ -49,10 +50,10 @@ module.exports=class Hero{
     this.S=engine();this.G.use(this.S,{folk:()=>this.folk(),seen:m=>!m.fresh})}
   setLay(l){this.P.lay=l;this.F=W.floors[l]}
   /* 유저의 능력. 시험판은 기기가 보낸 것을 범위 안에서 받는다 (정식에서는 저장 데이터를 서버가 읽어야 한다) */
-  setChar(c){if(!c||typeof c!=='object')return;const P=this.P,own=!!this.ch;if(own)c={buffs:c.buffs};/* 물약 효과만 아직 기기의 것 (3단계) */P.lv=num(c.lv,1,49,P.lv)|0;if(CLS.includes(c.cls))P.cls=c.cls;P.clsLv=num(c.clsLv,0,49,P.clsLv)|0;
+  setChar(c){if(!c||typeof c!=='object')return;const P=this.P,own=!!this.ch;if(own)c={buffs:c.buffs};/* 물약 효과만 아직 기기의 것 (3단계) */P.lv=num(c.lv,1,49,P.lv)|0;if(CLS.includes(c.cls)&&(!this.born||P.cls==='squire'))P.cls=c.cls;this.born=1;/* 직업은 한 번 정하면 그대로 */P.clsLv=num(c.clsLv,0,49,P.clsLv)|0;
     if(Array.isArray(c.learn))P.learn=c.learn.filter(x=>typeof x==='string'&&x.length<24).slice(0,80);if(Array.isArray(c.hpA))P.hpA=c.hpA.filter(v=>typeof v==='number'&&v>0&&v<40).slice(0,60);
     if(Array.isArray(c.buffs)){const cur=P.buffs.filter(b=>b.kind==='curse'&&b.t>0);P.buffs=c.buffs.filter(b=>b&&typeof b.kind==='string'&&b.kind!=='curse').slice(0,16).map(b=>({kind:b.kind.slice(0,12),mul:num(b.mul,.5,BUFF[b.kind]||1,1),t:num(b.t,0,3600,0)})).concat(cur)}
-    if(c.eq&&typeof c.eq==='object'){for(const k in this.INV.eq)delete this.INV.eq[k];let n=0;for(const k in c.eq)if(k.length<8&&typeof c.eq[k]==='string'&&n++<16)this.INV.eq[k]=c.eq[k].slice(0,80)}this.buffs(0)}
+    if(c.eq&&typeof c.eq==='object'){for(const k in this.INV.eq)delete this.INV.eq[k];let n=0;for(const k in c.eq)if(k.length<8&&typeof c.eq[k]==='string'&&n++<16)this.INV.eq[k]=c.eq[k].slice(0,80).replace(/\+(.*)$/,(s,n)=>/^\d{1,2}$/.test(n)&&n<=15?s:'')}this.buffs(0)}
   /* 서버가 가진 캐릭터를 쓴다: 기기가 보낸 레벨, 장비, 스킬은 듣지 않는다 */
   own(ch){this.ch=ch;this.told={};const d=ch.d,P=this.P;this.INV.eq=d.eq;this.INV.bag=d.bag;P.hpA=d.hpA;P.learn=d.learn;this.sync();this.tell()}
   sync(){const d=this.ch.d,P=this.P;P.lv=d.lv;P.cls=d.cls;P.clsLv=d.clsLv;P.learn=d.learn;P.hpA=d.hpA;Object.assign(this.INV,{eq:d.eq,bag:d.bag});Object.assign(this.look,{n:d.nm,g:d.gender,c:d.cls,l:d.lv,eq:Object.assign({},d.eq)})}
@@ -96,23 +97,37 @@ module.exports=class Hero{
   /* 맞은 피해. 갑옷과 마법 저항까지 서버가 계산하고, 방패 올리기 같은 자기 보호 스킬은 기기가 뺀다 (시험판) */
   hurt(m,k=1,mag=0){if(!this.alive)return;let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.mrCut(this.stat.mrP()))));this.lost=Math.min(5e3,this.lost+d);if(this.room.time-this.act<=RW.RULES.tank)this.joinIn(1);this.send({k:'hurt',m:m.sid,d});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
   /* ---------- 걷기: 기기가 말한 자리까지 서버가 직접 걸어 본다 ---------- */
+  /* 기기가 말한 상태: 쓰러짐, 배. 걸어도 되면 true
+     한 번 쓰러지면 마을에서만 일어난다. 배는 선착장에서만 타고 그 배가 닿는 선착장에서만 내린다: 맞기 직전에만 켜서 피하거나 멀리 옮겨 갈 수 없다 */
+  state(dead,voy,x,y,fix){const R=this.room,t=R.time,P=this.P;if(dead&&!this.dead){this.voy=false;this.fall();return false}
+    if(this.dead){if(dead){this.upT=0;return false}if(!this.upT)this.upT=t;if(t-this.downT>=2&&!P.lay&&this.F.town(P.x,P.y))this.wake();else if(t-this.upT>1.5){this.home();this.wake()}return false}
+    if(voy){if(!this.voy){const d=P.lay?null:dock(P.x,P.y);if(!d||t<(this.voyN||0)){if(t>=(this.voyN||0))R.reject(this,'voy','선착장이 아닌 곳에서 배');this.voyN=t+1;return true}this.voy=true;this.vs={line:d[0],side:d[1],t,x:P.x,y:P.y}}
+      this.path.length=0;if(fix===this.fix&&x>0&&y>0&&x<W.N&&y<W.N){P.x=x;P.y=y}return false}
+    if(this.voy){this.land(x,y);return false}return true}
+  fall(){this.dead=true;this.downT=this.room.time;this.upT=0;this.path.length=0;this.room.log('down',{u:this.uid})}
+  wake(){this.dead=false;this.room.log('up',{u:this.uid})}
+  home(){this.room.release(this);this.setLay(0);this.setDown(...W.start);this.renew();this.correct()}
+  land(x,y){const d=dock(x,y),v=this.vs,P=this.P,ok=d&&d[0]===v.line&&(d[1]===v.side||this.room.time-v.t>=8);this.voy=false;this.path.length=0;this.knp.length=0;if(!ok)this.room.reject(this,'voy','배가 닿지 않는 곳에서 내림',{x,y});this.setDown(ok?x:v.x,ok?y:v.y);if(!ok||hyp(P.x-x,P.y-y)>.05)this.correct();return ok}
+  /* 저장하거나 떠날 때의 자리: 배 위라면 배를 탄 선착장 */
+  spot(){const p=this.voy?this.vs:this.P;return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),lay:this.voy?0:this.P.lay}}
   speed(){return W.speed*this.P.spdMul*this.P.mvMul*1.15/* 바람의 가호 */}
   claim(x,y,kn,fix){if(fix!==this.fix||!this.alive)return;for(const[k,a,b]of this.knp)if(k>kn){x+=a;y+=b}while(this.knp.length&&this.knp[0][0]<=kn)this.knp.shift();const P=this.P,q=this.path,l=q.length?q[q.length-1]:[P.x,P.y];
     if(hyp(x-P.x,y-P.y)>this.speed()*1.8+this.ext+1.2){this.room.reject(this,'move','너무 먼 이동',{x,y});this.correct();return}
     if(hyp(x-l[0],y-l[1])<.004)return;q.push([x,y]);if(q.length>60)q.splice(0,q.length-60)}
   correct(){this.path.length=0;this.stuck=0;this.fix=(this.fix+1)&255;this.send({k:'pos',x:+this.P.x.toFixed(3),y:+this.P.y.toFixed(3),l:this.P.lay,i:this.fix});this.room.stat.fix++}
-  walk(dt){const{P,S,path}=this,v=this.speed()*1.12;this.bud=Math.min(this.bud+v*dt,v*1.5);if(!path.length){this.stuck=0;return}let left=this.bud+this.ext,used=0,moved=0;
+  walk(dt){const{P,S,path}=this,v=this.speed()/1.15*(this.P.learn.includes('wind')||this.P.cls==='elf'?1.06:1.03);/* 오래 걸으면 제 빠르기 (바람의 가호는 10초에 2초), 늦게 온 소식은 1초 남짓까지 몰아서 따라잡는다 */this.bud=Math.min(this.bud+v*dt,v*1.15);if(!path.length){this.stuck=0;return}let left=this.bud+this.ext,used=0,moved=0;
     while(path.length&&left>1e-4){const q=path[0],dx=q[0]-P.x,dy=q[1]-P.y,L=hyp(dx,dy);if(L<.004){path.shift();continue}const s=Math.min(L,left),x=P.x,y=P.y;S.hero(dx/L*s,dy/L*s,.26,dt);const g=hyp(P.x-x,P.y-y);left-=s;used+=s;moved+=g;if(hyp(q[0]-P.x,q[1]-P.y)<.02){path.shift();continue}if(g<s*.6||s<L){if(path.length>1&&g<s*.6)path.shift();else break}}
     const b=Math.min(this.bud,used);this.bud-=b;this.ext=Math.max(0,this.ext-(used-b));const e=path.length?hyp(path[path.length-1][0]-P.x,path[path.length-1][1]-P.y):0;
     if(e>.1&&moved<this.speed()*dt*.3){this.stuck+=dt;if(e>.25&&this.stuck>.2||this.stuck>.7)this.correct()}else this.stuck=0}
   /* 돌격, 물러나기, 순간이동은 걷기보다 빠르다: 그 직업이 그 간격으로만 */
-  leap(k,x,y){const L=LEAP[k],t=this.room.time;if(!L||this.P.cls!==L.cls||t<(this.lcd[k]||0)){this.room.reject(this,'leap','쓸 수 없는 이동 스킬 '+k);return}this.lcd[k]=t+L.cd*.85;
+  leap(k,x,y){const L=LEAP[k],t=this.room.time;if(!L||this.P.cls!==L.cls||t<(this.lcd[k]||0)){this.room.reject(this,'leap','쓸 수 없는 이동 스킬 '+k);return}this.lcd[k]=t+L.cd*.92;
     if(k!=='blink'){this.ext=Math.min(9,this.ext+L.len);return}const P=this.P;if(!(isFinite(x)&&isFinite(y))||hyp(x-P.x,y-P.y)>L.len+.8||!this.F.free(x,y,.2,false)){this.room.reject(this,'leap','순간이동할 수 없는 곳');this.correct();return}this.path.length=0;P.x=x;P.y=y;if(!this.S.room(x,y)){this.setDown(x,y);this.correct()}}
   /* 몸이 겹치지 않는 가장 가까운 빈자리에 내려선다 */
   setDown(x,y){const P=this.P,ok=(a,b)=>this.F.free(a,b,.26,false)&&!this.room.bodyAt(P.lay,a,b,this);for(let r=0;r<6;r+=.25)for(let i=0,n=r?Math.ceil(r*12):1;i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y)){P.x=X;P.y=Y;return true}}P.x=x;P.y=y;return false}
   /* 계단, 귀환, 부활, 배: 층이 바뀌거나 마을로 가는 것만 */
-  jump(x,y,l){if(!(isFinite(x)&&isFinite(y))||!W.floors[l])return false;if(!(l!==this.P.lay||W.floors[l].town(x,y)||this.wasVoy)){this.room.reject(this,'jump','걸어서만 갈 수 있는 곳',{x,y,l});this.correct();return false}
-    this.wasVoy=false;this.path.length=0;this.knp.length=0;this.ext=0;this.room.release(this);this.setLay(l);const free=this.F.free(x,y,.2,false);if(free)this.setDown(x,y);else{this.P.x=x;this.P.y=y}this.renew();if(hyp(this.P.x-x,this.P.y-y)>.05)this.correct();return true}
+  jump(x,y,l){if(!(isFinite(x)&&isFinite(y))||!W.floors[l])return false;if(this.voy)return l===0&&this.land(x,y);const P=this.P,R=this.room,town=l===0&&W.floors[0].town(x,y);if(!this.dead&&l===P.lay&&hyp(x-P.x,y-P.y)<1.2)return true;
+    /* 계단과 문 (그 앞에서 그 너머로), 귀환과 부활 (마을로) */if(this.dead?!town||R.time-this.downT<1:!town&&!W.doors.some(d=>d.l===P.lay&&d.tl===l&&hyp(d.x-P.x,d.y-P.y)<4&&hyp(d.tx-x,d.ty-y)<4)){R.reject(this,'jump','걸어서만 갈 수 있는 곳',{x,y,l});this.correct();return false}
+    if(this.dead)this.wake();this.path.length=0;this.knp.length=0;this.ext=0;this.room.release(this);this.setLay(l);const free=this.F.free(x,y,.2,false);if(free)this.setDown(x,y);else{this.P.x=x;this.P.y=y}this.renew();if(hyp(this.P.x-x,this.P.y-y)>.05)this.correct();return true}
   /* ---------- 때리기 ---------- */
   take(key,cap,per){const t=this.room.time;let b=this.tk.get(key);if(!b)this.tk.set(key,b={v:cap,t});b.v=Math.min(cap,b.v+(t-b.t)*per);b.t=t;if(b.v<1)return false;b.v-=1;return true}
   hit(q){const R=this.room,no=(c,w)=>{R.reject(this,'hit',w,{m:q.m,x:q.x,sk:q.k});this.send({k:'hr',s:q.s,w:9,m:q.m});return false};

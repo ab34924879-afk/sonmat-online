@@ -17,4 +17,4 @@ const floor=l=>{const L=LAY[l],solid=(x,y)=>at(L.solid,x,y,true),town=L.town?(x,
   const los=(ax,ay,bx,by)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true};
   const tPass=(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&!solid(i+.5,j+.5)&&!town(i+.5,j+.5);
   return{N,id,RG,MT,MSK,solid,town,sightBlock,heroSolid,free,los,tPass,MOBR:m=>BR[m.type]||0,MARTH:D.MARTH,M3MUL:D.M3MUL,FX2W:(k,t)=>(WIND[k]||[]).includes(t)?1:0,isle1}};
-module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,types:Object.keys(MT),floors:D.lays.map(floor)};
+module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,doors:D.doors,docks:D.docks,types:Object.keys(MT),floors:D.lays.map(floor)};

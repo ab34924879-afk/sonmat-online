@@ -29,9 +29,9 @@ module.exports=class Room{
     else{if(!h.ch)h.setChar(c);else{h.told={};h.tell()}this.log('back',{u:uid})}h.gone=0;h.renew();h.events.length=0;h.fix=(h.fix+1)&255;h.path.length=0;return h}
   drop(h){h.gone=this.time||1e-3;h.conn=null;h.path.length=0;this.log('gone',{u:h.uid})}
   /* 바뀐 캐릭터를 저장소에 한 묶음으로 적고 나서야 기기에 알린다. 적지 못했으면 false: 아무것도 보내지 않는다 */
-  persist(){if(!this.dirty.size)return true;const L=[...this.dirty];for(const h of L)h.ch.d.pos={x:+h.P.x.toFixed(2),y:+h.P.y.toFixed(2),lay:h.P.lay};try{this.o.store.save(L.map(h=>({uid:h.uid,slot:h.ch.slot,data:h.ch.d,log:h.ch.log})))}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1;console.error('save',e.message);return false}
+  persist(){if(!this.dirty.size)return true;const L=[...this.dirty];for(const h of L)h.ch.d.pos=h.spot();try{this.o.store.save(L.map(h=>({uid:h.uid,slot:h.ch.slot,data:h.ch.d,log:h.ch.log})))}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1;console.error('save',e.message);return false}
     for(const h of L){h.ch.log=[];h.tell()}this.dirty.clear();return true}
-  leave(h){if(h.ch){this.dirty.add(h);this.persist()}this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,{lay:h.P.lay,x:h.P.x,y:h.P.y,t:Date.now(),pty:h.pty,ptyT:h.ptyT,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq});this.log('leave',{u:h.uid})}
+  leave(h){if(h.ch){this.dirty.add(h);this.persist()}this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,Object.assign(h.spot(),{t:Date.now(),pty:h.pty,ptyT:h.ptyT,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq}));this.log('leave',{u:h.uid})}
   /* 이 유저의 엔진이 움직이던 몬스터를 내려놓는다 */
   release(h,gone){if(gone){for(const m of h.mobs.concat(h.out||[]))if(!m.own||m.own===h)this.unown(m);h.out=null}else for(const m of h.mobs){m.act=null;m.jz=0;m.own=null;m.wait=this.tickN;(h.out=h.out||[]).push(m)}h.mobs=[];h.eproj.length=0;for(const m of this.live)if(m.tgt===h)m.tgt=null}
   unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
@@ -52,7 +52,7 @@ module.exports=class Room{
   /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
   killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
     /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저 (멀리 떠난 유저의 몫은 남은 유저에게 간다) */
-    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
+    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
     const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
     const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
@@ -90,7 +90,7 @@ module.exports=class Room{
     /* 때린 것은 틱이 시작할 때 온 차례대로: 틱마다 모두에게 같은 상태가 하나뿐이다 */
     for(const h of this.heroes.values())if(h.hits.length){for(const q of h.hits.splice(0))try{h.hit(q)}catch(e){this.o.debug&&console.error(e)}h.quick=true}
     if(this.heroes.size)this.assign();
-    for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.stat.err=(this.stat.err||0)+1;if(this.stat.err<20||this.test)console.error('step',h.uid,e);if(this.o.strict)throw e}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
+    for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.oops('step',e)}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
       for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase'){m.dm=m.dmT=null;m.tgt=null}else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
     /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
@@ -104,7 +104,7 @@ module.exports=class Room{
   ang(m){let a=null;if(m.own){try{const e=m.own.S.look(m);if(e!=null)a=e}catch(e){}}if(a==null){const dx=m.x-(m._lx??m.x),dy=m.y-(m._ly??m.y);if(hyp(dx,dy)>.004)a=Math.atan2(dy,dx);else a=m._ang??(m.face<0?Math.PI*.75:Math.PI*.25)}m._ang=a;m._lx=m.x;m._ly=m.y;return a}
   looks(){for(const m of this.live)if(!m.dead)m._a8=Math.round(((this.ang(m)/(Math.PI*2))%1+1)*256)&255}
   snapshot(h){const P=h.P,add=[],gone=[],seen=h.seen,X=Math.round,out=[];
-    this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0),x=X(m.x*96),y=X(m.y*96),a=m._a8||0,hp=Math.max(0,X(m.hp)),z=X(m.jz||0);
+    this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0),x=X(m.x*96),y=X(m.y*96),a=m._a8||0,hp=Math.max(0,Math.min(65535,X(m.hp)))/* 칸이 두 바이트 */,z=X(m.jz||0);
       if(s&&s.l===m.life){s.u=this.tickN;if(s.x===x&&s.y===y&&s.a===a&&s.hp===hp&&s.fl===fl&&s.z===z)return;s.x=x;s.y=y;s.a=a;s.hp=hp;s.fl=fl;s.z=z;add.push([m,fl,x,y,a,hp,z])}
       else{seen.set(m.sid,{x,y,a,hp,fl,z,l:m.life,u:this.tickN});add.push([m,fl|1,x,y,a,hp,z])}});
     for(const[k,s]of seen)if(typeof k==='number'&&s.u!==this.tickN){seen.delete(k);gone.push(k)}
@@ -115,7 +115,7 @@ module.exports=class Room{
     let n=21;for(const a of add)n+=10+(a[1]&1?8:0)+(a[1]&16?1:0);n+=gone.length*2+H.length*8+hg.length*2;const b=Buffer.allocUnsafe(n);let p=0;
     b[p++]=1;b[p++]=h.anew?1:0;b[p++]=P.lay;h.anew=false;b.writeUInt32LE(this.tickN,p);p+=4;b.writeUInt16LE(h.inSeq||0,p);p+=2;b.writeFloatLE(P.x,p);p+=4;b.writeFloatLE(P.y,p);p+=4;b.writeUInt16LE(add.length,p);p+=2;b.writeUInt16LE(gone.length,p);p+=2;
     const q=Buffer.allocUnsafe(2);q[0]=H.length;q[1]=hg.length;
-    for(const[m,fl,x,y,a,hp,z]of add){b.writeUInt16LE(m.sid,p);b[p+2]=fl;b.writeUInt16LE(x,p+3);b.writeUInt16LE(y,p+5);b[p+7]=a;b.writeUInt16LE(hp,p+8);p+=10;if(fl&1){b[p]=m.ti;b[p+1]=m.life&255;b.writeUInt16LE(X(m.hx*96),p+2);b.writeUInt16LE(X(m.hy*96),p+4);b.writeUInt16LE(m.t.hp,p+6);p+=8}if(fl&16)b[p++]=Math.min(255,z)}
+    for(const[m,fl,x,y,a,hp,z]of add){b.writeUInt16LE(m.sid,p);b[p+2]=fl;b.writeUInt16LE(x,p+3);b.writeUInt16LE(y,p+5);b[p+7]=a;b.writeUInt16LE(hp,p+8);p+=10;if(fl&1){b[p]=m.ti;b[p+1]=m.life&255;b.writeUInt16LE(X(m.hx*96),p+2);b.writeUInt16LE(X(m.hy*96),p+4);b.writeUInt16LE(Math.min(65535,m.t.hp),p+6);p+=8}if(fl&16)b[p++]=Math.min(255,z)}
     for(const k of gone){b.writeUInt16LE(k,p);p+=2}for(const[i,x,y,d,f]of H){b.writeUInt16LE(i,p);b.writeUInt16LE(x,p+2);b.writeUInt16LE(y,p+4);b[p+6]=d;b[p+7]=f;p+=8}for(const k of hg){b.writeUInt16LE(k,p);p+=2}
     return Buffer.concat([b.subarray(0,p),q])}
   /* ---------- 시험용 ---------- */
@@ -128,6 +128,7 @@ module.exports=class Room{
       const m=this.add({sid:id,type,x:X,y:Y,lay:l,up:1});if(o.hp)m.t=Object.assign({},m.t,{hp:Math.round(m.t.hp*o.hp)}),m.hp=m.t.hp;if(o.resp!=null)m.t=Object.assign({},m.t,{resp:+o.resp/.5});else m.noresp=1;m.manual=1;ids.push(id);this.log('spawn',{m:id,type,l:0,x:X,y:Y});if(o.aggro)m.aggro=true}
     return{placed:ids.length,ids}}
   warp(o){const h=this.heroes.get(o.uid);if(!h)return{error:'없는 유저'};this.release(h);h.path.length=0;h.setLay(o.lay|0);const ok=h.setDown(+o.x,+o.y);h.renew();h.correct();return{ok,x:h.P.x,y:h.P.y}}
+  oops(k,e){this.stat.err=(this.stat.err||0)+1;if(this.stat.err<20||this.test)console.error(k,e);if(this.o.strict)throw e}
   metrics(){const a=this.stat.tick.slice(-1800).sort((x,y)=>x-y),q=p=>+(a[Math.min(a.length-1,Math.floor(a.length*p))]||0).toFixed(2);return{users:this.heroes.size,live:this.live.size,tick:{mid:q(.5),p95:q(.95),p99:q(.99),max:q(1),budget:+(this.dt*1000).toFixed(1)},rss:Math.round(process.memoryUsage().rss/1e6),fix:this.stat.fix,rej:this.stat.rej,kills:this.stat.kills,err:this.stat.err||0}}
 };
 module.exports.types=W.types;

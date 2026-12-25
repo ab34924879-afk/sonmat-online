@@ -38,10 +38,10 @@ function snap(v){let p=3;if(v.getUint8(2)!==G.lay)return;/* 내가 방금 떠난
     const b=m.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2],l[3],l[4]]);b.push([t,x,y,a,z]);if(b.length>40)b.shift();
     if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;m.hp=hp;m.hpT=T}m.f=f;if(f&8&&!m.dead)die(m,0)}
   for(let i=0;i<g;i++,p+=2)rm(v.getUint16(p,true));const N=v.byteLength,nh=v.getUint8(N-2),ng=v.getUint8(N-1);
-  for(let i=0;i<nh;i++,p+=8){const id=v.getUint16(p,true),u=H.get(id)||(H.set(id,{id,uid:'',b:[]}),H.get(id)),b=u.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2]]);b.push([t,v.getUint16(p+2,true)/96,v.getUint16(p+4,true)/96]);if(b.length>40)b.shift();u.d=v.getUint8(p+6)/256*TAU;u.fl=v.getUint8(p+7)}
+  for(let i=0;i<nh;i++,p+=8){const id=v.getUint16(p,true),u=H.get(id)||(H.set(id,{id,uid:'',b:Object.assign([],{leap:2.2})}),H.get(id)),b=u.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2]]);b.push([t,v.getUint16(p+2,true)/96,v.getUint16(p+4,true)/96]);if(b.length>40)b.shift();u.d=v.getUint8(p+6)/256*TAU;u.fl=v.getUint8(p+7)}
   for(let i=0;i<ng;i++,p+=2){const id=v.getUint16(p,true),u=H.get(id);if(u){H.delete(id);if(u.uid)G.NET.gone(u.uid)}}}
 /* 두 상태 사이의 자리. 다음 상태가 늦으면 가던 쪽으로 잠깐만 더 간다 */
-function at(b,t){while(b.length>2&&b[1][0]<=t)b.shift();const A=b[0],B=b[1];if(!B||t<=A[0])return[A[1],A[2],A[3],A[4]];const u=Math.min(1,(t-A[0])/(B[0]-A[0]||1));let e=(B[3]||0)-(A[3]||0);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,(A[3]||0)+e*u,(A[4]||0)+((B[4]||0)-(A[4]||0))*u]}
+function at(b,t){while(b.length>2&&b[1][0]<=t)b.shift();const A=b[0],B=b[1];if(!B||t<=A[0]||b.leap&&hyp(B[1]-A[1],B[2]-A[2])>b.leap/* 순간이동은 미끄러지지 않고 그 자리에 나타난다 */)return[A[1],A[2],A[3],A[4]];const u=Math.min(1,(t-A[0])/(B[0]-A[0]||1));let e=(B[3]||0)-(A[3]||0);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,(A[3]||0)+e*u,(A[4]||0)+((B[4]||0)-(A[4]||0))*u]}
 const byU=new Map();X.at=uid=>{const u=byU.get(uid);if(!u||!u.b.length||off==null)return null;return at(u.b,srvT())};
 /* ---------- 받은 일 ---------- */
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dot','curse','enr']);

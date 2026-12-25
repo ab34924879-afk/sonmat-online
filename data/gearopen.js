@@ -10,7 +10,7 @@ const LIST={
   /* 대표 32 */
   MAIN:L(`w_knight w_dagger w_claymore w_leaf bw_elven st_star st_elder sh_kite h_iron a_mail a_plate a_sylph a_robe s_silk g_iron b_iron b_elf h_sylv g_sylv
     h_star g_star b_star h_guard g_guard b_guard of_orb2 of_book2 r_power r_guard r_life n_bone e_copper`),
-  /* 어렵게 얻는 5: 사냥으로만 얻고 상점에서는 팔지 않는다 */
+  /* 어렵게 얻는 5: 상점에서는 팔지 않는다. 아래 SHOP에 적은 것만 예외다 */
   HARD:L(`w_tide st_aurora c_ember p_vigor p_arcane`),
   /* 보류 7 */
   HOLD:L(`bw_gale r_pulse n_pulse e_pulse r_spring n_spring e_spring`),
@@ -19,11 +19,13 @@ const LIST={
     a_valor h_valor g_valor b_valor a_gale h_gale g_gale b_gale a_aurora h_aurora g_aurora b_aurora
     a_dragon h_dragon g_dragon b_dragon a_moon h_moon g_moon b_moon a_astral h_astral g_astral b_astral
     u_k_atk u_k_hp u_k_mp u_e_atk u_e_hp u_e_mp u_m_atk u_m_hp u_m_mp r_fury n_fury e_fury`)};
+/* 견습 모험가가 금화를 모아 살 목표 장비 (성장 경제 2차 검수에서 시험판 판매 승인) */
+const SHOP=new Set(L(`c_ember p_vigor p_arcane`));
 const OF=new Map();for(const g in LIST)for(const k of LIST[g])OF.set(k,g);
 /* 저장된 이름에는 강화 수치가 붙는다 (예: w_knight+3) */
 const base=k=>String(k).split('+')[0];
 /* how: 새 장비가 생기는 길. drop, boss, isle, gift, event, craft 와 shop, 그리고 다른 유저에게 넘어가는 trade, mail */
-function allow(k,how){const g=OF.get(base(k));return g=='START'||g=='MAIN'||g=='HARD'&&how!='shop'}
+function allow(k,how){const g=OF.get(base(k));return g=='START'||g=='MAIN'||g=='HARD'&&(how!='shop'||SHOP.has(base(k)))}
 const on=typeof location!='undefined'&&/[?&]gearopen=1(&|$)/.test(location.search);
 /* 용기의 탑 일반 몬스터가 떨어뜨릴 확률. 시험용 임시값이고 정식 값은 따로 승인받는다 */
 const TOWER={st_aurora:.0003};

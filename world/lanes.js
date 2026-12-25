@@ -40,7 +40,7 @@ function fixLanes(){const O=E.O,own=(i,j)=>window.SHOPW&&SHOPW.owns&&SHOPW.owns(
 /* stuck watch: standing inside something, or pushing against walls in a tiny pocket, moves the player to open ground */
 let stuckT=0,lx=0,ly=0;
 function pocketArea(x,y){const st=.125,R=12,seen=new Set(),q=[[0,0]];seen.add('0,0');let n=0;while(q.length&&n<120){const[a,b]=q.pop();n++;for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=a+da,v=b+db,k=u+','+v;if(seen.has(k)||Math.abs(u)>R||Math.abs(v)>R)continue;seen.add(k);if(E.free(x+u*st,y+v*st,.26,false))q.push([u,v])}}return n}
-function rescue(P){for(let r=.25;r<=6;r+=.25)for(let k=0;k<24;k++){const t=k/24*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r,i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)continue;const c=COMP[j*N+i];if(!c||CSIZE[c]<BIGC)continue;if(E.free(x,y,.26,false)&&pocketArea(x,y)>=120){P.x=x;P.y=y;P.mv=null;P.vx=P.vy=0;return true}}return false}
+function rescue(P){for(let r=.25;r<=6;r+=.25)for(let k=0;k<24;k++){const t=k/24*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r,i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)continue;const c=COMP[j*N+i];if(!c||CSIZE[c]<BIGC)continue;if(E.free(x,y,.26,false)&&!(window.SPACE&&SPACE.on&&!SPACE.room(x,y))/* ?space=: not into a monster's body */&&pocketArea(x,y)>=120){P.x=x;P.y=y;P.mv=null;P.vx=P.vy=0;return true}}return false}
 const BIGC=40;
 function tick(dt){if(!E||!COMP)return;const P=E.P();if(!P||P.dead||P.voy||E.busy&&E.busy())return;
   if(!E.free(P.x,P.y,.26,false)){stuckT+=dt;if(stuckT>.25){rescue(P);stuckT=0}return}
@@ -131,8 +131,18 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
   /* the ground props now block: keep them in the walk grid */for(const[q]of SOLID)S[q]=1}
 
 /* ---------- hooks ---------- */
-function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();window.__LANES_STATS=stats}
+/* monsters are placed before the tiny islets are closed above, so one that was given such an islet would stand in the water for good, out of
+   reach. B-156: the same for a home on an islet that stays open but has water all round (under BIGC tiles), where nobody can walk to it. Only those get a new home: the nearest open ground that joins the rest of the field, with room round it. Nothing else about them changes */
+function rehome(o){stats.rehomed=[];const L=(o.mobs||[]).filter(m=>!m.lay&&!(m.t&&m.t.guard));
+  for(const m of L){const i0=Math.floor(m.hx),j0=Math.floor(m.hy);if(i0<0||j0<0||i0>=N||j0>=N)continue;const q0=j0*N+i0,c0=COMP[q0];if(!SEAL[q0]&&!(c0&&CSIZE[c0]<BIGC))continue;const boss=m.t&&m.t.boss,wide=boss?1.6:.9,gap=boss?3:1.6;
+    let best=null,bd=1e9;for(let j=j0-14;j<=j0+14;j++)for(let i=i0-14;i<=i0+14;i++){if(blocked(i,j)||CSIZE[COMP[j*N+i]]<BIGC)continue;
+      const x=i+.5,y=j+.5,d=Math.hypot(x-m.hx,y-m.hy);if(d>=bd||!o.free(x,y,wide,true)||L.some(k=>k!==m&&Math.hypot(k.hx-x,k.hy-y)<gap))continue;bd=d;best=[x,y]}
+    if(best){stats.rehomed.push([m.type,m.hx,m.hy,...best]);m.x=m.hx=m.tx=best[0];m.y=m.hy=m.ty=best[1]}}}
+
+function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();rehome(o);window.__LANES_STATS=stats}
 function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;if(window.HOMES&&HOMES.hides(p.x,p.y,p.w,p.h))continue;
   list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
-window.LANES={fix,push,tick,solid,stats,owns:null};
+/* ?space=: the hero is wedged in a pocket it cannot walk out of: the same way out as when the stick is pushed there */
+function unpin(P){return !!COMP&&pocketArea(P.x,P.y)<60&&rescue(P)}
+window.LANES={fix,push,tick,solid,stats,unpin,owns:null};
 })();

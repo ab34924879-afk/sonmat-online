@@ -94,7 +94,7 @@ const OPTDROP=(()=>{const isOpt=k=>{const it=ITEMS[k];if(!it)return false;
   const ks=Object.keys(ITEMS).filter(isOpt),
     A=ks.filter(k=>/^[rne]$/.test(ITEMS[k].slot)||k=='c_ember'),                       /* 장신구 세트, 잿불 망토 */
     C=ks.filter(k=>['dragon','moon','astral'].includes(ITEMS[k].set)||PROCW[k]||ITEMS[k].top||k=='c_dusk'), /* 최상급 세트, 발동 무기, 황혼 망토 */
-    B=ks.filter(k=>!A.includes(k)&&!C.includes(k)&&k!='c_phoenix');                     /* 2단계 세트, 견갑, 활력·비전 바지 */
+    B=ks.filter(k=>!A.includes(k)&&!C.includes(k)&&k!='c_phoenix');                     /* 2단계 세트, 견갑, 생기·마력 바지 */
   const OPT=new Set(ks),bossT=lv=>lv<20?A.map(k=>[k,.03]):lv<35?[...A.map(k=>[k,.025]),...B.map(k=>[k,k[0]=='a'?.008:.012])]
     :[...A.map(k=>[k,.02]),...B.map(k=>[k,k[0]=='a'?.01:.015]),...C.map(k=>[k,PROCW[k]?.003:k[0]=='a'?.004:.006])];
   return{OPT,isOpt,
@@ -135,7 +135,7 @@ const ISLEDROP={gold:0.6,
   one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
-    if(it){put({k:'item',it,rr:it in row[2]&&!CONS[it]?1:0},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
+    if(it)put({k:'item',it},1.2)}};
 
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
@@ -146,11 +146,11 @@ const RESPF=.5;function kill(m){
   /* health potion grade by monster level: Lv1~15 일반, 16~25 중급, 26+ 중급 or 고급 at random */
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
-  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}
+  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
   if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
-  /* rare gear on the ground: one sound per kill, only for the player whose drop it is (drops live on their own device). fieldfx/snd2.js a */
-  if(drops.slice(dn0).some(d=>d.k=='item'&&(d.rr||OPTDROP.OPT.has(d.it))))SND.play('dropRare');
+  /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
+  for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
 }
 let procLock=false;
@@ -190,7 +190,7 @@ function loop(dt){
       if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
-      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);const cw=CW&&!m.t.boss?CW.go(m,dt,dp):dp>rr||!los(m.x,m.y,P.x,P.y)?1:0;if(cw){const bx=m.x,by=m.y;/* where a boss stood: with ?space= it does not walk through the others */if(cw===1&&(mobChase(m,dt,dp)||m.t.boss&&window.SPACE&&SPACE.on&&SPACE.heavy(m,bx,by,dt))){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
+      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);const cw=CW&&!m.t.boss?CW.go(m,dt,dp):dp>rr||!los(m.x,m.y,P.x,P.y)?1:0;if(cw===3){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}if(cw){const bx=m.x,by=m.y;/* where a boss stood: with ?space= it does not walk through the others */if(cw===1&&(mobChase(m,dt,dp)||m.t.boss&&window.SPACE&&SPACE.on&&SPACE.heavy(m,bx,by,dt))){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
       else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);

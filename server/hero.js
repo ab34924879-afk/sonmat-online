@@ -67,11 +67,15 @@ module.exports=class Hero{
   /* 끊기면 5초 동안 맞지 않는다. 그 보호는 1분에 한 번뿐: 끊었다 잇기를 되풀이해 피할 수 없다 */
   get alive(){return!this.dead&&!this.voy&&!(this.gone&&this.spared)}
   /* ---------- 몸으로만 보이는 이웃 ---------- */
-  folk(){const P=this.P,out=[];for(const m of this.room.nearMobs(P.lay,P.x,P.y,24)){if(m.own===this||(m.jz||0)>4)continue;let w=this.fw.get(m.sid);const s=m._sp,px=s?s.px:m._side?m._side[0]:0,py=s?s.py:m._side?m._side[1]:0;if(!w||w.body.type!==m.type)this.fw.set(m.sid,w={dx:0,dy:0,v:{h:1},body:{type:m.type,px:0,py:0}});w.dx=m.x;w.dy=m.y;w.body.px=px;w.body.py=py;w.u=this.room.tickN;out.push(w)}
-    for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===P.lay){let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
+  folk(){const P=this.P,out=[];/* 엔진은 24칸(가로+세로)까지 본다. 맡은 몬스터가 모두 가까이 있으면 그 둘레만 준다 */let R=19;for(const m of this.mobs)if(m.st!=='idle'&&Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y))>13){R=24;break}
+    this.room.each(P.lay,P.x,P.y,R,m=>{const a=Math.abs(m.x-P.x),b=Math.abs(m.y-P.y);if(m.dead||m.own===this||(m.jz||0)>4||a>R||b>R||a+b>24)return;let w=this.fw.get(m.sid);const s=m._sp,px=s?s.px:m._side?m._side[0]:0,py=s?s.py:m._side?m._side[1]:0;if(!w||w.body.type!==m.type)this.fw.set(m.sid,w={dx:0,dy:0,v:{h:1},body:{type:m.type,px:0,py:0}});w.dx=m.x;w.dy=m.y;w.body.px=px;w.body.py=py;w.u=this.room.tickN;out.push(w)});
+    for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===P.lay&&Math.abs(h.P.x-P.x)+Math.abs(h.P.y-P.y)<=24){let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
     if(this.fw.size>out.length+40)for(const[k,w]of this.fw)if(w.u!==this.room.tickN)this.fw.delete(k);return out}
   /* ---------- 한 틱 ---------- */
+  /* 맡은 몬스터가 모두 쉬거나 거닐 뿐이면 두 틱에 한 번, 두 틱만큼을 한 번에 셈한다. 어느 유저에게 보내는 꾸러미 사이에도 꼭 한 번씩 움직이므로 고르게 걷는다. 싸움이 있으면 언제나 매 틱이다 */
+  get calm(){if(this.out||this.eproj.length)return false;for(const m of this.mobs)if(m.st!=='idle'||m.aggro||m.act||m.push||m.fresh||m.jz>0||m.ak>0||m.hs>0)return false;return true}
   step(dt){const{P,G,room}=this;P.dead=!this.alive;if(this.ch&&this.ch.d.cons.spd0>0&&!this.voy&&P.lay!==3&&(P.lay||!W.home(P.x,P.y))&&this.ch.leaveHome())this.changed();if(this.V)this.V.step(dt);const safe=this.F.town(P.x,P.y)||this.voy,x0=P.x,y0=P.y;this.buffs(dt);
+    this.owe=(this.owe||0)+dt;if((room.tickN+this.hid)%2===0&&this.calm)return this.stride(dt,x0,y0);const run=dt;dt=this.owe;this.owe=0;
     const cm=this.mobs;for(const m of cm){m._a0=m.act;m._k0=m.ak}
     G.set({lay:P.lay,time:room.time,mobs:cm,safe});G.loop(dt);const born=cm.filter(m=>!m.sid);if(born.length)room.summoned(this,born);
     for(const m of cm){m.fresh=0;if(m.push)this.slide(m,dt);if(m._a0&&m.act!==m._a0)this.splash(m,m._a0);const a=m.act;if(a&&a.k==='charge'&&a.t>=a.wind)this.rushOthers(m,a);
@@ -83,7 +87,8 @@ module.exports=class Hero{
     if(this.eproj.length){const b=this.eproj.slice();G.stepEProj(dt);for(const q of b){if(q.fx!=null&&this.eproj.includes(q))this.room.projOthers(this,q,dt);if(!this.eproj.includes(q))room.sayAt(P.lay,q.x,q.y,{k:'pend',id:q.id})}}
     if(P.dot&&this.V)this.V.poison(P.dot.t,P.dot.dps);if(P.dot){this.send({k:'dot',t:P.dot.t,dps:P.dot.dps,m:P.dot.m.sid});P.dot=null}
     /* 몬스터가 밀쳐 낸 만큼은 기기에도 알려 준다. 그 전에 떠난 위치 보고에는 그만큼을 더해서 듣는다 */
-    this.knocked(P.x-x0,P.y-y0);if(this.alive)this.walk(dt)}
+    this.stride(run,x0,y0)}
+  stride(dt,x0,y0){const P=this.P;this.knocked(P.x-x0,P.y-y0);if(this.alive)this.walk(dt)}
   /* 참여 시간 (reward.js): 지금 남은 것, 더하기 */
   joined(){return Math.max(0,this.part-(this.room.time-this.partT))}
   joinIn(passive){const t=this.room.time,U=RW.RULES;if(!passive)this.act=t;if(t-this.gainT<1)return;this.gainT=t;this.part=Math.min(U.active,this.joined()+U.gain);this.partT=t}

@@ -3,7 +3,7 @@
    기기는 자기가 가려는 자리와 누구를 어떤 스킬로 쳤는지만 말하고, 결과는 여기서 받는다 */
 const W=require('./world'),Hero=require('./hero'),hyp=Math.hypot;
 const boss=require('./gen/boss')(W.MT),RW=require('./reward');
-const CELL=8,GW=Math.ceil(W.N/CELL),SEE=26,LOSE=30,LIVE=30,CALM=22;/* 보이기 시작, 안 보이기, 움직이기 시작하는 거리(칸). 싸우지 않는 몬스터는 CALM 안에서만 움직인다 (화면에 담기는 것은 약 16칸까지) */
+const CELL=8,GW=Math.ceil(W.N/CELL),SEE=26,LOSE=30,LIVE=30,CALM=18;/* 보이기 시작, 안 보이기, 움직이기 시작하는 거리(칸). 싸우지 않는 몬스터는 CALM 안에서만 움직인다 (화면에 담기는 것은 약 16칸까지) */
 const TI=new Map(W.types.map((t,i)=>[t,i]));
 const PICK=.65,OWN=15,LAST=60;/* 줍는 거리(칸), 가장 많이 때린 유저만 줍는 시간(초), 땅에 남는 시간(초) */
 const SEAT=600e3;/* 끊긴 유저의 자리와 파티를 남겨 두는 시간 */
@@ -40,8 +40,9 @@ module.exports=class Room{
      먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
   aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.uid)||0)>(m.dm.get(was.uid)||0)*1.3&&!m.act)m.tgt=h}
   other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.uid)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.uid);if(d>bd){bd=d;b=h}}return b}
-  assign(){const H=[...this.heroes.values()],near=new Set();for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
-    for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
+  /* 둘레의 몬스터를 새로 찾는 것은 두 틱에 한 번. 그 사이에는 싸우는 몬스터와 맡은 유저가 없는 몬스터만 본다 */
+  assign(){const H=[...this.heroes.values()],near=new Set(),all=this.tickN%2===1;if(!all){for(const m of this.live)if(!m.dead&&(m.st!=='idle'||!m.own))near.add(m)}else for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
+    if(all)for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
     for(const m of near){if(m.st==='idle'&&m.own&&!m.rest&&(this.tickN+m.sid)%6&&m.own.P.lay===m.lay&&m.own.alive)continue;/* 쉬는 몬스터의 담당은 가끔만 다시 고른다 */this.live.add(m);if(m.rest){m.rest=0;if(m.st!=='idle'){Object.assign(m,{st:'idle',aggro:false,hp:m.t.hp,x:m.hx,y:m.hy,wt:1,act:null,jz:0,path:null,fresh:1});m.dm=m.dmT=null;m.tgt=null;this.put(m)}}
       let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null;m.dm=m.dmT=null}}to=m.tgt}
       if(!to){const d=h=>hyp(h.P.x-m.x,h.P.y-m.y),c=m.own;let b=null,bd=1e9;for(const h of H)if(h.P.lay===m.lay){const q=d(h)-(h===c?4:0);if(q<bd){bd=q;b=h}}to=b}
@@ -122,9 +123,11 @@ module.exports=class Room{
      유저: [u16 번호][u16 x*96][u16 y*96][u8 방향][u8 표시: 1 쓰러짐 2 배]
      몬스터: [u16 번호][u8 표시: 1 처음 2 쫓음 4 돌아감 8 죽음 16 공중 32 화남 64 기절][u16 x*96][u16 y*96][u8 방향][u16 HP] 처음이면 [u8 종류][u8 몇 번째 생][u16 집x][u16 집y][u16 가득 찬 HP] 공중이면 [u8 높이] */
   ang(m){let a=null;if(m.own){try{const e=m.own.S.look(m);if(e!=null)a=e}catch(e){}}if(a==null){const dx=m.x-(m._lx??m.x),dy=m.y-(m._ly??m.y);if(hyp(dx,dy)>.004)a=Math.atan2(dy,dx);else a=m._ang??(m.face<0?Math.PI*.75:Math.PI*.25)}m._ang=a;m._lx=m.x;m._ly=m.y;return a}
-  looks(){for(const m of this.live)if(!m.dead)m._a8=Math.round(((this.ang(m)/(Math.PI*2))%1+1)*256)&255}
+  /* 보낼 값은 한 틱에 한 번만 셈해 두고 모든 유저에게 같이 쓴다 */
+  face(m){if(m.dead||m.st==='idle'&&m._a8!=null&&m.x===m._lx&&m.y===m._ly)return m._a8||0;return m._a8=Math.round(((this.ang(m)/(Math.PI*2))%1+1)*256)&255}
+  wire(m){let w=m._w;if(!w)w=m._w={};w.t=this.tickN;w.fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0);w.x=Math.round(m.x*96);w.y=Math.round(m.y*96);w.a=this.face(m);w.hp=Math.max(0,Math.min(65535,Math.round(m.hp)))/* 칸이 두 바이트 */;w.z=Math.round(m.jz||0);return w}
   snapshot(h){const P=h.P,add=[],gone=[],seen=h.seen,X=Math.round,out=[];
-    this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0),x=X(m.x*96),y=X(m.y*96),a=m._a8||0,hp=Math.max(0,Math.min(65535,X(m.hp)))/* 칸이 두 바이트 */,z=X(m.jz||0);
+    this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const w=m._w&&m._w.t===this.tickN?m._w:this.wire(m),{fl,x,y,a,hp,z}=w;
       if(s&&s.l===m.life){s.u=this.tickN;if(s.x===x&&s.y===y&&s.a===a&&s.hp===hp&&s.fl===fl&&s.z===z)return;s.x=x;s.y=y;s.a=a;s.hp=hp;s.fl=fl;s.z=z;add.push([m,fl,x,y,a,hp,z])}
       else{seen.set(m.sid,{x,y,a,hp,fl,z,l:m.life,u:this.tickN});add.push([m,fl|1,x,y,a,hp,z])}});
     for(const[k,s]of seen)if(typeof k==='number'&&s.u!==this.tickN){seen.delete(k);gone.push(k)}

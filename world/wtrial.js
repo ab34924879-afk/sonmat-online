@@ -25,11 +25,13 @@ const WAY=[[548,405],[550,407],[550,410],[550,413],[550,416],[551,419],[554,422]
 const SPD={27:.95,29:.78,31:1.25,33:.7,34:.89,35:.72,36:1.15,37:.75,39:.85};
 const LEASH=18,OUT=6;
 const ZONE={A:[590,382,656,446],B:[560,462,636,520]};
+/* 사냥터 B의 물리 방어가 깎는 양 (시험 후보, 기본 꺼짐): ?bpd=0.6 이면 40% 완화. 명중, 마법 피해, 방어 숫자는 그대로 */
+const BPD=(q=>q?Math.min(1,Math.max(0,+q[1]||0)):null)(/[?&]bpd=([\d.]+)/.exec(location.search));
 let E=null;
 /* 용기의 평원에만 새 몬스터와 성벽을 더함. 이미 놓인 것은 하나도 건드리지 않음 */
 function apply(e){E=e;const{MT,XPN,mobs,O,id,NPCS,DV,BLD}=e;
   for(const[x,y]of WALL)O[id(x,y)]=3;
-  const T=KIND.map(([name,lv,hp,atk,def,rg,like])=>{const b=MT[like],t=Object.assign({},b,{name,lv,hp,atk,def,xp:Math.round(XPN[lv]/(12+4*lv)),gold:[Math.round(95+(lv-27)*7),Math.round(165+(lv-27)*11)],aggro:5,resp:22,wt3:1,spd:SPD[lv],hz:lv<34?'바람 풀밭':'무너진 성벽'});if(rg)t.ranged=t.ranged||5;else delete t.ranged;return t});
+  const T=KIND.map(([name,lv,hp,atk,def,rg,like])=>{const b=MT[like],t=Object.assign({},b,{name,lv,hp,atk,def,xp:Math.round(XPN[lv]/(12+4*lv)),gold:[Math.round(95+(lv-27)*7),Math.round(165+(lv-27)*11)],aggro:5,resp:22,wt3:1,spd:SPD[lv],hz:lv<34?'바람 풀밭':'무너진 성벽'});if(lv>=34&&BPD!=null)t.pdr=BPD;if(rg)t.ranged=t.ranged||5;else delete t.ranged;return t});
   for(const[k,x,y]of HOME){const t=T[k];mobs.push({type:KIND[k][6],t,x,y,hx:x,hy:y,hp:t.hp,st:'idle',wt:1+(x*7+y*3)%3,tx:x,ty:y,cd:0,fl:0,dead:false,die:0,resp:0,face:1,ph:(x*13+y)%6.28,aggro:false,lunge:0,lay:0,lea:Math.min(LEASH,Math.min(...WAY.map(([a,b])=>Math.hypot(a+.5-x,b+.5-y)))-3),zn:k<4?ZONE.A:ZONE.B})}
   /* 오크 정찰 야영지: 100명이 몰려도 버티게, 이미 사는 종류를 빈자리에 더함 (수용 인원 시험용) */
   for(const[k,x,y]of MORE){const t=MT[k];mobs.push({type:k,t,x,y,hx:x,hy:y,hp:t.hp,st:'idle',wt:1+(x*7+y*3)%3,tx:x,ty:y,cd:0,fl:0,dead:false,die:0,resp:0,face:1,ph:(x*13+y)%6.28,aggro:false,lunge:0,lay:0,more:1})}

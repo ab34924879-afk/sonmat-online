@@ -432,6 +432,16 @@ const about=(L)=>{near(G.P.x,G.P.y,(K.hero*.5+BIG)/K.fmin/TD()+.12+L,HQ);for(let
 S.room=(x,y)=>{about(0);near(x,y,(K.hero*.5+BIG)/K.fmin/TD()+.2,HQ);for(const o of HQ)if(!o.dead&&!o.pk&&!o.folk&&!o._sp.air&&hsep(o,o.x,o.y,o._sp.px,o._sp.py,x,y)<nh(o)*K.hf)return false;return true};
 /* shut in by bodies: it wants to walk on and cannot */S.held=()=>now<stk+.7;
 S.touches=m=>!!(m._sp&&m._sp.in)&&hs(m)<nh(m)*K.hf*1.12;
+/* a way for the hero round the bodies to where it can strike m (rch: how near that is), as points to walk to. null: every way is shut, by bodies or walls. Squares of a quarter tile, eight tiles about; when m is further off, any way out to the edge on m's side will do */
+const HWN=65,HWC=.25,HWA=new Uint8Array(HWN*HWN),HWD=new Float32Array(HWN*HWN),HWP=new Int16Array(HWN*HWN),HWB=Array.from({length:8},()=>[]);
+S.heroWay=(m,rch)=>{const P=G.P,h=HWN>>1,at=(i,j)=>[P.x+(i-h)*HWC,P.y+(j-h)*HWC];S.stat.hway=(S.stat.hway||0)+1;HWA.fill(0);HWD.fill(1e9);const Q=near(P.x,P.y,12,PB);
+  /* 1: a body is there, 2: known to be open. The hero's own height rule counts as in its walk */
+  for(const o of Q){if(o.dead||o.pk||o.folk||o._sp.air)continue;const q=o._sp,n=nh(o)*K.hf,R=Math.ceil(((n+shp(o).c)/K.fmin/TD()+.05)/HWC)+1,ci=Math.round((o.x-P.x)/HWC)+h,cj=Math.round((o.y-P.y)/HWC)+h;for(let j=Math.max(0,cj-R);j<=Math.min(HWN-1,cj+R);j++)for(let i=Math.max(0,ci-R);i<=Math.min(HWN-1,ci+R);i++){const k=j*HWN+i;if(HWA[k])continue;const[x,y]=at(i,j);if(h1(o,x,y)<n){HWA[k]=1;continue}if(hsep(o,o.x,o.y,q.px,q.py,x,y)<n){const a=o.x-x,b=o.y-y;if(!(G.arm&&hyp(a,b)>=G.arm(a,b)-.12))HWA[k]=1}}}
+  const s0=h*HWN+h,far=hyp(m.x-P.x,m.y-P.y)>7.4;HWD[s0]=0;HWP[s0]=-1;for(const b of HWB)b.length=0;HWB[0].push(s0);let left=1,c=0,e=-1;
+  while(left){const B=HWB[c&7];if(!B.length){c++;continue}const k=B.pop();left--;if(HWD[k]!==c)continue;const i=k%HWN,j=(k/HWN)|0,[x,y]=at(i,j);const d=hyp(m.x-x,m.y-y);
+    if(k!==s0&&(far?(i===0||j===0||i===HWN-1||j===HWN-1)&&d<hyp(m.x-P.x,m.y-P.y)-3:d<=rch&&G.los(x,y,m.x,m.y))){e=k;break}
+    for(let q=0;q<24;q+=3){const a=i+D8[q],b=j+D8[q+1];if(a<0||b<0||a>=HWN||b>=HWN)continue;const t=b*HWN+a,n=c+(q<12?5:7);if(HWA[t]===1||HWD[t]<=n)continue;if(q>=12&&(HWA[j*HWN+a]===1||HWA[b*HWN+i]===1))continue;if(!G.free(P.x+(a-h)*HWC,P.y+(b-h)*HWC))continue;HWD[t]=n;HWP[t]=k;HWB[n&7].push(t);left++}}
+  if(e<0)return null;const L=[];for(let k=e;k>=0&&k!==s0;k=HWP[k])L.push(at(k%HWN,(k/HWN)|0));return L.reverse()};
 /* bodies are solid: the hero pushes nobody and nobody pushes the hero. It goes round one, through a gap that is wide enough, or it has to kill its way out (owner, 2026-12-25; only skills throw).
    dt>0: a walk of its own, it may go right round. 0: thrown back or a rush, bodies stop it but for a slight turn */
 S.hero=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);if(L<1e-9)return;about(L);if(!HQ.length){G.hwalk(dx,dy,r);return}const X=P.x,Y=P.y,n=Math.max(1,Math.ceil(L/.08)),ux=dx/L,uy=dy/L,l=L/n;

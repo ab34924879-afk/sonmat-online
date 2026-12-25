@@ -25,10 +25,10 @@ let an=0,at=-9,ht=-9,hn=0;
    the two-at-once limit come from SND */
 M.attack=(o,{smp,now,rnd})=>{const f=M.on&&o&&o.mob&&T[o.mob.type];if(!f)return false;const t=now(),n=an*Math.exp((at-t)/1.5)+1;
   const v=M.vol*Math.max(.45,1/(1+.18*Math.max(0,n-2)))*(t-ht<.06?.6:1),ok=smp(DIR[M.rev]+f[0],{rate:rnd(.97,1.03),v});note('atk',o.mob.type,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;an=n;at=t;return true};
-/* blows landing within 60 ms: the second and third are quieter, more are left out. The 60 ms are counted from the first blow, so where one count ends
-   and the next begins up to five can still fall inside some 60 ms. For comparing (?hl=1, ?hl=2, or PACK1.lim at run time; 0 = as it is):
-   1 = the limit and the loudness both go by the blows really played in the last 60 ms; 2 = only the limit does, and the loudness steps stay as they are */
-M.lim=+(/[?&]hl=([012])(?!\d)/.exec(location.search)||[0,0])[1];let hr=[];
+/* blows landing within 60 ms: the second and third are quieter, more are left out. The loudness steps count the 60 ms from the first blow,
+   the limit counts the blows really played in the last 60 ms, so no 60 ms ever holds more than three (2, chosen by the operator 12-25).
+   For comparing (?hl=0, ?hl=1, or PACK1.lim at run time): 0 = both count from the first blow, as before (up to five where two counts meet); 1 = both go by the last 60 ms */
+M.lim=+(/[?&]hl=([012])(?!\d)/.exec(location.search)||[0,2])[1];let hr=[];
 M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=now();hr=hr.filter(x=>x<=t&&t-x<.06);const n=M.lim==1?hr.length:t-ht>.06?0:hn;if(n>2||M.lim==2&&hr.length>2){note('hit',o.by,'생략: 0.06초 안의 '+(++hn)+'번째');return true}
   const v=M.vol*[1,.5,.35][n];if(DK.on&&DK.by[o.by])DK.hit(t);const ok=smp(DIR[M.rev]+f[1],{rate:rnd(.97,1.03),v});note('hit',o.by,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;hr.push(t);if(!n)ht=t;hn=n+1;return true};
 /* 2 dB for 0.1 s, chosen by the maker's listening check (?duck=0 or ?duck=1.5 to compare, or PACK1.duck.on at run time): while a worm's blow or an arrow lands, the hero's cry and the weapon sounds

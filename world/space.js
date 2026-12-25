@@ -543,7 +543,7 @@ S.hero=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);if(L<1e-9)return;about(L);if(!HQ.
     if(bk){done=go(ba*bk)>0;hk1=bk;hkt=now+(jw?1.5:.45)}if(!done&&dt>0)/* as much of the step as there is room for: it leans on them, it does not stop and start */for(const w of[.5,.25,.12])if(go(0,w)>0)break;if(!done)break}
   if(!(dt>0))return;if(P.mv&&hyp(P.x-X,P.y-Y)<L*.1&&!touching()&&slip(dx,dy,r)&&hbad(P.x,P.y,X,Y)){P.x=X;P.y=Y}
   /* shut in a moment ago, and the same way still wanted: it does not go back on the step it has just made */
-  {const a=P.x-X,b=P.y-Y,l=hyp(a,b);if(l>1e-4){if(now<stk+1&&now<lt+.8&&ux*lu+uy*lv>.9&&a*lx+b*ly<-.3*l){P.x=X;P.y=Y}else{lx=a/l;ly=b/l;lu=ux;lv=uy;lt=now}}}
+  {const a=P.x-X,b=P.y-Y,l=hyp(a,b);if(l>1e-4){if((now<stk+1&&now<lt+.8||l<L*.6&&now<lt+.35/* squeezed between a body and a wall it slid a hair forward and a hair back, frame by frame */)&&ux*lu+uy*lv>.9&&a*lx+b*ly<-.3*l){P.x=X;P.y=Y}else{lx=a/l;ly=b/l;lu=ux;lv=uy;lt=now}}}
   /* walked for a third of a second and is where it was: shut in. It stands and does not go to and fro between them; now and then it looks again whether a gap has opened */
   if(now-jt>.6){jt=now;jx=X;jy=Y;jl=0}jl+=L;if(now-jt>=.33){if(hyp(P.x-jx,P.y-jy)<jl*.2){stk=now;if(now>=jam){jw=Math.min(1.2,jw+.4);jam=now+jw;jux=ux;juy=uy}}else if(now>=jam)jw=0;jt=now;jx=P.x;jy=P.y;jl=0}};
 let mobs0=[];

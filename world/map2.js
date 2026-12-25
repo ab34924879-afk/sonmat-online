@@ -4,7 +4,7 @@
    읽기만 하는 화면입니다: 지형·충돌·몬스터·저장·Firebase를 건드리지 않고, 자동 이동과 몬스터 위치 표시가 없습니다.
    빌드 567부터 기본. 끄기 ?map2=0 */
 window.MAP2=/[?&]map2=0\b/.test(location.search)||!window.MAP2DATA?null:(()=>{'use strict';
-const D=window.MAP2DATA,V='?v=615',SH=D.sheets,WD=D.world,/* 넓힌 솔빛 마을(world/solbig.js)이 켜져 있으면 그 마을을 찍은 그림을 씀. 예전 그림은 그대로 둠 */BIG=!!window.SOLBIG,F2=BIG?{sol:'sol_b',t_sol:'t_sol_b',world2:'world2_b'}:{},OX=21120,$=i=>document.getElementById(i);
+const D=window.MAP2DATA,V='?v=620',SH=D.sheets,WD=D.world,/* 넓힌 솔빛 마을(world/solbig.js)이 켜져 있으면 그 마을을 찍은 그림을 씀. 예전 그림은 그대로 둠 */BIG=!!window.SOLBIG,F2=BIG?{sol:'sol_b',t_sol:'t_sol_b',world2:'world2_b'}:{},OX=21120,$=i=>document.getElementById(i);
 let E=null,ready=false;const lay=()=>E.lay();
 /* 세계 좌표(칸) -> 지도 px(칸 하나 = 가로 64, 세로 32) */
 const wx=(x,y)=>(x-y)*32+OX,wy=(x,y)=>(x+y)*16;

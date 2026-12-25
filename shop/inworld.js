@@ -31,7 +31,9 @@ const key=(i,j)=>i*4096+j;
 /* room space: a = depth from the back wall to the door face, b = along the door face */
 /* bd.z (world/solbig.js): the same room z times larger, measured from the front corner. bd.V is that room at its old size: the art and the
    furniture are laid out there and drawn z times larger, so walls, counter and wares keep their places */
-function frame(bd,z=bd.z){const g=bd.g|0,R=bd.dr=='R',n=bd.n||3,s=bd.z?2.5*bd.k0*(z||1):2.5+g;
+function frame(bd,z=bd.z){if(bd.low){/* b617 사람 크기 상점: 문 벽 길이 w, 깊이 d. 가구와 벽 높이는 키우지 않음 */const{w,d,off}=bd.low,R=bd.dr=='R',n=bd.n,x1=bd.i+n-.25,y1=bd.j+n-.25,a1=R?x1:y1,b1=R?y1:x1,a0=a1-d,b0=b1-w,W=(a,b)=>R?[a,b]:[b,a];
+    return{g:0,R,x0:R?a0:b0,x1,y0:R?b0:a0,y1,a0,a1,b0,b1,bc:(b0+b1)/2-off,aC:a0+1.35,W,A:(x,y)=>R?[x,y]:[y,x],k:1}}
+  const g=bd.g|0,R=bd.dr=='R',n=bd.n||3,s=bd.z?2.5*bd.k0*(z||1):2.5+g;
   const x1=bd.i+n-.25,x0=x1-s,y1=bd.j+n-.25,y0=y1-s,zz=z||1;
   const a0=R?x0:y0,a1=R?x1:y1,b0=R?y0:x0,b1=R?y1:x1,bc=(b0+b1)/2;
   const W=(a,b)=>R?[a,b]:[b,a],A=(x,y)=>R?[x,y]:[y,x];
@@ -51,19 +53,19 @@ function init(o){E=o;SH.length=0;byTile.clear();const SM0=o.SMALL||[];if(SHOP2)o
     if(ok&&SHOP2&&extra.some(([i,j])=>{const v=o.O[o.id(i,j)];return v&&!SM0.includes(v)})){const hard=(i,j)=>{const v=o.O[o.id(i,j)];return!!v&&!o.SMALL.includes(v)&&!extra.some(t=>t[0]==i&&t[1]==j)},free=(i,j)=>!hard(i,j)&&!extra.some(t=>t[0]==i&&t[1]==j)&&!(i>=bd.i&&i<bd.i+3&&j>=bd.j&&j<bd.j+3);
       for(const[i,j]of extra)for(const[di,dj]of[[1,1],[1,-1],[-1,1],[-1,-1]])if(hard(i+di,j+dj)&&free(i+di,j)&&free(i,j+dj)){ok=false;break}}
     bd.g=ok?1:0;if(ok)for(const[i,j]of extra){const q=o.id(i,j);o.O[q]=10}
-    const F=bd.F=frame(bd);if(bd.z)bd.V=frame(bd,1);
+    const F=bd.F=frame(bd);if(bd.z&&!bd.low)bd.V=frame(bd,1);
     /* the door sits in the middle of the (possibly longer) front face */
     bd.door=F.R?{x:F.x1+.75,y:F.bc,ox:1,oy:0}:{x:F.bc,y:F.y1+.75,ox:0,oy:1};
     /* keep the doorstep clear: a lamp post in the way moves two tiles along the wall, small clutter is taken away */
     for(let s=1;s<=2;s++)for(const t of[-1,0])for(const o2 of[0]){const[ti,tj]=F.R?[Math.floor(bd.door.x-.75)+s,Math.floor(bd.door.y+t*.99)]:[Math.floor(bd.door.x+t*.99),Math.floor(bd.door.y-.75)+s];const q=o.id(ti,tj),v=o.O[q];if(!v||v==10||v==9)continue;
       if(v==7){const[ui,uj]=F.R?[ti,tj+(t<0?-2:2)]:[ti+(t<0?-2:2),tj],q2=o.id(ui,uj);if(!o.O[q2])o.O[q2]=7}if(v==7||(o.SMALL||[]).includes(v)||v==16)o.O[q]=0}
     /* the keeper stands behind the counter, facing the door */
-    const[nx,ny]=F.W(F.a0+.62*(bd.z||1),F.bc);n.x=nx;n.y=ny;n.dx=bd.door.x;n.dy=bd.door.y;
+    const[nx,ny]=F.W(F.a0+(bd.low?.55:.62*(bd.z||1)),F.bc);n.x=nx;n.y=ny;n.dx=bd.door.x;n.dy=bd.door.y;
     bd.cut=0;bd.art=null;bd.props=[];
     for(let i=bd.i-1;i<bd.i+(bd.n||3);i++)for(let j=bd.j-1;j<bd.j+(bd.n||3);j++)byTile.set(key(i,j),bd);
     SH.push(bd)}
-  for(const bd of SH){bd.props=props(bd);if(bd.z){const F=bd.F,V=bd.V,z=bd.z;bd.props=bd.props.map(q=>[F.a1-(V.a1-q[0])*z,F.b1-(V.b1-q[1])*z,q[2]*z,q[3]])}}
-  for(const bd of SH)p2img(bd.kind,bd.z);
+  for(const bd of SH){bd.props=props(bd);if(bd.z&&!bd.low){const F=bd.F,V=bd.V,z=bd.z;bd.props=bd.props.map(q=>[F.a1-(V.a1-q[0])*z,F.b1-(V.b1-q[1])*z,q[2]*z,q[3]])}}
+  for(const bd of SH)bd.low?lowImg(bd.kind):p2img(bd.kind,bd.z);
   /* roomy lanes: a barrel, crate or anvil standing one tile off a wall, fence, tree or another prop leaves only a squeeze between them, so it goes */
   const HARD=[1,8,9,10,13,14,15,7,12,16,17],CL=[12,16,17],seen=new Set();
   for(const bd of o.BLD)for(let i=bd.i-4;i<=bd.i+6;i++)for(let j=bd.j-4;j<=bd.j+6;j++){const q=o.id(i,j);if(seen.has(q)||!CL.includes(o.O[q]))continue;seen.add(q);
@@ -72,7 +74,10 @@ function init(o){E=o;SH.length=0;byTile.clear();const SM0=o.SMALL||[];if(SHOP2)o
   for(const bd of SH)if(bd.kind=='smith')for(let i=bd.i-4;i<=bd.i+6;i++)for(let j=bd.j-4;j<=bd.j+6;j++){const q=o.id(i,j);if(o.O[q]==16)o.O[q]=0}}
 
 /* solid floor props on the customer side, as circles in room space (a,b,r) */
-function props(bd){const F=bd.V||bd.F,p=[];
+/* 사람 크기 상점은 그림 속 발치에서 잰 자리: 앞 모서리에서 a, b쪽으로 떨어진 칸 수와 반지름 */
+const LOWP={smith:[[.55,4.65,.38,'anvil'],[.69,.53,.36,'barrel']],armor:[[1.73,4.71,.3,'stand'],[.45,4.6,.34,'manikin'],[.68,.54,.38,'chest']],
+  potion:[[.5,4.7,.42,'cauldron'],[.53,.63,.36,'jar']],sage:[[.42,3.12,.3,'orb'],[.58,.55,.3,'lectern']]};
+function props(bd){const F=bd.V||bd.F,p=[];if(bd.low)return LOWP[bd.kind].map(q=>[F.a1-q[0],F.b1-q[1],q[2],q[3]]);
   if(bd.kind=='smith')p.push([F.a1-.55,F.b0+.5,.38,'anvil'],[F.a1-.45,F.b1-.45,.3,'barrel']);
   else if(bd.kind=='potion')p.push([F.a1-.6,F.b0+.55,.42,'cauldron'],[F.a1-.4,F.b1-.4,.28,'sacks']);
   else if(bd.kind=='sage')p.push([F.a1-.6,F.b0+.5,.3,'orb'],[F.a1-.4,F.b1-.38,.26,'lectern']);
@@ -117,24 +122,27 @@ function steer(dx,dy){if(!E||!(dx||dy))return[dx,dy];const P=E.P();if(P.dead)ret
   return[dx,dy]}
 
 /* walk in: to the doorstep, then through the open door to the middle of the shop floor */
-function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopGo=bd}
+function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopMv=P.mv;P._shopGo=bd}
 function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);
   if(byTile.has(key(Math.floor(P.x),Math.floor(P.y)))&&!sfree(P.x,P.y)){let best=null;for(let r=.1;r<=1.6&&!best;r+=.1)for(let k=0;k<16;k++){const t=k/16*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(sfree(x,y)){best=[x,y];break}}if(best){P.x=best[0];P.y=best[1];P.mv=null}}
   for(const bd of SH){const F=bd.F,inside=inBox(bd,P.x,P.y),dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
     /* b505: the door opens only for someone right at it: within about 1.3 tiles of the wall straight out in front (door point sits .75 out from the wall) and about a door's width either side
        (it used to open for anyone within 1.6 tiles, beside it or behind the corner too) */
     const ux=P.x-bd.door.x,uy=P.y-bd.door.y,fw=ux*bd.door.ox+uy*bd.door.oy,sd=Math.abs(ux*bd.door.oy-uy*bd.door.ox);
-    const o=!P.dead&&(inside||fw>-1.3&&fw<.6&&sd<(bd.z?1.3:.95)||P._shopGo===bd&&dd<1.4);if(o&&!bd.op)E.sfx('door');bd.op=o;
+    const o=!P.dead&&(inside||fw>-1.3&&fw<.6&&sd<(bd.z?1.3:.95)||P._shopGo===bd&&dd<1.4);if(o&&!bd.op&&!bd.ot)E.sfx('door');bd.op=o;
+    /* 다른 모험가가 드나들 때도 문이 열려 보임 (지나갈 수 있는지는 내 자리로만 정함) */
+    bd.ot=0;if(bd.low&&E.people&&!P.dead)for(const r of E.people()){const u=r.dx-bd.door.x,v=r.dy-bd.door.y,f=u*bd.door.ox+v*bd.door.oy;if(f>-1.3&&f<.6&&Math.abs(u*bd.door.oy-v*bd.door.ox)<.8){bd.ot=1;break}}
     bd.cut=clamp(bd.cut+(inside?dt*3.2:-dt*3.2),0,1);
     /* while the shop is opened up, street props standing right behind its back walls would be drawn over the room: lift them out until the roof is back */
     if(bd.cut>0&&!bd.hid){bd.hid=[];for(let i=Math.floor(F.x0)-2;i<=Math.ceil(F.x1)+1;i++)for(let j=Math.floor(F.y0)-2;j<=Math.ceil(F.y1)+1;j++){const cx=i+.5,cy=j+.5;
         const behind=(cx<F.x0&&cx>F.x0-2.2&&cy>F.y0-2.2&&cy<F.y1+.6)||(cy<F.y0&&cy>F.y0-2.2&&cx>F.x0-2.2&&cx<F.x1+.6);if(!behind)continue;const q=E.id(i,j),v=E.O[q];if(!v||v==9||v==10)continue;bd.hid.push([q,v]);E.O[q]=0}}
     else if(bd.cut==0&&bd.hid){for(const[q,v]of bd.hid)if(!E.O[q])E.O[q]=v;bd.hid=null}}
+  if(P._shopGo&&P.mv&&P.mv!==P._shopMv)P._shopGo=null;/* 들어가는 도중 다른 곳을 누르면 그쪽으로 감 */
   const bd=P._shopGo;if(bd){const dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
     if(isIn(bd)){if(!P.mv||Math.hypot(P.x-P.mv.x,P.y-P.mv.y)<.25)P._shopGo=null}
     else if(dd<.6&&bd.op){const F=bd.F,[pa,pb]=F.A(P.x,P.y);
       /* line up with the doorway first (a step onto the threshold), then walk in */
-      if(Math.abs(pb-F.bc)>.06){const[x,y]=F.W(Math.max(F.a1+.45,Math.min(pa,F.a1+.75)),F.bc);P.mv={x,y}}else{const[x,y]=F.W(F.aC+(F.a1-F.aC)*.5,F.bc);P.mv={x,y}}}
+      if(Math.abs(pb-F.bc)>.06){const[x,y]=F.W(Math.max(F.a1+.45,Math.min(pa,F.a1+.75)),F.bc);P.mv={x,y}}else{const[x,y]=F.W(F.aC+(F.a1-F.aC)*.5,F.bc);P.mv={x,y}}P._shopMv=P.mv}
     else if(!P.mv)P._shopGo=null}}
 
 /* ---------------- art ---------------- */
@@ -394,7 +402,31 @@ function paint2(bd){const A=bd.art,im=p2img(bd.kind,bd.z);if(!A||bd.p2||!im)retu
     g.scale(S3,S3);g.translate(L.OX,L.OY);if(mir)g.scale(-1,1);g.drawImage(I,-OX0*f,-OY0*f,w0*f,h0*f);L.c=c}
   bd.p2=1}
 /* add this shop's pieces to the frame's depth-sorted draw list. k:9 items carry their own draw function. */
-function push(list,bd){const F=bd.F,c=bd.cut,base=F.x0+F.y0-.5;
+/* ---------- b617 사람 크기 상점 그림: art/shop/low/KIND.webp 닫힌 문, KIND-o 열린 문, KIND-b 실내. 월드 1px = 그림 3px, 앞 모서리 바닥이 (LOX,LOY) */
+const LS=3,LOY=952/4,LOWI={},LOWC=new Map();
+function lowImg(kind){let o=LOWI[kind];if(!o){o=LOWI[kind]={};for(const[n,t]of[['c',''],['o','-o'],['b','-b']]){const m=o[n]=new Image();m.decoding='async';m.src='art/shop/low/'+kind+t+'.webp?v=617'}}return o}
+const ok=m=>m.complete&&m.naturalWidth>0;
+const lox=bd=>192-(bd.F.R?1:-1)*(bd.low.w-bd.low.d)*16;
+function lowDraw(ctx,bd,m,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(m,X-lox(bd),Y-LOY,384,256);ctx.restore()}
+function lowSharp(bd,n){const o=lowImg(bd.kind),m=o[n];if(!ok(m))return n=='o'?lowSharp(bd,'c'):null;const k=bd.kind+n;let c=LOWC.get(k);if(!c){c=E.look?E.look(m,bd):m;LOWC.set(k,c)}return c}
+function lowPush(list,bd){const F=bd.F,c=bd.cut,P=E.P(),ps=P.x+P.y,S=F.x1+F.y1,base=F.x0+F.y0-.5,im=lowImg(bd.kind),nk=E.night?E.night():0;
+  /* 네모반듯하지 않은 건물이라 내 캐릭터가 앞에 있으면 캐릭터보다 먼저, 뒤에 있으면 나중에 그림 */
+  const fr=P.x>=F.x1-.05||P.y>=F.y1-.05;let d=S-4.6;if(fr)d=Math.min(d,ps-.05);else if(!inBox(bd,P.x,P.y))d=Math.max(d,ps+.05);
+  const df=fr?Math.min(S+.6,ps-.04):S+.6;/* 문을 막 나설 때 앞 턱이 발을 덮지 않게 */bd.dO=c>0?df:d;bd.dB=c>0?base:d;
+  if(c<1)list.push({d,k:9,f:ctx=>{const m=lowSharp(bd,bd.op||bd.ot?'o':'c');if(!m)return;const[X,Y]=E.iso(F.x1,F.y1),[PX,PY]=E.iso(P.x,P.y),R=F.R?1:-1,dx=(PX-X)*R;
+    /* 지붕이나 벽에 가려지면 옅게 */
+    const t=dx>0?dx/32:-dx/32,far=dx>0?bd.low.w:bd.low.d,hid=!inBox(bd,P.x,P.y)&&P.x<F.x1&&P.y<F.y1&&t<far+.3&&PY<Y-t*16&&PY>Y-t*16-32*Math.max(0,dx>0?Math.min(bd.low.w-t,bd.low.d):Math.min(bd.low.d-t,bd.low.w))-70;
+    lowDraw(ctx,bd,m,(1-c)*(hid?.45:1));if(nk>.02&&E.light){const W=(a,b,z)=>{const[x,y]=E.iso(...F.W(F.a1+a,F.b1+b));return[x,y-z]},T=E.time();
+      for(const[x,y]of[W(-bd.low.d/2,0,32),W(0,bd.low.w>4?-1.1:-bd.low.w+.65,32),W(.1,F.bc-F.b1+.86,42)])E.light([x,y,36,'255,186,104',.36*nk*(1-c)*(.92+.08*Math.sin(T*2.1+x))])}}});
+  if(c>0&&ok(im.b)){list.push({d:base,k:9,f:ctx=>lowDraw(ctx,bd,im.b,c)});list.push({d:base+.05,k:4,e:bd.npc});
+    /* 계산대만 오려 상인 앞에 한 번 더 */
+    list.push({d:base+.1,k:9,f:ctx=>{const q=(a,b,z)=>{const[x,y]=E.iso(...F.W(a,b));return[x,y-z]},a0=F.aC-.4,a1=F.aC,b0=F.b0+.12,b1=F.b1-.12;ctx.save();ctx.beginPath();[q(a0,b0,20),q(a1,b0,20),q(a1,b0,0),q(a1,b1,0),q(a0,b1,0),q(a0,b1,20)].forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();lowDraw(ctx,bd,im.b,c);ctx.restore()}});
+    /* 앞 벽은 낮은 턱과 문기둥만 */
+    list.push({d:df,k:9,f:ctx=>{const q=(a,b,z=0)=>{const[x,y]=E.iso(...F.W(a,b));return[x,y-z]},w=.62;ctx.save();ctx.globalAlpha=c;
+      const seg=(p0,p1)=>{const s=[q(...p0),q(...p1),q(...p1,7),q(...p0,7)];poly(ctx,s,'#6a5440','#1e140c',.8);poly(ctx,[q(...p0,7),q(...p1,7),q(...p1,9),q(...p0,9)],'#8a6440','#1e140c',.6)};
+      seg([F.a1,F.b0],[F.a1,F.bc-w]);seg([F.a1,F.bc+w],[F.a1,F.b1]);seg([F.a0,F.b1],[F.a1,F.b1]);
+      for(const b of[F.bc-w,F.bc+w])poly(ctx,[q(F.a1,b-.05),q(F.a1,b+.05),q(F.a1,b+.05,26),q(F.a1,b-.05,26)],'#7a5232','#1e140c',.6);ctx.restore()}})}}
+function push(list,bd){if(bd.low)return lowPush(list,bd);const F=bd.F,c=bd.cut,base=F.x0+F.y0-.5;
   if(c<1)list.push({d:bd.i+bd.j+(bd.n||3)-.1,k:9,f:ctx=>drawOutside(ctx,bd,1-c)});
   if(c>0){if(!bd.art)buildArt(bd);paint2(bd);const A=bd.art;
     list.push({d:base,k:9,f:ctx=>{blit(ctx,A.B,bd,c)}});
@@ -411,13 +443,18 @@ function near(bd){if(!E||!bd||!bd.F)return false;const P=E.P();return!inBox(bd,P
 function nearShop(){if(!E)return null;for(const bd of SH)if(bd.npc&&near(bd))return bd.npc;return null}
 /* b599 what a press on the shop means (screen coords without zoom, like iso()).
    seen: the shop is opened up and this point is not covered by the counter in front of the keeper */
-function seen(bd,sx,sy){if(!E||!bd||!bd.F||bd.cut<.5)return false;const F=bd.F,a=F.aC-.32*(bd.z||1),z=15*F.k,[X0,Y0]=E.iso(...F.W(a,F.b0)),[X1,Y1]=E.iso(...F.W(a,F.b1));
+function seen(bd,sx,sy){if(!E||!bd||!bd.F||bd.cut<.5)return false;const F=bd.F,a=F.aC-(bd.low?.4:.32*(bd.z||1)),z=bd.low?20:15*F.k,[X0,Y0]=E.iso(...F.W(a,F.b0)),[X1,Y1]=E.iso(...F.W(a,F.b1));
   return sy<Y0+(Y1-Y0)*(sx-X0)/(X1-X0)-z}
 /* doorHit: the point is on the front door of the closed house, r px of slack (the painted door stands about .75 tile off the middle of the wall, away from the front corner) */
-function doorHit(bd,sx,sy,r){if(!E||!bd||!bd.F||bd.cut>=.5)return false;const F=bd.F,s=bd.z||1,c=F.bc-.74*s,w=.5*s,[X0,Y0]=E.iso(...F.W(F.a1,c-w)),[X1,Y1]=E.iso(...F.W(F.a1,c+w)),t=(sx-X0)/(X1-X0),m=r/Math.abs(X1-X0);
-  if(t<-m||t>1+m)return false;const y=Y0+(Y1-Y0)*t;return sy<y+r&&sy>y-40*F.k-r}
+function doorHit(bd,sx,sy,r){if(!E||!bd||!bd.F||bd.cut>=.5)return false;const F=bd.F,s=bd.z||1,c=bd.low?F.bc:F.bc-.74*s,w=.5*(bd.low?1:s),hh=bd.low?57:40*F.k,[X0,Y0]=E.iso(...F.W(F.a1,c-w)),[X1,Y1]=E.iso(...F.W(F.a1,c+w)),t=(sx-X0)/(X1-X0),m=r/Math.abs(X1-X0);
+  if(t<-m||t>1+m)return false;const y=Y0+(Y1-Y0)*t;return sy<y+r&&sy>y-hh-r}
 
-window.SHOPW={init,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
+/* 다른 모험가와 바닥 물건의 그리는 순서: 사람 크기 상점 앞에 있으면 건물 위에, 뒤에 있으면 건물 아래에 */
+function depth(x,y,d){for(const bd of SH){if(!bd.low||bd.dB==null)continue;const F=bd.F;if(x<F.x0-4||y<F.y0-4||x>F.x1+3||y>F.y1+3||inBox(bd,x,y))continue;
+    return x>=F.x1-.05||y>=F.y1-.05?Math.max(d,bd.dO+.02+(x+y)*1e-5):Math.min(d,bd.dB-.02)}return d}
+/* 지붕이 덮인 상점 안에 있는 다른 모험가는 보이지 않음 */
+function hides(x,y){if(!E)return false;for(const bd of SH)if(bd.cut<.5&&inBox(bd,x,y))return true;return false}
+window.SHOPW={init,depth,hides,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
 })();
 
 /* ---------- shop signs: one hanging sign per trade, drawn into the building sprite ----------

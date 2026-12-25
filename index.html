@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
+<script src="fieldfx/jobfx.js?v=627"></script><script src="fieldfx/jobfx2.js?v=627"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -13400,7 +13400,7 @@ $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanNa
 const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초)과 일격필살. 전직 후 레벨당 HP 9~15 · MP +1.'},
   elf:{w:'bw_hunt',txt:'숲의 궁수. 10레벨마다 AC -1. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP 8~13 · MP +4.5.'},
   mage:{w:'st_oak',txt:'마력의 학자. 10레벨마다 AC -1. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 화염구(MP 3 · 0.96초마다, 제자리·이동 중 시전). 전직 후 레벨당 HP 6~9 · MP +8.'}};
-function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}
+function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}window.JOBST&&JOBST.pre(P.gender);showUI('clsOv');drawClsPicks()}
 function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(const c of['knight','elf','mage']){const cv2=$('ck'+c),x=cv2.getContext('2d'),s=2;cv2.width=110*s;cv2.height=140*s;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,110,140);
   const eq={...INV.eq};if(CLS_INFO[c].w){eq.w=CLS_INFO[c].w;eq.sh=null}
   const gl=x.createRadialGradient(55,66,4,55,70,70);gl.addColorStop(0,{knight:'rgba(230,90,80,.35)',elf:'rgba(120,220,140,.32)',mage:'rgba(170,120,255,.35)'}[c]);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,110,140);
@@ -13413,7 +13413,7 @@ function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gende
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}
   P.hp=maxHp();P.mp=maxMp();closeUI();setName();
   /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
-  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
+  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),/* ?jobfx=2: what the big stage shows and watches (fieldfx/jobfx2.js) */info:{nm:P.nm,lv:P.lv,had:jOld.eq.w?nameK(jOld.eq.w):'',got:w?ITEMS[w].name:'',sk:{knight:'질풍 돌격',elf:'연속 사격',mage:'화염구'}[c],hp:()=>P.dead?0:P.hp,lite:()=>MOBILE||LQ>0},done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
   log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 

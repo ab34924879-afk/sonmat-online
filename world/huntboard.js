@@ -48,9 +48,9 @@ function apply(e){E=e;img=new Image();img.src='art/town/huntboard.webp?v=1';
   for(const b of B){const p=spot(b.x,b.y);if(!p)continue;const q=E.id(p[0],p[1]);E.O[q]=10;/* 막힌 칸, 그림은 push()가 그림 */
     E.NPCS.push({kind:'hunt',x:p[0]+.5,y:p[1]+.5,name:b.t,title:'사냥 정보 게시판',hb:b})}}
 /* 지역마다 어떤 몬스터가 몇 마리 사는지 (처음 열 때 한 번만 셈) */
-function count(){if(cnt)return cnt;cnt=new Map();for(const m of E.mobs){if(m.t.guard||m.tmp)continue;const l=m.lay||0,z=E.zone(m),ks=l?[l+'|'+z,l+'|']:['0|'+z];
+function count(){if(cnt)return cnt;cnt=new Map();for(const m of E.mobs){if(m.t.guard||m.tmp)continue;const l=m.lay||0,z=m.t.hz||E.zone(m),ks=l?[l+'|'+z,l+'|']:['0|'+z];
     for(const k of ks){let o=cnt.get(k);if(!o)cnt.set(k,o={n:0,x:0,y:0,t:{}});o.n++;o.x+=m.hx;o.y+=m.hy;o.t[m.type]=(o.t[m.type]||0)+1}}return cnt}
-function area(k){const a=A[k],C=count(),o={},at=[0,0,0],MT=E.MT,l=a.lay||0;for(const z of a.z||['']){const c=C.get(l+'|'+z);if(!c)continue;at[0]+=c.n;at[1]+=c.x;at[2]+=c.y;for(const t in c.t)if(t!=a.boss&&MT[t].lv>=(a.min||0)&&MT[t].lv<=(a.max||999))o[t]=(o[t]||0)+c.t[t]}
+function area(k){if(A[k].fix)return A[k].fix;const a=A[k],C=count(),o={},at=[0,0,0],MT=E.MT,l=a.lay||0;for(const z of a.z||['']){const c=C.get(l+'|'+z);if(!c)continue;at[0]+=c.n;at[1]+=c.x;at[2]+=c.y;for(const t in c.t)if(t!=a.boss&&MT[t].lv>=(a.min||0)&&MT[t].lv<=(a.max||999))o[t]=(o[t]||0)+c.t[t]}
   const all=Object.values(o).reduce((s,n)=>s+n,0),L=Object.keys(o).filter(t=>(l||o[t]>=all*SHARE)).sort((x,y)=>o[y]-o[x]);if(!L.length)return null;const lv=L.map(t=>MT[t].lv);
   return{n:a.n||a.z[0],lo:Math.min(...lv),hi:Math.max(...lv),mobs:L.map(t=>MT[t].name),boss:a.boss&&MT[a.boss]&&E.mobs.some(m=>m.type==a.boss)?MT[a.boss]:null,note:a.note,at:a.at?E.ent[a.at]:{x:at[1]/at[0],y:at[2]/at[0]}}}
 /* 게시판에서 사냥터까지: 미니맵(화면)과 같은 방향의 화살표와 대략의 거리 */

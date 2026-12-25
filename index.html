@@ -8872,7 +8872,7 @@ const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (me
 /* b359 top level is 49 for now (3rd class at 50 comes later); the XP table still runs to 50, and a hero already at 50 keeps it */
 const MAXLV=49,XPTOP=50,XPN=[0];for(let L=1;L<=XPTOP;L++){if(L<5)XPN[L]=20*L*L+20*L;else XPN[L]=XPN[L-1]*(L==5?2:L<=10?2:L<=15?3:1.5)}XPN[5]=800;for(let L=6;L<=XPTOP;L++)XPN[L]=Math.round(XPN[L-1]*(L<=10?2:L<=15?3:1.5));
 const LVCAP=window.WT?WT.CAP:MAXLV;/* 시험판은 오르는 레벨만 막음. 몬스터 경험치 계산은 MAXLV 그대로 */
-const xpNeed=L=>XPN[Math.min(MAXLV,L)],xpNext=()=>P.lv>=LVCAP?Infinity:xpNeed(P.lv);
+const xpNeed=L=>XPN[Math.min(MAXLV,L)],xpNext=()=>P.lv>=MAXLV?Infinity:xpNeed(P.lv);
 for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(xpNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;MT.sboss.xp*=10;MT.bogel.xp*=10;
 const fmtN=n=>n>=1e12?(n/1e12).toFixed(n>=1e13?0:1)+'조':n>=1e8?(n/1e8).toFixed(n>=1e9?0:1)+'억':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':String(Math.floor(n));
 /* accounts: id + password. Each account has its own save slot on this device; with CLOUD on, the slot is mirrored to the server. */
@@ -9612,7 +9612,7 @@ const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTi
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
-  if(!window.WT||P.lv<LVCAP)P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);const dn0=drops.length;
+  if(window.WT)P.xp=WT.gain(P,m.t.xp,xpNeed(LVCAP));else P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
   if(isle)ISLEDROP.drop(m,isle);else{
@@ -9781,7 +9781,7 @@ function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)
   if(m.slide&&m.slide.t>0){m.slide.t-=dt;move(m,m.slide.dx*sp,m.slide.dy*sp,.3,true);if(Math.hypot(m.x-ox,m.y-oy)>sp*.35)return false;m.slide=null}
   let tx=P.x,ty=P.y;if(m.path&&m.path.length){m.pt-=dt;const[wx,wy]=m.path[0];if(Math.hypot(wx-m.x,wy-m.y)<.25)m.path.shift();if(m.path.length){tx=m.path[0][0];ty=m.path[0][1]}if(m.pt<=0)m.path=null}
   const ex=tx-m.x,ey=ty-m.y,L=Math.hypot(ex,ey)||1;move(m,ex/L*sp,ey/L*sp,.3,true);
-  const moved=Math.hypot(m.x-ox,m.y-oy);if(moved<sp*.35){m.stuck=(m.stuck||0)+dt;if(!m.path||!m.path.length){m.path=gridPath(m.x,m.y,P.x,P.y,14);m.pt=.5}
+  const moved=Math.hypot(m.x-ox,m.y-oy);if(moved<sp*.35){m.stuck=(m.stuck||0)+dt;if(!m.path||!m.path.length){m.path=gridPath(m.x,m.y,P.x,P.y,m.lea!=null?20:14);m.pt=m.lea!=null?4:.5}
     if(m.stuck>.6&&!m.slide){const a0=Math.atan2(ey,ex);for(const da of[1.2,-1.2,.6,-.6,1.9,-1.9,2.6,-2.6]){const dx=Math.cos(a0+da),dy=Math.sin(a0+da);if(free(m.x+dx*.4,m.y+dy*.4,.3,true)){m.slide={dx,dy,t:.45};break}}}
     if(m.stuck>2.2)unstick(m)}else m.stuck=Math.max(0,(m.stuck||0)-dt*2);
   return false}
@@ -9816,7 +9816,7 @@ function reviveSpot(){const ref=DLAY==1?DK:DLAY==2?TE:DLAY==3?SE:(window.FROSTDU
 function reviveHp(){return Math.max(1,Math.ceil(maxHp()/3))}
 /* b520: below level 10 a fallen hero loses no XP; so that falling on purpose is no free refill, MP then never comes back higher
    than it was at the fall (cur). From level 10: 10% of the current XP is lost and MP is a third, as before */
-function deathLoss(){return P.lv<DLOSS_LV||window.WT&&P.lv>=LVCAP?0:Math.floor(P.xp*.1)}
+function deathLoss(){return P.lv<DLOSS_LV||window.WT&&P.lv>LVCAP?0:Math.floor(P.xp*.1)}
 function reviveMp(cur){const v=Math.ceil(maxMp()/3);return P.lv<DLOSS_LV?Math.min(v,Math.max(0,+cur||0)):v}
 function revive(){
   const lost=deathLoss();P.xp-=lost;P.dead=false;P.hp=reviveHp();P.mp=reviveMp(P.mp);const sp=reviveSpot();setLayer(0);{const f=freeNear(sp.x,sp.y);P.x=f.x;P.y=f.y}
@@ -11492,7 +11492,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 일반 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(window.WT&&n.kind=='airship'&&!WT.frostOpen()){toast('비행선은 서리 왕국이 열릴 때 운항을 시작해요');return}if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.act=='cls'){openCls();return}if(window.WT&&n.kind=='airship'&&!WT.frostOpen()){toast('비행선은 서리 왕국이 열릴 때 운항을 시작해요');return}if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
   if(!clsOk(it)){toast(`${clsOnly(it)} 장비예요${P.lv<CLS_LV&&!(it.cls2&&it.cls2.includes('squire'))?` (레벨 ${CLS_LV}에 전직)`:''}`);return}
@@ -13215,7 +13215,7 @@ if(window.SHOPW)SHOPW.init({people:()=>DLAY?[]:NET.list(),BLD,NPCS,O,T,id,iso,bl
 if(window.HOMES)HOMES.init({C,O,id,iso,free,people:()=>NET.list(),drain:gDrain,P:()=>P,lay:()=>DLAY,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),look:(m,i,j)=>{const L=clT(i,j);return L?CLARITY.img(m,L):m}});
 if(window.HOMES&&P.pos0){const q=HOMES.resume(P.pos0);if(q){P.x=q.x;P.y=q.y}}P.pos0=null;
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
-if(window.WT){WT.apply({MT,XPN,mobs,O,id,N,ISL,NPCS,BLD,C,DW,HV,DV,IVC,IKV,isle1,free,freeNear,town});const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv)WT.moved=WT.enter(P,s);if(SLOT!=null&&!(s&&s.lv)){const f=WT.start([...NET.list()].map(r=>r.v));P.x=f.x;P.y=f.y}}
+if(window.WT){WT.apply({MT,XPN,mobs,O,id,N,ISL,NPCS,BLD,C,DW,HV,DV,IVC,IKV,isle1,free,freeNear,town,gridPath,move:(m,dx,dy,r)=>typeof mobMv=='function'?mobMv(m,dx,dy,'home'):move(m,dx,dy,r,true)});const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv)WT.moved=WT.enter(P,s);if(SLOT!=null&&!(s&&s.lv)){const f=WT.start([...NET.list()].map(r=>r.v));P.x=f.x;P.y=f.y}}
 /* B-080 사냥 정보 게시판 (world/huntboard.js): after monsters, shops and lanes are all in place, so nothing already placed moves */
 if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
@@ -13480,11 +13480,12 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56)continue;
     m.cd-=dt;m.fl-=dt;if(m.hs>0){m.hs-=dt;if(m.st=='chase'&&!m.dead&&!(m.ak>0))continue}m.lunge=Math.max(0,m.lunge-dt*4);if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am==2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am==1&&pk>.4&&m.ak<=.4&&m.t.boss)shake=Math.max(shake||0,.18)}m.ph+=dt;
     if(m.lay==null)m.lay=DLAY;const dp=m.lay===PLAY?dist(m,P):999,dh=Math.hypot(m.x-m.hx,m.y-m.hy);
+    if(m.st=='return'&&window.WT&&m.lea!=null&&WT.back(m,dt,dh))continue;
     if(m.st=='return'){const L=dh||1;move(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,.3,true);m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
     if(started&&!P.dead&&m.aggro&&m.st!='chase')m.st='chase';
     if(m.st=='chase'){
       const hr=RG[id(Math.floor(m.hx),Math.floor(m.hy))];if(safe||hr&&RG[id(Math.floor(P.x),Math.floor(P.y))]!=hr){m.sw=(m.sw||0)+dt;if(m.sw>5){m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}}else m.sw=0;
-      if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
+      if(P.dead||dp>45||window.WT&&WT.far(m)){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}

@@ -1,0 +1,35 @@
+/* 손맛 온라인 · 신규 무기 효과음 시험과 수정 거수 보스의 소리 (fieldfx/nwsnd.js, B-095, 시험 브랜치만)
+   음원: ChatGPT가 만든 02-weapons 10개를 원본 그대로 audio/sonmat_new/weapons/에 따로 둠 (이용 조건 최종 확인 전, 정식 배포 금지).
+   ?nw=1 신규 무기 소리 10개 / ?nw=2 같은데 장검 휘두르는 소리만 기존 네 가지 / 없으면 기존 소리. 실행 중에는 NWSND.set(0|1|2)로 바꿔 듣는다.
+   ?sp=1 이면 망령, 정령 타격음을 출처가 확인된 CC0 녹음으로 만든 후보(audio/sonmat_new/monsters/spirit_hit1~3)로 바꿔 듣는다. 기본은 기존 소리.
+   ?bs=0 이면 수정 거수의 소리를 고치기 전으로 되돌린다.
+   소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
+(function(){'use strict';
+const q=(k,d)=>(new RegExp('[?&]'+k+'=([0-2])(?![0-9])').exec(location.search)||[0,d])[1],DIR='sonmat_new/weapons/';
+const N={mode:+q('nw',0),ask:/[?&]nw=/.test(location.search),boss:q('bs','1')!='0',spirit:q('sp','0')=='1'};
+/* one new file per weapon, so the four sword blows keep their own pitch and level: [file, rate, gain]. Gains come from measuring each file against
+   the sound it stands in for, not from one number for all. A two-handed sword has no new file and keeps its own sounds */
+const SW={side:['sword',1,.95],back:['sword',1.1,.78],over:['sword',.88,1.08],thrust:['sword',1.22,.7],dagger:['dagger',1,.38],rapier:['rapier',1,.43],staff:['staff',1,1]},BOW=4,GH='sonmat_new/monsters/spirit_hit',HV=.75;
+/* the weapon's part of a landed blow. What was struck is still told by the body sample (hit_flesh, hit_hard ...): the new file takes the place of the old
+   synthesised weapon part, never on top of it. In a phone speaker's band each sits about 8 dB under the body sample, and adds 0.3 to 2 dB to the blow */
+const HIT={sword:1.6,dagger:2.5,rapier:3.2,bow:1.8,staff:2};
+N.G={SW,HIT,BOW};
+N.files=()=>[...(N.spirit?[1,2,3].map(i=>GH+i):[]),...(N.ask?['bow','dagger','rapier','staff','sword'].flatMap(k=>[DIR+k+'_attack',DIR+k+'_hit']):[])];
+N.set=m=>{N.mode=m;return m};
+N.swing=(w,{smp,rnd})=>{const k=w||'side',s=SW[k];if(!N.mode||!s||N.mode==2&&s[0]=='sword')return false;return smp(DIR+s[0]+'_attack',{rate:s[1]*rnd(.96,1.05),v:s[2]})};
+N.shoot=({smp,rnd})=>!!N.mode&&smp(DIR+'bow_attack',{rate:rnd(.97,1.04),v:BOW});
+/* o: the hit as the game tells it. Spells, monsters and duels have no weapon part here */
+N.kind=o=>!N.mode||o.sp||!o.w?'':o.w=='sword'?(o.wp=='two'?'':o.wp||'sword'):o.w;
+N.hit=(o,fv,{smp,rnd})=>{const k=N.kind(o);return k in HIT&&smp(DIR+k+'_hit',{rate:rnd(.96,1.05),v:HIT[k]*fv})};
+/* the crystal beast is stone, not flesh */
+N.vo=(VO)=>{if(N.boss&&VO.sboss)VO.sboss=['crystal',0]};
+N.body=o=>N.boss&&!o.type&&o.mob&&o.mob.type=='sboss'?'sboss':o.type;
+/* the sample of the body: the candidate for spirits, once it is loaded */
+N.sample=(n,SB)=>{const c=N.spirit&&/^hit_spirit/.test(n)?GH+n.slice(-1):'';return c&&SB[c]?c:n};
+/* its weight: a second, lower stone right behind the first. On a blow it counts as one of the three hit samples a moment may hold; the death crumbles a little longer.
+   A slam has no type and stays one stone */
+N.heavy=(o,w,{smp,rnd,n})=>{if(!N.boss||o.type!='sboss')return false;
+  if(w=='die')return smp(n,{rate:.66*rnd(.97,1.03),v:.8,d:.16});
+  const k='hit_hard'+(+n.slice(-1)%3+1);return smp(k,{rate:.66*rnd(.96,1.04),v:HV,d:.018})};
+window.NWSND=N;
+})();

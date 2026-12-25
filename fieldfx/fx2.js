@@ -7,12 +7,12 @@
    l  a charging monster: a pale red haze that rises off its body like smoke, blinking faster and faster for 1 s, instead of a mark on the ground
    r  magic circles of 벼락비 (lightning along the ground) and the teleport scrolls (a whirl of old gold)
    z  only when asked for by name (?fx2=1z): where a bolt of 벼락비 lands, the current runs out over the ground
-   h  only when asked for by name (?fx2=1h), until the owner has approved it: painted poison vapour, drops and bubbles on a poisoned hero, painted red smoke on a charging monster (art/field/fx3.webp, tools/build_fx3.py)
+   h  (approved by the owner, 2026-12-25) painted poison vapour, drops and bubbles on a poisoned hero, painted red smoke on a charging monster (art/field/fx3.webp, tools/build_fx3.py)
    ?fx2=vl keeps only the named parts; FX2.set('1' | '' | 'vl') switches while running (for comparisons). */
 (()=>{'use strict';
   const q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0,z:0,h:0};window.FX2=X;
-  X.set=s=>{for(const k of'vmblrzh')X[k]=!!s&&s!=='0'&&(k!='z'&&k!='h'&&s[0]==='1'||s.includes(k))&&ok&&(k!='h'||ok3);want=s};
-  let want=q?q[1]:'1',ok=false,ok3=false;const im=new Image(),im3=new Image(),load=()=>{if(want.includes('h')&&!im3.src){im3.onload=()=>{ok3=true;X.set(want)};im3.src='art/field/fx3.webp?v=1'}if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{want=s||'';if(s&&s!=='0')load();set0(s)};
+  X.set=s=>{for(const k of'vmblrzh')X[k]=!!s&&s!=='0'&&(k!='z'&&s[0]==='1'||s.includes(k))&&ok&&(k!='h'||ok3);want=s};
+  let want=q?q[1]:'1',ok=false,ok3=false;const im=new Image(),im3=new Image(),load=()=>{if((want[0]==='1'||want.includes('h'))&&!im3.src){im3.onload=()=>{ok3=true;X.set(want);/* bend the plumes now, one at a time, so the first sting in a fight costs nothing */let i=0;const N=['p0','p1','p2','p4','p5','r0','r1','r2','r5'],go=()=>{plume(N[i++]);if(i<N.length)setTimeout(go,120)};setTimeout(go,500)};im3.src='art/field/fx3.webp?v=1'}if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{want=s||'';if(s&&s!=='0')load();set0(s)};
   X.ready=()=>ok;
   const T={arc:[0,0,560,549],gold:[564,0,400,375],sp0:[0,553,120,98],v2:[124,553,44,90],l1:[172,553,760,87],v0:[936,553,44,79],sp1:[0,655,120,76],v1:[124,655,44,73],l0:[172,655,760,72],burst:[0,735,120,70],v3:[124,735,44,66],d2:[172,735,30,58],d3:[206,735,22,57],l2:[232,735,760,56],d1:[0,809,30,53],dust0:[34,809,110,53],dust1:[148,809,110,53],cut1:[262,809,170,48],d0:[436,809,26,47],scuff:[466,809,60,47],pud:[530,809,132,36],cut0:[666,809,150,33],b3:[820,809,56,33],dart:[880,809,96,30],sand:[0,866,64,27],b0:[68,866,36,21],b1:[108,866,40,21],stab:[152,866,110,20],b2:[266,866,36,16]},
     /* the middle of each ring and its mean radius in the picture */RING={gold:[203.7,188.9,152.7],arc:[282.0,277.1,213.8]};

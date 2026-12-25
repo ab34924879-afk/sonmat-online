@@ -4,6 +4,8 @@
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
+파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 230개 가운데 176개는 파일별로, 54개는 묶음까지만 확인됩니다.
+
 ## 배경음 (audio/bgm, MP3 96 kbps, 음량 -17 LUFS로 통일)
 
 | 파일 | 쓰이는 곳 | 곡 | 작곡 | 원본 |
@@ -31,10 +33,12 @@
 아래 CC0 샘플 여러 개를 겹치고, 낮은 쿵 소리(직접 합성)와 잔향을 더해 새로 믹싱했습니다.
 
 - **Kenney – Impact Sounds** (CC0): 주먹/부드러운/채굴/금속/판/나무 타격 — https://kenney.nl/assets/impact-sounds
+  - 2026-12-25 재확인: 공식 안내(https://kenney.nl/support)에 모든 게임 자산이 CC0이고 상업 프로젝트에 쓸 수 있다고 적혀 있음
 - **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
 - **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 - **Ben Burnes (Abstraction) – Micro Pack: Organic Wooshes** (CC0, Swish 1–3) — 영혼 계열 타격의 바람 소리
+  - 2026-12-25 재확인: 만든 사람의 배포 페이지(https://ben-burnes.gumroad.com/l/MicroPacks)에 이용 조건이 적혀 있지 않음. 확인될 때까지 `hit_spirit1-3`은 조건부
 
 | 파일 | 몬스터 몸 종류 |
 | --- | --- |

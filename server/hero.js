@@ -65,6 +65,8 @@ module.exports=class Hero{
   renew(){this.seen.clear();this.hs=null;this.ds=null;this.anew=true}
   send(e){this.events.push(e)}
   /* 끊기면 5초 동안 맞지 않는다. 그 보호는 1분에 한 번뿐: 끊었다 잇기를 되풀이해 피할 수 없다 */
+  /* 준 피해의 주인: 같은 계정이라도 다른 칸의 캐릭터는 남이다 */
+  get dk(){return this.ch?this.uid+'/'+this.ch.slot:this.uid}
   get alive(){return!this.dead&&!this.voy&&!(this.gone&&this.spared)}
   /* ---------- 몸으로만 보이는 이웃 ---------- */
   folk(){const P=this.P,out=[];/* 엔진은 24칸(가로+세로)까지 본다. 맡은 몬스터가 모두 가까이 있으면 그 둘레만 준다 */let R=19;for(const m of this.mobs)if(m.st!=='idle'&&Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y))>13){R=24;break}
@@ -148,7 +150,7 @@ module.exports=class Hero{
     if(!m.dead&&!this.miss&&!m.t.boss){const s=q.d==='kl2'?1.6:q.d==='ed1'?2.5:0;if(s){m.hs=Math.max(m.hs||0,s);m.j2r=R.time+s}else if(q.x===.3&&m.j2r>R.time)m.hs=Math.max(m.hs||0,m.j2r-R.time);
       if(q.x===1.1){const dx=m.x-this.P.x,dy=m.y-this.P.y,l=hyp(dx,dy)||1;m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:1,dur:.16,t:0}}}
     if(q.k==='frost'&&!m.dead&&!this.miss)m.slowU=R.time+3;
-    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.joinIn();if(!o.dm)o.dmT=R.time;o.dm=o.dm||new Map();o.dm.set(this.uid,(o.dm.get(this.uid)||0)+d);(o.dm.lv=o.dm.lv||{})[this.uid]=this.P.lv;/* 떠난 뒤에도 레벨 차이를 셈하려고 */R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
+    let dmg=0;near.forEach((o,i)=>{const d=Math.max(0,h0[i])-Math.max(0,o.hp);if(o===m)dmg=d;if(d>0||o===m&&this.miss&&this.miss<3){if(d>0){this.joinIn();if(!o.dm)o.dmT=R.time;o.dm=o.dm||new Map();o.dm.set(this.dk,(o.dm.get(this.dk)||0)+d);(o.dm.lv=o.dm.lv||{})[this.dk]=this.P.lv;/* 떠난 뒤에도 레벨 차이를 셈하려고 */R.log('dmg',{m:o.sid,l:o.life,u:this.uid,d,hp:Math.max(0,o.hp),s:q.s})}o.lastHit=Date.now();if(!o.dead)R.aim(o,this,st0[i])}});
     if(this.V)this.V.dealt(q,dmg);if(this.miss)R.log('miss',{m:m.sid,u:this.uid,s:q.s,w:this.miss});
     const r={k:'hr',s:q.s,m:m.sid,l:m.life&255,d:dmg,c:this.crit?1:0,w:this.miss,hp:Math.max(0,m.hp)};this.send(r);R.hr.push([r,m,m.life]);
     for(let i=0;i<this.kills.length;i++){if(this.V)this.V.kill();const[o,a]=this.kills[i],b=i+1<this.kills.length?this.kills[i+1][1]:this.drops.length;R.killed(o,this,this.drops.slice(a,b))}this.kills.length=0;this.drops.length=0;this.G.set({mobs:this.mobs})}

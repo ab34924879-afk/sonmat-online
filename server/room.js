@@ -44,8 +44,8 @@ module.exports=class Room{
   unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
   /* ---------- 누가 누구를 쫓나 ----------
      먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
-  aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.uid)||0)>(m.dm.get(was.uid)||0)*1.3&&!m.act)m.tgt=h}
-  other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.uid)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.uid);if(d>bd){bd=d;b=h}}return b}
+  aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.dk)||0)>(m.dm.get(was.dk)||0)*1.3&&!m.act)m.tgt=h}
+  other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.dk)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.dk);if(d>bd){bd=d;b=h}}return b}
   /* 둘레의 몬스터를 새로 찾는 것은 두 틱에 한 번. 그 사이에는 싸우는 몬스터와 맡은 유저가 없는 몬스터만 본다 */
   assign(){const H=[...this.heroes.values()],near=new Set(),all=this.tickN%2===1;if(!all){for(const m of this.live)if(!m.dead&&(m.st!=='idle'||!m.own))near.add(m)}else for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
     if(all)for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
@@ -57,10 +57,11 @@ module.exports=class Room{
   take(m){const h=m.own,i=h.mobs.indexOf(m);if(i>=0)h.mobs.splice(i,1);(h.out=h.out||[]).push(m);m.own=null;m.wait=this.tickN}
   summoned(h,L){for(const m of L){let id;do{id=60000+(this.tmpN++%5500)}while(this.byId.has(id));Object.assign(m,{sid:id,ti:TI.get(m.type),lay:h.P.lay,life:0,own:h,tgt:h,fresh:0,dm:null});this.mobs.push(m);this.byId.set(id,m);this.put(m);this.live.add(m);this.log('spawn',{m:id,type:m.type,l:0,x:m.x,y:m.y,by:m.owner&&m.owner.sid})}}
   erase(m){if(m.own){const i=m.own.mobs.indexOf(m);if(i>=0)m.own.mobs.splice(i,1)}const a=this.grid[m.lay].get(m.gk);a.splice(a.indexOf(m),1);this.byId.delete(m.sid);this.mobs.splice(this.mobs.indexOf(m),1);this.live.delete(m);this.deadL.delete(m)}
+  byDk(k){const h=this.heroes.get(k.split('/')[0]);return h&&h.dk===k?h:null}
   /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
   killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
     /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저. 떠난 유저가 준 피해의 몫은 남은 유저에게 가되, 그 유저와의 레벨 차이만큼 깎인다: 높은 유저가 거의 잡아 주고 자리를 비워도 낮은 유저가 더 받지 않는다 */
-    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q)),here=new Set(D.map(([q])=>q.uid)),left=D.length?[...(m.dm||[])].filter(([u])=>!here.has(u)).map(([u,d])=>[m.dm.lv&&m.dm.lv[u]||1,d]):[];if(!D.length)D.push([h,1]);
+    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.byDk(u),d]).filter(([q])=>q&&near(q)),here=new Set(D.map(([q])=>q.dk)),left=D.length?[...(m.dm||[])].filter(([u])=>!here.has(u)).map(([u,d])=>[m.dm.lv&&m.dm.lv[u]||1,d]):[];if(!D.length)D.push([h,1]);
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
     const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
     const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0)/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key);RW.absent(A,left);const top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;

@@ -49,10 +49,16 @@ module.exports=class Hero{
     this.S=engine();this.G.use(this.S,{folk:()=>this.folk(),seen:m=>!m.fresh})}
   setLay(l){this.P.lay=l;this.F=W.floors[l]}
   /* 유저의 능력. 시험판은 기기가 보낸 것을 범위 안에서 받는다 (정식에서는 저장 데이터를 서버가 읽어야 한다) */
-  setChar(c){if(!c||typeof c!=='object')return;const P=this.P;P.lv=num(c.lv,1,49,P.lv)|0;if(CLS.includes(c.cls))P.cls=c.cls;P.clsLv=num(c.clsLv,0,49,P.clsLv)|0;
+  setChar(c){if(!c||typeof c!=='object')return;const P=this.P,own=!!this.ch;if(own)c={buffs:c.buffs};/* 물약 효과만 아직 기기의 것 (3단계) */P.lv=num(c.lv,1,49,P.lv)|0;if(CLS.includes(c.cls))P.cls=c.cls;P.clsLv=num(c.clsLv,0,49,P.clsLv)|0;
     if(Array.isArray(c.learn))P.learn=c.learn.filter(x=>typeof x==='string'&&x.length<24).slice(0,80);if(Array.isArray(c.hpA))P.hpA=c.hpA.filter(v=>typeof v==='number'&&v>0&&v<40).slice(0,60);
     if(Array.isArray(c.buffs)){const cur=P.buffs.filter(b=>b.kind==='curse'&&b.t>0);P.buffs=c.buffs.filter(b=>b&&typeof b.kind==='string'&&b.kind!=='curse').slice(0,16).map(b=>({kind:b.kind.slice(0,12),mul:num(b.mul,.5,BUFF[b.kind]||1,1),t:num(b.t,0,3600,0)})).concat(cur)}
     if(c.eq&&typeof c.eq==='object'){for(const k in this.INV.eq)delete this.INV.eq[k];let n=0;for(const k in c.eq)if(k.length<8&&typeof c.eq[k]==='string'&&n++<16)this.INV.eq[k]=c.eq[k].slice(0,80)}this.buffs(0)}
+  /* 서버가 가진 캐릭터를 쓴다: 기기가 보낸 레벨, 장비, 스킬은 듣지 않는다 */
+  own(ch){this.ch=ch;this.told={};const d=ch.d,P=this.P;this.INV.eq=d.eq;this.INV.bag=d.bag;P.hpA=d.hpA;P.learn=d.learn;this.sync();this.tell()}
+  sync(){const d=this.ch.d,P=this.P;P.lv=d.lv;P.cls=d.cls;P.clsLv=d.clsLv;P.learn=d.learn;P.hpA=d.hpA;Object.assign(this.INV,{eq:d.eq,bag:d.bag});Object.assign(this.look,{n:d.nm,g:d.gender,c:d.cls,l:d.lv,eq:Object.assign({},d.eq)})}
+  changed(){this.sync();this.room.dirty.add(this)}
+  /* 지난번에 알린 것과 다른 것만 */
+  tell(){const v=this.ch.view(),o={};let n=0;for(const k in v){const s=JSON.stringify(v[k]);if(s!==this.told[k]){this.told[k]=s;o[k]=v[k];n++}}if(n)this.send({k:'me',v:o})}
   buffs(dt){let m=1,v=1;const P=this.P;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind==='speed'||b.kind==='boost')m*=b.mul;else if(b.kind==='gale'||b.kind==='curse')v*=b.mul}if(dt)P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=v}
   /* 이 유저의 화면을 처음부터 다시 채운다 (들어올 때, 층이나 마을로 옮길 때) */
   renew(){this.seen.clear();this.hs=null;this.ds=null;this.anew=true}

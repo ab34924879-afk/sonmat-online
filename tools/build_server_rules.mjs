@@ -28,6 +28,16 @@ ${line('const bMix=')}
 ${cut('let bPlR=null,bPl=null;','/* the latest appearance')}${line('const bLast=')}
 return{bNow,bWin,bLast,BIDLE}};
 `;
+const chr=`/* 자동으로 만든 파일. 고치지 마세요: node tools/build_server_rules.mjs (게임의 경험치 표, 전직, 자동 스킬, 스킬북 표 그대로) */
+'use strict';
+${line('const MAXLV=49')}
+${line('const BAG_MAX=')}
+${cut('const AUTO={',']]};',true)}
+${cut('const BOOK={','}};',true)}
+const START_W={knight:null,elf:'bw_hunt',mage:'st_oak'};
+module.exports={MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W};
+`;
+one("elf:{w:'bw_hunt',txt:");one("mage:{w:'st_oak',txt:");one("const xpNeed=L=>XPN[Math.min(MAXLV,L)]");
 one('B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3;');one('const bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8)');
 const js=`/* 자동으로 만든 파일. 고치지 마세요: node tools/build_server_rules.mjs (게임 index.html의 전투 규칙 그대로) */
 'use strict';
@@ -79,6 +89,6 @@ return{loop,stepEProj,hit,kill,mobBlow,mobMR,mobMv,move,dist,calm,meleeF,mrCut,m
   set:(o)=>{if(o.lay!=null)DLAY=o.lay;if(o.time!=null)time=o.time;if(o.mobs)mobs=o.mobs;if(o.safe!=null)safe=o.safe},get mobs(){return mobs},
   use(S,x){SPACE=window.SPACE=S;S.init(Object.assign({P,chase:mobChase,target:()=>null,HW,HH,arm,stop,free:(x,y)=>free(x,y,.3,true),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>1,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*SK40.slow(m),bodyR:MOBR,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1),hwalk:(dx,dy,r)=>{S.raw=1;try{move(P,dx,dy,r,false)}finally{S.raw=0}}},x))}}};
 `;
-const FILES=[[OUT,js],[new URL('server/gen/boss.js',R),boss]];
-if(process.argv.includes('--check')){for(const[f,v]of FILES){let o='';try{o=readFileSync(f,'utf8')}catch(e){}if(o!==v){console.error('FAIL',f.pathname.split('/').pop(),'이(가) 게임과 다름: node tools/build_server_rules.mjs 를 실행하세요');process.exit(1)}}console.log('ok   서버의 전투 규칙과 보스 시간표가 게임과 같음')}
+const FILES=[[OUT,js],[new URL('server/gen/boss.js',R),boss],[new URL('server/gen/char.js',R),chr]];
+if(process.argv.includes('--check')){for(const[f,v]of FILES){let o='';try{o=readFileSync(f,'utf8')}catch(e){}if(o!==v){console.error('FAIL',f.pathname.split('/').pop(),'이(가) 게임과 다름: node tools/build_server_rules.mjs 를 실행하세요');process.exit(1)}}console.log('ok   서버의 전투 규칙, 보스 시간표, 성장 표가 게임과 같음')}
 else for(const[f,v]of FILES){writeFileSync(f,v);console.log(f.pathname.split('/').pop(),v.length)}

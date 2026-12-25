@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=17"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=18"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9875,15 +9875,20 @@ function cycleTarget(){if(!started||P.dead)return;
 /* ---------- sound: everything is synthesised live with Web Audio (original effects and music, no audio files) ---------- */
 const SND=(()=>{
   const PREF='ashen-frontier-sound';let pref={bgm:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
-  const PK=window.PACK1||{},MA=window.MATK||{},WS=window.WSND||{};/* fieldfx/pack1.js: ?pk1=0 turns it off *//* fieldfx/wepsnd.js: ?wep=0 turns it off *//* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
+  const PK=window.PACK1||{},MA=window.MATK||{},WS=window.WSND||{};/* fieldfx/pack1.js: ?pk1=0 turns it off *//* fieldfx/wepsnd.js: ?wep=0 turns it off *//* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,musOut=null,musRoom=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
   const vol=k=>S2.v&&pref.v&&pref.v[k]!=null?pref.v[k]:1;
+  /* how loud music may be: nothing while it is off or paused by the player. The music itself and its echo always move together */
+  const musLv=(v,raw)=>pref.bgm&&!PK.held?v*(raw?1:vol('bgm')):0,musEcho=()=>{if(!musWet)musRoom();return musWet};
+  function musLevel(tc){if(!musBus)return;const t=A.currentTime;musBus.gain.setTargetAtTime(musLv(.5),t,tc);if(musWet){musWet.gain.setTargetAtTime(vol('bgm'),t,tc);musOut.gain.setTargetAtTime(musLv(.35,1),t,tc)}}
   function init(){if(halted)return;if(A){if(PK.mine&&PK.mine())return;if(A.state!='running')A.resume();if(MUS.el&&MUS.el.paused)musRun(true);return}
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;A=new AC();
     master=A.createGain();master.gain.value=.8;const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);if(S2.n)S2.out(A,comp);else comp.connect(A.destination);
     sfxBus=A.createGain();sfxBus.gain.value=pref.sfx?.9:0;sfxBus.connect(master);
-    musBus=A.createGain();musBus.gain.value=pref.bgm?.5*vol('bgm'):0;musBus.connect(master);if(S2.v){CB={};for(const k of['fx','amb','ui']){const g=A.createGain();g.gain.value=vol(k);g.connect(sfxBus);CB[k]=g}}
+    musBus=A.createGain();musBus.gain.value=musLv(.5);musBus.connect(master);if(S2.v){CB={};for(const k of['fx','amb','ui']){const g=A.createGain();g.gain.value=vol(k);g.connect(sfxBus);CB[k]=g}}
     verb=A.createConvolver();const L=A.sampleRate*2.2,ir=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}verb.buffer=ir;
-    const vg=A.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(master);if(S2.v){musWet=A.createGain();musWet.gain.value=vol('bgm');musWet.connect(verb)}
+    const vg=A.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(master);
+    /* the echo of the synthesised themes goes through a room of its own (the same one), made with their first note, so that a pause can close it without touching the echo of the effects */
+    musRoom=()=>{musWet=A.createGain();const r=A.createConvolver();musOut=A.createGain();r.buffer=ir;musWet.gain.value=vol('bgm');musOut.gain.value=musLv(.35,1);musWet.connect(r);r.connect(musOut);musOut.connect(master)}
     noiseBuf=A.createBuffer(1,A.sampleRate,A.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     nextT=A.currentTime+.1;timer=setInterval(sched,90);loadAudio()}
   const now=()=>A.currentTime;
@@ -9892,10 +9897,10 @@ const SND=(()=>{
     const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
     if(vib){const l=A.createOscillator(),lg=A.createGain();l.frequency.value=5.2;lg.gain.value=vib;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+a+d+.05)}
     let n=o;if(lp){const f2=A.createBiquadFilter();f2.type='lowpass';f2.frequency.value=lp;o.connect(f2);n=f2}
-    n.connect(g);env(g,t,v,a,d);g.connect(bus);if(wet){const s=A.createGain();s.gain.value=wet;g.connect(s);s.connect(bus==musBus&&musWet||wetBus||verb)}o.start(t);o.stop(t+a+d+.05)}
+    n.connect(g);env(g,t,v,a,d);g.connect(bus);if(wet){const s=A.createGain();s.gain.value=wet;g.connect(s);s.connect(bus==musBus?musEcho():wetBus||verb)}o.start(t);o.stop(t+a+d+.05)}
   function noise(d,{ft='bandpass',f=1000,to=null,q=1,v=.3,a=.005,t=now(),bus=outBus||sfxBus,wet=0}={}){
     const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=noiseBuf;s.loop=true;fl.type=ft;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+a+d);
-    s.connect(fl);fl.connect(g);env(g,t,v,a,d);g.connect(bus);if(wet){const w=A.createGain();w.gain.value=wet;g.connect(w);w.connect(bus==musBus&&musWet||wetBus||verb)}s.start(t,Math.random()*.5);s.stop(t+a+d+.05)}
+    s.connect(fl);fl.connect(g);env(g,t,v,a,d);g.connect(bus);if(wet){const w=A.createGain();w.gain.value=wet;g.connect(w);w.connect(bus==musBus?musEcho():wetBus||verb)}s.start(t,Math.random()*.5);s.stop(t+a+d+.05)}
   const rnd=(a,b)=>a+Math.random()*(b-a);
   /* monster voices: original synthesized cries (sawtooth glottal source through sliding vowel formant filters) */
   const VW={a:[800,1250],eo:[600,1050],eu:[330,1450],u:[340,800],e:[480,1850],i:[300,2250],ya:[850,1650]};
@@ -10123,16 +10128,21 @@ const SND=(()=>{
     /* the boss is down: get the dungeon song ready at its start on the resting deck, so that both can cross at once */if(N9&&MUS.name==N9.boss&&N9.ready){const d=MUS.d2;if(d&&d.el.paused){if(d.name!=N9.ready){d.el.loop=!once(N9.ready);d.el.src=AUD+'bgm/'+N9.ready+ext(N9.ready);d.name=N9.ready;d.g.gain.cancelScheduledValues(ct);d.g.gain.setValueAtTime(0,ct)}else if(d.el.currentTime>0)d.el.currentTime=0}}
     const jump=Math.hypot(P.x-bx,P.y-by)>6||!!N9&&(t==N9.boss||won);bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
     if(bPend!=t){bPend=t;bAt=ct}if(!jump&&MUS.name!='title'&&ct-bAt<1.5)return;bPend=null;
-    const o={el:MUS.el,g:MUS.g,name:MUS.name},n=MUS.d2;clearTimeout(MUS.tm);if(!n){bgmPick(z);return}
+    const o={el:MUS.el,g:MUS.g,name:MUS.name,till:0},n=MUS.d2;clearTimeout(MUS.tm);if(!n){bgmPick(z);return}
     const fade=(g,v,s)=>{g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(v,ct+s)};
     const lg=o.name=='title'&&PK.login,out=lg?PK.MUS.fout:1.2;clearTimeout(MUS.rest);MUS.rest=0;const zero=!!N9&&t==N9.ready;if(n.name==t&&N9&&(t==N9.boss||zero)&&n.el.currentTime>0)n.el.currentTime=0;if(n.name!=t){n.el.loop=!once(t);n.el.src=AUD+'bgm/'+t+ext(t)+(t=='thicket'?'?v=2':'');n.name=t;n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(0,ct)}
-    fade(o.g.gain,0,out);if(PK.login&&n.el.readyState<3)n.el.addEventListener('playing',()=>{if(MUS.el!==n.el||MUS.name!=t)return;const g=n.g.gain,c=A.currentTime;g.cancelScheduledValues(c);g.setValueAtTime(0,c);g.linearRampToValueAtTime(mLv(t),c+(zero?1.2:1.5))},{once:true});else fade(n.g.gain,mLv(t),zero?1.2:1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;if(N9)N9.done(t);musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},out*1000+100)}
+    fade(o.g.gain,0,out);if(PK.login&&n.el.readyState<3)n.el.addEventListener('playing',()=>{if(MUS.el!==n.el||MUS.name!=t)return;const g=n.g.gain,c=A.currentTime;g.cancelScheduledValues(c);g.setValueAtTime(0,c);g.linearRampToValueAtTime(mLv(t),c+(zero?1.2:1.5))},{once:true});else fade(n.g.gain,mLv(t),zero?1.2:1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;o.till=performance.now()+out*1000;if(N9)N9.done(t);musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},out*1000+100)}
   function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);rest9(el);
     el.addEventListener('error',()=>{if(MUS.el===el&&el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});return{el,g,name:null}}catch(e){return null}}
-  function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;const t=A.currentTime;if(k=='bgm'){if(pref.bgm)musBus.gain.setTargetAtTime(.5*v,t,.05);musWet.gain.setTargetAtTime(v,t,.05)}else CB[k].gain.setTargetAtTime(v,t,.05)}
+  function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;if(k=='bgm')musLevel(.05);else CB[k].gain.setTargetAtTime(v,A.currentTime,.05)}
   /* may music sound now: the same answer for the songs and for the synthesised themes that stand in for them */
   const musOn=()=>pref.bgm&&!halted&&!PK.held&&!document.hidden,musCan=()=>musOn()&&!(PK.wait&&PK.wait());
-  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(on&&musCan()){const p=el.play();/* an answer that comes after the screen went off, the music was stopped or another song took over is taken back */p&&p.then&&p.then(()=>{if(MUS.el!==el||!musOn())el.pause()},()=>{})}else el.pause()}
+  /* which song an answer belongs to: the one that is meant to play, the one still fading out in a change that is going on (its own end stops it), or one that no longer counts */
+  const musLive=el=>musOn()&&(MUS.el===el||!!MUS.d2&&MUS.d2.el===el&&MUS.d2.till>performance.now());
+  function musStop(){const o=MUS.d2;MUS.el.pause();if(o&&o.till){o.till=0;o.el.pause()}}
+  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(!on||!musCan()){musStop();return}
+    /* a late answer is taken back when the song no longer counts, or when the phone took the sound after it was asked for (it is asked for again once that is over) */
+    const was=!!PK.taken&&PK.taken(),p=el.play();p&&p.then&&p.then(()=>{if(!musLive(el)||!was&&PK.taken&&PK.taken())el.pause()},()=>{})}
   function smp(n,{rate=1,v=1,d=0}={}){const b=SB[n];if(!b)return false;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(outBus||sfxBus);s.start(now()+d);if(PK.duck&&PK.duck.on)PK.duck.add(n,g.gain,v,now(),d,b.duration/rate);return true}
   const pick=(k,n)=>k+(1+Math.floor(Math.random()*n));
   /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
@@ -10217,14 +10227,14 @@ const SND=(()=>{
       nextT+=e;step++}}}
   function setZone(z){want=z;if(S2.m)bgmPick2(z);else bgmPick(z)}
   function save(){try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}}
-  function setBgm(on){pref.bgm=on;PK.hold&&PK.hold(false);save();if(musBus)musBus.gain.setTargetAtTime(on?.5*vol('bgm'):0,A.currentTime,.2);if(!(on&&PK.ask&&PK.ask('setting'))&&(!on||MUS.el&&MUS.el.paused))musRun(on)}
-  function setSfx(on){pref.sfx=on;save();if(sfxBus)sfxBus.gain.setTargetAtTime(on?.9:0,A.currentTime,.05);if(on&&PK.ask)PK.ask('setting')}
+  function setBgm(on){pref.bgm=on;PK.hold&&PK.hold(false);save();musLevel(.2);if(!(on&&PK.ask&&PK.ask('setting'))&&(!on||MUS.el&&MUS.el.paused))musRun(on)}
+  function setSfx(on){pref.sfx=on;save();if(sfxBus)sfxBus.gain.setTargetAtTime(on?.9:0,A.currentTime,.05);if(on&&PK.ask)PK.ask('sfx')}
   let halted=false;
   function halt(){halted=true;try{musRun(false)}catch(e){}try{if(timer){clearInterval(timer);timer=null}}catch(e){}try{if(master)master.gain.setValueAtTime(0,A.currentTime)}catch(e){}try{if(A)A.close()}catch(e){}}
-  function pause(){try{musRun(false);if(MUS.d2)MUS.d2.el.pause();if(A&&A.state=='running')A.suspend()}catch(e){}}
+  function pause(){try{musRun(false);if(MUS.d2){MUS.d2.till=0;MUS.d2.el.pause()}if(A&&A.state=='running')A.suspend()}catch(e){}}
   function wake(){try{if(PK.mine&&PK.mine()){PK.ask('return');return}if(A&&!halted&&A.state!='running'&&A.state!='closed')A.resume();musRun(true)}catch(e){}}
   preTitle();
-  if(PK.guard)PK.guard({ctx:()=>A,mus:()=>MUS,run:musRun,pref,halted:()=>halted,/* the notes of a synthesised theme are laid down ahead, so a pause also closes the music level */mute:v=>{if(A&&musBus)musBus.gain.setTargetAtTime(!v&&pref.bgm?.5*vol('bgm'):0,A.currentTime,.05)}});
+  if(PK.guard)PK.guard({ctx:()=>A,mus:()=>MUS,run:musRun,pref,halted:()=>halted,/* the notes of a synthesised theme are laid down ahead, so a pause also closes the level of the music and of its echo */mute:()=>musLevel(.05)});
   /* fieldfx/pack1.js: the login music fades before the page loads again into the world; everything else goes on at once */
   let going=false;function leave(go){const el=MUS.el;if(!PK.login||!A||A.state!='running'||MUS.name!='title'||!el||el.paused||!pref.bgm){go();return}if(going)return;going=true;
     /* the page asks for the next one a little before the fade ends: this page plays on until the answer comes */

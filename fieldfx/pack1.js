@@ -80,7 +80,10 @@ M.vo=.708;
 /* the sound was cut while the game stays on the screen (a phone call, another app taking the speaker): ask for it back, a few times and further and further apart.
    Only sound that was already running and that the player has on comes back, and only the deck that is meant to play. ?back=0 turns this off.
      interrupted   while the phone itself says the sound is taken (iPhone, newer Chrome) nothing is asked for, not even when the screen or the window comes back; it is asked for once
-                   that is over. Only the player's own touch or switching the sound on may still ask, once each, because some phones never say that it is over
+                   that is over. Only the player's own touch or switching the sound on may still ask, once each, because some phones never say that it is over.
+                   Keys, and a touch on a text field, do not count as that
+     which sound   switching the effects on asks for the sound device only, never for the music. The two sound buttons speak for themselves: pressing them is not also a touch
+     typing        letters going into the chat or another text field never ask
      coming back   the screen (SND.wake) and the window (focus) are one and the same return, whichever comes first: one request. A touch right after a return
                    that failed still has its own
      one touch     one request, when the finger lifts (a finger only counts as the player's touch then). The very first sound after loading goes the same way
@@ -93,25 +96,27 @@ M.held=false;const HK='af-mheld',hold=v=>{M.held=v;try{v?sessionStorage.setItem(
 M.guard=({ctx,mus,run,pref,halted,mute})=>{if(/[?&]back=0\b/.test(location.search))return;
   try{M.held=sessionStorage.getItem(HK)=='1'}catch(e){}
   const WAIT=[1,2,4,8,15,30],now=()=>performance.now()/1000;let ran=false,n=0,at=0,ok=0,force=false,A0=null;M.onhold=mute;
-  /* until when each kind of request is not made again: auto = by itself, back = the return, own = the player's touch or setting */const until={auto:0,back:0,own:0},SPAN={auto:.6,back:1.5,own:.6};
+  /* until when each kind of request is not made again: auto = by itself, back = the return, the others = the player's own. HOLDS: which recent requests make it wait */const until={auto:0,back:0,touch:0,key:0,sfx:0,setting:0},SPAN={auto:.6,back:1.5,touch:.6,key:.6,sfx:.6,setting:.6},own=['touch','key','sfx','setting'],HOLDS={auto:['auto','back',...own],back:['auto','back',...own],touch:own,key:own,sfx:own,setting:['setting']};
   const taken=()=>{const A=ctx(),S=navigator.audioSession;return!!A&&A.state=='interrupted'||!!S&&S.state=='interrupted'};
   const quietM=()=>{const m=mus(),el=m.el;return!!(pref.bgm&&!M.held&&m.ok&&el&&el.paused&&!m.rest&&el.getAttribute('src'))},quietA=()=>ctx().state!='running'&&(pref.bgm&&!M.held||pref.sfx);
   const need=()=>{const A=ctx();if(!A||halted()||document.hidden||A.state=='closed')return false;if(A.state=='running')ran=true;return quietA()||quietM()};
   /* SND asks these two: is the coming back looked after here, and must the music wait for now */
-  M.mine=()=>true;M.wait=()=>!force&&taken();
+  M.mine=()=>true;M.wait=()=>!force&&taken();M.taken=taken;
   M.asks=[];
-  M.ask=why=>{const t=now(),kind=why=='auto'?'auto':why=='return'?'back':'own',own=kind=='own';
-    if(!need()||!own&&taken()||kind=='auto'&&!ran||t<(own?until.own:Math.max(until.auto,until.back,until.own)))return false;
+  M.ask=why=>{const t=now(),kind=why=='return'?'back':why;
+    if(!need()||kind=='sfx'&&!quietA()||taken()&&(kind=='auto'||kind=='back'||kind=='key')||kind=='auto'&&!ran||HOLDS[kind].some(k=>t<until[k]))return false;
     until[kind]=t+SPAN[kind];at=0;M.asks.push(why);const A=ctx();force=true;
-    try{if(A.state!='running'){const p=A.resume();p&&p.then&&p.then(()=>{if(document.hidden&&A.state=='running')A.suspend()},()=>{})}if(quietM())run(true)}finally{force=false}return true};
+    try{if(A.state!='running'){const p=A.resume();p&&p.then&&p.then(()=>{if(document.hidden&&A.state=='running')A.suspend()},()=>{})}if(kind!='sfx'&&quietM())run(true)}finally{force=false}return true};
   const changed=()=>{if(!taken()&&need()&&ran){n=0;at=now()+.3}};
   setInterval(()=>{const A=ctx(),t=now();if(A&&A!==A0){A0=A;A.addEventListener('statechange',changed)}
     if(!need()){at=0;if(!ok)ok=t;if(t-ok>10)n=0;return}ok=0;if(taken()||!ran){at=0;return}if(at?t<at:n>=WAIT.length)return;if(!at){at=t+WAIT[n];return}n++;M.ask('auto')},250);
   try{navigator.audioSession&&navigator.audioSession.addEventListener('statechange',changed)}catch(e){}
-  addEventListener('pointerup',()=>{if(M.ask('touch'))n=0},{passive:true,capture:true});addEventListener('keydown',e=>{if(!e.repeat&&M.ask('touch'))n=0},{passive:true,capture:true});
+  const on=(e,q)=>!!(e.target&&e.target.closest&&e.target.closest(q)),BTN='#bgmBtn,#sfxBtn',TEXT='input,textarea,select,[contenteditable]';
+  addEventListener('pointerup',e=>{if(!on(e,BTN)&&!(taken()&&on(e,TEXT))&&M.ask('touch'))n=0},{passive:true,capture:true});
+  addEventListener('keydown',e=>{if(!e.repeat&&!e.isComposing&&!on(e,BTN)&&!on(e,TEXT)&&M.ask('key'))n=0},{passive:true,capture:true});
   addEventListener('focus',()=>{if(M.ask('return'))n=0});
   /* a new absence, a new return */document.addEventListener('visibilitychange',()=>{if(document.hidden)until.back=until.auto=0},true);
-  try{const S=navigator.mediaSession,off=()=>{hold(true);run(false);until.own=0};if(S){S.setActionHandler('pause',off);S.setActionHandler('play',()=>{hold(false);M.ask('setting')});S.setActionHandler('stop',off)}}catch(e){}};
+  try{const S=navigator.mediaSession,off=()=>{hold(true);run(false);for(const k of own)until[k]=0};if(S){S.setActionHandler('pause',off);S.setActionHandler('play',()=>{hold(false);M.ask('setting')});S.setActionHandler('stop',off)}}catch(e){}};
 const K='af-lgm';
 M.keep=el=>{try{sessionStorage.setItem(K,JSON.stringify([el.ended?0:el.currentTime,Date.now()]))}catch(e){}};
 M.back=()=>{try{const[t,d]=JSON.parse(sessionStorage.getItem(K)||'[0,0]');sessionStorage.removeItem(K);return Date.now()-d<20000?t:0}catch(e){return 0}};

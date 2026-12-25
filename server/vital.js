@@ -24,7 +24,7 @@ const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk
 const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
 const val=(v,h)=>typeof v==='function'?v(h):v;
 module.exports=class Vital{
-  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;
+  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
     const X=this.max();if(d.hp==null){this.hp=X[0];this.mp=X[1]}else if(d.hp<=0){/* 쓰러진 채 나갔다: 부활한 것과 같이 마을에서 시작 */this.hp=1;this.mp=d.mp||0;this.rise();h.reborn=true}else{this.hp=Math.min(X[0],d.hp);this.mp=Math.min(X[1],Math.max(0,d.mp||0))}this.store()}
   max(){return[this.h.stat.maxHp(),this.h.stat.maxMp()]}
   /* 저장할 것. 싸우는 동안의 HP는 5초마다와 나갈 때만 적는다 */
@@ -53,7 +53,8 @@ module.exports=class Vital{
     if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';this.heal(ri(...POT[k]))}
     else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;if(left>mx-1)return'더 쌓을 수 없어요';this.buff(b,mul,Math.min(mx,left+sec))}
     else if(k==='anti'){if(!this.dot)return'중독 상태가 아니에요';this.dot=null}
-    else if(k==='ret')this.ret=h.room.time+8;
+    else if(k==='ret')this.ret=h.room.time+20;/* 화면이 갈 곳을 불러오는 동안까지 */
+    else if(k==='tp'){const p=h.F.scroll(h.P.x,h.P.y);if(!p)return'여기서는 쓸 수 없어요';this.tp={x:p[0],y:p[1],l:h.P.lay,t:h.room.time+20};h.send({k:'tp',x:p[0],y:p[1],l:h.P.lay})}
     else return'시험판에서는 아직 쓸 수 없어요';
     C[k]--;h.ch.touch('use',{k});h.changed();h.send({k:'drank',i:k});return''}
   /* ---------- 맞기: 방어 스킬까지 셈한 피해 ---------- */

@@ -28,10 +28,10 @@ module.exports=class Room{
       const at=h.reborn?{lay:0,x:W.start[0],y:W.start[1]}:old&&old.lay!=null&&Date.now()-old.t<600e3?old:c;let l=at.lay|0;if(!W.floors[l])l=0;let x=+at.x,y=+at.y;if(!(x>0&&y>0&&x<W.N&&y<W.N)){[x,y]=W.start;l=0}h.setLay(l);if(!h.F.free(x,y,.2,false)&&!c.voy&&!c.dead){/* 물 위, 벽 안: 시작 마을 */[x,y]=l?[x,y]:W.start}h.P.x=x;h.P.y=y;this.heroes.set(uid,h);h.setDown(x,y);
       if(old){h.pty=Date.now()-old.t<SEAT&&old.pty||'';h.ptyT=old.ptyT||0;h.ptyN=old.ptyN||0;h.hpP=old.hpP??100;h.owed=old.owed||0;h.awards=old.awards;h.awardN=old.awardN;h.hitSeq=old.hitSeq}else h.awardN=0;this.log('join',{u:uid,x:h.P.x,y:h.P.y})}
     else{if(!h.ch)h.setChar(c);else h.told={};this.log('back',{u:uid})}h.gone=0;h.renew();h.events.length=0;if(h.V){h.V.sent='';h.V.n=0;h.V.tellBuffs()}h.fix=(h.fix+1)&255;h.path.length=0;return h}
-  drop(h){h.gone=this.time||1e-3;h.conn=null;h.path.length=0;this.log('gone',{u:h.uid})}
+  drop(h){h.gone=this.time||1e-3;h.spared=!(this.time-h.spareT<60);if(h.spared)h.spareT=this.time;h.conn=null;h.path.length=0;this.log('gone',{u:h.uid})}
   /* 바뀐 캐릭터를 저장소에 한 묶음으로 적고 나서야 기기에 알린다. 적지 못했으면 false: 아무것도 보내지 않는다 */
-  persist(){if(!this.dirty.size)return true;const L=[...this.dirty];for(const h of L){h.V.store();h.ch.d.pos=h.spot()};try{this.o.store.save(L.map(h=>({uid:h.uid,slot:h.ch.slot,data:h.ch.d,log:h.ch.log})))}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1;console.error('save',e.message);return false}
-    for(const h of L){h.ch.log=[];h.tell()}this.dirty.clear();return true}
+  persist(){if(!this.dirty.size)return true;const L=[...this.dirty];for(const h of L){h.V.store();h.ch.d.pos=h.spot()};const row=h=>({uid:h.uid,slot:h.ch.slot,data:h.ch.d,log:h.ch.log}),done=h=>{h.ch.log=[];h.tell();this.dirty.delete(h)};try{this.o.store.save(L.map(row));L.forEach(done);return true}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1;if(this.time-(this.errT??-9)>5){this.errT=this.time;console.error('save',e.message)}}
+    /* 묶음이 안 되면 한 명씩: 한 명의 저장이 안 된다고 모두를 멈추지 않는다 */if(L.length>1)for(const h of L)try{this.o.store.save([row(h)]);done(h)}catch(e){}return!this.dirty.size}
   leave(h){if(h.ch){this.dirty.add(h);this.persist()}this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,Object.assign(h.spot(),{t:Date.now(),pty:h.pty,ptyT:h.ptyT,ptyN:h.ptyN,hpP:h.hpP,n:h.look.n||'',c:h.P.cls,l:h.P.lv,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq}));this.log('leave',{u:h.uid})}
   /* 이 유저의 엔진이 움직이던 몬스터를 내려놓는다 */
   release(h,gone){if(gone){for(const m of h.mobs.concat(h.out||[]))if(!m.own||m.own===h)this.unown(m);h.out=null}else for(const m of h.mobs){m.act=null;m.jz=0;m.own=null;m.wait=this.tickN;(h.out=h.out||[]).push(m)}h.mobs=[];h.eproj.length=0;for(const m of this.live)if(m.tgt===h)m.tgt=null}
@@ -79,6 +79,8 @@ module.exports=class Room{
         if(!by)why='파티 신청을 받지 않았어요';else if(!by.pty&&this.members(X))why='예전 파티가 아직 남아 있어요';else if(Math.max(1,this.members(X))>=RW.partyMax())why=`파티는 ${RW.partyMax()}명까지예요`;else{if(!by.pty){this.setPty(by,X,1);by.send({k:'pty',pa:X});this.tellPa(by)}this.setPty(h,X);h.inv.clear();this.log('party',{u:h.uid,pa:X})}}else{this.setPty(h,'');this.log('party',{u:h.uid,pa:''})}
       if(why){this.reject(h,'party',why);h.send({k:'pty',pa:h.pty,why});v.pa=h.pty}}
     if(v.hl){const q=this.heroes.get(v.hl.u);if(!q||q===h||!h.pty||q.pty!==h.pty||!h.alive||q.P.lay!==h.P.lay||hyp(q.P.x-h.P.x,q.P.y-h.P.y)>RW.RULES.range||!h.take('heal',16,8)){this.reject(h,'heal','회복시킬 수 없는 대상',{r:this.noHeal(h,v.hl.u,RW.RULES.range)});delete v.hl}else{/* 몬스터에게 잃은 HP를 채운 만큼만 도움이다: 가득 찬 파티원에게 되풀이하는 회복은 참여가 아니다 */const e=Math.min(v.hl.n,q.lost);q.lost-=e;if(e>=1&&!(q.hpP>=100))h.joinIn();this.log('heal',{u:h.uid,to:q.uid,v:v.hl.n,e})}}}
+  /* 곁에 있는 상인 (가게 안팎을 가리지 않도록 넉넉히 8칸) */
+  shops(h){return h.alive&&!h.P.lay?W.npcs.filter(n=>hyp(n[1]-h.P.x,n[2]-h.P.y)<8).map(n=>[n[0],n[3]]):[]}
   /* 파티원을 회복시킬 수 없는 까닭: party 파티원이 아님, off 끊김, dead 쓰러짐, zone 다른 곳, far 멀다. 되면 '' */
   noHeal(h,u,r){const q=this.heroes.get(u);if(!h.pty||u===h.uid)return'party';if(!q){const p=this.people.get(u);return p&&p.pty===h.pty&&Date.now()-p.t<SEAT?'off':'party'}if(q.pty!==h.pty)return'party';if(!q.conn&&q.gone)return'off';if(q.dead)return'dead';if(q.P.lay!==h.P.lay)return'zone';return hyp(q.P.x-h.P.x,q.P.y-h.P.y)>r?'far':''}
   /* 서버가 가진 캐릭터(h.ch)는 그 자리에서 고친다. 기기에는 번호 없이 보여 줄 것만 간다: 다시 보내도 두 번 들어갈 것이 없다 */

@@ -6,7 +6,7 @@ const D=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'gen/worl
 const N=D.N,id=(x,y)=>y*N+x;
 const read=o=>{const g=new Uint16Array(N*N);let k=0;for(let i=0;i<o.g.length;i+=2){g.fill(o.g[i],k,k+o.g[i+1]);k+=o.g[i+1]}if(k!==N*N)throw new Error('땅 자료가 깨짐');
   const b=new Uint16Array(o.b.length*16);o.b.forEach((s,i)=>{for(let q=0;q<16;q++)b[i*16+q]=parseInt(s.substr(q*4,4),16)});return{g,b}};
-const LAY=D.lays.map(l=>{const m=D.maps[l];return{solid:read(m.solid),sight:read(m.sight),hero:read(m.hero),town:m.town?read(m.town):null}});
+const LAY=D.lays.map(l=>{const m=D.maps[l];return{solid:read(m.solid),sight:read(m.sight),hero:read(m.hero),town:m.town?read(m.town):null,land:m.land?read(m.land).g:null}});
 const at=(M,x,y,out)=>{const i=Math.floor(x),j=Math.floor(y);if(!(i>=0&&j>=0&&i<N&&j<N))return out;const v=M.g[j*N+i];return v<2?v===1:(M.b[(v-2)*16+Math.floor((y-j)*16)]>>Math.floor((x-i)*16)&1)===1};
 const MT=D.MT,MSK=D.MSK,RG=D.RG,WIND=D.wind,BR=D.br;
 for(const k in MT)Object.freeze(MT[k].gold);
@@ -16,5 +16,8 @@ const floor=l=>{const L=LAY[l],solid=(x,y)=>at(L.solid,x,y,true),town=L.town?(x,
   const free=(x,y,r,mob)=>{for(let k=0;k<4;k++){const a=x+(k&1?r:-r),b=y+(k&2?r:-r);if(mob?solid(a,b)||town(a,b):heroSolid(a,b))return false}return true};
   const los=(ax,ay,bx,by)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true};
   const tPass=(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&!solid(i+.5,j+.5)&&!town(i+.5,j+.5);
-  return{N,id,RG,MT,MSK,solid,town,sightBlock,heroSolid,free,los,tPass,MOBR:m=>BR[m.type]||0,MARTH:D.MARTH,M3MUL:D.M3MUL,FX2W:(k,t)=>(WIND[k]||[]).includes(t)?1:0,isle1}};
-module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,doors:D.doors,docks:D.docks,types:Object.keys(MT),floors:D.lays.map(floor)};
+  /* 랜덤이동주문서: 지금 있는 땅(던전은 그 층) 안의 아무 곳. 조건은 게임의 useTeleport와 같다 */
+  const scroll=(x0,y0,R=Math.random)=>{const g=L.land,k0=g&&g[id(Math.floor(x0),Math.floor(y0))];if(!k0)return null;for(let k=0;k<20000;k++){const x=2+Math.floor(R()*(N-4))+.5,y=2+Math.floor(R()*(N-4))+.5;if(g[id(x|0,y|0)]!==k0||Math.hypot(x-x0,y-y0)<6||!free(x,y,.3,true))continue;
+      if(l){if(!D.doors.some(d=>d.l===l&&Math.hypot(d.x-x,d.y-y)<2.5))return[x,y]}else{let o=0;for(const[a,b]of[[.8,0],[-.8,0],[0,.8],[0,-.8]])if(free(x+a,y+b,.3,true))o++;if(o>=3)return[x,y]}}return null};
+  return{N,scroll,id,RG,MT,MSK,solid,town,sightBlock,heroSolid,free,los,tPass,MOBR:m=>BR[m.type]||0,MARTH:D.MARTH,M3MUL:D.M3MUL,FX2W:(k,t)=>(WIND[k]||[]).includes(t)?1:0,isle1}};
+module.exports={N,MT,MSK,RG,mobs:D.mobs,PROCW:D.PROCW,speed:D.speed,start:D.start,doors:D.doors,docks:D.docks,npcs:D.npcs||[],types:Object.keys(MT),floors:D.lays.map(floor)};

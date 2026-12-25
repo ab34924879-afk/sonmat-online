@@ -64,7 +64,8 @@ module.exports=class Hero{
   /* 이 유저의 화면을 처음부터 다시 채운다 (들어올 때, 층이나 마을로 옮길 때) */
   renew(){this.seen.clear();this.hs=null;this.ds=null;this.anew=true}
   send(e){this.events.push(e)}
-  get alive(){return!this.dead&&!this.voy&&!this.gone}
+  /* 끊기면 5초 동안 맞지 않는다. 그 보호는 1분에 한 번뿐: 끊었다 잇기를 되풀이해 피할 수 없다 */
+  get alive(){return!this.dead&&!this.voy&&!(this.gone&&this.spared)}
   /* ---------- 몸으로만 보이는 이웃 ---------- */
   folk(){const P=this.P,out=[];for(const m of this.room.nearMobs(P.lay,P.x,P.y,24)){if(m.own===this||(m.jz||0)>4)continue;let w=this.fw.get(m.sid);const s=m._sp,px=s?s.px:m._side?m._side[0]:0,py=s?s.py:m._side?m._side[1]:0;if(!w||w.body.type!==m.type)this.fw.set(m.sid,w={dx:0,dy:0,v:{h:1},body:{type:m.type,px:0,py:0}});w.dx=m.x;w.dy=m.y;w.body.px=px;w.body.py=py;w.u=this.room.tickN;out.push(w)}
     for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===P.lay){let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
@@ -125,9 +126,9 @@ module.exports=class Hero{
   /* 몸이 겹치지 않는 가장 가까운 빈자리에 내려선다 */
   setDown(x,y){const P=this.P,ok=(a,b)=>this.F.free(a,b,.26,false)&&!this.room.bodyAt(P.lay,a,b,this);for(let r=0;r<6;r+=.25)for(let i=0,n=r?Math.ceil(r*12):1;i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y)){P.x=X;P.y=Y;return true}}P.x=x;P.y=y;return false}
   /* 계단, 귀환, 부활, 배: 층이 바뀌거나 마을로 가는 것만 */
-  jump(x,y,l){if(!(isFinite(x)&&isFinite(y))||!W.floors[l])return false;if(this.voy)return l===0&&this.land(x,y);const P=this.P,R=this.room,town=l===0&&W.floors[0].town(x,y);if(!this.dead&&l===P.lay&&hyp(x-P.x,y-P.y)<1.2)return true;
-    /* 계단과 문 (그 앞에서 그 너머로), 귀환과 부활 (마을로) */const door=!this.dead&&W.doors.some(d=>d.l===P.lay&&d.tl===l&&hyp(d.x-P.x,d.y-P.y)<4&&hyp(d.tx-x,d.ty-y)<4),paid=!this.V||this.V.ret>R.time;/* 귀환은 주문서를 쓴 뒤에만 */if(this.dead?!town||R.time-this.downT<1:!door&&!(town&&paid)){R.reject(this,'jump','걸어서만 갈 수 있는 곳',{x,y,l});this.correct();return false}
-    if(this.V&&!door)this.V.ret=0;if(this.dead)this.wake();this.path.length=0;this.knp.length=0;this.ext=0;this.room.release(this);this.setLay(l);const free=this.F.free(x,y,.2,false);if(free)this.setDown(x,y);else{this.P.x=x;this.P.y=y}this.renew();if(hyp(this.P.x-x,this.P.y-y)>.05)this.correct();return true}
+  jump(x,y,l){if(!(isFinite(x)&&isFinite(y))||!W.floors[l])return false;if(this.voy)return l===0&&this.land(x,y);const P=this.P,R=this.room,town=l===0&&W.floors[0].town(x,y);if(!this.dead&&l===P.lay&&hyp(x-P.x,y-P.y)<1.2)return true;const q=this.V&&this.V.tp,tp=!this.dead&&q&&q.t>R.time&&q.l===l&&l===P.lay&&hyp(x-q.x,y-q.y)<1.5;
+    /* 계단과 문 (그 앞에서 그 너머로), 귀환과 부활 (마을로) */const door=!this.dead&&W.doors.some(d=>d.l===P.lay&&d.tl===l&&hyp(d.x-P.x,d.y-P.y)<4&&hyp(d.tx-x,d.ty-y)<4),paid=!this.V||this.V.ret>R.time;/* 귀환은 주문서를 쓴 뒤에만 */if(this.dead?!town||R.time-this.downT<1:!door&&!tp&&!(town&&paid)){R.reject(this,'jump','걸어서만 갈 수 있는 곳',{x,y,l});this.correct();return false}
+    if(this.V&&!door){if(tp)this.V.tp=null;else this.V.ret=0}if(this.dead)this.wake();this.path.length=0;this.knp.length=0;this.ext=0;this.room.release(this);this.setLay(l);const free=this.F.free(x,y,.2,false);if(free)this.setDown(x,y);else{this.P.x=x;this.P.y=y}this.renew();if(hyp(this.P.x-x,this.P.y-y)>.05)this.correct();return true}
   /* ---------- 때리기 ---------- */
   take(key,cap,per){const t=this.room.time;let b=this.tk.get(key);if(!b)this.tk.set(key,b={v:cap,t});b.v=Math.min(cap,b.v+(t-b.t)*per);b.t=t;if(b.v<1)return false;b.v-=1;return true}
   hit(q){const R=this.room,no=(c,w)=>{R.reject(this,'hit',w,{m:q.m,x:q.x,sk:q.k});this.send({k:'hr',s:q.s,w:9,m:q.m});return false};

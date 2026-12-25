@@ -7,8 +7,9 @@ const LIFE=12*3600,b64=b=>Buffer.from(b).toString('base64url'),same=(a,b)=>a.len
 class Auth{
   constructor(store){this.store=store;this.key=store.key();this.fails=new Map()}
   create(id,pw){if(!/^[a-z0-9_]{3,24}$/.test(id||'')||typeof pw!=='string'||pw.length<8)throw new Error('계정 이름은 영문 소문자와 숫자 3~24자, 비밀번호는 8자부터');const uid='t_'+id,salt=C.randomBytes(16);if(!this.store.addAccount(uid,salt,C.scryptSync(pw,salt,32)))throw new Error('이미 있는 계정');return uid}
-  login(id,pw,now=Date.now()){const f=this.fails.get(id);if(f&&f.n>=5&&now-f.t<60e3)throw new Error('잠시 뒤에 다시 시도하세요');const a=this.store.account('t_'+id),h=C.scryptSync(String(pw),a?a.salt:Buffer.alloc(16),32);
-    if(!a||!same(h,Buffer.from(a.hash))){if(this.fails.size>5000)this.fails.clear();this.fails.set(id,f&&now-f.t<60e3?{n:f.n+1,t:f.t}:{n:1,t:now});throw new Error('계정이나 비밀번호가 맞지 않아요')}this.fails.delete(id);return this.issue('t_'+id,now)}
+  /* 틀린 횟수는 접속한 곳마다 따로 센다: 남이 일부러 틀려도 주인은 막히지 않는다. 모두 합쳐서는 1분에 100번까지 */
+  login(id,pw,now=Date.now(),from=''){const all=this.fails.get('*'+id),key=id+'|'+from,f=this.fails.get(key);if(f&&f.n>=5&&now-f.t<60e3||all&&all.n>=100&&now-all.t<60e3)throw new Error('잠시 뒤에 다시 시도하세요');const a=this.store.account('t_'+id),h=C.scryptSync(String(pw),a?a.salt:Buffer.alloc(16),32);
+    if(!a||!same(h,Buffer.from(a.hash))){if(this.fails.size>5000)this.fails.clear();for(const[k,q]of[[key,f],['*'+id,all]])this.fails.set(k,q&&now-q.t<60e3?{n:q.n+1,t:q.t}:{n:1,t:now});throw new Error('계정이나 비밀번호가 맞지 않아요')}this.fails.delete(key);return this.issue('t_'+id,now)}
   issue(uid,now=Date.now()){const b=b64(JSON.stringify({u:uid,n:this.store.newSession(uid),e:Math.floor(now/1000)+LIFE}));return b+'.'+b64(this.sign(b))}
   sign(b){return C.createHmac('sha256',this.key).update(b).digest()}
   /* 맞으면 계정 번호, 아니면 null */

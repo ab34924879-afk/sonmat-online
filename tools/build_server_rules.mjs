@@ -28,14 +28,25 @@ ${line('const bMix=')}
 ${cut('let bPlR=null,bPl=null;','/* the latest appearance')}${line('const bLast=')}
 return{bNow,bWin,bLast,BIDLE}};
 `;
+/* 상점과 강화: 값과 파는 목록. 식이 바뀌면 여기서 멈춘다 */
+const cprice={};{const b=t.slice(one('const CONS={hp0:'),t.indexOf("SV.aticket=",one('const CONS={hp0:')));for(const m of b.matchAll(/(?:^|\n)\s*(?:const CONS=\{)?(\w+):\{name:'[^']*',price:(\d+)/g))cprice[m[1]]=+m[2];if(Object.keys(cprice).length!==22)throw new Error('CONS '+Object.keys(cprice).length)}
+const noshop=[...t.slice(one("if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if("),t.indexOf(')h+=',one("if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if("))).matchAll(/k!='(\w+)'/g)].map(m=>m[1]);const storeMax=+t.slice(one('const STORE_MAX='),one('const STORE_MAX=')+30).match(/=(\d+)/)[1];
+one("const sellPrice=k=>{const it=IT(k);return Math.max(5,Math.floor((it.price||0)*.4))+enhK(k)*25};");one("return opChar()?(t=='w'?15:t=='j'?9:10):t=='j'?0:9}");one("const steps=bl?1+Math.floor(R()*3):1;");
 const chr=`/* 자동으로 만든 파일. 고치지 마세요: node tools/build_server_rules.mjs (게임의 경험치 표, 전직, 자동 스킬, 스킬북 표 그대로) */
 'use strict';
 ${line('const MAXLV=49')}
 ${line('const BAG_MAX=')}
 ${cut('const AUTO={',']]};',true)}
 ${cut('const BOOK={','}};',true)}
+${line('const STARTER=new Set(')}
+${line('const ENH_RATE=')}
+${line('const WEPCAT=[')}
+${line('const SHOPCAT={')}
+/* 상점에 놓이는 물건인가. 게임 renderShop의 조건 그대로 */
+const stocked=(k,it,cat,few)=>!${cut("(!it.price||(few&&!STARTER.has(k))||(cat=='staff'","continue;",true).replace(/continue;$/,'')};
+const CPRICE=${JSON.stringify(cprice)},NOSHOP=${JSON.stringify(noshop)},STORE_MAX=${storeMax};
 const START_W={knight:null,elf:'bw_hunt',mage:'st_oak'};
-module.exports={MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W};
+module.exports={MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};
 `;
 one("elf:{w:'bw_hunt',txt:");one("mage:{w:'st_oak',txt:");one("const xpNeed=L=>XPN[Math.min(MAXLV,L)]");
 one('B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3;');one('const bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8)');

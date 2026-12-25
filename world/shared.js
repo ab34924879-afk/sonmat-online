@@ -28,7 +28,7 @@ function open(){if(ws||!G.started)return;clearTimeout(tryT);X.uid=G.uid()||sessi
   w.onmessage=e=>{if(w!==ws)return;heard=now();if(typeof e.data==='string'){X.stat.bytes+=e.data.length;let j;try{j=JSON.parse(e.data)}catch(er){return}if(j.k==='hi')hi(j);else if(j.k==='e'){for(const v of j.e)try{event(v,j.t)}catch(er){console.error('srv',v.k,er)}}}else{X.stat.bytes+=e.data.byteLength;snap(new DataView(e.data))}};
   w.onclose=e=>{if(w!==ws)return;lost();if(e.code===4003||e.code===4005){clearTimeout(tryT);tryT=-1;banner(e.code===4003?'로그인이 끝났어요. 다시 로그인해 주세요':'이 계정에 캐릭터가 없어요')}if(e.code===4009){/* 같은 계정이 다른 창에서 들어왔다: 서로 밀어내지 않게 이쪽은 멈춘다 */clearTimeout(tryT);tryT=-1;banner('다른 창에서 접속해서 이 창은 멈췄어요. 새로고침하면 이 창에서 이어 할 수 있어요')}};w.onerror=()=>{}}
 function lost(){if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}if(up)X.stat.cut++;up=false;X.hold=true;banner('서버와 다시 연결하는 중');clearTimeout(tryT);tryT=setTimeout(open,back);back=Math.min(5000,back*1.7)}
-function hi(j){X.own=!!j.own;if(j.uid)X.uid=j.uid;if(j.me){me0={};pend=[];castN=0;V.h=0;V.m=0;mine(j.me,true)}types=j.types;dtS=j.dt*1000;me=j.id;if(ep!==j.ep){ep=j.ep;aid=+localStorage.getItem(akey())||0}seq=Math.max(seq,j.s);fix=j.i;kn=j.kn;off=null;clear();up=true;back=500;X.hold=false;banner('');X.test=j.test;if(hyp(j.x-G.P.x,j.y-G.P.y)>.05||j.l!==G.lay)G.warp(j.x,j.y,j.l);lay=G.lay;lx=G.P.x;ly=G.P.y;sx=NaN}
+function hi(j){X.own=!!j.own;if(j.uid)X.uid=j.uid;if(j.me){me0={};pend=[];castN=0;V.h=0;V.m=0;mine(j.me,true)}types=j.types;dtS=j.dt*1000;me=j.id;for(const q of TR.values())setTimeout(()=>send(q.m),0);if(ep!==j.ep){ep=j.ep;aid=+localStorage.getItem(akey())||0}seq=Math.max(seq,j.s);fix=j.i;kn=j.kn;off=null;clear();up=true;back=500;X.hold=false;banner('');X.test=j.test;if(hyp(j.x-G.P.x,j.y-G.P.y)>.05||j.l!==G.lay)G.warp(j.x,j.y,j.l);lay=G.lay;lx=G.P.x;ly=G.P.y;sx=NaN}
 function clear(){for(const m of M.values())m.gone=1;for(let i=G.mobs.length-1;i>=0;i--)if(G.mobs[i].net)G.mobs.splice(i,1);for(let i=G.drops.length-1;i>=0;i--)if(G.drops[i].net)G.drops.splice(i,1);M.clear();DR.clear();for(const u of H.values())G.NET.gone(u.uid);H.clear();Q.length=0;G.eproj.length=0;G.TELE.length=0;if(G.target&&G.target.net)G.target=null;G.stop()}
 /* ---------- 받은 상태 ---------- */
 function mk(id,ti,life,hx,hy,mx){const type=types[ti],t0=G.MT[type],t=t0.hp===mx?t0:Object.assign({},t0,{hp:mx});return{net:true,sid:id,life,type,t,x:0,y:0,hx,hy,hp:t.hp,st:'idle',wt:9,tx:0,ty:0,cd:9,fl:0,dead:false,die:0,resp:1e9,face:1,ph:Math.random()*6,aggro:false,lunge:0,lay:G.lay,b:[],na:0,hpT:0,bossUp:true}}
@@ -41,7 +41,7 @@ function snap(v){let p=3;if(v.getUint8(2)!==G.lay)return;/* 내가 방금 떠난
   for(let i=0;i<nh;i++,p+=8){const id=v.getUint16(p,true),u=H.get(id)||(H.set(id,{id,uid:'',b:Object.assign([],{leap:2.2})}),H.get(id)),b=u.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2]]);b.push([t,v.getUint16(p+2,true)/96,v.getUint16(p+4,true)/96]);if(b.length>40)b.shift();u.d=v.getUint8(p+6)/256*TAU;u.fl=v.getUint8(p+7)}
   for(let i=0;i<ng;i++,p+=2){const id=v.getUint16(p,true),u=H.get(id);if(u){H.delete(id);if(u.uid)G.NET.gone(u.uid)}}}
 /* 두 상태 사이의 자리. 다음 상태가 늦으면 가던 쪽으로 잠깐만 더 간다 */
-function at(b,t){while(b.length>2&&b[1][0]<=t)b.shift();const A=b[0],B=b[1];if(!B||t<=A[0]||b.leap&&hyp(B[1]-A[1],B[2]-A[2])>b.leap/* 순간이동은 미끄러지지 않고 그 자리에 나타난다 */)return[A[1],A[2],A[3],A[4]];const u=Math.min(1,(t-A[0])/(B[0]-A[0]||1));let e=(B[3]||0)-(A[3]||0);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,(A[3]||0)+e*u,(A[4]||0)+((B[4]||0)-(A[4]||0))*u]}
+function at(b,t){while(b.length>2&&b[1][0]<=t)b.shift();const A=b[0],B=b[1];if(!B||t<=A[0]||b.leap&&hyp(B[1]-A[1],B[2]-A[2])>b.leap/* 순간이동은 미끄러지지 않고 그 자리에 나타난다 */)return[A[1],A[2],A[3],A[4]];const u=Math.min(1,(t-A[0])/(B[0]-A[0]||1));let e=(B[3]||0)-(A[3]||0);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;/* 몸을 반대로 돌린 것: 사이의 옆모습을 지나가지 않는다 */if(e>1.6||e<-1.6)e=u<.5?0:e;return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,(A[3]||0)+e*u,(A[4]||0)+((B[4]||0)-(A[4]||0))*u]}
 const byU=new Map();X.at=uid=>{const u=byU.get(uid);if(!u||!u.b.length||off==null)return null;return at(u.b,srvT())};
 /* ---------- 받은 일 ---------- */
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dot','curse','enr']);
@@ -51,6 +51,8 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);m.hpT=T;die(m,e.u)}return}
   case'award':if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
   case'me':mine(e.v);return;
+  case'tr':{const q=TR.get(e.n);if(q){TR.delete(e.n);q.r(e.v)}return}
+  case'tp':G.teleport(e.x,e.y,e.l);return;
   /* 3단계: HP, MP, 버프는 서버의 것 */
   case'vit':V.h=e.h;V.m=e.m;while(pend.length&&pend[0][0]<=e.n)pend.shift();return;
   case'bf':P.buffs=e.b.map(b=>({kind:b[0],mul:b[1],t:b[2]})).concat(P.buffs.filter(b=>b.kind==='curse'));return;
@@ -82,14 +84,19 @@ function die(m,u){const P=G.P;m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk
 /* ---------- 상: 번호가 있어서 다시 받아도 한 번만 들어간다 ---------- */
 /* 서버가 가진 캐릭터: 받은 그대로 보여 준다. 기기에서 바꿔도 0.4초 안에 서버의 것으로 돌아온다 */
 let me0={};const FLD=['lv','xp','cls','clsLv','gold','gender','nm'];
-function mine(v,first){Object.assign(me0,v);const P=G.P,l0=P.lv;for(const k of FLD)if(k in v)P[k]=v[k];for(const k of['hpA','learn'])if(v[k])P[k]=v[k].slice();if(v.bag)G.INV.bag=v.bag.slice();if(v.eq){for(const k in G.INV.eq)G.INV.eq[k]=null;Object.assign(G.INV.eq,v.eq)}if(v.cons)for(const k in G.CONS){const n=(v.cons[k]||0)-G.CONS[k].get();if(n)G.CONS[k].add(n)}
+function mine(v,first){Object.assign(me0,v);const P=G.P,l0=P.lv;for(const k of FLD)if(k in v)P[k]=v[k];for(const k of['hpA','learn'])if(v[k])P[k]=v[k].slice();if(v.bag)G.INV.bag=v.bag.slice();if(v.store)P.store=v.store.slice();if(v.sc)P.sc=Object.assign({},v.sc);if(v.bank!=null)P.bank=v.bank;for(const[a,b]of[['bid','bag'],['sid','store'],['eid','eq'],['lk','lock']])if(v[a])X.ids[b]=v[a];if(v.eq){for(const k in G.INV.eq)G.INV.eq[k]=null;Object.assign(G.INV.eq,v.eq)}if(v.cons)for(const k in G.CONS){const n=(v.cons[k]||0)-G.CONS[k].get();if(n)G.CONS[k].add(n)}
   if(first)P.hpP=[];else if(P.lv>l0){G.SND.play('lvlUp');G.lvFx();G.log(`레벨 ${P.lv}! 최대 체력 ${G.maxHp()}`,'#ffd23f')}P.hp=Math.min(P.hp,G.maxHp());sel0=mineSig();G.refresh()}
-let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.learn,G.INV.bag,G.INV.eq]);
+let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.learn,G.INV.bag,G.INV.eq,G.P.store,G.P.bank,G.P.sc]);
 function shown1(a){X.got=(X.got||0)+1;if(a.d){const d=a.d;G.SND.play(d.k==='item'?'pick':'coin');if(d.k==='gold')G.log(`금화 ${d.n}을(를) 주웠습니다.`,'#ffd23f');return}const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));for(const[k,n]of a.bk||[]){G.SND.play(n?'pick':'dropRare');G.log(n?`스킬북 조각을 얻었습니다. (${n}개)`:'스킬북을 얻었습니다! 스킬 창(K)에서 확인하세요.','#ffd23f')}}
 let V={h:0,m:0},pend=[],castN=0;
 /* 스킬: MP를 쓴 스킬이면 먼저 "썼다"고 말하고, 그 사이에 나온 말(돌격, 당기기)은 그 뒤에 보낸다. MP는 서버의 답이 올 때까지 미리 빼 둔다 */
 X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send({t:'cast',k,i:castN,u:X.hu||undefined})}L.forEach(send)}};
 function vit(){const P=G.P;if(V.h>0&&!P.dead)P.hp=V.h;if(!P.dead)P.mp=Math.max(0,pend.reduce((a,p)=>a-p[1],V.m))}
+/* 거래 (사기, 팔기, 창고, 강화, 잠금): 하고 싶은 일만 보내고 서버의 답을 기다린다. 답이 {why}면 안 된 것이고 아무것도 바뀌지 않았다.
+   끊겨서 답을 못 받으면 다시 이어졌을 때 같은 번호로 또 묻는다: 서버는 같은 번호를 두 번 하지 않는다.
+   ids: 장비마다의 번호 {bag:[], store:[], eq:{칸:번호}, lock:{번호:1}} 순서는 INV.bag, P.store와 같다 */
+X.ids={bag:[],store:[],eq:{},lock:{}};const TR=new Map(),trn=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+X.trade=o=>new Promise(r=>{if(!X.own||!up){r({why:'서버와 연결된 뒤에 할 수 있어요'});return}if(TR.size){r({why:'앞의 거래를 마치는 중이에요'});return}const n=trn(),m=Object.assign({},o,{t:'tr',n});TR.set(n,{m,r});send(m);setTimeout(()=>{if(TR.delete(n))r({why:'서버의 답이 늦어요. 가방과 금화를 확인해 주세요',late:1})},15000)});
 X.own=false;X.cmd=o=>{if(up)send(o);else G.toast('서버와 연결된 뒤에 할 수 있어요')};
 let aid=0;const akey=()=>'sonmat-srv-aid:'+X.uid+':'+ep;
 function awards(){let any=false;while(AW.length){const a=AW[0];if(a.i<=aid){X.stat.dupAward++;AW.shift();send({t:'ack',i:aid});continue}

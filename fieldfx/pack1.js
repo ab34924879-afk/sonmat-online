@@ -28,10 +28,10 @@ M.attack=(o,{smp,now,rnd})=>{const f=M.on&&o&&o.mob&&T[o.mob.type];if(!f)return 
 /* blows landing within 60 ms: the second and third are quieter, more are left out */
 M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=now(),n=t-ht>.06?0:hn;if(n>2){note('hit',o.by,'생략: 0.06초 안의 '+(++hn)+'번째');return true}
   const v=M.vol*[1,.5,.35][n];if(DK.on&&DK.by[o.by])DK.hit(t);const ok=smp(DIR[M.rev]+f[1],{rate:rnd(.97,1.03),v});note('hit',o.by,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;if(!n)ht=t;hn=n+1;return true};
-/* under test, off unless ?duck=1.5 or ?duck=2 (dB; or PACK1.duck.on at run time): while a worm's blow or an arrow lands, the hero's cry and the weapon sounds
+/* 2 dB for 0.1 s, chosen by the maker's listening check (?duck=0 or ?duck=1.5 to compare, or PACK1.duck.on at run time): while a worm's blow or an arrow lands, the hero's cry and the weapon sounds
    that sound at that very moment step back by that much for 0.1 s (down in 5 ms, back up over the last 30 ms). The blow itself, the music and every other sound stay as they are.
    Blows close together share one step back: never deeper, and never longer than 0.12 s in all */
-const DK={on:Math.min(2,+(/[?&]duck=(1\.5|2)(?![\d.])/.exec(location.search)||[])[1]||0),ms:.1,max:.12,by:{sworm:1,bandit:1},re:/^(hero\/|vo_|wep\/|hit_)/,n:0};
+const DK={on:+(/[?&]duck=(0|1\.5|2)(?![\d.])/.exec(location.search)||[0,2])[1],ms:.1,max:.12,by:{sworm:1,bandit:1},re:/^(hero\/|vo_|wep\/|hit_)/,n:0};
 let ds=-9,de=-9,dl=[];
 const low=x=>x.v*Math.pow(10,-DK.on/20),up=(x,t)=>{const e=de;x.g.setValueAtTime(low(x),Math.max(t,e-.03));x.g.linearRampToValueAtTime(x.v,e)};
 DK.hit=t=>{const run=t<de;if(!run)ds=t;const e=Math.min(t+DK.ms,ds+DK.max);if(run&&e<=de)return;const was=de;de=e;dl=dl.filter(x=>x.e>t);
@@ -52,8 +52,8 @@ M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['t
    v: 1.2 x music .5 x master .8 = .48 of the file, the level the maker asked for; the 56% above is never applied to them.
    Places with a song of their own (desert, orc and frost wilds, volcano, sea) keep it. sm_r2_desert is for the village 붉은모래, not the desert */
 const N9={on:/[?&]bgm9=1\b/.test(location.search),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_(r[23]|ab1)_/.test(t||''),
-  /* AB1: the maker's reworked ember, dungeon and field songs (WAV, for comparing only), instead of their R2 with ?bgm9=1&ab1=1, or PACK1.nine.ab at run time. Same level */
-  ab:/[?&]ab1=1\b/.test(location.search),wav:t=>/^sm_ab1_/.test(t||''),gap:()=>3000+Math.random()*3000};
+  /* AB1: the maker's reworked ember, dungeon and field songs, chosen over their R2 (?ab1=0, or PACK1.nine.ab=false at run time, for the R2). Same level. WAV until the maker's compressed files come */
+  ab:!/[?&]ab1=0\b/.test(location.search),wav:t=>/^sm_ab1_/.test(t||''),gap:()=>3000+Math.random()*3000};
 const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'},area=k=>AREA[k]&&(N9.ab&&k!='harbor'?AREA[k].replace('_r2_','_ab1_'):AREA[k]);
 /* a boss fight: a living boss on this floor within 14 tiles that is after the player or was struck in the last 6 s.
    The boss goes down: 4 s later the song of the place comes back at once (won); in a dungeon it starts from its beginning (ready) and crosses in 1.2 s.

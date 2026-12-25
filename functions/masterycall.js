@@ -1,0 +1,22 @@
+/* 손맛 온라인 · 무기 숙련 기록 함수 (시험 단계: index.js 에 넣지 않았으므로 배포되지 않는다)
+   문서 mastery/{uid} 는 이 함수만 쓴다. 게임은 자기 것을 읽기만 한다. 캐릭터 저장(saves)은 읽기만 하고 고치지 않는다. */
+'use strict';
+const M = require('./mastery');
+
+function heroOf(raw, slot) {
+  let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) { return null; }
+  const c = o && (Array.isArray(o.slots) ? o.slots[slot] : slot === 0 ? o : null);
+  return c && c.lv >= 1 ? { nm: String(c.nm || '').slice(0, 24), lv: Math.floor(c.lv) } : null;
+}
+/* 같은 계정의 요청이 겹쳐도(두 기기) 하나씩 처리되도록 트랜잭션으로 읽고 쓴다 */
+async function run(db, uid, m, now = Date.now()) {
+  if (!m || ![0, 1, 2].includes(m.slot)) return { ok: false, why: 'slot' };
+  return db.runTransaction(async t => {
+    const [s, r] = await t.getAll(db.doc(`saves/${uid}`), db.doc(`mastery/${uid}`));
+    const { doc, out } = M.handle(r.exists ? r.data() : null, heroOf(s.exists && s.data().data, m.slot), m, now);
+    if (doc) t.set(r.ref, doc);
+    return out;
+  });
+}
+module.exports = { run, heroOf };
+// 승인 뒤 켤 때: exports.mastery = onCall({ region, cors: true, ... }, req => run(getFirestore(), req.auth.uid, req.data)) 와 firestore.rules 의 mastery 읽기 규칙이 함께 필요하다

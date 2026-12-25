@@ -929,7 +929,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/lanes.js?v=626"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
-<script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
+<script src="world/mastery.js?v=1"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
@@ -8534,11 +8534,7 @@ const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별�
    a class change or a two-hand weapon can put 1-2 pieces past 30, and they stay in the bag, in the save and on screen */
 const BAG_MAX=30;
 /* new tiers reuse an existing model, recoloured: b = model key, t = [tint colour, strength, glow] */
-/* 견습 8~9레벨 선택 장비 시험 후보 (?sqpack=1 에서만 있다). 그림은 이미 있는 반지를 빌려 쓴다. hitp 는 명중률 %p */
-if(/[?&]sqpack=1\b/.test(location.search))Object.assign(ITEMS,{
-  sol_rhit:{slot:'r',name:'민첩의 반지',hitp:3,price:2000,desc:'손끝이 가벼워지는 반지. 빗나가는 공격이 줄어요'},
-  sol_rmp:{slot:'r',name:'지혜의 반지',mp:15,price:2000,desc:'마음을 맑게 하는 반지. 스킬을 더 오래 쓸 수 있어요'}});
-const HLOOK=window.HLOOK={sol_rhit:{b:'r_pulse',t:[0,0,0]},sol_rmp:{b:'r_spring',t:[0,0,0]},b_sword:{b:'w_practice',t:[0xd8e0e6,.3,0]},b_bow:{b:'bw_hunt',t:[0xc8a878,.2,0]},b_staff:{b:'st_oak',t:[0x9a6a40,.1,0]},sol_sword:{b:'w_iron',t:[0,0,0]},sol_dagger:{b:'w_dagger',t:[0,0,0]},sol_two:{b:'w_great',t:[0,0,0]},sol_staff:{b:'st_oak',t:[0,0,0]},sol_shirt:{b:'s_cotton',t:[0,0,0]},sol_cape:{b:'c_wander',t:[0,0,0]},
+const HLOOK=window.HLOOK={b_sword:{b:'w_practice',t:[0xd8e0e6,.3,0]},b_bow:{b:'bw_hunt',t:[0xc8a878,.2,0]},b_staff:{b:'st_oak',t:[0x9a6a40,.1,0]},sol_sword:{b:'w_iron',t:[0,0,0]},sol_dagger:{b:'w_dagger',t:[0,0,0]},sol_two:{b:'w_great',t:[0,0,0]},sol_staff:{b:'st_oak',t:[0,0,0]},sol_shirt:{b:'s_cotton',t:[0,0,0]},sol_cape:{b:'c_wander',t:[0,0,0]},
   a_valor:{b:'a_plate',t:[0x3a6ad8,.45,0]},h_valor:{b:'h_guard',t:[0x3a6ad8,.45,0]},g_valor:{b:'g_guard',t:[0x3a6ad8,.45,0]},b_valor:{b:'b_guard',t:[0x3a6ad8,.45,0]},
   a_dragon:{b:'a_plate',t:[0xc0281e,.5,.1]},h_dragon:{b:'h_guard',t:[0xc0281e,.5,.1]},g_dragon:{b:'g_guard',t:[0xc0281e,.5,.1]},b_dragon:{b:'b_guard',t:[0xc0281e,.5,.1]},
   a_gale:{b:'a_sylph',t:[0x2a64c8,.74,0,0xd8a838]},h_gale:{b:'h_sylv',t:[0x2a64c8,.72,0,0xd8a838]},g_gale:{b:'g_sylv',t:[0x2a64c8,.72,0,0xd8a838]},b_gale:{b:'b_elf',t:[0x2a64c8,.72,0,0xd8a838]},
@@ -9560,8 +9556,7 @@ function drinkMp(){if(window.DUEL&&DUEL.busy())return;
    plus spell power: a quarter of the level, the staff's SP and gear attack */
 const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+((IT(INV.eq.sh)||{}).sp||0)+gearSum('atk')+(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?3:0)+(window.J2?J2.sp():0);
 /* b318 to-hit: every blow and every knight/elf skill can miss against high level or heavy armour; a mage's spells always land: equal level and ordinary armour hit about 9 times in 10 */
-function hitChance(m){const v=hitBase(m),b=SQPACK?gearSum('hitp')*.01:0;return b?Math.min(.99,v+b):v}
-function hitBase(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,lv-P.lv);return Math.max(.45,Math.min(.97,.95-.03*up-.006*Math.max(0,df-P.lv*.6)+.01*enhK(INV.eq.w)+(P.cls=='elf'&&wKind()=='bow'?.04:0)))}
+function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,lv-P.lv);return Math.max(.45,Math.min(.97,.95-.03*up-.006*Math.max(0,df-P.lv*.6)+.01*enhK(INV.eq.w)+(P.cls=='elf'&&wKind()=='bow'?.04:0)))}
 function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.85,df/(df+lv+6)*1.4);m.aggro=true;if(m.st!='return')m.st='chase';
   if(gl){/* glance: sparks where the blade met the armour, the arm is thrown back */SND.play('clang',{big:!!m.t.boss});P.bnc=.16;P.bjx=m.x-m.y<P.x-P.y?2.2:-2.2;for(let i=0;i<(LQ<2?7:4);i++){const a=R()*6.283,v=2.5+R()*3.5;parts.push({x:m.x+(P.x-m.x)*.25,y:m.y+(P.y-m.y)*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:20+R()*8,vz:30+R()*40,t:0,life:.22,ln:true,col:i%2?'#ffd890':'#ffffff'})}}
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
@@ -9691,8 +9686,8 @@ const ISLEDROP={gold:0.6,
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
 const RESPF=.5;function kill(m){
-  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}if(SQSAFE)sqKills++;m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
-  P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);const dn0=drops.length;
+  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
+  P.xp+=m.t.xp;if(window.MASTERY)MASTERY.kill(m);if(window.SK40)SK40.kill(m);const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*(GROW&&m.t.lv>4?.3:ISLEDROP.gold)+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
   if(isle)ISLEDROP.drop(m,isle);else{
@@ -9882,16 +9877,11 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 /* monster MR: bosses and spell casters carry it, brutes have none */
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
-/* 1레벨 견습 보호 시험 (?sqpack=1 이면 b2 가 기본, ?sqsafe=a|b|b2|c|k3 로 바꾸고 0 이면 끔). 견습 1레벨이 4레벨 이하 일반 몬스터에게 맞을 때만 걸리고, 2레벨부터는 아무것도 바뀌지 않는다. 저장하는 값은 없다.
-   a 받는 피해 35% 감소 (?sqsafev= 로 배율) · b 몬스터의 공격 간격 1.5배와 마을 앞 배치 · b2 공격 간격 1.5배만, 배치는 그대로 · c 체력이 40% 아래면 한 대에 1만 받음 · k3 c와 같지만 접속 뒤 첫 3마리까지만 */
-const SQSAFE=SQPACK?(new URLSearchParams(location.search).get('sqsafe')||'b2'):'',SQSAFEV=parseFloat(new URLSearchParams(location.search).get('sqsafev'))||0;let sqKills=0;
-const sqNew=m=>!!SQSAFE&&P.cls=='squire'&&P.lv==1&&!!m&&!!m.t&&!m.t.boss&&!m.t.guard&&(m.t.lv||1)<=4;
-if(SQSAFE=='b')for(const m of mobs){/* 마을 바로 앞에는 이끼방울만 남기고, 2레벨 몬스터는 집을 바깥으로 옮긴다. 마릿수는 그대로 */
-  if(!['bslime','mushr','goblin'].includes(m.type)||dC(m.hx,m.hy)>=VRL+7)continue;const a0=Math.atan2(m.hy-C,m.hx-C);
-  for(let t=0;t<60;t++){const a=a0+(t%2?1:-1)*(t>>1)*.05,r=(VRL+7+t%5*.8)*WSC,x=C+Math.cos(a)*r,y=C+Math.sin(a)*r;if(spotOk(()=>dR(x,y)>RURL+1.5,x,y)){m.x=m.hx=m.tx=x;m.y=m.hy=m.ty=y;break}}}
-function sqGuard(d,m){if(!sqNew(m))return d;if(SQSAFE=='a')return Math.max(1,Math.round(d*(SQSAFEV||.65)));if((SQSAFE=='c'||SQSAFE=='k3'&&sqKills<3&&P.xp<60)&&P.hp<=maxHp()*(SQSAFEV||.4))return 1;return d}
+/* 견습 1레벨 보호 (견습 패키지 ?sqpack=1, ?sqsafe=0 이면 끔): 보통 몬스터가 1레벨 견습을 때리거나 쏘는 간격만 1.5배. 한 대의 피해, 몬스터의 공격력, 체력, 배치는 그대로이고
+   2레벨이 되거나 다른 직업이면 원래 간격이다. 저장하는 값은 없다 */
+const SQSAFE=SQPACK&&!/[?&]sqsafe=0\b/.test(location.search),sqCd=m=>SQSAFE&&P.cls=='squire'&&P.lv==1&&!m.t.boss&&!m.t.guard?1.5:1;
 function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=sqGuard(mobBlow(m,k,mag),m);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -11129,7 +11119,7 @@ SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').jo
 /* b521: the beginner speed potion is the speed potion's bottle, smaller, with pale olive liquid and a plain leather neck */
 SV.spd0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.spd.split('#70f09a').join('#d6e88a').split('#14703a').join('#66752a').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
 const cicon=k=>svgFill(SV[k]||'');
-const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',it.hitp?`명중 +${sv(it,'hitp',e)}%`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
+const stat=(it,e=0)=>[it.dmg?`데미지 ${it.dmg[0]+e}~${it.dmg[1]+e}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',(it.def||isArmEnh(it)&&e)?`AC -${(it.def||0)+(it.dmg?0:e)}${e&&!it.dmg?` (강화 +${e})`:''}`:'',(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초`:'',it.mr?`마법방어 +${it.mr}`:'',isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
 const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 8~17 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
   hp:{name:'일반 물약',price:20,desc:'체력을 12~30 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 물약',price:60,desc:'체력을 35~55 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
@@ -11270,7 +11260,6 @@ const STARTER=new Set(['w_dagger','w_iron','bw_hunt','st_oak','of_orb1','of_book
    솔빛 전용 하위 무기(ITEMS 의 sol_)는 따로 두고 기존 무기의 능력치는 그대로 둔다. 가격은 추천안(한 벌 575금화), 강화 주문서 150금화와 되팔기 30%는 성장 시험값 */
 if(SQPACK){Object.entries({p_cloth:40,g_leather:45,b_leather:45,h_leather:55,sh_wood:60,a_leather:100}).forEach(([k,v])=>{ITEMS[k].price=v});CONS.enh.price=CONS.aenh.price=150;/* 6~9레벨에 금화를 모아 살 목표 장비 (2차 검수에서 시험판 적용 승인). 이미 있는 장비 그대로이고 가격만 시험값이다. 전직 뒤에도 쓴다. 마력이 깃든 바지는 고르는 장비 */
   if(!/[?&]sqgoal=0\b/.test(location.search))for(const[k,v]of Object.entries({r_life:1500,r_power:2000,c_ember:3500,p_vigor:5000,p_arcane:5000})){ITEMS[k].price=v;STARTER.add(k)}
-  if(!/[?&]sqgoal=0\b/.test(location.search))for(const k of['sol_rhit','sol_rmp'])STARTER.add(k);
   ITEMS.b_bow.dmg=[1,2];
   for(const k of['w_dagger','w_iron','s_cotton','c_wander'])STARTER.delete(k);for(const k of['sol_sword','sol_dagger','sol_two','sol_staff','sol_shirt','sol_cape'])STARTER.add(k)}
 let shopStarter=false;
@@ -11634,7 +11623,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
   itTip.innerHTML=h;itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
-const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,hitp:v=>`명중 +${v}%`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
+const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
 itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;const t=b.dataset.tip;
   if(t=='eq'&&sel&&sel.startsWith('b:')){equipFromBag(+sel.slice(2));sel=null}
   else if(t=='use'&&sel&&sel.startsWith('c:')){const k=sel.slice(2);if(CTY[k]){sel=null;startPick(CTY[k],k[0]=='b')}else if(SFT[k]){sel=null;safePick(SFT[k])}else{CONS[k].use();if(k=='tp'||k=='ret'){sel=null;closeUI()}}}
@@ -11657,7 +11646,7 @@ function renderEq(){
     /* gear in the bag that fits this slot: tap to wear or swap */
     const fit=INV.bag.map((b,i)=>[b,i]).filter(([b])=>{const t=IT(b);return t&&(t.slot==s||(t.slot=='r'&&(s=='r1'||s=='r2')))});
     info+=fit.length?`<div class="swap"><small>가방에서 바꿔 끼우기</small>${fit.map(([b,i])=>{const t=IT(b),lock=!clsOk(t);return `<button data-wear="${i}" ${lock?'class="lock"':''}>${icon(b)}<span>${nameH(b)}<em>${stat(t,enhK(b))}</em></span></button>`}).join('')}</div>`:'<div class="swap"><small>가방에 이 칸에 맞는 장비가 없어요. 상점에서 사 오세요.</small></div>'}
-  $('eqInfo').innerHTML=info;
+  $('eqInfo').innerHTML=info;if(window.MASTERY)MASTERY.draw(1);
 }
 function openInv(){sel=null;renderInv();showUI('invOv');fitInv()}
 function fitInv(){if(window.fitInvPC&&fitInvPC())return;const pn=$('invOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');
@@ -13314,6 +13303,7 @@ if(window.HOMES)HOMES.init({C,O,id,iso,free,people:()=>NET.list(),drain:gDrain,P
 if(window.HOMES&&P.pos0){const q=HOMES.resume(P.pos0);if(q){P.x=q.x;P.y=q.y}}P.pos0=null;
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
 /* B-080 사냥 정보 게시판 (world/huntboard.js): after monsters, shops and lanes are all in place, so nothing already placed moves */
+if(window.MASTERY)MASTERY.apply({P:()=>P,acct:()=>ACCT||'-',slot:()=>SLOT??0,on:()=>started&&SLOT!=null,open:()=>uiOpen,log,toast,kind:()=>{const w=wpn();if(!w)return-1;const k=wKind();return k=='staff'?4:k=='bow'?3:k!='sword'?-1:w.dagger?0:w.hands==2?2:1},hero:i=>{const s=readBox().slots[i];return s&&s.lv?{nm:String(s.nm||''),lv:s.lv}:null}});
 if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
 if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:()=>layOf(P),zone:()=>zoneOf(P.x,P.y)||'',zoom:()=>MMZ,showUI,closeUI,click:()=>SND.play('click'),/* 가게 안의 주인은 그 건물 한가운데에 표시 */at:n=>{const b=n.inside&&BLD.find(b=>b.npc===n);return b?b.n?[b.i+b.n/2-.5,b.j+b.n/2-.5]:[b.i+.7,b.j+.7]:[n.x,n.y]},
@@ -13614,7 +13604,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
-      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1)*((SQSAFE=='b'||SQSAFE=='b2')&&sqNew(m)?SQSAFEV||1.5:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
+      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1)*sqCd(m);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{
@@ -16776,7 +16766,7 @@ function draw(){
   for(const r of NET.seen()){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-60||Y>H+150)continue;const fz=10.5/Math.sqrt(ZM),pt=NET.inParty(r),sel=r.uid===OSEL||r.uid===PSEL,hb=r.v.h!=null&&!(window.DUEL&&DUEL.hides(r.uid)),hy=Y-heroHeadH(),pc=pnPC(),shn=pt||sel,nk=pc?r._nk||0:0,top=npBarTop(hy,6)-(pc?nk*pnLift()+(r._up||0):0),nm=r.v.n||'모험가';/* b439: no level over heads (the party panel still shows it) *//* b439: every adventurer shows an HP bar; the name only for party members and the one selected by a click */if(hb){const x0=X-19,hr=Math.max(0,Math.min(1,r.v.h/100));ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);ctx.fillStyle=hr>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):hr>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*hr,4)}ctx.font=`${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.8)';const ny=npNameY(hy,hb?6:0,fz);if(pc){if(nk)PNT.push([nm,X,hy,pt?'#a8f0b8':'#bfe0ff',nk])}else if(shn){ctx.strokeText(nm,X,ny);ctx.fillStyle=pt?'#a8f0b8':'#bfe0ff';ctx.fillText(nm,X,ny)}
     if(r.say&&r.say.t>0){r.say.t-=frameDt;sayBubble(r.say,X,shn&&!pc?ny-fz*.9:!hb&&nk?npNameY(hy,0,pnFz())-pnFz()*.9:hb?top-2/ZM:hy-NP_HG/ZM)}}
   if(P.say&&P.say.t>0&&!P.dead){P.say.t-=frameDt;const[X,Y]=isoP();sayBubble(P.say,X,pHpTop(Y)-2/ZM)}
-  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk])}
+  if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk]);if(window.MASTERY)MASTERY.over(ctx,X,top-4/ZM,pnFz()*.92)}
   for(const a of PNT)pnText(...a);
   ctx.textAlign='center';
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}

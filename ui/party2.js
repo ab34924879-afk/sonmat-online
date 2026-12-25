@@ -117,13 +117,13 @@ const grd=(g,x0,y0,x1,y1,...s)=>{const l=g.createLinearGradient(x0,y0,x1,y1);s.f
 function gem(kind,w,h){return spr(kind+w+'x'+h,w,h,g=>{g.fillStyle=kind=='hp'?grd(g,0,0,0,h,'#ff5d44','#dd2a1d','#a5150f'):grd(g,0,0,0,h,'#7ab9ff','#3d86f5','#2458c4');g.fillRect(0,0,w,h);
   const i=LQ[kind];if(i.naturalWidth){g.globalCompositeOperation='overlay';g.globalAlpha=.75;const s=w/420;g.drawImage(i,60,48-h/s/2,420,h/s,0,0,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1}
   g.fillStyle=grd(g,0,0,0,h,'rgba(255,240,228,.5)','rgba(255,255,255,.1)','rgba(0,0,0,0)','rgba(0,0,0,.34)');g.fillRect(0,0,w,h)})}
-/* o: 바깥 어두운 선, e: 금속. 칸 둘(HP, MP)은 금속 한 줄로 나눈다 */
+/* 살아 있으면 HP 칸은 화면에서 적어도 3px 보인다(보이는 폭만, 값은 그대로). o: 바깥 어두운 선, e: 금속. 칸 둘(HP, MP)은 금속 한 줄로 나눈다 */
 function geo2(G,mp){const o=Math.max(1,Math.round(G.k*.45)),e=Math.max(1,Math.round(G.k*.55)),hp=Math.max(3,G.hp-(G.k<1.5?1:0)),m=mp?G.mp:0;return{o,e,hp,m,H:2*o+2*e+hp+(mp?e+m:0)}}
 function bars2(G,X,B,h,mp){const{g,T,w}=G,q=geo2(G,mp!=null),{o,e,hp,m,H}=q,low=h>0&&h<=LOW/100&&mp==null,s=o+e,W=w+2*s,x=Math.round(X*T.a+T.e)-w/2,y=Math.round(B*T.d+T.f)-H;
-  const f=spr('f'+[W,H,m,low],W,H,c=>{c.fillStyle='#0a0604';c.beginPath();c.roundRect(0,0,W,H,o+e);c.fill();c.fillStyle=low?grd(c,0,0,0,H,'#ff8a70','#d63a28','#8a1c12'):grd(c,0,0,0,H,'#d8bd86','#93774e','#57432a');c.beginPath();c.roundRect(o,o,W-2*o,H-2*o,e);c.fill();
+  const f=spr('f'+[W,H,m,low],W,H,c=>{c.fillStyle='#0a0604';c.beginPath();c.roundRect(0,0,W,H,o+e);c.fill();c.fillStyle=low?grd(c,0,0,0,H,'#ffa27c','#cf5a34','#7c2c16'):grd(c,0,0,0,H,'#d8bd86','#93774e','#57432a');c.beginPath();c.roundRect(o,o,W-2*o,H-2*o,e);c.fill();
     c.fillStyle=grd(c,0,s,0,s+hp,'#120404','#36110d');c.fillRect(s,s,w,hp);if(m){c.fillStyle=grd(c,0,s+hp+e,0,s+hp+e+m,'#050a18','#132348');c.fillRect(s,s+hp+e,w,m)}});
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(f,x-s,y);
-  const one=(yy,hh,v,k)=>{const n=v>0?Math.max(1,Math.round(w*Math.min(1,v))):0;if(!n)return;g.drawImage(gem(k,w,hh),0,0,n,hh,x,yy,n,hh);if(n<w&&n>2){g.fillStyle='rgba(255,226,206,.8)';g.fillRect(x+n-e,yy,e,hh)}};
+  const one=(yy,hh,v,k)=>{const n=v>0?Math.max(k=='hp'?Math.ceil(3*G.k):1,Math.round(w*Math.min(1,v))):0;if(!n)return;g.drawImage(gem(k,w,hh),0,0,n,hh,x,yy,n,hh);if(n<w&&n>2){g.fillStyle='rgba(255,226,206,.8)';g.fillRect(x+n-e,yy,e,hh)}};
   one(y+s,hp,h,'hp');if(m)one(y+s+hp+e,m,mp,'mp');g.restore()}
 /* 막대 묶음의 높이 (월드 px) */
 const barH=mp=>{const G=geo();if(G2)return geo2(G,mp).H/G.T.d;return(G.o+G.hp+G.o+(mp?G.mp+G.o:0))/G.T.d};
@@ -149,13 +149,14 @@ function heads(){hud();const G=geo(),g=G.g,z=E.zm(),f=fz();g.save();g.globalAlph
   const P=E.P;if(P.say&&P.say.t>0&&!P.dead){P.say.t-=E.dt();const[X,Y]=E.isoP();E.bubble(P.say,X,ME?ME.ny-(ME.nm?f*.95:0):Y-E.headH()-5/z)}
   if(ME){bars(G,ME.X,ME.B,P.hp/E.maxHp(),P.mp/Math.max(1,E.maxMp()));if(ME.nm)text(g,ME.nm,ME.X,ME.ny-f*.06,'#fff2cf')}g.restore()}
 /* 파티원의 발밑: 땅에 놓인 황동 고리. 앞쪽이 두껍고 뒤쪽이 얇아 쿼터뷰로 눕는다. 고른 사람은 밝고 네 곳에 작은 못(이동 조이스틱과 같은 무늬), 다른 파티원은 가늘고 어둡다 */
-function brass(sel,z){return spr('r'+sel+z.toFixed(3),44*z,24*z,g=>{g.scale(z,z);g.translate(22,12);
+/* 밤에는 땅이 어두워지는 만큼 다른 파티원의 고리만 조금 더 밝힌다(q 0~4). 고른 사람보다는 늘 어둡다 */
+function brass(sel,z,q=0){const L=(...c)=>c.map(c=>'rgb('+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.substr(i,2),16)*(1.08+.05*q)))).join()+')');return spr('r'+sel+q+z.toFixed(3),44*z,24*z,g=>{g.scale(z,z);g.translate(22,12);
   g.save();g.scale(1,.5);const s=g.createRadialGradient(0,0,11,0,0,20.5);s.addColorStop(0,'rgba(12,7,2,0)');s.addColorStop(.72,`rgba(12,7,2,${sel?.42:.3})`);s.addColorStop(1,'rgba(12,7,2,0)');g.fillStyle=s;g.fillRect(-22,-22,44,44);g.restore();
   const el=(a,b,y)=>g.ellipse(0,y,a,b,0,0,6.2832),A=sel?[17.8,8.8,15.8,7.25,-.45]:[16.2,8,15.25,7.25,-.25];
   g.beginPath();el(A[0],A[1],0);el(A[2],A[3],A[4]);g.lineWidth=1;g.strokeStyle='rgba(16,8,2,.8)';g.stroke();
-  g.fillStyle=sel?grd(g,-14,-8,14,8,'#ffe29a','#d9a448','#94652a','#e2ae58'):grd(g,-14,-8,14,8,'#d0ac6c','#977442','#6c4f29','#a5814b');g.fill('evenodd');
+  g.fillStyle=sel?grd(g,-14,-8,14,8,'#ffe29a','#d9a448','#94652a','#e2ae58'):grd(g,-14,-8,14,8,...L('#d0ac6c','#977442','#6c4f29','#a5814b'));g.fill('evenodd');
   if(sel){g.beginPath();el(14.5,6.6,-.45);g.lineWidth=.45;g.strokeStyle='rgba(233,196,122,.55)';g.stroke();for(const[x,y]of[[-16.8,-.2],[16.8,-.2],[0,-8.1],[0,8.1]]){const a=x?2.5:2,b=x?1.25:1.35;g.beginPath();g.moveTo(x-a,y);g.lineTo(x,y-b);g.lineTo(x+a,y);g.lineTo(x,y+b);g.closePath();g.lineWidth=.9;g.strokeStyle='#1c0f04';g.stroke();g.fillStyle='#d9a245';g.fill();g.beginPath();g.moveTo(x-a,y);g.lineTo(x,y-b);g.lineTo(x+a,y);g.closePath();g.fillStyle='#ffe7a6';g.fill()}}})}
-function ring(X,Y,soft){const g=E.ctx();if(G2){const z=g.getTransform().a;g.drawImage(brass(soft?0:1,z),X-22,Y-12,44,24);return}g.save();for(const[w,c]of[[3.4,'rgba(20,12,4,.7)'],[1.7,'#f0c35a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(X,Y,17,7.5,0,0,6.283);g.stroke()}g.restore()}
+function ring(X,Y,soft){const g=E.ctx();if(G2){const z=g.getTransform().a;g.drawImage(brass(soft?0:1,z,soft&&window.DAYNIGHT?Math.round(4*Math.max(0,Math.min(1,DAYNIGHT.k||0))):0),X-22,Y-12,44,24);return}g.save();for(const[w,c]of[[3.4,'rgba(20,12,4,.7)'],[1.7,'#f0c35a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(X,Y,17,7.5,0,0,6.283);g.stroke()}g.restore()}
 
 window.PTY2={MAX,_pl:()=>PL,nameOn:()=>!!(ME&&ME.nm),layout,heads,ring,soft:G2,hud,barH:()=>barH(1),
   init(e){E=e;watch();if(SV()){SHARED.onParty=p=>PTY2.pm(p);SHARED.onRej=v=>{const s=NO[v.r]||(/^sk:heal/.test(v.i)?v.s:'');if(s)E.float(s)};if(SHARED.party)PM=SHARED.party}hud(1)},

@@ -1,26 +1,11 @@
-rules_version = '2';
-
 // 초안: 게임 서버로 옮길 때 쓸 저장 잠금 규칙. 운영에 올리지 않았다. 올리는 일은 운영자 승인 뒤에만 한다.
-// 지금 규칙(firebase/firestore.rules)에서 saves 쓰기만 다르다
-// saves/{uid} = { data: 저장 JSON 문자열, id: 로그인 아이디, t: 저장 시각(ms) }
-// 게임은 Firebase Auth 이메일(아이디@sonmat-online.game)로 로그인한다.
+// 운영에 있는 규칙(prod/firestore.rules)에서 saves 쓰기만 다르다
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function signedIn() {
-      return request.auth != null;
-    }
-    // GM 도구(peaceofage)만 다른 플레이어 기록을 찾고 고칠 수 있다.
-    // 이메일은 가입 때 이미 그 계정이 가지고 있으므로 다른 사람이 같은 이메일로 가입할 수 없다.
-    function isGM() {
-      return signedIn() && request.auth.token.email == 'peaceofage@sonmat-online.game';
-    }
-    function isOwner(uid) {
-      return signedIn() && request.auth.uid == uid;
-    }
-    // 게임이 보내는 모양 그대로인지: 필드 3개뿐, 형식 맞음, 문서 크기 제한 안.
-    // id는 로그인한 이메일의 앞부분과 같아야 한다(GM 검색이 id로 찾기 때문에 남의 아이디를 사칭하지 못하게).
-    // GM 도구는 gm: true 표시를 함께 쓴다(서버 검사가 GM이 고친 기록을 건너뛰게). 플레이어는 이 표시를 쓸 수 없다.
+    function signedIn() { return request.auth != null; }
+    function isGM() { return signedIn() && request.auth.token.email == 'peaceofage@sonmat-online.game'; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function validSave(ownerEmail, byGM) {
       let d = request.resource.data;
       return (byGM ? (d.keys().hasOnly(['data', 'id', 't', 'gm']) && d.get('gm', true) == true) : d.keys().hasOnly(['data', 'id', 't']))
@@ -29,33 +14,18 @@ service cloud.firestore {
         && d.id + '@sonmat-online.game' == ownerEmail
         && d.t is int;
     }
-
     match /saves/{uid} {
-      // 자기 기록만 읽는다. GM은 찾기(목록/검색)도 할 수 있다.
       allow get: if isOwner(uid) || isGM();
       allow list: if isGM();
-
-      // 이전하는 동안과 그 뒤: 캐릭터 기록은 누구도 쓰지 못한다. GM 도구, 옛 판의 게임, 고친 게임도 같다.
+      // 캐릭터 기록은 누구도 쓰지 못한다: GM 도구, 옛 판의 게임, 고친 게임도 같다.
       // 비밀번호 복구용 숨은 계정(rc.)에는 캐릭터가 없고 암호문만 있어 그대로 쓰게 둔다.
       allow create, update: if isOwner(uid) && request.resource.data.id.matches('rc[.].+') && validSave(request.auth.token.email, false);
-
-      // 게임은 기록을 지우지 않는다. 누구도 지울 수 없게 막는다.
       allow delete: if false;
     }
-
-    // 서버 검사(functions/)가 남기는 의심 기록. GM만 읽는다. 쓰기는 서버만(관리자 권한은 규칙을 거치지 않음).
     match /flags/{f} {
       allow read: if isGM();
       allow write: if false;
     }
-
-    // HP 성장 씨앗. 서버 함수가 계정마다 한 번만 만든다. 주인과 GM은 읽기만, 쓰기는 누구도 못 한다.
-    match /growth/{uid} {
-      allow get: if isOwner(uid) || isGM();
-      allow list, write: if false;
-    }
-
-    // 그 밖의 모든 경로는 막는다.
     match /{document=**} {
       allow read, write: if false;
     }

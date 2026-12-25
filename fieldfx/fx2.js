@@ -1,7 +1,7 @@
-/* B-136 전투 이펙트. On in the game: v and l (approved by the owner on video, build 604). m, b, r wait for the phone test: ?fx2=1 shows them all, ?fx2=0 is the old look. Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
+/* B-136 전투 이펙트. On in the game: all but z (approved by the owner after the phone test, build 619). ?fx2=0 is the old look. Pictures only: damage, reach, cast and hit times, cooldowns, how long poison lasts and
    the game's random numbers stay the game's own (index.html). One exception, asked for by the owner: the windup of a scorpion's sting and of a charge is 1 s (X.wind).
    Every piece is one painted sprite of art/field/fx2.webp (tools/build_fx2.py), stamped with drawImage: no gradients, blurs or lights per frame.
-   v  scorpion venom: the sting in flight, the splash, drops instead of round dots; a poisoned hero keeps the hero's own colours (thin vapour, drops, a stain at the feet)
+   v  scorpion venom: the sting in flight, the splash, drops instead of round dots; a poisoned hero keeps the hero's own colours (thin vapour, drops, nothing on the ground)
    m  the drifting yellow lights in the air (motes): wind-blown sand in the desert, faint dust elsewhere, none while fighting
    b  sword blows and blows taken: a painted steel cut, chips and grit, a small scuff on the hero
    l  a charging monster: a pale red haze that rises off its body like smoke, blinking faster and faster for 1 s, instead of a mark on the ground
@@ -11,7 +11,7 @@
 (()=>{'use strict';
   const q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0,z:0};window.FX2=X;
   X.set=s=>{for(const k of'vmblrz')X[k]=!!s&&s!=='0'&&(k!='z'&&s[0]==='1'||s.includes(k))&&ok;want=s};
-  let want=q?q[1]:'vl',ok=false;const im=new Image(),load=()=>{if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{if(s&&s!=='0')load();set0(s)};
+  let want=q?q[1]:'1',ok=false;const im=new Image(),load=()=>{if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{if(s&&s!=='0')load();set0(s)};
   X.ready=()=>ok;
   const T={arc:[0,0,560,549],gold:[564,0,400,375],sp0:[0,553,120,98],v2:[124,553,44,90],l1:[172,553,760,87],v0:[936,553,44,79],sp1:[0,655,120,76],v1:[124,655,44,73],l0:[172,655,760,72],burst:[0,735,120,70],v3:[124,735,44,66],d2:[172,735,30,58],d3:[206,735,22,57],l2:[232,735,760,56],d1:[0,809,30,53],dust0:[34,809,110,53],dust1:[148,809,110,53],cut1:[262,809,170,48],d0:[436,809,26,47],scuff:[466,809,60,47],pud:[530,809,132,36],cut0:[666,809,150,33],b3:[820,809,56,33],dart:[880,809,96,30],sand:[0,866,64,27],b0:[68,866,36,21],b1:[108,866,40,21],stab:[152,866,110,20],b2:[266,866,36,16]},
     /* the middle of each ring and its mean radius in the picture */RING={gold:[203.7,188.9,152.7],arc:[282.0,277.1,213.8]};
@@ -55,39 +55,21 @@
 
   /* ---------- v: venom ---------- */
   const GREEN=new Set(['#9ae04a','#c8ff80','#8ef04a','#c8ff8a']),EARTH=new Set(['#b8a888','#c8b090','#c8ac80','#a89878','#8a7a64','#5e5448','#b8aa90','#d8c8a0','#6a5a44']);
-  X.sting=(c,x,y,an,q)=>{c.save();const t=q.t*60;put(c,'v'+((t/5|0)&3),x-Math.cos(an)*17,y-Math.sin(an)*17,13,.7,an+1.57);put(c,'dart',x,y,38,1,an,.78,.5,Math.cos(an)<0?-1:1);c.restore()};
+  X.sting=(c,x,y,an,q)=>{c.save();const t=q.t*60,a=cl(0,1,(.78-q.t)/.12);/* it sinks out of sight at the end of its flight */put(c,'v'+((t/5|0)&3),x-Math.cos(an)*17,y-Math.sin(an)*17,13,.7*a,an+1.57);put(c,'dart',x,y,38,a,an,.78,.5,Math.cos(an)<0?-1:1);c.restore()};
   const SP=[];X.splash=(dx,dy)=>{if(!X.v)return;if(SP.length>3)SP.shift();SP.push({t:0,an:Math.atan2(dy,dx),k:'v'})};
   /* the poisoned hero: under and over the body, origin at the feet. f = the flash of a poison tick 1..0 */
   const lit=(c,n,x,y,w,a,an=0,sy=1,col='venom')=>{if(a<=.01)return;const S=tinted(n,col),h=w*S.height/S.width*sy;c.globalAlpha=a>1?1:a;if(!an){c.drawImage(S,x-w/2,y-h/2,w,h);return}c.save();c.translate(x,y);c.rotate(an);c.drawImage(S,-w/2,-h/2,w,h);c.restore()};
-  /* the poison lying at the feet: one uneven pool made once from the puddle picture (dark wet edge, green body, two thin wet lights) */
-  const PW=74,PH=34,PK=.92;let POOL=null;const pool=()=>{if(!POOL){const Z=3;POOL=document.createElement('canvas');POOL.width=PW*Z;POOL.height=PH*Z;const g=POOL.getContext('2d');g.setTransform(Z,0,0,Z,PW*Z/2,PH*Z/2);
-    const lay=(pic,k,dy)=>{for(const[x,y,w,sx,sy,r]of[[-9,-3,46,1,1.25,-.05],[10,-2,44,-1,1.2,.06],[1,4,54,1,1.35,0]]){g.save();g.translate(x,y+dy);g.rotate(r);const t=T.pud,W=w*k,h=W*t[3]/t[2]*sy;g.scale(sx,1);g.drawImage(pic,-W/2,-h/2,W,h);g.restore()}};
-    g.globalAlpha=.6;lay(tinted('pud','dark'),1.07,1.2);g.globalAlpha=1;lay(tinted('pud','venom'),1,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.2;g.fillStyle='#2c3a10';g.fillRect(-PW,-PH,PW*2,PH*2);g.globalCompositeOperation='source-over';g.globalAlpha=1;
-    g.lineCap='round';g.strokeStyle='rgba(226,240,170,.75)';for(const[x,y,l]of[[-20,1,8],[11,6,10],[15,-4,5]]){g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.5,y+1.6,x+l,y+.2);g.stroke()}}return POOL};
-  /* it spreads when the poison starts and draws in while the hero walks */
-  let pT=-9,pG=0,pM=0,pX=0,pY=0;
-  X.sickBack=(c,time,f,on)=>{const dt=time-pT;pT=time;if(dt>.4||dt<0)pG=0;pG=Math.min(1,pG+cl(0,.05,dt)/.5);const k=PK*(.45+.55*out(pG))*(1-.28*pM);c.save();c.globalAlpha=(on?1:cl(0,1,f))*Math.min(1,pG*3)*(1-.25*pM);c.drawImage(pool(),-PW*k/2,2-PH*k/2,PW*k,PH*k);if(on)for(let i=0;i<2;i++)mist(c,time,i*2,0,f);if(on)drops(c,time,0);c.restore()};
-  /* the drop itself, painted once: soft round edges, an olive rim (never black), the green of the pool and one wet light. tear, bead, and the lip of liquid a landing throws up */
-  let DEW=null;const dew=()=>{if(DEW)return DEW;const Z=6,mk=(w,h,path,hl)=>{const o=document.createElement('canvas');o.width=w*Z;o.height=h*Z;const g=o.getContext('2d');g.setTransform(Z,0,0,Z,w*Z/2,h*Z/2);g.lineJoin='round';g.beginPath();path(g);g.strokeStyle='rgba(70,90,30,.68)';g.lineWidth=1.15;g.stroke();
-      const f=g.createLinearGradient(0,-h/2,0,h/2);f.addColorStop(0,'#b8d66a');f.addColorStop(.55,'#9cc44e');f.addColorStop(1,'#7ea23c');g.fillStyle=f;g.fill();g.fillStyle='rgba(232,246,190,.85)';for(const[x,y,a,b]of hl){g.beginPath();g.ellipse(x,y,a,b,-.3,0,7);g.fill()}return{o,w,h}};
-    return DEW={tear:mk(7,11,g=>{g.moveTo(.5,-4.3);g.bezierCurveTo(.7,-2.2,2.2,-.5,2.15,1.7);g.bezierCurveTo(2,4.4,-2.1,4.5,-2.15,1.5);g.bezierCurveTo(-2.1,-.4,-.4,-1.7,.5,-4.3)},[[-.7,1,.6,1]]),
-      bead:mk(6,6,g=>g.ellipse(0,0,2.1,2,0,0,7),[[-.6,-.6,.65,.5]]),
-      lip:mk(16,8,g=>{g.moveTo(-6,.6);g.bezierCurveTo(-7.2,-1.4,-5.8,-3.2,-4.7,-2.5);g.bezierCurveTo(-3.6,-1.8,-3.4,-.5,-2,-.6);g.bezierCurveTo(-1,-.7,-.7,-1.8,.4,-1.7);g.bezierCurveTo(1.5,-1.6,1.7,-.6,2.7,-.8);g.bezierCurveTo(3.9,-1,3.9,-2.9,5.2,-2.6);g.bezierCurveTo(6.6,-2.2,6.9,-.4,6,.8);g.bezierCurveTo(4,2.4,-4,2.4,-6,.6)},[[-4.8,-1.5,.5,.6],[.6,.5,2,.4]])}};
-  const wet=(c,s,x,y,kx,ky,a,m=1)=>{if(a<=.01)return;const w=s.w*kx*.8,h=s.h*ky*.8;c.globalAlpha=a>1?1:a;if(m>0){c.drawImage(s.o,x-w/2,y-h/2,w,h);return}c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(s.o,-w/2,-h/2,w,h);c.restore()};
+  X.sickBack=(c,time,f,on)=>{if(!on)return;c.save();c.globalAlpha=1;for(let i=0;i<2;i++)mist(c,time,i*2,0,f);c.restore()};
+  /* the drop, painted once: soft round edges, an olive rim (never black) and one wet light */
+  let DEW=null;const dew=()=>{if(DEW)return DEW;const Z=6,w=7,h=11,o=document.createElement('canvas');o.width=w*Z;o.height=h*Z;const g=o.getContext('2d');g.setTransform(Z,0,0,Z,w*Z/2,h*Z/2);g.lineJoin='round';g.beginPath();
+    g.moveTo(.5,-4.3);g.bezierCurveTo(.7,-2.2,2.2,-.5,2.15,1.7);g.bezierCurveTo(2,4.4,-2.1,4.5,-2.15,1.5);g.bezierCurveTo(-2.1,-.4,-.4,-1.7,.5,-4.3);g.strokeStyle='rgba(70,90,30,.68)';g.lineWidth=1.15;g.stroke();
+    const f=g.createLinearGradient(0,-h/2,0,h/2);f.addColorStop(0,'#b8d66a');f.addColorStop(.55,'#9cc44e');f.addColorStop(1,'#7ea23c');g.fillStyle=f;g.fill();g.fillStyle='rgba(232,246,190,.85)';g.beginPath();g.ellipse(-.7,1,.6,1,-.3,0,7);g.fill();return DEW={o,w,h}};
+  const wet=(c,s,x,y,kx,ky,a)=>{if(a<=.01)return;const w=s.w*kx*.8,h=s.h*ky*.8;c.globalAlpha=a>1?1:a;c.drawImage(s.o,x-w/2,y-h/2,w,h)};
   /* over the crowd, so it is still read with monsters pressed round the hero; only beside the body, never on it. X, Y: the feet */
-  let fT=0;X.sickFront=(c,time,f,on,X0,Y0)=>{if(!on)return;const dt=time-fT;fT=time;if(dt>0&&dt<.2){const v=Math.hypot(X0-pX,Y0-pY)/dt;pM+=((v>25?1:0)-pM)*Math.min(1,dt*5)}else if(dt)pM=0;pX=X0;pY=Y0;
-    c.save();c.globalCompositeOperation='source-over';c.translate(X0,Y0);for(let i=0;i<4;i++)mist(c,time,i,1,f);
-    drops(c,time,1);
-    c.restore()};
-  /* each drop gathers and sags, lets go, falls faster and faster, is pressed flat on the pool, throws up a low soft lip and two or three beads, and all of it sinks back into the pool. air 1: the falling drops, over the crowd; 0: the landing, on the ground under every body */
-  function drops(c,time,air){const D=dew();for(let i=0;i<4;i++){const p=time*.8+i*.25+(i&1)*.06,u=p%1,k=Math.floor(p)*4+i,sd=i&1?1:-1,x=sd*(13+hash(k)*7),top=-35+hash(k+9)*9,gy=2+hash(k+5)*5,S=.3,H=.56;
-      if(air!=(u<H))continue;
-      if(u<S){const q=u/S;wet(c,D.tear,x,top+3*q*q,.6+.4*q,.55+.45*q,Math.min(1,q*2.5))}
-      else if(u<H){const q=(u-S)/(H-S);wet(c,D.tear,x,top+3+(gy-top-5)*q*q,1-.1*q,1+.22*q,1)}
-      else{const q=(u-H)/(1-H);if(q<.16){const s=q/.16;wet(c,D.bead,x,gy,1.1+1.3*s,1-.6*s,1)}
-        if(q>.08&&q<.58){const s=(q-.08)/.5;wet(c,D.lip,x,gy+.6,.62+.38*out(s),.25+.85*Math.sin(s*Math.PI),Math.min(1,(1-s)*2.2),hash(k+3)<.5?-1:1)}
-        for(let j=0,n=2+(k&1);j<n;j++){const b=(q-.12-.04*j)/.5;if(b<=0)continue;const dx=(n==2?j*2-1:j-1)*(5+2*hash(k*3+j))-sd*1.5,z=(5+4*hash(k+j*7))*4,m=.62-.1*j;
-          if(b<1)wet(c,D.bead,x+dx*b,gy-z*b*(1-b),m*(1-.12*Math.abs(1-2*b)),m*(1+.12*Math.abs(1-2*b)),1);else if(b<1.6){const s=(b-1)/.6;wet(c,D.bead,x+dx,gy,m*(1+1.4*s),m*(1-.75*s),1-s)}}}}}
+  X.sickFront=(c,time,f,on,X0,Y0)=>{if(!on)return;c.save();c.globalCompositeOperation='source-over';c.translate(X0,Y0);for(let i=0;i<4;i++)mist(c,time,i,1,f);drops(c,time);c.restore()};
+  /* each drop gathers and sags, lets go, falls faster and faster and is gone before the ground: nothing is left lying there */
+  function drops(c,time){const D=dew();for(let i=0;i<4;i++){const p=time*.8+i*.25+(i&1)*.06,u=p%1,k=Math.floor(p)*4+i,x=(i&1?1:-1)*(13+hash(k)*7),top=-35+hash(k+9)*9,S=.3,H=.56;if(u>=H)continue;
+      if(u<S){const q=u/S;wet(c,D,x,top+3*q*q,.6+.4*q,.55+.45*q,Math.min(1,q*2.5))}else{const q=(u-S)/(H-S);wet(c,D,x,top+3+(-3-top)*q*q,1-.1*q,1+.22*q,(1-q)*4)}}}
   /* light green vapour rising at the sides */
   function mist(c,time,i,fr,f){const p=time*.55+i*.27,u=p%1,k=Math.floor(p)*5+i,sd=i&1?1:-1,x=sd*(fr?15+hash(k)*5:10+hash(k)*4)+Math.sin(time*2+i*2)*1.5;lit(c,'v'+(k&3),x,-7-28*u,14+6*u,(.62+.25*f)*Math.min(1,Math.sin(u*Math.PI)*1.5))}
 

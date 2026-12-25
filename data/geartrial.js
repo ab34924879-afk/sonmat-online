@@ -1,4 +1,4 @@
-/* 장비 설계 시험 규칙 (GEARTRIAL, B-191 B-192). 시험판: 주소에 ?setmix=1, ?elfsword=1 이 있을 때만 켜진다. 정식 게임은 승인 전까지 그대로다.
+/* 장비 설계 시험 규칙 (GEARTRIAL, B-191 B-192). 시험판: 주소에 ?setmix=1, ?elfsword=1, ?staff=a (또는 b, c) 가 있을 때만 켜진다. 정식 게임은 승인 전까지 그대로다.
    계산만 하는 파일이라 화면과 서버가 함께 쓴다 (브라우저: window.GEARTRIAL, Node: require). */
 (root=>{
 const q=typeof location!='undefined'?new URLSearchParams(location.search):new URLSearchParams('');
@@ -19,7 +19,16 @@ const fits=(cls,kind)=>cls=='elf'&&kind!='bow'&&kind!='staff';
 const deal=(dmg,o)=>api.sword&&fits(o.cls,o.kind)&&o.blade?Math.max(1,Math.round(dmg*(1+swordUp(o.lv)))):dmg;
 /* 받은 피해. sinceBow: 마지막으로 활을 쏜 뒤 지난 초. 활을 쏘고 곧바로 검으로 바꿔도 5초 동안은 줄지 않는다 */
 const take=(dmg,o)=>api.sword&&fits(o.cls,o.kind)&&!(o.sinceBow<SW.bowRest)?Math.max(1,Math.round(dmg*(1-SW.cut))):dmg;
-const api={setmix:q.get('setmix')=='1',sword:q.get('elfsword')=='1',FAMILY,SW,mix,swordUp,deal,take,
+/* 지팡이 강화 (B-193). 지금 규칙은 강화 수치의 절반을 내림해 주문력에 더한다: +1은 0, +2와 +3은 1.
+   여기서 바꾸는 것은 몬스터에게 주는 마법 피해뿐이다. 치유량, MP, 대결은 지금 규칙 그대로 둔다.
+   a: 단계마다 주문력 +1. b: 마법 피해 5, 11, 18% (주문력은 늘지 않음). c: 단계마다 주문력 +1과 마법 피해 2%.
+   b와 c의 비율은 +3에서 멈춘다. +4부터의 값은 아직 정하지 않았다 */
+const staffNow=e=>Math.floor(e/2),PCT={b:[0,5,11,18],c:[0,2,4,6]};
+const staffSp=e=>api.staff=='a'||api.staff=='c'?e:api.staff=='b'?Math.max(0,staffNow(e)-1):staffNow(e);
+const staffPct=e=>PCT[api.staff]?PCT[api.staff][Math.min(3,e)]:0;
+/* 마법 한 방에 더할 주문력 차이 */
+const staffMore=e=>api.staff?staffSp(e)-staffNow(e):0;
+const api={setmix:q.get('setmix')=='1',sword:q.get('elfsword')=='1',staff:/^[abc]$/.test(q.get('staff')||'')?q.get('staff'):'',FAMILY,SW,mix,swordUp,deal,take,staffSp,staffPct,staffMore,
   sets:c=>api.setmix?mix(c):c};
 if(typeof module!='undefined'&&module.exports)module.exports=api;else root.GEARTRIAL=api;
 })(typeof window!='undefined'?window:globalThis);

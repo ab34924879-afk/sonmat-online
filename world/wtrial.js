@@ -38,7 +38,7 @@ function apply(e){E=e;const{MT,XPN,mobs,O,id,NPCS,DV,BLD}=e;
   if(p)NPCS.push({kind:'potion',x:p.i+1.5,y:p.j+3.6,name:'약초상 사란',title:'물약 상점'});
   if(w)NPCS.push({kind:'store',x:w.i+1.5,y:w.j+3.6,name:'창고지기 모루',title:'창고'});
   /* 사냥 안내판 두 개 (기존 게시판을 그대로 씀)와 기존 게시판의 사냥터 목록 */
-  const HB=window.HUNTBOARD;if(HB){const fx=(a,b,n,z,note)=>({fix:{n,lo:KIND[a][1],hi:KIND[b-1][1],mobs:KIND.slice(a,b).map(k=>k[0]),boss:null,note,at:{x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}}});HB.A.wa=fx(0,4,'바람 풀밭',ZONE.A,'넓은 풀밭이에요. 레벨 30부터 알맞고, 빠른 표범이 오래 따라와요.');HB.A.wb=fx(4,9,'무너진 성벽',ZONE.B,'성벽 뒤에서 돌이 날아와요. 레벨 34부터 알맞고, 길목을 하나씩 잡으세요. 물약이 많이 들어요.');
+  const HB=window.HUNTBOARD;if(HB){const fx=(a,b,n,z,note)=>({fix:{n,lo:KIND[a][1],hi:KIND[b-1][1],mobs:KIND.slice(a,b).map(k=>k[0]),boss:null,note,at:{x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}}});HB.A.wa=fx(0,4,'바람 풀밭',ZONE.A,'레벨 30부터 알맞아요. 금화를 꾸준히 모을 수 있고 물약 부담이 적은 안정적인 사냥터입니다. 여유롭게 사냥하며 장비를 마련하기 좋습니다.');HB.A.wb=fx(4,9,'무너진 성벽',ZONE.B,'레벨 34부터 알맞아요. 경험치를 빠르게 얻을 수 있지만 몬스터가 단단하고 전투 부담이 큰 사냥터입니다. 물약과 방어력을 충분히 준비하고 도전하세요. 장비와 직업에 따라 물약 소비가 크게 달라질 수 있습니다.');
     /* 레벨별 안내 (4차 검수 승인. 16부터 화염의 섬은 직업 균형 3차 측정에 따른 시험 안내): 22~24는 사막과 거친 땅, 28~29는 탑 1층과 지하던전 2층, 30부터 A, 34부터 B */
     for(const[k,t]of[['fire','레벨 16부터 바깥쪽 용암 사냥개에 도전할 만해요. '],['desert','레벨 22~24에게 알맞아요. '],['rough','레벨 22~24에게 알맞아요. '],['tower1','레벨 28~29에게 알맞아요. '],['dun','2층은 레벨 28~29에게도 알맞아요. ']])if(HB.A[k])HB.A[k].note=t+HB.A[k].note;
     for(const o of HB.B)if(o.L.includes('fire')&&!o.L.includes('desert'))o.L.push('desert','rough');

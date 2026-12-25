@@ -22,13 +22,16 @@ const take=(dmg,o)=>api.sword&&fits(o.cls,o.kind)&&!(o.sinceBow<SW.bowRest)?Math
 /* 지팡이 강화 (B-193). 지금 규칙은 강화 수치의 절반을 내림해 주문력에 더한다: +1은 0, +2와 +3은 1.
    여기서 바꾸는 것은 몬스터에게 주는 마법 피해뿐이다. 치유량, MP, 대결은 지금 규칙 그대로 둔다.
    a: 단계마다 주문력 +1. b: 마법 피해 5, 11, 18% (주문력은 늘지 않음). c: 단계마다 주문력 +1과 마법 피해 2%.
-   b와 c의 비율은 +3에서 멈춘다. +4부터의 값은 아직 정하지 않았다 */
-const staffNow=e=>Math.floor(e/2),PCT={b:[0,5,11,18],c:[0,2,4,6]};
-const staffSp=e=>api.staff=='a'||api.staff=='c'?e:api.staff=='b'?Math.max(0,staffNow(e)-1):staffNow(e);
-const staffPct=e=>PCT[api.staff]?PCT[api.staff][Math.min(3,e)]:0;
+   c의 비율은 +3에서 멈춘다. b의 +4~+7은 5차 검수에서 정한 24, 30, 36, 42%이고, 강화 상한이 풀린 만큼만 켜진다 (cap).
+   오픈의 상한은 +3이라 기본값도 3이다. 시험할 때만 ?staffcap=5 또는 7 을 붙인다 */
+const staffNow=e=>Math.floor(e/2),PCT={b:[0,5,11,18,24,30,36,42],c:[0,2,4,6]};
+const capOf=e=>Math.min(e,api.staff=='b'?api.cap:3);
+const staffSp=e=>api.staff=='a'||api.staff=='c'?e:api.staff=='b'?Math.max(0,staffNow(e)-staffNow(Math.max(3,capOf(e)))):staffNow(e);
+const staffPct=e=>PCT[api.staff]?PCT[api.staff][capOf(e)]:0;
 /* 마법 한 방에 더할 주문력 차이 */
 const staffMore=e=>api.staff?staffSp(e)-staffNow(e):0;
-const api={setmix:q.get('setmix')=='1',sword:q.get('elfsword')=='1',staff:/^[abc]$/.test(q.get('staff')||'')?q.get('staff'):'',FAMILY,SW,mix,swordUp,deal,take,staffSp,staffPct,staffMore,
+const api={setmix:q.get('setmix')=='1',sword:q.get('elfsword')=='1',staff:/^[abc]$/.test(q.get('staff')||'')?q.get('staff'):'',cap:/^[57]$/.test(q.get('staffcap')||'')?+q.get('staffcap'):3,
+  /* 느린 바람항 장궁 (B-198): 새 장비로만 있다. 기존 바람항 장궁은 그대로 둔다 */bow:q.get('galebow')=='1',SLOW:1.1,FAMILY,SW,mix,swordUp,deal,take,staffSp,staffPct,staffMore,
   sets:c=>api.setmix?mix(c):c};
 if(typeof module!='undefined'&&module.exports)module.exports=api;else root.GEARTRIAL=api;
 })(typeof window!='undefined'?window:globalThis);

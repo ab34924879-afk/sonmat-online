@@ -23,7 +23,7 @@ const LIST={
 const SHOP=new Set(L(`c_ember p_vigor p_arcane`));
 const OF=new Map();for(const g in LIST)for(const k of LIST[g])OF.set(k,g);
 /* 저장된 이름에는 강화 수치가 붙는다 (예: w_knight+3) */
-const base=k=>String(k).split('+')[0];
+const base=k=>String(k).split(/[+~]/)[0];
 /* how: 새 장비가 생기는 길. drop, boss, isle, gift, event, craft 와 shop, 그리고 다른 유저에게 넘어가는 trade, mail */
 function allow(k,how){const g=OF.get(base(k));return g=='START'||g=='MAIN'||g=='HARD'&&(how!='shop'||SHOP.has(base(k)))}
 const on=typeof location!='undefined'&&/[?&]gearopen=1(&|$)/.test(location.search);

@@ -16,6 +16,8 @@ SAME = {('f', 'atk', 2): {4: 5},   # the blow lands low, as in the other directi
         ('m', 'back', 6): {2: 1}, ('m', 'back', 7): {2: 1}, ('f', 'back', 1): {2: 1}, ('f', 'back', 3): {1: 2}, ('f', 'back', 6): {2: 1, 6: 4}, ('f', 'back', 7): {2: 1}}
 # the way back from the level cut: where the sword is then held upright, the last picture is one of the first blow's with the sword half way up
 BACK = {('m', 4): 6, ('m', 5): 3, ('f', 5): 3, ('m', 6): 3}
+# third review (92.8): facing the viewer the level sword leapt up into the guard at the end. There the last two pictures come from gen4.py's way back: half way up, then upright (cells of squire_{m,f}_2h_ret_0.png)
+RET = {6: 2, 7: 5}
 TIP = {(k[0], 'dagger_attack8', int(k[2]), int(k[4])): (*v, 0, 0) for k, v in json.load(open('tools/squire_dagger_tips.json')).items()}
 for g_ in 'mf':
     for r_ in range(8):
@@ -23,12 +25,14 @@ for g_ in 'mf':
 TIP.update({('m', 'dagger_atk_thrust6', 0, 4): None, ('f', 'dagger_atk_thrust6', 0, 4): None})   # behind the body, or straight at the viewer
 # after the first review (88.8): the second blow is a level sweep (gen3.py side), and the cut to the north comes straight down (gen3.py down)
 NEW = {f'squire_{g}_2h_back_{r}.png': f'squire_{g}_2h_side_{r}{"b" if r == 4 or (g, r) == ("m", 3) else ""}.png' for g in 'mf' for r in range(8)} | {'squire_m_2h_atk_4b.png': 'squire_m_2h_down_4.png', 'squire_f_2h_atk_4.png': 'squire_f_2h_down_4.png'}
+NEW['squire_f_2h_back_5.png'] = 'squire_f_2h_grip_5.png'   # gen4.py: her second hand is on the grip all the way round
 M = 60; WAY = {}
 def cells(p):
     p = NEW.get(os.path.basename(p), p) if '/' in p else p; p = p if '/' in p else RAW + p; a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32); assert a.shape == (1200, 2400, 4), p
     if os.path.basename(p) in ('squire_m_2h_die_3.png', 'squire_f_2h_die_7.png'):   # these came on a white cloud: take away the white that touches it, and unmix the edge from it
         mn, mx = a[..., :3].min(2), a[..., :3].max(2); sure = (mn >= 246) | (a[..., 3] < 30); sure = nd.binary_opening(sure, iterations=2); w = nd.binary_propagation(sure, mask=(mn >= 196) & (mx - mn < 26) | (a[..., 3] < 30)); L, n = nd.label(nd.binary_opening((mn >= 228) & (mx - mn < 12) & ~w, iterations=2)); w |= nd.binary_propagation((np.bincount(L.ravel()) > 350)[L] & (L > 0), mask=(mn >= 205) & (mx - mn < 20)); near = nd.binary_dilation(w, iterations=3) & ~w; cov = np.where(w, 0, np.where(near, np.clip((248 - mn) / 120, 0, 1), 1))
         a[..., :3] = np.clip((a[..., :3] - 252 * (1 - cov[..., None])) / np.maximum(cov, .15)[..., None], 0, 255); a[..., 3] = cov * 250
+    if os.path.basename(p) == 'squire_f_2h_ret_0.png': a[..., 3] = np.clip((a[..., 3] - 36) * 255 / 219, 0, 255)   # a faint veil over the whole sheet
     haze = ((a[..., 3] > 0) & (a[..., 3] < 250)).mean() > .13; al = np.clip((a[..., 3] - (185 if haze else 40)) / (62 if haze else 190), 0, 1)   # some drawings come with a soft halo
     f = lambda x: np.asarray(Image.fromarray(x).resize((1200, 600), Image.LANCZOS)); A = np.clip(f(al), 0, 1)
     rgb = np.dstack([f(a[..., k] / 255 * al) for k in range(3)]) / np.maximum(A, 1e-3)[..., None]; o = (np.dstack([np.clip(rgb, 0, 1), np.where(A < .03, 0, A)]) * 255 + .5).astype(np.uint8); r = []
@@ -71,19 +75,19 @@ def mark(g, name, sheet, first, plain):
     for r in range(8):
         tr = [None] * 8
         for k in range(1, 5):
-            a = sheet[r*C:r*C+C, (k-first)*C:(k-first)*C+C]; X, Y = (k-1) * C, r * C; i = Image.fromarray(a); D.paste(i, (X, Y), i); t = TIP.get((g, name, r, k), 0) or (blade(a, (name, r, k) == ('w2h_atk_back6', 0, 4)) if (g, name, r, k) not in TIP else None); d.text((X+4, Y+4), f'{r},{k}', fill='white')
+            a = sheet[r*C:r*C+C, (k-first)*C:(k-first)*C+C]; X, Y = (k-1) * C, r * C; i = Image.fromarray(a); D.paste(i, (X, Y), i); t = TIP.get((g, name, r, k), 0) or (blade(a, (name, r, k) == ('w2h_atk_back7', 0, 4)) if (g, name, r, k) not in TIP else None); d.text((X+4, Y+4), f'{r},{k}', fill='white')
             if not t: continue
             x, y, vx, vy = t; tr[k] = unit(r, x - OFF.get(f'squire_{g}_{name}.webp', [0] * 8)[r], y) + ([round(vx, 3), round(vy, 3)] if k == 4 and not plain else []); d.ellipse((X+x-6, Y+y-6, X+x+6, Y+y+6), outline=(255, 40, 40), width=2); d.line((X+x, Y+y, X+x-vx*40, Y+y-vy*40), fill=(255, 230, 0), width=2)
         T.append(tr); a = tr[2] or tr[1]
         if name[:4] == 'w2h_':   # which way the hit light crosses the struck body, and the way the blade points: straight down for the first blow, level round the body for the second
-            q = np.radians(180 + 45 * r + (40 if r == 4 else 0)); w = np.array(([np.cos(q), np.sin(q) * .3] if r % 4 != 2 else [r / 2 - 2, .12]) if name == 'w2h_atk_back6' else [.28 * np.sign(round(np.cos(q - np.pi / 2), 3)), 1.]); w /= np.hypot(*w); WAY.setdefault(f'squire_{g}_{name}.webp', []).append([round(float(v), 3) for v in (*w, vx, vy)])
+            q = np.radians(180 + 45 * r + (40 if r == 4 else 0)); w = np.array(([np.cos(q), np.sin(q) * .3] if r % 4 != 2 else [r / 2 - 2, .12]) if name == 'w2h_atk_back7' else [.28 * np.sign(round(np.cos(q - np.pi / 2), 3)), 1.]); w /= np.hypot(*w); WAY.setdefault(f'squire_{g}_{name}.webp', []).append([round(float(v), 3) for v in (*w, vx, vy)])
         if name == 'dagger_attack8' and tr[3] and tr[4]:   # a short blade gets a short light: only the way down to the blow, with no corner left over from the wind-up
             tr[1] = None
             if tr[2]:
                 u, w = np.subtract(tr[3], tr[2]), np.subtract(tr[4][:2], tr[3])
                 if u @ w < .5 * np.hypot(*u) * np.hypot(*w): tr[2] = None
             continue
-        if name == 'w2h_atk_back6':   # the level sweep: the light lies flat round the body at the height of the blade, from the character's left to the blow
+        if name == 'w2h_atk_back7':   # the level sweep: the light lies flat round the body at the height of the blade, from the character's left to the blow
             q = np.radians(90 + 45 * r + (40 if r == 4 else 0)); R = min(.75, max(.5, abs(tr[4][0] / np.cos(q)))) if abs(np.cos(q)) > .5 else .6; y0 = tr[4][1] - R * np.sin(q) / 2
             for k, d_ in ((1, 135), (2, 95), (3, 45)): tr[k] = [round(float(R * np.cos(q - np.radians(d_))), 4), round(float(y0 + R * np.sin(q - np.radians(d_)) / 2), 4)]
             continue
@@ -108,7 +112,7 @@ def daggers(g, o):
 os.makedirs('tools/out', exist_ok=True)
 load = lambda f: np.asarray(Image.open(CH + f).convert('RGBA'))
 for g in 'mf':
-    for an, parts in (('atk', [('attack8', 'attack8_claude', 0, 8)]), ('back', [('atk_back6', 'attack8_claude', 1, 6)]), ('walk', [('walk8', 'walk8_claude', 0, 8)]), ('idle', [('idle6', 'idle6_claude', 0, 6), ('hit2', 'hit2_claude', 6, 2)]), ('die', [('die5', 'die5_claude', 0, 5)]), ('thrust', [('atk_thrust6', 'attack8_claude', 1, 6)])):
+    for an, parts in (('atk', [('attack8', 'attack8_claude', 0, 8)]), ('back', [('atk_back7', 'attack8_claude', 1, 7)]), ('walk', [('walk8', 'walk8_claude', 0, 8)]), ('idle', [('idle6', 'idle6_claude', 0, 6), ('hit2', 'hit2_claude', 6, 2)]), ('die', [('die5', 'die5_claude', 0, 5)]), ('thrust', [('atk_thrust6', 'attack8_claude', 1, 6)])):
         F = [f'{RAW}squire_{g}_{"dagger_thrust" if an == "thrust" else "2h_" + an}_{r}{PICK.get((g, an, r), "")}.png' for r in range(8)]
         if not all(map(os.path.exists, F)): print(g, an, 'drawings missing, left out'); continue
         G = [cells(p) for p in F]; print(g, an, 'halo in rows', [r for r in range(8) if G[r][1]])
@@ -123,6 +127,9 @@ for g in 'mf':
             for (h, r), k in BACK.items():
                 if h == g:
                     z = cells(f'{RAW}squire_{g}_2h_atk_{r}{PICK.get((g, "atk", r), "")}.png')[0][k]; u, w = stand(G[r][0][6]), stand(z); G[r][0][6] = np.roll(z, (int(round((u - w)[0])), int(round((u - w)[1:].mean()))), (0, 1))
+            q = cells(f'{RAW}squire_{g}_2h_ret_0.png')[0]
+            for k, i in RET.items(): u, w = stand(G[0][0][5]), stand(q[i]); G[0][0][k] = np.roll(q[i], (int(round((u - w)[0])), int(round((u - w)[1:].mean()))), (0, 1))
+            for r in range(1, 8): G[r][0][7] = G[r][0][SAME.get((g, an, r), {}).get(6, 6)]   # not shown: the other directions end on the standing picture
         for n, ref, i0, N in parts:
             rf = load(f'squire_{g}_{ref}.webp'); o = np.zeros((8 * C, N * C, 4), np.uint8); mv = []; edge = []
             off = []
@@ -148,7 +155,8 @@ for f, v in sh.items(): v[:] = [[round(q - w * 54 / B, 1) for q in x] if isinsta
 J = lambda o: json.dumps(o, separators=(',', ':'))
 open('sprite/squirewpn.js', 'w').write(f'''/* B-144 견습 모험가의 양손검과 단검 그림, 무기마다 공격 두 가지 (test, off by default until approved: ?sqwpn=1). Pictures only: attack speed, reach, damage and hit time stay the game's own.
    Made by tools/build_squire_weapons.py (dagger: tools/build_squire_dagger.py). sprite/hero-sprites.js picks the sheets while SQWPN is set */
-if(/[?&]sqwpn=1\\b/.test(location.search)){{window.SQWPN={{off:{J(OFF)},way:{J(WAY)}}};
+if(/[?&]sqwpn=1\\b/.test(location.search)){{window.SQWPN={{off:{J(OFF)},way:{J(WAY)},
+  /* the greatsword's hit light and arc against the knight's: a opacity, k size (?sqwfx=0 as before, 1 and 2 for comparison) */soft:[null,{{a:.85,k:.85}},{{a:.75,k:.75}}][+(/[?&]sqwfx=([012])/.exec(location.search)||[0,1])[1]]}};
   window.BLADETIP=Object.assign(window.BLADETIP||{{}},{J(tips)});
   Object.assign(window.HEROBOX||{{}},{J(tab('herobox.js', 'HEROBOX'))});
   Object.assign(window.WALKCALM||{{}},{J(tab('walkcalm.js', 'WALKCALM'))});

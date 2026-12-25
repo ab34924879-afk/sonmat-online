@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/squirewpn.js?v=4"></script><script src="sprite/squirewpn2.js?v=3"></script><script src="sprite/hero-sprites.js?v=619b"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=627"></script><script src="fieldfx/jobfx2.js?v=627"></script><script src="fieldfx/jobfx3.js?v=627"></script><script src="ui/jobwin.js?v=627"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
+<script src="fieldfx/jobfx.js?v=627"></script><script src="fieldfx/jobfx2.js?v=627"></script><script src="fieldfx/jobfx3.js?v=627"></script><script src="ui/jobwin.js?v=627"></script><script src="ui/jobsrv.js?v=1"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -8964,7 +8964,7 @@ const CLOUD=(()=>{
   const doc=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${S.uid}`;
   /* -> {raw,ut} or null when this account has nothing on the server yet */
   const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:lim(15000)}).catch(late);if(r.status==404)return null;if(!r.ok)throw await fail(r);
-    const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime}};
+    const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime,t:f.t&&f.t.integerValue}};
   /* the account's growth seed: read once, then kept on this device. Resolves true when it became known just now */
   let growT=0;const grow=async()=>{if(!on||!S)return false;const k='af-grow:'+S.id,had=LS.getItem(k);if(had&&had!='none')return false;growT=Date.now();
     try{const r=await fetch(doc().replace('/saves/','/growth/'),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});
@@ -8983,17 +8983,36 @@ const CLOUD=(()=>{
   /* a save asked for while one is on the way waits for it, then goes out right after (logging out mid-send no longer drops the last bit) */
   let inflight=Promise.resolve(),done=()=>{};
   /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
-  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
+  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id;let raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
     try{const send=async()=>{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
         const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
       let r=await send();
       if(!r.ok){let e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){
-          const c=await pull();if(ours(id,c)){setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
+          const c=await pull();if(ours(id,c)||mineC(id,c)){if(mineC(id,c)){settle(id,c);raw=LS.getItem(SKEY0+':'+id)}else setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
           if(!r.ok&&/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}}
         if(!r.ok)throw e}
       const j=await r.json();setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
+  /* ?jobsrv=1 (ui/jobsrv.js): one change that counts only once the server took it. make() gives the record with the change in it, accept(raw) turns the hero in play.
+     The write carries the same condition as every save (the server copy is still the one this device last saw), so of two devices only one can get through.
+     claims: the send stamps whose answer never came. If the server copy turns out to carry one of them, it is ours and the hero turns then */
+  const claims=new Set(),ck=(id,t,raw)=>id+'|'+t+'|'+hash(raw),mineC=(id,c)=>!!(c&&c.t&&c.raw&&claims.size&&claims.has(ck(id,c.t,c.raw))),settle=(id,c)=>{claims.clear();setBase(id,c.ut);setTried(id,null);hooks.claimed&&hooks.claimed(c.raw)};
+  const claim=async(make,accept)=>{if(!on||!S||halted)return{k:'none'};while(busy)await inflight;if(halted||!S)return{k:'none'};
+    busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;const id=S.id,end=Date.now()+15000;
+    const won=(c)=>{claims.clear();setBase(id,c.ut);setTried(id,null);accept(c.raw);return{k:'ok'}};
+    try{for(let n=0;n<2;n++){const raw=make(),t=String(Date.now()),b=base(id),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
+        const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:t}}}),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
+        claims.add(ck(id,t,raw));let r=null;try{r=await fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,signal:lim(6000)})}catch(e){}
+        if(r&&r.ok)return won({raw,ut:(await r.json()).updateTime});
+        if(r&&r.status<500&&!/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test((await fail(r)).st)){claims.delete(ck(id,t,raw));return{k:'none'}}
+        /* refused, or no answer: what does the server hold now? */
+        let c=null,got=false;while(!got&&Date.now()<end){try{c=await pull();got=true}catch(e){await new Promise(r=>setTimeout(r,1000))}}
+        if(!got)return{k:'none'};if(mineC(id,c))return won(c);if(c&&c.ut==b)return{k:'none'};/* not there (it may still arrive: claims remembers it) */
+        if(ours(id,c)){setBase(id,c.ut);continue}/* an ordinary save of ours whose answer was lost: once more on top of it */
+        if(!c||!c.raw)return{k:'none'};halted=true;return{k:'taken',c}}
+      return{k:'none'}}
+    catch(e){return{k:'none'}}finally{busy=false;done();if(dirty(id)&&!halted&&!timer)mark()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
     const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
@@ -9006,7 +9025,7 @@ const CLOUD=(()=>{
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
   /* when the game comes back to the front: if another device saved meanwhile, load that instead of overwriting it */
   const check=async()=>{if(!on||!S||busy||halted)return null;const id=S.id,b0=base(id);try{const c=await pull();/* a save of our own went out while this was read: look again next time */if(busy||halted||!S||S.id!==id||base(id)!==b0)return null;
-    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
+    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}if(mineC(id,c)){settle(id,c);return null}halted=true;return c}}catch(e){}return null};
   const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);setTried(S.id,null);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   /* b375: refresh the sign-in a few minutes early in the background: a save sent while the app is closing then goes out at once */
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);
@@ -9015,7 +9034,7 @@ const CLOUD=(()=>{
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,claim,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
@@ -9408,7 +9427,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt);cdWatch()}
-function save(){if(SLOT==null)return;const DK=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DK||P).hp)),mp:Math.max(0,Math.round((DK||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:(DK||P).buffs,cd:cdOut(),inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);cdNote(1);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;const DK=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();if(window.JOBSRV&&JOBSRV.stale(bx.slots[SLOT])){JOBSRV.moved(bx.slots[SLOT]);return}bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DK||P).hp)),mp:Math.max(0,Math.round((DK||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:(DK||P).buffs,cd:cdOut(),inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);cdNote(1);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -10617,7 +10636,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
   else{$('lgWho').innerHTML='';$('lgWho').append(`접속 계정: ${ACCT}`);const b=document.createElement('button');b.textContent='로그아웃';b.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};$('lgWho').append(b);if(CLOUD.on)$('lgWho').append(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장(오프라인)')}}
 /* cloud: another device saved since this one last synced -> load that copy instead of overwriting it */
 if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeout(()=>hardReload(),1200)};
-  CLOUD.hooks.conflict=()=>{CLOUD.grab().then(ok=>ok&&swap('다른 기기에서 더 진행한 기록이 있어 그 기록을 불러옵니다'))};
+  CLOUD.hooks.swap=swap;CLOUD.hooks.conflict=()=>{CLOUD.grab().then(ok=>ok&&swap('다른 기기에서 더 진행한 기록이 있어 그 기록을 불러옵니다'))};
   CLOUD.hooks.saved=t=>{if(!$('escOv').hidden)$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · ☁ 서버 저장 ${new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
   CLOUD.hooks.grown=hpSettle;CLOUD.grow().then(hpSettle);
   const look=()=>CLOUD.check().then(c=>{if(c){CLOUD.take(c);swap('다른 기기에서 진행한 기록을 불러옵니다')}});look();
@@ -13494,15 +13513,19 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   if(!done&&ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
 /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
-function pickCls(c){if(P.cls!='squire')return;if(window.JOBWIN&&!JOBWIN.safe())return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+/* the change itself: class, HP of the levels past 10, class weapon. hpA: values already fixed by the server's record */
+function clsTurn(c,hpA){P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   /* levels grown as an apprentice past 10 now count as levels of the new class, so waiting with the class change gives no extra HP */
-  {hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpRoll(L);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff')}
-  if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}
-  /* ?jobfx=3: changing class in the field is never a heal */if(window.JOBWIN){P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp())}else{P.hp=maxHp();P.mp=maxMp()}closeUI();setName();
+  hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpA&&hpA[L-2]>0?hpA[L-2]:hpRoll(L);
+  if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}}
+  /* ?jobfx=3: changing class in the field is never a heal */if(window.JOBWIN){P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp())}else{P.hp=maxHp();P.mp=maxMp()}return L0}
+function pickCls(c,got){if(P.cls!='squire')return;if(!got&&window.JOBWIN&&!JOBWIN.safe())return;/* ?jobsrv=1: the server takes the change first (ui/jobsrv.js), then this runs again with what it took */if(!got&&window.JOBSRV){JOBSRV.ask(c);return}
+  const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null,w=CLS_INFO[c].w,L0=clsTurn(c,got);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff');if(w)bagOver();closeUI();setName();
   /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. Off by default until approved: ?jobfx=1 turns it on */
   if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:(n,o)=>SND.play(n,o),/* ?jobfx=2: what the big stage shows and watches (fieldfx/jobfx2.js) */info:{nm:P.nm,lv:P.lv,had:jOld.eq.w?nameK(jOld.eq.w):'',got:w?ITEMS[w].name:'',sk:{knight:'질풍 돌격',elf:'연속 사격',mage:'화염구'}[c],hp:()=>P.dead?0:P.hp,lite:()=>MOBILE||LQ>0},done:()=>toast(`${CL().t}로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}로 전직했습니다`,true)}
   log(`${CL().t}로 전직했습니다.${w?` ${ITEMS[w].name}${(ITEMS[w].name.charCodeAt(ITEMS[w].name.length-1)-0xAC00)%28?'을':'를'} 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
+if(window.JOBSRV)JOBSRV.init({get P(){return P},get INV(){return INV},slot:SLOT,CLOUD,turn:clsTurn,save,raw:()=>localStorage.getItem(SKEY),put:r=>localStorage.setItem(SKEY,r),apply:(c,hpA)=>pickCls(c,hpA||[]),swap:t=>CLOUD.hooks.swap(t),toast:t=>toast(t,true)});
 /* 견습 패키지 후보: 전직 창. 고르기 → 전직하기 → 마지막 확인, 세 번 눌러야 전직한다. 설명은 네 줄만 먼저 보이고 나머지는 상세 정보에 둔다.
    상세 정보의 숫자는 게임이 실제로 쓰는 값에서 읽는다 */
 if(SQPACK){const css=document.createElement('style');css.textContent=`#clsOv .pnl{width:min(660px,100%)}#clsX{min-height:44px}#clsOv .say{margin:6px 0 10px;text-align:center;line-height:1.5;font-size:14px;color:#e6dcc4}#clsOv .say b{display:block;font-size:18px;color:var(--gold)}

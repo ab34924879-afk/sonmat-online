@@ -69,17 +69,25 @@ html.pty2 #bPty svg{width:22px;height:22px;fill:#8fd19a}html.pty2 #bPty .c{fill:
 html.pty2 #bPty span{font-size:10px;line-height:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 html.pty2 body.touch.dock #tCtl #bPty.low{border-color:var(--pLow)}
 /* 폰: 내 HP·MP는 아래 큰 막대에 늘 있으므로 내 줄은 빼고 파티원만 둔다(내가 파티장이면 제목에 왕관).
-   가로: 싸움이 벌어지는 가운데를 비우려고 왼쪽 위 구석에 붙인다. 지역 이름, 시각, 버프는 창 오른쪽으로 비킨다. 창 아래는 조이스틱(위 끝: 화면 높이 - 220px)에 닿지 않는다 */
+   가로: 싸움이 벌어지는 가운데를 비우려고 왼쪽 위 구석에 붙인다. 지역 이름, 시각, 버프는 창 오른쪽으로 비킨다. 창 아래는 조이스틱(위 끝: 화면 높이 - 193px)에 닿지 않는다. 364px보다 낮으면 한 줄 높이를 44px에서 38px까지 줄인다 */
 html.pty2 .hc{display:none}html.pty2 body.touch #ptyBox .pr2.me{display:none}html.pty2 body.touch .ldme .hc{display:block}
 html.pty2 body.touch.dock.port #tCtl #bPty{right:0;bottom:calc(var(--S)*2 + var(--G)*2)}/* 폰 세로: 조이스틱과 겹치지 않게 맨 오른쪽 줄 위 */
 @media (orientation:portrait) and (max-width:380px){html.pty2 body.touch #ptyBox{width:142px}}
 @media (orientation:landscape) and (max-height:520px){
 html.pty2 body.touch.dock:not(.port) #ptyBox{position:absolute;left:0;top:-6px;width:155px;padding-bottom:2px}
 html.pty2 body.touch.dock:not(.port) .pl2{padding-top:1px}
+html.pty2 body.touch.dock:not(.port) #ptyBox .pr2{height:clamp(38px,calc((100vh - 232px)/3),44px);height:clamp(38px,calc((100dvh - 232px)/3),44px)}
+html.pty2 body.touch.dock:not(.port) #ptyBox .hb{flex:none}
+@media (max-height:363px){html.pty2 body.touch.dock:not(.port) #ptyBox .pr2{gap:0;padding-block:0}html.pty2 body.touch.dock:not(.port) #ptyBox .l1{flex:none;height:14px;line-height:14px}html.pty2 body.touch.dock:not(.port) #ptyBox .nm2{padding-bottom:1px}html.pty2 body.touch.dock:not(.port) #ptyBox .l3{height:11px;line-height:11px}html.pty2 body.touch.dock:not(.port) #ptyBox .bf :is(i,svg,img){height:11px;width:11px}html.pty2 body.touch.dock:not(.port) #ptyBox .hb{height:11px}html.pty2 body.touch.dock:not(.port) #ptyBox .hb em{line-height:10px}}
+/* 조이스틱: 보이는 크기는 96px(전에는 120px), 손가락이 닿는 범위는 옆과 아래로 14px, 8px 더 넓다 */
+html.pty2 body.touch.dock:not(.port) #pad{width:96px!important;height:96px!important;bottom:calc(var(--dockH,0px) + 8px)!important}
+html.pty2 body.touch.dock:not(.port) #pad::before{content:'';position:absolute;inset:0 -14px -8px -16px}
+html.pty2 body.touch.dock:not(.port) #knob{width:46px;height:46px;margin:-23px}
 html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:161px}
 html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:170px}}
-/* 낮은 화면(브라우저 주소줄이 보이는 폰): 조이스틱 위에 자리가 모자라 조이스틱 오른쪽 맨 위에 붙이고, 지역 이름과 버프는 왼쪽에 그대로 둔다 */
+/* 아주 낮은 화면(346px 이하, 브라우저 주소줄이 보이는 폰): 조이스틱 위에 자리가 모자라 조이스틱 오른쪽 맨 위에 붙이고, 지역 이름과 버프는 왼쪽에 그대로 둔다 */
 @media (orientation:landscape) and (max-height:520px){
 html.pty2.ptlow body.touch.dock:not(.port) #ptyBox{left:161px}
 html.pty2.ptlow body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:0}
+html.pty2.ptlow body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #zRow{flex-wrap:wrap;max-width:155px}
 html.pty2.ptlow body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:150px}}

@@ -927,7 +927,8 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=626"></script>
-<script src="data/gearopen.js?v=1"></script><!-- B-190 장비 획득 허용 목록: 시험판 ?gearopen=1 (기본 꺼짐) -->
+<script src="data/gearopen.js?v=2"></script><!-- B-190 장비 획득 허용 목록: 시험판 ?gearopen=1 (기본 꺼짐) -->
+<script src="data/geartrial.js?v=1"></script><!-- B-191 섞어 입기 ?setmix=1, B-192 요정 검 ?elfsword=1: 시험판 (기본 꺼짐) -->
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
@@ -8536,7 +8537,8 @@ const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITE
 /* b410: the drawn heroes pick a weapon set from the item (sprite/hero-sprites.js) */
 if(window.KSPR)KSPR.item=IT;
 const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b','a']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
-const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
+const setOn=()=>GEARTRIAL.sets(setCount());
+const setBonus=k=>{let t=0;const c=setOn();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 /* high enhancement bonus: weapon +1 attack per level for +5~+8 and +2 from +9; armour +10 HP per level for +5~+8 and +20 from +9 */
 const armAtk=e=>Math.max(0,e-8),accHi=e=>Math.max(0,e-6),earHp=(it,e)=>it&&(it.slot=='e'||it.slot=='n')?2*accHi(e):0,neckAtk=(it,e)=>it&&(it.slot=='n'||it.slot=='e'||it.slot=='r')?accHi(e):0,enhHi=e=>Math.max(0,Math.min(e,8)-4)+2*Math.max(0,e-8),isArmEnh=it=>it&&!it.dmg&&(it.def||it.slot=='s')&&!['r','n','e'].includes(it.slot),accV=(v,k,e)=>!v||!e?v||0:k=='atk'?v+Math.floor((e+1)/2):v+Math.max(e,Math.round(v*.15*e)),uBon=(it,e)=>it&&it.ub&&e>2?(e-2)*(it.ub=='atk'?1:20):0,sv=(it,k,e)=>['r','n','e'].includes(it.slot)?accV(it[k],k,e):(it[k]||0)+(it.ub==k?uBon(it,e):0)+(it.pb==k?10*Math.max(0,e):0);
 const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
@@ -9414,13 +9416,15 @@ function doAttack(){
   const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
-  if(kind!='bow'){swStart(swDur());/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=KSPR.pair&&KSPR.pair({g:P.gender,cls:P.cls,eq:INV.eq})?P.combo&1/* B-138 one, then the other */:mixNext()}SND.play('swing',{c:P.cs,w:P.mix&&!swingW()?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */if(window.MAGEFX&&MAGEFX.on(P,INV.eq))MAGEFX.swing(m,P.swingT*impU(P.cs));blowIn(P.swingT*impU(P.cs),()=>{if(P.dead||m.dead)return;hit(m,1)},1)}return}
+  if(kind!='bow'){swStart(swDur());/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=KSPR.pair&&KSPR.pair({g:P.gender,cls:P.cls,eq:INV.eq})?P.combo&1/* B-138 one, then the other */:mixNext()}SND.play('swing',{c:P.cs,w:P.mix&&!swingW()?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */if(window.MAGEFX&&MAGEFX.on(P,INV.eq))MAGEFX.swing(m,P.swingT*impU(P.cs));blowIn(P.swingT*impU(P.cs),()=>{if(P.dead||m.dead)return;bladeHit(m,1)},1)}return}
   P.shotT=.32;P.cv='';if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
 /* the tile point d tiles ahead of where the hero faces (screen facing turned into map axes, as shots fly) */
 function aheadPt(d){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy)/2,wy=(2*sy-sx)/2,wl=Math.hypot(wx,wy)||1;return{x:P.x+wx/wl*d,y:P.y+wy/wl*d}}
-function shoot(k,m,mult,extra){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy)/2,wy=(2*sy-sx)/2,wl=Math.hypot(wx,wy)||1;
+let bowAt=-99,blade=0;/* B-192: when the last arrow left (or 화살비 was called), and whether the blow being counted is a swing of the weapon in hand. Arrows and 화살비 still in the air are not, whatever the hero holds when they land */
+function bladeHit(m,k){blade=1;try{hit(m,k)}finally{blade=0}}
+function shoot(k,m,mult,extra){if(k=='arrow')bowAt=time;const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy)/2,wy=(2*sy-sx)/2,wl=Math.hypot(wx,wy)||1;
   const sp=k=='arrow'?11:k=='fire'?7.5:8.5;proj.push({k,tg:!!m,x:P.x+wx/wl*.35,y:P.y+wy/wl*.35,vx:wx/wl*sp,vy:wy/wl*sp,sp,m,mult,life:rangeP()/sp+.25,t:0,...extra});if(extra&&extra.life)proj[proj.length-1].life=extra.life;
   /* B-113 bow pictures (fieldfx/bowfx.js): own arrows only; a skill arrow (extra) just gets the bow hand as its starting place */if(window.BOWFX&&k=='arrow'&&P.cls=='elf'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq}))BOWFX.loose(proj[proj.length-1],P,.45+(m&&window.MOBR?MOBR(m):0),extra?1:0);
   /* B-128 staff pictures (fieldfx/magefx.js): own spells start at the staff's crystal */if(window.MAGEFX&&(k=='fire'||k=='mb')&&MAGEFX.on(P,INV.eq))MAGEFX.loose(proj[proj.length-1],P,.45+(m&&window.MOBR?MOBR(m):0))}
@@ -9457,7 +9461,7 @@ function doSpin(free){
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
-  blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
+  blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);bladeHit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
 }
@@ -9487,7 +9491,7 @@ function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.8
   if(gl){/* glance: sparks where the blade met the armour, the arm is thrown back */SND.play('clang',{big:!!m.t.boss});P.bnc=.16;P.bjx=m.x-m.y<P.x-P.y?2.2:-2.2;for(let i=0;i<(LQ<2?7:4);i++){const a=R()*6.283,v=2.5+R()*3.5;parts.push({x:m.x+(P.x-m.x)*.25,y:m.y+(P.y-m.y)*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:20+R()*8,vz:30+R()*40,t:0,life:.22,ln:true,col:i%2?'#ffd890':'#ffffff'})}}
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
 function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
-  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
+  const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=GEARTRIAL.deal(Math.max(1,dmg),{cls:P.cls,kind:wKind(),lv:P.lv,blade});
   m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
@@ -9623,6 +9627,8 @@ const RESPF=.5;function kill(m){
   if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);/* the roll stays as it was, so an open item does not become more common when others are closed */if(ok&&GEAROPEN.ok(ok,'drop')){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
   if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;if(CONS[k]||GEAROPEN.ok(k,m.t.boss?'boss':'drop'))drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
+  /* B-194: with the open list on, 서리빛 지팡이 leaves the shop and is found in 용기의 탑 instead. The chance is a stand-in until the drop rates are approved */
+  if(GEAROPEN.on&&!m.t.boss&&(m.lay||0)==2&&R()<GEAROPEN.TOWER.st_aurora)drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:'st_aurora',n:1,t:0});
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
@@ -9804,7 +9810,7 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
 function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));dmg=GEARTRIAL.take(dmg,{cls:P.cls,kind:wKind(),sinceBow:time-bowAt});if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -11225,7 +11231,7 @@ function renderShop(kind){
     $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;return}
   $('tabBuy').parentNode.style.display='';
   $('shopT').textContent=kind=='smith'?'무기·방어구 상점':kind=='weapon'?'무기 상점':kind=='armor'?'방어구 상점':kind=='acc'?'장신구 상점':'물약·잡화 상점';shopGold(`가방 ${INV.bag.length}/${BAG_MAX}`);
-  $('shopW').textContent=shopStarter&&(kind=='armor'||kind=='weapon')?(kind=='armor'?'"처음엔 가볍고 튼튼한 게 최고지. 더 좋은 갑주는 여객선을 타고 여명의 마을에 가면 있네."':'"처음 쥐기 좋은 무기만 골라 두었소. 더 좋은 무기는 여객선을 타고 여명의 마을에 가면 있소."'):kind=='armor'?'"좋은 갑주는 목숨을 두 번 구하지. 티셔츠도 여기서 파니 갑옷 안에 꼭 받쳐 입게."':kind=='weapon'?'"검이든 활이든 지팡이든 손에 맞는 걸 고르시오. 쓰지 않는 무기는 팔기 탭에서 사 주겠소."':kind=='acc'?'"반지·목걸이·귀걸이를 같은 보석으로 맞추면 세트 효과가 깨어나요. 2개면 조금, 3개면 크게!"':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
+  $('shopW').textContent=shopStarter&&(kind=='armor'||kind=='weapon')?(kind=='armor'?'"처음엔 가볍고 튼튼한 게 최고지. 더 좋은 갑주는 여객선을 타고 여명의 마을에 가면 있네."':'"처음 쥐기 좋은 무기만 골라 두었소. 더 좋은 무기는 여객선을 타고 여명의 마을에 가면 있소."'):kind=='armor'?'"좋은 갑주는 목숨을 두 번 구하지. 티셔츠도 여기서 파니 갑옷 안에 꼭 받쳐 입게."':kind=='weapon'?'"검이든 활이든 지팡이든 손에 맞는 걸 고르시오. 쓰지 않는 무기는 팔기 탭에서 사 주겠소."':kind=='acc'?GEAROPEN.on?'"힘이 필요하면 붉은 반지, 몸을 지키려면 푸른 반지가 좋아요. 반지는 양손에 하나씩 낄 수 있어요."':'"반지·목걸이·귀걸이를 같은 보석으로 맞추면 세트 효과가 깨어나요. 2개면 조금, 3개면 크게!"':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){const h0=h;if(!few)h+=`<h4>${label}</h4>`;const h1=h;
@@ -11494,7 +11500,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 일반 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?(GEAROPEN.on?'반짝이는 걸 찾으러 왔나요? 천천히 골라 보세요.':'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.'):n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function bagOver(){const n=INV.bag.length-BAG_MAX;if(n>0)log(`가방이 ${n}칸 넘쳤지만 장비는 모두 가방에 그대로 있어요. ${BAG_MAX}칸 아래로 비우면 새 장비를 넣을 수 있어요.`,'#e9c27a')}
 function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
@@ -11555,8 +11561,8 @@ function renderEq(){
   const SH={w:'무기',sh:P.cls=='mage'?'보조구':'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지',r2:'반지',n:'목걸이',e:'귀걸이'};
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),en=k?enhK(k):0;e.classList.toggle('emp',!k);e.classList.toggle('st2',!!(it&&(it.set||it.ub||it.pb)));
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
-  {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · ${acTxt(defP())} · 마법방어 ${mrP()} (마법 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
+  {const c=setOn(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt()} (기본 +${baseAtk()}) · ${acTxt(defP())} · 마법방어 ${mrP()} (마법 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setOn();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
   let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameH(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
@@ -12083,7 +12089,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
 function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
+  P.mp-=20;bowAt=time;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
   for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
     setTimeout(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}

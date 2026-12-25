@@ -25,7 +25,9 @@ const base=k=>String(k).split('+')[0];
 /* how: 새 장비가 생기는 길. drop, boss, isle, gift, event, craft 와 shop, 그리고 다른 유저에게 넘어가는 trade, mail */
 function allow(k,how){const g=OF.get(base(k));return g=='START'||g=='MAIN'||g=='HARD'&&how!='shop'}
 const on=typeof location!='undefined'&&/[?&]gearopen=1(&|$)/.test(location.search);
-const api={on,LIST,group:k=>OF.get(base(k))||null,allow,
+/* 용기의 탑 일반 몬스터가 떨어뜨릴 확률. 시험용 임시값이고 정식 값은 따로 승인받는다 */
+const TOWER={st_aurora:.0003};
+const api={on,LIST,TOWER,group:k=>OF.get(base(k))||null,allow,
   /* 게임이 부르는 검사: 꺼져 있으면 언제나 통과. 서버는 불러온 뒤 GEAROPEN.on = true 로 켠다 */
   ok:(k,how)=>!api.on||allow(k,how)};
 if(typeof module!='undefined'&&module.exports)module.exports=api;else root.GEAROPEN=api;

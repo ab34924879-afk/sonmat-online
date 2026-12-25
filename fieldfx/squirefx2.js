@@ -21,8 +21,8 @@
   const bits=(c,k,N,an,r0,r1,u,sc,drop,sp=1)=>{const e=out(u);for(let j=0;j<N;j++){const a=an+(((j*2.4)%2)-1)*sp,r=r0+(r1-r0)*(.6+.4*((j*.37)%1))*e,n=k+j%8,w=T[n][2]*sc*(1-u*.45);c.save();c.translate(Math.cos(a)*r,Math.sin(a)*r+drop*u*u);c.rotate(a+(k=='g'?.2:.5));c.drawImage(im,...T[n],-w/2,-w/2*T[n][3]/T[n][2],w,w*T[n][3]/T[n][2]);c.restore()}};
   const push=f=>{if(FX.length>=MAX)FX.shift();f.t=0;FX.push(f)},hOf=m=>cl(24,80,((m.t&&m.t.h)||50));
   const X=window.SQFX2={on,set(v,r){want=!!v;if(r)rev=r;FX.length=0;load()},
-    /* 스킬 단추와 스킬 창의 아이콘: 든 무기마다 하나 (art/field/sqicon.webp, tools/build_sqicon.py). 꺼져 있으면 옛 아이콘 o */
-    icon:(w,o)=>{if(!on()||!w)return o;const i=w.kind=='bow'?3:w.kind=='staff'?4:w.hands==2?2:w.dagger?0:1;return`<svg viewBox="0 0 64 64"><image href="art/field/sqicon.webp?v=1" x="${-64*i}" width="320" height="64"/></svg>`},
+    /* 스킬 단추와 스킬 창의 아이콘: 든 무기마다 하나 (art/field/sqicon.webp, 지팡이는 sqicon-staff.webp, tools/build_sqicon.py). 꺼져 있으면 옛 아이콘 o */
+    icon:(w,o)=>{if(!on()||!w)return o;const i=w.kind=='bow'?3:w.kind=='staff'?4:w.hands==2?2:w.dagger?0:1;if(i==4)return'<svg viewBox="0 0 64 64"><image href="art/field/sqicon-staff.webp?v=1" width="64" height="64"/></svg>';return`<svg viewBox="0 0 64 64"><image href="art/field/sqicon.webp?v=1" x="${-64*i}" width="320" height="64"/></svg>`},
     /* 일격필살이 닿은 순간. w: dagger | sword | two, A 견습의 화면 자리, B 몬스터의 화면 자리 */
     strike(m,w,A,B,g){const h=hOf(m);push({k:w,g,v2:rev==2&&w!='dagger',ax:A[0],ay:A[1],x:m.x,y:m.y,h:h*.5,an:Math.atan2(B[1]-h*.5-A[1]+32,B[0]-A[0]),sc:cl(.9,1.25,h/50),life:w=='two'?.34:w=='dagger'?.24:.28})}};
   const old={...O};

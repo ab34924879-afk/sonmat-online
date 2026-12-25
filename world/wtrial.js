@@ -33,7 +33,7 @@ function apply(e){E=e;const{MT,XPN,mobs,O,id,NPCS,DV,BLD}=e;
   if(p)NPCS.push({kind:'potion',x:p.i+1.5,y:p.j+3.6,name:'약초상 사란',title:'물약 상점'});
   if(w)NPCS.push({kind:'store',x:w.i+1.5,y:w.j+3.6,name:'창고지기 모루',title:'창고'});
   /* 사냥 안내판 두 개 (기존 게시판을 그대로 씀)와 기존 게시판의 사냥터 목록 */
-  const HB=window.HUNTBOARD;if(HB){const fx=(a,b,n,z,note)=>({fix:{n,lo:KIND[a][1],hi:KIND[b-1][1],mobs:KIND.slice(a,b).map(k=>k[0]),boss:null,note,at:{x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}}});HB.A.wa=fx(0,4,'바람 풀밭',ZONE.A,'넓은 풀밭이에요. 빠른 표범이 끝까지 따라오니 물러설 자리를 봐 두세요.');HB.A.wb=fx(4,9,'무너진 성벽',ZONE.B,'성벽 뒤에서 돌이 날아와요. 길목을 하나씩 잡으세요.');
+  const HB=window.HUNTBOARD;if(HB){const fx=(a,b,n,z,note)=>({fix:{n,lo:KIND[a][1],hi:KIND[b-1][1],mobs:KIND.slice(a,b).map(k=>k[0]),boss:null,note,at:{x:(z[0]+z[2])/2,y:(z[1]+z[3])/2}}});HB.A.wa=fx(0,4,'바람 풀밭',ZONE.A,'넓은 풀밭이에요. 레벨 30부터 알맞고, 빠른 표범이 오래 따라와요.');HB.A.wb=fx(4,9,'무너진 성벽',ZONE.B,'성벽 뒤에서 돌이 날아와요. 길목을 하나씩 잡으세요.');
     for(const o of HB.B)if(o.L.includes('tower1'))o.L.splice(o.L.indexOf('tower1'),0,'wa','wb');
     for(const o of[{t:'평원 서쪽 문',x:552,y:402,L:['brave','wa','wb','tower1','tower2']},{t:'용기의 탑 앞',x:579,y:370,L:['wa','tower1','tower2','wb','brave']}]){const q=e.freeNear(o.x+.5,o.y+.5),i=Math.floor(q.x),j=Math.floor(q.y);O[id(i,j)]=10;NPCS.push({kind:'hunt',x:i+.5,y:j+.5,name:o.t,title:'사냥 정보 게시판',hb:o})}}
   /* 전직 안내인: 이미 있는 전직 창을 열어 줄 뿐, 조건과 효과는 그대로 */

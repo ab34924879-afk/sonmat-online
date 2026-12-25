@@ -37,7 +37,7 @@ module.exports=class Vital{
   tellBuffs(){this.h.send({k:'bf',b:this.h.P.buffs.filter(b=>b.kind!=='curse').map(b=>[b.kind,b.mul,+b.t.toFixed(1)])})}
   /* ---------- 스킬 ---------- */
   knows(k,c){const h=this.h,P=h.P;if(c.br)return h.stat.br()===c.br;if(c.cls&&P.cls!==c.cls)return false;return k==='sk:main'||c.free||P.learn.includes(k)}
-  cast(k,u,x,y){this.why='';const h=this.h,c=Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
+  cast(k,u,x,y){this.why='';const h=this.h,c=typeof k==='string'&&Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
     const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null,A=null;/* 땅에 쓰는 스킬: 떨어질 자리를 먼저 말하고, 그 둥근 자리 안만 맞는다 */if(c.at){const[r,R]=c.at(h);if(typeof x!=='number'||typeof y!=='number'||!(hyp(x-h.P.x,y-h.P.y)<=r+.9))return'너무 먼 곳이에요';A=[x,y,R+1.1]}
     if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,10);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
     this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
@@ -49,7 +49,7 @@ module.exports=class Vital{
   /* 스킬 공격: 쓴 만큼만 맞힐 수 있다 */
   ticket(name,sid,m){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}if(q.A&&(!m||m.lay!==q.lay||hyp(m.x-q.A[0],m.y-q.A[1])>q.A[2])||q.sum<1)continue;const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);q.sum--;return true}}return false}
   /* ---------- 물약 ---------- */
-  use(k){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
+  use(k){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
     if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';this.heal(ri(...POT[k]))}
     else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;if(left>mx-1)return'더 쌓을 수 없어요';this.buff(b,mul,Math.min(mx,left+sec))}
     else if(k==='anti'){if(!this.dot)return'중독 상태가 아니에요';this.dot=null}

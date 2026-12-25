@@ -35,7 +35,7 @@ module.exports=class Char{
      o: {n: 거래 번호, op, ...} 가격과 합계는 듣지 않는다. at: 지금 곁에 있는 상인들 [[종류, 초보용]].
      되면 모두 바꾸고, 하나라도 안 되면 아무것도 바꾸지 않는다. 같은 번호가 다시 오면 다시 하지 않고 지난번 답을 준다 */
   trade(o,at,R=Math.random){const d=this.d,n=o.n;if(typeof n!=='string'||!/^[\w-]{6,40}$/.test(n))return{why:'잘못된 요청이에요'};const old=d.tx.find(t=>t[0]===n);if(old)return Object.assign({again:1},old[1]);
-    const g0=d.gold,f=Object.prototype.hasOwnProperty.call(OPS,o.op)?OPS[o.op]:null,r=f?f(this,o,at,R):'잘못된 요청이에요';if(typeof r==='string')return{why:r};d.tx.push([n,r]);if(d.tx.length>100)d.tx.shift();this.touch(o.op,Object.assign({n,g0,g1:d.gold},r));return r}
+    const g0=d.gold,f=typeof o.op==='string'&&Object.prototype.hasOwnProperty.call(OPS,o.op)?OPS[o.op]:null,r=f?f(this,o,at,R):'잘못된 요청이에요';if(typeof r==='string')return{why:r};d.tx.push([n,r]);if(d.tx.length>100)d.tx.shift();this.touch(o.op,Object.assign({n,g0,g1:d.gold},r));return r}
   find(id){const d=this.d;let i=d.bid.indexOf(id);if(i>=0)return{k:d.bag[i],i};for(const s in d.eid)if(d.eid[s]===id)return{k:d.eq[s],s};return null}
   /* 기기에 보여 줄 것 */
   view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk}=this.d;return{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk}}

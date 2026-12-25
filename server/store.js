@@ -13,7 +13,7 @@ module.exports=class Store{
   newSession(uid){const r=this.q.ses.get(uid);if(!r)throw new Error('없는 계정');return r.sess}
   load(uid,slot){const r=this.q.get.get(uid,slot);return r?JSON.parse(r.data):null}
   /* list: [{uid,slot,data,log:[[종류,값]...]}] 모두 적히거나 하나도 적히지 않는다 */
-  save(list){const t=Date.now();this.db.exec('BEGIN IMMEDIATE');try{for(const c of list){this.q.put.run(c.uid,c.slot,JSON.stringify(c.data),t);for(const[k,v]of c.log||[])this.q.led.run(t,c.uid,c.slot,k,JSON.stringify(v))}this.db.exec('COMMIT')}catch(e){this.db.exec('ROLLBACK');throw e}}
+  save(list){const t=Date.now();this.db.exec('BEGIN IMMEDIATE');try{for(const c of list){this.q.put.run(c.uid,c.slot,JSON.stringify(c.data),t);for(const[k,v]of c.log||[])this.q.led.run(t,c.uid,c.slot,String(k),JSON.stringify(v))}this.db.exec('COMMIT')}catch(e){this.db.exec('ROLLBACK');throw e}}
   ledger(uid){return this.db.prepare('SELECT * FROM ledger WHERE uid=? ORDER BY id').all(uid)}
   close(){this.db.close()}
 };

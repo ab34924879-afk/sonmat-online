@@ -27,7 +27,20 @@ M.attack=(o,{smp,now,rnd})=>{const f=M.on&&o&&o.mob&&T[o.mob.type];if(!f)return 
   const v=M.vol*Math.max(.45,1/(1+.18*Math.max(0,n-2)))*(t-ht<.06?.6:1),ok=smp(DIR[M.rev]+f[0],{rate:rnd(.97,1.03),v});note('atk',o.mob.type,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;an=n;at=t;return true};
 /* blows landing within 60 ms: the second and third are quieter, more are left out */
 M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=now(),n=t-ht>.06?0:hn;if(n>2){note('hit',o.by,'생략: 0.06초 안의 '+(++hn)+'번째');return true}
-  const v=M.vol*[1,.5,.35][n],ok=smp(DIR[M.rev]+f[1],{rate:rnd(.97,1.03),v});note('hit',o.by,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;if(!n)ht=t;hn=n+1;return true};
+  const v=M.vol*[1,.5,.35][n];if(DK.on&&DK.by[o.by])DK.hit(t);const ok=smp(DIR[M.rev]+f[1],{rate:rnd(.97,1.03),v});note('hit',o.by,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;if(!n)ht=t;hn=n+1;return true};
+/* under test, off unless ?duck=1.5 or ?duck=2 (dB; or PACK1.duck.on at run time): while a worm's blow or an arrow lands, the hero's cry and the weapon sounds
+   that sound at that very moment step back by that much for 0.1 s (down in 5 ms, back up over the last 30 ms). The blow itself, the music and every other sound stay as they are.
+   Blows close together share one step back: never deeper, and never longer than 0.12 s in all */
+const DK={on:Math.min(2,+(/[?&]duck=(1\.5|2)(?![\d.])/.exec(location.search)||[])[1]||0),ms:.1,max:.12,by:{sworm:1,bandit:1},re:/^(hero\/|vo_|wep\/|hit_)/,n:0};
+let ds=-9,de=-9,dl=[];
+const low=x=>x.v*Math.pow(10,-DK.on/20),up=(x,t)=>{const e=de;x.g.setValueAtTime(low(x),Math.max(t,e-.03));x.g.linearRampToValueAtTime(x.v,e)};
+DK.hit=t=>{const run=t<de;if(!run)ds=t;const e=Math.min(t+DK.ms,ds+DK.max);if(run&&e<=de)return;const was=de;de=e;dl=dl.filter(x=>x.e>t);
+  for(const x of dl){if(x.s>t){x.g.cancelScheduledValues(0);x.g.setValueAtTime(x.s<e?low(x):x.v,0);if(x.s<e)up(x,x.s);continue}
+    const a=run?(t<was-.03?low(x):low(x)+(x.v-low(x))*(t-was+.03)/.03):x.v;x.g.cancelScheduledValues(t);x.g.setValueAtTime(a,t);x.g.linearRampToValueAtTime(low(x),t+.005);up(x,t+.005)}
+  DK.n++};
+/* a sound of the player's side starts: remembered while it lasts, and it starts low when it begins inside a step back */
+DK.add=(n,g,v,t,d,len)=>{if(!DK.re.test(n))return;const x={g,v,s:t+d,e:t+d+len};dl=dl.filter(y=>y.e>t);dl.push(x);if(x.s<de){g.setValueAtTime(low(x),t);up(x,x.s)}};
+M.duck=DK;
 /* music (settings under test, from the review of 12-24). v: login music at 50% of the file after the music (.5) and master (.8) levels;
    tv: the tracks named in old, village and hunting ground alike, at 56% of what the game plays now; fin / fout: the login music in and out; go: the wait before the world is asked for after
    the start button (s); the fade goes on until the answer comes; rest: pause before the song starts again (ms).

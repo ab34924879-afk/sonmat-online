@@ -8809,7 +8809,10 @@ function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,
 const DLOSS_LV=10;
 const CLS_LV=10,pivLv=()=>P.cls=='squire'?CLS_LV:(P.clsLv||5),preLv=()=>Math.min(P.lv,pivLv())-1,postLv=()=>Math.max(0,P.lv-pivLv());
 /* b367 base AC starts at 0 and grows 1 every 10 levels for every class. Gear AC adds on top. */
-const AC_STEP={knight:10,elf:10,mage:10,squire:10},acStep=()=>AC_STEP[P.cls]||10,acTxt=v=>v>0?'AC -'+v:'AC 0';
+/* on trial: ?ac10=1 shows the armour class counting down from 10, the 10 the damage formula has always used (nothing but the text changes);
+   ?ac5=1 gives the level bonus every 5 levels */
+const AC_STEP={knight:10,elf:10,mage:10,squire:10},acStep=()=>AC_STEP[P.cls]||10,AC10=/[?&]ac10=1\b/.test(location.search),acTxt=v=>AC10?'AC '+(10-v):v>0?'AC -'+v:'AC 0';
+if(/[?&]ac5=1\b/.test(location.search))for(const c in AC_STEP)AC_STEP[c]=5;
 /* b373 HP per level is rolled inside the class range of the CON-focused classic builds (CON 18): knight 9~15, elf 8~13, mage 6~9,
    apprentice levels before the class pick 9~15. Each level's roll is kept in P.hpA (index 0 = level 2), so it never re-rolls (ranges: GROWTH);
    a character without rolls (older saves) gets every level rolled once. The operator's own character keeps the old fixed growth. */

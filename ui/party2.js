@@ -123,7 +123,8 @@ function layout(){const g=E.ctx(),z=E.zm(),gap=5/z,f=fz(),hh=E.headH(),hov=E.hov
   L.sort((a,b)=>b.pr-a.pr||(a.pt?(a.r.uid<b.r.uid?-1:1):(b.r._sv?1:0)-(a.r._sv?1:0)||b.Y-a.Y));const T=now();
   for(const c of L){const r=c.r,B=c.Y-hh-gap,hv=c.pt?hpOf(r):null,H=hv!=null&&!E.hides(r.uid)?barH(0):0,nm=r.v.n||'모험가',w=Math.max(H?21:0,wid(g,nm)/2+2),q=[c.X-w,B-H-f-(H?3/z:0),c.X+w,B];let up=0;
     if(c.pt)for(let k=0;k<5;k++){const b=out.find(b=>hit([q[0],q[1]-up,q[2],q[3]-up],b));if(!b)break;up=q[3]-b[1]+1}
-    const d=up-(r._u2||0);r._u2=Math.abs(d)<.3||Math.abs(d)>60?up:(r._u2||0)+d*Math.min(1,E.dt()*14);
+    /* 비킨 높이는 바로 올리고, 0.6초 동안 자리가 비어 있을 때만 다시 내린다 */if(c.pt){const u=r._ut||0;if(up<u-.5&&!out.some(b=>hit([q[0],q[1]-u,q[2],q[3]-u],b))){if(!r._ul)r._ul=T;if(T-r._ul<600)up=u;else r._ul=0}else r._ul=0;r._ut=up}
+    const d=up-(r._u2||0);r._u2=Math.abs(d)<.3||r._u2==null?up:r._u2+Math.sign(d)*Math.min(Math.abs(d)*Math.min(1,E.dt()*10),200*E.dt());
     c.hv=hv;if(c.pt||c.pr)c.show=true;else{/* 겹치면 바로 숨기고, 0.6초 동안 비어 있을 때만 다시 보인다 */const clr=!out.some(b=>hit(q,b));if(!clr)r._cl=0;else if(!r._cl)r._cl=T;c.show=clr&&(r._sv||r._sv==null||T-r._cl>600)}r._sv=c.show;c.B=B-r._u2;c.h=H;c.nm=nm;c.ny=c.B-H-(H?3/z:0);if(c.show)out.push([q[0],q[1]-up,q[2],q[3]-up]);PL.push(c)}
   return out}
 function heads(){hud();const G=geo(),g=G.g,z=E.zm(),f=fz();g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -133,7 +134,7 @@ function heads(){hud();const G=geo(),g=G.g,z=E.zm(),f=fz();g.save();g.globalAlph
 /* 고른 파티원의 발밑: 창의 선택 테두리와 같은 금색 */
 function ring(X,Y){const g=E.ctx();g.save();for(const[w,c]of[[3.4,'rgba(20,12,4,.7)'],[1.7,'#f0c35a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(X,Y,17,7.5,0,0,6.283);g.stroke()}g.restore()}
 
-window.PTY2={MAX,nameOn:()=>!!(ME&&ME.nm),layout,heads,ring,hud,barH:()=>barH(1),
+window.PTY2={MAX,_pl:()=>PL,nameOn:()=>!!(ME&&ME.nm),layout,heads,ring,hud,barH:()=>barH(1),
   init(e){E=e;watch();if(SV()){SHARED.onParty=p=>PTY2.pm(p);SHARED.onRej=v=>{const s=NO[v.r]||(/^sk:heal/.test(v.i)?v.s:'');if(s)E.float(s)};if(SHARED.party)PM=SHARED.party}hud(1)},
   /* 보내는 값: 파티가 있을 때만 HP, 들어온 때, 버프를 보낸다 */
   join(pa){if(!pa){mine=0;founder=true;PM=null;try{sessionStorage.removeItem('af-ptyj')}catch(e){}return}if(mine)return;mine=E&&founder&&pa===E.me()?1:Date.now();/* 파티를 만든 사람이 첫 번째 */try{sessionStorage.setItem('af-ptyj',mine)}catch(e){}},

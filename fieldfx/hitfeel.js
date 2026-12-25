@@ -56,6 +56,8 @@ const LOOK={
   bash:{core:'240,232,214',glow:'150,136,112',spark:['214,206,190','190,150,104'],n:3,kb:8,g:520,plain:1},
   /* fieldfx/frostfx.js: that file throws the ice, so here only the push and a small pale flare */
   ice:{core:'232,238,242',glow:'178,198,212',spark:['226,234,240','176,196,212'],n:3,kb:3,g:380},
+  /* 견습의 에너지 볼트 (fieldfx/squirefx.js가 타격을 그린다): 밀림은 star와 같고 흰 불꽃과 선은 없다 */
+  ebolt:{core:'190,200,255',glow:'110,124,240',spark:['170,182,255','120,134,250'],n:3,kb:2.5,g:200,plain:1},
   star:{core:'240,242,255',glow:'140,150,255',spark:['220,226,255','150,160,255'],n:4,kb:2.5,g:200,line:1},
   bolt:{core:'235,248,255',glow:'110,190,255',spark:['210,240,255','140,200,255'],n:7,kb:3.5,g:300,arcs:3},
   storm:{core:'240,230,255',glow:'160,120,255',spark:['220,205,255','150,170,255'],n:4,kb:2.5,g:300,arcs:2}};

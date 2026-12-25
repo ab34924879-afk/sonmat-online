@@ -31,6 +31,7 @@
 | 법사 양손 지팡이 (남녀 8방향 두 손으로 쥐는 대기, 이동, 공격, 피격과 지팡이 끝에서 나가는 마법. 쓰러짐은 기존 그림) | 2026-12-24 | 594 | 남자 94점, 여자 93점, 운영자 "양손지팡이 최종 승인" | `art/characters/mage_{m,f}_s2b_*.webp`, `sprite/staff2.js`, `fieldfx/magefx.js`, `?staff2=0` | 실제 폰 |
 | 법사 한손 지팡이의 마법과 기본 공격 빛이 지팡이 끝에서 시작하는 위치 (캐릭터 그림은 그대로) | 2026-12-25 | 595 | 기본 공격 북쪽 96점, 운영자 결정 카드에서 "넣어 주세요" | `fieldfx/magefx.js`, `?magefx=0` | 실제 폰 |
 | 견습 모험가(남, 여) 공격 두 가지: 기존 베기와 새 반대 베기가 번갈아 나감 | 2026-12-25 | 601 | 점수 없이 운영자 "게임에 넣어" | `art/characters/squire_{m,f}_atk_back6.webp`, `sprite/squireatk.js`, `?sqatk=0` | 실제 폰 |
+| 견습 모험가(남, 여) 양손검(내려베기, 옆 베기)과 단검(베기, 찌르기). 타격 효과는 1안(15% 줄임), 밤에는 금색 | 2026-12-25 | 미적용 | 양손검 96점, 단검 96점, 운영자 최종 승인 | `art/characters/squire_{m,f}_{w2h,dagger}_*.webp`, `sprite/squirewpn.js`, `fieldfx/hitfeel.js`의 `soft` | 실제 폰 (확인 뒤 적용) |
 | 사냥터 바닥 명도 (풀잎 끝 색, 풀잎 겹침 45%, 풀 다발 72%, 키 큰 풀 덧칠 20%, 늦게 로드된 바닥 다시 굽기) | 2026-12-21 | 472 | 95.4점 | `index.html` 바닥 그리기, `fieldfx/fieldfx.js`, `?fieldtone=0`, `?talldim=` | 실기기 성능 (B-005) |
 | 솔빛 길 경계 (마을 광장 돌바닥 가장자리, 흙길·풀밭 경계, 돌바닥 칸 경계 턱 제거) | 2026-12-21 | 474 시안 → main 479 (PR 156) | 96.5점 (자연스러움 97, 선명도 96, 그림체 통일 96, 플레이 가독성 97) | `fieldfx/fieldfx.js` pathEdge, `index.html` pathEdge·돌바닥, `?pathedge=0` | 실기기 FPS (B-002) |
 | 길 경계 다른 지역 확대 (본토 흙길, 여명의 마을·바람항·붉은모래 마을·잿불 마을 돌바닥, 사막 모래 경계. 솔빛·눈·얼음·화염 들판·단상은 유지) | 2026-12-21 | 482 (PR 166) | 97.0점, 지형 그래픽 최종 승인 | `index.html` pathEdge·PEXT·PEPLAT·PEPAVE, 복구 `?pathedge=0` / `?pathedge=solbit` |

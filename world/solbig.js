@@ -8,6 +8,9 @@ if(/[?&]soltown=0\b/.test(location.search))return null;
 const R=21,Z=1.5,IM={};let E=null;
 /* 상점: [종류, i, j, 한 변 칸 수, 지금까지의 배율]. 배율 1.4는 뒤로 한 칸 커져 있던 상점, 1은 커지지 못했던 현자의 집 */
 const SHOPS=[['smith',-13,-6,5,1.4],['potion',-4,-13,5,1.4],['armor',-14,7,5,1.4],['sage',13,-7,4,1]];
+/* 사람 크기 상점 (끄기 ?lowshop=0 = 607의 통째로 1.5배 키운 상점): 넓이만 넓히고 문, 창, 벽, 지붕은 캐릭터 키 기준으로 낮춤.
+   네 곳 모두 문 50px, 벽 64px, 용마루 98px (캐릭터 약 44px). w: 문이 있는 벽의 길이, d: 깊이(칸), off: 문이 벽 가운데에서 앞 모서리 반대쪽으로 떨어진 칸 */
+const LOWON=!/[?&]lowshop=0\b/.test(location.search),LOW={smith:{w:5.25,d:3.75,off:.6},armor:{w:5.25,d:3.75,off:.6},potion:{w:5.25,d:3.75,off:.6},sage:{w:3.75,d:3.25,off:.35}};
 /* 살림집: 원래 있던 그림을 그대로 씀. [그림, i, j, 폭 px] */
 const HOUSES=[['house1',15,5,182],['house2',-3,16,195]],COTTAGE=[5,15];
 /* 길: 지나는 점들과 반폭 */
@@ -38,7 +41,9 @@ function apply(e){E=e;const{T,O,N,C,id,hash,noise,STONE,DIRT,GR,WATER,SAND,BLD,b
   /* 상점과 살림집 */
   const block=(i,j,n,m)=>{for(let y=j-m;y<j+n;y++)for(let x=i-m;x<i+n;x++){const q=q0(x,y);O[q]=10;T[q]=GR}},
    put=(o,n)=>{BLD.push(o);const q=id(o.i+n-1,o.j+n-1);O[q]=9;bldAt[q]=o;return o};
-  for(const[k,i,j,n,k0]of SHOPS){block(i,j,n,n==5?1:0);const s=put({i:C+i,j:C+j,kind:k,n,k0,z:Z},n),x1=s.i+n-.25,y1=s.j+n-.25,h=1.25*k0*Z,Rt=k=='smith'||k=='armor';
+  for(const[k,i,j,n,k0]of SHOPS){const L=LOWON&&LOW[k],Rt=k=='smith'||k=='armor';
+    if(L){const a=Math.ceil(L.d+.25),b=Math.ceil(L.w+.25),bw=Rt?a:b,bh=Rt?b:a;for(let y=j+n-bh;y<j+n;y++)for(let x=i+n-bw;x<i+n;x++){const q=q0(x,y);O[q]=10;T[q]=GR}}else block(i,j,n,n==5?1:0);
+    const s=put({i:C+i,j:C+j,kind:k,n,k0,z:Z,low:L||null},n),x1=s.i+n-.25,y1=s.j+n-.25,h=L?L.w/2+L.off:1.25*k0*Z;
     s.door=Rt?{x:x1+.75,y:y1-h,ox:1,oy:0}:{x:x1-h,y:y1+.75,ox:0,oy:1};
 const kd={smith:'weapon',sage:'skill'}[k]||k,p=NPCS.find(p=>p.kind==kd&&Math.hypot(p.x-C,p.y-C)<10);p.x=s.door.x;p.y=s.door.y}
   for(const[a,i,j]of HOUSES)block(i,j,3,0);block(COTTAGE[0],COTTAGE[1],3,0);put({i:C+COTTAGE[0],j:C+COTTAGE[1],kind:'house'},3);

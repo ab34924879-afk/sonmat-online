@@ -1,0 +1,13 @@
+/* 장비 이름과 강화 수치는 어디서나 상아색 하나 (B-153, 운영자 확정 2026-12-25).
+   등급이 없는 게임이라 이름 색, 테두리, 발광으로 장비를 나누지 않는다. 금화, 능력치 증감, 선택 상태 같은 기능 색은 그대로 둔다.
+   .gn = 장비 이름(index.html의 nameH). 이 파일은 다른 ui/*.css 뒤에 불러온다. */
+:root{--gear:#E8DEC5;--gearO:-1px 0 0 #120c08,1px 0 0 #120c08,0 -1px 0 #120c08,0 1px 0 #120c08}
+.gn,#invOv .cell .nm.gn,html.pc4 body:not(.touch) #invOv .cell .nm.gn,#eqWn,#eqAn{color:var(--gear)!important;text-shadow:var(--gearO)!important}
+/* 아이콘 구석의 강화 수치 */
+.en,.cell .en,.slot .en,#hot .hs .en,#enSlots .es .en,#invOv .cell .en,#doll .slot u,#slotOv .csEqC b{color:var(--gear)!important;text-shadow:var(--gearO)!important}
+/* 세트·견갑 칸의 보라색 테두리와 발광, 세트 글자의 보라색을 없앰 */
+#doll .slot.st2:not(.on){border-color:#6a5a36}
+#eqOv #doll .slot.st2:not(.on){filter:none}
+#eqOv #doll .slot.st2.on{filter:drop-shadow(0 0 5px #f0c35a)}
+#itTip .ln .sx{color:inherit}
+#eqSet,#doll .slot .st em.son{color:var(--gear)}

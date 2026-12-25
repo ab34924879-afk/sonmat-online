@@ -5,14 +5,11 @@
    Ground mark: a flat diamond (a map tile's own shape) drawn as four corner brackets under the item, hard 1-device-pixel-stepped lines with a
    dark line on each side so it reads on sand and on night grass. No glow, blur, light column or animation. It appears once the item has landed.
    Plate: rank colour text and frame, a small gem before the name. Marked plates take the spot next to their item first (drawDropLabels). */
-/* B-153 수정안 (?raremark=one, 승인 전 기본 꺼짐): 아이템 등급을 두지 않는 원칙에 맞춘 한 가지 표시. 모든 장비가 같은 상아색 바닥 표시를 쓰고,
-   이름표는 원래의 장비 이름표 그대로(보석과 등급 색 없음). 주문서는 표시 없음 */
 (()=>{
-const one=/[?&]raremark=one(&|$)/.test(location.search);
 const on=!/[?&]raremark=0(&|$)/.test(location.search);
-const LINE=[null,[92,196,255],[222,132,255],[255,232,184]],NIGHT=[null,[140,240,255],[255,140,245],[255,246,214]],TEXT=[null,'#9fdcff','#eebcff'],EDGE=[null,'#5cc4ff','#de84ff'];
+const LINE=[null,[92,196,255],[222,132,255]],NIGHT=[null,[140,240,255],[255,140,245]],TEXT=[null,'#9fdcff','#eebcff'],EDGE=[null,'#5cc4ff','#de84ff'];
 /* 0 none, 1 귀한 장비, 2 옵션 장비 */
-function rank(d,OPT){if(!on||one||d.k!='item')return 0;return OPT.has(d.it)?2:d.rr?1:0}
+function rank(d,OPT){if(!on||d.k!='item')return 0;return OPT.has(d.it)?2:d.rr?1:0}
 const RX=24.6,RY=12.3,C=new Map();
 /* one small canvas per rank, zoom and night step, then a single drawImage per marked drop */
 function spr(r,k,nk){const key=r+'|'+k.toFixed(3)+'|'+nk;let c=C.get(key);if(c)return c;
@@ -31,10 +28,8 @@ function draw(ctx,X,Y,r,t){if(!r||t<.5)return;const T=ctx.getTransform(),k=T.a||
 /* the small gem before the name, s = half height */
 function gem(ctx,x,y,s,r){ctx.fillStyle=EDGE[r];ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.8,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s*.8,y);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x,y);ctx.lineTo(x-s*.8,y);ctx.closePath();ctx.fill()}
-/* the ground mark of a drop: its rank's, or the one shared mark (3) for every piece of gear */
-function mark(d,scroll){return one?scroll?0:3:d.rk||0}
 /* how much the marks of two drops overlap, in screen px (0 = clear). On the map the diamond is a square of side RX/32 + a small gap,
    so the test is a plain box test in tiles. fieldfx/drop2.js place() uses it to set marked drops apart */
 const SIDE=RX/32+.06;function over(ax,ay,bx,by){const w=SIDE-Math.abs(ax-bx),h=SIDE-Math.abs(ay-by);return w>0&&h>0?w*h*1024:0}
-window.RAREMK={on,one,mark,over,rank,draw,gem,TEXT,EDGE};
+window.RAREMK={on,over,rank,draw,gem,TEXT,EDGE};
 })();

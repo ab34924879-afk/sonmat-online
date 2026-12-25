@@ -1200,7 +1200,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=622"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
-<script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/squirewpn.js?v=4"></script><script src="sprite/squirewpn2.js?v=2"></script><script src="sprite/hero-sprites.js?v=619b"></script>
+<script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/squirewpn.js?v=4"></script><script src="sprite/squirewpn2.js?v=3"></script><script src="sprite/hero-sprites.js?v=619b"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
 <script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
 <script>
@@ -8414,7 +8414,7 @@ const ITEMS={
   w_frost:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],top:1,name:'서리달 장검',dmg:[3,14],desc:'여명기사·숲그림자 공용 · 달빛을 머금은 넓은 날에 서리 룬이 은은하게 빛난다. 강한 보스에게서만 얻을 수 있다'},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[1,6],price:60,desc:'숲그림자 전용 · 단단한 물푸레나무 활'},
   bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,7],price:320,desc:'숲그림자 전용 · 은실 시위를 건 긴 활'},
-  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요 · 초당 MP +1은 법사(별술사) 전직 후 착용 시 적용'},
+  st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   st_star:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'별빛 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 한손 지팡이 · 별빛 보석을 감싼 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   sh_wood:{slot:'sh',name:'나무 방패',def:1,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
   sh_kite:{slot:'sh',name:'철 카이트 방패',def:2,price:180,desc:'문장이 그려진 긴 철 방패'},
@@ -8540,7 +8540,7 @@ const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n'
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 /* high enhancement bonus: weapon +1 attack per level for +5~+8 and +2 from +9; armour +10 HP per level for +5~+8 and +20 from +9 */
 const armAtk=e=>Math.max(0,e-8),accHi=e=>Math.max(0,e-6),earHp=(it,e)=>it&&(it.slot=='e'||it.slot=='n')?2*accHi(e):0,neckAtk=(it,e)=>it&&(it.slot=='n'||it.slot=='e'||it.slot=='r')?accHi(e):0,enhHi=e=>Math.max(0,Math.min(e,8)-4)+2*Math.max(0,e-8),isArmEnh=it=>it&&!it.dmg&&(it.def||it.slot=='s')&&!['r','n','e'].includes(it.slot),accV=(v,k,e)=>!v||!e?v||0:k=='atk'?v+Math.floor((e+1)/2):v+Math.max(e,Math.round(v*.15*e)),uBon=(it,e)=>it&&it.ub&&e>2?(e-2)*(it.ub=='atk'?1:20):0,sv=(it,k,e)=>['r','n','e'].includes(it.slot)?accV(it[k],k,e):(it[k]||0)+(it.ub==k?uBon(it,e):0)+(it.pb==k?10*Math.max(0,e):0);
-const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k]&&!(k=='mpf'&&s=='w'&&P.cls!='mage'&&/^st_oak(\+|$)/.test(INV.eq[s])/* 참나무 지팡이의 초당 MP는 법사로 전직해 들고 있을 때만 */))t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
+const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
 
 /* ---------- monsters ---------- */
 const MT={

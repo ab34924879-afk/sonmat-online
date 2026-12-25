@@ -182,3 +182,5 @@
 화염구 명중 R4(`audio/sonmat_new/skills_r4/`, `?ns=4`)도 같은 CC0 원본(spell_fire_07, 06)에서 ChatGPT가 피크 제한 없이 다시 만들었습니다.
 
 강화 주문 R1(`audio/sonmat_new/buff_r1/`, `?bf=1`)은 제공 자료 기준 CC0 녹음입니다. 금속은 Vehicle(Jan Schupke), 대나무는 qubodup의 녹음이고 ChatGPT가 가공했습니다.
+
+강화 주문 R2(`audio/sonmat_new/buff_r2/`, `?bf=2`)도 같은 CC0 녹음을 ChatGPT가 다시 가공한 것입니다.

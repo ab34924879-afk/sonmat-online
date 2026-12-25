@@ -12,7 +12,8 @@
    ?ns=4 는 ?ns=3 에서 화염구 명중만 R4(원본에서 피크 제한 없이 다시 만든 파일, audio/sonmat_new/skills_r4/)로 바꾼 것.
    ?sb=1 이면 방패치기가 맞는 순간의 쿵 소리(합성음)만 R1 세 가지(CC0 원본, audio/sonmat_new/shield_r1/)로 바꿔 듣는다. 휘두르는 소리, 몸에 맞는 소리, 방패 막기는 기존 그대로. 실행 중에는 NWSND.shieldOn = 0, 1.
    ?ph=1 이면 캐릭터가 맞을 때의 합성 충격음만 R1 세 가지(CC0 녹음, audio/sonmat_new/player_hit_r1/)로 바꿔 듣는다. 남녀 목소리와 명중음 2안(전갈, 벌레, 화살)은 그대로. 실행 중에는 NWSND.hurtOn = 0, 1.
-   ?bf=1 이면 강화 주문의 합성음(레벨업 소리와 같은 소리)만 R1 세 가지(CC0 녹음, audio/sonmat_new/buff_r1/)로 바꿔 듣는다. 여명의 가호, 별빛 각성, 2차 전직의 강화 주문. 실행 중에는 NWSND.buffOn = 0, 1.
+   ?bf=1 이면 강화 주문의 합성음(레벨업 소리와 같은 소리)만 R1 세 가지(CC0 녹음, audio/sonmat_new/buff_r1/)로 바꿔 듣는다. 여명의 가호, 별빛 각성, 2차 전직의 강화 주문. 실행 중에는 NWSND.buffOn = 0, 1, 2.
+   ?bf=2 는 그 가운데 여명의 가호와 별빛 각성만 R2(audio/sonmat_new/buff_r2/)로 바꾼 것. 2차 전직의 강화 주문은 채택된 R1 0.66 그대로.
    ?bs=0 이면 수정 거수의 소리를 고치기 전으로 되돌린다.
    소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
 (function(){'use strict';
@@ -69,8 +70,8 @@ N.shieldOn=/[?&]sb=1(?!\d)/.test(location.search)?1:0;{const f=N.files,on=N.shie
 N.hurtOn=/[?&]ph=1(?!\d)/.test(location.search)?1:0;{const f=N.files,on=N.hurtOn;N.files=()=>[...f(),...(on?[1,2,3].map(i=>RD+R2.hurt[0]+i):[])]}
 N.hurt=(fv,{smp,rnd})=>!!N.hurtOn&&take('hurt',.03,{smp,rnd},fv);
 /* the strengthening spells, under test (?bf=1): one take for each kind of spell, by the name the spell gives. The knight's oath shares the old sound but is no such spell and keeps it. [file, gain] */
-const BF={dawn:['buff_on_r1_1',.53],buff:['buff_on_r1_2',.66],star:['buff_on_r1_3',.57]},BD='sonmat_new/buff_r1/';N.BF=BF;N.buffOn=/[?&]bf=1(?!\d)/.test(location.search)?1:0;{const f=N.files,on=N.buffOn;N.files=()=>[...f(),...(on?Object.values(BF).map(a=>BD+a[0]):[])]}
-N.skills=(FX,{smp,rnd})=>{{const old=FX.buffOn;FX.buffOn=o=>{const b=N.buffOn&&o&&BF[o.ns];if(!b||!smp(BD+b[0],{rate:rnd(.985,1.015),v:b[1]}))old(o)}}
+const BF={dawn:['buff_on_r1_1',.53],buff:['buff_on_r1_2',.66],star:['buff_on_r1_3',.57]},BD='sonmat_new/buff_r1/',BF2={dawn:['buff_on_r2_1',.53],star:['buff_on_r2_3',.57]},BD2='sonmat_new/buff_r2/';N.BF=BF;N.BF2=BF2;N.buffOn=+(/[?&]bf=([12])(?!\d)/.exec(location.search)||[0,0])[1];{const f=N.files,on=N.buffOn;N.files=()=>[...f(),...(on?[...Object.values(BF).map(a=>BD+a[0]),...Object.values(BF2).map(a=>BD2+a[0])]:[])]}
+N.skills=(FX,{smp,rnd})=>{{const old=FX.buffOn;FX.buffOn=o=>{const c=N.buffOn==2&&o&&BF2[o.ns],b=c||N.buffOn&&o&&BF[o.ns];if(!b||!smp((c?BD2:BD)+b[0],{rate:rnd(.985,1.015),v:b[1]}))old(o)}}
   for(const k of['spFireCast','spFireHit','spFarrow','spCharge','spThunder','spHeal','zap','boom','bow']){const old=FX[k];if(old)FX[k]=o=>{
   if(o&&o.ns=='bash'){if(!(N.shieldOn&&take('bash',.03,{smp,rnd})))old(o);return}
   const id=N.skillOn&&!(o&&o.mob)&&(o&&o.ns||OWN[k]);if(N.skillOn>=2&&id=='rapid'&&take('rapid',.03,{smp,rnd}))return;

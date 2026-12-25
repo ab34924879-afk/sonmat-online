@@ -18,7 +18,7 @@ const M=new Map(),H=new Map(),DR=new Map(),Q=[],AW=[],HITQ=[];/* 번호로 찾�
    서버의 틱마다 시각이 있다. 가장 빨리 온 꾸러미로 두 시계의 차이를 재고, 늦게 오는 만큼(흔들림) 더 뒤를 보여 준다 */
 let off=null,offT=0,jit=0,D=110,tk=0,prevT=0;const srvT=()=>now()-off-D;
 function clock(t){const n=now(),o=n-t;if(off==null||Math.abs(o-off)>3000){off=o;jit=0}else if(o<off)off=o;else off+=Math.min(o-off,(n-offT)*.002);offT=n;const late=o-off;jit=Math.max(late,jit*.985);const w=Math.max(95,Math.min(700,80+jit*1.05));D+=(w-D)*(w>D?.25:.02)}
-const send=o=>{if(up&&ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o))};
+let hold=null;const send=o=>{if(hold){hold.push(o);return}if(up&&ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o))};
 /* ---------- 연결 ---------- */
 function banner(t){let b=document.getElementById('srvBan');if(!t){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='srvBan';b.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:8px;background:rgba(20,14,8,.92);border:1px solid #a8823c;color:#ffe9b8;font:700 14px sans-serif;pointer-events:none';document.body.appendChild(b)}b.textContent=t;b.hidden=false}
 let sig='';const char=()=>{const P=G.P;return{lv:P.lv,cls:P.cls,clsLv:P.clsLv||0,learn:P.learn||[],hpA:P.hpA||[],buffs:(P.buffs||[]).filter(b=>b.kind!=='curse'&&b.t>0).map(b=>({kind:b.kind,mul:b.mul,t:Math.round(b.t)})),eq:Object.fromEntries(Object.entries(G.INV.eq).filter(([k,v])=>v)),x:P.x,y:P.y,lay:G.lay,dead:!!P.dead,voy:!!(P.voy||P.raft)}};
@@ -28,7 +28,7 @@ function open(){if(ws||!G.started)return;clearTimeout(tryT);X.uid=G.uid()||sessi
   w.onmessage=e=>{if(w!==ws)return;heard=now();if(typeof e.data==='string'){X.stat.bytes+=e.data.length;let j;try{j=JSON.parse(e.data)}catch(er){return}if(j.k==='hi')hi(j);else if(j.k==='e'){for(const v of j.e)try{event(v,j.t)}catch(er){console.error('srv',v.k,er)}}}else{X.stat.bytes+=e.data.byteLength;snap(new DataView(e.data))}};
   w.onclose=e=>{if(w!==ws)return;lost();if(e.code===4003||e.code===4005){clearTimeout(tryT);tryT=-1;banner(e.code===4003?'로그인이 끝났어요. 다시 로그인해 주세요':'이 계정에 캐릭터가 없어요')}if(e.code===4009){/* 같은 계정이 다른 창에서 들어왔다: 서로 밀어내지 않게 이쪽은 멈춘다 */clearTimeout(tryT);tryT=-1;banner('다른 창에서 접속해서 이 창은 멈췄어요. 새로고침하면 이 창에서 이어 할 수 있어요')}};w.onerror=()=>{}}
 function lost(){if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}if(up)X.stat.cut++;up=false;X.hold=true;banner('서버와 다시 연결하는 중');clearTimeout(tryT);tryT=setTimeout(open,back);back=Math.min(5000,back*1.7)}
-function hi(j){X.own=!!j.own;if(j.uid)X.uid=j.uid;if(j.me){me0={};mine(j.me,true)}types=j.types;dtS=j.dt*1000;me=j.id;if(ep!==j.ep){ep=j.ep;aid=+localStorage.getItem(akey())||0}seq=Math.max(seq,j.s);fix=j.i;kn=j.kn;off=null;clear();up=true;back=500;X.hold=false;banner('');X.test=j.test;if(hyp(j.x-G.P.x,j.y-G.P.y)>.05||j.l!==G.lay)G.warp(j.x,j.y,j.l);lay=G.lay;lx=G.P.x;ly=G.P.y;sx=NaN}
+function hi(j){X.own=!!j.own;if(j.uid)X.uid=j.uid;if(j.me){me0={};pend=[];castN=0;V.h=0;V.m=0;mine(j.me,true)}types=j.types;dtS=j.dt*1000;me=j.id;if(ep!==j.ep){ep=j.ep;aid=+localStorage.getItem(akey())||0}seq=Math.max(seq,j.s);fix=j.i;kn=j.kn;off=null;clear();up=true;back=500;X.hold=false;banner('');X.test=j.test;if(hyp(j.x-G.P.x,j.y-G.P.y)>.05||j.l!==G.lay)G.warp(j.x,j.y,j.l);lay=G.lay;lx=G.P.x;ly=G.P.y;sx=NaN}
 function clear(){for(const m of M.values())m.gone=1;for(let i=G.mobs.length-1;i>=0;i--)if(G.mobs[i].net)G.mobs.splice(i,1);for(let i=G.drops.length-1;i>=0;i--)if(G.drops[i].net)G.drops.splice(i,1);M.clear();DR.clear();for(const u of H.values())G.NET.gone(u.uid);H.clear();Q.length=0;G.eproj.length=0;G.TELE.length=0;if(G.target&&G.target.net)G.target=null;G.stop()}
 /* ---------- 받은 상태 ---------- */
 function mk(id,ti,life,hx,hy,mx){const type=types[ti],t0=G.MT[type],t=t0.hp===mx?t0:Object.assign({},t0,{hp:mx});return{net:true,sid:id,life,type,t,x:0,y:0,hx,hy,hp:t.hp,st:'idle',wt:9,tx:0,ty:0,cd:9,fl:0,dead:false,die:0,resp:1e9,face:1,ph:Math.random()*6,aggro:false,lunge:0,lay:G.lay,b:[],na:0,hpT:0,bossUp:true}}
@@ -47,10 +47,15 @@ const byU=new Map();X.at=uid=>{const u=byU.get(uid);if(!u||!u.b.length||off==nul
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dot','curse','enr']);
 function event(e,T){if(LATER.has(e.k)){Q.push([T*dtS,e]);return}now1(e,T)}
 function now1(e,T){const P=G.P;switch(e.k){
-  case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
+  case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(!X.own&&s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
   case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);m.hpT=T;die(m,e.u)}return}
   case'award':if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
-  case'me':mine(e.v);return;case'say':G.toast(e.s);return;
+  case'me':mine(e.v);return;
+  /* 3단계: HP, MP, 버프는 서버의 것 */
+  case'vit':V.h=e.h;V.m=e.m;while(pend.length&&pend[0][0]<=e.n)pend.shift();return;
+  case'bf':P.buffs=e.b.map(b=>({kind:b[0],mul:b[1],t:b[2]})).concat(P.buffs.filter(b=>b.kind==='curse'));return;
+  case'heal':if(e.v>0)G.float(P.x,P.y,'+'+e.v,'#9ff0a0');return;
+  case'drank':G.SND.play('potion');if(e.i==='anti')P.dot=null;return;case'say':G.toast(e.s);return;
   case'drop':{const d=e.d;if(d.l!==G.lay||DR.has(d.id))return;const o={net:true,id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,t:d.t,lay:G.lay,mine:d.u,until:now()+d.o*1000};if(d.g!=null)o.g=d.g;if(d.it)o.it=d.it;if(d.rr)o.rr=d.rr;DR.set(d.id,o);G.drops.push(o);if(d.u&&d.t<.5&&d.k==='item'&&d.rr)G.SND.play('dropRare');return}
   case'dgone':for(const i of e.d){const o=DR.get(i);if(o){DR.delete(i);const k=G.drops.indexOf(o);if(k>=0)G.drops.splice(k,1)}}return;
   case'who':{const u=H.get(e.h);if(!u)return;u.uid=e.u;byU.set(e.u,u);const b=u.b[u.b.length-1];G.NET.upd(e.u,Object.assign({},e.v,{x:b[1],y:b[2],fx:0,fy:1,t:Date.now(),mt:undefined,pit:undefined}));return}
@@ -60,7 +65,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'pty':G.NET.setPty(e.pa);if(look.pa!=null)look.pa=e.pa;if(e.why)G.toast(e.why);return;
   case'pong':X.rtt=now()-e.c;return}}
 function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
-  case'hurt':if(!P.dead&&!P.voy)G.hurt(m||{x:null,t:{lv:1,atk:1},type:''},1,0,e.d);return;
+  case'hurt':if(X.own)P.hp=e.h+e.d;if(!P.dead&&!P.voy)G.hurt(m||{x:null,t:{lv:1,atk:1},type:''},1,0,e.d);return;
   case'dot':P.dot={t:e.t,acc:0,dps:e.dps,m:m||{}};return;case'curse':G.addBuff('curse',e.mul,e.t);G.float(P.x,P.y,'저주: 느려짐','#b89cff','sm');return;
   case'pend':{const i=G.eproj.findIndex(q=>q.id===e.id);if(i>=0)G.eproj.splice(i,1);return}
   case'proj':if(m)G.eproj.push({id:e.id,m,k:e.s,x:e.x,y:e.y,t:0,u:e.u,fx:e.fx,fy:e.fy,vx:e.fx||0,vy:e.fy||0});return}
@@ -75,9 +80,13 @@ function die(m,u){const P=G.P;m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk
 /* 서버가 가진 캐릭터: 받은 그대로 보여 준다. 기기에서 바꿔도 0.4초 안에 서버의 것으로 돌아온다 */
 let me0={};const FLD=['lv','xp','cls','clsLv','gold','gender','nm'];
 function mine(v,first){Object.assign(me0,v);const P=G.P,l0=P.lv;for(const k of FLD)if(k in v)P[k]=v[k];for(const k of['hpA','learn'])if(v[k])P[k]=v[k].slice();if(v.bag)G.INV.bag=v.bag.slice();if(v.eq){for(const k in G.INV.eq)G.INV.eq[k]=null;Object.assign(G.INV.eq,v.eq)}if(v.cons)for(const k in G.CONS){const n=(v.cons[k]||0)-G.CONS[k].get();if(n)G.CONS[k].add(n)}
-  if(first){P.hpP=[];P.hp=G.maxHp();P.mp=G.maxMp()}else if(P.lv>l0){P.hp=G.maxHp();P.mp=G.maxMp();G.SND.play('lvlUp');G.lvFx();G.log(`레벨 ${P.lv}! 최대 체력 ${P.hp}`,'#ffd23f')}P.hp=Math.min(P.hp,G.maxHp());sel0=mineSig();G.refresh()}
+  if(first)P.hpP=[];else if(P.lv>l0){G.SND.play('lvlUp');G.lvFx();G.log(`레벨 ${P.lv}! 최대 체력 ${G.maxHp()}`,'#ffd23f')}P.hp=Math.min(P.hp,G.maxHp());sel0=mineSig();G.refresh()}
 let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.learn,G.INV.bag,G.INV.eq]);
 function shown1(a){X.got=(X.got||0)+1;if(a.d){const d=a.d;G.SND.play(d.k==='item'?'pick':'coin');if(d.k==='gold')G.log(`금화 ${d.n}을(를) 주웠습니다.`,'#ffd23f');return}const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));for(const[k,n]of a.bk||[]){G.SND.play(n?'pick':'dropRare');G.log(n?`스킬북 조각을 얻었습니다. (${n}개)`:'스킬북을 얻었습니다! 스킬 창(K)에서 확인하세요.','#ffd23f')}}
+let V={h:0,m:0},pend=[],castN=0;
+/* 스킬: MP를 쓴 스킬이면 먼저 "썼다"고 말하고, 그 사이에 나온 말(돌격, 당기기)은 그 뒤에 보낸다. MP는 서버의 답이 올 때까지 미리 빼 둔다 */
+X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send({t:'cast',k,i:castN,u:X.hu||undefined})}L.forEach(send)}};
+function vit(){const P=G.P;if(V.h>0&&!P.dead)P.hp=V.h;if(!P.dead)P.mp=Math.max(0,pend.reduce((a,p)=>a-p[1],V.m))}
 X.own=false;X.cmd=o=>{if(up)send(o);else G.toast('서버와 연결된 뒤에 할 수 있어요')};
 let aid=0;const akey=()=>'sonmat-srv-aid:'+X.uid+':'+ep;
 function awards(){let any=false;while(AW.length){const a=AW[0];if(a.i<=aid){X.stat.dupAward++;AW.shift();send({t:'ack',i:aid});continue}
@@ -117,13 +126,14 @@ let stepT=0;X.step=dt=>{const P=G.P,n=now(),rd=Math.min(1,(n-stepT)/1000);stepT=
     m.na=p[2];m.jz=p[3];m.face=Math.cos(p[2])-Math.sin(p[2])>=0?1:-1;
     if(m.act)actStep(m,dt)}
   if(S&&S.on){S.begin(G.mobs,dt);S.end(dt)}
+  if(X.own&&up)vit();
   if(up){if(HITQ.length){pos(true);send({t:'h',a:HITQ.splice(0)})}else pos();if(n-cT>400){cT=n;if(X.own&&mineSig()!==sel0){X.stat.undone=(X.stat.undone||0)+1;mine(Object.assign({},me0,{cons:undefined}))}const c=char(),s=csig(c);if(s!==sig){sig=s;send({t:'c',c})}if(AW.length)awards();for(const u of H.values())if(u.uid)G.NET.upd(u.uid,{})}if(n-pT>3000){pT=n;send({t:'ping',c:n})}}};
 function actStep(m,dt){const a=m.act,P=G.P;a.t+=dt;if(a.k==='charge'){m.lunge=a.t<a.wind?.3:1;if(a.t>a.wind+.95)m.act=null;return}const end=a.k==='leap'?a.wind+a.air:a.k==='rock'?a.wind+a.fly:a.wind;if(a.k==='sting'||a.k==='volley')m.shot=.4;if(a.t<end)return;m.act=null;for(let i=G.TELE.length-1;i>=0;i--)if(G.TELE[i].m===m)G.TELE.splice(i,1);
   const self=a.k==='slam'||a.k==='nova';if(self||a.k==='leap'||a.k==='rock'||a.k==='mark'){const x=self?m.x:a.tx,y=self?m.y:a.ty;if(hyp(x-P.x,y-P.y)<9&&a.k!=='mark')G.shake=a.k==='nova'?.24:m.t.boss?.22:.12;if(window.HITFEEL&&(self||a.k==='leap'))HITFEEL.quake(x,y,a.r,G.iso,!!m.t.boss||a.k==='nova');G.ring(x,y,a.r,a.k==='mark'?'#c4b4f0':a.k==='nova'?'#f0b878':'#c8b090',a.k==='nova'?22:14);G.SND.play(a.k==='mark'?'zap':'die',a.k==='mark'?{mob:m}:{big:true,mob:m})}
   if(self||a.k==='poison'||a.k==='sting')m.lunge=1;if(a.k==='sting'||a.k==='volley')G.SND.play(a.k==='volley'&&m.t.bolt?'zap':'bow',{mob:m})}
 /* 몬스터가 쏜 것: 그림만 난다. 맞았는지는 서버가 말한다 */
 X.eproj=dt=>{const P=G.P;for(let i=G.eproj.length-1;i>=0;i--){const q=G.eproj[i];q.t+=dt;if(q.fx!=null){q.x+=q.fx*9*dt;q.y+=q.fy*9*dt;if(q.t>1.2)G.eproj.splice(i,1);continue}let x=P.x,y=P.y;if(q.u!==me){const u=H.get(q.u),p=u&&u.b.length?at(u.b,srvT()):null;if(!p){G.eproj.splice(i,1);continue}x=p[0];y=p[1]}const a=x-q.x,b=y-q.y,L=hyp(a,b),s=10*dt;q.vx=a/(L||1);q.vy=b/(L||1);if(L<=s+.2||q.t>2){G.eproj.splice(i,1);continue}q.x+=q.vx*s;q.y+=q.vy*s}};
-X.init=g=>{G=g;clear();G.mobs.length=0;G.drops.length=0;lay=G.lay;addEventListener('pagehide',()=>{if(ws){const w=ws;ws=null;up=false;w.close()}});addEventListener('online',()=>{if(!ws&&tryT!==-1){back=500;clearTimeout(tryT);open()}})};
+X.init=g=>{G=g;if(TOK){for(const k in g.SKL){const f=g.SKL[k];g.SKL[k]=()=>{const o=f(),u=o.use;if(u)o.use=(...a)=>X.cast(k,()=>u.apply(o,a));return o}}const nh=g.NET.heal;g.NET.heal=(u,n)=>{if(X.own){if(!X.hu)X.hu=u;return}return nh(u,n)}}clear();G.mobs.length=0;G.drops.length=0;lay=G.lay;addEventListener('pagehide',()=>{if(ws){const w=ws;ws=null;up=false;w.close()}});addEventListener('online',()=>{if(!ws&&tryT!==-1){back=500;clearTimeout(tryT);open()}})};
 /* ---------- 시험용: 지금 화면에 보이는 것. tick: 몬스터와 다른 유저의 자리가 서버의 몇 번째 틱 것인가, at: 그 HP와 죽음은 몇 번째 틱 것인가 ---------- */
 X.view=()=>({up,id:me,tick:shown/dtS,latest:tk,delay:D,rtt:X.rtt,x:G.P.x,y:G.P.y,mobs:[...M.values()].map(m=>({id:m.sid,life:m.life,type:m.type,x:m.x,y:m.y,hp:m.hp,dead:m.dead,at:Math.max(tk,m.hpT),st:m.st,air:(m.jz||0)>4})),users:[...H.values()].map(u=>{const p=u.b.length?at(u.b,shown):[0,0];return{uid:u.uid,x:p[0],y:p[1]}}),drops:[...DR.keys()],xp:G.P.xp,got:X.got||0,stat:X.stat})
 })();

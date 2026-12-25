@@ -89,6 +89,8 @@ return{loop,stepEProj,hit,kill,mobBlow,mobMR,mobMv,move,dist,calm,meleeF,mrCut,m
   set:(o)=>{if(o.lay!=null)DLAY=o.lay;if(o.time!=null)time=o.time;if(o.mobs)mobs=o.mobs;if(o.safe!=null)safe=o.safe},get mobs(){return mobs},
   use(S,x){SPACE=window.SPACE=S;S.init(Object.assign({P,chase:mobChase,target:()=>null,HW,HH,arm,stop,free:(x,y)=>free(x,y,.3,true),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>1,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*SK40.slow(m),bodyR:MOBR,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1),hwalk:(dx,dy,r)=>{S.raw=1;try{move(P,dx,dy,r,false)}finally{S.raw=0}}},x))}}};
 `;
-const FILES=[[OUT,js],[new URL('server/gen/boss.js',R),boss],[new URL('server/gen/char.js',R),chr]];
+/* 능력치 식 그대로. 자연 회복에 쓰는 gearSum 하나만 더 내보낸다 */
+const st0=readFileSync(new URL('functions/duelstat.js',R),'utf8');if(st0.split('return{maxHp,maxMp,').length!==2)throw new Error('duelstat');const stat='/* 자동으로 만든 파일. 고치지 마세요: node tools/build_server_rules.mjs (functions/duelstat.js 그대로) */\n'+st0.replace('return{maxHp,maxMp,','return{gearSum,maxHp,maxMp,');
+const FILES=[[OUT,js],[new URL('server/gen/stat.js',R),stat],[new URL('server/gen/boss.js',R),boss],[new URL('server/gen/char.js',R),chr]];
 if(process.argv.includes('--check')){for(const[f,v]of FILES){let o='';try{o=readFileSync(f,'utf8')}catch(e){}if(o!==v){console.error('FAIL',f.pathname.split('/').pop(),'이(가) 게임과 다름: node tools/build_server_rules.mjs 를 실행하세요');process.exit(1)}}console.log('ok   서버의 전투 규칙, 보스 시간표, 성장 표가 게임과 같음')}
 else for(const[f,v]of FILES){writeFileSync(f,v);console.log(f.pathname.split('/').pop(),v.length)}

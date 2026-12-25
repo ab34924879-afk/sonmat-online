@@ -6,9 +6,9 @@
 ## 켜기
 ```
 cd server && npm install && npm run trial      # ws://localhost:8787, 시험 명령 켜짐
-npm test                                       # 게임 규칙과 같은지 확인하고 서버만 시험 (약 1초)
+npm test                                       # 게임 규칙과 같은지 확인하고 서버만 시험 (약 20초, 강제 종료 5번 포함)
 ```
-포트 바꾸기: `node server.js --port 9000 --test`. 게임 폴더를 로컬 웹 서버로 열고 주소에 `?srv=ws://localhost:8787`을 붙이면 연결됩니다 (공간 점유 엔진도 함께 켜집니다).
+포트 바꾸기: `node server.js --port 9000 --test`. 로그인과 서버가 가진 캐릭터로 돌리기: `node server.js --test --db 시험.db` (계정과 캐릭터가 이 파일에만 남음, 게임 주소에 `&srvtok=세션`을 더함). 게임 폴더를 로컬 웹 서버로 열고 주소에 `?srv=ws://localhost:8787`을 붙이면 연결됩니다 (공간 점유 엔진도 함께 켜집니다).
 `?srv=`는 게임을 localhost나 사설망 주소에서 열었을 때만 듣습니다. 정식 주소에서는 아무 일도 하지 않습니다.
 
 ## 게임 규칙을 고친 뒤
@@ -24,7 +24,8 @@ NODE_PATH=$(npm root -g) node tools/build_server_world.js   # 땅, 벽, 몬스�
 | `/state?lay=0&x=415&y=255&r=30` | 지금 틱, 몬스터(번호, 몇 번째 생, 자리, HP, 죽음, 대상), 유저, 물건 |
 | `/log?from=0&max=20000` | 번호가 붙은 사건: spawn, dmg, miss, die, xp, drop, pick, hurt, heal, party, rej, join, gone, back, leave |
 | `/place?x=415&y=255&n=40&type=orc,gwolf&lay=0&hp=2&clear=34` | 몬스터 놓기. `aggro=1` 바로 쫓기, `resp=초` 다시 태어나기 |
-| `/warp?uid=...&x=...&y=...&lay=...` | 유저 옮기기 |
+| `/warp?uid=... (서버 캐릭터는 t_계정)&x=...&y=...&lay=...` | 유저 옮기기 |
+| POST `/account` `{id,pw,char:{nm,lv,cls,eq,bag}}`, POST `/login` `{id,pw}` | `--db`일 때 시험 계정 만들기, 세션 받기. `hello`에 `{tok,slot}`을 보냄 |
 | `/metrics`, `/reset` | 틱 계산 시간, 메모리, 통신량, 거절한 요청 수 / 다시 재기 |
 
 ## 화면과 서버를 견주는 법

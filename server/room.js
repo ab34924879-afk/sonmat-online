@@ -24,12 +24,12 @@ module.exports=class Room{
   sayAt(l,x,y,e){for(const h of this.heroes.values())if(h.conn&&h.P.lay===l&&Math.abs(h.P.x-x)<LOSE&&Math.abs(h.P.y-y)<LOSE)h.events.push(e)}
   /* ---------- 유저 ---------- */
   join(uid,c,ch){if(ch)c=Object.assign({lv:1},ch.d.pos,{dead:c&&c.dead});let h=this.heroes.get(uid);const old=this.people.get(uid);if(!h){if(this.heroes.size>=250)return null;let id=0;const used=new Set([...this.heroes.values()].map(q=>q.hid));do{id=this.hidN=this.hidN%65000+1}while(used.has(id));h=new Hero(this,uid,id);if(ch)h.own(ch);else h.setChar(c);
-      const at=old&&old.lay!=null&&Date.now()-old.t<600e3?old:c;let l=at.lay|0;if(!W.floors[l])l=0;let x=+at.x,y=+at.y;if(!(x>0&&y>0&&x<W.N&&y<W.N)){[x,y]=W.start;l=0}h.setLay(l);if(!h.F.free(x,y,.2,false)&&!c.voy&&!c.dead){/* 물 위, 벽 안: 시작 마을 */[x,y]=l?[x,y]:W.start}h.P.x=x;h.P.y=y;this.heroes.set(uid,h);h.setDown(x,y);
+      const at=h.reborn?{lay:0,x:W.start[0],y:W.start[1]}:old&&old.lay!=null&&Date.now()-old.t<600e3?old:c;let l=at.lay|0;if(!W.floors[l])l=0;let x=+at.x,y=+at.y;if(!(x>0&&y>0&&x<W.N&&y<W.N)){[x,y]=W.start;l=0}h.setLay(l);if(!h.F.free(x,y,.2,false)&&!c.voy&&!c.dead){/* 물 위, 벽 안: 시작 마을 */[x,y]=l?[x,y]:W.start}h.P.x=x;h.P.y=y;this.heroes.set(uid,h);h.setDown(x,y);
       if(old){h.pty=old.pty||'';h.ptyT=old.ptyT||0;h.owed=old.owed||0;h.awards=old.awards;h.awardN=old.awardN;h.hitSeq=old.hitSeq}else h.awardN=0;this.log('join',{u:uid,x:h.P.x,y:h.P.y})}
-    else{if(!h.ch)h.setChar(c);else{h.told={};h.tell()}this.log('back',{u:uid})}h.gone=0;h.renew();h.events.length=0;h.fix=(h.fix+1)&255;h.path.length=0;return h}
+    else{if(!h.ch)h.setChar(c);else h.told={};this.log('back',{u:uid})}h.gone=0;h.renew();h.events.length=0;if(h.V){h.V.sent='';h.V.n=0;h.V.tellBuffs()}h.fix=(h.fix+1)&255;h.path.length=0;return h}
   drop(h){h.gone=this.time||1e-3;h.conn=null;h.path.length=0;this.log('gone',{u:h.uid})}
   /* 바뀐 캐릭터를 저장소에 한 묶음으로 적고 나서야 기기에 알린다. 적지 못했으면 false: 아무것도 보내지 않는다 */
-  persist(){if(!this.dirty.size)return true;const L=[...this.dirty];for(const h of L)h.ch.d.pos=h.spot();try{this.o.store.save(L.map(h=>({uid:h.uid,slot:h.ch.slot,data:h.ch.d,log:h.ch.log})))}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1;console.error('save',e.message);return false}
+  persist(){if(!this.dirty.size)return true;const L=[...this.dirty];for(const h of L){h.V.store();h.ch.d.pos=h.spot()};try{this.o.store.save(L.map(h=>({uid:h.uid,slot:h.ch.slot,data:h.ch.d,log:h.ch.log})))}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1;console.error('save',e.message);return false}
     for(const h of L){h.ch.log=[];h.tell()}this.dirty.clear();return true}
   leave(h){if(h.ch){this.dirty.add(h);this.persist()}this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,Object.assign(h.spot(),{t:Date.now(),pty:h.pty,ptyT:h.ptyT,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq}));this.log('leave',{u:h.uid})}
   /* 이 유저의 엔진이 움직이던 몬스터를 내려놓는다 */
@@ -68,7 +68,7 @@ module.exports=class Room{
       if(why){this.reject(h,'party',why);h.send({k:'pty',pa:h.pty,why});v.pa=h.pty}}
     if(v.hl){const q=this.heroes.get(v.hl.u);if(!q||q===h||!h.pty||q.pty!==h.pty||!h.alive||q.P.lay!==h.P.lay||hyp(q.P.x-h.P.x,q.P.y-h.P.y)>RW.RULES.range||!h.take('heal',16,8)){this.reject(h,'heal','회복시킬 수 없는 대상');delete v.hl}else{/* 몬스터에게 잃은 HP를 채운 만큼만 도움이다: 가득 찬 파티원에게 되풀이하는 회복은 참여가 아니다 */const e=Math.min(v.hl.n,q.lost);q.lost-=e;if(e>=1&&!(q.look.h>=100))h.joinIn();this.log('heal',{u:h.uid,to:q.uid,v:v.hl.n,e})}}}
   /* 서버가 가진 캐릭터(h.ch)는 그 자리에서 고친다. 기기에는 번호 없이 보여 줄 것만 간다: 다시 보내도 두 번 들어갈 것이 없다 */
-  award(h,a,m){if(h.ch){if(a.d)h.ch.pick(a.d,{id:a.id});else{a.lv=h.ch.gain(a.x,{m:a.m,l:a.l});if(a.own&&m){const b=h.ch.books(m);if(b.length)a.bk=b}}h.changed();a.s=1;h.send({k:'award',a});return}
+  award(h,a,m){if(h.ch){if(a.d)h.ch.pick(a.d,{id:a.id});else{a.lv=h.ch.gain(a.x,{m:a.m,l:a.l});if(a.lv){h.sync();h.V.full()}if(a.own&&m){const b=h.ch.books(m);if(b.length)a.bk=b}}h.changed();a.s=1;h.send({k:'award',a});return}
     a.i=++h.awardN;h.awards.push(a);if(h.awards.length>500)h.awards.shift();h.send({k:'award',a})}
   ack(h,i){while(h.awards.length&&h.awards[0].i<=i)h.awards.shift()}
   pick(h,id){const d=this.drops.get(id),no=w=>{this.reject(h,'pick',w,{id});h.send({k:'nopick',id})};if(!d)return no('없는 물건');if(!h.alive||d.lay!==h.P.lay||hyp(d.x-h.P.x,d.y-h.P.y)>PICK+.6)return no('너무 먼 물건');if(!d.us.includes(h.uid)&&this.time-d.t<OWN)return no('다른 유저의 물건');
@@ -83,7 +83,7 @@ module.exports=class Room{
   /* ---------- 한 틱 ---------- */
   tick(){const a=process.hrtime.bigint(),dt=this.dt;this.time+=dt;this.tickN++;
     for(const h of[...this.heroes.values()])if(h.gone&&this.time-h.gone>5)this.leave(h);
-    if(this.tickN%150===0)for(const h of this.heroes.values())if(h.ch&&h.ch.d.pos&&hyp(h.ch.d.pos.x-h.P.x,h.ch.d.pos.y-h.P.y)>1)this.dirty.add(h);
+    if(this.tickN%150===0)for(const h of this.heroes.values())if(h.ch&&(!h.ch.d.pos||hyp(h.ch.d.pos.x-h.P.x,h.ch.d.pos.y-h.P.y)>1||Math.abs(h.V.hp-h.ch.d.hp)>1||Math.abs(h.V.mp-h.ch.d.mp)>1))this.dirty.add(h);
     if(this.tickN%30===0){this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.drops.delete(d.id)}
     for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&this.clear(m,4))this.spawn(m)}
     for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}
@@ -95,7 +95,7 @@ module.exports=class Room{
     /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
   /* 곧게 나는 화살과 독침은 길에 선 다른 유저도 맞힌다 */
-  projOthers(h,q,dt){for(const o of this.heroes.values())if(o!==h&&o.alive&&o.P.lay===h.P.lay&&hyp(o.P.x-q.x,o.P.y-q.y)<.45&&!o.F.town(o.P.x,o.P.y)&&!q.m.dead){o.hurt(q.m,q.k==='sting'?.9:.8,q.k==='bolt'||q.k==='fbolt'?1:0);if(q.k==='sting')o.send({k:'dot',t:4,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m.sid});h.eproj.splice(h.eproj.indexOf(q),1);return}}
+  projOthers(h,q,dt){for(const o of this.heroes.values())if(o!==h&&o.alive&&o.P.lay===h.P.lay&&hyp(o.P.x-q.x,o.P.y-q.y)<.45&&!o.F.town(o.P.x,o.P.y)&&!q.m.dead){o.hurt(q.m,q.k==='sting'?.9:.8,q.k==='bolt'||q.k==='fbolt'?1:0);if(q.k==='sting'&&o.V)o.V.poison(4,Math.max(2,Math.round(q.m.t.atk*.08)));if(q.k==='sting')o.send({k:'dot',t:4,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m.sid});h.eproj.splice(h.eproj.indexOf(q),1);return}}
   /* ---------- 지금 상태를 한 유저에게 보낼 꾸러미로 ----------
      처음 보이거나 달라진 것만 담는다. 모두 little endian
      [u8 1][u8 1이면 처음부터 다시][u8 층][u32 틱][u16 들은 위치 번호][f32 내 x][f32 내 y][u16 몬스터 수][u16 사라진 몬스터 수] 몬스터들, 사라진 번호들(u16), 유저들, 사라진 유저들(u16), 끝에 [u8 유저 수][u8 사라진 유저 수]

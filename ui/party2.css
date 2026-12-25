@@ -79,7 +79,7 @@ html.pty2 body.touch.dock:not(.port) .pl2{padding-top:1px}
 html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:161px}
 html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:170px}}
 /* 낮은 화면(브라우저 주소줄이 보이는 폰): 조이스틱 위에 자리가 모자라 조이스틱 오른쪽 맨 위에 붙이고, 지역 이름과 버프는 왼쪽에 그대로 둔다 */
-@media (orientation:landscape) and (max-height:385px){
-html.pty2 body.touch.dock:not(.port) #ptyBox{left:161px}
-html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:0}
-html.pty2 body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:150px}}
+@media (orientation:landscape) and (max-height:520px){
+html.pty2.ptlow body.touch.dock:not(.port) #ptyBox{left:161px}
+html.pty2.ptlow body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) :is(#zRow,#buffs){margin-left:0}
+html.pty2.ptlow body.touch.dock:not(.port) #top:has(>#ptyBox:not([hidden])) #buffs{max-width:150px}}

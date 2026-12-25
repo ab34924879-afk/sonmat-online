@@ -1,0 +1,14 @@
+{
+  "name": "sonmat-online-world-server",
+  "private": true,
+  "description": "모든 유저가 같은 몬스터와 싸우는 서버 (시험판, 정식 게임과 따로 돎)",
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "trial": "node server.js --test",
+    "test": "node ../tools/build_server_rules.mjs --check && node room.test.js"
+  },
+  "dependencies": { "ws": "^8.18.0" }
+}

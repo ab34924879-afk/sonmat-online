@@ -1,0 +1,125 @@
+'use strict';
+/* 모두가 함께 있는 세계 하나. 몬스터의 고유 번호, 생성과 재생성, 자리, 공격 대상, HP와 죽음, 드롭, 경험치를 여기서만 정한다.
+   기기는 자기가 가려는 자리와 누구를 어떤 스킬로 쳤는지만 말하고, 결과는 여기서 받는다 */
+const W=require('./world'),Hero=require('./hero'),hyp=Math.hypot;
+const boss=require('./gen/boss')(W.MT),RW=require('./reward');
+const CELL=8,GW=Math.ceil(W.N/CELL),SEE=26,LOSE=30,LIVE=30,CALM=22;/* 보이기 시작, 안 보이기, 움직이기 시작하는 거리(칸). 싸우지 않는 몬스터는 CALM 안에서만 움직인다 (화면에 담기는 것은 약 16칸까지) */
+const TI=new Map(W.types.map((t,i)=>[t,i]));
+const PICK=.65,OWN=15,LAST=60;/* 줍는 거리(칸), 가장 많이 때린 유저만 줍는 시간(초), 땅에 남는 시간(초) */
+module.exports=class Room{
+  constructor(o={}){this.o=o;this.test=!!o.test;this.time=0;this.tickN=0;this.dt=1/30;this.t0=Date.now();this.mobs=[];this.byId=new Map();this.heroes=new Map();this.projN=0;this.dropN=0;this.logN=0;this.logs=[];this.epoch=Date.now().toString(36);this.people=new Map();this.stat={fix:0,rej:{},hits:0,kills:0,tick:[],peak:0};this.day={get night(){const s=(Date.now()/1000)%7200;return s>=3600&&s<7200}};
+    this.grid=W.floors.map(()=>new Map());this.drops=new Map();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();this.hr=[];
+    W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));this.bossTick()}
+  add(o){const t=W.MT[o.type],m={sid:o.sid,type:o.type,ti:TI.get(o.type),t,lay:o.lay,x:o.x,y:o.y,hx:o.x,hy:o.y,hp:t.hp,st:'idle',wt:Math.random()*3,tx:o.x,ty:o.y,cd:0,fl:0,dead:!!(t.boss&&!o.tmp&&!o.up),die:0,resp:0,face:1,ph:Math.random()*6,aggro:false,lunge:0,life:0,own:null,tgt:null,fresh:1,gname:o.gname,dm:null};
+    this.mobs.push(m);this.byId.set(m.sid,m);this.put(m);if(m.dead)this.deadL.add(m);return m}
+  /* ---------- 어디에 누가 있나 ---------- */
+  put(m){const k=Math.floor(m.y/CELL)*GW+Math.floor(m.x/CELL),g=this.grid[m.lay];if(m.gk===k)return;if(m.gk!=null){const a=g.get(m.gk),i=a.indexOf(m);a[i]=a[a.length-1];a.pop()}let a=g.get(k);if(!a)g.set(k,a=[]);a.push(m);m.gk=k}
+  each(l,x,y,r,f){const g=this.grid[l],j1=Math.floor((y+r)/CELL),i0=Math.max(0,Math.floor((x-r)/CELL)),i1=Math.min(GW-1,Math.floor((x+r)/CELL));for(let j=Math.max(0,Math.floor((y-r)/CELL));j<=j1;j++)for(let i=i0;i<=i1;i++){const a=g.get(j*GW+i);if(a)for(let k=0;k<a.length;k++)f(a[k])}}
+  nearMobs(l,x,y,r){const o=[];this.each(l,x,y,r,m=>{if(!m.dead&&Math.abs(m.x-x)<=r&&Math.abs(m.y-y)<=r)o.push(m)});return o}
+  bodyAt(l,x,y,h){let b=false;this.each(l,x,y,3,m=>{if(!m.dead&&hyp(m.x-x,m.y-y)<Math.max(1.5,(W.floors[0].MOBR(m)||0)+.75)/* 긴 짐승도 넉넉히 */)b=true});return b}
+  /* ---------- 기록 (시험할 때만 남긴다) ---------- */
+  log(k,o){if(!this.test)return;this.logs.push(Object.assign({n:++this.logN,t:Math.round(this.time*1000),k},o));if(this.logs.length>3e5)this.logs.splice(0,1e5)}
+  reject(h,k,why,o){this.stat.rej[k]=(this.stat.rej[k]||0)+1;this.log('rej',Object.assign({u:h.uid,w:k,why},o))}
+  say(m,e){this.sayAt(m.lay,m.x,m.y,e)}
+  sayAt(l,x,y,e){for(const h of this.heroes.values())if(h.conn&&h.P.lay===l&&Math.abs(h.P.x-x)<LOSE&&Math.abs(h.P.y-y)<LOSE)h.events.push(e)}
+  /* ---------- 유저 ---------- */
+  join(uid,c){let h=this.heroes.get(uid);const old=this.people.get(uid);if(!h){if(this.heroes.size>=250)return null;let id=0;const used=new Set([...this.heroes.values()].map(q=>q.hid));do{id=this.hidN=this.hidN%65000+1}while(used.has(id));h=new Hero(this,uid,id);h.setChar(c);
+      const at=old&&old.lay!=null&&Date.now()-old.t<600e3?old:c;let l=at.lay|0;if(!W.floors[l])l=0;let x=+at.x,y=+at.y;if(!(x>0&&y>0&&x<W.N&&y<W.N)){[x,y]=W.start;l=0}h.setLay(l);if(!h.F.free(x,y,.2,false)&&!c.voy&&!c.dead){/* 물 위, 벽 안: 시작 마을 */[x,y]=l?[x,y]:W.start}h.P.x=x;h.P.y=y;this.heroes.set(uid,h);h.setDown(x,y);
+      if(old){h.pty=old.pty||'';h.owed=old.owed||0;h.awards=old.awards;h.awardN=old.awardN;h.hitSeq=old.hitSeq}else h.awardN=0;this.log('join',{u:uid,x:h.P.x,y:h.P.y})}
+    else{h.setChar(c);this.log('back',{u:uid})}h.gone=0;h.renew();h.events.length=0;h.fix=(h.fix+1)&255;h.path.length=0;return h}
+  drop(h){h.gone=this.time||1e-3;h.conn=null;h.path.length=0;this.log('gone',{u:h.uid})}
+  leave(h){this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,{lay:h.P.lay,x:h.P.x,y:h.P.y,t:Date.now(),pty:h.pty,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq});this.log('leave',{u:h.uid})}
+  /* 이 유저의 엔진이 움직이던 몬스터를 내려놓는다 */
+  release(h,gone){if(gone){for(const m of h.mobs.concat(h.out||[]))if(!m.own||m.own===h)this.unown(m);h.out=null}else for(const m of h.mobs){m.act=null;m.jz=0;m.own=null;m.wait=this.tickN;(h.out=h.out||[]).push(m)}h.mobs=[];h.eproj.length=0;for(const m of this.live)if(m.tgt===h)m.tgt=null}
+  unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
+  /* ---------- 누가 누구를 쫓나 ----------
+     먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
+  aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.uid)||0)>(m.dm.get(was.uid)||0)*1.3&&!m.act)m.tgt=h}
+  other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.uid)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.uid);if(d>bd){bd=d;b=h}}return b}
+  assign(){const H=[...this.heroes.values()],near=new Set();for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
+    for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
+    for(const m of near){if(m.st==='idle'&&m.own&&!m.rest&&(this.tickN+m.sid)%6&&m.own.P.lay===m.lay&&m.own.alive)continue;/* 쉬는 몬스터의 담당은 가끔만 다시 고른다 */this.live.add(m);if(m.rest){m.rest=0;if(m.st!=='idle'){Object.assign(m,{st:'idle',aggro:false,hp:m.t.hp,x:m.hx,y:m.hy,wt:1,act:null,jz:0,path:null,fresh:1});m.dm=null;m.tgt=null;this.put(m)}}
+      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null;m.dm=null}}to=m.tgt}
+      if(!to){const d=h=>hyp(h.P.x-m.x,h.P.y-m.y),c=m.own;let b=null,bd=1e9;for(const h of H)if(h.P.lay===m.lay){const q=d(h)-(h===c?4:0);if(q<bd){bd=q;b=h}}to=b}
+      if(m.own!==to){if(m.own)this.take(m);else if(m.wait!==this.tickN&&to){/* 상태를 미리 만들어 두어야 새로 나타난 것으로 여겨 자리를 옮기지 않는다 */m.own=to;if(!m.fresh)to.S.state(m).born=0;to.mobs.push(m)}}}}
+  /* 한 엔진에서 빼내어 한 틱 쉬게 한다. 그 엔진은 다음 시작에서 이 몬스터가 맡았던 자리를 돌려준다 */
+  take(m){const h=m.own,i=h.mobs.indexOf(m);if(i>=0)h.mobs.splice(i,1);(h.out=h.out||[]).push(m);m.own=null;m.wait=this.tickN}
+  summoned(h,L){for(const m of L){let id;do{id=60000+(this.tmpN++%5500)}while(this.byId.has(id));Object.assign(m,{sid:id,ti:TI.get(m.type),lay:h.P.lay,life:0,own:h,tgt:h,fresh:0,dm:null});this.mobs.push(m);this.byId.set(id,m);this.put(m);this.live.add(m);this.log('spawn',{m:id,type:m.type,l:0,x:m.x,y:m.y,by:m.owner&&m.owner.sid})}}
+  erase(m){if(m.own){const i=m.own.mobs.indexOf(m);if(i>=0)m.own.mobs.splice(i,1)}const a=this.grid[m.lay].get(m.gk);a.splice(a.indexOf(m),1);this.byId.delete(m.sid);this.mobs.splice(this.mobs.indexOf(m),1);this.live.delete(m);this.deadL.delete(m)}
+  /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
+  killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
+    /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저 (멀리 떠난 유저의 몫은 남은 유저에게 간다) */
+    const near=q=>q.P.lay===m.lay&&!q.gone&&hyp(q.P.x-m.x,q.P.y-m.y)<=RW.RULES.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
+    const A=RW.groups(D,q=>this.mates(q).filter(o=>D.some(d=>d[0]===o)||near(o)&&this.time-o.fought<=RW.RULES.active)),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
+    for(const{h:q,v}of RW.split(m.t.xp,A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0});this.log('xp',{m:m.sid,l,u:q.uid,v})}
+    const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=null}
+  /* ---------- 파티: 누가 누구와 한 파티인지도 서버가 정한다 ---------- */
+  mates(h){return h.pty?[...this.heroes.values()].filter(q=>q.pty===h.pty):[h]}
+  members(id){let n=0;for(const q of this.heroes.values())if(q.pty===id)n++;for(const[u,p]of this.people)if(p.pty===id&&!this.heroes.has(u)&&Date.now()-p.t<600e3)n++;return n}
+  /* 기기가 보낸 파티 소식을 확인한다: 신청(pi), 들어가기와 나가기(pa), 회복(hl) */
+  social(h,v){if(v.pi&&v.pit){const q=this.heroes.get(v.pi);if(q&&q!==h)q.inv.set(h.uid,this.time)}
+    if(v.pa!=null&&v.pa!==h.pty){const X=v.pa;let why='';if(X){let by=null;for(const[u,t]of h.inv){const q=this.heroes.get(u);if(q&&this.time-t<RW.RULES.invite&&(q.pty===X||!q.pty&&X===u))by=q}
+        if(!by)why='파티 신청을 받지 않았어요';else if(!by.pty&&this.members(X))why='예전 파티가 아직 남아 있어요';else if(Math.max(1,this.members(X))>=RW.partyMax())why=`파티는 ${RW.partyMax()}명까지예요`;else{if(!by.pty){by.pty=X;by.look.pa=X;by.send({k:'pty',pa:X});for(const q of this.heroes.values())if(q!==by&&q.conn&&q.P.lay===by.P.lay)q.send({k:'pr',u:by.uid,v:{pa:X}})}h.pty=X;h.inv.clear();this.log('party',{u:h.uid,pa:X})}}else{h.pty='';this.log('party',{u:h.uid,pa:''})}
+      if(why){this.reject(h,'party',why);h.send({k:'pty',pa:h.pty,why});v.pa=h.pty}}
+    if(v.hl){const q=this.heroes.get(v.hl.u);if(!q||q===h||!h.pty||q.pty!==h.pty||!h.alive||q.P.lay!==h.P.lay||hyp(q.P.x-h.P.x,q.P.y-h.P.y)>RW.RULES.range||!h.take('heal',16,8)){this.reject(h,'heal','회복시킬 수 없는 대상');delete v.hl}else if(this.time-q.hurtT<=RW.RULES.healFor){h.fought=this.time;this.log('heal',{u:h.uid,to:q.uid,v:v.hl.n})}}}
+  award(h,a){a.i=++h.awardN;h.awards.push(a);if(h.awards.length>500)h.awards.shift();h.send({k:'award',a})}
+  ack(h,i){while(h.awards.length&&h.awards[0].i<=i)h.awards.shift()}
+  pick(h,id){const d=this.drops.get(id),no=w=>{this.reject(h,'pick',w,{id});h.send({k:'nopick',id})};if(!d)return no('없는 물건');if(!h.alive||d.lay!==h.P.lay||hyp(d.x-h.P.x,d.y-h.P.y)>PICK+.6)return no('너무 먼 물건');if(!d.us.includes(h.uid)&&this.time-d.t<OWN)return no('다른 유저의 물건');
+    this.drops.delete(id);this.log('pick',{id,u:h.uid,it:d.it||d.k,c:d.n});this.award(h,{d:{k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr},id})}
+  /* ---------- 다시 태어나기 ---------- */
+  spawn(m){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,act:null,ak:0,jz:0,hs:0,cd:0,slowU:0,j2r:0,path:null,slide:null,push:null,enr:false,_enr:0,skCd:undefined,sw:0,stuck:0,dm:null,tgt:null,fresh:1,life:m.life+1});delete m._sp;m._side=null;this.put(m);this.deadL.delete(m);this.log('spawn',{m:m.sid,type:m.type,l:m.life,x:m.x,y:m.y})}
+  clear(m,r){for(const h of this.heroes.values())if(h.P.lay===m.lay&&hyp(h.P.x-m.hx,h.P.y-m.hy)<=r)return false;return true}
+  bossKilled(m){this.BST[m.type]={kw:boss.bWin(boss.bNow())};m.bossUp=false}
+  bossTick(){const now=boss.bNow(),w=boss.bWin(now),real=Date.now();for(const m of this.bosses||(this.bosses=this.mobs.filter(m=>m.t.boss&&!m.tmp))){if(m.manual)continue;const at=boss.bLast(m.type,now);
+      if(!m.dead&&m.bossUp){if(real-(m.lastHit||real)>boss.BIDLE){m.dead=true;m.bossUp=false;m.bAt=at;this.deadL.add(m)}}
+      else if(m.dead&&now-at<boss.BIDLE&&m.bAt!==at&&(this.BST[m.type]||{}).kw!==w&&!W.floors[m.lay].town(m.hx,m.hy)&&this.clear(m,4)){this.spawn(m);m.bossUp=true;m.lastHit=real-(now-at);m.bAt=at}}}
+  /* ---------- 한 틱 ---------- */
+  tick(){const a=process.hrtime.bigint(),dt=this.dt;this.time+=dt;this.tickN++;
+    for(const h of[...this.heroes.values()])if(h.gone&&this.time-h.gone>5)this.leave(h);
+    if(this.tickN%30===0){this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.drops.delete(d.id)}
+    for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&this.clear(m,4))this.spawn(m)}
+    for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}
+    /* 때린 것은 틱이 시작할 때 온 차례대로: 틱마다 모두에게 같은 상태가 하나뿐이다 */
+    for(const h of this.heroes.values())if(h.hits.length){for(const q of h.hits.splice(0))try{h.hit(q)}catch(e){this.o.debug&&console.error(e)}h.quick=true}
+    if(this.heroes.size)this.assign();
+    for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.stat.err=(this.stat.err||0)+1;if(this.stat.err<20||this.test)console.error('step',h.uid,e);if(this.o.strict)throw e}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
+      for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase'){m.dm=null;m.tgt=null}else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
+    /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
+    const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
+  /* 곧게 나는 화살과 독침은 길에 선 다른 유저도 맞힌다 */
+  projOthers(h,q,dt){for(const o of this.heroes.values())if(o!==h&&o.alive&&o.P.lay===h.P.lay&&hyp(o.P.x-q.x,o.P.y-q.y)<.45&&!o.F.town(o.P.x,o.P.y)&&!q.m.dead){o.hurt(q.m,q.k==='sting'?.9:.8,q.k==='bolt'||q.k==='fbolt'?1:0);if(q.k==='sting')o.send({k:'dot',t:4,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m.sid});h.eproj.splice(h.eproj.indexOf(q),1);return}}
+  /* ---------- 지금 상태를 한 유저에게 보낼 꾸러미로 ----------
+     처음 보이거나 달라진 것만 담는다. 모두 little endian
+     [u8 1][u8 1이면 처음부터 다시][u8 층][u32 틱][u16 들은 위치 번호][f32 내 x][f32 내 y][u16 몬스터 수][u16 사라진 몬스터 수] 몬스터들, 사라진 번호들(u16), 유저들, 사라진 유저들(u16), 끝에 [u8 유저 수][u8 사라진 유저 수]
+     유저: [u16 번호][u16 x*96][u16 y*96][u8 방향][u8 표시: 1 쓰러짐 2 배]
+     몬스터: [u16 번호][u8 표시: 1 처음 2 쫓음 4 돌아감 8 죽음 16 공중 32 화남 64 기절][u16 x*96][u16 y*96][u8 방향][u16 HP] 처음이면 [u8 종류][u8 몇 번째 생][u16 집x][u16 집y][u16 가득 찬 HP] 공중이면 [u8 높이] */
+  ang(m){let a=null;if(m.own){try{const e=m.own.S.look(m);if(e!=null)a=e}catch(e){}}if(a==null){const dx=m.x-(m._lx??m.x),dy=m.y-(m._ly??m.y);if(hyp(dx,dy)>.004)a=Math.atan2(dy,dx);else a=m._ang??(m.face<0?Math.PI*.75:Math.PI*.25)}m._ang=a;m._lx=m.x;m._ly=m.y;return a}
+  looks(){for(const m of this.live)if(!m.dead)m._a8=Math.round(((this.ang(m)/(Math.PI*2))%1+1)*256)&255}
+  snapshot(h){const P=h.P,add=[],gone=[],seen=h.seen,X=Math.round,out=[];
+    this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0),x=X(m.x*96),y=X(m.y*96),a=m._a8||0,hp=Math.max(0,X(m.hp)),z=X(m.jz||0);
+      if(s&&s.l===m.life){s.u=this.tickN;if(s.x===x&&s.y===y&&s.a===a&&s.hp===hp&&s.fl===fl&&s.z===z)return;s.x=x;s.y=y;s.a=a;s.hp=hp;s.fl=fl;s.z=z;add.push([m,fl,x,y,a,hp,z])}
+      else{seen.set(m.sid,{x,y,a,hp,fl,z,l:m.life,u:this.tickN});add.push([m,fl|1,x,y,a,hp,z])}});
+    for(const[k,s]of seen)if(typeof k==='number'&&s.u!==this.tickN){seen.delete(k);gone.push(k)}
+    const H=[],hg=[],hs=h.hs||(h.hs=new Map());for(const o of this.heroes.values())if(o!==h&&!o.gone&&o.P.lay===P.lay&&Math.max(Math.abs(o.P.x-P.x),Math.abs(o.P.y-P.y))<LOSE){const x=X(o.P.x*96),y=X(o.P.y*96),f=(o.dead?1:0)|(o.voy?2:0);let s=hs.get(o.hid);if(!s){hs.set(o.hid,s={});h.events.push({k:'who',h:o.hid,u:o.uid,v:o.look})}s.u=this.tickN;if(s.x===x&&s.y===y&&s.d===o.dir&&s.f===f)continue;s.x=x;s.y=y;s.d=o.dir;s.f=f;H.push([o.hid,x,y,o.dir,f])}
+    for(const[k,s]of hs)if(s.u!==this.tickN){hs.delete(k);hg.push(k)}
+    const D=[],dg=[],ds=h.ds||(h.ds=new Set()),on=new Set();for(const d of this.drops.values())if(d.lay===P.lay&&Math.abs(d.x-P.x)<LOSE&&Math.abs(d.y-P.y)<LOSE){on.add(d.id);if(!ds.has(d.id)){ds.add(d.id);h.events.push({k:'drop',d:{id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr,u:d.us.includes(h.uid)?1:0,l:d.lay,o:Math.max(0,+(OWN-(this.time-d.t)).toFixed(1)),t:+(this.time-d.t).toFixed(1)}})}}
+    for(const i of ds)if(!on.has(i)){ds.delete(i);dg.push(i)}if(dg.length)h.events.push({k:'dgone',d:dg});
+    let n=21;for(const a of add)n+=10+(a[1]&1?8:0)+(a[1]&16?1:0);n+=gone.length*2+H.length*8+hg.length*2;const b=Buffer.allocUnsafe(n);let p=0;
+    b[p++]=1;b[p++]=h.anew?1:0;b[p++]=P.lay;h.anew=false;b.writeUInt32LE(this.tickN,p);p+=4;b.writeUInt16LE(h.inSeq||0,p);p+=2;b.writeFloatLE(P.x,p);p+=4;b.writeFloatLE(P.y,p);p+=4;b.writeUInt16LE(add.length,p);p+=2;b.writeUInt16LE(gone.length,p);p+=2;
+    const q=Buffer.allocUnsafe(2);q[0]=H.length;q[1]=hg.length;
+    for(const[m,fl,x,y,a,hp,z]of add){b.writeUInt16LE(m.sid,p);b[p+2]=fl;b.writeUInt16LE(x,p+3);b.writeUInt16LE(y,p+5);b[p+7]=a;b.writeUInt16LE(hp,p+8);p+=10;if(fl&1){b[p]=m.ti;b[p+1]=m.life&255;b.writeUInt16LE(X(m.hx*96),p+2);b.writeUInt16LE(X(m.hy*96),p+4);b.writeUInt16LE(m.t.hp,p+6);p+=8}if(fl&16)b[p++]=Math.min(255,z)}
+    for(const k of gone){b.writeUInt16LE(k,p);p+=2}for(const[i,x,y,d,f]of H){b.writeUInt16LE(i,p);b.writeUInt16LE(x,p+2);b.writeUInt16LE(y,p+4);b[p+6]=d;b[p+7]=f;p+=8}for(const k of hg){b.writeUInt16LE(k,p);p+=2}
+    return Buffer.concat([b.subarray(0,p),q])}
+  /* ---------- 시험용 ---------- */
+  state(l,x,y,r){const mobs=[];for(const m of this.mobs){if(l!=null&&m.lay!==l||x!=null&&hyp(m.x-x,m.y-y)>(r||30)||x==null&&!m.tgt&&!this.live.has(m)&&m.sid<59000)continue;const s=m._sp;mobs.push({id:m.sid,life:m.life,type:m.type,lay:m.lay,x:+m.x.toFixed(3),y:+m.y.toFixed(3),hp:Math.max(0,Math.round(m.hp)),max:m.t.hp,dead:m.dead,st:m.st,target:m.tgt?m.tgt.uid:null,air:(m.jz||0)>4,act:(m.act&&m.act.k||'')+(m.push?'P':''),side:s?[+s.px.toFixed(2),+s.py.toFixed(2)]:m._side||[0,0]})}
+    return{tick:this.tickN,t:Math.round(this.time*1000),mobs,users:[...this.heroes.values()].map(h=>({uid:h.uid,id:h.hid,lay:h.P.lay,x:+h.P.x.toFixed(3),y:+h.P.y.toFixed(3),dead:h.dead,online:!!h.conn,seq:h.inSeq||0})),drops:[...this.drops.values()].map(d=>({id:d.id,x:d.x,y:d.y,it:d.it||d.k,n:d.n,owner:d.us}))}}
+  /* 원하는 곳에 몬스터 n마리. clear: 둘레의 다른 몬스터는 시험이 끝날 때까지 치운다. hp: 몇 배로 */
+  place(o){const l=o.lay|0,x=+o.x,y=+o.y,n=Math.min(200,o.n|0),types=[].concat(o.type||'orc').filter(t=>W.MT[t]),F=W.floors[l],r0=o.r0==null?2.5:+o.r0,ids=[];if(!F||!(x>0&&y>0)||!types.length)return{error:'x, y, type을 확인하세요'};
+    if(o.clear!==0)for(const m of this.nearMobs(l,x,y,+o.clear||34))if(m.sid<59000){m.dead=true;m.noresp=1;m.resp=1e9;if(m.t.boss)m.manual=1;m.die=0;this.deadL.add(m)}else{m.dead=true;this.deadL.add(m)}
+    const sp=[];for(let k=0;ids.length<n&&k<n*400;k++){const a=k*2.39996,r=r0+Math.sqrt(k)*(o.gap?+o.gap*.35:.35),X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(!F.free(X,Y,.3,true)||W.RG[F.id(X|0,Y|0)]!==W.RG[F.id(x|0,y|0)]&&!l||sp.some(p=>hyp(p[0]-X,p[1]-Y)<(o.gap?+o.gap:1.25))||!F.los(x,y,X,Y)&&!o.wall)continue;const type=types[ids.length%types.length];let id;do{id=60000+(this.tmpN++%5500)}while(this.byId.has(id));sp.push([X,Y]);
+      const m=this.add({sid:id,type,x:X,y:Y,lay:l,up:1});if(o.hp)m.t=Object.assign({},m.t,{hp:Math.round(m.t.hp*o.hp)}),m.hp=m.t.hp;if(o.resp!=null)m.t=Object.assign({},m.t,{resp:+o.resp/.5});else m.noresp=1;m.manual=1;ids.push(id);this.log('spawn',{m:id,type,l:0,x:X,y:Y});if(o.aggro)m.aggro=true}
+    return{placed:ids.length,ids}}
+  warp(o){const h=this.heroes.get(o.uid);if(!h)return{error:'없는 유저'};this.release(h);h.path.length=0;h.setLay(o.lay|0);const ok=h.setDown(+o.x,+o.y);h.renew();h.correct();return{ok,x:h.P.x,y:h.P.y}}
+  metrics(){const a=this.stat.tick.slice(-1800).sort((x,y)=>x-y),q=p=>+(a[Math.min(a.length-1,Math.floor(a.length*p))]||0).toFixed(2);return{users:this.heroes.size,live:this.live.size,tick:{mid:q(.5),p95:q(.95),p99:q(.99),max:q(1),budget:+(this.dt*1000).toFixed(1)},rss:Math.round(process.memoryUsage().rss/1e6),fix:this.stat.fix,rej:this.stat.rej,kills:this.stat.kills,err:this.stat.err||0}}
+};
+module.exports.types=W.types;

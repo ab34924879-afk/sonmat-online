@@ -1,0 +1,40 @@
+'use strict';
+/* 서버만 시험한다: 가짜 유저를 방에 넣고 틱을 돌린다. node room.test.js */
+const Room=require('./room'),RW=require('./reward'),W=require('./world');
+let ok=0,bad=0;const T=(n,v,x)=>{if(v)ok++;else{bad++;console.log('실패',n,x===undefined?'':JSON.stringify(x))}};
+const X=415,Y=255,K={lv:35,cls:'knight',clsLv:30,hpA:[],eq:{w:'w_knight',a:'a_mail'}};
+const mk=(n,lv=[])=>{const R=new Room({test:true}),H=[];for(let i=0;i<n;i++){const h=R.join('u'+i,Object.assign({},K,{lv:lv[i]||35,x:X+i*1.2,y:Y+6}));h.conn={};h.sq=0;H.push(h)}return[R,H]};
+const run=(R,s)=>{for(let i=0;i<s*30;i++)R.tick()};
+const party=(R,H,id=H[0].uid)=>{for(const h of H.slice(1)){R.social(H[0],{pi:h.uid,pit:1});R.social(h,{pa:id})}};
+/* hp를 1로 두고 마지막 한 방을 때리게 한다 */
+const slay=(R,m,by,dealt)=>{m.dm=new Map(dealt.map(([h,d])=>[h.uid,d]));const l=m.life;for(let k=0;k<60&&!m.dead;k++){m.hp=1;by.P.x=m.x+1;by.P.y=m.y;by.hit({s:++by.sq,m:m.sid,x:1,l:m.life&255});by.tk.clear()}const L=R.logs.filter(e=>e.m===m.sid&&e.l===l);return{xp:Object.fromEntries(L.filter(e=>e.k==='xp').map(e=>[e.u,e.v])),sum:L.filter(e=>e.k==='xp').reduce((s,e)=>s+e.v,0),drops:L.filter(e=>e.k==='drop').length,die:L.filter(e=>e.k==='die').length,us:(L.find(e=>e.k==='drop')||{}).us}};
+const put=(R,type='orc',x=X,y=Y)=>R.byId.get(R.place({x,y,n:1,type,clear:20,r0:.1}).ids[0]);
+/* ---------- 보상 규칙 ---------- */
+{const xp=W.MT.orc.xp;
+  {const[R,H]=mk(1);const m=put(R),r=slay(R,m,H[0],[]);T('혼자: 경험치 총량',r.sum===xp,r);T('한 번만 죽음',r.die===1);T('죽은 몬스터는 못 때림',(H[0].hit({s:++H[0].sq,m:m.sid,x:1,l:0}),R.stat.rej.hit>0))}
+  for(const n of[2,3,4]){const[R,H]=mk(n);party(R,H);for(const h of H)h.fought=R.time;const m=put(R),r=slay(R,m,H[0],H.map(h=>[h,10]));const v=Object.values(r.xp);T(n+'인 파티: 총량 그대로',r.sum===xp,r);T(n+'인 파티: 똑같이',v.length===n&&Math.max(...v)-Math.min(...v)<=1,r)}
+  {const[R,H]=mk(3);party(R,H);const m=put(R);H[1].fought=R.time;H[2].fought=-1e9;const r=slay(R,m,H[0],[[H[0],10]]);T('기여 없는 파티원은 제외',r.sum===xp&&r.xp.u1>0&&!r.xp.u2,r)}
+  {const[R,H]=mk(2);party(R,H);H[0].hurtT=-1e9;R.social(H[1],{hl:{u:'u0',n:50}});T('싸우지 않는 파티원 회복은 기여가 아님',H[1].fought<0);H[0].hurtT=R.time;R.social(H[1],{hl:{u:'u0',n:50}});const m=put(R),r=slay(R,m,H[0],[[H[0],10]]);T('회복만 해도 몫이 있음',r.sum===xp&&Math.abs(r.xp.u0-r.xp.u1)<=1,r)}
+  {const[R,H]=mk(2);party(R,H);const m=put(R);H[1].fought=R.time;H[1].P.x=X+60;const r=slay(R,m,H[0],[[H[0],10],[H[1],10]]);T('먼 파티원 제외, 총량은 그대로',r.sum===xp&&!r.xp.u1,r)}
+  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)h.fought=R.time;const m=put(R),r=slay(R,m,H[0],[[H[0],30],[H[1],0],[H[2],10]]);T('파티와 혼자인 유저: 준 피해만큼',r.sum===xp&&Math.abs(r.xp.u2-xp/4)<=2,r)}
+  {const[R,H]=mk(4);party(R,H);for(const h of H)h.owed=0;const S=new Map(H.map(h=>[h,0]));let tot=0;for(let i=0;i<100;i++)for(const{h,v}of RW.split(5,RW.groups([[H[0],1]],()=>H))){S.set(h,S.get(h)+v);tot+=v}const v=[...S.values()];T('끝자리도 오래 보면 똑같이',tot===500&&Math.max(...v)-Math.min(...v)<=1,v)}
+  {const[R,H]=mk(9);party(R,H);T('기본 4명까지',R.mates(H[0]).length===4,R.mates(H[0]).length);RW.RULES.partyMax=99;const[R2,G]=mk(9);party(R2,G);T('늘려도 8명까지',R2.mates(G[0]).length===8,R2.mates(G[0]).length);for(const h of G)h.fought=R2.time;const m=put(R2),r=slay(R2,m,G[0],[[G[0],1]]);T('8인도 총량 그대로',r.sum===xp&&Object.keys(r.xp).length===8,r);RW.RULES.partyMax=4}
+  {const[R,H]=mk(2);const v={pa:'u0'};R.social(H[1],v);T('신청 없이 남의 파티에 못 들어감',!H[1].pty&&!v.pa)}
+  {/* 드롭 수: 혼자와 4인이 같은 확률 */const n=p=>{const[R,H]=mk(4);if(p)party(R,H);let c=0;for(let i=0;i<600;i++){for(const h of H)h.fought=R.time;const m=put(R);c+=slay(R,m,H[0],[[H[0],1]]).drops;R.erase(m);R.drops.clear()}return c};const a=n(0),b=n(1);T('파티라고 더 떨어지지 않음',Math.abs(a-b)<4.5*Math.sqrt(a+b),[a,b])}
+  {const[R,H]=mk(3);party(R,H.slice(0,2));for(const h of H)h.fought=R.time;R.drops.set(1,{id:1,lay:0,x:X,y:Y,k:'gold',n:5,us:['u0','u1'],t:R.time});for(const h of H){h.P.x=X;h.P.y=Y}R.pick(H[2],1);T('남의 물건은 15초 동안 못 주움',R.drops.has(1));R.pick(H[1],1);R.pick(H[0],1);T('물건은 한 번만',R.logs.filter(e=>e.k==='pick').length===1)}}
+/* ---------- 속임수 ---------- */
+{const[R,H]=mk(1),h=H[0];const m=put(R);m.t=Object.assign({},m.t,{hp:1e6});m.hp=1e6;const rej=(n,q,why)=>{const a=R.logs.length;h.hit(q);const e=R.logs.slice(a);T(n,e.some(x=>x.k==='rej'&&(!why||x.why.includes(why)))&&!e.some(x=>x.k==='dmg'),e)};h.P.x=m.x+12;h.P.y=m.y;rej('먼 공격',{s:++h.sq,m:m.sid,x:1,l:0},'너무 먼');h.P.x=m.x+1;
+  rej('부풀린 피해',{s:++h.sq,m:m.sid,x:50,l:0},'없는 공격');rej('숫자가 아닌 피해',{s:++h.sq,m:m.sid,x:{},l:0});rej('모르는 스킬',{s:++h.sq,m:m.sid,x:1,k:'zzz',l:0},'없는 공격');rej('번호가 이상함',{s:'1e9',m:m.sid,x:1,l:0});rej('없는 몬스터',{s:++h.sq,m:64999,x:1,l:0});rej('지난번에 죽은 그 몬스터',{s:++h.sq,m:m.sid,x:1,l:7});
+  h.hit({s:++h.sq,m:m.sid,x:1,l:0});rej('같은 공격 두 번',{s:h.sq,m:m.sid,x:1,l:0},'이미 받은');const n0=R.logs.filter(e=>e.k==='dmg'||e.k==='miss').length;for(let i=0;i<100;i++){h.P.x=m.x+1;h.P.y=m.y;h.hit({s:++h.sq,m:m.sid,x:1,l:0});if(i%5===4)R.tick()}const n=R.logs.filter(e=>e.k==='dmg'||e.k==='miss').length-n0;T('너무 빠른 공격: 20틱에 100번',n<=4,n);
+  h.dead=true;rej('쓰러진 채 공격',{s:++h.sq,m:m.sid,x:1,l:0});h.dead=false;
+  h.P.x=X;h.P.y=Y+6;const x0=h.P.x;let q=0;for(let i=0;i<60;i++){h.claim(h.P.x+(q=i%2?6:20),h.P.y,h.kn,h.fix);R.tick()}T('순간이동과 과속: 2초 동안 갈 수 있는 만큼만',Math.hypot(h.P.x-x0,h.P.y-Y-6)<=h.speed()*1.12*2+h.speed()*1.12*1.5+.5,h.P.x-x0);T('순간이동은 되돌림',R.stat.fix>0);T('마을 아닌 곳으로 층 이동 거절',!h.jump(X+40,Y,0));
+  h.claim(NaN,1,0,h.fix);R.tick();T('NaN 위치',isFinite(h.P.x));h.setChar({lv:9999,buffs:[{kind:'atk',mul:999,t:1e9}],hpA:'x',eq:null});T('레벨 범위',h.P.lv<=49);T('버프 범위',h.P.buffs.every(b=>b.mul<=3),h.P.buffs)}
+/* ---------- 함께 싸우기: 겹침과 통과 ---------- */
+for(const[lay,x,y,n]of[[0,415,255,4],[1,449.4,393.6,4]]){const R=new Room({test:true}),H=[];for(let i=0;i<n;i++){const a=i/n*6.283,h=R.join('u'+i,Object.assign({},K,{x:x+Math.cos(a)*1.3,y:y+Math.sin(a)*1.3,lay}));h.conn={};h.sq=0;H.push(h)}R.place({x,y,lay,n:40,type:['orc','gwolf','goblin','ogre'],hp:3});let over=0,hero=0,tele=0;const pv=new Map();
+  for(let t=0;t<20*30;t++){H.forEach((h,i)=>{h.events.length=0;const L=R.nearMobs(lay,h.P.x,h.P.y,4);if(t%27===i&&L[0])h.hits.push({s:++h.sq,m:L[0].sid,x:1,l:L[0].life&255});if((t/30+i*1.3)%8>5&&t%2===0){const a=t/30+i;h.claim(h.P.x+Math.cos(a)*.1,h.P.y+Math.sin(a)*.1,h.kn,h.fix)}});R.tick();
+    const L=R.nearMobs(lay,x,y,20).filter(m=>m._sp&&!(m.jz>4)),S=H[0].S;for(const m of L){const p=pv.get(m);if(p&&p[2]===t-1&&!m.act&&!m.push&&Math.hypot(m.x-p[0],m.y-p[1])>.45)tele++;pv.set(m,[m.x,m.y,t])}
+    if(t%5===0)for(let i=0;i<L.length;i++){for(let j=0;j<i;j++)if(Math.abs(L[i].x-L[j].x)<3&&Math.abs(L[i].y-L[j].y)<3&&S.sep(L[i],L[j])<S.need(L[i],L[j])*.8)over++;for(const h of H)if(Math.hypot(h.P.x-L[i].x,h.P.y-L[i].y)<.35)hero++}}
+  const D={};for(const e of R.logs)if(e.k==='die')D[e.m+'/'+e.l]=(D[e.m+'/'+e.l]||0)+1;T('층 '+lay+': 몬스터끼리 겹침',over===0,over);T('층 '+lay+': 유저 통과',hero===0,hero);T('층 '+lay+': 순간이동',tele===0,tele);T('층 '+lay+': 두 번 죽음',Object.values(D).every(v=>v===1))}
+/* ---------- 끊김 ---------- */
+{const[R,H]=mk(2);const m=put(R);R.drop(H[0]);run(R,1);T('끊긴 유저는 맞지 않음',!H[0].alive);slay(R,m,H[1],[[H[1],1]]);R.award(H[0],{x:7});run(R,6);T('5초 뒤 나감',!R.heroes.has('u0'));const b=R.join('u0',K);T('못 받은 보상이 남아 있음',b.awards.length===1&&b.awards[0].x===7);R.ack(b,b.awards[0].i);T('받았다고 하면 지움',!b.awards.length);T('공격 번호가 이어짐',b.hitSeq===H[0].hitSeq)}
+console.log(`${ok}/${ok+bad} 통과`);process.exit(bad?1:0);

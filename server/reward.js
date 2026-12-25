@@ -1,0 +1,21 @@
+'use strict';
+/* 경험치와 전리품을 나누는 규칙. 숫자는 모두 여기에서 바꾼다 (분배 비율은 성장·경제 설계에서 정한다).
+   확정 사항: 몬스터 한 마리의 경험치 총량은 몇 명이 잡아도 같다. 파티 추가 경험치와 추가 드롭은 0%이고, 그런 값을 넣을 자리도 두지 않는다. */
+const RULES={
+  partyMax:4,      /* 정식 기본 인원. PARTY_CAP까지 올릴 수 있다 */
+  range:20,        /* 죽은 몬스터에서 이만큼(칸) 안에 있어야 몫이 있다 */
+  active:30,       /* 이 시간(초) 안에 때리거나, 맞거나, 싸우는 파티원을 회복시킨 파티원만 몫이 있다 */
+  healFor:10,      /* 최근 이 시간(초) 안에 몬스터에게 맞은 파티원을 회복시켜야 기여로 친다 */
+  levelPow:0,      /* 파티 안에서 레벨의 몇 제곱에 비례해 나누나. 0이면 똑같이 */
+  invite:60        /* 파티 신청이 살아 있는 시간(초) */
+};
+const PARTY_CAP=8;
+const partyMax=()=>Math.max(1,Math.min(PARTY_CAP,RULES.partyMax|0));
+/* dealt: [[유저, 준 피해]...] (자격이 있는 유저만), mates(유저): 그 유저 파티의 자격 있는 파티원들(자신 포함)
+   무리(파티 또는 혼자)끼리는 준 피해만큼, 파티 안에서는 RULES대로 나눈다. 큰 무리부터 [{d, L:[유저], W:[몫]}] */
+function groups(dealt,mates){const G=new Map();for(const[h,d]of dealt){const k=h.pty||h;let g=G.get(k);if(!g)G.set(k,g={d:0,top:h,td:-1,L:h.pty?mates(h):[h]});g.d+=d;if(d>g.td){g.td=d;g.top=h}}
+  const A=[...G.values()].sort((a,b)=>b.d-a.d),sum=A.reduce((s,g)=>s+g.d,0)||1;for(const g of A){const w=g.L.map(h=>Math.pow(Math.max(1,h.P.lv),RULES.levelPow)),t=w.reduce((s,v)=>s+v,0);g.W=w.map(v=>v/t*g.d/sum)}return A}
+/* 정수로 나누되 합은 언제나 xp와 같다. 남는 점수는 지금까지 가장 덜 받은 유저부터 1씩 */
+function split(xp,A){const P=[];for(const g of A)g.L.forEach((h,i)=>{const w=xp*g.W[i],v=Math.floor(w+1e-9);P.push({h,v});h.owed=(h.owed||0)+w-v});let left=xp-P.reduce((s,p)=>s+p.v,0);
+  for(const p of P.slice().sort((a,b)=>b.h.owed-a.h.owed)){if(left<=0)break;p.v++;p.h.owed--;left--}return P}
+module.exports={RULES,PARTY_CAP,partyMax,groups,split};

@@ -7,7 +7,7 @@ const Char=require('./char'),T=require('./gen/char');
 /* 저장본의 이름 : 서버의 이름 */
 const CONS={pot:'hp',pot0:'hp0',pot2:'hp2',pot3:'hp3',mpot:'mp',tp:'tp',ret:'ret',spot:'spd',spot0:'spd0',bpot:'boost',anti:'anti',enh:'enh',aenh:'aenh',wsafe:'wsafe',asafe:'asafe',benh:'benh',baenh:'baenh',jenh:'jenh',bjenh:'bjenh',jsafe:'jsafe',ticket:'ticket',aticket:'aticket'};
 /* 서버가 아직 쓰지 않지만 버리지 않고 그대로 들고 있는 것 */
-const KEEP=['hot','tsk','hotV2','tut','grad','lost','buffs','hpP','wv','hp','mp'];
+const KEEP=['cd','hot','tsk','hotV2','tut','grad','lost','buffs','hpP','wv','hp','mp'];
 const KNOWN=new Set([...Object.keys(CONS),...KEEP,'learn','lv','xp','gold','store','gender','nm','cls','clsLv','hpA','hpF','inv','pos','v','slots']);
 const nat=v=>Number.isSafeInteger(v)&&v>=0,copy=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),IT=k=>Char.IT(k),okItem=k=>typeof k==='string'&&/^\w+(\+[1-9])?$/.test(k)&&!!IT(k);
 /* 저장본 → {d, why:[]}. why가 있으면 d는 쓰지 않는다 */

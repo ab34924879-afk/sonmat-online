@@ -95,6 +95,7 @@ def main(out):
                     if g=='f':p=P[r][i]
                     else:
                         a=center(g,B.cell(B.EL[g][n],r,k),1);b=center(g,B.cell(SQ[g][n],r,k),0);dx,dy=FACE[r] if k<3 or n=='hit2' else (0,3);p=tuple(int(round(z)) for z in(a[0]+dx,a[1]+dy,b[0]+dx,b[1]+dy))
+                        if (r,n,k)==(2,'die5',2):p=(p[0]+6,p[1]+2)+p[2:]   # 목이 떨어져 보이지 않게
                     e=()
                     if g=='m' and (r,n,k) in PM:
                         t=PM[r,n,k];e=t[4:];p=t[:4]

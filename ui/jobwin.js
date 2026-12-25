@@ -27,11 +27,11 @@ const CSS=`#jwBtn,#jw{position:fixed;z-index:24;left:calc(10px + env(safe-area-i
 #jw .qs{margin:6px 2px 9px;text-align:center}#jw .qs b{display:block;font-size:16px;color:#ffe3a0;margin-bottom:2px}#jw .qs .w{color:#ffb39a}
 #jw .bt{display:flex;gap:6px}#jw .bt button{min-height:46px;padding:0 12px;border-radius:7px;border:1px solid #8a6d38;background:#231b10;color:#e9dcbc;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}#jw .bt .go{flex:1;border-color:#ffd876;background:#5a3f12;color:#fff0c4;font-weight:700}#jw .bt .go:disabled{border-color:#5d5038;background:#1d1912;color:#a89d86;cursor:default}
 #jwNote{position:fixed;z-index:24;left:50%;top:calc(9% + env(safe-area-inset-top));transform:translateX(-50%);padding:7px 22px 8px;text-align:center;pointer-events:none;border-top:1px solid #d9a441;border-bottom:1px solid #d9a441;background:#17120be0;color:#efe6d0;font-size:13px;white-space:nowrap}#jwNote b{display:block;font-size:18px;color:#ffd98a}
-@media (max-height:540px){#jw{padding:3px 6px 6px;width:252px}#jw .c3 button{height:71px}#jw .ln{margin:4px 1px 5px}#jw dl{gap:0 10px;font-size:13.6px;margin-bottom:5px}}
+@media (max-height:540px){#jw{padding:3px 6px 6px;width:252px}#jw .c3 button{height:71px}#jw .ln{margin:2px 1px 4px}#jw dl{gap:0 10px;font-size:13.6px;margin-bottom:5px}}
 @media (max-height:540px){#jw .hd{height:28px}}
-/* small phones on their side: lower, so the stick below stays free */
-@media (max-height:400px){#jw .hd{height:25px}#jw .c3 button{height:58px}#jw .ln{margin:2px 1px 3px}#jw dl{font-size:13px;line-height:1.2;margin:0 2px 4px}#jw .bt button{min-height:44px}}
-@media (max-height:370px){#jw .c3 button{height:50px}}
+/* .low: a phone on its side where the stick begins right under this window. The line moves up into the title row, so the window ends above the stick's touch area while faces and buttons keep their size */
+#jw.low{top:calc(2px + env(safe-area-inset-top))!important;padding:1px 6px 4px}#jw.low .hd{height:26px}#jw.low .c3 button{height:var(--ch,50px)}#jw.low .ln{position:absolute;left:9px;right:42px;top:4px;margin:0;text-align:left;font-weight:700;color:#ffd98a;white-space:nowrap}#jw.low .ln.w{color:#ffb39a}#jw.low .ln+.bt{margin-top:4px}#jw.low .hd.p b{visibility:hidden}#jw.low dl{font-size:13.6px;line-height:1.3;gap:0 8px;margin:1px 2px 2px}#jw.low .qs{margin:0 2px 5px}#jw.low .bt button{min-height:44px}
+#jw .bk{height:44px;margin:-9px 0 -9px -8px;padding:0 10px 0 8px;border:0;background:none;color:#ffe3a0;font:inherit;font-size:14px;cursor:pointer}#jw .bk+b{margin-right:auto}
 @media (max-width:480px){#jw{width:232px}}
 /* upright phone with a short screen (a browser bar showing): lower, so the hero under it stays in sight */
 @media (max-width:480px) and (max-height:820px){#jw{padding:3px 6px 6px}#jw .hd{height:25px}#jw .c3 button{height:50px}#jw .ln{margin:2px 1px 3px}#jw dl{font-size:13px;line-height:1.2;gap:0 8px;margin:0 2px 4px}#jw .qs{margin:3px 2px 6px}#jw .bt{gap:4px}#jw .bt button{min-height:44px;padding:0 9px}}`;
@@ -61,11 +61,11 @@ function build(){const st=document.createElement('style');st.textContent=CSS;doc
   addEventListener('keydown',e=>{if(e.code!=='Escape'||!open()||E.uiOpen)return;e.preventDefault();e.stopImmediatePropagation();if(view!=='pick'){view='pick';draw()}else hide()},true)}
 /* fetch the effect and the new figure while the player is still reading, so nothing pops in late */
 function warm(c){const w=E.CLS_INFO[c].w,eq={...E.INV.eq};if(w){eq.w=w;eq.sh=null}try{window.JOBFX&&JOBFX.pre&&JOBFX.pre(c,{g:E.P.gender,cls:c,eq})}catch(e){}}
-function draw(){const w=why(),hd=(t)=>`<div class="hd"><b>${t}</b><button type="button" class="x" data-a="x" aria-label="닫기">✕</button></div>`;let h;
+function draw(){const w=why(),low=box.classList.contains('low'),hd=(t,k='',b='')=>`<div class="hd ${k}">${b}<b>${t}</b><button type="button" class="x" data-a="x" aria-label="닫기">✕</button></div>`;let h;
   if(view==='ask')h=hd('마지막 확인')+`<div class="qs"><b>${NM[sel]}로 전직할까요?</b><span class="w">전직 후에는 직업을 바꿀 수 없어요.</span></div><div class="bt"><button type="button" data-a="no">다시 고르기</button><button type="button" class="go" data-a="yes" disabled></button></div>`;
-  else{h=hd(view==='more'?NM[sel]+' 상세':'직업 선택');
+  else{h=view==='more'?hd(NM[sel]+' 상세','',low?'<button type="button" class="bk" data-a="more" aria-label="돌아가기">◀ 뒤로</button>':''):hd('직업 선택','p');
     h+=view==='more'?`<dl>${facts(sel).map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`:`<div class="c3">${C3.map(c=>`<button type="button" data-a="${c}" class="${c===sel?'on':''}" aria-pressed="${c===sel}"><canvas></canvas><span>${NM[c]}</span></button>`).join('')}</div><div class="ln">${sel?SAY[sel]:'걸어갈 길을 골라 주세요'}</div>`;
-    h+=`<div class="bt"><button type="button" data-a="more" ${sel?'':'disabled'}>${view==='more'?'돌아가기':'상세'}</button><button type="button" class="go" data-a="ask"></button></div>`}
+    if(!(low&&view==='more'))h+=`<div class="bt"><button type="button" data-a="more" ${sel?'':'disabled'}>${view==='more'?'돌아가기':'상세'}</button><button type="button" class="go" data-a="ask"></button></div>`}
   box.innerHTML=h;box.dataset.w='-';if(view==='pick')box.querySelectorAll('.c3 button').forEach(b=>face(b.firstChild,b.dataset.a));if(view==='ask')askAt=now();state(w)}
 let askAt=0;
 /* the confirm button: locked for 0.6 s so a double tap cannot confirm, and whenever it is not safe */
@@ -75,7 +75,8 @@ function state(w){const g=box.querySelector('.go');if(!g)return;const k=w?'w':vi
 function place(){let y=8;for(const id of['zTag','clk','ptyBox']){const e=$(id);if(!e||!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.width&&r.left<270&&r.bottom<innerHeight*.55)y=Math.max(y,r.bottom+8)}
   /* narrow phone held upright: stop short of the map on the right */
   {const m=$('mapwrap'),l=m&&m.offsetParent!==undefined?m.getBoundingClientRect():null;box.style.width=innerWidth<=480&&l&&l.width?Math.max(188,Math.min(232,Math.floor(l.left)-16))+'px':''}
-  btn.style.top=Math.round(y)+'px';box.style.top=document.body.classList.contains('touch')?'calc(6px + env(safe-area-inset-top))':Math.round(y)+'px'}
+  {const e=$('pad'),t=e&&e.offsetWidth&&innerWidth>innerHeight?e.getBoundingClientRect().top:999,low=t<190,was=box.classList.contains('low');box.classList.toggle('low',low);const ch=low?Math.max(44,Math.min(71,Math.floor(t)-89))+'px':'',c0=box.style.getPropertyValue('--ch');if(ch!==c0)box.style.setProperty('--ch',ch);if((low!==was||ch!==c0)&&open())draw()}
+  btn.style.top=Math.round(y)+'px';box.style.top=document.body.classList.contains('touch')?'calc(4px + env(safe-area-inset-top))':Math.round(y)+'px'}
 function show(){if(!can()||open()||busy())return;if(E.uiOpen)E.closeUI();note.hidden=true;view='pick';sel=null;E.SND.play('open');place();box.hidden=false;btn.hidden=true;draw()}
 function hide(){if(!open())return;E.SND.play('click');box.hidden=true;tick()}
 function yes(){const c=sel,w=why();if(w){E.toast(w);return}if(!c||view!=='ask'||now()-askAt<.6)return;box.hidden=true;btn.hidden=true;E.pickCls(c)}
@@ -83,7 +84,7 @@ function yes(){const c=sel,w=why();if(w){E.toast(w);return}if(!c||view!=='ask'||
 function tick(){if(!E.started)return;const a=can();
   if(E.P.swingT>0||E.P.chopT>0||E.P.shotT>0||E.P.spinT>0)fightAt=now();
   const hit=last!=null&&(E.P.last<last-.001||E.P.hp<hp-.5);last=E.P.last;hp=E.P.hp;if(hit)fightAt=now();
-  if(open()){if(hit||!a||busy()||E.uiOpen){box.hidden=true;if(hit&&a)E.toast('공격받아 전직 창을 닫았어요')}else state(why())}
+  if(open()){if(hit||!a||busy()||E.uiOpen){box.hidden=true;if(hit&&a)E.toast('공격받아 전직 창을 닫았어요')}else{state(why());/* the HUD settles a moment after the phone is turned */if((tn=(tn+1)%5)===1)place()}}
   const s=a&&!open()&&!busy()&&!(E.uiOpen&&document.body.classList.contains('touch'));if(btn.hidden===s)btn.hidden=!s;if(s&&(tn=(tn+1)%10)===1)place();
   if(!note.hidden&&now()>noteT)note.hidden=true}
 function init(env){if(env)E=env;if(!box){build();setInterval(tick,100);addEventListener('resize',place)}}

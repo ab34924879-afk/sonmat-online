@@ -10,7 +10,7 @@ const pct=a=>{a=Float64Array.from(a).sort();const q=p=>+(a[Math.min(a.length-1,M
 
 /* ---------- 게임 서버 쪽 ---------- */
 async function host(){const start=require('./server'),Room=require('./room'),Hero=require('./hero'),Store=require('./store'),{Auth}=require('./auth'),Char=require('./char'),W=require('./world');
-  const file=arg('db'),st=new Store(file),au=new Auth(st),spots=[];const now=()=>performance.now();
+  const file=arg('db'),st=new Store(file),_t=arg('tail')&&(st.tail=new(require('./tail').Tail)(st,arg('tail'))),au=new Auth(st),spots=[];const now=()=>performance.now();
   /* 비용을 나눠 잰다. 바깥쪽 이름이 안쪽 것을 빼고 센다 */
   const C={};let cur=0,turn=[],stack=[];const wrap=(o,k,name,top)=>{const f=o[k];o[k]=function(...a){const t=now(),s={in:0};stack.push(s);try{return f.apply(this,a)}finally{const d=now()-t;stack.pop();C[name]=(C[name]||0)+d-s.in;if(stack.length)stack[stack.length-1].in+=d;else cur+=d}}};
   {const f=Room.prototype.tick;Room.prototype.tick=function(){if(cur){turn.push(cur);cur=0}return f.call(this)}}

@@ -52,6 +52,8 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'award':if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
   case'me':mine(e.v);return;
   case'tr':{const q=TR.get(e.n);if(q){TR.delete(e.n);q.r(e.v)}return}
+  case'tq':{const q=TQ.get(e.n);if(q){TQ.delete(e.n);q(e.v)}return}
+  case'slow':G.toast('서버가 저장하는 중이에요. 잠시만 기다려 주세요');return;
   case'tp':G.teleport(e.x,e.y,e.l);return;
   /* 3단계: HP, MP, 버프는 서버의 것 */
   case'vit':V.h=e.h;V.m=e.m;while(pend.length&&pend[0][0]<=e.n)pend.shift();return;
@@ -90,13 +92,16 @@ let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.lea
 function shown1(a){X.got=(X.got||0)+1;if(a.d){const d=a.d;G.SND.play(d.k==='item'?'pick':'coin');if(d.k==='gold')G.log(`금화 ${d.n}을(를) 주웠습니다.`,'#ffd23f');return}const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));for(const[k,n]of a.bk||[]){G.SND.play(n?'pick':'dropRare');G.log(n?`스킬북 조각을 얻었습니다. (${n}개)`:'스킬북을 얻었습니다! 스킬 창(K)에서 확인하세요.','#ffd23f')}}
 let V={h:0,m:0},pend=[],castN=0;
 /* 스킬: MP를 쓴 스킬이면 먼저 "썼다"고 말하고, 그 사이에 나온 말(돌격, 당기기)은 그 뒤에 보낸다. MP는 서버의 답이 올 때까지 미리 빼 둔다 */
-X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=X.at=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send(Object.assign({t:'cast',k,i:castN,u:X.hu||undefined},X.at?{x:+X.at[0].toFixed(2),y:+X.at[1].toFixed(2)}:null))}L.forEach(send)}};
+X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=X.aim=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send(Object.assign({t:'cast',k,i:castN,u:X.hu||undefined},X.aim?{x:+X.aim[0].toFixed(2),y:+X.aim[1].toFixed(2)}:null))}L.forEach(send)}};
 function vit(){const P=G.P;if(V.h>0&&!P.dead)P.hp=V.h;if(!P.dead)P.mp=Math.max(0,pend.reduce((a,p)=>a-p[1],V.m))}
 /* 거래 (사기, 팔기, 창고, 강화, 잠금): 하고 싶은 일만 보내고 서버의 답을 기다린다. 답이 {why}면 안 된 것이고 아무것도 바뀌지 않았다.
    끊겨서 답을 못 받으면 다시 이어졌을 때 같은 번호로 또 묻는다: 서버는 같은 번호를 두 번 하지 않는다.
+   5초마다 두 번 더 묻고, 15초가 지나면 {why, late:1, n}. 그때는 tradeResult(n)으로 됐는지({done:1, ...답}) 안 됐는지({done:0}) 물을 수 있다.
+   s는 순번: 서버는 다음 순번만 하므로 늦게 닿은 옛 요청은 되지 않는다.
    ids: 장비마다의 번호 {bag:[], store:[], eq:{칸:번호}, lock:{번호:1}} 순서는 INV.bag, P.store와 같다 */
-X.ids={bag:[],store:[],eq:{},lock:{}};const TR=new Map(),trn=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
-X.trade=o=>new Promise(r=>{if(!X.own||!up){r({why:'서버와 연결된 뒤에 할 수 있어요'});return}if(TR.size){r({why:'앞의 거래를 마치는 중이에요'});return}const n=trn(),m=Object.assign({},o,{t:'tr',n});TR.set(n,{m,r});send(m);setTimeout(()=>{if(TR.delete(n))r({why:'서버의 답이 늦어요. 가방과 금화를 확인해 주세요',late:1})},15000)});
+X.ids={bag:[],store:[],eq:{},lock:{}};const TR=new Map(),TQ=new Map(),trn=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+X.trade=o=>new Promise(r=>{if(!X.own||!up){r({why:'서버와 연결된 뒤에 할 수 있어요'});return}if(TR.size){r({why:'앞의 거래를 마치는 중이에요'});return}const n=trn(),m=Object.assign({},o,{t:'tr',n,s:(me0.ts||0)+1});TR.set(n,{m,r});send(m);for(const t of[5e3,1e4])setTimeout(()=>{if(TR.has(n)&&up)send(m)},t);setTimeout(()=>{if(TR.delete(n))r({why:'서버의 답이 늦어요. 가방과 금화를 확인해 주세요',late:1,n})},15000)});
+X.tradeResult=n=>new Promise(r=>{if(!X.own||!up){r(null);return}TQ.set(n,r);send({t:'tq',n});setTimeout(()=>{if(TQ.delete(n))r(null)},5000)});
 X.own=false;X.cmd=o=>{if(up)send(o);else G.toast('서버와 연결된 뒤에 할 수 있어요')};
 let aid=0;const akey=()=>'sonmat-srv-aid:'+X.uid+':'+ep;
 function awards(){let any=false;while(AW.length){const a=AW[0];if(a.i<=aid){X.stat.dupAward++;AW.shift();send({t:'ack',i:aid});continue}

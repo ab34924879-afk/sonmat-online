@@ -5,7 +5,7 @@ const C=require('node:crypto');
 module.exports=class Store{
   constructor(file=':memory:'){const warn=process.emitWarning;process.emitWarning=()=>{};let S;try{S=require('node:sqlite').DatabaseSync}finally{process.emitWarning=warn}const d=this.db=new S(file);
     d.exec(`PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v BLOB);CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY,salt BLOB,hash BLOB,sess INTEGER DEFAULT 0,made INTEGER);
-      CREATE TABLE IF NOT EXISTS chars(uid TEXT,slot INTEGER,data TEXT,t INTEGER,PRIMARY KEY(uid,slot));CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY,t INTEGER,uid TEXT,slot INTEGER,kind TEXT,v TEXT)`);
+      CREATE TABLE IF NOT EXISTS chars(uid TEXT,slot INTEGER,data TEXT,t INTEGER,PRIMARY KEY(uid,slot));CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY,t INTEGER,uid TEXT,slot INTEGER,kind TEXT,v TEXT);CREATE INDEX IF NOT EXISTS ledger_uid ON ledger(uid,slot)`);
     const q=s=>d.prepare(s);this.q={acc:q('SELECT * FROM accounts WHERE uid=?'),add:q('INSERT OR IGNORE INTO accounts(uid,salt,hash,made) VALUES(?,?,?,?)'),ses:q('UPDATE accounts SET sess=sess+1 WHERE uid=? RETURNING sess'),get:q('SELECT data FROM chars WHERE uid=? AND slot=?'),put:q('INSERT INTO chars VALUES(?,?,?,?) ON CONFLICT(uid,slot) DO UPDATE SET data=excluded.data,t=excluded.t'),led:q('INSERT INTO ledger(t,uid,slot,kind,v) VALUES(?,?,?,?,?)')}}
   key(){const r=this.db.prepare("SELECT v FROM meta WHERE k='key'").get();if(r)return Buffer.from(r.v);const k=C.randomBytes(32);this.db.prepare("INSERT INTO meta VALUES('key',?)").run(k);return k}
   account(uid){return this.q.acc.get(uid)||null}

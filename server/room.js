@@ -70,9 +70,12 @@ module.exports=class Room{
     if(!L.some(e=>e.u===this.lead.get(id))){this.lead.set(id,L[0].u);this.log('lead',{pa:id,u:L[0].u})}return L}
   tellPa(h){for(const q of this.heroes.values())if(q!==h&&q.conn&&q.P.lay===h.P.lay)q.send({k:'pr',u:h.uid,v:{pa:h.pty}})}
   /* 파티 소식은 파티원에게만. 달라졌을 때만, 1초에 다섯 번까지 (자리만 옮긴 것은 1초에 한 번) */
-  partyTick(){for(const id of[...this.lead.keys()]){const L=this.settle(id);if(!L.length)continue;const ld=this.lead.get(id);let key=id+ld,at='';const m=L.map(({u,q,p})=>{const e=q?{u,n:q.look.n||'',c:q.P.cls,l:q.P.lv,h:q.dead?0:Math.max(1,q.hpP),b:q.P.buffs.filter(b=>b.t>0).map(b=>b.kind+':'+Math.round(b.t)).join(),s:q.dead?2:q.conn?0:1,z:q.P.lay,x:Math.round(q.P.x),y:Math.round(q.P.y)}:{u,n:p.n,c:p.c,l:p.l,h:p.hpP,b:'',s:1,z:p.lay,x:Math.round(p.x),y:Math.round(p.y)};
-        /* 남은 시간은 기기가 센다: 버프가 새로 걸리거나 늘어났을 때만 다시 알린다 */key+='|'+[u,e.n,e.c,e.l,e.h,e.s,e.z,q?q.P.buffs.map(b=>b.kind+Math.round((b.t+this.time)/3)).join():''];at+='|'+e.x+','+e.y;return e});
-      const e={k:'pm',pa:id,ld,m};for(const{q}of L)if(q&&q.conn&&(q.pmS!==key||q.pmA!==at&&this.time-(q.pmT||0)>=1)){q.pmS=key;q.pmA=at;q.pmT=this.time;q.send(e)}}}
+  partyTick(){for(const id of[...this.lead.keys()]){const L=this.settle(id);if(!L.length)continue;const ld=this.lead.get(id);const m=L.map(({u,q,p})=>{const e=q?{u,n:q.look.n||'',c:q.P.cls,l:q.P.lv,h:q.dead?0:Math.max(1,q.hpP),b:q.P.buffs.filter(b=>b.t>0).map(b=>b.kind+':'+Math.round(b.t)).join(),s:q.dead?2:q.conn?0:1,z:q.P.lay,x:Math.round(q.P.x),y:Math.round(q.P.y)}:{u,n:p.n,c:p.c,l:p.l,h:p.hpP,b:'',s:1,z:p.lay,x:Math.round(p.x),y:Math.round(p.y)};
+        /* 남은 시간은 기기가 센다: 버프가 새로 걸리거나 늘어났을 때만 다시 알린다 */return[e,q?q.P.buffs.map(b=>b.kind+Math.round((b.t+this.time)/3)).join():'']});
+      /* 끊겼거나 다른 곳(층)에 있는 파티원의 HP와 버프는 보내지도 않는다 */for(const{q}of L)if(q&&q.conn){let key=id+ld,at='';const M=m.map(([e,bk])=>{const near=e.s!==1&&e.z===q.P.lay,o=near?e:{u:e.u,n:e.n,c:e.c,l:e.l,s:e.s,z:e.z,x:e.x,y:e.y};key+='|'+[e.u,e.n,e.c,e.l,o.h,e.s,e.z,near?bk:''];at+='|'+e.x+','+e.y;return o}),e={k:'pm',pa:id,ld,m:M};if(q.pmS!==key||q.pmA!==at&&this.time-(q.pmT||0)>=1){q.pmS=key;q.pmA=at;q.pmT=this.time;q.send(e)}}}}
+  /* 파티원이 0.4초 안에 지나온 자리: 회복은 9칸까지고, 넉넉히 봐주는 칸 대신 "누른 유저가 보던 때"의 자리로 본다 */
+  trail(){for(const h of this.heroes.values())if(h.pty){const L=h.trail||(h.trail=[]);L.push([this.time,h.P.x,h.P.y,h.P.lay]);while(L[0][0]<this.time-.4)L.shift()}}
+  gap(h,q){let d=hyp(q.P.x-h.P.x,q.P.y-h.P.y);for(const[t,x,y,l]of q.trail||[])if(t>=this.time-.4&&l===h.P.lay)d=Math.min(d,hyp(x-h.P.x,y-h.P.y));return d}
   /* 기기가 보낸 파티 소식을 확인한다: 신청(pi), 들어가기와 나가기(pa), 회복(hl) */
   social(h,v){if(v.pi&&v.pit){const q=this.heroes.get(v.pi);if(q&&q!==h)q.inv.set(h.uid,this.time)}
     if(v.pa!=null&&v.pa!==h.pty){const X=v.pa;let why='';if(X){let by=null;for(const[u,t]of h.inv){const q=this.heroes.get(u);if(q&&this.time-t<RW.RULES.invite&&(q.pty===X||!q.pty&&X===u))by=q}
@@ -82,7 +85,7 @@ module.exports=class Room{
   /* 곁에 있는 상인 (가게 안팎을 가리지 않도록 넉넉히 8칸) */
   shops(h){return h.alive&&!h.P.lay?W.npcs.filter(n=>hyp(n[1]-h.P.x,n[2]-h.P.y)<8).map(n=>[n[0],n[3]]):[]}
   /* 파티원을 회복시킬 수 없는 까닭: party 파티원이 아님, off 끊김, dead 쓰러짐, zone 다른 곳, far 멀다. 되면 '' */
-  noHeal(h,u,r){const q=this.heroes.get(u);if(!h.pty||u===h.uid)return'party';if(!q){const p=this.people.get(u);return p&&p.pty===h.pty&&Date.now()-p.t<SEAT?'off':'party'}if(q.pty!==h.pty)return'party';if(!q.conn&&q.gone)return'off';if(q.dead)return'dead';if(q.P.lay!==h.P.lay)return'zone';return hyp(q.P.x-h.P.x,q.P.y-h.P.y)>r?'far':''}
+  noHeal(h,u,r){const q=this.heroes.get(u);if(!h.pty||u===h.uid)return'party';if(!q){const p=this.people.get(u);return p&&p.pty===h.pty&&Date.now()-p.t<SEAT?'off':'party'}if(q.pty!==h.pty)return'party';if(!q.conn&&q.gone)return'off';if(q.dead)return'dead';if(q.P.lay!==h.P.lay)return'zone';return this.gap(h,q)>r?'far':''}
   /* 서버가 가진 캐릭터(h.ch)는 그 자리에서 고친다. 기기에는 번호 없이 보여 줄 것만 간다: 다시 보내도 두 번 들어갈 것이 없다 */
   award(h,a,m){if(h.ch){if(a.d)h.ch.pick(a.d,{id:a.id});else{a.lv=h.ch.gain(a.x,{m:a.m,l:a.l});if(a.lv){h.sync();h.V.full()}if(a.own&&m){const b=h.ch.books(m);if(b.length)a.bk=b}}h.changed();a.s=1;h.send({k:'award',a});return}
     a.i=++h.awardN;h.awards.push(a);if(h.awards.length>500)h.awards.shift();h.send({k:'award',a})}
@@ -100,7 +103,7 @@ module.exports=class Room{
   tick(){const a=process.hrtime.bigint(),dt=this.dt;this.time+=dt;this.tickN++;
     for(const h of[...this.heroes.values()])if(h.gone&&this.time-h.gone>5)this.leave(h);
     if(this.tickN%150===0)for(const h of this.heroes.values())if(h.ch&&(!h.ch.d.pos||hyp(h.ch.d.pos.x-h.P.x,h.ch.d.pos.y-h.P.y)>1||Math.abs(h.V.hp-h.ch.d.hp)>1||Math.abs(h.V.mp-h.ch.d.mp)>1))this.dirty.add(h);
-    if(this.lead.size&&this.tickN%6===0)this.partyTick();
+    if(this.lead.size&&this.tickN%2===0)this.trail();if(this.lead.size&&this.tickN%6===0)this.partyTick();
     if(this.tickN%30===0){this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.drops.delete(d.id)}
     for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&this.clear(m,4))this.spawn(m)}
     for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}

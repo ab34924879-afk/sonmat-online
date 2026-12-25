@@ -52,8 +52,9 @@ M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['t
    v: 1.2 x music .5 x master .8 = .48 of the file, the level the maker asked for; the 56% above is never applied to them.
    Places with a song of their own (desert, orc and frost wilds, volcano, sea) keep it. sm_r2_desert is for the village 붉은모래, not the desert */
 const N9={on:/[?&]bgm9=1\b/.test(location.search),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_(r[23]|ab1)_/.test(t||''),
-  /* AB1: the maker's reworked ember, dungeon and field songs, chosen over their R2 (?ab1=0, or PACK1.nine.ab=false at run time, for the R2). Same level. WAV until the maker's compressed files come */
-  ab:!/[?&]ab1=0\b/.test(location.search),wav:t=>/^sm_ab1_/.test(t||''),gap:()=>3000+Math.random()*3000};
+  /* AB1: the maker's reworked ember, dungeon and field songs, chosen over their R2 (?ab1=0, or PACK1.nine.ab=false at run time, for the R2). Same level.
+     The maker's MP3 plays; ?ab1=wav plays the WAV they were made from, for comparing */
+  ab:!/[?&]ab1=0\b/.test(location.search),raw:/[?&]ab1=wav\b/.test(location.search),wav:t=>N9.raw&&/^sm_ab1_/.test(t||''),gap:()=>3000+Math.random()*3000};
 const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'},area=k=>AREA[k]&&(N9.ab&&k!='harbor'?AREA[k].replace('_r2_','_ab1_'):AREA[k]);
 /* a boss fight: a living boss on this floor within 14 tiles that is after the player or was struck in the last 6 s.
    The boss goes down: 4 s later the song of the place comes back at once (won); in a dungeon it starts from its beginning (ready) and crosses in 1.2 s.

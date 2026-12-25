@@ -161,4 +161,4 @@
 
 보스전 곡의 수정본 `audio/bgm/sm_r3_boss.mp3`도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack3/LICENSES.md`
 
-잿불, 던전, 초원 곡의 수정본 `audio/bgm/sm_ab1_*.wav`(시험 브랜치 전용, `?bgm9=1`의 기본 곡)도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack4/LICENSES.md`
+잿불, 던전, 초원 곡의 수정본 `audio/bgm/sm_ab1_*.mp3`(시험 브랜치 전용, `?bgm9=1`의 기본 곡)와 비교용 원본 `sm_ab1_*.wav`(`?ab1=wav`)도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack4/LICENSES.md`, `audio/pack5/LICENSES.md`

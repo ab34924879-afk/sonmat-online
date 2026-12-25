@@ -98,9 +98,13 @@ X.step=dt=>{const P=G.P,n=now();if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:800
   for(let i=G.mobs.length-1;i>=0;i--){const m=G.mobs[i];if(!m.net)continue;if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.gone&&m.die<=0)G.mobs.splice(i,1);continue}
     const f=m.f||0;m.st=f&2?'chase':f&4?'return':'idle';m.aggro=!!(f&2);m.enr=!!(f&32);m.fl-=dt;if(m.hs>0)m.hs-=dt;m.lunge=Math.max(0,m.lunge-dt*4);if(m.shot)m.shot=Math.max(0,m.shot-dt);
     if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am===2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am===1&&pk>.4&&m.ak<=.4&&m.t.boss)G.shake=.18}m.ph+=dt;
-    const p=at(m.b,t),x0=m.x,y0=m.y,far=m.sh?hyp(p[0]-x0,p[1]-y0):0;/* 화면이나 통신이 잠깐 멎었다 풀리면 순간이동하지 않고 빠르게 따라간다 */{const a=p[0]-x0,b=p[1]-y0,l=hyp(a,b),w=14*dt;if(l>w&&l<6&&m.sh){m.x=x0+a/l*w;m.y=y0+b/l*w}else{m.x=p[0];m.y=p[1]}m.sh=1}m.na=p[2];m.jz=p[3];m.face=Math.cos(p[2])-Math.sin(p[2])>=0?1:-1;
-    /* 내 캐릭터는 지금, 몬스터는 0.1초 전을 본다. 그 사이로 몬스터가 내 몸에 들어오는 만큼은 한 발 앞에서 멈춰 보인다 */
-    if(S&&S.on&&!P.voy&&!(m.jz>4)&&Math.abs(m.x-P.x)<3&&Math.abs(m.y-P.y)<3&&S.state(m)){const nh=S.heroNeed(m),g1=S.heroSep(m);if(g1<nh*.96){const nx=m.x,ny=m.y;m.x=x0;m.y=y0;const g0=S.heroSep(m);if(far>.4){/* 너무 뒤처졌다: 내 몸 둘레를 돌아서 따라간다 */const A=Math.atan2(y0-P.y,x0-P.x);let q=Math.atan2(p[1]-P.y,p[0]-P.x)-A;while(q>Math.PI)q-=TAU;while(q<-Math.PI)q+=TAU;const r=Math.max(.6,hyp(x0-P.x,y0-P.y)),v=14*dt/r,a=A+Math.max(-v,Math.min(v,q)),R0=Math.min(r,Math.max(.3,hyp(p[0]-P.x,p[1]-P.y)));for(let k=0;k<=12;k++){m.x=P.x+Math.cos(a)*(R0+k*.08);m.y=P.y+Math.sin(a)*(R0+k*.08);if(S.heroSep(m)>=nh*.96)break}}else if(g0<=g1){m.x=nx;m.y=ny;let a=nx-P.x,b=ny-P.y;const l=hyp(a,b)||1;a/=l;b/=l;for(let k=1;k<=9;k++){m.x=nx+a*k*.05;m.y=ny+b*k*.05;if(S.heroSep(m)>=nh*.96)break}}X.stat.held++}}
+    const p=at(m.b,t),x0=m.x,y0=m.y;let qx=p[0],qy=p[1];const near=S&&S.on&&!P.voy&&!(p[3]>4)&&Math.abs(qx-P.x)<3&&Math.abs(qy-P.y)<3&&S.state(m),nh=near?S.heroNeed(m)*.9:0;
+    const inside=(x,y)=>{m.x=x;m.y=y;return S.bodySep(m)<nh},out=(x,y,u,v,k)=>{for(let i=1;i<=k&&inside(x,y);i++){x+=u*.05;y+=v*.05}return[x,y]};
+    /* 내 캐릭터는 지금, 몬스터는 0.1초 전을 본다. 그 사이에 두 몸이 겹치는 만큼만, 많아야 0.45칸 바깥에 그린다. 자리와 판정은 서버의 것 그대로다 */
+    if(near&&inside(qx,qy)){const a=qx-P.x,b=qy-P.y,l=hyp(a,b)||1,o=out(qx,qy,a/l,b/l,9);qx=o[0];qy=o[1];X.stat.held++}
+    /* 화면이나 통신이 잠깐 멎었다 풀리면 순간이동하지 않고 빠르게 따라간다. 사이에 내 몸이 있으면 둘레로 돈다 */
+    {const a=qx-x0,b=qy-y0,l=hyp(a,b),w=14*dt;let x=qx,y=qy;if(m.sh&&l>w&&l<6){x=x0+a/l*w;y=y0+b/l*w;if(near&&l>.4&&inside(x,y)&&!inside(qx,qy)){const A=Math.atan2(y0-P.y,x0-P.x);let q=Math.atan2(qy-P.y,qx-P.x)-A;while(q>Math.PI)q-=TAU;while(q<-Math.PI)q+=TAU;const r=Math.max(.6,hyp(x0-P.x,y0-P.y)),v=w/r,c=A+Math.max(-v,Math.min(v,q)),o=out(P.x+Math.cos(c)*r,P.y+Math.sin(c)*r,Math.cos(c),Math.sin(c),9);x=o[0];y=o[1]}}m.x=x;m.y=y;m.sh=1}
+    m.na=p[2];m.jz=p[3];m.face=Math.cos(p[2])-Math.sin(p[2])>=0?1:-1;
     if(m.act)actStep(m,dt)}
   if(S&&S.on){S.begin(G.mobs,dt);S.end(dt)}
   if(up){if(HITQ.length){pos(true);send({t:'h',a:HITQ.splice(0)})}else pos();if(n-cT>400){cT=n;const c=char(),s=csig(c);if(s!==sig){sig=s;send({t:'c',c})}if(AW.length)awards();for(const u of H.values())if(u.uid)G.NET.upd(u.uid,{})}if(n-pT>3000){pT=n;send({t:'ping',c:n})}}};

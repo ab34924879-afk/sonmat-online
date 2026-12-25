@@ -61,6 +61,7 @@ const hsep=(m,x,y,px,py,hx,hy)=>{const u=hx-x,v=hy-y;let Y=(u+v)*G.HH*K.yk;if(Y<
 const hs=m=>hsep(m,m.x,m.y,m._sp.px,m._sp.py,G.P.x,G.P.y);S.heroSep=m=>m._sp?hs(m):(vec(m,G.P.x-m.x,G.P.y-m.y),hsep(m,m.x,m.y,VX,VY,G.P.x,G.P.y));S.heroNeed=nh;
 /* how near the hero's body is to that body itself, the taller-front rule (fq) left out */
 const h1=(m,x,y)=>{const u=x-m.x,v=y-m.y;return Math.sqrt(pt2((u-v)*G.HW,(u+v)*G.HH*K.yk,m._sp.px,m._sp.py))};
+S.bodySep=m=>m._sp?h1(m,G.P.x,G.P.y):1e9;/* for shared.js: what is drawn touches, not what hides what */
 /* body against body is within arm's reach, whatever the size: the distance to it then, else 0 (index.html, rangeP) */
 S.contact=m=>{const s=m._sp;return s&&s.in&&!s.air&&h1(m,G.P.x,G.P.y)<nh(m)*1.05+1?hyp(m.x-G.P.x,m.y-G.P.y)+.12:0};
 /* ---------- turning ----------

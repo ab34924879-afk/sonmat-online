@@ -107,6 +107,8 @@ window.PTY2={MAX,nameOn:()=>!!(ME&&ME.nm),layout,heads,ring,hud,barH:()=>barH(1)
   /* 받은 값: 같은 파티가 아니면 HP와 버프를 바로 버린다 */
   got(v,same){if(!same){delete v.h;delete v.bf;delete v.pj}},
   room(n){if(n<MAX)return true;E.toast(`파티가 가득 찼어요 (최대 ${MAX}명)`);return false},
+  /* 다른 유저와 겹쳐 서 있으면 파티원이 먼저 눌린다 */
+  near(sx,sy){const z=E.zm();let b=null,bd=16;for(const r of E.net.seen()){if(!E.net.inParty(r))continue;const[X,Y]=E.isoH(r.dx,r.dy),d=Math.hypot(sx/z-X,sy/z-(Y-24));if(d<bd){bd=d;b=r}}return b},
   /* 화면의 파티원을 누름: 처음이면 회복·버프 대상으로 고르고, 이미 고른 사람이면 예전처럼 메뉴를 연다 */
   tap(r){if(!E.net.inParty(r)||E.sel()===r.uid)return false;pick(r.uid);return true},
   touchMe(sx,sy){const z=E.zm(),[X,Y]=E.isoP(),h=E.headH();if(Math.abs(sx/z-X)<Math.max(14,20/z)&&sy/z>Y-h-4&&sy/z<Y+6)meT=E.time()+2.5}};

@@ -70,7 +70,7 @@ function place(d,drops,W){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,p
   /* look for the nearest free slot: rings of 0.1 tile out to 1.4 tiles around where it fell, nearest first. A slot is free when it
      clears every other drop's ellipse and the hero could stand there. If no slot is fully clear, take the one that overlaps least. */
   const x0=d.x,y0=d.y,oth=drops.filter(o=>o!==d&&o.lay===d.lay);if(!oth.length)return;
-  /* B-035: gear with a ground mark also keeps its mark clear of the other marks */const mk=d.rk&&window.RAREMK?oth.filter(o=>o.rk):[];
+  /* B-035: gear with a ground mark also keeps its mark clear of the other marks */const mk=d.mk&&window.RAREMK?oth.filter(o=>o.mk):[];
   const B=oth.map(o=>box(o,o.x,o.y));
   /* score = pixels of overlap with the other drops' boxes (2 px apart counts as touching); 0 = clear */
   const score=(x,y)=>{const q=box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0)s+=w*h}for(const o of mk)s+=RAREMK.over(x,y,o.x,o.y);return s};

@@ -1196,7 +1196,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=535"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=622"></script><script src="fieldfx/raremark.js?v=535"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
@@ -9602,7 +9602,7 @@ const ISLEDROP={gold:0.6,
   one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
-    if(it){put({k:'item',it,rr:it in row[2]&&!CONS[it]?1:0},1.2);if(!m.t.boss&&it in row[2]){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}};
+    if(it){put({k:'item',it,rr:it in row[2]&&!CONS[it]?1:0},1.2);if(!m.t.boss&&it in row[2]){if(!(window.RAREMK&&RAREMK.one)){toast(m.t.name+'에게서 귀한 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(it).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
@@ -9613,11 +9613,12 @@ const RESPF=.5;function kill(m){
   /* health potion grade by monster level: Lv1~15 일반, 16~25 중급, 26+ 중급 or 고급 at random */
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
-  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}
+  if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0});if(!(window.RAREMK&&RAREMK.one)){toast(m.t.name+'에게서 귀한 옵션 장비가 나왔어요!',true);log(`${m.t.name}에게서 ${IT(ok).name}이(가) 떨어졌습니다!`,'#ffd23f')}}}
   if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* rare gear on the ground: one sound per kill, only for the player whose drop it is (drops live on their own device). fieldfx/snd2.js a */
-  if(drops.slice(dn0).some(d=>d.k=='item'&&(d.rr||OPTDROP.OPT.has(d.it))))SND.play('dropRare');
+  /* B-153: one notice for every piece of gear, by its own name (?raremark=one) */if(window.RAREMK&&RAREMK.one){const g=drops.slice(dn0).filter(d=>d.k=='item'&&!CONS[d.it]);if(g.length){const ga=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28?'이':'가');toast(`${m.t.name}에게서 ${g.length>1?`${IT(g[0].it).name} 외 ${g.length-1}개가`:ga(IT(g[0].it).name)} 나왔어요!`,true);for(const d of g)log(`${m.t.name}에게서 ${ga(IT(d.it).name)} 떨어졌습니다!`,'#ffd23f');SND.play('dropRare')}}
+  else if(drops.slice(dn0).some(d=>d.k=='item'&&(d.rr||OPTDROP.OPT.has(d.it))))SND.play('dropRare');
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
   if(P.lv>=MAXLV)P.xp=0;while(P.lv<MAXLV&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
@@ -16324,7 +16325,7 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
 function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r=0;
-  if(d.k=='gold'){t=fmtN(d.n)+' 금화';c='#ffd86a'}else if(d.k=='item'){const C=CONS[d.it];t=C?C.name:IT(d.it).name;c='#ffe9a8';r=1;d.rk=window.RAREMK?RAREMK.rank(d,OPTDROP.OPT):0;if(d.rk)c=RAREMK.TEXT[d.rk]}
+  if(d.k=='gold'){t=fmtN(d.n)+' 금화';c='#ffd86a'}else if(d.k=='item'){const C=CONS[d.it];t=C?C.name:IT(d.it).name;c='#ffe9a8';r=1;d.rk=window.RAREMK?RAREMK.rank(d,OPTDROP.OPT):0;d.mk=window.RAREMK?RAREMK.mark(d,!!C):0;if(d.rk)c=RAREMK.TEXT[d.rk]}
   else if(d.k=='anti'){t='해독제'+x;c='#d2f29a'}else if(d.k=='mpot'){t='마나 물약'+x;c='#a8ccff'}else if(d.k=='spot'){t='속도 물약'+x;c='#a6eca2'}else if(d.k=='spot0'){t='초급 속도 물약'+x;c='#d3e6b4'}
   else{t=['초급','일반','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
@@ -16538,7 +16539,7 @@ function draw(){
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=isoP();HREC=null;HCROWD=false;if(window.FIGS)FIGS.tick(MOBILE?2:3);if(window.SPSPR)SPSPR.tick(DPR*ZM,P.cls=='mage'&&knows('sk:brain'));
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
-  if(window.RAREMK&&RAREMK.on)for(const d of drops)if(d.k=='item'&&layOf(d)==LAYP){dropLabel(d);if(d.rk){const[X,Y]=iso(d.x,d.y);if(X>-40&&X<W+40&&Y>-30&&Y<H+30)RAREMK.draw(ctx,X,Y,d.rk,d.t)}}
+  if(window.RAREMK&&RAREMK.on)for(const d of drops)if(d.k=='item'&&layOf(d)==LAYP){dropLabel(d);if(d.mk){const[X,Y]=iso(d.x,d.y);if(X>-40&&X<W+40&&Y>-30&&Y<H+30)RAREMK.draw(ctx,X,Y,d.mk,d.t)}}
   for(const it of list){
     if(it.k==0){const[X0,Y0]=iso(it.i,it.j),X=X0,Y=Y0+HH;let a=1;
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;

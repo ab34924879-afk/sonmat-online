@@ -253,8 +253,8 @@ H.trailTips=function(ctx,tips,sh,k,u,two,cs,dag,mix){const F4=FOUR&&mix?FOURS[cs
   ctx.strokeStyle=`rgba(${col},${.3*fade})`;ctx.lineWidth=4;ctx.stroke();ctx.restore()};
 /* B-113 the path of a thrust: two thin straight lines along the drawn blade, narrowing to its point and never past it. tip,way: the drawn tip and the way
    the blade points; k: the frame on screen (3 driving, 4 landed) */
-H.trailStab=function(ctx,tip,way,k,u){if(k<3)return;const fade=k<=4?1:Math.max(0,1-(u-.458)/.12);if(fade<=0)return;const nx=-way[1],ny=way[0];ctx.save();ctx.lineCap='round';
-  for(const[o,l,w]of[[3,k==3?15:21,1],[-3,k==3?10:15,.9]]){const x1=tip[0]-way[0]*3+nx*o*.25,y1=tip[1]-way[1]*3+ny*o*.25,x0=tip[0]-way[0]*l+nx*o,y0=tip[1]-way[1]*l+ny*o;
+H.trailStab=function(ctx,tip,way,k,u,sc=1){/* sc: shorter and closer lines for a shorter blade (B-144 the squire's dagger) */if(k<3)return;const fade=k<=4?1:Math.max(0,1-(u-.458)/.12);if(fade<=0)return;const nx=-way[1],ny=way[0];ctx.save();ctx.lineCap='round';
+  for(const[o,l,w]of[[3*sc,(k==3?15:21)*sc,1],[-3*sc,(k==3?10:15)*sc,.9]]){const x1=tip[0]-way[0]*3+nx*o*.25,y1=tip[1]-way[1]*3+ny*o*.25,x0=tip[0]-way[0]*l+nx*o,y0=tip[1]-way[1]*l+ny*o;
     ctx.strokeStyle=`rgba(20,14,10,${.3*fade})`;ctx.lineWidth=w+1.2;ctx.beginPath();ctx.moveTo(x0+nx*Math.sign(o)*.8,y0+ny*Math.sign(o)*.8);ctx.lineTo(x1,y1);ctx.stroke();
     const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(215,234,255,0)');g.addColorStop(.6,`rgba(225,238,255,${.5*fade})`);g.addColorStop(1,`rgba(245,250,255,${.7*fade})`);ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
   ctx.restore()};

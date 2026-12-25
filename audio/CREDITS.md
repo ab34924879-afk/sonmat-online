@@ -160,3 +160,5 @@
 신규 음악 9곡(`audio/bgm/sm_r2_*.mp3`, 시험 브랜치 전용, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 자세한 기록: `audio/pack2/LICENSES.md`
 
 보스전 곡의 수정본 `audio/bgm/sm_r3_boss.mp3`도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack3/LICENSES.md`
+
+잿불, 던전, 초원 곡의 비교용 수정본 `audio/bgm/sm_ab1_*.wav`(`?bgm9=1&ab1=1`에서만 재생)도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack4/LICENSES.md`

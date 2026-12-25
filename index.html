@@ -8399,6 +8399,13 @@ NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.1,y:RFT1.y-1.4,tx:RFT1.tx,ty:RFT
 /* b368: armour AC trimmed to fit the slow base growth (1 per 10 levels); knight gear stays the sturdiest, then elf, then mage */
 const ITEMS={
   /* 견습 시작 무기 3종. nb: 강화·창고 불가, 상점에서는 0 금화로 버리기만 된다. MP 회복 옵션은 없다: 견습의 회복은 무엇을 들든 같다 */
+  /* 견습 패키지의 솔빛 전용 장비. 저장을 읽기 전에 있어야 다시 접속할 때 사라지지 않으므로 여기 두고, 파는 것만 ?sqpack=1 이 켠다. 그림은 HLOOK 의 기존 장비를 그대로 쓴다 */
+  sol_sword:{slot:'w',hands:1,kind:'sword',name:'솔빛 한손검',dmg:[2,6],price:120,desc:'솔빛 대장간에서 벼린 한손검 · 전용 스킬 일격필살'},
+  sol_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'솔빛 단검',dmg:[2,5],price:120,desc:'손에 붙는 가벼운 단검 · 공격이 가장 빨라요 (0.80초)'},
+  sol_two:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'솔빛 양손검',dmg:[3,7],price:120,desc:'두 손으로 휘두르는 묵직한 검 · 전용 스킬 일격필살'},
+  sol_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],name:'솔빛 지팡이',dmg:[3,7],sp:1,price:120,desc:'솔빛 숲의 나무로 깎은 지팡이 · 전용 스킬 에너지 볼트'},
+  sol_shirt:{slot:'s',name:'솔빛 티셔츠',hp:5,price:40,desc:'갑옷 안에 받쳐 입는 얇은 셔츠'},
+  sol_cape:{slot:'c',name:'천 망토',def:1,price:70,desc:'모든 직업 · 바람을 막아 주는 얇은 망토'},
   b_sword:{slot:'w',hands:1,kind:'sword',nb:1,name:'초보자 한손검',dmg:[2,4],price:0,desc:'견습에게 나눠 주는 가벼운 한손검 · 전용 스킬 일격필살 · 강화와 창고 보관 불가'},
   b_bow:{slot:'w',hands:2,kind:'bow',cls2:['squire','elf'],nb:1,name:'초보자 활',dmg:[1,1],price:0,desc:'견습에게 나눠 주는 물푸레나무 활 · 전용 스킬 질풍의 화살 · 강화와 창고 보관 불가'},
   b_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],nb:1,sp:0,name:'초보자 지팡이',dmg:[2,6],price:0,desc:'견습에게 나눠 주는 떡갈나무 지팡이 · 전용 스킬 에너지 볼트 · 강화와 창고 보관 불가'},
@@ -8527,7 +8534,7 @@ const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별�
    a class change or a two-hand weapon can put 1-2 pieces past 30, and they stay in the bag, in the save and on screen */
 const BAG_MAX=30;
 /* new tiers reuse an existing model, recoloured: b = model key, t = [tint colour, strength, glow] */
-const HLOOK=window.HLOOK={b_sword:{b:'w_practice',t:[0xd8e0e6,.3,0]},b_bow:{b:'bw_hunt',t:[0xc8a878,.2,0]},b_staff:{b:'st_oak',t:[0x9a6a40,.1,0]},
+const HLOOK=window.HLOOK={b_sword:{b:'w_practice',t:[0xd8e0e6,.3,0]},b_bow:{b:'bw_hunt',t:[0xc8a878,.2,0]},b_staff:{b:'st_oak',t:[0x9a6a40,.1,0]},sol_sword:{b:'w_iron',t:[0,0,0]},sol_dagger:{b:'w_dagger',t:[0,0,0]},sol_two:{b:'w_great',t:[0,0,0]},sol_staff:{b:'st_oak',t:[0,0,0]},sol_shirt:{b:'s_cotton',t:[0,0,0]},sol_cape:{b:'c_wander',t:[0,0,0]},
   a_valor:{b:'a_plate',t:[0x3a6ad8,.45,0]},h_valor:{b:'h_guard',t:[0x3a6ad8,.45,0]},g_valor:{b:'g_guard',t:[0x3a6ad8,.45,0]},b_valor:{b:'b_guard',t:[0x3a6ad8,.45,0]},
   a_dragon:{b:'a_plate',t:[0xc0281e,.5,.1]},h_dragon:{b:'h_guard',t:[0xc0281e,.5,.1]},g_dragon:{b:'g_guard',t:[0xc0281e,.5,.1]},b_dragon:{b:'b_guard',t:[0xc0281e,.5,.1]},
   a_gale:{b:'a_sylph',t:[0x2a64c8,.74,0,0xd8a838]},h_gale:{b:'h_sylv',t:[0x2a64c8,.72,0,0xd8a838]},g_gale:{b:'g_sylv',t:[0x2a64c8,.72,0,0xd8a838]},b_gale:{b:'b_elf',t:[0x2a64c8,.72,0,0xd8a838]},
@@ -11099,6 +11106,7 @@ const ICN3=(()=>{
 /* b420 painted equipment icons: one atlas (ui/hq/items.webp, 16 x 7 cells of 112 px, built by tools/build_items.py) cut by each svg's viewBox,
    so every place that shows an item (bag, worn slots, shop, tooltips, hotbar, enhance) gets the same picture with no extra requests. ?uihq=0 keeps the old drawn icons */
 const ITM_AT=/[?&]uihq=0\b/.test(location.search)?{}:Object.fromEntries('w_practice w_iron w_knight w_dagger w_shadow w_great w_claymore w_leaf w_tide w_frost w_rune w_dragon bw_hunt bw_elven bw_gale bw_moon st_oak st_star st_aurora st_astral st_elder st_constel st_polar st_nebula of_orb1 of_orb2 of_orb3 of_orb4 of_book1 of_book2 of_book3 of_book4 h_leather h_iron h_sylv h_star h_guard h_valor h_dragon h_gale h_moon h_aurora h_astral sh_wood sh_kite s_cotton s_silk p_cloth a_practice a_leather a_mail a_plate a_sylph a_robe a_valor a_dragon a_gale a_moon a_aurora a_astral p_leather p_vigor p_arcane c_wander g_leather g_iron g_sylv g_star g_guard g_valor g_dragon g_gale g_moon g_aurora g_astral c_ember c_dusk c_phoenix b_leather b_iron b_elf b_star b_guard b_valor b_dragon b_gale b_moon b_aurora b_astral u_k_atk u_k_hp u_k_mp u_e_atk u_e_hp u_e_mp u_m_atk u_m_hp u_m_mp r_power r_guard r_life r_pulse r_fury r_spring n_bone n_pulse n_fury n_spring e_copper e_pulse e_fury e_spring'.split(' ').map((k,i)=>[k,i]));
+for(const k in HLOOK)if(/^sol_/.test(k)&&ITM_AT[HLOOK[k].b]!=null)ITM_AT[k]=ITM_AT[HLOOK[k].b];
 const icon=k=>{const it=IT(k),e=enhK(k);{const n=ITM_AT[baseK(k)];if(n!=null)return `<svg class="gi" viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<i class="en">+${e}</i>`:'')}{const s3=ICN3[baseK(k)];if(s3)return `<svg viewBox="0 0 64 64">${s3.replaceAll('GID','q'+(++SVN))}</svg>`+(e?`<i class="en">+${e}</i>`:'')}{const s2=icon2(baseK(k),it);if(s2)return s2+(e?`<i class="en">+${e}</i>`:'')}const key=it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.slot=='w'&&it.hands==2?'w2':it.slot;return svgFill(SV[key]||'',COLOR[baseK(k)]||'#9aa4ae')+(e?`<i class="en">+${e}</i>`:'')};
 SV.anti='<path d="M13 4h6v3l-1 1v4c4 1.6 6.6 5 6.6 9.2 0 5-3.8 8.3-8.6 8.3S7.4 26.2 7.4 21.2c0-4.2 2.6-7.6 6.6-9.2V8l-1-1z" fill="#3a1a50" stroke="#160a20" stroke-width="1.2"/><path d="M9.6 20.4c0-2.6 1.6-5 4.4-6.2h4c2.8 1.2 4.4 3.6 4.4 6.2 0 3.8-2.8 6.6-6.4 6.6s-6.4-2.8-6.4-6.6z" fill="#a8e04a"/><path d="M12 19.4c1.4-1.6 4.6-1.6 6 0" stroke="#e8ffc0" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M14 22.5l4 3M18 22.5l-4 3" stroke="#3a5a10" stroke-width="1.6" stroke-linecap="round"/><rect x="12.6" y="2.4" width="6.8" height="2.6" rx="1" fill="#b07a40"/><circle cx="12.4" cy="18" r="1.1" fill="#fff" opacity=".8"/>';
 SV.boost='<defs><radialGradient id="lGID" cx="0.42" cy="0.35" r="0.85"><stop offset="0" stop-color="#fff3d0"/><stop offset="0.25" stop-color="#ff9a3a"/><stop offset="0.7" stop-color="#c8281a"/><stop offset="1" stop-color="#5a0c0a"/></radialGradient><linearGradient id="cGID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset="1" stop-color="#8a1a14"/></linearGradient><clipPath id="kGID"><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z"/></clipPath></defs><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="#2a1a1e" fill-opacity=".85"/><g clip-path="url(#kGID)"><rect x="4" y="12.6" width="24" height="18" fill="url(#lGID)"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#ffb060"/><ellipse cx="16" cy="12.6" rx="9" ry="1.2" fill="#fff" fill-opacity=".35"/><path d="M16 12.6v16M7.2 16.8L24.8 16.8" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></g><path d="M13.4 3.6h5.2v5l6.2 8.2-3.4 11.6H10.6L7.2 16.8l6.2-8.2z" fill="none" stroke="#1a0a0a" stroke-width=".9"/><path d="M10 16.4l3-4" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/><path d="M16 14.2l1.3 6.6-1.3 2.2-1.3-2.2z" fill="#fff4d8" stroke="#3a0c08" stroke-width=".5"/><path d="M15 21.6h2" stroke="#3a0c08" stroke-width=".9"/><path d="M14.6 19.2c-2.2-.6-4-2.4-4.6-4.6 1.6 1.2 3.2 1.6 4.4 1.6M17.4 19.2c2.2-.6 4-2.4 4.6-4.6-1.6 1.2-3.2 1.6-4.4 1.6" fill="#ffd27a" stroke="#3a0c08" stroke-width=".45"/><rect x="12.2" y="1.6" width="7.6" height="3.4" rx="1" fill="#8a5a30" stroke="#1a0a0a" stroke-width=".6"/><path d="M11.8 4.2h8.4l-1 1.8h-6.4z" fill="url(#cGID)" stroke="#1a0a0a" stroke-width=".5"/><path d="M19.6 5.2l2.2 2.6-1.6.4" fill="#c8281a" stroke="#1a0a0a" stroke-width=".4"/>';
@@ -11244,15 +11252,8 @@ const SHOPCAT={skill:[],weapon:WEPCAT,armor:ARMCAT,smith:WEPCAT.concat(ARMCAT),p
 /* b598: 솔빛(초보 마을) 상점은 초보 장비만 판다. 목록은 ISLEDROP의 '초보 장비'와 같다. 나머지 장비는 여명의 마을에서 그대로 판다 */
 const STARTER=new Set(['w_dagger','w_iron','bw_hunt','st_oak','of_orb1','of_book1','s_cotton','sh_wood','h_leather','a_leather','p_cloth','p_leather','g_leather','b_leather','c_wander']);
 /* 견습 패키지 (시험: ?sqpack=1, 기본 꺼짐). 접속부터 10레벨 전직까지의 값을 한곳에 모은다. 새 필요 경험치와 섬 금화(GROW), 회복 3배(regenTick), 새 스킬 그림(fieldfx/squirefx2.js)도 함께 켜진다.
-   솔빛 전용 하위 무기는 따로 만들고 기존 무기의 능력치는 그대로 둔다. 가격은 추천안(한 벌 575금화), 강화 주문서 150금화와 되팔기 30%는 성장 시험값 */
-if(SQPACK){const W=(k,b,o)=>{ITEMS[k]=o;HLOOK[k]={b,t:[0,0,0]};if(ITM_AT[b]!=null)ITM_AT[k]=ITM_AT[b]};
-  W('sol_sword','w_iron',{slot:'w',hands:1,kind:'sword',name:'솔빛 한손검',dmg:[2,6],price:120,desc:'솔빛 대장간에서 벼린 한손검 · 전용 스킬 일격필살'});
-  W('sol_dagger','w_dagger',{slot:'w',hands:1,kind:'sword',dagger:1,name:'솔빛 단검',dmg:[2,5],price:120,desc:'손에 붙는 가벼운 단검 · 공격이 가장 빨라요 (0.80초)'});
-  W('sol_two','w_great',{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'솔빛 양손검',dmg:[3,7],price:120,desc:'두 손으로 휘두르는 묵직한 검 · 전용 스킬 일격필살'});
-  W('sol_staff','st_oak',{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],name:'솔빛 지팡이',dmg:[3,7],sp:1,price:120,desc:'솔빛 숲의 나무로 깎은 지팡이 · 전용 스킬 에너지 볼트'});
-  W('sol_shirt','s_cotton',{slot:'s',name:'솔빛 티셔츠',hp:5,price:40,desc:'갑옷 안에 받쳐 입는 얇은 셔츠'});
-  W('sol_cape','c_wander',{slot:'c',name:'천 망토',def:1,price:70,desc:'모든 직업 · 바람을 막아 주는 얇은 망토'});
-  Object.entries({p_cloth:40,g_leather:45,b_leather:45,h_leather:55,sh_wood:60,a_leather:100}).forEach(([k,v])=>{ITEMS[k].price=v});CONS.enh.price=CONS.aenh.price=150;ITEMS.b_bow.dmg=[1,2];
+   솔빛 전용 하위 무기(ITEMS 의 sol_)는 따로 두고 기존 무기의 능력치는 그대로 둔다. 가격은 추천안(한 벌 575금화), 강화 주문서 150금화와 되팔기 30%는 성장 시험값 */
+if(SQPACK){Object.entries({p_cloth:40,g_leather:45,b_leather:45,h_leather:55,sh_wood:60,a_leather:100}).forEach(([k,v])=>{ITEMS[k].price=v});CONS.enh.price=CONS.aenh.price=150;ITEMS.b_bow.dmg=[1,2];
   for(const k of['w_dagger','w_iron','s_cotton','c_wander'])STARTER.delete(k);for(const k of['sol_sword','sol_dagger','sol_two','sol_staff','sol_shirt','sol_cape'])STARTER.add(k)}
 let shopStarter=false;
 /* b598 price column (ui/shop.css): coin + big number, and the button only says what it does */
@@ -11306,7 +11307,7 @@ function renderShop(kind){
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){if(!few)h+=`<h4>${label}</h4>`;
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
-    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(few&&!STARTER.has(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
+    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(few&&!STARTER.has(k))||(!few&&/^sol_/.test(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
       h+=buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}}
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
@@ -11609,7 +11610,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
   const W=sel.startsWith('w:'),cell=document.querySelector(sel.startsWith('b:')?`#invGrid [data-b="${sel.slice(2)}"]`:W?`#invGrid [data-pe="${sel.slice(2)}"]`:`#invGrid [data-c="${sel.slice(2)}"]`);if(!cell){itTip.hidden=true;return}
   let h='';if(sel.startsWith('b:')||W){const k=W?INV.eq[sel.slice(2)]:INV.bag[+sel.slice(2)];if(!k){itTip.hidden=true;return}const it=IT(k),e=enhK(k);
     const lines=stat(it,e).split(' · ').filter(Boolean).map(x=>/세트$/.test(x)?`<span class="sx">${x}</span>`:x);
-    const sb=it.set?`<br><span class="sx">${[2,3,4].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:'';
+    const sb=it.set?`<br><span class="sx">${[2,3,4].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:SQHP&&P.cls=='squire'&&/^[hagb]_leather$/.test(baseK(k))?`<br><span class="sx">견습이 가죽 모자·갑옷·장갑·장화를 모두 입으면: 체력 회복 +${SQHP}/초</span>`:'';
     const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameH(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
   else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
@@ -13479,10 +13480,14 @@ const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 10레벨마다 AC -
   elf:{w:'bw_hunt',txt:'숲의 궁수. 10레벨마다 AC -1. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP 8~13 · MP +4.5.'},
   mage:{w:'st_oak',txt:'마력의 학자. 10레벨마다 AC -1. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 화염구(MP 3 · 0.96초마다, 제자리·이동 중 시전). 전직 후 레벨당 HP 6~9 · MP +8.'}};
 function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}
-function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(const c of['knight','elf','mage']){const cv2=$('ck'+c),x=cv2.getContext('2d'),s=2;cv2.width=110*s;cv2.height=140*s;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,110,140);
+/* 견습 패키지 후보: 전직 창에 캐릭터 선택 화면의 승인된 직업 그림(portrait/img2)을 그대로 쓴다. 못 읽으면 예전 3D 그림 */
+const CLSPT={};
+function clsPt(c){const k=c+'_'+(P.gender=='f'?'f':'m');let o=CLSPT[k];if(!o){const im=new Image();o=CLSPT[k]={im,ok:0,bad:0};im.decoding='async';im.onload=()=>{o.ok=1;if(uiOpen=='clsOv')drawClsPicks()};im.onerror=()=>{o.bad=1;if(uiOpen=='clsOv')drawClsPicks()};im.src=`portrait/img2/${k}.webp?v=1`}return o}
+function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(const c of['knight','elf','mage']){const cv2=$('ck'+c),x=cv2.getContext('2d'),s=SQPACK?3:2;cv2.width=110*s;cv2.height=140*s;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,110,140);
   const eq={...INV.eq};if(CLS_INFO[c].w){eq.w=CLS_INFO[c].w;eq.sh=null}
   const gl=x.createRadialGradient(55,66,4,55,70,70);gl.addColorStop(0,{knight:'rgba(230,90,80,.35)',elf:'rgba(120,220,140,.32)',mage:'rgba(170,120,255,.35)'}[c]);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,110,140);
-  let done=false;if(ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
+  let done=false;if(SQPACK){const o=clsPt(c);if(!o.bad){done=true;if(o.ok){const w=o.im.naturalWidth,h=o.im.naturalHeight,z=136/h;x.imageSmoothingQuality='high';x.drawImage(o.im,55-w*z/2,2,w*z,136)}}}
+  if(!done&&ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
 /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
 function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;

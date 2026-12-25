@@ -40,7 +40,7 @@ function fixLanes(){const O=E.O,own=(i,j)=>window.SHOPW&&SHOPW.owns&&SHOPW.owns(
 /* stuck watch: standing inside something, or pushing against walls in a tiny pocket, moves the player to open ground */
 let stuckT=0,lx=0,ly=0;
 function pocketArea(x,y){const st=.125,R=12,seen=new Set(),q=[[0,0]];seen.add('0,0');let n=0;while(q.length&&n<120){const[a,b]=q.pop();n++;for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=a+da,v=b+db,k=u+','+v;if(seen.has(k)||Math.abs(u)>R||Math.abs(v)>R)continue;seen.add(k);if(E.free(x+u*st,y+v*st,.26,false))q.push([u,v])}}return n}
-function rescue(P){for(let r=.25;r<=6;r+=.25)for(let k=0;k<24;k++){const t=k/24*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r,i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)continue;const c=COMP[j*N+i];if(!c||CSIZE[c]<BIGC)continue;if(E.free(x,y,.26,false)&&pocketArea(x,y)>=120){P.x=x;P.y=y;P.mv=null;P.vx=P.vy=0;return true}}return false}
+function rescue(P){for(let r=.25;r<=6;r+=.25)for(let k=0;k<24;k++){const t=k/24*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r,i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)continue;const c=COMP[j*N+i];if(!c||CSIZE[c]<BIGC)continue;if(E.free(x,y,.26,false)&&!(window.SPACE&&SPACE.on&&!SPACE.room(x,y))/* ?space=: not into a monster's body */&&pocketArea(x,y)>=120){P.x=x;P.y=y;P.mv=null;P.vx=P.vy=0;return true}}return false}
 const BIGC=40;
 function tick(dt){if(!E||!COMP)return;const P=E.P();if(!P||P.dead||P.voy||E.busy&&E.busy())return;
   if(!E.free(P.x,P.y,.26,false)){stuckT+=dt;if(stuckT>.25){rescue(P);stuckT=0}return}

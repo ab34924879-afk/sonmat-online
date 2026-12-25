@@ -6,8 +6,8 @@ const T=require('./gen/char');
 const PART=['운영자','운영진','운영팀','운영인','관리자','관리팀','관리인','개발자','개발팀','고객센터','고객지원','손맛온라인','게임마스터'],LAT=['admin','operator','moderator','gamemaster','sonmat','official'],ONLY=['운영','관리','영자','공지','공식','시스템','서버','지엠','gm','staff','system','support','mod'];
 const LOOK={0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',l:'i'},fold=s=>s.replace(/[013457l]/g,c=>LOOK[c]);
 const fake=nm=>{const n=nm.toLowerCase(),h=n.replace(/[^가-힣]/g,''),e=n.replace(/[^0-9a-z]/g,''),b=n.replace(/[0-9]/g,'');return PART.some(w=>h.includes(w))||LAT.some(w=>fold(e).includes(fold(w))||e.replace(/[0-9]/g,'').includes(w))||ONLY.includes(b)||/^(gm|지엠)(?=[가-힣0-9])|[가-힣0-9](gm|지엠)$/.test(n)};
-/* 같은 이름인지 견줄 때 쓰는 모양: 유니코드 정규화, 영문은 소문자 */
-const key=nm=>String(nm).normalize('NFKC').toLowerCase();
+/* 같은 이름인지 견줄 때 쓰는 모양: 유니코드 정규화, 영문은 소문자. 화면에서 거의 같아 보이는 I, l, 1과 O, 0은 같은 글자로 친다 */
+const key=nm=>String(nm).normalize('NFKC').toLowerCase().replace(/[i1]/g,'l').replace(/o/g,'0');
 /* {nm} 또는 {why} */
 module.exports=function check(v0){const v=typeof v0==='string'?v0.slice(0,60).normalize('NFKC'):'',nm=T.cleanName(v);
   if(nm!==v||(nm.match(/[가-힣]/g)||[]).length*2+(nm.match(/[^가-힣]/g)||[]).length<2||/[ㄱ-ㅎㅏ-ㅣ]/.test(nm))return{why:'이 이름은 쓸 수 없어요'};

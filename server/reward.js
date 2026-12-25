@@ -23,7 +23,7 @@ const partyMax=()=>Math.max(1,Math.min(PARTY_CAP,RULES.partyMax|0));
    무리(파티 또는 혼자)끼리는 준 피해만큼, 파티 안에서는 RULES대로 나눈다. 큰 무리부터 [{d, L:[유저], W:[몫]}] */
 function groups(dealt,mates,key=h=>h.pty||h){const G=new Map();for(const[h,d]of dealt){const k=key(h);let g=G.get(k);if(!g)G.set(k,g={d:0,top:h,td:-1,L:k===h?[h]:mates(h)});g.d+=d;if(d>g.td){g.td=d;g.top=h}}
   const A=[...G.values()].sort((a,b)=>b.d-a.d),sum=A.reduce((s,g)=>s+g.d,0)||1;for(const g of A){const w=g.L.map(h=>Math.pow(Math.max(1,h.P.lv),RULES.levelPow)),t=w.reduce((s,v)=>s+v,0);const hi=Math.max(...g.L.map(h=>h.P.lv));g.W=w.map((v,i)=>v/t*g.d/sum*gapRate(hi-g.L[i].P.lv))}return A}
-/* 정수로 나누되 합은 언제나 xp와 같다 (레벨 차이로 깎인 만큼만 작다). 남는 점수는 지금까지 가장 덜 받은 유저부터 1씩 */
-function split(xp,A){const P=[];for(const g of A)g.L.forEach((h,i)=>{const w=xp*g.W[i],v=Math.floor(w+1e-9);P.push({h,v,w});h.owed=(h.owed||0)+w-v});let left=Math.round(xp*A.reduce((s,g)=>s+g.W.reduce((a,v)=>a+v,0),0))-P.reduce((s,p)=>s+p.v,0);
+/* xp: 숫자, 또는 유저마다 혼자 잡았을 때의 경험치를 주는 함수 (성장 시험값: 레벨 차이에 따라 다르다). 정수로 나누되 합은 언제나 xp와 같다 (레벨 차이로 깎인 만큼만 작다). 남는 점수는 지금까지 가장 덜 받은 유저부터 1씩 */
+function split(xp,A){const P=[],of=typeof xp==='function'?xp:()=>xp;for(const g of A)g.L.forEach((h,i)=>{const w=of(h)*g.W[i],v=Math.floor(w+1e-9);P.push({h,v,w});h.owed=(h.owed||0)+w-v});let left=Math.round(P.reduce((s,p)=>s+p.w,0)+1e-6)-P.reduce((s,p)=>s+p.v,0);
   for(const p of P.slice().sort((a,b)=>b.h.owed-a.h.owed)){if(left<=0)break;if(!p.w)continue;p.v++;p.h.owed--;left--}return P}
 module.exports={gapRate,RULES,PARTY_CAP,partyMax,groups,split};

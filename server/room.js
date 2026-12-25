@@ -2,7 +2,7 @@
 /* 모두가 함께 있는 세계 하나. 몬스터의 고유 번호, 생성과 재생성, 자리, 공격 대상, HP와 죽음, 드롭, 경험치를 여기서만 정한다.
    기기는 자기가 가려는 자리와 누구를 어떤 스킬로 쳤는지만 말하고, 결과는 여기서 받는다 */
 const W=require('./world'),Hero=require('./hero'),hyp=Math.hypot;
-const boss=require('./gen/boss')(W.MT),RW=require('./reward');
+const boss=require('./gen/boss')(W.MT),RW=require('./reward'),GROW=require('./grow');
 const CELL=8,GW=Math.ceil(W.N/CELL),SEE=26,LOSE=30,LIVE=30,CALM=18;/* 보이기 시작, 안 보이기, 움직이기 시작하는 거리(칸). 싸우지 않는 몬스터는 CALM 안에서만 움직인다 (화면에 담기는 것은 약 16칸까지) */
 const TI=new Map(W.types.map((t,i)=>[t,i]));
 const PICK=.65,OWN=15,LAST=60;/* 줍는 거리(칸), 가장 많이 때린 유저만 줍는 시간(초), 땅에 남는 시간(초) */
@@ -64,7 +64,7 @@ module.exports=class Room{
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
     const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
     const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0)/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
-    for(const{h:q,v}of RW.split(m.t.xp,A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v})}
+    for(const{h:q,v}of RW.split(q=>GROW.xp(m.t,q.P.lv),A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v})}
     const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=m.dmT=null}
   /* ---------- 파티: 누가 누구와 한 파티인지도 서버가 정한다 ---------- */
   mates(h){return h.pty?[...this.heroes.values()].filter(q=>q.pty===h.pty):[h]}

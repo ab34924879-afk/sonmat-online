@@ -1,6 +1,7 @@
 'use strict';
 /* 3단계: 서버가 가진 캐릭터의 HP, MP, 자연 회복, 물약, 스킬의 MP와 재사용 시간, 버프, 맞을 때의 방어 스킬.
    수치와 식은 게임의 것 그대로다 (index.html의 regenTick, drink*, SK40, J2). 기기는 "이 스킬을 쓴다", "이 물약을 마신다"고만 말한다 */
+const GROW=require('./grow');
 const hyp=Math.hypot,R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),SPR=7.6,HEAL=9.15/* 게임은 9칸. 자리를 1/96칸으로 줄이고 내 자리가 한 걸음 늦게 오는 만큼만 더 */; /* 마법이 닿는 거리 (hero.js의 SP) */
 const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,20,16,14,12,11,10,9,3,2];
 const wisMp=w=>w>=19?4:w>=17?3:w>=15?2:1,potMp=(c,w)=>c==='knight'?2:w<=12?1:w-11;
@@ -62,8 +63,8 @@ module.exports=class Vital{
     if(this.EV){this.EV=null;return 0}let k=1;if(this.SH&&!this.SH.hit){k*=.3;this.SH.hit=.001}if(this.pas('iron')&&this.hp<=this.max()[0]*.3)k*=.85;if(k<1)d=Math.max(1,Math.round(d*k));this.hp-=d;this.last=t;if(this.hp<=0){this.hp=0;h.fall();h.room.dirty.add(h)}return d}
   dealt(q,d){this.atk=this.h.room.time;if(q.x===1.4&&!q.k&&d>0)this.heal(Math.max(1,Math.round(d*.2)))}
   kill(){if(this.pas('flow'))this.mp=Math.min(this.max()[1],this.mp+4)}
-  /* 부활: 경험치 10%(레벨 10부터), HP와 MP는 셋에 하나 */
-  rise(){const h=this.h,d=h.ch.d,[X,Y]=this.max(),lost=d.lv<10?0:Math.floor(d.xp*.1),m=Math.ceil(Y/3);if(lost){d.xp-=lost;h.ch.touch('down',{n:lost})}this.hp=Math.max(1,Math.ceil(X/3));this.mp=d.lv<10?Math.min(m,this.mp):m;this.dot=this.SH=this.EV=this.SA=null;this.tk.length=0;h.changed()}
+  /* 부활: 경험치 10%(레벨 10부터. 시험값은 grow.js), HP와 MP는 셋에 하나 */
+  rise(){const h=this.h,d=h.ch.d,[X,Y]=this.max(),lost=Math.floor(d.xp*GROW.loss(d.lv)),m=Math.ceil(Y/3);if(lost){d.xp-=lost;h.ch.touch('down',{n:lost})}this.hp=Math.max(1,Math.ceil(X/3));this.mp=d.lv<10?Math.min(m,this.mp):m;this.dot=this.SH=this.EV=this.SA=null;this.tk.length=0;h.changed()}
   /* ---------- 한 틱 ---------- */
   step(dt){const h=this.h,P=h.P,t=h.room.time,[X,Y]=this.max();if(this.hp>X)this.hp=X;if(this.mp>Y)this.mp=Y;if(h.dead)return this.tell();const G=h.stat.gearSum,town=h.F.town(P.x,P.y);
     /* 자연 회복 (regenTick) */const[con,wis]=RGST[P.cls]||RGST.squire,fight=t-this.atk<1.2||t-this.last<1.2,mv=hyp(P.x-(this.px??P.x),P.y-(this.py??P.y))>.004;this.px=P.x;this.py=P.y;const pt=(fight?1:mv?2:4)*dt;this.rgH+=pt;this.rgM+=pt;const hm=RGLV[P.lv>=30&&P.cls==='knight'?10:Math.min(10,P.lv)-1]*4;

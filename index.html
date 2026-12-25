@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=16"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/pack1.js?v=17"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -10130,7 +10130,9 @@ const SND=(()=>{
   function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);rest9(el);
     el.addEventListener('error',()=>{if(MUS.el===el&&el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});return{el,g,name:null}}catch(e){return null}}
   function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;const t=A.currentTime;if(k=='bgm'){if(pref.bgm)musBus.gain.setTargetAtTime(.5*v,t,.05);musWet.gain.setTargetAtTime(v,t,.05)}else CB[k].gain.setTargetAtTime(v,t,.05)}
-  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&(MUS.rest||PK.wait&&PK.wait()))return;if(on&&pref.bgm&&!halted&&!PK.held){const p=el.play();p&&p.then&&p.then(()=>{if(document.hidden)el.pause()},()=>{})}else el.pause()}
+  /* may music sound now: the same answer for the songs and for the synthesised themes that stand in for them */
+  const musOn=()=>pref.bgm&&!halted&&!PK.held&&!document.hidden,musCan=()=>musOn()&&!(PK.wait&&PK.wait());
+  function musRun(on){const el=MUS.el;if(!el||!MUS.ok||!el.getAttribute('src')||on&&MUS.rest)return;if(on&&musCan()){const p=el.play();/* an answer that comes after the screen went off, the music was stopped or another song took over is taken back */p&&p.then&&p.then(()=>{if(MUS.el!==el||!musOn())el.pause()},()=>{})}else el.pause()}
   function smp(n,{rate=1,v=1,d=0}={}){const b=SB[n];if(!b)return false;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(outBus||sfxBus);s.start(now()+d);if(PK.duck&&PK.duck.on)PK.duck.add(n,g.gain,v,now(),d,b.duration/rate);return true}
   const pick=(k,n)=>k+(1+Math.floor(Math.random()*n));
   /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
@@ -10195,11 +10197,11 @@ const SND=(()=>{
       tone(mtof(m),dur,{type:'sawtooth',v:.05,a:.04,t,bus:B,wet:.5,vib:4,lp:dk?1500:1900});tone(mtof(m-12),dur,{type:'triangle',v:.035,a:.04,t,bus:B,wet:.4});
       if(cyc%2==1){const ct=bar.slice(1).map(x=>x+12*Math.round((m-4-x)/12));const hm=ct.filter(x=>x<m).sort((a,b)=>b-a)[0];if(hm)tone(mtof(hm),dur,{type:'sawtooth',v:.03,a:.04,t,bus:B,wet:.5,lp:1500})}}}
   let mel=4,ls=0;
-  function sched(){if(!A||A.state!='running'||MUS.ok)return;if(nextT<A.currentTime-.5)nextT=A.currentTime+.05;
+  function sched(){if(!A||A.state!='running'||MUS.ok)return;const on=musCan();if(nextT<A.currentTime-.5)nextT=A.currentTime+.05;
     while(nextT<A.currentTime+.25){
       if(step%8==0&&track!=want){track=want;ls=0}
-      const T=TR[track||want],e=60/T.bpm/2;if(T.epic){if(pref.bgm)epicStep(T,nextT,e,ls);ls++;nextT+=e;step++;continue}ls++;{const bar=T.bars[Math.floor(step/8)%4],s8=step%8,t=nextT;
-      if(pref.bgm){
+      const T=TR[track||want],e=60/T.bpm/2;if(T.epic){if(on)epicStep(T,nextT,e,ls);ls++;nextT+=e;step++;continue}ls++;{const bar=T.bars[Math.floor(step/8)%4],s8=step%8,t=nextT;
+      if(on){
         if(s8==0){for(const m of bar.slice(1))tone(mtof(m),e*8,{type:'sine',v:.05,a:.6,t,bus:musBus,wet:.5,lp:900});tone(mtof(bar[0]-12),e*7,{type:'triangle',v:.12,a:.02,t,bus:musBus,lp:400})}
         if(s8==4&&track=='field')tone(mtof(bar[0]-12),e*3,{type:'triangle',v:.1,t,bus:musBus,lp:400});
         const arp=[0,1,2,3,1,2,3,2];tone(mtof(bar[arp[s8]]+12),e*2,{type:'triangle',v:track=='village'?.06:.05,t,bus:musBus,wet:.4,lp:2200});
@@ -10215,14 +10217,14 @@ const SND=(()=>{
       nextT+=e;step++}}}
   function setZone(z){want=z;if(S2.m)bgmPick2(z);else bgmPick(z)}
   function save(){try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}}
-  function setBgm(on){pref.bgm=on;PK.hold&&PK.hold(false);save();if(musBus)musBus.gain.setTargetAtTime(on?.5*vol('bgm'):0,A.currentTime,.2);if(!(on&&PK.ask&&PK.ask('setting')))musRun(on)}
+  function setBgm(on){pref.bgm=on;PK.hold&&PK.hold(false);save();if(musBus)musBus.gain.setTargetAtTime(on?.5*vol('bgm'):0,A.currentTime,.2);if(!(on&&PK.ask&&PK.ask('setting'))&&(!on||MUS.el&&MUS.el.paused))musRun(on)}
   function setSfx(on){pref.sfx=on;save();if(sfxBus)sfxBus.gain.setTargetAtTime(on?.9:0,A.currentTime,.05);if(on&&PK.ask)PK.ask('setting')}
   let halted=false;
   function halt(){halted=true;try{musRun(false)}catch(e){}try{if(timer){clearInterval(timer);timer=null}}catch(e){}try{if(master)master.gain.setValueAtTime(0,A.currentTime)}catch(e){}try{if(A)A.close()}catch(e){}}
   function pause(){try{musRun(false);if(MUS.d2)MUS.d2.el.pause();if(A&&A.state=='running')A.suspend()}catch(e){}}
   function wake(){try{if(PK.mine&&PK.mine()){PK.ask('return');return}if(A&&!halted&&A.state!='running'&&A.state!='closed')A.resume();musRun(true)}catch(e){}}
   preTitle();
-  if(PK.guard)PK.guard({ctx:()=>A,mus:()=>MUS,run:musRun,pref,halted:()=>halted});
+  if(PK.guard)PK.guard({ctx:()=>A,mus:()=>MUS,run:musRun,pref,halted:()=>halted,/* the notes of a synthesised theme are laid down ahead, so a pause also closes the music level */mute:v=>{if(A&&musBus)musBus.gain.setTargetAtTime(!v&&pref.bgm?.5*vol('bgm'):0,A.currentTime,.05)}});
   /* fieldfx/pack1.js: the login music fades before the page loads again into the world; everything else goes on at once */
   let going=false;function leave(go){const el=MUS.el;if(!PK.login||!A||A.state!='running'||MUS.name!='title'||!el||el.paused||!pref.bgm){go();return}if(going)return;going=true;
     /* the page asks for the next one a little before the fade ends: this page plays on until the answer comes */

@@ -87,7 +87,26 @@ function flames(ctx,X,Y,t,seed){ctx.save();
   for(const[c,sc]of L)for(const[bx,w,hs,ph]of T){const hgt=(26+7*Math.sin(t*8.3+ph+seed)+3*Math.sin(t*13.1+ph*2))*hs*sc,lean=Math.sin(t*5.7+ph+seed)*3*hs;tongue(X+bx*sc,w*sc,hgt,lean,c)}
   ctx.globalCompositeOperation='lighter';tongue(X+Math.sin(t*6)*.6,3,12+2*Math.sin(t*11),Math.sin(t*7)*1.2,'rgba(255,240,190,.75)');
   for(let k=0;k<6;k++){const ph=(t*.7+k*.167+seed*.1)%1,x=X+Math.sin(k*2.3+t*2.2)*(3+ph*9),y=Y-14-ph*40;ctx.fillStyle=`rgba(255,${210-ph*130|0},90,${(1-ph)*.9})`;ctx.fillRect(x,y,1.4,1.4)}ctx.restore()}
+/* village campfire (art/field/campfire.webp, built by tools/build_campfire.py): painted hearth on scorched ground, a 48-frame see-through flame loop,
+   the near logs and stones over the flame's foot. Stored at 4 px per game px; a normal view (under 2.2x) uses a half-size copy made once.
+   Live extras are capped: at most 5 sparks and 2 thin wisps of smoke per fire. Off: ?campfire=0 */
+const CF={im:null,ok:false,hi:null,lo:null};
+if(!/[?&]campfire=0\b/.test(location.search)){const im=CF.im=new Image();im.decoding='async';im.onload=()=>{CF.ok=true;cfSheet(1)};im.onerror=()=>console.warn('PROPS: missing campfire');im.src='art/field/campfire.webp?v=2'}
+function cfSheet(k){const n=k<2.2?'lo':'hi';if(!CF[n]){const f=n=='lo'?.5:1,c=document.createElement('canvas');c.width=CF.im.width*f;c.height=CF.im.height*f;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(CF.im,0,0,c.width,c.height);CF[n]={c,s:4*f}}return CF[n]}
+/* uneven flicker, -1..1: three waves that never line up */
+const flick=(t,p)=>.5*Math.sin(t*5.3+p)+.3*Math.sin(t*8.9+p*2.1)+.2*Math.sin(t*14.7+p*.7);
+const fr1=v=>{v=Math.sin(v*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+const wisp=()=>spr('cfWisp',22,34,11,17,g=>{for(let k=0;k<9;k++){const u=k/8,x=Math.sin(u*4.2)*4.2,y=13-u*26,r=2.2+u*3.4;g.fillStyle=RG(g,x,y,r,[`rgba(196,190,184,${.34*(1-u*.5)})`,'rgba(196,190,184,0)']);g.fillRect(x-r,y-r,2*r,2*r)}});
+function campfire(ctx,X,Y,t,seed,lights){const a0=ctx.globalAlpha,m=ctx.getTransform(),{c,s}=cfSheet(Math.hypot(m.a,m.b)),f=flick(t,seed),n=window.DAYNIGHT?DAYNIGHT.k||0:0,k=Math.floor(t*14+seed*7)%48;
+  lights.push([X+flick(t*.8,seed+4)*1.6,Y-12,170,'255,146,58',.42+.035*f]);
+  /* firelight lying on the ground, stronger after dark */const gw=glowS('cfGnd',48,'255,112,32',.34);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a0*(.26+.36*n)*(1+.10*f);ctx.drawImage(gw.c,X-62,Y-31,124,64);ctx.restore();
+  ctx.drawImage(c,0,184*s,64*s,40*s,X-32,Y-22,64,40);
+  const w=wisp();for(let q=0;q<2;q++){const u=(t*.17+q*.5+seed*.13)%1;ctx.globalAlpha=a0*.46*Math.sin(Math.PI*u);ctx.drawImage(w.c,X-9+Math.sin(t*.5+q*3)*2+u*7,Y-46-u*30,16+u*8,24+u*10)}
+  ctx.globalAlpha=a0;ctx.drawImage(c,(k%12)*32*s,(k/12|0)*46*s,32*s,46*s,X-16,Y-44,32,46);
+  ctx.drawImage(c,64*s,184*s,64*s,40*s,X-32,Y-22,64,40);
+  /* embers: each slot has its own rhythm and skips some turns */for(let q=0;q<5;q++){const T=t/(1.9+q*.37)+seed*.31+q*.4,n0=Math.floor(T),u=T-n0;if(fr1(n0+q*17)<.45)continue;const h=fr1(n0*3+q),r=1.25*(1-u*.55);ctx.fillStyle=`rgba(255,${190-u*110|0},${90-u*60|0},${Math.min(1,(1-u)*1.8)})`;ctx.fillRect(X+(h-.5)*13+Math.sin(u*5+h*9)*(1+u*5),Y-9-u*(34+h*20),r,r*1.35)}}
 function draw(ctx,o,i,j,X,Y,a,time,lights){
+  if(o==4&&CF.ok){ctx.globalAlpha=a;campfire(ctx,X,Y,time,i+j,lights);ctx.globalAlpha=1;return true}
   /* b405: painted well / street lamp / campfire ring (art/field/vprop.webp); the lamp glow and the flames stay live */
   const PA=window.FIELDART&&FIELDART.n('vprop')?FIELDART.cells.vprop:null;
   if(PA&&(o==11||o==7||o==4)){const p=PA[o==11?0:o==7?1:2];ctx.globalAlpha=a;

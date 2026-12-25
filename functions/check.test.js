@@ -25,6 +25,12 @@ t('level 30 -> 49 in 10 seconds', checkSave(box(ch()), box(ch({ lv: 49 })), 0.17
 t('level 99', checkSave(box(ch()), box(ch({ lv: 99 })), 0.17), 'lv-cap+lv-fast');
 t('gold +10M at once', checkSave(box(ch()), box(ch({ gold: 10050000 })), 0.2), 'gold-fast');
 t('gold huge', checkSave(box(ch()), box(ch({ gold: 5e9 })), 9999999), 'gold-cap');
+t('take 5M gold out of storage', checkSave(box(ch({ store: ['a_plate', 'gold:5000000'] })), box(ch({ gold: 5050000, store: ['a_plate'] })), 0.1), '');
+t('put gold into storage', checkSave(box(ch()), box(ch({ gold: 0, store: ['gold:50000'] })), 0.1), '');
+t('stored gold from nowhere', checkSave(box(ch()), box(ch({ store: ['gold:10000000'] })), 0.1), 'gold-fast');
+t('stored gold negative', checkSave(box(ch()), box(ch({ store: ['gold:-5'] })), 1), 'gold-bad');
+t('store potions', checkSave(box(ch()), box(ch({ pot: 5, store: ['cons:hp:15'] })), 0.1), '');
+t('stored potions 1e9', checkSave(box(ch()), box(ch({ store: ['cons:hp:1000000000'] })), 1), 'count-cap');
 t('gold negative', checkSave(box(ch()), box(ch({ gold: -5 })), 1), 'gold-bad');
 t('enhance +99', checkSave(box(ch()), box(ch({ enh: 99 })), 1), 'enh-cap');
 t('potions 1e9', checkSave(box(ch()), box(ch({ pot: 1e9 })), 1), 'count-cap');

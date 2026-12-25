@@ -123,14 +123,16 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
       else{DEC.push({x:i,y:j,w,h,d:-1e6,a:bedArt(w,h,i*13+j*31),g2:g2pick('bed',w,h,i*13+j*31)});
         /* a bench facing the bed, or a planter beside it */const opts=w>=h?[[i,j+h+1,'bx'],[i+w-1,j-2,'bx']]:[[i+w+1,j,'by'],[i-2,j+h-1,'by']];
         for(const[bx,by,ax]of opts){if(r()<.55&&solidAt(bx,by,.38)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,a:benchArt(ax=='bx')});break}
-          if(r()<.5&&solidAt(bx,by,.34)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,a:potArt(bx*5+by)});break}}}
+          if(r()<.5&&solidAt(bx,by,.34)){DEC.push({x:bx,y:by,w:1,h:1,pt:1,d:bx+by+1,pot:1,a:potArt(bx*5+by)});break}}}
       break}}
+  /* b616 운영자 요청: 넓힌 솔빛 마을의 게시판 아래(살림집 뒤) 화분 2개와 라벤더 꽃밭 2개를 뺌. 다 놓은 뒤에 빼므로 다른 꽃밭과 벤치 자리는 그대로 */
+  if(window.SOLBIG)for(let k=DEC.length-1;k>=0;k--){const p=DEC[k],x=p.x-C,y=p.y-C;if(x>=-1&&x<=3&&y>=8&&y<=13&&(p.pot||p.g2&&p.g2.n.startsWith('bed_lav'))){DEC.splice(k,1);SOLID.delete(id(p.x,p.y))}}
   stats.decor=DEC.length;stats.beds=DEC.filter(p=>!p.pt).map(p=>[p.x,p.y,p.w,p.h]);
   /* the ground props now block: keep them in the walk grid */for(const[q]of SOLID)S[q]=1}
 
 /* ---------- hooks ---------- */
 function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();window.__LANES_STATS=stats}
-function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;
+function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;if(window.HOMES&&HOMES.hides(p.x,p.y,p.w,p.h))continue;
   list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
 window.LANES={fix,push,tick,solid,stats,owns:null};
 })();

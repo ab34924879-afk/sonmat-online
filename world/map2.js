@@ -4,7 +4,7 @@
    읽기만 하는 화면입니다: 지형·충돌·몬스터·저장·Firebase를 건드리지 않고, 자동 이동과 몬스터 위치 표시가 없습니다.
    빌드 567부터 기본. 끄기 ?map2=0 */
 window.MAP2=/[?&]map2=0\b/.test(location.search)||!window.MAP2DATA?null:(()=>{'use strict';
-const D=window.MAP2DATA,V='?v=577',SH=D.sheets,WD=D.world,OX=21120,$=i=>document.getElementById(i);
+const D=window.MAP2DATA,V='?v=620',SH=D.sheets,WD=D.world,/* 넓힌 솔빛 마을(world/solbig.js)이 켜져 있으면 그 마을을 찍은 그림을 씀. 예전 그림은 그대로 둠 */BIG=!!window.SOLBIG,F2=BIG?{sol:'sol_b',t_sol:'t_sol_b',world2:'world2_b'}:{},OX=21120,$=i=>document.getElementById(i);
 let E=null,ready=false;const lay=()=>E.lay();
 /* 세계 좌표(칸) -> 지도 px(칸 하나 = 가로 64, 세로 32) */
 const wx=(x,y)=>(x-y)*32+OX,wy=(x,y)=>(x+y)*16;
@@ -21,7 +21,7 @@ const R={
   desert:{n:'불모의 사막',at:[475,560],t:['t_dv'],in:[['모래바람 오아시스',468,480],['잊힌 사막 신전',513,444]],out:[['orc',461,395],['rough',398,419],['rough',398,485],['rough',398,633],['brave',548,417],['brave',548,647]]},
   ice:{n:'서리 왕국',at:[500,88],t:['t_ik'],in:[['빙결 호수',439.5,82.5],['서리 여왕의 왕좌',472.5,33.6],['얼어붙은 숲',540,64],['서리 설원',468,135]],out:[['dawn',469.5,163,'air']]},
   fire:{n:'화염의 섬',at:[622,180],t:['t_iv'],in:[['불타는 분화구',612,184],['잿날개 둥지',636,120]],out:[['orc',612,272,'ship']]}};
-const TW={t_sol:{n:'솔빛 마을',k:'sol',x:138,y:138,r:14},t_dawn:{n:'여명의 마을',k:'dawn',x:306.5,y:306.5,r:22},t_hv:{n:'바람항',k:'orc',x:531,y:264,r:11},t_dv:{n:'붉은모래 마을',k:'desert',x:440.5,y:481.5,r:18},t_iv:{n:'잿불 마을',k:'fire',x:612.4,y:266,r:9},t_ik:{n:'서리성 마을',k:'ice',x:468.5,y:155.6,r:11}};
+const TW={t_sol:{n:'솔빛 마을',k:'sol',x:138,y:138,r:window.SOLBIG?24.5:14},t_dawn:{n:'여명의 마을',k:'dawn',x:306.5,y:306.5,r:22},t_hv:{n:'바람항',k:'orc',x:531,y:264,r:11},t_dv:{n:'붉은모래 마을',k:'desert',x:440.5,y:481.5,r:18},t_iv:{n:'잿불 마을',k:'fire',x:612.4,y:266,r:9},t_ik:{n:'서리성 마을',k:'ice',x:468.5,y:155.6,r:11}};
 const DG=[['솔빛 던전',63.5,165.5,'sol'],['어둠의 지하던전',84,522,'web2'],['서리 던전',588.5,37.5,'ice'],['용기의 탑',570.5,360.5,'brave']];
 const DN={1:['어둠의 지하던전','web2',2],2:['용기의 탑','brave',2],3:['솔빛 던전','sol',2],4:['서리 던전','ice',3]};
 const isD=k=>/^d\d/.test(k),name=k=>TW[k]?TW[k].n:R[k]?R[k].n:isD(k)?DN[k[1]][0]+' '+k[3]+'층':'세계 지도',regOf=k=>TW[k]?TW[k].k:k&&isD(k)?DN[k[1]][1]:k;
@@ -37,7 +37,7 @@ function where(){const l=lay();if(l)return DN[l][1];const P=E.P(),x=P.x,y=P.y;fo
   const o=regOf(cur);if(o&&R[o]){const s=SH[o].r,u=x-y,v=x+y;if(u>s[0]&&u<s[1]&&v>s[2]&&v<s[3])return o}
   let b='dawn',bd=1e9;for(const q in R){const d=Math.hypot(x-R[q].at[0],y-R[q].at[1]);if(d<bd){bd=d;b=q}}return b}
 /* ---- 그림 ---- 필요할 때 받고, 지금 지역과 마을 것만 계속 갖고 있음 */
-const IM=new Map();function img(k,cb){if(isD(k))return dsheet(k);let o=IM.get(k);if(!o){const im=new Image();o={im,ok:false,cb:[]};IM.set(k,o);im.src='art/map/'+k+'.webp'+V;(im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})).then(()=>{o.ok=true;for(const f of o.cb.splice(0))f()},()=>{IM.delete(k)})}if(cb&&!o.ok)o.cb.push(cb);return o.ok?o.im:null}
+if(BIG)SH.t_sol=D.big.t_sol;const IM=new Map();function img(k,cb){if(isD(k))return dsheet(k);let o=IM.get(k);if(!o){const im=new Image();o={im,ok:false,cb:[]};IM.set(k,o);im.src='art/map/'+(F2[k]||k)+'.webp'+V;(im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})).then(()=>{o.ok=true;for(const f of o.cb.splice(0))f()},()=>{IM.delete(k)})}if(cb&&!o.ok)o.cb.push(cb);return o.ok?o.im:null}
 function trim(){if(!lay())DJ=null;const keep=new Set([cur,regOf(cur)]);if(!lay()&&DS.size){for(const c of DS.values())c.width=c.height=1;DS.clear()}for(const[k,o]of IM)if(o.ok&&!keep.has(k)){IM.delete(k);o.im.src=''}}
 /* ---- 던전 층 지도 ---- 실제 바닥 칸을 층마다 한 번만 그려 둠. 지금 있는 층의 방과 통로만 나옴 */
 const DS=new Map(),DC={1:[150,138,170],2:[178,160,130],3:[142,152,124],4:[170,196,214]};let dk=null;

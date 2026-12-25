@@ -166,3 +166,7 @@
 보스전 곡의 수정본 `audio/bgm/sm_r3_boss.mp3`도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack3/LICENSES.md`
 
 잿불, 던전, 초원 곡의 수정본 `audio/bgm/sm_ab1_*.mp3`(시험 브랜치 전용, `?bgm9=1`의 기본 곡)와 비교용 원본 `sm_ab1_*.wav`(`?ab1=wav`)도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack4/LICENSES.md`, `audio/pack5/LICENSES.md`
+
+신규 무기 효과음 10개(`audio/sonmat_new/weapons/*.wav`, 시험 브랜치 전용, `?nw=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 상업 이용 확답 전에는 정식 배포하지 않습니다.
+
+망령 타격음 후보(`audio/sonmat_new/monsters/spirit_hit1~3.wav`, `?sp=1`에서만 재생)는 저장소에 있는 CC0 녹음만 섞어 만들었습니다. 만든 방법: `tools/build_spirithit.py`

@@ -13,14 +13,16 @@ const SW={side:['sword',1,.95],back:['sword',1.1,.78],over:['sword',.88,1.08],th
 /* the weapon's part of a landed blow. What was struck is still told by the body sample (hit_flesh, hit_hard ...): the new file takes the place of the old
    synthesised weapon part, never on top of it. In a phone speaker's band each sits about 8 dB under the body sample, and adds 0.3 to 2 dB to the blow */
 const HIT={sword:1.6,dagger:2.5,rapier:3.2,bow:1.8,staff:2};
-N.G={SW,HIT,BOW};
+/* the quiet run-up in the file (s) that is skipped, so that the blow is heard at the moment of the blow, as with the sounds in use */
+const OFF={sword:.034,dagger:.0174,rapier:.0146,staff:.0159,bow:.019},BOFF=.0435;
+N.G={SW,HIT,BOW,OFF,BOFF};
 N.files=()=>[...(N.spirit?[1,2,3].map(i=>GH+i):[]),...(N.ask?['bow','dagger','rapier','staff','sword'].flatMap(k=>[DIR+k+'_attack',DIR+k+'_hit']):[])];
 N.set=m=>{N.mode=m;return m};
 N.swing=(w,{smp,rnd})=>{const k=w||'side',s=SW[k];if(!N.mode||!s||N.mode==2&&s[0]=='sword')return false;return smp(DIR+s[0]+'_attack',{rate:s[1]*rnd(.96,1.05),v:s[2]})};
-N.shoot=({smp,rnd})=>!!N.mode&&smp(DIR+'bow_attack',{rate:rnd(.97,1.04),v:BOW});
+N.shoot=({smp,rnd})=>!!N.mode&&smp(DIR+'bow_attack',{rate:rnd(.97,1.04),v:BOW,off:BOFF});
 /* o: the hit as the game tells it. Spells, monsters and duels have no weapon part here */
 N.kind=o=>!N.mode||o.sp||!o.w?'':o.w=='sword'?(o.wp=='two'?'':o.wp||'sword'):o.w;
-N.hit=(o,fv,{smp,rnd})=>{const k=N.kind(o);return k in HIT&&smp(DIR+k+'_hit',{rate:rnd(.96,1.05),v:HIT[k]*fv})};
+N.hit=(o,fv,{smp,rnd})=>{const k=N.kind(o);return k in HIT&&smp(DIR+k+'_hit',{rate:rnd(.96,1.05),v:HIT[k]*fv,off:OFF[k]})};
 /* the crystal beast is stone, not flesh */
 N.vo=(VO)=>{if(N.boss&&VO.sboss)VO.sboss=['crystal',0]};
 N.body=o=>N.boss&&!o.type&&o.mob&&o.mob.type=='sboss'?'sboss':o.type;

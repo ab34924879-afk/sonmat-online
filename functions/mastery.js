@@ -10,7 +10,14 @@
   'use strict';
   const V = 1, N = 5, WN = ['단검', '한손검', '양손검', '활', '지팡이'], STEP = [300, 3000];
   const PER_MIN = 60, START = 600, CAP = 6000;   // 1분에 60마리까지(10레벨 전 실측 평균은 분당 4~6마리), 끊겼다 모아 보내도 6,000마리까지
-  const SIDS = 6, OLD = 10, BACK_LV = 5, BACK = 7 * 864e5;   // 지워진 줄 알았던 캐릭터가 7일 안에 그 레벨 이상으로 돌아오면 기록도 돌려준다(저장 복구)
+  const SIDS = 6, OLD = 10, BACK_LV = 2, BACK = 7 * 864e5, HARD = 400;
+  /* 지운 캐릭터의 기록(old): 지운 지 7일이 안 된 것은 10개를 넘어도 버리지 않는다. 7일이 지난 것만 오래된 순서로 10개까지 줄인다.
+     HARD 는 일부러 만들고 지우기를 되풀이해 문서를 부풀리는 것만 막는다(약 60KB). 그때도 처치 수가 가장 적은 것부터 버려, 애써 쌓은 기록이 밀려나지 않게 한다 */
+  function trim(old, now) {
+    const live = o => now - (o.end || 0) < BACK;
+    while (old.length > OLD) { const i = old.findIndex(o => !live(o)); if (i < 0) break; old.splice(i, 1); }
+    while (old.length > HARD) { let j = 0, m = Infinity; old.forEach((o, i) => { const n = o.k.reduce((a, b) => a + b, 0); if (n < m) { m = n; j = i; } }); old.splice(j, 1); }
+  }
   // 칭호 ID: 11~15 한 무기 300, 21~25 한 무기 3,000, 90 다섯 무기 모두 300. 이름은 여기서만 바꾸면 되고 저장은 숫자뿐이다
   const end = w => (w.charCodeAt(w.length - 1) - 0xAC00) % 28, has = w => end(w) ? '을' : '를', is = w => end(w) ? '이' : '가';
   const TITLES = {};
@@ -32,14 +39,20 @@
   const same = (a, b) => a.nm === b.nm && !(b.lv === 1 && a.lv >= 2);
   function shelve(doc, slot, now) {
     const r = doc.s[slot]; delete doc.s[slot];
-    if (r && r.k.some(v => v)) { doc.old.push({ id: r.id, born: r.born, nm: r.nm, lv: r.lv, k: r.k, sel: r.sel, at: r.at, end: now }); if (doc.old.length > OLD) doc.old.shift(); }
+    if (r && r.k.some(v => v)) { doc.old.push({ id: r.id, born: r.born, nm: r.nm, lv: r.lv, k: r.k, sel: r.sel, at: r.at, end: now }); trim(doc.old, now); }
+  }
+  const bring = (doc, slot, hero, now, i) => { const o = doc.old.splice(i, 1)[0]; return doc.s[slot] = Object.assign(fresh(hero, now, o.id), { born: o.born || now, k: o.k, sel: o.sel }); };
+  /* 운영자가 저장을 복구해 줄 때 쓰는 되돌리기(서버에서만). 자동으로 알아볼 수 없는 경우(1레벨, 더 낮은 레벨로 복구)도 고유 ID로 되찾는다 */
+  function revive(doc, slot, hero, id, now) {
+    const d = read(doc), i = d.old.findIndex(o => o.id === id && now - o.end < BACK); if (i < 0 || !hero || d.old[i].nm !== hero.nm) return null;
+    const o = d.old.splice(i, 1)[0]; if (d.s[slot]) shelve(d, slot, now); d.old.push(o); bring(d, slot, hero, now, d.old.length - 1); return d;
   }
   function seat(doc, slot, hero, now, newId) {
     const r = doc.s[slot];
     if (r && same(r, hero)) { r.lv = Math.max(r.lv, hero.lv); if (!r.id) r.id = newId(); return r; }
     if (r) shelve(doc, slot, now);
-    const i = doc.old.findIndex(o => o.nm === hero.nm && o.lv >= BACK_LV && hero.lv >= o.lv && now - o.end < BACK);
-    if (i >= 0) { const o = doc.old.splice(i, 1)[0]; return doc.s[slot] = Object.assign(fresh(hero, now, o.id || newId()), { born: o.born || now, k: o.k, sel: o.sel }); }
+    // 새 캐릭터는 늘 1레벨에서 시작하므로, 빈 칸에 그 레벨 이상의 같은 이름이 나타나면 저장이 복구된 것이다. 가장 최근에 지운 것을 되돌린다
+    for (let i = doc.old.length - 1; i >= 0; i--) { const o = doc.old[i]; if (o.nm === hero.nm && o.lv >= BACK_LV && hero.lv >= o.lv && now - o.end < BACK) return bring(doc, slot, hero, now, i); }
     return doc.s[slot] = fresh(hero, now, newId());
   }
   /* 캐릭터 저장이 바뀔 때 서버가 부른다. 지워졌거나 새로 만든 칸의 기록을 바로 떼어 낸다. 바뀐 것이 없으면 null
@@ -87,5 +100,5 @@
     return { doc: d, out: { ok: true, got, cut: sum - got, ...view(r) } };
   }
   const size = doc => new TextEncoder().encode(JSON.stringify(doc)).length;   // 문서 크기 어림(바이트)
-  return { V, N, WN, STEP, PER_MIN, START, CAP, TITLES, titles, read, handle, saved, size };
+  return { V, N, WN, STEP, PER_MIN, START, CAP, TITLES, OLD, HARD, BACK, titles, read, handle, saved, revive, size };
 });

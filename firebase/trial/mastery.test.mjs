@@ -3,8 +3,8 @@
 import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
 const req = createRequire(process.env.MODS || import.meta.url), here = createRequire(import.meta.url);
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw Error('에뮬레이터에서만 돌린다');
-const { initializeTestEnvironment, assertFails, assertSucceeds } = req('@firebase/rules-unit-testing'), { doc, getDoc, setDoc, deleteDoc } = req('firebase/firestore');
-const { initializeApp } = req('firebase-admin/app'), { getFirestore } = req('firebase-admin/firestore'), { run: run0, onSave } = here('../../functions/masterycall.js');
+const { initializeTestEnvironment, assertFails, assertSucceeds } = req('@firebase/rules-unit-testing'), { doc, getDoc, getDocs, collection, setDoc, deleteDoc } = req('firebase/firestore');
+const { initializeApp } = req('firebase-admin/app'), { getFirestore } = req('firebase-admin/firestore'), { call, run: run0, onSave } = here('../../functions/masterycall.js');
 let pass = 0, fail = 0; const ok = (n, c) => { c ? pass++ : fail++; console.log(c ? 'ok  ' : 'FAIL', n); };
 const env = await initializeTestEnvironment({ projectId: 'demo-sonmat', firestore: { rules: readFileSync(new URL('./firestore.rules', import.meta.url), 'utf8') } });
 await env.clearFirestore(); initializeApp({ projectId: 'demo-sonmat' }); const db = getFirestore();
@@ -34,4 +34,14 @@ ok('캐릭터 저장 규칙은 전과 같음', await assertSucceeds(setDoc(doc(m
   const both = await Promise.all([go('리온', 10, a.id, 'phoneaaaa', 2, 5), go('리온', 10, a.id, 'pcbbbbbbb', 1, 7), go('리온', 10, a.id, 'phoneaaaa', 2, 5)]); ok('두 기기 동시 기록과 중복', both.filter(r => r.dup).length === 1 && (await run0(db, 'u3', { op: 'get', slot: 0, nm: '리온', lv: 10 })).k[1] === 52);
   ok('캐릭터를 지우면 저장 함수가 기록을 떼어 냄', await put(hero(null))); await put(hero('리온', 1)); const b = await go('리온', 1, '', 'pcbbbbbbb', 2, 3); ok('같은 이름, 같은 칸의 새 캐릭터는 새 ID로 0부터', b.id !== a.id && b.k[1] === 3);
   ok('다른 기기에 남은 지운 캐릭터의 묶음은 거절', (await go('리온', 10, a.id, 'phoneaaaa', 3, 30)).why === 'other'); const m = (await db.doc('mastery/u3').get()).data(); ok('지운 캐릭터의 기록은 old에 보존', m.old[0].k[1] === 52 && m.s[0].k[1] === 3); }
+{ const rq = (uid, data) => call(db, { auth: uid && { uid }, data }), base = { op: 'get', slot: 0, nm: '리온', lv: 8 }, mine = (await db.doc(D).get()).data();
+  ok('로그인하지 않은 요청은 거절', (await rq(null, base)).why === 'login');
+  await db.doc('saves/u2').set({ data: JSON.stringify({ v: 2, slots: [{ nm: '남이', lv: 8 }, null, null] }), id: 'u2', t: 1 });
+  const x = await rq('u2', { ...base, uid: 'u1', op: 'add', id: mine.s[0].id, sid: 'attack0001', seq: 1, add: [0, 9, 0, 0, 0] }); ok('요청에 남의 계정, 이름, 고유 ID를 적어도 거절', x.ok === false);
+  const y = await rq('u2', { op: 'add', slot: 0, uid: 'u1', nm: '남이', lv: 8, id: mine.s[0].id, sid: 'attack0001', seq: 2, add: [0, 9, 0, 0, 0] }); ok('자기 캐릭터에 남의 고유 ID를 적어도 거절', y.why === 'other');
+  ok('남의 문서는 한 글자도 바뀌지 않음', JSON.stringify((await db.doc(D).get()).data()) === JSON.stringify(mine));
+  const z = await rq('u2', { op: 'add', slot: 0, nm: '남이', lv: 39, id: '', sid: 'attack0002', seq: 1, add: [0, 1, 0, 0, 0] }); ok('서버가 읽은 이름과 레벨만 기록', z.ok && (r => r.lv === 8 && r.nm === '남이')((await db.doc('mastery/u2').get()).data().s[0]));
+  ok('이상한 요청 모양은 거절', (await rq('u1', [1])).why === 'op' && (await rq('u1', { ...base, slot: '0' })).why === 'slot');
+  const anon = env.unauthenticatedContext().firestore(); ok('로그인하지 않으면 못 읽음', await assertFails(getDoc(doc(anon, D))).then(() => true, () => false));
+  ok('목록 훑기와 남의 기록 쓰기도 거절', await assertFails(getDocs(collection(other, 'mastery'))).then(() => true, () => false) && await assertFails(setDoc(doc(other, D), { v: 1 })).then(() => true, () => false)); }
 await env.cleanup(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

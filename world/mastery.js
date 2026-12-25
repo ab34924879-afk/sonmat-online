@@ -17,7 +17,7 @@ function seat(){const k=key()+'|'+E.P().nm;if(cur==k&&S)return;cur=k;V=null;S=lo
 /* 이 기기 안에서 서버 흉내: 같은 규칙 파일을 쓰고, 문서는 시험 전용 칸에 둔다 */
 async function local(m){const k='af-mst-trial:'+E.acct(),h=E.hero(m.slot),r=C.handle(load(k,null),h,m,Date.now(),rid);if(r.doc)put(k,r.doc);return r.out}
 async function remote(m){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});if(!r.ok)throw Error(r.status);return r.json()}
-async function call(m){if(!C)return null;const seatK=cur;try{const o=await(url?remote:local)(Object.assign({slot:E.slot(),id:S.id,nm:S.nm,lv:E.P().lv},m));if(seatK!=cur)return null;if(o.ok){const was=V;V=o;if(o.id&&o.id!==S.id){S.id=o.id;keep()}news(was,o)}draw();return o}catch(e){return null}}
+async function call(m){if(!C)return null;const seatK=cur;try{const o=await(url?remote:local)(Object.assign({slot:E.slot(),id:S.id,nm:S.nm.slice(0,24),lv:E.P().lv},m));if(seatK!=cur)return null;if(o.ok){const was=V;V=o;if(o.id&&o.id!==S.id){S.id=o.id;keep()}news(was,o)}draw();return o}catch(e){return null}}
 function news(was,o){if(!was)return;for(const t of o.titles)if(!was.titles.includes(t)){E.log(`칭호를 얻었습니다: ${C.TITLES[t]}. 장비 창에서 고를 수 있어요.`,'#E8DEC5');E.toast(`새 칭호: ${C.TITLES[t]}`)/* 작은 알림. 화면을 덮는 큰 글씨는 사라지는 동안 잔상처럼 보여 쓰지 않는다 */}}
 async function flush(){if(!S||busy||Date.now()<nextTry)return;if(!S.b){if(!sum(S.p))return;S.b={sid:S.sid,seq:++S.seq,add:S.p.map(v=>Math.min(v,1200))};S.p=S.p.map((v,i)=>v-S.b.add[i]);keep()}
   busy=true;const st=S,o=await call({op:'add',sid:S.b.sid,seq:S.b.seq,add:S.b.add});busy=false;
@@ -27,7 +27,7 @@ const count=()=>{const k=V?V.k.slice():[0,0,0,0,0];if(S)for(let i=0;i<N;i++)k[i]
 /* 묶음은 5분마다, 새 칭호 문턱을 넘은 순간, 화면을 벗어날 때 보낸다 */
 function kill(m){if(!E||!C||!(m.t.xp>0)||m.t.guard)return;const i=E.kind();if(i<0)return;seat();S.p[i]++;S.lv=E.P().lv;keep();if(V&&C.titles(count()).some(t=>!V.titles.includes(t)))flush();if(E.open()=='eqOv')draw()}
 function draw(on){const o=document.getElementById('mstBox');if(!o||!E||!on&&E.open()!='eqOv')return;seat();if(!V){o.innerHTML='<b>무기 숙련 기록</b><small>기록을 불러오는 중이에요.</small>';return}
-  const k=count();o.innerHTML=`<b>무기 숙련 기록</b><div class="mk">${C.WN.map((w,i)=>`<span>${w}<i>${k[i].toLocaleString()}</i></span>`).join('')}</div>`+(V.titles.length?`<div class="mt"><button data-t="0" class="${V.sel?'':'on'}">칭호 숨김</button>${V.titles.map(t=>`<button data-t="${t}" class="${V.sel==t?'on':''}">${C.TITLES[t]}</button>`).join('')}</div>`:'')}
+  const k=count();o.innerHTML=`<b>무기 숙련 기록</b><div class="mk">${C.WN.map((w,i)=>`<span>${w}<i>${k[i].toLocaleString()}</i></span>`).join('')}</div>`+(V.titles.length?`<div class="mt"><button data-t="0" class="${V.sel?'':'on'}">칭호 숨김</button>${V.titles.map(t=>`<button data-t="${t}" class="${V.sel==t?'on':''}">${C.TITLES[t]}</button>`).join('')}</div>`:'')+'<p>다섯 무기 숙련 칭호는 전직 전에만 획득할 수 있습니다. 전직 후에는 직업에 따라 사용할 수 없는 무기가 생깁니다.</p>'}
 /* 머리 위 칭호. L=[칭호 ID, X, 체력 막대 위 끝 Y, 순서(0 나)] 목록. 내 칭호를 먼저 놓고, 가까운 사람부터 자리가 비어 있을 때만 그린다.
    글자가 최대 폭을 넘으면 먼저 작게(최소 85%), 그래도 넘으면 끝을 줄인다. busy: 이름과 체력 막대 자리 */
 const GAP=5,WMAX=132,fit=new Map();
@@ -36,12 +36,21 @@ function heads(c,L,busy,fz,zm){if(!C||!L.length)return;c.save();c.textAlign='cen
   for(const[id,x,top,pr]of L){const t=C.TITLES[id];if(!t||n>=12)continue;const r=line(c,t,fz,WMAX/zm),y=top-GAP/zm,q=[x-r.w/2-2,y-r.z,x+r.w/2+2,y+r.z*.25];
     if(pr&&B.some(b=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]))continue;B.push(q);n++;c.font=`${r.z}px "Gowun Dodum",sans-serif`;c.lineWidth=r.z/4;c.strokeStyle='rgba(0,0,0,.8)';c.strokeText(r.t,x,y);c.fillStyle='#E8DEC5';c.fillText(r.t,x,y)}
   c.restore()}
+/* 전직 직전 안내: 다섯 무기 칭호가 없는 캐릭터에게 한 번만. 전직 창과 연출은 건드리지 않고, 마지막 확인을 누른 뒤(pickCls 첫머리)에 작은 창 하나를 띄운다.
+   true 를 돌려주면 전직을 잠깐 멈춘다. go 는 "전직 진행"을 눌렀을 때 이어서 부를 일. 게임은 멈추지 않는다.
+   기록을 아직 읽지 못했으면 막지 않는다. 본 적이 있는지는 이 기기에만 적는다(캐릭터 저장에 항목을 더하지 않는다) */
+let ask=null;
+function last(go){if(!E||!C||!V||!S||E.P().cls!='squire'||C.titles(count()).includes(90))return false;if(ask)return true;const k='af-mst5:'+E.acct()+':',a=k+(S.id||'-'),b=k+E.slot()+':'+S.nm,seen=S.id?load(a,0):load(b,0);if(seen)return false;
+  const o=ask=document.createElement('div'),end=()=>{removeEventListener('keydown',esc,true);o.remove();ask=null},no=()=>{E.click();end()},esc=e=>{if(e.code=='Escape'){e.preventDefault();e.stopImmediatePropagation();no()}};
+  o.id='mstAsk';o.setAttribute('role','dialog');o.setAttribute('aria-label','다섯 무기 숙련 칭호 안내');o.innerHTML='<p>다섯 무기 숙련 칭호를 아직 획득하지 않았습니다. 전직하면 사용할 수 없는 무기가 생겨 이 칭호를 더 이상 획득할 수 없습니다.</p><div><button type="button">돌아가기</button><button type="button" disabled>전직 진행</button></div>';
+  const[x,y]=o.querySelectorAll('button');o.addEventListener('mousedown',e=>e.preventDefault());x.onclick=no;y.onclick=()=>{E.click();end();if(E.P().cls=='squire'&&!E.P().dead)go()};setTimeout(()=>{y.disabled=false},600)/* 연달아 누른 손가락이 바로 확정하지 않게 */;addEventListener('keydown',esc,true);document.body.append(o);
+  if(S.id)put(a,1);put(b,1);return true}
 const mine=()=>V&&V.sel||0;
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('');
 function apply(e){E=e;sid=rid();
-  const st=document.createElement('style');st.textContent='#mstBox{margin:6px 0;padding:6px 0 0;border-top:1px solid #5a4a30;font-size:12px;color:#E8DEC5}#mstBox b{font-size:12.5px}#mstBox small{display:block}#mstBox .mk{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px;text-align:center}#mstBox .mk i{display:block;font-style:normal;font-size:13px}#mstBox .mt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#mstBox .mt button{min-height:34px;padding:4px 8px;border:1px solid #5a4a30;border-radius:4px;background:#1a140d;color:#E8DEC5;font:12px "Gowun Dodum",sans-serif}#mstBox .mt button.on{border-color:#E8DEC5;background:#33281a}';document.head.appendChild(st);
+  const st=document.createElement('style');st.textContent='#mstBox{margin:6px 0;padding:6px 0 0;border-top:1px solid #5a4a30;font-size:12px;color:#E8DEC5}#mstBox b{font-size:12.5px}#mstBox small{display:block}#mstBox p{margin:7px 0 0;line-height:1.5;color:#E8DEC5;word-break:keep-all}#mstBox .mk{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px;text-align:center}#mstBox .mk i{display:block;font-style:normal;font-size:13px}#mstBox .mt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#mstBox .mt button{min-height:34px;padding:4px 8px;border:1px solid #5a4a30;border-radius:4px;background:#1a140d;color:#E8DEC5;font:12px "Gowun Dodum",sans-serif}#mstBox .mt button.on{border-color:#E8DEC5;background:#33281a}#mstAsk{position:fixed;z-index:40;left:50%;top:calc(50% - 30px);transform:translate(-50%,-50%);box-sizing:border-box;width:min(340px,calc(100vw - 24px));padding:12px 14px;border:1px solid #8a6d38;border-radius:10px;background:#17120b;color:#E8DEC5;font:14.5px/1.55 "Gowun Dodum",sans-serif;touch-action:manipulation}#mstAsk p{margin:0 0 10px;word-break:keep-all}#mstAsk div{display:flex;gap:8px}#mstAsk button{flex:1;min-height:46px;border:1px solid #8a6d38;border-radius:7px;background:#231b10;color:#E8DEC5;font:inherit;cursor:pointer}#mstAsk button:disabled{opacity:.55}';document.head.appendChild(st);
   const o=document.createElement('div');o.id='mstBox';document.getElementById('eqStats').after(o);o.onclick=ev=>{const b=ev.target.closest('button[data-t]');if(b)call({op:'title',sel:+b.dataset.t})};
-  const s=document.createElement('script');s.src='functions/mastery.js?v=2';s.onload=()=>{C=window.MASTERYCORE;if(E.on())seat()};document.head.appendChild(s);
+  const s=document.createElement('script');s.src='functions/mastery.js?v=3';s.onload=()=>{C=window.MASTERYCORE;if(E.on())seat()};document.head.appendChild(s);
   setInterval(()=>{if(!C||!E.on())return;seat();if(!V){call({op:'get'});return}/* 첫 저장이 아직 서버에 닿지 않았거나 끊김: 다시 묻는다 */if(S.b||Date.now()-since>=FLUSH*1000)flush()},EVERY);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&C&&E.on())flush()})}
-return{apply,kill,draw,heads,mine,flush,get v(){return V},get s(){return S},count}})();
+return{apply,kill,draw,heads,mine,last,flush,get v(){return V},get s(){return S},count}})();

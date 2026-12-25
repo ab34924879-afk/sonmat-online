@@ -26,5 +26,12 @@ async function onSave(db, uid, beforeRaw, afterRaw, at) {
   return db.runTransaction(async t => { const ref = db.doc(`mastery/${uid}`), r = await t.get(ref); if (!r.exists) return false;
     const d = M.saved(r.data(), B, A, at); if (d) t.set(ref, d); return !!d; });
 }
-module.exports = { run, onSave, heroOf };
-// 승인 뒤 켤 때: exports.mastery = onCall({ region, cors: true, ... }, req => run(getFirestore(), req.auth.uid, req.data)) 와 firestore.rules 의 mastery 읽기 규칙이 함께 필요하다. 저장 검사(checkSave)가 도는 자리에서 onSave 도 부른다
+/* 게임이 부르는 입구. 계정은 Firebase가 확인한 로그인 정보(req.auth.uid)만 쓰고, 요청 안에 적힌 계정은 보지 않는다.
+   캐릭터의 이름과 레벨은 그 계정의 saves 에서 서버가 직접 읽는다. 게임이 보낸 이름과 레벨은 "내가 보고 있는 캐릭터가 맞는지" 견주는 데만 쓰고 기록하지 않는다 */
+async function call(db, req, now) {
+  const uid = req && req.auth && req.auth.uid; if (!uid || typeof uid != 'string') return { ok: false, why: 'login' };
+  const d = req.data; if (!d || typeof d != 'object' || Array.isArray(d)) return { ok: false, why: 'op' };
+  return run(db, uid, { op: d.op, slot: d.slot, id: d.id, nm: d.nm, lv: d.lv, sid: d.sid, seq: d.seq, add: d.add, sel: d.sel }, now);
+}
+module.exports = { call, run, onSave, heroOf };
+// 승인 뒤 켤 때: exports.mastery = onCall({ region, cors: true, maxInstances }, req => call(getFirestore(), req)) 와 firestore.rules 의 mastery 읽기 규칙이 함께 필요하다. 저장 검사(checkSave)가 도는 자리에서 onSave 도 부르되, 실패해도 저장 검사는 이어지게 따로 감싼다

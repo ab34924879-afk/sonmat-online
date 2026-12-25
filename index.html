@@ -929,7 +929,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/lanes.js?v=626"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
-<script src="world/mastery.js?v=2"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
+<script src="world/mastery.js?v=3"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
@@ -13303,7 +13303,7 @@ if(window.HOMES)HOMES.init({C,O,id,iso,free,people:()=>NET.list(),drain:gDrain,P
 if(window.HOMES&&P.pos0){const q=HOMES.resume(P.pos0);if(q){P.x=q.x;P.y=q.y}}P.pos0=null;
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
 /* B-080 사냥 정보 게시판 (world/huntboard.js): after monsters, shops and lanes are all in place, so nothing already placed moves */
-if(window.MASTERY)MASTERY.apply({P:()=>P,acct:()=>ACCT||'-',slot:()=>SLOT??0,on:()=>started&&SLOT!=null,open:()=>uiOpen,log,toast,kind:()=>{const w=wpn();if(!w)return-1;const k=wKind();return k=='staff'?4:k=='bow'?3:k!='sword'?-1:w.dagger?0:w.hands==2?2:1},hero:i=>{const s=readBox().slots[i];return s&&s.lv?{nm:String(s.nm||''),lv:s.lv}:null}});
+if(window.MASTERY)MASTERY.apply({P:()=>P,acct:()=>ACCT||'-',slot:()=>SLOT??0,on:()=>started&&SLOT!=null,open:()=>uiOpen,log,toast,click:()=>SND.play('click'),kind:()=>{const w=wpn();if(!w)return-1;const k=wKind();return k=='staff'?4:k=='bow'?3:k!='sword'?-1:w.dagger?0:w.hands==2?2:1},hero:i=>{const s=readBox().slots[i];return s&&s.lv?{nm:String(s.nm||''),lv:s.lv}:null}});
 if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
 if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:()=>layOf(P),zone:()=>zoneOf(P.x,P.y)||'',zoom:()=>MMZ,showUI,closeUI,click:()=>SND.play('click'),/* 가게 안의 주인은 그 건물 한가운데에 표시 */at:n=>{const b=n.inside&&BLD.find(b=>b.npc===n);return b?b.n?[b.i+b.n/2-.5,b.j+b.n/2-.5]:[b.i+.7,b.j+.7]:[n.x,n.y]},
@@ -13498,7 +13498,7 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   if(!done&&ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
 /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
-function pickCls(c){if(P.cls!='squire')return;const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+function pickCls(c){if(P.cls!='squire')return;if(window.MASTERY&&arguments.length<2&&MASTERY.last(()=>pickCls(c)))return;/* 다섯 무기 칭호 안내, 한 번만 (시험: world/mastery.js) */const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   /* levels grown as an apprentice past 10 now count as levels of the new class, so waiting with the class change gives no extra HP */
   {hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpRoll(L);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff')}
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}

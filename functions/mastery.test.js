@@ -43,7 +43,24 @@ ok('얻은 칭호 고르기', pick(full([0, 300, 0, 0, 0]), 12).out.sel === 12);
   ok('클라우드 저장이 아직 이전 캐릭터면 기다림', add(a, [0, 1, 0, 0, 0], 3, S1, T, H, 0, { nm: '새벽', lv: 1, id: '' }).why === 'wait'); }
 { let d = null; for (const x of [0, 1, 2]) for (let i = 0; i < 6; i++) d = add(d, [600, 600, 600, 600, 600].map(v => v / 6), i + 1, 'session' + x + i + 'abcdef012', T + i * MIN * 60, { nm: '열두글자이름의캐릭터' + x, lv: 9 }, x).d;
   const n3 = M.size(d); for (let i = 0; i < 14; i++) d = M.saved(add(d, [1, 1, 1, 1, 1], 1, S2, T + 1e9 + i * MIN, { nm: '지운캐릭터이름' + i, lv: 9 }, 0).d, [{ nm: '지운캐릭터이름' + i, lv: 9 }, null, null], [null, null, null], T + 1e9 + i * MIN + 1);
-  console.log('     문서 크기: 캐릭터 셋 ' + n3 + ' B, 이전 기록 ' + d.old.length + '개까지 찬 문서 ' + M.size(d) + ' B'); ok('이전 기록은 10개까지만, 문서는 8KB를 넘지 않음', d.old.length === 10 && M.size(d) < 8192); }
+  console.log('     문서 크기: 캐릭터 셋 ' + n3 + ' B, 이전 기록 ' + d.old.length + '개까지 찬 문서 ' + M.size(d) + ' B'); ok('7일 안에 지운 기록은 10개를 넘어도 버리지 않음', d.old.length === 15 && M.size(d) < 8192); }
+// 7일 복구와 보관 한도
+{ const DAY = 864e5, rec = (nm, lv, k, t) => add(null, [0, k, 0, 0, 0], 1, S1, t, { nm, lv }).d, del = (d, nm, lv, t) => M.saved(d, [{ nm, lv }, null, null], [null, null, null], t);
+  const base = del(rec('보물', 9, 500, T), '보물', 9, T + 1000), id = base.old[0].id; let d = base;
+  for (let i = 0; i < 30; i++) { const nm = '임시' + i; d = del(add(d, [0, 1, 0, 0, 0], 1, S2, T + 2000 + i * MIN, { nm, lv: 1 }).d, nm, 1, T + 3000 + i * MIN); }
+  ok('캐릭터 30개를 더 만들고 지워도 7일 안의 기록은 남음', d.old.length === 31 && d.old.some(o => o.id === id));
+  const b6 = add(d, [0, 1, 0, 0, 0], 1, S2, T + 6.9 * DAY, { nm: '보물', lv: 9 }); ok('6.9일 뒤 복구하면 ID와 기록이 돌아옴', b6.d.s[0].id === id && b6.k[1] === 501);
+  const b8 = add(d, [0, 1, 0, 0, 0], 1, S2, T + 7.1 * DAY, { nm: '보물', lv: 9 }); ok('7일이 지나면 자동으로 돌아오지 않음', b8.k[1] === 1);
+  const n1 = { nm: '새것', lv: 3 }, e = del(add(d, [0, 1, 0, 0, 0], 1, S2, T + 9 * DAY, n1).d, '새것', 3, T + 9 * DAY + 1); ok('7일이 지난 것부터 줄여 10개', e.old.length === 10 && e.old.some(o => o.nm === '새것'));
+  let h = base; for (let i = 0; i < M.HARD + 20; i++) { const nm = '도배' + i; h = del(add(h, [0, 1, 0, 0, 0], 1, S2, T + 5000 + i * 2, { nm, lv: 1 }).d, nm, 1, T + 5001 + i * 2); }
+  ok('만들고 지우기를 420번 되풀이해도 애써 쌓은 기록은 남고 문서는 100KB 아래', h.old.length === M.HARD && h.old.some(o => o.id === id) && M.size(h) < 1e5); console.log('     한도까지 부풀린 문서 ' + M.size(h) + ' B');
+  const low = del(rec('초보', 1, 40, T), '초보', 1, T + 1000), lid = low.old[0].id, now1 = add(low, [0, 2, 0, 0, 0], 1, S2, T + MIN, { nm: '초보', lv: 1 }).d;
+  const rv = M.revive(now1, 0, { nm: '초보', lv: 1 }, lid, T + DAY); ok('운영자 되돌리기: 1레벨 캐릭터도 고유 ID로 되찾고 지금 기록은 보관', rv.s[0].id === lid && rv.s[0].k[1] === 40 && rv.old.some(o => o.k[1] === 2));
+  ok('운영자 되돌리기: 다른 이름이나 7일 뒤는 거절', M.revive(low, 0, { nm: '남', lv: 1 }, lid, T + DAY) === null && M.revive(low, 0, { nm: '초보', lv: 1 }, lid, T + 8 * DAY) === null);
+  const O = (id, lv, k, end) => ({ id, born: 1, nm: '겹침', lv, k: [0, k, 0, 0, 0], sel: 0, at: 1, end }), two = add({ v: 1, s: {}, old: [O('a', 4, 50, T), O('b', 6, 70, T + 5)] }, [0, 1, 0, 0, 0], 1, S2, T + MIN, { nm: '겹침', lv: 6 });
+  ok('같은 이름을 두 번 지웠으면 가장 최근 것이 돌아옴', two.id === 'b' && two.k[1] === 71 && two.d.old[0].id === 'a'); }
+// 게임이 보낸 이름과 레벨은 기록하지 않는다
+{ const x = add(null, [0, 1, 0, 0, 0], 1, S1, T, H, 0, { lv: 39 }); ok('부풀려 보낸 레벨은 저장되지 않음', x.d.s[0].lv === 5); ok('남의 이름을 보내면 더하지 않음', add(null, [0, 1, 0, 0, 0], 1, S1, T, H, 0, { nm: '남' }).why === 'wait'); }
 for (const [n, d] of [['빈 문서', {}], ['s가 글자', { s: 'x' }], ['숫자 대신 글자', { s: { 0: { nm: '리온', k: ['a', 3] } } }], ['모르는 칭호', full([0, 5, 0, 0, 0], { sel: 77 })]]) ok('망가진 기록이어도 접속됨: ' + n, get(d).ok && get(d).k.every(Number.isInteger) && get(d).sel === 0);
 { const d = full([1, 1, 1, 1, 1]); d.codex = { m: { slime: 3 } }; ok('모르는 항목(도감)은 지우지 않음', add(d, [1, 0, 0, 0, 0], 1, S1, T + MIN).d.codex.m.slime === 3); }
 ok('칭호 이름 규칙', M.TITLES[11] === '단검을 든 모험가' && M.TITLES[15] === '지팡이를 든 모험가' && M.TITLES[24] === '활이 손에 익은 모험가' && M.TITLES[25] === '지팡이가 손에 익은 모험가');

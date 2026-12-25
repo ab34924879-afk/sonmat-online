@@ -9796,7 +9796,9 @@ function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)
 const MHX=1,acCut=()=>({elf:1/3,mage:.2})[P.cls]||.5;
 /* b333 밤의 언데드: at night (see world/daynight.js) the restless dead hit 30% harder, shrug off 20% of each blow and chase 12% faster */
 const UNDEAD=new Set(['zombie','ghoul','mummy','bogm','skel','gskel','skull','wraith','gwraith','banshee','zombie2','skull2','skel2','wraith2','ghoul2','banshee2','iwraith','ighoul']),UDN={atk:1.3,def:.8,spd:1.12};
-const nightUD=m=>!!(m&&window.DAYNIGHT&&DAYNIGHT.night&&UNDEAD.has(m.type));
+/* wt3: 세계지도 시험판의 새 몬스터는 모습만 빌린 것이라 언데드가 아님 */
+const isUD=m=>UNDEAD.has(m.type)&&!m.t.wt3;
+const nightUD=m=>!!(m&&window.DAYNIGHT&&DAYNIGHT.night&&isUD(m));
 function mobBlow(m,k,mag){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
   const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
 /* 마법방어력 (MR): magic damage is cut by MR/(MR+60) (at most 60%), and a debuff spell is shrugged off with chance MR/(MR+40) (at most 75%).
@@ -12614,7 +12616,7 @@ function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
-  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});setTimeout(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder');if(ud)float(m.x,m.y,'정화!','#fff6c0','sm')},230)}
+  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});setTimeout(()=>{if(m.dead)return;const ud=isUD(m);hit(m,ud?2:1,[22,44]);SND.play('spThunder');if(ud)float(m.x,m.y,'정화!','#fff6c0','sm')},230)}
 /* 공허술사 */
 function md1(free){if(!need('sk:md1','staff'))return;if(!free&&P.cds['sk:md1']>0)return;if(P.mp<50)return;
   const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');
@@ -16547,7 +16549,7 @@ function draw(){
   if(target&&!target.duel/* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(d.x,d.y,d.x+d.y-.1):d.x+d.y-.1,k:1,e:d});
   /* only monsters near the screen go into the draw list: the field holds thousands */
-  {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
+  {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&isUD(m)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
   for(const r of NET.seen()){list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(r.dx,r.dy,heroD(r.dx,r.dy)):heroD(r.dx,r.dy),k:7,e:r});DGATE.rail(r.dx,r.dy,list);USTAIR.rail(r.dx,r.dy,list)};
   list.push({d:P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:heroD(P.x,P.y),k:3});DGATE.rail(P.x,P.y,list);USTAIR.rail(P.x,P.y,list);
   list.sort((a,b)=>a.d-b.d);

@@ -58,7 +58,20 @@ function build(){const st=document.createElement('style');st.textContent=CSS;doc
   btn.onclick=()=>show();box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
     if(a==='x')hide();else if(a==='more'){E.SND.play('click');view=view==='more'?'pick':'more';draw()}else if(a==='no'){E.SND.play('click');view='pick';draw()}else if(a==='ask'){if(!sel)return;E.SND.play('open');view='ask';draw()}else if(a==='yes')yes();
     else if(C3.includes(a)){E.SND.play('click');sel=a;draw();warm(a)}});
+  twoHands();
   addEventListener('keydown',e=>{if(e.code!=='Escape'||!open()||E.uiOpen)return;e.preventDefault();e.stopImmediatePropagation();if(view!=='pick'){view='pick';draw()}else hide()},true)}
+/* A browser makes no click for a finger while another finger is on the screen, so with a thumb on the stick these buttons went dead.
+   Only for such a press, lifting the finger on the same button is the click. One finger alone still clicks the usual way. */
+function twoHands(){const down=new Set(),press=new Map();let made=-1e9;
+  const at=(x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest('#jwBtn,#jw button');return b&&!b.disabled?b:null},key=b=>b.id||b.dataset.a;
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(e.isPrimary){down.clear();press.clear()}down.add(e.pointerId);
+    if(down.size>1)for(const v of press.values())v.two=true;
+    const b=e.target.closest&&e.target.closest('#jwBtn,#jw button');if(b&&!b.disabled)press.set(e.pointerId,{k:key(b),two:down.size>1})},true);
+  const end=e=>{if(e.pointerType!=='touch')return;down.delete(e.pointerId);const v=press.get(e.pointerId);press.delete(e.pointerId);if(!v||!v.two||e.type!=='pointerup')return;
+    const b=at(e.clientX,e.clientY);if(b&&key(b)===v.k){made=performance.now();b.click()}};
+  addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+  /* should a browser send its own click after all, it must not press what has just appeared in the same place */
+  addEventListener('click',e=>{if(e.isTrusted&&performance.now()-made<400&&e.target.closest&&e.target.closest('#jwBtn,#jw')){e.preventDefault();e.stopImmediatePropagation()}},true)}
 /* fetch the effect and the new figure while the player is still reading, so nothing pops in late */
 function warm(c){const w=E.CLS_INFO[c].w,eq={...E.INV.eq};if(w){eq.w=w;eq.sh=null}try{window.JOBFX&&JOBFX.pre&&JOBFX.pre(c,{g:E.P.gender,cls:c,eq})}catch(e){}}
 function draw(){const w=why(),low=box.classList.contains('low'),hd=(t,k='',b='')=>`<div class="hd ${k}">${b}<b>${t}</b><button type="button" class="x" data-a="x" aria-label="닫기">✕</button></div>`;let h;

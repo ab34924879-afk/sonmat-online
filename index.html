@@ -927,6 +927,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=626"></script>
+<script>/* 세계지도 시험판: ?wmap3=1 일 때만 읽음 (기본 꺼짐, 승인 전 정식 반영 금지) */if(/[?&]wmap3=1\b/.test(location.search))document.write('<script src="world/regions.js?v=1"><\/script><script src="world/wtrial.js?v=1"><\/script>'+(/[?&]grow5=1\b/.test(location.search)?'<script src="world/growth5.js?v=1"><\/script>':'')+(/[?&]kn5=1\b/.test(location.search)?'<script src="world/knight5.js?v=1"><\/script>':''))</script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
@@ -8875,20 +8876,15 @@ const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (me
    monsters of Lv8+ give exp tied to that curve, so a level takes about 12+4*level kills of same-level monsters */
 /* b359 top level is 49 for now (3rd class at 50 comes later); the XP table still runs to 50, and a hero already at 50 keeps it */
 const MAXLV=49,XPTOP=50,XPN=[0];for(let L=1;L<=XPTOP;L++){if(L<5)XPN[L]=20*L*L+20*L;else XPN[L]=XPN[L-1]*(L==5?2:L<=10?2:L<=15?3:1.5)}XPN[5]=800;for(let L=6;L<=XPTOP;L++)XPN[L]=Math.round(XPN[L-1]*(L<=10?2:L<=15?3:1.5));
-/* what monsters of Lv8+ pay is tied to this fixed copy of the curve, not to what a hero needs, so the two can be tuned apart */
-const XPM=XPN.slice(),mobNeed=L=>XPM[Math.min(MAXLV,L)];
-/* on trial (?grow=1, off without it): what a hero needs at levels 1~38 (1~9 tested at 25~35 hours, 10~38 provisional), four island monsters paying
-   a little more, and island gold: x0.6 from monsters up to Lv4, x0.3 above. Every need is at least what it is now, so loading a hero never levels it up */
-const GROW=/[?&]grow=1\b/.test(location.search),GROW1=[1300,4500,7500,12000,30000,80000,100000,250000,450000,1900000,8300000,37000000,94000000,180000000,330000000,610000000,1100000000,2000000000,2300000000,2700000000,3000000000,3300000000,3600000000,7300000000,15000000000,19000000000,25000000000,32000000000,52000000000,85000000000,110000000000,140000000000,180000000000,260000000000,390000000000,440000000000,510000000000,580000000000];if(GROW){GROW1.forEach((v,i)=>{XPN[i+1]=v});for(let L=GROW1.length+1;L<=XPTOP;L++)XPN[L]=Math.max(XPN[L],Math.round(XPN[L-1]*1.1))}
+const LVCAP=window.WT?WT.CAP:MAXLV;/* 시험판은 오르는 레벨만 막음. 몬스터 경험치 계산은 MAXLV 그대로 */
 const xpNeed=L=>XPN[Math.min(MAXLV,L)],xpNext=()=>P.lv>=MAXLV?Infinity:xpNeed(P.lv);
-for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(mobNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;MT.sboss.xp*=10;MT.bogel.xp*=10;
-if(GROW){MT.boar.xp=34;MT.thornw.xp=40;MT.gwolf.xp=120;MT.dwarf.xp=330}
+for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(xpNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;MT.sboss.xp*=10;MT.bogel.xp*=10;if(window.GROW5)GROW5.apply(XPN);
 const fmtN=n=>n>=1e12?(n/1e12).toFixed(n>=1e13?0:1)+'조':n>=1e8?(n/1e8).toFixed(n>=1e9?0:1)+'억':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':String(Math.floor(n));
 /* accounts: id + password. Each account has its own save slot on this device; with CLOUD on, the slot is mirrored to the server. */
-const SKEY0='ashen-frontier-proto-v1',AKEY='ashen-frontier-accounts';
+const G5K=window.GROW5?GROW5.key:''/* 성장 시험판은 저장 자리를 따로 씀 */,SKEY0='ashen-frontier-proto-v1'+G5K,AKEY='ashen-frontier-accounts'+G5K;
 const ACCTS=(()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'{}')||{}}catch(e){return{}}})();
 /* Firebase project for cloud saves (public web config, safe to ship). Empty = device-only saves like before. */
-const FB={apiKey:'AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',projectId:'sonmat-online'};
+const FB={apiKey:'AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',projectId:'sonmat-online'};if(window.GROW5)FB.apiKey=FB.projectId='';/* 성장 시험판은 서버 저장에 닿지 않음 */
 const ACCT=(()=>{const a=sessionStorage.getItem('af-acct');if(!a||!ACCTS[a])return null;
   /* with the server on, a session must come from a server login (or an explicit offline fallback) */
   if(FB.apiKey&&FB.projectId&&!sessionStorage.getItem('af-cloud')&&!sessionStorage.getItem('af-offline'))return null;return a})();
@@ -9366,10 +9362,10 @@ const BOOSTFX=(()=>{let S=null,C=null;
     ctx.restore()}
   return{cast,back:()=>draw(-1),front:()=>draw(1)}})();
 /* walking pace: one tile every 0.64 s (1.5625 tiles/s), the classic top-down MMO walk. Speed potion x1.33 (haste); a later booster potion stacks another x1.33 through P.mvMul */
-const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1);
+const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1)*(window.KN5?KN5.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;const DK=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DK||P).hp)),mp:Math.max(0,Math.round((DK||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:(DK||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;const DK=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DK||P).hp)),mp:Math.max(0,Math.round((DK||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:(DK||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{map:window.WT?'world':undefined,x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -9494,7 +9490,7 @@ function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,
 function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.85,df/(df+lv+6)*1.4);m.aggro=true;if(m.st!='return')m.st='chase';
   if(gl){/* glance: sparks where the blade met the armour, the arm is thrown back */SND.play('clang',{big:!!m.t.boss});P.bnc=.16;P.bjx=m.x-m.y<P.x-P.y?2.2:-2.2;for(let i=0;i<(LQ<2?7:4);i++){const a=R()*6.283,v=2.5+R()*3.5;parts.push({x:m.x+(P.x-m.x)*.25,y:m.y+(P.y-m.y)*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:20+R()*8,vz:30+R()*40,t:0,life:.22,ln:true,col:i%2?'#ffd890':'#ffffff'})}}
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
-function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
+function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(window.KN5&&!sp)mult=KN5.third(mult,m,kn5E());if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
   const[da,db]=sp||wDice();let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
   m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
@@ -9621,8 +9617,8 @@ const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTi
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
-  P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);const dn0=drops.length;
-  let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*(GROW&&m.t.lv>4?.3:ISLEDROP.gold)+R()));
+  const gx=window.GROW5?GROW5.xp(m.t,P.lv):m.t.xp;if(window.WT)P.xp=WT.gain(P,gx,xpNeed(LVCAP));else P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);const dn0=drops.length;
+  let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
   if(isle)ISLEDROP.drop(m,isle);else{
   /* health potion grade by monster level: Lv1~15 일반, 16~25 중급, 26+ 중급 or 고급 at random */
@@ -9633,8 +9629,8 @@ const RESPF=.5;function kill(m){
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
-  log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
-  if(P.lv>=MAXLV)P.xp=0;while(P.lv<MAXLV&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
+  log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(gx)}`);
+  if(!window.WT&&P.lv>=MAXLV)P.xp=0;while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
   save()
 }
@@ -9790,7 +9786,7 @@ function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)
   if(m.slide&&m.slide.t>0){m.slide.t-=dt;move(m,m.slide.dx*sp,m.slide.dy*sp,.3,true);if(Math.hypot(m.x-ox,m.y-oy)>sp*.35)return false;m.slide=null}
   let tx=P.x,ty=P.y;if(m.path&&m.path.length){m.pt-=dt;const[wx,wy]=m.path[0];if(Math.hypot(wx-m.x,wy-m.y)<.25)m.path.shift();if(m.path.length){tx=m.path[0][0];ty=m.path[0][1]}if(m.pt<=0)m.path=null}
   const ex=tx-m.x,ey=ty-m.y,L=Math.hypot(ex,ey)||1;move(m,ex/L*sp,ey/L*sp,.3,true);
-  const moved=Math.hypot(m.x-ox,m.y-oy);if(moved<sp*.35){m.stuck=(m.stuck||0)+dt;if(!m.path||!m.path.length){m.path=gridPath(m.x,m.y,P.x,P.y,14);m.pt=.5}
+  const moved=Math.hypot(m.x-ox,m.y-oy);if(moved<sp*.35){m.stuck=(m.stuck||0)+dt;if(!m.path||!m.path.length){m.path=gridPath(m.x,m.y,P.x,P.y,m.lea!=null?20:14);m.pt=m.lea!=null?4:.5}
     if(m.stuck>.6&&!m.slide){const a0=Math.atan2(ey,ex);for(const da of[1.2,-1.2,.6,-.6,1.9,-1.9,2.6,-2.6]){const dx=Math.cos(a0+da),dy=Math.sin(a0+da);if(free(m.x+dx*.4,m.y+dy*.4,.3,true)){m.slide={dx,dy,t:.45};break}}}
     if(m.stuck>2.2)unstick(m)}else m.stuck=Math.max(0,(m.stuck||0)-dt*2);
   return false}
@@ -9811,21 +9807,23 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 /* monster MR: bosses and spell casters carry it, brutes have none */
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
+/* 기사 보완 시험판(world/knight5.js)에 넘기는 값 */
+const kn5E=()=>({P,R,float,target,maxHp:maxHp(),shield:!!INV.eq.sh});
 function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
-  if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
+  if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${window.GROW5?Math.round(GROW5.loss(P.lv)*100):10}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
 /* where a fallen hero wakes: the nearest village on the same land (in a dungeon, the land its entrance is on).
    솔빛 섬 -> 솔빛 마을, 화염의 섬 -> 잿불 마을, 서리 왕국 -> 서리성 마을, the mainland -> 여명의 마을 or 바람항, whichever is closer */
-function reviveSpot(){const ref=DLAY==1?DK:DLAY==2?TE:DLAY==3?SE:(window.FROSTDUN&&FROSTDUN.entrance&&FROSTDUN.entrance())||P,x=ref.x,y=ref.y,q=id(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y))));
+function reviveSpot(){const ref=DLAY==1?DK:DLAY==2?TE:DLAY==3?SE:(window.FROSTDUN&&FROSTDUN.entrance&&FROSTDUN.entrance())||P,x=ref.x,y=ref.y,q=id(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y))));if(window.WT)return WT.home(x,y);
   if(isle1(x,y))return{x:C+1.5,y:C+2.5,n:'솔빛 마을'};if(ISL[q]==2)return{x:IKV.x+1.2,y:IKV.y+1.6,n:'서리성 마을'};if(ISL[q]==1)return{x:IVC.x+1.2,y:IVC.y+1.6,n:'잿불 마을'};
   const dw=Math.hypot(x-DW.x,y-DW.y),hv=Math.hypot(x-HV.x,y-HV.y);return dw<=hv?{x:DW.x+1.2,y:DW.y+1.6,n:'여명의 마을'}:{x:HV.x+1.2,y:HV.y+1.6,n:'바람항'}}
 /* b343: a fallen hero comes back with a third of max HP and MP (b520: MP below level 10, see reviveMp) */
 function reviveHp(){return Math.max(1,Math.ceil(maxHp()/3))}
 /* b520: below level 10 a fallen hero loses no XP; so that falling on purpose is no free refill, MP then never comes back higher
    than it was at the fall (cur). From level 10: 10% of the current XP is lost and MP is a third, as before */
-function deathLoss(){return P.lv<DLOSS_LV?0:Math.floor(P.xp*.1)}
+function deathLoss(){return P.lv<DLOSS_LV||window.WT&&P.lv>LVCAP?0:Math.floor(P.xp*(window.GROW5?GROW5.loss(P.lv):.1))}
 function reviveMp(cur){const v=Math.ceil(maxMp()/3);return P.lv<DLOSS_LV?Math.min(v,Math.max(0,+cur||0)):v}
 function revive(){
   const lost=deathLoss();P.xp-=lost;P.dead=false;P.hp=reviveHp();P.mp=reviveMp(P.mp);const sp=reviveSpot();setLayer(0);{const f=freeNear(sp.x,sp.y);P.x=f.x;P.y=f.y}
@@ -10242,7 +10240,7 @@ sndUI();
 const enc=o=>'AF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=c=>JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^AF1:/,'')))));
 /* b487 (B-034): with the server on, a save code can no longer be loaded. The code is plain text, so a hand-edited code could carry any level, gold or gear;
    characters move between devices through the server save instead. Copying a code still works (a personal backup). */
-const CODELOCK=!!(FB.apiKey&&FB.projectId);if(CODELOCK)for(const id of['codeLoad','codeLoadS']){const b=$(id);if(b){b.hidden=true;b.style.display='none'}}
+const CODELOCK=!!(FB.apiKey&&FB.projectId)||!!window.GROW5;if(CODELOCK)for(const id of['codeLoad','codeLoadS']){const b=$(id);if(b){b.hidden=true;b.style.display='none'}}
 const codeLockMsg=()=>toast('저장 코드 불러오기는 막혀 있어요. 같은 아이디로 로그인하면 서버 저장으로 캐릭터가 그대로 옮겨져요');
 function codeOpen(mode){if(mode=='load'&&CODELOCK){codeLockMsg();return}const ov=$('codeOv');if(started){showUI('codeOv')}else{ov.hidden=false}ov.dataset.mode=mode;const tx=$('codeTx');$('codeGo').hidden=mode!='load';
   if(mode=='copy'){if(started)save();const sv=SLOT==null?null:readBox().slots[SLOT];if(!sv){toast('아직 저장된 캐릭터가 없어요');codeClose();return}const c=enc(sv);tx.value=c;tx.readOnly=true;$('codeT').textContent='저장 코드 복사';
@@ -11501,7 +11499,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 일반 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.act=='cls'){openCls();return}if(window.WT&&n.kind=='airship'&&!WT.frostOpen()){toast('비행선은 서리 왕국이 열릴 때 운항을 시작해요');return}if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function bagOver(){const n=INV.bag.length-BAG_MAX;if(n>0)log(`가방이 ${n}칸 넘쳤지만 장비는 모두 가방에 그대로 있어요. ${BAG_MAX}칸 아래로 비우면 새 장비를 넣을 수 있어요.`,'#e9c27a')}
 function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
@@ -13040,7 +13038,7 @@ function useTeleport(){if(!started||P.dead||P.warp)return;if(P.raft){toast('배 
 function useReturn(){if(!started||P.dead||P.warp)return;if(P.raft){toast('배 위에서는 주문서를 쓸 수 없어요');return}if(P.voy){toast(P.voy.air?'비행선 위에서는 주문서를 쓸 수 없어요':'배 위에서는 주문서를 쓸 수 없어요');return}if(P.ret<=0){log('마을귀환주문서가 없습니다.','#9c9');return}
   /* back to the nearest town: 잿불 마을 on the volcano island, otherwise whichever of 솔빛 마을 and 바람항 is closer (dungeon and tower floors come out at 솔빛) */
   const onIsl=DLAY==4?2:!DLAY&&P.x>=0&&P.y>=0&&P.x<N&&P.y<N&&ISL[id(P.x|0,P.y|0)];let tw;
-  if(onIsl==2)tw={x:IKV.x+.5,y:IKV.y+1.2,n:'서리성 마을'};else if(onIsl)tw={x:IVC.x,y:IVC.y+1,n:'잿불 마을'};else if(!DLAY&&!isle1(P.x,P.y))tw=Math.hypot(P.x-HV.x,P.y-HV.y)<Math.hypot(P.x-DW.x,P.y-DW.y)?{x:HV.x+.5,y:HV.y+1.5,n:'바람항'}:{x:DW.x+1.2,y:DW.y+1.2,n:'여명의 마을'};else tw={x:C+1.5,y:C+2.5,n:'솔빛 마을'};
+  if(onIsl==2)tw={x:IKV.x+.5,y:IKV.y+1.2,n:'서리성 마을'};else if(onIsl)tw={x:IVC.x,y:IVC.y+1,n:'잿불 마을'};else if(!DLAY&&!isle1(P.x,P.y))tw=Math.hypot(P.x-HV.x,P.y-HV.y)<Math.hypot(P.x-DW.x,P.y-DW.y)?{x:HV.x+.5,y:HV.y+1.5,n:'바람항'}:{x:DW.x+1.2,y:DW.y+1.2,n:'여명의 마을'};else tw={x:C+1.5,y:C+2.5,n:'솔빛 마을'};if(window.WT)tw=reviveSpot();
   let sp=null;for(let r=0;r<4&&!sp;r+=.5)for(let a=0;a<12&&!sp;a++){const x=tw.x+Math.cos(a*.524)*r,y=tw.y+Math.sin(a*.524)*r;if(!solid(x,y)&&!solid(x+.3,y+.3)&&!solid(x-.3,y-.3))sp={x,y}}if(DLAY==4)sp=tw;else if(!sp)sp={x:C+1.5,y:C+2.5};
   P.ret--;teleportTo(sp.x,sp.y,'#7fe0a0');log(`마을귀환주문서를 읽고 ${sp===tw||Math.hypot(sp.x-tw.x,sp.y-tw.y)<5?tw.n:'솔빛 마을'}(으)로 돌아왔습니다.`,'#9fe0b0');save()}
 /* ---------- ferry: Baram harbour <-> volcano island on a 10-minute real-time cycle ---------- */
@@ -13100,7 +13098,7 @@ function airNow(){const ph=aphase(),ease=u=>u-Math.sin(u*6.283)/6.283,climb=u=>A
   const u=(ph-2*ADK-AFLY)/AFLY,p=aRouteAt(1-ease(u));return{st:'fly',dir:1,x:p.x,y:p.y,hx:-p.hx,hy:-p.hy,alt:climb(u)+bob,left:ACY-ph}}
 const airPos=()=>{const v=P.voy,e=v.sail?(v.dir?AP:IKP):(v.dir?IKP:AP);return{x:e.x-1.6,y:e.y+.9}};
 function airStep(dt,manual,sx,sy){const b=AIR=airNow();aWarn=Math.max(0,aWarn-dt);const v=P.voy;
-  if(!v){const atA=Math.hypot(P.x-AP.x,P.y-AP.y)<1.25,atB=Math.hypot(P.x-IKP.x,P.y-IKP.y)<1.25;if(!atA&&!atB){aHold=0;return false}if(aHold)return false;
+  if(!v){if(window.WT&&!WT.frostOpen()){if(Math.hypot(P.x-AP.x,P.y-AP.y)<1.25&&!aWarn){aWarn=8;toast('서리 왕국은 아직 열리지 않았어요')}return false}const atA=Math.hypot(P.x-AP.x,P.y-AP.y)<1.25,atB=Math.hypot(P.x-IKP.x,P.y-IKP.y)<1.25;if(!atA&&!atB){aHold=0;return false}if(aHold)return false;
     if(b.st!=(atA?'dockA':'dockB')){if(!aWarn){aWarn=8;toast(`비행선이 아직 없어요 · ${mmss(aNext(atB))} 뒤 도착`)}return false}
     if(!(P.aticket>0)){if(!aWarn){aWarn=8;toast('탑승권이 있어야 비행선에 탈 수 있어요 · 승강장 승무원에게 사세요');log('탑승권이 없어 비행선에 오를 수 없습니다.','#ffb080')}return false}
     P.aticket--;P.voy={air:1,dir:atA?0:1,sail:false,ox:.25,oy:0};{const ph=aphase(),go=(atA?ADK:2*ADK+AFLY)-5;if(b.left>5)AOFF+=go-ph}
@@ -13225,6 +13223,7 @@ if(window.SHOPW)SHOPW.init({people:()=>DLAY?[]:NET.list(),BLD,NPCS,O,T,id,iso,bl
 if(window.HOMES)HOMES.init({C,O,id,iso,free,people:()=>NET.list(),drain:gDrain,P:()=>P,lay:()=>DLAY,time:()=>time,night:()=>NK,light:L=>lights.push(L),sfx:k=>SND.play(k),look:(m,i,j)=>{const L=clT(i,j);return L?CLARITY.img(m,L):m}});
 if(window.HOMES&&P.pos0){const q=HOMES.resume(P.pos0);if(q){P.x=q.x;P.y=q.y}}P.pos0=null;
 if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mobs,NPCS,busy:()=>!!(P.raft||P.warp)});
+if(window.WT){WT.apply({MT,XPN,mobs,O,id,N,ISL,NPCS,BLD,C,DW,HV,DV,IVC,IKV,isle1,free,freeNear,town,gridPath,move:(m,dx,dy,r)=>typeof mobMv=='function'?mobMv(m,dx,dy,'home'):move(m,dx,dy,r,true)});const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv)WT.moved=WT.enter(P,s);if(SLOT!=null&&!(s&&s.lv)){const f=WT.start([...NET.list()].map(r=>r.v));P.x=f.x;P.y=f.y}}
 /* B-080 사냥 정보 게시판 (world/huntboard.js): after monsters, shops and lanes are all in place, so nothing already placed moves */
 if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
@@ -13428,7 +13427,7 @@ for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();
-function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
+function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
   time+=dt;
   // player
   P.atkCd=Math.max(0,P.atkCd-dt);P.skCd=Math.max(0,P.skCd-dt);P.swingT=Math.max(0,P.swingT-dt);if(P.bnc>0)P.bnc=Math.max(0,P.bnc-dt);P.chopT=Math.max(0,(P.chopT||0)-dt);P.shotT=Math.max(0,P.shotT-dt);blowTick(dt);stepProj(dt);P.spinT=Math.max(0,P.spinT-dt);
@@ -13489,11 +13488,12 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56)continue;
     m.cd-=dt;m.fl-=dt;if(m.hs>0){m.hs-=dt;if(m.st=='chase'&&!m.dead&&!(m.ak>0))continue}m.lunge=Math.max(0,m.lunge-dt*4);if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am==2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am==1&&pk>.4&&m.ak<=.4&&m.t.boss)shake=Math.max(shake||0,.18)}m.ph+=dt;
     if(m.lay==null)m.lay=DLAY;const dp=m.lay===PLAY?dist(m,P):999,dh=Math.hypot(m.x-m.hx,m.y-m.hy);
+    if(m.st=='return'&&window.WT&&m.lea!=null&&WT.back(m,dt,dh))continue;
     if(m.st=='return'){const L=dh||1;move(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,.3,true);m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
     if(started&&!P.dead&&m.aggro&&m.st!='chase')m.st='chase';
     if(m.st=='chase'){
       const hr=RG[id(Math.floor(m.hx),Math.floor(m.hy))];if(safe||hr&&RG[id(Math.floor(P.x),Math.floor(P.y))]!=hr){m.sw=(m.sw||0)+dt;if(m.sw>5){m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}}else m.sw=0;
-      if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
+      if(P.dead||dp>45||window.WT&&WT.far(m)){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
       const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}

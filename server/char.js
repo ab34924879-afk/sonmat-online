@@ -75,6 +75,8 @@ const OPS={
   enh(c,o,at,R){const d=c.d,q=c.find(o.id);if(!q)return'없는 장비예요';if(d.lk[o.id])return'잠긴 장비예요. 강화하려면 먼저 잠금을 풀어 주세요';const t=KIND(IT(q.k)),S=SCROLL[t],bl=o.bl===1,safe=o.safe===1;if(t==='j')return'장신구는 당분간 강화할 수 없어요';if(!S)return'강화할 수 없는 장비예요';const e=enh(q.k),use=S[bl?1:0];if(e>=ENH_MAX)return`이미 최대 강화(+${ENH_MAX})입니다`;if(!(d.cons[use]>0))return'강화 주문서가 없어요';if(safe&&!(d.cons[S[2]]>0))return'안전 주문서가 없어요';
     d.cons[use]--;const n=bl?1+Math.floor(R()*3):1;let cur=e,r='up';for(let i=0;i<n&&cur<ENH_MAX;i++){if(R()<T.ENH_RATE[cur]){cur++;continue}if(safe){d.cons[S[2]]--;r='safe'}else r='boom';break}
     const k=cur?base(q.k)+'+'+cur:q.k;if(r==='boom'){if(q.s)c.wear(q.s);else c.take(q.i);delete d.lk[o.id]}else if(q.s)d.eq[q.s]=k;else d.bag[q.i]=k;return{id:o.id,r,from:q.k,k:r==='boom'?null:k,at:cur,u:r==='safe'?[use,S[2]]:[use]}},
+  /* 1차 전직: c 직업. 해도 되는 때인지는 server.js가 jobgate.js로 먼저 본다. 무기와 직업은 pickCls가 함께 바꾸고 한 묶음으로 적힌다 */
+  job(c,o){const w=c.pickCls(o.c);return w||{c:c.d.cls,w:T.START_W[c.d.cls]||null,id:T.START_W[c.d.cls]?c.d.eid.w:undefined}},
   /* 잠그기: 잠근 장비는 팔 수 없고, 잠금을 풀어야 강화할 수 있다 (사용자 결정 2026-12-25) */
   lock(c,o){const d=c.d;if(!c.find(o.id)&&!d.sid.includes(o.id))return'없는 장비예요';if(o.on===1)d.lk[o.id]=1;else delete d.lk[o.id];return{id:o.id,on:o.on===1?1:0}}
 };

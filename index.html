@@ -13431,7 +13431,7 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   let done=false;if(ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
 /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
-function pickCls(c){if(P.cls!='squire')return;if(SHARED.own){SHARED.cmd({t:'cls',n:c});closeUI();return}const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+function pickCls(c){if(P.cls!='squire')return;if(SHARED.own){closeUI();SHARED.trade({op:'job',c}).then(r=>{if(r.why){toast(r.why,true);return}SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');toast(`${CL().t}로 전직했습니다`,true)});return}const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   /* levels grown as an apprentice past 10 now count as levels of the new class, so waiting with the class change gives no extra HP */
   {hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpRoll(L);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff')}
   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}

@@ -25,7 +25,7 @@ const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk
 const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
 const val=(v,h)=>typeof v==='function'?v(h):v;
 module.exports=class Vital{
-  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
+  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=this.castT=-9;this.born=h.room.time;/* 전직 제한 (jobgate.js) */this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
     const X=this.max();if(d.hp==null){this.hp=X[0];this.mp=X[1]}else if(d.hp<=0){/* 쓰러진 채 나갔다: 부활한 것과 같이 마을에서 시작 */this.hp=1;this.mp=d.mp||0;this.rise();h.reborn=true}else{this.hp=Math.min(X[0],d.hp);this.mp=Math.min(X[1],Math.max(0,d.mp||0))}this.store()}
   max(){return[this.h.stat.maxHp(),this.h.stat.maxMp()]}
   /* 저장할 것. 싸우는 동안의 HP는 5초마다와 나갈 때만 적는다 */
@@ -41,7 +41,7 @@ module.exports=class Vital{
   cast(k,u,x,y){this.why='';const h=this.h,c=typeof k==='string'&&Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
     const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null,A=null;/* 땅에 쓰는 스킬: 떨어질 자리를 먼저 말하고, 그 둥근 자리 안만 맞는다 */if(c.at){const[r,R]=c.at(h);if(typeof x!=='number'||typeof y!=='number'||!(hyp(x-h.P.x,y-h.P.y)<=r+.9))return'너무 먼 곳이에요';A=[x,y,R+1.1]}
     if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,HEAL);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
-    this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
+    this.castT=t;this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
     if(c.buff)this.buff(c.buff[0],c.buff[1],300);if(c.fx)c.fx(this,h);
     if(c.heal!=null){const P=h.P,sp=h.stat.spellBonus(),n=c.heal?ri(60+P.lv*2+sp*2,90+P.lv*3+sp*3):ri(18+Math.floor(P.lv*.8)+sp,30+P.lv+sp*2),o=q||h,v=Math.round(o.V.heal(n));if(q){const e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();h.room.log('heal',{u:h.uid,to:q.uid,v,e})}o.send({k:'heal',v,big:c.heal,u:h.uid});if(c.heal)this.near(o,5,q,Math.round(n/2))}
     return''}

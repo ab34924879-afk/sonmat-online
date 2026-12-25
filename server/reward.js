@@ -11,15 +11,19 @@ const RULES={
   dealt:.1,        /* 또는 그 몬스터에게 파티가 준 피해의 1인 몫에서 이만큼을 넘게 혼자 냈거나 */
   tank:15,         /* 이 시간(초) 안에 스스로 싸운 유저가 맞은 것만 참여로 친다: 서서 맞기만 하는 것은 아니다 */
   levelPow:0,      /* 파티 안에서 레벨의 몇 제곱에 비례해 나누나. 0이면 똑같이 */
+  /* 레벨 차이 (시험값 2026-12-25, 운영자 승인 뒤 확정): 함께 몫을 받는 유저 가운데 가장 높은 레벨과의 차이가 이만큼까지면 제 몫의 이 비율만 받는다.
+     깎인 만큼은 누구에게도 가지 않는다: 총량이 혼자보다 커지는 일은 없고, 낮은 유저를 데리고 다닌다고 높은 유저가 더 받지도 않는다 */
+  gap:[[5,1],[10,.7],[15,.3],[Infinity,0]],
   invite:60        /* 파티 신청이 살아 있는 시간(초) */
 };
 const PARTY_CAP=8;
+const gapRate=n=>RULES.gap.find(([m])=>n<=m)[1];
 const partyMax=()=>Math.max(1,Math.min(PARTY_CAP,RULES.partyMax|0));
 /* dealt: [[유저, 준 피해]...] (자격이 있는 유저만), mates(유저): 그 유저 파티의 자격 있는 파티원들(자신 포함)
    무리(파티 또는 혼자)끼리는 준 피해만큼, 파티 안에서는 RULES대로 나눈다. 큰 무리부터 [{d, L:[유저], W:[몫]}] */
 function groups(dealt,mates,key=h=>h.pty||h){const G=new Map();for(const[h,d]of dealt){const k=key(h);let g=G.get(k);if(!g)G.set(k,g={d:0,top:h,td:-1,L:k===h?[h]:mates(h)});g.d+=d;if(d>g.td){g.td=d;g.top=h}}
-  const A=[...G.values()].sort((a,b)=>b.d-a.d),sum=A.reduce((s,g)=>s+g.d,0)||1;for(const g of A){const w=g.L.map(h=>Math.pow(Math.max(1,h.P.lv),RULES.levelPow)),t=w.reduce((s,v)=>s+v,0);g.W=w.map(v=>v/t*g.d/sum)}return A}
-/* 정수로 나누되 합은 언제나 xp와 같다. 남는 점수는 지금까지 가장 덜 받은 유저부터 1씩 */
-function split(xp,A){const P=[];for(const g of A)g.L.forEach((h,i)=>{const w=xp*g.W[i],v=Math.floor(w+1e-9);P.push({h,v});h.owed=(h.owed||0)+w-v});let left=xp-P.reduce((s,p)=>s+p.v,0);
-  for(const p of P.slice().sort((a,b)=>b.h.owed-a.h.owed)){if(left<=0)break;p.v++;p.h.owed--;left--}return P}
-module.exports={RULES,PARTY_CAP,partyMax,groups,split};
+  const A=[...G.values()].sort((a,b)=>b.d-a.d),sum=A.reduce((s,g)=>s+g.d,0)||1;for(const g of A){const w=g.L.map(h=>Math.pow(Math.max(1,h.P.lv),RULES.levelPow)),t=w.reduce((s,v)=>s+v,0);const hi=Math.max(...g.L.map(h=>h.P.lv));g.W=w.map((v,i)=>v/t*g.d/sum*gapRate(hi-g.L[i].P.lv))}return A}
+/* 정수로 나누되 합은 언제나 xp와 같다 (레벨 차이로 깎인 만큼만 작다). 남는 점수는 지금까지 가장 덜 받은 유저부터 1씩 */
+function split(xp,A){const P=[];for(const g of A)g.L.forEach((h,i)=>{const w=xp*g.W[i],v=Math.floor(w+1e-9);P.push({h,v,w});h.owed=(h.owed||0)+w-v});let left=Math.round(xp*A.reduce((s,g)=>s+g.W.reduce((a,v)=>a+v,0),0))-P.reduce((s,p)=>s+p.v,0);
+  for(const p of P.slice().sort((a,b)=>b.h.owed-a.h.owed)){if(left<=0)break;if(!p.w)continue;p.v++;p.h.owed--;left--}return P}
+module.exports={gapRate,RULES,PARTY_CAP,partyMax,groups,split};

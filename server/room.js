@@ -56,7 +56,7 @@ module.exports=class Room{
     const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.heroes.get(u),d]).filter(([q])=>q&&near(q));if(!D.length)D.push([h,1]);
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
     const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
-    const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
+    const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0)/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key),top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
     for(const{h:q,v}of RW.split(m.t.xp,A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v})}
     const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=m.dmT=null}
   /* ---------- 파티: 누가 누구와 한 파티인지도 서버가 정한다 ---------- */
@@ -105,7 +105,7 @@ module.exports=class Room{
     if(this.tickN%150===0)for(const h of this.heroes.values())if(h.ch&&(!h.ch.d.pos||hyp(h.ch.d.pos.x-h.P.x,h.ch.d.pos.y-h.P.y)>1||Math.abs(h.V.hp-h.ch.d.hp)>1||Math.abs(h.V.mp-h.ch.d.mp)>1))this.dirty.add(h);
     if(this.lead.size&&this.tickN%2===0)this.trail();if(this.lead.size&&this.tickN%6===0)this.partyTick();
     if(this.tickN%30===0){this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.drops.delete(d.id)}
-    for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&this.clear(m,4))this.spawn(m)}
+    for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&!m.own/* 아직 유저의 엔진이 들고 있으면 그것이 내려놓은 다음에 */&&this.clear(m,4))this.spawn(m)}
     for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}
     /* 때린 것은 틱이 시작할 때 온 차례대로: 틱마다 모두에게 같은 상태가 하나뿐이다 */
     for(const h of this.heroes.values())if(h.hits.length){for(const q of h.hits.splice(0))try{h.hit(q)}catch(e){this.o.debug&&console.error(e)}h.quick=true}
@@ -143,7 +143,7 @@ module.exports=class Room{
     return{tick:this.tickN,t:Math.round(this.time*1000),mobs,users:[...this.heroes.values()].map(h=>({uid:h.uid,id:h.hid,lay:h.P.lay,x:+h.P.x.toFixed(3),y:+h.P.y.toFixed(3),dead:h.dead,online:!!h.conn,seq:h.inSeq||0})),drops:[...this.drops.values()].map(d=>({id:d.id,x:d.x,y:d.y,it:d.it||d.k,n:d.n,owner:d.us}))}}
   /* 원하는 곳에 몬스터 n마리. clear: 둘레의 다른 몬스터는 시험이 끝날 때까지 치운다. hp: 몇 배로 */
   place(o){const l=o.lay|0,x=+o.x,y=+o.y,n=Math.min(200,o.n|0),types=[].concat(o.type||'orc').filter(t=>W.MT[t]),F=W.floors[l],r0=o.r0==null?2.5:+o.r0,ids=[];if(!F||!(x>0&&y>0)||!types.length)return{error:'x, y, type을 확인하세요'};
-    if(o.clear!==0)for(const m of this.nearMobs(l,x,y,+o.clear||34))if(m.sid<59000){m.dead=true;m.noresp=1;m.resp=1e9;if(m.t.boss)m.manual=1;m.die=0;this.deadL.add(m)}else{m.dead=true;this.deadL.add(m)}
+    if(o.clear!==0)for(const m of this.nearMobs(l,x,y,+o.clear||34))if(m.sid<59000){m.dead=true;m.noresp=1;m.resp=1e9;if(m.t.boss)m.manual=1;m.die=0;this.deadL.add(m)}else{m.dead=true;m.noresp=1;m.resp=1e9;this.deadL.add(m)}
     const sp=[];for(let k=0;ids.length<n&&k<n*400;k++){const a=k*2.39996,r=r0+Math.sqrt(k)*(o.gap?+o.gap*.35:.35),X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(!F.free(X,Y,.3,true)||W.RG[F.id(X|0,Y|0)]!==W.RG[F.id(x|0,y|0)]&&!l||sp.some(p=>hyp(p[0]-X,p[1]-Y)<(o.gap?+o.gap:1.25))||!F.los(x,y,X,Y)&&!o.wall)continue;const type=types[ids.length%types.length];let id;do{id=60000+(this.tmpN++%5500)}while(this.byId.has(id));sp.push([X,Y]);
       const m=this.add({sid:id,type,x:X,y:Y,lay:l,up:1});if(o.hp)m.t=Object.assign({},m.t,{hp:Math.round(m.t.hp*o.hp)}),m.hp=m.t.hp;if(o.resp!=null)m.t=Object.assign({},m.t,{resp:+o.resp/.5});else m.noresp=1;m.manual=1;ids.push(id);this.log('spawn',{m:id,type,l:0,x:X,y:Y});if(o.aggro)m.aggro=true}
     return{placed:ids.length,ids}}

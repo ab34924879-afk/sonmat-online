@@ -50,7 +50,7 @@ module.exports=class Vital{
   ticket(name,sid,m){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}if(q.A&&(!m||m.lay!==q.lay||hyp(m.x-q.A[0],m.y-q.A[1])>q.A[2])||q.sum<1)continue;const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);q.sum--;return true}}return false}
   /* ---------- 물약 ---------- */
   use(k){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
-    if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';this.heal(ri(...POT[k]))}
+    if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';/* HP 물약 재사용 시간 (시험값 0.5초, 운영자 승인 뒤 확정). 소식이 몰려온 만큼 0.1초는 봐주되 쌓이지 않는다 */const t=h.room.time,cd=h.room.o.potCd??.5;if(cd){if(t<(this.potT||0)-.1)return'물약을 삼키는 중이에요';this.potT=Math.max(t,this.potT||0)+cd}this.heal(ri(...POT[k]))}
     else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;if(left>mx-1)return'더 쌓을 수 없어요';this.buff(b,mul,Math.min(mx,left+sec))}
     else if(k==='anti'){if(!this.dot)return'중독 상태가 아니에요';this.dot=null}
     else if(k==='ret')this.ret=h.room.time+20;/* 화면이 갈 곳을 불러오는 동안까지 */

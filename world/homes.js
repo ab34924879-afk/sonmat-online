@@ -8,7 +8,7 @@ const HW=32,HH=16,K=3,H=78,DW=.56,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* i,j: 집 칸(모닥불 기준) · dx: 문 가운데 · hit: 그려진 문의 자리와 크기(앞 모서리에서 잰 px) · fur: 가구 자리 [x0,y0,x1,y1] (방 뒤 모서리에서 잰 칸) · fire: 불 자리 */
 const HOMES=[
   {k:'house1',at:[15,5],dx:1.23,hit:[-64,-84,-35,-28],fur:[[0,0,1.1,1.5],[0,1.4,.45,2],[.6,0,1.7,.45],[1.6,0,2.9,.5]],fire:[[32,-110,70],[-57,-110,34]]},
-  {k:'house2',at:[0,16],dx:1.13,hit:[-73,-75,-48,-26],fur:[[0,.9,.6,2.1],[0,2,.5,2.8],[0,0,2,.6],[1.9,0,2.9,.5]],fire:[]},
+  {k:'house2',at:[-3,16],dx:1.13,hit:[-73,-75,-48,-26],fur:[[0,.9,.6,2.1],[0,2,.5,2.8],[0,0,2,.6],[1.9,0,2.9,.5]],fire:[]},
   {k:'cottage',at:[5,15],dx:1.18,hit:[-69,-82,-41,-28],fur:[[0,.8,.5,2.8],[0,0,1.7,.5],[1.6,0,3.1,.8]],fire:[[-43,-98,70]]}];
 let E=null;const map=new Map(),key=(i,j)=>i*4096+j;
 /* 다른 모험가: 지금 어느 집 안에 있는지(r.hm). 문으로 들어서면(또는 처음 봤을 때 집 칸에 있으면) 안, 방을 벗어나면 밖 */
@@ -16,7 +16,7 @@ function guest(r){const x=r.dx,y=r.dy;if(r.hm&&!room(r.hm,x,y))r.hm=null;if(!r.h
 /* 내 화면에서 가려지는 사람: 지붕이 닫힌 집 안에 있는 사람, 그리고 열린 방 뒤 풀밭에 서 있어 벽에 가려지는 사람 */
 const hid=r=>{const h=r.hm;if(h)return h.cut<.5&&r.dy<h.y1-.4;const q=map.get(key(Math.floor(r.dx),Math.floor(r.dy)));return !!q&&q.cut>=.5&&!foot(q,r.dx,r.dy)&&room(q,r.dx,r.dy)};
 /* 집 안에서 저장하고 나갔다가 다시 들어올 때: 그 집 안에서 시작 (pos.hm = 저장할 때 있던 집). 가구 위로 저장된 옛 자리면 문 안쪽 */
-function resume(p){if(!E||E.lay()||!p)return null;for(const h of HOMES)if((p.hm===h.k||p.hm==null&&foot(h,p.x,p.y))&&room(h,p.x,p.y)){h.inn=h.op=true;h.dt=1;return E.free(p.x,p.y,.26,false)?{x:p.x,y:p.y}:{x:h.bc,y:h.y1-1}}return null}
+function resume(p){if(!E||E.lay()||!p)return null;for(const h of HOMES)if(p.hm===h.k&&room(h,p.x,p.y)){h.inn=h.op=true;h.dt=1;return E.free(p.x,p.y,.26,false)?{x:p.x,y:p.y}:{x:h.bc,y:h.y1-1}}return null}
 function init(o){E=o;for(const h of HOMES){h.i=E.C+h.at[0];h.j=E.C+h.at[1];h.x1=h.i+2.75;h.y1=h.j+2.75;h.x0=h.i-.75;h.y0=h.j-.75;h.bc=h.i+h.dx;h.door={x:h.bc,y:h.y1+.75};h.cut=h.dt=0;h.op=h.inn=false;
     for(let i=h.i-1;i<h.i+3;i++)for(let j=h.j-1;j<h.j+3;j++)map.set(key(i,j),h)}}
 const at=(i,j)=>{const h=map.get(key(i,j));return h&&h.i==i&&h.j==j?h:null};

@@ -21,15 +21,16 @@ const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)
 /* ---------- pictures: one sheet per class; F is its top row with the middle thinned, for the half drawn over the hero ---------- */
 const SH={};
 function art(cls){let s=SH[cls];if(s)return s;s=SH[cls]={ok:0,im:new Image(),F:null};s.im.decoding='async';
-  s.im.onload=()=>{const c=document.createElement('canvas');c.width=CW*4;c.height=CH;const g=c.getContext('2d');g.drawImage(s.im,0,0,CW*4,CH,0,0,CW*4,CH);g.globalCompositeOperation='destination-in';
+  const bake=()=>{/* the sheet is kept as a canvas: a picture is decoded again at its first draw, a pause right as the effect starts */const im=s.im,k=document.createElement('canvas');k.width=CW*4;k.height=CH*2;k.getContext('2d').drawImage(im,0,0);s.im=k;const c=document.createElement('canvas');c.width=CW*4;c.height=CH;const g=c.getContext('2d');g.drawImage(s.im,0,0,CW*4,CH,0,0,CW*4,CH);g.globalCompositeOperation='destination-in';
     /* per cell: full at the two sides and over the feet, a third over the body, so the hero always shows through */
     const m=document.createElement('canvas');m.width=CW;m.height=CH;const q=m.getContext('2d');let r=q.createLinearGradient(50,0,CW-50,0);[[0,1],[.2,.95],[.36,.2],[.64,.2],[.8,.95],[1,1]].forEach(([o,a])=>r.addColorStop(o,`rgba(0,0,0,${a})`));q.fillStyle=r;q.fillRect(0,0,CW,CH);
     r=q.createLinearGradient(0,CH*.76,0,CH*.9);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,1)');q.fillStyle=r;q.fillRect(0,0,CW,CH);
     const w=document.createElement('canvas');w.width=CW*4;w.height=CH;const v=w.getContext('2d');for(let i=0;i<4;i++)v.drawImage(m,i*CW,0);g.drawImage(w,0,0);s.F=c;s.ok=1};
+  s.im.onload=()=>{s.im.onload=null;const go=()=>setTimeout(bake,0);s.im.decode?s.im.decode().then(go,go):go()};
   s.im.onerror=()=>{s.bad=1;setTimeout(()=>{if(SH[cls]===s)delete SH[cls]},4000)};s.im.src=`art/field/jobfx_${cls}.webp?v=1`;return s}
 
 /* ---------- state: kept beside the player objects, never in them ---------- */
-const ST=new WeakMap(),LIVE=new Set(),SEEN=new Map();let cur=null,tickT=0,E=null;
+const ST=new WeakMap(),LIVE=new Set(),SEEN=new Map();let cur=null,cd=1/* the way your own hero faces */,tickT=0,E=null;
 /* another player's record is made anew whenever they send their whole state, and changing class is just that: so they are known by uid */
 function key(ent){if(!ent||!ent.uid)return ent;let s=SEEN.get(ent.uid);if(!s){if(SEEN.size>200)SEEN.delete(SEEN.keys().next().value);SEEN.set(ent.uid,s={cls:'',old:null,at:-9,ent})}s.ent=ent;return s}
 function begin(ent,o){ent=key(ent);const st={t0:clock()-(o.at||0),cls:o.cls,old:o.old||null,neu:o.neu||null,swapped:!o.old,sw:o.old?0:SWAP,fired:{},snd:o.snd||null,done:o.done||null,seed:Math.floor(Math.random()*997),mine:!!o.mine};
@@ -49,9 +50,9 @@ function tick(){for(const st of LIVE){let t=T(st);
 
 /* ---------- drawing: origin at the hero's feet, plain blending so the paint keeps its own colour on snow, sand and at night ---------- */
 let g=null,lite=false,S=null,fr=false;
-/* top-row picture i standing on the feet, z = size, up = how much of it has risen (0..1, revealed from the ground) */
+/* top-row picture i standing on the feet, z = size, up = how tall it stands so far (0..1, growing from the ground) */
 const FOOT={knight:372,elf:369,mage:344};
-function col(cls,i,z,a,up=1,dy=0){if(a<=.01||up<=0)return;const src=fr?S.F:S.im,k=z*.25,w=CW*k,f=FOOT[cls],y0=f*(1-up),h=CH-y0;g.globalAlpha=Math.min(1,a);g.drawImage(src,i*CW,y0,CW,h,-w/2,5+(y0-f)*k+dy,w,h*k)}
+function col(cls,i,z,a,up=1,dy=0){if(a<=.01||up<=0)return;const src=fr?S.F:S.im,k=z*.25,w=CW*k,f=FOOT[cls]*k*up;g.globalAlpha=Math.min(1,a);g.drawImage(src,i*CW,0,CW,CH,-w/2,5-f+dy,w,CH*k*up)}
 /* bottom-row picture i centred on x,y; s = px per 288; rot */
 function bit(i,x,y,s,a,rot){if(a<=.01||s<=0)return;const h=s*CH/CW;g.globalAlpha=Math.min(1,a);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(S.im,i*CW,CH,CW,CH,-s/2,-h/2,s,h);g.restore()}else g.drawImage(S.im,i*CW,CH,CW,CH,x-s/2,y-h/2,s,h)}
 /* a ring painted at the ground's angle, turned on the ground */
@@ -100,10 +101,10 @@ function paint(c,lq,mob,front){const st=get(cur);if(!st)return;S=art(st.cls);if(
 function light(st,ent){try{const t=T(st),a=sm(.1,.8,t)*(1-sm(1.4,END,t));if(a>.02&&E){const[X,Y]=st.mine?E.isoP():E.isoH(ent.dx,ent.dy);E.lights.push([X,Y-26,64,PAL[st.cls].l,.13*a])}}catch(e){}}
 
 /* ---------- which hero is drawn: the old look until the change, then the new one with the weapon raised while standing still ---------- */
-const K=window.KSPR;
+const K=window.KSPR;let P0=()=>null;
 /* frames of the approved attack sheet: weapon up, held, back to the guard */
 const POSE={knight:t=>t<1.75?1:0,elf:t=>t<1.45?3:t<1.7?5:0,mage:t=>t<1.8?1:0};
-if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;
+if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;const none={};P0=(look,d,an)=>{const l=K.last;const r=oPick.call(K,look,d,an,0,1,an==='sA'&&K.me||none/* as your own: this also fetches the extra blows of the new weapon now, not in the middle of the light */);K.last=l;return r};
   /* another player: notice the class turning from squire, once, while they are on screen */
   function watch(ent,look){const s=key(ent),t=performance.now()/1000,near=t-s.at<6/* seen as an apprentice a moment ago, not on an earlier visit */;if(s===ent)return;
     if(near&&s.cls==='squire'&&PAL[look.cls]&&!ST.get(s))begin(ent,{cls:look.cls,old:s.old&&K.has(s.old)?s.old:null,neu:look});
@@ -111,7 +112,7 @@ if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;
   K.pick=function(look,d,an,walk,k,ent){
     if(ent&&ent!==K&&look){
       if(ent!==K.me)watch(ent,look);
-      cur=ent;const st=get(ent);
+      if(ent===K.me)cd=d;cur=ent;const st=get(ent);
       if(st){tick();st.d=d;const t=T(st);
         if(!st.swapped&&st.old)return oPick.call(K,st.old,d,an,walk,k,ent);
         /* walking, attacking or being hit always shows its own motion */
@@ -121,10 +122,16 @@ if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;
   /* while the old look is still showing, do not hide the hero until the new set arrives (ent: another player's record) */
   K.wait=function(look,mine,ent){const e=mine?K.me:ent;if(ent&&look)watch(ent,look);const st=e&&ST.get(key(e));if(st&&!st.swapped&&st.old&&K.has(st.old,!!mine))return false;return oWait.apply(K,arguments)}}
 
+/* the first draw of a new figure's strip costs a long pause (the graphics card gets it then), so each strip the change will show is drawn once,
+   tiny and unseen, a few frames apart, while the player is still in the window or the light is still rising */
+let WQ=[],wt=0,wc=null;const WD=new Set();
+function warm(look,d){for(const an of['idle','sA','walk'])WQ.push([look,d,an,performance.now()]);if(!wt)wt=setInterval(()=>{const q=WQ[0];if(!q||performance.now()-q[3]>20000){WQ.shift();if(!WQ.length){clearInterval(wt);wt=0}return}
+    if(!K.has(q[0],true))return;WQ.shift();const f=P0(q[0],q[1],q[2]);if(!f||WD.has(f.f.s.c))return;if(WD.size>40)WD.clear();WD.add(f.f.s.c);if(!wc){wc=document.createElement('canvas');wc.width=wc.height=8}const x=wc.getContext('2d'),c=f.f.s.c;x.drawImage(c,0,0,c.width,c.height,0,0,8,8);x.getImageData(0,0,1,1)},70)}
+
 window.JOBFX={on:true,v:3,PAL,env(e){E=e},
   /* read a class's picture and the hero's new look before they are needed */
-  pre(cls,look){art(cls);if(look&&K)try{K.has(look,true)}catch(e){}},
-  start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{K.has(o.neu,true)}catch(e){}
+  pre(cls,look){art(cls);if(look&&K)try{K.has(look,true);warm(look,cd)}catch(e){}},
+  start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{K.has(o.neu,true);warm(o.neu,cd)}catch(e){}
     begin(ent,{...o,mine:true,old:o.old&&K&&K.has(o.old,true)?o.old:null});return true},
   back(c,lq,mob){paint(c,lq,mob,false)},front(c,lq,mob){paint(c,lq,mob,true)},
   active:ent=>!!get(ent),live:()=>LIVE.size,setClock(f){clock=f||(()=>performance.now()/1000)}};

@@ -66,7 +66,7 @@ let askAt=0;
 function state(w){const g=box.querySelector('.go');if(!g)return;const k=w?'w':view==='ask'&&now()-askAt<.6?'l':'';const s=k+view+sel;if(box.dataset.w===s)return;box.dataset.w=s;
   g.disabled=!!k||!sel;g.textContent=w?(w[0]==='전'?'전투 중':'잠시 후'):view==='ask'?'전직하기':sel?NM[sel]+' 전직':'전직하기';const l=box.querySelector('.ln,.qs .w');if(l&&view!=='more'){if(w){l.dataset.o=l.dataset.o||l.textContent;l.textContent=w;l.classList.add('w')}else if(l.dataset.o){l.textContent=l.dataset.o;if(l.classList.contains('ln'))l.classList.remove('w');delete l.dataset.o}}}
 /* PC: under the zone name and party. Phone: the button sits there too, the open window takes the corner itself so the stick and the hero stay clear */
-function place(){let y=8;for(const id of['zRow','ptyBox']){const e=$(id);if(!e||!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.width&&r.left<270&&r.bottom<innerHeight*.55)y=Math.max(y,r.bottom+8)}
+function place(){let y=8;for(const id of['zTag','clk','ptyBox']){const e=$(id);if(!e||!e.offsetParent)continue;const r=e.getBoundingClientRect();if(r.width&&r.left<270&&r.bottom<innerHeight*.55)y=Math.max(y,r.bottom+8)}
   btn.style.top=Math.round(y)+'px';box.style.top=document.body.classList.contains('touch')?'calc(6px + env(safe-area-inset-top))':Math.round(y)+'px'}
 function show(){if(!can()||open()||busy())return;if(E.uiOpen)E.closeUI();note.hidden=true;view='pick';sel=null;E.SND.play('open');place();box.hidden=false;btn.hidden=true;draw()}
 function hide(){if(!open())return;E.SND.play('click');box.hidden=true;tick()}

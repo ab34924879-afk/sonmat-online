@@ -30,14 +30,14 @@
   const M={
     vh(f){VH=f},
     /* the look has a drawn staff set whose crystal is known */
-    on(P,eq){const v=P.cls=='mage'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq})&&KSPR.wvar({g:P.gender,cls:P.cls,eq});return v=='s2h'||ALL&&v=='s1h'?v:''},
+    on(P,eq){if(P.cls=='squire')/* 견습의 한손 지팡이 */return window.SQWPN&&SQWPN.tip&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq})&&KSPR.wvar({g:P.gender,cls:P.cls,eq})=='staff'?'staff':'';const v=P.cls=='mage'&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq})&&KSPR.wvar({g:P.gender,cls:P.cls,eq});return v=='s2h'||ALL&&v=='s1h'?v:''},
     /* told by drawPlayer each frame: which frame of the attack sheet is up (row, f), the foot in the cell and the lean of the body → crystal in px from the hero's feet */
-    pose(P,v,an,row,f,fx,fy,lx,ly,t){now=null;nowV=v;const id=v&&(P.gender=='f'?'f':'m')+v[1],s=v&&(window.STAFF2&&STAFF2.tip[id]/* B-132 the two-handed sheets have their own table (sprite/staff2.js) */||TIP[id]);if(!s||!/^(s[ABCE]|shot|c[BCD])$/.test(an))return;const r=s[row];if(!r)return;now=[r[f*2]*PX-fx+lx,r[f*2+1]*PX-fy+ly];nowT=t},
+    pose(P,v,an,row,f,fx,fy,lx,ly,t){now=null;nowV=v;const id=v&&(P.gender=='f'?'f':'m')+v[1],s=v&&(v=='staff'?SQWPN.tip[P.gender=='f'?'f':'m']:window.STAFF2&&STAFF2.tip[id]/* B-132 the two-handed sheets have their own table (sprite/staff2.js) */||TIP[id]);if(!s||!/^(s[ABCE]|shot|c[BCD])$/.test(an))return;const r=s[row];if(!r)return;now=[r[f*2]*PX-fx+lx,r[f*2+1]*PX-fy+ly];nowT=t},
     tip(t){return now&&t-nowT<.12?now:null},
     /* the two-handed staff is up */
     two(){return !!window.STAFF2&&nowV=='s2h'},
     /* a spell was loosed */
-    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:Math.min(M.two()?.125:q.k=='fire'?HOLD:.165/* the frost cast lifts the short staff a little longer */,Math.max(0,d-r)/q.sp*.6)/* until the staff is out */,c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
+    loose(q,P,r){const d=q.m?Math.hypot(q.m.x-q.x,q.m.y-q.y):4;q.mw={x:P.x,y:P.y,r,d,hold:Math.min(M.two()?.125:q.k=='fire'||q.k=='eb'?HOLD:.165/* the frost cast lifts the short staff a little longer */,Math.max(0,d-r)/q.sp*.6)/* until the staff is out */,c:q.k=='fire'?'fire':q.spd&&q.spd.hk=='frost'?'frost':'star'}},
     /* one flying spell: f(x,y,angle,X offset,Y offset) draws the game's own picture of it at its shown place */
     fly(ctx,q,X,Y,P,o,f){const w=q.mw,iso=o.iso;
       if(q.t<w.hold&&!w.l){const s=M.tip(o.time);if(s){const A=iso(P.x,P.y);w.s=s;gather(ctx,A[0]+s[0],A[1]+s[1],cl(0,1,q.t/w.hold),COL[w.c],1)}return}

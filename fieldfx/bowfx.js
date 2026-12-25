@@ -30,7 +30,7 @@
   /* the spot the hit is shown at (same rule as fieldfx/hitfeel.js) */
   function spot(m,iso,A){const[X,Y]=iso(m.x,m.y);let dx=X-A[0],dy=Y-A[1];const l=Math.hypot(dx,dy)||1,h=cl(16,120,VH(m)),r=cl(6,30,h*.3)*.6;dx/=l;dy/=l;return[X-dx*r,Y-h*.5-dy*r*.45]}
   /* the bow hand of a figure facing game direction d, in game px from its feet */
-  function hand(g,d){const row=((d%8)+14)%8,H=HAND[g=='f'?'f':'m'][row];return[(H[0]-FOOTX[row])*PX,(H[1]-FOOTY)*PX]}
+  function hand(g,d){const row=((d%8)+14)%8,/* g 's..': 견습의 활 (sprite/squirewpn2.js) */H=(g[0]=='s'&&window.SQWPN&&SQWPN.hand||HAND)[g.slice(-1)=='f'?'f':'m'][row];return[(H[0]-FOOTX[row])*PX,(H[1]-FOOTY)*PX]}
   /* where the arrow is shown (q.bo: offset from the game's own path, angle, way flown): bow hand → hit spot. Returns the bow hand's spot, null while it is held on the string */
   function path(q,X,Y,o){if(q.t<HOLD&&!q.bo)return null;const w=q.bw,iso=o.iso;if(!q.bo){w.l=hand(o.g,o.d);w.p0=null;if(o.p){/* he may already be leaping back: start at the bow as it is now */w.x=o.p.x;w.y=o.p.y}}
     const A=iso(w.x,w.y),s=[A[0]+w.l[0],A[1]+w.l[1]];

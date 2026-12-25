@@ -38,11 +38,14 @@ const WV=Q.get('wlook')!=='0';
    Hold the flare frame through the blow so the brightest frame and the hit are on screen together; the fade (index 4) plays one step later and index 5 is left out */
 const AMAP={s1h:[0,1,2,3,3,4,6,7],s2h:[0,1,2,3,3,4,6,7]};
 const WSETS={knight_m:['dagger','w1h','w2h'],knight_f:['dagger','w1h','w2h'],elf_m:['sword'],elf_f:['sword'],mage_m:['s1h','s2h'],mage_f:['s1h','s2h']};
+/* B-144 the squire's dagger and two-handed greatsword (sprite/squirewpn.js) */if(window.SQWPN){WSETS.squire_m=WSETS.squire_f=['dagger','w2h','bow','staff'];AMAP.staff=AMAP.s1h}
 function wvar(look){const v=wv0(look),L=look&&WSETS[look.cls+'_'+look.g];return v&&L&&L.includes(v)?v:''}
 function wv0(look){if(!WV||!look||!look.eq||!look.eq.w)return'';let it=null;try{it=K.item?K.item(look.eq.w):null}catch(e){}if(!it)return'';
   if(look.cls==='knight'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'w1h';
   if(look.cls==='mage'&&it.kind==='staff')return it.hands===1?'s1h':'s2h';
   if(look.cls==='elf'&&it.kind==='sword')return'sword';
+  if(window.SQWPN&&look.cls==='squire'&&it.kind==='sword')return it.dagger?'dagger':it.hands===2?'w2h':'';
+  /* 견습의 활과 지팡이 (sprite/squirewpn2.js) */if(window.SQWPN&&look.cls==='squire'&&(it.kind==='bow'||it.kind==='staff'))return it.kind;
   return''}
 function setFor(cls,g,v){
   if(v){const b=cls+'_'+g+'_'+v+'_',w={C:300,B:194},o={walk:{src:b+'walk8.webp',n:8,...w,base:cls+'_'+g+'_walk8_claude.webp'},idle:{src:b+'idle6.webp',n:6,...w},atk:{src:b+'attack8.webp',n:8,...w,map:AMAP[v]},
@@ -160,8 +163,8 @@ K.wait=function(look,mine){if(!K.on||!look)return false;const SH=sheets(look,min
   const t=performance.now();if(!WT.has(SH))WT.set(SH,t);return t-WT.get(SH)<12000};
 function fade(SH){if(!WT.has(SH))return 1;let r=0;for(const a in SH)if(a!=='used'&&a!=='hdMB'&&SH[a].rt>r)r=SH[a].rt;const v=(performance.now()-r)/260;if(v>=1){WT.delete(SH);return 1}return Math.max(0,v)}K.isHD=isHD;K.wvar=wvar;
 Object.defineProperty(K,'sheets',{get:()=>SETS.knight_m||null});
-function out(S,row,k,shSrc,shK){const s=S.strips[row],d=(S.C-222)/2;
-  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d)*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[shSrc||S.src]?shxOf(SHADOWX[shSrc||S.src][row],shSrc?shK:k):2}}
+function out(S,row,k,shSrc,shK){const s=S.strips[row],sd=window.SQWPN&&SQWPN.off[S.src],d=(S.C-222)/2;/* sd: a figure drawn aside in its cell to make room for a long sword (B-144) */
+  return{f:{s,sx:k*s.w},sc:K.H/(S.B*S.q),foot:[(AX[row]+d+(sd?sd[row]:0))*S.q,(202+d*2)*S.q],hd:!!S.hd,shx:S.hd&&window.SHADOWX&&SHADOWX[shSrc||S.src]?shxOf(SHADOWX[shSrc||S.src][row],shSrc?shK:k):2}}
 function shxOf(v,k){return Array.isArray(v)?v[k]||0:v||0}
 /* d: game direction (0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE); an, k: the 3D animation and frame chosen for this hero;
    ent: the hero (the player or another player), which keeps its own death clock.
@@ -177,7 +180,7 @@ K.pick=function(look,d,an,walk,k,ent){if(!K.on||!look)return null;ent=ent||K;
   else if(an==='hit'){S=SH.hit;f=k?1:0}
   else if(an==='die'){S=SH.die;const t=performance.now();if(!ent.kDieT)ent.kDieT=t;f=Math.min(4,Math.floor((t-ent.kDieT)/140))}
   if(!S||!S.ready)return null;
-  if(MIXON&&S!==SH.die){const own=ent===K.me,X=mixSheet(look,SH,an,own||S===SH.atk,own);if(X&&(own?ent.mix:S===SH.atk)&&f>0&&f<7){K.n++;K.last=[an,row,f];const o=out(X,row,f-1,SH.atk.src,f);o.a=1;return o}}
+  if(MIXON&&S!==SH.die){const own=ent===K.me,X=mixSheet(look,SH,an,own||S===SH.atk,own);if(X&&(own?ent.mix:S===SH.atk)&&f>0&&(f<7||f===7&&row===0&&X.n>6)){K.n++;K.last=[an,row,f];const o=out(X,row,f-1,SH.atk.src,f);o.a=1;return o}}
   K.n++;/* draw count, read by the test harness */K.last=[an,row,f];const o=out(S,row,f);o.a=fade(SH);return o};
 /* b449: start downloading your own hero's sheets as soon as this file runs (the save already says who you are), not when the field first draws.
    The class's plain set only; a weapon's own set follows once the items are known (the plain set covers it meanwhile). */
@@ -192,17 +195,21 @@ try{const a=sessionStorage.getItem('af-acct'),sl=sessionStorage.getItem('af-slot
    there is no room, the approved swing plays. Timing, reach and damage are the game's own and know nothing about which picture is shown. */
 const MIXON=Q.get('atkmix')!=='0',MIX={knight_m_w1h:{sB:'back6v2',sC:'over6v2',sE:'thrust6v3'}};
 /* B-138 the squire has two: the approved swing and a backhand, one after the other (sprite/squireatk.js) */if(window.SQATK)MIX.squire_m=MIX.squire_f={sB:'back6'};
+/* B-144 so do its dagger (cut, thrust) and greatsword (downward cut, level cut); thrust:1 = the second blow is a thrust */
+if(window.SQWPN)for(const g of'mf'){MIX['squire_'+g+'_dagger']={sB:'thrust6'};MIX['squire_'+g+'_w2h']={sB:'back7'}}/* back7: a 7th picture, used facing the viewer only, brings the sword back up into the guard */
 function mixKey(look){const v=look&&wvar(look),k=look?look.cls+'_'+look.g+(v?'_'+v:''):'';return MIXON&&MIX[k]?k:''}
 /* the extra sheets of a look nobody has shown for a minute are let go (they load again on the next such blow) */
 let relT=0;function mixFree(){const t=performance.now();if(t-relT<5000)return;relT=t;for(const k in SETS){const s=SETS[k];if(s&&s.mv&&t-(s.used||0)>60000){for(const a in s.mv)s.mv[a].strips=null;if(s.hdMB)s.hdMB-=s.mv.sB.mb;s.mv=null}}}
 function mixSheet(look,SH,an,load0,own){mixFree();const k=mixKey(look);if(!k||SH!==SETS[k])return null;
   /* not enumerable: the set's own loops (ready, bad, fade, trim) keep looking at the five approved sheets only */
-  if(!SH.mv){if(!load0||!MIX[k][an]&&!own)return null;const mv={};for(const a in MIX[k])mv[a]={src:k+'_atk_'+MIX[k][a]+'.webp',C:300,n:6,B:194,hd:SH.atk.hd};
+  if(!SH.mv){if(!load0||!MIX[k][an]&&!own)return null;const mv={};for(const a in MIX[k])mv[a]={src:k+'_atk_'+MIX[k][a]+'.webp',C:300,n:MIX[k][a]==='back7'?7:6,B:194,hd:SH.atk.hd};
     const mb=setMB(mv,SH.atk.hd);if(!own&&SH.hdMB&&hdUsed()+mb>HDMB)return null;if(SH.hdMB)SH.hdMB+=mb;for(const a in mv){mv[a].mb=mb;load(mv[a])}Object.defineProperty(SH,'mv',{value:mv,writable:true,configurable:true})}
   const S=SH.mv[an];return S&&S.ready?S:null}
 K.mixes=look=>!!mixKey(look);
 /* this look strikes with two motions in turn, and keeps the plain hit look and trail it always had */
 K.pair=look=>mixKey(look).startsWith('squire');
+/* blow an of this look is a straight thrust */
+K.stab=(look,an)=>an==='sE'||(MIX[mixKey(look)]||{})[an]==='thrust6';
 /* the sheet the blade trail should follow for blow an, or '' for the approved one */
 K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an):null;return S?S.src:''};
 /* how that blow reads on the struck body, from the drawn blade tips: the edge crosses the screen along x,y (none for a thrust); at contact the blade's point is tx,ty px from
@@ -210,10 +217,12 @@ K.mixSrc=(look,an)=>{const S=K.me&&K.me.mix?mixSheet(look,SETS[mixKey(look)],an)
 /* where the blade is drawn in frame k (4 contact, 5, 6 just after it): its point x,y in px from the feet, the way it points, its length; null for any other frame */
 K.blade=(look,an,row,k)=>{const s=an==='sA'?mixKey(look)+'_attack8.webp':K.mixSrc(look,an),T=window.BLADEPOS&&BLADEPOS[s],b=T&&T[row]&&T[row][k-4];return b?{x:b[0]*K.H,y:b[1]*K.H,bx:b[2],by:b[3],l:b[4]*K.H}:null};
 K.mixBlow=(look,an,row)=>{
+  /* B-144 the squire's greatsword: straight down, then level round the body */
+  if(window.SQWPN&&SQWPN.way){const s=an==='sA'?mixKey(look)+'_attack8.webp':K.mixSrc(look,an),w=SQWPN.way[s],t=window.BLADETIP&&BLADETIP[s];if(w&&t&&t[row]&&t[row][4]){const[x,y,bx,by]=w[row];return{tx:t[row][4][0]*K.H,ty:t[row][4][1]*K.H,x,y,bx,by,plain:1,soft:SQWPN.soft}}}
   /* the approved swing keeps its own trail; only its contact blade is told here, so its hit effect can be shaped too (base:1) */
   if(an==='sA'){const b=K.blade(look,an,row,4);return b&&{tx:b.x,ty:b.y,bx:b.bx,by:b.by,base:1}}
   const T=window.BLADETIP&&BLADETIP[K.mixSrc(look,an)];if(!T||!T[row])return null;
-  const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:an==='sE'};if(K.pair(look))o.plain=1;if(o.thrust)return o;
+  const a=T[row][3],b=T[row][4];if(!a||!b||b.length<4)return null;const o={tx:b[0]*K.H,ty:b[1]*K.H,bx:b[2],by:b[3],thrust:K.stab(look,an)};if(K.pair(look))o.plain=1;if(o.thrust)return o;
   const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y);if(l<.05)return null;o.x=x/l;o.y=y/l;return o};
 window.KSPR=K;
 })();

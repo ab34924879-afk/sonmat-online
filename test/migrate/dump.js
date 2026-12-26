@@ -1,0 +1,7 @@
+// 가상 Firebase에서 저장본, 성장 씨앗, 무기 숙련을 한 묶음으로 내려받는다. 가상 서버(127.0.0.1)가 아니면 하지 않는다
+const C=require('crypto');
+const val=v=>'nullValue'in v?null:'integerValue'in v?Number(v.integerValue):'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'stringValue'in v?v.stringValue:'arrayValue'in v?(v.arrayValue.values||[]).map(val):'mapValue'in v?obj(v.mapValue.fields):(()=>{throw new Error('모르는 값 '+JSON.stringify(v))})(),obj=f=>Object.fromEntries(Object.entries(f||{}).map(([k,v])=>[k,val(v)]));
+async function coll(base,name,headers){const L=[];let t='';do{const r=await fetch(base+name+'?pageSize=300'+(t?'&pageToken='+encodeURIComponent(t):''),{headers});if(!r.ok)throw new Error(name+' '+r.status);const j=await r.json();for(const d of j.documents||[])L.push({uid:d.name.split('/').pop(),f:obj(d.fields),ut:d.updateTime});t=j.nextPageToken}while(t);return L.sort((a,b)=>a.uid<b.uid?-1:1)}
+async function dump(base,headers){if(!/^http:\/\/127\.0\.0\.1:/.test(base))throw new Error('가상 서버가 아닌 곳에서는 내려받지 않음');const o={v:1};o.saves=(await coll(base,'saves',headers)).map(d=>({uid:d.uid,id:d.f.id,data:d.f.data,t:d.f.t,...(d.f.rv?{rv:true}:{}),...(d.f.gm?{gm:true}:{}),ut:d.ut}));o.growth=(await coll(base,'growth',headers)).map(d=>({uid:d.uid,...d.f,ut:d.ut}));o.mastery=(await coll(base,'mastery',headers)).map(d=>({uid:d.uid,doc:d.f,ut:d.ut}));return o}
+const sum=o=>C.createHash('sha256').update(JSON.stringify(o)).digest('hex');
+module.exports={dump,sum};

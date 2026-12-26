@@ -1,0 +1,16 @@
+// 무기 숙련 문서(mastery/{uid})를 캐릭터와 함께 옮긴다. 문서는 글자 하나 바꾸지 않고 통째로 옮기고, 캐릭터에는 고유 ID만 적어 잇는다
+// 잇지 못한 기록도 버리지 않는다: 문서는 새 저장소에 그대로 있고, 까닭을 목록에 남긴다
+const canon=v=>v&&typeof v==='object'?Array.isArray(v)?v.map(canon):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,J=v=>JSON.stringify(canon(v));
+const cnt=k=>Array.isArray(k)&&k.length===5&&k.every(n=>Number.isSafeInteger(n)&&n>=0),idOk=v=>typeof v==='string'&&/^[0-9a-f]{16}$/.test(v);
+// 기록의 주인이 맞나: functions/mastery.js 의 same 과 같다
+const same=(r,c)=>r.nm===c.nm&&!(c.lv===1&&r.lv>=2);
+// heroes: 칸 → {nm,lv,moved}. 돌려주는 것: 이을 것 [[칸,ID]], 확인할 것 [{slot,id,why}]
+function link(doc,heroes,seen){const L=[],odd=[],no=(slot,r,why)=>odd.push({slot,id:r&&r.id||'',nm:r&&r.nm,why});if(!doc||typeof doc!=='object'||!doc.s||typeof doc.s!=='object')return{L,odd:[{slot:null,id:'',why:'읽을 수 없는 숙련 문서'}]};
+ for(const slot of Object.keys(doc.s)){const r=doc.s[slot],h=heroes[slot];if(!['0','1','2'].includes(slot)||!r||!cnt(r.k)||!idOk(r.id)){no(slot,r,'기록이 깨짐');continue}if(seen.has(r.id)){no(slot,r,'같은 고유 ID가 둘');continue}seen.add(r.id);if(!h)no(slot,r,'이 칸에 캐릭터가 없음');else if(!same(r,h))no(slot,r,'이 칸의 캐릭터가 다른 캐릭터임');else if(!h.moved)no(slot,r,'캐릭터를 옮기지 않아 함께 보류');else L.push([+slot,r.id])}
+ for(const r of Array.isArray(doc.old)?doc.old:[]){if(!r||!cnt(r.k)||!idOk(r.id))no(null,r,'지운 캐릭터의 기록이 깨짐');else if(seen.has(r.id))no(null,r,'같은 고유 ID가 둘');else seen.add(r.id)}return{L,odd}}
+const make=db=>db.exec('CREATE TABLE IF NOT EXISTS mastery(uid TEXT PRIMARY KEY,data TEXT)');
+const rows=db=>db.prepare("SELECT 1 FROM sqlite_master WHERE name='mastery'").get()?db.prepare('SELECT uid,data FROM mastery ORDER BY uid').all().map(r=>({uid:r.uid,doc:JSON.parse(r.data)})):[];
+// 대조할 셈: 무기별 처치 수, 고른 칭호, 고유 ID, 지운 기록을 원본과 새 저장소에서 똑같이 센다
+const WN=['단검','한손검','양손검','활','지팡이'];
+function sums(list){const o={},add=(k,n=1)=>o[k]=(o[k]||0)+(Number(n)||0);for(const{doc}of list){add('숙련 문서');for(const[g,L]of[['',Object.values(doc&&doc.s||{})],['지운 ',Array.isArray(doc&&doc.old)?doc.old:[]]])for(const r of L){if(!r)continue;add(g+'숙련 기록');WN.forEach((w,i)=>add(g+'처치 '+w,r.k&&r.k[i]));if(r.sel)add(g+'고른 칭호 '+r.sel);if(r.id)add('ID '+r.id);if(r.end)add('지운 시각의 합',r.end)}}return o}
+module.exports={canon,J,link,make,rows,sums,WN};

@@ -98,12 +98,14 @@ function paint(){const s=S[step];if(!s)return;el.classList.remove('ok');
   if(s.go){const b=document.createElement('button');b.className='go';b.type='button';b.tabIndex=-1;b.textContent=s.go;b.onclick=e=>{e.currentTarget.blur();step==N?finish():next()};B.append(b)}
   el.querySelector('.tX').style.display=step==1||step==N?'none':'';
   requestAnimationFrame(()=>el.classList.add('on'))}
-function go(n){step=n;A.P().tut=n;try{A.save()}catch(e){}paint();place()}
+function go(n){step=n;A.P().tut=n;try{A.save()}catch(e){}paint();place();win()}
+/* an open window keeps clear of the card: let it fit again when the card changes or goes */
+function win(){if(window.keepWin)requestAnimationFrame(window.keepWin)}
 function next(){if(step>=N)return finish();go(step+1)}
 /* a step done by the player: a short "잘했어요" on the card, then the next one */
 function done(to){if(busy||!on)return;busy=true;el.classList.add('ok');try{A.snd('equip')}catch(e){}
   setTimeout(()=>{busy=false;if(!on)return;go(to||step+1)},900)}
-function stop(){on=false;step=0;cancelAnimationFrame(raf);raf=0;if(el){el.classList.remove('on');ring.style.display='none';arrow.style.display='none'}}
+function stop(){on=false;step=0;cancelAnimationFrame(raf);raf=0;if(el){el.classList.remove('on');ring.style.display='none';arrow.style.display='none';win()}}
 function finish(){const P=A.P();P.tut=0;try{A.save()}catch(e){}try{A.snd('lvl')}catch(e){}stop()}
 function skip(){const P=A.P();P.tut=0;try{A.save()}catch(e){}stop();try{A.toast('안내를 껐어요 · 설명서에서 다시 볼 수 있어요')}catch(e){}}
 /* the card sits in the free strip between the zone label and the minimap (phones have little height to spare) */

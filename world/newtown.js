@@ -71,6 +71,19 @@ PL.post=()=>{const ci=PL.ci,cj=PL.cj,q0=(a,b)=>id(ci+a,cj+b);{const[px,py]=PL.ap
    [px-5,py+4,7],[px+5,py+3,7],[-1,-22,7],[8,-19,7],[px+5,py-3,5],[px+6,py+5,5],[px-7,py+3,17],[px-8,py+2,12],[px+6,py+1,1],[px+1,py-3,38],[px+1,py+3,40]]){const q=q0(Math.floor(a),Math.floor(b));if(!O[q]||O[q]==6)if(T[q]==GR||o==7||o>=38)O[q]=o}
  PL.wall();
 };
+/* Collision uses the grounded footprint, not the full sprite (roof, hanging sign or
+   weapons). Dimensions are in world tiles, relative to each image's bottom anchor.
+   The same placement list serves drawing and collision; hidden art has no footprint. */
+const PROP_LIST=[['dummy',8.6,5.2,44],['dummy',10.8,5.2,44],['dummy',13,5.2,44],['target',13,8,48],['rack',6.5,8.6,70],['stallA',-13.1,8.4,92],['stallB',-13.9,3.5,92],['stallA',-15.3,5.4,92],['stallA',6,5,108],['sign',5.3,-18.6,66],['table',4.1,-3.6,84],['table',9.2,-2.5,84],['table',10.4,-2.4,1],['board',3.2,10.2,66],['bench',3.6,-3.6,54],['bench',-3.6,-3.9,54],['bench',24.5,20,54],['bench',2.6,22.2,54]],
+ PROP_SHAPE={fountain:[-1.15,-1.15,1.5],dummy:[-.14,-.14,.22],target:[-.35,-.35,.34],rack:[-.46,-.46,.64,.29],
+ stallA:[-.69,-.64,.73,.65],stallB:[-.63,-.63,.68,.66],sign:[-.15,-.15,.21],
+ table:[-.55,-.55,.67,.62],board:[-.35,-.35,.53,.22],bench:[-.32,-.32,.53,.26]};
+const PROP_BUCKETS=new Map();
+function initPropCollision(){PROP_BUCKETS.clear();for(const[k,x,y,w]of [['fountain',1.9,1.9,150],...PROP_LIST]){if(w<=1)continue;const[a,b,hx,hy]=PROP_SHAPE[k],scale=k==='stallA'?w/92:1,cx=PL.ci+x+a*scale,cy=PL.cj+y+b*scale,rX=hx*scale,rY=(hy??hx)*scale,p={cx,cy,rX,rY,circle:hy===undefined};
+ for(let j=Math.floor(cy-rY);j<=Math.floor(cy+rY);j++)for(let i=Math.floor(cx-rX);i<=Math.floor(cx+rX);i++){if(i<0||j<0||i>=N||j>=N)continue;const q=id(i,j);let b=PROP_BUCKETS.get(q);if(!b)PROP_BUCKETS.set(q,b=[]);b.push(p)}}}
+function propsHit(x,y,r=0){if(!PROP_BUCKETS.size||Math.abs(x-PL.ci)>28+r||Math.abs(y-PL.cj)>28+r)return false;
+ for(let j=Math.floor(y-r);j<=Math.floor(y+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){if(i<0||j<0||i>=N||j>=N)continue;const b=PROP_BUCKETS.get(id(i,j));if(!b)continue;for(const p of b){const dx=Math.max(0,Math.abs(x-p.cx)-r),dy=Math.max(0,Math.abs(y-p.cy)-r);if(p.circle?dx*dx+dy*dy<p.rX*p.rX:dx<p.rX&&dy<p.rY)return true}}
+ return false}
 /* drawing */
 const PLI={};for(const k of['acover_p','acover_w1','acover_w2','arena3_b','arena3_f','arena3_k','arena3_n','sign','inn','guard','store','house1','house2','gateA','gateB','fountain','dummy','target','rack','board','stallA','stallB','table','bench','hall']){const m=new Image();m.src='art/town/'+k+'.webp?v=1';PLI[k]=m}
 function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI[k];if(!m.naturalWidth)return;const[X,Y]=iso(ci+x,cj+y),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>W||Y-h>H||Y+80<0)return;
@@ -82,7 +95,7 @@ function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI
  plArena(list);PL.cover.draw(list);
  {const q=PLI.arena3_b;if(NK>.02){const[X,Y]=iso(ci+5.3,cj-18.6);lights.push([X-14,Y-62,46,'255,190,110',.34*NK])}if(NK>.02&&q.naturalWidth){const[X,Y]=iso(ci+AB.x+3.8+AG,cj+AB.y+3.8+AG),e=AZ.L*ARK,g=(AZ.L-AZ.o)*ARK,u=(AZ.k-AZ.y)*ARK,v=(AZ.p-AZ.y)*ARK;if(X>-420-e&&X<W+420+e&&Y>-60&&Y<H+520)for(const[lx,ly]of[[-254-e,-264+u],[253+e,-264+u],[-193-g,-148+v],[186+g,-134+v]])lights.push([X+lx,Y+ly,88,'255,176,92',.32*NK])}}
  for(const[k,x,y]of[['gateA',.5,-16.9],['gateA',.5,18.1],['gateB',-16.9,.5],['gateB',18.1,.5]])put(k,x,y,195,ci+cj+x+y+.3,{dy:42,li:[[-45,-46,62],[45,-18,62]]});
- for(const[k,x,y,w]of[['dummy',8.6,5.2,44],['dummy',10.8,5.2,44],['dummy',13,5.2,44],['target',13,8,48],['rack',6.5,8.6,70],['stallA',-13.1,8.4,92],['stallB',-13.9,3.5,92],['stallA',-15.3,5.4,92],['stallA',6,5,108],['sign',5.3,-18.6,66],['table',4.1,-3.6,84],['table',9.2,-2.5,84],['table',10.4,-2.4,1],['board',3.2,10.2,66],['bench',3.6,-3.6,54],['bench',-3.6,-3.9,54],['bench',24.5,20,54],['bench',2.6,22.2,54]])if(w>1)put(k,x,y,w,ci+cj+x+y,k.startsWith('stall')?{li:[[0,-52,58]]}:{});
+ for(const[k,x,y,w]of PROP_LIST)if(w>1)put(k,x,y,w,ci+cj+x+y,k.startsWith('stall')?{li:[[0,-52,58]]}:{});
  {const L=window.FIELDART&&FIELDART.want('garden');if(L)for(const[n,x,y]of[[5,-9.5,-9.6],[1,-11.5,-5.6],[3,4,4.4],[0,9.8,-13]]){const p=L[n];if(!p)continue;const[X,Y]=iso(ci+x,cj+y);list.push({d:ci+cj+x+y-1.6,k:9,f:c=>c.drawImage(p.c,X-p.w/2,Y-p.h,p.w,p.h)})}}
 }
 
@@ -131,6 +144,6 @@ function people(){const by=n=>NPCS.find(p=>p.name==n),at=(n,x,y)=>{const p=by(n)
   {kind:'talk',look:'guard',x:PL.ci+10.6,y:PL.cj+7.6,name:'훈련 교관 세찬',title:'훈련장',say:['허수아비라고 얕보지 마라. 기본 자세가 목숨을 살린다.','마을 밖으로 나가기 전에 물약부터 챙겨라.']},
   {kind:'talk',x:PL.ci+7,y:PL.cj-2.9,name:'여관지기 다온',title:'여관',say:['어서 오세요. 마을 안에서는 체력이 빨리 차니 쉬었다 가세요.','비행선을 기다리신다면 북문으로 나가 길을 따라가세요.']})}
 function apply(E){({T,O,N,id,iso,hash,STONE,DIRT,GR,WATER,SAND,OLDC,DW,AP,DOCKZ,BLD,DWB,bldAt,NPCS}=E);PL.ci=PL.cj=OLDC;moveOld();tiles();PLB('armor',-9,-6);PLB('smith',-15,-6);PLB('jewel',-5,5);PLB('potion',-9,11);PLB2();
- PL.post();DOCKZ.push([PL.ci+PL.A.x,PL.cj+PL.A.y,PL.A.r],[AP.x-1,AP.y+1,8]);people();return PL.R}
+ PL.post();initPropCollision();DOCKZ.push([PL.ci+PL.A.x,PL.cj+PL.A.y,PL.A.r],[AP.x-1,AP.y+1,8]);people();return PL.R}
 const zone=(x,y)=>Math.hypot(x-PL.ci-PL.A.x,y-PL.cj-PL.A.y)<8.4+.46*AG?'여명 결투장':null;
-return{apply,push:(list,V)=>{({W,H,NK,lights}=V);PL.people=V.people;plPush(list)},zone,cover:PL.cover,PL}})();
+return{apply,push:(list,V)=>{({W,H,NK,lights}=V);PL.people=V.people;plPush(list)},zone,cover:PL.cover,propsHit,PL}})();

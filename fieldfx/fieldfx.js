@@ -49,7 +49,8 @@ const CL=[
  /* b493 A (검은 바닥, E.darkW 지역만): the same dark ground a little lighter, same hue and photo texture */
  /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'}];
 const NC=CL.length;
-function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
+/* b650 B-242: a texture made before its photo arrived is only a stand-in, so it is made again once the photo is there */
+function texOf(k,GTX){const c=CL[k],got=(GTX[c.ph]?1:0)+(c.ph2&&GTX[c.ph2]?2:0);if(c.cv&&c.got===got)return c.cv;c.got=got;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
     if(c.ph2&&GTX[c.ph2]){x.globalAlpha=c.a2;x.drawImage(GTX[c.ph2],0,0,S,S);x.globalAlpha=1}
     x.globalCompositeOperation='multiply';x.fillStyle=c.mul;x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over'}

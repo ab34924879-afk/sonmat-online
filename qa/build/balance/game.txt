@@ -999,6 +999,19 @@ html.ui3 body.touch.dock:not(.port) #itTip.gearCardR3 .gcRows{padding:3px 0}
 html.ui3 body.touch.dock:not(.port) #itTip.gearCardR3 .acts{bottom:-7px;margin:5px -8px -7px;padding:4px 8px 5px;background:#191713;gap:6px}
 html.ui3 body.touch.dock:not(.port) #itTip.gearCardR3 .acts button{min-height:32px;height:32px;font-size:12px}
 </style>
+<style>
+/* b641 PC inventory: side edges adjust width, independent of zoom and height. */
+html.pc4 body:not(.touch) #invOv .pnl.iw{width:var(--iw)!important;max-width:none;overflow-x:hidden}
+html.pc4 body:not(.touch) #invOv .pnl.iw :is(#invCons,#invGrid){grid-template-columns:repeat(auto-fill,var(--ic));justify-content:start}
+html.pc4 body:not(.touch) #invOv .pnl.iw .ph{flex-wrap:wrap;gap:6px}
+html.pc4 body:not(.touch) #invOv .pnl.iw #invG{order:1;flex:1 1 90px;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:right}
+html.pc4 body:not(.touch) #invOv .pnl.iw .ph button{flex:none}
+html.pc4 body:not(.touch) #invOv .hint::after{content:'옆 테두리: 가로 폭 · 아래: 높이 · 모서리: 전체 크기 · 아이템 끌어서 단축칸 등록'}
+html.pc4 body:not(.touch) #invOv .pnl.iw .hint{white-space:normal}
+#invOv .iwEdge{display:none;position:fixed;width:10px;z-index:6;pointer-events:auto;cursor:ew-resize;touch-action:none;user-select:none}
+html.pc4 body:not(.touch) #invOv .iwEdge:not([hidden]){display:block}
+#invOv .iwEdge:hover,#invOv .iwEdge.active{background:linear-gradient(90deg,transparent 30%,#f0c35acc 45%,#f0c35acc 55%,transparent 70%)}
+</style>
 </head>
 <body>
 <div id="ldOv" hidden aria-live="polite"><div class="ldArt"></div><div class="ldShade"></div><div class="ldTop"><img alt="" width="40" height="40"><div><b>손맛 온라인</b><small>SONMAT ONLINE</small></div></div><div class="ldBox"><h2 class="ldZone"></h2><p class="ldDesc"></p><p class="ldTip"><em>도움말</em><span></span></p><div class="ldBar"><i></i></div><div class="ldSt"><span>세계를 불러오는 중</span><span class="ldPct">0%</span></div></div></div>
@@ -11406,9 +11419,16 @@ $('enGo').onclick=()=>enhance();
   const PCI=id=>id=='invOv'&&pc4On(),dockTop=()=>document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight;
   const zcl=(id,z)=>{if(!PCI(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth;return Math.max(.6,Math.min(2,w?(innerWidth-16)/w:2,z))};
   if(PCI('invOv')&&!WP.pc4){if(WP.invOv){delete WP.invOv.z;delete WP.invOv.h}WP.pc4=1/* the old −/+ and height were set for the small 44px cells */}
-  window.fitInvPC=()=>{if(!PCI('invOv'))return false;const pn=$('invOv').querySelector('.pnl'),o=WP.invOv||{},z=zcl('invOv',o.z||1),x=o.x||0,y=o.y||0;
+  const invWidthLim=()=>Math.max(1,Math.min(900,(innerWidth-16)/.6)),invWidthMin=()=>Math.min(300,invWidthLim());
+  const invWidth=(w)=>Math.max(invWidthMin(),Math.min(invWidthLim(),w));
+  const syncInvEdges=()=>{if(!PCI('invOv'))return;const ov=$('invOv'),r=ov.querySelector('.pnl').getBoundingClientRect();for(const g of ov.querySelectorAll('.iwEdge')){
+    g.hidden=ov.hidden||!PCI('invOv')||!r.width||r.height<56;if(g.hidden)continue;
+    g.style.left=Math.max(0,Math.min(innerWidth-10,(g.dataset.side==='l'?r.left-5:r.right-2)))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
+  window.fitInvPC=()=>{if(!PCI('invOv'))return false;const pn=$('invOv').querySelector('.pnl'),o=WP.invOv||{},custom=Number.isFinite(o.w)&&o.w>0;
+    pn.classList.toggle('iw',custom);if(custom)pn.style.setProperty('--iw',invWidth(o.w)+'px');else pn.style.removeProperty('--iw');
+    const z=zcl('invOv',o.z||1),x=o.x||0,y=o.y||0;
     pn.style.zoom=z;pn.style.height='';pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(150,dockTop()-16-Math.max(0,y));pn.classList.remove('tall');pn.style.maxHeight='none';natH=pn.offsetHeight*z;const h=Math.min(o.h||1e4,lim);
-    if(o.h&&h>natH+1){pn.classList.add('tall');pn.style.height=h/z+'px'}else pn.style.maxHeight=h/z+'px';return true};
+    if(o.h&&h>natH+1){pn.classList.add('tall');pn.style.height=h/z+'px'}else pn.style.maxHeight=h/z+'px';syncInvEdges();return true};
   /* corner grips on PC: sideways changes the size of everything, down only makes the window taller */
   let natH=0;const corner=(pn,id,rz,dx,dy)=>{const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dx)/rz.w)*100)/100;const s=rz.h*o.z/rz.z;
     if(rz.sc){o.h=Math.max(120,s+dy)}else o.h=Math.max(s,rz.h+dy);put(pn,id);if(!rz.sc&&o.h<=natH+1){delete o.h;put(pn,id)}return o};
@@ -11421,7 +11441,7 @@ $('enGo').onclick=()=>enhance();
   const own=id=>{const c=CL[id],o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.x=(o.x||0)+(c?c.x:0);o.y=(o.y||0)+(c?c.y:0);delete CL[id];return o};
   {let pt=document.body.classList.contains('port');new MutationObserver(()=>{const n=document.body.classList.contains('port');if(n!=pt){pt=n;requestAnimationFrame(window.keepWin)}}).observe(document.body,{attributeFilter:['class']})}
   /* the starting place of a window on a sideways phone; called whenever one opens and when the screen changes */
-  window.layWin=id=>{const ov=$(id);if(!ov||!W3[id]||PCI(id))return;const pn=ov.querySelector('.pnl'),on=U3();ov.classList.remove('wBR','wBL');delete CL[id];
+  window.layWin=id=>{const ov=$(id);if(!ov||!W3[id])return;if(PCI(id)){fitInvPC();return}const pn=ov.querySelector('.pnl'),on=U3();ov.classList.remove('wBR','wBL');delete CL[id];
     if(!on){put(pn,id);return}if(ov.hidden)return;const cs=getComputedStyle(ov),ol=parseFloat(cs.paddingLeft)||0,ot=parseFloat(cs.paddingTop)||0;
     {const q=spot(id);ov.classList.add(q.right?'wBR':'wBL');ov.style.setProperty('--wr',Math.round(innerWidth-q.R)+'px');ov.style.setProperty('--wb',Math.round(innerHeight-dockTop()+4)+'px')}
     /* a place chosen before b629 stays exactly where the player put it */
@@ -11452,6 +11472,25 @@ $('enGo').onclick=()=>enhance();
       g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;const r=pn.getBoundingClientRect(),dk=document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight,lim=Math.max(140,Math.min(innerHeight,dk)-r.top-6);
         const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.h=Math.round(Math.max(120,Math.min(lim,rz.h+(e.clientY-rz.sy))));put(pn,id)});
       const up3=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;pn.classList.remove('drg');sv()};g.addEventListener('pointerup',up3);g.addEventListener('pointercancel',up3)}
+    /* b641: the visible side border has its own pointer capture; it never changes item zoom.
+       Handles sit outside the scrolling content, so they stay usable even with a full bag. */
+    if(id==='invOv'){
+      for(const side of ['l','r']){const g=document.createElement('div');g.className='iwEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 가로 폭 조절';ov.appendChild(g);let rz=null;
+        g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCI(id))return;e.preventDefault();e.stopPropagation();
+          const r=pn.getBoundingClientRect(),o=WP.invOv=WP.invOv||{x:0,y:0},z=Number(getComputedStyle(pn).zoom)||1;
+          rz={id:e.pointerId,sx:e.clientX,r,z,x:o.x||0,anchor:side==='l'?r.right:r.left};
+          if(typeof itTip!=='undefined'&&itTip)itTip.hidden=true;g.classList.add('active');g.setPointerCapture(e.pointerId)});
+        g.addEventListener('pointermove',e=>{if(!rz||rz.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
+          const dx=(e.clientX-rz.sx)*(side==='l'?-1:1);if(!rz.moved&&Math.abs(dx)<2)return;rz.moved=true;
+          const maxPx=side==='l'?rz.anchor-8:innerWidth-8-rz.anchor;
+          const w=invWidth(Math.min(rz.r.width+dx,Math.max(invWidthMin()*rz.z,maxPx))/rz.z);
+          const o=WP.invOv;o.w=Math.round(w);o.z=rz.z;o.x=rz.x;o.h=o.h||rz.r.height;fitInvPC();
+          const r=pn.getBoundingClientRect();o.x=Math.round(o.x+rz.anchor-(side==='l'?r.right:r.left));fitInvPC()});
+        const end=e=>{if(!rz||rz.id!==e.pointerId)return;const moved=rz.moved;rz=null;g.classList.remove('active');if(moved){keepIn(id);sv()}};
+        g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('lostpointercapture',end);g.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+      }
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncInvEdges).observe(pn);
+    }
     put(pn,id);let d=null;
     const grab=(e,el)=>{const o=own(id),r=pn.getBoundingClientRect();d={sx:e.clientX,sy:e.clientY,ox:o.x,oy:o.y,r,id:e.pointerId};pn.classList.add('drg');el.setPointerCapture(e.pointerId)};
     ph.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input'))return;e.preventDefault();grab(e,ph)});

@@ -86,6 +86,8 @@
 | 솔빛마을 빈집 3채 들어가기 (초가집 침실, 파란 지붕 집 베틀방, 빨간 지붕 집 부엌, 문 여닫기, 낮은 앞벽, 밤 불빛). **앞으로 다른 마을 건물 내부의 공통 품질 기준** | 2026-12-25 | 620 (PR 366) | 93점 (2차), 운영자 "정식 적용" | `world/homes.js`, `art/homes/`, `tools/build_homes.py`, 끄기 `?homes=0` | 실제 폰 FPS 수치는 받지 못함 |
 | 솔빛 마을 상점 4곳(무기, 방어구, 물약, 스킬)의 겉모습, 열린 문, 실내. **일반 상점의 공통 크기 기준**: 캐릭터 약 44px, 문 약 50px, 벽 약 64px, 지붕 꼭대기 약 98px(월드 px), 가구는 사람 크기, 넓이는 바닥으로만 키움. 여관·성당·성문 같은 큰 건물은 따로 정함 | 2026-12-25 | 618 (PR 367) | 96점 (2차) | `art/shop/low/`, `shop/inworld.js`, `world/solbig.js` `LOW`, `tools/lowshop/`, 끄기 `?lowshop=0` |
 | 장비 이름 112종과 설명 문구, 세트 이름, 이름에 맞춘 기존 장비 그림 112종 | 2026-12-25 | 622 (PR 374) | 96.8점, 운영자 정식 배포 승인 | `index.html`의 ITEMS·SETS, `docs/plan/장비-장기-설계.md`, `ui/hq/items.webp` | 통합 실기기 시험 |
+| 캐릭터 선택 화면과 초상화 8종 (488의 캐릭터 선택을 대신함) | 2026-12-27 | 635 | 점수 없이 운영자 승인 확인 | `ui/entry3.css`, `portrait/img3/`, `portrait/bg/select3.webp`, 끄기 `?entry3=0` | 실제 폰 |
+| 마을 NPC의 그림자와 움직임 (원본 `npc.webp`, `npc2.webp`는 그대로) | 2026-12-27 | 650 | 점수 없이 운영자 승인 확인 | `art/npc/role-idle650.webp`, `art/npc/forge-work650.webp`, `index.html` NPCDEPTH650, 끄기 `?npcdepth=0` | 실제 폰 |
 
 ## B. 검수 통과 후 반영 (조건부 통과 포함)
 

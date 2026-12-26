@@ -971,7 +971,7 @@ body.touch.dock .dkSt :is(.dkAcRow,.dkMrRow) b{margin:auto;overflow:visible;text
 #itTip.gearCardR3 .gcArt svg{width:64px;height:64px;display:block}
 #itTip.gearCardR3 .gcArt .en{display:none}
 #itTip.gearCardR3 .gcTitle{min-width:0;flex:1;overflow-wrap:anywhere}
-#itTip.gearCardR3 .gcTitle>b{display:block;color:#e2c68e!important;font-size:17px;line-height:1.3;font-weight:750;text-shadow:none}
+#itTip.gearCardR3 .gcTitle>b{display:block;color:var(--gear,#E8DEC5)!important;font-size:17px;line-height:1.3;font-weight:750;text-shadow:var(--gearO)!important}
 #itTip.gearCardR3 .gcType{color:#ddd1ba;font-size:12px;margin-top:3px}
 #itTip.gearCardR3 .gcClass,#itTip.gearCardR3 .gcMeta{color:#b5ab96;font-size:11.5px}
 #itTip.gearCardR3 .gcMeta{margin-top:9px;padding:0 0 7px;border-bottom:1px solid #6f5d3f}
@@ -8420,7 +8420,9 @@ const LAVAL=[];for(let q=0;q<N*N;q++)if(T[q]==LAVA)LAVAL.push(q);
 for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(a,b)]!=STONE)T[id(a,b)]=DIRT}
 /* b316: the old per-tile colour strings (TC) were never read; building them for the larger map only cost time, so they are gone */
 const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];SOL[44]=SOL[45]=SOL[46]=SOL[47]=1;SOL[43]=1;
-function solid(x,y){if(window.HOMES&&!DLAY){const s=HOMES.solid(x,y);if(s>=0)return s==1}{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&(NEWTOWN.cover.hit(x,y)||NEWTOWN.propsHit?.(x,y)))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if((O[q]==28||O[q]==40)&&Math.hypot(x-i-.5,y-j-.5)<.18)return true;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
+/* b651: 빌드 638의 소품 충돌은 몬스터 자리를 다 정한 뒤에 켠다. 자리를 정하는 중에 켜면 난수 차례가 밀려 사냥터마다 몬스터 수가 달라진다 */
+var OBSTON=false;
+function solid(x,y){if(window.HOMES&&!DLAY){const s=HOMES.solid(x,y);if(s>=0)return s==1}{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&(NEWTOWN.cover.hit(x,y)||OBSTON&&NEWTOWN.propsHit?.(x,y)))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(OBSTON&&(O[q]==28||O[q]==40)&&Math.hypot(x-i-.5,y-j-.5)<.18)return true;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
 const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-DV.x,y-DV.y)<DVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 /* b386 speed: town() is asked a few million times while monsters are placed at load (and four times per step for every walking monster).
    A tile map built once answers at once for tiles that lie wholly inside or wholly outside every safe circle; only tiles that a circle's edge
@@ -8491,7 +8493,7 @@ function npcBodyHit(x,y,r,x0=x,y0=y){
   }
   return false
 }
-function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
@@ -13598,6 +13600,10 @@ if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mo
 if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
 /* Hidden legacy shopkeepers and the existing board prop are not extra blockers.
    Keep live references, so the final shop/forge positions always agree with their pictures. */
+OBSTON=true;
+/* b651: 나무나 기둥에 걸쳐 놓인 몬스터만 바로 옆 빈 자리(1.2칸 안)로 옮긴다. 난수는 쓰지 않는다 */
+if(!MENU)for(const l of [0,1,2,3,4])if(!l||LAYS[l])inLay(l,()=>{for(const m of mobs){if((m.lay||0)!==l||m.t.guard)continue;const o=m.pk?PKD:0,x=m.hx-o,y=m.hy;if(free(x,y,.22,true))continue;
+  find:for(let r=.2;r<=1.2;r+=.2)for(let k=0;k<16;k++){const X=x+Math.cos(k*Math.PI/8)*r,Y=y+Math.sin(k*Math.PI/8)*r;if(free(X,Y,.3,true)){m.x=m.hx=m.tx=X+o;m.y=m.hy=m.ty=Y;break find}}}});
 NPC_BODIES=NPCS.filter(n=>n.kind!=='hunt'&&(!n.inside||n.inside.F)).concat(mobs.filter(m=>m.t&&m.t.guard));
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
 if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:()=>layOf(P),zone:()=>zoneOf(P.x,P.y)||'',zoom:()=>MMZ,showUI,closeUI,click:()=>SND.play('click'),/* 가게 안의 주인은 그 건물 한가운데에 표시 */at:n=>{const b=n.inside&&BLD.find(b=>b.npc===n);return b?b.n?[b.i+b.n/2-.5,b.j+b.n/2-.5]:[b.i+.7,b.j+.7]:[n.x,n.y]},

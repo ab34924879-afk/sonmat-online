@@ -135,6 +135,8 @@ let stepT=0;X.step=dt=>{const P=G.P,n=now(),rd=Math.min(1,(n-stepT)/1000);stepT=
     const f=m.f||0;m.st=f&2?'chase':f&4?'return':'idle';m.aggro=!!(f&2);m.enr=!!(f&32);m.fl-=dt;if(m.hs>0)m.hs-=dt;m.lunge=Math.max(0,m.lunge-dt*4);if(m.shot)m.shot=Math.max(0,m.shot-dt);
     if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am===2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am===1&&pk>.4&&m.ak<=.4&&m.t.boss)G.shake=.18}m.ph+=dt;
     const p=at(m.b,t),x0=m.x,y0=m.y;let qx=p[0],qy=p[1];const near=S&&S.on&&!P.voy&&!(p[3]>4)&&Math.abs(qx-P.x)<3&&Math.abs(qy-P.y)<3&&S.state(m),nh=near?S.heroNeed(m)*.9:0;
+    /* 몸이 긴 몬스터(늑대)는 이번 장면에 그릴 방향으로 견준다. 앞 장면의 방향으로 견주면 도는 동안 한두 장면 겹쳐 보인다 */
+    if(near){const q=m._sp,c=q?hyp(q.px,q.py):0;if(c){const u=Math.cos(p[2]),v=Math.sin(p[2]),X=(u-v)*2,Y=(u+v)*S.K.yk,l=hyp(X,Y)||1;q.px=X/l*c;q.py=Y/l*c}}
     const inside=(x,y)=>{m.x=x;m.y=y;return S.bodySep(m)<nh},out=(x,y,u,v,k)=>{for(let i=1;i<=k&&inside(x,y);i++){x+=u*.05;y+=v*.05}return[x,y]};
     /* 내 캐릭터는 지금, 몬스터는 0.1초 전을 본다. 그 사이에 두 몸이 겹치는 만큼만, 많아야 0.45칸 바깥에 그린다. 자리와 판정은 서버의 것 그대로다 */
     if(near&&inside(qx,qy)){const a=qx-P.x,b=qy-P.y,l=hyp(a,b)||1,o=out(qx,qy,a/l,b/l,9);qx=o[0];qy=o[1];X.stat.held++}

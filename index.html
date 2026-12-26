@@ -8901,7 +8901,7 @@ const BANKK='gold:',isBank=x=>typeof x=='string'&&x.startsWith(BANKK),bankIn=a=>
 /* b608 창고에 맡긴 물약·주문서: 금화와 같은 방식으로 'cons:종류:개수' 한 줄씩. 모르는 종류도 버리지 않고 그대로 다시 저장한다 */
 const CONK='cons:',isTok=x=>isBank(x)||typeof x=='string'&&x.startsWith(CONK),consIn=a=>{const o={};for(const x of Array.isArray(a)?a:[])if(typeof x=='string'&&x.startsWith(CONK)){const[,k,c]=x.split(':'),n=Math.floor(+c);if(k&&n>0&&Number.isSafeInteger(n))o[k]=(o[k]||0)+n}return o},
   storeOut=()=>(P.store||[]).concat(Object.keys(P.sc||{}).filter(k=>P.sc[k]>0).map(k=>CONK+k+':'+P.sc[k]),P.bank>0?[BANKK+P.bank]:[]);
-function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots});localStorage.setItem(SKEY,JSON.stringify(o))}
+function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots}),raw=JSON.stringify(o);localStorage.setItem(SKEY,raw);window.BOXW=raw/* what this page wrote last (TABLOCK) */}
 /* cloud save: Firebase Auth (email/password) + Firestore over plain REST, so PC and phone share one account.
    Stays off until FB.apiKey and FB.projectId are filled in; then the game still keeps a local copy and works offline. */
 const CLOUD=(()=>{
@@ -8910,7 +8910,9 @@ const CLOUD=(()=>{
   const keep=()=>{try{S?sessionStorage.setItem(SK,JSON.stringify(S)):sessionStorage.removeItem(SK)}catch(e){}};
   const mail=id=>id+'@sonmat-online.game',pwx=pw=>'sm#'+pw;/* Firebase wants 6+ chars; the game allows 4 */
   const fail=async r=>{let j={};try{j=await r.json()}catch(e){}const e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.st=(j.error&&j.error.status)||'';e.http=r.status;return e};
-  const base=id=>LS.getItem('af-cbase:'+id),setBase=(id,ut)=>{ut?LS.setItem('af-cbase:'+id,ut):LS.removeItem('af-cbase:'+id)};
+  /* the server version this page's own progress grew from. Another tab of the same browser may note a newer one on the device; using that would let this page's older progress replace it */
+  const pb={};if(S)pb[S.id]=LS.getItem('af-cbase:'+S.id);
+  const base=id=>id in pb?pb[id]:LS.getItem('af-cbase:'+id),setBase=(id,ut)=>{pb[id]=ut||null;ut?LS.setItem('af-cbase:'+id,ut):LS.removeItem('af-cbase:'+id)};
   const dirty=id=>LS.getItem('af-cdirty:'+id)=='1';
   /* b565: a phone that loses its connection (lift, wifi to LTE) can leave a request that never answers. Without a limit the save in flight stayed
      "busy" for good and nothing after it reached the server until the game was reopened */
@@ -8922,7 +8924,10 @@ const CLOUD=(()=>{
   const hash=raw=>{let a=5381,b=52711;for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return raw.length.toString(36)+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
   const tried=id=>{try{const a=JSON.parse(LS.getItem('af-ctry:'+id)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
   const setTried=(id,raw)=>{try{if(raw==null)LS.removeItem('af-ctry:'+id);else{const h=hash(raw);LS.setItem('af-ctry:'+id,JSON.stringify([...tried(id).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
-  const ours=(id,c)=>{const a=tried(id);return!!(c&&c.raw&&a.length&&a.includes(hash(c.raw)))};
+  /* what this page grew from (the save it loaded, and saves on their way at that moment) and what it wrote itself. A save another tab wrote since is not ours */
+  let mineH=[];const wrote=raw=>{const h=hash(raw);if(mineH[mineH.length-1]!==h)mineH=[...mineH.filter(x=>x!==h),h].slice(-12)};
+  const grew=S?[...tried(S.id),hash(LS.getItem(SKEY0+':'+S.id)||'')]:[];
+  const ours=(id,c,signIn)=>{if(!c||!c.raw)return false;const h=hash(c.raw);return signIn?tried(id).includes(h):mineH.includes(h)||grew.includes(h)};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
@@ -8941,19 +8946,22 @@ const CLOUD=(()=>{
   let busy=false,timer=0,due=0,halted=false,last=0;const hooks={conflict:null,saved:null,expired:null};
   /* what counts as progress: everything but buff timers and facing. b375: position counts too (rounded to the whole tile), so after a crash or a killed app
      the server still has where you were; a game left standing still on another screen sends nothing */
-  const sp=o=>{if(o&&o.pos)o.pos={x:Math.round(o.pos.x),y:Math.round(o.pos.y)};if(o)delete o.buffs};
+  const sp=o=>{if(o&&o.pos)o.pos={x:Math.round(o.pos.x),y:Math.round(o.pos.y)};if(o){delete o.buffs;delete o.hld}};
+  /* heals received (hld) since the last save sent: a new one must reach the server with its HP even when the HP ended up the same; an expired one leaving the list is no reason to send */
+  const heals=raw=>{try{const o=JSON.parse(raw);return(o.slots||[]).flatMap(x=>x&&x.hld?Object.keys(x.hld):[])}catch(e){return[]}};
+  let sentH=[];const newHeal=raw=>heals(raw).some(k=>!sentH.includes(k));
   const sig=raw=>{try{const o=JSON.parse(raw);sp(o);for(const x of o.slots||[])sp(x);return JSON.stringify(o)}catch(e){return raw}};
   /* the same without position: a walk alone waits a little longer before it is sent, so moving around stays light on the network */
-  const sigC=raw=>{try{const o=JSON.parse(raw);delete o.pos;delete o.buffs;for(const x of o.slots||[])if(x){delete x.pos;delete x.buffs}return JSON.stringify(o)}catch(e){return raw}};
-  let sent=null,sentC=null;try{if(S&&!dirty(S.id)){const r0=LS.getItem(SKEY0+':'+S.id)||'';sent=sig(r0);sentC=sigC(r0)}}catch(e){}
-  const seen=raw=>{sent=sig(raw);sentC=sigC(raw)};
+  const sigC=raw=>{try{const o=JSON.parse(raw);delete o.pos;delete o.buffs;delete o.hld;for(const x of o.slots||[])if(x){delete x.pos;delete x.buffs;delete x.hld}return JSON.stringify(o)}catch(e){return raw}};
+  let sent=null,sentC=null;try{if(S&&!dirty(S.id)){const r0=LS.getItem(SKEY0+':'+S.id)||'';sent=sig(r0);sentC=sigC(r0);sentH=heals(r0)}}catch(e){}
+  const seen=raw=>{sent=sig(raw);sentC=sigC(raw);sentH=heals(raw)};
   /* a save asked for while one is on the way waits for it, then goes out right after (logging out mid-send no longer drops the last bit) */
   let inflight=Promise.resolve(),done=()=>{};
   /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
   const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
     try{const send=async()=>{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
-        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
+        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);wrote(raw);return p};
       let r=await send();
       if(!r.ok){let e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){
           const c=await pull();if(ours(id,c)){setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
@@ -8962,12 +8970,12 @@ const CLOUD=(()=>{
       const j=await r.json();setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
-  const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
-    const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
+  const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw)wrote(raw);const nh=!!raw&&newHeal(raw);if(raw&&sig(raw)===sent&&!nh)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
+    const at=Date.now()+(raw&&sigC(raw)===sentC&&!nh?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
   /* after login: decide which copy wins, then make both sides equal */
   const sync=async id=>{const key=SKEY0+':'+id,local=LS.getItem(key),c=await pull();
     if(!c||!c.raw){setBase(id,c&&c.ut);if(local){LS.setItem('af-cdirty:'+id,'1');await push()}return local?'up':'new'}
-    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))setBase(id,c.ut);/* our own save, whose answer was lost */
+    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c,1))setBase(id,c.ut);/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){await push();return'up'}/* played offline here and nobody touched the server since */
     if(local&&local!==c.raw)LS.setItem(key+':backup',local);
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
@@ -8982,8 +8990,25 @@ const CLOUD=(()=>{
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,grow,adopt,halt(){halted=true;clearTimeout(timer);timer=0},mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
+/* one browser, one playing tab per account: two tabs share the save kept on the device, so each would write its own older HP and gold over the other's.
+   The tab that entered last plays. The one before it writes its progress down, tells the new tab (which reads the save again) and goes back to character select */
+const TABLOCK=window.TABLOCK=(()=>{const LS=localStorage,K='af-tab:'+ACCT;
+  /* character select: tell a tab still playing before this one loads the save, so it writes its last seconds down first */
+  if(!ACCT||SLOT==null)return{mine:()=>true,ask(){try{if(ACCT)LS.setItem(K,'ask.'+Date.now())}catch(e){}}};
+  const BY='af-tabbye:'+ACCT,tok=Date.now()+'.'+Math.random().toString(36).slice(2,10);let lost=false,last=false;
+  try{LS.setItem(K,tok)}catch(e){}
+  const now=()=>{try{return LS.getItem(K)||tok}catch(e){return tok}};
+  function leave(){if(lost||last)return;const to=now();
+    /* only while the save on the device is still the one this tab wrote: a tab that slept through it must not write over what was played since */
+    let same=false;try{same=LS.getItem(SKEY)===window.BOXW}catch(e){}
+    if(started&&same){last=true;try{save()}catch(e){}last=false}
+    lost=true;try{LS.setItem(BY,to)}catch(e){}CLOUD.halt();NET.mute();started=false;toast('다른 창에서 같은 계정으로 접속해 이 창은 캐릭터 선택으로 돌아갑니다');
+    try{sessionStorage.removeItem('af-slot')}catch(e){}setTimeout(()=>hardReload(),1500)}
+  addEventListener('storage',()=>{if(lost)return;if(now()!==tok){leave();return}
+    try{if(LS.getItem(BY)===tok){LS.removeItem(BY);lost=true;CLOUD.halt();started=false;hardReload()}}catch(e){}});
+  return{mine(){if(last)return true;if(lost)return false;if(now()===tok)return true;leave();return false}}})();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
    Instead a player keeps a recovery code: it opens a second, hidden sign-in (rc.<id>.<hash of the code>) whose own save
@@ -9153,22 +9178,41 @@ function chopStart(){P.chopT=.46;for(const q of BLOWQ)if(q.plain&&q.t<CHOPHIT)q.
 function blowTick(dt){if(!BLOWQ.length)return;const L=BLOWQ;BLOWQ=[];const due=[];for(const q of L)(q.t-=dt)<=1e-6?due.push(q):BLOWQ.push(q);for(const q of due)try{q.f()}catch(e){showErr((e&&e.message)+' (blow)')}}
 const ACTU={};function actU(n,T){const s=ACTU[n]||(ACTU[n]={d:0,p:0});if(T>s.p+1e-4)s.d=T;s.p=T;return T>0&&s.d>0?Math.max(0,Math.min(.999,1-T/s.d)):0}
 const NET=(()=>{
-  const others=new Map();let es=null,room=null,openT=0,lastSend=0,lastBeat=0,lastSig='',lookSig='',ak=0,lastAn='',sending=false,queued=null,down=false,fails=0,retryT=0,hello=false;
+  const others=new Map();let es=null,room=null,openT=0,lastSend=0,lastBeat=0,lastSig='',lookSig='',ak=0,lastAn='',sending=false,queued=[],down=false,fails=0,retryT=0,hello=false;
   const me=()=>CLOUD.S&&CLOUD.S.uid,ok=()=>!!(CLOUD.on&&CLOUD.S&&ACCT&&started&&SLOT!=null);
   const ACTD={sA:.38,sB:.38,sC:.38,sE:.38,sD:.46,shot:.4,cB:.45,cC:.45,cD:.45,hit:.2};
   const url=async p=>`${RTDB}/${p}.json?auth=${encodeURIComponent(await CLOUD.tok())}`;
   /* b279: up to three writes in flight (one at a time capped movement updates at one per round trip, so other players saw us move in bursts).
-     A write that has to wait is merged into the waiting one, so a party, heal or chat field is never dropped by a newer position */
+     A write that has to wait is merged into the waiting one, so a party, heal or chat field is never dropped by a newer position.
+     Two heals never share one write (the second would replace the first): the later one waits behind */
+  /* our whole entry (name, party, gear) goes out once and only changes follow. If that write failed, or the delete of an earlier visit to this zone arrived after it,
+     others saw a nameless adventurer who is in no party: send the whole entry again */
+  let againT=0;const again=()=>{if(!againT)againT=setTimeout(()=>{againT=0;lookSig=''},700)};
+  /* heal, invite and chat times are compared between devices, so a device whose clock is wrong uses the server's (skew: ms to add; small differences are left alone) */
+  let skew=0;const sNow=()=>Date.now()+skew;
+  async function beat(){try{const u=await url(`online/${SRV()}/${me()}`),a=Date.now(),p=performance.now(),r=await fetch(u,{method:'PUT',body:'{".sv":"timestamp"}'}),v=r.ok?await r.json():null,ms=performance.now()-p;
+    if(typeof v!='number'||ms>6000)return;let k=Math.round(v-a-ms/2);if(Math.abs(k)<2000)k=0;/* a slow answer can be off by half its time: never take that for a wrong clock */if(Math.abs(k-skew)>=2000+ms/2){skew=k;if(room){lookSig='';open()}}}catch(e){}}
   let inflight=0,heard=0;/* heard: when the stream last said anything (our own beat comes back on it every 5 s) */
-  async function send(method,body,ka){if(!ka&&inflight>=3){if(queued&&method=='PATCH')Object.assign(queued[1],body);else queued=[method,body];return}inflight++;
+  async function send(method,body,ka){if(!ka&&inflight>=3){const q=queued[queued.length-1];if(!q||q[1].hl&&body.hl&&queued.length<12)queued.push([method,Object.assign({},body)]);else{if(method=='PUT')q[0]='PUT';Object.assign(q[1],body)}return}inflight++;
     try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
-    catch(e){fails++}
-    finally{inflight--;if(queued&&inflight<3){const q=queued;queued=null;send(q[0],q[1])}}}
-  const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
+    catch(e){fails++;if(method=='PUT')again()}
+    finally{inflight--;if(queued.length&&inflight<3){const q=queued.shift();send(q[0],q[1])}}}
+  const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=-1e9;
   const myAnim=()=>P.chopT>0?'sD':P.swingT>0?['sA','sB','sC','sE'][P.cs||0]:P.shotT>0?(P.cv&&wKind()=='staff'?P.cv:'shot'):'';
-  let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
+  let pa='',lastH=-1,settled=true;
+  /* the party belongs to the account that joined it (af-party-u): a reload or signing in again as the same account keeps it, another account on the same tab starts without one.
+     healed: heals already given to this account (healer:time). The server sends the last heal again with every fresh connection, so they are written into the character's save
+     (hld, last minute only) together with the HP they gave: whichever device or tab loads that HP also knows the heal is in it, and if the save was lost the heal is given again */
+  let paU=null,healed={};const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa);sessionStorage.setItem('af-party-u',paU||'')}catch(e){}};
+  function whose(){const u=me()||'';if(u===paU)return;paU=u;pa='';healed={};if(!u)return;
+    let v='',o='';try{v=sessionStorage.getItem('af-party')||'';o=sessionStorage.getItem('af-party-u')||''}catch(e){}if(o===u)pa=v;else if(v)setPa('');
+    /* all three characters: a heal is sent to the account, so switching character must not give it again */
+    try{for(const s of readBox().slots)if(s&&s.hld&&typeof s.hld=='object')Object.assign(healed,s.hld)}catch(e){}}
+  function given(){const n=sNow();for(const q in healed)if(!(Math.abs(n-healed[q])<60000))delete healed[q];return Object.keys(healed).length?healed:undefined}
+  function newHeal(uid,t){const k=uid+':'+t;given();if(healed[k])return false;healed[k]=t;return true}
+  whose();
   const hpPct=()=>Math.max(0,Math.min(100,Math.round((window.DUEL&&DUEL.keep||P)/* in a duel others only get the HP from before it */.hp/Math.max(1,maxHp())*100)));
-  const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
+  const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:sNow()});
   /* b385 server safety: what other players send is checked before use. The database rules (firebase/database.rules.json) already refuse bad values;
      this keeps an older rule set or a broken client from crashing our screen: known fields must have the right type and length, unknown ones stay only as short plain values */
   const PSTR={n:24,pa:128,c:24,j:32,g:4,a:8,pi:128,m:120},PNUM={h:1,l:1,x:1,y:1,fx:1,fy:1,ak:1,t:1,pit:1,mt:1};
@@ -9181,8 +9225,9 @@ const NET=(()=>{
       else if(typeof x=='string'?x.length<=200:okN(x)||typeof x=='boolean')o[k]=x}
     return o}
   function upd(uid,v,fresh){if(uid==me()||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))return;if(v==null){others.delete(uid);return}if(typeof v!='object')return;v=cleanPres(v);
-    let r=others.get(uid);if(!r){if(fresh&&!(Math.abs(Date.now()-(v.t||0))<30000))return;r={uid,dx:v.x,dy:v.y,walk:0,mv:0,actT:0,seen:0,v:{},buf:[]};others.set(uid,r)}
-    if(v.x!=null&&v.y!=null){const b=r.buf,pn=performance.now(),st=v.t||Date.now();
+    let r=others.get(uid);if(!r){if(fresh&&!(Math.abs(sNow()-(v.t||0))<30000))return;r={uid,dx:v.x,dy:v.y,walk:0,mv:0,actT:0,seen:0,v:{},buf:[]};others.set(uid,r)}
+    if(r.lastT&&v.t<r.lastT-2000){r.off=r.lastT=null;r.buf.length=0}/* their clock was set back */
+    if(v.x!=null&&v.y!=null){const b=r.buf,pn=performance.now(),st=v.t||sNow();
       /* each position is placed on the sender's own clock (shifted to ours by the smallest delay seen), so network jitter does not bunch them */
       const off=pn-st;r.off=r.off==null?off:Math.min(off,r.off+ (pn-(r.offT||pn))*.02);r.offT=pn;
       {const late=off-r.off;r.jit=Math.max(late,(r.jit||0)*.985)}if(!(r.lastT&&st<r.lastT)){const t=st+r.off;if(b.length){const gp=t-b[b.length-1].t;if(gp>20&&gp<1500)r.gap=r.gap?r.gap*.8+gp*.2:gp}r.lastT=st;b.push({t,x:v.x,y:v.y});if(b.length>32)b.shift()}else{delete v.x;delete v.y}}
@@ -9190,12 +9235,13 @@ const NET=(()=>{
     if(v.l!=null){if(r.lv!=null&&v.l>r.lv){r.lvAt=time;try{lvBurst(r.dx??r.v.x,r.dy??r.v.y)}catch(e){}}r.lv=v.l}if(v.eq||v.c||v.g)r.look={g:r.v.g||'m',cls:r.v.c||'squire',eq:r.v.eq||{}};if(!r.look)r.look={g:'m',cls:'squire',eq:{}};
     if(v.ak!=null&&v.ak!==old.ak&&r.v.a&&ACTD[r.v.a]){r.act=r.v.a;r.actT=ACTD[r.v.a]}
     /* party (step 1, inside each player's own entry): pi/pit = an invite to that uid, pa = party id (the leader's uid), h = HP % */
-    if(v.pit&&v.pit!==old.pit&&r.v.pi===me()&&Math.abs(Date.now()-v.pit)<30000&&!(pa&&r.v.pa===pa)&&!SAFE.blocked(uid))ptyAsk(r);
-    if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa&&!SAFE.blocked(uid)){setPa(me());send('PATCH',{pa,t:Date.now()})}
+    if(v.pit&&v.pit!==old.pit&&r.v.pi===me()&&Math.abs(sNow()-v.pit)<30000&&!(pa&&r.v.pa===pa)&&!SAFE.blocked(uid))ptyAsk(r);
+    if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa&&!SAFE.blocked(uid)){setPa(me());send('PATCH',{pa,t:sNow()})}
       if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
-    if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
-    if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000&&!SAFE.blocked(uid)){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc',uid);SAFE.onChat(uid,r.v.n||'모험가',t)}}
+    if(v.hl&&v.hl.t&&Math.abs(sNow()-v.hl.t)<15000){const h=v.hl;if(h.u===me()){if(newHeal(uid,h.t)&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}}else if(!old.hl||old.hl.t!==h.t){const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
+    if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(sNow()-v.mt)<20000&&!SAFE.blocked(uid)){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc',uid);SAFE.onChat(uid,r.v.n||'모험가',t)}}
   function onEv(e){heard=performance.now();let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
+    if(e.type=='put'&&me()){const m=p.length?p.length==1&&p[0]===me()?d:0:d&&d[me()]||(inflight?0:null);if(m===null||m&&m.n==null)again()}
     if(!p.length){if(e.type=='put')others.clear();if(d)for(const u in d)upd(u,d[u],true)}
     else if(p.length==1){if(e.type=='put'){others.delete(p[0]);upd(p[0],d,true)}else upd(p[0],d)}
     else{const o={};o[p[1]]=d;upd(p[0],o)}
@@ -9208,16 +9254,16 @@ const NET=(()=>{
   let back=1000;function retry(ms){if(es){try{es.close()}catch(e){}es=null}clearTimeout(retryT);const w=ms||back;back=Math.min(10000,back*2);retryT=setTimeout(()=>{if(room)open()},w)}
   function enter(){const r=roomOf();if(r===room)return;const prev=room;if(prev&&me())fetch(`${RTDB}/pres/${prev}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE'}).catch(()=>{});
     room=r;lookSig='';hello=false;open()}
-  function tick(dt){if(!ok()||down)return;if(room!==roomOf())enter();if(!room)return;
+  function tick(dt){if(!ok()||down)return;whose();if(room!==roomOf())enter();if(!room)return;
     if(es&&performance.now()-openT>50*60e3)open();
     /* b565: after a dropped connection the stream can stay "open" and silent for good, and everyone else disappeared until the hourly reconnect */
     if(es&&performance.now()-heard>30000){heard=performance.now();lookSig='';open()}
-    if(performance.now()-onBeat>30000){onBeat=performance.now();url(`online/${SRV()}/${me()}`).then(u=>fetch(u,{method:'PUT',body:JSON.stringify(Date.now())})).catch(()=>{})}/* the login token lasts an hour: reconnect with a fresh one */
+    if(performance.now()-onBeat>30000){onBeat=performance.now();beat()}/* the login token lasts an hour: reconnect with a fresh one */
     const now=performance.now(),an=myAnim();if(an&&an!==lastAn){lastAn=an;ak++}if(typeof settled=='undefined')settled=true;else if(!an)lastAn='';
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);
     if(ls!==lookSig){lookSig=ls;lastSig='';lastSend=now;lastBeat=now;send('PUT',full())}
     else{const h=hpPct(),sig=[P.x.toFixed(2),P.y.toFixed(2),P.fx.toFixed(1),P.fy.toFixed(1),ak,h].join();
-      if(sig!==lastSig&&now-lastSend>90||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,h,t:Date.now()})}}
+      if(sig!==lastSig&&now-lastSend>90||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,h,t:sNow()})}}
     /* others are drawn 160 ms in the past and moved smoothly between the positions they sent, so late or bunched packets never make them jump */
     for(const r of others.values()){const v=r.v,b=r.buf;let tx=v.x,ty=v.y;
       /* drawn a little in the past: about one and a half update gaps (120 to 450 ms), so there is nearly always a next position to glide toward;
@@ -9235,8 +9281,8 @@ const NET=(()=>{
       if(r.fx==null){r.fx=v.fx??0;r.fy=v.fy??1}if(r.mv<.05&&mvd<.003&&v.fx!=null){r.fx=v.fx;r.fy=v.fy}
       if(r.actT>0)r.actT-=dt}}
   const list=()=>{const t=performance.now(),a=[];for(const r of others.values())if(t-r.seen<15000)a.push(r);return a};
-  const say=t=>{if(!ok()||down||!room)return;send('PATCH',{m:t.slice(0,120),mt:Date.now(),t:Date.now()})};
-  const leave=()=>{onBeat=0;if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}close();room=null};
+  const say=t=>{if(!ok()||down||!room)return;send('PATCH',{m:t.slice(0,120),mt:sNow(),t:sNow()})};
+  const leave=()=>{if(down)return;onBeat=-1e9;if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}close();room=null};
   addEventListener('pagehide',leave);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
   /* 내 화면에 보이는 사람만: 지붕이 닫힌 집과 상점 안에 있는 사람은 뺌 (world/homes.js, shop/inworld.js) */const seen=()=>DLAY?list():list().filter(r=>!(window.HOMES&&HOMES.hid(r))&&!(window.SHOPW&&SHOPW.hides(r.dx,r.dy)));
@@ -9244,15 +9290,16 @@ const NET=(()=>{
   const inParty=r=>!!(pa&&r.v.pa===pa);
   /* party roster: members stay listed (with their last known level and HP) while they are in another zone, where we cannot see them */
   const roster=new Map();
-  const party=()=>{const t=Date.now(),here=new Set();const out=[];if(!pa){roster.clear();return out}
+  const party=()=>{const t=sNow(),here=new Set();const out=[];if(!pa){roster.clear();return out}
     for(const r of list())if(inParty(r)){here.add(r.uid);const e={uid:r.uid,n:r.v.n||'모험가',l:r.v.l|0,h:r.v.h??100,c:r.v.c,here:true,t};roster.set(r.uid,e);out.push(e)}
     for(const[u,e]of roster){if(here.has(u))continue;const o=others.get(u);if(o&&o.v.pa!==pa){roster.delete(u);continue}if(t-e.t>40*60e3){roster.delete(u);continue}out.push(Object.assign({},e,{here:false}))}return out};
-  const invite=r=>{if(!room||down){toast('온라인 연결 중이 아니에요');return}if(inParty(r)){toast('이미 같은 파티예요');return}send('PATCH',{pi:r.uid,pit:Date.now(),t:Date.now()});toast(`${r.v.n||'모험가'}님에게 파티를 신청했어요`);log(`${r.v.n||'모험가'}님에게 파티를 신청했어요.`,'#9ff0b0')};
-  const accept=r=>{setPa(r.v.pa||r.uid);send('PATCH',{pa,t:Date.now()});log(`${r.v.n||'모험가'}님의 파티에 들어갔어요.`,'#9ff0b0')};
-  const heal=(uid,n)=>{if(!room||down)return;send('PATCH',{hl:{u:uid,n:n|0,t:Date.now()},t:Date.now()})};
-  const quit=()=>{if(!pa)return;roster.clear();setPa('');send('PATCH',{pa:'',t:Date.now()});log('파티를 떠났어요.','#c8c8c8')};
+  const invite=r=>{if(!room||down){toast('온라인 연결 중이 아니에요');return}if(inParty(r)){toast('이미 같은 파티예요');return}send('PATCH',{pi:r.uid,pit:sNow(),t:sNow()});toast(`${r.v.n||'모험가'}님에게 파티를 신청했어요`);log(`${r.v.n||'모험가'}님에게 파티를 신청했어요.`,'#9ff0b0')};
+  const accept=r=>{setPa(r.v.pa||r.uid);send('PATCH',{pa,t:sNow()});log(`${r.v.n||'모험가'}님의 파티에 들어갔어요.`,'#9ff0b0')};
+  /* healer:time names one heal, so two heals in the same millisecond get different times */
+  let healT=0;const heal=(uid,n)=>{if(!room||down)return;const t=sNow();healT=t>healT||t<healT-2000?t:healT+1;send('PATCH',{hl:{u:uid,n:n|0,t:healT},t})};
+  const quit=()=>{if(!pa)return;roster.clear();setPa('');send('PATCH',{pa:'',t:sNow()});log('파티를 떠났어요.','#c8c8c8')};
   const hush=u=>{const r=others.get(u);if(r)r.say=null};/* b523: drop a blocked adventurer's open speech bubble */
-  return{tick,list,seen,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get down(){return down},get count(){return list().length}}})();
+  return{tick,list,seen,say,hush,leave,ACTD,at,inParty,party,invite,accept,quit,heal,get partyId(){return pa},get given(){return given()},mute(){down=true;close();room=null},get down(){return down},get count(){return list().length}}})();
 /* party popups: tap another adventurer to invite or leave; an invite shows accept / decline for 25 seconds */
 function ptyPop(html,x,y,ms){let p=$('ptyPop');if(!p){p=document.createElement('div');p.id='ptyPop';document.body.appendChild(p)}p.innerHTML=html;p.hidden=false;
   const w=p.offsetWidth||180,h=p.offsetHeight||80;p.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';p.style.top=Math.max(6,Math.min(innerHeight-h-6,y-h-14))+'px';clearTimeout(p._t);if(ms)p._t=setTimeout(()=>{p.hidden=true},ms);return p}
@@ -9366,7 +9413,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;const DK=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DK||P).hp)),mp:Math.max(0,Math.round((DK||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:(DK||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null||window.TABLOCK&&!TABLOCK.mine())return;const DK=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();for(const x of bx.slots)if(x)delete x.hld;/* the list written below covers the whole account */bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DK||P).hp)),mp:Math.max(0,Math.round((DK||P).mp)),hld:NET.given,gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,buffs:(DK||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -10785,7 +10832,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
   const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src='portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
-  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}hardReload()};window.__e2Box=()=>bx.slots;
+  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}TABLOCK.ask();sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}hardReload()};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
     if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해서 레벨 10에 여명기사·숲그림자·별술사로 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}

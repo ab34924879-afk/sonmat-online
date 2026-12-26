@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -9911,5 +9911,8 @@
+ const EARLY_DAMAGE=Object.freeze({8:.92,9:.86,10:.74,11:.74,12:.74,13:.74,14:.74,15:.76,16:.77,17:.86,18:.94});
+ const earlyDamage=t=>t.boss||t.guard?1:(EARLY_DAMAGE[t.lv]||1);
+ const earlyAC=t=>acCut()+Math.min(1,(1-earlyDamage(t))/.26)*(({elf:.155,mage:.21})[P.cls]||0);
++/* R5: reduce only low-level ordinary monsters' physical damage; preserve magic, AC, MR, bosses and guards. */
++const EARLY_PHYSICAL=Object.freeze({8:.90,9:.82,10:.68,11:.68,12:.68,13:.68,14:.68,15:.72,16:.75});
++const earlyPhysical=t=>t.boss||t.guard?1:(EARLY_PHYSICAL[t.lv]??earlyDamage(t));
+ function mobBlow(m,k,mag){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
+-  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*earlyAC(m.t))+1));return Math.max(1,Math.round(raw*earlyDamage(m.t)-cut))}
++  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*earlyAC(m.t))+1));return Math.max(1,Math.round(raw*(mag?earlyDamage(m.t):earlyPhysical(m.t))-cut))}

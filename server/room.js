@@ -47,7 +47,7 @@ module.exports=class Room{
   /* ---------- 누가 누구를 쫓나 ----------
      먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
   /* 돌아가며 낫는 몬스터: 누가 얼마나 깎았는지는 나은 만큼씩만 잊고, HP가 가득 차면 다 잊는다. 바로 잊으면 높은 유저가 거의 잡아 놓고 떠난 몬스터를 낮은 유저가 한 대 치고 전부 받는다 */
-  mend(m){const lack=m.t.hp-m.hp;if(lack<=0){m.dm=m.dmT=null;return}let sum=0;for(const d of m.dm.values())sum+=d;if(sum>lack)for(const[k,d]of m.dm)m.dm.set(k,d*lack/sum)}
+  mend(m){const lack=m.t.hp-m.hp;if(lack<=0){m.dm=m.dmT=null;return}m.dmT=this.time;/* 쫓지 않는 동안은 싸움의 시작이 늘 지금이다: 첫 공격이 빗나가거나 당기기로 시작해도 맞다 */let sum=0;for(const d of m.dm.values())sum+=d;if(sum>lack)for(const[k,d]of m.dm)m.dm.set(k,d*lack/sum)}
   aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.dk)||0)>(m.dm.get(was.dk)||0)*1.3&&!m.act)m.tgt=h}
   other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.dk)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.dk);if(d>bd){bd=d;b=h}}return b}
   /* 둘레의 몬스터를 새로 찾는 것은 두 틱에 한 번. 그 사이에는 싸우는 몬스터와 맡은 유저가 없는 몬스터만 본다 */

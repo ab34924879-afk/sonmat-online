@@ -46,13 +46,15 @@ module.exports=class Room{
   unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
   /* ---------- 누가 누구를 쫓나 ----------
      먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
+  /* 돌아가며 낫는 몬스터: 누가 얼마나 깎았는지는 나은 만큼씩만 잊고, HP가 가득 차면 다 잊는다. 바로 잊으면 높은 유저가 거의 잡아 놓고 떠난 몬스터를 낮은 유저가 한 대 치고 전부 받는다 */
+  mend(m){const lack=m.t.hp-m.hp;if(lack<=0){m.dm=m.dmT=null;return}let sum=0;for(const d of m.dm.values())sum+=d;if(sum>lack)for(const[k,d]of m.dm)m.dm.set(k,d*lack/sum)}
   aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.dk)||0)>(m.dm.get(was.dk)||0)*1.3&&!m.act)m.tgt=h}
   other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.dk)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.dk);if(d>bd){bd=d;b=h}}return b}
   /* 둘레의 몬스터를 새로 찾는 것은 두 틱에 한 번. 그 사이에는 싸우는 몬스터와 맡은 유저가 없는 몬스터만 본다 */
   assign(){const H=[...this.heroes.values()],near=new Set(),all=this.tickN%2===1;if(!all){for(const m of this.live)if(!m.dead&&(m.st!=='idle'||!m.own))near.add(m)}else for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
     if(all)for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
     for(const m of near){if(m.st==='idle'&&m.own&&!m.rest&&(this.tickN+m.sid)%6&&m.own.P.lay===m.lay&&m.own.alive)continue;/* 쉬는 몬스터의 담당은 가끔만 다시 고른다 */this.live.add(m);if(m.rest){m.rest=0;if(m.st!=='idle'){Object.assign(m,{st:'idle',aggro:false,hp:m.t.hp,x:m.hx,y:m.hy,wt:1,act:null,jz:0,path:null,fresh:1});m.dm=m.dmT=null;m.tgt=null;this.put(m)}}
-      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null;m.dm=m.dmT=null}}to=m.tgt}
+      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null}}to=m.tgt}
       if(!to){const d=h=>hyp(h.P.x-m.x,h.P.y-m.y),c=m.own;let b=null,bd=1e9;for(const h of H)if(h.P.lay===m.lay){const q=d(h)-(h===c?4:0);if(q<bd){bd=q;b=h}}to=b}
       if(m.own!==to){if(m.own)this.take(m);else if(m.wait!==this.tickN&&to){/* 상태를 미리 만들어 두어야 새로 나타난 것으로 여겨 자리를 옮기지 않는다 */m.own=to;if(!m.fresh)to.S.state(m).born=0;to.mobs.push(m)}}}}
   /* 한 엔진에서 빼내어 한 틱 쉬게 한다. 그 엔진은 다음 시작에서 이 몬스터가 맡았던 자리를 돌려준다 */
@@ -63,9 +65,9 @@ module.exports=class Room{
   /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
   killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
     /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저. 떠난 유저가 준 피해의 몫은 남은 유저에게 가되, 그 유저와의 레벨 차이만큼 깎인다: 높은 유저가 거의 잡아 주고 자리를 비워도 낮은 유저가 더 받지 않는다 */
-    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.byDk(u),d]).filter(([q])=>q&&near(q)),dm=[...(m.dm||[])];/* 모두 떠났으면 마무리한 유저만 자기가 준 피해로 친다. 나머지는 떠난 유저의 피해로 남는다 */if(!D.length)D.push([h,(dm.find(([u])=>u===h.dk)||[0,1])[1]]);const here=new Set(D.map(([q])=>q.dk)),left=dm.filter(([u])=>!here.has(u)).map(([u,d])=>[m.dm.lv&&m.dm.lv[u]||1,d]);
+    const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.byDk(u),d]).filter(([q])=>q&&near(q)),dm=[...(m.dm||[])];/* 모두 떠났으면 마무리한 유저만 혼자로, 자기가 준 피해로 친다 (곁의 파티원에게 넘어가지 않는다). 나머지는 떠난 유저의 피해로 남는다 */const lone=!D.length;if(lone)D.push([h,(dm.find(([u])=>u===h.dk)||[0,1])[1]]);const here=new Set(D.map(([q])=>q.dk)),left=dm.filter(([u])=>!here.has(u)).map(([u,d])=>[m.dm.lv&&m.dm.lv[u]||1,d]);
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
-    const t0=m.dmT??this.time,key=q=>q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
+    const t0=m.dmT??this.time,key=q=>!lone&&q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
     const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0)/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key);RW.absent(A,left);const top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
     for(const{h:q,v}of RW.split(q=>GROW.xp(m.t,q.P.lv),A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v})}
     const us=top.L.map(q=>q.uid);for(const d of drops){const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}m.dm=m.dmT=null}
@@ -116,12 +118,12 @@ module.exports=class Room{
     if(this.lead.size&&this.tickN%2===0)this.trail();if(this.lead.size&&this.tickN%6===0)this.partyTick();
     if(this.tickN%30===0){this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.drops.delete(d.id)}
     for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&!m.own/* 아직 유저의 엔진이 들고 있으면 그것이 내려놓은 다음에 */&&this.clear(m,4))this.spawn(m)}
-    for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}
+    for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}else if(m.dm&&m.st!=='chase')this.mend(m);
     /* 때린 것은 틱이 시작할 때 온 차례대로: 틱마다 모두에게 같은 상태가 하나뿐이다 */
     for(const h of this.heroes.values())if(h.hits.length){for(const q of h.hits.splice(0))try{h.hit(q)}catch(e){this.o.debug&&console.error(e)}h.quick=true}
     if(this.heroes.size)this.assign();
     for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.oops('step',e)}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
-      for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase'){m.dm=m.dmT=null;m.tgt=null}else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
+      for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase')m.tgt=null;else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
     /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
   /* 곧게 나는 화살과 독침은 길에 선 다른 유저도 맞힌다 */

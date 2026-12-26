@@ -1020,98 +1020,199 @@ html.pc4 body:not(.touch) #eqOv .ewEdge:not([hidden]){display:block}
 #doll #pv{position:relative;display:block;overflow:hidden}
 #pvLive{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
 #doll #pv{background:#13151b url('portrait/bg/equipment-r1.webp?v=644') center bottom/cover no-repeat;border:1px solid #937550}
+/* b646 PC paired windows. Each keeps its own remembered solo size; when paired, neither can cover the other. */
+html.pc4 body.gearPair646:not(.touch) #invOv{justify-content:flex-start;padding-left:8px}
 #pvStatus:not([hidden]){display:block;position:absolute;left:4px;right:4px;top:50%;z-index:2;text-align:center;color:#e9cf9c;font-size:11px;text-shadow:0 1px 3px #000;pointer-events:none}
 </style>
 <script>
-/* b645: high-resolution painted equipment paper doll. Read-only view of equipped item IDs.
+/* b646: fitted frontal paper doll, anatomical attachment points and garment masks. Read-only view of equipped item IDs.
    No game logic, animation loop, player state mutation or per-frame compositing. */
 (function(root){
 'use strict';
-const W=720,H=1200,ROOT='portrait/eq645/',CL=['squire','knight','elf','mage'];
+const W=720,H=1200,ROOT='portrait/eq646/',CL=['squire','knight','elf','mage'];
 const SLOTS=['h','u','a','s','p','b','e','n','w','sh','g','c','r1','r2'];
 const AT='w_practice w_iron w_knight w_dagger w_shadow w_great w_claymore w_leaf w_tide w_frost w_rune w_dragon bw_hunt bw_elven bw_gale bw_moon st_oak st_star st_aurora st_astral st_elder st_constel st_polar st_nebula of_orb1 of_orb2 of_orb3 of_orb4 of_book1 of_book2 of_book3 of_book4 h_leather h_iron h_sylv h_star h_guard h_valor h_dragon h_gale h_moon h_aurora h_astral sh_wood sh_kite s_cotton s_silk p_cloth a_practice a_leather a_mail a_plate a_sylph a_robe a_valor a_dragon a_gale a_moon a_aurora a_astral p_leather p_vigor p_arcane c_wander g_leather g_iron g_sylv g_star g_guard g_valor g_dragon g_gale g_moon g_aurora g_astral c_ember c_dusk c_phoenix b_leather b_iron b_elf b_star b_guard b_valor b_dragon b_gale b_moon b_aurora b_astral u_k_atk u_k_hp u_k_mp u_e_atk u_e_hp u_e_mp u_m_atk u_m_hp u_m_mp r_power r_guard r_life r_pulse r_fury r_spring n_bone n_pulse n_fury n_spring e_copper e_pulse e_fury e_spring'.split(' ');
 const CRAFT='craft_silver_dagger craft_stream_sword craft_blackiron_greatsword craft_greenleaf_bow craft_moon_staff craft_starwood_staff craft_silver_boots craft_silver_cape craft_silver_gloves craft_silver_shirt'.split(' ');
 const ARM=AT.filter(k=>k.startsWith('a_')), BOOT=AT.filter(k=>k.startsWith('b_')), GLOVE=AT.filter(k=>k.startsWith('g_'));
 const known=new Set([...AT,...CRAFT]);
-/* anchors measured in original 384 x 1024 cells: torso center, forehead center, hand L/R, shoe L/R */
+/* Measured on the 384 × 1024 frontal cells. Female apprentice is shifted right 21px. */
 const AN={
- m:[[205,205,80,335,85,300],[195,214,75,338,90,305],[190,201,73,330,90,300],[192,191,58,317,76,294]],
- f:[[218,222,104,351,109,291],[204,202,81,334,99,285],[204,208,82,342,100,288],[195,190,72,321,77,290]]
+ m:[[193,193,47,338,84,301],[192,192,46,337,84,300],[192,192,46,337,84,300],[191,187,45,337,83,300]],
+ f:[[214,214,75,350,114,307],[192,192,54,329,97,287],[193,192,54,329,97,288],[193,188,55,330,98,289]]
 };
-const ver=p=>p+'?v=645';
+const HELM=AT.filter(k=>k.startsWith('h_'));
+const ARMROOT='portrait/eq645/';
+const CUFF=[.85,.85,.86,.86,.76,.62,.84,.82,.80,.65,.58,.59];
+const HEM=[575,590,585,590,660,964,625,640,632,675,975,978];
+const ver=p=>p+'?v=646';
 function create(opt={}){
  const canvas=opt.makeCanvas||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
  const load=opt.loadImage||(url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error(url));i.src=url}));
  const imgs=new Map(),pieces=new Map();
  function image(p){if(!imgs.has(p)){const req=Promise.resolve().then(()=>load(ver(p))).catch(e=>{imgs.delete(p);throw e});imgs.set(p,req)}return imgs.get(p)}
- async function piece(p,cols,rows,index){
-  const key=p+':'+index;if(pieces.has(key))return pieces.get(key);
+ /* Crop each atlas cell on a real transparent separator; armor sheet rows meet at y=465,
+    not at y=512. Only retain the connected wearable silhouette, not adjacent-row fragments. */
+ async function piece(p,cols,rows,index,primary=false){
+  const key=p+':'+index+':'+primary;if(pieces.has(key))return pieces.get(key);
   const im=await image(p),col=index%cols,row=Math.floor(index/cols);
-  const sx=Math.round(im.width*col/cols),sy=Math.round(im.height*row/rows),cw=Math.round(im.width*(col+1)/cols)-sx,ch=Math.round(im.height*(row+1)/rows)-sy;
-  const c=canvas(cw,ch),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,sx,sy,cw,ch,0,0,cw,ch);
-  const d=q.getImageData(0,0,cw,ch).data;let xl=cw,xr=0,yt=ch,yb=0;
-  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>30){xl=Math.min(xl,x);xr=Math.max(xr,x);yt=Math.min(yt,y);yb=Math.max(yb,y)}
+  const sx=Math.round(im.width*col/cols),cw=Math.round(im.width*(col+1)/cols)-sx;
+  const cuts=p.includes('armor-')?[0,Math.round(im.height*465/1024),im.height]:Array.from({length:rows+1},(_,i)=>Math.round(i*im.height/rows));
+  const sy=cuts[row],ch=cuts[row+1]-sy,c=canvas(cw,ch),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,sx,sy,cw,ch,0,0,cw,ch);
+  const id=q.getImageData(0,0,cw,ch),data=id.data;
+  if(primary){
+   const seen=new Uint8Array(cw*ch);let best=[],queue=[];
+   for(let i=0;i<seen.length;i++){if(seen[i]||data[i*4+3]<=22)continue;queue=[i];seen[i]=1;
+    for(let j=0;j<queue.length;j++){const k=queue[j],x=k%cw;
+     for(const n of [x?k-1:-1,x<cw-1?k+1:-1,k-cw,k+cw])if(n>=0&&n<seen.length&&!seen[n]&&data[n*4+3]>22){seen[n]=1;queue.push(n)}}
+    if(queue.length>best.length)best=queue;
+   }
+   // keep anti-aliased edge within one pixel of the main component
+   seen.fill(0);for(const k of best){seen[k]=1;if(k%cw)seen[k-1]=1;if(k%cw<cw-1)seen[k+1]=1;if(k>=cw)seen[k-cw]=1;if(k+cw<seen.length)seen[k+cw]=1}
+   for(let k=0;k<seen.length;k++)if(!seen[k])data[k*4+3]=0;q.putImageData(id,0,0);
+  }
+  let xl=cw,xr=0,yt=ch,yb=0;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(data[(y*cw+x)*4+3]>25){xl=Math.min(xl,x);xr=Math.max(xr,x);yt=Math.min(yt,y);yb=Math.max(yb,y)}
   if(xl>xr)throw Error('Empty equipment image: '+key);
-  const a={im,sx:sx+xl,sy:sy+yt,w:xr-xl+1,h:yb-yt+1};pieces.set(key,a);return a;
+  const a={im:c,sx:xl,sy:yt,w:xr-xl+1,h:yb-yt+1};pieces.set(key,a);return a;
  }
  async function art(k){
   if(!k)return null;
-  let i=ARM.indexOf(k);if(i>=0)return piece(ROOT+'armor-'+(i<6?1:2)+'.webp',3,2,i%6);
-  i=BOOT.indexOf(k);if(i>=0)return piece(ROOT+'boots.webp',4,3,i);
-  i=GLOVE.indexOf(k);if(i>=0)return piece(ROOT+'gloves.webp',4,3,i);
+  let i=ARM.indexOf(k);if(i>=0)return piece(ARMROOT+'armor-'+(i<6?1:2)+'.webp',3,2,i%6,true);
+  i=BOOT.indexOf(k);if(i>=0)return piece(ROOT+'boots.webp',4,3,i,true);
+  i=GLOVE.indexOf(k);if(i>=0)return piece(ROOT+'gloves.webp',4,3,i,true);
+  i=HELM.indexOf(k);if(i>=0)return piece(ROOT+'helmets.webp',4,3,i,false);
   i=AT.indexOf(k);if(i>=0)return piece('ui/hq/items.webp',16,7,i);
-  i=CRAFT.indexOf(k);if(i>=0)return piece('ui/hq/craft-items.png',5,2,i);
+  i=CRAFT.indexOf(k);if(i>=0)return piece('ui/hq/craft-items.png',5,2,i,false);
   return null;
  }
  function d(g,a,x,y,w,h,flip=false){if(!a)return;g.save();if(flip){g.translate(x+w,y);g.scale(-1,1);x=y=0}g.drawImage(a.im,a.sx,a.sy,a.w,a.h,x,y,w,h);g.restore()}
  function fit(g,a,x,y,w,h,flip=false){if(!a)return;const z=Math.min(w/a.w,h/a.h);d(g,a,x+(w-a.w*z)/2,y+(h-a.h*z)/2,a.w*z,a.h*z,flip)}
- function tint(g,c,x,y,w,h,color,alpha){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalCompositeOperation='source-atop';g.globalAlpha=alpha;g.fillStyle=color;g.fillRect(x,y,w,h);g.restore()}
+ // Draw a sprite through a short vertical mesh. Each band has its own anatomy-aligned position;
+ // continuous band edges eliminate straight horizontal seams and preserve surface texture.
+ function bands(g,a,mapping,flip=false){
+  const n=54;
+  for(let j=0;j<n;j++){const t=j/n,t2=(j+1)/n,u=mapping(t),v=mapping(t2);const sy=a.sy+t*a.h,sh=(t2-t)*a.h;
+   const xx=(u.x+v.x)/2,ww=(u.w+v.w)/2,hh=v.y-u.y;if(hh<=0)continue;
+   g.save();if(flip){g.translate(xx+ww,u.y);g.scale(-1,1);g.drawImage(a.im,a.sx,sy,a.w,sh,0,0,ww,hh+.55)}else g.drawImage(a.im,a.sx,sy,a.w,sh,xx,u.y,ww,hh+.55);g.restore();
+  }
+ }
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),lerp=(a,b,t)=>a+(b-a)*t;
+ function rgb(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}
+ // Shirt/pants mask follows pattern seams, not a broad rectangle: hair, skin, forehead
+ // and shoes are expressly excluded. A luminance-based color transfer retains folds.
+ function garmentMask(f,cx,x,y,part){
+  const u=x-cx,z=Math.abs(u),S=f?1:1.07;
+  if(part==='s'){
+   if(y<(f?199:164)||y>(f?493:498))return false;
+   const mid=f?444:454;
+   if(y>mid){return z>=(f?75:84)+(y-mid)*.78&&z<=(f?148:173)}
+   const outer=y<230?(f?84:119)+Math.max(0,y-200)*.48:(f?100:124)+Math.max(0,y-280)*.22;
+   if(z>outer)return false;
+   // neck opening is small and keeps all skin and hairstyle intact.
+   if(y<(f?225:219)&&z<(f?51:37)-Math.max(0,y-(f?195:166))*.58)return false;
+   return true;
+  }
+  // trousers begin at the lower shirt hem, stop at shoe line and exclude wrists
+  if(y<(f?446:455)||y>945)return false;
+  if(y<565&&z>(f?99:96))return false;
+  return true;
+ }
+ function cloth(g,body,f,cx,piece,color,erase=false){
+  const id=g.getImageData(0,0,384,1024),d=id.data,t=color?rgb(color):null;
+  const tl=t?(t[0]*.2126+t[1]*.7152+t[2]*.0722):0;
+  for(let y=0;y<1024;y++)for(let x=0;x<384;x++){const i=(y*384+x)*4;if(d[i+3]<5||!garmentMask(f,cx,x,y,piece))continue;
+   const r=d[i],v=d[i+1],b=d[i+2],lum=r*.2126+v*.7152+b*.0722;
+   // brown base cloth is darker and much less saturated than skin and hair.
+   // Clothing is also constrained by anatomical outline; bright lace/skin remain original.
+   const chroma=Math.max(r,v,b)-Math.min(r,v,b),brown=r>=v-4&&v>=b-5;
+   const conf=brown?clamp((155-lum)/42,0,1)*clamp((59-chroma)/19,0,1):0;
+   if(erase){if(conf>.30)d[i+3]=Math.round(d[i+3]*(1-clamp(conf*1.8,0,1)));continue}
+   if(!t||conf<.01)continue;
+   const newLum=clamp(lum*(tl/100)*.62+tl*.36,0,255);
+   const strength=conf*.95;for(let k=0;k<3;k++)d[i+k]=Math.round(lerp(d[i+k],clamp(newLum+t[k]-tl,0,255),strength));
+  }
+  g.putImageData(id,0,0);
+ }
+ function removeLegs(g,f,cx,y){g.clearRect(0,y+29,384,1024-y-29)}
+ function eraseArmorBase(g,f,ci,cx,neck,wrist){
+  const id=g.getImageData(0,0,384,1024),d=id.data;
+  for(let y=neck-8;y<=wrist+4;y++)for(let x=0;x<384;x++){
+   const i=(y*384+x)*4;if(!d[i+3])continue;
+   const z=Math.abs(x-cx),r=d[i],v=d[i+1],b=d[i+2];
+   // Keep the neckline and long hair, never the old shirt outline.
+   if(y<neck+18&&z<(f?40:28))continue;
+   if(y>=(f?454:457)&&z<(f?98:100))continue;
+   if(ci===1&&!f&&y<406&&z>37&&b>r+8&&b>v-2)continue;
+   if(ci===2&&f&&y<435&&z>54&&r>125&&r-v<37&&v-b<46)continue;
+   if(ci===0&&f&&x<cx-57&&y<338&&r>105&&r-v>12)continue;
+   d[i+3]=0;
+  }
+  g.putImageData(id,0,0);
+ }
+ function removeHands(g,l,r,wrist,f){const width=f?57:64;g.clearRect(l-width/2,wrist+3,width,80);g.clearRect(r-width/2,wrist+3,width,80)}
+ function glove(g,a,x,hand,wrist,f,flip,k){if(!a)return;const w=f?58:69,h=/leather|silver/.test(k)?118:145;d(g,a,x-w/2,hand+34-h,w,h,flip)}
  async function render(look){
   const f=look.gender==='f',sex=f?'f':'m',ci=Math.max(0,CL.indexOf(look.cls)),eq=look.eq||{};
-  const [cx,hx,l,r,fl,fr]=AN[sex][ci],top=100,off=360-cx,handY=f?525:534,neck=f?177:170,wrist=f?487:498;
+  const [cx,hx,l,r,fl,fr]=AN[sex][ci],top=95,off=360-cx,handY=f?516:531,neck=f?196:174,wrist=f?490:498;
   const out=canvas(W,H),g=out.getContext('2d');g.imageSmoothingQuality='high';g.translate(off,top);
   const src=await image(ROOT+'body-'+sex+'.webp');
   const A={};await Promise.all(SLOTS.map(async s=>{if(eq[s]&&known.has(eq[s]))A[s]=await art(eq[s])}));
-  // cape: independent accessory behind the body; armor and hairstyle naturally overlap it.
-  if(A.c){d(g,A.c,cx-215,neck-4,430,855)}
-  const body=canvas(384,1024),b=body.getContext('2d');b.drawImage(src,ci*384,0,384,1024,0,0,384,1024);
-  const shirts={s_cotton:'#c4b49a',s_silk:'#9dc6dc',craft_silver_shirt:'#ccdce6'};
-  if(shirts[eq.s])tint(b,body,0,neck,384,f?277:291,shirts[eq.s],.60);
-  const pants={p_cloth:'#928171',p_leather:'#865435',p_vigor:'#5f7465',p_arcane:'#4f5b92'};
-  if(pants[eq.p])tint(b,body,0,f?456:468,384,490,pants[eq.p],.49);
+  if(A.c){fit(g,A.c,cx-212,neck-8,424,780)}
+  const base=canvas(384,1024),og=base.getContext('2d');og.drawImage(src,ci*384,0,384,1024,0,0,384,1024);
+  const body=canvas(384,1024),b=body.getContext('2d',{willReadFrequently:true});b.drawImage(base,0,0);
+  const shirts={s_cotton:'#c4b49a',s_silk:'#8eb7d0',craft_silver_shirt:'#c5d2df'},pants={p_cloth:'#988572',p_leather:'#895d3e',p_vigor:'#647a60',p_arcane:'#566e9a'};
+  if(shirts[eq.s]&&!A.a)cloth(b,body,f,cx,'s',shirts[eq.s]);
+  if(pants[eq.p])cloth(b,body,f,cx,'p',pants[eq.p]);
+  // Armor replaces underlying sleeves/torso. Keep the base only where garments are
+  // revealed, and place the armor cuffs at the measured wrist anchors.
+  if(A.a)eraseArmorBase(b,f,ci,cx,neck,wrist);
+  const bootTop=A.b?(/leather|silver|b_elf|b_star/.test(eq.b)?795:/guard|valor|dragon/.test(eq.b)?720:755):0;
+  if(A.b)removeLegs(b,f,cx,bootTop);
+  if(A.g)removeHands(b,l,r,wrist,f);
   g.drawImage(body,0,0);
-  if(A.b){
-   const short=/leather|silver/.test(eq.b),height=short?205:255,y=1003-height,w=short?93:99;
-   d(g,A.b,fl-w*.53,y,w,height,true);d(g,A.b,fr-w*.48,y-7,w,height);
+  if(A.b){const a=A.b,h=1006-bootTop;
+   for(const [foot,side]of[[fl,-1],[fr,1]]){
+    // Shin leans outward towards the foot. Top opening is anchored at real calf,
+    // sole exactly on the ground; no second shoe is drawn outside metal.
+    const rise=(1006-bootTop)*.125,mid=foot-side*rise,width=f?76:87;
+    bands(g,a,t=>{const center=lerp(mid,foot,t),w=width*(.95+.08*t);return{x:center-w/2,w,y:bootTop+h*t}},side===1);
+   }
   }
   if(A.a){
-   const robe=/a_(robe|aurora|astral)/.test(eq.a),long=/a_(moon|sylph|gale|dragon)/.test(eq.a);
-   const width=(r-l)+24,xx=(l+r-width)/2,yy=neck-16,a=A.a;
-   // Split the robe at sleeve cuffs: keep arms anatomically aligned, extend only skirt.
-   if(robe){const ratio=.73,cut=Math.round(a.h*ratio),hh=wrist-yy+12;
-    d(g,{...a,h:cut},xx,yy,width,hh);
-    d(g,{...a,sy:a.sy+cut,h:a.h-cut},xx,yy+hh,width,980-(yy+hh));
-   }else{const h=(wrist-yy)/(long?.78:.80);d(g,a,xx,yy,width,h)}
+   const a=A.a,i=ARM.indexOf(eq.a),cuff=CUFF[i]||.84,hem=HEM[i]||590;
+   const yy=neck-10,wide=(r-l)/.86,center=(l+r)/2;
+   // Width at the shoulder is independently fitted for the two body types;
+   // sleeves reach actual wrists; robe skirt remains long without stretching arms.
+   bands(g,a,t=>{const factor=f?lerp(.87,1,clamp(t/cuff,0,1)):lerp(.96,1,clamp(t/cuff,0,1)),w=wide*factor;
+    const y=t<cuff?lerp(yy,wrist+2,t/cuff):lerp(wrist+2,hem,(t-cuff)/(1-cuff));
+    return{x:center-w/2,w,y}});
+   // Put only the exposed neck skin back into the collar opening; hair remains behind.
+   g.save();g.beginPath();g.moveTo(hx-(f?35:25),neck-24);g.lineTo(hx+(f?35:25),neck-24);g.lineTo(hx+(f?19:14),neck+10);g.lineTo(hx,neck+18);g.lineTo(hx-(f?19:14),neck+10);g.closePath();g.clip();g.drawImage(base,0,0);g.restore();
   }
-  if(A.u){let shY=neck+24,sw=f?92:108;fit(g,A.u,l+28-sw/2,shY,sw,sw,true);fit(g,A.u,r-32-sw/2,shY,sw,sw)}
-  if(A.n){fit(g,A.n,hx-30,neck+7,60,86)}
-  if(A.e){fit(g,A.e,hx+34,neck-47,26,43)}
-  if(A.h){
-   const k=eq.h,cap=/sylv|gale|moon/.test(k),hat=/h_(star|aurora|astral)/.test(k);
-   if(cap)fit(g,A.h,hx-78,41,156,70);else if(hat)fit(g,A.h,hx-111,-60,222,206);else fit(g,A.h,hx-82,15,164,177);
+  if(A.u){const sw=f?91:112,sl=cx-(f?92:117),sr=cx+(f?92:117);fit(g,A.u,sl-sw/2,neck+8,sw,sw,true);fit(g,A.u,sr-sw/2,neck+8,sw,sw)}
+  if(A.n){fit(g,A.n,hx-28,neck+14,56,70)}
+  if(A.e){fit(g,A.e,hx+46,neck-60,19,34)}
+  if(A.h){const k=eq.h,cap=/sylv|gale|moon/.test(k),hat=/h_(star|aurora|astral)/.test(k);
+   if(cap)fit(g,A.h,hx-72,51,144,63);else if(hat)fit(g,A.h,hx-114,-57,228,176);
+   else if(k==='h_leather')fit(g,A.h,hx-77,24,154,108);
+   else if(k==='h_iron')fit(g,A.h,hx-76,22,152,151);
+   else fit(g,A.h,hx-84,4,168,175);
   }
-  const gloves=()=>{if(A.g){const h=/leather|silver/.test(eq.g)?108:134,w=72;d(g,A.g,l-w/2,handY+49-h,w,h);d(g,A.g,r-w/2,handY+49-h,w,h,true)}};
-  gloves();
+  // Draw weapon behind the closed grip so the hand visibly wraps around its handle.
+  const fists=()=>{
+   if(A.g){glove(g,A.g,l,handY,wrist,f,false,eq.g);glove(g,A.g,r,handY,wrist,f,true,eq.g)}
+   else {for(const x of [l,r]){g.save();g.beginPath();g.ellipse(x,handY+1,f?20:25,f?28:34,0,0,Math.PI*2);g.clip();g.drawImage(base,0,0);g.restore()}}
+  };
+  fists();
   if(A.w){
-   const k=eq.w,a=A.w,bow=/^bw_|bow/.test(k),staff=/^st_|staff/.test(k),dag=/dagger/.test(k),great=/great|claymore|dragon/.test(k),len=bow?560:staff?690:dag?255:great?575:425;
-   // weapons use their own exact item illustration, with the grip positioned at the hand.
-   if(bow||staff){g.save();g.translate(l,handY);g.rotate(staff?-.67:-.45);const w=staff?len*.52:len*.72;d(g,a,-w*.46,-len*.60,w,len);g.restore()}
-   else {g.save();g.translate(l,handY);const reverse=k==='w_great',z=len/Math.hypot(a.w,a.h),w=a.w*z,h=a.h*z;g.rotate(reverse?-.35:2.80);d(g,a,-w*(reverse?.85:.14),-h*(reverse?.15:.86),w,h);g.restore()}
+   const k=eq.w,a=A.w,bow=/^bw_|bow/.test(k),staff=/^st_|staff/.test(k),dag=/dagger/.test(k),great=/great|claymore|dragon/.test(k),len=bow?530:staff?645:dag?250:great?555:415;
+   if(bow||staff){g.save();g.translate(l,handY);g.rotate(staff?-.67:-.25);const w=staff?len*.46:len*.59;d(g,a,-w*(staff?.36:.30),-len*(staff?.65:.50),w,len);g.restore()}
+   else {g.save();g.translate(l,handY);const reverse=k==='w_great',z=len/Math.hypot(a.w,a.h),w=a.w*z,h=a.h*z;g.rotate(reverse?-.38:2.77);d(g,a,-w*(reverse?.83:.16),-h*(reverse?.17:.84),w,h);g.restore()}
+   // redraw just the gripping hand, not the whole gauntlet, over the hilt.
+   g.save();g.beginPath();g.ellipse(l,handY+1,f?20:25,f?27:32,0,0,Math.PI*2);g.clip();if(A.g)glove(g,A.g,l,handY,wrist,f,false,eq.g);else g.drawImage(base,0,0);g.restore()
   }
-  if(A.sh){const aux=/^of_/.test(eq.sh);if(aux)fit(g,A.sh,r-74,handY-62,152,150);else fit(g,A.sh,r-105,handY-200,222,315)}
-  // Small accessories are visible when not obscured by other worn clothing.
-  if(!A.g){if(A.r1)fit(g,A.r1,l-12,handY+21,26,21);if(A.r2)fit(g,A.r2,r-13,handY+21,26,21)}
-  if(A.w&&!A.sh&&A.g){const h=/leather|silver/.test(eq.g)?108:134;d(g,A.g,l-36,handY+49-h,72,h)}
+  if(A.sh){const aux=/^of_/.test(eq.sh);if(aux)fit(g,A.sh,r-66,handY-55,135,134);else fit(g,A.sh,r-117,handY-173,218,306)}
+  if(!A.g){if(A.r1)fit(g,A.r1,l-11,handY+9,21,19);if(A.r2)fit(g,A.r2,r-10,handY+9,21,19)}
   return out;
  }
  return {render};
@@ -1119,6 +1220,7 @@ function create(opt={}){
 const api={create,W,H,SLOTS,AT,CRAFT,known};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.EQPAPER=api;
 })(typeof window!=='undefined'?window:globalThis);
+
 
 </script>
 </head>
@@ -10680,6 +10782,8 @@ addEventListener('keydown',e=>{
   if(!$('login').hidden)return;
   if(e.target&&(e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA')){if(e.target.tagName=='TEXTAREA')return;if(c=='Enter'&&!started){e.preventDefault();begin()}return}
   if(!started){if(c=='Enter'||c=='Space'){e.preventDefault();begin()}return}
+  if(gearPairCap()&&(!uiOpen||isFloatUI())&&(c=='Tab'||c=='KeyI'||c=='KeyC')){e.preventDefault();if(!e.repeat)toggleGearWindow(c=='KeyC'?'eqOv':'invOv');return}
+  if(gearPairCap()&&gearWin(uiOpen)&&c=='Escape'){e.preventDefault();closeGearWindow(uiOpen);return}
   if(uiOpen&&isFloatUI()&&(c=='Escape'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyK'&&uiOpen=='skOv')||(c=='KeyC'&&uiOpen=='eqOv'))){e.preventDefault();closeUI();return}
   if(uiOpen=='shopOv'&&!$('bankBox').hidden&&(c=='Escape'||c=='KeyF')){e.preventDefault();closeBank();return}
   if(uiOpen=='shopOv'&&!$('qtyBox').hidden&&(c=='Escape'||c=='KeyF')){e.preventDefault();closeQty();return}
@@ -10835,7 +10939,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
   lb.onclick=e=>{e.stopPropagation();SKLOCK=!SKLOCK;try{localStorage.setItem('ashen-frontier-sklock',SKLOCK?'1':'0')}catch(_){}paint();SND.play?.('click');toast(SKLOCK?'스킬 버튼 잠금: 꾹 누르면 계속 써져요':'버튼 옮기기: 스킬·타겟·공격 버튼을 꾹 누른 채 다른 버튼 위로 끌어 놓으면 서로 자리가 바뀌어요')};
   const place=()=>{const m=$('manBtn');if(m&&m.parentNode&&m.nextSibling!==lb)m.after(lb)};place();setInterval(place,1500)}for(const b of document.querySelectorAll('.tsk'))b.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
-  if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (onto target or attack: the two buttons trade cells) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});/* b346: pressing the bag/skill/equip button again closes its window */bind('bInv',()=>uiOpen=='invOv'?closeUI():openInv());bind('bSk',()=>uiOpen=='skOv'?closeUI():openSk());bind('bEq',()=>uiOpen=='eqOv'?closeUI():openEq());
+  if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (onto target or attack: the two buttons trade cells) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});/* b346: pressing the bag/skill/equip button again closes its window */bind('bInv',()=>toggleGearWindow('invOv'));bind('bSk',()=>uiOpen=='skOv'?closeUI():openSk());bind('bEq',()=>toggleGearWindow('eqOv'));
 /* ESC game menu: resume / save / save and go back to the title screen */
 function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');sharpUI();$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 ${window.SONMAT_BUILD||'-'}`;$('escResume').focus()}
 /* b483 선명한 화면 on/off: saved on this device, applies from the next time the game opens (no reload here, so nothing unsaved is lost) */
@@ -11486,12 +11590,12 @@ const enhType=k=>{const it=IT(k);return !it?null:it.slot=='w'?'w':isAccIt(it)?'j
 const SKN={w:'enh',a:'aenh',j:'jenh'},BSKN={w:'benh',a:'baenh',j:'bjenh'},SFN={w:'wsafe',a:'asafe',j:'jsafe'},TNM={w:'무기',a:'방어구',j:'장신구'},SLN={w:['w'],a:['a','sh','h','u','c','s','p','g','b'],j:['r1','r2','n','e']},CTY={enh:'w',benh:'w',aenh:'a',baenh:'a',jenh:'j',bjenh:'j'},SFT={wsafe:'w',asafe:'a',jsafe:'j'};
 let EN={ref:null,scroll:false,safe:false,want:'w',pick:null};
 /* scroll first, then the item: clicking an enhance scroll enters pick mode; the next weapon/armour clicked (bag or worn) is enhanced */
-function safePick(t){const n=CONS[SKN[t]].get(),nb=CONS[BSKN[t]].get();if(n+nb<=0){toast(`안전 주문서는 ${TNM[t]} 강화 주문서(일반 또는 축복)와 함께 써요. 강화 주문서가 없어요`);return}EN.pick=null;startPick(t,n<=0?1:0);EN.psafe=CONS[SFN[t]].get()>0;if(uiOpen=='invOv')renderInv()}
+function safePick(t){const n=CONS[SKN[t]].get(),nb=CONS[BSKN[t]].get();if(n+nb<=0){toast(`안전 주문서는 ${TNM[t]} 강화 주문서(일반 또는 축복)와 함께 써요. 강화 주문서가 없어요`);return}EN.pick=null;startPick(t,n<=0?1:0);EN.psafe=CONS[SFN[t]].get()>0;if(uiShown('invOv'))renderInv()}
 function startPick(t,bl){if(!started||P.dead)return;if(t=='j'&&!opChar()&&NOJ())return;bl=bl?1:0;const sk=bl?(BSKN[t]):(SKN[t]);if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요 (대장간·약초상에서 구입)');return}
-  if(EN.pick==t&&EN.bless==bl){EN.pick=null;toast('강화를 취소했어요');if(uiOpen=='invOv')renderInv();return}
+  if(EN.pick==t&&EN.bless==bl){EN.pick=null;toast('강화를 취소했어요');if(uiShown('invOv'))renderInv();return}
   EN.pick=t;EN.bless=bl;EN.psafe=CONS[SFN[t]].get()>0;if(uiOpen!='invOv')openInv();else renderInv();toast(`강화할 ${TNM[t]}를 고르세요 · 주문서를 다시 누르거나 ESC로 취소`)}
 function doPick(ref){const t=EN.pick,k=enRefKey(ref);if(!k)return;if(enhType(k)!=t){toast(`${TNM[t]} 강화 주문서는 ${TNM[t]}에만 쓸 수 있어요`);return}if(capped(k)&&!(t=='j'&&!opChar())){capSay();return}/* no attempt at all: the scroll stays in hand for another piece */
-  EN.ref=ref;EN.want=t;EN.scroll=true;EN.safe=!!EN.psafe&&CONS[SFN[t]].get()>0;EN.pick=null;const bl=EN.bless;EN.bless=bl;enhance(bl);EN.bless=0;if(uiOpen=='invOv')renderInv()}
+  EN.ref=ref;EN.want=t;EN.scroll=true;EN.safe=!!EN.psafe&&CONS[SFN[t]].get()>0;EN.pick=null;const bl=EN.bless;EN.bless=bl;enhance(bl);EN.bless=0;if(uiShown('invOv'))renderInv()}
 function enRefKey(r){return !r?null:r.eq?INV.eq[r.eq]:INV.bag[r.b]}
 function enSet(r,k){if(r.eq)INV.eq[r.eq]=k;else if(k)INV.bag[r.b]=k;else INV.bag.splice(r.b,1)}
 function openEnh(want){if(!started||P.dead)return;EN.want=want||EN.want;if(!enRefKey(EN.ref)||enhType(enRefKey(EN.ref))!=EN.want){EN.ref=null;const sl=SLN[EN.want];for(const q of sl)if(INV.eq[q]&&enhType(INV.eq[q])==EN.want){EN.ref={eq:q};break}}
@@ -11526,16 +11630,18 @@ $('enGo').onclick=()=>enhance();
   const zOf=id=>{const o=WP[K(id)];return o&&o.z||(U3()&&W3[id]?spot(id).z:1)};
   /* b596 PC 가방: 배율은 화면에 들어가는 만큼 60~200%, 높이는 단축창 위까지. b615: 내용보다 크게 끌면 칸이 함께 길어진다(.tall, 아래에 빈 자리가 남지 않게) */
   const PCI=id=>id=='invOv'&&pc4On(),PCE=id=>id=='eqOv'&&pc4On(),dockTop=()=>document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight;
-  const zcl=(id,z)=>{if(!PCI(id)&&!PCE(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth;return Math.max(.6,Math.min(2,w?(innerWidth-16)/w:2,z))};
+  const pairLimit=()=>Math.max(80,Math.floor((innerWidth-24)/2));
+  const widthLimit=()=>gearPaired()?pairLimit():innerWidth-16;
+  const zcl=(id,z)=>{if(!PCI(id)&&!PCE(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth;const hi=w?widthLimit()/w:2;return Math.max(gearPaired()?Math.min(.6,hi):.6,Math.min(2,hi,z))};
   if(PCI('invOv')&&!WP.pc4){if(WP.invOv){delete WP.invOv.z;delete WP.invOv.h}WP.pc4=1/* the old −/+ and height were set for the small 44px cells */}
   if(PCE('eqOv')&&!WP.eqRight644){if(WP.eqOv){WP.eqOv.x=0;WP.eqOv.y=0}WP.eqRight644=1;try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}}
   const syncEqEdges=()=>{if(!PCE('eqOv'))return;const ov=$('eqOv'),r=ov.querySelector('.pnl').getBoundingClientRect();for(const g of ov.querySelectorAll('.ewEdge')){
     g.hidden=ov.hidden||!r.width||r.height<56;if(g.hidden)continue;g.style.left=Math.max(0,Math.min(innerWidth-10,g.dataset.side==='l'?r.left-5:r.right-4))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
   window.fitEqPC=()=>{if(!PCE('eqOv'))return false;const pn=$('eqOv').querySelector('.pnl'),o=WP.eqOv||{},z=zcl('eqOv',o.z||1);
-    const y=Math.max(0,Math.min(Math.max(0,dockTop()-168),o.y||0));pn.style.zoom=z;pn.style.height='';const w=pn.offsetWidth*z,x=w?Math.max(Math.min(0,16+w-innerWidth),Math.min(0,o.x||0)):o.x||0;
-    pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(120,Math.min(innerHeight,dockTop())-16-y);pn.style.maxHeight=Math.min(o.h||1e4,lim)/z+'px';if(o.h)pn.style.height=Math.min(o.h,lim)/z+'px';if(WP.eqOv){o.x=x;o.y=y}syncEqEdges();return true};
+    const y=Math.max(0,Math.min(Math.max(0,dockTop()-168),o.y||0));pn.style.zoom=z;pn.style.height='';const w=pn.offsetWidth*z,x=w?Math.max(Math.min(0,w-widthLimit()),Math.min(0,o.x||0)):o.x||0;
+    pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(120,Math.min(innerHeight,dockTop())-16-y);pn.style.maxHeight=Math.min(o.h||1e4,lim)/z+'px';if(o.h)pn.style.height=Math.min(o.h,lim)/z+'px';if(WP.eqOv&&!gearPaired()){o.x=x;o.y=y}syncEqEdges();return true};
   const eqScale=(pn,st,wanted,side)=>{const o=WP.eqOv=WP.eqOv||{x:0,y:0};o.z=Math.floor(zcl('eqOv',wanted)*100+.0001)/100;o.x=st.x;o.y=st.y;if(st.h)o.h=st.h*o.z/st.z;else delete o.h;fitEqPC();
-    const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left,left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));o.x=Math.round(o.x+left-r.left);fitEqPC()};
+    if(gearPaired())return;const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left,left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));o.x=Math.round(o.x+left-r.left);fitEqPC()};
   /* b642: one step = one full slot plus its gap. Measure the actual padded frame and
      the browser's scrollbar gutter (including zero-width overlay scrollbars). */
   const invWidthLim=()=>Math.max(1,Math.min(900,(innerWidth-16)/.6));
@@ -11551,10 +11657,11 @@ $('enGo').onclick=()=>enhance();
     g.hidden=ov.hidden||!PCI('invOv')||!r.width||r.height<56;if(g.hidden)continue;
     g.style.left=Math.max(0,Math.min(innerWidth-10,(g.dataset.side==='l'?r.left-5:r.right-4)))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
   window.fitInvPC=()=>{if(!PCI('invOv'))return false;const pn=$('invOv').querySelector('.pnl'),o=WP.invOv||{},custom=Number.isFinite(o.w)&&o.w>0;
-    pn.classList.toggle('iw',custom);if(custom){const m=invMeasure(pn),n=invCols(m,Number.isFinite(o.cols)?Math.round(o.cols):Math.floor((o.w-m.base)/m.step+.001));
+    pn.classList.toggle('iw',custom);if(custom){const m=invMeasure(pn),n=invCols(m,Number.isFinite(o.cols)?Math.round(o.cols):Math.floor((o.w-m.base)/m.step+.001),gearPaired()?pairLimit()/Math.max(.6,Math.min(o.z||1,2)):invWidthLim());
       pn.style.setProperty('--iwc',n);pn.style.setProperty('--iw',invColWidth(m,n)+'px');
     }else{pn.style.removeProperty('--iw');pn.style.removeProperty('--iwc')}
-    const z=zcl('invOv',o.z||1),x=o.x||0,y=o.y||0;
+    const z=zcl('invOv',o.z||1),y=o.y||0;
+    const w=pn.offsetWidth*z,x=gearPaired()?Math.max(0,Math.min(Math.max(0,pairLimit()-w),o.x||0)):o.x||0;
     pn.style.zoom=z;pn.style.height='';pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(150,dockTop()-16-Math.max(0,y));pn.classList.remove('tall');pn.style.maxHeight='none';natH=pn.offsetHeight*z;const h=Math.min(o.h||1e4,lim);
     if(o.h&&h>natH+1){pn.classList.add('tall');pn.style.height=h/z+'px'}else pn.style.maxHeight=h/z+'px';syncInvEdges();return true};
   /* corner grips on PC: sideways changes the size of everything, down only makes the window taller */
@@ -11576,11 +11683,11 @@ $('enGo').onclick=()=>enhance();
     const old=WP[id];if(!WP[K(id)]&&old){if(WK.endsWith('3')&&(old.x||old.y)){WP[K(id)]={x:0,y:0,z:old.z||1,v0:1/* and keeps its height */};put(pn,id);const r=pn.getBoundingClientRect();WP[K(id)].x=Math.round(ol+old.x-r.left);WP[K(id)].y=Math.round(ot+old.y-r.top)}else if(old.z)WP[K(id)]={x:0,y:0,z:old.z};if(WP[K(id)])sv()}
     put(pn,id)};
   /* b377: a window dragged on the other layout (landscape <-> portrait) or a smaller screen could sit past the edge; pull it back so it is always fully on screen */
-  const keepIn=id=>{const ov=$(id);if(!ov||ov.hidden)return;const pn=ov.querySelector('.pnl'),o=WP[K(id)];const l3=U3()&&W3[id];if(!pn||!l3&&(!o||!(o.x||o.y)))return;const r=pn.getBoundingClientRect();if(!r.width)return;
+  const keepIn=id=>{const ov=$(id);if(!ov||ov.hidden)return;const pn=ov.querySelector('.pnl'),o=WP[K(id)];const l3=U3()&&W3[id];if(!pn||gearPaired()&&gearWin(id)||!l3&&(!o||!(o.x||o.y)))return;const r=pn.getBoundingClientRect();if(!r.width)return;
     let dx=0,dy=0;if(r.width>=innerWidth||r.left<0)dx=-r.left;else if(r.right>innerWidth)dx=innerWidth-r.right;if(r.top<0)dy=-r.top;else if(r.top>innerHeight-60)dy=innerHeight-60-r.top;
     if(Math.abs(dx)<1&&Math.abs(dy)<1)return;if(l3){const c=CL[id]||{x:0,y:0};CL[id]={x:c.x+Math.round(dx),y:c.y+Math.round(dy)};put(pn,id);return}o.x=Math.round(o.x+dx);o.y=Math.round(o.y+dy);if(Math.abs(o.x)<2&&Math.abs(o.y)<2){o.x=0;o.y=0}put(pn,id);sv()};
   window.keepWin=()=>{for(const id of['eqOv','invOv','skOv','enOv']){if(!$(id).hidden)layWin(id);keepIn(id)}};addEventListener('resize',()=>requestAnimationFrame(window.keepWin));addEventListener('orientationchange',()=>setTimeout(window.keepWin,300));
-  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};const z0=PCE(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id);o.z=PCE(id)?Math.floor(zcl(id,z0+dz)*100+.0001)/100:Math.round(zcl(id,z0+dz)*100)/100;if((PCI(id)||PCE(id))&&o.h)o.h*=o.z/z0;put(pn,id);if(PCI(id)||PCE(id)||U3())keepIn(id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게')}
+  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};const z0=PCE(id)||PCI(id)&&gearPaired()?Number(getComputedStyle(pn).zoom)||1:zOf(id);o.z=PCE(id)?Math.floor(zcl(id,z0+dz)*100+.0001)/100:Math.round(zcl(id,z0+dz)*100)/100;if((PCI(id)||PCE(id))&&o.h)o.h*=o.z/z0;put(pn,id);if(PCI(id)||PCE(id)||U3())keepIn(id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게')}
     {/* corner grip: drag to resize the whole window (scales its contents, 60%~130%) */
       const g=document.createElement('div');g.className='rsz';g.title='끌어서 창 크기 조절';pn.style.position='relative';pn.appendChild(g);let rz=null;
       g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();const o=own(id);rz={sx:e.clientX,sy:e.clientY,z:PCE(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id),x:o.x||0,y:o.y||0,hPref:o.h,w:pn.getBoundingClientRect().width,h:pn.getBoundingClientRect().height,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId,r:pn.getBoundingClientRect()};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
@@ -11607,9 +11714,9 @@ $('enGo').onclick=()=>enhance();
       for(const side of ['l','r']){const g=document.createElement('div');g.className='iwEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 가로 폭 조절 · 더블클릭: 8칸';ov.appendChild(g);let rz=null;
         const widthStart=e=>{const r=pn.getBoundingClientRect(),o=WP.invOv=WP.invOv||{x:0,y:0},z=Number(getComputedStyle(pn).zoom)||1,m=invMeasure(pn);
           return{id:e.pointerId,sx:e.clientX,r,z,m,x:o.x||0,cols:Math.round((r.width/z-m.base)/m.step)}};
-        const widthTo=(st,wanted)=>{const m=st.m,n=invCols(m,wanted,Math.max(1,(innerWidth-16)/st.z)),o=WP.invOv;
+        const widthTo=(st,wanted)=>{const m=st.m,n=invCols(m,wanted,Math.max(1,widthLimit()/st.z)),o=WP.invOv;
           o.cols=n;o.w=invColWidth(m,n);o.z=st.z;o.x=st.x;o.h=o.h||st.r.height;fitInvPC();
-          const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left;
+          if(gearPaired())return;const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left;
           const left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));
           o.x=Math.round(o.x+left-r.left);fitInvPC()};
         g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCI(id))return;e.preventDefault();e.stopPropagation();rz=widthStart(e);
@@ -11657,7 +11764,7 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
   else{if(cur>e){enSet(EN.ref,baseK(k)+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'&&!isAccIt(IT(k))?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
     if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
-  save();renderEnh();if(uiOpen=='invOv')renderInv();if(uiOpen=='eqOv')renderEq()}
+  save();renderEnh();if(uiShown('invOv'))renderInv();if(uiShown('eqOv'))renderEq()}
 const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp||!!window.__INT.on;
 /* b615 PC: the full name of an item appears at once when the mouse is over its bag or hotbar slot (the browser's own title came late and small) */
 {const T=document.createElement('div');T.id='nmTip';T.hidden=true;document.body.appendChild(T);const off=()=>{T.hidden=true};
@@ -11665,8 +11772,25 @@ const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eq
     if(c.title){c.dataset.tn=c.title;c.removeAttribute('title');if(!c.hasAttribute('aria-label'))c.setAttribute('aria-label',c.dataset.tn)}if(!c.dataset.tn){off();return}
     T.textContent=c.dataset.tn;T.hidden=false;const r=c.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight;T.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2))+'px';T.style.top=(r.top-h-5<4?r.bottom+5:r.top-h-5)+'px'});
   document.documentElement.addEventListener('pointerleave',off);for(const n of['pointerdown','keydown','wheel','blur'])addEventListener(n,off,{capture:true,passive:true})}
-function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;uiOpen=null;sel=null;EN.pick=null;cv.focus?.()}
-function showUI(id){closeUI();SND.play('open');uiOpen=id;$(id).hidden=false;if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);keys.clear();btnHeld=false;groundHold=false}
+/* b646 independent gear/bag pair on desktop, one focused item card and one modal at a time. */
+function gearWin(id){return id==='invOv'||id==='eqOv'}
+function gearPairCap(){return pc4On()&&innerWidth>=640}
+function uiShown(id){return !!$(id)&&!$(id).hidden}
+function gearPaired(){return gearPairCap()&&uiShown('invOv')&&uiShown('eqOv')}
+function gearPairLayout(){document.body.classList.toggle('gearPair646',gearPaired());if(window.keepWin)window.keepWin()}
+function gearActivate(id){if(!gearWin(id)||!uiShown(id)||uiOpen===id)return;const prior=uiOpen;uiOpen=id;sel=null;if(typeof itTip!='undefined')itTip.hidden=true;
+  if(prior==='eqOv'&&uiShown(prior))renderEq();else if(prior==='invOv'&&uiShown(prior))renderInv()}
+function closeGearWindow(id){if(!uiShown(id))return;if(!gearPairCap()||!gearWin(id)){closeUI();return}SND.play('click');$(id).hidden=true;if(typeof itTip!='undefined')itTip.hidden=true;sel=null;if(id==='invOv')EN.pick=null;const other=id==='invOv'?'eqOv':'invOv';uiOpen=uiShown(other)?other:null;if(uiOpen==='invOv')renderInv();else if(uiOpen==='eqOv')renderEq();gearPairLayout();cv.focus?.()}
+function toggleGearWindow(id){if(uiShown(id)){closeGearWindow(id);return}if(id==='invOv')openInv();else openEq()}
+function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;if(gearWin(uiOpen)){$('invOv').hidden=true;$('eqOv').hidden=true}uiOpen=null;sel=null;EN.pick=null;document.body.classList.remove('gearPair646');cv.focus?.()}
+function showUI(id){const keep=gearPairCap()&&gearWin(id)&&gearWin(uiOpen);if(!keep)closeUI();else{sel=null;if(typeof itTip!='undefined')itTip.hidden=true}SND.play('open');uiOpen=id;$(id).hidden=false;document.body.classList.toggle('gearPair646',gearPaired());if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);keys.clear();btnHeld=false;groundHold=false}
+for(const id of ['invOv','eqOv']){
+  const focus=e=>{if(gearPaired()&&e.target!==$(id)&&uiOpen!==id)gearActivate(id)};
+  $(id).addEventListener('pointerdown',focus,true);$(id).addEventListener('click',focus,true);
+}
+addEventListener('resize',()=>{if(!gearPairCap()&&uiShown('invOv')&&uiShown('eqOv')){const other=uiOpen==='eqOv'?'invOv':'eqOv';$(other).hidden=true;sel=null;if(typeof itTip!='undefined')itTip.hidden=true}document.body.classList.toggle('gearPair646',gearPaired())});
+let gearRefreshQueued=false;
+function refreshPairedGear(){if(!gearPaired()||gearRefreshQueued)return;gearRefreshQueued=true;queueMicrotask(()=>{gearRefreshQueued=false;if(!gearPaired())return;renderEq();renderInv()})}
 function row(ic,name,st,desc,right){return `<div class="it"><div class="ic">${ic}</div><div class="tx"><b>${name}</b> <em>${st}</em><small>${desc}</small></div><div class="rt">${right}</div></div>`}
 const WEPCAT=[['w','무기 (검)'],['bow','숲그림자 활'],['staff','별술사 한손 지팡이'],['staff2','별술사 양손 지팡이'],['oh','별술사 수정구·마법서']],ARMCAT=[['s','티셔츠'],['sh','방패'],['h','투구'],['a','갑옷'],['p','바지'],['g','장갑'],['b','신발'],['u','견갑'],['c','망토']];
 /* b414: 솔빛 마을은 무기 상점(weapon)과 방어구 상점(armor)이 따로, 다른 마을 대장간(smith)은 둘 다 판다. 티셔츠는 방어구를 파는 곳에서 판다 */
@@ -11998,8 +12122,8 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.ba
   if(slot=='sh'&&!it.kind&&P.cls=='mage'){toast('별술사는 방패 대신 수정구나 마법서를 들어요');return}
   INV.bag.splice(i,1);const prev=INV.eq[slot];INV.eq[slot]=k;if(prev)INV.bag.push(prev);
   if(slot=='w'&&it.hands==2&&INV.eq.sh){const o=IT(INV.eq.sh);INV.bag.push(INV.eq.sh);INV.eq.sh=null;log(o&&o.kind?'양손 지팡이를 들어 보조구를 가방에 넣었습니다.':'양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a');bagOver()}
-  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
-function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
+  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save();refreshPairedGear()}
+function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save();refreshPairedGear()}
 function renderInv(){
   $('invG').textContent=(ui3On()?'':`금화 ${P.gold} · `)+`${INV.bag.length}/${BAG_MAX}${ui3On()?'':'칸'}`;/* ui3: the gold is the first cell and also on the HUD */
   $('invCons').innerHTML=Object.entries(CONS).map(([k,c])=>`<button class="cell${sel=='c:'+k?' on':''}" data-c="${k}" title="${c.name}">${cicon(k)}<span>${c.get()}</span><kbd>${P.hot.indexOf(k)>=0?HK[P.hot.indexOf(k)]:''}</kbd>${nmH(c.name)}</button>`).join('');
@@ -12114,7 +12238,7 @@ itTip.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)
   else if(t=='x'&&uiOpen=='eqOv'){itTip.hidden=true;return}
   else if(t=='off'&&sel&&sel.startsWith('w:')){unequip(sel.slice(2));sel=null}
   else if(t=='x')sel=null;
-  if(uiOpen=='invOv')renderInv();else itTip.hidden=true});
+  if(uiShown('invOv'))renderInv();else itTip.hidden=true});
 function renderEq(){
   $('doll').dataset.cls=P.cls;
   const SH={w:'무기',sh:P.cls=='mage'?'보조구':'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지',r2:'반지',n:'목걸이',e:'귀걸이'};
@@ -12130,7 +12254,7 @@ function renderEq(){
     info+=fit.length?`<div class="swap"><small>가방에서 바꿔 끼우기</small>${fit.map(([b,i])=>{const t=IT(b),lock=!clsOk(t);return `<button data-wear="${i}" ${lock?'class="lock"':''}>${icon(b)}<span>${nameH(b)}<em>${stat(t,enhK(b))}</em></span></button>`}).join('')}</div>`:'<div class="swap"><small>가방에 이 칸에 맞는 장비가 없어요. 상점에서 사 오세요.</small></div>'}
   $('eqInfo').innerHTML=info;
 }
-function openInv(){sel=null;renderInv();showUI('invOv');fitInv()}
+function openInv(){sel=null;showUI('invOv');renderInv();if(gearPaired())renderEq();fitInv()}
 function fitInv(){if(window.fitInvPC&&fitInvPC())return;if(ui3On()){layWin('invOv');return}const pn=$('invOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');
   /* keep the window clear of the hotbar: above it on phones (hotbar sits bottom right), full height on PC (hotbar sits bottom centre) */
   pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
@@ -12175,7 +12299,7 @@ function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${hkN(k)}이(가) �
   if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
   if(CONS[v]){CONS[v].use();return}
   if(!started||P.dead)return;if(Object.values(INV.eq).includes(v)){toast(`${nameK(v)}은(는) 이미 착용 중이에요`);return}
-  const i=INV.bag.indexOf(v);if(i<0){toast(`가방에 ${nameK(v)}이(가) 없어요`);return}equipFromBag(i);if(uiOpen=='invOv')renderInv()}
+  const i=INV.bag.indexOf(v);if(i<0){toast(`가방에 ${nameK(v)}이(가) 없어요`);return}equipFromBag(i);if(uiShown('invOv'))renderInv()}
 /* drag (mouse and touch) from the bag onto a hotbar slot; drag a slot off the bar to clear it, onto another slot to swap */
 let drag=null,dragJust=false;
 const HK=['1','2','3','4','5','6','7','8','9','0','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','E','R','T','G','Z','B','⇧1','⇧2','⇧3','⇧4','⇧5','⇧6','⇧7','⇧8','⇧9','⇧0','⇧E','⇧R','⇧T','⇧G'];const hkN=k=>k>27&&document.body.classList.contains('touch')?'칸':HK[k].replace('⇧','Shift+');
@@ -13410,7 +13534,7 @@ document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdow
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
 function fitEq(){if(window.fitEqPC&&fitEqPC())return;const pn=$('eqOv').querySelector('.pnl');if(ui3On())layWin('eqOv');else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
 addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
-function openEq(){sel=null;renderEq();showUI('eqOv');fitEq()}
+function openEq(){sel=null;showUI('eqOv');renderEq();if(gearPaired())renderInv();fitEq()}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb&&!(window.SK40&&SK40.on())){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'숲그림자':Q.cls=='knight'?'여명기사':'별술사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
     P.gold-=Q.price;P.learn.push(k);SND.play('lvl');log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}save();renderShop('skill');return}
@@ -13432,12 +13556,12 @@ $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.clos
   else if(b.dataset.c){const s='c:'+b.dataset.c;setWheel(b.dataset.c);sel=sel==s?null:s}
   else if(b.dataset.act=='eq'){equipFromBag(+sel.slice(2));sel=null}
   else if(b.dataset.act=='use'){const k=sel.slice(2);CONS[k].use();if(k=='tp'||k=='ret')closeUI()}
-  if(uiOpen=='invOv')renderInv()});
+  if(uiShown('invOv'))renderInv()});
 $('eqOv').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(sl){sel='e:'+sl.dataset.s;renderEq();const k=INV.eq[sl.dataset.s];const c2=$('doll').querySelector(`.slot[data-s="${sl.dataset.s}"]`);if(k)gearTip(k,c2,'<button data-tip="offe">벗기</button>');else itTip.hidden=true;return}
   const b=e.target.closest('button');if(b&&b.dataset.act=='off'){itTip.hidden=true;unequip(sel.slice(2));renderEq()}
   else if(b&&b.dataset.wear!=null){const i=+b.dataset.wear;itTip.dataset.wi=i;gearTip(INV.bag[i],b,`<button data-tip="eqw">${INV.eq[sel.slice(2)]?'바꿔 착용':'착용'}</button>`)}});
-for(const id of['shopX','eqX','invX','clsX'])$(id).onclick=closeUI;
-for(const id of['shopOv','eqOv','invOv','clsOv'])$(id).addEventListener('pointerdown',e=>{if(e.target.id==id)closeUI()});
+for(const id of['shopX','clsX'])$(id).onclick=closeUI;for(const [id,ov] of [['eqX','eqOv'],['invX','invOv']])$(id).onclick=()=>closeGearWindow(ov);
+for(const id of['shopOv','eqOv','invOv','clsOv'])$(id).addEventListener('pointerdown',e=>{if(e.target.id==id){if(gearWin(id))closeGearWindow(id);else closeUI()}});
 $('me').addEventListener('click',e=>{if(e.target.closest('#clsBtn'))openCls();else openEq()});
 /* b645: single high-resolution live equipment preview. Only redraw on equipment/class/gender change. */
 const pv=$('pvLive'),pvx=pv.getContext('2d'),pvStatus=$('pvStatus'),pvEngine=window.EQPAPER.create();
@@ -14036,7 +14160,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   }
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
+    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
     if(d.t>60)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}
@@ -17463,7 +17587,7 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
       if(DRS!=d0)resize()}
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=DRSMIN+.01))&&!(MOBILE&&LQ==0&&DRS>DRSMIN+.01)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
   {const pc=LQ>=2?40:LQ||MOBILE?90:1e9;if(parts.length>pc)parts.splice(0,parts.length-pc)}
-  prev=Math.max(prev,now);frameDt=dt;if(uiOpen=='eqOv')drawPreview();update(dt);if(tHold&&(!started||P.dead||drag&&drag.on))tHold=null;if(!(drag&&drag.on)&&document.body.classList.contains('dragging')){document.body.classList.remove('dragging');document.getElementById('dragGhost')?.remove()}if(tHold){tHold.t-=dt;if(tHold.t<=0){const o=wsk;wsk=tHold.v;let wd;try{wd=castWheel()}finally{wsk=o}tHold.rep=true;tHold.t=wd||.15}}if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}const _l1=performance.now();/* b386 speed: the login and character-list screens cover the whole page and lead only to a reload, so the world behind them is not drawn (phones stay cool and those screens answer taps at once) */if(started||ACCT&&SLOT!=null){liftTick();try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}}hud();if(FPSM.on){const e=performance.now();FPSM.js+=e-_l0;FPSM.dr+=e-_l1;FPSM.k++}requestAnimationFrame(loop)}
+  prev=Math.max(prev,now);frameDt=dt;if(uiShown('eqOv'))drawPreview();update(dt);if(tHold&&(!started||P.dead||drag&&drag.on))tHold=null;if(!(drag&&drag.on)&&document.body.classList.contains('dragging')){document.body.classList.remove('dragging');document.getElementById('dragGhost')?.remove()}if(tHold){tHold.t-=dt;if(tHold.t<=0){const o=wsk;wsk=tHold.v;let wd;try{wd=castWheel()}finally{wsk=o}tHold.rep=true;tHold.t=wd||.15}}if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}const _l1=performance.now();/* b386 speed: the login and character-list screens cover the whole page and lead only to a reload, so the world behind them is not drawn (phones stay cool and those screens answer taps at once) */if(started||ACCT&&SLOT!=null){liftTick();try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}}hud();if(FPSM.on){const e=performance.now();FPSM.js+=e-_l0;FPSM.dr+=e-_l1;FPSM.k++}requestAnimationFrame(loop)}
 
 addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){try{SND.pause()}catch(e){}if(started)save();CLOUD.push(true)}else{try{SND.wake()}catch(e){}}});addEventListener('pagehide',()=>{try{SND.pause()}catch(e){}});
 /* new character screen: a back button (and the phone's back gesture) returns to the character list */

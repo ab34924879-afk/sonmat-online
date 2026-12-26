@@ -51,3 +51,27 @@ else:
     for p,h,*_ in visual:
         check(blob(p)==h,p)
 print('OK: 410 audio, 1151 visuals/models/fonts, notices and menu')
+
+# Compare the two default device profiles against the reviewed file lists.
+import subprocess, re
+profiles=[json.loads(line) for line in subprocess.check_output(['node','tools/audio-inventory.cjs']).splitlines()]
+check([x['mobile'] for x in profiles]==[False,True],'device profiles')
+pc,touch=[set(x['paths']) for x in profiles]
+runtime=rows('rights/runtime-audio.csv')
+check(len(runtime)==410 and {x[0] for x in runtime}==sounds,'runtime inventory')
+sources={r[0]:set(re.findall('https?://[^ ;,]+',r[3])) for r in data}
+evidence={r[0]:r for r in rows('rights/audio-evidence.csv')}
+check(set.union(*sources.values())<=evidence.keys(),'missing source')
+for u,r in evidence.items():
+    check(int(r[5])==sum(u in sources[p] for p in sounds),u)
+    check(int(r[6])==sum(u in sources[p] for p in pc|touch),u)
+ai={r[0]:r[2] for r in rows('audio/LICENSE-OPENAI-FILES.csv')}
+for p,profile,method,count,unverified,category,digest in runtime:
+    expected='공통' if p in pc&touch else 'PC' if p in pc else '터치' if p in touch else '기본 검사 밖'
+    check(profile==expected and sha[p]==digest and int(count)==len(sources[p]),p)
+    check(set(unverified.split())=={u for u in sources[p] if '미러 근거' in evidence[u][1]},p)
+    if p in ai:
+        check(ai[p].startswith('기본 설정 대상')==(p in pc|touch),p)
+        if p in pc|touch:
+            check(ai[p].endswith(profile),p)
+print('PC',len(pc),'touch',len(touch),'combined',len(pc|touch),'Sound',len((pc|touch)&ai.keys()))

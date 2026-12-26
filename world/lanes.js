@@ -131,8 +131,16 @@ function gardens(o){if(o.C==null)return;const{O,T,id}=E,C=o.C,VR=o.VR,own=(i,j)=
   /* the ground props now block: keep them in the walk grid */for(const[q]of SOLID)S[q]=1}
 
 /* ---------- hooks ---------- */
-function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();window.__LANES_STATS=stats}
-function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;
+/* monsters are placed before the tiny islets are closed above, so one that was given such an islet would stand in the water for good, out of
+   reach. B-156: the same for a home on an islet that stays open but has water all round (under BIGC tiles), where nobody can walk to it. Only those get a new home: the nearest open ground that joins the rest of the field, with room round it. Nothing else about them changes */
+function rehome(o){stats.rehomed=[];const L=(o.mobs||[]).filter(m=>!m.lay&&!(m.t&&m.t.guard));
+  for(const m of L){const i0=Math.floor(m.hx),j0=Math.floor(m.hy);if(i0<0||j0<0||i0>=N||j0>=N)continue;const q0=j0*N+i0,c0=COMP[q0];if(!SEAL[q0]&&!(c0&&CSIZE[c0]<BIGC))continue;const boss=m.t&&m.t.boss,wide=boss?1.6:.9,gap=boss?3:1.6;
+    let best=null,bd=1e9;for(let j=j0-14;j<=j0+14;j++)for(let i=i0-14;i<=i0+14;i++){if(blocked(i,j)||CSIZE[COMP[j*N+i]]<BIGC)continue;
+      const x=i+.5,y=j+.5,d=Math.hypot(x-m.hx,y-m.hy);if(d>=bd||!o.free(x,y,wide,true)||L.some(k=>k!==m&&Math.hypot(k.hx-x,k.hy-y)<gap))continue;bd=d;best=[x,y]}
+    if(best){stats.rehomed.push([m.type,m.hx,m.hy,...best]);m.x=m.hx=m.tx=best[0];m.y=m.hy=m.ty=best[1]}}}
+
+function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();rehome(o);window.__LANES_STATS=stats}
+function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;if(window.HOMES&&HOMES.hides(p.x,p.y,p.w,p.h))continue;
   list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
 window.LANES={fix,push,tick,solid,stats,owns:null};
 })();

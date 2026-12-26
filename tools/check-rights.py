@@ -75,3 +75,18 @@ for p,profile,method,count,unverified,category,digest in runtime:
         if p in pc|touch:
             check(ai[p].endswith(profile),p)
 print('PC',len(pc),'touch',len(touch),'combined',len(pc|touch),'Sound',len((pc|touch)&ai.keys()))
+
+plan=json.loads(Path('tools/sfx83.json').read_text())
+report=rows('rights/qa83.csv')
+targets={r[0] for r in rows('rights/replacements.csv') if r[1].startswith('내부')}
+check(set(plan)==targets=={r[0] for r in report} and len(report)==83,'83 target list')
+check(len({r[-1] for r in report})==83,'duplicate render')
+for r in report:
+    p=r[0]
+    check(sha[p]==r[-1] and p in pc&touch,p)
+    check(r[3]==r[4] and abs(float(r[5])-float(r[6]))<=.101 and float(r[8])<=-1,p)
+    inputs=plan[p]['inputs']
+    check(all(q not in targets and sha[q]==digest for q,digest in inputs.items()),p)
+    check(sources[p]==set.union(*(sources[q] for q in inputs)),p)
+    check(all('미러 근거' not in evidence[u][1] for u in sources[p]),p)
+print('OK: 83 updated effects and source chains')

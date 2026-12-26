@@ -11,9 +11,13 @@ for(const mobile of [false,true]){
  const source=engine.replace('return{leave,init',`return{inventory(){
  ${segment("const names=['hit_crit']",'/* b355:')}
  ${segment('const jobs=new Map();\n      for(const n of names)','const queue=jobs.entries();')}
- return {sfx:[...jobs.values()].map(x=>x.split('?')[0]),BGM};
+ return {urls:[...jobs.values()],sfx:[...jobs.values()].map(x=>x.split('?')[0]),BGM};
  },leave,init`);
  vm.runInContext(source+';window.out=SND.inventory()',c);
+ const replaced=Object.keys(JSON.parse(fs.readFileSync('tools/sfx83.json','utf8'))).sort();
+ const loaded=Array.from(c.out.urls).filter(x=>x.endsWith('?v=sfx83-r1')).map(x=>x.split('?')[0]).sort();
+ assert.deepStrictEqual(loaded,replaced);
+ assert.equal(loaded.length,83);
  const pk=c.PACK1;
  const music=new Set([pk.nine.boss]);
  for(const [k,z] of [['town','여명'],['town','솔빛'],['town','붉은모래'],['town','서리'],['plains',''],['dungeon',''],['harbor',''],['ember','']])music.add(pk.nine.pick(k,z,{P:c.P,mobs:[],lay:0,now:10}));

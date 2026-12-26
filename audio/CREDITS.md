@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처
 
-현재 음원 410개의 출처는 SOURCES-FILES.csv에 있습니다. 과거의 옵션·비교용 파일·판정은 제작 당시 이력이며, 현재 배포 검토 결과는 rights/README.md를 참조하세요.
+현재 음원 410개의 출처는 SOURCES-FILES.csv에 있습니다. 기존 설명은 제작 당시 이력입니다. 시험판 d29d6ca 이후 교체한 83개는 [실제 재료와 검수 결과](../rights/SFX83.md)를 우선합니다.
 
 통합 시험판의 현재 기본 재생 설정은 SOUND-QA.md를 따른다. 아래의 시험 옵션과 보류 기록은 제작 당시 기준이다. 비교용 WAV 세 곡은 기존 시험 브랜치에 보존한다.
 
@@ -36,7 +36,7 @@ OpenGameArt 및 Freesound 녹음의 근거를 rights/audio-evidence.csv에 기�
 
 타격음·사망음 35개는 자체 합성했습니다. 아래 영혼 타격음 3개는 이전 교체본을 유지합니다.
 
-- 영혼 타격 1~3은 CC0로 기록된 기존 재료를 조합했습니다. 각 번호의 `wep/back_b`, `wep/miss_a`, `mob/spirit_c`에 `mob/stone_d2`, `mob/stone_c1`, `mob/stone_d3`의 저음을 순서대로 더했습니다. 시험 브랜치 554062a의 `tools/build_spirithit.py`로 재현했습니다. 이전 Organic Wooshes 녹음은 음량 비교에만 사용했습니다.
+- 망령·정령 타격음 6개는 현재 mob/spirit_c2와 자체 합성 hit_hard를 이용합니다. 세부 혼합 설정은 tools/sfx83.json에 있습니다.
 
 | 파일 | 몬스터 몸 종류 |
 | --- | --- |
@@ -161,7 +161,7 @@ OpenGameArt 및 Freesound 녹음의 근거를 rights/audio-evidence.csv에 기�
 
 신규 무기 효과음 10개(`audio/sonmat_new/weapons/*.wav`, 시험 브랜치 전용, `?nw=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 상업 이용 확답 전에는 정식 배포하지 않습니다.
 
-망령 타격음 후보(`audio/sonmat_new/monsters/spirit_hit1~3.wav`, `?sp=1`에서만 재생)는 저장소에 있는 CC0 녹음만 섞어 만들었습니다. 만든 방법: `tools/build_spirithit.py`
+이전 혼합본은 d29d6ca에 보관합니다. 현재 두 재생 경로 모두 tools/check-spirit.py로 검사합니다.
 
 신규 스킬 효과음 10개(`audio/sonmat_new/skills/*.wav`, `?ns=1`에서만 재생)와 휴대폰용 음악 보정본 3곡(`audio/bgm/sm_*_mobile_r1.mp3`, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다.
 

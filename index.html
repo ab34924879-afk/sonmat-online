@@ -10204,6 +10204,12 @@ const SND=(()=>{
       for(const n of names)jobs.set(n,AUD+'sfx/'+n+'.wav'+(n.startsWith('hit_spirit')?'?v=cc0-r1':/^(hit|die|mc|sp)_/.test(n)?'?v=synth51-r1':''));
       for(const bank of [PK,NW,MA,WS])if(bank.files)for(const n of bank.files())jobs.set(n,AUD+n+'.wav?v='+(/\/mon_r2\/beast_(fall_r3|r3_[123])$/.test(n)?'wolf-clean-1':'1'));
       if(S2.a)for(const n of Object.values(S2.NEW))jobs.set(n,AUD+'ach/'+n);
+      // New URLs keep the old audio cache from serving previous recordings.
+      const refreshed=new Set(["ach/enh_break","ach/enh_fail","mob/bear_d2","mob/beast_c3","mob/big_c3","mob/boar_c2","mob/boar_d3","mob/bolt_c1","mob/bow_e1","mob/bow_e2","mob/bow_e3","mob/fire_c2","mob/fire_c3","mob/fire_d1","mob/giant_c2","mob/giant_c3","mob/giant_d1","mob/insect_c2","mob/insect_c3","mob/lizard_c2","mob/lizard_c3","mob/metal_c1","mob/metal_c2","mob/metal_c3","mob/slime_c1","mob/slime_c2","mob/slime_c3","mob/small_c3","mob/spirit_c1","mob/spirit_c3","mob/stone_c1","mob/stone_d2","mob/stone_d3","sfx/hit_spirit1","sfx/hit_spirit2","sfx/hit_spirit3","sfx/vo_f1","sfx/vo_f2","sfx/vo_f3","sonmat_new/mon_r2/golem_r2_1","sonmat_new/mon_r2/golem_r2_2","sonmat_new/mon_r2/golem_r2_3","sonmat_new/mon_r2/insect_r2_1","sonmat_new/mon_r2/insect_r2_2","sonmat_new/mon_r2/insect_r2_3","sonmat_new/mon_r2/shell_fall_r2","sonmat_new/mon_r2/shell_hurt_r2","sonmat_new/monsters/spirit_hit1","sonmat_new/monsters/spirit_hit2","sonmat_new/monsters/spirit_hit3","sonmat_new/skills_r2/sp_fire_cast_r2","sonmat_new/skills_r4/sp_fire_hit_r4","sonmat_new/steps_c1/snow_c1","sonmat_new/steps_c1/snow_c2","sonmat_new/steps_c1/snow_c3","sonmat_new/weapons_r2/staff_attack_r2_1","sonmat_new/weapons_r2/staff_attack_r2_2","sonmat_new/weapons_r2/staff_attack_r2_3","sonmat_new/weapons_r2/two_hit_r2_1","sonmat_new/weapons_r2/two_hit_r2_2","sonmat_new/weapons_r2/two_hit_r2_3","wep/back_b1","wep/back_b2","wep/back_b3","wep/dagger_b3","wep/over_b1","wep/over_b2","wep/over_b3","wep/side_b1","wep/side_b2","wep/side_b3","wep/staff_b1","wep/staff_b2","wep/staff_b3","wep/thrust_b1","wep/thrust_b2","wep/thrust_b3","wep/two_b1","wep/two_b2","wep/two_b3","wep/wolf_c1","wep/wolf_c2","wep/wolf_c3"]);
+      for(const [key,url] of jobs){
+        const file=url.split('?')[0];
+        if(file.endsWith('.wav') && refreshed.has(file.slice(AUD.length,-4)))jobs.set(key,file+'?v=sfx83-r1');
+      }
       const queue=jobs.entries();
       async function worker(){
         for(const [n,url] of queue){

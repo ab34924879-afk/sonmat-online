@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>손맛 온라인 검수판</title>
+<style>html,body{margin:0;background:#111;color:#eee;font:16px sans-serif}#m{padding:40px 20px;text-align:center}</style>
+</head>
+<body>
+<div id="m">검수판 불러오는 중...</div>
+<script>
+/* 손맛 온라인 검수판
+   - 지금 배포된 정식 게임 파일(../index.html)을 그대로 읽어, 서버 연결만 바꾸고 검수 도구를 붙입니다. 그래서 언제나 정식 빌드와 같은 버전입니다.
+   - ?srv=local (기본): 가짜 서버. 진짜 서버로 아무것도 보내지 않습니다.
+   - ?srv=test        : 시험 서버(sonmat-test). 정식 이용자 자료와 완전히 다른 프로젝트입니다.
+   - 정식 서버(sonmat-online) 주소가 하나라도 남으면 게임을 띄우지 않습니다.
+   - 저장 칸은 'Q:'(가짜 서버), 'T:'(시험 서버) 이름표를 붙여 정식 게임 기록과 섞이지 않습니다. */
+(async()=>{
+  const TEST=new URLSearchParams(location.search).get('srv')=='test',PRE=TEST?'T:':'Q:';
+  const LIVE_KEY='AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',LIVE_FB="apiKey:'"+LIVE_KEY+"',projectId:'sonmat-online'";
+  const NEW_FB=TEST?"apiKey:'AIzaSyDirhi-JhMbqESpCrmPmZuPj9U9xYN_4lA',projectId:'sonmat-test'":"apiKey:'qa-local',projectId:'qa-local'";
+  const LIVE_RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const NEW_RTDB=TEST?'https://sonmat-test-default-rtdb.asia-southeast1.firebasedatabase.app':'https://qa-local.firebasedatabase.app';
+  const m=document.getElementById('m'),fail=t=>{m.textContent='검수판을 열 수 없어요: '+t;document.title='QA 실패'};
+  let h;
+  try{const r=await fetch('../index.html?qa='+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;h=await r.text()}catch(e){return fail('게임 파일을 못 받았어요 ('+e+')')}
+  const swap=(a,b,what)=>{if(h.split(a).length!==2)throw what;h=h.replace(a,()=>b)};
+  const HOOK="addEventListener('pagehide',()=>{try{if(started)sessionStorage";
+  try{
+    swap(LIVE_FB,NEW_FB,'로그인 설정');
+    swap(LIVE_RTDB,NEW_RTDB,'실시간 접속 설정');
+    swap('"serviceWorker" in navigator','false','설치 설정');
+    swap('<title>손맛 온라인</title>','<title>손맛 온라인 검수판</title>','제목');
+    swap(HOOK,'window.__qa=s=>eval(s);'+HOOK,'검수 도구 연결');
+    if(!/<head>/.test(h)||!h.includes('</body>'))throw '화면 시작';
+  }catch(w){return fail(w+' 위치를 못 찾았어요')}
+  if(/projects\/sonmat-online|sonmat-online-default-rtdb|projectId:'sonmat-online'/.test(h)||h.includes(LIVE_KEY))return fail('정식 서버 주소가 남아 있어요');
+  const BOOT=PRE=>{
+    const wrap=S=>{const k=x=>PRE+x,own=()=>{const a=[];for(let i=0;i<S.length;i++){const x=S.key(i);if(x&&x.startsWith(PRE))a.push(x.slice(PRE.length))}return a};
+      return{getItem:x=>S.getItem(k(x)),setItem:(x,v)=>S.setItem(k(x),v),removeItem:x=>S.removeItem(k(x)),
+        clear:()=>own().forEach(x=>S.removeItem(k(x))),key:i=>own()[i]??null,get length(){return own().length}}};
+    const L=wrap(window.localStorage),SS=wrap(window.sessionStorage);
+    Object.defineProperty(window,'localStorage',{configurable:true,get:()=>L});
+    Object.defineProperty(window,'sessionStorage',{configurable:true,get:()=>SS});
+    window.SONMAT_TEST=true;window.QA_ERR=[];
+    addEventListener('error',e=>{if(e.message)QA_ERR.push(String(e.message).slice(0,200)+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
+    addEventListener('unhandledrejection',e=>QA_ERR.push('약속 오류: '+String(e.reason&&e.reason.message||e.reason||'').slice(0,200)));
+  };
+  const v=Date.now();
+  h=h.replace('<head>',()=>'<head><base href="../"><script>('+BOOT.toString()+')('+JSON.stringify(PRE)+');window.QA_SRV="'+(TEST?'test':'local')+'";window.QA_LIVEKEY="'+LIVE_KEY+'"<\/script><script src="qa/server.js?v='+v+'"><\/script><script src="qa/start.js?v='+v+'"><\/script>');
+  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+'<script src="qa/panel.js?v='+v+'"><\/script>'+h.slice(at);
+  document.open();document.write(h);document.close();
+})();
+</script>
+</body>
+</html>

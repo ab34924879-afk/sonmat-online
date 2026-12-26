@@ -2,7 +2,7 @@
 
 받은 `먼저읽기-라이선스보완.md`와 `R1-라이선스-추가6곡.csv`를 기록에 합치고, 지적된 원본을 다시 찾은 결과입니다. 음원 파일과 음량은 바꾸지 않았습니다. 법률 검토가 아닙니다.
 
-**현재 상태: 정식 배포 보류.** 남은 이유는 OpenAI Sound의 상업 이용 확답과 Organic Wooshes의 이용 조건입니다.
+**현재 상태: 정식 배포 보류.** 남은 이유는 세 가지입니다. OpenAI Sound의 상업 이용 확답, Organic Wooshes의 이용 조건, 타격음과 사망음에 섞인 미확인 소리입니다.
 
 ## 1. 집계
 - 빌드 624 표 276건에 R1 6곡을 더해 282건, OpenAI Sound 계열은 35건입니다.
@@ -25,18 +25,21 @@
 - 운영자가 받은 원본 ZIP(Impact Sounds 1.0, 소리 130개)을 확인했습니다. SHA-256: `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8`
 - 동봉된 License.txt: "License: (Creative Commons Zero, CC0)", "This content is free to use in personal, educational and commercial projects." 표기는 의무가 아닙니다.
 - 공식 안내(https://kenney.nl/support)의 CC0 문구와도 같습니다. 원본 ZIP은 프로젝트 파일 `sound-pack-01/이용조건-근거/`에 보관합니다.
-- 판정: **확인 완료, 상업 이용 가능.**
+- 판정: **Kenney 원본 묶음은 CC0 확인 완료.** 이 판정은 원본 묶음에 대한 것이며, 이것을 섞어 만든 게임 음원 전체에 대한 것이 아닙니다.
 
 ## 4. 타격음과 사망음 38개
 | 판정 | 수 | 파일 |
 |---|---|---|
-| 주요 겹의 원본 확인 | 16 | hit_flesh1~3, hit_hard1~3, hit_bone1~3, hit_metal1~3, hit_shell1~3, hit_crit |
-| 부분 확인: 중심 소리의 원본만 확인 | 19 | die_beast1·2, die_big1·2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead1·2, hit_slime1~3 |
-| 보류: 조건부 | 3 | hit_spirit1~3 (칼 소리는 CC0 확인, 바람 소리만 미확인) |
+| 주요 겹 확인 | 16 | hit_flesh1~3, hit_hard1~3, hit_bone1~3, hit_metal1~3, hit_shell1~3, hit_crit |
+| 부분 확인(중심 소리만) | 19 | die_beast1·2, die_big1·2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead1·2, hit_slime1~3 |
+| 보류(조건부) | 3 | hit_spirit1~3 (칼 소리만 CC0 확인, Organic Wooshes 바람 소리는 조건부) |
+| 합계 | 38 | |
 
-- 보류였던 19개는 Kenney 원본과 rubberduck 묶음에서 모두 원본 이름을 찾았습니다. 확인된 겹은 모두 CC0입니다.
-- 부분 확인 19개는 함께 겹친 작은 소리의 원본을 확인하지 못했으므로 전체 확인이 아닙니다.
-- 타격음 16개 가운데 일부는 둘째나 셋째 겹의 번호가 추정입니다. 파일별로 적었습니다.
+- **CC0라고 적은 것은 원본을 확인한 소리에만 해당합니다.** 38개 가운데 음원 전체의 상업 이용이 확정된 것은 아직 없습니다.
+- 부분 확인 19개는 중심 소리만 CC0로 확인했고 나머지 소리는 원본이 미확인입니다. die_stone은 확인된 원본이 두 개입니다(bfh1_rock_falling_02, bfh1_rock_breaking_01).
+- 주요 겹 확인 16개도 남은 작은 성분은 확인하지 못했습니다. 기록에는 코드로 만든 쿵 소리와 잔향이라고 적혀 있습니다.
+- 추정인 원본: hit_bone1의 impactWood_light_001, hit_bone2의 impactWood_light_002, hit_hard1의 impactPunch_heavy_002, hit_crit의 impactPunch_heavy_003.
+- hit_bone3의 둘째 겹은 impactWood 계열이고 원본 번호는 미확인입니다.
 - 방법과 수치: `audio/HIT-DIE-조사.md`. 파일별 원본 이름, 해시, 주소: `audio/LICENSE-TRACE-R1.csv`.
 
 ## 5. 여러 라이선스 가운데 CC0를 고른 원본

@@ -1,3 +1,56 @@
+diff --git a/data/trait.js b/data/trait.js
+new file mode 100644
+index 0000000..53ac317
+--- /dev/null
++++ b/data/trait.js
+@@ -0,0 +1,47 @@
++/* 무기 특성 새기기 시험 규칙 (TRAIT, B-197). 시험판: 주소에 ?trait=1 이 있을 때만 켜진다. 정식 게임은 승인 전까지 그대로다.
++   계산만 하는 파일이라 화면과 게임 서버가 함께 쓴다 (브라우저: window.TRAIT, Node: require).
++   무기마다 번호 하나(id)를 두고, 특성은 무기 이름이 아니라 그 번호에 적는다. 강화 수치와 능력치는 읽지도 바꾸지도 않는다.
++   켜면 저장 칸도 시험판 전용으로 나뉜다 (index.html 의 SKEY0). 정식 저장과 Firebase 에는 닿지 않는다. */
++(root=>{
++const q=typeof location!='undefined'?new URLSearchParams(location.search):new URLSearchParams('');
++/* 1차 시험은 종족 특성 네 가지만 */
++const KIND={
++  b:{n:'짐승 사냥',t:'짐승',mat:'거친 발톱',up:.12},
++  u:{n:'언데드 사냥',t:'언데드',mat:'식은 뼛가루',up:.12},
++  g:{n:'거인과 골렘 사냥',t:'거인과 골렘',mat:'굳은 돌심',up:.12},
++  h:{n:'사람형 사냥',t:'사람형',mat:'해진 휘장',up:.12}};
++/* 몬스터 이름으로 나눈다. 여기에 없는 몬스터(늑대인간, 벌레, 정령, 마법 생물, 서리 왕국, 보스)는 어느 특성도 받지 않고 재료도 주지 않는다 */
++const L=(k,s)=>s.split(',').map(n=>[n.trim(),k]);
++const OF=new Map([
++  ...L('b','가시멧돼지,가시덩굴 늑대,잿빛 사냥개,회색 늑대,검은 다이어울프,용암 사냥개,가시뿔 사슴,모래비늘 도마뱀전사,화염 도롱뇽,검은갈기 곰,돌이마 들소,바람갈기 표범,쇠사슬 감시견'),
++  ...L('u','좀비,불꽃 해골,스켈레톤,묘지 구울,망령,통곡하는 묘지 마녀,늪 수렁귀,심연의 좀비,지옥불 해골,모래 미라,심연의 해골 기사,심연의 구울,원한의 망령,망자의 여왕,거인 해골 전사,거인의 망령,폐허 창지기,무너진 성벽 기사'),
++  ...L('g','감시탑 가고일,벌판 오우거,흑요석 골렘,거인족 주술사,무덤 수호 거인,무덤 트롤,거인족 궁수,돌 골렘,룬 골렘,청동 태엽 전갈,수정 골렘,용암 골렘,강철 골렘,돌어깨 거한,협곡 파수장'),
++  ...L('h','풀숲 고블린,떠돌이 광부 난쟁이,잿빛 파수꾼,잿빛 기사,잿빛 마법사,오크,난쟁이,오크 궁수,오크 전사,오크 주술사,어둠의 전사,숲 약탈자,사막 도적 궁수,심연의 흑기사,풀바다 사냥꾼,협곡 투석꾼')]);
++const kindOf=t=>t&&!t.boss&&!t.guard?OF.get(t.name)||'':'';
++/* 비용은 모두 시험값이다. 사람의 사냥 시간과 경제 검토를 거친 뒤에 정한다. back: 그 무기에 새긴 적이 있는 특성으로 되돌리기 */
++const COST={first:{mat:100,gold:50000},change:{mat:50,gold:20000},back:{mat:0,gold:5000}};
++/* 재료가 나올 확률: 몬스터의 체력 100마다 1% */
++const chance=t=>kindOf(t)?Math.min(1,t.hp/10000):0;
++/* 한 캐릭터의 특성 기록. mat: 재료 개수, tr: {무기 번호: {c: 지금 특성, k: [새긴 적이 있는 특성]}}, n: 마지막으로 준 번호(화면 시험판에서만 씀) */
++const fresh=()=>({v:1,mat:{b:0,u:0,g:0,h:0},tr:{},n:0});
++const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),num=n=>Number.isSafeInteger(n)&&n>0?n:0;
++/* 읽을 때 모양이 틀린 것은 버리고 나머지는 살린다 */
++function clean(s){const o=fresh();if(!s||typeof s!='object')return o;for(const k in KIND)o.mat[k]=num(s.mat&&s.mat[k]);o.n=num(s.n);
++  for(const id in s.tr||{}){const r=s.tr[id];if(!/^[1-9]\d{0,14}$/.test(id)||!r||!Array.isArray(r.k))continue;const k=[...new Set(r.k.filter(x=>typeof x=='string'&&own(KIND,x)))];if(k.includes(r.c)){o.tr[id]={c:r.c,k};o.n=Math.max(o.n,+id)}}return o}
++/* 새기기 전에 묻기: {why} 또는 {how, mat, gold} */
++function quote(s,id,k,gold){if(typeof k!='string'||!own(KIND,k))return{why:'없는 특성이에요'};const r=own(s.tr,id)?s.tr[id]:null;if(r&&r.c==k)return{why:'이미 새겨진 특성이에요'};
++  const how=!r?'first':r.k.includes(k)?'back':'change',c=COST[how],o={how,mat:c.mat,gold:c.gold};
++  if(s.mat[k]<c.mat)o.why=`${KIND[k].mat} ${c.mat-s.mat[k]}개가 더 필요해요`;else if(!(gold>=c.gold))o.why='금화가 부족해요';return o}
++/* 새기기, 바꾸기, 되돌리기. 되면 재료를 빼고 기록을 고친다. 금화는 부른 쪽에서 함께 뺀다. 실패할 확률은 없다 */
++function engrave(s,id,k,gold){const o=quote(s,id,k,gold);if(o.why)return o;s.mat[k]-=o.mat;const r=own(s.tr,id)?s.tr[id]:s.tr[id]={c:k,k:[]};r.c=k;if(!r.k.includes(k))r.k.push(k);return o}
++const drop=(s,id)=>{if(own(s.tr,id))delete s.tr[id]};
++/* 몬스터에게 준 피해. 대결과 공성에서는 부르지 않는다 */
++const deal=(s,id,dmg,t)=>{const r=id&&own(s.tr,id)?s.tr[id]:null;return r&&kindOf(t)==r.c?Math.max(1,Math.round(dmg*(1+KIND[r.c].up))):dmg};
++/* 화면 시험판의 무기 번호: 물건 이름의 강화 수치 앞에 적는다 (w_knight~5+3). 특성을 새긴 무기에만 붙는다. 서버는 이미 있는 장비 번호를 쓴다 */
++const idOf=k=>{const m=/~(\d+)/.exec(k||'');return m?m[1]:''},tag=(k,id)=>{const[a,e]=String(k).split('+');return a.split('~')[0]+'~'+id+(e?'+'+e:'')};
++const api={on:q.get('trait')=='1',KIND,COST,OF,kindOf,chance,fresh,clean,quote,engrave,drop,deal,idOf,tag,s:fresh(),w:null,
++  /* 화면이 부르는 것. 꺼져 있으면 아무 일도 하지 않는다 */
++  hit:(dmg,t,w)=>api.on?deal(api.s,idOf(w),dmg,t):dmg,
++  line:k=>{const r=api.on&&api.s.tr[idOf(k)];return r?`${KIND[r.c].n} · ${KIND[r.c].t} 몬스터에게 피해 +${Math.round(KIND[r.c].up*100)}%`:''}};
++if(typeof module!='undefined'&&module.exports)module.exports=api;else root.TRAIT=api;
++})(typeof window!='undefined'?window:globalThis);
 diff --git a/server/audit.js b/server/audit.js
 index 31d5742..8b7cdec 100644
 --- a/server/audit.js
@@ -152,10 +205,20 @@ index f911da1..56daa91 100644
      this.stat=Object.assign(duelstat(P,INV,()=>false),{PROCW:W.PROCW});
      const h=this;this.tele=[];this.eproj=[];this.drops=[];this.kills=[];
 diff --git a/server/load.js b/server/load.js
-index a67c245..39cfadf 100644
+index a67c245..343110e 100644
 --- a/server/load.js
 +++ b/server/load.js
-@@ -11,7 +11,7 @@ class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push
+@@ -2,7 +2,8 @@
+ /* 부하와 오래 켜 두기 시험. 게임 서버와 가짜 유저를 다른 프로세스로 나눠서, 여기서 나오는 메모리와 CPU는 게임 서버만의 것이다.
+    쓰기: node server/load.js --users 100 --party 4 --sec 60            네 명씩 흩어져 보통 사냥
+          node server/load.js --users 50 --gather 1 --mobs 150 --sec 60  한곳에 모여 몰이
+-         --db 파일   저장소 파일 (없으면 임시 파일),  --every 60  중간 기록 간격(초),  --prof 폴더  CPU 기록,  --json 파일  결과를 한 줄씩 */
++         --db 파일   저장소 파일 (없으면 임시 파일),  --every 60  중간 기록 간격(초),  --prof 폴더  CPU 기록,  --json 파일  결과를 한 줄씩
++         --backup 600  백업하고 되살려 보는 간격(초),  --bkproc 1  그 일을 다른 프로그램에서,  --slow 60  이보다 오래 걸린 틱을 까닭과 함께 적는다(ms) */
+ const{fork}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const A=process.argv,arg=(k,d)=>{const i=A.indexOf('--'+k);return i>0?A[i+1]:d},zz=ms=>new Promise(r=>setTimeout(r,ms));
+ const N=+arg('users',50),G=+arg('party',4),GATHER=!!+arg('gather',0),MOBS=+arg('mobs',0),SEC=+arg('sec',60),EVERY=+arg('every',0),CLS=['knight','elf','mage'],WEP={knight:'w_knight',elf:'bw_elven',mage:'st_star'};
+@@ -11,36 +12,43 @@ class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push
  const pct=a=>({p50:a.at(.5),p95:a.at(.95),p99:a.at(.99),max:+a.max.toFixed(2)});
  
  /* ---------- 게임 서버 쪽 ---------- */
@@ -164,7 +227,12 @@ index a67c245..39cfadf 100644
    const file=arg('db'),st=new Store(file),_t=arg('tail')&&(st.tail=new(require('./tail').Tail)(st,arg('tail'))),au=new Auth(st),spots=[];const now=()=>performance.now();
    /* 비용을 나눠 잰다. 바깥쪽 이름이 안쪽 것을 빼고 센다 */
    const C={};let cur=0,turn=new Bins(),stack=[];const wrap=(o,k,name,top)=>{const f=o[k];o[k]=function(...a){const t=now(),s={in:0};stack.push(s);try{return f.apply(this,a)}finally{const d=now()-t;stack.pop();C[name]=(C[name]||0)+d-s.in;if(stack.length)stack[stack.length-1].in+=d;else cur+=d}}};
-@@ -20,27 +20,30 @@ async function host(){const start=require('./server'),Room=require('./room'),Her
+-  {const f=Room.prototype.tick;Room.prototype.tick=function(){if(cur){turn.push(cur);cur=0}return f.call(this)}}
++  /* 늦은 틱마다 그 틱에서 무엇이 얼마나 걸렸는지와 그 사이의 메모리 청소(GC), 틱 사이가 벌어진 때에 하던 일을 적는다 */
++  const SLOW=+arg('slow',0),slow=[],gcs=[];let gap=0,busy='',C0={},at0=0;if(SLOW)new(require('node:perf_hooks').PerformanceObserver)(l=>{for(const e of l.getEntries()){gcs.push([e.startTime,e.duration,e.detail&&e.detail.kind]);if(gcs.length>200)gcs.shift()}}).observe({entryTypes:['gc']});
++  const note=(kind,ms,a,b,why)=>{const g=()=>{const G=gcs.filter(x=>x[0]+x[1]>a&&x[0]<b).reduce((q,x)=>q+x[1],0),o={kind,ms:+ms.toFixed(1),gc:+G.toFixed(1),why};if(slow.length<300)slow.push(o);fs.appendFileSync(file+'.slow',JSON.stringify(Object.assign({t:new Date().toISOString()},o))+'\n')};setTimeout(g,50)};
++  {const f=Room.prototype.tick;Room.prototype.tick=function(){const b=now();if(cur){turn.push(cur);if(SLOW&&cur>SLOW)note('틱',cur,at0,b,Object.fromEntries(Object.keys(C).map(k=>[k,+(C[k]-(C0[k]||0)).toFixed(1)]).filter(x=>x[1]>2)));cur=0}if(SLOW){if(gap&&b-gap>SLOW+34)note('틱 사이',b-gap,gap,b,busy);gap=b;busy='';at0=b;C0=Object.assign({},C)}return f.call(this)}}
+   wrap(Room.prototype,'tick','틱의 나머지');wrap(Room.prototype,'assign','몬스터 맡기기');wrap(Hero.prototype,'step','몬스터 판단과 이동');wrap(Hero.prototype,'hit','공격 판정');wrap(Hero.prototype,'claim','유저 걷기');wrap(Room.prototype,'snapshot','보낼 꾸러미 만들기');wrap(Room.prototype,'persist','저장');wrap(Room.prototype,'partyTick','파티 소식');
    const s=await start({port:0,host:'127.0.0.1',store:st}),R=s.room;
    if(GATHER){spots.push([415,255]);if(MOBS){const L=['orcw','wolf','orc'].filter(t=>W.MT[t]);for(let k=0;k<MOBS;k+=100)R.place({x:415,y:255,n:Math.min(100,MOBS-k),type:L,clear:k?0:34,r0:2+k*.03,resp:4,aggro:1,hp:4})}}
    else{const cand=R.mobs.filter(m=>!m.lay&&!m.t.boss&&!m.t.guard&&m.t.lv>8&&m.t.lv<33);for(let k=0,t=0;spots.length<Math.ceil(N/G)&&t<3e4;t++){const m=cand[(k+=977)%cand.length];if(R.nearMobs(0,m.x,m.y,10).length>=5&&!spots.some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<25))spots.push([m.x,m.y])}}
@@ -173,13 +241,15 @@ index a67c245..39cfadf 100644
    /* 쓰러지면 제자리에서 일으킨다: 부하가 줄지 않게 하려는 시험용 */
    setInterval(()=>{for(const h of R.heroes.values())if(h.dead){const u=U[+h.uid.slice(6)];h.wake();R.warp({uid:h.uid,x:u.at[0],y:u.at[1],lay:0})}},1000).unref();
 +  /* 특성: 어디서나 새길 수 있게 하고(시험용), 정한 시간마다 장부를 접고 백업에서 되살려 본다 */
-+  const FL={접기:0,접은줄:0,가장오래:0,되살림:0,어긋남:0};if(TRAIT.on){const f0=R.shops.bind(R);R.shops=h=>[...f0(h),['weapon',0]];const fe=+arg('fold',0),be=+arg('backup',0);if(fe)setInterval(()=>{const a=now(),q=FOLD.fold(st,file+'.arc',Date.now()-fe*500);FL.접기++;FL.접은줄+=q.rows;FL.가장오래=Math.max(FL.가장오래,+(now()-a).toFixed(1))},fe*1000).unref();
-+    if(be)setInterval(()=>{const a=file+'.b'+FL.되살림,b=a+'r';try{BK.save(st,a);const q=BK.restore(a,b,arg('tail'));const c=FOLD.check(st,file+'.arc');if(!q.ok||c.bad.length)FL.어긋남++}catch(e){FL.어긋남++;FL.왜=e.message}FL.되살림++;for(const x of[a,b])for(const y of['','-wal','-shm','.sha256'])fs.rmSync(x+y,{force:true})},be*1000).unref()}
++  const FL={접기:0,접은줄:0,가장오래:0,되살림:0,어긋남:0};if(TRAIT.on){const f0=R.shops.bind(R);R.shops=h=>[...f0(h),['weapon',0]];const fe=+arg('fold',0),be=+arg('backup',0);if(fe)setInterval(()=>{const a=now(),q=FOLD.fold(st,file+'.arc',Date.now()-fe*500);busy+='장부 접기 ';FL.접기++;FL.접은줄+=q.rows;FL.가장오래=Math.max(FL.가장오래,+(now()-a).toFixed(1))},fe*1000).unref();
++    if(be&&+arg('bkproc',0))setInterval(async()=>{const a=file+'.b'+FL.되살림,b=a+'r',run=(...x)=>new Promise((ok,no)=>require('node:child_process').execFile(process.execPath,['--no-warnings',...x],{env:process.env,maxBuffer:1<<26},(e,o,r)=>e?no(new Error(r||e.message)):ok(o)));try{const K=path.join(__dirname,'backup.js');await run(K,'save',file,a);await run(K,'restore',a,b,...(arg('tail')?[arg('tail')]:[]))/* 이상이 있으면 끝 번호가 0이 아니라 잡힌다 */}catch(e){FL.어긋남++;FL.왜=e.message.slice(0,300)}FL.되살림++;for(const x of[a,b])for(const y of['','-wal','-shm','.sha256'])fs.rmSync(x+y,{force:true})},be*1000).unref();
++    else if(be)setInterval(()=>{const a=file+'.b'+FL.되살림,b=a+'r';busy+='백업과 되살리기 ';try{BK.save(st,a);const q=BK.restore(a,b,arg('tail'));const c=FOLD.check(st,file+'.arc');if(!q.ok||c.bad.length)FL.어긋남++}catch(e){FL.어긋남++;FL.왜=e.message}FL.되살림++;for(const x of[a,b])for(const y of['','-wal','-shm','.sha256'])fs.rmSync(x+y,{force:true})},be*1000).unref()}
    let t0=now(),cpu=process.cpuUsage();const reset=()=>{for(const k in C)delete C[k];turn=new Bins();cur=0;s.net.in=s.net.out=0;s.net.t=Date.now();t0=now();cpu=process.cpuUsage();R.stat.kills=0;R.stat.rej={}};
-   const look=()=>{if(global.gc)global.gc();const ms=now()-t0,c=process.cpuUsage(cpu),m=process.memoryUsage(),T=pct(turn),n=turn.n||1;const size=f=>{try{return fs.statSync(f).size}catch(e){return 0}};
+-  const look=()=>{if(global.gc)global.gc();const ms=now()-t0,c=process.cpuUsage(cpu),m=process.memoryUsage(),T=pct(turn),n=turn.n||1;const size=f=>{try{return fs.statSync(f).size}catch(e){return 0}};
++  const look=()=>{busy+='재기 ';if(global.gc)global.gc();const ms=now()-t0,c=process.cpuUsage(cpu),m=process.memoryUsage(),T=pct(turn),n=turn.n||1;const size=f=>{try{return fs.statSync(f).size}catch(e){return 0}};
      return{users:R.heroes.size,sec:Math.round(ms/1000),live:R.live.size,chase:[...R.live].filter(m=>m.st==='chase').length,ms:Object.assign(T,{over:+(turn.over(1000*R.dt)/n*100).toFixed(3),rate:+(n/ms*1000).toFixed(1)}),cpu:+((c.user+c.system)/10/ms).toFixed(1),part:Object.fromEntries(Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,+(v/n).toFixed(3)])),outKBs:+(s.net.out/ms/R.heroes.size).toFixed(2),inKBs:+(s.net.in/ms/R.heroes.size).toFixed(2),kills:R.stat.kills,rej:R.stat.rej,err:R.stat.err||0,
 -      rss:+(m.rss/1e6).toFixed(1),heap:+(m.heapUsed/1e6).toFixed(1),ext:+(m.external/1e6).toFixed(1),count:{몬스터:R.mobs.length,쓰러진:R.deadL.size,물건:R.drops.size,떠난유저:R.people.size,기록:R.logs.length,저장대기:R.dirty.size},ledger:st.db.prepare('SELECT COUNT(*) n FROM ledger').get().n,db:+((size(file)+size(file+'-wal'))/1e6).toFixed(1)}};
-+      rss:+(m.rss/1e6).toFixed(1),heap:+(m.heapUsed/1e6).toFixed(1),ext:+(m.external/1e6).toFixed(1),count:{몬스터:R.mobs.length,쓰러진:R.deadL.size,물건:R.drops.size,떠난유저:R.people.size,기록:R.logs.length,저장대기:R.dirty.size},특성:TRAIT.on?Object.assign({},FL,Object.fromEntries(st.db.prepare('SELECT kind,count(*) n FROM tled GROUP BY 1').all().map(r=>[r.kind,r.n])),{캐릭터장부새기기:st.db.prepare("SELECT count(*) n FROM ledger WHERE kind='trait'").get().n}):undefined,ledger:st.db.prepare('SELECT COUNT(*) n FROM ledger').get().n,db:+((size(file)+size(file+'-wal'))/1e6).toFixed(1)}};
++      rss:+(m.rss/1e6).toFixed(1),heap:+(m.heapUsed/1e6).toFixed(1),ext:+(m.external/1e6).toFixed(1),count:{몬스터:R.mobs.length,쓰러진:R.deadL.size,물건:R.drops.size,떠난유저:R.people.size,기록:R.logs.length,저장대기:R.dirty.size},특성:TRAIT.on?Object.assign({},FL,Object.fromEntries(st.db.prepare('SELECT kind,count(*) n FROM tled GROUP BY 1').all().map(r=>[r.kind,r.n])),{캐릭터장부새기기:st.db.prepare("SELECT count(*) n FROM ledger WHERE kind='trait'").get().n}):undefined,ledger:st.db.prepare('SELECT COUNT(*) n FROM ledger').get().n,db:+((size(file)+size(file+'-wal'))/1e6).toFixed(1),tail:arg('tail')?+(size(arg('tail'))/1e6).toFixed(1):undefined,slow:SLOW?{n:slow.length,틱최대:slow.filter(x=>x.kind==='틱').reduce((a,x)=>Math.max(a,x.ms),0),사이최대:slow.filter(x=>x.kind!=='틱').reduce((a,x)=>Math.max(a,x.ms),0)}:undefined}};
    process.on('message',async m=>{if(m==='reset'){reset();process.send({ok:1})}else if(m==='look')process.send({look:look()});else if(m==='end'){const bad=[];for(const u of R.heroes.values())R.dirty.add(u);R.persist();for(const r of require('./audit').all(st))if(r.bad.length)bad.push([r.uid,r.bad.slice(0,3)]);process.send({end:{bad:bad.length,why:bad.slice(0,3)}});await s.close();st.close();setTimeout(()=>process.exit(),100)}});
    process.send({port:s.port,U})}
  

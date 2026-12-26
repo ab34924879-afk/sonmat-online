@@ -203,4 +203,4 @@
 
 금화 획득음 R1(`audio/sonmat_new/coin_r1/`, `?co=r`)은 ChatGPT가 외부 샘플 없이 프로그래밍으로 파형을 계산해 만든 수학적 합성 음원입니다(운영자 확인, 2026-12-26). OpenAI Sound 기능으로 만든 것이 아니므로 그 상업 이용 확인 대기 목록과 따로 둡니다. 별도로 CC0가 부여된 사실은 없습니다.
 
-쓰러지는 목소리 후보(`audio/sonmat_new/hero_dead_r1/`, `?dv=a`, `?dv=b`)는 게임의 피격 목소리와 같은 사람의 CC0 녹음을 자르고 다듬은 소리입니다. 남자는 HaelDB(https://opengameart.org/content/male-gruntyelling-sounds), 여자는 cicifyre(https://opengameart.org/content/female-rpg-voice-starter-pack)입니다. AI 음성은 쓰지 않았습니다. 파일마다 쓴 원본은 `tools/build_herodeath.py`에 있습니다.
+쓰러지는 목소리(`audio/sonmat_new/hero_dead_r1/`, 채택한 나안 `?dv=b`, 보존하는 가안 `?dv=a`)는 게임의 피격 목소리와 같은 사람의 CC0 녹음을 자르고 다듬은 소리입니다. 남자는 HaelDB(https://opengameart.org/content/male-gruntyelling-sounds), 여자는 cicifyre(https://opengameart.org/content/female-rpg-voice-starter-pack)입니다. AI 음성은 쓰지 않았습니다. 파일마다 쓴 원본은 `tools/build_herodeath.py`에 있습니다.

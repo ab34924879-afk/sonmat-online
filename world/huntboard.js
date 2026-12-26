@@ -2,7 +2,8 @@
    마을 6곳에 게시판을 하나씩 세우고, 누르면 근처 사냥터 안내를 보여 줍니다. 읽기만 하는 안내라 수락·완료·보상이 없습니다.
    몬스터 이름·레벨·많이 나오는 순서는 지금 놓여 있는 몬스터에서 바로 읽으므로 배치나 레벨이 바뀌어도 안내가 따라갑니다.
    사람이 쓴 글은 방향(dir)과 한 줄 안내(note)뿐입니다. 저장·Firebase·몬스터 배치는 건드리지 않습니다.
-   index.html: 몬스터와 마을을 모두 놓은 뒤 apply(E), 매 프레임 push(list), 누르면 open(n). 끄기 ?huntboard=0 */
+   index.html: 몬스터와 마을을 모두 놓은 뒤 apply(E), 매 프레임 push(list), 누르면 open(n). 끄기 ?huntboard=0
+   사냥터 역할 안내(시험판): 주소에 ?huntguide=1 을 붙일 때만 보임, 기본 꺼짐. 글만 더하고 수치는 읽지도 바꾸지도 않음 */
 window.HUNTBOARD=/[?&]huntboard=0\b/.test(location.search)?null:(()=>{'use strict';
 /* 사냥터: z 지역 이름(zoneOf), lay 던전 층 묶음, min/max 이 레벨 밖의 몬스터는 옆 지역에서 섞여 든 것이라 뺌, boss 보스 종류 */
 const A={
@@ -30,6 +31,18 @@ const A={
   ice:{z:['얼어붙은 숲'],note:'서리 늑대와 설인이 많고 눈보라 망령도 나와요.'},
   lake:{z:['빙결 호수'],note:'빙하 골렘이 얼음 위를 지켜요.'},
   fdun:{n:'서리 던전',lay:4,at:'fdun',boss:'iqueen',note:'세 층짜리 던전이에요. 맨 아래에 서리 여왕이 있어요.'}};
+/* 사냥터 역할 안내 [찾아가는 이유, 한 줄]. 추천이나 지시가 아니라 고를 때 볼 특징만 적음. 우두머리 인원수는 실제 파티 시험 전이라 적지 않음 */
+const GUIDE=/[?&]huntguide=1\b/.test(location.search)?{
+  fire:['빠른 성장','빨리 크고 싶을 때 좋아요. 물약을 넉넉히 챙기세요.'],
+  dun:['안전한 사냥','물약이 모자랄 때는 1층이 좋아요. 밤에는 언데드가 더 강해져요.'],
+  nest:['촘촘한 도전','여럿을 한꺼번에 상대할 자신이 있거나 둘이 함께일 때 좋아요.'],
+  were:['안정적인 사냥','본토에서 처음 싸우기 좋아요. 물약이 거의 들지 않아요.'],
+  desert:['빠른 성장','화염의 섬 다음 단계로 빨리 크기 좋아요. 모래 미라가 많아요.'],
+  rough:['탐험','짐승과 약탈자를 함께 만나요. 늪의 우두머리에 도전할 수 있어요.'],
+  wa:['골라서 사냥','금화는 표범, 빠른 성장은 거한이 좋아요. 들소는 처음 싸우기 좋아요.'],
+  wb:['빠른 성장과 도전','준비한 만큼 빨리 커요. 여럿이 몰리면 위험해요.'],
+  tower1:['우두머리 도전','거인들과 싸우며 고대 거인왕을 노리는 곳이에요.'],
+  tower2:['우두머리 도전','가장 단단한 골렘과 거신 골렘이 기다려요.']}:null;
 /* 게시판: 자리(칸)와 보여 줄 사냥터. 화살표와 거리는 몬스터가 사는 자리(던전과 탑은 입구)에서 계산하고, '사냥터:글'이면 글을 대신 씀 */
 const B=[
   {t:'솔빛 마을',x:137,y:144,L:['moss','thorn','down','sweb','scout','sdun'],more:'여객선을 타면 본토로 건너가요. 거미 숲, 오크 벌판, 불모의 사막이 기다려요.'},
@@ -72,6 +85,7 @@ const css=`#huntOv .hbW{margin:auto;width:min(640px,100%);max-height:100%;displa
 #huntOv .hbD{display:inline-block;margin-left:6px;padding:0 7px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.55;color:#fff}
 #huntOv .ez .hbD{background:#6b6250}#huntOv .ok .hbD{background:#3f6b2a}#huntOv .hd .hbD{background:#a5540f}#huntOv .no .hbD{background:#9c2318}
 #huntOv .hbB{color:#8a1d12;font-weight:700}#huntOv .hbN{color:#5a3e1a}
+#huntOv .hbG{color:#2f1a08}#huntOv .hbG strong{color:#7a2d12}
 #huntOv .hbF{padding:9px 14px;color:#4a3214;font-weight:700}
 @media (max-width:560px){#huntOv .hbR{grid-template-columns:1fr}}
 @media (max-height:480px){#huntOv{padding:6px}#huntOv .hbW{padding:5px}#huntOv .hbH{padding:3px 5px 3px 12px}#huntOv .hbH h3{font-size:17px}#huntOv .hbR{padding:6px 12px}}`;
@@ -80,7 +94,7 @@ function ui(){let o=document.getElementById('huntOv');if(o)return o;const s=docu
   document.getElementById('manOv').after(o);o.querySelector('.hbX').onclick=()=>E.closeUI();o.addEventListener('click',e=>{if(e.target===o)E.closeUI()});return o}
 function open(n){const o=ui(),b=n.hb,lv=E.P().lv;o.querySelector('h3').textContent=b.t+' 사냥 정보';
   o.querySelector('.hbL').innerHTML=b.L.map(q=>{const[k,txt]=q.split(':'),r=area(k);if(!r)return'';const[c,w]=rank(r,lv);
-    return`<div class="hbR ${c}"><div><b>${esc(r.n)}</b><span class="hbV"><strong>Lv ${r.lo}${r.hi>r.lo?'~'+r.hi:''}</strong><span class="hbD">${w}</span><br>${txt?esc(txt):way(n,r.at)}</span></div><div>${esc(r.mobs.slice(0,4).join(', '))}${r.mobs.length>4?' 등':''}${r.boss?`<br><span class="hbB">보스 ${esc(r.boss.name)} (Lv ${r.boss.lv})</span>`:''}<br><span class="hbN">${esc(r.note)}</span></div></div>`}).join('')+(b.more?`<div class="hbF">${esc(b.more)}</div>`:'');
+    return`<div class="hbR ${c}"><div><b>${esc(r.n)}</b><span class="hbV"><strong>Lv ${r.lo}${r.hi>r.lo?'~'+r.hi:''}</strong><span class="hbD">${w}</span><br>${txt?esc(txt):way(n,r.at)}</span></div><div>${esc(r.mobs.slice(0,4).join(', '))}${r.mobs.length>4?' 등':''}${r.boss?`<br><span class="hbB">보스 ${esc(r.boss.name)} (Lv ${r.boss.lv})</span>`:''}${GUIDE&&GUIDE[k]?`<br><span class="hbG"><strong>${esc(GUIDE[k][0])}</strong> · ${esc(GUIDE[k][1])}</span>`:''}<br><span class="hbN">${esc(r.note)}</span></div></div>`}).join('')+(b.more?`<div class="hbF">${esc(b.more)}</div>`:'');
   E.showUI('huntOv');o.querySelector('.hbL').scrollTop=0}
 /* 그림: 다른 소품처럼 깊이 순서에 끼움. 주인공이 뒤에 서면 비쳐 보이게 */
 function push(list,V){if(!E||!img.naturalWidth)return;for(const n of E.NPCS){if(n.kind!='hunt')continue;const[X,Y]=E.iso(n.x,n.y);if(X<-60||X>V.W+60||Y<-20||Y>V.H+110)continue;
@@ -88,4 +102,4 @@ function push(list,V){if(!E||!img.naturalWidth)return;for(const n of E.NPCS){if(
       c.save();c.translate(X,Y);V.shadow(2,-1,34,8);if(hid)c.globalAlpha=.5;c.imageSmoothingQuality='high';c.drawImage(img,-W/2,-H+9,W,H);c.restore()}});
     if(V.NK>.02)V.lights.push([X-31,Y-34,44,'255,190,110',.3*V.NK])}}
 const hit=(n,sx,sy)=>{const[X,Y]=E.iso(n.x,n.y);return Math.abs(sx-X)<W/2&&sy>Y-H+8&&sy<Y+10};
-return{apply,push,open,hit,H,area:k=>area(k),B,A}})();
+return{apply,push,open,hit,H,area:k=>area(k),B,A,GUIDE}})();

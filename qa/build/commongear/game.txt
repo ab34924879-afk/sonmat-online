@@ -17296,12 +17296,13 @@ const boot=setInterval(()=>{if(!ready())return;clearInterval(boot);install()},25
 function install(){const Q=window.QA,G=Q.G,A=G.A,P=G.P;
 const I=window.__qa('({drink,drinkMp,los,gearSum,atkCdP,staffSP,spW,baseAtk,commonBoltDice,spellBonus,mpTickMax,mageRecoveryStep,GROWTH,CONS,clearEffects:()=>{proj.length=0;eproj.length=0;P.skQ=null;P.pend=null;BLOWQ.length=0}})'.replace('BLOWQ.length=0',''));
 const box=document.createElement('div');box.id='cgLivePanel';box.style.cssText='position:fixed;z-index:2147483000;right:8px;top:48px;width:min(440px,92vw);max-height:48vh;overflow:auto;background:#171b22f0;color:#f6e9c9;padding:12px;border:1px solid #987b48;border-radius:8px;font:13px/1.45 sans-serif;pointer-events:auto';
-box.innerHTML='<strong>국민장비 R4 실제 엔진 사냥 검수 · 로컬</strong><div style="display:flex;gap:6px;margin:7px 0"><button id="cgStart">6조건 사냥 시작</button><button id="cgStop">중지</button></div><div id="cgStatus">대기 · 12레벨 · 웨어울프 · 3마리씩 · +0/+3</div><pre id="cgResult" style="margin:6px 0;white-space:pre-wrap;font:11px/1.3 monospace"></pre>';
+box.innerHTML='<strong>국민장비 R4 실제 엔진 사냥 검수 · 로컬</strong><div style="display:flex;gap:6px;margin:7px 0"><button id="cgStart">6조건 수치 시험 시작</button><button id="cgStop">중지</button></div><div id="cgStatus">대기 · 12레벨 · 웨어울프 · 3마리씩 · +0/+3 · 그림 2.5초 간격</div><pre id="cgResult" style="margin:6px 0;white-space:pre-wrap;font:11px/1.3 monospace"></pre>';
 document.body.append(box);const status=box.querySelector('#cgStatus'),out=box.querySelector('#cgResult');
+const renderThrottle=window.__qa('(()=>{const dz=drawZ,dm=drawMini;let t=0,u=0;return on=>{if(!on){drawZ=dz;drawMini=dm;return}drawZ=function(){const n=performance.now();if(n-t>=2500){t=n;return dz.apply(this,arguments)}};drawMini=function(){const n=performance.now();if(n-u>=2500){u=n;return dm.apply(this,arguments)}}}})()');
 const labels={knight:'기사',elf:'요정',mage:'법사'}, kits={knight:{w:'w_knight',sh:'sh_kite',h:'h_guard',a:'a_plate',g:'g_guard',b:'b_guard'},elf:{w:'bw_elven',h:'h_sylv',a:'a_sylph',g:'g_sylv',b:'b_elf'},mage:{w:'st_star',sh:'of_orb1',h:'h_star',a:'a_robe',g:'g_star',b:'b_star'}};
 let run=null,results=[],arena=null,caseIndex=0,plan=[],lastUi=0;const round=n=>Math.round(n*10)/10;
-const render=()=>{out.textContent=JSON.stringify({build:window.QA_BUILD?.name,sha:window.QA_SHA,local:QANET.local,results,errors:QA_ERR.slice(-6),blocked:QANET.blocked.length},null,1)};
-function stop(reason){Q.clear();A.each=null;G.stop();run=null;status.textContent=reason;render()}
+const render=()=>{out.textContent=JSON.stringify({build:window.QA_BUILD?.name,sha:window.QA_SHA,local:QANET.local,renderInterval:2.5,results,errors:QA_ERR.slice(-6),blocked:QANET.blocked.length},null,1)};
+function stop(reason){renderThrottle(false);Q.clear();A.each=null;G.stop();run=null;status.textContent=reason;render()}
 function prep(c,e){Q.clear();G.place(arena.x,arena.y);if(P.dead)G.revive();G.place(arena.x,arena.y);I.clearEffects();G.drops.splice(0,G.drops.length);
   Object.assign(P,{cls:c,lv:12,clsLv:10,xp:0,buffs:[],cds:{},hpF:1,hpP:[],hpA:Array.from({length:11},(_,i)=>I.GROWTH.avg(i+2,c,10)),dead:false,rgH:0,rgM:0,last:99,lastAtk:-999,atkCd:0,skCd:0,spdMul:1,mvMul:1,skQ:null,dot:null,pot:200,pot0:0,pot2:0,pot3:0,mpot:20,gold:0,learn:[],warp:null,voy:null});
   for(const k of Object.keys(G.INV.eq))G.INV.eq[k]=null;const eq={...kits[c],s:'s_cotton',p:'p_leather',c:'c_wander'};for(const [slot,id]of Object.entries(eq))G.INV.eq[slot]=e?id+'+'+e:id;
@@ -17329,7 +17330,7 @@ function tick(dt){const r=run;if(!r||!G.started)return;try{r.t+=dt;r.minHp=Math.
     else{G.stop();if(r.kills>=3){finish();return}r.phase='gap';r.next=r.t+3}}
   if(r.t-lastUi>=1){lastUi=r.t;status.textContent=labels[r.cls]+' +'+r.e+' · '+r.kills+'/3 · '+Math.round(r.t)+'게임초 · HP '+Math.floor(P.hp)+'/'+G.maxHp()+' · MP '+Math.floor(P.mp)+' · 물약 '+r.hpUsed+'/'+r.mpUsed+' · '+r.phase}
 }catch(e){finish('오류: '+String(e.message||e))}}
-box.querySelector('#cgStart').onclick=()=>{if(run)return;results=[];plan=['knight','elf','mage'].flatMap(c=>[[c,0],[c,3]]);caseIndex=0;arena=G.arena(7);if(!arena){stop('시험장 없음');return}render();prep(...plan[0])};
+box.querySelector('#cgStart').onclick=()=>{if(run)return;renderThrottle(true);results=[];plan=['knight','elf','mage'].flatMap(c=>[[c,0],[c,3]]);caseIndex=0;arena=G.arena(7);if(!arena){stop('시험장 없음');return}render();prep(...plan[0])};
 box.querySelector('#cgStop').onclick=()=>{caseIndex=-1;stop('중지')};
 render();
 }

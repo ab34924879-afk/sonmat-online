@@ -941,7 +941,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/stairs.js?v=541"></script>
 <script src="world/daynight.js?v=510"></script>
 <script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
-<script src="tutorial/tutorial.js?v=629"></script>
+<script src="tutorial/tutorial.js?v=632"></script>
 </head>
 <body>
 <div id="ldOv" hidden aria-live="polite"><div class="ldArt"></div><div class="ldShade"></div><div class="ldTop"><img alt="" width="40" height="40"><div><b>손맛 온라인</b><small>SONMAT ONLINE</small></div></div><div class="ldBox"><h2 class="ldZone"></h2><p class="ldDesc"></p><p class="ldTip"><em>도움말</em><span></span></p><div class="ldBar"><i></i></div><div class="ldSt"><span>세계를 불러오는 중</span><span class="ldPct">0%</span></div></div></div>
@@ -11138,7 +11138,7 @@ $('enGo').onclick=()=>enhance();
   let natH=0;const corner=(pn,id,rz,dx,dy)=>{const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dx)/rz.w)*100)/100;const s=rz.h*o.z/rz.z;
     if(rz.sc){o.h=Math.max(120,s+dy)}else o.h=Math.max(s,rz.h+dy);put(pn,id);if(!rz.sc&&o.h<=natH+1){delete o.h;put(pn,id)}return o};
   const put=(pn,id)=>{if(PCI(id)){fitInvPC();return}const o=WP[K(id)];
-    if(U3()&&W3[id]){const z=zOf(id),c=CL[id]||{x:0,y:0},x=(o&&o.x||0)+c.x,y=(o&&o.y||0)+c.y;pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';pn.style.zoom=z;pn.style.height='';/* first steps: the guide card at the top stays readable, the window opens below it */const tc=window.TUT&&TUT.active()&&!(o&&(o.x||o.y))?$('tutCard'):null,ct=tc?tc.offsetTop+tc.offsetHeight:0;
+    if(U3()&&W3[id]){const z=zOf(id),c=CL[id]||{x:0,y:0},x=(o&&o.x||0)+c.x,y=(o&&o.y||0)+c.y;pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';pn.style.zoom=z;pn.style.height='';/* first steps: the guide card at the top stays readable, the window opens below it */const tc=window.TUT&&TUT.active()&&!(o&&(o.x||o.y))?$('tutCard'):null,ct=tc&&!tc.classList.contains('side')/* b632: on the left it leaves the window its full height */?tc.offsetTop+tc.offsetHeight:0;
       pn.style.maxHeight=Math.max(150,dockTop()-8-ct)/(o&&o.v0?Math.max(1,z):z)+'px';return}
     pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};

@@ -1,7 +1,7 @@
-# 손맛 온라인 소리 출처 (모두 CC0 1.0, 퍼블릭 도메인)
+# 손맛 온라인 소리 출처
 
-이 폴더의 음원은 전부 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
-상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
+음원은 두 갈래입니다. 처음부터 쓰던 소리와 대부분의 새 소리는 CC0(퍼블릭 도메인)로 공개된 원본을 다듬고 섞은 것입니다. 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
+시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`). `hit_spirit1~3`의 바람 소리(Organic Wooshes)도 이용 조건을 확인하지 못해 조건부입니다. 2026-12-26의 확인 결과: `audio/LICENSE-REVIEW-R1.md`.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
 파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 230개 가운데 176개는 파일별로, 54개는 묶음까지만 확인됩니다.
@@ -37,7 +37,7 @@
 - **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
 - **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
-- **Ben Burnes (Abstraction) – Micro Pack: Organic Wooshes** (CC0, Swish 1–3) — 영혼 계열 타격의 바람 소리
+- **Ben Burnes (Abstraction) – Micro Pack: Organic Wooshes** (조건부, Swish 1–3) — 영혼 계열 타격(`hit_spirit1~3`)의 바람 소리 — https://ben-burnes.gumroad.com/l/MicroPacks (만든 사람 페이지에 이용 조건 문구가 없음. 처음에는 CC0로 적었으나 2026-12-26에 고침)
   - 2026-12-25 재확인: 만든 사람의 배포 페이지(https://ben-burnes.gumroad.com/l/MicroPacks)에 이용 조건이 적혀 있지 않음. 확인될 때까지 `hit_spirit1-3`은 조건부
 
 | 파일 | 몬스터 몸 종류 |

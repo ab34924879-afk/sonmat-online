@@ -1,0 +1,48 @@
+# 라이선스 보완 기록 R1 (2026-12-26)
+
+받은 `먼저읽기-라이선스보완.md`와 `R1-라이선스-추가6곡.csv`를 기록에 합치고, 지적된 원본을 다시 찾은 결과입니다. 음원 파일과 음량은 바꾸지 않았습니다. 법률 검토가 아닙니다.
+
+**현재 상태: 정식 배포 보류.** 남은 이유는 OpenAI Sound의 상업 이용 확답, Organic Wooshes의 이용 조건, 원본 이름을 찾지 못한 19개입니다.
+
+## 1. 집계
+- 빌드 624 표 276건에 R1 6곡을 더해 282건, OpenAI Sound 계열은 35건입니다.
+- 35건의 쓰임: 채택된 시험 조합에서 재생 15, 채택 대기 후보 6(이번 R1), 비교용과 이전 버전 11, 재생하지 않는 보존용 WAV 3.
+- 그 뒤에 더한 파일까지 세면 저장소의 음원은 398개이고, OpenAI Sound로 만들었거나 섞인 것은 80개(섞인 것 4개 포함)입니다. 채택된 시험 조합에서 재생되는 것은 32개입니다. 전체 목록: `audio/LICENSE-OPENAI-FILES.csv`.
+- 채택된 시험 조합은 `?bgm9=1&nw=6&ns=4&sb=1&ph=1&bf=2&fs=c&eq=c&po=c&ms=4`입니다.
+
+## 2. Ben Burnes, Organic Wooshes
+- 만든 사람의 배포 페이지를 찾았습니다: https://ben-burnes.gumroad.com/l/MicroPacks ([FREE] Micro Sample Packs (2020)). 이 묶음에 Organic Wooshes가 들어 있다고 적혀 있습니다.
+- 이 페이지에는 이용 조건 문구가 없습니다.
+- 같은 사람의 다음 해 묶음(https://ben-burnes.gumroad.com/l/MicroPacks2021)에는 "These sounds are public domain (Creative Commons 0)."라고 적혀 있습니다. 2020년 묶음에 그대로 적용된다고 볼 수는 없습니다.
+- 다른 게임의 출처 표와 제3자 목록의 CC0 표기는 보조 근거로만 둡니다.
+- 쓰인 원본은 Swish 1~3, 가공된 파일은 `audio/sfx/hit_spirit1~3.wav`입니다. 어느 번호가 어느 파일에 쓰였는지는 기록이 없습니다.
+- 판정: **조건부 유지.** 시험 브랜치는 이미 승인된 대체음 `audio/sonmat_new/monsters/spirit_hit1~3.wav`를 기본으로 씁니다. 정식 게임(main)은 아직 기존 파일을 씁니다.
+
+## 3. Kenney, Impact Sounds
+- 상품 페이지(https://kenney.nl/assets/impact-sounds)는 이번에도 열지 못했습니다.
+- 공식 안내(https://kenney.nl/support)에는 "all game assets on the asset pages are public domain licensed (CC0)"와 상업 프로젝트 사용 가능, 표기 의무 없음이 적혀 있습니다. 12월 25일과 26일에 확인했습니다.
+- 원본 압축과 그 안의 LICENSE는 프로젝트에 남아 있지 않습니다.
+
+## 4. 타격음과 사망음 38개
+| 판정 | 수 | 파일 |
+|---|---|---|
+| 중심 소리의 원본 확인 | 16 | die_beast1, die_big2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead2, hit_slime1~3 |
+| 보류: 원본 이름 미확인 | 19 | hit_flesh1~3, hit_hard1~3, hit_bone1~3, hit_metal1~3, hit_shell1~3, hit_crit, die_beast2, die_big1, die_undead1 |
+| 보류: 조건부 | 3 | hit_spirit1~3 |
+
+- 프로젝트 폴더, 저장소 이력, 제작 도구를 찾았지만 이 38개를 섞은 스크립트와 처음 내려받은 원본은 없었습니다. 처음 올린 커밋(b29183e)에는 게임에 연결하는 스크립트만 있습니다.
+- 16개도 함께 겹친 작은 소리까지 모두 확인한 것은 아닙니다.
+- 19개의 재료로 기록된 묶음은 모두 CC0입니다. 다만 파일마다 어떤 원본을 썼는지 증명하지 못해 보류로 둡니다. 삭제하거나 바꾸지 않았습니다.
+- 파일별 원본 이름, 원본 해시, 주소: `audio/LICENSE-TRACE-R1.csv`.
+
+## 5. 여러 라이선스 가운데 CC0를 고른 원본
+| 원본 | 페이지에 적힌 라이선스 | 고른 것 | 쓰인 게임 파일 |
+|---|---|---|---|
+| [Battle Sound Effects](https://opengameart.org/content/battle-sound-effects) (artisticdude) | CC-BY 3.0, CC-BY-SA 3.0, GPL 3.0, GPL 2.0, CC0 | CC0 1.0 | 12개 |
+| [Male Grunt/Yelling sounds](https://opengameart.org/content/male-gruntyelling-sounds) (HaelDB) | OGA-BY 3.0, CC0 | CC0 1.0 | 30개 |
+| [Pretty Maiden](https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening) (Mageonduty) | CC-BY 4.0, CC-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0, GPL 2.0, OGA-BY 3.0, CC0 | CC0 1.0 | plains.mp3 |
+
+OpenGameArt 안내(https://opengameart.org/content/faq)에는 여러 라이선스가 적힌 경우 하나만 따르면 된다고 적혀 있습니다. 43개 모두 원본 파일 이름과 해시를 표에 적었습니다. Pretty Maiden은 원본을 다시 받아 plains.mp3와 파형을 대조했고 일치도는 0.98입니다. Male Grunt/Yelling은 이름으로 짝지었고 파형은 대조하지 않았습니다.
+
+## 6. OpenAI Sound
+조건부를 그대로 유지합니다. CC0로 표시하지 않습니다. 근거와 남은 확인: `audio/OPENAI-SOUND-TERMS.md`.

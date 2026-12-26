@@ -106,3 +106,12 @@ retired=json.loads(Path('rights/fallback32.json').read_text())
 check(set(retired)=={r[0] for r in runtime if r[4]} and not (set(retired)&(pc|touch)),'retired paths')
 check(all(q in sounds and q not in retired for q in retired.values()),'fallback paths')
 print('OK: 28 vocal effects, 4 scores and 39 archived routes')
+
+proof=rows('rights/sound35.csv')
+check(len(proof)==35 and {r[0] for r in proof}==set(ai)&(pc|touch),'Sound scope')
+check(len({r[3] for r in proof})==30,'Sound source count')
+for r in proof:
+    check(sha[r[0]]==r[4] and (not r[8] or sha[r[8]]==r[9]),r[0])
+art=rows('rights/art35.csv')
+check(len(art)==1133 and {r[0]:r[1] for r in art}=={r[0]:r[1] for r in visual if r[2]=='그림·아이콘'},'art records')
+print('OK: 35 Sound files, 30 sources, 1133 image records')

@@ -7,7 +7,7 @@
 통합 시험판의 현재 기본 재생 설정은 SOUND-QA.md를 따른다. 아래의 시험 옵션과 보류 기록은 제작 당시 기준이다. 비교용 WAV 세 곡은 기존 시험 브랜치에 보존한다.
 
 프로젝트에서 직접 합성한 소리와 출처별로 관리하는 녹음·생성 음원이 있습니다.
-시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`).
+시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 기본 재생 35개는 2026년 12월 27일 생성 이력과 대조했고 일반 약관상 사용 근거를 확인했습니다. CC0로 분류하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`).
 OpenGameArt 및 Freesound 녹음의 근거를 rights/audio-evidence.csv에 기록했습니다. 미러의 항목과 실제 원재료 일치는 별개의 검증입니다.
 
 현재 파일별 출처는 SOURCES-FILES.csv를 참조하세요. 이전 라이선스 검토 기록은 당시 파일 기준입니다.

@@ -9165,7 +9165,16 @@ const NET=(()=>{
     finally{inflight--;if(queued&&inflight<3){const q=queued;queued=null;send(q[0],q[1])}}}
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
   const myAnim=()=>P.chopT>0?'sD':P.swingT>0?['sA','sB','sC','sE'][P.cs||0]:P.shotT>0?(P.cv&&wKind()=='staff'?P.cv:'shot'):'';
-  let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
+  let pa='',lastH=-1,settled=true;
+  /* the party belongs to the account that joined it (af-party-u): a reload or signing in again as the same account keeps it, another account on the same tab starts without one.
+     healed: heals already given to this account (healer:time), kept on the device because the server sends the last heal again with every fresh connection */
+  let paU=null,healed={};const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa);sessionStorage.setItem('af-party-u',paU||'')}catch(e){}};
+  function whose(){const u=me()||'';if(u===paU)return;paU=u;pa='';healed={};if(!u)return;
+    let v='',o='';try{v=sessionStorage.getItem('af-party')||'';o=sessionStorage.getItem('af-party-u')||''}catch(e){}if(o===u)pa=v;else if(v)setPa('');
+    try{const h=JSON.parse(localStorage.getItem('af-healed:'+u)||'{}');if(h&&typeof h=='object')healed=h}catch(e){}}
+  function newHeal(uid,t){const k=uid+':'+t,n=Date.now();if(healed[k])return false;for(const q in healed)if(!(Math.abs(n-healed[q])<60000))delete healed[q];
+    healed[k]=t;try{localStorage.setItem('af-healed:'+paU,JSON.stringify(healed))}catch(e){}return true}
+  whose();
   const hpPct=()=>Math.max(0,Math.min(100,Math.round((window.DUEL&&DUEL.keep||P)/* in a duel others only get the HP from before it */.hp/Math.max(1,maxHp())*100)));
   const full=()=>({n:P.nm||'',pa,h:hpPct(),c:P.cls||'squire',j:(window.J2&&J2.br())||'',g:P.gender||'m',l:P.lv|0,eq:Object.fromEntries(Object.entries(INV.eq).filter(([k,v])=>v)),x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,t:Date.now()});
   /* b385 server safety: what other players send is checked before use. The database rules (firebase/database.rules.json) already refuse bad values;
@@ -9192,7 +9201,7 @@ const NET=(()=>{
     if(v.pit&&v.pit!==old.pit&&r.v.pi===me()&&Math.abs(Date.now()-v.pit)<30000&&!(pa&&r.v.pa===pa)&&!SAFE.blocked(uid))ptyAsk(r);
     if(v.pa!=null&&v.pa!==old.pa&&me()){if(v.pa&&v.pa===me()&&!pa&&!SAFE.blocked(uid)){setPa(me());send('PATCH',{pa,t:Date.now()})}
       if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
-    if(v.hl&&v.hl.t&&(!old.hl||old.hl.t!==v.hl.t)&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}else{const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
+    if(v.hl&&v.hl.t&&Math.abs(Date.now()-v.hl.t)<15000){const h=v.hl;if(h.u===me()){if(newHeal(uid,h.t)&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}}else if(!old.hl||old.hl.t!==h.t){const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
     if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(Date.now()-v.mt)<20000&&!SAFE.blocked(uid)){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc',uid);SAFE.onChat(uid,r.v.n||'모험가',t)}}
   function onEv(e){heard=performance.now();let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
     if(!p.length){if(e.type=='put')others.clear();if(d)for(const u in d)upd(u,d[u],true)}
@@ -9207,7 +9216,7 @@ const NET=(()=>{
   let back=1000;function retry(ms){if(es){try{es.close()}catch(e){}es=null}clearTimeout(retryT);const w=ms||back;back=Math.min(10000,back*2);retryT=setTimeout(()=>{if(room)open()},w)}
   function enter(){const r=roomOf();if(r===room)return;const prev=room;if(prev&&me())fetch(`${RTDB}/pres/${prev}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE'}).catch(()=>{});
     room=r;lookSig='';hello=false;open()}
-  function tick(dt){if(!ok()||down)return;if(room!==roomOf())enter();if(!room)return;
+  function tick(dt){if(!ok()||down)return;whose();if(room!==roomOf())enter();if(!room)return;
     if(es&&performance.now()-openT>50*60e3)open();
     /* b565: after a dropped connection the stream can stay "open" and silent for good, and everyone else disappeared until the hourly reconnect */
     if(es&&performance.now()-heard>30000){heard=performance.now();lookSig='';open()}

@@ -446,29 +446,77 @@ function yieldClear(m,x,y,skip,shift){
   for(const o of AIR){const g=o._sp.g;if(g&&sep(x,y,0,0,g[0],g[1],g[2],g[3])<need(m,o)*.925)return false}
   return true
 }
-function yieldLine(m,x,y,gx,gy,skip,shift){
-  const n=Math.max(1,Math.ceil(hyp(gx-x,gy-y)/.065));for(let i=1;i<=n;i++)if(!yieldClear(m,x+(gx-x)*i/n,y+(gy-y)*i/n,skip,shift))return false;return true
+function yieldLine(m,x,y,gx,gy,skip,shift,clearFn){
+  const n=Math.max(1,Math.ceil(hyp(gx-x,gy-y)/.065));for(let i=1;i<=n;i++)if(!(clearFn?clearFn(x+(gx-x)*i/n,y+(gy-y)*i/n):yieldClear(m,x+(gx-x)*i/n,y+(gy-y)*i/n,skip,shift)))return false;return true
 }
+/* A local immutable collision snapshot for a single synchronous search.
+   The live movement still checks the original engine every step. */
+function yieldSnapshot(m,skip,shift){
+  const P=G.P,HW=G.HW,HH=G.HH*K.yk,R=NR(m)+.4,R2=R*R,r=shp(m).r,hero=nh(m),hf=fq(m),B=[],cells=new Map();
+  const add=(x,y,px,py,rr,force=false)=>{if(x!=null&&y!=null)B.push({x,y,px,py,n:rr*rr,force})};
+  for(const o of ALL){if(o===m||o._sp.air||o.dead)continue;const s=o._sp,n=(r+shp(o).r)*.925;
+    if(o===skip){if(shift)add(shift[0],shift[1],s.px,s.py,n)}
+    else {add(o.x,o.y,s.px,s.py,n);const g=s.g;if(g)add(g[0],g[1],g[2],g[3],n)}
+  }
+  for(const o of FOLK)add(o.x,o.y,0,0,0,true);
+  for(const o of AIR){const g=o._sp.g;if(g)add(g[0],g[1],g[2],g[3],(r+shp(o).r)*.925,true)}
+  /* Local search samples are adjacent. Cache a conservative broad phase
+     per tile, keeping all possible collisions and all aerial reservations. */
+  const local=(x,y)=>{
+    const i=Math.floor(x),j=Math.floor(y),key=i+','+j;let q=cells.get(key);
+    if(!q){q=B.filter(b=>{
+      if(b.force&&b.n)return true;
+      const dx=Math.max(i-b.x,0,b.x-i-1),dy=Math.max(j-b.y,0,b.y-j-1);
+      return dx*dx+dy*dy<=R2+1e-10
+    });cells.set(key,q)}return q
+  };
+  return (x,y)=>{
+    if(!G.free(x,y)||trunk(x,y))return false;
+    const u=P.x-x,v=P.y-y,X=(u-v)*HW;let Y=(u+v)*HH;if(Y<0)Y*=hf;
+    if(X*X+Y*Y<hero*hero)return false;
+    for(const b of local(x,y)){const dx=b.x-x,dy=b.y-y,dd=dx*dx+dy*dy;if(!b.force&&dd>=R2)continue;if(b.force&&!b.n){if(dd<R2)return false;continue}
+      const X=(dx-dy)*HW,Y=(dx+dy)*HH;
+      if((b.px||b.py?pt2(-X,-Y,b.px,b.py):X*X+Y*Y)<b.n)return false
+    }return true
+  }
+}
+
 function yieldPath(m,g,skip){
   const Q=.14,N=61,C=30,sz=N*N,x0=m.x,y0=m.y,start=C*N+C;
-  const xy=k=>[x0+(k%N-C)*Q,y0+(Math.floor(k/N)-C)*Q],H=k=>{const [x,y]=xy(k);return hyp(x-g[0],y-g[1])};
+  const hc=new Float64Array(sz).fill(-1),clearFn=yieldSnapshot(m,skip,null),xy=k=>[x0+(k%N-C)*Q,y0+(Math.floor(k/N)-C)*Q],H=k=>{if(hc[k]<0){const [x,y]=xy(k);hc[k]=hyp(x-g[0],y-g[1])}return hc[k]};
   const F=new Float64Array(sz).fill(Infinity),pr=new Int32Array(sz).fill(-1),done=new Uint8Array(sz),cache=new Int8Array(sz);
-  const ok=k=>cache[k]===0?(cache[k]=yieldClear(m,...xy(k),skip,null)?1:-1)>0:cache[k]>0;
+  const ok=k=>cache[k]===0?(cache[k]=clearFn(...xy(k))?1:-1)>0:cache[k]>0;
   F[start]=0;let pending=[start],end=-1,n=0;
   while(pending.length&&n<160){
     pending.sort((a,b)=>F[b]+H(b)-F[a]-H(a));const k=pending.pop();if(done[k])continue;done[k]=1;n++;
     const [x,y]=xy(k);if(F[k]+H(k)>4.2)continue;
-    if(H(k)<=Q*1.6&&yieldLine(m,x,y,...g,skip,null)){end=k;break}
+    if(H(k)<=Q*1.6&&yieldLine(m,x,y,...g,skip,null,clearFn)){end=k;break}
     for(const [u,v] of YD){const i=k%N+u,j=Math.floor(k/N)+v;if(i<0||i>=N||j<0||j>=N)continue;
-      const h=j*N+i,f=F[k]+hyp(u,v)*Q;if(done[h]||f>=F[h]||f+H(h)>4.2||!ok(h)||!yieldClear(m,x+u*Q/2,y+v*Q/2,skip,null))continue;
+      const h=j*N+i,f=F[k]+hyp(u,v)*Q;if(done[h]||f>=F[h]||f+H(h)>4.2||!ok(h)||!clearFn(x+u*Q/2,y+v*Q/2))continue;
       F[h]=f;pr[h]=k;pending.push(h)
     }
   }
   S.stat.yieldSearch=(S.stat.yieldSearch||0)+n;
   if(end<0)return null;const p=[g];for(let k=end;k!==start;k=pr[k])p.push(xy(k));return p.reverse()
 }
-function yieldRoute(m,path,o,b){
-  let x=m.x,y=m.y;const p=[];while(path.length){let i=path.length-1;while(i>=0&&!yieldLine(m,x,y,...path[i],o,b))i--;if(i<0)return null;const q=path[i];p.push(q);x=q[0];y=q[1];path=path.slice(i+1)}return p
+/* Static route checks are shared by all possible step-aside locations.
+   Only the proposed location of the blocker changes between these trials. */
+function yieldRouter(m,path,o){
+  const points=[[m.x,m.y],...path],N=points.length,cache=new Int8Array(N*N),fixed=yieldSnapshot(m,o,null),
+    R=NR(m)+.4,need0=need(m,o)*.925,px=o._sp.px,py=o._sp.py;
+  return b=>{
+    const shifted=(x,y)=>hyp(x-b[0],y-b[1])>=R||sep(x,y,0,0,b[0],b[1],px,py)>=need0;
+    const route=[];let k=0;
+    while(k<N-1){
+      let i=N-1;
+      for(;i>k;i--){
+        const j=k*N+i,a=points[k],z=points[i];
+        if(!cache[j])cache[j]=yieldLine(m,...a,...z,o,null,fixed)?1:-1;
+        if(cache[j]>0&&yieldLine(m,...a,...z,o,b,shifted))break;
+      }
+      if(i===k)return null;route.push(points[i]);k=i;
+    }return route
+  }
 }
 const yieldWait=m=>m&&!m.dead&&m._sp.in&&m._sp.h===2&&!m._sp.tight&&!m._sp.air&&!m.t.boss&&!m.t.guard&&!m.t.ranged&&!m.act&&!(m.ak>0)&&!shp(m).c;
 function yieldVacancy(){
@@ -488,10 +536,10 @@ function yieldVacancy(){
   }
   const options=[];
   for(const q of fresh){
-    for(const m of waiters){if(hyp(m.x-q[0],m.y-q[1])>3.8)continue;
+    for(const m of waiters.slice().sort((a,b)=>hyp(a.x-q[0],a.y-q[1])-hyp(b.x-q[0],b.y-q[1])).slice(0,2)){if(hyp(m.x-q[0],m.y-q[1])>3.8)continue;const c=yieldSnapshot(m,null,null);
       for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++){
         const x=q[0]+u*.15,y=q[1]+v*.15,g=[x,y];
-        if(!S.fits(m,x,y)||!open(m,x,y))continue;
+        if(!c(x,y)||!S.fits(m,x,y)||!open(m,x,y))continue;
         if(straight(m,x,y))return;
         options.push({m,g,d:hyp(m.x-x,m.y-y)})
       }
@@ -500,14 +548,14 @@ function yieldVacancy(){
   options.sort((a,b)=>a.d-b.d);let tries=0;
   for(const {m,g} of options.slice(0,8)){
     const blockers=waiters.filter(o=>o!==m&&shp(o).r>=shp(m).r*1.15&&hyp(o.x-m.x,o.y-m.y)<2.9&&hyp(o.x-g[0],o.y-g[1])<3.4).sort((a,b)=>hyp(a.x-g[0],a.y-g[1])-hyp(b.x-g[0],b.y-g[1]));
-    for(const o of blockers.slice(0,2)){if(++tries>3)return;
+    for(const o of blockers.slice(0,2)){if(++tries>1)return;
       const p=yieldPath(m,g,o);if(!p)continue;
       let len=0,px=m.x,py=m.y;for(const z of p){len+=hyp(z[0]-px,z[1]-py);px=z[0];py=z[1]}
-      if(len<2.4)continue;
+      if(len<2.4)continue;const router=yieldRouter(m,p,o);
       for(const l of[.5,.7])for(let i=0;i<12;i++){
         const a=i*TAU/12,x=o.x+cos(a)*l,y=o.y+sin(a)*l,b=[x,y];
         if(!G.free(x,y)||!clear(o,x,y,1)||!open(o,x,y)||!straight(o,x,y)||!yieldLine(o,o.x,o.y,x,y)||hyp(x-G.P.x,y-G.P.y)<=reachC(o,x-G.P.x,y-G.P.y))continue;
-        const route=yieldRoute(m,p,o,b);if(!route)continue;
+        const route=router(b);if(!route)continue;
         go2(o,b,2);if(!o._sp.g)return;
         go2(m,g,1);if(!m._sp.g){free_(o);return}
         yieldJob={m,o,until:now+5.2,hx:G.P.x,hy:G.P.y,layer,done:false};

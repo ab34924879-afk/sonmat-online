@@ -11089,7 +11089,7 @@ function enRefKey(r){return !r?null:r.eq?INV.eq[r.eq]:INV.bag[r.b]}
 function enSet(r,k){if(r.eq)INV.eq[r.eq]=k;else if(k)INV.bag[r.b]=k;else INV.bag.splice(r.b,1)}
 function openEnh(want){if(!started||P.dead)return;EN.want=want||EN.want;if(!enRefKey(EN.ref)||enhType(enRefKey(EN.ref))!=EN.want){EN.ref=null;const sl=SLN[EN.want];for(const q of sl)if(INV.eq[q]&&enhType(INV.eq[q])==EN.want){EN.ref={eq:q};break}}
   EN.scroll=!!EN.ref;EN.safe=false;renderEnh();if(uiOpen!='enOv')showUI('enOv')}
-function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k),e=enhK(k),sk=SKN[t],sf=SFN[t],hv=CONS[sk].get(),hs=CONS[sf].get();
+function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k)||EN.want/* b627: nothing picked (the piece just broke): keep the last kind so the window still draws */,e=enhK(k),sk=SKN[t],sf=SFN[t],hv=CONS[sk].get(),hs=CONS[sf].get();
   if(!k){EN.scroll=false;EN.safe=false}if(EN.scroll&&hv<=0)EN.scroll=false;if(EN.safe&&hs<=0)EN.safe=false;
   const risky=k&&e>=4;
   $('enSlots').innerHTML=`<button class="es${k?' on':''}" data-es="it">${k?icon(k):'장비'}<b>${k?nameH(k):'장비 칸'}</b></button><span class="pl">+</span>`+
@@ -11157,7 +11157,7 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
   const steps=bl?1+Math.floor(R()*3):1;let cur=e,safeUsed=false,boom=false,failed=false;
   for(let q=0;q<steps&&cur<maxE(k);q++){if(R()<ENH_RATE[cur]){cur++;continue}
     if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}boom=true;break}
-  if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
+  if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null;if(sel&&/^[bw]:/.test(sel))sel=null/* the open item card belonged to the old bag order */}
   else{if(cur>e){enSet(EN.ref,baseK(k)+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'&&!isAccIt(IT(k))?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
     if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;

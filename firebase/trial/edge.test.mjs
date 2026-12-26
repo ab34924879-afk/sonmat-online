@@ -48,7 +48,7 @@ for (const [name, dt, back] of [['7일 1밀리초 전', -1, true], ['꼭 7일', 
   let bad = [], first = 0; await Promise.all(Array.from({ length: 20 }, async (_, i) => {
     const u = `b${dt}${by == '게임' ? 'g' : 'o'}${i}`, now = T0 + 7 * DAY + dt, skew = [0, 2, 1000, 60000, 30 * 60000][i % 5]; await setup(u, [rec('target', '첫째', T0, 333), rec('dead', '오래됨', T0 - 2 * HOUR)], now);
     const go = () => again(() => by == '게임' ? run(db, u, { op: 'seat', slot: 0, nm: '첫째', lv: 9 }, now) : restore(db, u, 0, 'target', now)), clean = () => again(() => wipe(u, now + skew)).then(() => 'c');
-    const p = i % 2 ? [go(), clean()] : [clean(), go()]; if (await Promise.race(p) === 'c') first++; await Promise.all(p);
+    /* 시작을 0~95밀리초 어긋나게: 완전히 겹침, 일부 겹침, 앞뒤로 이어짐이 모두 섞인다 */const wait = f => new Promise(r => setTimeout(r, (i >> 1) * 10 + 5)).then(f), p = i % 2 ? [go(), wait(clean)] : [clean(), wait(go)]; if (await Promise.race(p) === 'c') first++; await Promise.all(p);
     const r = await look(u), s = r.d.s[0], got = !!s && s.id === 'target' && s.k[1] === 333; if (got !== back || !full(r) || r.ids.includes('dead') || back && r.ids.filter(x => x === 'target').length !== 1 || !r.ids.includes('second')) bad.push([i, got, r.d.ar, r.a.length, r.ids.includes('dead')]);
   }));
   ok(`${name}, ${by} 복구와 정리 동시 20번: ${back ? '모두 복구' : '복구되지 않음'} (정리가 먼저 끝난 것 ${first}번)`, !bad.length, bad);

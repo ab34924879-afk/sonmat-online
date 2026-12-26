@@ -45,8 +45,8 @@ window.fetch=async(inp,o={})=>{let u;try{u=new URL(typeof inp=='string'?inp:inp.
     if(Q.delay)await wait(Q.delay);
     const r=LOCAL?await local(u,o):await rf(inp,o);
     if(Q.fault=='lose'){throw new TypeError('Failed to fetch')}/* 서버는 받았지만 답이 사라짐 */
-    const ms=performance.now()-t;if(!LOCAL||Q.delay){Q.lat.push(ms);if(Q.lat.length>400)Q.lat.shift()}note(kind+' '+r.status,Math.round(ms));return r}
-  catch(e){Q.failed++;note(kind+' 실패');throw e}};
+    const ms=performance.now()-t;if(!LOCAL||Q.delay){Q.lat.push(ms);if(Q.lat.length>400)Q.lat.shift()}note(kind+' '+r.status,Math.round(ms));if(LOCAL&&!r.ok&&window.QA_LOG)QA_LOG.fail(u.href,'가짜 서버 응답 '+r.status);return r}
+  catch(e){Q.failed++;note(kind+' 실패');if(window.QA_LOG&&(LOCAL||Q.fault))QA_LOG.fail(u.href,String(e&&e.message||e).slice(0,80),Q.fault);throw e}};
 if(navigator.sendBeacon){const sb=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(u,d)=>GAME.test(new URL(u,document.baseURI).host)?false:sb(u,d)}
 if(LOCAL){
   window.EventSource=class extends EventTarget{constructor(u){super();this.url=String(u);this.readyState=0;this.onerror=null;

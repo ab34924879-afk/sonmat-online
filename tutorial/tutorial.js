@@ -9,16 +9,16 @@
 (()=>{
 'use strict';
 const N=9;/* steps 1..9; P.tut=0 or missing means done or never started */
-let A=null,on=false,step=0,el=null,ring=null,arrow=null,raf=0,lastX=null,lastY=null,walked=0,killed=false,doneT=0,busy=false,nearM=null,nearT=0,hidden=false,flashT=0;
+let A=null,on=false,step=0,el=null,ring=null,arrow=null,raf=0,lastX=null,lastY=null,walked=0,killed=false,doneT=0,busy=false,nearM=null,nearT=0,hidden=false,flashT=0,lastU=null;
 const css=`
 #tutCard{position:fixed;z-index:46;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;width:min(430px,calc(100vw - 24px));transform:translate(-50%,-8px);opacity:0;
   transition:opacity .35s ease,transform .35s ease;pointer-events:none;color:#efe4cc;font:500 14px/1.5 'Gowun Batang',serif;
   border:1px solid transparent;border-radius:12px;background:linear-gradient(180deg,rgba(38,27,15,.94),rgba(14,10,6,.95)) padding-box,linear-gradient(#f8e3a0,#c8994a 28%,#6e4a18 50%,#d9ae5c 68%,#4e320c) border-box;
   box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,170,.12)}
 #tutCard.on{opacity:1;transform:translate(-50%,0)}
-#tutCard.hide{opacity:0!important}
+#tutCard.hide,#tutCard.cov{opacity:0!important}
 /* b495: once the card is gone (안내 끄기, finished, or hidden behind a window) its buttons stop catching taps meant for the field */
-#tutCard:not(.on) button,#tutCard.hide button{pointer-events:none!important;visibility:hidden}
+#tutCard:not(.on) button,#tutCard.hide button,#tutCard.cov button{pointer-events:none!important;visibility:hidden}
 #tutCard .tIn{position:relative;padding:11px 15px 11px 15px;display:flex;gap:12px;align-items:flex-start}
 #tutCard .tIc{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#4a361a,#1a1209);box-shadow:inset 0 0 0 1px #c9a25a88,0 0 12px #e8b04a30}
 #tutCard .tIc svg{width:22px;height:22px}
@@ -53,6 +53,14 @@ const css=`
 #tutArrow svg{position:absolute;left:-21px;top:-21px;width:42px;height:42px;filter:drop-shadow(0 0 6px #f8c85a) drop-shadow(0 2px 2px #000)}
 #tutArrow span{position:absolute;left:0;top:24px;padding:1px 8px;border-radius:999px;background:rgba(14,10,6,.72);box-shadow:inset 0 0 0 1px #c9a25a66;transform:translateX(-50%);white-space:nowrap;font:400 11.5px/1.4 'SonmatUI','Gowun Batang',serif;color:#ffe7a6;text-shadow:0 1px 2px #000,0 0 6px #000;letter-spacing:.04em}
 #tutCard.small{font-size:12.5px;line-height:1.42}#tutCard.small .tIn{padding:8px 12px;gap:9px}#tutCard.small .tIc{display:none}#tutCard.small h4{font-size:15.5px;margin:3px 0 2px}#tutCard.small .tTx{display:grid;grid-template-columns:1fr auto;column-gap:10px}#tutCard.small .tK,#tutCard.small h4{grid-column:1/-1}#tutCard.small .tB{margin:0;align-self:end;flex-direction:column-reverse;gap:5px}#tutCard.small .tB button{white-space:nowrap}#tutCard.small .tK{font-size:10px}#tutCard.small button{padding:4px 11px;font-size:12px}
+/* b632 phones held sideways: a narrow card on the left, between the zone label and the joystick, so the hero in the middle stays in view */
+#tutCard.side{transform:translate(-8px,0)}#tutCard.side.on{transform:none}
+#tutCard.side .tIn{padding:7px 10px 8px}#tutCard.side .tTx{display:block}#tutCard.side h4{font-size:14.5px;letter-spacing:0}
+#tutCard.side p{word-break:keep-all}#tutCard.side .tB{flex-direction:row-reverse;justify-content:flex-start;gap:7px;margin-top:6px}#tutCard.side .tB button{position:relative;min-height:34px;padding:3px 11px}#tutCard.side .tB button.go{flex:1}
+#tutCard.side .tK{letter-spacing:.04em;white-space:nowrap}#tutCard.side .tDots{gap:3px;margin-right:54px}#tutCard.side .tDots i{width:5px;height:5px}
+#tutCard.side.end .tK{display:none}#tutCard.side.end h4{margin-top:0}
+/* low screens: the buttons move beside the text */
+#tutCard.side.wide .tTx{padding-right:88px}#tutCard.side.wide .tB{position:absolute;right:9px;bottom:8px;width:80px;margin:0;flex-direction:column-reverse;gap:6px}#tutCard.side.wide .tB:empty{display:none}#tutCard.side.wide.end .tIn{box-sizing:border-box;min-height:94px}#tutCard.side.wide.end h4{white-space:nowrap;font-size:13px}#tutCard.side.wide .tB button{width:100%;min-height:36px;padding:3px 4px;letter-spacing:0;flex:none}
 @media (prefers-reduced-motion:reduce){#tutRing{animation:none}#tutCard{transition:none}}
 `;
 const IC={
@@ -76,7 +84,7 @@ const S={
   6:{m:'같은 몬스터를 <b>빠르게 두 번</b> 누르거나 <b>공격</b> 버튼을 누르세요.',ic:'atk',h:'공격하기',p:()=>T()?`같은 몬스터를 <b>빠르게 두 번 누르면</b> 쓰러질 때까지 공격해요. <b>공격</b> 버튼을 눌러도 돼요.`:`몬스터를 <b>클릭</b>하거나 <kbd>Space</kbd> 를 누르면 공격해요. 누르고 있으면 계속 베어요.`,at:()=>'bAtk',lab:'공격',mob:1},
   7:{m:'<b>일격필살</b> 버튼으로 강한 한 방! 마나를 쓰고 잠시 뒤 다시 쓸 수 있어요.',ic:'sk',h:'스킬 쓰기',p:()=>T()?`<b>일격필살</b> 버튼을 눌러 강한 한 방을 날려 보세요. 마나(MP)를 쓰고, 다시 쓰려면 잠시 기다려야 해요.`:`<kbd>Q</kbd> 나 <b>일격필살</b> 버튼으로 강한 한 방을 날려요. 마나(MP)를 쓰고, 다시 쓰려면 잠시 기다려야 해요. 스킬창은 <kbd>K</kbd>.`,at:()=>'bSpin',lab:'스킬',mob:1,go:'다음'},
   8:{m:'쓰러뜨리면 경험치·금화를 얻어요. 체력이 줄면 <b>초급 물약</b>을 드세요.',ic:'atk',h:'끝까지 쓰러뜨리기',p:()=>`몬스터를 쓰러뜨리면 경험치와 금화를 얻고, 떨어진 아이템은 <b>가까이 가면</b> 주워요. 체력이 줄면 ${T()?'아래 단축칸의':''} <b>초급 물약</b>${T()?'':' <kbd>1</kbd>'}을 마시세요.`,mob:1},
-  9:{m:'상점에서 장비·물약을 사고, 위험하면 <b>마을귀환</b>. 헷갈리면 <b>설명서</b>를 펼쳐 보세요.',ic:'win',h:'첫 사냥 성공!',p:()=>`이제 혼자서도 충분해요. 마을의 무기·방어구 상점과 약초상에서 장비와 물약을 사고, 위험하면 <b>마을귀환</b>${T()?'':' <kbd>4</kbd>'} 주문서로 돌아오세요. 레벨 10이 되면 전직할 수 있어요. 조작이 헷갈리면 <b>설명서</b>를 펼쳐 보세요.`,go:'모험 계속하기'}
+  9:{m:'장비·물약은 상점에서, 위험하면 <b>마을귀환</b>. 헷갈리면 <b>설명서</b>를 보세요.',ic:'win',h:'첫 사냥 성공!',p:()=>`이제 혼자서도 충분해요. 마을의 무기·방어구 상점과 약초상에서 장비와 물약을 사고, 위험하면 <b>마을귀환</b>${T()?'':' <kbd>4</kbd>'} 주문서로 돌아오세요. 레벨 10이 되면 전직할 수 있어요. 조작이 헷갈리면 <b>설명서</b>를 펼쳐 보세요.`,go:'모험 계속하기'}
 };
 function mk(){if(el)return;const st=document.createElement('style');st.id='tutCss';st.textContent=css;document.head.append(st);
   el=document.createElement('div');el.id='tutCard';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
@@ -89,7 +97,7 @@ function mk(){if(el)return;const st=document.createElement('style');st.id='tutCs
   arrow=document.createElement('div');arrow.id='tutArrow';arrow.innerHTML='<svg viewBox="0 0 34 34"><defs><linearGradient id="tutAg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8994a"/><stop offset=".6" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f6d98e"/></linearGradient></defs><path d="M5 10.5L20 10.5 20 4 31 17 20 30 20 23.5 5 23.5z" fill="url(#tutAg)" stroke="#3a2608" stroke-width="1.4" stroke-linejoin="round"/></svg><span></span>';document.body.append(arrow)}
 /* short phones (landscape) get the one-line versions so the card never reaches the buttons */
 const small=()=>T()&&innerHeight<520;
-function paint(){const s=S[step];if(!s)return;el.classList.remove('ok');
+function paint(){const s=S[step];if(!s)return;el.classList.remove('ok');el.classList.toggle('end',step==1||step==N);
   el.querySelector('.tIc').innerHTML=IC[s.ic];el.querySelector('.tN').textContent=step==1?'모험 안내':step==N?'안내 완료':`모험 안내 · ${step-1}/${N-2}`;
   el.querySelector('.tDots').innerHTML=step==1?'':Array.from({length:N-1},(_,i)=>`<i class="${i+2<step?'d':i+2==step?'c':''}"></i>`).join('');
   el.querySelector('h4').textContent=s.h;el.querySelector('p').innerHTML=small()&&s.m?s.m:s.p();
@@ -108,14 +116,25 @@ function done(to){if(busy||!on)return;busy=true;el.classList.add('ok');try{A.snd
 function stop(){on=false;step=0;cancelAnimationFrame(raf);raf=0;if(el){el.classList.remove('on');ring.style.display='none';arrow.style.display='none';win()}}
 function finish(){const P=A.P();P.tut=0;try{A.save()}catch(e){}try{A.snd('lvl')}catch(e){}stop()}
 function skip(){const P=A.P();P.tut=0;try{A.save()}catch(e){}stop();try{A.toast('안내를 껐어요 · 설명서에서 다시 볼 수 있어요')}catch(e){}}
+/* b632 sideways phones: the free spot on the left, under the zone label (and any buffs or party list) and above the joystick, clear of the hero.
+   Returns false when there is no room, then the card takes its place at the top */
+function side(){if(!small()||document.body.classList.contains('port'))return false;const box=id=>{const e=document.getElementById(id),r=e&&e.getBoundingClientRect();return r&&r.width&&r.height?r:null};
+  const z=box('zRow'),pad=box('pad');if(!pad)return false;let y=z?z.bottom:34;for(const id of['buffs','ptyBox']){const r=box(id);if(r&&r.left<innerWidth*.3)y=Math.max(y,r.bottom)}
+  const x=Math.round(z?z.left:10),max=Math.round(innerWidth/2-44-x);if(max<190)return false;
+  el.classList.add('side');el.style.left=x+'px';el.style.top=Math.round(y+5)+'px';
+  for(const w of[236,320]){el.classList.toggle('wide',w>236);el.style.width=Math.min(w,max)+'px';if(y+5+el.offsetHeight<=pad.top-4)return true}
+  return false}
+/* an open window that lies over the card: the card steps aside until it closes */
+function covered(u){if(!u||!el.classList.contains('side'))return false;const p=document.querySelector('#'+u+' .pnl');if(!p)return false;const a=p.getBoundingClientRect(),b=el.getBoundingClientRect();
+  return a.width>0&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2}
 /* the card sits in the free strip between the zone label and the minimap (phones have little height to spare) */
-function place(){if(!el)return;const z=document.getElementById('zRow'),mw=document.getElementById('mapbox')||document.getElementById('mapwrap'),vw=innerWidth;
+function place(){if(!el)return;const sm=small();if(sm!=el.classList.contains('small')){el.classList.toggle('small',sm);if(on)paint()}
+  if(side())return;el.classList.remove('side','wide');const z=document.getElementById('zRow'),mw=document.getElementById('mapbox')||document.getElementById('mapwrap'),vw=innerWidth;
   const zr=z?z.getBoundingClientRect():null,mr=mw?mw.getBoundingClientRect():null;let L=12,R=vw-12;
   if(zr&&zr.width&&zr.top<90)L=Math.max(L,zr.right+10);if(mr&&mr.width&&mr.top<90&&mr.left>vw/2)R=Math.min(R,mr.left-10);
   const want=Math.min(430,vw-24);
   if(R-L>=Math.min(want,300)){const w=Math.min(want,R-L),c=Math.min(Math.max((L+R)/2,L+w/2),R-w/2);el.style.width=w+'px';el.style.left=c+'px';el.style.top=`calc(env(safe-area-inset-top,0px) + 8px)`}
-  else{el.style.width=want+'px';el.style.left='50%';el.style.top=(zr?Math.round(zr.bottom+6):48)+'px'}
-  const sm=small();if(sm!=el.classList.contains('small')){el.classList.toggle('small',sm);if(on)paint()}}
+  else{el.style.width=want+'px';el.style.left='50%';el.style.top=(zr?Math.round(zr.bottom+6):48)+'px'}}
 /* the bottom of the play field: the HUD dock covers the canvas below it */
 let vbT=0,vbV=0;function viewBot(){const n=performance.now();if(n-vbT>500){vbT=n;const d=document.getElementById('dock'),r=d&&d.getBoundingClientRect();vbV=r&&r.height>4&&r.top>innerHeight*.4?r.top:innerHeight}return vbV}
 function vis(e){if(!e)return null;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&r.bottom>0&&r.right>0&&r.left<innerWidth&&r.top<innerHeight?r:null}
@@ -127,7 +146,7 @@ function frame(now){raf=requestAnimationFrame(frame);if(!on)return;const P=A.P()
   const u=A.ui(),hide=!A.started()||P.dead||(u&&u!='invOv'&&u!='eqOv'&&u!='skOv')||A.busy();
   if(hide!=hidden){hidden=hide;el.classList.toggle('hide',hide)}
   if(hide){ring.style.display='none';arrow.style.display='none';return}
-  if(now-flashT>1000){flashT=now;place()}
+  if(now-flashT>1000||u!=lastU){flashT=now;lastU=u;place();el.classList.toggle('cov',covered(u))}
   const s=S[step];if(!s)return;
   /* progress the player made on their own */
   if(!busy){

@@ -10,11 +10,12 @@
   'use strict';
   const V = 1, N = 5, WN = ['단검', '한손검', '양손검', '활', '지팡이'], STEP = [300, 3000];
   const PER_MIN = 60, START = 600, CAP = 6000;   // 1분에 60마리까지(10레벨 전 실측 평균은 분당 4~6마리), 끊겼다 모아 보내도 6,000마리까지
-  const SIDS = 6, OLD = 10, BACK_LV = 2, BACK = 7 * 864e5, KEEP = 100;
+  const SIDS = 6, OLD = 10, BACK_LV = 2, BACK = 7 * 864e5, GRACE = 36e5, KEEP = 100;
   /* 지운 캐릭터의 기록(old): 지운 지 7일이 안 된 것은 개수나 처치 수와 관계없이 버리지 않는다. 7일이 지난 것만 오래된 순서로 10개까지 줄인다.
-     한 문서가 끝없이 커지지 않도록, KEEP 개를 넘으면 오래된 것부터 spill() 이 떼어 내 주고 서버가 별도 보관 문서(mastery/{uid}/old/{ID})로 옮긴다. ar: 그렇게 옮긴 수 */
+     한 문서가 끝없이 커지지 않도록, KEEP 개를 넘으면 오래된 것부터 spill() 이 떼어 내 주고 서버가 별도 보관 문서(mastery/{uid}/old/{ID})로 옮긴다. ar: 그렇게 옮긴 수
+     되찾을 수 있는 기간은 꼭 7일(BACK)이고, 치우는 것은 한 시간(GRACE) 더 지난 뒤다. 두 서버의 시계가 조금 달라도 7일 직전의 복구보다 정리가 먼저 지우는 일이 없게 */
   function trim(old, now) {
-    while (old.length > OLD) { const i = old.findIndex(o => now - (o.end || 0) >= BACK); if (i < 0) break; old.splice(i, 1); }
+    while (old.length > OLD) { const i = old.findIndex(o => now - (o.end || 0) >= BACK + GRACE); if (i < 0) break; old.splice(i, 1); }
   }
   function spill(doc, now) {
     if (doc.old.length > KEEP) trim(doc.old, now);
@@ -110,5 +111,5 @@
     return { doc: d, out: { ok: true, got, cut: sum - got, ...view(r) } };
   }
   const size = doc => new TextEncoder().encode(JSON.stringify(doc)).length;   // 문서 크기 어림(바이트)
-  return { V, N, WN, STEP, PER_MIN, START, CAP, TITLES, OLD, KEEP, BACK, titles, read, handle, saved, revive, lost, fits, spill, size };
+  return { V, N, WN, STEP, PER_MIN, START, CAP, TITLES, OLD, KEEP, BACK, GRACE, titles, read, handle, saved, revive, lost, fits, spill, size };
 });

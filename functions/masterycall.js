@@ -15,10 +15,10 @@ async function find(t, db, uid, hero, now) {
   let q = box(db, uid).where('ne', '>', hero.nm + SEP + String(now - M.BACK).padStart(15, '0')).where('ne', '<', hero.nm + SEP + '~').orderBy('ne', 'desc').limit(50);
   for (let c = q; ;) { const r = await t.get(c); for (const x of r.docs) { const { ne, ...o } = x.data(); if (M.fits(o, hero, now)) return { ref: x.ref, o }; } if (r.size < 50) return null; c = q.startAfter(r.docs[49]); }
 }
-/* 문서를 쓴다. 넘친 이전 기록은 같은 트랜잭션 안에서 별도 보관 문서로 옮기고, 그때 7일이 지난 보관 문서를 함께 치운다 */
+/* 문서를 쓴다. 넘친 이전 기록은 같은 트랜잭션 안에서 별도 보관 문서로 옮기고, 그때 7일과 여유 한 시간이 지난 보관 문서를 함께 치운다 */
 async function write(t, db, uid, doc, now, used) {
   const put = M.spill(doc, now); let dead = [];
-  if (put.length) { dead = (await t.get(box(db, uid).where('end', '<=', now - M.BACK).limit(50))).docs.filter(x => !used || x.ref.path !== used.path); doc.ar = Math.max(0, doc.ar - dead.length); }
+  if (put.length) { dead = (await t.get(box(db, uid).where('end', '<=', now - M.BACK - M.GRACE).limit(50))).docs.filter(x => !used || x.ref.path !== used.path); doc.ar = Math.max(0, doc.ar - dead.length); }
   const n = M.size(doc); if (n > BIG) console.warn('mastery size', uid, n);   // 문서가 예상(약 2KB)보다 크게 자라면 서버 기록에 남긴다
   for (const x of dead) t.delete(x.ref); if (used) t.delete(used);
   for (const o of put) t.set(box(db, uid).doc(o.id || newId()), { ...o, ne: nameEnd(o) });
@@ -60,4 +60,4 @@ async function call(db, req, now) {
   return run(db, uid, { op: d.op, slot: d.slot, id: d.id, nm: d.nm, lv: d.lv, sid: d.sid, seq: d.seq, add: d.add, sel: d.sel }, now);
 }
 module.exports = { call, run, onSave, restore, heroOf };
-// 승인 뒤 켤 때: exports.mastery = onCall({ region, cors: true, maxInstances }, req => call(getFirestore(), req)) 와 firestore.rules 의 mastery 읽기 규칙이 함께 필요하다. 저장 검사(checkSave)가 도는 자리에서 onSave 도 부르되, 실패해도 저장 검사는 이어지게 따로 감싼다
+// 승인 뒤 켤 때: exports.mastery = onCall({ region, cors: true, maxInstances }, req => call(getFirestore(), req)) 와 firestore.rules 의 mastery 읽기 규칙이 함께 필요하다. 저장 검사(checkSave)가 도는 자리에서 onSave 도 부르되, 실패해도 저장 검사는 이어지게 따로 감싼다. onSave 는 여러 번 불러도 결과가 같으므로 retry 를 켜서 실패하면 다시 돌게 한다

@@ -40,7 +40,7 @@ function heads(c,L,busy,fz,zm){if(!C||!L.length)return;c.save();c.textAlign='cen
    go 는 "전직 진행"을 눌렀을 때 이어서 부를 일. 전직을 막지는 않는다.
    none: 다섯 무기 칭호가 없음. 계정과 캐릭터 고유 ID마다 이 기기에서 한 번만(캐릭터 저장에는 항목을 더하지 않는다)
    fail: 기록을 확인하지 못함. 칭호가 있는지 모르는 것이므로 다른 문장을 쓰고, 봤다고 적지 않는다 */
-const SAY={none:'다섯 무기 숙련 칭호를 아직 획득하지 않았습니다. 전직하면 사용할 수 없는 무기가 생겨 이 칭호를 더 이상 획득할 수 없습니다.',fail:'무기 숙련 기록을 확인하지 못했습니다. 전직하면 획득하지 못한 숙련 칭호를 다시 얻을 수 없을 수 있습니다.'},WAITC=4000;
+const SAY={none:'다섯 무기 숙련 칭호를 아직 획득하지 않았습니다. 전직하면 사용할 수 없는 무기가 생겨 이 칭호를 더 이상 획득할 수 없습니다.',fail:'무기 숙련 기록을 불러오지 못했습니다. 지금 전직하면 아직 얻지 못한 견습 숙련 칭호를 나중에 얻지 못할 수 있습니다.'},WAITC=4000;
 let ask=null,chk=false,pass=false;
 const seenK=()=>`af-mst5:${E.acct()}:${S.id}`,seen=()=>!!(S&&S.id&&load(seenK(),0)),all5=()=>C.titles(count()).includes(90);
 function last(go){if(pass||!E||E.P().cls!='squire')return false;if(ask||chk)return true;

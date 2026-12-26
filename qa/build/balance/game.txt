@@ -1006,7 +1006,7 @@ html.pc4 body:not(.touch) #invOv .pnl.iw :is(#invCons,#invGrid){grid-template-co
 html.pc4 body:not(.touch) #invOv .pnl.iw .ph{flex-wrap:wrap;gap:6px}
 html.pc4 body:not(.touch) #invOv .pnl.iw #invG{order:1;flex:1 1 90px;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:right}
 html.pc4 body:not(.touch) #invOv .pnl.iw .ph button{flex:none}
-html.pc4 body:not(.touch) #invOv .hint::after{content:'옆: 가로 폭 · 아래: 높이 · 모서리: 배율 · 아이템 끌어서 단축칸 등록'}
+html.pc4 body:not(.touch) #invOv .hint::after{content:'제목: 이동 · 옆: 가로 폭 · 아래: 높이 · 모서리: 배율'}
 html.pc4 body:not(.touch) #invOv .pnl.iw .hint{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 #invOv .iwEdge{display:none;position:fixed;width:10px;z-index:6;pointer-events:auto;cursor:ew-resize;touch-action:none;user-select:none}
 html.pc4 body:not(.touch) #invOv .iwEdge:not([hidden]){display:block}
@@ -1025,8 +1025,14 @@ html.pc4 body:not(.touch) #pvPortrait{display:block;position:absolute;left:3%;bo
 html.pc4 body:not(.touch) #pv.painted #pvPortrait{visibility:visible}
 html.pc4 body:not(.touch) #pv.painted #pvLive{visibility:hidden}
 html.pc4 body:not(.touch) #pvLive{object-fit:contain;object-position:center bottom}
-/* b646 PC paired windows. Each keeps its own remembered solo size; when paired, neither can cover the other. */
-html.pc4 body.gearPair646:not(.touch) #invOv{justify-content:flex-start;padding-left:8px}
+/* b648 desktop floating gear windows: only the actual panel/resize grips receive mouse input.
+   Both panels are anchored from the left; the persisted position is a fraction of their available screen travel. */
+html.pc4 body:not(.touch) :is(#invOv,#eqOv){justify-content:flex-start;align-items:flex-start;padding:8px;pointer-events:none!important;overflow:visible}
+html.pc4 body:not(.touch) :is(#invOv,#eqOv) .pnl{pointer-events:auto}
+html.pc4 body:not(.touch) :is(#invOv,#eqOv).gearFront648{z-index:6}
+html.pc4 body:not(.touch) :is(#invOv,#eqOv) .ph{cursor:move;touch-action:none}
+.gearSwap648{display:none}
+html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inline-flex;align-items:center;justify-content:center}
 </style>
 
 </head>
@@ -10597,7 +10603,7 @@ addEventListener('keydown',e=>{
   if(c=='Escape'&&!uiOpen){e.preventDefault();if(mobHold&&atkStop('반복 공격을 멈췄어요'))return;openEsc();return}
   if((c=='Enter'||c=='NumpadEnter')&&document.body.classList.contains('dock')){e.preventDefault();keys.clear();$('chatIn').focus();return}
   if(['Space','Tab',...MOVEK].includes(c))e.preventDefault();
-  if(e.repeat)return; keys.add(c);{const ks=keySlot(c,e.shiftKey);if(ks)kHold.set(c,{...ks,w:.15})}
+  if(e.repeat){if(pc4On()&&gearWin(uiOpen)&&MOVEK.includes(c))keys.add(c);return} keys.add(c);{const ks=keySlot(c,e.shiftKey);if(ks)kHold.set(c,{...ks,w:.15})}
   const xs=e.shiftKey?shSlot(c):null;
   if(xs!=null)useHot(xs);else if(c=='Space'||c=='KeyJ')doAttack();else if(c=='KeyQ')useTsk(0);else if(c=='KeyK')openSk();else if(/^Digit[0-9]$/.test(c))useHot((+c.slice(5)+9)%10);else if(/^F([1-9]|1[0-2])$/.test(c))useHot(9+ +c.slice(1));else if(c=='KeyI')openInv();else if(c=='KeyC')openEq();else if(c=='KeyF'){const n=nearNPC()||(window.SHOPW&&SHOPW.nearShop&&SHOPW.nearShop());if(n)openShop(n)}else if(c=='KeyE')useHot(22);else if(c=='KeyR')useHot(23);else if(c=='Tab')openInv();else if(c=='KeyT')useHot(24);else if(c=='KeyG')useHot(25);else if(c=='KeyZ')useHot(26);else if(c=='KeyB')useHot(27);else if(c=='KeyX')cycleTarget();else if(c=='KeyV')openCls();else if(c=='KeyM'&&window.MAP2)MAP2.open();else if(c=='KeyM'||c=='KeyN'&&window.MAP2){SND.init();SND.setBgm(!SND.pref.bgm);sndUI()}else if(c=='Equal'||c=='NumpadAdd')setUZ(UZ*1.1);else if(c=='Minus'||c=='NumpadSubtract')setUZ(UZ/1.1);
   else if((c=='Enter')&&P.dead)revive();
@@ -11437,17 +11443,26 @@ $('enGo').onclick=()=>enhance();
   /* b596 PC 가방: 배율은 화면에 들어가는 만큼 60~200%, 높이는 단축창 위까지. b615: 내용보다 크게 끌면 칸이 함께 길어진다(.tall, 아래에 빈 자리가 남지 않게) */
   const PCI=id=>id=='invOv'&&pc4On(),PCE=id=>id=='eqOv'&&pc4On(),dockTop=()=>document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight;
   const pairLimit=()=>Math.max(80,Math.floor((innerWidth-24)/2));
-  const widthLimit=()=>gearPaired()?pairLimit():innerWidth-16;
-  const zcl=(id,z)=>{if(!PCI(id)&&!PCE(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth;const hi=w?widthLimit()/w:2;return Math.max(gearPaired()?Math.min(.6,hi):.6,Math.min(2,hi,z))};
+  const pcGear=id=>PCI(id)||PCE(id);
+  const limit01=n=>Math.max(0,Math.min(1,n));
+  const freePos=o=>Number.isFinite(o.pos648);
+  const defaultPos=id=>{if(!gearPaired())return 1;const other=WP[id==='eqOv'?'invOv':'eqOv']||{};return freePos(other)?(other.pos648>=.5?0:1):(id==='invOv'?0:1)};
+  const widthLimit=id=>gearPaired()&&!freePos(WP[id]||{})?pairLimit():Math.max(1,innerWidth-16);
+  const travel=w=>Math.max(0,innerWidth-16-w);
+  const setPCLeft=(o,left,w)=>{const t=travel(w);o.pos648=t?limit01((left-8)/t):0;return o};
+  const pcX=(id,o,w)=>travel(w)*(freePos(o)?limit01(o.pos648):defaultPos(id));
+  const pcY=o=>Math.max(0,Math.min(Math.max(0,dockTop()-168),o.y||0));
+  const zcl=(id,z)=>{if(!pcGear(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth,hi=w?widthLimit(id)/w:2;return Math.max(Math.min(.6,hi),Math.min(2,hi,z))};
   if(PCI('invOv')&&!WP.pc4){if(WP.invOv){delete WP.invOv.z;delete WP.invOv.h}WP.pc4=1/* the old −/+ and height were set for the small 44px cells */}
   if(PCE('eqOv')&&!WP.eqRight644){if(WP.eqOv){WP.eqOv.x=0;WP.eqOv.y=0}WP.eqRight644=1;try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}}
   const syncEqEdges=()=>{if(!PCE('eqOv'))return;const ov=$('eqOv'),r=ov.querySelector('.pnl').getBoundingClientRect();for(const g of ov.querySelectorAll('.ewEdge')){
     g.hidden=ov.hidden||!r.width||r.height<56;if(g.hidden)continue;g.style.left=Math.max(0,Math.min(innerWidth-10,g.dataset.side==='l'?r.left-5:r.right-4))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
-  window.fitEqPC=()=>{if(!PCE('eqOv'))return false;const pn=$('eqOv').querySelector('.pnl'),o=WP.eqOv||{},z=zcl('eqOv',o.z||1);
-    const y=Math.max(0,Math.min(Math.max(0,dockTop()-168),o.y||0));pn.style.zoom=z;pn.style.height='';const w=pn.offsetWidth*z,x=w?Math.max(Math.min(0,w-widthLimit()),Math.min(0,o.x||0)):o.x||0;
-    pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(120,Math.min(innerHeight,dockTop())-16-y);pn.style.maxHeight=Math.min(o.h||1e4,lim)/z+'px';if(o.h)pn.style.height=Math.min(o.h,lim)/z+'px';if(WP.eqOv&&!gearPaired()){o.x=x;o.y=y}syncEqEdges();return true};
-  const eqScale=(pn,st,wanted,side)=>{const o=WP.eqOv=WP.eqOv||{x:0,y:0};o.z=Math.floor(zcl('eqOv',wanted)*100+.0001)/100;o.x=st.x;o.y=st.y;if(st.h)o.h=st.h*o.z/st.z;else delete o.h;fitEqPC();
-    if(gearPaired())return;const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left,left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));o.x=Math.round(o.x+left-r.left);fitEqPC()};
+  window.fitEqPC=()=>{if(!PCE('eqOv'))return false;const pn=$('eqOv').querySelector('.pnl'),o=WP.eqOv||{},z=zcl('eqOv',o.z||1),y=pcY(o);
+    pn.style.zoom=z;pn.style.height='';const w=pn.offsetWidth*z,x=pcX('eqOv',o,w);
+    pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';
+    const lim=Math.max(120,Math.min(innerHeight,dockTop())-16-y);pn.style.maxHeight=Math.min(o.h||1e4,lim)/z+'px';if(o.h)pn.style.height=Math.min(o.h,lim)/z+'px';syncEqEdges();return true};
+  const eqScale=(pn,st,wanted,side)=>{const o=WP.eqOv=WP.eqOv||{x:0,y:0};setPCLeft(o,st.r.left,st.r.width);o.z=Math.floor(zcl('eqOv',wanted)*100+.0001)/100;o.y=st.y;if(st.h)o.h=st.h*o.z/st.z;else delete o.h;fitEqPC();
+    const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left;setPCLeft(o,ideal,r.width);fitEqPC()};
   /* b642: one step = one full slot plus its gap. Measure the actual padded frame and
      the browser's scrollbar gutter (including zero-width overlay scrollbars). */
   const invWidthLim=()=>Math.max(1,Math.min(900,(innerWidth-16)/.6));
@@ -11463,12 +11478,11 @@ $('enGo').onclick=()=>enhance();
     g.hidden=ov.hidden||!PCI('invOv')||!r.width||r.height<56;if(g.hidden)continue;
     g.style.left=Math.max(0,Math.min(innerWidth-10,(g.dataset.side==='l'?r.left-5:r.right-4)))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
   window.fitInvPC=()=>{if(!PCI('invOv'))return false;const pn=$('invOv').querySelector('.pnl'),o=WP.invOv||{},custom=Number.isFinite(o.w)&&o.w>0;
-    pn.classList.toggle('iw',custom);if(custom){const m=invMeasure(pn),n=invCols(m,Number.isFinite(o.cols)?Math.round(o.cols):Math.floor((o.w-m.base)/m.step+.001),gearPaired()?pairLimit()/Math.max(.6,Math.min(o.z||1,2)):invWidthLim());
+    pn.classList.toggle('iw',custom);if(custom){const m=invMeasure(pn),n=invCols(m,Number.isFinite(o.cols)?Math.round(o.cols):Math.floor((o.w-m.base)/m.step+.001),widthLimit('invOv')/Math.max(.6,Math.min(o.z||1,2)));
       pn.style.setProperty('--iwc',n);pn.style.setProperty('--iw',invColWidth(m,n)+'px');
     }else{pn.style.removeProperty('--iw');pn.style.removeProperty('--iwc')}
-    const z=zcl('invOv',o.z||1),y=o.y||0;
-    const w=pn.offsetWidth*z,x=gearPaired()?Math.max(0,Math.min(Math.max(0,pairLimit()-w),o.x||0)):o.x||0;
-    pn.style.zoom=z;pn.style.height='';pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(150,dockTop()-16-Math.max(0,y));pn.classList.remove('tall');pn.style.maxHeight='none';natH=pn.offsetHeight*z;const h=Math.min(o.h||1e4,lim);
+    const z=zcl('invOv',o.z||1),y=pcY(o);
+    pn.style.zoom=z;pn.style.height='';const w=pn.offsetWidth*z,x=pcX('invOv',o,w);pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(150,dockTop()-16-Math.max(0,y));pn.classList.remove('tall');pn.style.maxHeight='none';natH=pn.offsetHeight*z;const h=Math.min(o.h||1e4,lim);
     if(o.h&&h>natH+1){pn.classList.add('tall');pn.style.height=h/z+'px'}else pn.style.maxHeight=h/z+'px';syncInvEdges();return true};
   /* corner grips on PC: sideways changes the size of everything, down only makes the window taller */
   let natH=0;const corner=(pn,id,rz,dx,dy)=>{const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dx)/rz.w)*100)/100;const s=rz.h*o.z/rz.z;
@@ -11479,7 +11493,13 @@ $('enGo').onclick=()=>enhance();
     pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};
   /* the player takes hold of the window: what is on the screen now becomes its place */
-  const own=id=>{const c=CL[id],o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.x=(o.x||0)+(c?c.x:0);o.y=(o.y||0)+(c?c.y:0);delete CL[id];return o};
+  const own=id=>{const c=CL[id],o=WP[K(id)]=WP[K(id)]||{x:0,y:0};
+    if(pcGear(id)){const pn=$(id).querySelector('.pnl'),r=pn.getBoundingClientRect();if(r.width){setPCLeft(o,r.left,r.width);o.y=Math.max(0,r.top-8);o.z=Number(getComputedStyle(pn).zoom)||1;
+      if(PCI(id)&&o.w&&pn.classList.contains('iw')){const n=parseInt(pn.style.getPropertyValue('--iwc'));if(n>0){o.cols=n;o.w=invColWidth(invMeasure(pn),n)}}}return o}
+    o.x=(o.x||0)+(c?c.x:0);o.y=(o.y||0)+(c?c.y:0);delete CL[id];return o};
+  window.gearSwap648=()=>{if(!gearPaired())return;const a=$('invOv').querySelector('.pnl').getBoundingClientRect(),b=$('eqOv').querySelector('.pnl').getBoundingClientRect(),left=a.left+a.width/2<=b.left+b.width/2;
+    const io=own('invOv'),eo=own('eqOv');io.pos648=left?1:0;eo.pos648=left?0:1;if(typeof itTip!=='undefined')itTip.hidden=true;fitInvPC();fitEqPC();sv()};
+
   {let pt=document.body.classList.contains('port');new MutationObserver(()=>{const n=document.body.classList.contains('port');if(n!=pt){pt=n;requestAnimationFrame(window.keepWin)}}).observe(document.body,{attributeFilter:['class']})}
   /* the starting place of a window on a sideways phone; called whenever one opens and when the screen changes */
   window.layWin=id=>{const ov=$(id);if(!ov||!W3[id])return;if(PCI(id)){fitInvPC();return}if(PCE(id)){fitEqPC();return}const pn=ov.querySelector('.pnl'),on=U3();ov.classList.remove('wBR','wBL');delete CL[id];
@@ -11489,23 +11509,23 @@ $('enGo').onclick=()=>enhance();
     const old=WP[id];if(!WP[K(id)]&&old){if(WK.endsWith('3')&&(old.x||old.y)){WP[K(id)]={x:0,y:0,z:old.z||1,v0:1/* and keeps its height */};put(pn,id);const r=pn.getBoundingClientRect();WP[K(id)].x=Math.round(ol+old.x-r.left);WP[K(id)].y=Math.round(ot+old.y-r.top)}else if(old.z)WP[K(id)]={x:0,y:0,z:old.z};if(WP[K(id)])sv()}
     put(pn,id)};
   /* b377: a window dragged on the other layout (landscape <-> portrait) or a smaller screen could sit past the edge; pull it back so it is always fully on screen */
-  const keepIn=id=>{const ov=$(id);if(!ov||ov.hidden)return;const pn=ov.querySelector('.pnl'),o=WP[K(id)];const l3=U3()&&W3[id];if(!pn||gearPaired()&&gearWin(id)||!l3&&(!o||!(o.x||o.y)))return;const r=pn.getBoundingClientRect();if(!r.width)return;
+  const keepIn=id=>{const ov=$(id);if(!ov||ov.hidden)return;const pn=ov.querySelector('.pnl'),o=WP[K(id)];const l3=U3()&&W3[id];if(!pn||pcGear(id)||!l3&&(!o||!(o.x||o.y)))return;const r=pn.getBoundingClientRect();if(!r.width)return;
     let dx=0,dy=0;if(r.width>=innerWidth||r.left<0)dx=-r.left;else if(r.right>innerWidth)dx=innerWidth-r.right;if(r.top<0)dy=-r.top;else if(r.top>innerHeight-60)dy=innerHeight-60-r.top;
     if(Math.abs(dx)<1&&Math.abs(dy)<1)return;if(l3){const c=CL[id]||{x:0,y:0};CL[id]={x:c.x+Math.round(dx),y:c.y+Math.round(dy)};put(pn,id);return}o.x=Math.round(o.x+dx);o.y=Math.round(o.y+dy);if(Math.abs(o.x)<2&&Math.abs(o.y)<2){o.x=0;o.y=0}put(pn,id);sv()};
   window.keepWin=()=>{for(const id of['eqOv','invOv','skOv','enOv']){if(!$(id).hidden)layWin(id);keepIn(id)}};addEventListener('resize',()=>requestAnimationFrame(window.keepWin));addEventListener('orientationchange',()=>setTimeout(window.keepWin,300));
-  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};const z0=PCE(id)||PCI(id)&&gearPaired()?Number(getComputedStyle(pn).zoom)||1:zOf(id);o.z=PCE(id)?Math.floor(zcl(id,z0+dz)*100+.0001)/100:Math.round(zcl(id,z0+dz)*100)/100;if((PCI(id)||PCE(id))&&o.h)o.h*=o.z/z0;put(pn,id);if(PCI(id)||PCE(id)||U3())keepIn(id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게')}
+  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=pcGear(id)?own(id):(WP[K(id)]=WP[K(id)]||{x:0,y:0});const z0=pcGear(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id);o.z=PCE(id)?Math.floor(zcl(id,z0+dz)*100+.0001)/100:Math.round(zcl(id,z0+dz)*100)/100;if((PCI(id)||PCE(id))&&o.h)o.h*=o.z/z0;put(pn,id);if(PCI(id)||PCE(id)||U3())keepIn(id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게');if(gearWin(id)){const b=document.createElement('button');b.className='x gearSwap648';b.textContent='⇄';b.title='가방과 장비창 좌우 위치 바꾸기';b.setAttribute('aria-label','가방과 장비창 좌우 위치 바꾸기');b.onclick=e=>{e.stopPropagation();gearSwap648()};ph.insertBefore(b,x)}}
     {/* corner grip: drag to resize the whole window (scales its contents, 60%~130%) */
       const g=document.createElement('div');g.className='rsz';g.title='끌어서 창 크기 조절';pn.style.position='relative';pn.appendChild(g);let rz=null;
-      g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();const o=own(id);rz={sx:e.clientX,sy:e.clientY,z:PCE(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id),x:o.x||0,y:o.y||0,hPref:o.h,w:pn.getBoundingClientRect().width,h:pn.getBoundingClientRect().height,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId,r:pn.getBoundingClientRect()};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
-      g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;if(PCI(id)){/* the window hangs from its right edge: move it along so the top left corner stays put, up to the screen edge */const o=corner(pn,id,rz,e.clientX-rz.sx,e.clientY-rz.sy),w=rz.w*o.z/rz.z;o.x=Math.round(rz.x+Math.min(w-rz.w,innerWidth-8-rz.r.right));put(pn,id);return}
+      g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();const o=own(id);rz={sx:e.clientX,sy:e.clientY,z:pcGear(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id),x:o.x||0,y:o.y||0,hPref:o.h,w:pn.getBoundingClientRect().width,h:pn.getBoundingClientRect().height,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId,r:pn.getBoundingClientRect()};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
+      g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;if(PCI(id)){/* the window hangs from its right edge: move it along so the top left corner stays put, up to the screen edge */const o=corner(pn,id,rz,e.clientX-rz.sx,e.clientY-rz.sy);setPCLeft(o,rz.r.left,pn.getBoundingClientRect().width);put(pn,id);return}
         const dd=((e.clientX-rz.sx)+(e.clientY-rz.sy))/2;if(PCE(id)){eqScale(pn,{...rz,h:rz.hPref},rz.z*(rz.w+dd)/rz.w,'r');return}const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dd)/rz.w)*100)/100;put(pn,id);
         if(U3()){/* the top left corner stays put while the finger pulls the other one */const r=pn.getBoundingClientRect();o.x=Math.round((o.x||0)+rz.r.left-r.left);o.y=Math.round((o.y||0)+rz.r.top-r.top);put(pn,id)}});
       const up2=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;pn.classList.remove('drg');
         if(U3()){/* grown past the bottom HUD or the edge: slide it back up */const r=pn.getBoundingClientRect(),o=WP[K(id)],y=Math.min(0,Math.max(4-r.top,dockTop()-4-r.bottom)),x=Math.min(0,Math.max(4-r.left,innerWidth-4-r.right));if(o&&(x||y)){o.x+=Math.round(x);o.y+=Math.round(y);put(pn,id)}}sv()};g.addEventListener('pointerup',up2);g.addEventListener('pointercancel',up2)}
     if(id=='invOv'){/* b596 PC: a grip at the bottom left too, because the window opens against the right edge of the screen */
       const g=document.createElement('div');g.className='rszL';g.title='끌어서 창 크기 조절';pn.appendChild(g);let rz=null;
-      g.addEventListener('pointerdown',e=>{if(e.button>0||!PCI(id))return;e.preventDefault();e.stopPropagation();rz={sx:e.clientX,sy:e.clientY,z:(WP[K(id)]||{}).z||1,w:pn.getBoundingClientRect().width,h:pn.getBoundingClientRect().height,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
-      g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;corner(pn,id,rz,rz.sx-e.clientX,e.clientY-rz.sy)});
+      g.addEventListener('pointerdown',e=>{if(e.button>0||!PCI(id))return;e.preventDefault();e.stopPropagation();const o=own(id),r=pn.getBoundingClientRect();rz={sx:e.clientX,sy:e.clientY,z:o.z||1,w:r.width,h:r.height,r,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
+      g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;const o=corner(pn,id,rz,rz.sx-e.clientX,e.clientY-rz.sy),r=pn.getBoundingClientRect();setPCLeft(o,rz.r.right-r.width,r.width);put(pn,id)});
       const up=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;pn.classList.remove('drg');keepIn(id);sv()};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}
     {/* bottom edge: drag straight down or up to make the window taller or shorter (contents keep their size); double tap resets */
       const g=document.createElement('div');g.className='rszB';g.title='끌어서 창 높이 조절';pn.appendChild(g);let rz=null,lt=0;
@@ -11518,13 +11538,11 @@ $('enGo').onclick=()=>enhance();
        A short outward drag (3px) adds a column even against a screen edge. */
     if(id==='invOv'){
       for(const side of ['l','r']){const g=document.createElement('div');g.className='iwEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 가로 폭 조절 · 더블클릭: 8칸';ov.appendChild(g);let rz=null;
-        const widthStart=e=>{const r=pn.getBoundingClientRect(),o=WP.invOv=WP.invOv||{x:0,y:0},z=Number(getComputedStyle(pn).zoom)||1,m=invMeasure(pn);
+        const widthStart=e=>{const r=pn.getBoundingClientRect(),o=own(id),z=Number(getComputedStyle(pn).zoom)||1,m=invMeasure(pn);
           return{id:e.pointerId,sx:e.clientX,r,z,m,x:o.x||0,cols:Math.round((r.width/z-m.base)/m.step)}};
-        const widthTo=(st,wanted)=>{const m=st.m,n=invCols(m,wanted,Math.max(1,widthLimit()/st.z)),o=WP.invOv;
-          o.cols=n;o.w=invColWidth(m,n);o.z=st.z;o.x=st.x;o.h=o.h||st.r.height;fitInvPC();
-          if(gearPaired())return;const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left;
-          const left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));
-          o.x=Math.round(o.x+left-r.left);fitInvPC()};
+        const widthTo=(st,wanted)=>{const m=st.m,n=invCols(m,wanted,Math.max(1,widthLimit(id)/st.z)),o=WP.invOv;
+          o.cols=n;o.w=invColWidth(m,n);o.z=st.z;o.h=o.h||st.r.height;fitInvPC();
+          const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left;setPCLeft(o,ideal,r.width);fitInvPC()};
         g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCI(id))return;e.preventDefault();e.stopPropagation();rz=widthStart(e);
           if(typeof itTip!=='undefined'&&itTip)itTip.hidden=true;g.classList.add('active');g.setPointerCapture(e.pointerId)});
         g.addEventListener('pointermove',e=>{if(!rz||rz.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
@@ -11538,7 +11556,7 @@ $('enGo').onclick=()=>enhance();
     }
     if(id==='eqOv'){
       for(const side of ['l','r']){const g=document.createElement('div');g.className='ewEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 장비창 확대·축소 · 더블클릭: 기본 크기';ov.appendChild(g);let rz=null;
-        const start=e=>{const o=WP.eqOv=WP.eqOv||{x:0,y:0},r=pn.getBoundingClientRect();return{id:e.pointerId,sx:e.clientX,r,z:Number(getComputedStyle(pn).zoom)||1,x:o.x||0,y:o.y||0,h:o.h}};
+        const start=e=>{const o=own(id),r=pn.getBoundingClientRect();return{id:e.pointerId,sx:e.clientX,r,z:Number(getComputedStyle(pn).zoom)||1,x:o.x||0,y:o.y||0,h:o.h}};
         g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCE(id))return;e.preventDefault();e.stopPropagation();rz=start(e);g.classList.add('active');g.setPointerCapture(e.pointerId)});
         g.addEventListener('pointermove',e=>{if(!rz||rz.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();const dx=(e.clientX-rz.sx)*(side==='l'?-1:1);if(!rz.moved&&Math.abs(dx)<3)return;rz.moved=true;const dz=dx*rz.z/rz.r.width;eqScale(pn,rz,rz.z+(dx>=3?Math.max(.1,dz):dx<=-3?Math.min(-.1,dz):dz),side)});
         const end=e=>{if(!rz||rz.id!==e.pointerId)return;const moved=rz.moved;rz=null;g.classList.remove('active');if(moved)sv()};
@@ -11549,15 +11567,15 @@ $('enGo').onclick=()=>enhance();
     }
     put(pn,id);let d=null;
     const grab=(e,el)=>{const o=own(id),r=pn.getBoundingClientRect();d={sx:e.clientX,sy:e.clientY,ox:o.x,oy:o.y,r,id:e.pointerId};pn.classList.add('drg');el.setPointerCapture(e.pointerId)};
-    ph.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input'))return;e.preventDefault();grab(e,ph)});
+    if(pcGear(id))ph.title='제목을 끌어서 이동 · 더블클릭: 기본 위치와 크기';ph.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input'))return;e.preventDefault();grab(e,ph)});
     /* b629 touch: the frame itself is a handle too. Either side, the bottom and the bottom left corner, a finger wide (14px outside, 10px inside); the bottom right corner stays the resize grip */
     let eg=0;const edge=e=>{if(ov.hidden||e.pointerType=='mouse')return false;const r=pn.getBoundingClientRect(),x=e.clientX,y=e.clientY,t=e.target;if(x<r.left-14||x>r.right+14||y<r.top||y>r.bottom+14)return false;
       const inn=pn.contains(t);if(inn?t.closest('button,input,.skr,.ph,.rsz,.rszB'):t!==cv)return false;if(x>r.right-24&&y>r.bottom-24)return false;
       return!inn||x<r.left+10||x>r.right-10||y>r.bottom-10||x<r.left+30&&y>r.bottom-30};
     addEventListener('pointerdown',e=>{eg=0;if(d||!edge(e))return;eg=1;e.preventDefault();e.stopImmediatePropagation();grab(e,pn)},true);
     addEventListener('touchstart',e=>{if(eg&&e.cancelable)e.preventDefault();eg=0},{capture:true,passive:false});/* no scrolling, no tap on what lies under the finger */
-    pn.addEventListener('pointermove',e=>{if(!d||e.pointerId!=d.id)return;if(!itTip.hidden)itTip.hidden=true;let dx=e.clientX-d.sx,dy=e.clientY-d.sy;dx=Math.max(-d.r.left,Math.min(innerWidth-d.r.right,dx));dy=Math.max(-d.r.top,Math.min(innerHeight-40-d.r.top,dy));WP[K(id)]={...(WP[K(id)]||{}),x:d.ox+dx,y:d.oy+dy};put(pn,id)});
-    const up=e=>{if(!d||e.pointerId!=d.id)return;d=null;pn.classList.remove('drg');try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};pn.addEventListener('pointerup',up);pn.addEventListener('pointercancel',up);
+    pn.addEventListener('pointermove',e=>{if(!d||e.pointerId!=d.id)return;if(!itTip.hidden)itTip.hidden=true;let dx=e.clientX-d.sx,dy=e.clientY-d.sy;dx=Math.max(-d.r.left,Math.min(innerWidth-d.r.right,dx));dy=Math.max(-d.r.top,Math.min(innerHeight-40-d.r.top,dy));if(pcGear(id)){const o=WP[K(id)];setPCLeft(o,d.r.left+dx,d.r.width);o.y=Math.max(0,d.r.top-8+dy);put(pn,id);return}WP[K(id)]={...(WP[K(id)]||{}),x:d.ox+dx,y:d.oy+dy};put(pn,id)});
+    const up=e=>{if(!d||e.pointerId!=d.id)return;d=null;pn.classList.remove('drg');try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};pn.addEventListener('pointerup',up);pn.addEventListener('pointercancel',up);pn.addEventListener('lostpointercapture',up);
     ph.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete WP[K(id)];put(pn,id);try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}})}}$('enX').onclick=closeUI;
 function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){toast('강화할 장비를 고르세요');return}const t=enhType(k),e=enhK(k),sk=bl?(BSKN[t]):(SKN[t]),sf=SFN[t];
   if(t=='j'&&!opChar()&&NOJ())return;if(capped(k)){capSay();return}/* before any scroll or roll */if(!EN.scroll||CONS[sk].get()<=0){toast(CONS[sk].name+'를 넣어 주세요');return}
@@ -11583,15 +11601,17 @@ function gearWin(id){return id==='invOv'||id==='eqOv'}
 function gearPairCap(){return pc4On()&&innerWidth>=640}
 function uiShown(id){return !!$(id)&&!$(id).hidden}
 function gearPaired(){return gearPairCap()&&uiShown('invOv')&&uiShown('eqOv')}
-function gearPairLayout(){document.body.classList.toggle('gearPair646',gearPaired());if(window.keepWin)window.keepWin()}
-function gearActivate(id){if(!gearWin(id)||!uiShown(id)||uiOpen===id)return;const prior=uiOpen;uiOpen=id;sel=null;if(typeof itTip!='undefined')itTip.hidden=true;
+function gearRaise(id){for(const w of ['eqOv','invOv'])$(w).classList.toggle('gearFront648',w===id)}
+function gearPairLayout(){document.body.classList.toggle('gearPair646',gearPaired());gearRaise(uiOpen);if(window.keepWin)window.keepWin()}
+function gearActivate(id){if(!gearWin(id)||!uiShown(id))return;gearRaise(id);if(uiOpen===id)return;const prior=uiOpen;uiOpen=id;sel=null;if(typeof itTip!='undefined')itTip.hidden=true;
   if(prior==='eqOv'&&uiShown(prior))renderEq();else if(prior==='invOv'&&uiShown(prior))renderInv()}
 function closeGearWindow(id){if(!uiShown(id))return;if(!gearPairCap()||!gearWin(id)){closeUI();return}SND.play('click');$(id).hidden=true;if(typeof itTip!='undefined')itTip.hidden=true;sel=null;if(id==='invOv')EN.pick=null;const other=id==='invOv'?'eqOv':'invOv';uiOpen=uiShown(other)?other:null;if(uiOpen==='invOv')renderInv();else if(uiOpen==='eqOv')renderEq();gearPairLayout();cv.focus?.()}
 function toggleGearWindow(id){if(uiShown(id)){closeGearWindow(id);return}if(id==='invOv')openInv();else openEq()}
-function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;if(gearWin(uiOpen)){$('invOv').hidden=true;$('eqOv').hidden=true}uiOpen=null;sel=null;EN.pick=null;document.body.classList.remove('gearPair646');cv.focus?.()}
-function showUI(id){const keep=gearPairCap()&&gearWin(id)&&gearWin(uiOpen);if(!keep)closeUI();else{sel=null;if(typeof itTip!='undefined')itTip.hidden=true}SND.play('open');uiOpen=id;$(id).hidden=false;document.body.classList.toggle('gearPair646',gearPaired());if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);keys.clear();btnHeld=false;groundHold=false}
+function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;if(gearWin(uiOpen)){$('invOv').hidden=true;$('eqOv').hidden=true}uiOpen=null;sel=null;EN.pick=null;document.body.classList.remove('gearPair646');gearRaise(null);cv.focus?.()}
+function showUI(id){const keep=gearPairCap()&&gearWin(id)&&gearWin(uiOpen);if(!keep)closeUI();else{sel=null;if(typeof itTip!='undefined')itTip.hidden=true}SND.play('open');uiOpen=id;$(id).hidden=false;document.body.classList.toggle('gearPair646',gearPaired());gearRaise(gearWin(id)?id:null);if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);
+  if(pc4On()&&gearWin(id)){for(const k of keys)if(!MOVEK.includes(k))keys.delete(k)}else keys.clear();btnHeld=false;groundHold=false}
 for(const id of ['invOv','eqOv']){
-  const focus=e=>{if(gearPaired()&&e.target!==$(id)&&uiOpen!==id)gearActivate(id)};
+  const focus=e=>{if(gearPaired()&&e.target!==$(id))gearActivate(id)};
   $(id).addEventListener('pointerdown',focus,true);$(id).addEventListener('click',focus,true);
 }
 addEventListener('resize',()=>{if(!gearPairCap()&&uiShown('invOv')&&uiShown('eqOv')){const other=uiOpen==='eqOv'?'invOv':'eqOv';$(other).hidden=true;sel=null;if(typeof itTip!='undefined')itTip.hidden=true}document.body.classList.toggle('gearPair646',gearPaired())});

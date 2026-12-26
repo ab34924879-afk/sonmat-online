@@ -928,7 +928,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
-<script src="world/lanes.js?v=626"></script>
+<script src="world/lanes.js?v=626e"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
@@ -1197,7 +1197,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=14"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -8367,7 +8367,7 @@ const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>w
     ok(x,y){const p=at(x,y,2);return!!p&&Math.abs(p[0])<=CW&&p[1]>=END&&p[1]<U().F-.2}}})();
 function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
-function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,free,!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
+function move(e,dx,dy,r,mob){/* ?space= 일 때 캐릭터는 몬스터 몸을 지나가지 못한다 (world/space.js) */if(e===P&&!mob&&window.SPACE&&SPACE.on&&!SPACE.raw){SPACE.hero(dx,dy,r,SPACE.own||0);return}if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,free,!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
   if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob)){e.x=x0+sx;return}}
   /* b506: the hero's square foot could wedge on a round post (lamp, sign) when walking straight at it, both axes blocked.
@@ -8867,7 +8867,7 @@ const BAL_MPR={wis:w=>w>=19?4:w>=17?3:w>=15?2:1,town:1,pot:w=>P.cls=='knight'?2:
    each other, so there the gap grows (meleeF, up to x1.9: about the old gap). */
 const MELEE_STOP=.5;
 const BAL_RANGE={bow:6.4,spell:7.6,sight:1.2,melee:.78,meleeAny:1.35};const MELEE_FMAX=1.9;
-const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (melee depends on the screen direction); with no m the old all-round reach */const rangeP=m=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):m?BAL_RANGE.melee*meleeF(P,m):BAL_RANGE.meleeAny},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
+const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (melee depends on the screen direction); with no m the old all-round reach */const rangeP=m=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):m?Math.max(BAL_RANGE.melee*meleeF(P,m),window.SPACE&&SPACE.on?SPACE.contact(m):0):BAL_RANGE.meleeAny},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
   atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w),A=BAL_ASPD;return(k=='bow'?A.bow:k=='staff'?A.staff:it&&it.dagger?A.dagger:it&&it.hands==2?A.two:A.one)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
 /* exp curve, max level 50: up to Lv4 quadratic, then the next level needs x2 per level up to Lv10, x3 per level Lv11-15, x1.5 per level Lv16-50.
@@ -9388,9 +9388,11 @@ const proj=[],eproj=[],hitFx=[];var shake=0;var flashT=0;
 /* line of sight: hunting-ground walls, gate posts and buildings stop attacks and shots */
 function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE}
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
+/* ?space=: one rule for hero and monsters (owner's review 4, 2026-12-25). What is taller than a man (town, castle and ring walls, gate posts, buildings, cave rock: sightBlock) stops blades, shots and the blast of a skill; what one only cannot walk through (water, lava, a fence, a trunk) stops nobody's shot. Off: as before */
+const openTo=(x,y)=>!(window.SPACE&&SPACE.on)||los(x,y,P.x,P.y),shotStop=(x,y)=>!(window.SPACE&&SPACE.on)&&solid(x,y)||sightBlock(x,y);
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
-function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.k=='sting'&&window.FX2)FX2.splash((q.fx-q.fy)*HW,(q.fx+q.fy)*HH);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>(q.k=='sting'?.78:1.1)/* a sting flies 7 tiles, the rest 9.9 */||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
+function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.k=='sting'&&window.FX2)FX2.splash((q.fx-q.fy)*HW,(q.fx+q.fy)*HH);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>(q.k=='sting'?.78:1.1)/* a sting flies 7 tiles, the rest 9.9 */||shotStop(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
   if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead)hurt(q.m,1,q.k=='bolt'||q.k=='fbolt'?1:0);eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
 function faceTo(m){const dx=m.x-P.x,dy=m.y-P.y;P.fx=dx-dy;P.fy=(dx+dy)/2}
 /* guards are only hit on purpose: auto-targeting, area attacks and chained procs skip them unless they are already fighting you */
@@ -9408,9 +9410,30 @@ function skQTick(dt){const q=P.skQ;if(!q)return;q.t-=dt;if(q.t<=0||q.m.dead||tar
 function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los(P.x,P.y,target.x,target.y))return target;blockedMsg();return false}if(strict&&skQueue(target))return false;float(P.x,P.y,'사거리 밖','#ddd');return false}return null}
 /* B-113: ten blows at a time, 3 cuts, 3 backhands, 2 overheads, 2 thrusts, shuffled until no blow follows itself */
 let MIXB=[],MIXL=-1;function mixNext(){if(!MIXB.length){const b=[0,0,0,1,1,1,2,2,3,3];for(let t=0;t<400;t++){for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[9]!==MIXL&&b.every((v,i)=>!i||v!==b[i-1]))break}MIXB=b}return MIXL=MIXB.pop()}
+/* ?space=: the way to the picked monster is shut by others: the one in the way is struck first, until it falls; the pick stays */
+/* ?space=: something stands between the hero and the picked monster (owner's review, 2026-12-25). First a way round the bodies is looked for (SPACE.heroWay). Only when there is none at all, and only while the order to attack the picked one holds, the monster that shuts the way and is itself after the hero is struck. The picked one stays picked: as soon as a way opens the hero takes it. Melee only */
+/* Its order once more (owner's review of 2026-12-25, the sixth): a way once chosen is kept, and looked for anew only when somebody has settled on it. Each time that happens the gap is remembered and costs more for a while.
+   The rule stays: while there is a way, nobody else is struck. One narrow exception can be tried (SPACE.K.detour:5; 0, off, is the default: over 88 rounds it saved half a second, within the error, and cost one more blow at others): the way round is more than five tiles longer than the straight one, or it has been shut twice already and is still more than a tile and a half longer. Then the one in the way is struck, if it is after the hero and in reach */
+let WAYO=null;const wayO=m=>{if(!WAYO||WAYO.m!==m||time-WAYO.t>12||time<WAYO.t){WAYO={m,t:time,n:0};SPACE.unshut()}return WAYO},wayCut=(m,x,y)=>{const o=wayO(m);o.n++;o.t=time;SPACE.shut(x,y,8)},wayFar=(m,L)=>{const K=SPACE.K;if(!K.detour||!L||!L.length)return false;const x=SPACE.wayLen(L)-Math.max(0,dist(P,m)-rangeP(m));return x>K.detour||wayO(m).n>1&&x>K.again};
+let WAYB=null,WAYG=null,WAYN=0,WAYS=0,WAYE=0;const wayShut=t=>{if(WAYN>time&&WAYN-time<9)return;WAYN=time+6;float(P.x,P.y,t||'길이 막혀 앞의 몬스터를 공격해요','#ddd')};
+function wayB(m){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'||!m||m.dead){WAYG=null;return WAYB=null}const ok=b=>!b.dead&&!b.pk&&b.st=='chase'&&!calm(b)&&layOf(b)==layOf(P)&&dist(P,b)<=rangeP(b)-.05&&los(P.x,P.y,b.x,b.y);
+  let cut=null;/* on its way round. Held up again without having come nearer: that way is no good, it is not tried again for a while */
+  if(WAYG){if(WAYG.m!==m||time<WAYG.t0||time-WAYG.t0>(WAYG.max||6))WAYG=null;else if(!(WAYG.ck>time)&&(WAYG.ck=time+.2,cut=SPACE.wayCut(WAYG.L,m))){wayCut(m,cut[0],cut[1]);WAYG=null}else if(!SPACE.held()||time-WAYG.t0<.8)return null;else{const near=WAYG.d-dist(P,m)<.4;let F=null;/* a corner of somebody it cannot get round on that way: once more by the hand's breadth, from where it stands now */if(near&&!WAYG.fine)F=SPACE.heroWay(m,rangeP(m)-.05,3);if(F&&F.length){WAYB=null;WAYG={m,L:F,fine:1,t0:time,d:dist(P,m),max:4+F.length*.2};return null}if(near){WAYS=time+1;const q=WAYG.L[0];if(q)wayCut(m,q[0],q[1])}WAYG=null}}
+  if(WAYS>time+3)WAYS=0;const again=WAYB&&WAYB.m===m&&ok(WAYB.b),rr=rangeP(m)-.15,by=(L,fine)=>{WAYB=null;WAYG={m,L,fine,t0:time,d:dist(P,m),max:fine?4+L.length*.2:4+SPACE.wayLen(L)};return null};let far=false;if(!again){WAYB=null;if(!SPACE.held()){/* somebody stands on the straight line: it sets out round him at once, not only when it has run into him and the others have closed in behind it */if(WAYE>time+1)WAYE=0;if((cut||time>=WAYE)&&dist(P,m)<8&&SPACE.inway(m,rr)){WAYE=time+.5;const L=SPACE.heroWay(m,rr);if(L&&L.length>1){far=wayFar(m,L);if(!far||!FOES().some(o=>o!==m&&Math.abs(o.x-P.x)<3&&Math.abs(o.y-P.y)<3&&ok(o)&&(o.x-P.x)*(m.x-P.x)+(o.y-P.y)*(m.y-P.y)>.3*dist(P,o)*dist(P,m)))return by(L)}}if(!far)return null}}
+  if(!far&&time>=WAYS&&(!again||time>=WAYB.t||time<WAYB.t-2)){const L=SPACE.heroWay(m,rr);if(L&&!(far=wayFar(m,L)))return by(L);if(far){if(again)WAYB.t=time+.6}else{/* before a blow at anybody else: also by the hand's breadth */const F=SPACE.heroWay(m,rr+.1,3);if(F&&F.length&&!(far=wayFar(m,F)))return by(F,1);if(again)WAYB.t=time+.6}}
+  if(again){if(far)WAYB.ex=true;return WAYB.b}
+  const ux=m.x-P.x,uy=m.y-P.y,l=Math.hypot(ux,uy)||1;let b=null,bs=far?.3:-1.1;for(const o of FOES()){if(o===m||Math.abs(o.x-P.x)>3||Math.abs(o.y-P.y)>3||!ok(o))continue;const s=((o.x-P.x)*ux+(o.y-P.y)*uy)/l/(dist(P,o)||1);if(s>bs){bs=s;b=o}}if(b){WAYB={m,b,t:time+.6,ex:far};wayShut(far?'돌아가는 길이 너무 멀어 앞의 몬스터를 공격해요':'')}else if(far){const L=SPACE.heroWay(m,rr);if(L)return by(L)}else if(time>=WAYS&&FOES().some(o=>o!==m&&!o.dead&&SPACE.touches(o)))wayShut('길이 막혔어요. 앞의 몬스터를 골라 주세요');/* what shuts the way is not after the hero: it is never struck unasked */return b}
+/* ?space=: caught on the corner of a wall on the way to the picked monster (B-155): it takes the tiles round the corner for a moment. WAYT: how long it has been held up */
+let WAYP=null,WAYW=null,WAYT=0,WAYD=-9,WAYQ=null,WAYQT=-9,WAYF=0,WAYFM=null,WAYR=null,WAYRN=0,WAYRT=-9;function wayP(m,dt){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'&&los(P.x,P.y,m.x,m.y)&&dist(P,m)<=rangeP(m)){WAYP=null;return null}
+  if(WAYW){if(WAYW.m===m&&time<WAYW.t&&WAYW.t-time<2)return[P.x,P.y];WAYW=null}
+  if(WAYG&&WAYG.m===m&&WAYT>.6&&!WAYG.fine){/* it follows its way and yet stands at a wall: a corner between two points. Once more by the hand's breadth */WAYG=null;WAYT=0;const F=SPACE.heroWay(m,rangeP(m)-.15,3)||SPACE.heroWay(m,rangeP(m)-.15);if(F&&F.length)WAYG={m,L:F,fine:1,t0:time,d:dist(P,m),max:4+F.length*.2}}if(WAYG&&WAYG.m===m){const G=WAYG.L;while(G.length&&Math.hypot(G[0][0]-P.x,G[0][1]-P.y)<(WAYG.fine?.081:.16))G.shift();/* the last step is straight at it: the reach is not the same from every side */if(G.length>1||G.length&&(WAYG.fine||time-WAYD<2.5&&time>=WAYD||!los(P.x,P.y,m.x,m.y)||dist(P,m)>rangeP(m)+.4))return G[0];WAYG=null;if(G.length)WAYD=time/* if a corner holds it there, it goes to the very spot the next time */}
+  if(WAYP&&(WAYP.m!==m||(WAYP.t-=dt)<=0))WAYP=null;if(!WAYP){if(WAYT<.5||wayB(m))return null;/* it walks against a wall and gets nowhere: the fine map first (bodies and walls, quarter tiles), then the wide one, for a long wall; then the game's own */WAYT=0;let L=null;if(wKind()!='bow'){const r=rangeP(m)-.15,near=FOES().some(o=>o!==m&&!o.dead&&o.st=='chase'&&dist(P,o)<3.5)/* bodies may be what shuts the way: no long way round, up to them, and wayB does the rest */,go=(W,fine)=>{if(!W||!W.length)return null;WAYF=0;WAYG={m,L:W,fine,t0:time,d:dist(P,m),max:4+W.length*.2};return W[0]};/* by the hand's breadth, twice at most: then it is wedged where no blade gets to it */const fineW=()=>{if(WAYR!==m||time-WAYRT>15||time<WAYRT)WAYRN=0;WAYR=m;WAYRT=time;return++WAYRN>2?(SPACE.unwedge(m),null):SPACE.heroWay(m,r,3)};const w=go(SPACE.heroWay(m,r)||SPACE.heroWay(m,r,1))||!near&&dist(P,m)<4&&go(fineW(),1);if(w)return w;if(!near&&window.LANES&&LANES.unpin&&LANES.unpin(P)){P.mv={x:P.x,y:P.y};return null}/* wedged between rocks, no way out on foot */L=gridPath(P.x,P.y,m.x,m.y,14);if(L&&L.length<2)L=null;if(!L||!near&&WAYQ===m&&time-WAYQT<12&&time>=WAYQT){const w=go(SPACE.heroWay(m,r,2));if(w)return w;/* twice nothing within sixteen tiles: it cannot be walked to. The order to walk ends, the pick stays */if(!near&&(!los(P.x,P.y,m.x,m.y)||dist(P,m)>rangeP(m)+.1&&!FOES().some(o=>o!==m&&!o.dead&&dist(P,o)<1.6))/* one may see over the edge of a rock and yet not get there: it walked on the spot for good */){if(WAYFM!==m||time-WAYQT>12||time<WAYQT)WAYF=0;WAYFM=m;if(WAYF>0&&SPACE.comes(m)){if(SPACE.comes(m)>12)wayShut('벽 너머라 갈 수 없어요. 돌아오는 몬스터를 기다려요');/* it is on its way round to the hero: the hero waits for it with the order in hand, it does not march against the wall */WAYW={m,t:time+1.2};return[P.x,P.y]}if(++WAYF>1){WAYF=0;WAYN=0;wayShut('벽 너머라 걸어서 갈 수 없어요');atkStop();P.pend=null;P.mv={x:P.x,y:P.y}/* the walk of this very moment still reads it */;WAYP=WAYQ=null;return null}}}WAYQ=m;WAYQT=time;if(!L&&dist(P,m)<15){if(!los(P.x,P.y,m.x,m.y))wayShut('벽에 막혔어요. 돌아서 다가가 주세요');return null}}else L=gridPath(P.x,P.y,m.x,m.y,14);if(!L||L.length<2)return null;WAYP={m,L,t:2.5}}
+  while(WAYP.L.length&&Math.hypot(WAYP.L[0][0]-P.x,WAYP.L[0][1]-P.y)<.3)WAYP.L.shift();if(!WAYP.L.length){WAYP=null;return null}return WAYP.L[0]}
+/* ?space=: the very moment before a blow at somebody other than the picked one, everybody's place is looked at once more. Is there a way by now, however narrow, it is taken instead of the blow. Only after three ways that led nowhere within six seconds does it strike all the same */
+let WAYX=null;function wayLast(m){if(!(window.SPACE&&SPACE.on))return false;if(!WAYX||WAYX.m!==m||time-WAYX.t>6||time<WAYX.t)WAYX={m,t:time,n:0};if(WAYX.n>2)return false;const rr=rangeP(m)-.15;let L=SPACE.heroWay(m,rr)||SPACE.heroWay(m,rr+.1),fine=0;if(!L){L=SPACE.heroWay(m,rr+.1,3);fine=1}if(!L||!L.length||wayFar(m,L))return false;WAYX.n++;WAYB=null;WAYS=0;WAYG={m,L,fine,t0:time,d:dist(P,m),max:fine?4+L.length*.2:4+SPACE.wayLen(L)};return true}
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
-  if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
+  if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){const b=wayB(target);if(b&&!wayLast(target)){const t=target;P.mv=null;P.pend=null;target=b;try{doAttack()}finally{target=t}return}if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
   /* b446: melee reach depends on the screen direction (rangeP(target)); the check above already uses it, so the hit check must too, or a target in reach but past the old all-round 1.35 got '사거리 밖' */
   const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
@@ -9506,11 +9529,11 @@ function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DU
 const BOLTS=[],GUSTS=[],FIRES=[];let procLock=false;
 /* only each class's top weapon carries an element, from +6: knight's 용비늘 대검 calls lightning down from the sky, elf's 달그늘 장궁 a gale, mage's 별그늘 지팡이 a fire burst */
 const PROCW={w_dragon:'bolt',bw_moon:'wind',st_astral:'fire',st_nebula:'fire'},procKind=()=>{const w=INV.eq.w;return w?PROCW[String(w).split('+')[0]]||null:null};const procChance=e=>e<6?0:Math.min(.2,.08+(e-6)*.015);
-function weaponProc(m,dmg){const e=enhK(INV.eq.w),pk=procKind();if(!pk||procLock||R()>=procChance(e))return;procLock=true;const wind=pk=='wind',bonus=Math.max(1,Math.round(dmg*(.5+(e-6)*.08)));
+function weaponProc(m,dmg){const e=enhK(INV.eq.w),pk=procKind();if(!pk||procLock||R()>=procChance(e))return;procLock=true;/* ?space=: the lightning and the flame of a weapon reach only those who are after the hero already, on this floor, with no wall between (B-195). A peaceful one is never drawn into the fight. The damage is as it was */const near1=t=>!(window.SPACE&&SPACE.on)||t===m||!t.pk&&!calm(t)&&(t.aggro||t.st=='chase')&&layOf(t)==layOf(P)&&los(m.x,m.y,t.x,t.y);const wind=pk=='wind',bonus=Math.max(1,Math.round(dmg*(.5+(e-6)*.08)));
   const dmgT=(t,d,tag,col)=>{t.hp-=d;t.fl=.12;t.aggro=true;t.st='chase';if(t.hp<=0&&t!==m&&!t.dead)kill(t)};
-  if(pk=='bolt'){const tg=[m,...mobs.filter(x=>x!==m&&!x.dead&&!calm(x)&&dist(x,m)<3).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,2)];
+  if(pk=='bolt'){const tg=[m,...mobs.filter(x=>x!==m&&!x.dead&&!calm(x)&&dist(x,m)<3&&near1(x)).sort((a,b)=>dist(a,m)-dist(b,m)).slice(0,2)];
     tg.forEach((t,i)=>{skfx.push({k:'tbolt',x:t.x,y:t.y,t:-i*.07,life:.55,big:i?0:1});dmgT(t,i?Math.round(bonus*.6):bonus,'벼락','#a8ecff')});SND.play('zap');shake=Math.max(shake||0,.16)}
-  else if(pk=='fire'){for(const t of mobs){if(t.dead||dist(t,m)>1.7)continue;dmgT(t,t===m?bonus:Math.round(bonus*.5),'화염','#ffb070')}FIRES.push({x:m.x,y:m.y,t:0});SND.play('zap')}
+  else if(pk=='fire'){for(const t of mobs){if(t.dead||dist(t,m)>1.7||!near1(t))continue;dmgT(t,t===m?bonus:Math.round(bonus*.5),'화염','#ffb070')}FIRES.push({x:m.x,y:m.y,t:0});SND.play('zap')}
   else{/* the gale hits only the struck target and keeps swirling round it for about 3 s */dmgT(m,bonus,'바람','#bfe8ff');for(const g of GUSTS)if(g.m===m)g.t=Math.min(g.t,.2);if(!GUSTS.some(g=>g.m===m))GUSTS.push({m,x:m.x,y:m.y,t:0,sx:P.x,sy:P.y});SND.play('swing',2)}
   procLock=false}
 /* golem rocks: three stones rise from the golem's body and circle it, then fly in an arc to the marked spot */
@@ -9648,7 +9671,7 @@ MSK.sboss=['charge','slam','nova','summon'];
 const MSK_LV=20,mobNoSk=m=>!m.t.boss&&(m.t.lv||1)<=MSK_LV;const MINION={iqueen:'fcguard',bogel:'bogm',sboss:'skull',dlord:'skel2',wwalpha:'wwolf',orcl:'orc',kscorp:'scorp',gking:'gskel',tgolem:'sgolem',flord:'fspirit'};
 const TELE=[];
 function skRange(k,dp){return k=='charge'?dp>2&&dp<6.5:k=='leap'?dp>1.8&&dp<6.5:k=='slam'?dp<1.7:k=='poison'?dp<1.25:k=='mark'||k=='volley'?dp<7.5:k=='rock'?dp>1.2&&dp<7:k=='sting'?dp>.7&&dp<5.5:k=='nova'?dp<3:k=='summon'}
-function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false)}
+function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;if(window.SPACE)SPACE.thrown=1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false);if(window.SPACE)SPACE.thrown=0}
 /* 레벨업 이펙트 (LVFX): a clean golden rise around the hero, about 1.8 s.
    ground: a soft pool of light and two thin waves rolling out over the ground
    column: a slim beam shoots up from the feet and thins away
@@ -9727,17 +9750,17 @@ function mobSkill(m,dp,dt){
   a.t+=dt;const ex=P.x-m.x,ey=P.y-m.y;if(a.k!='charge')m.face=(ex-ey)>=0?1:-1;
   const done=()=>{m.act=null;for(let i=TELE.length-1;i>=0;i--)if(TELE[i].m==m)TELE.splice(i,1)};
   if(a.k=='charge'){if(a.t<a.wind){m.lunge=.3;/* a long windup keeps its aim on the hero and locks it .6 s before the dash, as long as the short one gave to step aside */if(a.lg&&a.t<a.wind-.6){const L=dp||1;a.dx=ex/L;a.dy=ey/L;a.len=Math.min(7,L+1.2);a.tx=m.x+a.dx*a.len;a.ty=m.y+a.dy*a.len}return true}const sp=10*dt,L=Math.hypot(a.tx-m.x,a.ty-m.y);
-    if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;move(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),.3,true);m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
-    if(!a.hit&&dist(m,P)<.95){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
-  if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);m.x=a.sx+(a.tx-a.sx)*u;m.y=a.sy+(a.ty-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
-    if(u>=1){m.jz=0;if(solid(m.x,m.y)||town(m.x,m.y)){m.x=a.sx;m.y=a.sy}if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5);knock(m,.8)}shake=Math.max(shake||0,m.t.boss?.22:.13);if(window.HITFEEL)HITFEEL.quake(a.tx,a.ty,a.r,iso,!!m.t.boss);ring(a.tx,a.ty,a.r,'#c8b090',14);SND.play('die',{big:true,mob:m});done()}return true}
-  if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r){hurt(m,a.k=='nova'?1.8:1.3,a.k=='nova'?1:0);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);if(window.HITFEEL)HITFEEL.quake(m.x,m.y,a.r,iso,!!m.t.boss||a.k=='nova');ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13);m.lunge=1;done();return true}
+    if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;mobMv(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),'charge');m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
+    if(!a.hit&&(dist(m,P)<.95||window.SPACE&&SPACE.on&&SPACE.touches(m))){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
+  if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);const l_=window.SPACE&&SPACE.on?SPACE.land(m,a):null,lx=l_?l_.lx:a.tx,ly=l_?l_.ly:a.ty;m.x=a.sx+(lx-a.sx)*u;m.y=a.sy+(ly-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
+    if(u>=1){m.jz=0;if(solid(m.x,m.y)||town(m.x,m.y)){m.x=a.sx;m.y=a.sy}if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(m.x,m.y)){hurt(m,1.5);knock(m,.8)}shake=Math.max(shake||0,m.t.boss?.22:.13);if(window.HITFEEL)HITFEEL.quake(a.tx,a.ty,a.r,iso,!!m.t.boss);ring(a.tx,a.ty,a.r,'#c8b090',14);SND.play('die',{big:true,mob:m});done()}return true}
+  if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r&&openTo(m.x,m.y)){hurt(m,a.k=='nova'?1.8:1.3,a.k=='nova'?1:0);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);if(window.HITFEEL)HITFEEL.quake(m.x,m.y,a.r,iso,!!m.t.boss||a.k=='nova');ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13);m.lunge=1;done();return true}
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
-    if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
+    if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(a.tx,a.ty)){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
   if(a.k=='sting'){if(a.t<a.wind){m.shot=.4;if(R()<.3)parts.push({x:m.x,y:m.y,vx:0,vy:0,z:30,vz:20,t:0,life:.35,col:'#9ae04a'});return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of(m.t.boss?[-.22,0,.22]:[0]))eproj.push({x:m.x,y:m.y,m,t:0,k:'sting',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play('bow',{mob:m});done();return true}
-  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()<mrResist(mrP()))float(P.x,P.y,'저주 저항','#c8b8ff','sm');else{addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'});SND.play('zap',{mob:m});done();return true}
+  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(a.tx,a.ty)){hurt(m,1.5,1);if(!P.dead){if(R()<mrResist(mrP()))float(P.x,P.y,'저주 저항','#c8b8ff','sm');else{addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'});SND.play('zap',{mob:m});done();return true}
   if(a.k=='volley'){if(a.t<a.wind){m.shot=.4;return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of[-.28,0,.28])eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play(m.t.bolt?'zap':'bow',{mob:m});done();return true}
-  if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35){hurt(m,1.1);P.dot={t:4,acc:0,dps:Math.max(2,Math.round(m.t.atk*.08)),m}}done();return true}
+  if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35&&openTo(m.x,m.y)){hurt(m,1.1);P.dot={t:4,acc:0,dps:Math.max(2,Math.round(m.t.atk*.08)),m}}done();return true}
   if(a.k=='summon'){if(a.t<a.wind){if(R()<.5)parts.push({x:m.x+(R()-.5)*2,y:m.y+(R()-.5)*2,vx:0,vy:0,z:2,vz:40,t:0,life:.6,col:'#ffd080'});return true}
     const tp=MINION[m.type];for(let k=0;k<2;k++){const an=R()*6.283,x=m.x+Math.cos(an)*1.6,y=m.y+Math.sin(an)*1.6;if(!free(x,y,.3,true))continue;const T2=MT[tp];
       mobs.push({type:tp,t:T2,x,y,hx:x,hy:y,hp:T2.hp,st:'chase',wt:0,tx:x,ty:y,cd:1,fl:0,dead:false,die:0,resp:0,face:1,ph:R()*6,aggro:true,lunge:0,tmp:true,owner:m});ring(x,y,.8,'#ffd080',12)}
@@ -9776,9 +9799,11 @@ function gridPath(sx,sy,tx,ty,lim){const si=Math.floor(sx),sj=Math.floor(sy),ti=
   for(let h=0;h<qx.length;h++){const i=qx[h],j=qy[h];if(i==ti&&j==tj){const pts=[];let k=(j-oy)*W2+(i-ox);while(prev[k]!=-2){pts.push([k%W2+ox+.5,((k/W2)|0)+oy+.5]);k=prev[k]}return pts.reverse()}
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+a,nj=j+b,li=ni-ox,lj=nj-oy;if(li<0||lj<0||li>=W2||lj>=W2)continue;const k=lj*W2+li;if(prev[k]!=-1)continue;
       if(!(ni==ti&&nj==tj)&&!tPass(ni,nj))continue;if(a&&b&&(!tPass(i+a,j)||!tPass(i,j+b)))continue;prev[k]=(j-oy)*W2+(i-ox);qx.push(ni);qy.push(nj)}}return null}
+/* a monster moved by something other than its chase. With ?space= the place table is kept true, and roaming or going home does not lead through others; without it exactly the plain move */
+const mobMv=(m,dx,dy,why)=>{if(window.SPACE&&SPACE.on)SPACE.move(m,dx,dy,why);else move(m,dx,dy,.3,true)};
 function unstick(m){let best=null,bd=1e9;const ci=Math.floor(m.x),cj=Math.floor(m.y);
   for(let r=1;r<=3&&!best;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!=r)continue;const x=ci+a+.5,y=cj+b+.5;if(!free(x,y,.3,true)||RG[id(ci+a,cj+b)]!=RG[id(ci,cj)])continue;const d=Math.hypot(x-P.x,y-P.y)+Math.hypot(a,b)*.6;if(d<bd){bd=d;best={x,y}}}
-  if(best){for(let k=0;k<8;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:2,vz:30,t:0,life:.45,col:'#b8a888'});m.x=best.x;m.y=best.y}m.stuck=0;m.path=null;m.slide=null}
+  if(best){for(let k=0;k<8;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:2,vz:30,t:0,life:.45,col:'#b8a888'});m.x=best.x;m.y=best.y;if(window.SPACE&&SPACE.on)SPACE.put(m,'fix')}m.stuck=0;m.path=null;m.slide=null}
 function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1)*dt,ox=m.x,oy=m.y;
   if(m.slide&&m.slide.t>0){m.slide.t-=dt;move(m,m.slide.dx*sp,m.slide.dy*sp,.3,true);if(Math.hypot(m.x-ox,m.y-oy)>sp*.35)return false;m.slide=null}
   let tx=P.x,ty=P.y;if(m.path&&m.path.length){m.pt-=dt;const[wx,wy]=m.path[0];if(Math.hypot(wx-m.x,wy-m.y)<.25)m.path.shift();if(m.path.length){tx=m.path[0][0];ty=m.path[0][1]}if(m.pt<=0)m.path=null}
@@ -10343,7 +10368,7 @@ function midPick(e){if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.off
 addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;if(!midHeld)midPick(e);midHeld=true;midT=0},true);
 addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;midPick(e);midHeld=true;midT=0},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
-function mobAt(sx,sy){sx/=ZM;sy/=ZM;/* click area follows the body: centre at mid-height, radius grows with size (small ones keep a finger-sized minimum) */let b=null,bd=1;for(const m of FOES()){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
+function mobAt(sx,sy,touch){sx/=ZM;sy/=ZM;if(window.CROWD&&CROWD.on&&!(window.DUEL&&DUEL.on))return CROWD.pick(MVIS,sx,sy,target,touch);/* click area follows the body: centre at mid-height, radius grows with size (small ones keep a finger-sized minimum) */let b=null,bd=1;for(const m of FOES()){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
 let lastMC=null;
 /* b588 PC right click: each press moves the target to the next monster under the mouse, however they overlap, and comes round to the first again.
    Only the target changes (like X): no walking, and a running attack on the old target stops. RCLK keeps the round (l: monsters in order, x/y: where the mouse was),
@@ -10370,7 +10395,7 @@ cv.addEventListener('pointerdown',e=>{
   if(window.HOMES){if(npc&&HOMES.leave(npc.x,npc.y)){mobHold=null;P.talk=npc.inside?null:npc;return}const h=npc?null:HOMES.doorAt(e.offsetX/ZM,e.offsetY/ZM,tch,ZM);if(h){mobHold=null;HOMES.enter(h);return}}
   if(npc){mobHold=null;P.pend=null;if(npc.inside&&window.SHOPW&&npc.inside.F){if(SHOPW.isIn(npc.inside))openShop(npc);else SHOPW.enter(npc.inside);return}if(npcNear(npc))openShop(npc);else{const dr=npc.inside?bldDoor(npc.inside):null;P.mv=dr?{x:dr.x+dr.ox*.6,y:dr.y+dr.oy*.6}:{x:npc.x,y:npc.y};P.talk=npc}return}
   P.talk=null;
-  const m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);
+  const m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY,e.pointerType!='mouse');
   if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
   OSEL=null;/* clicking a monster or the ground lets go of the selected adventurer */
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
@@ -10402,7 +10427,7 @@ const CURK=['hov','atk','dis','itm'];let curM=null;
 function curSet(k){if(cv._ck===k)return;cv._ck=k;for(const c of CURK)cv.classList.toggle(c,c===k);const cp=document.getElementById('curPre');if(cp)cp.style.width=cp.style.width=='5px'?'4px':'5px'}
 /* cursor-only copy of mobAt's hit test that walks just the monsters drawn this frame (MVIS, a few dozen) instead of every monster
    in the world (~7,900, ~0.4ms a call), so it is cheap enough to run each frame. Clicks and targeting still use mobAt, unchanged. */
-function curMob(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
+function curMob(sx,sy){sx/=ZM;sy/=ZM;if(window.CROWD&&CROWD.on&&!(window.DUEL&&DUEL.on))return CROWD.pick(MVIS,sx,sy,target);let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
 function dropAt(sx,sy){sx/=ZM;sy/=ZM;const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(Math.hypot(sx-X,sy-(Y-4))<18)return d}return null}
 function curUpd(){const q=curM;if(!q||!started||document.body.classList.contains('touch')){curSet(null);return}
   if(npcAt(q.x,q.y)||shopDoorAt(q.x,q.y)||window.HOMES&&HOMES.doorAt(q.x/ZM,q.y/ZM,0,ZM)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
@@ -12040,7 +12065,7 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
       glow(hx,hy,9,'130,225,255',.6);
       if(u>.6){const sh=(u-.6)/.4;ctx.fillStyle=`rgba(160,240,235,${.3*sh})`;ctx.beginPath();ctx.ellipse(X,Y,6*sh,3*sh,0,0,6.283);ctx.fill()}}
     else if(f.f2&&window.FX2&&FX2.r){if(f.k=='sigil'&&f.f2==1)FX2.spark(ctx,X,Y,22+u*12,u,f.x*5)}
-    else if(f.k=='ring'){const rr=f.R*HW*1.42*(.3+.9*Math.sqrt(u)),a=(1-u);ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.strokeStyle=`rgba(${f.c},${.9*a})`;ctx.lineWidth=5*a+1;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();ctx.strokeStyle=`rgba(255,255,245,${.7*a})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,rr*.94,0,6.283);ctx.stroke();ctx.restore()}
+    else if(f.k=='ring'){const rr=f.R*HW*1.42*(.3+(f.R>2&&window.CROWD&&CROWD.on?.7:.9)*Math.sqrt(u)),a=(1-u);/* ?crowd=1: an area spell's ring ends exactly at the radius that is judged */ctx.save();ctx.translate(X,Y);ctx.scale(1,.5);ctx.strokeStyle=`rgba(${f.c},${.9*a})`;ctx.lineWidth=5*a+1;ctx.beginPath();ctx.arc(0,0,rr,0,6.283);ctx.stroke();ctx.strokeStyle=`rgba(255,255,245,${.7*a})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,rr*.94,0,6.283);ctx.stroke();ctx.restore()}
     else if(f.k=='burst'){const a=1-u,cy=Y-14,S=f.s||1;if(!f.sp){f.sp=[];for(let k=0;k<f.n;k++)f.sp.push([R()*6.283,.6+R()*.8])}
       glow(X,cy,26*S*(.5+u),f.c,.6*a);
       ctx.strokeStyle=`rgba(${f.c},${a})`;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const[an,sp]of f.sp){const r1=(6+u*30*sp)*S,r0=r1*.45;ctx.moveTo(X+Math.cos(an)*r0,cy+Math.sin(an)*r0*.7);ctx.lineTo(X+Math.cos(an)*r1,cy+Math.sin(an)*r1*.7)}ctx.stroke()}
@@ -12320,9 +12345,9 @@ function frost(){if(!ready('sk:frost','staff')||P.skCd>0)return;const m=needT(sp
   shoot('mb',m,1,{spd:MAG.frost,life:2,fly:iceFly,boom:(q,t)=>{FX.push({k:'ice',x:t.x,y:t.y,t:0,life:.6});SND.play('zap');if(!t.dead){t.slowU=time+3;SLOW.add(t)}}})}
 /* one spell action, as long as 화염구's: it shares that wait, so another spell never comes on top of the normal casting pace */
 function act(m,sh,cv){const cd=.96/(P.spdMul||1);P.lastAtk=time;P.skCd=Math.max(P.skCd,cd);P.atkCd=Math.max(P.atkCd,cd);P.shotT=sh;P.cv=cv;faceTo(m);setTarget(m)}
-function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-P.x,uy=f.y-P.y,x0=P.x,y0=P.y;let go=0;
+function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-P.x,uy=f.y-P.y,x0=P.x,y0=P.y;let go=0;const sp=window.SPACE&&SPACE.on;let gx=x0,gy=y0,gg=0;/* 공간 엔진: 순간이동은 몬스터 머리 위를 넘지만 몸 위에 내려서지는 않는다 */
   /* short steps through the usual walking test, so walls, water and gates stop it as they stop a walk */
-  for(let i=0;i<30;i++){const ox=P.x,oy=P.y;move(P,ux*.1,uy*.1,.26,false);const g=(P.x-ox)*ux+(P.y-oy)*uy;if(g<.05){P.x=ox;P.y=oy;break}go+=g}
+  if(sp)SPACE.raw=1;for(let i=0;i<30;i++){const ox=P.x,oy=P.y;move(P,ux*.1,uy*.1,.26,false);const g=(P.x-ox)*ux+(P.y-oy)*uy;if(g<.05){P.x=ox;P.y=oy;break}go+=g;if(sp&&SPACE.room(P.x,P.y)){gx=P.x;gy=P.y;gg=go}}if(sp){SPACE.raw=0;P.x=gx;P.y=gy;go=gg}
   if(go<.4){P.x=x0;P.y=y0;float(P.x,P.y,'막혀 있어요','#ddd');return}
   pay('sk:blink');P.mv=null;P.pend=null;mobHold=null;P.vx=P.vy=0;SND.play('teleIn');FX.push({k:'steps',x:x0,y:y0,x2:P.x,y2:P.y,t:0,life:.8})}
 
@@ -12346,7 +12371,7 @@ function step(dt){if(!started)return;
   if(AIM){const m=AIM.m;AIM.t+=dt;P.atkCd=Math.max(P.atkCd,.1);if(m.dead)AIM=null;else{faceTo(m);/* bow held drawn until the shot */P.cv='';P.shotT=AIM.t<.12?.32-AIM.t:.2;
     if(AIM.t>=.6){AIM=null;if(dist(P,m)<=rangeP()+1.5&&los(P.x,P.y,m.x,m.y)){SND.play('bow');P.shotT=.16;shoot('arrow',m,1.6,{sk:1,fly:aimArrow,boom:(q,t)=>FX.push({k:'pierce',x:t.x,y:t.y,a:q.an||0,t:0,life:.32})})}else blockedMsg()}}}
   if(MV){MV.t+=dt;const w=Math.min(15*dt,MV.len-MV.go),n=Math.max(1,Math.ceil(w/.12));let g=0;for(let i=0;i<n;i++){const ox=P.x,oy=P.y;move(P,MV.ux*w/n,MV.uy*w/n,.26,false);g+=Math.hypot(P.x-ox,P.y-oy)}MV.go+=g;P.walk+=g*2;if(g<w*.4||MV.go>=MV.len-.01||MV.t>.4)MV=null}
-  for(let i=PUSH.length-1;i>=0;i--){const q=PUSH[i],m=q.m;if(m.dead||m.pk){PUSH.splice(i,1);continue}const u0=q.t/q.dur;q.t+=dt;const u1=Math.min(1,q.t/q.dur),e=u=>1-(1-u)*(1-u),d=q.len*(e(u1)-e(u0));m.hs=Math.max(m.hs||0,.06);move(m,q.ux*d,q.uy*d,.3,true);if(u1>=1)PUSH.splice(i,1)}
+  for(let i=PUSH.length-1;i>=0;i--){const q=PUSH[i],m=q.m;if(m.dead||m.pk){PUSH.splice(i,1);continue}const u0=q.t/q.dur;q.t+=dt;const u1=Math.min(1,q.t/q.dur),e=u=>1-(1-u)*(1-u),d=q.len*(e(u1)-e(u0));m.hs=Math.max(m.hs||0,.06);mobMv(m,q.ux*d,q.uy*d,'knock');if(u1>=1)PUSH.splice(i,1)}
   for(const m of SLOW)if(m.dead||!(m.slowU>time))SLOW.delete(m)}
 
 /* ==================== drawing ====================
@@ -13486,7 +13511,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     /* b571: attack pressed with the stick held: once the stick is let go (within 1.5 s) the hero stands and keeps striking that monster, if it is still picked and in reach */
     if(atkNext){const q=atkNext;if((q.t-=dt)<=0||q.m.dead||target!==q.m)atkNext=null;else if(!manual){atkNext=null;if(!mobHold&&dist(P,q.m)<=rangeP(q.m)+.3&&los(P.x,P.y,q.m.x,q.m.y))atkLock(q.m,true)}}
     if(mOnce&&(mobHold!==mOnce.m||atkSeq>mOnce.n)){if(mobHold===mOnce.m&&!(mPress&&mPress.m===mobHold))mobHold=null;mOnce=null}
-    if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
+    if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){const b=wayB(m);if(b){P.mv=null;P.pend=null;faceTo(b);if(P.atkCd<=0)doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}
     if(groundHold&&!mobHold&&!blockUI()){P.mv=toWorld(holdPos.x,holdPos.y);P.pend=null}
     if(window.SHOPW)SHOPW.tick(dt);if(window.HOMES)HOMES.tick(dt);if(P.talk&&dist(P,P.talk)<(P.talk.inside?2.5:P.talk.kind=='hunt'?2.1:1.6)){const n=P.talk;P.talk=null;P.mv=null;openShop(n)}
@@ -13495,15 +13520,15 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const gw=P.pend?null:DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y):DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
-        if(P.pend&&L<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
-        else if(L<(groundHold?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
+      if(P.mv){const gw=P.pend?wayP(P.pend,dt):DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y):DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+        if(P.pend&&(gw?dist(P,P.pend):L)<=rangeP(P.pend)-(window.SPACE&&SPACE.on&&WAYT>.12?.01/* held up at a wall a hand's breadth short of where it likes to stand, and yet in reach: it strikes */:.1)){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
+        else if(L<(groundHold?.35:.08)&&!(gw&&P.pend&&window.SPACE&&SPACE.on)/* a point on its way round, not the end of it */)P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */
     if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold){dx=dy=0;P.vx=P.vy=0}
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
-      if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
+      if(spd>.05){const ox=P.x,oy=P.y;if(window.SPACE)SPACE.own=dt;move(P,P.vx*dt,P.vy*dt,.26,false);if(window.SPACE)SPACE.own=0;const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;WAYT=P.pend&&spd>1&&moved<.4?WAYT+dt:Math.max(0,WAYT-dt*2);
         if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
         /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp)SND.play('step',T[id(Math.floor(P.x),Math.floor(P.y))]==STONE);if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
@@ -13521,30 +13546,33 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   if(P.psnF>0)P.psnF=Math.max(0,P.psnF-dt*2.2);if(P.dot&&!P.dead){P.psnB=(P.psnB||0)-dt;if(P.psnB<=0){P.psnB=.09+R()*.08;const a=R()*6.283,r=R()*.28;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:0,vy:0,z:8+R()*34,vz:18+R()*16,fl:1,t:0,life:.7+R()*.5,col:R()<.7?'#8ef04a':'#c8ff8a'})}}
   if(P.dot){if(P.dead||safe)P.dot=null;else{P.dot.t-=dt;P.dot.acc+=dt;if(P.dot.acc>=1){P.dot.acc-=1;P.hp-=P.dot.dps;P.psnF=1;P.last=0;void 0;if(P.hp<=0){P.hp=1}}if(P.dot.t<=0)P.dot=null}}
   for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])target=null;mobs.splice(k,1)}
-  const PLAY=DLAY;
+  const PLAY=DLAY,CW=window.SPACE&&SPACE.on?SPACE:window.CROWD&&CROWD.on?CROWD:null;/* ?space=s|e (world/space.js), ?crowd=1 (world/crowd.js) */if(CW)CW.begin(mobs,dt);
   for(const m of mobs){if(m.pk)continue;
-    if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
+    if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.SPACE&&SPACE.on)SPACE.put(m,'spawn');if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
     if(m.t.guard){guardAI(m,dt);continue}
     /* monsters far from the player sleep until someone comes near: the wide field holds thousands */
-    if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56)continue;
+    if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56&&!(m.st=='return'&&CW===window.SPACE&&CW))continue;/* one on its way home walks on to its place (space.js), else it would sleep half way */
     m.cd-=dt;m.fl-=dt;if(m.hs>0){m.hs-=dt;if(m.st=='chase'&&!m.dead&&!(m.ak>0))continue}m.lunge=Math.max(0,m.lunge-dt*4);if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am==2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am==1&&pk>.4&&m.ak<=.4&&m.t.boss)shake=Math.max(shake||0,.18)}m.ph+=dt;
     if(m.lay==null)m.lay=DLAY;const dp=m.lay===PLAY?dist(m,P):999,dh=Math.hypot(m.x-m.hx,m.y-m.hy);
-    if(m.st=='return'){const L=dh||1;move(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,.3,true);m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
+    if(m.st=='return'&&window.SPACE&&SPACE.on){if(m.lay!==PLAY)continue;/* on another floor: the ground under it is not loaded. */ /* it finds its way round what stands between, on foot (space.js) */const f=SPACE.home(m,m.t.spd*1.4*dt);m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||f>1&&(dh<2.5||dh<4&&SPACE.taken(m))/* somebody stands on the very spot */){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}continue}
+    if(m.st=='return'){const L=dh||1;mobMv(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,'home');m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
     if(started&&!P.dead&&m.aggro&&m.st!='chase')m.st='chase';
     if(m.st=='chase'){
       const hr=RG[id(Math.floor(m.hx),Math.floor(m.hy))];if(safe||hr&&RG[id(Math.floor(P.x),Math.floor(P.y))]!=hr){m.sw=(m.sw||0)+dt;if(m.sw>5){m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}}else m.sw=0;
       if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
-      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
+      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);const cw=CW&&!m.t.boss?CW.go(m,dt,dp):dp>rr||!los(m.x,m.y,P.x,P.y)?1:0;if(cw===3){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}if(cw){const bx=m.x,by=m.y;/* where a boss stood: with ?space= it does not walk through the others */if(cw===1&&(mobChase(m,dt,dp)||m.t.boss&&window.SPACE&&SPACE.on&&SPACE.heavy(m,bx,by,dt))){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
       else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{
+      if(dh>6&&m.wt<=dt&&!m.aggro&&window.SPACE&&SPACE.on){m.st='return';m.path=null;continue}
       m.wt-=dt;if(m.wt<=0){m.wt=2+R()*3;if(R()<.65){const a=R()*6.28,r=R()*2.5;m.tx=m.hx+Math.cos(a)*r;m.ty=m.hy+Math.sin(a)*r}}
-      const ex=m.tx-m.x,ey=m.ty-m.y,L=Math.hypot(ex,ey);if(L>.1){const s=m.t.spd*.45*dt/L,ox=m.x;move(m,ex*s,ey*s,.3,true);m.face=(ex-ey)>=0?1:-1;if(m.x==ox&&Math.abs(ey*s)>0&&m.y==m.y){}}
+      const ex=m.tx-m.x,ey=m.ty-m.y,L=Math.hypot(ex,ey);if(L>.1){const s=m.t.spd*.45*dt/L,ox=m.x;mobMv(m,ex*s,ey*s,'roam');m.face=(ex-ey)>=0?1:-1;if(m.x==ox&&Math.abs(ey*s)>0&&m.y==m.y){}}
     }
   }
+  if(CW)CW.end(dt);
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
     if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
@@ -16136,6 +16164,7 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
   if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
+  if(!m.dead&&window.SPACE&&SPACE.on){const a=SPACE.look(m);if(a!=null)m._afa=a}
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
   const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1):null;/* ?feel=t: the attack frame follows the real blow */
   if(window.FX2&&FX2.v){const k=FX2.rear(m);if(k!=null)m._ft=k;else FX2.warm(m.type)}/* B-136: the tail rears before a sting (drawing only) */
@@ -16214,7 +16243,7 @@ function mnvLit(A,ds,lo=.22,up=0){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.s
     g.putImageData(d,0,0)}catch(e){c=null}
   M.set(key,c);return c}
 const FRG3=FRS.has('G3')?{orc:1,goblin:1,slime:1,bslime:1}:null,FRF=FRS.has('F'),FRFT={fhound:1,fimp:1,lslime:1,salam:1,fspirit:1},FHOLE=[];
-function drawMobArt(m,A){const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
+function drawMobArt(m,A){if(window.CROWD&&CROWD.on)m._art=A;/* what is on screen, for choosing by sight */const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
   figCast(m,m.x,m.y,A.im,A.sx,A.sy,A.w,A.h,-A.fx*sc,-A.fy*sc,A.w*sc,A.h*sc,A.flip,m.dead?Math.max(0,Math.min(1,(m.die-.3)/.25)):1);
   if(m.dead)ctx.globalAlpha*=Math.min(1,m.die/.22);
   else if(fl){const k=m.fl/.12;ctx.rotate(-(m.face||1)*.08*k);ctx.scale(1+.04*k,1-.05*k)}
@@ -16344,14 +16373,16 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   const k=Math.sin(Math.PI*Math.min(1,p/.5));ctx.translate(f*k*9,0);ctx.rotate(f*k*.17);
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
+/* the name under the mouse; with ?crowd=1 / ?space= a finger leaves none behind, so only the chosen one is named */
+const hovN=m=>m==hover&&!(window.CROWD&&CROWD.on&&!curM);
 function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
-  if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy0=Y-mobHeadH(m)+oy,show=m==target||m==hover,hb=m.hp<m.t.hp||show;
+  if(m.dead)return;let[X,Y]=iso(m.x,m.y);const hy0=Y-mobHeadH(m)+oy,show=m==target||hovN(m),hb=m.hp<m.t.hp||show;
   /* b480 (user: "몬스터 공격시 HP바가 점점 위로 올라가"): the plate always stays over its own monster's head. The b458/b460 lift that moved a
      nearby target's plate up above the hero's head is gone; the bar no longer rises while fighting. */
   if(!hb&&!show)return;
   const plate=(hy,al)=>{if(al<=.01)return;ctx.save();ctx.globalAlpha*=al;const top=npBarTop(hy,5);
-    if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
-    if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
+    const tk=m==target&&window.CROWD&&CROWD.on;/* the chosen one is told by its name alone (user, 2026-12-24): no gold on the body, the bar or the ground, only a slightly larger name */if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
+    if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${tk?'bold ':''}${((tk?11.5:10.5)/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=(tk?3:2.4)/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
     ctx.restore()};
   plate(hy0,1);
 }
@@ -16366,7 +16397,7 @@ function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,HB=[PX-hNw,hT-2,PX+hNw,hT+8+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
+  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||hovN(m),hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
   L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=PNB.slice(),U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
@@ -16374,8 +16405,8 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
     if(!ok){m._lpy=0;continue}
-    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if(U3&&l.pr==2&&!P.dead){/* ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
-    const nn=l.pr==2&&!P.dead&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if((U3||window.CROWD&&CROWD.on)&&l.pr==2&&!P.dead){/* never sideways: it belongs over its own monster's head (user, 2026-12-25). ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
+    const nn=l.pr==2&&!P.dead&&!(window.CROWD&&CROWD.on)/* there it has stepped above or below the hero's bar, and the name must not be missing */&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -16584,7 +16615,7 @@ function draw(){
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
   }if(window.LANES)LANES.push(list,visR(360,window.SOLBIG?560:480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights,people:NET.list().map(r=>({x:r.dx,y:r.dy})).concat(P)});if(window.SOLBIG&&!DLAY)SOLBIG.push(list,{W,H,NK,lights,look:(m,i,j)=>{const L=clT(i,j);return L?CLARITY.img(m,L):m}});if(window.HOMES)HOMES.push(list);if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
-  if(target&&!target.duel/* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
+  if(target&&!target.duel&&!(window.CROWD&&CROWD.on)/* ?crowd=1, ?space=: the name alone tells who is chosen. */ /* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(d.x,d.y,d.x+d.y-.1):d.x+d.y-.1,k:1,e:d});
   /* only monsters near the screen go into the draw list: the field holds thousands */
   {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
@@ -16600,7 +16631,7 @@ function draw(){
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>P.x+P.y&&Math.abs(X-PX)<62&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: the painted drake bones are wider than the old ones, so they fade over their whole width */if(FIREART&&it.o==44&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<60&&PY<Y+6&&PY>Y-80)a=.38;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
     else if(it.k==9)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(window.ICEFX)ICEFX.under(ctx,m,X,Y,time);if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type])drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}if(window.ICEFX)ICEFX.over(ctx,m,X,Y,time);
-        if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=isoP();const f=warpF();drawWarpGround(X,Y);if(f<=0){if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
+        if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-(window.CROWD&&CROWD.on?heroHeadH()*.6:6)&&Y>PY-heroHeadH()+8)HCROWD=true/* ?crowd=1: one that hides no more than the legs stays in front, as it stands; the hero is lifted out only when his body would be covered */}}}else if(!P.dead){const[X,Y]=isoP();const f=warpF();drawWarpGround(X,Y);if(f<=0){if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     /* b383 test: ?sprite=knight&walk=c8 plays the knight's 5-frame fall from the sprite sheet; null keeps the 3D body below */
     else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=isoP(),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=isoP(),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
@@ -16701,6 +16732,7 @@ function draw(){
   if(!P.dead&&!(window.DUEL&&DUEL.on)){const[X,Y]=isoP(),top=pHpTop(Y),x0=X-19;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0,top,38,6);const r=P.hp/maxHp();ctx.fillStyle=r>.5?lin(ctx,0,top,0,top+6,['#8ff09a','#36a845']):r>.25?'#f0c35a':'#e2574c';ctx.fillRect(x0+1,top+1,36*r,4);/* b439: the player's own name stays off the hero (it is on the HUD); on PC it shows while the mouse points at the hero */if(P._nk)PNT.push([P.nm||defName(),X,Y-heroHeadH(),'#fff2cf',P._nk])}
   for(const a of PNT)pnText(...a);
   ctx.textAlign='center';
+  if(window.SPACE&&SPACE.draw)SPACE.draw(ctx,mobs);/* ?spacedbg=1 */
   for(const f of floats){const[X,Y]=iso(f.x,f.y);const k=f.t/1.1;ctx.globalAlpha=k<.7?1:1-(k-.7)/.3;ctx.font=`${f.big=='sm'?'bold 9px':f.big?'bold 22px':'bold 16px'} "Gowun Dodum",sans-serif`;ctx.lineWidth=f.big=='sm'?3:4;ctx.strokeStyle='rgba(0,0,0,.8)';const y=Y-40-f.t*34+(f.oy||0);ctx.strokeText(f.txt,X+f.ox,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,X+f.ox,y)}
   ctx.globalAlpha=1;
   if(!EDGE||EDGE.w!=W||EDGE.h!=H){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.38,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(5,10,8,.36)');EDGE={w:W,h:H,g}}ctx.fillStyle=EDGE.g;ctx.fillRect(0,0,W,H);
@@ -16941,6 +16973,8 @@ addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.a
 {const back=()=>{if(started)return;sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
 $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');openShop0(I.n)}};$('intOut').onclick=()=>exitShop();$('intCv').onclick=()=>{const I=window.__INT;if(I.on&&I.n&&!uiOpen)openShop0(I.n)};
 if(window.MOBSIZE)MOBSIZE(MT);
+if(window.SPACE)SPACE.init({solid,folk:()=>NET.list()/* other players near, monsters go round them */,arm:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return BAL_RANGE.melee*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}])/* how far a blade reaches that way */,hwalk:(dx,dy,r)=>{SPACE.raw=1;try{move(P,dx,dy,r,false)}finally{SPACE.raw=0}},seen:m=>MVIS.includes(m)/* drawn in the last picture */,P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),hfree:(x,y,s)=>free(x,y,s?.262:.31,false),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
+if(window.CROWD)CROWD.init({P,chase:mobChase,target:()=>target,HW,HH,free,los,move,iso,ZM:()=>ZM,vis:()=>MVIS,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,swing:m=>rangeP(m),height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});
 if(ACCT)$('goBtn').focus();

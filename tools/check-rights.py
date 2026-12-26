@@ -115,3 +115,18 @@ for r in proof:
 art=rows('rights/art35.csv')
 check(len(art)==1133 and {r[0]:r[1] for r in art}=={r[0]:r[1] for r in visual if r[2]=='그림·아이콘'},'art records')
 print('OK: 35 Sound files, 30 sources, 1133 image records')
+
+# Evidence coverage only. This does not grant a license.
+follow=rows('rights/art42.csv')
+prior={r[0]:r[1] for r in rows('rights/art236.csv') if r[3]=='변경 이력'}
+check(len(prior)==len(follow)==42 and prior=={r[0]:r[1] for r in follow},'art42 selection')
+check({r[0] for r in follow if r[3]=='제외'}=={'qa/hunt/hero.jpg'},'art42 QA')
+for r in follow:
+    check(prior[r[0]]==dict((x[0],x[1]) for x in visual).get(r[0]) and len(r[2])==64,r[0])
+    if r[4]=='보관 후보 대조':
+        check(len(r[6])==64 and r[7] and .96<=float(r[8])<=1,r[0])
+    if '--tree' not in sys.argv:
+        check(hashlib.sha256(Path(r[0]).read_bytes()).hexdigest()==r[2],r[0])
+from collections import Counter
+check(Counter(r[4] for r in follow)=={'보관 후보 대조':24,'가공 재현':8,'원본명과 제작 도구':6,'최초 출처 미상':3,'검수 전용':1},'art42 groups')
+print('OK: 42 evidence rows checked, not a rights clearance')

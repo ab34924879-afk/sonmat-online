@@ -200,8 +200,8 @@ function open(m,x,y,f){f=f||1;vec(m,G.P.x-x,G.P.y-y);const px=VX,py=VY;for(const
 let rel=0;/* counts every place given back */const FULL=new Map();/* kind of monster -> [rel, hero x, y] when there was no room at the front for it: until something is given back or the hero moves there is no use in looking again */
 const VACP=[0,0];/* the place at the front that was given up last */
 /* where somebody last stood at the front: a gap that is just wide enough is found there at once, however the search happens to lie */
-const LEFT=[];
-const free_=m=>{const s=m._sp;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0};
+const LEFT=[],DEATH=[];
+const free_=m=>{const s=m._sp;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0};
 const wipe=m=>{const s=m._sp;free_(m);s.no=0;s.stop=0;s.bl=0;s.yu=0;s.cl=0;s.v=0};
 /* may m have the ground (px,py: its side there) at (x,y): on open ground, on nobody who stands, on no landing place. 0: yes, else what is wrong: 1 not a number, 2 wall, 3 a body, 4 a landing place */
 function wrong(m,x,y,px,py){if(!(isFinite(x)&&isFinite(y)&&isFinite(px)&&isFinite(py)))return 1;if(!G.free(x,y))return 2;for(const o of near(x,y,NR(m),NB))if(o!==m&&stands(o)&&sep(x,y,px,py,o.x,o.y,o._sp.px,o._sp.py)<need(m,o)-.05)return 3;for(const o of AIR){const g=o._sp.g;if(o!==m&&g&&sep(x,y,px,py,g[0],g[1],g[2],g[3])<need(m,o)-.05)return 4}return 0}
@@ -427,8 +427,23 @@ function stroll(m,d,R){const s=m._sp,P=G.P;if(now<strT||s.ask)return false;
   /* Local directions around its own feet, not points on a ring around the hero. */
   for(let i=0;i<12;i++){const a=rn*TAU+i*TAU/12,l=.45+.65*((rn*13+i*.382)%1),x=m.x+cos(a)*l,y=m.y+sin(a)*l,q=hyp(x-P.x,y-P.y);if(q<R+.25||q>Math.max(d+.15,R+K.wait)||!G.free(x,y)||!clear(m,x,y,1)||!open(m,x,y,1.08)||!G.los(x,y,P.x,P.y))continue;const c=crowdAt(m,x,y)+l*.18+Math.max(0,q-d)*.85;if(c<bc&&straight(m,x,y)){bc=c;b=[x,y]}}
   if(!b)return false;go2(m,b,2);if(!s.g)return true;s.sl=1;S.stat.stroll=(S.stat.stroll||0)+1;return true}
+/* R3 candidate: when a melee front falls, try the actual newly freed ground
+   before a broad replan. Prefer a direct unobstructed approach, never steal a
+   reservation or shorten the player's escape window. */
+function takeDeath(m){const s=m._sp,P=G.P;if(s.h!==2||s.tight||m.t.ranged||m.ak>0||m.act||HV[2]>0||!DEATH.length||!MV.some(o=>o.t.ranged&&!o.dead))return false;
+  for(const q of DEATH.slice().sort((a,b)=>hyp(m.x-a[0],m.y-a[1])-hyp(m.x-b[0],m.y-b[1]))){
+    if(q[2]<now||q[3]!==layer||hyp(P.x-q[4],P.y-q[5])>=K.shift||hyp(m.x-q[0],m.y-q[1])>4)continue;
+    for(const [u,v] of [[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15],[.15,.15],[-.15,.15],[.15,-.15],[-.15,-.15]]){
+      const x=q[0]+u,y=q[1]+v;
+      UN+=6;if(!S.fits(m,x,y)||no(m,x,y)||!open(m,x,y)||!straight(m,x,y))continue;
+      s.way=null;if(!turns(m,[x,y]))continue;go2(m,[x,y],1);
+      if(s.g){S.stat.deathFill=(S.stat.deathFill||0)+1;return true}
+    }
+  }
+  return false}
 function plan(m){const s=m._sp,P=G.P;S.stat.plan++;if(m.dead||!s.on||s.h===1||s.h===3){s.two=0;return}const old=s.g;s.g=null;const d=cdist(m);let f1=false;
   /* somebody has fallen and the hero makes for the gap: for the first two seconds nobody new sets out to shut it again. Whoever is on his way already goes on */if(K.gapt&&s.h===2&&now-hwant<.3&&now-hwant0<K.gapt&&d>reachC(m,m.x-P.x,m.y-P.y)*.985){s.g=old;s.ck=now+.2+s.cr*.1;return}
+  if(takeDeath(m))return;
   if(!s.two&&d<reachC(m,m.x-P.x,m.y-P.y)+5&&HV[2]<=.12&&(d<reachC(m,m.x-P.x,m.y-P.y)+.2||!nope(m))){/* who stands right behind the front looks for itself: the gap may be a hand's breadth away */f1=true;const old1=z=>z&&now<z[3]&&z[0]===rel&&z[1]===P.x&&z[2]===P.y;if(!old1(s.fz)&&!(old1(FZ.get(m.type))&&same(m,FZ.get(m.type))))for(let i=0;i<2;i++){const fl=s.fu>now&&(i||s.fr===rel)/* since somebody left, the quick look comes first again: the squares of the flood are coarse and miss narrow gaps */&&flood(m),g=place(m,1,fl);if(!g){if(fl){s.fz=[rel,P.x,P.y,now+1.2,W1.id];if(s.no<=now)FZ.set(m.type,s.fz);if(!m.t.ranged){if(s.no<=now)FULL.set(fkey(m),[rel,P.x,P.y,now+.8,W1.id]);moveup(m)}}/* nothing to be had until somebody leaves or the hero moves */else{s.fu=now+4;s.fr=rel;if(UN<K.work*.6)continue}break}const w0=s.h;if(reach(m,g)){go2(m,g,1);return}s.h=w0;deny(m,g[0],g[1],1);s.fu=now+4;s.fr=rel;if(UN>K.work*.35)break/* the next one is tried another moment */}if(s.h===2)moveon(m)}
   if(s.h===2&&s.tight){/* no ground of its own: any place it can get to will do */s.way=null;s.vc=vac;for(const k of ONE){if(k>0&&(f1||s.two))continue;if(UN>K.work*.45&&s.two<2){s.two=s.two?2:1;ask(m);return}/* the rest another moment */const g=place(m,k<0?2:1);if(g&&(k<0?way:reach)(m,g)){s.two=0;go2(m,g,k<0?2:1);return}}if(UN>K.work*.45&&s.two<2){s.two=2;ask(m);return}s.two=0;const g=spot(m,m.x,m.y,3.4,m.x,m.y);UN+=300;if(g&&way(m,g))go2(m,g,hyp(g[0]-P.x,g[1]-P.y)<=lim(m,g[0],g[1])?1:2);return}
   if(s.h===2){s.way=null;if(UN>K.work*.45&&!s.two){s.two=1;ask(m);return}s.two=0;const nr=d>s.wd+.45||d>reachC(m,m.x-P.x,m.y-P.y)+1.1,cv=now>s.mvt?cover(m,m.x,m.y):0,g=(nr||cv>K.cov)&&now>=s.nw?place(m,2):null;s.vc=vac;if(!g)return;const e=hyp(g[0]-P.x,g[1]-P.y);
@@ -629,7 +644,7 @@ const heroGo=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);if(L<1e-9)return;if(now-hwa
   if(now-jt>.6){jt=now;jx=X;jy=Y;jl=0}jl+=L;if(now-jt>=.33){if(hyp(P.x-jx,P.y-jy)<jl*.2){stk=now;if(now>=jam){jw=Math.min(1.2,jw+.4);jam=now+jw;jux=ux;juy=uy}}else if(now>=jam)jw=0;jt=now;jx=P.x;jy=P.y;jl=0}};
 let mobs0=[];
 const NEWS=[],WAS=[];let gen=0;let cold=false;/* switched on while the game runs: they are in sight already */
-S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer(),jump=l!==layer||hyp(P.x-HV[0],P.y-HV[1])>4;NEWS.length=0;if(l!==layer){layer=l;FULL.clear();FZ.clear();TER.clear();FT2.clear();EDG.clear();ftT=0;fcur=-1;FO[0].lay=FO[1].lay=-1;/* other ground: a map half made of the last one is thrown away */ver++}if((terT+=dt)>5){terT=0;TER.clear()}
+S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer(),jump=l!==layer||hyp(P.x-HV[0],P.y-HV[1])>4;NEWS.length=0;for(let i=DEATH.length-1;i>=0;i--){const q=DEATH[i];if(q[2]<now||q[3]!==l||hyp(P.x-q[4],P.y-q[5])>=K.shift)DEATH.splice(i,1)}if(l!==layer){layer=l;DEATH.length=0;FULL.clear();FZ.clear();TER.clear();FT2.clear();EDG.clear();ftT=0;fcur=-1;FO[0].lay=FO[1].lay=-1;/* other ground: a map half made of the last one is thrown away */ver++}if((terT+=dt)>5){terT=0;TER.clear()}
   WAS.length=0;for(const m of ALL)WAS.push(m);gen++;for(const m of mobs)if(m._sp)m._sp.gen=gen;
   /* taken out of the game's list since (a summon that fades, a floor cleared): what it held goes back at once, and nothing it asked for is looked into any more */
   for(const m of WAS){const s=m._sp;if(s.gen!==gen&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;s.fall=null}}
@@ -668,5 +683,5 @@ S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.
 /* off again: no trace is left */
 S.dbg={now:()=>now,ask,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
-S.set=mode=>{QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
+S.set=mode=>{QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
 })();

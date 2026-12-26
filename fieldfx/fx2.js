@@ -10,9 +10,9 @@
    h  (approved by the owner, 2026-12-25) painted poison vapour, drops and bubbles on a poisoned hero, painted red smoke on a charging monster (art/field/fx3.webp, tools/build_fx3.py)
    ?fx2=vl keeps only the named parts; FX2.set('1' | '' | 'vl') switches while running (for comparisons). */
 (()=>{'use strict';
-  const q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0,z:0,h:0};window.FX2=X;
+  const R16PL=!/[?&]r16plume=0\b/.test(location.search),q=/[?&]fx2=([a-z0-9]*)/.exec(location.search),X={v:0,m:0,b:0,l:0,r:0,z:0,h:0};window.FX2=X;
   X.set=s=>{for(const k of'vmblrzh')X[k]=!!s&&s!=='0'&&(k!='z'&&s[0]==='1'||s.includes(k))&&ok&&(k!='h'||ok3);want=s};
-  let want=q?q[1]:'1',ok=false,ok3=false;const im=new Image(),im3=new Image(),load=()=>{if((want[0]==='1'||want.includes('h'))&&!im3.src){im3.onload=()=>{ok3=true;X.set(want);/* bend the plumes now, one at a time, so the first sting in a fight costs nothing */let i=0;const N=['p0','p1','p2','p4','p5','r0','r1','r2','r5'],go=()=>{plume(N[i++]);if(i<N.length)setTimeout(go,120)};setTimeout(go,500)};im3.src='art/field/fx3.webp?v=1'}if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{want=s||'';if(s&&s!=='0')load();set0(s)};
+  let want=q?q[1]:'1',ok=false,ok3=false;const im=new Image(),im3=new Image(),load=()=>{if((want[0]==='1'||want.includes('h'))&&!im3.src){im3.onload=()=>{ok3=true;X.set(want);/* bend the plumes now, one at a time, so the first sting in a fight costs nothing */let i=0;const N=['p0','p1','p2','p4','p5','r0','r1','r2','r5'],go=()=>{plume(N[i++]);if(i<N.length)setTimeout(go,120)};if(R16PL)for(const n of N)queuePlume16(n);else setTimeout(go,500)};im3.src='art/field/fx3.webp?v=1'}if(!im.src){im.onload=()=>{ok=true;X.set(want)};im.src='art/field/fx2.webp?v=1'}},set0=X.set;X.set=s=>{want=s||'';if(s&&s!=='0')load();set0(s)};
   X.ready=()=>ok;
   const T={arc:[0,0,560,549],gold:[564,0,400,375],sp0:[0,553,120,98],v2:[124,553,44,90],l1:[172,553,760,87],v0:[936,553,44,79],sp1:[0,655,120,76],v1:[124,655,44,73],l0:[172,655,760,72],burst:[0,735,120,70],v3:[124,735,44,66],d2:[172,735,30,58],d3:[206,735,22,57],l2:[232,735,760,56],d1:[0,809,30,53],dust0:[34,809,110,53],dust1:[148,809,110,53],cut1:[262,809,170,48],d0:[436,809,26,47],scuff:[466,809,60,47],pud:[530,809,132,36],cut0:[666,809,150,33],b3:[820,809,56,33],dart:[880,809,96,30],sand:[0,866,64,27],b0:[68,866,36,21],b1:[108,866,40,21],stab:[152,866,110,20],b2:[266,866,36,16]},
     /* the middle of each ring and its mean radius in the picture */RING={gold:[203.7,188.9,152.7],arc:[282.0,277.1,213.8]};
@@ -58,11 +58,23 @@
   const H={r1:[0,0,84,188],p2:[88,0,84,184],p0:[176,0,84,183],p1:[264,0,84,179],r2:[352,0,84,177],p3:[0,192,84,172],r0:[88,192,84,166],r3:[176,192,84,154],p5:[264,192,84,108],r5:[352,192,84,107],p4:[0,368,84,101],r4:[88,368,84,101],p6:[176,368,132,76],pd2:[312,368,24,72],r6:[340,368,132,72],pd1:[476,368,27,66],pd0:[0,473,27,64],rf5:[31,473,39,44],rf4:[74,473,50,41],pd5:[128,473,41,39],rf0:[173,473,27,39],rf2:[204,473,32,37],pd3:[240,473,35,34],pd4:[279,473,34,33],rf3:[317,473,26,33],rf6:[347,473,22,30],rf7:[373,473,42,30],rf1:[419,473,19,26]};
   /* a plume curls by itself: its picture is bent into NF frames once, the foot still and the tips swinging, and the frames run in a loop */
   const NF=12,PL=new Map(),PK=.8;
-  function plume(n){let o=PL.get(n);if(o)return o;const t=H[n],w=t[2]*PK,h=t[3]*PK,pad=9,W=Math.ceil(w+pad*2),hh=Math.ceil(h),e=document.createElement('canvas'),flat=n[1]=='6';e.width=W*NF;e.height=hh;const g=e.getContext('2d'),st=2;
+  function plumeOld16(n){let o=PL.get(n);if(o)return o;const t=H[n],w=t[2]*PK,h=t[3]*PK,pad=9,W=Math.ceil(w+pad*2),hh=Math.ceil(h),e=document.createElement('canvas'),flat=n[1]=='6';e.width=W*NF;e.height=hh;const g=e.getContext('2d'),st=2;
     for(let f=0;f<NF;f++){const q=f/NF*6.2832;for(let y=0;y<hh;y+=st){const v=1-y/hh,am=flat?2.2:1.5+7*v*v,dx=Math.sin(v*5.2-q)*am+Math.sin(v*9.5-q*2)*am*.3;g.drawImage(im3,t[0],t[1]+y/PK,t[2],Math.min(st/PK,t[3]-y/PK),f*W+pad+dx,y,w,st)}}
     PL.set(n,o={e,W,h:hh,w});return o}
+  /* R16: the original strips can extend slightly into adjacent cells.
+     Reproduce the original ascending painter order, clipped to one target
+     cell, including every neighbor strip which could affect its pixels.
+     Only the requested cell and its filter neighbors must be ready now. */
+  const PQ16=[],PS16=new Set();let pt16=0,cold16=0,warm16=0;
+  function plumeRow16(n){let o=PL.get(n);if(o)return o;const t=H[n],w=t[2]*PK,h=t[3]*PK,W=Math.ceil(w+18),hh=Math.ceil(h),e=document.createElement('canvas');e.width=W*NF;e.height=hh;o={e,W,h:hh,w,t,flat:n[1]=='6',ok:new Uint8Array(NF),left:NF,next:0};PL.set(n,o);return o}
+  function plumeCell16(o,f){if(o.ok[f])return false;const {e,W,h,w,t,flat}=o,g=e.getContext('2d'),x0=f*W,x1=x0+W,st=2;g.save();g.beginPath();g.rect(x0,0,W,h);g.clip();
+    for(let j=Math.max(0,f-1);j<=Math.min(NF-1,f+1);j++){const q=j/NF*6.2832;for(let y=0;y<h;y+=st){const v=1-y/h,am=flat?2.2:1.5+7*v*v,dx=Math.sin(v*5.2-q)*am+Math.sin(v*9.5-q*2)*am*.3,dst=j*W+9+dx;if(j!==f&&(dst+w<x0-2||dst>x1+2))continue;g.drawImage(im3,t[0],t[1]+y/PK,t[2],Math.min(st/PK,t[3]-y/PK),dst,y,w,st)}}g.restore();o.ok[f]=1;o.left--;return true}
+  function queuePlume16(n){const o=PL.get(n);if(o&&o.left===0||PS16.has(n))return;PS16.add(n);PQ16.push(n)}
+  function plume(n,f=0){if(!R16PL)return plumeOld16(n);const o=plumeRow16(n);for(let j=Math.max(0,f-1);j<=Math.min(NF-1,f+1);j++)if(plumeCell16(o,j))cold16++;queuePlume16(n);return o}
+  X.tickPlume16=slow=>{if(!R16PL||!ok3||!X.h||!PQ16.length)return;if(++pt16%3||slow&&pt16%15)return;while(PQ16.length){const n=PQ16.shift();PS16.delete(n);const o=plumeRow16(n);if(!o.left)continue;for(let j=0;j<NF;j++){const f=(o.next+j)%NF;if(!o.ok[f]){plumeCell16(o,f);warm16++;o.next=(f+1)%NF;break}}queuePlume16(n);break}};
+  X.plumeInfo16=()=>({cold:cold16,warm:warm16,pending:PQ16.length,rows:PL.size});
   /* the plume n, w px wide, its foot (or the height ay) on x, y; ph = where in its loop. y0..y1: only that part of its height */
-  function puff(c,n,x,y,w,a,ph,fl=1,ay=1,sy=1,y0=0,y1=1){if(a<=.01)return;const o=plume(n),k=w/o.w,f=((ph%1+1)%1*NF)|0,W=o.W*k,h=o.h*k*sy;c.globalAlpha=a>1?1:a;const Y=y-h*ay+h*y0;if(fl<0){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(o.e,f*o.W,o.h*y0,o.W,o.h*(y1-y0),-W/2,Y,W,h*(y1-y0));c.restore()}else c.drawImage(o.e,f*o.W,o.h*y0,o.W,o.h*(y1-y0),x-W/2,Y,W,h*(y1-y0))}
+  function puff(c,n,x,y,w,a,ph,fl=1,ay=1,sy=1,y0=0,y1=1){if(a<=.01)return;const f=((ph%1+1)%1*NF)|0,o=plume(n,f),k=w/o.w,W=o.W*k,h=o.h*k*sy;c.globalAlpha=a>1?1:a;const Y=y-h*ay+h*y0;if(fl<0){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(o.e,f*o.W,o.h*y0,o.W,o.h*(y1-y0),-W/2,Y,W,h*(y1-y0));c.restore()}else c.drawImage(o.e,f*o.W,o.h*y0,o.W,o.h*(y1-y0),x-W/2,Y,W,h*(y1-y0))}
   const bit=(c,n,x,y,w,a,an=0,sy=1)=>{if(a<=.01)return;const t=H[n],h=w*t[3]/t[2]*sy;c.globalAlpha=a>1?1:a;if(!an){c.drawImage(im3,t[0],t[1],t[2],t[3],x-w/2,y-h/2,w,h);return}c.save();c.translate(x,y);c.rotate(an);c.drawImage(im3,t[0],t[1],t[2],t[3],-w/2,-h/2,w,h);c.restore()};
   /* a mantle of vapour that stands off the hero's back and shoulders as long as the poison lasts, curling upward; a tick makes it swell. X.sk: how much of it is there, 0..1 */
   X.sk=0;let skT=0;const PS=[[-11,-9,'p5',-1,29,.78],[11,-10,'p5',1,29,.78],[-9,-12,'p2',1,48,.45],[9,-13,'p0',-1,46,.45],[1,-18,'p1',1,50,.45]],

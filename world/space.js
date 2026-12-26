@@ -38,10 +38,10 @@ function end11(){G.free=q11free;G.los=q11los;q11free=q11los=null;S.stat.r11FreeH
 let was=false;
 S.init=g=>{G=g;was=C.on;if(S.on)C.on=true/* drawing and choosing by sight come from crowd.js */};S.all=ALL;
 /* ---------- sizes ---------- */
-const META={},FT=new Map();S.badMeta=[];S.noMeta=[];/* kinds met in the game without a line in the table: they get a round ground guessed from the picture, and that is said aloud */
+const META={},FT=new Map();let META16=0;S.badMeta=[];S.noMeta=[];/* kinds met in the game without a line in the table: they get a round ground guessed from the picture, and that is said aloud */
 /* one line of the table is used only if all of it makes sense */
 S.checkMeta=(k,q)=>{const n=v=>typeof v==='number'&&v>0&&v<400,e=[];if(!q||typeof q!=='object')return['없음'];for(const f of['ground','trunk','tall','arm'])if(!n(q[f]))e.push(f);if(!Array.isArray(q.pic)||q.pic.length!==8||!q.pic.every(n))e.push('pic');if(q.long!=null&&(!Array.isArray(q.long)||q.long.length!==2||!q.long.every(n)||q.long[1]<q.long[0]))e.push('long');if(q.miss!=null&&(!Array.isArray(q.miss)||q.miss.length!==16||!q.miss.every(v=>v>=0&&v<100)))e.push('miss');for(const f in q)if(!['ground','trunk','tall','arm','pic','long','miss'].includes(f))e.push('모르는 항목 '+f);return e};
-S.meta=(k,q)=>{const e=S.checkMeta(k,q);if(e.length){S.badMeta.push(k+': '+e.join(', '));console.warn('spacemeta',k,e.join(', '));return false}META[k]=q;FT.delete(k);return true};
+S.meta=(k,q)=>{const e=S.checkMeta(k,q);if(e.length){S.badMeta.push(k+': '+e.join(', '));console.warn('spacemeta',k,e.join(', '));return false}META[k]=q;FT.delete(k);META16++;return true};
 for(const k in window.SPACEMETA||{})S.meta(k,window.SPACEMETA[k]);
 /* the ground a body takes: a capsule along the way it faces, r: half its width, c: half the length of its middle line. Those on two feet are round (c 0) */
 const shp=m=>{let w=FT.get(m.type);if(w==null){const q=META[m.type],e=q&&q.long;if(!q&&S.on&&!S.noMeta.includes(m.type)){S.noMeta.push(m.type);console.warn('spacemeta',m.type,'표에 없음: 그림 폭으로 어림합니다')}w=e?{r:Math.max(K.minr,e[0]/2),c:Math.max(0,(e[1]-e[0])/2)}:{r:Math.max(K.minr,(q?q.ground:C.width(m)*.75)/2),c:0};FT.set(m.type,w)}return w};S.shape=shp;
@@ -266,6 +266,7 @@ function roomIndex13(sn,cm){if(++R13_GEN>=4294967295){R13_TAG.fill(0);R13_GEN=1}
 function roomList13(X,Y){const k=roomKey13(Math.floor(X/R13_CELL),Math.floor(Y/R13_CELL));return R13_TAG[k]===R13_GEN?R13_POOL[k]:ONE13}
 const ONE13=[];
 const R10CAND=!/[?&]r10cand=0\b/.test(location.search),CK10=[];
+const R16GEOM=!/[?&]r16geom=0\b/.test(location.search),CK16=[];
 function candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn){if(!R10CAND||fl||bn<5||m._sp.h!==2)return null;
   const P=G.P,A=CK10;A.length=0;A.push(k,rg,HW,FY,cm,d,R,far,wt,bn,m.x,m.y,P.x,P.y,m._sp.cr,K.near,K.var,K.inn);
   for(let i=0;i<bn;i++)A.push(BX[i],BY[i],BR[i],BP[i],BQ[i]);
@@ -273,7 +274,7 @@ function candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn){if(!R10CAND||fl||bn<5||m
   return A}
 function heapReuse(m,k,key){if(!key)return null;const s=m._sp,slot=k-1,a=s.r10cand||(s.r10cand=[null,null]),z=a[slot]||(a[slot]={key:[],repeat:false,n:0,rows:null});let same=z.key.length===key.length;
   if(same)for(let i=0;i<key.length;i++)if(!Object.is(z.key[i],key[i])){same=false;break}
-  if(!same){z.key.length=key.length;for(let i=0;i<key.length;i++)z.key[i]=key[i];z.repeat=false;z.n=0;return z}
+  if(!same){z.key.length=key.length;for(let i=0;i<key.length;i++)z.key[i]=key[i];z.repeat=false;z.n=0;z.sig16=null;return z}
   z.repeat=true;if(!z.n)return z;cn=z.n;if(!R11HEAP)for(let i=0;i<cn;i++){let r=CD[i];if(!r)r=CD[i]=[0,0,0,0];const q=i*4;r[0]=z.rows[q];r[1]=z.rows[q+1];r[2]=z.rows[q+2];r[3]=z.rows[q+3]}S.stat.r10CandHit=(S.stat.r10CandHit||0)+1;S.stat.r10CandSaved=(S.stat.r10CandSaved||0)+cn;return z}
 function heapRemember(z){if(!z||!z.repeat||z.n||!cn||cn>1024)return;const n=cn*4;if(!z.rows||z.rows.length<n)z.rows=new Float64Array(n);for(let i=0;i<cn;i++){const a=CD[i],q=i*4;z.rows[q]=a[0];z.rows[q+1]=a[1];z.rows[q+2]=a[2];z.rows[q+3]=a[3]}z.n=cn;if(R11HEAP){if(!z.hi||z.hi.length<cn){z.hi=new Uint16Array(cn);z.order=new Uint16Array(cn)}for(let i=0;i<cn;i++)z.hi[i]=i;z.left=cn;z.ordered=0;z.row=z.row||[0,0,0,0]}S.stat.r10CandBuild=(S.stat.r10CandBuild||0)+1}
 /* R11: lazy exact pop stream. Each cached heap owns immutable candidate
@@ -283,7 +284,21 @@ function heapRemember(z){if(!z||!z.repeat||z.n||!cn||cn>1024)return;const n=cn*4
    any attack/place decision, copying the entire heap, or changing tie order. */
 function cachedPop11(z){const p=z.n-cn;let row;if(p<z.ordered){row=z.order[p];S.stat.r11HeapReuse=(S.stat.r11HeapReuse||0)+1}
   else{const H=z.hi,R=z.rows;row=H[0];const n=--z.left,r=H[n],w=R[r*4];let i=0;while(i*2+1<n){let c=i*2+1;if(c+1<n&&R[H[c+1]*4]<R[H[c]*4])c++;if(R[H[c]*4]>=w)break;H[i]=H[c];i=c}if(n)H[i]=r;z.order[z.ordered++]=row;S.stat.r11HeapNew=(S.stat.r11HeapNew||0)+1}
-  cn--;const a=z.row,q=row*4;a[0]=z.rows[q];a[1]=z.rows[q+1];a[2]=z.rows[q+2];a[3]=z.rows[q+3];return a}
+  cn--;z.row16=row;const a=z.row,q=row*4;a[0]=z.rows[q];a[1]=z.rows[q+1];a[2]=z.rows[q+2];a[3]=z.rows[q+3];return a}
+/* R16: the candidate heap is already exact and immutable when reused.
+   Memoize only its body clearance and (explicit stable adapter) reach
+   predicates. All dynamic forbidden places, collisions, terrain/LOS, scoring,
+   ordering and logical work charges still run. Every dependent value is keyed. */
+function geometry16(z,m,k,cm,mw,mf,mh,ff,hh){
+  if(!R16GEOM||!R11HEAP||!z||cm&&G.placeReachStable!==true)return null;
+  const reach=k===1&&G.placeReachStable===true&&G.reachStable===true;
+  const a=CK16; a.length=0;a.push(mw,mf,mh,ff,hh,G.HW,K.yk,cm);if(cm)a.push(front(m),fq(m));
+  if(reach)a.push(G,G.stop,G.bodyR,META16,m.type,m.t.ranged,G.bodyR(m),S.mode,K.air);
+  let old=z.sig16,eq=old&&old.length===a.length;
+  if(eq)for(let i=0;i<a.length;i++)if(!Object.is(a[i],old[i])){eq=false;break}
+  if(!eq){z.sig16=a.slice();if(!z.geo16||z.geo16.length<z.n)z.geo16=new Uint8Array(z.n);else z.geo16.fill(0,0,z.n)}
+  return z.geo16
+}
 function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.y-P.y,d0=hyp(dx,dy),d=d0||.01,a0=Math.atan2(dy,dx),cm=shp(m).c,gw=K.wgap+K.wvar*s.cr*Math.max(0,Math.min(1,(60-foot(m))/30))/* the big ones stand shoulder to shoulder *//* how much room it likes to have while it waits is its own, from close up to half a body and more, for those next in turn as well: they used to stop where they touched the front, all as far out, and that was the second ring */,sl=(k===2?gw+.03:s.h===2?1:1+.06*s.cr)*1.003/* who has waited fits into the narrowest gap */,rg=!!m.t.ranged,R=reachC(m,dx,dy,d0),far=k===1?rg?R:most(m):K.wait+7,fn=k===2?gw:1;cn=0;let bn=0,sn=0;
   /* R10: the round-body geometry is constant during this plan. */
   const mw=foot(m),mf=cm?0:front(m),mh=(mw+K.hero)*.5,ff=cm?0:fq(m),hh=G.HH;
@@ -307,7 +322,7 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
     if((k===1&&!rg?h:hyp(x-m.x,y-m.y))<bf||k===2&&h<R+.6){BX[bn]=x;BY[bn]=y;BR[bn]=n*sl;BP[bn]=g?g[2]:q.px;BQ[bn]=g?g[3]:q.py;bn++}}
   /* R10: only an identical geometry key can reuse the exact old initial heap.
      Every live collision/terrain check and the same UN budget still runs. */
-  const ck=candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn),cached=heapReuse(m,k,ck),reuse=!!(cached&&cached.n);
+  const ck=candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn),cached=heapReuse(m,k,ck),reuse=!!(cached&&cached.n),geo=reuse?geometry16(cached,m,k,cm,mw,mf,mh,ff,hh):null,reach16=geo&&k===1&&G.placeReachStable===true&&G.reachStable===true;let hit16=0,miss16=0;
   if(!reuse){
   /* R8: values shared by all candidate directions of this synchronous plan. */
   if(!rg&&k===1)for(let i=0;i<bn;i++)BL[i]=abs(BP[i])+abs(BQ[i])+cm;
@@ -333,7 +348,12 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
   heap();heapRemember(cached)}
   /* cheapest first; a place where arms and weapons would cover a neighbour costs a little more */
   let b=null,bc=1e9;const u1=UN+K.cap;UN+=cn*.35+bn*4;while(cn){const w=reuse&&R11HEAP?cachedPop11(cached):cpop();if(w[0]>=bc||b&&UN>u1)break;/* the rest can only be dearer; or it has looked long enough and has a good one */const x=w[1],y=w[2];UN+=.25;
-    if(!clearHere(x,y)||no(m,x,y)||k===1&&beyond13(m,x,y,w[3])||!room(x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y)||fl&&!wet(m,x,y))continue;
+    if(geo){const i=cached.row16;let v=geo[i];
+      if(v&3){hit16++;if(cm)vec(m,P.x-x,P.y-y);else VX=VY=0;if(v&2)continue}else{miss16++;const ok=clearHere(x,y);geo[i]=v| (ok?1:2);if(!ok)continue}
+      if(no(m,x,y))continue;
+      if(k===1){if(reach16){v=geo[i];if(v&12){hit16++;if(v&8)continue}else{miss16++;const bad=beyond13(m,x,y,w[3]);geo[i]=v|(bad?8:4);if(bad)continue}}else if(beyond13(m,x,y,w[3]))continue}
+    }else if(!clearHere(x,y)||no(m,x,y)||k===1&&beyond13(m,x,y,w[3]))continue;
+    if(!room(x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y)||fl&&!wet(m,x,y))continue;
     let c=w[0];{const X=(x-y)*HW,Y=(x+y)*FY,fa=full(m,Math.atan2(y-P.y,x-P.x)),hd=k===2&&!rg?hyp(X-HX,Y-HY):0;UN+=sn*.35;for(let i=0;i<sn&&c<bc;i++){const a=SX[i]-X,e=SY[i]-Y;if(abs(a)>90||abs(e)>150)continue;const o=SO[i],fo=SF[i],v=e/K.yk,ho=ST[i];
       /* how much of the one behind would be hidden by the one in front: share of its width x share of its height */
       const wb=v>0?fa:fo,wf=v>0?fo:fa,hb=v>0?hm:ho,hf=v>0?ho:hm,hx=Math.min(1,((wb+wf*.8)*.5-abs(a))/wb),hy=Math.min(1,(hf-abs(v))/hb);if(hx>0&&hy>0&&hx*hy>K.seen)c+=K.hide*(k===2?K.hw:1)*(hx*hy-K.seen);
@@ -341,6 +361,7 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
       if(k===2&&!rg&&SS[i]){const n=SN[i]*K.rowr/* not only the one it touches: all those about it. Looking at the nearest alone, they still stood in rows a few bodies apart */,g2=a*a+e*e;if(g2<n*n){const h=abs(SH[i]-hd)/(SN[i]*K.rowd);if(h<1)c+=K.row*(1-h)*(1.3-Math.sqrt(g2)/n)}}
       if(k===1&&!rg&&SS[i]){const g2=a*a+e*e;if(g2>8000)continue;const n=SN[i],w=(fa+fo)*.5,g=Math.sqrt(g2);if(g<w&&w>n)c+=K.soft*(w-g)/(w-n);/* a gap too narrow for anybody, for the next of them or for the hero to slip out: close up to it, or stand well clear */if(K.dead&&g>n+4&&g<n+K.hero+2)c+=K.dead}}}
     if(c<bc){bc=c;b=[x,y]}}
+  if(hit16||miss16){S.stat.r16GeoHit=(S.stat.r16GeoHit||0)+hit16;S.stat.r16GeoMiss=(S.stat.r16GeoMiss||0)+miss16}
   if(roomQueries){S.stat.r13RoomQueries=(S.stat.r13RoomQueries||0)+roomQueries;S.stat.r13RoomSaved=(S.stat.r13RoomSaved||0)+roomSaved}
   return b}
 /* a spot within a short step where it has its full ground */

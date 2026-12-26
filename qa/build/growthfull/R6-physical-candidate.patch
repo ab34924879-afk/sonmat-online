@@ -1,0 +1,11 @@
+# R6 physical-damage candidate ONLY (QA, not production)
+# Base: commongearlong/game.txt R5. Test: growthfull/game.txt revision 2.
+# Changes only these two lines; QA id gate differs, preserve local-only.
+--- a/qa/build/commongearlong/game.txt
++++ b/qa/build/growthfull/game.txt
+@@ -9917,3 +9917,3 @@
+-const cgPhysical=t=>t.boss||t.guard?1:(CG_R5_PHYSICAL[t.lv]??earlyDamage(t));
++const cgPhysical=t=>t.boss||t.guard?1:(CG_R5_PHYSICAL[t.lv]??(window.CG_TRIAL==='R6'&&t.lv>=19&&t.lv<=39?(t.lv<=23?.84:t.lv<=29?.78:t.lv<=34?.72:.70):earlyDamage(t)));
+ function mobBlow(m,k,mag){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
+-  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*earlyAC(m.t))+1));return Math.max(1,Math.round(raw*((!mag&&window.SONMAT_TEST===true&&window.QA_SRV==='local'&&window.QA_BUILD?.id==='commongearlong'&&window.CG_TRIAL==='R5')?cgPhysical(m.t):earlyDamage(m.t))-cut))}
++  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*earlyAC(m.t))+1));return Math.max(1,Math.round(raw*((!mag&&window.SONMAT_TEST===true&&window.QA_SRV==='local'&&window.QA_BUILD?.id==='growthfull'&&['R5','R6'].includes(window.CG_TRIAL))?cgPhysical(m.t):earlyDamage(m.t))-cut))}

@@ -1,7 +1,16 @@
-# 손맛 온라인 소리 출처 (모두 CC0 1.0, 퍼블릭 도메인)
+# 손맛 온라인 음원 출처
 
-이 폴더의 음원은 전부 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
-상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
+## 이번 시험판에 적용한 효과음 54개
+
+- 타격 22개(망령 3개 포함), 사망 16개, 몬스터 비명 10개, 마법 6개. [재료표](SFX54-SOURCES.csv)에 효과음과 망령의 공통 원료 1개를 함께 기록했습니다.
+- 51개는 외부 샘플 없이 합성했습니다. 망령 1~3은 spirit_c2 녹음 조합과 각각 hit_hard 1~3 합성음을 사용합니다. 원료별 링크와 라이선스는 재료표에 있습니다.
+- [제작 기록](https://github.com/ab34924879-afk/sonmat-online/tree/55199c6757f709b7c16fd36c046e3104e8a5df6a/tools)에서 sfx51.py, sfx51-targets.json, sfx83.py, sfx83.json을 확인할 수 있습니다. 파일은 웹 시험본 818da0db과 동일합니다.
+- [품질 비교](SFX54-QA.csv)는 205ef70e 기준입니다. 시작 시점은 기존 QA 기록, 음량과 최대치는 양쪽 파일의 끝에 무음 0.5초를 붙여 FFmpeg ebur128으로 재측정한 값입니다. 파일 자체에 무음을 추가하지 않았습니다.
+
+## 나머지 음원의 기존 기록
+
+아래 내용은 이전 제작 기록입니다. 원본 페이지와 재배포 조건을 추가 확인 중이며 미러 표기만으로 모든 파일을 일괄 승인하지 않습니다.
+
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
 ## 배경음 (audio/bgm, MP3 96 kbps, 음량 -17 LUFS로 통일)
@@ -26,72 +35,11 @@
 | sea.mp3 | 잿빛 바다 (항해 중) | Pirate's Orchestra | Dizzy Crow | https://opengameart.org/content/pirates-orchestra-208 |
 | dungeon.mp3 | 어둠의 지하던전, 용기의 탑 층 안 | Great Labyrinth (Orchestral dungeon music) | MintoDog | https://opengameart.org/content/great-labyrinthorchestral-dungeon-music |
 
-## 타격음·사망음 (audio/sfx, WAV 32 kHz 모노)
-
-아래 CC0 샘플 여러 개를 겹치고, 낮은 쿵 소리(직접 합성)와 잔향을 더해 새로 믹싱했습니다.
-
-- **Kenney – Impact Sounds** (CC0): 주먹/부드러운/채굴/금속/판/나무 타격 — https://kenney.nl/assets/impact-sounds
-- **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
-- **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
-- **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
-- 영혼 타격 1~3은 CC0로 기록된 기존 재료를 조합했습니다. 각 번호의 `wep/back_b`, `wep/miss_a`, `mob/spirit_c`에 `mob/stone_d2`, `mob/stone_c1`, `mob/stone_d3`의 저음을 순서대로 더했습니다. 시험 브랜치 554062a의 `tools/build_spirithit.py`로 재현했습니다. 이전 Organic Wooshes 녹음은 음량 비교에만 사용했습니다.
-
-| 파일 | 몬스터 몸 종류 |
-| --- | --- |
-| hit_flesh1-3 | 고블린·오크·늑대·멧돼지·좀비 등 살이 있는 몬스터 |
-| hit_hard1-3 | 돌·수정 골렘, 가고일 |
-| hit_metal1-3 | 철 골렘, 철갑 전갈 |
-| hit_bone1-3 | 해골 |
-| hit_slime1-3 | 슬라임 |
-| hit_shell1-3 | 거미·전갈·벌레 |
-| hit_spirit1-3 | 망령·밴시·정령 |
-| hit_crit | 치명타 때 위에 덧입히는 소리 |
-| die_big1-2, die_beast1-2, die_small1-2, die_boar, die_undead1-2 | 비명 뒤에 몸이 땅에 쓰러지는 쿵 |
-| die_cute1-2 | 독포자 버섯꼬마 (귀여운 비명 + 포자 뿅 + 작은 통통 + 반짝임, cute_04/cute_09 사용) |
-| die_bone, die_stone, die_metal, die_insect, die_slime | 무너지고 부서지는 소리 |
-
-망령·정령의 사망음과 그 밖의 효과음(물약, 레벨업, 버튼 등)은 지금처럼 게임 코드에서 합성합니다.
-
-## 피격 신음·몬스터 비명 (audio/sfx, WAV 32 kHz 모노, b318)
-
-길이 다듬기(캐릭터 신음 0.13~0.15초, 몬스터 0.38초), 고음 깎기, 살짝 거칠게, 앞부분 정렬, 끝 페이드, 음량 맞춤만 했습니다. 모두 CC0.
+## 캐릭터 신음 7개
 
 - **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creture-sfx-2
-- **rubberduck – 80 CC0 creature SFX** (hurt_02, hurt_03, hurt_04, grunt_01, grunt_03) 와 **80 CC0 creature SFX #2** (grunt_06, grunt_09), **80 CC0 RPG SFX** (creature_hurt_01, creature_hurt_02): 몬스터 비명 mc_small1–2, mc_big1–2, mc_beast1–2, mc_boar1–2, mc_undead1–2 — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-rpg-sfx
-- 받은 곳: GitHub 미러 Robj1925/free-sfx-library
 
-| 파일 | 쓰이는 곳 |
-| --- | --- |
-| vo_m1–4 | 남자 캐릭터가 맞을 때 '윽' (번갈아, 같은 소리 연속 안 함) |
-| vo_f1–3 | 여자 캐릭터가 맞을 때 |
-| mc_small1–2 | 고블린·광부·드워프 등 작은 몬스터가 맞을 때 |
-| mc_big1–2 | 오크·트롤·거인 등 큰 몬스터 |
-| mc_beast1–2 | 늑대·곰·사슴 등 짐승 |
-| mc_boar1–2 | 멧돼지 |
-| mc_undead1–2 | 좀비·망령·구울 |
-
-몬스터 비명은 몬스터마다 정해진 목소리 높이에 맞춰 재생 속도를 바꿔서, 같은 종류여도 작은 놈은 높게 큰 놈은 낮게 들립니다. 파일을 못 불러오면 예전처럼 게임 코드에서 합성한 소리로 대신합니다.
-
-## 마법 소리 (audio/sfx/sp_*.wav, WAV 32 kHz 모노, b319)
-
-아래 CC0 녹음을 잘라 겹치고, 낮은 쿵 소리, 전기 지지직, 종소리 화음 같은 합성음을 더해 새로 믹싱했습니다.
-
-- **rubberduck – 80 CC0 RPG SFX** (spell_01, spell_02, spell_fire_03, spell_fire_05, spell_fire_07, item_gem_04) — https://opengameart.org/content/80-cc0-rpg-sfx
-- **rubberduck – 100 CC0 SFX #2** (thunder_01) — https://opengameart.org/content/100-cc0-sfx-2
-- **plinkfx** – Maximilian Feix (explosion-big-1, explosion-distant-1, explosion-small-1), CC0
-- **Barty-Bart cc0-motion** (cc_whoosh_s), CC0
-- 받은 곳: GitHub 미러 Robj1925/free-sfx-library
-
-| 파일 | 쓰이는 곳 |
-| --- | --- |
-| sp_fire_cast | 화염구·불화살 시전 (불 붙는 소리) |
-| sp_fire_hit | 화염구·불화살 적중 폭발 |
-| sp_farrow | 불화살 한 발씩 날아갈 때 |
-| sp_charge | 벼락·낙뢰 시전 (전기가 모이는 소리) |
-| sp_thunder | 벼락이 떨어질 때 |
-| sp_heal | 치유 |
-
-## 성취음 (`audio/ach`, 빌드 569) · 모두 CC0 1.0, 상업적 이용 가능, 표기 의무 없음 (2026-12-23 확인)
+## 성취음 (`audio/ach`, 빌드 569) · 기존 CC0 표기 (2026-12-23 확인)
 
 실제 연주와 타격 녹음을 겹치고 자르고 짧은 잔향을 더함. 다시 만드는 도구: `tools/build_ach3.py`(강화 성공은 가, 나머지는 나).
 파일: enh_ok 강화 성공, enh_fail 강화 실패, enh_break 장비 증발, level_up 레벨업, job1_complete 1차 전직 완료, job2_complete 2차 전직, drop_rare 희귀 장비 드롭

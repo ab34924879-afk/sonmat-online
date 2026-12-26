@@ -932,7 +932,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=639"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=6"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
@@ -8427,14 +8427,32 @@ const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>w
    misses a small obstacle wholly inside it. Test circle-to-square contact as well. */
 function roundObjectRadius(o){return o===1||o===20||o===23||o===35?.2:o===28||o===40?.18:o===7||o===12||o===16||o===17?.38:0}
 function roundObjectHit(x,y,r){const e=r+.38;for(let j=Math.max(0,Math.ceil(y-e-.5));j<=Math.min(N-1,Math.floor(y+e-.5));j++)for(let i=Math.max(0,Math.ceil(x-e-.5));i<=Math.min(N-1,Math.floor(x+e-.5));i++){const q=id(i,j),rad=Math.max(roundObjectRadius(O[q]),!DLAY&&window.LANES?LANES.radiusAt?.(q)||0:0);if(!rad)continue;const dx=Math.max(0,Math.abs(x-i-.5)-r),dy=Math.max(0,Math.abs(y-j-.5)-r);if(dx*dx+dy*dy<rad*rad&&solid(i+.5,j+.5))return true}return false}
-function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+/* b640: grounded NPC bodies, independent of painted sprites and map tiles.
+   Build the small reference list after all world/QA placements. Dungeon floors and monster
+   movement do not use it. Peaceful stationary gate guards count; fighting guards remain combat actors.
+   A swept circle check on player movement stops long steps from tunnelling through a body. */
+let NPC_BODIES=null;
+function npcBodyHit(x,y,r,x0=x,y0=y){
+  if(DLAY||!NPC_BODIES)return false;
+  const R=r+.34,R2=R*R,dx=x-x0,dy=y-y0,L=dx*dx+dy*dy;
+  for(const n of NPC_BODIES){
+    if(n.t&&(n.dead||n.aggro||n.st!=='idle'))continue;
+    if(n.x<Math.min(x,x0)-R||n.x>Math.max(x,x0)+R||n.y<Math.min(y,y0)-R||n.y>Math.max(y,y0)+R)continue;
+    const a=x-n.x,b=y-n.y;if(a*a+b*b<R2)return true;
+    const u=x0-n.x,v=y0-n.y;if(!L||u*u+v*v<R2)continue; // let a previously overlapped player escape
+    const t=-(u*dx+v*dy)/L;if(t<=0||t>=1)continue;
+    const X=u+t*dx,Y=v+t*dy;if(X*X+Y*Y<R2)return true
+  }
+  return false
+}
+function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
-function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,free,!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
+function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
-  if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob)){e.x=x0+sx;return}}
+  if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
   /* b506: the hero's square foot could wedge on a round post (lamp, sign) when walking straight at it, both axes blocked.
      Then try the step turned 35° or 63° either way, so the hero slips round the post; only next to a post, so walls and doorways behave as before */
-  if(e===P&&!mob&&e.x===x0&&e.y===y0&&(dx||dy)&&postNear(x0,y0))for(const t of[.6,-.6,1.1,-1.1]){const c=Math.cos(t),s=Math.sin(t),ax=(dx*c-dy*s)*.8,ay=(dx*s+dy*c)*.8;if(free(x0+ax,y0+ay,r,mob)){e.x=x0+ax;e.y=y0+ay;break}}}
+  if(e===P&&!mob&&e.x===x0&&e.y===y0&&(dx||dy)&&postNear(x0,y0))for(const t of[.6,-.6,1.1,-1.1]){const c=Math.cos(t),s=Math.sin(t),ax=(dx*c-dy*s)*.8,ay=(dx*s+dy*c)*.8;if(free(x0+ax,y0+ay,r,mob,x0,y0)){e.x=x0+ax;e.y=y0+ay;break}}}
 function zoneOf(x,y){if(NEWDAWN&&!DLAY){const z=NEWTOWN.zone(x,y);if(z)return z}if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-DV.x,y-DV.y)<DVR+.6)return'붉은모래 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
 /* ---------- NPCs & shops ---------- */
@@ -13597,6 +13615,9 @@ if(window.LANES)LANES.fix({N,O,T,id,solid,free,iso,P:()=>P,C,VR,GR,DIRT,STONE,mo
 /* B-080 사냥 정보 게시판 (world/huntboard.js): after monsters, shops and lanes are all in place, so nothing already placed moves */
 if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P,showUI,closeUI,ent:{sdun:SE,dun:DK,tower:TE,fdun:FCE},zone:m=>{const l=DLAY;DLAY=m.lay||0;try{return zoneOf(m.hx-(m.pk?PKD:0),m.hy)}finally{DLAY=l}}});
 craftForgeInit();
+/* Hidden legacy shopkeepers and the existing board prop are not extra blockers.
+   Keep live references, so the final shop/forge positions always agree with their pictures. */
+NPC_BODIES=NPCS.filter(n=>n.kind!=='hunt'&&(!n.inside||n.inside.F)).concat(mobs.filter(m=>m.t&&m.t.guard));
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
 if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:()=>layOf(P),zone:()=>zoneOf(P.x,P.y)||'',zoom:()=>MMZ,showUI,closeUI,click:()=>SND.play('click'),/* 가게 안의 주인은 그 건물 한가운데에 표시 */at:n=>{const b=n.inside&&BLD.find(b=>b.npc===n);return b?b.n?[b.i+b.n/2-.5,b.j+b.n/2-.5]:[b.i+.7,b.j+.7]:[n.x,n.y]},
   routes:()=>MAP2.rt||(MAP2.rt={ship1:shipRoute(SHIPA,SHIPB).pts.map(p=>[p.x,p.y]),ship2:FROUTE.pts,air:AROUTE.pts,s1:[RFT1.x,RFT1.y],s2:[FNP.x+4,FNP.y],s3:[SHIPB.x,SHIPB.y],a:[AP.x,AP.y]}),

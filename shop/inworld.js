@@ -454,7 +454,7 @@ function depth(x,y,d){for(const bd of SH){if(!bd.low||bd.dB==null)continue;const
     return x>=F.x1-.05||y>=F.y1-.05?Math.max(d,bd.dO+.02+(x+y)*1e-5):Math.min(d,bd.dB-.02)}return d}
 /* 지붕이 덮인 상점 안에 있는 다른 모험가는 보이지 않음 */
 function hides(x,y){if(!E)return false;for(const bd of SH)if(bd.cut<.5&&inBox(bd,x,y))return true;return false}
-window.SHOPW={init,depth,hides,solid,push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
+window.SHOPW={init,depth,hides,solid,mayTile:(i,j)=>!!(window.LANES&&(!LANES.mayTile||LANES.mayTile(i,j)))||byTile.has(key(i,j))||!!(E&&DECO[E.O[E.id(i,j)]]!==undefined),push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
 })();
 
 /* ---------- shop signs: one hanging sign per trade, drawn into the building sprite ----------

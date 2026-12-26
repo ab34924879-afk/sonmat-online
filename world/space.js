@@ -231,17 +231,35 @@ let UN=0;/* work done, in bodies compared */
 const SX=[],SY=[],SN=[],SP=[],SQ=[],SO=[],SF=[],ST=[],SH=[],SS=[],SNN=[],SAX=[],SAY=[],BX=[],BY=[],BR=[],BP=[],BQ=[],BL=[],BHX=[],BHY=[];
 /* k 1: where it can strike from; 2: behind the others. Candidates: straight ahead, touching one body, fitting between two. No angles round the hero are ever listed */
 const ONE=[1,-1];
+const R10CAND=!/[?&]r10cand=0\b/.test(location.search),CK10=[];
+function candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn){if(!R10CAND||fl||bn<5||m._sp.h!==2)return null;
+  const P=G.P,A=CK10;A.length=0;A.push(k,rg,HW,FY,cm,d,R,far,wt,bn,m.x,m.y,P.x,P.y,m._sp.cr,K.near,K.var,K.inn);
+  for(let i=0;i<bn;i++)A.push(BX[i],BY[i],BR[i],BP[i],BQ[i]);
+  if(k===1&&!rg)for(const q of LEFT)if(q[2]>now)A.push(q[0],q[1]);
+  return A}
+function heapReuse(m,k,key){if(!key)return null;const s=m._sp,slot=k-1,a=s.r10cand||(s.r10cand=[null,null]),z=a[slot]||(a[slot]={key:[],repeat:false,n:0,rows:null});let same=z.key.length===key.length;
+  if(same)for(let i=0;i<key.length;i++)if(!Object.is(z.key[i],key[i])){same=false;break}
+  if(!same){z.key.length=key.length;for(let i=0;i<key.length;i++)z.key[i]=key[i];z.repeat=false;z.n=0;return z}
+  z.repeat=true;if(!z.n)return z;cn=z.n;for(let i=0;i<cn;i++){let r=CD[i];if(!r)r=CD[i]=[0,0,0,0];const q=i*4;r[0]=z.rows[q];r[1]=z.rows[q+1];r[2]=z.rows[q+2];r[3]=z.rows[q+3]}S.stat.r10CandHit=(S.stat.r10CandHit||0)+1;S.stat.r10CandSaved=(S.stat.r10CandSaved||0)+cn;return z}
+function heapRemember(z){if(!z||!z.repeat||z.n||!cn||cn>1024)return;const n=cn*4;if(!z.rows||z.rows.length<n)z.rows=new Float64Array(n);for(let i=0;i<cn;i++){const a=CD[i],q=i*4;z.rows[q]=a[0];z.rows[q+1]=a[1];z.rows[q+2]=a[2];z.rows[q+3]=a[3]}z.n=cn;S.stat.r10CandBuild=(S.stat.r10CandBuild||0)+1}
 function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.y-P.y,d0=hyp(dx,dy),d=d0||.01,a0=Math.atan2(dy,dx),cm=shp(m).c,gw=K.wgap+K.wvar*s.cr*Math.max(0,Math.min(1,(60-foot(m))/30))/* the big ones stand shoulder to shoulder *//* how much room it likes to have while it waits is its own, from close up to half a body and more, for those next in turn as well: they used to stop where they touched the front, all as far out, and that was the second ring */,sl=(k===2?gw+.03:s.h===2?1:1+.06*s.cr)*1.003/* who has waited fits into the narrowest gap */,rg=!!m.t.ranged,R=reachC(m,dx,dy,d0),far=k===1?rg?R:most(m):K.wait+7,fn=k===2?gw:1;cn=0;let bn=0,sn=0;
+  /* R10: the round-body geometry is constant during this plan. */
+  const mw=foot(m),mf=cm?0:front(m),mh=(mw+K.hero)*.5,ff=cm?0:fq(m),hh=G.HH;
+  const clearHere=cm?(x,y)=>clear(m,x,y,1):(x,y)=>{VX=VY=0;const u=P.x-x,v=P.y-y,X=(u-v)*HW;let Y=(u+v)*hh*K.yk;if(Y<0)Y*=ff;if(Math.sqrt(X*X+Y*Y)<mh)return false;const a=x-P.x,b=y-P.y,xx=abs(a-b)*HW,yy=(a+b)*hh;return !(yy>0&&xx<mw*.5+5&&yy<mf)};
   /* is there room among those that stand and the places taken */
-  let last=0;/* whoever was in the way of the last candidate is asked first */
-  const room=(x,y)=>{const X=(x-y)*HW,Y=(x+y)*FY;vec(m,P.x-x,P.y-y);const px=VX,py=VY,ax=abs(px),ay=abs(py);let ok=true,dg=-1;for(let z=-1;z<sn;z++){const i=z<0?last:z;if(i>=sn)break;UN++;const a=SX[i]-X,e=SY[i]-Y;/* If either axis cannot reach the other capsule, the exact segment test cannot collide. Margin only admits extra tests, never rejects a close case. */if((a*a+e*e<SNN[i])||(cm||SP[i]||SQ[i])&&abs(a)<=SAX[i]+ax+1e-8&&abs(e)<=SAY[i]+ay+1e-8&&sd2(a,e,px,py,SP[i],SQ[i])<SNN[i]){const o=SO[i]._sp;if(o.on&&!o.h&&!o.air&&(k<o.k||k===o.k&&(dg<0?dg=hyp(x-m.x,y-m.y)+K.give:dg)<hyp(o.g[0]-SO[i].x,o.g[1]-SO[i].y)))continue;last=i;ok=false;break}}return ok};
+  let last=0,allRound=!cm;/* whoever was in the way of the last candidate is asked first */
+  const room=(x,y)=>{const X=(x-y)*HW,Y=(x+y)*FY;if(cm)vec(m,P.x-x,P.y-y);else VX=VY=0;const px=VX,py=VY,ax=abs(px),ay=abs(py);let ok=true,dg=-1;for(let z=-1;z<sn;z++){const i=z<0?last:z;if(i>=sn)break;UN++;const a=SX[i]-X,e=SY[i]-Y;/* If either axis cannot reach the other capsule, the exact segment test cannot collide. Margin only admits extra tests, never rejects a close case. */if((a*a+e*e<SNN[i])||!allRound&&(cm||SP[i]||SQ[i])&&abs(a)<=SAX[i]+ax+1e-8&&abs(e)<=SAY[i]+ay+1e-8&&sd2(a,e,px,py,SP[i],SQ[i])<SNN[i]){const o=SO[i]._sp;if(o.on&&!o.h&&!o.air&&(k<o.k||k===o.k&&(dg<0?dg=hyp(x-m.x,y-m.y)+K.give:dg)<hyp(o.g[0]-SO[i].x,o.g[1]-SO[i].y)))continue;last=i;ok=false;break}}return ok};
   const far2=far*far,wt=K.qw-K.qv*s.cr,add1=(x,y)=>{const u=x-P.x,v=y-P.y,q2=u*u+v*v;if(q2>far2)return;const q=Math.sqrt(q2);let w;if(k===2)w=hyp(x-m.x,y-m.y)+q*wt;else if(!rg&&d<.75)w=hyp(x-m.x,y-m.y);else{let e=Math.atan2(v,u)-a0;if(e>Math.PI)e-=TAU;else if(e<-Math.PI)e+=TAU;w=abs(e)*Math.min(d,q+.7)+abs(d-q)*.8+(rg?0:q*K.inn)}cand(w,x,y)};
   if(!rg||k===2){BX[0]=P.x;BY[0]=P.y;BR[0]=(foot(m)+K.hero)*.5*(1.01+.12*s.cr);BP[0]=BQ[0]=0;bn=1}
   /* the ground that is taken: whoever stands, and every reservation it may not take over (see open) */
   const bf=k===1&&!rg?far+1:k===2?3.2:3,HX=(P.x-P.y)*HW,HY=(P.x+P.y)*FY,hm=tall(m);
   for(const L of[ALL,FOLK])for(const o of L){if(o===m)continue;const q=o._sp;const g=q.air||q.on&&!q.h?q.g:null;if(q.air&&!g)continue;if(q.on&&!q.h&&!g)continue;const x=g?g[0]:o.x,y=g?g[1]:o.y,n=need(m,o),h=hyp(x-P.x,y-P.y);
-    if(h<far+2.6){SP[sn]=g?g[2]:q.px;SQ[sn]=g?g[3]:q.py;SX[sn]=(x-y)*HW;SY[sn]=(x+y)*FY;SN[sn]=n;const nn=n*fn-.01;SNN[sn]=nn*nn;SAX[sn]=nn+abs(SP[sn]);SAY[sn]=nn+abs(SQ[sn]);SO[sn]=o;SF[sn]=full(o,Math.atan2(y-P.y,x-P.x));ST[sn]=tall(o);SS[sn]=stands(o);SH[sn]=k===2&&!rg&&SS[sn]?hyp(SX[sn]-HX,SY[sn]-HY):0;sn++}
+    if(h<far+2.6){SP[sn]=g?g[2]:q.px;SQ[sn]=g?g[3]:q.py;if(SP[sn]||SQ[sn])allRound=false;SX[sn]=(x-y)*HW;SY[sn]=(x+y)*FY;SN[sn]=n;const nn=n*fn-.01;SNN[sn]=nn*nn;SAX[sn]=nn+abs(SP[sn]);SAY[sn]=nn+abs(SQ[sn]);SO[sn]=o;SF[sn]=full(o,Math.atan2(y-P.y,x-P.x));ST[sn]=tall(o);SS[sn]=stands(o);SH[sn]=k===2&&!rg&&SS[sn]?hyp(SX[sn]-HX,SY[sn]-HY):0;sn++}
     if((k===1&&!rg?h:hyp(x-m.x,y-m.y))<bf||k===2&&h<R+.6){BX[bn]=x;BY[bn]=y;BR[bn]=n*sl;BP[bn]=g?g[2]:q.px;BQ[bn]=g?g[3]:q.py;bn++}}
+  /* R10: only an identical geometry key can reuse the exact old initial heap.
+     Every live collision/terrain check and the same UN budget still runs. */
+  const ck=candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn),cached=heapReuse(m,k,ck),reuse=!!(cached&&cached.n);
+  if(!reuse){
   /* R8: values shared by all candidate directions of this synchronous plan. */
   if(!rg&&k===1)for(let i=0;i<bn;i++)BL[i]=abs(BP[i])+abs(BQ[i])+cm;
   if(cm)for(let i=0;i<bn;i++){BHX[i]=(P.x-BX[i]-P.y+BY[i])*HW;BHY[i]=(P.x-BX[i]+P.y-BY[i])*FY}
@@ -263,9 +281,10 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
   /* nothing found that way, or no way to it: a wall may bound the room that is left, and then no body touches it. The ground about the hero is gone through square by square */
   if(fl&&rg)for(let i=0;i<W1.n;i++){const t=W1.q[i];add1((t%GN+W1.x+.5)*CS,(((t/GN)|0)+W1.y+.5)*CS)}
   if(fl&&!rg){const n=Math.ceil(R/.15);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(i*i+j*j<=n*n&&i*i+j*j>5)add1(P.x+i*.15,P.y+j*.15)}
+  heap();heapRemember(cached)}
   /* cheapest first; a place where arms and weapons would cover a neighbour costs a little more */
-  let b=null,bc=1e9;const u1=UN+K.cap;UN+=cn*.35+bn*4;heap();while(cn){const w=cpop();if(w[0]>=bc||b&&UN>u1)break;/* the rest can only be dearer; or it has looked long enough and has a good one */const x=w[1],y=w[2];UN+=.25;
-    if(!clear(m,x,y,1)||no(m,x,y)||k===1&&hyp(x-P.x,y-P.y)>lim(m,x,y)*(w[3]?1.012:1)||!room(x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y)||fl&&!wet(m,x,y))continue;
+  let b=null,bc=1e9;const u1=UN+K.cap;UN+=cn*.35+bn*4;while(cn){const w=cpop();if(w[0]>=bc||b&&UN>u1)break;/* the rest can only be dearer; or it has looked long enough and has a good one */const x=w[1],y=w[2];UN+=.25;
+    if(!clearHere(x,y)||no(m,x,y)||k===1&&hyp(x-P.x,y-P.y)>lim(m,x,y)*(w[3]?1.012:1)||!room(x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y)||fl&&!wet(m,x,y))continue;
     let c=w[0];{const X=(x-y)*HW,Y=(x+y)*FY,fa=full(m,Math.atan2(y-P.y,x-P.x)),hd=k===2&&!rg?hyp(X-HX,Y-HY):0;UN+=sn*.35;for(let i=0;i<sn&&c<bc;i++){const a=SX[i]-X,e=SY[i]-Y;if(abs(a)>90||abs(e)>150)continue;const o=SO[i],fo=SF[i],v=e/K.yk,ho=ST[i];
       /* how much of the one behind would be hidden by the one in front: share of its width x share of its height */
       const wb=v>0?fa:fo,wf=v>0?fo:fa,hb=v>0?hm:ho,hf=v>0?ho:hm,hx=Math.min(1,((wb+wf*.8)*.5-abs(a))/wb),hy=Math.min(1,(hf-abs(v))/hb);if(hx>0&&hy>0&&hx*hy>K.seen)c+=K.hide*(k===2?K.hw:1)*(hx*hy-K.seen);
@@ -278,10 +297,17 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
 function beside(m,R){for(let r=.08;r<=R;r+=.08)for(let i=0;i<10;i++){const a=m._sp.cr*6+i*.628,x=m.x+cos(a)*r,y=m.y+sin(a)*r;if(!no(m,x,y)&&clear(m,x,y,1)&&open(m,x,y)&&G.free(x,y)&&G.los(x,y,G.P.x,G.P.y)&&straight(m,x,y))return[x,y]}return null}
 /* ---------- the way there ---------- */
 /* one map of shut squares per body size (small, middle, big, huge), shared by all and made anew only when someone has settled or left */
-const CS=.4,GN=48,SZ=[24,34,45,64],RS=SZ.map(()=>({ver:-1,x:0,y:0,a:new Uint8Array(GN*GN),body:new Map(),tick:0})),TER=new Map();let terT=0;
+/* R10: a small direct-index front cache for the original terrain maps.
+   Tags store the exact key; aliasing falls back to the original Map, never
+   an earlier or approximate terrain result. clear() invalidates both. */
+const R10FAST=!/[?&]r10cache=0\b/.test(location.search);
+function gridCache(dirs){const M=new Map();if(!R10FAST)return M;const size=64*64*dirs,keys=new Float64Array(size),vals=new Uint8Array(size);
+  const at=k=>{const d=dirs===4?((k%4)+4)%4:0,z=dirs===4?(k-d)/4:k,i=Math.floor(z/65536),j=z-i*65536;return (((i&63)*64+(j&63))*dirs+d)};
+  return {get(k){const t=at(k),v=vals[t];if(v&&keys[t]===k)return v-1;const r=M.get(k);if(r!==undefined){keys[t]=k;vals[t]=r+1}return r},set(k,v){const t=at(k);keys[t]=k;vals[t]=v+1;M.set(k,v);return this},clear(){vals.fill(0);M.clear()}}}
+const CS=.4,GN=48,SZ=[24,34,45,64],RS=SZ.map(()=>({ver:-1,x:0,y:0,a:new Uint8Array(GN*GN),body:new Map(),tick:0})),TER=gridCache(1);let terT=0;
 const ground=(i,j)=>{const k=i*65536+j;let v=TER.get(k);if(v==null){v=G.free((i+.5)*CS,(j+.5)*CS)?1:0;TER.set(k,v)}return v};
 /* from one square to the next. Both middles may be free and a corner or a thin wall lie between them: then the maps showed a way that no foot could walk, and a monster pressed against that corner for good. 0: shut, 1: clear, 2: only a little to the side of the straight line */
-const EDG=new Map();
+const EDG=gridCache(4);
 function gate(i,j,di,dj){if(di<0||!di&&dj<0){i+=di;j+=dj;di=-di;dj=-dj}const k=(i*65536+j)*4+(di?dj+1:3);let v=EDG.get(k);if(v==null){v=0;const x=(i+.5+di*.5)*CS,y=(j+.5+dj*.5)*CS,l=di&&dj?.7071:1;for(const o of[0,.08,-.08,.16,-.16])if(G.free(x-dj*l*o,y+di*l*o)){v=o?2:1;break}EDG.set(k,v)}return v}
 const cls=m=>{const w=foot(m)+shp(m).c*.6;return w<=SZ[0]?0:w<=SZ[1]?1:w<=SZ[2]?2:3};
 function raster(c){const r=RS[c],P=G.P,X=Math.floor(P.x/CS)-GN/2,Y=Math.floor(P.y/CS)-GN/2;if(r.ver===ver&&r.x===X&&r.y===Y)return r;S.stat.raster++;UN+=250;r.ver=ver;r.x=X;r.y=Y;const A=r.a;A.fill(0);
@@ -354,7 +380,7 @@ function way(m,g){const s=m._sp;s.way=null;if(straight(m,g[0],g[1]))return true;
 /* ---------- round the walls ---------- */
 /* One map of walking distances from the hero over open ground, shared by all who are far off or have a wall between (Dijkstra from the hero, 8 directions, the same squares as above). It is made a part at a time and the last finished one serves until then. Bodies are not in it: those are walked round or waited for.
    Without it the way was looked for by each for itself with the game's own short search, whose rescue from a corner works by letting go of the ground: in narrow places those behind stood for a minute */
-const FN=84,FD=[new Int16Array(FN*FN),new Int16Array(FN*FN)],FO=[{x:0,y:0,px:1e9,py:0,lay:-1,at:-9},{x:0,y:0,px:1e9,py:0,lay:-1,at:-9}],FBK=Array.from({length:16},()=>[]),FT2=new Map(),FC8=[1,0,5,-1,0,5,0,1,5,0,-1,5,1,1,7,-1,-1,7,1,-1,7,-1,1,7];let fi=0,fcur=-1,fneed=0,ftT=0,fleft=0;
+const FN=84,FD=[new Int16Array(FN*FN),new Int16Array(FN*FN)],FO=[{x:0,y:0,px:1e9,py:0,lay:-1,at:-9},{x:0,y:0,px:1e9,py:0,lay:-1,at:-9}],FBK=Array.from({length:16},()=>[]),FT2=gridCache(1),FC8=[1,0,5,-1,0,5,0,1,5,0,-1,5,1,1,7,-1,-1,7,1,-1,7,-1,1,7];let fi=0,fcur=-1,fneed=0,ftT=0,fleft=0;
 const open2=(i,j)=>{const k=i*65536+j;let v=FT2.get(k);if(v==null){v=G.free((i+.5)*CS,(j+.5)*CS)?1:0;FT2.set(k,v);fbud-=3}return v};let fbud=0;
 function field(dt){const P=G.P;if((ftT+=dt)>30){ftT=0;FT2.clear();EDG.clear()}
   if(fcur<0){const f=FO[fi];if(!fneed||f.lay===layer&&hyp(P.x-f.px,P.y-f.py)<.5&&now-f.at<4)return;fneed=0;const q=FO[1-fi],A=FD[1-fi];q.lay=layer;q.px=P.x;q.py=P.y;q.x=Math.floor(P.x/CS)-FN/2;q.y=Math.floor(P.y/CS)-FN/2;A.fill(32767);for(const b of FBK)b.length=0;fleft=0;

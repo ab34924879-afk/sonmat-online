@@ -121,7 +121,7 @@ PL.cover=(()=>{const on=!/[?&]cover=0\b/.test(location.search),f=(5.2+AG/2)/7.14
    /* 사람이 기둥 뒤에 서면 나무·기둥처럼 비쳐 보인다 */
    let a=1;if(!q.l)for(const p of F)if(p.x+p.y<d){const[A,B]=iso(p.x,p.y);if(Math.abs(A-X)<34&&B<Y+4&&B>Y-h-2){a=.45;break}}
    list.push({d,k:9,f:c=>{c.globalAlpha=a;c.drawImage(m,X-w/2,Y+q.b-h,w,h);c.globalAlpha=1}})}}
- return{Q,hit,move,draw}})();
+ return{Q,hit,mayTile:(i,j)=>!!Q.length&&!(i-PL.ci-cx>9||i+1-PL.ci-cx<-9||j-PL.cj-cy>9||j+1-PL.cj-cy<-9),move,draw}})();
 /* 사람들: 있던 사람은 자리만 옮기고(이름·파는 것·값 그대로), 새 안내인 셋은 말만 합니다 */
 function people(){const by=n=>NPCS.find(p=>p.name==n),at=(n,x,y)=>{const p=by(n);if(p){p.x=x;p.y=y}return p},dr=(n,k)=>at(n,DWB[k].door.x,DWB[k].door.y);
  dr('대장장이 단우','smith');dr('갑주장인 무쇠','armor');dr('약초상 새벽','potion');at('세공사 윤슬',DWB.jewel.i+3.5,DWB.jewel.j+1.5);

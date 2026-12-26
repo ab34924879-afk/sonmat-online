@@ -91,4 +91,4 @@ function push(list){if(!E||E.lay())return;for(const h of HOMES){if(!h.cut)contin
     list.push({d:h.x1+h.y1+.6,k:9,f:g=>{const[X,Y]=E.iso(h.x1,h.y1),o=g.globalAlpha;g.globalAlpha=o*a2;g.drawImage(FR.b||FR,X-145,Y-140,290,190);g.globalAlpha=o}})}}
 /* 누른 자리가 닫힌 집의 그려진 문 위인지 (화면 좌표, iso()와 같은 자). r: 손가락 여유 */
 function doorAt(sx,sy,touch,z){if(!E||E.lay())return null;const r=(touch?8:0)/z;for(const h of HOMES){if(h.cut>=.5)continue;const[X,Y]=E.iso(h.i+3,h.j+3),d=h.hit,x=sx-X;if(x<d[0]-r||x>d[2]+r)continue;const s=(x-(d[0]+d[2])/2)*.5,y=sy-Y-s;if(y>d[1]-r&&y<d[3]+r)return h}return null}
-return{init,solid,steer,tick,push,enter,leave,doorAt,cut,open,hides,inside,resume,hid,list:HOMES}})();
+return{init,solid,mayTile:(i,j)=>map.has(key(i,j)),steer,tick,push,enter,leave,doorAt,cut,open,hides,inside,resume,hid,list:HOMES}})();

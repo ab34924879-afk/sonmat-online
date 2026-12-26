@@ -144,5 +144,5 @@ function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p o
   list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
 /* ?space=: the hero is wedged in a pocket it cannot walk out of: the same way out as when the stick is pushed there */
 function unpin(P){return !!COMP&&pocketArea(P.x,P.y)<60&&rescue(P)}
-window.LANES={fix,push,tick,solid,stats,unpin,owns:null};
+window.LANES={fix,push,tick,solid,mayTile:(i,j)=>i>=0&&j>=0&&i<N&&j<N&&!!((SEAL&&SEAL[j*N+i])||SOLID.has(j*N+i)),stats,unpin,owns:null};
 })();

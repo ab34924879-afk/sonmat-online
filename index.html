@@ -838,7 +838,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 }
 }
 </style>
-<script src="shop/inworld.js?v=618"></script>
+<script src="shop/inworld.js?v=618-r10"></script>
 <style id="crtCss">
 /* ---------- character creation v2: parchment scroll, spotlit hero, gold class emblems, temperament pips (our own design) ---------- */
 #start.crt{z-index:7;align-items:stretch;justify-content:center}
@@ -929,9 +929,9 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
 <script src="guard/guards.js?v=410"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
-<script src="world/lanes.js?v=626e"></script>
-<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/renderperf.js?v=1"></script><script src="world/figclear.js?v=583-r7"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/lanes.js?v=626e-r10"></script>
+<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1-r10"></script>
+<script src="world/clarity.js?v=560"></script><script src="world/renderperf.js?v=1"></script><script src="world/figclear.js?v=583-r7"></script><script src="world/newtown.js?v=4-r10"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620-r10"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
@@ -1198,7 +1198,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script>window.R8PERF=!/[?&]r8perf=0\b/.test(location.search);</script><script src="world/space.js?v=16-r9"></script><script src="world/spacedbg.js?v=1"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script>window.R10T=!/[?&]r10terrain=0\b/.test(location.search);window.R8PERF=!/[?&]r8perf=0\b/.test(location.search);</script><script src="world/space.js?v=16-r10"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556-r8"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623-r7"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -8366,7 +8366,23 @@ const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>w
       return Math.abs(a)<1.1?W(s*1.2,Math.min(b,-1.2)):W(s*1.2,1.24)},
     /* the steps themselves carry the hero, whatever tile lies under their upper end */
     ok(x,y){const p=at(x,y,2);return!!p&&Math.abs(p[0])<=CW&&p[1]>=END&&p[1]<U().F-.2}}})();
-function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(window.R8PERF){const x0=x+-r,x1=x+r,y0=y+-r,y1=y+r;if(solid(x0,y0)||mob&&town(x0,y0))return false;if(solid(x1,y0)||mob&&town(x1,y0))return false;if(solid(x0,y1)||mob&&town(x0,y1))return false;if(solid(x1,y1)||mob&&town(x1,y1))return false;return true}for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
+/* R10: only classify a whole tile when every fractional or dynamic
+   collision provider certifies that it cannot affect that tile. */
+function freeTile10(i,j){if(i<0||j<0||i>=N||j>=N||!Number.isFinite(i+j))return -1;
+  if(window.HOMES&&!DLAY&&(!HOMES.mayTile||HOMES.mayTile(i,j)))return -1;
+  if(window.SHOPW&&(!SHOPW.mayTile||SHOPW.mayTile(i,j)))return -1;
+  if(window.SBRIDGE&&!DLAY&&(!SBRIDGE.mayTile||SBRIDGE.mayTile(i,j)))return -1;
+  if(NEWDAWN&&!DLAY&&(!NEWTOWN.cover.mayTile||NEWTOWN.cover.mayTile(i,j)))return -1;
+  const q=id(i,j),o=O[q];if(o==1||o==20||o==23||o==35||o==34)return -1;
+  if(T[q]==WATER&&o!=27||T[q]==LAVA||T[q]==CAVE||SOL[o]==1)return 1;
+  const m=(TWM||(TWM=townMask()))[j*N+i];return m==1?1:m==2?0:-1}
+function freePoint10(x,y,state){return state===0||state!==1&&!solid(x,y)&&!town(x,y)}
+function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(window.R10T&&mob){const x0=x+-r,x1=x+r,y0=y+-r,y1=y+r,i0=Math.floor(x0),i1=Math.floor(x1),j0=Math.floor(y0),j1=Math.floor(y1);
+  if(i0===i1||j0===j1){const a=freeTile10(i0,j0);if(!freePoint10(x0,y0,a))return false;
+    const b=i0===i1?a:freeTile10(i1,j0);if(!freePoint10(x1,y0,b))return false;
+    const c=j0===j1?a:freeTile10(i0,j1);if(!freePoint10(x0,y1,c))return false;
+    const d=i0===i1?c:b;return freePoint10(x1,y1,d)}}
+  if(window.R8PERF){const x0=x+-r,x1=x+r,y0=y+-r,y1=y+r;if(solid(x0,y0)||mob&&town(x0,y0))return false;if(solid(x1,y0)||mob&&town(x1,y0))return false;if(solid(x0,y1)||mob&&town(x0,y1))return false;if(solid(x1,y1)||mob&&town(x1,y1))return false;return true}for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){/* ?space= 일 때 캐릭터는 몬스터 몸을 지나가지 못한다 (world/space.js) */if(e===P&&!mob&&window.SPACE&&SPACE.on&&!SPACE.raw){SPACE.hero(dx,dy,r,SPACE.own||0);return}if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,free,!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
@@ -9391,7 +9407,21 @@ const proj=[],eproj=[],hitFx=[];var shake=0;var flashT=0;
 /* monster arrows fly toward the player; they hit on arrival unless the player reached the village */
 /* line of sight: hunting-ground walls, gate posts and buildings stop attacks and shots */
 function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE}
-function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
+function los(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),n=Math.ceil(L/.18);
+  if(!window.R10T){for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+dx*u,ay+dy*u))return false}return true}
+  /* Still test the original .18-step samples. Consecutive samples in a
+     clear uniform tile need only one tile lookup; fractional walls and the
+     arena cover keep their original point-by-point tests. */
+  if(!(n>1))return true;
+  let lastI=NaN,lastJ=NaN,uniform=false;const cover=NEWDAWN&&!DLAY?NEWTOWN.cover:null;
+  for(let k=1;k<n;k++){const u=k/n,x=ax+dx*u,y=ay+dy*u,i=Math.floor(x),j=Math.floor(y);
+    if(uniform&&i===lastI&&j===lastJ)continue;
+    if(i<0||j<0||i>=N||j>=N)return false;const q=id(i,j),o=O[q];lastI=i;lastJ=j;uniform=false;
+    if(o==34){if(mWallAt(x,y))return false;continue}
+    const special=cover&&(!cover.mayTile||cover.mayTile(i,j));if(special&&cover.hit(x,y,1))return false;
+    if(o==24||o==26||o==9||o==10||T[q]==CAVE)return false;
+    uniform=!special}
+  return true}
 /* ?space=: one rule for hero and monsters (owner's review 4, 2026-12-25). What is taller than a man (town, castle and ring walls, gate posts, buildings, cave rock: sightBlock) stops blades, shots and the blast of a skill; what one only cannot walk through (water, lava, a fence, a trunk) stops nobody's shot. Off: as before */
 const openTo=(x,y)=>!(window.SPACE&&SPACE.on)||los(x,y,P.x,P.y),shotStop=(x,y)=>!(window.SPACE&&SPACE.on)&&solid(x,y)||sightBlock(x,y);
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}

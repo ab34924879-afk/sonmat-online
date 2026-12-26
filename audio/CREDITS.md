@@ -193,4 +193,6 @@
 
 발소리 C(`audio/sonmat_new/steps_c1/`, `stone_equip_c/`, `?fs=c`), 장착음 C(`stone_equip_c/equip_c1.wav`, `?eq=c`), 오크 사망 R3(`mon_r2/orc_fall_r3.wav`, `?ms=3`)는 제공 자료 기준 OpenGameArt의 CC0 녹음을 ChatGPT가 겹쳐 만든 소리입니다. 만든 사람은 qubodup, StarNinjas, AntumDeluge, Vehicle(Jan Schupke)입니다.
 
-회색 늑대 R3(`audio/sonmat_new/mon_r2/beast_r3_1~3.wav`, `beast_fall_r3.wav`, `?ms=4`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 246227(lukofinc), OpenGameArt의 CC0 녹음(qubodup, AntumDeluge)을 ChatGPT가 겹쳐 만든 소리입니다. 276267은 페이지에서 CC0을 확인했고 246227은 정식 적용 전에 다시 확인해야 합니다.
+회색 늑대 R3(`audio/sonmat_new/mon_r2/beast_r3_1~3.wav`, `beast_fall_r3.wav`, `?ms=4`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 246227(lukofinc), OpenGameArt의 CC0 녹음(qubodup, AntumDeluge)을 ChatGPT가 겹쳐 만든 소리입니다. 276267은 페이지에서 CC0을 확인했고 246227은 운영자가 2026-12-26에 CC0을 확인했습니다.
+
+금화 획득과 물약 사용 C(`audio/sonmat_new/coin_potion_c/`, `?co=c`, `?po=c`)는 제공 자료 기준 Freesound의 CC0 녹음 435780(kinglseyzissou)과 787832(RealSquink)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.

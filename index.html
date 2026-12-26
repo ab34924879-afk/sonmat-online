@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=15"></script><script src="fieldfx/pack1.js?v=30"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=16"></script><script src="fieldfx/pack1.js?v=31"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9305,13 +9305,13 @@ P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.s
 /* each speed potion adds 5 minutes, stacking up to 6 potions = 30 minutes; the bonus itself stays +15% */
 const SPD_SEC=300,SPD_MAX=1800;
 function drinkSpd(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'&&b.mul>SPD0_MUL),left=cur?cur.t:0;if(left>SPD_MAX-1){log('속도 향상은 최대 30분(물약 6병)까지만 쌓여요.','#9c9');return}
-  P.spot--;const t=Math.min(SPD_MAX,left+SPD_SEC);addBuff('speed',1.33,t);SND.play('potion');void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
+  P.spot--;const t=Math.min(SPD_MAX,left+SPD_SEC);addBuff('speed',1.33,t);SND.play('potion',{use:1});void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
 /* b521 초급 속도 물약: a beginner's potion dropped only by monsters in the open fields of 솔빛 섬. +15% for 3 minutes a bottle, up to 6 bottles.
    It shares the 'speed' buff with the full potion, so the two never add up: it is not drunk while the full one runs, and the full one replaces it. */
 const SPD0_MUL=1.15,SPD0_SEC=180,SPD0_MAX=1080;P.spot0=P.spot0||0;
 function drinkSpd0(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.spot0>0)){log('초급 속도 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'),left=cur?cur.t:0;
   if(cur&&cur.mul>SPD0_MUL){toast('이미 더 빠른 속도 향상 물약을 마신 상태예요');return}if(left>SPD0_MAX-1){log('초급 속도 물약은 최대 18분(6병)까지만 쌓여요.','#9c9');return}
-  P.spot0--;const t=Math.min(SPD0_MAX,left+SPD0_SEC);addBuff('speed',SPD0_MUL,t);SND.play('potion');log(`초급 속도 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
+  P.spot0--;const t=Math.min(SPD0_MAX,left+SPD0_SEC);addBuff('speed',SPD0_MUL,t);SND.play('potion',{use:1});log(`초급 속도 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
 /* once the hero stands anywhere off 솔빛 섬 (not on a ship, not in the island's own dungeon) the leftover bottles are gone, with their shortcut slots.
    Time already drunk runs out normally. The pier's tip reaches 1.02 on the island's own scale (S1E) and the mainland starts at 1.13, so the line is drawn between them.
    Checked every step, so ship, airship, a loaded save and any warp are all covered. */
@@ -9321,7 +9321,7 @@ function spd0Leave(){if(!(P.spot0>0)||P.raft||P.voy||P.warp||DLAY==3||!DLAY&&S1E
 /* 투지의 물약: a second speed tier on top of the speed potion (move and attack x1.2 each, so x1.6 with both). 5 minutes a bottle, up to 20 minutes */
 const BST_SEC=300,BST_MAX=1200;P.bpot=P.bpot||0;
 function drinkBoost(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.bpot>0)){log('투지의 물약이 없습니다.','#c99');return}const cur=P.buffs.find(b=>b.kind=='boost'),left=cur?cur.t:0;if(left>BST_MAX-1){log('투지는 최대 20분(물약 4병)까지만 쌓여요.','#c99');return}
-  P.bpot--;const t=Math.min(BST_MAX,left+BST_SEC);addBuff('boost',1.2,t);BOOSTFX.cast();SND.play('potion');setTimeout(()=>SND.play('zap'),180);float(P.x,P.y,'투지!','#ffb060','sm');
+  P.bpot--;const t=Math.min(BST_MAX,left+BST_SEC);addBuff('boost',1.2,t);BOOSTFX.cast();SND.play('potion',{use:1});setTimeout(()=>SND.play('zap'),180);float(P.x,P.y,'투지!','#ffb060','sm');
   log(`투지의 물약을 마셨습니다. 몸이 뜨거워지며 움직임과 공격이 빨라져요. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초`,'#ffb070');save()}
 /* the look of 투지, drawn in hero-local space around the 3D hero (back half before the body, front half after it):
    drinking: a flash at the chest, a ground shock ring, and two ember spirals that wind up the body and burst over the head;
@@ -9466,7 +9466,7 @@ function drink(g=1){if(window.DUEL&&DUEL.busy())return;
   if(!started||P.dead)return;if(g==1&&!(P.pot>0)&&P.pot0>0)g=0;if(!POTG[g])g=1;const f=POTG[g][0],nm=POTG[g][3];
   if(!(P[f]>0)){log(`${nm} 물약이 없습니다.`,'#e9a');return}
   if(P.hp>=maxHp()){float(P.x,P.y,'체력 가득','#bdf');return}
-  P[f]--;SND.play('potion');const v=potHeal(g);P.hp=Math.min(maxHp(),P.hp+v);save()
+  P[f]--;SND.play('potion',{use:1});const v=potHeal(g);P.hp=Math.min(maxHp(),P.hp+v);save()
 }
 function drinkMp(){if(window.DUEL&&DUEL.busy())return;
   if(!started||P.dead)return;
@@ -9474,7 +9474,7 @@ function drinkMp(){if(window.DUEL&&DUEL.busy())return;
   /* 마나 물약 no longer pours MP in at once: for 5 minutes each natural MP tick gives more, by WIS as in the classic game
      (WIS 12 or less +1, above that +(WIS-11)): a knight barely feels it, an elf a little, a mage a lot */
   /* bottles stack their time, 5 minutes each, up to 6 bottles (30 minutes); the strength never stacks */const cur=P.buffs.find(b=>b.kind=='mana'),left=cur?cur.t:0,MX=BAL_MPR.potSec*BAL_MPR.potMax;if(left>MX-1){log(`마나 물약은 최대 ${BAL_MPR.potMax}병(${MX/60}분)까지만 쌓여요.`,'#9bf');return}
-  P.mpot--;SND.play('potion');const tt=Math.min(MX,left+BAL_MPR.potSec);addBuff('mana',1,tt);const add=BAL_MPR.pot((RGST[P.cls]||RGST.squire)[1]);float(P.x,P.y,'마나 회복 증가','#9cc8ff','sm');
+  P.mpot--;SND.play('potion',{use:1});const tt=Math.min(MX,left+BAL_MPR.potSec);addBuff('mana',1,tt);const add=BAL_MPR.pot((RGST[P.cls]||RGST.squire)[1]);float(P.x,P.y,'마나 회복 증가','#9cc8ff','sm');
   log(`마나 물약을 마셨습니다. MP가 회복될 때마다 ${add} 더 차요. 남은 시간 ${Math.floor(tt/60)}분 ${String(Math.round(tt%60)).padStart(2,'0')}초`,'#9cc8ff');save()
 }
 /* spells roll their own dice (classic values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
@@ -9860,7 +9860,7 @@ function setLayer(l){if(l===DLAY)return;const prev=DLAY;if(prev)swapTiles(prev);
   for(const L of[mobs,drops])for(const m of L){if(m.lay==null)m.lay=prev;const off=m.lay!==l;if(off&&!m.pk){m.pk=1;m.x+=PKD;if(m.hx!=null)m.hx+=PKD}else if(!off&&m.pk){m.pk=0;m.x-=PKD;if(m.hx!=null)m.hx-=PKD}}}
 /* after a skill on the picked target, basic attacks carry on by themselves until it dies */
 function keepAtk(){/* a skill on the picked target rolls straight into basic attacks (melee and bow); mages keep their distance, and a skill still walking to its target hands over when it lands */if(P.cls=='mage'||P.skQ)return;const tm=target;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)&&!calm(tm))mobHold=tm}
-function drinkAnti(){if(P.dead)return;if(!(P.anti>0)){toast('해독제가 없어요');return}if(!P.dot){toast('중독 상태가 아니에요');return}P.anti--;P.dot=null;P.psnF=0;SND.play('potion');for(let k=0;k<14;k++){const a=R()*6.283;parts.push({x:P.x+Math.cos(a)*.3,y:P.y+Math.sin(a)*.3,vx:Math.cos(a)*.8,vy:Math.sin(a)*.8,z:10+R()*20,vz:40+R()*40,t:0,life:.6,col:k%2?'#e8ffc0':'#c8f0ff'})}renderHot();save()}
+function drinkAnti(){if(P.dead)return;if(!(P.anti>0)){toast('해독제가 없어요');return}if(!P.dot){toast('중독 상태가 아니에요');return}P.anti--;P.dot=null;P.psnF=0;SND.play('potion',{use:1});for(let k=0;k<14;k++){const a=R()*6.283;parts.push({x:P.x+Math.cos(a)*.3,y:P.y+Math.sin(a)*.3,vx:Math.cos(a)*.8,vy:Math.sin(a)*.8,z:10+R()*20,vz:40+R()*40,t:0,life:.6,col:k%2?'#e8ffc0':'#c8f0ff'})}renderHot();save()}
 /* poisoned: the hero's body takes a soft sickly-green glaze that pulses, and flashes brighter on every poison tick */
 const psC=document.createElement('canvas');function psnTint(f,sc2,fx0,fy0){if(!P.dot&&!(P.psnF>0))return;if(window.FX2&&FX2.v){/* B-136: the body keeps its own colours; a tick only lights its edge (drawn before the body, see sickBack) */return}const w=Math.max(1,Math.ceil(f.s.w*sc2)),h=Math.max(1,Math.ceil(f.s.h*sc2));if(psC.width!=w)psC.width=w;if(psC.height!=h)psC.height=h;const g=psC.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#5cff2a';g.fillRect(0,0,w,h);ctx.globalAlpha=Math.min(.85,(P.dot?.24+.1*Math.sin(time*5):0)+.45*(P.psnF||0));ctx.drawImage(psC,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2);ctx.globalAlpha=1}
 function cycleTarget(){if(!started||P.dead)return;
@@ -10050,9 +10050,9 @@ const SND=(()=>{
     spin:()=>{noise(.2,{f:500,to:2600,q:1.6,v:.28,a:.05});noise(.2,{f:2600,to:500,q:1.6,v:.22,t:now()+.2})},
     die:(o={})=>{const tn=now();if(tn-dieT>.18){dieT=tn;dieN=0}if(++dieN>3){bodyDrop(tn+rnd(0,.05),o.big?70:90,.22,.35);return}const vo=VO[o.type];if(vo){dieBy(vo[0],{p:vo[1],fire:vo[2],big:o.big});fall(vo[0],{fire:vo[2],big:o.big});return}if(o.slime){noise(.3,{ft:'lowpass',f:1500,to:220,q:2.5,v:.38});tone(170,.2,{to:55,v:.2,lp:500})}else{tone(o.big?160:220,.45,{type:'triangle',to:o.big?50:70,v:.22,lp:700});noise(.25,{ft:'lowpass',f:700,to:150,v:.2})}},
     door:()=>{const t=now();noise(.05,{ft:'bandpass',f:900,q:2,v:.22,t});tone(170,.32,{type:'sawtooth',to:120,v:.035,lp:700,t:t+.03,vib:6});noise(.25,{ft:'bandpass',f:1600,to:700,q:6,v:.05,t:t+.05})},
-    coin:()=>{tone(1318,.09,{type:'triangle',v:.2});tone(1976,.22,{type:'triangle',v:.18,t:now()+.07,wet:.3})},
+    coin:o=>{/* got: gold really picked up, not a sale or the store room */if(o&&o.got&&NW.coin&&NW.coin({smp,rnd}))return;tone(1318,.09,{type:'triangle',v:.2});tone(1976,.22,{type:'triangle',v:.18,t:now()+.07,wet:.3})},
     buy:()=>{for(let k=0;k<3;k++)tone([1046,1318,1568][k],.12,{type:'triangle',v:.16,t:now()+k*.05,wet:.2})},
-    potion:()=>{for(let k=0;k<5;k++)tone(rnd(380,900),.06,{to:rnd(500,1200),v:.12,t:now()+k*.06});tone(180,.16,{to:120,v:.2,t:now()+.33})},
+    potion:o=>{/* use: a bottle really drunk, not a healing spell */if(o&&o.use&&NW.sip&&NW.sip({smp,rnd}))return;for(let k=0;k<5;k++)tone(rnd(380,900),.06,{to:rnd(500,1200),v:.12,t:now()+k*.06});tone(180,.16,{to:120,v:.2,t:now()+.33})},
     teleIn:()=>{[1568,1318,1046,784,659].forEach((f,k)=>tone(f,.35,{v:.11,t:now()+k*.045,wet:.7}));noise(.45,{f:6000,to:900,q:2,v:.07,a:.02});tone(110,.4,{v:.12,t:now()})},
     tele:()=>{[523,659,784,1046,1318,1568].forEach((f,k)=>tone(f,.3,{v:.12,t:now()+k*.05,wet:.6}));noise(.5,{f:1200,to:5000,q:3,v:.06,a:.1})},
     lvl:()=>{[523,659,784,1046].forEach((f,k)=>tone(f,k==3?.7:.18,{type:'triangle',v:.2,t:now()+k*.11,wet:.5}));[1318,1568].forEach(f=>tone(f,.8,{v:.08,t:now()+.33,wet:.6}))},
@@ -13528,7 +13528,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   }
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
+    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin',{got:1});}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
     if(d.t>60)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}

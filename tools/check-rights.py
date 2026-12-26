@@ -90,3 +90,19 @@ for r in report:
     check(sources[p]==set.union(*(sources[q] for q in inputs)),p)
     check(all('미러 근거' not in evidence[u][1] for u in sources[p]),p)
 print('OK: 83 updated effects and source chains')
+
+targets32=json.loads(Path('tools/targets32.json').read_text())
+qa32=rows('rights/qa32.csv')
+check(len(qa32)==32 and set(targets32)=={r[0] for r in qa32} and len({r[-1] for r in qa32})==32,'batch 32')
+check(set(targets32)=={r[0] for r in rows('rights/replacements.csv') if r[1].startswith('외부')},'32 target list')
+for p,sr,n,before,after,old,new,oldpk,pk,digest in qa32:
+    check(p in pc&touch and sha[p]==digest and before==after and abs(float(old)-float(new))<=.11 and float(pk)<=-1,p)
+    m=targets32[p]
+    if p.endswith('.wav'):
+        check([int(sr),int(n),int(before)]==m[:3] and any('547195' in u for u in sources[p]),p)
+    else:
+        check(int(n)==m[0] and not sources[p],p)
+retired=json.loads(Path('rights/fallback32.json').read_text())
+check(set(retired)=={r[0] for r in runtime if r[4]} and not (set(retired)&(pc|touch)),'retired paths')
+check(all(q in sounds and q not in retired for q in retired.values()),'fallback paths')
+print('OK: 28 vocal effects, 4 scores and 39 archived routes')

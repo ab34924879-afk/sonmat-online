@@ -1,5 +1,7 @@
 # 손맛 온라인 소리 출처
 
+기본 설정의 남성 발성 28개는 MrFossy의 [피격 녹음 12번](https://freesound.org/people/MrFossy/sounds/547195/)을 가공한 게임 내 파일에서 만들었습니다. 4곡은 별도 코드로 작곡했습니다. [현재 제작 기록](../rights/SOUND32.md)을 참고하세요. 아래 초기 제작 이력과 실행 옵션은 당시 버전 기준입니다.
+
 현재 음원 410개의 출처는 SOURCES-FILES.csv에 있습니다. 기존 설명은 제작 당시 이력입니다. 시험판 d29d6ca 이후 교체한 83개는 [실제 재료와 검수 결과](../rights/SFX83.md)를 우선합니다.
 
 통합 시험판의 현재 기본 재생 설정은 SOUND-QA.md를 따른다. 아래의 시험 옵션과 보류 기록은 제작 당시 기준이다. 비교용 WAV 세 곡은 기존 시험 브랜치에 보존한다.
@@ -10,7 +12,7 @@ OpenGameArt 및 Freesound 녹음의 근거를 rights/audio-evidence.csv에 기�
 
 현재 파일별 출처는 SOURCES-FILES.csv를 참조하세요. 이전 라이선스 검토 기록은 당시 파일 기준입니다.
 
-## 배경음 (audio/bgm, MP3 96 kbps, 음량 -17 LUFS로 통일)
+## 배경음 (audio/bgm, MP3) · 사막, 거친 사냥터, 화산, 바다 4곡은 128 kbps
 
 | 파일 | 쓰이는 곳 | 곡 | 작곡 | 원본 |
 | --- | --- | --- | --- | --- |
@@ -25,11 +27,11 @@ OpenGameArt 및 Freesound 녹음의 근거를 rights/audio-evidence.csv에 기�
 | thicket.mp3 | (지금은 안 씀) | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
 | forest.mp3 | (지금은 안 씀) | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
 | wolf.mp3 | (지금은 안 씀) | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
-| orc.mp3 | 거친 사냥터: 거미 숲, 지하던전 입구, 늑대 지역, 오크 지역 (얼음 지역 곡이 없을 때도) | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
-| desert.mp3 | 먼 땅: 사막, 오아시스, 신전, 골렘 공방, 용광로, 거인족 무덤 | Desert calmness and fighting (orchestral) – Negev Desert Loop | Dizzy Crow | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |
+| orc.mp3 | 거친 사냥터: 거미 숲, 지하던전 입구, 늑대 지역, 오크 지역 (얼음 지역 곡이 없을 때도) | 숲 너머의 북소리 | 손맛 온라인 코드 악보 | tools/score32.py |
+| desert.mp3 | 먼 땅: 사막, 오아시스, 신전, 골렘 공방, 용광로, 거인족 무덤 | 모래 능선 | 손맛 온라인 코드 악보 | tools/score32.py |
 | giant.mp3 | (지금은 안 씀) | Epic March Loop | Eldritch Grim | https://opengameart.org/content/epic-march-loop |
-| volcano.mp3 | 화염의 섬, 불타는 분화구 | The Fire Dragon (loop v2) | Umplix | https://opengameart.org/content/the-fire-dragon |
-| sea.mp3 | 잿빛 바다 (항해 중) | Pirate's Orchestra | Dizzy Crow | https://opengameart.org/content/pirates-orchestra-208 |
+| volcano.mp3 | 화염의 섬, 불타는 분화구 | 잿불의 심장 | 손맛 온라인 코드 악보 | tools/score32.py |
+| sea.mp3 | 잿빛 바다 (항해 중) | 잿빛 바다의 돛 | 손맛 온라인 코드 악보 | tools/score32.py |
 | dungeon.mp3 | 어둠의 지하던전, 용기의 탑 층 안 | Great Labyrinth (Orchestral dungeon music) | MintoDog | https://opengameart.org/content/great-labyrinthorchestral-dungeon-music |
 
 ## 타격음·사망음 (audio/sfx, WAV 32 kHz 모노)

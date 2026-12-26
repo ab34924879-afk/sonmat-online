@@ -1011,6 +1011,21 @@ html.pc4 body:not(.touch) #invOv .pnl.iw .hint{white-space:normal;word-break:kee
 #invOv .iwEdge{display:none;position:fixed;width:10px;z-index:6;pointer-events:auto;cursor:ew-resize;touch-action:none;user-select:none}
 html.pc4 body:not(.touch) #invOv .iwEdge:not([hidden]){display:block}
 #invOv .iwEdge:hover,#invOv .iwEdge.active{background:linear-gradient(90deg,transparent 30%,#f0c35acc 45%,#f0c35acc 55%,transparent 70%)}
+/* b644 PC equipment: right-docked, independent zoom and side grips; high-resolution class portrait. */
+html.pc4 body:not(.touch) #eqOv{justify-content:flex-end;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px 8px}
+html.pc4 body:not(.touch) #eqOv .pnl{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#eqOv .ewEdge{display:none;position:fixed;width:10px;z-index:6;pointer-events:auto;cursor:ew-resize;touch-action:none;user-select:none}
+html.pc4 body:not(.touch) #eqOv .ewEdge:not([hidden]){display:block}
+#eqOv .ewEdge:hover,#eqOv .ewEdge.active{background:linear-gradient(90deg,transparent 30%,#f0c35acc 45%,#f0c35acc 55%,transparent 70%)}
+#doll #pv{position:relative;display:block;overflow:hidden}
+#pvLive{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pvPortrait,#pvMode{display:none}
+html.pc4 body:not(.touch) #doll #pv{background:#13151b url('portrait/bg/equipment-r1.webp?v=644') center bottom/cover no-repeat;border:1px solid #937550}
+html.pc4 body:not(.touch) #pvPortrait{display:block;position:absolute;left:3%;bottom:5%;width:94%;height:92%;object-fit:contain;object-position:center bottom;visibility:hidden;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+html.pc4 body:not(.touch) #pv.painted #pvPortrait{visibility:visible}
+html.pc4 body:not(.touch) #pv.painted #pvLive{visibility:hidden}
+html.pc4 body:not(.touch) #pvLive{object-fit:contain;object-position:center bottom}
+html.pc4 body:not(.touch) #pvMode:not([hidden]){display:block;position:absolute;top:4px;right:4px;z-index:2;padding:3px 6px;border:1px solid #8d734b;border-radius:4px;color:#e6cea0;background:#17191ee8;font-size:10px;line-height:1.25;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1188,7 +1203,7 @@ html.pc4 body:not(.touch) #invOv .iwEdge:not([hidden]){display:block}
 <div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave" hidden>저장</button><button class="go alt" id="escQuit" hidden>저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escAcct" hidden>계정 관리</button><button class="go alt" id="escSafe">차단·신고</button><button class="go alt" id="escPol">약관 및 정책</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escGM" hidden>GM 도구</button><button class="go alt" id="escDiag">진단 표시 켜기</button><button class="go alt" id="escFps">FPS 표시 켜기</button><button class="go alt" id="escSharp">선명한 화면</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div><button id="bankGo" disabled>맡기기</button><div id="qtyBox" hidden><div class="qb"><div class="qh"><div class="ic" id="qtyIc"></div><div><b id="qtyN"></b><small id="qtyP"></small></div></div><div class="qr"><button data-qd="-10">-10</button><button data-qd="-1">−</button><input id="qtyV" type="number" min="1" value="1" inputmode="numeric"><button data-qd="1">+</button><button data-qd="10">+10</button><button data-qd="max">최대</button></div><p id="qtyT"></p><div class="qa"><button id="qtyNo">취소</button><button id="qtyOk">구매</button></div></div></div><div id="bankBox" hidden><div class="qb"><b id="bankT"></b><p id="bankH"></p><input id="bankV" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금화"><div class="bq"><button data-bq="1000">+1천</button><button data-bq="10000">+1만</button><button data-bq="100000">+10만</button><button data-bq="all">전부</button><button data-bq="0">지움</button></div><div class="qa"><button id="bankNo">취소</button><button id="bankOk">확인</button></div></div></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
-<div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="u" style="grid-area:u"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="e" style="grid-area:e"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="c" style="grid-area:c"></div><canvas id="pv" style="grid-area:pv"></canvas><div id="eqSet" style="grid-area:x"></div></div>
+<div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="u" style="grid-area:u"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="e" style="grid-area:e"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="c" style="grid-area:c"></div><div id="pv" style="grid-area:pv"><canvas id="pvLive"></canvas><img id="pvPortrait" alt="직업 기본 초상화" decoding="async"><button id="pvMode" type="button" hidden title="실제 착용 외형 보기">착용 외형</button></div><div id="eqSet" style="grid-area:x"></div></div>
 <p class="say" id="eqStats"></p><div class="info" id="eqInfo"></div></div></div>
 <div class="ov" id="invOv" hidden><div class="pnl"><div class="ph"><h3>인벤토리</h3><span id="invG"></span><button class="x" id="invX" aria-label="닫기">닫기</button></div>
 <div id="invCons" hidden></div><p class="hint">아이템을 끌어다 아래 단축키 칸(1~0, F1~F12, E·R·T)에 놓으면 등록돼요. 단축키 칸을 밖으로 끌어내면 비워져요.</p><h4>가방 <small style="font-weight:400;opacity:.7">착용 장비 · 물약 · 주문서 포함</small></h4><div id="invGrid"></div><div class="info" id="invInfo"></div><div class="codeRow"><button id="codeCopy">저장 코드 복사</button><button id="codeLoad">저장 코드 불러오기</button></div></div></div>
@@ -11416,9 +11431,17 @@ $('enGo').onclick=()=>enhance();
     const zr=(R-hx-HW)/W3[id],zl=(hx-HW-L)/W3[id],right=id!='eqOv'&&(zr>=.7||zr>=zl),z=right?zr:zl;return{L,R,right,z:Math.floor(Math.max(.6,Math.min(1,z))*100)/100}};
   const zOf=id=>{const o=WP[K(id)];return o&&o.z||(U3()&&W3[id]?spot(id).z:1)};
   /* b596 PC 가방: 배율은 화면에 들어가는 만큼 60~200%, 높이는 단축창 위까지. b615: 내용보다 크게 끌면 칸이 함께 길어진다(.tall, 아래에 빈 자리가 남지 않게) */
-  const PCI=id=>id=='invOv'&&pc4On(),dockTop=()=>document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight;
-  const zcl=(id,z)=>{if(!PCI(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth;return Math.max(.6,Math.min(2,w?(innerWidth-16)/w:2,z))};
+  const PCI=id=>id=='invOv'&&pc4On(),PCE=id=>id=='eqOv'&&pc4On(),dockTop=()=>document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight;
+  const zcl=(id,z)=>{if(!PCI(id)&&!PCE(id))return Math.max(.6,Math.min(1.3,z));const pn=$(id).querySelector('.pnl'),w=pn.offsetWidth;return Math.max(.6,Math.min(2,w?(innerWidth-16)/w:2,z))};
   if(PCI('invOv')&&!WP.pc4){if(WP.invOv){delete WP.invOv.z;delete WP.invOv.h}WP.pc4=1/* the old −/+ and height were set for the small 44px cells */}
+  if(PCE('eqOv')&&!WP.eqRight644){if(WP.eqOv){WP.eqOv.x=0;WP.eqOv.y=0}WP.eqRight644=1;try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}}
+  const syncEqEdges=()=>{if(!PCE('eqOv'))return;const ov=$('eqOv'),r=ov.querySelector('.pnl').getBoundingClientRect();for(const g of ov.querySelectorAll('.ewEdge')){
+    g.hidden=ov.hidden||!r.width||r.height<56;if(g.hidden)continue;g.style.left=Math.max(0,Math.min(innerWidth-10,g.dataset.side==='l'?r.left-5:r.right-4))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
+  window.fitEqPC=()=>{if(!PCE('eqOv'))return false;const pn=$('eqOv').querySelector('.pnl'),o=WP.eqOv||{},z=zcl('eqOv',o.z||1);
+    const y=Math.max(0,Math.min(Math.max(0,dockTop()-168),o.y||0));pn.style.zoom=z;pn.style.height='';const w=pn.offsetWidth*z,x=w?Math.max(Math.min(0,16+w-innerWidth),Math.min(0,o.x||0)):o.x||0;
+    pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';const lim=Math.max(120,Math.min(innerHeight,dockTop())-16-y);pn.style.maxHeight=Math.min(o.h||1e4,lim)/z+'px';if(o.h)pn.style.height=Math.min(o.h,lim)/z+'px';if(WP.eqOv){o.x=x;o.y=y}syncEqEdges();return true};
+  const eqScale=(pn,st,wanted,side)=>{const o=WP.eqOv=WP.eqOv||{x:0,y:0};o.z=Math.floor(zcl('eqOv',wanted)*100+.0001)/100;o.x=st.x;o.y=st.y;if(st.h)o.h=st.h*o.z/st.z;else delete o.h;fitEqPC();
+    const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left,left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));o.x=Math.round(o.x+left-r.left);fitEqPC()};
   /* b642: one step = one full slot plus its gap. Measure the actual padded frame and
      the browser's scrollbar gutter (including zero-width overlay scrollbars). */
   const invWidthLim=()=>Math.max(1,Math.min(900,(innerWidth-16)/.6));
@@ -11443,7 +11466,7 @@ $('enGo').onclick=()=>enhance();
   /* corner grips on PC: sideways changes the size of everything, down only makes the window taller */
   let natH=0;const corner=(pn,id,rz,dx,dy)=>{const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dx)/rz.w)*100)/100;const s=rz.h*o.z/rz.z;
     if(rz.sc){o.h=Math.max(120,s+dy)}else o.h=Math.max(s,rz.h+dy);put(pn,id);if(!rz.sc&&o.h<=natH+1){delete o.h;put(pn,id)}return o};
-  const put=(pn,id)=>{if(PCI(id)){fitInvPC();return}const o=WP[K(id)];
+  const put=(pn,id)=>{if(PCI(id)){fitInvPC();return}if(PCE(id)){fitEqPC();return}const o=WP[K(id)];
     if(U3()&&W3[id]){const z=zOf(id),c=CL[id]||{x:0,y:0},x=(o&&o.x||0)+c.x,y=(o&&o.y||0)+c.y;pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';pn.style.zoom=z;pn.style.height='';/* first steps: the guide card at the top stays readable, the window opens below it */const tc=window.TUT&&TUT.active()&&!(o&&(o.x||o.y))?$('tutCard'):null,ct=tc&&!tc.classList.contains('side')/* b632: on the left it leaves the window its full height */?tc.offsetTop+tc.offsetHeight:0;
       pn.style.maxHeight=Math.max(150,dockTop()-8-ct)/(o&&o.v0?Math.max(1,z):z)+'px';return}
     pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
@@ -11452,7 +11475,7 @@ $('enGo').onclick=()=>enhance();
   const own=id=>{const c=CL[id],o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.x=(o.x||0)+(c?c.x:0);o.y=(o.y||0)+(c?c.y:0);delete CL[id];return o};
   {let pt=document.body.classList.contains('port');new MutationObserver(()=>{const n=document.body.classList.contains('port');if(n!=pt){pt=n;requestAnimationFrame(window.keepWin)}}).observe(document.body,{attributeFilter:['class']})}
   /* the starting place of a window on a sideways phone; called whenever one opens and when the screen changes */
-  window.layWin=id=>{const ov=$(id);if(!ov||!W3[id])return;if(PCI(id)){fitInvPC();return}const pn=ov.querySelector('.pnl'),on=U3();ov.classList.remove('wBR','wBL');delete CL[id];
+  window.layWin=id=>{const ov=$(id);if(!ov||!W3[id])return;if(PCI(id)){fitInvPC();return}if(PCE(id)){fitEqPC();return}const pn=ov.querySelector('.pnl'),on=U3();ov.classList.remove('wBR','wBL');delete CL[id];
     if(!on){put(pn,id);return}if(ov.hidden)return;const cs=getComputedStyle(ov),ol=parseFloat(cs.paddingLeft)||0,ot=parseFloat(cs.paddingTop)||0;
     {const q=spot(id);ov.classList.add(q.right?'wBR':'wBL');ov.style.setProperty('--wr',Math.round(innerWidth-q.R)+'px');ov.style.setProperty('--wb',Math.round(innerHeight-dockTop()+4)+'px')}
     /* a place chosen before b629 stays exactly where the player put it */
@@ -11463,12 +11486,12 @@ $('enGo').onclick=()=>enhance();
     let dx=0,dy=0;if(r.width>=innerWidth||r.left<0)dx=-r.left;else if(r.right>innerWidth)dx=innerWidth-r.right;if(r.top<0)dy=-r.top;else if(r.top>innerHeight-60)dy=innerHeight-60-r.top;
     if(Math.abs(dx)<1&&Math.abs(dy)<1)return;if(l3){const c=CL[id]||{x:0,y:0};CL[id]={x:c.x+Math.round(dx),y:c.y+Math.round(dy)};put(pn,id);return}o.x=Math.round(o.x+dx);o.y=Math.round(o.y+dy);if(Math.abs(o.x)<2&&Math.abs(o.y)<2){o.x=0;o.y=0}put(pn,id);sv()};
   window.keepWin=()=>{for(const id of['eqOv','invOv','skOv','enOv']){if(!$(id).hidden)layWin(id);keepIn(id)}};addEventListener('resize',()=>requestAnimationFrame(window.keepWin));addEventListener('orientationchange',()=>setTimeout(window.keepWin,300));
-  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};const z0=zOf(id);o.z=Math.round(zcl(id,z0+dz)*100)/100;if(PCI(id)&&o.h)o.h*=o.z/z0;put(pn,id);if(PCI(id)||U3())keepIn(id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게')}
+  for(const id of['eqOv','invOv','skOv','enOv']){const ov=$(id),pn=ov.querySelector('.pnl'),ph=pn.querySelector('.ph');{const x=ph.querySelector('.x'),mk=(t,dz,ti)=>{const b=document.createElement('button');b.className='x wz';b.textContent=t;b.title=ti;b.onclick=e=>{e.stopPropagation();const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};const z0=PCE(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id);o.z=PCE(id)?Math.floor(zcl(id,z0+dz)*100+.0001)/100:Math.round(zcl(id,z0+dz)*100)/100;if((PCI(id)||PCE(id))&&o.h)o.h*=o.z/z0;put(pn,id);if(PCI(id)||PCE(id)||U3())keepIn(id);sv();if(id=='invOv'&&uiOpen=='invOv')renderInv()};ph.insertBefore(b,x)};mk('−',-.1,'창 작게');mk('+',.1,'창 크게')}
     {/* corner grip: drag to resize the whole window (scales its contents, 60%~130%) */
       const g=document.createElement('div');g.className='rsz';g.title='끌어서 창 크기 조절';pn.style.position='relative';pn.appendChild(g);let rz=null;
-      g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();const o=own(id);rz={sx:e.clientX,sy:e.clientY,z:zOf(id),x:o.x||0,w:pn.getBoundingClientRect().width,h:pn.getBoundingClientRect().height,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId,r:pn.getBoundingClientRect()};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
+      g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();const o=own(id);rz={sx:e.clientX,sy:e.clientY,z:PCE(id)?Number(getComputedStyle(pn).zoom)||1:zOf(id),x:o.x||0,y:o.y||0,hPref:o.h,w:pn.getBoundingClientRect().width,h:pn.getBoundingClientRect().height,sc:pn.scrollHeight>pn.clientHeight+4,id:e.pointerId,r:pn.getBoundingClientRect()};pn.classList.add('drg');g.setPointerCapture(e.pointerId)});
       g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;if(PCI(id)){/* the window hangs from its right edge: move it along so the top left corner stays put, up to the screen edge */const o=corner(pn,id,rz,e.clientX-rz.sx,e.clientY-rz.sy),w=rz.w*o.z/rz.z;o.x=Math.round(rz.x+Math.min(w-rz.w,innerWidth-8-rz.r.right));put(pn,id);return}
-        const dd=((e.clientX-rz.sx)+(e.clientY-rz.sy))/2;const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dd)/rz.w)*100)/100;put(pn,id);
+        const dd=((e.clientX-rz.sx)+(e.clientY-rz.sy))/2;if(PCE(id)){eqScale(pn,{...rz,h:rz.hPref},rz.z*(rz.w+dd)/rz.w,'r');return}const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.z=Math.round(zcl(id,rz.z*(rz.w+dd)/rz.w)*100)/100;put(pn,id);
         if(U3()){/* the top left corner stays put while the finger pulls the other one */const r=pn.getBoundingClientRect();o.x=Math.round((o.x||0)+rz.r.left-r.left);o.y=Math.round((o.y||0)+rz.r.top-r.top);put(pn,id)}});
       const up2=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;pn.classList.remove('drg');
         if(U3()){/* grown past the bottom HUD or the edge: slide it back up */const r=pn.getBoundingClientRect(),o=WP[K(id)],y=Math.min(0,Math.max(4-r.top,dockTop()-4-r.bottom)),x=Math.min(0,Math.max(4-r.left,innerWidth-4-r.right));if(o&&(x||y)){o.x+=Math.round(x);o.y+=Math.round(y);put(pn,id)}}sv()};g.addEventListener('pointerup',up2);g.addEventListener('pointercancel',up2)}
@@ -11505,6 +11528,17 @@ $('enGo').onclick=()=>enhance();
         g.addEventListener('dblclick',e=>{if(!PCI(id))return;e.preventDefault();e.stopPropagation();widthTo(widthStart(e),8);keepIn(id);sv()});
       }
       if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncInvEdges).observe(pn);
+    }
+    if(id==='eqOv'){
+      for(const side of ['l','r']){const g=document.createElement('div');g.className='ewEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 장비창 확대·축소 · 더블클릭: 기본 크기';ov.appendChild(g);let rz=null;
+        const start=e=>{const o=WP.eqOv=WP.eqOv||{x:0,y:0},r=pn.getBoundingClientRect();return{id:e.pointerId,sx:e.clientX,r,z:Number(getComputedStyle(pn).zoom)||1,x:o.x||0,y:o.y||0,h:o.h}};
+        g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCE(id))return;e.preventDefault();e.stopPropagation();rz=start(e);g.classList.add('active');g.setPointerCapture(e.pointerId)});
+        g.addEventListener('pointermove',e=>{if(!rz||rz.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();const dx=(e.clientX-rz.sx)*(side==='l'?-1:1);if(!rz.moved&&Math.abs(dx)<3)return;rz.moved=true;const dz=dx*rz.z/rz.r.width;eqScale(pn,rz,rz.z+(dx>=3?Math.max(.1,dz):dx<=-3?Math.min(-.1,dz):dz),side)});
+        const end=e=>{if(!rz||rz.id!==e.pointerId)return;const moved=rz.moved;rz=null;g.classList.remove('active');if(moved)sv()};
+        for(const evt of ['pointerup','pointercancel','lostpointercapture'])g.addEventListener(evt,end);
+        g.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});g.addEventListener('dblclick',e=>{if(!PCE(id))return;e.preventDefault();e.stopPropagation();eqScale(pn,start(e),1,side);sv()});
+      }
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncEqEdges).observe(pn);
     }
     put(pn,id);let d=null;
     const grab=(e,el)=>{const o=own(id),r=pn.getBoundingClientRect();d={sx:e.clientX,sy:e.clientY,ox:o.x,oy:o.y,r,id:e.pointerId};pn.classList.add('drg');el.setPointerCapture(e.pointerId)};
@@ -11994,7 +12028,7 @@ function renderEq(){
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
   $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt(true)} (기본 +${baseAtk()}) · ${acTxt(defP())} · MR ${mrP()} (마법 방어 · 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
-  let info='칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
+  let info=pc4On()?'칸을 눌러 장비 확인·해제. 초상화는 직업 기본 모습이며 착용 외형 버튼으로 장착 모습을 확인해요.':'칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameH(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
     /* gear in the bag that fits this slot: tap to wear or swap */
@@ -13280,7 +13314,7 @@ document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdow
   b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
   b.addEventListener('click',e=>{if(b._now){b._now=false;return}if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
-function fitEq(){const pn=$('eqOv').querySelector('.pnl');if(ui3On())layWin('eqOv');else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
+function fitEq(){if(window.fitEqPC&&fitEqPC())return;const pn=$('eqOv').querySelector('.pnl');if(ui3On())layWin('eqOv');else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
 addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
 function openEq(){sel=null;renderEq();showUI('eqOv');fitEq()}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
@@ -13312,7 +13346,13 @@ for(const id of['shopX','eqX','invX','clsX'])$(id).onclick=closeUI;
 for(const id of['shopOv','eqOv','invOv','clsOv'])$(id).addEventListener('pointerdown',e=>{if(e.target.id==id)closeUI()});
 $('me').addEventListener('click',e=>{if(e.target.closest('#clsBtn'))openCls();else openEq()});
 /* paper-doll preview of the worn gear */
-const pv=$('pv'),pvx=pv.getContext('2d');
+const pv=$('pvLive'),pvx=pv.getContext('2d'),pvHost=$('pv'),pvPortrait=$('pvPortrait'),pvMode=$('pvMode');
+let pvLookKey='',pvPaintReady=false,pvLiveMode=false;
+function pvShowMode(){pvHost.classList.toggle('painted',pc4On()&&pvPaintReady&&!pvLiveMode);pvMode.hidden=!pc4On()||!pvPaintReady;pvMode.textContent=pvLiveMode?'초상화':'착용 외형';pvMode.title=pvLiveMode?'고해상도 직업 초상화 보기':'실제 착용 외형 보기'}
+pvMode.onclick=e=>{e.stopPropagation();pvLiveMode=!pvLiveMode;pvShowMode()};
+function pvPainted(){const key=(['squire','knight','elf','mage'].includes(P.cls)?P.cls:'squire')+'_'+(P.gender==='f'?'f':'m');
+  if(key!==pvLookKey){pvLookKey=key;pvPaintReady=false;pvPortrait.onload=()=>{if(pvLookKey!==key)return;pvPaintReady=true;pvShowMode()};pvPortrait.onerror=()=>{if(pvLookKey!==key)return;pvPaintReady=false;pvShowMode()};pvPortrait.src='portrait/img2/'+key+'.webp?v=1';pvShowMode()}
+  return pvPaintReady&&!pvLiveMode}
 /* equipment-window portrait: a sharp 3D still of your own look on a dark gold stage (light rays, emblem ring, floor glow, soft gold halo, drifting motes); the still and the halo are cached per look */
 let PVC=null;
 /* trim a still to its figure and pad it into a tall frame so the whole body fits the window */
@@ -13363,7 +13403,8 @@ function pvFrame(x){x.save();x.strokeStyle='rgba(214,170,80,.75)';x.lineWidth=1;
   for(const[cx,cy,sx,sy]of[[4,4,1,1],[156,4,-1,1],[4,186,1,-1],[156,186,-1,-1]]){x.save();x.translate(cx,cy);x.scale(sx,sy);x.fillStyle='#e6b85a';x.beginPath();x.moveTo(0,0);x.lineTo(14,0);x.lineTo(11,2.2);x.lineTo(2.2,2.2);x.lineTo(2.2,11);x.lineTo(0,14);x.closePath();x.fill();
     x.fillStyle='#fff0c0';x.beginPath();x.arc(5.5,5.5,1.6,0,6.283);x.fill();x.strokeStyle='rgba(230,184,90,.8)';x.lineWidth=.8;x.beginPath();x.moveTo(8,5.5);x.quadraticCurveTo(13,4,18,7);x.moveTo(5.5,8);x.quadraticCurveTo(4,13,7,18);x.stroke();x.restore()}x.restore()}
 let PVB=null;
-function drawPreview(){const s=2;if(pv.width!=160*s){pv.width=160*s;pv.height=190*s}const x=pvx;x.setTransform(s,0,0,s,0,0);
+function drawPreview(){const pc=pc4On();if(pc&&pvPainted())return;const s=pc?3:2;if(pv.width!=160*s){pv.width=160*s;pv.height=190*s}const x=pvx;x.setTransform(s,0,0,s,0,0);
+  if(pc){x.clearRect(0,0,160,190);const t=performance.now()/1000,sp=pvSpr(),st=sp?{im:sp.f[Math.floor(t*5)%6]}:pvStill();x.imageSmoothingQuality='high';if(st)x.drawImage(st.im,0,0,160,190);else{const save=ctx;ctx=x;drawPlayer(80,168,{sc:2.3,fx:.6,fy:.55});ctx=save}return}
   if(!PVB){PVB=document.createElement('canvas');PVB.width=320;PVB.height=380;const b=PVB.getContext('2d');b.scale(2,2);pvBack(b)}x.drawImage(PVB,0,0,160,190);
   const t=performance.now()/1000,sp=pvSpr(),st=sp?{im:sp.f[Math.floor(t*5)%6],halo:sp.halo,dim:1}:pvStill();
   /* slow light rays from behind the head */

@@ -929,7 +929,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/lanes.js?v=626"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=1"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=4"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
-<script src="world/mastery.js?v=4"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
+<script src="ui/wpnview.js?v=1"></script><!-- 직업 무기 미리 보기. 시험 ?sqpack=1, 견습만 --><script src="world/mastery.js?v=4"></script><!-- 무기 숙련 기록. 시험 ?sqpack=1&sqmst=1, 기본 꺼짐 --><script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
@@ -11290,7 +11290,7 @@ function renderShop(kind){
     const c=CONS.ticket;let h=`<h4>배 시간표</h4><p class="hint">배는 10분마다 (매시 0·10·20·30·40·50분) 바람항에 들어와요.<br>바람항 정박 2분 30초 → 화염의 섬까지 1분 40초 항해 → 섬 정박 2분 30초 → 바람항까지 1분 40초 항해</p><p class="hint"><b>지금:</b> ${st}</p><p class="hint">배가 정박해 있을 때 배표를 가지고 선착장 끝으로 가면 자동으로 올라타요. 표 1장으로 한 번 건너요.</p><h4>배표</h4>`;
     h+=buyRow(cicon('ticket'),c.name,`보유 ${c.get()}장`,c.desc,c.price,'c:ticket');
     $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;return}
-  $('tabBuy').textContent=kind=='store'?'창고에 맡기기':'사기';$('tabSell').textContent=kind=='store'?'창고에서 꺼내기':'팔기';
+  const vw=window.WPNVIEW&&WPNVIEW.tab(kind,shopTab);$('tabBuy').textContent=kind=='store'?'창고에 맡기기':'사기';$('tabSell').textContent=kind=='store'?'창고에서 꺼내기':'팔기';
   if(kind=='store'){const out=shopTab=='sell',L=out?P.store:INV.bag,g=out?P.bank:P.gold;$('shopT').textContent='창고';$('shopG').textContent=`창고 ${P.store.length}/${STORE_MAX}`;$('shopW').textContent='';
     $('tabBuy').parentNode.style.display='';$('tabBuy').classList.toggle('on',!out);$('tabSell').classList.toggle('on',out);
     /* b608: 여러 개를 고른 뒤 아래 단추로 한 번에 옮긴다. 개수가 있는 물건은 누르면 수량 창. 초급 속도 물약은 섬을 떠나면 사라지는 물건이라 맡기지 않는다 */
@@ -11311,6 +11311,7 @@ function renderShop(kind){
   $('shopT').textContent=kind=='smith'?'무기·방어구 상점':kind=='weapon'?'무기 상점':kind=='armor'?'방어구 상점':kind=='acc'?'장신구 상점':'물약·잡화 상점';shopGold(`가방 ${INV.bag.length}/${BAG_MAX}`);
   $('shopW').textContent=shopStarter&&(kind=='armor'||kind=='weapon')?(kind=='armor'?'"처음엔 가볍고 튼튼한 게 최고지. 더 좋은 갑주는 여객선을 타고 여명의 마을에 가면 있네."':'"처음 쥐기 좋은 무기만 골라 두었소. 더 좋은 무기는 여객선을 타고 여명의 마을에 가면 있소."'):kind=='armor'?'"좋은 갑주는 목숨을 두 번 구하지. 티셔츠도 여기서 파니 갑옷 안에 꼭 받쳐 입게."':kind=='weapon'?'"검이든 활이든 지팡이든 손에 맞는 걸 고르시오. 쓰지 않는 무기는 팔기 탭에서 사 주겠소."':kind=='acc'?'"반지·목걸이·귀걸이를 같은 보석으로 맞추면 세트 효과가 깨어나요. 2개면 조금, 3개면 크게!"':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
+  if(vw){WPNVIEW.draw($('shopL'));$('shopOv').dataset.kind=kind;return}
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of few&&SQPACK&&kind=='armor'?SHOPCAT.armor.concat([['r','반지']]):SHOPCAT[kind]){if(!few)h+=`<h4>${label}</h4>`;
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
@@ -11362,12 +11363,14 @@ $('qtyBox').addEventListener('click',e=>{e.stopPropagation();const b=e.target.cl
 $('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
 function buyN(t,k,n){const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n,kind=$('shopOv').dataset.kind;
+  if(SQPACK&&t=='i'&&P.cls=='squire'&&f.kind&&!clsOk(f)){toast('전직한 뒤에 살 수 있어요');return}
   if(P.gold<cost){toast('금화가 부족합니다');return}
   if(t=='c'){P.gold-=cost;f.add(n);log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
   else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
   delete SN[t+':'+k];SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)}
 $('qtyOk').onclick=()=>buyN(QB.t,QB.k,Math.max(1,Math.floor(+$('qtyV').value)||1));
 for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;PK={};sellArm='';SN={};SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
+if(window.WPNVIEW)WPNVIEW.init({P:()=>P,ITEMS,CLS,icon,won,ASPD:BAL_ASPD,BOWMAP:[4,5,5,6,6,6,7,7],click:()=>SND.play('click'),open:()=>{shopTab='view';sellArm='';SN={};SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0}});
 
 /* ---------- shop interiors: walk to the door, it swings open, and you step inside to meet the keeper ---------- */
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},

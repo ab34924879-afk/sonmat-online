@@ -75,7 +75,7 @@ function clear(){A.on=A.auto=A.god=false;A.keep=0;for(let i=G.mobs.length-1;i>=0
 function crowd(n,type,o={}){clear();n=Math.max(1,Math.min(40,n|0));type=G.MT[type]?type:'orcw';if(!o.here){const p=G.arena();if(!p)return null;G.place(p.x,p.y)}
   A.type=type;A.kills=A.taken=0;A.god=!!o.god;A.auto=!!o.auto;A.keep=o.keep?n:0;const made=G.ring(type,n);A.on=true;return made}
 /* 몸 겹침 계측: 자리깨진몬스터(좌표가 숫자가 아닌 몬스터 수, 뜻 그대로 둠)와는 다른 지표 */
-function meter(sel){if(!window.METER||!window.SPACEMETA)return null;const M=METER(SPACEMETA,sel||(m=>m.qa));M.every=false;/* 실기기 속도를 재는 판에서는 0.1초마다만 */let a=0;A.each=dt=>{a+=dt;const f=a>=.1;if(f)a=0;M.tick(dt,f)};return M}
+function meter(sel){if(!window.METER||!window.SPACEMETA)return null;const M=METER(SPACEMETA,m=>SPACEMETA[m.type]&&(sel?sel(m):m.qa));M.every=false;/* 실기기 속도를 재는 판에서는 0.1초마다만 */let a=0;A.each=dt=>{a+=dt;const f=a>=.1;if(f)a=0;M.tick(dt,f)};return M}
 function meterEnd(M){A.each=null;return M?M.end():'이 빌드에는 몸 크기 표가 없어 재지 못함'}
 /* 들판 몬스터가 제자리에서 걸어서 쫓아오게 함 (소환 없음) */
 function chaseField(id,r=14){clear();const z=G.hunt(HUNT.find(h=>h.id==id));if(!z)return 0;const L=G.mobs.filter(m=>!m.dead&&!m.pk&&!m.t.guard&&!m.t.boss&&Math.hypot(m.x-G.P.x,m.y-G.P.y)<r);for(const m of L){m.aggro=true;m.st='chase'}A.field=new Set(L);return L.length}
@@ -119,7 +119,7 @@ const T=[
 const KEY='qa-auto',load=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){return null}},put=o=>o?sessionStorage.setItem(KEY,JSON.stringify(o)):sessionStorage.removeItem(KEY);
 let last=null,busy=false;
 const env=()=>({빌드:String(window.SONMAT_BUILD),시각:new Date().toISOString(),방식:LOCAL?'가짜 서버':'시험 서버(sonmat-test)',직업:G.P.cls,레벨:G.P.lv,화면:innerWidth+'x'+innerHeight+' ×'+devicePixelRatio,그래픽:gpu,WebGL:gpu=='WebGL 없음'?'없음 (3D 대신 2D 그림으로 대체)':gpu=='확인 불가'?'확인 불가':'있음',소프트웨어그리기:SOFT||gpu=='WebGL 없음',몬스터공간엔진:ENG(),브라우저:navigator.userAgent});
-function show(o){last=o;$('qaOut').textContent=JSON.stringify(o,null,1);$('qaRes').hidden=false}
+function show(o){if(window.QA_MORE)QA_MORE(o);last=o;$('qaOut').textContent=JSON.stringify(o,null,1);$('qaRes').hidden=false}
 function verdict(o){o.환경=env();const b=(o.기능||[]).filter(x=>x.결과=='실패').length,n=(o.기능||[]).length,c=(o.기능||[]).filter(x=>x.보정결과=='실패').length;o.요약=(n?`기능 ${n-b}/${n} 통과`+(c!=b?` (느린 화면을 감안하면 ${n-c}/${n})`:''):'')+(o.성능&&o.성능.length?`${n?', ':''}성능 ${o.성능.length}회 측정`:'')+`, 오류 ${o.오류.length}개, 정식 서버 접속 시도 ${o.정식서버차단.length}번`;document.title='QA 끝 · '+o.요약;document.body.dataset.qa='done';show(o);say(o.요약)}
 /* what: all | func | crowd. 재접속 시험은 화면을 정말로 새로 불러온 뒤 이어서 함 */
 async function auto(what='all',o={}){if(busy)return;busy=true;document.title='QA 진행 중';document.body.dataset.qa='run';const S=o.resume||{what,sec:o.sec||20,type:o.type||'',res:{환경:env(),기능:[],성능:[],오류:[],정식서버차단:[]},step:'func'};const R=S.res;
@@ -164,7 +164,7 @@ $('qaP').addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.a=='chase'){const n=chaseField($('qaHunt').value);say(n?`${n}마리가 제자리에서 걸어와요`:'그 사냥터에 몬스터가 없어요');fold()}
   else if(d.a=='mt0'){MT_=meter(A.field&&!A.added.length?m=>A.field.has(m):null);say(MT_?'겹침을 재는 중이에요':'이 빌드에서는 잴 수 없어요');fold()}
   else if(d.a=='mt1'){if(!MT_){say('먼저 재기를 시작해 주세요');return}show({환경:env(),겹침:meterEnd(MT_)});MT_=null;say('겹침 재기 끝')}
-  else if(d.a=='eng'){const q=new URLSearchParams(location.search);q.delete('auto');q.has('space')?q.delete('space'):q.set('space','e12');location.search='?'+q}
+  else if(d.a=='eng'){const q=new URLSearchParams(location.search);q.delete('auto');if(q.has('space')){q.delete('space');q.delete('build')}else{q.set('space','e12');q.set('build','space')}location.search='?'+q}
   else if(d.a=='clear'){clear();say('치웠어요')}
   else if(d.a=='hunt'){clear();const h=HUNT.find(h=>h.id==$('qaHunt').value),z=G.hunt(h);say(z?`${h.n}: ${z}`:'그 사냥터에 몬스터가 없어요');fold()}
   else if(d.a=='char'){const q=new URLSearchParams(location.search);q.delete('auto');q.set('cls',$('qaCls').value);q.set('lv',$('qaLv').value);q.set('enh',$('qaEnh').value);q.set('g',$('qaG').value);q.set('r',Date.now());location.search='?'+q}
@@ -173,7 +173,7 @@ $('qaP').addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.a=='bots'){for(let i=0;i<3;i++)QANET.addBot('qabot'+i,{n:'시험동료'+(i+1),c:['elf','mage','knight'][i],l:15,x:G.P.x+1.5+i*.8,y:G.P.y+1-i*.8,h:[100,60,25][i]});say('곁에 나타나요. 동료를 눌러 파티 신청을 해 보세요');fold()}
   else if(d.a=='copy'){const t=JSON.stringify(last,null,1);try{await navigator.clipboard.writeText(t);say('복사했어요')}catch(x){const r=document.createRange();r.selectNodeContents($('qaOut'));getSelection().removeAllRanges();getSelection().addRange(r);say('결과를 골라 두었어요. Ctrl+C로 복사해 주세요')}}
   else if(d.a=='down'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,1)],{type:'application/json'}));a.download='sonmat-qa-b'+window.SONMAT_BUILD+'.json';a.click()}});
-window.QA={G,meter,meterEnd,chaseField,auto,crowd,crowdTest,clear,perf:{start:pfStart,stop:pfStop},hunt:i=>G.hunt(HUNT.find(h=>h.id==i)),HUNT,press,report:()=>last,env};
+window.QA={G,meter,meterEnd,chaseField,auto,crowd,crowdTest,clear,perf:{start:pfStart,stop:pfStop},hunt:i=>G.hunt(HUNT.find(h=>h.id==i)),HUNT,press,report:()=>last,show,env};
 /* 자동 시작: ?auto=all|func|crowd  ?sec=20 (집단 전투 한 번의 길이, 5~60)  ?mob=orcw */
 (async()=>{if(!await until(()=>G.started,60000)){if(qs.get('auto')){document.title='QA 실패 · 게임이 시작되지 않음'}return}
   document.body.dataset.qa='ready';const S=load();if(S){$('qaP').hidden=false;auto(S.what,{resume:S});return}

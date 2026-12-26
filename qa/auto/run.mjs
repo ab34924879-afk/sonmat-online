@@ -3,6 +3,7 @@
 //   node run.mjs                          기사·요정·법사 기능 검수 + 기사 집단 전투, PC와 폰 크기
 //   node run.mjs --repeat 5 --what func   기능 검수만 5번
 //   node run.mjs --cls mage --lv 25 --mob ogolem --what crowd --sec 30 --device phone
+//   node run.mjs --build space --space e12 --what crowd   새 공간 엔진 시험판 (space 를 빼면 같은 판의 기존 엔진)
 //   node run.mjs --base http://localhost:8000/   내려받은 저장소를 직접 띄워 시험
 // 가짜 서버만 쓰므로 정식 서버에 부하가 없습니다. 한 번에 창 하나만 엽니다. 정식 서버로 나가는 요청이 보이면 막고 실패로 적습니다.
 import{chromium}from'playwright';
@@ -19,7 +20,7 @@ const browser=await chromium.launch({headless:!a.includes('--show'),proxy:proxy?
 const all=[];let bad=0;
 for(const j of jobs){const ctx=await browser.newContext(VIEW[j.d]),p=await ctx.newPage(),out=[],errs=[];
   await ctx.route(u=>LIVE.test(u.href),r=>{out.push(r.request().url().slice(0,120));r.abort()});p.on('pageerror',e=>errs.push(e.message));
-  const q=new URLSearchParams({cls:j.c,lv:opt('lv','15'),enh:opt('enh','3'),auto:j.w,sec:String(SEC),gfx:'0',drsmin:'1'});if(opt('mob'))q.set('mob',opt('mob'));if(opt('space'))q.set('space',opt('space'));
+  const q=new URLSearchParams({cls:j.c,lv:opt('lv','15'),enh:opt('enh','3'),auto:j.w,sec:String(SEC),gfx:'0',drsmin:'1'});if(opt('mob'))q.set('mob',opt('mob'));if(opt('space'))q.set('space',opt('space'));if(opt('build'))q.set('build',opt('build'));
   let r=null,err='';try{await p.goto(BASE.replace(/\/?$/,'/')+'qa/play.html?'+q,{waitUntil:'load',timeout:120000});await p.waitForFunction(()=>document.body&&document.body.dataset.qa=='done'||/^QA 실패/.test(document.title),null,{timeout:240000+SEC*8000,polling:500});r=await p.evaluate(()=>window.QA&&QA.report())}catch(e){err=String(e).slice(0,300)}
   if(!r&&!err)err=await p.title();
   const f=r?r.기능.filter(x=>x.결과=='실패'):[],fail=!r||f.length>0||r.오류.length>0||r.정식서버차단.length>0||out.length>0||errs.length>0;if(fail)bad++;

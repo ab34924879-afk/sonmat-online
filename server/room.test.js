@@ -13,6 +13,9 @@ const put=(R,type='orc',x=X,y=Y)=>R.byId.get(R.place({x,y,n:1,type,clear:20,r0:.
 /* ---------- 보상 규칙 ---------- */
 {const xp=W.MT.orc.xp;
   {const[R,H]=mk(1);const m=put(R),r=slay(R,m,H[0],[]);T('혼자: 경험치 총량',r.sum===xp,r);T('한 번만 죽음',r.die===1);T('죽은 몬스터는 못 때림',(H[0].hit({s:++H[0].sq,m:m.sid,x:1,l:0}),R.stat.rej.hit>0))}
+  /* 둘 다 떠난 뒤에 마지막 한 대가 계산됨: 낮은 유저가 높은 유저의 몫까지 받던 구멍 */
+  for(const pt of[0,1]){const[R,H]=mk(2,[35,10]);if(pt)party(R,H);const m=put(R),l=m.life;m.dm=new Map([[H[0].dk,900],[H[1].dk,100]]);m.dm.lv={[H[0].dk]:35,[H[1].dk]:10};for(const h of H){h.conn=null;R.leave(h)}m.dead=true;R.killed(m,H[1],[]);const v=R.logs.filter(e=>e.k==='xp'&&e.m===m.sid&&e.l===l).reduce((a,e)=>a+e.v,0);T((pt?'파티':'따로')+': 둘 다 떠나도 낮은 유저는 자기가 준 피해만큼만',Math.abs(v-xp*.1)<=1,v)}
+  {const[R,H]=mk(1,[35]);const m=put(R),l=m.life;m.dm=new Map([[H[0].dk,1000]]);m.dm.lv={[H[0].dk]:35};R.leave(H[0]);m.dead=true;R.killed(m,H[0],[]);const v=R.logs.filter(e=>e.k==='xp'&&e.m===m.sid&&e.l===l).reduce((a,e)=>a+e.v,0);T('혼자 다 잡고 떠난 유저는 전부 받음',v===xp,v)}
   for(const n of[2,3,4]){const[R,H]=mk(n);party(R,H);for(const h of H)full(h,R);const m=put(R),r=slay(R,m,H[0],H.map(h=>[h,10]));const v=Object.values(r.xp);T(n+'인 파티: 총량 그대로',r.sum===xp,r);T(n+'인 파티: 똑같이',v.length===n&&Math.max(...v)-Math.min(...v)<=1,r)}
   {const[R,H]=mk(3);party(R,H);const m=put(R);full(H[1],R);H[2].part=0;const r=slay(R,m,H[0],[[H[0],10]]);T('기여 없는 파티원은 제외',r.sum===xp&&r.xp.u1>0&&!r.xp.u2,r)}
   /* 회복: 몬스터에게 잃은 HP를 채운 만큼만 참여 */

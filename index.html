@@ -9615,10 +9615,13 @@ const ISLEDROP={gold:0.6,
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
+/* 섬 밖 일반 몬스터 금화 배율 (시험 후보, 기본 꺼짐, 승인 전 정식 반영 금지): ?goldout=0.4. 솔빛 섬과 섬 지하, 우두머리, 경비병, 졸업 선물은 그대로 */
+const GOLDOUT=(q=>q?Math.min(1,Math.max(0,+q[1]||0)):null)(/[?&]goldout=([\d.]+)/.exec(location.search));
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   const gx=window.GROW5?GROW5.xp(m.t,P.lv):m.t.xp;if(window.WT)P.xp=WT.gain(P,gx,xpNeed(LVCAP));else P.xp+=m.t.xp;if(window.SK40)SK40.kill(m);const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
+  if(GOLDOUT!=null&&!isle&&!m.t.boss&&!m.t.guard&&g>0)g=Math.max(1,Math.floor(g*GOLDOUT+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
   if(isle)ISLEDROP.drop(m,isle);else{
   /* health potion grade by monster level: Lv1~15 일반, 16~25 중급, 26+ 중급 or 고급 at random */

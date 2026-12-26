@@ -25,11 +25,11 @@ const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk
 const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
 const val=(v,h)=>typeof v==='function'?v(h):v;
 module.exports=class Vital{
-  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=this.castT=-9;this.born=h.room.time;/* 전직 제한 (jobgate.js) */this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
+  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(k==='pot:hp'?h.room.o.potCd??.5:60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=this.castT=-9;this.born=h.room.time;/* 전직 제한 (jobgate.js) */this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
     const X=this.max();if(d.hp==null){this.hp=X[0];this.mp=X[1]}else if(d.hp<=0){/* 쓰러진 채 나갔다: 부활한 것과 같이 마을에서 시작 */this.hp=1;this.mp=d.mp||0;this.rise();h.reborn=true}else{this.hp=Math.min(X[0],d.hp);this.mp=Math.min(X[1],Math.max(0,d.mp||0))}this.store()}
   max(){return[this.h.stat.maxHp(),this.h.stat.maxMp()]}
   /* 저장할 것. 싸우는 동안의 HP는 5초마다와 나갈 때만 적는다 */
-  store(){const d=this.h.ch.d;d.hp=this.h.dead?0:+this.hp.toFixed(1);d.mp=+this.mp.toFixed(1);d.cds={};for(const k in this.cd){const s=this.cd[k]-this.h.room.time;if(s>.5)d.cds[k]=Math.round(Date.now()+s*1000)}d.buffs=this.h.P.buffs.filter(b=>b.kind!=='curse'&&b.t>1).map(b=>[b.kind,b.mul,Math.round(b.t)])}
+  store(){const d=this.h.ch.d;d.hp=this.h.dead?0:+this.hp.toFixed(1);d.mp=+this.mp.toFixed(1);d.cds={};for(const k in this.cd){const s=this.cd[k]-this.h.room.time;if(s>(k==='pot:hp'?0:.5))d.cds[k]=Math.round(Date.now()+s*1000)}d.buffs=this.h.P.buffs.filter(b=>b.kind!=='curse'&&b.t>1).map(b=>[b.kind,b.mul,Math.round(b.t)])}
   on(k){return this.h.P.buffs.some(b=>b.kind===k&&b.t>0)}
   pas(id){const P=this.h.P;return P.lv>=20&&P.learn.includes('m:sk40')&&{knight:'iron',elf:'wind',mage:'flow'}[P.cls]===id}
   full(){[this.hp,this.mp]=this.max()}
@@ -51,7 +51,7 @@ module.exports=class Vital{
   ticket(name,sid,m){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}if(q.A&&(!m||m.lay!==q.lay||hyp(m.x-q.A[0],m.y-q.A[1])>q.A[2])||q.sum<1)continue;const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);q.sum--;return true}}return false}
   /* ---------- 물약 ---------- */
   use(k){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
-    if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';/* HP 물약 재사용 시간 (시험값 0.5초, 운영자 승인 뒤 확정). 소식이 몰려온 만큼 0.1초는 봐주되 쌓이지 않는다 */const t=h.room.time,cd=h.room.o.potCd??.5;if(cd){if(t<(this.potT||0)-.1)return'물약을 삼키는 중이에요';this.potT=Math.max(t,this.potT||0)+cd}this.heal(ri(...POT[k]))}
+    if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';/* HP 물약 재사용 시간 (시험값 0.5초, 운영자 승인 뒤 확정). 소식이 몰려온 만큼 0.1초는 봐주되 쌓이지 않는다 */const t=h.room.time,cd=h.room.o.potCd??.5;if(cd){const p=this.cd['pot:hp']||0;if(t<p-.1)return'물약을 삼키는 중이에요';this.cd['pot:hp']=Math.max(t,p)+cd/* 스킬처럼 끝나는 시각을 저장한다: 다시 들어와도, 서버가 꺼졌다 켜져도 이어진다 */}this.heal(ri(...POT[k]))}
     else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;if(left>mx-1)return'더 쌓을 수 없어요';this.buff(b,mul,Math.min(mx,left+sec))}
     else if(k==='anti'){if(!this.dot)return'중독 상태가 아니에요';this.dot=null}
     else if(k==='ret')this.ret=h.room.time+20;/* 화면이 갈 곳을 불러오는 동안까지 */

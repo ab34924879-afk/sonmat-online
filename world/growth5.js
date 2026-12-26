@@ -12,7 +12,7 @@ const at=L=>BASE*Math.pow(UP,L-10);
 /* 레벨 lv인 유저가 t 한 마리에서 받는 경험치 */
 function xp(t,lv){if(!(t.lv>10))return LOW[t.name]||t.xp;
   const my=Math.max(10,lv),gap=t.lv-my,v=gap>0?at(my)*Math.pow(HIGH,Math.min(GAP,gap)):at(t.lv);return Math.round(v*(t.boss?BOSS:1))}
-/* 쓰러졌을 때 이 레벨에서 모은 경험치 가운데 잃는 비율. 39는 이미 승인된 방식(10%, 다시 모을 수 있음) 그대로 */
-const loss=lv=>lv<10?0:lv<20?.1:lv<30?.07:lv<39?.05:.1;
+/* 쓰러졌을 때 이 레벨에서 모은 경험치 가운데 잃는 비율. 30부터는 39까지 모두 5% (운영자 승인 2026-12-26, 시험판만). 레벨은 내려가지 않는다 */
+const loss=lv=>lv<10?0:lv<20?.1:lv<30?.07:.05;
 const apply=XPN=>{for(let L=1;L<NEED.length;L++)XPN[L]=NEED[L]};
 return{NEED,HIGH,GAP,at,xp,loss,apply,key:':grow5'}})();

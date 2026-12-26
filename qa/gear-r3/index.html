@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>손맛 온라인 장비 R3 검수판</title>
+<title>손맛 온라인 장비 R4 검수판</title>
 <style>html,body{margin:0;background:#111;color:#eee;font:16px sans-serif}#m{padding:40px 20px;text-align:center}</style>
 </head>
 <body>
 <div id="m">검수판 불러오는 중...</div>
 <script>
-/* 손맛 온라인 장비 R3 전용 공개 QA. 서버에 로그인하지 않는 가짜 서버로만 작동.
+/* 손맛 온라인 장비 R4 전용 공개 QA. 서버에 로그인하지 않는 가짜 서버로만 작동.
    주소/저장 키는 기존 정식 게임 및 일반 QA와 분리. 원본 게임은 game.txt에 보관.
    craftqa=0: 기존 아이템만, 기본: 시험 제작 장비도 지급. */
 (async()=>{
   const QS=new URLSearchParams(location.search),CRAFT=QS.get('craftqa')!=='0',CARD=true,PRE=CRAFT?'QGEAR-R3-C:':'QGEAR-R3-I:';
-  const MAN={name:'장비 R3 전용 QA',commit:'bf738948680fa3c694e5c4a9b5b7f9de0ae8ccad',base:'f9fbf03c21f3b67103f5d2e3b273650917e8f0b2',baseBuild:'633',sha:'332bb9ce54515230a54e5255af4499bb9dc36950',files:['index.html','ui/hq/craft-items.png']};
+  const MAN={name:'장비 R4 전용 QA',commit:'0d6e3e97a0e5454255968e76348e4012c7b64a3e',base:'f9fbf03c21f3b67103f5d2e3b273650917e8f0b2',baseBuild:'633',sha:'ea449d1e37ebc83543f4d38bfc5e52e037889367',files:['index.html','ui/hq/craft-items.png']};
   const LIVE_KEY='AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',LIVE_FB="apiKey:'"+LIVE_KEY+"',projectId:'sonmat-online'";
   const NEW_FB="apiKey:'qa-local',projectId:'qa-local'";
   const LIVE_RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app';
   const NEW_RTDB='https://qa-local.firebasedatabase.app';
   const m=document.getElementById('m'),fail=t=>{m.textContent='검수판을 열 수 없어요: '+t;document.title='QA 실패'};
-  if((QS.has('srv')&&QS.get('srv')!=='local')||QS.has('build')||QS.has('space')||QS.has('auto')||QS.has('login'))return fail('장비 R3는 가짜 서버 직접 검수 전용입니다. srv=local만 사용할 수 있어요');
+  if((QS.has('srv')&&QS.get('srv')!=='local')||QS.has('build')||QS.has('space')||QS.has('auto')||QS.has('login'))return fail('장비 R4는 가짜 서버 직접 검수 전용입니다. srv=local만 사용할 수 있어요');
   let h;
   try{const r=await fetch('game.txt?qa='+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;h=await r.text()}catch(e){return fail('게임 파일을 못 받았어요 ('+e+')')}
   /* 받은 게임 파일의 지문(git 과 같은 계산). 결과에 적어 어떤 코드로 시험했는지 남김 */
@@ -34,7 +34,7 @@
     swap(LIVE_RTDB,NEW_RTDB,'실시간 접속 설정');
     swap('ui/hq/craft-items.png?v=2','qa/gear-r3/craft-items.png?v=2','제작품 그림 경로');
     swap('"serviceWorker" in navigator','false','설치 설정');
-    swap('<title>손맛 온라인</title>','<title>손맛 온라인 장비 R3 검수판</title>','제목');
+    swap('<title>손맛 온라인</title>','<title>손맛 온라인 장비 R4 검수판</title>','제목');
     swap(HOOK,'window.__qa=s=>eval(s);'+HOOK,'검수 도구 연결');
     if(!/<head>/.test(h)||!h.includes('</body>'))throw '화면 시작';
   }catch(w){return fail(w+' 위치를 못 찾았어요')}

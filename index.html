@@ -1215,7 +1215,7 @@ html.pc4 body:not(.touch) #pvMode:not([hidden]){display:block;position:absolute;
 <div class="ov side" id="skOv" hidden><div class="pnl"><div class="ph"><h3>스킬</h3><button class="x" id="skX" aria-label="닫기">닫기</button></div><div id="skL"></div></div></div>
 <div class="ov" id="codeOv" hidden><div class="pnl"><div class="ph"><h3 id="codeT">저장 코드</h3><button class="x" id="codeX" aria-label="닫기">닫기</button></div><p class="say" id="codeSay"></p><textarea id="codeTx" spellcheck="false" autocomplete="off"></textarea><div class="codeRow"><button id="codeGo">불러오기</button></div></div></div>
 <div class="ov" id="clsOv" hidden><div class="pnl"><div class="ph"><h3>전직</h3><button class="x" id="clsX" aria-label="닫기">닫기</button></div><p class="say">레벨 10이 되었어요. 한 번 고르면 바꿀 수 없어요. 숲그림자와 별술사는 전용 무기를 받아요.</p>
-<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>여명기사</b><small>검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초), 일격필살. 레벨당 HP 9~15 · MP +1.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>숲그림자</b><small>사냥꾼 활 지급. 10레벨마다 AC -1. 사거리 4칸, 공격 0.96초, 치명타 20%, 연속 사격. 레벨당 HP 8~13 · MP +4.5.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>별술사</b><small>참나무 지팡이 지급. 10레벨마다 AC -1. 기본 공격은 지팡이 근접, 스킬은 화염구(MP 3 · 0.96초). 레벨당 HP 6~9 · MP +8.</small></button></div></div></div>
+<div id="clsPicks"><button class="pick" id="cpknight"><canvas id="ckknight"></canvas><b>여명기사</b><small>검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초), 일격필살. 전직 기본 공격력 +3 · 레벨당 HP 9~15 · MP +1.</small></button><button class="pick" id="cpelf"><canvas id="ckelf"></canvas><b>숲그림자</b><small>사냥꾼 활 지급. 10레벨마다 AC -1. 사거리 6.4칸, 초기 활 공격 0.78초, 치명타 20%, 연속 사격. 레벨당 HP 8~13 · MP +4.5.</small></button><button class="pick" id="cpmage"><canvas id="ckmage"></canvas><b>별술사</b><small>참나무 지팡이 지급. 10레벨마다 AC -1. 기본 공격은 지팡이 근접, 스킬은 화염구(MP 3 · 0.96초). 레벨당 HP 6~9 · MP +8 · 5레벨마다 자연 MP 회복 성장.</small></button></div></div></div>
 
 <div class="ov dk" id="login" hidden><canvas class="dkSky"></canvas><div class="dkArt t"><i></i></div><div class="dkArt g"><i></i></div><div class="dkScrim"></div><div class="dkFog"></div><div class="dkShade"></div><div class="dkEmb"></div><div class="dkIntro" aria-hidden="true"><p class="m1">자동 사냥도 없다.<br>강해지는 캐시템도 없다.</p><div class="rule"></div><p class="m2">오로지 내 손으로<br>강해지리라</p><p class="m3">어설픈 각오라면, 검을 들지 마라!</p><div class="skip">화면을 누르면 시작</div></div><form class="box" id="loginF" autocomplete="off">
     <div class="dkCrest" aria-hidden="true"><img src="portrait/bg/crest.webp?v=364" alt="" width="256" height="256" decoding="async"></div><h1 class="dkLogo">손맛 온라인</h1><div class="dkOrn dkMotto"><small>돈보다 노력, 자동보다 손맛</small><b>오로지 내 손으로 강해지리라</b><i></i></div><div class="dkPanel"><p class="sub" style="margin:0 0 6px">어서 오세요, 모험가님! 계정에 접속하세요</p>
@@ -8514,7 +8514,7 @@ NPCS.push({kind:'raft',look:'sailor',x:RFT1.x+1.1,y:RFT1.y-1.4,tx:RFT1.tx,ty:RFT
 const ITEMS={
   w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0,desc:'나무를 깎아 만든 연습용 기사검'},
   w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80,desc:'마을 대장간에서 벼린 튼튼한 강철 검'},
-  w_knight:{slot:'w',hands:1,kind:'sword',name:'솔빛 장검',dmg:[1,10],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
+  w_knight:{slot:'w',hands:1,kind:'sword',name:'솔빛 장검',dmg:[3,14],price:300,desc:'은을 입힌 긴 날과 금빛 가드'},
   w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[1,4],dmgSmall:[1,5],dmgLarge:[1,3],price:60,desc:'짧고 가벼운 단검 · 공격이 가장 빨라요 (0.80초)'},
   w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'검은송곳 단검',dmg:[2,10],dmgSmall:[2,12],dmgLarge:[2,8],price:850,desc:'검게 벼린 날의 단검 · 공격이 가장 빨라요 (0.80초)'},
   w_great:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'강철 대검',dmg:[1,17],dmgSmall:[1,15],dmgLarge:[1,19],price:160,desc:'두 손으로 휘두르는 묵직한 대검'},
@@ -8524,7 +8524,7 @@ const ITEMS={
   w_tide:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],name:'청월 곡검',dmg:[2,12],dmgSmall:[2,13],dmgLarge:[2,11],price:1250,desc:'여명기사·숲그림자 공용 · 푸른 강철을 휘어 벼린 가는 곡검, 은빛 코등이에 청옥이 박혀 있다'},
   w_frost:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],top:1,name:'서리달 장검',dmg:[3,14],dmgSmall:[3,13],dmgLarge:[3,15],desc:'여명기사·숲그림자 공용 · 달빛을 머금은 넓은 날에 서리 룬이 은은하게 빛난다. 강한 보스에게서만 얻을 수 있다'},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[1,6],price:60,desc:'숲그림자 전용 · 단단한 물푸레나무 활'},
-  bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,7],price:320,desc:'숲그림자 전용 · 은실 시위를 건 긴 활'},
+  bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[3,8],price:320,desc:'숲그림자 전용 · 은실 시위를 건 긴 활'},
   st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60,desc:'별술사 전용 · 한손 지팡이 · 푸른 수정이 박힌 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   st_star:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'여명의 지팡이',dmg:[1,5],sp:2,price:340,desc:'별술사 전용 · 한손 지팡이 · 별빛 보석을 감싼 지팡이 · 수정구나 마법서를 함께 들 수 있어요'},
   sh_wood:{slot:'sh',name:'나무 방패',def:1,price:40,desc:'쇠테를 두른 둥근 나무 방패'},
@@ -8534,9 +8534,9 @@ const ITEMS={
   a_practice:{slot:'a',name:'수련 갑옷',def:1,price:0,desc:'솜을 누벼 만든 견습 모험가의 누비옷. 가죽 어깨받이를 덧댔다'},
   a_leather:{slot:'a',name:'가죽 갑옷',def:2,price:60,desc:'단단히 무두질한 가죽 흉갑과 어깨받이'},
   a_mail:{slot:'a',name:'사슬 갑옷',def:3,price:250,desc:'철 고리를 엮은 사슬 갑옷과 붉은 겉옷'},
-  a_plate:{slot:'a',cls:'knight',set:'guard',name:'솔빛 갑옷',def:5,price:520,desc:'여명기사 전용 · 큰 어깨갑과 판금 흉갑, 정강이 보호대'},
-  a_sylph:{slot:'a',mr:2,cls:'elf',set:'sylv',name:'바람숲 갑옷',def:3,price:380,desc:'숲그림자 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
-  a_robe:{slot:'a',mr:3,cls:'mage',mpf:1,set:'star',name:'별무리 갑옷',def:2,hp:20,price:360,desc:'별술사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
+  a_plate:{slot:'a',cls:'knight',name:'솔빛 갑옷',def:6,price:520,desc:'여명기사 전용 · 큰 어깨갑과 판금 흉갑, 정강이 보호대'},
+  a_sylph:{slot:'a',mr:2,cls:'elf',name:'바람숲 갑옷',def:5,price:380,desc:'숲그림자 전용 · 푸른 경갑과 비늘 치마, 흰 목도리'},
+  a_robe:{slot:'a',mr:3,cls:'mage',mpf:1,name:'별무리 갑옷',def:5,hp:20,price:360,desc:'별술사 전용 · 흰 로브와 하늘빛 앞판, 금실 허리띠'},
   s_cotton:{slot:'s',name:'무명 티셔츠',hp:10,price:20,desc:'갑옷 안에 받쳐 입는 무명 셔츠'},
   s_silk:{slot:'s',name:'비단 티셔츠',hp:25,price:90,desc:'가볍고 질긴 푸른 비단 셔츠'},
   p_cloth:{slot:'p',name:'천 바지',def:1,price:25,desc:'두툼한 천으로 지은 바지'},
@@ -8551,15 +8551,15 @@ const ITEMS={
   g_iron:{slot:'g',name:'철 건틀릿',def:1,atk:1,price:120,desc:'철판을 이어 붙인 전투 장갑'},
   b_leather:{slot:'b',name:'가죽 장화',def:1,price:30,desc:'무릎까지 오는 승마용 장화'},
   b_iron:{slot:'b',name:'철 장화',def:1,price:110,desc:'정강이 보호대가 달린 철 장화'},
-  b_elf:{slot:'b',cls:'elf',set:'sylv',name:'바람숲 긴장화',def:1,price:120,desc:'숲그림자 전용 · 무릎까지 오는 은테 두른 장화'},
-  h_sylv:{slot:'h',mr:1,cls:'elf',set:'sylv',name:'바람숲 머리띠',def:1,price:160,desc:'숲그림자 전용 · 녹옥 잎새를 단 은빛 머리띠'},
-  g_sylv:{slot:'g',cls:'elf',set:'sylv',name:'바람숲 장갑',def:1,atk:1,price:140,desc:'숲그림자 전용 · 활시위를 당기기 좋은 얇은 가죽 장갑'},
-  h_star:{slot:'h',mr:1,cls:'mage',mpf:1,set:'star',name:'별무리 고깔',def:1,price:160,desc:'별술사 전용 · 금별 장식을 단 보랏빛 고깔모자'},
-  g_star:{slot:'g',cls:'mage',mpf:1,set:'star',name:'별무리 장갑',def:1,atk:1,price:140,desc:'별술사 전용 · 금실로 별을 수놓은 비단 장갑'},
-  b_star:{slot:'b',cls:'mage',mpf:1,set:'star',name:'별무리 신발',def:1,price:130,desc:'별술사 전용 · 발끝이 살짝 말린 보랏빛 신발'},
-  h_guard:{slot:'h',cls:'knight',set:'guard',name:'솔빛 투구',def:2,price:180,desc:'여명기사 전용 · 푸른 깃장식을 단 은빛 투구'},
-  g_guard:{slot:'g',cls:'knight',set:'guard',name:'솔빛 건틀릿',def:1,atk:1,price:160,desc:'여명기사 전용 · 푸른 테를 두른 은빛 건틀릿'},
-  b_guard:{slot:'b',cls:'knight',set:'guard',name:'솔빛 장화',def:2,price:150,desc:'여명기사 전용 · 무릎 보호대가 달린 은빛 판금 장화'},
+  b_elf:{slot:'b',cls:'elf',name:'바람숲 긴장화',def:2,price:120,desc:'숲그림자 전용 · 무릎까지 오는 은테 두른 장화'},
+  h_sylv:{slot:'h',mr:1,cls:'elf',name:'바람숲 머리띠',def:3,price:160,desc:'숲그림자 전용 · 녹옥 잎새를 단 은빛 머리띠'},
+  g_sylv:{slot:'g',cls:'elf',name:'바람숲 장갑',def:2,atk:1,price:140,desc:'숲그림자 전용 · 활시위를 당기기 좋은 얇은 가죽 장갑'},
+  h_star:{slot:'h',mr:1,cls:'mage',mpf:1,name:'별무리 고깔',def:3,price:160,desc:'별술사 전용 · 금별 장식을 단 보랏빛 고깔모자'},
+  g_star:{slot:'g',cls:'mage',mpf:1,name:'별무리 장갑',def:2,atk:1,price:140,desc:'별술사 전용 · 금실로 별을 수놓은 비단 장갑'},
+  b_star:{slot:'b',cls:'mage',mpf:1,name:'별무리 신발',def:2,price:130,desc:'별술사 전용 · 발끝이 살짝 말린 보랏빛 신발'},
+  h_guard:{slot:'h',cls:'knight',name:'솔빛 투구',def:3,price:180,desc:'여명기사 전용 · 푸른 깃장식을 단 은빛 투구'},
+  g_guard:{slot:'g',cls:'knight',name:'솔빛 건틀릿',def:1,atk:1,price:160,desc:'여명기사 전용 · 푸른 테를 두른 은빛 건틀릿'},
+  b_guard:{slot:'b',cls:'knight',name:'솔빛 장화',def:3,price:150,desc:'여명기사 전용 · 무릎 보호대가 달린 은빛 판금 장화'},
   /* class gear, tier 2 and tier 3 (above 솔빛 / 바람숲 / 별무리) */
   a_valor:{slot:'a',cls:'knight',set:'valor',name:'철벽 갑옷',def:7,hp:20,hpr:15,mpr:5,price:1100,desc:'여명기사 전용 · 푸른 강철 판금, 큰 어깨갑과 두꺼운 흉갑'},
   h_valor:{slot:'h',cls:'knight',set:'valor',name:'철벽 투구',def:3,hpr:10,mpr:5,price:420,desc:'여명기사 전용 · 푸른 강철 깃장식 투구'},
@@ -8632,7 +8632,7 @@ const ITEMS={
 };
 const SLOTS={w:'무기',sh:'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지 (왼손)',r2:'반지 (오른손)',n:'목걸이',e:'귀걸이'};
 /* accessory sets: ring + necklace + earring of the same family; 2 pieces give a small bonus, all 3 the full one */
-const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mp:30,mpf:5}},guard:{name:'솔빛',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'철벽',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용비늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'푸른매',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'달그늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'서리빛',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'별그늘',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'숨결',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'전장',2:{atk:2},3:{atk:5}},spring:{name:'달샘',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
+const SETS={valor:{name:'철벽',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용비늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'푸른매',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'달그늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'서리빛',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'별그늘',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'숨결',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'전장',2:{atk:2},3:{atk:5}},spring:{name:'달샘',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
 /* b625: BAG_MAX only limits taking new gear in (pick up, buy, withdraw, take off). Gear the hero already owns is never cut to fit:
    a class change or a two-hand weapon can put 1-2 pieces past 30, and they stay in the bag, in the save and on screen */
 const BAG_MAX=30;
@@ -8652,7 +8652,9 @@ const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n'
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 /* high enhancement bonus: weapon +1 attack per level for +5~+8 and +2 from +9; armour +10 HP per level for +5~+8 and +20 from +9 */
 const armAtk=e=>Math.max(0,e-8),accHi=e=>Math.max(0,e-6),earHp=(it,e)=>it&&(it.slot=='e'||it.slot=='n')?2*accHi(e):0,neckAtk=(it,e)=>it&&(it.slot=='n'||it.slot=='e'||it.slot=='r')?accHi(e):0,enhHi=e=>Math.max(0,Math.min(e,8)-4)+2*Math.max(0,e-8),isArmEnh=it=>it&&!it.dmg&&(it.def||it.slot=='s')&&!['r','n','e'].includes(it.slot),accV=(v,k,e)=>!v||!e?v||0:k=='atk'?v+Math.floor((e+1)/2):v+Math.max(e,Math.round(v*.15*e)),uBon=(it,e)=>it&&it.ub&&e>2?(e-2)*(it.ub=='atk'?1:20):0,sv=(it,k,e)=>['r','n','e'].includes(it.slot)?accV(it[k],k,e):(it[k]||0)+(it.ub==k?uBon(it,e):0)+(it.pb==k?10*Math.max(0,e):0);
-const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
+/* QA commongear R2: 국민 방어구 3종 세트 효과 없음. 기존 초반 법사 개별 MP 회복은 정지 100%, 무기·보조구 이동 65%/전투 45%, 방어구 이동 20%/전투 10%. 세트 효과와 추가 HP 회복은 없음. */
+const COMMON_MP=new Set(['st_oak','st_star','of_orb1','of_book1','h_star','a_robe','g_star','b_star']);
+const gearSum=(k,recoveryScale=1,weaponScale=recoveryScale)=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=sv(it,k,enhK(INV.eq[s]))*(k==='mpf'&&(recoveryScale!==1||weaponScale!==1)&&COMMON_MP.has(baseK(INV.eq[s]))?(it.slot==='w'||it.slot==='sh'?weaponScale:recoveryScale):1);if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
 
 /* ---------- monsters ---------- */
 const MT={
@@ -8915,16 +8917,18 @@ const CL=()=>{const c=CLS[P.cls]||CLS.squire;return window.J2?J2.cl(c):c};
 /* natural recovery, on a fixed tick.
    Each second adds 4 points standing still, 2 walking, 1 fighting. HP ticks when the points reach 4 x the level's interval
    (Lv1 30 s ... Lv9 9 s, Lv10+ 3 s, a knight from Lv30 2 s): + CON-10, + a random 1..(CON-12) from Lv12 with CON 14+.
-   MP ticks at 64 points (16 s standing): 1 (WIS 15-16: 2, WIS 17+: 3) + max(12, WIS-12).
+   MP ticks at 64 points (16 s standing); mage interval and recovery amount progress every five levels after Lv10, capped at Lv40.
    Each class carries the CON / WIS a classic-style player of that class usually has; inside a town counts as an inn (+5 HP, +5 MP a tick) */
 const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,20,16,14,12,11,10,9,3,2];
-function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,inTown=town(P.x,P.y),fight=time-(P.lastAtk||-9)<1.2||P.last<1.2;
+/* R4: only mages gain natural MP tick points and recovery amount as levels progress, with a Lv40 cap. No set or HP recovery bonus. */
+const mageRecoveryStep=()=>P.cls==='mage'?Math.min(6,Math.floor(Math.max(0,P.lv-10)/5)):0,mpTickMax=()=>64-4*mageRecoveryStep();
+function regenTick(dt){if(P.dead)return;const[con,wis]=RGST[P.cls]||RGST.squire,inTown=town(P.x,P.y),fight=time-(P.lastAtk??-9)<1.2||P.last<1.2;
   const pt=(fight?1:P.moving?2:4)*dt;P.rgH=(P.rgH||0)+pt;P.rgM=(P.rgM||0)+pt;
   const lvI=P.lv>=30&&P.cls=='knight'?10:Math.min(10,P.lv)-1,hMax=RGLV[lvI]*4;
   if(P.rgH>=hMax){P.rgH-=hMax;if(P.rgH>hMax)P.rgH=0;const mb=P.lv>11&&con>=14?Math.min(14,con-12):1;
     const v=(Math.floor(R()*mb)+1+Math.max(1,con-10)+(inTown?5:0))*(1+gearSum('hpr')/100);P.hp=Math.min(maxHp(),P.hp+Math.round(v))}
-  if(P.rgM>=64){P.rgM-=64;if(P.rgM>64)P.rgM=0;const v=(BAL_MPR.wis(wis)+(inTown?BAL_MPR.town:0)+(P.buffs.some(b=>b.kind=='mana'&&b.t>0)?BAL_MPR.pot(wis):0))*(1+gearSum('mpr')/100)*(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?1.5:1);P.mp=Math.min(maxMp(),P.mp+Math.round(v))}
-  P.hp=Math.min(maxHp(),P.hp+gearSum('hpf')*dt);P.mp=Math.min(maxMp(),P.mp+gearSum('mpf')*dt)}
+  const mMax=mpTickMax();if(P.rgM>=mMax){P.rgM-=mMax;if(P.rgM>mMax)P.rgM=0;const v=(BAL_MPR.wis(wis)+mageRecoveryStep()+(inTown?BAL_MPR.town:0)+(P.buffs.some(b=>b.kind=='mana'&&b.t>0)?BAL_MPR.pot(wis):0))*(1+gearSum('mpr')/100)*(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?1.5:1);P.mp=Math.min(maxMp(),P.mp+Math.round(v))}
+  P.hp=Math.min(maxHp(),P.hp+gearSum('hpf')*dt);P.mp=Math.min(maxMp(),P.mp+gearSum('mpf',fight?.10:P.moving?.20:1,fight?.45:P.moving?.65:1)*dt)}
 /* levels 1~5 grow the same for everyone (start HP 16, MP 2, like a classic-style knight); after the class change each level adds the class's own HP/MP */
 /* class change opens at CLS_LV. Growth switches from squire to class rates at the level the hero changed class at (clsLv); heroes who changed back when it opened at 5 keep 5, so their HP/MP never shift */
 /* b520: first level at which falling costs XP (up here because the login code uses it through reviveMp) */
@@ -8964,7 +8968,8 @@ const baseHp=()=>opChar()?20+14*preLv()+(OLD_GH[P.cls]||14)*postLv():20+hpSync()
 const maxHp=()=>Math.floor(baseHp())+CL().hp+gearSum('hp'),maxMp=()=>Math.floor(10+2*preLv()+CL().gm*postLv())+CL().mp+gearSum('mp'),defP=()=>Math.floor(P.lv/acStep())+CL().def+gearSum('def')+(P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0)?3:0);
 /* attack: base 0.5 per level + weapon damage roll + enhancement (+1 per step) + gloves/rings */
 /* level bonus per class, after the classic stat growth: a knight's STR adds the most to each blow, an elf's DEX a little less, a mage's INT/SP least on the plain bolt */
-const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',weaponDice=(it,size)=>size==='large'?(it?.dmgLarge||it?.dmg||[1,1]):size==='small'?(it?.dmgSmall||it?.dmg||[1,1]):(it?.dmg||[1,1]),wDice=m=>weaponDice(wpn(),m?.t?.combatSize);
+/* R4: the knight's melee vocation grants +3 base attack upon promotion, without inflating the common sword over future gear. */
+const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv)+(P.cls==='knight'?3:0),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',weaponDice=(it,size)=>size==='large'?(it?.dmgLarge||it?.dmg||[1,1]):size==='small'?(it?.dmgSmall||it?.dmg||[1,1]):(it?.dmg||[1,1]),wDice=m=>weaponDice(wpn(),m?.t?.combatSize);
 const atkBonus=()=>baseAtk()+enhK(INV.eq.w)+gearSum('atk')+(P.cls=='elf'&&P.buffs&&P.buffs.some(b=>b.kind=='edge'&&b.t>0)?5:0)+(P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0)?3:0)+(window.J2?J2.atk():0);
 const atkRange=(size='small')=>{const[a,b]=weaponDice(wpn(),size),k=atkBonus();return[Math.round(a+k),Math.round(b+k)]};
 const atkTxt=(full=false)=>{const a=atkRange('small'),b=atkRange('large'),sm=a.join('~'),lg=b.join('~');return sm===lg?sm:full?`소형 ${sm} · 대형 ${lg}`:`소${sm}/대${lg}`};
@@ -8977,6 +8982,7 @@ const aspdUp=e=>e>=9?e-7:0;
    A staff blow is a mage's heavy, slow swing.
    b606: the owner set the blades apart: dagger 0.80, one-hand 0.90, two-hand 1.05 (were 0.90, 0.94, 1.07). */
 const BAL_ASPD={dagger:.8,one:.9,two:1.05,bow:.62,staff:1.2};
+const bowCd=it=>(it===ITEMS.bw_hunt||it===ITEMS.bw_elven)?.78:BAL_ASPD.bow;
 /* BAL_MPR: natural MP per tick by WIS, as in the classic game (WIS 14 or less 1, 15~16 2, 17~18 3, 19+ 4).
    Skills are the spice and plain attacks the meal: spend MP and it comes back slowly. */
 /* b372: a knight's low WIS would give +1 per tick from a mana potion; knights get +2 */
@@ -8988,7 +8994,7 @@ const BAL_MPR={wis:w=>w>=19?4:w>=17?3:w>=15?2:1,town:1,pot:w=>P.cls=='knight'?2:
 const MELEE_STOP=.5;
 const BAL_RANGE={bow:6.4,spell:7.6,sight:1.2,melee:.78,meleeAny:1.35};const MELEE_FMAX=1.9;
 const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (melee depends on the screen direction); with no m the old all-round reach */const rangeP=m=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):m?BAL_RANGE.melee*meleeF(P,m):BAL_RANGE.meleeAny},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
-  atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w),A=BAL_ASPD;return(k=='bow'?A.bow:k=='staff'?A.staff:it&&it.dagger?A.dagger:it&&it.hands==2?A.two:A.one)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
+  atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w),A=BAL_ASPD;return(k=='bow'?bowCd(it):k=='staff'?A.staff:it&&it.dagger?A.dagger:it&&it.hands==2?A.two:A.one)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
 /* exp curve, max level 50: up to Lv4 quadratic, then the next level needs x2 per level up to Lv10, x3 per level Lv11-15, x1.5 per level Lv16-50.
    monsters of Lv8+ give exp tied to that curve, so a level takes about 12+4*level kills of same-level monsters */
@@ -9536,7 +9542,7 @@ function doAttack(){
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
   /* swords and staves both strike in melee: a mage's plain attack is a staff (or sword) blow, as in classic MMORPGs; spells are cast with the skill key */
   if(kind!='bow'){swStart(swDur());/* b341: the chain keeps going as long as the next blow follows at the weapon's own pace (a staff swings every 1.2 s, which used to reset it to the first blow every time) */if(time-P.lastAtk>Math.max(1.2,atkCdP()*1.6))P.combo=0;P.cs=P.combo;/* B-113: a hero with more than one drawn swing deals its blows from a shuffled bag (mixNext), never the same one twice in a row. Pictures only: the hit below is the same for each */P.mix=0;if(window.KSPR&&KSPR.mixes&&KSPR.mixes({g:P.gender,cls:P.cls,eq:INV.eq})){P.mix=1;P.cs=KSPR.pair&&KSPR.pair({g:P.gender,cls:P.cls,eq:INV.eq})?P.combo&1/* B-138 one, then the other */:mixNext()}SND.play('swing',{c:P.cs,w:P.mix&&!swingW()?['','back','over','thrust'][P.cs]:swingW()});P.combo=(P.combo+1)%4;P.lastAtk=time;if(m){faceTo(m);setTarget(m);/* the blow lands when the blade does */if(window.MAGEFX&&MAGEFX.on(P,INV.eq))MAGEFX.swing(m,P.swingT*impU(P.cs));blowIn(P.swingT*impU(P.cs),()=>{if(P.dead||m.dead)return;hit(m,1)},1)}return}
-  P.shotT=.32;P.cv='';if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
+  P.lastAtk=time;P.shotT=.32;P.cv='';if(m){faceTo(m);setTarget(m)}SND.play(kind=='bow'?'bow':'zap');shoot(kind=='bow'?'arrow':'bolt',m,1)
 }
 /* ranged shots fly from the hand; with a target they home in, without one they fly straight to max range */
 /* the tile point d tiles ahead of where the hero faces (screen facing turned into map axes, as shots fly) */
@@ -9565,19 +9571,19 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
+    P.mp-=10;P.lastAtk=time;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     if(mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
-    P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;P.cv='';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
+    P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;P.cv='';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:commonBoltDice(),life:2.2});return}
   /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
   if(P.mp<3){return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
+  P.mp-=3;P.lastAtk=time;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
   blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom');shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
@@ -9601,7 +9607,9 @@ function drinkMp(){if(window.DUEL&&DUEL.busy())return;
 }
 /* spells roll their own dice (classic values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
    plus spell power: a quarter of the level, the staff's SP and gear attack */
-const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+((IT(INV.eq.sh)||{}).sp||0)+gearSum('atk')+(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?3:0)+(window.J2?J2.sp():0);
+/* R4: the early staff's basic spell grows with character level instead of front-loading spell damage. */
+const EARLY_BOLTS=Object.freeze(Array.from({length:5},(_,i)=>Object.freeze([Math.min(9,7+i),Math.min(18,14+i)])));
+const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},commonBoltDice=()=>wpn()===ITEMS.st_oak||wpn()===ITEMS.st_star?EARLY_BOLTS[Math.min(4,Math.floor(Math.max(0,P.lv-10)/5))]:SPDICE.bolt,staffSP=(it,e=0)=>it&&it.sp?it.sp+(it.dmg?(it===ITEMS.st_star?Math.floor(1.5*Math.min(e,3))+Math.max(0,Math.floor(e/2)-1):Math.floor(e/2)):0):0,spW=()=>staffSP(wpn(),enhK(INV.eq.w)),spellBonus=()=>Math.floor(P.lv/4)+spW()+((IT(INV.eq.sh)||{}).sp||0)+gearSum('atk')+(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?3:0)+(window.J2?J2.sp():0);
 /* b318 to-hit: every blow and every knight/elf skill can miss against high level or heavy armour; a mage's spells always land: equal level and ordinary armour hit about 9 times in 10 */
 function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,lv-P.lv);return Math.max(.45,Math.min(.97,.95-.03*up-.006*Math.max(0,df-P.lv*.6)+.01*enhK(INV.eq.w)+(P.cls=='elf'&&wKind()=='bow'?.04:0)))}
 function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.85,df/(df+lv+6)*1.4);m.aggro=true;if(m.st!='return')m.st='chase';
@@ -9613,7 +9621,7 @@ function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DU
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
   /* b446 타격감: the struck side gets a short cut, flare and sparks shaped by the weapon or spell, and the body is pushed back a few pixels (fieldfx/hitfeel.js; drawing only) */
-  let bkS=null;const np=parts.length;if(window.HITFEEL){const hk=sp?sp.hk||(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'||knBash()?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,mv:hk=='slash'&&P.mix&&window.KSPR&&KSPR.mixBlow?KSPR.mixBlow({g:P.gender,cls:P.cls,eq:INV.eq},['sA','sB','sC','sE'][P.cs],(((P.hd??0)%8)+14)%8):null,ln:P.mix?heroLunge(.42):null,at:P.mix?heroBlade(atkSeq):null,lq:LQ,iso,spot:bkS=sp?null:backSpot(m,...iso(m.x,m.y)),thin:hk=='pierce'&&window.BOWFX?BOWFX.thin:0,wp:hk=='blunt'&&window.BASHFX&&BASHFX.ready()&&knBash()?'bash':hk=='blunt'&&window.MAGEFX&&MAGEFX.on(P,INV.eq)?MAGEFX.land(m):hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):hk=='frost'&&window.ICEFX&&ICEFX.ready()?'ice':''});if(sh)shake=Math.max(shake||0,sh)}
+  let bkS=null;const np=parts.length;if(window.HITFEEL){const hk=sp?sp.hk||((sp===SPDICE.bolt||EARLY_BOLTS.includes(sp))?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'||knBash()?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,mv:hk=='slash'&&P.mix&&window.KSPR&&KSPR.mixBlow?KSPR.mixBlow({g:P.gender,cls:P.cls,eq:INV.eq},['sA','sB','sC','sE'][P.cs],(((P.hd??0)%8)+14)%8):null,ln:P.mix?heroLunge(.42):null,at:P.mix?heroBlade(atkSeq):null,lq:LQ,iso,spot:bkS=sp?null:backSpot(m,...iso(m.x,m.y)),thin:hk=='pierce'&&window.BOWFX?BOWFX.thin:0,wp:hk=='blunt'&&window.BASHFX&&BASHFX.ready()&&knBash()?'bash':hk=='blunt'&&window.MAGEFX&&MAGEFX.on(P,INV.eq)?MAGEFX.land(m):hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):hk=='frost'&&window.ICEFX&&ICEFX.ready()?'ice':''});if(sh)shake=Math.max(shake||0,sh)}
   else{for(let i=0;i<(crit?9:5);i++){const a=R()*6.283,v=2+R()*3;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:18+R()*12,vz:40+R()*40,t:0,life:.25,ln:true,col:crit?'#ffe27a':'#fff6e0'})}hitFx.push({x:m.x,y:m.y,t:0,crit})}
   for(let i=0;i<(window.HITFEEL?3:5);i++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:16+R()*10,t:0,life:.35,hb:1,col:({slime:'#9fe06a',bslime:'#ff9ad0',ashk:'#c8c4bc',ashm:'#b8a8ff',boar:'#d9a066',goblin:'#8ab84a',miner:'#e0b070',orc:'#a0c060',orcw:'#a0c060',lizard:'#b0c060',scorp:'#e06040',kscorp:'#ffd040',mummy:'#e8dcb0',bandit:'#d8b080',orca:'#a0c060',orcl:'#c8e070',dwarf:'#e0a070',zombie:'#8aa070',skull:'#90ffb0',skel:'#f0e8d0',wraith:'#b0c8ff',dknight:'#c090ff',gskel:'#e8dcb8',gsham:'#80f0d0',ggrd:'#a8b0a0',gwraith:'#a8e8ff',gking:'#ffd870',sgolem:'#b0aca0',rgolem:'#80d8ff',cgolem:'#c8a0ff',mgolem:'#ff8040',tgolem:'#ffd080',lslime:'#ff7030',salam:'#ff9040',fspirit:'#ffc060',ogolem:'#8a60b0',flord:'#ff5020'})[m.type]||'#c6f6ff'});
   if(bkS)for(let i=np;i<parts.length;i++)parts[i].bk=1;
@@ -9914,8 +9922,12 @@ const MHX=1,acCut=()=>({elf:1/3,mage:.2})[P.cls]||.5;
 /* b333 밤의 언데드: at night (see world/daynight.js) the restless dead hit 30% harder, shrug off 20% of each blow and chase 12% faster */
 const UNDEAD=new Set(['zombie','ghoul','mummy','bogm','skel','gskel','skull','wraith','gwraith','banshee','zombie2','skull2','skel2','wraith2','ghoul2','banshee2','iwraith','ighoul']),UDN={atk:1.3,def:.8,spd:1.12};
 const nightUD=m=>!!(m&&window.DAYNIGHT&&DAYNIGHT.night&&UNDEAD.has(m.type));
+/* QA commongear R3: low-tier non-boss monster damage before AC. Taper back by Lv19; boss/guard unchanged. Armor stays most effective for knight. */
+const EARLY_DAMAGE=Object.freeze({8:.92,9:.86,10:.74,11:.74,12:.74,13:.74,14:.74,15:.76,16:.77,17:.86,18:.94});
+const earlyDamage=t=>t.boss||t.guard?1:(EARLY_DAMAGE[t.lv]||1);
+const earlyAC=t=>acCut()+Math.min(1,(1-earlyDamage(t))/.26)*(({elf:.155,mage:.21})[P.cls]||0);
 function mobBlow(m,k,mag){const lv=Math.max(1,m.t.lv|0),w=Math.min(1.45,Math.max(.7,m.t.atk/(4.6*lv+2)))*(m.t.boss?1.8:1),str=Math.min(30,11+lv/5)*w;
-  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*acCut())+1));return Math.max(1,Math.round(raw-cut))}
+  const raw=(Math.floor(R()*lv)+str/2+1)*k*MHX*(nightUD(m)?UDN.atk:1),cut=mag?0:Math.floor(R()*(Math.floor((10+defP())*earlyAC(m.t))+1));return Math.max(1,Math.round(raw*earlyDamage(m.t)-cut))}
 /* 마법방어력 (MR): magic damage is cut by MR/(MR+60) (at most 60%), and a debuff spell is shrugged off with chance MR/(MR+40) (at most 75%).
    Armour (AC) does not stop magic. Poison is not magic: only an antidote helps. */
 const BAL_MR={cls:{knight:0,elf:4,mage:8,squire:0},perLv:.2,k:60,cap:.6,rk:40,rcap:.75};
@@ -11166,7 +11178,7 @@ SV.hp0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.hp.split('#ff6a5a').jo
 /* b521: the beginner speed potion is the speed potion's bottle, smaller, with pale olive liquid and a plain leather neck */
 SV.spd0='<g transform="translate(2.4 3.4) scale(.85)">'+SV.spd.split('#70f09a').join('#d6e88a').split('#14703a').join('#66752a').split('#fff0a8').join('#e2c49a').split('#e0b040').join('#a8784a').split('#7a5414').join('#5a3c22')+'</g>';
 const cicon=k=>svgFill(SV[k]||'');
-const stat=(it,e=0)=>[it.dmg?`소형 데미지 ${weaponDice(it,'small').map(v=>v+e).join('~')} · 대형 데미지 ${weaponDice(it,'large').map(v=>v+e).join('~')}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?'사거리 중간 · 느린 공격'+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${(it.sp||0)+Math.floor(e/2)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',`AC ${(sv(it,'def',e)+(isArmEnh(it)?e:0))?-(sv(it,'def',e)+(isArmEnh(it)?e:0)):0}`,(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초`:'',`MR +${it.mr||0}`,isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
+const stat=(it,e=0)=>[it.dmg?`소형 데미지 ${weaponDice(it,'small').map(v=>v+e).join('~')} · 대형 데미지 ${weaponDice(it,'large').map(v=>v+e).join('~')}${e?` (강화 +${e})`:''}`:'',it.dmg&&aspdUp(e)?`공격 속도 +${aspdUp(e)}%`:'',it.kind=='bow'?`활 사거리 ${BAL_RANGE.bow}칸 · 공격 간격 ${(bowCd(it)/(1+aspdUp(e)/100)).toFixed(2)}초`+(rangeUp(e)?` · 사거리 +${rangeUp(e).toFixed(1)}칸`:''):it.kind=='staff'?`근접 무기 · 주문력 +${staffSP(it,e)}`:it.sp?`주문력 +${it.sp}`:'',(it.atk||it.dmg&&enhHi(e)||isArmEnh(it)&&armAtk(e)||neckAtk(it,e))?`공격력 +${(it.atk?sv(it,'atk',e):0)+(it.dmg?enhHi(e):0)+(isArmEnh(it)?armAtk(e):0)+neckAtk(it,e)}${it.dmg&&enhHi(e)?` (고강화 +${enhHi(e)})`:''}${isArmEnh(it)&&armAtk(e)?` (+9 강화부터 +${armAtk(e)})`:''}${neckAtk(it,e)?` (+7 강화부터 +${neckAtk(it,e)})`:''}`:'',`AC ${(sv(it,'def',e)+(isArmEnh(it)?e:0))?-(sv(it,'def',e)+(isArmEnh(it)?e:0)):0}`,(it.hp||isArmEnh(it)&&enhHi(e))?`체력 +${sv(it,'hp',e)+(isArmEnh(it)?10*enhHi(e):0)}${isArmEnh(it)&&enhHi(e)?` (고강화 +${10*enhHi(e)})`:''}`:'',it.mp?`MP +${sv(it,'mp',e)}`:'',(it.hpr||earHp(it,e))?`체력 회복 속도 +${(it.hpr?sv(it,'hpr',e):0)+earHp(it,e)}%${earHp(it,e)?` (+7 강화부터 +${earHp(it,e)}%)`:''}`:'',it.mpr?`MP 회복 속도 +${sv(it,'mpr',e)}%`:'',it.mpf?`MP 회복 +${it.mpf}/초${COMMON_MP.has(Object.keys(ITEMS).find(k=>ITEMS[k]===it))?' (정지 기준)':''}`:'',`MR +${it.mr||0}`,isAccIt(it)&&e?`(강화 +${e})`:'',it.pb?`강화 보너스 ${it.pb=='hp'?'체력':'MP'} +${10*Math.max(0,e)} (+1마다 10)`:'',it.ub?(e>2?`견갑 보너스 ${it.ub=='atk'?'공격력':it.ub=='hp'?'체력':'MP'} +${uBon(it,e)}`:`+3 강화부터 ${it.ub=='atk'?'공격력 +1':it.ub=='hp'?'체력 +20':'MP +20'}씩`):'',it.set?`${SETS[it.set].name} 세트`:'',it.hands==2?'양손':it.hands==1?'한손':it.kind=='orb'||it.kind=='book'?'보조구 (방패 칸)':''].filter(Boolean).join(' · ');
 const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 8~17 사이로 랜덤 회복 · 처음 시작할 때 30개를 받아요',key:'',get:()=>P.pot0||0,add:n=>P.pot0=(P.pot0||0)+n,use:()=>drink(0)},
   hp:{name:'일반 물약',price:20,desc:'체력을 12~30 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 물약',price:60,desc:'체력을 35~55 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
@@ -11775,7 +11787,7 @@ function gearCardRowsR3(it,e){
     put('작은 몬스터',weaponDice(it,'small').map(v=>v+e).join('~'));
     put('큰 몬스터',weaponDice(it,'large').map(v=>v+e).join('~'));
     const kind=it.kind==='bow'?'bow':it.kind==='staff'?'staff':it.dagger?'dagger':it.hands===2?'two':'one';
-    put('공격 간격 (장비 기준)',(BAL_ASPD[kind]/(1+aspdUp(e)/100)).toFixed(2)+'초');
+    put('공격 간격 (장비 기준)',((kind==='bow'?bowCd(it):BAL_ASPD[kind])/(1+aspdUp(e)/100)).toFixed(2)+'초');
   }
   const ac=gearCardValueR3(it,'def',e),mr=gearCardValueR3(it,'mr',e);
   put('AC (물리 방어)',ac?-ac:0);put('MR (마법 방어)','+'+mr);
@@ -11783,7 +11795,7 @@ function gearCardRowsR3(it,e){
   if(it.extraPhysicalDamage)put('추가 타격','+'+it.extraPhysicalDamage,true);
   if(it.dmg&&aspdUp(e))put('공격 속도','+'+aspdUp(e)+'%',true);
   if(it.kind==='bow'&&rangeUp(e))put('사거리','+'+rangeUp(e).toFixed(1)+'칸',true);
-  if(it.sp)put('주문력','+'+(it.sp+(it.dmg?Math.floor(e/2):0)),true);
+  if(it.sp)put('주문력','+'+staffSP(it,e),true);
   for(const key of ['atk','hp','mp','hpf','mpf','hpr','mpr']){
     const v=gearCardValueR3(it,key,e);if(v)put(gearCardLabelsR3[key],'+'+v+(['hpr','mpr'].includes(key)?'%':''),true);
   }
@@ -11805,6 +11817,7 @@ function gearCardHtmlR3(k,acts,showShopPrice=false){
   if(it.pb)notes.push('강화 +1마다 '+gearCardLabelsR3[it.pb]+' +10 (위 수치에 포함)');
   if(it.ub)notes.push('+3 강화부터 강화마다 '+gearCardLabelsR3[it.ub]+' +'+(it.ub==='atk'?1:20)+' (위 수치에 포함)');
   if(it.kind==='staff')notes.push('몬스터 피해는 기본 물리 타격 기준');
+  if(COMMON_MP.has(Object.keys(ITEMS).find(k=>ITEMS[k]===it)))notes.push(it.slot==='w'||it.slot==='sh'?'초반 MP 회복은 정지 기준 · 이동 65%, 전투 45%':'초반 MP 회복은 정지 기준 · 이동 20%, 전투 10%');
   if(it.dmg){const a=weaponDice(it,'small'),b=weaponDice(it,'large'),delta=a[0]+a[1]-b[0]-b[1];if(delta)notes.push((delta>0?'작은':'큰')+' 몬스터에 기본 피해가 유리합니다.')}
   const price=it.craftOnly?'제작 시험 전용 · 판매 불가':`팔 때 ${sellPrice(k)} 금화${showShopPrice&&it.price?` · 상점가 ${it.price} 금화`:''}`;
   return `<div class="gcHead"><div class="gcArt" aria-hidden="true">${icon(k)}</div><div class="gcTitle"><b>${esc(nameK(k))}</b><div class="gcType">${esc(model.type)}</div><div class="gcClass">${esc(model.cls)}</div></div></div><div class="gcMeta">${it.craftOnly?'제작 시험 장비 · ':''}강화 +${e}</div><div class="gcRows">${rows.map(row=>`<div class="gcRow${row.extra?' gcExtra':''}"><span>${esc(row.label)}</span><strong>${esc(row.value)}</strong></div>`).join('')}</div>${st?`<div class="gcSet"><b>${esc(st.name)} 세트</b>${st.bonuses.map(b=>`<div>${b.pieces}부위: ${esc(b.text)}</div>`).join('')}</div>`:''}${notes.length?`<div class="gcNotes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>`:''}<div class="gcDesc">${esc(it.desc)}</div><div class="pr">${esc(price)}</div><div class="acts">${acts}<button data-tip="x" class="poor">닫기</button></div>`;
@@ -11855,7 +11868,7 @@ function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),en=k?enhK(k):0;e.classList.toggle('emp',!k);e.classList.toggle('st2',!!(it&&(it.set||it.ub||it.pb)));
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt(true)} (기본 +${baseAtk()}) · ${acTxt(defP())} · MR ${mrP()} (마법 방어 · 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt(true)} (기본 +${baseAtk()}) · ${acTxt(defP())} · MR ${mrP()} (마법 방어 · 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` · 장비 MP 회복/초 (정지 ${gearSum('mpf').toFixed(2)} / 이동 ${gearSum('mpf',.20,.65).toFixed(2)} / 전투 ${gearSum('mpf',.10,.45).toFixed(2)})`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
   let info=pc4On()?'칸을 눌러 장비 확인·해제. 초상화는 직업 기본 모습이며 착용 외형 버튼으로 장착 모습을 확인해요.':'칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameH(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
@@ -12443,7 +12456,7 @@ function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬
   P.mp-=15;addBuff('gale',1.25,300);SND.play('spin',{air:1});void 0;for(let k=0;k<18;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/18*6.28)*2.2,vy:Math.sin(k/18*6.28)*2.2,z:6,vz:30,t:0,life:.5,col:k%2?'#bff5cf':'#7fe0b0'})}
 const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow','sk:heal','sk:heal2'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'지팡이 치기':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`지팡이로 근접 공격 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
   'sk:main':()=>{const k=wKind();return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
-    :P.cls=='mage'?{ic:SKI.fire||SKI.bolt,name:'화염구',short:'화염구',desc:'선택한 몬스터에게 화염구를 날립니다. 서 있거나 걸으면서 쏘고, 다가가 붙지 않아요. 피해 9~18 + 주문력(레벨/4 · 지팡이 SP).',cost:'MP 3 · 0.96초마다',use:doSpin}
+    :P.cls=='mage'?{ic:SKI.fire||SKI.bolt,name:'화염구',short:'화염구',desc:`선택한 몬스터에게 화염구를 날립니다. 서 있거나 걸으면서 쏘고, 다가가 붙지 않아요. 피해 ${commonBoltDice().join('~')} + 주문력(레벨/4 · 지팡이 SP).`,cost:'MP 3 · 0.96초마다',use:doSpin}
     :{ic:SKI.spin,name:'일격필살',short:'일격필살',desc:'선택한 몬스터 하나에게 강한 일격을 날립니다. 주변 몬스터는 건드리지 않아요.',cost:'MP 3 · 재사용 3초',use:doSpin}},
   'sk:rain':()=>({ic:SKI.rain,name:'화살비',short:'화살비',desc:'대상 주변 반경 2.3칸에 화살을 세 번 쏟아부어 범위 안 모든 적을 맞힙니다. 숲그림자 전용 · 활 필요.',cost:'MP 20 · 재사용 6초',use:doRain}),
   'sk:farrow':()=>({ic:SKI.farrow,name:'파이어 애로우',short:'불화살',desc:'불꽃 화살 세 발을 만들어 선택한 몬스터 하나에게만 날립니다. 주변 몬스터는 건드리지 않아요. 별술사 전용 · 지팡이 필요.',cost:'MP 18 · 재사용 4초',use:doFArrow}),
@@ -13725,8 +13738,8 @@ function setName(){$('pname').textContent=`${CL().t} ${P.nm||defName()}`;$('name
 $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});$('nameIn').addEventListener('compositionend',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 10 (CLS_LV): knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
 const CLS_INFO={knight:{w:null,txt:'검과 방패의 전사. 10레벨마다 AC -1. 근접 공격(단검 0.80초 · 한손검 0.90초 · 양손검 1.05초)과 일격필살. 전직 후 레벨당 HP 9~15 · MP +1.'},
-  elf:{w:'bw_hunt',txt:'숲의 궁수. 10레벨마다 AC -1. 활 사거리 4칸으로 너무 멀지 않게. 공격 간격 0.96초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP 8~13 · MP +4.5.'},
-  mage:{w:'st_oak',txt:'마력의 학자. 10레벨마다 AC -1. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 화염구(MP 3 · 0.96초마다, 제자리·이동 중 시전). 전직 후 레벨당 HP 6~9 · MP +8.'}};
+  elf:{w:'bw_hunt',txt:'숲의 궁수. 10레벨마다 AC -1. 활 사거리 6.4칸. 초기 활 공격 간격 0.78초, 치명타 20%, 스킬 연속 사격. 전직 후 레벨당 HP 8~13 · MP +4.5.'},
+  mage:{w:'st_oak',txt:'마력의 학자. 10레벨마다 AC -1. 기본 공격은 지팡이나 검으로 치고, 스킬은 일격필살 대신 화염구(MP 3 · 0.96초마다, 제자리·이동 중 시전). 전직 후 레벨당 HP 6~9 · MP +8, 5레벨마다 자연 MP 회복 성장(40레벨까지).'}};
 function openCls(){if(P.lv<CLS_LV){toast(`전직은 레벨 ${CLS_LV}부터 가능해요`);return}if(P.cls!='squire'){toast(`이미 ${CL().t}(으)로 전직했어요`);return}showUI('clsOv');drawClsPicks()}
 function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(const c of['knight','elf','mage']){const cv2=$('ck'+c),x=cv2.getContext('2d'),s=2;cv2.width=110*s;cv2.height=140*s;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,110,140);
   const eq={...INV.eq};if(CLS_INFO[c].w){eq.w=CLS_INFO[c].w;eq.sh=null}

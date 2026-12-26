@@ -4,7 +4,7 @@ function boot(q){const w={CROWD:{on:false,width:()=>30,pick:()=>null}};w.window=
   for(const f of['world/spacemeta.js','world/space.js'])vm.runInContext(fs.readFileSync(path.join(R,f),'utf8'),c,{filename:f});
   const P={x:100,y:100},wall=[],st={slow:1,layer:0,target:null};const S=c.SPACE;
   const free=(x,y)=>!wall.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]);
-  const g={hwalk:(dx,dy)=>{if(free(P.x+dx,P.y))P.x+=dx;if(free(P.x,P.y+dy))P.y+=dy},P,HW:32,HH:16,free,los:(a,b,x,y)=>{for(let i=1;i<20;i++)if(!free(a+(x-a)*i/20,b+(y-b)*i/20))return false;return true},move:(m,dx,dy)=>{if(free(m.x+dx,m.y))m.x+=dx;if(free(m.x,m.y+dy))m.y+=dy},iso:(x,y)=>[(x-y)*32,(x+y)*16],ZM:()=>1,layer:()=>st.layer,
+  const g={reachStable:true,hwalk:(dx,dy)=>{if(free(P.x+dx,P.y))P.x+=dx;if(free(P.x,P.y+dy))P.y+=dy},P,HW:32,HH:16,free,los:(a,b,x,y)=>{for(let i=1;i<20;i++)if(!free(a+(x-a)*i/20,b+(y-b)*i/20))return false;return true},move:(m,dx,dy)=>{if(free(m.x+dx,m.y))m.x+=dx;if(free(m.x,m.y+dy))m.y+=dy},iso:(x,y)=>[(x-y)*32,(x+y)*16],ZM:()=>1,layer:()=>st.layer,
     dir:a=>{const u=Math.cos(a),v=Math.sin(a);return(Math.round(Math.atan2((u+v)/2,u-v)/(Math.PI/4))+16)%8},speed:m=>m.t.spd*st.slow,stop:(x,y)=>.5*(1+.9*Math.abs(Math.sin(2*Math.atan2(y,x)))),bodyR:()=>.2,swing:()=>1.1,height:()=>50,target:()=>st.target,
     chase:(m,dt)=>{const u=P.x-m.x,v=P.y-m.y,l=Math.hypot(u,v)||1,s=g.speed(m)*dt;g.move(m,u/l*s,v/l*s)}};S.init(g);S.K.cpu=1e9;
   let n=0;const mob=(type,x,y,t)=>({type,x:P.x+x,y:P.y+y,hx:P.x+x,hy:P.y+y,ph:n++,t:Object.assign({spd:1.4},t),st:'chase',cd:1,ak:0,face:1});

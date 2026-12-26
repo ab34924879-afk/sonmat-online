@@ -4,7 +4,7 @@
 시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`). `hit_spirit1~3`의 바람 소리(Organic Wooshes)도 이용 조건을 확인하지 못해 조건부입니다. 2026-12-26의 확인 결과: `audio/LICENSE-REVIEW-R1.md`.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
-파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 401개가 모두 있으며, 원본을 어디까지 확인했는지는 "추적 수준" 칸에 적었습니다.
+파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 413개가 모두 있으며, 원본을 어디까지 확인했는지는 "추적 수준" 칸에 적었습니다.
 
 ## 배경음 (audio/bgm, MP3 96 kbps, 음량 -17 LUFS로 통일)
 
@@ -201,4 +201,6 @@
 
 모바일 음악 보정 R1 6곡(`audio/bgm/*_mobileeq_r1.mp3`, `?mq=1`)은 같은 이름의 원본 MP3(`_mobileeq_r1`을 뺀 이름)에 ChatGPT가 EQ와 고정 음량 조정만 한 것입니다. 이용 조건은 원본과 같습니다: OpenAI Sound로 만들었고, 상업 이용 확답 전에는 시험에만 씁니다. 2026-12-26에 초원, 던전, 보스전, 서리성 마을, 바람항 5곡이 채택됐고, 잿불 마을은 `sm_ember_mobile_r1.mp3`를 유지합니다. 원본과 보정본의 SHA-256은 `audio/SOURCES-FILES.csv`에 적었습니다.
 
-금화 획득음 R1(`audio/sonmat_new/coin_r1/`, `?co=r`)은 제공 자료 기준 ChatGPT가 외부 샘플 없이 수학적으로 합성한 소리입니다. 제작 방법을 확인하기 전이라 시험에만 씁니다.
+금화 획득음 R1(`audio/sonmat_new/coin_r1/`, `?co=r`)은 ChatGPT가 외부 샘플 없이 프로그래밍으로 파형을 계산해 만든 수학적 합성 음원입니다(운영자 확인, 2026-12-26). OpenAI Sound 기능으로 만든 것이 아니므로 그 상업 이용 확인 대기 목록과 따로 둡니다. 별도로 CC0가 부여된 사실은 없습니다.
+
+쓰러지는 목소리 후보(`audio/sonmat_new/hero_dead_r1/`, `?dv=a`, `?dv=b`)는 게임의 피격 목소리와 같은 사람의 CC0 녹음을 자르고 다듬은 소리입니다. 남자는 HaelDB(https://opengameart.org/content/male-gruntyelling-sounds), 여자는 cicifyre(https://opengameart.org/content/female-rpg-voice-starter-pack)입니다. AI 음성은 쓰지 않았습니다. 파일마다 쓴 원본은 `tools/build_herodeath.py`에 있습니다.

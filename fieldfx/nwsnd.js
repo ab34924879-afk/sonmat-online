@@ -23,7 +23,9 @@
    ?fs=c 는 지면마다 C 세 가지(CC0 녹음, audio/sonmat_new/steps_c1/, 돌은 stone_equip_c/). 같은 파일이 이어지지 않는다.
    ?eq=c 이면 장비를 실제로 착용했을 때의 소리만 C(같은 폴더)로 바꿔 듣는다. 단축키, 창고, 버튼은 기존 소리. 실행 중에는 NWSND.equipOn = 0, 1.
    ?co=c 이면 바닥의 금화를 주웠을 때의 소리만, ?po=c 이면 물약을 실제로 마셨을 때의 소리만 C 세 가지(CC0 녹음, audio/sonmat_new/coin_potion_c/)로 바꿔 듣는다. 판매, 창고, 물약 줍기, 회복 주문은 기존 소리.
-   ?co=r 이면 금화를 합성 후보 R1 세 가지(ChatGPT 제작, 외부 녹음 없음, audio/sonmat_new/coin_r1/)로 바꿔 듣는다. 실행 중에는 NWSND.coinOn = 0, 1, 2, NWSND.sipOn = 0, 1.
+   ?co=r 이면 금화를 R1 세 가지(프로그래밍으로 계산한 수학적 합성, 외부 샘플 없음, 0.46으로 채택 12-26, audio/sonmat_new/coin_r1/)로 바꿔 듣는다. 실행 중에는 NWSND.coinOn = 0, 1, 2, NWSND.sipOn = 0, 1.
+   ?dv=a, ?dv=b 이면 캐릭터가 쓰러질 때 그 캐릭터의 피격 목소리와 같은 사람의 목소리(CC0 녹음, audio/sonmat_new/hero_dead_r1/)를 낸다. a 는 짧게 끝나고 b 는 숨이 빠진다. 마지막 한 방의 피격 목소리는 겹치지 않게 빠진다.
+   기존 쓰러짐 소리(합성음 화음)는 함께 나고, ?dt=0 을 더하면 목소리만 난다. 실행 중에는 NWSND.fallOn = 0, 'a', 'b', NWSND.fallTone = 0, 1.
    ?bs=0 이면 수정 거수의 소리를 고치기 전으로 되돌린다.
    소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
 (function(){'use strict';
@@ -104,6 +106,12 @@ N.equip=({smp,rnd})=>!!N.equipOn&&smp(EQ[0],{rate:rnd(.98,1.02),v:EQ[1]});
 /* gold picked up and a bottle drunk, under test (?co=c, ?po=c): three takes each, never the same one twice running. Sales, the store room, bottles picked up and healing spells keep the old sounds. [file, gain, takes] */
 const CP={coin:['coin_c',2.13,3],sip:['potion_c',1.12,3],gold:['coin_R1_',.46,3,'sonmat_new/coin_r1/']},CD='sonmat_new/coin_potion_c/';N.CP=CP;N.coinOn={c:1,r:2}[(/[?&]co=([cr])(?!\w)/.exec(location.search)||[])[1]]||0;N.sipOn=/[?&]po=c(?!\w)/.test(location.search)?1:0;{const f=N.files,on=[N.coinOn&&(N.coinOn==2?CP.gold:CP.coin),N.sipOn&&CP.sip].filter(Boolean);N.files=()=>[...f(),...on.flatMap(a=>[1,2,3].map(i=>(a[3]||CD)+a[0]+i))]}
 const cp=(k,{smp,rnd})=>smp((CP[k][3]||CD)+CP[k][0]+deal(k,CP[k][2],rnd),{rate:rnd(.98,1.02),v:CP[k][1]});N.coin=c=>!!N.coinOn&&cp(N.coinOn==2?'gold':'coin',c);N.sip=c=>!!N.sipOn&&cp('sip',c);
+/* the hero falls, under test (?dv=a, ?dv=b): the voice that cries when struck, once more, in place of the last blow's cry. The old chord stays under it unless ?dt=0. hero: gains of a and b, each measured in the game against the same hero struck hard (over 300 Hz) */
+const DV={knight_m:[1.22,.79],knight_f:[1.5,1.43],elf_m:[1,.58],elf_f:[1.14,.91],mage_m:[1.05,.89],mage_f:[.97,.85]},DD='sonmat_new/hero_dead_r1/';N.DV=DV;N.fallOn=(/[?&]dv=([ab])(?!\w)/.exec(location.search)||[0,0])[1];N.fallTone=/[?&]dt=0(?!\d)/.test(location.search)?0:1;{const f=N.files,on=N.fallOn;N.files=()=>[...f(),...(on?Object.keys(DV).flatMap(h=>['a','b'].map(s=>DD+h+'_dead_'+s)):[])]}
+const fname=o=>window.MATK&&o&&o.cls?DD+MATK.hero(o.cls,o.fem)+'_dead_'+N.fallOn:'';
+/* true when the fall will bring its own voice, so that the last blow leaves it alone */
+N.falls=(o,SB)=>!!(N.fallOn&&o.ko&&SB[fname(o)]);
+N.fall=(o,{smp,rnd})=>{const f=N.fallOn&&fname(o);return!!f&&smp(f,{rate:rnd(.98,1.02),v:DV[MATK.hero(o.cls,o.fem)][N.fallOn=='b'?1:0]})};
 N.skills=(FX,{smp,rnd})=>{{const old=FX.buffOn;FX.buffOn=o=>{const c=N.buffOn==2&&o&&BF2[o.ns],b=c||N.buffOn&&o&&BF[o.ns];if(!b||!smp((c?BD2:BD)+b[0],{rate:rnd(.985,1.015),v:b[1]}))old(o)}}
   for(const k of['spFireCast','spFireHit','spFarrow','spCharge','spThunder','spHeal','zap','boom','bow']){const old=FX[k];if(old)FX[k]=o=>{
   if(o&&o.ns=='bash'){if(!(N.shieldOn&&take('bash',.03,{smp,rnd})))old(o);return}

@@ -6,9 +6,12 @@
 
 ## 1. 집계
 - 빌드 624 표 276건에 R1 6곡을 더해 282건, OpenAI Sound 계열은 35건입니다.
-- 35건의 쓰임: 채택된 시험 조합에서 재생 15, 채택 대기 후보 6(이번 R1), 비교용과 이전 버전 11, 재생하지 않는 보존용 WAV 3.
+- 35건의 쓰임: 채택된 시험 조합에서 재생 15(12월 26일에 채택된 음악 R1 5곡 포함), 채택된 R1의 원본 보존 5, 비교용과 이전 버전 12(잿불 마을 R1 포함), 재생하지 않는 보존용 WAV 3.
 - 그 뒤에 더한 파일까지 세면 저장소의 음원은 398개이고, OpenAI Sound로 만들었거나 섞인 것은 80개(섞인 것 4개 포함)입니다. 채택된 시험 조합에서 재생되는 것은 32개입니다. 전체 목록: `audio/LICENSE-OPENAI-FILES.csv`.
-- 채택된 시험 조합은 `?bgm9=1&nw=6&ns=4&sb=1&ph=1&bf=2&fs=c&eq=c&po=c&ms=4`입니다.
+- 채택된 시험 조합은 `?bgm9=1&mq=1&nw=6&ns=4&sb=1&ph=1&bf=2&fs=c&eq=c&po=c&ms=4`입니다.
+
+- **398개와 382개의 차이 16개:** 표 세 개를 합치면 382개였고, 빠진 16개는 모두 처음부터 있던 CC0 배경음악입니다(desert, dungeon, ember, field, forest, giant, harbor, meadow, orc, rejoice, sea, thicket, title, town, volcano, wolf). `CREDITS.md`와 빌드 624 표에는 곡 이름, 만든 사람, 주소가 이미 있었고 `SOURCES-FILES.csv`에만 없었습니다.
+- 지금은 `SOURCES-FILES.csv` 한 표에 398개가 모두 있습니다. 앞의 16개와, 다른 표에만 있던 30개(OpenAI Sound 29개, plains.mp3)를 더했습니다.
 
 ## 2. Ben Burnes, Organic Wooshes
 - 만든 사람의 배포 페이지를 찾았습니다: https://ben-burnes.gumroad.com/l/MicroPacks ([FREE] Micro Sample Packs (2020)). 이 묶음에 Organic Wooshes가 들어 있다고 적혀 있습니다.
@@ -26,12 +29,12 @@
 ## 4. 타격음과 사망음 38개
 | 판정 | 수 | 파일 |
 |---|---|---|
-| 중심 소리의 원본 확인 | 16 | die_beast1, die_big2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead2, hit_slime1~3 |
+| 부분 확인: 중심 소리의 원본만 확인 | 16 | die_beast1, die_big2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead2, hit_slime1~3 |
 | 보류: 원본 이름 미확인 | 19 | hit_flesh1~3, hit_hard1~3, hit_bone1~3, hit_metal1~3, hit_shell1~3, hit_crit, die_beast2, die_big1, die_undead1 |
 | 보류: 조건부 | 3 | hit_spirit1~3 |
 
 - 프로젝트 폴더, 저장소 이력, 제작 도구를 찾았지만 이 38개를 섞은 스크립트와 처음 내려받은 원본은 없었습니다. 처음 올린 커밋(b29183e)에는 게임에 연결하는 스크립트만 있습니다.
-- 16개도 함께 겹친 작은 소리까지 모두 확인한 것은 아닙니다.
+- 16개는 함께 겹친 작은 소리의 원본을 확인하지 못했으므로 전체 확인이 아닙니다. 모든 표에 "부분 확인(중심 소리만)"으로 적었습니다.
 - 19개의 재료로 기록된 묶음은 모두 CC0입니다. 다만 파일마다 어떤 원본을 썼는지 증명하지 못해 보류로 둡니다. 삭제하거나 바꾸지 않았습니다.
 - 파일별 원본 이름, 원본 해시, 주소: `audio/LICENSE-TRACE-R1.csv`.
 

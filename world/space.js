@@ -100,7 +100,11 @@ S.state=st;
 /* ---------- who is where: ground squares of two tiles ---------- */
 const HC=2,HN2=64,HS=Array.from({length:HN2*HN2},()=>[]),hk=(x,y)=>(Math.floor(x/HC)&63)*HN2+(Math.floor(y/HC)&63),USED=[];/* the table is 128 tiles wide and wraps round; all bodies are within 30 tiles of the hero */
 function add(m){const k=hk(m.x,m.y),a=HS[k];if(!a.length)USED.push(k);a.push(m);m._sp.cell=k}
-function sync(m){const s=m._sp;if(!s||!s.in)return;const k=hk(m.x,m.y);if(k===s.cell)return;const a=HS[s.cell],i=a.indexOf(m);if(i>=0){a[i]=a[a.length-1];a.pop()}add(m)}
+/* Remove even when the current position and the cached cell disagree (respawn/landing). */
+function unhash(m){const a=HS[m._sp.cell],i=a.indexOf(m);if(i>=0){a[i]=a[a.length-1];a.pop()}}
+function sync(m){const s=m._sp;if(!s||!s.in)return;const k=hk(m.x,m.y);if(k===s.cell)return;unhash(m);add(m)}
+/* A newly grounded body must be visible to the very next mover, not only to begin() next frame. */
+function groundNow(m){const s=m._sp;unhash(m);s.air=false;add(m);s.rx=m.x;s.ry=m.y;ver++}
 function near(x,y,r,out){out.length=0;if(!(r<40))r=40;/* nobody the engine knows is further off (begin): never a walk over half the world */for(let i=Math.floor((x-r)/HC),I=Math.floor((x+r)/HC);i<=I;i++)for(let j=Math.floor((y-r)/HC),J=Math.floor((y+r)/HC);j<=J;j++){const a=HS[(i&63)*HN2+(j&63)];for(let q=0;q<a.length;q++)out.push(a[q])}return out}
 const NB=[],NQ=[],NS=[];
 /* how far away (tiles) somebody may stand and still touch m: from its own size and that of the largest one about. TD px is the least a tile measures on this ground */
@@ -167,9 +171,24 @@ S.land=(m,a)=>{const s=m._sp,u=Math.max(0,(a.t-a.wind)/a.air);if(!s||!s.in){if(a
   if(vacant(m,a.lx,a.ly)){if(u>=1)a.down=true;return a}const left=Math.max(0,1-u)*a.air,b=u<1?spot(m,a.lx,a.ly,Math.min(1.8,left*K.fly),m.x,m.y):null;if(b&&hyp(b[0]-m.x,b[1]-m.y)<=left*K.fly*1.5/* else it would dart: better held up for a moment at the end (aloft) */){S.stat.reland=(S.stat.reland||0)+1;bend(m,a,u,b[0],b[1]);return a}
   /* somebody, or the hero, has walked there in the last moment */if(u>=1&&!settled(m,a.lx,a.ly)){aloft(m,a);return a}if(u>=1)a.down=true;return a};
 /* the leap was broken off in the air (the hero fell, or went far away): it still comes down on free ground, in a short glide. true: still on its way down */
-function fall(m,dt){const s=m._sp,f=s.fall;if(!vacant(m,f[0],f[1])){const b=spot(m,f[0],f[1],2,m.x,m.y)||(!f[2]?spot(m,f[0],f[1],6,m.x,m.y):null);if(b){f[0]=b[0];f[1]=b[1];reserve(m,b[0],b[1],1,true)}}const x=f[0]-m.x,y=f[1]-m.y,l=hyp(x,y),q=9*dt;f[2]=Math.max(0,f[2]-dt*160);m.jz=Math.max(3,f[2])/* it is not down before it stands on ground of its own */;if(l<=q){m.x=f[0];m.y=f[1]}else{m.x+=x/l*q;m.y+=y/l*q}if(l<=q&&!f[2]&&settled(m,f[0],f[1])){m.jz=0;s.fall=null;free_(m);s.air=false;return false}return true}
+function fall(m,dt){const s=m._sp,f=s.fall;if(!vacant(m,f[0],f[1])){const b=spot(m,f[0],f[1],2,m.x,m.y)||(!f[2]?spot(m,f[0],f[1],6,m.x,m.y):null);if(b){f[0]=b[0];f[1]=b[1];reserve(m,b[0],b[1],1,true)}}const x=f[0]-m.x,y=f[1]-m.y,l=hyp(x,y),q=9*dt;f[2]=Math.max(0,f[2]-dt*160);m.jz=Math.max(3,f[2])/* it is not down before it stands on ground of its own */;if(l<=q){m.x=f[0];m.y=f[1]}else{m.x+=x/l*q;m.y+=y/l*q}if(l<=q&&!f[2]&&settled(m,f[0],f[1])){m.jz=0;s.fall=null;free_(m);vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY;groundNow(m);return false}return true}
 /* set down by something else: respawn, stairs, a jump, the rescue out of a wall. If somebody already stands there it is put on the nearest free ground */
-S.put=(m,why)=>{const s=m._sp;if(!s)return;forced(m,why);if(why==='fix'){S.stat.fix++;s.fx=1}if(why==='spawn'||why==='layer'){s.life++;s.born=1;/* not drawn yet: two that appear at the same moment are told apart in begin */m.act=null;m.jz=0;s.fall=null;s.bt=0/* whatever skill it fell in is not gone on with */}wipe(m);sync(m);if((why==='fix'||why==='spawn')&&(hs(m)<nh(m)||near(m.x,m.y,NR(m),NQ).some(o=>o!==m&&S.sep(m,o)<need(m,o)*K.wf))){const b=spot(m,m.x,m.y,2,m.x,m.y);if(b){m.x=b[0];m.y=b[1];vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY;sync(m)}}};
+/* Respawn happens inside the game's monster loop, AFTER begin().
+   Register it immediately, even if this is its first time in the engine.
+   Do not place two newborn bodies using a table that contains neither of them. */
+function respawnNow(m,s){
+  const P=G.P,sh=shp(m);BIG=Math.max(BIG,sh.r+sh.c);s.on=0;s.air=false;
+  if(s.in){unhash(m);s.in=0;const i=ALL.indexOf(m);if(i>=0)ALL.splice(i,1);const j=MV.indexOf(m);if(j>=0)MV.splice(j,1)}
+  if(layer!==G.layer()||m.lay!=null&&m.lay!==layer||abs(m.x-P.x)+abs(m.y-P.y)>30||m.pk||m.dead)return;
+  /* Full standing ground first; when crowded, still require actual body clearance. */
+  const x=m.x,y=m.y,ok=(X,Y)=>G.free(X,Y)&&!trunk(X,Y)&&settled(m,X,Y);
+  let b=ok(x,y)?[x,y]:spot(m,x,y,3.2,x,y)||spot(m,x,y,5,x,y);
+  if(!b){/* no ground at all: leave it dead, retry with the existing respawn loop */
+    m.dead=true;m.resp=Math.max(.25,Number.isFinite(m.resp)?m.resp:0);S.stat.spawnWait=(S.stat.spawnWait||0)+1;return}
+  m.x=b[0];m.y=b[1];vec(m,P.x-m.x,P.y-m.y);s.px=VX;s.py=VY;
+  s.in=1;s.born=0;s.new=0;s.gen=gen;ALL.push(m);groundNow(m);
+}
+S.put=(m,why)=>{const s=m._sp||(why==='spawn'?st(m):null);if(!s)return;forced(m,why);if(why==='fix'){S.stat.fix++;s.fx=1}if(why==='spawn'||why==='layer'){s.life++;s.born=1;/* not drawn yet */m.act=null;m.jz=0;s.fall=null;s.bt=0/* whatever skill it fell in is not gone on with */}wipe(m);if(why==='spawn'){respawnNow(m,s);return}sync(m);if(why==='fix'&&(hs(m)<nh(m)||near(m.x,m.y,NR(m),NQ).some(o=>o!==m&&S.sep(m,o)<need(m,o)*K.wf))){const b=spot(m,m.x,m.y,2,m.x,m.y);if(b){m.x=b[0];m.y=b[1];vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY;sync(m)}}};
 /* ---------- places ---------- */
 /* the hero's ground. In front it keeps so far off that the hero's trunk stays in sight */
 const front=m=>{const h=tall(m);return h>60?h-18:h*K.fy};/* px on screen: one much taller than the hero stays far enough down for the hero's upper body to be seen over its head */
@@ -477,7 +496,7 @@ const post=m=>can(m)&&full1(m)&&toHero(m);
 const full1=m=>open(m,m.x,m.y)&&clear(m,m.x,m.y,.98);
 /* its ground is no longer its own alone (someone turned, was thrown there, or it stopped too close): one or two small steps to where there is room */
 /* called up in the middle of others in this very moment: it appears on the nearest free ground, before it is ever drawn */
-function enter(m){const s=st(m);if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY}else BIG=Math.max(BIG,shp(m).r);if(!vacant(m,m.x,m.y)){/* in a dense crowd further off, or on ground that somebody is still on his way to: he finds another place */const b=spot(m,m.x,m.y,3.2,m.x,m.y)||spot(m,m.x,m.y,5,m.x,m.y,true);if(b){m.x=b[0];m.y=b[1]}}s.in=1;s.rx=m.x;s.ry=m.y;ALL.push(m);add(m);ver++}
+function enter(m){const s=st(m);if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY}else BIG=Math.max(BIG,shp(m).r);if(!vacant(m,m.x,m.y)){/* in a dense crowd further off, or on ground that somebody is still on his way to: he finds another place */const b=spot(m,m.x,m.y,3.2,m.x,m.y)||spot(m,m.x,m.y,5,m.x,m.y,true);if(b){m.x=b[0];m.y=b[1];vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY}}s.in=1;s.rx=m.x;s.ry=m.y;ALL.push(m);add(m);ver++}
 function aside1(m,k){const b=beside(m,1);if(m._sp.h)leave(m);else free_(m);if(!b)return ask(m),false;return take(m,b)}
 const T=[0,0];
 /* 0: it stands where it can strike now. 2: it walks or waits, done here */
@@ -632,7 +651,10 @@ S.look=m=>{const s=m._sp;if(!s||!s.in)return null;const w=want(m);if(w==null)ret
   const back=abs(turn(s.df,w))>1.7;if(shp(m).c){/* head and tail change places a moment later, the line they lie on goes with the body all the same */if(!back)s.bf=0;else{if(!s.bf)s.bf=now||1e-6;if(!(m.ak>0)&&now-s.bf<(now-s.dc<.3?.12:.05)){const z=w+Math.PI;s.dk=G.dir(z);s.df=z;s.dg=0;return z}s.bf=0;s.dg=0;s.dc=now;s.dp=s.dk;s.dk=k;s.df=w;return w}}/* a long body comes round by itself step by step (swing): its picture goes with it at once */if(shp(m).c&&!back&&!edge||m.ak>0&&abs(turn(s.df,w))>.9/* nobody strikes with its back to the hero */||(back?a>=(now-s.dc<.3?.12:.05):k===s.dp&&now-s.dc<.7?a>=.3:edge?a>=.35:m.ak>.8?true:a>=.07)||b>=.45){s.dp=s.dk;s.dc=now;s.dk=k;s.df=w;s.dg=0;return w}if(shp(m).c&&!back)for(const e of[.05,-.05,.1,-.1])if(G.dir(w+e)===s.dk)return s.df=w+e;return s.df};const TURN=[];
 S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.y;if(v>1e-4&&v<1){HV[3]=vx/v;HV[4]=vy/v}HV[2]=v/dt>.8&&v<1&&!P.pend?HV[2]+dt:0;
   for(const m of mobs0)if(m.tmp&&!m.dead&&!(m._sp&&m._sp.in)&&abs(m.x-P.x)+abs(m.y-P.y)<=30&&(m.lay==null||m.lay===layer))enter(m);
-  for(const m of AIR){const s=m._sp;if(!m.act&&!m.dead&&s.la&&!s.la.down&&!s.fall)m.jz=Math.max(3,s.jz)}/* its leap was broken off in this very moment: it is still up there, also in the picture that is drawn now */
+  for(const m of AIR){const s=m._sp;if(m.act||m.dead||!s.air||!s.la||s.fall)continue;if(s.la.down){/* the game has now written the final landing coordinates */
+    if(settled(m,m.x,m.y)){free_(m);vec(m,P.x-m.x,P.y-m.y);s.px=VX;s.py=VY;m.jz=0;groundNow(m)}
+    else{s.fall=[m.x,m.y,Math.max(3,s.jz)];m.jz=Math.max(3,s.jz)}/* a new body entered after land(), stay up and find ground */
+  }else m.jz=Math.max(3,s.jz)}/* its leap was broken off in this very moment: it is still up there, also in the picture that is drawn now */
   for(const m of ALL){const s=m._sp;if(s.mvd&&s.on){const e=cos(s.hd)-sin(s.hd);if(abs(e)>.1)m.face=e>=0?1:-1}s.rx=m.x;s.ry=m.y}if(S.frame)S.frame(mobs0,dt)/* ?spacedbg=1 */};
 /* off again: no trace is left */
 S.dbg={now:()=>now,ask,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};

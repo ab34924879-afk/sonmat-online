@@ -38,21 +38,21 @@ const G=window.__qa('('+function(){
 }.toString()+')')();
 const A=G.A,$=id=>document.getElementById(id);
 const HUNT=[
- {id:'moss',n:'이끼 들판',lv:'1~3',zone:'이끼 들판',mob:['slime','bslime','goblin'],how:'솔빛 마을에서 걸어 나가면 바로 나와요.'},
- {id:'thorn',n:'가시덤불 숲',lv:'3~5',zone:'가시덤불 숲',mob:['thornw','miner','boar'],how:'솔빛 마을 남동쪽으로 걸어요.'},
- {id:'spider1',n:'솔빛 거미 숲',lv:'4~7',zone:'솔빛 거미 숲',mob:['spider','thornw'],how:'솔빛 마을 서쪽으로 걸어요.'},
- {id:'field',n:'솔빛 들녘',lv:'5~8',zone:'솔빛 들녘',mob:['gwolf'],how:'솔빛 마을 북쪽으로 걸어요.'},
- {id:'orcpost',n:'오크 정찰 야영지',lv:'8~10',zone:'오크 정찰 야영지',mob:['orc','dwarf','orca'],how:'솔빛 마을 동쪽, 항구 가는 길 북쪽이에요.'},
- {id:'mine',n:'솔빛 던전',lv:'9~15',lay:3,mob:['dwarf','zombie','skel','vspider'],how:'솔빛 마을 서쪽 끝의 던전 입구로 들어가요.'},
+ {id:'moss',n:'이끼 들판',lv:'1~3',zone:'이끼 들판',mob:['slime','bslime','goblin'],how:'솔빛 마을을 벗어나면 바로 나와요.'},
+ {id:'thorn',n:'가시덤불 숲',lv:'3~5',zone:'가시덤불 숲',mob:['thornw','miner','boar'],how:'솔빛 마을에서 화면 아래쪽으로 걸어요.'},
+ {id:'spider1',n:'솔빛 거미 숲',lv:'4~7',zone:'솔빛 거미 숲',mob:['spider','thornw'],how:'솔빛 마을에서 화면 왼쪽 위로 걸어요.'},
+ {id:'field',n:'솔빛 들녘',lv:'5~8',zone:'솔빛 들녘',mob:['gwolf'],how:'솔빛 마을에서 화면 오른쪽 위로 걸어요.'},
+ {id:'orcpost',n:'오크 정찰 야영지',lv:'8~10',zone:'오크 정찰 야영지',mob:['orc','dwarf','orca'],how:'솔빛 마을에서 화면 오른쪽 아래, 항구 쪽으로 걸어요.'},
+ {id:'mine',n:'솔빛 던전',lv:'9~15',lay:3,mob:['dwarf','zombie','skel','vspider'],how:'솔빛 마을에서 화면 왼쪽 위로 가면 나오는 던전 입구로 들어가요.'},
  {id:'dawn',n:'여명의 들',lv:'8~11',zone:'여명의 들',mob:['orc','orca','dwolf'],how:'솔빛 항구에서 여객선(30금화)을 타고 내려요.'},
- {id:'orcfield',n:'오크 벌판',lv:'8~14',zone:'오크 벌판',mob:['orc','orcw','orca'],how:'여명의 마을 동쪽 큰길을 따라가요.'},
- {id:'wolf',n:'늑대 고원',lv:'7~11',zone:'늑대 고원',mob:['gwolf','dwolf'],how:'여명의 마을에서 북쪽으로 멀리 걸어요.'},
- {id:'were',n:'거미 숲 (웨어울프)',lv:'9~15',zone:'거미 숲',mob:['wwolf'],how:'여명의 마을에서 서쪽으로 멀리 걸어요.'},
- {id:'dark',n:'어둠의 지하던전',lv:'13~23',lay:1,mob:['zombie','skel','wraith','skull'],how:'여명의 마을 남쪽 큰길 끝의 던전 입구로 들어가요.'},
- {id:'rough',n:'거친 땅',lv:'19~26',zone:'거친 땅',mob:['bogm','tstag','fraid'],how:'여명의 마을에서 남쪽으로 멀리 걸어요.'},
- {id:'desert',n:'불모의 사막',lv:'21~25',zone:'불모의 사막',mob:['lizard','scorp','mummy'],how:'붉은모래 마을 쪽, 남동쪽 끝이에요.'},
+ {id:'orcfield',n:'오크 벌판',lv:'8~14',zone:'오크 벌판',mob:['orc','orcw','orca'],how:'여명의 마을에서 화면 오른쪽 아래 큰길을 따라가요.'},
+ {id:'wolf',n:'늑대 고원',lv:'7~11',zone:'늑대 고원',mob:['gwolf','dwolf'],how:'여명의 마을에서 화면 오른쪽 위로 멀리 걸어요.'},
+ {id:'were',n:'거미 숲 (웨어울프)',lv:'9~15',zone:'거미 숲',mob:['wwolf'],how:'여명의 마을에서 화면 왼쪽 위로 멀리 걸어요.'},
+ {id:'dark',n:'어둠의 지하던전',lv:'13~23',lay:1,mob:['zombie','skel','wraith','skull'],how:'여명의 마을에서 화면 왼쪽으로 멀리 가면 나오는 지하던전 입구로 들어가요.'},
+ {id:'rough',n:'거친 땅',lv:'19~26',zone:'거친 땅',mob:['bogm','tstag','fraid'],how:'여명의 마을에서 화면 왼쪽 아래로 멀리 걸어요.'},
+ {id:'desert',n:'불모의 사막',lv:'21~25',zone:'불모의 사막',mob:['lizard','scorp','mummy'],how:'여명의 마을에서 화면 아래쪽으로 멀리, 붉은모래 마을 둘레예요.'},
  {id:'fire',n:'화염의 섬',lv:'19~27',zone:'화염의 섬',mob:['lslime','salam','ogolem'],how:'바람항에서 배(배표 1장)를 타요. 배는 10분마다 와요.'},
- {id:'tower',n:'용기의 탑',lv:'27~34',lay:2,mob:['gskel','sgolem','rgolem'],how:'용기의 평원 가운데 있는 탑으로 들어가요.'},
+ {id:'tower',n:'용기의 탑',lv:'27~34',lay:2,mob:['gskel','sgolem','rgolem'],how:'여명의 마을에서 화면 오른쪽 아래로 멀리, 용기의 평원에 있는 탑으로 들어가요.'},
  {id:'ice',n:'얼어붙은 숲',lv:'40~45',zone:'얼어붙은 숲',mob:['fwolf','yeti'],how:'여명 비행장에서 비행선(탑승권 1장)을 타요. 시험 캐릭터 레벨보다 높은 곳이에요.'}];
 const TOWNS=[['솔빛 마을',139.5,141.5],['여명의 마을',300,306],['바람항',530.5,264],['솔빛 항구',227.5,152.5]];
 /* ---------- 성능 측정 ---------- */
@@ -130,7 +130,7 @@ const el=document.createElement('div');el.innerHTML=`<button id="qaBtn" type="bu
 <div id="qaSt" role="status">준비됨</div><div id="qaLive"></div>
 <h4>한 번에 자동 검수</h4><button class="go" data-a="all">전부 (약 3분)</button><button data-a="func">기능만 (약 1분)</button><button data-a="crowd">집단 전투만 (약 2분)</button>
 <h4>성능 측정</h4><button data-a="pf0">측정 시작</button><button data-a="pf1">측정 끝내고 결과 보기</button>
-<h4>집단 전투</h4><select id="qaType" aria-label="몬스터 종류">${types.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><label><input type="checkbox" id="qaGod"> 체력 자동 회복</label> <label><input type="checkbox" id="qaAuto"> 시험용 자동 조작</label><br>${[5,10,20,40].map(n=>`<button data-c="${n}">${n}마리</button>`).join('')}<button data-a="clear">몬스터 치우기</button>
+<h4>집단 전투</h4><select id="qaType" aria-label="몬스터 종류">${types.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><label><input type="checkbox" id="qaGod" checked> 체력 자동 회복</label> <label><input type="checkbox" id="qaAuto"> 시험용 자동 조작</label><br>${[5,10,20,40].map(n=>`<button data-c="${n}">${n}마리</button>`).join('')}<button data-a="clear">몬스터 치우기</button>
 <h4>캐릭터</h4>${LOCAL?`<select id="qaCls" aria-label="직업">${Object.entries(names).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="qaG" aria-label="성별"><option value="m">남</option><option value="f">여</option></select>레벨 <input id="qaLv" type="number" min="1" max="39" aria-label="레벨"> 강화 +<input id="qaEnh" type="number" min="0" max="9" aria-label="강화"><button data-a="char">이 캐릭터로 다시 시작</button>`:'<span>시험 서버에서는 게임 메뉴의 캐릭터 선택으로 바꿔요.</span>'}
 <h4>이동</h4><select id="qaHunt" aria-label="사냥터">${HUNT.map(h=>`<option value="${h.id}">${h.n} · Lv ${h.lv}</option>`).join('')}</select><button data-a="hunt">사냥터로</button><br>${TOWNS.map((t,i)=>`<button data-t="${i}">${t[0]}</button>`).join('')}<div id="qaHow"></div>
 <h4>기능</h4><button data-n="store">창고 열기</button><button data-n="potion">물약 상점</button><button data-n="weapon">무기 상점</button><button data-n="skill">스킬 상인</button><button data-a="kit">강화 재료 넣기</button><button data-a="reload">재접속</button>${LOCAL?'<button data-a="bots">시험 동료 3명 부르기</button>':''}

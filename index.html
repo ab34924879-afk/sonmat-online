@@ -1198,7 +1198,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=15"></script><script src="world/spacedbg.js?v=1"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script src="world/space.js?v=16"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -9652,6 +9652,7 @@ const RESPF=.5;function kill(m){
   if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
+  if(window.SPACE&&SPACE.on)SPACE.fell(m,drops,dn0);/* felled at arm's length: its gold is within arm's length too */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다. 경험치 +${fmtN(m.t.xp)}`);
   if(P.lv>=MAXLV)P.xp=0;while(P.lv<MAXLV&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
@@ -9740,7 +9741,7 @@ function mobSkill(m,dp,dt){
   const a=m.act;
   if(!a){m.skCd=(m.skCd??(2+R()*3))-dt;if(m.skCd>0||!MSK[m.type]||mobNoSk(m))return false;
     const ok=MSK[m.type].filter(k=>skRange(k,dp)&&(k!='summon'||mobs.filter(x=>x.tmp&&x.owner==m&&!x.dead).length<3));if(!ok.length)return false;
-    const k=ok[Math.floor(R()*ok.length)];m.skCd=(m.t.boss?3.2:5.5)*(m.enr?.65:1)+R()*3;
+    const k=ok[Math.floor(R()*ok.length)];if((k=='leap'||k=='rock')&&window.SPACE&&SPACE.on&&!SPACE.turn(m,k,mobs,o=>MSK[o.type]&&MSK[o.type].includes(k))){/* enough of them are at it: it waits for its turn */m.skCd=.4+R()*.6;return false}m.skCd=(m.t.boss?3.2:5.5)*(m.enr?.65:1)+R()*3;
     const A={k,t:0,sx:m.x,sy:m.y,tx:P.x,ty:P.y,hit:false};m.act=A;
     if(k=='charge'){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;A.dx=dx/L;A.dy=dy/L;A.len=Math.min(7,L+1.2);A.tx=m.x+A.dx*A.len;A.ty=m.y+A.dy*A.len;/* B-136: told by an aura on the body for 1 s instead of a mark on the ground */if(!(A.lg=A.wind=window.FX2&&FX2.wind(k,m.type))){A.wind=.6;TELE.push({m,k:'line',x:m.x,y:m.y,x1:A.tx,y1:A.ty,w:.55,t:0,dur:.6})}}
     else if(k=='leap'){A.wind=.35;A.air=.55;A.r=m.t.boss?2:1.5;TELE.push({m,k:'circ',x:P.x,y:P.y,r:A.r,t:0,dur:.9})}
@@ -13582,7 +13583,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   if(CW)CW.end(dt);
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
+    if(!P.dead&&dist(P,d)<(d.rch||.65)){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiOpen=='invOv')renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
     if(d.t>60)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}

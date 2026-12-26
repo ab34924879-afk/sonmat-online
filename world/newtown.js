@@ -85,7 +85,7 @@ function propsHit(x,y,r=0){if(!PROP_BUCKETS.size||Math.abs(x-PL.ci)>28+r||Math.a
  for(let j=Math.floor(y-r);j<=Math.floor(y+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){if(i<0||j<0||i>=N||j>=N)continue;const b=PROP_BUCKETS.get(id(i,j));if(!b)continue;for(const p of b){const dx=Math.max(0,Math.abs(x-p.cx)-r),dy=Math.max(0,Math.abs(y-p.cy)-r);if(p.circle?dx*dx+dy*dy<p.rX*p.rX:dx<p.rX&&dy<p.rY)return true}}
  return false}
 /* drawing */
-const PLI={};for(const k of['acover_p','acover_w1','acover_w2','arena3_b','arena3_f','arena3_k','arena3_n','sign','inn','guard','store','house1','house2','gateA','gateB','fountain','dummy','target','rack','board','stallA','stallB','table','bench','hall']){const m=new Image();m.src='art/town/'+k+'.webp?v=1';PLI[k]=m}
+const PLI={};for(const k of['acover_p','acover_w1','acover_w2','arena3_b','arena3_f','arena3_k','arena3_n','sign','inn','guard','store','house1','house2','gateA','gateB','fountain','dummy','target','rack','board','stallA','stallB','table','bench','hall']){const m=new Image();m.src='art/town/'+k+'.webp?v='+(k.startsWith('acover_')?'arena2':'1');PLI[k]=m}
 function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI[k];if(!m.naturalWidth)return;const[X,Y]=iso(ci+x,cj+y),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>W||Y-h>H||Y+80<0)return;
    const ax=o.ax==null?.5:o.ax,dy=o.dy||0;
    list.push({d:d,k:9,oc:['town:'+k+':'+x+':'+y,X-w*(o.mir?1-ax:ax),Y+dy-h,w,h],f:c=>{c.save();c.translate(X,Y+dy);if(o.mir)c.scale(-1,1);c.drawImage(m,-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};

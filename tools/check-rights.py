@@ -121,8 +121,19 @@ follow=rows('rights/art42.csv')
 prior={r[0]:r[1] for r in rows('rights/art236.csv') if r[3]=='변경 이력'}
 check(len(prior)==len(follow)==42 and prior=={r[0]:r[1] for r in follow},'art42 selection')
 check({r[0] for r in follow if r[3]=='제외'}=={'qa/hunt/hero.jpg'},'art42 QA')
+arena=rows('rights/arena/files.csv')
+current={r[0]:r[1] for r in visual}
+changed={r[0]:r for r in arena}
+check(len(arena)==3 and set(changed)=={r[0] for r in follow if r[4]=='최초 출처 미상'},'cover scope')
+for p,old,new,sha256,src in arena:
+    check(prior[p]==old and new!=old and current[p]==new,p)
+    check(hashlib.sha256(Path('rights/arena/source.png').read_bytes()).hexdigest()==src,'source')
 for r in follow:
-    check(prior[r[0]]==dict((x[0],x[1]) for x in visual).get(r[0]) and len(r[2])==64,r[0])
+    if r[0] in changed:
+        if '--tree' not in sys.argv:
+            check(hashlib.sha256(Path(r[0]).read_bytes()).hexdigest()==changed[r[0]][3],r[0])
+        continue
+    check(prior[r[0]]==current.get(r[0]) and len(r[2])==64,r[0])
     if r[4]=='보관 후보 대조':
         check(len(r[6])==64 and r[7] and .96<=float(r[8])<=1,r[0])
     if '--tree' not in sys.argv:

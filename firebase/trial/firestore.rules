@@ -59,6 +59,12 @@ service cloud.firestore {
     match /mastery/{uid} {
       allow get: if isOwner(uid) || isGM();
       allow list, write: if false;
+
+      // 한 문서에 다 담지 못한 이전 캐릭터의 기록. GM만 읽고, 쓰기는 서버만 한다.
+      match /old/{id} {
+        allow read: if isGM();
+        allow write: if false;
+      }
     }
 
     // 그 밖의 모든 경로는 막는다.

@@ -52,8 +52,12 @@ ok('얻은 칭호 고르기', pick(full([0, 300, 0, 0, 0]), 12).out.sel === 12);
   const b6 = add(d, [0, 1, 0, 0, 0], 1, S2, T + 6.9 * DAY, { nm: '보물', lv: 9 }); ok('6.9일 뒤 복구하면 ID와 기록이 돌아옴', b6.d.s[0].id === id && b6.k[1] === 501);
   const b8 = add(d, [0, 1, 0, 0, 0], 1, S2, T + 7.1 * DAY, { nm: '보물', lv: 9 }); ok('7일이 지나면 자동으로 돌아오지 않음', b8.k[1] === 1);
   const n1 = { nm: '새것', lv: 3 }, e = del(add(d, [0, 1, 0, 0, 0], 1, S2, T + 9 * DAY, n1).d, '새것', 3, T + 9 * DAY + 1); ok('7일이 지난 것부터 줄여 10개', e.old.length === 10 && e.old.some(o => o.nm === '새것'));
-  let h = base; for (let i = 0; i < M.HARD + 20; i++) { const nm = '도배' + i; h = del(add(h, [0, 1, 0, 0, 0], 1, S2, T + 5000 + i * 2, { nm, lv: 1 }).d, nm, 1, T + 5001 + i * 2); }
-  ok('만들고 지우기를 420번 되풀이해도 애써 쌓은 기록은 남고 문서는 100KB 아래', h.old.length === M.HARD && h.old.some(o => o.id === id) && M.size(h) < 1e5); console.log('     한도까지 부풀린 문서 ' + M.size(h) + ' B');
+  { let h = base; const box = []; for (let i = 0; i < 1000; i++) { const nm = '도배' + i; h = del(add(h, [0, 1, 0, 0, 0], 1, S2, T + 5000 + i * 2, { nm, lv: 1 }).d, nm, 1, T + 5001 + i * 2); box.push(...M.spill(h, T + 5001 + i * 2)); }
+    ok('7일 안에 1,000번 지워도 하나도 잃지 않음(넘친 것은 별도 보관)', h.old.length === M.KEEP && box.length === 901 && h.ar === 901 && new Set([...h.old, ...box].map(o => o.id)).size === 1001 && box.some(o => o.id === id)); console.log('     1,000번 지운 뒤 본 문서 ' + M.size(h) + ' B');
+    const H9 = { nm: '보물', lv: 9 }; ok('본 문서에 없으면 별도 보관을 찾아야 한다고 알림', M.lost(h, 0, H9, T + DAY) && !M.lost(base, 0, H9, T + DAY) && !M.lost(h, 0, { nm: h.old[99].nm, lv: 1 }, T + DAY) === false);
+    const arc = box.find(o => o.id === id), r = M.handle(h, H9, { slot: 0, op: 'add', sid: S2, seq: 9, add: [0, 1, 0, 0, 0], ...H9 }, T + DAY, () => 'x', arc); ok('별도 보관에 있던 기록도 7일 안이면 그대로 돌아옴', r.out.id === id && r.out.k[1] === 501 && r.doc.ar === 900 && r.doc.old.length === M.KEEP);
+    ok('7일이 지난 별도 보관은 돌아오지 않음', M.handle(h, H9, { slot: 0, op: 'add', sid: S2, seq: 9, add: [0, 1, 0, 0, 0], ...H9 }, T + 9 * DAY, () => 'x', arc).out.id === 'x');
+    const st = M.handle(null, H9, { slot: 0, op: 'seat', ...H9 }, T, () => 'new'), st2 = M.handle(st.doc, H9, { slot: 0, op: 'seat', ...H9 }, T, () => 'zz'); ok('전직 직전 확인: ID가 없으면 만들고, 있으면 쓰지 않음', st.out.id === 'new' && st.doc.s[0].id === 'new' && st2.out.id === 'new' && !st2.doc); }
   const low = del(rec('초보', 1, 40, T), '초보', 1, T + 1000), lid = low.old[0].id, now1 = add(low, [0, 2, 0, 0, 0], 1, S2, T + MIN, { nm: '초보', lv: 1 }).d;
   const rv = M.revive(now1, 0, { nm: '초보', lv: 1 }, lid, T + DAY); ok('운영자 되돌리기: 1레벨 캐릭터도 고유 ID로 되찾고 지금 기록은 보관', rv.s[0].id === lid && rv.s[0].k[1] === 40 && rv.old.some(o => o.k[1] === 2));
   ok('운영자 되돌리기: 다른 이름이나 7일 뒤는 거절', M.revive(low, 0, { nm: '남', lv: 1 }, lid, T + DAY) === null && M.revive(low, 0, { nm: '초보', lv: 1 }, lid, T + 8 * DAY) === null);

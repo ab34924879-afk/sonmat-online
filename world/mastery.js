@@ -36,21 +36,30 @@ function heads(c,L,busy,fz,zm){if(!C||!L.length)return;c.save();c.textAlign='cen
   for(const[id,x,top,pr]of L){const t=C.TITLES[id];if(!t||n>=12)continue;const r=line(c,t,fz,WMAX/zm),y=top-GAP/zm,q=[x-r.w/2-2,y-r.z,x+r.w/2+2,y+r.z*.25];
     if(pr&&B.some(b=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]))continue;B.push(q);n++;c.font=`${r.z}px "Gowun Dodum",sans-serif`;c.lineWidth=r.z/4;c.strokeStyle='rgba(0,0,0,.8)';c.strokeText(r.t,x,y);c.fillStyle='#E8DEC5';c.fillText(r.t,x,y)}
   c.restore()}
-/* 전직 직전 안내: 다섯 무기 칭호가 없는 캐릭터에게 한 번만. 전직 창과 연출은 건드리지 않고, 마지막 확인을 누른 뒤(pickCls 첫머리)에 작은 창 하나를 띄운다.
-   true 를 돌려주면 전직을 잠깐 멈춘다. go 는 "전직 진행"을 눌렀을 때 이어서 부를 일. 게임은 멈추지 않는다.
-   기록을 아직 읽지 못했으면 막지 않는다. 본 적이 있는지는 이 기기에만 적는다(캐릭터 저장에 항목을 더하지 않는다) */
-let ask=null;
-function last(go){if(!E||!C||!V||!S||E.P().cls!='squire'||C.titles(count()).includes(90))return false;if(ask)return true;const k='af-mst5:'+E.acct()+':',a=k+(S.id||'-'),b=k+E.slot()+':'+S.nm,seen=S.id?load(a,0):load(b,0);if(seen)return false;
-  const o=ask=document.createElement('div'),end=()=>{removeEventListener('keydown',esc,true);o.remove();ask=null},no=()=>{E.click();end()},esc=e=>{if(e.code=='Escape'){e.preventDefault();e.stopImmediatePropagation();no()}};
-  o.id='mstAsk';o.setAttribute('role','dialog');o.setAttribute('aria-label','다섯 무기 숙련 칭호 안내');o.innerHTML='<p>다섯 무기 숙련 칭호를 아직 획득하지 않았습니다. 전직하면 사용할 수 없는 무기가 생겨 이 칭호를 더 이상 획득할 수 없습니다.</p><div><button type="button">돌아가기</button><button type="button" disabled>전직 진행</button></div>';
-  const[x,y]=o.querySelectorAll('button');o.addEventListener('mousedown',e=>e.preventDefault());x.onclick=no;y.onclick=()=>{E.click();end();if(E.P().cls!='squire'||E.P().dead)return;const w=window.JOBWIN&&JOBWIN.why();w?E.toast(w):go()};setTimeout(()=>{y.disabled=false},600)/* 연달아 누른 손가락이 바로 확정하지 않게 */;addEventListener('keydown',esc,true);document.body.append(o);
-  if(S.id)put(a,1);put(b,1);return true}
+/* 전직 직전 안내. 전직 창과 연출은 건드리지 않고, 마지막 확인을 누른 뒤(pickCls 첫머리)에 작은 창 하나를 띄운다. true 를 돌려주면 전직을 잠깐 멈춘다.
+   go 는 "전직 진행"을 눌렀을 때 이어서 부를 일. 전직을 막지는 않는다.
+   none: 다섯 무기 칭호가 없음. 계정과 캐릭터 고유 ID마다 이 기기에서 한 번만(캐릭터 저장에는 항목을 더하지 않는다)
+   fail: 기록을 확인하지 못함. 칭호가 있는지 모르는 것이므로 다른 문장을 쓰고, 봤다고 적지 않는다 */
+const SAY={none:'다섯 무기 숙련 칭호를 아직 획득하지 않았습니다. 전직하면 사용할 수 없는 무기가 생겨 이 칭호를 더 이상 획득할 수 없습니다.',fail:'무기 숙련 기록을 확인하지 못했습니다. 전직하면 획득하지 못한 숙련 칭호를 다시 얻을 수 없을 수 있습니다.'},WAITC=4000;
+let ask=null,chk=false,pass=false;
+const seenK=()=>`af-mst5:${E.acct()}:${S.id}`,seen=()=>!!(S&&S.id&&load(seenK(),0)),all5=()=>C.titles(count()).includes(90);
+function last(go){if(pass||!E||E.P().cls!='squire')return false;if(ask||chk)return true;
+  if(C)seat();if(C&&V&&all5()||seen())return false;
+  /* 다른 기기에서 방금 얻었을 수도 있으므로 그 자리에서 다시 읽는다. 고유 ID가 아직 없으면 이때 서버가 만든다 */
+  chk=true;const nm=E.P().nm,on=()=>{pass=true;try{go()}finally{pass=false}},tip=setTimeout(()=>E.toast('무기 숙련 기록을 확인하는 중이에요'),500);
+  const read=async n=>{const o=await call({op:'seat'});if(o&&o.why=='other'&&n){S=blank();cur='';seat();return read(0)}return o};
+  Promise.race([C?read(1):null,new Promise(r=>setTimeout(r,WAITC))]).catch(()=>null).then(o=>{clearTimeout(tip);chk=false;const p=E.P();if(p.cls!='squire'||p.dead||p.nm!==nm)return;
+    const ok=!!(o&&o.ok||C&&V&&S&&S.id);if(ok&&all5()||seen())return on();show(ok?'none':'fail',on)});return true}
+function show(kind,on){const o=ask=document.createElement('div'),end=()=>{removeEventListener('keydown',esc,true);o.remove();ask=null},no=()=>{E.click();end()},esc=e=>{if(e.code=='Escape'){e.preventDefault();e.stopImmediatePropagation();no()}};
+  o.id='mstAsk';o.dataset.k=kind;o.setAttribute('role','dialog');o.setAttribute('aria-label','무기 숙련 안내');o.innerHTML=`<p>${SAY[kind]}</p><div><button type="button">돌아가기</button><button type="button" class="go" disabled>잠시 후 활성화</button></div>`;
+  const[x,y]=o.querySelectorAll('button');o.addEventListener('mousedown',e=>e.preventDefault());x.onclick=no;y.onclick=()=>{if(ask!==o)return;E.click();end();if(E.P().cls!='squire'||E.P().dead)return;const w=window.JOBWIN&&JOBWIN.why();w?E.toast(w):on()};
+  setTimeout(()=>{y.disabled=false;y.textContent='전직 진행'},600)/* 연달아 누른 손가락이 바로 확정하지 않게 */;addEventListener('keydown',esc,true);document.body.append(o);if(kind=='none')put(seenK(),1)}
 const mine=()=>V&&V.sel||0;
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('');
 function apply(e){E=e;sid=rid();
-  const st=document.createElement('style');st.textContent='#mstBox{margin:6px 0;padding:6px 0 0;border-top:1px solid #5a4a30;font-size:12px;color:#E8DEC5}#mstBox b{font-size:12.5px}#mstBox small{display:block}#mstBox p{margin:7px 0;line-height:1.5;color:#E8DEC5;word-break:keep-all}#mstBox .mk{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px;text-align:center}#mstBox .mk i{display:block;font-style:normal;font-size:13px}#mstBox .mt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#mstBox .mt button{min-height:34px;padding:4px 8px;border:1px solid #5a4a30;border-radius:4px;background:#1a140d;color:#E8DEC5;font:12px "Gowun Dodum",sans-serif}#mstBox .mt button.on{border-color:#E8DEC5;background:#33281a}#mstAsk{position:fixed;z-index:40;left:50%;top:calc(50% - 30px);transform:translate(-50%,-50%);box-sizing:border-box;width:min(340px,calc(100vw - 24px));padding:12px 14px;border:1px solid #8a6d38;border-radius:10px;background:#17120b;color:#E8DEC5;font:14.5px/1.55 "Gowun Dodum",sans-serif;touch-action:manipulation}#mstAsk p{margin:0 0 10px;word-break:keep-all}#mstAsk div{display:flex;gap:8px}#mstAsk button{flex:1;min-height:46px;border:1px solid #8a6d38;border-radius:7px;background:#231b10;color:#E8DEC5;font:inherit;cursor:pointer}#mstAsk button:disabled{opacity:.55}';document.head.appendChild(st);
+  const st=document.createElement('style');st.textContent='#mstBox{margin:6px 0;padding:6px 0 0;border-top:1px solid #5a4a30;font-size:12px;color:#E8DEC5}#mstBox b{font-size:12.5px}#mstBox small{display:block}#mstBox p{margin:7px 0;line-height:1.5;color:#E8DEC5;word-break:keep-all}#mstBox .mk{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px;text-align:center}#mstBox .mk i{display:block;font-style:normal;font-size:13px}#mstBox .mt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#mstBox .mt button{min-height:34px;padding:4px 8px;border:1px solid #5a4a30;border-radius:4px;background:#1a140d;color:#E8DEC5;font:12px "Gowun Dodum",sans-serif}#mstBox .mt button.on{border-color:#E8DEC5;background:#33281a}#mstAsk{position:fixed;z-index:40;left:50%;top:calc(50% - 30px);transform:translate(-50%,-50%);box-sizing:border-box;width:min(340px,calc(100vw - 24px));padding:12px 14px;border:1px solid #8a6d38;border-radius:10px;background:#17120b;color:#E8DEC5;font:14.5px/1.55 "Gowun Dodum",sans-serif;touch-action:manipulation}#mstAsk p{margin:0 0 10px;word-break:keep-all}#mstAsk div{display:flex;gap:8px}#mstAsk button{flex:1;min-height:46px;border:1px solid #8a6d38;border-radius:7px;background:#231b10;color:#E8DEC5;font:inherit;cursor:pointer}#mstAsk .go{border-color:#ffd876;background:#5a3f12;color:#fff0c4;font-weight:700}#mstAsk .go:disabled{border-color:#5d5038;background:#1d1912;color:#a89d86;font-weight:400;cursor:default}';document.head.appendChild(st);
   const o=document.createElement('div');o.id='mstBox';document.getElementById('eqStats').after(o);o.onclick=ev=>{const b=ev.target.closest('button[data-t]');if(b)call({op:'title',sel:+b.dataset.t})};
-  const s=document.createElement('script');s.src='functions/mastery.js?v=3';s.onload=()=>{C=window.MASTERYCORE;if(E.on())seat()};document.head.appendChild(s);
+  const s=document.createElement('script');s.src='functions/mastery.js?v=4';s.onload=()=>{C=window.MASTERYCORE;if(E.on())seat()};document.head.appendChild(s);
   setInterval(()=>{if(!C||!E.on())return;seat();if(!V){call({op:'get'});return}/* 첫 저장이 아직 서버에 닿지 않았거나 끊김: 다시 묻는다 */if(S.b||Date.now()-since>=FLUSH*1000)flush()},EVERY);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&C&&E.on())flush()})}
 return{apply,kill,draw,heads,mine,last,flush,get v(){return V},get s(){return S},count}})();

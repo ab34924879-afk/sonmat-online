@@ -10147,7 +10147,7 @@ const SND=(()=>{
      has music right away instead of waiting for the tap and then for the file to stream in */
   let titleUrl='',titleP=null;
   function preTitle(){if(titleP||location.protocol=='file:')return titleP;titleP=fetch(AUD+'bgm/title.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{titleUrl=URL.createObjectURL(b)}).catch(()=>{});return titleP}
-  const SB={};let sLoaded=false,hitN=0,hitT=0,critT=0,hurtT=0,hurtN=0;
+  const SB={},recentBodyHits=[];let sLoaded=false,hitN=0,hitT=0,critT=0,hurtT=0,hurtN=0;
   const HITK={small:'flesh',big:'flesh',beast:'flesh',boar:'flesh',undead:'flesh',stone:'hard',crystal:'hard',metal:'metal',metalbug:'metal',bone:'bone',slime:'slime',insect:'shell',spirit:'spirit'};
   const DIEK={small:['small1','small2'],big:['big1','big2'],beast:['beast1','beast2'],boar:['boar'],undead:['undead1','undead2'],bone:['bone'],stone:['stone'],crystal:['stone'],metal:['metal'],metalbug:['metal'],insect:['insect'],slime:['slime'],cute:['cute1','cute2']};
   function loadAudio(){if(sLoaded||location.protocol=='file:')return;sLoaded=true;
@@ -10155,7 +10155,7 @@ const SND=(()=>{
     for(const a of Object.values(DIEK))for(const n of a)names.push('die_'+n);/* b318 hero grunts and monster pain cries */for(const n of['vo_m1','vo_m2','vo_m3','vo_m4','vo_f1','vo_f2','vo_f3'])names.push(n);for(const k of['small','big','beast','boar','undead'])for(let i=1;i<=2;i++)names.push('mc_'+k+i);
     for(const n of['sp_fire_cast','sp_fire_hit','sp_farrow','sp_charge','sp_thunder','sp_heal'])names.push(n);
     /* b355: the effects wait until the music is playing (or 2.5 s), so the title track gets the network first */
-    let sfxGo=false;const sfxLoad=()=>{if(sfxGo)return;sfxGo=true;for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});for(const n of new Set([...(MA.files?MA.files():[]),...(WS.files?WS.files():[])]))fetch(AUD+n+'.wav?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});if(S2.a)for(const n of new Set(Object.values(S2.NEW)))fetch(AUD+'ach/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});};setTimeout(sfxLoad,2500);
+    let sfxGo=false;const sfxLoad=()=>{if(sfxGo)return;sfxGo=true;for(const n of new Set(names))fetch(AUD+'sfx/'+n+'.wav'+(n.startsWith('hit_spirit')?'?v=cc0-r1':'')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(buf=>{SB[n]=buf}).catch(()=>{});for(const n of new Set([...(MA.files?MA.files():[]),...(WS.files?WS.files():[])]))fetch(AUD+n+'.wav?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});if(S2.a)for(const n of new Set(Object.values(S2.NEW)))fetch(AUD+'ach/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>A.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b}).catch(()=>{});};setTimeout(sfxLoad,2500);
     /* one music player, first started inside this tap so that phones let it play again on later region changes */
     const el=new Audio();el.loop=true;el.preload='auto';
     try{const src=A.createMediaElementSource(el),g=A.createGain();g.gain.value=0;src.connect(g);g.connect(musBus);MUS.el=el;MUS.g=g}catch(e){return}
@@ -10193,7 +10193,11 @@ const SND=(()=>{
   const pick=(k,n)=>k+(1+Math.floor(Math.random()*n));
   /* a hit: one body-type sample (random variant and pitch), a crit layer on top, and a small weapon colour for arrows and spells */
   function sHit(o){const vo=VO[o.type],kind=vo?vo[0]:o.slime?'slime':'small',hk=HITK[kind]||'flesh',n=pick('hit_'+hk,3);if(!SB[n])return false;
-    const t=now();if(t-hitT>.06){hitT=t;hitN=0}if(++hitN>3)return true;/* arrow rain: at most 3 hit samples in any 60 ms */
+    const t=now();if(t-hitT>.06){hitT=t;hitN=0}if(++hitN>3)return true;
+    /* Keep the original gain steps, but limit body hits across burst boundaries. */
+    while(recentBodyHits.length && (t-recentBodyHits[0]>=.06 || t<recentBodyHits[recentBodyHits.length-1]))recentBodyHits.shift();
+    if(recentBodyHits.length>=3)return true;
+    recentBodyHits.push(t);
     const F2=window.FEEL2&&FEEL2.s,fv=F2?[1,.6,.4][hitN-1]:1,fr=F2?FEEL2.rate(o.h)*(o.wp=='dagger'?1.25:o.wp=='rapier'?1.1:o.wp=='two'?.88:1):1;/* ?feel=s: pitch by size and weapon, stacked hits quieter, one critical layer at a time */
     smp(n,{rate:rnd(.93,1.07)*(o.big?.86:1)*fr,v:(o.big?1:.9)*fv*(F2&&o.wp=='dagger'?.8:1)});if(!WS.on||!WS.cry(o.type,vo?vo[1]:0,{smp,rnd,now}))mcry(kind,vo?vo[1]:0);if(o.crit&&!(F2&&t-critT<.06)){critT=t;smp('hit_crit',{rate:rnd(.97,1.03),v:.85})}
     if(F2&&hitN==1){if(o.wp=='two')tone(78,.16,{to:40,v:.34,a:.004,t});else if(o.wp=='dagger')noise(.03,{ft:'bandpass',f:4600,q:2,v:.4,a:.001,t});else if(o.wp=='rapier')tone(2900,.13,{type:'triangle',to:2300,v:.09,a:.001,t})}

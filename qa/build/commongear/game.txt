@@ -17296,14 +17296,14 @@ const boot=setInterval(()=>{if(!ready())return;clearInterval(boot);install()},25
 function install(){const Q=window.QA,G=Q.G,A=G.A,P=G.P;
 const I=window.__qa('({drink,drinkMp,los,gearSum,atkCdP,staffSP,spW,baseAtk,commonBoltDice,spellBonus,mpTickMax,mageRecoveryStep,GROWTH,CONS,clearEffects:()=>{proj.length=0;eproj.length=0;P.skQ=null;P.pend=null;BLOWQ.length=0}})'.replace('BLOWQ.length=0',''));
 const box=document.createElement('div');box.id='cgLivePanel';box.style.cssText='position:fixed;z-index:2147483000;right:8px;top:48px;width:min(440px,92vw);max-height:48vh;overflow:auto;background:#171b22f0;color:#f6e9c9;padding:12px;border:1px solid #987b48;border-radius:8px;font:13px/1.45 sans-serif;pointer-events:auto';
-box.innerHTML='<strong>국민장비 R4 실제 엔진 사냥 검수 · 로컬</strong><div style="display:flex;gap:6px;margin:7px 0"><button id="cgStart">6조건 엔진 가속 시험 시작</button><button id="cgStop">중지</button></div><div id="cgStatus">대기 · 12레벨 · 웨어울프 · 3마리씩 · +0/+3 · 20Hz 실제 엔진 가속 · 그림 2.5초 간격</div><pre id="cgResult" style="margin:6px 0;white-space:pre-wrap;font:11px/1.3 monospace"></pre>';
+box.innerHTML='<strong>국민장비 R4 실제 엔진 사냥 검수 · 로컬</strong><div style="display:flex;gap:6px;margin:7px 0"><button id="cgStart">6조건 엔진 가속 시험 시작</button><button id="cgLong">무강화 8마리 연속 사냥</button><button id="cgStop">중지</button></div><div id="cgStatus">대기 · 12레벨 · 웨어울프 · 3마리씩 · +0/+3 · 20Hz 실제 엔진 가속 · 그림 2.5초 간격</div><pre id="cgResult" style="margin:6px 0;white-space:pre-wrap;font:11px/1.3 monospace"></pre>';
 document.body.append(box);const status=box.querySelector('#cgStatus'),out=box.querySelector('#cgResult');
 const renderThrottle=window.__qa('(()=>{const dz=drawZ,dm=drawMini;let t=0,u=0;return on=>{if(!on){drawZ=dz;drawMini=dm;return}drawZ=function(){const n=performance.now();if(n-t>=2500){t=n;return dz.apply(this,arguments)}};drawMini=function(){const n=performance.now();if(n-u>=2500){u=n;return dm.apply(this,arguments)}}}})()');
 /* QA-only deterministic 20 Hz stepping of the actual update() function; no replacement combat formulas. */
 const stepBatch=window.__qa('(()=>{const u=update;let fast=false;return on=>{fast=on;if(!on){update=u;return}update=function(dt){for(let i=0;i<20&&fast;i++)u(.05)}}})()');
 const labels={knight:'기사',elf:'요정',mage:'법사'}, kits={knight:{w:'w_knight',sh:'sh_kite',h:'h_guard',a:'a_plate',g:'g_guard',b:'b_guard'},elf:{w:'bw_elven',h:'h_sylv',a:'a_sylph',g:'g_sylv',b:'b_elf'},mage:{w:'st_star',sh:'of_orb1',h:'h_star',a:'a_robe',g:'g_star',b:'b_star'}};
-let run=null,results=[],arena=null,caseIndex=0,plan=[],lastUi=0;const round=n=>Math.round(n*10)/10;
-const render=()=>{out.textContent=JSON.stringify({build:window.QA_BUILD?.name,sha:window.QA_SHA,local:QANET.local,renderInterval:2.5,engineStepSeconds:0.05,stepsPerFrame:20,results,errors:QA_ERR.slice(-6),blocked:QANET.blocked.length},null,1)};
+let run=null,results=[],arena=null,caseIndex=0,plan=[],lastUi=0,goal=3;const round=n=>Math.round(n*10)/10;
+const render=()=>{out.textContent=JSON.stringify({build:window.QA_BUILD?.name,sha:window.QA_SHA,local:QANET.local,renderInterval:2.5,engineStepSeconds:0.05,stepsPerFrame:20,goal,results,errors:QA_ERR.slice(-6),blocked:QANET.blocked.length},null,1)};
 function stop(reason){stepBatch(false);renderThrottle(false);Q.clear();A.each=null;G.stop();run=null;status.textContent=reason;render()}
 function prep(c,e){Q.clear();G.place(arena.x,arena.y);if(P.dead)G.revive();G.place(arena.x,arena.y);I.clearEffects();G.drops.splice(0,G.drops.length);
   Object.assign(P,{cls:c,lv:12,clsLv:10,xp:0,buffs:[],cds:{},hpF:1,hpP:[],hpA:Array.from({length:11},(_,i)=>I.GROWTH.avg(i+2,c,10)),dead:false,rgH:0,rgM:0,last:99,lastAtk:-999,atkCd:0,skCd:0,spdMul:1,mvMul:1,skQ:null,dot:null,pot:200,pot0:0,pot2:0,pot3:0,mpot:20,gold:0,learn:[],warp:null,voy:null});
@@ -17319,10 +17319,10 @@ function finish(reason='완료'){const r=run;if(!r)return;const pickedHP=P.pot-r
   setTimeout(()=>{if(caseIndex>=0)prep(...plan[caseIndex])},500);}
 /* Only the existing bow skill's two delayed arrow callbacks are scheduled on the measured game clock. All callbacks/damage are original. */
 function castMain(r){if(r.cls!=='elf')return G.SKL['sk:main']().use();const old=window.setTimeout;window.setTimeout=function(fn,ms,...args){if(ms===170||ms===340){r.timers.push({at:r.t+ms/1000,fn:()=>fn(...args)});return 0}return old.call(window,fn,ms,...args)};try{return G.SKL['sk:main']().use()}finally{window.setTimeout=old}}
-function tick(dt){const r=run;if(!r||!G.started)return;try{r.t+=dt;for(let i=r.timers.length-1;i>=0;i--){if(r.timers[i].at<=r.t){const q=r.timers.splice(i,1)[0];q.fn()}}r.minHp=Math.min(r.minHp,P.hp);if(P.dead){r.death++;finish('사망');return}if(r.t>100||performance.now()-r.real>180000){finish('시간 제한');return}
+function tick(dt){const r=run;if(!r||!G.started)return;try{r.t+=dt;for(let i=r.timers.length-1;i>=0;i--){if(r.timers[i].at<=r.t){const q=r.timers.splice(i,1)[0];q.fn()}}r.minHp=Math.min(r.minHp,P.hp);if(P.dead){r.death++;finish('사망');return}if(r.t>(goal===3?100:280)||performance.now()-r.real>(goal===3?180000:300000)){finish('시간 제한');return}
   if(G.mobs.some(m=>!m.qa&&!m.pk&&!m.dead&&m.aggro&&G.dist(P,m)<9)){r.interference++;finish('다른 몬스터 접근');return}
   if(P.hp<Math.min(G.maxHp()*.7,G.maxHp()-30)&&r.t-r.lastPot>=.5){const old=P.pot;I.drink(1);r.hpUsed+=old-P.pot;r.lastPot=r.t}
-  if(P.cls==='mage'&&P.mp<G.maxMp()*.25&&!P.buffs.some(b=>b.kind==='mana'&&b.t>0)){const old=P.mpot;I.drinkMp();r.mpUsed+=old-P.mpot}
+  if((goal>3||P.cls==='mage')&&P.mp<G.maxMp()*.25&&!P.buffs.some(b=>b.kind==='mana'&&b.t>0)){const old=P.mpot;I.drinkMp();r.mpUsed+=old-P.mpot}
   if(r.phase==='gap'){if(r.t>=r.next)spawn(r)}
   else if(r.phase==='fight'){const m=r.m;
     if(m.dead){r.kills++;r.ttks.push(r.t-r.spawnAt);G.stop();r.phase='loot';r.lootUntil=r.t+5;P.mv={x:m.x,y:m.y};r.looting={x:m.x,y:m.y}}
@@ -17331,10 +17331,11 @@ function tick(dt){const r=run;if(!r||!G.started)return;try{r.t+=dt;for(let i=r.t
       else{if(P.mp<3)r.starved++;G.hold(m)}}
     else{G.hold(m);if(P.skCd<=0&&P.mp>=(r.cls==='elf'?10:3)&&G.dist(P,m)<=(r.cls==='elf'?6.4:G.range(m))){const old=P.mp;castMain(r);if(P.mp<old)r.cast++}}}
   else if(r.phase==='loot'){const ds=G.drops.filter(d=>G.dist(d,r.looting)<2);if(ds.length&&r.t<r.lootUntil){const d=ds.sort((a,b)=>G.dist(P,a)-G.dist(P,b))[0];if(G.dist(P,d)>.3)P.mv={x:d.x,y:d.y}}
-    else{G.stop();if(r.kills>=3){finish();return}r.phase='gap';r.next=r.t+3}}
-  if(r.t-lastUi>=1){lastUi=r.t;status.textContent=labels[r.cls]+' +'+r.e+' · '+r.kills+'/3 · '+Math.round(r.t)+'게임초 · HP '+Math.floor(P.hp)+'/'+G.maxHp()+' · MP '+Math.floor(P.mp)+' · 물약 '+r.hpUsed+'/'+r.mpUsed+' · '+r.phase}
+    else{G.stop();if(r.kills>=goal){finish();return}r.phase='gap';r.next=r.t+3}}
+  if(r.t-lastUi>=1){lastUi=r.t;status.textContent=labels[r.cls]+' +'+r.e+' · '+r.kills+'/'+goal+' · '+Math.round(r.t)+'게임초 · HP '+Math.floor(P.hp)+'/'+G.maxHp()+' · MP '+Math.floor(P.mp)+' · 물약 '+r.hpUsed+'/'+r.mpUsed+' · '+r.phase}
 }catch(e){finish('오류: '+String(e.message||e))}}
-box.querySelector('#cgStart').onclick=()=>{if(run)return;renderThrottle(true);stepBatch(true);results=[];plan=['knight','elf','mage'].flatMap(c=>[[c,0],[c,3]]);caseIndex=0;arena=G.arena(7);if(!arena){stop('시험장 없음');return}render();prep(...plan[0])};
+function launch(long){if(run)return;renderThrottle(true);stepBatch(true);results=[];goal=long?8:3;plan=long?['knight','elf','mage'].map(c=>[c,0]):['knight','elf','mage'].flatMap(c=>[[c,0],[c,3]]);caseIndex=0;arena=G.arena(7);if(!arena){stop('시험장 없음');return}render();prep(...plan[0])}
+box.querySelector('#cgStart').onclick=()=>launch(false);box.querySelector('#cgLong').onclick=()=>launch(true);
 box.querySelector('#cgStop').onclick=()=>{caseIndex=-1;stop('중지')};
 render();
 }

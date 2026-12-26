@@ -11070,8 +11070,13 @@ P.benh=P.benh||0;P.jenh=P.jenh||0;P.bjenh=P.bjenh||0;P.jsafe=P.jsafe||0;P.ticket
 /* +1~+4 always succeed; from +5 a failure destroys the item (unless a safe scroll is used) */
 const ENH_RATE=[1,1,1,1,.6,.45,.3,.2,.1,.08,.06,.05,.04,.03,.02];
 /* weapons go up to +15, armour and shirts up to +10, accessories up to +9 */
-const /* b371: weapons and armour stop at +9; accessories cannot be enhanced for now (old + values are kept) */
-maxE=k=>{const t=enhType(k);return opChar()?(t=='w'?15:t=='j'?9:10):t=='j'?0:9},NOJ=()=>{toast('장신구는 당분간 강화할 수 없어요');return true};
+/* b371: weapons and armour stop at +9; accessories cannot be enhanced for now (old + values are kept) */
+/* b627: the enhancement caps, all in this one place (w weapon, a armour, j accessory). Raising or lowering a number is the whole change:
+   a piece already at or above its cap is refused before anything is spent, and keeps its + value */
+const ENH_CAP={w:9,a:9,j:0},ENH_CAP_OP={w:15,a:10,j:9},maxE=k=>(opChar()?ENH_CAP_OP:ENH_CAP)[enhType(k)]??0,
+capped=k=>enhK(k)>=maxE(k),CAP_MSG='현재 강화 가능한 최대 단계에 도달했습니다.',
+/* the bag window can cover part of the toast on a phone, so the line goes to the log as well (once every 3 s while tapping on) */
+capSay=()=>{toast(CAP_MSG);const n=performance.now();if(n-(capSay.t??-1e9)>3000){capSay.t=n;log(CAP_MSG,'#e9c27a')}},NOJ=()=>{toast('장신구는 당분간 강화할 수 없어요');return true};
 /* armour scrolls enhance armour, shirts (same rules as armour) and accessories (their own stats grow ~15% per level) */
 const isAccIt=it=>!!it&&['r','n','e'].includes(it.slot);
 const isArmorIt=it=>!!it&&!it.dmg&&(!!it.def||it.slot=='s'||isAccIt(it));
@@ -11083,22 +11088,22 @@ function safePick(t){const n=CONS[SKN[t]].get(),nb=CONS[BSKN[t]].get();if(n+nb<=
 function startPick(t,bl){if(!started||P.dead)return;if(t=='j'&&!opChar()&&NOJ())return;bl=bl?1:0;const sk=bl?(BSKN[t]):(SKN[t]);if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요 (대장간·약초상에서 구입)');return}
   if(EN.pick==t&&EN.bless==bl){EN.pick=null;toast('강화를 취소했어요');if(uiOpen=='invOv')renderInv();return}
   EN.pick=t;EN.bless=bl;EN.psafe=CONS[SFN[t]].get()>0;if(uiOpen!='invOv')openInv();else renderInv();toast(`강화할 ${TNM[t]}를 고르세요 · 주문서를 다시 누르거나 ESC로 취소`)}
-function doPick(ref){const t=EN.pick,k=enRefKey(ref);if(!k)return;if(enhType(k)!=t){toast(`${TNM[t]} 강화 주문서는 ${TNM[t]}에만 쓸 수 있어요`);return}
+function doPick(ref){const t=EN.pick,k=enRefKey(ref);if(!k)return;if(enhType(k)!=t){toast(`${TNM[t]} 강화 주문서는 ${TNM[t]}에만 쓸 수 있어요`);return}if(capped(k)&&!(t=='j'&&!opChar())){capSay();return}/* no attempt at all: the scroll stays in hand for another piece */
   EN.ref=ref;EN.want=t;EN.scroll=true;EN.safe=!!EN.psafe&&CONS[SFN[t]].get()>0;EN.pick=null;const bl=EN.bless;EN.bless=bl;enhance(bl);EN.bless=0;if(uiOpen=='invOv')renderInv()}
 function enRefKey(r){return !r?null:r.eq?INV.eq[r.eq]:INV.bag[r.b]}
 function enSet(r,k){if(r.eq)INV.eq[r.eq]=k;else if(k)INV.bag[r.b]=k;else INV.bag.splice(r.b,1)}
 function openEnh(want){if(!started||P.dead)return;EN.want=want||EN.want;if(!enRefKey(EN.ref)||enhType(enRefKey(EN.ref))!=EN.want){EN.ref=null;const sl=SLN[EN.want];for(const q of sl)if(INV.eq[q]&&enhType(INV.eq[q])==EN.want){EN.ref={eq:q};break}}
   EN.scroll=!!EN.ref;EN.safe=false;renderEnh();if(uiOpen!='enOv')showUI('enOv')}
-function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k),e=enhK(k),sk=SKN[t],sf=SFN[t],hv=CONS[sk].get(),hs=CONS[sf].get();
+function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k)||EN.want/* b627: nothing picked (the piece just broke): keep the last kind so the window still draws */,e=enhK(k),sk=SKN[t],sf=SFN[t],hv=CONS[sk].get(),hs=CONS[sf].get();
   if(!k){EN.scroll=false;EN.safe=false}if(EN.scroll&&hv<=0)EN.scroll=false;if(EN.safe&&hs<=0)EN.safe=false;
   const risky=k&&e>=4;
   $('enSlots').innerHTML=`<button class="es${k?' on':''}" data-es="it">${k?icon(k):'장비'}<b>${k?nameH(k):'장비 칸'}</b></button><span class="pl">+</span>`+
     `<button class="es${EN.scroll?' on':''}" data-es="sc">${cicon(k?sk:'enh')}<i class="n">${k?hv:''}</i><b>${k?CONS[sk].name.replace(' 주문서',''):'강화 주문서'}</b></button><span class="pl">+</span>`+
     `<button class="es safe${EN.safe?' on':''}" data-es="sf" style="${EN.safe?'':'opacity:.7'}">${cicon(k?sf:'wsafe')}<i class="n">${k?hs:''}</i><b>안전 (선택)</b></button>`;
-  let r='';if(!k)r='아래에서 강화할 무기나 방어구를 골라 주세요.';else if(e>=maxE(k))r=`<span class="ok">이미 최대 강화(+${maxE(k)})예요.</span>`;
+  let r='';if(!k)r='아래에서 강화할 무기나 방어구를 골라 주세요.';else if(capped(k))r=`<span class="ok">${CAP_MSG}</span>`;
   else{const pc=Math.round(ENH_RATE[e]*100);r=`<b>${nameH(k)}</b> → <b>${gnH('+'+(e+1))}</b> · 성공 확률 <b class="${pc<100?'bad':'ok'}">${pc}%</b><br>`+(risky?(EN.safe?'<span class="sf">안전 주문서 적용: 실패해도 증발하지 않아요</span>':'<span class="bad">실패하면 장비가 증발해요!</span>'):'<span class="ok">+3까지는 반드시 성공해요</span>');
     if(hv<=0)r+=`<br><span class="bad">${CONS[sk].name}가 없어요 (약초상에서 구입)</span>`;else if(!EN.scroll)r+='<br>강화 주문서 칸을 눌러 넣어 주세요.'}
-  $('enRate').innerHTML=r;$('enGo').disabled=!(k&&e<maxE(k)&&EN.scroll);
+  $('enRate').innerHTML=r;$('enGo').disabled=!(k&&!capped(k)&&EN.scroll);
   const list=[];for(const q of['w','a','sh','h','u','c','s','p','g','b','r1','r2','n','e'])if(INV.eq[q]&&enhType(INV.eq[q]))list.push({eq:q});INV.bag.forEach((b,i)=>{if(enhType(b))list.push({b:i})});
   $('enPick').innerHTML=list.map(x=>{const kk=enRefKey(x),on=EN.ref&&((x.eq&&x.eq==EN.ref.eq)||(x.b!=null&&x.b===EN.ref.b));return `<button class="cell${on?' on':''}${x.eq?' eqd':''}" data-er='${JSON.stringify(x)}' title="${nameK(kk)}">${icon(kk)}</button>`}).join('')||'<p class="hint">강화할 수 있는 장비가 없어요.</p>'}
 $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data-er]');if(!b)return;SND.play('click');
@@ -11151,13 +11156,13 @@ $('enGo').onclick=()=>enhance();
     const up=e=>{if(!d||e.pointerId!=d.id)return;d=null;pn.classList.remove('drg');try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};ph.addEventListener('pointerup',up);ph.addEventListener('pointercancel',up);
     ph.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;delete WP[id];put(pn,id);try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}})}}$('enX').onclick=closeUI;
 function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){toast('강화할 장비를 고르세요');return}const t=enhType(k),e=enhK(k),sk=bl?(BSKN[t]):(SKN[t]),sf=SFN[t];
-  if(t=='j'&&!opChar()&&NOJ())return;if(e>=maxE(k)){toast(`이미 최대 강화(+${maxE(k)})입니다`);return}if(!EN.scroll||CONS[sk].get()<=0){toast(CONS[sk].name+'를 넣어 주세요');return}
+  if(t=='j'&&!opChar()&&NOJ())return;if(capped(k)){capSay();return}/* before any scroll or roll */if(!EN.scroll||CONS[sk].get()<=0){toast(CONS[sk].name+'를 넣어 주세요');return}
   CONS[sk].add(-1);const what=isAccIt(IT(k))?'능력치 강화':t=='a'?'AC':'데미지';
   /* normal scroll: one step; blessed: 1~3 steps, each step from +4 upward rolls ENH_RATE and can destroy the item */
   const steps=bl?1+Math.floor(R()*3):1;let cur=e,safeUsed=false,boom=false,failed=false;
   for(let q=0;q<steps&&cur<maxE(k);q++){if(R()<ENH_RATE[cur]){cur++;continue}
     if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}boom=true;break}
-  if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null}
+  if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null;if(sel&&/^[bw]:/.test(sel))sel=null/* the open item card belonged to the old bag order */}
   else{if(cur>e){enSet(EN.ref,baseK(k)+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'&&!isAccIt(IT(k))?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
     if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;

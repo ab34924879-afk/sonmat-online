@@ -1,0 +1,25 @@
+/* 가로로 든 폰의 캐릭터 만들기: 두루마리를 좁히고, 제목은 뒤로 단추와 한 줄로 작게, 가운데 무대는 위아래를 다 써서 캐릭터를 크게.
+   이름과 시작 단추는 오른쪽 칸. 세로 화면과 PC(높이 560px 초과)는 그대로. ?crwide=0 이면 예전 배치 */
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+  .crw #start.crt .box{padding-top:8px;padding-bottom:10px;gap:8px}
+  .crw #start.crt .crTop{min-height:32px;display:flex;align-items:center;justify-content:center}
+  .crw #start.crt .crLogo,.crw #start.crt #startBack:not([hidden])~.crLogo{font-size:20px;padding:0;line-height:1.2}
+  .crw .crMain{grid-template-columns:clamp(170px,25vw,250px) minmax(0,1fr);gap:12px}
+  .crw .crRight{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,24vw,230px);gap:12px;align-items:stretch}
+  .crw .crStage{min-height:200px}
+  .crw .crLow{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;gap:0}
+  .crw #start.crt .crCtl{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:12px}
+  .crw #start.crt #picks{flex-direction:row;justify-content:center;gap:22px}
+  .crw #start.crt .pick canvas{width:62px;height:62px}
+  .crw #start.crt .pick span{font-size:13px}
+  .crw #start.crt .crName{padding:10px}
+  .crw #start.crt #nameIn{padding:9px 6px}
+  .crw #start.crt #crDice{flex-basis:42px}
+  .crw #start.crt #goBtn{padding:12px 0;font-size:17px}
+  /* 하나뿐인 직업 문양과 이름은 아래 이름표와 겹치는 말이라 빼서 얼굴을 가리지 않게 */
+  .crw .crIcons{display:none}
+  .crw .crCls b{font-size:14px}
+  /* 장비 칸은 횃불을 가리지 않는 크기로 벽 쪽에 붙임 */
+  .crw .crSlot{width:36px;height:36px}.crw .crSlots{gap:clamp(5px,2.4vh,12px)}.crw .crSL{left:7px}.crw .crSR{right:7px}.crw .crSlot span{font-size:9.5px;letter-spacing:0;white-space:nowrap}
+  .crw #start.crt .crTxt{padding:15% 13% 6px;font-size:13px;line-height:1.6;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+}

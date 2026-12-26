@@ -19,12 +19,12 @@ const browser=await chromium.launch({headless:!a.includes('--show'),proxy:proxy?
 const all=[];let bad=0;
 for(const j of jobs){const ctx=await browser.newContext(VIEW[j.d]),p=await ctx.newPage(),out=[],errs=[];
   await ctx.route(u=>LIVE.test(u.href),r=>{out.push(r.request().url().slice(0,120));r.abort()});p.on('pageerror',e=>errs.push(e.message));
-  const q=new URLSearchParams({cls:j.c,lv:opt('lv','15'),enh:opt('enh','3'),auto:j.w,sec:String(SEC),gfx:'0',drsmin:'1'});if(opt('mob'))q.set('mob',opt('mob'));
+  const q=new URLSearchParams({cls:j.c,lv:opt('lv','15'),enh:opt('enh','3'),auto:j.w,sec:String(SEC),gfx:'0',drsmin:'1'});if(opt('mob'))q.set('mob',opt('mob'));if(opt('space'))q.set('space',opt('space'));
   let r=null,err='';try{await p.goto(BASE.replace(/\/?$/,'/')+'qa/play.html?'+q,{waitUntil:'load',timeout:120000});await p.waitForFunction(()=>document.body&&document.body.dataset.qa=='done'||/^QA 실패/.test(document.title),null,{timeout:240000+SEC*8000,polling:500});r=await p.evaluate(()=>window.QA&&QA.report())}catch(e){err=String(e).slice(0,300)}
   if(!r&&!err)err=await p.title();
   const f=r?r.기능.filter(x=>x.결과=='실패'):[],fail=!r||f.length>0||r.오류.length>0||r.정식서버차단.length>0||out.length>0||errs.length>0;if(fail)bad++;
   all.push({회차:j.n,기기:j.d,직업:j.c,종류:j.w,결과:fail?'실패':'통과',보고:r,멈춤:err,정식서버요청:out,페이지오류:errs});fs.writeFileSync(OUT,JSON.stringify(all,null,1));
-  console.log(`${fail?'실패':'통과'} ${j.n}회 ${j.d} ${j.c} ${j.w}: ${r?r.요약:err}`);for(const x of f)console.log('   - '+x.시험+': '+x.내용);
+  console.log(`${fail?'실패':'통과'} ${j.n}회 ${j.d} ${j.c} ${j.w}: ${r?r.요약:err}`);for(const x of f)console.log('   - '+x.시험+': '+x.내용+(x.보정결과=='통과'?' [느린 화면을 감안하면 통과]':''));
   if(r)for(const x of r.성능)console.log(`   ${x.시험}: 평균 ${x.평균FPS}FPS, 하위1% ${x.하위1퍼센트FPS}, p95 ${x.프레임p95ms}ms, 최장 ${x.최장프레임ms}ms, 메모리 ${x.메모리MB}MB${x.참고?' (소프트웨어 그리기, 실제 기기 값 아님)':''}`);
   await ctx.close()}
 await browser.close();console.log(`${jobs.length}개 가운데 실패 ${bad}개. 자세한 기록: ${OUT}`);process.exit(bad?1:0);

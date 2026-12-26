@@ -47,4 +47,21 @@ for(const mobile of [false,true]){
   assert.equal(e.filter(x=>x.includes('scorpion_hit')).length,3)
  }
  console.log({mobile,monsters:Object.keys(MT).length,tracks:music.size,newSamples:n.files().length+pk.files().length});
+ // Force each variant, including legacy spell routes when enhanced banks are not selected.
+ const targets=JSON.parse(fs.readFileSync('tools/sfx51-targets.json'));
+ const used=new Set();
+ n.skillOn=0;n.monOn=0;c.WSND.on=false;
+ for(const v of [.05,.48,.95]){
+  vm.runInContext('Math.random=()=>'+v,c);
+  e.length=0;
+  for(const type of Object.keys(MT)){
+   audio.currentTime+=1;
+   SND.FX.hit({type,crit:true,w:'sword',h:MT[type].h});
+   SND.FX.die({type,h:MT[type].h});
+  }
+  for(const k of ['spFireCast','spFireHit','spFarrow','spCharge','spThunder','spHeal'])SND.FX[k]({});
+  for(const key of e)if(key in targets)used.add(key);
+ }
+ assert.equal(used.size,51,JSON.stringify(Object.keys(targets).filter(k=>!used.has(k))));
+ console.log('SFX51',used.size);
 }

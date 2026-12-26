@@ -10047,7 +10047,7 @@ const SND=(()=>{
   let cryT=-9;
   const MCS={small:['mc_small1','mc_small2'],big:['mc_big1','mc_big2'],beast:['mc_beast1','mc_beast2'],boar:['mc_boar1','mc_boar2'],undead:['mc_undead1','mc_undead2']};
   function mcry(k,p,S=smp){if(!p)return;const t=now();if(t-cryT<.2)return;const q=p*rnd(.92,1.08);
-    /* recorded creature cries (CC0) per body type, pitched by the monster's own voice so a goblin and an orc differ; synthesis is the fallback */
+    /* procedurally rendered creature cries per body type, pitched by the monster's own voice so a goblin and an orc differ; synthesis is the fallback */
     {const L=(MCS[k]||[]).filter(n=>SB[n]);if(L.length){const base={small:300,big:140,beast:330,boar:200,undead:110}[k]||200;S(L[Math.floor(Math.random()*L.length)],{rate:Math.max(.7,Math.min(1.35,Math.pow(p/base,.5)))*rnd(.95,1.05),v:.7});cryT=t;return}}
    
     switch(k){
@@ -10173,7 +10173,7 @@ const SND=(()=>{
       if(sfxGo)return;
       sfxGo=true;
       const jobs=new Map();
-      for(const n of names)jobs.set(n,AUD+'sfx/'+n+'.wav'+(n.startsWith('hit_spirit')?'?v=cc0-r1':''));
+      for(const n of names)jobs.set(n,AUD+'sfx/'+n+'.wav'+(n.startsWith('hit_spirit')?'?v=cc0-r1':/^(hit|die|mc|sp)_/.test(n)?'?v=synth51-r1':''));
       for(const bank of [PK,NW,MA,WS])if(bank.files)for(const n of bank.files())jobs.set(n,AUD+n+'.wav?v=1');
       if(S2.a)for(const n of Object.values(S2.NEW))jobs.set(n,AUD+'ach/'+n);
       const queue=jobs.entries();

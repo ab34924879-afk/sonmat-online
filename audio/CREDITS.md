@@ -2,11 +2,11 @@
 
 통합 시험판의 현재 기본 재생 설정은 SOUND-QA.md를 따른다. 아래의 시험 옵션과 보류 기록은 제작 당시 기준이다. 비교용 WAV 세 곡은 기존 시험 브랜치에 보존한다.
 
-음원은 두 갈래입니다. 처음부터 쓰던 소리와 대부분의 새 소리는 CC0(퍼블릭 도메인)로 공개된 원본을 다듬고 섞은 것입니다. 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
-시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`). `hit_spirit1~3`의 바람 소리(Organic Wooshes)도 이용 조건을 확인하지 못해 조건부입니다. 2026-12-26의 확인 결과: `audio/LICENSE-REVIEW-R1.md`.
+프로젝트에서 직접 합성한 소리와 출처별로 관리하는 녹음·생성 음원이 있습니다.
+시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`).
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
-파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 413개가 모두 있으며, 원본을 어디까지 확인했는지는 "추적 수준" 칸에 적었습니다.
+현재 파일별 출처는 SOURCES-FILES.csv를 참조하세요. 이전 라이선스 검토 기록은 당시 파일 기준입니다.
 
 ## 배경음 (audio/bgm, MP3 96 kbps, 음량 -17 LUFS로 통일)
 
@@ -32,13 +32,8 @@
 
 ## 타격음·사망음 (audio/sfx, WAV 32 kHz 모노)
 
-아래 샘플 여러 개를 겹치고, 낮은 쿵 소리(직접 합성)와 잔향을 더해 새로 믹싱했습니다. 38개 가운데 음원 전체의 원본이 확인된 것은 아직 없습니다. 파일별로 확인된 원본과 미확인 범위는 `audio/LICENSE-TRACE-R1.csv`에 있습니다.
+타격음·사망음 35개는 자체 합성했습니다. 아래 영혼 타격음 3개는 이전 교체본을 유지합니다.
 
-- **Kenney – Impact Sounds** (CC0): 주먹/부드러운/채굴/금속/판/나무 타격 — https://kenney.nl/assets/impact-sounds
-  - 2026-12-25 재확인: 공식 안내(https://kenney.nl/support)에 모든 게임 자산이 CC0이고 상업 프로젝트에 쓸 수 있다고 적혀 있음
-- **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
-- **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
-- **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 - 영혼 타격 1~3은 CC0로 기록된 기존 재료를 조합했습니다. 각 번호의 `wep/back_b`, `wep/miss_a`, `mob/spirit_c`에 `mob/stone_d2`, `mob/stone_c1`, `mob/stone_d3`의 저음을 순서대로 더했습니다. 시험 브랜치 554062a의 `tools/build_spirithit.py`로 재현했습니다. 이전 Organic Wooshes 녹음은 음량 비교에만 사용했습니다.
 
 | 파일 | 몬스터 몸 종류 |
@@ -52,7 +47,7 @@
 | hit_spirit1-3 | 망령·밴시·정령 |
 | hit_crit | 치명타 때 위에 덧입히는 소리 |
 | die_big1-2, die_beast1-2, die_small1-2, die_boar, die_undead1-2 | 비명 뒤에 몸이 땅에 쓰러지는 쿵 |
-| die_cute1-2 | 독포자 버섯꼬마 (귀여운 비명 + 포자 뿅 + 작은 통통 + 반짝임, cute_04/cute_09 사용) |
+| die_cute1-2 | 버섯꼬마의 비명, 포자와 반짝임 |
 | die_bone, die_stone, die_metal, die_insect, die_slime | 무너지고 부서지는 소리 |
 
 망령·정령의 사망음과 그 밖의 효과음(물약, 레벨업, 버튼 등)은 지금처럼 게임 코드에서 합성합니다.
@@ -62,7 +57,7 @@
 길이 다듬기(캐릭터 신음 0.13~0.15초, 몬스터 0.38초), 고음 깎기, 살짝 거칠게, 앞부분 정렬, 끝 페이드, 음량 맞춤만 했습니다. 모두 CC0.
 
 - **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creture-sfx-2
-- **rubberduck – 80 CC0 creature SFX** (hurt_02, hurt_03, hurt_04, grunt_01, grunt_03) 와 **80 CC0 creature SFX #2** (grunt_06, grunt_09), **80 CC0 RPG SFX** (creature_hurt_01, creature_hurt_02): 몬스터 비명 mc_small1–2, mc_big1–2, mc_beast1–2, mc_boar1–2, mc_undead1–2 — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-rpg-sfx
+- mc_ 몬스터 반응 10개는 합성한 소리입니다. 외부 녹음은 사용하지 않았습니다.
 - 받은 곳: GitHub 미러 Robj1925/free-sfx-library
 
 | 파일 | 쓰이는 곳 |
@@ -79,13 +74,7 @@
 
 ## 마법 소리 (audio/sfx/sp_*.wav, WAV 32 kHz 모노, b319)
 
-아래 CC0 녹음을 잘라 겹치고, 낮은 쿵 소리, 전기 지지직, 종소리 화음 같은 합성음을 더해 새로 믹싱했습니다.
-
-- **rubberduck – 80 CC0 RPG SFX** (spell_01, spell_02, spell_fire_03, spell_fire_05, spell_fire_07, item_gem_04) — https://opengameart.org/content/80-cc0-rpg-sfx
-- **rubberduck – 100 CC0 SFX #2** (thunder_01) — https://opengameart.org/content/100-cc0-sfx-2
-- **plinkfx** – Maximilian Feix (explosion-big-1, explosion-distant-1, explosion-small-1), CC0
-- **Barty-Bart cc0-motion** (cc_whoosh_s), CC0
-- 받은 곳: GitHub 미러 Robj1925/free-sfx-library
+마법 6개는 수학적으로 합성했습니다. 이 파일은 기본 효과음과 대체 재생 경로에 사용됩니다.
 
 | 파일 | 쓰이는 곳 |
 | --- | --- |

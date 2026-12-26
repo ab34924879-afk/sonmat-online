@@ -1,0 +1,14 @@
+'use strict';
+// Compare exact collision distances and hero routes with the prior engine.
+// node tools/space_r8_test.js /path/to/R7 /path/to/R8
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('node:assert/strict');
+const roots=[process.argv[2],process.argv[3]||path.join(__dirname,'..')].map(p=>path.resolve(p)),read=(r,p)=>fs.readFileSync(path.join(r,p),'utf8');
+function boot(root){const c={CROWD:{on:false,width:()=>30,pick:()=>null},location:{search:'?space=e12'},performance,console};c.window=c;vm.createContext(c);vm.runInContext(read(root,'world/spacemeta.js'),c);let s=read(root,'world/space.js').trimEnd();assert(s.endsWith('})();'));s=s.slice(0,-5)+`
+S.r8QA=()=>{let seed=9361;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const results=[],routes=[];for(let i=0;i<100000;i++){const a=(rand()-.5)*150,b=(rand()-.5)*150,px=i%7?(rand()-.5)*55:0,py=i%7?(rand()-.5)*55:0,qx=i%11?(rand()-.5)*55:0,qy=i%11?(rand()-.5)*55:0;results.push(sd2(a,b,px,py,qx,qy))}
+ let checks=0,success=0,miss=0;for(let scene=0;scene<12;scene++){const P={x:100.2+scene*.013,y:100.7-scene*.017},wall=scene%4,free=(x,y,r=.05)=>{checks++;return !((wall===1||wall===3)&&x>102.5-r&&x<103+r&&y>97-r&&y<103+r)&&!((wall===2||wall===3)&&x>98-r&&x<104+r&&y>102-r&&y<102.4+r)},g={P,HW:32,HH:16,free:(x,y)=>free(x,y),hfree:(x,y,w)=>free(x,y,w?.07:.23),los:(x,y,X,Y)=>{for(let j=1;j<=20;j++)if(!free(x+(X-x)*j/20,y+(Y-y)*j/20))return false;return true},height:()=>50,dir:()=>0,stop:()=>.7,bodyR:()=>.2,arm:()=>1.1,layer:()=>0,speed:()=>1.4,target:()=>null};
+ S.init(g);ALL.length=FOLK.length=0;const M=[];for(let i=0;i<(scene%3===0?0:40);i++){const x=P.x+(rand()-.5)*12,y=P.y+(rand()-.5)*12,m={type:['orc','scorp','gwolf','ogre','orca'][i%5],x,y,hx:x,hy:y,t:{},ak:0};const q=st(m);q.in=1;q.on=1;q.h=2;vec(m,rand()-.5,rand()-.5);q.px=VX;q.py=VY;ALL.push(m);M.push(m)}
+ // Rebuild the body index through the same insertion path as normal engine begin.
+ S.begin(M,1/30);for(let t=0;t<4;t++){const m={type:'orc',t:{},x:P.x+2+rand()*9,y:P.y+(rand()-.5)*9};for(let wide=0;wide<4;wide++){const q=S.heroWay(m,1.1,wide);if(q)success++;else miss++;routes.push(q)}}S.end(1/30)}
+ return {results,routes,checks,success,miss};};`+'})();';vm.runInContext(s,c);const t=performance.now(),u=process.threadCpuUsage(),r=c.SPACE.r8QA(),d=process.threadCpuUsage(u);return {r:JSON.parse(JSON.stringify(r)),cpu:(d.user+d.system)/1000,wall:performance.now()-t}}
+const A=boot(roots[0]),B=boot(roots[1]);assert.deepEqual(B.r.results,A.r.results);assert.deepEqual(B.r.routes,A.r.routes);console.log(JSON.stringify({status:'PASS',distanceSamples:A.r.results.length,routes:A.r.routes.length,success:A.r.success,miss:A.r.miss,terrainChecks:{base:A.r.checks,candidate:B.r.checks},cpuMs:{base:A.cpu,candidate:B.cpu}}));

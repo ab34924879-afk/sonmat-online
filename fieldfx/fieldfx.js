@@ -7,8 +7,14 @@
                      crust rim with glowing seams, pulsing glow, bubbles, heat shimmer and rising embers.
    Returns true from each function when it handled the work, so the caller can skip its old code. */
 (function(){'use strict';
+const R8=!/[?&]r8perf=0\b/.test(location.search);
 const H32=(i,j,s)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s|0,1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),u0=x-xi,v0=y-yi,u=u0*u0*(3-2*u0),v=v0*v0*(3-2*v0);const a=H32(xi,yi,s),b=H32(xi+1,yi,s),c=H32(xi,yi+1,s),d=H32(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+/* R8: each mask row repeatedly samples the same lattice. Cache only the four
+   corner hashes per seed within this ground job. Interpolation order is untouched. */
+function latticeNoise(){const cells=[];return (x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),u0=x-xi,v0=y-yi,u=u0*u0*(3-2*u0),v=v0*v0*(3-2*v0);
+  let q=cells[s];if(!q||q.x!==xi||q.y!==yi){const a=H32(xi,yi,s),b=H32(xi+1,yi,s),c=H32(xi,yi+1,s),d=H32(xi+1,yi+1,s);if(!q)q=cells[s]={};q.x=xi;q.y=yi;q.a=a;q.b=b-a;q.c=c-a;q.d=a-b-c+d}
+  return q.a+q.b*u+q.c*v+q.d*u*v}}
 const fbm=(x,y,s)=>vn(x,y,s)*.57+vn(x*2.03,y*2.03,s+7)*.29+vn(x*4.1,y*4.1,s+13)*.14;
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
@@ -204,6 +210,7 @@ function* groundGen(g,E){
   const pat=(x,k)=>{const cv=E.cl?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,E.cl):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
+  const V=R8?latticeNoise():vn,FB=(x,y,s)=>V(x,y,s)*.57+V(x*2.03,y*2.03,s+7)*.29+V(x*4.1,y*4.1,s+13)*.14;
   /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 22 classes now) */
   let wvM=0,ownP=false;if(NC>30)throw new Error('fieldfx: too many ground classes for the bit set');
   const add=(i,j,w)=>{if(w<=0)return;i=i<0?0:i>=N?N-1:i;j=j<0?0:j>=N?N-1:j;const c=cls.get(j*N+i),k=c>=0?c:c==-1||!ownP?NC:-c-2;wv[k]+=w;wvM|=1<<k};
@@ -219,8 +226,8 @@ function* groundGen(g,E){
     const keepW=new Float32Array(n);
     let tq=t1;for(let my=0;my<mh;my++){if(SL&&my&&performance.now()-tq>SL){Tm+=performance.now()-tq;yield 0;tq=performance.now()}const v=v0+(my+.5)/R;for(let mx=0;mx<mw;mx++){const u=u0+(mx+.5)/R,p=my*mw+mx;
       /* domain-warped bilinear blend between the four nearest tile centres, then sharpened: ragged organic borders */
-      let wu=u+(fbm(u*.33,v*.33,11)-.5)*1.25+(vn(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(fbm(u*.33,v*.33,12)-.5)*1.25+(vn(u*1.9,v*1.9,24)-.5)*.5;
-      let pf=0;if(pfB){const f=pf=pfAt(u,v);if(f>0){wu+=((vn(u*.8,v*.8,71)-.5)*PEA+(vn(u*2.3,v*2.3,73)-.5)*PEB)*f;wvv+=((vn(u*.8,v*.8,72)-.5)*PEA+(vn(u*2.3,v*2.3,74)-.5)*PEB)*f}}
+      let wu=u+(FB(u*.33,v*.33,11)-.5)*1.25+(V(u*1.9,v*1.9,23)-.5)*.5,wvv=v+(FB(u*.33,v*.33,12)-.5)*1.25+(V(u*1.9,v*1.9,24)-.5)*.5;
+      let pf=0;if(pfB){const f=pf=pfAt(u,v);if(f>0){wu+=((V(u*.8,v*.8,71)-.5)*PEA+(V(u*2.3,v*2.3,73)-.5)*PEB)*f;wvv+=((V(u*.8,v*.8,72)-.5)*PEA+(V(u*2.3,v*2.3,74)-.5)*PEB)*f}}
       const oi=Math.floor(u),oj=Math.floor(v),oc=(oi<0||oj<0||oi>=N||oj>=N)?-1:cls.get(oj*N+oi),own=oc>=0;/* real tile under this pixel natural? */
       const pu=wu-.5,pv=wvv-.5,ti=Math.floor(pu),tj=Math.floor(pv),fx=pu-ti,fy=pv-tj;ownP=own;
       add(ti,tj,(1-fx)*(1-fy));add(ti+1,tj,fx*(1-fy));add(ti,tj+1,(1-fx)*fy);add(ti+1,tj+1,fx*fy);
@@ -231,11 +238,11 @@ function* groundGen(g,E){
       let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=soft?(DES&&(wvM&16)?w*Math.sqrt(w):w*w*Math.sqrt(w)):w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b474: a crisper edge on paths */wv[k]=w4;s+=w4}}
       for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
-        const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}
+        const f=sst(.5,.64,FB(u/8,v/8,31)),w=sst(.64,.72,FB(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}
       if(dkw>0&&wv[7]>0){wv[21]+=wv[7]*dkw;wv[7]*=1-dkw;wvM|=1<<21}
       if(CAMP&&(wv[0]>0||wv[1]>0)){const cw2=CAMP(u,v);if(cw2>0){wv[19]+=wv[0]*cw2;wv[20]+=wv[1]*cw2;wv[0]*=1-cw2;wv[1]*=1-cw2;wvM|=1<<19|1<<20}}
       if(wv[3]>0){/* paths get grass growing back along their middle in places */
-        const gg=sst(.7,.8,vn(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg);wvM|=1}
+        const gg=sst(.7,.8,V(u/3,v/3,59))*.6,d0=wv[3];wv[0]+=d0*gg;wv[3]=d0*(1-gg);wvM|=1}
       keepW[p]=wv[NC];let cum=0;
       for(let b=wvM&~(1<<NC);b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w<=.004)continue;cum+=w;if(!al[k]){al[k]=new Uint8ClampedArray(n);used[k]=1}al[k][p]=w/cum*255+.5}
       for(let b=wvM;b;b&=b-1)wv[31-Math.clz32(b&-b)]=0;wvM=0}}

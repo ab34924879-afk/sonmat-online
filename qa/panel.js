@@ -75,7 +75,7 @@ function clear(){A.on=A.auto=A.god=false;A.keep=0;for(let i=G.mobs.length-1;i>=0
 function crowd(n,type,o={}){clear();n=Math.max(1,Math.min(40,n|0));type=G.MT[type]?type:'orcw';if(!o.here){const p=G.arena();if(!p)return null;G.place(p.x,p.y)}
   A.type=type;A.kills=A.taken=0;A.god=!!o.god;A.auto=!!o.auto;A.keep=o.keep?n:0;const made=G.ring(type,n);A.on=true;return made}
 /* 몸 겹침 계측: 자리깨진몬스터(좌표가 숫자가 아닌 몬스터 수, 뜻 그대로 둠)와는 다른 지표 */
-function meter(sel){if(!window.METER||!window.SPACEMETA)return null;const M=METER(SPACEMETA,sel||(m=>m.qa));let a=0;A.each=dt=>{a+=dt;const f=a>=.1;if(f)a=0;M.tick(dt,f)};return M}
+function meter(sel){if(!window.METER||!window.SPACEMETA)return null;const M=METER(SPACEMETA,sel||(m=>m.qa));M.every=false;/* 실기기 속도를 재는 판에서는 0.1초마다만 */let a=0;A.each=dt=>{a+=dt;const f=a>=.1;if(f)a=0;M.tick(dt,f)};return M}
 function meterEnd(M){A.each=null;return M?M.end():'이 빌드에는 몸 크기 표가 없어 재지 못함'}
 /* 들판 몬스터가 제자리에서 걸어서 쫓아오게 함 (소환 없음) */
 function chaseField(id,r=14){clear();const z=G.hunt(HUNT.find(h=>h.id==id));if(!z)return 0;const L=G.mobs.filter(m=>!m.dead&&!m.pk&&!m.t.guard&&!m.t.boss&&Math.hypot(m.x-G.P.x,m.y-G.P.y)<r);for(const m of L){m.aggro=true;m.st='chase'}A.field=new Set(L);return L.length}

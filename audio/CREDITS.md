@@ -198,3 +198,5 @@
 금화 획득과 물약 사용 C(`audio/sonmat_new/coin_potion_c/`, `?co=c`, `?po=c`)는 제공 자료 기준 Freesound의 CC0 녹음 435780(kinglseyzissou)과 787832(RealSquink)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.
 
 늑대·오크 피격 반응 R2(`audio/sonmat_new/mon_r2/beast_hurt_r2.wav`, `orc_hurt_r2.wav`, `?ms=5`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 547195(MrFossy)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.
+
+모바일 음악 보정 R1 6곡(`audio/bgm/*_mobileeq_r1.mp3`, `?mq=1`)은 같은 이름의 원본 MP3(`_mobileeq_r1`을 뺀 이름)에 ChatGPT가 EQ와 고정 음량 조정만 한 것입니다. 이용 조건은 원본과 같습니다: OpenAI Sound로 만들었고, 상업 이용 확답 전에는 시험에만 씁니다. 원본과 보정본의 SHA-256은 `audio/SOURCES-FILES.csv`에 적었습니다.

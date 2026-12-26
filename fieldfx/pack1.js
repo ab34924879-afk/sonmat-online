@@ -57,12 +57,16 @@ M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['t
 const N9={on:/[?&]bgm9=1\b/.test(location.search),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_((r[23]|ab1)_|\w+_mobile_r1$)/.test(t||''),
   /* AB1: the maker's reworked ember, dungeon and field songs, chosen over their R2 (?ab1=0, or PACK1.nine.ab=false at run time, for the R2). Same level.
      The maker's MP3 plays; ?ab1=wav plays the WAV they were made from, for comparing */
-  ab:!/[?&]ab1=0\b/.test(location.search),raw:/[?&]ab1=wav\b/.test(location.search),wav:t=>N9.raw&&/^sm_ab1_/.test(t||''),gap:()=>3000+Math.random()*3000};
+  ab:!/[?&]ab1=0\b/.test(location.search),raw:/[?&]ab1=wav\b/.test(location.search),wav:t=>N9.raw&&/^sm_ab1_[a-z]+$/.test(t||''),gap:()=>3000+Math.random()*3000};
 /* R1 for phone speakers: the maker's rework of the ember, dungeon and boss songs, heard together with ?bgm9=1. Decided 12-25: ember plays its R1,
    the dungeon and the boss keep the songs above. ?mr1=0: none of the three, ?mr1=1: all three, for comparing (PACK1.nine.mobile(0|1), or 'ember', at run time). Same level and same rules */
+/* the maker's equalised copies for phone speakers, under test (?mq=1, with ?bgm9=1; or PACK1.nine.eq(1) at run time): each stands for the one song it was made from and nothing else.
+   Ember plays another song now (sm_ember_mobile_r1, chosen 12-25), so ?mq=1 leaves it; ?mq=2 plays the copy of its older song there too, for comparing only. Same level and same rules */
+const EQ=['sm_ab1_dungeon','sm_ab1_field','sm_r3_boss','sm_r2_frost','sm_r2_harbor'],eq=t=>N9.mq==2&&t==MR.ember?'sm_ab1_ember_mobileeq_r1':N9.mq&&EQ.includes(t)?t+'_mobileeq_r1':t;
+N9.eq=v=>{N9.mq=v;N9.mobile(N9.mr);return v};N9.mq=+(/[?&]mq=([12])(?!\d)/.exec(location.search)||[0,0])[1];
 const MR={ember:'sm_ember_mobile_r1',dungeon:'sm_dungeon_mobile_r1'};
-N9.mobile=v=>{N9.mr=v;N9.boss=v==1?'sm_boss_mobile_r1':'sm_r3_boss';return v};N9.mobile(+(/[?&]mr1=([01])\b/.exec(location.search)||[0,NaN])[1]);if(N9.mr!==N9.mr)N9.mobile('ember');
-const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'},area=k=>(N9.mr==1||N9.mr==k)&&MR[k]||AREA[k]&&(N9.ab&&k!='harbor'?AREA[k].replace('_r2_','_ab1_'):AREA[k]);
+N9.mobile=v=>{N9.mr=v;N9.boss=eq(v==1?'sm_boss_mobile_r1':'sm_r3_boss');return v};N9.mobile(+(/[?&]mr1=([01])\b/.exec(location.search)||[0,NaN])[1]);if(N9.mr!==N9.mr)N9.mobile('ember');
+const AREA={harbor:'sm_r2_harbor',ember:'sm_r2_ember',dungeon:'sm_r2_dungeon',plains:'sm_r2_field'},area=k=>eq((N9.mr==1||N9.mr==k)&&MR[k]||AREA[k]&&(N9.ab&&k!='harbor'?AREA[k].replace('_r2_','_ab1_'):AREA[k]));
 /* a boss fight: a living boss on this floor within 14 tiles that is after the player or was struck in the last 6 s.
    The boss goes down: 4 s later the song of the place comes back at once (won); in a dungeon it starts from its beginning (ready) and crosses in 1.2 s.
    A new fight inside those 4 s keeps the boss song and forgets the return; another place or floor brings that place's song without waiting.
@@ -75,7 +79,7 @@ const over=()=>{bl=-99;bm=null},fight=(o,k,z)=>{const P=o.P,far=bp[2]!=o.lay||Ma
     else if(bm&&bm.dead&&kt<0){kt=bl=o.now;bp=[P.x,P.y,o.lay,k+z];N9.ready=k=='dungeon'?area(k):null}}
   return bl>0&&o.now-bl<4};
 N9.pick=(k,z,o)=>{if(!N9.on)return null;if(fight(o,k,z))return N9.boss;
-  if(k=='town')return/여명/.test(z)?'sm_r2_dawn':/붉은모래/.test(z)?'sm_r2_desert':/서리/.test(z)?'sm_r2_frost':/솔빛/.test(z)?'sm_r2_solbit':null;return area(k)||null};
+  if(k=='town')return/여명/.test(z)?'sm_r2_dawn':/붉은모래/.test(z)?'sm_r2_desert':/서리/.test(z)?eq('sm_r2_frost'):/솔빛/.test(z)?'sm_r2_solbit':null;return area(k)||null};
 /* called when the music has changed */
 N9.done=t=>{if(t!=N9.boss){kt=-1;bm=null;bl=-99;N9.ready=null}};
 M.nine=N9;

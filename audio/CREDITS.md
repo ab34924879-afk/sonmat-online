@@ -1,200 +1,34 @@
-# 손맛 온라인 소리 출처
+# 손맛 온라인 음악과 효과음
 
-기본 설정의 남성 발성 28개는 MrFossy의 [피격 녹음 12번](https://freesound.org/people/MrFossy/sounds/547195/)을 가공한 게임 내 파일에서 만들었습니다. 4곡은 별도 코드로 작곡했습니다. [현재 제작 기록](../rights/SOUND32.md)을 참고하세요. 아래 초기 제작 이력과 실행 옵션은 당시 버전 기준입니다.
+사막, 오크 사냥터, 잿빛 바다, 화산 음악은 게임 전용 악보와 합성 코드로 제작했습니다. 게임에는 OpenAI Sound로 생성하고 편집한 기악곡과 효과음, 직접 합성한 소리, 공개 녹음을 편집한 소리가 포함됩니다.
 
-현재 음원 410개의 출처는 SOURCES-FILES.csv에 있습니다. 기존 설명은 제작 당시 이력입니다. 시험판 d29d6ca 이후 교체한 83개는 [실제 재료와 검수 결과](../rights/SFX83.md)를 우선합니다.
+남성 발성은 MrFossy, 여성 발성은 Cici Fyre의 녹음을 사용했습니다. 금속과 무기, 동물 효과음에는 qubodup, Vehicle, AntumDeluge 등의 공개 자료를 사용했습니다. 개별 녹음의 이용 조건은 아래 배포처를 참고하세요. 일부 녹음에 적용되는 CC0 표시는 게임 전체나 생성 음원에는 적용되지 않습니다.
 
-통합 시험판의 현재 기본 재생 설정은 SOUND-QA.md를 따른다. 아래의 시험 옵션과 보류 기록은 제작 당시 기준이다. 비교용 WAV 세 곡은 기존 시험 브랜치에 보존한다.
+## 외부 자료 배포처
 
-프로젝트에서 직접 합성한 소리와 출처별로 관리하는 녹음·생성 음원이 있습니다.
-시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`).
-OpenGameArt 및 Freesound 녹음의 근거를 rights/audio-evidence.csv에 기록했습니다. 미러의 항목과 실제 원재료 일치는 별개의 검증입니다.
-
-현재 파일별 출처는 SOURCES-FILES.csv를 참조하세요. 이전 라이선스 검토 기록은 당시 파일 기준입니다.
-
-## 배경음 (audio/bgm, MP3) · 사막, 거친 사냥터, 화산, 바다 4곡은 128 kbps
-
-| 파일 | 쓰이는 곳 | 곡 | 작곡 | 원본 |
-| --- | --- | --- | --- | --- |
-| title.mp3 | 앱 첫 화면 (로그인/타이틀) | A Legend Will Rise (Orchestral) | CodeManu | https://opengameart.org/content/a-legend-will-rise-orchestral |
-| town.mp3 | 솔빛 마을 | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season |
-| harbor.mp3 | 바람항 (나루 마을, 선착장) | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
-| ember.mp3 | 잿불 마을 | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |
-| meadow.mp3 | (지금은 안 씀) | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
-| rejoice.mp3 | 초보 사냥터: 이끼 들판, 솔빛 들녘, 가시덤불 숲, 용기의 평원, 무너진 감시탑 (빌드 570, 음량 -16.5 LUFS) | Medieval: Rejoicing | RandomMind | https://opengameart.org/content/medieval-rejoicing |
-| plains.mp3 | (빌드 570부터 안 씀, `?snd=0`에서만) 초보 사냥터: 이끼 들판, 솔빛 들녘, 가시덤불 숲, 용기의 평원, 무너진 감시탑 | Pretty Maiden – medieval/fantasy game cheerful opening | Mageonduty | https://opengameart.org/content/pretty-maiden-medievalfantasy-game-cheerful-opening |
-| field.mp3 | (지금은 안 씀) | Fantasy - Grasslands | Doge | https://opengameart.org/content/fantasy-grasslands |
-| thicket.mp3 | (지금은 안 씀) | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
-| forest.mp3 | (지금은 안 씀) | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
-| wolf.mp3 | (지금은 안 씀) | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
-| orc.mp3 | 거친 사냥터: 거미 숲, 지하던전 입구, 늑대 지역, 오크 지역 (얼음 지역 곡이 없을 때도) | 숲 너머의 북소리 | 손맛 온라인 코드 악보 | tools/score32.py |
-| desert.mp3 | 먼 땅: 사막, 오아시스, 신전, 골렘 공방, 용광로, 거인족 무덤 | 모래 능선 | 손맛 온라인 코드 악보 | tools/score32.py |
-| giant.mp3 | (지금은 안 씀) | Epic March Loop | Eldritch Grim | https://opengameart.org/content/epic-march-loop |
-| volcano.mp3 | 화염의 섬, 불타는 분화구 | 잿불의 심장 | 손맛 온라인 코드 악보 | tools/score32.py |
-| sea.mp3 | 잿빛 바다 (항해 중) | 잿빛 바다의 돛 | 손맛 온라인 코드 악보 | tools/score32.py |
-| dungeon.mp3 | 어둠의 지하던전, 용기의 탑 층 안 | Great Labyrinth (Orchestral dungeon music) | MintoDog | https://opengameart.org/content/great-labyrinthorchestral-dungeon-music |
-
-## 타격음·사망음 (audio/sfx, WAV 32 kHz 모노)
-
-타격음·사망음 35개는 자체 합성했습니다. 아래 영혼 타격음 3개는 이전 교체본을 유지합니다.
-
-- 망령·정령 타격음 6개는 현재 mob/spirit_c2와 자체 합성 hit_hard를 이용합니다. 세부 혼합 설정은 tools/sfx83.json에 있습니다.
-
-| 파일 | 몬스터 몸 종류 |
-| --- | --- |
-| hit_flesh1-3 | 고블린·오크·늑대·멧돼지·좀비 등 살이 있는 몬스터 |
-| hit_hard1-3 | 돌·수정 골렘, 가고일 |
-| hit_metal1-3 | 철 골렘, 철갑 전갈 |
-| hit_bone1-3 | 해골 |
-| hit_slime1-3 | 슬라임 |
-| hit_shell1-3 | 거미·전갈·벌레 |
-| hit_spirit1-3 | 망령·밴시·정령 |
-| hit_crit | 치명타 때 위에 덧입히는 소리 |
-| die_big1-2, die_beast1-2, die_small1-2, die_boar, die_undead1-2 | 비명 뒤에 몸이 땅에 쓰러지는 쿵 |
-| die_cute1-2 | 버섯꼬마의 비명, 포자와 반짝임 |
-| die_bone, die_stone, die_metal, die_insect, die_slime | 무너지고 부서지는 소리 |
-
-망령·정령의 사망음과 그 밖의 효과음(물약, 레벨업, 버튼 등)은 지금처럼 게임 코드에서 합성합니다.
-
-## 피격 신음·몬스터 비명 (audio/sfx, WAV 32 kHz 모노, b318)
-
-길이 다듬기(캐릭터 신음 0.13~0.15초, 몬스터 0.38초), 고음 깎기, 살짝 거칠게, 앞부분 정렬, 끝 페이드, 음량 맞춤만 했습니다. 모두 CC0.
-
-- **rubberduck – 80 CC0 creature SFX #2** (human_01–08): 캐릭터 신음 vo_m1–4(human_04, 05, 06, 08), vo_f1–3(human_01, 02, 그리고 human_05를 15% 높여서) — https://opengameart.org/content/80-cc0-creture-sfx-2
-- mc_ 몬스터 반응 10개는 합성한 소리입니다. 외부 녹음은 사용하지 않았습니다.
-- 받은 곳: GitHub 미러 Robj1925/free-sfx-library
-
-| 파일 | 쓰이는 곳 |
-| --- | --- |
-| vo_m1–4 | 남자 캐릭터가 맞을 때 '윽' (번갈아, 같은 소리 연속 안 함) |
-| vo_f1–3 | 여자 캐릭터가 맞을 때 |
-| mc_small1–2 | 고블린·광부·드워프 등 작은 몬스터가 맞을 때 |
-| mc_big1–2 | 오크·트롤·거인 등 큰 몬스터 |
-| mc_beast1–2 | 늑대·곰·사슴 등 짐승 |
-| mc_boar1–2 | 멧돼지 |
-| mc_undead1–2 | 좀비·망령·구울 |
-
-몬스터 비명은 몬스터마다 정해진 목소리 높이에 맞춰 재생 속도를 바꿔서, 같은 종류여도 작은 놈은 높게 큰 놈은 낮게 들립니다. 파일을 못 불러오면 예전처럼 게임 코드에서 합성한 소리로 대신합니다.
-
-## 마법 소리 (audio/sfx/sp_*.wav, WAV 32 kHz 모노, b319)
-
-마법 6개는 수학적으로 합성했습니다. 이 파일은 기본 효과음과 대체 재생 경로에 사용됩니다.
-
-| 파일 | 쓰이는 곳 |
-| --- | --- |
-| sp_fire_cast | 화염구·불화살 시전 (불 붙는 소리) |
-| sp_fire_hit | 화염구·불화살 적중 폭발 |
-| sp_farrow | 불화살 한 발씩 날아갈 때 |
-| sp_charge | 벼락·낙뢰 시전 (전기가 모이는 소리) |
-| sp_thunder | 벼락이 떨어질 때 |
-| sp_heal | 치유 |
-
-## 성취음 (`audio/ach`, 빌드 569) · 모두 CC0 1.0, 상업적 이용 가능, 표기 의무 없음 (2026-12-23 확인)
-
-실제 연주와 타격 녹음을 겹치고 자르고 짧은 잔향을 더함. 다시 만드는 도구: `tools/build_ach3.py`(강화 성공은 가, 나머지는 나).
-파일: enh_ok 강화 성공, enh_fail 강화 실패, enh_break 장비 증발, level_up 레벨업, job1_complete 1차 전직 완료, job2_complete 2차 전직, drop_rare 희귀 장비 드롭
-
-| 원본 | 쓴 소리 | 주소 |
-| --- | --- | --- |
-| VCSL (Versilian Community Sample Library) | 하프, 튜블러 벨, 글로켄슈필, 파이프오르간, 모루, 브레이크 드럼, 심벌, 큰북 | https://github.com/sgossner/VCSL |
-| VSCO 2 Community Edition (Versilian Studios) | 호른, 트럼펫, 트롬본, 튜바, 바이올린, 비올라, 첼로, 팀파니, 윈드차임 | https://github.com/sgossner/VSCO-2-CE |
-| Blacksmith's Hammer | 강화 실패 | https://opengameart.org/content/blacksmiths-hammer |
-| rubberduck, 100 CC0 metal and wood SFX | 강화 실패, 장비 증발 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
-| rubberduck, 75 CC0 breaking / falling / hit SFX | 장비 증발 | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
-
-## 몬스터 공격음·캐릭터 피격 목소리·활 (audio/mob, audio/hero, 빌드 580)
-
-모두 CC0 실제 녹음을 자르고 겹쳐 만들었습니다. 전자 합성음은 쓰지 않았습니다. 묶음 c는 ChatGPT v2, d는 v3, e는 새 활, h는 여명기사 남자입니다.
-
-- RPG male adventurer voice clips · wolfwoot — https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg
-- Female RPG voice starter pack · cicifyre — https://opengameart.org/content/female-rpg-voice-starter-pack
-- Male grunt, yelling · HaelDB — https://opengameart.org/content/male-gruntyelling-sounds
-- 15 vocal male strain, hurt · qubodup — https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
-- Hurt sound effects · EZduzziteh — https://opengameart.org/content/hurt-sound-effects
-- Gorilla sounds · AntumDeluge — https://opengameart.org/content/gorilla-sounds
-- Big scary troll · Darsycho — https://opengameart.org/content/big-scary-troll-sounds
-- Monster snarls · Darsycho — https://opengameart.org/content/monster-snarls
-- Ghost voices · qubodup — https://opengameart.org/content/ghost-monster-voice-moaning-growling
-- 75 CC0 breaking SFX · rubberduck — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
-- 37 hits and punches · Independent.nu — https://opengameart.org/content/37-hitspunches
-- Skeleton SFX · Colodical — https://opengameart.org/content/skeletonsfxshortpack
-- Catching fire · themightyglider — https://opengameart.org/content/catching-fire
-- 80 CC0 creature SFX · rubberduck — https://opengameart.org/content/80-cc0-creature-sfx
-- 80 CC0 creature SFX 2 · rubberduck — https://opengameart.org/content/80-cc0-creture-sfx-2
-- 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
-- 25 CC0 mud SFX · rubberduck — https://opengameart.org/content/25-cc0-mud-sfx
-- 100 CC0 metal and wood SFX · rubberduck — https://opengameart.org/content/100-cc0-metal-and-wood-sfx
-- Swish, bamboo stick · qubodup — https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
-- Dog snarl, grunt, grumble · qubodup — https://opengameart.org/content/dog-snarl-grunt-grumble
-- Ghost breath · qubodup — https://opengameart.org/content/ghost-breath
-- Battle sound effects · artisticdude — https://opengameart.org/content/battle-sound-effects
-- Bear growls · U.S. Fish & Wildlife Service, AntumDeluge — https://opengameart.org/content/bear-growls
-- Bones 2 · AntumDeluge — https://opengameart.org/content/bones-2
-- Dog growl · bonebrah — https://opengameart.org/content/dog-growl
-- 16 monster growls · StarNinjas — https://opengameart.org/content/16-monster-growls
-- Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
-- Wet squish impacts · Independent.nu — https://opengameart.org/content/8-wet-squish-slurp-impacts
-- Moving boulder · themightyglider — https://opengameart.org/content/moving-boulder
-- Breaking rock · themightyglider — https://opengameart.org/content/breaking-rock
-- Magic spell SFX · JaggedStone — https://opengameart.org/content/magic-spell-sfx
-
-## 무기 휘두르는 소리와 늑대 비명 (audio/wep, 빌드 585)
-
-모두 CC0 실제 녹음을 자르고 겹치고 빠르기를 바꿔 만들었습니다(`tools/build_weapon.py`, `tools/build_wolfcry.py`). 전자 합성음은 쓰지 않았습니다.
-
-- Swish, bamboo stick · qubodup — https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
-- Swishes sound pack · artisticdude — https://opengameart.org/content/swishes-sound-pack
-- Battle sound effects · artisticdude — https://opengameart.org/content/battle-sound-effects
-- 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
-- Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
-- 9 dog sounds (늑대 비명) — https://opengameart.org/content/dog-sounds
-
-## 사운드 1차 묶음 (audio/pack1, 시험 브랜치 전용)
-
-로그인 음악과 사막 몬스터 3종의 공격·명중 효과음은 OpenAI Sound로 생성한 뒤 게임용으로 편집했습니다. CC0가 아니며, 상업 게임 이용은 가능하다는 근거를 받았지만 최종 확인 전이고, 출처 표기가 필수라는 문구는 찾지 못했습니다(`audio/OPENAI-SOUND-TERMS.md`). 자세한 기록: `audio/pack1/LICENSES.md`
-
-효과음 6종의 수정본 R2는 `audio/pack1r2/`에 있으며 조건은 같습니다. 자세한 기록: `audio/pack1r2/LICENSES.md`
-
-신규 음악 9곡(`audio/bgm/sm_r2_*.mp3`, 시험 브랜치 전용, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 자세한 기록: `audio/pack2/LICENSES.md`
-
-보스전 곡의 수정본 `audio/bgm/sm_r3_boss.mp3`도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack3/LICENSES.md`
-
-잿불, 던전, 초원 곡의 수정본 `audio/bgm/sm_ab1_*.mp3`(시험 브랜치 전용, `?bgm9=1`의 기본 곡)와 비교용 원본 `sm_ab1_*.wav`(`?ab1=wav`)도 같은 원본을 다시 편집한 것이고 조건은 같습니다. 자세한 기록: `audio/pack4/LICENSES.md`, `audio/pack5/LICENSES.md`
-
-신규 무기 효과음 10개(`audio/sonmat_new/weapons/*.wav`, 시험 브랜치 전용, `?nw=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다. 상업 이용 확답 전에는 정식 배포하지 않습니다.
-
-이전 혼합본은 d29d6ca에 보관합니다. 현재 두 재생 경로 모두 tools/check-spirit.py로 검사합니다.
-
-신규 스킬 효과음 10개(`audio/sonmat_new/skills/*.wav`, `?ns=1`에서만 재생)와 휴대폰용 음악 보정본 3곡(`audio/bgm/sm_*_mobile_r1.mp3`, `?bgm9=1`에서만 재생)도 OpenAI Sound로 만들었고 조건은 같습니다.
-
-지팡이, 활 공격음과 양손검 명중음 R2(`audio/sonmat_new/weapons_r2/*.wav`, `?nw=4`와 `?nw=5`에서만 재생)는 OpenGameArt의 CC0 원본만 ChatGPT가 자르고 겹쳐 만들었습니다. 파일별 원본은 `audio/SOURCES-FILES.csv`에 있습니다.
-
-스킬 효과음 R2(`audio/sonmat_new/skills_r2/*.wav`, `?ns=2`에서만 재생)와 활 공격음 R3(`audio/sonmat_new/weapons_r3/*.wav`, `?nw=6`에서만 재생)도 OpenGameArt의 CC0 원본만 ChatGPT가 가공했습니다. 활 녹음은 Ben Jaszczak과 Brian Nelson(Still North Media)이 직접 녹음한 것입니다.
-
-화염구 명중 R3(`audio/sonmat_new/skills_r3/`, `?ns=3`), 방패치기 R1(`audio/sonmat_new/shield_r1/`, `?sb=1`), 피격음 R1(`audio/sonmat_new/player_hit_r1/`, `?ph=1`)도 제공 자료 기준 OpenGameArt의 CC0 원본입니다. 화염구 명중 R3는 R2 파일의 음역 비율만 Claude가 조정했고, 방패치기의 금속은 Vehicle(Jan Schupke), 젖은 수건은 qubodup의 녹음입니다.
-
-화염구 명중 R4(`audio/sonmat_new/skills_r4/`, `?ns=4`)도 같은 CC0 원본(spell_fire_07, 06)에서 ChatGPT가 피크 제한 없이 다시 만들었습니다.
-
-강화 주문 R1(`audio/sonmat_new/buff_r1/`, `?bf=1`)은 제공 자료 기준 CC0 녹음입니다. 금속은 Vehicle(Jan Schupke), 대나무는 qubodup의 녹음이고 ChatGPT가 가공했습니다.
-
-강화 주문 R2(`audio/sonmat_new/buff_r2/`, `?bf=2`)도 같은 CC0 녹음을 ChatGPT가 다시 가공한 것입니다.
-
-몬스터 1차 후보(`audio/sonmat_new/mon_r1/`, `?ms=1`)는 ChatGPT의 OpenAI Sound로 생성해 편집한 소리입니다. 상업 이용 조건을 확인하기 전이라 시험에만 씁니다.
-
-몬스터 R2(`audio/sonmat_new/mon_r2/`, `?ms=2`)는 제공 자료 기준 OpenGameArt의 CC0 녹음을 ChatGPT가 겹쳐 만든 소리입니다. 만든 사람은 qubodup, StarNinjas, AntumDeluge, Vehicle(Jan Schupke)입니다. 늑대 네 파일(beast_r2_1~3, beast_fall_r2)에는 OpenAI Sound 생성음이 섞여 있어 상업 이용 조건을 확인하기 전에는 시험에만 씁니다.
-
-지형 발소리 A, B(`audio/sonmat_new/steps_ab1/`, `?fs=a`, `?fs=b`)는 OpenAI Sound로 생성해 ChatGPT가 편집한 비교용 소리입니다. 상업 이용 조건을 확인하기 전이라 시험에만 씁니다.
-
-발소리 C(`audio/sonmat_new/steps_c1/`, `stone_equip_c/`, `?fs=c`), 장착음 C(`stone_equip_c/equip_c1.wav`, `?eq=c`), 오크 사망 R3(`mon_r2/orc_fall_r3.wav`, `?ms=3`)는 제공 자료 기준 OpenGameArt의 CC0 녹음을 ChatGPT가 겹쳐 만든 소리입니다. 만든 사람은 qubodup, StarNinjas, AntumDeluge, Vehicle(Jan Schupke)입니다.
-
-회색 늑대의 공격 3개와 사망 1개는 기존 파일명을 유지한 재제작본입니다. Freesound 276267과 게임 내 녹음, 자체 합성음을 조합했습니다. 이전 246227은 사용하지 않습니다. 제작 코드와 세부 재료는 tools/wolf-clean.py 및 audio/SOURCES-FILES.csv에서 확인할 수 있습니다.
-
-금화 획득과 물약 사용 C(`audio/sonmat_new/coin_potion_c/`, `?co=c`, `?po=c`)는 제공 자료 기준 Freesound의 CC0 녹음 435780(kinglseyzissou)과 787832(RealSquink)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.
-
-늑대·오크 피격 반응 R2(`audio/sonmat_new/mon_r2/beast_hurt_r2.wav`, `orc_hurt_r2.wav`, `?ms=5`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 547195(MrFossy)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.
-
-모바일 음악 보정 R1 6곡(`audio/bgm/*_mobileeq_r1.mp3`, `?mq=1`)은 같은 이름의 원본 MP3(`_mobileeq_r1`을 뺀 이름)에 ChatGPT가 EQ와 고정 음량 조정만 한 것입니다. 이용 조건은 원본과 같습니다: OpenAI Sound로 만들었고, 상업 이용 확답 전에는 시험에만 씁니다. 2026-12-26에 초원, 던전, 보스전, 서리성 마을, 바람항 5곡이 채택됐고, 잿불 마을은 `sm_ember_mobile_r1.mp3`를 유지합니다. 원본과 보정본의 SHA-256은 `audio/SOURCES-FILES.csv`에 적었습니다.
-
-금화 획득음 R1(`audio/sonmat_new/coin_r1/`, `?co=r`)은 ChatGPT가 외부 샘플 없이 프로그래밍으로 파형을 계산해 만든 수학적 합성 음원입니다(운영자 확인, 2026-12-26). OpenAI Sound 기능으로 만든 것이 아니므로 그 상업 이용 확인 대기 목록과 따로 둡니다. 별도로 CC0가 부여된 사실은 없습니다.
-
-쓰러지는 목소리(`audio/sonmat_new/hero_dead_r1/`, 채택한 나안 `?dv=b`, 보존하는 가안 `?dv=a`)는 게임의 피격 목소리와 같은 사람의 CC0 녹음을 자르고 다듬은 소리입니다. 남자는 HaelDB(https://opengameart.org/content/male-gruntyelling-sounds), 여자는 cicifyre(https://opengameart.org/content/female-rpg-voice-starter-pack)입니다. AI 음성은 쓰지 않았습니다. 파일마다 쓴 원본은 `tools/build_herodeath.py`에 있습니다.
+- https://freesound.org/people/MrFossy/sounds/547195/
+- https://freesound.org/people/RealSquink/sounds/787832/
+- https://freesound.org/people/ScouseMouseJB/sounds/276267/
+- https://freesound.org/people/kinglseyzissou/sounds/435780/
+- https://github.com/sgossner/VCSL
+- https://github.com/sgossner/VSCO-2-CE
+- https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds
+- https://opengameart.org/content/25-cc0-mud-sfx
+- https://opengameart.org/content/80-cc0-creature-sfx
+- https://opengameart.org/content/bear-growls
+- https://opengameart.org/content/bones-2
+- https://opengameart.org/content/dog-growl
+- https://opengameart.org/content/dog-snarl-grunt-grumble
+- https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+- https://opengameart.org/content/female-rpg-voice-starter-pack
+- https://opengameart.org/content/ghost-monster-voice-moaning-growling
+- https://opengameart.org/content/gorilla-sounds
+- https://opengameart.org/content/magic-spell-sfx
+- https://opengameart.org/content/medieval-exploration
+- https://opengameart.org/content/medieval-harvest-season
+- https://opengameart.org/content/medieval-kings-feast
+- https://opengameart.org/content/medieval-rejoicing
+- https://opengameart.org/content/medieval-sound-effects-weapon-textures
+- https://opengameart.org/content/skeletonsfxshortpack
+- https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- https://opengameart.org/content/thwack-sounds

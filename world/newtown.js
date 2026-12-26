@@ -87,7 +87,8 @@ function propsHit(x,y,r=0){if(!PROP_BUCKETS.size||Math.abs(x-PL.ci)>28+r||Math.a
 /* drawing */
 const PLI={};for(const k of['acover_p','acover_w1','acover_w2','arena3_b','arena3_f','arena3_k','arena3_n','sign','inn','guard','store','house1','house2','gateA','gateB','fountain','dummy','target','rack','board','stallA','stallB','table','bench','hall']){const m=new Image();m.src='art/town/'+k+'.webp?v=1';PLI[k]=m}
 function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI[k];if(!m.naturalWidth)return;const[X,Y]=iso(ci+x,cj+y),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>W||Y-h>H||Y+80<0)return;
-   list.push({d:d,k:9,f:c=>{c.save();c.translate(X,Y+(o.dy||0));if(o.mir)c.scale(-1,1);c.drawImage(m,-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};
+   const ax=o.ax==null?.5:o.ax,dy=o.dy||0;
+   list.push({d:d,k:9,oc:['town:'+k+':'+x+':'+y,X-w*(o.mir?1-ax:ax),Y+dy-h,w,h],f:c=>{c.save();c.translate(X,Y+dy);if(o.mir)c.scale(-1,1);c.drawImage(m,-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};
  for(const[k,a,b,n,w,mir]of PL.B)put(k,a+n,b+n,w,ci+cj+a+b+n-.1,{dy:5,mir,li:[[-40,-50,60],[40,-50,60]]});
  const[px,py]=PL.ap;put('hall',px-5,py+2,215,ci+cj+px-8+py-1+2.9,{dy:5,li:[[-40,-50,70]]});
  put('gateA',px-2.5,py+6.5,150,ci+cj+px+py+4.3,{dy:32});
@@ -105,7 +106,7 @@ const ARK=590/1280,ARQ=(p,x)=>{for(let k=1;k<p.length;k++)if(x<=p[k][0]){const[a
  ARD=y=>PL.ci+PL.cj+AB.x+AB.y+7.6+(y-752)*ARK/16;
 function plArena(list){const w=AW*ARK,h=AH*ARK,[X,Y]=iso(PL.ci+AB.x+3.8+AG,PL.cj+AB.y+3.8+AG),b=PLI.arena3_b,x0=X-w/2,y0=Y-h;if(!b.naturalWidth||X+w/2+5<0||X-w/2-5>W||y0>H||Y<0)return;
  list.push({d:ARD(0)-3,k:9,f:c=>{c.drawImage(b,x0,y0,w,h);const n=PLI.arena3_n;if(NK>.02&&n.naturalWidth){c.globalAlpha=Math.min(1,NK);c.drawImage(n,x0,y0,w,h);c.globalAlpha=1}}});
- const cut=(m,sx,sw,sy,sh,d)=>{if(m.naturalWidth)list.push({d,k:9,f:c=>c.drawImage(m,sx,sy,sw,sh,x0+sx*ARK,y0+sy*ARK,sw*ARK,sh*ARK)})};
+ const cut=(m,sx,sw,sy,sh,d)=>{if(m.naturalWidth){const x=x0+sx*ARK,y=y0+sy*ARK,w=sw*ARK,h=sh*ARK;list.push({d,k:9,oc:['arena:'+(m===PLI.arena3_k?'rear':'front')+':'+sx,x,y,w,h],f:c=>c.drawImage(m,sx,sy,sw,sh,x,y,w,h)})}};
  for(let x=0;x<AW;x+=40){const n=Math.min(40,AW-x),e=Math.min(x+20,AW-20-x);cut(PLI.arena3_k,x,n,0,520+AZ.k,ARD(ARQ(ARO,e)));if(e<548+AZ.L)cut(PLI.arena3_f,x,n,270,AH-270,ARD(ARQ(ARF,e)))}}
 /* the same outline is solid; the arch in the north and the steps in the south stay open */
 PL.wall=()=>{const t=([sx,sy])=>{const u=(sx-AW/2)*ARK/32+AB.x-AB.y,v=(sy-752)*ARK/16+AB.x+AB.y+7.6;return[(u+v)/2,(v-u)/2]},m=([x,y])=>[AW-x,y],
@@ -133,7 +134,7 @@ PL.cover=(()=>{const on=!/[?&]cover=0\b/.test(location.search),f=(5.2+AG/2)/7.14
    list.push({d:ARD(0)-2.9,k:9,f:c=>{c.fillStyle='rgba(24,16,8,.34)';c.beginPath();if(q.l){c.moveTo(X-w/2,Y+q.b-2);c.lineTo(X+w/2-3,Y+q.b+2);c.lineTo(X+w/2+13,Y+q.b+6);c.lineTo(X+w/2+13,Y+q.b-7);c.lineTo(X+w/2-3,Y-q.b-4);c.lineTo(X-w/2,Y-q.b);c.closePath()}else{c.ellipse(X+3,Y+2,w*.54,w*.27,0,0,6.283);c.fill();c.beginPath();c.moveTo(X+2,Y-11);c.lineTo(X+62,Y+9);c.ellipse(X+58,Y+18,17,9,.3,-1.4,1.7);c.lineTo(X-4,Y+13);c.closePath()}c.fill()}});
    /* 사람이 기둥 뒤에 서면 나무·기둥처럼 비쳐 보인다 */
    let a=1;if(!q.l)for(const p of F)if(p.x+p.y<d){const[A,B]=iso(p.x,p.y);if(Math.abs(A-X)<34&&B<Y+4&&B>Y-h-2){a=.45;break}}
-   list.push({d,k:9,f:c=>{c.globalAlpha=a;c.drawImage(m,X-w/2,Y+q.b-h,w,h);c.globalAlpha=1}})}}
+   list.push({d,k:9,oc:q.l?['arena-cover:'+q.k,X-w/2,Y+q.b-h,w,h]:null,f:c=>{const old=c.globalAlpha;c.globalAlpha=old*a;c.drawImage(m,X-w/2,Y+q.b-h,w,h);c.globalAlpha=old}})}}
  return{Q,hit,move,draw}})();
 /* 사람들: 있던 사람은 자리만 옮기고(이름·파는 것·값 그대로), 새 안내인 셋은 말만 합니다 */
 function people(){const by=n=>NPCS.find(p=>p.name==n),at=(n,x,y)=>{const p=by(n);if(p){p.x=x;p.y=y}return p},dr=(n,k)=>at(n,DWB[k].door.x,DWB[k].door.y);

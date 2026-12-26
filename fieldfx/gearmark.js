@@ -21,5 +21,5 @@ function draw(ctx,X,Y,t){if(t<.5)return;const T=ctx.getTransform(),k=T.a||1,nk=w
 /* how much the marks of two drops overlap, in screen px (0 = clear). On the map the diamond is a square of side RX/32 + a small gap,
    so the test is a plain box test in tiles. fieldfx/drop2.js place() uses it to set marked drops apart */
 const SIDE=RX/32+.06;function over(ax,ay,bx,by){const w=SIDE-Math.abs(ax-bx),h=SIDE-Math.abs(ay-by);return w>0&&h>0?w*h*1024:0}
-window.GEARMK={on,INK,over,draw};
+window.GEARMK={on,INK,over,draw,range:SIDE};
 })();

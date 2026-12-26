@@ -15,7 +15,7 @@ let on=true;try{const q=/[?&]drop2=([01])\b/.exec(location.search);if(q)localSto
 const M=window.DROPART;if(!M){window.DROP2={on:false};return}
 /* the picture is only fetched with the switch on */
 const img=new Image();let ready=false;if(on){img.onload=()=>{ready=true};img.src='art/drops/drops.webp?v=459'}
-const R7=!/[?&]r7render=0\b/.test(location.search);
+const R7=!/[?&]r7render=0\b/.test(location.search),R15=!/[?&]r15loot=0\b/.test(location.search);
 const S=M.cell,RAR=[null,[110,226,120],[96,170,255],[196,112,255],[255,200,72]];
 /* which sample sprite a drop uses, or null for the old drawing */
 function which(d,IT){
@@ -75,23 +75,35 @@ function place(d,drops,W){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,p
   const x0=d.x,y0=d.y,oth=drops.filter(o=>o!==d&&o.lay===d.lay);if(!oth.length)return;
   /* B-035: gear with a ground mark also keeps its mark clear of the other marks */const mk=d.gr&&window.GEARMK&&GEARMK.on?oth.filter(o=>o.gr):[];
   const q0=box(d,x0,y0),B=oth.map(o=>box(o,o.x,o.y));
+  /* R15: the item definitions and walkability adapter are pure in the live
+     game. Retain the exact search rings, score arithmetic and RNG order;
+     no candidate or pickup is deferred. */
+  const fast=R15&&R7&&W&&W.okPure===true;
+  if(fast&&mk.length&&Number.isFinite(GEARMK.range)){const reach=1.401+GEARMK.range+1e-7;let n=0;for(const o of mk)if(!(Math.abs(o.x-x0)>reach||Math.abs(o.y-y0)>reach))mk[n++]=o;mk.length=n}
+  const at=fast?boxAt15(d):null;
   /* R7: a candidate moves at most 1.401 tiles; iso displacement is <= 63.41/31.71 px.
      Conservative margins include the original 2 px gap. Keep original order and exact score. */
   if(R7){let n=0;for(const b of B)if(!(b[2]<q0[0]-67||b[0]>q0[2]+67||b[3]<q0[1]-35||b[1]>q0[3]+35))B[n++]=b;B.length=n}
   /* score = pixels of overlap with the other drops' boxes (2 px apart counts as touching); 0 = clear */
-  const score=(x,y)=>{const q=box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0)s+=w*h}for(const o of mk)s+=GEARMK.over(x,y,o.x,o.y);return s};
+  const score=(x,y,limit=Infinity)=>{const q=at?at(x,y):box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0){s+=w*h;if(fast&&s>=limit)return s}}for(const o of mk){s+=GEARMK.over(x,y,o.x,o.y);if(fast&&s>=limit)return s}return s};
   let bx=x0,by=y0,bs=score(x0,y0);if(!bs)return;
   for(let r=.1;r<=1.401;r+=.1){const n=Math.max(8,Math.round(r*28)),a0=Math.random()*6.283;
-    for(let k=0;k<n;k++){const a=a0+k/n*6.283,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(ok&&!ok(x,y))continue;const sc=score(x,y);if(sc<bs){bs=sc;bx=x;by=y;if(!sc)break}}
+    for(let k=0;k<n;k++){const a=a0+k/n*6.283,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(!fast&&ok&&!ok(x,y))continue;const sc=score(x,y,bs);if(sc<bs){if(fast&&ok&&!ok(x,y))continue;bs=sc;bx=x;by=y;if(!sc)break}}
     if(!bs)break}
   d.x=bx;d.y=by}
 /* a drop's picture box on screen (world px, iso X=(x-y)*32, Y=(x+y)*16): the painted item's own bounds for the six sample items,
    a small box for anything still drawn the old way (gold, chest, potions of other kinds) */
 function box(o,x,y){const X=(x-y)*32,Y=(x+y)*16,nm=which(o,IT0),I=nm&&M.items[nm];
   if(!I)return[X-8,Y-14,X+8,Y+2];const cw=S*I.h/I.bh,k=cw/S,l=X-cw*I.ax+I.bx*k,t=Y-cw*I.ay+I.by*k;return[l,t,l+I.bw*k,t+I.bh*k]}
+/* One candidate box, reused synchronously. Same left-to-right arithmetic
+   as box(), including intermediate additions (do not combine offsets). */
+function boxAt15(o){const nm=which(o,IT0),I=nm&&M.items[nm],q=[0,0,0,0];if(!I)return(x,y)=>{const X=(x-y)*32,Y=(x+y)*16;q[0]=X-8;q[1]=Y-14;q[2]=X+8;q[3]=Y+2;return q};
+  const cw=S*I.h/I.bh,k=cw/S,ax=cw*I.ax,ay=cw*I.ay,bx=I.bx*k,by=I.by*k,w=I.bw*k,h=I.bh*k;return(x,y)=>{const X=(x-y)*32,Y=(x+y)*16,l=X-ax+bx,t=Y-ay+by;q[0]=l;q[1]=t;q[2]=l+w;q[3]=t+h;return q}}
+/* Local bounded profiler only (existing ?r7diag=1), no new network/storage. */
+function measurePlace15(d,drops,W){const p=window.SONMAT_R7_PERF,a=p?performance.now():0;try{place(d,drops,W)}finally{if(p)p.extra("lootPlace",performance.now()-a)}}
 const T_FALL=.42,T_BNC=.18;
-function draw(ctx,d,X,Y,time,IT,drops,W){if(!on||!ready)return false;const nm=which(d,IT);if(!nm){/* marked gear still drawn the old way (chest) is only set apart */if(d.gr&&!d.p2){IT0=IT;place(d,drops,W)}return false}const I=M.items[nm];if(!I)return false;
-  if(!d.p2){IT0=IT;place(d,drops,W);if(W&&W.iso){const q=W.iso(d.x,d.y);X=q[0];Y=q[1]}}const P2=d.p2,t=d.t*P2.sp;
+function draw(ctx,d,X,Y,time,IT,drops,W){if(!on||!ready)return false;const nm=which(d,IT);if(!nm){/* marked gear still drawn the old way (chest) is only set apart */if(d.gr&&!d.p2){IT0=IT;measurePlace15(d,drops,W)}return false}const I=M.items[nm];if(!I)return false;
+  if(!d.p2){IT0=IT;measurePlace15(d,drops,W);if(W&&W.iso){const q=W.iso(d.x,d.y);X=q[0];Y=q[1]}}const P2=d.p2,t=d.t*P2.sp;
   /* height above ground and the sideways toss, both easing to zero */
   let z=0,ox=0,oy=0,land=-1;
   if(!P2.done){if(t<T_FALL){const u=t/T_FALL;z=Math.sin(u*Math.PI)*16*(1-u*.25);ox=P2.sx*(1-u);oy=P2.sy*(1-u)}

@@ -1018,15 +1018,109 @@ html.pc4 body:not(.touch) #eqOv .pnl{overflow-y:auto;overflow-x:hidden;overscrol
 html.pc4 body:not(.touch) #eqOv .ewEdge:not([hidden]){display:block}
 #eqOv .ewEdge:hover,#eqOv .ewEdge.active{background:linear-gradient(90deg,transparent 30%,#f0c35acc 45%,#f0c35acc 55%,transparent 70%)}
 #doll #pv{position:relative;display:block;overflow:hidden}
-#pvLive{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#pvPortrait,#pvMode{display:none}
-html.pc4 body:not(.touch) #doll #pv{background:#13151b url('portrait/bg/equipment-r1.webp?v=644') center bottom/cover no-repeat;border:1px solid #937550}
-html.pc4 body:not(.touch) #pvPortrait{display:block;position:absolute;left:3%;bottom:5%;width:94%;height:92%;object-fit:contain;object-position:center bottom;visibility:hidden;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
-html.pc4 body:not(.touch) #pv.painted #pvPortrait{visibility:visible}
-html.pc4 body:not(.touch) #pv.painted #pvLive{visibility:hidden}
-html.pc4 body:not(.touch) #pvLive{object-fit:contain;object-position:center bottom}
-html.pc4 body:not(.touch) #pvMode:not([hidden]){display:block;position:absolute;top:4px;right:4px;z-index:2;padding:3px 6px;border:1px solid #8d734b;border-radius:4px;color:#e6cea0;background:#17191ee8;font-size:10px;line-height:1.25;cursor:pointer}
+#pvLive{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+#doll #pv{background:#13151b url('portrait/bg/equipment-r1.webp?v=644') center bottom/cover no-repeat;border:1px solid #937550}
+#pvStatus:not([hidden]){display:block;position:absolute;left:4px;right:4px;top:50%;z-index:2;text-align:center;color:#e9cf9c;font-size:11px;text-shadow:0 1px 3px #000;pointer-events:none}
 </style>
+<script>
+/* b645: high-resolution painted equipment paper doll. Read-only view of equipped item IDs.
+   No game logic, animation loop, player state mutation or per-frame compositing. */
+(function(root){
+'use strict';
+const W=720,H=1200,ROOT='portrait/eq645/',CL=['squire','knight','elf','mage'];
+const SLOTS=['h','u','a','s','p','b','e','n','w','sh','g','c','r1','r2'];
+const AT='w_practice w_iron w_knight w_dagger w_shadow w_great w_claymore w_leaf w_tide w_frost w_rune w_dragon bw_hunt bw_elven bw_gale bw_moon st_oak st_star st_aurora st_astral st_elder st_constel st_polar st_nebula of_orb1 of_orb2 of_orb3 of_orb4 of_book1 of_book2 of_book3 of_book4 h_leather h_iron h_sylv h_star h_guard h_valor h_dragon h_gale h_moon h_aurora h_astral sh_wood sh_kite s_cotton s_silk p_cloth a_practice a_leather a_mail a_plate a_sylph a_robe a_valor a_dragon a_gale a_moon a_aurora a_astral p_leather p_vigor p_arcane c_wander g_leather g_iron g_sylv g_star g_guard g_valor g_dragon g_gale g_moon g_aurora g_astral c_ember c_dusk c_phoenix b_leather b_iron b_elf b_star b_guard b_valor b_dragon b_gale b_moon b_aurora b_astral u_k_atk u_k_hp u_k_mp u_e_atk u_e_hp u_e_mp u_m_atk u_m_hp u_m_mp r_power r_guard r_life r_pulse r_fury r_spring n_bone n_pulse n_fury n_spring e_copper e_pulse e_fury e_spring'.split(' ');
+const CRAFT='craft_silver_dagger craft_stream_sword craft_blackiron_greatsword craft_greenleaf_bow craft_moon_staff craft_starwood_staff craft_silver_boots craft_silver_cape craft_silver_gloves craft_silver_shirt'.split(' ');
+const ARM=AT.filter(k=>k.startsWith('a_')), BOOT=AT.filter(k=>k.startsWith('b_')), GLOVE=AT.filter(k=>k.startsWith('g_'));
+const known=new Set([...AT,...CRAFT]);
+/* anchors measured in original 384 x 1024 cells: torso center, forehead center, hand L/R, shoe L/R */
+const AN={
+ m:[[205,205,80,335,85,300],[195,214,75,338,90,305],[190,201,73,330,90,300],[192,191,58,317,76,294]],
+ f:[[218,222,104,351,109,291],[204,202,81,334,99,285],[204,208,82,342,100,288],[195,190,72,321,77,290]]
+};
+const ver=p=>p+'?v=645';
+function create(opt={}){
+ const canvas=opt.makeCanvas||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
+ const load=opt.loadImage||(url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error(url));i.src=url}));
+ const imgs=new Map(),pieces=new Map();
+ function image(p){if(!imgs.has(p)){const req=Promise.resolve().then(()=>load(ver(p))).catch(e=>{imgs.delete(p);throw e});imgs.set(p,req)}return imgs.get(p)}
+ async function piece(p,cols,rows,index){
+  const key=p+':'+index;if(pieces.has(key))return pieces.get(key);
+  const im=await image(p),col=index%cols,row=Math.floor(index/cols);
+  const sx=Math.round(im.width*col/cols),sy=Math.round(im.height*row/rows),cw=Math.round(im.width*(col+1)/cols)-sx,ch=Math.round(im.height*(row+1)/rows)-sy;
+  const c=canvas(cw,ch),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,sx,sy,cw,ch,0,0,cw,ch);
+  const d=q.getImageData(0,0,cw,ch).data;let xl=cw,xr=0,yt=ch,yb=0;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>30){xl=Math.min(xl,x);xr=Math.max(xr,x);yt=Math.min(yt,y);yb=Math.max(yb,y)}
+  if(xl>xr)throw Error('Empty equipment image: '+key);
+  const a={im,sx:sx+xl,sy:sy+yt,w:xr-xl+1,h:yb-yt+1};pieces.set(key,a);return a;
+ }
+ async function art(k){
+  if(!k)return null;
+  let i=ARM.indexOf(k);if(i>=0)return piece(ROOT+'armor-'+(i<6?1:2)+'.webp',3,2,i%6);
+  i=BOOT.indexOf(k);if(i>=0)return piece(ROOT+'boots.webp',4,3,i);
+  i=GLOVE.indexOf(k);if(i>=0)return piece(ROOT+'gloves.webp',4,3,i);
+  i=AT.indexOf(k);if(i>=0)return piece('ui/hq/items.webp',16,7,i);
+  i=CRAFT.indexOf(k);if(i>=0)return piece('ui/hq/craft-items.png',5,2,i);
+  return null;
+ }
+ function d(g,a,x,y,w,h,flip=false){if(!a)return;g.save();if(flip){g.translate(x+w,y);g.scale(-1,1);x=y=0}g.drawImage(a.im,a.sx,a.sy,a.w,a.h,x,y,w,h);g.restore()}
+ function fit(g,a,x,y,w,h,flip=false){if(!a)return;const z=Math.min(w/a.w,h/a.h);d(g,a,x+(w-a.w*z)/2,y+(h-a.h*z)/2,a.w*z,a.h*z,flip)}
+ function tint(g,c,x,y,w,h,color,alpha){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalCompositeOperation='source-atop';g.globalAlpha=alpha;g.fillStyle=color;g.fillRect(x,y,w,h);g.restore()}
+ async function render(look){
+  const f=look.gender==='f',sex=f?'f':'m',ci=Math.max(0,CL.indexOf(look.cls)),eq=look.eq||{};
+  const [cx,hx,l,r,fl,fr]=AN[sex][ci],top=100,off=360-cx,handY=f?525:534,neck=f?177:170,wrist=f?487:498;
+  const out=canvas(W,H),g=out.getContext('2d');g.imageSmoothingQuality='high';g.translate(off,top);
+  const src=await image(ROOT+'body-'+sex+'.webp');
+  const A={};await Promise.all(SLOTS.map(async s=>{if(eq[s]&&known.has(eq[s]))A[s]=await art(eq[s])}));
+  // cape: independent accessory behind the body; armor and hairstyle naturally overlap it.
+  if(A.c){d(g,A.c,cx-215,neck-4,430,855)}
+  const body=canvas(384,1024),b=body.getContext('2d');b.drawImage(src,ci*384,0,384,1024,0,0,384,1024);
+  const shirts={s_cotton:'#c4b49a',s_silk:'#9dc6dc',craft_silver_shirt:'#ccdce6'};
+  if(shirts[eq.s])tint(b,body,0,neck,384,f?277:291,shirts[eq.s],.60);
+  const pants={p_cloth:'#928171',p_leather:'#865435',p_vigor:'#5f7465',p_arcane:'#4f5b92'};
+  if(pants[eq.p])tint(b,body,0,f?456:468,384,490,pants[eq.p],.49);
+  g.drawImage(body,0,0);
+  if(A.b){
+   const short=/leather|silver/.test(eq.b),height=short?205:255,y=1003-height,w=short?93:99;
+   d(g,A.b,fl-w*.53,y,w,height,true);d(g,A.b,fr-w*.48,y-7,w,height);
+  }
+  if(A.a){
+   const robe=/a_(robe|aurora|astral)/.test(eq.a),long=/a_(moon|sylph|gale|dragon)/.test(eq.a);
+   const width=(r-l)+24,xx=(l+r-width)/2,yy=neck-16,a=A.a;
+   // Split the robe at sleeve cuffs: keep arms anatomically aligned, extend only skirt.
+   if(robe){const ratio=.73,cut=Math.round(a.h*ratio),hh=wrist-yy+12;
+    d(g,{...a,h:cut},xx,yy,width,hh);
+    d(g,{...a,sy:a.sy+cut,h:a.h-cut},xx,yy+hh,width,980-(yy+hh));
+   }else{const h=(wrist-yy)/(long?.78:.80);d(g,a,xx,yy,width,h)}
+  }
+  if(A.u){let shY=neck+24,sw=f?92:108;fit(g,A.u,l+28-sw/2,shY,sw,sw,true);fit(g,A.u,r-32-sw/2,shY,sw,sw)}
+  if(A.n){fit(g,A.n,hx-30,neck+7,60,86)}
+  if(A.e){fit(g,A.e,hx+34,neck-47,26,43)}
+  if(A.h){
+   const k=eq.h,cap=/sylv|gale|moon/.test(k),hat=/h_(star|aurora|astral)/.test(k);
+   if(cap)fit(g,A.h,hx-78,41,156,70);else if(hat)fit(g,A.h,hx-111,-60,222,206);else fit(g,A.h,hx-82,15,164,177);
+  }
+  const gloves=()=>{if(A.g){const h=/leather|silver/.test(eq.g)?108:134,w=72;d(g,A.g,l-w/2,handY+49-h,w,h);d(g,A.g,r-w/2,handY+49-h,w,h,true)}};
+  gloves();
+  if(A.w){
+   const k=eq.w,a=A.w,bow=/^bw_|bow/.test(k),staff=/^st_|staff/.test(k),dag=/dagger/.test(k),great=/great|claymore|dragon/.test(k),len=bow?560:staff?690:dag?255:great?575:425;
+   // weapons use their own exact item illustration, with the grip positioned at the hand.
+   if(bow||staff){g.save();g.translate(l,handY);g.rotate(staff?-.67:-.45);const w=staff?len*.52:len*.72;d(g,a,-w*.46,-len*.60,w,len);g.restore()}
+   else {g.save();g.translate(l,handY);const reverse=k==='w_great',z=len/Math.hypot(a.w,a.h),w=a.w*z,h=a.h*z;g.rotate(reverse?-.35:2.80);d(g,a,-w*(reverse?.85:.14),-h*(reverse?.15:.86),w,h);g.restore()}
+  }
+  if(A.sh){const aux=/^of_/.test(eq.sh);if(aux)fit(g,A.sh,r-74,handY-62,152,150);else fit(g,A.sh,r-105,handY-200,222,315)}
+  // Small accessories are visible when not obscured by other worn clothing.
+  if(!A.g){if(A.r1)fit(g,A.r1,l-12,handY+21,26,21);if(A.r2)fit(g,A.r2,r-13,handY+21,26,21)}
+  if(A.w&&!A.sh&&A.g){const h=/leather|silver/.test(eq.g)?108:134;d(g,A.g,l-36,handY+49-h,72,h)}
+  return out;
+ }
+ return {render};
+}
+const api={create,W,H,SLOTS,AT,CRAFT,known};
+if(typeof module==='object'&&module.exports)module.exports=api;else root.EQPAPER=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
 </head>
 <body>
 <div id="ldOv" hidden aria-live="polite"><div class="ldArt"></div><div class="ldShade"></div><div class="ldTop"><img alt="" width="40" height="40"><div><b>손맛 온라인</b><small>SONMAT ONLINE</small></div></div><div class="ldBox"><h2 class="ldZone"></h2><p class="ldDesc"></p><p class="ldTip"><em>도움말</em><span></span></p><div class="ldBar"><i></i></div><div class="ldSt"><span>세계를 불러오는 중</span><span class="ldPct">0%</span></div></div></div>
@@ -1203,7 +1297,7 @@ html.pc4 body:not(.touch) #pvMode:not([hidden]){display:block;position:absolute;
 <div class="ov" id="escOv" hidden><div class="pnl escP"><div class="ph"><h3>게임 메뉴</h3><button class="x" id="escX" aria-label="닫기">닫기</button></div><p class="sub" id="escInfo"></p><div class="escB"><button class="go" id="escResume">계속하기</button><button class="go alt" id="escSave" hidden>저장</button><button class="go alt" id="escQuit" hidden>저장 후 나가기</button><button class="go alt" id="escChar">캐릭터 선택</button><button class="go alt" id="escAcct" hidden>계정 관리</button><button class="go alt" id="escSafe">차단·신고</button><button class="go alt" id="escPol">약관 및 정책</button><button class="go alt" id="escOut">로그아웃</button><button class="go alt" id="escGM" hidden>GM 도구</button><button class="go alt" id="escDiag">진단 표시 켜기</button><button class="go alt" id="escFps">FPS 표시 켜기</button><button class="go alt" id="escSharp">선명한 화면</button></div><p class="sub escK">ESC를 다시 누르면 게임으로 돌아가요</p></div></div>
 <div class="ov" id="shopOv" hidden><div class="pnl"><div class="ph"><h3 id="shopT">상점</h3><span id="shopG"></span><button class="x" id="shopX" aria-label="닫기">닫기</button></div><p class="say" id="shopW"></p><div class="tabs"><button id="tabBuy" class="on">사기</button><button id="tabSell">팔기</button></div><div id="shopL"></div><button id="bankGo" disabled>맡기기</button><div id="qtyBox" hidden><div class="qb"><div class="qh"><div class="ic" id="qtyIc"></div><div><b id="qtyN"></b><small id="qtyP"></small></div></div><div class="qr"><button data-qd="-10">-10</button><button data-qd="-1">−</button><input id="qtyV" type="number" min="1" value="1" inputmode="numeric"><button data-qd="1">+</button><button data-qd="10">+10</button><button data-qd="max">최대</button></div><p id="qtyT"></p><div class="qa"><button id="qtyNo">취소</button><button id="qtyOk">구매</button></div></div></div><div id="bankBox" hidden><div class="qb"><b id="bankT"></b><p id="bankH"></p><input id="bankV" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금화"><div class="bq"><button data-bq="1000">+1천</button><button data-bq="10000">+1만</button><button data-bq="100000">+10만</button><button data-bq="all">전부</button><button data-bq="0">지움</button></div><div class="qa"><button id="bankNo">취소</button><button id="bankOk">확인</button></div></div></div></div></div>
 <div class="ov" id="eqOv" hidden><div class="pnl"><div class="ph"><h3>장비</h3><button class="x" id="eqX" aria-label="닫기">닫기</button></div>
-<div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="u" style="grid-area:u"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="e" style="grid-area:e"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="c" style="grid-area:c"></div><div id="pv" style="grid-area:pv"><canvas id="pvLive"></canvas><img id="pvPortrait" alt="직업 기본 초상화" decoding="async"><button id="pvMode" type="button" hidden title="실제 착용 외형 보기">착용 외형</button></div><div id="eqSet" style="grid-area:x"></div></div>
+<div id="doll"><div class="slot" data-s="h" style="grid-area:h"></div><div class="slot" data-s="u" style="grid-area:u"></div><div class="slot" data-s="a" style="grid-area:a"></div><div class="slot" data-s="s" style="grid-area:s"></div><div class="slot" data-s="p" style="grid-area:p"></div><div class="slot" data-s="b" style="grid-area:b"></div><div class="slot" data-s="e" style="grid-area:e"></div><div class="slot" data-s="n" style="grid-area:n"></div><div class="slot" data-s="w" style="grid-area:w"></div><div class="slot" data-s="sh" style="grid-area:sh"></div><div class="slot" data-s="g" style="grid-area:g"></div><div class="slot" data-s="r1" style="grid-area:r1"></div><div class="slot" data-s="r2" style="grid-area:r2"></div><div class="slot" data-s="c" style="grid-area:c"></div><div id="pv" style="grid-area:pv"><canvas id="pvLive" aria-label="실제 착용한 장비의 고해상도 외형"></canvas><span id="pvStatus" role="status" hidden></span></div><div id="eqSet" style="grid-area:x"></div></div>
 <p class="say" id="eqStats"></p><div class="info" id="eqInfo"></div></div></div>
 <div class="ov" id="invOv" hidden><div class="pnl"><div class="ph"><h3>인벤토리</h3><span id="invG"></span><button class="x" id="invX" aria-label="닫기">닫기</button></div>
 <div id="invCons" hidden></div><p class="hint">아이템을 끌어다 아래 단축키 칸(1~0, F1~F12, E·R·T)에 놓으면 등록돼요. 단축키 칸을 밖으로 끌어내면 비워져요.</p><h4>가방 <small style="font-weight:400;opacity:.7">착용 장비 · 물약 · 주문서 포함</small></h4><div id="invGrid"></div><div class="info" id="invInfo"></div><div class="codeRow"><button id="codeCopy">저장 코드 복사</button><button id="codeLoad">저장 코드 불러오기</button></div></div></div>
@@ -12028,7 +12122,7 @@ function renderEq(){
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
   $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt(true)} (기본 +${baseAtk()}) · ${acTxt(defP())} · MR ${mrP()} (마법 방어 · 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
-  let info=pc4On()?'칸을 눌러 장비 확인·해제. 초상화는 직업 기본 모습이며 착용 외형 버튼으로 장착 모습을 확인해요.':'칸을 누르면 장비 정보를 보고 벗을 수 있어요. 착용한 장비만 능력치와 외형에 반영돼요.';
+  let info='칸을 눌러 장비 확인·해제. 착용한 장비 외형이 바로 반영돼요.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameH(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
     /* gear in the bag that fits this slot: tap to wear or swap */
@@ -13345,77 +13439,23 @@ $('eqOv').addEventListener('click',e=>{const sl=e.target.closest('.slot');if(sl)
 for(const id of['shopX','eqX','invX','clsX'])$(id).onclick=closeUI;
 for(const id of['shopOv','eqOv','invOv','clsOv'])$(id).addEventListener('pointerdown',e=>{if(e.target.id==id)closeUI()});
 $('me').addEventListener('click',e=>{if(e.target.closest('#clsBtn'))openCls();else openEq()});
-/* paper-doll preview of the worn gear */
-const pv=$('pvLive'),pvx=pv.getContext('2d'),pvHost=$('pv'),pvPortrait=$('pvPortrait'),pvMode=$('pvMode');
-let pvLookKey='',pvPaintReady=false,pvLiveMode=false;
-function pvShowMode(){pvHost.classList.toggle('painted',pc4On()&&pvPaintReady&&!pvLiveMode);pvMode.hidden=!pc4On()||!pvPaintReady;pvMode.textContent=pvLiveMode?'초상화':'착용 외형';pvMode.title=pvLiveMode?'고해상도 직업 초상화 보기':'실제 착용 외형 보기'}
-pvMode.onclick=e=>{e.stopPropagation();pvLiveMode=!pvLiveMode;pvShowMode()};
-function pvPainted(){const key=(['squire','knight','elf','mage'].includes(P.cls)?P.cls:'squire')+'_'+(P.gender==='f'?'f':'m');
-  if(key!==pvLookKey){pvLookKey=key;pvPaintReady=false;pvPortrait.onload=()=>{if(pvLookKey!==key)return;pvPaintReady=true;pvShowMode()};pvPortrait.onerror=()=>{if(pvLookKey!==key)return;pvPaintReady=false;pvShowMode()};pvPortrait.src='portrait/img2/'+key+'.webp?v=1';pvShowMode()}
-  return pvPaintReady&&!pvLiveMode}
-/* equipment-window portrait: a sharp 3D still of your own look on a dark gold stage (light rays, emblem ring, floor glow, soft gold halo, drifting motes); the still and the halo are cached per look */
-let PVC=null;
-/* trim a still to its figure and pad it into a tall frame so the whole body fits the window */
-function pvCrop(c){const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let x0=w,x1=0,y0=h,y1=0;
-  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<=x0||y1<=y0)return c;const fh=y1-y0+4,fw=x1-x0+4,S=Math.max(fh,fw*160/190)/.86,o=document.createElement('canvas');o.width=Math.round(S*160/190);o.height=Math.round(S);
-  const g=o.getContext('2d');g.imageSmoothingQuality='high';const ox=(o.width-fw)/2,oy=o.height*.905-fh;g.drawImage(c,x0-2,y0-2,fw,fh,ox,oy,fw,fh);return o}
-/* b420 equipment-window portrait in the field's drawn style: the idle sheet of your class and gender (the weapon's own set when one is drawn),
-   facing you, breathing through its six frames. Frames are cut and framed once per look; the 3D still stays as the fallback until the sheet loads. */
-const PVS={};
-function pvSpr(){const K=window.KSPR;if(!K||!K.on||!P.cls)return null;const g=P.gender=='f'?'f':'m',look={g,cls:P.cls,eq:INV.eq};let v='';try{v=K.wvar?K.wvar(look)||'':''}catch(e){}
-  const src=v?`${P.cls}_${g}_${v}_idle6.webp`:`${P.cls}_${g}_idle6_claude.webp`;let S=PVS[src];if(S)return S.ready?S:null;
-  S=PVS[src]={ready:false};const C=!v&&P.cls=='knight'&&g=='m'?222:300,im=new Image();im.decoding='async';
-  im.onload=()=>{try{const n=6,cs=[],big=document.createElement('canvas');big.width=C;big.height=C;const bg=big.getContext('2d',{willReadFrequently:true});let x0=C,x1=0,y0=C,y1=0;
-      for(let k=0;k<n;k++){bg.clearRect(0,0,C,C);bg.drawImage(im,k*C,0,C,C,0,0,C,C);const d=bg.getImageData(0,0,C,C).data;
-        for(let y=0;y<C;y+=2)for(let x=0;x<C;x+=2)if(d[(y*C+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-        const c=document.createElement('canvas');c.width=c.height=C;c.getContext('2d').drawImage(big,0,0);cs.push(c)}
-      if(x1<=x0)throw 0;const fh=y1-y0+6,fw=x1-x0+6,Z=Math.max(fh,fw*160/190)/.84,ow=Math.round(Z*160/190),oh=Math.round(Z),ox=(ow-fw)/2,oy=oh*.905-fh;
-      S.f=cs.map(c=>{const o=document.createElement('canvas');o.width=ow;o.height=oh;const q=o.getContext('2d');q.imageSmoothingQuality='high';
-        /* a soft dark edge round the figure, then the figure a touch crisper (contrast) so it reads as clearly as the slot icons */
-        const e=document.createElement('canvas');e.width=ow;e.height=oh;const eg=e.getContext('2d');eg.drawImage(c,x0-3,y0-3,fw,fh,ox,oy,fw,fh);eg.globalCompositeOperation='source-in';eg.fillStyle='#0c0703';eg.fillRect(0,0,ow,oh);
-        q.globalAlpha=.55;for(const[dx,dy]of[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])q.drawImage(e,dx,dy);q.globalAlpha=1;e.width=e.height=0;
-        q.filter='contrast(1.1) saturate(1.06)';q.drawImage(c,x0-3,y0-3,fw,fh,ox,oy,fw,fh);q.filter='none';c.width=c.height=0;return o});
-      const f0=S.f[0],sw=Math.max(8,ow/7|0),sh=Math.max(8,oh/7|0),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const q=sm.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(f0,0,0,sw,sh);q.globalCompositeOperation='source-in';q.fillStyle='#ffc25a';q.fillRect(0,0,sw,sh);
-      const h2=document.createElement('canvas');h2.width=sw+4;h2.height=sh+4;const w=h2.getContext('2d');w.imageSmoothingQuality='high';for(const[dx,dy]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]])w.drawImage(sm,2+dx,2+dy);
-      S.halo=h2;S.ready=true}catch(e){S.bad=true}};
-  im.onerror=()=>{S.bad=true};im.src='art/characters/'+src+'?v=450';return null}
-function pvStill(){const H3=window.HERO3D;if(!H3||H3.broken||!heroOn||!H3.shot)return null;const look={g:P.gender,cls:P.cls,eq:INV.eq},k=JSON.stringify(look);if(PVC&&PVC.k===k)return PVC;
-  let im;try{/* b362: facing you in the calm standing pose of the select screen, cropped to the figure */im=pvCrop(H3.shot(look,-1,1.05,MOBILE?460:620,0,'pv',0))}catch(e){return null}
-  /* soft gold halo: a tiny gold silhouette, smudged, drawn a little larger behind the figure */
-  const sw=Math.max(8,im.width/7|0),sh=Math.max(8,im.height/7|0),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const g=sm.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,sw,sh);g.globalCompositeOperation='source-in';g.fillStyle='#ffc25a';g.fillRect(0,0,sw,sh);
-  const h2=document.createElement('canvas');h2.width=sw+4;h2.height=sh+4;const q=h2.getContext('2d');q.imageSmoothingQuality='high';for(const[dx,dy]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]])q.drawImage(sm,2+dx,2+dy);
-  return PVC={k,im,halo:h2}}
-function pvBack(x){const g=x.createRadialGradient(80,84,6,80,96,118);g.addColorStop(0,'#5a3f16');g.addColorStop(.35,'#2c1e0b');g.addColorStop(.75,'#120c05');g.addColorStop(1,'#060403');x.fillStyle=g;x.fillRect(0,0,160,190);
-  /* faint engraved lattice */
-  x.save();x.globalAlpha=.07;x.strokeStyle='#e8c070';x.lineWidth=.5;for(let k=-190;k<160;k+=12){x.beginPath();x.moveTo(k,190);x.lineTo(k+190,0);x.moveTo(k,0);x.lineTo(k+190,190);x.stroke()}x.restore();
-  /* emblem ring behind the figure */
-  x.save();x.translate(80,78);x.strokeStyle='rgba(232,190,100,.38)';x.lineWidth=1;x.beginPath();x.arc(0,0,56,0,6.283);x.stroke();x.strokeStyle='rgba(232,190,100,.2)';x.lineWidth=3;x.beginPath();x.arc(0,0,50,0,6.283);x.stroke();
-  x.strokeStyle='rgba(240,200,110,.32)';x.lineWidth=.7;x.beginPath();x.arc(0,0,44,0,6.283);x.stroke();
-  for(let k=0;k<36;k++){const a=k/36*6.283,r0=k%3?52.5:50.5;x.strokeStyle=`rgba(240,200,110,${k%3?.3:.55})`;x.beginPath();x.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);x.lineTo(Math.cos(a)*55,Math.sin(a)*55);x.stroke()}
-  for(let k=0;k<8;k++){const a=k/8*6.283+.39;x.save();x.rotate(a);x.translate(56,0);x.fillStyle='rgba(250,210,120,.55)';x.beginPath();x.moveTo(-3,0);x.lineTo(0,-2);x.lineTo(3,0);x.lineTo(0,2);x.closePath();x.fill();x.restore()}x.restore();
-  /* floor: glowing dais */
-  x.save();x.translate(80,170);x.scale(1,.3);const fg=x.createRadialGradient(0,0,2,0,0,62);fg.addColorStop(0,'rgba(255,214,130,.7)');fg.addColorStop(.45,'rgba(200,140,50,.28)');fg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fg;x.beginPath();x.arc(0,0,62,0,6.283);x.fill();
-  x.strokeStyle='rgba(255,215,130,.55)';x.lineWidth=1.4;x.beginPath();x.arc(0,0,44,0,6.283);x.stroke();x.lineWidth=.7;x.strokeStyle='rgba(255,215,130,.35)';x.beginPath();x.arc(0,0,36,0,6.283);x.stroke();x.restore();
-  /* vignette */
-  const v=x.createRadialGradient(80,95,60,80,95,125);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=v;x.fillRect(0,0,160,190)}
-function pvFrame(x){x.save();x.strokeStyle='rgba(214,170,80,.75)';x.lineWidth=1;x.strokeRect(3.5,3.5,153,183);x.strokeStyle='rgba(214,170,80,.3)';x.strokeRect(6.5,6.5,147,177);
-  for(const[cx,cy,sx,sy]of[[4,4,1,1],[156,4,-1,1],[4,186,1,-1],[156,186,-1,-1]]){x.save();x.translate(cx,cy);x.scale(sx,sy);x.fillStyle='#e6b85a';x.beginPath();x.moveTo(0,0);x.lineTo(14,0);x.lineTo(11,2.2);x.lineTo(2.2,2.2);x.lineTo(2.2,11);x.lineTo(0,14);x.closePath();x.fill();
-    x.fillStyle='#fff0c0';x.beginPath();x.arc(5.5,5.5,1.6,0,6.283);x.fill();x.strokeStyle='rgba(230,184,90,.8)';x.lineWidth=.8;x.beginPath();x.moveTo(8,5.5);x.quadraticCurveTo(13,4,18,7);x.moveTo(5.5,8);x.quadraticCurveTo(4,13,7,18);x.stroke();x.restore()}x.restore()}
-let PVB=null;
-function drawPreview(){const pc=pc4On();if(pc&&pvPainted())return;const s=pc?3:2;if(pv.width!=160*s){pv.width=160*s;pv.height=190*s}const x=pvx;x.setTransform(s,0,0,s,0,0);
-  if(pc){x.clearRect(0,0,160,190);const t=performance.now()/1000,sp=pvSpr(),st=sp?{im:sp.f[Math.floor(t*5)%6]}:pvStill();x.imageSmoothingQuality='high';if(st)x.drawImage(st.im,0,0,160,190);else{const save=ctx;ctx=x;drawPlayer(80,168,{sc:2.3,fx:.6,fy:.55});ctx=save}return}
-  if(!PVB){PVB=document.createElement('canvas');PVB.width=320;PVB.height=380;const b=PVB.getContext('2d');b.scale(2,2);pvBack(b)}x.drawImage(PVB,0,0,160,190);
-  const t=performance.now()/1000,sp=pvSpr(),st=sp?{im:sp.f[Math.floor(t*5)%6],halo:sp.halo,dim:1}:pvStill();
-  /* slow light rays from behind the head */
-  x.save();x.globalCompositeOperation='lighter';x.translate(80,62);for(let k=0;k<9;k++){const a=k/9*6.283+t*.12,w=.09+.05*Math.sin(k*1.7);const al=.06+.04*Math.sin(t*1.3+k);x.fillStyle=`rgba(255,200,110,${al})`;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a-w)*140,Math.sin(a-w)*140);x.lineTo(Math.cos(a+w)*140,Math.sin(a+w)*140);x.closePath();x.fill()}
-  const cg=x.createRadialGradient(0,8,0,0,8,46);cg.addColorStop(0,'rgba(255,220,150,.32)');cg.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=cg;x.fillRect(-46,-38,92,92);x.restore();
-  if(st){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=(.5+.14*Math.sin(t*2))*(st.dim?.45:1);x.imageSmoothingQuality='high';x.drawImage(st.halo,-6,-6,172,202);x.restore();
-    x.save();x.imageSmoothingQuality='high';x.drawImage(st.im,0,0,160,190);x.restore()}
-  else{const save=ctx;ctx=x;drawPlayer(80,168,{sc:2.3,fx:.6,fy:.55});ctx=save}
-  /* drifting gold motes */
-  x.save();x.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const u=((t/5.5+i*.137)%1),px=80+Math.sin(i*2.3+t*.8)*(30+i*2.6),py=178-u*170,r=.7+(i%3)*.45;x.globalAlpha=Math.sin(u*Math.PI)*.85;x.fillStyle=i%4?'#ffd88a':'#fff6d8';x.beginPath();x.arc(px,py,r,0,6.283);x.fill()}x.restore();
-  pvFrame(x)}
+/* b645: single high-resolution live equipment preview. Only redraw on equipment/class/gender change. */
+const pv=$('pvLive'),pvx=pv.getContext('2d'),pvStatus=$('pvStatus'),pvEngine=window.EQPAPER.create();
+let pvLookKey='',pvReq=0,pvRetry=0;
+function drawPreview(){
+  const eq=Object.fromEntries(EQPAPER.SLOTS.map(s=>[s,baseK(INV.eq[s])||'']));
+  const key=JSON.stringify([P.cls,P.gender,...EQPAPER.SLOTS.map(s=>eq[s])]);
+  if(key===pvLookKey&&(!pvRetry||performance.now()<pvRetry))return;
+  const req=++pvReq;pvLookKey=key;pvRetry=0;pv.width=EQPAPER.W;pv.height=EQPAPER.H;delete pv.dataset.look;
+  pvStatus.textContent='착용 외형 불러오는 중…';pvStatus.hidden=false;
+  pvEngine.render({cls:P.cls,gender:P.gender,eq}).then(c=>{
+    if(req!==pvReq)return;
+    pvx.clearRect(0,0,pv.width,pv.height);pvx.drawImage(c,0,0);pv.dataset.look=key;pvStatus.hidden=true;
+  }).catch(e=>{
+    if(req!==pvReq)return;
+    console.warn('Equipment portrait load failed',e);pvStatus.textContent='외형 다시 불러오는 중…';pvRetry=performance.now()+3500;
+  });
+}
 /* scrolls */
 function scrollFx(x,y,col){for(let k=0;k<26;k++)parts.push({x,y,vx:Math.cos(k/26*6.28)*1.6,vy:Math.sin(k/26*6.28)*1.6,z:4,vz:70,t:0,life:.8,col})}
 /* b380 teleport: a rune circle opens under the feet, a slim beam rises and the body melts into light from the feet up;

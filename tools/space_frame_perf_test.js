@@ -1,0 +1,73 @@
+// Offline AI frame benchmark using a fresh native-V8 VM per scenario.
+// SPACE_RUNTIME=chromium optionally uses standalone Playwright/Chromium.
+// No game renderer, Firebase/network, or physical phone is included.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const vm=require('node:vm'),runtime=process.env.SPACE_RUNTIME||'node';
+if(process.argv[2]==='--compare'){
+ const read=p=>fs.readFileSync(p,'utf8').trim().split(/\r?\n/).filter(Boolean).map(JSON.parse);
+ const a=read(process.argv[3]),b=read(process.argv[4]);assert.equal(a.length,b.length);assert(a.length>0);
+ const perf=new Set(['elapsed','runtime','frameP95','frameP99','warmP95','warmP99','frameMax','warmMax','deathMax','framesOver16','framesOver33','engineMs','top','cpuTotal','cpuP95','cpuP99','cpuMax','cpuOver16','cpuOver33']);
+ const sum=(L,k)=>L.every(x=>Number.isFinite(x[k]))?L.reduce((n,x)=>n+x[k],0):null;
+ for(let i=0;i<a.length;i++){
+  for(const k of Object.keys(a[i]))if(!perf.has(k))assert.deepEqual(b[i][k],a[i][k],i+' '+k);
+  assert.equal(b[i].runtime,a[i].runtime);
+ }
+ const metrics={};for(const k of ['cpuTotal','cpuOver16','cpuOver33','engineMs','framesOver16','framesOver33']){const x=sum(a,k),y=sum(b,k);if(x!==null&&y!==null)metrics[k]={r5:x,r6:y,deltaPct:x?100*(y/x-1):null}}
+ console.log(JSON.stringify({status:'PASS',scenarios:a.length,exactTraces:a.filter(x=>x.trace!==undefined).length,metrics}));
+ process.exit(0)
+}
+const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
+const mode=process.argv[3]||'diag';
+const fixture=fs.readFileSync(path.join(__dirname,'space_vacancy_test.js'),'utf8');
+const start=fixture.indexOf('function boot(){'),body=fixture.indexOf(' const P={',start),rng=fixture.indexOf('function rng(',body),end=fixture.indexOf('const cases=',rng);
+assert(start>=0&&body>start&&rng>body&&end>rng);
+let script='function boot(){\n'+fixture.slice(body,rng).replace('const S=c.SPACE;','const S=window.SPACE;')+fixture.slice(rng,end);
+const replacements=[
+ ['function scenario(kind,n,formation,seed,fps,seconds){','function scenario(kind,n,formation,seed,fps,seconds,variant="static"){'],
+ ['const e=boot(),{S,P}=e,random=rng(seed),L=[];','const e=boot(),{S,P}=e,random=rng(seed),L=[];if(variant==="wall")e.walls.push([102.7,103.2,97.5,100.6],[102.7,103.2,102,104]);'],
+ ['const warm=seconds===48?20:25,kill=seconds-8;',`const durations=[],cpuFrames=[],warmFrames=[],killDurations=[],top=[];let trace=2166136261;
+ const bits=new Float64Array(1),words=new Uint32Array(bits.buffer);
+ const mix=v=>{bits[0]=v;trace=Math.imul(trace^words[0],16777619);trace=Math.imul(trace^words[1],16777619)};
+ const warm=seconds===48?20:25,kill=seconds-8;`],
+ ['S.begin(L,dt);','const cpu0=window.threadCpu?window.threadCpu():null,timer=performance.now();S.begin(L,dt);if(variant!=="static"&&t>=4&&t%8<1.25){const a=Math.floor(t/8)*1.9;S.hero(Math.cos(a)*2.4*dt,Math.sin(a)*2.4*dt,.26,dt)}const begun=performance.now();'],
+ ['S.end(dt);',`const moved=performance.now();S.end(dt);const ended=performance.now(),duration=ended-timer;
+ durations.push(duration);if(cpu0!==null)cpuFrames.push((window.threadCpu()-cpu0)/1000);if(t>=2)warmFrames.push(duration);if(t>=kill&&t<kill+1)killDurations.push(duration);
+ if(top.length<8||duration>top[top.length-1].ms){top.push({t,ms:duration,begin:begun-timer,go:moved-begun,end:ended-moved});top.sort((a,b)=>b.ms-a.ms);if(top.length>8)top.pop()}
+ mix(P.x);mix(P.y);for(const m of L){const s=m._sp;for(const v of[m.x,m.y,m.ak,m.cd,m.dead?1:0,s.h,s.px,s.py,s.k,s.g?.[0]??NaN,s.g?.[1]??NaN,s.way?.length??0])mix(v);if(s.way)for(const q of s.way){mix(q[0]);mix(q[1])}}`],
+ ['return {kind,n,formation,seed,fps,seconds,initialWait,first:',`const pct=(a,q)=>a.slice().sort((a,b)=>a-b)[Math.ceil(a.length*q)-1];
+ const cpu=cpuFrames.length?{cpuTotal:round(cpuFrames.reduce((a,b)=>a+b,0)),cpuP95:round(pct(cpuFrames,.95)),cpuP99:round(pct(cpuFrames,.99)),cpuMax:round(Math.max(...cpuFrames)),cpuOver16:cpuFrames.filter(v=>v>16.667).length,cpuOver33:cpuFrames.filter(v=>v>33.333).length}:{};
+ const perf={...cpu,variant,frameP95:round(pct(durations,.95)),frameP99:round(pct(durations,.99)),warmP95:round(pct(warmFrames,.95)),warmP99:round(pct(warmFrames,.99)),frameMax:round(Math.max(...durations)),warmMax:round(Math.max(...warmFrames)),deathMax:round(Math.max(...killDurations)),framesOver16:durations.filter(v=>v>16.667).length,framesOver33:durations.filter(v=>v>33.333).length,engineMs:round(durations.reduce((a,b)=>a+b,0)),top,trace:(trace>>>0).toString(16)};
+ return {...perf,kind,n,formation,seed,fps,seconds,initialWait,first:`]
+];
+for(const [a,b] of replacements){assert.equal(script.split(a).length,2,'unexpected fixture: '+a);script=script.replace(a,b)}
+const cases=mode==='small'?[['mix',20,'ring',18,30,60]]:mode==='diag'?[
+ ['mix',40,'side',17,30,60],['mix',40,'ring',18,30,60]
+]:mode==='stress'?[
+ ['orc',40,'side',17,30,60],['scorp',40,'ring',18,30,60],['mix',40,'side',17,30,60],['mix',40,'ring',18,30,60],['mix',40,'side',37,60,48],['mix',40,'ring',38,60,48],['mix',20,'ring',18,30,60],['mix',40,'side',17,60,48,'moving'],['mix',40,'ring',18,60,48,'wall']
+]:[['mix',40,'side',17,30,60],['mix',40,'ring',18,30,60]];
+(async()=>{
+ if(runtime==='node'){
+  for(const args of cases){
+   const c={CROWD:{on:false,width:()=>30,pick:()=>null},location:{search:'?space=e12'},performance,console,threadCpu:typeof process.threadCpuUsage==='function'?()=>{const t=process.threadCpuUsage();return t.user+t.system}:null};c.window=c;vm.createContext(c);
+   // No host Math or Map injected: the engine uses the context's native V8 intrinsics.
+   for(const n of ['world/spacemeta.js','world/space.js'])vm.runInContext(fs.readFileSync(path.join(root,n),'utf8'),c,{filename:n});
+   c.args=args;vm.runInContext(script+'\nwindow.runScenario=scenario;',c);
+   const t=performance.now(),r=vm.runInContext('runScenario(...args)',c);
+   console.log(JSON.stringify({...r,runtime:'node-native-v8',elapsed:performance.now()-t}));
+  }return
+ }
+ assert.equal(runtime,'chromium');const {chromium}=require('playwright');
+ const exe=process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+ try{
+  for(const args of cases){
+   const page=await browser.newPage();await page.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Offline AI performance test</title>'}));await page.goto('http://sonmat.test/?space=e12');
+   await page.evaluate(()=>{window.CROWD={on:false,width:()=>30,pick:()=>null}});
+   for(const n of ['world/spacemeta.js','world/space.js'])await page.addScriptTag({content:fs.readFileSync(path.join(root,n),'utf8')});
+   await page.addScriptTag({content:script+'\nwindow.runScenario=scenario;'});
+   const out=await page.evaluate(args=>{const t=performance.now();const r=window.runScenario(...args);return {...r,elapsed:performance.now()-t}},args);
+   console.log(JSON.stringify({...out,runtime:'chromium'}));await page.close();
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -141,6 +141,8 @@ function rehome(o){stats.rehomed=[];const L=(o.mobs||[]).filter(m=>!m.lay&&!(m.t
 
 function fix(o){E=o;N=o.N;fixLanes();gardens(o);comps();rehome(o);window.__LANES_STATS=stats}
 function push(list,vr){if(!DEC.length)return;const[i0,i1,j0,j1]=vr;for(const p of DEC){if(p.x+p.w<i0||p.x>i1||p.y+p.h<j0||p.y>j1)continue;if(window.HOMES&&HOMES.hides(p.x,p.y,p.w,p.h))continue;
-  list.push({d:p.d,k:9,f:ctx=>{const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
+  const a=p.a,[X,Y]=p.pt?E.iso(p.x+.5,p.y+.5):E.iso(p.x,p.y);let oc=null;
+  if(p.pt&&SOLID.has(p.y*N+p.x)){const f=p.g2&&G2M[p.g2.n],ready=f&&G2I&&G2I.complete&&G2I.naturalWidth,w=ready?f[2]/2:a.w,h=ready?f[3]/2:a.h,ax=ready?(p.g2.fl?(f[2]-f[4])/2:f[4]/2):a.ax,ay=ready?f[5]/2:a.ay;oc=['lane:'+p.x+':'+p.y,X-ax,Y-ay,w,h]}
+  list.push({d:p.d,k:9,oc,f:ctx=>{if(p.g2&&g2draw(ctx,p,X,Y))return;ctx.drawImage(a.c,X-a.ax,Y-a.ay,a.w,a.h)}})}}
 window.LANES={fix,push,tick,solid,radiusAt:q=>SOLID.get(q)||0,stats,owns:null};
 })();

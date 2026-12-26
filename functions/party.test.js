@@ -8,14 +8,16 @@ const code = html.slice(a, b) + '\n;globalThis.NET_TEST=NET;';
 const flush = () => new Promise(setImmediate);
 const store = m => ({ getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) });
 /* 한 번 불러온 게임 화면. session은 같은 탭, local은 같은 기기의 저장 칸 */
+let slow = null, off = 0;/* slow: 서버 시각의 답이 늦게 오는 밀리초, off: 이 기기 시계가 서버보다 빠른 밀리초 */
 async function page(uid, session, local, box = { slots: [{ lv: 15, hp: 10 }, null, null] }, slot = 0) {
-  const g = { heals: [], fx: 0, sent: [], stream: null };
-  class ES { constructor(url) { this.url = url; this.readyState = 1; this.on = {}; g.stream = this; } addEventListener(n, f) { this.on[n] = f; } close() { this.readyState = 2; } }
+  const g = { heals: [], fx: 0, sent: [], stream: null, adv: 0, opens: 0 };
+  class ES { constructor(url) { this.url = url; this.readyState = 1; this.on = {}; g.stream = this; g.opens++; } addEventListener(n, f) { this.on[n] = f; } close() { this.readyState = 2; } }
   g.P = { x: 0, y: 0, fx: 1, fy: 0, nm: 'me', cls: 'knight', gender: 'm', lv: 15, hp: box.slots[slot].hp };
   const ctx = { window: {}, CLOUD: { on: true, S: uid ? { uid, tok: 't' } : null, tok: async () => 't' }, ACCT: uid, started: true, SLOT: slot, readBox: () => JSON.parse(JSON.stringify(box)), RTDB: 'https://offline.invalid', P: g.P, INV: { eq: {} },
     sessionStorage: store(session), localStorage: store(local), document: { addEventListener() {} }, addEventListener() {}, EventSource: ES,
-    fetch: async (url, o) => { g.sent.push({ url, method: o.method, body: o.body ? JSON.parse(o.body) : null }); return { ok: true }; },
-    performance, setTimeout, clearTimeout, AbortSignal, Date, srvOf: () => ({ id: 'room' }), SERVERS: [{ id: 'room' }], DLAY: 0, SAFE: { blocked: () => false, onChat() {} }, log() {}, toast() {},
+    fetch: async (url, o) => { if (g.hold) await new Promise(r => g.hold.push(r)); g.sent.push({ url, method: o.method, body: o.body ? JSON.parse(o.body) : null });
+      if (slow != null && /\/online\//.test(url) && o.method === 'PUT') { const v = Date.now() + g.adv; g.adv += slow; return { ok: true, json: async () => v }; } return { ok: true }; },
+    performance: { now: () => performance.now() + g.adv }, setTimeout, clearTimeout, AbortSignal, Date: { now: () => Date.now() + g.adv + off }, srvOf: () => ({ id: 'room' }), SERVERS: [{ id: 'room' }], DLAY: 0, SAFE: { blocked: () => false, onChat() {} }, log() {}, toast() {},
     maxHp: () => 1000, healSelf: n => { g.heals.push(n); g.P.hp += n; }, healFx: () => { g.fx++; }, WALK_REF: 1, BASE_SPEED: 1, time: 0 };
   vm.createContext(ctx); vm.runInContext(code, ctx); g.net = ctx.NET_TEST;
   g.tick = async () => { g.net.tick(.016); await flush(); };
@@ -47,6 +49,14 @@ async function page(uid, session, local, box = { slots: [{ lv: 15, hp: 10 }, nul
   g.ev('patch', '/healer', { hl: hl(8, now - 20000) }); ok('heal older than 15 s', g.heals.length === 7, g.heals);
   g.ev('put', '/stranger', peer({ pa: 'elsewhere', hl: hl(99, now) })); ok('heal from another party', g.heals.length === 7, g.heals);
   g.P.dead = true; g.ev('patch', '/healer', { hl: hl(40, now + 30) }); g.P.dead = false; await g.again(); g.ev('put', '/', { healer: peer({ hl: hl(40, now + 30) }) }); ok('heal while down is not given after reviving', g.heals.length === 7, g.heals);
+  // 서버 시각 확인: 답이 늦으면 그 시간의 절반까지 틀릴 수 있으므로 시계 차이로 보지 않음
+  { const wait = async h => { for (let i = 0; i < 6; i++) await flush(); return h; }, stamp = async h => { h.net.heal('x', 1); await flush(); return h.sent.filter(q => q.body && q.body.hl).pop().body.hl.t - (Date.now() + h.adv); }; const o = [];
+    slow = 5000; off = 0; let h = await wait(await page('me', inParty(), new Map())); o.push(h.opens === 1, Math.abs(await stamp(h)) < 500); ok('clock check answered 5 s late: no reconnect, clock left alone', o.every(Boolean), o);
+    slow = 100; off = 15000; h = await wait(await page('me', inParty(), new Map())); ok('clock 15 s ahead is still corrected', h.opens === 2 && Math.abs(await stamp(h)) < 500, h.opens); slow = null; off = 0; }
+  // 보내기가 밀렸을 때: 먼저 간 3개의 답이 오기 전
+  { const h = await page('me', inParty(), new Map()); h.hold = []; for (let i = 0; i < 5; i++) h.net.heal('m' + i, 10 + i); h.P.nm = 'renamed'; h.net.tick(.016); for (let i = 0; i < 40; i++) { await flush(); const f = h.hold.shift(); if (f) f(); }
+    const ts = h.sent.filter(q => q.body && q.body.hl).map(q => q.body.hl.t); ok('heals sent in the same millisecond carry different times', new Set(ts).size === 5, ts);
+    const to = h.sent.filter(q => q.body && q.body.hl).map(q => q.body.hl.u); ok('5 heals and a new entry while the line is busy: every heal goes out', to.sort().join() === 'm0,m1,m2,m3,m4' && h.sent.some(q => q.method === 'PUT' && q.body && q.body.n === 'renamed'), to); }
   // 다른 기기, 다른 탭, 다른 캐릭터. 기록(box)은 서버 저장과 같음: 기기를 옮기면 그대로 내려받음
   const own = p => new Map([['af-party', p], ['af-party-u', 'me']]), copy = o => JSON.parse(JSON.stringify(o)), box = () => ({ slots: [{ lv: 15, hp: 10 }, { lv: 15, hp: 50 }, null] });
   for (const lead of ['me', 'lead']) { const n = lead === 'me' ? 'leader' : 'member', B = box(), snap = t => ({ healer: peer({ pa: lead, hl: hl(20, t) }) });

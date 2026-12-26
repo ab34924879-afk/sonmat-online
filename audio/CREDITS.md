@@ -190,3 +190,5 @@
 몬스터 R2(`audio/sonmat_new/mon_r2/`, `?ms=2`)는 제공 자료 기준 OpenGameArt의 CC0 녹음을 ChatGPT가 겹쳐 만든 소리입니다. 만든 사람은 qubodup, StarNinjas, AntumDeluge, Vehicle(Jan Schupke)입니다. 늑대 네 파일(beast_r2_1~3, beast_fall_r2)에는 OpenAI Sound 생성음이 섞여 있어 상업 이용 조건을 확인하기 전에는 시험에만 씁니다.
 
 지형 발소리 A, B(`audio/sonmat_new/steps_ab1/`, `?fs=a`, `?fs=b`)는 OpenAI Sound로 생성해 ChatGPT가 편집한 비교용 소리입니다. 상업 이용 조건을 확인하기 전이라 시험에만 씁니다.
+
+발소리 C(`audio/sonmat_new/steps_c1/`, `stone_equip_c/`, `?fs=c`), 장착음 C(`stone_equip_c/equip_c1.wav`, `?eq=c`), 오크 사망 R3(`mon_r2/orc_fall_r3.wav`, `?ms=3`)는 제공 자료 기준 OpenGameArt의 CC0 녹음을 ChatGPT가 겹쳐 만든 소리입니다. 만든 사람은 qubodup, StarNinjas, AntumDeluge, Vehicle(Jan Schupke)입니다.

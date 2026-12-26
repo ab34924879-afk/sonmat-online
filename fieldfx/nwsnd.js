@@ -15,8 +15,11 @@
    ?bf=1 이면 강화 주문의 합성음(레벨업 소리와 같은 소리)만 R1 세 가지(CC0 녹음, audio/sonmat_new/buff_r1/)로 바꿔 듣는다. 여명의 가호, 별빛 각성, 2차 전직의 강화 주문. 실행 중에는 NWSND.buffOn = 0, 1, 2.
    ?bf=2 는 그 가운데 여명의 가호와 별빛 각성만 R2(audio/sonmat_new/buff_r2/)로 바꾼 것. 2차 전직의 강화 주문은 채택된 R1 0.66 그대로.
    ?ms=1 이면 회색 늑대, 오크, 돌 골렘, 숲거미 네 종류만 후보 음원(audio/sonmat_new/mon_r1/, 이용 조건 최종 확인 전)으로 바꿔 듣는다. 늑대와 오크는 공격, 반응 목소리, 사망. 골렘은 공격만. 숲거미는 공격, 껍데기 맞는 소리, 사망. 무기 소리와 몸에 맞는 소리는 그대로. 실행 중에는 NWSND.monOn = 0, 1.
-   ?ms=2 는 그 네 종류의 2차 파일(audio/sonmat_new/mon_r2/). 공격은 종류마다 세 가지가 같은 파일이 이어지지 않게 섞여 나온다. 늑대와 오크의 반응 목소리는 채택된 1차 그대로. 실행 중에는 NWSND.monOn = 0, 1, 2.
-   ?fs=a, ?fs=b 이면 내 발소리만 지면에 따라 네 가지(풀, 모래, 눈, 돌) 후보 음원 A 또는 B(audio/sonmat_new/steps_ab1/, 이용 조건 최종 확인 전)로 바꿔 듣는다. 흙, 나무판, 용암 지대처럼 정하지 않은 지면은 기존 발소리. 실행 중에는 NWSND.stepOn = 0, 'a', 'b'.
+   ?ms=2 는 그 네 종류의 2차 파일(audio/sonmat_new/mon_r2/). 공격은 종류마다 세 가지가 같은 파일이 이어지지 않게 섞여 나온다. 늑대와 오크의 반응 목소리는 채택된 1차 그대로. 
+   ?ms=3 은 ?ms=2 에서 오크 사망만 R3(orc_fall_r3, 저음 보강)로 바꾼 것. 실행 중에는 NWSND.monOn = 0, 1, 2, 3.
+   ?fs=a, ?fs=b 이면 내 발소리만 지면에 따라 네 가지(풀, 모래, 눈, 돌) 후보 음원 A 또는 B(audio/sonmat_new/steps_ab1/, 이용 조건 최종 확인 전)로 바꿔 듣는다. 흙, 나무판, 용암 지대처럼 정하지 않은 지면은 기존 발소리. 실행 중에는 NWSND.stepOn = 0, 'a', 'b', 'c'.
+   ?fs=c 는 지면마다 C 세 가지(CC0 녹음, audio/sonmat_new/steps_c1/, 돌은 stone_equip_c/). 같은 파일이 이어지지 않는다.
+   ?eq=c 이면 장비를 실제로 착용했을 때의 소리만 C(같은 폴더)로 바꿔 듣는다. 단축키, 창고, 버튼은 기존 소리. 실행 중에는 NWSND.equipOn = 0, 1.
    ?bs=0 이면 수정 거수의 소리를 고치기 전으로 되돌린다.
    소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
 (function(){'use strict';
@@ -79,16 +82,21 @@ const MS={gwolf:{atk:['beast',2.69],cry:['beast_hurt',2.69],die:['beast_fall',7.
 /* the second making (?ms=2), at gains of its own: three takes for each attack, dealt from a shuffled hand of three and never the same take twice running, not even from one hand to the next. The cries of the wolf and the orc are the first making's, chosen 12-26. [file, gain, takes] */
 const MD2='sonmat_new/mon_r2/',MS2={gwolf:{atk:['beast_r2_',1.19,3],cry:MS.gwolf.cry,die:['beast_fall_r2',2]},orc:{atk:['orc_r2_',1.2,3],cry:MS.orc.cry,die:['orc_fall_r2',1.35]},sgolem:{atk:['golem_r2_',1.25,3]},spider:{atk:['insect_r2_',1.37,3],body:['shell_hurt_r2',1.4],die:['shell_fall_r2',1.58]}},HAND={};
 const deal=(k,n,rnd)=>{const h=HAND[k]||(HAND[k]={q:[],l:0});if(!h.q.length){h.q=Array.from({length:n},(_,i)=>i+1);for(let i=n-1;i>0;i--){const j=Math.min(i,Math.floor(rnd(0,i+1)));[h.q[i],h.q[j]]=[h.q[j],h.q[i]]}if(h.q[0]==h.l)h.q.push(h.q.shift())}return h.l=h.q.shift()};
-const mset=()=>N.monOn==2?MS2:MS,mfile=a=>(a[0].includes('_r2')?MD2:MD)+a[0];
-N.MS=MS;N.MS2=MS2;N.monOn=+(/[?&]ms=([12])(?!\d)/.exec(location.search)||[0,0])[1];{const f=N.files,on=N.monOn;N.files=()=>[...f(),...(on?[...Object.values(MS),...Object.values(MS2)].flatMap(m=>Object.values(m).flatMap(a=>a[2]?[1,2,3].map(i=>mfile(a)+i):[mfile(a)])):[])]}
+const MS3={...MS2,orc:{...MS2.orc,die:['orc_fall_r3',1.35]}},mset=()=>N.monOn==3?MS3:N.monOn==2?MS2:MS,mfile=a=>(/_r[23]/.test(a[0])?MD2:MD)+a[0];
+N.MS=MS;N.MS2=MS2;N.MS3=MS3;N.monOn=+(/[?&]ms=([123])(?!\d)/.exec(location.search)||[0,0])[1];{const f=N.files,on=N.monOn;N.files=()=>[...f(),...(on?[...Object.values(MS),...Object.values(MS2),MS3.orc].flatMap(m=>Object.values(m).flatMap(a=>a[2]?[1,2,3].map(i=>mfile(a)+i):[mfile(a)])):[])]}
 N.mon=(part,type)=>{const m=N.monOn&&mset()[type];return!!m&&!!m[part]};
 /* f, a: the sound in use and how it would play. The body and the attack keep its pitch, a voice made for this one monster is only varied a little */
 N.monPlay=(part,type,f,a,k,{smp,rnd})=>{const s=mset()[type][part];return smp(mfile(s)+(s[2]?deal(type,s[2],rnd):''),{...a,rate:part=='cry'||part=='die'?rnd(.95,1.05):a.rate,v:s[1]*k})||smp(f,a)};
 if(window.MATK){const at=MATK.attack;MATK.attack=(o,c)=>at(o,o&&o.mob&&N.mon('atk',o.mob.type)?{...c,smp:(f,a)=>N.monPlay('atk',o.mob.type,f,a,a.v/Math.pow(10,(MATK.GAIN[f]||0)/20)/.75,c)}:c)}
 /* the hero's own footsteps by the ground under the foot, under test (?fs=a or b). index.html says which ground (N.ground) at each footfall; the footstep's own level step and limits stay. set: ground: [file, gain] */
 const FT={a:{grass:['grass_step',0.11],sand:['sand_step',0.217],snow:['snow_step',0.115],stone:['stone_step',0.299]},b:{grass:['grass_step_test_b',0.135],sand:['sand_step_test_b',0.126],snow:['snow_step_test_b',0.132],stone:['stone_step_test_b',0.164]}},FD='sonmat_new/steps_ab1/';
-N.FT=FT;N.stepOn=(/[?&]fs=([ab])(?!\w)/.exec(location.search)||[0,0])[1];{const f=N.files,on=N.stepOn;N.files=()=>[...f(),...(on?Object.values(FT).flatMap(m=>Object.values(m).map(a=>FD+a[0])):[])]}
-N.step=({smp,rnd})=>{const a=N.stepOn&&FT[N.stepOn]&&FT[N.stepOn][N.ground];return!!a&&smp(FD+a[0],{rate:rnd(.95,1.05),v:a[1]})};
+/* c: three takes for each ground, never the same one twice running, at the gains of b. [file, gain, takes, folder] */
+const FC='sonmat_new/steps_c1/';FT.c={grass:['grass_c',.135,3,FC],sand:['sand_c',.126,3,FC],snow:['snow_c',.132,3,FC],stone:['stone_c',.164,3,'sonmat_new/stone_equip_c/']};const ffile=a=>(a[3]||FD)+a[0];
+N.FT=FT;N.stepOn=(/[?&]fs=([abc])(?!\w)/.exec(location.search)||[0,0])[1];{const f=N.files,on=N.stepOn;N.files=()=>[...f(),...(on?Object.values(FT).flatMap(m=>Object.values(m).flatMap(a=>a[2]?[1,2,3].map(i=>ffile(a)+i):[ffile(a)])):[])]}
+N.step=({smp,rnd})=>{const a=N.stepOn&&FT[N.stepOn]&&FT[N.stepOn][N.ground];return!!a&&smp(ffile(a)+(a[2]?deal('step_'+N.ground,a[2],rnd):''),{rate:rnd(.95,1.05),v:a[1]})};
+/* a piece of gear put on, under test (?eq=c): once for each time it is really worn. Buttons, slots and the store room keep the old sound */
+const EQ=['sonmat_new/stone_equip_c/equip_c1',1.36];N.EQ=EQ;N.equipOn=/[?&]eq=c(?!\w)/.test(location.search)?1:0;{const f=N.files,on=N.equipOn;N.files=()=>[...f(),...(on?[EQ[0]]:[])]}
+N.equip=({smp,rnd})=>!!N.equipOn&&smp(EQ[0],{rate:rnd(.98,1.02),v:EQ[1]});
 N.skills=(FX,{smp,rnd})=>{{const old=FX.buffOn;FX.buffOn=o=>{const c=N.buffOn==2&&o&&BF2[o.ns],b=c||N.buffOn&&o&&BF[o.ns];if(!b||!smp((c?BD2:BD)+b[0],{rate:rnd(.985,1.015),v:b[1]}))old(o)}}
   for(const k of['spFireCast','spFireHit','spFarrow','spCharge','spThunder','spHeal','zap','boom','bow']){const old=FX[k];if(old)FX[k]=o=>{
   if(o&&o.ns=='bash'){if(!(N.shieldOn&&take('bash',.03,{smp,rnd})))old(o);return}

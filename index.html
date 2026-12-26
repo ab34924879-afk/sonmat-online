@@ -1203,7 +1203,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=13"></script><script src="fieldfx/pack1.js?v=29"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=14"></script><script src="fieldfx/pack1.js?v=30"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -10064,7 +10064,7 @@ const SND=(()=>{
     step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;if(NW.step&&NW.step({smp,rnd}))return;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
-    equip:()=>{noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
+    equip:o=>{/* worn: a piece really put on, not a button or a slot */if(o&&o.worn&&NW.equip&&NW.equip({smp,rnd}))return;noise(.09,{f:3200,q:6,v:.22});tone(523,.12,{type:'triangle',v:.12,t:now()+.03})},
     dead:()=>{[220,262,330].forEach(f=>tone(f,1.4,{type:'triangle',v:.1,to:f*.94,a:.05,wet:.6}))},
     cls:()=>{[392,523,659,784,1046].forEach((f,k)=>tone(f,k==4?1:.2,{type:'triangle',v:.18,t:now()+k*.1,wet:.6}))},
     /* b569 separate names for events that shared a sound; each plays the old one when its file (audio/ach/) is missing or ?snd=0 */
@@ -11532,7 +11532,7 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.ba
   if(slot=='sh'&&!it.kind&&P.cls=='mage'){toast('별술사는 방패 대신 수정구나 마법서를 들어요');return}
   INV.bag.splice(i,1);const prev=INV.eq[slot];INV.eq[slot]=k;if(prev)INV.bag.push(prev);
   if(slot=='w'&&it.hands==2&&INV.eq.sh){const o=IT(INV.eq.sh);INV.bag.push(INV.eq.sh);INV.eq.sh=null;log(o&&o.kind?'양손 지팡이를 들어 보조구를 가방에 넣었습니다.':'양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a')}
-  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save()}
+  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip',{worn:1});save()}
 function unequip(slot){if(window.DUEL&&DUEL.busy())return;const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save()}
 function renderInv(){
   $('invG').textContent=(ui3On()?'':`금화 ${P.gold} · `)+`${INV.bag.length}/${BAG_MAX}${ui3On()?'':'칸'}`;/* ui3: the gold is the first cell and also on the HUD */

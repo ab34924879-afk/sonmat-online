@@ -1005,12 +1005,15 @@ html.ui3 body.touch.dock:not(.port) #itTip.gearCardR3 .acts button{min-height:32
 <script>/* entry2 loading screen: shown only on the way into the game (an account and a character slot are already chosen), from the first
    bytes of the page until the hero's drawn set, the ground textures and the first frames are ready (the game calls LDSCR.done()).
    The picture is a real screenshot of the region the character stands in; one ~50-200 KB file, fetched beside the page, never waited for. */
-(function(){var H=document.documentElement;if(!H.classList.contains('e2'))return;var S=sessionStorage;if(!S.getItem('af-acct')||S.getItem('af-slot')==null)return;
-  var ov=document.getElementById('ldOv');if(!ov)return;
+(function(){var H=document.documentElement,S=sessionStorage,a=S.getItem('af-acct'),slot=S.getItem('af-slot');
+  window.__createRoute=!!(a&&slot!=null&&S.getItem('af-create')===a+':'+slot);
+  if(!H.classList.contains('e2'))return;
+  if(window.__createRoute&&H.classList.contains('e3')){var preload=new Image();preload.src='portrait/bg/create3.webp?v=1'}
+  window.startWorldLoading=function(zone){if(window.LDSCR)return;var ov=document.getElementById('ldOv');if(!ov)return;
   var Z={solbit:['솔빛 마을','모든 모험가가 첫걸음을 떼는 초보자 마을'],dawn:['여명의 마을','새벽빛이 가장 먼저 닿는 본토의 관문'],harbor:['바람항','화염의 섬으로 가는 배가 뜨는 나루 마을'],
     desert:['붉은모래 마을','모래바람과 잊힌 신전이 기다리는 사막의 쉼터'],frost:['서리성 마을','서리 여왕이 다스리는 얼어붙은 왕국'],ember:['잿불 마을','불타는 분화구 아래, 잿날개가 둥지를 튼 섬']};
   /* the zone name the game shows (zoneOf) -> one of the six pictures */
-  var z=S.getItem('af-ldz')||'',k=/서리|빙결|얼어붙은/.test(z)?'frost':/잿불|화염|분화구|잿빛|잿날개/.test(z)?'ember':/붉은모래|사막|오아시스|신전|거인|골렘|용광로/.test(z)?'desert':
+  var z=zone||'',k=/서리|빙결|얼어붙은/.test(z)?'frost':/잿불|화염|분화구|잿빛|잿날개/.test(z)?'ember':/붉은모래|사막|오아시스|신전|거인|골렘|용광로/.test(z)?'desert':
     /바람항|오크 벌판|오크 야영지|거친 땅|먼 땅/.test(z)?'harbor':/여명|늑대|거미 숲$|감시탑|달빛|은빛|용기의|지하던전 입구/.test(z)&&!/솔빛/.test(z)?'dawn':'solbit';
   var t=Z[k],touch=matchMedia('(pointer:coarse)').matches;
   ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
@@ -1026,7 +1029,8 @@ html.ui3 body.touch.dock:not(.port) #itTip.gearCardR3 .acts button{min-height:32
   function tick(){if(end)return;var s=(Date.now()-t0)/1000;p=Math.max(p,90*(1-Math.exp(-s/2.4)));bar.style.width=p.toFixed(1)+'%';pct.textContent=Math.floor(p)+'%';setTimeout(tick,120)}tick();
   window.LDSCR={done:function(){if(end)return;end=true;bar.style.width='100%';pct.textContent='100%';setTimeout(function(){ov.classList.add('out');setTimeout(function(){ov.hidden=true},300)},120)}};
   /* never stay up for good: lift after 25 s whatever happens */
-  setTimeout(function(){window.LDSCR.done()},25000)})()</script>
+  setTimeout(function(){window.LDSCR.done()},25000)};
+  if(a&&slot!=null&&!window.__createRoute)window.startWorldLoading(S.getItem('af-ldz')||'')})()</script>
 <!-- b493: the page is one large file; until its scripts have run, the character screen behind is still empty, so a phone showed a bare dark
      screen for a while on start. This plain loading card covers that wait and goes away as soon as the page is ready. -->
 <style>#bootLd{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 70% 46% at 50% 44%,#1d1714,#0d0e11 78%);color:#efe6d2;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;transition:opacity .28s ease;pointer-events:none}
@@ -1042,7 +1046,7 @@ html.ui3 body.touch.dock:not(.port) #itTip.gearCardR3 .acts button{min-height:32
    loading card: the opening's own painting comes up at once and the page loads behind it; the lines start when it is ready (ui/intro3.js).
    Other loads (after signing in, with ?intro3=0) keep the card with its bar. */
 (function(){var e=document.getElementById('bootLd'),bar=e.querySelector('i'),first=!!(window.INTRO3&&INTRO3.first),page=0,part={art:!first,font:!first},gone=false,cur=0,pc=e.querySelector('span');
-  if(first){e.hidden=true;e.style.display='none';pc=INTRO3.pre()}
+  if(first){e.hidden=true;e.style.display='none';pc=INTRO3.pre()}else if(window.__createRoute){e.hidden=true;e.style.display='none'}
   /* between two marks (the last stretch is one long script) the number creeps on, but never past what the next mark will show */
   function show(){var real=page*.7+(part.art?20:0)+(part.font?10:0),cap=real+.7*({6:20,30:8,40:4,45:42}[page]||0);cur=real>=100?100:Math.max(cur,real,cur+(cap-cur)*.04);var v=Math.round(cur);bar.style.transform='scaleX('+v/100+')';pc.textContent=v+'%'}
   function off(){if(gone)return;gone=true;e.classList.add('out');setTimeout(function(){e.remove()},320);if(first)INTRO3.drop()}
@@ -10851,7 +10855,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
   const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
-  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}hardReload()};window.__e2Box=()=>bx.slots;
+  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* blank slots open creation, not the world loader */if(!sv){sessionStorage.setItem('af-create',ACCT+':'+k);sessionStorage.removeItem('af-ldz')}else{sessionStorage.removeItem('af-create');try{const p=sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}}hardReload()};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
     if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해 레벨 10에 1차 전직, 레벨 40에 2차 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
@@ -10990,7 +10994,7 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
 function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
-  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
+  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
   /* b526: the village greeting is for a new hero; one who comes back is told where they are */
   log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
 // touch joystick
@@ -13513,8 +13517,11 @@ function crScroll(cv){/* parchment with torn edges, stains and two wooden roller
   if(ry+sr*1.2<H){const q=g.createRadialGradient(cx-sr*.3,ry+sr*.6,1,cx,ry+sr*.9,sr);q.addColorStop(0,'#e04a3a');q.addColorStop(.6,'#a01818');q.addColorStop(1,'#5a0808');g.fillStyle=q;g.beginPath();for(let k=0;k<=24;k++){const a=k/24*6.283,rr=sr*(.92+.08*Math.sin(k*2.7));g.lineTo(cx+Math.cos(a)*rr,ry+sr*.9+Math.sin(a)*rr)}g.fill();
     g.save();g.translate(cx,ry+sr*.9);g.strokeStyle='rgba(60,0,0,.6)';g.lineWidth=Math.max(1.5,sr*.07);g.beginPath();g.arc(0,0,sr*.66,0,6.283);g.stroke();g.fillStyle='rgba(70,0,0,.55)';
       /* an open hand: our mark for 손맛 */g.beginPath();g.ellipse(0,sr*.12,sr*.2,sr*.18,0,0,6.283);g.fill();for(let k=0;k<4;k++){g.save();g.translate((k-1.5)*sr*.105,-sr*.06);g.rotate((k-1.5)*.12);g.fillRect(-sr*.04,-sr*.3,sr*.08,sr*.3);g.restore()}g.save();g.translate(sr*.18,sr*.1);g.rotate(-.9);g.fillRect(-sr*.04,-sr*.22,sr*.08,sr*.22);g.restore();g.restore()}}
+/* b636: painted creation alcove; the original hall is an offline/entry3=0 fallback. */
+function crArt(){if(!document.documentElement.classList.contains('e3'))return null;if(!CRT.art){const im=new Image(),o=CRT.art={im,ready:false,bad:false};im.decoding='async';const refresh=()=>{const a=$('crHall');if(a)a.width=0};im.onload=()=>{o.ready=true;refresh()};im.onerror=()=>{o.bad=true;refresh()};im.src='portrait/bg/create3.webp?v=1'}return CRT.art}
+function crPaint(a,L){const o=crArt();if(!o||o.bad)return;const g=a.getContext('2d'),W=a.width,H=a.height;g.fillStyle='#100c09';g.fillRect(0,0,W,H);L.painted=true;if(!o.ready)return;const im=o.im,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc,foot=L.py-L.pr*.06,y=Math.max(H-h,Math.min(0,foot-h*.876));g.imageSmoothingQuality='high';g.drawImage(im,(W-w)/2,y,w,h);L.py=y+h*.876+L.pr*.06}
 function crFit(){const st=$('crStage'),a=$('crHall'),b=$('crFx');if(!st)return false;const d=Math.min(2,window.devicePixelRatio||1),w=Math.round(st.clientWidth*d),h=Math.round(st.clientHeight*d);if(w<20||h<20)return false;
-  if(a.width!=w||a.height!=h){a.width=b.width=w;a.height=b.height=h;CRT.hall=crHall(a)}
+  if(a.width!=w||a.height!=h){a.width=b.width=w;a.height=b.height=h;CRT.hall=crHall(a);crPaint(a,CRT.hall)}
   const sc=$('crScrollBg'),sb=sc&&sc.parentNode;if(sb){const sw=Math.round(sb.clientWidth*d),sh=Math.round(sb.clientHeight*d);if(sw>20&&sh>20&&(sc.width!=sw||sc.height!=sh)){sc.width=sw;sc.height=sh;crScroll(sc)}}return true}
 /* b496: every new hero starts as a 견습 모험가, so the figure, the 남성/여성 faces and the gear slots always show the squire;
    the 여명기사·숲그림자·별술사 tabs only explain the path chosen at level 10 */
@@ -13546,18 +13553,18 @@ function crFlame(g,x,y,s,t,k){g.save();g.globalCompositeOperation='lighter';cons
 function crHeroH(H,L){return Math.min(H*(document.documentElement.classList.contains('crw')&&matchMedia('(min-aspect-ratio:1/1) and (max-height:560px)').matches?.72:.6),L.py-H*.16)}
 function crFrame(){const st=$('start');if(!st||st.hidden){CRT.raf=0;return}CRT.raf=requestAnimationFrame(crFrame);const now=performance.now();if(now-(CRT.lt||0)<(MOBILE?40:30))return;CRT.lt=now;
   if(!crFit()||!CRT.hall)return;const c=$('crFx'),g=c.getContext('2d'),W=c.width,H=c.height,t=(now-CRT.t0)/1000,L=CRT.hall,cx=W/2,on=P.gender=='f'?'f':'m';g.clearRect(0,0,W,H);
-  g.save();g.globalCompositeOperation='lighter';const fl=.92+.05*Math.sin(t*1.7)+.03*Math.sin(t*5.3);let q=g.createLinearGradient(0,0,0,L.py);q.addColorStop(0,`rgba(255,226,170,${.04*fl})`);q.addColorStop(1,`rgba(255,214,140,${.24*fl})`);g.fillStyle=q;
+  if(!L.painted){g.save();g.globalCompositeOperation='lighter';const fl=.92+.05*Math.sin(t*1.7)+.03*Math.sin(t*5.3);let q=g.createLinearGradient(0,0,0,L.py);q.addColorStop(0,`rgba(255,226,170,${.04*fl})`);q.addColorStop(1,`rgba(255,214,140,${.24*fl})`);g.fillStyle=q;
   g.beginPath();g.moveTo(cx-L.pr*.25,0);g.lineTo(cx+L.pr*.25,0);g.lineTo(cx+L.pr*1.05,L.py);g.lineTo(cx-L.pr*1.05,L.py);g.closePath();g.fill();
   q=g.createRadialGradient(cx,L.py-L.pr*.1,0,cx,L.py-L.pr*.1,L.pr*1.2);q.addColorStop(0,`rgba(255,220,150,${.4*fl})`);q.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=q;g.save();g.translate(cx,L.py-L.pr*.1);g.scale(1,.3);g.translate(-cx,-(L.py-L.pr*.1));g.beginPath();g.arc(cx,L.py-L.pr*.1,L.pr*1.2,0,6.283);g.fill();g.restore();
   g.save();g.translate(cx,L.py-L.pr*.07);g.scale(1,.26);g.strokeStyle=`rgba(255,200,110,${.55+.2*Math.sin(t*2)})`;g.lineWidth=Math.max(1.5,L.pr*.018);g.beginPath();g.arc(0,0,L.pr*.7,0,6.283);g.stroke();
   for(let k=0;k<16;k++){const a=k/16*6.283+t*.25;g.fillStyle=`rgba(255,226,160,${.5+.4*Math.sin(t*3+k)})`;g.save();g.rotate(a);g.fillRect(L.pr*.6,-L.pr*.025,L.pr*.06,L.pr*.05);g.restore()}g.restore();
   for(let i=0;i<14;i++){const u=((t*.06+i*.071)%1),x=cx+Math.sin(i*2.3+t*.4)*L.pr*(.2+u*.7),y=L.py-u*L.py*.95;g.fillStyle=`rgba(255,236,190,${Math.sin(u*Math.PI)*.55})`;g.beginPath();g.arc(x,y,Math.max(1,W/500),0,6.283);g.fill()}g.restore();
-  L.tx.forEach((x,k)=>{if(x<0||x>W)return;crFlame(g,x,L.ty-L.th*.02,L.th*.55,t,k*2.7);for(let i=0;i<3;i++){const u=((t*.35+i/3+k*.17)%1);g.fillStyle=`rgba(255,${170+i*20},80,${(1-u)*.8})`;g.fillRect(x+Math.sin(t*3+i*2+k)*L.th*.3,L.ty-L.th*.6-u*L.th*3,2,2)}});
+  L.tx.forEach((x,k)=>{if(x<0||x>W)return;crFlame(g,x,L.ty-L.th*.02,L.th*.55,t,k*2.7);for(let i=0;i<3;i++){const u=((t*.35+i/3+k*.17)%1);g.fillStyle=`rgba(255,${170+i*20},80,${(1-u)*.8})`;g.fillRect(x+Math.sin(t*3+i*2+k)*L.th*.3,L.ty-L.th*.6-u*L.th*3,2,2)}})}
   const key=on+CRT.view;if(CRT.k!=key){if((CRT.k||'').slice(1)!=CRT.view)CRT.crAt=0;CRT.k=key;CRT.heroAt=0}
-  {const hh=crHeroH(H,L),R=Math.min(L.ar*.95,hh*.46,W*.3),C=crCrest(CRT.view,R),y=L.py-L.pr*.06-hh*.6,pu=.8+.12*Math.sin(t*1.3)+.05*Math.sin(t*3.1),fa=Math.min(1,(now-(CRT.crAt||(CRT.crAt=now)))/600);
+  if(!L.painted){const hh=crHeroH(H,L),R=Math.min(L.ar*.95,hh*.46,W*.3),C=crCrest(CRT.view,R),y=L.py-L.pr*.06-hh*.6,pu=.8+.12*Math.sin(t*1.3)+.05*Math.sin(t*3.1),fa=Math.min(1,(now-(CRT.crAt||(CRT.crAt=now)))/600);
     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.38*pu*fa;g.translate(cx,y);g.rotate(t*.05);g.drawImage(C.rays,-C.S/2,-C.S/2);g.rotate(-t*.11);g.globalAlpha=.28*pu*fa;g.drawImage(C.rays,-C.S/2,-C.S/2,C.S,C.S);g.rotate(t*.06);g.globalAlpha=.62*pu*fa;g.drawImage(C.o,-C.S/2,-C.S/2);g.restore()}
   const S=crHeroFrames(on);if(S){const n=S.f.length,fi=n>1?Math.floor(t*5)%(2*n-2):0,im=S.f[fi<n?fi:2*n-2-fi]||S.f[0],[x0,y0,w0,h0]=S.bb,hh=crHeroH(H,L),ww=hh*w0/h0;
-    g.save();g.globalAlpha=Math.min(1,(now-(CRT.heroAt||(CRT.heroAt=now)))/450);g.drawImage(im,x0,y0,w0,h0,cx-ww/2,L.py-L.pr*.06-hh,ww,hh);g.restore()}else CRT.heroAt=0}
+    g.save();g.globalAlpha=Math.min(1,(now-(CRT.heroAt||(CRT.heroAt=now)))/450);if(L.painted){const fy=L.py-L.pr*.06,rx=ww*.29,ry=Math.max(2,H*.012);g.save();g.translate(cx,fy-ry*.35);g.scale(1,ry/rx);const sh=g.createRadialGradient(0,0,0,0,0,rx);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}g.drawImage(im,x0,y0,w0,h0,cx-ww/2,L.py-L.pr*.06-hh,ww,hh);g.restore()}else CRT.heroAt=0}
 function crStart(){if(!CRT.raf)CRT.raf=requestAnimationFrame(crFrame)}
 function crView(c){CRT.view=c;const T=CR_TXT[c];$('crTit').textContent=T[0];$('crBody').innerHTML=T[2];$('crClsN').textContent=T[0];$('crClsS').textContent=T[1];$('crBody').parentNode.scrollTop=0;
   document.querySelectorAll('#crIcons .crIco').forEach(b=>b.classList.toggle('on',b.dataset.c==c));
@@ -17080,7 +17087,7 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
 
 addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){try{SND.pause()}catch(e){}if(started)save();CLOUD.push(true)}else{try{SND.wake()}catch(e){}}});addEventListener('pagehide',()=>{try{SND.pause()}catch(e){}});
 /* new character screen: a back button (and the phone's back gesture) returns to the character list */
-{const back=()=>{if(started)return;sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
+{const back=()=>{if(started)return;sessionStorage.removeItem('af-create');sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
 $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');openShop0(I.n)}};$('intOut').onclick=()=>exitShop();$('intCv').onclick=()=>{const I=window.__INT;if(I.on&&I.n&&!uiOpen)openShop0(I.n)};
 if(window.MOBSIZE)MOBSIZE(MT);
 requestAnimationFrame(loop);
@@ -17092,7 +17099,8 @@ if(ACCT)$('goBtn').focus();
     if(document.body.classList.contains('touch')){const g=()=>{removeEventListener('pointerdown',g,true);try{if(innerWidth>innerHeight&&!fsEl())goFull(true)}catch(e){}};addEventListener('pointerdown',g,true)}}}
 /* entry2 loading screen: lift it once the hero's drawn set, the ground textures and two frames are in (at once if the game did not start).
    On leaving, the zone is kept so a reload shows the right region's picture */
-if(window.LDSCR){if(!started)LDSCR.done();else{let f=0;const ld=()=>{let ok=GTX.n>=11;try{if(ok&&window.KSPR&&KSPR.wait({g:P.gender,cls:P.cls,eq:INV.eq},1))ok=false}catch(e){}if(ok&&++f>2){LDSCR.done();return}requestAnimationFrame(ld)};requestAnimationFrame(ld)}}
+function waitWorldLoading(){if(!window.LDSCR||waitWorldLoading.running)return;waitWorldLoading.running=true;let f=0;const ld=()=>{let ok=GTX.n>=11;try{if(ok&&window.KSPR&&KSPR.wait({g:P.gender,cls:P.cls,eq:INV.eq},1))ok=false}catch(e){}if(ok&&++f>2){LDSCR.done();return}requestAnimationFrame(ld)};requestAnimationFrame(ld)}
+if(window.LDSCR){if(!started)LDSCR.done();else waitWorldLoading()}
 /* B-062 결투 (?duel=1): 게임 쪽 연결. 규칙과 판정은 서버(functions/duel.js) */
 if(window.DUEL){const g=NPCS.find(p=>p.name=='결투 안내인 도하');if(g)g.say=['여기는 여명 결투장이오. 상대를 눌러 결투를 신청하거나 대화창에 /결투 라고 쓰시오.','결투장 밖으로 나가면 지는 것이고, 물약은 쓸 수 없소. 져도 잃는 것은 없소.']}
 if(window.DUEL)DUEL.init({P,rtdb:RTDB,cloud:CLOUD,net:{srv:()=>(srvOf()||SERVERS[0]).id,list:NET.list,get down(){return NET.down}},lay:()=>DLAY,slot:()=>SLOT,maxHp,maxMp,toast,log,float,save,closeUI,snd:(k,o)=>SND.play(k,o),pop:ptyPop,blocked:u=>SAFE.blocked(u),

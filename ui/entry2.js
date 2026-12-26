@@ -4,7 +4,7 @@
   if(!document.documentElement.classList.contains('e2'))return;
   const NO='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#c9a467" stroke-width="1.8"/><path d="M3.8 12.2 12.2 3.8" stroke="#c9a467" stroke-width="1.8"/></svg>';
   /* class roles for the character select panel: what the class does and what it fights with */
-  const ROLE={squire:['모든 모험가의 첫걸음','수련용 검 · 레벨 10에 첫 전직'],knight:['검과 방패의 근접 전사','한손검 · 양손검 · 단검'],
+  const ROLE={squire:['모든 모험가의 첫걸음','수련용 검 · 레벨 10에 1차 전직 · 레벨 40에 2차 전직'],knight:['검과 방패의 근접 전사','한손검 · 양손검 · 단검'],
     elf:['바람을 읽는 원거리 사냥꾼','활 · 사거리 4칸 · 연속 사격'],mage:['별빛 주문을 다루는 마법사','지팡이 · 화염구']};
   function login(){const ov=document.getElementById('login');if(!ov)return;const box=ov.querySelector(':scope>.box');if(!box||box.querySelector('.e2Brand'))return;
     const img=box.querySelector('.dkCrest img');if(img){img.src='portrait/bg/emblem.webp?v=1';img.width=img.height=320}

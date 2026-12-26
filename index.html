@@ -917,13 +917,14 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 @supports (width:1cqw){.crScroll{container-type:inline-size}#start.crt .crTxt{position:absolute;inset:0 0 25cqw 0;height:auto;max-height:none;padding-bottom:3cqw}}
 </style>
 <script>/* b403 HQ UI (?uihq=0 shows the previous look) */if(!/[?&]uihq=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/hq.css?v=426"><link rel="stylesheet" href="ui/pcentry.css?v=432">')</script>
-<script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=1"><\/script>')}</script>
+<script>/* 접속 화면 브랜딩 (entry2, b488 최종 승인 96.5점): login, character select and loading screen (?entry2=0 shows the previous look) */if(!/[?&]entry2=0\b/.test(location.search)){document.documentElement.classList.add('e2');document.write('<link rel="stylesheet" href="ui/entry2.css?v=3"><script src="ui/entry2.js?v=2"><\/script>')}</script>
 <script>if(!/[?&](uihq|pchud)=0\b/.test(location.search))document.write('<link rel="stylesheet" href="ui/pchud.css?v=425">')</script><script src="ui/pchud.js?v=425"></script><script src="ui/hq.js?v=432"></script>
 <script>/* b484 UI 개편 시안 484 (B-029·B-030, 97점, b486 실기기 확인 후 기본 ON). ?ui2=0 shows the build-483 layout; ?ui2nm=1 shows slot names under the icons on PC (variant A); B, names on hover, is the default) */if(!/[?&](uihq|ui2)=0\b/.test(location.search)){document.write('<link rel="stylesheet" href="ui/ui2.css?v=486">');if(/[?&]ui2nm=1\b/.test(location.search))document.documentElement.classList.add('ui2nm')}</script><script>window.UI3=!/[?&]ui3=0\b/.test(location.search);/* is the sideways-phone layout in use right now? */function ui3On(){return UI3&&!!document.body&&document.body.classList.contains('touch')&&innerHeight<=520&&innerWidth>innerHeight*1.05}if(UI3){document.documentElement.classList.add('ui3');{/* b553 폰 버튼 C안이 기본. ?hot10=0 은 552까지의 모습, 1·2 는 시안 A·B */const h=/[?&]hot10=([0-3])/.exec(location.search),k=h?+h[1]:3;if(k)document.documentElement.classList.add('hot10','hot10'+'abc'[k-1])}{/* b555 하단 창 무광 철색이 기본(버튼 C안과 한 벌). ?iron=0 이면 금색 창, 1 이면 메뉴 버튼만 금색 */const h=/[?&]iron=([0-2])/.exec(location.search),k=h?+h[1]:/[?&]hot10=[0-2]/.test(location.search)?0:2;if(k)document.documentElement.classList.add('iron','iron'+k)}document.write('<link rel="stylesheet" href="ui/ui3.css?v=629">')}</script>
 <script>/* b578 PC 하단 창을 폰과 같은 모양으로 (ui/pc3.css). ?pc3=0 이면 577까지의 금색 창 */if(!/[?&](uihq|pchud|ui2|pc3)=0\b/.test(location.search)&&document.documentElement.classList.contains('hot10')){document.documentElement.classList.add('pc3');document.write('<link rel="stylesheet" href="ui/pc3.css?v=578">');/* b596 PC 단축칸 14칸씩·아이템 이름·큰 가방 창 (ui/pc4.css). ?pc4=0 이면 595까지의 12칸 */if(!/[?&]pc4=0\b/.test(location.search)){document.documentElement.classList.add('pc4');document.write('<link rel="stylesheet" href="ui/pc4.css?v=615">')}}</script>
 <script>/* 폰 단축칸 한 쪽 12칸 (ui/hot12.css). ?hot12=0 이면 10칸 */if(!/[?&](uihq|hot12)=0\b/.test(location.search)&&document.documentElement.classList.contains('hot10c')){document.documentElement.classList.add('hot12');document.write('<link rel="stylesheet" href="ui/hot12.css?v=1">')}</script>
 <script>/* 폰 세로 화면을 가로와 같은 디자인으로 (ui/port3.css). ?port3=0 이면 예전 금색 세로 화면 */if(!/[?&](uihq|port3)=0\b/.test(location.search)&&['hot10c','iron2'].every(k=>document.documentElement.classList.contains(k))){document.documentElement.classList.add('port3');document.write('<link rel="stylesheet" href="ui/port3.css?v=1">')}</script>
 <script>/* 가로 폰의 캐릭터 만들기 배치 (ui/crwide.css). ?crwide=0 이면 예전 배치 */if(!/[?&]crwide=0\b/.test(location.search)){document.documentElement.classList.add('crw');document.write('<link rel="stylesheet" href="ui/crwide.css?v=1">')}</script>
+<script>/* Character selection R3; ?entry3=0 keeps R2. */if(document.documentElement.classList.contains('e2')&&!/[?&]entry3=0\b/.test(location.search)){document.documentElement.classList.add('e3');document.write('<link rel="stylesheet" href="ui/entry3.css?v=1">')}</script>
 <link rel="stylesheet" href="ui/shop.css?v=603"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=608"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
@@ -959,7 +960,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
   var t=Z[k],touch=matchMedia('(pointer:coarse)').matches;
   ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
   var TIPS=['자동사냥은 없어요. 한 번의 클릭과 한 걸음의 거리가 그대로 실력이 됩니다.','밤이 오면 언데드 몬스터가 더 강해져요. 해가 뜨면 다시 약해집니다.',
-    '+3까지는 강화가 반드시 성공해요. +4부터는 실패하면 장비가 사라지니 안전 주문서를 챙기세요.','레벨 10과 30에 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
+    '+3까지는 강화가 반드시 성공해요. +4부터는 실패하면 장비가 사라지니 안전 주문서를 챙기세요.','레벨 10에 1차 전직, 레벨 40에 2차 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
     '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 3개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 클릭한 채 아래로 끌었다 놓으면, 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
@@ -1152,7 +1153,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
   </form></div>
 <div class="ov" id="polOv" hidden role="dialog" aria-label="약관 및 정책"><div class="pnl polP"><div class="ph"><h3>약관 및 정책</h3><button class="x" id="polX" type="button" aria-label="닫기">닫기</button></div><div class="polT"><button type="button" data-p="terms">이용약관</button><button type="button" data-p="privacy">개인정보 처리방침</button><button type="button" data-p="rules">운영정책</button></div><div id="polB" tabindex="0"></div><p class="polF"><a id="polLink" href="policy/terms.html" target="_blank" rel="noopener">새 창에서 열기</a></p></div></div>
 <div class="ov dk" id="srvOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">서버 선택</h2><div class="dkOrn" id="srvWho"></div><div id="srvL"></div><p class="csHint">같은 서버에 있는 모험가끼리 서로 보이고 함께 다닐 수 있어요. 캐릭터는 모든 서버에서 함께 써요.</p></div></div>
-<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csIntro">돈보다 노력, 자동보다 손맛.<br>PC와 폰 브라우저에서 바로 즐기는 쿼터뷰 2D 판타지 MMORPG.<br>견습 모험가로 시작해 레벨 10과 30에 전직하며 내 손으로 강해져요.</p><p class="csHint">한 계정에 캐릭터를 3개까지 키울 수 있어요. 여명기사·숲그림자·별술사를 하나씩 키워 보세요.</p></div></div>
+<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csIntro"><b>돈보다 노력, 자동보다 손맛.</b><br>견습 모험가로 시작해 <b>레벨 10에 1차 전직, 레벨 40에 2차 전직</b>하며 내 손으로 강해져요.</p><p class="csHint">한 계정에 캐릭터를 3개까지 키울 수 있어요. 여명기사·숲그림자·별술사를 하나씩 키워 보세요.</p></div></div>
 <div class="ov dk crt" id="start">
   <div class="dkEmb"></div>
   <div class="box">
@@ -10617,7 +10618,7 @@ dkEmbers();
 /* character select: three spot-lit pedestals with each character standing in its real 3D look; empty slots hold a turning rune circle.
    Tap a character to see it in the panel below, tap again (or the start button) to enter; an empty slot opens character creation */
 const CSQ={
-  squire:['언젠가는 나도 진짜 여명기사가 될 거야.','수련용 검이라도 손에 익으면 든든해.','솔빛 마을 밖은 아직 무섭지만… 가 보자.','레벨 10만 되면 내 길을 고를 수 있대.'],
+  squire:['언젠가는 나도 진짜 여명기사가 될 거야.','수련용 검이라도 손에 익으면 든든해.','솔빛 마을 밖은 아직 무섭지만… 가 보자.','레벨 10에 첫 전직, 레벨 40에 두 번째 전직이야.'],
   knight:['오늘도 방패는 녹슬지 않았다.','앞은 내가 막는다. 뒤만 부탁해.','검이 무거울수록 마음은 가벼워지지.','쓰러져도 다시 일어서면 그만이다.'],
   elf:['바람이 길을 알려줄 거야.','숲의 소리가 오늘은 조금 시끄럽네.','화살 하나면 충분해. 바람이 나머지를 해 줄 테니.','달빛 아래에선 내 활이 더 빛나.'],
   mage:['불꽃은 아직 꺼지지 않았어.','책장을 넘길 때마다 세상이 조금씩 넓어져.','마나가 차오르는 소리, 들려?','주문은 짧게, 생각은 길게.']};
@@ -10784,11 +10785,11 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   {const sv=srvOf();if(sv){const c=document.createElement('button');c.className='srvChip';c.textContent=`☀ ${sv.name} 서버 · 변경`;c.onclick=()=>{sessionStorage.removeItem('af-srv');showServers()};W2.append(c)}}
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
-  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src='portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
+  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
   const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* entry2 loading screen picture */try{const p=sv&&sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}hardReload()};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
-    if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해서 레벨 10에 여명기사·숲그림자·별술사로 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
+    if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해 레벨 10에 1차 전직, 레벨 40에 2차 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
     const cl=(CLS[sv.cls]||CLS.squire).t;
     const row=(a,b)=>{const t=document.createElement('dt');t.textContent=a;const d=document.createElement('dd');d.textContent=b;return[t,d]};
     const h=document.createElement('h3');h.textContent=sv.nm||'이름 없음';const dl=document.createElement('dl');
@@ -10819,7 +10820,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
     cols.push(c);stage.append(c)});
   /* feet on the pedestal in any orientation: the pedestal sits just above the name plate, the figure stands on its centre, the fire ring circles it */
   const csLay=()=>{for(const c of cols){const H=c.clientHeight,W=c.clientWidth;if(!H||!W)continue;const pl=c.querySelector('.plate'),pe=c.querySelector('.ped'),fg=c.querySelector('.fig'),px=c.querySelector('.pfx');
-      const plH=pl.offsetHeight,pw=Math.min(W*.72,H*.34),ph=pw/4.2,pb=plH+Math.max(4,H*.012);pe.style.left=pe.style.right='auto';pe.style.width=pw+'px';pe.style.height=ph+'px';pe.style.aspectRatio='auto';pe.style.left=((W-pw)/2)+'px';pe.style.bottom=pb+'px';
+      const e3=document.documentElement.classList.contains('e3'),plH=pl.offsetHeight,pw=e3?Math.min(W*.89,H*.42):Math.min(W*.72,H*.34),ph=pw/4.2,pb=plH+Math.max(e3?7:4,H*.012);pe.style.left=pe.style.right='auto';pe.style.width=pw+'px';pe.style.height=ph+'px';pe.style.aspectRatio='auto';pe.style.left=((W-pw)/2)+'px';pe.style.bottom=pb+'px';
       const pc=pb+ph*.5;fg.style.bottom=pc+'px';if(px)px.style.bottom=(pc-.22*px.offsetHeight)+'px'}try{csStone(stage,cols,sel)}catch(e){console.warn('stone',e)}};
   csLay();requestAnimationFrame(csLay);setTimeout(csLay,300);if(!window.__csLayOn){window.__csLayOn=1;addEventListener('resize',()=>{try{window.__csLay&&window.__csLay()}catch(e){}})}window.__csLay=csLay;
   const first=bx.slots.findIndex(v=>v);select(first>=0?first:0);
@@ -10883,8 +10884,8 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
 };
   /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
-    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
-    im.onerror=()=>{try{run3D(k)}catch(e){}};/* entry2: portraits repainted to match the in-game heroes (portrait/img2); ?entry2=0 keeps the old ones */im.src=document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
+    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(!document.documentElement.classList.contains('e3')&&im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
+    const e3=document.documentElement.classList.contains('e3');let retried=false;im.onerror=()=>{if(e3&&!retried){retried=true;im.src=`portrait/img2/${key}.webp?v=1`;return}try{run3D(k)}catch(e){}};im.src=e3?`portrait/img3/${key}.webp?v=1`:document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 /* b385 계정 관리: change the password, make a recovery code (server accounts only) */
@@ -13388,7 +13389,7 @@ function crLook(g){return{g,cls:'squire',eq:CR_GEAR.squire}}
 /* b492: the new-character stage and the 남성/여성 buttons show the painted portraits (portrait/img2, approved in b488) like the character list,
    not the old 3D figure. ?entry2=0 keeps the 3D figure. */
 function crPortrait(g){if(!document.documentElement.classList.contains('e2'))return null;const key=`squire_${g=='f'?'f':'m'}`,C=CRT.pt||(CRT.pt={});let o=C[key];
-  if(!o){o=C[key]={ok:0,bad:0};const im=new Image();im.decoding='async';im.onload=()=>{o.ok=1;o.im=im};im.onerror=()=>{o.bad=1};im.src=`portrait/img2/${key}.webp?v=1`}return o}
+  if(!o){o=C[key]={ok:0,bad:0};const im=new Image();im.decoding='async';im.onload=()=>{o.ok=1;o.im=im};const e3=document.documentElement.classList.contains('e3');let retried=false;im.onerror=()=>{if(e3&&!retried){retried=true;im.src=`portrait/img2/${key}.webp?v=1`;return}o.bad=1};im.src=e3?`portrait/img3/${key}.webp?v=1`:`portrait/img2/${key}.webp?v=1`}return o}
 function crPortraitFrames(g){const o=crPortrait(g);if(!o)return null;if(o.bad)return null;if(!o.ok)return 0;
   if(!o.S){const im=o.im,w=im.naturalWidth,h=im.naturalHeight,t=Math.round(h*.1);/* one fixed frame for every portrait so all heroes stand at the same scale, feet on the ring */o.S={f:[im],bb:[0,t,w,h-t]}}return o.S}
 function crPortraitBust(g){const o=crPortrait(g);if(!o)return null;if(o.bad)return null;if(!o.ok)return 0;if(o.bust)return o.bust;

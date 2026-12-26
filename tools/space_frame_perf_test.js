@@ -27,11 +27,11 @@ if(countOps){const a='stop:(x,y)=>.5*(1+.9*Math.abs(Math.sin(2*Math.atan2(y,x)))
 const replacements=[
  ['function scenario(kind,n,formation,seed,fps,seconds){','function scenario(kind,n,formation,seed,fps,seconds,variant="static"){'],
  ['const e=boot(),{S,P}=e,random=rng(seed),L=[];','const e=boot(),{S,P}=e,random=rng(seed),L=[];if(variant==="wall")e.walls.push([102.7,103.2,97.5,100.6],[102.7,103.2,102,104]);'],
- ['const warm=seconds===48?20:25,kill=seconds-8;',`const durations=[],cpuFrames=[],warmFrames=[],killDurations=[],top=[];let trace=2166136261;
+ ['const warm=seconds===48?20:25,kill=seconds-8;',`const WORLD=L.concat(Array.from({length:window.worldN||0},(_,i)=>{const m=e.mob(i%2?"orc":"scorp",100+i%70,100+Math.floor(i/70));if(i%5===0)m.lay=1;if(i%7===0)m.dead=true;return m}));const durations=[],cpuFrames=[],warmFrames=[],killDurations=[],top=[];let trace=2166136261;
  const bits=new Float64Array(1),words=new Uint32Array(bits.buffer);
  const mix=v=>{bits[0]=v;trace=Math.imul(trace^words[0],16777619);trace=Math.imul(trace^words[1],16777619)};
  const warm=seconds===48?20:25,kill=seconds-8;`],
- ['S.begin(L,dt);','const cpu0=window.threadCpu?window.threadCpu():null,timer=performance.now();S.begin(L,dt);if(variant!=="static"&&t>=4&&t%8<1.25){const a=Math.floor(t/8)*1.9;S.hero(Math.cos(a)*2.4*dt,Math.sin(a)*2.4*dt,.26,dt)}const begun=performance.now();'],
+ ['S.begin(L,dt);','const cpu0=window.threadCpu?window.threadCpu():null,timer=performance.now();S.begin(WORLD,dt);if(variant!=="static"&&t>=4&&t%8<1.25){const a=Math.floor(t/8)*1.9;S.hero(Math.cos(a)*2.4*dt,Math.sin(a)*2.4*dt,.26,dt)}const begun=performance.now();'],
  ['S.end(dt);',`const moved=performance.now();S.end(dt);const ended=performance.now(),duration=ended-timer;
  durations.push(duration);if(cpu0!==null)cpuFrames.push((window.threadCpu()-cpu0)/1000);if(t>=2)warmFrames.push(duration);if(t>=kill&&t<kill+1)killDurations.push(duration);
  if(top.length<8||duration>top[top.length-1].ms){top.push({t,ms:duration,begin:begun-timer,go:moved-begun,end:ended-moved});top.sort((a,b)=>b.ms-a.ms);if(top.length>8)top.pop()}
@@ -50,7 +50,7 @@ const cases=mode==='r11-wall'?[['mix',40,'ring',18,60,48,'wall'],['scorp',40,'ri
 (async()=>{
  if(runtime==='node'){
   for(const args of cases){
-   const c={CROWD:{on:false,width:()=>30,pick:()=>null},location:{search:'?space=e12'+(process.env.SPACE_FLAGS||'')},performance,console,threadCpu:typeof process.threadCpuUsage==='function'?()=>{const t=process.threadCpuUsage();return t.user+t.system}:null};c.window=c;vm.createContext(c);
+   const c={worldN:Number(process.env.SPACE_WORLD||0),CROWD:{on:false,width:()=>30,pick:()=>null},location:{search:'?space=e12'+(process.env.SPACE_FLAGS||'')},performance,console,threadCpu:typeof process.threadCpuUsage==='function'?()=>{const t=process.threadCpuUsage();return t.user+t.system}:null};c.window=c;vm.createContext(c);
    // No host Math or Map injected: the engine uses the context's native V8 intrinsics.
    c.r9ops={hypot:0,shape:0,sep:0,full:0,stop:0};for(const n of ['world/spacemeta.js','world/space.js']){let src=fs.readFileSync(path.join(root,n),'utf8');if(countOps&&n==='world/space.js')for(const [a,b] of [['hyp=Math.hypot','hyp=(x,y)=>{window.r9ops.hypot++;return Math.hypot(x,y)}'],['const shp=m=>{','const shp=m=>{window.r9ops.shape++;'],['const sep=(x,y,px,py,ox,oy,qx,qy)=>{','const sep=(x,y,px,py,ox,oy,qx,qy)=>{window.r9ops.sep++;'],['const full=(m,a)=>{','const full=(m,a)=>{window.r9ops.full++;']]){assert(src.includes(a),a);src=src.replace(a,b)}if(stages&&n==='world/space.js'){const end='})();';assert(src.trimEnd().endsWith(end));src=src.trimEnd().slice(0,-end.length)+`
 const q10={};window.q10=q10;const wr10=(name,fn)=>function(...args){const at=window.threadCpu(),v=fn(...args),d=(window.threadCpu()-at)/1000,z=q10[name]||(q10[name]={n:0,ms:0,max:0,over4:0,over8:0,over16:0});z.n++;z.ms+=d;if(d>z.max)z.max=d;if(d>4)z.over4++;if(d>8)z.over8++;if(d>16)z.over16++;return v};
@@ -67,7 +67,7 @@ place=wr10('place',place);if(typeof placeLater==='function')placeLater=wr10('pla
  try{
   for(const args of cases){
    const page=await browser.newPage();await page.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Offline AI performance test</title>'}));await page.goto('http://sonmat.test/?space=e12'+(process.env.SPACE_FLAGS||''));
-   await page.evaluate(()=>{window.CROWD={on:false,width:()=>30,pick:()=>null}});
+   await page.evaluate(n=>{window.worldN=n;window.CROWD={on:false,width:()=>30,pick:()=>null}},Number(process.env.SPACE_WORLD||0));
    for(const n of ['world/spacemeta.js','world/space.js'])await page.addScriptTag({content:fs.readFileSync(path.join(root,n),'utf8')});
    await page.addScriptTag({content:script+'\nwindow.runScenario=scenario;'});
    const out=await page.evaluate(args=>{const t=performance.now();const r=window.runScenario(...args);return {...r,elapsed:performance.now()-t}},args);

@@ -14948,7 +14948,7 @@ const GT=[],GTS=1024,GC=new Map();
    the camera: the chunks on screen first, then one neighbour at a time while you walk, kept in a small cache. Dungeon and tower
    floors use the same chunks, keyed by layer */
 /* R12: keep the completed ground image until its equally detailed replacement is ready. */
-const R12GFX=!/[?&]r12render=0\b/.test(location.search),G12VIS=new Set();
+const R12GFX=!/[?&]r12render=0\b/.test(location.search),R13WATER=/[?&]r13water=1\b/.test(location.search),G12VIS=new Set();
 function gProtect12(cx0,cx1,cy0,cy1){G12VIS.clear();for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++)G12VIS.add(gKey(cx,cy))}
 const GCH=1024,GCK=new Map(),MGS=(()=>{const v=+new URLSearchParams(location.search).get('mgs');return v>=.5&&v<=2?v:window.SHARPON?1.2:.8})();let gJump=1,gPre=0,GJOB=null;
 function buildLayGround(l){LAYS[l].G=1}
@@ -14973,7 +14973,7 @@ function gLook(cx,cy){if(DLAY||!window.CLARITY||!CLARITY.on)return null;const k=
 let GSF=0;
 function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(2,k));
   if(gFit.k!==w){gFit.k=w;gFit.c=0}if(!gJump&&++gFit.c<20)return;/* wait until the size holds still */
-  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&GJOB.D.cl){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(GPARK&&GPARK.D.cl)gUnpark();if(R12GFX)return;for(const[k0,t]of GCK)if(t.cl){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
+  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&GJOB.D.cl){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(GPARK&&GPARK.D.cl)gUnpark();if(R12GFX)return;for(const[k0,t]of GCK)if(t.cl){gDispose13(t);GCK.delete(k0);gJump=1}}
 /* going full screen or turning the phone changes what the screen shows: look again for a few seconds (not on every resize: the keyboard is one too) */
 for(const e of['fullscreenchange','webkitfullscreenchange','orientationchange'])(e[0]=='o'?window:document).addEventListener(e,()=>{gFit.n=0;gFit.t=0});
 function groundInit(){if(GINIT)return;GINIT=1;
@@ -15009,9 +15009,11 @@ function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R
   const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g}}
-function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
+function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);gDispose13(o,t)}}GCK.set(J.k,t);
   /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
-  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if((!GPRE||!GPRE.keys.has(k))&&(!R12GFX||k!==J.k&&!G12VIS.has(k))){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
+  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if((!GPRE||!GPRE.keys.has(k))&&(!R12GFX||k!==J.k&&!G12VIS.has(k))){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);gDispose13(t0)}return t}
+/* Release only canvases owned by an evicted completed chunk; the visible replacement is untouched. */
+function gDispose13(t,keep){const w=t.wl;t.c.width=t.c.height=0;if(R13WATER&&w&&w!==t.c&&(!keep||w!==keep.wl&&w!==keep.c))w.width=w.height=0}
 /* b620: walking off soon after arriving, the chunk being painted ahead was often another one than the one about to come on screen, and that one was then painted
    whole in one frame (0.3 s and up). Now the job under way is set aside (GPARK, one at most) for the chunk that comes into view first, and taken up again
    after it. ?gpark=0 = the way before, for a comparison */
@@ -15071,7 +15073,7 @@ function gPace(J,sx,sy,ex,ey){const G=GSOFT;if(!G.on||!GDRAIN||G.dt>.0125||GCK.h
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
 if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(s=>CLARITY.warm(s));
-  for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();gUnpark();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
+  for(const t of GCK.values())gDispose13(t);GCK.clear();gUnpark();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
 /* river current: short bright streaks drifting downstream */
 function drawRiverFx(){const NW=!DLAY&&SEAF0&&WTRON();if(NW&&WATERFX.lift&&window.DAYNIGHT){const L=[],x0=camX+OX;for(let cy=Math.floor(camY/GCH);cy*GCH<camY+H;cy++)for(let cx=Math.floor(x0/GCH);cx*GCH<x0+W;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.wl)L.push([t.wl,cx*GCH-x0,cy*GCH-camY,t.c.width/t.s])}WATERFX.night(ctx,L,DAYNIGHT.k)}if(NW)WATERFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,FX:RFX,RM:RIVM,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});if(NW&&STRON())SEAFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q]||NW&&WATERFX.on(q))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
   const fx=RFX[q*2],fy=RFX[q*2+1],sx=(fx-fy)*HW,sy=(fx+fy)*HH,h=hash(i+3,j+11);for(let k=0;k<2;k++){const u=((time*.55+h+k*.5)%1),px=X+(hash(i+k,j)-.5)*20+sx*(u-.5),py=Y+HH+(hash(i,j+k)-.5)*9+sy*(u-.5),a=Math.sin(u*Math.PI)*.45;
@@ -16646,7 +16648,7 @@ function draw(){
         /* near a stairway the far side comes first, unless the hero is walking toward a gap in the ground on this side */
         if(GPRE){const x=best&&best[0]*GCH,y=best&&best[1]*GCH;if(!best||!((P.vx||P.vy)&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160))GJOB=gNext();if(GJOB)best=null}
         if(best&&GCK.size>=GLIM()+(GPRE?3:0)&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1||GPRE&&GPRE.keys.has(k))continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
-          if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
+          if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);gDispose13(t)}}
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
@@ -16965,7 +16967,7 @@ function fpsTick(now){if(!FPSM.on)return;const ft=now-(FPSM.last||now);FPSM.last
   if(FPSM.t>=500){const k=Math.max(1,FPSM.k);$('fpsBox').textContent=`FPS ${Math.round(FPSM.n*1000/FPSM.t)} · 최대 ${Math.round(FPSM.mx)}ms · 화질 ${['높음','보통','낮음'][LQ]||LQ} · JS ${(FPSM.js/k).toFixed(1)}(그림 ${(FPSM.dr/k).toFixed(1)})ms · ${cv.width}x${cv.height} · 크기변경 ${RSZN}`;FPSM.n=FPSM.t=FPSM.mx=FPSM.js=FPSM.dr=FPSM.k=0}}
 const FPSW={t:0,n:0,bad:0};
 /* before reloading (login, logout, exit), hand the big canvases back so the new page does not start while the old one still holds GPU memory */
-function hardReload(){try{for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();ground.width=ground.height=0;cv.width=cv.height=0}catch(e){}location.reload()}
+function hardReload(){try{for(const t of GCK.values())gDispose13(t);GCK.clear();ground.width=ground.height=0;cv.width=cv.height=0}catch(e){}location.reload()}
 const ERRS=[];let DIAG=false;try{DIAG=localStorage.getItem('ashen-frontier-diag')=='1'}catch(e){}
 function showErr(m){m=String(m).slice(0,160);if(ERRS.includes(m))return;ERRS.push(m);if(ERRS.length>4)ERRS.shift();const b=$('errBox');b.textContent='오류: '+ERRS.join('\n');b.hidden=!DIAG}
 function setDiag(on){DIAG=on;try{localStorage.setItem('ashen-frontier-diag',on?'1':'0')}catch(e){}$('ver').hidden=!on;$('errBox').hidden=!on||!ERRS.length;$('escDiag').textContent=on?'진단 표시 끄기':'진단 표시 켜기'}

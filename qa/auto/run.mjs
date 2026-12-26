@@ -15,7 +15,7 @@ const jobs=[];
 for(let n=1;n<=REP;n++)for(const d of DEV)CLS.forEach((c,i)=>{if(what!='crowd')jobs.push({n,d,c,w:'func'});if(what!='func'&&(i==0||what=='crowd'))jobs.push({n,d,c,w:'crowd'})});
 const VIEW={pc:{viewport:{width:1366,height:768}},phone:{viewport:{width:915,height:412},deviceScaleFactor:2,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'}};
 const LIVE=/sonmat-online[^/]*\.(firebasedatabase\.app|firebaseio\.com|cloudfunctions\.net)|projects\/sonmat-online\b/;
-const browser=await chromium.launch({headless:!a.includes('--show'),proxy:proxy?{server:proxy}:undefined,args:['--enable-precise-memory-info']});
+const browser=await chromium.launch({headless:!a.includes('--show'),proxy:proxy?{server:proxy,bypass:'localhost,127.0.0.1'}:undefined,args:['--enable-precise-memory-info']});
 const all=[];let bad=0;
 for(const j of jobs){const ctx=await browser.newContext(VIEW[j.d]),p=await ctx.newPage(),out=[],errs=[];
   await ctx.route(u=>LIVE.test(u.href),r=>{out.push(r.request().url().slice(0,120));r.abort()});p.on('pageerror',e=>errs.push(e.message));

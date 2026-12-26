@@ -201,7 +201,7 @@ let rel=0;/* counts every place given back */const FULL=new Map();/* kind of mon
 const VACP=[0,0];/* the place at the front that was given up last */
 /* where somebody last stood at the front: a gap that is just wide enough is found there at once, however the search happens to lie */
 const LEFT=[],DEATH=[];
-const free_=m=>{const s=m._sp;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0};
+const free_=m=>{const s=m._sp;s.assist=null;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0};
 const wipe=m=>{const s=m._sp;free_(m);s.no=0;s.stop=0;s.bl=0;s.yu=0;s.cl=0;s.v=0};
 /* may m have the ground (px,py: its side there) at (x,y): on open ground, on nobody who stands, on no landing place. 0: yes, else what is wrong: 1 not a number, 2 wall, 3 a body, 4 a landing place */
 function wrong(m,x,y,px,py){if(!(isFinite(x)&&isFinite(y)&&isFinite(px)&&isFinite(py)))return 1;if(!G.free(x,y))return 2;for(const o of near(x,y,NR(m),NB))if(o!==m&&stands(o)&&sep(x,y,px,py,o.x,o.y,o._sp.px,o._sp.py)<need(m,o)-.05)return 3;for(const o of AIR){const g=o._sp.g;if(o!==m&&g&&sep(x,y,px,py,g[0],g[1],g[2],g[3])<need(m,o)-.05)return 4}return 0}
@@ -430,6 +430,109 @@ function stroll(m,d,R){const s=m._sp,P=G.P;if(now<strT||s.ask)return false;
 /* R3 candidate: when a melee front falls, try the actual newly freed ground
    before a broad replan. Prefer a direct unobstructed approach, never steal a
    reservation or shorten the player's escape window. */
+/* R4: only a real vacancy can start a local yield. One waiting round body
+   voluntarily walks aside; its neighbour follows a short checked path.
+   No attack slots, attack ranges, body sizes or ordinary approach scores change. */
+const YD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+let yieldJob=null;
+function yieldClear(m,x,y,skip,shift){
+  const P=G.P;if(!G.free(x,y)||trunk(x,y)||hsep(m,x,y,0,0,P.x,P.y)<nh(m))return false;
+  for(const o of ALL){if(o===m||o._sp.air||o.dead)continue;
+    const s=o._sp,ox=o===skip?shift?.[0]:o.x,oy=o===skip?shift?.[1]:o.y;
+    if(ox!=null&&hyp(x-ox,y-oy)<NR(m)+.4&&sep(x,y,0,0,ox,oy,s.px,s.py)<need(m,o)*.925)return false;
+    const g=s.g;if(g&&o!==skip&&hyp(x-g[0],y-g[1])<NR(m)+.4&&sep(x,y,0,0,g[0],g[1],g[2],g[3])<need(m,o)*.925)return false;
+  }
+  for(const o of FOLK){if(hyp(x-o.x,y-o.y)<NR(m)+.4)return false}
+  for(const o of AIR){const g=o._sp.g;if(g&&sep(x,y,0,0,g[0],g[1],g[2],g[3])<need(m,o)*.925)return false}
+  return true
+}
+function yieldLine(m,x,y,gx,gy,skip,shift){
+  const n=Math.max(1,Math.ceil(hyp(gx-x,gy-y)/.065));for(let i=1;i<=n;i++)if(!yieldClear(m,x+(gx-x)*i/n,y+(gy-y)*i/n,skip,shift))return false;return true
+}
+function yieldPath(m,g,skip){
+  const Q=.14,N=61,C=30,sz=N*N,x0=m.x,y0=m.y,start=C*N+C;
+  const xy=k=>[x0+(k%N-C)*Q,y0+(Math.floor(k/N)-C)*Q],H=k=>{const [x,y]=xy(k);return hyp(x-g[0],y-g[1])};
+  const F=new Float64Array(sz).fill(Infinity),pr=new Int32Array(sz).fill(-1),done=new Uint8Array(sz),cache=new Int8Array(sz);
+  const ok=k=>cache[k]===0?(cache[k]=yieldClear(m,...xy(k),skip,null)?1:-1)>0:cache[k]>0;
+  F[start]=0;let pending=[start],end=-1,n=0;
+  while(pending.length&&n<160){
+    pending.sort((a,b)=>F[b]+H(b)-F[a]-H(a));const k=pending.pop();if(done[k])continue;done[k]=1;n++;
+    const [x,y]=xy(k);if(F[k]+H(k)>4.2)continue;
+    if(H(k)<=Q*1.6&&yieldLine(m,x,y,...g,skip,null)){end=k;break}
+    for(const [u,v] of YD){const i=k%N+u,j=Math.floor(k/N)+v;if(i<0||i>=N||j<0||j>=N)continue;
+      const h=j*N+i,f=F[k]+hyp(u,v)*Q;if(done[h]||f>=F[h]||f+H(h)>4.2||!ok(h)||!yieldClear(m,x+u*Q/2,y+v*Q/2,skip,null))continue;
+      F[h]=f;pr[h]=k;pending.push(h)
+    }
+  }
+  S.stat.yieldSearch=(S.stat.yieldSearch||0)+n;
+  if(end<0)return null;const p=[g];for(let k=end;k!==start;k=pr[k])p.push(xy(k));return p.reverse()
+}
+function yieldRoute(m,path,o,b){
+  let x=m.x,y=m.y;const p=[];while(path.length){let i=path.length-1;while(i>=0&&!yieldLine(m,x,y,...path[i],o,b))i--;if(i<0)return null;const q=path[i];p.push(q);x=q[0];y=q[1];path=path.slice(i+1)}return p
+}
+const yieldWait=m=>m&&!m.dead&&m._sp.in&&m._sp.h===2&&!m._sp.tight&&!m._sp.air&&!m.t.boss&&!m.t.guard&&!m.t.ranged&&!m.act&&!(m.ak>0)&&!shp(m).c;
+function yieldVacancy(){
+  if(yieldJob){const j=yieldJob;if(j.m.dead||j.o.dead||!j.m._sp.assist||!j.o._sp.in||!j.done&&!j.o._sp.assist||now>j.until||now-hwant<.3||HV[2]>0||hyp(G.P.x-j.hx,G.P.y-j.hy)>=.25||layer!==j.layer){if(j.m._sp.assist)free_(j.m);if(j.o._sp.assist)free_(j.o);yieldJob=null}return}
+  if(MV.length<28||HV[2]>0||!MV.some(o=>o.t.ranged)||!DEATH.length||now-hwant<.3)return;
+  const fresh=DEATH.filter(q=>!q.yDone&&q[2]-now>3.65);if(!fresh.length)return;for(const q of fresh)q.yDone=true;
+  /* If a normal direct fill exists, keep the R3 rule. */
+  const waiters=MV.filter(yieldWait);
+  /* Let the ordinary engine handle short paths, including long-bodied units. */
+  for(const q of fresh)for(const m of MV){
+    const t=m._sp;if(m.dead||t.h!==2||t.tight||m.t.ranged||m.act||m.ak>0||hyp(m.x-q[0],m.y-q[1])>3)continue;
+    for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
+      const x=q[0]+u*.15,y=q[1]+v*.15;
+      if(!S.fits(m,x,y)||!open(m,x,y))continue;
+      if(straight(m,x,y)&&turns(m,[x,y]))return;
+    }
+  }
+  const options=[];
+  for(const q of fresh){
+    for(const m of waiters){if(hyp(m.x-q[0],m.y-q[1])>3.8)continue;
+      for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++){
+        const x=q[0]+u*.15,y=q[1]+v*.15,g=[x,y];
+        if(!S.fits(m,x,y)||!open(m,x,y))continue;
+        if(straight(m,x,y))return;
+        options.push({m,g,d:hyp(m.x-x,m.y-y)})
+      }
+    }
+  }
+  options.sort((a,b)=>a.d-b.d);let tries=0;
+  for(const {m,g} of options.slice(0,8)){
+    const blockers=waiters.filter(o=>o!==m&&shp(o).r>=shp(m).r*1.15&&hyp(o.x-m.x,o.y-m.y)<2.9&&hyp(o.x-g[0],o.y-g[1])<3.4).sort((a,b)=>hyp(a.x-g[0],a.y-g[1])-hyp(b.x-g[0],b.y-g[1]));
+    for(const o of blockers.slice(0,2)){if(++tries>3)return;
+      const p=yieldPath(m,g,o);if(!p)continue;
+      let len=0,px=m.x,py=m.y;for(const z of p){len+=hyp(z[0]-px,z[1]-py);px=z[0];py=z[1]}
+      if(len<2.4)continue;
+      for(const l of[.5,.7])for(let i=0;i<12;i++){
+        const a=i*TAU/12,x=o.x+cos(a)*l,y=o.y+sin(a)*l,b=[x,y];
+        if(!G.free(x,y)||!clear(o,x,y,1)||!open(o,x,y)||!straight(o,x,y)||!yieldLine(o,o.x,o.y,x,y)||hyp(x-G.P.x,y-G.P.y)<=reachC(o,x-G.P.x,y-G.P.y))continue;
+        const route=yieldRoute(m,p,o,b);if(!route)continue;
+        go2(o,b,2);if(!o._sp.g)return;
+        go2(m,g,1);if(!m._sp.g){free_(o);return}
+        yieldJob={m,o,until:now+5.2,hx:G.P.x,hy:G.P.y,layer,done:false};
+        o._sp.assist={job:yieldJob,path:[b],kind:2};m._sp.assist={job:yieldJob,path:route,kind:1};
+        S.stat.yieldStart=(S.stat.yieldStart||0)+1;return
+      }
+    }
+  }
+}
+function yieldGo(m,dt){const s=m._sp,a=s.assist;if(!a)return null;const j=a.job,P=G.P;
+  if(!s.g||m.dead||m.act||m.ak>0||now>j.until||now-hwant<.3||HV[2]>0||hyp(P.x-j.hx,P.y-j.hy)>=.25||layer!==j.layer){free_(m);return null}
+  if(a.kind===1&&!j.done){s.v=0;return 2}
+  const q=a.path[0],dx=q[0]-m.x,dy=q[1]-m.y,d=hyp(dx,dy);
+  if(d<.012){a.path.shift();if(a.path.length)return 2;
+    if(!full1(m)||a.kind===1&&!can(m)){free_(m);return 2}
+    const k=a.kind;s.assist=null;settle(m,k);if(k===2){j.done=true;s.mvt=now+5;s.nw=now+5}else S.stat.yieldFill=(S.stat.yieldFill||0)+1;
+    return k===1?0:2
+  }
+  const h=Math.atan2(dy,dx),e=turn(h,s.hd);s.hd=abs(e)>10*dt?s.hd+Math.sign(e)*10*dt:h;
+  if(abs(e)>.35){s.v=Math.max(0,s.v-dt/.12);return 2}
+  s.v=Math.min(1,s.v+dt/.14);const l=Math.min(d,G.speed(m)*s.v*dt);
+  if(!yieldLine(m,m.x,m.y,m.x+dx*l/d,m.y+dy*l/d)||!walk(m,dx*l/d,dy*l/d)){a.stuck=(a.stuck||0)+dt;if(a.stuck>.45)free_(m);return 2}
+  a.stuck=0;s.mvd=1;return 2
+}
+
 function takeDeath(m){const s=m._sp,P=G.P;if(s.h!==2||s.tight||m.t.ranged||m.ak>0||m.act||HV[2]>0||!DEATH.length||!MV.some(o=>o.t.ranged&&!o.dead))return false;
   for(const q of DEATH.slice().sort((a,b)=>hyp(m.x-a[0],m.y-a[1])-hyp(m.x-b[0],m.y-b[1]))){
     if(q[2]<now||q[3]!==layer||hyp(P.x-q[4],P.y-q[5])>=K.shift||hyp(m.x-q[0],m.y-q[1])>4)continue;
@@ -441,7 +544,7 @@ function takeDeath(m){const s=m._sp,P=G.P;if(s.h!==2||s.tight||m.t.ranged||m.ak>
     }
   }
   return false}
-function plan(m){const s=m._sp,P=G.P;S.stat.plan++;if(m.dead||!s.on||s.h===1||s.h===3){s.two=0;return}const old=s.g;s.g=null;const d=cdist(m);let f1=false;
+function plan(m){const s=m._sp,P=G.P;S.stat.plan++;if(s.assist||yieldJob&&yieldJob.done&&yieldJob.o===m&&yieldJob.m._sp.assist)return;if(m.dead||!s.on||s.h===1||s.h===3){s.two=0;return}const old=s.g;s.g=null;const d=cdist(m);let f1=false;
   /* somebody has fallen and the hero makes for the gap: for the first two seconds nobody new sets out to shut it again. Whoever is on his way already goes on */if(K.gapt&&s.h===2&&now-hwant<.3&&now-hwant0<K.gapt&&d>reachC(m,m.x-P.x,m.y-P.y)*.985){s.g=old;s.ck=now+.2+s.cr*.1;return}
   if(takeDeath(m))return;
   if(!s.two&&d<reachC(m,m.x-P.x,m.y-P.y)+5&&HV[2]<=.12&&(d<reachC(m,m.x-P.x,m.y-P.y)+.2||!nope(m))){/* who stands right behind the front looks for itself: the gap may be a hand's breadth away */f1=true;const old1=z=>z&&now<z[3]&&z[0]===rel&&z[1]===P.x&&z[2]===P.y;if(!old1(s.fz)&&!(old1(FZ.get(m.type))&&same(m,FZ.get(m.type))))for(let i=0;i<2;i++){const fl=s.fu>now&&(i||s.fr===rel)/* since somebody left, the quick look comes first again: the squares of the flood are coarse and miss narrow gaps */&&flood(m),g=place(m,1,fl);if(!g){if(fl){s.fz=[rel,P.x,P.y,now+1.2,W1.id];if(s.no<=now)FZ.set(m.type,s.fz);if(!m.t.ranged){if(s.no<=now)FULL.set(fkey(m),[rel,P.x,P.y,now+.8,W1.id]);moveup(m)}}/* nothing to be had until somebody leaves or the hero moves */else{s.fu=now+4;s.fr=rel;if(UN<K.work*.6)continue}break}const w0=s.h;if(reach(m,g)){go2(m,g,1);return}s.h=w0;deny(m,g[0],g[1],1);s.fu=now+4;s.fr=rel;if(UN>K.work*.35)break/* the next one is tried another moment */}if(s.h===2)moveon(m)}
@@ -524,7 +627,7 @@ function enter(m){const s=st(m);if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c)
 function aside1(m,k){const b=beside(m,1);if(m._sp.h)leave(m);else free_(m);if(!b)return ask(m),false;return take(m,b)}
 const T=[0,0];
 /* 0: it stands where it can strike now. 2: it walks or waits, done here */
-S.go=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s.on=1;s.since=now;MV.push(m)}s.mvd=0;s.fc=0;/* while it uses a skill it is not asked. That time is none in which it got no further: a scorpion that stung on its way in used to lose its place for it */{const z=now-s.gt;if(s.gt&&z>.1){s.prog+=z;s.exp+=z;s.an+=z;s.na+=z}s.gt=now}if(s.fall)return 2;
+S.go=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s.on=1;s.since=now;MV.push(m)}s.mvd=0;s.fc=0;/* while it uses a skill it is not asked. That time is none in which it got no further: a scorpion that stung on its way in used to lose its place for it */{const z=now-s.gt;if(s.gt&&z>.1){s.prog+=z;s.exp+=z;s.an+=z;s.na+=z}s.gt=now}if(s.fall)return 2;const yy=yieldGo(m,dt);if(yy!==null)return yy;if(yieldJob&&yieldJob.done&&yieldJob.o===m&&yieldJob.m._sp.assist&&s.h===2&&now-hwant>=.3&&HV[2]===0&&hyp(P.x-yieldJob.hx,P.y-yieldJob.hy)<.25)return 2;
   PACE=1;const run=HV[2]>.12&&!m.t.ranged,R=reachC(m,dx,dy);
   /* a wall between, or nothing but a long way round: the shared map of ways leads (trail) */
   const wl=sees(m,d),wa=!wl&&!(m.t.ranged&&d<=R&&G.los(m.x,m.y,P.x,P.y)),wall=wa&&!(s.g&&s.k===1&&hyp(P.x-s.hx,P.y-s.hy)<K.shift)/* it has a way round to a place of its own: it does not change over to the map's way, which may lead round the other end */&&(s.fw>now||!G.los(m.x,m.y,P.x,P.y)||round1(m)>d+1.2),corked=s.up>now&&d>2;if(s.cm){if(d>=R+K.back||!wl||hyp(P.x-s.cx,P.y-s.cy)>=K.shift)s.cm=0}else if(s.h===2&&wl&&d<R+K.back&&now-s.ht>.6&&!ahead(m,P.x,P.y)){s.cm=1;s.cx=P.x;s.cy=P.y}
@@ -664,7 +767,7 @@ S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;
   for(const m of AIR)if(m._sp.fall){if(!m._sp.g)reserve(m,m.x,m.y,1,true);fall(m,dt)}
   /* a boss draws breath for a rush: whoever stands in the lane that is marked on the ground walks out of it */
   for(const m of ALL){const a=m.act;if(m.t.boss&&a&&a.k==='charge'&&a.t<a.wind&&!(a.lg&&a.t<a.wind-.6)/* the aim still moves: nobody knows the lane yet */)for(const o of near(m.x+a.dx*a.len/2,m.y+a.dy*a.len/2,a.len/2+NR(m),PB))if(o!==m&&inLane(o,m,a.dx,a.dy,a.len+.3,1.2))room4(o,m,a.dx,a.dy,Math.max(1.8,G.speed(o)*1.4)*dt,0)}
-  field(dt);work(dt);closeup()};
+  field(dt);yieldVacancy();work(dt);closeup()};
 /* it comes onto the map between others: the side on which it touches nobody, if its picture's own does */
 function fit(m){const s=m._sp,Q=near(m.x,m.y,NR(m),NQ),w=(x,y)=>{let b=9;for(const o of Q)if(o!==m){const q=o._sp;b=Math.min(b,sep(m.x,m.y,x,y,o.x,o.y,q.px,q.py)/need(m,o))}return b};let b=w(s.px,s.py);if(b>=1)return;const c=shp(m).c,a0=Math.atan2(s.py,s.px);for(let i=1;i<8;i++){const a=a0+i*Math.PI/8,x=cos(a)*c,y=sin(a)*c,e=w(x,y);if(e>b+.01){b=e;s.px=x;s.py=y}}}
 /* the way a long body really lies, for its picture: the two never differ. null: a round one, the game's own rule */
@@ -683,5 +786,5 @@ S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.
 /* off again: no trace is left */
 S.dbg={now:()=>now,ask,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
-S.set=mode=>{QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
+S.set=mode=>{yieldJob=null;QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
 })();

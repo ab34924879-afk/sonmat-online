@@ -66,7 +66,7 @@ function scenario(kind,n,formation,seed,fps,seconds){
   if(t>=2)for(let i=0;i<L.length;i++)if(!L[i].dead)for(let j=0;j<i;j++)if(!L[j].dead)minSep=Math.min(minSep,S.sep(L[i],L[j])/S.need(L[i],L[j]));
   if(t>=kill&&fill===null&&removed.length&&L.some(m=>!m.dead&&killWatch?.has(m)&&m._sp.h===1))fill=t-kill;
  }
- return {kind,n,formation,seed,fps,seconds,initialWait,first:round(first),hits,badHits,attackSlide,minSep:round(minSep),waitTravel:round(waitTravel),frontTravel:round(frontTravel),waitLeaves,frontLeaves,peakAttack,meanAttack:round(attackerSum/afterFrames),stroll,settle,unsettle,moveup,close,plans,deathFill:S.stat.deathFill||0,fill:round(fill)};
+ return {kind,n,formation,seed,fps,seconds,initialWait,first:round(first),hits,badHits,attackSlide,minSep:round(minSep),waitTravel:round(waitTravel),frontTravel:round(frontTravel),waitLeaves,frontLeaves,peakAttack,meanAttack:round(attackerSum/afterFrames),stroll,settle,unsettle,moveup,close,plans,deathFill:S.stat.deathFill||0,yieldStart:S.stat.yieldStart||0,yieldFill:S.stat.yieldFill||0,yieldSearch:S.stat.yieldSearch||0,fill:round(fill)};
 }
 const cases=mode==='extra'?[... [20,40].flatMap(n=>['side','ring'].flatMap((f,i)=>[23,37].map((seed,j)=>['mix',n,f,seed+i,j?60:30,48])))]:mode==='diag'?[['mix',40,'side',17,30,60],['mix',40,'ring',18,30,60]]:mode==='quick'?[['orc',40,'side',7,30,48],['scorp',40,'ring',11,30,48],['mix',40,'side',13,30,48]]:[...['orc','scorp','mix'].flatMap(k=>[20,40].flatMap(n=>['side','ring'].map((f,i)=>[k,n,f,17+i,30,60])))];
 for(const args of cases){const t=performance.now();const r=scenario(...args);console.log(JSON.stringify({...r,elapsed:round(performance.now()-t)}))}

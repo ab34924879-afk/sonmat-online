@@ -30,7 +30,7 @@ ${parts.join('\n')}
 ${line('const baseHp=')}
 ${line('const maxHp=')}
 ${line('function hitChance(')}
-return{maxHp,maxMp,defP,atkBonus,spellBonus,wDice,wKind,atkCdP,rangeP,CL,mrP,mrCut,hitChance,enhK,procKind,procChance,SPDICE,BAL_RANGE,ITEMS,br:()=>window.J2.br()}};
+return{maxHp,maxMp,defP,atkBonus,spellBonus,wDice,wKind,atkCdP,rangeP,CL,mrP,mrCut,hitChance,enhK,procKind,procChance,SPDICE,BAL_RANGE,ITEMS,gearSum,br:()=>window.J2.br()}};
 `.replace(/meleeF\(P,m\)/g,'1.9');
 if(process.argv.includes('--check')){let o='';try{o=readFileSync(OUT,'utf8')}catch(e){}if(o!==js){console.error('FAIL duelstat.js가 게임과 다름: node tools/build_duelstat.mjs 를 실행하세요');process.exit(1)}console.log('ok   duelstat.js 게임과 같음')}
 else{writeFileSync(OUT,js);console.log('functions/duelstat.js',js.length)}

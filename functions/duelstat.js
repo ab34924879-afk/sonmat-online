@@ -175,4 +175,4 @@ const CL=()=>{const c=CLS[P.cls]||CLS.squire;return window.J2?J2.cl(c):c};
 const baseHp=()=>opChar()?20+14*preLv()+(OLD_GH[P.cls]||14)*postLv():20+hpSync();
 const maxHp=()=>Math.floor(baseHp())+CL().hp+gearSum('hp'),maxMp=()=>Math.floor(10+2*preLv()+CL().gm*postLv())+CL().mp+gearSum('mp'),defP=()=>Math.floor(P.lv/acStep())+CL().def+gearSum('def')+(P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0)?3:0);
 function hitChance(m){const lv=Math.max(1,m.t.lv|0),df=m.t.def||0,up=Math.max(0,lv-P.lv);return Math.max(.45,Math.min(.97,.95-.03*up-.006*Math.max(0,df-P.lv*.6)+.01*enhK(INV.eq.w)+(P.cls=='elf'&&wKind()=='bow'?.04:0)))}
-return{maxHp,maxMp,defP,atkBonus,spellBonus,wDice,wKind,atkCdP,rangeP,CL,mrP,mrCut,hitChance,enhK,procKind,procChance,SPDICE,BAL_RANGE,ITEMS,br:()=>window.J2.br()}};
+return{maxHp,maxMp,defP,atkBonus,spellBonus,wDice,wKind,atkCdP,rangeP,CL,mrP,mrCut,hitChance,enhK,procKind,procChance,SPDICE,BAL_RANGE,ITEMS,gearSum,br:()=>window.J2.br()}};

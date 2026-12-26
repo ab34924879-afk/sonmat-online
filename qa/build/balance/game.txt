@@ -11432,7 +11432,7 @@ $('enGo').onclick=()=>enhance();
   const invColWidth=(m,n)=>m.base+n*m.step;
   const syncInvEdges=()=>{if(!PCI('invOv'))return;const ov=$('invOv'),r=ov.querySelector('.pnl').getBoundingClientRect();for(const g of ov.querySelectorAll('.iwEdge')){
     g.hidden=ov.hidden||!PCI('invOv')||!r.width||r.height<56;if(g.hidden)continue;
-    g.style.left=Math.max(0,Math.min(innerWidth-10,(g.dataset.side==='l'?r.left-5:r.right-2)))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
+    g.style.left=Math.max(0,Math.min(innerWidth-10,(g.dataset.side==='l'?r.left-5:r.right-4)))+'px';g.style.top=(r.top+26)+'px';g.style.height=Math.max(0,r.height-52)+'px'}};
   window.fitInvPC=()=>{if(!PCI('invOv'))return false;const pn=$('invOv').querySelector('.pnl'),o=WP.invOv||{},custom=Number.isFinite(o.w)&&o.w>0;
     pn.classList.toggle('iw',custom);if(custom){const m=invMeasure(pn),n=invCols(m,Number.isFinite(o.cols)?Math.round(o.cols):Math.floor((o.w-m.base)/m.step+.001));
       pn.style.setProperty('--iwc',n);pn.style.setProperty('--iw',invColWidth(m,n)+'px');
@@ -11483,22 +11483,26 @@ $('enGo').onclick=()=>enhance();
       g.addEventListener('pointermove',e=>{if(!rz||e.pointerId!=rz.id)return;const r=pn.getBoundingClientRect(),dk=document.body.classList.contains('dock')?$('dock').getBoundingClientRect().top:innerHeight,lim=Math.max(140,Math.min(innerHeight,dk)-r.top-6);
         const o=WP[K(id)]=WP[K(id)]||{x:0,y:0};o.h=Math.round(Math.max(120,Math.min(lim,rz.h+(e.clientY-rz.sy))));put(pn,id)});
       const up3=e=>{if(!rz||e.pointerId!=rz.id)return;rz=null;pn.classList.remove('drg');sv()};g.addEventListener('pointerup',up3);g.addEventListener('pointercancel',up3)}
-    /* b641: the visible side border has its own pointer capture; it never changes item zoom.
-       Handles sit outside the scrolling content, so they stay usable even with a full bag. */
+    /* b643: either side can expand to the full available viewport.
+       When the dragged edge meets the screen, shift the opposite edge rather than block growth.
+       A short outward drag (3px) adds a column even against a screen edge. */
     if(id==='invOv'){
-      for(const side of ['l','r']){const g=document.createElement('div');g.className='iwEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 가로 폭 조절';ov.appendChild(g);let rz=null;
-        g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCI(id))return;e.preventDefault();e.stopPropagation();
-          const r=pn.getBoundingClientRect(),o=WP.invOv=WP.invOv||{x:0,y:0},z=Number(getComputedStyle(pn).zoom)||1,m=invMeasure(pn);
-          rz={id:e.pointerId,sx:e.clientX,r,z,m,x:o.x||0,anchor:side==='l'?r.right:r.left};
+      for(const side of ['l','r']){const g=document.createElement('div');g.className='iwEdge';g.dataset.side=side;g.hidden=true;g.title='좌우로 끌어서 가로 폭 조절 · 더블클릭: 8칸';ov.appendChild(g);let rz=null;
+        const widthStart=e=>{const r=pn.getBoundingClientRect(),o=WP.invOv=WP.invOv||{x:0,y:0},z=Number(getComputedStyle(pn).zoom)||1,m=invMeasure(pn);
+          return{id:e.pointerId,sx:e.clientX,r,z,m,x:o.x||0,cols:Math.round((r.width/z-m.base)/m.step)}};
+        const widthTo=(st,wanted)=>{const m=st.m,n=invCols(m,wanted,Math.max(1,(innerWidth-16)/st.z)),o=WP.invOv;
+          o.cols=n;o.w=invColWidth(m,n);o.z=st.z;o.x=st.x;o.h=o.h||st.r.height;fitInvPC();
+          const r=pn.getBoundingClientRect(),ideal=side==='l'?st.r.right-r.width:st.r.left;
+          const left=Math.max(8,Math.min(Math.max(8,innerWidth-8-r.width),ideal));
+          o.x=Math.round(o.x+left-r.left);fitInvPC()};
+        g.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse'||!PCI(id))return;e.preventDefault();e.stopPropagation();rz=widthStart(e);
           if(typeof itTip!=='undefined'&&itTip)itTip.hidden=true;g.classList.add('active');g.setPointerCapture(e.pointerId)});
         g.addEventListener('pointermove',e=>{if(!rz||rz.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();
-          const dx=(e.clientX-rz.sx)*(side==='l'?-1:1);if(!rz.moved&&Math.abs(dx)<2)return;rz.moved=true;
-          const maxPx=side==='l'?rz.anchor-8:innerWidth-8-rz.anchor,m=rz.m;
-          const n=invCols(m,Math.round(((rz.r.width+dx)/rz.z-m.base)/m.step),maxPx/rz.z);
-          const o=WP.invOv;o.cols=n;o.w=invColWidth(m,n);o.z=rz.z;o.x=rz.x;o.h=o.h||rz.r.height;fitInvPC();
-          const r=pn.getBoundingClientRect();o.x=Math.round(o.x+rz.anchor-(side==='l'?r.right:r.left));fitInvPC()});
+          const dx=(e.clientX-rz.sx)*(side==='l'?-1:1);if(!rz.moved&&Math.abs(dx)<3)return;rz.moved=true;
+          const steps=Math.round(dx/(rz.m.step*rz.z));widthTo(rz,rz.cols+(dx>=3?Math.max(1,steps):steps))});
         const end=e=>{if(!rz||rz.id!==e.pointerId)return;const moved=rz.moved;rz=null;g.classList.remove('active');if(moved){keepIn(id);sv()}};
         g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('lostpointercapture',end);g.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+        g.addEventListener('dblclick',e=>{if(!PCI(id))return;e.preventDefault();e.stopPropagation();widthTo(widthStart(e),8);keepIn(id);sv()});
       }
       if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncInvEdges).observe(pn);
     }

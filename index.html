@@ -11261,6 +11261,8 @@ function cmpHtml(k){const it=ITEMS[k];if(!clsOk(it))return `<span class="cmno">$
   if(it.set&&SETS[it.set]){const S=SETS[it.set],mx=S.max||3,n0=a.set[it.set]||0,n1=b.set[it.set]||0;L.push(`${S.name} 세트 지금 ${n0}개, 착용하면 ${n1}개. `+[2,3,4].filter(n=>S[n]).map(n=>`${n}개 효과: ${Object.entries(S[n]).map(([q,v])=>BN[q]?BN[q](v):'').filter(Boolean).join(', ')}${n1>=n?' (켜짐)':''}`).join(' · '))}
   for(const s in a.set){const S=SETS[s];if(!S)continue;const m=S.max||3,n0=Math.min(m,a.set[s]),n1=Math.min(m,b.set[s]||0);if(n1<n0&&S[n0])L.push(`<i class="dn">${S.name} 세트 ${n0}개 효과가 꺼져요.</i>`)}
   return h+`<span class="cml">${L.map(x=>`<span>${x}</span>`).join('')}</span>`}
+/* 비교 칸은 줄 맨 아래에 줄 너비 그대로 붙인다 */
+const cmpRow=(k,row)=>SHOPCMP?row.replace(/<\/div>\s*$/,()=>`<div class="cmw">${cmpHtml(k)}</div></div>`):row;
 function renderSell(){let h='<h4>가방의 장비 팔기</h4>';
   if(!INV.bag.length)h+='<p class="say">가방이 비어 있어요. 착용 중인 장비는 장비 창(C)에서 벗으면 여기서 팔 수 있어요.</p>';
   for(const k of new Set(INV.bag)){const it=IT(k);if(!it)continue;const c=INV.bag.filter(x=>x==k).length;h+=priceRow(icon(k),nameH(k),stat(it,enhK(k)),it.desc+(c>1?` · ${c}개 있음`:''),sellPrice(k),'s:'+k,{at:`data-sell="${k}"`,c:sellArm==k?'arm':'sell',t:sellArm==k?'정말 팔기':'팔기'})}
@@ -11301,7 +11303,7 @@ function renderShop(kind){
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){if(!few)h+=`<h4>${label}</h4>`;
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
     else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(few&&!STARTER.has(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
-      h+=buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:'')+(SHOPCMP?cmpHtml(k):''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}}
+      h+=cmpRow(k,buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):''))}}
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
 /* b602 창고 금화: 맡기기/꺼내기 금액 창. 금화와 맡긴 금화를 한 번에 바꾸고 바로 한 번 저장하므로 중간에 꺼져도 둘 중 하나만 바뀌지 않는다 */
@@ -12921,7 +12923,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.skb&&!(window.SK40&&SK40.on())){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'숲그림자':Q.cls=='knight'?'여명기사':'별술사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
     P.gold-=Q.price;P.learn.push(k);SND.play('lvl');log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}save();renderShop('skill');return}
   if(b.dataset.pk){pickRow(b.dataset.pk);return}
-  if(b.dataset.cmp){cmpOpen=cmpOpen==b.dataset.cmp?'':b.dataset.cmp;SND.play('click');const L=$('shopL'),y=L.scrollTop;renderShop(kind);L.scrollTop=y;return}
+  if(b.dataset.cmp){cmpOpen=cmpOpen==b.dataset.cmp?'':b.dataset.cmp;SND.play('click');const L=$('shopL'),y=L.scrollTop;renderShop(kind);L.scrollTop=y;const d=L.querySelector('.cml');if(d)d.scrollIntoView({block:'nearest'});return}
   if(b.dataset.sn){const q=b.dataset.sn,d=b.dataset.sd;SN[q]=Math.max(1,Math.min(snMax(q),d=='all'?999:d=='10'&&snOf(q)==1?10:snOf(q)+ +d));sellArm='';SND.play('click');renderShop(kind);return}
   if(b.dataset.sbox){const q=b.dataset.sbox;openQty(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buyn){const q=b.dataset.buyn;buyN(q[0],q.slice(2),snOf(q));return}

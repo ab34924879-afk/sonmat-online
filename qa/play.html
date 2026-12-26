@@ -18,12 +18,13 @@
    - 정식 서버(sonmat-online) 주소가 하나라도 남으면 게임을 띄우지 않습니다.
    - 저장 칸은 'Q:'(가짜 서버), 'T:'(시험 서버) 이름표를 붙여 정식 게임 기록과 섞이지 않습니다. */
 (async()=>{
-  const QS=new URLSearchParams(location.search),BUILD=QS.get('build')||'',TEST=QS.get('srv')=='test',PRE=TEST?'T:':BUILD?'Q'+BUILD+':':'Q:';
+  const QS=new URLSearchParams(location.search),BUILD=QS.get('build')||'',TEST=QS.get('srv')=='test',CRAFT=QS.get('craftqa')=='1',CARD=QS.get('cardqa')=='1'||CRAFT,PRE=CRAFT?'QC-R3:':CARD?'QI-R3:':TEST?'T:':BUILD?'Q'+BUILD+':':'Q:';
   const LIVE_KEY='AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',LIVE_FB="apiKey:'"+LIVE_KEY+"',projectId:'sonmat-online'";
   const NEW_FB=TEST?"apiKey:'AIzaSyDirhi-JhMbqESpCrmPmZuPj9U9xYN_4lA',projectId:'sonmat-test'":"apiKey:'qa-local',projectId:'qa-local'";
   const LIVE_RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app';
   const NEW_RTDB=TEST?'https://sonmat-test-default-rtdb.asia-southeast1.firebasedatabase.app':'https://qa-local.firebasedatabase.app';
   const m=document.getElementById('m'),fail=t=>{m.textContent='검수판을 열 수 없어요: '+t;document.title='QA 실패'};
+  if(CARD&&(TEST||BUILD))return fail('장비 카드 검수는 가짜 서버 기본판에서만 열 수 있어요. srv=test와 build를 빼 주세요');
   /* 정식에 아직 없는 시험판. qa/build/<이름>/ 에 바뀐 파일만 있고(tools/qa_build.sh), 나머지 그림과 코드는 정식 게임과 같은 파일을 씁니다 */
   let MAN=null;if(BUILD){if(!/^[a-z0-9]+$/.test(BUILD))return fail('없는 시험판이에요');if(TEST)return fail('시험판은 가짜 서버에서만 열 수 있어요. 주소에서 srv=test 를 빼 주세요');
     try{const r=await fetch('build/'+BUILD+'/manifest.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;MAN=await r.json()}catch(e){return fail('시험판 '+BUILD+' 이(가) 없어요')}}
@@ -55,7 +56,7 @@
     addEventListener('unhandledrejection',e=>QA_ERR.push('약속 오류: '+String(e.reason&&e.reason.message||e.reason||'').slice(0,200)));
   };
   const v=Date.now();
-  h=h.replace('<head>',()=>'<head><base href="../"><script>('+BOOT.toString()+')('+JSON.stringify(PRE)+');window.QA_SRV="'+(TEST?'test':'local')+'";window.QA_LIVEKEY="'+LIVE_KEY+'";window.QA_SHA="'+sha+'";window.QA_BUILD='+JSON.stringify(MAN)+'<\/script><script src="qa/log.js?v='+v+'"><\/script><script src="qa/server.js?v='+v+'"><\/script><script src="qa/start.js?v='+v+'"><\/script>');
+  h=h.replace('<head>',()=>'<head><base href="../"><script>('+BOOT.toString()+')('+JSON.stringify(PRE)+');window.QA_SRV="'+(TEST?'test':'local')+'";window.QA_CRAFT='+JSON.stringify(CRAFT)+';window.QA_GEAR_CARD='+JSON.stringify(CARD)+';window.QA_LIVEKEY="'+LIVE_KEY+'";window.QA_SHA="'+sha+'";window.QA_BUILD='+JSON.stringify(MAN)+'<\/script><script src="qa/log.js?v='+v+'"><\/script><script src="qa/server.js?v='+v+'"><\/script><script src="qa/start.js?v='+v+'"><\/script>');
   /* 겹침을 재는 데 쓰는 몸 크기 표. 정식 게임에는 없어서 시험판의 것을 자료로만 읽습니다 (게임은 쓰지 않음) */
   const META=h.includes('world/spacemeta.js')?'':'<script src="qa/build/space/world/spacemeta.js?v='+v+'"><\/script>';
   const at=h.lastIndexOf('</body>');h=h.slice(0,at)+META+'<script src="qa/meter.js?v='+v+'"><\/script><script src="qa/panel.js?v='+v+'"><\/script>'+'<script src="qa/extra.js?v='+v+'"><\/script>'+h.slice(at);

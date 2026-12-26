@@ -7,7 +7,7 @@ const vm=require('node:vm'),runtime=process.env.SPACE_RUNTIME||'node',countOps=p
 if(process.argv[2]==='--compare'){
  const read=p=>fs.readFileSync(p,'utf8').trim().split(/\r?\n/).filter(Boolean).map(JSON.parse);
  const a=read(process.argv[3]),b=read(process.argv[4]);assert.equal(a.length,b.length);assert(a.length>0);
- const perf=new Set(['elapsed','runtime','frameP95','frameP99','warmP95','warmP99','frameMax','warmMax','deathMax','framesOver16','framesOver33','engineMs','top','cpuTotal','cpuP95','cpuP99','cpuMax','cpuOver16','cpuOver33','ops','stageProfile','r10Cache','r11Slice']);
+ const perf=new Set(['elapsed','runtime','frameP95','frameP99','warmP95','warmP99','frameMax','warmMax','deathMax','framesOver16','framesOver33','engineMs','top','cpuTotal','cpuP95','cpuP99','cpuMax','cpuOver16','cpuOver33','ops','stageProfile','r10Cache','r11Slice','r12Cache']);
  const sum=(L,k)=>L.every(x=>Number.isFinite(x[k]))?L.reduce((n,x)=>n+x[k],0):null;
  for(let i=0;i<a.length;i++){
   for(const k of Object.keys(a[i]))if(!perf.has(k))assert.deepEqual(b[i][k],a[i][k],i+' '+k);
@@ -38,7 +38,7 @@ const replacements=[
  mix(P.x);mix(P.y);for(const m of L){const s=m._sp;for(const v of[m.x,m.y,m.ak,m.cd,m.dead?1:0,s.h,s.px,s.py,s.k,s.g?.[0]??NaN,s.g?.[1]??NaN,s.way?.length??0])mix(v);if(s.way)for(const q of s.way){mix(q[0]);mix(q[1])}}`],
  ['return {kind,n,formation,seed,fps,seconds,initialWait,first:',`const pct=(a,q)=>a.slice().sort((a,b)=>a-b)[Math.ceil(a.length*q)-1];
  const cpu=cpuFrames.length?{cpuTotal:round(cpuFrames.reduce((a,b)=>a+b,0)),cpuP95:round(pct(cpuFrames,.95)),cpuP99:round(pct(cpuFrames,.99)),cpuMax:round(Math.max(...cpuFrames)),cpuOver16:cpuFrames.filter(v=>v>16.667).length,cpuOver33:cpuFrames.filter(v=>v>33.333).length}:{};
- const perf={...cpu,r10Cache:{hit:S.stat.r10CandHit||0,saved:S.stat.r10CandSaved||0,build:S.stat.r10CandBuild||0},r11Slice:{floodHit:S.stat.r11FloodHit||0,fieldSlices:S.stat.r11FieldSlices||0,heapReuse:S.stat.r11HeapReuse||0,heapNew:S.stat.r11HeapNew||0,freeHit:S.stat.r11FreeHit||0,freeMiss:S.stat.r11FreeMiss||0,losHit:S.stat.r11LosHit||0,losMiss:S.stat.r11LosMiss||0},variant,frameP95:round(pct(durations,.95)),frameP99:round(pct(durations,.99)),warmP95:round(pct(warmFrames,.95)),warmP99:round(pct(warmFrames,.99)),frameMax:round(Math.max(...durations)),warmMax:round(Math.max(...warmFrames)),deathMax:round(Math.max(...killDurations)),framesOver16:durations.filter(v=>v>16.667).length,framesOver33:durations.filter(v=>v>33.333).length,engineMs:round(durations.reduce((a,b)=>a+b,0)),top,trace:(trace>>>0).toString(16)};
+ const perf={...cpu,r10Cache:{hit:S.stat.r10CandHit||0,saved:S.stat.r10CandSaved||0,build:S.stat.r10CandBuild||0},r12Cache:{floodHit:S.stat.r12FloodHit||0,rasterDelta:S.stat.r12RasterDelta||0,rasterSaved:S.stat.r12RasterSaved||0},r11Slice:{floodHit:S.stat.r11FloodHit||0,fieldSlices:S.stat.r11FieldSlices||0,heapReuse:S.stat.r11HeapReuse||0,heapNew:S.stat.r11HeapNew||0,freeHit:S.stat.r11FreeHit||0,freeMiss:S.stat.r11FreeMiss||0,losHit:S.stat.r11LosHit||0,losMiss:S.stat.r11LosMiss||0},variant,frameP95:round(pct(durations,.95)),frameP99:round(pct(durations,.99)),warmP95:round(pct(warmFrames,.95)),warmP99:round(pct(warmFrames,.99)),frameMax:round(Math.max(...durations)),warmMax:round(Math.max(...warmFrames)),deathMax:round(Math.max(...killDurations)),framesOver16:durations.filter(v=>v>16.667).length,framesOver33:durations.filter(v=>v>33.333).length,engineMs:round(durations.reduce((a,b)=>a+b,0)),top,trace:(trace>>>0).toString(16)};
  return {...perf,kind,n,formation,seed,fps,seconds,initialWait,first:`]
 ];
 for(const [a,b] of replacements){assert.equal(script.split(a).length,2,'unexpected fixture: '+a);script=script.replace(a,b)}
@@ -66,7 +66,7 @@ place=wr10('place',place);if(typeof placeLater==='function')placeLater=wr10('pla
  const browser=await chromium.launch({executablePath:exe,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
  try{
   for(const args of cases){
-   const page=await browser.newPage();await page.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Offline AI performance test</title>'}));await page.goto('http://sonmat.test/?space=e12');
+   const page=await browser.newPage();await page.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Offline AI performance test</title>'}));await page.goto('http://sonmat.test/?space=e12'+(process.env.SPACE_FLAGS||''));
    await page.evaluate(()=>{window.CROWD={on:false,width:()=>30,pick:()=>null}});
    for(const n of ['world/spacemeta.js','world/space.js'])await page.addScriptTag({content:fs.readFileSync(path.join(root,n),'utf8')});
    await page.addScriptTag({content:script+'\nwindow.runScenario=scenario;'});

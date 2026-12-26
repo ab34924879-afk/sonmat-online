@@ -328,13 +328,46 @@ function beside(m,R){for(let r=.08;r<=R;r+=.08)for(let i=0;i<10;i++){const a=m._
 const R10FAST=!/[?&]r10cache=0\b/.test(location.search);
 function gridCache(dirs){const M=new Map();if(!R10FAST)return M;const size=64*64*dirs,keys=new Float64Array(size),vals=new Uint8Array(size);
   return {epoch:0,get(k,t){const v=vals[t];if(v&&keys[t]===k)return v-1;const r=M.get(k);if(r!==undefined){keys[t]=k;vals[t]=r+1}return r},set(k,v,t){keys[t]=k;vals[t]=v+1;M.set(k,v);return this},clear(){this.epoch++;vals.fill(0);M.clear()}}}
-const CS=.4,GN=48,SZ=[24,34,45,64],RS=SZ.map(()=>({ver:-1,x:0,y:0,a:new Uint8Array(GN*GN),body:new Map(),tick:0})),TER=gridCache(1);let terT=0;
+/* Exact R12 AI candidates remain opt-in until repeated device tail-latency results are consistent. */
+const R12RASTER=/[?&]r12raster=1\b/.test(location.search);
+const CS=.4,GN=48,SZ=[24,34,45,64],RS=SZ.map(()=>{const a=new Uint8Array(GN*GN);return {ver:-1,x:0,y:0,a,words:new Uint32Array(a.buffer),count:R12RASTER?new Uint32Array(GN*GN):null,hero:R12RASTER?[]:null,ready:false,body:new Map(),tick:0}}),TER=gridCache(1);let terT=0;
 const ground=(i,j)=>{const k=i*65536+j,t=(i&63)*64+(j&63);let v=TER.get(k,t);if(v==null){v=G.free((i+.5)*CS,(j+.5)*CS)?1:0;TER.set(k,v,t)}return v};
 /* from one square to the next. Both middles may be free and a corner or a thin wall lie between them: then the maps showed a way that no foot could walk, and a monster pressed against that corner for good. 0: shut, 1: clear, 2: only a little to the side of the straight line */
 const EDG=gridCache(4);
 function gate(i,j,di,dj){if(di<0||!di&&dj<0){i+=di;j+=dj;di=-di;dj=-dj}const d=di?dj+1:3,k=(i*65536+j)*4+d,t=((i&63)*64+(j&63))*4+d;let v=EDG.get(k,t);if(v==null){v=0;const x=(i+.5+di*.5)*CS,y=(j+.5+dj*.5)*CS,l=di&&dj?.7071:1;for(const o of[0,.08,-.08,.16,-.16])if(G.free(x-dj*l*o,y+di*l*o)){v=o?2:1;break}EDG.set(k,v,t)}return v}
 const cls=m=>{const w=foot(m)+shp(m).c*.6;return w<=SZ[0]?0:w<=SZ[1]?1:w<=SZ[2]?2:3};
-function raster(c){const r=RS[c],P=G.P,X=Math.floor(P.x/CS)-GN/2,Y=Math.floor(P.y/CS)-GN/2;if(r.ver===ver&&r.x===X&&r.y===Y)return r;S.stat.raster++;UN+=250;r.ver=ver;r.x=X;r.y=Y;const A=r.a;A.fill(0);
+function raster(c){const r=RS[c],P=G.P,X=Math.floor(P.x/CS)-GN/2,Y=Math.floor(P.y/CS)-GN/2;if(r.ver===ver&&r.x===X&&r.y===Y)return r;
+  if(!R12RASTER)return rasterBase12(c);
+  S.stat.raster++;UN+=250;
+  /* The previous body counts are exact (not the saturated 0/1/2 map).
+     Remove each changed footprint and add its new one. Unchanged footprints
+     need no cell writes, even when a reservation bumped the version. Rebuild
+     on an origin/adapter reset. A duplicated roster is handled conservatively
+     and forces a complete rebuild on the next request. */
+  const inc=r.ready&&r.g===G&&r.x===X&&r.y===Y,A=r.a,C=r.count,hero=r.hero;
+  if(inc){S.stat.r12RasterDelta=(S.stat.r12RasterDelta||0)+1;for(const t of hero)A[t]=C[t]>1?2:C[t]}else{A.fill(0);C.fill(0)}
+  hero.length=0;r.ver=ver;r.x=X;r.y=Y;r.g=G;
+  const add=t=>{const n=++C[t];A[t]=n>1?2:n},sub=t=>{const n=--C[t];A[t]=n>1?2:n},hw=G.HW,hh=G.HH,yk=K.yk,tick=++r.tick;
+  let skipped=0,dup=false;
+  for(const L of[ALL,FOLK])for(const o of L){if(o._sp.air||!stands(o))continue;
+    const q=o._sp,n=(SZ[c]+foot(o))*.5*K.wf*.96,R=Math.ceil((n+shp(o).c)/TD()/CS)+1;
+    let z=r.body.get(o);
+    if(z&&z.tick===tick){dup=true;for(const t of z.cells)add(t);continue}
+    const changed=!z||z.x!==o.x||z.y!==o.y||z.px!==q.px||z.py!==q.py||z.n!==n||z.R!==R||z.X!==X||z.Y!==Y||z.hw!==hw||z.hh!==hh||z.yk!==yk;
+    if(changed){
+      if(inc&&z)for(const t of z.cells)sub(t);
+      const cells=z?z.cells:[],ci=Math.floor(o.x/CS)-X,cj=Math.floor(o.y/CS)-Y;cells.length=0;
+      for(let j=Math.max(0,cj-R);j<=Math.min(GN-1,cj+R);j++)for(let i=Math.max(0,ci-R);i<=Math.min(GN-1,ci+R);i++)
+        if(sep((i+X+.5)*CS,(j+Y+.5)*CS,0,0,o.x,o.y,q.px,q.py)<n)cells.push(j*GN+i);
+      if(!z){z={cells};r.body.set(o,z)}z.x=o.x;z.y=o.y;z.px=q.px;z.py=q.py;z.n=n;z.R=R;z.X=X;z.Y=Y;z.hw=hw;z.hh=hh;z.yk=yk;
+    }
+    z.tick=tick;if(!inc||changed)for(const t of z.cells)add(t);else skipped+=z.cells.length;
+  }
+  for(const [o,z] of r.body)if(z.tick!==tick){if(inc)for(const t of z.cells)sub(t);r.body.delete(o)}
+  {const ci=Math.floor(P.x/CS)-X,cj=Math.floor(P.y/CS)-Y;for(let j=cj-3;j<=cj+3;j++)for(let i=ci-3;i<=ci+3;i++)if(gap((i+X+.5)*CS,(j+Y+.5)*CS,P.x,P.y)<(SZ[c]+K.hero)*.5*.92){const t=j*GN+i;A[t]=2;hero.push(t)}}
+  r.ready=!dup;S.stat.r12RasterSaved=(S.stat.r12RasterSaved||0)+skipped;return r}
+
+function rasterBase12(c){const r=RS[c],P=G.P,X=Math.floor(P.x/CS)-GN/2,Y=Math.floor(P.y/CS)-GN/2;if(r.ver===ver&&r.x===X&&r.y===Y)return r;S.stat.raster++;UN+=250;r.ver=ver;r.x=X;r.y=Y;const A=r.a;A.fill(0);
   /* The version also changes on reservations and unrelated planning work.
      Reuse each standing body's exact sparse footprint while its geometry
      and grid origin are unchanged; still rebuild the combined map and keep
@@ -380,23 +413,32 @@ function shut(m,r,ex,ey,sx,sy){const A=r.a;stamp++;let n=0,h=0;const add=(i,j)=>
 /* the last bit from the middle of a square to the place itself, past those that stand: the squares are too coarse for it */
 function leg(m,x,y,gx,gy){const s=m._sp,u=gx-x,v=gy-y,l=hyp(u,v);if(l<.05)return true;const n=Math.ceil(l/.12),Q=near(gx,gy,NR(m)+l,NS);for(const o of Q){if(o===m||!stands(o))continue;const q=o._sp,w=need(m,o)*K.wf*.98;let z=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);for(let i=1;i<=n;i++){const e=sep(x+u*i/n,y+v*i/n,s.px,s.py,o.x,o.y,q.px,q.py);if(e<w&&e<z-.01)return false;z=e}}return true}
 /* All the ground m can walk to near the hero, between those that stand. When the cheapest place turned out to have no way, only places on this ground are compared (place with fl): else the same few behind a wall or a comrade would come up again and again and the one it can get to would never have its turn */
-const FLD=SZ.map(()=>({t:new Uint8Array(GN*GN),q:new Int16Array(GN*GN),n:0,ver:-1,x:0,y:0,id:0,ht:1}));let W1=null,fids=0;const R11FLOOD=!/[?&]r11flood=0\b/.test(location.search)&&R10FAST;const FWALK=new Uint8Array(GN*GN),FGR=new Uint8Array(GN*GN);/* the last flood per body size: whoever stands on the same ground uses it as well */
+const FLD=SZ.map(()=>({t:new Uint8Array(GN*GN),q:new Int16Array(GN*GN),n:0,ver:-1,x:0,y:0,id:0,ht:1}));let W1=null,fids=0;const R11FLOOD=!/[?&]r11flood=0\b/.test(location.search)&&R10FAST,R12FLOOD=R11FLOOD&&/[?&]r12flood=1\b/.test(location.search),FM12=new Map(),FMAX12=48;
+function floodSlot12(m){let z=FM12.get(m);if(z){FM12.delete(m);FM12.set(m,z);return z}
+  if(FM12.size>=FMAX12){const a=FM12.keys().next().value;z=FM12.get(a);FM12.delete(a);z.key=null}else z={key:null,a:new Uint32Array(GN*GN/4),t:new Uint8Array(GN*GN),q:new Int16Array(GN*GN),n:0};
+  FM12.set(m,z);return z}
+const sameWords12=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true};const FWALK=new Uint8Array(GN*GN),FGR=new Uint8Array(GN*GN);/* the last flood per body size: whoever stands on the same ground uses it as well */
 const inside=(m,f)=>{const i=Math.floor(m.x/CS)-f.x,j=Math.floor(m.y/CS)-f.y;return i>=0&&j>=0&&i<GN&&j<GN&&f.t[j*GN+i]===1};
 function flood(m){const c=cls(m),r=raster(c),f=W1=FLD[c],A=r.a,P=G.P;tallway(m);const ht=fq(m);if(f.ver===r.ver&&f.x===r.x&&f.y===r.y&&abs(f.ht-ht)<.06&&inside(m,f))return true;f.ht=ht;const sx=Math.floor(m.x/CS)-r.x,sy=Math.floor(m.y/CS)-r.y;f.ver=-1;if(sx<0||sy<0||sx>=GN||sy>=GN)return false;f.ver=r.ver;f.id=++fids;f.x=r.x;f.y=r.y;const T=f.t,Q=f.q,L=Math.max(cdist(m),most(m)+1,5)+1.6;
   /* Reservation-only version bumps can rebuild the identical raster. The
      actual map bytes, start, mobility and terrain cache epochs must match.
      Preserve the original fresh flood id and logical work even on a hit. */
   const p=m._sp,key=R11FLOOD?[G,r.x,r.y,c,sx,sy,m.x,m.y,p.px,p.py,stands(m),foot(m),ht,HB,L,P.x,P.y,G.HW,G.HH,K.yk,K.wf,TER.epoch,EDG.epoch]:null;
-  if(key&&f.memo&&key.every((v,i)=>Object.is(v,f.memo[i]))&&f.memoA){let same=true;const words=new Uint32Array(A.buffer,A.byteOffset,A.byteLength/4);for(let i=0;i<words.length;i++)if(words[i]!==f.memoA[i]){same=false;break}
+  const memo12=key&&R12FLOOD?floodSlot12(m):null;
+  /* A previous flood for this exact body and complete raster may have been
+     displaced by a different body of the same size. Keep a bounded LRU of
+     per-body traversals. Retain the original traversal result and new id. */
+  if(memo12&&memo12.key&&key.every((v,i)=>Object.is(v,memo12.key[i]))&&sameWords12(r.words,memo12.a)){T.set(memo12.t);Q.set(memo12.q);f.n=memo12.n;UN+=f.n*.4;S.stat.flood=(S.stat.flood||0)+1;S.stat.r11FloodHit=(S.stat.r11FloodHit||0)+1;S.stat.r12FloodHit=(S.stat.r12FloodHit||0)+1;return true}
+  if(!memo12&&key&&f.memo&&key.every((v,i)=>Object.is(v,f.memo[i]))&&f.memoA){let same=true;const words=new Uint32Array(A.buffer,A.byteOffset,A.byteLength/4);for(let i=0;i<words.length;i++)if(words[i]!==f.memoA[i]){same=false;break}
     if(same){UN+=f.n*.4;S.stat.flood=(S.stat.flood||0)+1;S.stat.r11FloodHit=(S.stat.r11FloodHit||0)+1;return true}}
-  if(key){f.memo=key;const words=new Uint32Array(A.buffer,A.byteOffset,A.byteLength/4);if(!f.memoA)f.memoA=new Uint32Array(words.length);f.memoA.set(words)}
+  if(!memo12&&key){f.memo=key;const words=r.words;if(!f.memoA)f.memoA=new Uint32Array(words.length);f.memoA.set(words)}
   T.fill(0);let h=0,n=0;T[sy*GN+sx]=1;Q[n++]=sy*GN+sx;
   /* Eight neighbours can ask about the same cell. Geometry and terrain
      are fixed during this synchronous flood; remember only this search. */
   FWALK.fill(0);FGR.fill(0);const gr=(p,w)=>{const u=w*GN+p;let z=FGR[u];if(!z){z=ground(p+r.x,w+r.y)?1:2;FGR[u]=z}return z===1};
   const pass=(u,p,w)=>{let z=FWALK[u];if(!z){z=(!(abs(p-sx)+abs(w-sy)>1&&barred(m,r,u))&&gr(p,w)&&!nearhero(m,p+r.x,w+r.y))?1:2;FWALK[u]=z}return z===1};
   while(h<n){const t=Q[h++],i=t%GN,j=(t/GN)|0;for(let q=0;q<24;q+=3){const p=i+D8[q],w=j+D8[q+1];if(p<0||w<0||p>=GN||w>=GN)continue;const u=w*GN+p;if(T[u]||!pass(u,p,w))continue;if(p!==i&&w!==j&&(!gr(p,j)||!gr(i,w))||!gate(i+r.x,j+r.y,p-i,w-j))continue;const a=(p+r.x+.5)*CS-P.x,b=(w+r.y+.5)*CS-P.y;if(a*a+b*b>L*L)continue;T[u]=1;Q[n++]=u}}
-  f.n=n;UN+=n*.4;S.stat.flood=(S.stat.flood||0)+1;return true}
+  f.n=n;if(memo12){memo12.key=key;memo12.a.set(r.words);memo12.t.set(T);memo12.q.set(Q);memo12.n=n}UN+=n*.4;S.stat.flood=(S.stat.flood||0)+1;return true}
 const AWALK=new Uint8Array(GN*GN),AGR=new Uint8Array(GN*GN);
 const wet=(m,x,y)=>{const r=W1,i=Math.floor(x/CS)-r.x,j=Math.floor(y/CS)-r.y;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const p=i+a,w=j+b;if(p>=0&&w>=0&&p<GN&&w<GN&&r.t[w*GN+p]&&leg(m,(p+r.x+.5)*CS,(w+r.y+.5)*CS,x,y))return true}return false};
 /* false: there is no way at all */
@@ -935,5 +977,5 @@ S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.
 /* off again: no trace is left */
 S.dbg={now:()=>now,ask,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
-S.set=mode=>{for(const r of RS){r.body.clear();r.ver=-1}yieldJob=null;QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
+S.set=mode=>{FM12.clear();for(const r of RS){r.body.clear();r.ver=-1;r.ready=false}yieldJob=null;QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
 })();

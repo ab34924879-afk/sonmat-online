@@ -2,7 +2,7 @@
 
 받은 `먼저읽기-라이선스보완.md`와 `R1-라이선스-추가6곡.csv`를 기록에 합치고, 지적된 원본을 다시 찾은 결과입니다. 음원 파일과 음량은 바꾸지 않았습니다. 법률 검토가 아닙니다.
 
-**현재 상태: 정식 배포 보류.** 남은 이유는 OpenAI Sound의 상업 이용 확답, Organic Wooshes의 이용 조건, 원본 이름을 찾지 못한 19개입니다.
+**현재 상태: 정식 배포 보류.** 남은 이유는 OpenAI Sound의 상업 이용 확답과 Organic Wooshes의 이용 조건입니다.
 
 ## 1. 집계
 - 빌드 624 표 276건에 R1 6곡을 더해 282건, OpenAI Sound 계열은 35건입니다.
@@ -22,21 +22,22 @@
 - 판정: **조건부 유지.** 시험 브랜치는 이미 승인된 대체음 `audio/sonmat_new/monsters/spirit_hit1~3.wav`를 기본으로 씁니다. 정식 게임(main)은 아직 기존 파일을 씁니다.
 
 ## 3. Kenney, Impact Sounds
-- 상품 페이지(https://kenney.nl/assets/impact-sounds)는 이번에도 열지 못했습니다.
-- 공식 안내(https://kenney.nl/support)에는 "all game assets on the asset pages are public domain licensed (CC0)"와 상업 프로젝트 사용 가능, 표기 의무 없음이 적혀 있습니다. 12월 25일과 26일에 확인했습니다.
-- 원본 압축과 그 안의 LICENSE는 프로젝트에 남아 있지 않습니다.
+- 운영자가 받은 원본 ZIP(Impact Sounds 1.0, 소리 130개)을 확인했습니다. SHA-256: `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8`
+- 동봉된 License.txt: "License: (Creative Commons Zero, CC0)", "This content is free to use in personal, educational and commercial projects." 표기는 의무가 아닙니다.
+- 공식 안내(https://kenney.nl/support)의 CC0 문구와도 같습니다. 원본 ZIP은 프로젝트 파일 `sound-pack-01/이용조건-근거/`에 보관합니다.
+- 판정: **확인 완료, 상업 이용 가능.**
 
 ## 4. 타격음과 사망음 38개
 | 판정 | 수 | 파일 |
 |---|---|---|
-| 부분 확인: 중심 소리의 원본만 확인 | 16 | die_beast1, die_big2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead2, hit_slime1~3 |
-| 보류: 원본 이름 미확인 | 19 | hit_flesh1~3, hit_hard1~3, hit_bone1~3, hit_metal1~3, hit_shell1~3, hit_crit, die_beast2, die_big1, die_undead1 |
-| 보류: 조건부 | 3 | hit_spirit1~3 |
+| 주요 겹의 원본 확인 | 16 | hit_flesh1~3, hit_hard1~3, hit_bone1~3, hit_metal1~3, hit_shell1~3, hit_crit |
+| 부분 확인: 중심 소리의 원본만 확인 | 19 | die_beast1·2, die_big1·2, die_boar, die_bone, die_cute1·2, die_insect, die_metal, die_slime, die_small1·2, die_stone, die_undead1·2, hit_slime1~3 |
+| 보류: 조건부 | 3 | hit_spirit1~3 (칼 소리는 CC0 확인, 바람 소리만 미확인) |
 
-- 프로젝트 폴더, 저장소 이력, 제작 도구를 찾았지만 이 38개를 섞은 스크립트와 처음 내려받은 원본은 없었습니다. 처음 올린 커밋(b29183e)에는 게임에 연결하는 스크립트만 있습니다.
-- 16개는 함께 겹친 작은 소리의 원본을 확인하지 못했으므로 전체 확인이 아닙니다. 모든 표에 "부분 확인(중심 소리만)"으로 적었습니다.
-- 19개의 재료로 기록된 묶음은 모두 CC0입니다. 다만 파일마다 어떤 원본을 썼는지 증명하지 못해 보류로 둡니다. 삭제하거나 바꾸지 않았습니다.
-- 파일별 원본 이름, 원본 해시, 주소: `audio/LICENSE-TRACE-R1.csv`.
+- 보류였던 19개는 Kenney 원본과 rubberduck 묶음에서 모두 원본 이름을 찾았습니다. 확인된 겹은 모두 CC0입니다.
+- 부분 확인 19개는 함께 겹친 작은 소리의 원본을 확인하지 못했으므로 전체 확인이 아닙니다.
+- 타격음 16개 가운데 일부는 둘째나 셋째 겹의 번호가 추정입니다. 파일별로 적었습니다.
+- 방법과 수치: `audio/HIT-DIE-조사.md`. 파일별 원본 이름, 해시, 주소: `audio/LICENSE-TRACE-R1.csv`.
 
 ## 5. 여러 라이선스 가운데 CC0를 고른 원본
 | 원본 | 페이지에 적힌 라이선스 | 고른 것 | 쓰인 게임 파일 |

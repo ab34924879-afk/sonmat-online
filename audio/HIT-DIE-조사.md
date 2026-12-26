@@ -1,4 +1,22 @@
-# 타격음과 사망음 33개의 원본 조사 (2026-12-25)
+# 타격음과 사망음 33개의 원본 조사 (2026-12-25, 12-26 보완)
+
+## 2026-12-26 보완: 남아 있던 19개의 원본을 모두 찾음
+운영자가 Kenney Impact Sounds 1.0 원본 ZIP을 받아 올려 주어 다시 대조했다(소리 130개, OpenGameArt 원본 315개와 함께). 200Hz~9kHz의 위상을 맞춰 보는 방법이라 비슷한 소리끼리도 번호까지 구분된다. 관계없는 소리 39개로 잰 우연의 최대값은 0.25이고, 이미 알고 있던 die_beast1(die_03, 0.85배), die_boar(troll_02, 0.80배), die_big2(roar_05, 0.80배)를 같은 방법으로 다시 찾아냈다.
+
+| 파일 | 확인된 겹 | 첫째 겹 일치도 |
+|---|---|---|
+| hit_flesh1~3 | blade_01~03 + impactPunch_heavy_000~002 | 0.67, 0.67, 0.79 |
+| hit_hard1~3 | impactMining_000~002 + impactPunch_heavy_002~004 (1번의 둘째 겹은 추정) | 0.68, 0.81, 0.69 |
+| hit_metal1~3 | impactPlate_medium_000~002 + impactMetal_medium_000~002 + impactPunch_heavy_000~002 | 0.63, 0.78, 0.80 |
+| hit_shell1~3 | impactPlate_light_000~002 + impactPunch_medium_001~003 | 0.90, 0.91, 0.91 |
+| hit_bone1~3 | impactPunch_medium_000~002 + impactWood 계열 (번호는 추정이거나 미확인) | 0.83, 0.69, 0.78 |
+| hit_crit | blade_03 + impactPlate_heavy_001 + impactPunch_heavy_003 (셋째 겹은 추정) | 0.61 |
+| die_beast2 | howl (0.80배) | 0.80 |
+| die_big1 | roar_02 (0.78배) | 0.70 |
+| die_undead1 | monster_04 | 0.51 |
+
+blade, howl, roar, monster는 rubberduck의 CC0 묶음, impact는 Kenney의 CC0 묶음이다. hit_spirit1~3에서는 blade_01~03(0.62, 0.64, 0.65)이 확인됐고 나머지 바람 소리는 어느 원본에도 맞지 않았다. 기록대로 Organic Wooshes로 보인다. 타격음 16개에서는 Organic Wooshes가 필요한 큰 겹이 남지 않았지만, 그 원본이 없어 직접 대조한 것은 아니다.
+아래는 12월 25일의 조사이며 "확인하지 못한 것 19개"는 이 표로 대신한다.
 
 대상: 섞은 묶음 안에 이용 조건을 확인하지 못한 Organic Wooshes가 함께 적혀 있는 36개 가운데 hit_spirit1~3을 뺀 33개.
 방법: 원본 묶음 네 개(모두 OpenGameArt CC0, 소리 315개)를 다시 받아 빠르기를 0.6~1.6배로 바꿔 가며 0.2초 길이의 파형을 대조. 기록이 남아 있는 die_cute1(cute_04)과 die_cute2(cute_09)를 같은 방법으로 찾아내는지 먼저 확인했고, 둘 다 0.8 이상으로 맞음.

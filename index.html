@@ -1198,7 +1198,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script>window.R10T=!/[?&]r10terrain=0\b/.test(location.search);window.R8PERF=!/[?&]r8perf=0\b/.test(location.search);</script><script src="world/space.js?v=16-r12"></script><script src="world/spacedbg.js?v=1"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=11"></script><script src="world/spacemeta.js?v=1"></script><script>window.R10T=!/[?&]r10terrain=0\b/.test(location.search);window.R13GFX=!/[?&]r13render=0\b/.test(location.search);window.R13HUD=!/[?&]r13hud=0\b/.test(location.search);window.R13T=!/[?&]r13terrain=0\b/.test(location.search);window.R8PERF=!/[?&]r8perf=0\b/.test(location.search);</script><script src="world/space.js?v=16-r13"></script><script src="world/spacedbg.js?v=1"></script>
 <script src="fieldfx/flora.js"></script>
 <script src="fieldfx/fieldfx.js?v=556-r8"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623-r7"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
@@ -8368,7 +8368,14 @@ const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>w
     ok(x,y){const p=at(x,y,2);return!!p&&Math.abs(p[0])<=CW&&p[1]>=END&&p[1]<U().F-.2}}})();
 /* R10: only classify a whole tile when every fractional or dynamic
    collision provider certifies that it cannot affect that tile. */
-function freeTile10(i,j){if(i<0||j<0||i>=N||j>=N||!Number.isFinite(i+j))return -1;
+/* R13: tile classification is a pure property during the synchronous SPACE.begin
+   terrain scope. Exact tags avoid aliases; fractional objects still check each point.
+   No cache survives the scope, including map/door/provider changes between frames. */
+const T13N=4096,T13M=63,T13F={tag:new Uint32Array(T13N),key:new Int32Array(T13N),v:new Int8Array(T13N)},T13L={tag:new Uint32Array(T13N),key:new Int32Array(T13N),v:new Uint8Array(T13N)};
+let T13GEN=0,T13ACTIVE=false;
+function tileScope13(on){T13ACTIVE=!!on&&!!window.R13T&&!!window.R10T;if(T13ACTIVE&&++T13GEN>=4294967295){T13F.tag.fill(0);T13L.tag.fill(0);T13GEN=1}}
+function freeTile10(i,j){if(!T13ACTIVE||i<0||j<0||i>=N||j>=N||!Number.isInteger(i)||!Number.isInteger(j))return freeTileBase13(i,j);const k=j*N+i,p=(i&T13M)*64+(j&T13M),a=T13F;if(a.tag[p]===T13GEN&&a.key[p]===k)return a.v[p];const v=freeTileBase13(i,j);a.tag[p]=T13GEN;a.key[p]=k;a.v[p]=v;return v}
+function freeTileBase13(i,j){if(i<0||j<0||i>=N||j>=N||!Number.isFinite(i+j))return -1;
   if(window.HOMES&&!DLAY&&(!HOMES.mayTile||HOMES.mayTile(i,j)))return -1;
   if(window.SHOPW&&(!SHOPW.mayTile||SHOPW.mayTile(i,j)))return -1;
   if(window.SBRIDGE&&!DLAY&&(!SBRIDGE.mayTile||SBRIDGE.mayTile(i,j)))return -1;
@@ -8378,10 +8385,10 @@ function freeTile10(i,j){if(i<0||j<0||i>=N||j>=N||!Number.isFinite(i+j))return -
   const m=(TWM||(TWM=townMask()))[j*N+i];return m==1?1:m==2?0:-1}
 function freePoint10(x,y,state){return state===0||state!==1&&!solid(x,y)&&!town(x,y)}
 function free(x,y,r,mob){if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(window.R10T&&mob){const x0=x+-r,x1=x+r,y0=y+-r,y1=y+r,i0=Math.floor(x0),i1=Math.floor(x1),j0=Math.floor(y0),j1=Math.floor(y1);
-  if(i0===i1||j0===j1){const a=freeTile10(i0,j0);if(!freePoint10(x0,y0,a))return false;
+  if(T13ACTIVE||i0===i1||j0===j1){const a=freeTile10(i0,j0);if(!freePoint10(x0,y0,a))return false;
     const b=i0===i1?a:freeTile10(i1,j0);if(!freePoint10(x1,y0,b))return false;
     const c=j0===j1?a:freeTile10(i0,j1);if(!freePoint10(x0,y1,c))return false;
-    const d=i0===i1?c:b;return freePoint10(x1,y1,d)}}
+    const d=i0===i1?c:j0===j1?b:freeTile10(i1,j1);return freePoint10(x1,y1,d)}}
   if(window.R8PERF){const x0=x+-r,x1=x+r,y0=y+-r,y1=y+r;if(solid(x0,y0)||mob&&town(x0,y0))return false;if(solid(x1,y0)||mob&&town(x1,y0))return false;if(solid(x0,y1)||mob&&town(x0,y1))return false;if(solid(x1,y1)||mob&&town(x1,y1))return false;return true}for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}return true}
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){/* ?space= 일 때 캐릭터는 몬스터 몸을 지나가지 못한다 (world/space.js) */if(e===P&&!mob&&window.SPACE&&SPACE.on&&!SPACE.raw){SPACE.hero(dx,dy,r,SPACE.own||0);return}if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,free,!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob))e.x+=dx;if(free(e.x,e.y+dy,r,mob))e.y+=dy;
@@ -9407,6 +9414,7 @@ const proj=[],eproj=[],hitFx=[];var shake=0;var flashT=0;
 /* monster arrows fly toward the player; they hit on arrival unless the player reached the village */
 /* line of sight: hunting-ground walls, gate posts and buildings stop attacks and shots */
 function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE}
+function sightTile13(i,j,cover){const k=j*N+i,p=(i&T13M)*64+(j&T13M),a=T13L;if(a.tag[p]===T13GEN&&a.key[p]===k)return a.v[p];const q=id(i,j),o=O[q];let v;if(o===34)v=3;else{const b=o===24||o===26||o===9||o===10||T[q]===CAVE,sp=cover&&(!cover.mayTile||cover.mayTile(i,j));v=sp?(b?4:2):b?1:0}a.tag[p]=T13GEN;a.key[p]=k;a.v[p]=v;return v}
 function los(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),n=Math.ceil(L/.18);
   if(!window.R10T){for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+dx*u,ay+dy*u))return false}return true}
   /* Still test the original .18-step samples. Consecutive samples in a
@@ -9416,7 +9424,7 @@ function los(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),n=Math.cei
   let lastI=NaN,lastJ=NaN,uniform=false;const cover=NEWDAWN&&!DLAY?NEWTOWN.cover:null;
   for(let k=1;k<n;k++){const u=k/n,x=ax+dx*u,y=ay+dy*u,i=Math.floor(x),j=Math.floor(y);
     if(uniform&&i===lastI&&j===lastJ)continue;
-    if(i<0||j<0||i>=N||j>=N)return false;const q=id(i,j),o=O[q];lastI=i;lastJ=j;uniform=false;
+    if(i<0||j<0||i>=N||j>=N)return false;if(T13ACTIVE&&Number.isInteger(i)&&Number.isInteger(j)){const v=sightTile13(i,j,cover);lastI=i;lastJ=j;uniform=v===0;if(v===1)return false;if(v===3){if(mWallAt(x,y))return false}else if(v===2||v===4){if(cover.hit(x,y,1)||v===4)return false}continue}const q=id(i,j),o=O[q];lastI=i;lastJ=j;uniform=false;
     if(o==34){if(mWallAt(x,y))return false;continue}
     const special=cover&&(!cover.mayTile||cover.mayTile(i,j));if(special&&cover.hit(x,y,1))return false;
     if(o==24||o==26||o==9||o==10||T[q]==CAVE)return false;
@@ -11681,9 +11689,14 @@ const icU=(s,p)=>s.replace(/\bid="([\w-]+)"/g,`id="$1_${p}"`).replace(/url\(#([\
 /* B-108: what a skill slot shows. It only reads P.skCd / P.cds / P.mp, the same values the cast checks, and never changes them. ?skst=0 = the look before */
 const SKST=!/[?&]skst=0\b/.test(location.search);
 const skWrap=(v,s)=>SKST&&v!='sk:atk'&&SKL[v]?`<span class="skw">${s}<span class="sks"><span class="skn"></span><span class="skm">MP</span></span></span>`:s;
-/* letters in a skill's label, for the phone name sizes */const skNL=(b,v,e)=>{if(SKL[v])b.dataset.nl=e.textContent.length;else delete b.dataset.nl};
+/* letters in a skill's label, for the phone name sizes */const skNL=(b,v,e)=>{if(SKL[v]){const n=String(e.textContent.length);if(!window.R13HUD||b.dataset.nl!==n)b.dataset.nl=n}else if(!window.R13HUD||'nl'in b.dataset)delete b.dataset.nl};
 let skSlots=[];const skTot={},skLast={};/* length of the running cooldown, seen when it starts */
-function skScan(){skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.querySelector('.sks');if(el&&SKL[v])/* a slot just changed may still hold its old picture for a moment */skSlots.push({v,w:el.parentNode,el,n:el.firstChild,mp:+(/MP (\d+)/.exec(SKL[v]().cost)||[0,0])[1],c:0,s:-1,p:-1})};
+/* R13: keep live skill overlay nodes and their cooldown state when inventory counts change. */
+const H13IC=new WeakMap();
+function icon13(e,v,h,p,empty){const src=h?h.ic:null;const old=window.R13HUD&&H13IC.get(e);if(old&&old.v===v&&old.src===src&&old.p===p&&old.empty===empty&&old.first===e.firstChild&&old.last===e.lastChild)return false;e.innerHTML=h?skWrap(v,icU(src,p)):empty;if(window.R13HUD)H13IC.set(e,{v,src,p,empty,first:e.firstChild,last:e.lastChild});return true}
+function text13(e,v){const t=v===null?'':String(v);if(!window.R13HUD||e.textContent!==t)e.textContent=t}
+function attr13(e,k,v){if(!window.R13HUD||e[k]!==v)e[k]=v}
+function skScan(){const old=window.R13HUD?new Map(skSlots.map(o=>[o.el,o])):null;skSlots=[];if(!SKST)return;const add=(v,e)=>{const el=e&&e.querySelector('.sks');if(el&&SKL[v]){/* a slot just changed may still hold its old picture for a moment */const mp=+(/MP (\d+)/.exec(SKL[v]().cost)||[0,0])[1],prev=old&&old.get(el);if(prev&&prev.v===v){prev.mp=mp;skSlots.push(prev)}else skSlots.push({v,w:el.parentNode,el,n:el.firstChild,mp,c:0,s:-1,p:-1})}};
   document.querySelectorAll('#hot .hs').forEach(b=>add(P.hot[+b.dataset.hs],b));['bSpin','bTs1','bTs2','bTs3'].forEach((id,i)=>add(P.tsk[i],$(id)));skPaint()}
 function skPaint(){for(const o of skSlots){const v=o.v,cd=v=='sk:main'?P.skCd:P.cds[v]||0,on=v=='sk:main'||knows(v);
   if(cd>(skLast[v]||0)+.05)skTot[v]=cd;skLast[v]=cd;
@@ -11699,10 +11712,10 @@ function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||block
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
-  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
+  icon13(ic,v0,h0,'t0','+');text13($('skN'),v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸');attr13($('spinCd').style,'display',v0=='sk:main'&&!SKST?'':'none');b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
+  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);icon13(b1.querySelector('.ti'),v1,h1,'t'+i,'+');text13(b1.querySelector('.tn'),h1?h1.name:'스킬 칸');skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';text13(tc,cn);attr13(tc,'hidden',!cn);tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
-  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?pc4On()&&HOTPC[P.hot[k]]||h.name:'';b.classList.toggle('ln2',!!h&&!!h.gear&&h.name.length>5);skNL(b,P.hot[k],b.querySelector('.hl'));b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||(pc4On()&&SKL[P.hot[k]]?SKL[P.hot[k]]().name:h.name)):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
+  document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);icon13(b.querySelector('.hi'),P.hot[k],h,'h'+k,'');text13(b.querySelector('.hl'),h?pc4On()&&HOTPC[P.hot[k]]||h.name:'');b.classList.toggle('ln2',!!h&&!!h.gear&&h.name.length>5);skNL(b,P.hot[k],b.querySelector('.hl'));text13(b.querySelector('.n'),h?h.n:'');attr13(b,'title',h?(h.full||(pc4On()&&SKL[P.hot[k]]?SKL[P.hot[k]]().name:h.name)):'빈 단축키');b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${hkN(k)}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
   if(CONS[v]){CONS[v].use();return}
@@ -13687,7 +13700,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
      and the class layers stop on the clock (yield 0), which used to be single shares of 40-50 ms, 0.1 s and more on a phone. Same strokes, same order */
   const CUT=!!(D&&GDRAIN),SLC=CUT&&!/[?&]gslice=0\b/.test(location.search)?10:0;let gtn=0;
   const isW=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&T[id(i,j)]==WATER;if(SH2&&!DLAY)seaInit();
-  const DW=BI1-BI0,DEP=window.R8PERF?(i,j)=>(j-BJ0)*DW+i-BI0:id,dep=new Uint8Array(window.R8PERF?DW*(BJ1-BJ0):N*N);for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,1);if(!isW(i,j))continue;let d=1;while(d<4){let near=false;for(let a=-d;a<=d&&!near;a++)for(let b=-d;b<=d;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&!isW(x,y)){near=true;break}}if(near)break;d++}dep[DEP(i,j)]=d}
+  let pre13=0;const DW=BI1-BI0,DEP=window.R8PERF?(i,j)=>(j-BJ0)*DW+i-BI0:id,dep=new Uint8Array(window.R8PERF?DW*(BJ1-BJ0):N*N);for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(window.R13GFX&&SLC&&++pre13%64===0)yield 0;rT(i,j,1);if(!isW(i,j))continue;let d=1;while(d<4){let near=false;for(let a=-d;a<=d&&!near;a++)for(let b=-d;b<=d;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&!isW(x,y)){near=true;break}}if(near)break;d++}dep[DEP(i,j)]=d}
   const dia=(X,Y,s=0)=>{g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+HW+s*2,Y+HH);g.lineTo(X,Y+2*HH+s);g.lineTo(X-HW-s*2,Y+HH);g.closePath()};
   /* top-down photo texture projected onto the iso ground: one image covers `tl` tiles, aligned to the world so tiles never seam */
   const GPAT={};const gp=(n,tl)=>{if(GPAT[n]!==undefined)return GPAT[n];const im=GTX[n];if(!im)return GPAT[n]=null;const p=g.createPattern(im,'repeat'),k=tl*1/im.width;try{p.setTransform(new DOMMatrix([HW*k,HH*k,-HW*k,HH*k,OX,0]))}catch(e){}return GPAT[n]=p};
@@ -13713,7 +13726,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   /* clarity: the paving's base goes down first as one shape and each tile's stones may reach a little over its edge. Laid tile by tile, every
      tile's base cut a hairline through the stones of the tile before it, which showed as a diamond grid over the plaza */
   const PV1=!!(D&&D.cl&&D.cl.pave&&CLARITY.ground),pv=(i,j,q)=>PV1&&T[q]==STONE&&ISL[q]!=2&&PEPAVE(i,j)&&!PAVEPH;
-  if(PV1){g.fillStyle='hsl(34,8%,47%)';g.beginPath();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(!pv(i,j,id(i,j)))continue;const X=(i-j)*HW+OX,Y=(i+j)*HH;g.moveTo(X,Y-.6);g.lineTo(X+HW+1.2,Y+HH);g.lineTo(X,Y+2*HH+.6);g.lineTo(X-HW-1.2,Y+HH);g.closePath()}g.fill('nonzero')}
+  if(PV1){g.fillStyle='hsl(34,8%,47%)';g.beginPath();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){if(window.R13GFX&&SLC&&++pre13%64===0)yield 0;if(!pv(i,j,id(i,j)))continue;const X=(i-j)*HW+OX,Y=(i+j)*HH;g.moveTo(X,Y-.6);g.lineTo(X+HW+1.2,Y+HH);g.lineTo(X,Y+2*HH+.6);g.lineTo(X-HW-1.2,Y+HH);g.closePath()}g.fill('nonzero')}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,2);
     const q=id(i,j),t=T[q];if(FXN&&(FXN[t]||FNX&&FNX(q)>=0||ISL[q]==1&&islCls(q)>=0)&&!PIERM[q])continue;const X=(i-j)*HW+OX,Y=(i+j)*HH,h=noise(i/5.5,j/5.5,7)*.78+noise(i/2.1,j/2.1,17)*.22;
     if(SLC&&++gtn>SLC){gtn=0;yield 0}const PVT=pv(i,j,q);g.save();dia(X,Y,PVT?3:.6);
@@ -14991,7 +15004,7 @@ function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.
 /* b472: the painted field art (FIELDART) and the ground painter (FIELDFX + grass texture) can arrive a few seconds after the first chunks are baked.
    Those chunks used the old drawn ground and looked lighter than the rest, depending on load timing. They are now repainted in the background,
    one at a time (screen first), and swapped in when done, so there is no stall */
-const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0);
+let G13ARTREV=0;const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0);
 /* b472 사냥터 바닥 명도: the grass is background, so it should sit a step below the heroes and monsters. Tall grass clumps get a darker,
    calmer copy (made once per picture, no per-frame cost) and the baked tufts lie a little into the ground. ?fieldtone=0 brings back the old look */
 const FTONE=!/[?&]fieldtone=0/.test(location.search);
@@ -15006,10 +15019,10 @@ let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how mu
 const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
+  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),rev13:G13ARTREV,c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g}}
-function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
+function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art,rev13:J.rev13};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
   /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
   for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if((!GPRE||!GPRE.keys.has(k))&&(!R12GFX||k!==J.k&&!G12VIS.has(k))){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* b620: walking off soon after arriving, the chunk being painted ahead was often another one than the one about to come on screen, and that one was then painted
@@ -15069,9 +15082,12 @@ function gPace(J,sx,sy,ex,ey){const G=GSOFT;if(!G.on||!GDRAIN||G.dt>.0125||GCK.h
   /* seconds until it shows, on each axis */ax=(a,b,v,lo,hi)=>a<hi&&b>lo?0:a>=hi?(v>5?(a-hi)/v:1e9):(v<-5?(lo-b)/-v:1e9),t=Math.max(ax(x,x+GCH,G.vx,sx,ex),ax(y,y+GCH,G.vy,sy,ey));if(t>=1e9)return[3,1];
   /* 2x: the next chunk may be waiting behind this one */const f=Math.max(1,(t-.15)/G.dt)/2;return[Math.max(3,Math.min(MOBILE?10:12,(GEST.ms-(J.ms||0))/f)),Math.max(1,Math.min(4,Math.ceil((GEST.n-(J.n||0))/f)))]}
 GTX.cb=()=>groundInit();if(GTX.n>=8)groundInit();setTimeout(groundInit,4000);
+/* R13: an asynchronous source art update must not empty the live cache.
+   Reject in-progress old-generation jobs, keep finished ground until rebuilt. */
+function gFieldReady13(){if(window.R13GFX){G13ARTREV++;gUnpark();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}return}for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();gUnpark();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}}
 /* painted field props (fieldart/fieldart.js): swap tree, rock and standing-stone sprites in place, then repaint any ground chunk already baked */
 if(window.FIELDART)FIELDART.onReady(()=>{FIELDART.patch(TREES,['broad','broad','broad','broad','fir','fir','fir']);FIELDART.patch(DTREES,'dead');FIELDART.patch(ROCKS,'rock');FIELDART.patch(MEGAS,'mega');FIELDART.patch(SPINES,'spine');FIELDART.patch(ICRY,'icry');FIELDART.patch(SROCKS,'srock');FIELDART.patch(PILLARS,'pillar');FIELDART.patch(TOMBS,'tomb');FIELDART.patch(TENTS,'tent');FIELDART.patch([BARRELS,CRATES,ANVIL,LOG],'vprop2');if(window.CLARITY)[...TREES,...ROCKS,BARRELS,CRATES,ANVIL,LOG].forEach(s=>CLARITY.warm(s));
-  for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();gUnpark();if(GJOB){GJOB.c.width=GJOB.c.height=0;GJOB=null}});
+  gFieldReady13()});
 /* river current: short bright streaks drifting downstream */
 function drawRiverFx(){const NW=!DLAY&&SEAF0&&WTRON();if(NW&&WATERFX.lift&&window.DAYNIGHT){const L=[],x0=camX+OX;for(let cy=Math.floor(camY/GCH);cy*GCH<camY+H;cy++)for(let cx=Math.floor(x0/GCH);cx*GCH<x0+W;cx++){const t=GCK.get(gKey(cx,cy));if(t&&t.wl)L.push([t.wl,cx*GCH-x0,cy*GCH-camY,t.c.width/t.s])}WATERFX.night(ctx,L,DAYNIGHT.k)}if(NW)WATERFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,FX:RFX,RM:RIVM,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});if(NW&&STRON())SEAFX.flow(ctx,{S:DPR*ZM,camX,camY,W,H,r:visR(),time,HW,HH,wm:SEAF0.wm,dd:SEAF0.dd,noise,LQ});ctx.lineCap='round';const[i0,i1,j0,j1]=visR();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=id(i,j);if(!RIVM[q]||NW&&WATERFX.on(q))continue;const[X,Y]=iso(i,j);if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
   const fx=RFX[q*2],fy=RFX[q*2+1],sx=(fx-fy)*HW,sy=(fx+fy)*HH,h=hash(i+3,j+11);for(let k=0;k<2;k++){const u=((time*.55+h+k*.5)%1),px=X+(hash(i+k,j)-.5)*20+sx*(u-.5),py=Y+HH+(hash(i,j+k)-.5)*9+sy*(u-.5),a=Math.sin(u*Math.PI)*.45;
@@ -16182,7 +16198,7 @@ function warmOne(it){if(WARMED.has(it[0]))return true;if(!MOB3D.warm(it[0],it[1]
 let warmRun=null;
 function warmVeil(cx,cy){if(!warmOK()||warmRun)return;const L=typesNear(cx,cy,34);if(!L.length)return;let ov=$('warmOv');if(!ov){ov=document.createElement('div');ov.id='warmOv';ov.innerHTML='<div><b>주변 몬스터를 준비하고 있어요</b><i><u></u></i></div>';document.body.appendChild(ov)}
   ov.hidden=false;ov.classList.remove('out');const t0=performance.now(),N=L.length;let k=0;warmRun=1;
-  const step=()=>{const ts=performance.now();while(k<L.length&&performance.now()-ts<45){if(!warmOne(L[k]))break;k++}ov.querySelector('u').style.width=(k/N*100).toFixed(0)+'%';
+  const step=()=>{const ts=performance.now();while(k<L.length&&performance.now()-ts<45){const already=window.R13GFX&&WARMED.has(L[k][0]);if(!warmOne(L[k]))break;k++;if(window.R13GFX&&started&&!already)break}ov.querySelector('u').style.width=(k/N*100).toFixed(0)+'%';
     if(k<L.length&&performance.now()-t0<7000&&warmOK())requestAnimationFrame(step);else{warmRun=null;ov.classList.add('out');setTimeout(()=>{ov.hidden=true},450)}};requestAnimationFrame(step)}
 /* character select: one type at a time, unhurried, nearest the village first */
 {let wT=0;const csWarm=()=>{if(!started&&$('slotOv')&&!$('slotOv').hidden&&warmOK()&&performance.now()-wT>450){wT=performance.now();const L=typesNear(C,C,60);if(L.length)warmOne(L[0])}if(!started)requestAnimationFrame(csWarm)};requestAnimationFrame(csWarm)}
@@ -16635,7 +16651,7 @@ function draw(){
       if(CLP&&!made&&!WGO&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;
-      if(GPON&&!made&&!WGO&&!AIRV)gFirst(sx,sy,ex,ey);const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&(t.art<A||R12GFX&&t.cl&&GSF&&t.s!==GSF)){GJOB=gStart(cx,cy);break}}}
+      if(GPON&&!made&&!WGO&&!AIRV)gFirst(sx,sy,ex,ey);const PFM=AIRV?900:MOBILE?420:520;if(!made&&!GJOB&&!WGO){const A=GART();for(let cy=cy0;cy<=cy1&&!GJOB;cy++)for(let cx=cx0;cx<=cx1;cx++){const t=GCK.get(gKey(cx,cy));if(t&&(t.art<A||R12GFX&&t.cl&&GSF&&t.s!==GSF||window.R13GFX&&t.rev13!==G13ARTREV)){GJOB=gStart(cx,cy);break}}}
       if(!made&&!GJOB&&!WGO){const vx=AIRV?AIRV.hx:P.vx||0,vy=AIRV?AIRV.hy:P.vy||0,dx=Math.sign(vx-vy),dy=Math.sign(vx+vy);
         const mx=(cx0+cx1)/2+dx,my=(cy0+cy1)/2+dy;let best=null,bd=1e9;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(GCK.has(gKey(cx,cy))||cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)continue;/* only chunks within reach of the screen edge */if(cx*GCH>ex+PFM||(cx+1)*GCH<sx-PFM||cy*GCH>ey+PFM/2||(cy+1)*GCH<sy-PFM/2)continue;const d=Math.hypot(cx-mx,cy-my);if(d<bd){bd=d;best=[cx,cy]}}
         /* b494 phone lag fix: a tall portrait phone screen (zoomed out to ~560x1140 world px) spans 3 chunk rows, so the chunks on screen
@@ -16990,7 +17006,7 @@ function loopBody(now){if(R7D)R7D.begin(now,started&&!document.hidden?{q:LQ,w:cv
      in the background after every start or change of gear, one frame every 0.7 s in play, and each one stalls a phone for about 0.1 s. Bake them only
      when the 3D hero is really the one on screen */
   const DRAWN=!!window.KSPR&&(l=>KSPR.has(l,1)||KSPR.wait(l,1))({g:P.gender,cls:P.cls,eq:INV.eq});
-  if(!(++heroPW%40)&&!DRAWN)HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='bow'?['idle','shot','walk','hit']:wKind()=='staff'?['idle','sA','sB','sC','walk','shot','hit']:['idle','sA','sB','sC','walk','sD','hit'],true);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0;/* walking with no walk strip baked for this facing yet would slide the idle pose across the ground: bake that strip first, right now, with a real budget */
+  if(!(++heroPW%40)&&!DRAWN)HERO3D.prewarm({g:P.gender,cls:P.cls,eq:INV.eq},wKind()=='bow'?['idle','shot','walk','hit']:wKind()=='staff'?['idle','sA','sB','sC','walk','shot','hit']:['idle','sA','sB','sC','walk','sD','hit'],true);{const ft=now-prev,act=P.moving||(P.mvK||0)>.05||time-(P.lastAtk??-99)<1.6||P.swingT>0||window.R13GFX&&P.last<1.6;/* walking with no walk strip baked for this facing yet would slide the idle pose across the ground: bake that strip first, right now, with a real budget */
   if(DRAWN);else if((P.mvK||0)>.02&&!P.dead){const lk={g:P.gender,cls:P.cls,eq:INV.eq},wd=(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8;if(!HERO3D.has(lk,wd,'walk')){HERO3D.rush(lk,wd,'walk');HERO3D.pump(MOBILE?5:8,true)}}
   else if(!P.dead&&!(heroPW%6)){const lk={g:P.gender,cls:P.cls,eq:INV.eq},tm=target&&!target.dead&&dist(P,target)<4?target:null,ax=tm?(tm.x-P.x)-(tm.y-P.y):P.fx,ay=tm?((tm.x-P.x)+(tm.y-P.y))/2:P.fy,d0=(Math.round(Math.atan2(ay,ax)/(Math.PI/4))+8+HDIR)%8,wk=wKind(),AN=wk=='bow'?['idle','shot','walk']:wk=='staff'?['idle','sA','sB','sC','sE','walk']:['idle','sA','sB','sC','sE','walk'];
     /* the strips that face the target (or the current facing) first: idle and every swing, so a blow never shows a borrowed pose turned the wrong way */
@@ -17021,7 +17037,7 @@ addEventListener('pagehide',()=>{if(started)save();CLOUD.push(true)});document.a
 {const back=()=>{if(started)return;sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
 $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');openShop0(I.n)}};$('intOut').onclick=()=>exitShop();$('intCv').onclick=()=>{const I=window.__INT;if(I.on&&I.n&&!uiOpen)openShop0(I.n)};
 if(window.MOBSIZE)MOBSIZE(MT);
-if(window.SPACE)SPACE.init({terrainStable:true,reachStable:!/[?&]r9reach=0\b/.test(location.search),solid,folk:()=>NET.list()/* other players near, monsters go round them */,arm:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return BAL_RANGE.melee*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}])/* how far a blade reaches that way */,hwalk:(dx,dy,r)=>{SPACE.raw=1;try{move(P,dx,dy,r,false)}finally{SPACE.raw=0}},seen:m=>MVIS.includes(m)/* drawn in the last picture */,P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),hfree:(x,y,s)=>free(x,y,s?.262:.31,false),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
+if(window.SPACE)SPACE.init({terrainStable:true,tileScope:tileScope13,reachStable:!/[?&]r9reach=0\b/.test(location.search),solid,folk:()=>NET.list()/* other players near, monsters go round them */,arm:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return BAL_RANGE.melee*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}])/* how far a blade reaches that way */,hwalk:(dx,dy,r)=>{SPACE.raw=1;try{move(P,dx,dy,r,false)}finally{SPACE.raw=0}},seen:m=>MVIS.includes(m)/* drawn in the last picture */,P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),hfree:(x,y,s)=>free(x,y,s?.262:.31,false),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 if(window.CROWD)CROWD.init({P,chase:mobChase,target:()=>target,HW,HH,free,los,move,iso,ZM:()=>ZM,vis:()=>MVIS,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,swing:m=>rangeP(m),height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});

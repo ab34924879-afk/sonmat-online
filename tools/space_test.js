@@ -1,6 +1,6 @@
 /* 공간 점유 엔진 단위 시험. 실행: node tools/space_test.js   (브라우저 없이 world/spacemeta.js, world/space.js 만 읽는다) */
 const fs=require('fs'),path=require('path'),vm=require('vm'),R=path.join(__dirname,'..');
-function boot(q){const w={CROWD:{on:false,width:()=>30,pick:()=>null}};w.window=w;const c=vm.createContext(Object.assign(w,{location:{search:q},performance,Math,Map,console}));
+function boot(q){const w={CROWD:{on:false,width:()=>30,pick:()=>null}};w.window=w;const c=vm.createContext(Object.assign(w,{location:{search:q+(process.env.SPACE_FLAGS||'')},performance,Math,Map,console}));
   for(const f of['world/spacemeta.js','world/space.js'])vm.runInContext(fs.readFileSync(path.join(R,f),'utf8'),c,{filename:f});
   const P={x:100,y:100},wall=[],st={slow:1,layer:0,target:null};const S=c.SPACE;
   const free=(x,y)=>!wall.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]);

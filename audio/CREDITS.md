@@ -196,3 +196,5 @@
 회색 늑대 R3(`audio/sonmat_new/mon_r2/beast_r3_1~3.wav`, `beast_fall_r3.wav`, `?ms=4`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 246227(lukofinc), OpenGameArt의 CC0 녹음(qubodup, AntumDeluge)을 ChatGPT가 겹쳐 만든 소리입니다. 276267은 페이지에서 CC0을 확인했고 246227은 운영자가 2026-12-26에 CC0을 확인했습니다.
 
 금화 획득과 물약 사용 C(`audio/sonmat_new/coin_potion_c/`, `?co=c`, `?po=c`)는 제공 자료 기준 Freesound의 CC0 녹음 435780(kinglseyzissou)과 787832(RealSquink)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.
+
+늑대·오크 피격 반응 R2(`audio/sonmat_new/mon_r2/beast_hurt_r2.wav`, `orc_hurt_r2.wav`, `?ms=5`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 547195(MrFossy)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.

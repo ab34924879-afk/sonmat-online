@@ -103,5 +103,11 @@ function draw(ctx,n,br,time){const st=n.gst||(n.gst=styleAt(n.x,n.y));
   const PG=window.FIELDART&&FIELDART.n('guard')?FIELDART.cells.guard:null;
   if(PG){const p0=PG[Math.max(0,PAINTED.indexOf(st))],p=st=='frost'?rimmed(p0):p0,k=1.5,b=1+.008*Math.sin((time||0)*1.7+n.x*3);ctx.save();if((n.face||1)>0)ctx.scale(-1,1);ctx.scale(1,b);ctx.drawImage(p.c,-p.fx*k,-p.fy*k,p.w*k,p.h*k);ctx.restore();return true}
   const f=((((time||0)*2+n.x)%4)+4)%4|0,c=sprite(st,f);ctx.save();if((n.face||1)<0)ctx.scale(-1,1);ctx.drawImage(c,-BX,-BY,BW,BH);ctx.restore();return true}
-window.GUARDART={draw,styleAt,setTowns:t=>{TOWNS=t},styles:Object.keys(ST),sprite};
+/* b650: use the same painted guard atlas at its original rendered scale, through the common NPC light/shadow path. */
+const LOOK650=new WeakMap();
+function getPainted(n){const PG=window.FIELDART&&FIELDART.n('guard')?FIELDART.cells.guard:null;if(!PG)return null;
+  const st=n.gst||(n.gst=styleAt(n.x,n.y)),p0=PG[Math.max(0,PAINTED.indexOf(st))];if(!p0)return null;const p=st==='frost'?rimmed(p0):p0;
+  let A=LOOK650.get(p);if(!A){const k=.66*1.5;A={c:p.c,w:p.w*k,h:p.h*k,fx:p.fx*k,fy:p.fy*k,guard:true};LOOK650.set(p,A)}return A;
+}
+window.GUARDART={draw,getPainted,styleAt,setTowns:t=>{TOWNS=t},styles:Object.keys(ST),sprite};
 })();

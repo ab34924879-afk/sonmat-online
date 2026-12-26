@@ -18,9 +18,11 @@ if(q.get('login')=='1')return;
 const sig=location.search;if(S.getItem('qa-boot')==sig)return;/* 새로고침은 재접속으로 봄: 기록을 다시 만들지 않음 */
 S.setItem('qa-boot',sig);
 const cls=['knight','elf','mage','squire'].includes(q.get('cls'))?q.get('cls'):'knight',lv=+(q.get('lv')||15),enh=+(q.get('enh')??3),slot={knight:0,elf:1,mage:2,squire:0}[cls],g=q.get('g');
+const BALANCE=window.SONMAT_TEST===true&&window.QA_SRV==='local'&&window.QANET?.local===true&&window.QA_BUILD?.id==='balance';
 const has=L.getItem('ashen-frontier-proto-v1:qa');
 if(!(q.get('keep')=='1'&&has)){
   const box=[cls=='squire'?QA_CHAR('squire',lv,0,g):QA_CHAR('knight',lv,enh,g),QA_CHAR('elf',lv,enh,g||'f'),QA_CHAR('mage',lv,enh,g)];
+  if(BALANCE)for(const ch of box){ch.gold=100;ch.pot0=20;ch.pot=20;ch.pot2=0;ch.mpot=5;ch.enh=0;ch.aenh=0;ch.wsafe=0;ch.asafe=0;ch.inv.bag=[];}
   const raw=JSON.stringify(Object.assign({},box[0],{v:2,slots:box}));
   L.setItem('ashen-frontier-accounts','{"qa":{"h":"x","rc":1}}');L.setItem('ashen-frontier-proto-v1:qa',raw);
   let d={};try{d=JSON.parse(L.getItem('qa-db')||'{}')}catch(e){}d.users=d.users||{};d.users['qa@sonmat-online.game']={uid:'qauser',pw:'sm#qa1234'};d.saves=d.saves||{};d.clk=(d.clk||0)+1;const ut=new Date(1.7e12+d.clk*1000).toISOString();d.saves.qauser={raw,id:'qa',ut};L.setItem('qa-db',JSON.stringify(d));

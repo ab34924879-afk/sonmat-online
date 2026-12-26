@@ -3,11 +3,11 @@
 // No game renderer, Firebase/network, or physical phone is included.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const vm=require('node:vm'),runtime=process.env.SPACE_RUNTIME||'node';
+const vm=require('node:vm'),runtime=process.env.SPACE_RUNTIME||'node',countOps=process.env.SPACE_R9_COUNTS==='1';
 if(process.argv[2]==='--compare'){
  const read=p=>fs.readFileSync(p,'utf8').trim().split(/\r?\n/).filter(Boolean).map(JSON.parse);
  const a=read(process.argv[3]),b=read(process.argv[4]);assert.equal(a.length,b.length);assert(a.length>0);
- const perf=new Set(['elapsed','runtime','frameP95','frameP99','warmP95','warmP99','frameMax','warmMax','deathMax','framesOver16','framesOver33','engineMs','top','cpuTotal','cpuP95','cpuP99','cpuMax','cpuOver16','cpuOver33']);
+ const perf=new Set(['elapsed','runtime','frameP95','frameP99','warmP95','warmP99','frameMax','warmMax','deathMax','framesOver16','framesOver33','engineMs','top','cpuTotal','cpuP95','cpuP99','cpuMax','cpuOver16','cpuOver33','ops']);
  const sum=(L,k)=>L.every(x=>Number.isFinite(x[k]))?L.reduce((n,x)=>n+x[k],0):null;
  for(let i=0;i<a.length;i++){
   for(const k of Object.keys(a[i]))if(!perf.has(k))assert.deepEqual(b[i][k],a[i][k],i+' '+k);
@@ -22,7 +22,8 @@ const mode=process.argv[3]||'diag';
 const fixture=fs.readFileSync(path.join(__dirname,'space_vacancy_test.js'),'utf8');
 const start=fixture.indexOf('function boot(){'),body=fixture.indexOf(' const P={',start),rng=fixture.indexOf('function rng(',body),end=fixture.indexOf('const cases=',rng);
 assert(start>=0&&body>start&&rng>body&&end>rng);
-let script='function boot(){\n'+fixture.slice(body,rng).replace('const S=c.SPACE;','const S=window.SPACE;')+fixture.slice(rng,end);
+let script='function boot(){\n'+fixture.slice(body,rng).replace('const S=c.SPACE;','const S=window.SPACE;').replace('const g={P,HW:32','const g={reachStable:true,P,HW:32')+fixture.slice(rng,end);
+if(countOps){const a='stop:(x,y)=>.5*(1+.9*Math.abs(Math.sin(2*Math.atan2(y,x))))';assert(script.includes(a));script=script.replace(a,'stop:(x,y)=>{window.r9ops.stop++;return .5*(1+.9*Math.abs(Math.sin(2*Math.atan2(y,x))))}') }
 const replacements=[
  ['function scenario(kind,n,formation,seed,fps,seconds){','function scenario(kind,n,formation,seed,fps,seconds,variant="static"){'],
  ['const e=boot(),{S,P}=e,random=rng(seed),L=[];','const e=boot(),{S,P}=e,random=rng(seed),L=[];if(variant==="wall")e.walls.push([102.7,103.2,97.5,100.6],[102.7,103.2,102,104]);'],
@@ -41,7 +42,7 @@ const replacements=[
  return {...perf,kind,n,formation,seed,fps,seconds,initialWait,first:`]
 ];
 for(const [a,b] of replacements){assert.equal(script.split(a).length,2,'unexpected fixture: '+a);script=script.replace(a,b)}
-const cases=mode==='small'?[['mix',20,'ring',18,30,60]]:mode==='diag'?[
+const cases=mode==='orc-one'?[['orc',40,'side',17,30,60]]:mode==='orc-suite'?[['orc',40,'side',17,30,60],['orc',40,'ring',18,30,60],['orc',20,'side',17,60,48],['orc',40,'side',37,60,48,'moving'],['orc',40,'ring',38,60,48,'wall']]:mode==='small'?[['mix',20,'ring',18,30,60]]:mode==='diag'?[
  ['mix',40,'side',17,30,60],['mix',40,'ring',18,30,60]
 ]:mode==='stress'?[
  ['orc',40,'side',17,30,60],['scorp',40,'ring',18,30,60],['mix',40,'side',17,30,60],['mix',40,'ring',18,30,60],['mix',40,'side',37,60,48],['mix',40,'ring',38,60,48],['mix',20,'ring',18,30,60],['mix',40,'side',17,60,48,'moving'],['mix',40,'ring',18,60,48,'wall']
@@ -51,10 +52,10 @@ const cases=mode==='small'?[['mix',20,'ring',18,30,60]]:mode==='diag'?[
   for(const args of cases){
    const c={CROWD:{on:false,width:()=>30,pick:()=>null},location:{search:'?space=e12'},performance,console,threadCpu:typeof process.threadCpuUsage==='function'?()=>{const t=process.threadCpuUsage();return t.user+t.system}:null};c.window=c;vm.createContext(c);
    // No host Math or Map injected: the engine uses the context's native V8 intrinsics.
-   for(const n of ['world/spacemeta.js','world/space.js'])vm.runInContext(fs.readFileSync(path.join(root,n),'utf8'),c,{filename:n});
+   c.r9ops={hypot:0,shape:0,sep:0,full:0,stop:0};for(const n of ['world/spacemeta.js','world/space.js']){let src=fs.readFileSync(path.join(root,n),'utf8');if(countOps&&n==='world/space.js')for(const [a,b] of [['hyp=Math.hypot','hyp=(x,y)=>{window.r9ops.hypot++;return Math.hypot(x,y)}'],['const shp=m=>{','const shp=m=>{window.r9ops.shape++;'],['const sep=(x,y,px,py,ox,oy,qx,qy)=>{','const sep=(x,y,px,py,ox,oy,qx,qy)=>{window.r9ops.sep++;'],['const full=(m,a)=>{','const full=(m,a)=>{window.r9ops.full++;']]){assert(src.includes(a),a);src=src.replace(a,b)}vm.runInContext(src,c,{filename:n})}
    c.args=args;vm.runInContext(script+'\nwindow.runScenario=scenario;',c);
    const t=performance.now(),r=vm.runInContext('runScenario(...args)',c);
-   console.log(JSON.stringify({...r,runtime:'node-native-v8',elapsed:performance.now()-t}));
+   console.log(JSON.stringify({...r,runtime:'node-native-v8',...(countOps?{ops:c.r9ops}:{}),elapsed:performance.now()-t}));
   }return
  }
  assert.equal(runtime,'chromium');const {chromium}=require('playwright');

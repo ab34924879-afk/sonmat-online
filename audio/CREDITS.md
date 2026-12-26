@@ -4,7 +4,7 @@
 시험 브랜치에는 OpenAI Sound로 만든 음원도 있습니다. 이것은 CC0가 아니며 상업 이용 확답 전에는 정식 배포하지 않습니다(목록: `audio/LICENSE-OPENAI-FILES.csv`). `hit_spirit1~3`의 바람 소리(Organic Wooshes)도 이용 조건을 확인하지 못해 조건부입니다. 2026-12-26의 확인 결과: `audio/LICENSE-REVIEW-R1.md`.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
-파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 398개가 모두 있으며, 원본을 어디까지 확인했는지는 "추적 수준" 칸에 적었습니다.
+파일마다 섞은 원본은 `audio/SOURCES-FILES.csv`에 있습니다. 401개가 모두 있으며, 원본을 어디까지 확인했는지는 "추적 수준" 칸에 적었습니다.
 
 ## 배경음 (audio/bgm, MP3 96 kbps, 음량 -17 LUFS로 통일)
 
@@ -200,3 +200,5 @@
 늑대·오크 피격 반응 R2(`audio/sonmat_new/mon_r2/beast_hurt_r2.wav`, `orc_hurt_r2.wav`, `?ms=5`)는 Freesound의 CC0 녹음 276267(ScouseMouseJB)과 547195(MrFossy)를 ChatGPT가 편집한 소리입니다. 두 게시 페이지에서 CC0 표시를 확인했습니다.
 
 모바일 음악 보정 R1 6곡(`audio/bgm/*_mobileeq_r1.mp3`, `?mq=1`)은 같은 이름의 원본 MP3(`_mobileeq_r1`을 뺀 이름)에 ChatGPT가 EQ와 고정 음량 조정만 한 것입니다. 이용 조건은 원본과 같습니다: OpenAI Sound로 만들었고, 상업 이용 확답 전에는 시험에만 씁니다. 2026-12-26에 초원, 던전, 보스전, 서리성 마을, 바람항 5곡이 채택됐고, 잿불 마을은 `sm_ember_mobile_r1.mp3`를 유지합니다. 원본과 보정본의 SHA-256은 `audio/SOURCES-FILES.csv`에 적었습니다.
+
+금화 획득음 R1(`audio/sonmat_new/coin_r1/`, `?co=r`)은 제공 자료 기준 ChatGPT가 외부 샘플 없이 수학적으로 합성한 소리입니다. 제작 방법을 확인하기 전이라 시험에만 씁니다.

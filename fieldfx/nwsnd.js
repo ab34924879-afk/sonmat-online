@@ -23,7 +23,7 @@
    ?fs=c 는 지면마다 C 세 가지(CC0 녹음, audio/sonmat_new/steps_c1/, 돌은 stone_equip_c/). 같은 파일이 이어지지 않는다.
    ?eq=c 이면 장비를 실제로 착용했을 때의 소리만 C(같은 폴더)로 바꿔 듣는다. 단축키, 창고, 버튼은 기존 소리. 실행 중에는 NWSND.equipOn = 0, 1.
    ?co=c 이면 바닥의 금화를 주웠을 때의 소리만, ?po=c 이면 물약을 실제로 마셨을 때의 소리만 C 세 가지(CC0 녹음, audio/sonmat_new/coin_potion_c/)로 바꿔 듣는다. 판매, 창고, 물약 줍기, 회복 주문은 기존 소리.
-   실행 중에는 NWSND.coinOn, NWSND.sipOn = 0, 1.
+   ?co=r 이면 금화를 합성 후보 R1 세 가지(ChatGPT 제작, 외부 녹음 없음, audio/sonmat_new/coin_r1/)로 바꿔 듣는다. 실행 중에는 NWSND.coinOn = 0, 1, 2, NWSND.sipOn = 0, 1.
    ?bs=0 이면 수정 거수의 소리를 고치기 전으로 되돌린다.
    소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
 (function(){'use strict';
@@ -102,8 +102,8 @@ N.step=({smp,rnd})=>{const a=N.stepOn&&FT[N.stepOn]&&FT[N.stepOn][N.ground];retu
 const EQ=['sonmat_new/stone_equip_c/equip_c1',1.36];N.EQ=EQ;N.equipOn=/[?&]eq=c(?!\w)/.test(location.search)?1:0;{const f=N.files,on=N.equipOn;N.files=()=>[...f(),...(on?[EQ[0]]:[])]}
 N.equip=({smp,rnd})=>!!N.equipOn&&smp(EQ[0],{rate:rnd(.98,1.02),v:EQ[1]});
 /* gold picked up and a bottle drunk, under test (?co=c, ?po=c): three takes each, never the same one twice running. Sales, the store room, bottles picked up and healing spells keep the old sounds. [file, gain, takes] */
-const CP={coin:['coin_c',2.13,3],sip:['potion_c',1.12,3]},CD='sonmat_new/coin_potion_c/';N.CP=CP;N.coinOn=/[?&]co=c(?!\w)/.test(location.search)?1:0;N.sipOn=/[?&]po=c(?!\w)/.test(location.search)?1:0;{const f=N.files,on=[N.coinOn&&CP.coin,N.sipOn&&CP.sip].filter(Boolean);N.files=()=>[...f(),...on.flatMap(a=>[1,2,3].map(i=>CD+a[0]+i))]}
-const cp=(k,{smp,rnd})=>smp(CD+CP[k][0]+deal(k,CP[k][2],rnd),{rate:rnd(.98,1.02),v:CP[k][1]});N.coin=c=>!!N.coinOn&&cp('coin',c);N.sip=c=>!!N.sipOn&&cp('sip',c);
+const CP={coin:['coin_c',2.13,3],sip:['potion_c',1.12,3],gold:['coin_R1_',.46,3,'sonmat_new/coin_r1/']},CD='sonmat_new/coin_potion_c/';N.CP=CP;N.coinOn={c:1,r:2}[(/[?&]co=([cr])(?!\w)/.exec(location.search)||[])[1]]||0;N.sipOn=/[?&]po=c(?!\w)/.test(location.search)?1:0;{const f=N.files,on=[N.coinOn&&(N.coinOn==2?CP.gold:CP.coin),N.sipOn&&CP.sip].filter(Boolean);N.files=()=>[...f(),...on.flatMap(a=>[1,2,3].map(i=>(a[3]||CD)+a[0]+i))]}
+const cp=(k,{smp,rnd})=>smp((CP[k][3]||CD)+CP[k][0]+deal(k,CP[k][2],rnd),{rate:rnd(.98,1.02),v:CP[k][1]});N.coin=c=>!!N.coinOn&&cp(N.coinOn==2?'gold':'coin',c);N.sip=c=>!!N.sipOn&&cp('sip',c);
 N.skills=(FX,{smp,rnd})=>{{const old=FX.buffOn;FX.buffOn=o=>{const c=N.buffOn==2&&o&&BF2[o.ns],b=c||N.buffOn&&o&&BF[o.ns];if(!b||!smp((c?BD2:BD)+b[0],{rate:rnd(.985,1.015),v:b[1]}))old(o)}}
   for(const k of['spFireCast','spFireHit','spFarrow','spCharge','spThunder','spHeal','zap','boom','bow']){const old=FX[k];if(old)FX[k]=o=>{
   if(o&&o.ns=='bash'){if(!(N.shieldOn&&take('bash',.03,{smp,rnd})))old(o);return}

@@ -12,6 +12,7 @@
    On since build 561 (approved). ?fig=c, ?fig=d or ?fig=l shows one of them alone, ?fig=0 none. */
 (function(){'use strict';
 const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
+const R7=!/[?&]r7render=0\b/.test(location.search);
 const F=window.FIGS={};F.P2=!/[?&]perf2=0\b/.test(location.search);F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
@@ -88,7 +89,7 @@ const ST=new WeakMap();
 F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a>.02)||ctx.canvas.id!=='cv')return;const L=F.LOOK;nk=Math.min(1,nk);
   let s=ST.get(o);const first=!s||tick-s.t>30;if(!s)ST.set(o,s={});if(first){s.z=zone;s.k=1}
   if(s.t!==tick){const e=first?1:Math.min(1,dt*7);if(s.z!==zone){s.k-=dt*5;if(s.k<=0){s.k=0;s.z=zone}}else if(s.k<1)s.k=Math.min(1,s.k+dt*5);
-    /* the light that reaches the figure best */let g=0,ux=0,uy=0;for(const f of FIRES){const X=x-f[0],Y=(y-f[1])*2,d=Math.hypot(X,Y),q=(1-d/(f[2]*1.5))*Math.min(1,d/18);if(q>g){g=q;ux=X/d;uy=Y/d}}
+    /* the light that reaches the figure best */let g=0,ux=0,uy=0;for(const f of FIRES){const X=x-f[0],Y=(y-f[1])*2,reach=f[2]*1.5;if(R7&&(X>reach||X<-reach||Y>reach||Y<-reach))continue;const d=Math.hypot(X,Y),q=(1-d/reach)*Math.min(1,d/18);if(q>g){g=q;ux=X/d;uy=Y/d}}
     g=Math.min(1,g*1.6);const W=g*(L.fire[0]+(L.fire[1]-L.fire[0])*nk),len=Math.hypot(L.lie[0],L.lie[1]*2);let lx=L.lie[0]*(1-W)+ux*len*W,ly=L.lie[1]*(1-W)+uy*len*.5*W;/* the same length whichever way it falls */const q=len/Math.max(.05,Math.hypot(lx,ly*2));lx*=q;ly*=q;if(Math.abs(ly)<.07)ly=ly<0?-.07:.07;
     const base=L.day+(L.night-L.day)*nk,al=base+Math.max(0,L.fire[2]-base)*W*nk;if(first){s.x=lx;s.y=ly;s.a=al}else{s.x+=(lx-s.x)*e;s.y+=(ly-s.y)*e;s.a+=(al-s.a)*e}s.t=tick}
   const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);ctx.save();ctx.globalAlpha*=A;
@@ -96,8 +97,12 @@ F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a
 /* L: [x,y,radius,'r,g,b',strength]; the first n of them belong to things standing in the world */
 const OWN={'140,200,225':1,'110,255,70':1};/* the grave-light of the dead, poison */
 F.dim=(L,n,nk)=>{nk=Math.min(1,Math.max(0,nk));const G=F.LOOK.glow,S=F.LOOK.sum,g=G[0]+(G[1]-G[0])*nk,cap=S[0]+(S[1]-S[0])*nk;n=Math.min(n,L.length);
-  for(let i=0;i<n;i++)if(!OWN[L[i][3]])L[i][4]*=g;
-  for(let i=0;i<n;i++){const a=L[i];if(OWN[a[3]])continue;let s=a[4];for(let j=0;j<n;j++)if(j!=i){const b=L[j],d=Math.hypot(a[0]-b[0],(a[1]-b[1]))/b[2];if(d<1&&!OWN[b[3]])s+=b[4]*(1-d)*(1-d)}a[5]=s>cap?cap/s:1}
+  if(!R7){
+    for(let i=0;i<n;i++)if(!OWN[L[i][3]])L[i][4]*=g;
+    for(let i=0;i<n;i++){const a=L[i];if(OWN[a[3]])continue;let s=a[4];for(let j=0;j<n;j++)if(j!=i){const b=L[j],d=Math.hypot(a[0]-b[0],(a[1]-b[1]))/b[2];if(d<1&&!OWN[b[3]])s+=b[4]*(1-d)*(1-d)}a[5]=s>cap?cap/s:1}
+  }else{/* R7: one eligibility pass; a light outside its enclosing square cannot contribute. Keep exact distance and order. */
+    const A=[];for(let i=0;i<n;i++){const a=L[i];if(!OWN[a[3]]){a[4]*=g;A.push(i)}}
+    for(const i of A){const a=L[i];let s=a[4];for(const j of A)if(j!==i){const b=L[j],x=a[0]-b[0],y=a[1]-b[1],r=b[2];if(r>0&&(x>r||x<-r||y>r||y<-r))continue;const d=Math.hypot(x,y)/r;if(d<1)s+=b[4]*(1-d)*(1-d)}a[5]=s>cap?cap/s:1}}
   for(let i=0;i<n;i++)if(L[i][5]<1)L[i][4]*=L[i][5]};
 F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1)});
 })();

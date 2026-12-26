@@ -15,6 +15,7 @@ let on=true;try{const q=/[?&]drop2=([01])\b/.exec(location.search);if(q)localSto
 const M=window.DROPART;if(!M){window.DROP2={on:false};return}
 /* the picture is only fetched with the switch on */
 const img=new Image();let ready=false;if(on){img.onload=()=>{ready=true};img.src='art/drops/drops.webp?v=459'}
+const R7=!/[?&]r7render=0\b/.test(location.search);
 const S=M.cell,RAR=[null,[110,226,120],[96,170,255],[196,112,255],[255,200,72]];
 /* which sample sprite a drop uses, or null for the old drawing */
 function which(d,IT){
@@ -51,10 +52,12 @@ function crisp(c,nk){const w=c.width,h=c.height,g=c.getContext('2d',{willReadFre
 function spr(nm,px,nk){const k=nm+'|'+px+'|'+nk;let e=C.get(k);if(e)return e;const I=M.items[nm],w=px;
   e={it:crisp(shrink(2*S,I.r*S,w,w),nk),sh:shrink(S,I.r*S,w,w),rim:[]};
   /* rim light: the item's outline, filled with the grade colour and spread 1 px (2 px on big zooms), drawn behind the item */
-  for(let r=1;r<=4;r++){const c=document.createElement('canvas'),p=w<56?1:2;c.width=c.height=w+p*2;const g=c.getContext('2d');
-    for(let a=0;a<8;a++){const t=a/8*6.283;g.globalAlpha=.7;g.drawImage(e.it,p+Math.round(Math.cos(t)*p),p+Math.round(Math.sin(t)*p))}g.globalAlpha=1;
-    g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${RAR[r]})`;g.fillRect(0,0,c.width,c.height);e.rim[r]={c,p}}
+  /* R7: normal drops need no grade outline. Make the same pixels only for the grade actually drawn. */
+  if(!R7)for(let r=1;r<=4;r++)rim(e,r,w);
   if(C.size>80)C.clear();C.set(k,e);return e}
+function rim(e,r,w){let R=e.rim[r];if(R)return R;const c=document.createElement('canvas'),p=w<56?1:2;c.width=c.height=w+p*2;const g=c.getContext('2d');
+  for(let a=0;a<8;a++){const t=a/8*6.283;g.globalAlpha=.7;g.drawImage(e.it,p+Math.round(Math.cos(t)*p),p+Math.round(Math.sin(t)*p))}g.globalAlpha=1;
+  g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${RAR[r]})`;g.fillRect(0,0,c.width,c.height);return e.rim[r]={c,p}}
 const GLOW={};function glow(r){if(GLOW[r])return GLOW[r];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);
   q.addColorStop(0,`rgba(${RAR[r]},.85)`);q.addColorStop(.45,`rgba(${RAR[r]},.32)`);q.addColorStop(1,`rgba(${RAR[r]},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);return GLOW[r]=c}
 let IT0=null;
@@ -71,7 +74,10 @@ function place(d,drops,W){d.p2={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,p
      clears every other drop's ellipse and the hero could stand there. If no slot is fully clear, take the one that overlaps least. */
   const x0=d.x,y0=d.y,oth=drops.filter(o=>o!==d&&o.lay===d.lay);if(!oth.length)return;
   /* B-035: gear with a ground mark also keeps its mark clear of the other marks */const mk=d.gr&&window.GEARMK&&GEARMK.on?oth.filter(o=>o.gr):[];
-  const B=oth.map(o=>box(o,o.x,o.y));
+  const q0=box(d,x0,y0),B=oth.map(o=>box(o,o.x,o.y));
+  /* R7: a candidate moves at most 1.401 tiles; iso displacement is <= 63.41/31.71 px.
+     Conservative margins include the original 2 px gap. Keep original order and exact score. */
+  if(R7){let n=0;for(const b of B)if(!(b[2]<q0[0]-67||b[0]>q0[2]+67||b[3]<q0[1]-35||b[1]>q0[3]+35))B[n++]=b;B.length=n}
   /* score = pixels of overlap with the other drops' boxes (2 px apart counts as touching); 0 = clear */
   const score=(x,y)=>{const q=box(d,x,y);let s=0;for(const b of B){const w=Math.min(q[2],b[2])-Math.max(q[0],b[0])+2,h=Math.min(q[3],b[3])-Math.max(q[1],b[1])+2;if(w>0&&h>0)s+=w*h}for(const o of mk)s+=GEARMK.over(x,y,o.x,o.y);return s};
   let bx=x0,by=y0,bs=score(x0,y0);if(!bs)return;
@@ -102,7 +108,7 @@ function draw(ctx,d,X,Y,time,IT,drops,W){if(!on||!ready)return false;const nm=wh
   if(r>=3&&!z){const hgt=r==4?46:34,a=(r==4?.26:.2)*(.75+.25*Math.sin(time*1.8+P2.ph));ctx.save();ctx.globalCompositeOperation='lighter';const q=ctx.createLinearGradient(0,Y-hgt,0,Y);q.addColorStop(0,`rgba(${RAR[r]},0)`);q.addColorStop(1,`rgba(${RAR[r]},${a})`);ctx.fillStyle=q;ctx.beginPath();ctx.ellipse(X,Y-hgt/2,4.5,hgt/2,0,0,6.283);ctx.fill();ctx.restore()}
   /* rim light + item */
   const yy=y0-z;
-  if(r){const R=e.rim[r],sc=cw/px;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(r==1?.5:r==2?.55:.6)*(.85+.15*Math.sin(time*3+P2.ph));ctx.drawImage(R.c,x0-R.p*sc,yy-R.p*sc,R.c.width*sc,R.c.height*sc);ctx.restore()}
+  if(r){const R=rim(e,r,px),sc=cw/px;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(r==1?.5:r==2?.55:.6)*(.85+.15*Math.sin(time*3+P2.ph));ctx.drawImage(R.c,x0-R.p*sc,yy-R.p*sc,R.c.width*sc,R.c.height*sc);ctx.restore()}
   ctx.drawImage(e.it,x0,yy,cw,cw);
   /* motes from 희귀 up: three or four tiny sparks rising slowly beside the item, never over its middle */
   if(r>=2&&!z){const n=r==4?4:3;ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const u=((time*.45+i/n+P2.ph)%1),sx=X+(i%2?1:-1)*(I.w*.42+2+i)+Math.sin(time*2+i)*1.5,sy=Y-2-u*(I.h+8),a=Math.sin(u*Math.PI)*.85;

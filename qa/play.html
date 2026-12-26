@@ -49,7 +49,7 @@
   };
   const v=Date.now();
   h=h.replace('<head>',()=>'<head><base href="../"><script>('+BOOT.toString()+')('+JSON.stringify(PRE)+');window.QA_SRV="'+(TEST?'test':'local')+'";window.QA_LIVEKEY="'+LIVE_KEY+'"<\/script><script src="qa/server.js?v='+v+'"><\/script><script src="qa/start.js?v='+v+'"><\/script>');
-  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+'<script src="qa/panel.js?v='+v+'"><\/script>'+h.slice(at);
+  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+'<script src="qa/meter.js?v='+v+'"><\/script><script src="qa/panel.js?v='+v+'"><\/script>'+h.slice(at);
   document.open();document.write(h);document.close();
 })();
 </script>

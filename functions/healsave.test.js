@@ -25,7 +25,7 @@ async function page(s, L, k = 0) {
   const old = (JSON.parse(L.get(key) || '{}').slots || [])[k] || { hp: 10, lv: 15, gold: 10 };
   class ES { constructor() { this.readyState = 1; this.on = {}; g.stream = this; } addEventListener(e, f) { this.on[e] = f; } close() { this.readyState = 2; } }
   const P = { x: 0, y: 0, fx: 1, fy: 0, nm: 'me', cls: 'knight', gender: 'm', lv: 15, mp: 10, hp: old.hp, gold: old.gold, hpP: [], hpA: [], buffs: [], dead: false, pot: 0 };
-  const ctx = { window: {}, FB: { apiKey: 'x', projectId: 'x' }, SKEY0: 'save', SKEY: key, ACCT: 'qa', SLOT: k, started: true, localStorage: store(L), sessionStorage: store(S), RTDB: 'https://rtdb.invalid', P, INV: { eq: {} }, DLAY: 0,
+  const ctx = { window: {}, FB: { apiKey: 'x', projectId: 'x' }, SKEY0: 'save', SKEY: key, ACCT: 'qa', SLOT: k, started: true, localStorage: store(L), sessionStorage: store(S), RTDB: 'https://rtdb.invalid', HEAL_FN: '', P, INV: { eq: {} }, DLAY: 0,
     document: { addEventListener() {}, hidden: false }, addEventListener() {}, EventSource: ES, fetch: (u, o) => s.fetch(u, o), performance, Date: FD, AbortSignal, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
     srvOf: () => ({ id: 'r' }), SERVERS: [{ id: 'r' }], SAFE: { blocked: () => false, onChat() {} }, log() {}, toast() {}, maxHp: () => 100, healSelf: v => { g.heals.push(v); P.hp = Math.min(100, P.hp + v); }, healFx() {}, WALK_REF: 1, BASE_SPEED: 1, time: 0, storeOut: () => [] };
   vm.createContext(ctx); vm.runInContext(code, ctx); Object.assign(g, ctx.api, { P }); g.CLOUD.hooks.conflict = () => g.conflicts++;

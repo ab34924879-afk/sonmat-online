@@ -10,6 +10,9 @@ const KEEP = 16;         // 결과를 기억하는 최근 요청 수. 이보다 
 const MAX_PARTY = 4;     // 정식 오픈 기준. 명단 구조는 8명까지 그대로 쓸 수 있다
 const INV_MS = 30000;    // 파티 신청 유효 시간
 const SLACK = 350;       // 통신이 몰려 도착할 때 대기시간에서 봐주는 시간
+const BURST = 20;         // 광역 스킬로 여러 마리를 한꺼번에 잡아 마력 순환이 몰릴 때 봐주는 MP. 나중 회복에서 갚으므로 길게 보면 늘지 않는다
+const REVIVE_MS = 60000; // 부활로 MP를 채워 주는 최소 간격
+const RATE = 4;          // 계정마다 1초에 받는 요청 수 (모든 인스턴스가 함께 센다)
 const REACH = 9, AREA = 5, MOVE = 1.5; // 게임의 거리 + 위치가 늦게 오는 만큼
 const SKILLS = {
   heal: { mp: 14, cd: 2000, can: s => s.learn.includes('sk:heal') },
@@ -32,13 +35,22 @@ const amount = (s, k, star, rnd) => {
 };
 const mpNow = (h, now) => Math.min(h.s.mm, h.mp + Math.max(0, now - h.mt) / 1000 * h.s.rate);
 
-/* 캐릭터로 들어올 때. 나갔다 들어와서 MP나 대기시간을 되돌리지 못하게 앞의 상태를 이어받는다 */
+/* 부활: 게임이 MP를 최대치의 1/3로 맞춘다. 서버는 부활을 볼 수 없으므로, 1분에 한 번까지 그만큼은 있을 수 있다고 본다 */
+const revive = (h, now) => h.s.lv < 10 /* 10레벨 전에는 부활해도 MP가 늘지 않는다 */ || now - (h.rv || -1e15) < REVIVE_MS ? h : Object.assign({}, h, { mp: Math.max(mpNow(h, now), Math.ceil(h.s.mm / 3)), mt: now, rv: now });
+const alike = (a, b) => a.lv === b.lv && a.cls === b.cls && a.br === b.br;
+/* 캐릭터로 들어올 때. 나갔다 들어오거나 다른 칸에 다녀와서 MP, 대기시간, 부활 간격을 되돌리지 못하게 앞의 상태를 이어받는다.
+   칸마다 마지막 MP를 old에 남긴다 */
 function open(prev, o, now) {
-  const s = o.s, saved = Math.max(0, Math.min(s.mm, +o.mp || 0)), same = prev && prev.slot === o.slot && prev.s.lv === s.lv && prev.s.cls === s.cls && prev.s.br === s.br;
-  return { ses: o.ses, slot: o.slot, sn: 0, res: {}, s, sv: o.sv, mp: same ? Math.min(Math.min(s.mm, saved + s.tick), mpNow(Object.assign({}, prev, { s }), now)) : Math.min(s.mm, saved + s.tick), mt: now, cd: prev && prev.cd || {}, pid: prev && prev.pid || '' };
+  const s = o.s, saved = Math.min(s.mm, Math.max(0, Math.min(s.mm, +o.mp || 0)) + s.tick), old = Object.assign({}, prev && prev.old);
+  if (prev) old[prev.slot] = { mp: prev.mp, mt: prev.mt, s: { lv: prev.s.lv, cls: prev.s.cls, br: prev.s.br }, rv: prev.rv || 0 };
+  const q = old[o.slot], same = q && alike(q.s, s); delete old[o.slot];
+  const h = { ses: o.ses, no: (prev && prev.no || 0) + 1, slot: o.slot, sn: 0, res: {}, s, sv: o.sv, mp: same ? Math.min(saved, mpNow({ mp: q.mp, mt: q.mt, s }, now)) : saved, mt: now, rv: q && q.rv || 0, cd: prev && prev.cd || {}, pid: prev && prev.pid || '', rt: prev && prev.rt || [0, 0], old };
+  return o.dead ? revive(h, now) : h;
 }
 /* 능력치만 새로 읽음 (장비를 바꿨거나 레벨이 올랐을 때). 레벨 업과 전직은 게임에서 MP가 가득 찬다 */
 function refresh(h, s, sv, now) { const up = s.lv > h.s.lv || s.br !== h.s.br || s.cls !== h.s.cls; return Object.assign({}, h, { mp: up ? s.mm : Math.min(s.mm, mpNow(h, now)), mt: now, s, sv }); }
+/* 초당 횟수. 넘으면 null */
+function tally(h, now) { const sec = Math.floor(now / 1000), rt = h.rt || [0, 0]; return rt[0] === sec ? rt[1] >= RATE ? null : [sec, rt[1] + 1] : [sec, 1]; }
 
 const key = m => JSON.stringify([m.k, m.to || '', (m.near || []).slice().sort(), m.l | 0]);
 /* 이미 처리한 요청인지: null이면 새 요청 */
@@ -55,7 +67,7 @@ function cast(h, party, uid, m, pos, now, rnd = Math.random) {
   if (!h.pid || !party || !party.m[uid]) return no('party');
   const me = pos[uid]; if (!me) return no('place');
   if (now < (h.cd[m.k] || 0) - SLACK) return no('wait');
-  const mp = mpNow(h, now); if (mp < K.mp) return no('mp');
+  const mp = mpNow(h, now); if (mp + BURST < K.mp) return no('mp');
   const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = {}; let zone = null;
   if (K.zone) { zone = { x: me.x, y: me.y, R: K.zone.R, c: K.zone.n, v: Math.round(s.hp * .03) }; for (const u in party.m) if (u !== uid) to[u] = zone.v; }
   else {
@@ -64,13 +76,13 @@ function cast(h, party, uid, m, pos, now, rnd = Math.random) {
     if (m.k === 'heal2') { for (const u of m.near || []) if (u !== uid && u !== m.to && party.m[u] && pos[u] && D(pos[u], c) < AREA + MOVE) to[u] = Math.round(n / 2); if (m.to && m.to !== uid && D(me, c) < AREA + MOVE) to[uid] = Math.round(n / 2); }
     if (!Object.keys(to).length) return no('place');
   }
-  const id = `${h.ses}-${m.sn}`, r = { ok: true, id, to }; if (zone) r.zone = zone;
+  const id = `${h.ses}-${m.sn}`, r = { ok: true, id, to, v: party.v }; if (zone) r.zone = zone;
   const res = Object.assign({}, h.res, { [m.sn]: { q: key(m), r: Object.assign({}, r) } }), sn = Math.max(h.sn, m.sn); for (const k in res) if (+k <= sn - KEEP) delete res[k];
   /* 대기시간은 앞 시전의 끝에 이어 붙인다: 조금 일찍 온 요청을 봐줘도 계속 빨라지지는 않는다 */
   r.h = Object.assign({}, h, { sn, res, mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
   return r;
 }
-/* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다 */
+/* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다 */
 const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k }; if (c.zone) o.z = c.zone; return o; };
 
-module.exports = { SKILLS, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, seen, cast, mail };
+module.exports = { SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, seen, cast, mail };

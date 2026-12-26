@@ -13,7 +13,7 @@ async function page(uid, session, local, box = { slots: [{ lv: 15, hp: 10 }, nul
   const g = { heals: [], fx: 0, sent: [], stream: null, adv: 0, opens: 0 };
   class ES { constructor(url) { this.url = url; this.readyState = 1; this.on = {}; if (/\/L99\//.test(url)) g.mark = this; else { g.stream = this; g.opens++; } } addEventListener(n, f) { this.on[n] = f; } close() { this.readyState = 2; } }
   g.P = { x: 0, y: 0, fx: 1, fy: 0, nm: 'me', cls: 'knight', gender: 'm', lv: 15, hp: box.slots[slot].hp };
-  const ctx = { window: { TABLOCK: { away() { g.away = (g.away || 0) + 1; } } }, CLOUD: { on: true, S: uid ? { uid, tok: 't' } : null, tok: async () => 't' }, ACCT: uid, started: true, SLOT: slot, readBox: () => JSON.parse(JSON.stringify(box)), RTDB: 'https://offline.invalid', P: g.P, INV: { eq: {} },
+  const ctx = { window: { TABLOCK: { away() { g.away = (g.away || 0) + 1; } } }, CLOUD: { on: true, S: uid ? { uid, tok: 't' } : null, tok: async () => 't' }, ACCT: uid, started: true, SLOT: slot, readBox: () => JSON.parse(JSON.stringify(box)), RTDB: 'https://offline.invalid', HEAL_FN: '', P: g.P, INV: { eq: {} },
     sessionStorage: store(session), localStorage: store(local), document: { addEventListener() {} }, addEventListener() {}, EventSource: ES,
     fetch: async (url, o) => { if (g.hold) await new Promise(r => g.hold.push(r)); g.sent.push({ url, method: o.method, body: o.body ? JSON.parse(o.body) : null });
       if (slow != null && /\/online\//.test(url) && o.method === 'PUT') { const v = Date.now() + g.adv; g.adv += slow; return { ok: true, json: async () => v }; } return { ok: true }; },

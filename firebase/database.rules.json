@@ -20,19 +20,6 @@
       }
     },
 
-    "heal": {
-      "$srv": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          "$id": { ".write": "auth != null && auth.uid === $uid && data.exists() && !newData.exists()" }
-        }
-      }
-    },
-
-    "hses": {
-      "$uid": { ".read": "auth != null && auth.uid === $uid" }
-    },
-
     "pres": {
       "$srv": {
         "$layer": {

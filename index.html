@@ -12802,6 +12802,17 @@ $('dkNm').onclick=()=>$('me').click();
   addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
   /* letting go over a button after a drag is not a press */
   wr.addEventListener('click',e=>{if(eat&&performance.now()-eat<400){e.stopPropagation();e.preventDefault()}eat=0},true)}
+/* b628: the map card also answers while another finger is down (joystick held, attack button held). Browsers send no click for a tap made next to
+   another finger, so such a tap is turned into a click here. A tap with one finger, a drag of the window and a pinch on the map work as before */
+{const wr=$('mapwrap'),out=new Set();let t=null,mute=0;
+  addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;if(e.isPrimary){out.clear();t=null}
+    if(!wr.contains(e.target)){out.add(e.pointerId);if(t)t.multi=true;return}
+    t=t?null:{id:e.pointerId,el:e.target,x:e.clientX,y:e.clientY,multi:out.size>0}},true);
+  addEventListener('pointerup',e=>{out.delete(e.pointerId);const q=t;if(!q||q.id!=e.pointerId)return;t=null;if(!q.multi||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;
+    q.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:e.clientX,clientY:e.clientY}));mute=performance.now()+500},true);
+  addEventListener('pointercancel',e=>{out.delete(e.pointerId);if(t&&t.id==e.pointerId)t=null},true);
+  /* should a browser send its own click as well, it must not press twice */
+  addEventListener('click',e=>{if(e.isTrusted&&mute>performance.now()&&wr.contains(e.target)){mute=0;e.stopPropagation();e.preventDefault()}},true)}
 /* minimap: drag to move, -/+ to resize, slider for opacity; saved per browser */
 {const MK='ashen-frontier-map',wrap=$('mapwrap'),box=$('mapbox');let M={s:1,o:1,x:null,y:null};try{Object.assign(M,JSON.parse(localStorage.getItem(MK)||'{}'))}catch(e){}
   /* every start: the map goes back to the top-right corner (its size and transparency are kept) */

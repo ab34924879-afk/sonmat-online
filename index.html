@@ -1064,8 +1064,10 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
     '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 3개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 누른 채 살짝 끌었다 놓으면, 움직이거나 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
-  var art=ov.querySelector('.ldArt'),im=new Image(),big=!touch&&Math.max(screen.width,screen.height)>1400;
-  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};im.src='portrait/ld/'+k+(big?'':'-m')+'.webp?v=3';
+  /* b654: pictures of the towns as they look now, one wide (1920x1080) and one tall for an upright phone (1080x2340, drawn 1:1); ?ld2=0 shows the b488 ones */
+  var art=ov.querySelector('.ldArt'),im=new Image(),big=!touch&&Math.max(screen.width,screen.height)>1400,n2=!/[?&]ld2=0\b/.test(location.search),tall=innerHeight>innerWidth;
+  im.onload=function(){art.style.backgroundImage='url('+im.src+')';art.style.backgroundPosition=n2?(tall?'50% 0':'50% 30%'):({harbor:'72%',desert:'58%',frost:'60%',ember:'34%',dawn:'55%'}[k]||'50%')+' 50%';art.classList.add('ok')};
+  im.src='portrait/ld/'+k+(n2?(tall?'-p2.webp?v=1':'-w2.webp?v=1'):(big?'':'-m')+'.webp?v=3');
   ov.hidden=false;var bar=ov.querySelector('.ldBar i'),pct=ov.querySelector('.ldPct'),t0=Date.now(),end=false,p=0;
   /* the bar climbs on its own toward 90% (the page is one large file, so its real progress is not known), then fills when the game is ready */
   function tick(){if(end)return;var s=(Date.now()-t0)/1000;p=Math.max(p,90*(1-Math.exp(-s/2.4)));bar.style.width=p.toFixed(1)+'%';pct.textContent=Math.floor(p)+'%';setTimeout(tick,120)}tick();

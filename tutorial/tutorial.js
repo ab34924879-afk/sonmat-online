@@ -157,8 +157,11 @@ function frame(now){raf=requestAnimationFrame(frame);if(!on)return;const P=A.P()
     else if(step==8&&killed)done()}
   /* the ring on the button to press (the inventory/equipment buttons are hidden behind their own window once open) */
   let rr=null;const id=s.at&&s.at();if(id&&!(s.ui&&u==s.ui))rr=vis(document.getElementById(id));
+  /* an open window lies over the button to press: point at the window's close button first */
+  let shut=false;if(rr&&u){const w=document.querySelector('#'+u+' .pnl'),x=document.querySelector('#'+u+' .ph .x:last-child'),a=w&&w.getBoundingClientRect(),c=vis(x);
+    if(a&&c&&a.left<rr.right-4&&a.right>rr.left+4&&a.top<rr.bottom-4&&a.bottom>rr.top+4){rr=c;shut=true}}
   /* hunting steps: ring on the monster itself when it is on screen, otherwise an arrow by the hero */
-  let mob=null;if(s.mob){const t=A.target();if(t&&!t.dead&&t.t&&!t.t.guard)mob=t;else{if(now-nearT>400||!nearM||nearM.dead){nearT=now;nearM=nearest()}mob=nearM}}
+  let mob=null;if(s.mob&&!shut){const t=A.target();if(t&&!t.dead&&t.t&&!t.t.guard)mob=t;else{if(now-nearT>400||!nearM||nearM.dead){nearT=now;nearM=nearest()}mob=nearM}}
   let showA=false;
   if(mob){const[mx,my]=A.scr(mob.x,mob.y),z=A.zm(),h=(mob.t.h||40)*z,cx=mx,cy=my-h*.45,on2=cx>20&&cy>20&&cx<innerWidth-20&&cy<viewBot()-24;
     if(on2&&!rr){const r=Math.max(26*z,h*.6);setRing(cx-r,cy-r,r*2,r*2,step==5?(T()?'한 번 누르기':'클릭'):step==6&&T()?'두 번 누르기':'',false)}
@@ -171,7 +174,7 @@ function frame(now){raf=requestAnimationFrame(frame);if(!on)return;const P=A.P()
       arrow.style.display='block';arrow.style.transform=`translate(${ax}px,${ay}px)`;arrow.querySelector('svg').style.transform=`rotate(${a}rad)`;
       const tiles=Math.round(Math.hypot(mob.x-P.x,mob.y-P.y));arrow.querySelector('span').textContent=gl||`${mob.t.name||'몬스터'} · ${tiles}칸`;showA=true}
     if(!on2&&!rr)ring.style.display='none'}
-  if(rr){const pad=6;setRing(rr.left-pad,rr.top-pad,rr.width+pad*2,rr.height+pad*2,s.lab,true)}
+  if(rr){const pad=6;setRing(rr.left-pad,rr.top-pad,rr.width+pad*2,rr.height+pad*2,shut?'닫기':s.lab,true)}
   else if(!mob)ring.style.display='none';
   if(!showA)arrow.style.display='none'}
 function start(from){mk();on=true;killed=false;walked=0;lastX=null;hidden=false;el.classList.remove('hide');step=0;go(from||1);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}

@@ -950,7 +950,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/stairs.js?v=541"></script>
 <script src="world/daynight.js?v=510"></script>
 <script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
-<script src="tutorial/tutorial.js?v=632"></script>
+<script src="tutorial/tutorial.js?v=685"></script>
 <style>
 /* R4: show the total AC and MR side by side in the existing character HUD. */
 body.dock .dkSt .dkRow:first-child{grid-column:1/-1}
@@ -10016,17 +10016,19 @@ function bPlan(r){if(bPlR===r)return bPl;const o=bMix(BTY,Math.floor(r/5)*7+3),h
 const bLast=(type,now)=>{const r=Math.floor(now/BRND),a=bPlan(r)[type];return a<=now?a:bPlan(r-1)[type]};
 let bossT=0,bossHi=false,bossIn=0;
 function bossKilled(m){BST[m.type]={kw:bWin(bNow())};m.bossUp=false;bSave()}
+/* b685: a boss of the kingdom that is not open yet is not announced, nobody can go there */
+const bShut=m=>m.type=='iqueen'&&!frostOpen();
 function bossTick(dt){bossT-=dt;if(bossT>0)return;bossT=1;const now=bNow(),w=bWin(now),real=Date.now(),here=[];
   for(const m of mobs){if(!m.t.boss||m.tmp)continue;const at=bLast(m.type,now);
     if(!m.dead&&m.bossUp){if(real-(m.lastHit||m.upAt||real)>BIDLE){m.dead=true;m.die=0;m.bossUp=false;m.aggro=false;m.bAt=at;if(Math.hypot(P.x-m.x,P.y-m.y)<20)log(`${m.t.name}이(가) 자취를 감췄습니다.`,'#c8b8ff')}}
     else if(!m.dead&&!m.bossUp){m.dead=true;m.die=0}
     else if(m.dead&&m.die<=0&&now-at<BIDLE&&m.bAt!==at&&(BST[m.type]||{}).kw!==w&&!town(m.hx,m.hy)&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){const t0=real-(now-at);
       Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,bossUp:true,upAt:t0,lastHit:t0,bAt:at});
-      if(!bossHi)continue;if(now-at>6e4)here.push(m.t.name);else{log(`보스 ${m.t.name}이(가) 나타났습니다!`,'#ffb070');toast(`보스 ${m.t.name} 출현`)}}}
+      if(!bossHi||bShut(m))continue;if(now-at>6e4)here.push(m.t.name);else{log(`보스 ${m.t.name}이(가) 나타났습니다!`,'#ffb070');toast(`보스 ${m.t.name} 출현`)}}}
   /* joining (or coming back to the tab) after they appeared: one line for all of them, not a burst of alerts */
   /* b521: nothing is said on the start screen or in the first 15 seconds; a phone's chat box shows about one line, so an earlier
      boss line would push the arrival greeting out of sight */
-  if(!bossHi&&started&&++bossIn>15){bossHi=true;for(const m of mobs)if(m.t.boss&&!m.tmp&&!m.dead&&m.bossUp)here.push(m.t.name)}
+  if(!bossHi&&started&&++bossIn>15){bossHi=true;for(const m of mobs)if(m.t.boss&&!m.tmp&&!m.dead&&m.bossUp&&!bShut(m))here.push(m.t.name)}
   if(here.length)log(`지금 나와 있는 보스: ${here.join(', ')}`,'#ffb070')}
 function setLayer(l){if(l===DLAY)return;const prev=DLAY;if(prev)swapTiles(prev);if(l)swapTiles(l);DLAY=l;target=null;mobHold=null;gJump=1;if(l&&!LAYS[l].G)buildLayGround(l);
   for(const L of[mobs,drops])for(const m of L){if(m.lay==null)m.lay=prev;const off=m.lay!==l;if(off&&!m.pk){m.pk=1;m.x+=PKD;if(m.hx!=null)m.hx+=PKD}else if(!off&&m.pk){m.pk=0;m.x-=PKD;if(m.hx!=null)m.hx-=PKD}}}
@@ -11370,7 +11372,11 @@ $('enGo').onclick=()=>enhance();
   const put=(pn,id)=>{if(PCI(id)){fitInvPC();return}if(PCE(id)){fitEqPC();return}const o=WP[K(id)];
     if(U3()&&W3[id]){const z=zOf(id),c=CL[id]||{x:0,y:0},x=(o&&o.x||0)+c.x,y=(o&&o.y||0)+c.y;pn.style.transform=x||y?`translate(${x/z}px,${y/z}px)`:'';pn.style.zoom=z;pn.style.height='';/* first steps: the guide card at the top stays readable, the window opens below it */const tc=window.TUT&&TUT.active()&&!(o&&(o.x||o.y))?$('tutCard'):null,ct=tc&&!tc.classList.contains('side')/* b632: on the left it leaves the window its full height */?tc.offsetTop+tc.offsetHeight:0;
       pn.style.maxHeight=Math.max(150,dockTop()-8-ct)/(o&&o.v0?Math.max(1,z):z)+'px';return}
-    pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none'};
+    pn.style.transform=o&&(o.x||o.y)?`translate(${o.x/(o.z||1)}px,${o.y/(o.z||1)}px)`:'';pn.style.zoom=o&&o.z?o.z:'';pn.style.height=o&&o.h?Math.round(o.h/(o.z||1))+'px':'';if(o&&o.h)pn.style.maxHeight='none';
+    /* b685: upright phones too: during the first steps the window opens below the guide card, so the first rows of the bag are not under it */
+    if(W3[id]&&document.body.classList.contains('port')&&!$(id).hidden){if(pn.dataset.tut){delete pn.dataset.tut;if(!(o&&o.h))pn.style.maxHeight=''}
+      const tc=window.TUT&&TUT.active()&&!(o&&(o.x||o.y))?$('tutCard'):null;if(tc&&!tc.classList.contains('side')){const z=o&&o.z||1,ct=tc.offsetTop+tc.offsetHeight+4,top=pn.getBoundingClientRect().top;
+        if(top<ct){pn.dataset.tut=1;pn.style.transform=`translate(0px,${Math.round((ct-top)/z)}px)`;const lim=Math.max(150,dockTop()-4-ct)/z;pn.style.maxHeight=(o&&o.h?Math.min(o.h/z,lim):lim)+'px'}}}};
   const sv=()=>{try{localStorage.setItem(WK,JSON.stringify(WP))}catch(_){}};
   /* the player takes hold of the window: what is on the screen now becomes its place */
   const own=id=>{const c=CL[id],o=WP[K(id)]=WP[K(id)]||{x:0,y:0};

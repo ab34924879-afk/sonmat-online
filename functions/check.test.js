@@ -32,7 +32,13 @@ t('stored gold negative', checkSave(box(ch()), box(ch({ store: ['gold:-5'] })), 
 t('store potions', checkSave(box(ch()), box(ch({ pot: 5, store: ['cons:hp:15'] })), 0.1), '');
 t('stored potions 1e9', checkSave(box(ch()), box(ch({ store: ['cons:hp:1000000000'] })), 1), 'count-cap');
 t('gold negative', checkSave(box(ch()), box(ch({ gold: -5 })), 1), 'gold-bad');
-t('enhance +99', checkSave(box(ch()), box(ch({ enh: 99 })), 1), 'enh-cap');
+t('16th enhancement scroll', checkSave(box(ch({ enh: 15 })), box(ch({ enh: 16 })), 0.1), '');
+t('many scrolls of every kind', checkSave(box(ch()), box(ch({ enh: 300, aenh: 300, benh: 40, baenh: 40, jenh: 20, bjenh: 20 })), 60), '');
+t('scrolls 1e9', checkSave(box(ch()), box(ch({ enh: 1e9 })), 1), 'count-cap');
+t('gear at +15 is fine', checkSave(box(ch()), box(ch({ inv: { bag: ['a_plate+3'], eq: { w: 'w_iron+15', a: null } } })), 1), '');
+t('gear +99 in the bag', checkSave(box(ch()), box(ch({ inv: { bag: ['w_iron+99'], eq: {} } })), 1), 'enh-cap');
+t('gear +99 worn', checkSave(box(ch()), box(ch({ inv: { bag: [], eq: { w: 'w_iron+99' } } })), 1), 'enh-cap');
+t('gear +99 in storage', checkSave(box(ch()), box(ch({ store: ['w_iron+99', 'gold:5'] })), 1), 'enh-cap');
 t('potions 1e9', checkSave(box(ch()), box(ch({ pot: 1e9 })), 1), 'count-cap');
 t('level as text', checkSave(box(ch()), box(ch({ lv: '49' })), 1), 'lv-bad');
 t('broken json', checkSave(box(ch()), '{oops', 1), 'broken');

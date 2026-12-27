@@ -14,7 +14,7 @@ const STAMP='x-sonmat-build';
 const KEEP_BUILDS=40;            // 이만큼 빌드 동안 한 번도 안 쓴 파일은 정리
 
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'].map(u=>new Request(u,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','./manifest.webmanifest','./icons/brand-192.png','./icons/brand-512.png'].map(u=>new Request(u,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
@@ -53,6 +53,7 @@ self.addEventListener('fetch',e=>{
   // 서버 저장(로그인·캐릭터 기록)은 절대 캐시하지 않습니다. (구글 글꼴 파일 fonts.gstatic.com 은 아래에서 저장)
   if(NO_CACHE_HOST.test(u.hostname)&&u.hostname!=='fonts.googleapis.com')return;
   if(r.headers.has('range'))return;
+  if(/\.apk$/.test(u.pathname))return;   // 앱 설치 파일은 브라우저가 직접 내려받게 둠
 
   // 1) 화면 열기: 최신본 먼저, 끊기면 저장본
   if(r.mode==='navigate'){

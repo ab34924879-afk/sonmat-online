@@ -10,17 +10,21 @@ const META=window.MOBART_META;if(off||!META){window.MOBART=null;return}
 /* b453 phones keep the original edge (their monsters are drawn about 1:1, where that edge reads as a crisp one-pixel line, not a thick sticker edge) */
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 const SETS={},ROW=[2,1,0,1,2,3,4,3],FLIP=[1,1,0,0,0,0,0,1];/* game direction d: 0 E,1 SE,2 S,3 SW,4 W,5 NW,6 N,7 NE */
-function load(type){const M=META[type],S={ready:false,n:0,img:{}};SETS[type]=S;let left=0;
-  for(const an of['idle','walk','atk','die']){if(!M[an])continue;left++;const im=new Image();im.decoding='async';
-    im.onload=()=>{S.img[an]=im;if(!--left)S.ready=true};im.onerror=()=>{console.warn('MOBART: missing',type,an);S.bad=true;if(!--left)S.ready=!!S.img.idle};
-    im.src='art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
+/* art/mobs/hd (tools/build_mobhd.py): 1.3 times larger, sharper copies for the kinds that are drawn bigger than their sheets. Same frames, same places, only the
+   numbers grow with them. Asked for when window.MOBHD() says so (index.html: 화질 높음); if one file is missing, the kind goes back to its usual sheets */
+const HD=window.MOBART_HD,HK=new Set(HD?HD.t:[]),HM={};
+function hdMeta(type){if(HM[type])return HM[type];const M=META[type],s=HD.k&&HD.k[type]||HD.s,o=HM[type]={...M,h:M.h*s};for(const an of['idle','walk','atk','die'])if(M[an]){const[n,w,h,x,y]=M[an];o[an]=[n,Math.ceil(w*s),Math.ceil(h*s),x*s,y*s]}return o}
+function load(type,plain){const hd=!plain&&HK.has(type)&&!!(window.MOBHD&&MOBHD()),M=hd?hdMeta(type):META[type],S={ready:false,n:0,img:{},M};SETS[type]=S;let left=0;
+  for(const an of['idle','walk','atk','die']){if(!M[an])continue;left++;const im=new Image();im.decoding='async';if(hd)im.hd=1;
+    im.onload=()=>{S.img[an]=im;if(!--left)S.ready=true};im.onerror=()=>{if(hd){if(SETS[type]===S)load(type,true);return}console.warn('MOBART: missing',type,an);S.bad=true;if(!--left)S.ready=!!S.img.idle};
+    im.src=hd?'art/mobs/hd/'+type+'_'+an+'.webp?v=2':'art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
   return S}
 const A={known:t=>!!META[t]};
 A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
 /* before a monster is on screen: ask for its sheets, and once they are in, list them (null = still on the way) */
 A.sheets=t=>{if(!META[t])return[];const S=SETS[t]||load(t);return S.ready?Object.values(S.img):null};
 /* the frame to draw for monster m: {im,sx,sy,w,h,fx,fy,flip,sc}, or null while its art is not in (or it has none) */
-A.pick=function(m,time,d,H){const M=META[m.type];if(!M)return null;const S=SETS[m.type]||load(m.type);if(!S.ready)return null;
+A.pick=function(m,time,d,H){if(!META[m.type])return null;const S=SETS[m.type]||load(m.type);if(!S.ready)return null;const M=S.M;
   let an='idle',k=0;const n=a=>M[a]?M[a][0]:1;
   if(m.dead&&S.img.die){an='die';k=Math.min(n('die')-1,Math.floor((1-m.die/.6)*n('die')*1.5))}
   else if(m.dead){an='idle'}

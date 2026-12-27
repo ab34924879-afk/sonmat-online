@@ -53,13 +53,20 @@ function refresh(h, s, sv, now) { const up = s.lv > h.s.lv || s.br !== h.s.br ||
 function tally(h, now) { const sec = Math.floor(now / 1000), rt = h.rt || [0, 0]; return rt[0] === sec ? rt[1] >= RATE ? null : [sec, rt[1] + 1] : [sec, 1]; }
 
 const key = m => JSON.stringify([m.k, m.to || '', (m.near || []).slice().sort(), m.l | 0]);
-/* 이미 처리한 요청인지: null이면 새 요청 */
-function seen(h, m) {
+/* 한 시전 ID(세션-순번)의 답은 확정 성공이든 확정 거절이든 하나로 정해지고 바뀌지 않는다. 'rate'와 'later'만 미확정이라 다시 물어야 한다.
+   이미 정해진 답을 돌려준다. null이면 아직 정하지 않은 새 요청. c: casts에 남은 원본 (세션이 바뀌었거나 최근 목록에서 빠진 순번일 때만 읽어 넘긴다) */
+const again = (q, m, r) => q === key(m) ? Object.assign({ again: true }, r) : { ok: false, why: 'changed' };
+const recent = (h, m) => m.ses === h.ses && (!!h.res[m.sn] || m.sn > h.sn - KEEP);
+function seen(h, m, c) {
+  const r = m.ses === h.ses && h.res[m.sn]; if (r) return again(r.q, m, r.r);
+  if (c) return again(c.q, m, answer(c));
   if (m.ses !== h.ses) return { ok: false, why: 'session' };
-  const r = h.res[m.sn]; if (r) return r.q === key(m) ? Object.assign({ again: true }, r.r) : { ok: false, why: 'changed' };
   if (m.sn <= h.sn - KEEP || m.sn > h.sn + 1000) return { ok: false, why: 'old' };
   return null;
 }
+/* 답을 기억한다. 거절도 남겨야 늦게 도착한 같은 요청이 나중에 확정되지 않는다 (게임은 거절을 받고 MP를 이미 돌려줬다) */
+function settle(h, m, r) { const sn = Math.max(h.sn, m.sn), res = Object.assign({}, h.res, { [m.sn]: { q: key(m), r } }); for (const k in res) if (+k <= sn - KEEP) delete res[k]; return { sn, res }; }
+const answer = c => { const r = { ok: true, id: c.id, to: c.to, v: c.v, l: c.l }; if (c.zone) r.zone = c.zone; return r; };
 /* 한 번의 시전. pos = {uid: {x,y}|null}. 거절이면 {ok:false, why}이고 상태는 그대로다 */
 function cast(h, party, uid, m, pos, now, rnd = Math.random) {
   const no = why => ({ ok: false, why }), K = Object.prototype.hasOwnProperty.call(SKILLS, m.k) ? SKILLS[m.k] : null; if (!K) return no('skill');
@@ -76,13 +83,13 @@ function cast(h, party, uid, m, pos, now, rnd = Math.random) {
     if (m.k === 'heal2') { for (const u of m.near || []) if (u !== uid && u !== m.to && party.m[u] && pos[u] && D(pos[u], c) < AREA + MOVE) to[u] = Math.round(n / 2); if (m.to && m.to !== uid && D(me, c) < AREA + MOVE) to[uid] = Math.round(n / 2); }
     if (!Object.keys(to).length) return no('place');
   }
-  const id = `${h.ses}-${m.sn}`, r = { ok: true, id, to, v: party.v }; if (zone) r.zone = zone;
-  const res = Object.assign({}, h.res, { [m.sn]: { q: key(m), r: Object.assign({}, r) } }), sn = Math.max(h.sn, m.sn); for (const k in res) if (+k <= sn - KEEP) delete res[k];
+  const id = `${h.ses}-${m.sn}`, r = answer({ id, to, v: party.v, l: m.l, zone });
   /* 대기시간은 앞 시전의 끝에 이어 붙인다: 조금 일찍 온 요청을 봐줘도 계속 빨라지지는 않는다 */
-  r.h = Object.assign({}, h, { sn, res, mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
+  r.h = Object.assign({}, h, settle(h, m, Object.assign({}, r)), { mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
   return r;
 }
-/* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다 */
-const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k }; if (c.zone) o.z = c.zone; return o; };
+/* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다.
+   srv, l: 서버가 확정한 서버와 층. 받는 게임은 지금 그 층에 있을 때만 받는다 (좌표는 층마다 겹친다) */
+const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; return o; };
 
-module.exports = { SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, seen, cast, mail };
+module.exports = { SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };

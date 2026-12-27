@@ -4,17 +4,21 @@
      parties/{pid}        파티원 명단과 버전
      pinv/{받는이_보낸이}  파티 신청
      casts/{시전 ID}       확정한 회복의 원본. st: new(전달 전) → sent(전달함) | late(15초 안에 못 전달) | off(비상 중단). miss: 전달했지만 받아 가지 않은 사람
+                          q: 요청 내용(같은 ID로 다른 내용을 묻지 못하게), srv·l: 확정한 서버와 층
                           exp가 지나면 Firestore TTL이 지운다 (기본 7일)
    Realtime Database
      heal/{서버}/{uid}     본인만 읽는 회복함. s: 활성 세션 {i: 번호, o: 순서} (다른 기기가 보면 스스로 멈춘다), p: 파티 번호, m/{시전 ID}: 회복. 받은 게임은 HP를 저장한 뒤 m/{시전 ID}를 지운다
      cfg/healOff          비상 중단
    MP 정책: MP는 확정할 때 쓴다. 전달에 끝내 실패해도 돌려주지 않는다. 지금 게임도 상대가 못 받은 회복의 MP를 돌려주지 않는다.
+   답: 시전 ID마다 하나로 정해진다. 확정 성공(ok), 확정 거절(why), 미확정(why: rate). 비상 중단·횟수 제한·세션 교체는 아직 확정하지 않은 새 시전에만 걸리고,
+       이미 정해진 답은 그대로 돌려준다. 결과 조회(a: 'ask')는 회복을 만들지 않으며, 아직 없는 ID는 그 자리에서 거절로 닫아 늦게 도착한 요청이 확정되지 못하게 한다.
+   비상 중단: 새 시전은 거절(MP 안 씀), 이미 확정한 것은 답은 확정 성공이고 MP도 쓴 그대로다. 회복함에 이미 들어간 회복은 받고, 아직 못 들어간 회복은 보내지 않고 off로 닫는다.
    아직 index.js에 넣지 않았다: 운영자 승인 전에는 배포 목록에 들어가지 않게 한다. */
 'use strict';
 const { randomBytes } = require('crypto');
 const H = require('./heal'), D = require('./duel');
 const SRVS = ['yeomyeong'], okUid = u => typeof u == 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u), rid = n => randomBytes(n).toString('hex');
-const DAY = 86400000, KEEP_CAST = 7 * DAY, KEEP_PARTY = 30 * DAY;
+const DAY = 86400000, KEEP_CAST = 7 * DAY, KEEP_PARTY = 30 * DAY, okSes = s => typeof s == 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(s) /* 원본을 찾는 이름에 들어가므로 글자를 정해 둠 */;
 
 /* fs: Firestore, db: Realtime Database, now: 시각, sleep: 기다리기, fault: 시험에서만 쓰는 고장 넣기 */
 function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [150, 600], sleep = ms => new Promise(r => setTimeout(r, ms)), log = () => { } }) {
@@ -97,28 +101,45 @@ function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [1
     const a = await t.get(hs(uid)); if (!a.exists || a.data().ses !== m.ses) return no('session'); const rt = H.tally(a.data(), now()); if (!rt) return no('rate');
     const r = await f(t, Object.assign({}, a.data(), { rt })); if (!r.ok || r.same) t.update(hs(uid), { rt }); delete r.same; return r;
   });
+  const okCast = m => { const near = Array.isArray(m.near) ? m.near : []; return Number.isInteger(m.sn) && m.sn >= 1 && (m.to == null || okUid(m.to)) && near.length <= 8 && near.every(okUid) && Number.isInteger(m.l) && m.l >= 0 && m.l <= 98 && (!m.pid || /^[0-9a-f]{18}$/.test(m.pid)); };
+  /* 이미 정해진 답. 세션이 바뀌었거나 오래된 순번이면 원본에서 찾는다. 남의 시전은 주지 않는다 */
+  const settled = async (t, h, uid, m) => { let c = null; if (!H.recent(h, m)) { c = (await t.get(fs.doc(`casts/${m.ses}-${m.sn}`))).data(); if (c && c.by !== uid) c = null; } return H.seen(h, m, c); };
+  /* 거절로 닫는다 */
+  const refuse = (t, uid, h, m, rt, r) => { t.update(hs(uid), Object.assign({ rt }, H.settle(h, m, r))); return r; };
   async function cast(uid, m) {
-    const near = Array.isArray(m.near) ? m.near : []; if (!Number.isInteger(m.sn) || m.sn < 1 || (m.to != null && !okUid(m.to)) || near.length > 8 || !near.every(okUid) || !Number.isInteger(m.l) || m.l < 0 || m.l > 98 || (m.pid && !/^[0-9a-f]{18}$/.test(m.pid))) return no('bad');
+    if (!okCast(m)) return no('bad'); if (!okSes(m.ses)) return no('session'); const tm = [Date.now()], lap = () => tm.push(Date.now()); /* tm: 단계별 걸린 시간 [읽기, 확정, 전달] ms. 답에만 싣는다 */
     /* 비상 중단 스위치와 위치는 둘 다 싱가포르에 있어 한꺼번에 읽는다. 트랜잭션 밖에서 먼저 읽는다: 트랜잭션 안에서는 Firestore만 읽고 쓴다 */
-    const who = [...new Set([uid, m.to, ...near].filter(Boolean))], [off, ...P] = await Promise.all([isOff(5000), ...(m.pid ? who.map(u => posOf(m.srv, m.l, u)) : [])]), pos = {}; if (off) return no('off'); who.forEach((u, i) => { pos[u] = P[i]; });
+    const near = Array.isArray(m.near) ? m.near : [], who = [...new Set([uid, m.to, ...near].filter(Boolean))], [off, ...P] = await Promise.all([isOff(5000), ...(m.pid ? who.map(u => posOf(m.srv, m.l, u)) : [])]), pos = {}; who.forEach((u, i) => { pos[u] = P[i]; }); lap();
     let sent = null; if (fault.before) await fault.before();
     const r = await fs.runTransaction(async t => {
-      sent = null; const [a, p] = await t.getAll(hs(uid), pt(m.pid || '-')); if (!a.exists || a.data().ses !== m.ses) return no('session'); const h = a.data(), at = now(), rt = H.tally(h, at); if (!rt) return no('rate'); h.rt = rt;
-      const old = H.seen(h, m); if (old) { t.update(hs(uid), { rt }); return old; }
-      const x = (m.pid || '') !== h.pid || !h.pid ? Object.assign(no('party'), { pid: h.pid }) : H.cast(h, p.exists ? p.data() : null, uid, m, pos, at, rnd); if (!x.ok) { t.update(hs(uid), { rt }); return x; }
-      const c = { id: x.id, by: uid, srv: m.srv, pid: m.pid, v: x.v, k: m.k, t: at, to: x.to, st: 'new', exp: exp(KEEP_CAST) }; if (x.zone) c.zone = x.zone;
-      t.set(hs(uid), x.h); t.set(fs.doc('casts/' + x.id), c); sent = c; if (fault.commit) await fault.commit(); return { ok: true, id: x.id, to: x.to, v: x.v };
+      sent = null; const [a, p] = await t.getAll(hs(uid), pt(m.pid || '-')); if (!a.exists) return no('session'); const h = a.data(), at = now();
+      const old = await settled(t, h, uid, m); if (old) return old;
+      const rt = H.tally(h, at); if (!rt) return no('rate'); h.rt = rt; if (off) return refuse(t, uid, h, m, rt, no('off'));
+      const x = (m.pid || '') !== h.pid || !h.pid ? Object.assign(no('party'), { pid: h.pid }) : H.cast(h, p.exists ? p.data() : null, uid, m, pos, at, rnd); if (!x.ok) return refuse(t, uid, h, m, rt, x);
+      const c = { id: x.id, by: uid, srv: m.srv, l: m.l, pid: m.pid, v: x.v, k: m.k, q: H.key(m), t: at, to: x.to, st: 'new', exp: exp(KEEP_CAST) }; if (x.zone) c.zone = x.zone; const { h: nh, ...ans } = x;
+      t.set(hs(uid), nh); t.set(fs.doc('casts/' + x.id), c); sent = c; if (fault.commit) await fault.commit(); return ans;
     });
-    if (fault.after) await fault.after();
+    lap(); if (fault.after) await fault.after();
     if (sent) r.sent = await deliver(sent, wait);
-    else if (r.again && r.ok) { const c = (await fs.doc('casts/' + r.id).get()).data(); r.sent = !!c && (c.st === 'sent' || c.st === 'new' && await deliver(c, wait)); }
+    else if (r.again && r.ok) { const c = (await fs.doc('casts/' + r.id).get()).data(); r.sent = !!c && (c.st === 'sent' || c.st === 'new' && !off && await deliver(c, wait)); }
+    lap(); return Object.assign({}, r, { tm: tm.slice(1).map((v, i) => v - tm[i]) });
+  }
+  /* 결과 조회: 답을 못 받은 게임이 다시 연결된 뒤 묻는다. 새로 회복하지도, 다시 보내지도 않는다 */
+  async function ask(uid, m) {
+    if (!okCast(m)) return no('bad'); if (!okSes(m.ses)) return no('session');
+    const r = await fs.runTransaction(async t => {
+      const a = await t.get(hs(uid)); if (!a.exists) return no('session'); const h = a.data(), old = await settled(t, h, uid, m); if (old) return old;
+      const rt = H.tally(h, now()); return rt ? refuse(t, uid, h, m, rt, no('void')) : no('rate');
+    });
+    if (r.again && r.ok) { const c = (await fs.doc('casts/' + r.id).get()).data(); r.sent = !!c && c.st === 'sent'; }
     return r;
   }
   async function call(uid, m) {
-    if (!uid) return no('auth'); if (!m || typeof m != 'object' || !SRVS.includes(m.srv) || (m.a !== 'cast' && !Object.prototype.hasOwnProperty.call(act, m.a)) || JSON.stringify(m).length > 2000) return no('bad');
-    /* 몰아치는 요청은 Firestore까지 가기 전에 여기서 먼저 막는다. 정확한 횟수는 트랜잭션이 센다 */
-    const sec = Math.floor(now() / 1000), q = SEEN.get(uid); if (q && q[0] === sec) { if (++q[1] > H.RATE) return no('rate'); } else { if (SEEN.size > 5000) SEEN.clear(); SEEN.set(uid, [sec, 1]); }
-    if (m.a === 'cast') return cast(uid, m);
+    if (!uid) return no('auth'); if (!m || typeof m != 'object' || !SRVS.includes(m.srv) || (m.a !== 'cast' && m.a !== 'ask' && !Object.prototype.hasOwnProperty.call(act, m.a)) || JSON.stringify(m).length > 2000) return no('bad');
+    /* 몰아치는 요청은 Firestore까지 가기 전에 여기서 먼저 막는다. 정확한 횟수는 트랜잭션이 센다. 이미 정해진 답을 다시 묻는 요청은 횟수에 넣지 않으므로 시전과 조회는 조금 더 받아 준다 */
+    const top = m.a === 'cast' || m.a === 'ask' ? H.RATE * 3 : H.RATE;
+    const sec = Math.floor(now() / 1000), q = SEEN.get(uid); if (q && q[0] === sec) { if (++q[1] > top) return no('rate'); } else { if (SEEN.size > 5000) SEEN.clear(); SEEN.set(uid, [sec, 1]); }
+    if (m.a === 'cast') return cast(uid, m); if (m.a === 'ask') return ask(uid, m);
     if (m.a === 'open') return act.open(uid, m);
     const r = await guarded(uid, m, (t, h) => act[m.a](uid, m, t, h)); if (r.tell) { await tell(m.srv, r.tell); delete r.tell; } return r;
   }

@@ -35,8 +35,22 @@ function detectCorridors({ width, height, cells, mapVersion = 'v1', minBodyRadiu
   for (let i = 0; i < n; i++) {
     passable[i] = walk[i] && dist[i] >= bodyCells ? 1 : 0;
     wide[i] = passable[i] && dist[i] >= wideCells ? 1 : 0;
-    narrow[i] = passable[i] && !wide[i] ? 1 : 0;
   }
+  // Morphologically dilate wide regions by wideRadius-1 cells. The residual
+  // passable cells form a medial bottleneck band, not every cell beside a wall.
+  const nearWide = new Uint8Array(n), radius = Math.max(0, wideCells - 1);
+  for (let i = 0; i < n; i++) if (wide[i]) {
+    const x = i % width, y = (i / width) | 0;
+    for (let dy = -radius; dy <= radius; dy++) {
+      const rem = radius - Math.abs(dy), yy = y + dy;
+      if (yy < 0 || yy >= height) continue;
+      for (let dx = -rem; dx <= rem; dx++) {
+        const xx = x + dx;
+        if (xx >= 0 && xx < width) nearWide[yy * width + xx] = 1;
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) narrow[i] = passable[i] && !nearWide[i] ? 1 : 0;
   // Label connected wide waiting/room regions.
   const region = new Int32Array(n); region.fill(-1);
   let regionCount = 0;
@@ -53,11 +67,11 @@ function detectCorridors({ width, height, cells, mapVersion = 'v1', minBodyRadiu
   // Narrow connected components. Only components joining at least two distinct wide regions are corridors.
   const seen = new Uint8Array(n), candidates = [];
   for (let i = 0; i < n; i++) if (narrow[i] && !seen[i]) {
-    const q = [i], portals = new Set(), minClearance = INF, cellsIn = []; seen[i] = 1;
-    let minD = INF;
+    const q = [i], portals = new Set(), cellsIn = []; seen[i] = 1;
+    let maxD = 0;
     for (let h = 0; h < q.length; h++) {
       const k = q[h], x = k % width, y = (k / width) | 0;
-      cellsIn.push(k); if (dist[k] < minD) minD = dist[k];
+      cellsIn.push(k); if (dist[k] > maxD) maxD = dist[k];
       for (const j of [x ? k - 1 : -1, x + 1 < width ? k + 1 : -1, y ? k - width : -1, y + 1 < height ? k + width : -1]) {
         if (j < 0) continue;
         if (wide[j]) portals.add(region[j]);
@@ -70,8 +84,8 @@ function detectCorridors({ width, height, cells, mapVersion = 'v1', minBodyRadiu
     const id = `${mapVersion}:${portalIds.join('-')}:${cellsIn[0]}:${cellsIn[cellsIn.length - 1]}:${cellsIn.length}`;
     candidates.push({
       id, cells: cellsIn, portals: portalIds,
-      minClearanceCells: minD,
-      estimatedWidthCells: Math.max(0, 2 * minD - 1),
+      maxClearanceCells: maxD,
+      estimatedWidthCells: Math.max(0, 2 * maxD - 1),
       classification: portals.size === 2 ? 'corridor_candidate' : 'junction_candidate',
       autoControlAllowed: false
     });

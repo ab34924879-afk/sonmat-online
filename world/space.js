@@ -1156,10 +1156,14 @@ const VL=new Float32Array(VN*VN),V8=[1,0,-1,0,0,1,0,-1,1,1,1,-1,-1,1,-1,-1];
 /* a finger held on the ground, or one tap on it, is a walk by hand like the stick: it finds the same gaps and keeps the same way out open. Only the walk to a chosen monster has its own way. ?r25ground=0: as before */
 const GROUND=!/[?&]r25ground=0\b/.test(location.search);let gw0=0,gwt=-9;
 /* a tap is not given up in the moment somebody is in the way: only when it has got no further for a second */
-S.tapHeld=dt=>{if(!GROUND)return false;if(now-gwt>.3)gw0=0;gwt=now;gw0+=dt;return gw0<1&&HQ.length>0};
-S.hero=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);if(!(dt>0)||!K.vent||P.mv&&(P.pend||!GROUND)||L<1e-9){if(L>1e-9)vw=null;return heroGo(dx,dy,r,dt)}const ux=dx/L,uy=dy/L;if(ux*vu+uy*vv<.94){vw=null;vb=0;vt=-9}vu=ux;vv=uy;
+/* a tap is kept while bodies hold the hero up, for a second at most, and never longer than two and a half seconds without having come nearer. A wall straight ahead ends it at once, as in the game today. The limit is its own: the way out kept open (laneSet) does not lengthen it */
+S.tapHeld=dt=>{const P=G.P,q=P.mv;if(!GROUND||!q||!q.own)return false;order();const d=hyp(q.x-P.x,q.y-P.y);if(d<gwd-.3){gwd=d;gws=now}if(now-gwt>.3)gw0=0;gwt=now;gw0+=dt;if(gw0>=1||now-gws>2.5||!HQ.length)return false;
+  const hf=G.hfree||G.free,u=(q.x-P.x)/(d||1),v=(q.y-P.y)/(d||1);for(const a of[0,.5,-.5]){const c=cos(a),e=sin(a);if(hf(P.x+(u*c-v*e)*.3,P.y+(u*e+v*c)*.3,1))return true}return false};
+/* every order has its own notes: what the last one had found (a gap to slip through, how long it was held up) is not carried over to the next */
+let ordK=null,gwd=1e9,gws=0;function order(){const q=G.P.mv,k=q?G.P.pend?-1:q.own||-2:0;if(k!==ordK){ordK=k;vw=null;vb=0;vt=-9;gw0=0;gwt=-9;gwd=1e9;gws=now}return k}
+S.hero=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);const od=order();if(!(dt>0)||!K.vent||P.mv&&(od<0||!GROUND)||L<1e-9){if(L>1e-9)vw=null;return heroGo(dx,dy,r,dt)}const ux=dx/L,uy=dy/L;if(ux*vu+uy*vv<.94){vw=null;vb=0;vt=-9}vu=ux;vv=uy;
   if(vw){while(vw.length&&hyp(vw[0][0]-P.x,vw[0][1]-P.y)<.13)vw.shift();if(!vw.length||now>vt+2.5)vw=null;else{const x=P.x,y=P.y,q=vw[0],a=q[0]-x,b=q[1]-y,l=hyp(a,b);heroGo(a/l*L,b/l*L,r,dt);if(hyp(P.x-x,P.y-y)<L*.3){if((vb+=dt)>.15){vw=null;vb=.1}}else vb=0;return}}
-  const x=P.x,y=P.y;heroGo(dx,dy,r,dt);if(LANE&&(LNT>now||DEATH.length))laneSet(ux,uy,(P.x-x)*ux+(P.y-y)*uy>L*.3);if((P.x-x)*ux+(P.y-y)*uy<L*.3)vb+=dt;else vb=Math.max(0,vb-dt*2);if(vb>.12&&now>vt+.25&&HQ.length){vt=now;vw=vent(ux,uy);if(vw)vb=0}};
+  const x=P.x,y=P.y;heroGo(dx,dy,r,dt);if(LANE&&(LNT>now||DEATH.length))laneSet(ux,uy,(P.x-x)*ux+(P.y-y)*uy>L*.3);if((P.x-x)*ux+(P.y-y)*uy<L*.3)vb+=dt;else vb=Math.max(0,vb-dt*2);if(vb>.12&&now>vt+.25&&HQ.length&&K.vent<2/* 2: the way out alone, without looking for gaps (tests) */){vt=now;vw=vent(ux,uy);if(vw)vb=0}};
 const heroGo=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);if(L<1e-9)return;if(now-hwant>.6)hwant0=now;hwant=now;about(L);if(!HQ.length){const x=P.x,y=P.y;G.hwalk(dx,dy,r);if(dt>0&&P.mv&&hyp(P.x-x,P.y-y)<L*.1)slip(dx,dy,r);return}const X=P.x,Y=P.y,n=Math.max(1,Math.ceil(L/.08)),ux=dx/L,uy=dy/L,l=L/n;
   /* 1: gone, 0: a body is in the way, -1: a wall holds it back */
   const go=(e,w)=>{const x=P.x,y=P.y,c=cos(e),q=sin(e),v=l*(w||1)*(dt>0?Math.max(.45,c):c);G.hwalk((ux*c-uy*q)*v,(ux*q+uy*c)*v,r);if(hbad(P.x,P.y,x,y)){P.x=x;P.y=y;return 0}if(hyp(P.x-x,P.y-y)<v*.35){if(e){P.x=x;P.y=y}return-1}return 1},touching=()=>{for(const o of HQ)if(hs(o)<nh(o)*K.hf+2.5)return true;return false};

@@ -13,7 +13,11 @@
    그림은 처음 한 번 직업별로 작은 캔버스에 구워 두고 매 프레임은 drawImage와 짧은 선만 그림. 폰·저화질에서 알갱이 수를 줄임.
    빌드 489: 실기기 확인용으로 기본 OFF. 주소 뒤에 ?jobfx=1 이 있을 때만 켜짐(그 밖에는 예전 전직: 금빛 알갱이 + '전직!' 글자). 기본 ON 전환은 운영자 최종 승인 뒤. */
 (function(){'use strict';
-if(!/[?&]jobfx=1\b/.test(location.search)){window.JOBFX=null;return}
+if(!/[?&]jobfx=[12]\b/.test(location.search)){window.JOBFX=null;return}
+/* B-048 2차 시안 (?jobfx=2, 운영자 의견 2026-12-27): 둥근 마법진 대신 벼락비처럼 바닥을 기는 잔번개와, 바닥에서 올라오는 오로라 장막 속에서 변신.
+   교체 시점·각성 자세·직업 이름·효과음·지키는 것은 1차와 같음. 장막은 직업별로 한 번 구운 세로 띠 그림을 몇 조각으로 나눠 물결치게 찍을 뿐이라 매 프레임 그라데이션·블러 없음. */
+let AUR=/[?&]jobfx=2\b/.test(location.search);
+const AUC={knight:['255,250,222','255,204,84','255,140,80'],elf:['232,255,240','64,228,150','70,200,255'],mage:['246,240,255','150,124,255','236,104,226']};
 const T_SWAP=1.55,T_DONE=3.0,T_END=4.2,T_POSE=3.45,T_IDLE=3.6;
 let clock=()=>performance.now()/1000;
 const ST=new WeakMap(),JC=new WeakMap(),JL=new WeakMap();const LIVE=new Set();
@@ -88,6 +92,10 @@ function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
     S.mini=mk(96,96,(g)=>{g.translate(48,48);g.lineCap='round';const L=(col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.arc(0,0,44,0,6.283);g.stroke();g.lineWidth=lw*.8;g.beginPath();g.arc(0,0,36,0,6.283);g.stroke();
       g.beginPath();for(let i=0;i<=5;i++){const a=i*4/5*3.1416-1.5708;g[i?'lineTo':'moveTo'](Math.cos(a)*34,Math.sin(a)*34)}g.stroke()};
       g.save();g.shadowColor=`rgba(${p.c},1)`;g.shadowBlur=3;L(`rgba(${p.c},.8)`,3);g.restore();L(`rgba(${p.l},1)`,1.4)})}
+  /* aurora curtain: one vertical strip per class; each column is a ray of its own strength, a bright sharp lower border, colour climbing to a second hue and fading out at the top */
+  {const A=AUC[cls];S.cur=mk(48,128,(g,w,h)=>{for(let x=0;x<w;x++){const r=.5+.5*Math.abs(Math.sin(x*.71+1.3)*Math.sin(x*.23+.4)),q=g.createLinearGradient(0,h,0,0);
+      q.addColorStop(0,`rgba(${A[0]},${.95*r+.05})`);q.addColorStop(.04,`rgba(${A[1]},${.9*r})`);q.addColorStop(.3,`rgba(${A[1]},${.5*r})`);q.addColorStop(.68,`rgba(${A[2]},${.24*r})`);q.addColorStop(1,`rgba(${A[2]},0)`);
+      g.fillStyle=q;g.fillRect(x,0,1,h)}})}
   return SPR[cls]=S}
 
 /* ---------- state ---------- */
@@ -110,6 +118,7 @@ function fadeOf(st,t){return st.cut?Math.max(0,1-(t-st.cut)/.3):1}
 function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);if(F<=0)return;
   tick();
   ctx.save();ctx.globalCompositeOperation='lighter';
+  if(AUR){backA(st,t,S,p,F);ctx.restore();return}
   /* ground: pool, circle drawn round once, then flaring at the finish and fading */
   const ca=(t<.15?t/.15:1)*(1-sm(3.5,T_END,t))*F,R=(34+6*eo(t/.8)+(t>T_DONE?10*eo((t-T_DONE)/.35):0));
   ctx.save();ctx.scale(1,.5);
@@ -131,7 +140,7 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
 /* front half: over the hero sprite */
 function front(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
   ctx.save();ctx.globalCompositeOperation='lighter';
-  if(F>0){motes(st,t,S,1,F);
+  if(F>0){if(AUR)aur(st,t,S,1,F);motes(st,t,S,1,F);
     /* the change itself: a short flash on the body as the column peaks, kept small so the new look shows at once */
     {const u=(t-(T_SWAP-.06))/.3;if(u>0&&u<1){const z=26+10*u;img(S.pool,-z,-34-z,z*2,z*2,(1-u)*(1-u)*.75*F);img(S.dot,-6,-60-u*20,12,12,(1-u)*F)}}
     /* class glints at the raised weapon */
@@ -142,6 +151,49 @@ function front(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0
   /* the class name over the head, sharp text (normal blending) */
   if(t>T_DONE-.1)title(st,t-(T_DONE-.1),p);
   }
+/* ---------- ?jobfx=2: lightning on the ground and aurora curtains ---------- */
+function backA(st,t,S,p,F){
+  /* a faint warm patch under the feet, no ring */
+  const pa=(t<.2?t/.2:1)*(1-sm(3.4,T_END,t))*F;ctx.save();ctx.scale(1,.5);img(S.pool,-46,-46,92,92,.22*pa*(1+.8*Math.max(0,1-Math.abs(t-T_DONE)/.35)));ctx.restore();
+  arcs(st,t,p,F);
+  aur(st,t,S,-1,F);
+  if(t>=T_DONE)waveA(st,t-T_DONE,S,p,F);
+  motes(st,t,S,-1,F)}
+/* thin jagged current crawling over the ground round the hero, struck again every 70 ms so it flickers like 벼락비 */
+function arcs(st,t,p,F){if(t>2.3)return;const a=F*(t<.08?t/.08:1)*(1-sm(1.6,2.3,t));if(a<=0)return;const R=16+30*eo(t/.7),fr=Math.floor(t/.07),n=lite?5:7,m=lite?11:18;
+  for(let i=0;i<n;i++){if(hash(st.seed+i*31+fr*3)<.2)continue;const a0=i/n*6.283+hash(st.seed+i)*.8+t*.3,span=.9+hash(st.seed+i*3)*.6,pts=[];
+    for(let k=0;k<=m;k++){const aa=a0+span*k/m,rr=R*(1+(k&&k<m?(hash(st.seed+fr*7+i*13+k)-.5)*.2+(hash(st.seed+fr*3+i*5+k*7)-.5)*.1:0)),aj=aa+(k&&k<m?(hash(st.seed+fr*11+i+k*3)-.5)*.05:0);pts.push([Math.cos(aj)*rr,Math.sin(aj)*rr*.5])}
+    jag(pts,p,a,1.9);
+    for(let b=0;b<(lite?1:2);b++){const k=3+(fr+i+b*7)%(m-5),q=pts[k],ang=a0+span*k/m+(b?.4:-.4),L=6+hash(fr+i*5+b)*9,o=(hash(fr*3+i+b)-.5)*.9;jag([q,[q[0]+Math.cos(ang+o)*L*.5,q[1]+Math.sin(ang+o)*L*.25],[q[0]+Math.cos(ang)*L,q[1]+Math.sin(ang)*L*.5]],p,a*.75,1.1)}}}
+function jag(pts,p,a,w){ctx.globalAlpha=Math.min(1,a);ctx.lineJoin='miter';ctx.lineCap='round';ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+  ctx.strokeStyle=`rgba(${p.c},.85)`;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle=`rgba(${p.l},1)`;ctx.lineWidth=w*.45;ctx.stroke()}
+/* aurora curtains rising from the ground on a ring round the hero; they close in on the body for the change, open and rise away,
+   and flare up once more at the finish. side -1: the part behind the hero, 1: the part in front (dimmer so the body stays clear) */
+function aur(st,t,S,side,F){const e1=sm(.3,1.15,t)*(1-sm(2.05,2.85,t)),e2=sm(2.92,3.08,t)*(1-sm(3.25,3.95,t)),e=Math.max(e1,e2);if(e<=.01)return;
+  const conv=t<T_SWAP?sm(1.1,T_SWAP,t):1-sm(T_SWAP,2.05,t),two=e2>e1,u2=Math.max(0,t-2.92);
+  const n=lite?2:3,sl=lite?12:20,seed=st.seed,rx=two?30+u2*40:34-13*conv,ry=two?12+u2*14:13-4*conv;
+  /* a few broad curtains that slowly orbit the hero; folds come from a sideways ripple and a brighter crest on each fold */
+  for(let i=0;i<n;i++){const th0=-1.5708+i/n*6.283+hash(seed+i*9)*.5+t*.28,w=2.1+hash(seed+i)*.4,
+      H=two?(80+hash(seed+i*5)*26)*(1+u2*.9):(56+hash(seed+i*5)*28)*sm(.3,1.15,t)*(1+.3*conv)+(t>T_SWAP?(t-T_SWAP)*26:0);
+    for(let k=0;k<sl-1;k++){const a1=th0-w/2+w*k/(sl-1),a2=a1+w/(sl-1),am=(a1+a2)/2,sn=Math.sin(am);if((sn<0?-1:1)!=side)continue;
+      const rip=Math.sin(am*5+t*2.4+i*2)*2.2,x1=Math.cos(a1)*rx+rip,x2=Math.cos(a2)*rx+Math.sin(a2*5+t*2.4+i*2)*2.2,y=sn*ry,mid=Math.sin(Math.PI*(k+.5)/(sl-1)),
+        fold=.55+.45*Math.max(0,Math.cos(am*7+t*2+i)),
+        h=H*(.45+.55*mid)*(1+Math.sin(am*3+t*2.6+i)*.24+Math.sin(am*8-t*3.3+i*2)*.1),
+        al=F*e*Math.pow(mid,.7)*fold*(side>0?.5:1);if(al<=.01||h<2)continue;
+      /* sheared so each slice's foot runs straight to the next one: the lower border is one smooth line, not steps */
+      const y1=Math.sin(a1)*ry,y2=Math.sin(a2)*ry,dx=x2-x1||.01;ctx.globalAlpha=Math.min(1,al);ctx.save();ctx.transform(1,(y2-y1)/dx,0,1,x1,y1);
+      ctx.drawImage(S.cur,(i*11+k*2)%44,0,4,128,dx<0?dx-.6:-.6,-h,Math.abs(dx)+1.2,h);ctx.restore();
+      /* the bright crisp lower border */
+      ctx.globalAlpha=Math.min(1,al*1.1);ctx.strokeStyle=`rgba(${AUC[st.cls][0]},1)`;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}}}
+/* ④ in ?jobfx=2: the current bursts outward over the ground in jagged lines (no rings), with each class's own pieces */
+function waveA(st,u,S,p,F){const v=u/.45;
+  if(v<1){const n=lite?7:11,fr=Math.floor(u/.06);for(let i=0;i<n;i++){const a0=i/n*6.283+hash(st.seed+i*7)*.4,r1=14+eo(v)*(70+hash(st.seed+i)*45),pts=[],m=6;
+      for(let k=0;k<=m;k++){const r=14+(r1-14)*k/m,aa=a0+(k&&k<m?(hash(st.seed+fr*5+i*11+k)-.5)*.35:0);pts.push([Math.cos(aa)*r,Math.sin(aa)*r*.5])}
+      jag(pts,p,(1-v)*F,2.4)}}
+  if(st.cls=='elf'){const n=lite?8:14,w=u/1.0;if(w<1)for(let i=0;i<n;i++){const a=i/n*6.283+hash(st.seed+i)*.4,r=30+eo(w)*(70+hash(st.seed+i*3)*50);
+      ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(1-w)*F;ctx.translate(Math.cos(a)*r,Math.sin(a)*r*.5-eo(w)*30*hash(st.seed+i*5));ctx.rotate(a+w*8);ctx.drawImage(S.leaf[i%3],-7,-2.5,14,5);ctx.restore()}}
+  if(st.cls=='mage'){const n=lite?6:10,s=u/.6;if(s<1)for(let i=0;i<n;i++){const a=i/n*6.283+.3,r=36+eo(s)*85,z=6*(1-s)+2;img(S.star,Math.cos(a)*r-z,Math.sin(a)*r*.5-z-eo(s)*20,z*2,z*2,(1-s)*F)}}
+  if(st.cls=='knight'){const n=lite?5:9,s=u/.7;if(s<1)for(let i=0;i<n;i++){const a=hash(st.seed+i*17)*6.283,r=20+eo(s)*60,z=3;img(S.dot,Math.cos(a)*r-z,Math.sin(a)*r*.5-z-eo(s)*45*hash(st.seed+i),z*2,z*2,(1-s)*F)}}}
 /* glint spots in hero-local game px (S row, raised-weapon frame) */
 const GL={knight:[-6,-60],elf:[2,-36],mage:[-11,-53]};
 
@@ -150,8 +202,8 @@ function motes(st,t,S,side,F){const n=lite?9:16,seed=st.seed;
   /* ① motes rising from the circle's edge */
   for(let i=0;i<n;i++){const d=hash(seed+i)*1.1,tt=t-d;if(tt<0||tt>1.3)continue;const th=hash(seed+i*7)*6.283,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
     const u=tt/1.3,r=38*(1-u*.25),x=Math.cos(th)*r,y=sn*r*.5-u*(46+hash(seed+i*3)*26),z=3+hash(seed+i*5)*2.5;img(S.dot,x-z,y-z,z*2,z*2,Math.sin(u*3.1416)*F*(side>0?1:.75))}
-  /* ② the spiral: strands climbing round the hero, each a head with a short tail */
-  const ns=lite?2:3,tl=lite?3:5;
+  /* ② the spiral: strands climbing round the hero, each a head with a short tail (the aurora takes its place in ?jobfx=2) */
+  const ns=AUR?0:lite?2:3,tl=lite?3:5;
   for(let j=0;j<ns;j++)for(let q=0;q<tl;q++){const tt=t-1.0-j*.08-q*.035;if(tt<0||tt>1.15)continue;const u=tt/1.15,th=j/ns*6.283+u*9,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
     const r=24-u*8,x=Math.cos(th)*r,y=sn*r*.42-u*78-4,z=(q?2.6:4)*(1-q/tl*.5),a=Math.sin(Math.min(1,u*1.3)*3.1416)*(1-q/tl)*F;img(S.dot,x-z,y-z,z*2,z*2,a)}
   /* ③ class motif while the new hero holds the pose */
@@ -222,5 +274,7 @@ window.JOBFX={on:true,PAL,
   back,front,
   active:ent=>!!get(ent),live:()=>LIVE.size,
   /* test harness only: drive the clock by hand for frame-by-frame captures */
-  setClock(f){clock=f||(()=>performance.now()/1000)}};
+  setClock(f){clock=f||(()=>performance.now()/1000)},
+  /* test harness only: switch between the round circle (1) and the aurora (2) for side-by-side captures */
+  setMode(m){AUR=m==2}};
 })();

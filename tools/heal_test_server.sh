@@ -55,7 +55,7 @@ fb deploy --only database
 
 say "4. 기록 자동 삭제와 복구 간격"
 for c in casts pinv parties; do gcloud firestore fields ttls update exp --collection-group=$c --enable-ttl --async --project "$P" --quiet || echo "($c 자동 삭제는 나중에 다시)"; done
-SUB=$(gcloud eventarc triggers list --location "$R" --project "$P" --filter='destination.cloudRun.service~recover' --format='value(transport.pubsub.subscription)' | head -1)
+SUB=$(gcloud eventarc triggers list --location "$R" --project "$P" --format='value(name,transport.pubsub.subscription)' | grep -i recover | awk '{print $NF}' | head -1)
 if [ -n "$SUB" ]; then gcloud pubsub subscriptions update "$SUB" --min-retry-delay=1s --max-retry-delay=5s --project "$P" || echo "(복구 간격은 나중에 다시)"; else echo "(복구 구독을 찾지 못함)"; fi
 
 say "끝났어요. Claude에게 '끝났어'라고 알려 주세요"

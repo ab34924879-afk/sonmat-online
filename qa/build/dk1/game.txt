@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script async src="world/dk1.js?v=3"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
+<script async src="world/dk1.js?v=4"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
@@ -8441,7 +8441,12 @@ for(const[a,b]of[[C-5,C-3],[C-3,C-5],[C-4,C-3],[C-3,C-4]]){O[id(a,b)]=0;if(T[id(
 const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,1,1,1,1];SOL[44]=SOL[45]=SOL[46]=SOL[47]=1;SOL[43]=1;
 /* b651: 빌드 638의 소품 충돌은 몬스터 자리를 다 정한 뒤에 켠다. 자리를 정하는 중에 켜면 난수 차례가 밀려 사냥터마다 몬스터 수가 달라진다 */
 var OBSTON=false;
-function solid(x,y){if(window.HOMES&&!DLAY){const s=HOMES.solid(x,y);if(s>=0)return s==1}{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&(NEWTOWN.cover.hit(x,y)||OBSTON&&NEWTOWN.propsHit?.(x,y)))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(OBSTON&&(O[q]==28||O[q]==40)&&Math.hypot(x-i-.5,y-j-.5)<.18)return true;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE||SOL[O[q]]==1}
+/* 지하던전 1층(새 그림): 바위 칸이라도 그려진 난간과 벽 안쪽이면 걸을 수 있는 바닥. 그림과 같은 곡선을 씀 (world/dk1.js). 그림을 못 받았거나 ?dk1=0이면 예전처럼 칸대로 */
+const dk1On=y=>DLAY===1&&y<176*WSC&&!!window.DK1&&DK1.ready();
+const dk1Open=(x,y)=>dk1On(y)&&DK1.open(x,y,{T,DUN,N,CAVE,end:176*WSC})&&!dk1Slit(x,y);
+/* 바위나 기둥과 벽 사이의 실틈은 막아 둠: 비집고 들어가 끼거나 맞지 않는 자리가 됨 */
+const dk1Slit=(x,y)=>{for(const[a,b]of[[-.15,0],[.15,0],[0,-.15],[0,.15]]){const q=id(Math.floor(x+a),Math.floor(y+b));if(SOL[O[q]]===1&&T[q]!==CAVE)return true}return false};
+function solid(x,y){if(window.HOMES&&!DLAY){const s=HOMES.solid(x,y);if(s>=0)return s==1}{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&(NEWTOWN.cover.hit(x,y)||OBSTON&&NEWTOWN.propsHit?.(x,y)))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(OBSTON&&(O[q]==28||O[q]==40)&&Math.hypot(x-i-.5,y-j-.5)<.18)return true;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE&&!dk1Open(x,y)||SOL[O[q]]==1}
 const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-DV.x,y-DV.y)<DVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 /* b386 speed: town() is asked a few million times while monsters are placed at load (and four times per step for every walking monster).
    A tile map built once answers at once for tiles that lie wholly inside or wholly outside every safe circle; only tiles that a circle's edge
@@ -8537,7 +8542,8 @@ function npcBodyHit(x,y,r,x0=x,y0=y){
   }
   return false
 }
-function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+const dk1Edge=(x,y)=>dk1On(y)&&[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].some(([a,b])=>{const i=Math.floor(x+a),j=Math.floor(y+b);return i<0||j<0||i>=N||j>=N||T[id(i,j)]==CAVE});
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
   if(e===P&&!mob&&dy<0&&e.y===y0&&!DLAY){const sx=DGATE.ease(x0,y0,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
@@ -8545,7 +8551,7 @@ function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(
   if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
   /* b506: the hero's square foot could wedge on a round post (lamp, sign) when walking straight at it, both axes blocked.
      Then try the step turned 35° or 63° either way, so the hero slips round the post; only next to a post, so walls and doorways behave as before */
-  if(e===P&&!mob&&e.x===x0&&e.y===y0&&(dx||dy)&&postNear(x0,y0))for(const t of[.6,-.6,1.1,-1.1]){const c=Math.cos(t),s=Math.sin(t),ax=(dx*c-dy*s)*.8,ay=(dx*s+dy*c)*.8;if(free(x0+ax,y0+ay,r,mob,x0,y0)){e.x=x0+ax;e.y=y0+ay;break}}}
+  if(e===P&&!mob&&e.x===x0&&e.y===y0&&(dx||dy)&&(postNear(x0,y0)||dk1Edge(x0,y0)/* 1층의 굽은 난간과 벽: 비스듬히 밀면 걸리지 않고 따라 걸음 */))for(const t of[.6,-.6,1.1,-1.1]){const c=Math.cos(t),s=Math.sin(t),ax=(dx*c-dy*s)*.8,ay=(dx*s+dy*c)*.8;if(free(x0+ax,y0+ay,r,mob,x0,y0)){e.x=x0+ax;e.y=y0+ay;break}}}
 function zoneOf(x,y){if(NEWDAWN&&!DLAY){const z=NEWTOWN.zone(x,y);if(z)return z}if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-DV.x,y-DV.y)<DVR+.6)return'붉은모래 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(isle1(x,y)&&town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
 /* ---------- NPCs & shops ---------- */
@@ -9574,7 +9580,7 @@ function float(x,y,txt,col,big){/* notices (사거리 밖, 몬스터를 먼저 �
 const proj=[],eproj=[],hitFx=[];var shake=0;var flashT=0;
 /* monster arrows fly toward the player; they hit on arrival unless the player reached the village */
 /* line of sight: hunting-ground walls, gate posts and buildings stop attacks and shots */
-function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE}
+function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE&&!dk1Open(x,y)}
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
@@ -9962,7 +9968,7 @@ function drawTele(){for(let i=TELE.length-1;i>=0;i--){const q=TELE[i];q.t+=frame
   ctx.globalCompositeOperation='source-over'}}
 /* chasing monsters walk around rocks, trees and walls: straight at the player while that works, otherwise along a short grid path (BFS, rebuilt twice a second).
    A monster that gets caught on an obstacle frees itself: first it slides sideways around it, and if it is still stuck it hops to the nearest open tile toward the player. It never gives up or heals. */
-const tPass=(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&!solid(i+.5,j+.5)&&!town(i+.5,j+.5);
+const tPass=(i,j)=>i>0&&j>0&&i<N-1&&j<N-1&&!solid(i+.5,j+.5)&&!town(i+.5,j+.5)&&(T[id(i,j)]!=CAVE||free(i+.5,j+.5,.3,true)/* 1층 난간 안쪽의 바위 칸은 몸이 들어갈 때만 */);
 function gridPath(sx,sy,tx,ty,lim){const si=Math.floor(sx),sj=Math.floor(sy),ti=Math.floor(tx),tj=Math.floor(ty);if(Math.abs(ti-si)>lim||Math.abs(tj-sj)>lim)return null;
   const W2=lim*2+1,ox=si-lim,oy=sj-lim,prev=new Int32Array(W2*W2).fill(-1),qx=[si],qy=[sj];prev[(sj-oy)*W2+(si-ox)]=-2;
   for(let h=0;h<qx.length;h++){const i=qx[h],j=qy[h];if(i==ti&&j==tj){const pts=[];let k=(j-oy)*W2+(i-ox);while(prev[k]!=-2){pts.push([k%W2+ox+.5,((k/W2)|0)+oy+.5]);k=prev[k]}return pts.reverse()}
@@ -9971,11 +9977,20 @@ function gridPath(sx,sy,tx,ty,lim){const si=Math.floor(sx),sj=Math.floor(sy),ti=
 function unstick(m){let best=null,bd=1e9;const ci=Math.floor(m.x),cj=Math.floor(m.y);
   for(let r=1;r<=3&&!best;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!=r)continue;const x=ci+a+.5,y=cj+b+.5;if(!free(x,y,.3,true)||RG[id(ci+a,cj+b)]!=RG[id(ci,cj)])continue;const d=Math.hypot(x-P.x,y-P.y)+Math.hypot(a,b)*.6;if(d<bd){bd=d;best={x,y}}}
   if(best){for(let k=0;k<8;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:2,vz:30,t:0,life:.45,col:'#b8a888'});m.x=best.x;m.y=best.y}m.stuck=0;m.path=null;m.slide=null}
+/* 1층의 굽은 난간과 기둥 사이로 들어간 주인공에게 가는 길. 칸 단위 길찾기는 이런 틈을 못 보므로, 몸이 지나는지 .3칸(못 찾으면 .15칸) 간격으로 직접 살핌.
+   가까이에서 막혔을 때만, .15초에 한 마리만, 못 찾으면 2.5초 뒤에 다시. m.path에 넣고 true */
+let dk1PathT=-1;function dk1Path(m,spd){const dx=P.x-m.x,dy=P.y-m.y;if(DLAY!==1||Math.abs(dx)>4.5||Math.abs(dy)>4.5||m.dkT>time&&m.dkT<time+3||time>=dk1PathT&&time-dk1PathT<.15||!dk1Edge(P.x,P.y)&&!dk1Edge(m.x,m.y))return false;dk1PathT=time;
+  /* 주인공 자리에서 거꾸로 번져 나감: 주인공이 선 좁은 틈에 간격이 맞음 */
+  for(const S of[.3,.15]){const H=20,W=H*2+1,prev=new Int16Array(W*W).fill(-1),q=[H*W+H],X=k=>P.x+(k%W-H)*S,Y=k=>P.y+((k/W|0)-H)*S,ok=k=>free(X(k),Y(k),.3,true);prev[q[0]]=-2;
+  for(let h=0;h<q.length;h++){const k=q[h],i=k%W,j=k/W|0,x=X(k),y=Y(k);
+    if(h&&Math.abs(m.x-x)<=S+.01&&Math.abs(m.y-y)<=S+.01&&(free(x,m.y,.3,true)||free(m.x,y,.3,true))){const pts=[];for(let c=k;c!==-2;c=prev[c])pts.push([X(c),Y(c)]);pts.dk=1;m.path=pts;m.pt=pts.length*S*1.3/Math.max(.5,spd)+.3;return true}
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const I=i+a,J=j+b,n=J*W+I;if(I<0||J<0||I>=W||J>=W||prev[n]!==-1)continue;if(!ok(n)){prev[n]=-3;continue}if(a&&b&&(!ok(j*W+I)||!ok(J*W+i)))continue;prev[n]=k;q.push(n)}}if(q.length>800)break/* 넓은 곳이면 틈이 아님 */}
+  m.dkT=time+2.5;return false}
 function mobChase(m,dt,dp){const sp=m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1)*dt,ox=m.x,oy=m.y;
   if(m.slide&&m.slide.t>0){m.slide.t-=dt;move(m,m.slide.dx*sp,m.slide.dy*sp,.3,true);if(Math.hypot(m.x-ox,m.y-oy)>sp*.35)return false;m.slide=null}
-  let tx=P.x,ty=P.y;if(m.path&&m.path.length){m.pt-=dt;const[wx,wy]=m.path[0];if(Math.hypot(wx-m.x,wy-m.y)<.25)m.path.shift();if(m.path.length){tx=m.path[0][0];ty=m.path[0][1]}if(m.pt<=0)m.path=null}
-  const ex=tx-m.x,ey=ty-m.y,L=Math.hypot(ex,ey)||1;move(m,ex/L*sp,ey/L*sp,.3,true);
-  const moved=Math.hypot(m.x-ox,m.y-oy);if(moved<sp*.35){m.stuck=(m.stuck||0)+dt;if(!m.path||!m.path.length){m.path=gridPath(m.x,m.y,P.x,P.y,14);m.pt=.5}
+  let tx=P.x,ty=P.y;if(m.path&&m.path.length){m.pt-=dt;const[wx,wy]=m.path[0];if(Math.hypot(wx-m.x,wy-m.y)<(m.path.dk?.06:.25))m.path.shift();if(m.path.length){tx=m.path[0][0];ty=m.path[0][1]}if(m.pt<=0)m.path=null}
+  const ex=tx-m.x,ey=ty-m.y,L=Math.hypot(ex,ey)||1,st=m.path&&m.path.dk?Math.min(sp,L):sp;move(m,ex/L*st,ey/L*st,.3,true);
+  const moved=Math.hypot(m.x-ox,m.y-oy);if(moved<st*.35){m.stuck=(m.stuck||0)+dt;if(!m.path||!m.path.length){if(!dk1Path(m,sp/dt)){m.path=gridPath(m.x,m.y,P.x,P.y,14);m.pt=.5}}
     if(m.stuck>.6&&!m.slide){const a0=Math.atan2(ey,ex);for(const da of[1.2,-1.2,.6,-.6,1.9,-1.9,2.6,-2.6]){const dx=Math.cos(a0+da),dy=Math.sin(a0+da);if(free(m.x+dx*.4,m.y+dy*.4,.3,true)){m.slide={dx,dy,t:.45};break}}}
     if(m.stuck>2.2)unstick(m)}else m.stuck=Math.max(0,(m.stuck||0)-dt*2);
   return false}

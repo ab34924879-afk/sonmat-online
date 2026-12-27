@@ -1,4 +1,4 @@
-/* 어둠의 지하던전 1층 바닥과 벽, 계단 그림 (DK1). 그리기만 합니다: 길, 충돌, 계단 이동, 몬스터는 읽지도 바꾸지도 않습니다.
+/* 어둠의 지하던전 1층 바닥과 벽, 계단 그림 (DK1). 바닥 가장자리(open)는 index.html의 solid도 함께 씁니다: 보이는 바닥은 걸을 수 있고 난간과 벽은 넘지 못합니다. 계단 이동과 몬스터 자리는 바꾸지 않습니다.
    - 타일 계단 모양 대신, 갈 수 있는 칸을 모두 감싸는 부드러운 곡선 하나로 바닥 가장자리와 벽을 세웁니다.
    - 석판은 한 장씩 깔리고 군데군데 빠져 흙과 이끼가 드러납니다. 벽 너머는 바위가 어둠으로 묻힙니다.
    그림은 art/dk1 (tools/build_dk1.py). 네 장을 한꺼번에 받고, 벽이나 바위를 못 받아도 단색 돌벽으로 막힙니다. 끄기 ?dk1=0 */
@@ -26,13 +26,28 @@ const GCH=1024,PIT=168;
 const H2=(i,j,k)=>{let h=Math.imul(i+31,73856093)^Math.imul(j+92,19349663)^Math.imul(k+7,83492791);h=Math.imul(h^(h>>>16),0x45d9f3b);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^(h>>>15))>>>0)/4294967296};
 const vn=(x,y,k)=>{const i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const p=H2(i,j,k),q=H2(i+1,j,k),r=H2(i,j+1,k),s=H2(i+1,j+1,k);return p+(q-p)*a+(r-p)*b+(p-q-r+s)*a*b};
 
+/* The one line that both the picture and the walking use.
+   G > 0 on the painted floor. Cells mix smoothly; the level stays under .25, the value at an outer corner, so every walkable cell lies inside */
+function edge({T,DUN,N,CAVE,end}){
+  const fl=(i,j)=>i>=0&&j>=0&&i<N&&j<end&&DUN[j*N+i]&&T[j*N+i]!==CAVE?1:0;
+  const F=(u,v)=>{const x=u-.5,y=v-.5,i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;return(fl(i,j)*(1-a)+fl(i+1,j)*a)*(1-b)+(fl(i,j+1)*(1-a)+fl(i+1,j+1)*a)*b};
+  return{fl,F,LV:(u,v)=>.15+.07*vn(u*.3,v*.3,3)}}
+/* is this spot inside the painted line? The same quarter-tile samples as paint() (7 by 7 mean), worked out when first asked for and kept */
+let GQ=null,GE=null;
+function open(x,y,E){
+  if(!GQ){GE=edge(E);GQ=new Map()}
+  /* one tile = 16 samples, taken from 10 by 10 values of F, summed along one side and then the other */
+  const at=(a,b)=>{const I=a>>2,J=b>>2,k=I*4096+J;let t=GQ.get(k);if(!t){t=new Float32Array(16);const h=new Float32Array(40);
+      for(let q=0;q<10;q++){const f=[];for(let p=0;p<10;p++)f.push(GE.F(I+(p-3)/4,J+(q-3)/4));for(let p=0;p<4;p++){let z=0;for(let n=0;n<7;n++)z+=f[p+n];h[q*4+p]=z}}
+      for(let q=0;q<4;q++)for(let p=0;p<4;p++){let z=0;for(let n=0;n<7;n++)z+=h[(q+n)*4+p];t[q*4+p]=z/49-GE.LV(I+p/4,J+q/4)}GQ.set(k,t)}
+    return t[(b&3)*4+(a&3)]};
+  const X=x*4,Y=y*4,i=Math.floor(X),j=Math.floor(Y),a=X-i,b=Y-j;
+  return(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b>0}
+
 /* E: D, T, O, DUN, N, HW, HH, OX, CAVE, STONE, end (first row of the floor below), GS, stairs [[x,y]..], fx.GTX (the field's ground pictures) */
 function* paint(g,E){
   const{D,T,O,DUN,N,HW,HH,OX,CAVE,STONE,end,GS,stairs}=E,bx=D.bx,by=D.by,bw=D.c.width/GS,bh=D.c.height/GS;
-  const fl=(i,j)=>i>=0&&j>=0&&i<N&&j<end&&DUN[j*N+i]&&T[j*N+i]!==CAVE?1:0;
-  /* G > 0 on the painted floor. Cells mix smoothly; the level stays under .25, the value at an outer corner, so every walkable cell lies inside */
-  const F=(u,v)=>{const x=u-.5,y=v-.5,i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;return(fl(i,j)*(1-a)+fl(i+1,j)*a)*(1-b)+(fl(i,j+1)*(1-a)+fl(i+1,j+1)*a)*b};
-  const LV=(u,v)=>.15+.07*vn(u*.3,v*.3,3);
+  const{fl,F,LV}=edge(E);
   const sx=(u,v)=>(u-v)*HW+OX,sy=(u,v)=>(u+v)*HH,seen=(x,y,m)=>x>bx-m&&x<bx+bw+m&&y>by-m&&y<by+bh+m;
   g.save();g.fillStyle='#0a0a0e';g.fillRect(bx,by,bw,bh);
 
@@ -210,7 +225,7 @@ const img=(c,k,X,Y)=>c.drawImage(IM[k],X-96,Y-159,192,212);
 /* the live flames of the wall fires. x0, y0: ground point at the screen's corner */
 function fires(c,x0,y0,W,H,t,lights){let n=0;for(const[a,b,k]of FL){const x=a-x0,y=b-y0;if(x<-20||y<-30||x>W+20||y>H+30)continue;const p=(a*7+b*3)%19;c.save();c.translate(x,y);const z=k?1.5:1.15;c.scale(z,z);flame(c,0,0,t,p);if(k){flame(c,-2.6,.6,t*.9+2,p+1);flame(c,2.8,.6,t*1.1+4,p+2)}c.restore();
   for(let q=0;q<2;q++){const u=(t*.7+q*.5+p*.13)%1;c.fillStyle=`rgba(255,176,84,${(1-u)*.8})`;c.fillRect(x+Math.sin(t*2+q*3+p)*(1+u*4),y-10-u*20,1.2,1.2)}if(++n<7)lights.push([x,y-4,46,'255,160,72',.2])}}
-window.DK1={on:ON,fires,ready:()=>ok,paint,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
+window.DK1={on:ON,fires,ready:()=>ok,paint,open,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
   up:()=>!!(ON&&IM.up.ok&&IM.uprail.ok),down:()=>!!(ON&&IM.down.ok&&IM.downl.ok&&IM.downr.ok),
   drawUp(c,X,Y,t,lights){img(c,'up',X,Y);LAMP.forEach(([a,b],k)=>{const f=flame(c,X+a,Y+b,t,k);lights.push([X+a,Y+b-5,58,'255,170,80',.26*f])});lights.push([X+20,Y-82,70,'236,232,206',.26]);return Y-136},
   rail(c,X,Y,t){img(c,'uprail',X,Y);flame(c,X+LAMP[1][0],Y+LAMP[1][1],t,1)},

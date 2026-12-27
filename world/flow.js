@@ -25,7 +25,7 @@ class FlowTraffic {
     } else if (Math.abs(c.width - width) > 1e-6) throw new Error('corridor width changed while reservations are active');
     return c;
   }
-  request({ id, corridorId, direction, corridorWidth, bodyWidth, distanceToEntrance = Infinity, now }) {
+  request({ id, corridorId, direction, corridorWidth, bodyWidth, distanceToEntrance = Infinity, now, deferGrant = false }) {
     if (id == null || id === '') throw new TypeError('entity id required');
     if (direction !== -1 && direction !== 1) throw new RangeError('direction must be -1 or 1');
     if (!(Number.isFinite(bodyWidth) && bodyWidth > 0 && Number.isFinite(now) && now >= 0)) throw new RangeError('invalid body width or time');
@@ -40,6 +40,7 @@ class FlowTraffic {
       c.queue.delete(id);
       c.queue.set(id, { id, direction, bodyWidth, distanceToEntrance: Number.isFinite(arguments[0].distanceToEntrance) ? Math.max(0, arguments[0].distanceToEntrance) : Infinity, requestedAt: now, seq: ++this.sequence, token: null });
     } else { prior.bodyWidth = bodyWidth; if (Number.isFinite(distanceToEntrance)) prior.distanceToEntrance = Math.max(0, distanceToEntrance); }
+    if (deferGrant) return { status: 'queued', token: null };
     return this._grant(c, now, id);
   }
   _grant(c, now, requestedId) {
@@ -63,6 +64,18 @@ class FlowTraffic {
     }
     const occ = c.occupants.get(requestedId);
     return occ ? { status: 'granted', token: occ.token, direction: occ.direction, expiresAt: occ.expiresAt } : { status: 'queued', token: null };
+  }
+  // Call once after collecting all entry requests for this simulation tick.
+  // This makes nearest-to-entrance ordering independent of entity update order.
+  flush(now) {
+    if (!(Number.isFinite(now) && now >= 0)) throw new RangeError('invalid time');
+    const results = [];
+    for (const c of this.corridors.values()) {
+      const before = new Set(c.occupants.keys());
+      this._grant(c, now, null);
+      for (const [id, o] of c.occupants) if (!before.has(id)) results.push({ corridorId: c.id, id, token: o.token, direction: o.direction });
+    }
+    return results;
   }
   enter({ corridorId, id, token, now }) {
     const c = this.corridors.get(corridorId); if (!c) return false;

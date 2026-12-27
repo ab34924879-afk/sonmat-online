@@ -40,6 +40,9 @@ say "2. 지금 규칙 보관 ($KEEP)"
 [ -s "$KEEP" ] || curl -fsS -H "Authorization: Bearer $(token)" "$DB/.settings/rules.json" -o "$KEEP"
 
 say "3. 함수와 규칙 넣기 (몇 분 걸려요)"
+# 함수 설치에 필요한 시험 서버의 Google 기능을 미리 켠다 (켜는 것 자체는 무료)
+gcloud services enable cloudbilling.googleapis.com cloudresourcemanager.googleapis.com cloudfunctions.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com run.googleapis.com eventarc.googleapis.com pubsub.googleapis.com cloudscheduler.googleapis.com firebaseextensions.googleapis.com --project "$P" || stop "필요한 기능을 켜지 못했어요. 바로 위 글을 Claude에게 보여 주세요."
+echo "기능이 켜지기를 1분 기다려요"; sleep 60
 cp "$HERE"/functions/{heal,healcall,healfn,duel,duelstat}.js "$W/fn/"
 cp "$HERE/firebase/b238.database.rules.json" "$W/rules.json"
 echo "const { initializeApp } = require('firebase-admin/app'); initializeApp(); Object.assign(exports, require('./healfn'));" > "$W/fn/index.js"

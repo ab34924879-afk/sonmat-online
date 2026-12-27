@@ -1315,7 +1315,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=694"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=684"></script><script src="fieldart/fieldart.js?v=675"></script>
@@ -16970,7 +16970,7 @@ function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r
   else{t=['초급','일반','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[],plateEdge=L=>L.r==2?'rgba(232,222,197,.5)':L.r?'rgba(255,214,110,.85)':'rgba(214,176,98,.5)',
-  plateText=(g,L,x,y)=>{if(L.r==2){g.lineJoin='round';g.lineWidth=2;g.strokeStyle='#120c08';g.strokeText(L.t,x,y)}g.fillStyle=L.c;g.fillText(L.t,x,y)};
+  plateText=(g,L,x,y)=>{if(L.r==2){g.lineJoin='round';g.lineWidth=window.DROP3&&DROP3.on?1.4:2;g.strokeStyle='#120c08';g.strokeText(L.t,x,y)}g.fillStyle=L.c;g.fillText(L.t,x,y)};
 /* B-134 phones: coins, bottles and name plates are painted once (same code, same colours) and copied on whole screen pixels. A long area-spell hunt leaves
    a hundred and more on the ground, and each one was painted with four gradients, and its plate with a fresh text, on every frame */
 const DSP=new Map(),LSP=new Map();
@@ -16983,17 +16983,20 @@ function plateSpr(L,h,font,fz){const k=DPR*ZM,key=L.t+'|'+L.c+L.r+'|'+k.toFixed(
   g.fillStyle='rgba(14,10,6,.72)';g.beginPath();g.roundRect(-L.w/2,-h/2,L.w,h,3);g.fill();g.strokeStyle=plateEdge(L);g.lineWidth=1;g.stroke();plateText(g,L,0,.5);
   if(LSP.size>=220){const[a,o]=LSP.entries().next().value;o.c.width=0;LSP.delete(a)}S={c,n:++LSP.n,x:Math.round(w/2),y:Math.round(hh/2)};LSP.set(key,S);return S}
 LSP.n=0;
-function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[],U3=ui3On();
+function drawDropLabels(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=ui3On();
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
-  if(!R0.length)return;/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   let TP=null;for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz;L.f=fz}
-    let y=Y-26;const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
+    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK){const S=plateSpr(L,h,font,fz),T=TP||(TP=ctx.getTransform());ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(S.c,Math.round(X*T.a+T.e)-S.x,Math.round(y*T.d+T.f)-S.y);ctx.setTransform(T);continue}ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,X,y+.5)}
   ctx.restore()}
+const DROPW3={iso:(x,y)=>iso(x,y),ok:(x,y)=>free(x,y,.22),base:baseK,item:k=>ITEMS[k],at:k=>ITM_AT[k],svg:k=>{const s=CONS[k]?cicon(k):ITEMS[k]?icon(k):'',m=/<svg[\s\S]*<\/svg>/.exec(s);return m?m[0].replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"'):''}};
 let DROPW=null;function drawDrop(d){const[X,Y]=iso(d.x,d.y),bob=Math.sin(time*4+d.x*3)*2;
   if(d.k=='item')dropLabel(d);
   /* b459 (?drop2=0 turns off): painted drop sprites for the six items (fieldfx/drop2.js); everything else falls through to the old drawing */
+  /* DROP3: small ground pictures for everything that drops (fieldfx/drop3.js) */
+  if(window.DROP3&&DROP3.on&&DROP3.draw(ctx,d,X,Y,drops,DROPW3))return;
   if(window.DROP2&&DROP2.on&&DROP2.draw(ctx,d,X,Y,time,IT,drops,DROPW||(DROPW={iso,ok:(x,y)=>free(x,y,.22)})))return;
   if(d.k!='item'&&window.SPSPR&&SPSPR.drop)return dropSpr(d,X,Y,bob);
   dropBase(d,X,Y);if(d.k!='item')shadow(X,Y,d.k=='gold'?7:6,3);dropTop(d,X,Y,bob)}

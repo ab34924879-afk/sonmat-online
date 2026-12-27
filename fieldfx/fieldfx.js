@@ -110,6 +110,20 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
     for(let i=0;i<10;i++){const px=r()*S,py=r()*S,w=(18+r()*20)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(210,195,180,.1)');q.addColorStop(1,'rgba(210,195,180,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
 }
 
+/* ?bladenew=1 (a proposal, not decided): the thin stroked blades of the fields are made from the painted short grass (art/field/new/tuft.webp) instead.
+   Same places, same number of clumps, same colours from dark root to calm tip (cols below are those of STAMPS), only the shape is painted */
+const BLN=/[?&]bladenew=1\b/.test(location.search);let BLS=null;
+function newBlades(){if(!BLN||BLS)return BLS;const T=window.FIELDART&&FIELDART.ready&&FIELDART.cells.tuft;if(!T)return null;const SQ=window.CLARITY&&CLARITY.hard?3:2;let s=57;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),tone=(t,cols)=>{const c=mk(t.c.width,t.c.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.c,0,0);const I=g.getImageData(0,0,c.width,c.height),d=I.data,L=[];
+    for(let k=0;k<d.length;k+=4)if(d[k+3]>200)L.push(d[k]*.3+d[k+1]*.59+d[k+2]*.11);L.sort((a,b)=>a-b);const lo=L[L.length*.04|0],hi=L[L.length*.97|0],C=cols.map(rgb);
+    for(let k=0;k<d.length;k+=4)if(d[k+3]){const u=Math.max(0,Math.min(.999,((d[k]*.3+d[k+1]*.59+d[k+2]*.11)-lo)/(hi-lo)))*(C.length-1),q=u|0,f=u-q;for(let m=0;m<3;m++)d[k+m]=C[q][m]+(C[q+1][m]-C[q][m])*f}
+    g.putImageData(I,0,0);return c};
+  const clump=(cols,n,h0,h1)=>{const c=mk(32*SQ,20*SQ),g=c.getContext('2d');c.q=SQ;g.scale(SQ,SQ);g.imageSmoothingQuality='high';
+    const q=g.createRadialGradient(16,16,0,16,16,13);q.addColorStop(0,'rgba(10,18,4,.32)');q.addColorStop(1,'rgba(10,18,4,0)');g.fillStyle=q;g.save();g.translate(16,16);g.scale(1,.4);g.translate(-16,-16);g.fillRect(0,0,32,32);g.restore();
+    const P=[];for(let k=0;k<n;k++)P.push([16+(n<2?0:(k/(n-1)-.5)*(n<3?9:13))+(r()-.5)*3,15.5+r()*2.5,h0+r()*(h1-h0),r()*T.length|0,r()<.5]);P.sort((a,b)=>a[1]-b[1]);
+    for(const[x,y,h,v,f]of P){const t=T[v],k=h/t.h;g.save();g.translate(x,y);if(f)g.scale(-1,1);g.drawImage(tone(t,cols),-t.fx*k,-t.fy*k,t.w*k,h);g.restore()}return c};
+  const G=[['#1f3d14','#2f5a1e','#4a7c2c','#5f8a3c','#7c9e50'],['#24401a','#36602a','#557f35','#6c8f45','#8ea660']],D=['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],B={blade:[],dblade:[]};
+  for(let v=0;v<6;v++)B.blade.push(clump(G[v<3?0:1],v%3==0?1:2,7,11));for(let v=0;v<20;v++)B.dblade.push(clump(D,v%4==0?3:2,6,10.5));return BLS=B}
 /* small hand-drawn stamps (2x), drawn once: pebbles, twigs, leaf litter, cracks, root tangles */
 let STAMPS=null;
 function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[],grit:[],blade:[],dblade:[]};/* the crisp look (CLARITY.hard): drawn at 3 pixels a game pixel instead of 2, so the screen does not stretch them. q = pixels a game pixel */const SQ=window.CLARITY&&CLARITY.hard?3:2,mkq=(w,h)=>{const c=mk(w*SQ/2,h*SQ/2);c.q=SQ;return c};let s=91;const r=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -264,7 +278,7 @@ function* groundGen(g,E){
     g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-tc;yield 0;
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */
-  const S=stamps(),O=E.O,ORP=E.orcPlain||null;g.save();let tl=performance.now();
+  const S=stamps(),BL=newBlades()||S,O=E.O,ORP=E.orcPlain||null;g.save();let tl=performance.now();
   for(let j=j0b;j<j1b;j++){if(SL&&performance.now()-tl>SL){yield 0;tl=performance.now()}for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8&&!(E.snowLitter&&(c==8||c==9||c==14)))continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
     const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
     const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/(s.q||2)*sc,hh=s.height/(s.q||2)*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
@@ -278,10 +292,10 @@ function* groundGen(g,E){
         if(h3<.06)at(S.speb[(h*S.speb.length|0)],1,.8);if(f2>.62&&h3>.93)at(S.twig[(h*6|0)],2,.9)}continue}
     else if(c==3){if(h<.45)at(S.peb[(h2*10|0)],0,.8);if(h3<.15)at(S.twig[(h*6|0)],1,.9)}
     else if(c==0){if(f>.5){if(h<.55)at(S.leaf[(h2*6|0)],0,1);if(h3<.25)at(S.twig[(h*6|0)],1,1)}else{if(h<.07)at(S.peb[(h2*10|0)],0,.8);if(h3<.05)at(S.twig[(h*6|0)],1,.9)}}
-    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<(FTN&&b?.45:.75))at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
-    else if(c==5){if(!(FRD&&ORP&&ORP(i,j))){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
+    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<(FTN&&b?.45:.75))at(BL.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
+    else if(c==5){if(!(FRD&&ORP&&ORP(i,j))){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(BL.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
       else{/* b493 D: how many clumps a tile gets follows a slow noise (bare patches and thicker ones), each its own size */const dn=fbm(i/6,j/6,91),nb=dn<.38?0:dn<.5?1:dn<.62?2:3;
-        for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.8)at(S.dblade[(H32(i,j,70+b)*S.dblade.length|0)],3+b,.55+H32(i,j,80+b)*.75)}}}
+        for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.8)at(BL.dblade[(H32(i,j,70+b)*BL.dblade.length|0)],3+b,.55+H32(i,j,80+b)*.75)}}}
     if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}}
   g.restore();FIELDFX.last={mask:Tm|0,comp:Tc|0,total:(performance.now()-T0)|0};
   return true}

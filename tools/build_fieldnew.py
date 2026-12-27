@@ -7,17 +7,22 @@ import sys,os,re,json,numpy as np
 from PIL import Image,ImageFilter
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/field/'
 # sheet: rows of (kind, first cell, how many, stored height in pixels)
-PLAN=[[('shrub',0,4,76),('shrub',4,3,44),('mush',0,4,30)],[('tall',0,4,66),('reed',0,4,90)],[('rock',0,3,0),('rock',3,3,0)],[('flower',0,4,30),('tuft',0,4,30),('tuft',4,4,30)]]
+PLAN=[[('shrub',0,4,76),('shrub',4,3,44),('mush',0,4,30)],[('tall',0,4,66),('reed',0,4,90)],[('rock',0,3,0),('rock',3,3,0)],[('flower',0,4,30),('tuft',0,4,30),('tuft',4,4,30)],[('srock',0,2,0),('srock',2,2,0)],[('spine',0,4,0)],[('cactus',0,3,0),('palm',0,3,0)]]
 Q=3.0
 TWIN={('tall',4):0}# five clumps on the map, four painted: the fifth is the first one seen from the other side
 def petals(c):# white, yellow, violet and rose petals with their hearts; only the top third of that sheet has any
     r,g,b=c[...,0],c[...,1],c[...,2];l=lum(c);p=(l>168)&(b>g*.72)|(b>r*1.02)&(b>g*1.1)|(r-g>58)|(b<g*.45)&(r>g*1.08);p[len(p)//3:]=False
     return np.asarray(Image.fromarray(p.astype('u1')*255).filter(ImageFilter.ModeFilter(7)))>0
-def key(a,flowers=False):
+def key(a,flowers=False,snow=False):
     """a flat magenta background, its shade a little uneven -> transparent, with the pink taken out of the edges"""
     c=a[...,:3].astype('f4');K=np.median(c[:24].reshape(-1,3),0);m=(np.minimum(c[...,0],c[...,2])-c[...,1]).clip(0)/(min(K[0],K[2])-K[1])
     A=1-(m/.94).clip(0,1);F=((c-(1-A[...,None])*K)/np.maximum(A,.05)[...,None]).clip(0,255)
-    if not flowers:F[...,2]=np.minimum(F[...,2],F[...,1]*.92);return np.dstack([F,A*255]).round().astype('u1')# no leaf, ear or cattail here has more blue than green
+    if snow:# cold stone and snow: never redder than green; the rim is taken from inside, as with the flowers
+        l=lum(F);n=np.dstack([np.minimum(F[...,0],F[...,1]),F[...,1],np.minimum(F[...,2],F[...,1]*1.22+4)]);n*=(l/np.maximum(lum(n),1))[...,None];near=np.asarray(Image.fromarray(((m>.6)*255).astype('u1')).filter(ImageFilter.MaxFilter(5)))>0;n=np.where((F[...,2]<F[...,1])[...,None],F,n)# bark stays brown
+        return np.dstack([n.clip(0,255),np.where(near,np.minimum(A,.64),A)*255]).round().astype('u1')
+    if not flowers:
+        keep=(c[...,0]>190)&(c[...,2]>c[...,1]*.8)&(c[...,0]-c[...,1]>50)&(m<.45);keep[90:]=False# the pink flower on top of the middle cactus
+        F[...,2]=np.where(keep,F[...,2],np.minimum(F[...,2],F[...,1]*.92));A=np.where(keep,1,A);return np.dstack([F,A*255]).round().astype('u1')# no leaf, ear or cattail here has more blue than green
     P=petals(c)&(m<.5);r,g,b=F[...,0],F[...,1],F[...,2];n=np.dstack([np.minimum(r,g*.98),g,np.minimum(b,g*.5)]);n*=(lum(F)/np.maximum(lum(n),1))[...,None]# leaves stained pink go back to green at the same brightness
     q=(lum(c)[...,None]*.18+c*.82)*.9;F=np.where(P[...,None],q,n);A=np.where(P,1,A)# petals keep their colour, a little calmer
     near=np.asarray(Image.fromarray(((m>.6)*255).astype('u1')).filter(ImageFilter.MaxFilter(5)))>0;A=np.where(near,np.minimum(A,.64),A)# the outermost two pixels take their colour from inside (clean)
@@ -40,6 +45,12 @@ def greens(c,A):return(A>.9)&(c[...,1]>c[...,0]*.98)&(c[...,1]>c[...,2]*1.12)
 def match(c,A,old,whole=False):
     """the greens' mean colour and spread of brightness go to the old picture's; caps, stems and stone keep theirs"""
     o=old[...,:3].astype('f4');oa=old[...,3]/255.;go=greens(o,oa);gn=greens(c,A)
+    if whole==5:# snowy firs: much bluer and harder than the old ones as painted; calmed so they sit in the pale snow and do not twinkle while walking
+        v=A>.9;l0=lum(o)[oa>.9].mean();l=lum(c)[...,None];c=l+(c-l)*.75;m=l[v].mean();return((c-m)*.95+l0).clip(0,255)
+    if whole==6:# cactus and palm: painted much more vivid than the desert around them; calmed, and moved halfway to the old khaki
+        v=A>.9;l=lum(c)[...,None];c=l+(c-l)*.7;mo,mn=o[oa>.9].mean(0),c[v].mean(0);q=lum(mo)/lum(mn);return(c*q**.75*(mo/mn/q)**.5).clip(0,255)
+    if whole==4:# dark stone comes up a little, so it is not harder than the snow around it
+        l=lum(c)[...,None];return(c*(1+.22*((120-l)/120).clip(0,1))).clip(0,255)
     if whole:# grasses: ears and yellow tips too, a little lighter than before
         mo,mn=o[oa>.9].mean(0),c[A>.9].mean(0);l=lum(mo)/lum(mn);k=l*{1:.97,2:1.1,3:1.}[whole]*(mo/mn/l)**(.8 if whole>2 else .55);c=c*k;return(lum(c)[...,None]*.1+c*.9).clip(0,255)
     if go.sum()<20 or gn.sum()<20:return c
@@ -52,16 +63,21 @@ if __name__=='__main__':
     got={}
     for sheet,plan in zip(sys.argv[1:],PLAN):
         if sheet=='-':continue
-        a=np.asarray(Image.open(sheet).convert('RGBA'));a=key(a,plan[0][0]=='flower') if a[...,3].min()>250 else a;T=a[...,3]>140;rows=runs(T.sum(1)>2,14);assert len(rows)==len(plan),rows
+        a=np.asarray(Image.open(sheet).convert('RGBA'));a=key(a,plan[0][0]=='flower',plan[0][0] in('srock','spine')) if a[...,3].min()>250 else a;T=a[...,3]>140;rows=runs(T.sum(1)>2,14);assert len(rows)==len(plan),rows
         for(y0,y1),(kind,i0,n,hh) in zip(rows,plan):
             cols=runs(T[y0:y1].sum(0)>1,14);assert len(cols)==n,(kind,cols)
             for i,(x0,x1) in enumerate(cols):
                 c,A=clean(a[max(0,y0-6):y1+6,max(0,x0-6):x1+6]);v=A>.5;ys=np.flatnonzero(v.any(1));xs=np.flatnonzero(v.any(0));c=c[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1];A=A[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]
-                x,y,w,h,fx,fy=M[kind][i0+i][:6];old=np.asarray(Image.open(f'{HERE}{kind}.webp').convert('RGBA'))[y:y+h,x:x+w];c=match(c,A,old,dict(tall=2,reed=2,rock=1,tuft=3).get(kind,0))
+                x,y,w,h,fx,fy=M[kind][i0+i][:6];old=np.asarray(Image.open(f'{HERE}{kind}.webp').convert('RGBA'))[y:y+h,x:x+w];c=match(c,A,old,dict(tall=2,reed=2,rock=1,srock=4,spine=5,cactus=6,palm=6,tuft=3).get(kind,0))
                 ar=A.shape[1]/A.shape[0]
-                if kind=='rock':# as wide as the old one, on the same spot: a rock blocks the way, and its collision does not change
-                    W=w/2;H=W/ar;s=small(c,A,round(w*1.3),round(w*1.3/ar));got.setdefault(kind,{})[i0+i]=(s,W,H,fx/2,H-(h-fy)/2);continue
-                b=hh or round(h/2*Q);s=small(c,A,max(1,round(b*A.shape[1]/A.shape[0])),b);H=h/2;W=H*s.shape[1]/b
+                if kind in('rock','srock'):# as wide as the old one, on the same spot: a rock blocks the way, and its collision does not change
+                    W=w/2;H=W/ar;s=small(c,A,round(w*(1.5 if kind=='srock' else 1.3)),round(w*(1.5 if kind=='srock' else 1.3)/ar));got.setdefault(kind,{})[i0+i]=(s,W,H,fx/2,H-(h-fy)/2);continue
+                b=hh or round(h/2*(2.4 if kind in('spine','palm') else Q));s=small(c,A,max(1,round(b*A.shape[1]/A.shape[0])),b);H=h/2;W=H*s.shape[1]/b
+                if kind=='cactus':# painted with a flat cut foot: the pebbles and grass around the old one (sharper copy) go back in front of it, so it stands in the sand
+                    hk,hc=HD[kind];hx,hw,hh2=hc[i0+i];q=Image.open(f'{HERE}hd/{kind}.webp').convert('RGBA').crop((hx,0,hx+hw,hh2));z=b/hh2;q=np.asarray(q.convert('RGBa').resize((round(hw*z),b),Image.LANCZOS).convert('RGBA')).astype('f4')
+                    cx=lambda t:(lambda f:(f*np.arange(len(f))).sum()/f.sum())(t[int(b*.72):int(b*.84),:,3].astype('f4').sum(0));ox=round(cx(s)-cx(q));pad=max(0,-ox,ox+q.shape[1]-s.shape[1]);s=np.pad(s,((0,0),(pad,pad),(0,0)));t=np.zeros(s.shape,'f4');t[:,ox+pad:ox+pad+q.shape[1]]=q
+                    v=((np.arange(b)/b-.885)/.05).clip(0,1)[:,None];gt=(t[...,1]>t[...,0]*1.04)&(np.abs(np.arange(s.shape[1])-cx(s))<b*.05);u=v*t[...,3]/255*np.where(gt,.0+(np.arange(b)[:,None]>b*.975),1);d=s.astype('f4');da=d[...,3]/255*(np.arange(b)[:,None]<b*.985);oa=u+da*(1-u)
+                    s=np.dstack([(t[...,:3]*u[...,None]+d[...,:3]*(da*(1-u))[...,None])/np.maximum(oa,1e-3)[...,None],oa*255]).clip(0,255).round().astype('u1');got.setdefault(kind,{})[i0+i]=(s,h/2*s.shape[1]/b,h/2,cx(s)*h/2/b,fy/2);continue
                 foot=A[int(A.shape[0]*.86):].sum(0);cx=(foot*np.arange(len(foot))).sum()/foot.sum()/A.shape[1]
                 got.setdefault(kind,{})[i0+i]=(s,W,H,cx*W,fy/2)
     for(k,i),j in TWIN.items():

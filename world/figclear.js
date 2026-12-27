@@ -15,7 +15,7 @@ const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
 const F=window.FIGS={};F.P2=!/[?&]perf2=0\b/.test(location.search);F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
-const AMT=.55,LIM=16,HARD=[.7,22,.38,24,.55],HDM=[.55,16,.22,16,.35],BASE=.08;/* F.hard (index.html, the crisp look): [AMT, LIM, then shape()'s strength, limit, rim]. HARD: figures shrunk to the screen (heroes, large monsters). HDM: the rest, and the already sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
+const AMT=.55,LIM=16,HARD=[.62,20,.24,20,.55],HDM=[.5,15,.13,14,.35],BASE=.08;/* F.hard (index.html, the crisp look): [AMT, LIM, then shape()'s strength, limit, rim]. HARD: figures shrunk to the screen (heroes, large monsters). HDM: the rest, and the already sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
 /* b583: the last finished row of each motion and direction, whatever its size. While the row for a new resolution or zoom is being made, the figure is drawn
    from this one (a few percent off in size) and not from the big sheet */
 const PREV=new Map();let ROWS=new Map(),bytes=0,Q=[],tick=0;const IDS=new WeakMap();let ids=0;

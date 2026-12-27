@@ -65,7 +65,7 @@ C.tex=(cv,px,L)=>{if(!C.ground)return cv;if(C.hard)return texHard(cv,px,L||TEXL)
 /* C.hard (index.html, the crisp look): the shrunk texture also gets its fine grain and its small shapes (3 px round) back, which the shrinking and the
    half-clear layers over it had washed out. In brightness only, limited, so no pixel jumps out as grit; the tile wraps round, so there is no seam.
    Regions without a look of their own are shrunk the same way instead of being picked out point by point. Once per texture and size */
-const TEXL={tex:1.5},TH=C.TH={fine:.22,wide:.65,lim:22};
+const TEXL={tex:1.5},TH=C.TH={fine:0,wide:.28,lim:14};
 function texHard(cv,px,L){const n=Math.min(cv.width,Math.max(64,Math.round(px*L.tex/16)*16)),M=cv.hard||(cv.hard={});if(M[n])return M[n];
   let s=cv,w=cv.width;do{const q=Math.max(n,Math.ceil(w/2)),c=document.createElement('canvas');c.width=c.height=q;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(s,0,0,q,q);s=c;w=q}while(w>n);
   const g=s.getContext('2d'),I=g.getImageData(0,0,n,n),d=I.data,Y=new Float32Array(n*n);for(let i=0,k=0;i<Y.length;i++,k+=4)Y[i]=d[k]*.3+d[k+1]*.59+d[k+2]*.11;

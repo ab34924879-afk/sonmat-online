@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#141013;color:#f1e4cd;font:17px/1.6 "Noto Sans KR",system-ui,sans-serif}
+body{word-break:keep-all;margin:0;background:#141013;color:#f1e4cd;font:17px/1.6 "Noto Sans KR",system-ui,sans-serif}
 header{min-height:46vh;display:flex;align-items:flex-end;background:#141013 url(portrait/sel5/bg-tall.webp) 60% 12%/cover}
 header div{width:100%;padding:90px 20px 14px;background:linear-gradient(transparent,#141013)}
 h1{margin:0;font-weight:800;font-size:clamp(28px,7vw,44px);line-height:1.15}
@@ -18,26 +18,28 @@ ol,ul{padding-left:1.3em;margin:10px 0}li b.ok{color:#9be28a}li b.no{color:#ffab
 #bar.low{top:calc(env(safe-area-inset-top,0px) + 70px)}#bar button{min-height:44px;padding:0 12px;font-size:15px;flex:none;pointer-events:auto}
 #bar [hidden]{display:none}
 @media(orientation:landscape){#bar{left:auto;right:12px;top:8px;transform:none;max-width:46%;font-size:15px}}
+#gate{display:none;position:absolute;inset:0;z-index:4;background:#0c090ab0;place-items:center;padding:20px}#gate.on{display:grid}#gate div{max-width:420px;background:#141013;border:2px solid #c98d6d;border-radius:10px;padding:18px}#gate p{margin:0 0 14px;font-size:21px;font-weight:700;line-height:1.5}
 #ask{display:none;position:absolute;inset:0;z-index:3;background:#141013f5;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px 24px}#ask.on{display:block}#ask div{max-width:560px;margin:auto}#ask p{margin:14px 0 6px;font-weight:700}#ask .r{display:flex;gap:8px;flex-wrap:wrap}#ask .r button{flex:1 1 40%}#ask [aria-pressed=true]{background:#8b2f27;border-color:#e0a886}
 </style></head><body>
 <header><div><h1>캐릭터 선택창 휴대폰 시험 R3</h1></div></header>
 <main>
-<button id="go" class="big">시험 시작 (약 2분)</button>
+<button id="go" class="big">이어서 하기 (약 1분)</button>
 <p>삼성 인터넷이나 크롬에서 열고, 폰의 자동 회전을 켜 주세요. 위에 뜨는 안내대로만 하시면 됩니다.</p>
-<ol><li>저절로 40번 고릅니다. 그동안 만지지 않습니다.</li><li>두 캐릭터를 직접 10번 번갈아 누릅니다.</li><li>안내에 따라 폰을 여섯 번 돌립니다.</li><li>연습용 캐릭터를 삭제해 보고 바로 취소합니다.</li><li>보신 느낌 세 가지를 고르면 저절로 저장됩니다.</li></ol>
+<p><b>가로 화면은 이미 끝났어요. 남은 것만 하면 됩니다.</b></p><ol><li>저절로 고르고 저절로 화면이 돌아갑니다. 그동안 만지지 않습니다. (약 40초)</li><li>큰 안내가 뜨면 두 캐릭터를 여섯 번 번갈아 누릅니다.</li><li>연습용 캐릭터를 삭제해 보고 바로 취소합니다.</li><li>느낌 세 가지를 고르고 "저장하고 끝내기"를 누르면 끝입니다.</li></ol>
 <p>연습용 캐릭터만 나옵니다. 실제 계정과 캐릭터, 게임 서버에는 연결되지 않습니다.</p>
 <div id="res" hidden><h2 id="rt">결과</h2><ol id="tb"></ol><p id="sv" role="status"></p><button id="copy" class="big">결과 복사</button><textarea id="txt" readonly rows="8" aria-label="시험 결과"></textarea></div>
 </main>
 <div id="stage"><div id="fr"></div><div id="bar" role="status"><span id="st"></span><button id="skip" hidden></button></div>
+<div id="gate"><div><p></p><button class="big">확인</button></div></div>
 <div id="ask"><div><h2>마지막으로 세 가지만 골라 주세요</h2><p>화면이 잘리거나 카메라 구멍, 아래 막대에 가려진 곳이 있었나요?</p><div class="r" data-q="cut"><button>없었어요</button><button>있었어요</button></div><p>고를 때 끊기는 느낌이 있었나요?</p><div class="r" data-q="stut"><button>부드러웠어요</button><button>끊겼어요</button></div><p>이 선택창으로 정해도 될까요?</p><div class="r" data-q="ok"><button>좋아요</button><button>고칠 점 있어요</button></div><button id="fin" class="big" style="margin-top:22px">저장하고 끝내기</button></div></div></div>
 <script>
 {const $=i=>document.getElementById(i),E=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};let R=null,id='',db=null,lock=null,busy=null;
 if(window.claude&&claude.use)claude.use('db').then(d=>db=d).catch(()=>{});
 const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
-const tell=m=>{const f=$('fr').firstChild;f&&f.contentWindow.postMessage(m,'*')},msg=(t,skip)=>{$('st').textContent=t;$('skip').hidden=!skip;if(skip)$('skip').textContent=skip};
-function start(){R={page:'R3',build:'__BUILD__',at:new Date().toISOString(),rows:[],snaps:[],errs:[],fails:[],ans:{},complete:false,ua:navigator.userAgent,scr:screen.width+'x'+screen.height,dpr:devicePixelRatio,cores:navigator.hardwareConcurrency||null,ram:navigator.deviceMemory||null,app:matchMedia('(display-mode:standalone)').matches};id='runs/s'+Date.now();$('ask').className='';$('stage').classList.add('on');document.documentElement.style.overflow='hidden';awake();try{const f=$('stage').requestFullscreen&&$('stage').requestFullscreen({navigationUI:'hide'});if(f){const r=R;f.then(()=>{r.fs=true}).catch(()=>{})}}catch(e){}
+const tell=m=>{const f=$('fr').firstChild;f&&f.contentWindow.postMessage(m,'*')},msg=(t,skip)=>{$('bar').style.display=t?'':'none';$('st').textContent=t;$('skip').hidden=!skip;if(skip)$('skip').textContent=skip};
+function start(){R={page:'R3',build:'__BUILD__',at:new Date().toISOString(),rows:[],snaps:[],errs:[],fails:[],ans:{},complete:false,ua:navigator.userAgent,scr:screen.width+'x'+screen.height,dpr:devicePixelRatio,cores:navigator.hardwareConcurrency||null,ram:navigator.deviceMemory||null,app:matchMedia('(display-mode:standalone)').matches};id='runs/s'+Date.now();$('ask').className=$('gate').className='';$('stage').classList.add('on');document.documentElement.style.overflow='hidden';awake();try{const f=$('stage').requestFullscreen&&$('stage').requestFullscreen({navigationUI:'hide'});if(f){const r=R;f.then(()=>{r.fs=true}).catch(()=>{})}}catch(e){}
  $('fr').textContent='';const f=E('iframe');f.title='캐릭터 선택창';f.allow='autoplay';f.src='game.html'+(location.hash.startsWith('#n')?location.hash:'');$('fr').append(f);msg('선택창을 불러오는 중이에요','그만')}
-function stop(){document.documentElement.style.overflow='';tell({quit:1});$('fr').textContent='';$('stage').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{lock&&lock.release()}catch(e){}}
+function stop(){try{screen.orientation.unlock()}catch(e){}document.documentElement.style.overflow='';tell({quit:1});$('fr').textContent='';$('stage').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{lock&&lock.release()}catch(e){}}
 /* 한 번에 하나씩 저장하고, 그사이 바뀌면 마지막 내용을 다시 저장. 막히면 쉬었다가 다시 함 */
 function save(){if(!db)return Promise.resolve(false);if(busy){busy.again=true;return busy.p}const me=busy={again:false},r=R,to=id;me.p=(async()=>{let ok;do{me.again=false;ok=false;for(let i=0;i<5&&!ok;i++)try{await db.doc(to).set(JSON.parse(JSON.stringify(r)));ok=true}catch(e){await new Promise(q=>setTimeout(q,1200*(i+1)))}}while(me.again);busy=null;return ok})();return me.p}
 function lines(){const o=[];for(const r of R.rows){if(r.kind=='pick'||r.kind=='idle'||r.kind=='hand')o.push([r.name,(r.picks?r.picks+'번, ':'')+`평균 ${Math.round(r.fps)} FPS, p95 ${r.p95}ms, 가장 긴 장면 ${r.max}ms, 40ms 넘음 ${r.n40}번, 50ms 넘음 ${r.n50}번`+(r.latMid?`, 누름 반응 ${r.latMid}ms`:'')+(r.far!=null?`, 자리 차이 ${r.far}px`:''),r.miss?false:r.n100?false:null]);
@@ -52,7 +54,8 @@ async function finish(){show();$('sv').textContent='저장하는 중';$('sv').te
 const ko=t=>{for(const k in KO)if(t.startsWith(k+' '))return KO[k]+t.slice(k.length);return t};
 let tt=0;addEventListener('message',e=>{const f=$('fr').firstChild,d=e.data;if(!f||e.source!==f.contentWindow||!d||d.src!='sel')return;
  if(d.toast){const a=$('st').textContent,h=$('skip').hidden;if(!tt){$('st').textContent=d.toast;tt=setTimeout(()=>{tt=0;if($('st').textContent==d.toast)$('st').textContent=a},1600)}return}
- if(d.msg){msg(d.msg,d.skip)}if(d.info)Object.assign(R,d.info);if(d.snaps)R.snaps.push(...d.snaps.map(s=>({...s,bad:s.bad.map(ko),note:s.note.map(ko)})));if(d.row){if(d.row.bad)d.row.bad=d.row.bad.map(ko);R.rows.push(d.row);save()}if(d.jserr)R.errs.push(d.jserr);if(d.err){R.errs.push(d.err);msg(d.err,'그만')}
+ if(d.gate){msg('');const g=$('gate');g.className='on';g.querySelector('p').textContent=d.gate;g.querySelector('button').onclick=()=>{g.className='';tell({skip:1})};return}
+ if(d.msg){msg(d.msg,d.skip)}if(d.turn&&R.fs)try{screen.orientation.lock(d.turn).then(()=>{R.lock=true;if($('st').textContent==d.msg)msg('화면이 저절로 돌아가는 중이에요. 만지지 말아 주세요')}).catch(()=>{})}catch(e){}if(d.info)Object.assign(R,d.info);if(d.snaps)R.snaps.push(...d.snaps.map(s=>({...s,bad:s.bad.map(ko),note:s.note.map(ko)})));if(d.row){if(d.row.bad)d.row.bad=d.row.bad.map(ko);R.rows.push(d.row);save()}if(d.jserr)R.errs.push(d.jserr);if(d.err){R.errs.push(d.err);msg(d.err,'그만')}
  if(d.done){R.errs=[...new Set([...R.errs,...d.errs])];R.fails=d.fails;R.complete=true;save();msg('');$('ask').className='on'}});
 $('skip').onclick=()=>{if($('skip').textContent=='그만'){stop();if(R.rows.length)finish()}else tell({skip:1})};
 for(const g of document.querySelectorAll('#ask .r'))for(const b of g.children)b.onclick=()=>{R.ans[g.dataset.q]=b.textContent;for(const c of g.children)c.setAttribute('aria-pressed',c===b)};

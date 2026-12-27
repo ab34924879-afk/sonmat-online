@@ -52,11 +52,14 @@ addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.sk
   const up=Math.round(performance.now());say({msg:'준비하는 중. 만지지 말아 주세요',info:{up,W:innerWidth,H:innerHeight,dpr:devicePixelRatio}});await wait(3500);
   const q=new URLSearchParams(location.hash.slice(1)),N=+(q.get('n')||40);
   {const m=meter();await wait(4000);say({row:Object.assign({name:'가만히 있을 때',kind:'idle'},m.end())})}
-  await auto(N,(land()?'가로':'세로')+' 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return;
-  await hand(10);if(quit)return;const o0=land();await rot(6);if(quit)return;
-  if(land()===o0){say({msg:'폰을 '+(o0?'세로':'가로')+'로 돌려 주세요',skip:'돌아가지 않아요',turn:o0?'portrait':'landscape'});await turned(!o0);await wait(900)}
-  if(land()!==o0)await auto(N,(land()?'가로':'세로')+' 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return;
-  if(land()){say({msg:'폰을 세로로 돌려 주세요',skip:'돌아가지 않아요',turn:'portrait'});await turned(false);await wait(900)}
-  await to(0);await del();if(quit)return;say({done:1,errs:window.QA_ERR.slice(0,20),fails:(window.QA_LOG?.실패요청||[]).slice(0,20)})})().catch(e=>say({err:'시험 오류: '+e.message}));
+  /* 안내를 크게 띄우고, 확인을 누르면 시작 */
+  const gate=t=>new Promise(r=>{on=r;say({gate:t})});
+  /* 화면은 바깥 페이지가 저절로 돌림. 못 돌리면 안내를 보고 손으로 돌림 */
+  const face=async w=>{if(land()===w)return;say({msg:'폰을 '+(w?'가로':'세로')+'로 돌려 주세요',skip:'돌아가지 않아요',turn:w?'landscape':'portrait'});await turned(w);await wait(1000)};
+  if(q.get('land')){await face(true);await auto(N,'가로 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return}
+  await face(false);await auto(N,(land()?'가로':'세로')+' 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return;
+  await rot(6);if(quit)return;await face(false);
+  await gate('이제 직접 눌러 볼 차례예요. 두 캐릭터를 번갈아 여섯 번 눌러 주세요.');await hand(6);if(quit)return;
+  await to(0);await gate('마지막이에요. 연습용 캐릭터를 삭제해 보고 바로 취소합니다. 위에 뜨는 안내를 따라 눌러 주세요.');await del();if(quit)return;say({done:1,errs:window.QA_ERR.slice(0,20),fails:(window.QA_LOG?.실패요청||[]).slice(0,20)})})().catch(e=>say({err:'시험 오류: '+e.message}));
 addEventListener('error',e=>e.message&&say({jserr:e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno}));
 })();

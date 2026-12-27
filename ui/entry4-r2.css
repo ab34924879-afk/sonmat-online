@@ -1,0 +1,95 @@
+/* 캐릭터 선택창 새 시험판 (?entry4=1&look=4). 원화, 배경, 발 자리는 ui/entry4.* 를 함께 씀.
+   크기 단위 --k 는 ui/entry4.js 가 정함 (정보 창 폭 368 = 1). 글씨는 12px, 누르는 곳은 44px 아래로 내려가지 않음.
+   테두리는 모서리를 깎은 한 장짜리 그림(border-image)이라 화면 크기가 달라도 두께와 모서리가 그대로임. 발광과 금박은 쓰지 않음 */
+html.e3.e4.r2{
+--fr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='200'%3E%3ClinearGradient id='m' x2='0' y2='1'%3E%3Cstop stop-color='%239c9488'/%3E%3Cstop offset='.35' stop-color='%234a433d'/%3E%3Cstop offset='.7' stop-color='%23736960'/%3E%3Cstop offset='1' stop-color='%23302c2b'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop stop-color='%232b2827'/%3E%3Cstop offset='.5' stop-color='%231a191a'/%3E%3Cstop offset='1' stop-color='%23131214'/%3E%3C/linearGradient%3E%3Cpath d='M10.5 1.5h43l9 9v179l-9 9h-43l-9-9v-179z' fill='url(%23f)' stroke='url(%23m)' stroke-width='3'/%3E%3Cpath d='M12 4h40l8 8v176l-8 8h-40l-8-8v-176z' fill='none' stroke='%230b0908' stroke-width='1.6'/%3E%3Cpath d='M12.5 6.5h39l6 6v175l-6 6h-39l-6-6v-175z' fill='none' stroke='%23584e44' stroke-width='.8'/%3E%3Cpath d='M12 9.6l2.4 2.4-2.4 2.4-2.4-2.4zM52 9.6l2.4 2.4-2.4 2.4-2.4-2.4zM12 185.6l2.4 2.4-2.4 2.4-2.4-2.4zM52 185.6l2.4 2.4-2.4 2.4-2.4-2.4z' fill='%238f8371'/%3E%3C/svg%3E");
+--pl0:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='56'%3E%3Cpath d='M7 .7h34l6.3 6.300v42l-6.3 6.300h-34l-6.3-6.300v-42z' fill='%23151316' fill-opacity='.94' stroke='%23675e56' stroke-width='1.4'/%3E%3C/svg%3E");
+--pl1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='56'%3E%3ClinearGradient id='c' x2='0' y2='1'%3E%3Cstop stop-color='%23712a23'/%3E%3Cstop offset='1' stop-color='%23331413'/%3E%3C/linearGradient%3E%3Cpath d='M7 .7h34l6.3 6.300v42l-6.3 6.300h-34l-6.3-6.300v-42z' fill='url(%23c)' stroke='%23c08c69' stroke-width='1.4'/%3E%3Cpath d='M8.5 4h31l4.5 4.500v39l-4.5 4.500h-31l-4.5-4.500v-39z' fill='none' stroke='%238d4a3d' stroke-width='.8'/%3E%3C/svg%3E");
+--go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='56'%3E%3ClinearGradient id='c' x2='0' y2='1'%3E%3Cstop stop-color='%23963d2f'/%3E%3Cstop offset='.5' stop-color='%237c2c24'/%3E%3Cstop offset='1' stop-color='%23571b19'/%3E%3C/linearGradient%3E%3Cpath d='M6 .7h36l5.3 5.300v44l-5.3 5.300h-36l-5.3-5.300v-44z' fill='url(%23c)' stroke='%23b27f61' stroke-width='1.4'/%3E%3Cpath d='M7.5 4h33l3.5 3.500v41l-3.5 3.500h-33l-3.5-3.500v-41z' fill='none' stroke='%23471618' stroke-width='1.2'/%3E%3C/svg%3E");
+--pp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40'%3E%3ClinearGradient id='c' x2='0' y2='1'%3E%3Cstop stop-color='%23b3a07f'/%3E%3Cstop offset='.45' stop-color='%23d3c3a2'/%3E%3Cstop offset='1' stop-color='%23bba987'/%3E%3C/linearGradient%3E%3Cpath d='M3.5.5h41l3 3v33l-3 3h-41l-3-3v-33z' fill='url(%23c)' stroke='%23100d0c'/%3E%3Cpath d='M5 4.500h38M5 35.500h38' stroke='%237b6245' stroke-width='.8'/%3E%3C/svg%3E");
+--ft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M1 25L8 16Q5 8 23 2L19 11L14 12L17 13Q14 18 9 18Z' fill='%23644129'/%3E%3Cpath d='M5 21L18 7' stroke='%23d8c49c' fill='none'/%3E%3C/svg%3E");
+--sf:'SonmatSerif','Gowun Batang',serif}
+html.e3.e4.r2 #slotOv.dk>.box{--u:calc(var(--k,1)*1px);--h:max(1px,var(--u));background:var(--sh0,none),var(--bg,none) var(--bx,0) var(--by,0)/var(--bw,100%) var(--bh,auto) no-repeat #0a090b!important}
+/* 화면이 배경보다 넓을 때 오른쪽 끝을 거울처럼 이어 붙여 검은 띠가 생기지 않게 함 */
+html.e3.e4.r2 #slotOv.dk>.box::before{content:''!important;display:var(--mir,none)!important;position:absolute!important;inset:auto!important;left:calc(var(--bw) - 1px)!important;top:var(--by)!important;width:var(--bw)!important;height:var(--bh)!important;transform:scaleX(-1);background:var(--bg) 0 0/100% 100% no-repeat!important;opacity:1!important;filter:none!important;pointer-events:none;z-index:0}
+html.e3.e4.r2 #slotOv.dk>.box::after{content:''!important;display:var(--mir,none)!important;position:absolute!important;inset:0!important;background:var(--shade)!important;opacity:1!important;pointer-events:none;z-index:0}
+html.e3.e4.r2 #slotOv.dk{--L:max(16px,env(safe-area-inset-left));--R:max(16px,env(safe-area-inset-right));--iv:#f1e4cd;--dim:#cabfae}
+html.e3.e4.r2 #slotOv.dk>.box{grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;padding-top:max(9px,env(safe-area-inset-top))!important;padding-bottom:max(10px,1.6dvh,env(safe-area-inset-bottom))!important}
+/* 상단: 제목, 서버, 메뉴를 왼쪽에 모아 오른쪽 성 꼭대기를 비움 */
+html.e3.e4.r2 #slotOv.dk>.box>h2.dkLogo{grid-column:1;grid-row:1;font-family:var(--sf)!important;font-weight:700!important;-webkit-text-stroke:0;letter-spacing:0!important;font-size:max(21px,calc(23*var(--u)))!important;line-height:44px!important;color:#fff0d8!important;-webkit-text-fill-color:#fff0d8;text-shadow:0 1px 2px #000!important}
+html.e3.e4.r2 #slotOv.dk #slotWho{grid-column:2;grid-row:1;justify-content:flex-start!important;flex-wrap:nowrap!important;padding:0 0 0 14px!important;gap:8px!important}
+html.e3.e4.r2 #slotOv.dk #slotWho>:not(.srvChip):not(.e4Mb){display:none}
+html.e3.e4.r2 #slotOv.dk #slotWho button{position:relative;display:flex;align-items:center;gap:6px;height:calc(40*var(--h));min-height:40px!important;margin:0!important;padding:0 calc(14*var(--h)) 0 calc(8*var(--h))!important;border:7px solid transparent!important;border-image:var(--pl0) 7 fill/7px stretch!important;border-width:0!important;border-radius:0!important;background:none!important;color:#e6d9c3;font:400 calc(14*var(--h))/1 'Gowun Dodum','Noto Sans KR',sans-serif!important;white-space:nowrap;text-shadow:none}
+html.e3.e4.r2 #slotOv.dk #slotWho button::after{content:'';position:absolute;inset:-4px}
+html.e3.e4.r2 #slotOv.dk #slotWho button svg{flex:none;width:calc(30*var(--h));height:calc(30*var(--h));margin:0 -3px;fill:#d9c9ac}
+html.e3.e4.r2 #slotOv.dk #slotWho .srvChip span{flex:none;padding:0;background:none;color:inherit;line-height:1}
+html.e3.e4.r2 #slotOv.dk #slotWho .e4Mb{width:calc(42*var(--h));padding:0!important;justify-content:center}
+html.e3.e4.r2 #slotOv.dk #slotWho .e4Mb svg{margin:0;width:calc(18*var(--h));height:calc(14*var(--h));fill:none;stroke:#f1e4cd;stroke-width:1.6}
+html.e3.e4.r2 #slotOv.dk #slotL{grid-column:1/-1!important;grid-row:2!important}
+/* 이름표: 고른 사람은 붉은 판과 마름모 */
+html.e3.e4.r2 #slotOv.dk .csSlot .plate,html.e3.e4.r2 #slotOv.dk .csSlot.on .plate{box-sizing:border-box;width:var(--plw)!important;height:var(--plh)!important;justify-content:center;gap:1px;border:0 solid transparent!important;border-image:var(--pl0) 9 fill/9px stretch!important;background:none!important}
+html.e3.e4.r2 #slotOv.dk .csSlot.on .plate{border-image-source:var(--pl1)!important}
+html.e3.e4.r2 #slotOv.dk .csSlot.on .plate::before{content:''!important;display:block!important;position:absolute;left:50%;top:-4.500px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#6d271f;border:2px solid #d9ad8a;box-sizing:border-box}
+html.e3.e4.r2 #slotOv.dk .csSlot .plate b,html.e3.e4.r2 #slotOv.dk .csSlot.on .plate b{font-family:var(--sf)!important;font-weight:700!important;height:auto!important;line-height:1.22!important;font-size:clamp(16px,calc(18*var(--u)),26px)!important;text-shadow:none!important;color:#d8ccb9!important}
+html.e3.e4.r2 #slotOv.dk .csSlot.on .plate b{color:#fff0d8!important}
+html.e3.e4.r2 #slotOv.dk .csSlot .plate small{font-size:clamp(12px,calc(12.5*var(--u)),18px)!important;line-height:1.3;text-shadow:none!important;color:#c5b9a7!important}
+html.e3.e4.r2 #slotOv.dk .csSlot.on .plate small{color:#ecd6bd!important}
+html.e3.e4.r2 #slotOv.dk .csSlot .plate b.two{line-height:16px!important}
+html.e3.e4.r2.e4kb #slotOv.dk .csSlot:focus-visible .plate{outline:2px solid #f1e4cd;outline-offset:2px}
+html.e3.e4.r2.e4kb #slotOv.dk .csSlot:focus-visible .plate b{text-decoration:none}
+/* 정보 창 */
+html.e3.e4.r2 #slotOv.dk .csInfo.dkPanel{box-sizing:border-box;width:calc(368*var(--u))!important;height:auto!important;align-self:center;display:flex!important;flex-direction:column;justify-content:flex-start;gap:calc(10*var(--u));margin:0!important;padding:calc(14*var(--u)) calc(20*var(--u)) calc(17*var(--u))!important;border:0 solid transparent!important;border-image:var(--fr) 18 fill/18px stretch!important}
+html.e3.e4.r2 #slotOv.dk .csInfo>*{margin:0!important}
+html.e3.e4.r2 #slotOv.dk .csInfo:not(.mt) h3,html.e3.e4.r2 #slotOv.dk .csInfo .csSub{position:absolute!important;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.e3.e4.r2 #slotOv.dk .csInfo .e2Role,html.e3.e4.r2 #slotOv.dk .csInfo .csQuote,html.e3.e4.r2 #slotOv.dk .csInfo dl{display:none!important}
+html.e3.e4.r2 #slotOv.dk .e4Hd{display:flex;align-items:center;gap:calc(12*var(--u));min-height:calc(46*var(--u))}
+html.e3.e4.r2 #slotOv.dk .e4Hd .mk{flex:none;align-self:flex-start;width:calc(36*var(--u));height:calc(50*var(--u));margin-top:calc(-8*var(--u));padding-top:calc(3*var(--u));box-sizing:border-box;background:linear-gradient(#6a2720,#2c1112);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
+html.e3.e4.r2 #slotOv.dk .e4Hd .mk svg{display:block;width:114%;margin-left:-7%;fill:#dccbad;stroke:#dccbad}
+html.e3.e4.r2 #slotOv.dk .e4Hd .t{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
+html.e3.e4.r2 #slotOv.dk .e4Hd b{font:700 max(19px,calc(22*var(--u)))/1.25 var(--sf);color:#fff0d8;white-space:nowrap}
+html.e3.e4.r2 #slotOv.dk .e4Hd small{font-size:max(12px,calc(13*var(--u)));line-height:1.35;color:#c5b9a7;white-space:nowrap}
+html.e3.e4.r2 #slotOv.dk .e4Mg{position:relative;flex:none;height:calc(35*var(--u));min-height:32px;padding:0 calc(12*var(--u));border:0 solid transparent;border-image:var(--pl0) 7 fill/7px stretch;background:none;color:#d6cab7;font:400 max(12px,calc(13.5*var(--u)))/1 'Gowun Dodum','Noto Sans KR',sans-serif;white-space:nowrap;cursor:pointer}
+html.e3.e4.r2 #slotOv.dk .e4Mg::after{content:'';position:absolute;inset:-7px -6px}
+/* 손에 익은 무기: 오래 쓴 종이 띠 */
+html.e3.e4.r2 #slotOv.dk .e4Wpn{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;height:calc(40*var(--u));padding:0 calc(12*var(--u));border:0 solid transparent;border-image:var(--pp) 6 fill/6px stretch;font:700 max(12px,calc(14*var(--u)))/1 var(--sf);color:#5a3d28;white-space:nowrap}
+html.e3.e4.r2 #slotOv.dk .e4Wpn span{margin-right:auto}
+html.e3.e4.r2 #slotOv.dk .e4Wpn b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font:700 max(14px,calc(17*var(--u)))/1.4 var(--sf);color:#20160f}
+html.e3.e4.r2 #slotOv.dk .e4Wpn::before{content:'';flex:none;width:calc(22*var(--u));height:calc(24*var(--u));background:var(--ft) center/contain no-repeat}
+/* 입은 장비 여덟 칸 */
+html.e3.e4.r2 #slotOv.dk .csInfo .csEq{display:grid!important;grid-template-columns:repeat(8,1fr);gap:calc(4*var(--u));padding:0!important;border:0!important;background:none!important}
+html.e3.e4.r2 #slotOv.dk .csEqC{position:relative;display:block;width:auto!important;height:auto!important;aspect-ratio:1;border:1px solid;border-color:#070606 #4d463e #575047 #0a0908;border-radius:0;background:#100e0e;opacity:1;box-shadow:none}
+html.e3.e4.r2 #slotOv.dk .csEqC.none{background:#171516}
+html.e3.e4.r2 #slotOv.dk .csEqC svg{position:absolute;inset:3%;width:94%;height:94%}
+html.e3.e4.r2 #slotOv.dk .csEqC b{position:absolute;right:1px;bottom:0;font:700 max(12px,calc(12.5*var(--u)))/1.1 Arial,'Noto Sans KR',sans-serif;color:#e8dec5;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+/* 게임 시작 */
+html.e3.e4.r2 #slotOv.dk .csBtns{display:flex!important;gap:10px!important}
+html.e3.e4.r2 #slotOv.dk .csBtns .go{flex:1;display:flex;align-items:center;justify-content:center;gap:calc(14*var(--u));height:calc(56*var(--u));min-height:48px!important;padding:0!important;border:0 solid transparent!important;border-image:var(--go) 9 fill/9px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:700 max(19px,calc(22*var(--u)))/1 var(--sf)!important;color:#fff0d8!important;text-shadow:0 1px 1px #3a0f0c!important}
+html.e3.e4.r2 #slotOv.dk .csBtns .go::before,html.e3.e4.r2 #slotOv.dk .csBtns .go::after{content:''!important;display:block!important;position:static!important;inset:auto!important;opacity:1!important;transform:none!important;margin:0!important;border:0!important;box-shadow:none!important;width:calc(52*var(--u));height:1px;background:#b27f61}
+html.e3.e4.r2 #slotOv.dk .csInfo.pd .csBtns .go::before,html.e3.e4.r2 #slotOv.dk .csInfo.pd .csBtns .go::after{display:none!important}
+html.e3.e4.r2 #slotOv.dk .csBtns .csDel{display:none!important}
+html.e3.e4.r2 #slotOv.dk .csInfo.pd .e4Mg{display:none}
+html.e3.e4.r2 #slotOv.dk .csInfo.pd .csBtns .csDel{display:block!important;flex:1;min-height:48px!important;border:0 solid transparent!important;border-image:var(--pl0) 9 fill/9px stretch!important;border-radius:0!important;background:none!important;color:#fff0d8!important;font-size:max(14px,calc(15*var(--u)))!important}
+html.e3.e4.r2 #slotOv.dk .csInfo.mt h3{align-self:center;font-family:var(--sf)!important;font-size:22px!important}
+html.e3.e4.r2 #slotOv.dk .csInfo.mt .csHint{display:block!important;font-size:14px!important;line-height:1.6;color:var(--dim)!important;text-align:center;word-break:keep-all;text-wrap:balance}
+@media(hover:hover){html.e3.e4.r2 #slotOv.dk .csBtns .go:hover:enabled{filter:brightness(1.12)}html.e3.e4.r2 #slotOv.dk .e4Mg:hover,html.e3.e4.r2 #slotOv.dk #slotWho button:hover{color:#fff;filter:brightness(1.25)}}
+html.e3.e4.r2 #slotOv.dk .csBtns .go:active:enabled{filter:brightness(.86)}
+html.e3.e4.r2.e4kb #slotOv.dk button:not(.csSlot):focus-visible{outline:2px solid #f1e4cd;outline-offset:2px}
+html.e3.e4.r2:not(.e4kb) #slotOv.dk button:focus{outline:0}
+@media(orientation:portrait){html.e3.e4.r2 #slotOv.dk>.box{--h:1px}}
+@media(orientation:landscape) and (min-height:600px) and (min-width:1000px){html.e3.e4.r2 #slotOv.dk{--L:max(32px,2.2vw);--R:max(32px,2.2vw)}html.e3.e4.r2 #slotOv.dk>.box{padding-top:2.4dvh!important}}
+@media(orientation:landscape){html.e3.e4.r2 #slotOv.dk .csInfo.dkPanel{position:absolute!important;right:var(--pr,var(--R));bottom:var(--pb,12px);min-width:0}}
+/* 폰: 높이가 모자라면 역할 줄을 접음 */
+@media(orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:440px){html.e3.e4.r2 #slotOv.dk .csInfo.dkPanel{gap:8px;padding-top:calc(12*var(--u))!important;padding-bottom:calc(15*var(--u))!important}html.e3.e4.r2 #slotOv.dk .e4Hd small{display:none}}
+/* 계정 메뉴와 캐릭터 관리 */
+html.r2 .e4Dlg{box-sizing:border-box;width:min(84vw,340px);max-height:90dvh;padding:22px 22px 24px;border:0 solid transparent;border-image:var(--fr) 18 fill/18px stretch;background:none;color:#f1e4cd;text-align:center;overflow:auto;font-family:'Gowun Dodum','Noto Sans KR',sans-serif}
+html.r2 .e4Dlg[open]{display:flex;flex-direction:column;gap:10px}
+html.r2 .e4Dlg::backdrop{background:#070509b8}
+html.r2 .e4Dlg h4{margin:0 0 4px;font:700 20px/1.4 var(--sf);color:#fff0d8}
+html.r2 .e4Dlg .nm{text-align:center;display:block;font:700 22px/1.4 var(--sf);color:#fff0d8;overflow-wrap:anywhere}
+html.r2 .e4Dlg span i{font-style:normal}html.r2 .e4Dlg p,html.r2 .e4Dlg span{margin:0 0 6px;font-size:14px;line-height:1.6;color:#cabfae;word-break:keep-all;overflow-wrap:anywhere}
+html.r2 .e4Dlg button{min-height:48px;padding:0 12px;border:0 solid transparent;border-image:var(--pl0) 9 fill/9px stretch;background:none;color:#f1e4cd;font:400 16px/1.2 'Gowun Dodum','Noto Sans KR',sans-serif;cursor:pointer}
+html.r2 .e4Dlg button.red{border-image-source:var(--pl1);color:#fff0d8}
+html.r2 .e4Dlg button.dim{color:#d8a596}
+@media(orientation:landscape) and (max-height:440px){html.r2 .e4Dlg{padding:14px 22px 18px}html.r2 .e4Dlg[open]{gap:6px}html.r2 .e4Dlg button{min-height:44px}html.r2 .e4Dlg h4{margin:0}html.r2 .e4Dlg p{margin:0}}
+/* 구석의 빌드 번호가 이름표와 겹치지 않게, 선택창이 열린 동안은 계정 메뉴 안에 보여 줌 */
+html.r2 body:has(#slotOv:not([hidden])) #bver{visibility:hidden!important}

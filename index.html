@@ -1317,7 +1317,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="art/field/meta.js?v=31"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/galefx.js?v=671"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -12547,7 +12547,7 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
     SND.play('spThunder');shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
-  P.mp-=mp;SND.play('spin',{air:1});void 0;skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
+  P.mp-=mp;SND.play('spin',{air:1});/* b673 wind of its own for each spell (fieldfx/galefx.js); ?galefx=0: the old rings and dots */if(window.GALEFX){GALEFX.cast(time,k.slice(3),P.fx,P.fy);return true}skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.1,t:0,life:.45,c:c2});
   for(let q=0;q<16;q++)parts.push({x:P.x,y:P.y,vx:Math.cos(q/16*6.28)*1.8,vy:Math.sin(q/16*6.28)*1.8,z:8,vz:45,t:0,life:.55,col:q%2?col:'#ffffff'});return true}
 function doSight(){if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}if(elfBuff('sk:sight',20,'바람의 시야','#a8f5d8','150,240,200'))addBuff('sight',1,300)}
 function doEdge(){if(elfBuff('sk:edge',25,'날 선 바람','#bfeaff','150,215,255'))addBuff('edge',1,300)}

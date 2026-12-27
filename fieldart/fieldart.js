@@ -12,8 +12,12 @@ function done(){ready=FA.ready=true;for(const f of WAIT.splice(0))try{f()}catch(
 /* big one-place art (the desert and snow towns' buildings) loads only when it is first drawn: FA.want(cat) */
 /* the fire island's set (fvolc, fcol, fcliff...) loads in the background once the rest is in, so the start is not held up */
 const FIRE=c=>/^f(volc|col|tree|bone|nest|vent|rock|cliff)$/.test(c),LAZY=c=>/^(dbld|dwell|sbld|tbld|sbig)/.test(c)||FIRE(c)||/^fcrack/.test(c)&&c!=(window.FIREART&&window.FIRECRK);/* only the floor cracks in use, and before the ground is repainted */
-function load(cat,cb,plain){const im=new Image();im.decoding='async';
-  const D=!plain&&FHD&&HD?HD[cat]:null;/* [times larger, [[x,w,h]...]]: a sharper copy (tools/build_fieldhd.py). c then holds more pixels than w*S: draw it with w and h */
+/* art/field/new (tools/build_fieldnew.py): plants and stones painted anew. [[x,w,h in the file, width,height,footX,footY in game px]...]. Off: ?fieldnew=0 or ?crisp=0 */
+const NEW=(()=>{try{return /[?&](fieldnew|crisp)=0\b/.test(location.search)?null:window.FIELDART_NEW}catch(e){return null}})();
+function load(cat,cb,plain){const im=new Image();im.decoding='async';const N=!plain&&NEW?NEW[cat]:null;
+  if(N){im.onload=()=>{IMG[cat]=im;FA.cells[cat]=N.map(([x,a,b,w,h,fx,fy],i)=>{const c=document.createElement('canvas');c.width=a;c.height=b;c.getContext('2d').drawImage(im,x,0,a,b,0,0,a,b);const m=META[cat][i];return{c,w,h,fx,fy,an:m[6],len:m[7]}});cb()};
+    im.onerror=()=>load(cat,cb,2);im.src='art/field/new/'+cat+'.webp?v=1';return}
+  const D=plain!==1&&FHD&&HD?HD[cat]:null;/* [times larger, [[x,w,h]...]]: a sharper copy (tools/build_fieldhd.py). c then holds more pixels than w*S: draw it with w and h */
   im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map((m,i)=>{const c=document.createElement('canvas'),g=c.getContext('2d');let w=m[2]/S,h=m[3]/S;
       if(D){const[x,a,b]=D[1][i];c.width=a;c.height=b;g.drawImage(im,x,0,a,b,0,0,a,b);w=a/D[0]/S;h=b/D[0]/S}
       else{c.width=m[2];c.height=m[3];g.drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3])}

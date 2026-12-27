@@ -62,5 +62,11 @@ for r in new:
  assert abs(float(r[14])-float(r[15]))<=.5 and float(r[16])<=-1.5 and abs(float(r[17]))<=1.5 and abs(int(r[18])-int(r[19]))<=int(r[6])*.002,r
 for l in P('rights/keep/naan-0922be9/SHA256SUMS').read_text().splitlines():
  h,n=l.split();assert hashlib.sha256(P('rights/keep/naan-0922be9/'+n).read_bytes()).hexdigest()==h,n
+# 청취를 통과해 보존하는 목소리와 증빙 단계
+kept=rows('rights/voice-passed.csv');assert len(kept)==25 and {r[0] for r in kept}=={r[0] for r in new}
+for p,q,h,_ in kept:assert hashlib.sha256(P(q).read_bytes()).hexdigest()==h!=sha[p],q
+from collections import Counter
+proof=rows('rights/evidence201.csv');assert Counter(r[2][:2] for r in proof)=={'A1':81,'A2':9,'B1':93,'B2':13,'C ':5} and all(sha[r[0]]==r[1] for r in proof)
+assert all((r[2][:2] in ('B2','C '))==bool(r[10]) and (r[3]=='배포 제외(미사용)')==(r[0] in unused) for r in proof)
 idx=P('index.html').read_text();assert idx.count("got:1")==1 and "P.gold+=d.n;SND.play('coin',{got:1})" in idx and 'MA.rate' not in idx
 print(command('node','tools/sound-check.cjs'))

@@ -5,7 +5,7 @@
    3) 마을의 사냥 정보 게시판에서 증표 need개를 전용 장비 하나로 교환 */
 (()=>{if(!window.__qa||!window.QA||QA_SRV=='test'||new URLSearchParams(location.search).get('mark')!='1')return;
 const M=window.BOSSMARK=window.__qa('('+function(){
-  const T={orcl:{need:5,own:['r_power','w_claymore']},wwalpha:{need:5,own:['p_vigor','s_silk']},kscorp:{need:8,own:['p_arcane','c_ember']},bogel:{need:8,own:['r_life']}},RATE=.1;
+  const T={orcl:{need:5,own:['r_power','w_claymore']},wwalpha:{need:5,own:['p_vigor','s_silk']},kscorp:{need:5,own:['p_arcane','c_ember']},bogel:{need:5,own:['r_life']}},RATE=.1;
   let skip=0;const block=()=>bWin(bNow())+skip,D=()=>P.bmk||(P.bmk={n:{},w:{}}),num=(v,max=9999)=>Number.isInteger(v)&&v>0?Math.min(v,max):0;
   /* 저장: {n:{우두머리:개수}, w:{우두머리:마지막으로 받은 8시간 구간}}. 이 파일이 붙기 전에 게임이 먼저 저장하면 캐릭터 칸의 모르는 항목이 지워지므로,
      시험판은 캐릭터 칸 번호를 붙인 따로 된 칸에 둠. 정식에 넣을 때는 게임의 save()와 불러오기에 한 항목으로 넣어야 함 */
@@ -15,7 +15,7 @@ const M=window.BOSSMARK=window.__qa('('+function(){
   const kill0=kill;kill=function(m){const r=kill0.apply(this,arguments),t=m&&T[m.type];if(!t||m.tmp)return r;const d=D(),k=m.type;
     if(d.w[k]>=block()){log(`${m.t.name}의 증표는 이 시간대에 이미 받았어요.`,'#c8b8a0');return r}
     d.w[k]=block();d.n[k]=num(d.n[k])+1;log(`${m.t.name}의 증표를 얻었습니다. (${d.n[k]}/${t.need})`,'#ffd23f');toast(d.n[k]>=t.need?`${m.t.name}의 증표 ${d.n[k]}개! 마을 게시판에서 바꿀 수 있어요`:`${m.t.name}의 증표 ${d.n[k]}/${t.need}`,true);
-    if(R()<RATE){const it=t.own[Math.floor(R()*t.own.length)];drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it,n:1,t:0});gearFell(m.t.name,it)}
+    /* 바로 떨어지는 것은 지금 직업이 쓸 수 있는 것만 (교환 창에서는 모두 고를 수 있음) */if(R()<RATE){const L=t.own.filter(i=>clsOk(ITEMS[i])),it=L[Math.floor(R()*L.length)];drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it,n:1,t:0});gearFell(m.t.name,it)}
     save();return r};
   function trade(k,it){const t=T[k],d=D();if(!t||!t.own.includes(it))return'없는 교환이에요';if(num(d.n[k])<t.need)return'증표가 모자라요';if(INV.bag.length>=BAG_MAX)return'가방이 가득 찼어요';
     d.n[k]-=t.need;INV.bag.push(it);SND.play('buy');log(`${MT[k].name}의 증표 ${t.need}개를 ${ITEMS[it].name}(으)로 바꿨습니다.`,'#E8DEC5');save();return''}

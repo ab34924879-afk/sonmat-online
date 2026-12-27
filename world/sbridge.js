@@ -29,6 +29,6 @@ function draw(c,iso,W,H){if(!im)return;for(const[cx,cy]of AT){const[X,Y]=iso(Mat
 function push(list,iso,W,H){if(!im)return;for(const[cx,cy]of AT){const[X,Y]=iso(Math.floor(cx),Math.floor(cy)),fx=cx-Math.floor(cx),fy=cy-Math.floor(cy),X0=X+(fx-fy)*32,Y0=Y+(fx+fy)*16;
   if(X0+230<0||X0-230>W||Y0+150<0||Y0-150>H)continue;
   for(let k=1;k<M.cells.length;k++){const m=M.cells[k],x=X0+m[4],y=Y0+m[5],w=m[2]/M.S,h=m[3]/M.S;if(x>W||x+w<0||y>H||y+h<0)continue;
-    list.push({d:cx+cy+m[7]+(m[6]>0?IN+.25:-(IN+OUT)/2),k:9,f:c=>c.drawImage(im,m[0],m[1],m[2],m[3],x,y,w,h)})}}}
+    list.push({d:cx+cy+m[7]+(m[6]>0?IN+.25:-(IN+OUT)/2),k:9,oc:['bridge:'+cx+':'+cy+':'+k,x,y,w,h],f:c=>c.drawImage(im,m[0],m[1],m[2],m[3],x,y,w,h)})}}}
 window.SBRIDGE={AT,z:lift,solid,steer,on:(x,y)=>!!at(x,y,.3),build,draw,push};
 })();

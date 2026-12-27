@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; form-action 'none'"><title>직접 사냥 QA (ChatGPT용)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#12181a;color:#eef0ea;font:17px/1.6 "Noto Sans KR",system-ui,sans-serif}
+header{min-height:20vh;display:flex;align-items:flex-end;background:#12181a url(hero.jpg) center/cover}
+header div{width:100%;padding:70px 20px 14px;background:linear-gradient(transparent,#12181a)}
+h1{margin:0;font-weight:800;font-size:clamp(30px,7vw,46px);line-height:1.1}
+main{max-width:720px;margin:auto;padding:8px 20px 60px}
+section{border-top:1px solid #33413f;padding:18px 0 14px}
+h2{font-size:21px;margin:0 0 4px}p{margin:6px 0}
+button{font:700 17px/1.25 inherit;font-family:inherit;min-height:48px;padding:0 16px;border-radius:6px;border:1px solid #5f7a78;background:#22302f;color:#eef0ea}
+.go{background:#e8c25a;border-color:#e8c25a;color:#1a1608;width:100%;font-size:19px;min-height:58px;margin:10px 0 4px}
+.go.done{background:#22302f;color:#eef0ea;border-color:#5f7a78}
+button:focus-visible{outline:3px solid #fff}
+ol{padding-left:1.3em;margin:8px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.seg button{flex:1 1 90px}.seg button[aria-pressed=true]{border-color:#e8c25a;color:#e8c25a}
+.q{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #26312f}.q span{flex:1}.q button{min-height:44px;padding:0 10px;font-size:15px;flex:none}
+.q button[aria-pressed=true].y{border-color:#9be28a;color:#9be28a}.q button[aria-pressed=true].n{border-color:#ff9c80;color:#ff9c80}
+textarea{width:100%;min-height:84px;background:#1a2322;color:#eef0ea;border:1px solid #5f7a78;border-radius:6px;padding:10px;font:16px/1.5 inherit;font-family:inherit}
+.out{white-space:pre-line;color:#cfd6d0;font-size:15px}
+#stage{position:fixed;inset:0;background:#000;display:none;z-index:9}#stage.on{display:block}
+#fr{height:100%}#stage iframe{border:0;width:100%;height:100%;display:block}
+#bar{position:absolute;z-index:2;left:4px;top:30px;max-width:186px;flex-wrap:wrap;background:#12181af0;padding:2px 4px 2px 10px;border-radius:6px;font-size:14px;line-height:1.35;display:flex;gap:2px 8px;align-items:center;font-variant-numeric:tabular-nums}
+#bar button{min-height:36px;padding:0 10px;font-size:13px;flex:none}
+#bar #mn{display:none;min-height:44px;background:#e8c25a;border-color:#e8c25a;color:#1a1608}#bar #mn.on{display:block}#bar #quit{min-height:44px}
+#pick{display:none;position:absolute;z-index:3;left:198px;top:30px;gap:4px;flex-wrap:wrap;max-width:min(52%,400px)}#pick.on{display:flex}#pick button{min-height:44px;padding:0 10px;white-space:nowrap;font-size:14px;background:#22302fe8}
+#turn{display:none;position:absolute;inset:0;z-index:4;background:#12181a;place-items:center;text-align:center;font-size:22px;padding:30px}
+@media(orientation:portrait) and (pointer:coarse){#stage.on #turn{display:grid}}
+</style></head><body>
+<header><div><h1>직접 사냥 QA</h1></div></header>
+<main>
+<p>전직한 캐릭터로 오크 전사를 사냥하면서 실제로 얼마를 벌고 쓰는지 기록합니다. 한 장면은 30분입니다. 중간에 끝내도 저장되고, 나중에 이어 할 수 있습니다.</p>
+<p>시작할 때 금화 1,000을 드립니다. 왼쪽 "물약 사기"를 눌러 필요한 물약을 사세요. 주운 금화는 시험 중인 0.4배로 들어옵니다. 평소처럼 싸우고, 쉬고, 마시면 됩니다.</p>
+<p>로그인이 없고 정식 서버와 이어지지 않습니다. 게임 저장은 페이지 안에만 있습니다. 자동 사냥도 없으니 직접 움직이고 공격하고 쉬고 마셔야 합니다.</p>
+<section><h2>누가 조작하나요</h2><p>기록에 그대로 적히므로 맞게 골라 주세요. ChatGPT의 기록과 사람의 기록은 섞지 않습니다.</p><div class="seg" id="who"><button data-by="chatgpt">ChatGPT</button><button data-by="human">사람</button></div></section>
+<section><h2>조작</h2><p>몬스터를 누르면 다가가 공격하고, 쓰러질 때까지 이어서 때립니다. 땅을 누르거나 WASD로 움직입니다. X는 가까운 대상 고르기, Space는 공격, Q는 직업 스킬입니다. 숫자 1부터 6은 차례로 초급, 일반, 중급, 고급, 마나, 속도 물약입니다. 가만히 서 있으면 HP와 MP가 더 빨리 찹니다.</p><p>30분이 지나면 저절로 끝나고 제목이 "QA 끝"으로 바뀝니다. 창을 가리거나 다른 탭으로 옮기면 시간이 멈춥니다. 컴퓨터가 느려도 되도록 실제 흐른 게임 시간과 FPS를 함께 적습니다.</p></section>
+<div id="S"></div>
+<section><h2>마치기</h2><p>하고 싶은 말이 있으면 적어 주세요.</p><textarea id="memo" aria-label="하고 싶은 말"></textarea><button class="go" id="copy">결과 복사</button><div class="seg"><button id="dj">JSON 받기</button><button id="dt">글로 받기</button></div><p id="sv">기록은 이 브라우저에 남고 새로고침해도 그대로입니다. 아래 칸에도 같은 내용이 나옵니다.</p><textarea id="outT" readonly aria-label="결과 글" style="min-height:260px"></textarea></section>
+</main>
+<div id="stage"><div id="fr"></div><div id="bar"><span id="st">불러오는 중</span><button id="mn">물약 사기</button><button id="quit">끝내기</button></div><div id="pick"></div><div id="turn">폰을 가로로 돌려 주세요</div></div>
+<script>
+{const $=i=>document.getElementById(i),E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const LE={h:'h_leather+3',a:'a_leather+3',g:'g_leather+3',b:'b_leather+3',p:'p_cloth+3',s:'x_shirt',c:'x_cape'};
+const Q=['물약을 쓰는 양이 괜찮나요','쉬는 시간이 지루하지 않나요','먼저 산 장비의 장점이 느껴지나요'],mk=(n,b,cls,eq,x={})=>({n,sec:1800,b:[b],q:Q,c:()=>({L:10,cls,wn:n,eq:{...LE,...eq},hero:{cls,lv:x.L||10},...x})}),PN=['초급','일반','중급','고급','마나','속도'],PV=[8,20,60,130,25,50],BUY=[[0,10],[0,50],[1,10],[2,5],[3,2],[4,1],[5,1]],V=r=>r.v==2,open_=k=>A.runs.find(r=>r.scene==k&&V(r)&&r.by==A.by&&!r.shut&&r.res.t<SC[k].sec-1);
+const G2=(g,b)=>({g,b}),SC={mw:mk('법사, 지팡이 먼저','10레벨. 별빛 지팡이를 새로 사고 나머지는 가죽 장비입니다. 화염구 버튼으로 싸웁니다.','mage',{w:'st_star'}),
+mp:mk('법사, 지팡이 MP 회복 +0.5','10레벨. 1번과 같은 지팡이인데 MP 회복이 0.5 더 높습니다. 쉬는 시간이 줄었는지 1번과 비교해 주세요.','mage',{w:'st_star'},{mpf:1.5}),
+ea:mk('요정, 갑옷 먼저','10레벨. 사냥꾼 활과 가죽 장비에 바람숲 갑옷만 새로 샀습니다.','elf',{w:'bw_hunt',a:'a_sylph'}),
+ew:mk('요정, 활 먼저','10레벨. 바람결 장궁을 새로 사고 나머지는 가죽 장비입니다.','elf',{w:'bw_elven'})};
+const A={ans:{},runs:[],memo:'',by:'chatgpt'};try{Object.assign(A,JSON.parse(localStorage.getItem('sonmat-qa-hunt')||'{}'))}catch(e){}
+let db=null,cur='',R=null,lock=null,wd=0,ended=true,my=0,wp='sword',saving=null,lk=0,ld=0;const rid='s'+Date.now();
+
+const keep=()=>{try{localStorage.setItem('sonmat-qa-hunt',JSON.stringify(A))}catch(e){}if(!db)return Promise.resolve(false);const d=JSON.parse(JSON.stringify({...A,at:new Date().toISOString(),ua:navigator.userAgent}));return saving=(saving||Promise.resolve()).then(()=>db.doc('jobphone/'+rid).set(d)).then(()=>true,()=>false)};
+const mmss=s=>Math.floor(s/60)+'분 '+Math.floor(s%60)+'초',avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const WHO={chatgpt:'ChatGPT 조작',human:'사람 조작'};const kinds=a=>a.map((n,i)=>n?`${PN[i]} ${n}`:'').filter(Boolean).join(', ')||'없음';
+function text(r){const s=r.res,h=s.t/3600,P=x=>Math.round(x/s.t*100),g=Math.round(s.gold*.4),N=x=>Math.round(x).toLocaleString();
+ return[`[${WHO[r.by]}] ${SC[r.scene].n}`,`${mmss(s.t)}${s.t<1200?' (20분이 안 돼 비교에는 쓰지 않음)':''}, ${s.kills}마리 (시간당 ${Math.round(s.kills/h)}), 쓰러짐 ${s.deaths}번, 가장 낮은 HP ${s.minHp}/${s.MH}`,
+ `번 금화 ${N(g)}, 물약 산 금화 ${N(s.spent)}, 차이 ${N(g-s.spent)} (시간당 ${N((g-s.spent)/h)})`,
+ `산 물약: ${kinds(s.buy)}`,`주운 물약: ${kinds(s.got)}`,`마신 물약: ${kinds(s.use)}`,`남은 물약: ${kinds(s.have)}`,
+ `HP 대기 ${P(s.rest)}%, MP 대기 ${P(s.mrest)}%, MP가 모자라 스킬을 못 쓴 시간 ${P(s.mw)}%, 걷기 ${P(s.walk)}%${s.healN?`, 치유 ${s.healN}번`:''}`,
+ `${s.fps} FPS, 0.1초 넘는 멈춤 ${s.h100}번, 오류 ${r.errs.length}개`,`게임 안에서 흐른 시간 ${mmss(s.gt)} (실제 시간의 ${Math.round(s.gt/s.t*100)}%), 조작 ${s.inp}번(키보드 ${s.keys}번), 조작 없이 가장 길게 ${Math.round(s.gap)}초`,`게임 시간으로 고친 값: 시간당 ${Math.round(s.kills/(s.gt/3600||1))}마리, 순금화 ${N((g-s.spent)/(s.gt/3600||1))}`].join('\n')}
+const old=r=>`지난 5분 시험(참고): ${r.res.kills}마리, 물약 ${r.res.pot}병`;
+let draw=()=>{const B=$('S');B.textContent='';let i=0;for(const[k,s]of Object.entries(SC)){const x=E('section');x.append(E('h2',`${++i}. ${s.n}`));for(const t of s.b)x.append(E('p',t));
+ const all=A.runs.filter(r=>r.scene==k&&(r.by||'chatgpt')==A.by),rs=all.filter(V),op=open_(k),fin=rs.length-(op?1:0);
+ if(fin)x.append(E('p',`${fin}번 했습니다. 3번이면 충분합니다.`));
+ if(op){const c=E('button',`이어 하기 (${mmss(Math.max(0,s.sec-op.res.t))} 남음)`,'go');c.onclick=()=>start(k,op);x.append(c)}
+ const b=E('button',op?'새로 하기':fin?'한 번 더 하기':'시작','go'+(op||fin?' done':''));b.onclick=()=>{if(op)op.shut=1;start(k)};x.append(b);
+ for(const r of rs.slice().reverse())x.append(E('p',text(r),'out'));for(const r of all)if(!V(r))x.append(E('p',old(r),'out'));
+ s.q.forEach((q,j)=>{const d=E('div',null,'q');d.append(E('span',q));for(const[v,t]of[['y','네'],['n','아니요']]){const c=E('button',t,v);c.setAttribute('aria-pressed',A.ans[A.by+k+j]==v);c.onclick=()=>{A.ans[A.by+k+j]=v;for(const e of d.querySelectorAll('button'))e.setAttribute('aria-pressed',e==c);keep()};d.append(c)}x.append(d)});B.append(x)}};
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+async function start(k,go){R=go||{scene:k,v:2,by:A.by,errs:[],at:new Date().toISOString()};lk=ld=0;cur=k;ended=false;document.title='QA 진행 중';const id=++my;$('stage').classList.add('on');$('pick').className='';$('mn').className='';awake();const s=$('stage');try{const p=s.requestFullscreen&&s.requestFullscreen();if(p)p.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
+ $('fr').textContent='';if(!window.__PACK)try{const L=[];for(let k=0;k<0;k++){$('st').textContent='그림 받는 중 '+(k+1)+'/0';await new Promise((ok,no)=>{const s=E('script');s.src='pack'+k+'.js';s.onload=ok;s.onerror=()=>no(Error('pack'+k));document.head.append(s)});const t=atob(window.__PB);window.__PB=null;const b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);L.push(b)}window.__PACK=await new Blob(L).arrayBuffer()}catch(e){$('st').textContent='그림을 받지 못했어요. 끝내기를 누르고 다시 시작해 주세요';return}
+ if(!$('stage').classList.contains('on')||id!==my)return;const P=$('pick');P.textContent='';for(const[i,n]of BUY){const b=E('button',`${PN[i]} ${n}병 (${PV[i]*n})`);b.onclick=()=>{tell({c:'buy',k:i,n});toGame()};P.append(b)}{const b=E('button','닫기');b.onclick=()=>{P.className='';toGame()};P.append(b)}
+ window.__CFG={scene:k,...SC[k].c(),prev:go?JSON.parse(JSON.stringify(go.res)):null};load()}
+function load(){$('fr').textContent='';const f=E('iframe');f.title='게임 화면';f.allow='autoplay';f.src='game.html';$('fr').append(f);$('st').textContent='게임 불러오는 중';clearTimeout(wd);wd=setTimeout(()=>{$('st').textContent='불러오기가 오래 걸려요. 끝내기를 누르고 다시 시작해 주세요'},180000)}
+function stop(){clearTimeout(wd);$('fr').textContent='';$('stage').classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{lock&&lock.release()}catch(e){}}
+const put=()=>{if(!A.runs.includes(R))A.runs.push(R)};
+async function finish(){if(ended)return;ended=true;stop();document.title='QA 끝';if(R&&R.res&&R.res.t>=5){put();keep()}draw();const x=[...$('S').children][Object.keys(SC).indexOf(cur)];x&&x.scrollIntoView()}
+addEventListener('message',e=>{const f=$('fr').firstChild,d=e.data;if(!f||e.source!==f.contentWindow||!d||d.src!='hunt-test'||ended)return;clearTimeout(wd);
+ if(d.jserr){if(R.errs.length<20)R.errs.push(d.jserr);return}if(d.err){R.errs.push(d.err);$('st').textContent=d.err;return}
+ if(d.msg)$('st').textContent=d.msg;if(d.go){toGame();$('mn').className='on';if(!R.res)$('pick').className='on'}if(d.bought===0)$('st').textContent='금화가 모자랍니다';
+ if(d.live){const s=SC[cur],v=d.live;R.res=v;if(v.t>=5){put();if(v.t-lk>10){lk=v.t;try{localStorage.setItem('sonmat-qa-hunt',JSON.stringify(A))}catch(e){}}if(v.t-ld>60){ld=v.t;keep()}}
+  $('st').textContent=s.sec?`남은 시간 ${Math.floor(Math.max(0,s.sec-v.t)/60)}:${String(Math.floor(Math.max(0,s.sec-v.t)%60)).padStart(2,'0')} · ${v.kills}마리 · 금화 ${Math.floor(v.purse).toLocaleString()} · 물약 ${v.have[0]+v.have[1]+v.have[2]+v.have[3]}병`:'';if(s.sec&&v.t>=s.sec)tell({fin:1})}
+ if(d.done){const{res,src,done,...o}=d;Object.assign(R,o,{res});finish()}});
+const toGame=()=>{const f=$('fr').firstChild;f&&f.contentWindow.focus()},tell=m=>{const f=$('fr').firstChild;f&&f.contentWindow.postMessage(m,'*')};
+$('mn').onclick=()=>{$('pick').className=$('pick').className?'':'on'};$('quit').onclick=()=>{if(R&&R.res){tell({fin:1});setTimeout(finish,1500)}else finish()};
+$('memo').value=A.memo;$('memo').onchange=()=>{A.memo=$('memo').value;keep()};
+function report(){const o=[`[직접 사냥 QA 결과, ${WHO[A.by]}]`];let i=0;for(const[k,s]of Object.entries(SC)){o.push('',`${++i}. ${s.n}`);const rs=A.runs.filter(r=>r.scene==k&&r.by==A.by);o.push(rs.length?rs.map(r=>V(r)?text(r):old(r)).join('\n\n'):'아직 안 함');s.q.forEach((q,j)=>o.push(`- ${q}: ${{y:'네',n:'아니요'}[A.ans[A.by+k+j]]||'답 없음'}`))}if(A.memo)o.push('','하고 싶은 말: '+A.memo);const l=A.runs[A.runs.length-1];if(l)o.push('',`기기: ${l.size||''}, 배율 ${l.dpr||''}, 빌드 ${l.build||''}, ${navigator.userAgent}`);
+ return o.join('\n')}
+$('copy').onclick=async()=>{const o=[report()]; try{await navigator.clipboard.writeText(o.join('\n'));$('copy').textContent='복사했어요'}catch(e){$('copy').textContent='복사가 안 돼요. 화면을 캡처해 주세요'}};
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('stage').classList.contains('on'))awake()});window.__SC=SC;
+const side=()=>{for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.by==A.by);$('outT').value=report()};$('who').onclick=e=>{const b=e.target.closest('button');if(b){A.by=b.dataset.by;keep();draw()}};
+const D0=draw;draw=()=>{D0();side()};const data=()=>({kind:'sonmat-hunt-qa',by:A.by,memo:A.memo,answers:A.ans,runs:A.runs.filter(r=>r.by==A.by)});
+const dl=(n,t)=>{const a=E('a');a.href=URL.createObjectURL(new Blob([t]));a.download=`sonmat-hunt-${A.by}-${n}`;a.click()};$('dj').onclick=()=>dl('result.json',JSON.stringify(data(),null,1));$('dt').onclick=()=>dl('result.txt',report());
+window.HUNTQA={result:data,report,running:()=>!ended};draw()}
+</script></body></html>

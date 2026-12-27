@@ -1,0 +1,10 @@
+/* node run2.js 출력.jsonl -f 작업목록 | 방식,종류,마릿수,길목,초,시드[,덧붙임]
+   방식: r22 (예약 없음), gpt (R23 의 flow.js, 환경 변수 R23=폴더), r24 (이 브랜치의 world/flow24.js 가 게임 안에서 스스로 통로를 찾는다), r24t (통로 자리를 시험 장치가 알려 준다). 엔진은 셋 다 이 저장소의 것 */
+const L=require('../r21/lib'),fs=require('fs'),path=require('path'),PS=JSON.parse(fs.readFileSync(path.join(__dirname,'../r21/passes.json')));
+(async()=>{const[out,...a]=process.argv.slice(2),J=(a[0]==='-f'?fs.readFileSync(a[1],'utf8').split('\n').filter(Boolean):a),done=new Set(fs.existsSync(out)?fs.readFileSync(out,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l).조건):[]);const S=await L.serve('r22');let cur=null,cnt=0;
+ for(const j of J){if(done.has(j))continue;const[k,type,n,pl,sec,seed,x]=j.split(',');
+  if(!cur||cnt>=25){if(cur)await cur.b.close();cur=await L.open(S.port,'cls=knight&lv=30&enh=3&gfx=0&drsmin=1&space=e12',{seed:1});cnt=0;if(!await cur.p.evaluate(()=>!!(window.SPACE&&SPACE.on)))throw Error('엔진 꺼짐');await cur.p.evaluate(async()=>{window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,300))});
+   const fl=[process.env.R23&&path.join(process.env.R23,'world/flow.js'),path.join(__dirname,'../../world/flow24.js'),path.join(__dirname,'../r21/rig.js'),path.join(__dirname,'two.js'),path.join(__dirname,'gpt.js'),path.join(__dirname,'way.js')];for(const f of fl)if(f&&fs.existsSync(f))await cur.p.addScriptTag({path:f});await cur.p.evaluate(()=>RIG.init())}
+  cnt++;await cur.p.evaluate(L.rng,+seed*7919+(+n));const q=PS[+pl];const r=await cur.p.evaluate(async o=>{SPACE.set("e12");window.__way=o.way;if(o.k==="gpt")o.flow=FLOW_GPT;if(o.k==='r24')o.auto=true;if(o.k==='r24t')o.flow=FLOW24_TEST;return RIG.two(o)},{k,type,n:+n,x:q.x,y:q.y,w:q.w,A:q.A,B:q.B,fps:30,sec:+sec,dbg:!!process.env.DBG,way:process.env.WAY?JSON.parse(process.env.WAY):null,na:x==='one'?+n:undefined});
+  fs.appendFileSync(out,JSON.stringify({조건:j,...r,오류:cur.err.splice(0)})+'\n');console.log(j,JSON.stringify(r).replace(/["{}]/g,''))}
+ if(cur)await cur.b.close();process.exit(0)})().catch(e=>{console.log('ERR',String(e.stack||e).slice(0,900));process.exit(1)});

@@ -81,7 +81,7 @@ const flow24=(S,G,O={})=>{const M=new Map24(O.size||128),n2=M.W*M.W,DH=new Int16
       for(const q of near){if(!q.C||q.bt<0||hyp24(P.x-q.x,P.y-q.y)<1.8)continue;for(const m of all)if(!m.dead&&!m.pk&&!m.folk&&!m.t.boss&&(m.st==='chase'||m.st==='return'))enter(q,m,m.st==='chase')}
       for(const q of L){const A=[];for(const e of E.values())if(e.q===q){A.push(e);const m=e.m;let p=q.pr.get(m);if(!p)q.pr.set(m,p={x:m.x,y:m.y,t:now,u:0,v:0});else if(hyp24(m.x-p.x,m.y-p.y)>.35){p.x=m.x;p.y=m.y;p.t=now}e.idle=now-p.t>4&&q.way.of(m)===1&&e.s>(e.dir>0?q.way.far:q.way.near)||!!p.idle&&now-p.t>.1;if(now-p.t>10){p.t=now;e.idle=false/* 다시 한 번 차례를 준다 */}p.idle=e.idle}const b=q.way.stat.바뀜;if(!A.some(e=>e.dir>0)||!A.some(e=>e.dir<0)){q.way.st.clear();q.way.r=0;q.lim=0;q.stuck.length=0;continue}
         const r0=q.way.r;q.way.tick(now,A,q.jam);if(q.way.r!==r0){q.jam=0;for(const e of A){const p=q.pr.get(e.m);if(p)p.t=now}}st.바뀜+=q.way.stat.바뀜-b;q.stuck.length=0;
-        for(const e of A)if(q.way.of(e.m)===1){const m=e.m,p=q.pr.get(m);if(now-p.t>LAG&&(p.u||p.v)&&!(e.s<0&&m._sp&&m._sp.h)/* 목을 지나 싸울 자리나 기다릴 자리에 선 몬스터는 막힌 것이 아니다 */)q.stuck.push([m,p,e.dir])}
+        for(const e of A)if(q.way.of(e.m)===1){const m=e.m,p=q.pr.get(m);if(now-p.t>LAG&&(p.u||p.v)&&!(e.s<-Math.max(q.way.zone,(e.dir>0?q.way.near:q.way.far)||0)&&m._sp&&m._sp.h)/* 좁은 곳을 다 지나 싸울 자리나 기다릴 자리에 선 몬스터는 막힌 것이 아니다 */)q.stuck.push([m,p,e.dir])}
         q.jam=q.stuck.length?(q.jam||0)+dt:0;q.lim=q.stuck.length?Math.min(MAXG,q.lim+dt*GROW):Math.max(0,q.lim-dt*.7)}
       ms+=performance.now()-t0},
     hold(m){if(!busy)return false;const e=E.get(m);if(!e)return false;const t0=performance.now(),q=e.q,k=q.way.of(m);let r=false;const away=()=>leave(q,m);if(k===2)r=away()||false;

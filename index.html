@@ -931,6 +931,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* 폰 세로 화면을 가로와 같은 디자인으로 (ui/port3.css). ?port3=0 이면 예전 금색 세로 화면 */if(!/[?&](uihq|port3)=0\b/.test(location.search)&&['hot10c','iron2'].every(k=>document.documentElement.classList.contains(k))){document.documentElement.classList.add('port3');document.write('<link rel="stylesheet" href="ui/port3.css?v=1">')}</script>
 <script>/* 가로 폰의 캐릭터 만들기 배치 (ui/crwide.css). ?crwide=0 이면 예전 배치 */if(!/[?&]crwide=0\b/.test(location.search)){document.documentElement.classList.add('crw');document.write('<link rel="stylesheet" href="ui/crwide.css?v=1">')}</script>
 <script>/* Character selection R3; ?entry3=0 keeps R2. */if(document.documentElement.classList.contains('e2')&&!/[?&]entry3=0\b/.test(location.search)){document.documentElement.classList.add('e3');document.write('<link rel="stylesheet" href="ui/entry3.css?v=1">')}</script>
+<script>/* 캐릭터 선택창 R3 (ui/entry4*.css, js). ?entry4=0 이면 이전 선택창, ?slots=3 이면 세 칸 */if(document.documentElement.classList.contains('e3')&&!/[?&]entry4=0\b/.test(location.search)){const C=document.documentElement.classList;C.add('e4');document.write('<link rel="stylesheet" href="ui/entry4.css?v=5"><script src="ui/entry4.js?v=8"><\/script>');if(!/[?&]slots=3\b/.test(location.search))C.add('slots2');C.add('r2');document.write('<link rel="stylesheet" href="ui/entry4-font.css?v=1"><link rel="stylesheet" href="ui/entry4-r2.css?v=2"><script src="ui/entry4-r2.js?v=2"><\/script>')}</script>
 <link rel="stylesheet" href="ui/shop.css?v=603"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=608"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <link rel="stylesheet" href="ui/shopcmp.css?v=659"><!-- b659 상점 비교 한 줄 -->
@@ -1069,7 +1070,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
   ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
   var TIPS=['자동사냥은 없어요. 한 번의 클릭과 한 걸음의 거리가 그대로 실력이 됩니다.','밤이 오면 언데드 몬스터가 더 강해져요. 해가 뜨면 다시 약해집니다.',
     '무기와 방어구는 지금 +3까지 강화할 수 있고, 강화는 반드시 성공해요. 강화 주문서는 약초상에서 팔아요.','레벨 10이 되면 여명기사, 숲그림자, 별술사 가운데 하나로 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
-    '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 3개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
+    '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 2개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 누른 채 살짝 끌었다 놓으면, 움직이거나 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
   /* b654: pictures of the towns as they look now, one wide (1920x1080) and one tall for an upright phone (1080x2340, drawn 1:1); ?ld2=0 shows the b488 ones */
@@ -1266,7 +1267,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
   </form></div>
 <div class="ov" id="polOv" hidden role="dialog" aria-label="약관 및 정책"><div class="pnl polP"><div class="ph"><h3>약관 및 정책</h3><button class="x" id="polX" type="button" aria-label="닫기">닫기</button></div><div class="polT"><button type="button" data-p="terms">이용약관</button><button type="button" data-p="privacy">개인정보 처리방침</button><button type="button" data-p="rules">운영정책</button></div><div id="polB" tabindex="0"></div><p class="polF"><a id="polLink" href="policy/terms.html" target="_blank" rel="noopener">새 창에서 열기</a></p></div></div>
 <div class="ov dk" id="srvOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">서버 선택</h2><div class="dkOrn" id="srvWho"></div><div id="srvL"></div><p class="csHint">같은 서버에 있는 모험가끼리 서로 보이고 함께 다닐 수 있어요. 캐릭터는 모든 서버에서 함께 써요.</p></div></div>
-<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csIntro"><b>돈보다 노력, 자동보다 손맛.</b><br>견습 모험가로 시작해 <b>레벨 10에 전직</b>하며 내 손으로 강해져요.</p><p class="csHint">한 계정에 캐릭터를 3개까지 키울 수 있어요. 여명기사·숲그림자·별술사를 하나씩 키워 보세요.</p></div></div>
+<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csIntro"><b>돈보다 노력, 자동보다 손맛.</b><br>견습 모험가로 시작해 <b>레벨 10에 전직</b>하며 내 손으로 강해져요.</p><p class="csHint">한 계정에 캐릭터를 2개까지 키울 수 있어요. 여명기사·숲그림자·별술사 가운데 골라 키워 보세요.</p></div></div>
 <div class="ov dk crt" id="start">
   <div class="dkEmb"></div>
   <div class="box">
@@ -10890,7 +10891,7 @@ function showServers(){$('slotOv').hidden=true;$('start').hidden=true;$('srvOv')
 /* b684 (B-255): ok counts the pictures that really arrived, lack the times a painter wanted one that had not. A failed download is tried again (4, 15, 60 s) */
 const GTX={n:0,ok:0,lack:0};['grass','dirt','sand','dry','forest','snow','snow2','ice','ash','cobble','ruinst'].forEach(n=>{let k=0;const get=()=>{const i=new Image(),end=()=>{if(!k&&++GTX.n==11&&GTX.cb)GTX.cb()};i.onload=()=>{GTX[n]=i;GTX.ok++;end()};i.onerror=()=>{end();const w=[4,15,60][k++];if(w)setTimeout(get,w*1e3)};i.src='tex/gd_'+n+'.jpg?v=3'+(k?'&r='+k:'')};get()});
 const STX={};function stxLoad(){if(STX.p)return STX.p;return STX.p=Promise.all(['st_wall','st_lime'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{STX[n]=i;r()};i.onerror=()=>r();i.src='tex/'+n+'.jpg'})))}
-function csStone(stage,cols,sel){let cv=stage.querySelector('.csArch');if(!STX.done){stxLoad().then(()=>{if(STX.done)return;STX.done=1;const c=stage.querySelector('.csArch');if(c&&c.isConnected){c.__key=null;csStone(stage,cols,c.__sel)}})}if(!cv){cv=document.createElement('canvas');cv.className='csArch';stage.prepend(cv)}
+function csStone(stage,cols,sel){if(document.documentElement.classList.contains('e4'))return;/* 5차 선택창에는 돌벽이 없음: 보이지 않는 벽을 고를 때마다 그리지 않음 */let cv=stage.querySelector('.csArch');if(!STX.done){stxLoad().then(()=>{if(STX.done)return;STX.done=1;const c=stage.querySelector('.csArch');if(c&&c.isConnected){c.__key=null;csStone(stage,cols,c.__sel)}})}if(!cv){cv=document.createElement('canvas');cv.className='csArch';stage.prepend(cv)}
   const W=stage.clientWidth,H0=stage.clientHeight;if(!W||!H0||!cols.length)return;const dpr=Math.min(2,devicePixelRatio||1),TOP=H0*.06,H=H0+TOP;
   const sr=stage.getBoundingClientRect(),S=cols.map(c=>{const r=c.getBoundingClientRect();return{l:r.left-sr.left,r:r.right-sr.left}}),pe=cols[0].querySelector('.ped').getBoundingClientRect(),pl=cols[0].querySelector('.plate').getBoundingClientRect();
   const key=[W,H0,dpr,S.map(s=>s.l|0).join(),STX.done?1:0].join(':');cv.__sel=sel;
@@ -11020,7 +11021,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   {const sv=srvOf();if(sv){const c=document.createElement('button');c.className='srvChip';c.textContent=`☀ ${sv.name} 서버 · 변경`;c.onclick=()=>{sessionStorage.removeItem('af-srv');showServers()};W2.append(c)}}
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
-  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
+  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e4')?(innerWidth>innerHeight?'portrait/sel5/bg-wide.webp?v=2':'portrait/sel5/bg-tall.webp?v=2'):document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
   const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* blank slots open creation, not the world loader */if(!sv){sessionStorage.setItem('af-create',ACCT+':'+k);sessionStorage.removeItem('af-ldz')}else{sessionStorage.removeItem('af-create');try{const p=sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}}hardReload()};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
@@ -11035,11 +11036,13 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
     const d=document.createElement('button');d.className='csDel';bt.append(go,d);/* b429 PC-only extras (hidden on phones by CSS): a level·class line under the name, and the worn gear */
     const sub=document.createElement('div');sub.className='csSub';sub.textContent=`Lv ${sv.lv||1} · ${cl}`;
     const eqr=document.createElement('div');eqr.className='csEq';
-    setTimeout(()=>{try{if(typeof ITM_AT=='undefined'||typeof baseK!='function')return;const E=(sv.inv&&sv.inv.eq)||{};
+    const eqFill=()=>{try{if(typeof ITM_AT=='undefined'||typeof baseK!='function')return;const E=(sv.inv&&sv.inv.eq)||{};
       for(const sl of['w','sh','a','h','g','b','n','r1']){const k=E[sl];const n=k?ITM_AT[baseK(k)]:null;const ce=document.createElement('i');ce.className='csEqC'+(n==null?' none':'');
-        if(n!=null){const e=enhK(k);ce.innerHTML=`<svg viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<b>+${e}</b>`:'');const it=IT(k);if(it&&it.n)ce.title=it.n}
-        eqr.append(ce)}if(!eqr.querySelector('.csEqC:not(.none)'))eqr.remove()}catch(er){}},0);
+        if(n!=null){const e=enhK(k);ce.innerHTML=`<svg viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<b>+${e}</b>`:'');const it=IT(k);if(it&&it.n)ce.title=it.n;if(it)ce.dataset.n=it.name+(e?' +'+e:'')}
+        eqr.append(ce)}if(!eqr.querySelector('.csEqC:not(.none)'))eqr.remove()}catch(er){}};
     info.append(h,sub,dl,qb,eqr,bt);
+    /* 새 선택창 시안(e4)은 장비 칸을 바로 채움: 한 장면 늦게 채우면 창 높이가 달라져 배경과 캐릭터가 한 번 덜컥 움직임 */
+    if(document.documentElement.classList.contains('e4'))eqFill();if(!eqr.firstChild&&eqr.parentNode)setTimeout(eqFill,0);
     /* delete: a 60-second countdown that can be cancelled; the deadline is kept so it survives a reload */
     const DK2=SKEY+':delAt'+k,dla=+(localStorage.getItem(DK2)||0);
     if(dla){go.disabled=true;go.style.opacity=.45;const tick=()=>{const left=Math.ceil((dla-Date.now())/1000);
@@ -11048,7 +11051,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
       d.classList.add('arm');d.onclick=()=>{timers.forEach(clearInterval);localStorage.removeItem(DK2);SND.play?.('click');toast('삭제를 취소했어요');showSlots()}}
     else{d.textContent='삭제';d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{if(d.isConnected&&d.classList.contains('arm')){d.classList.remove('arm');d.textContent='삭제'}},3000);return}
       try{localStorage.setItem(DK2,String(Date.now()+60000))}catch(er){}toast('1분 뒤에 삭제돼요. 그 전에 취소할 수 있어요');showSlots()}}};
-  bx.slots.forEach((sv,k)=>{const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&localStorage.getItem(SKEY+':delAt'+k)?' pend':'');
+  bx.slots.forEach((sv,k)=>{if(k>1&&!sv&&document.documentElement.classList.contains('slots2'))return;/* 두 칸: 이미 있는 세 번째 캐릭터는 그대로 보임 */const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&localStorage.getItem(SKEY+':delAt'+k)?' pend':'');
     c.innerHTML=`<div class="mould"></div><div class="arch"><i></i><em></em></div><div class="beam"></div><canvas class="vol"></canvas><canvas class="pfx"></canvas><div class="num">${['Ⅰ','Ⅱ','Ⅲ'][k]||k+1}</div><div class="fig">${sv?'':'<div class="rune"><i>+</i></div>'}</div><div class="ped"></div><div class="plate"><b></b><small></small></div>`;
     c.querySelector('b').textContent=sv?(sv.nm||'이름 없음'):'빈 슬롯';c.querySelector('small').textContent=sv?`Lv ${sv.lv||1} · ${(CLS[sv.cls]||CLS.squire).t}`:'새 캐릭터 만들기';
     c.onclick=()=>{if(!sv){enter(k);return}if(sel===k)enter(k);else{SND.play?.('click');select(k)}};c.ondblclick=()=>{if(sv)enter(k)};
@@ -11119,8 +11122,8 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
 };
   /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
-    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(!document.documentElement.classList.contains('e3')&&im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
-    const e3=document.documentElement.classList.contains('e3');let retried=false;im.onerror=()=>{if(e3&&!retried){retried=true;im.src=`portrait/img2/${key}.webp?v=1`;return}try{run3D(k)}catch(e){}};im.src=e3?`portrait/img3/${key}.webp?v=1`:document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
+    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';c.dataset.k=key;/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(!document.documentElement.classList.contains('e3')&&im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
+    const e3=document.documentElement.classList.contains('e3');let retried=false;im.onerror=()=>{if(e3&&!retried){retried=true;im.src=`portrait/img2/${key}.webp?v=1`;return}try{run3D(k)}catch(e){}};im.src=e3?`portrait/${document.documentElement.classList.contains('e4')?'sel5':'img3'}/${key}.webp?v=2`:document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 /* b385 계정 관리: change the password, make a recovery code (server accounts only) */

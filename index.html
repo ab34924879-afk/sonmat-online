@@ -16611,7 +16611,7 @@ const DKBIG=!/[?&]dkbig=0\b/.test(location.search),DKBIGH={zombie:52,skull:34,sk
   zombie2:56,skull2:40,skel2:60,wraith2:64,ghoul2:54,banshee2:67,dknight2:68,dlord:94};
 if(DKBIG)Object.assign(MARTH,DKBIGH);
 /* small kinds and wolves, sized against the drawn hero (54): the smallest were 8 to 26 px. Every kind [proposal a, proposal b]; order by level inside a family is kept.
-   Only the picture and its tap area grow: t.h, MOBR (reach, body), stats and speed are untouched. ?small=0 the old size, ?small=b the larger one */
+   Only the picture and its tap area grow: t.h, MOBR (reach, body), stats and speed are untouched. b670: proposal a approved 2026-12-27. ?small=0 the old size, ?small=b the larger one */
 const SMALLV=(/[?&]small=([0ab])/.exec(location.search)||[])[1]||'a',SMALLH={
   salam:[27,31],spider:[29,33],vspider:[36,41],ispider:[36,41],lslime:[32,36],slime:[27,31],bslime:[32,36],mushr:[33,37],
   fimp:[34,38],scorp:[36,42],boar:[40,45],iboar:[42,47],gwolf:[43,48],thornw:[42,47],ashh:[43,48],fhound:[45,50],fwolf:[46,52],dwolf:[54,60],

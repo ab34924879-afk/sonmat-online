@@ -46,7 +46,7 @@ def match(c,A,old,whole=False):
     """the greens' mean colour and spread of brightness go to the old picture's; caps, stems and stone keep theirs"""
     o=old[...,:3].astype('f4');oa=old[...,3]/255.;go=greens(o,oa);gn=greens(c,A)
     if whole==5:# snowy firs: much bluer and harder than the old ones as painted; calmed so they sit in the pale snow and do not twinkle while walking
-        v=A>.9;l0=lum(o)[oa>.9].mean();l=lum(c)[...,None];c=l+(c-l)*.75;m=l[v].mean();return((c-m)*.95+l0).clip(0,255)
+        v=A>.9;l0=lum(o)[oa>.9].mean();l=lum(c)[...,None];c=l+(c-l)*.62;m=l[v].mean();return((c-m)*.88+l0).clip(0,255)
     if whole==6:# cactus and palm: painted much more vivid than the desert around them; calmed, and moved halfway to the old khaki
         v=A>.9;l=lum(c)[...,None];c=l+(c-l)*.7;mo,mn=o[oa>.9].mean(0),c[v].mean(0);q=lum(mo)/lum(mn);return(c*q**.75*(mo/mn/q)**.5).clip(0,255)
     if whole==4:# dark stone comes up a little, so it is not harder than the snow around it

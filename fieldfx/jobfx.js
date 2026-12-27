@@ -20,6 +20,8 @@ let AUR=/[?&]jobfx=2\b/.test(location.search);
 /* B-048 3차 시안 (?jobfx=3, 운영자 의견 2026-12-27): 1차 연출 그대로(빛 기둥, 교체 시점, 자세, 이름, 소리)에서 둥근 마법진, 동그란 빛 구슬, 나뭇잎, 원형 파동을 빼고
    자연스러운 반짝임으로 바꿈. 반짝임은 직업별로 한 번 구운 네 갈래 별빛 그림(가는 빛살, 글로우 없음)을 크기만 바꿔 찍음. */
 let GLT=/[?&]jobfx=3\b/.test(location.search);
+/* ?jobfx=3 바닥 시안 세 가지 (&jfg=a|b|c): a 직업 문양이 빛으로 새겨짐, b 바닥 틈으로 빛이 갈라져 나옴, c 별자리처럼 빛의 선이 이어짐. 없으면 바닥은 반짝임만 */
+let JFG=(/[?&]jfg=([abc])\b/.exec(location.search)||[0,''])[1];
 const AUC={knight:['255,250,222','255,204,84','255,140,80'],elf:['232,255,240','64,228,150','70,200,255'],mage:['246,240,255','150,124,255','236,104,226']};
 const T_SWAP=1.55,T_DONE=3.0,T_END=4.2,T_POSE=3.45,T_IDLE=3.6;
 let clock=()=>performance.now()/1000;
@@ -129,7 +131,7 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
   if(AUR){backA(st,t,S,p,F);ctx.restore();melt(st,t,F);return}
   /* ground: pool, circle drawn round once, then flaring at the finish and fading */
   const ca=(t<.15?t/.15:1)*(1-sm(3.5,T_END,t))*F,R=(34+6*eo(t/.8)+(t>T_DONE?10*eo((t-T_DONE)/.35):0));
-  if(GLT){glint(st,t,F);if(t>=T_DONE)waveG(st,t-T_DONE,p,F)}else{
+  if(GLT){if(JFG){floor(st,t,p,F);surge(st,t,p,F,-1)}glint(st,t,F);if(t>=T_DONE)waveG(st,t-T_DONE,p,F)}else{
   ctx.save();ctx.scale(1,.5);
   img(S.pool,-R*1.5,-R*1.5,R*3,R*3,.32*ca*(1+.6*Math.max(0,1-Math.abs(t-T_DONE)/.4)));
   const rot=t*.35+(t>T_DONE?(t-T_DONE)*.8:0),sweep=Math.min(1,eo(t/.85));
@@ -150,7 +152,7 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
 function front(c,lq,mob){if(clipOn){c.restore();clipOn=0}const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=SC=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
   ctx.save();ctx.globalCompositeOperation='lighter';
   if(F>0&&AUR){wisps(st,t,1,F);seam(st,t,F)}
-  if(F>0&&!AUR){motes(st,t,S,1,F);
+  if(F>0&&!AUR){if(GLT&&JFG)surge(st,t,p,F,1);motes(st,t,S,1,F);
     /* the change itself: a short flash on the body as the column peaks, kept small so the new look shows at once */
     {const u=(t-(T_SWAP-.06))/.3;if(u>0&&u<1){const z=26+10*u;if(GLT)tw(0,-36,20*(1-u)+6,(1-u)*F,0);else img(S.pool,-z,-34-z,z*2,z*2,(1-u)*(1-u)*.75*F);dotI(-6,-60-u*20,12,12,(1-u)*F)}}
     /* class glints at the raised weapon */
@@ -249,6 +251,53 @@ function motes(st,t,S,side,F){const n=lite?9:16,seed=st.seed;
       const g=GL.mage,m=lite?4:7;for(let i=0;i<m;i++){const th=i/m*6.283+t*3.2,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;const r=12+4*Math.sin(t*4+i);
         dotI(g[0]+Math.cos(th)*r-2.5,g[1]+sn*r*.5-2.5,5,5,pa)}}}}
 
+/* ---------- ?jobfx=3 floor marks (none of them round). Built once per class/seed as polylines in ground units, drawn squashed 1:2,
+   revealed along their length, brightest at the change and the finish ---------- */
+const FL=new Map();
+function plen(P){let L=0;for(let k=1;k<P.length;k++)L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return L}
+function floorShapes(st){const key=JFG+st.cls+st.seed;if(FL.has(key))return FL.get(key);const sd=st.seed,L=[];
+  if(JFG=='a'){/* the class sigil, drawn on the ground in light */
+    if(st.cls=='knight'){/* a sword laid point-forward with its guard, and four chevrons at the corners */
+      L.push([[0,-46],[4,-36],[4,18],[-4,18],[-4,-36],[0,-46]],[[-15,18],[15,18]],[[0,18],[0,30]],[[-5,34],[0,29],[5,34],[0,39],[-5,34]]);
+      for(let i=0;i<4;i++){const a=.785+i*1.5708,c=Math.cos(a),s2=Math.sin(a),px=-s2,py=c;L.push([[c*26+px*8,s2*26+py*8],[c*36,s2*36],[c*26-px*8,s2*26-py*8]],[[c*31+px*6,s2*31+py*6],[c*41,s2*41],[c*31-px*6,s2*31-py*6]])}}
+    else if(st.cls=='elf'){/* three arms of wind curling out from the feet */
+      for(let i=0;i<3;i++){const P=[],P2=[];for(let k=0;k<=22;k++){const u=k/22,a=i*2.094+u*2.6,r=6+u*38;P.push([Math.cos(a)*r,Math.sin(a)*r]);const r2=6+u*26;P2.push([Math.cos(a-.5)*r2,Math.sin(a-.5)*r2])}L.push(P,P2.slice(4))}}
+    else{/* an eight-pointed star drawn in one stroke (each point joined to the third one on), with a small four-point star inside */
+      {const P=[];for(let k=0;k<=8;k++){const a=-1.5708+(k*3%8)*.785;P.push([Math.cos(a)*44,Math.sin(a)*44])}L.push(P)}
+      const P=[];for(let k=0;k<=8;k++){const a=k*.785,r=k%2?7:20;P.push([Math.cos(a)*r,Math.sin(a)*r])}L.push(P)}}
+  else if(JFG=='b'){/* cracks in the ground: angular, thicker near the feet, a branch or two each; they stay put and light seeps out */
+    const n=6;for(let i=0;i<n;i++){let a=i/n*6.283+(hash(sd+i)-.5)*.6,x=Math.cos(a)*5,y=Math.sin(a)*5;const P=[[x,y]],m=4+(hash(sd+i*3)*2|0);
+      for(let k=0;k<m;k++){a+=(hash(sd+i*7+k)-.5)*1.0;const s2=7+hash(sd+i*5+k)*6;x+=Math.cos(a)*s2;y+=Math.sin(a)*s2;P.push([x,y])}L.push(P);
+      for(let b=0;b<1+(hash(sd+i*9)<.5);b++){const q=P[1+((hash(sd+i*11+b)*(m-1))|0)];let ba=Math.atan2(q[1],q[0])+(b?-1:1)*(.6+hash(sd+i+b)*.4),bx=q[0],by=q[1];const B=[[bx,by]];
+        for(let k=0;k<2+(hash(sd+i*13+b)*2|0);k++){ba+=(hash(sd+i*17+k+b)-.5)*.9;bx+=Math.cos(ba)*6;by+=Math.sin(ba)*6;B.push([bx,by])}L.push(B)}}}
+  else{/* a constellation: stars scattered round the feet, joined by straight lines in an open figure with two cross links */
+    const N=[[0,0]],n=8;for(let i=0;i<n;i++){const a=i/n*6.283+(hash(sd+i)-.5)*.5,r=20+hash(sd+i*3)*26;N.push([Math.cos(a)*r,Math.sin(a)*r])}
+    /* two open chains out of the feet and one short spur: a figure, not a fence round the hero */
+    L.push([N[0],N[1],N[2],N[3]],[N[0],N[5],N[6],N[7]],[N[2],N[4]],[N[6],N[8]]);L.nodes=N}
+  L.len=L.map(plen);FL.set(key,L);return L}
+function strokeP(P,lenTo){ctx.beginPath();let acc=0;ctx.moveTo(P[0][0],P[0][1]*.5);for(let k=1;k<P.length;k++){const A=P[k-1],B=P[k],d=Math.hypot(B[0]-A[0],B[1]-A[1]);if(acc+d>=lenTo){const f=(lenTo-acc)/d;ctx.lineTo(A[0]+(B[0]-A[0])*f,(A[1]+(B[1]-A[1])*f)*.5);break}ctx.lineTo(B[0],B[1]*.5);acc+=d}ctx.stroke()}
+function floor(st,t,p,F){const L=floorShapes(st),env=(t<.1?t/.1:1)*(1-sm(3.3,T_END,t))*F;if(env<=0)return;
+  const rv=eo(t/(JFG=='c'?1.1:.9)),boost=.75+.5*Math.max(0,1-Math.abs(t-T_SWAP)/.35)+.45*Math.max(0,1-Math.abs(t-T_DONE)/.35)+.06*Math.sin(t*9),sc=1+(t>T_DONE?.12*eo((t-T_DONE)/.4):0);
+  ctx.save();ctx.scale(sc,sc);ctx.lineJoin='round';ctx.lineCap='round';
+  if(JFG=='b'){/* the dark lip of each crack first, so it reads as a cut in the ground and not as a line of light lying on it */
+    ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(24,14,8,1)';L.forEach((P,i)=>{ctx.globalAlpha=env*.45;ctx.lineWidth=i%2?1.8:3;strokeP(P,L.len[i]*rv)});ctx.globalCompositeOperation='lighter'}
+  const pass=(lw,col,al)=>{ctx.strokeStyle=col;L.forEach((P,i)=>{const own=JFG=='c'?Math.min(1,Math.max(0,rv*L.length-i)):rv;if(own<=0)return;ctx.globalAlpha=Math.min(1,env*al*boost);ctx.lineWidth=JFG=='b'?lw*(i%2?.7:1):lw;strokeP(P,L.len[i]*own)})};
+  if(JFG=='c'){pass(1.5,`rgba(${p.c},1)`,.45);pass(.7,`rgba(${p.l},1)`,.75)}else{pass(2.6,`rgba(${p.c},1)`,.6);pass(1,`rgba(${p.l},1)`,1)}
+  if(JFG=='c'&&L.nodes)L.nodes.forEach((q,i)=>{const on=Math.min(1,Math.max(0,rv*1.2-i/L.nodes.length*.9));tw(q[0],q[1]*.5,(i?5.2:6.5)*on*(.8+.3*boost),env*on,i*1.7)});
+  ctx.restore()}
+/* power rising off the ground through the body (a light touch of a transformation powering up): thin streaks shoot up from the floor
+   round the feet, thickest at the change, with a short burst at the finish; at the change a few chips of earth are kicked up and fall.
+   Strength differs per floor: b (cracks) strongest, a (sigil) middle, c (constellation) lightest. side -1 behind the body, 1 in front */
+function surge(st,t,p,F,side){const pw=JFG=='b'?1:JFG=='a'?.7:.45,env=(sm(.7,1.2,t)*(1-sm(2.2,2.7,t))+.8*sm(2.95,3.05,t)*(1-sm(3.2,3.6,t)))*F*pw;if(env<=.01)return;
+  const pk=1+1.2*Math.max(0,1-Math.abs(t-T_SWAP)/.25),n=Math.round((lite?8:14)*Math.min(1.6,pk)*(.6+.4*pw)),A=AUC[st.cls];ctx.lineCap='round';
+  for(let i=0;i<n;i++){const per=.26+hash(st.seed+i*3)*.14,tt=t+hash(st.seed+i)*per,k=Math.floor(tt/per),u=(tt-k*per)/per,sd=st.seed+i*29+k*13;
+    const an=hash(sd)*6.283,sn=Math.sin(an);if((sn<0?-1:1)!=side)continue;const r=9+hash(sd+1)*15,x=Math.cos(an)*r,y0=sn*r*.5,h=(14+hash(sd+2)*16)*(.7+.3*pk),y=y0-u*(70+50*hash(sd+3))*pk*.8;
+    const a=env*Math.sin(u*3.1416)*(side>0?.7:1);if(a<=.01)continue;ctx.globalAlpha=Math.min(1,a*.6);ctx.strokeStyle=`rgba(${p.c},1)`;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-h);ctx.stroke();
+    ctx.globalAlpha=Math.min(1,a);ctx.strokeStyle=`rgba(${A[0]},1)`;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-h*.8);ctx.stroke()}
+  /* chips of earth thrown up at the change (normal blending, dark so they read on the light) */
+  const v=(t-(T_SWAP-.05))/.7;if(side<0&&v>0&&v<1&&pw>.5){ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(58,44,30,1)';const m=Math.round((lite?5:9)*pw);
+    for(let i=0;i<m;i++){const an=hash(st.seed+i*7)*6.283,r=8+hash(st.seed+i)*14+v*16,x=Math.cos(an)*r,z=(40+hash(st.seed+i*5)*40)*v-90*v*v,sz=1.4+hash(st.seed+i*3)*1.4;
+      ctx.globalAlpha=F*(1-v)*.9;ctx.fillRect(x-sz/2,Math.sin(an)*r*.5-Math.max(0,z)-sz/2,sz,sz)}ctx.restore()}}
 /* ?jobfx=3 ground: instead of a circle, glints wink on and off over the ground round the feet; the patch they cover grows a little,
    is fullest at the change and flares once more at the finish. Every glint lives about half a second and comes back somewhere else */
 function glint(st,t,F){const env=(t<.15?t/.15:1)*(1-sm(3.3,T_END,t))*F;if(env<=0)return;const n=lite?20:34,R=20+30*eo(t/1.2)+(t>T_DONE?16*eo((t-T_DONE)/.4):0),
@@ -314,5 +363,5 @@ window.JOBFX={on:true,PAL,
   /* test harness only: drive the clock by hand for frame-by-frame captures */
   setClock(f){clock=f||(()=>performance.now()/1000)},
   /* test harness only: switch between the round circle (1) and the aurora (2) for side-by-side captures */
-  setMode(m){AUR=m==2;GLT=m==3}};
+  setMode(m){AUR=m==2;GLT=m==3},setGround(g){JFG=g||''}};
 })();

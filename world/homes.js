@@ -76,7 +76,7 @@ function tick(dt){if(!E)return;const P=E.P(),off=E.lay()||P.voy||P.raft||P.dead;
 const hides=(x,y,w,l)=>{for(const h of HOMES)if(h.cut>0&&x+w>h.i-3&&y+l>h.j-3&&x<h.i+3&&y<h.j+3)return true;return false};
 /* 그림은 가까이 왔을 때 미리 받아 풀고, 화면에 처음 그릴 때 드는 일도 0.1초에 하나씩 미리 해 둠: 처음 들어서는 순간에 몰리지 않게 */
 const Q=[];let qt=0;function warm(){const t=performance.now();if(!Q.length||t-qt<100)return;qt=t;Q.shift()()}
-const get=(n,h)=>{const m=new Image();m.src=`art/homes/${n}.webp?v=2`;const ok=()=>{if(h)Q.push(()=>{E.drain(E.look(m,h.i,h.j));m.ok=1});else createImageBitmap(m).then(b=>{m.b=b;Q.push(()=>{E.drain(b);m.ok=1})}).catch(()=>m.ok=1)};
+const get=(n,h)=>{const m=new Image();m.src=(window.RELIEF?RELIEF.src('art/homes/'+n):'art/homes/'+n)+'.webp?v=2';const ok=()=>{if(h)Q.push(()=>{E.drain(E.look(m,h.i,h.j));m.ok=1});else createImageBitmap(m).then(b=>{m.b=b;Q.push(()=>{E.drain(b);m.ok=1})}).catch(()=>m.ok=1)};
   m.decode().then(ok).catch(()=>{m.onload=ok;if(m.complete&&m.naturalWidth)ok()});return m};let FR={};
 function load(h){h.im={room:get(h.k+'-room'),ajar:get(h.k+'-ajar',h),open:get(h.k+'-open',h)};if(!FR.src)FR=get('front')}
 /* 방이 집 밑에 먼저 다 깔린 뒤에 집이 옅어짐: 바뀌는 중간에 땅이 비쳐 어두워지지 않게 */

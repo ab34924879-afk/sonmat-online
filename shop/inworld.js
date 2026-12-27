@@ -404,7 +404,7 @@ function paint2(bd){const A=bd.art,im=p2img(bd.kind,bd.z);if(!A||bd.p2||!im)retu
 /* add this shop's pieces to the frame's depth-sorted draw list. k:9 items carry their own draw function. */
 /* ---------- b617 사람 크기 상점 그림: art/shop/low/KIND.webp 닫힌 문, KIND-o 열린 문, KIND-b 실내. 월드 1px = 그림 3px, 앞 모서리 바닥이 (LOX,LOY) */
 const LS=3,LOY=952/4,LOWI={},LOWC=new Map();
-function lowImg(kind){let o=LOWI[kind];if(!o){o=LOWI[kind]={};for(const[n,t]of[['c',''],['o','-o'],['b','-b']]){const m=o[n]=new Image();m.decoding='async';m.src='art/shop/low/'+kind+t+'.webp?v=617'}}return o}
+function lowImg(kind){let o=LOWI[kind];if(!o){o=LOWI[kind]={};for(const[n,t]of[['c',''],['o','-o'],['b','-b']]){const m=o[n]=new Image();m.decoding='async';m.src=(window.RELIEF?RELIEF.src('art/shop/low/'+kind+t):'art/shop/low/'+kind+t)+'.webp?v=617'}}return o}
 const ok=m=>m.complete&&m.naturalWidth>0;
 const lox=bd=>192-(bd.F.R?1:-1)*(bd.low.w-bd.low.d)*16;
 function lowDraw(ctx,bd,m,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(m,X-lox(bd),Y-LOY,384,256);ctx.restore()}

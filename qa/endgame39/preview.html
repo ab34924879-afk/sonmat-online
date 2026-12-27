@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여명의 공방 · 손맛 온라인</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11191f;color:#f2e7cf;font:15px/1.65 system-ui,sans-serif;word-break:keep-all}
+main{max-width:920px;margin:auto;padding:32px 18px 58px}header{border-block:1px solid #92794c;padding:24px 0;background:linear-gradient(100deg,#24353845,transparent)}
+small,legend{color:#d5b981;letter-spacing:.09em}h1,h2,b{font-family:Georgia,"Batang",serif}h1{font-size:34px;margin:0}h2{margin:25px 0 10px;font-size:21px}p{margin:6px 0;color:#c5cbc7}
+select,button{background:#253137;color:inherit;padding:9px 12px;border:1px solid #766c56;border-radius:5px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{outline:2px solid #dfbd76}input{accent-color:#d1b376;width:140px;vertical-align:middle}
+.controls{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;margin:20px 0}.steps,.lands{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}.lands{grid-template-columns:repeat(2,1fr)}
+article{padding:16px;background:#1d282d;border:1px solid #354248;border-radius:7px}article b{display:block;font-size:20px}article strong{font-size:25px;color:#93d3be}article select{width:100%;margin:8px 0}
+.meter{background:#121c21;height:5px;margin:12px 0}.meter i{display:block;background:#c6a96d;height:100%}#result{padding:14px 0;border-bottom:1px solid #756544}
+@media(max-width:650px){.steps,.lands{grid-template-columns:1fr}.steps article{padding:11px 14px}.steps strong{float:right;font-size:20px}h1{font-size:28px}}
+</style>
+<main>
+<header><small>손맛 온라인　/　설계 검수용</small><h1>여명의 공방</h1><p>39레벨 · 대표 무기 +3 · 네 곳의 재료를 모아 내 무기에 새기는 기록</p></header>
+<div class="controls">
+<label>직업 <select id="job"><option value="knight">기사</option><option value="elf">요정</option><option value="mage">법사</option></select></label>
+<label>활동률 <input id="uptime" type="range" min="40" max="100" value="75" step="5"> <output id="pct"></output></label>
+<label>마지막 제작 <select id="recipe"><option value="custom">직업별 재료</option><option value="common">공통 재료</option></select></label>
+</div>
+<p id="desc"></p>
+<h2>누적 사냥 시간과 제작비</h2>
+<section class="steps" id="steps"></section>
+<div id="result" aria-live="polite"></div>
+<h2>지역별 사냥 계획</h2><p>각 지역에서 두 종류를 같은 시간씩 잡거나 하나를 골라 집중할 수 있어요.</p>
+<section class="lands" id="lands"></section>
+<div class="controls"><button id="reset">기본값으로</button></div>
+<p>657 격리 시험의 처치 속도와 물약 차감 순금화에 활동률을 곱합니다. 활동률 75%는 이동과 대기 등으로 시험 효율의 75%를 낸다는 가정입니다. 교통비, 사망 비용, 다른 유저와의 경쟁, 각인으로 인한 추가 효율은 제외했습니다. 실제 게임의 저장 기록과 연결되지 않습니다.</p>
+</main>
+<script src="rules.js"></script><script src="rates.js"></script>
+<script>
+const $=id=>document.getElementById(id),{regions,jobs,stages}=window.workshop;
+const num=n=>Math.round(n).toLocaleString('ko-KR');
+function build(){
+ const c=$('job').value;
+ $('lands').innerHTML=regions.map(([name,mat],i)=>`<article><b>${name}</b><small>${mat}</small>
+ <select aria-label="${name} 사냥감" id="m${i}"><option value="both">두 종류 균등 사냥</option>${rates[c][i].map((r,k)=>`<option value="${k}">${r.name} · ${r.w}개</option>`).join('')}</select>
+ <div id="r${i}"></div></article>`).join('');
+ calculate()
+}
+function calculate(){
+ const c=$('job').value,f=Number($('uptime').value)/100,a=stages(c);
+ $('pct').textContent=Math.round(f*100)+'%';
+ if($('recipe').value==='common')a[2][1]=7500;
+ const total=a.reduce((s,x)=>s+x[1],0);let hours=0,gold=0;
+ $('desc').textContent=jobs[c][1]+' +3 유지 · 지역마다 재료 '+num(total)+'개 · 첫 각인 뒤에는 두 특성 중 한 가지만 활성화';
+ const estimates=rates[c].map((pair,i)=>{
+  const k=$('m'+i).value,l=k==='both'?pair:[pair[Number(k)]],mat=l.reduce((s,r)=>s+r.kph*r.w,0)*f/l.length,g=l.reduce((s,r)=>s+r.gph,0)*f/l.length;
+  const t=total/mat;hours+=t;gold+=g*t;return {t,mat,g}
+ });
+ estimates.forEach(({t,mat,g},i)=>$('r'+i).innerHTML=`<div class="meter"><i style="width:${100*t/hours}%"></i></div>${t.toFixed(1)}시간 · 시간당 ${num(mat)}개<p>시간당 순금화 ${num(g)}</p>`);
+ let paid=0,qty=0;
+ $('steps').innerHTML=a.map(([n,q,p],i)=>{paid+=p;qty+=q;return `<article><small>0${i+1}</small><strong> ${(hours*qty/total).toFixed(1)}시간</strong><b>${n}</b><p>누적 ${num(paid)}금화</p></article>`}).join('');
+ $('result').textContent='제작비를 뺀 예상 잔액 '+num(gold-paid)+'금화 · 금화가 부족하면 추가 사냥이 필요합니다.';
+}
+$('job').onchange=build;$('uptime').oninput=calculate;$('recipe').onchange=calculate;$('lands').onchange=calculate;
+$('reset').onclick=()=>{$('job').value='knight';$('uptime').value=75;$('recipe').value='custom';build()};build()
+</script></html>

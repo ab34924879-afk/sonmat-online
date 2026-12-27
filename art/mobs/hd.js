@@ -1,0 +1,2 @@
+/* made by tools/build_mobhd.py: these monsters have 1.3 times larger, sharper sheets in art/mobs/hd */
+window.MOBART_HD={s:1.3,t:["ashh", "ashk", "ashm", "banshee", "banshee2", "boar", "bslime", "dknight", "dknight2", "dlord", "dwarf", "dwolf", "ghoul", "ghoul2", "goblin", "gwolf", "miner", "mushr", "ogre", "orc", "orca", "orcl", "orcs", "orcw", "skel", "skel2", "slime", "thornw", "warden", "wraith", "wraith2", "zombie", "zombie2"]};

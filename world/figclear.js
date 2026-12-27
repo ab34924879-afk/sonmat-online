@@ -15,7 +15,7 @@ const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
 const F=window.FIGS={};F.P2=!/[?&]perf2=0\b/.test(location.search);F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
-const AMT=.55,LIM=16,BASE=.08;/* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
+const AMT=.55,LIM=16,HARD=[.85,26],BASE=.08;/* HARD: the same pass a step stronger, for figures shrunk to the screen (heroes, large monsters) when index.html asks for the crisp look (F.hard). Not for the sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
 /* b583: the last finished row of each motion and direction, whatever its size. While the row for a new resolution or zoom is being made, the figure is drawn
    from this one (a few percent off in size) and not from the big sheet */
 const PREV=new Map();let ROWS=new Map(),bytes=0,Q=[],tick=0;const IDS=new WeakMap();let ids=0;
@@ -27,11 +27,11 @@ function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
   for(let k=0;k<n;k++){if(!WK||WK.width<W||WK.height<H){WK=mk(Math.max(W,WK?WK.width:0),Math.max(H,WK?WK.height:0));WG=WK.getContext('2d',{willReadFrequently:true})}
     /* the work canvas is shared: nothing in it is counted on after a yield */
-    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;crisp(I.data,W,H,R.lift);yield;
+    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;F.hard&&!im.hd&&z<.95?crisp(I.data,W,H,R.lift,HARD[0],HARD[1]):crisp(I.data,W,H,R.lift,AMT,LIM);yield;
     WG.putImageData(I,0,0);og.drawImage(WK,0,0,W,H,k*W,0,W,H);yield}
   R.c=o}
 let WK=null,WG=null;
-function crisp(d,W,H,lift){const s=new Uint8ClampedArray(d),L=W*4;
+function crisp(d,W,H,lift,AMT,LIM){const s=new Uint8ClampedArray(d),L=W*4;
   for(let y=1;y<H-1;y++)for(let x=1,i=y*L+4;x<W-1;x++,i+=4){if(s[i+3]<250||s[i-1]<250||s[i+7]<250||s[i-L+3]<250||s[i+L+3]<250)continue;
     const l=s[i]*.3+s[i+1]*.59+s[i+2]*.11,a=(s[i-4]+s[i+4]+s[i-L]+s[i+L])*.3+(s[i-3]+s[i+5]+s[i-L+1]+s[i+L+1])*.59+(s[i-2]+s[i+6]+s[i-L+2]+s[i+L+2])*.11;
     let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[i]=s[i]+e;d[i+1]=s[i+1]+e;d[i+2]=s[i+2]+e}

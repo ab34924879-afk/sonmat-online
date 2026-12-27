@@ -1,14 +1,14 @@
-/* 손맛 온라인 · 입체감 (RELIEF). 붉은모래 마을 and 솔빛 섬 have depth: walls lit and shaded by the way they face, shadows as long as each building is
+/* 손맛 온라인 · 입체감 (RELIEF). the lands above ground have depth: walls lit and shaded by the way they face, shadows as long as each building is
    tall, and a floor with height (rippled sand or standing grass, a raised square, sunken roads). Everything is made ahead (tools/build_relief.py) or painted into
    the ground once, so a frame costs what it did before. Tiles, walls, roads and where one can walk are not touched.
-   Off: ?relief=0. Parts for a comparison: ?relief=b (buildings) g (ground) s (shadows), any mix */
+   Off: ?relief=0. Parts for a comparison: ?relief=b (buildings) g (ground) s (shadows) f (figures), any mix */
 (function(){'use strict';
-const m=/[?&]relief=([a-z0-9]*)/.exec(location.search),v=m?m[1]:'bgs';if(!/[bgs]/.test(v)||!window.FIELDART_META){window.RELIEF=null;return}
-const BON=v.includes('b'),GON=v.includes('g'),SON=v.includes('s'),META=window.FIELDART_META,TEX={};let left=0;
-for(const k of['dbld1','dbld2','tbld1','tbld2','tbld1o','tbld2o'])META[k+'r']=META[k]||META[k.slice(0,-1)];/* same cells as the originals, which stay as they are */
-const ONE=new Set(['house1','house2'].map(k=>'art/town/'+k));for(const k of['smith','armor','potion','sage'])ONE.add('art/shop/low/'+k).add('art/shop/low/'+k+'-o');for(const k of['cottage','house1','house2'])for(const t of['ajar','open'])ONE.add('art/homes/'+k+'-'+t);
+const m=/[?&]relief=([a-z0-9]*)/.exec(location.search),v=m?m[1]:'bgsf';if(!/[bgsf]/.test(v)||!window.FIELDART_META){window.RELIEF=null;return}
+const BON=v.includes('b'),GON=v.includes('g'),SON=v.includes('s'),FON=v.includes('f'),META=window.FIELDART_META,TEX={};let left=0;
+for(const k of['dbld1','dbld2','tbld1','tbld2','tbld1o','tbld2o','sbld'])META[k+'r']=META[k]||META[k.slice(0,-1)];/* same cells as the originals, which stay as they are */
+const ONE=new Set(['house1','house2','inn','store','guard','hall'].map(k=>'art/town/'+k));for(const k of['smith','armor','potion','sage'])ONE.add('art/shop/low/'+k).add('art/shop/low/'+k+'-o');for(const k of['cottage','house1','house2'])for(const t of['ajar','open'])ONE.add('art/homes/'+k+'-'+t);
 const R=window.RELIEF={ready:!GON,shades:SON,cat:c=>BON&&META[c+'r']?c+'r':c};
-if(GON)for(const[k,tl]of[['sand',6],['pave',4],['road',5],['grass',1],['path',5],['cob',4]]){left++;const im=new Image();im.decoding='async';im.onload=()=>{TEX[k]={im,tl};if(!--left)R.ready=true};im.src='art/field/rl_'+k+'.webp?v=1'}
+if(GON)for(const[k,tl]of[['sand',6],['pave',4],['road',5],['grass',0],['dry',0],['dark',0],['snow',6],['rock',5],['path',5],['cob',4]]){left++;const im=new Image();im.decoding='async';im.onload=()=>{TEX[k]={im,tl};if(!--left)R.ready=true};im.src='art/field/rl_'+k+'.webp?v=1'}
 
 /* what stands on each 3x3 block, for its shadow: [x0,y0,x1,y1,height] in tiles and world px, straight from the pictures */
 const BOX={dbld1:[[[0,0,2.7,.35,95],[0,0,.4,2.6,80],[.3,.2,2.8,2.6,105],[.8,.7,1.4,1.3,190]],[[.1,.1,2.9,2.8,112],[.5,.3,1.7,1.4,150]],[[.1,.1,2.9,2.9,160],[.3,.3,1.3,1.3,205]],[[.1,.1,2.2,2.8,100],[1.9,.4,2.9,2.7,58]],[[.15,2.05,.75,2.65,150],[2.05,.15,2.65,.75,150]]],
@@ -60,7 +60,7 @@ function*plaza(q,E,{X0,Y0,RP,KH,J,pave,tint,sh,side,joint,stone,hi,lo,kw}){const
 const sheet=(D,GS)=>{const c=document.createElement('canvas');c.width=D.c.width;c.height=D.c.height;const q=c.getContext('2d');q.scale(GS,GS);q.translate(-D.bx,-D.by);return q};
 function*lay(g,c){for(let k=0;k<3;k++){const h=c.height,a=Math.round(h*k/3),z=Math.round(h*(k+1)/3);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,a,c.width,z-a,0,a,c.width,z-a);g.restore();yield 1}c.width=c.height=0}
 const strips=function*(q,D,GS){const c=q.canvas,h=c.height,bw=c.width/GS;for(let k=0;k<6;k++){const a=Math.round(h*k/6),z=Math.round(h*(k+1)/6);q.fillRect(D.bx,D.by+a/GS,bw,(z-a)/GS);yield c}};/* on whole pixels, so strips meet without a line */
-const isoPat=(q,E,k)=>{const{im,tl}=TEX[k],s=tl/im.width,p=q.createPattern(im,'repeat');p.setTransform(new DOMMatrix([E.HW*s,E.HH*s,-E.HW*s,E.HH*s,E.OX,0]));return p};
+const isoPat=(q,E,k)=>{const{im,tl}=TEX[k],s=(tl||384)/im.width,p=q.createPattern(im,'repeat');if(!tl){/* plants stand upright on the screen: 384 world px to a picture */p.setTransform(new DOMMatrix([s,0,0,s,0,0]));return p}p.setTransform(new DOMMatrix([E.HW*s,E.HH*s,-E.HW*s,E.HH*s,E.OX,0]));return p};
 /* boxes swept along the light, as one path */
 const swept=(px,boxes,k,out)=>{const p=new Path2D();for(const[x0,y0,x1,y1,h]of boxes){const P=[],L=h*k;for(const[u,w]of[[x0-out,y0-out],[x1+out,y0-out],[x1+out,y1+out],[x0-out,y1+out]]){const[x,y]=px(u,w);P.push([x,y],[x+L*SX,y+L*SY])}hull(P).forEach(([x,y],z)=>z?p.lineTo(x,y):p.moveTo(x,y));p.closePath()}return p};
 const SOFT=[[1.02,.03,.15],[.98,.01,.17],[.94,-.01,.19]],WALL=[[15,.10],[9,.15],[4,.24]];
@@ -86,45 +86,84 @@ function*desert(g,E){const{D,GS,HW,HH,OX,DV,DVB,i0,i1,j0,j1,N}=E;if(DV.x+R2+6<i0
   /* the well */{const w=DVB.well;if(w!=null){const i=w%N,j=(w/N)|0;g.fillStyle='rgba(62,34,30,.34)';g.fill(swept(px,[[i+.2,j+.2,i+.8,j+.8,46]],1,0),'nonzero')}}yield 1;
   /* where the walls meet the ground */walls(g,near.filter(b=>!(b.des[0]=='dbld1'&&b.des[1]==4)).map(b=>[px(b.i+3,b.j),px(b.i+3,b.j+3),px(b.i,b.j+3)]),'56,30,16')}
 
-/* 솔빛 섬 (town and fields): grass with blades that stand up, a low roll of the land, sunken paths, a raised cobbled square, and shadows of everything that
-   stands. Shores, water and sand stay as they were: the new ground thins out before it reaches them */
-let SB=null;function solBoxes(E){if(SB)return SB;const L=[],W=[];const add=(i,j,b)=>{for(const[x0,y0,x1,y1,h]of b)L.push([i+x0,j+y0,i+x1,j+y1,h])},wall=(x0,y0,x1,y1)=>W.push([x0,y0,x1,y1]);
-  for(const b of E.BLD){if(!E.sol(b.i+1,b.j+1))continue;if(b.low){const n=b.n,x1=b.i+n-.25,y1=b.j+n-.25,Rt=b.kind=='smith'||b.kind=='armor',dx=Rt?b.low.d:b.low.w,dy=Rt?b.low.w:b.low.d,x0=x1-dx,y0=y1-dy;
+/* every land above ground: plants that stand up, rippled sand, drifted snow, a low roll of the land, sunken paths, raised cobbles in the towns, and shadows
+   of everything that stands. Shores and water stay as they were: the new ground thins out before it reaches them. 화염의 섬 keeps its own soil and glowing
+   cracks and only gets light and shade */
+let SB=null;function boxes(E){if(SB)return SB;const L=[],W=[],{N,O}=E;const add=(i,j,b)=>{for(const[x0,y0,x1,y1,h]of b)L.push([i+x0,j+y0,i+x1,j+y1,h])},wall=(x0,y0,x1,y1)=>W.push([x0,y0,x1,y1]);
+  const RX=(n,h,r)=>[[.2,.2,n-.15,n-.15,h],[.2,n*.43,n-.15,n*.57,r]],RY=(n,h,r)=>[[.2,.2,n-.15,n-.15,h],[n*.43,.2,n*.57,n-.15,r]];/* a ridge along x or along y */
+  for(const b of E.BLD){if(b.des)continue;if(b.low){const n=b.n,x1=b.i+n-.25,y1=b.j+n-.25,Rt=b.kind=='smith'||b.kind=='armor',dx=Rt?b.low.d:b.low.w,dy=Rt?b.low.w:b.low.d,x0=x1-dx,y0=y1-dy;
       L.push([x0,y0,x1,y1,66],Rt?[x0+dx*.42,y0,x0+dx*.58,y1,100]:[x0,y0+dy*.42,x1,y0+dy*.58,100]);wall(x0,y0,x1,y1)}
-    else if(b.kind=='house'){add(b.i,b.j,[[.2,.2,2.85,2.85,88],[.2,1.3,2.85,1.7,138]]);wall(b.i+.2,b.j+.2,b.i+2.9,b.j+2.9)}
-    else{const n=b.n||3;add(b.i,b.j,[[.2,.2,n-.1,n-.1,110]]);wall(b.i+.2,b.j+.2,b.i+n-.1,b.j+n-.1)}}
-  if(window.SOLBIG&&SOLBIG.HOUSES)for(const[k,i,j]of SOLBIG.HOUSES){const x=E.C+i,y=E.C+j;if(k=='house1')add(x,y,[[.2,.2,2.85,2.85,120],[.2,1.3,2.85,1.7,190]]);else add(x,y,[[.3,.4,2,2.85,74],[1,.4,1.3,2.85,112],[1.6,.2,2.85,1.5,58]]);wall(x+.2,y+.2,x+2.9,y+2.9)}
+    else{const n=b.n||3;add(b.i,b.j,b.snow?[RY(3,95,150),RY(3,140,190),RX(3,78,125)][b.sa]||RX(3,88,138):b.kind=='house'?RX(3,88,138):RY(n,96,150));wall(b.i+.2,b.j+.2,b.i+n-.1,b.j+n-.1)}}
+  const art=(k,x,y,n)=>{add(x,y,k=='house1'?RX(3,120,190):k=='house2'?[[.3,.4,2,2.85,74],[1,.4,1.3,2.85,112],[1.6,.2,2.85,1.5,58]]:k=='inn'?RX(n,135,205):k=='store'?RY(n,72,155):k=='guard'?[[.2,.2,2.85,2.85,110],[.7,.7,2.3,2.3,165],[1.5,.3,2.6,1.3,245]]:RX(n,80,130));wall(x+.2,y+.2,x+n-.1,y+n-.1)};
+  if(window.SOLBIG&&SOLBIG.HOUSES)for(const[k,i,j]of SOLBIG.HOUSES)art(k,E.C+i,E.C+j,3);
+  const P=E.dawn;if(P){for(const[k,a,b,n]of P.B)art(k,P.ci+a,P.cj+b,n);if(P.ap)art('hall',P.ci+P.ap[0]-8,P.cj+P.ap[1]-1,3);L.push([P.ci+1.1,P.cj+1.1,P.ci+1.7,P.cj+1.7,96],[P.ci-.2,P.cj-.2,P.ci+1.8,P.cj+1.8,22])}
+  /* other things that fill whole tiles (boards, walls) */
+  for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const o=O[j*N+i];if(o!=9&&o!=10||E.desert(i,j)||W.some(([a,b,c,d])=>i+1>a-1.1&&i<c+.6&&j+1>b-1.1&&j<d+.6))continue;L.push([i+.12,j+.3,i+.88,j+.7,48])}
   return SB={L,W}}
-const PR=6.5,PK=5;/* the square: radius, tiles, and height, px */
-function*sol(g,E){const{D,GS,HW,HH,OX,C,T,O,N,WATER,SAND,GR,DIRT,STONE,i0,i1,j0,j1,noise,hash}=E;let any=false;const on=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&E.sol(i,j);
-  for(let j=j0;j<j1&&!any;j+=3)for(let i=i0;i<i1;i+=3)if(on(i,j)){any=true;break}if(!any)return;
-  const px=(u,w)=>[(u-w)*HW+OX,(u+w)*HH],M=4,x0=i0-M,y0=j0-M,W=i1-i0+2*M,H=j1-j0+2*M;
-  if(GON){const q=sheet(D,GS),c=q.canvas,inP=(i,j)=>Math.hypot(i+.5-C,j+.5-C)<PR+1.2;
-    /* grass, upright on the screen: 384 world px to a picture */const G=TEX.grass.im,gp=q.createPattern(G,'repeat');gp.setTransform(new DOMMatrix([G.width?384/G.width:.5,0,0,384/G.width,0,0]));q.fillStyle=gp;yield*strips(q,D,GS);
-    const path=yield*outline(E,x0,y0,W,H,(i,j)=>on(i,j)&&T[j*N+i]==DIRT?1:0);yield 1;yield*sunk(q,E,path,px,isoPat(q,E,'path'),'24,17,8','rgba(176,190,96,.34)');
-    /* grass leaning over the edge of the path */{const P=[new Path2D(),new Path2D(),new Path2D()],bx=D.bx,by=D.by,bw=c.width/GS,bh=c.height/GS;for(const L of path.L)for(let k=0;k<L.length;k++){const[u,w]=L[k],[X,Y]=px(u,w);if(X<bx-12||X>bx+bw+12||Y<by-14||Y>by+bh+14)continue;const s=(u*64|0)*7+3,t=(w*64|0)*5+1;
-        for(let z=0;z<4;z++){const a=hash(s+z*31,t),b=hash(s,t+z*17),x=X+(a-.5)*13,y=Y+(b-.5)*5+1,h=4+hash(s+z,t+z*3)*6,l=(hash(t+z,s)-.5)*5;const p=P[(a*7+z)%3|0];p.moveTo(x-1,y);p.quadraticCurveTo(x+l*.3-.4,y-h*.6,x+l,y-h);p.quadraticCurveTo(x+l*.3+.8,y-h*.5,x+1,y);p.closePath()}}
-      ['#3d4a20','#5c6f2e','#7b8d3f'].forEach((f,k)=>{q.fillStyle=f;q.fill(P[k])});yield c}
-    /* the roll of the land: a broad height map, lit from the upper left, a few points to a tile */{const S=1,w=W*S+1,h=H*S+1,hz=(a,b)=>noise((x0+a)/7.5,(y0+b)/7.5,857)*1.9+noise((x0+a)/3.4,(y0+b)/3.4,859)*.5,lo=document.createElement('canvas');lo.width=w;lo.height=h;const lc=lo.getContext('2d'),im=lc.createImageData(w,h),d=im.data;
-      for(let b=0;b<h;b++)for(let a=0;a<w;a++){const s=(hz(a-1,b+.35)-hz(a+1,b-.35)),v=Math.max(-1,Math.min(1,-s*1.5)),k=(b*w+a)*4;/* light goes to +x -y in tiles */if(v>0){d[k]=255;d[k+1]=238;d[k+2]=170;d[k+3]=v*34}else{d[k]=10;d[k+1]=16;d[k+2]=20;d[k+3]=-v*78}}
-      lc.putImageData(im,0,0);q.save();q.globalCompositeOperation='source-atop';q.transform(HW,HH,-HW,HH,OX,0);q.imageSmoothingQuality='high';q.drawImage(lo,x0-.5,y0-.5);q.restore();lo.width=0;yield c}
-    if(i1>C-9&&i0<C+9&&j1>C-9&&j0<C+9)yield*plaza(q,E,{X0:OX,Y0:2*C*HH,RP:PR,KH:PK,J:92,kw:.40,pave:isoPat(q,E,'cob'),tint:0,sh:'20,18,14',side:['#8d877a','#66614f','#3b382f'],joint:'rgba(34,31,24,.6)',stone:t=>'hsl('+(38+t*8)+','+(9+t*5)+'%,'+(50+t*11)+'%)',hi:'255,248,226',lo:'34,30,22'});
-    /* keep off shores, sand, bridges and other lands */{const keep=(i,j)=>{if(!on(i,j))return 0;const t=T[j*N+i];return t==GR||t==DIRT||t==STONE&&inP(i,j)?1:0},w=W+1,h=H+1,F=new Float32Array(w*h);let cut=false;
-      for(let b=0;b<h;b++)for(let a=0;a<w;a++){let v=1;for(let y=-1;y<=1&&v;y++)for(let x=-1;x<=1;x++)if(!keep(x0+a+x,y0+b+y)){v=0;break}F[b*w+a]=v;if(!v)cut=true}
-      if(cut){const lo=document.createElement('canvas');lo.width=w;lo.height=h;const lc=lo.getContext('2d'),im=lc.createImageData(w,h);for(let k=0;k<F.length;k++)im.data[k*4+3]=F[k]*255;lc.putImageData(im,0,0);q.save();q.globalCompositeOperation='destination-in';q.transform(HW,HH,-HW,HH,OX,0);q.imageSmoothingQuality='high';q.drawImage(lo,x0,y0);q.restore();lo.width=0;yield c}}
+const COB={side:['#8d877a','#66614f','#3b382f'],joint:'rgba(34,31,24,.6)',stone:t=>'hsl('+(38+t*8)+','+(9+t*5)+'%,'+(50+t*11)+'%)',hi:'255,248,226',lo:'34,30,22',sh:'20,18,14',kw:.40,tint:0};
+/* what the ground of a tile is made of here: a layer's number, 0 = left as it was */
+const LAY=['','grass','dry','dark','sand','snow'];
+function*land(g,E){const{D,GS,HW,HH,OX,C,T,O,N,GR,DIRT,STONE,SAND,DRY,DARK,SNOW,FROST,ISL,HV,i0,i1,j0,j1,noise,hash}=E,M=4,x0=i0-M,y0=j0-M,W=i1-i0+2*M,H=j1-j0+2*M,inM=(i,j)=>i>=0&&j>=0&&i<N&&j<N;
+  const px=(u,w)=>[(u-w)*HW+OX,(u+w)*HH],bw=D.c.width/GS,bh=D.c.height/GS,seen=(i,j)=>{const X=(i-j)*HW+OX,Y=(i+j)*HH;return X>D.bx-HW*2&&X<D.bx+bw+HW*2&&Y>D.by-HH*4&&Y<D.by+bh+HH*2};
+  /* round squares: their middle and radius, tiles */const SQ=[[C,C,6.5,5,92],[HV.x,HV.y,3.25,5,46]],sq=(i,j,m)=>SQ.some(([x,y,r])=>Math.hypot(i+.5-x,j+.5-y)<r+m),near=(x,y,r)=>i1>x-r&&i0<x+r&&j1>y-r&&j0<y+r;
+  const K=new Int8Array(W*H),at=(i,j)=>i<x0||j<y0||i>=x0+W||j>=y0+H?0:K[(j-y0)*W+i-x0],cnt=[0,0,0,0,0,0],PAVE=6,ROAD=7;let fire=0,frost=0,roads=0,pave=0;
+  for(let j=y0;j<y0+H;j++)for(let i=x0;i<x0+W;i++){if(!inM(i,j))continue;const q=j*N+i,t=T[q],s=seen(i,j);let k=0;if(ISL[q]==1){if(s&&!E.water(q))fire++;continue}if(E.keep(i,j))continue;
+    k=t==GR?1:t==DRY?2:t==DARK?3:t==SAND?4:t==SNOW||t==FROST?5:t==DIRT?ROAD:t==STONE&&ISL[q]==2?5:t==STONE&&!ISL[q]?(sq(i,j,1.6)?1:E.paved(i,j)?PAVE:0):0;K[(j-y0)*W+i-x0]=k;if(s){if(k==ROAD)roads++;else if(k==PAVE)pave++;else if(k)cnt[k]++;if(ISL[q]==2)frost++}}
+  /* under a road or paving lies what is beside it */
+  const base=cnt.indexOf(Math.max(...cnt.slice(1)),1),any=cnt[base]+roads+pave,ground=(i,j)=>{const k=at(i,j);if(k<6)return k;for(let r=1;r<4;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const z=at(i+a,j+b);if(z&&z<6)return z}return base};
+  /* a small picture with S points to a tile, laid over the chunk through the tile's shape: soft edges at no cost */
+  const small=(q,S,op,f)=>{const w=W*S+1,h=H*S+1,lo=document.createElement('canvas');lo.width=w;lo.height=h;const lc=lo.getContext('2d'),im=lc.createImageData(w,h);for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(a/S,b/S,im.data,(b*w+a)*4);lc.putImageData(im,0,0);q.save();q.globalCompositeOperation=op;q.transform(HW,HH,-HW,HH,OX,0);q.imageSmoothingQuality='high';q.drawImage(lo,x0-.5/S,y0-.5/S,w/S,h/S);q.restore();lo.width=0};
+  const roll=(q,k)=>{const hz=(a,b)=>noise((x0+a)/7.5,(y0+b)/7.5,857)*1.9+noise((x0+a)/3.4,(y0+b)/3.4,859)*.5;/* broad heights, lit from the upper left (light goes to +x -y in tiles) */
+    small(q,1,'source-atop',(a,b,d,n)=>{const v=Math.max(-1,Math.min(1,(hz(a+1,b-.35)-hz(a-1,b+.35))*1.5));if(v>0){d[n]=255;d[n+1]=238;d[n+2]=170;d[n+3]=v*34*k}else{d[n]=10;d[n+1]=16;d[n+2]=20;d[n+3]=-v*78*k}})};
+  if(GON&&any){const q=sheet(D,GS),c=q.canvas;q.fillStyle=isoPat(q,E,LAY[base]);yield*strips(q,D,GS);
+    /* the other kinds of ground, each through a ragged mask */
+    for(let k=1;k<6;k++){if(k==base||!cnt[k])continue;const z=sheet(D,GS);z.fillStyle=isoPat(z,E,LAY[k]);yield*strips(z,D,GS);
+      small(z,2,'destination-in',(a,b,d,n)=>{const u=x0+a,v=y0+b;d[n+3]=ground(Math.floor(u+(noise(u/1.7,v/1.7,861)-.5)*2.6),Math.floor(v+(noise(u/1.7,v/1.7,863)-.5)*2.6))==k?255:0});yield z.canvas;
+      yield*lay(q,z.canvas)}
+    /* 거미 숲 lies in deeper shade */if(E.dim)small(q,1,'source-atop',(a,b,d,n)=>{const v=E.dim(Math.floor(x0+a),Math.floor(y0+b));d[n]=12;d[n+1]=14;d[n+2]=8;d[n+3]=v*255});
+    if(roads){const path=yield*outline(E,x0,y0,W,H,(i,j)=>at(i,j)==ROAD?1:0);yield 1;const sand=base==4,ice=base==5;yield*sunk(q,E,path,px,isoPat(q,E,sand?'road':'path'),sand?'52,28,12':'24,17,8',sand?'rgba(255,226,166,.30)':ice?'rgba(255,255,255,.5)':'rgba(176,190,96,.30)');
+      /* plants leaning over the edge of the path */const P=[0,1,2,3,4,5].map(()=>new Path2D());for(const L of path.L)for(let k=0;k<L.length;k++){const[u,w]=L[k],[X,Y]=px(u,w);if(X<D.bx-12||X>D.bx+bw+12||Y<D.by-14||Y>D.by+bh+14)continue;const gk=ground(Math.floor(u),Math.floor(w));if(gk>3)continue;const s=(u*64|0)*7+3,t=(w*64|0)*5+1;
+        for(let z=0;z<4;z++){const a=hash(s+z*31,t),b=hash(s,t+z*17),x=X+(a-.5)*13,y=Y+(b-.5)*5+1,h=(4+hash(s+z,t+z*3)*6)*(gk==1?1:.75),l=(hash(t+z,s)-.5)*5,p=P[((a*7+z)%3|0)+(gk==2?3:0)];p.moveTo(x-1,y);p.quadraticCurveTo(x+l*.3-.4,y-h*.6,x+l,y-h);p.quadraticCurveTo(x+l*.3+.8,y-h*.5,x+1,y);p.closePath()}}
+      ['#3d4a20','#5c6f2e','#7b8d3f','#5e4a26','#8a7038','#a98f4c'].forEach((f,k)=>{q.fillStyle=f;q.fill(P[k])});yield c}
+    if(pave){/* streets and yards of cobbles, one low step up, with a kerb */const ST=yield*outline(E,x0,y0,W,H,(i,j)=>at(i,j)==PAVE?1:0),ar=yield*area(ST,px),A=new Path2D(),I=new Path2D();for(const p of ST.L)p.forEach(([u,w],k)=>{const[x,y]=px(u,w);if(k){A.lineTo(x,y);I.lineTo(u,w)}else{A.moveTo(x,y);I.moveTo(u,w)}});
+      q.save();q.lineJoin='round';q.translate(5,3);q.fillStyle='rgba(20,18,14,.20)';q.fill(ar);q.restore();for(let k=0;k<4;k++){q.fillStyle=k?'#5d5848':'#37342b';q.fill(ar);if(k<3)q.translate(0,-1)}q.translate(0,-1);
+      const pc=isoPat(q,E,'cob');q.fillStyle=pc;q.fill(ar);q.strokeStyle=pc;q.lineWidth=.9;q.stroke(ar);yield c;
+      q.save();q.clip(ar);q.transform(HW,HH,-HW,HH,OX,0);q.lineJoin='round';for(const[w,col,ds]of[[.70,'rgba(34,30,22,.45)',null],[.60,'#8b8576',null],[.60,'rgba(34,31,24,.75)',[.035,.415]]]){q.lineWidth=w;q.strokeStyle=col;q.setLineDash(ds||[]);q.stroke(I)}q.setLineDash([]);q.restore();
+      q.strokeStyle='rgba(255,248,226,.32)';q.lineWidth=1.2;q.stroke(A);q.translate(0,4);yield c}
+    roll(q,base==5?.6:base==4?.8:1);yield c;
+    for(const[x,y,r,h,J]of SQ)if(near(x,y,r+2))yield*plaza(q,E,{...COB,X0:(x-y)*HW+OX,Y0:(x+y)*HH,RP:r,KH:h,J,pave:isoPat(q,E,'cob')});
+    /* keep off water, bridges, ruins and other lands */{const F=new Uint8Array((W+1)*(H+1));let cut=false;for(let b=0;b<=H;b++)for(let a=0;a<=W;a++){let v=1;for(let y=-1;y<=1&&v;y++)for(let x=-1;x<=1;x++)if(!at(x0+a+x,y0+b+y)){v=0;break}F[b*(W+1)+a]=v;if(!v)cut=true}
+      if(cut){small(q,1,'destination-in',(a,b,d,n)=>{d[n+3]=F[b*(W+1)+a]*255});yield c}}
     yield*lay(g,c)}
+  if(GON&&fire){const q=sheet(D,GS),c=q.canvas;q.fillStyle=isoPat(q,E,'rock');yield*strips(q,D,GS);small(q,1,'destination-in',(a,b,d,n)=>{let v=1;for(let y=-1;y<=1&&v;y++)for(let x=-1;x<=1;x++){const i=x0+a+x,j=y0+b+y,z=j*N+i;if(!inM(i,j)||ISL[z]!=1||E.water(z)){v=0;break}}d[n+3]=v*230});yield c;
+    g.save();g.globalCompositeOperation='overlay';yield*lay(g,c);g.restore();yield 1}
   if(!SON)return;
-  const Z=solBoxes(E),nr=([a,b,c,d])=>c+5>i0&&a-7<i1&&d+5>j0&&b-7<j1,bx=Z.L.filter(nr),tr=[],low=[];
-  for(let j=Math.max(0,j0-5);j<Math.min(N,j1+5);j++)for(let i=Math.max(0,i0-5);i<Math.min(N,i1+5);i++){const o=O[j*N+i];if(!o||!on(i,j))continue;const[X,Y]=px(i+.5,j+.5);
-    if(o==1)tr.push([X,Y,i,j]);else if(o==7)low.push([i+.42,j+.42,i+.58,j+.58,72]);else if(o==12||o==17)low.push([i+.15,j+.15,i+.85,j+.85,26]);else if(o==2)low.push([i+.2,j+.2,i+.8,j+.8,18])}
-  const col='14,18,22';for(const[k,o,a]of SOFT){const p=swept(px,bx,k,o);p.addPath(swept(px,low,k,o*.5));
-    /* a tree: the trunk's line on the ground, then the crown as a cluster of leaf masses at the end of it */
-    for(const[X,Y,i,j]of tr){const t=new Path2D(),L=70*k,cx=X+L*SX,cy=Y+L*SY;t.moveTo(X-3,Y-4);t.lineTo(cx,cy-7);t.lineTo(cx,cy+5);t.lineTo(X+3,Y+4);t.closePath();
-      for(let z=0;z<11;z++){const a=z/11*6.2832+hash(i,z)*.5,r=z<8?1:.4,rr=(11+hash(z,j+i)*7)*(k*2-1)+o*20,x=cx+6+Math.cos(a)*25*r,y=cy+Math.sin(a)*11*r;t.moveTo(x+rr,y);t.ellipse(x,y,rr,rr*.52,0,0,6.2832)}t.moveTo(cx+34,cy);t.ellipse(cx+6,cy,28,12,0,0,6.2832);p.addPath(t)}
-    g.fillStyle='rgba('+col+','+a*1.28+')';g.fill(p,'nonzero');yield 1}
+  const Z=boxes(E),nr=([a,b,c,d])=>c+5>i0&&a-9<i1&&d+5>j0&&b-9<j1,bx=Z.L.filter(nr),tr=[],low=[];
+  for(let j=Math.max(0,j0-6);j<Math.min(N,j1+6);j++)for(let i=Math.max(0,i0-6);i<Math.min(N,i1+6);i++){const o=O[j*N+i];if(!o||o==8||o==5||o==6||o==13)continue;const[X,Y]=px(i+.5,j+.5);if(X<D.bx-150||X>D.bx+bw+60||Y<D.by-60||Y>D.by+bh+60)continue;
+    if(o==1||o==35)tr.push([X,Y,i,j,E.fir(i,j)?35:1,o]);else if(o==20)low.push([i+.44,j+.44,i+.56,j+.56,95]);else if(o==7)low.push([i+.42,j+.42,i+.58,j+.58,72]);else if(o==12||o==17)low.push([i+.15,j+.15,i+.85,j+.85,26]);else if(o==2)low.push([i+.2,j+.2,i+.8,j+.8,18]);else if(o==3)low.push([i+.25,j+.25,i+.75,j+.75,80])}
+  const col=fire>frost&&fire>any?'16,4,2':frost>any/2?'34,52,86':'14,18,22',st=frost>any/2?.9:1.18;for(const[k,o,a]of SOFT){const p=swept(px,bx,k,o);p.addPath(swept(px,low,k,o*.5));
+    for(const[X,Y,i,j,o1,o0]of tr){const t=new Path2D();if(o1==35){/* a fir: a tapering shape with a jagged edge */const L=(o0==35?150*(.74+hash(i*3+7,j*5+1)*.56):128)*k,n=6,U=[],V=[];for(let z=0;z<=n;z++){const f=z/n,w=(1-f)*(24+o*20),cx=X+6+L*SX*f*1.15,cy=Y+L*SY*f*1.15;U.push([cx-w*.25+5,cy-w*.62],[cx+4,cy-w*.42]);V.push([cx-w*.25+5,cy+w*.62],[cx+4,cy+w*.42])}[...U,...V.reverse()].forEach((p,z)=>z?t.lineTo(...p):t.moveTo(...p));t.closePath()}
+      else{/* the trunk's line on the ground, then the crown as a cluster of leaf masses at the end of it */const L=70*k,cx=X+L*SX,cy=Y+L*SY;t.moveTo(X-3,Y-4);t.lineTo(cx,cy-7);t.lineTo(cx,cy+5);t.lineTo(X+3,Y+4);t.closePath();
+      for(let z=0;z<11;z++){const a=z/11*6.2832+hash(i,z)*.5,r=z<8?1:.4,rr=(11+hash(z,j+i)*7)*(k*2-1)+o*20,x=cx+6+Math.cos(a)*25*r,y=cy+Math.sin(a)*11*r;t.moveTo(x+rr,y);t.ellipse(x,y,rr,rr*.52,0,0,6.2832)}t.moveTo(cx+34,cy);t.ellipse(cx+6,cy,28,12,0,0,6.2832)}p.addPath(t)}
+    g.fillStyle='rgba('+col+','+a*st+')';g.fill(p,'nonzero');yield 1}
   walls(g,Z.W.filter(nr).map(([a,b,c,d])=>[px(c,b),px(c,d),px(a,d)]),'18,16,10');
   /* roots */g.fillStyle='rgba(12,14,8,.20)';g.beginPath();for(const[X,Y]of tr)for(const r of[17,11,7]){g.moveTo(X+r+2,Y+2);g.ellipse(X+2,Y+2,r,r*.42,0,0,6.2832)}g.fill();yield 1}
 
-R.ground=function*(g,E){if(!E.D||!R.ready)return;yield*desert(g,E);if(GON||SON)yield*sol(g,E)};
+R.ground=function*(g,E){if(!E.D||!R.ready)return;if(GON||SON)yield*land(g,E);yield*desert(g,E)};
+/* figures (heroes, townspeople, monsters): each finished cell of world/figclear.js gets the light of the land once, when it is made. The body is taken as a
+   rounded shape grown from its outline: the side toward the upper left is lit and a little warm, the far side and the lower part fall into cool shade. Thin
+   things (blades, bows, horns, legs of spiders) are too slight to have a far side and stay as bright as they were. d: the cell's pixels, fl: drawn mirrored */
+let FB=null;
+if(FON)R.figure=(d,W,H,fl)=>{const n=W*H;if(!FB||FB.length<n*5)FB=new Float32Array(n*5);const A=FB.subarray(0,n),B=FB.subarray(n,2*n),S=FB.subarray(2*n,3*n),M=FB.subarray(3*n,4*n),V=FB.subarray(4*n,5*n);
+  let y0=H,y1=-1;for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const a=d[i*4+3];A[i]=a/255;if(a>40){if(y<y0)y0=y;y1=y}}if(y1<y0)return;const h=y1-y0+1;if(h<10)return;
+  /* mean over a (2r+1) square, twice, for a round fall-off */
+  const mean=(I,O,r)=>{const q=1/(2*r+1);for(let y=0;y<H;y++){const o=y*W;let t=0;for(let x=0;x<r&&x<W;x++)t+=I[o+x];for(let x=0;x<W;x++){if(x+r<W)t+=I[o+x+r];if(x>r)t-=I[o+x-r-1];M[o+x]=t*q}}
+    for(let x=0;x<W;x++){let t=0;for(let y=0;y<r&&y<H;y++)t+=M[y*W+x];for(let y=0;y<H;y++){if(y+r<H)t+=M[(y+r)*W+x];if(y>r)t-=M[(y-r-1)*W+x];O[y*W+x]=t*q}}};
+  const r=Math.max(2,Math.round(h*.055));mean(A,B,r);mean(B,S,r);/* and broader, for the turn of the whole body */const r2=Math.max(3,Math.round(h*.12));mean(S,B,r2);mean(B,V,r2);const sx=fl?-1:1,g=r*.75,g2=r2*1.15;
+  for(let y=Math.max(1,y0);y<=Math.min(H-2,y1);y++){const v=(y-y0)/h,low=v>.62?(v-.62)/.38:0;for(let x=1,i=y*W+1;x<W-1;x++,i++){const k=i*4;if(!d[k+3])continue;const s=S[i];let b=(s-.34)/.36;/* how much body there is round here */if(b<=0)continue;if(b>1)b=1;
+    let l=((S[i+1]-S[i-1])*sx*.80+(S[i+W]-S[i-W])*.60)*g+((V[i+1]-V[i-1])*sx*.80+(V[i+W]-V[i-W])*.60)*g2;l=l>1?1:l<-1?-1:l;
+    const lu=d[k]*.3+d[k+1]*.59+d[k+2]*.11,p=lu>205?.25:lu>145?1-(lu-145)*.0125:1;/* bright steel and light hair keep most of their light on the far side too: a blade in front of the body must stand out */
+    let f=1+(l>0?l*.34:l*.52*p)*b-low*low*.13*b*p,w=l*b*.055;if(f<.56)f=.56;const R0=d[k]*(f+w),G=d[k+1]*f,B0=d[k+2]*(f-w);d[k]=R0>250?250:R0;d[k+1]=G>250?250:G;d[k+2]=B0>250?250:B0}}};
+if(FON&&window.FIGS)FIGS.LOOK.day=.34;/* their shadows, as firm as those of the houses */
 R.src=p=>BON&&ONE.has(p)?p+'r':p;/* a single picture with its light, by path without the ending */
 })();

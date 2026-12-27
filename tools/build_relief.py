@@ -75,6 +75,15 @@ HOUSE = {
  'cottage': dict(top=[[(130,14),(340,88),(245,252),(0,194)]], half=[[(125,80),(178,54),(217,115),(167,146)]],
    shade=[[(245,256),(342,92),(396,192),(374,206),(377,382),(248,418)], [(295,12),(327,8),(320,86),(295,88)]],
    cast=[(.68, [(0,196),(246,252),(244,284),(20,224)]), (.70, [(167,147),(217,116),(262,136),(204,170)]), (.78, [(246,258),(342,95),(396,194),(374,210),(344,132),(256,280)])])}
+HOUSE.update({
+ 'inn': dict(top=[[(180,0),(560,120),(430,306),(300,265),(55,200)]], half=[[(185,75),(245,45),(279,105),(225,136)], [(350,125),(410,100),(448,165),(395,202)]],
+   shade=[[(433,306),(550,130),(640,236),(606,256),(606,520),(445,587),(430,420)], [(500,30),(544,28),(536,120),(502,142)]],
+   cast=[(.70, [(55,200),(210,250),(300,265),(430,306),(430,332),(300,292),(75,238)]), (.76, [(80,312),(430,422),(430,446),(85,338)]), (.72, [(225,136),(279,105),(322,118),(262,162)]), (.72, [(395,202),(448,165),(492,182),(426,228)]), (.80, [(435,306),(550,135),(640,238),(606,258),(550,176),(456,332)]), (.80, [(445,430),(606,356),(606,376),(445,456)])]),
+ 'store': dict(half=[[(145,70),(330,0),(478,205),(270,298)]], top=[[(285,65),(365,85),(325,150),(275,120)]], shade=[[(268,300),(478,206),(470,342),(260,454),(255,400)], [(325,150),(362,92),(395,130),(378,180),(330,195)]],
+   cast=[(.76, [(270,298),(478,205),(470,250),(275,346)]), (.78, [(10,205),(140,75),(265,290),(262,310),(140,105),(25,222)]), (.72, [(378,180),(394,130),(428,150),(406,196)])]),
+ 'guard': dict(half=[[(235,285),(395,230),(465,325),(280,398)]], shade=[[(272,400),(458,338),(470,524),(420,548),(276,562)], [(225,262),(400,205),(400,226),(225,286)], [(310,130),(402,108),(400,216),(310,216)], [(310,22),(378,116),(350,132),(312,110)]],
+   lift=[[(400,388),(470,380),(480,512),(425,540),(400,522)]], cast=[(.72, [(10,330),(280,400),(255,432),(25,372)]), (.74, [(280,400),(465,330),(456,366),(280,432)]), (.74, [(225,286),(400,226),(410,250),(235,308)])]),
+ 'hall': dict(top=[[(100,35),(420,145),(305,286),(10,186)]], shade=[[(308,290),(425,145),(476,215),(462,380),(330,462)]], cast=[(.78, [(50,212),(305,286),(305,334),(60,292)]), (.84, [(320,300),(430,170),(460,230),(440,330),(340,360)])])})
 def t1(d=0, lift=()): return dict(lift=list(lift), half=[[(85,72),(200,75),(280,48),(410,202),(325,276),(240,252)]], top=[[(205+d,105),(285+d,74),(246+d,142)]],
    shade=[[(232+d,292),(322+d,272),(408+d,212),(402+d,446),(300+d,486),(222+d,506)], [(248+d,154),(290+d,88),(327+d,112),(312+d,182),(252+d,196)], [(166+d,28),(203+d,20),(200+d,76),(166+d,80)]],
    cast=[(.68, [(236+d,286),(325+d,276),(408+d,204),(402+d,238),(330+d,302),(240+d,318)]), (.66, [(55,328),(200+d,350),(214+d,368),(206+d,378),(60,358)]), (.70, [(310+d,182),(326+d,110),(374+d,140),(350+d,190)]), (.76, [(300+d,302),(402+d,278),(402+d,298),(300+d,326)]), (.78, [(10,190),(82,90),(150,232),(150,250),(82,118),(24,200)])])
@@ -87,6 +96,13 @@ B['tbld2'] = [
    shade=[[(246,276),(388,212),(392,396),(246,459)], [(297,38),(362,116),(357,128),(300,132)]],
    cast=[(.70, [(346,130),(350,206),(404,204),(384,164)]), (.74, [(246,126),(356,126),(350,146),(255,146)]), (.68, [(250,272),(410,206),(390,240),(248,306)]), (.78, [(30,190),(122,94),(248,272),(248,290),(122,124),(44,200)])]),
   HOUSE['cottage']]
+
+B['sbld'] = [
+  dict(half=[[(100,55),(165,85),(195,115),(150,150)]], shade=[[(286,168),(310,98),(386,185),(360,216),(356,440),(290,468),(270,330)]], lift=[[(322,215),(385,215),(385,302),(330,302)]],
+   cast=[(.76, [(12,212),(112,240),(112,272),(42,252)]), (.76, [(86,292),(250,216),(290,166),(282,202),(246,262),(170,302)]), (.74, [(180,326),(310,306),(306,334),(180,350)])]),
+  dict(half=[[(125,50),(300,80),(386,215),(235,256)]], shade=[[(235,266),(386,218),(366,300),(372,482),(232,524)]],
+   cast=[(.74, [(235,258),(388,215),(372,252),(235,298)]), (.76, [(55,310),(230,350),(372,310),(372,332),(230,378),(55,338)]), (.80, [(10,226),(120,70),(235,262),(230,286),(120,106),(30,232)])]),
+  dict(shade=[[(233,236),(315,83),(387,190),(368,332),(232,370),(224,245)]], cast=[(.76, [(5,176),(95,202),(145,156),(212,242),(212,268),(145,184),(90,228),(30,204)])])]
 
 def poly(sz, p, blur):
     S = 3; im = Image.new('L', (sz[0]*S, sz[1]*S)); ImageDraw.Draw(im).polygon([(x*S, y*S) for x, y in p], fill=255)
@@ -144,7 +160,7 @@ def singles():
     J = [(f'shop/low/{k}{t}', b) for k, b in LOW.items() for t in ('', '-o')]
     for k, b in HOUSE.items():
         if k != 'cottage': J.append((f'town/{k}', b))
-        for t in ('ajar', 'open'): J.append((f'homes/{k}-{t}', b))
+        for t in ('ajar', 'open') if os.path.exists(f'{D}/../homes/{k}-ajar.webp') else (): J.append((f'homes/{k}-{t}', b))
     with ProcessPoolExecutor(4) as x: [f.result() for f in [x.submit(single, *j) for j in J]]
 
 # ---------------------------------------------------------------- ground
@@ -200,35 +216,56 @@ def ground():
     # trodden road, 5 tiles: packed earth a step darker than the sand, dents, and flat stones pressed into it
     n = 768; H = fbm(n, 9, 5)*15+fbm(n, 80, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.500, .345, .190]); A *= (.88+.24*fbm(n, 10, 4))[..., None]; A *= (.96+.08*rng.random((n, n), np.float32))[..., None]
     stones(n, 70, 8, 23, H, A, (.60, .49, .36), .42); stones(n, 90, 3, 7, H, A, (.60, .50, .38)); I = lit(H, .62, ao=9); save('rl_road', A*np.clip(.34+.66*I, .42, 1.28)[..., None])
-def green():
-    """솔빛 섬: 풀밭, 흙길, 돌바닥"""
-    from PIL import ImageFilter
-    # grass, laid upright on the screen (not turned with the tiles): blades back to front, dark at the root and lit at the tip, in clumps of different height
-    n, S = 768, 2; N = n*S; r = np.random.default_rng(255); cl = fbm(n, 9, 3); big = fbm(n, 3, 3); hue = fbm(n, 5, 3); cl = np.clip((cl-.5)*2.6+.5, 0, 1); big = np.clip((big-.5)*2+.5, 0, 1)
-    im = Image.new('RGB', (N, N), (46, 54, 25)); d = ImageDraw.Draw(im); K = 30000; ys = np.sort(r.random(K)*n); xs = r.random(K)*n
+def blades(name, seed, ground, tip0, root0, K, hh, spread, q=80):
+    """plants that stand up on the screen (not turned with the tiles), 384 game px at 3 px each: back to front, dark at the root and lit at the tip, in clumps"""
+    n, S = 768, 3; N = n*S; r = np.random.default_rng(seed); wd = lambda c, g: np.clip((c-.5)*g+.5, 0, 1)
+    global rng; rng = np.random.default_rng(seed); cl = wd(fbm(n, 9, 3), 2.6); big = wd(fbm(n, 3, 3), 2); hue = fbm(n, 5, 3); e = fbm(n, 60, 3)
+    b = np.array(ground)*(.8+.4*fbm(n, 12, 4))[..., None]*lit(e*3+fbm(n, 90, 3)*4, .6, cast=0, ao=5)[..., None]; im = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).resize((N, N), Image.BICUBIC); d = ImageDraw.Draw(im); ys = np.sort(r.random(K)*n); xs = r.random(K)*n
     for x, y in zip(xs, ys):
-        c = cl[int(y), int(x)]; h = (8+8*c)*(.7+.6*r.random()); w = r.normal(.10, .30)*h; t = r.random(); u = hue[int(y), int(x)]
-        g = (.80+.18*c+.24*(t-.5)+(.34 if r.random() < .16 else 0))*(.90+.2*big[int(y), int(x)]); tip = np.array([104+44*(u-.4)+14*t, 124+10*u, 50+6*t])*g; root = np.array([40, 48, 21])*(.85+.2*c)
+        c = cl[int(y), int(x)]
+        if spread and c < spread*(.6+.8*r.random()): continue
+        h = hh*(1+c)*(.7+.6*r.random()); w = r.normal(.10, .30)*h; t = r.random(); u = hue[int(y), int(x)]
+        g = (.80+.18*c+.20*(t-.5)+(.20 if r.random() < .16 else 0))*(.90+.2*big[int(y), int(x)]); tip = (np.array(tip0)+np.array([44*(u-.4)+14*t, 10*u, 6*t]))*g; root = np.array(root0)*(.85+.2*c)
         for ox in (-n, 0, n):
             for oy in (-n, 0, n):
                 if not(-30 < x+ox < n+30 and -5 < y+oy < n+35): continue
                 p0 = ((x+ox)*S, (y+oy)*S); p1 = ((x+ox+w*.35)*S, (y+oy-h*.55)*S); p2 = ((x+ox+w)*S, (y+oy-h)*S)
-                d.line([p0, p1], fill=tuple(int(v) for v in root*.68+tip*.32), width=4); d.line([p1, p2], fill=tuple(int(v) for v in tip), width=3 if h > 12 else 2)
-    a = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32)/255
-    sh = lit(nd.gaussian_filter(cl, 5, mode='wrap')*10, .55, ao=14); a = a*np.clip(.45+.55*sh, .6, 1.2)[..., None]; save('rl_grass', a, 80)
-    # trodden earth, 5 tiles
-    H = fbm(n, 9, 5)*17+fbm(n, 60, 3)*3.6+fbm(n, 190, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.430, .322, .208]); A *= (.86+.28*fbm(n, 10, 4))[..., None]; A *= (.95+.10*rng.random((n, n), np.float32))[..., None]
-    stones(n, 46, 7, 17, H, A, (.47, .43, .36), .44); stones(n, 210, 2.5, 7, H, A, (.42, .37, .30)); I = lit(H, .66, ao=9); save('rl_path', A*np.clip(.32+.68*I, .40, 1.30)[..., None])
-    # cobbles, 4 tiles: rounded stones packed close (relaxed cells), moss and earth in the joints
+                d.line([p0, p1], fill=tuple(int(v) for v in root*.58+tip*.42), width=6); d.line([p1, p2], fill=tuple(int(v) for v in tip), width=4 if h > 12 else 3)
+    m = n*3//2; a = np.asarray(im.resize((m, m), Image.LANCZOS), np.float32)/255; sh = lit(nd.gaussian_filter(cl, 5, mode='wrap')*10, .55, ao=14); sh = np.asarray(Image.fromarray(sh.astype(np.float32)).resize((m, m), Image.BICUBIC))
+    save(name, a*np.clip(.45+.55*sh, .6, 1.2)[..., None], q)
+def g_grass(): blades('rl_grass', 255, (46, 54, 25), (104, 124, 50), (40, 48, 21), 30000, 8, 0, 76)
+def g_dry(): blades('rl_dry', 256, (104, 76, 46), (158, 132, 66), (74, 56, 30), 30000, 7, .30, 76)
+def g_dark(): blades('rl_dark', 257, (50, 44, 28), (82, 92, 42), (30, 33, 17), 30000, 7, .20, 76)
+def g_snow():
+    n = 768; yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)/n; warp = fbm(n, 4, 3)*.6; ph = (xx*9+yy*4+warp*7)*2*np.pi; saw = .5+.5*np.sin(ph+.6*np.sin(ph)); amp = np.clip(fbm(n, 4, 3)*2.8-.95, .03, 1)
+    H = saw*amp*8+fbm(n, 5, 4)*34+fbm(n, 70, 3)*2.4; A = np.ones((n, n, 3), np.float32)*np.array([.735, .775, .83]); stones(n, 16, 4, 11, H, A, (.52, .55, .60), .8); I = lit(H, .62, ao=10); I = np.clip(.30+.70*I, .5, 1.2)[..., None]
+    o = A*I; o = o+(1-np.clip(I, .5, 1))*np.array([-.02, .02, .10]); sp = (rng.random((n, n)) > .9985)[..., None]; save('rl_snow', np.clip(np.where(sp, 1., o), 0, 1), 84)
+def cells(n, count, w):
+    """close-packed cells (relaxed), tileable: distance to the nearest joint, cell number, warped points, middles"""
     from scipy.spatial import cKDTree
-    P = rng.random((330, 2))*n; yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); wx = (fbm(n, 20, 3)-.5)*12; wy = (fbm(n, 20, 3)-.5)*12; G = np.stack([(xx+wx) % n, (yy+wy) % n], -1).reshape(-1, 2)
+    P = rng.random((count, 2))*n; yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); G = np.stack([(xx+(fbm(n, 20, 3)-.5)*w) % n, (yy+(fbm(n, 20, 3)-.5)*w) % n], -1).reshape(-1, 2)
     for _ in range(9):
         k = cKDTree(P % n, boxsize=n).query(G[::7])[1]; q = G[::7]-P[k]; q = (q+n/2) % n-n/2; m = np.maximum(np.bincount(k, minlength=len(P)), 1); P = (P+np.stack([np.bincount(k, q[:, 0], len(P))/m, np.bincount(k, q[:, 1], len(P))/m], -1)) % n
-    dd, k = cKDTree(P, boxsize=n).query(G, k=2); e = ((dd[:, 1]-dd[:, 0])/2).reshape(n, n).astype(np.float32); k = k[:, 0].reshape(n, n)
+    dd, k = cKDTree(P, boxsize=n).query(G, k=2); return ((dd[:, 1]-dd[:, 0])/2).reshape(n, n).astype(np.float32), k[:, 0].reshape(n, n), G, P
+def g_rock():  # light only (grey = as it was): cracked ground, laid over the volcanic soil so its colours and glowing cracks stay
+    n = 768; e, k, G, P = cells(n, 46, 60); b = np.clip((e-1)/9, 0, 1); b = np.sqrt(1-(1-b)**2); tl = rng.random((len(P), 2))-.5; q = G.reshape(n, n, 2)-P[k]; q = (q+n/2) % n-n/2
+    H = b*6+(q*tl[k]).sum(-1)*.05*b+fbm(n, 9, 5)*16+fbm(n, 60, 3)*4; A = np.ones((n, n, 3), np.float32)*.5; stones(n, 90, 4, 14, H, A, (.52, .51, .50), .8); save('rl_rock', A*np.clip(I0(lit(H, .72, ao=9)), .3, 1.7)[..., None], 82)
+I0 = lambda x: 1+(x-1)*.85
+def green():
+    """풀밭, 흙길, 돌바닥, 마른 풀, 숲 바닥, 눈밭, 화산 바닥"""
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as x: [f.result() for f in [x.submit(g) for g in (g_grass, g_dry, g_dark, g_snow, g_rock, g_path)]]
+def g_path():
+    n = 768
+    # trodden earth, 5 tiles
+    H = fbm(n, 9, 5)*17+fbm(n, 60, 3)*3.6+fbm(n, 190, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.430, .322, .208]); A *= (.86+.28*fbm(n, 10, 4))[..., None]; A *= (.95+.10*rng.random((n, n), np.float32))[..., None]
+    stones(n, 46, 7, 17, H, A, (.47, .43, .36), .44); stones(n, 210, 2.5, 7, H, A, (.42, .37, .30)); I = lit(H, .66, ao=9); save('rl_path', A*np.clip(.42+.58*I, .5, 1.25)[..., None])
+    # cobbles, 4 tiles: rounded stones packed close (relaxed cells), moss and earth in the joints
+    e, k, G, P = cells(n, 330, 12)
     b = np.clip((e-2.2)/10, 0, 1); b = np.sqrt(1-(1-b)**2); L = rng.random(len(P)); tl = rng.random((len(P), 2))-.5; q = G.reshape(n, n, 2)-P[k]; q = (q+n/2) % n-n/2
     H = b*(9+5*L[k])+(q*tl[k]).sum(-1)*.10*b+fbm(n, 40, 4)*3; tone = (.84+.30*rng.random(len(P)))[k]; warm = rng.random(len(P))[k]
     A = np.stack([.505+.045*warm, .485+.015*warm, .450-.030*warm], -1)*tone[..., None]; m = np.clip(b*3, 0, 1)[..., None]; moss = np.clip((fbm(n, 5, 4)-.46)*7, 0, 1)[..., None]
-    J = np.array([.25, .215, .155])*(1-moss)+np.array([.25, .30, .13])*moss; A = A*m+J*(1-m); A *= (.92+.16*fbm(n, 30, 3))[..., None]; I = lit(H, .74, ao=8); save('rl_cob', A*np.clip(.28+.72*I, .36, 1.28)[..., None])
+    J = np.array([.31, .275, .21])*(1-moss)+np.array([.29, .33, .17])*moss; A = A*m+J*(1-m); A *= (.92+.16*fbm(n, 30, 3))[..., None]; I = lit(H, .74, ao=8); save('rl_cob', A*np.clip(.40+.60*I, .46, 1.22)[..., None])
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else ''
     for k, f in (('bld', buildings), ('one', singles), ('ground', ground), ('green', green)):

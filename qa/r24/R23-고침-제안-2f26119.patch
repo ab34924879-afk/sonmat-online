@@ -1,0 +1,122 @@
+diff -ru a/tools/flow/r23.test.js b/tools/flow/r23.test.js
+--- a/tools/flow/r23.test.js	2026-12-27 14:08:14.560428033 +0000
++++ b/tools/flow/r23.test.js	2026-12-27 14:08:14.591412982 +0000
+@@ -13,7 +13,9 @@
+ test('entered body is not expired while crossing', () => { const f=make(); const a=f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.2,bodyWidth:1,now:0}); assert.equal(f.enter({corridorId:'c',id:'a',token:a.token,now:.1}),true); assert.equal(f.poll({corridorId:'c',id:'a',now:99}).status,'granted'); assert.equal(f.renew({corridorId:'c',id:'a',token:a.token,now:99}),true); });
+ test('opposing-direction queue preserves FIFO while same-direction occupants share access', () => { const f=make(); const a=f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.5,bodyWidth:.5,now:0}); const b=f.request({id:'b',corridorId:'c',direction:1,corridorWidth:1.5,bodyWidth:.5,now:.05}); assert.equal(b.status,'granted'); f.request({id:'c',corridorId:'c',direction:-1,corridorWidth:1.5,bodyWidth:.5,now:.1}); f.request({id:'d',corridorId:'c',direction:-1,corridorWidth:1.5,bodyWidth:.5,now:.2}); f.release({corridorId:'c',id:'a',token:a.token,now:.3}); assert.equal(f.poll({corridorId:'c',id:'c',now:.3}).status,'queued'); f.release({corridorId:'c',id:'b',token:b.token,now:.4}); assert.deepEqual(f.snapshot('c',.4).occupants.map(x=>x.id),['c','d']); });
+ test('rejects corridor geometry mutation during active use', () => { const f=make(); f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.2,bodyWidth:1,now:0}); assert.throws(()=>f.request({id:'b',corridorId:'c',direction:1,corridorWidth:1.4,bodyWidth:.3,now:.1}),/width changed/); });
+-test('direction reversal resets queue priority', () => { const f=make(); f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.1,bodyWidth:.9,now:0}); f.request({id:'b',corridorId:'c',direction:1,corridorWidth:1.1,bodyWidth:.9,now:.1}); f.request({id:'b',corridorId:'c',direction:-1,corridorWidth:1.1,bodyWidth:.9,now:.2}); const q=f.snapshot('c',.2).queue.find(x=>x.id==='b'); assert.equal(q.requestedAt,.2); });
++test('direction reversal resets queue priority', () => { const f=make(); const a=f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.1,bodyWidth:.9,now:0}); f.enter({corridorId:'c',id:'a',token:a.token,now:.05}); f.request({id:'b',corridorId:'c',direction:1,corridorWidth:1.1,bodyWidth:.9,now:.1}); assert.equal(f.request({id:'b',corridorId:'c',direction:-1,corridorWidth:1.1,bodyWidth:.9,now:.2}).status,'queued'); const q=f.snapshot('c',.2).queue.find(x=>x.id==='b'); assert.equal(q.requestedAt,.2); });
++test('opposite side is served within the wait limit while others keep coming', () => { const f=make(); let A=[],k=0,got=null; for(let t=0;t<60&&got==null;t+=.1){ if(t>=k*.8){const id='a'+k++; A.push({id,at:null});} for(const a of A){ const r=a.at==null?f.request({id:a.id,corridorId:'c',direction:1,corridorWidth:2,bodyWidth:.6,now:t}):null; if(r&&r.token){a.at=t;a.t=r.token;f.enter({corridorId:'c',id:a.id,token:a.t,now:t});} if(a.at!=null&&t-a.at>=2){f.release({corridorId:'c',id:a.id,token:a.t,now:t});a.out=1;} } A=A.filter(a=>!a.out); if(t>=1&&f.request({id:'z',corridorId:'c',direction:-1,corridorWidth:2,bodyWidth:.6,now:t}).token)got=t-1; } assert.ok(got!=null&&got<8,'waited '+got); });
++test('an entity that vanished inside is dropped when the caller renews', () => { const f=new FlowTraffic({leaseSeconds:2,enteredLeaseSeconds:5}); const a=f.request({id:'a',corridorId:'c',direction:1,corridorWidth:2,bodyWidth:.6,now:0}); f.enter({corridorId:'c',id:'a',token:a.token,now:.1}); assert.equal(f.request({id:'z',corridorId:'c',direction:-1,corridorWidth:2,bodyWidth:.6,now:3}).status,'queued'); assert.equal(f.request({id:'z',corridorId:'c',direction:-1,corridorWidth:2,bodyWidth:.6,now:5.2}).status,'granted'); });
+ test('queued request can be cancelled without releasing occupants', () => { const f=make(); f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.1,bodyWidth:.9,now:0}); f.request({id:'b',corridorId:'c',direction:-1,corridorWidth:1.1,bodyWidth:.9,now:.1}); assert.equal(f.cancel({corridorId:'c',id:'b'}),true); assert.equal(f.poll({corridorId:'c',id:'b',now:.2}).status,'unknown'); assert.equal(f.snapshot('c',.2).occupants.length,1); });
+ 
+ test('expired pre-entry reservation is cleared before same entity retries', () => { const f=make(); const a=f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.2,bodyWidth:1,now:0}); assert.equal(a.status,'granted'); const b=f.request({id:'a',corridorId:'c',direction:-1,corridorWidth:1.2,bodyWidth:1,now:2.1}); assert.equal(b.status,'granted'); assert.equal(b.direction,-1); });
+@@ -23,4 +25,4 @@
+ test('same-direction requests are both admitted without single-file throttling', () => { const f=make(); const a=f.request({id:'a',corridorId:'c',direction:1,corridorWidth:1.2,bodyWidth:.5,now:0}); const b=f.request({id:'b',corridorId:'c',direction:1,corridorWidth:1.2,bodyWidth:.5,now:.1}); assert.equal(a.status,'granted'); assert.equal(b.status,'granted'); assert.equal(f.snapshot('c').occupants.length,2); });
+ test('batch dispatch grants nearest entrance entity first independent of request order', () => { const f=make(); f.request({id:'far',corridorId:'c',direction:1,corridorWidth:2,bodyWidth:.5,distanceToEntrance:8,now:0,deferGrant:true}); f.request({id:'near',corridorId:'c',direction:1,corridorWidth:2,bodyWidth:.5,distanceToEntrance:1,now:0,deferGrant:true}); const got=f.flush(.01); assert.equal(got[0].id,'near'); assert.equal(got[1].id,'far'); });
+ test('opposing request waits while same-direction flow continues', () => { const f=make(); f.request({id:'a',corridorId:'c',direction:1,corridorWidth:2,bodyWidth:.5,now:0}); f.request({id:'b',corridorId:'c',direction:1,corridorWidth:2,bodyWidth:.5,now:.1}); assert.equal(f.request({id:'c',corridorId:'c',direction:-1,corridorWidth:2,bodyWidth:.5,now:.2}).status,'queued'); assert.equal(f.snapshot('c').occupants.length,2); });
+-console.log(`${passed}/17 reservation tests passed`);
++console.log(`${passed}/19 reservation tests passed`);
+diff -ru a/world/corridors.js b/world/corridors.js
+--- a/world/corridors.js	2026-12-27 14:08:14.547487897 +0000
++++ b/world/corridors.js	2026-12-27 14:10:28.357405743 +0000
+@@ -39,20 +39,23 @@
+   // Label connected wide waiting/room regions before expanding their influence.
+   const region = new Int32Array(n); region.fill(-1);
+   let regionCount = 0;
+-  for (let i = 0; i < n; i++) if (wide[i] && region[i] < 0) {
++  // The knot where narrow ways meet is a little wider than the ways themselves. A spot smaller than a waiting room is part of the junction, not a room.
++  const roomCells = Math.max(2, Math.ceil(wideCells / 2));
++  for (let i = 0; i < n; i++) if (wide[i] && region[i] === -1) {
+     const q = [i]; region[i] = regionCount;
+     for (let h = 0; h < q.length; h++) {
+       const k = q[h], x = k % width, y = (k / width) | 0;
+       for (const j of [x ? k - 1 : -1, x + 1 < width ? k + 1 : -1, y ? k - width : -1, y + 1 < height ? k + width : -1]) {
+-        if (j >= 0 && wide[j] && region[j] < 0) { region[j] = regionCount; q.push(j); }
++        if (j >= 0 && wide[j] && region[j] === -1) { region[j] = regionCount; q.push(j); }
+       }
+     }
++    if (q.length < roomCells) { for (const k of q) region[k] = -2; continue; }
+     regionCount++;
+   }
+   // Propagate room labels only across passable cells. Unlabelled passable cells
+   // between distinct rooms form the bottleneck; walls are never crossed.
+-  const label = region.slice(), step = new Int32Array(n), reach = Math.max(0, wideCells - 1), front = [];
+-  for (let i = 0; i < n; i++) if (wide[i]) front.push(i);
++  const label = region.map(v => v < 0 ? -1 : v), step = new Int32Array(n), reach = Math.max(0, wideCells - 1), front = [];
++  for (let i = 0; i < n; i++) if (label[i] >= 0) front.push(i);
+   for (let h = 0; h < front.length; h++) {
+     const k = front[h]; if (step[k] >= reach) continue;
+     const x = k % width, y = (k / width) | 0;
+diff -ru a/world/flow.js b/world/flow.js
+--- a/world/flow.js	2026-12-27 14:08:14.547457159 +0000
++++ b/world/flow.js	2026-12-27 14:08:14.587996295 +0000
+@@ -7,11 +7,13 @@
+  * Game integration is deliberately deferred until the model passes tests.
+  */
+ class FlowTraffic {
+-  constructor({ clearance = 0.12, leaseSeconds = 3, maxWaitSeconds = 8 } = {}) {
++  constructor({ clearance = 0.12, leaseSeconds = 3, maxWaitSeconds = 8, enteredLeaseSeconds = Infinity } = {}) {
+     if (!(clearance >= 0) || !(leaseSeconds > 0) || !(maxWaitSeconds > 0)) throw new RangeError('invalid traffic settings');
+     this.clearance = clearance;
+     this.leaseSeconds = leaseSeconds;
+     this.maxWaitSeconds = maxWaitSeconds;
++    // Set this (for example 5) when the caller renews everybody inside on every tick: whoever is no longer renewed is gone.
++    this.enteredLeaseSeconds = enteredLeaseSeconds;
+     this.corridors = new Map();
+     this.sequence = 0;
+   }
+@@ -32,7 +34,12 @@
+     const c = this._corridor(corridorId, corridorWidth);
+     this._expire(c, now);
+     if (bodyWidth + this.clearance > c.width + 1e-6) return { status: 'too_wide', token: null };
+-    if (c.occupants.has(id)) return { status: 'occupied', token: c.occupants.get(id).token };
++    const held = c.occupants.get(id);
++    if (held && !held.entered && held.direction !== direction) {
++      // Turned round before it went in: it gives its place back and queues again.
++      c.occupants.delete(id);
++      if (!c.occupants.size) c.direction = null;
++    } else if (held) return { status: 'occupied', token: held.token };
+     const prior = c.queue.get(id);
+     if (!prior) c.queue.set(id, { id, direction, bodyWidth, distanceToEntrance: Number.isFinite(distanceToEntrance) ? Math.max(0, distanceToEntrance) : Infinity, requestedAt: now, seq: ++this.sequence, token: null });
+     else if (prior.direction !== direction) {
+@@ -40,6 +47,7 @@
+       c.queue.delete(id);
+       c.queue.set(id, { id, direction, bodyWidth, distanceToEntrance: Number.isFinite(arguments[0].distanceToEntrance) ? Math.max(0, arguments[0].distanceToEntrance) : Infinity, requestedAt: now, seq: ++this.sequence, token: null });
+     } else { prior.bodyWidth = bodyWidth; if (Number.isFinite(distanceToEntrance)) prior.distanceToEntrance = Math.max(0, distanceToEntrance); }
++    c.queue.get(id).seenAt = now;
+     if (deferGrant) return { status: 'queued', token: null };
+     return this._grant(c, now, id);
+   }
+@@ -53,6 +61,11 @@
+       queued.sort((a, b) => a.requestedAt - b.requestedAt || a.seq - b.seq);
+       c.direction = queued[0].direction;
+     }
++    // Fairness: once somebody opposite has waited maxWaitSeconds nobody new is let in, the way empties and turns.
++    if (c.occupants.size && queued.some(item => item.direction !== c.direction && now - item.requestedAt >= this.maxWaitSeconds)) {
++      const own = c.occupants.get(requestedId);
++      return own ? { status: 'granted', token: own.token, direction: own.direction, expiresAt: own.expiresAt } : { status: 'queued', token: null };
++    }
+     const q = queued.filter(item => item.direction === c.direction)
+       .sort((a, b) => a.distanceToEntrance - b.distanceToEntrance || a.seq - b.seq);
+     for (const item of q) {
+@@ -121,6 +134,7 @@
+   }
+   poll({ corridorId, id, now }) {
+     const c = this.corridors.get(corridorId); if (!c) return { status: 'unknown' };
++    const w = c.queue.get(id); if (w) w.seenAt = now;
+     this._grant(c, now, null);
+     const o = c.occupants.get(id);
+     if (o) return { status: 'granted', token: o.token, direction: o.direction, expiresAt: o.expiresAt };
+@@ -131,7 +145,10 @@
+       // Never expire an entity already inside: that could admit opposing traffic
+       // while its body is still physically in the corridor. Release only on exit.
+       if (!o.entered && o.expiresAt <= now) c.occupants.delete(id);
++      else if (o.entered && o.expiresAt - this.leaseSeconds + this.enteredLeaseSeconds <= now) c.occupants.delete(id);
+     }
++    // A queued entity that has not asked again for a lease is gone (dead, teleported, another floor).
++    for (const [id, item] of c.queue) if (now - item.seenAt > Math.max(this.leaseSeconds, this.maxWaitSeconds)) c.queue.delete(id);
+     if (!c.occupants.size) c.direction = null;
+   }
+   snapshot(corridorId, now = 0) {

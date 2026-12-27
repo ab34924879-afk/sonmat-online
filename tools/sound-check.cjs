@@ -19,10 +19,10 @@ for(const mobile of [false,true]){
  }
  for(const f of fs.readdirSync('audio/sfx'))if(f.endsWith('.wav'))SND.SB[f.slice(0,-4)]={};
  assert.equal(pk.nine.mq,+mobile);assert.equal(pk.lim,2);
- const music=new Set([pk.nine.boss]);
- for(const [k,z] of [['town','여명'],['town','솔빛'],['town','붉은모래'],['town','서리'],['plains',''],['dungeon',''],['harbor',''],['ember','']])music.add(pk.nine.pick(k,z,{P:c.P,mobs:[],lay:0,now:10}));
- assert.equal(music.size,9);for(const t of music)assert(fs.existsSync('audio/bgm/'+t+'.mp3'),t);
- assert(fs.existsSync('audio/'+pk.MUS.src));
+ assert.equal(pk.login,false);assert.equal(pk.nine.on,false);
+ const music=new Set(Object.values(vm.runInContext('('+/BGM=(\{[^}]*\})/.exec(html)[1].replace(/\/\*.*?\*\//g,'')+')',vm.createContext({S2:c.SND2}))));
+ for(const [k,z] of [['town','여명'],['town','솔빛'],['town','붉은모래'],['town','서리'],['plains',''],['dungeon',''],['harbor',''],['ember','']])assert.equal(pk.nine.pick(k,z,{P:c.P,mobs:[],lay:0,now:10}),null);
+ assert.equal(music.size,16);for(const t of music)assert(fs.existsSync('audio/bgm/'+t+'.mp3'),t);
  for(const [type,t] of Object.entries(MT)){
   assert(SND.VO[type],type);audio.currentTime+=.5;
   const o={type,mob:{type,t,x:1,y:1},w:'sword',h:t.h,big:t.boss};
@@ -44,7 +44,7 @@ for(const mobile of [false,true]){
   audio.currentTime++;e.length=0;for(let i=0;i<count;i++)SND.play('hit',{type:'orc',w:'sword'});
   assert.equal(e.filter(x=>x.startsWith('hit_flesh')).length,3);
   audio.currentTime++;e.length=0;for(let i=0;i<count;i++)SND.play('hurt',{by:'scorp'});
-  assert.equal(e.filter(x=>x.includes('scorpion_hit')).length,3)
+  assert(!e.some(x=>x.includes('scorpion_hit')))
  }
  console.log({mobile,monsters:Object.keys(MT).length,tracks:music.size,newSamples:n.files().length+pk.files().length});
  // Force each variant, including legacy spell routes when enhanced banks are not selected.

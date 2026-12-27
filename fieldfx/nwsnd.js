@@ -38,6 +38,8 @@ const standard=![...Object.keys(defaults)].some(k=>params.has(k));
 for(const [k,v] of Object.entries(defaults))if(!params.has(k))params.set(k,v);
 const search='?'+params.toString();
 const q=(k,d)=>(new RegExp('[?&]'+k+'=([0-6])(?![0-9])').exec(search)||[0,d])[1],DIR='sonmat_new/weapons/';
+/* 659-r3: 별도 승인 전에는 AI로 만든 소리(weapons/, skills/)를 부르지도 받지도 않는다. 그 자리에는 원래 게임의 소리가 난다. rights/ai-hold.csv */
+const AI_HOLD=true;
 const N={mode:+q('nw',0),ask:/[?&]nw=/.test(search),boss:q('bs','1')!='0',spirit:q('sp','1')!='0'};
 /* one new file per weapon, so the four sword blows keep their own pitch and level: [file, rate, gain]. Gains come from measuring each file against
    the sound it stands in for, not from one number for all. A two-handed sword has no new file and keeps its own sounds */
@@ -56,11 +58,11 @@ const take=(k,spread,{smp,rnd},fv=1)=>{const l=LAST[k]||0,i=l?1+(l+Math.floor(Ma
 N.R2=R2;N.G={SW,HIT,BOW,OFF,BOFF};
 N.files=()=>[...(N.spirit?[1,2,3].map(i=>GH+i):[]),...(N.ask?Object.entries(R2).filter(e=>e[0]!='rapid'&&e[0]!='bash'&&e[0]!='hurt').map(e=>e[1]).flatMap(a=>[1,2,3].map(i=>RD+a[0]+i)):[]),...(N.ask?['bow','dagger','rapier','staff','sword'].flatMap(k=>[DIR+k+'_attack',DIR+k+'_hit']):[])];
 N.set=m=>{N.mode=m;return m};
-N.swing=(w,{smp,rnd})=>{const k=w||'side',s=SW[k];if(!s||old(s[0]))return false;if(k=='staff'&&on2())return take('staff',.03,{smp,rnd});return smp(DIR+s[0]+'_attack',{rate:s[1]*rnd(.96,1.05),v:s[2]})};
+N.swing=(w,{smp,rnd})=>{const k=w||'side',s=SW[k];if(!s||old(s[0]))return false;if(k=='staff'&&on2())return take('staff',.03,{smp,rnd});if(AI_HOLD)return false;return smp(DIR+s[0]+'_attack',{rate:s[1]*rnd(.96,1.05),v:s[2]})};
 N.shoot=({smp,rnd})=>N.mode==6?take('bow3',.03,{smp,rnd}):N.mode==5?take('bow',.03,{smp,rnd}):!old('bow')&&smp(DIR+'bow_attack',{rate:rnd(.97,1.04),v:BOW,off:BOFF});
 /* o: the hit as the game tells it. Spells, monsters and duels have no weapon part here */
 N.kind=o=>!N.mode||o.sp||!o.w?'':o.w=='sword'?(o.wp=='two'?on2()?'two':'':o.wp||'sword'):o.w;
-N.hit=(o,fv,{smp,rnd})=>{const k=N.kind(o);if(k=='two')return take('two',.03,{smp,rnd},fv);return k in HIT&&smp(DIR+k+'_hit',{rate:rnd(.96,1.05),v:HIT[k]*fv,off:OFF[k]})};
+N.hit=(o,fv,{smp,rnd})=>{const k=N.kind(o);if(k=='two')return take('two',.03,{smp,rnd},fv);return !AI_HOLD&&k in HIT&&smp(DIR+k+'_hit',{rate:rnd(.96,1.05),v:HIT[k]*fv,off:OFF[k]})};
 /* the crystal beast is stone, not flesh */
 N.vo=(VO)=>{if(N.boss&&VO.sboss)VO.sboss=['crystal',0]};
 N.body=o=>N.boss&&!o.type&&o.mob&&o.mob.type=='sboss'?'sboss':o.type;
@@ -125,15 +127,15 @@ N.skills=(FX,{smp,rnd})=>{{const old=FX.buffOn;FX.buffOn=o=>{const c=N.buffOn==2
   if(o&&o.ns=='bash'){if(!(N.shieldOn&&take('bash',.03,{smp,rnd})))old(o);return}
   const id=N.skillOn&&!(o&&o.mob)&&(o&&o.ns||OWN[k]);if(N.skillOn>=2&&id=='rapid'&&take('rapid',.03,{smp,rnd}))return;
   const b=N.skillOn==4&&SK4[id]||N.skillOn==3&&SK3[id]||N.skillOn>=2&&SK2[id];if(b&&smp((b[3]||SD2)+b[0],{rate:rnd(1-b[2],1+b[2]),v:b[1]}))return;
-  const a=SK[id];if(!a||!smp(SD+a[0],{rate:rnd(1-a[2],1+a[2]),v:a[1]*(o&&o.nv||1),off:a[3]||0}))old(o)}}};
+  const a=!AI_HOLD&&SK[id];if(!a||!smp(SD+a[0],{rate:rnd(1-a[2],1+a[2]),v:a[1]*(o&&o.nv||1),off:a[3]||0}))old(o)}}};
 // The default mix only requests takes that can actually be played.
 if(standard) N.files=()=>{
  const trio=p=>[1,2,3].map(i=>p+i);
  return [...new Set([
   ...(N.spirit?trio(GH):[]),
   ...['staff','two','bow3','rapid','bash','hurt'].flatMap(k=>trio(RD+R2[k][0])),
-  ...['dagger','rapier'].map(k=>DIR+k+'_attack'),...Object.keys(HIT).map(k=>DIR+k+'_hit'),
-  ...Object.keys(SK).filter(k=>!['rapid','cast','fhit'].includes(k)).map(k=>SD+SK[k][0]),
+  ...AI_HOLD?[]:['dagger','rapier'].map(k=>DIR+k+'_attack'),...AI_HOLD?[]:Object.keys(HIT).map(k=>DIR+k+'_hit'),
+  ...AI_HOLD?[]:Object.keys(SK).filter(k=>!['rapid','cast','fhit'].includes(k)).map(k=>SD+SK[k][0]),
   SD2+SK2.cast[0],SK4.fhit[3]+SK4.fhit[0],BD+BF.buff[0],...Object.values(BF2).map(a=>BD2+a[0]),
   ...Object.values(MS5).flatMap(m=>Object.values(m).flatMap(a=>a[2]?trio(mfile(a)):[mfile(a)])),
   ...Object.values(FT.c).flatMap(a=>trio(ffile(a))),EQ[0],...trio(CP.gold[3]+CP.gold[0]),...trio(CD+CP.sip[0]),

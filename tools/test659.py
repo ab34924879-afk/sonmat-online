@@ -30,16 +30,20 @@ active=pc|mobile
 excluded=rows('rights/exclude42.csv')
 prev=set(json.loads(P('rights/fallback32.json').read_text()))
 optional={r[0] for r in excluded}
-assert len(prev)==39 and len(optional)==42 and not (optional&prev)
+assert len(prev)==30 and len(optional)==42 and not (optional&prev)
 public={p for p,s,b,v,*_ in files if v=='포함'}
-assert public==set(sha)-prev-optional and active<=public and len(public)==329
+hold={r[0] for r in rows('rights/ai-hold.csv')}
+assert len(hold)==35 and not hold&active
+assert public==set(sha)-prev-optional-hold and active<=public and len(public)==303
+allow={r[0]:r[1] for r in rows('rights/allow-audio.csv')};deny={r[0]:r[1] for r in rows('rights/deny-audio.csv')}
+assert allow=={p:sha[p] for p in public} and deny=={p:sha[p] for p in set(sha)-public} and len(deny)==107
 assert {r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in public}
 assert len([r for r in excluded if r[2]])==8
-for p,h,matches in excluded:assert sha[p]==h and set(matches.split())<=public
+for p,h,matches in excluded:assert sha[p]==h and set(matches.split())<=public|hold
 sound={r[0] for r in rows('audio/LICENSE-OPENAI-FILES.csv')}
-assert sound&active=={r[0] for r in rows('rights/sound35.csv')} and sound-active==optional
-assert len(sound&active)==35 and len({r[3] for r in rows('rights/sound35.csv')})==30
-assert {r[0] for r in rows('rights/sound-active.csv')}=={p for p in active&sound if 'sm_r2_frost' not in p}
+assert hold=={r[0] for r in rows('rights/sound35.csv')} and sound==optional|hold and not sound&active
+assert len({r[3] for r in rows('rights/sound35.csv')})==30
+assert {r[0] for r in rows('rights/sound-active.csv')}=={p for p in hold if 'sm_r2_frost' not in p}
 for r in rows('rights/sound35.csv'):assert r[4]==sha[r[0]] and all(u.startswith('https://') for u in r[-3:])
 for name in ['SongMyung-OFL','Cinzel-OFL','Three-MIT','limiter-MIT']:
  v=P('legal/'+name+'.txt').read_text().strip()
@@ -48,4 +52,12 @@ assert all(s in P('index.html').read_text() for s in ['data-pol="credits"','data
 for x in ['audio/CREDITS.md','policy/credits.html']:assert '모두 CC0' not in P(x).read_text()
 assert all('CC0' in r[3] for r in rows('rights/original-pages.csv'))
 print('PC',len(pc),'touch',len(mobile),'combined',len(active),'queries',len(queries),'Sound',len(active&sound),'web',len(public))
+# 남자 목소리 3차 후보: 청취 전이라 게임과 배포 목록에 없어야 한다
+new=rows('rights/voice659r3.csv');assert len(new)==25 and {r[0] for r in new}=={r[0] for r in rows('rights/voice659.csv')}
+for r in new:
+ assert hashlib.sha256(P('rights/listen/voice659r3/'+r[0]).read_bytes()).hexdigest()==r[-1]!=sha[r[0]],r[0]
+ assert abs(float(r[14])-float(r[15]))<=.5 and float(r[16])<=-1.5 and abs(float(r[17]))<=1.5 and abs(int(r[18])-int(r[19]))<=int(r[6])*.002,r
+for l in P('rights/keep/naan-0922be9/SHA256SUMS').read_text().splitlines():
+ h,n=l.split();assert hashlib.sha256(P('rights/keep/naan-0922be9/'+n).read_bytes()).hexdigest()==h,n
+idx=P('index.html').read_text();assert idx.count("got:1")==1 and "P.gold+=d.n;SND.play('coin',{got:1})" in idx and 'MA.rate' not in idx
 print(command('node','tools/sound-check.cjs'))

@@ -16,8 +16,11 @@ const KEEP_BUILDS=40;            // 이만큼 빌드 동안 한 번도 안 쓴 �
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'].map(u=>new Request(u,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));
 });
+// 배포에서 뺀 소리의 저장본은 새 서비스 워커가 시작될 때 지웁니다. 다른 소리, 화면, 저장 데이터는 건드리지 않습니다. (rights/deny-audio.csv 가운데 정식판에 있던 것)
+const GONE=["audio/hero/c/knight_m_heavy1.wav","audio/hero/c/knight_m_heavy2.wav","audio/hero/c/knight_m_light1.wav","audio/hero/c/knight_m_light2.wav","audio/hero/c/knight_m_light3.wav","audio/hero/c/knight_m_light4.wav","audio/hero/d/knight_m_heavy1.wav","audio/hero/d/knight_m_heavy2.wav","audio/hero/d/knight_m_light1.wav","audio/hero/d/knight_m_light2.wav","audio/hero/d/knight_m_light3.wav","audio/hero/d/knight_m_light4.wav","audio/mob/bear_c2.wav","audio/mob/boar_c3.wav","audio/mob/bone_c2.wav","audio/mob/bow_d1.wav","audio/mob/bow_d2.wav","audio/mob/bow_d3.wav","audio/mob/fire_c1.wav","audio/mob/giant_c1.wav","audio/mob/stone_c2.wav","audio/mob/stone_c3.wav"];
+const dropGone=()=>caches.open(AUDIO).then(c=>c.keys().then(ks=>Promise.all(ks.filter(k=>{const p=new URL(k.url).pathname;return GONE.some(g=>p.endsWith('/'+g))}).map(k=>c.delete(k))))).catch(()=>{});
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!KEEP.includes(k)).map(k=>caches.delete(k)))).then(dropGone).then(()=>self.clients.claim()));
 });
 
 // ---- 지금 빌드 번호 ----

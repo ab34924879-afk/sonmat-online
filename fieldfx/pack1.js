@@ -11,27 +11,30 @@ const q=(/[?&]pk1=(0|m|s)(?![a-z0-9])/.exec('')||[])[1]||'1';
 const T={bandit:['bow_release','arrow_hit'],sworm:['worm_attack','worm_hit'],scorp:['scorpion_attack','scorpion_hit']};
 /* how long before the blow the attack is heard (s): the raise that fieldfx/feel2.js draws is on screen by then */
 const LEAD={sworm:.21,scorp:.195};
-const M={on:q=='1'||q=='s',login:q=='1'||q=='m',vol:.6,T,LEAD};
+/* 659-r3: 별도 승인 전에는 AI로 만든 소리와 음악을 부르지도 받지도 않는다(rights/ai-hold.csv).
+   login이 꺼지면 음악은 정식 게임의 곡과 음량 그대로다. on은 캐릭터 목소리 -3 dB 조정에도 쓰여 그대로 둔다 */
+const AI_HOLD=true;
+const M={on:q=='1'||q=='s',login:!AI_HOLD&&(q=='1'||q=='m'),vol:.6,T,LEAD};
 const DIR={1:'pack1/',2:'pack1r2/'},pr=(/[?&]pkr=(\w+)/.exec('')||[])[1];
 M.rev=pr=='1'?1:2;
-M.files=()=>M.on?(pr=='all'?[1,2]:[M.rev]).flatMap(k=>Object.values(T).flat().map(n=>DIR[k]+n)):[];
+M.files=()=>M.on&&!AI_HOLD?(pr=='all'?[1,2]:[M.rev]).flatMap(k=>Object.values(T).flat().map(n=>DIR[k]+n)):[];
 /* ?pklog=1, tests only: [ms, 'atk' or 'hit', monster, number of the event, what became of it] */
 let eid=0;M.log=/[?&]pklog=1\b/.test(location.search)?[]:null;
 const note=(k,ty,what)=>{if(M.log)M.log.push([Math.round(performance.now()),k,ty,++eid,what])};
 M.skip=(o,why)=>{if(M.on&&o&&o.mob&&T[o.mob.type])note('atk',o.mob.type,why)};
 /* one attack sound per blow: `cue` says yes once while a blow is being raised (own: a special move, which counts by itself), `cued` tells the blow itself that it was already heard */
-M.cue=(m,left,time,own)=>{const L=LEAD[m.type];if(!M.on||!L||left>L||!own&&time-m._pk<.5)return false;m._pk=time;return true};
+M.cue=(m,left,time,own)=>{const L=LEAD[m.type];if(AI_HOLD||!M.on||!L||left>L||!own&&time-m._pk<.5)return false;m._pk=time;return true};
 M.cued=(m,time)=>{const r=time-m._pk<.6;m._pk=null;return r};
 let an=0,at=-9,ht=-9,hn=0;
 /* a crowd that keeps swinging gets softer, and an attack gives way to a blow the player has just taken. Distance, side and
    the two-at-once limit come from SND */
-M.attack=(o,{smp,now,rnd})=>{const f=M.on&&o&&o.mob&&T[o.mob.type];if(!f)return false;const t=now(),n=an*Math.exp((at-t)/1.5)+1;
+M.attack=(o,{smp,now,rnd})=>{const f=!AI_HOLD&&M.on&&o&&o.mob&&T[o.mob.type];if(!f)return false;const t=now(),n=an*Math.exp((at-t)/1.5)+1;
   const v=M.vol*Math.max(.45,1/(1+.18*Math.max(0,n-2)))*(t-ht<.06?.6:1),ok=smp(DIR[M.rev]+f[0],{rate:rnd(.97,1.03),v});note('atk',o.mob.type,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;an=n;at=t;return true};
 /* blows landing within 60 ms: the second and third are quieter, more are left out. The loudness steps count the 60 ms from the first blow,
    the limit counts the blows really played in the last 60 ms, so no 60 ms ever holds more than three (2, chosen by the operator 12-25).
    For comparing (?hl=0, ?hl=1, or PACK1.lim at run time): 0 = both count from the first blow, as before (up to five where two counts meet); 1 = both go by the last 60 ms */
 M.lim=+(/[?&]hl=([012])(?!\d)/.exec(location.search)||[0,2])[1];let hr=[];
-M.hit=(o,{smp,now,rnd})=>{const f=M.on&&o&&T[o.by];if(!f)return false;const t=now();hr=hr.filter(x=>x<=t&&t-x<.06);const n=M.lim==1?hr.length:t-ht>.06?0:hn;if(n>2||M.lim==2&&hr.length>2){note('hit',o.by,'생략: 0.06초 안의 '+(++hn)+'번째');return true}
+M.hit=(o,{smp,now,rnd})=>{const f=!AI_HOLD&&M.on&&o&&T[o.by];if(!f)return false;const t=now();hr=hr.filter(x=>x<=t&&t-x<.06);const n=M.lim==1?hr.length:t-ht>.06?0:hn;if(n>2||M.lim==2&&hr.length>2){note('hit',o.by,'생략: 0.06초 안의 '+(++hn)+'번째');return true}
   const v=M.vol*[1,.5,.35][n];if(DK.on&&DK.by[o.by])DK.hit(t);const ok=smp(DIR[M.rev]+f[1],{rate:rnd(.97,1.03),v});note('hit',o.by,ok?'재생 '+v.toFixed(2):'파일 없음, 예전 소리');if(!ok)return false;hr.push(t);if(!n)ht=t;hn=n+1;return true};
 /* 2 dB for 0.1 s, chosen by the maker's listening check (?duck=0 or ?duck=1.5 to compare, or PACK1.duck.on at run time): while a worm's blow or an arrow lands, the hero's cry and the weapon sounds
    that sound at that very moment step back by that much for 0.1 s (down in 5 ms, back up over the last 30 ms). The blow itself, the music and every other sound stay as they are.
@@ -56,7 +59,7 @@ M.MUS={src:'pack1/login.mp3',v:1.25,fin:.8,fout:.4,go:0,rest:2000,tv:.56,old:['t
 /* the nine new songs, for comparing only: ?bgm9=1, or PACK1.nine.on at run time. Off, the game plays the songs it has now.
    v: 1.2 x music .5 x master .8 = .48 of the file, the level the maker asked for; the 56% above is never applied to them.
    Places with a song of their own (desert, orc and frost wilds, volcano, sea) keep it. sm_r2_desert is for the village 붉은모래, not the desert */
-const N9={on:!/[?&]bgm9=0\b/.test(''),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_((r[23]|ab1)_|\w+_mobile_r1$)/.test(t||''),
+const N9={on:!AI_HOLD&&!/[?&]bgm9=0\b/.test(''),v:1.2,boss:'sm_r3_boss',is:t=>/^sm_((r[23]|ab1)_|\w+_mobile_r1$)/.test(t||''),
   /* AB1: the maker's reworked ember, dungeon and field songs, chosen over their R2 (?ab1=0, or PACK1.nine.ab=false at run time, for the R2). Same level.
      The maker's MP3 plays; ?ab1=wav plays the WAV they were made from, for comparing */
   ab:!/[?&]ab1=0\b/.test(''),raw:false,wav:t=>N9.raw&&/^sm_ab1_[a-z]+$/.test(t||''),gap:()=>3000+Math.random()*3000};

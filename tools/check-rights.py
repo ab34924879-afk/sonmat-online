@@ -71,9 +71,7 @@ for p,profile,method,count,unverified,category,digest in runtime:
     check(profile==expected and sha[p]==digest and int(count)==len(sources[p]),p)
     check(set(unverified.split())=={u for u in sources[p] if '미러 근거' in evidence[u][1]},p)
     if p in ai:
-        check(ai[p].startswith('기본 설정 대상')==(p in pc|touch),p)
-        if p in pc|touch:
-            check(ai[p].endswith(profile),p)
+        check(p not in pc|touch and not ai[p].startswith('기본 설정 대상'),p)
 print('PC',len(pc),'touch',len(touch),'combined',len(pc|touch),'Sound',len((pc|touch)&ai.keys()))
 
 plan=json.loads(Path('tools/sfx83.json').read_text())
@@ -110,15 +108,16 @@ for p,sr,n,before,after,old,new,oldpk,pk,digest in qa32:
     else:
         check(int(n)==m[0] and not sources[p],p)
 retired=json.loads(Path('rights/fallback32.json').read_text())
-check(len(retired)==39 and not (set(retired)&(pc|touch)),'retired paths')
+check(len(retired)==30 and not (set(retired)&(pc|touch)),'retired paths')
 compare={r[0] for r in rows('rights/exclude42.csv')}
-check(compare==set(ai)-(pc|touch) and len(compare)==42 and not compare&set(retired),'comparison-only')
-check({r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in sounds-set(retired)-compare},'public credits')
+hold={r[0] for r in rows('rights/ai-hold.csv')}
+check(compare|hold==set(ai) and not compare&hold and len(hold)==35 and not hold&(pc|touch) and len(compare)==42 and not compare&set(retired),'comparison-only')
+check({r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in sounds-set(retired)-compare-hold},'public credits')
 check(all(q in sounds and q not in retired for q in retired.values()),'fallback paths')
-print('OK: 28 vocal effects, 4 scores and 39 archived routes')
+print('OK: 28 vocal effects, 4 scores and 30 archived routes')
 
 proof=rows('rights/sound35.csv')
-check(len(proof)==35 and {r[0] for r in proof}==set(ai)&(pc|touch),'Sound scope')
+check(len(proof)==35 and {r[0] for r in proof}==hold,'Sound scope')
 check(len({r[3] for r in proof})==30,'Sound source count')
 for r in proof:
     check(sha[r[0]]==r[4] and (not r[8] or sha[r[8]]==r[9]),r[0])
@@ -136,12 +135,14 @@ current={r[0]:r[1] for r in visual}
 changed={r[0]:r for r in arena}
 check(len(arena)==3 and set(changed)=={r[0] for r in follow if r[4]=='최초 출처 미상'},'cover scope')
 for p,old,new,sha256,src in arena:
-    check(prior[p]==old and new!=old and current[p]==new,p)
+    # 결투장 그림은 main의 것을 유지한다. 새 그림은 rights/arena/candidate에서 별도 그래픽 검수를 기다린다
+    check(prior[p]==old and new!=old and current[p]==old,p)
+    check(blob('rights/arena/candidate/'+Path(p).name)==new,p)
     check(hashlib.sha256(Path('rights/arena/source.png').read_bytes()).hexdigest()==src,'source')
 for r in follow:
     if r[0] in changed:
         if '--tree' not in sys.argv:
-            check(hashlib.sha256(Path(r[0]).read_bytes()).hexdigest()==changed[r[0]][3],r[0])
+            check(blob(r[0])==changed[r[0]][1],r[0])
         continue
     check(prior[r[0]]==current.get(r[0]) and len(r[2])==64,r[0])
     if r[4]=='보관 후보 대조':

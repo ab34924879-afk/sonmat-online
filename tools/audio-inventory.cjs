@@ -22,18 +22,20 @@ for(const mobile of [false,true]){
  const voiceFiles=Array.from(c.out.urls).filter(x=>x.endsWith('?v=voice659-r2')).map(x=>x.split('?')[0]).sort();
  assert.deepStrictEqual(voiceFiles,plan.filter(x=>x.endsWith('.wav')));
  const archived=JSON.parse(fs.readFileSync('rights/fallback32.json','utf8'));
- assert.equal(Object.keys(archived).length,39);
+ assert.equal(Object.keys(archived).length,30);
  for(const [src,dest] of Object.entries(archived)){
   for(const query of ['','?v=1','?v=2'])assert.equal(c.out.playURL(src+query),dest+'?v=verified32-r1');
   assert(fs.existsSync(dest));assert(!archived[dest]);
  }
  const pk=c.PACK1;
- const music=new Set([pk.nine.boss]);
- for(const [k,z] of [['town','여명'],['town','솔빛'],['town','붉은모래'],['town','서리'],['plains',''],['dungeon',''],['harbor',''],['ember','']])music.add(pk.nine.pick(k,z,{P:c.P,mobs:[],lay:0,now:10}));
+ // Pending approval of generated music, the game plays the songs of the live build.
+ assert.equal(pk.login,false);assert.equal(pk.nine.on,false);
+ const music=new Set(Object.values(c.out.BGM));
+ for(const [k,z] of [['town','여명'],['town','솔빛'],['town','붉은모래'],['town','서리'],['plains',''],['dungeon',''],['harbor',''],['ember','']])music.add(pk.nine.pick(k,z,{P:c.P,mobs:[],lay:0,now:10})||c.out.BGM[k]);
  for(const k of ['town','sea','volcano','desert','orc'])music.add(pk.nine.pick(k,'',{P:c.P,mobs:[],lay:0,now:10})||c.out.BGM[k]);
  const scoreFiles=[...music].filter(t=>c.out.ext(t)==='.mp3?v=score32-r1').map(t=>'audio/bgm/'+t+'.mp3').sort();
  assert.deepStrictEqual(scoreFiles,plan.filter(x=>x.endsWith('.mp3')));
- const paths=[...new Set([...c.out.sfx,'audio/'+pk.MUS.src,...[...music].map(t=>'audio/bgm/'+t+'.mp3')])].sort();
+ const paths=[...new Set([...c.out.sfx,...[...music].map(t=>'audio/bgm/'+t+'.mp3')])].sort();
  for(const p of paths)assert(fs.existsSync(p),p);
  console.log(JSON.stringify({mobile,paths}));
 }

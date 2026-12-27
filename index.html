@@ -10511,14 +10511,14 @@ function midPick(e){if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.off
 addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;if(!midHeld)midPick(e);midHeld=true;midT=0},true);
 addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;midPick(e);midHeld=true;midT=0},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
-function mobAt(sx,sy){sx/=ZM;sy/=ZM;/* click area follows the body: centre at mid-height, radius grows with size (small ones keep a finger-sized minimum) */let b=null,bd=1;for(const m of FOES()){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
+function mobAt(sx,sy){sx/=ZM;sy/=ZM;/* click area follows the body: centre at mid-height, radius grows with size (small ones keep a finger-sized minimum) */let b=null,bd=1;for(const m of FOES()){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,tapH(m)*.55);const d=Math.hypot(sx-X,sy-(Y-tapH(m)*.45))/r;if(d<bd){bd=d;b=m}}return b}
 let lastMC=null;
 /* b588 PC right click: each press moves the target to the next monster under the mouse, however they overlap, and comes round to the first again.
    Only the target changes (like X): no walking, and a running attack on the old target stops. RCLK keeps the round (l: monsters in order, x/y: where the mouse was),
    so monsters that shuffle between presses do not make it bounce between the same two. */
 let RCLK=null;
 /* how far the point is from the body, 1 = edge of mobAt's click area */
-function rcD(m,sx,sy){const[X,Y]=iso(m.x,m.y);return Math.hypot(sx/ZM-X,sy/ZM-(Y-m.t.h*.45))/Math.max(24,m.t.h*.55)}
+function rcD(m,sx,sy){const[X,Y]=iso(m.x,m.y);return Math.hypot(sx/ZM-X,sy/ZM-(Y-tapH(m)*.45))/Math.max(24,tapH(m)*.55)}
 /* the monster picked by right click stays the one under the mouse for the next left or wheel click, until the mouse moves away or the target changes */
 function rcAt(sx,sy){const m=RCLK&&RCLK.m;return m&&m===target&&!m.dead&&Math.hypot(sx-RCLK.x,sy-RCLK.y)<=24&&rcD(m,sx,sy)<1?m:null}
 function rcNext(sx,sy){const ok=(m,k)=>!m.dead&&!calm(m)&&rcD(m,sx,sy)<k,now=performance.now();
@@ -10570,7 +10570,7 @@ const CURK=['hov','atk','dis','itm'];let curM=null;
 function curSet(k){if(cv._ck===k)return;cv._ck=k;for(const c of CURK)cv.classList.toggle(c,c===k);const cp=document.getElementById('curPre');if(cp)cp.style.width=cp.style.width=='5px'?'4px':'5px'}
 /* cursor-only copy of mobAt's hit test that walks just the monsters drawn this frame (MVIS, a few dozen) instead of every monster
    in the world (~7,900, ~0.4ms a call), so it is cheap enough to run each frame. Clicks and targeting still use mobAt, unchanged. */
-function curMob(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,m.t.h*.55);const d=Math.hypot(sx-X,sy-(Y-m.t.h*.45))/r;if(d<bd){bd=d;b=m}}return b}
+function curMob(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,tapH(m)*.55);const d=Math.hypot(sx-X,sy-(Y-tapH(m)*.45))/r;if(d<bd){bd=d;b=m}}return b}
 function dropAt(sx,sy){sx/=ZM;sy/=ZM;const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(Math.hypot(sx-X,sy-(Y-4))<18)return d}return null}
 function curUpd(){const q=curM;if(!q||!started||document.body.classList.contains('touch')){curSet(null);return}
   if(npcAt(q.x,q.y)||shopDoorAt(q.x,q.y)||window.HOMES&&HOMES.doorAt(q.x/ZM,q.y/ZM,0,ZM)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
@@ -16589,6 +16589,14 @@ function drawMob2D(m){const al=window.MOB_ALIAS2D&&MOB_ALIAS2D[m.type];if(!al)re
    Ranks read by size: a plain orc is as tall as the hero, its warrior bigger, the warlord far bigger */
 const MARTH={slime:20,bslime:24,mushr:24,goblin:40,miner:40,boar:32,thornw:34,spider:18,vspider:26,gwolf:34,dwolf:44,warden:56,ashh:34,ashk:58,ashm:54,gargo:50,
   orc:54,orca:54,dwarf:42,orcw:64,orcs:52,orcl:86,ogre:92};
+/* 어둠의 지하던전: these fifteen were left at the size made for the old 41 px hero (a zombie 32, a dark knight 37). Now sized against the drawn hero (54),
+   at about 2 sheet px per game px like the orcs, so they stay sharp. Only the picture grows: t.h, MOBR (reach, body), stats and speed are untouched.
+   b662, approved 2026-12-27. ?dkbig=0 shows the old size */
+const DKBIG=!/[?&]dkbig=0\b/.test(location.search),DKBIGH={zombie:52,skull:34,skel:53,ghoul:48,wraith:57,banshee:57,dknight:62,
+  zombie2:56,skull2:40,skel2:60,wraith2:64,ghoul2:54,banshee2:67,dknight2:68,dlord:94};
+if(DKBIG)Object.assign(MARTH,DKBIGH);
+/* tap and pointer area of those fifteen follows the drawn body, so a touch on the head still counts; every other kind as before */
+const tapH=m=>DKBIG&&DKBIGH[m.type]?MARTH[m.type]:m.t.h;
 if(window.BOWFX)BOWFX.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));
 if(window.ICEFX)ICEFX.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));
 if(window.MAGEFX)MAGEFX.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));

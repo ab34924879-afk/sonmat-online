@@ -4,7 +4,7 @@
    그림은 art/dk1 (tools/build_dk1.py). 네 장을 한꺼번에 받고, 벽이나 바위를 못 받아도 단색 돌벽으로 막힙니다. 끄기 ?dk1=0 */
 (()=>{
 'use strict';
-const ON=!/[?&]dk1=0\b/.test(location.search),V='?v=3',IM={},SM=896,K=1,TL=8/896,WALL=122/2;
+const ON=!/[?&]dk1=0\b/.test(location.search),V='?v=3',AT=((document.currentScript||{}).src||'').replace(/world\/dk1\.js.*$/,'')+'art/dk1/'/* the pictures lie beside this file's folder, also in a trial copy */,IM={},SM=896,K=1,TL=8/896,WALL=122/2;
 const SEAM=[0,111,224,337,451,561,670,781,895],JOINT=[[201,458,697,895],[65,317,568,860],[0,232,495,677],[148,405,713],[0,231,572,781],[113,356,632],[0,217,451,732],[285,615,853]];
 const ROCK=[[0,0,73,69],[76,0,95,53],[173,0,71,77],[247,0,95,73],[345,0,58,45],[406,0,70,80]];
 let left=4,ok=false,under=null,dim=null,SL=[];
@@ -19,8 +19,8 @@ function settled(){if(--left)return;if(!IM.slab.ok)return;
 function load(k,src,base,w){const im=IM[k]=new Image();let again=1;im.fetchPriority='high';im.decoding='async';
   im.onload=()=>{im.ok=!w||im.naturalWidth===w;if(base)settled()};
   im.onerror=()=>{if(again-->0){setTimeout(()=>{im.src=src+(src.includes('?')?'&':'?')+'r=1'},400);return}if(base)settled()};im.src=src}
-if(ON){load('slab','art/dk1/slab.webp'+V,1,1316);load('wall','art/dk1/wall.webp'+V,1,1536);load('rock','art/field/rock.webp',1,477);
-  load('moss','art/dk1/moss.webp'+V,1,768);load('up','art/dk1/up.webp'+V);load('uprail','art/dk1/uprail.webp'+V);load('down','art/dk1/down.webp'+V);load('downl','art/dk1/downl.webp'+V);load('downr','art/dk1/downr.webp'+V)}
+if(ON){load('slab',AT+'slab.webp'+V,1,1316);load('wall',AT+'wall.webp'+V,1,1536);load('rock','art/field/rock.webp',1,477);
+  load('moss',AT+'moss.webp'+V,1,768);load('up',AT+'up.webp'+V);load('uprail',AT+'uprail.webp'+V);load('down',AT+'down.webp'+V);load('downl',AT+'downl.webp'+V);load('downr',AT+'downr.webp'+V)}
 
 const GCH=1024,PIT=168;
 const H2=(i,j,k)=>{let h=Math.imul(i+31,73856093)^Math.imul(j+92,19349663)^Math.imul(k+7,83492791);h=Math.imul(h^(h>>>16),0x45d9f3b);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return((h^(h>>>15))>>>0)/4294967296};

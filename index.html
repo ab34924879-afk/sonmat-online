@@ -10679,7 +10679,7 @@ $('escQuit').onclick=e=>{try{save()}catch(er){}if(INAPP||PWA){e&&e.stopImmediate
 $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');cloudFlush().then(()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();setTimeout(()=>hardReload(),200)})};
 /* b398 약관 및 정책: documents live in policy/*.html (also opened on their own); the game shows their <main> in #polOv.
    Agreement is kept per account on this device (version below); bump POLICY.v when the documents change in a way that needs a new agreement. */
-const POLICY=(()=>{const v='2026-12-20-r2',K='sonmat-policy-agree';
+const POLICY=(()=>{const v='2026-12-28-r3',K='sonmat-policy-agree';
   const all=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}};
   const agreed=id=>{const a=all()[id];return!!a&&a.v===v};
   const save=id=>{try{const a=all();a[id]={v,t:Date.now()};localStorage.setItem(K,JSON.stringify(a))}catch(e){}};

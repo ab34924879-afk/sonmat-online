@@ -14589,30 +14589,41 @@ function npcAuthored650(A,n){
  return A.frames[p<2.7?0:p<3.95?1:2];
 }
 function npcPaint650(n){return npcRole650(n)||(window.NPCART&&NPCART.get(n.art||n.name))||(n.look==='guard'&&window.GUARDART?.getPainted?.(n))||null}
-function npcPose650(A,k){
+/* b652: the six poses used to be switched one by one, about 0.3 s apart. At real size each switch moved the head and shoulders by a pixel or two at once,
+   which read as a tremble on every NPC. The same sway (same reach, feet fixed) is now cut into finer steps on one strip, and the two nearest steps are
+   blended, so it moves without a jump. One strip = one row in world/figclear.js, so every step is ready, and kept, together. */
+const NPCSTEP652=9;
+function npcPose650(A){
   const src=A.c,w=src.width,h=src.height,pad=4;
-  let all=NPCPOSE650.get(src);if(!all)NPCPOSE650.set(src,all=[]);if(all[k])return all[k];
-  const c=document.createElement('canvas');c.width=w+pad*2;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  /* Smooth lateral shift of head/shoulders; the lowest 36% (boots, planted legs, spear foot) is unchanged. */
-  const sway=Math.sin(k*Math.PI/3)*Math.min(3,w*.026),offset=y=>sway*Math.max(0,1-y/(h*.64))**1.45;
-  for(let j=0;j<12;j++){const y0=Math.round(j*h/12),y1=Math.round((j+1)*h/12),d=y1-y0;if(!d)continue;
-    const a=offset(y0),b=(offset(y1)-a)/d;g.setTransform(1,0,b,1,pad+a-b*y0,0);g.drawImage(src,0,y0,w,d,0,y0,w,d)}
-  /* Paint-space volume, not a halo. The light/dark pass affects only the sprite's existing alpha. */
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';const l=g.createLinearGradient(pad,0,pad+w,h*.72);
-  l.addColorStop(0,'rgba(255,232,194,.035)');l.addColorStop(.42,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(13,16,23,.15)');g.fillStyle=l;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';
-  const z=A.w/w;return all[k]={c,w:c.width*z,h:A.h,fx:A.fx+pad*z,fy:A.fy};
+  let S=NPCPOSE650.get(src);if(S)return S;
+  const n=NPCSTEP652,cw=w+pad*2,c=document.createElement('canvas');c.width=cw*n;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+  for(let k=0;k<n;k++){const X=k*cw+pad;
+    /* Smooth lateral shift of head/shoulders; the lowest 36% (boots, planted legs, spear foot) is unchanged. */
+    const sway=(k*2/(n-1)-1)*Math.min(3,w*.026)*.866,offset=y=>sway*Math.max(0,1-y/(h*.64))**1.45;
+    for(let j=0;j<12;j++){const y0=Math.round(j*h/12),y1=Math.round((j+1)*h/12),d=y1-y0;if(!d)continue;
+      const a=offset(y0),b=(offset(y1)-a)/d;g.setTransform(1,0,b,1,X+a-b*y0,0);g.drawImage(src,0,y0,w,d,0,y0,w,d)}
+    /* Paint-space volume, not a halo. The light/dark pass affects only the sprite's existing alpha. */
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';const l=g.createLinearGradient(X,0,X+w,h*.72);
+    l.addColorStop(0,'rgba(255,232,194,.035)');l.addColorStop(.42,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(13,16,23,.15)');g.fillStyle=l;g.fillRect(k*cw,0,cw,h);g.globalCompositeOperation='source-over'}
+  const z=A.w/w;S={c,cw,w:cw*z,h:A.h,fx:A.fx+pad*z,fy:A.fy};NPCPOSE650.set(src,S);return S;
+}
+function npcCell652(B,k,cw,a){
+  const pa=ctx.globalAlpha;ctx.globalAlpha=pa*a;
+  if(!figClear(B.c,k*cw,0,cw,B.c.height,-B.fx,-B.fy,B.w,B.h,0))ctx.drawImage(B.c,k*cw,0,cw,B.c.height,-B.fx,-B.fy,B.w,B.h);
+  ctx.globalAlpha=pa;
 }
 function drawNPCPaint650(n,A){
   const [X,Y]=iso(n.x,n.y);if(X<-100||X>W+100||Y<-50||Y>H+115)return;
   /* Do not keep turning to a distant player; only change facing once they walk clearly around the NPC. */
   const [PX]=iso(P.x,P.y),near=Math.hypot(P.x-n.x,P.y-n.y)<4;let flip;
   if(A.guard&&n._o)flip=(n.face||1)>0;else{if(n.fr==null)n.fr=PX>X;else if(near&&Math.abs(PX-X)>24)n.fr=PX>X;flip=n.fr}
-  const k=((Math.floor(time*3.2+n.x*.23+n.y*.37)%6)+6)%6,B=A.frames?npcAuthored650(A,n):npcPose650(A,k),S=A.frames?B:A;
+  const B=A.frames?npcAuthored650(A,n):npcPose650(A),S=A.frames?B:A;
   ctx.save();ctx.translate(X,Y);
   figCast(n._o||n,n.x,n.y,S.c,0,0,S.c.width,S.c.height,-S.fx,-S.fy,S.w,S.h,flip);
   softShadow(0,-.3,Math.max(7,Math.min(13,A.w*.34)),4.3);
   if(flip)ctx.scale(-1,1);ctx.imageSmoothingQuality='high';
-  if(!figClear(B.c,0,0,B.c.width,B.c.height,-B.fx,-B.fy,B.w,B.h,0))ctx.drawImage(B.c,-B.fx,-B.fy,B.w,B.h);
+  if(A.frames)npcCell652(B,0,B.c.width,1);
+  else{const q=(Math.sin(time*1.3+n.x*.23+n.y*.37)+1)/2*(NPCSTEP652-1),k=Math.min(NPCSTEP652-2,q|0),f=q-k;npcCell652(B,k,B.cw,1);if(f>.02)npcCell652(B,k+1,B.cw,f)}
   ctx.restore();
 }
 function drawNPC(n){

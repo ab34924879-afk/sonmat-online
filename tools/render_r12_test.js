@@ -13,7 +13,7 @@ const eq=(a,b,label)=>{assert.deepEqual(a,b,label);assertions++};
 const canvas=(w,h,tag)=>{let x=w,y=h,writes=0;return {tag,get width(){return x},set width(v){x=v;writes++},get height(){return y},set height(v){y=v;writes++},get writes(){return writes}}};
 let c,clock,steps,builds,swaps,styleWrites,dims,els;
 function setup(on=true){clock=0;steps=[];builds=[];swaps=[];styleWrites=0;dims=2;els=new Map();
-  c={R12GFX:on,G12VIS:new Set(),GCH:1024,GCK:new Map(),GPRE:null,GJOB:null,GPARK:null,DLAY:0,GW:16384,GH:16384,
+  c={R12GFX:on,CRISP:0,G12VIS:new Set(),GCH:1024,GCK:new Map(),GPRE:null,GJOB:null,GPARK:null,DLAY:0,GW:16384,GH:16384,
      GSOFT:{dt:1/60,vx:300,vy:0},GLIM:()=>2,GSF:1.2,GS:1.2,CLARITY:{ground:true},GINIT:1,MOBILE:true,
      ZM:1.7,MZ:1,MDPR:1,DPR:1,UZ:1,MGS:.8,W:900,H:400,gJump:0,
      performance:{now:()=>clock},devicePixelRatio:1,loopAt:0,

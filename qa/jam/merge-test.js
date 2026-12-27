@@ -1,0 +1,3 @@
+const M=require('./merge.js'),A=require('assert');const ci=(n,h,a,b)=>{const c=M.ci(n,h);A.ok(Math.abs(c[0]-a)<.01&&Math.abs(c[1]-b)<.01,n+' '+c)};ci(0,30,0,.0999);ci(0,1,0,2.996);ci(5,1,1.623,11.668);ci(10,1,4.795,18.39);
+const r=(id,o={})=>({규격:3,엔진:'R22-54d0810',구간:id,유형:'자유',플레이분:30,시도:10,마주침:1,교착:{전체:0,'10초이상':0,'30초이상':0,초합:0,최대초:0},해소:{},대기:{시도수:10,초합:5,최대초:2},크기별:{},통로별:{},무리별:{},기기적합:true,...o});
+let L=Array.from({length:60},(_,i)=>r('a'+i));A.ok(/기준 아래/.test(M.merge(L).판단));A.equal(M.merge([...L,...L]).중복,60);A.ok(/아직/.test(M.merge(L.slice(0,10)).판단));L[0].교착={전체:2,'10초이상':2,'30초이상':2,초합:80,최대초:45};A.ok(/초과/.test(M.merge(L).판단));A.equal(M.merge([r('x',{기기적합:false}),r('y',{엔진:'z'})]).기기부적합,1);console.log('merge 시험 통과');

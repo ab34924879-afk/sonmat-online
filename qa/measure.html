@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>손맛 온라인 길막힘 측정</title>
+<style>
+body{margin:0;background:#14181e;color:#eef2f7;font:17px/1.6 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:28px 20px 48px}
+h1{font-size:25px;line-height:1.3;margin:0 0 10px}p{margin:0 0 14px}
+fieldset{border:0;padding:0;margin:20px 0}legend{font-weight:700;margin-bottom:8px;padding:0}
+.o{display:flex;flex-wrap:wrap;gap:8px}.o label{position:relative}.o input{position:absolute;opacity:0;inset:0}
+.o span{display:block;padding:10px 16px;border:1px solid #465261;border-radius:10px;cursor:pointer}
+.o input:checked+span{background:#e9eef5;color:#14181e;border-color:#e9eef5;font-weight:700}.o input:focus-visible+span{outline:3px solid #7fb4ff}
+button{width:100%;font:700 18px system-ui,sans-serif;padding:15px;border:0;border-radius:12px;background:#f2b84b;color:#241a05;cursor:pointer;margin-top:6px}
+.n{color:#aab6c4;font-size:15px;border-top:1px solid #333c48;margin-top:26px;padding-top:16px}.n li{margin-bottom:5px}.n ul{padding-left:20px;margin:0}
+#e{color:#ffb4a8;font-weight:700}
+</style>
+</head>
+<body>
+<main id="m">
+<h1>평소처럼 사냥해 주세요</h1>
+<p>몬스터끼리 길이 막히는 일이 얼마나 생기는지 재는 시험판이에요. 일부러 길을 막지 않아도 됩니다. 한 번에 30분쯤 하고, 화면 위의 <b>끝내기</b>를 눌러 주세요.</p>
+<form id="f">
+<fieldset><legend>직업</legend><div class="o"><label><input type="radio" name="cls" value="knight" checked><span>기사</span></label><label><input type="radio" name="cls" value="elf"><span>요정</span></label><label><input type="radio" name="cls" value="mage"><span>법사</span></label></div></fieldset>
+<fieldset><legend>레벨</legend><div class="o"><label><input type="radio" name="lv" value="15"><span>15</span></label><label><input type="radio" name="lv" value="25"><span>25</span></label><label><input type="radio" name="lv" value="30" checked><span>30</span></label><label><input type="radio" name="lv" value="39"><span>39</span></label></div></fieldset>
+<fieldset><legend>어디서 사냥할까요?</legend><div class="o"><label><input type="radio" name="kind" value="free" checked><span>가고 싶은 곳</span></label><label><input type="radio" name="kind" value="narrow"><span>좁은 길이 많은 곳</span></label></div></fieldset>
+<button>시작하기</button>
+</form>
+<p id="e" role="alert"></p>
+<div class="n"><ul><li>연습용 캐릭터로 바로 시작해요. 실제 계정으로 로그인하지 마세요. 진짜 서버에는 연결되지 않습니다.</li><li>저장하는 것은 플레이 시간, 길막힘 횟수, 기다린 시간 같은 합계뿐이에요. 이 기기에만 저장되고 자동으로 보내지 않습니다.</li><li>지금은 PC를 권해요. 느린 폰에서는 측정기가 무거울 수 있습니다.</li></ul></div>
+</main>
+<script>
+/* 길막힘 측정 전용 페이지. R22 게임 파일은 고치지 않는다. 검수판(play.html)의 띄우는 방법을 그대로 쓰되, 검수 도구 대신 관찰기만 붙인다. */
+(async()=>{const q=new URLSearchParams(location.search),err=t=>{document.getElementById('e').textContent=t};
+const R22='196863cee9e1a22695c24d5fbaf5bf5bdbb3367c';/* R22 54d0810 의 index.html 지문 */
+if(q.get('go')!=='1'){document.getElementById('f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);location.search='?'+new URLSearchParams({go:1,srv:'local',space:'e12',cls:f.get('cls'),lv:f.get('lv'),enh:3,kind:f.get('kind'),r:Date.now()%1e6})};return}
+document.getElementById('m').innerHTML='<p>게임을 불러오는 중이에요. 처음에는 조금 걸려요.</p><p id="e" role="alert"></p>';
+if(q.get('srv')!=='local'||q.get('build')||q.get('login')||q.get('space')!=='e12')return err('주소가 달라요. 처음 화면에서 다시 시작해 주세요.');
+let h;try{const r=await fetch('play.html',{cache:'no-store'});if(!r.ok)throw r.status;h=await r.text()}catch(x){return err('측정판을 불러오지 못했어요 ('+x+')')}
+const a=h.indexOf('<script>'),b=h.lastIndexOf('</'+'script>');let s=h.slice(a+8,b);
+const swap=(x,y)=>{if(s.split(x).length!==2)throw Error(x.slice(0,30));s=s.replace(x,()=>y)};
+try{const v="'+v+'",tag=f=>'<script src="qa/'+f+'?v='+v+'"><\\/script>';
+ /* 검수 도구 셋을 빼고 관찰기 셋을 넣는다 */swap("'"+tag('meter.js')+tag('panel.js')+"'+'"+tag('extra.js')+"'","'"+tag('jam/passes.js')+tag('jam/observer.js')+tag('jam/ui.js')+"'");
+ swap("if(MAN){if(sha","if(sha!=='"+R22+"')return fail('R22 파일이 아니에요');if(MAN){if(sha")}catch(x){return err('검수판의 모양이 바뀌어 측정할 수 없어요: '+x.message)}
+document.getElementById('m').innerHTML='<div id="m">게임을 불러오는 중이에요.</div>';document.querySelector('main').removeAttribute('id');
+const z=document.createElement('script');z.textContent=s;document.body.appendChild(z)})();
+</script>
+</body>
+</html>

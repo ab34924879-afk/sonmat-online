@@ -29,6 +29,7 @@
 | 요정 활 공격 (기본 공격, 연속사격·조준 사격·뒤로 뛰며 쏘기·회피 반격·빛살 관통이 활 쥔 손에서 나가는 위치, 녹색 바람과 얇은 선, 명중 때만 꽂히는 화살, 남자 남서 방향 활 든 손) | 2026-12-24 | 590 | 2차 96점, 이후 운영자 최종 승인 | `fieldfx/bowfx.js`, `fieldfx/hitfeel.js` thin, `index.html`의 BOWFX 연결, `?bowfx=0` | 폰 확인 완료(20·40마리 평균 60 FPS) |
 | 서리 화살 디자인 (가장자리 10% 밝은 얼음, 피격 파편 5개, 지금 크기와 색, 발사체와 냉기 표현). 밝기 추가, 굵은 외곽선, 규칙적인 결정 금지 | 2026-12-24 | 594 | 3차 96점, 운영자 "방패치기 양손검 서리 화살 승인" | `fieldfx/frostfx.js`, `art/field/frostfx.webp`, `tools/build_frostfx.py`, `?frostfx=0` | 실제 폰, 밀집 40마리 가독성(공간 점유 엔진 뒤) |
 | 몬스터 마법 투사체 14종(영혼, 어둠, 주술, 모래, 불, 잿불, 폭풍, 수정, 얼음)과 낙인의 저주 마법진 | 2026-12-27 | 663 | 운영자 "이대로 넣기" | `fieldfx/mobshot.js`, `art/field/ms_*.webp`, `tools/build_mobshot.py`, `?mshot=0` | 실제 폰 |
+| 몬스터 스킬 바닥 10가지(돌, 모래, 용암, 무덤, 서리, 뿌리, 짐승, 전쟁, 유령불, 수정)와 골렘 바위 6가지 | 2026-12-27 | 664 (PR 425) | 운영자 "이대로 넣기" | `fieldfx/mobground.js`, `art/field/mg_*.webp`, `tools/build_mobground.py`, `tools/build_mobrock.py`, `?mground=0` | 실제 폰 |
 | 기사 방패치기 (방패를 앞세운 자세와 이펙트. 별, 마름모, 방패 아이콘 금지), 남자 양손검 북쪽 공격 | 2026-12-24 | 594 | 방패치기 92점, 양손검 북쪽 94점, 운영자 "방패치기 양손검 서리 화살 승인" | `fieldfx/bashfx.js`, `art/field/bashfx.webp`, `index.html`(`KNFX`), `?knightfx=0` | 실제 폰 |
 | 법사 양손 지팡이 (남녀 8방향 두 손으로 쥐는 대기, 이동, 공격, 피격과 지팡이 끝에서 나가는 마법. 쓰러짐은 기존 그림) | 2026-12-24 | 594 | 남자 94점, 여자 93점, 운영자 "양손지팡이 최종 승인" | `art/characters/mage_{m,f}_s2b_*.webp`, `sprite/staff2.js`, `fieldfx/magefx.js`, `?staff2=0` | 실제 폰 |
 | 법사 한손 지팡이의 마법과 기본 공격 빛이 지팡이 끝에서 시작하는 위치 (캐릭터 그림은 그대로) | 2026-12-25 | 595 | 기본 공격 북쪽 96점, 운영자 결정 카드에서 "넣어 주세요" | `fieldfx/magefx.js`, `?magefx=0` | 실제 폰 |
@@ -111,7 +112,7 @@
 | PC 하단 HUD (A안) | 424·425 | 84점 조건부 → 반영 | `ui/pchud.css`, `ui/pchud.js`, `?pchud=0` |
 | PC 접속 화면 (로그인·서버 선택·캐릭터 선택) | 432 | 시안 반영 | 12단계에서 폰 화면과 함께 다시 볼 수 있음 |
 | 무기별 캐릭터 1차 (기사 단검, 요정 검) | 428 | 87점 조건부 | — |
-| 접속 화면 브랜딩: 방패 문장 로고·앱 아이콘(작은 크기 전용본 포함), 로그인 PC·모바일, 캐릭터 선택(선택 그림 8장 게임 캐릭터와 통일), 지역별 로딩 화면 6종 | 488 | 최종 96.5점 승인 (로고 97, 로그인 97, 선택 PC 97·모바일 96, 로딩 95) | `ui/entry2.css`, `ui/entry2.js`, `portrait/img2/`, `portrait/ld/`, `portrait/bg/emblem*.webp`, `icons/brand-*`, `fonts/*-brand.woff2`, `?entry2=0` 예전 모습 |
+| 접속 화면 브랜딩: 방패 문장 로고·앱 아이콘(작은 크기 전용본 포함. 666에서 검 로고로 바꿨다가 운영자 결정으로 667·668에서 다시 방패로, 안드로이드 앱은 `ic_launcher_shield*`), 로그인 PC·모바일, 캐릭터 선택(선택 그림 8장 게임 캐릭터와 통일), 지역별 로딩 화면 6종 | 488 | 최종 96.5점 승인 (로고 97, 로그인 97, 선택 PC 97·모바일 96, 로딩 95) | `ui/entry2.css`, `ui/entry2.js`, `portrait/img2/`, `portrait/ld/`, `portrait/bg/emblem*.webp`, `icons/brand-*`, `fonts/*-brand.woff2`, `?entry2=0` 예전 모습 |
 | 오프닝(인트로) 3차: 가로 전용 그림·선명한 세로 그림, 문구와 나오는 순서, 대표 문구 '오로지 내 손으로 강해지리라', 끝까지 본 뒤 눌러서 넘기기, 첫 접속에 방패 로딩 화면 없음 | 591 | 운영자 승인 (디자인 94.2점, 실기기 FPS 수치 미검증) | `portrait/bg/intro-wide.webp`, `portrait/bg/intro-tall.webp`, `ui/intro3.css`, `ui/intro3.js`, `?intro3=0` 예전 모습 |
 
 ## C. 확정된 디자인 기준

@@ -7,9 +7,7 @@
   const ROLE={squire:['모든 모험가의 첫걸음','수련용 검 · 레벨 10에 전직'],knight:['검과 방패의 근접 전사','한손검 · 양손검 · 단검'],
     elf:['바람을 읽는 원거리 사냥꾼','활 · 사거리 4칸 · 연속 사격'],mage:['별빛 주문을 다루는 마법사','지팡이 · 화염구']};
   function login(){const ov=document.getElementById('login');if(!ov)return;const box=ov.querySelector(':scope>.box');if(!box||box.querySelector('.e2Brand'))return;
-    /* the painted logo (gauntlet, sword and the name in one picture) takes the place of the emblem and the lettered title */
-    const h1=box.querySelector('.dkLogo'),cr=box.querySelector('.dkCrest');if(cr)cr.remove();
-    if(h1){h1.classList.add('e2Logo');h1.innerHTML='<img src="portrait/bg/logo.webp?v=1" alt="손맛 온라인" width="1280" height="519" decoding="async">'}
+    const img=box.querySelector('.dkCrest img');if(img){img.src='portrait/bg/emblem.webp?v=1';img.width=img.height=320}
     const b=document.createElement('div');b.className='e2Brand';
     b.innerHTML='<div class="e2En">SONMAT ONLINE</div><p class="e2Main">돈보다 노력, 자동보다 손맛.</p>'+
       '<ul class="e2Pl"><li>'+NO+'자동사냥 없음</li><li>'+NO+'전투력 캐시템 없음</li><li>'+NO+'강화 캐시템 없음</li></ul>'+

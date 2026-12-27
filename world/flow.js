@@ -7,13 +7,11 @@
  * Game integration is deliberately deferred until the model passes tests.
  */
 class FlowTraffic {
-  constructor({ clearance = 0.12, leaseSeconds = 3, maxWaitSeconds = 8, maxConcurrent = 1 } = {}) {
-    if (!(clearance >= 0) || !(leaseSeconds > 0) || !(maxWaitSeconds > 0) || !Number.isInteger(maxConcurrent) || maxConcurrent < 1) throw new RangeError('invalid traffic settings');
+  constructor({ clearance = 0.12, leaseSeconds = 3, maxWaitSeconds = 8 } = {}) {
+    if (!(clearance >= 0) || !(leaseSeconds > 0) || !(maxWaitSeconds > 0)) throw new RangeError('invalid traffic settings');
     this.clearance = clearance;
     this.leaseSeconds = leaseSeconds;
     this.maxWaitSeconds = maxWaitSeconds;
-    // Until explicit lane geometry and longitudinal headway are supplied, be conservative: one body at a time.
-    this.maxConcurrent = maxConcurrent;
     this.corridors = new Map();
     this.sequence = 0;
   }
@@ -61,7 +59,7 @@ class FlowTraffic {
     let used = 0;
     for (const o of c.occupants.values()) used += o.bodyWidth + this.clearance;
     for (const item of q) {
-      if (item.direction !== c.direction || c.occupants.size >= this.maxConcurrent) break;
+      if (item.direction !== c.direction || c.occupants.size >= 1) break;
       const need = item.bodyWidth + this.clearance;
       if (used + need > c.width + 1e-6) break;
       const token = item.token || `${c.id}:${item.id}:${item.seq}`;

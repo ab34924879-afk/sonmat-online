@@ -11550,18 +11550,11 @@ function renderShop(kind){
   $('shopW').textContent=shopStarter&&(kind=='armor'||kind=='weapon')?(kind=='armor'?'"처음엔 가볍고 튼튼한 게 최고지. 더 좋은 갑주는 여객선을 타고 여명의 마을에 가면 있네."':'"처음 쥐기 좋은 무기만 골라 두었소. 더 좋은 무기는 여객선을 타고 여명의 마을에 가면 있소."'):kind=='armor'?'"좋은 갑주는 목숨을 두 번 구하지. 티셔츠도 여기서 파니 갑옷 안에 꼭 받쳐 입게."':kind=='weapon'?'"검이든 활이든 지팡이든 손에 맞는 걸 고르시오. 쓰지 않는 무기는 팔기 탭에서 사 주겠소."':kind=='acc'?'"지금은 모험을 시작할 때 쓰는 기본 장신구만 팔아요."':kind=='smith'?'"산 장비는 가방에 들어가오. 쓰지 않는 장비는 팔기 탭에서 사 주겠소."':'"주문서는 위급할 때 목숨을 살려 줘요. 넉넉히 챙겨 가요."';
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
-<<<<<<< HEAD
-  const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){if(!few)h+=`<h4>${label}</h4>`;
-    if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')h+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
-    else for(const[k,it]of Object.entries(ITEMS)){if(!it.price||(few&&!STARTER.has(k))||(cat=='staff'?it.kind!='staff'||it.hands!=1:cat=='staff2'?it.kind!='staff'||it.hands!=2:cat=='oh'?it.slot!='sh'||!it.kind:cat=='bow'?it.kind!=cat:(it.slot!=cat||(cat=='w'&&it.kind!='sword')||(cat=='sh'&&it.kind))))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
-      h+=cmpRow(k,buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):''))}}
-=======
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){let rows='';
     if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0')rows+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
     else for(const[k,it]of Object.entries(ITEMS)){if(!shopCanBuy(k,kind)||!shopMatch(it,cat))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
-      rows+=buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):'')}
+      rows+=cmpRow(k,buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):''))}
     if(rows)h+=(few?'':`<h4>${label}</h4>`)+rows}
->>>>>>> origin/main
   $('shopL').innerHTML=h;$('shopOv').dataset.kind=kind;
 }
 /* b602 창고 금화: 맡기기/꺼내기 금액 창. 금화와 맡긴 금화를 한 번에 바꾸고 바로 한 번 저장하므로 중간에 꺼져도 둘 중 하나만 바뀌지 않는다 */

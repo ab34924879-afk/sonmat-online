@@ -8,8 +8,8 @@ const SEQ=`(()=>{$('nameIn').value='시험용';begin();const h=[];for(const c of
 (async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port,b=await chromium.launch(),errs=[];let n=0,ok=0;const T=(t,v,d='')=>{n++;if(v)ok++;console.log(v?'ok  ':'NG  ',t,d)};
  const open=async(html,q='')=>{cur=html;const p=await b.newPage();await p.addInitScript(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};window.requestAnimationFrame=()=>0;window.setInterval=()=>0;sessionStorage.setItem('af-acct','testacct');sessionStorage.setItem('af-offline','1');sessionStorage.setItem('af-slot','1');sessionStorage.setItem('af-srv','1');localStorage.setItem('ashen-frontier-accounts',JSON.stringify({testacct:{}}))});
   await p.route(u=>!u.href.startsWith('http://localhost:'+port),r=>r.abort());p.on('pageerror',e=>errs.push(e.message));await p.goto(`http://localhost:${port}/index.html${q}`,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction("typeof __EV!=='undefined'",null,{timeout:90000,polling:200});return s=>p.evaluate(s=>__EV(s),s)};
- let ev=await open(NOW);const a=await ev(SEQ);if(OLD){const o=await(await open(OLD))(SEQ);T('스위치를 끄면 14,400번 맞은 피해가 옛 파일과 모두 같음',a===o)}
- ev=await open(NOW,'?acmiss=b');await ev(`$('nameIn').value='시험용';begin()`);
+ let ev=await open(NOW,'?acmiss=0&mrk=60');const a=await ev(SEQ);if(OLD){const o=await(await open(OLD))(SEQ);T('스위치를 끄면 14,400번 맞은 피해가 옛 파일과 모두 같음',a===o)}
+ ev=await open(NOW);await ev(`$('nameIn').value='시험용';begin()`);
  for(const[c,lv,e,ty]of[['knight',25,3,'scorp'],['elf',25,3,'scorp'],['mage',25,9,'scorp'],['knight',15,9,'wwalpha'],['knight',10,0,'mgolem']]){const r=await ev(`(()=>{P.cls='${c}';P.lv=${lv};const e=${e}?'+${e}':'';Object.assign(INV.eq,{a:'a_leather'+e,h:'h_leather'+e,g:'g_leather'+e,p:'p_leather'+e});const m={t:MT.${ty},type:'${ty}',x:P.x+1,y:P.y},w=MOBMISS.pct(m.t.lv,m.t.boss);const c=(k,g)=>{let z=0;for(let i=0;i<20000;i++){P.hp=1e6;P.dead=false;hurt(m,k,g);if(P.hp==1e6)z++}return z/20000};return{want:w,got:c(1,0),skill:c(1.4,0),magic:c(1,1)}})()`);
   T(`${c} ${lv} +${e} ${ty}: 비율이 계산과 맞고 큰 기술과 마법은 안 빗나감`,Math.abs(r.want-r.got)<.012&&!r.skill&&!r.magic,JSON.stringify(r))}
  /* 화살: 빗나가면 지나쳐 날아가고 사라짐 */
@@ -17,4 +17,5 @@ const SEQ=`(()=>{$('nameIn').value='시험용';begin();const h=[];for(const c of
  T('화살: 맞거나 지나치거나 둘 중 하나, 남는 화살 없음',w.hit+w.past==2000&&!w.left&&w.n[0]==2000&&Math.abs(w.past/2000-w.want)<.03,JSON.stringify(w));
  const g=await ev(`(()=>{floats.length=0;const m={t:MT.scorp,type:'scorp',x:P.x+1,y:P.y};let mx=0;for(let i=0;i<600;i++){time+=1/60;for(const f of floats)f.t+=1/60;for(let j=floats.length-1;j>=0;j--)if(floats[j].t>1.1)floats.splice(j,1);P.hp=1e6;hurt(m);hurt(m);mx=Math.max(mx,floats.filter(f=>f.txt=='빗나감').length)}return mx})()`);
  T('여러 마리에게 맞아도 "빗나감" 글자는 한 번에 둘까지',g<=2,g);
+ T('기본값은 중간, 마법 방어 40, 결투의 마법 방어는 그대로 60',await ev('MOBMISS.id=="b"&&MOBMISS.mrk==40&&mrCut(20)==.25&&Math.abs(MOBMISS.mcut(20)-1/3)<1e-9'));
  T('페이지 오류 없음',!errs.length,errs.join(' / '));console.log(ok+'/'+n);await b.close();srv.close();process.exit(ok==n?0:1)})().catch(e=>{console.error(e);process.exit(1)});

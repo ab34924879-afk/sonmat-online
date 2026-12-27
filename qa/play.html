@@ -59,7 +59,7 @@
   h=h.replace('<head>',()=>'<head><base href="../"><script>('+BOOT.toString()+')('+JSON.stringify(PRE)+');window.QA_SRV="'+(TEST?'test':'local')+'";window.QA_LIVEKEY="'+LIVE_KEY+'";window.QA_SHA="'+sha+'";window.QA_BUILD='+JSON.stringify(MAN)+'<\/script><script src="qa/log.js?v='+v+'"><\/script><script src="qa/server.js?v='+v+'"><\/script><script src="qa/start.js?v='+v+'"><\/script>');
   /* 겹침을 재는 데 쓰는 몸 크기 표. 정식 게임에는 없어서 시험판의 것을 자료로만 읽습니다 (게임은 쓰지 않음) */
   const META=h.includes('world/spacemeta.js')?'':'<script src="qa/build/space/world/spacemeta.js?v='+v+'"><\/script>';
-  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+META+'<script src="qa/meter.js?v='+v+'"><\/script><script src="qa/panel.js?v='+v+'"><\/script>'+'<script src="qa/extra.js?v='+v+'"><\/script>'+(BUILD=='dk1'?'<script src="qa/dungeon.js?v='+v+'"><\/script>':'')+(BUILD=='acmiss'?'<script src="qa/acmiss.js?v='+v+'"><\/script>':'')+(!TEST&&QS.get('mark')=='1'?'<script src="qa/bossmark.js?v='+v+'"><\/script>':'')+h.slice(at);
+  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+META+'<script src="qa/meter.js?v='+v+'"><\/script><script src="qa/panel.js?v='+v+'"><\/script>'+'<script src="qa/extra.js?v='+v+'"><\/script>'+(BUILD=='dk1'?'<script src="qa/dungeon.js?v='+v+'"><\/script>':'')+(!TEST&&!BUILD&&QS.get('acmiss')?'<script src="qa/acmiss.js?v='+v+'"><\/script>':'')+(!TEST&&QS.get('mark')=='1'?'<script src="qa/bossmark.js?v='+v+'"><\/script>':'')+h.slice(at);
   document.open();document.write(h);document.close();
 })();
 </script>

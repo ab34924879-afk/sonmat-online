@@ -4,10 +4,10 @@ module.exports=async({vw=915,vh=412,slot=null,newbie=false,root=process.env.GAME
 const PORT=8300+process.pid%700,OUT=process.env.OUT||'/tmp/squire',S=M(root,PORT);fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const c=await b.newContext({viewport:{width:vw,height:vh},deviceScaleFactor:dsf,hasTouch:touch,isMobile:touch,serviceWorkers:'block',...(touch?{userAgent:'Mozilla/5.0 (Linux; Android 14; SM-A165N) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36'}:{})});
 await c.route(u=>u.hostname!='localhost',r=>r.abort());
-await c.addInitScript(({slot,newbie})=>{const L=localStorage,T=sessionStorage;if(!L.getItem('ashen-frontier-accounts')){L.setItem('ashen-frontier-accounts','{"qa":{"h":"x"}}');L.setItem('sonmat-policy-agree',JSON.stringify({qa:{v:'2026-12-20-r2',t:1}}));if(slot)L.setItem('ashen-frontier-proto-v1:qa',JSON.stringify({v:2,slots:[slot,null,null]}))}
+await c.addInitScript(({slot,newbie,pol})=>{const L=localStorage,T=sessionStorage;if(!L.getItem('ashen-frontier-accounts')){L.setItem('ashen-frontier-accounts','{"qa":{"h":"x"}}');L.setItem('sonmat-policy-agree',JSON.stringify({qa:{v:pol,t:1}}));if(slot)L.setItem('ashen-frontier-proto-v1:qa',JSON.stringify({v:2,slots:[slot,null,null]}))}
  if(!T.getItem('af-acct')){T.setItem('af-acct','qa');T.setItem('af-srv','s1');T.setItem('af-offline','1');if(!newbie)T.setItem('af-slot','0')}
  window.__say=[];addEventListener('DOMContentLoaded',()=>new MutationObserver(L=>{for(const m of L){const t=(m.target.textContent||'').trim();if(t&&t.length<90&&__say[__say.length-1]!==t)__say.push(t);if(__say.length>400)__say.splice(0,200)}}).observe(document.body,{childList:true,subtree:true}));
- window.__in={mouse:0,touch:0,key:0};addEventListener('pointerdown',e=>__in[e.pointerType=='touch'?'touch':'mouse']++,true);addEventListener('keydown',()=>__in.key++,true)},{slot,newbie});
+ window.__in={mouse:0,touch:0,key:0};addEventListener('pointerdown',e=>__in[e.pointerType=='touch'?'touch':'mouse']++,true);addEventListener('keydown',()=>__in.key++,true)},{slot,newbie,pol:(/POLICY=\(\(\)=>\{const v='([^']+)'/.exec(require('fs').readFileSync(root+'/index.html','utf8'))||[])[1]});
 const p=await c.newPage();p.setDefaultTimeout(30000);const bad=[];p.on('pageerror',e=>bad.push(e.message));
 await p.goto(`http://localhost:${PORT}/index.html?${q}`,{waitUntil:'load'});await p.waitForFunction(()=>window.__ev);
 const G=(f,a)=>p.evaluate(([s,a])=>__ev('('+s+')')(a),[f.toString(),a]),w=ms=>p.waitForTimeout(ms);

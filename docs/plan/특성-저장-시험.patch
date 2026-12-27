@@ -205,20 +205,21 @@ index f911da1..56daa91 100644
      this.stat=Object.assign(duelstat(P,INV,()=>false),{PROCW:W.PROCW});
      const h=this;this.tele=[];this.eproj=[];this.drops=[];this.kills=[];
 diff --git a/server/load.js b/server/load.js
-index a67c245..343110e 100644
+index a67c245..48242b5 100644
 --- a/server/load.js
 +++ b/server/load.js
-@@ -2,7 +2,8 @@
+@@ -2,7 +2,9 @@
  /* 부하와 오래 켜 두기 시험. 게임 서버와 가짜 유저를 다른 프로세스로 나눠서, 여기서 나오는 메모리와 CPU는 게임 서버만의 것이다.
     쓰기: node server/load.js --users 100 --party 4 --sec 60            네 명씩 흩어져 보통 사냥
           node server/load.js --users 50 --gather 1 --mobs 150 --sec 60  한곳에 모여 몰이
 -         --db 파일   저장소 파일 (없으면 임시 파일),  --every 60  중간 기록 간격(초),  --prof 폴더  CPU 기록,  --json 파일  결과를 한 줄씩 */
 +         --db 파일   저장소 파일 (없으면 임시 파일),  --every 60  중간 기록 간격(초),  --prof 폴더  CPU 기록,  --json 파일  결과를 한 줄씩
-+         --backup 600  백업하고 되살려 보는 간격(초),  --bkproc 1  그 일을 다른 프로그램에서,  --slow 60  이보다 오래 걸린 틱을 까닭과 함께 적는다(ms) */
++         --backup 600  백업하고 되살려 보는 간격(초),  --bkproc 1  그 일을 다른 프로그램에서,  --slow 60  이보다 오래 걸린 틱을 까닭과 함께 적는다(ms).
++         --slow 를 켜면 서버가 10여 분에 걸쳐 1.5배쯤 느려진다: 멈춘 까닭을 찾을 때만 쓰고, 평소 반응 시간은 끄고 잰다 */
  const{fork}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
  const A=process.argv,arg=(k,d)=>{const i=A.indexOf('--'+k);return i>0?A[i+1]:d},zz=ms=>new Promise(r=>setTimeout(r,ms));
  const N=+arg('users',50),G=+arg('party',4),GATHER=!!+arg('gather',0),MOBS=+arg('mobs',0),SEC=+arg('sec',60),EVERY=+arg('every',0),CLS=['knight','elf','mage'],WEP={knight:'w_knight',elf:'bw_elven',mage:'st_star'};
-@@ -11,36 +12,43 @@ class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push
+@@ -11,36 +13,43 @@ class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push
  const pct=a=>({p50:a.at(.5),p95:a.at(.95),p99:a.at(.99),max:+a.max.toFixed(2)});
  
  /* ---------- 게임 서버 쪽 ---------- */

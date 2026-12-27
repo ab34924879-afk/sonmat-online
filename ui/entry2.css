@@ -133,7 +133,9 @@ html.e2 body.touch #slotOv .csInfo .e2Role b{display:inline;margin-right:6px;fon
 /* dark bands top and bottom so the text reads on any region; the painting itself stays crisp (no blur) */
 #ldOv .ldShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.6) 0,rgba(8,8,10,0) 20%,rgba(8,8,10,0) 46%,rgba(8,8,10,.84) 72%,rgba(8,8,10,.96))}
 #ldOv .ldTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
-#ldOv .ldTop img{width:148px;height:auto}
+#ldOv .ldTop img{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+#ldOv .ldTop b{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:20px;letter-spacing:.08em;color:#efe2c2;text-shadow:0 1px 0 #000,0 2px 4px rgba(0,0,0,.8)}
+#ldOv .ldTop small{display:block;font-size:10.5px;letter-spacing:.3em;color:#dcc08a;margin-top:1px;text-shadow:0 1px 0 #000,0 1px 3px #000}
 #ldOv .ldBox{position:absolute;left:0;right:0;bottom:0;padding:0 max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));max-width:1100px;margin:0 auto}
 #ldOv .ldZone{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:.06em;color:#fbf1d6;text-shadow:0 2px 0 #000,0 0 1px #000,0 3px 8px rgba(0,0,0,.9);margin:0}
 #ldOv .ldDesc{margin:6px 0 14px;font-size:clamp(14px,1.6vw,17px);color:#e8dcbf;letter-spacing:.03em;text-shadow:0 1px 0 #000,0 1px 3px #000}
@@ -142,13 +144,13 @@ html.e2 body.touch #slotOv .csInfo .e2Role b{display:inline;margin-right:6px;fon
 #ldOv .ldBar{height:6px;background:#0a0a0c;border:1px solid #5d4a2c;border-radius:1px;box-shadow:0 1px 0 rgba(220,192,138,.12)}
 #ldOv .ldBar i{display:block;height:100%;width:2%;background:linear-gradient(180deg,#e2c78f,#a8874f);transition:width .25s linear}
 #ldOv .ldSt{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;color:#d2c4a4;text-shadow:0 1px 0 #000;letter-spacing:.04em}
-@media (orientation:landscape) and (max-height:540px){#ldOv .ldTop img{width:128px}#ldOv .ldDesc{margin-bottom:8px}#ldOv .ldTip{margin-bottom:8px}}
+@media (orientation:landscape) and (max-height:540px){#ldOv .ldTop img{width:32px;height:32px}#ldOv .ldTop b{font-size:17px}#ldOv .ldDesc{margin-bottom:8px}#ldOv .ldTip{margin-bottom:8px}}
 /* the login form is split into a brand column and a panel column by ui/entry2.js; like ui/hq.js, the two groups vanish
    from layout (display:contents) wherever the two-column layout is not used */
 html.e2 #login .box>.hqL,html.e2 #login .box>.hqR{display:contents}
 html.e2 #login .box.hqWide>.hqL,html.e2 #login .box.hqWide>.hqR{display:block}
 @font-face{font-family:'SonmatLatin';src:url(../fonts/cinzel-brand.woff2?v=1) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
-.e2En{font-family:'SonmatLatin','Times New Roman',Georgia,serif!important;font-weight:600}
+.e2En,#ldOv .ldTop small{font-family:'SonmatLatin','Times New Roman',Georgia,serif!important;font-weight:600}
 /* the brand column reads over the painting: a soft dark pool behind it (a plain gradient, no blur) */
 html.e2 body:not(.touch) #login .box.hqWide>.hqL,html.e2 body.touch #login .box.e2Two>.hqL{background:radial-gradient(ellipse 62% 58% at 50% 56%,rgba(6,6,9,.62),rgba(6,6,9,.35) 55%,rgba(6,6,9,0) 78%);padding:18px 0}
 /* 2nd review: the sign-up consent text (age notice, data summary, footnote) — larger, brighter and no broken Korean words */
@@ -159,10 +161,3 @@ html.e2 body.touch #login #agP .agC button{font-size:13px}
 html.e2 body:not(.touch) #login #agP .agNote{font-size:13px;color:#d6c7a5}
 html.e2 #login .lgPay{word-break:keep-all}
 #ldOv .ldTip,#ldOv .ldDesc{word-break:keep-all}
-/* the painted logo on the login screen. Its own dark navy rim separates it from the painting, so no glow and no shadow */
-html.e2 #login .dkLogo.e2Logo{display:block;margin:0 auto;padding:0;width:min(330px,84vw);line-height:0;font-size:0!important;background:none;filter:none!important}
-.e2Logo img{display:block;width:100%;height:auto}
-html.e2 #login.agr .dkLogo.e2Logo{width:150px;margin-bottom:6px}
-html.e2 body:not(.touch) #login .box.hqWide .dkLogo.e2Logo{width:480px;margin-bottom:14px}
-html.e2 body.touch #login .box.e2Two .dkLogo.e2Logo{width:min(320px,100%);margin-bottom:8px}
-@media (orientation:portrait) and (max-height:700px){html.e2 body.touch #login:not(.agr) .dkLogo.e2Logo{width:min(260px,72vw)}}

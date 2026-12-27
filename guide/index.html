@@ -19,8 +19,8 @@ body{background:radial-gradient(ellipse 90% 50% at 50% 0,rgba(120,80,40,.28),tra
 a{color:var(--gold)}
 .wrap{max-width:760px;margin:0 auto;padding:28px 18px calc(48px + env(safe-area-inset-bottom))}
 header{text-align:center;padding:18px 0 8px}
-h1{margin:0 auto 12px;width:min(380px,86vw);line-height:0}
-h1 img{display:block;width:100%;height:auto}
+header img{width:112px;height:112px;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.8))}
+h1{margin:0;font-size:38px;letter-spacing:.06em;color:var(--gold);text-shadow:0 2px 0 #5a3a10,0 0 22px rgba(255,170,60,.3)}
 .motto{margin:6px 0 0;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.08em}
 .tag{margin:2px 0 0;color:var(--dim);font-size:14px}
 .play{display:inline-block;margin:18px 0 4px;padding:12px 34px;border-radius:12px;background:linear-gradient(#f3d27e,#c08a2e);color:#2a1806;font-weight:800;font-size:18px;text-decoration:none;box-shadow:0 4px 18px rgba(255,170,60,.25)}
@@ -43,13 +43,14 @@ li{margin:3px 0}
 .note{font-size:14px;color:var(--dim)}
 .notice .date{font-size:13px;color:var(--dim);margin:-6px 0 10px}
 footer{text-align:center;font-size:13px;color:var(--dim);margin-top:26px}
-@media (max-width:480px){section{padding:16px}}
+@media (max-width:480px){h1{font-size:32px}section{padding:16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1><img src="../portrait/bg/logo.webp?v=1" alt="손맛 온라인" width="1280" height="519" decoding="async"></h1>
+  <img src="../portrait/bg/emblem.webp?v=1" alt="" width="320" height="320" decoding="async">
+  <h1>손맛 온라인</h1>
   <p class="motto">돈보다 노력, 자동보다 손맛.</p>
   <p class="tag">PC·모바일 브라우저에서 바로 하는 쿼터뷰 2D 판타지 MMORPG</p>
   <a class="play" href="../">지금 플레이</a>

@@ -1,26 +1,11 @@
-/* 캐릭터 선택 시안 4: 인트로 그림과 이어지는 노을 배경. 금테, 금색 버튼, 바닥 원판을 뺌. ?entry4=1 에서만 켜짐 (검수 전). */
-html.e3.e4 #slotOv.dk{--iv:#e8dec5;--dim:#b9b0a0;--wine:#7c2b25;--L:max(20px,env(safe-area-inset-left));--R:max(20px,env(safe-area-inset-right));padding:0;overflow:hidden auto;color:var(--iv);background:#0a090b url(../portrait/bg4/draft-wide.webp?v=2) 0 100%/cover no-repeat!important}
-html.e3.e4 #slotOv.dk>.box{max-width:none!important;border:0!important;border-radius:0;box-shadow:none!important;gap:0;padding:max(18px,env(safe-area-inset-top)) var(--R) max(18px,env(safe-area-inset-bottom)) var(--L)!important;background:linear-gradient(90deg,transparent 56%,#0a090be0 80%,#0a090bf2)!important}
+/* 캐릭터 선택창 5차 (노을 바위). ?entry4=1 에서만 켜짐 (검수 전). 그림은 portrait/sel5/, 자리 계산은 ui/entry4.js.
+   배경의 바위 윗면, 세 캐릭터의 발, 이름표가 같은 기준선(--foot)을 쓰므로 화면 비율이 달라도 발이 바위에 닿음. */
+html.e3.e4 #slotOv.dk{--iv:#e8dec5;--dim:#c3b9a7;--wine:#7c2b25;--L:max(20px,env(safe-area-inset-left));--R:max(20px,env(safe-area-inset-right));padding:0;overflow:hidden auto;color:var(--iv);background:#0a090b!important}
+html.e3.e4 #slotOv.dk>.box{position:relative;overflow:hidden;max-width:none!important;border:0!important;border-radius:0;box-shadow:none!important;gap:0;padding:max(18px,env(safe-area-inset-top)) var(--R) max(18px,env(safe-area-inset-bottom)) var(--L)!important;background:var(--shade,none),var(--bg,none) var(--bx,0) var(--by,0)/var(--bw,100%) var(--bh,auto) no-repeat #0a090b!important}
 html.e3.e4 #slotOv.dk>.box>h2.dkLogo{margin:0!important;padding:0!important;justify-self:start;align-self:center;border:0;border-radius:0;box-shadow:none;background:none!important;font-size:clamp(20px,3dvh,32px)!important;letter-spacing:.04em;color:var(--iv)!important;-webkit-text-fill-color:var(--iv);text-shadow:0 1px 3px #000!important;filter:none}
 html.e3.e4 #slotOv.dk #slotWho{border:0;padding:0;align-self:center;color:var(--dim);text-shadow:0 1px 2px #000;gap:6px 10px}
 html.e3.e4 #slotOv.dk #slotWho button{min-height:32px;padding:4px 12px!important;border:0;border-radius:6px!important;background:#15131699;color:var(--iv)}
 html.e3.e4 #slotOv.dk>.box>.csIntro,html.e3.e4 #slotOv.dk>.box>.csHint{display:none!important}
-html.e3.e4 #slotOv.dk #slotL{gap:0}
-html.e3.e4 #slotOv.dk .csStage,html.e3.e4 #slotOv.dk .csStage.pbg{border:0;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;padding:0!important;gap:0!important}
-html.e3.e4 #slotOv.dk .csArw{display:none!important}
-html.e3.e4 #slotOv.dk .csSlot,html.e3.e4 #slotOv.dk .csStage.pbg .csSlot:not(.on),html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on{overflow:visible;outline:0;border:0!important;box-shadow:none!important;z-index:1;transition:flex-grow .25s ease-out}
-html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on{z-index:3}
-html.e3.e4 #slotOv.dk .csSlot .fig{overflow:visible;pointer-events:none}
-html.e3.e4 #slotOv.dk .csSlot .fig canvas{flex:none;width:auto!important;max-width:none!important;height:88%!important;transition:height .25s ease-out!important;filter:brightness(.66) saturate(.8)!important}
-html.e3.e4 #slotOv.dk .csSlot.on .fig canvas{height:100%!important;filter:brightness(.98) saturate(.92)!important}
-html.e3.e4 #slotOv.dk .csSlot .ped,html.e3.e4 #slotOv.dk .csStage.pbg .csSlot .ped,html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on .ped{left:50%!important;width:min(78%,260px)!important;height:22px!important;transform:translateX(-50%);border:0!important;box-shadow:none!important;background:radial-gradient(ellipse closest-side,#000c,#0008 45%,transparent)!important}
-html.e3.e4 #slotOv.dk .csSlot .plate,html.e3.e4 #slotOv.dk .csSlot.on .plate{left:-6px;right:-6px;border:0;background:none;box-shadow:none;padding:0!important;z-index:7}
-html.e3.e4 #slotOv.dk .csSlot .plate b{color:var(--dim)!important;font-size:clamp(14px,2.2dvh,22px)!important;font-weight:600}
-html.e3.e4 #slotOv.dk .csSlot .plate small{color:var(--dim)!important;white-space:nowrap;display:block;overflow:visible;font-size:clamp(12px,1.6dvh,16px)!important}
-html.e3.e4 #slotOv.dk .csSlot.on .plate b,html.e3.e4 #slotOv.dk .csSlot.on .plate small{color:#fff8e8!important}
-html.e3.e4 #slotOv.dk .csSlot.on .plate b{font-weight:800}
-html.e3.e4 #slotOv.dk .csSlot:focus-visible .plate b{text-decoration:underline;text-underline-offset:5px}
-html.e3.e4 #slotOv.dk .csInfo.dkPanel{border:0!important;border-radius:0;box-shadow:none!important;background:none!important;justify-content:flex-end;align-items:stretch;gap:0;padding:0 0 clamp(8px,7dvh,84px) 12%!important}
 html.e3.e4 #slotOv.dk .csInfo h3{align-self:flex-start;min-width:0;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none;text-align:left!important;font-size:clamp(26px,4.6dvh,46px)!important;letter-spacing:0;color:#fff8e8!important;text-shadow:0 2px 5px #000}
 html.e3.e4 #slotOv.dk .csInfo .csSub{display:block!important;margin:4px 0 0!important;padding:0!important;border:0!important;text-align:left!important;font-size:clamp(15px,2.1dvh,21px)!important;color:var(--iv)!important;letter-spacing:0!important}
 html.e3.e4 #slotOv.dk .csInfo .csSub::before,html.e3.e4 #slotOv.dk .csInfo .csSub::after{display:none!important}
@@ -34,32 +19,48 @@ html.e3.e4 #slotOv.dk .csBtns .go{min-height:clamp(46px,6dvh,64px)!important;bor
 html.e3.e4 #slotOv.dk .csBtns .go:hover{background:#8f352d!important}
 html.e3.e4 #slotOv.dk .csBtns .csDel{min-width:58px;border:0!important;border-radius:6px!important;background:#1d1a1dcc!important;box-shadow:none;color:var(--dim)!important;font-size:clamp(13px,1.7dvh,17px)!important}
 html.e3.e4 #slotOv.dk .csBtns .csDel.arm{background:#4a1b18!important;color:#fff4e2!important}
-@media(orientation:landscape){html.e3.e4 #slotOv.dk>.box{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}html.e3.e4 #slotOv.dk>.box>h2.dkLogo{grid-column:1;grid-row:1}html.e3.e4 #slotOv.dk #slotWho{grid-column:2;grid-row:1;justify-content:flex-end}html.e3.e4 #slotOv.dk #slotL{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-html.e3.e4 #slotOv.dk .csStage,html.e3.e4 #slotOv.dk .csStage.pbg{align-self:end;height:min(100%,72vw * .7)!important;padding:2dvh 0 0!important}}
-@media(orientation:landscape) and (max-height:440px){html.e3.e4 #slotOv.dk>.box{padding-top:8px!important;padding-bottom:8px!important}html.e3.e4 #slotOv.dk .csInfo.dkPanel{padding:0 0 10px 6%!important;gap:0}html.e3.e4 #slotOv.dk .csInfo h3{padding:0!important;font-size:26px!important}html.e3.e4 #slotOv.dk .csBtns .go,html.e3.e4 #slotOv.dk .csBtns .csDel{min-height:44px!important}}
-@media(orientation:portrait){html.e3.e4 #slotOv.dk{--L:16px;--R:16px;background:linear-gradient(transparent 52%,#0a090b 72%),#0a090b url(../portrait/bg4/draft-tall.webp?v=2) 0 34%/auto 112dvh no-repeat!important}
-html.e3.e4 #slotOv.dk>.box{background:none!important;grid-template-rows:auto auto minmax(0,1fr)}
-html.e3.e4 #slotOv.dk #slotWho{justify-content:flex-start;padding-top:8px}
-html.e3.e4 #slotOv.dk #slotL{grid-template-rows:minmax(0,1fr) auto}
-html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on{flex-grow:1.45!important}
-html.e3.e4 #slotOv.dk .csSlot .fig canvas{height:66%!important}
-html.e3.e4 #slotOv.dk .csInfo.dkPanel{padding:20px 0 0!important}
-html.e3.e4 #slotOv.dk .csInfo h3{font-size:30px!important}}
-/* 배치 다듬기: 발이 바위에 닿고, 배경이 가려지지 않게 */
 html.e3.e4 #slotOv.dk .csInfo .csSub{background:none!important;box-shadow:none!important}
 html.e3.e4 #slotOv.dk .csBtns button{font-family:inherit!important}
-@media(orientation:landscape){html.e3.e4 #slotOv.dk>.box{background:linear-gradient(#0a090ba0,transparent 14%),radial-gradient(ellipse 46% 78% at 100% 92%,#0a090bf5 30%,#0a090bb0 62%,transparent)!important}
-html.e3.e4 #slotOv.dk .csStage,html.e3.e4 #slotOv.dk .csStage.pbg{height:min(76%,50vw)!important;padding:0 2% 0 9%!important}}
-@media(orientation:landscape) and (max-height:440px){html.e3.e4 #slotOv.dk .csStage,html.e3.e4 #slotOv.dk .csStage.pbg{height:94%!important;padding:0 1% 0 5%!important}}
-@media(orientation:portrait){html.e3.e4 #slotOv.dk{background:linear-gradient(#0a090b90,transparent 14%,transparent 55%,#0a090b 67%),#0a090b url(../portrait/bg4/draft-tall.webp?v=2) 0 -27dvh/auto 100dvh no-repeat!important}
-html.e3.e4 #slotOv.dk #slotWho span{flex:0 0 100%;text-align:left}}
-@media(orientation:portrait){html.e3.e4 #slotOv.dk .csSlot.on .fig canvas{height:95%!important}html.e3.e4 #slotOv.dk #slotWho button{margin:0!important}html.e3.e4 #slotOv.dk .csStage.pbg{padding:0 6px!important}}
+html.e3.e4 #slotOv.dk>.box>h2.dkLogo,html.e3.e4 #slotOv.dk #slotWho,html.e3.e4 #slotOv.dk .csInfo.dkPanel{position:relative;z-index:9}
+html.e3.e4 #slotOv.dk #slotL{gap:0;position:static}
+/* 세 캐릭터: 칸(누르는 곳)은 서로 겹치지 않고, 그림만 칸 밖으로 나감 */
+html.e3.e4 #slotOv.dk .csStage,html.e3.e4 #slotOv.dk .csStage.pbg{position:absolute!important;inset:0!important;z-index:1;display:block!important;height:auto!important;padding:0!important;margin:0!important;border:0;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;pointer-events:none}
+html.e3.e4 #slotOv.dk .csArw,html.e3.e4 #slotOv.dk .csSlot .ped,html.e3.e4 #slotOv.dk .csSlot .num{display:none!important}
+html.e3.e4 #slotOv.dk .csSlot,html.e3.e4 #slotOv.dk .csStage.pbg .csSlot:not(.on),html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on{position:absolute!important;left:var(--sl);width:var(--sw);top:var(--st);height:var(--sh);min-width:0;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;overflow:visible;outline:0;border:0!important;box-shadow:none!important;background:none!important;z-index:2;pointer-events:auto}
+html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on{z-index:3}
+html.e3.e4 #slotOv.dk .csSlot .fig{inset:0!important;display:block;overflow:visible;pointer-events:none}
+html.e3.e4 #slotOv.dk .csSlot .fig canvas{position:absolute!important;left:var(--cx)!important;top:var(--cy)!important;width:auto!important;height:var(--ch)!important;max-width:none!important;max-height:none!important;margin:0!important;transform:translateX(-50%)!important;transform-origin:50% 90%;opacity:1}
+html.e3.e4 body #slotOv.dk .csStage .csSlot:not(.on) .fig canvas.pt2d{filter:brightness(.94) saturate(.92)!important}
+html.e3.e4 body #slotOv.dk .csStage .csSlot.on .fig canvas.pt2d{filter:brightness(1.3)!important}
+html.e3.e4 body #slotOv.dk .csStage .csSlot.pend .fig canvas.pt2d{filter:grayscale(1) brightness(.6)!important}
+html.e3.e4 #slotOv.dk .csSlot .plate,html.e3.e4 #slotOv.dk .csSlot.on .plate{left:var(--px)!important;right:auto!important;top:var(--py)!important;bottom:auto!important;width:max-content!important;height:auto!important;min-height:0;transform:translateX(-50%);border:0;background:none;box-shadow:none;padding:0!important;z-index:7;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center}
+html.e3.e4 #slotOv.dk .csSlot .plate b{color:var(--dim)!important;font-size:clamp(15px,2.2dvh,24px)!important;font-weight:600;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000!important}
+html.e3.e4 #slotOv.dk .csSlot .plate small{color:var(--dim)!important;white-space:nowrap;display:block;overflow:visible;font-size:clamp(12px,1.6dvh,17px)!important;text-shadow:0 1px 2px #000,0 0 4px #000!important}
+html.e3.e4 #slotOv.dk .csSlot.on .plate b,html.e3.e4 #slotOv.dk .csSlot.on .plate small{color:#fff8e8!important}
+html.e3.e4 #slotOv.dk .csSlot.on .plate b{font-weight:800}
+html.e3.e4 #slotOv.dk .csSlot:focus-visible .plate b{text-decoration:underline;text-underline-offset:5px}
+/* 빈 칸: 바위 위의 + 하나 */
+html.e3.e4 #slotOv.dk .csSlot.empty .rune{position:absolute;left:var(--cx);top:calc(var(--py) - 30px);width:52px!important;height:52px;margin:0!important;transform:translate(-50%,-100%);animation:none}
 html.e3.e4 #slotOv.dk .csSlot.empty .rune::before,html.e3.e4 #slotOv.dk .csSlot.empty .rune::after{display:none}
-html.e3.e4 #slotOv.dk .csSlot.empty .rune i{color:var(--iv);font-weight:300;text-shadow:0 1px 4px #000}
-/* 캐릭터를 배경에 어우러지게 (portrait/img4: 노을 빛에 맞춘 그림). 해가 뒤에 있으니 그림자는 앞으로 짧게 눕고, 발목에 옅은 안개가 지나감 */
-html.e3.e4 #slotOv.dk .csSlot .fig canvas{filter:brightness(.8) saturate(.9)!important}
-html.e3.e4 #slotOv.dk .csSlot.on .fig canvas{filter:brightness(1.14)!important}
-html.e3.e4 #slotOv.dk .csSlot .ped,html.e3.e4 #slotOv.dk .csStage.pbg .csSlot .ped,html.e3.e4 #slotOv.dk .csStage.pbg .csSlot.on .ped{width:min(92%,330px)!important;height:clamp(26px,5dvh,54px)!important;margin-bottom:clamp(-22px,-2dvh,-10px);background:radial-gradient(ellipse 34% 30% at 50% 34%,#000,#000a 60%,transparent),radial-gradient(ellipse closest-side,#000d,#0009 50%,transparent)!important}
-html.e3.e4 #slotOv.dk .csStage.pbg .csSlot::after{content:''!important;display:block!important;position:absolute;inset:auto -14% clamp(38px,7dvh,64px);height:clamp(26px,6dvh,62px);z-index:4;pointer-events:none;border:0;opacity:1;background:radial-gradient(ellipse 50% 42% at 34% 62%,#7a5d6240,transparent),radial-gradient(ellipse 46% 36% at 72% 48%,#8a665c38,transparent)}
-html.e3.e4 body #slotOv.dk .csStage .csSlot:not(.on) .fig canvas.pt2d{filter:brightness(.86) saturate(.85)!important}
-html.e3.e4 body #slotOv.dk .csStage .csSlot.on .fig canvas.pt2d{filter:brightness(1.48)!important}
+html.e3.e4 #slotOv.dk .csSlot.empty .rune i{font-size:44px!important;line-height:52px;color:var(--iv);font-weight:300;text-shadow:0 1px 4px #000}
+html.e3.e4 #slotOv.dk .csInfo.dkPanel{border:0!important;border-radius:0;box-shadow:none!important;background:none!important;justify-content:flex-end;align-items:stretch;gap:0}
+@media(orientation:landscape){
+html.e3.e4 #slotOv.dk>.box{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+html.e3.e4 #slotOv.dk>.box>h2.dkLogo{grid-column:1;grid-row:1}
+html.e3.e4 #slotOv.dk #slotWho{grid-column:2;grid-row:1;justify-content:flex-end}
+html.e3.e4 #slotOv.dk #slotL{grid-column:1/-1;grid-row:2;display:block!important}
+html.e3.e4 #slotOv.dk .csInfo.dkPanel{width:31%!important;height:100%;margin-left:auto!important;padding:0 0 clamp(8px,6dvh,72px)!important}}
+@media(orientation:landscape) and (max-height:440px){
+html.e3.e4 #slotOv.dk>.box{padding-top:8px!important;padding-bottom:8px!important}
+html.e3.e4 #slotOv.dk .csInfo h3{padding:0!important;font-size:26px!important}
+html.e3.e4 #slotOv.dk .csBtns .go,html.e3.e4 #slotOv.dk .csBtns .csDel{min-height:44px!important}}
+@media(orientation:portrait){
+html.e3.e4 #slotOv.dk{--L:16px;--R:16px}
+html.e3.e4 #slotOv.dk>.box{grid-template-rows:auto auto minmax(0,1fr)}
+html.e3.e4 #slotOv.dk #slotWho{justify-content:flex-start;padding-top:8px}
+html.e3.e4 #slotOv.dk #slotWho span{flex:0 0 100%;text-align:left}
+html.e3.e4 #slotOv.dk #slotWho button{margin:0!important}
+html.e3.e4 #slotOv.dk #slotL{display:flex!important;flex-direction:column;justify-content:flex-end}
+html.e3.e4 #slotOv.dk .csInfo.dkPanel{padding:0!important}
+html.e3.e4 #slotOv.dk .csInfo h3{font-size:28px!important}}
+@media(orientation:portrait) and (max-height:720px){html.e3.e4 #slotOv.dk .csQuote{display:none!important}html.e3.e4 #slotOv.dk .csInfo h3{font-size:24px!important}html.e3.e4 #slotOv.dk .csInfo .e2Role{margin-top:8px!important}}

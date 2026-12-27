@@ -4,17 +4,24 @@ usage: python3 tools/build_fieldnew.py <sheet 1> [<sheet 2> <sheet 3>]     (tran
 Each object is cut out, its see-through haze is removed, its greens are moved to the greens of the picture it replaces, and it is made as large as the
 screen needs (Q pixels a game pixel at its usual height). Size and foot stay those of the old picture (art/field/meta.js), so nothing moves on the map."""
 import sys,os,re,json,numpy as np
-from PIL import Image
+from PIL import Image,ImageFilter
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/field/'
 # sheet: rows of (kind, first cell, how many, stored height in pixels)
-PLAN=[[('shrub',0,4,76),('shrub',4,3,44),('mush',0,4,30)],[('tall',0,4,66),('reed',0,4,90)],[('rock',0,3,0),('rock',3,3,0)]]
+PLAN=[[('shrub',0,4,76),('shrub',4,3,44),('mush',0,4,30)],[('tall',0,4,66),('reed',0,4,90)],[('rock',0,3,0),('rock',3,3,0)],[('flower',0,4,30),('tuft',0,4,30),('tuft',4,4,30)]]
 Q=3.0
 TWIN={('tall',4):0}# five clumps on the map, four painted: the fifth is the first one seen from the other side
-def key(a):
+def petals(c):# white, yellow, violet and rose petals with their hearts; only the top third of that sheet has any
+    r,g,b=c[...,0],c[...,1],c[...,2];l=lum(c);p=(l>168)&(b>g*.72)|(b>r*1.02)&(b>g*1.1)|(r-g>58)|(b<g*.45)&(r>g*1.08);p[len(p)//3:]=False
+    return np.asarray(Image.fromarray(p.astype('u1')*255).filter(ImageFilter.ModeFilter(7)))>0
+def key(a,flowers=False):
     """a flat magenta background, its shade a little uneven -> transparent, with the pink taken out of the edges"""
     c=a[...,:3].astype('f4');K=np.median(c[:24].reshape(-1,3),0);m=(np.minimum(c[...,0],c[...,2])-c[...,1]).clip(0)/(min(K[0],K[2])-K[1])
-    A=1-(m/.94).clip(0,1);F=((c-(1-A[...,None])*K)/np.maximum(A,.05)[...,None]).clip(0,255);F[...,2]=np.minimum(F[...,2],F[...,1]*.92)# no leaf, ear or cattail here has more blue than green
-    return np.dstack([F,A*255]).round().astype('u1')
+    A=1-(m/.94).clip(0,1);F=((c-(1-A[...,None])*K)/np.maximum(A,.05)[...,None]).clip(0,255)
+    if not flowers:F[...,2]=np.minimum(F[...,2],F[...,1]*.92);return np.dstack([F,A*255]).round().astype('u1')# no leaf, ear or cattail here has more blue than green
+    P=petals(c)&(m<.5);r,g,b=F[...,0],F[...,1],F[...,2];n=np.dstack([np.minimum(r,g*.98),g,np.minimum(b,g*.5)]);n*=(lum(F)/np.maximum(lum(n),1))[...,None]# leaves stained pink go back to green at the same brightness
+    q=(lum(c)[...,None]*.18+c*.82)*.9;F=np.where(P[...,None],q,n);A=np.where(P,1,A)# petals keep their colour, a little calmer
+    near=np.asarray(Image.fromarray(((m>.6)*255).astype('u1')).filter(ImageFilter.MaxFilter(5)))>0;A=np.where(near,np.minimum(A,.64),A)# the outermost two pixels take their colour from inside (clean)
+    return np.dstack([F.clip(0,255),A*255]).round().astype('u1')
 def runs(v,gap):# stretches of True, joined over gaps shorter than gap
     i=np.flatnonzero(v);c=np.split(i,np.flatnonzero(np.diff(i)>gap)+1);return[(a[0],a[-1]+1) for a in c if len(a)>12]
 def lum(c):return c@np.float32([.3,.59,.11])
@@ -34,7 +41,7 @@ def match(c,A,old,whole=False):
     """the greens' mean colour and spread of brightness go to the old picture's; caps, stems and stone keep theirs"""
     o=old[...,:3].astype('f4');oa=old[...,3]/255.;go=greens(o,oa);gn=greens(c,A)
     if whole:# grasses: ears and yellow tips too, a little lighter than before
-        mo,mn=o[oa>.9].mean(0),c[A>.9].mean(0);l=lum(mo)/lum(mn);k=l*(1.1 if whole>1 else .97)*(mo/mn/l)**.55;c=c*k;return(lum(c)[...,None]*.1+c*.9).clip(0,255)
+        mo,mn=o[oa>.9].mean(0),c[A>.9].mean(0);l=lum(mo)/lum(mn);k=l*{1:.97,2:1.1,3:1.}[whole]*(mo/mn/l)**(.8 if whole>2 else .55);c=c*k;return(lum(c)[...,None]*.1+c*.9).clip(0,255)
     if go.sum()<20 or gn.sum()<20:return c
     mo,mn=o[go].mean(0),c[gn].mean(0);l=lum(mo);mo=(l+(mo-l)*.95)*.97;# a touch calmer than the old picture, like the olive of the tall grass
     k=mo/mn;r=c[...,1]/np.maximum(c[...,0],1);u=((r-.92)/.12).clip(0,1)*((c[...,1]/np.maximum(c[...,2],1)-1.05)/.2).clip(0,1)
@@ -45,12 +52,12 @@ if __name__=='__main__':
     got={}
     for sheet,plan in zip(sys.argv[1:],PLAN):
         if sheet=='-':continue
-        a=np.asarray(Image.open(sheet).convert('RGBA'));a=key(a) if a[...,3].min()>250 else a;T=a[...,3]>140;rows=runs(T.sum(1)>2,14);assert len(rows)==len(plan),rows
+        a=np.asarray(Image.open(sheet).convert('RGBA'));a=key(a,plan[0][0]=='flower') if a[...,3].min()>250 else a;T=a[...,3]>140;rows=runs(T.sum(1)>2,14);assert len(rows)==len(plan),rows
         for(y0,y1),(kind,i0,n,hh) in zip(rows,plan):
             cols=runs(T[y0:y1].sum(0)>1,14);assert len(cols)==n,(kind,cols)
             for i,(x0,x1) in enumerate(cols):
                 c,A=clean(a[max(0,y0-6):y1+6,max(0,x0-6):x1+6]);v=A>.5;ys=np.flatnonzero(v.any(1));xs=np.flatnonzero(v.any(0));c=c[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1];A=A[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]
-                x,y,w,h,fx,fy=M[kind][i0+i][:6];old=np.asarray(Image.open(f'{HERE}{kind}.webp').convert('RGBA'))[y:y+h,x:x+w];c=match(c,A,old,2*(kind in('tall','reed'))or kind=='rock')
+                x,y,w,h,fx,fy=M[kind][i0+i][:6];old=np.asarray(Image.open(f'{HERE}{kind}.webp').convert('RGBA'))[y:y+h,x:x+w];c=match(c,A,old,dict(tall=2,reed=2,rock=1,tuft=3).get(kind,0))
                 ar=A.shape[1]/A.shape[0]
                 if kind=='rock':# as wide as the old one, on the same spot: a rock blocks the way, and its collision does not change
                     W=w/2;H=W/ar;s=small(c,A,round(w*1.3),round(w*1.3/ar));got.setdefault(kind,{})[i0+i]=(s,W,H,fx/2,H-(h-fy)/2);continue

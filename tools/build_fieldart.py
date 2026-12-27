@@ -16,7 +16,7 @@ GRADE = {'broad': (1.35, 1.05, 1.1), 'fir': (1.45, 1.0, 1.12), 'dead': (1.1, 1.0
          'wdesert': (0.95, 1.02, 1.04), 'worc': (1.05, 1.06, 1.06), 'wgiant': (1.0, 1.06, 1.06), 'guard': (1.05, 1.04, 1.06), 'sbld': (1.0, 1.02, 1.05), 'tbld1': (1.0, 1.02, 1.05), 'tbld2': (1.0, 1.02, 1.05),
          'gorc': (1.05, 1.06, 1.08), 'gorcb': (1.05, 1.06, 1.08),
          'gdesert': (0.95, 1.02, 1.06), 'gdesertb': (0.95, 1.02, 1.06), 'gapend': (1.05, 1.06, 1.06), 'gapend2': (1.05, 1.06, 1.06),
-         'dkgate': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'solgate': (0.82, 0.74, 1.14), 'icegate': (1.0, 0.98, 1.1), 'ithrone': (0.95, 1.0, 1.06),
+         'dkgate': (1.0, 1.03, 1.06), 'dkgate2': (1.0, 1.03, 1.06), 'amast': (1.0, 1.03, 1.06), 'board': (1.0, 1.02, 1.05), 'solgate': (0.82, 0.74, 1.14), 'icegate': (1.0, 0.98, 1.1), 'ithrone': (0.95, 1.0, 1.06),
          'fvolc': (1.05, 1.22, 1.08), 'fcol': (1.05, 1.22, 1.08), 'ftree': (1.05, 1.24, 1.08), 'fbone': (1.0, 1.04, 1.05), 'fnest': (1.5, .98, 1.22),
          'fvent': (1.05, 1.18, 1.08), 'frock': (1.05, 1.18, 1.08), 'gruin': (1.0, 1.05, 1.06), 'gruinb': (1.0, 1.0, 1.06), 'ctower': (1.0, 1.04, 1.05)}
 
@@ -86,6 +86,9 @@ SPEC = {
 }
 SPEC['dkgate'] = ('raw_dkgate.png', 1, 160)   # b492 지하던전 입구: grey stone arch over the stairwell, anchored at the middle of the dark opening
 ANCHOR2 = {'dkgate': (0.534, 0.677)}
+# 지하던전 입구 고침: open front-left side, steps going down through the arch (tools/build_dkstairs.py paints the stairwell). Anchored so that the threshold is 1.2 tiles before the tile centre
+SPEC['dkgate2'] = ('raw_dkgate2.png', 1, 160)
+ANCHOR2['dkgate2'] = (0.4548, 0.7401)
 # B-050 4번 비행선 승강장 계류 철탑: 솔빛 two towers (a, b) and 서리 one snowy tower; plinth about one tile wide
 SPEC['amast'] = ('raw_amast.png', 3, [140, 140, 154])
 # anchor at the middle of the plinth's diamond footprint: the lowest pixel is its front corner, half a diamond (width/4) below the middle

@@ -8,6 +8,8 @@
 function buildFlowField({ width, height, walkable, goals, congestion, terrainCost, diagonal = false, diagonalCornerCut = false }) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || !walkable || walkable.length !== width * height) throw new RangeError('invalid grid');
   const n = width * height;
+  if (congestion && congestion.length !== n || terrainCost && terrainCost.length !== n) throw new RangeError('cost buffers must match grid size');
+  const n = width * height;
   if (!Array.isArray(goals) || !goals.length) throw new RangeError('at least one goal required');
   const costAt = (arr, i, fallback) => arr == null ? fallback : Number(arr[i]);
   const dist = new Float64Array(n); dist.fill(Infinity);
@@ -29,7 +31,8 @@ function buildFlowField({ width, height, walkable, goals, congestion, terrainCos
       const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=width||yy>=height)continue;
       const j=yy*width+xx;if(!valid(j)||done[j])continue;
       if(dx&&dy&&!diagonalCornerCut&&(!valid(y*width+xx)||!valid(yy*width+x)))continue;
-      const tc=costAt(terrainCost,j,1),cg=costAt(congestion,j,0);
+      // Reverse search: a forward move from predecessor j enters current cell i, so charge i.
+      const tc=costAt(terrainCost,i,1),cg=costAt(congestion,i,0);
       if(!(Number.isFinite(tc)&&tc>0&&Number.isFinite(cg)&&cg>=0))throw new RangeError('terrain cost must be positive and congestion nonnegative');
       const nd=cur.d+step*(tc+cg);
       if(nd<dist[j]-1e-9){dist[j]=nd;next[j]=i;push({i:j,d:nd});}

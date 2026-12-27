@@ -59,8 +59,20 @@ C.cam=(x,k,o)=>C.ground?Math.round((x+o)*k)/k-o:x;
 
 /* ground photo textures hold 3 to 7 times more pixels than the ground shows, and were picked out point by point, which turned the detail into
    sparkling grit. Shrink each once (high quality) to about 1.5x what is shown. px = how many canvas pixels one texture tile covers */
-C.tex=(cv,px,L)=>{if(!C.ground)return cv;const n=Math.max(64,Math.round(px*L.tex/16)*16);if(n>=cv.width*.8)return cv;const M=cv.mini||(cv.mini={});if(M[n])return M[n];
+C.tex=(cv,px,L)=>{if(!C.ground)return cv;if(C.hard)return texHard(cv,px,L||TEXL);if(!L)return cv;const n=Math.max(64,Math.round(px*L.tex/16)*16);if(n>=cv.width*.8)return cv;const M=cv.mini||(cv.mini={});if(M[n])return M[n];
   let s=cv,w=cv.width;while(w>n){const q=Math.max(n,Math.ceil(w/2)),c=document.createElement('canvas');c.width=c.height=q;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,q,q);s=c;w=q}return M[n]=s};
+
+/* C.hard (index.html, the crisp look): the shrunk texture also gets its fine grain and its small shapes (3 px round) back, which the shrinking and the
+   half-clear layers over it had washed out. In brightness only, limited, so no pixel jumps out as grit; the tile wraps round, so there is no seam.
+   Regions without a look of their own are shrunk the same way instead of being picked out point by point. Once per texture and size */
+const TEXL={tex:1.5},TH=C.TH={fine:.22,wide:.65,lim:22};
+function texHard(cv,px,L){const n=Math.min(cv.width,Math.max(64,Math.round(px*L.tex/16)*16)),M=cv.hard||(cv.hard={});if(M[n])return M[n];
+  let s=cv,w=cv.width;do{const q=Math.max(n,Math.ceil(w/2)),c=document.createElement('canvas');c.width=c.height=q;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(s,0,0,q,q);s=c;w=q}while(w>n);
+  const g=s.getContext('2d'),I=g.getImageData(0,0,n,n),d=I.data,Y=new Float32Array(n*n);for(let i=0,k=0;i<Y.length;i++,k+=4)Y[i]=d[k]*.3+d[k+1]*.59+d[k+2]*.11;
+  const A=new Float32Array(n*n),W=new Float32Array(n*n),R=3,m=2*R+1;for(let y=0;y<n;y++){let t=0;for(let x=-R;x<=R;x++)t+=Y[y*n+(x+n)%n];for(let x=0;x<n;x++){A[y*n+x]=t/m;t+=Y[y*n+(x+R+1)%n]-Y[y*n+(x-R+n)%n]}}
+  for(let x=0;x<n;x++){let t=0;for(let y=-R;y<=R;y++)t+=A[((y+n)%n)*n+x];for(let y=0;y<n;y++){W[y*n+x]=t/m;t+=A[((y+R+1)%n)*n+x]-A[((y-R+n)%n)*n+x]}}
+  for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++,k+=4){const i=y*n+x,l=Y[i],a=(Y[y*n+(x+1)%n]+Y[y*n+(x+n-1)%n]+Y[((y+1)%n)*n+x]+Y[((y+n-1)%n)*n+x])/4;let e=(l-a)*TH.fine+(l-W[i])*TH.wide;e=e>TH.lim?TH.lim:e<-TH.lim?-TH.lim:e;d[k]+=e;d[k+1]+=e;d[k+2]+=e}
+  g.putImageData(I,0,0);return M[n]=s}
 
 /* clarity on a copy: each pixel moves away from the average of its four neighbours, limited to +-LIM so no bright or dark halo can form.
    Alpha is untouched, and see-through neighbours do not count, so the outline of the picture stays exactly where it was */

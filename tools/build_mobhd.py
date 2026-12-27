@@ -41,8 +41,8 @@ def mean(x,r=3):
         x=((np.take(c,range(n,m),ax)-np.take(c,range(m-n),ax))/n).astype('f4')
     return x
 @torch.no_grad()
-def cell(m,c):
-    """c: one frame, RGBA u1. Returns the frame S times larger (size rounded up, so the foot is exactly at S times its old place)"""
+def cell(m,c,thin=False):
+    """c: one frame, RGBA u1 (thin: leaves and grass, the detail goes right up to the edge). Returns the frame S times larger (size rounded up, so the foot is exactly at S times its old place)"""
     h,w=c.shape[:2];W,H=int(np.ceil(w*S)),int(np.ceil(h*S));a=np.pad(c,((0,4),(0,4),(0,0))).astype('f4')/255
     p=rs(np.dstack([a[...,:3]*a[...,3:],a[...,3]]),W,H,(0,0,W/S,H/S));al=p[...,3].clip(0,1);b=(p[...,:3]/np.maximum(p[...,3:],1e-3)).clip(0,1)*(al>.004)[...,None]
     v=np.argwhere(a[...,3]>.5)
@@ -51,7 +51,8 @@ def cell(m,c):
     g=q.repeat(4,0).repeat(4,1);y1,x1=y0+x.shape[2],x0+x.shape[3]  # only the part with the figure
     g[y0*4:y1*4,x0*4:x1*4]=m(F.pad(x,(8,)*4,mode='replicate'))[0,:,32:-32,32:-32].clamp(0,1).permute(1,2,0).numpy();g=rs(np.ascontiguousarray(g),W,H,(0,0,4*W/S,4*H/S))
     d=np.clip(((g-mean(g))-(b-mean(b)))*K,-LIM,LIM)
-    e=np.asarray(Image.fromarray((al*255).astype('u1')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.BoxBlur(1))).astype('f4')/255;e=((e-.75)*4).clip(0,1)
+    if thin:e=((al-.5)*2).clip(0,1)
+    else:e=np.asarray(Image.fromarray((al*255).astype('u1')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.BoxBlur(1))).astype('f4')/255;e=((e-.75)*4).clip(0,1)
     return (np.dstack([(b+d*e[...,None]).clip(0,1),al])*255+.5).astype('u1')
 if __name__=='__main__':
     M=json.loads(re.search(r'=\s*(\{.*\})',open(HERE+'meta.js').read(),re.S)[1]);m=net(sys.argv[1]);os.makedirs(HERE+'hd',exist_ok=True)

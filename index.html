@@ -938,7 +938,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=639"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=665"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=665"></script><script src="world/figclear.js?v=665"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
@@ -1311,10 +1311,10 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=665"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
-<script src="art/field/meta.js?v=31"></script><script src="fieldart/fieldart.js?v=9"></script>
+<script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=1"></script><script src="fieldart/fieldart.js?v=665"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=1"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=665"></script>
 <script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
@@ -7904,6 +7904,7 @@ let DRS=1;
 const CRISP=window.SHARPON?(m=>m?+m[1]:2)(/[?&]crisp=([012])/.exec(location.search)):0;
 /* sharper sheets for the monsters drawn larger than their art, and a firmer pass for heroes and large monsters (?mobhd=0 = without both) */
 if(CRISP&&!/[?&]mobhd=0\b/.test(location.search)){window.MOBHD=()=>LQ==0;if(window.FIGS)FIGS.hard=1}
+if(CRISP&&window.CLARITY&&!/[?&]texhd=0\b/.test(location.search))CLARITY.hard=1;/* ?texhd=0 = the ground textures as before */
 const MDPR=window.SHARPON?(CRISP?Math.max(2.4,Math.min(3,window.devicePixelRatio||1)):2.4):2;
 let DRSMIN=(()=>{const v=+new URLSearchParams(location.search).get('drsmin');return v>=.5&&v<=1?v:window.SHARPON?1.6/MDPR:.65})(),DRSFPS=window.SHARPON?45:50;
 let RSZN=0,DRSUP=0;function resize(){DPR=Math.min(LQ>=2?1:LQ>=1?1.5:(MOBILE?Math.max(1.3,MDPR*DRS):2),window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cvFit()}
@@ -14039,7 +14040,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   const cobble=(X,Y,hue,sat,lit,n)=>{for(let k=0;k<n;k++){const[cx,cy]=inD(X,Y),rr=3.6+r()*4.2,vs=5+(r()*3|0),a0=r()*6.283,L=lit+(r()-.5)*9;g.beginPath();
       for(let v=0;v<=vs;v++){const a=a0+v/vs*6.283,w=rr*(.75+r()*.35);const px=cx+Math.cos(a)*w,py=cy+Math.sin(a)*w*.55;v?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();
       g.fillStyle=`hsla(${hue},${sat}%,${L-7}%,.55)`;g.save();g.translate(.6,1);g.fill();g.restore();
-      g.fillStyle=lin(g,cx,cy-rr*.55,cx,cy+rr*.55,[`hsl(${hue},${sat}%,${L+5}%)`,`hsl(${hue},${sat}%,${L-2}%)`]);g.fill()}};
+      g.fillStyle=lin(g,cx,cy-rr*.55,cx,cy+rr*.55,[`hsl(${hue},${sat}%,${L+5}%)`,`hsl(${hue},${sat}%,${L-2}%)`]);g.fill();if(CLARITY.hard){/* a thin dark joint round each stone, so the stones read one by one */g.strokeStyle=`hsla(${hue},${sat}%,${L-24}%,.32)`;g.lineWidth=.55;g.stroke()}}};
   /* FIELDFX (fieldfx/fieldfx.js) repaints natural ground after this loop, so those tiles are skipped here */
   const FXN=window.FIELDFX&&GTX.grass?FIELDFX.naturalTypes({GR,DIRT,WATER,STONE,SAND,RUIN,DRY,DARK,LAVA,ASH,CAVE,SNOW,FROST,ICE}):null;
   /* b382 서리 왕국: bare rock and the town's paving are natural ground for FIELDFX (blended into the snow, no stepped tile edges) */
@@ -15303,7 +15304,7 @@ const SBA={},SBD=[{door:[85,312,119,418],win:[[237,345],[117,155]],ch:[262,22]},
 function snowArt(bd){if(bd.sa==null||!window.FIELDART)return null;const L=FIELDART.want('sbld');if(!L||!L[bd.sa])return null;
   const key=bd.sa+(bd.op?'o':'');if(SBA[key])return SBA[key];const p=L[bd.sa],D=SBD[bd.sa],ax=p.w/2,ay=p.h-3*HH-4,pt=([x,y])=>[x/2-ax,y/2-ay];
   bd.sch=pt(D.ch);let c=p.c;
-  if(bd.op){c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d');g.drawImage(p.c,0,0);
+  if(bd.op){c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d'),HK=p.c.width/(p.w*2);g.drawImage(p.c,0,0);g.scale(HK,HK);
     const[x0,y0,x1,y1]=D.door,gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}
@@ -15327,9 +15328,9 @@ const SBIG={smith:0,armor:1,potion:2,sage:3};let TBW=null;function townArt(bd,wa
   const LO=DOOR2?FIELDART.want(D.cat+'o'):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
   const op=bd.op&&!wait2;
   const cl=clT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(D.hr?'z':'')+(mir?'m':'')+(op?(open2?'O':'o'):'')+(cl?'_'+cl.k:'');if(TBA[key])return warm?null:TBA[key];
-  const p=L[D.k],W2=p.c.width,f=p.h/D.h0,q=D.hr?f:1,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2/q,ay=p.h/q-3*HH-4,pt=([x,y])=>[fx(x)/2/q-ax,y*f/2/q-ay];
-  const c=document.createElement('canvas');c.width=W2;c.height=p.c.height;const g=c.getContext('2d');
-  if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(open2?LO[D.k].c:p.c,0,0);g.setTransform(1,0,0,1,0,0);
+  const p=L[D.k],HK=p.c.width/(p.w*2),W2=p.w*2/* the picture's own places are at 2 pixels a game pixel; a sharper copy holds HK times more */,f=p.h/D.h0,q=D.hr?f:1,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2/q,ay=p.h/q-3*HH-4,pt=([x,y])=>[fx(x)/2/q-ax,y*f/2/q-ay];
+  const c=document.createElement('canvas');c.width=p.c.width;c.height=p.c.height;const g=c.getContext('2d');g.scale(HK,HK);
+  if(mir){g.translate(W2,0);g.scale(-1,1)}g.drawImage(open2?LO[D.k].c:p.c,0,0,W2,p.h*2);g.setTransform(HK,0,0,HK,0,0);
   if(op&&!open2){const[a0,b0,a1,b1]=D.door,y0=b0*f,y1=b1*f,x0=Math.min(fx(a0),fx(a1)),x1=Math.max(fx(a0),fx(a1)),gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(34,20,12,.96)');gr.addColorStop(1,'rgba(120,70,30,.94)');
     g.fillStyle=gr;g.beginPath();g.moveTo(x0+3,y1);g.lineTo(x0+3,y0+10);g.quadraticCurveTo((x0+x1)/2,y0-2,x1-3,y0+10);g.lineTo(x1-3,y1);g.closePath();g.fill();
     g.fillStyle='rgba(255,190,110,.35)';g.fillRect(x0+6,y1-(y1-y0)*.35,x1-x0-12,(y1-y0)*.35-2)}

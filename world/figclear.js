@@ -15,7 +15,7 @@ const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
 const F=window.FIGS={};F.P2=!/[?&]perf2=0\b/.test(location.search);F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
-const AMT=.55,LIM=16,HARD=[.85,26],BASE=.08;/* HARD: the same pass a step stronger, for figures shrunk to the screen (heroes, large monsters) when index.html asks for the crisp look (F.hard). Not for the sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
+const AMT=.55,LIM=16,HARD=[.7,22,.38,24,.55],HDM=[.55,16,.22,16,.35],BASE=.08;/* F.hard (index.html, the crisp look): [AMT, LIM, then shape()'s strength, limit, rim]. HARD: figures shrunk to the screen (heroes, large monsters). HDM: the rest, and the already sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
 /* b583: the last finished row of each motion and direction, whatever its size. While the row for a new resolution or zoom is being made, the figure is drawn
    from this one (a few percent off in size) and not from the big sheet */
 const PREV=new Map();let ROWS=new Map(),bytes=0,Q=[],tick=0;const IDS=new WeakMap();let ids=0;
@@ -27,7 +27,7 @@ function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
   for(let k=0;k<n;k++){if(!WK||WK.width<W||WK.height<H){WK=mk(Math.max(W,WK?WK.width:0),Math.max(H,WK?WK.height:0));WG=WK.getContext('2d',{willReadFrequently:true})}
     /* the work canvas is shared: nothing in it is counted on after a yield */
-    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;F.hard&&!im.hd&&z<.95?crisp(I.data,W,H,R.lift,HARD[0],HARD[1]):crisp(I.data,W,H,R.lift,AMT,LIM);yield;
+    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;
     WG.putImageData(I,0,0);og.drawImage(WK,0,0,W,H,k*W,0,W,H);yield}
   R.c=o}
 let WK=null,WG=null;
@@ -36,6 +36,16 @@ function crisp(d,W,H,lift,AMT,LIM){const s=new Uint8ClampedArray(d),L=W*4;
     const l=s[i]*.3+s[i+1]*.59+s[i+2]*.11,a=(s[i-4]+s[i+4]+s[i-L]+s[i+L])*.3+(s[i-3]+s[i+5]+s[i-L+1]+s[i+L+1])*.59+(s[i-2]+s[i+6]+s[i-L+2]+s[i+L+2])*.11;
     let e=(l-a/4)*AMT;e=e>LIM?LIM:e<-LIM?-LIM:e;d[i]=s[i]+e;d[i+1]=s[i+1]+e;d[i+2]=s[i+2]+e}
   if(lift)for(let i=0;i<d.length;i+=4)if(d[i+3]){d[i]+=BASE*(d[i]-d[i]*d[i]/255);d[i+1]+=BASE*(d[i+1]-d[i+1]*d[i+1]/255);d[i+2]+=BASE*(d[i+2]-d[i+2]*d[i+2]/255)}}
+/* the figure's own light and shade, a step stronger: every pixel moves away from the mean of the 7x7 round it (see-through pixels do not count), so plates, folds
+   and the face stand apart. Limited, and colour is kept. Then the half-clear rim is darkened: the outline reads on light and on dark ground, and no pale fringe is left */
+let WB=null;
+function shape(d,W,H,amt,lim,rim){const n=W*H,R=3;if(!WB||WB.length<n*3)WB=new Float32Array(n*3);const Y=WB.subarray(0,n),A=WB.subarray(n,2*n),B=WB.subarray(2*n,3*n);
+  for(let i=0,k=0;i<n;i++,k+=4){const a=d[k+3]/255;A[i]=a;Y[i]=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)*a}
+  const pass=S=>{for(let y=0;y<H;y++){let t=0;const o=y*W;for(let x=0;x<R;x++)t+=S[o+x];for(let x=0;x<W;x++){if(x+R<W)t+=S[o+x+R];if(x>R)t-=S[o+x-R-1];B[o+x]=t}}
+    for(let x=0;x<W;x++){let t=0;for(let y=0;y<R;y++)t+=B[y*W+x];for(let y=0;y<H;y++){if(y+R<H)t+=B[(y+R)*W+x];if(y>R)t-=B[(y-R-1)*W+x];S[y*W+x]=t}}};
+  pass(Y);pass(A);
+  for(let i=0,k=0;i<n;i++,k+=4){const a=d[k+3];if(!a)continue;if(a<235){const q=1-rim*(1-a/255);d[k]*=q;d[k+1]*=q;d[k+2]*=q;continue}
+    const l=d[k]*.3+d[k+1]*.59+d[k+2]*.11;let e=(l-Y[i]/A[i])*amt;e=e>lim?lim:e<-lim?-lim:e;const q=l>8?(l+e)/l:1;d[k]*=q;d[k+1]*=q;d[k+2]*=q}}
 function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
   for(let k=0;k<n;k++){g.drawImage(im,k*w,sy,w,h,k*W+1+R.fx,1+R.fy,w*z,h*z);if(k%4==3)yield}
   const I=g.getImageData(0,0,W*n,H),d=I.data,s=new Uint8ClampedArray(d),L=W*n*4;yield;

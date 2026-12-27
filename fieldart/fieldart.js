@@ -6,17 +6,20 @@
 (function(){'use strict';
 let off=false;try{off=new URLSearchParams(location.search).get('fieldart')==='0'||localStorage.getItem('af-fieldart')==='0'}catch(e){}
 const META=window.FIELDART_META;if(off||!META){window.FIELDART=null;return}
-const S=2,IMG={},WAIT=[];let left=0,ready=false;
+const S=2,HD=window.FIELDART_HD,FHD=(()=>{/* off: ?fieldhd=0, ?crisp=0, the lowest picture quality, a phone with little memory */try{return !/[?&](fieldhd|crisp|sharp)=0\b/.test(location.search)&&localStorage.getItem('af-gfx')!=='2'&&(navigator.deviceMemory||8)>=4}catch(e){return true}})(),IMG={},WAIT=[];let left=0,ready=false;
 const FA={ready:false,cells:{}};
 function done(){ready=FA.ready=true;for(const f of WAIT.splice(0))try{f()}catch(e){console.warn('FIELDART',e)}}
 /* big one-place art (the desert and snow towns' buildings) loads only when it is first drawn: FA.want(cat) */
 /* the fire island's set (fvolc, fcol, fcliff...) loads in the background once the rest is in, so the start is not held up */
 const FIRE=c=>/^f(volc|col|tree|bone|nest|vent|rock|cliff)$/.test(c),LAZY=c=>/^(dbld|dwell|sbld|tbld|sbig)/.test(c)||FIRE(c)||/^fcrack/.test(c)&&c!=(window.FIREART&&window.FIRECRK);/* only the floor cracks in use, and before the ground is repainted */
-function load(cat,cb){const im=new Image();im.decoding='async';
-  im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map(m=>{const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);
-      return{c,w:m[2]/S,h:m[3]/S,fx:m[4]/S,fy:m[5]/S,an:m[6],len:m[7]}});cb()};
-  im.onerror=()=>{console.warn('FIELDART: missing',cat);cb()};
-  im.src='art/field/'+cat+'.webp?v=3'}
+function load(cat,cb,plain){const im=new Image();im.decoding='async';
+  const D=!plain&&FHD&&HD?HD[cat]:null;/* [times larger, [[x,w,h]...]]: a sharper copy (tools/build_fieldhd.py). c then holds more pixels than w*S: draw it with w and h */
+  im.onload=()=>{IMG[cat]=im;FA.cells[cat]=META[cat].map((m,i)=>{const c=document.createElement('canvas'),g=c.getContext('2d');let w=m[2]/S,h=m[3]/S;
+      if(D){const[x,a,b]=D[1][i];c.width=a;c.height=b;g.drawImage(im,x,0,a,b,0,0,a,b);w=a/D[0]/S;h=b/D[0]/S}
+      else{c.width=m[2];c.height=m[3];g.drawImage(im,m[0],m[1],m[2],m[3],0,0,m[2],m[3])}
+      return{c,w,h,fx:m[4]/S,fy:m[5]/S,an:m[6],len:m[7]}});cb()};
+  im.onerror=()=>{if(D){load(cat,cb,1);return}console.warn('FIELDART: missing',cat);cb()};
+  im.src=D?'art/field/hd/'+cat+'.webp?v=1':'art/field/'+cat+'.webp?v=3'}
 for(const cat in META){if(LAZY(cat))continue;left++;load(cat,()=>{if(!--left)done()})}
 const ASKED={};
 FA.want=cat=>{if(FA.cells[cat])return FA.cells[cat];if(!ASKED[cat]&&META[cat]){ASKED[cat]=1;load(cat,()=>{})}return null};

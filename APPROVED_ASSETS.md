@@ -88,6 +88,7 @@
 | 장비 이름 112종과 설명 문구, 세트 이름, 이름에 맞춘 기존 장비 그림 112종 | 2026-12-25 | 622 (PR 374) | 96.8점, 운영자 정식 배포 승인 | `index.html`의 ITEMS·SETS, `docs/plan/장비-장기-설계.md`, `ui/hq/items.webp` | 통합 실기기 시험 |
 | 캐릭터 선택 화면과 초상화 8종 (488의 캐릭터 선택을 대신함) | 2026-12-27 | 635 | 점수 없이 운영자 승인 확인 | `ui/entry3.css`, `portrait/img3/`, `portrait/bg/select3.webp`, 끄기 `?entry3=0` | 실제 폰 |
 | 마을 NPC의 그림자와 움직임 (원본 `npc.webp`, `npc2.webp`는 그대로) | 2026-12-27 | 650 | 점수 없이 운영자 승인 확인 | `art/npc/role-idle650.webp`, `index.html` NPCDEPTH650, 끄기 `?npcdepth=0` | 실제 폰 |
+| 지역별 로딩 그림 6곳, 가로와 폰 세로 (488의 로딩 그림을 대신함, 예전 파일 보존) | 2026-12-27 | 654 (PR 414) | 점수 없이 운영자가 전후 비교에서 "이대로 넣기" | `portrait/ld/*-w2.webp`, `*-p2.webp`, `tools/shot_loading.js`, 끄기 `?ld2=0` | 실제 폰 |
 
 ## B. 검수 통과 후 반영 (조건부 통과 포함)
 

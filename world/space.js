@@ -10,7 +10,7 @@
 (function(){'use strict';
 const C=window.CROWD;if(!C)return;
 const FAR=Object.freeze({s:0,e12:1.2,e13:1.3,e14:1.4}),nm=q=>q==='e'?'e14':FAR[q]!=null?q:'s';/* farthest centre distance of a melee blow, tiles; 0: exactly the game's own */
-const Q0=(/[?&]space=(s|e1[234]|e)\b/.exec(location.search)||[])[1]||'';
+const Q0=/[?&]space=/.test(location.search)?(/[?&]space=(s|e1[234]|e)\b/.exec(location.search)||[])[1]||'':window.SPACE_DEFAULT||'';/* SPACE_DEFAULT: set by the page of the test build; ?space=0 is off */
 const S=window.SPACE={on:!!Q0,mode:nm(Q0),far:FAR};
 const TAU=Math.PI*2,cos=Math.cos,sin=Math.sin,hyp=Math.hypot,abs=Math.abs;
 /* wf: how near one may walk past another (share of the full ground, never changes with numbers); flow: squares of the shared map of ways made in a 60th of a second; plan: requests worked off per second; work: how much looking for places fits into a 60th of a second (bodies compared), the rest waits for the next frame */

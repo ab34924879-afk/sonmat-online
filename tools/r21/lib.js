@@ -1,6 +1,6 @@
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 /* 빌드 이름 -> 폴더. r21: 이 저장소, 나머지는 환경 변수 (R21_R20: R20 시험판, R21_MAIN: 정식판 659) */
-const ROOT={r21:path.resolve(__dirname,'../..'),r20:process.env.R21_R20||'/tmp/w20',main:process.env.R21_MAIN||'/tmp/wmain'},MIME={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',jpg:'image/jpeg',json:'application/json',txt:'text/plain',svg:'image/svg+xml',woff2:'font/woff2'};
+const ROOT={r22:path.resolve(__dirname,'../..'),r21:process.env.R21_R21||'/tmp/w21',r20:process.env.R21_R20||'/tmp/w20',main:process.env.R21_MAIN||'/tmp/wmain'},MIME={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',jpg:'image/jpeg',json:'application/json',txt:'text/plain',svg:'image/svg+xml',woff2:'font/woff2'};
 exports.rng=s=>{let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 exports.serve=k=>new Promise(r=>{const s=http.createServer((q,a)=>{const f=path.join(ROOT[k],decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':MIME[f.split('.').pop()]||'application/octet-stream','cache-control':'max-age=600'});a.end(b)})});s.listen(0,()=>r({port:s.address().port,close:()=>s.close()}))});
 /* 바깥 서버로 나가는 요청은 모두 막는다: 정식 서버와 저장 자료에 닿지 않는다 */

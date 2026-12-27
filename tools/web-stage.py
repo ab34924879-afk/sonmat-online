@@ -2,5 +2,6 @@
 import sys
 from pathlib import Path
 from web_stage import main,require
-require(len(sys.argv)==2,"python3 tools/web-stage.py NEW_DIRECTORY")
-main(Path(sys.argv[1]).resolve())
+a=sys.argv[1:]
+require(len(a)==1 or len(a)==2 and a[1]=="--test","python3 tools/web-stage.py NEW_DIRECTORY [--test]")
+main(Path(a[0]).resolve(),len(a)==2)

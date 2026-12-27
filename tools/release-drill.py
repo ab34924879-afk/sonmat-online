@@ -29,7 +29,18 @@ def git(*a):subprocess.run(['git','-c','user.name=drill','-c','user.email=norepl
 S='tools/web-stage.py';R='tools/release.py'
 try:
     subprocess.run(['git','clone','-q','--shared',str(here),str(C)],check=True)
-    step('정상 후보 만들기',True,S,T/'good');step('정상 후보 보관',True,R,'keep',T/'good',T/'store')
+    # 출처가 확인되지 않은 소리가 남아 있는 지금 상태
+    ev=C/'rights/evidence201.csv'
+    def mark(f):
+        L=list(csv.reader(ev.open(encoding='utf-8-sig',newline='')))
+        for r in L[1:]:f(r)
+        with ev.open('w',encoding='utf-8-sig',newline='') as o:csv.writer(o).writerows(L)
+    def clear(r):r[2],r[3],r[10]='B1 연습','배포 후보',''
+    def doubt(r):
+        if r[0]=='audio/mob/spirit_c2.wav':r[2]='C 연습'
+    mark(doubt);step('미확인 음원이 남은 채 정식 후보 만들기',False,S,T/'t0');step('시험판 만들기',True,S,T/'test','--test');step('시험판을 정식 보관함에 넣기',False,R,'keep',T/'test',T/'store0')
+    # 여기부터는 모든 출처가 확인된 상태를 복제본에서만 꾸며 연습한다
+    mark(clear);git('commit','-qam','drill');step('정상 후보 만들기',True,S,T/'good');step('정상 후보 보관',True,R,'keep',T/'good',T/'store')
     good=next((T/'store').iterdir());step('배포 뒤 검사 전에 복구 시도',False,R,'restore',T/'store',T/'early')
     web=Site(T/'good');step('첫 배포 뒤 검사',True,R,'check',web.url,good)
     deny=[r[0] for r in rows('rights/deny-audio.csv')]
@@ -51,6 +62,10 @@ try:
     L=allow.decode('utf-8-sig').split('\r\n');L=[l.replace(l.split(',')[1],'0'*64) if l.startswith('audio/bgm/town.mp3,') else l for l in L]
     (C/'rights/allow-audio.csv').write_text('\r\n'.join(L),encoding='utf-8-sig',newline='')
     step('허용 경로는 같고 허용 해시만 바뀐 뒤 복구',False,R,'restore',T/'store',T/'later2');(C/'rights/allow-audio.csv').write_bytes(allow)
+    # 통과했던 음원 하나의 출처가 나중에 미확인으로 바뀐 경우. 그 음원으로 만든 소리도 함께 걸려야 한다
+    keepev=ev.read_bytes();mark(doubt);step('보관한 뒤 출처가 미확인으로 바뀐 결과물 복구',False,R,'restore',T/'store',T/'later3',web.url);step('미확인으로 바뀐 결과물의 배포 뒤 검사',False,R,'check',web.url,good)
+    r=subprocess.run([sys.executable,'-c','import sys;sys.path.insert(0,"tools");from web_stage import held;print(" ".join(sorted(held())))'],cwd=C,capture_output=True,text=True).stdout.split()
+    note('함께 막힌 파생 음원',set(r)>={'audio/mob/spirit_c2.wav','audio/mob/spirit_c1.wav','audio/sfx/hit_spirit1.wav','audio/sonmat_new/monsters/spirit_hit3.wav'} and len(r)==8,f'spirit_c2와 그것으로 만든 소리 {len(r)}개');ev.write_bytes(keepev)
     # 더 최근 결과물이 손상되면 건너뛰고 그 앞의 정상본을 찾아야 한다. new2는 빌드 번호만 다른, 더 최근의 온전한 결과물
     new2=T/'store/build-9998-newer'
     def newer(name,damage,first=True):

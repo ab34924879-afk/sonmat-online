@@ -9,7 +9,7 @@ import sys,json,hashlib,shutil,subprocess,urllib.request,urllib.error,urllib.par
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timezone
 from pathlib import Path
-from web_stage import rules,require,root,SOUND
+from web_stage import rules,held,require,root,SOUND,TEST
 KEEP=3
 def sha(b):return hashlib.sha256(b).hexdigest()
 def listing(d):
@@ -18,9 +18,9 @@ def listing(d):
     with ThreadPoolExecutor(4) as e:return dict(e.map(lambda p:(p.relative_to(d).as_posix(),sha(p.read_bytes())),L))
 def digest(files):return sha(json.dumps(files,sort_keys=True,ensure_ascii=False).encode())
 def audit(files):
-    """지금의 규칙으로 다시 본다. 예전에 허용됐어도 지금 제외됐거나, 허용 목록에 없거나, 허용된 내용과 다른 소리가 있으면 걸린다."""
-    allow,paths,hashes=rules()
-    return sorted(p for p,h in files.items() if p in paths or h in hashes or p.lower().endswith(SOUND) and allow.get(p)!=h)
+    """지금의 규칙으로 다시 본다. 출처가 확인되지 않은 소리와 그것으로 만든 소리, 시험판 표시가 있어도 걸린다. 예전에 허용됐어도 지금 제외됐거나, 허용 목록에 없거나, 허용된 내용과 다른 소리가 있으면 걸린다."""
+    allow,paths,hashes=rules();stop=held()
+    return sorted(p for p,h in files.items() if p==TEST or p in stop or p in paths or h in hashes or p.lower().endswith(SOUND) and allow.get(p)!=h)
 def load(e):
     """목록을 읽고 모양과 해시를 확인한다. 하나라도 이상하면 ValueError"""
     try:m=json.loads((e/'manifest.json').read_text());good=isinstance(m['files'],dict) and isinstance(m['made'],str) and digest(m['files'])==m['digest'] and m['build'] and m['commit']
@@ -48,7 +48,7 @@ def entries(store):
 def keep(site,store):
     allow,paths,hashes=rules();files=listing(site)
     require({p:h for p,h in files.items() if p.lower().endswith(SOUND)}==allow,'소리가 허용 목록과 다름')
-    require(not audit(files),'제외한 소리가 있음')
+    bad=audit(files);require(not bad,f'제외했거나 출처가 확인되지 않은 소리, 시험판 표시 {len(bad)}개 {bad[:3]}')
     build=(Path(site)/'version.txt').read_text().strip();commit=subprocess.check_output(['git','rev-parse','--short=8','HEAD'],cwd=root,text=True).strip()
     e=Path(store)/f'build-{build}-{commit}';require(not e.exists(),'이미 보관한 결과물 '+e.name)
     e.mkdir(parents=True);shutil.copytree(site,e/'site')

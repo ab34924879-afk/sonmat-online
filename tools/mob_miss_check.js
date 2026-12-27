@@ -1,4 +1,4 @@
-/* 몬스터 공격 빗나감 확인 (B-271). 실행: node tools/mob_miss_check.js (서버와 저장 데이터는 쓰지 않음)
+/* 몬스터 공격 빗나감 확인 (B-273). 실행: node tools/mob_miss_check.js (서버와 저장 데이터는 쓰지 않음)
    스위치를 끄면 BASE(견줄 옛 index.html)와 받는 피해가 똑같은지, 켜면 실제 비율이 계산과 맞는지, 큰 기술과 마법은 빗나가지 않는지 봅니다. */
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 const k="requestAnimationFrame(loop);\n$('nameIn').value",hook=f=>{const a=fs.readFileSync(f,'utf8'),b=a.replace(k,()=>"requestAnimationFrame(loop);window.__EV=c=>eval(c);\n$('nameIn').value");if(a==b)throw Error('시험용 연결 자리를 찾지 못함');return b};

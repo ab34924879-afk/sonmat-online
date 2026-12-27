@@ -1,4 +1,4 @@
-/* 검수 전용: 몬스터 공격 빗나감과 마법 방어 시험 창 (B-271). qa/play.html?build=acmiss 에서만, 가짜 서버로만 돕니다.
+/* 검수 전용: 몬스터 공격 빗나감과 마법 방어 시험 창 (B-273). qa/play.html?build=acmiss 에서만, 가짜 서버로만 돕니다.
    규칙은 시험판 game.txt의 MOBMISS를 그대로 쓰고, 이 파일은 바꿔 보는 단추와 세어 보는 글만 더합니다. */
 (()=>{if(!window.__qa||!window.QA||QA_SRV=='test')return;
 const M=window.__qa('MOBMISS'),G=QA.G,A=G.A,$=id=>document.getElementById(id),MOB=lv=>lv<20?['wwolf','orcs']:lv<30?['scorp','djinn']:['mgolem','cgolem'];

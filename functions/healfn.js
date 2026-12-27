@@ -7,6 +7,7 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getDatabaseWithUrl } = require('firebase-admin/database');
 const { make } = require('./healcall');
@@ -20,7 +21,10 @@ function dbUrl(env = process.env) {
 }
 /* 함수와 Firestore는 서울, RTDB는 싱가포르. 늘 켜 두는 인스턴스는 0개 */
 const BOX = { region: 'asia-northeast3', memory: '256MiB', cpu: 1, maxInstances: 3, minInstances: 0 };
-let H = null; const heal = () => H || (H = make({ fs: getFirestore(), db: getDatabaseWithUrl(dbUrl()), log: (k, v) => console.log(JSON.stringify({ heal: k, v })) }));
+let H = null; const heal = () => { if (H) return H; const url = dbUrl(), db = getDatabaseWithUrl(url);
+  /* 회복함은 규칙이 적용되는 이름으로 쓴다: 비상 중단과 "같은 ID는 한 번만"을 데이터베이스가 쓰는 순간에 확인한다 */
+  const box = getDatabaseWithUrl(url, initializeApp({ databaseAuthVariableOverride: { uid: 'heal-fn' } }, 'heal-box')); db.ref(); box.ref(); /* 두 연결을 함께 연다 */
+  return H = make({ fs: getFirestore(), db, box, log: (k, v) => console.log(JSON.stringify({ heal: k, v })) }); };
 
 exports.heal = onCall(Object.assign({ concurrency: 80, timeoutSeconds: 20, cors: true }, BOX), req => {
   const uid = req.auth && req.auth.uid; if (!uid) throw new HttpsError('unauthenticated', 'login'); let h; try { h = heal(); } catch (e) { console.error(JSON.stringify({ heal: 'env', v: e.message })); throw new HttpsError('failed-precondition', 'heal-env'); } return h.call(uid, req.data);

@@ -24,10 +24,12 @@
       "$srv": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          "m": { "$id": { ".write": "auth != null && auth.uid === $uid && data.exists() && !newData.exists()" } }
+          "m": { "$id": { ".write": "auth != null && ((auth.uid === $uid && data.exists() && !newData.exists()) || (auth.uid === 'heal-fn' && !data.exists() && root.child('cfg/healOff').val() !== true && !root.child('heald/' + $srv + '/' + $id).exists()))" } }
         }
       }
     },
+
+    "heald": { "$srv": { "$id": { ".write": "auth != null && auth.uid === 'heal-fn' && !data.exists() && newData.exists()" } } },
 
     "pres": {
       "$srv": {

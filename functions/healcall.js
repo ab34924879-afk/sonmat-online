@@ -8,11 +8,12 @@
                           exp가 지나면 Firestore TTL이 지운다 (기본 7일)
    Realtime Database
      heal/{서버}/{uid}     본인만 읽는 회복함. s: 활성 세션 {i: 번호, o: 순서} (다른 기기가 보면 스스로 멈춘다), p: 파티 번호, m/{시전 ID}: 회복. 받은 게임은 HP를 저장한 뒤 m/{시전 ID}를 지운다
+     heald/{서버}/{시전 ID}  그 회복이 어떻게 끝났는지. 한 번만 쓴다. 회복함과 함께 써서 같은 ID가 두 번 전달되지 않는다
      cfg/healOff          비상 중단
    MP 정책: MP는 확정할 때 쓴다. 전달에 끝내 실패해도 돌려주지 않는다. 지금 게임도 상대가 못 받은 회복의 MP를 돌려주지 않는다.
    답: 시전 ID마다 하나로 정해진다. 확정 성공(ok), 확정 거절(why), 미확정(why: rate). 비상 중단·횟수 제한·세션 교체는 아직 확정하지 않은 새 시전에만 걸리고,
        이미 정해진 답은 그대로 돌려준다. 결과 조회(a: 'ask')는 회복을 만들지 않으며, 아직 없는 ID는 그 자리에서 거절로 닫아 늦게 도착한 요청이 확정되지 못하게 한다.
-   비상 중단: 새 시전은 거절(MP 안 씀), 이미 확정한 것은 답은 확정 성공이고 MP도 쓴 그대로다. 회복함에 이미 들어간 회복은 받고, 아직 못 들어간 회복은 보내지 않고 off로 닫는다.
+   비상 중단: 새 시전은 거절(MP 안 씀), 이미 확정한 것은 답은 확정 성공이고 MP도 쓴 그대로다. 스위치가 켜진 뒤의 전달은 데이터베이스 규칙이 막는다. 회복함에 이미 들어간 회복은 받고, 아직 못 들어간 회복은 보내지 않고 off로 닫는다.
    아직 index.js에 넣지 않았다: 운영자 승인 전에는 배포 목록에 들어가지 않게 한다. */
 'use strict';
 const { randomBytes } = require('crypto');
@@ -20,28 +21,39 @@ const H = require('./heal'), D = require('./duel');
 const SRVS = ['yeomyeong'], okUid = u => typeof u == 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u), rid = n => randomBytes(n).toString('hex');
 const DAY = 86400000, KEEP_CAST = 7 * DAY, KEEP_PARTY = 30 * DAY, okSes = s => typeof s == 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(s) /* 원본을 찾는 이름에 들어가므로 글자를 정해 둠 */;
 
-/* fs: Firestore, db: Realtime Database, now: 시각, sleep: 기다리기, fault: 시험에서만 쓰는 고장 넣기 */
-function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [150, 600], sleep = ms => new Promise(r => setTimeout(r, ms)), log = () => { } }) {
-  const SEEN = new Map(); let off = { v: false, t: -1e9 };
+/* fs: Firestore, db: Realtime Database(관리자), box: 같은 데이터베이스를 규칙이 적용되는 이름(heal-fn)으로 연 것, now: 시각, sleep: 기다리기, fault: 시험에서만 쓰는 고장 넣기 */
+function make({ fs, db, box = db, now = Date.now, rnd = Math.random, fault = {}, wait = [150, 600], sleep = ms => new Promise(r => setTimeout(r, ms)), log = () => { } }) {
+  const SEEN = new Map();
   const no = why => ({ ok: false, why }), hs = u => fs.doc('hstate/' + u), pt = p => fs.doc('parties/' + p), exp = ms => new Date(now() + ms);
-  const isOff = async max => { if (now() - off.t > max) off = { v: (await db.ref('cfg/healOff').get()).val() === true, t: now() }; return off.v; };
+  const isOff = async () => (await db.ref('cfg/healOff').get()).val() === true; /* 기억해 두지 않는다: 위치와 함께 읽어 더 걸리는 시간이 없다 */
   const posOf = async (srv, l, u) => { const v = (await db.ref(`pres/${srv}/L${l}/${u}`).get()).val(); return v && Number.isFinite(v.x) && Number.isFinite(v.y) && now() - (v.t || 0) < 20000 ? { x: v.x, y: v.y } : null; };
   /* 저장 기록에서 캐릭터를 읽음 */
   function hero(snap, uid, slot) { const d = snap.data(); if (!d) return null; let o; try { o = JSON.parse(d.data); } catch (e) { return null; } const c = Array.isArray(o.slots) ? o.slots[slot] : slot === 0 ? o : null; return c && c.lv ? { s: H.sheet(D.fighter(uid, c, '')), mp: +c.mp || 0, dead: +c.hp <= 0, sv: snap.updateTime.toMillis() } : null; }
   /* 회복함의 파티 번호를 고침. 실패해도 시전할 때 맞는 번호를 돌려주므로 어긋난 채 남지 않는다 */
   const tell = async (srv, m) => { const up = {}; for (const u in m) up[`heal/${srv}/${u}/p`] = m[u] || null; try { if (fault.tell) await fault.tell(); await db.ref().update(up); } catch (e) { log('tell', String(e.message)); } };
 
-  /* 확정한 회복을 회복함에 씀. 자리가 시전 ID로 정해져 몇 번을 써도 하나다 */
-  async function deliver(c, waits) {
-    const up = {}; for (const u in c.to) up[`heal/${c.srv}/${u}/m/${c.id}`] = H.mail(c, u);
+  /* 판정 자리 heald/{서버}/{시전 ID}. 한 번만 쓸 수 있고(규칙), 먼저 쓴 쪽이 그 회복의 끝을 정한다: sent(전달함), off(비상 중단), late(늦음).
+     전달은 회복함과 이 자리를 한 번에 쓴다. 규칙이 비상 중단과 이미 끝난 ID를 같은 순간에 확인하므로, 확인과 쓰기 사이에 스위치가 켜지거나 받는 사람이 지운 뒤 다시 써지는 틈이 없다.
+     casts의 st는 언제나 이 자리를 옮겨 적은 것이라, 여러 함수가 동시에 마감해도 서로 다른 값으로 덮어쓰지 않는다 */
+  const gate = c => `heald/${c.srv}/${c.id}`, ended = async c => { const v = (await db.ref(gate(c)).get()).val(); return v && v.s || ''; };
+  const mark = async (c, st) => { if (fault.done) await fault.done(); await fs.doc('casts/' + c.id).update({ st, sa: now() }); };
+  /* 전달하지 않고 끝낸다. 그사이 전달됐으면 그 결과가 이긴다 */
+  async function shut(c, s) { try { await box.ref().update({ [gate(c)]: { s, t: now() } }); return s; } catch (e) { const g = await ended(c); if (g) return g; throw e; } }
+  /* 확정한 회복을 회복함에 씀. 돌려주는 값: sent, off, late, ''(아직 모름: 복구 이벤트가 잇는다) */
+  async function push(c, waits) {
+    const up = { [gate(c)]: { s: 'sent', t: now() } }; for (const u in c.to) up[`heal/${c.srv}/${u}/m/${c.id}`] = H.mail(c, u);
     for (let i = 0; ; i++) {
-      if (now() - c.t > H.LIFE) return false;
-      try { if (fault.push) await fault.push(i); await db.ref().update(up); break; }
-      catch (e) { if (i >= waits.length) return false; await sleep(waits[i]); }
+      if (now() - c.t > H.LIFE) return shut(c, 'late');
+      if (i && await isOff()) return shut(c, 'off');
+      try { if (fault.push) await fault.push(i); await box.ref().update(up); return 'sent'; }
+      catch (e) { /* 규칙이 거절했거나, 썼는데 답을 못 받았거나, 연결 문제 */ const g = await ended(c); if (g) return g; if (await isOff()) return shut(c, 'off'); if (i >= waits.length) return ''; await sleep(waits[i]); }
     }
-    /* 전달은 끝났다. 이 표시가 실패해도 복구 이벤트가 같은 자리에 다시 쓸 뿐이라 두 번 들어가지 않는다 */
-    try { if (fault.done) await fault.done(); await fs.doc('casts/' + c.id).update({ st: 'sent', sa: now() }); } catch (e) { log('mark', String(e.message)); }
-    return true;
+  }
+  async function deliver(c, waits) {
+    let g = ''; try { g = await push(c, waits); } catch (e) { log('push', String(e.message)); }
+    /* 이 표시가 실패하면 복구 이벤트가 판정 자리를 보고 다시 적는다 */
+    if (g) try { await mark(c, g); } catch (e) { log('mark', String(e.message)); }
+    return g;
   }
   /* casts 문서가 생기면 불림 (Firestore 이벤트). 확정한 함수가 죽었거나 전달에 실패한 회복을 시전자의 재요청 없이 전달한다.
      이벤트는 확정과 함께 생기므로 확정된 회복이 빠질 수 없다. 실패하면 던져서 이벤트가 다시 오게 한다 */
@@ -49,11 +61,10 @@ function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [1
     const ref = fs.doc('casts/' + id); let c = (await ref.get()).data(); if (!c || c.st !== 'new') return 'done';
     /* 정상 경로가 아직 전달 중일 수 있다 */
     const left = c.t + 1500 - now(); if (left > 0) { await sleep(left); c = (await ref.get()).data(); if (!c || c.st !== 'new') return 'done'; }
-    if (await isOff(0)) { await ref.update({ st: 'off' }); return 'off'; }
     if (fault.recover) await fault.recover();
-    if (await deliver(c, [300, 700, 1500, 3000, 3000])) { log('recovered', id); return 'sent'; }
-    if (now() - c.t > H.LIFE) { await ref.update({ st: 'late' }); log('late', id); return 'late'; }
-    throw new Error('not delivered yet: ' + id);
+    let g = await ended(c); if (!g) { g = await push(c, [300, 700, 1500, 3000, 3000]); if (g) log(g === 'sent' ? 'recovered' : g, id); }
+    if (!g) throw new Error('not delivered yet: ' + id);
+    await mark(c, g); return g;
   }
 
   const act = {
@@ -109,19 +120,23 @@ function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [1
   async function cast(uid, m) {
     if (!okCast(m)) return no('bad'); if (!okSes(m.ses)) return no('session'); const tm = [Date.now()], lap = () => tm.push(Date.now()); /* tm: 단계별 걸린 시간 [읽기, 확정, 전달] ms. 답에만 싣는다 */
     /* 비상 중단 스위치와 위치는 둘 다 싱가포르에 있어 한꺼번에 읽는다. 트랜잭션 밖에서 먼저 읽는다: 트랜잭션 안에서는 Firestore만 읽고 쓴다 */
-    const near = Array.isArray(m.near) ? m.near : [], who = [...new Set([uid, m.to, ...near].filter(Boolean))], [off, ...P] = await Promise.all([isOff(5000), ...(m.pid ? who.map(u => posOf(m.srv, m.l, u)) : [])]), pos = {}; who.forEach((u, i) => { pos[u] = P[i]; }); lap();
+    const near = Array.isArray(m.near) ? m.near : [], who = [...new Set([uid, m.to, ...near].filter(Boolean))], [off, ...P] = await Promise.all([isOff(), ...(m.pid ? who.map(u => posOf(m.srv, m.l, u)) : [])]), pos = {}; who.forEach((u, i) => { pos[u] = P[i]; }); lap();
     let sent = null; if (fault.before) await fault.before();
-    const r = await fs.runTransaction(async t => {
+    /* 게임이 아는 파티 번호가 늦었으면 서버의 번호로 확인한다. 같은 시전 ID 안에서 하므로 거절과 재시전, MP 환급과 재차감이 생기지 않는다 */
+    const once = () => fs.runTransaction(async t => {
       sent = null; const [a, p] = await t.getAll(hs(uid), pt(m.pid || '-')); if (!a.exists) return no('session'); const h = a.data(), at = now();
       const old = await settled(t, h, uid, m); if (old) return old;
       const rt = H.tally(h, at); if (!rt) return no('rate'); h.rt = rt; if (off) return refuse(t, uid, h, m, rt, no('off'));
+      if (h.pid && m.pid !== h.pid && !fixed) return { redo: h.pid };
       const x = (m.pid || '') !== h.pid || !h.pid ? Object.assign(no('party'), { pid: h.pid }) : H.cast(h, p.exists ? p.data() : null, uid, m, pos, at, rnd); if (!x.ok) return refuse(t, uid, h, m, rt, x);
       const c = { id: x.id, by: uid, srv: m.srv, l: m.l, pid: m.pid, v: x.v, k: m.k, q: H.key(m), t: at, to: x.to, st: 'new', exp: exp(KEEP_CAST) }; if (x.zone) c.zone = x.zone; const { h: nh, ...ans } = x;
       t.set(hs(uid), nh); t.set(fs.doc('casts/' + x.id), c); sent = c; if (fault.commit) await fault.commit(); return ans;
     });
+    let fixed = '', r = await once();
+    if (r.redo) { fixed = r.redo; const Q = m.pid ? null : await Promise.all(who.map(u => posOf(m.srv, m.l, u))); if (Q) who.forEach((u, i) => { pos[u] = Q[i]; }); m = Object.assign({}, m, { pid: fixed }); r = await once(); r.pid = fixed; }
     lap(); if (fault.after) await fault.after();
-    if (sent) r.sent = await deliver(sent, wait);
-    else if (r.again && r.ok) { const c = (await fs.doc('casts/' + r.id).get()).data(); r.sent = !!c && (c.st === 'sent' || c.st === 'new' && !off && await deliver(c, wait)); }
+    if (sent) r.sent = await deliver(sent, wait) === 'sent';
+    else if (r.again && r.ok) { const c = (await fs.doc('casts/' + r.id).get()).data(); r.sent = !!c && (c.st === 'new' ? await deliver(c, wait) : c.st) === 'sent'; }
     lap(); return Object.assign({}, r, { tm: tm.slice(1).map((v, i) => v - tm[i]) });
   }
   /* 결과 조회: 답을 못 받은 게임이 다시 연결된 뒤 묻는다. 새로 회복하지도, 다시 보내지도 않는다 */
@@ -146,10 +161,11 @@ function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [1
   /* 5분마다: 복구 이벤트까지 놓친 기록을 마감해 세고, 받아 가지 않은 회복을 회복함에서 치운다. 원본은 지우지 않는다 */
   async function sweep() {
     const n = { late: 0, miss: 0 }, q = await fs.collection('casts').where('st', '==', 'new').limit(300).get();
-    for (const d of q.docs) if (now() - d.data().t > H.LIFE + 5000) { await d.ref.update({ st: 'late' }); n.late++; }
+    for (const d of q.docs) if (now() - d.data().t > H.LIFE + 5000) { const c = d.data(), g = await shut(c, 'late'); await d.ref.update({ st: g }); if (g === 'late') n.late++; }
     for (const srv of SRVS) { const all = (await db.ref('heal/' + srv).get()).val() || {}, up = {}, miss = {};
       for (const u in all) for (const id in all[u].m || {}) if (now() - all[u].m[id].t > 60000) { up[`${u}/m/${id}`] = null; (miss[id] = miss[id] || []).push(u); n.miss++; }
       if (n.miss) await db.ref('heal/' + srv).update(up);
+      const old = (await db.ref('heald/' + srv).get()).val() || {}, dn = {}; for (const id in old) if (now() - old[id].t > 3600000) dn[id] = null; if (Object.keys(dn).length) await db.ref('heald/' + srv).update(dn); /* 유효 시간이 훨씬 지난 ID는 판정 자리가 없어도 다시 보내지 않는다 */
       for (const id in miss) await fs.doc('casts/' + id).update({ miss: miss[id] }).catch(() => { }); }
     return n;
   }

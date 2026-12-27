@@ -30,6 +30,7 @@ class FlowTraffic {
     if (direction !== -1 && direction !== 1) throw new RangeError('direction must be -1 or 1');
     if (!(Number.isFinite(bodyWidth) && bodyWidth > 0 && Number.isFinite(now) && now >= 0)) throw new RangeError('invalid body width or time');
     const c = this._corridor(corridorId, corridorWidth);
+    this._expire(c, now);
     if (bodyWidth + this.clearance > c.width + 1e-6) return { status: 'too_wide', token: null };
     if (c.occupants.has(id)) return { status: 'occupied', token: c.occupants.get(id).token };
     const prior = c.queue.get(id);
@@ -92,6 +93,26 @@ class FlowTraffic {
   }
   cancel({ corridorId, id }) {
     const c = this.corridors.get(corridorId); return !!c && c.queue.delete(id);
+  }
+  // Lifecycle cleanup for death, despawn, layer change or teleport. The caller
+  // must invoke this only after confirming the entity is no longer in the corridor.
+  releaseEntity(id, now) {
+    let released = 0;
+    for (const c of this.corridors.values()) {
+      c.queue.delete(id);
+      if (c.occupants.delete(id)) {
+        released++;
+        if (!c.occupants.size) c.direction = null;
+        this._grant(c, now, null);
+      }
+    }
+    return released;
+  }
+  removeCorridor(corridorId) {
+    const c = this.corridors.get(corridorId);
+    if (!c) return true;
+    if (c.occupants.size || c.queue.size) return false;
+    return this.corridors.delete(corridorId);
   }
   poll({ corridorId, id, now }) {
     const c = this.corridors.get(corridorId); if (!c) return { status: 'unknown' };

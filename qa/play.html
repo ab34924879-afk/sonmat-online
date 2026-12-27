@@ -15,10 +15,11 @@
    - ?srv=local (기본): 가짜 서버. 진짜 서버로 아무것도 보내지 않습니다.
    - ?srv=test        : 시험 서버(sonmat-test). 정식 이용자 자료와 완전히 다른 프로젝트입니다.
    - ?build=space|party : 정식에 없는 시험판(qa/build/). 가짜 서버에서만 열립니다. 새 공간 엔진은 &space=e12 가 있을 때만 켜집니다.
+   - ?mark=1         : 우두머리 증표와 전용 장비 시험(qa/bossmark.js). 가짜 서버에서만, 저장 칸도 따로입니다.
    - 정식 서버(sonmat-online) 주소가 하나라도 남으면 게임을 띄우지 않습니다.
    - 저장 칸은 'Q:'(가짜 서버), 'T:'(시험 서버) 이름표를 붙여 정식 게임 기록과 섞이지 않습니다. */
 (async()=>{
-  const QS=new URLSearchParams(location.search),BUILD=QS.get('build')||'',TEST=QS.get('srv')=='test',PRE=TEST?'T:':BUILD?'Q'+BUILD+':':'Q:';
+  const QS=new URLSearchParams(location.search),BUILD=QS.get('build')||'',TEST=QS.get('srv')=='test',PRE=TEST?'T:':BUILD?'Q'+BUILD+':':QS.get('mark')=='1'?'Qmark:':'Q:';
   const LIVE_KEY='AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',LIVE_FB="apiKey:'"+LIVE_KEY+"',projectId:'sonmat-online'";
   const NEW_FB=TEST?"apiKey:'AIzaSyDirhi-JhMbqESpCrmPmZuPj9U9xYN_4lA',projectId:'sonmat-test'":"apiKey:'qa-local',projectId:'qa-local'";
   const LIVE_RTDB='https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -60,7 +61,7 @@
   h=h.replace('<head>',()=>'<head><base href="../"><script>('+BOOT.toString()+')('+JSON.stringify(PRE)+');window.QA_SRV="'+(TEST?'test':'local')+'";window.QA_LIVEKEY="'+LIVE_KEY+'";window.QA_SHA="'+sha+'";window.QA_BUILD='+JSON.stringify(MAN)+'<\/script><script src="qa/log.js?v='+v+'"><\/script><script src="qa/server.js?v='+v+'"><\/script><script src="qa/start.js?v='+v+'"><\/script>');
   /* 겹침을 재는 데 쓰는 몸 크기 표. 정식 게임에는 없어서 시험판의 것을 자료로만 읽습니다 (게임은 쓰지 않음) */
   const META=h.includes('world/spacemeta.js')?'':'<script src="qa/build/space/world/spacemeta.js?v='+v+'"><\/script>';
-  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+META+'<script src="qa/meter.js?v='+v+'"><\/script><script src="qa/panel.js?v='+v+'"><\/script>'+'<script src="qa/extra.js?v='+v+'"><\/script>'+(TEST&&QS.get('heal')=='1'?'<script src="qa/heal.js?v='+v+'"><\/script>':'')+h.slice(at);
+  const at=h.lastIndexOf('</body>');h=h.slice(0,at)+META+'<script src="qa/meter.js?v='+v+'"><\/script><script src="qa/panel.js?v='+v+'"><\/script>'+'<script src="qa/extra.js?v='+v+'"><\/script>'+(TEST&&QS.get('heal')=='1'?'<script src="qa/heal.js?v='+v+'"><\/script>':'')+(!TEST&&QS.get('mark')=='1'?'<script src="qa/bossmark.js?v='+v+'"><\/script>':'')+h.slice(at);
   document.open();document.write(h);document.close();
 })();
 </script>

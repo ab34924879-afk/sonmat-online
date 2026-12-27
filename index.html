@@ -7898,7 +7898,11 @@ let DRS=1;
 /* b446 phones, sharpness first: the screen used to drop to DPR 1.3 (half a 2.6-3x phone's pixels, so everything was stretched ~2x and soft)
    whenever it missed 50 fps. Now it steps down only below 45 fps and never under DRSMIN (DPR 1.6). ?drsmin=.65 brings the old floor back for a test. */
 /* b453 ?sharp=1: phones may draw up to DPR 2.4 (a 2.6-3x phone was stretched 1.3-1.5x at the old cap of 2); the floor stays DPR 1.6 */
-const MDPR=window.SHARPON?2.4:2;
+/* b664 a 2.8x phone still had its whole picture stretched 1.17x (a 3.75x one 1.56x) by the browser, which softened everything drawn 1:1 before it: draw at the
+   phone's own pixels, up to 3. The part above 2.4 is kept only while the phone holds 55 fps (see DRS below), so a weaker phone is where it was.
+   ?crisp=0 the old way, 1 resolution only, 2 with the contrast (CSS on #cv) */
+const CRISP=window.SHARPON?(m=>m?+m[1]:2)(/[?&]crisp=([012])/.exec(location.search)):0;
+const MDPR=window.SHARPON?(CRISP?Math.max(2.4,Math.min(3,window.devicePixelRatio||1)):2.4):2;
 let DRSMIN=(()=>{const v=+new URLSearchParams(location.search).get('drsmin');return v>=.5&&v<=1?v:window.SHARPON?1.6/MDPR:.65})(),DRSFPS=window.SHARPON?45:50;
 let RSZN=0,DRSUP=0;function resize(){DPR=Math.min(LQ>=2?1:LQ>=1?1.5:(MOBILE?Math.max(1.3,MDPR*DRS):2),window.devicePixelRatio||1);const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight);game.style.width=W+'px';game.style.height=H+'px';cvFit()}
 /* PERF2.cut: the dock covers the bottom of a phone screen edge to edge and is not see-through, so the canvas ends 2px under the dock's top edge and nothing is painted behind it. W and H stay the whole screen: camera, zoom and scale do not change */
@@ -11105,7 +11109,7 @@ let tchDone=false;function touchTexts(){if(tchDone)return;tchDone=true;const ci=
   for(const d of document.querySelectorAll('#manOv dd'))if(d.textContent.includes('Ctrl(또는 Shift)+클릭'))d.textContent='누르면 말을 걸어요. 아주 강하고, 공격하면 근처 경비병까지 반격해요';
   for(const e of document.querySelectorAll('.rcNote,.agNote'))if(e.textContent.includes('(ESC)'))for(const n of e.childNodes)if(n.nodeType==3)n.nodeValue=n.nodeValue.replace('(ESC)','')}
 if(matchMedia('(pointer:coarse)').matches){document.body.classList.add('touch');touchTexts()}
-addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){document.body.classList.add('touch');touchTexts();if(LQ<1&&!gfxLock){LQ=1;resize();gfxUI()}}},true);
+addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){document.body.classList.add('touch');touchTexts();/* b664: the first touch used to put every phone on 보통 (1.5 pixels per point, about a quarter of a 2.8x phone's) for the whole visit. Phones now start on 높음 and step down by themselves if they are slow */if(LQ<1&&!gfxLock&&!CRISP){LQ=1;resize();gfxUI()}}},true);
 
 /* ---------- shops, inventory & equipment windows ---------- */
 let uiOpen=null,sel=null;
@@ -14193,7 +14197,7 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   if(CUT)yield 1;
   // fine painterly grain, clipped to the map
   {rT(7,7,7);const nz=document.createElement('canvas');nz.width=nz.height=128;const nc=nz.getContext('2d'),im=nc.createImageData(128,128);for(let k=0;k<im.data.length;k+=4){const v=r()*255|0;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}nc.putImageData(im,0,0);
-   g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=D&&D.cl&&CLARITY.ground?D.cl.grain:.09;/* clarity: at 1:1 the grain reads as grit */g.fillStyle=g.createPattern(nz,'repeat');
+   g.save();g.beginPath();g.moveTo(OX,0);g.lineTo(OX+N*HW,N*HH);g.lineTo(OX,N*2*HH);g.lineTo(0,N*HH);g.closePath();g.clip();g.globalCompositeOperation='overlay';g.globalAlpha=D&&D.cl&&CLARITY.ground?D.cl.grain:CRISP&&D?.05:.09;/* clarity: at 1:1 the grain reads as grit */g.fillStyle=g.createPattern(nz,'repeat');
    const OWK=D&&D.cl&&D.cl.oldWater&&CLARITY.ground&&D.wm?clWater(D,BI0,BI1,BJ0,BJ1):null,bw=D?D.c.width/GS:0,bh=D?D.c.height/GS:0;D&&(D.ow=OWK);
    if(OWK){/* the approved rivers and lakes keep their grain */const L=new Path2D(OWK);L.rect(D.bx,D.by,bw,bh);g.save();g.clip(L,'evenodd');g.fillRect(D.bx,D.by,bw,bh);g.restore();g.clip(OWK);g.globalAlpha=.09;g.fillRect(D.bx,D.by,bw,bh)}
    else if(D)g.fillRect(D.bx,D.by,bw,bh);else g.fillRect(0,0,GW,GH);g.restore()}
@@ -15363,9 +15367,9 @@ function gLook(cx,cy){if(DLAY||!window.CLARITY||!CLARITY.on)return null;const k=
 /* clarity: chunks of a region with a look are baked at the scale the screen really shows (GSF), so the ground is copied 1:1 instead of being stretched a little on
    every frame. On every teleport (gJump, when the chunks on screen are painted anyway), and in the first seconds while the bottom bar settles */
 let GSF=0;
-function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(2,k));
+function gFit(){if(!window.CLARITY||!CLARITY.ground||!GINIT||GS<=1)return;const k=MOBILE?ZM/MZ*Math.min(MDPR,window.devicePixelRatio||1):ZM/UZ*DPR,w=MOBILE?Math.max(MGS,Math.min(CRISP&&(navigator.deviceMemory||0)>=8?2.4/* b664: phones with the memory for it get the ground 1:1 as well */:W>H?1.7:1.4,k))/* a full-screen phone lying down shows the ground at 2.0; 1.7 with 7 chunks (GLIM) keeps the memory in hand. Upright it needs 9 chunks, so 1.4 */:Math.max(1.4,Math.min(CRISP&&(navigator.deviceMemory||0)>=8?2.8/* b664: a 1080p window shows the ground at 2.8 */:2,k));
   if(gFit.k!==w){gFit.k=w;gFit.c=0}if(!gJump&&++gFit.c<20)return;/* wait until the size holds still */
-  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&GJOB.D.cl){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(GPARK&&GPARK.D.cl)gUnpark();for(const[k0,t]of GCK)if(t.cl){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
+  if(Math.abs(w-(GSF||GS))<.004)return;GSF=w;if(GJOB&&(GJOB.D.cl||CRISP)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(GPARK&&(GPARK.D.cl||CRISP))gUnpark();for(const[k0,t]of GCK)if(t.cl||CRISP){t.c.width=t.c.height=0;GCK.delete(k0);gJump=1}}
 /* going full screen or turning the phone changes what the screen shows: look again for a few seconds (not on every resize: the keyboard is one too) */
 for(const e of['fullscreenchange','webkitfullscreenchange','orientationchange'])(e[0]=='o'?window:document).addEventListener(e,()=>{gFit.n=0;gFit.t=0});
 function groundInit(){if(GINIT)return;GINIT=1;
@@ -15395,10 +15399,10 @@ function tallDim(p){if(p.dim)return p.dim;const c=document.createElement('canvas
    (the spider forest bridge) threw one out and painted it again on every crossing */
 const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way before b528, for a comparison */
 let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
-const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
+const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&(CLP||CRISP)?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/((CLP||CRISP)&&GSF||GS))*(1.4/((CLP||CRISP)&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
 function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
+  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=(cl||CRISP)&&GSF||GS;/* b664: regions without a look of their own, towns and dungeons are painted at the screen's scale too (their colours and textures stay) */c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g}}
 function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
@@ -17039,7 +17043,10 @@ let PNB=[];function pnLayout(){PNB=[];if(!pnPC()){P._nk=P._up=0;return}const H=p
 const pnEase=(o,on)=>{const k=o._nk||0,d=(on?1:0)-k;return o._nk=Math.abs(d)<.02?(on?1:0):k+d*Math.min(1,frameDt*22)};
 function pnText(nm,X,hy,col,al){const fz=pnFz();ctx.save();ctx.globalAlpha*=al;ctx.font=`bold ${fz}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=fz/4;ctx.strokeStyle='rgba(0,0,0,.8)';
   const y=npNameY(hy,0,fz);ctx.strokeText(nm,X,y);ctx.fillStyle=col;ctx.fillText(nm,X,y);ctx.restore()}
-function drawZ(){calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
+/* b664: a little more contrast over the finished picture, done by the browser when it shows the canvas (no work in the game's own drawing). Darks get darker and lights
+   lighter by day; at night only lightly, so nothing dark sinks. Off on 보통/낮음 and on a phone that had to step below 2.4 */
+let CTR='';function ctrFit(){let f='';if(CRISP>1&&LQ==0&&(!MOBILE||MDPR<=2.4||DPR>2.39)){const n=Math.round(Math.min(1,Math.max(0,DLAY?1:NK))*4)/4;f=`contrast(${(1.08-.04*n).toFixed(2)}) brightness(1.06)`}if(f!=CTR){CTR=f;cv.style.filter=f}}
+function drawZ(){ctrFit();calcZoom();const W0=W,H0=H;W=W0/ZM;H=H0/ZM;try{draw()}finally{W=W0;H=H0}if(warpFlash>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.save();ctx.globalCompositeOperation='lighter';const e=warpFlash*warpFlash,r=Math.max(W,H)*.6;ctx.fillStyle=rad(ctx,W/2,H/2,0,r,[`rgba(255,255,250,${(e*.3).toFixed(3)})`,`rgba(${warpFC},${(e*.12).toFixed(3)})`,`rgba(${warpFC},0)`]);ctx.fillRect(0,0,W,H);ctx.restore();warpFlash=Math.max(0,warpFlash-frameDt*3)}}
 /* the three washes of a phone (zone tint, warm top and cool bottom, lift of the shadows) worked out as one: at each height, what is left of the picture
    and what is added. Same result to within a step or two of 255 */
 let WASH=null;function wash(){const za=ZG[3]>.01?ZG[3]*(LQ==0?.25:.2)*.6:0,d=NK<.98?1-NK:0;if(!za&&!d)return;const zc=[ZG[0]|0,ZG[1]|0,ZG[2]|0],k=H+'|'+LQ+'|'+zc+'|'+za.toFixed(4)+'|'+d.toFixed(3);
@@ -17049,7 +17056,7 @@ let WASH=null;function wash(){const za=ZG[3]>.01?ZG[3]*(LQ==0?.25:.2)*.6:0,d=NK<
 function draw(){
   if(PERF2.ov){/* whole canvas, edge to edge: the browser then drops the last picture instead of loading it back */ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0b1611';ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
-  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
+  const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP||CRISP&&window.CLARITY){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
   /* the ground waits (at most 5 s after load) for its photo textures; a quick auto-login must not bake it without them */
   if(!GINIT&&started&&(GTX.n>=8||performance.now()>5000))groundInit();
   if(started&&(gJump||(gFit.n=(gFit.n||0)+1)<150||performance.now()-(gFit.t||(gFit.t=performance.now()))<8000))gFit();
@@ -17082,7 +17089,7 @@ function draw(){
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
       if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);if(WGO)gStep(MOBILE?8:12,2);else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
-  {const w=CLP&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
+  {const w=(CLP||CRISP&&window.CLARITY)&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
   if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
@@ -17440,9 +17447,9 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
          change re-allocates the whole screen canvas: a visible hitch and a jump in sharpness while moving. Now it steps down only after two
          slow windows in a row, and after a step down it waits 30 s and four good windows in a row before it tries one step up again.
          ?drsold=1 brings back the old see-saw for a comparison */
-      const OLD=/[?&]drsold=1\b/.test(location.search),bad=fps<DRSFPS||sp>=4,good=fps>58&&sp<1;FPSW.dn=bad?(FPSW.dn||0)+1:0;FPSW.up=good?(FPSW.up||0)+1:0;
+      const OLD=/[?&]drsold=1\b/.test(location.search),top=CRISP&&MDPR*DRS>2.41/* b664 */,bad=fps<(top?55:DRSFPS)||sp>=4,good=fps>58&&sp<1;FPSW.dn=bad?(FPSW.dn||0)+1:0;FPSW.up=good?(FPSW.up||0)+1:0;
       if(OLD){if(bad)DRS=Math.max(DRSMIN,DRS-.08);else if(good&&DRS<1)DRS=Math.min(1,DRS+.05)}
-      else if(FPSW.dn>=2){/* b583: every change of resolution makes all figures' pictures again, so a try upward that failed within a minute doubles the wait */if(PERF2.drs)FPSW.bk=FPSW.ut&&now-FPSW.ut<60000?Math.min(16,(FPSW.bk||1)*2):FPSW.bk||1;FPSW.ut=0;DRS=Math.max(DRSMIN,DRS-.08);FPSW.dn=0;FPSW.up=0;DRSUP=now+30000*(PERF2.drs?FPSW.bk:1)}
+      else if(FPSW.dn>=2){/* b583: every change of resolution makes all figures' pictures again, so a try upward that failed within a minute doubles the wait */if(PERF2.drs)FPSW.bk=FPSW.ut&&now-FPSW.ut<60000?Math.min(16,(FPSW.bk||1)*2):FPSW.bk||1;FPSW.ut=0;DRS=top?2.4/MDPR:Math.max(DRSMIN,DRS-.08);FPSW.dn=0;FPSW.up=0;DRSUP=now+30000*(PERF2.drs?FPSW.bk:1)}
       else if(FPSW.up>=4&&now>DRSUP&&DRS<1){DRS=Math.min(1,DRS+.05);FPSW.up=0;FPSW.ut=now}
       if(DRS!=d0)resize()}
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=DRSMIN+.01))&&!(MOBILE&&LQ==0&&DRS>DRSMIN+.01)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

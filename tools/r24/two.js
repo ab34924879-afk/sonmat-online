@@ -23,8 +23,8 @@ RIG.two=async o=>{const g=s=>window.__qa(s),G=QA.G,p=g('P'),mobs=g('mobs'),hyp=M
  while(T<o.sec){p.hp=G.maxHp();p.x=o.B[0];p.y=o.B[1];window.__dt=dt;for(const m of L){const e=I.get(m);if(m.dead)continue;if(e.dir===1)m.aggro=true}
   const t0=performance.now();g('time+=window.__dt;update(window.__dt)');{const c=performance.now()-t0;cpu+=c;if(o.times)o.times.push(c);if(o.breathe&&!(step%4))await new Promise(r=>setTimeout(r,0))}step++;T+=dt;M(L.filter(m=>!m.dead&&(!m._sp||m._sp.in||!SPACE.on)),dt,T);/* 캐릭터에게서 30칸(가로+세로) 넘게 떨어져 엔진이 쉬게 한 몬스터는 화면 밖이라 빼고 잰다 */if(o.auto&&!F){F=SPACE.flow;if(F)F.left=()=>{const l=F.lanes();let a=0,b=0;for(const q of l)for(const v of q.way.st.values())v===1?a++:b++;return{안:a,줄:b,통로:l.length,...F.st}}}if(ev)ev(T,L,I,F);if(o.dbg&&!(step%150))TL.push([Math.round(T),L.filter(m=>!m.dead&&I.get(m).dir>0).length,L.filter(m=>!m.dead&&I.get(m).dir<0).length,F&&F.lanes?F.lanes().map((q,i)=>q.way.r?`${i}(${q.x},${q.y}):${q.way.r}`:"").join(""):0,L.filter(m=>!m.dead&&S(m)<2.8).map(m=>m.type+(I.get(m).dir>0?'+':'-')+S(m).toFixed(1)).join(' ')]);
   let left=0,mv=false;for(const m of L){const e=I.get(m);if(e.t!=null||e.gone||m.dead)continue;const s=S(m),l=hyp(m.x-e.x,m.y-e.y);e.x=m.x;e.y=m.y;
-   if(e.dir===-1&&m.st!=='return'&&s>-3&&!e.re){m.st='return'}
-   if(s<-(o.out||3)||e.dir===1&&toB(m.x,m.y)<3.2&&s<0){e.t=T;const i=mobs.indexOf(m);if(i>=0)mobs.splice(i,1);m.dead=true;m.qa=0;if(F&&F.gone)F.gone(m);mv=true;continue}
+   const near=e.dir===-1&&m.st==='idle'&&s<0&&hyp(m.x-m.hx,m.y-m.hy)<4;/* 게임이 제자리에 다 왔다고 본 몬스터 (다른 몬스터가 그 자리에 서 있으면 둘레에서 멈춘다) */if(e.dir===-1&&m.st!=='return'&&s>-3&&!e.re){m.st='return'}
+   if(near||s<-(o.out||3)||e.dir===1&&toB(m.x,m.y)<3.2&&s<0){e.t=T;const i=mobs.indexOf(m);if(i>=0)mobs.splice(i,1);m.dead=true;m.qa=0;if(F&&F.gone)F.gone(m);mv=true;continue}
    left++;if(l<m.t.spd*dt*.2)e.stop+=dt;if(s<e.best-.5){e.best=s;e.bt=T;mv=true}e.far=Math.max(e.far,T-e.bt)}
   quiet=mv?0:quiet+dt;maxQ=Math.max(maxQ,quiet);if(quiet>=10&&quiet-dt<10)dead++;if(quiet>=30)break;/* 완전히 멈췄다: 더 볼 것이 없다 */if(!left){all=1;break}}
  /* 남은 몬스터: 캐릭터가 선 자리와 지형만으로도 몸이 지나갈 틈이 없는가 (다른 몬스터는 없다고 치고 0.05칸 간격으로 채워 본다) */

@@ -453,6 +453,5 @@ function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return
 /* which tile types ground() repaints completely: buildGround can skip its own per-tile paint for these (saves most of the bake time) */
 function naturalTypes(TY){const o=new Uint8Array(32);for(const k of['GR','DIRT','SAND','DRY','ASH','LAVA','DARK','SNOW','FROST','ICE'])if(TY[k]!=null)o[TY[k]]=1;return o}
 
-/* tile: one repeating picture of a ground class and how many tiles it covers (used by world/dk1.js) */
-window.FIELDFX={ground,groundGen,tile:(k,GTX)=>[texOf(k,GTX),CL[k].tl],lava,detail,naturalTypes,version:1,lavaMs:()=>LV&&LV.ms,lavaPools:()=>LV&&LV.pools.length};
+window.FIELDFX={ground,groundGen,lava,detail,naturalTypes,version:1,lavaMs:()=>LV&&LV.ms,lavaPools:()=>LV&&LV.pools.length};
 })();

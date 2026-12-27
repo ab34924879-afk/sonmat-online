@@ -2,7 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script async src="world/dk1.js?v=3"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
@@ -1314,7 +1313,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=684"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=684"></script><script src="fieldart/fieldart.js?v=675"></script>
@@ -8480,26 +8479,25 @@ const DGATE=(()=>{const RD=[[431,848],[431,802],[428,794],[428,774],[430,769],[4
 const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>window.STAIRS&&STAIRS.UP,CW=.36,TOP=-.4,END=-.58;
   const at=(x,y,r)=>{if(!DLAY||!U())return null;for(const g of DLAY==2?T1U?[T1U]:[]:L[DLAY]||[]){const a=x-g.x-.5,b=y-g.y-.5;if(Math.abs(a)<r&&Math.abs(b)<r)return[a,b,g]}return null};
   const on=(x,y)=>{const p=at(x,y,1);return p&&Math.abs(p[0])<U().SW&&p[1]<U().F&&p[1]>U().B-.1?p:null};
-  const rise=g=>g===DUP1&&window.DK1&&DK1.up()?DK1.H:U().H;/* how high the drawn steps lift the feet: a picture matter only */
   /* is the picture of g's steps or doorway at the ground spot m,n (tiles from its middle) */
-  const pic=(m,n,g)=>{const u=U(),UH=rise(g),X=(m-n)*HW,Y=(m+n)*HH;if(Math.abs(m)<u.SW+.1&&n<u.F+.1&&n>u.G)return true;
-    for(let k=0;k<=8;k++){const v=u.F-(u.F-u.B)*k/8,z=UH*k/8,A=X/HW+v;if(Math.abs(A)<u.SW&&Math.abs((A+v)*HH-z-Y)<6)return true}
-    const A=X/HW+u.B,z=(A+u.B)*HH-Y;return Math.abs(A)<.4&&z>UH-4&&z<UH+48};
+  const pic=(m,n)=>{const u=U(),X=(m-n)*HW,Y=(m+n)*HH;if(Math.abs(m)<u.SW+.1&&n<u.F+.1&&n>u.G)return true;
+    for(let k=0;k<=8;k++){const v=u.F-(u.F-u.B)*k/8,z=u.H*k/8,A=X/HW+v;if(Math.abs(A)<u.SW&&Math.abs((A+v)*HH-z-Y)<6)return true}
+    const A=X/HW+u.B,z=(A+u.B)*HH-Y;return Math.abs(A)<.4&&z>u.H-4&&z<u.H+48};
   let PR=null,UPH=false;/* UPH: already on the way up, so a held pointer near the edge does not turn the hero back and forth */
   return{at,
     /* the pointer went down on the ground at tx,ty. While it is held the view moves with the hero and the picture slides under the pointer, so whether the stairs were meant is settled here */
-    press(tx,ty,px,py){UPH=false;const p=at(tx,ty,4);PR=p&&pic(p[0],p[1],p[2])?{g:p[2],x:px,y:py}:null},
+    press(tx,ty,px,py){UPH=false;const p=at(tx,ty,4);PR=p&&pic(p[0],p[1])?{g:p[2],x:px,y:py}:null},
     hit(x,y,r){const p=at(x,y,2);if(!p)return false;const[a,b]=p,u=U();return Math.abs(a)<u.WL+r&&b<u.F+r&&b>u.G-r&&(Math.abs(a)>CW||b<END)},
     in(x,y,q){const p=on(x,y);return!!p&&p[2]===at(q.x,q.y,.1)[2]&&p[1]<TOP},
     /* height of the steps under the feet, px */
-    z(x,y){const p=on(x,y),u=U();return p?Math.min(1,(u.F-p[1])/(u.F-u.B))*rise(p[2]):0},
+    z(x,y){const p=on(x,y),u=U();return p?Math.min(1,(u.F-p[1])/(u.F-u.B))*u.H:0},
     d(x,y){const p=on(x,y);return p?p[2].x+p[2].y+1.01:x+y},
-    rail(x,y,list){const p=on(x,y);if(p){const g=p[2];list.push({d:g.x+g.y+1.02,k:9,f(c){const[X,Y]=iso(g.x,g.y);g===DUP1&&window.DK1&&DK1.up()?DK1.rail(c,X,Y+HH,time):STAIRS.rail(c,DLAY,X,Y+HH,time)}})}},
+    rail(x,y,list){const p=on(x,y);if(p){const g=p[2];list.push({d:g.x+g.y+1.02,k:9,f(c){const[X,Y]=iso(g.x,g.y);STAIRS.rail(c,DLAY,X,Y+HH,time)}})}},
     /* a click on the steps or the doorway: round to the foot, then straight up. From the steps to anywhere else: down to the foot first,
        then round the outside of the stairs by the shortest open side (b689: before, a spot behind the stairs drew the hero straight back
        onto the steps and down again without end). mob: walking up to a monster, so never climb and leave the floor */
     way(x,y,tx,ty,mob){const h=at(x,y,5);if(!h)return null;const[a,b,g]=h,u=U(),W=(m,n)=>[g.x+.5+m,g.y+.5+n],m=tx-g.x-.5,n=ty-g.y-.5;
-      const hit=!mob&&(groundHold?!!PR&&PR.g===g&&Math.hypot(holdPos.x-PR.x,holdPos.y-PR.y)<40||Math.abs(a)<.3&&b<1.7&&b-n>(UPH?1.5:3)*Math.abs(m-a):pic(m,n,g));UPH=hit;
+      const hit=!mob&&(groundHold?!!PR&&PR.g===g&&Math.hypot(holdPos.x-PR.x,holdPos.y-PR.y)<40||Math.abs(a)<.3&&b<1.7&&b-n>(UPH?1.5:3)*Math.abs(m-a):pic(m,n));UPH=hit;
       const r=.26,sx=u.WL+r,y1=u.F+r,y0=u.G-r,inside=Math.abs(a)<sx&&b<y1&&b>y0;
       if(hit&&(inside||Math.abs(a)<.3&&b<1.7&&b>0))return W(0,END+.05);
       if(inside)return W(Math.max(.02-CW,Math.min(CW-.02,a)),y1+.18);
@@ -14075,10 +14073,7 @@ const OX=N*HW,ground=document.createElement('canvas'),GW=N*HW*2,GH=N*HH*2+24;let
 function buildGround(D){const it=buildGroundG(D);while(!it.next().done);}
 /* the ground painter as steps: a chunk ahead of the player is painted a little each frame instead of in one long stall */
 function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j1:N;let g;if(D){g=D.c.getContext('2d');g.scale(GS,GS);g.translate(-D.bx,-D.by)}else{
-  GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(8.6e7/(GW*GH))*10)/10):MOBILE?Math.min(.7,Math.floor(Math.sqrt(1.9e7/(GW*GH))*100)/100):1;ground.width=GW*GS;ground.height=GH*GS;g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS)}
-  if(D&&D.dk1&&window.DK1&&DK1.ready()){yield*DK1.paint(g,{D,T,O,DUN,N,HW,HH,OX,CAVE,STONE,end:176*WSC,GS,stairs:[[DUP1.x+.5,DUP1.y+.5],[DDN1.x+.5,DDN1.y+.5]],
-    fx:{GTX}});return}
-  let rS=404;const r=()=>{rS=rS+0x6D2B79F5|0;let t=Math.imul(rS^rS>>>15,1|rS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+  GS=(matchMedia('(pointer:fine)').matches&&!document.body.classList.contains('touch')&&(window.devicePixelRatio||1)*Math.min(innerWidth/900,innerHeight/520)>1.15)?Math.min(2,Math.floor(Math.sqrt(8.6e7/(GW*GH))*10)/10):MOBILE?Math.min(.7,Math.floor(Math.sqrt(1.9e7/(GW*GH))*100)/100):1;ground.width=GW*GS;ground.height=GH*GS;g=ground.getContext('2d',{willReadFrequently:true});if(!g&&GS>1){GS=1;ground.width=GW;ground.height=GH;g=ground.getContext('2d',{willReadFrequently:true})}g.scale(GS,GS)}let rS=404;const r=()=>{rS=rS+0x6D2B79F5|0;let t=Math.imul(rS^rS>>>15,1|rS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
     /* b316: every tile reseeds the dabs it paints, so a tile cut by two ground chunks looks the same in both */rT=(i,j,k)=>{rS=Math.imul(i+1,73856093)^Math.imul(j+1,19349663)^Math.imul(k,83492791)};
   /* CUT: a chunk painted ahead stops here and there, so no share holds a frame up. b549 B-090: SLC also lets the tile loop, the shore pictures
      and the class layers stop on the clock (yield 0), which used to be single shares of 40-50 ms, 0.1 s and more on a phone. Same strokes, same order */
@@ -15445,15 +15440,13 @@ function groundInit(){if(GINIT)return;GINIT=1;
      own scale (capped at 2, the resolution the painted props and monsters are stored at) and keep fewer chunks, so the ground memory stays what it was. */
   if(!MOBILE&&GS>1){try{calcZoom()}catch(e){}GS=Math.max(1.4,Math.min(2,ZM*Math.min(2,DPR||1)))}
   const c0=DLAY;if(c0)swapTiles(c0);try{seaInit()}finally{if(c0)swapTiles(c0)}ground.width=ground.height=1}
-/* 지하던전 1층의 새 바닥(world/dk1.js): 1층과 2층이 함께 걸친 조각은 어느 층에서 보느냐에 따라 따로 둠 (1층 = -1) */
-const dk1View=y=>DLAY===1&&y<176*WSC&&!!(window.DK1&&DK1.on);
-const gKey=(cx,cy,y=P.y)=>((dk1View(y)?-1:DLAY)*512+cx)*512+cy;
+const gKey=(cx,cy)=>(DLAY*512+cx)*512+cy;
 function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.floor(x0/HW)-3,d1=Math.ceil(x1/HW)+3,s0=Math.floor(y0/HH)-5,s1=Math.ceil(y1/HH)+3;
   return{i0:Math.max(0,Math.floor((s0+d0)/2)),i1:Math.min(N,Math.ceil((s1+d1)/2)+1),j0:Math.max(0,Math.floor((s0-d1)/2)),j1:Math.min(N,Math.ceil((s1-d0)/2)+1)}}
 /* b472: the painted field art (FIELDART) and the ground painter (FIELDFX + grass texture) can arrive a few seconds after the first chunks are baked.
    Those chunks used the old drawn ground and looked lighter than the rest, depending on load timing. They are now repainted in the background,
    one at a time (screen first), and swapped in when done, so there is no stall */
-const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0)+(window.RELIEF&&RELIEF.ready?16:0)+(DLAY===1&&window.DK1&&DK1.ready()?32:0);
+const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0)+(window.RELIEF&&RELIEF.ready?16:0);
 /* b472 사냥터 바닥 명도: the grass is background, so it should sit a step below the heroes and monsters. Tall grass clumps get a darker,
    calmer copy (made once per picture, no per-frame cost) and the baked tufts lie a little into the ground. ?fieldtone=0 brings back the old look */
 const FTONE=!/[?&]fieldtone=0/.test(location.search);
@@ -15467,8 +15460,8 @@ const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way befo
 let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
 const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&(CLP||CRISP)?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/((CLP||CRISP)&&GSF||GS))*(1.4/((CLP||CRISP)&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
-function gStart(cx,cy,y=P.y){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=(cl||CRISP)&&GSF||GS;/* b665: regions without a look of their own, towns and dungeons are painted at the screen's scale too (their colours and textures stay) */c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY,dk1:dk1View(y)};return{k:gKey(cx,cy,y),cx,cy,lay:DLAY,art:GART(),ok:GTX.ok,c,D,s,it:buildGroundG(D)}}
+function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
+  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=(cl||CRISP)&&GSF||GS;/* b665: regions without a look of their own, towns and dungeons are painted at the screen's scale too (their colours and textures stay) */c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),ok:GTX.ok,c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS,lk=GTX.lack;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g;if(GTX.lack!=lk)J.lack=1}}
 function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art,ok:J.lack?J.ok:null};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
@@ -15506,14 +15499,14 @@ const gIdle=()=>!GPRE.tp||!(P.vx||P.vy||target||time-(P.lastAtk||-9)<3||frameDt>
 /* (W and H are the screen in world px here, as in draw) */
 function gAim(){const d=GAHEAD?gDest():null;if(!d){GPRE=null;return}const nm=[d.lay,d.x,d.y,W|0,H|0].join();if(GPRE&&GPRE.nm===nm){GPRE.tp=d.tp;return}
   inLay(d.lay,()=>{const p=freeNear(d.x,d.y),x0=(p.x-p.y)*HW-W/2+OX,y0=(p.x+p.y)*HH-H/2-12+dockPx/ZM/2,L=[],keys=new Set();
-    for(let cy=Math.floor(Math.max(0,y0)/GCH);cy<=Math.floor((Math.min(GH,y0+H)-1)/GCH);cy++)for(let cx=Math.floor(Math.max(0,x0)/GCH);cx<=Math.floor((Math.min(GW,x0+W)-1)/GCH);cx++){L.push([cx,cy,gKey(cx,cy,d.y),Math.hypot((cx+.5)*GCH-x0-W/2,(cy+.5)*GCH-y0-H/2)]);keys.add(gKey(cx,cy,d.y))}
+    for(let cy=Math.floor(Math.max(0,y0)/GCH);cy<=Math.floor((Math.min(GH,y0+H)-1)/GCH);cy++)for(let cx=Math.floor(Math.max(0,x0)/GCH);cx<=Math.floor((Math.min(GW,x0+W)-1)/GCH);cx++){L.push([cx,cy,gKey(cx,cy),Math.hypot((cx+.5)*GCH-x0-W/2,(cy+.5)*GCH-y0-H/2)]);keys.add(gKey(cx,cy))}
     GPRE={nm,lay:d.lay,x:d.x,y:d.y,L:L.sort((a,b)=>a[3]-b[3]),keys,arr:p,warm:null,tp:d.tp}})}
 /* what stands at the far side is made ready too, one small thing a frame: the stairs, then the sheets of the monsters near the arrival spot */
 function gWarm(){const G=GPRE;if(!G.warm){G.warm=[];if(G.lay&&window.STAIRS&&STAIRS.warm)G.warm.push(()=>STAIRS.warm(32,G.lay),()=>STAIRS.warm(31,G.lay));
     if(window.MOBART){const ty=new Set();for(const m of mobs)if(!m.dead&&layOf(m)===G.lay){const x=m.pk?m.x-PKD:m.x;if(Math.hypot(x-G.arr.x,m.y-G.arr.y)<13)ty.add(m.type)}
       for(const t of ty){const f=()=>{const s=MOBART.sheets(t);if(!s)return f;for(const im of s)G.warm.push(()=>gDrain(im))};G.warm.push(f)}}return true}
   const f=G.warm.shift();if(!f)return false;const again=f();if(again){G.warm.push(again);return false}return true}
-function gNext(){const c=GPRE&&GPRE.L.find(c=>!GCK.has(c[2]));return c?inLay(GPRE.lay,()=>gStart(c[0],c[1],GPRE.y)):null}
+function gNext(){const c=GPRE&&GPRE.L.find(c=>!GCK.has(c[2]));return c?inLay(GPRE.lay,()=>gStart(c[0],c[1])):null}
 /* the light holds a moment longer when the arrival screen is not ready yet (at most 4 s; past that the rest would be painted in one frozen frame) */
 function gHold(w,dt){if(!GINIT||!GPRE||GPRE.lay!==w.lay||GPRE.x!==w.x||GPRE.y!==w.y||!GPRE.L.some(c=>!GCK.has(c[2])))return false;w.hold=(w.hold||0)+dt;return w.hold<4}
 function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.height=1}GDC.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);GDC.width=1}
@@ -16141,7 +16134,6 @@ function drawIcePillar(X,Y,h){if(!FIPL)FIPL=mkIcePillars();const s=FIPL[h<.3?1:0
 function drawStairs(o,i,j,X,Y){const P3=(u,v,z=0)=>[X+(u-v)*HW,Y+(u+v)*HH-z];
   const poly=(pts,f,st,lw)=>{ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(st){ctx.strokeStyle=st;ctx.lineWidth=lw||1;ctx.stroke()}};
   const quad=(u0,u1,v0,v1,z)=>[P3(u0,v0,z),P3(u1,v0,z),P3(u1,v1,z),P3(u0,v1,z)],t=time,over=i==DK.x&&j==DK.y,ic=DLAY==4||(!DLAY&&i==FCE.x&&j==FCE.y),sth=DLAY||(ic?4:i==SE.x&&j==SE.y?3:1);ctx.save();ctx.lineJoin='round';
-  if(DLAY===1&&o==32&&i===DUP1.x&&j===DUP1.y&&window.DK1&&DK1.up()){/* 1층의 위층 계단: 손그림 돌문 (world/dk1.js) */const ty=DK1.drawUp(ctx,X,Y,t,lights);ctx.fillStyle='rgba(255,236,190,.92)';ctx.font='bold 11px "Gowun Dodum",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000a';ctx.strokeText('▲ 위층',X+16,ty);ctx.fillText('▲ 위층',X+16,ty);ctx.restore();return}
   /* b492 지하던전 입구 (B-050 3번): one painted piece (art/field/dkgate.webp) for the grey stone arch and the stairwell under it, with two small
      torch flames in its iron sconces. Same tile, same portal, nothing else changes. ?gateart=0 = the drawn arch and the themed stairwell. */
   if(o==31&&over&&DKGATE&&window.FIELDART&&FIELDART.n(DKDOWN?'dkgate2':'dkgate')){const p=FIELDART.cells[DKDOWN?'dkgate2':'dkgate'][0];ctx.drawImage(p.c,X-p.fx,Y-p.fy,p.w,p.h);
@@ -17165,7 +17157,7 @@ function draw(){
            is heading, so the cache settles instead of cycling. ?gthrash=1 brings back the old behaviour for a comparison */
         /* near a stairway the far side comes first, unless the hero is walking toward a gap in the ground on this side */
         if(GPRE&&GPRE.tp){if(gIdle()&&(GJOB=gNext())){best=null;GJOB.tp=1}}else if(GPRE){const x=best&&best[0]*GCH,y=best&&best[1]*GCH;if(!best||!((P.vx||P.vy)&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160))GJOB=gNext();if(GJOB)best=null}
-        if(best&&GCK.size>=GLIM()+(GPRE?3:0)&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const kd=k<0?k+524288:k,cy=kd%512,cx=Math.floor(kd/512)%512,lay=Math.floor(kd/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1||GPRE&&GPRE.keys.has(k))continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
+        if(best&&GCK.size>=GLIM()+(GPRE?3:0)&&!GTHR){let vk=null,vd=bd+.5;for(const k of GCK.keys()){const cy=k%512,cx=Math.floor(k/512)%512,lay=Math.floor(k/262144);if(lay==DLAY&&cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1||GPRE&&GPRE.keys.has(k))continue;const d=lay!=DLAY?1e9:Math.hypot(cx-mx,cy-my);if(d>vd){vd=d;vk=k}}
           if(vk==null)best=null;else{const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0}}
         if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
@@ -17175,10 +17167,9 @@ function draw(){
   if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);
   drawWaterFx();drawRiverFx();
-  list.length=0;lights.length=0;if(dk1View(P.y)&&DK1.ready())DK1.fires(ctx,camX+OX,camY,W,H,time,lights);FERRY=boatNow();drawPlanks();if(window.SBRIDGE&&!DLAY){SBRIDGE.draw(ctx,iso,W,H);SBRIDGE.push(list,iso,W,H)}if(!DLAY&&window.FIRENEST)FIRENEST.cracks(ctx,{camX,camY,W,H,NK,vx:(FMC.x-FMC.y)*HW,vy:(FMC.x+FMC.y)*HH});drawLavaFx();
+  list.length=0;lights.length=0;FERRY=boatNow();drawPlanks();if(window.SBRIDGE&&!DLAY){SBRIDGE.draw(ctx,iso,W,H);SBRIDGE.push(list,iso,W,H)}if(!DLAY&&window.FIRENEST)FIRENEST.cracks(ctx,{camX,camY,W,H,NK,vx:(FMC.x-FMC.y)*HW,vy:(FMC.x+FMC.y)*HH});drawLavaFx();
   drawTele();if(window.MSHOT)MSHOT.ground(ctx,time,iso);if(window.MGRND)MGRND.ground(ctx,time,iso);AIR=airNow();drawAirShadow();
   {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=O[id(i,j)];if(!o||o==5||o==6||o==10||o==27||o==30||o==43||DLAY&&!LAYS[DLAY].M[id(i,j)])continue;if(o==34){const sl=MSEG.get(i+j*N);if(sl)for(const e of sl)list.push({d:e.d,k:10,e});continue}const[X,Y]=iso(i,j),big=o==9&&bldAt[id(i,j)].z,m=big?230:o==9?130:o==25?200:o==29?330:o==33?120:o==39||o==38?160:60;if(X+m<0||X-m>W||Y-(big?580:o==29||o==33?440:200)>H||Y+60<0)continue;
-    if(DLAY===1&&o===31&&i===DDN1.x&&j===DDN1.y&&window.DK1&&DK1.down()){DK1.pushDown(list,X,Y+HH,i+j+1,lights);continue}
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
   }if(window.LANES)LANES.push(list,visR(360,window.SOLBIG?560:480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights,people:NET.list().map(r=>({x:r.dx,y:r.dy})).concat(P)});if(window.SOLBIG&&!DLAY)SOLBIG.push(list,{W,H,NK,lights,look:(m,i,j)=>{const L=clT(i,j);return L?CLARITY.img(m,L):m}});if(window.HOMES)HOMES.push(list);if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
@@ -17232,8 +17223,8 @@ function draw(){
     if(q.k=='arrow'&&window.ARROWFX){/* b419 painted elf arrow with a soft air streak (skill arrows: wind-wrapped) */if(q.sk)lights.push([X,Y,30,'110,220,255',.35]);ARROWFX.fly(ctx,X,Y,an,Y0,{k:'elf',sk:q.sk,t:q.t,lq:LQ,time});continue}
     if(q.k=='arrow'){if(q.sk){lights.push([X,Y,30,'110,220,255',.35]);ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.globalCompositeOperation='lighter';const tl=22;let g=ctx.createLinearGradient(-tl,0,10,0);g.addColorStop(0,'rgba(60,180,255,0)');g.addColorStop(.7,'rgba(90,210,255,.55)');g.addColorStop(1,'rgba(220,250,255,.95)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-tl,0);ctx.quadraticCurveTo(-tl*.4,-2.4,6,-1.2);ctx.lineTo(6,1.2);ctx.quadraticCurveTo(-tl*.4,2.4,-tl,0);ctx.fill();ctx.strokeStyle='rgba(230,255,255,.9)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-tl*.6,0);ctx.lineTo(8,0);ctx.stroke();for(let j=0;j<2;j++){const ph=time*26+j*3.14;ctx.strokeStyle='rgba(140,235,255,.6)';ctx.lineWidth=1;ctx.beginPath();for(let u=0;u<=6;u++){const xx=-u*3.4,yy=Math.sin(ph+u*.9)*(.8+u*.2);u?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}glow(9,0,6,'110,220,255',.8);ctx.restore()}ctx.save();ctx.translate(X,Y);ctx.rotate(an);ctx.strokeStyle='#1e140c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(8,0);ctx.stroke();ctx.strokeStyle='#b08050';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#e6edf2';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(6,-3);ctx.lineTo(6,3);ctx.fill();ctx.fillStyle='#f3ead7';ctx.fillRect(-13,-2.5,4,1.5);ctx.fillRect(-13,1,4,1.5);ctx.restore()}
     else{const big=q.k=='fire',c=big?'255,150,60':'130,200,255';lights.push([X,Y,big?90:60,c,.5]);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,big?16:11,[`rgba(${c},.95)`,`rgba(${c},.35)`,`rgba(${c},0)`]);ctx.fillRect(X-18,Y-18,36,36);ctx.restore();circ(X,Y,big?4.5:3,big?'#fff3c0':'#eaf8ff')}}
-  {const dk=(P.y>=(63+WS)*WSC&&P.x<(63+WS)*WSC)||DLAY==3||DLAY==4?1:0;darkK+=(dk-darkK)*Math.min(1,frameDt*1.5);const d1=dk1View(P.y)&&DK1.ready();if(darkK>.01){ctx.fillStyle=d1?`rgba(12,13,24,${.08*darkK})`:DLAY==4?`rgba(6,14,34,${.4*darkK})`:DLAY==3?`rgba(10,22,20,${.42*darkK})`:`rgba(26,12,44,${.36*darkK})`;ctx.fillRect(0,0,W,H);
-    if(!d1)for(let k=0;k<7;k++){const fx=((k*197+time*(8+k*3))%(W+400))-200,fy=H*(.12+.13*k)+Math.sin(time*.3+k)*20,rr=170+k*22;ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(160,150,190,${.13*darkK})`,'rgba(160,150,190,0)']);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}}}
+  {const dk=(P.y>=(63+WS)*WSC&&P.x<(63+WS)*WSC)||DLAY==3||DLAY==4?1:0;darkK+=(dk-darkK)*Math.min(1,frameDt*1.5);if(darkK>.01){ctx.fillStyle=DLAY==4?`rgba(6,14,34,${.4*darkK})`:DLAY==3?`rgba(10,22,20,${.42*darkK})`:`rgba(26,12,44,${.36*darkK})`;ctx.fillRect(0,0,W,H);
+    for(let k=0;k<7;k++){const fx=((k*197+time*(8+k*3))%(W+400))-200,fy=H*(.12+.13*k)+Math.sin(time*.3+k)*20,rr=170+k*22;ctx.fillStyle=rad(ctx,fx,fy,0,rr,[`rgba(160,150,190,${.13*darkK})`,'rgba(160,150,190,0)']);ctx.fillRect(fx-rr,fy-rr,rr*2,rr*2)}}}
   /* b333 낮과 밤: the night falls over the world here, under spells, labels and the light pass */
   if(window.DAYNIGHT){try{NK=DAYNIGHT.draw(ctx,{W,H,camX,camY,lights,holes:FRF&&FHOLE.length?FHOLE:null,px:PX,py:PY-24,LQ,MOBILE,dlay:DLAY,region:regionOf(P.x,P.y),time})}catch(e){NK=0}FHOLE.length=0;dnTick()}
   /* zone mood: each hunting ground gets its own light (warm dust in the orc field, golden haze in the desert, cold mist in the giant tomb) */

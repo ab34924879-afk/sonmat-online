@@ -106,7 +106,7 @@ function tick(){for(const st of LIVE){const t=clock()-st.t0;if(t>=T_SWAP-.05&&!s
   if(!LIVE.size){clearInterval(tickT);tickT=0}}
 
 /* ---------- drawing helpers ---------- */
-let ctx=null,lite=false,cur=null;
+let ctx=null,lite=false,cur=null,clipOn=0;
 const img=(c,x,y,w,h,a)=>{if(a<=.01)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,x,y,w,h)};
 function fadeOf(st,t){return st.cut?Math.max(0,1-(t-st.cut)/.3):1}
 
@@ -114,7 +114,7 @@ function fadeOf(st,t){return st.cut?Math.max(0,1-(t-st.cut)/.3):1}
 function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);if(F<=0)return;
   tick();
   ctx.save();ctx.globalCompositeOperation='lighter';
-  if(AUR){backA(st,t,S,p,F);ctx.restore();return}
+  if(AUR){backA(st,t,S,p,F);ctx.restore();melt(st,t,F);return}
   /* ground: pool, circle drawn round once, then flaring at the finish and fading */
   const ca=(t<.15?t/.15:1)*(1-sm(3.5,T_END,t))*F,R=(34+6*eo(t/.8)+(t>T_DONE?10*eo((t-T_DONE)/.35):0));
   ctx.save();ctx.scale(1,.5);
@@ -134,9 +134,9 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
   ctx.restore()}
 
 /* front half: over the hero sprite */
-function front(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
+function front(c,lq,mob){if(clipOn){c.restore();clipOn=0}const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
   ctx.save();ctx.globalCompositeOperation='lighter';
-  if(F>0&&AUR)wisps(st,t,1,F);
+  if(F>0&&AUR){wisps(st,t,1,F);seam(st,t,F)}
   if(F>0&&!AUR){motes(st,t,S,1,F);
     /* the change itself: a short flash on the body as the column peaks, kept small so the new look shows at once */
     {const u=(t-(T_SWAP-.06))/.3;if(u>0&&u<1){const z=26+10*u;img(S.pool,-z,-34-z,z*2,z*2,(1-u)*(1-u)*.75*F);img(S.dot,-6,-60-u*20,12,12,(1-u)*F)}}
@@ -153,41 +153,60 @@ function backA(st,t,S,p,F){
   arcs(st,t,p,F);
   wisps(st,t,-1,F);
   if(t>=T_DONE)waveA(st,t-T_DONE,S,p,F)}
-/* thin jagged current crawling over the ground round the hero, struck again every 70 ms so it flickers like 벼락비 */
-function arcs(st,t,p,F){if(t>2.3)return;const a=F*(t<.08?t/.08:1)*(1-sm(1.6,2.3,t));if(a<=0)return;const R=16+30*eo(t/.7),fr=Math.floor(t/.07),n=lite?5:7,m=lite?11:18;
-  for(let i=0;i<n;i++){if(hash(st.seed+i*31+fr*3)<.2)continue;const a0=i/n*6.283+hash(st.seed+i)*.8+t*.3,span=.9+hash(st.seed+i*3)*.6,pts=[];
-    for(let k=0;k<=m;k++){const aa=a0+span*k/m,rr=R*(1+(k&&k<m?(hash(st.seed+fr*7+i*13+k)-.5)*.2+(hash(st.seed+fr*3+i*5+k*7)-.5)*.1:0)),aj=aa+(k&&k<m?(hash(st.seed+fr*11+i+k*3)-.5)*.05:0);pts.push([Math.cos(aj)*rr,Math.sin(aj)*rr*.5])}
-    jag(pts,p,a,1.9);
-    for(let b=0;b<(lite?1:2);b++){const k=3+(fr+i+b*7)%(m-5),q=pts[k],ang=a0+span*k/m+(b?.4:-.4),L=6+hash(fr+i*5+b)*9,o=(hash(fr*3+i+b)-.5)*.9;jag([q,[q[0]+Math.cos(ang+o)*L*.5,q[1]+Math.sin(ang+o)*L*.25],[q[0]+Math.cos(ang)*L,q[1]+Math.sin(ang)*L*.5]],p,a*.75,1.1)}}}
+/* a lightning path on the ground plane by midpoint displacement (fractal, so it looks struck rather than scribbled), squashed 1:2 */
+function bolt(x0,y0,x1,y1,sd,dep,rough){let P=[[x0,y0],[x1,y1]];for(let d=0;d<dep;d++){const Q=[P[0]];for(let k=1;k<P.length;k++){const A=P[k-1],B=P[k],dx=B[0]-A[0],dy=B[1]-A[1],o=(hash(sd+d*97+k*13)-.5)*rough;
+      Q.push([(A[0]+B[0])/2-dy*o,(A[1]+B[1])/2+dx*o],B)}P=Q;rough*=.62}return P.map(q=>[q[0],q[1]*.5])}
+/* 벼락비 on the ground: short bolts struck outward from the feet, each one flashing, fading and striking again in a new shape */
+function arcs(st,t,p,F){if(t>2.3)return;const a0=F*(1-sm(1.7,2.3,t));if(a0<=0)return;const n=lite?6:9,dep=lite?4:5,sd=st.seed;
+  for(let i=0;i<n;i++){const per=.24+hash(sd+i)*.16,tt=t+hash(sd+i*3)*per-.05;if(tt<0)continue;const k=Math.floor(tt/per),u=tt-k*per;
+    let fl=u<.025?1:Math.exp(-(u-.025)/.11);if(hash(sd+i*5+k*7)<.45&&u>.075&&u<.11)fl=Math.max(fl,.85);if(fl<.06)continue;
+    const ss=sd+i*101+k*37,an=i/n*6.283+(hash(ss)-.5)*.9,R=(34+hash(ss+1)*30)*(.5+.5*eo(t/.6)),r0=5;
+    const pts=bolt(Math.cos(an)*r0,Math.sin(an)*r0,Math.cos(an)*R,Math.sin(an)*R,ss,dep,.5);jag(pts,p,fl*a0,1.6);
+    /* one fork off the middle */
+    if(hash(ss+3)<.7){const q=pts[(pts.length*(.35+hash(ss+4)*.25))|0],bx=q[0],by=q[1]*2,ba=an+(hash(ss+5)<.5?-1:1)*(.4+hash(ss+6)*.4),bl=R*(.3+hash(ss+7)*.25);
+      jag(bolt(bx,by,bx+Math.cos(ba)*bl,by+Math.sin(ba)*bl,ss+9,dep-1,.5),p,fl*a0*.7,1)}}}
 function jag(pts,p,a,w){ctx.globalAlpha=Math.min(1,a);ctx.lineJoin='miter';ctx.lineCap='round';ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
   ctx.strokeStyle=`rgba(${p.c},.85)`;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle=`rgba(${p.l},1)`;ctx.lineWidth=w*.45;ctx.stroke()}
+/* the change the way a teleport takes a body: the old look melts into light from the feet up, and the new one forms again from the feet up.
+   back() clips the sprite that is drawn next (only the part the light has not taken) and front() lifts the clip at once */
+const MH=66,mcut=t=>t<T_SWAP?sm(.8,T_SWAP-.02,t):1-sm(T_SWAP+.04,2.2,t);
+function melt(st,t,F){if(st.cut||F<1)return;const f=mcut(t);if(f<=.005)return;const y=t<T_SWAP?-MH*f-2:-2-MH*(1-f);ctx.save();ctx.beginPath();
+  if(t<T_SWAP)ctx.rect(-120,-300,240,y+300);else ctx.rect(-120,y,240,360);ctx.clip();clipOn=1}
+/* the bright seam where it melts: a thin hard line of light across the body, in the class colours */
+function seam(st,t,F){if(st.cut)return;const f=mcut(t),sa=Math.min(1,f*6,(1-f)*6)*F;if(sa<=.01)return;const y=t<T_SWAP?-MH*f-2:-2-MH*(1-f),A=AUC[st.cls],w=17;
+  /* drawn as the front half of a thin ellipse round the body, so it reads as a band of light wrapping it */
+  const arc=(lw,col,al,rx)=>{ctx.globalAlpha=al;ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,y,rx,rx*.3,0,.15,Math.PI-.15);ctx.stroke()};
+  ctx.lineCap='round';arc(3,`rgba(${A[1]},1)`,sa*.5,w);arc(1.1,`rgba(${A[0]},1)`,sa,w)
+  /* a few short sparks lifting off the seam, thin vertical strokes (no round dots) */
+  ctx.lineWidth=1;ctx.strokeStyle=`rgba(${A[0]},1)`;for(let i=0;i<(lite?4:7);i++){const q=((t*2.2+hash(st.seed+i*5))%1),x=(hash(st.seed+i*3)-.5)*w*1.7,yy=y-q*16;ctx.globalAlpha=sa*(1-q)*.9;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x,yy-3-3*(1-q));ctx.stroke()}}
 /* aurora rising like smoke: thin tapered ribbons climb from the ground round the hero, curling as the waves travel up them.
    Each ribbon is one filled shape with a hard edge and a thin bright leading line, so it stays crisp (no blur, no round blobs).
    They lean in on the body for the change, open and climb away, and rise once more at the finish.
    side -1: the part behind the hero, 1: the part in front (dimmer so the body stays clear) */
 function wisps(st,t,side,F){const e1=sm(.25,.9,t)*(1-sm(2.1,2.9,t)),e2=sm(2.92,3.1,t)*(1-sm(3.3,4.0,t)),e=Math.max(e1,e2);if(e<=.01)return;
   const A=AUC[st.cls],conv=t<T_SWAP?sm(1.0,T_SWAP,t):1-sm(T_SWAP,2.1,t),two=e2>e1,u2=Math.max(0,t-2.92);
-  const n=lite?9:14,m=lite?14:22,seed=st.seed,rx=two?24+u2*26:28-9*conv,ry=two?10+u2*9:11-4*conv;
+  const n=lite?8:12,m=lite?14:22,seed=st.seed,rx=two?24+u2*26:28-9*conv,ry=two?10+u2*9:11-4*conv;
   for(let i=0;i<n;i++){const th=i/n*6.283+hash(seed+i*9)*.4+t*.3,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
     const d=.2+hash(seed+i*3)*.5,grow=two?eo((u2-hash(seed+i)*.1)/.5):eo((t-d)/.9);if(grow<=0)continue;
     const L=(two?66+hash(seed+i*5)*36:56+hash(seed+i*5)*44)*grow*(1+.2*conv)+(!two&&t>T_SWAP?(t-T_SWAP)*18:0),
-      W=1.5+hash(seed+i*7)*1.6,ph=hash(seed+i*13)*6.283,sw=7+hash(seed+i*11)*9,dir=hash(seed+i*17)<.5?-1:1,fq=5+hash(seed+i*19)*3,
-      x0=Math.cos(th)*rx,y0=sn*ry,al=F*e*(side>0?.5:.85);if(al<=.01||L<4)continue;
+      W=.8+hash(seed+i*7)*.8,ph=hash(seed+i*13)*6.283,sw=7+hash(seed+i*11)*9,dir=hash(seed+i*17)<.5?-1:1,fq=5+hash(seed+i*19)*3,
+      x0=Math.cos(th)*rx,y0=sn*ry,al=F*e*(side>0?.38:.85);if(al<=.01||L<4)continue;
     /* centre line: drawn in toward the body while converging; a curl that grows with height and travels upward like smoke */
-    const C=[];for(let k=0;k<=m;k++){const s=k/m,cx=x0*(1-.5*s*(.4+conv))+dir*sw*Math.pow(s,1.1)*Math.sin(s*fq-t*4.2+ph)+sw*.35*s*Math.sin(t*.9+ph),cy=y0-s*L;C.push([cx,cy,s])}
+    const C=[];for(let k=0;k<=m;k++){const s=k/m,cx=x0*(1-.3*s*(.4+conv))+dir*sw*Math.pow(s,1.1)*Math.sin(s*fq-t*4.2+ph)+sw*.35*s*Math.sin(t*.9+ph),cy=y0-s*L;C.push([cx,cy,s])}
     const Lf=[],Rt=[];for(let k=0;k<=m;k++){const [cx,cy,s]=C[k],q=C[Math.min(m,k+1)],o=C[Math.max(0,k-1)],tx=q[0]-o[0],ty=q[1]-o[1],ln=Math.hypot(tx,ty)||1,
         w=W*(s<.12?.3+.7*s/.12:1)*(1+1.1*s)*Math.pow(1-s,.7);Lf.push([cx-ty/ln*w,cy+tx/ln*w]);Rt.push([cx+ty/ln*w,cy-tx/ln*w])}
     const g=ctx.createLinearGradient(0,y0,0,y0-L);g.addColorStop(0,`rgba(${A[0]},0)`);g.addColorStop(.1,`rgba(${A[0]},.8)`);g.addColorStop(.4,`rgba(${A[1]},.7)`);g.addColorStop(.78,`rgba(${A[2]},.35)`);g.addColorStop(1,`rgba(${A[2]},0)`);
     ctx.globalAlpha=Math.min(1,al);ctx.fillStyle=g;ctx.beginPath();Lf.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));for(let k=m;k>=0;k--)ctx.lineTo(Rt[k][0],Rt[k][1]);ctx.closePath();ctx.fill();
     /* a thin bright core keeps each strand crisp */
     const h=ctx.createLinearGradient(0,y0,0,y0-L);h.addColorStop(0,`rgba(${A[0]},0)`);h.addColorStop(.1,`rgba(${A[0]},1)`);h.addColorStop(.6,`rgba(${A[0]},.55)`);h.addColorStop(1,`rgba(${A[1]},0)`);
-    ctx.strokeStyle=h;ctx.lineWidth=.8;ctx.lineJoin='round';ctx.beginPath();C.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}}
+    ctx.strokeStyle=h;ctx.lineWidth=.7;ctx.lineJoin='round';ctx.beginPath();C.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}}
 /* ④ in ?jobfx=2: the current bursts outward over the ground in jagged lines (no rings), with each class's own pieces */
-function waveA(st,u,S,p,F){const v=u/.45;
-  if(v<1){const n=lite?7:11,fr=Math.floor(u/.06);for(let i=0;i<n;i++){const a0=i/n*6.283+hash(st.seed+i*7)*.4,r1=14+eo(v)*(70+hash(st.seed+i)*45),pts=[],m=6;
-      for(let k=0;k<=m;k++){const r=14+(r1-14)*k/m,aa=a0+(k&&k<m?(hash(st.seed+fr*5+i*11+k)-.5)*.35:0);pts.push([Math.cos(aa)*r,Math.sin(aa)*r*.5])}
-      jag(pts,p,(1-v)*F,2.4)}}
-}
+function waveA(st,u,S,p,F){const v=u/.5;if(v>=1)return;const n=lite?7:10,dep=lite?4:5,sd=st.seed+500;
+  /* the finishing strike: bolts racing out from the feet; each keeps its shape, grows along its path and flickers as it fades */
+  for(let i=0;i<n;i++){const an=i/n*6.283+(hash(sd+i*7)-.5)*.5,R=70+hash(sd+i)*45,pts=bolt(Math.cos(an)*8,Math.sin(an)*8,Math.cos(an)*R,Math.sin(an)*R,sd+i*31,dep,.45),
+      cut=Math.max(2,Math.ceil(pts.length*Math.min(1,eo(v*2.2)))),fl=(1-v)*(.7+.3*hash(sd+i+Math.floor(u/.04)*7))*F;
+    jag(pts.slice(0,cut),p,fl,2);
+    if(hash(sd+i*3)<.6){const q=pts[(pts.length*.45)|0];if(cut>pts.length*.5){const ba=an+(hash(sd+i*9)<.5?-.5:.5),bl=R*.35;jag(bolt(q[0],q[1]*2,q[0]+Math.cos(ba)*bl,q[1]*2+Math.sin(ba)*bl,sd+i*53,dep-1,.45),p,fl*.7,1.1)}}}}
 /* glint spots in hero-local game px (S row, raised-weapon frame) */
 const GL={knight:[-6,-60],elf:[2,-36],mage:[-11,-53]};
 

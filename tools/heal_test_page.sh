@@ -5,7 +5,9 @@
 # Google Cloud Shell에서 실행한다. PREP=1 이면 올릴 파일만 모으고 멈춘다.
 set -euo pipefail
 P=sonmat-test; HERE=$(cd "$(dirname "$0")/.." && pwd); W=$HOME/heal-page; GO='/qa/play.html?srv=test&heal=1&intro3=0'
-fb() { npx -y firebase-tools@14 "$@" --project "$P"; }
+# 도구가 지원하는 Node 22로 돌리고, 한꺼번에 200개씩 올리다 시간이 넘지 않게 10개씩 올린다
+export FIREBASE_HOSTING_UPLOAD_CONCURRENCY=10
+fb() { npx -y -p node@22 -p firebase-tools@14 firebase "$@" --project "$P"; }
 say() { printf '\n== %s\n' "$*"; }
 if [ "${1:-}" = undo ]; then fb hosting:channel:delete heal --force; rm -rf "$W"; say "시험 주소를 지웠어요"; exit 0; fi
 
@@ -27,6 +29,12 @@ du -sh "$W/public"; [ -z "${PREP:-}" ] || exit 0
 say "2. 올리기 (몇 분 걸려요)"
 cd "$W"
 fb hosting:sites:list 2>/dev/null | grep -q "$P" || fb hosting:sites:create "$P" || true
-fb hosting:channel:deploy heal --expires 14d 2>&1 | tee deploy.log || { say "멈춤: 올리지 못했어요. 이 화면을 Claude에게 보여 주세요"; exit 1; }
+# 이미 올라간 파일은 서버가 기억해서, 다시 하면 남은 것만 올린다
+for i in 1 2 3 4 5; do
+  fb hosting:channel:deploy heal --expires 14d 2>&1 | tee deploy.log && break
+  [ $i = 5 ] && { say "멈춤: 올리지 못했어요. 이 화면을 Claude에게 보여 주세요"; exit 1; }
+  say "중간에 끊겼어요. 20초 뒤 남은 파일부터 이어서 해요 ($i/5)"; sleep 20
+done
 U=$(grep -oE 'https://[a-z0-9-]+--heal-[a-z0-9]+\.web\.app' deploy.log | tail -1)
+[ -s "$HOME/heal-check.txt" ] && { say "복구 기능 확인 결과"; cat "$HOME/heal-check.txt"; }
 say "끝났어요. 휴대폰과 PC에서 이 주소를 여세요"; echo "$U"

@@ -143,7 +143,7 @@ function people(){const by=n=>NPCS.find(p=>p.name==n),at=(n,x,y)=>{const p=by(n)
  const c=at('경비대장 한빛',PL.ci-1.4,PL.cj-13);if(c)c.say=c.say.map(s=>s.replace('마을 북서쪽 비행장에서','북문 밖 비행장에서'));
  NPCS.push({kind:'talk',look:'guard',x:PL.ci+4.6,y:PL.cj+10.4,name:'결투 안내인 도하',title:'결투장',say:['여기는 여명 결투장이오. 결투는 아직 열리지 않았소.','문이 열리면 광장에 알리겠소. 그때까지는 편히 둘러보시오.']},
   {kind:'talk',look:'guard',x:PL.ci+10.6,y:PL.cj+7.6,name:'훈련 교관 세찬',title:'훈련장',say:['허수아비라고 얕보지 마라. 기본 자세가 목숨을 살린다.','마을 밖으로 나가기 전에 물약부터 챙겨라.']},
-  {kind:'talk',x:PL.ci+7,y:PL.cj-2.9,name:'여관지기 다온',title:'여관',say:['어서 오세요. 마을 안에서는 체력이 빨리 차니 쉬었다 가세요.','비행선을 기다리신다면 북문으로 나가 길을 따라가세요.']})}
+  {kind:'talk',x:PL.ci+5.6,y:PL.cj-2.5,name:'여관지기 다온',title:'여관',say:['어서 오세요. 마을 안에서는 체력이 빨리 차니 쉬었다 가세요.','비행선을 기다리신다면 북문으로 나가 길을 따라가세요.']})}
 function apply(E){({T,O,N,id,iso,hash,STONE,DIRT,GR,WATER,SAND,OLDC,DW,AP,DOCKZ,BLD,DWB,bldAt,NPCS}=E);PL.ci=PL.cj=OLDC;moveOld();tiles();PLB('armor',-9,-6);PLB('smith',-15,-6);PLB('jewel',-5,5);PLB('potion',-9,11);PLB2();
  PL.post();initPropCollision();DOCKZ.push([PL.ci+PL.A.x,PL.cj+PL.A.y,PL.A.r],[AP.x-1,AP.y+1,8]);people();return PL.R}
 const zone=(x,y)=>Math.hypot(x-PL.ci-PL.A.x,y-PL.cj-PL.A.y)<8.4+.46*AG?'여명 결투장':null;

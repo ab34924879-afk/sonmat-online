@@ -83,3 +83,9 @@ html.e3.e4 #slotOv.dk .csStage .csSlot .fig canvas.e4src,html.e3.e4 #slotOv.dk .
 /* 긴 이름은 글자만 작아지고, 세 사람의 레벨 줄은 같은 높이에 맞춤 */
 html.e3.e4 #slotOv.dk .csSlot .plate b{display:flex!important;align-items:center;height:clamp(20px,2.9dvh,32px)}
 @media(orientation:landscape) and (min-height:700px){html.e3.e4 #slotOv.dk .csSlot .plate b{height:clamp(24px,3.2dvh,38px)}}
+/* 가로 화면: 계정과 버튼을 제목 바로 옆으로 옮겨 성 꼭대기를 비움 */
+@media(orientation:landscape){html.e3.e4 #slotOv.dk #slotWho{justify-content:flex-start!important;padding-left:18px!important}}
+/* 폰 세로의 아주 긴 이름은 작게 줄이지 않고 두 줄로 */
+html.e3.e4 #slotOv.dk .csSlot .plate b.two{white-space:normal!important;word-break:break-all;line-height:16px!important;text-align:center;justify-content:center}
+html.e3.e4 #slotOv.dk .csStage:has(.plate b.two) .plate b{height:33px!important}
+@media(orientation:landscape) and (max-height:440px){html.e3.e4 #slotOv.dk #slotWho button{min-height:28px!important;padding:2px 12px!important}html.e3.e4 #slotOv.dk #slotWho span{line-height:20px}}

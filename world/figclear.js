@@ -27,7 +27,7 @@ function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
   for(let k=0;k<n;k++){if(!WK||WK.width<W||WK.height<H){WK=mk(Math.max(W,WK?WK.width:0),Math.max(H,WK?WK.height:0));WG=WK.getContext('2d',{willReadFrequently:true})}
     /* the work canvas is shared: nothing in it is counted on after a yield */
-    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;
+    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}
     WG.putImageData(I,0,0);og.drawImage(WK,0,0,W,H,k*W,0,W,H);yield}
   R.c=o}
 let WK=null,WG=null;
@@ -64,12 +64,12 @@ F.tick=ms=>{tick++;if(!Q.length)return;const t0=performance.now();while(Q.length
     if(performance.now()-t0>ms)break}};
 /* a cropped hero strip (im.box, sprite/hero-sprites.js): its place in the whole cell. fx,fy = the part of a screen pixel left over, kept inside the row, so
    the pixels and their places on screen are those of the whole cell */
-function row(im,sy,w,h,z,lift){const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':''),k=pk+'|'+Z;let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
-  const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0};R.it=build(R,im,sy,w,h,Z);ROWS.set(k,R);Q.push(R);return R}
+function row(im,sy,w,h,z,lift,fl){/* fl: drawn mirrored. Its light is put in the other way round, so on the screen it always comes from the upper left */const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':'')+(fl?'M':''),k=pk+'|'+Z;let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
+  const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,fl,ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0};R.it=build(R,im,sy,w,h,Z);ROWS.set(k,R);Q.push(R);return R}
 /* draw frame (sx,sy,w,h) of im into dx,dy,dw,dh; k0 = screen pixels per world pixel, cx,cy = the camera in screen pixels, la = the lift against dark ground
    (index.html liftDraw), lift = this figure has one. true = drawn; false = not ready or not for this canvas, so the caller draws it the old way */
 F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas.id!=='cv')return false;const z=k0*dw/w;if(!(z>.05&&z<=1.6))return false;const T=ctx.getTransform();
-  let R=row(im,sy,w,h,z,lift),old=false;if(!R.c){R=F.P2&&PREV.get(R.pk);if(!R||!R.c||Math.abs(R.Z/z-1)>.3)return false;R.used=tick;old=true}if(lift)la-=BASE;const col=Math.round(sx/w),pw=w*R.Z,ph=h*R.Z,sm=ctx.imageSmoothingEnabled;ctx.save();
+  const fl=!!(window.RELIEF&&RELIEF.figure)&&T.a<0;let R=row(im,sy,w,h,z,lift,fl),old=false;if(!R.c){R=F.P2&&PREV.get(R.pk);if(!R||!R.c||Math.abs(R.Z/z-1)>.3)return false;R.used=tick;old=true}if(lift)la-=BASE;const col=Math.round(sx/w),pw=w*R.Z,ph=h*R.Z,sm=ctx.imageSmoothingEnabled;ctx.save();
   if(!old&&Math.abs(T.b)<1e-4&&Math.abs(T.c)<1e-4&&Math.abs(Math.abs(T.a)-k0)<k0*.004&&Math.abs(T.d-k0)<k0*.012){/* standing straight: whole pixels, no smoothing. The camera is rounded once for all */
     const B=im.box,q=dw/w,f=T.a<0?-1:1,DX=B?dx-B.ox*q:dx,DW=B?B.s*q:dw,DY=B?dy-B.oy*dh/h:dy,x0=f<0?T.e-(DX+DW)*k0:T.e+DX*k0,y0=T.f+(DY+dh)*k0-dh*k0,x=Math.round(x0+cx)-Math.round(cx),y=Math.round(y0+cy)-Math.round(cy);
     ctx.setTransform(f,0,0,1,f<0?x+Math.round(B?B.s*R.Z:pw)+1-R.ix:x-1+R.ix,y-1+R.iy);ctx.imageSmoothingEnabled=false;

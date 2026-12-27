@@ -51,7 +51,7 @@ const kd={smith:'weapon',sage:'skill'}[k]||k,p=NPCS.find(p=>p.kind==kd&&Math.hyp
   O[q0(0,0)]=4;const set=(a,b,o,pave)=>{const q=q0(a,b);if((T[q]==GR||pave&&T[q]==STONE)&&(!O[q]||O[q]==6||O[q]==13))O[q]=o};
   for(const[a,b]of LAMPS)set(a,b,7,1);for(const[a,b]of TREES)set(a,b,1);for(const[a,b]of BUSH)set(a,b,5);for(const[a,b,o]of THINGS)set(a,b,o);
   {const s=NPCS.find(p=>p.kind=='store'&&Math.hypot(p.x-C,p.y-C)<10);if(s){s.x=C+2.6;s.y=C+7.2;O[q0(2,7)]=0}}
-  for(const h of['house1','house2']){const m=new Image();m.src='art/town/'+h+'.webp?v=1';IM[h]=m}
+  for(const h of['house1','house2']){const m=new Image();m.src=(window.RELIEF?RELIEF.src('art/town/'+h):'art/town/'+h)+'.webp?v=1';IM[h]=m}
   /* 새 울타리 안이나 문 바로 앞에 있게 된 몬스터만 바깥으로 */
   e.done(R);let n=0;for(const m of mobs){if(m.lay)continue;const x=m.hx-C,y=m.hy-C,d=Math.hypot(x,y);if(d>25)continue;const a0=Math.atan2(y,x);let ok=null;
     for(let r=25.5;r<36&&!ok;r+=.8)for(let k=0;k<=8&&!ok;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.09,u=C+Math.cos(a)*r,v=C+Math.sin(a)*r;if(e.free(u,v,.6,true))ok=[u,v]}
@@ -62,4 +62,4 @@ function veil(i,j,x,y,w,h){const P=E.P(),[X,Y]=E.iso(P.x,P.y);return (P.x+P.y<i+
 /* 살림집 그림 */
 function push(list,V){if(!E)return;const{C,iso}=E;for(const[k,i,j,w]of HOUSES){let m=IM[k];if(!m||!m.naturalWidth)continue;/* 문이 열린 그림 (world/homes.js) */const cu=window.HOMES?HOMES.cut(C+i,C+j):0;m=window.HOMES&&HOMES.open(C+i,C+j)||m;const[X,Y]=iso(C+i+3,C+j+3),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>V.W||Y-h>V.H||Y+40<0)continue;
   const c=V.look?V.look(m,C+i,C+j):m,a=veil(C+i,C+j,X-w/2,Y+5-h,w,h);list.push({d:C+i+C+j+2.9,k:9,f:g=>{const o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(c,X-w/2,Y+5-h,w,h);g.globalAlpha=o}});if(V.NK>.02&&cu<1)for(const s of[-40,40])V.lights.push([X+s,Y-45,60,'255,190,110',.28*V.NK*(1-cu)])}}
-const SB={R,Z,apply,push,veil:(...a)=>E?veil(...a):1,moved:0};return SB})();
+const SB={R,Z,HOUSES,apply,push,veil:(...a)=>E?veil(...a):1,moved:0};return SB})();

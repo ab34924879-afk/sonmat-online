@@ -110,9 +110,9 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
     for(let i=0;i<10;i++){const px=r()*S,py=r()*S,w=(18+r()*20)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(210,195,180,.1)');q.addColorStop(1,'rgba(210,195,180,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
 }
 
-/* ?bladenew=1 (a proposal, not decided): the thin stroked blades of the fields are made from the painted short grass (art/field/new/tuft.webp) instead.
+/* chosen by the operator on 2026-12-27. Off: ?bladenew=0. The thin stroked blades of the fields are made from the painted short grass (art/field/new/tuft.webp) instead.
    Same places, same number of clumps, same colours from dark root to calm tip (cols below are those of STAMPS), only the shape is painted */
-const BLN=/[?&]bladenew=1\b/.test(location.search);let BLS=null;
+const BLN=!/[?&](bladenew|fieldnew|crisp)=0\b/.test(location.search);let BLS=null;
 function newBlades(){if(!BLN||BLS)return BLS;const T=window.FIELDART&&FIELDART.ready&&FIELDART.cells.tuft;if(!T)return null;const SQ=window.CLARITY&&CLARITY.hard?3:2;let s=57;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),tone=(t,cols)=>{const c=mk(t.c.width,t.c.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.c,0,0);const I=g.getImageData(0,0,c.width,c.height),d=I.data,L=[];
     for(let k=0;k<d.length;k+=4)if(d[k+3]>200)L.push(d[k]*.3+d[k+1]*.59+d[k+2]*.11);L.sort((a,b)=>a-b);const lo=L[L.length*.04|0],hi=L[L.length*.97|0],C=cols.map(rgb);

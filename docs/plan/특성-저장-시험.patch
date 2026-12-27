@@ -52,25 +52,34 @@ index 0000000..53ac317
 +if(typeof module!='undefined'&&module.exports)module.exports=api;else root.TRAIT=api;
 +})(typeof window!='undefined'?window:globalThis);
 diff --git a/server/audit.js b/server/audit.js
-index 31d5742..8b7cdec 100644
+index 31d5742..776361c 100644
 --- a/server/audit.js
 +++ b/server/audit.js
-@@ -8,7 +8,7 @@ const add=(o,k,n)=>{o[k]=(o[k]||0)+n;if(!o[k])delete o[k]},CK=o=>o.k==='anti'?'a
+@@ -3,24 +3,25 @@
+    다르면 어디가 다른지 알려 줄 뿐이다: 고치는 것은 운영자가 확인한 뒤 되돌리는 거래를 새로 하는 일이다.
+    장비 번호는 캐릭터 안에서 하나뿐이고 다시 쓰이지 않는다. 캐릭터 밖에서의 이름은 "계정/칸/번호"다.
+    쓰기: node server/audit.js 파일.db */
+-const Char=require('./char');
++const Char=require('./char'),paid=(v,id)=>{const q=v.L.find(q=>q[0]===id);return Number.isInteger(q[2])?q[2]:v.L.length===1?v.g:null};
+ const add=(o,k,n)=>{o[k]=(o[k]||0)+n;if(!o[k])delete o[k]},CK=o=>o.k==='anti'?'anti':o.k==='mpot'?'mp':o.k==='spot'?'spd':o.k==='spot0'?'spd0':(g=>g===1?'hp':g===0?'hp0':'hp'+g)(o.g??1);
  /* rows: [{id,kind,v}] 적힌 순서대로. d: 지금 캐릭터. 돌려주는 것: 어긋난 것의 목록 (없으면 []) */
  module.exports=function audit(rows,d){const bad=[],no=(id,s)=>{if(bad.length<50)bad.push(`${id?'장부 '+id+': ':''}${s}`)};let S=null,seq=null;const seen=new Set();
-   const make=(id,i,k)=>{if(!i||seen.has(i))no(id,`장비 번호 ${i}를 다시 씀`);seen.add(i);S.it[i]=k},gone=(id,i,k)=>{if(!(i in S.it))no(id,`없는 장비 ${i}가 나감`);else if(S.it[i]!==k)no(id,`장비 ${i}가 ${S.it[i]}인데 ${k}로 나감`);delete S.it[i]};
+-  const make=(id,i,k)=>{if(!i||seen.has(i))no(id,`장비 번호 ${i}를 다시 씀`);seen.add(i);S.it[i]=k},gone=(id,i,k)=>{if(!(i in S.it))no(id,`없는 장비 ${i}가 나감`);else if(S.it[i]!==k)no(id,`장비 ${i}가 ${S.it[i]}인데 ${k}로 나감`);delete S.it[i]};
 -  for(const r of rows){const v=typeof r.v==='string'?JSON.parse(r.v):r.v,id=r.id;if(r.kind==='new'){if(S)no(id,'시작 기록이 둘');S=JSON.parse(JSON.stringify(v));for(const i in S.it)seen.add(+i);for(const o of[S.cons,S.sc])for(const k in o)if(!o[k])delete o[k];continue}if(!S)return['시작 기록이 없음'];
-+  for(const r of rows){const v=typeof r.v==='string'?JSON.parse(r.v):r.v,id=r.id;if(r.kind==='del'){/* 지운 캐릭터: 이 칸의 다음 캐릭터는 처음부터 셈한다 */S=null;seq=null;seen.clear();continue}if(r.kind==='new'){if(S)no(id,'시작 기록이 둘');S=JSON.parse(JSON.stringify(v));for(const i in S.it)seen.add(+i);for(const o of[S.cons,S.sc])for(const k in o)if(!o[k])delete o[k];continue}if(!S)return['시작 기록이 없음'];
++  const lost=new Map()/* 잃은 장비: 번호 → 이름, 그때 받은 값, 장부 줄 */;const make=(id,i,k)=>{if(!i||seen.has(i))no(id,`장비 번호 ${i}를 다시 씀`);seen.add(i);S.it[i]=k},gone=(id,i,k)=>{if(!(i in S.it))no(id,`없는 장비 ${i}가 나감`);else if(S.it[i]!==k)no(id,`장비 ${i}가 ${S.it[i]}인데 ${k}로 나감`);delete S.it[i]};
++  for(const r of rows){const v=typeof r.v==='string'?JSON.parse(r.v):r.v,id=r.id;if(r.kind==='del'){/* 지운 캐릭터: 이 칸의 다음 캐릭터는 처음부터 셈한다 */S=null;seq=null;seen.clear();lost.clear();continue}if(r.kind==='new'){if(S)no(id,'시작 기록이 둘');S=JSON.parse(JSON.stringify(v));for(const i in S.it)seen.add(+i);for(const o of[S.cons,S.sc])for(const k in o)if(!o[k])delete o[k];continue}if(!S)return['시작 기록이 없음'];
      if(v&&v.n&&v.g0!=null){if(v.g0!==S.gold)no(id,`거래 앞의 금화 ${v.g0}, 셈한 금화 ${S.gold}`);if(seq!=null&&v.s!==seq+1)no(id,`순번 ${seq} 다음에 ${v.s}`);seq=v.s}
      switch(r.kind){case'pick':if(v.k==='gold')S.gold+=v.n;else if(v.k==='item'){if(Char.BAGLESS.has(v.it))add(S.cons,v.it,1);else make(id,v.q,v.it)}else add(S.cons,CK(v),v.n);break;
        case'use':add(S.cons,v.k,-1);break;case'cls':if(v.w)make(id,v.id,v.w);break;
-@@ -17,10 +17,11 @@ module.exports=function audit(rows,d){const bad=[],no=(id,s)=>{if(bad.length<50)
+       case'buy':S.gold+=v.g;if(v.I){if(v.I.length!==v.q)no(id,'산 개수와 번호의 개수가 다름');for(const i of v.I)make(id,i,v.k)}else add(S.cons,v.k,v.q);break;
+-      case'sell':S.gold+=v.g;for(const[i,k]of v.L)gone(id,i,k);break;
++      case'sell':S.gold+=v.g;for(const[i,k]of v.L){gone(id,i,k);lost.set(i,{k,g:paid(v,i),id})}if(v.L.every(q=>q[2]!=null)&&v.L.reduce((a,q)=>a+q[2],0)!==v.g)no(id,'하나씩 받은 값의 합이 받은 금화와 다름');break;
        case'board':case'unboard':{const n=r.kind==='board'?-v.n:v.n;if(v.k==='gold')S.gold+=n;else add(S.cons,v.k,n);break}
        case'grad':if(S.grad)no(id,'졸업 선물을 두 번 받음');S.grad=1;S.gold+=v.gold;for(const k in v.cons)add(S.cons,k,v.cons[k]);break;case'spd0':add(S.cons,'spd0',-v.n);break;
        case'in':case'out':{const s=r.kind==='in'?1:-1;S.gold+=v.g;S.bank-=v.g;for(const k in v.c){add(S.cons,k,-s*v.c[k]);add(S.sc,k,s*v.c[k])}break}
 -      case'enh':for(const k of v.u)add(S.cons,k,-1);if(S.it[v.id]!==v.from)no(id,`강화 앞의 장비 ${v.from}, 셈한 것 ${S.it[v.id]}`);if(v.k)S.it[v.id]=v.k;else delete S.it[v.id];break}
-+      case'enh':for(const k of v.u)add(S.cons,k,-1);if(S.it[v.id]!==v.from)no(id,`강화 앞의 장비 ${v.from}, 셈한 것 ${S.it[v.id]}`);if(v.k)S.it[v.id]=v.k;else delete S.it[v.id];break;
-+      case'trait':S.gold+=v.g;break;/* 재료와 특성은 trait.js 의 장부에 있다 */case'fix':if(v.id in S.it)no(id,`있는 장비 ${v.id}를 되살림`);S.it[v.id]=v.k;S.gold+=v.g;break}
++      case'enh':for(const k of v.u)add(S.cons,k,-1);if(S.it[v.id]!==v.from)no(id,`강화 앞의 장비 ${v.from}, 셈한 것 ${S.it[v.id]}`);if(v.k)S.it[v.id]=v.k;else{delete S.it[v.id];lost.set(v.id,{k:v.from,g:0,id})}break;
++      case'trait':S.gold+=v.g;break;/* 재료와 특성은 trait.js 의 장부에 있다 */case'fix':if(v.id in S.it)no(id,`있는 장비 ${v.id}를 되살림`);{const q=lost.get(v.id);if(!q)no(id,`잃은 적이 없거나 이미 되살린 장비 ${v.id}를 되살림`);else{if(q.k!==v.k)no(id,`잃은 것은 ${q.k}인데 ${v.k}로 되살림`);if(q.g!=null&&v.g+q.g!==0)no(id,`그때 받은 값 ${q.g}, 돌려받은 값 ${-v.g}`);if(v.of&&v.of!==q.id)no(id,`장부 ${q.id}에서 잃었는데 ${v.of}로 적음`)}lost.delete(v.id)}S.it[v.id]=v.k;S.gold+=v.g;break}
      if(v&&v.g1!=null&&v.g1!==S.gold)no(id,`거래 뒤의 금화 ${v.g1}, 셈한 금화 ${S.gold}`);if(S.gold<0||S.bank<0||[S.cons,S.sc].some(o=>Object.values(o).some(n=>n<0)))no(id,'0보다 적어짐')}
    if(!S)return['시작 기록이 없음'];const all=[...d.bid,...d.sid,...Object.values(d.eid)],A=Char.assets(d);if(new Set(all).size!==all.length)no(0,'같은 장비 번호가 두 곳에 있음');if(d.bag.length!==d.bid.length||d.store.length!==d.sid.length)no(0,'물건과 번호의 개수가 다름');
    for(const k of['gold','bank'])if(A[k]!==S[k])no(0,`${k==='gold'?'금화':'맡긴 금화'} ${A[k]}, 장부로는 ${S[k]}`);for(const w of['cons','sc','it'])for(const k of new Set([...Object.keys(A[w]),...Object.keys(S[w])]))if((A[w][k]||0)!==(S[w][k]||0))no(0,`${{cons:'소모품',sc:'맡긴 소모품',it:'장비'}[w]} ${k}: ${A[w][k]||'없음'}, 장부로는 ${S[w][k]||'없음'}`);
@@ -78,8 +87,43 @@ index 31d5742..8b7cdec 100644
 -module.exports.all=store=>{const L=[];for(const c of store.db.prepare('SELECT uid,slot,data FROM chars').all())L.push({uid:c.uid,slot:c.slot,bad:module.exports(store.db.prepare('SELECT id,kind,v FROM ledger WHERE uid=? AND slot=? ORDER BY id').all(c.uid,c.slot),new Char(c.uid,c.slot,JSON.parse(c.data)).d)});return L};
 +module.exports.all=store=>{const L=[];for(const c of store.db.prepare('SELECT uid,slot,data FROM chars').all()){const R=store.db.prepare('SELECT id,kind,v FROM ledger WHERE uid=? AND slot=? ORDER BY id').all(c.uid,c.slot),d=new Char(c.uid,c.slot,JSON.parse(c.data)).d;L.push({uid:c.uid,slot:c.slot,bad:module.exports(R,d).concat(store.tr?store.tr.audit(c.uid,c.slot,d,R):[])})}return L};
  if(require.main===module){const f=process.argv[2];if(!f||!require('node:fs').existsSync(f)){console.error('쓰기: node server/audit.js 파일.db');process.exit(2)}const s=new(require('./store'))(f),L=module.exports.all(s),B=L.filter(x=>x.bad.length);console.log(`캐릭터 ${L.length}명, 어긋난 캐릭터 ${B.length}명`);for(const b of B)console.log(b.uid+'/'+b.slot,b.bad.join('\n  '));s.close();process.exit(B.length?1:0)}
+diff --git a/server/backup.js b/server/backup.js
+index 19a3801..0f941ca 100644
+--- a/server/backup.js
++++ b/server/backup.js
+@@ -4,16 +4,24 @@
+    node server/backup.js check 파일.db             파일이 깨지지 않았는지, 장부와 캐릭터가 맞는지, 모두 얼마인지
+    node server/backup.js restore 백업.db 새파일.db  새 파일로만 푼다. 있는 파일은 덮어쓰지 않는다
+    node server/backup.js restore 백업.db 새파일.db 이어적은파일   백업 뒤의 일까지 차례로 얹는다 (tail.js)
++   node server/backup.js save 게임.db 백업.db 보관폴더           특성 장부를 접은 보관 파일까지 한 벌로 (백업 옆의 arc 폴더에 없는 것만 더 담는다)
++   한 벌의 목록(백업.db.set.json)에는 백업과 보관 파일의 지문이 있다. 풀 때 하나라도 없거나 다르면 말한다
+    이어 적은 파일이 없으면 백업 뒤의 일은 없던 일이 된다. 모든 캐릭터가 같은 순간으로 함께 돌아가므로 물건이 복제되지는 않는다. 옛 로그인은 모두 끝난다 */
+-const fs=require('node:fs'),C=require('node:crypto'),Store=require('./store'),Char=require('./char'),audit=require('./audit'),{replay}=require('./tail');
+-const sha=f=>C.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
++const fs=require('node:fs'),C=require('node:crypto'),Store=require('./store'),Char=require('./char'),audit=require('./audit'),{replay}=require('./tail'),P=require('node:path'),FOLD=require('./fold');
++const sha=FOLD.print/* 조금씩 읽는 지문 */;
+ /* 모두 더한 것: 캐릭터 수, 금화, 장비, 창고, 강화 수치, 소모품, 경험치 */
+ function totals(s){const t={캐릭터:0,금화:0,맡긴금화:0,장비:0,창고장비:0,강화합:0,소모품:0,맡긴소모품:0,레벨합:0,경험치:0,장부:s.db.prepare('SELECT count(*) n FROM ledger').get().n},sum=o=>Object.values(o||{}).reduce((a,n)=>a+n,0),plus=k=>+((/\+(\d+)$/.exec(k)||[])[1]||0);
+   for(const c of s.db.prepare('SELECT data FROM chars').all()){const d=JSON.parse(c.data),on=Object.values(d.eq).filter(Boolean);t.캐릭터++;t.금화+=d.gold;t.맡긴금화+=d.bank||0;t.장비+=on.length+d.bag.length;t.창고장비+=d.store.length;for(const k of[...on,...d.bag,...d.store])t.강화합+=plus(k);t.소모품+=sum(d.cons);t.맡긴소모품+=sum(d.sc);t.레벨합+=d.lv;t.경험치+=d.xp}return t}
+-function check(f){const s=new Store(f);try{const w=s.db.prepare('PRAGMA integrity_check').all().map(r=>Object.values(r)[0]),L=audit.all(s).filter(x=>x.bad.length);return{ok:w.join()==='ok'&&!L.length,file:w.join(),bad:L,totals:totals(s)}}finally{s.close()}}
++function check(f){const s=new Store(f);try{const w=s.db.prepare('PRAGMA integrity_check').all().map(r=>Object.values(r)[0]),L=audit.all(s).filter(x=>x.bad.length),R=s.tr?Object.assign(s.tr.registry(),{채움:s.tr.filled}):null/* 지금까지 있었던 모든 캐릭터 번호 */;return{ok:w.join()==='ok'&&!L.length&&(!R||R.ok),file:w.join(),bad:R&&!R.ok?L.concat({uid:'번호 명부',slot:'',bad:R.왜}):L,registry:R||undefined,totals:totals(s)}}finally{s.close()}}
+ const none=f=>{for(const x of[f,f+'-wal',f+'-shm'])if(fs.existsSync(x))throw new Error('이미 있는 파일이에요: '+x)};
+ /* store: 도는 서버의 Store 또는 파일 이름 */
+-function save(store,to){none(to);const own=typeof store==='string'?new Store(store):null,s=own||store;try{s.db.prepare('VACUUM INTO ?').run(to)}finally{if(own)own.close()}const h=fs.openSync(to,'r+');fs.fsyncSync(h);fs.closeSync(h);const r=check(to);r.sha=sha(to);fs.writeFileSync(to+'.sha256',r.sha+'\n');return r}
+-function restore(from,to,tail){none(to);const want=fs.existsSync(from+'.sha256')?fs.readFileSync(from+'.sha256','utf8').trim():null;if(want&&sha(from)!==want)throw new Error('백업 파일이 뜬 때와 달라요. 풀지 않았습니다');fs.copyFileSync(from,to);const s=new Store(to);/* 열쇠를 새로 만들게 한다: 백업 뒤에 한 로그인까지 모두 끝난다 (번호만 올리면 그 뒤의 로그인 번호와 다시 만날 수 있다) */s.db.exec("DELETE FROM meta WHERE k='key'");let r=null;try{if(tail)r=replay(s,tail);s.id(C.randomBytes(8).toString('hex'))/* 이제 다른 저장소다: 옛 이어 적기가 붙지 않게 */}finally{s.close()}return Object.assign(check(to),r&&{tail:r})}
++/* 백업에 든 접은 줄이 가리키는 보관 파일들. 보관 파일은 한 번 쓰면 바뀌지 않으므로 백업한 순간의 것이 뒤에도 그대로 있다 */
++const needs=s=>s.tr?s.db.prepare("SELECT DISTINCT json_extract(v,'$.f') f FROM tled WHERE kind='sum' ORDER BY 1").all().map(r=>r.f):[];
++function bundle(to,dir,hash){const s=new Store(to),L=needs(s),arc=P.join(P.dirname(to),'arc'),A=[];s.close();fs.mkdirSync(arc,{recursive:true});const flush=f=>{const h=fs.openSync(f,'r');try{fs.fsyncSync(h)}finally{fs.closeSync(h)}};
++  for(const f of L){const why=FOLD.sound(dir,f);if(why)throw new Error(`보관 파일 ${f}: ${why}`);const h=sha(P.join(dir,f));if(!fs.existsSync(P.join(arc,f))||sha(P.join(arc,f))!==h)for(const x of[f,f+'.json'])if(fs.existsSync(P.join(dir,x))){fs.copyFileSync(P.join(dir,x),P.join(arc,x+'.tmp'));flush(P.join(arc,x+'.tmp'));fs.renameSync(P.join(arc,x+'.tmp'),P.join(arc,x))}if(sha(P.join(arc,f))!==h)throw new Error('옮긴 보관 파일이 달라요: '+f);A.push({f,sha256:h})}
++  flush(arc);fs.writeFileSync(to+'.set.json',JSON.stringify({v:1,db:hash,arc:A}));flush(to+'.set.json');return A.length}
++function save(store,to,dir){none(to);const own=typeof store==='string'?new Store(store):null,s=own||store;try{s.db.prepare('VACUUM INTO ?').run(to)}finally{if(own)own.close()}const h=fs.openSync(to,'r+');fs.fsyncSync(h);fs.closeSync(h);const r=check(to);r.sha=sha(to);fs.writeFileSync(to+'.sha256',r.sha+'\n');if(dir)r.arc=bundle(to,dir,r.sha);return r}
++function restore(from,to,tail,dir){none(to);const set=fs.existsSync(from+'.set.json')?JSON.parse(fs.readFileSync(from+'.set.json','utf8')):null,arc=P.join(P.dirname(from),'arc'),lost=set?set.arc.filter(a=>!fs.existsSync(P.join(arc,a.f))||sha(P.join(arc,a.f))!==a.sha256).map(a=>a.f):[];if(set&&sha(from)!==set.db)throw new Error('백업 파일이 한 벌의 목록과 달라요. 풀지 않았습니다');const want=fs.existsSync(from+'.sha256')?fs.readFileSync(from+'.sha256','utf8').trim():null;if(want&&sha(from)!==want)throw new Error('백업 파일이 뜬 때와 달라요. 풀지 않았습니다');fs.copyFileSync(from,to);const s=new Store(to);/* 열쇠를 새로 만들게 한다: 백업 뒤에 한 로그인까지 모두 끝난다 (번호만 올리면 그 뒤의 로그인 번호와 다시 만날 수 있다) */s.db.exec("DELETE FROM meta WHERE k='key'");let r=null;try{if(tail)r=replay(s,tail);s.id(C.randomBytes(8).toString('hex'))/* 이제 다른 저장소다: 옛 이어 적기가 붙지 않게 */}finally{s.close()}const out=Object.assign(check(to),r&&{tail:r});if(out.registry&&out.registry.채움){out.ok=false;out.bad.push({uid:'번호 명부',slot:'',bad:[`되살린 뒤에 빠진 번호 ${out.registry.채움}개를 채움`]})}
++  /* 보관 파일: 한 벌에 든 것이 모두 있는지, dir 을 주면 접은 줄마다 원래 줄까지 */if(set)out.arc={n:set.arc.length,lost};if(lost.length)out.ok=false;if(dir){const s=new Store(to);try{const q=FOLD.check(s,dir);out.fold={n:q.n,files:q.files,wrong:q.wrong};if(q.wrong){out.ok=false;out.bad.push({uid:'보관 파일',slot:'',bad:q.bad.slice(0,5)})}}finally{s.close()}}return out}
+ module.exports={save,restore,check,totals};
+-if(require.main===module){const[,,op,a,b,c]=process.argv;try{const r=op==='save'?save(a,b):op==='restore'?restore(a,b,c):op==='check'&&fs.existsSync(a||'')?check(a):null;if(!r){console.error('쓰기: node server/backup.js save 게임.db 백업.db | check 파일.db | restore 백업.db 새파일.db [이어적은파일]');process.exit(2)}console.log(r.ok?'이상 없음':'이상 있음',JSON.stringify(r.totals));if(r.tail)console.log(`이어 적은 줄 ${r.tail.n}개를 얹음. 되살린 마지막 순간: ${r.tail.t?new Date(r.tail.t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'백업한 때'}`,r.tail.why?'멈춘 까닭: '+r.tail.why:'');if(!r.ok)console.log(r.file,JSON.stringify(r.bad.slice(0,5)));process.exit(r.ok?0:1)}catch(e){console.error(e.message);process.exit(1)}}
++if(require.main===module){const[,,op,a,b,c]=process.argv;try{const r=op==='save'?save(a,b,c):op==='restore'?restore(a,b,c):op==='check'&&fs.existsSync(a||'')?check(a):null;if(!r){console.error('쓰기: node server/backup.js save 게임.db 백업.db | check 파일.db | restore 백업.db 새파일.db [이어적은파일]');process.exit(2)}console.log(r.ok?'이상 없음':'이상 있음',JSON.stringify(r.totals));if(r.tail)console.log(`이어 적은 줄 ${r.tail.n}개를 얹음. 되살린 마지막 순간: ${r.tail.t?new Date(r.tail.t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'백업한 때'}`,r.tail.why?'멈춘 까닭: '+r.tail.why:'');if(!r.ok)console.log(r.file,JSON.stringify(r.bad.slice(0,5)));process.exit(r.ok?0:1)}catch(e){console.error(e.message);process.exit(1)}}
 diff --git a/server/char.js b/server/char.js
-index 0f6ce95..a80832f 100644
+index 0f6ce95..4ea89ab 100644
 --- a/server/char.js
 +++ b/server/char.js
 @@ -6,7 +6,7 @@ const SLOTS=['w','sh','h','a','b','g','u','c','p','s','e','n','r1','r2'],CLS_LV=
@@ -112,7 +156,7 @@ index 0f6ce95..a80832f 100644
 -    const g=K.reduce((a,k)=>a+sellPrice(k),0);if(d.gold+g>GOLD_MAX)return'금화를 더 가질 수 없어요';for(const i of L)c.take(d.bid.indexOf(i));d.gold+=g;return{L:L.map((i,j)=>[i,K[j]]),g}},
 +  /* 팔기: L 가방 장비의 번호들, hot: 강화한 장비도 팔겠다고 확인함, mark: 특성이 사라지는 것을 확인함 */
 +  sell(c,o,at){const d=c.d,L=o.L;if(!at.some(([s])=>s!=='store'&&s!=='skill'))return'상인이 멀리 있어요';if(!uniq(L,T.BAG_MAX)||!L.length)return'팔 장비를 고르세요';const I=L.map(i=>d.bid.indexOf(i));if(I.some(i=>i<0))return'가방에 없는 물건이에요';if(L.some(i=>d.lk[i]))return'잠근 장비는 팔 수 없어요';const K=I.map(i=>d.bag[i]);if(o.hot!==1&&K.some(k=>enh(k)>0))return'강화한 장비가 들어 있어요';if(o.mark!==1&&c.tb&&L.some(i=>c.tb.has(i)))return'특성을 새긴 무기가 들어 있어요. 팔면 특성도 함께 사라져요';
-+    const g=K.reduce((a,k)=>a+sellPrice(k),0);if(d.gold+g>GOLD_MAX)return'금화를 더 가질 수 없어요';for(const i of L){const[k]=c.take(d.bid.indexOf(i));if(c.tb)c.tb.gone(i,k,'sell')}d.gold+=g;return{L:L.map((i,j)=>[i,K[j]]),g}},
++    const g=K.reduce((a,k)=>a+sellPrice(k),0);if(d.gold+g>GOLD_MAX)return'금화를 더 가질 수 없어요';for(const i of L){const[k]=c.take(d.bid.indexOf(i));if(c.tb)c.tb.gone(i,k,'sell')}d.gold+=g;return{L:L.map((i,j)=>[i,K[j],sellPrice(K[j])])/* 번호, 이름, 그때 받은 값 */,g}},
    /* 맡기기와 찾기: L 장비 번호들, c 물약과 주문서 {종류: 개수}, g 금화 */
    in:(c,o,at)=>move(c,o,at,false),out:(c,o,at)=>move(c,o,at,true),
    /* 강화: id 장비 번호, bl 축복 주문서, safe 안전 주문서. 확률과 순서는 게임의 enhance()와 같다 */
@@ -132,52 +176,109 @@ index 0f6ce95..a80832f 100644
    for(const i of L){const[k]=c.take(from.indexOf(i),out);c.put(k,i,!out)}for(const[k,n]of C){src[k]-=n;if(!src[k]&&out)delete src[k];dst[k]=(dst[k]||0)+n}if(g){d.bank+=out?-g:g;d.gold+=out?g:-g}return{L,c:Object.fromEntries(C),g:out?g:-g}}
 diff --git a/server/crash-trait.js b/server/crash-trait.js
 new file mode 100644
-index 0000000..3956fc2
+index 0000000..c7681e6
 --- /dev/null
 +++ b/server/crash-trait.js
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,19 @@
 +'use strict';
-+/* 오래 되풀이하는 강제 종료 시험 (B-197): 서버를 켜고, 유저 여럿이 새기는 사이에 아무 때나 죽이고, 다시 켜기 전에 감사한다. 답을 받은 새기기가 하나라도 없어지면 실패다.
++/* 오래 되풀이하는 강제 종료 시험 (B-197): 서버를 켜고, 유저 여럿이 새기는 사이에 아무 때나 죽이고, 다시 켜기 전에 감사한다. 답을 받은 것이 하나라도 없어지면 실패다.
++   답을 받은 것: 새기기, 재료, 경험치, 금화(처치 정산). 답을 받지 못하고 끊긴 새기기는 다시 붙어서 같은 번호로 또 보내 본다: 꼭 한 번만 되어야 한다.
++   이어 적기 파일은 가끔 가득 찬 디스크로 바꿔 실패시키고, 40번 죽일 때마다 백업에 얹어 되살려 원본과 견준다 (저장소에는 있는데 이어 적기에는 없던 것까지).
 +   TRAIT=1 node crash-trait.js --sec 7200 --db 파일 */
-+const{spawn}=require('child_process'),WS=require('ws'),Store=require('./store'),Char=require('./char'),{Auth}=require('./auth'),audit=require('./audit'),{Box,cidOf}=require('./trait'),{fold,check}=require('./fold');
++const{spawn}=require('child_process'),WS=require('ws'),Store=require('./store'),Char=require('./char'),T=require('./gen/char'),{Auth}=require('./auth'),audit=require('./audit'),{Box,cidOf}=require('./trait'),{fold,check}=require('./fold'),B=require('./backup'),{Tail}=require('./tail'),fs=require('fs');
 +const A=process.argv,arg=(k,d)=>{const i=A.indexOf('--'+k);return i>0?A[i+1]:d},f=arg('db'),SEC=+arg('sec',60),N=12,S=JSON.stringify,zz=ms=>new Promise(r=>setTimeout(r,ms));
-+const HOST=`const S=require('./store'),st=new S(process.argv[1]);require('./server')({port:0,test:true,store:st}).then(s=>{const R=s.room;R.shops=()=>[['weapon',0]];const W={t:{name:'검은 다이어울프',hp:146}};setInterval(()=>{for(const h of R.heroes.values())if(h.ch&&h.ch.tb){h.ch.material(W,()=>0);h.changed()}},40);console.log('PORT '+s.port)})`;
-+(async()=>{let st=new Store(f);const au=new Auth(st),U=[];for(let i=0;i<N;i++){const u='t_c'+i;st.addAccount(u,Buffer.alloc(16),Buffer.alloc(16));const d=Char.fresh({nm:'강제'+i,cls:'knight',lv:30,gold:1.9e9,eq:{w:'w_knight+3',a:'a_plate+3'},bag:['w_knight+3','w_claymore+2']}),b=new Box(cidOf(u,0,d));b.s.mat.b=5000;b.add('mat',{k:'b',n:5000});b.s.mat.u=5000;b.add('mat',{k:'u',n:5000});st.create(u,0,d,[['new',Char.assets(d)]]);const n=st.at(u,0);st.save([{uid:u,slot:0,data:d,log:[],tb:b,n}]);U.push({u,tok:au.issue(u),ids:[d.eid.w,...d.bid],eq:S([d.eq,d.bag]),ack:new Map(),s:0})}st.close();
-+ const end=Date.now()+SEC*1000,o={죽인횟수:0,답받은새기기:0,없어진새기기:0,어긋남:0,무기바뀜:0,접은줄:0};let last=Date.now();
++const HOST=`const S=require('./store'),st=new S(process.argv[1]),fs=require('fs');st.tail=new(require('./tail').Tail)(st,process.argv[1]+'.tail');console.error=()=>{};{const fd=st.tail.fd,full=fs.openSync('/dev/full','w');setInterval(()=>{st.tail.fd=Math.random()<.25?full:fd},250)}let D=0;require('./server')({port:0,test:true,store:st}).then(s=>{const R=s.room;R.shops=()=>[['weapon',0]];const W={t:{name:'검은 다이어울프',hp:5000}};setInterval(()=>{for(const h of R.heroes.values())if(h.ch&&h.ch.tb){R.award(h,{x:7,m:1,l:1,nm:'wolf',own:1},W);R.award(h,{d:{k:'gold',n:3},id:++D})}},40);console.log('PORT '+s.port)})`;
++(async()=>{let st=new Store(f);const au=new Auth(st),U=[];for(let i=0;i<N;i++){const u='t_c'+i;st.addAccount(u,Buffer.alloc(16),Buffer.alloc(16));const d=Char.fresh({nm:'강제'+i,cls:'knight',lv:30,gold:1.9e9,eq:{w:'w_knight+3',a:'a_plate+3'},bag:['w_knight+3','w_claymore+2']}),b=new Box(cidOf(u,0,d));b.s.mat.b=5000;b.add('mat',{k:'b',n:5000});b.s.mat.u=5000;b.add('mat',{k:'u',n:5000});st.create(u,0,d,[['new',Char.assets(d)]]);const n=st.at(u,0);st.save([{uid:u,slot:0,data:d,log:[],tb:b,n}]);U.push({u,mat0:5000,tok:au.issue(u),ids:[d.eid.w,...d.bid],eq:S([d.eq,d.bag]),ack:new Map(),last:null,all:new Set(),got:{x:0,g:0,m:0},s:0})}st.tail=new Tail(st,f+'.tail');B.save(st,f+'.bk');st.close();const age=()=>new Promise(r=>setTimeout(r,2));await age();
++ const end=Date.now()+SEC*1000,o={죽인횟수:0,답받은새기기:0,없어진새기기:0,답받은재료:0,답받은경험치:0,답받은금화:0,없어진정산:0,다시보낸새기기:0,이미된것:0,두번된새기기:0,되살림:0,되살림다름:0,번호빠짐:0,어긋남:0,무기바뀜:0,접은줄:0};let last=Date.now();
 + while(Date.now()<end){const c=spawn(process.execPath,['--no-warnings','-e',HOST,f],{cwd:__dirname,stdio:['ignore','pipe','ignore']});const port=await new Promise(r=>{let b='';c.stdout.on('data',d=>{b+=d;const m=/PORT (\d+)/.exec(b);if(m)r(m[1])})});
-+  const W=U.map((u,i)=>{const w=new WS('ws://127.0.0.1:'+port);let s=0,k=0,iv;w.on('error',()=>{});w.on('open',()=>w.send(S({t:'hello',ver:1,slot:0,c:{},v:{},tok:u.tok})));w.on('message',(d,b)=>{if(b)return;const j=JSON.parse(d);if(j.k==='hi'){s=j.me.ts;iv=setInterval(()=>{k++;if(w.readyState===1)w.send(S({t:'tr',n:`c-${i}-${o.죽인횟수}-${k}`,s:s+1,op:'trait',id:u.ids[Math.random()*3|0],k:'bu'[Math.random()*2|0]}))},130+i*7)}else if(j.k==='e')for(const e of j.e)if(e.k==='tr'&&!e.v.why&&!u.ack.has(e.n)){u.ack.set(e.n,1);s++}});w.on('close',()=>clearInterval(iv));return w});
++  const W=U.map((u,i)=>{const w=new WS('ws://127.0.0.1:'+port);let s=0,k=0,iv;w.on('error',()=>{});w.on('open',()=>w.send(S({t:'hello',ver:1,slot:0,c:{},v:{},tok:u.tok})));w.on('message',(d,b)=>{if(b)return;const j=JSON.parse(d);if(j.k==='hi'){s=j.me.ts;/* 답을 못 받은 것부터 같은 번호로 */if(u.last){o.다시보낸새기기++;w.send(u.last)}iv=setInterval(()=>{k++;if(w.readyState===1){if(!u.last){const n=`c-${i}-${o.죽인횟수}-${k}`;u.all.add(n);u.last=S({t:'tr',n,s:s+1,op:'trait',id:u.ids[Math.random()*3|0],k:'bu'[Math.random()*2|0]})}w.send(u.last)}},130+i*7)}else if(j.k==='e')for(const e of j.e){if(e.k==='award'){const a=e.a;if(a.d)u.got.g+=a.d.n;else{u.got.x+=a.x;if(a.mt)u.got.m++}}if(e.k==='tr'&&u.last&&JSON.parse(u.last).n===e.n){const old=JSON.parse(u.last);u.last=null;if(!e.v.why){u.ack.set(e.n,1);s=old.s;if(e.v.again)o.이미된것++}}}});w.on('close',()=>clearInterval(iv));return w});
 +  await zz(900+Math.random()*2600);const dead=new Promise(r=>c.on('exit',r));c.kill('SIGKILL');await dead;for(const w of W)w.terminate();o.죽인횟수++;
-+  st=new Store(f);for(const u of U){const have=new Set(st.db.prepare("SELECT v FROM tled WHERE uid=? AND kind='trait'").all(u.u).map(r=>JSON.parse(r.v).n));for(const n of u.ack.keys()){o.답받은새기기++;if(!have.has(n))o.없어진새기기++}u.ack.clear();const d=st.load(u.u,0);if(S([d.eq,d.bag])!==u.eq)o.무기바뀜++}
-+  if(o.죽인횟수%10===0)o.어긋남+=audit.all(st).filter(x=>x.bad.length).length;if(o.죽인횟수%50===0){o.접은줄+=fold(st,f+'.arc',Date.now()-20000).rows;o.어긋남+=check(st,f+'.arc').bad.length}st.close();
++  st=new Store(f);for(const u of U){const have=new Set(st.db.prepare("SELECT v FROM tled WHERE uid=? AND kind='trait'").all(u.u).map(r=>JSON.parse(r.v).n));for(const n of u.ack.keys()){o.답받은새기기++;if(!have.has(n))o.없어진새기기++}u.ack.clear();
++   /* 처치 정산: 유저가 받았다고 들은 것보다 장부가 적으면 없어진 것이다 */const q=(s)=>Number(st.db.prepare(s).get(u.u).n||0),L={x:q("SELECT sum(json_extract(v,'$.n')) n FROM ledger WHERE uid=? AND kind='xp'"),g:q("SELECT sum(json_extract(v,'$.n')) n FROM ledger WHERE uid=? AND kind='pick'"),m:q("SELECT sum(CASE kind WHEN 'mat' THEN json_extract(v,'$.n') ELSE json_extract(v,'$.b')+json_extract(v,'$.u') END) n FROM tled WHERE uid=? AND kind IN('mat','sum')")-5000-u.mat0};for(const k of['x','g','m'])if(L[k]<u.got[k])o.없어진정산++;
++   const c=T.XPN,ch=st.load(u.u,0);let X=ch.xp;for(let l=30;l<ch.lv;l++)X+=c[l];if(X!==L.x)o.없어진정산++;const N=st.db.prepare("SELECT json_extract(v,'$.n') n,count(*) c FROM tled WHERE uid=? AND kind='trait' GROUP BY 1 HAVING c>1").all(u.u);o.두번된새기기+=N.length;const d=st.load(u.u,0);if(S([d.eq,d.bag])!==u.eq)o.무기바뀜++}
++  if(o.죽인횟수%10===0)o.어긋남+=audit.all(st).filter(x=>x.bad.length).length;if(o.죽인횟수%40===0){/* 이어 적기 파일은 서버가 켜질 때와 똑같이 밀린 것을 따라잡은 뒤 얹는다 */st.tail=new Tail(st,f+'.tail');const P=s=>S(['SELECT uid,slot,data FROM chars ORDER BY 1','SELECT id,uid,kind,v FROM ledger ORDER BY 1','SELECT id,cid,kind,v FROM tled ORDER BY 1','SELECT cid,b,u,g,h FROM tmat ORDER BY 1','SELECT cid,id,cur,known FROM trait ORDER BY 1,2','SELECT cid FROM tcid ORDER BY 1'].map(q=>require('crypto').createHash('md5').update(S(s.db.prepare(q).all())).digest('hex')));for(const x of['','-wal','-shm'])fs.rmSync(f+'.re'+x,{force:true});const r=B.restore(f+'.bk',f+'.re',f+'.tail'),s2=new Store(f+'.re');o.되살림++;if(!r.ok||r.tail.why||P(s2)!==P(st)){o.되살림다름++;console.log('되살림 다름',S([r.bad,r.tail,P(s2),P(st)]))}s2.close()}if(!st.tr.registry().ok)o.번호빠짐++;if(o.죽인횟수%50===0){st.tail=st.tail||new Tail(st,f+'.tail');o.접은줄+=fold(st,f+'.arc',Date.now()-20000,{}).rows;o.어긋남+=check(st,f+'.arc').bad.length}st.close();
 +  if(Date.now()-last>6e4){last=Date.now();console.log(new Date().toISOString(),S(o))}}
-+ st=new Store(f);o.어긋남+=audit.all(st).filter(x=>x.bad.length).length;st.close();console.log('끝',S(o))})().catch(e=>{console.error(e);process.exit(1)});
++ st=new Store(f);o.어긋남+=audit.all(st).filter(x=>x.bad.length).length;st.close();for(const u of U){o.답받은재료+=u.got.m;o.답받은경험치+=u.got.x;o.답받은금화+=u.got.g}console.log('끝',S(o))})().catch(e=>{console.error(e);process.exit(1)});
 diff --git a/server/fold.js b/server/fold.js
 new file mode 100644
-index 0000000..5ab78fb
+index 0000000..6400ff1
 --- /dev/null
 +++ b/server/fold.js
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,74 @@
 +'use strict';
 +/* 특성 장부 접기: 오래된 재료 획득 줄을 캐릭터마다 하루 한 줄로 묶고, 원래 줄은 보관 파일로 옮긴다.
 +   새기기, 무기가 사라짐, 복구, 캐릭터 삭제의 줄은 접지 않고 장부에 영원히 둔다: 운영자 복구와 감사가 그 줄을 쓴다.
-+   순서: 보관 파일을 다 쓰고 디스크까지 내린 뒤 다시 읽어 확인한다 -> 그 다음에만 장부를 한 거래로 접는다. 그 사이에 꺼지면 장부는 그대로이고 남은 파일은 쓰이지 않는다.
-+   접은 줄에는 원래 줄의 처음과 끝 번호, 개수, 지문이 있어 보관 파일과 언제든 맞춰 볼 수 있다.
++   줄이 몇백만 개라도 한 번에 조금씩만 읽는다. 보관 파일 하나(최대 FILE줄)마다 이 순서로 한다:
++     ① 임시 파일에 조금씩 눌러 쓰고 디스크까지 내린다 ② 다시 읽어 줄마다 견준다 ③ 정식 이름으로 바꾸고 목록(.json)과 폴더까지 디스크에 내린다
++     ④ 그 다음에만 장부를 짧은 거래(최대 TX줄)로 나눠 접는다. 거래마다 원래 줄이 보관한 것과 똑같은지 다시 본다.
++     거래가 길어지면(50ms) 줄 수를 줄이고, 거래마다 쉰다. 줄 하나를 지우는 데 디스크에 9KB쯤 쓰므로, 쉬지 않으면 디스크가 밀려 게임의 저장이 가끔 0.2초를 넘는다 (500만 줄에서 확인)
++   어디서 꺼져도 원래 줄이나 확인을 마친 보관 파일 가운데 하나는 반드시 남는다. 덜 접힌 것은 다음번에 이어서 접는다.
++   한 저장소를 두 프로그램이 함께 접지 않는다: 열쇠 파일을 쥔 쪽만 하고, 꺼지면 운영체제가 열쇠를 놓아 준다.
++   게임 서버를 멈추지 않게 다른 프로그램으로 돌린다 (start).
 +   node server/fold.js fold 게임.db 보관폴더 며칠지난것    node server/fold.js check 게임.db 보관폴더   (TRAIT=1) */
 +const fs=require('node:fs'),P=require('node:path'),Z=require('node:zlib'),C=require('node:crypto');
-+const DAY=864e5,KST=9*36e5,day=t=>Math.floor((t+KST)/DAY),sha=L=>C.createHash('sha256').update(L.map(r=>[r.id,r.t,r.cid,r.kind,r.v,r.n].join('|')).join('\n')).digest('hex').slice(0,32);
-+/* 묶을 줄들: 같은 캐릭터, 같은 날, 사이에 다른 종류의 줄이 없는 재료 획득만. 셈의 순서가 바뀌지 않는다 */
-+function runs(db,before){const G=[];let g=null;for(const r of db.prepare('SELECT * FROM tled ORDER BY cid,id').iterate()){const fit=r.kind==='mat'&&r.t<before,d=fit&&day(r.t);if(!fit){g=null;continue}if(!g||g.cid!==r.cid||g.d!==d){g={cid:r.cid,d,L:[]};G.push(g)}g.L.push(r)}return G.filter(g=>g.L.length>1)}
-+function fold(st,dir,before){const db=st.db,G=runs(db,before);if(!G.length)return{runs:0,rows:0};fs.mkdirSync(dir,{recursive:true});const rows=G.flatMap(g=>g.L),name=`tled-${Math.min(...rows.map(r=>r.id))}-${Math.max(...rows.map(r=>r.id))}-${st.seq()}.jsonl.gz`,f=P.join(dir,name);
-+  if(fs.existsSync(f))fs.unlinkSync(f);/* 지난번에 확정 전에 꺼져서 남은 것 */const b=Z.gzipSync(rows.map(r=>JSON.stringify(r)).join('\n')+'\n'),h=fs.openSync(f,'wx');fs.writeSync(h,b);fs.fsyncSync(h);fs.closeSync(h);const back=read(f);if(sha(back)!==sha(rows))throw new Error('보관 파일이 원래 줄과 달라요');if(fold.stop==='file')process.kill(process.pid,'SIGKILL');
-+  const l=[];let n;const t=Date.now();db.exec('BEGIN IMMEDIATE');try{n=Number(st.q.up.get().v);const del=db.prepare("DELETE FROM tled WHERE id=? AND kind='mat'"),ins=db.prepare('INSERT INTO tled(id,t,cid,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?,?)');
-+    for(const g of G){const a=g.L[0],z=g.L[g.L.length-1],v={b:0,u:0,g:0,h:0,a:a.id,z:z.id,c:g.L.length,s:sha(g.L),f:name};for(const r of g.L){const q=JSON.parse(r.v);v[q.k]+=q.n;if(del.run(r.id).changes!==1)throw new Error('그 사이에 장부가 바뀌었어요')}const x=[z.id,z.t,z.cid,z.uid,z.slot,'sum',JSON.stringify(v)];ins.run(...x,n);l.push(x)}
-+    if(fold.stop==='mid')process.kill(process.pid,'SIGKILL');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
-+  if(st.tail)st.tail.add(n,t,[],[],undefined,{d:[],l});return{runs:G.length,rows:rows.length,file:name,bytes:b.length}}
-+const read=f=>Z.gunzipSync(fs.readFileSync(f)).toString().split('\n').filter(Boolean).map(s=>JSON.parse(s));
-+/* 접은 줄마다 보관 파일의 원래 줄과 개수, 합, 지문을 맞춰 본다 */
-+function check(st,dir){const bad=[],F=new Map();let n=0;for(const r of st.db.prepare("SELECT * FROM tled WHERE kind='sum' ORDER BY id").all()){n++;const v=JSON.parse(r.v);if(!F.has(v.f)){let m=new Map();try{for(const q of read(P.join(dir,v.f))){if(!m.has(q.cid))m.set(q.cid,[]);m.get(q.cid).push(q)}}catch(e){m=null}F.set(v.f,m)}const m=F.get(v.f);if(!m){bad.push(`${r.id}: 보관 파일 ${v.f}이 없거나 깨짐`);continue}const L=(m.get(r.cid)||[]).filter(q=>q.id>=v.a&&q.id<=v.z),S={b:0,u:0,g:0,h:0};for(const q of L){const w=JSON.parse(q.v);S[w.k]+=w.n}if(L.length!==v.c||sha(L)!==v.s||'bugh'.split('').some(k=>S[k]!==v[k]))bad.push(`${r.id}: 보관한 원래 줄과 다름`)}return{n,files:F.size,bad}}
-+module.exports={fold,check,runs};
-+if(require.main===module){const[,,op,f,dir,d]=process.argv;if(!f||!dir||!fs.existsSync(f)||op==='fold'&&!(+d>=1)){console.error('쓰기: node server/fold.js fold 게임.db 보관폴더 며칠지난것 | check 게임.db 보관폴더');process.exit(2)}const s=new(require('./store'))(f);console.log(JSON.stringify(op==='fold'?fold(s,dir,Date.now()-d*DAY):check(s,dir)));s.close()}
++const DAY=864e5,KST=9*36e5,K=['b','u','g','h'],day=t=>Math.floor((t+KST)/DAY),FILE=100000,PART=2000,TX=1000,ONE=500;
++const nap=ms=>{if(ms>0)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms)};
++const text=r=>[r.id,r.t,r.cid,r.kind,r.v,r.n].join('|'),sha=L=>C.createHash('sha256').update(L.map(text).join('\n')).digest('hex').slice(0,32);
++/* 며칠 지난 것까지 접을지: 한국 시간의 하루가 통째로 지난 날만 고른다. 30이면 오늘을 뺀 최근 30일의 줄은 그대로 남는다 */
++const cut=(days,now=Date.now())=>(day(now)-days)*DAY-KST;
++/* 접을 줄들을 묶음으로 하나씩: 같은 캐릭터, 같은 날, 사이에 다른 종류의 줄이 없는 재료 획득만 (셈의 순서가 바뀌지 않는다). 한 묶음은 ONE줄까지.
++   읽는 동안 저장소를 붙잡지 않게 PART줄씩 끊어 읽는다 */
++function*groups(db,before){const top=edge(db,before),next=db.prepare('SELECT min(cid) c FROM tled WHERE cid>?'),page=db.prepare('SELECT * FROM tled WHERE cid=? AND id>? AND id<? ORDER BY id LIMIT '+PART);let cid='';
++  while((cid=next.get(cid).c)!=null){let at=-1,g=null,L;const out=function*(){if(g&&g.length>1)yield g;g=null};
++    do{L=page.all(cid,at,top);for(const r of L){at=r.id;if(r.kind!=='mat'||r.t>=before){yield*out();continue}if(g&&(day(g[0].t)!==day(r.t)||g.length>=ONE))yield*out();(g=g||[]).push(r)}}while(L.length===PART);yield*out()}}
++/* before 보다 앞선 줄이 어디까지인지 어림한다: 번호는 시간 순서로 커진다. 최근 줄을 다 읽지 않으려는 것일 뿐이고, 접을지는 줄마다 시각을 보고 정한다 */
++function edge(db,before){const m=db.prepare('SELECT max(id) m FROM tled').get().m;if(m==null)return 0;const q=db.prepare('SELECT id,t FROM tled WHERE id>=? ORDER BY id LIMIT 1');let a=0,b=m+1;while(a<b){const c=Math.floor((a+b)/2),r=q.get(c);if(!r||r.t>=before)b=c;else a=r.id+1}return a}
++const flush=d=>{const h=fs.openSync(d,'r');try{fs.fsyncSync(h)}finally{fs.closeSync(h)}};
++const all=(h,b)=>{let k=0;while(k<b.length)k+=fs.writeSync(h,b,k)};
++/* 임시 이름으로 다 쓰고 디스크까지 내린 다음 이름을 바꾼다: 정식 이름의 파일은 늘 다 써진 것이다 */
++function put(f,b){const h=fs.openSync(f+'.tmp','w');try{all(h,b);fs.fsyncSync(h)}finally{fs.closeSync(h)}fs.renameSync(f+'.tmp',f);flush(P.dirname(f))}
++/* 파일의 지문 (조금씩 읽는다) */
++function print(f){const h=fs.openSync(f,'r'),b=Buffer.alloc(1<<20),s=C.createHash('sha256');try{let k;while((k=fs.readSync(h,b,0,b.length,null))>0)s.update(b.subarray(0,k))}finally{fs.closeSync(h)}return s.digest('hex')}
++/* 보관 파일 하나를 쓰고 다시 읽어 확인한다. 돌려주는 것: 목록에 적을 것과 묶음들 */
++function archive(dir,it,first){const tmp=P.join(dir,`fold-${process.pid}.tmp`),G=[],parts=[],key=C.createHash('sha256');let h=fs.openSync(tmp,'w'),rows=0,off=0,min=Infinity,max=-Infinity,buf=[],n=0;
++  const out=()=>{if(!n)return;const b=Z.gzipSync(buf.join(''),{level:6});all(h,b);parts.push([off,b.length,n]);off+=b.length;buf=[];n=0};
++  try{let g=first;while(g){const a=g[0],z=g[g.length-1],q={cid:a.cid,uid:z.uid,slot:z.slot,t:z.t,a:a.id,z:z.id,c:g.length,s:sha(g),b:0,u:0,g:0,h:0};for(const r of g){const v=JSON.parse(r.v);q[v.k]+=v.n;if(r.id<min)min=r.id;if(r.id>max)max=r.id;buf.push(JSON.stringify(r)+'\n')}n+=g.length;rows+=g.length;key.update(q.s);G.push(q);if(n>=PART)out();if(rows>=FILE)break;const x=it.next();g=x.done?null:x.value}
++    out();fs.fsyncSync(h);fs.closeSync(h);h=null;if(fold.stop==='write')process.kill(process.pid,'SIGKILL');
++    /* 디스크에서 다시 읽어 묶음마다 견준다 */let i=0,L=[],cnt=0;for(const r of read(tmp,parts)){cnt++;L.push(r);if(L.length===G[i].c){if(sha(L)!==G[i].s||L[0].id!==G[i].a||r.cid!==G[i].cid)throw new Error('보관 파일이 원래 줄과 달라요');i++;L=[]}}if(i!==G.length||cnt!==rows)throw new Error('보관 파일의 줄 수가 달라요');
++    /* 이름에 내용의 지문이 있다: 접기 전에 꺼져서 같은 줄을 다시 보관하면 같은 파일이 된다 */const name=`mat-${min}-${max}-${key.digest('hex').slice(0,16)}.jsonl.gz`,m={v:1,f:name,rows,runs:G.length,min,max,bytes:off,sha256:print(tmp),parts};fs.renameSync(tmp,P.join(dir,name));flush(dir);put(P.join(dir,name+'.json'),JSON.stringify(m));return{m,G}
++  }catch(e){if(h!=null)try{fs.closeSync(h)}catch(x){}fs.rmSync(tmp,{force:true});throw e}}
++/* 보관 파일을 줄마다. parts 가 있으면 한 덩이씩만 푼다. 없으면 옛 방식의 파일이라 통째로 푼다 */
++function*read(f,parts){const rows=function*(b){for(const s of Z.gunzipSync(b).toString().split('\n'))if(s)yield JSON.parse(s)};if(!parts){yield*rows(fs.readFileSync(f));return}const h=fs.openSync(f,'r');try{for(const[off,len]of parts){const b=Buffer.alloc(len);let k=0,r;while(k<len&&(r=fs.readSync(h,b,k,len-k,off+k))>0)k+=r;if(k<len)throw new Error('보관 파일이 짧아요');yield*rows(b)}}finally{fs.closeSync(h)}}
++/* 접는 열쇠: 저장소 옆의 작은 파일을 잠근다. 다른 프로그램이 접는 중이면 null */
++function lock(db){const f=(db.prepare('PRAGMA database_list').all().find(r=>r.name==='main')||{}).file;if(!f)return{close(){}};const l=new(require('node:sqlite').DatabaseSync)(f+'.foldlock');try{l.exec('PRAGMA busy_timeout=0;PRAGMA locking_mode=EXCLUSIVE;BEGIN EXCLUSIVE');return l}catch(e){l.close();if(/locked|busy/i.test(e.message))return null;throw e}}
++/* 바쁘면 조금 쉬었다가 다시 한다 */
++const BUSY=e=>/locked|busy/i.test(e.message);
++/* o: file, tx 한 파일과 한 거래의 줄 수 / rest 거래 사이에 쉬는 시간(ms). 다른 프로그램일 때만 쉰다 / mirror 보관 파일을 한 벌 더 둘 폴더 / tries 저장소가 바쁠 때 다시 해 볼 횟수
++   돌려주는 것: runs 접은 묶음, rows 접은 줄, files 보관 파일, skip 그 사이에 달라져 건너뛴 묶음, busy 다른 프로그램이 접는 중, most 가장 오래 걸린 거래(ms), slow 0.2초를 넘은 거래의 수 */
++function fold(st,dir,before,{rest=0,mirror='',tries=5}={}){const db=st.db,R={runs:0,rows:0,files:[],bytes:0,skip:0,again:0,most:0,slow:0},key=lock(db);let cap=300;if(!key)return Object.assign(R,{busy:true});
++  try{fs.mkdirSync(dir,{recursive:true});if(mirror)fs.mkdirSync(mirror,{recursive:true});for(const f of fs.readdirSync(dir))if(f.endsWith('.tmp'))fs.rmSync(P.join(dir,f),{force:true});/* 쓰다가 꺼진 임시 파일. 정식 이름의 파일은 지우지 않는다 */
++    const it=groups(db,before),now=db.prepare('SELECT * FROM tled WHERE cid=? AND id BETWEEN ? AND ? ORDER BY id'),del=db.prepare("DELETE FROM tled WHERE cid=? AND kind='mat' AND id BETWEEN ? AND ?"),ins=db.prepare('INSERT INTO tled(id,t,cid,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?,?)');
++    for(let x;!(x=it.next()).done;){const{m,G}=archive(dir,it,x.value);R.files.push(m.f);R.bytes+=m.bytes;if(mirror){const to=P.join(mirror,m.f);fs.copyFileSync(P.join(dir,m.f),to+'.tmp');flush(to+'.tmp');if(print(to+'.tmp')!==m.sha256)throw new Error('한 벌 더 둔 보관 파일이 달라요');fs.renameSync(to+'.tmp',to);flush(mirror);put(to+'.json',JSON.stringify(m))}if(fold.stop==='file')process.kill(process.pid,'SIGKILL');
++      for(let i=0;i<G.length;){let j=i,c=0;while(j<G.length&&(!c||c+G[j].c<=cap))c+=G[j++].c;for(let k=0;;k++)try{one(G.slice(i,j),m.f);break}catch(e){if(!BUSY(e)||k>=tries)throw e;R.again++;nap(50<<k)}i=j;if(R.last>50){cap=Math.max(100,cap>>1);if(R.last>200)R.slow++}else if(R.last<20)cap=Math.min(rest?ONE:TX,cap+50);if(rest){try{db.exec('PRAGMA wal_checkpoint(PASSIVE)')}catch(e){}nap(Math.max(rest,Math.min(2000,R.last*2)))}}}
++    function one(B,name){const t=Date.now(),l=[],a0=performance.now();let n,rows=0,runs=0,skip=0;db.exec('BEGIN IMMEDIATE');try{n=Number(st.q.up.get().v);for(const g of B){const L=now.all(g.cid,g.a,g.z);if(L.length!==g.c||sha(L)!==g.s){skip++;continue}/* 보관한 것과 한 글자라도 다르면 건드리지 않는다 */if(Number(del.run(g.cid,g.a,g.z).changes)!==g.c)throw new Error('지운 줄 수가 달라요');
++          const x=[g.z,g.t,g.cid,g.uid,g.slot,'sum',JSON.stringify({b:g.b,u:g.u,g:g.g,h:g.h,a:g.a,z:g.z,c:g.c,s:g.s,f:name})];ins.run(...x,n);l.push(x);rows+=g.c;runs++}
++        if(fold.stop==='mid')process.kill(process.pid,'SIGKILL');db.exec(l.length?'COMMIT':'ROLLBACK')}catch(e){try{db.exec('ROLLBACK')}catch(x){}throw e}
++      R.last=+(performance.now()-a0).toFixed(1);R.most=Math.max(R.most,R.last);R.rows+=rows;R.runs+=runs;R.skip+=skip;if(l.length&&st.tail)st.tail.add(n,t,[],[],undefined,{d:[],l});if(fold.stop==='part')process.kill(process.pid,'SIGKILL')}
++    R.file=R.files[0];delete R.last;return R}finally{key.close()}}
++/* 보관 파일 하나가 목록과 맞는가. '' 이면 맞음 */
++function sound(dir,f){const p=P.join(dir,f);if(!fs.existsSync(p))return'없음';if(!f.startsWith('mat-'))return'';/* 목록이 생기기 전의 파일 */let m;try{m=JSON.parse(fs.readFileSync(p+'.json','utf8'))}catch(e){return'목록이 없거나 깨짐'}return m.sha256===print(p)?'':'쓴 때와 다름'}
++/* 접은 줄마다 보관 파일의 원래 줄과 개수, 합, 지문을 맞춰 본다. 접은 줄과 보관 파일을 같은 순서로 나란히 읽어서 줄이 많아도 메모리를 더 쓰지 않는다 */
++function check(st,dir){const bad=[],F=new Set(),no=s=>{R.wrong++;if(bad.length<200)bad.push(s)},R={n:0,files:0,rows:0,wrong:0,bad};let f=null,it=null,cur=null,dead='';
++  for(const r of st.db.prepare("SELECT id,cid,v,json_extract(v,'$.f') f FROM tled WHERE kind='sum' ORDER BY 4,2,1").iterate()){R.n++;const v=JSON.parse(r.v);
++    if(r.f!==f){f=r.f;F.add(f);dead=sound(dir,f);it=cur=null;if(dead!=='없음')try{let m=null;try{m=JSON.parse(fs.readFileSync(P.join(dir,f+'.json'),'utf8'))}catch(e){}it=read(P.join(dir,f),m&&!dead?m.parts:null);cur=it.next()}catch(e){it=null;dead='깨짐'}if(dead)no(`보관 파일 ${f}: ${dead}`)}
++    if(!it){no(`${r.id}: 보관 파일 ${f}이 없거나 깨짐`);continue}
++    const L=[],S={b:0,u:0,g:0,h:0};try{while(!cur.done&&(cur.value.cid<r.cid||cur.value.cid===r.cid&&cur.value.id<v.a))cur=it.next();while(!cur.done&&cur.value.cid===r.cid&&cur.value.id<=v.z){L.push(cur.value);const w=JSON.parse(cur.value.v);S[w.k]+=w.n;cur=it.next()}}catch(e){it=null;no(`보관 파일 ${f}: 깨짐`);continue}
++    R.rows+=L.length;if(L.length!==v.c||sha(L)!==v.s||K.some(k=>S[k]!==v[k]))no(`${r.id}: 보관한 원래 줄과 다름`)}
++  R.files=F.size;R.names=[...F];/* 접기 전에 꺼져서 아무 줄도 가리키지 않는 파일. 원래 줄이 장부에 있으므로 이상은 아니다 */R.spare=fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.gz')&&!F.has(x)).length:0;return R}
++/* 다른 프로그램으로 접는다. 앞선 것이 끝나지 않았으면 새로 시작하지 않는다. 어떤 잘못도 게임 서버로 번지지 않고 결과(done)로만 온다 */
++let kid=null;function start(file,dir,days,done=()=>{},o={}){if(kid)return false;const t=Date.now();let fin=false;const end=r=>{if(fin)return;fin=true;kid=null;done(Object.assign({ms:Date.now()-t},r))};
++  try{kid=require('node:child_process').execFile(process.execPath,['--no-warnings',__filename,o.ms?'fold-ms':'fold',file,dir,String(o.ms||days),...(o.mirror?[o.mirror]:[])],{env:Object.assign({},process.env,{TRAIT:'1'}),maxBuffer:1<<24,timeout:o.timeout||36e5},(e,out,err)=>{let r=null;try{r=JSON.parse(out.trim().split('\n').pop())}catch(x){}end(e||!r?{error:String((r&&r.error)||err||e&&e.message||'결과가 없음').slice(0,500)}:r)})}catch(e){end({error:e.message})}return true}
++module.exports={fold,check,groups,start,cut,sound,print,TX,FILE};
++if(require.main===module){const[,,op,f,dir,d,mirror]=process.argv;if(!f||!dir||!fs.existsSync(f)||!['fold','fold-ms','check'].includes(op)||op!=='check'&&!(+d>=1)){console.error('쓰기: node server/fold.js fold 게임.db 보관폴더 며칠지난것 [한 벌 더 둘 폴더] | check 게임.db 보관폴더');process.exit(2)}
++  /* 게임 서버보다 뒤로 물러나 돈다 */try{require('node:os').setPriority(10)}catch(e){}const note=o=>{try{fs.mkdirSync(dir,{recursive:true});fs.appendFileSync(P.join(dir,'fold.log'),JSON.stringify(Object.assign({t:new Date().toISOString(),op},o))+'\n')}catch(e){}};let s,r,c=0;const t=Date.now();
++  try{for(let k=0;;k++)try{s=new(require('./store'))(f);break}catch(e){if(!BUSY(e)||k>=5)throw e;nap(50<<k)}r=op==='check'?check(s,dir):fold(s,dir,op==='fold'?cut(+d):Date.now()-d,{rest:+(process.env.FOLD_REST||80),mirror});if(op==='check'&&r.wrong)c=1}catch(e){r={error:e.message};c=1}finally{if(s)try{s.close()}catch(e){}}
++  const m=process.resourceUsage(),o=Object.assign({},r,r.files&&r.files.length>5?{files:r.files.length}:{},r.names?{names:undefined}:{},{sec:+((Date.now()-t)/1e3).toFixed(1),cpu:+((m.userCPUTime+m.systemCPUTime)/1e6).toFixed(1),rssMB:Math.round(m.maxRSS/1024)});note(o);console.log(JSON.stringify(o));process.exit(c)}
 diff --git a/server/gen/game.js b/server/gen/game.js
 index 251c49f..a5cf36e 100644
 --- a/server/gen/game.js
@@ -205,7 +306,7 @@ index f911da1..56daa91 100644
      this.stat=Object.assign(duelstat(P,INV,()=>false),{PROCW:W.PROCW});
      const h=this;this.tele=[];this.eproj=[];this.drops=[];this.kills=[];
 diff --git a/server/load.js b/server/load.js
-index a67c245..48242b5 100644
+index a67c245..d931e54 100644
 --- a/server/load.js
 +++ b/server/load.js
 @@ -2,7 +2,9 @@
@@ -219,7 +320,7 @@ index a67c245..48242b5 100644
  const{fork}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
  const A=process.argv,arg=(k,d)=>{const i=A.indexOf('--'+k);return i>0?A[i+1]:d},zz=ms=>new Promise(r=>setTimeout(r,ms));
  const N=+arg('users',50),G=+arg('party',4),GATHER=!!+arg('gather',0),MOBS=+arg('mobs',0),SEC=+arg('sec',60),EVERY=+arg('every',0),CLS=['knight','elf','mage'],WEP={knight:'w_knight',elf:'bw_elven',mage:'st_star'};
-@@ -11,36 +13,43 @@ class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push
+@@ -11,36 +13,44 @@ class Bins{constructor(){this.b=new Uint32Array(100001);this.n=0;this.max=0}push
  const pct=a=>({p50:a.at(.5),p95:a.at(.95),p99:a.at(.99),max:+a.max.toFixed(2)});
  
  /* ---------- 게임 서버 쪽 ---------- */
@@ -242,7 +343,8 @@ index a67c245..48242b5 100644
    /* 쓰러지면 제자리에서 일으킨다: 부하가 줄지 않게 하려는 시험용 */
    setInterval(()=>{for(const h of R.heroes.values())if(h.dead){const u=U[+h.uid.slice(6)];h.wake();R.warp({uid:h.uid,x:u.at[0],y:u.at[1],lay:0})}},1000).unref();
 +  /* 특성: 어디서나 새길 수 있게 하고(시험용), 정한 시간마다 장부를 접고 백업에서 되살려 본다 */
-+  const FL={접기:0,접은줄:0,가장오래:0,되살림:0,어긋남:0};if(TRAIT.on){const f0=R.shops.bind(R);R.shops=h=>[...f0(h),['weapon',0]];const fe=+arg('fold',0),be=+arg('backup',0);if(fe)setInterval(()=>{const a=now(),q=FOLD.fold(st,file+'.arc',Date.now()-fe*500);busy+='장부 접기 ';FL.접기++;FL.접은줄+=q.rows;FL.가장오래=Math.max(FL.가장오래,+(now()-a).toFixed(1))},fe*1000).unref();
++  const FL={접기:0,접은줄:0,가장오래:0,접기겹침:0,접기실패:0,되살림:0,어긋남:0};if(TRAIT.on){const f0=R.shops.bind(R);R.shops=h=>[...f0(h),['weapon',0]];const fe=+arg('fold',0),be=+arg('backup',0);/* 접기는 늘 다른 프로그램에서. 앞선 접기가 끝나지 않았으면 건너뛰고, 실패는 적기만 하고 다음 차례에 다시 한다. 가장오래: 가장 긴 거래(ms) */
++    if(fe)setInterval(()=>{const go=FOLD.start(file,file+'.arc',0,q=>{if(q.error||q.busy){FL.접기실패++;FL.접기왜=q.error||'다른 프로그램이 접는 중';return}FL.접기++;FL.접은줄+=q.rows;FL.가장오래=Math.max(FL.가장오래,q.most)},{ms:fe*500});if(!go)FL.접기겹침++},fe*1000).unref();
 +    if(be&&+arg('bkproc',0))setInterval(async()=>{const a=file+'.b'+FL.되살림,b=a+'r',run=(...x)=>new Promise((ok,no)=>require('node:child_process').execFile(process.execPath,['--no-warnings',...x],{env:process.env,maxBuffer:1<<26},(e,o,r)=>e?no(new Error(r||e.message)):ok(o)));try{const K=path.join(__dirname,'backup.js');await run(K,'save',file,a);await run(K,'restore',a,b,...(arg('tail')?[arg('tail')]:[]))/* 이상이 있으면 끝 번호가 0이 아니라 잡힌다 */}catch(e){FL.어긋남++;FL.왜=e.message.slice(0,300)}FL.되살림++;for(const x of[a,b])for(const y of['','-wal','-shm','.sha256'])fs.rmSync(x+y,{force:true})},be*1000).unref();
 +    else if(be)setInterval(()=>{const a=file+'.b'+FL.되살림,b=a+'r';busy+='백업과 되살리기 ';try{BK.save(st,a);const q=BK.restore(a,b,arg('tail'));const c=FOLD.check(st,file+'.arc');if(!q.ok||c.bad.length)FL.어긋남++}catch(e){FL.어긋남++;FL.왜=e.message}FL.되살림++;for(const x of[a,b])for(const y of['','-wal','-shm','.sha256'])fs.rmSync(x+y,{force:true})},be*1000).unref()}
    let t0=now(),cpu=process.cpuUsage();const reset=()=>{for(const k in C)delete C[k];turn=new Bins();cur=0;s.net.in=s.net.out=0;s.net.t=Date.now();t0=now();cpu=process.cpuUsage();R.stat.kills=0;R.stat.rej={}};
@@ -272,21 +374,24 @@ index a67c245..48242b5 100644
    const put=o=>{const l=JSON.stringify(o);console.log(l);if(arg('json'))fs.appendFileSync(arg('json'),l+'\n')},end=Date.now()+SEC*1000;while(Date.now()<end&&gone==null){await zz(Math.min(EVERY*1000||SEC*1000,Math.max(1,end-Date.now())));if(gone==null)put(Object.assign({who:{users:N,party:G,gather:GATHER,mobs:MOBS},t:new Date().toISOString()},await ask('look','look'),{끊긴유저:B.filter(b=>b.closed).length}))}
 diff --git a/server/recover.js b/server/recover.js
 new file mode 100644
-index 0000000..d16e600
+index 0000000..f382e44
 --- /dev/null
 +++ b/server/recover.js
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,15 @@
 +'use strict';
-+/* 운영자 복구: 팔았거나 강화하다 사라진 무기 하나를 원래 번호, 강화 수치, 특성 그대로 되돌린다. 한 번만 된다.
++/* 운영자 복구: 팔았거나 강화하다 사라진 무기 하나를 원래 번호, 강화 수치, 특성 그대로 되돌린다.
++   잃은 일 하나에 한 번만 된다. 되살린 무기를 유저가 또 팔거나 잃으면 그것은 새로 잃은 일이라 다시 한 번 되살릴 수 있다. 되살린 줄에는 어느 줄(of)에서 잃은 것을 되살렸는지 적는다.
 +   node server/recover.js 게임.db 계정 칸 무기번호 운영자 까닭
-+   무엇이 있었는지는 장부에서만 읽는다: 운영자가 장비 이름이나 특성을 적어 넣을 수 없다. 판 무기는 받은 금화를 도로 뺀다.
++   무엇이 있었는지는 장부에서만 읽는다: 운영자가 장비 이름이나 특성을 적어 넣을 수 없다. 판 무기는 그때 실제로 받은 금화를 도로 뺀다: 지금의 판매가가 달라졌어도 그때 값이다. 값을 하나씩 적기 전의 옛 줄에서 여러 개를 함께 팔아 그때 값을 알 수 없으면 되살리지 않고 말한다.
 +   유저가 접속해 있어도 된다: 저장 번호가 바뀌어 서버가 들고 있던 옛 캐릭터는 적히지 않고, 다시 들어오면 되살린 것을 읽는다 */
 +const Char=require('./char'),T=require('./gen/char'),TRAIT=require('./trait'),store$=require('./store');
-+module.exports=function recover(st,{uid,slot,id,by,why}){if(!by||!why)return{why:'운영자와 까닭을 적어 주세요'};const db=st.db,t=Date.now();let out;db.exec('BEGIN IMMEDIATE');try{const R=st.row(uid,slot),no=w=>{db.exec('ROLLBACK');return{why:w}};if(!R)return no('없는 캐릭터예요');const c=new Char(uid,slot,R.d),d=c.d;if(c.find(id)||d.sid.includes(id))return no('아직 있는 무기예요');
-+    let w=null,g=0,L=st.ledger(uid).filter(l=>l.slot===slot);const z=L.map(l=>l.kind).lastIndexOf('del');L=L.slice(z+1);for(const l of L){const v=JSON.parse(l.v);if(l.kind==='sell')for(const[i,k]of v.L)if(i===id){w=k;g=Char.sellPrice(k)}if(l.kind==='enh'&&v.id===id&&v.r==='boom'){w=v.from;g=0}}
-+    if(!w)return no('이 캐릭터가 잃은 기록이 없어요');if(d.bag.length>=T.BAG_MAX)return no('가방에 빈칸이 없어요');if(d.gold<g)return no(`판 값 ${g} 금화가 모자라요`);c.put(w,id);d.gold-=g;const n=Number(st.q.up.get().v),l=[st.led(t,uid,slot,'fix',{id,k:w,g:-g,by,why},n)];let x,tr=null;
++module.exports=recover;function recover(st,{uid,slot,id,by,why}){if(!by||!why)return{why:'운영자와 까닭을 적어 주세요'};const db=st.db,t=Date.now();let out;db.exec('BEGIN IMMEDIATE');try{const R=st.row(uid,slot),no=w=>{db.exec('ROLLBACK');return{why:w}};if(!R)return no('없는 캐릭터예요');const c=new Char(uid,slot,R.d),d=c.d;if(c.find(id)||d.sid.includes(id))return no('아직 있는 무기예요');
++    let w=null,g=0,of=0,L=st.ledger(uid).filter(l=>l.slot===slot);const z=L.map(l=>l.kind).lastIndexOf('del');L=L.slice(z+1);for(const l of L){const v=JSON.parse(l.v);if(l.kind==='sell')for(const[i,k]of v.L)if(i===id){w=k;g=recover.paid(v,id);of=l.id}if(l.kind==='enh'&&v.id===id&&v.r==='boom'){w=v.from;g=0;of=l.id}if(l.kind==='fix'&&v.id===id){w=null;g=0;of=0}}
++    if(!w)return no('이 캐릭터가 잃은 기록이 없어요');if(g==null)return no(`여러 개를 함께 판 옛 기록이라 그때 받은 값을 알 수 없어요 (장부 ${of})`);if(d.bag.length>=T.BAG_MAX)return no('가방에 빈칸이 없어요');if(d.gold<g)return no(`판 값 ${g} 금화가 모자라요`);c.put(w,id);d.gold-=g;const n=Number(st.q.up.get().v),l=[st.led(t,uid,slot,'fix',{id,k:w,g:-g,of,by,why},n)];let x,tr=null;
 +    if(st.tr){const b=st.tr.open(uid,slot,d),q=db.prepare("SELECT v FROM tled WHERE cid=? AND kind='gone' ORDER BY id DESC").all(b.cid).map(r=>JSON.parse(r.v)).find(v=>v.id===id);if(q){tr=q.c;b.s.tr[id]={c:q.c,k:q.k};b.add('fix',{id,w,c:q.c,k:q.k,by,why});x=st.tr.write(uid,slot,b,t,n)}}
-+    st.q.put.run(uid,slot,JSON.stringify(d),t,n);db.exec('COMMIT');out={ok:true,w,g,tr};if(st.tail)st.tail.add(n,t,[[uid,slot,d]],l,undefined,x||undefined)}catch(e){try{db.exec('ROLLBACK')}catch(z){}throw e}return out};
++    st.q.put.run(uid,slot,JSON.stringify(d),t,n);db.exec('COMMIT');out={ok:true,w,g,tr};if(st.tail)st.tail.add(n,t,[[uid,slot,d]],l,undefined,x||undefined)}catch(e){try{db.exec('ROLLBACK')}catch(z){}throw e}return out}
++/* 그때 실제로 받은 금화. 하나만 판 옛 줄은 합계가 곧 그 값이고, 여럿을 판 옛 줄은 모르면 null */
++recover.paid=(v,id)=>{const q=v.L.find(q=>q[0]===id);return Number.isInteger(q[2])?q[2]:v.L.length===1?v.g:null};
 +if(require.main===module){const[,,f,uid,slot,id,by,...why]=process.argv;if(!why.length||!require('node:fs').existsSync(f)){console.error('쓰기: node server/recover.js 게임.db 계정 칸 무기번호 운영자 까닭');process.exit(2)}const s=new store$(f),r=module.exports(s,{uid,slot:+slot,id:+id,by,why:why.join(' ')});s.close();console.log(r.why||`되살림: ${r.w}, 특성 ${r.tr||'없음'}, 돌려받은 금화 ${r.g}`);process.exit(r.ok?0:1)}
 diff --git a/server/room.js b/server/room.js
 index 5be37d2..a20c14e 100644
@@ -328,7 +433,7 @@ index 6b1193c..c16eff4 100644
            {const v=mask(h,clean(m.v));if((v.pa||'')!==h.pty)h.send({k:'pty',pa:h.pty});v.pa=h.pty;delete v.pi;delete v.pit;delete v.hl;Object.assign(h.look,v)}
            ws.send(JSON.stringify({k:'hi',ver:VER,id:h.hid,uid,own:h.ch?1:0,dead:h.dead?1:0,me:h.ch?h.ch.view():undefined,ep:room.epoch,dt:room.dt,t:room.tickN,x:h.P.x,y:h.P.y,l:h.P.lay,i:h.fix,kn:h.kn&65535,s:h.hitSeq,types:Room.types,grow:GROW.view(),test:!!o.test}));for(const a of h.awards)h.send({k:'award',a});return}
 diff --git a/server/store.js b/server/store.js
-index 7c48c24..9a324ff 100644
+index 7c48c24..545b202 100644
 --- a/server/store.js
 +++ b/server/store.js
 @@ -1,18 +1,18 @@
@@ -349,7 +454,7 @@ index 7c48c24..9a324ff 100644
    seq(v){if(v!=null)this.db.prepare("UPDATE meta SET v=? WHERE k='seq'").run(v);return Number(this.db.prepare("SELECT v FROM meta WHERE k='seq'").get().v)}
    /* 저장소의 표식: 이어 적은 파일이 이 저장소의 것인지 가린다. 복원하면 새로 받는다 */id(v){if(v)this.db.prepare("UPDATE meta SET v=? WHERE k='id'").run(v);return String(this.db.prepare("SELECT v FROM meta WHERE k='id'").get().v)}
 -  put(uid,slot,data,t,n){this.q.put.run(uid,slot,JSON.stringify(data),t,n);this.db.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot)}
-+  put(uid,slot,data,t,n){this.q.put.run(uid,slot,JSON.stringify(data),t,n);if(this.tr)this.tr.reg.run(TRAIT.cidOf(uid,slot,data),uid,slot,t);this.db.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot)}
++  put(uid,slot,data,t,n){this.q.put.run(uid,slot,JSON.stringify(data),t,n);if(this.tr)this.tr.reg.run(TRAIT.cidOf(uid,slot,data),uid,slot,t,n);this.db.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot)}
    key(){const r=this.db.prepare("SELECT v FROM meta WHERE k='key'").get();if(r)return Buffer.from(r.v);const k=C.randomBytes(32);this.db.prepare("INSERT INTO meta VALUES('key',?)").run(k);return k}
    account(uid){return this.q.acc.get(uid)||null}
    addAccount(uid,salt,hash){const t=Date.now(),d=this.db;let n,ok;d.exec('BEGIN IMMEDIATE');try{n=Number(this.q.up.get().v);ok=this.q.add.run(uid,salt,hash,t,n).changes>0;d.exec(ok?'COMMIT':'ROLLBACK')}catch(e){d.exec('ROLLBACK');throw e}if(ok&&this.tail)this.tail.add(n,t,[],[],[[uid,Buffer.from(salt).toString('base64'),Buffer.from(hash).toString('base64'),t]]);return ok}
@@ -364,19 +469,19 @@ index 7c48c24..9a324ff 100644
       n(내가 읽었거나 마지막에 적은 번호)과 sess(내가 맡은 로그인 번호)를 주면 저장소의 것과 같을 때만 적는다: 그 사이에 다른 서버가 적었거나 다른 곳에서 로그인했으면 옛 캐릭터로 덮어쓰지 않는다.
       돌려주는 것: n 이번 저장의 번호, stale 적지 않은 것의 자리 */
 -  save(list){const t=Date.now(),l=[],stale=[];let n;this.db.exec('BEGIN IMMEDIATE');try{n=Number(this.q.up.get().v);for(const[i,c]of list.entries()){if(c.n!=null&&this.at(c.uid,c.slot)!==c.n||c.sess!=null&&(this.q.acc.get(c.uid)||{}).sess!==c.sess){stale.push(i);continue}this.q.put.run(c.uid,c.slot,JSON.stringify(c.data),t,n);for(const[k,v]of c.log||[])l.push(this.led(t,c.uid,c.slot,k,v,n))}this.db.exec('COMMIT')}catch(e){this.db.exec('ROLLBACK');throw e}if(this.tail)this.tail.add(n,t,list.filter((c,i)=>!stale.includes(i)).map(c=>[c.uid,c.slot,c.data]),l);return{n,stale}}
-+  save(list){const t=Date.now(),l=[],stale=[],x={d:[],l:[]};let n;this.db.exec('BEGIN IMMEDIATE');try{n=Number(this.q.up.get().v);for(const[i,c]of list.entries()){if(c.n!=null&&this.at(c.uid,c.slot)!==c.n||c.sess!=null&&(this.q.acc.get(c.uid)||{}).sess!==c.sess||c.tb&&!this.tr.fresh(c.tb)){stale.push(i);continue}this.q.put.run(c.uid,c.slot,JSON.stringify(c.data),t,n);for(const[k,v]of c.log||[])l.push(this.led(t,c.uid,c.slot,k,v,n));if(c.tb){const w=this.tr.write(c.uid,c.slot,c.tb,t,n);if(w){x.d.push(...w.d);x.l.push(...w.l)}}}this.db.exec('COMMIT')}catch(e){this.db.exec('ROLLBACK');throw e}if(this.tail)this.tail.add(n,t,list.filter((c,i)=>!stale.includes(i)).map(c=>[c.uid,c.slot,c.data]),l,undefined,x.d.length?x:undefined);return{n,stale}}
++  save(list){const t=Date.now(),l=[],stale=[],x={d:[],l:[],r:[]};let n;this.db.exec('BEGIN IMMEDIATE');try{n=Number(this.q.up.get().v);for(const[i,c]of list.entries()){if(c.n!=null&&this.at(c.uid,c.slot)!==c.n||c.sess!=null&&(this.q.acc.get(c.uid)||{}).sess!==c.sess||c.tb&&!this.tr.fresh(c.tb)){stale.push(i);continue}if(this.tr&&c.n==null&&this.at(c.uid,c.slot)==null){const r=[TRAIT.cidOf(c.uid,c.slot,c.data),c.uid,c.slot,t];if(this.tr.reg.run(...r,n).changes)x.r.push(r)}this.q.put.run(c.uid,c.slot,JSON.stringify(c.data),t,n);for(const[k,v]of c.log||[])l.push(this.led(t,c.uid,c.slot,k,v,n));if(c.tb){const w=this.tr.write(c.uid,c.slot,c.tb,t,n);if(w){x.d.push(...w.d);x.l.push(...w.l)}}}this.db.exec('COMMIT')}catch(e){this.db.exec('ROLLBACK');throw e}if(this.tail)this.tail.add(n,t,list.filter((c,i)=>!stale.includes(i)).map(c=>[c.uid,c.slot,c.data]),l,undefined,x.d.length||x.r.length?x:undefined);return{n,stale}}
    led(t,uid,slot,k,v,n){const a=[t,uid,slot,String(k),JSON.stringify(v)];return[Number(this.q.led.run(...a,n).lastInsertRowid),...a]}
    /* 새 캐릭터: 이름, 캐릭터, 장부 첫 줄을 함께 적는다. 같은 이름이 있거나 그 칸이 차 있으면 하나도 적지 않는다. 이름의 주인은 저장소의 유일한 열쇠가 정하므로 한꺼번에 만들어도 하나만 된다.
       '' 됨, 'name' 이미 있는 이름, 'slot' 이미 캐릭터가 있는 칸 */
 -  create(uid,slot,data,log){const t=Date.now(),d=this.db,l=[];let n;d.exec('BEGIN IMMEDIATE');try{const no=this.q.get.get(uid,slot)?'slot':d.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot).changes?'':'name';if(!no){n=Number(this.q.up.get().v);this.q.put.run(uid,slot,JSON.stringify(data),t,n);for(const[k,v]of log)l.push(this.led(t,uid,slot,k,v,n))}d.exec(no?'ROLLBACK':'COMMIT');if(!no&&this.tail)this.tail.add(n,t,[[uid,slot,data]],l);return no}catch(e){d.exec('ROLLBACK');throw e}}
-+  create(uid,slot,data,log){const t=Date.now(),d=this.db,l=[];let n;d.exec('BEGIN IMMEDIATE');try{const no=this.q.get.get(uid,slot)?'slot':d.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot).changes?'':'name';if(!no){n=Number(this.q.up.get().v);if(this.tr)this.tr.born(uid,slot,data,t);this.q.put.run(uid,slot,JSON.stringify(data),t,n);for(const[k,v]of log)l.push(this.led(t,uid,slot,k,v,n))}d.exec(no?'ROLLBACK':'COMMIT');if(!no&&this.tail)this.tail.add(n,t,[[uid,slot,data]],l);return no}catch(e){d.exec('ROLLBACK');throw e}}
++  create(uid,slot,data,log){const t=Date.now(),d=this.db,l=[];let n,x;d.exec('BEGIN IMMEDIATE');try{const no=this.q.get.get(uid,slot)?'slot':d.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot).changes?'':'name';if(!no){n=Number(this.q.up.get().v);if(this.tr)x={d:[],l:[],r:[this.tr.born(uid,slot,data,t,n)]};this.q.put.run(uid,slot,JSON.stringify(data),t,n);for(const[k,v]of log)l.push(this.led(t,uid,slot,k,v,n))}d.exec(no?'ROLLBACK':'COMMIT');if(!no&&this.tail)this.tail.add(n,t,[[uid,slot,data]],l,undefined,x);return no}catch(e){d.exec('ROLLBACK');throw e}}
 +  /* 캐릭터 지우기 (시험): 캐릭터, 이름, 재료, 특성을 한 묶음으로 지운다. 마지막 모습은 두 장부에 남는다. 그 칸은 다시 쓸 수 있다 */
 +  remove(uid,slot){const t=Date.now(),d=this.db;let n,l,x=null;d.exec('BEGIN IMMEDIATE');try{const r=this.row(uid,slot);if(!r){d.exec('ROLLBACK');return false}n=Number(this.q.up.get().v);l=this.led(t,uid,slot,'del',{data:r.d},n);if(this.tr)x=this.tr.close(uid,slot,r.d,t,n);d.prepare('DELETE FROM chars WHERE uid=? AND slot=?').run(uid,slot);d.prepare('DELETE FROM names WHERE uid=? AND slot=?').run(uid,slot);d.exec('COMMIT')}catch(e){d.exec('ROLLBACK');throw e}if(this.tail)this.tail.add(n,t,[],[l],undefined,Object.assign(x||{d:[],l:[]},{x:[[uid,slot]]}));return true}
    ledger(uid){return this.db.prepare('SELECT * FROM ledger WHERE uid=? ORDER BY id').all(uid)}
    close(){if(this.tail)this.tail.close();this.db.close()}
  };
 diff --git a/server/tail.js b/server/tail.js
-index 48747b8..e840292 100644
+index 48747b8..01dfbe0 100644
 --- a/server/tail.js
 +++ b/server/tail.js
 @@ -2,7 +2,7 @@
@@ -384,42 +489,58 @@ index 48747b8..e840292 100644
     복원은 마지막 백업 위에 이 줄들을 차례로 얹는다. 줄마다 어디서 어디까지인지와 앞줄까지의 지문이 있어, 빠지거나 바뀐 줄부터는 얹지 않고 어디서 멈췄는지 말한다.
     줄마다 저장소의 표식(d)이 있어 다른 저장소의 파일이나 복원하기 전의 파일은 붙지도 얹히지도 않는다.
 -   줄: {d:표식, a:이전 번호, b:이 줄의 번호, t, c:[[uid,slot,캐릭터]...], l:[장부 줄...], u:[계정...], h:지문} */
-+   줄: {d:표식, a:이전 번호, b:이 줄의 번호, t, c:[[uid,slot,캐릭터]...], l:[장부 줄...], u:[계정...], x:{d:[특성 문서...], l:[특성 장부...], x:[지운 캐릭터...]}, h:지문} */
++   줄: {d:표식, a:이전 번호, b:이 줄의 번호, t, c:[[uid,slot,캐릭터]...], l:[장부 줄...], u:[계정...], x:{d:[특성 문서...], l:[특성 장부...], r:[새로 명부에 올린 캐릭터 번호...], x:[지운 캐릭터...]}, h:지문} */
  const fs=require('node:fs'),C=require('node:crypto');
  const mark=(h,s)=>C.createHash('sha256').update(h).update(s).digest('hex').slice(0,24),b64=x=>x&&Buffer.from(x).toString('base64');
  /* 성한 줄까지만 차례로 읽어 줄마다 f(o)를 부른다. 파일이 며칠치로 커져도 한 번에 조금씩만 읽는다. f가 false를 주면 멈춘다.
-@@ -19,13 +19,13 @@ class Tail{
+@@ -15,17 +15,21 @@ function scan(file,f,size=1<<20){const r={n:0,first:null,last:null,h:'',bytes:0,
+ function read(file){const L=[],r=scan(file,o=>{L.push(o)});return{L,h:r.h,bytes:r.bytes,bad:r.bad}}
+ class Tail{
+   /* sync: 줄마다 디스크까지 내려간 것을 확인한다 (전기가 끊겨도 남는다) */
+-  constructor(store,file,{sync=true}={}){this.s=store;this.sync=sync;this.err=0;this.n=0;this.d=store.id();const r=scan(file);if(r.n&&r.first.d!==this.d)throw new Error('다른 저장소에서 이어 적던 파일이에요. 새 파일 이름을 쓰세요');if(r.bad&&!/^쓰다/.test(r.bad))throw new Error('이어 적던 파일이 이상해요: '+r.bad);this.fd=fs.openSync(file,'a');if(r.bad)fs.ftruncateSync(this.fd,r.bytes);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */
++  constructor(store,file,{sync=true}={}){this.s=store;this.sync=sync;this.err=0;this.n=0;this.wait=0;this.off=0;this.d=store.id();const r=scan(file);if(r.n&&r.first.d!==this.d)throw new Error('다른 저장소에서 이어 적던 파일이에요. 새 파일 이름을 쓰세요');if(r.bad&&!/^쓰다/.test(r.bad))throw new Error('이어 적던 파일이 이상해요: '+r.bad);this.fd=fs.openSync(file,'a');if(r.bad)fs.ftruncateSync(this.fd,r.bytes);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */
      this.h=r.h;this.at=r.n?r.last.b:-1;this.t=r.n?r.last.t:0;this.size=r.bytes;if(this.at>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');if(this.at!==store.seq())this.catch()}
    put(o){const s=JSON.stringify(Object.assign({d:this.d},o)),h=mark(this.h,s),b=Buffer.from(s+'\t'+h+'\n');try{let k=0;while(k<b.length)k+=fs.writeSync(this.fd,b,k);if(this.sync)fs.fdatasyncSync(this.fd)}catch(e){try{fs.ftruncateSync(this.fd,this.size)}catch(x){}throw e}this.h=h;this.size+=b.length;this.at=o.b;this.t=o.t;this.n++}
-   /* 저장소에는 있는데 여기 없는 것을 한 줄로 */
+-  /* 저장소에는 있는데 여기 없는 것을 한 줄로 */
 -  catch(){const d=this.s.db,q=(s,...a)=>d.prepare(s).all(...a),from=this.at;this.put({a:from,b:this.s.seq(),t:Date.now(),c:q('SELECT uid,slot,data,t FROM chars WHERE n>?',from).map(r=>[r.uid,r.slot,JSON.parse(r.data),r.t]),l:q('SELECT * FROM ledger WHERE n>?',from).map(r=>[r.id,r.t,r.uid,r.slot,r.kind,r.v]),u:q('SELECT * FROM accounts WHERE n>?',from).map(r=>[r.uid,b64(r.salt),b64(r.hash),r.made])})}
-+  catch(){const d=this.s.db,q=(s,...a)=>d.prepare(s).all(...a),from=this.at;this.put({a:from,b:this.s.seq(),t:Date.now(),c:q('SELECT uid,slot,data,t FROM chars WHERE n>?',from).map(r=>[r.uid,r.slot,JSON.parse(r.data),r.t]),l:q('SELECT * FROM ledger WHERE n>?',from).map(r=>[r.id,r.t,r.uid,r.slot,r.kind,r.v]),u:q('SELECT * FROM accounts WHERE n>?',from).map(r=>[r.uid,b64(r.salt),b64(r.hash),r.made]),x:this.s.tr?Object.assign(this.s.tr.since(from),{x:q("SELECT DISTINCT uid,slot FROM ledger l WHERE n>? AND kind='del' AND NOT EXISTS(SELECT 1 FROM chars c WHERE c.uid=l.uid AND c.slot=l.slot)",from).map(r=>[r.uid,r.slot])}):undefined})}
-   /* 저장이 확정된 바로 뒤에 부른다. 여기 적지 못해도 게임의 저장은 이미 된 것이다: 다음 번에 밀린 것까지 적는다 */
+-  /* 저장이 확정된 바로 뒤에 부른다. 여기 적지 못해도 게임의 저장은 이미 된 것이다: 다음 번에 밀린 것까지 적는다 */
 -  add(b,t,c,l,u){try{if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u})}catch(e){if(!this.err++)console.error('이어 적기',e.message)}}
-+  add(b,t,c,l,u,x){try{if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u,x})}catch(e){if(!this.err++)console.error('이어 적기',e.message)}}
-   close(){fs.closeSync(this.fd)}
+-  close(){fs.closeSync(this.fd)}
++  /* 저장소에는 있는데 여기 없는 것을 한 줄로. 읽는 동안 다른 프로그램(장부 접기)이 적어도 한 순간의 모습만 담는다.
++     그 사이에 만들고 지운 캐릭터는 어디에도 살아 있지 않으므로 번호 명부(x.r)로 나른다 */
++  catch(){const d=this.s.db;d.exec('BEGIN');try{this.gather()}finally{d.exec('COMMIT')}}
++  gather(){const d=this.s.db,late=n=>{const L=[];for(const r of d.prepare('SELECT * FROM ledger ORDER BY id DESC').iterate()){if(r.n<=n)break;L.push(r)}return L.reverse()},q=(s,...a)=>d.prepare(s).all(...a),from=this.at;this.put({a:from,b:this.s.seq(),t:Date.now(),c:q('SELECT uid,slot,data,t FROM chars WHERE n>?',from).map(r=>[r.uid,r.slot,JSON.parse(r.data),r.t]),l:late(from).map(r=>[r.id,r.t,r.uid,r.slot,r.kind,r.v]),u:q('SELECT * FROM accounts WHERE n>?',from).map(r=>[r.uid,b64(r.salt),b64(r.hash),r.made]),x:Object.assign(this.s.tr?this.s.tr.since(from):{d:[],l:[]},{x:q("SELECT DISTINCT uid,slot FROM ledger l WHERE n>? AND kind='del' AND NOT EXISTS(SELECT 1 FROM chars c WHERE c.uid=l.uid AND c.slot=l.slot)",from).map(r=>[r.uid,r.slot])})})}
++  /* 저장이 확정된 바로 뒤에 부른다. 여기 적지 못해도 게임의 저장은 이미 된 것이다: 다음 번에 밀린 것까지 적는다.
++     적지 못하면 0.1초에서 5초까지 점점 뜸하게 다시 해 본다: 밀린 것을 모으는 일이 저장할 때마다 되풀이되면 오래 고장 난 동안 게임이 느려진다 */
++  add(b,t,c,l,u,x){try{if(this.at>=b)return;if(this.wait&&Date.now()<this.wait)return;/* 따라잡으면서 이미 적었다 */if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u,x});this.wait=this.off=0}catch(e){this.off=Math.min(5000,this.off*2||100);this.wait=Date.now()+this.off;if(!this.err++)console.error('이어 적기',e.message)}}
++  /* 끄기 전에 밀린 것이 있으면 한 번 더 */
++  close(){try{if(this.off&&this.at<this.s.seq())this.catch()}catch(e){console.error('이어 적기',e.message)}fs.closeSync(this.fd)}
  }
  /* 복원한 저장소에 얹기. 돌려주는 것: 얹은 줄 수, 어디까지인지, 멈춘 까닭 */
  function replay(store,file){const d=store.db,me=store.id();let at=store.seq(),n=0,why='',T=0;d.exec('BEGIN IMMEDIATE');try{const r=scan(file,o=>{if(o.d!==me){why='이 백업의 저장소에서 이어 적은 파일이 아니에요';return false}if(o.b<=at)return;if(o.a>at){why='백업과 이어 적은 파일 사이가 비어 있어요';return false}
 -      for(const[uid,s,h,made]of o.u||[])d.prepare('INSERT OR IGNORE INTO accounts(uid,salt,hash,made,n) VALUES(?,?,?,?,?)').run(uid,Buffer.from(s||'','base64'),Buffer.from(h||'','base64'),made,o.b);for(const[uid,slot,data,t]of o.c)store.put(uid,slot,data,t??o.t,o.b);for(const l of o.l)d.prepare('INSERT OR IGNORE INTO ledger(id,t,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)').run(...l,o.b);at=o.b;T=o.t;n++});why=why||r.bad;
-+      for(const[uid,s,h,made]of o.u||[])d.prepare('INSERT OR IGNORE INTO accounts(uid,salt,hash,made,n) VALUES(?,?,?,?,?)').run(uid,Buffer.from(s||'','base64'),Buffer.from(h||'','base64'),made,o.b);for(const[u,s]of o.x&&o.x.x||[])for(const T of['chars','names'])d.prepare(`DELETE FROM ${T} WHERE uid=? AND slot=?`).run(u,s);if(o.x){if(!store.tr)throw new Error('특성 기록이 든 파일이에요. TRAIT=1 로 켜고 되살리세요');store.tr.replay(o.x,o.b)}for(const[uid,slot,data,t]of o.c)store.put(uid,slot,data,t??o.t,o.b);for(const l of o.l)d.prepare('INSERT OR IGNORE INTO ledger(id,t,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)').run(...l,o.b);at=o.b;T=o.t;n++});why=why||r.bad;
++      for(const[uid,s,h,made]of o.u||[])d.prepare('INSERT OR IGNORE INTO accounts(uid,salt,hash,made,n) VALUES(?,?,?,?,?)').run(uid,Buffer.from(s||'','base64'),Buffer.from(h||'','base64'),made,o.b);for(const[u,s]of o.x&&o.x.x||[])for(const T of['chars','names'])d.prepare(`DELETE FROM ${T} WHERE uid=? AND slot=?`).run(u,s);for(const l of o.l)if(l[4]==='del')d.prepare('DELETE FROM names WHERE uid=? AND slot=?').run(l[2],l[3]);/* 지우고 같은 칸에 다시 만든 캐릭터: 옛 이름을 놓아 준다 */if(o.x&&(o.x.d.length||o.x.l.length||o.x.r&&o.x.r.length)){if(!store.tr)throw new Error('특성 기록이 든 파일이에요. TRAIT=1 로 켜고 되살리세요');store.tr.replay(o.x,o.b)}if(store.tr)for(const l of o.l)if(l[4]==='del')store.tr.dead({uid:l[2],slot:l[3],t:l[1],v:l[5],n:o.b});for(const[uid,slot,data,t]of o.c)store.put(uid,slot,data,t??o.t,o.b);for(const l of o.l)d.prepare('INSERT OR IGNORE INTO ledger(id,t,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)').run(...l,o.b);at=o.b;T=o.t;n++});why=why||r.bad;
      store.seq(at);d.exec('COMMIT')}catch(e){d.exec('ROLLBACK');throw e}return{n,at,t:T,why}}
  module.exports={Tail,read,scan,replay};
 diff --git a/server/trait.js b/server/trait.js
 new file mode 100644
-index 0000000..2a5b0da
+index 0000000..761c31e
 --- /dev/null
 +++ b/server/trait.js
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,72 @@
 +'use strict';
 +/* 무기 특성의 저장 (B-197 시험). 캐릭터 저장과는 다른 표 세 개에 적는다. 캐릭터의 칸은 하나도 더하거나 바꾸지 않는다.
 +   tmat  재료 보유량. 캐릭터마다 한 줄
 +   trait 특성 기록. 무기 번호마다 한 줄
 +   tled  재료와 특성의 장부. 지우거나 고치지 않는다
++   tcid  한 번이라도 쓴 캐릭터 번호의 명부. 캐릭터를 지워도 남는다. 몇 번째 저장에서 올렸는지(n)도 적어 이어 적기와 복원이 함께 나른다
 +   cid: 캐릭터 한 명의 번호. 계정과 칸에 캐릭터가 태어날 때 받은 씨앗(seed)을 섞어 만든다. 칸을 다시 써도 새 캐릭터는 다른 번호라 앞 캐릭터의 재료와 특성이 이어지지 않는다.
 +   TRAIT=1 로 켠 서버에서만 표를 만든다 */
 +const C=require('node:crypto'),TR=require('../data/trait'),on=process.env.TRAIT==='1',K=['b','u','g','h'],J=x=>JSON.parse(JSON.stringify(x));
 +const cidOf=(uid,slot,d)=>C.createHash('sha256').update(`${uid}|${slot}|${d.seed}`).digest('hex').slice(0,24);
++/* 새기기 비용의 판. 거래할 때의 판 번호를 장부에 함께 적고, 감사는 지금 비용이 아니라 그때의 판으로 본다.
++   비용을 바꿀 때는 새 번호로 한 줄을 더한다. 이미 있는 줄은 고치지 않는다. 판 번호가 없는 옛 줄은 1이다 */
++const RULE=1,RULES={1:{first:{mat:100,gold:50000},change:{mat:50,gold:20000},back:{mat:0,gold:5000}}};
 +/* 한 캐릭터의 특성 (서버가 들고 있는 것). n: 마지막으로 적힌 번호, log: 아직 적지 않은 장부 줄 */
 +class Box{
 +  constructor(cid,s,n){this.cid=cid;this.s=s||TR.fresh();this.n=n||0;this.log=[]}
@@ -428,7 +549,7 @@ index 0000000..2a5b0da
 +  hit(id,dmg,t){return TR.deal(this.s,id,dmg,t)}
 +  has(id){return Object.prototype.hasOwnProperty.call(this.s.tr,id)}
 +  /* n: 거래 번호. 캐릭터 장부의 같은 거래와 짝이 된다 */
-+  engrave(id,k,gold,n){const from=this.has(id)?this.s.tr[id].c:'',r=TR.engrave(this.s,id,k,gold);if(r.why)return r;this.add('trait',{n,id,k,from,how:r.how,m:r.mat,g:-r.gold});return Object.assign(r,{from})}
++  engrave(id,k,gold,n){const from=this.has(id)?this.s.tr[id].c:'',r=TR.engrave(this.s,id,k,gold);if(r.why)return r;this.add('trait',{n,id,k,from,how:r.how,m:r.mat,g:-r.gold,r:RULE});return Object.assign(r,{from})}
 +  /* 무기가 사라졌다: 기록을 지우고, 되살릴 수 있게 무엇이 새겨져 있었는지 장부에 남긴다 */
 +  gone(id,w,why){if(!this.has(id))return;const t=this.s.tr[id];delete this.s.tr[id];this.add('gone',{id,w,why,c:t.c,k:t.k})}
 +  view(){return{mat:this.s.mat,tr:this.s.tr}}
@@ -436,11 +557,23 @@ index 0000000..2a5b0da
 +/* 저장소에 붙는 부분. 모두 store.js 의 한 묶음(BEGIN IMMEDIATE) 안에서 부른다 */
 +class Shelf{
 +  constructor(db){this.db=db;db.exec(`CREATE TABLE IF NOT EXISTS tmat(cid TEXT PRIMARY KEY,uid TEXT,slot INTEGER,b INTEGER,u INTEGER,g INTEGER,h INTEGER,n INTEGER);CREATE TABLE IF NOT EXISTS trait(cid TEXT,id INTEGER,cur TEXT,known TEXT,PRIMARY KEY(cid,id));
-+    CREATE TABLE IF NOT EXISTS tled(id INTEGER PRIMARY KEY,t INTEGER,cid TEXT,uid TEXT,slot INTEGER,kind TEXT,v TEXT,n INTEGER);CREATE INDEX IF NOT EXISTS tled_cid ON tled(cid);CREATE TABLE IF NOT EXISTS tcid(cid TEXT PRIMARY KEY,uid TEXT,slot INTEGER,t INTEGER)`);
-+    /* tcid: 한 번이라도 쓴 캐릭터 번호의 명부. 캐릭터를 지워도 지우지 않는다. 명부가 생기기 전의 캐릭터도 올린다 */this.reg=db.prepare('INSERT OR IGNORE INTO tcid VALUES(?,?,?,?)');for(const c of db.prepare('SELECT uid,slot,data,t FROM chars').all())this.reg.run(cidOf(c.uid,c.slot,JSON.parse(c.data)),c.uid,c.slot,c.t);
++    CREATE TABLE IF NOT EXISTS tled(id INTEGER PRIMARY KEY,t INTEGER,cid TEXT,uid TEXT,slot INTEGER,kind TEXT,v TEXT,n INTEGER);CREATE INDEX IF NOT EXISTS tled_cid ON tled(cid);CREATE INDEX IF NOT EXISTS tled_sum ON tled(n) WHERE kind='sum';
++    CREATE TABLE IF NOT EXISTS tcid(cid TEXT PRIMARY KEY,uid TEXT,slot INTEGER,t INTEGER,n INTEGER);CREATE INDEX IF NOT EXISTS ledger_del ON ledger(n) WHERE kind='del'`);
++    if(!db.prepare('PRAGMA table_info(tcid)').all().some(c=>c.name==='n')){db.exec('ALTER TABLE tcid ADD COLUMN n INTEGER');if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='meta'").get())db.exec("UPDATE tcid SET n=(SELECT v FROM meta WHERE k='seq')")/* 옛 줄은 지금 저장의 것으로: 밀려 있던 이어 적기가 한 번 나른다 */}db.exec('CREATE INDEX IF NOT EXISTS tcid_n ON tcid(n)');
++    this.reg=db.prepare('INSERT OR IGNORE INTO tcid(cid,uid,slot,t,n) VALUES(?,?,?,?,?)');this.filled=this.fill();
 +    const q=s=>db.prepare(s);this.q={mat:q('SELECT * FROM tmat WHERE cid=?'),tr:q('SELECT id,cur,known FROM trait WHERE cid=? ORDER BY id'),pm:q('INSERT INTO tmat VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(cid) DO UPDATE SET b=excluded.b,u=excluded.u,g=excluded.g,h=excluded.h,n=excluded.n'),pt:q('INSERT INTO trait VALUES(?,?,?,?) ON CONFLICT(cid,id) DO UPDATE SET cur=excluded.cur,known=excluded.known'),dt:q('DELETE FROM trait WHERE cid=? AND id=?'),da:q('DELETE FROM trait WHERE cid=?'),dm:q('DELETE FROM tmat WHERE cid=?'),led:q('INSERT INTO tled(t,cid,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)')}}
 +  /* 새 캐릭터의 번호를 명부에 올린다. 지운 캐릭터까지 통틀어 이미 쓴 번호면 씨앗을 다시 뽑는다. 씨앗은 레벨 1에서만 새로 뽑는다 */
-+  born(uid,slot,d,t){while(!this.reg.run(cidOf(uid,slot,d),uid,slot,t).changes)d.seed=C.randomBytes(8).toString('hex')}
++  born(uid,slot,d,t,n=null){while(!this.reg.run(cidOf(uid,slot,d),uid,slot,t,n).changes)d.seed=C.randomBytes(8).toString('hex');return[cidOf(uid,slot,d),uid,slot,t]}
++  /* 명부에 없는 캐릭터를 채운다: 지금 있는 캐릭터와, 지울 때 장부에 남긴 마지막 모습(씨앗이 들어 있다)에서 번호를 다시 셈한다.
++     명부가 생기기 전의 저장소와 특성을 끄고 켠 저장소를 위한 것이다. 이미 본 데까지(meta 의 tcid)는 다시 보지 않는다. 돌려주는 것: 채운 개수. 명부에서 빼는 일은 없다 */
++  fill(){const db=this.db,one=s=>db.prepare(s).get();let c=0;if(!one("SELECT 1 FROM sqlite_master WHERE name='meta'"))return 0;const seq=()=>Number(one("SELECT v FROM meta WHERE k='seq'").v),at=()=>{const m=one("SELECT v FROM meta WHERE k='tcid'");return m?Number(m.v):-1};if(at()===seq())return 0;
++    db.exec('BEGIN IMMEDIATE');try{const from=at(),to=seq();for(const r of db.prepare('SELECT uid,slot,data,t,n FROM chars WHERE n>?').iterate(from))c+=Number(this.reg.run(cidOf(r.uid,r.slot,JSON.parse(r.data)),r.uid,r.slot,r.t,r.n).changes);for(const r of db.prepare("SELECT * FROM ledger WHERE kind='del' AND n>?").iterate(from))c+=this.dead(r);
++      db.prepare("INSERT INTO meta VALUES('tcid',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(to);db.exec('COMMIT');return c}catch(e){db.exec('ROLLBACK');throw e}}
++  dead(r){const v=JSON.parse(r.v);return v.data&&v.data.seed?Number(this.reg.run(cidOf(r.uid,r.slot,v.data),r.uid,r.slot,r.t,r.n).changes):0}
++  /* 명부의 감사: 살아 있는 캐릭터만이 아니라 지금까지 있었던 모든 캐릭터를 장부에서 다시 셈해, 빠진 번호와 두 번 쓴 번호를 찾는다 */
++  registry(){const db=this.db,has=db.prepare('SELECT 1 FROM tcid WHERE cid=?'),seen=new Set(),o={명부:0,캐릭터:0,빠짐:0,두번씀:0,왜:[]},see=(cid,w)=>{o.캐릭터++;if(!has.get(cid)){o.빠짐++;if(o.왜.length<5)o.왜.push(w+' 명부에 없음')}if(seen.has(cid)){o.두번씀++;if(o.왜.length<5)o.왜.push(w+' 두 번 쓴 번호')}seen.add(cid)};
++    for(const r of db.prepare('SELECT uid,slot,data FROM chars').iterate())see(cidOf(r.uid,r.slot,JSON.parse(r.data)),`${r.uid}/${r.slot}`);for(const r of db.prepare("SELECT id,uid,slot,v FROM ledger WHERE kind='del'").iterate()){const v=JSON.parse(r.v);if(v.data&&v.data.seed)see(cidOf(r.uid,r.slot,v.data),`장부 ${r.id}에서 지운 캐릭터`)}
++    /* 특성 장부에만 남은 번호와, 새 캐릭터를 만든 횟수로도 따로 맞춰 본다 */const g=db.prepare('SELECT count(DISTINCT cid) n FROM tled WHERE cid NOT IN(SELECT cid FROM tcid)').get().n,born=db.prepare("SELECT count(*) n FROM ledger WHERE kind='new'").get().n;o.명부=db.prepare('SELECT count(*) n FROM tcid').get().n;if(g){o.빠짐+=g;o.왜.push(`특성 장부의 번호 ${g}개가 명부에 없음`)}if(born>o.명부){o.빠짐=Math.max(o.빠짐,born-o.명부);o.왜.push(`만든 캐릭터 ${born}명, 명부 ${o.명부}명`)}o.ok=!o.빠짐&&!o.두번씀;return o}
 +  /* 저장된 모양 그대로 */
 +  read(cid){const m=this.q.mat.get(cid),tr={};for(const r of this.q.tr.all(cid))tr[r.id]={c:r.cur,k:JSON.parse(r.known)};return{n:m?m.n:0,s:TR.clean({mat:m||{},tr})}}
 +  open(uid,slot,d){const cid=cidOf(uid,slot,d),r=this.read(cid);return new Box(cid,r.s,r.n)}
@@ -453,17 +586,20 @@ index 0000000..2a5b0da
 +  /* 캐릭터를 지운다: 재료와 특성은 지우고, 마지막 모습은 장부에 남긴다 */
 +  close(uid,slot,d,t,n){const cid=cidOf(uid,slot,d),r=this.read(cid);if(!r.n)return null;const x=this.line(t,cid,uid,slot,'close',{mat:r.s.mat,tr:r.s.tr},n);this.q.da.run(cid);this.q.dm.run(cid);return{d:[[cid,uid,slot,null]],l:[x]}}
 +  /* 이어 적은 것을 얹기: 문서 하나를 통째로 바꾼다 */
-+  replay(x,n){for(const l of x.l)if(l[5]==='sum'){const v=JSON.parse(l[6]);this.db.prepare("DELETE FROM tled WHERE cid=? AND kind='mat' AND id BETWEEN ? AND ?").run(l[2],v.a,v.z)}for(const[cid,uid,slot,s]of x.d){this.q.da.run(cid);this.q.dm.run(cid);if(s){this.q.pm.run(cid,uid,slot,...K.map(k=>s.mat[k]),n);for(const id in s.tr)this.q.pt.run(cid,+id,s.tr[id].c,JSON.stringify(s.tr[id].k))}}for(const l of x.l)this.db.prepare('INSERT OR IGNORE INTO tled(id,t,cid,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?,?)').run(...l,n)}
-+  since(from){const L=this.db.prepare('SELECT * FROM tled WHERE n>? ORDER BY id').all(from),d=[];for(const cid of new Set(L.map(r=>r.cid))){const r=L.find(r=>r.cid===cid),q=this.read(cid);d.push([cid,r.uid,r.slot,q.n?J(q.s):null])}return{d,l:L.map(r=>[r.id,r.t,r.cid,r.uid,r.slot,r.kind,r.v])}}
++  replay(x,n){for(const r of x.r||[])this.reg.run(...r,n);/* 명부를 나르지 않던 옛 줄에서도 번호를 잃지 않게 한다 */for(const l of x.l)this.reg.run(l[2],l[3],l[4],l[1],n);
++    for(const l of x.l)if(l[5]==='sum'){const v=JSON.parse(l[6]);this.db.prepare("DELETE FROM tled WHERE cid=? AND kind='mat' AND id BETWEEN ? AND ?").run(l[2],v.a,v.z)}for(const[cid,uid,slot,s]of x.d){this.q.da.run(cid);this.q.dm.run(cid);if(s){this.q.pm.run(cid,uid,slot,...K.map(k=>s.mat[k]),n);for(const id in s.tr)this.q.pt.run(cid,+id,s.tr[id].c,JSON.stringify(s.tr[id].k))}}for(const l of x.l)this.db.prepare('INSERT OR IGNORE INTO tled(id,t,cid,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?,?)').run(...l,n)}
++  /* 어느 저장(from) 뒤에 바뀐 것 모두. 번호는 저장 순서대로 커지므로 끝에서부터 읽다가 멈춘다. 접은 줄(sum)만 옛 번호를 쓰므로 따로 찾는다. 명부는 그 사이에 만들고 지운 캐릭터까지 모두 담는다 */
++  since(from){const L=[],d=[],who=new Map();for(const r of this.db.prepare('SELECT * FROM tled ORDER BY id DESC').iterate()){if(r.n<=from)break;if(r.kind!=='sum')L.push(r)}for(const r of this.db.prepare("SELECT * FROM tled WHERE kind='sum' AND n>?").iterate(from))L.push(r);L.sort((a,b)=>a.id-b.id);for(const r of L)if(!who.has(r.cid))who.set(r.cid,r);
++    for(const[cid,r]of who){const q=this.read(cid);d.push([cid,r.uid,r.slot,q.n?J(q.s):null])}return{d,l:L.map(r=>[r.id,r.t,r.cid,r.uid,r.slot,r.kind,r.v]),r:this.db.prepare('SELECT cid,uid,slot,t FROM tcid WHERE n>? OR n IS NULL/* 언제 올렸는지 모르면 늘 나른다 */ ORDER BY n').all(from).map(r=>[r.cid,r.uid,r.slot,r.t])}}
 +  /* 장부를 처음부터 다시 셈해 지금 기록과 견준다. d: 지금 캐릭터, gold: 캐릭터 장부의 줄들(같은 거래의 짝을 본다) */
 +  audit(uid,slot,d,gold){const cid=cidOf(uid,slot,d),bad=[],no=s=>bad.length<50&&bad.push('특성: '+s),S=TR.fresh(),now=this.read(cid).s,P=new Map();let tr=[];for(const r of gold)if(r.kind==='del')tr=[];else if(r.kind==='trait')tr.push(JSON.parse(r.v));
-+    for(const r of this.db.prepare('SELECT * FROM tled WHERE cid=? ORDER BY id').all(cid)){const v=JSON.parse(r.v),t=S.tr[v.id];if(r.kind==='mat')S.mat[v.k]+=v.n;else if(r.kind==='sum'){for(const k of K)S.mat[k]+=v[k]}else if(r.kind==='trait'){const how=!t?'first':t.k.includes(v.k)?'back':'change',c=TR.COST[how];if((t?t.c:'')!==v.from||v.how!==how||v.m!==c.mat||v.g!==-c.gold)no(`장부 ${r.id}의 비용이나 앞의 특성이 다름`);S.mat[v.k]-=v.m;if(S.mat[v.k]<0)no('재료가 0보다 적어짐');const q=S.tr[v.id]=t||{c:'',k:[]};q.c=v.k;if(!q.k.includes(v.k))q.k.push(v.k);P.set(v.n,v)}
++    for(const r of this.db.prepare('SELECT * FROM tled WHERE cid=? ORDER BY id').all(cid)){const v=JSON.parse(r.v),t=S.tr[v.id];if(r.kind==='mat')S.mat[v.k]+=v.n;else if(r.kind==='sum'){for(const k of K)S.mat[k]+=v[k]}else if(r.kind==='trait'){const how=!t?'first':t.k.includes(v.k)?'back':'change',R=RULES[v.r||1],c=R&&R[how];if(!R)no(`장부 ${r.id}: 모르는 비용 판 ${v.r}`);else if((t?t.c:'')!==v.from||v.how!==how||v.m!==c.mat||v.g!==-c.gold)no(`장부 ${r.id}의 비용이나 앞의 특성이 다름`);S.mat[v.k]-=v.m;if(S.mat[v.k]<0)no('재료가 0보다 적어짐');const q=S.tr[v.id]=t||{c:'',k:[]};q.c=v.k;if(!q.k.includes(v.k))q.k.push(v.k);P.set(v.n,v)}
 +      else if(r.kind==='gone'){if(!t||t.c!==v.c)no(`장부 ${r.id}: 없던 특성이 사라짐`);delete S.tr[v.id]}else if(r.kind==='fix'){if(t)no(`장부 ${r.id}: 있는 특성을 되살림`);S.tr[v.id]={c:v.c,k:v.k}}else no(`장부 ${r.id}: 지운 캐릭터의 기록이 이어짐`)}
 +    const f=s=>JSON.stringify([K.map(k=>s.mat[k]),Object.keys(s.tr).sort((a,b)=>a-b).map(i=>[i,s.tr[i].c,s.tr[i].k])]);if(f(S)!==f(now))no(`지금 ${f(now)}, 장부로는 ${f(S)}`);
 +    if(tr.length!==P.size)no(`금화를 낸 거래 ${tr.length}번, 새긴 거래 ${P.size}번`);for(const v of tr){const q=P.get(v.n);if(!q||q.g!==v.g||q.id!==v.id||q.k!==v.k)no('짝이 없는 거래 '+v.n)}
 +    const ids=new Map();d.bag.forEach((k,i)=>ids.set(d.bid[i],k));d.store.forEach((k,i)=>ids.set(d.sid[i],k));for(const s in d.eid)ids.set(d.eid[s],d.eq[s]);for(const i in now.tr)if(!ids.has(+i))no(`없는 무기 ${i}에 특성이 남음`);return bad}
 +}
-+module.exports={on,TR,Box,Shelf,cidOf};
++module.exports={on,RULE,RULES,TR,Box,Shelf,cidOf};
 diff --git a/server/trait.test.js b/server/trait.test.js
 new file mode 100644
 index 0000000..d3f04b1
@@ -556,7 +692,7 @@ index 0000000..d3f04b1
 + console.log(`${ok}/${ok+bad} 통과`);fs.rmSync(dir,{recursive:true,force:true});process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
 diff --git a/server/trait2.test.js b/server/trait2.test.js
 new file mode 100644
-index 0000000..9ab1adb
+index 0000000..2e98da4
 --- /dev/null
 +++ b/server/trait2.test.js
 @@ -0,0 +1,31 @@
@@ -581,7 +717,7 @@ index 0000000..9ab1adb
 + {const q=check(st,F('arc'));T('접은 줄마다 보관 파일의 원래 줄과 개수, 합, 지문이 맞음',q.n===r.runs&&!q.bad.length,q)}T('다시 접어도 바뀌지 않음',fold(st,F('arc'),Date.now()-7*DAY).rows===0&&pic()===p0);
 + /* 접은 뒤의 게임 */const c=load(st,'p0',0);c.trade({n:'fold-sell-1',s:c.d.ts+1,op:'sell',L:[X],hot:1,mark:1},SHOP);save(st,c);const g=recover(st,{uid:'p0',slot:0,id:X,by:'gm',why:'시험'});T('접은 뒤에도 운영자 복구가 무기와 특성을 되살림',g.ok&&g.tr==='b'&&!wrong(st).length,g);
 + const all=s=>S(['tmat','trait','tled','tcid'].map(t=>s.db.prepare(`SELECT ${t==='tcid'?'cid,uid,slot':t==='tled'?'id,cid,uid,slot,kind,v':'*'} FROM ${t} ORDER BY 1,2`).all())),want=all(st);const q=B.restore(F('f.bk'),F('f.re'),F('f.tail')),s2=new Store(F('f.re'));T('접기 전의 백업에 이어 적은 줄을 얹어도 접힌 장부와 똑같음',q.ok&&!q.tail.why&&all(s2)===want,[q.bad&&q.bad.slice(0,2),q.tail]);s2.close();
-+ {/* 보관 파일이 바뀌면 찾는다 */const f=fs.readdirSync(F('arc'))[0],P=path.join(F('arc'),f),raw=fs.readFileSync(P),Z=require('zlib');fs.writeFileSync(P,Z.gzipSync(Z.gunzipSync(raw).toString().replace('\\"n\\":1','\\"n\\":2')));const a=check(st,F('arc')).bad.length;fs.unlinkSync(P);const b=check(st,F('arc')).bad.length;fs.writeFileSync(P,raw);T('보관 파일을 고치거나 지우면 확인에서 찾음',a===1&&b===r.runs&&!check(st,F('arc')).bad.length,[a,b])}
++ {/* 보관 파일이 바뀌면 찾는다 */const f=fs.readdirSync(F('arc')).find(x=>x.endsWith('.gz')),P=path.join(F('arc'),f),raw=fs.readFileSync(P),Z=require('zlib');fs.writeFileSync(P,Z.gzipSync(Z.gunzipSync(raw).toString().replace('\\"n\\":1','\\"n\\":2')));const a=check(st,F('arc')).wrong;fs.unlinkSync(P);const b=check(st,F('arc')).wrong;fs.writeFileSync(P,raw);T('보관 파일을 고치거나 지우면 확인에서 찾음',a>=1&&b>=r.runs&&!check(st,F('arc')).bad.length,[a,b])}
 + {st.db.exec("UPDATE tled SET v=replace(v,'\"b\":20','\"b\":21') WHERE id=(SELECT min(id) FROM tled WHERE kind='sum')");T('접은 줄의 합을 몰래 고치면 감사와 확인이 모두 찾음',wrong(st).length===1&&check(st,F('arc')).bad.length===1);st.db.exec("UPDATE tled SET v=replace(v,'\"b\":21','\"b\":20') WHERE kind='sum'")}
 + const z1=pages();console.log(`기록: 저장소 ${(z0/1e6).toFixed(2)}MB에서 ${(z1/1e6).toFixed(2)}MB로`);st.close();
 + /* 접다가 꺼지면 */for(const at of['file','mid']){const f=F('k-'+at+'.db'),s=new Store(f),c=born(s,'k',0);for(let i=0;i<150;i++){c.material(WOLF,()=>0);save(s,c)}age(s,30);const v=S(c.tb.view());s.close();const sig=kill(`const S=require('./store'),F=require('./fold');F.fold.stop='${at}';F.fold(new S(process.argv[1]),process.argv[2],Date.now()-7*864e5)`,f,F('arc-'+at)),s2=new Store(f),n=s2.db.prepare("SELECT count(*) n FROM tled WHERE kind='mat'").get().n,same=S(load(s2,'k',0).tb.view())===v&&!wrong(s2).length,r=fold(s2,F('arc-'+at),Date.now()-7*DAY);T(`${at==='file'?'보관 파일만 쓴 순간':'장부를 지우고 접는 도중'} 강제 종료: 장부는 그대로이고, 다시 접으면 됨`,sig==='SIGKILL'&&n===150&&same&&r.rows===150&&!check(s2,F('arc-'+at)).bad.length&&!wrong(s2).length,[sig,n,same,r]);s2.close()}}
@@ -591,6 +727,67 @@ index 0000000..9ab1adb
 + T(`저장소가 둘일 때의 순서: 다섯 순간의 강제 종료와 되돌리는 중의 강제 종료 ${tot}가지에서 반만 된 것 없음`,good===tot,why.slice(0,4));
 + /* 두 파일을 한 거래로 묶는 SQLite 의 방법(ATTACH)은 지금의 기록 방식(WAL)에서 파일마다만 원자적이라 쓰지 않는다 */}
 +console.log(`${ok}/${ok+bad} 통과`);fs.rmSync(dir,{recursive:true,force:true});process.exit(bad?1:0);
+diff --git a/server/trait3.test.js b/server/trait3.test.js
+new file mode 100644
+index 0000000..ef8ca47
+--- /dev/null
++++ b/server/trait3.test.js
+@@ -0,0 +1,55 @@
++'use strict';
++/* 9차 독립 검수의 추가 확인 (B-197): 번호 명부의 복구, 큰 장부 접기, 그때의 비용과 판매가. node trait3.test.js. 임시 폴더의 시험 저장소만 쓴다 */
++process.env.TRAIT='1';
++const fs=require('fs'),os=require('os'),path=require('path'),{spawn,spawnSync}=require('child_process'),Store=require('./store'),Char=require('./char'),audit=require('./audit'),{Box,cidOf,RULE,RULES,TR}=require('./trait'),B=require('./backup'),TAIL=require('./tail'),recover=require('./recover'),FOLD=require('./fold'),{Tail}=TAIL,{fold,check,cut}=FOLD;
++let ok=0,bad=0;const T=(n,v,x)=>{v?ok++:bad++;console.log(v?'통과':'실패',n,v||x===undefined?'':JSON.stringify(x).slice(0,900))},S=JSON.stringify,dir=fs.mkdtempSync(path.join(os.tmpdir(),'sonmat-trait3-')),F=n=>path.join(dir,n),DAY=864e5,SHOP=[['weapon',0],['armor',0]],WOLF={t:{name:'검은 다이어울프',hp:146}};
++const wrong=st=>audit.all(st).filter(x=>x.bad.length),load=(st,uid,slot)=>{const r=st.both(uid,slot),c=new Char(uid,slot,r.d);c.n=r.n;c.tb=r.tb;return c};
++const HERO={lv:30,cls:'knight',gold:9e6,eq:{w:'w_knight+3',a:'a_plate+3'},bag:['w_knight+3','w_claymore','w_iron']};let nm=0;
++const born=(st,uid,slot,seed)=>{const d=Char.fresh(Object.assign({nm:'시'+String(++nm).replace(/\d/g,x=>'가나다라마바사아자차'[x]),seed},HERO)),r=st.create(uid,slot,d,[['new',Char.assets(d)]]);if(r)throw new Error(r);return load(st,uid,slot)};
++const save=(st,c)=>{const r=st.save([{uid:c.uid,slot:c.slot,data:c.d,log:c.log,tb:c.tb,n:c.n}]);if(r.stale.length)throw new Error('stale');c.n=r.n;if(c.tb.log.length)c.tb.n=r.n;c.log=[];c.tb.log=[]};let N=0;const go=(c,o)=>c.trade(Object.assign({n:'three-'+(++N),s:c.d.ts+1},o),SHOP);
++const mats=(c,n)=>{for(let i=0;i<n;i++)c.material(WOLF,()=>0);return c},reg=s=>s.db.prepare('SELECT cid FROM tcid ORDER BY 1').all().map(r=>r.cid);
++/* ---------- 1. 백업 → 이어 적기 실패 → 생성 → 삭제 → 다시 생성 → 따라잡기 → 복원 → 같은 씨앗 ---------- */
++{const st=new Store(F('id.db'));st.tail=new Tail(st,F('id.tail'));const seeds=[],U=150;const mk=(u,s,seed)=>{const c=born(st,u,s,seed);seeds.push([u,s,seed,c.tb.cid]);return c},SD=(i,k)=>'5eed'+i.toString(16).padStart(6,'0')+k.toString(16).padStart(6,'0');
++ for(let i=0;i<U;i++){mk('u'+i,0,SD(i,0));if(i%3===0){const c=mats(load(st,'u'+i,0),120);go(c,{op:'trait',id:c.d.eid.w,k:'b'});save(st,c)}}B.save(st,F('id.bk'));
++ /* 진짜로 가득 찬 디스크(/dev/full)에 적게 한다 */const t=st.tail,fd=t.fd,quiet=console.error;console.error=()=>{};t.fd=fs.openSync('/dev/full','w');
++ let made=0;for(let k=1;k<=20;k++)for(let i=0;i<U;i++){const u='u'+i;/* 앞의 것을 지우고, 같은 씨앗으로 다시 만들고, 새 씨앗으로도 만든다 */st.remove(u,0);const c=mk(u,0,k%2?SD(i,k):SD(i,0));made++;if((i+k)%4===0){mats(c,110);go(c,{op:'trait',id:c.d.eid.w,k:'b'});save(st,c)}if(i%5===0){mk(u,1,SD(i,k));st.remove(u,1);made++}/* 만들고 바로 지운, 특성이 없는 캐릭터 */}
++ for(let i=0;i<U;i+=2)st.remove('u'+i,0);const err=t.err;fs.closeSync(t.fd);t.fd=fd;console.error=quiet;const lag=st.seq()-t.at;t.wait=0;const before=t.n;const last=born(st,'zz',0,SD(9999,0));seeds.push(['zz',0,SD(9999,0),last.tb.cid]);
++ T(`이어 적기가 저장 ${lag}번만큼 밀린 동안 캐릭터 ${made}명을 만들고 지운 뒤, 다음 저장 때 한 줄로 따라잡음`,lag>6000&&err>0&&t.n===before+1,[lag,err,t.n-before]);const R=st.tr.registry(),want=reg(st);T(`원본의 감사: 지금까지 있었던 ${R.캐릭터}명의 번호가 모두 명부에 있고 두 번 쓴 번호가 없음`,R.ok&&R.캐릭터===made+U+1&&want.length===R.캐릭터,R);st.close();
++ const q=B.restore(F('id.bk'),F('id.re'),F('id.tail')),s2=new Store(F('id.re'));T('옛 백업 위에 얹으면 명부가 한 줄도 빠짐없이 같음',q.ok&&!q.tail.why&&S(reg(s2))===S(want)&&q.registry.캐릭터===made+U+1&&q.registry.채움===0,[q.bad,q.registry]);T('복원한 저장소에서 캐릭터와 이름도 원본과 같음',!wrong(s2).length&&s2.db.prepare('SELECT count(*) n FROM names').get().n===s2.db.prepare('SELECT count(*) n FROM chars').get().n,wrong(s2).slice(0,2));
++ /* 지금까지의 모든 씨앗으로 다시 만들어 본다 */const used=new Set(want);let again=0,n=0;for(const[u,s,seed]of seeds){if(s2.row(u,2))s2.remove(u,2);if(s2.row(u,s))s2.remove(u,s);const c=born(s2,u,s,seed);n++;if(used.has(c.tb.cid))again++;used.add(c.tb.cid)}T(`복원한 뒤 지금까지의 씨앗 ${n}개로 다시 만들어도 옛 번호를 쓴 것 0명`,!again&&n>3000&&s2.tr.registry().ok,again);s2.close()}
++/* 이어 적은 줄이 성할 때도, 아무것도 안 한 캐릭터를 만들고 지우면 명부에 남는다. 그리고 명부를 나르지 않던 옛 파일 */
++{const st=new Store(F('n.db'));st.tail=new Tail(st,F('n.tail'));born(st,'k',0,'aa00');B.save(st,F('n.bk'));const cid=[];for(let i=0;i<30;i++){cid.push(born(st,'a'+i,0,'beef').tb.cid);if(i%2)st.remove('a'+i,0)}const want=S(reg(st));st.close();const q=B.restore(F('n.bk'),F('n.re'),F('n.tail')),s=new Store(F('n.re'));T('보통 때 한 줄씩 적은 것으로도 만들고 지운 캐릭터의 번호가 되살아남',q.ok&&S(reg(s))===want,q.bad);s.close();
++ /* 옛 파일: x.r 을 모두 떼고 지문을 다시 맞춘다 */const L=TAIL.read(F('n.tail')).L,C=require('crypto');let h='';fs.writeFileSync(F('o.tail'),L.map(o=>{if(o.x)delete o.x.r;const s=S(o),k=C.createHash('sha256').update(h).update(s).digest('hex').slice(0,24);h=k;return s+'\t'+k+'\n'}).join(''));const p=B.restore(F('n.bk'),F('o.re'),F('o.tail')),o=new Store(F('o.re'));T('명부를 나르지 않던 옛 이어 적기 파일로도 삭제 기록의 씨앗에서 번호를 되찾음',p.ok&&!p.tail.why&&S(reg(o))===want&&p.registry.채움===0,[p.bad,p.registry]);
++ o.db.exec('DROP TABLE tcid');o.db.prepare("DELETE FROM meta WHERE k='tcid'").run();o.close();const o2=new Store(F('o.re'));T('명부가 아예 없던 옛 저장소도 켤 때 모두 채움',S(reg(o2))===want&&o2.tr.filled===31&&o2.tr.registry().ok,o2.tr.filled);
++ o2.db.exec('CREATE TABLE t2(cid TEXT PRIMARY KEY,uid TEXT,slot INTEGER,t INTEGER);INSERT INTO t2 SELECT cid,uid,slot,t FROM tcid;DROP TABLE tcid;ALTER TABLE t2 RENAME TO tcid');o2.close();const o3=new Store(F('o.re'));T('몇 번째 저장인지 없던 옛 명부도 그대로 이어 씀',S(reg(o3))===want&&'n'in o3.db.prepare('SELECT * FROM tcid').get());
++ o3.db.prepare('DELETE FROM tcid WHERE cid=?').run(cid[1]);const r=o3.tr.registry();T('지운 캐릭터의 번호가 명부에서 빠지면 감사가 찾음',!r.ok&&r.빠짐===1,r);o3.close();T('백업 확인도 그것을 이상으로 봄',!B.check(F('o.re')).ok)}
++/* ---------- 2. 접기 ---------- */
++const fill=(st,U,n,days,t0=Date.now(),pre='p')=>{const C=[];for(let i=0;i<U;i++)C.push(born(st,pre+i,0));const d=st.db,q=d.prepare('INSERT INTO tled(t,cid,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)'),up=d.prepare('UPDATE tmat SET b=? WHERE cid=?');for(const c of C){mats(c,1);save(st,c)}d.exec('BEGIN');const s=st.seq();for(let k=1;k<n;k++)for(const c of C)q.run(Math.floor(t0-days*DAY+k*(days*DAY)/n),c.tb.cid,c.uid,0,'mat','{"k":"b","n":1}',s);d.exec("UPDATE tled SET t="+Math.floor(t0-days*DAY)+" WHERE id<="+U+" AND cid IN("+C.map(c=>`'${c.tb.cid}'`)+")");for(const c of C)up.run(n,c.tb.cid);d.exec('COMMIT');return C};
++const same=(st,U,n)=>st.db.prepare('SELECT count(*) c,min(b) a,max(b) z FROM tmat').get(),good=(st,U,n)=>{const r=same(st);return r.c===U&&r.a===n&&r.z===n&&!wrong(st).length},left=st=>st.db.prepare("SELECT count(*) n FROM tled WHERE kind='mat'").get().n,sums=st=>st.db.prepare("SELECT coalesce(sum(json_extract(v,'$.c')),0) n FROM tled WHERE kind='sum'").get().n;
++const kid=(code,...a)=>new Promise(r=>{const c=spawn(process.execPath,['--no-warnings','-e',code,...a],{cwd:__dirname,env:process.env,stdio:['ignore','pipe','pipe']});let o='',e='';c.stdout.on('data',d=>o+=d);c.stderr.on('data',d=>e+=d);c.on('exit',(x,sig)=>r({o,e,x,sig}))}),FKID=`const S=require('./store'),F=require('./fold');F.fold.stop=process.argv[3];let s=new S(process.argv[1]);console.log(JSON.stringify(F.fold(s,process.argv[2],Date.now(),{rest:+process.argv[4]||0})))`;
++(async()=>{
++{/* 경계 */const n0=Date.UTC(2027,0,31,3)/* 한국 1월 31일 낮 12시 */,c=cut(30,n0);T('30일 경계는 한국 시간의 자정',new Date(c).toISOString()==='2026-12-31T15:00:00.000Z',new Date(c).toISOString());const st=new Store(F('e.db')),a=mats(born(st,'e',0),6);save(st,a);const id=st.db.prepare('SELECT id FROM tled ORDER BY id').all().map(r=>r.id),at=[c-DAY-1,c-DAY,c-2,c-1,c,c+1];id.forEach((i,k)=>st.db.prepare('UPDATE tled SET t=? WHERE id=?').run(at[k],i));fold(st,F('e.arc'),c);const L=st.db.prepare('SELECT id,kind,v FROM tled ORDER BY id').all();T('자정 1밀리초 앞까지만 접고, 자정부터의 줄과 하루에 하나뿐인 줄은 그대로',L.map(r=>r.kind).join()==='mat,sum,mat,mat'&&JSON.parse(L[1].v).c===3&&L[2].id===id[4]&&!wrong(st).length,L);st.close()}
++{/* 검수에서 멈춘 크기 */const st=new Store(F('big.db')),U=300,n=600;fill(st,U,n,40);const t0=Date.now(),m0=process.memoryUsage().rss,r=fold(st,F('big.arc'),Date.now()),q=check(st,F('big.arc'));T(`18만 줄 접기: ${r.runs}묶음, 보관 파일 ${r.files.length}개, ${((Date.now()-t0)/1000).toFixed(1)}초, 가장 긴 거래 ${r.most}ms`,r.rows+left(st)===U*n&&r.rows>170000&&!r.skip&&!q.wrong&&q.rows===r.rows&&good(st,U,n),[r.rows,left(st),q.bad.slice(0,3)]);T('다시 접으면 할 일이 없음',fold(st,F('big.arc'),Date.now()).rows===0);
++ /* 큰 묶음이 한 거래를 넘지 않는다 */T(`한 거래는 ${FOLD.TX}줄까지`,st.db.prepare("SELECT max(c) m FROM (SELECT sum(json_extract(v,'$.c')) c FROM tled WHERE kind='sum' GROUP BY n)").get().m<=FOLD.TX);st.close()}
++/* 꺼지는 순간 */for(const[at,w]of[['write','임시 파일을 다 쓴 순간'],['file','보관 파일을 확인한 뒤 장부를 접기 전'],['mid','장부를 접는 거래 도중'],['part','거래 하나를 끝내고 나머지가 남은 때']]){const f=F('k-'+at+'.db'),a=F('k-'+at+'.arc'),U=20,n=300,s=new Store(f);fill(s,U,n,40);s.close();const k=await kid(FKID,f,a,at),s2=new Store(f),x=sums(s2),whole=left(s2)+x===U*n&&good(s2,U,n)&&!check(s2,a).wrong,some=at==='part'?x>0&&x<U*n:!x,r=fold(s2,a,Date.now()),q=check(s2,a);T(`강제 종료, ${w}: 원래 줄이나 확인한 보관본이 모두 있고, 이어서 접으면 끝까지 됨`,k.sig==='SIGKILL'&&whole&&some&&left(s2)+sums(s2)===U*n&&!q.wrong&&good(s2,U,n)&&!fs.readdirSync(a).some(x=>x.endsWith('.tmp'))&&fold(s2,a,Date.now()).rows===0,[k.sig,k.e,x,whole,q.bad.slice(0,2)]);s2.close()}
++{/* 디스크가 가득 */const st=new Store(F('full.db')),U=20,n=400;fill(st,U,n,40);const w=fs.writeSync;let left0=20000,e1='';fs.writeSync=(h,b,o,l)=>{if((left0-=(b.length||0))<0)throw Object.assign(new Error('ENOSPC: no space left on device'),{code:'ENOSPC'});return w(h,b,o,l)};try{fold(st,F('full.arc'),Date.now())}catch(e){e1=e.code}finally{fs.writeSync=w}T('보관할 디스크가 가득 차면 장부는 한 줄도 바뀌지 않고, 임시 파일도 남지 않음',e1==='ENOSPC'&&left(st)===U*n&&!sums(st)&&!fs.readdirSync(F('full.arc')).length&&good(st,U,n),[e1,left(st),fs.readdirSync(F('full.arc'))]);
++ /* 저장소 쪽이 가득: 쓸 수 있는 쪽수를 막는다 */const pg=st.db.prepare('PRAGMA page_count').get().page_count;st.db.exec('CREATE TABLE pad(x)');st.db.exec('PRAGMA max_page_count='+(pg+1));let e2='';try{st.db.exec("WITH RECURSIVE c(i) AS(SELECT 1 UNION ALL SELECT i+1 FROM c WHERE i<9999) INSERT INTO pad SELECT randomblob(900) FROM c")}catch(e){e2=e.message}let e3='';try{fold(st,F('full.arc'),Date.now())}catch(e){e3=e.message}const okk=left(st)+sums(st)===U*n&&good(st,U,n);st.db.exec('PRAGMA max_page_count=1073741823');fold(st,F('full.arc'),Date.now());T('저장소 디스크에 자리가 없을 때도 줄을 잃지 않고, 자리가 생기면 접힘',/full/.test(e2)&&okk&&left(st)+sums(st)===U*n&&sums(st)>0&&!check(st,F('full.arc')).wrong,[e2,e3]);st.close()}
++{/* 줄이 그 사이에 달라지면 */const st=new Store(F('c.db')),U=5,n=300;fill(st,U,n,40);const rn=fs.renameSync;let once=0;fs.renameSync=(a,b)=>{rn(a,b);if(/mat-.*gz$/.test(b)&&!once++)st.db.exec("UPDATE tled SET v='{\"k\":\"u\",\"n\":1}' WHERE id=(SELECT id FROM tled WHERE kind='mat' ORDER BY cid,id LIMIT 1)")};const r=fold(st,F('c.arc'),Date.now());fs.renameSync=rn;T('보관한 뒤에 달라진 줄의 묶음은 접지 않고 그대로 둠',r.skip===1&&left(st)>1&&!check(st,F('c.arc')).wrong,r);st.close()}
++{/* 겹친 접기, 잠긴 저장소, 접는 동안의 저장과 백업 */const f=F('live.db'),a=F('live.arc'),U=60,n=900,st=new Store(f);fill(st,U,n,40);st.close();const s=new Store(f);s.tail=new Tail(s,F('live.tail'));fs.mkdirSync(F('set'));const bk=F('set/one.db');B.save(s,bk,a.replace('live','none'));
++ const p=[kid(FKID,f,a,'',10),kid(FKID,f,a,'',10)];const C=[];for(let i=0;i<U;i++)C.push(load(s,'p'+i,0));let k=0,most=0,mid=null;const add=new Array(U).fill(0);let done=false;const both=Promise.all(p).then(r=>{done=true;return r});while(!done){const i=k++%U,t=performance.now();mats(C[i],1);add[i]++;save(s,C[i]);most=Math.max(most,performance.now()-t);if(!mid&&s.db.prepare("SELECT 1 FROM tled WHERE kind='sum'").get()){mid=F('set/two.db');B.save(s,mid,a)}await new Promise(r=>setTimeout(r,3))}
++ const R=(await both).map(x=>{try{return JSON.parse(x.o)}catch(e){return{e:x.e}}}),busy=R.filter(r=>r.busy).length,r=R.find(r=>!r.busy);T('두 프로그램이 함께 접으려 하면 하나만 접고 다른 하나는 물러남',busy===1&&r.rows>U*n*.95&&!r.skip,R);const tot=C.reduce((x,c)=>x+c.tb.s.mat.b,0);T(`접는 동안 새 재료 ${k}번을 저장: 하나도 잃지 않음 (가장 오래 걸린 저장 ${most.toFixed(0)}ms, 가장 긴 접기 거래 ${r.most}ms)`,k>20&&tot===U*n+k&&s.db.prepare('SELECT sum(b) b FROM tmat').get().b===tot&&!wrong(s).length&&!check(s,a).wrong,[tot,U*n+k]);
++ save(s,mats(C[0],1));const pic=x=>S(['tmat','trait','tled','tcid'].map(t=>x.db.prepare(`SELECT ${t==='tled'?'id,cid,uid,slot,kind,v':t==='tcid'?'cid,uid':t==='tmat'?'cid,uid,slot,b,u,g,h':'*'} FROM ${t} ORDER BY 1,2`).all())),want=pic(s);
++ const q1=B.restore(bk,F('live.r1'),F('live.tail'),a),x1=new Store(F('live.r1'));T('접기 전 백업에 이어 적은 것을 얹으면, 다른 프로그램이 접은 줄까지 원본과 같음',q1.ok&&!q1.tail.why&&pic(x1)===want&&q1.fold.n>0,[q1.bad.slice(0,2),q1.tail]);x1.close();
++ const q2=B.restore(mid,F('live.r2')),x2=new Store(F('live.r2'));T(`접는 도중에 뜬 한 벌(백업과 보관 파일 ${q2.arc.n}개)만으로도 되살아나고 접은 줄이 모두 맞음`,q2.ok&&q2.arc.n>0&&!check(x2,F('set/arc')).wrong,q2.bad.slice(0,2));x2.close();const one=fs.readdirSync(F('set/arc')).find(x=>x.endsWith('.gz'));fs.renameSync(F('set/arc/'+one),F('hold.gz'));T('한 벌에서 보관 파일 하나가 없으면 복원 확인이 말함',!B.restore(mid,F('live.r3')).ok);fs.renameSync(F('hold.gz'),F('set/arc/'+one));
++ /* 오래 잠긴 저장소 */fill(s,1,400,40,Date.now(),'late');s.db.prepare("UPDATE tled SET t=t-? WHERE kind='mat'").run(60*DAY);const h=kid(`const d=new(require('node:sqlite').DatabaseSync)(process.argv[1]);d.exec('PRAGMA busy_timeout=3000;BEGIN IMMEDIATE');setTimeout(()=>d.exec('COMMIT'),4500)`,f);await new Promise(r=>setTimeout(r,400));for(const c of C)c.n=s.at(c.uid,0);const rz=await new Promise(z=>FOLD.start(f,a,0,z,{ms:1}));await h;T('다른 거래가 저장소를 4초 넘게 붙잡아도 기다렸다가 접음',rz.rows>0&&!check(s,a).wrong,rz);s.close()}
++{/* 다른 프로그램으로 시작하기 */const f=F('s.db'),s=new Store(f);fill(s,10,300,40);s.close();let first;const p=new Promise(r=>first=FOLD.start(f,F('s.arc'),30,r)),second=FOLD.start(f,F('s.arc'),30,()=>{}),r=await p;T('앞선 접기가 끝나지 않았으면 새로 시작하지 않음',first===true&&second===false&&r.rows>0&&!r.error,r);const e=await new Promise(z=>FOLD.start(F('없는파일.db'),F('s.arc'),30,z));T('접기가 실패해도 게임 서버로 오류가 번지지 않고 결과로만 옴',!!e.error,e);T('접은 기록이 fold.log 에 남음 (줄 수, 걸린 시간, 메모리)',/"rssMB"/.test(fs.readFileSync(F('s.arc/fold.log'),'utf8')))}
++/* ---------- 3. 그때의 비용과 판매가 ---------- */
++{T('지금 비용은 지금 판과 같음 (비용을 바꾸면 판을 더해야 함)',S(RULES[RULE])===S(TR.COST));const st=new Store(F('m.db')),c=mats(born(st,'m',0),400),W=c.d.eid.w,[Q,R,I]=c.d.bid;go(c,{op:'trait',id:W,k:'b'});go(c,{op:'trait',id:Q,k:'b'});save(st,c);const o=S(TR.COST);TR.COST.first.mat=7;TR.COST.first.gold=77;T('나중에 비용이 바뀌어도 옛 거래는 그때의 판으로 봄',!wrong(st).length,wrong(st));Object.assign(TR.COST,JSON.parse(o));
++ st.db.exec("UPDATE tled SET v=replace(v,'\"m\":100','\"m\":90') WHERE id=(SELECT min(id) FROM tled WHERE kind='trait')");T('옛 거래의 낸 재료를 몰래 고치면 찾음',wrong(st).length===1);st.db.exec("UPDATE tled SET v=replace(v,'\"m\":90','\"m\":100')");st.db.exec("UPDATE tled SET v=replace(v,'\"r\":1','\"r\":9') WHERE id=(SELECT min(id) FROM tled WHERE kind='trait')");T('모르는 판의 거래도 찾음',/모르는/.test(S(wrong(st))));st.db.exec("UPDATE tled SET v=replace(v,'\"r\":9','\"r\":1')");
++ st.db.exec("UPDATE tled SET v=replace(v,',\"r\":1','') WHERE kind='trait'");T('판 번호를 적기 전의 옛 줄은 1판으로 봄',!wrong(st).length);
++ /* 팔고 나서 값이 바뀜 */const got=go(c,{op:'sell',L:[Q,R],hot:1,mark:1}),pq=got.L.find(x=>x[0]===Q)[2];save(st,c);const it=Char.IT('w_knight+3'),p0=it.price;it.price=p0*3;const now=Char.sellPrice('w_knight+3');const g=st.row('m',0).d.gold,a=recover(st,{uid:'m',slot:0,id:Q,by:'gm',why:'시험'});it.price=p0;T(`판 뒤에 판매가가 ${pq}에서 ${now}으로 바뀌어도 그때 받은 ${pq}만 돌려받음`,a.ok&&a.g===pq&&now!==pq&&st.row('m',0).d.gold===g-pq&&!wrong(st).length,[a,pq,now,wrong(st)]);
++ T('같은 잃은 일로 두 번 되살릴 수 없음',!!recover(st,{uid:'m',slot:0,id:Q,by:'gm',why:'또'}).why);let d=load(st,'m',0);const b2=go(d,{op:'sell',L:[Q],hot:1,mark:1});save(st,d);const r2=recover(st,{uid:'m',slot:0,id:Q,by:'gm',why:'둘째'});T('되살린 무기를 또 팔면 새로 잃은 일이라 다시 한 번 되살아남',!b2.why&&r2.ok&&!wrong(st).length&&!!recover(st,{uid:'m',slot:0,id:Q,by:'gm',why:'셋째'}).why,[b2,r2,wrong(st)]);
++ T('되살린 줄에 어느 줄에서 잃은 것인지 적힘',st.ledger('m').filter(l=>l.kind==='fix').every(l=>JSON.parse(l.v).of>0));
++ st.db.exec("UPDATE ledger SET v=replace(v,'\"g\":-"+pq+",','\"g\":-1,') WHERE id=(SELECT min(id) FROM ledger WHERE kind='fix')");T('되살리며 돌려받은 값이 그때 값과 다르면 감사가 찾음',/그때 받은 값/.test(S(wrong(st))),wrong(st));st.db.exec("UPDATE ledger SET v=replace(v,'\"g\":-1,','\"g\":-"+pq+",') WHERE kind='fix'");
++ /* 값을 하나씩 적기 전의 옛 줄 */for(const l of st.ledger('m').filter(l=>l.kind==='sell')){const v=JSON.parse(l.v);v.L=v.L.map(x=>x.slice(0,2));st.db.prepare('UPDATE ledger SET v=? WHERE id=?').run(S(v),l.id)}const o1=recover(st,{uid:'m',slot:0,id:R,by:'gm',why:'옛 줄'});T('여러 개를 함께 판 옛 줄은 그때 값을 알 수 없다고 말하고 되살리지 않음',/알 수 없/.test(o1.why||'')&&!wrong(st).length,[o1,wrong(st)]);d=load(st,'m',0);go(d,{op:'sell',L:[I],hot:1});save(st,d);const l=st.ledger('m').pop(),v=JSON.parse(l.v);v.L=v.L.map(x=>x.slice(0,2));st.db.prepare('UPDATE ledger SET v=? WHERE id=?').run(S(v),l.id);const o2=recover(st,{uid:'m',slot:0,id:I,by:'gm',why:'옛 줄 하나'});T('하나만 판 옛 줄은 합계가 그때 값이라 되살아남',o2.ok&&o2.g===v.g&&!wrong(st).length,[o2,wrong(st)]);st.close()}
++console.log(`${ok}/${ok+bad} 통과`);fs.rmSync(dir,{recursive:true,force:true});process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
 diff --git a/server/two.js b/server/two.js
 new file mode 100644
 index 0000000..77e6dde

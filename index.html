@@ -934,7 +934,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
 <script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
-<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=620"><\/script>')</script>
+<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
 <script>/* B-107 스킬 그림 16개 (빌드 575부터 기본). ?skart=0 이면 예전 그림 */if(!/[?&]skart=0\b/.test(location.search))document.documentElement.classList.add('skart2'),document.write('<script src="ui/skillart.js?v=575"><\/script>')</script>
@@ -9015,6 +9015,8 @@ const MAXLV=49,XPTOP=50,XPN=[0];for(let L=1;L<=XPTOP;L++){if(L<5)XPN[L]=20*L*L+2
 const xpNeed=L=>XPN[Math.min(MAXLV,L)],xpNext=()=>P.lv>=MAXLV?Infinity:xpNeed(P.lv);
 /* 오픈 최고 레벨 39 (2026-12-27 운영자 결정, 나중에 50). 레벨이 오르는 것만 막음: 몬스터 경험치와 필요 경험치 표는 MAXLV 그대로.
    39는 다음 레벨 바로 아래까지만 모으고, 이미 40을 넘은 캐릭터(시험용, 운영자용)는 레벨도 경험치도 바뀌지 않음 */
+/* b658 서리 왕국은 최고 레벨 제한을 50으로 풀 때 새 지역으로 연다(운영자 결정). 그때까지 가는 길만 막고 지형과 몬스터는 그대로 둔다 */
+const frostOpen=()=>LVCAP>=50,frostShut=(x,y)=>!frostOpen()&&ISL[id(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y))))]==2;
 const LVCAP=39,xpGain=xp=>P.lv<LVCAP?P.xp+xp:P.lv==LVCAP?Math.max(P.xp,Math.min(xpNeed(LVCAP)-1,P.xp+xp)):P.xp;
 for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(xpNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;MT.sboss.xp*=10;MT.bogel.xp*=10;
 const fmtN=n=>n>=1e12?(n/1e12).toFixed(n>=1e13?0:1)+'조':n>=1e8?(n/1e8).toFixed(n>=1e9?0:1)+'억':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':String(Math.floor(n));
@@ -9748,7 +9750,7 @@ const ISLEDROP={gold:0.6,
   one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
-    if(it)put({k:'item',it},1.2)}};
+    if(it&&!CONS_HOLD.has(it))put({k:'item',it},1.2)}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
@@ -9763,7 +9765,7 @@ const RESPF=.5;function kill(m){
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
   if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
-  if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
+  if(m.t.loot){if(!isle){/* b657: nothing on CONS_HOLD (safe scrolls) drops, and nothing takes its place; every other chance is as before */let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;if(!CONS_HOLD.has(k))drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got&&!CONS_HOLD.has('wsafe'))drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
@@ -9953,7 +9955,7 @@ function hurt(m,k=1,mag=0){if(P.voy)return;
 /* where a fallen hero wakes: the nearest village on the same land (in a dungeon, the land its entrance is on).
    솔빛 섬 -> 솔빛 마을, 화염의 섬 -> 잿불 마을, 서리 왕국 -> 서리성 마을, the mainland -> 여명의 마을 or 바람항, whichever is closer */
 function reviveSpot(){const ref=DLAY==1?DK:DLAY==2?TE:DLAY==3?SE:(window.FROSTDUN&&FROSTDUN.entrance&&FROSTDUN.entrance())||P,x=ref.x,y=ref.y,q=id(Math.max(0,Math.min(N-1,Math.floor(x))),Math.max(0,Math.min(N-1,Math.floor(y))));
-  if(isle1(x,y))return{x:C+1.5,y:C+2.5,n:'솔빛 마을'};if(ISL[q]==2)return{x:IKV.x+1.2,y:IKV.y+1.6,n:'서리성 마을'};if(ISL[q]==1)return{x:IVC.x+1.2,y:IVC.y+1.6,n:'잿불 마을'};
+  if(isle1(x,y))return{x:C+1.5,y:C+2.5,n:'솔빛 마을'};if(ISL[q]==2)return frostOpen()?{x:IKV.x+1.2,y:IKV.y+1.6,n:'서리성 마을'}:{x:DW.x+1.2,y:DW.y+1.6,n:'여명의 마을'};if(ISL[q]==1)return{x:IVC.x+1.2,y:IVC.y+1.6,n:'잿불 마을'};
   const dw=Math.hypot(x-DW.x,y-DW.y),hv=Math.hypot(x-HV.x,y-HV.y);return dw<=hv?{x:DW.x+1.2,y:DW.y+1.6,n:'여명의 마을'}:{x:HV.x+1.2,y:HV.y+1.6,n:'바람항'}}
 /* b343: a fallen hero comes back with a third of max HP and MP (b520: MP below level 10, see reviveMp) */
 function reviveHp(){return Math.max(1,Math.ceil(maxHp()/3))}
@@ -11069,7 +11071,7 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
 function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
   P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
   /* b526: the village greeting is for a new hero; one who comes back is told where they are */
-  log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
+  log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.${P.frostOut?' 서리 왕국은 아직 열리지 않아 여명의 마을로 모셨어요.':''}`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a')}
 // touch joystick
 const pad=$('pad'),knob=$('knob');let padId=null;
 function padSet(e){const r=pad.getBoundingClientRect();let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);const L=Math.hypot(x,y),mx2=48;if(L>mx2){x*=mx2/L;y*=mx2/L}knob.style.transform=`translate(${x}px,${y}px)`;joy.x=Math.abs(x)>8?x/mx2:0;joy.y=Math.abs(y)>8?y/mx2:0}
@@ -11210,7 +11212,7 @@ const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 8~17 사이로 랜
   benh:{name:'축복받은 무기 강화 주문서',price:240,desc:'무기를 +1~+3 무작위로 강화 · 지금은 최대 +3까지',key:'',get:()=>P.benh,add:n=>P.benh+=n,use:()=>startPick('w',1)},
   baenh:{name:'축복받은 방어구 강화 주문서',price:240,desc:'방어구를 +1~+3 무작위로 강화 · 지금은 최대 +3까지',key:'',get:()=>P.baenh,add:n=>P.baenh+=n,use:()=>startPick('a',1)},
   bjenh:{name:'축복받은 장신구 강화 주문서',price:320,desc:'장신구를 +1~+3 무작위로 강화 · +5부터는 단계마다 실패하면 증발',key:'',get:()=>P.bjenh,add:n=>P.bjenh+=n,use:()=>startPick('j',1)},
-  aticket:{name:'비행선 탑승권',price:700,desc:'솔빛 승강장 ↔ 서리 왕국 편도 탑승권 · 비행선이 내려와 있을 때 승강장 가운데로 가면 자동으로 탑승',key:'',get:()=>P.aticket,add:n=>P.aticket+=n,use:()=>toast('비행선이 내려와 있을 때 승강장 가운데로 가면 자동으로 탑승해요')},
+  aticket:{name:'비행선 탑승권',price:700,desc:'솔빛 승강장 ↔ 서리 왕국 편도 탑승권 · 비행선이 내려와 있을 때 승강장 가운데로 가면 자동으로 탑승',key:'',get:()=>P.aticket,add:n=>P.aticket+=n,use:()=>toast(frostOpen()?'비행선이 내려와 있을 때 승강장 가운데로 가면 자동으로 탑승해요':'서리 왕국이 열리면 쓸 수 있어요. 탑승권은 그대로 보관돼요')},
   ticket:{name:'배표',price:300,desc:'바람항 ↔ 화염의 섬 편도 배표 · 배가 정박해 있을 때 선착장 끝으로 가면 자동으로 탑승',key:'',get:()=>P.ticket,add:n=>P.ticket+=n,use:()=>toast('배가 정박해 있을 때 선착장 끝으로 가면 자동으로 탑승해요')}};
 SV.aticket='<ellipse cx="16" cy="12" rx="12" ry="6.5" fill="#f2e6c8" stroke="#6a4a24" stroke-width="1.2"/><path d="M6 12h20M9 8.4q7 3.6 14 0M9 15.6q7-3.6 14 0" stroke="#b08040" stroke-width=".9" fill="none"/><path d="M4 9l-2.6-3v12L4 15z" fill="#c8503a"/><rect x="12" y="19.5" width="8" height="4" rx="1" fill="#8a5a30" stroke="#4a2e14" stroke-width=".8"/><path d="M13 18.4v1.4M19 18.4v1.4" stroke="#4a2e14" stroke-width=".8"/>';
 SV.ticket='<rect x="4" y="9" width="24" height="14" rx="2" fill="#ecdcae" stroke="#5a3a1e" stroke-width="1.2"/><path d="M21 9v14" stroke="#5a3a1e" stroke-dasharray="2 1.5"/><path d="M8 18q4-5 9 0l-2 2h-5z" fill="#7a4a24"/><path d="M12.5 13v5" stroke="#5a3a1e"/><path d="M12.5 13.5l3 2.5h-3z" fill="#c83a2a"/>';
@@ -11468,7 +11470,7 @@ const STARTER=new Set(['w_dagger','w_iron','bw_hunt','st_oak','of_orb1','of_book
 let shopStarter=false;
 /* 초기 성장용 상점 판매 보류표. 아이템, 가격(매입/보유 가치), 드롭 및 장착 규칙은 유지한다.
    추후 개방은 아래 명시된 키만 검토해서 제거한다. */
-/* b655: safe scrolls are not sold while no enhancement can fail (cap +3); owned ones, their drops and prices stay */
+/* b655: safe scrolls are not sold while no enhancement can fail (cap +3), and b657: they do not drop either (운영자 결정 2026-12-27); owned ones stay */
 const CONS_HOLD=new Set(['wsafe','asafe']);
 const SHOP_HOLD=new Set([
   'w_shadow','w_great','w_claymore','w_tide','w_rune','w_dragon','bw_gale','bw_moon','st_aurora','st_astral','st_elder','st_constel','st_polar',
@@ -11793,7 +11795,7 @@ function gradArrive(){P.grad=1;try{zSeen.add(zoneOf(P.x,P.y))}catch(e){}SND.play
   P.pot+=10;P.ret=(P.ret||0)+2;P.gold+=200;
   log('솔빛 마을의 졸업 선물을 받았어요: 일반 물약 10개, 마을귀환주문서 2장, 금화 200','#ffd23f');
   log('여명의 마을은 이 길을 따라 동쪽에 있어요. 마을에서 채비하고 강 건너 더 넓은 땅으로 나아가 보세요.','#9fe4ff');save()}
-function openShop0(n){if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
+function openShop0(n){if(n.kind=='airship'&&!frostOpen()){const t='서리 왕국은 아직 열리지 않았어요. 하늘길이 열리면 비행선을 띄울게요.';log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}if(n.kind=='raft'){raftGo(n);return}if(n.kind=='hunt'){HUNTBOARD.open(n);return}if(n.kind=='talk'){n.si=((n.si??-1)+1)%n.say.length;const t=n.say[n.si];log(`${n.name}: ${t}`,'#f4d27a');toast(`${n.name}: ${t}`);return}shopTab='buy';sellArm='';SN={};shopStarter=!!n.starter;closeQty();closeBank();PK={};renderShop(n.kind);showUI('shopOv');log(`${n.name}: ${n.kind=='smith'||n.kind=='weapon'?'어서 오시오, 견습 모험가.':n.kind=='armor'?'어서 오게. 몸을 지킬 갑주를 골라 보게.':n.kind=='skill'?'배움에 늦은 때란 없다네.':n.kind=='acc'?'반짝이는 걸 찾으러 왔나요? 세트로 맞추면 더 빛나죠.':n.kind=='store'?'무엇을 맡기겠나? 잘 보관해 두지.':'어서 와요, 필요한 게 있나요?'}`,'#f4d27a')}
 /* equipping: rings fill the left hand first; a two-handed sword takes the shield off and blocks it */
 function bagOver(){const n=INV.bag.length-BAG_MAX;if(n>0)log(`가방이 ${n}칸 넘쳤지만 장비는 모두 가방에 그대로 있어요. ${BAG_MAX}칸 아래로 비우면 새 장비를 넣을 수 있어요.`,'#e9c27a')}
 function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;const k=INV.bag[i],it=IT(k);if(!it)return;let slot=it.slot;
@@ -13419,7 +13421,7 @@ function useTeleport(){if(!started||P.dead||P.warp)return;if(P.raft){toast('배 
 function useReturn(){if(!started||P.dead||P.warp)return;if(P.raft){toast('배 위에서는 주문서를 쓸 수 없어요');return}if(P.voy){toast(P.voy.air?'비행선 위에서는 주문서를 쓸 수 없어요':'배 위에서는 주문서를 쓸 수 없어요');return}if(P.ret<=0){log('마을귀환주문서가 없습니다.','#9c9');return}
   /* back to the nearest town: 잿불 마을 on the volcano island, otherwise whichever of 솔빛 마을 and 바람항 is closer (dungeon and tower floors come out at 솔빛) */
   const onIsl=DLAY==4?2:!DLAY&&P.x>=0&&P.y>=0&&P.x<N&&P.y<N&&ISL[id(P.x|0,P.y|0)];let tw;
-  if(onIsl==2)tw={x:IKV.x+.5,y:IKV.y+1.2,n:'서리성 마을'};else if(onIsl)tw={x:IVC.x,y:IVC.y+1,n:'잿불 마을'};else if(!DLAY&&!isle1(P.x,P.y))tw=Math.hypot(P.x-HV.x,P.y-HV.y)<Math.hypot(P.x-DW.x,P.y-DW.y)?{x:HV.x+.5,y:HV.y+1.5,n:'바람항'}:{x:DW.x+1.2,y:DW.y+1.2,n:'여명의 마을'};else tw={x:C+1.5,y:C+2.5,n:'솔빛 마을'};
+  if(onIsl==2)tw=frostOpen()?{x:IKV.x+.5,y:IKV.y+1.2,n:'서리성 마을'}:{x:DW.x+1.2,y:DW.y+1.2,n:'여명의 마을'};else if(onIsl)tw={x:IVC.x,y:IVC.y+1,n:'잿불 마을'};else if(!DLAY&&!isle1(P.x,P.y))tw=Math.hypot(P.x-HV.x,P.y-HV.y)<Math.hypot(P.x-DW.x,P.y-DW.y)?{x:HV.x+.5,y:HV.y+1.5,n:'바람항'}:{x:DW.x+1.2,y:DW.y+1.2,n:'여명의 마을'};else tw={x:C+1.5,y:C+2.5,n:'솔빛 마을'};
   let sp=null;for(let r=0;r<4&&!sp;r+=.5)for(let a=0;a<12&&!sp;a++){const x=tw.x+Math.cos(a*.524)*r,y=tw.y+Math.sin(a*.524)*r;if(!solid(x,y)&&!solid(x+.3,y+.3)&&!solid(x-.3,y-.3))sp={x,y}}if(DLAY==4)sp=tw;else if(!sp)sp={x:C+1.5,y:C+2.5};
   P.ret--;teleportTo(sp.x,sp.y,'#7fe0a0');log(`마을귀환주문서를 읽고 ${sp===tw||Math.hypot(sp.x-tw.x,sp.y-tw.y)<5?tw.n:'솔빛 마을'}(으)로 돌아왔습니다.`,'#9fe0b0');save()}
 /* ---------- ferry: Baram harbour <-> volcano island on a 10-minute real-time cycle ---------- */
@@ -13473,13 +13475,13 @@ const AST=aRouteAt(.004),AEND=aRouteAt(.996);
 const aphase=()=>(((Date.now()/1000+AOFF+137)%ACY)+ACY)%ACY;
 const aNext=ice=>{const ph=aphase(),t0=ice?ADK+AFLY:0;return ph>=t0&&ph<t0+ADK?0:((t0-ph)%ACY+ACY)%ACY};
 function airNow(){const ph=aphase(),ease=u=>u-Math.sin(u*6.283)/6.283,climb=u=>ALT0+(ALT1-ALT0)*Math.min(1,Math.min(u,1-u)/.16)**.8,bob=Math.sin(Date.now()/700)*2.2;
-  if(ph<ADK){const k=Math.max(0,Math.min(1,(ph-4)/16)),a=Math.atan2(-AST.hy,-AST.hx)+Math.PI*k;return{st:'dockA',x:AP.x,y:AP.y,hx:Math.cos(a),hy:Math.sin(a),alt:ALT0+bob,left:ADK-ph}}
+  if(ph<ADK||!frostOpen()/* 닫혀 있는 동안은 여명 비행장에 머문다 */){const k=frostOpen()?Math.max(0,Math.min(1,(ph-4)/16)):1,a=Math.atan2(-AST.hy,-AST.hx)+Math.PI*k;return{st:'dockA',x:AP.x,y:AP.y,hx:Math.cos(a),hy:Math.sin(a),alt:ALT0+bob,left:ADK-ph}}
   if(ph<ADK+AFLY){const u=(ph-ADK)/AFLY,p=aRouteAt(ease(u));return{st:'fly',dir:0,x:p.x,y:p.y,hx:p.hx,hy:p.hy,alt:climb(u)+bob,left:ADK+AFLY-ph}}
   if(ph<2*ADK+AFLY){const k=Math.max(0,Math.min(1,(ph-ADK-AFLY-4)/16)),a=Math.atan2(AEND.hy,AEND.hx)+Math.PI*k;return{st:'dockB',x:IKP.x,y:IKP.y,hx:Math.cos(a),hy:Math.sin(a),alt:ALT0+bob,left:2*ADK+AFLY-ph}}
   const u=(ph-2*ADK-AFLY)/AFLY,p=aRouteAt(1-ease(u));return{st:'fly',dir:1,x:p.x,y:p.y,hx:-p.hx,hy:-p.hy,alt:climb(u)+bob,left:ACY-ph}}
 const airPos=()=>{const v=P.voy,e=v.sail?(v.dir?AP:IKP):(v.dir?IKP:AP);return{x:e.x-1.6,y:e.y+.9}};
 function airStep(dt,manual,sx,sy){const b=AIR=airNow();aWarn=Math.max(0,aWarn-dt);const v=P.voy;
-  if(!v){const atA=Math.hypot(P.x-AP.x,P.y-AP.y)<1.25,atB=Math.hypot(P.x-IKP.x,P.y-IKP.y)<1.25;if(!atA&&!atB){aHold=0;return false}if(aHold)return false;
+  if(!v){if(!frostOpen()){if(!aWarn&&Math.hypot(P.x-AP.x,P.y-AP.y)<1.25){aWarn=8;toast('서리 왕국은 아직 열리지 않았어요')}return false}const atA=Math.hypot(P.x-AP.x,P.y-AP.y)<1.25,atB=Math.hypot(P.x-IKP.x,P.y-IKP.y)<1.25;if(!atA&&!atB){aHold=0;return false}if(aHold)return false;
     if(b.st!=(atA?'dockA':'dockB')){if(!aWarn){aWarn=8;toast(`비행선이 아직 없어요 · ${mmss(aNext(atB))} 뒤 도착`)}return false}
     if(!(P.aticket>0)){if(!aWarn){aWarn=8;toast('탑승권이 있어야 비행선에 탈 수 있어요 · 승강장 승무원에게 사세요');log('탑승권이 없어 비행선에 오를 수 없습니다.','#ffb080')}return false}
     P.aticket--;P.voy={air:1,dir:atA?0:1,sail:false,ox:.25,oy:0};{const ph=aphase(),go=(atA?ADK:2*ADK+AFLY)-5;if(b.left>5)AOFF+=go-ph}
@@ -13609,12 +13611,15 @@ if(window.HUNTBOARD)HUNTBOARD.apply({O,T,id,iso,solid,WATER,NPCS,mobs,MT,P:()=>P
 /* Hidden legacy shopkeepers and the existing board prop are not extra blockers.
    Keep live references, so the final shop/forge positions always agree with their pictures. */
 OBSTON=true;
+/* b658: 닫힌 서리 왕국(던전과 비행선 포함)에서 저장한 캐릭터는 여명의 마을에서 시작한다. 자리만 바꾸고 레벨, 경험치, 장비, 금화는 건드리지 않는다 */
+if(frostShut(P.x,P.y)){const f=freeNear(DW.x+1.2,DW.y+1.6);P.x=f.x;P.y=f.y;P.frostOut=true}
+if(!frostOpen())for(const n of NPCS){if(n.kind=='airship')n.title='서리 왕국행 비행선 · 준비 중';if(n.say)n.say=n.say.map(s=>s.replace('비행선을 타면 서리 왕국까지 단숨에 간다.','서리 왕국으로 가는 비행선이 뜰 날을 기다리고 있다. 아직은 하늘길이 닫혀 있지.').replace('비행선을 기다리신다면','비행선을 구경하시려면'))}
 /* b651: 나무나 기둥에 걸쳐 놓인 몬스터만 바로 옆 빈 자리(1.2칸 안)로 옮긴다. 난수는 쓰지 않는다 */
 if(!MENU)for(const l of [0,1,2,3,4])if(!l||LAYS[l])inLay(l,()=>{for(const m of mobs){if((m.lay||0)!==l||m.t.guard)continue;const o=m.pk?PKD:0,x=m.hx-o,y=m.hy;if(free(x,y,.22,true))continue;
   find:for(let r=.2;r<=1.2;r+=.2)for(let k=0;k<16;k++){const X=x+Math.cos(k*Math.PI/8)*r,Y=y+Math.sin(k*Math.PI/8)*r;if(free(X,Y,.3,true)){m.x=m.hx=m.tx=X+o;m.y=m.hy=m.ty=Y;break find}}}});
 NPC_BODIES=NPCS.filter(n=>n.kind!=='hunt'&&(!n.inside||n.inside.F)).concat(mobs.filter(m=>m.t&&m.t.guard));
 /* B-098 새 지도 (world/map2.js, 끄기 ?map2=0): 읽기만 함 */
-if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:()=>layOf(P),zone:()=>zoneOf(P.x,P.y)||'',zoom:()=>MMZ,showUI,closeUI,click:()=>SND.play('click'),/* 가게 안의 주인은 그 건물 한가운데에 표시 */at:n=>{const b=n.inside&&BLD.find(b=>b.npc===n);return b?b.n?[b.i+b.n/2-.5,b.j+b.n/2-.5]:[b.i+.7,b.j+.7]:[n.x,n.y]},
+if(window.MAP2&&!MENU)MAP2.apply({P:()=>P,safe:()=>town(P.x,P.y),NPCS,mobs,lay:()=>layOf(P),zone:()=>zoneOf(P.x,P.y)||'',zoom:()=>MMZ,shut:k=>k=='ice'&&!frostOpen(),showUI,closeUI,click:()=>SND.play('click'),/* 가게 안의 주인은 그 건물 한가운데에 표시 */at:n=>{const b=n.inside&&BLD.find(b=>b.npc===n);return b?b.n?[b.i+b.n/2-.5,b.j+b.n/2-.5]:[b.i+.7,b.j+.7]:[n.x,n.y]},
   routes:()=>MAP2.rt||(MAP2.rt={ship1:shipRoute(SHIPA,SHIPB).pts.map(p=>[p.x,p.y]),ship2:FROUTE.pts,air:AROUTE.pts,s1:[RFT1.x,RFT1.y],s2:[FNP.x+4,FNP.y],s3:[SHIPB.x,SHIPB.y],a:[AP.x,AP.y]}),
   /* 던전: 지금 층의 바닥 칸과 계단 자리만 빌려줌 (읽기만) */
   dng:()=>{const l=layOf(P);return{l,T,N,cave:CAVE,M:LAYS[l].M,f:l==1?dunR:l==2?towF:l==3?sdnR:fcvR,ports:DPORT.filter(p=>p.fl==l).map(p=>[p.x,p.y,p.lay?p.nm.replace(/^.*?(\d층).*$/,'$1'):'지상'])}}});
@@ -14681,7 +14686,7 @@ function drawNPCLabel(n){
   const line=(t,c,b)=>{ctx.font=`${b?'bold ':''}${fz.toFixed(2)}px "Gowun Dodum",sans-serif`;if(near&&bar){const w=ctx.measureText(t).width/2+2;if(X-w<HX+19&&X+w>HX-19&&ly+fz*.3>hT&&ly-fz*.95<hT+6)ly=hT-fz*.3}
     ctx.strokeText(t,X,ly);ctx.fillStyle=c;ctx.fillText(t,X,ly);ly-=fz*1.2};
   line(n.name,'#f3ead7');if(n.kind!='store')line(n.title,'#f0c35a',1);
-  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):(document.body.classList.contains('touch')?'눌러서 ':'F 또는 클릭: ')+(n.kind=='store'?'창고 열기':n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?'탑승권 사기':n.kind=='talk'?'대화하기':n.kind=='hunt'?'게시판 읽기':'상점 열기');ly-=fz*.1;line(t,'#bfe6a8')}
+  if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):(document.body.classList.contains('touch')?'눌러서 ':'F 또는 클릭: ')+(n.kind=='store'?'창고 열기':n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?(frostOpen()?'탑승권 사기':'대화하기'):n.kind=='talk'?'대화하기':n.kind=='hunt'?'게시판 읽기':'상점 열기');ly-=fz*.1;line(t,'#bfe6a8')}
 }
 /* ---------- new hunting-ground monsters (all original designs) ---------- */
 const MOBDRAW=(()=>{
@@ -16176,7 +16181,7 @@ function drawObj(o,i,j,X,Y,a){
     ctx.strokeStyle='rgba(255,236,190,.35)';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(X-31.5,Y-73.5,63,27,3);ctx.stroke();
     if(far){ctx.fillStyle='#2a1406';ctx.beginPath();ctx.moveTo(X-34,Y-60);ctx.lineTo(X-41,Y-60);ctx.lineTo(X-34,Y-66);ctx.closePath();ctx.fill()}
     ctx.textAlign='center';ctx.fillStyle='#2a1406';ctx.font='bold 8px "Gowun Dodum",sans-serif';ctx.fillText(far?'비행선 승강장':'서리 왕국행 비행선',X,Y-64);
-    ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now?'#a01808':'#1a2a50';ctx.fillText(now?'출발 '+mmss(b.left):'도착 '+mmss(aNext(false)),X,Y-51)}
+    ctx.font='bold 10px "Gowun Dodum",sans-serif';ctx.fillStyle=now&&frostOpen()?'#a01808':'#1a2a50';ctx.fillText(!frostOpen()?'운항 준비 중':now?'출발 '+mmss(b.left):'도착 '+mmss(aNext(false)),X,Y-51)}
   else if(o==39)drawThrone(X,Y);
   else if(o==2){const s=CK(ROCKS[Math.floor(h*6)]);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}
   else if(o==3&&DLAY==4)drawIcePillar(X,Y,h);else if(o==3){const s=PILLARS[Math.floor(h*3)];ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h)}

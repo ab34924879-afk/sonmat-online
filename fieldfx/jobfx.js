@@ -81,6 +81,8 @@ function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
   S.beam=mk(32,256,(g,w,h)=>{for(let i=0;i<w;i++){const d=Math.abs(i-15.5)/16,e=Math.pow(1-d,2.4);const q=g.createLinearGradient(0,h,0,0);
       q.addColorStop(0,`rgba(${p.c},${e})`);q.addColorStop(.5,`rgba(${p.c},${e*.5})`);q.addColorStop(1,`rgba(${p.c},0)`);g.fillStyle=q;g.fillRect(i,0,1,h)}
     const c=g.createLinearGradient(0,h,0,0);c.addColorStop(0,'rgba(255,255,250,.95)');c.addColorStop(.6,`rgba(${p.l},.4)`);c.addColorStop(1,`rgba(${p.l},0)`);g.fillStyle=c;g.fillRect(14,0,4,h)});
+  /* ?jobfx=3: the same column, but its foot thins out and fades into the ground instead of ending in a straight cut (no circle covers it there) */
+  S.beamG=mk(32,256,(g,w,h)=>{g.drawImage(S.beam,0,0);g.globalCompositeOperation='destination-in';const m=g.createLinearGradient(0,h,0,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.035,'rgba(0,0,0,.35)');m.addColorStop(.09,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=m;g.fillRect(0,0,w,h)});
   /* small mote: hard bright core, short halo */
   S.dot=mk(16,16,(g)=>{g.translate(8,8);g.fillStyle=rg(g,8,[[0,'rgba(255,255,255,1)'],[.28,`rgba(${p.l},.95)`],[.55,`rgba(${p.c},.45)`],[1,`rgba(${p.c},0)`]]);g.fillRect(-8,-8,16,16)});
   /* four-point glint */
@@ -140,7 +142,7 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
   ctx.restore()}
   /* column */
   if(t>1.3&&t<2.4){const u=(t-1.3)/1.1,up=Math.min(1,(t-1.3)/.18),a=(t<1.55?1:1-sm(1.55,2.4,t))*F,bw=34-18*sm(1.55,2.3,t),bh=150*up;
-    img(S.beam,-bw*1.3,-bh*.75,bw*2.6,bh*.75+3,.28*a);img(S.beam,-bw/2,-bh,bw,bh+3,.9*a)}
+    const B=GLT?S.beamG:S.beam,ft=GLT?9:3;img(B,-bw*1.3,-bh*.75,bw*2.6,bh*.75+ft,.28*a);img(B,-bw/2,-bh,bw,bh+ft,.9*a)}
   motes(st,t,S,-1,F);
   ctx.restore()}
 

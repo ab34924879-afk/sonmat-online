@@ -13,10 +13,13 @@
    그림은 처음 한 번 직업별로 작은 캔버스에 구워 두고 매 프레임은 drawImage와 짧은 선만 그림. 폰·저화질에서 알갱이 수를 줄임.
    빌드 489: 실기기 확인용으로 기본 OFF. 주소 뒤에 ?jobfx=1 이 있을 때만 켜짐(그 밖에는 예전 전직: 금빛 알갱이 + '전직!' 글자). 기본 ON 전환은 운영자 최종 승인 뒤. */
 (function(){'use strict';
-if(!/[?&]jobfx=[12]\b/.test(location.search)){window.JOBFX=null;return}
+if(!/[?&]jobfx=[123]\b/.test(location.search)){window.JOBFX=null;return}
 /* B-048 2차 시안 (?jobfx=2, 운영자 의견 2026-12-27): 둥근 마법진 대신 벼락비처럼 바닥을 기는 잔번개와, 바닥에서 올라오는 오로라 장막 속에서 변신.
    교체 시점·각성 자세·직업 이름·효과음·지키는 것은 1차와 같음. 장막은 직업별로 한 번 구운 세로 띠 그림을 몇 조각으로 나눠 물결치게 찍을 뿐이라 매 프레임 그라데이션·블러 없음. */
 let AUR=/[?&]jobfx=2\b/.test(location.search);
+/* B-048 3차 시안 (?jobfx=3, 운영자 의견 2026-12-27): 1차 연출 그대로(빛 기둥, 교체 시점, 자세, 이름, 소리)에서 둥근 마법진, 동그란 빛 구슬, 나뭇잎, 원형 파동을 빼고
+   자연스러운 반짝임으로 바꿈. 반짝임은 직업별로 한 번 구운 네 갈래 별빛 그림(가는 빛살, 글로우 없음)을 크기만 바꿔 찍음. */
+let GLT=/[?&]jobfx=3\b/.test(location.search);
 const AUC={knight:['255,250,222','255,204,84','255,140,80'],elf:['232,255,240','64,228,150','70,200,255'],mage:['246,240,255','150,124,255','236,104,226']};
 const T_SWAP=1.55,T_DONE=3.0,T_END=4.2,T_POSE=3.45,T_IDLE=3.6;
 let clock=()=>performance.now()/1000;
@@ -83,6 +86,9 @@ function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
   /* four-point glint */
   S.star=mk(32,32,(g)=>{g.translate(16,16);g.fillStyle=rg(g,10,[[0,`rgba(${p.l},.8)`],[1,`rgba(${p.c},0)`]]);g.fillRect(-16,-16,32,32);g.fillStyle='rgba(255,255,250,1)';
     g.beginPath();g.moveTo(0,-15);g.lineTo(1.4,-1.4);g.lineTo(15,0);g.lineTo(1.4,1.4);g.lineTo(0,15);g.lineTo(-1.4,1.4);g.lineTo(-15,0);g.lineTo(-1.4,-1.4);g.closePath();g.fill()});
+  /* twinkle: four long thin rays and four short ones round a small white core; no glow, so it stays crisp at 1x */
+  S.tw=mk(32,32,(g)=>{g.translate(16,16);const ray=(L,w,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,-L);g.lineTo(w,-w);g.lineTo(L,0);g.lineTo(w,w);g.lineTo(0,L);g.lineTo(-w,w);g.lineTo(-L,0);g.lineTo(-w,-w);g.closePath();g.fill()};
+    g.save();g.rotate(.785);ray(8,1.1,`rgba(${p.c},.85)`);g.restore();ray(15.5,2.2,`rgba(${p.c},1)`);ray(12,1.1,`rgba(${p.l},1)`);g.fillStyle='#fff';g.beginPath();g.arc(0,0,1.7,0,6.283);g.fill()});
   S.pool=mk(64,64,(g)=>{g.translate(32,32);g.fillStyle=rg(g,32,[[0,`rgba(${p.c},.75)`],[.55,`rgba(${p.c},.25)`],[1,`rgba(${p.c},0)`]]);g.fillRect(-32,-32,64,64)});
   if(cls=='elf'){/* two leaf shapes, solid with a dark edge so they read on grass */
     S.leaf=['#6fdc8e','#c8e86a','#3fb874'].map(col=>mk(18,12,(g)=>{g.translate(9,6);g.fillStyle=col;g.strokeStyle='rgba(16,52,28,.9)';g.lineWidth=1;
@@ -108,15 +114,20 @@ function tick(){for(const st of LIVE){const t=clock()-st.t0;if(t>=T_SWAP-.05&&!s
 /* ---------- drawing helpers ---------- */
 let ctx=null,lite=false,cur=null,clipOn=0;
 const img=(c,x,y,w,h,a)=>{if(a<=.01)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(c,x,y,w,h)};
+/* one twinkle centred on x,y: z = half size; it breathes with its own phase so a field of them glitters instead of pulsing together */
+let SC=null;function tw(x,y,z,a,ph){if(a<=.01||z<.5)return;const k=.55+.45*Math.abs(Math.sin(clock()*7+ph*5.3));z*=k;ctx.globalAlpha=Math.min(1,a*(.6+.4*k));ctx.drawImage(SC.tw,x-z,y-z,z*2,z*2)}
+/* in ?jobfx=3 every round light becomes a twinkle */
+function dotI(x,y,w,h,a){if(GLT)tw(x+w/2,y+h/2,w*.75,a,x*.37+y*.71);else img(SC.dot,x,y,w,h,a)}
 function fadeOf(st,t){return st.cut?Math.max(0,1-(t-st.cut)/.3):1}
 
 /* back half: drawn under the hero sprite (origin at the feet) */
-function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);if(F<=0)return;
+function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=SC=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);if(F<=0)return;
   tick();
   ctx.save();ctx.globalCompositeOperation='lighter';
   if(AUR){backA(st,t,S,p,F);ctx.restore();melt(st,t,F);return}
   /* ground: pool, circle drawn round once, then flaring at the finish and fading */
   const ca=(t<.15?t/.15:1)*(1-sm(3.5,T_END,t))*F,R=(34+6*eo(t/.8)+(t>T_DONE?10*eo((t-T_DONE)/.35):0));
+  if(GLT){glint(st,t,F);if(t>=T_DONE)waveG(st,t-T_DONE,p,F)}else{
   ctx.save();ctx.scale(1,.5);
   img(S.pool,-R*1.5,-R*1.5,R*3,R*3,.32*ca*(1+.6*Math.max(0,1-Math.abs(t-T_DONE)/.4)));
   const rot=t*.35+(t>T_DONE?(t-T_DONE)*.8:0),sweep=Math.min(1,eo(t/.85));
@@ -126,7 +137,7 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
   if(sweep<1){const a=-1.5708+sweep*6.283;img(S.star,Math.cos(a)*R*.94-7,Math.sin(a)*R*.94-7,14,14,F)}
   /* finishing waves on the ground */
   if(t>=T_DONE)wave(st,t-T_DONE,S,p,F);
-  ctx.restore();
+  ctx.restore()}
   /* column */
   if(t>1.3&&t<2.4){const u=(t-1.3)/1.1,up=Math.min(1,(t-1.3)/.18),a=(t<1.55?1:1-sm(1.55,2.4,t))*F,bw=34-18*sm(1.55,2.3,t),bh=150*up;
     img(S.beam,-bw*1.3,-bh*.75,bw*2.6,bh*.75+3,.28*a);img(S.beam,-bw/2,-bh,bw,bh+3,.9*a)}
@@ -134,16 +145,16 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
   ctx.restore()}
 
 /* front half: over the hero sprite */
-function front(c,lq,mob){if(clipOn){c.restore();clipOn=0}const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
+function front(c,lq,mob){if(clipOn){c.restore();clipOn=0}const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=SC=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
   ctx.save();ctx.globalCompositeOperation='lighter';
   if(F>0&&AUR){wisps(st,t,1,F);seam(st,t,F)}
   if(F>0&&!AUR){motes(st,t,S,1,F);
     /* the change itself: a short flash on the body as the column peaks, kept small so the new look shows at once */
-    {const u=(t-(T_SWAP-.06))/.3;if(u>0&&u<1){const z=26+10*u;img(S.pool,-z,-34-z,z*2,z*2,(1-u)*(1-u)*.75*F);img(S.dot,-6,-60-u*20,12,12,(1-u)*F)}}
+    {const u=(t-(T_SWAP-.06))/.3;if(u>0&&u<1){const z=26+10*u;if(GLT)tw(0,-36,20*(1-u)+6,(1-u)*F,0);else img(S.pool,-z,-34-z,z*2,z*2,(1-u)*(1-u)*.75*F);dotI(-6,-60-u*20,12,12,(1-u)*F)}}
     /* class glints at the raised weapon */
     if(st.swapped&&t>T_SWAP&&t<3.5){const g=GL[st.cls],pa=sm(T_SWAP,T_SWAP+.25,t)*(1-sm(3.2,3.5,t))*F,pul=1+.25*Math.sin(t*12);
-      if(st.cls=='mage'&&S.mini&&!(t>=T_DONE&&t<3.3)){ctx.save();ctx.translate(g[0],g[1]);ctx.scale(1,.55);ctx.rotate(t*1.6);const z=9+2*sm(T_SWAP,2.2,t)+(t>T_DONE?6*eo((t-T_DONE)/.3):0);img(S.mini,-z,-z,z*2,z*2,pa*(t>T_DONE?.5:1));ctx.restore()}
-      if(st.cls!='elf'&&!(st.cls=='mage'&&t>=T_DONE&&t<3.3)){const z=(st.cls=='knight'?8:5)*pul*(t>T_DONE-.15&&t<T_DONE+.2?1.6:1);img(S.star,g[0]-z,g[1]-z,z*2,z*2,pa)}}}
+      if(st.cls=='mage'&&S.mini&&!GLT&&!(t>=T_DONE&&t<3.3)){ctx.save();ctx.translate(g[0],g[1]);ctx.scale(1,.55);ctx.rotate(t*1.6);const z=9+2*sm(T_SWAP,2.2,t)+(t>T_DONE?6*eo((t-T_DONE)/.3):0);img(S.mini,-z,-z,z*2,z*2,pa*(t>T_DONE?.5:1));ctx.restore()}
+      if((GLT||st.cls!='elf')&&!(st.cls=='mage'&&t>=T_DONE&&t<3.3)){const z=(st.cls=='knight'?8:5)*pul*(t>T_DONE-.15&&t<T_DONE+.2?1.6:1);if(GLT)tw(g[0],g[1],z*1.1,pa,1);else img(S.star,g[0]-z,g[1]-z,z*2,z*2,pa)}}}
   ctx.restore();
   /* the class name over the head, sharp text (normal blending) */
   if(t>T_DONE-.1)title(st,t-(T_DONE-.1),p);
@@ -214,27 +225,39 @@ const GL={knight:[-6,-60],elf:[2,-36],mage:[-11,-53]};
 function motes(st,t,S,side,F){const n=lite?9:16,seed=st.seed;
   /* ① motes rising from the circle's edge */
   for(let i=0;i<n;i++){const d=hash(seed+i)*1.1,tt=t-d;if(tt<0||tt>1.3)continue;const th=hash(seed+i*7)*6.283,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
-    const u=tt/1.3,r=38*(1-u*.25),x=Math.cos(th)*r,y=sn*r*.5-u*(46+hash(seed+i*3)*26),z=3+hash(seed+i*5)*2.5;img(S.dot,x-z,y-z,z*2,z*2,Math.sin(u*3.1416)*F*(side>0?1:.75))}
+    const u=tt/1.3,r=38*(1-u*.25),x=Math.cos(th)*r,y=sn*r*.5-u*(46+hash(seed+i*3)*26),z=3+hash(seed+i*5)*2.5;dotI(x-z,y-z,z*2,z*2,Math.sin(u*3.1416)*F*(side>0?1:.75))}
   /* ② the spiral: strands climbing round the hero, each a head with a short tail (the aurora takes its place in ?jobfx=2) */
-  const ns=AUR?0:lite?2:3,tl=lite?3:5;
+  const ns=AUR?0:lite?2:3,tl=GLT?2:lite?3:5;
   for(let j=0;j<ns;j++)for(let q=0;q<tl;q++){const tt=t-1.0-j*.08-q*.035;if(tt<0||tt>1.15)continue;const u=tt/1.15,th=j/ns*6.283+u*9,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
-    const r=24-u*8,x=Math.cos(th)*r,y=sn*r*.42-u*78-4,z=(q?2.6:4)*(1-q/tl*.5),a=Math.sin(Math.min(1,u*1.3)*3.1416)*(1-q/tl)*F;img(S.dot,x-z,y-z,z*2,z*2,a)}
+    const r=24-u*8,x=Math.cos(th)*r,y=sn*r*.42-u*78-4,z=(q?2.6:4)*(1-q/tl*.5),a=Math.sin(Math.min(1,u*1.3)*3.1416)*(1-q/tl)*F;dotI(x-z,y-z,z*2,z*2,a)}
   /* ③ class motif while the new hero holds the pose */
   if(t>T_SWAP&&t<3.5){const pa=sm(T_SWAP,1.8,t)*(1-sm(3.1,3.5,t))*F;
     if(st.cls=='knight'){/* gold sparks drifting up from the shoulders, thin vertical streaks */
       const m=lite?5:9;for(let i=0;i<m;i++){const per=.7,tt=((t-T_SWAP+hash(seed+i)*per)%per)/per,th=hash(seed+i*11)*6.283,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
-        const x=Math.cos(th)*(14+hash(seed+i*2)*10),y=sn*6-20-tt*60;if(i%3==0){ctx.globalAlpha=pa*(1-tt)*.9;ctx.strokeStyle=`rgba(${PAL.knight.l},1)`;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x,y);ctx.stroke()}else img(S.dot,x-2.5,y-2.5,5,5,pa*(1-tt))}}
+        const x=Math.cos(th)*(14+hash(seed+i*2)*10),y=sn*6-20-tt*60;if(i%3==0){ctx.globalAlpha=pa*(1-tt)*.9;ctx.strokeStyle=`rgba(${PAL.knight.l},1)`;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y+12);ctx.lineTo(x,y);ctx.stroke()}else dotI(x-2.5,y-2.5,5,5,pa*(1-tt))}}
     else if(st.cls=='elf'){/* wind: leaves turning round the hero on a rising helix, two thin wind arcs */
       const m=lite?7:12;for(let i=0;i<m;i++){const th=i/m*6.283+(t-T_SWAP)*(4.2+hash(seed+i)*1.4),sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
         const r=24+hash(seed+i*3)*10,x=Math.cos(th)*r,y=sn*r*.42-8-((i*13)%40)-Math.sin(t*2+i)*4,L=S.leaf[i%3];
+        if(GLT){tw(x,y,3.5+hash(seed+i*7)*2.5,pa*(side>0?1:.85),i);continue}
         ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa*(side>0?1:.85);ctx.translate(x,y);ctx.rotate(th*1.7+i);ctx.drawImage(L,-6,-4,12,8);ctx.restore()}
       /* two thin wind arcs round the legs and hips, split so the front part passes in front of the body and the back part behind it */
       ctx.lineWidth=1.1;ctx.strokeStyle=`rgba(${PAL.elf.l},1)`;for(let k=0;k<2;k++){const a0=(t-T_SWAP)*5+k*3.1416,yy=-8-k*20,rx=27-k*4,ry=10-k*2;ctx.globalAlpha=pa*.55;ctx.beginPath();let on=false;
         for(let q=0;q<=10;q++){const a=a0+q/10*1.3;if((Math.sin(a)<0?-1:1)!=side){on=false;continue}const x=Math.cos(a)*rx,y=yy+Math.sin(a)*ry;if(on)ctx.lineTo(x,y);else{ctx.moveTo(x,y);on=true}}ctx.stroke()}}
     else{/* stars orbiting the staff tip, the ground circle answers with a second faint ring */
       const g=GL.mage,m=lite?4:7;for(let i=0;i<m;i++){const th=i/m*6.283+t*3.2,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;const r=12+4*Math.sin(t*4+i);
-        img(S.dot,g[0]+Math.cos(th)*r-2.5,g[1]+sn*r*.5-2.5,5,5,pa)}}}}
+        dotI(g[0]+Math.cos(th)*r-2.5,g[1]+sn*r*.5-2.5,5,5,pa)}}}}
 
+/* ?jobfx=3 ground: instead of a circle, glints wink on and off over the ground round the feet; the patch they cover grows a little,
+   is fullest at the change and flares once more at the finish. Every glint lives about half a second and comes back somewhere else */
+function glint(st,t,F){const env=(t<.15?t/.15:1)*(1-sm(3.3,T_END,t))*F;if(env<=0)return;const n=lite?20:34,R=20+30*eo(t/1.2)+(t>T_DONE?16*eo((t-T_DONE)/.4):0),
+    boost=1+.6*Math.max(0,1-Math.abs(t-T_SWAP)/.4)+.5*Math.max(0,1-Math.abs(t-T_DONE)/.35);
+  for(let i=0;i<n;i++){const per=.45+hash(st.seed+i)*.35,tt=t+hash(st.seed+i*3)*per;const k=Math.floor(tt/per),u=(tt-k*per)/per,sd=st.seed+i*41+k*17;
+    const an=hash(sd)*6.283,r=R*(.25+.75*Math.sqrt(hash(sd+1))),z=(2.6+hash(sd+2)*3.8)*Math.sin(u*3.1416);
+    tw(Math.cos(an)*r,Math.sin(an)*r*.5,z,env*boost*Math.sin(u*3.1416),sd)}}
+/* ?jobfx=3 finish: a spray of glints thrown out over the ground and up into the air; the knight keeps its short gold rays */
+function waveG(st,u,p,F){const v=u/1.0;if(v>=1)return;const n=lite?16:28;
+  for(let i=0;i<n;i++){const an=i/n*6.283+hash(st.seed+i*7)*.5,sp=50+hash(st.seed+i)*60,up=hash(st.seed+i*5)*50,e=eo(v);
+    tw(Math.cos(an)*(18+sp*e),Math.sin(an)*(18+sp*e)*.5-up*e+20*v*v,(7-3.5*v)*(.7+.5*hash(st.seed+i*9)),(1-v)*F,i)}}
 /* ④ the closing wave on the ground (already squashed 1:2) */
 function wave(st,u,S,p,F){const sh=st.cls;ctx.lineCap='round';
   if(sh=='knight'){/* gold shockwave: two crisp rings and short rays */
@@ -289,5 +312,5 @@ window.JOBFX={on:true,PAL,
   /* test harness only: drive the clock by hand for frame-by-frame captures */
   setClock(f){clock=f||(()=>performance.now()/1000)},
   /* test harness only: switch between the round circle (1) and the aurora (2) for side-by-side captures */
-  setMode(m){AUR=m==2}};
+  setMode(m){AUR=m==2;GLT=m==3}};
 })();

@@ -65,8 +65,8 @@ const URI={},uri=k=>URI[k]||(URI[k]='data:image/svg+xml,'+encodeURIComponent(A[k
 const css=document.createElement('style');css.textContent=`
 #buffs.bfa{gap:4px}#buffs.bfa div{gap:4px;padding:1px 6px 1px 1px;border-color:rgba(214,176,106,.45);color:#efe6d2;font-size:11.500px;font-variant-numeric:tabular-nums}
 #buffs.bfa img{width:25px;height:25px;display:block;flex:none}
-#buffs.bfb{gap:3px}#buffs.bfb div{flex-direction:column;gap:0;padding:0;background:none;border:0;border-radius:0;color:#fff6e2;font-size:11px;line-height:13px;font-weight:600;min-width:32px;font-variant-numeric:tabular-nums;text-shadow:-1px 0 #0a0806,1px 0 #0a0806,0 -1px #0a0806,0 1px #0a0806}
-#buffs.bfb img{width:31px;height:31px;display:block;flex:none}`;document.head.appendChild(css);
+#buffs.bfb{gap:2px;max-width:min(460px,50vw)}#buffs.bfb div{flex-direction:column;gap:0;padding:0;background:none;border:0;border-radius:0;color:#fff6e2;font-size:9.5px;line-height:10px;font-weight:600;min-width:22px;font-variant-numeric:tabular-nums;text-shadow:-1px 0 #0a0806,1px 0 #0a0806,0 -1px #0a0806,0 1px #0a0806}
+#buffs.bfb img{width:22px;height:22px;display:block;flex:none}#buffs.bfb span{margin-top:-3px;position:relative}`;document.head.appendChild(css);
 let key='',els=[];
 window.BUFFUI={A,draw(box,list){const l=list.filter(b=>A[b.kind]),k=l.map(b=>b.kind).join();if(k!==key||els.length&&!els[0].isConnected){key=k;box.className=MODE=='b'?'bfb':'bfa';box.textContent='';els=l.map(b=>{const d=document.createElement('div'),i=new Image(),t=document.createElement('span');d.title=NM[b.kind];i.alt=NM[b.kind];i.draggable=false;i.src=uri(b.kind);d.append(i,t);box.append(d);return t})}
   l.forEach((b,n)=>{const t=Math.ceil(b.t),s=b.kind=='curse'?t+'':Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(els[n].textContent!==s)els[n].textContent=s})}};

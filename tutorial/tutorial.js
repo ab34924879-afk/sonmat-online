@@ -58,7 +58,7 @@ const css=`
 #tutCard.side .tIn{padding:7px 10px 8px}#tutCard.side .tTx{display:block}#tutCard.side h4{font-size:14.5px;letter-spacing:0}
 #tutCard.side p{word-break:keep-all}#tutCard.side .tB{flex-direction:row-reverse;justify-content:flex-start;gap:7px;margin-top:6px}#tutCard.side .tB button{position:relative;min-height:34px;padding:3px 11px}#tutCard.side .tB button.go{flex:1}
 #tutCard.side .tK{letter-spacing:.04em;white-space:nowrap}#tutCard.side .tDots{gap:3px;margin-right:54px}#tutCard.side .tDots i{width:5px;height:5px}
-#tutCard.free,#tutCard.free.on{transform:none!important}#tutCard.side.end .tK{display:none}#tutCard.side.end h4{margin-top:0}
+#tutCard.free,#tutCard.free.on{transform:none!important}#tutCard.free .tDots{margin-right:78px}#tutCard.side.end .tK{display:none}#tutCard.side.end h4{margin-top:0}
 /* low screens: the buttons move beside the text */
 #tutCard.side.wide .tTx{padding-right:88px}#tutCard.side.wide .tB{position:absolute;right:9px;bottom:8px;width:80px;margin:0;flex-direction:column-reverse;gap:6px}#tutCard.side.wide .tB:empty{display:none}#tutCard.side.wide.end .tIn{box-sizing:border-box;min-height:94px}#tutCard.side.wide.end h4{white-space:nowrap;font-size:13px}#tutCard.side.wide .tB button{width:100%;min-height:36px;padding:3px 4px;letter-spacing:0;flex:none}
 @media (prefers-reduced-motion:reduce){#tutRing{animation:none}#tutCard{transition:none}}

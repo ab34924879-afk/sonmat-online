@@ -8480,22 +8480,38 @@ const DGATE=(()=>{const RD=[[431,848],[431,802],[428,794],[428,774],[430,769],[4
 const USTAIR=(()=>{const L={1:[DUP1,DUP2],3:[SUP1,SUP2],4:[FU1,FU2,FU3]},U=()=>window.STAIRS&&STAIRS.UP,CW=.36,TOP=-.4,END=-.58;
   const at=(x,y,r)=>{if(!DLAY||!U())return null;for(const g of DLAY==2?T1U?[T1U]:[]:L[DLAY]||[]){const a=x-g.x-.5,b=y-g.y-.5;if(Math.abs(a)<r&&Math.abs(b)<r)return[a,b,g]}return null};
   const on=(x,y)=>{const p=at(x,y,1);return p&&Math.abs(p[0])<U().SW&&p[1]<U().F&&p[1]>U().B-.1?p:null};
-  return{at,hit(x,y,r){const p=at(x,y,2);if(!p)return false;const[a,b]=p,u=U();return Math.abs(a)<u.WL+r&&b<u.F+r&&b>u.G-r&&(Math.abs(a)>CW||b<END)},
+  /* is the picture of g's steps or doorway at the ground spot m,n (tiles from its middle) */
+  const pic=(m,n)=>{const u=U(),X=(m-n)*HW,Y=(m+n)*HH;if(Math.abs(m)<u.SW+.1&&n<u.F+.1&&n>u.G)return true;
+    for(let k=0;k<=8;k++){const v=u.F-(u.F-u.B)*k/8,z=u.H*k/8,A=X/HW+v;if(Math.abs(A)<u.SW&&Math.abs((A+v)*HH-z-Y)<6)return true}
+    const A=X/HW+u.B,z=(A+u.B)*HH-Y;return Math.abs(A)<.4&&z>u.H-4&&z<u.H+48};
+  let PR=null,UPH=false;/* UPH: already on the way up, so a held pointer near the edge does not turn the hero back and forth */
+  return{at,
+    /* the pointer went down on the ground at tx,ty. While it is held the view moves with the hero and the picture slides under the pointer, so whether the stairs were meant is settled here */
+    press(tx,ty,px,py){UPH=false;const p=at(tx,ty,4);PR=p&&pic(p[0],p[1])?{g:p[2],x:px,y:py}:null},
+    hit(x,y,r){const p=at(x,y,2);if(!p)return false;const[a,b]=p,u=U();return Math.abs(a)<u.WL+r&&b<u.F+r&&b>u.G-r&&(Math.abs(a)>CW||b<END)},
     in(x,y,q){const p=on(x,y);return!!p&&p[2]===at(q.x,q.y,.1)[2]&&p[1]<TOP},
     /* height of the steps under the feet, px */
     z(x,y){const p=on(x,y),u=U();return p?Math.min(1,(u.F-p[1])/(u.F-u.B))*u.H:0},
     d(x,y){const p=on(x,y);return p?p[2].x+p[2].y+1.01:x+y},
     rail(x,y,list){const p=on(x,y);if(p){const g=p[2];list.push({d:g.x+g.y+1.02,k:9,f(c){const[X,Y]=iso(g.x,g.y);STAIRS.rail(c,DLAY,X,Y+HH,time)}})}},
-    /* a click on the steps or the doorway: round to the foot, then straight up. From the steps to anywhere else: down to the foot first */
-    way(x,y,tx,ty){const h=at(x,y,5);if(!h)return null;const[a,b,g]=h,u=U(),W=(m,n)=>[g.x+.5+m,g.y+.5+n],m=tx-g.x-.5,n=ty-g.y-.5,X=(m-n)*HW,Y=(m+n)*HH;
-      let hit=Math.abs(m)<u.SW+.1&&n<u.F+.1&&n>u.G;
-      if(!hit)for(let k=0;k<=8&&!hit;k++){const v=u.F-(u.F-u.B)*k/8,z=u.H*k/8,A=X/HW+v;hit=Math.abs(A)<u.SW&&Math.abs((A+v)*HH-z-Y)<6}
-      if(!hit){const A=X/HW+u.B,z=(A+u.B)*HH-Y;hit=Math.abs(A)<.4&&z>u.H-4&&z<u.H+48}
-      const chan=Math.abs(a)<.5&&b<1.15&&b>u.B-.1;
-      if(!hit)return chan?W(0,1.3):null;
-      if(chan||Math.abs(a)<.3&&b<1.7&&b>0)return W(0,END+.05);if(b>=1.13)return W(0,1.24);
-      const clear=s=>{for(let v=Math.min(b,0);v<=1.2;v+=.2)if(!free(...W(s*1.2,v),.26,false))return false;return true};let s=a<0?-1:1;if(Math.abs(a)<1.1&&!clear(s)&&clear(-s))s=-s;
-      return Math.abs(a)<1.1?W(s*1.2,Math.min(b,-1.2)):W(s*1.2,1.24)},
+    /* a click on the steps or the doorway: round to the foot, then straight up. From the steps to anywhere else: down to the foot first,
+       then round the outside of the stairs by the shortest open side (b689: before, a spot behind the stairs drew the hero straight back
+       onto the steps and down again without end). mob: walking up to a monster, so never climb and leave the floor */
+    way(x,y,tx,ty,mob){const h=at(x,y,5);if(!h)return null;const[a,b,g]=h,u=U(),W=(m,n)=>[g.x+.5+m,g.y+.5+n],m=tx-g.x-.5,n=ty-g.y-.5;
+      const hit=!mob&&(groundHold?!!PR&&PR.g===g&&Math.hypot(holdPos.x-PR.x,holdPos.y-PR.y)<40||Math.abs(a)<.3&&b<1.7&&b-n>(UPH?1.5:3)*Math.abs(m-a):pic(m,n));UPH=hit;
+      const r=.26,sx=u.WL+r,y1=u.F+r,y0=u.G-r,inside=Math.abs(a)<sx&&b<y1&&b>y0;
+      if(hit&&(inside||Math.abs(a)<.3&&b<1.7&&b>0))return W(0,END+.05);
+      if(inside)return W(Math.max(.02-CW,Math.min(CW-.02,a)),y1+.18);
+      /* q: where to go, outside the stairs. A spot under the stairs becomes the nearest spot beside them */
+      let q=hit?[0,y1+.12]:[m,n];if(!hit&&Math.abs(m)<sx&&n<y1&&n>y0){const e=[sx-Math.abs(m),y1-n,n-y0],k=e.indexOf(Math.min(...e));q=k==0?[(m<0?-1:1)*(sx+.05),n]:[m,k==1?y1+.05:y0-.05]}
+      /* does the straight line from c to d run through the stairs */
+      const cut=(c,d)=>{let t0=0,t1=1;for(const[p,v,lo,hi]of[[c[0],d[0]-c[0],-sx,sx],[c[1],d[1]-c[1],y0,y1]]){if(Math.abs(v)<1e-9){if(p<=lo||p>=hi)return false;continue}const e=(lo-p)/v,f=(hi-p)/v;t0=Math.max(t0,Math.min(e,f));t1=Math.min(t1,Math.max(e,f))}return t1-t0>1e-6};
+      const s=[a,b];if(!cut(s,q))return hit?W(...q):q[0]===m&&q[1]===n?null:W(...q);
+      /* .1 out: a wall on the next tile line (1.5) is still passed when the hero is a little off */
+      const C=[[-sx-.1,y1+.1],[sx+.1,y1+.1],[sx+.1,y0-.1],[-sx-.1,y0-.1]],len=(c,d)=>Math.hypot(c[0]-d[0],c[1]-d[1]),
+        open=(c,d)=>{const k=Math.ceil(len(c,d)/.2)||1;for(let i=0;i<=k;i++)if(!free(...W(c[0]+(d[0]-c[0])*i/k,c[1]+(d[1]-c[1])*i/k),r,false))return false;return true};
+      let best=null,bl=1e9;for(let i=0;i<4;i++)if(len(s,C[i])>.085&&!cut(s,C[i])&&open(s,C[i]))for(const o of[1,3]){let l=len(s,C[i]);for(let k=0,c=i;k<4;k++){if(!cut(C[c],q)){l+=len(C[c],q);if(l<bl){bl=l;best=C[i]}break}const d=(c+o)%4;if(!open(C[c],C[d]))break;l+=len(C[c],C[d]);c=d}}
+      return best?W(...best):null},
     /* the steps themselves carry the hero, whatever tile lies under their upper end */
     ok(x,y){const p=at(x,y,2);return!!p&&Math.abs(p[0])<=CW&&p[1]>=END&&p[1]<U().F-.2}}})();
 /* A character occupies a square of half-width r. Checking only the four corners
@@ -9053,6 +9069,10 @@ const SKEY0='ashen-frontier-proto-v1',AKEY='ashen-frontier-accounts';
 const ACCTS=(()=>{try{return JSON.parse(localStorage.getItem(AKEY)||'{}')||{}}catch(e){return{}}})();
 /* Firebase project for cloud saves (public web config, safe to ship). Empty = device-only saves like before. */
 const FB={apiKey:'AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw',projectId:'sonmat-online'};
+/* when the way party heals work changes on the live server (B-238), sign-ins from before that moment are shut out by the database rules, so a page still open with the old build can no
+   longer see or heal its party. A page with this build signs in again by itself. Seconds, 0 = off */
+const AUTH_MIN=0;
+if(AUTH_MIN)try{const s=JSON.parse(sessionStorage.getItem('af-cloud')||'null');if(s&&!(JSON.parse(atob(s.tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).auth_time>=AUTH_MIN))sessionStorage.removeItem('af-cloud')}catch(e){sessionStorage.removeItem('af-cloud')}
 const ACCT=(()=>{const a=sessionStorage.getItem('af-acct');if(!a||!ACCTS[a])return null;
   /* with the server on, a session must come from a server login (or an explicit offline fallback) */
   if(FB.apiKey&&FB.projectId&&!sessionStorage.getItem('af-cloud')&&!sessionStorage.getItem('af-offline'))return null;return a})();
@@ -9522,7 +9542,9 @@ const NET=(()=>{
     /* gear or level changed: the server reads our save again, once that save is there */
     const fresh=async()=>{const g=sheet();if(g===sigS||P.cls!='mage')return;save();if(CLOUD.pending&&!await CLOUD.push(false,true))return;const r=await ask({a:'refresh'});if(r.ok)sigS=g};
     const SAY={wait:'아직 다시 쓸 수 없어요',mp:'MP가 부족해요',party:'같은 파티가 아니에요',far:'너무 멀어요',place:'파티원의 위치를 확인하지 못했어요',skill:'지금은 쓸 수 없는 회복이에요',off:'파티 회복을 점검하고 있어요',net:'회복 결과를 아직 확인하지 못했어요. 연결되면 다시 확인할게요'};
-    let line=Promise.resolve();
+    /* when the server confirmed our last cast of each skill, at the latest. If that one took long on the way, the next would reach the server too soon after it and be refused although
+       our own wait was over: hold it back for the missing moment. WAITS: the server's waits less what it forgives */
+    let line=Promise.resolve();const okAt={},WAITS={heal:1750,heal2:8750,sanc:19750};
     return{again(){boxT=-1e9;shutB()},shut:shutB,
       tick(){const n=performance.now();if(!ses&&n-opT>8000)enterG();if((!box||box.readyState===2||n-heardB>45000||n-boxT>50*60e3)&&n-boxT>2000)openBox();
         /* sanctuary: every second we must be alive, in that party, on that layer and inside the circle. Seconds that passed while we could not look (hidden page, no connection) are
@@ -9537,7 +9559,7 @@ const NET=(()=>{
       cast(k,to,near,mp){if(!ses||busy){toast('파티원에게는 전해지지 않았어요. 서버에 연결하고 있어요');return false}
         const e={ses,sn:++sn,k,l:DLAY||0,near,mp,t:sNow()};if(to)e.to=to;
         if(mp){hq().push(e);if(!save()){P.hq=hq().filter(q=>q!==e);P.mp+=mp;P.cds['sk:'+k]=0;toast('기기에 저장하지 못해 회복을 쓰지 않았어요');return false}live.add(e)}
-        const run=async()=>{if(busy)await busy;if(ses&&sheet()!==sigS)await fresh();const m=msg(e,'cast');m.pid=pa;const r=await ask(m);live.delete(e);
+        const run=async()=>{if(busy)await busy;if(ses&&sheet()!==sigS)await fresh();const m=msg(e,'cast');m.pid=pa;const gap=(okAt[k]||-1e9)+WAITS[k]-performance.now();if(gap>0)await wait(Math.min(3000,gap));const r=await ask(m);live.delete(e);if(r.ok)okAt[k]=performance.now()-(r.tm&&r.tm[2]||0);
           if(r.pid)party(r.pid,1);if(mp){if(!final(r))askT=performance.now();else if(!down)close(e,r)}
           if(r.why=='session'){await wait(2000);if(!down)await enterG()}
           if(r.ok){if(k!='sanc')for(const u in r.to){const o=others.get(u);if(o){healFx(o.dx,o.dy,r.to[u]>80);float(o.dx,o.dy,'+'+r.to[u],'#9ff0a0')}}}
@@ -9678,7 +9700,7 @@ const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvM
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
 /* true once the save is on this device */
-function save(){let wrote=false;if(SLOT==null||window.TABLOCK&&!TABLOCK.mine())return wrote;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it */;try{const bx=readBox();for(const x of bx.slots)if(x)x.hld={};/* the list written below covers the whole account. A slot without hld was written by a build before it (NET, whose) */bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),hld:NET.given||{},hq:P.hq&&P.hq.length?P.hq:undefined/* party heals not settled yet, always written with the MP (NET, HB) */,gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);wrote=true;if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName();return wrote}
+function save(){let wrote=false;if(SLOT==null||window.TABLOCK&&!TABLOCK.mine())return wrote;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();for(const x of bx.slots)if(x)x.hld={};/* the list written below covers the whole account. A slot without hld was written by a build before it (NET, whose) */bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),hld:NET.given||{},hq:P.hq&&P.hq.length?P.hq:undefined/* party heals not settled yet, always written with the MP (NET, HB) */,gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);wrote=true;if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName();return wrote}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -10722,7 +10744,7 @@ cv.addEventListener('pointerdown',e=>{
   if(m){mobHold=m;try{cv.setPointerCapture(e.pointerId)}catch(_){}target=m;if(dist(P,m)<=rangeP(m)){faceTo(m);doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}
   /* b456: during an attack order a click or tap on the ground only cancels it, like Esc (no walk); the next click moves */
   else if(mobHold&&mobHold.lockT&&!mobHold.dead){atkStop();P.mv=null}
-  else{mobHold=null;const w=toWorld(e.offsetX,e.offsetY);if(window.HOMES&&HOMES.leave(w.x,w.y)){clickFx={x:w.x,y:w.y,t:0};return}P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  else{mobHold=null;const w=toWorld(e.offsetX,e.offsetY);if(window.HOMES&&HOMES.leave(w.x,w.y)){clickFx={x:w.x,y:w.y,t:0};return}P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};USTAIR.press(w.x,w.y,e.offsetX,e.offsetY);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 });
 for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,()=>groundHold=false);
 function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;/* b456: no banner when the attack order starts (asked to drop it), only the click */if(nw&&!quiet){SND.play?.('click')}}
@@ -14089,9 +14111,9 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const gw=P.pend?null:DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y):DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
-        if(P.pend&&L<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
-        else if(L<(groundHold?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
+      if(P.mv){const gw=DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+        if(P.pend&&(gw?Math.hypot(P.mv.x-P.x,P.mv.y-P.y):L)<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
+        else if(L<(groundHold&&!(gw&&DLAY)?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */

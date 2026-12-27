@@ -14,13 +14,13 @@ const res = (status, j) => ({ ok: status < 300, status, json: async () => clone(
 
 /* 저장 서버와 회복 함수. mode: 회복 함수가 새 시전을 어떻게 다루는지 */
 function world(mode) {
-  const w = { raw: null, ut: null, seq: 0, casts: {}, done: {}, recv: 0, ses: '', no: 0, mode, asks: 0, mail: {}, deleted: [] };
+  const w = { raw: null, ut: null, seq: 0, casts: {}, done: {}, recv: 0, ses: '', no: 0, mode, asks: 0, mail: {}, deleted: [], at: 0, now: () => clock };
   w.heal = m => { const id = m.ses + '-' + m.sn, end = r => (w.done[id] = r);
     if (m.a === 'open') { w.ses = 's' + ++w.no; return { ok: true, ses: w.ses, no: w.no, pid: 'good', mp: 100 }; } if (m.a === 'refresh') return { ok: true };
     if (m.a === 'ask') { w.asks++; return w.done[id] || end({ ok: false, why: 'void' }); }
     if (w.done[id]) return Object.assign({ again: 1 }, w.done[id]); if (m.ses !== w.ses) return end({ ok: false, why: 'session' });
     if (w.mode === 'refuse') return end({ ok: false, why: 'far' });
-    w.recv++; const r = { ok: true, id, to: { b: 47 } }; if (m.pid !== 'good') r.pid = 'good'; return end(r); };
+    if (w.at && w.now() - w.at < 1650) return end({ ok: false, why: 'wait' }); w.at = w.now(); w.recv++; const r = { ok: true, id, to: { b: 47 } }; if (m.pid !== 'good') r.pid = 'good'; return end(r); };
   w.fetch = (url, o = {}) => {
     if (url.includes('cloudfunctions')) return res(200, { result: w.heal(JSON.parse(o.body).data) });
     if (url.startsWith('https://t-default')) { if (o.method === 'DELETE') w.deleted.push(decodeURIComponent(url.split('?')[0])); return res(200, /online/.test(url) ? clock : {}); }
@@ -42,7 +42,7 @@ function page(w, L, { stop = 1e9, slot = 0, duel = null, S0 } = {}) {
     RTDB: 'https://t-default-rtdb.asia-southeast1.firebasedatabase.app', HEAL_FN: 'https://asia-northeast3-t.cloudfunctions.net/heal', P, INV: { eq: {} }, DLAY: 0, DK: { x: 1, y: 1 }, PSEL: 'b', document: { addEventListener: nof, hidden: false }, addEventListener: nof, EventSource: ES, Date: FD, performance: { now: () => g.pt }, AbortSignal,
     setTimeout: (f, ms) => { g.timers.push([g.pt + (ms || 0), f]); return g.timers.length; }, clearTimeout: i => { if (g.timers[i - 1]) g.timers[i - 1][1] = null; }, setInterval: () => 1, clearInterval: nof,
     fetch: async (u, o = {}) => { const h = u.includes('cloudfunctions'), what = h ? '회복 함수 ' + JSON.parse(o.body).data.a : u.includes('/saves/') ? '서버 저장 ' + (o.method || 'GET') : ''; /* 위치 알림은 셈에서 뺌 */
-      if (g.dead) return never; if (h && g.cut) throw new TypeError('offline'); if (what && !op(what + ' 보냄')) return never; const r = w.fetch(u, o); await turn(); if (g.dead) return never; if (what && !op(what + ' 답')) return never; if (h && g.drop) throw new TypeError('answer lost'); return r; },
+      if (g.dead) return never; if (h && g.cut) throw new TypeError('offline'); if (what && !op(what + ' 보냄')) return never; if (h && g.lag) { const ms = g.lag; g.lag = 0; await new Promise(f => g.timers.push([g.pt + ms, f])); } const r = w.fetch(u, o); await turn(); if (g.dead) return never; if (what && !op(what + ' 답')) return never; if (h && g.drop) throw new TypeError('answer lost'); return r; },
     srvOf: () => ({ id: 'yeomyeong' }), SERVERS: [{ id: 'yeomyeong' }], SAFE: { blocked: () => false, onChat() { } }, log: t => g.says.push(t), toast: t => g.says.push(t), maxHp: () => 300, maxMp: () => 200, healSelf: v => { P.hp += v; }, healFx: nof, WALK_REF: 1, BASE_SPEED: 1, time: 0, storeOut: () => [],
     knows: () => true, wKind: () => 'staff', float: nof, healAmt: () => [47, 47], SND: { play: nof }, skfx: [], faceTo: nof, ptyAsk: nof, lvBurst: nof, console };
   if (duel) ctx.window.DUEL = ctx.DUEL = duel; vm.createContext(ctx); vm.runInContext(code, ctx); Object.assign(g, ctx.api, { P, ctx }); g.CLOUD.hooks.conflict = () => g.conflicts++;
@@ -101,6 +101,8 @@ const box = (g, path, data) => g.box.on.put({ type: 'put', data: JSON.stringify(
       const h = page(w, L); await h.run(1000); const known = !!(slotOf(L.get(key)).hld || {}).m1; if (!gone) box(h, '/m/m1', m); if (!ok(`다른 층에서 버림 · ${k}번째 일 뒤에 꺼짐`, hp0 === 40 && (!gone || safe) && h.P.hp === (known || gone ? 40 : 87) && known === k > 0, { hp: hp0, back: h.P.hp, known, gone, safe })) bad++; }
     console.log(bad ? 'FAIL' : 'ok  ', `다른 층에서 버린 회복 · 끈 순간 ${n}곳, 어긋남 ${bad}곳`); }
   { const { w, g } = await ready({}); const m = mail(0); g.ctx.DLAY = 1; box(g, '/m/m1', m); ok('버린 회복은 저장이 서버에 가기 전에는 지우지 않음', !w.deleted.some(u => u.includes('/m/m1')) && slotOf(g.ctx.localStorage.getItem(key)).hld.m1, {}); await g.run(3000); const del = w.deleted.some(u => u.includes('/m/m1')); g.ctx.DLAY = 0; box(g, '/m/m1', m); ok('저장된 뒤 지우고, 원래 층에서 다시 와도 HP 40', del && g.P.hp === 40, { del, hp: g.P.hp }); box(g, '/m/m2', mail(0)); box(g, '/m/m2', mail(0)); ok('맞는 층의 회복은 한 번 받아 87', g.P.hp === 87, { hp: g.P.hp }); }
+  /* 앞 시전이 서버에 늦게 닿았을 때 */
+  for (const lag of [500, 1000, 1500, 3000]) { const { w, g } = await ready({}); let n = 0; for (let i = 0; i < 4; i++) { g.see(); for (const r of g.NET.list()) r.v.pa = 'good'; g.P.cds = {}; g.lag = i === 1 ? lag : 0; g.tap(); await g.run(2000); } await g.run(9000); ok(`2초마다 4번, 두 번째가 ${lag}ms 늦게 닿음: 거절 없이 모두 회복`, w.recv === 4 && g.P.mp === 44, { recv: w.recv, mp: g.P.mp, says: g.says.filter(x => /쓸 수/.test(x)) }); }
   /* 저장은 모든 층에서 된다 (지하던전 안에서 저장이 조용히 실패하던 문제) */
   { const { L, g } = await ready({}); g.ctx.TE = g.ctx.SE = g.ctx.FCE = { x: 1, y: 1 }; for (const l of [0, 1, 2, 3, 4]) { g.ctx.DLAY = l; g.P.gold = 100 + l; ok('층 ' + l + '에서 저장', g.save() === true && slotOf(L.get(key)).gold === 100 + l, { gold: slotOf(L.get(key)).gold }); } }
   /* 여러 번 이어 쓰기: MP를 채워 넣지 않는다 */

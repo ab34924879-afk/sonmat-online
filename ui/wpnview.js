@@ -13,7 +13,8 @@ const list=c=>Object.keys(E.ITEMS).filter(k=>{const it=E.ITEMS[k];return it.slot
 const kindOf=it=>it.kind=='bow'?'활':it.kind=='staff'?it.hands==2?'양손 지팡이':'한손 지팡이':it.dagger?'단검':it.hands==2?'양손검':'한손검';
 const gap=it=>E.ASPD[it.kind=='bow'?'bow':it.kind=='staff'?'staff':it.dagger?'dagger':it.hands==2?'two':'one'];
 const way=it=>`${kindOf(it)} · ${it.kind=='bow'?'원거리':'근접'} · ${gap(it).toFixed(2)}초`;
-const power=it=>[`데미지 ${it.dmg[0]}~${it.dmg[1]}`,it.sp?`주문력 +${it.sp}`:'',it.hit?`명중 +${it.hit}`:''].filter(Boolean).join(' · ');
+/* 몬스터 크기에 따라 데미지가 다른 무기는 둘 다 적는다 (소: 소형, 대: 대형) */
+const power=it=>[it.dmgSmall?`데미지 소 ${it.dmgSmall.join('~')} / 대 ${it.dmgLarge.join('~')}`:`데미지 ${it.dmg[0]}~${it.dmg[1]}`,it.sp?`주문력 +${it.sp}`:'',it.hit?`명중 +${it.hit}`:''].filter(Boolean).join(' · ');
 function init(e){E=e;const st=document.createElement('style');st.textContent=`#shopOv.wv #shopW{display:none}
 #wv{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:10px;color:#E8DEC5}
 #wv .cl{display:flex;gap:4px;grid-column:1/3}#wv .cl button{flex:1;min-height:40px}
@@ -35,7 +36,7 @@ function init(e){E=e;const st=document.createElement('style');st.textContent=`#s
 /* 상점을 그릴 때마다: 견습이 무기 상점에 있을 때만 탭을 보인다. 이 탭을 그려야 하면 true */
 function tab(kind,cur){if(!tb)return false;const on=E.P().cls=='squire'&&(kind=='weapon'||kind=='smith');tb.hidden=!on;const v=on&&cur=='view';tb.classList.toggle('on',v);document.getElementById('shopOv').classList.toggle('wv',v);return v}
 function draw(L){const ks=list(cls);if(!ks.includes(key))key=ks[0];const it=E.ITEMS[key];
-  L.innerHTML=`<div id="wv"${OLD?'':' class="st"'}><div class="cl">${C3.map(c=>`<button type="button" data-vc="${c}" aria-pressed="${c==cls}">${E.CLS[c].t}</button>`).join('')}</div><div class="ls">${ks.map(k=>`<button type="button" data-vk="${k}" aria-pressed="${k==key}">${E.icon(k)}<span>${E.ITEMS[k].name}</span></button>`).join('')}</div><div class="dt"><canvas aria-label="${E.CLS[cls].t} ${kindOf(it)} 공격 모션"></canvas><p class="cp">무기 종류별 공격 모션</p><dl><dt>이름</dt><dd>${it.name}</dd><dt>기본 능력치</dt><dd>${power(it)}</dd><dt>가격</dt><dd>${E.won(it.price)} 금화</dd><dt>공격 방식</dt><dd>${way(it)}</dd><dt>사용 직업</dt><dd>${C3.filter(c=>can(it,c)).map(c=>E.CLS[c].t).join(', ')}</dd></dl><p class="no">전직한 뒤에 사고 낄 수 있습니다.</p></div></div>`;
+  L.innerHTML=`<div id="wv"${OLD?'':' class="st"'}><div class="cl">${C3.map(c=>`<button type="button" data-vc="${c}" aria-pressed="${c==cls}">${E.CLS[c].t}</button>`).join('')}</div><div class="ls">${ks.map(k=>`<button type="button" data-vk="${k}" aria-pressed="${k==key}">${E.icon(k)}<span>${E.ITEMS[k].name}</span></button>`).join('')}</div><div class="dt"><canvas aria-label="${E.CLS[cls].t} ${kindOf(it)} 공격 모션"></canvas><p class="cp">무기 종류별 공격 모션</p><dl><dt>이름</dt><dd>${it.name}</dd><dt>기본 능력치</dt><dd>${power(it)}</dd><dt>가격</dt><dd>${E.HOLD&&E.HOLD.has(key)?'지금은 상점에서 팔지 않아요':E.won(it.price)+' 금화'}</dd><dt>공격 방식</dt><dd>${way(it)}</dd><dt>사용 직업</dt><dd>${C3.filter(c=>can(it,c)).map(c=>E.CLS[c].t).join(', ')}</dd></dl><p class="no">전직한 뒤에 사고 낄 수 있습니다.</p></div></div>`;
   cv=L.querySelector('canvas');t0=performance.now();if(!raf)raf=requestAnimationFrame(tick)}
 const ent={};
 function tick(){raf=0;if(!cv||!cv.isConnected||document.getElementById('shopOv').hidden){cv=null;return}raf=requestAnimationFrame(tick);

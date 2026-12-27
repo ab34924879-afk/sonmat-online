@@ -1,0 +1,17 @@
+/* 손맛 온라인 · 폰 단축칸 한 쪽 12칸 (6칸씩 두 줄). 0~11, 12~23, 24~35, 남은 36~41 은 넣어 둔 것이 있을 때만 4번.
+   어느 칸이 몇 쪽인지는 index.html 이 data-p12 로 적어 둔다. 세로 화면은 ui/port3.css 가 같은 표시를 쓴다. PC 는 그대로. 끄기 ?hot12=0 (10칸) */
+html.hot12 body.touch.dock:not(.port) #dkR #hot .hs{display:none!important}
+html.hot12 body.touch.dock:not(.port) #dkR #hot[data-pg=n] .hs[data-p12=n],html.hot12 body.touch.dock:not(.port) #dkR #hot[data-pg=f] .hs[data-p12=f],html.hot12 body.touch.dock:not(.port) #dkR #hot[data-pg=x] .hs[data-p12=x],html.hot12 body.touch.dock:not(.port) #dkR #hot[data-pg=y] .hs[data-p12=y]{display:flex!important}
+@media (max-height:520px){
+/* 칸 크기는 42px 그대로. 가로가 722px 보다 좁은 폰에서만 36px 까지 줄인다. 늘어난 두 칸의 폭은 채팅·HP·MP 자리에서 나온다 */
+html.hot12.hot10.ui3 body.touch.dock:not(.port){--hs:clamp(36px,calc((100vw - 470px)/6),42px);--hr:calc(var(--hs)*6 + 20px)}
+html.hot12.hot10.ui3 body.touch.dock:not(.port) #dkFrame{grid-template-columns:188px minmax(0,1fr) calc(var(--hr) + 3px + clamp(32px,4.8vw,44px))}
+html.hot12.hot10.ui3 body.touch.dock:not(.port) #dkR{grid-template-columns:minmax(0,1fr) var(--hr)}
+html.hot12.hot10.ui3 body.touch.dock:not(.port) #dkR #hot{grid-template-columns:repeat(6,var(--hs));gap:3px 4px}
+html.hot12.hot10.ui3 body.touch.dock:not(.port) #dkR #hot button.hs{width:var(--hs)}
+}
+/* 폭이 좁은 폰: 네다섯 글자 스킬 이름이 옆 칸에 닿지 않게 */
+@media (max-height:520px) and (max-width:721px){
+html.hot12.hot10.ui3 body.touch.dock:not(.port) #dkR #hot .hs[data-nl="4"] .hl{font-size:9px;letter-spacing:-.9px}
+html.hot12.hot10.ui3 body.touch.dock:not(.port) #dkR #hot .hs[data-nl="5"] .hl{font-size:8px;letter-spacing:-1.3px}
+}

@@ -1,6 +1,6 @@
-# 손맛 온라인 소리 출처 (모두 CC0 1.0, 퍼블릭 도메인)
+# 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`은 직접 합성)
 
-이 폴더의 음원은 전부 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 `audio/syn`(직접 합성, 맨 아래 항목)을 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -34,7 +34,7 @@
 - **rubberduck – 80 CC0 RPG SFX** (blade, creature_die, creature_slime) — https://opengameart.org/content/80-cc0-rpg-sfx
 - **rubberduck – 80 CC0 creature SFX / 80 CC0 creature SFX #2** (roar, howl, grunt, hurt, troll, monster, bug, slime, die) — https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
 - **rubberduck – 75 CC0 breaking/falling/hit SFX** (나무·돌·금속이 부서지고 떨어지는 소리) — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
-- **Ben Burnes (Abstraction) – Micro Pack: Organic Wooshes** (CC0, Swish 1–3) — 영혼 계열 타격의 바람 소리
+- 영혼 타격 1~3은 CC0로 기록된 기존 재료를 조합했습니다. 각 번호의 `wep/back_b`, `wep/miss_a`, `mob/spirit_c`에 `mob/stone_d2`, `mob/stone_c1`, `mob/stone_d3`의 저음을 순서대로 더했습니다. 시험 브랜치 554062a의 `tools/build_spirithit.py`로 재현했습니다. 이전 Organic Wooshes 녹음은 음량 비교에만 사용했습니다.
 
 | 파일 | 몬스터 몸 종류 |
 | --- | --- |
@@ -150,3 +150,43 @@
 - 80 CC0 RPG SFX · rubberduck — https://opengameart.org/content/80-cc0-rpg-sfx
 - Weapons and apparel · Vehicle — https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
 - 9 dog sounds (늑대 비명) — https://opengameart.org/content/dog-sounds
+
+## 직접 합성한 소리 30개 (audio/syn, 빌드 682)
+
+외부 녹음, 다른 게임의 소리, AI 음원 생성 모델 없이 Python 코드로만 계산해 만들었습니다(제작: ChatGPT가 쓴 합성 코드, 검수: Claude, 청취 승인: 운영자 2026-12-28).
+코드를 다시 돌리면 같은 파일(같은 SHA-256)이 나오는 것을 확인했습니다. 제작 코드, 출처표, 측정 기록은 저장소의 `qa/sound-rights-659-r3` 브랜치 `rights/keep/sound-r8`에 있습니다.
+
+| 파일 | 쓰이는 곳 | SHA-256 |
+| --- | --- | --- |
+| buff_on_r2_1.wav | 여명의 가호 | 8b03383594c94e932069a4348d13ef8b0eb16680458ce18c72038c6c970f0eb7 |
+| buff_on_r2_3.wav | 별빛 각성 | a5f61cc175b7ca16a2d02dbdf8c13791cd188fee1cf924ad401ad6b4d8c9f735 |
+| orc_fall_r3.wav | 오크 쓰러짐 | 3fa403cd2769febfe4c8dd3e93d336a46cc8724343bbc42fee2c4a472983e146 |
+| orc_r2_2.wav | 오크 공격 | 15918104ae61946787c0c1428ada54b5a566e9a61678a00cd79bd577af4499ae |
+| orc_r2_3.wav | 오크 공격 | 1aaced831627d7fc8f39a64695885361b10a0f5eaad3a236f4893f88d06c8f7c |
+| skill_strike_1.wav | 기사 일격필살이 맞는 소리 | 6b826c522ea97d09a7369ab6e322c30533e17903d3699a5b6de76bd578a53eb6 |
+| skill_strike_2.wav | 기사 일격필살이 맞는 소리 | ef81cc1831fb6f7c4cb8c6e2404d57e99519a44673cd044a4a2858a742de6fbf |
+| skill_strike_3.wav | 기사 일격필살이 맞는 소리 | a0ddf204576f59700d69c3a5fd42a62a447e5e48b44993490e1992c7d68cf02d |
+| sp_charge_1.wav | 번개와 번개비를 모으는 소리 | eac8139203237a55b66b22a8a23984435638e8b5d16c8500ae1ef843981dbb94 |
+| sp_charge_2.wav | 번개와 번개비를 모으는 소리 | a05e50a1a4fe80870dc5ec2d5a39906f31701452e91847cfd2050241356fa989 |
+| sp_charge_3.wav | 번개와 번개비를 모으는 소리 | 4f2dcf27c7e4ecf5dc68a9c5035ee8a347841dfa4f5ea6cb4124d673b90b3d6f |
+| sp_farrow_1.wav | 불화살 | 5cadf2db86fa4b0d90bbd042cf4b287ebf883eec9cdee2bd252cbe682977c0b3 |
+| sp_farrow_2.wav | 불화살 | 4662b0166a176f85ea36abbec04dd3685cdfb3bcb1fdf43886ad52c88c61f8e0 |
+| sp_farrow_3.wav | 불화살 | c7799a239a1768b125d49a25c53507e46fe5006638ad6fe90ec6deb673335cd6 |
+| sp_frost_1.wav | 서리 마법이 맞는 소리 | e084cf1dfe839c048bb574c6f3c1ac89eb01337bbdcd31ff8cee294cef9a9f0e |
+| sp_frost_2.wav | 서리 마법이 맞는 소리 | 9af78098bfc5968ae0e7fcdedf7ac2427d988bb742e5b0d26ecb69405ff22137 |
+| sp_frost_3.wav | 서리 마법이 맞는 소리 | e896fd2467f4c7d85a01a55dc3bf4270505b1801ca73fb20915f8c28772deaa2 |
+| sp_heal_1.wav | 회복 주문 | aba151d2a93708bd9f004dddb73166e62c9f01e13ecd202f2c20a79a49ee8649 |
+| sp_heal_2.wav | 회복 주문 | 5082ed9c90fd530b70ea8340db142b09cf93cae45e2f85db8a0d219b13f5468c |
+| sp_heal_3.wav | 회복 주문 | 8290d68c88d8b4684f5b154a69dbb572a39c0dae83fdd226aed3f168c62b40e7 |
+| sp_spring_1.wav | 빛의 성역 | 5019aa0e28d148496ec660cbf28dd44fa7382cc3d977b75c5e788fcaf72fdffd |
+| sp_spring_2.wav | 빛의 성역 | 000cfa1d80932489341d66ca4b300eff401cc3a2337375317d993fc70284bec5 |
+| sp_spring_3.wav | 빛의 성역 | 400b23984e2234c3a2c17fe79d55999588daa977079ac204bdbfc292dd77e758 |
+| sp_thunder_1.wav | 번개와 번개비가 떨어지는 소리 | 10e544ee88291d2e694f8806dc785beb7bd994df0ef0e3509795c82d0bff3464 |
+| sp_thunder_2.wav | 번개와 번개비가 떨어지는 소리 | cc52ab20d0b08e7e7216681017fad159c5183f4ae07cf91cededa2b60047b188 |
+| sp_thunder_3.wav | 번개와 번개비가 떨어지는 소리 | 64adf3be93b5fc5b3c19c2d1f8cfb9a846c9589a28033d809954b41db20fef83 |
+| stone_c1.wav | 내 발소리, 돌바닥 | 146a9d763e22d1809b76de145ce9b4f74f4289407a46c64b4cb3a28dc1f2f861 |
+| stone_c2.wav | 내 발소리, 돌바닥 | 516b036a80335230989cbd392d186e0040c49176a736c684e5df686cf862312e |
+| stone_c3.wav | 내 발소리, 돌바닥 | 10fe4860c89e47c5fe52205dbdbeae390f1507a0792f75ef98a54233592af094 |
+| undead_d2.wav | 언데드 공격 2번 (예전 `mob/undead_d2.wav` 자리) | fffd4421da93b67a8e0a82de857104740d7ad18f54374a220b3289547c956b78 |
+
+`mob/undead_d2.wav`는 섞인 재료 하나(cough_02)의 출처를 확정하지 못해 빌드 682부터 게임이 부르지 않습니다. 원본 보존을 위해 파일만 남겨 두었습니다.

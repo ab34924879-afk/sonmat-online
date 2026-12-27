@@ -11,6 +11,8 @@
 - 두 기기 (`ui/jobsrv.js`, `CLOUD.peek`): 레벨 10이 된 견습 화면만 2초마다 저장 시각만 읽음. 다른 기기가 전직하면 1~2초 안에 멈추고 새 기록으로 다시 열림(전에는 최대 45초).
 - 조작부 보호 (`ui/freespot.js` 새 파일, `world/mastery.js`, `tutorial/tutorial.js`, `ui/jobwin.js`): 떠 있는 안내가 빈자리를 찾아감. 확인하지 못한 채 전직은 한 번 더 묻고 0.6초 뒤에 눌림. 320px 전직 창의 직업 이름 잘림, 568x320의 HP·MP 두 줄을 고침. 정식 화면은 스위치가 없으면 그대로.
 - 무기 보기 (`ui/wpnview.js` v4): 무기마다 모든 동작 그림을 합친 넓이로 배율 하나를 정하고 가장자리에서 5px 띄움.
+- 마지막 시험에서 새로 찾아 고친 것: 조이스틱을 누른 채 다른 손으로 안내의 단추를 누르면 듣지 않던 것(`ui/jobwin.js`), 화면을 돌리면 조작부가 늦게 자리를 잡아 안내가 잠깐 겹친 채 남던 것(`world/mastery.js` v8), 360x568에서 전직 창 단추가 잘리던 것.
+- 되돌리기 시험(`test/squire/mix.js`): 스위치만 끄면 모두 그대로. 새 장비를 모르는 정식 689로 저장하면 솔빛 장비와 초보자 무기가 사라짐(B-274).
 - 시험 도구: `functions/mastery.fuzz.js`, `firebase/trial/watch.test.mjs`, `test/jobsrv/delay.js`, `test/jobsrv/device.js`, `test/squire/`(cover, frames, pants, same). 실행 방법은 각 파일 첫 줄.
 - 확인: 결과 숫자는 `/mnt/project-files/squire-skill-v1/패키지-검수/84점-반영/`의 대조표.
 - 남은 것: 실제 휴대폰, 엄지 조작, 사람의 비교 사냥은 미검수. 견습 상점 판매와 값, 정식 Firebase 규칙과 함수는 운영자 결정 뒤.

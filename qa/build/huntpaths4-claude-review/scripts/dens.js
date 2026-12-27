@@ -1,0 +1,4 @@
+(()=>window.__qa(`(()=>{const o={};const W=[['sworm',0],['bandit',0],['ogolem',0],['salam',0],['gskel',2],['gwraith',2],['sgolem',2],['igolem',2],['fwolf',0],['yeti',0],['iboar',0],['iwraith',0]];const all=mobs.filter(m=>!m.t.guard&&!m.t.boss).map(m=>({t:m.type,l:m.lay||0,x:m.hx-(m.pk?PKD:0),y:m.hy,lv:m.t.lv,r:m.t.resp*.5}));
+for(const[t,l]of W){const L=all.filter(m=>m.t==t&&m.l==l);let b=null;for(const m of L){const n=L.filter(q=>Math.hypot(q.x-m.x,q.y-m.y)<22).length,near=all.filter(q=>q.l==l&&Math.hypot(q.x-m.x,q.y-m.y)<22).length;if(!b||n>b.n)b={x:m.x,y:m.y,n,near}}
+const nn=L.map(m=>Math.min(...L.filter(q=>q!==m).map(q=>Math.hypot(q.x-m.x,q.y-m.y)))).sort((a,b)=>a-b);const anyd=L.map(m=>Math.min(...all.filter(q=>q!==m&&q.l==l).map(q=>Math.hypot(q.x-m.x,q.y-m.y)))).sort((a,b)=>a-b);
+o[t]={count:L.length,resp:L[0]&&L[0].r,best:b,medNN:+nn[nn.length>>1].toFixed(1),zone:(()=>{const s=DLAY;DLAY=l;const z=zoneOf(b.x,b.y);DLAY=s;return z})()}}return o})()`))()

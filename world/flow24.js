@@ -17,7 +17,8 @@ class Way24{
     else if(I(-r)||Q(-r)){if(!this.closing&&now-this.since>this.turn)this.closing=true;if(this.closing&&!I(r)){r=-r;this.since=now;this.closing=false;this.stat.바뀜++}}
     else{this.closing=false;this.since=now}
     /* 둘이 안에서 마주쳤다: 가운데를 이미 지난 쪽이 먼저 나간다 */
-    if(r&&in1&&in_){let a=0,b=0;for(const e of L)if(e.s>-ZN(e.dir)&&e.s<0){if(e.dir===r)a++;else b++}if(b&&!a||jam>this.try/* 그래도 서로 못 가면 물러날 쪽을 바꿔 본다. 바꿀 때마다 조금 더 오래 */){if(jam>this.try)this.try=Math.min(9,this.try+1.5);r=-r;this.since=now;this.closing=false;this.stat.바뀜++}}
+    if(r&&I(r)&&!I(-r)&&Q(-r)&&jam>this.try+3){/* 안에 든 쪽이 앞이 막혀 나가지도 못한다: 물러나고 반대쪽부터 */this.try=Math.min(9,this.try+1.5);r=-r;this.since=now;this.closing=false;this.stat.바뀜++}
+    else if(r&&in1&&in_){let a=0,b=0;for(const e of L)if(e.s>-ZN(e.dir)&&e.s<0){if(e.dir===r)a++;else b++}if(b&&!a||jam>this.try/* 그래도 서로 못 가면 물러날 쪽을 바꿔 본다. 바꿀 때마다 조금 더 오래 */){if(jam>this.try)this.try=Math.min(9,this.try+1.5);r=-r;this.since=now;this.closing=false;this.stat.바뀜++}}
     this.r=r;
     for(const e of L){const Z=ZN(e.dir),W=WT(e.dir);if(e.idle||!(e.s<W+X)||e.s<-Z-4.4)continue;if(e.dir===r||e.s<=-Z)st.set(e.m,e.dir===r&&this.closing&&e.s>=W?3:1);else st.set(e.m,e.s<W?2:3)}}
   /* 0 상관없음, 1 지난다, 2 물러난다, 3 기다린다 */
@@ -61,7 +62,7 @@ const flow24=(S,G,O={})=>{const M=new Map24(O.size||128),n2=M.W*M.W,DH=new Int16
   const ends=q=>{let a=120,b=120;const C=q.C,B=q.B,d=M.cl;for(let k=0;k<n2;k++){const c=C[k];if(c<a||c<b){if(d[k]<5||c>120)continue;if(DH[k]>=32767)continue;if(B[k]>DH[k]+24){if(c<a)a=c}else if(c<b)b=c}}q.way.far=a/20;q.way.near=b/20};
   const home=m=>{let x=m.hx,y=m.hy;if(M.at(x,y)<0){const h=m._sp.hm&&m._sp.hm.L;let g=null;if(h)for(const p of h)if(M.at(p[0],p[1])>=0)g=p;if(!g){let t=1;for(;t>0;t-=.05)if(M.at(m.x+(x-m.x)*t,m.y+(y-m.y)*t)>=0)break;g=[m.x+(x-m.x)*t,m.y+(y-m.y)*t]}x=g[0];y=g[1]}return[x,y]};
   const enter=(q,m,ch)=>{const d=M.val(q.C,m.x,m.y);if(d>13)return;const f=far(q,m.x,m.y);if(f<0)return;let dir,mem=q.dir.get(m);if(ch)dir=f?1:mem&&mem.d>0&&d<6?1:0;else{if(!mem||mem.hx!==m.hx||mem.hy!==m.hy){const h=home(m);mem={d:0,hx:m.hx,hy:m.hy,f:far(q,h[0],h[1])};q.dir.set(m,mem)}if(mem.f<0)return;dir=f!==mem.f?(f?1:-1):d<6&&mem.d?mem.d:0}
-    if(!dir)return;if(ch||!mem)q.dir.set(m,mem={d:dir});else mem.d=dir;const s=(dir>0?!f:!!f)?-d:d;if(s<-6-(dir>0?q.way.near:q.way.far))return;const o=E.get(m);if(o&&Math.abs(o.s)<=Math.abs(s))return;E.set(m,{m,q,s,dir})};
+    if(!dir)return;if(ch||!mem)q.dir.set(m,mem={d:dir});else mem.d=dir;const s=(dir>0?!f:!!f)?-d:d;if(s<-6-(dir>0?q.way.near:q.way.far))return;/* 이미 지난 길목보다 앞에 있는 길목이 먼저다 */const key=s>-(dir>0?q.way.near:q.way.far)?Math.abs(s):8-s,o=E.get(m);if(o&&o.key<=key)return;E.set(m,{m,q,s,dir,key})};
   const F={M,st,on:true,ms:()=>ms,reset,lanes:()=>L,ent:m=>E.get(m),
     step(all,DT,n,lay){const t0=performance.now();now=n;dt=DT;let ret=0,ch=0;for(const m of all){if(m.dead||m.pk||m.folk)continue;if(m.st==='return')ret++;else if(m.st==='chase'&&!m.t.boss)ch++}
       busy=ret>0&&ch>0||ret>2;/* 돌아가는 무리끼리도 좁은 목에서 서로 끼일 수 있다 */E.clear();const P=hd();if(!busy){if(L.length)for(const q of L){q.way.r=0;q.lim=0;q.stuck.length=0;q.dir=new WeakMap()}ms+=performance.now()-t0;return}
@@ -73,7 +74,7 @@ const flow24=(S,G,O={})=>{const M=new Map24(O.size||128),n2=M.W*M.W,DH=new Int16
       const near=L.filter(q=>all.some(m=>Math.abs(m.x-q.x)+Math.abs(m.y-q.y)<9)),k0=M.at(P.x,P.y);if(hyp24(P.x-fx,P.y-fy)>.7&&k0>=0){let k=k0;if(!M.cell[k])for(const j of[1,-1,M.W,-M.W])if(M.cell[k0+j])k=k0+j;M.field(DH,k,0,0,0);hk=k;fx=P.x;fy=P.y;for(const q of L)q.bt=-1}
       else for(const q of near){if(!q.C){q.C=M.field(new Int16Array(n2),q.k,0,0,0);break}if(q.bt<0){M.field(q.B,hk,q.w/2+.45,q.x,q.y);q.h=M.val(DH,q.x,q.y);q.bt=now;ends(q);break}}
       for(const q of near){if(!q.C||q.bt<0||hyp24(P.x-q.x,P.y-q.y)<1.8)continue;for(const m of all)if(!m.dead&&!m.pk&&!m.folk&&!m.t.boss&&(m.st==='chase'||m.st==='return'))enter(q,m,m.st==='chase')}
-      for(const q of L){const A=[];for(const e of E.values())if(e.q===q){A.push(e);const m=e.m;let p=q.pr.get(m);if(!p)q.pr.set(m,p={x:m.x,y:m.y,t:now,u:0,v:0});else if(hyp24(m.x-p.x,m.y-p.y)>.35){p.x=m.x;p.y=m.y;p.t=now}e.idle=now-p.t>4&&q.way.of(m)===1&&e.s>(e.dir>0?q.way.far:q.way.near)||!!p.idle&&now-p.t>.1;p.idle=e.idle}const b=q.way.stat.바뀜;if(!A.some(e=>e.dir>0)||!A.some(e=>e.dir<0)){q.way.st.clear();q.way.r=0;q.lim=0;q.stuck.length=0;continue}
+      for(const q of L){const A=[];for(const e of E.values())if(e.q===q){A.push(e);const m=e.m;let p=q.pr.get(m);if(!p)q.pr.set(m,p={x:m.x,y:m.y,t:now,u:0,v:0});else if(hyp24(m.x-p.x,m.y-p.y)>.35){p.x=m.x;p.y=m.y;p.t=now}e.idle=now-p.t>4&&q.way.of(m)===1&&e.s>(e.dir>0?q.way.far:q.way.near)||!!p.idle&&now-p.t>.1;if(now-p.t>10){p.t=now;e.idle=false/* 다시 한 번 차례를 준다 */}p.idle=e.idle}const b=q.way.stat.바뀜;if(!A.some(e=>e.dir>0)||!A.some(e=>e.dir<0)){q.way.st.clear();q.way.r=0;q.lim=0;q.stuck.length=0;continue}
         const r0=q.way.r;q.way.tick(now,A,q.jam);if(q.way.r!==r0){q.jam=0;for(const e of A){const p=q.pr.get(e.m);if(p)p.t=now}}st.바뀜+=q.way.stat.바뀜-b;q.stuck.length=0;
         for(const e of A)if(q.way.of(e.m)===1){const m=e.m,p=q.pr.get(m);if(now-p.t>LAG&&(p.u||p.v))q.stuck.push([m,p,e.dir])}
         q.jam=q.stuck.length?(q.jam||0)+dt:0;q.lim=q.stuck.length?Math.min(MAXG,q.lim+dt*GROW):Math.max(0,q.lim-dt*.7)}

@@ -9748,7 +9748,7 @@ const ISLEDROP={gold:0.6,
   one(o){let r=R()*100;for(const k in o){r-=o[k];if(r<0)return k}return null},
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
-    if(it)put({k:'item',it},1.2)}};
+    if(it&&!CONS_HOLD.has(it))put({k:'item',it},1.2)}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
@@ -9763,7 +9763,7 @@ const RESPF=.5;function kill(m){
   if(R()<m.t.pot){const L=m.t.lv||1,g=L<=15?1:L<=25?2:(R()<.5?2:3);drops.push({x:m.x+(R()-.5)*.6,y:m.y+(R()-.5)*.6,k:'pot',g,n:m.t.boss?5:1,t:0})}
   if(R()<m.t.pot*.8)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'mpot',n:m.t.boss?4:1,t:0});if(R()<m.t.pot*.22)drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'spot',n:m.t.boss?2:1,t:0});{const ps=MSK[m.type]&&MSK[m.type].some(k=>k=='poison'||k=='sting');if(R()<(ps?m.t.pot*.4:.03))drops.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,k:'anti',n:m.t.boss?3:1,t:0})}}
   if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
-  if(m.t.loot){if(!isle){let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got)drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
+  if(m.t.loot){if(!isle){/* b657: nothing on CONS_HOLD (safe scrolls) drops, and nothing takes its place; every other chance is as before */let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;if(!CONS_HOLD.has(k))drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got&&!CONS_HOLD.has('wsafe'))drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
@@ -11468,7 +11468,7 @@ const STARTER=new Set(['w_dagger','w_iron','bw_hunt','st_oak','of_orb1','of_book
 let shopStarter=false;
 /* 초기 성장용 상점 판매 보류표. 아이템, 가격(매입/보유 가치), 드롭 및 장착 규칙은 유지한다.
    추후 개방은 아래 명시된 키만 검토해서 제거한다. */
-/* b655: safe scrolls are not sold while no enhancement can fail (cap +3); owned ones, their drops and prices stay */
+/* b655: safe scrolls are not sold while no enhancement can fail (cap +3), and b657: they do not drop either (운영자 결정 2026-12-27); owned ones stay */
 const CONS_HOLD=new Set(['wsafe','asafe']);
 const SHOP_HOLD=new Set([
   'w_shadow','w_great','w_claymore','w_tide','w_rune','w_dragon','bw_gale','bw_moon','st_aurora','st_astral','st_elder','st_constel','st_polar',

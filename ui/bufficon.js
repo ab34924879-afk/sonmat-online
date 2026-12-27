@@ -1,6 +1,6 @@
-/* 버프 표시줄 그림 14개와 배치 (?buffui=0 예전, ?buffui=a 그림 옆 시간, ?buffui=b 그림 아래 시간).
+/* 버프 표시줄 그림 14개와 배치 (기본: 그림 아래 시간. ?buffui=0 예전, ?buffui=a 그림 옆 시간).
    그림은 한 번만 만들어 두고 다시 쓰며, 1초마다 시간 글자만 바뀜. 버프 효과와 시간 계산은 index.html 그대로. */
-(()=>{const m=new URLSearchParams(location.search).get('buffui');const MODE=m||'0';if(MODE=='0')return;
+(()=>{const m=new URLSearchParams(location.search).get('buffui');const MODE=m||'b';if(MODE=='0')return;
 const lg=(id,a,x2=0,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${a.map((c,i)=>`<stop offset="${i/(a.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const rg=(id,a,cx=.5,cy=.4,r=.75)=>`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${a.map((c,i)=>`<stop offset="${i/(a.length-1)}" stop-color="${c}"/>`).join('')}</radialGradient>`;
 const P=(d,f,e='#0a0806',w=3,x='')=>`<path d="${d}" fill="${f}" stroke="${e}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;

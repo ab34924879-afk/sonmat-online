@@ -12,7 +12,7 @@ KEY='AIzaSyDrNiZpAeAdXMHyObNek9fHVh_AWcxtNzw'
 sw("apiKey:'"+KEY+"',projectId:'sonmat-online'","apiKey:'qa-local',projectId:'qa-local'")
 sw('https://sonmat-online-default-rtdb.asia-southeast1.firebasedatabase.app','https://qa-local.firebasedatabase.app')
 sw('"serviceWorker" in navigator','false')
-i=h.index('<script>/* 캐릭터 선택 시안 4');j=h.index('</script>',h.index('entry4-looks.css',i));b=h[i:j];h=h[:i]+b.replace('location.search',"'?entry4=1&slots=2&look=4'")+h[j:]
+i=h.index('<script>/* 캐릭터 선택창 R3');j=h.index('</script>',i);b=h[i:j];h=h[:i]+b.replace('location.search',"''")+h[j:]
 assert not re.search(r"projects/sonmat-online|sonmat-online-default-rtdb|projectId:'sonmat-online'",h) and KEY not in h
 h=h.replace('<head>','<head><script src="seed.js"></script><script src="qa/log.js"></script><script src="qa/server.js"></script>',1)
 k=h.rindex('</body>');h=h[:k]+'<script src="drive.js"></script>'+h[k:]

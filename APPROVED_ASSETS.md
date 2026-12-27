@@ -112,7 +112,7 @@
 | PC 하단 HUD (A안) | 424·425 | 84점 조건부 → 반영 | `ui/pchud.css`, `ui/pchud.js`, `?pchud=0` |
 | PC 접속 화면 (로그인·서버 선택·캐릭터 선택) | 432 | 시안 반영 | 12단계에서 폰 화면과 함께 다시 볼 수 있음 |
 | 무기별 캐릭터 1차 (기사 단검, 요정 검) | 428 | 87점 조건부 | — |
-| 새 로고(강철 건틀릿과 검)와 앱 아이콘: 불러오기·로그인·가입 동의·입장 로딩·안내 페이지, 탭·홈 화면·안드로이드 앱. 488의 방패 문장 로고와 아이콘을 대신함 | 666 | 운영자 "둘 다 확정하고 게임에 넣기" (2026-12-27) | `portrait/bg/logo.webp`, `logo-s.webp`, `icons/sword-*`, `ui/entry2.css`, `ui/entry2.js`, 원본 `/mnt/project-files/new-logo-v1/` |
+| 새 로고(강철 건틀릿과 검): 불러오기·로그인·가입 동의·입장 로딩·안내 페이지. 488의 방패 문장 로고를 대신함. 앱·탭 아이콘은 488의 빨간 방패(`icons/brand-*`, `ic_launcher_shield*`)를 씀(667) | 666 | 운영자 "둘 다 확정하고 게임에 넣기", 이어서 "아이콘만 방패로" (2026-12-27) | `portrait/bg/logo.webp`, `logo-s.webp`, `ui/entry2.css`, `ui/entry2.js`, 원본 `/mnt/project-files/new-logo-v1/` |
 | 접속 화면 브랜딩: 방패 문장 로고·앱 아이콘(작은 크기 전용본 포함), 로그인 PC·모바일, 캐릭터 선택(선택 그림 8장 게임 캐릭터와 통일), 지역별 로딩 화면 6종 | 488 | 최종 96.5점 승인 (로고 97, 로그인 97, 선택 PC 97·모바일 96, 로딩 95) | `ui/entry2.css`, `ui/entry2.js`, `portrait/img2/`, `portrait/ld/`, `portrait/bg/emblem*.webp`, `icons/brand-*`, `fonts/*-brand.woff2`, `?entry2=0` 예전 모습 |
 | 오프닝(인트로) 3차: 가로 전용 그림·선명한 세로 그림, 문구와 나오는 순서, 대표 문구 '오로지 내 손으로 강해지리라', 끝까지 본 뒤 눌러서 넘기기, 첫 접속에 방패 로딩 화면 없음 | 591 | 운영자 승인 (디자인 94.2점, 실기기 FPS 수치 미검증) | `portrait/bg/intro-wide.webp`, `portrait/bg/intro-tall.webp`, `ui/intro3.css`, `ui/intro3.js`, `?intro3=0` 예전 모습 |
 

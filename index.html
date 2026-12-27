@@ -843,7 +843,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 }
 }
 </style>
-<script src="shop/inworld.js?v=618"></script>
+<script src="shop/inworld.js?v=619"></script>
 <style id="crtCss">
 /* ---------- character creation v2: parchment scroll, spotlit hero, gold class emblems, temperament pips (our own design) ---------- */
 #start.crt{z-index:7;align-items:stretch;justify-content:center}
@@ -938,7 +938,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=639"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
@@ -1314,7 +1314,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
-<script src="art/field/meta.js?v=31"></script><script src="world/relief.js?v=1"></script><script src="fieldart/fieldart.js?v=9"></script>
+<script src="art/field/meta.js?v=31"></script><script src="world/relief.js?v=2"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
 <script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
@@ -14219,9 +14219,9 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   // contact shadows under trees/rocks (sun from upper left), bushes and flowers
   /* clarity: by tile, whatever look the chunk has, so a shadow is never cut at a chunk's edge. 솔빛's only in its own chunks (the strait lies between) */
   /* 붉은모래 마을 floor and building shadows (world/relief.js, ?relief=0 = as before) */
-  const RLF=D&&!DLAY&&window.RELIEF?RELIEF:null;if(RLF)for(const it=RLF.ground(g,{D,GS,HW,HH,OX,DV,DVB,T,O,N,DIRT,noise,hash,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});;){const s=it.next();if(s.done)break;if(CUT)yield s.value}
+  const RLF=D&&!DLAY&&window.RELIEF?RELIEF:null;if(RLF)for(const it=RLF.ground(g,{D,GS,HW,HH,OX,DV,DVB,BLD,C,T,O,N,DIRT,WATER,SAND,GR,STONE,noise,hash,sol:(i,j)=>{const L=clT(i,j);return !!L&&L.k=='sol'},i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});;){const s=it.next();if(s.done)break;if(CUT)yield s.value}
   const CLS=[];if(D&&!DLAY&&window.CLARITY&&CLARITY.live.length){const seen=new Set();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){const L=clT(i,j);if(L&&(L.k!='sol'||D.cl==L))seen.add(L)}
-    for(const L of seen){if(CLARITY.shade(g,{O,N,HW,HH,OX,on:(i,j)=>clT(i,j)==L&&!CLGATE(i,j)&&!(RLF&&RLF.shades&&DVBAT(i,j)),look:L,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1}))CLS.push(L);if(CUT)yield 1}}
+    for(const L of seen){if(CLARITY.shade(g,{O,N,HW,HH,OX,on:(i,j)=>clT(i,j)==L&&!CLGATE(i,j)&&!(RLF&&RLF.shades&&(L.k=='sol'||DVBAT(i,j))),look:L,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1}))CLS.push(L);if(CUT)yield 1}}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,7);const o=O[id(i,j)],X=(i-j)*HW+OX,Y=(i+j)*HH+HH;
     if(o==1&&!(CLS.length&&CLS.includes(clT(i,j)))||o==2||o==3||o==11||o==12||o==15||o==16||o==17||o==19||o==20||o==22){const w=o==1?30:o==11?24:16;g.fillStyle=rad(g,X+10,Y+3,0,w,['rgba(0,0,0,.38)','rgba(0,0,0,0)']);g.save();g.translate(X+10,Y+3);g.scale(1,.45);g.beginPath();g.arc(0,0,w,0,6.283);g.restore();g.fill()}
     if(o==5&&window.FIELDART&&FIELDART.ready){const cx=X+(hash(i,j+4)-.5)*16,cy=Y+2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx+3,cy,13,5,0,0,6.283);g.fill();FIELDART.stamp(g,'shrub',hash(i,j+6)*4|0,cx,cy+2,20+hash(i+3,j)*6)}
@@ -15327,10 +15327,10 @@ const TBA={},TBD={smith:{h0:250,cat:'tbld1',k:0,side:'R',ax:206,door:[325,330,36
 /* b503 open doors: the painted shops get a painted open door (art/field/tbld1o.webp, tbld2o.webp: only the door box repainted by
    gpt-image-2, the rest of each frame is the original) instead of the brown box drawn over the closed door. ?shop2=0 = the old box. */
 const DOOR2=!/[?&]shop2=0(&|$)/.test(location.search);if(DOOR2&&window.FIELDART_META&&FIELDART_META.tbld1){FIELDART_META.tbld1o=FIELDART_META.tbld1;FIELDART_META.tbld2o=FIELDART_META.tbld2;if(FIELDART_META.sbig)FIELDART_META.sbigo=FIELDART_META.sbig}
-const SBIG={smith:0,armor:1,potion:2,sage:3};let TBW=null;function townArt(bd,warm){if(bd.snow||bd.des||!window.FIELDART)return null;const D0=TBD[bd.kind];if(!D0)return null;/* 1.5배 상점: 같은 그림을 더 촘촘하게 그린 판 (tools/build_solbig.py) */const D=bd.z&&FIELDART_META.sbig?{...D0,cat:'sbig',k:SBIG[bd.kind],hr:1}:D0;const L=FIELDART.want(D.cat);if(!L||!L[D.k])return bd.z&&!bd.op?townArt({...bd,z:0},warm):null;
+const SBIG={smith:0,armor:1,potion:2,sage:3};let TBW=null;function townArt(bd,warm){if(bd.snow||bd.des||!window.FIELDART)return null;const D0=TBD[bd.kind];if(!D0)return null;/* 1.5배 상점: 같은 그림을 더 촘촘하게 그린 판 (tools/build_solbig.py) */const RC=c=>window.RELIEF?RELIEF.cat(c):c/* the relit pictures of world/relief.js */;const D=bd.z&&FIELDART_META.sbig?{...D0,cat:'sbig',k:SBIG[bd.kind],hr:1}:D0;const L=FIELDART.want(RC(D.cat));if(!L||!L[D.k])return bd.z&&!bd.op?townArt({...bd,z:0},warm):null;
   /* b505: the open-door art is asked for as soon as the closed building is drawn, so it is in before the door first opens;
      until it is in, an opening door keeps the closed picture instead of flashing the old brown box */
-  const LO=DOOR2?FIELDART.want(D.cat+'o'):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
+  const LO=DOOR2?FIELDART.want(RC(D.cat+'o')):null,open2=!!(bd.op&&LO&&LO[D.k]),wait2=bd.op&&DOOR2&&!open2;
   const op=bd.op&&!wait2;
   const cl=clT(bd.i,bd.j),side=bd.door?(bd.door.ox>0?'R':'L'):bldDoor(bd).ox>0?'R':'L',mir=side!=D.side,key=bd.kind+(D.hr?'z':'')+(mir?'m':'')+(op?(open2?'O':'o'):'')+(cl?'_'+cl.k:'');if(TBA[key])return warm?null:TBA[key];
   const p=L[D.k],W2=p.c.width,f=p.h/D.h0,q=D.hr?f:1,fx=x=>mir?W2-x*f:x*f,ax=fx(D.ax)/2/q,ay=p.h/q-3*HH-4,pt=([x,y])=>[fx(x)/2/q-ax,y*f/2/q-ay];

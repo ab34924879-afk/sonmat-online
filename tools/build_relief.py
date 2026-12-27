@@ -1,5 +1,5 @@
 """모래마을 입체감 (world/relief.js): 새 그림 없이, 있는 건물 그림에 빛과 그늘을 입히고 바닥 높이 지도로 음영 무늬를 만든다.
-  python3 tools/build_relief.py [bld|ground]      (numpy, scipy, Pillow)
+  python3 tools/build_relief.py [bld|one|ground|green]      (numpy, scipy, Pillow)
   건물: art/field/dbld1.webp, dbld2.webp (원본 그대로 둠) -> dbld1r.webp, dbld2r.webp. 칸 배치와 크기, 투명한 부분은 원본과 같다.
         건물마다 벽면을 다각형으로 적어 두고 햇빛(화면 왼쪽 위) 방향으로 면별 밝기, 드리운 그림자, 처마 밑 그늘, 돔의 둥근 음영을 계산해 곱한다.
   바닥: 코드로 만든 높이 지도 -> 법선 조명 + 드리운 그림자 + 틈새 그늘(AO) -> rl_sand, rl_pave, rl_road (이어 붙는 무늬, 외부 재료 없음)."""
@@ -50,6 +50,44 @@ B = {
        cast=[(.68,[(172,104),(235,76),(272,86),(208,116)]), (.68,[(122,164),(190,186),(190,300),(125,292)]), (.72,[(18,136),(118,163),(122,176),(24,150)]), (.7,[(225,198),(308,150),(332,130),(332,190),(230,240)])]),
  ]}
 
+# 솔빛 마을과 그 밖의 마을: 그림 한 장이 건물 한 채 (열린 문 그림도 같은 다각형을 씀). off: polygon origin, ao: height of the ground shade, px
+def shifted(b, d): return {k: ([(q[0], [(x+d, y+d) for x, y in q[1]]) for q in v] if k == 'cast' else [[(x+d, y+d) for x, y in q] for q in v] if k in ('shade', 'top', 'half', 'lift') else [(q[0]+d, q[1]+d, q[2]+d, q[3]+d) for q in v] if k == 'cyl' else v) for k, v in b.items()}
+def lowR(dx=0, lift=()): return shifted(dict(ao=54, lift=list(lift),  # smith, armor: the long wall and the roof slope face right
+   half=[[(205,235),(480,110),(700,0),(780,-45),(800,-20),(942,183),(383,440)]],
+   shade=[[(383,440),(640,314),(942,186),(897,215),(897,365),(395,616),(390,500)], [(465+dx,296),(525+dx,235),(562+dx,250),(560+dx,290),(470+dx,336)], [(302,143),(333,140),(330,210),(302,220)]],
+   top=[[(385,155),(585,240),(470,294),(385,250)], [(640,470),(770,403),(800,405),(828,436),(695,492)]],
+   cast=[(.66, [(383,440),(942,186),(897,240),(395,492)]), (.76, [(48,264),(200,262),(385,442),(388,466),(200,292),(48,292)]), (.66, [(66,350),(245,428),(256,440),(256,474),(236,476),(70,388)]),
+         (.68, [(560,252),(588,241),(652,258),(610,296),(482,340),(560,292)]), (.70, [(330,152),(330,212),(420,176),(412,140)]), (.72, [(338,458),(347,490),(338,530),(368,540),(376,500),(366,470)])]), 100)
+LOW = {'smith': lowR(0, [[(540,425),(600,400),(645,415),(650,515),(600,525),(540,545)]]), 'armor': lowR(8, [[(578,355),(630,355),(640,395),(690,390),(685,470),(640,470),(625,510),(585,515)]]),
+ 'potion': shifted(dict(ao=54, lift=[[(590,480),(615,466),(645,466),(666,495),(655,530),(628,548),(600,535)], [(556,555),(580,525),(605,522),(632,560),(625,585),(585,608),(556,595)]], top=[[(0,182),(180,-40),(270,-10),(750,236),(545,438)], [(112,440),(150,425),(262,470),(246,500)]], half=[[(405,220),(560,158),(560,252),(487,298)]],
+   shade=[[(553,452),(750,248),(912,244),(897,258),(897,437),(545,616),(546,500)], [(487,298),(560,254),(482,336)], [(638,146),(665,142),(663,200),(638,212)]],
+   cast=[(.70, [(0,184),(548,440),(546,492),(44,240)]), (.70, [(487,300),(560,254),(632,286),(530,350),(480,336)]), (.72, [(664,152),(664,206),(752,238),(744,196)]), (.78, [(553,456),(750,252),(900,250),(897,284),(752,288),(560,496)])]), 100),
+ 'sage': shifted(dict(ao=54, lift=[[(537,495),(560,476),(595,476),(612,505),(605,540),(575,556),(545,540)]], top=[[(97,258),(275,33),(690,246),(505,446)], [(160,492),(190,462),(350,535),(300,562)]], cyl=[(303,366,140,206)],
+   shade=[[(503,455),(690,254),(820,280),(818,460),(500,616)], [(328,66),(372,140),(366,152),(330,154)]],
+   cast=[(.70, [(97,262),(502,450),(500,498),(136,312)]), (.68, [(362,150),(366,204),(452,244),(440,190)]), (.76, [(303,146),(366,146),(366,158),(303,160)]), (.78, [(505,456),(690,258),(862,290),(818,314),(692,296),(510,494)])]), 100)}
+HOUSE = {
+ 'house1': dict(top=[[(105,45),(355,140),(265,395),(5,292)], [(35,345),(155,385),(120,448),(5,405)]], half=[[(105,178),(170,148),(196,258),(146,294)]],
+   shade=[[(250,400),(350,150),(460,335),(428,346),(430,580),(240,668)], [(194,18),(236,14),(231,100),(194,110)]],
+   cast=[(.68, [(10,296),(260,396),(246,424),(150,402),(30,332)]), (.66, [(18,412),(125,452),(166,382),(240,444),(212,486),(125,492),(36,444)]), (.70, [(146,296),(196,260),(246,288),(178,334)]), (.72, [(230,56),(230,96),(300,122),(296,88)]), (.78, [(250,402),(350,152),(460,337),(428,352),(355,200),(272,424)])]),
+ 'house2': dict(half=[[(85,112),(300,20),(388,146),(190,258)], [(300,200),(410,150),(480,215),(390,268)]],
+   shade=[[(186,256),(302,198),(302,332),(188,384)], [(384,268),(480,219),(470,342),(380,372)], [(172,24),(208,16),(204,84),(172,98)]],
+   cast=[(.80, [(180,256),(310,196),(306,228),(190,284)]), (.80, [(305,215),(385,268),(478,222),(470,330),(380,362),(310,347)]), (.78, [(20,186),(90,110),(180,250),(182,272),(90,142),(26,208)]), (.72, [(204,56),(204,90),(262,66),(256,40)])]),
+ 'cottage': dict(top=[[(130,14),(340,88),(245,252),(0,194)]], half=[[(125,80),(178,54),(217,115),(167,146)]],
+   shade=[[(245,256),(342,92),(396,192),(374,206),(377,382),(248,418)], [(295,12),(327,8),(320,86),(295,88)]],
+   cast=[(.68, [(0,196),(246,252),(244,284),(20,224)]), (.70, [(167,147),(217,116),(262,136),(204,170)]), (.78, [(246,258),(342,95),(396,194),(374,210),(344,132),(256,280)])])}
+def t1(d=0, lift=()): return dict(lift=list(lift), half=[[(85,72),(200,75),(280,48),(410,202),(325,276),(240,252)]], top=[[(205+d,105),(285+d,74),(246+d,142)]],
+   shade=[[(232+d,292),(322+d,272),(408+d,212),(402+d,446),(300+d,486),(222+d,506)], [(248+d,154),(290+d,88),(327+d,112),(312+d,182),(252+d,196)], [(166+d,28),(203+d,20),(200+d,76),(166+d,80)]],
+   cast=[(.68, [(236+d,286),(325+d,276),(408+d,204),(402+d,238),(330+d,302),(240+d,318)]), (.66, [(55,328),(200+d,350),(214+d,368),(206+d,378),(60,358)]), (.70, [(310+d,182),(326+d,110),(374+d,140),(350+d,190)]), (.76, [(300+d,302),(402+d,278),(402+d,298),(300+d,326)]), (.78, [(10,190),(82,90),(150,232),(150,250),(82,118),(24,200)])])
+B['tbld1'] = [t1(0, [[(190,365),(275,335),(280,400),(300,410),(300,480),(205,495),(180,480)]]), t1(6, [[(235,350),(290,345),(292,398),(284,410),(288,460),(262,476),(232,455)]]), t1(4)]
+B['tbld2'] = [
+  dict(half=[[(80,72),(295,0),(402,170),(170,246)], [(175,258),(212,220),(320,214),(387,236),(226,276)]], top=[[(205,106),(272,48),(287,60),(246,126)]],
+   shade=[[(185,258),(310,216),(387,180),(387,362),(226,420),(185,388)], [(249,122),(286,68),(322,116),(302,172),(253,182)], [(145,14),(175,10),(172,46),(145,56)]],
+   cast=[(.70, [(170,246),(402,172),(387,208),(310,218),(182,264)]), (.68, [(180,262),(226,282),(320,250),(387,236),(387,258),(230,304),(186,288)]), (.70, [(302,174),(322,116),(364,140),(336,186)]), (.78, [(30,165),(82,96),(168,248),(168,268),(82,126),(40,180)])]),
+  dict(half=[[(125,28),(270,62),(410,206),(250,272),(120,95)]], cyl=[(252,350,126,216)],
+   shade=[[(246,276),(388,212),(392,396),(246,459)], [(297,38),(362,116),(357,128),(300,132)]],
+   cast=[(.70, [(346,130),(350,206),(404,204),(384,164)]), (.74, [(246,126),(356,126),(350,146),(255,146)]), (.68, [(250,272),(410,206),(390,240),(248,306)]), (.78, [(30,190),(122,94),(248,272),(248,290),(122,124),(44,200)])]),
+  HOUSE['cottage']]
+
 def poly(sz, p, blur):
     S = 3; im = Image.new('L', (sz[0]*S, sz[1]*S)); ImageDraw.Draw(im).polygon([(x*S, y*S) for x, y in p], fill=255)
     a = np.asarray(im.resize(sz, Image.BOX), np.float32)/255
@@ -76,9 +114,10 @@ def relight(rgba, b):
     for cx, cy, rx, ry, yb in b.get('dome', []):
         nx, ny = (xx-cx)/rx, (yy-cy)/ry; r2 = nx*nx+ny*ny; nz = np.sqrt(np.clip(1-r2, 0, 1)); m = nd.gaussian_filter(((r2 <= 1.02) & (yy <= yb)).astype(np.float32), .6)[..., None]
         lit = np.clip(-nx*.62-ny*.55+nz*.56, 0, 1)[..., None]; L = L*(1-m)+m*(SKY*.92+(SUN*1.16-SKY*.92)*lit**.8)
+    for p in b.get('lift', []): L = mix(poly(sz, p, 1.2)*.8, (SUN+SKY)/2*1.04)  # signs, weapons, armour in front of a shaded wall
     # ground occlusion: the last part above the ground, following the bottom outline of the picture
     solid = al > .5; bot = np.where(solid.any(0), h-1-np.argmax(solid[::-1], 0), 0).astype(np.float32); bot = nd.maximum_filter1d(bot, 9); bot = nd.gaussian_filter1d(bot, 4)
-    up = np.clip((bot[None, :]-yy)/46, 0, 1)[..., None]; L = L*(.74+.26*up**.7)
+    up = np.clip((bot[None, :]-yy)/b.get('ao', 46), 0, 1)[..., None]; L = L*(.74+.26*up**.7)
     # small relief: cracks, holes, beams and window grilles become slightly raised or sunk (light from the upper left), limited so nothing turns gritty
     lum = c @ np.array([.3, .59, .11], np.float32); a0 = nd.gaussian_filter(al, 1.0)+1e-3; s = nd.gaussian_filter(lum*al, 1.0)/a0
     e = (nd.shift(s, (-1, -1), order=1, mode='nearest')-nd.shift(s, (1, 1), order=1, mode='nearest')); inner = nd.minimum_filter(al, 5) > .95
@@ -90,12 +129,23 @@ def relight(rgba, b):
     out = rgba.copy(); out[..., :3] = np.clip(o*255+.5, 0, 255).astype(np.uint8); return out
 
 def buildings():
-    for n, L in B.items():
+    for n, L in [*B.items(), ('tbld1o', B['tbld1']), ('tbld2o', B['tbld2'])]:
         im = np.array(Image.open(f'{D}/{n}.webp').convert('RGBA')); out = im.copy()
         for k, b in enumerate(L):
-            x, y, w, h = META[n][k][:4]; out[y:y+h, x:x+w] = relight(im[y:y+h, x:x+w], b)
+            x, y, w, h = META[n if n in META else n[:-1]][k][:4]; out[y:y+h, x:x+w] = relight(im[y:y+h, x:x+w], b)
         assert (out[..., 3] == im[..., 3]).all()
         Image.fromarray(out).save(f'{D}/{n}r.webp', quality=90, method=6, alpha_quality=100); print(n+'r', os.path.getsize(f'{D}/{n}r.webp')//1024, 'KB')
+
+def single(path, b):
+    a = os.path.join(D, '..', path); im = np.array(Image.open(a+'.webp').convert('RGBA')); out = relight(im, b); assert (out[..., 3] == im[..., 3]).all()
+    Image.fromarray(out).save(a+'r.webp', quality=90, method=6, alpha_quality=100); print(path+'r', os.path.getsize(a+'r.webp')//1024, 'KB')
+def singles():
+    from concurrent.futures import ProcessPoolExecutor
+    J = [(f'shop/low/{k}{t}', b) for k, b in LOW.items() for t in ('', '-o')]
+    for k, b in HOUSE.items():
+        if k != 'cottage': J.append((f'town/{k}', b))
+        for t in ('ajar', 'open'): J.append((f'homes/{k}-{t}', b))
+    with ProcessPoolExecutor(4) as x: [f.result() for f in [x.submit(single, *j) for j in J]]
 
 # ---------------------------------------------------------------- ground
 rng = np.random.default_rng(664)
@@ -150,7 +200,36 @@ def ground():
     # trodden road, 5 tiles: packed earth a step darker than the sand, dents, and flat stones pressed into it
     n = 768; H = fbm(n, 9, 5)*15+fbm(n, 80, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.500, .345, .190]); A *= (.88+.24*fbm(n, 10, 4))[..., None]; A *= (.96+.08*rng.random((n, n), np.float32))[..., None]
     stones(n, 70, 8, 23, H, A, (.60, .49, .36), .42); stones(n, 90, 3, 7, H, A, (.60, .50, .38)); I = lit(H, .62, ao=9); save('rl_road', A*np.clip(.34+.66*I, .42, 1.28)[..., None])
+def green():
+    """솔빛 섬: 풀밭, 흙길, 돌바닥"""
+    from PIL import ImageFilter
+    # grass, laid upright on the screen (not turned with the tiles): blades back to front, dark at the root and lit at the tip, in clumps of different height
+    n, S = 768, 2; N = n*S; r = np.random.default_rng(255); cl = fbm(n, 9, 3); big = fbm(n, 3, 3); hue = fbm(n, 5, 3); cl = np.clip((cl-.5)*2.6+.5, 0, 1); big = np.clip((big-.5)*2+.5, 0, 1)
+    im = Image.new('RGB', (N, N), (46, 54, 25)); d = ImageDraw.Draw(im); K = 30000; ys = np.sort(r.random(K)*n); xs = r.random(K)*n
+    for x, y in zip(xs, ys):
+        c = cl[int(y), int(x)]; h = (8+8*c)*(.7+.6*r.random()); w = r.normal(.10, .30)*h; t = r.random(); u = hue[int(y), int(x)]
+        g = (.80+.18*c+.24*(t-.5)+(.34 if r.random() < .16 else 0))*(.90+.2*big[int(y), int(x)]); tip = np.array([104+44*(u-.4)+14*t, 124+10*u, 50+6*t])*g; root = np.array([40, 48, 21])*(.85+.2*c)
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n):
+                if not(-30 < x+ox < n+30 and -5 < y+oy < n+35): continue
+                p0 = ((x+ox)*S, (y+oy)*S); p1 = ((x+ox+w*.35)*S, (y+oy-h*.55)*S); p2 = ((x+ox+w)*S, (y+oy-h)*S)
+                d.line([p0, p1], fill=tuple(int(v) for v in root*.68+tip*.32), width=4); d.line([p1, p2], fill=tuple(int(v) for v in tip), width=3 if h > 12 else 2)
+    a = np.asarray(im.resize((n, n), Image.LANCZOS), np.float32)/255
+    sh = lit(nd.gaussian_filter(cl, 5, mode='wrap')*10, .55, ao=14); a = a*np.clip(.45+.55*sh, .6, 1.2)[..., None]; save('rl_grass', a, 80)
+    # trodden earth, 5 tiles
+    H = fbm(n, 9, 5)*17+fbm(n, 60, 3)*3.6+fbm(n, 190, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.430, .322, .208]); A *= (.86+.28*fbm(n, 10, 4))[..., None]; A *= (.95+.10*rng.random((n, n), np.float32))[..., None]
+    stones(n, 46, 7, 17, H, A, (.47, .43, .36), .44); stones(n, 210, 2.5, 7, H, A, (.42, .37, .30)); I = lit(H, .66, ao=9); save('rl_path', A*np.clip(.32+.68*I, .40, 1.30)[..., None])
+    # cobbles, 4 tiles: rounded stones packed close (relaxed cells), moss and earth in the joints
+    from scipy.spatial import cKDTree
+    P = rng.random((330, 2))*n; yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); wx = (fbm(n, 20, 3)-.5)*12; wy = (fbm(n, 20, 3)-.5)*12; G = np.stack([(xx+wx) % n, (yy+wy) % n], -1).reshape(-1, 2)
+    for _ in range(9):
+        k = cKDTree(P % n, boxsize=n).query(G[::7])[1]; q = G[::7]-P[k]; q = (q+n/2) % n-n/2; m = np.maximum(np.bincount(k, minlength=len(P)), 1); P = (P+np.stack([np.bincount(k, q[:, 0], len(P))/m, np.bincount(k, q[:, 1], len(P))/m], -1)) % n
+    dd, k = cKDTree(P, boxsize=n).query(G, k=2); e = ((dd[:, 1]-dd[:, 0])/2).reshape(n, n).astype(np.float32); k = k[:, 0].reshape(n, n)
+    b = np.clip((e-2.2)/10, 0, 1); b = np.sqrt(1-(1-b)**2); L = rng.random(len(P)); tl = rng.random((len(P), 2))-.5; q = G.reshape(n, n, 2)-P[k]; q = (q+n/2) % n-n/2
+    H = b*(9+5*L[k])+(q*tl[k]).sum(-1)*.10*b+fbm(n, 40, 4)*3; tone = (.84+.30*rng.random(len(P)))[k]; warm = rng.random(len(P))[k]
+    A = np.stack([.505+.045*warm, .485+.015*warm, .450-.030*warm], -1)*tone[..., None]; m = np.clip(b*3, 0, 1)[..., None]; moss = np.clip((fbm(n, 5, 4)-.46)*7, 0, 1)[..., None]
+    J = np.array([.25, .215, .155])*(1-moss)+np.array([.25, .30, .13])*moss; A = A*m+J*(1-m); A *= (.92+.16*fbm(n, 30, 3))[..., None]; I = lit(H, .74, ao=8); save('rl_cob', A*np.clip(.28+.72*I, .36, 1.28)[..., None])
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else ''
-    if w != 'ground': buildings()
-    if w != 'bld': ground()
+    for k, f in (('bld', buildings), ('one', singles), ('ground', ground), ('green', green)):
+        if w in ('', k): f()

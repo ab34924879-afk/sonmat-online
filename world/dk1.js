@@ -34,7 +34,7 @@ function edge({T,DUN,N,CAVE,end}){
   return{fl,F,LV:(u,v)=>.15+.07*vn(u*.3,v*.3,3)}}
 /* is this spot inside the painted line? The same quarter-tile samples as paint() (7 by 7 mean), worked out when first asked for and kept */
 let GQ=null,GE=null;
-function open(x,y,E){
+function line(x,y,E){
   if(!GQ){GE=edge(E);GQ=new Map()}
   /* one tile = 16 samples, taken from 10 by 10 values of F, summed along one side and then the other */
   const at=(a,b)=>{const I=a>>2,J=b>>2,k=I*4096+J;let t=GQ.get(k);if(!t){t=new Float32Array(16);const h=new Float32Array(40);
@@ -43,6 +43,19 @@ function open(x,y,E){
     return t[(b&3)*4+(a&3)]};
   const X=x*4,Y=y*4,i=Math.floor(X),j=Math.floor(Y),a=X-i,b=Y-j;
   return(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b>0}
+
+/* where feet may go: the painted floor, and at the near edge down behind the low wall there. Its top hides SINK px of floor, as a wall in front does */
+const SINK=.55;
+const open=(x,y,E)=>line(x,y,E)||line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E));
+/* that low wall once more, half clear, over whoever stands behind it. wx, wy = the feet in the painting, X, Y = on the screen; get(cx, cy) = a painted piece {c, s} */
+const KB=new Map();
+function veil(c,wx,wy,X,Y,get){const l=wx-26,r=wx+26,t=wy-30,b=wy+24;
+  for(let cy=Math.floor(t/GCH);cy*GCH<b;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<r;cx++){const L=KB.get(cx+','+cy),im=L&&get(cx,cy);if(!im)continue;let any=false;
+    c.save();c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(x1<l-9||x0>r+9||Math.max(y0,y1)<t||Math.min(y0,y1)>b)continue;const k=x1-x0>.3?Math.max(0,Math.min(1,(wx-x0)/(x1-x0))):.5;if(y0+(y1-y0)*k+17.5<wy-1)continue;any=true;
+      /* its face, then its top; both wound the same way round, so that they add up */
+      c.moveTo(x0-.5-wx+X,y0-1-wy+Y);c.lineTo(x1+.5-wx+X,y1-1-wy+Y);c.lineTo(x1+.5-wx+X,y1+17.5-wy+Y);c.lineTo(x0-.5-wx+X,y0+17.5-wy+Y);c.closePath();
+      const q=[[x0,y0],[x1,y1],[x1+nx*9,y1+ny*6],[x0+nx*9,y0+ny*6]];if((x1-x0)*ny*6-(y1-y0)*nx*9<0)q.reverse();q.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]-wx+X,p[1]-wy+Y));c.closePath()}
+    if(any){c.clip();const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(r,cx*GCH+GCH)-x,h=Math.min(b,cy*GCH+GCH)-y;c.globalAlpha*=.52;c.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,x-wx+X,y-wy+Y,w,h)}c.restore()}}
 
 /* E: D, T, O, DUN, N, HW, HH, OX, CAVE, STONE, end (first row of the floor below), GS, stairs [[x,y]..], fx.GTX (the field's ground pictures) */
 function* paint(g,E){
@@ -150,6 +163,7 @@ function* paint(g,E){
     nrm=e=>{let a=(e[3]-e[1])/q,b=e[0]-e[2];const l=Math.hypot(a,b)||1;a/=l;b/=l;/* away from the floor */if(a*e[9]*HW+b*e[8]*HH>0){a=-a;b=-b}return[a,b]},
     /* the joints between the blocks */
     joints=(list,up,w)=>{g.strokeStyle='rgba(12,12,15,.85)';g.lineWidth=1.1;g.beginPath();for(const e of list){const[A,B]=[e[6],e[7]],flat=e[2]-e[0]>Math.abs(e[3]-e[1])*1.2,k=p=>(flat?p[0]-p[1]:p[0]+p[1])/.86+.13,a=k(A),b=k(B),m=Math.floor(Math.max(a,b));if(Math.floor(Math.min(a,b))===m||a===b)continue;const t=(m-a)/(b-a),x=e[0]+(e[2]-e[0])*t,y=e[1]+(e[3]-e[1])*t-(up?hAt(...A):0),[nx,ny]=nrm(e);g.moveTo(x-nx*.6,y-ny*.6*q);g.lineTo(x+nx*w,y+ny*w*q)}g.stroke()};
+  KB.set(Math.round(bx/GCH)+','+Math.round(by/GCH),front.filter(e=>e[0]<bx+bw+30&&e[2]>bx-30&&Math.max(e[1],e[3])>by-60&&Math.min(e[1],e[3])<by+bh+30).map(e=>[e[0],e[1],e[2],e[3],...nrm(e)]));
   strip(kerbs,0,4,.8,'#0c0c10',12.5);yield 1;strip(kerbs,0,4,0,'#5b554b',10);yield 1;strip(kerbs,0,6.2,0,'#494439',4.5);strip(kerbs,0,.4,0,'#958c78',1.5);yield 1;joints(kerbs,0,9);yield 1;
   /* the walls, far ones first, each with its lit top */
   n=0;for(const e of back){const[x0,y0,x1,y1,,,a,b]=e,ha=hAt(...a),hb=hAt(...b);if(x1-x0<.05)continue;
@@ -225,7 +239,7 @@ const img=(c,k,X,Y)=>c.drawImage(IM[k],X-96,Y-159,192,212);
 /* the live flames of the wall fires. x0, y0: ground point at the screen's corner */
 function fires(c,x0,y0,W,H,t,lights){let n=0;for(const[a,b,k]of FL){const x=a-x0,y=b-y0;if(x<-20||y<-30||x>W+20||y>H+30)continue;const p=(a*7+b*3)%19;c.save();c.translate(x,y);const z=k?1.5:1.15;c.scale(z,z);flame(c,0,0,t,p);if(k){flame(c,-2.6,.6,t*.9+2,p+1);flame(c,2.8,.6,t*1.1+4,p+2)}c.restore();
   for(let q=0;q<2;q++){const u=(t*.7+q*.5+p*.13)%1;c.fillStyle=`rgba(255,176,84,${(1-u)*.8})`;c.fillRect(x+Math.sin(t*2+q*3+p)*(1+u*4),y-10-u*20,1.2,1.2)}if(++n<7)lights.push([x,y-4,46,'255,160,72',.2])}}
-window.DK1={on:ON,fires,ready:()=>ok,paint,open,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
+window.DK1={on:ON,fires,ready:()=>ok,paint,open,line,veil,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
   up:()=>!!(ON&&IM.up.ok&&IM.uprail.ok),down:()=>!!(ON&&IM.down.ok&&IM.downl.ok&&IM.downr.ok),
   drawUp(c,X,Y,t,lights){img(c,'up',X,Y);LAMP.forEach(([a,b],k)=>{const f=flame(c,X+a,Y+b,t,k);lights.push([X+a,Y+b-5,58,'255,170,80',.26*f])});lights.push([X+20,Y-82,70,'236,232,206',.26]);return Y-136},
   rail(c,X,Y,t){img(c,'uprail',X,Y);flame(c,X+LAMP[1][0],Y+LAMP[1][1],t,1)},

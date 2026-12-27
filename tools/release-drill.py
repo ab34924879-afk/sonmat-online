@@ -1,0 +1,59 @@
+"""배포 실패와 복구 연습. 아무 데도 올리지 않는다.
+python3 tools/release-drill.py [RESULT.csv]
+지금 커밋을 임시 폴더에 복제해서 연습하므로 저장소의 파일은 바뀌지 않는다. '배포'는 이 컴퓨터 안의 임시 주소에 폴더를 여는 것으로 대신한다.
+막혀야 하는 일이 막히지 않거나, 복구한 결과가 이전 결과물과 다르면 0이 아닌 값으로 끝난다."""
+import sys,csv,json,shutil,subprocess,tempfile,threading,http.server,functools,urllib.request,urllib.error,urllib.parse
+from pathlib import Path
+here=Path(__file__).resolve().parents[1];T=Path(tempfile.mkdtemp(prefix='drill-'));C=T/'repo';log=[]
+def run(*a):
+    r=subprocess.run([sys.executable,*map(str,a)],cwd=C,capture_output=True,text=True);return r.returncode,(r.stdout+r.stderr).strip().splitlines()[-1:]
+def step(name,want,*a):
+    """want: True면 통과해야 하고 False면 막혀야 한다"""
+    c,m=run(*a);ok=(c==0)==want;log.append([name,'통과해야 함' if want else '막혀야 함','통과' if c==0 else '막힘','예' if ok else '아니오',(m or [''])[0][:200]]);print('O' if ok else 'X',*log[-1][:3],log[-1][4],sep=' | ',flush=True);return ok
+def note(name,ok,text):log.append([name,'확인','맞음' if ok else '틀림','예' if ok else '아니오',text]);print('O' if ok else 'X',name,text,sep=' | ',flush=True)
+class Site:
+    """임시 주소. now를 바꾸면 '새로 배포한' 것이 된다"""
+    def __init__(s,d):
+        s.now=d;o=s
+        class H(http.server.SimpleHTTPRequestHandler):
+            def translate_path(h,p):h.directory=str(o.now);return super().translate_path(p)
+            def log_message(h,*a):pass
+        s.v=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=s.v.serve_forever,daemon=True).start();s.url=f'http://127.0.0.1:{s.v.server_port}'
+    def code(s,p):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(s.url+'/'+p,method='HEAD')) as r:return r.status
+        except urllib.error.HTTPError as e:return e.code
+def rows(p):return list(csv.reader((C/p).open(encoding='utf-8-sig')))[1:]
+def same(a,b):return subprocess.run(['diff','-rq',str(a),str(b)],capture_output=True).returncode==0
+def git(*a):subprocess.run(['git','-c','user.name=drill','-c','user.email=noreply@anthropic.com',*a],cwd=C,check=True,capture_output=True)
+S='tools/web-stage.py';R='tools/release.py'
+try:
+    subprocess.run(['git','clone','-q','--shared',str(here),str(C)],check=True)
+    step('정상 후보 만들기',True,S,T/'good');step('정상 후보 보관',True,R,'keep',T/'good',T/'store')
+    good=next((T/'store').iterdir());step('배포 뒤 검사 전에 복구 시도',False,R,'restore',T/'store',T/'early')
+    web=Site(T/'good');step('첫 배포 뒤 검사',True,R,'check',web.url,good)
+    deny=[r[0] for r in rows('rights/deny-audio.csv')]
+    forms=[lambda p:p,lambda p:p+'?v=1',lambda p:p+'?v=voice659-r2',lambda p:p.replace('/','//',1),lambda p:urllib.parse.quote(p,safe=''),lambda p:p.upper()]
+    bad=[f(p) for p in deny for f in forms if web.code(f(p))!=404];note('제외 음원 주소',not bad,f'{len(deny)}개를 주소 {len(forms)}가지로 불러 404가 아닌 것 {len(bad)}개')
+    # 다음 배포가 깨진 경우
+    (C/'version.txt').write_text('9999\n');git('commit','-qam','drill');step('다음 후보 만들기',True,S,T/'next');step('다음 후보 보관',True,R,'keep',T/'next',T/'store')
+    new=next(e for e in (T/'store').iterdir() if e!=good);(T/'next/audio/sfx/hit_flesh1.wav').unlink();(T/'next/index.html').write_text('x')
+    leak=T/'next'/deny[0];leak.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(C/deny[0],leak)
+    web.now=T/'next';step('깨진 배포 뒤 검사 (파일 빠짐, 내용 바뀜, 제외 음원 열림)',False,R,'check',web.url,new)
+    step('이전 결과물로 복구',True,R,'restore',T/'store',T/'back');note('복구한 결과물',same(T/'good',T/'back'),'첫 배포와 모든 파일이 같음')
+    web.now=T/'back';step('복구한 뒤 다시 검사',True,R,'check',web.url,good);note('복구 뒤 제외 음원',web.code(deny[0])==404,deny[0]+' 404')
+    step('제외 음원이 든 폴더 보관',False,R,'keep',T/'next',T/'store2')
+    # 규칙이 바뀌거나 보관본이 망가진 경우
+    allow=(C/'rights/allow-audio.csv').read_bytes();dn=(C/'rights/deny-audio.csv').read_bytes();L=allow.decode('utf-8-sig').split('\r\n');x=next(l for l in L if 'bgm/town.mp3' in l);L.remove(x)
+    (C/'rights/allow-audio.csv').write_text('\r\n'.join(L),encoding='utf-8-sig',newline='')
+    with (C/'rights/deny-audio.csv').open('a',newline='') as f:f.write(','.join(x.split(',')[:2])+',연습\r\n')
+    step('보관한 뒤에 제외된 음원이 생긴 결과물 복구',False,R,'restore',T/'store',T/'later');(C/'rights/allow-audio.csv').write_bytes(allow);(C/'rights/deny-audio.csv').write_bytes(dn)
+    snd=C/'audio/ach/drop_rare.wav';b=snd.read_bytes();snd.write_bytes(b+b'x');step('허용 음원의 내용이 바뀐 후보',False,S,T/'n1');snd.write_bytes(b)
+    (C/'audio/ach/new_x.wav').write_bytes(b+b'yy');git('add','audio/ach/new_x.wav');step('출처표에 없는 소리가 든 후보',False,S,T/'n2');git('rm','-qf','--cached','audio/ach/new_x.wav')
+    with (good/'site/index.html').open('a') as f:f.write('y')
+    step('보관본의 내용이 바뀐 경우 복구',False,R,'restore',T/'store',T/'n3')
+    fail=[l for l in log if l[3]!='예'];print(f'연습 {len(log)}가지 가운데 {len(log)-len(fail)}가지가 기대와 같음')
+    if len(sys.argv)>1:
+        with open(sys.argv[1],'w',encoding='utf-8-sig',newline='') as f:csv.writer(f).writerows([['연습','기대','결과','기대와 같음','도구가 남긴 말']]+log)
+finally:shutil.rmtree(T,ignore_errors=True)
+sys.exit(bool(fail))

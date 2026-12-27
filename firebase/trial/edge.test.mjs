@@ -45,14 +45,15 @@ if (!one) { // 여러 요청이 한꺼번에
   const u = 'e3'; await setup(u, [rec('keep', '보관', T0 - 3 * DAY)], T0); await Promise.all(Array.from({ length: 8 }, () => again(() => wipe(u, T0)))); ok('같은 삭제가 동시에 8번 와도 한 번만 옮겨짐', complete(await look(u)));
 }
 // 7일 경계. gone: 지운 시각. 복구(게임이 스스로 / 운영자)와 정리(둘째 삭제)를 동시에. skew: 정리하는 서버의 시계가 앞선 만큼
-// CASE=0~5: 한 가지만 (가상 서버의 잠금 대기가 길어 나눠 돌릴 때)
+// CASE=0~5: 한 가지만 (가상 서버의 잠금 대기가 길어 나눠 돌릴 때)  PART=0~3: 그 20번을 넷으로 나눔
 let no = 0;
 for (const [name, dt, back] of [['7일 1밀리초 전', -1, true], ['꼭 7일', 0, false], ['7일 1밀리초 뒤', 1, false]]) for (const by of ['게임', '운영자']) {
-  if (one && +one !== no++) continue; let bad = [], first = 0; await Promise.all(Array.from({ length: 20 }, async (_, i) => {
+  if (one && +one !== no++) continue; let bad = [], first = 0; await Promise.all(Array.from({ length: 20 }, async (_, i) => { if (process.env.PART && i % 4 !== +process.env.PART) return; const t9 = Date.now();
     const u = `b${dt}${by == '게임' ? 'g' : 'o'}${i}`, now = T0 + 7 * DAY + dt, skew = [0, 2, 1000, 60000, 30 * 60000][i % 5]; await setup(u, [rec('target', '첫째', T0, 333), rec('dead', '오래됨', T0 - 2 * HOUR)], now);
     const go = () => again(() => by == '게임' ? run(db, u, { op: 'seat', slot: 0, nm: '첫째', lv: 9 }, now) : restore(db, u, 0, 'target', now)), clean = () => again(() => wipe(u, now + skew)).then(() => 'c');
     /* 시작을 0~95밀리초 어긋나게: 완전히 겹침, 일부 겹침, 앞뒤로 이어짐이 모두 섞인다 */const wait = f => new Promise(r => setTimeout(r, (i >> 1) * 10 + 5)).then(f), p = i % 2 ? [go(), wait(clean)] : [clean(), wait(go)]; if (await Promise.race(p) === 'c') first++; await Promise.all(p);
     const r = await look(u), s = r.d.s[0], got = !!s && s.id === 'target' && s.k[1] === 333; if (got !== back || !full(r) || r.ids.includes('dead') || back && r.ids.filter(x => x === 'target').length !== 1 || !r.ids.includes('second')) bad.push([i, got, r.d.ar, r.a.length, r.ids.includes('dead')]);
+    if (process.env.PART) console.log(`     ${i}번 ${Math.round((Date.now() - t9) / 1000)}초`);
   }));
   ok(`${name}, ${by} 복구와 정리 동시 20번: ${back ? '모두 복구' : '복구되지 않음'} (정리가 먼저 끝난 것 ${first}번)`, !bad.length, bad);
 }

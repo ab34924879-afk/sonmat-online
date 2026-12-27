@@ -6,7 +6,7 @@
 (()=>{
 let on=true;try{const q=/[?&]drop3=([01])\b/.exec(location.search);if(q)localStorage.setItem('af-drop3',q[1]);on=localStorage.getItem('af-drop3')!=='0'}catch(e){}
 const A=window.DROPART3;if(!on||!A){window.DROP3={on:false};return}
-const CROWD=8,CALM=4;
+const CROWD=8,CALM=4,Z=.72;/* Z: 운영자가 고른 크기 (SIZE와 SLOT에 곱함) */
 const load=src=>{const i=new Image();i.ok=0;i.onload=()=>{i.ok=1};i.onerror=()=>{i.ok=-1};i.src=src;return i};
 const own=load('art/drops/drops3.webp?v=1');let gear=null;
 /* drawn size in world px (the hero is about 58 tall): the longer side of the picture */
@@ -30,7 +30,7 @@ function cut(I){if(I.src)return I.src;let[x,y,w,h]=I.r;const c=document.createEl
   if(!I.trim)return I.src=c;const a=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(a[(j*w+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   if(x1<x0)return I.src=c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return I.src=o}
 /* lying things are seen at a slant, so they are a little flatter than in the bag */
-const dim=I=>{const c=cut(I),q=I.lie?.86:1,m=I.s/Math.max(c.width,c.height*q);return[c.width*m,c.height*q*m]};
+const dim=I=>{const c=cut(I),q=I.lie?.86:1,m=I.s*Z/Math.max(c.width,c.height*q);return[c.width*m,c.height*q*m]};
 const C=new Map();
 function spr(I,k,nk){const key=I.id+'|'+k.toFixed(3)+'|'+nk;let e=C.get(key);if(e)return e;let c=cut(I);const[dw,dh]=dim(I),w=Math.max(4,Math.round(dw*k)),h=Math.max(4,Math.round(dh*k));
   let cw=c.width,ch=c.height;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.ceil(cw/2);n.height=Math.ceil(ch/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
@@ -52,7 +52,7 @@ function spr(I,k,nk){const key=I.id+'|'+k.toFixed(3)+'|'+nk;let e=C.get(key);if(
   e={o,s,m,ax:P+w/2,ay:P+(I.lie?h*.55:h*.96)};
   if(C.size>=160)C.clear();C.set(key,e);return e}
 /* picture box in world px around the ground point */
-function box(o,x,y,W){const X=(x-y)*32,Y=(x+y)*16,I=info(o,W);let w=13,h=13,l=0;if(I&&I.im.ok>0){[w,h]=dim(I);l=I.lie}else if(I){w=h=I.s;l=I.lie}const t=l?.55:.96;return[X-w/2,Y-h*t,X+w/2,Y+h*(1-t)]}
+function box(o,x,y,W){const X=(x-y)*32,Y=(x+y)*16,I=info(o,W);let w=13,h=13,l=0;if(I&&I.im.ok>0){[w,h]=dim(I);l=I.lie}else if(I){w=h=I.s*Z;l=I.lie}const t=l?.55:.96;return[X-w/2,Y-h*t,X+w/2,Y+h*(1-t)]}
 /* first sight: toss offset, and the nearest free spot so that pictures do not lie on each other. Same limits as drop2: at most 1.4 tiles, only where the hero can stand */
 function place(d,drops,W){d.p3={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,ph:Math.random()*6.283,sp:.9+Math.random()*.2,done:d.t>.6};
   const ok=d.pk?null:W.ok;if(ok&&!ok(d.x,d.y))return;const mk=d.gr&&window.GEARMK&&GEARMK.on,x0=d.x,y0=d.y,B=[],G=[];
@@ -72,5 +72,7 @@ function draw(ctx,d,X,Y,drops,W){const I=info(d,W);if(!I||I.im.ok<0)return false
   return true}
 /* name plates: true when this drop's plate should rest. n: coins and potions on screen */
 let calm=true;const count=n=>{if(n>CROWD)calm=false;else if(n<=CALM)calm=true};
-window.DROP3={on,draw,count,rest:(d,hov)=>!calm&&d.k!='item'&&d!==hov,info};
+/* name plate letters, in world px: 72% of the old size, but never under 7.2 px on a phone screen, where Hangul starts to clog */
+const font=(old,zm)=>Math.max(old*Z,7.2/zm);
+window.DROP3={on,Z,font,draw,count,rest:(d,hov)=>!calm&&d.k!='item'&&d!==hov,info};
 })();

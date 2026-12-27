@@ -25,7 +25,7 @@ class FlowTraffic {
     } else if (Math.abs(c.width - width) > 1e-6) throw new Error('corridor width changed while reservations are active');
     return c;
   }
-  request({ id, corridorId, direction, corridorWidth, bodyWidth, now }) {
+  request({ id, corridorId, direction, corridorWidth, bodyWidth, distanceToEntrance = Infinity, now }) {
     if (id == null || id === '') throw new TypeError('entity id required');
     if (direction !== -1 && direction !== 1) throw new RangeError('direction must be -1 or 1');
     if (!(Number.isFinite(bodyWidth) && bodyWidth > 0 && Number.isFinite(now) && now >= 0)) throw new RangeError('invalid body width or time');
@@ -34,38 +34,31 @@ class FlowTraffic {
     if (bodyWidth + this.clearance > c.width + 1e-6) return { status: 'too_wide', token: null };
     if (c.occupants.has(id)) return { status: 'occupied', token: c.occupants.get(id).token };
     const prior = c.queue.get(id);
-    if (!prior) c.queue.set(id, { id, direction, bodyWidth, distanceToEntrance: Number.isFinite(arguments[0].distanceToEntrance) ? Math.max(0, arguments[0].distanceToEntrance) : Infinity, requestedAt: now, seq: ++this.sequence, token: null });
+    if (!prior) c.queue.set(id, { id, direction, bodyWidth, distanceToEntrance: Number.isFinite(distanceToEntrance) ? Math.max(0, distanceToEntrance) : Infinity, requestedAt: now, seq: ++this.sequence, token: null });
     else if (prior.direction !== direction) {
       // Reversing direction loses the old queue position; no priority gaming.
       c.queue.delete(id);
       c.queue.set(id, { id, direction, bodyWidth, distanceToEntrance: Number.isFinite(arguments[0].distanceToEntrance) ? Math.max(0, arguments[0].distanceToEntrance) : Infinity, requestedAt: now, seq: ++this.sequence, token: null });
-    } else { prior.bodyWidth = bodyWidth; if (Number.isFinite(arguments[0].distanceToEntrance)) prior.distanceToEntrance = Math.max(0, arguments[0].distanceToEntrance); }
+    } else { prior.bodyWidth = bodyWidth; if (Number.isFinite(distanceToEntrance)) prior.distanceToEntrance = Math.max(0, distanceToEntrance); }
     return this._grant(c, now, id);
   }
   _grant(c, now, requestedId) {
     this._expire(c, now);
-    const q = [...c.queue.values()].sort((a, b) => {
-      const pa = Math.floor((now - a.requestedAt) / this.maxWaitSeconds);
-      const pb = Math.floor((now - b.requestedAt) / this.maxWaitSeconds);
-      return pb - pa || a.distanceToEntrance - b.distanceToEntrance || a.seq - b.seq;
-    });
-    if (!q.length) return { status: 'queued', token: null };
-    const head = q[0];
-    const dir = c.direction == null ? head.direction : c.direction;
-    if (head.direction !== dir) {
-      if (c.occupants.size) return { status: 'queued', token: null };
-      c.direction = head.direction;
-    } else if (c.direction == null) c.direction = head.direction;
-    let used = 0;
-    for (const o of c.occupants.values()) used += o.bodyWidth + this.clearance;
+    const queued = [...c.queue.values()];
+    if (!queued.length) return { status: 'queued', token: null };
+    if (c.direction == null) {
+      // Choose which direction owns the next empty corridor by oldest request,
+      // then grant that direction's nearest-to-entrance entities first.
+      queued.sort((a, b) => a.requestedAt - b.requestedAt || a.seq - b.seq);
+      c.direction = queued[0].direction;
+    }
+    const q = queued.filter(item => item.direction === c.direction)
+      .sort((a, b) => a.distanceToEntrance - b.distanceToEntrance || a.seq - b.seq);
     for (const item of q) {
-      if (item.direction !== c.direction) continue;
-      const need = item.bodyWidth + this.clearance;
       const token = item.token || `${c.id}:${item.id}:${item.seq}`;
       item.token = token;
       c.occupants.set(item.id, { token, bodyWidth: item.bodyWidth, direction: item.direction, expiresAt: now + this.leaseSeconds, entered: false });
       c.queue.delete(item.id);
-      used += need;
       if (item.id === requestedId) return { status: 'granted', token, direction: item.direction, expiresAt: now + this.leaseSeconds };
     }
     const occ = c.occupants.get(requestedId);
@@ -134,7 +127,7 @@ class FlowTraffic {
     return {
       id: c.id, width: c.width, direction: c.direction,
       occupants: [...c.occupants.entries()].map(([id, o]) => ({ id, ...o })),
-      queue: [...c.queue.values()].sort((a, b) => a.distanceToEntrance - b.distanceToEntrance || a.seq - b.seq).map(({ id, direction, bodyWidth, distanceToEntrance, requestedAt, seq }) => ({ id, direction, bodyWidth, distanceToEntrance, requestedAt, seq }))
+      queue: [...c.queue.values()].sort((a, b) => a.requestedAt - b.requestedAt || a.seq - b.seq).map(({ id, direction, bodyWidth, distanceToEntrance, requestedAt, seq }) => ({ id, direction, bodyWidth, distanceToEntrance, requestedAt, seq }))
     };
   }
 }

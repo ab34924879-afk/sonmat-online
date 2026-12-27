@@ -65,11 +65,12 @@
     return doc.s[slot] = fresh(hero, now, newId());
   }
   /* 캐릭터 저장이 바뀔 때 서버가 부른다. 지워졌거나 새로 만든 칸의 기록을 바로 떼어 낸다. 바뀐 것이 없으면 null
-     at: 그 저장이 쓰인 시각. 그보다 나중에 만들어진 기록은 이미 새 캐릭터의 것이므로 건드리지 않는다 */
-  function saved(doc, before, after, at) {
+     at: 그 저장이 쓰인 시각. 그보다 나중에 만들어진 기록은 이미 새 캐릭터의 것이므로 건드리지 않는다
+     cur: 지금 저장의 세 칸(없으면 생략). 그사이 되살아난 같은 캐릭터가 이미 그 칸에 있으면 기록을 옮기지 않는다 */
+  function saved(doc, before, after, at, cur) {
     const d = read(doc); let ch = false;
     for (const x of [0, 1, 2]) { const b = before[x], a = after[x], r = d.s[x];
-      if (!b || !r || r.nm !== b.nm || r.born >= at || a && same(b, a)) continue;
+      if (!b || !r || r.nm !== b.nm || r.born >= at || a && same(b, a) || cur && cur[x] && fits({ nm: r.nm, lv: r.lv, end: at }, cur[x], at)) continue;
       shelve(d, x, at); ch = true; }
     return ch ? d : null;
   }

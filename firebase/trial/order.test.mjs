@@ -59,9 +59,9 @@ const slow = (async () => { // 1. 잠금 중 실패, 재시도, 잠금 해제, �
   await step(u, raw(A), raw(), T0 + HOUR); await step(u, raw(), raw(A), T0 + DAY); await kill(u, A, 25, T0 + DAY); const mid = await look(u);
   ok('복구하고 이어서 셈', mid.d.s[0].id === id && mid.d.s[0].k[1] === 325, mid.d.s);
   await save(u, raw(A)); await onSave(db, u, raw(A), raw(), T0 + HOUR); const late = await look(u); note('복구 뒤 옛 삭제가 다시 오면', { 칸에_남음: !!late.d.s[0], 이전_기록으로_옮겨짐: late.d.old.map(o => [o.id === id, o.k[1], o.end - T0 === HOUR]) });
-  ok('그래도 기록은 정확히 하나', sound(late) && late.ids.filter(x => x === id).length === 1 && late.all.find(o => o.id === id).k[1] === 325, late.ids);
+  ok('옛 삭제가 다시 와도 되살린 캐릭터의 칸에 그대로 있음', late.d.s[0]?.id === id && !late.d.old.length, late.d); ok('그래도 기록은 정확히 하나', sound(late) && late.ids.filter(x => x === id).length === 1 && late.all.find(o => o.id === id).k[1] === 325, late.ids);
   const r = await seat(u, A, T0 + DAY + 1000), z = await look(u); ok('다음에 게임이 열리면 같은 ID와 처치 수로 돌아옴', r.id === id && r.k[1] === 325 && sound(z) && z.ids.length === 1, [r, z.ids]);
-  await onSave(db, u, raw(A), raw(), T0 + HOUR); const w = await seat(u, A, T0 + 7 * DAY + 2 * HOUR); note('옛 삭제가 다시 오고 삭제한 때부터 7일이 지나서야 접속하면', { 되찾음: w.id === id, 처치: w.k[1] });
+  await onSave(db, u, raw(A), raw(), T0 + HOUR); const w = await seat(u, A, T0 + 7 * DAY + 2 * HOUR); ok('옛 삭제가 다시 오고 7일이 지나 접속해도 처치 수가 이어짐', w.id === id && w.k[1] === 325, w);
 }
 { // 4. 같은 캐릭터를 되풀이해 지우고 되살림
   const u = 'e1'; await save(u, raw(A)); await kill(u, A, 100, T0); const id = (await look(u)).d.s[0].id; let good = true;

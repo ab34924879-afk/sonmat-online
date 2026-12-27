@@ -40,8 +40,9 @@ async function run(db, uid, m, now = Date.now()) {
 async function onSave(db, uid, beforeRaw, afterRaw, at) {
   const B = [0, 1, 2].map(i => heroOf(beforeRaw, i)), A = [0, 1, 2].map(i => heroOf(afterRaw, i));
   if (B.every((b, i) => !b || A[i] && A[i].nm === b.nm && A[i].lv >= b.lv)) return false;   // 거의 모든 저장은 여기서 끝난다
-  return db.runTransaction(async t => { const ref = db.doc(`mastery/${uid}`), r = await t.get(ref); if (!r.exists) return false;
-    const d = M.saved(r.data(), B, A, at); if (d) await write(t, db, uid, d, at); return !!d; });
+  return db.runTransaction(async t => { const [c, r] = await t.getAll(db.doc(`saves/${uid}`), db.doc(`mastery/${uid}`)); if (!r.exists) return false;
+    /* 늦게 다시 온 옛 삭제 요청일 수 있으므로 지금 저장도 함께 본다 */ const now = [0, 1, 2].map(i => heroOf(c.exists && c.data().data, i));
+    const d = M.saved(r.data(), B, A, at, now); if (d) await write(t, db, uid, d, at); return !!d; });
 }
 /* 운영자가 저장을 복구해 줄 때: 고유 ID로 기록을 되돌린다. 게임에서 부를 수 있는 입구는 없다 */
 async function restore(db, uid, slot, id, now = Date.now()) {

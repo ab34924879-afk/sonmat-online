@@ -39,7 +39,7 @@ def held():
         if p in ev:
             r=ev[p]
             if r[1]!=made[p][1]:return '증빙표의 해시가 다름'
-            if r[2][:2] not in ('A1','A2','B1') or r[10]:return '출처 미확인 '+r[2][:2].strip()
+            if r[2][:2] not in ('A1','A2','B1') or r[11]:return '출처 미확인 '+r[2][:2].strip()
             return '정식 적용 보류' if '보류' in r[3] else ''
         if p in voice:return '' if voice[p]==made[p][1] else '증빙표의 해시가 다름'
         return '' if p in synth else '증빙 기록 없음'

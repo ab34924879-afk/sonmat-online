@@ -35,7 +35,7 @@ try:
         L=list(csv.reader(ev.open(encoding='utf-8-sig',newline='')))
         for r in L[1:]:f(r)
         with ev.open('w',encoding='utf-8-sig',newline='') as o:csv.writer(o).writerows(L)
-    def clear(r):r[2],r[3],r[10]='B1 연습','배포 후보',''
+    def clear(r):r[2],r[3],r[11]='B1 연습','배포 후보',''
     def doubt(r):
         if r[0]=='audio/mob/spirit_c2.wav':r[2]='C 연습'
     mark(doubt);step('미확인 음원이 남은 채 정식 후보 만들기',False,S,T/'t0');step('시험판 만들기',True,S,T/'test','--test');step('시험판을 정식 보관함에 넣기',False,R,'keep',T/'test',T/'store0')
@@ -84,6 +84,8 @@ try:
     def other():v=json.loads((new2/'verified.json').read_text());v['url']='http://127.0.0.1:1';(new2/'verified.json').write_text(json.dumps(v))
     newer('최근 결과물이 다른 주소에서 검사된 경우',other)
     half=T/'half.part';half.mkdir();step('앞선 복구가 끊겨 반쪽 폴더가 남은 경우',False,R,'restore',T/'store',T/'half');note('반쪽 폴더',half.is_dir() and not (T/'half').exists(),'지우지 않고 멈춤');half.rmdir()
+    two=[subprocess.Popen([sys.executable,R,'restore',T/'store',T/'both'],cwd=C,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) for _ in range(2)];code=[p.wait() for p in two]
+    note('같은 곳으로 두 번을 동시에 복구',sum(c==0 for c in code)==1 and any(same(p/'site',T/'both') for p in (T/'store').iterdir()),'한쪽만 성공하고 결과물이 온전함')
     snd=C/'audio/ach/drop_rare.wav';b=snd.read_bytes();snd.write_bytes(b+b'x');step('허용 음원의 내용이 바뀐 후보',False,S,T/'n1');snd.write_bytes(b)
     (C/'audio/ach/new_x.wav').write_bytes(b+b'yy');git('add','audio/ach/new_x.wav');step('출처표에 없는 소리가 든 후보',False,S,T/'n2');git('rm','-qf','--cached','audio/ach/new_x.wav')
     with (good/'site/index.html').open('a') as f:f.write('y')

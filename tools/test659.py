@@ -66,7 +66,13 @@ for l in P('rights/keep/naan-0922be9/SHA256SUMS').read_text().splitlines():
 kept=rows('rights/voice-passed.csv');assert len(kept)==25 and {r[0] for r in kept}=={r[0] for r in new}
 for p,q,h,_ in kept:assert hashlib.sha256(P(q).read_bytes()).hexdigest()==h!=sha[p],q
 from collections import Counter
-proof=rows('rights/evidence201.csv');assert Counter(r[2][:2] for r in proof)=={'A1':81,'A2':9,'B1':93,'B2':13,'C ':5} and all(sha[r[0]]==r[1] for r in proof)
-assert all((r[2][:2] in ('B2','C '))==bool(r[10]) and (r[3]=='배포 제외(미사용)')==(r[0] in unused) for r in proof)
+proof=rows('rights/evidence201.csv');assert Counter(r[2][:2] for r in proof)=={'A1':81,'A2':9,'B1':99,'B2':11,'C ':1} and all(sha[r[0]]==r[1] for r in proof)
+assert all((r[2][:2] in ('B2','C '))==bool(r[11]) and (r[3]=='배포 제외(미사용)')==(r[0] in unused) for r in proof)
+# 출처가 확인되지 않은 소리의 자동 차단: 계보표는 제작 기록과 같아야 하고, 막힌 소리는 정식 후보에 들어가면 안 된다
+from web_stage import held
+line={(a,b) for a,b in rows('rights/lineage.csv')};made=__import__('json').loads(P('tools/sfx83.json').read_text())
+assert {(a,b) for a,v in made.items() for b in v['inputs']}<=line and all(a in sha and b in sha for a,b in line)
+stop=held();need={r[0] for r in proof if '보류' in r[3]};assert need<=set(stop) and {r[0] for r in proof if r[2][:2] in ('B2','C ') and r[0] not in unused}<=need
+print('정식 배포에서 막힌 소리',len(stop),'그 가운데 재료 때문에 막힌 것',sum(w.startswith('재료') for w in stop.values()))
 idx=P('index.html').read_text();assert idx.count("got:1")==1 and "P.gold+=d.n;SND.play('coin',{got:1})" in idx and 'MA.rate' not in idx
 print(command('node','tools/sound-check.cjs'))

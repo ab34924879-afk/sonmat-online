@@ -43,18 +43,20 @@ class Map24{
   val(F,x,y){const k=this.at(x,y);if(k<0)return 1e9;let d=F[k];if(d>=32767){const W=this.W;for(const j of[1,-1,W,-W,W+1,W-1,1-W,-W-1])if(F[k+j]<32767)d=Math.min(d,F[k+j]+6)}return d>=32767?1e9:d/20}
   /* 좁은 길: 벽에서 6칸(1.5타일) 넘게 떨어진 곳이 넓은 곳이고, 서로 다른 넓은 곳을 잇는 목이 좁은 길이다.
      갈림길 한가운데의 작은 빈터는 넓은 곳으로 치지 않는다 (R23 의 갈림길 시험이 실패한 까닭) */
-  passes(){const W=this.W,n=W*W,c=this.cell,d=this.cl,WD=6,q=new Int32Array(n);let t=0;for(let i=0;i<n;i++){const x=i%W,y=i/W|0;if(!c[i]||x<1||y<1||x>=W-1||y>=W-1){d[i]=0;q[t++]=i}else d[i]=32767}
-    const D=[1,-1,W,-W];for(let h=0;h<t;h++){const k=q[h],x=k%W;for(let a=0;a<4;a++){const j=k+D[a];if(j<0||j>=n||a===0&&x===W-1||a===1&&x===0||!c[j]||d[j]<=d[k]+1)continue;d[j]=d[k]+1;q[t++]=j}}
-    const R=new Int16Array(n).fill(-1);let rn=0;for(let i=0;i<n;i++)if(d[i]>=WD&&R[i]<0){let h=0,e=1;q[0]=i;R[i]=rn;while(h<e){const k=q[h++];for(const a of D){const j=k+a;if(d[j]>=WD&&R[j]<0){R[j]=rn;q[e++]=j}}}if(e<20){for(let k=0;k<e;k++)R[q[k]]=-2}else rn++}
+  passes(){const g=this.scan();for(;;){const v=g.next();if(v.done)return v.value}}
+  /* 같은 일을 조각으로 나눠 한다. 한 조각은 약 1,500칸이라 한 걸음이 길어지지 않는다 */
+  *scan(){let w=0;const W=this.W,n=W*W,c=this.cell,d=this.cl,WD=6,q=new Int32Array(n);let t=0;for(let i=0;i<n;i++){if(!(++w%4000))yield;const x=i%W,y=i/W|0;if(!c[i]||x<1||y<1||x>=W-1||y>=W-1){d[i]=0;q[t++]=i}else d[i]=32767}
+    const D=[1,-1,W,-W];for(let h=0;h<t;h++){if(!(++w%1500))yield;const k=q[h],x=k%W;for(let a=0;a<4;a++){const j=k+D[a];if(j<0||j>=n||a===0&&x===W-1||a===1&&x===0||!c[j]||d[j]<=d[k]+1)continue;d[j]=d[k]+1;q[t++]=j}}
+    const R=new Int16Array(n).fill(-1);let rn=0;for(let i=0;i<n;i++)if(d[i]>=WD&&R[i]<0){let h=0,e=1;q[0]=i;R[i]=rn;while(h<e){if(!(++w%1500))yield;const k=q[h++];for(const a of D){const j=k+a;if(d[j]>=WD&&R[j]<0){R[j]=rn;q[e++]=j}}}if(e<20){for(let k=0;k<e;k++)R[q[k]]=-2}else rn++}
     /* 넓은 곳들이 물길처럼 번져 서로 만나는 곳을 찾는다. 벽에서 먼 칸부터 번지므로 만나는 자리가 목의 가장 좁은 곳이다.
        같은 넓은 곳에서 나온 물이라도 서로 멀리(2칸) 떨어진 데서 왔으면 두 끝이 한곳에 이어진 길이다 */
     const L=R.slice(),T=new Int32Array(n),B=[];for(let i=0;i<=WD;i++)B.push([]);const out=[];for(let i=0;i<n;i++){if(L[i]===-2)L[i]=-1;if(L[i]>=0){T[i]=i;B[WD].push(i)}}
     const apart=(a,b)=>hyp24(a%W-b%W,(a/W|0)-(b/W|0));
-    for(let lv=WD;lv>=1;lv--){const b=B[lv];for(let h=0;h<b.length;h++){const k=b[h],x=k%W,y=k/W|0;if(x<1||y<1||x>=W-1||y>=W-1)continue;for(const a of D){const j=k+a;if(!c[j])continue;if(L[j]<0){L[j]=L[k];T[j]=T[k];B[Math.min(lv,d[j])].push(j)}else if(d[j]<WD&&d[k]<WD&&(L[j]!==L[k]||apart(T[j],T[k])>8)&&!out.some(o=>apart(o.k,k)<8))out.push({k,w:Math.min(d[k],d[j])})}}}
+    for(let lv=WD;lv>=1;lv--){const b=B[lv];for(let h=0;h<b.length;h++){if(!(++w%1500))yield;const k=b[h],x=k%W,y=k/W|0;if(x<1||y<1||x>=W-1||y>=W-1)continue;for(const a of D){const j=k+a;if(!c[j])continue;if(L[j]<0){L[j]=L[k];T[j]=T[k];B[Math.min(lv,d[j])].push(j)}else if(d[j]<WD&&d[k]<WD&&(L[j]!==L[k]||apart(T[j],T[k])>8)&&!out.some(o=>apart(o.k,k)<8))out.push({k,w:Math.min(d[k],d[j])})}}}
     return out.map(o=>{/* 목의 한가운데: 0.75칸 안에서 벽에서 가장 먼 칸 */let b=o.k;for(let j=-3;j<4;j++)for(let i=-3;i<4;i++){const k=o.k+j*W+i;if(k>=0&&k<n&&d[k]>d[b]&&d[k]<=o.w+1)b=k}return{x:this.px(b),y:this.py(b),k:b,w:Math.max(.5,(2*d[b]-1)/4+.3)}})}
 }
-const flow24=(S,G,O={})=>{const M=new Map24(O.size||128),n2=M.W*M.W,DH=new Int16Array(n2);let L=[],job=null,now=0,dt=0,busy=false,hx=1e9,hy=1e9,hk=-1,fx=1e9,fy=1e9,ms=0,last=-9;const E=new Map(),st={읽음:0,통로:0,켜짐:0,길비움:0,비킴:0,물러남:0,바뀜:0},CLR=5,LAG=.6,GROW=1.5,MAXG=7;
-  const reset=()=>{L=[];E.clear();M.row=1e9;M.ready=false;fx=1e9},hd=()=>G.P;
+const flow24=(S,G,O={})=>{const M=new Map24(O.size||128),n2=M.W*M.W,DH=new Int16Array(n2);let L=[],gen=null,now=0,dt=0,busy=false,hx=1e9,hy=1e9,hk=-1,fx=1e9,fy=1e9,ms=0,last=-9;const E=new Map(),st={읽음:0,통로:0,켜짐:0,길비움:0,비킴:0,물러남:0,바뀜:0},CLR=5,LAG=.6,GROW=1.5,MAXG=7;
+  const reset=()=>{gen=null;L=[];E.clear();M.row=1e9;M.ready=false;fx=1e9},hd=()=>G.P;
   const pick=(m,f)=>{const f0=f(m.x,m.y);let b=null,bs=f0+.05;for(let k=0;k<12;k++){const u=Math.cos(k*Math.PI/6),v=Math.sin(k*Math.PI/6),X=m.x+u*.6,Y=m.y+v*.6;if(!G.free(X,Y))continue;const s=f(X,Y);if(s<1e8&&s>bs){bs=s;b=[u,v]}}return b};
   /* 캐릭터에게서 잴 때 이 길목을 막으면 훨씬 멀어지는 곳이 저쪽이다 */
   const far=(q,x,y)=>{const a=M.val(DH,x,y);if(a>=1e9)return-1;if(hyp24(x-q.x,y-q.y)<q.w/2+.7)return a>q.h?1:0;return M.val(q.B,x,y)>a+1.2?1:0};
@@ -67,9 +69,9 @@ const flow24=(S,G,O={})=>{const M=new Map24(O.size||128),n2=M.W*M.W,DH=new Int16
     step(all,DT,n,lay){const t0=performance.now();now=n;dt=DT;let ret=0,ch=0;for(const m of all){if(m.dead||m.pk||m.folk)continue;if(m.st==='return')ret++;else if(m.st==='chase'&&!m.t.boss)ch++}
       busy=ret>0&&ch>0||ret>2;/* 돌아가는 무리끼리도 좁은 목에서 서로 끼일 수 있다 */E.clear();const P=hd();if(!busy){if(L.length)for(const q of L){q.way.r=0;q.lim=0;q.stuck.length=0;q.dir=new WeakMap()}ms+=performance.now()-t0;return}
       if(!last||now-last>.5)st.켜짐++;last=now;
-      if(M.lay!==lay||hyp24(P.x-M.hx,P.y-M.hy)>5||!M.ready&&M.row>M.W){L=[];M.begin(P.x,P.y,lay);fx=1e9}
+      if(M.lay!==lay||hyp24(P.x-M.hx,P.y-M.hy)>5||!M.ready&&M.row>M.W){L=[];gen=null;M.begin(P.x,P.y,lay);fx=1e9}
       if(!M.ready){if(M.row<M.W){M.read(G.free,8);ms+=performance.now()-t0;return}
-        L=M.passes().map(p=>({x:p.x,y:p.y,k:p.k,w:p.w,h:0,C:null,B:new Int16Array(n2),bt:-1,way:new Way24(O),lim:0,stuck:[],dir:new WeakMap(),pr:new WeakMap()}));M.ready=true;st.읽음++;st.통로+=L.length;ms+=performance.now()-t0;return}
+        if(!gen)gen=M.scan();const v=gen.next();if(!v.done){ms+=performance.now()-t0;return}gen=null;L=v.value.map(p=>({x:p.x,y:p.y,k:p.k,w:p.w,h:0,C:null,B:new Int16Array(n2),bt:-1,way:new Way24(O),lim:0,stuck:[],dir:new WeakMap(),pr:new WeakMap()}));M.ready=true;st.읽음++;st.통로+=L.length;ms+=performance.now()-t0;return}
       /* 한 걸음에 거리 지도 하나씩만 새로 만든다 */
       const near=L.filter(q=>all.some(m=>Math.abs(m.x-q.x)+Math.abs(m.y-q.y)<9)),k0=M.at(P.x,P.y);if(hyp24(P.x-fx,P.y-fy)>.7&&k0>=0){let k=k0;if(!M.cell[k])for(const j of[1,-1,M.W,-M.W])if(M.cell[k0+j])k=k0+j;M.field(DH,k,0,0,0);hk=k;fx=P.x;fy=P.y;for(const q of L)q.bt=-1}
       else for(const q of near){if(!q.C){q.C=M.field(new Int16Array(n2),q.k,0,0,0);break}if(q.bt<0){M.field(q.B,hk,q.w/2+.45,q.x,q.y);q.h=M.val(DH,q.x,q.y);q.bt=now;ends(q);break}}

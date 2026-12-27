@@ -236,10 +236,9 @@ def blades(name, seed, ground, tip0, root0, K, hh, spread, q=80):
 def g_grass(): blades('rl_grass', 255, (46, 54, 25), (104, 124, 50), (40, 48, 21), 30000, 8, 0, 76)
 def g_dry(): blades('rl_dry', 256, (104, 76, 46), (158, 132, 66), (74, 56, 30), 30000, 7, .30, 76)
 def g_dark(): blades('rl_dark', 257, (50, 44, 28), (82, 92, 42), (30, 33, 17), 30000, 7, .20, 76)
-def g_snow():
-    n = 768; yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)/n; warp = fbm(n, 4, 3)*.6; ph = (xx*9+yy*4+warp*7)*2*np.pi; saw = .5+.5*np.sin(ph+.6*np.sin(ph)); amp = np.clip(fbm(n, 4, 3)*2.8-.95, .03, 1)
-    H = saw*amp*8+fbm(n, 5, 4)*34+fbm(n, 70, 3)*2.4; A = np.ones((n, n, 3), np.float32)*np.array([.735, .775, .83]); stones(n, 16, 4, 11, H, A, (.52, .55, .60), .8); I = lit(H, .62, ao=10); I = np.clip(.30+.70*I, .5, 1.2)[..., None]
-    o = A*I; o = o+(1-np.clip(I, .5, 1))*np.array([-.02, .02, .10]); sp = (rng.random((n, n)) > .9985)[..., None]; save('rl_snow', np.clip(np.where(sp, 1., o), 0, 1), 84)
+def g_snow():  # soft drifts: broad swells with a smooth light side and a faintly blue lee, no ripples
+    n = 768; H = fbm(n, 4, 2)*70+fbm(n, 9, 2)*22+fbm(n, 60, 2)*1.1; A = np.ones((n, n, 3), np.float32)*np.array([.775, .815, .870]); stones(n, 12, 4, 10, H, A, (.56, .59, .64), .8); I = lit(H, .55, cast=0, ao=10); I = np.clip(.40+.60*I, .6, 1.14)[..., None]
+    o = A*I; o = o+(1-np.clip(I, .5, 1))*np.array([-.03, .02, .12]); sp = (rng.random((n, n)) > .9988)[..., None]; save('rl_snow', np.clip(np.where(sp, .97, o), 0, 1), 84)
 def cells(n, count, w):
     """close-packed cells (relaxed), tileable: distance to the nearest joint, cell number, warped points, middles"""
     from scipy.spatial import cKDTree
@@ -258,8 +257,8 @@ def green():
 def g_path():
     n = 768
     # trodden earth, 5 tiles
-    H = fbm(n, 9, 5)*17+fbm(n, 60, 3)*3.6+fbm(n, 190, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.430, .322, .208]); A *= (.86+.28*fbm(n, 10, 4))[..., None]; A *= (.95+.10*rng.random((n, n), np.float32))[..., None]
-    stones(n, 46, 7, 17, H, A, (.47, .43, .36), .44); stones(n, 210, 2.5, 7, H, A, (.42, .37, .30)); I = lit(H, .66, ao=9); save('rl_path', A*np.clip(.42+.58*I, .5, 1.25)[..., None])
+    H = fbm(n, 9, 5)*21+fbm(n, 34, 3)*5+fbm(n, 60, 3)*3.2+fbm(n, 190, 2)*1.6; A = np.ones((n, n, 3), np.float32)*np.array([.430, .322, .208]); A *= (.86+.28*fbm(n, 10, 4))[..., None]; A *= (.95+.10*rng.random((n, n), np.float32))[..., None]
+    stones(n, 90, 8, 18, H, A, (.52, .47, .39), .55); stones(n, 480, 3, 8, H, A, (.47, .41, .33)); I = lit(H, .66, ao=9); save('rl_path', A*np.clip(.42+.58*I, .5, 1.25)[..., None])
     # cobbles, 4 tiles: rounded stones packed close (relaxed cells), moss and earth in the joints
     e, k, G, P = cells(n, 330, 12)
     b = np.clip((e-2.2)/10, 0, 1); b = np.sqrt(1-(1-b)**2); L = rng.random(len(P)); tl = rng.random((len(P), 2))-.5; q = G.reshape(n, n, 2)-P[k]; q = (q+n/2) % n-n/2

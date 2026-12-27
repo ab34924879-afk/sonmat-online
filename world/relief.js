@@ -41,8 +41,8 @@ function*area(R,px){const{F,n,m,LV,Q,x0,y0}=R,W=n+1,cl=new Path2D();
 let ROAD=null;function*road(E){return ROAD||(ROAD=yield*outline(E,Math.floor(E.DV.x)-22,Math.floor(E.DV.y)-22,44,44,(i,j)=>i>=0&&j>=0&&i<E.N&&j<E.N&&E.T[j*E.N+i]==E.DIRT?1:0))}
 /* a road lies lower than the ground beside it: the bank on the sunny side throws a shadow on it, the far bank catches the light */
 function*sunk(q,E,RD,px,fill,sh,lip){const cl=yield*area(RD,px),A=new Path2D();for(const p of RD.L)p.forEach(([u,w],k)=>{const[x,y]=px(u,w);k?A.lineTo(x,y):A.moveTo(x,y)});
-  q.save();q.fillStyle=fill;q.fill(cl);/* closes the hairlines between cells */q.strokeStyle=fill;q.lineWidth=.9;q.stroke(cl);yield q.canvas;
-  q.lineJoin='round';q.lineCap='round';q.clip(cl);q.translate(3,2.6);for(const[w,a]of[[13,.13],[8,.17],[4,.24]]){q.strokeStyle='rgba('+sh+','+a+')';q.lineWidth=w;q.stroke(A)}q.restore();
+  q.save();q.fillStyle=fill;q.fill(cl);yield q.canvas;/* closes the hairlines between cells */q.strokeStyle=fill;q.lineWidth=.9;q.stroke(cl);yield q.canvas;
+  q.lineJoin='round';q.lineCap='round';q.clip(cl);q.translate(3,2.6);for(const[w,a]of[[13,.13],[8,.17],[4,.24]]){q.strokeStyle='rgba('+sh+','+a+')';q.lineWidth=w;q.stroke(A);yield q.canvas}q.restore();
   /* the lip */q.save();q.lineJoin='round';q.translate(-.7,-.7);q.strokeStyle=lip;q.lineWidth=1.4;q.stroke(A);q.restore();yield q.canvas}
 /* a round square one step above the ground, with a kerb. X0,Y0 its middle on the ground; RP radius, tiles; KH height, px; J kerb stones */
 function*plaza(q,E,{X0,Y0,RP,KH,J,pave,tint,sh,side,joint,stone,hi,lo,kw}){const{HW,HH}=E,K=Math.SQRT2,el=(r,dy=0)=>{q.beginPath();q.ellipse(X0,Y0+dy,r*HW*K,r*HH*K,0,0,6.2832)};
@@ -112,15 +112,15 @@ function*land(g,E){const{D,GS,HW,HH,OX,C,T,O,N,GR,DIRT,STONE,SAND,DRY,DARK,SNOW,
   /* under a road or paving lies what is beside it */
   const base=cnt.indexOf(Math.max(...cnt.slice(1)),1),any=cnt[base]+roads+pave,ground=(i,j)=>{const k=at(i,j);if(k<6)return k;for(let r=1;r<4;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const z=at(i+a,j+b);if(z&&z<6)return z}return base};
   /* a small picture with S points to a tile, laid over the chunk through the tile's shape: soft edges at no cost */
-  const small=(q,S,op,f)=>{const w=W*S+1,h=H*S+1,lo=document.createElement('canvas');lo.width=w;lo.height=h;const lc=lo.getContext('2d'),im=lc.createImageData(w,h);for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(a/S,b/S,im.data,(b*w+a)*4);lc.putImageData(im,0,0);q.save();q.globalCompositeOperation=op;q.transform(HW,HH,-HW,HH,OX,0);q.imageSmoothingQuality='high';q.drawImage(lo,x0-.5/S,y0-.5/S,w/S,h/S);q.restore();lo.width=0};
-  const roll=(q,k)=>{const hz=(a,b)=>noise((x0+a)/7.5,(y0+b)/7.5,857)*1.9+noise((x0+a)/3.4,(y0+b)/3.4,859)*.5;/* broad heights, lit from the upper left (light goes to +x -y in tiles) */
-    small(q,1,'source-atop',(a,b,d,n)=>{const v=Math.max(-1,Math.min(1,(hz(a+1,b-.35)-hz(a-1,b+.35))*1.5));if(v>0){d[n]=255;d[n+1]=238;d[n+2]=170;d[n+3]=v*34*k}else{d[n]=10;d[n+1]=16;d[n+2]=20;d[n+3]=-v*78*k}})};
+  const small=function*(q,S,op,f){const w=W*S+1,h=H*S+1,lo=document.createElement('canvas');lo.width=w;lo.height=h;const lc=lo.getContext('2d'),im=lc.createImageData(w,h);for(let b=0;b<h;b++)for(let a=0;a<w;a++)f(a/S,b/S,im.data,(b*w+a)*4);lc.putImageData(im,0,0);yield 0;/* in four bands, each a share of its own */const cw=q.canvas.width,ch=q.canvas.height;for(let z=0;z<4;z++){const a=Math.round(ch*z/4),T=q.getTransform();q.save();q.setTransform(1,0,0,1,0,0);q.beginPath();q.rect(0,a,cw,Math.round(ch*(z+1)/4)-a);q.clip();q.setTransform(T);q.globalCompositeOperation=op;q.transform(HW,HH,-HW,HH,OX,0);q.imageSmoothingQuality='high';q.drawImage(lo,x0-.5/S,y0-.5/S,w/S,h/S);q.restore();yield q.canvas}lo.width=0};
+  const roll=function*(q,k){const hz=(a,b)=>noise((x0+a)/7.5,(y0+b)/7.5,857)*1.9+noise((x0+a)/3.4,(y0+b)/3.4,859)*.5;/* broad heights, lit from the upper left (light goes to +x -y in tiles) */
+    yield*small(q,1,'source-atop',(a,b,d,n)=>{const v=Math.max(-1,Math.min(1,(hz(a+1,b-.35)-hz(a-1,b+.35))*1.5));if(v>0){d[n]=255;d[n+1]=238;d[n+2]=170;d[n+3]=v*34*k}else{d[n]=10;d[n+1]=16;d[n+2]=20;d[n+3]=-v*78*k}})};
   if(GON&&any){const q=sheet(D,GS),c=q.canvas;q.fillStyle=isoPat(q,E,LAY[base]);yield*strips(q,D,GS);
     /* the other kinds of ground, each through a ragged mask */
     for(let k=1;k<6;k++){if(k==base||!cnt[k])continue;const z=sheet(D,GS);z.fillStyle=isoPat(z,E,LAY[k]);yield*strips(z,D,GS);
-      small(z,2,'destination-in',(a,b,d,n)=>{const u=x0+a,v=y0+b;d[n+3]=ground(Math.floor(u+(noise(u/1.7,v/1.7,861)-.5)*2.6),Math.floor(v+(noise(u/1.7,v/1.7,863)-.5)*2.6))==k?255:0});yield z.canvas;
+      yield*small(z,2,'destination-in',(a,b,d,n)=>{const u=x0+a,v=y0+b;d[n+3]=ground(Math.floor(u+(noise(u/1.7,v/1.7,861)-.5)*2.6),Math.floor(v+(noise(u/1.7,v/1.7,863)-.5)*2.6))==k?255:0});
       yield*lay(q,z.canvas)}
-    /* 거미 숲 lies in deeper shade */if(E.dim)small(q,1,'source-atop',(a,b,d,n)=>{const v=E.dim(Math.floor(x0+a),Math.floor(y0+b));d[n]=12;d[n+1]=14;d[n+2]=8;d[n+3]=v*255});
+    /* 거미 숲 lies in deeper shade */if(E.dim)yield*small(q,1,'source-atop',(a,b,d,n)=>{const v=E.dim(Math.floor(x0+a),Math.floor(y0+b));d[n]=12;d[n+1]=14;d[n+2]=8;d[n+3]=v*255});
     if(roads){const path=yield*outline(E,x0,y0,W,H,(i,j)=>at(i,j)==ROAD?1:0);yield 1;const sand=base==4,ice=base==5;yield*sunk(q,E,path,px,isoPat(q,E,sand?'road':'path'),sand?'52,28,12':'24,17,8',sand?'rgba(255,226,166,.30)':ice?'rgba(255,255,255,.5)':'rgba(176,190,96,.30)');
       /* plants leaning over the edge of the path */const P=[0,1,2,3,4,5].map(()=>new Path2D());for(const L of path.L)for(let k=0;k<L.length;k++){const[u,w]=L[k],[X,Y]=px(u,w);if(X<D.bx-12||X>D.bx+bw+12||Y<D.by-14||Y>D.by+bh+14)continue;const gk=ground(Math.floor(u),Math.floor(w));if(gk>3)continue;const s=(u*64|0)*7+3,t=(w*64|0)*5+1;
         for(let z=0;z<4;z++){const a=hash(s+z*31,t),b=hash(s,t+z*17),x=X+(a-.5)*13,y=Y+(b-.5)*5+1,h=(4+hash(s+z,t+z*3)*6)*(gk==1?1:.75),l=(hash(t+z,s)-.5)*5,p=P[((a*7+z)%3|0)+(gk==2?3:0)];p.moveTo(x-1,y);p.quadraticCurveTo(x+l*.3-.4,y-h*.6,x+l,y-h);p.quadraticCurveTo(x+l*.3+.8,y-h*.5,x+1,y);p.closePath()}}
@@ -130,40 +130,43 @@ function*land(g,E){const{D,GS,HW,HH,OX,C,T,O,N,GR,DIRT,STONE,SAND,DRY,DARK,SNOW,
       const pc=isoPat(q,E,'cob');q.fillStyle=pc;q.fill(ar);q.strokeStyle=pc;q.lineWidth=.9;q.stroke(ar);yield c;
       q.save();q.clip(ar);q.transform(HW,HH,-HW,HH,OX,0);q.lineJoin='round';for(const[w,col,ds]of[[.70,'rgba(34,30,22,.45)',null],[.60,'#8b8576',null],[.60,'rgba(34,31,24,.75)',[.035,.415]]]){q.lineWidth=w;q.strokeStyle=col;q.setLineDash(ds||[]);q.stroke(I)}q.setLineDash([]);q.restore();
       q.strokeStyle='rgba(255,248,226,.32)';q.lineWidth=1.2;q.stroke(A);q.translate(0,4);yield c}
-    roll(q,base==5?.6:base==4?.8:1);yield c;
+    yield*roll(q,base==5?.6:base==4?.8:1);
     for(const[x,y,r,h,J]of SQ)if(near(x,y,r+2))yield*plaza(q,E,{...COB,X0:(x-y)*HW+OX,Y0:(x+y)*HH,RP:r,KH:h,J,pave:isoPat(q,E,'cob')});
     /* keep off water, bridges, ruins and other lands */{const F=new Uint8Array((W+1)*(H+1));let cut=false;for(let b=0;b<=H;b++)for(let a=0;a<=W;a++){let v=1;for(let y=-1;y<=1&&v;y++)for(let x=-1;x<=1;x++)if(!at(x0+a+x,y0+b+y)){v=0;break}F[b*(W+1)+a]=v;if(!v)cut=true}
-      if(cut){small(q,1,'destination-in',(a,b,d,n)=>{d[n+3]=F[b*(W+1)+a]*255});yield c}}
+      if(cut){yield*small(q,1,'destination-in',(a,b,d,n)=>{d[n+3]=F[b*(W+1)+a]*255});yield c}}
     yield*lay(g,c)}
-  if(GON&&fire){const q=sheet(D,GS),c=q.canvas;q.fillStyle=isoPat(q,E,'rock');yield*strips(q,D,GS);small(q,1,'destination-in',(a,b,d,n)=>{let v=1;for(let y=-1;y<=1&&v;y++)for(let x=-1;x<=1;x++){const i=x0+a+x,j=y0+b+y,z=j*N+i;if(!inM(i,j)||ISL[z]!=1||E.water(z)){v=0;break}}d[n+3]=v*230});yield c;
+  if(GON&&fire){const q=sheet(D,GS),c=q.canvas;q.fillStyle=isoPat(q,E,'rock');yield*strips(q,D,GS);yield*small(q,1,'destination-in',(a,b,d,n)=>{let v=1;for(let y=-1;y<=1&&v;y++)for(let x=-1;x<=1;x++){const i=x0+a+x,j=y0+b+y,z=j*N+i;if(!inM(i,j)||ISL[z]!=1||E.water(z)){v=0;break}}d[n+3]=v*230});yield c;
     g.save();g.globalCompositeOperation='overlay';yield*lay(g,c);g.restore();yield 1}
   if(!SON)return;
   const Z=boxes(E),nr=([a,b,c,d])=>c+5>i0&&a-9<i1&&d+5>j0&&b-9<j1,bx=Z.L.filter(nr),tr=[],low=[];
   for(let j=Math.max(0,j0-6);j<Math.min(N,j1+6);j++)for(let i=Math.max(0,i0-6);i<Math.min(N,i1+6);i++){const o=O[j*N+i];if(!o||o==8||o==5||o==6||o==13)continue;const[X,Y]=px(i+.5,j+.5);if(X<D.bx-150||X>D.bx+bw+60||Y<D.by-60||Y>D.by+bh+60)continue;
     if(o==1||o==35)tr.push([X,Y,i,j,E.fir(i,j)?35:1,o]);else if(o==20)low.push([i+.44,j+.44,i+.56,j+.56,95]);else if(o==7)low.push([i+.42,j+.42,i+.58,j+.58,72]);else if(o==12||o==17)low.push([i+.15,j+.15,i+.85,j+.85,26]);else if(o==2)low.push([i+.2,j+.2,i+.8,j+.8,18]);else if(o==3)low.push([i+.25,j+.25,i+.75,j+.75,80])}
-  const col=fire>frost&&fire>any?'16,4,2':frost>any/2?'34,52,86':'14,18,22',st=frost>any/2?.9:1.18;for(const[k,o,a]of SOFT){const p=swept(px,bx,k,o);p.addPath(swept(px,low,k,o*.5));
-    for(const[X,Y,i,j,o1,o0]of tr){const t=new Path2D();if(o1==35){/* a fir: a tapering shape with a jagged edge */const L=(o0==35?150*(.74+hash(i*3+7,j*5+1)*.56):128)*k,n=6,U=[],V=[];for(let z=0;z<=n;z++){const f=z/n,w=(1-f)*(24+o*20),cx=X+6+L*SX*f*1.15,cy=Y+L*SY*f*1.15;U.push([cx-w*.25+5,cy-w*.62],[cx+4,cy-w*.42]);V.push([cx-w*.25+5,cy+w*.62],[cx+4,cy+w*.42])}[...U,...V.reverse()].forEach((p,z)=>z?t.lineTo(...p):t.moveTo(...p));t.closePath()}
+  const col=fire>frost&&fire>any?'16,4,2':frost>any/2?'34,52,86':'14,18,22',st=frost>any/2?.62:1.18;for(const[k,o,a]of SOFT){const p=swept(px,bx,k,o);p.addPath(swept(px,low,k,o*.5));
+    for(const[X,Y,i,j,o1,o0]of tr){const t=new Path2D();if(o1==35){/* a fir: a tapering shape with a jagged edge */const L=(o0==35?150*(.74+hash(i*3+7,j*5+1)*.56):128)*k,n=6,U=[],V=[];for(let z=0;z<=n;z++){const f=z/n,w=(1-f)*(24+o*20),cx=X+6+L*SX*f*1.15,cy=Y+L*SY*f*1.15;U.push([cx-w*.12+3,cy-w*.58],[cx+3,cy-w*.47]);V.push([cx-w*.12+3,cy+w*.58],[cx+3,cy+w*.47])}[...U,...V.reverse()].forEach((p,z)=>z?t.lineTo(...p):t.moveTo(...p));t.closePath()}
       else{/* the trunk's line on the ground, then the crown as a cluster of leaf masses at the end of it */const L=70*k,cx=X+L*SX,cy=Y+L*SY;t.moveTo(X-3,Y-4);t.lineTo(cx,cy-7);t.lineTo(cx,cy+5);t.lineTo(X+3,Y+4);t.closePath();
       for(let z=0;z<11;z++){const a=z/11*6.2832+hash(i,z)*.5,r=z<8?1:.4,rr=(11+hash(z,j+i)*7)*(k*2-1)+o*20,x=cx+6+Math.cos(a)*25*r,y=cy+Math.sin(a)*11*r;t.moveTo(x+rr,y);t.ellipse(x,y,rr,rr*.52,0,0,6.2832)}t.moveTo(cx+34,cy);t.ellipse(cx+6,cy,28,12,0,0,6.2832)}p.addPath(t)}
     g.fillStyle='rgba('+col+','+a*st+')';g.fill(p,'nonzero');yield 1}
   walls(g,Z.W.filter(nr).map(([a,b,c,d])=>[px(c,b),px(c,d),px(a,d)]),'18,16,10');
-  /* roots */g.fillStyle='rgba(12,14,8,.20)';g.beginPath();for(const[X,Y]of tr)for(const r of[17,11,7]){g.moveTo(X+r+2,Y+2);g.ellipse(X+2,Y+2,r,r*.42,0,0,6.2832)}g.fill();yield 1}
+  /* roots */g.fillStyle=frost>any/2?'rgba(34,52,86,.09)':'rgba(12,14,8,.20)';g.beginPath();for(const[X,Y]of tr)for(const r of[17,11,7]){g.moveTo(X+r+2,Y+2);g.ellipse(X+2,Y+2,r,r*.42,0,0,6.2832)}g.fill();yield 1}
 
 R.ground=function*(g,E){if(!E.D||!R.ready)return;if(GON||SON)yield*land(g,E);yield*desert(g,E)};
 /* figures (heroes, townspeople, monsters): each finished cell of world/figclear.js gets the light of the land once, when it is made. The body is taken as a
    rounded shape grown from its outline: the side toward the upper left is lit and a little warm, the far side and the lower part fall into cool shade. Thin
    things (blades, bows, horns, legs of spiders) are too slight to have a far side and stay as bright as they were. d: the cell's pixels, fl: drawn mirrored */
 let FB=null;
-if(FON)R.figure=(d,W,H,fl)=>{const n=W*H;if(!FB||FB.length<n*5)FB=new Float32Array(n*5);const A=FB.subarray(0,n),B=FB.subarray(n,2*n),S=FB.subarray(2*n,3*n),M=FB.subarray(3*n,4*n),V=FB.subarray(4*n,5*n);
-  let y0=H,y1=-1;for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const a=d[i*4+3];A[i]=a/255;if(a>40){if(y<y0)y0=y;y1=y}}if(y1<y0)return;const h=y1-y0+1;if(h<10)return;
+/* The rounded shape is worked out at half size (it is smooth anyway), which keeps a cell under half a millisecond */
+if(FON)R.figure=(d,W,H,fl)=>{const w=(W+1)>>1,h2=(H+1)>>1,n=w*h2;if(!FB||FB.length<n*5)FB=new Float32Array(n*5);const A=FB.subarray(0,n),B=FB.subarray(n,2*n),S=FB.subarray(2*n,3*n),M=FB.subarray(3*n,4*n),V=FB.subarray(4*n,5*n);
+  let y0=H,y1=-1;for(let y=0,i=0;y<h2;y++)for(let x=0;x<w;x++,i++){const X=Math.min(W-1,x*2+1),X0=x*2,q=Math.min(H-1,y*2+1)*W,q0=y*2*W,a=(d[(q0+X0)*4+3]+d[(q0+X)*4+3]+d[(q+X0)*4+3]+d[(q+X)*4+3])/4;A[i]=a/255;if(a>40){if(y*2<y0)y0=y*2;y1=Math.min(H-1,y*2+1)}}if(y1<y0)return;const h=y1-y0+1;if(h<10)return;
   /* mean over a (2r+1) square, twice, for a round fall-off */
-  const mean=(I,O,r)=>{const q=1/(2*r+1);for(let y=0;y<H;y++){const o=y*W;let t=0;for(let x=0;x<r&&x<W;x++)t+=I[o+x];for(let x=0;x<W;x++){if(x+r<W)t+=I[o+x+r];if(x>r)t-=I[o+x-r-1];M[o+x]=t*q}}
-    for(let x=0;x<W;x++){let t=0;for(let y=0;y<r&&y<H;y++)t+=M[y*W+x];for(let y=0;y<H;y++){if(y+r<H)t+=M[(y+r)*W+x];if(y>r)t-=M[(y-r-1)*W+x];O[y*W+x]=t*q}}};
-  const r=Math.max(2,Math.round(h*.055));mean(A,B,r);mean(B,S,r);/* and broader, for the turn of the whole body */const r2=Math.max(3,Math.round(h*.12));mean(S,B,r2);mean(B,V,r2);const sx=fl?-1:1,g=r*.75,g2=r2*1.15;
-  for(let y=Math.max(1,y0);y<=Math.min(H-2,y1);y++){const v=(y-y0)/h,low=v>.62?(v-.62)/.38:0;for(let x=1,i=y*W+1;x<W-1;x++,i++){const k=i*4;if(!d[k+3])continue;const s=S[i];let b=(s-.34)/.36;/* how much body there is round here */if(b<=0)continue;if(b>1)b=1;
-    let l=((S[i+1]-S[i-1])*sx*.80+(S[i+W]-S[i-W])*.60)*g+((V[i+1]-V[i-1])*sx*.80+(V[i+W]-V[i-W])*.60)*g2;l=l>1?1:l<-1?-1:l;
-    const lu=d[k]*.3+d[k+1]*.59+d[k+2]*.11,p=lu>205?.25:lu>145?1-(lu-145)*.0125:1;/* bright steel and light hair keep most of their light on the far side too: a blade in front of the body must stand out */
-    let f=1+(l>0?l*.34:l*.52*p)*b-low*low*.13*b*p,w=l*b*.055;if(f<.56)f=.56;const R0=d[k]*(f+w),G=d[k+1]*f,B0=d[k+2]*(f-w);d[k]=R0>250?250:R0;d[k+1]=G>250?250:G;d[k+2]=B0>250?250:B0}}};
+  const mean=(I,O,r)=>{const q=1/(2*r+1);for(let y=0;y<h2;y++){const o=y*w;let t=0;for(let x=0;x<r&&x<w;x++)t+=I[o+x];for(let x=0;x<w;x++){if(x+r<w)t+=I[o+x+r];if(x>r)t-=I[o+x-r-1];M[o+x]=t*q}}
+    /* down the columns a row at a time, kinder to the memory */O.fill(0,0,w);for(let y=0;y<r&&y<h2;y++)for(let x=0,o=y*w;x<w;x++)O[x]+=M[o+x];
+    if(r<h2)for(let x=0,o=r*w;x<w;x++)O[x]+=M[o+x];
+    for(let y=1;y<h2;y++){const o=y*w,u=(y+r)*w,v=(y-r-1)*w,U=y+r<h2,D=y>r;for(let x=0;x<w;x++)O[o+x]=O[o-w+x]+(U?M[u+x]:0)-(D?M[v+x]:0)}for(let i=0;i<n;i++)O[i]*=q};
+  const r=Math.max(1,Math.round(h*.0275));mean(A,B,r);mean(B,S,r);/* and broader, for the turn of the whole body */const r2=Math.max(2,Math.round(h*.06));mean(S,B,r2);mean(B,V,r2);const sx=fl?-1:1,g=r*.75,g2=r2*1.15;
+  /* light (B) and how much body there is round here (A) */A.fill(0);for(let y=1;y<h2-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++){let b=(S[i]-.34)/.36;if(b<=0)continue;A[i]=b>1?1:b;const l=((S[i+1]-S[i-1])*sx*.80+(S[i+w]-S[i-w])*.60)*g+((V[i+1]-V[i-1])*sx*.80+(V[i+w]-V[i-w])*.60)*g2;B[i]=l>1?1:l<-1?-1:l}
+  for(let y=Math.max(1,y0);y<=Math.min(H-2,y1);y++){const v=(y-y0)/h,low=v>.62?(v-.62)/.38:0,o=(y>>1)*w;for(let x=1,k=(y*W+1)*4;x<W-1;x++,k+=4){if(!d[k+3])continue;const i=o+(x>>1),b=A[i];if(!b)continue;const l=B[i];
+    const lu=d[k]*.3+d[k+1]*.59+d[k+2]*.11,p=lu>180?.2:lu>116?1-(lu-116)*.0125:1,up=lu>240?.1:lu>170?1-(lu-170)*.0129:1;/* bright steel and light hair keep most of their light on the far side too: a blade in front of the body must stand out */
+    let f=1+(l>0?l*.34*up:l*.52*p)*b-low*low*.13*b*p,z=l*b*.055;if(f<.56)f=.56;const R0=d[k]*(f+z),G=d[k+1]*f,B0=d[k+2]*(f-z);d[k]=R0>250?250:R0;d[k+1]=G>250?250:G;d[k+2]=B0>250?250:B0}}};
 if(FON&&window.FIGS)FIGS.LOOK.day=.34;/* their shadows, as firm as those of the houses */
 R.src=p=>BON&&ONE.has(p)?p+'r':p;/* a single picture with its light, by path without the ending */
 })();

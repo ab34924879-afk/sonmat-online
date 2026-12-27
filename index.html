@@ -1317,9 +1317,9 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=623"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=684"></script><script src="fieldart/fieldart.js?v=675"></script>
-<script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/squirewpn.js?v=4"></script><script src="sprite/squirewpn2.js?v=3"></script><script src="sprite/hero-sprites.js?v=619b"></script>
+<script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/squirewpn.js?v=4"></script><script src="sprite/squirewpn2.js?v=3"></script><script src="sprite/hero-sprites.js?v=631b"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=675"></script>
-<script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=682"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script>
+<script src="fieldfx/jobfx.js?v=689"></script><script src="fieldfx/jobfx2.js?v=627"></script><script src="fieldfx/jobfx3.js?v=631"></script><script src="ui/jobwin.js?v=630"></script><script src="ui/jobsrv.js?v=3"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=682"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9149,7 +9149,7 @@ const CLOUD=(()=>{
   const doc=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${S.uid}`;
   /* -> {raw,ut} or null when this account has nothing on the server yet */
   const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:lim(15000)}).catch(late);if(r.status==404)return null;if(!r.ok)throw await fail(r);
-    const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime}};
+    const j=await r.json(),f=j.fields||{};return{raw:f.data&&f.data.stringValue||null,ut:j.updateTime,t:f.t&&f.t.integerValue}};
   /* the account's growth seed: read once, then kept on this device. Resolves true when it became known just now */
   let growT=0;const grow=async()=>{if(!on||!S)return false;const k='af-grow:'+S.id,had=LS.getItem(k);if(had&&had!='none')return false;growT=Date.now();
     try{const r=await fetch(doc().replace('/saves/','/growth/'),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});
@@ -9168,17 +9168,36 @@ const CLOUD=(()=>{
   /* a save asked for while one is on the way waits for it, then goes out right after (logging out mid-send no longer drops the last bit) */
   let inflight=Promise.resolve(),done=()=>{};
   /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
-  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
+  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id;let raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
     try{const send=async()=>{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
         const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
       let r=await send();
       if(!r.ok){let e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){
-          const c=await pull();if(ours(id,c)){setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
+          const c=await pull();if(ours(id,c)||mineC(id,c)){if(mineC(id,c)){settle(id,c);raw=LS.getItem(SKEY0+':'+id)}else setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
           if(!r.ok&&/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}}
         if(!r.ok)throw e}
       const j=await r.json();setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
+  /* ?jobsrv=1 (ui/jobsrv.js): one change that counts only once the server took it. make() gives the record with the change in it, accept(raw) turns the hero in play.
+     The write carries the same condition as every save (the server copy is still the one this device last saw), so of two devices only one can get through.
+     claims: the send stamps whose answer never came. If the server copy turns out to carry one of them, it is ours and the hero turns then */
+  const claims=new Set(),ck=(id,t,raw)=>id+'|'+t+'|'+hash(raw),mineC=(id,c)=>!!(c&&c.t&&c.raw&&claims.size&&claims.has(ck(id,c.t,c.raw))),settle=(id,c)=>{claims.clear();setBase(id,c.ut);setTried(id,null);hooks.claimed&&hooks.claimed(c.raw)};
+  const claim=async(make,accept)=>{if(!on||!S||halted)return{k:'none'};while(busy)await inflight;if(halted||!S)return{k:'none'};
+    busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;const id=S.id,end=Date.now()+15000;
+    const won=(c)=>{claims.clear();setBase(id,c.ut);setTried(id,null);accept(c.raw);return{k:'ok'}};
+    try{for(let n=0;n<2;n++){const raw=make(),t=String(Date.now()),b=base(id),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
+        const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:t}}}),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
+        claims.add(ck(id,t,raw));let r=null;try{r=await fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,signal:lim(6000)})}catch(e){}
+        if(r&&r.ok)return won({raw,ut:(await r.json()).updateTime});
+        if(r&&r.status<500&&!/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test((await fail(r)).st)){claims.delete(ck(id,t,raw));return{k:'none'}}
+        /* refused, or no answer: what does the server hold now? */
+        let c=null,got=false;while(!got&&Date.now()<end){try{c=await pull();got=true}catch(e){await new Promise(r=>setTimeout(r,1000))}}
+        if(!got)return{k:'none'};if(mineC(id,c))return won(c);if(c&&c.ut==b)return{k:'none'};/* not there (it may still arrive: claims remembers it) */
+        if(ours(id,c)){setBase(id,c.ut);continue}/* an ordinary save of ours whose answer was lost: once more on top of it */
+        if(!c||!c.raw)return{k:'none'};halted=true;return{k:'taken',c}}
+      return{k:'none'}}
+    catch(e){return{k:'none'}}finally{busy=false;done();if(dirty(id)&&!halted&&!timer)mark()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
     const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
@@ -9191,7 +9210,7 @@ const CLOUD=(()=>{
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
   /* when the game comes back to the front: if another device saved meanwhile, load that instead of overwriting it */
   const check=async()=>{if(!on||!S||busy||halted)return null;const id=S.id,b0=base(id);try{const c=await pull();/* a save of our own went out while this was read: look again next time */if(busy||halted||!S||S.id!==id||base(id)!==b0)return null;
-    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
+    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}if(mineC(id,c)){settle(id,c);return null}halted=true;return c}}catch(e){}return null};
   const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);setTried(S.id,null);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   /* b375: refresh the sign-in a few minutes early in the background: a save sent while the app is closing then goes out at once */
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);
@@ -9200,7 +9219,7 @@ const CLOUD=(()=>{
   const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,claim,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
@@ -9493,7 +9512,7 @@ function ptyAsk(r){const nm=(r.v.n||'모험가').replace(/[<>&]/g,'');SND.play('
   p.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();p.hidden=true;if(b.dataset.p=='a')NET.accept(r)}}
 function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+150)return;if(target&&target.duel&&target.uid===r.uid)drawTgtMark(X,Y,target);else if(PSEL&&r.uid===PSEL){ctx.save();ctx.strokeStyle='rgba(130,240,150,.85)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}else if(OSEL&&r.uid===OSEL){ctx.save();ctx.strokeStyle='rgba(255,214,120,.9)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.lineDashOffset=-time*12;ctx.beginPath();ctx.ellipse(X,Y,17,7.5,0,0,6.283);ctx.stroke();ctx.restore()}const H3=window.HERO3D,look=r.look||{g:'m',cls:'squire',eq:{}};
   const d=(Math.round(Math.atan2(r.fy??1,r.fx??0)/(Math.PI/4))+8)%8;
-  if(heroOn&&window.KSPR&&KSPR.wait(look))return;/* b449: drawn set still loading, show nothing rather than the old look */
+  if(heroOn&&window.KSPR&&KSPR.wait(look,false,r))return;/* b449: drawn set still loading, show nothing rather than the old look */
   if(H3&&!H3.broken&&heroOn){let an='idle',k=Math.floor(time*4);
     if(r.act&&r.actT>0&&H3.ANIMS[r.act]){const D=NET.ACTD[r.act];an=r.act;k=/^s[ABCE]$/.test(an)&&H3.mk?H3.mk(1-r.actT/D):Math.min(H3.ANIMS[an]-1,Math.floor((1-r.actT/D)*H3.ANIMS[an]))}
     else if(r.mv>.05){an='walk';k=Math.floor(((r.walk*9/(2*Math.PI))%1+1)%1*H3.ANIMS.walk)}
@@ -9593,7 +9612,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt);cdWatch()}
-function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,cd:cdOut(),inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);cdNote(1);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();if(window.JOBSRV&&JOBSRV.stale(bx.slots[SLOT])){JOBSRV.moved(bx.slots[SLOT]);return}bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:P.xp,hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,cd:cdOut(),inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);cdNote(1);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -9889,7 +9908,7 @@ const RESPF=.5;function kill(m){
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다.${pxg>0?` 경험치 +${fmtN(pxg)}`:''}`);
-  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
+  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. ${window.JOBWIN?'화면 왼쪽의':'이름 패널의'} 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');/* ?jobfx=3: a notice and a button, the window never opens by itself */window.JOBWIN?JOBWIN.notice():setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
   save()
 }
@@ -10830,7 +10849,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
   else{$('lgWho').innerHTML='';$('lgWho').append(`접속 계정: ${ACCT}`);const b=document.createElement('button');b.textContent='로그아웃';b.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};$('lgWho').append(b);if(CLOUD.on)$('lgWho').append(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장(오프라인)')}}
 /* cloud: another device saved since this one last synced -> load that copy instead of overwriting it */
 if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeout(()=>hardReload(),1200)};
-  CLOUD.hooks.conflict=()=>{CLOUD.grab().then(ok=>ok&&swap('다른 기기에서 더 진행한 기록이 있어 그 기록을 불러옵니다'))};
+  CLOUD.hooks.swap=swap;CLOUD.hooks.conflict=()=>{CLOUD.grab().then(ok=>ok&&swap('다른 기기에서 더 진행한 기록이 있어 그 기록을 불러옵니다'))};
   CLOUD.hooks.saved=t=>{if(!$('escOv').hidden)$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · ☁ 서버 저장 ${new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`};
   CLOUD.hooks.grown=hpSettle;CLOUD.grow().then(hpSettle);
   const look=()=>CLOUD.check().then(c=>{if(c){CLOUD.take(c);swap('다른 기기에서 진행한 기록을 불러옵니다')}});look();
@@ -11598,7 +11617,7 @@ function gearActivate(id){if(!gearWin(id)||!uiShown(id))return;gearRaise(id);if(
 function closeGearWindow(id){if(!uiShown(id))return;if(!gearPairCap()||!gearWin(id)){closeUI();return}SND.play('click');$(id).hidden=true;if(typeof itTip!='undefined')itTip.hidden=true;sel=null;if(id==='invOv')EN.pick=null;const other=id==='invOv'?'eqOv':'invOv';uiOpen=uiShown(other)?other:null;if(uiOpen==='invOv')renderInv();else if(uiOpen==='eqOv')renderEq();gearPairLayout();cv.focus?.()}
 function toggleGearWindow(id){if(uiShown(id)){closeGearWindow(id);return}if(id==='invOv')openInv();else openEq()}
 function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;if(gearWin(uiOpen)){$('invOv').hidden=true;$('eqOv').hidden=true}uiOpen=null;sel=null;EN.pick=null;document.body.classList.remove('gearPair646');gearRaise(null);cv.focus?.()}
-function showUI(id){const keep=gearPairCap()&&gearWin(id)&&gearWin(uiOpen);if(!keep)closeUI();else{sel=null;if(typeof itTip!='undefined')itTip.hidden=true}SND.play('open');uiOpen=id;$(id).hidden=false;document.body.classList.toggle('gearPair646',gearPaired());gearRaise(gearWin(id)?id:null);if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);
+function showUI(id){const keep=gearPairCap()&&gearWin(id)&&gearWin(uiOpen);if(!keep)closeUI();else{sel=null;if(typeof itTip!='undefined')itTip.hidden=true}if(id=='clsOv'&&window.JOBST)JOBST.pre(P.gender);SND.play('open');uiOpen=id;$(id).hidden=false;document.body.classList.toggle('gearPair646',gearPaired());gearRaise(gearWin(id)?id:null);if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);
   /* b661: held move keys and a held mouse button or finger on the ground go on walking */
   if(isFloatUI()){for(const k of keys)if(!MOVEK.includes(k))keys.delete(k)}else{keys.clear();groundHold=false}btnHeld=false}
 for(const id of ['invOv','eqOv']){
@@ -14009,15 +14028,19 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
   if(!done&&ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
 /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
-function pickCls(c){if(P.cls!='squire')return;if(window.MASTERY&&arguments.length<2&&MASTERY.last(()=>pickCls(c)))return;/* 다섯 무기 칭호 안내, 한 번만 (시험: world/mastery.js) */const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+/* the change itself: class, HP of the levels past 10, class weapon. hpA: values already fixed by the server's record */
+function clsTurn(c,hpA){P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
   /* levels grown as an apprentice past 10 now count as levels of the new class, so waiting with the class change gives no extra HP */
-  {hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpRoll(L);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff')}
-  if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}
-  P.hp=maxHp();P.mp=maxMp();closeUI();setName();
+  hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpA&&hpA[L-2]>0?hpA[L-2]:hpRoll(L);
+  if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}}
+  /* ?jobfx=3: changing class in the field is never a heal */if(window.JOBWIN){P.hp=Math.min(P.hp,maxHp());P.mp=Math.min(P.mp,maxMp())}else{P.hp=maxHp();P.mp=maxMp()}return L0}
+function pickCls(c,got){if(P.cls!='squire')return;if(!got&&window.JOBWIN&&!JOBWIN.safe())return;if(!got&&window.MASTERY&&MASTERY.last(()=>pickCls(c)))return;/* 다섯 무기 칭호 안내 (시험: world/mastery.js) *//* ?jobsrv=1: the server takes the change first (ui/jobsrv.js), then this runs again with what it took */if(!got&&window.JOBSRV){JOBSRV.ask(c);return}
+  const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null,w=CLS_INFO[c].w,L0=clsTurn(c,got);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff');if(w)bagOver();closeUI();setName();
   /* b489: the 4-second class-change scene (fieldfx/jobfx.js); the change above is already final and is saved below before the scene plays. b674: on by default (approved: twinkles, the class sigil on the ground, power rising); ?jobfx=0 = the old burst */
-  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:n=>SND.play(n),done:()=>toast(`${CL().t}(으)로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}(으)로 전직했습니다`,true)}
-  log(`${CL().t}(으)로 전직했습니다.${w?` ${ITEMS[w].name}을(를) 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
+  if(!(jOld&&JOBFX.start(P,{cls:c,old:jOld,neu:{g:P.gender,cls:c,eq:{...INV.eq}},snd:(n,o)=>SND.play(n,o),/* ?jobfx=2: what the big stage shows and watches (fieldfx/jobfx2.js) */info:{nm:P.nm,lv:P.lv,had:jOld.eq.w?nameK(jOld.eq.w):'',got:w?ITEMS[w].name:'',sk:{knight:'질풍 돌격',elf:'연속 사격',mage:'화염구'}[c],hp:()=>P.dead?0:P.hp,lite:()=>MOBILE||LQ>0},done:()=>toast(`${CL().t}로 전직했습니다`)}))){SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');float(P.x,P.y,CL().t+' 전직!','#ffd23f',true);toast(`${CL().t}로 전직했습니다`,true)}
+  log(`${CL().t}로 전직했습니다.${w?` ${ITEMS[w].name}${(ITEMS[w].name.charCodeAt(ITEMS[w].name.length-1)-0xAC00)%28?'을':'를'} 받아 착용했어요.`:''}`,'#ffd23f');if(c=='knight')log('여명기사 전용 기술 질풍 돌격을 배웠어요. 스킬 창(K)에서 단축키 칸으로 끌어다 쓰세요.','#ffd23f');save()}
 for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
+if(window.JOBSRV)JOBSRV.init({name:setName,get P(){return P},get INV(){return INV},slot:SLOT,CLOUD,turn:clsTurn,save,raw:()=>localStorage.getItem(SKEY),put:r=>localStorage.setItem(SKEY,r),apply:(c,hpA)=>pickCls(c,hpA||[]),swap:t=>CLOUD.hooks.swap(t),toast:t=>toast(t,true)});
 /* 견습 패키지 후보: 전직 창. 고르기 → 전직하기 → 마지막 확인, 세 번 눌러야 전직한다. 설명은 네 줄만 먼저 보이고 나머지는 상세 정보에 둔다.
    상세 정보의 숫자는 게임이 실제로 쓰는 값에서 읽는다 */
 if(SQPACK){const css=document.createElement('style');css.textContent=`#clsOv .pnl{width:min(660px,100%)}#clsX{min-height:44px}#clsOv .say{margin:6px 0 10px;text-align:center;line-height:1.5;font-size:14px;color:#e6dcc4}#clsOv .say b{display:block;font-size:18px;color:var(--gold)}
@@ -14043,6 +14066,9 @@ if(SQPACK){const css=document.createElement('style');css.textContent=`#clsOv .pn
   $('clsGo').onclick=()=>{if(!sel1||P.cls!='squire')return;SND.play('open');ask.querySelector('h4').textContent=`${T[sel1].n}로 전직할까요?`;ask.querySelector('p span').textContent=`이제부터 ${T[sel1].n}의 길을 걷습니다.`;ask.hidden=false;/* 연달아 누른 손가락이 바로 확정하지 않게 잠깐 막는다 */$('clsYes').disabled=true;setTimeout(()=>{$('clsYes').disabled=false},600);$('clsNo').focus()};
   $('clsNo').onclick=()=>{SND.play('click');ask.hidden=true};$('clsYes').onclick=()=>{const c=sel1;ask.hidden=true;if(c&&uiOpen=='clsOv')pickCls(c)};
   const o0=openCls;openCls=()=>{ask.hidden=true;more(false);set(null);o0()};more(false);set(null)}
+/* ?jobfx=3: the small window in the field (ui/jobwin.js) stands in for the one above */
+if(window.JOBWIN){openCls=JOBWIN.open;JOBWIN.init({get P(){return P},get started(){return started},get mobs(){return mobs},get uiOpen(){return uiOpen},get INV(){return INV},CLS_LV,CLS_INFO,CLS,ITEMS,SND,GROWTH,BAL_ASPD,BAL_RANGE,CL,closeUI,toast:(t,b)=>toast(t,b),pickCls})}
+if(window.JOBFX&&JOBFX.env)JOBFX.env({get time(){return time},get lights(){return lights},get mobs(){return mobs},isoP,isoH});
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();

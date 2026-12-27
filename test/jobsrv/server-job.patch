@@ -1,0 +1,152 @@
+diff --git a/index.html b/index.html
+index 750d2ad..2829edb 100644
+--- a/index.html
++++ b/index.html
+@@ -13431,7 +13431,7 @@ function drawClsPicks(){const H3=window.HERO3D,ok=H3&&!H3.broken&&heroOn;for(con
+   let done=false;if(ok&&H3.shot){try{const im=H3.shot({g:P.gender,cls:c,eq},(1+HDIR)%8,1.2,560);x.save();x.imageSmoothingQuality='high';x.drawImage(im,-17,-10,144,144);x.restore();done=true}catch(e){}}
+   if(!done){const sv=ctx;ctx=x;drawPlayer(55,130,{sc:1.7,fx:.6,fy:.55,cls:c,eq});ctx=sv}}}
+ /* b489: a second tap (or a stale window) after the change does nothing, so the class weapon is never handed out twice */
+-function pickCls(c){if(P.cls!='squire')return;if(SHARED.own){SHARED.cmd({t:'cls',n:c});closeUI();return}const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
++function pickCls(c){if(P.cls!='squire')return;if(SHARED.own){closeUI();SHARED.trade({op:'job',c}).then(r=>{if(r.why){toast(r.why,true);return}SND.play('cls');scrollFx(P.x,P.y,'#ffd36a');toast(`${CL().t}로 전직했습니다`,true)});return}const jOld=window.JOBFX?{g:P.gender,cls:P.cls,eq:{...INV.eq}}:null;P.cls=c;P.clsLv=CLS_LV;const w=CLS_INFO[c].w;
+   /* levels grown as an apprentice past 10 now count as levels of the new class, so waiting with the class change gives no extra HP */
+   {hpSync();const L0=Math.max(CLS_LV,P.hpF)+1;for(let L=L0;L<=P.lv;L++)P.hpA[L-2]=hpRoll(L);if(L0<=P.lv&&c!='knight')log(`레벨 ${L0}부터 오른 최대 체력을 ${CL().t} 기준으로 맞췄습니다.`,'#cfe8ff')}
+   if(w){const old=INV.eq.w;INV.eq.w=w;if(old)INV.bag.push(old);if(INV.eq.sh){INV.bag.push(INV.eq.sh);INV.eq.sh=null}bagOver()}
+diff --git a/server/char.js b/server/char.js
+index a9a0a0c..0f6ce95 100644
+--- a/server/char.js
++++ b/server/char.js
+@@ -75,6 +75,8 @@ const OPS={
+   enh(c,o,at,R){const d=c.d,q=c.find(o.id);if(!q)return'없는 장비예요';if(d.lk[o.id])return'잠긴 장비예요. 강화하려면 먼저 잠금을 풀어 주세요';const t=KIND(IT(q.k)),S=SCROLL[t],bl=o.bl===1,safe=o.safe===1;if(t==='j')return'장신구는 당분간 강화할 수 없어요';if(!S)return'강화할 수 없는 장비예요';const e=enh(q.k),use=S[bl?1:0];if(e>=ENH_MAX)return`이미 최대 강화(+${ENH_MAX})입니다`;if(!(d.cons[use]>0))return'강화 주문서가 없어요';if(safe&&!(d.cons[S[2]]>0))return'안전 주문서가 없어요';
+     d.cons[use]--;const n=bl?1+Math.floor(R()*3):1;let cur=e,r='up';for(let i=0;i<n&&cur<ENH_MAX;i++){if(R()<T.ENH_RATE[cur]){cur++;continue}if(safe){d.cons[S[2]]--;r='safe'}else r='boom';break}
+     const k=cur?base(q.k)+'+'+cur:q.k;if(r==='boom'){if(q.s)c.wear(q.s);else c.take(q.i);delete d.lk[o.id]}else if(q.s)d.eq[q.s]=k;else d.bag[q.i]=k;return{id:o.id,r,from:q.k,k:r==='boom'?null:k,at:cur,u:r==='safe'?[use,S[2]]:[use]}},
++  /* 1차 전직: c 직업. 해도 되는 때인지는 server.js가 jobgate.js로 먼저 본다. 무기와 직업은 pickCls가 함께 바꾸고 한 묶음으로 적힌다 */
++  job(c,o){const w=c.pickCls(o.c);return w||{c:c.d.cls,w:T.START_W[c.d.cls]||null,id:T.START_W[c.d.cls]?c.d.eid.w:undefined}},
+   /* 잠그기: 잠근 장비는 팔 수 없고, 잠금을 풀어야 강화할 수 있다 (사용자 결정 2026-12-25) */
+   lock(c,o){const d=c.d;if(!c.find(o.id)&&!d.sid.includes(o.id))return'없는 장비예요';if(o.on===1)d.lk[o.id]=1;else delete d.lk[o.id];return{id:o.id,on:o.on===1?1:0}}
+ };
+diff --git a/server/job.test.js b/server/job.test.js
+new file mode 100644
+index 0000000..595f5f7
+--- /dev/null
++++ b/server/job.test.js
+@@ -0,0 +1,48 @@
++'use strict';
++/* 전직 보안 시험: 진짜 서버를 띄우고 진짜 연결로. node job.test.js (약 1분). 만든 계정과 저장소는 시험용뿐이다 */
++const fs=require('fs'),os=require('os'),path=require('path'),{spawn}=require('child_process'),WS=require('ws');
++const start=require('./server'),Store=require('./store'),Char=require('./char'),audit=require('./audit'),GT=require('./gen/char');
++let ok=0,bad=0;const T=(n,v,x)=>{if(v){ok++;console.log('통과',n)}else{bad++;console.log('실패',n,x===undefined?'':JSON.stringify(x))}},wait=ms=>new Promise(r=>setTimeout(r,ms)),dir=fs.mkdtempSync(path.join(os.tmpdir(),'sonmat-job-')),pw='test-1234-pw';
++const open=(port,tok)=>new Promise(r=>{const w=new WS('ws://127.0.0.1:'+port),q={w,me:{},ev:[],code:0,hi:null,send:o=>{try{w.send(JSON.stringify(o))}catch(e){}},job:(n,c,s=1)=>q.send({t:'tr',n,op:'job',c,s}),ans:n=>q.ev.filter(e=>e.k==='tr'&&e.n===n).map(e=>e.v)};
++  const beat=setInterval(()=>{if(w.readyState===1&&q.hi)w.send('{"t":"ping","c":1}')},500);w.on('error',()=>{clearInterval(beat);r(q)});w.on('open',()=>q.send({t:'hello',ver:1,slot:0,c:{},v:{},tok}));w.on('message',(d,b)=>{if(b)return;const j=JSON.parse(d);if(j.k==='hi'){q.hi=j;Object.assign(q.me,j.me);r(q)}else if(j.k==='e')for(const e of j.e){q.ev.push(e);if(e.k==='me')Object.assign(q.me,e.v)}});w.on('close',c=>{clearInterval(beat);q.code=c;r(q)})});
++const api=(port,p,b)=>fetch(`http://127.0.0.1:${port}/${p}`,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
++const EQ={w:'w_iron+3',sh:'sh_wood',a:'a_practice'},BAG=['w_dagger','h_leather'],HERO={lv:12,nm:'시험',gold:777,eq:EQ,bag:BAG,cons:{hp:5}},items=d=>[...d.bag,...Object.values(d.eq)].filter(Boolean).sort(),WP={knight:null,elf:'bw_hunt',mage:'st_oak'};
++/* 한 캐릭터가 온전한가: 견습 그대로이거나, 전직 한 번에 무기 하나. 금화, 물약, 쓰던 장비는 그대로 */
++const whole=(st,uid,g=777)=>{const d=st.load(uid,0),L=st.ledger(uid),n=L.filter(x=>x.kind==='cls').length,want=[...Object.values(EQ),...BAG];if(d.cls!=='squire'&&WP[d.cls])want.push(WP[d.cls]);return(d.cls==='squire'?n===0:n===1)&&d.gold===g&&d.cons.hp===5&&d.lv===12&&JSON.stringify(items(d))===JSON.stringify(want.sort())&&!audit(L.map(x=>({id:x.id,kind:x.kind,v:x.v})),new Char(uid,0,d).d).length};
++const born=h=>{h.V.born=-99};
++(async()=>{const f=path.join(dir,'a.db');let st=new Store(f),S=await start({port:0,test:true,store:st});const P=S.port;let k=0;const mk=async(h={})=>{const id='job'+k++;await api(P,'account',{id,pw,char:Object.assign({},HERO,h)});return{id,uid:'t_'+id,tok:(await api(P,'login',{id,pw})).tok}},hero=a=>S.room.heroes.get(a.uid);
++/* 1. 여러 기기 */
++for(const[name,n,cls]of[['두 기기 같은 직업',2,['elf','elf']],['두 기기 다른 직업',2,['elf','mage']],['세 기기',3,['elf','mage','knight']],['네 기기',4,['elf','mage','knight','elf']]]){let good=0,one=0,left=0;for(let i=0;i<10;i++){const a=await mk();const q=await Promise.all(cls.map(()=>open(P,a.tok)));born(hero(a));for(let r=0;r<2;r++)q.forEach((x,j)=>x.job('req-'+i+'-'+j,cls[j]));await wait(180);if(whole(st,a.uid)&&st.load(a.uid,0).cls!=='squire')good++;if(q.reduce((s,x,j)=>s+(new Set(x.ans('req-'+i+'-'+j).filter(v=>!v.why).map(v=>v.c)).size?1:0),0)===1)one++;if(q.filter(x=>x.w.readyState===1).length===1)left++;q.forEach(x=>x.w.close())}T(`${name} 10판: 전직과 무기 한 번, 허락 받은 기기 하나, 남은 접속 하나`,good===10&&one===10&&left===10,[good,one,left])}
++/* 2. 요청 번호 */
++{const a=await mk(),q=await open(P,a.tok),h=hero(a);born(h);for(let i=0;i<30;i++)q.job('same-req-1','elf');await wait(250);T('같은 번호 30번: 한 번만 하고 답은 같음',whole(st,a.uid)&&q.ans('same-req-1').filter(v=>v.c==='elf').length>1&&q.ans('same-req-1').every(v=>v.c==='elf'),q.ans('same-req-1').slice(0,3));q.job('same-req-1','mage');await wait(120);T('같은 번호에 다른 직업: 거절',q.ans('same-req-1').some(v=>v.bad)&&st.load(a.uid,0).cls==='elf');q.send({t:'tq',n:'same-req-1'});await wait(120);T('됐는지 묻기',q.ev.some(e=>e.k==='tq'&&e.v.done===1&&e.v.c==='elf'));
++ /* 3. 조작 */
++ const same=async(n,o)=>{const b=JSON.stringify([st.load(a.uid,0).cls,items(st.load(a.uid,0)),st.load(a.uid,0).gold]);for(const m of o)q.send(m);await wait(200);T('조작: '+n,JSON.stringify([st.load(a.uid,0).cls,items(st.load(a.uid,0)),st.load(a.uid,0).gold])===b&&h.P.cls==='elf')};const s=()=>h.ch.d.ts+1;
++ await same('견습으로 되돌리기',[{t:'tr',n:'back-000',op:'job',c:'squire',s:s()},{t:'c',c:{cls:'squire',clsLv:0}},{t:'pr',v:{c:'squire'}}]);await same('다른 직업으로 바꾸기',[{t:'tr',n:'chg-0001',op:'job',c:'mage',s:s()},{t:'cls',n:'mage'},{t:'c',c:{cls:'mage'}}]);
++ await same('전직 무기 다시 받기',[{t:'tr',n:'wpn-0001',op:'job',c:'elf',s:s()},{t:'tr',n:'wpn-0002',op:'job',c:'elf',s:1},{t:'cls',n:'elf'}]);await same('기록을 통째로 고쳐 보내기',[{t:'c',c:{cls:'mage',lv:49,gold:1e9,eq:{w:'st_oak'},bag:['st_oak']}},{t:'me',v:{cls:'mage'}},{t:'pr',v:{eq:{w:'st_oak'},l:49}}]);await same('이상한 직업 값',[['elf'],'__proto__','constructor',null,{},7].map((c,i)=>({t:'tr',n:'odd-000'+i,op:'job',c,s:s()})));
++ const old=a.tok,t2=(await api(P,'login',{id:a.id,pw})).tok;const o=await open(P,old);T('오래된 로그인으로 접속: 거절',o.code===4003&&!o.hi,o.code);T('훔친 이름표를 고친 로그인: 거절',(await open(P,t2.replace(/^./,'x'))).code===4003);
++ /* 새로 로그인만 하고 아직 들어오지 않았을 때, 먼저 이어져 있던 연결 */const b=await mk(),x=await open(P,b.tok);born(hero(b));await api(P,'login',{id:b.id,pw});x.job('oldsess-1','mage');await wait(200);T('다른 곳에서 새로 로그인한 뒤, 먼저 이어져 있던 연결의 전직 요청: 거절',st.load(b.uid,0).cls==='squire'&&/로그인/.test((x.ans('oldsess-1')[0]||{}).why||''),x.ans('oldsess-1'));x.w.close();q.w.close()}
++/* 4. 서버가 보는 조건 */
++{const a=await mk({lv:9}),q=await open(P,a.tok);born(hero(a));q.send({t:'c',c:{lv:49}});q.job('gate-lv9','elf');await wait(120);T('조건: 레벨 9 (기기는 49라고 말함)',/레벨/.test(q.ans('gate-lv9')[0].why));q.w.close();
++ const b=await mk(),p=await open(P,b.tok),h=hero(b),R=S.room,ask=async n=>{p.job(n,'elf');await wait(120);return(p.ans(n)[0]||{}).why||''};T('조건: 들어온 직후',/접속/.test(await ask('gate-in')));born(h);
++ h.V.last=R.time;T('조건: 방금 맞음',/전투/.test(await ask('gate-hit')));h.V.last=R.time-4.6;T('조건: 맞은 지 4.7초',/전투/.test(await ask('gate-47')));h.V.last=-9;h.V.atk=R.time;T('조건: 방금 때림',/전투/.test(await ask('gate-atk')));h.V.atk=-9;h.V.castT=R.time;T('조건: 방금 스킬 씀',/전투/.test(await ask('gate-cast')));h.V.castT=-9;
++ /* 마을 밖으로 옮겨 진짜 몬스터로 거리 */const m=[...R.byId.values()].find(m=>m.lay===0&&!m.dead&&!m.t.boss&&!m.t.guard);const keep={st:m.st,tgt:m.tgt,x:m.x,y:m.y},gate=require('./jobgate'),near=(d,st,t)=>{const live=R.live;R.live=[m];Object.assign(m,{st,tgt:t,x:h.P.x+d,y:h.P.y});const w=gate(h);R.live=live;Object.assign(m,keep);return w};
++ T('거리: 나를 쫓는 몬스터 5.9칸은 안 됨',/전투/.test(near(5.9,'chase',h)));T('거리: 6.1칸은 됨',near(6.1,'chase',h)==='');T('거리: 쫓지 않는 몬스터 2칸은 됨',near(2,'idle',null)==='');T('거리: 남을 쫓는 몬스터 2칸은 됨',near(2,'chase',{})==='');
++ h.dead=true;T('조건: 쓰러짐',!!gate(h));h.dead=false;T('막힌 요청은 아무것도 바꾸지 않음',whole(st,b.uid)&&st.load(b.uid,0).cls==='squire');T('조건이 맞으면 됨',await ask('gate-ok')===''&&whole(st,b.uid)&&st.load(b.uid,0).cls==='elf');T('조건: 이미 전직함',/이미/.test(await ask('gate-2nd')));p.w.close();
++ /* 끊었다 이어서 5초를 건너뛰기: 다른 칸이나 서버 재시작 */}
++/* 진짜 싸움 */{const a=await mk({lv:12}),q=await open(P,a.tok),h=hero(a),R=S.room;born(h);await api(P,`warp?uid=${a.uid}&x=330&y=255&lay=0`,{});await api(P,`place?x=${h.P.x+2}&y=${h.P.y}&n=3&type=orc&lay=0&aggro=1&hp=5`,{});let hit=0;for(let i=0;i<80&&!hit;i++){await wait(100);hit=q.ev.some(e=>e.k==='hurt')}q.job('real-1','elf');await wait(150);T('진짜 몬스터에게 맞는 중: 거절',hit&&/전투/.test((q.ans('real-1')[0]||{}).why||''),[hit,q.ans('real-1')]);q.w.close()}
++/* 5. 다른 일과 겹침 */
++{let good=0;for(let i=0;i<20;i++){const a=await mk(),q=await open(P,a.tok),h=hero(a);born(h);const x0=h.ch.d.xp;S.room.award(h,{d:{k:'gold',n:100},id:1});q.job('mix-job-'+i,'mage');S.room.award(h,{x:7});S.room.award(h,{d:{k:'gold',n:23},id:2});await wait(90);const d=st.load(a.uid,0);if(whole(st,a.uid,900)&&d.cls==='mage'&&d.xp===x0+7)good++;q.w.close()}T('전직과 같은 때 들어온 금화 123과 경험치 7이 모두 남음, 20판',good===20,good)}
++{const a=await mk(),q1=await open(P,a.tok),h=hero(a);born(h);S.room.award(h,{d:{k:'gold',n:50},id:1});const q2=await open(P,a.tok);S.room.award(hero(a),{d:{k:'gold',n:50},id:2});q2.job('two-dev-1','elf');await wait(150);T('한 기기가 금화를 얻고 다른 기기가 이어받아 전직: 금화 100 모두 남음',whole(st,a.uid,877)&&st.load(a.uid,0).cls==='elf'&&q1.code===4009);q2.w.close()}
++/* 6. 저장이 안 될 때 */
++{const a=await mk(),q=await open(P,a.tok);born(hero(a));const sv=st.save.bind(st);st.save=()=>{throw new Error('시험: 저장 실패')};const ce=console.error;console.error=()=>{};q.job('nosave-1','elf');await wait(400);const none=!q.ans('nosave-1').length&&q.me.cls==='squire';st.save=sv;await wait(2500);console.error=ce;T('적지 못하는 동안은 됐다고 알리지 않고, 적힌 뒤에 알림',none&&q.ans('nosave-1').some(v=>v.c==='elf')&&whole(st,a.uid),[none,q.ans('nosave-1')]);q.w.close()}
++/* 7. 답을 받기 전에 끊김 */
++{let good=0;for(let i=0;i<20;i++){const a=await mk(),q=await open(P,a.tok);born(hero(a));q.job('cut-000'+i,'elf');if(i%2)q.w.terminate();else setTimeout(()=>q.w.terminate(),i);await wait(120);const p=await open(P,a.tok);if(hero(a))born(hero(a));p.job('cut-000'+i,'elf');await wait(150);if(whole(st,a.uid)&&p.me.cls==='elf'&&p.ans('cut-000'+i).some(v=>v.c==='elf'))good++;p.w.close()}T('보내자마자 인터넷 끊김, 다시 이어 같은 번호로 물음, 20판',good===20,good)}
++{const L=audit.all(st).filter(x=>x.bad.length);T('장부를 처음부터 다시 셈: 어긋난 캐릭터 0',!L.length,L.slice(0,2))}
++await S.close();st.close();
++/* 8. 전직 중 서버 강제 종료 (kill -9): 다른 프로세스로 띄운다 */
++{const g=path.join(dir,'k.db'),N=12,ROUND=6;let half=0,lie=0,after=0,done=0,tot=0;{const s=new Store(g);const{Auth}=require('./auth'),A=new Auth(s);for(let i=0;i<N*ROUND;i++){const id='kil'+i;A.create(id,pw);const d=Char.fresh(HERO);s.save([{uid:'t_'+id,slot:0,data:d,log:[['new',Char.assets(d)]]}])}s.close()}
++ const up=()=>new Promise((r,no)=>{const c=spawn(process.execPath,['-e',"require('./jobgate').CALM;const G=require.resolve('./jobgate');const g=require(G);require.cache[G].exports=h=>{if(h.V)h.V.born=-99;return g(h)};const S=require('./store');require('./server')({port:0,test:true,store:new S(process.argv[1])}).then(s=>console.log('PORT '+s.port))",g],{cwd:__dirname});let b='';c.stdout.on('data',d=>{b+=d;const m=/PORT (\d+)/.exec(b);if(m)r({c,port:+m[1]})});c.on('error',no)});
++ const q0=[];for(let r=0;r<ROUND;r++){let s=await up();const ids=Array.from({length:N},(_,i)=>'kil'+(r*N+i)),C=[];for(const id of ids)C.push(await open(s.port,(await api(s.port,'login',{id,pw})).tok));C.forEach((q,i)=>setTimeout(()=>q.job('kill-'+ids[i],['elf','mage','knight'][i%3]),i*4));await wait(5+r*9);const dead=new Promise(r=>s.c.on('exit',r));s.c.kill('SIGKILL');await dead;await wait(60);const sv=new Store(g);const now=ids.map(id=>sv.load('t_'+id,0).cls);ids.forEach((id,i)=>{tot++;if(!whole(sv,'t_'+id))half++;if(now[i]!=='squire')done++;if(C[i].ans('kill-'+id).some(v=>!v.why)&&now[i]==='squire')lie++});sv.close();
++  s=await up();for(let i=0;i<N;i++){const p=await open(s.port,(await api(s.port,'login',{id:ids[i],pw})).tok);p.job('kill-'+ids[i],['elf','mage','knight'][i%3]);await wait(60);p.w.close()}await wait(100);const d2=new Promise(r=>s.c.on('exit',r));s.c.kill('SIGKILL');await d2;const s2=new Store(g);ids.forEach(id=>{if(whole(s2,'t_'+id)&&s2.load('t_'+id,0).cls!=='squire')after++});s2.close()}
++ console.log(`기록: 강제 종료 ${ROUND}번, 캐릭터 ${tot}명, 꺼진 순간 이미 적힌 전직 ${done}명, 아직인 ${tot-done}명`);T('강제 종료 뒤 반만 된 캐릭터 0, 됐다고 듣고 사라진 전직 0',!half&&!lie&&done>0&&done<tot,[half,lie,done]);T('다시 켜고 같은 번호로 물으면 모두 한 번씩만 전직',after===tot,[after,tot])}
++console.log(`${ok}/${ok+bad} 통과`);fs.rmSync(dir,{recursive:true,force:true});process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
+diff --git a/server/jobgate.js b/server/jobgate.js
+new file mode 100644
+index 0000000..195dfb0
+--- /dev/null
++++ b/server/jobgate.js
+@@ -0,0 +1,9 @@
++'use strict';
++/* 1차 전직을 해도 되는지 서버가 정한다. 기기가 말한 전투 상태, 거리, 레벨은 듣지 않는다: 모두 이 서버가 셈한 값이다.
++   되면 '', 안 되면 까닭. 전직 뒤의 값과 무기는 char.js의 pickCls가, 한 번만 하기는 거래 번호(trade)가 맡는다 */
++const CALM=5,NEAR=6,LV=10,hyp=Math.hypot;
++module.exports=h=>{const c=h.ch,V=h.V,t=h.room.time;if(!c||!V)return'지금은 전직할 수 없어요';if(c.d.cls!=='squire')return'이미 전직했어요';if(!(c.d.lv>=LV))return`전직은 레벨 ${LV}부터 가능해요`;if(!h.alive)return'지금은 전직할 수 없어요';
++  /* 나갔다 오거나 서버가 다시 켜지면 싸운 기록이 없으므로 들어온 때부터 센다: 끊었다 이어서 제한을 건너뛰지 못한다 */
++  if(t-V.born<CALM)return'접속하고 잠시 뒤에 전직할 수 있어요';if(t-Math.max(V.last,V.atk,V.castT)<CALM||V.dot)return'전투가 끝나면 전직할 수 있어요';
++  for(const m of h.room.live)if(!m.dead&&m.st==='chase'&&m.tgt===h&&m.lay===h.P.lay&&hyp(m.x-h.P.x,m.y-h.P.y)<NEAR)return'전투가 끝나면 전직할 수 있어요';return''};
++Object.assign(module.exports,{CALM,NEAR,LV});
+diff --git a/server/server.js b/server/server.js
+index e800ca1..052218e 100644
+--- a/server/server.js
++++ b/server/server.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ /* 손맛 온라인 · 몬스터 공유 서버 (시험판). 정식 Firebase, 유저 저장 데이터, 운영자 계정에는 붙지 않는다.
+    node server.js [--port 8787] [--test]     --test: 상태 읽기, 사건 기록, 몬스터 놓기 명령을 켠다 (README.md) */
+-const http=require('http'),{WebSocketServer}=require('ws'),Room=require('./room'),Char=require('./char'),{Auth}=require('./auth'),GROW=require('./grow');
++const http=require('http'),{WebSocketServer}=require('ws'),Room=require('./room'),Char=require('./char'),{Auth}=require('./auth'),GROW=require('./grow'),gate=require('./jobgate');
+ const VER=1,UID=/^[A-Za-z0-9_-]{1,128}$/,FAR=['m','mt','pa','pi','pit','hl','n','l','c','g','j','eq'];
+ function clean(v){const o={};if(!v||typeof v!=='object')return o;let n=0;for(const k in v){if(n++>30||k.length>6)break;const x=v[k];if(typeof x==='string')o[k]=x.slice(0,128);else if(typeof x==='number'&&isFinite(x)||typeof x==='boolean')o[k]=x;else if(k==='eq'&&x&&typeof x==='object'){o.eq={};let c=0;for(const q in x)if(c++<16&&q.length<8&&typeof x[q]==='string')o.eq[q]=x[q].slice(0,80)}else if(k==='hl'&&x&&typeof x.u==='string')o.hl={u:x.u.slice(0,128),n:Math.max(0,Math.min(2000,+x.n||0)),t:+x.t||0}}return o}
+ /* 서버가 가진 캐릭터의 이름, 레벨, 직업, 장비는 기기가 바꿔 말할 수 없다 */
+@@ -19,18 +19,18 @@ module.exports=function start(o={}){const room=o.room||new Room({test:o.test,sto
+   const wss=new WebSocketServer({server:srv,maxPayload:16384,perMessageDeflate:false});
+   const post=(h,d)=>{const w=h.conn;if(!w||w.readyState!==1)return;if(w.bufferedAmount>2e6){w.terminate();return}const n=typeof d==='string'?Buffer.byteLength(d):d.length;net.out+=n+(n<126?2:4);net.msgOut++;w.send(d)};
+   const flush=h=>{room.persist();if(room.dirty.has(h)/* 이 유저의 것을 아직 적지 못했다 */||!h.events.length)return;const e=h.events;h.events=[];post(h,JSON.stringify({k:'e',t:room.tickN,e}))};
+-  wss.on('connection',ws=>{let h=null,asked=false,n=0,nt=Date.now();ws.on('error',()=>{});const bye=setTimeout(()=>{if(!h)ws.close(4001)},8000);
++  wss.on('connection',ws=>{let h=null,asked=false,tok=null,n=0,nt=Date.now();ws.on('error',()=>{});const bye=setTimeout(()=>{if(!h)ws.close(4001)},8000);
+     ws.on('message',(d,bin)=>{net.in+=d.length+(d.length<126?6:8);net.msgIn++;const now=Date.now();ws.heard=now;if(now-nt>1000){nt=now;n=0}if(++n>400){ws.close(4008);return}
+       try{if(bin){if(!h||h.conn!==ws||d.length<16||d[0]!==2)return;h.inSeq=d.readUInt16LE(1);const x=d.readFloatLE(3),y=d.readFloatLE(7);h.dir=d[11];const f=d[12];if(!isFinite(x)||!isFinite(y))return;
+           if(h.state(!!(f&1),!!(f&2),x,y,d[13]))h.claim(x,y,d.readUInt16LE(14),d[13]);return}
+         const m=JSON.parse(d.toString());if(!m||typeof m!=='object')return;
+-        if(!h){if(m.t!=='hello'||asked||m.ver!==VER||!auth&&!UID.test(m.uid||'')){ws.close(4002);return}asked=true;const uid=auth?auth.verify(m.tok):m.uid;if(!uid){ws.close(4003);return}
++        if(!h){if(m.t!=='hello'||asked||m.ver!==VER||!auth&&!UID.test(m.uid||'')){ws.close(4002);return}asked=true;const uid=auth?auth.verify(m.tok):m.uid;if(!uid){ws.close(4003);return}tok=m.tok;/* 되돌릴 수 없는 일(전직) 앞에서 다시 확인한다 */
+           let ch=null;if(auth){const slot=m.slot==null?0:m.slot;if(![0,1,2].includes(slot)){ws.close(4010,'없는 캐릭터 칸이에요');return}const on=room.heroes.get(uid);if(on&&on.ch&&on.ch.slot!==slot){if(on.conn)on.conn.close(4009);on.conn=null;room.leave(on);room.people.delete(uid)}if(!room.persist()&&[...room.dirty].some(q=>q.uid===uid)){ws.close(4013);return}/* 아직 적지 못한 캐릭터가 있으면 옛것을 읽지 않는다 */const live=room.heroes.get(uid);if(live&&live.ch)ch=live.ch;else{let d=o.store.load(uid,slot);if(!d){if(!m.make){ws.close(4005);return}d=Char.born(m.make);if(typeof d==='string'){ws.close(4006,d);return}const no=o.store.create(uid,slot,d,[['new',Char.assets(d)]]);if(no){ws.close(4006,no==='name'?'이미 있는 이름이에요':'이 칸에는 이미 캐릭터가 있어요');return}}ch=new Char(uid,slot,d)}}
+           const old=room.heroes.get(uid),pw=old&&old.conn;h=room.join(uid,m.c||{},ch);if(!h){ws.close(4004);return}h.conn=ws;clearTimeout(bye);if(pw&&pw!==ws)pw.close(4009);if(m.c&&m.c.dead&&!h.dead&&!h.V)h.fall();
+           {const v=mask(h,clean(m.v));if((v.pa||'')!==h.pty)h.send({k:'pty',pa:h.pty});v.pa=h.pty;delete v.pi;delete v.pit;delete v.hl;Object.assign(h.look,v)}
+           ws.send(JSON.stringify({k:'hi',ver:VER,id:h.hid,uid,own:h.ch?1:0,dead:h.dead?1:0,me:h.ch?h.ch.view():undefined,ep:room.epoch,dt:room.dt,t:room.tickN,x:h.P.x,y:h.P.y,l:h.P.lay,i:h.fix,kn:h.kn&65535,s:h.hitSeq,types:Room.types,grow:GROW.view(),test:!!o.test}));for(const a of h.awards)h.send({k:'award',a});return}
+         if(h.conn!==ws)return;
+-        switch(m.t){case'h':if(Array.isArray(m.a))for(const q of m.a.slice(0,60))if(q&&typeof q==='object'&&h.hits.length<120){room.stat.hits++;h.hits.push(q)}break;case'c':h.setChar(m.c);break;case'cast':if(h.V){h.V.n=m.i|0;h.V.sent='';const w=h.V.cast(m.k,m.u,m.x,m.y);if(w){const r=h.V.why;room.reject(h,'cast',w,{sk:m.k,r});h.send({k:'rej',w:'cast',i:m.k,s:w,r})}}break;case'use':if(h.V){const w=h.V.use(m.k);if(w){room.reject(h,'use',w,{it:m.k});h.send({k:'say',s:w})}flush(h)}break;case'eq':case'un':case'cls':case'study':if(h.ch){const w=m.t==='eq'?h.ch.equip(m.i,m.n,m.f):m.t==='un'?h.ch.unequip(m.s):m.t==='cls'?h.ch.pickCls(m.n):h.ch.study(m.n);if(w){room.reject(h,m.t,w);h.send({k:'say',s:w})}else{h.changed();const v={eq:h.look.eq,c:h.look.c};for(const q of room.heroes.values())if(q!==h&&q.conn&&q.P.lay===h.P.lay)q.send({k:'pr',u:h.uid,v})}flush(h)}break;case'tr':if(h.ch){const r=!h.ch.d.tx.some(t=>t[0]===m.n)&&!h.take('tr',40,5)?{why:'잠시 뒤에 다시 해 주세요'}:h.ch.trade(m,room.shops(h));if(r.why)room.reject(h,'tr',r.why,{op:m.op});else h.changed();h.send({k:'tr',n:m.n,v:r});flush(h);if(room.dirty.has(h))post(h,JSON.stringify({k:'e',t:room.tickN,e:[{k:'slow',n:m.n}]}))/* 됐지만 아직 적지 못했다: 적힌 다음에 답이 간다 */}break;case'tq':if(h.ch&&typeof m.n==='string'){h.send({k:'tq',n:m.n,v:h.ch.result(m.n)});flush(h)}break;case'leap':h.leap(m.s,+m.x,+m.y);break;case'jump':h.jump(+m.x,+m.y,m.l|0);flush(h);break;case'pull':h.pull(m.m);break;case'pick':room.pick(h,m.id|0);flush(h);break;case'ack':room.ack(h,m.i|0);break;case'ping':h.send({k:'pong',c:m.c});flush(h);break;
++        switch(m.t){case'h':if(Array.isArray(m.a))for(const q of m.a.slice(0,60))if(q&&typeof q==='object'&&h.hits.length<120){room.stat.hits++;h.hits.push(q)}break;case'c':h.setChar(m.c);break;case'cast':if(h.V){h.V.n=m.i|0;h.V.sent='';const w=h.V.cast(m.k,m.u,m.x,m.y);if(w){const r=h.V.why;room.reject(h,'cast',w,{sk:m.k,r});h.send({k:'rej',w:'cast',i:m.k,s:w,r})}}break;case'use':if(h.V){const w=h.V.use(m.k);if(w){room.reject(h,'use',w,{it:m.k});h.send({k:'say',s:w})}flush(h)}break;case'eq':case'un':case'cls':case'study':if(h.ch){const w=m.t==='eq'?h.ch.equip(m.i,m.n,m.f):m.t==='un'?h.ch.unequip(m.s):m.t==='cls'?'전직은 전직 창에서 다시 눌러 주세요'/* 번호 없는 옛 전직 요청은 하지 않는다: tr의 op job만 */:h.ch.study(m.n);if(w){room.reject(h,m.t,w);h.send({k:'say',s:w})}else{h.changed();const v={eq:h.look.eq,c:h.look.c};for(const q of room.heroes.values())if(q!==h&&q.conn&&q.P.lay===h.P.lay)q.send({k:'pr',u:h.uid,v})}flush(h)}break;case'tr':if(h.ch){const r=!h.ch.d.tx.some(t=>t[0]===m.n)&&!h.take('tr',40,5)?{why:'잠시 뒤에 다시 해 주세요'}:(m.op==='job'&&!h.ch.d.tx.some(t=>t[0]===m.n)&&(w=>w&&{why:w})(auth.verify(tok)!==h.uid?'다른 곳에서 새로 로그인했어요. 다시 로그인해 주세요':gate(h)))||h.ch.trade(m,room.shops(h));if(r.why)room.reject(h,'tr',r.why,{op:m.op});else h.changed();h.send({k:'tr',n:m.n,v:r});flush(h);if(room.dirty.has(h))post(h,JSON.stringify({k:'e',t:room.tickN,e:[{k:'slow',n:m.n}]}))/* 됐지만 아직 적지 못했다: 적힌 다음에 답이 간다 */}break;case'tq':if(h.ch&&typeof m.n==='string'){h.send({k:'tq',n:m.n,v:h.ch.result(m.n)});flush(h)}break;case'leap':h.leap(m.s,+m.x,+m.y);break;case'jump':h.jump(+m.x,+m.y,m.l|0);flush(h);break;case'pull':h.pull(m.m);break;case'pick':room.pick(h,m.id|0);flush(h);break;case'ack':room.ack(h,m.i|0);break;case'ping':h.send({k:'pong',c:m.c});flush(h);break;
+           case'pr':{const v=mask(h,clean(m.v));room.social(h,v);const far=Object.keys(v).some(k=>FAR.includes(k));Object.assign(h.look,v);delete h.look.hl;if(Object.keys(v).length)for(const q of room.heroes.values())if(q!==h&&q.conn&&q.P.lay===h.P.lay&&(far||Math.abs(q.P.x-h.P.x)<30&&Math.abs(q.P.y-h.P.y)<30))q.send({k:'pr',u:h.uid,v});break}}
+       }catch(e){if(o.debug)console.error(e)}});
+     ws.on('close',()=>{clearTimeout(bye);if(h&&h.conn===ws)room.drop(h)})});
+diff --git a/server/vital.js b/server/vital.js
+index 057067c..8fcfdbe 100644
+--- a/server/vital.js
++++ b/server/vital.js
+@@ -25,7 +25,7 @@ const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk
+ const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
+ const val=(v,h)=>typeof v==='function'?v(h):v;
+ module.exports=class Vital{
+-  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=-9;this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
++  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=this.castT=-9;this.born=h.room.time;/* 전직 제한 (jobgate.js) */this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
+     const X=this.max();if(d.hp==null){this.hp=X[0];this.mp=X[1]}else if(d.hp<=0){/* 쓰러진 채 나갔다: 부활한 것과 같이 마을에서 시작 */this.hp=1;this.mp=d.mp||0;this.rise();h.reborn=true}else{this.hp=Math.min(X[0],d.hp);this.mp=Math.min(X[1],Math.max(0,d.mp||0))}this.store()}
+   max(){return[this.h.stat.maxHp(),this.h.stat.maxMp()]}
+   /* 저장할 것. 싸우는 동안의 HP는 5초마다와 나갈 때만 적는다 */
+@@ -41,7 +41,7 @@ module.exports=class Vital{
+   cast(k,u,x,y){this.why='';const h=this.h,c=typeof k==='string'&&Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
+     const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null,A=null;/* 땅에 쓰는 스킬: 떨어질 자리를 먼저 말하고, 그 둥근 자리 안만 맞는다 */if(c.at){const[r,R]=c.at(h);if(typeof x!=='number'||typeof y!=='number'||!(hyp(x-h.P.x,y-h.P.y)<=r+.9))return'너무 먼 곳이에요';A=[x,y,R+1.1]}
+     if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,HEAL);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
+-    this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
++    this.castT=t;this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
+     if(c.buff)this.buff(c.buff[0],c.buff[1],300);if(c.fx)c.fx(this,h);
+     if(c.heal!=null){const P=h.P,sp=h.stat.spellBonus(),n=c.heal?ri(60+P.lv*2+sp*2,90+P.lv*3+sp*3):ri(18+Math.floor(P.lv*.8)+sp,30+P.lv+sp*2),o=q||h,v=Math.round(o.V.heal(n));if(q){const e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();h.room.log('heal',{u:h.uid,to:q.uid,v,e})}o.send({k:'heal',v,big:c.heal,u:h.uid});if(c.heal)this.near(o,5,q,Math.round(n/2))}
+     return''}

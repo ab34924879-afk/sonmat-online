@@ -106,19 +106,28 @@ function crop(c,S,r,cw,q,A){const R=CROP&&window.HEROBOX&&HEROBOX[S.src]&&HEROBO
   const ox=Math.max(0,Math.floor((R[0]*q-m)/8)*8),oy=Math.max(0,Math.floor((R[1]*q-u)/8)*8),w=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[2]*q+m))+ox)/8),h=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[3]*q+u))+oy)/8);
   if(w*h>cw*cw*.92)return null;const d=document.createElement('canvas');d.width=w*S.n;d.height=h;const g=d.getContext('2d'),cx=Math.min(w,cw-ox),cy=Math.min(h,cw-oy);
   for(let k=0;k<S.n;k++)g.drawImage(c,k*cw+ox,oy,cx,cy,k*w,0,cx,cy);return{c:d,w,h,ox,oy}}
-function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new Image();im.decoding='async';
+/* K.soft (set by fieldfx/jobfx3.js while the class window gets a new figure ready): the same cutting, spread out so the game never stops for it.
+   The picture is unpacked away from the main thread, then one direction is cut per turn. Every other load works as before.
+   A plain <img> drawn small is first halved by the browser (once below 1/2, twice below 1/4) and then drawn with simple smoothing; doing the same here
+   by hand gives the very same pixels (compared on every class, both genders) */
+const SQ=[];let sqT=0;
+function softStep(){sqT=0;const j=SQ[0];if(!j)return;try{j.row(j.im,j.r)}catch(e){console.warn('KSPR: soft cut',e);j.r=8}if(++j.r>=8){SQ.shift();if(j.im.close)j.im.close();j.done()}if(SQ.length)sqT=setTimeout(softStep,14)}
+function softCut(im,q,row,done){const z=q>=.5?1:q>=.25?2:4,put=x=>{SQ.push({im:x,row:x===im?row:(m,r)=>row(m,r,z),done,r:0});if(!sqT)sqT=setTimeout(softStep,14)};
+  if(!window.createImageBitmap||!window.fetch)return put(im);fetch(im.currentSrc||im.src).then(r=>{if(!r.ok)throw 0;return r.blob()})
+    .then(b=>z===1?createImageBitmap(b):createImageBitmap(b,{resizeWidth:im.naturalWidth/z,resizeHeight:im.naturalHeight/z,resizeQuality:'medium'})).then(put,()=>put(im))}
+function load(S){if(S.started)return;S.started=true;S.ready=false;S.soft=!!K.soft;const im=new Image();im.decoding='async';
   im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
     /* b445 sharp sets (elf first, as the sample): the strip is cut at the size the figure really has on screen (field zoom included),
        not at the 1x field size, so a 1080p/1440p PC no longer stretches a ~70 px strip to ~150 px (the blur); phones keep at least the old size */
-    const q0=HQ*Math.min(dpr,2)*1.3/S.B,q=Math.min(1,S.hd?Math.max(q0,HQ*zoomNow()*Math.min(dpr,2)*1.05/S.B):q0),cw=Math.round(S.C*q);S.q=cw/S.C;S.strips=[];
-    for(let r=0;r<8;r++){const c=document.createElement('canvas');c.width=cw*S.n;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+    const q0=HQ*Math.min(dpr,2)*1.3/S.B,q=Math.min(1,S.hd?Math.max(q0,HQ*zoomNow()*Math.min(dpr,2)*1.05/S.B):q0),cw=Math.round(S.C*q);S.q=cw/S.C;const L=[],row=(im,r,z)=>{/* z: soft cut, the picture is already 1/z of its size */const Z=S.C/(z||1);const c=document.createElement('canvas');c.width=cw*S.n;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality=z?'low':'high';
       /* b408: per-frame fixes measured ahead of time (sprite/walkcalm.js, tools/build_walkcalm.py), so nothing is measured on the phone */
       const A=S.calm&&window.WALKCALM&&WALKCALM[S.src]&&WALKCALM[S.src][r];
       if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
-          g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
-      else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
+          g.drawImage(im,k*Z,r*Z,Z,Z,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
+      else g.drawImage(im,0,r*Z,Z*S.n,Z,0,0,cw*S.n,cw);
       const B=crop(c,S,r,cw,q,A),d=B?B.c:c,e=RIM?(SOFTRIM?rimSoft(d):rim(d,cw,S.hd&&!COARSE)):d;if(B)e.box={ox:B.ox,oy:B.oy,s:cw};if(e!==c)c.width=0;if(B&&e!==d)d.width=0;
-      S.strips.push(B?{c:e,w:B.w,h:B.h,ox:B.ox,oy:B.oy}:{c:e,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
+      L.push(B?{c:e,w:B.w,h:B.h,ox:B.ox,oy:B.oy}:{c:e,w:cw,h:cw,ox:0,oy:0})},done=()=>{S.strips=L;S.rt=performance.now();S.ready=true};
+    if(S.soft)return softCut(im,q,row,done);for(let r=0;r<8;r++)row(im,r);done()};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
   im.src='art/characters/'+S.src+'?v=465'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
 const SETS={};

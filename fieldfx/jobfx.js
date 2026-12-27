@@ -11,6 +11,7 @@
    움직이거나 공격하면 그 자리에서 0.3초 만에 조용히 끝나고 바로 새 모습으로 돌아감(조작을 막지 않음).
    선명함 우선: 화면 전체를 덮는 빛·블러·뿌연 막 없음. 마법진·파동은 또렷한 가는 선, 빛은 몸 둘레 작은 범위만.
    그림은 처음 한 번 직업별로 작은 캔버스에 구워 두고 매 프레임은 drawImage와 짧은 선만 그림. 폰·저화질에서 알갱이 수를 줄임.
+   ?jobfx=2 는 내 화면에 큰 전직 무대(fieldfx/jobfx2.js)를 먼저 보여 주고, 이 파일의 마무리 자세로 이어짐.
    빌드 674부터 기본 ON(위 3차 시안). 아래는 빌드 489 때 설명. 빌드 489: 실기기 확인용으로 기본 OFF. 주소 뒤에 ?jobfx=1 이 있을 때만 켜짐(그 밖에는 예전 전직: 금빛 알갱이 + '전직!' 글자). 기본 ON 전환은 운영자 최종 승인 뒤. */
 (function(){'use strict';
 /* 빌드 674 (운영자 승인 2026-12-27): 기본 ON, 3차 시안(반짝임 + 바닥 직업 문양 + 기운 솟음). ?jobfx=0 예전 전직, ?jobfx=1 1차(둥근 마법진), ?jobfx=2 오로라·번개 시안 */
@@ -43,9 +44,8 @@ const eo=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
 const SPR={};
 function mk(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
 function rg(g,r,st){const q=g.createRadialGradient(0,0,0,0,0,r);st.forEach(([o,c])=>q.addColorStop(o,c));return q}
-function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
-  /* the class circle seen from straight above: crisp thin lines, a small lift of colour round them (no wide glow) */
-  S.circ=mk(256,256,(g)=>{g.translate(128,128);g.lineCap='round';g.lineJoin='round';
+/* z: how many times larger than 256 px to bake it (the big stage in jobfx2.js needs a sharp large one) */
+function bakeCirc(cls,z){const p=PAL[cls];return mk(Math.round(256*z),Math.round(256*z),(g)=>{g.scale(z,z);g.translate(128,128);g.lineCap='round';g.lineJoin='round';
     const lines=(col,lw)=>{g.strokeStyle=col;g.fillStyle=col;
       const ring=(r,w)=>{g.lineWidth=w*lw;g.beginPath();g.arc(0,0,r,0,6.283);g.stroke()};
       ring(120,2.4);ring(112,1.1);ring(74,1.5);ring(40,1.2);
@@ -81,7 +81,10 @@ function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
     /* faint fill, a narrow coloured lift, then the sharp line on top */
     g.fillStyle=rg(g,124,[[0,`rgba(${p.c},.10)`],[.7,`rgba(${p.c},.07)`],[.97,`rgba(${p.c},.16)`],[1,`rgba(${p.c},0)`]]);g.beginPath();g.arc(0,0,124,0,6.283);g.fill();
     g.save();g.shadowColor=`rgba(${p.c},1)`;g.shadowBlur=4;lines(`rgba(${p.c},.75)`,2.2);g.restore();
-    lines(`rgba(${p.l},.95)`,1)});
+    lines(`rgba(${p.l},.95)`,1)});}
+function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
+  /* the class circle seen from straight above: crisp thin lines, a small lift of colour round them (no wide glow) */
+  S.circ=bakeCirc(cls,1);
   /* the column: bright narrow core inside a coloured sheath, fading to the sky */
   S.beam=mk(32,256,(g,w,h)=>{for(let i=0;i<w;i++){const d=Math.abs(i-15.5)/16,e=Math.pow(1-d,2.4);const q=g.createLinearGradient(0,h,0,0);
       q.addColorStop(0,`rgba(${p.c},${e})`);q.addColorStop(.5,`rgba(${p.c},${e*.5})`);q.addColorStop(1,`rgba(${p.c},0)`);g.fillStyle=q;g.fillRect(i,0,1,h)}
@@ -109,7 +112,7 @@ function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
 
 /* ---------- state ---------- */
 /* ent: the player object (P) or another player's record; the entry lives in a WeakMap so nothing is added to saved or sent data */
-function begin(ent,o){const st={t0:clock(),cls:o.cls,old:o.old||null,neu:o.neu||null,swapped:!o.old,cut:0,fired:{},snd:o.snd||null,done:o.done||null,seed:Math.floor(Math.random()*997),mine:!!o.mine};
+function begin(ent,o){const st={t0:clock()-(o.at||0),cls:o.cls,old:o.old||null,neu:o.neu||null,swapped:!o.old,cut:0,fired:{},snd:o.snd||null,done:o.done||null,seed:Math.floor(Math.random()*997),mine:!!o.mine};
   ST.set(ent,st);LIVE.add(st);if(!tickT)tickT=setInterval(tick,120);return st}
 function get(ent){const st=ent&&ST.get(ent);if(!st)return null;const t=clock()-st.t0;if(t>T_END||(st.cut&&t-st.cut>.3)){ST.delete(ent);LIVE.delete(st);fire(st,'done');return null}return st}
 function fire(st,k){if(st.fired[k])return;st.fired[k]=1;try{if(k=='done'){st.done&&st.done()}else st.snd&&st.snd(k)}catch(e){}}
@@ -357,8 +360,8 @@ if(K&&K.pick&&!K.__jobfx){K.__jobfx=1;const oPick=K.pick,oWait=K.wait;
   /* your own hero: while the old look is still showing, do not wait for the new set to arrive */
   K.wait=function(look,mine){if(mine&&K.me){const st=ST.get(K.me);if(st&&!st.swapped&&st.old&&K.has(st.old,true))return false}return oWait.apply(K,arguments)}}
 
-window.JOBFX={on:true,PAL,
-  /* called by pickCls after the change is saved: o = {cls, old, neu, snd(name), done()} */
+window.JOBFX={on:true,PAL,bakeCirc,
+  /* called by pickCls after the change is saved: o = {cls, old, neu, snd(name), done(), at: seconds already played} */
   start(ent,o){if(!ent||!PAL[o.cls])return false;if(o.neu&&K)try{K.has(o.neu,true)}catch(e){}
     const st=begin(ent,{...o,mine:true,old:o.old&&K&&K.has(o.old,true)?o.old:null});fire(st,'jobA');return true},
   back,front,

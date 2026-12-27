@@ -1,0 +1,33 @@
+// 초안: 게임 서버로 옮길 때 쓸 저장 잠금 규칙. 운영에 올리지 않았다. 올리는 일은 운영자 승인 뒤에만 한다.
+// 운영에 있는 규칙(prod/firestore.rules)에서 saves 쓰기만 다르다
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isGM() { return signedIn() && request.auth.token.email == 'peaceofage@sonmat-online.game'; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function validSave(ownerEmail, byGM) {
+      let d = request.resource.data;
+      return (byGM ? (d.keys().hasOnly(['data', 'id', 't', 'gm']) && d.get('gm', true) == true) : d.keys().hasOnly(['data', 'id', 't']))
+        && d.data is string && d.data.size() > 2 && d.data.size() < 900000
+        && d.id is string && d.id.size() >= 1 && d.id.size() <= 40
+        && d.id + '@sonmat-online.game' == ownerEmail
+        && d.t is int;
+    }
+    match /saves/{uid} {
+      allow get: if isOwner(uid) || isGM();
+      allow list: if isGM();
+      // 캐릭터 기록은 누구도 쓰지 못한다: GM 도구, 옛 판의 게임, 고친 게임도 같다.
+      // 비밀번호 복구용 숨은 계정(rc.)에는 캐릭터가 없고 암호문만 있어 그대로 쓰게 둔다.
+      allow create, update: if isOwner(uid) && request.resource.data.id.matches('rc[.].+') && validSave(request.auth.token.email, false);
+      allow delete: if false;
+    }
+    match /flags/{f} {
+      allow read: if isGM();
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

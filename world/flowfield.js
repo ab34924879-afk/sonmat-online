@@ -8,8 +8,7 @@
 function buildFlowField({ width, height, walkable, goals, congestion, terrainCost, diagonal = false, diagonalCornerCut = false }) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || !walkable || walkable.length !== width * height) throw new RangeError('invalid grid');
   const n = width * height;
-  if (congestion && congestion.length !== n || terrainCost && terrainCost.length !== n) throw new RangeError('cost buffers must match grid size');
-  const n = width * height;
+  if ((congestion && congestion.length !== n) || (terrainCost && terrainCost.length !== n)) throw new RangeError('cost buffers must match grid size');
   if (!Array.isArray(goals) || !goals.length) throw new RangeError('at least one goal required');
   const costAt = (arr, i, fallback) => arr == null ? fallback : Number(arr[i]);
   const dist = new Float64Array(n); dist.fill(Infinity);

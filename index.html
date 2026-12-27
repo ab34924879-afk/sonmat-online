@@ -215,7 +215,12 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 #gradBan span{font:500 clamp(13px,2.2vw,17px) 'Gowun Dodum',sans-serif;color:#f3ead7;text-shadow:0 1px 6px #000}#gradBan i{display:block;width:min(46vw,360px);height:2px;background:linear-gradient(90deg,transparent,#ffd36a,transparent)}
 #errBox{position:absolute;left:4px;top:16px;z-index:9;max-width:70vw;font:11px/1.3 system-ui,sans-serif;color:#fff;background:#a01818e0;padding:4px 6px;border-radius:4px;pointer-events:none;white-space:pre-wrap}
 #ver{position:absolute;left:calc(4px + env(safe-area-inset-left));top:calc(2px + env(safe-area-inset-top));z-index:9;font:10px/1 system-ui,sans-serif;color:#fff;opacity:.45;pointer-events:none;text-shadow:0 1px 2px #000}
-#escOv{align-items:center;justify-content:center}@media (max-height:500px){.escP{padding:8px 12px}.escP .ph h3{font-size:16px}.escB{gap:6px;margin:6px 0 2px}.escB .go{min-height:34px;padding:6px 20px;font-size:15px}}body.touch .escK{display:none}.escP{width:min(340px,100%);text-align:center}.escB{display:flex;flex-direction:column;gap:10px;margin:12px 0 6px}.escB .go{width:100%}.escB .go.alt{background:#2a3631;color:var(--ink);border:1px solid var(--line)}.escB .go.alt:hover{background:#34433c}.escK{font-size:12px;opacity:.7;margin:6px 0 0}
+#escOv{align-items:center;justify-content:center;background:none;pointer-events:none}#escOv .pnl{pointer-events:auto;overflow-y:auto;max-height:100%;overscroll-behavior:contain;box-sizing:border-box}
+/* b661: the hero keeps walking while the menu is open, so on phones it stays clear of the bottom bar and (upright) of the stick */
+body.touch.dock #escOv{padding:calc(8px + env(safe-area-inset-top)) 8px calc(var(--dockH,0px) + 8px)}body.touch.dock.port #escOv{padding-bottom:calc(var(--dockH,0px) + 160px)}body.touch #escOv .pnl{touch-action:pan-y}
+/* sideways: beside the round buttons like the bag, so neither the hero nor the stick is covered */
+body.touch.dock:not(.port) #escOv{justify-content:flex-end;padding-right:calc(200px + env(safe-area-inset-right))}body.touch.dock:not(.port) #escOv .pnl{width:226px;margin:0}
+@media (max-height:500px){.escP{padding:8px 12px}.escP .ph h3{font-size:16px}.escB{gap:6px;margin:6px 0 2px}.escB .go{min-height:34px;padding:6px 20px;font-size:15px}}body.touch .escK{display:none}.escP{width:min(340px,100%);text-align:center}.escB{display:flex;flex-direction:column;gap:10px;margin:12px 0 6px}.escB .go{width:100%}.escB .go.alt{background:#2a3631;color:var(--ink);border:1px solid var(--line)}.escB .go.alt:hover{background:#34433c}.escK{font-size:12px;opacity:.7;margin:6px 0 0}
 
 #toast.sm{left:50%;right:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(70vw,360px);font:13px 'Gowun Dodum',sans-serif;color:#f3ead7;background:#0b120fdd;border:1px solid var(--line);border-radius:8px;padding:5px 12px;text-shadow:none}
 #me{cursor:pointer}
@@ -10439,6 +10444,8 @@ addEventListener('keydown',e=>{
   if(!$('login').hidden)return;
   if(e.target&&(e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA')){if(e.target.tagName=='TEXTAREA')return;if(c=='Enter'&&!started){e.preventDefault();begin()}return}
   if(!started){if(c=='Enter'||c=='Space'){e.preventDefault();begin()}return}
+  /* b661: Enter and Space press the menu button in focus */
+  if(uiOpen=='escOv'&&(c=='Enter'||c=='NumpadEnter'||c=='Space')&&$('escOv').contains(document.activeElement))return;
   if(gearPairCap()&&(!uiOpen||isFloatUI())&&(c=='Tab'||c=='KeyI'||c=='KeyC')){e.preventDefault();if(!e.repeat)toggleGearWindow(c=='KeyC'?'eqOv':'invOv');return}
   if(gearPairCap()&&gearWin(uiOpen)&&c=='Escape'){e.preventDefault();closeGearWindow(uiOpen);return}
   if(uiOpen&&isFloatUI()&&(c=='Escape'||((c=='KeyI'||c=='Tab')&&uiOpen=='invOv')||(c=='KeyK'&&uiOpen=='skOv')||(c=='KeyC'&&uiOpen=='eqOv'))){e.preventDefault();closeUI();return}
@@ -10448,7 +10455,7 @@ addEventListener('keydown',e=>{
   if(c=='Escape'&&!uiOpen){e.preventDefault();if(mobHold&&atkStop('반복 공격을 멈췄어요'))return;openEsc();return}
   if((c=='Enter'||c=='NumpadEnter')&&document.body.classList.contains('dock')){e.preventDefault();keys.clear();$('chatIn').focus();return}
   if(['Space','Tab',...MOVEK].includes(c))e.preventDefault();
-  if(e.repeat){if(pc4On()&&gearWin(uiOpen)&&MOVEK.includes(c))keys.add(c);return} keys.add(c);{const ks=keySlot(c,e.shiftKey);if(ks)kHold.set(c,{...ks,w:.15})}
+  if(e.repeat){if(isFloatUI()&&MOVEK.includes(c))keys.add(c);return} keys.add(c);{const ks=keySlot(c,e.shiftKey);if(ks)kHold.set(c,{...ks,w:.15})}
   const xs=e.shiftKey?shSlot(c):null;
   if(xs!=null)useHot(xs);else if(c=='Space'||c=='KeyJ')doAttack();else if(c=='KeyQ')useTsk(0);else if(c=='KeyK')openSk();else if(/^Digit[0-9]$/.test(c))useHot((+c.slice(5)+9)%10);else if(/^F([1-9]|1[0-2])$/.test(c))useHot(9+ +c.slice(1));else if(c=='KeyI')openInv();else if(c=='KeyC')openEq();else if(c=='KeyF'){const n=nearNPC()||(window.SHOPW&&SHOPW.nearShop&&SHOPW.nearShop());if(n)openShop(n)}else if(c=='KeyE')useHot(22);else if(c=='KeyR')useHot(23);else if(c=='Tab')openInv();else if(c=='KeyT')useHot(24);else if(c=='KeyG')useHot(25);else if(c=='KeyZ')useHot(26);else if(c=='KeyB')useHot(27);else if(c=='KeyX')cycleTarget();else if(c=='KeyV')openCls();else if(c=='KeyM'&&window.MAP2)MAP2.open();else if(c=='KeyM'||c=='KeyN'&&window.MAP2){SND.init();SND.setBgm(!SND.pref.bgm);sndUI()}else if(c=='Equal'||c=='NumpadAdd')setUZ(UZ*1.1);else if(c=='Minus'||c=='NumpadSubtract')setUZ(UZ/1.1);
   else if((c=='Enter')&&P.dead)revive();
@@ -10598,7 +10605,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (onto target or attack: the two buttons trade cells) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});/* b346: pressing the bag/skill/equip button again closes its window */bind('bInv',()=>toggleGearWindow('invOv'));bind('bSk',()=>uiOpen=='skOv'?closeUI():openSk());bind('bEq',()=>toggleGearWindow('eqOv'));
 /* ESC game menu: resume / save / save and go back to the title screen */
-function openEsc(){if(P.warp)return;keys.clear();P.mv=null;showUI('escOv');sharpUI();$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 ${window.SONMAT_BUILD||'-'}`;$('escResume').focus()}
+function openEsc(){if(P.warp)return;showUI('escOv');sharpUI();$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 ${window.SONMAT_BUILD||'-'}`;$('escResume').focus()}
 /* b483 선명한 화면 on/off: saved on this device, applies from the next time the game opens (no reload here, so nothing unsaved is lost) */
 function sharpPref(){let v=null;try{v=localStorage.getItem('sonmat-sharp')}catch(e){}return v==='1'||v==='0'?v:(window.SHARP_DEFAULT||'0')}
 function sharpUI(){const b=$('escSharp');if(!b)return;const p=sharpPref()==='1',d=p!==!!window.SHARPON;b.textContent='선명한 화면: '+(p?'켬':'끔')+(d?' (다음 접속부터)':'');b.title='누르면 켬/끔이 바뀌어요. 다음에 게임을 열 때부터 적용돼요.'}
@@ -11445,7 +11452,8 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
     if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
   save();renderEnh();if(uiShown('invOv'))renderInv();if(uiShown('eqOv'))renderEq()}
-const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp||!!window.__INT.on;
+/* windows that leave the field playable: the hero can walk while they are open (b661: the game menu too) */
+const isFloatUI=()=>uiOpen=='invOv'||uiOpen=='skOv'||uiOpen=='enOv'||uiOpen=='eqOv'||uiOpen=='escOv';const blockUI=()=>(!!uiOpen&&!isFloatUI())||!!P.warp||!!window.__INT.on;
 /* b615 PC: the full name of an item appears at once when the mouse is over its bag or hotbar slot (the browser's own title came late and small) */
 {const T=document.createElement('div');T.id='nmTip';T.hidden=true;document.body.appendChild(T);const off=()=>{T.hidden=true};
   document.addEventListener('pointerover',e=>{if(e.pointerType!='mouse'||!pc4On())return;const c=e.buttons?null:e.target.closest&&e.target.closest('#invOv .cell:not(.empty),#hot .hs:not(.empty)');if(!c){off();return}
@@ -11465,7 +11473,8 @@ function closeGearWindow(id){if(!uiShown(id))return;if(!gearPairCap()||!gearWin(
 function toggleGearWindow(id){if(uiShown(id)){closeGearWindow(id);return}if(id==='invOv')openInv();else openEq()}
 function closeUI(){if(!uiOpen)return;if(typeof itTip!='undefined')itTip.hidden=true;SND.play('click');$(uiOpen).hidden=true;if(gearWin(uiOpen)){$('invOv').hidden=true;$('eqOv').hidden=true}uiOpen=null;sel=null;EN.pick=null;document.body.classList.remove('gearPair646');gearRaise(null);cv.focus?.()}
 function showUI(id){const keep=gearPairCap()&&gearWin(id)&&gearWin(uiOpen);if(!keep)closeUI();else{sel=null;if(typeof itTip!='undefined')itTip.hidden=true}SND.play('open');uiOpen=id;$(id).hidden=false;document.body.classList.toggle('gearPair646',gearPaired());gearRaise(gearWin(id)?id:null);if(window.layWin)layWin(id);if(window.keepWin)requestAnimationFrame(window.keepWin);
-  if(pc4On()&&gearWin(id)){for(const k of keys)if(!MOVEK.includes(k))keys.delete(k)}else keys.clear();btnHeld=false;groundHold=false}
+  /* b661: held move keys and a held mouse button or finger on the ground go on walking */
+  if(isFloatUI()){for(const k of keys)if(!MOVEK.includes(k))keys.delete(k)}else{keys.clear();groundHold=false}btnHeld=false}
 for(const id of ['invOv','eqOv']){
   const focus=e=>{if(gearPaired()&&e.target!==$(id))gearActivate(id)};
   $(id).addEventListener('pointerdown',focus,true);$(id).addEventListener('click',focus,true);
@@ -13201,17 +13210,19 @@ $('dkNm').onclick=()=>$('me').click();
   addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
   /* letting go over a button after a drag is not a press */
   wr.addEventListener('click',e=>{if(eat&&performance.now()-eat<400){e.stopPropagation();e.preventDefault()}eat=0},true)}
-/* b628: the map card also answers while another finger is down (joystick held, attack button held). Browsers send no click for a tap made next to
-   another finger, so such a tap is turned into a click here. A tap with one finger, a drag of the window and a pinch on the map work as before */
-{const wr=$('mapwrap'),out=new Set();let t=null,mute=0;
-  addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;if(e.isPrimary){out.clear();t=null}
-    if(!wr.contains(e.target)){out.add(e.pointerId);if(t)t.multi=true;return}
+/* b628, b661: everything on the screen also answers while another finger plays (stick, attack or skill button held, finger on the field). Browsers send no
+   click for a tap made next to another finger, so such a tap is turned into a click here. The stick, the round buttons, the hotbar slots and the field
+   read fingers by themselves and are left out. A tap with one finger, a drag, a scroll and a pinch work as before */
+{const GAME='#cv,#pad,#tCtl,#hot',out=new Set();let t=null,mute=0;
+  addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;mute=0;if(e.isPrimary){out.clear();t=null}
+    if(!e.target.closest||e.target.closest(GAME)){out.add(e.pointerId);if(t)t.multi=true;return}
     t=t?null:{id:e.pointerId,el:e.target,x:e.clientX,y:e.clientY,multi:out.size>0}},true);
-  addEventListener('pointerup',e=>{out.delete(e.pointerId);const q=t;if(!q||q.id!=e.pointerId)return;t=null;if(!q.multi||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;
+  addEventListener('pointerup',e=>{out.delete(e.pointerId);const q=t;if(!q||q.id!=e.pointerId)return;t=null;if(!q.multi||!q.el.isConnected||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;
+    const f=q.el.closest('input,textarea');if(f)f.focus();
     q.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:e.clientX,clientY:e.clientY}));mute=performance.now()+500},true);
   addEventListener('pointercancel',e=>{out.delete(e.pointerId);if(t&&t.id==e.pointerId)t=null},true);
   /* should a browser send its own click as well, it must not press twice */
-  addEventListener('click',e=>{if(e.isTrusted&&mute>performance.now()&&wr.contains(e.target)){mute=0;e.stopPropagation();e.preventDefault()}},true)}
+  addEventListener('click',e=>{if(e.isTrusted&&mute>performance.now()){mute=0;e.stopPropagation();e.preventDefault()}},true)}
 /* minimap: drag to move, -/+ to resize, slider for opacity; saved per browser */
 {const MK='ashen-frontier-map',wrap=$('mapwrap'),box=$('mapbox');let M={s:1,o:1,x:null,y:null};try{Object.assign(M,JSON.parse(localStorage.getItem(MK)||'{}'))}catch(e){}
   /* every start: the map goes back to the top-right corner (its size and transparency are kept) */

@@ -9338,7 +9338,7 @@ const NET=(()=>{
   let skew=0;const sNow=()=>Date.now()+skew;
   async function beat(){try{const u=await url(`online/${SRV()}/${me()}`),a=Date.now(),p=performance.now(),r=await fetch(u,{method:'PUT',body:'{".sv":"timestamp"}'}),v=r.ok?await r.json():null,ms=performance.now()-p;
     if(typeof v!='number'||ms>6000)return;let k=Math.round(v-a-ms/2);if(Math.abs(k)<2000)k=0;/* a slow answer can be off by half its time: never take that for a wrong clock */if(Math.abs(k-skew)>=2000+ms/2){skew=k;if(room){lookSig='';open()}}}catch(e){}}
-  let inflight=0,heard=0;/* heard: when the stream last said anything (our own beat comes back on it every 5 s) */
+  let inflight=0,heard=0,quietMax=8000,lateN=1;/* heard: when the stream last said anything (our own beat comes back on it every 5 s) */
   async function send(method,body,ka){if(!ka&&inflight>=3){const q=queued[queued.length-1];if(!q||q[1].hl&&body.hl&&queued.length<12)queued.push([method,Object.assign({},body)]);else{if(method=='PUT')q[0]='PUT';Object.assign(q[1],body)}return}inflight++;
     try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
     catch(e){fails++;if(method=='PUT')again()}
@@ -9387,7 +9387,7 @@ const NET=(()=>{
       if(pa&&v.pa===pa)log(`${r.v.n||'모험가'}님이 파티에 들어왔어요.`,'#9ff0b0');else if(pa&&old.pa===pa&&!v.pa)log(`${r.v.n||'모험가'}님이 파티를 떠났어요.`,'#c8c8c8')}
     if(!HB&&v.hl&&v.hl.t&&Math.abs(sNow()-v.hl.t)<15000){const h=v.hl;if(h.u===me()){if(h.t>since&&newHeal(uid,h.t)&&pa&&r.v.pa===pa&&!P.dead&&!(window.DUEL&&DUEL.on)){healSelf(Math.max(0,Math.min(2000,h.n|0)));healFx(P.x,P.y,h.n>80);log(`${r.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${h.n|0})`,'#9ff0a0')}}else if(!old.hl||old.hl.t!==h.t){const tg=others.get(h.u);if(tg)healFx(tg.dx,tg.dy,h.n>80)}}
     if(v.mt&&v.mt!==old.mt&&r.v.m&&Math.abs(sNow()-v.mt)<20000&&!SAFE.blocked(uid)){let t=String(r.v.m).slice(0,120);if(window.CHATF)t=CHATF.clean(t).text;r.say={txt:t,t:Math.min(9,4+t.length/15),L:null};log(`${r.v.n||'모험가'}: ${t}`,'#cfe6ff','lc',uid);SAFE.onChat(uid,r.v.n||'모험가',t)}}
-  function onEv(e){heard=performance.now();let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
+  function onEv(e){heard=performance.now();quietMax=13000;lateN=1;let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const p=(j.path||'/').split('/').filter(Boolean),d=j.data;
     if(e.type=='put'&&me()){const m=p.length?p.length==1&&p[0]===me()?d:0:d&&d[me()]||(inflight?0:null);if(m===null||m&&m.n==null)again()}
     if(!p.length){if(e.type=='put')others.clear();if(d)for(const u in d)upd(u,d[u],true)}
     else if(p.length==1){if(e.type=='put'){others.delete(p[0]);upd(p[0],d,true)}else upd(p[0],d)}
@@ -9395,7 +9395,7 @@ const NET=(()=>{
     if(!hello){hello=true;const n=[...others.values()].length;if(n)log(`이 지역에 다른 모험가 ${n}명이 함께 있어요.`,'#cfe6ff')}}
   function unwatch(){if(ss){try{ss.close()}catch(e){}ss=null}ssT=-1e9}
   function close(){if(es){try{es.close()}catch(e){}es=null}others.clear()}
-  async function open(){close();if(down||!ok())return;try{const u=await url(`pres/${room}`);es=new EventSource(u);openT=heard=performance.now();
+  async function open(){close();if(down||!ok())return;try{const u=await url(`pres/${room}`);es=new EventSource(u);openT=heard=performance.now();quietMax=Math.min(30000,Math.max(8000,lateN*8000));lateN++;
       es.addEventListener('put',onEv);es.addEventListener('patch',onEv);
       es.addEventListener('auth_revoked',()=>open());es.addEventListener('cancel',()=>retry(30000));es.addEventListener('open',()=>{fails=0;back=1000});
       es.onerror=()=>{if(es&&es.readyState===2)retry()}}catch(e){retry()}}
@@ -9417,8 +9417,10 @@ const NET=(()=>{
   async function watch(){ssT=ssH=performance.now();if(ss)try{ss.close()}catch(e){}ss=null;try{const u=await url(`pres/${SRV()}/L99/${me()}`);if(down)return;const s=ss=new EventSource(u);s.addEventListener('put',onMark);s.addEventListener('patch',()=>{ssH=performance.now();if(st)lookNow()});s.addEventListener('keep-alive',()=>{ssH=performance.now()});s.addEventListener('auth_revoked',()=>{ssT=-1e9;s.close()})}catch(e){}}
   function tick(dt){if(!ok()||down)return;whose();if(!HB){const n=performance.now();if((!ss||ss.readyState===2||n-ssH>90000||n-ssT>50*60e3)&&n-ssT>5000)watch()}if(room!==roomOf())enter();if(!room)return;if(HB)HB.tick();
     if(es&&performance.now()-openT>50*60e3)open();
+    /* our own beat comes back every 5 s, so 13 s of silence means the stream is dead; a new stream gets 8 s to say anything, then 16, 24, 30 (a slow phone may need longer).
+       It used to be 30 s each time: a party member stayed frozen, then vanished, for 30 s or more */
     /* b565: after a dropped connection the stream can stay "open" and silent for good, and everyone else disappeared until the hourly reconnect */
-    if(es&&performance.now()-heard>30000){heard=performance.now();lookSig='';open();HB&&HB.again()}
+    if(es&&performance.now()-heard>quietMax){heard=performance.now();lookSig='';open();HB&&HB.again()}
     if(performance.now()-onBeat>30000){onBeat=performance.now();beat()}/* the login token lasts an hour: reconnect with a fresh one */
     const now=performance.now(),an=myAnim();if(an&&an!==lastAn){lastAn=an;ak++}if(typeof settled=='undefined')settled=true;else if(!an)lastAn='';
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);

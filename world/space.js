@@ -53,7 +53,13 @@ const full=(m,a)=>{const q=META[m.type];return q?q.pic[G.dir(a+Math.PI)]:foot(m)
 S.wide=m=>full(m,Math.atan2(m.y-G.P.y,m.x-G.P.x));
 /* other players near (G.folk): they stand in the table as bodies as wide as the hero's own, so that monsters go round them too. They come and go as the server says, so nothing here moves them, a monster that stands does not leave its place because one walks up to it, and the hero passes them freely */
 META._folk={ground:K.hero,trunk:K.hero,tall:50,arm:1,pic:[30,30,30,30,30,30,30,30]};const FOLK=[];let folkN=0,folkT=0;
-function folk(){FOLK.length=0;if(!G.folk)return;let mv=false;for(const r of G.folk()){const x=r.dx,y=r.dy;if(!isFinite(x)||!isFinite(y)||r.v&&r.v.h<=0||abs(x-G.P.x)+abs(y-G.P.y)>24)continue;const o=r._sb||(r._sb={type:'_folk',folk:true,t:{boss:true,guard:true,spd:0},x,y,hx:0,hy:0,ph:0,ak:0,st:'idle'}),s=st(o);o.x=x;o.y=y;s.in=1;s.on=0;FOLK.push(o);add(o);if(hyp(x-s.rx,y-s.ry)>.25)mv=true}
+/* another player who stands in a narrow way (under 2.6 tiles) would keep a hero behind him out of every monster's reach. When the ones that come have stood before him for 1.2 s they walk through him, as they do in the game today, until they are past. In the open he is a body as ever. ?folkcork=0: always a body */
+const CORK=!/[?&]folkcork=0\b/.test(location.search);
+function corked(o){if(!CORK)return false;if(now<(o.ct||0))return o.cu>now;o.ct=now+.3;
+  if(o.nx==null||hyp(o.x-o.nx,o.y-o.ny)>.2){o.nx=o.x;o.ny=o.y;o.nw=false;for(let k=0;k<8&&!o.nw;k++){const a=k*Math.PI/8,c=Math.cos(a),e=Math.sin(a);let l=0;for(const q of[1,-1])for(let r=.1;r<=1.7&&G.free(o.x+c*q*r,o.y+e*q*r);r+=.1)l+=.1;o.nw=l<2}/* the way measured for the middle of a body: .3 on either side is the body's own */o.cs=0}
+  let wait=false,by=false;if(o.nw)for(const m of ALL){const s=m._sp;if(m.dead||m.st!=='chase'||!s||s.h===1||s.h===3||hyp(m.x-o.x,m.y-o.y)>3.5||hyp(m.x-G.P.x,m.y-G.P.y)<2)continue;by=true;if(s.fx!=null&&hyp(m.x-s.fx,m.y-s.fy)<.06)wait=true;s.fx=m.x;s.fy=m.y}
+  o.cs=wait?(o.cs||0)+1:by?(o.cs||0)*.5:0;if(o.cs>=4||o.cu>now&&by)o.cu=now+1.2;return o.cu>now}
+function folk(){FOLK.length=0;if(!G.folk)return;let mv=false;for(const r of G.folk()){const x=r.dx,y=r.dy;if(!isFinite(x)||!isFinite(y)||r.v&&r.v.h<=0||abs(x-G.P.x)+abs(y-G.P.y)>24)continue;const o=r._sb||(r._sb={type:'_folk',folk:true,t:{boss:true,guard:true,spd:0},x,y,hx:0,hy:0,ph:0,ak:0,st:'idle'}),s=st(o);o.x=x;o.y=y;if(corked(o)){s.in=0;continue}s.in=1;s.on=0;FOLK.push(o);add(o);if(hyp(x-s.rx,y-s.ry)>.25)mv=true}
   BIG=Math.max(BIG,FOLK.length?K.hero*.5:0);if(FOLK.length!==folkN||mv&&now-folkT>.3){folkN=FOLK.length;folkT=now;for(const o of FOLK){o._sp.rx=o.x;o._sp.ry=o.y}ver++}}
 const tall=m=>{const q=META[m.type];return q?q.tall:G.height(m)};
 const need=(a,b)=>shp(a).r+shp(b).r;S.need=need;

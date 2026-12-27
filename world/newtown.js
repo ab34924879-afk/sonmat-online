@@ -71,10 +71,24 @@ PL.post=()=>{const ci=PL.ci,cj=PL.cj,q0=(a,b)=>id(ci+a,cj+b);{const[px,py]=PL.ap
    [px-5,py+4,7],[px+5,py+3,7],[-1,-22,7],[8,-19,7],[px+5,py-3,5],[px+6,py+5,5],[px-7,py+3,17],[px-8,py+2,12],[px+6,py+1,1],[px+1,py-3,38],[px+1,py+3,40]]){const q=q0(Math.floor(a),Math.floor(b));if(!O[q]||O[q]==6)if(T[q]==GR||o==7||o>=38)O[q]=o}
  PL.wall();
 };
+/* Collision uses the grounded footprint, not the full sprite (roof, hanging sign or
+   weapons). Dimensions are in world tiles, relative to each image's bottom anchor.
+   The same placement list serves drawing and collision; hidden art has no footprint. */
+const PROP_LIST=[['dummy',8.6,5.2,44],['dummy',10.8,5.2,44],['dummy',13,5.2,44],['target',13,8,48],['rack',6.5,8.6,70],['stallA',-13.1,8.4,92],['stallB',-13.9,3.5,92],['stallA',-15.3,5.4,92],['stallA',6,5,108],['sign',5.3,-18.6,66],['table',4.1,-3.6,84],['table',9.2,-2.5,84],['table',10.4,-2.4,1],['board',3.2,10.2,66],['bench',3.6,-3.6,54],['bench',-3.6,-3.9,54],['bench',24.5,20,54],['bench',2.6,22.2,54]],
+ PROP_SHAPE={fountain:[-1.15,-1.15,1.5],dummy:[-.14,-.14,.22],target:[-.35,-.35,.34],rack:[-.46,-.46,.64,.29],
+ stallA:[-.69,-.64,.73,.65],stallB:[-.63,-.63,.68,.66],sign:[-.15,-.15,.21],
+ table:[-.55,-.55,.67,.62],board:[-.35,-.35,.53,.22],bench:[-.32,-.32,.53,.26]};
+const PROP_BUCKETS=new Map();
+function initPropCollision(){PROP_BUCKETS.clear();for(const[k,x,y,w]of [['fountain',1.9,1.9,150],...PROP_LIST]){if(w<=1)continue;const[a,b,hx,hy]=PROP_SHAPE[k],scale=k==='stallA'?w/92:1,cx=PL.ci+x+a*scale,cy=PL.cj+y+b*scale,rX=hx*scale,rY=(hy??hx)*scale,p={cx,cy,rX,rY,circle:hy===undefined};
+ for(let j=Math.floor(cy-rY);j<=Math.floor(cy+rY);j++)for(let i=Math.floor(cx-rX);i<=Math.floor(cx+rX);i++){if(i<0||j<0||i>=N||j>=N)continue;const q=id(i,j);let b=PROP_BUCKETS.get(q);if(!b)PROP_BUCKETS.set(q,b=[]);b.push(p)}}}
+function propsHit(x,y,r=0){if(!PROP_BUCKETS.size||Math.abs(x-PL.ci)>28+r||Math.abs(y-PL.cj)>28+r)return false;
+ for(let j=Math.floor(y-r);j<=Math.floor(y+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){if(i<0||j<0||i>=N||j>=N)continue;const b=PROP_BUCKETS.get(id(i,j));if(!b)continue;for(const p of b){const dx=Math.max(0,Math.abs(x-p.cx)-r),dy=Math.max(0,Math.abs(y-p.cy)-r);if(p.circle?dx*dx+dy*dy<p.rX*p.rX:dx<p.rX&&dy<p.rY)return true}}
+ return false}
 /* drawing */
 const PLI={};for(const k of['acover_p','acover_w1','acover_w2','arena3_b','arena3_f','arena3_k','arena3_n','sign','inn','guard','store','house1','house2','gateA','gateB','fountain','dummy','target','rack','board','stallA','stallB','table','bench','hall']){const m=new Image();m.src='art/town/'+k+'.webp?v=1';PLI[k]=m}
 function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI[k];if(!m.naturalWidth)return;const[X,Y]=iso(ci+x,cj+y),h=w*m.naturalHeight/m.naturalWidth;if(X+w<0||X-w>W||Y-h>H||Y+80<0)return;
-   list.push({d:d,k:9,f:c=>{c.save();c.translate(X,Y+(o.dy||0));if(o.mir)c.scale(-1,1);c.drawImage(m,-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};
+   const ax=o.ax==null?.5:o.ax,dy=o.dy||0;
+   list.push({d:d,k:9,oc:['town:'+k+':'+x+':'+y,X-w*(o.mir?1-ax:ax),Y+dy-h,w,h],f:c=>{c.save();c.translate(X,Y+dy);if(o.mir)c.scale(-1,1);c.drawImage(m,-w*(o.ax==null?.5:o.ax),-h,w,h);c.restore();if(o.li&&NK>.02)for(const[lx,ly,r]of o.li)lights.push([X+lx,Y+ly,r,'255,190,110',.28*NK])}})};
  for(const[k,a,b,n,w,mir]of PL.B)put(k,a+n,b+n,w,ci+cj+a+b+n-.1,{dy:5,mir,li:[[-40,-50,60],[40,-50,60]]});
  const[px,py]=PL.ap;put('hall',px-5,py+2,215,ci+cj+px-8+py-1+2.9,{dy:5,li:[[-40,-50,70]]});
  put('gateA',px-2.5,py+6.5,150,ci+cj+px+py+4.3,{dy:32});
@@ -82,7 +96,7 @@ function plPush(list){const ci=PL.ci,cj=PL.cj,put=(k,x,y,w,d,o={})=>{const m=PLI
  plArena(list);PL.cover.draw(list);
  {const q=PLI.arena3_b;if(NK>.02){const[X,Y]=iso(ci+5.3,cj-18.6);lights.push([X-14,Y-62,46,'255,190,110',.34*NK])}if(NK>.02&&q.naturalWidth){const[X,Y]=iso(ci+AB.x+3.8+AG,cj+AB.y+3.8+AG),e=AZ.L*ARK,g=(AZ.L-AZ.o)*ARK,u=(AZ.k-AZ.y)*ARK,v=(AZ.p-AZ.y)*ARK;if(X>-420-e&&X<W+420+e&&Y>-60&&Y<H+520)for(const[lx,ly]of[[-254-e,-264+u],[253+e,-264+u],[-193-g,-148+v],[186+g,-134+v]])lights.push([X+lx,Y+ly,88,'255,176,92',.32*NK])}}
  for(const[k,x,y]of[['gateA',.5,-16.9],['gateA',.5,18.1],['gateB',-16.9,.5],['gateB',18.1,.5]])put(k,x,y,195,ci+cj+x+y+.3,{dy:42,li:[[-45,-46,62],[45,-18,62]]});
- for(const[k,x,y,w]of[['dummy',8.6,5.2,44],['dummy',10.8,5.2,44],['dummy',13,5.2,44],['target',13,8,48],['rack',6.5,8.6,70],['stallA',-13.1,8.4,92],['stallB',-13.9,3.5,92],['stallA',-15.3,5.4,92],['stallA',6,5,108],['sign',5.3,-18.6,66],['table',4.1,-3.6,84],['table',9.2,-2.5,84],['table',10.4,-2.4,1],['board',3.2,10.2,66],['bench',3.6,-3.6,54],['bench',-3.6,-3.9,54],['bench',24.5,20,54],['bench',2.6,22.2,54]])if(w>1)put(k,x,y,w,ci+cj+x+y,k.startsWith('stall')?{li:[[0,-52,58]]}:{});
+ for(const[k,x,y,w]of PROP_LIST)if(w>1)put(k,x,y,w,ci+cj+x+y,k.startsWith('stall')?{li:[[0,-52,58]]}:{});
  {const L=window.FIELDART&&FIELDART.want('garden');if(L)for(const[n,x,y]of[[5,-9.5,-9.6],[1,-11.5,-5.6],[3,4,4.4],[0,9.8,-13]]){const p=L[n];if(!p)continue;const[X,Y]=iso(ci+x,cj+y);list.push({d:ci+cj+x+y-1.6,k:9,f:c=>c.drawImage(p.c,X-p.w/2,Y-p.h,p.w,p.h)})}}
 }
 
@@ -92,7 +106,7 @@ const ARK=590/1280,ARQ=(p,x)=>{for(let k=1;k<p.length;k++)if(x<=p[k][0]){const[a
  ARD=y=>PL.ci+PL.cj+AB.x+AB.y+7.6+(y-752)*ARK/16;
 function plArena(list){const w=AW*ARK,h=AH*ARK,[X,Y]=iso(PL.ci+AB.x+3.8+AG,PL.cj+AB.y+3.8+AG),b=PLI.arena3_b,x0=X-w/2,y0=Y-h;if(!b.naturalWidth||X+w/2+5<0||X-w/2-5>W||y0>H||Y<0)return;
  list.push({d:ARD(0)-3,k:9,f:c=>{c.drawImage(b,x0,y0,w,h);const n=PLI.arena3_n;if(NK>.02&&n.naturalWidth){c.globalAlpha=Math.min(1,NK);c.drawImage(n,x0,y0,w,h);c.globalAlpha=1}}});
- const cut=(m,sx,sw,sy,sh,d)=>{if(m.naturalWidth)list.push({d,k:9,f:c=>c.drawImage(m,sx,sy,sw,sh,x0+sx*ARK,y0+sy*ARK,sw*ARK,sh*ARK)})};
+ const cut=(m,sx,sw,sy,sh,d)=>{if(m.naturalWidth){const x=x0+sx*ARK,y=y0+sy*ARK,w=sw*ARK,h=sh*ARK;list.push({d,k:9,oc:['arena:'+(m===PLI.arena3_k?'rear':'front')+':'+sx,x,y,w,h],f:c=>c.drawImage(m,sx,sy,sw,sh,x,y,w,h)})}};
  for(let x=0;x<AW;x+=40){const n=Math.min(40,AW-x),e=Math.min(x+20,AW-20-x);cut(PLI.arena3_k,x,n,0,520+AZ.k,ARD(ARQ(ARO,e)));if(e<548+AZ.L)cut(PLI.arena3_f,x,n,270,AH-270,ARD(ARQ(ARF,e)))}}
 /* the same outline is solid; the arch in the north and the steps in the south stay open */
 PL.wall=()=>{const t=([sx,sy])=>{const u=(sx-AW/2)*ARK/32+AB.x-AB.y,v=(sy-752)*ARK/16+AB.x+AB.y+7.6;return[(u+v)/2,(v-u)/2]},m=([x,y])=>[AW-x,y],
@@ -120,7 +134,7 @@ PL.cover=(()=>{const on=!/[?&]cover=0\b/.test(location.search),f=(5.2+AG/2)/7.14
    list.push({d:ARD(0)-2.9,k:9,f:c=>{c.fillStyle='rgba(24,16,8,.34)';c.beginPath();if(q.l){c.moveTo(X-w/2,Y+q.b-2);c.lineTo(X+w/2-3,Y+q.b+2);c.lineTo(X+w/2+13,Y+q.b+6);c.lineTo(X+w/2+13,Y+q.b-7);c.lineTo(X+w/2-3,Y-q.b-4);c.lineTo(X-w/2,Y-q.b);c.closePath()}else{c.ellipse(X+3,Y+2,w*.54,w*.27,0,0,6.283);c.fill();c.beginPath();c.moveTo(X+2,Y-11);c.lineTo(X+62,Y+9);c.ellipse(X+58,Y+18,17,9,.3,-1.4,1.7);c.lineTo(X-4,Y+13);c.closePath()}c.fill()}});
    /* 사람이 기둥 뒤에 서면 나무·기둥처럼 비쳐 보인다 */
    let a=1;if(!q.l)for(const p of F)if(p.x+p.y<d){const[A,B]=iso(p.x,p.y);if(Math.abs(A-X)<34&&B<Y+4&&B>Y-h-2){a=.45;break}}
-   list.push({d,k:9,f:c=>{c.globalAlpha=a;c.drawImage(m,X-w/2,Y+q.b-h,w,h);c.globalAlpha=1}})}}
+   list.push({d,k:9,oc:q.l?['arena-cover:'+q.k,X-w/2,Y+q.b-h,w,h]:null,f:c=>{const old=c.globalAlpha;c.globalAlpha=old*a;c.drawImage(m,X-w/2,Y+q.b-h,w,h);c.globalAlpha=old}})}}
  return{Q,hit,move,draw}})();
 /* 사람들: 있던 사람은 자리만 옮기고(이름·파는 것·값 그대로), 새 안내인 셋은 말만 합니다 */
 function people(){const by=n=>NPCS.find(p=>p.name==n),at=(n,x,y)=>{const p=by(n);if(p){p.x=x;p.y=y}return p},dr=(n,k)=>at(n,DWB[k].door.x,DWB[k].door.y);
@@ -129,8 +143,8 @@ function people(){const by=n=>NPCS.find(p=>p.name==n),at=(n,x,y)=>{const p=by(n)
  const c=at('경비대장 한빛',PL.ci-1.4,PL.cj-13);if(c)c.say=c.say.map(s=>s.replace('마을 북서쪽 비행장에서','북문 밖 비행장에서'));
  NPCS.push({kind:'talk',look:'guard',x:PL.ci+4.6,y:PL.cj+10.4,name:'결투 안내인 도하',title:'결투장',say:['여기는 여명 결투장이오. 결투는 아직 열리지 않았소.','문이 열리면 광장에 알리겠소. 그때까지는 편히 둘러보시오.']},
   {kind:'talk',look:'guard',x:PL.ci+10.6,y:PL.cj+7.6,name:'훈련 교관 세찬',title:'훈련장',say:['허수아비라고 얕보지 마라. 기본 자세가 목숨을 살린다.','마을 밖으로 나가기 전에 물약부터 챙겨라.']},
-  {kind:'talk',x:PL.ci+7,y:PL.cj-2.9,name:'여관지기 다온',title:'여관',say:['어서 오세요. 마을 안에서는 체력이 빨리 차니 쉬었다 가세요.','비행선을 기다리신다면 북문으로 나가 길을 따라가세요.']})}
+  {kind:'talk',x:PL.ci+5.6,y:PL.cj-2.5,name:'여관지기 다온',title:'여관',say:['어서 오세요. 마을 안에서는 체력이 빨리 차니 쉬었다 가세요.','비행선을 기다리신다면 북문으로 나가 길을 따라가세요.']})}
 function apply(E){({T,O,N,id,iso,hash,STONE,DIRT,GR,WATER,SAND,OLDC,DW,AP,DOCKZ,BLD,DWB,bldAt,NPCS}=E);PL.ci=PL.cj=OLDC;moveOld();tiles();PLB('armor',-9,-6);PLB('smith',-15,-6);PLB('jewel',-5,5);PLB('potion',-9,11);PLB2();
- PL.post();DOCKZ.push([PL.ci+PL.A.x,PL.cj+PL.A.y,PL.A.r],[AP.x-1,AP.y+1,8]);people();return PL.R}
+ PL.post();initPropCollision();DOCKZ.push([PL.ci+PL.A.x,PL.cj+PL.A.y,PL.A.r],[AP.x-1,AP.y+1,8]);people();return PL.R}
 const zone=(x,y)=>Math.hypot(x-PL.ci-PL.A.x,y-PL.cj-PL.A.y)<8.4+.46*AG?'여명 결투장':null;
-return{apply,push:(list,V)=>{({W,H,NK,lights}=V);PL.people=V.people;plPush(list)},zone,cover:PL.cover,PL}})();
+return{apply,push:(list,V)=>{({W,H,NK,lights}=V);PL.people=V.people;plPush(list)},zone,cover:PL.cover,propsHit,PL}})();

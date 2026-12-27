@@ -1,10 +1,11 @@
+/* 659: 비교 음원 선택 URL 무시. 아래 과거 옵션은 제작 이력입니다. */
 /* 손맛 온라인 · 몬스터 공격음과 캐릭터 피격 목소리 (fieldfx/mobatk.js, B-095)
    소리만 다룹니다. 공격이 나가는 순간에 한 번 불릴 뿐, 판정·데미지·공격 간격·저장·서버는 건드리지 않습니다.
    운영자가 고른 묶음(h)이 기본입니다: 활은 새 활(e), 여명기사 남자는 다(h), 고친 33개는 ChatGPT v3(d), 나머지는 v2(c).
    끄기: ?atk=0 몬스터 공격음과 새 활, ?vo=0 직업·성별별 목소리. 예전 묶음은 ?atk=c&vo=c 처럼 듣습니다. 파일이 없으면 그 소리만 예전대로 납니다.
    파일: audio/mob/{갈래}_{묶음}{1~3}.wav, audio/hero/{묶음}/{직업}_{성별}_{light1~4,heavy1~2}.wav */
 (function(){'use strict';
-const q=k=>{const v=(new RegExp('[?&]'+k+'=([a-z0])').exec(location.search)||[])[1]||'h';return v=='0'?'':v};
+const q=k=>{const v=(new RegExp('[?&]'+k+'=([a-z0])').exec('')||[])[1]||'h';return v=='0'?'':v};
 const KIND={small:'goblin miner dwarf mushr fcraid',human:'dknight dknight2 dlord ashk warden vguard fraid iknight fcguard fcminer',big:'orc orcw orcl fcbers fcward fcexec',
   giant:'ogre gtroll itroll ggrd gking bogel yeti flord',beast:'thornw gwolf dwolf ashh fhound fwolf wwolf wwspear wwaxe wwalpha iwwolf',bear:'dbear',boar:'boar iboar tstag',lizard:'lizard salam',
   undead:'zombie zombie2 ghoul ghoul2 ighoul mummy bogm',bone:'skel skel2 skull skull2 gskel',stone:'gargo igargo sgolem rgolem mgolem tgolem ogolem iglem',metal:'igolem fcauto bscorp',

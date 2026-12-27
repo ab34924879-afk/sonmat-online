@@ -1336,7 +1336,7 @@ THE SOFTWARE.
 <script src="art/field/meta.js?v=30"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
-<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=636a"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=636a"></script><script src="fieldfx/pack1.js?v=636a"></script>
+<script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=659sound2"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/nwsnd.js?v=659sound2"></script><script src="fieldfx/pack1.js?v=659sound2"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -10286,7 +10286,7 @@ const SND=(()=>{
       const voices32=new Set(["audio/hero/c/elf_m_heavy1.wav","audio/hero/c/elf_m_heavy2.wav","audio/hero/c/elf_m_light1.wav","audio/hero/c/elf_m_light2.wav","audio/hero/c/elf_m_light3.wav","audio/hero/c/elf_m_light4.wav","audio/hero/c/mage_m_heavy1.wav","audio/hero/c/mage_m_heavy2.wav","audio/hero/c/mage_m_light1.wav","audio/hero/c/mage_m_light2.wav","audio/hero/c/mage_m_light3.wav","audio/hero/c/mage_m_light4.wav","audio/hero/h/knight_m_heavy1.wav","audio/hero/h/knight_m_heavy2.wav","audio/hero/h/knight_m_light1.wav","audio/hero/h/knight_m_light2.wav","audio/hero/h/knight_m_light3.wav","audio/hero/h/knight_m_light4.wav","audio/mob/human_c1.wav","audio/mob/human_c2.wav","audio/mob/human_c3.wav","audio/sfx/vo_m1.wav","audio/sfx/vo_m2.wav","audio/sfx/vo_m3.wav","audio/sfx/vo_m4.wav","audio/sonmat_new/hero_dead_r1/elf_m_dead_b.wav","audio/sonmat_new/hero_dead_r1/knight_m_dead_b.wav","audio/sonmat_new/hero_dead_r1/mage_m_dead_b.wav"]);
       for(const [key,url] of jobs){
         const file=url.split('?')[0];
-        if(voices32.has(file))jobs.set(key,file+'?v=voice32-r1');
+        if(voices32.has(file))jobs.set(key,file+'?v=voice659-r2');
       }
       for(const [key,url] of jobs)jobs.set(key,playURL(url));
       const queue=jobs.entries();

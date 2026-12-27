@@ -95,7 +95,14 @@ targets32=json.loads(Path('tools/targets32.json').read_text())
 qa32=rows('rights/qa32.csv')
 check(len(qa32)==32 and set(targets32)=={r[0] for r in qa32} and len({r[-1] for r in qa32})==32,'batch 32')
 check(set(targets32)=={r[0] for r in rows('rights/replacements.csv') if r[1].startswith('외부')},'32 target list')
+newvoice={r[0]:r for r in rows('rights/voice659.csv')}
+check(len(newvoice)==25 and set(newvoice)<=set(targets32),'voice replacements')
 for p,sr,n,before,after,old,new,oldpk,pk,digest in qa32:
+    if p in newvoice:
+        v=newvoice[p]
+        check(p in pc&touch and v[-1]==sha[p] and digest!=sha[p] and len(sources[p])==1 and '547195' not in str(sources[p]),p)
+        check(v[5:7]==[sr,n] and abs(float(v[7])-float(v[8]))<.201 and float(v[9])<=-1 and abs(int(v[10])-int(v[11]))<=int(sr)*.002,p)
+        continue
     check(p in pc&touch and sha[p]==digest and before==after and abs(float(old)-float(new))<=.11 and float(pk)<=-1,p)
     m=targets32[p]
     if p.endswith('.wav'):
@@ -103,7 +110,10 @@ for p,sr,n,before,after,old,new,oldpk,pk,digest in qa32:
     else:
         check(int(n)==m[0] and not sources[p],p)
 retired=json.loads(Path('rights/fallback32.json').read_text())
-check(set(retired)=={r[0] for r in runtime if r[4]} and not (set(retired)&(pc|touch)),'retired paths')
+check(len(retired)==39 and not (set(retired)&(pc|touch)),'retired paths')
+compare={r[0] for r in rows('rights/exclude42.csv')}
+check(compare==set(ai)-(pc|touch) and len(compare)==42 and not compare&set(retired),'comparison-only')
+check({r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in sounds-set(retired)-compare},'public credits')
 check(all(q in sounds and q not in retired for q in retired.values()),'fallback paths')
 print('OK: 28 vocal effects, 4 scores and 39 archived routes')
 

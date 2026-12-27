@@ -5,7 +5,7 @@ const segment=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j
 const engine=segment('const MT={','/* monster HP:')+segment('const ABYSS=','const PKD=')+segment('const SND=(()=>','let gfxLock=');
 const noop=()=>{};
 for(const mobile of [false,true]){
- const c={fetch:async()=>({ok:false}),location:{search:'',protocol:'https:'},window:null,matchMedia:()=>({matches:mobile}),URLSearchParams,localStorage:{getItem:()=>null},document:{addEventListener:noop},addEventListener:noop,setInterval:noop,setTimeout:noop,clearTimeout:noop,navigator:{},P:{x:0,y:0},mobs:[],DLAY:0,started:false,FEEL2:{s:1,rate:()=>1},console,performance};
+ const c={fetch:async()=>({ok:false}),location:{search:process.env.SOUND_TEST_QUERY||'',protocol:'https:'},window:null,matchMedia:()=>({matches:mobile}),URLSearchParams,localStorage:{getItem:()=>null},document:{addEventListener:noop},addEventListener:noop,setInterval:noop,setTimeout:noop,clearTimeout:noop,navigator:{},P:{x:0,y:0},mobs:[],DLAY:0,started:false,FEEL2:{s:1,rate:()=>1},console,performance};
  c.window=c;vm.createContext(c);
  for(const f of ['snd2','mobatk','wepsnd','nwsnd','pack1'])vm.runInContext(fs.readFileSync('fieldfx/'+f+'.js','utf8'),c);
  const source=engine.replace('return{leave,init',`return{inventory(){
@@ -19,7 +19,7 @@ for(const mobile of [false,true]){
  assert.deepStrictEqual(loaded,replaced);
  assert.equal(loaded.length,83);
  const plan=Object.keys(JSON.parse(fs.readFileSync('tools/targets32.json','utf8'))).sort();
- const voiceFiles=Array.from(c.out.urls).filter(x=>x.endsWith('?v=voice32-r1')).map(x=>x.split('?')[0]).sort();
+ const voiceFiles=Array.from(c.out.urls).filter(x=>x.endsWith('?v=voice659-r2')).map(x=>x.split('?')[0]).sort();
  assert.deepStrictEqual(voiceFiles,plan.filter(x=>x.endsWith('.wav')));
  const archived=JSON.parse(fs.readFileSync('rights/fallback32.json','utf8'));
  assert.equal(Object.keys(archived).length,39);

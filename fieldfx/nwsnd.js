@@ -1,3 +1,4 @@
+/* 659: 비교 음원 선택 URL 무시. 아래 과거 옵션은 제작 이력입니다. */
 /* 통합 시험판 기본값은 SOUND-QA.md 참고. 아래 시험 옵션 설명은 초기 제작 이력. */
 /* 손맛 온라인 · 신규 무기 효과음 시험과 수정 거수 보스의 소리 (fieldfx/nwsnd.js, B-095, 시험 브랜치만)
    음원: ChatGPT가 만든 02-weapons 10개를 원본 그대로 audio/sonmat_new/weapons/에 따로 둠 (이용 조건 최종 확인 전, 정식 배포 금지).
@@ -31,7 +32,7 @@
    소리만 고릅니다. 판정, 피해, 공격 속도, 저장, 서버는 건드리지 않습니다. 파일을 못 받았으면 기존 소리가 납니다. */
 (function(){'use strict';
 // Branch defaults. Explicit per-feature overrides still work, including zero.
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams();
 const defaults={nw:6,ns:4,sb:1,ph:1,bf:2,ms:5,fs:'c',eq:'c',po:'c',co:'r',dv:'b'};
 const standard=![...Object.keys(defaults)].some(k=>params.has(k));
 for(const [k,v] of Object.entries(defaults))if(!params.has(k))params.set(k,v);

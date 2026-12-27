@@ -5,8 +5,10 @@
   const $=id=>document.getElementById(id);
   /* tools/build_select5.py 가 만드는 틀: 1200x1680, 앞발 바닥 y=1525, 머리끝에서 발끝 1464 */
   const NEW={w:1200,h:1680,gy:1525,fig:1464},OLD={w:760,h:1200,gy:1193,fig:1040},seen=new WeakMap();
-  /* 새 원화 (틀 좌표): g = 앞발과 뒷발의 바닥, lit = 고르지 않았을 때 덜 어둡게 할 곳 [x, y, 반지름] (얼굴, 무기) */
-  const ART={elf_m:{g:[457,1525,743,1494],lit:[[708,166,190],[1040,330,210],[930,830,170]]},mage_f:{g:[473,1525,727,1500],lit:[[732,173,190],[899,124,170],[850,560,150]]},knight_m:{g:[474,1525,725,1500],lit:[[638,152,190],[435,740,200],[908,942,220]]}};
+  /* 새 원화 (틀 좌표): g = 앞발과 뒷발의 바닥, lit = 고르지 않았을 때 덜 어둡게 할 곳 [x, y, 반지름] (얼굴, 무기), wl = 무기를 화면 왼쪽에 듦 */
+  const ART={elf_m:{g:[457,1525,743,1494],lit:[[708,166,190],[1040,330,210],[930,830,170]]},mage_f:{g:[473,1525,727,1500],lit:[[732,173,190],[899,124,170],[850,560,150]]},knight_m:{g:[474,1525,725,1500],lit:[[638,152,190],[435,740,200],[908,942,220]]},
+    elf_f:{g:[479,1525,721,1497],lit:[[676,159,190],[971,333,210],[907,768,170]]},mage_m:{wl:1,g:[458,1525,742,1504],lit:[[619,174,190],[356,154,170],[530,691,150]]},knight_f:{g:[436,1525,764,1494],lit:[[622,166,190],[455,883,200],[853,691,220]]},
+    squire_m:{g:[453,1525,747,1493],lit:[[657,174,190],[477,973,170],[879,717,190]]},squire_f:{g:[467,1525,734,1501],lit:[[694,174,190],[489,1011,170],[906,730,190]]}};
   const DPR=()=>devicePixelRatio||1,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
   /* 그림의 실제 경계 (투명한 곳과 그림자는 뺌): 높이마다 발 가운데에서 왼쪽, 오른쪽 끝까지의 거리 (키 = 1) */
   function reach(cv){let r=seen.get(cv);if(r)return r;const F=cv.width==NEW.w?NEW:OLD,w=200,h=Math.round(w*F.h/F.w),t=mk(w,h);
@@ -40,13 +42,14 @@
     const P=cols.map(c=>{const cv=c.querySelector('.fig canvas:not(.e4v):not(.e4s)'),r=cv?reach(cv):{F:NEW,l:.2,r:.2,L:new Float32Array(100).fill(.2),R:new Float32Array(100).fill(.2)};return{c,cv,r,on:c.classList.contains('on'),k:c.classList.contains('on')?1:sc}});
     /* 누구를 골라도 같은 키: 가장 넓은 경우에 맞춤 (고를 때마다 그림을 다시 줄이지 않음) */const wd=P.map(p=>p.r.l+p.r.r),need=wd.reduce((a,b)=>a+b)*sc+Math.max(...wd)*(1-sc),top=Math.max(sun,head+4),h=Math.min(foot-top,(land?1:.975)*(x1-x0)/(need*(1-lap)),land?H*.66:1e4);
     /* 자리: 양 끝은 그림의 실제 경계에 맞추고, 모자란 폭만큼만 겹침. 망토는 왼쪽, 무기는 오른쪽에 있으므로 왼쪽 사람을 앞에 세워 무기를 살리고,
-       고른 사람이 왼쪽 이웃의 무기를 덮게 되는 사이는 덜 겹치게 함 */
-    const on=P.findIndex(p=>p.on),D=[0,1].map(i=>touch(P[i].r,P[i].k,P[i+1].r,P[i+1].k)*h),free=x1-x0-(P[0].r.l*P[0].k+P[2].r.r*P[2].k)*h-D[0]-D[1],wt=[0,1].map(i=>i+1==on?.3:1),ws=wt[0]+wt[1];
+       고른 사람이 왼쪽 이웃의 무기를 덮게 되는 사이는 덜 겹치게 함. 무기를 왼쪽에 든 사람(wl, 별술사 남성)은 왼쪽 이웃과 거의 겹치지 않게 함 */
+    const on=P.findIndex(p=>p.on),D=[0,1].map(i=>touch(P[i].r,P[i].k,P[i+1].r,P[i+1].k)*h),free=x1-x0-(P[0].r.l*P[0].k+P[2].r.r*P[2].k)*h-D[0]-D[1],wt=[0,1].map(i=>P[i+1].r.art?.wl?.12:i+1==on&&!P[i].r.art?.wl?.3:1),ws=wt[0]+wt[1];
     const gap=free>0?[0,1].map(()=>Math.min(free/2,h*.07)):wt.map(w=>free*w/ws);let x=x0+Math.max(0,free-gap[0]-gap[1])/2+P[0].r.l*P[0].k*h;
     P.forEach((p,i)=>{if(i)x+=D[i-1]+gap[i-1];p.x=x;p.h=h*p.k;p.f=p.on?foot:foot-back;if(p.cv){const v=fit(p.cv,p.r,p.on,p.h);p.w=v.width/DPR();p.H=v.height/DPR();if(p.r.art)cast(p.cv,p.r,(x-sx)/(foot-sun))}});
     /* 이름표끼리 닿지 않게 최소 간격을 지킴 */
     /* 긴 이름은 이름표만 작게 (아래 정보 칸에는 그대로 크게 나옴) */
     const cap=(land?x1-x0:W-16)/3-8;for(const p of P){const b=p.c.querySelector('.plate b'),key=b.textContent+W+'x'+H;if(b.dataset.fit==key)continue;b.dataset.fit=key;b.style.removeProperty('font-size');const w=b.offsetWidth;if(w>cap)b.style.setProperty('font-size',Math.max(10,parseFloat(getComputedStyle(b).fontSize)*cap/w).toFixed(1)+'px','important')}
+    {const t=ov.querySelector('.csInfo h3');if(t&&t.dataset.fit!=W+'x'+H){t.dataset.fit=W+'x'+H;t.style.removeProperty('font-size');if(t.scrollWidth>t.clientWidth)t.style.setProperty('font-size',Math.floor(parseFloat(getComputedStyle(t).fontSize)*t.clientWidth/t.scrollWidth*.98)+'px','important')}}
     const pw=P.map(p=>p.c.querySelector('.plate').offsetWidth/2),q=P.map(p=>p.x),pg=land?14:11;for(let n=0;n<12;n++){for(let i=0;i<2;i++){const m=pw[i]+pw[i+1]+pg-(q[i+1]-q[i]);if(m>0){q[i]-=m/2;q[i+1]+=m/2}}q[0]=Math.max(q[0],pw[0]+8);q[2]=Math.min(q[2],(land?W*.69:W)-pw[2]-8)}
     const py=foot+(land?Math.max(12,h*.045):Math.max(14,h*.05));
     const dp=DPR(),rd=v=>Math.round(v*dp)/dp,still=lay.key!=W+'x'+H||matchMedia('(prefers-reduced-motion:reduce)').matches;lay.key=W+'x'+H;
@@ -59,6 +62,8 @@
   let raf=0;const ask=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{try{lay()}catch(e){console.warn('entry4',e)}})};
   /* 오조작 방지: 삭제를 빠르게 두 번 눌러도 바로 지워지지 않게, '정말 삭제?'로 바뀐 뒤 0.6초 동안은 누름을 받지 않음 */
   let arm=0;document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#slotOv .csDel');if(!d)return;const n=performance.now();if(d.classList.contains('arm')&&n-arm<600){e.stopImmediatePropagation();e.preventDefault();return}arm=n},true);
+  /* 화면이 열릴 때 첫 캐릭터에 저절로 가는 초점에는 밑줄을 긋지 않고, Tab 으로 옮길 때만 보임 */
+  addEventListener('keydown',e=>{if(e.key=='Tab')document.documentElement.classList.add('e4kb')});
   function go(){const L=$('slotL'),ov=$('slotOv');if(!L||!ov)return;new MutationObserver(ask).observe(L,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     new MutationObserver(ask).observe(ov,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',ask);addEventListener('orientationchange',ask);document.fonts&&document.fonts.ready.then(ask);ask()}
   document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go();

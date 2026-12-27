@@ -1,8 +1,7 @@
-"""캐릭터 선택창 그림(portrait/sel5/)을 만듭니다. python3 tools/build_select5.py <원본 PNG 5장 폴더>
-   원본: 01-Background-Landscape, 02-Background-Portrait, 03-Forest-Shadow, 04-Star-Mage, 05-Dawn-Knight (프로젝트 폴더 char-select-natural-v3/원본그림)
-   - 새 원화 3종은 크기를 바꾸지 않고 자리만 옮김. 모든 그림이 1200x1680, 두 발 가운데가 x=600, 앞발 바닥이 y=1525
-   - 여기서는 바위에 닿는 곳(신발, 검 끝, 지팡이 끝)의 접촉 그림자만 넣음. 바닥에 눕는 그림자는 서는 자리와 해의 방향에 따라 달라서 ui/entry4.js 가 그림
-   - 새 원화가 없는 5종(elf_f, knight_f, mage_m, squire_f, squire_m)은 커밋 619456b 에서 만든 파일을 그대로 두고 여기서 다시 만들지 않음"""
+"""캐릭터 선택창 그림(portrait/sel5/)을 만듭니다. python3 tools/build_select5.py <원본 PNG 10장 폴더>
+   원본: 01-Background-Landscape, 02-Background-Portrait, 03-Forest-Shadow, 04-Star-Mage, 05-Dawn-Knight, 06-Forest-Shadow-Female, 07-Star-Mage-Male, 08-Dawn-Knight-Female, 09-Novice-Male, 10-Novice-Female (프로젝트 폴더 char-select-natural-v4/원본그림)
+   - 새 원화 8종은 크기를 바꾸지 않고 자리만 옮김. 모든 그림이 1200x1680, 두 발 가운데가 x=600, 앞발 바닥이 y=1525
+   - 여기서는 바위에 닿는 곳(신발, 검 끝, 지팡이 끝)의 접촉 그림자만 넣음. 바닥에 눕는 그림자는 서는 자리와 해의 방향에 따라 달라서 ui/entry4.js 가 그림"""
 import os,sys
 import numpy as np
 from PIL import Image,ImageFilter
@@ -30,8 +29,13 @@ def bake(im,feet,name,touch,knight=False):
     o=Image.fromarray(S);o.alpha_composite(cv);o.save(f'{OUT}/{name}.webp',quality=88,alpha_quality=95,method=6)
 new={'elf_m':('03-Forest-Shadow',(314,1525,600,1494),((266,363,.95),(478,675,.95))),
  'mage_f':('04-Star-Mage',(306,1525,560,1500),((262,350,.95),(463,597,.95),(594,630,.9))),
- 'knight_m':('05-Dawn-Knight',(424,1525,675,1500),((372,384,.9),(388,481,.95),(549,698,.95)))}
-for k,(f,ft,to) in new.items():bake(Image.open(f'{SRC}/{f}.png').convert('RGBA'),ft,k,to,k=='knight_m')
+ 'knight_m':('05-Dawn-Knight',(424,1525,675,1500),((372,384,.9),(388,481,.95),(549,698,.95))),
+ 'elf_f':('06-Forest-Shadow-Female',(404,1525,646,1497),((361,447,.95),(557,736,.95))),
+ 'mage_m':('07-Star-Mage-Male',(453,1525,737,1504),((355,391,.9),(405,503,.95),(637,838,.95))),
+ 'knight_f':('08-Dawn-Knight-Female',(441,1525,769,1494),((394,489,.95),(674,865,.95))),
+ 'squire_m':('09-Novice-Male',(398,1525,692,1493),((347,449,.95),(582,803,.95))),
+ 'squire_f':('10-Novice-Female',(380,1525,647,1501),((333,427,.95),(547,748,.95)))}
+for k,(f,ft,to) in new.items():bake(Image.open(f'{SRC}/{f}.png').convert('RGBA'),ft,k,to,k.startswith('knight'))
 for f,n in(('01-Background-Landscape','bg-wide'),('02-Background-Portrait','bg-tall')):
     im=Image.open(f'{SRC}/{f}.png').convert('RGB')
     # 바위 윗면만 조금 밝혀 발밑 그림자가 보이게 함 (하늘, 산, 절벽은 그대로)

@@ -16591,12 +16591,12 @@ const MARTH={slime:20,bslime:24,mushr:24,goblin:40,miner:40,boar:32,thornw:34,sp
   orc:54,orca:54,dwarf:42,orcw:64,orcs:52,orcl:86,ogre:92};
 /* 어둠의 지하던전: these fifteen were left at the size made for the old 41 px hero (a zombie 32, a dark knight 37). Now sized against the drawn hero (54),
    at about 2 sheet px per game px like the orcs, so they stay sharp. Only the picture grows: t.h, MOBR (reach, body), stats and speed are untouched.
-   ?dkbig=0 shows the old size, ?dkbig=b the bolder draft (review only) */
-const DKBIG=(/[?&]dkbig=(\w)/.exec(location.search)||[])[1]||'a',DKBIGH={zombie:[52,56],skull:[34,38],skel:[53,58],ghoul:[48,53],wraith:[57,64],banshee:[57,64],dknight:[62,70],
-  zombie2:[56,62],skull2:[40,45],skel2:[60,67],wraith2:[64,72],ghoul2:[54,60],banshee2:[67,75],dknight2:[68,78],dlord:[94,108]};
-if(DKBIG!='0')for(const k in DKBIGH)MARTH[k]=DKBIGH[k][DKBIG=='b'?1:0];
+   b662, approved 2026-12-27. ?dkbig=0 shows the old size */
+const DKBIG=!/[?&]dkbig=0\b/.test(location.search),DKBIGH={zombie:52,skull:34,skel:53,ghoul:48,wraith:57,banshee:57,dknight:62,
+  zombie2:56,skull2:40,skel2:60,wraith2:64,ghoul2:54,banshee2:67,dknight2:68,dlord:94};
+if(DKBIG)Object.assign(MARTH,DKBIGH);
 /* tap and pointer area of those fifteen follows the drawn body, so a touch on the head still counts; every other kind as before */
-const tapH=m=>DKBIG!='0'&&DKBIGH[m.type]?MARTH[m.type]:m.t.h;
+const tapH=m=>DKBIG&&DKBIGH[m.type]?MARTH[m.type]:m.t.h;
 if(window.BOWFX)BOWFX.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));
 if(window.ICEFX)ICEFX.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));
 if(window.MAGEFX)MAGEFX.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1));

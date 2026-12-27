@@ -142,7 +142,7 @@ const AIR=[];/* those in the middle of a leap: nobody walks to where they are co
 let HOME=false;/* a step on the way home. The game tries the one axis, then the other, and is caught beside a trunk where the step itself is free */const foot1=(m,u,v)=>{const x=m.x+u,y=m.y+v;if(G.free(x,y)&&!trunk(x,y)){m.x=x;m.y=y}else G.move(m,u,v)};
 const trunk=(x,y)=>!!G.solid&&G.solid(x,y);
 function walk(m,dx,dy){const s=m._sp,sw=shp(m),x=m.x,y=m.y,len=hyp(dx,dy),Q=near(x,y,NR(m)+len,NQ);const n=Math.max(1,Math.ceil(len/.08));
-  for(let i=0;i<n;i++){const ox=m.x,oy=m.y,h0=hs(m);if(HOME)foot1(m,dx/n,dy/n);else G.move(m,dx/n,dy/n);if(HOME&&trunk(m.x,m.y)&&!trunk(ox,oy)){/* a thin trunk between the corners of the body: past it along the one axis or the other, else not at all */const e=hyp(dx/n,dy/n);let q=false;for(const[a,b]of abs(dx)>abs(dy)?[[Math.sign(dx)*e,0],[0,Math.sign(dy)*e]]:[[0,Math.sign(dy)*e],[Math.sign(dx)*e,0]]){m.x=ox;m.y=oy;G.move(m,a,b);if(hyp(m.x-ox,m.y-oy)>e*.3&&!trunk(m.x,m.y)){q=true;break}}if(!q){m.x=ox;m.y=oy;sync(m);return i>0}}{const h=hs(m);if(h<nh(m)*K.hf&&!(h>h0-1e-9)&&!(h0<1&&gap(m.x,m.y,G.P.x,G.P.y)>gap(ox,oy,G.P.x,G.P.y))){m.x=ox;m.y=oy;sync(m);return i>0}}for(const o of Q){if(o===m)continue;const u=o.x-m.x,v=o.y-m.y,X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk,sh=shp(o),e=(sw.r+sh.r)*WF+sw.c+sh.c;if(X*X+Y*Y>=e*e)continue;const q=o._sp,g=Math.sqrt(sd2(X,Y,s.px,s.py,q.px,q.py));if(g<(sw.r+sh.r)*WF-.05){const h=sep(ox,oy,s.px,s.py,o.x,o.y,q.px,q.py);if(!(g<h-1e-9||h<1&&gap(m.x,m.y,o.x,o.y)<gap(ox,oy,o.x,o.y)))continue;m.x=ox;m.y=oy;sync(m);return i>0}}
+  for(let i=0;i<n;i++){const ox=m.x,oy=m.y,h0=hs(m);if(HOME)foot1(m,dx/n,dy/n);else G.move(m,dx/n,dy/n);if(HOME&&trunk(m.x,m.y)&&!trunk(ox,oy)){/* a thin trunk between the corners of the body: past it along the one axis or the other, else not at all */const e=hyp(dx/n,dy/n);let q=false;for(const[a,b]of abs(dx)>abs(dy)?[[Math.sign(dx)*e,0],[0,Math.sign(dy)*e]]:[[0,Math.sign(dy)*e],[Math.sign(dx)*e,0]]){m.x=ox;m.y=oy;G.move(m,a,b);if(hyp(m.x-ox,m.y-oy)>e*.3&&!trunk(m.x,m.y)){q=true;break}}if(!q){m.x=ox;m.y=oy;sync(m);return i>0}}{const h=hs(m);if(h<nh(m)*K.hf&&!(h>h0-1e-9)&&!(h0<1&&gap(m.x,m.y,G.P.x,G.P.y)>gap(ox,oy,G.P.x,G.P.y))){m.x=ox;m.y=oy;sync(m);return i>0}}for(let qi=0;qi<Q.length;qi++){const o=Q[qi];if(o===m)continue;const u=o.x-m.x,v=o.y-m.y,X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk,sh=shp(o),e=(sw.r+sh.r)*WF+sw.c+sh.c;if(X*X+Y*Y>=e*e)continue;const q=o._sp,g=Math.sqrt(sd2(X,Y,s.px,s.py,q.px,q.py));if(g<(sw.r+sh.r)*WF-.05){const h=sep(ox,oy,s.px,s.py,o.x,o.y,q.px,q.py);if(!(g<h-1e-9||h<1&&gap(m.x,m.y,o.x,o.y)<gap(ox,oy,o.x,o.y)))continue;m.x=ox;m.y=oy;sync(m);return i>0}}
     for(const o of AIR){const g=o._sp.g;if(o===m||!g)continue;const e=sep(m.x,m.y,s.px,s.py,g[0],g[1],g[2],g[3]);if(e<need(m,o)*WF&&e<sep(ox,oy,s.px,s.py,g[0],g[1],g[2],g[3])){m.x=ox;m.y=oy;sync(m);return i>0}}}
   sync(m);return m.x!==x||m.y!==y}
 /* the game's own movers. Roaming and going home look for a way round. A big one makes its men step aside as it walks (stride), on every walk alike.
@@ -193,6 +193,8 @@ function clearSpawn18(m,x,y){
         const p=o._sp,n=w+shp(o).r,limit=stands(o)?Math.max(n-.01,n*K.wf):n*K.wf;
         const u=o.x-x,v=o.y-y,X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk;
         if(abs(X)>ax+abs(p.px)+limit+1e-8||abs(Y)>ay+abs(p.py)+limit+1e-8)continue;
+        // Reject definite centre overlaps before the full capsule test.
+        if(limit>1e-6&&X*X+Y*Y<(limit-1e-6)*(limit-1e-6))return false;
         if(Math.sqrt(sd2(X,Y,px,py,p.px,p.py))<limit)return false;
       }
     }
@@ -414,7 +416,14 @@ const CS=.4,GN=48,SZ=[24,34,45,64],RS=SZ.map(()=>{const a=new Uint8Array(GN*GN);
 const ground=(i,j)=>{const k=i*65536+j,t=(i&63)*64+(j&63);let v=TER.get(k,t);if(v==null){v=G.free((i+.5)*CS,(j+.5)*CS)?1:0;TER.set(k,v,t)}return v};
 /* from one square to the next. Both middles may be free and a corner or a thin wall lie between them: then the maps showed a way that no foot could walk, and a monster pressed against that corner for good. 0: shut, 1: clear, 2: only a little to the side of the straight line */
 const EDG=gridCache(4);
-function gate(i,j,di,dj){if(di<0||!di&&dj<0){i+=di;j+=dj;di=-di;dj=-dj}const d=di?dj+1:3,k=(i*65536+j)*4+d,t=((i&63)*64+(j&63))*4+d;let v=EDG.get(k,t);if(v==null){v=0;const x=(i+.5+di*.5)*CS,y=(j+.5+dj*.5)*CS,l=di&&dj?.7071:1;for(const o of[0,.08,-.08,.16,-.16])if(G.free(x-dj*l*o,y+di*l*o)){v=o?2:1;break}EDG.set(k,v,t)}return v}
+// Same sample order, no allocation for a clear edge.
+function edgeSide19(x,y,u,v){
+ return G.free(x-v*.08,y+u*.08)||G.free(x+v*.08,y-u*.08)||
+        G.free(x-v*.16,y+u*.16)||G.free(x+v*.16,y-u*.16)
+}
+function gate(i,j,di,dj){if(di<0||!di&&dj<0){i+=di;j+=dj;di=-di;dj=-dj}const d=di?dj+1:3,k=(i*65536+j)*4+d,t=((i&63)*64+(j&63))*4+d;let v=EDG.get(k,t);if(v==null){v=0;const x=(i+.5+di*.5)*CS,y=(j+.5+dj*.5)*CS,l=di&&dj?.7071:1;if(G.free(x-dj*l*0,y+di*l*0))v=1;
+    else if(edgeSide19(x,y,di*l,dj*l))v=2;
+    EDG.set(k,v,t)}return v}
 const cls=m=>{const w=foot(m)+shp(m).c*.6;return w<=SZ[0]?0:w<=SZ[1]?1:w<=SZ[2]?2:3};
 function raster(c){const r=RS[c],P=G.P,X=Math.floor(P.x/CS)-GN/2,Y=Math.floor(P.y/CS)-GN/2;if(r.ver===ver&&r.x===X&&r.y===Y)return r;
   if(!R12RASTER)return rasterBase12(c);
@@ -748,7 +757,7 @@ function yieldVacancy(){
   /* If a normal direct fill exists, keep the R3 rule. */
   const waiters=MV.filter(yieldWait);
   /* Let the ordinary engine handle short paths, including long-bodied units. */
-  for(const q of fresh)for(const m of MV){
+  for(const q of fresh)for(let mi19=0;mi19<MV.length;mi19++){const m=MV[mi19];
     const t=m._sp;if(m.dead||t.h!==2||t.tight||m.t.ranged||m.act||m.ak>0||hyp(m.x-q[0],m.y-q[1])>3)continue;
     for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
       const x=q[0]+u*.15,y=q[1]+v*.15;
@@ -1029,26 +1038,38 @@ const heroGo=(dx,dy,r,dt)=>{const P=G.P,L=hyp(dx,dy);if(L<1e-9)return;if(now-hwa
 let mobs0=[];
 const NEWS=[],WAS=[],ROSTER14=[];const SCAN14=/[?&]r14scan=1\b/.test(location.search);let gen=0;let cold=false;/* switched on while the game runs: they are in sight already */
 S.begin=(mobs,dt)=>{mobs0=mobs;now+=dt;DT=dt;WF=HV[2]>.12?K.wr:K.wf;const P=G.P;TG=G.target();const l=G.layer(),jump=l!==layer||hyp(P.x-HV[0],P.y-HV[1])>4;NEWS.length=0;for(let i=DEATH.length-1;i>=0;i--){const q=DEATH[i];if(q[2]<now||q[3]!==l||hyp(P.x-q[4],P.y-q[5])>=K.shift)DEATH.splice(i,1)}if(l!==layer){layer=l;DEATH.length=0;FULL.clear();FZ.clear();TER.clear();FT2.clear();EDG.clear();ftT=0;fcur=-1;FO[0].lay=FO[1].lay=-1;/* other ground: a map half made of the last one is thrown away */ver++}if((terT+=dt)>5){terT=0;TER.clear()}
-  WAS.length=0;for(const m of ALL)WAS.push(m);gen++;const scan=SCAN14&&mobs.length>=128,roster=scan?ROSTER14:mobs;if(scan){roster.length=0;for(const m of mobs){const s=m._sp;if(s)s.gen=gen;if(s&&s.in||!(m.pk||m.dead||m.lay!=null&&m.lay!==layer||abs(m.x-P.x)+abs(m.y-P.y)>30))roster.push(m)}}else for(const m of mobs)if(m._sp)m._sp.gen=gen;
+  roster19(mobs,P,jump);
+  separate19(P,jump);
+  turns19(dt);
+  field(dt);yieldVacancy();work(dt);closeup()};
+// R19. Preserve the exact order of the synchronous snapshot and its consumers.
+// Keep the common roster loop separate from spawn, landing and charge handling.
+// R19. Plain array traversal in the hot roster and rotation loops.
+function roster19(mobs,P,jump){
+  WAS.length=0;for(let i19=0;i19<ALL.length;i19++)WAS.push(ALL[i19]);gen++;const scan=SCAN14&&mobs.length>=128,roster=scan?ROSTER14:mobs;if(scan){roster.length=0;for(const m of mobs){const s=m._sp;if(s)s.gen=gen;if(s&&s.in||!(m.pk||m.dead||m.lay!=null&&m.lay!==layer||abs(m.x-P.x)+abs(m.y-P.y)>30))roster.push(m)}}else for(const m of mobs)if(m._sp)m._sp.gen=gen;
   /* taken out of the game's list since (a summon that fades, a floor cleared): what it held goes back at once, and nothing it asked for is looked into any more */
-  for(const m of WAS){const s=m._sp;if(s.gen!==gen&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;s.fall=null}}
-  for(const k of USED)HS[k].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=AIR.length=0;BIG=8;
-  for(const m of roster){const s=m._sp;if(m.pk||m.dead||m.lay!=null&&m.lay!==layer/* on another floor at the same spot of the map */||abs(m.x-P.x)+abs(m.y-P.y)>30){if(s&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;if(s.fall){s.fall=null;m.jz=0}s.bt=0;if(m.dead){s.life++;s.born=1}}continue}
+  for(let mi19=0;mi19<WAS.length;mi19++){const m=WAS[mi19];const s=m._sp;if(s.gen!==gen&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;s.fall=null}}
+  for(let i19=0;i19<USED.length;i19++)HS[USED[i19]].length=0;USED.length=0;ALL.length=0;MV.length=0;TURN.length=AIR.length=0;BIG=8;
+  for(let mi19=0;mi19<roster.length;mi19++){const m=roster[mi19];const s=m._sp;if(m.pk||m.dead||m.lay!=null&&m.lay!==layer/* on another floor at the same spot of the map */||abs(m.x-P.x)+abs(m.y-P.y)>30){if(s&&s.in){s.in=0;wipe(m);s.on=0;s.air=false;if(s.fall){s.fall=null;m.jz=0}s.bt=0;if(m.dead){s.life++;s.born=1}}continue}
     const q=s||st(m),fl=!!(m.act&&m.act.k==='leap'&&m.act.t>=m.act.wind);if(q.air&&!fl&&!q.fall&&q.la&&!q.la.down)q.fall=[m.x,m.y,q.jz];/* broken off up there */q.air=fl||!!q.fall;q.jz=fl?m.jz||0:0;if(!fl)q.la=null;if(!q.in){q.in=1;q.rx=m.x;q.ry=m.y;side0(m);q.new=1;ver++;if(!cold&&!q.air&&!m.t.boss&&!m.t.guard&&(jump||!s||s.born||!(G.seen&&G.seen(m))))NEWS.push(m);q.born=0}if(shp(m).c){BIG=Math.max(BIG,shp(m).r+shp(m).c);if(!q.air&&(q.new||(q.on?q.h:m.st==='chase'||m.x!==q.rx||m.y!==q.ry)))TURN.push(m)}else{q.new=0;BIG=Math.max(BIG,shp(m).r)}ALL.push(m);if(!q.air)add(m);else AIR.push(m);
     if(m.st!=='chase'||m.t.boss||m.t.guard){if(q.on){wipe(m);q.on=0}else if(q.g&&!q.air)q.g=null;/* it has landed */continue}
     if(q.on){if(!q.air&&(m.x!==q.rx||m.y!==q.ry)){if(m.act&&!q.fc)forced(m,m.act.k);q.fc=2;wipe(m)}MV.push(m)}}
   if(scan)roster.length=0;folk();S.seeks();
+}
+function separate19(P,jump){
   /* the game's map puts some monsters down on one another (their homes are drawn by lot). Before the hero sees them, out of sight or while a stairway or a leap across the map still hides them, each gets ground of its own. Once in sight nobody is ever set anywhere: they walk */
   if(jump)for(const m of ALL)if(hs(m)<nh(m)*K.hf&&!m._sp.air&&!NEWS.includes(m))NEWS.push(m);/* the hero has just come down there by a stairway or a scroll */
   for(const m of NEWS)if(hs(m)<nh(m)||touch(m,m.x,m.y)){const b=spot(m,m.x,m.y,5,m.x,m.y);if(b){m.x=b[0];m.y=b[1];/* the place was found free for a body that faces the hero: so it lies from the first moment, and not still askew across its neighbour */vec(m,P.x-m.x,P.y-m.y);m._sp.px=VX;m._sp.py=VY;sync(m);m._sp.rx=m.x;m._sp.ry=m.y;S.stat.apart=(S.stat.apart||0)+1}}cold=false;
   for(let i=RQ.length-1;i>=0;i--)if(!RQ[i]._sp.on||RQ[i].dead||RQ[i]._sp.gen!==gen&&!RQ[i]._sp.in){RQ[i]._sp.ask=0;RQ.splice(i,1)}
+}
+function turns19(dt){
   /* every long body that does not walk turns here: after the hero, or the way it went when it only roams */
-  for(const m of TURN){const s=m._sp,rx=m.x-s.rx,ry=m.y-s.ry;if(s.new){s.new=0;fit(m)}if(s.on||m.st==='chase'&&!m.t.boss)toHero(m);else if(rx||ry){swing(m,rx,ry);s.hd=Math.atan2(ry,rx)}}
-  for(const m of AIR){const a=m.act;if(!m._sp.fall&&a&&a.lx!=null&&a.t+dt>=a.wind+a.air-1e-9&&!settled(m,a.lx,a.ly))aloft(m,a)/* the next step would set it down on somebody */}
+  for(let mi19=0;mi19<TURN.length;mi19++){const m=TURN[mi19];const s=m._sp,rx=m.x-s.rx,ry=m.y-s.ry;if(s.new){s.new=0;fit(m)}if(s.on||m.st==='chase'&&!m.t.boss)toHero(m);else if(rx||ry){swing(m,rx,ry);s.hd=Math.atan2(ry,rx)}}
+  for(let mi19=0;mi19<AIR.length;mi19++){const m=AIR[mi19];const a=m.act;if(!m._sp.fall&&a&&a.lx!=null&&a.t+dt>=a.wind+a.air-1e-9&&!settled(m,a.lx,a.ly))aloft(m,a)/* the next step would set it down on somebody */}
   for(const m of AIR)if(m._sp.fall){if(!m._sp.g)reserve(m,m.x,m.y,1,true);fall(m,dt)}
   /* a boss draws breath for a rush: whoever stands in the lane that is marked on the ground walks out of it */
-  for(const m of ALL){const a=m.act;if(m.t.boss&&a&&a.k==='charge'&&a.t<a.wind&&!(a.lg&&a.t<a.wind-.6)/* the aim still moves: nobody knows the lane yet */)for(const o of near(m.x+a.dx*a.len/2,m.y+a.dy*a.len/2,a.len/2+NR(m),PB))if(o!==m&&inLane(o,m,a.dx,a.dy,a.len+.3,1.2))room4(o,m,a.dx,a.dy,Math.max(1.8,G.speed(o)*1.4)*dt,0)}
-  field(dt);yieldVacancy();work(dt);closeup()};
+  for(let mi19=0;mi19<ALL.length;mi19++){const m=ALL[mi19];const a=m.act;if(m.t.boss&&a&&a.k==='charge'&&a.t<a.wind&&!(a.lg&&a.t<a.wind-.6)/* the aim still moves: nobody knows the lane yet */)for(const o of near(m.x+a.dx*a.len/2,m.y+a.dy*a.len/2,a.len/2+NR(m),PB))if(o!==m&&inLane(o,m,a.dx,a.dy,a.len+.3,1.2))room4(o,m,a.dx,a.dy,Math.max(1.8,G.speed(o)*1.4)*dt,0)}
+}
 const beginBase11=S.begin;S.begin=(mobs,dt)=>{const tile=G.terrainStable&&mobs.length>=12&&G.tileScope;if(tile)tile(true);try{if(!R11MEMO||!G.terrainStable||mobs.length<12)return beginBase11(mobs,dt);begin11();try{return beginBase11(mobs,dt)}finally{end11()}}finally{if(tile)tile(false)}};
 /* it comes onto the map between others: the side on which it touches nobody, if its picture's own does */
 function fit(m){const s=m._sp,Q=near(m.x,m.y,NR(m),NQ),w=(x,y)=>{let b=9;for(const o of Q)if(o!==m){const q=o._sp;b=Math.min(b,sep(m.x,m.y,x,y,o.x,o.y,q.px,q.py)/need(m,o))}return b};let b=w(s.px,s.py);if(b>=1)return;const c=shp(m).c,a0=Math.atan2(s.py,s.px);for(let i=1;i<8;i++){const a=a0+i*Math.PI/8,x=cos(a)*c,y=sin(a)*c,e=w(x,y);if(e>b+.01){b=e;s.px=x;s.py=y}}}
@@ -1060,13 +1081,13 @@ S.look=m=>{const s=m._sp;if(!s||!s.in)return null;const w=want(m);if(w==null)ret
   const back=abs(turn(s.df,w))>1.7;if(shp(m).c){/* head and tail change places a moment later, the line they lie on goes with the body all the same */if(!back)s.bf=0;else{if(!s.bf)s.bf=now||1e-6;if(!(m.ak>0)&&now-s.bf<(now-s.dc<.3?.12:.05)){const z=w+Math.PI;s.dk=G.dir(z);s.df=z;s.dg=0;return z}s.bf=0;s.dg=0;s.dc=now;s.dp=s.dk;s.dk=k;s.df=w;return w}}/* a long body comes round by itself step by step (swing): its picture goes with it at once */if(shp(m).c&&!back&&!edge||m.ak>0&&abs(turn(s.df,w))>.9/* nobody strikes with its back to the hero */||(back?a>=(now-s.dc<.3?.12:.05):k===s.dp&&now-s.dc<.7?a>=.3:edge?a>=.35:m.ak>.8?true:a>=.07)||b>=.45){s.dp=s.dk;s.dc=now;s.dk=k;s.df=w;s.dg=0;return w}if(shp(m).c&&!back)for(const e of[.05,-.05,.1,-.1])if(G.dir(w+e)===s.dk)return s.df=w+e;return s.df};const TURN=[];
 S.end=dt=>{const P=G.P,vx=P.x-HV[0],vy=P.y-HV[1],v=hyp(vx,vy);HV[0]=P.x;HV[1]=P.y;if(v>1e-4&&v<1){HV[3]=vx/v;HV[4]=vy/v}HV[2]=v/dt>.8&&v<1&&!P.pend?HV[2]+dt:0;
   for(const m of mobs0)if(m.tmp&&!m.dead&&!(m._sp&&m._sp.in)&&abs(m.x-P.x)+abs(m.y-P.y)<=30&&(m.lay==null||m.lay===layer))enter(m);
-  for(const m of AIR){const s=m._sp;if(m.act||m.dead||!s.air||!s.la||s.fall)continue;if(s.la.down){/* the game has now written the final landing coordinates */
+  for(let mi19=0;mi19<AIR.length;mi19++){const m=AIR[mi19];const s=m._sp;if(m.act||m.dead||!s.air||!s.la||s.fall)continue;if(s.la.down){/* the game has now written the final landing coordinates */
     if(settled(m,m.x,m.y)){free_(m);vec(m,P.x-m.x,P.y-m.y);s.px=VX;s.py=VY;m.jz=0;groundNow(m)}
     else{s.fall=[m.x,m.y,Math.max(3,s.jz)];m.jz=Math.max(3,s.jz)}/* a new body entered after land(), stay up and find ground */
   }else m.jz=Math.max(3,s.jz)}/* its leap was broken off in this very moment: it is still up there, also in the picture that is drawn now */
-  for(const m of ALL){const s=m._sp;if(s.mvd&&s.on){const e=cos(s.hd)-sin(s.hd);if(abs(e)>.1)m.face=e>=0?1:-1}s.rx=m.x;s.ry=m.y}if(S.frame)S.frame(mobs0,dt)/* ?spacedbg=1 */};
+  for(let mi19=0;mi19<ALL.length;mi19++){const m=ALL[mi19];const s=m._sp;if(s.mvd&&s.on){const e=cos(s.hd)-sin(s.hd);if(abs(e)>.1)m.face=e>=0?1:-1}s.rx=m.x;s.ry=m.y}if(S.frame)S.frame(mobs0,dt)/* ?spacedbg=1 */};
 /* off again: no trace is left */
 S.dbg={now:()=>now,ask,round1,trail,sees,line,ahead,fields:()=>({f:FO[fi],A:FD[fi],FN,CS,fcur,fleft}),touch,wrong,inLane,room4,place,way,clear,open,lim,straight,raster,full1,swing,reserve,vacant,spot,off,free_,need};
 /* switching while the game runs. Off: every trace is taken away, and what was there before (off, or crowd.js) goes on from where the monsters stand */
-S.set=mode=>{FM12.clear();for(const r of RS){r.body.clear();r.ver=-1;r.ready=false}yieldJob=null;QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
+S.set=mode=>{FM12.clear();for(const r of RS){r.body.clear();r.ver=-1;r.ready=false}yieldJob=null;QZ=null;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(let i19=0;i19<USED.length;i19++)HS[USED[i19]].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
 })();

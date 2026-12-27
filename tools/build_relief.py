@@ -237,7 +237,7 @@ def g_grass(): blades('rl_grass', 255, (46, 54, 25), (104, 124, 50), (40, 48, 21
 def g_dry(): blades('rl_dry', 256, (104, 76, 46), (158, 132, 66), (74, 56, 30), 30000, 7, .30, 76)
 def g_dark(): blades('rl_dark', 257, (50, 44, 28), (82, 92, 42), (30, 33, 17), 30000, 7, .20, 76)
 def g_snow():  # soft drifts: broad swells with a smooth light side and a faintly blue lee, no ripples
-    n = 768; H = fbm(n, 4, 2)*70+fbm(n, 9, 2)*22+fbm(n, 60, 2)*1.1; A = np.ones((n, n, 3), np.float32)*np.array([.775, .815, .870]); stones(n, 12, 4, 10, H, A, (.56, .59, .64), .8); I = lit(H, .55, cast=0, ao=10); I = np.clip(.40+.60*I, .6, 1.14)[..., None]
+    n = 768; H = fbm(n, 4, 2)*64+fbm(n, 9, 2)*9+fbm(n, 46, 3)*2.6; A = np.ones((n, n, 3), np.float32)*np.array([.775, .815, .870]); stones(n, 12, 4, 10, H, A, (.56, .59, .64), .8); I = lit(H, .55, cast=0, ao=10); I = np.clip(.40+.60*I, .6, 1.14)[..., None]
     o = A*I; o = o+(1-np.clip(I, .5, 1))*np.array([-.03, .02, .12]); sp = (rng.random((n, n)) > .9988)[..., None]; save('rl_snow', np.clip(np.where(sp, .97, o), 0, 1), 84)
 def cells(n, count, w):
     """close-packed cells (relaxed), tileable: distance to the nearest joint, cell number, warped points, middles"""

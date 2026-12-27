@@ -1314,7 +1314,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="fieldfx/fieldfx.js?v=556"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
-<script src="art/field/meta.js?v=31"></script><script src="fieldart/fieldart.js?v=9"></script>
+<script src="art/field/meta.js?v=31"></script><script src="world/relief.js?v=1"></script><script src="fieldart/fieldart.js?v=9"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=566"></script>
 <script src="fieldfx/jobfx.js?v=489"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=580"></script><script src="fieldfx/wepsnd.js?v=585"></script>
@@ -8388,6 +8388,7 @@ const DWB={};{const taken=[],near=(i,j)=>{for(let b=-1;b<=3;b++)for(let a=-1;a<=
    warehouse and teleporter on an inner ring and five houses on an outer ring, each with at least one clear tile all round so no
    building touches another or the road. Buildings are 3x3 solid blocks like every other town; they keep kind 'house' or a shop kind
    but have no keeper inside (decoration only), and draw from the painted desert set (FIELDART dbld1/dbld2). */
+const DESCAT=bd=>window.RELIEF?RELIEF.cat(bd.des[0]):bd.des[0];/* the relit pictures of world/relief.js */
 const DVB=[];{const dv=(i,j)=>Math.hypot(i+.5-DV.x,j+.5-DV.y);
   for(let j=Math.floor(DV.y-DVR-2);j<=DV.y+DVR+2;j++)for(let i=Math.floor(DV.x-DVR-2);i<=DV.x+DVR+2;i++){const q=id(i,j),d=dv(i,j);if(d>=DVR+1)continue;
     O[q]=0;if(T[q]==DIRT)continue;T[q]=d<3.3?STONE:SAND}
@@ -14208,8 +14209,10 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
     else if(T[q]==DIRT&&town(i+.5,j+.5)&&h<.35){g.fillStyle='rgba(150,140,125,.85)';g.beginPath();g.ellipse(X+(h-.17)*40,Y+(hash(i,j)-.5)*10,6,3,0,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(X+(h-.17)*40-1,Y+(hash(i,j)-.5)*10-1,4,1.6,0,0,6.283);g.fill()}}
   // contact shadows under trees/rocks (sun from upper left), bushes and flowers
   /* clarity: by tile, whatever look the chunk has, so a shadow is never cut at a chunk's edge. 솔빛's only in its own chunks (the strait lies between) */
+  /* 붉은모래 마을 floor and building shadows (world/relief.js, ?relief=0 = as before) */
+  const RLF=D&&!DLAY&&window.RELIEF?RELIEF:null;if(RLF)for(const it=RLF.ground(g,{D,GS,HW,HH,OX,DV,DVB,T,O,N,DIRT,noise,hash,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1});;){const s=it.next();if(s.done)break;if(CUT)yield s.value}
   const CLS=[];if(D&&!DLAY&&window.CLARITY&&CLARITY.live.length){const seen=new Set();for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){const L=clT(i,j);if(L&&(L.k!='sol'||D.cl==L))seen.add(L)}
-    for(const L of seen){if(CLARITY.shade(g,{O,N,HW,HH,OX,on:(i,j)=>clT(i,j)==L&&!CLGATE(i,j),look:L,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1}))CLS.push(L);if(CUT)yield 1}}
+    for(const L of seen){if(CLARITY.shade(g,{O,N,HW,HH,OX,on:(i,j)=>clT(i,j)==L&&!CLGATE(i,j)&&!(RLF&&RLF.shades&&DVBAT(i,j)),look:L,i0:BI0,i1:BI1,j0:BJ0,j1:BJ1}))CLS.push(L);if(CUT)yield 1}}
   for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,7);const o=O[id(i,j)],X=(i-j)*HW+OX,Y=(i+j)*HH+HH;
     if(o==1&&!(CLS.length&&CLS.includes(clT(i,j)))||o==2||o==3||o==11||o==12||o==15||o==16||o==17||o==19||o==20||o==22){const w=o==1?30:o==11?24:16;g.fillStyle=rad(g,X+10,Y+3,0,w,['rgba(0,0,0,.38)','rgba(0,0,0,0)']);g.save();g.translate(X+10,Y+3);g.scale(1,.45);g.beginPath();g.arc(0,0,w,0,6.283);g.restore();g.fill()}
     if(o==5&&window.FIELDART&&FIELDART.ready){const cx=X+(hash(i,j+4)-.5)*16,cy=Y+2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx+3,cy,13,5,0,0,6.283);g.fill();FIELDART.stamp(g,'shrub',hash(i,j+6)*4|0,cx,cy+2,20+hash(i+3,j)*6)}
@@ -15333,7 +15336,7 @@ const SBIG={smith:0,armor:1,potion:2,sage:3};let TBW=null;function townArt(bd,wa
    milliseconds at a time, instead of in the one frame that first shows them. Drawn first all the same? Then that frame makes it, as before */
 function townWarm(){if(!TBW){if((townWarm.n=(townWarm.n||0)+1)%15)return false;
     for(const bd of BLD){if(Math.hypot(bd.i-P.x,bd.j-P.y)>=34)continue;const L=clT(bd.i,bd.j);if(!L)continue;
-      /* the desert's and the snow town's painted houses wait in the clarity queue (CLARITY.step) */if(bd.des||bd.snow){const s=bd.des?(FIELDART.want(bd.des[0])||[])[bd.des[1]]:snowArt(bd);if(s)CLARITY.img(s.c,L);continue}
+      /* the desert's and the snow town's painted houses wait in the clarity queue (CLARITY.step) */if(bd.des||bd.snow){const s=bd.des?(FIELDART.want(DESCAT(bd))||[])[bd.des[1]]:snowArt(bd);if(s)CLARITY.img(s.c,L);continue}
       if(TBW=townArt(Object.assign({},bd,{op:false}),1)||townArt(Object.assign({},bd,{op:true}),1))break}
     return false}
   const t0=performance.now();do{const s=TBA[TBW.key]?null:TBW.it.next();if(!s||s.done){if(s){TBW.r.c=s.value;TBA[TBW.key]=TBW.r}TBW=null;break}}while(performance.now()-t0<2);return true}
@@ -15351,6 +15354,7 @@ const CLM=new Uint8Array(N*N),CLC=new Map(),CLZ={'오크 벌판':'orc','오크 �
 function clT(i,j){if(i<0||j<0||i>=N||j>=N||DLAY||!window.CLARITY)return null;const q=id(i,j);let c=CLM[q];
   if(!c){const l=S1E(i+.5,j+.5)<1.1?'sol':ISL[q]==1?'fire':ISL[q]==2?'snow':SEA[q]||Math.hypot(i+.5-HV.x,j+.5-HV.y)<HVR+4/* 바람항 and its houses */?'':CLZ[zoneOf(i+.5,j+.5)];c=CLM[q]=CLARITY.live.findIndex(L=>L.k==l)+2}return CLARITY.live[c-2]||null}
 /* the round open arch of 붉은모래 마을's teleporter does not fill its 3x3 block, so a block-shaped shadow would stick out on both sides */
+const DVBAT=(i,j)=>DVB.some(b=>i>=b.i&&i<b.i+3&&j>=b.j&&j<b.j+3);
 const CLGATE=(i,j)=>DVB.some(b=>b.des[0]=='dbld1'&&b.des[1]==4&&i>=b.i&&i<b.i+3&&j>=b.j&&j<b.j+3);
 /* the inland water of a chunk (fieldfx/water.js) as one path, and that water shown just as sharp as a chunk without a look has it: the chunk is baked at
    a higher scale, so its water is mixed with a copy brought down to the old scale and back up. Its approved look must not change with the ground round it */
@@ -15383,7 +15387,7 @@ function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.
 /* b472: the painted field art (FIELDART) and the ground painter (FIELDFX + grass texture) can arrive a few seconds after the first chunks are baked.
    Those chunks used the old drawn ground and looked lighter than the rest, depending on load timing. They are now repainted in the background,
    one at a time (screen first), and swapped in when done, so there is no stall */
-const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0);
+const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0)+(window.RELIEF&&RELIEF.ready?16:0);
 /* b472 사냥터 바닥 명도: the grass is background, so it should sit a step below the heroes and monsters. Tall grass clumps get a darker,
    calmer copy (made once per picture, no per-frame cost) and the baked tufts lie a little into the ground. ?fieldtone=0 brings back the old look */
 const FTONE=!/[?&]fieldtone=0/.test(location.search);
@@ -16238,7 +16242,7 @@ function drawObj(o,i,j,X,Y,a){
     for(let k=0;k<4;k++){const f=Math.sin(time*12+k*2)*3,s=1-k*.22;ctx.fillStyle=['#c8401a','#ee6d1f','#f9a72b','#fff0a0'][k];ctx.beginPath();ctx.moveTo(X-10*s,Y-2);ctx.quadraticCurveTo(X-7*s,Y-22*s,X+f*.6,Y-36*s+f);ctx.quadraticCurveTo(X+8*s,Y-20*s,X+10*s,Y-2);ctx.closePath();ctx.fill()}
     if(R()<.3)parts.push({x:C+.5+(R()-.5)*.2,y:C+.5,vx:(R()-.5)*.3,vy:(R()-.5)*.3,z:20,vz:30,t:0,life:1.2,col:'#ffb347'})}
   else if(o==8)drawFence(i,j,X,Y);
-  else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(bldAt[id(i,j)].des[0])){const bd=bldAt[id(i,j)],p=FIELDART.cells[bd.des[0]][bd.des[1]];
+  else if(o==9&&bldAt[id(i,j)].des&&window.FIELDART&&FIELDART.want(DESCAT(bldAt[id(i,j)]))){const bd=bldAt[id(i,j)],p=FIELDART.cells[DESCAT(bd)][bd.des[1]];
     /* X,Y is this door tile's centre; the block's front corner, where the sprite's bottom sits, is half a tile lower */ctx.globalAlpha=Math.min(ctx.globalAlpha,OCCVEIL.alpha('building:'+bd.i+':'+bd.j,bd.i+bd.j+2.9,X-p.w/2,Y+HH-p.h+4,p.w,p.h));ctx.drawImage(CI(p.c),X-p.w/2,Y+HH-p.h+4,p.w,p.h)}
   else if(o==9){const bd=bldAt[id(i,j)],s0=bd.op?bsprO(bd.kind):BSPR[bd.kind],s=bd.snow?(snowArt(bd)||snowBld(s0,bd.kind+(bd.op?'o':''))):(townArt(bd)||s0);if(window.SOLBIG&&bd.kind=='house'&&!bd.snow&&!bd.des)ctx.globalAlpha=SOLBIG.veil(bd.i,bd.j,X-s.ax,Y-2*HH-s.ay,s.w,s.h);const hc=window.HOMES?HOMES.cut(bd.i,bd.j):0,ho=window.HOMES&&s.painted&&bd.kind=='house'&&HOMES.open(bd.i,bd.j);if(hc==1){ctx.globalAlpha=1;return}if(!hc)ctx.globalAlpha=Math.min(ctx.globalAlpha,OCCVEIL.alpha('building:'+bd.i+':'+bd.j,bd.i+bd.j+2.9,X-s.ax,Y-2*HH-s.ay,s.w,s.h));ctx.drawImage(ho?CI(ho):bd.snow?CI(s.c):s.c,X-s.ax,Y-2*HH-s.ay,s.w,s.h);ctx.globalAlpha=1;if(NK>.02&&s.win)for(const[wx,wy]of s.win)lights.push([X+wx,Y-2*HH+wy,36,'255,186,104',.36*NK*(.92+.08*Math.sin(time*2.1+wx))]);
     if(bd.snow){/* warm window light spilling onto the snow */const fl=.85+.15*Math.sin(time*3+i);lights.push([X-16,Y-34,64,'255,184,104',.34*fl],[X+18,Y-30,64,'255,184,104',.3*fl])}

@@ -8,7 +8,7 @@ let on=true;try{const q=/[?&]drop3=([01])\b/.exec(location.search);if(q)localSto
 const A=window.DROPART3;if(!on||!A){window.DROP3={on:false};return}
 const CROWD=8,CALM=4,Z=.72;/* Z: 운영자가 고른 크기 (SIZE와 SLOT에 곱함) */
 const load=src=>{const i=new Image();i.ok=0;i.onload=()=>{i.ok=1};i.onerror=()=>{i.ok=-1};i.src=src;return i};
-const own=load('art/drops/drops3.webp?v=1');let gear=null;
+const own=load('art/drops/drops3.webp?v=694');let gear=null;
 /* drawn size in world px (the hero is about 58 tall): the longer side of the picture */
 const SIZE={gold1:9.4,gold2:10.4,gold3:12.6,mp:12,anti:12,hp0:10.2,hp1:11,hp2:11,hp3:11,spd:11,spd0:10.2,scroll:12.4};
 const SLOT={w:18.6,sh:13.2,h:11,a:14.4,s:11.6,p:12.8,b:11,g:11,c:13.6,u:12,r:7.4,n:9.4,e:8.2};

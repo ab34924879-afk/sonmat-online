@@ -5,7 +5,7 @@ window.SONMAT_TEST=true;window.QA_SRV='local';window.QA_LIVEKEY='-';window.QA_ER
 addEventListener('error',e=>{if(e.message)QA_ERR.push(String(e.message).slice(0,200)+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno)});
 addEventListener('unhandledrejection',e=>QA_ERR.push('약속 오류: '+String(e.reason&&e.reason.message||e.reason||'').slice(0,200)));
 const EQ={mage:{w:'st_star+2',a:'a_robe+1',h:'h_star',b:'b_leather'},knight:{w:'w_knight+3',sh:'sh_kite+1',a:'a_mail+2',h:'h_iron+1',g:'g_iron',b:'b_iron'}},c=(cls,lv,g,nm)=>({lv,xp:0,cls,gender:g,nm,inv:{bag:[],eq:EQ[cls]},store:[],gold:0,wv:4}),box=[c('knight',38,'f','솔바람'),c('mage',21,'m','별지기'),null];
-S.setItem('af-acct','qa');S.setItem('af-srv','yeomyeong');S.setItem('af-offline','1');L.setItem('ashen-frontier-accounts','{"qa":{"h":"x","rc":1}}');L.setItem('ashen-frontier-proto-v1:qa',JSON.stringify(Object.assign({},box[0],{v:2,slots:box})));L.setItem('sonmat-policy-agree','{"qa":{"v":"2026-12-20-r2","t":1}}')})();
+S.setItem('af-acct','qa');S.setItem('af-srv','yeomyeong');S.setItem('af-offline','1');L.setItem('ashen-frontier-accounts','{"qa":{"h":"x","rc":1}}');L.setItem('ashen-frontier-proto-v1:qa',JSON.stringify(Object.assign({},box[0],{v:2,slots:box})));L.setItem('sonmat-policy-agree','{"qa":{"v":"2026-12-28-r3","t":1}}')})();
 /* 묶어 둔 그림과 소리(pack*.js)를 원래 주소로 부르면 꺼내 줌. 파일 수를 줄이려는 것이고 내용은 같음 */
 (()=>{const M=new Map(),U=new Map(),T={webp:'image/webp',jpg:'image/jpeg',png:'image/png',wav:'audio/wav',mp3:'audio/mpeg'},B=new URL('.',location.href).href;
 window.__PK=(ix,b64)=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);let o=0;for(const[n,l]of ix){M.set(n,new Blob([a.subarray(o,o+l)],{type:T[n.split('.').pop()]}));o+=l}};

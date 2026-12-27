@@ -112,7 +112,9 @@ check(len(retired)==30 and not (set(retired)&(pc|touch)),'retired paths')
 compare={r[0] for r in rows('rights/exclude42.csv')}
 hold={r[0] for r in rows('rights/ai-hold.csv')}
 check(compare|hold==set(ai) and not compare&hold and len(hold)==35 and not hold&(pc|touch) and len(compare)==42 and not compare&set(retired),'comparison-only')
-check({r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in sounds-set(retired)-compare-hold},'public credits')
+unused={r[0] for r in rows('rights/unused30.csv')}-{'audio/bgm/plains.mp3'}
+check(len(unused)==29 and not unused&(pc|touch),'unused')
+check({r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in sounds-set(retired)-compare-hold-unused},'public credits')
 check(all(q in sounds and q not in retired for q in retired.values()),'fallback paths')
 print('OK: 28 vocal effects, 4 scores and 30 archived routes')
 

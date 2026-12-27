@@ -34,12 +34,15 @@ assert len(prev)==30 and len(optional)==42 and not (optional&prev)
 public={p for p,s,b,v,*_ in files if v=='포함'}
 hold={r[0] for r in rows('rights/ai-hold.csv')}
 assert len(hold)==35 and not hold&active
-assert public==set(sha)-prev-optional-hold and active<=public and len(public)==303
+# 게임이 부르지 않아 배포에서만 뺀 29개. 저장소에는 남는다. plains.mp3는 배포에 둔다
+unused={r[0] for r in rows('rights/unused30.csv')}-{'audio/bgm/plains.mp3'}
+assert len(unused)==29 and not unused&(active|hold|prev|optional) and {p for p,s,b,v,*_ in files if v=='미사용 제외'}==unused and 'audio/bgm/plains.mp3' in public
+assert public==set(sha)-prev-optional-hold-unused and active<=public and len(public)==274
 allow={r[0]:r[1] for r in rows('rights/allow-audio.csv')};deny={r[0]:r[1] for r in rows('rights/deny-audio.csv')}
-assert allow=={p:sha[p] for p in public} and deny=={p:sha[p] for p in set(sha)-public} and len(deny)==107
+assert allow=={p:sha[p] for p in public} and deny=={p:sha[p] for p in set(sha)-public} and len(deny)==136
 assert {r[0]:r[1] for r in rows('audio/FILES659.csv')}=={p:sha[p] for p in public}
 assert len([r for r in excluded if r[2]])==8
-for p,h,matches in excluded:assert sha[p]==h and set(matches.split())<=public|hold
+for p,h,matches in excluded:assert sha[p]==h and set(matches.split())<=public|hold|unused
 sound={r[0] for r in rows('audio/LICENSE-OPENAI-FILES.csv')}
 assert hold=={r[0] for r in rows('rights/sound35.csv')} and sound==optional|hold and not sound&active
 assert len({r[3] for r in rows('rights/sound35.csv')})==30

@@ -10,16 +10,16 @@ const CROWD=8,CALM=4;
 const load=src=>{const i=new Image();i.ok=0;i.onload=()=>{i.ok=1};i.onerror=()=>{i.ok=-1};i.src=src;return i};
 const own=load('art/drops/drops3.webp?v=1');let gear=null;
 /* drawn size in world px (the hero is about 58 tall): the longer side of the picture */
-const SIZE={gold1:10.5,gold2:12,gold3:14.5,mp:13.5,anti:13.5,hp0:11.5,hp1:12.5,hp2:12.5,hp3:12.5,spd:12.5,spd0:11.5,scroll:14};
-const SLOT={w:21,sh:15,h:12.5,a:16.5,s:13,p:14.5,b:12.5,g:12.5,c:15.5,u:13.5,r:8,n:10.5,e:9};
+const SIZE={gold1:9.4,gold2:10.4,gold3:12.6,mp:12,anti:12,hp0:10.2,hp1:11,hp2:11,hp3:11,spd:11,spd0:10.2,scroll:12.4};
+const SLOT={w:18.6,sh:13.2,h:11,a:14.4,s:11.6,p:12.8,b:11,g:11,c:13.6,u:12,r:7.4,n:9.4,e:8.2};
 const CONSP={enh:'s_enh',aenh:'s_aenh',jenh:'s_jenh',benh:'s_benh',baenh:'s_baenh',bjenh:'s_bjenh',wsafe:'s_safe',asafe:'s_safe',jsafe:'s_safe',hp0:'hp0',hp:'hp1',hp2:'hp2',hp3:'hp3',mp:'mp',spd:'spd',spd0:'spd0',anti:'anti'};
 /* what a drop looks like: {id, src image, rect or null for the whole image, size, lie} */
 const INF=new Map();
 function info(d,W){const id=d.k=='gold'?(d.n>=500?'gold3':d.n>=50?'gold2':'gold1'):d.k=='pot'?'hp'+(d.g??1):d.k=='mpot'?'mp':d.k=='spot'?'spd':d.k=='spot0'?'spd0':d.k=='anti'?'anti':d.k=='item'?CONSP[W.base(d.it)]||'i:'+W.base(d.it):null;
   if(!id)return null;let I=INF.get(id);if(I)return I;
   if(A[id])I={id,im:own,r:A[id],s:SIZE[id]||SIZE.scroll,lie:id[0]=='s'&&id[1]=='_'};
-  else if(id.slice(0,2)=='i:'){const b=id.slice(2),it=W.item(b),at=W.at(b);let s=it?SLOT[it.slot]||SLOT[String(it.slot)[0]]||13:12;
-    if(it&&it.slot=='w')s=it.dagger?15:it.kind=='orb'||it.kind=='book'?11.5:it.hands==2||it.kind=='bow'||it.kind=='staff'?25:21;else if(/^of_/.test(b))s=11.5;
+  else if(id.slice(0,2)=='i:'){const b=id.slice(2),it=W.item(b),at=W.at(b);let s=it?SLOT[it.slot]||SLOT[String(it.slot)[0]]||11.6:11;
+    if(it&&it.slot=='w')s=it.dagger?13.4:it.kind=='orb'||it.kind=='book'?10.4:it.hands==2||it.kind=='bow'||it.kind=='staff'?22:18.6;else if(/^of_/.test(b))s=10.4;
     const lie=!!it&&it.slot!='h'&&!/^of_orb/.test(b);
     if(at!=null){gear=gear||load('ui/hq/items.webp?v=423');I={id,im:gear,r:[at%16*112,(at/16|0)*112,112,112],s,lie,trim:1}}
     else{const v=W.svg(b);if(!v)return null;I={id,im:load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)),r:[0,0,128,128],s,lie,trim:1}}}
@@ -35,10 +35,10 @@ const C=new Map();
 function spr(I,k,nk){const key=I.id+'|'+k.toFixed(3)+'|'+nk;let e=C.get(key);if(e)return e;let c=cut(I);const[dw,dh]=dim(I),w=Math.max(4,Math.round(dw*k)),h=Math.max(4,Math.round(dh*k));
   let cw=c.width,ch=c.height;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.ceil(cw/2);n.height=Math.ceil(ch/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
   const P=2,o=document.createElement('canvas'),ow=o.width=w+P*2,oh=o.height=h+P*2,g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(c,P,P,w,h);
-  /* light sharpen, night lift, then one hard dark pixel around the shape (and a faint pale one outside it at night) */
-  const D=g.getImageData(0,0,ow,oh),a=D.data,b=new Uint8ClampedArray(a),L=1.06+.55*nk,M=new Uint8Array(ow*oh);
+  /* sharpen, a little more colour, night lift, then one hard dark pixel around the shape (and a faint pale one outside it at night) */
+  const D=g.getImageData(0,0,ow,oh),a=D.data,b=new Uint8ClampedArray(a),L=1.1+.55*nk,M=new Uint8Array(ow*oh);
   for(let i=0;i<M.length;i++)M[i]=b[i*4+3]>110?1:0;
-  for(let y=1;y<oh-1;y++)for(let x=1;x<ow-1;x++){const p=y*ow+x,i=p*4;if(!M[p])continue;const inn=M[p-1]&&M[p+1]&&M[p-ow]&&M[p+ow];for(let j=0;j<3;j++){const v=b[i+j];a[i+j]=(inn?v+(v-(b[i-4+j]+b[i+4+j]+b[i-ow*4+j]+b[i+ow*4+j])/4)*.45:v)*L}a[i+3]=255}
+  for(let y=1;y<oh-1;y++)for(let x=1;x<ow-1;x++){const p=y*ow+x,i=p*4;if(!M[p])continue;const inn=M[p-1]&&M[p+1]&&M[p-ow]&&M[p+ow];for(let j=0;j<3;j++){const v=b[i+j];a[i+j]=inn?v+(v-(b[i-4+j]+b[i+4+j]+b[i-ow*4+j]+b[i+ow*4+j])/4)*.8:v}const m=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++)a[i+j]=(m+(a[i+j]-m)*1.18)*L;a[i+3]=255}
   const near=(m,x,y)=>(x>0&&m[y*ow+x-1])||(x<ow-1&&m[y*ow+x+1])||(y>0&&m[y*ow-ow+x])||(y<oh-1&&m[y*ow+ow+x]),R=new Uint8Array(M);
   for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const p=y*ow+x,i=p*4;if(M[p])continue;if(near(M,x,y)){a[i]=20;a[i+1]=13;a[i+2]=8;a[i+3]=225;R[p]=1}else a[i+3]=0}
   if(nk)for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const p=y*ow+x,i=p*4;if(!R[p]&&near(R,x,y)){a[i]=236;a[i+1]=226;a[i+2]=200;a[i+3]=Math.round(95*nk)}}

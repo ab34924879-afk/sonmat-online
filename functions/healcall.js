@@ -99,8 +99,8 @@ function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [1
   });
   async function cast(uid, m) {
     const near = Array.isArray(m.near) ? m.near : []; if (!Number.isInteger(m.sn) || m.sn < 1 || (m.to != null && !okUid(m.to)) || near.length > 8 || !near.every(okUid) || !Number.isInteger(m.l) || m.l < 0 || m.l > 98 || (m.pid && !/^[0-9a-f]{18}$/.test(m.pid))) return no('bad');
-    /* 위치는 트랜잭션 밖에서 먼저 읽는다: 트랜잭션 안에서는 Firestore만 읽고 쓴다 */
-    const who = [...new Set([uid, m.to, ...near].filter(Boolean))], P = m.pid ? await Promise.all(who.map(u => posOf(m.srv, m.l, u))) : [], pos = {}; who.forEach((u, i) => { pos[u] = P[i]; });
+    /* 비상 중단 스위치와 위치는 둘 다 싱가포르에 있어 한꺼번에 읽는다. 트랜잭션 밖에서 먼저 읽는다: 트랜잭션 안에서는 Firestore만 읽고 쓴다 */
+    const who = [...new Set([uid, m.to, ...near].filter(Boolean))], [off, ...P] = await Promise.all([isOff(5000), ...(m.pid ? who.map(u => posOf(m.srv, m.l, u)) : [])]), pos = {}; if (off) return no('off'); who.forEach((u, i) => { pos[u] = P[i]; });
     let sent = null; if (fault.before) await fault.before();
     const r = await fs.runTransaction(async t => {
       sent = null; const [a, p] = await t.getAll(hs(uid), pt(m.pid || '-')); if (!a.exists || a.data().ses !== m.ses) return no('session'); const h = a.data(), at = now(), rt = H.tally(h, at); if (!rt) return no('rate'); h.rt = rt;
@@ -118,7 +118,7 @@ function make({ fs, db, now = Date.now, rnd = Math.random, fault = {}, wait = [1
     if (!uid) return no('auth'); if (!m || typeof m != 'object' || !SRVS.includes(m.srv) || (m.a !== 'cast' && !Object.prototype.hasOwnProperty.call(act, m.a)) || JSON.stringify(m).length > 2000) return no('bad');
     /* 몰아치는 요청은 Firestore까지 가기 전에 여기서 먼저 막는다. 정확한 횟수는 트랜잭션이 센다 */
     const sec = Math.floor(now() / 1000), q = SEEN.get(uid); if (q && q[0] === sec) { if (++q[1] > H.RATE) return no('rate'); } else { if (SEEN.size > 5000) SEEN.clear(); SEEN.set(uid, [sec, 1]); }
-    if (m.a === 'cast') return await isOff(5000) ? no('off') : cast(uid, m);
+    if (m.a === 'cast') return cast(uid, m);
     if (m.a === 'open') return act.open(uid, m);
     const r = await guarded(uid, m, (t, h) => act[m.a](uid, m, t, h)); if (r.tell) { await tell(m.srv, r.tell); delete r.tell; } return r;
   }

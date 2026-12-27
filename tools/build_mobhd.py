@@ -11,6 +11,7 @@ from torch import nn
 import torch.nn.functional as F
 from PIL import Image,ImageFilter
 S,K,LIM=1.3,.9,.25
+BIG=dict(iboar=1.9,bslime=1.6,ispider=1.6,slime=1.6,mushr=1.6,fwolf=1.5)# small kinds the game shows much larger than they are painted (build 670)
 torch.set_num_threads(int(os.environ.get('THREADS','4')))
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/mobs/'
 class SR(nn.Module):
@@ -57,6 +58,7 @@ def cell(m,c,thin=False):
 if __name__=='__main__':
     M=json.loads(re.search(r'=\s*(\{.*\})',open(HERE+'meta.js').read(),re.S)[1]);m=net(sys.argv[1]);os.makedirs(HERE+'hd',exist_ok=True)
     for t in sys.argv[2:]:
+        S=BIG.get(t,1.3)
         for an in('idle','walk','atk','die'):
             if an not in M[t]:continue
             n,w,h=M[t][an][:3];im=np.asarray(Image.open(f"{HERE}{'soft/' if M[t].get('rim')=='soft' else ''}{t}_{an}.webp").convert('RGBA'));W,H=int(np.ceil(w*S)),int(np.ceil(h*S));O=np.zeros((5*H,n*W,4),'u1')
@@ -66,4 +68,4 @@ if __name__=='__main__':
             Image.fromarray(O).save(f'{HERE}hd/{t}_{an}.webp',quality=90,method=5)
         print(t,flush=True)
     L=sorted({f.rsplit('_',1)[0] for f in os.listdir(HERE+'hd') if f.endswith('.webp')})
-    open(HERE+'hd.js','w').write(f'/* made by tools/build_mobhd.py: these monsters have {S} times larger, sharper sheets in art/mobs/hd */\nwindow.MOBART_HD={{s:{S},t:{json.dumps(L)}}};\n')
+    open(HERE+'hd.js','w').write(f'/* made by tools/build_mobhd.py: these monsters have s (or k, by kind) times larger, sharper sheets in art/mobs/hd */\nwindow.MOBART_HD={{s:1.3,t:{json.dumps(L)},k:{json.dumps({k:v for k,v in BIG.items() if k in L})}}};\n')

@@ -8,7 +8,7 @@ const BON=v.includes('b'),GON=v.includes('g'),SON=v.includes('s'),FON=v.includes
 for(const k of['dbld1','dbld2','tbld1','tbld2','tbld1o','tbld2o','sbld'])META[k+'r']=META[k]||META[k.slice(0,-1)];/* same cells as the originals, which stay as they are */
 const ONE=new Set(['house1','house2','inn','store','guard','hall'].map(k=>'art/town/'+k));for(const k of['smith','armor','potion','sage'])ONE.add('art/shop/low/'+k).add('art/shop/low/'+k+'-o');for(const k of['cottage','house1','house2'])for(const t of['ajar','open'])ONE.add('art/homes/'+k+'-'+t);
 const R=window.RELIEF={ready:!GON,shades:SON,cat:c=>BON&&META[c+'r']?c+'r':c};
-if(GON)for(const[k,tl]of[['sand',6],['pave',4],['road',5],['grass',0],['dry',0],['dark',0],['snow',6],['rock',5],['path',5],['cob',4]]){left++;const im=new Image();im.decoding='async';im.onload=()=>{TEX[k]={im,tl};if(!--left)R.ready=true};im.src='art/field/rl_'+k+'.webp?v=1'}
+if(GON)for(const[k,tl]of[['sand',6],['pave',4],['road',5],['grass',0],['dry',0],['dark',0],['snow',6],['rock',5],['path',5],['cob',4]]){left++;const im=new Image();im.decoding='async';im.onload=async()=>{let b=im;try{b=await createImageBitmap(im)}catch(e){}/* unpacked once, away from the frames: a picture may be unpacked again each time a chunk uses it */TEX[k]={im:b,tl};if(!--left)R.ready=true};im.src='art/field/rl_'+k+'.webp?v=1'}
 
 /* what stands on each 3x3 block, for its shadow: [x0,y0,x1,y1,height] in tiles and world px, straight from the pictures */
 const BOX={dbld1:[[[0,0,2.7,.35,95],[0,0,.4,2.6,80],[.3,.2,2.8,2.6,105],[.8,.7,1.4,1.3,190]],[[.1,.1,2.9,2.8,112],[.5,.3,1.7,1.4,150]],[[.1,.1,2.9,2.9,160],[.3,.3,1.3,1.3,205]],[[.1,.1,2.2,2.8,100],[1.9,.4,2.9,2.7,58]],[[.15,2.05,.75,2.65,150],[2.05,.15,2.65,.75,150]]],
@@ -57,8 +57,11 @@ function*plaza(q,E,{X0,Y0,RP,KH,J,pave,tint,sh,side,joint,stone,hi,lo,kw}){const
     /* light on the edge that faces the sun, shade on the other */const am=(a0+a1)/2,f=-Math.cos(am)*.8-Math.sin(am)*.6;for(const[r,s]of[[ro-.035,f],[ri+.035,-f]]){q.strokeStyle=s>0?'rgba('+hi+','+.6*s+')':'rgba('+lo+','+-.42*s+')';q.lineWidth=1.3;q.beginPath();q.moveTo(...P(a0+.012,r));q.lineTo(...P(a1-.012,r));q.stroke()}}
   q.strokeStyle='rgba('+lo+',.30)';q.lineWidth=2.4;el(ri-.02,-KH);q.stroke();yield q.canvas}
 /* a side canvas over the chunk, and its way onto the chunk in three pieces */
-const sheet=(D,GS)=>{const c=document.createElement('canvas');c.width=D.c.width;c.height=D.c.height;const q=c.getContext('2d');q.scale(GS,GS);q.translate(-D.bx,-D.by);return q};
-function*lay(g,c){for(let k=0;k<3;k++){const h=c.height,a=Math.round(h*k/3),z=Math.round(h*(k+1)/3);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,a,c.width,z-a,0,a,c.width,z-a);g.restore();yield 1}c.width=c.height=0}
+/* a sheet is as large as a chunk (24 MB on a phone), and a field asks for two or three of them: the last two are kept for the next chunk, and let go when no chunk
+   has asked for ten seconds */
+const POOL=[];let PT=0;const back=c=>{if(POOL.length<2){POOL.push(c);clearTimeout(PT);PT=setTimeout(()=>{for(const p of POOL.splice(0))p.width=p.height=0},10000)}else c.width=c.height=0};
+const sheet=(D,GS)=>{const w=D.c.width,h=D.c.height;let c=null;for(let k=POOL.length;k--;)if(POOL[k].width==w&&POOL[k].height==h){c=POOL.splice(k,1)[0];break}if(!c){c=document.createElement('canvas');c.width=w;c.height=h}const q=c.getContext('2d');q.reset?q.reset():c.width=w;q.scale(GS,GS);q.translate(-D.bx,-D.by);return q};
+function*lay(g,c){for(let k=0;k<3;k++){const h=c.height,a=Math.round(h*k/3),z=Math.round(h*(k+1)/3);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,a,c.width,z-a,0,a,c.width,z-a);g.restore();yield 1}back(c)}
 const strips=function*(q,D,GS){const c=q.canvas,h=c.height,bw=c.width/GS;for(let k=0;k<6;k++){const a=Math.round(h*k/6),z=Math.round(h*(k+1)/6);q.fillRect(D.bx,D.by+a/GS,bw,(z-a)/GS);yield c}};/* on whole pixels, so strips meet without a line */
 const isoPat=(q,E,k)=>{const{im,tl}=TEX[k],s=(tl||384)/im.width,p=q.createPattern(im,'repeat');if(!tl){/* plants stand upright on the screen: 384 world px to a picture */p.setTransform(new DOMMatrix([s,0,0,s,0,0]));return p}p.setTransform(new DOMMatrix([E.HW*s,E.HH*s,-E.HW*s,E.HH*s,E.OX,0]));return p};
 /* boxes swept along the light, as one path */

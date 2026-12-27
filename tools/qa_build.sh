@@ -13,6 +13,8 @@ mv "$out/index.html" "$out/game.txt"
 python3 - "$out" "$title" "$(git rev-parse "$ref")" "$base" "$(git rev-parse "$ref:index.html")" "$(git show "$base:version.txt")" $files <<'P'
 import json,sys
 o,t,c,b,s,v,*f=sys.argv[1:]
-json.dump({'name':t,'commit':c,'base':b,'baseBuild':v.strip(),'sha':s,'files':f},open(o+'/manifest.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
+# play.html 은 게임 화면이 직접 부르는 파일의 주소를 바꿉니다. 그 파일들이 스스로 부르는 그림은 폴더에만 담고 extra 에 적습니다
+g=open(o+'/game.txt',encoding='utf8').read(); x=[a for a in f if a!='index.html' and 'src="'+a not in g and a.endswith(('.webp','.png','.jpg'))]; f=[a for a in f if a not in x]
+json.dump({'name':t,'commit':c,'base':b,'baseBuild':v.strip(),'sha':s,'files':f,**({'extra':x} if x else {})},open(o+'/manifest.json','w',encoding='utf8'),ensure_ascii=False,indent=1)
 P
 echo "$out: $files"

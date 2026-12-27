@@ -55,20 +55,25 @@
     /* 누구를 골라도 같은 키: 가장 넓은 경우에 맞춤 (고를 때마다 그림을 다시 줄이지 않음) */const wd=P.map(p=>p.r.l+p.r.r),need=wd.reduce((a,b)=>a+b)*sc+Math.max(...wd)*(1-sc),top=R&&land&&!R.pc?head+4:Math.max(sun,head+4),h=Math.min(foot-top,(land?1:.975)*(x1-x0)/(need*(1-lap)),land?H*(R?.69:.66):R?W*.86:1e4);
     /* 자리: 양 끝은 그림의 실제 경계에 맞추고, 모자란 폭만큼만 겹침. 망토는 왼쪽, 무기는 오른쪽에 있으므로 왼쪽 사람을 앞에 세워 무기를 살리고,
        고른 사람이 왼쪽 이웃의 무기를 덮게 되는 사이는 덜 겹치게 함. 무기를 왼쪽에 든 사람(wl, 별술사 남성)은 왼쪽 이웃과 거의 겹치지 않게 함 */
-    const on=P.findIndex(p=>p.on),J=n>2?[0,1]:[0],E=P[n-1],D=J.map(i=>touch(P[i].r,P[i].k,P[i+1].r,P[i+1].k)*h),free=x1-x0-(P[0].r.l*P[0].k+E.r.r*E.k)*h-D.reduce((a,b)=>a+b),wt=J.map(i=>P[i+1].r.art?.wl?.12:i+1==on&&!P[i].r.art?.wl?.3:1),ws=wt.reduce((a,b)=>a+b);
-    const gap=free>0?J.map(()=>Math.min(free/J.length,h*(n>2?.07:land?.3:.16))):wt.map(w=>free*w/ws);let x=x0+Math.max(0,free-gap.reduce((a,b)=>a+b))*(R&&land?R.pc?.26:.36:.5)+P[0].r.l*P[0].k*h;
-    P.forEach((p,i)=>{if(i)x+=D[i-1]+gap[i-1];p.x=x;p.h=h*p.k;p.f=p.on?foot:foot-back;if(p.cv){const v=fit(p.cv,p.r,p.on,p.h);p.w=v.width/DPR();p.H=v.height/DPR();if(p.r.art)cast(p.cv,p.r,(x-sx)/(foot-sun))}});
+    const put=on=>{const K=P.map((p,i)=>i==on?1:sc),J=n>2?[0,1]:[0],E=P[n-1],D=J.map(i=>touch(P[i].r,K[i],P[i+1].r,K[i+1])*h),free=x1-x0-(P[0].r.l*K[0]+E.r.r*K[n-1])*h-D.reduce((a,b)=>a+b),wt=J.map(i=>P[i+1].r.art?.wl?.12:i+1==on&&!P[i].r.art?.wl?.3:1),ws=wt.reduce((a,b)=>a+b);
+      const gap=free>0?J.map(()=>Math.min(free/J.length,h*(n>2?.07:land?.3:.16))):wt.map(w=>free*w/ws);let x=x0+Math.max(0,free-gap.reduce((a,b)=>a+b))*(R&&land?R.pc?.26:.36:.5)+P[0].r.l*K[0]*h;return{D,X:P.map((p,i)=>i?x+=D[i-1]+gap[i-1]:x)}};
+    const on=P.findIndex(p=>p.on),now=put(on);let X=now.X,PX=X;
+    /* 두 명: 누구를 고르든 같은 자리에 서게 함. 번갈아 고를 때 옆으로 밀리지 않고 제자리에서만 커지고 작아짐. 두 경우의 가운데를 쓰되 화면 끝 여백을 지킴 */
+    if(R&&n==2){const a=put(0),b=put(1);PX=X=[Math.max((a.X[0]+b.X[0])/2,x0+P[0].r.l*h),Math.min((a.X[1]+b.X[1])/2,x1-P[1].r.r*h)];
+      /* 폭이 넓은 두 사람이 폰 세로에서 닿으면, 고르지 않은 쪽만 모자란 만큼 바깥으로 비켜섬 (이름표는 그대로) */
+      const m=Math.min(now.D[0]+4,now.X[1]-now.X[0])-(X[1]-X[0]);if(m>0)X=on==1?[X[0]-m,X[1]]:[X[0],X[1]+m]}
+    P.forEach((p,i)=>{const x=X[i];p.x=x;p.h=h*p.k;p.f=p.on?foot:foot-back;if(p.cv){const v=fit(p.cv,p.r,p.on,p.h);p.w=v.width/DPR();p.H=v.height/DPR();if(p.r.art)cast(p.cv,p.r,(x-sx)/(foot-sun))}});
     /* 이름표끼리 닿지 않게 최소 간격을 지킴 */
     /* 긴 이름은 이름표만 작게 (아래 정보 칸에는 그대로 크게 나옴) */
     const cap=R?R.w-14:(land?x1-x0:W-16)/n-8;if(R)set(box,{'--mir':bw<W?'block':'none','--plw':R.w,'--plh':R.ph});for(const p of P){const b=p.c.querySelector('.plate b'),key=b.textContent+W+'x'+H+'f'+FN;if(b.dataset.fit==key)continue;b.dataset.fit=key;b.style.removeProperty('font-size');b.classList.remove('two');b.style.removeProperty('width');const w=Math.max(b.offsetWidth,b.scrollWidth);if((R?parseFloat(getComputedStyle(b).fontSize)*cap/w<12.5:w>cap*1.35&&!land)&&!/\s/.test(b.textContent)){b.classList.add('two');const hf=Math.ceil(b.textContent.length/2)+(R&&R.w<90?.05:.3);b.style.setProperty('font-size',(R?Math.max(12,Math.min(14,(R.w-(R.w<90?5:8))/hf)):14).toFixed(1)+'px','important');b.style.setProperty('width',hf+'em');ask()}else if(w>cap)b.style.setProperty('font-size',Math.max(10,parseFloat(getComputedStyle(b).fontSize)*cap/w).toFixed(1)+'px','important')}
     {const t=R?ov.querySelector('.e4Wpn b'):ov.querySelector('.csInfo h3');const key=W+'x'+H+'f'+FN+(R&&t?t.textContent:'');if(t&&t.dataset.fit!=key){t.dataset.fit=key;t.style.removeProperty('font-size');if(t.scrollWidth>t.clientWidth)t.style.setProperty('font-size',Math.floor(parseFloat(getComputedStyle(t).fontSize)*t.clientWidth/t.scrollWidth*.98)+'px','important')}}
-    const pw=P.map(p=>R?R.w/2:p.c.querySelector('.plate').offsetWidth/2),q=P.map(p=>p.x),pg=box.classList.contains('nar')?4:land?14:11;for(let u=0;u<12;u++){for(let i=0;i<n-1;i++){const m=pw[i]+pw[i+1]+pg-(q[i+1]-q[i]);if(m>0){q[i]-=m/2;q[i+1]+=m/2}}q[0]=Math.max(q[0],pw[0]+8);q[n-1]=Math.min(q[n-1],(R&&land?x1+8:land?W*(LOOK?.665:.69):W)-pw[n-1]-8)}
+    const pw=P.map(p=>R?R.w/2:p.c.querySelector('.plate').offsetWidth/2),q=[...PX],pg=box.classList.contains('nar')?4:land?14:11;for(let u=0;u<12;u++){for(let i=0;i<n-1;i++){const m=pw[i]+pw[i+1]+pg-(q[i+1]-q[i]);if(m>0){q[i]-=m/2;q[i+1]+=m/2}}q[0]=Math.max(q[0],pw[0]+8);q[n-1]=Math.min(q[n-1],(R&&land?x1+8:land?W*(LOOK?.665:.69):W)-pw[n-1]-8)}
     const py=R?R.y:foot+(land?Math.max(12,h*.045):Math.max(14,h*.05));
     const dp=DPR(),rd=v=>Math.round(v*dp)/dp,still=lay.key!=W+'x'+H||matchMedia('(prefers-reduced-motion:reduce)').matches;lay.key=W+'x'+H;
     P.forEach((p,i)=>{const a=rd(i?(P[i-1].x+p.x)/2:Math.max(0,x0)),b=i<n-1?(p.x+P[i+1].x)/2:x1,t=rd(foot-h-4),F=p.r.F,s=p.h/F.fig,o={'--sl':a,'--sw':b-a,'--st':t,'--sh':py+(R?R.ph:44)-t,'--cx':p.x-a,'--px':q[i]-a,'--py':py-t,'--z':String(p.on?5:4-i)};
       if(p.cv)Object.assign(o,{'--cl':rd(p.x-p.w/2)-a,'--ct':rd(p.f-F.gy*s)-t,'--cw':p.w,'--ch':p.H,'--ul':p.x-a+(SH.x-F.w/2)*s,'--ut':p.f-t+(SH.y-F.gy)*s,'--uw':SH.w*s,'--uh':SH.h*s});set(p.c,o);
       /* 고를 때 0.2초 동안 발을 기준으로 자리와 크기가 이어짐. 그림자도 같은 묶음이라 발에 붙어 움직임 */
-      const z=p.r.at,fig=p.c.querySelector('.fig');p.r.at={x:p.x,f:p.f,h:p.h};if(p.cv&&z&&!still&&fig.animate&&(Math.abs(z.x-p.x)>.5||Math.abs(z.h-p.h)>.5)){fig.style.transformOrigin=`${p.x-a}px ${p.f-t}px`;fig.animate([{transform:`translate(${z.x-p.x}px,${z.f-p.f}px) scale(${z.h/p.h})`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'})}});
+      const z=p.r.at,fig=p.c.querySelector('.fig');p.r.at={x:p.x,f:p.f,h:p.h};if(p.cv&&z&&!still&&fig.animate&&(Math.abs(z.x-p.x)>.5||Math.abs(z.h-p.h)>.5)){fig.style.transformOrigin=`${p.x-a}px ${p.f-t}px`;/* transform 은 이전 선택창의 !important 규칙에 막혀 움직임이 보이지 않으므로 translate 와 scale 을 씀 */fig.animate([{translate:`${z.x-p.x}px ${z.f-p.f}px`,scale:String(z.h/p.h)},{translate:'0px 0px',scale:'1'}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'})}});
     /* 다음에 고를 때 쓸 크기를 한가할 때 미리 만들어 둠 */
     clearTimeout(lay.t);lay.t=setTimeout(()=>{for(const p of P)if(p.cv&&p.cv.isConnected){fit(p.cv,p.r,!p.on,p.h/p.k*(p.on?sc:1))}},260)}
   /* 사냥한 시간이 남은 장비: 그 캐릭터가 실제로 입고 있는 장비와 무기 이름, 강화 수치 (저장된 값을 읽기만 함) */

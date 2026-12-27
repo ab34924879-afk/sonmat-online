@@ -23,15 +23,15 @@ ol,ul{padding-left:1.3em;margin:10px 0}li b.ok{color:#9be28a}li b.no{color:#ffab
 </style></head><body>
 <header><div><h1>캐릭터 선택창 휴대폰 시험 R3</h1></div></header>
 <main>
-<button id="go" class="big">이어서 하기 (약 1분)</button>
+<button id="go" class="big">흔들림 다시 보기 (약 1분)</button>
 <p>삼성 인터넷이나 크롬에서 열고, 폰의 자동 회전을 켜 주세요. 위에 뜨는 안내대로만 하시면 됩니다.</p>
-<p><b>가로 화면은 이미 끝났어요. 남은 것만 하면 됩니다.</b></p><ol><li>저절로 고르고 저절로 화면이 돌아갑니다. 그동안 만지지 않습니다. (약 40초)</li><li>큰 안내가 뜨면 두 캐릭터를 여섯 번 번갈아 누릅니다.</li><li>연습용 캐릭터를 삭제해 보고 바로 취소합니다.</li><li>느낌 세 가지를 고르고 "저장하고 끝내기"를 누르면 끝입니다.</li></ol>
+<p><b>캐릭터를 번갈아 고를 때 화면이 흔들리던 것을 고쳤습니다.</b></p><ol><li>저절로 고르고 저절로 화면이 돌아갑니다. 그동안 만지지 않습니다. (약 40초)</li><li>큰 안내가 뜨면 두 캐릭터를 열 번 번갈아 누르며 흔들리는지 봐 주세요.</li><li>느낌 두 가지를 고르고 "저장하고 끝내기"를 누르면 끝입니다.</li></ol>
 <p>연습용 캐릭터만 나옵니다. 실제 계정과 캐릭터, 게임 서버에는 연결되지 않습니다.</p>
 <div id="res" hidden><h2 id="rt">결과</h2><ol id="tb"></ol><p id="sv" role="status"></p><button id="copy" class="big">결과 복사</button><textarea id="txt" readonly rows="8" aria-label="시험 결과"></textarea></div>
 </main>
 <div id="stage"><div id="fr"></div><div id="bar" role="status"><span id="st"></span><button id="skip" hidden></button></div>
 <div id="gate"><div><p></p><button class="big">확인</button></div></div>
-<div id="ask"><div><h2>마지막으로 세 가지만 골라 주세요</h2><p>화면이 잘리거나 카메라 구멍, 아래 막대에 가려진 곳이 있었나요?</p><div class="r" data-q="cut"><button>없었어요</button><button>있었어요</button></div><p>고를 때 끊기는 느낌이 있었나요?</p><div class="r" data-q="stut"><button>부드러웠어요</button><button>끊겼어요</button></div><p>이 선택창으로 정해도 될까요?</p><div class="r" data-q="ok"><button>좋아요</button><button>고칠 점 있어요</button></div><button id="fin" class="big" style="margin-top:22px">저장하고 끝내기</button></div></div></div>
+<div id="ask"><div><h2>마지막으로 두 가지만 골라 주세요</h2><p>캐릭터를 바꿀 때 화면이 흔들렸나요?</p><div class="r" data-q="shake"><button>안 흔들려요</button><button>아직 흔들려요</button></div><p>이 선택창으로 정해도 될까요?</p><div class="r" data-q="ok"><button>좋아요</button><button>고칠 점 있어요</button></div><button id="fin" class="big" style="margin-top:22px">저장하고 끝내기</button></div></div></div>
 <script>
 {const $=i=>document.getElementById(i),E=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};let R=null,id='',db=null,lock=null,busy=null;
 if(window.claude&&claude.use)claude.use('db').then(d=>db=d).catch(()=>{});
@@ -43,10 +43,11 @@ function stop(){try{screen.orientation.unlock()}catch(e){}document.documentEleme
 /* 한 번에 하나씩 저장하고, 그사이 바뀌면 마지막 내용을 다시 저장. 막히면 쉬었다가 다시 함 */
 function save(){if(!db)return Promise.resolve(false);if(busy){busy.again=true;return busy.p}const me=busy={again:false},r=R,to=id;me.p=(async()=>{let ok;do{me.again=false;ok=false;for(let i=0;i<5&&!ok;i++)try{await db.doc(to).set(JSON.parse(JSON.stringify(r)));ok=true}catch(e){await new Promise(q=>setTimeout(q,1200*(i+1)))}}while(me.again);busy=null;return ok})();return me.p}
 function lines(){const o=[];for(const r of R.rows){if(r.kind=='pick'||r.kind=='idle'||r.kind=='hand')o.push([r.name,(r.picks?r.picks+'번, ':'')+`평균 ${Math.round(r.fps)} FPS, p95 ${r.p95}ms, 가장 긴 장면 ${r.max}ms, 40ms 넘음 ${r.n40}번, 50ms 넘음 ${r.n50}번`+(r.latMid?`, 누름 반응 ${r.latMid}ms`:'')+(r.far!=null?`, 자리 차이 ${r.far}px`:''),r.miss?false:r.n100?false:null]);
+ if(r.kind=='shake')o.push([r.name,`창과 배경과 이름표 움직임 ${r.move}px, 캐릭터는 ${r.mid}장면에 걸쳐 바뀜 (한 장면 최대 ${r.step}%)`,r.move<1&&r.mid>3]);
  if(r.kind=='turn')o.push([r.name,r.n+'번, 자리 차이 '+r.far+'px, '+(r.bad.length?r.bad.join(', '):'잘림 없음')+(r.skipped?' (중간에 넘어감)':''),!r.bad.length&&r.far<2]);
  if(r.kind=='del')o.push([r.name,!r.done?'끝까지 하지 않음':(r.early?'0.6초 안에 누른 '+r.early+'번 '+(r.leak?'막지 못함':'모두 막음'):'0.6초 안에 누르지 않음')+', 취소 '+(r.cancel?'정상':'이상')+', 저장 '+(r.same?'그대로':'바뀜'),r.done?!r.leak&&r.cancel&&r.same:null])}
  const bad=[...new Set(R.snaps.flatMap(s=>s.bad))],nt=[...new Set(R.snaps.flatMap(s=>s.note||[]))],sa=R.snaps.map(s=>s.o+' '+s.sa.join('/')).filter((x,i,a)=>a.indexOf(x)==i);if(R.snaps.length)o.push(['화면 여백',bad.length?bad.join(', '):'가려진 곳 없음 (폰이 알려 준 위/오른쪽/아래/왼쪽 여백 '+sa.join(', ')+')'+(nt.length?', 참고: '+nt.join(', '):''),!bad.length]);
- for(const[k,n]of[['cut','가려진 곳'],['stut','끊기는 느낌'],['ok','결정']])if(R.ans[k])o.push([n,R.ans[k],null]);o.push(['오류',R.errs.length?R.errs.length+'개':'없음',!R.errs.length]);return o}
+ for(const[k,n]of[['shake','흔들림'],['cut','가려진 곳'],['stut','끊기는 느낌'],['ok','결정']])if(R.ans[k])o.push([n,R.ans[k],null]);o.push(['오류',R.errs.length?R.errs.length+'개':'없음',!R.errs.length]);return o}
 function text(){const o=['[손맛 온라인 캐릭터 선택창 휴대폰 시험 R3]',new Date(R.at).toLocaleString('ko-KR'),'기기: '+R.ua.replace(/^Mozilla\/5\.0 /,'').slice(0,130),'화면: '+R.scr+' 배율 '+R.dpr+(R.fs?' (전체 화면)':'')];for(const[k,v]of lines())o.push(k+': '+v);for(const r of R.rows)for(const b of(r.laf||[]).slice(0,3))o.push('  '+r.name+' 긴 장면 '+b.d+'ms: '+b.s.map(s=>s[0]+' '+s[1]+' '+s[2]+'ms').join(', ')+' 배치 '+b.ls+'ms');if(R.errs.length)o.push('오류: '+R.errs.slice(0,5).join(' / '));return o.join('\n')}
 const KO={'.csInfo':'정보 창','.go':'시작 버튼','.e4Mg':'캐릭터 관리','.srvChip':'서버 버튼','.e4Mb':'메뉴','.plate':'이름표','h2.dkLogo':'제목'};
 function show(){$('res').hidden=false;$('rt').textContent=R.complete?'끝났어요. 결과':'중간에 멈춘 결과';$('tb').textContent='';for(const[k,v,g]of lines()){const l=E('li',k+': '),b=E('b',v);if(g!=null)b.className=g?'ok':'no';l.append(b);$('tb').append(l)}$('txt').value=text();$('res').scrollIntoView()}

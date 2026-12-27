@@ -7,6 +7,8 @@ let quit=false,on=null,CL=[];const LAF=[];
 try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.duration>50)LAF.push({t:e.startTime,d:Math.round(e.duration),b:Math.round(e.blockingDuration||0),ls:e.styleAndLayoutStart?Math.round(e.startTime+e.duration-e.styleAndLayoutStart):0,s:(e.scripts||[]).map(s=>[(s.sourceFunctionName||s.invoker||'').slice(0,40),(s.sourceURL||'').split('/').pop().split('?')[0].slice(0,24),Math.round(s.duration)]).sort((a,b)=>b[2]-a[2]).slice(0,3)})})).observe({type:'long-animation-frame',buffered:false})}catch(e){}
 /* 시험 중 게임으로 들어가거나 다른 화면으로 넘어가지 않게 막음. 나머지 누름은 게임이 그대로 받음 */
 let WATCH=null;
+/* 두 번 누르면 게임이 시작돼 시험이 처음부터 다시 돌던 것을 막음 */
+addEventListener('dblclick',e=>{if(e.target.closest&&e.target.closest('#slotOv')){e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const stop=t.matches('#slotOv .csBtns .go')||t.matches('.csSlot.on')||t.matches('.srvChip')||(t.closest('#e4Acc')&&!t.matches('.x'))||(t.matches('.csSlot.empty'));
   if(stop){e.stopImmediatePropagation();e.preventDefault();say({toast:t.matches('.csSlot.on')?'이미 고른 캐릭터예요. 다른 쪽을 눌러 주세요':'시험 화면이라 여기서는 넘어가지 않아요'});return}
   if(e.isTrusted&&t.matches('.csSlot')&&WATCH&&WATCH.pick)WATCH.pick(t,e)},true);
@@ -29,6 +31,17 @@ async function to(k){if(sel()!==k){cols()[k].click();await wait(420)}}
 async function auto(n,name,txt){await to(0);await wait(700);const m=meter();let miss=0,far=0;const base={};for(let i=0;i<n&&!quit;i++){const k=(i+1)%2;m.mark();cols()[k].click();if(i%5==0)say({msg:txt+' '+(i+1)+'/'+n});await wait(470);if(sel()!==k)miss++}
   const r=m.end();/* 자리 재기는 프레임을 잰 뒤에 */for(const k of[0,1]){await to(k);await wait(250);base[k]=snap()}for(let i=0;i<4;i++){const k=i%2;await to(k);await wait(250);far=Math.max(far,diff(base[k],snap()))}
   say({row:Object.assign({name,kind:'pick',miss,far:r1(far)},r),snaps:[base[0],base[1]]});return base}
+/* 바뀌는 도중 흔들림: 그려진 장면마다 정보 창, 시작 버튼, 배경, 이름표 자리를 재서 처음과 가장 많이 벗어난 값. 캐릭터는 한 장면에 커진 비율도 봄 */
+async function shake(n){
+  await to(0);await wait(500);
+  const box=document.querySelector('#slotOv>.box'),ch=new MessageChannel();let go=true,b0=null,mv=0,step=0,h0=0,N=0,mid=0;
+  const big=()=>{const v=[...cols()[1].querySelectorAll('.e4v')].find(e=>e.offsetWidth);return v?v.getBoundingClientRect().height:0};
+  const at=()=>[...['.csInfo','.go'].flatMap(s=>{const q=$$(s)[0]?.getBoundingClientRect();return q?[q.top,q.height]:[]}),...$$('.plate').flatMap(e=>{const q=e.getBoundingClientRect();return[q.left,q.top]}),...['--by','--bx'].map(k=>parseFloat(box.style.getPropertyValue(k)))];
+  ch.port1.onmessage=()=>{const a=at(),h=big();N++;if(!b0){b0=a;h0=h;return}a.forEach((x,i)=>{mv=Math.max(mv,Math.abs(x-b0[i])||0)});if(h&&h0){const d=Math.abs(h/h0-1);if(d>.002)mid++;step=Math.max(step,d)}h0=h};
+  const f=()=>{if(!go)return;ch.port2.postMessage(0);requestAnimationFrame(f)};requestAnimationFrame(f);
+  say({msg:'바뀌는 순간을 재는 중이에요. 만지지 말아 주세요'});
+  for(let i=0;i<n&&!quit;i++){cols()[(i+1)%2].click();await wait(450)}go=false;
+  say({row:{name:(land()?'가로':'세로')+' 바뀌는 순간',kind:'shake',move:r1(mv),step:Math.round(step*100),mid:Math.round(mid/n),frames:N}})}
 /* 2. 손으로 고르기 */
 const hand=n=>new Promise(res=>{let c=0,miss=0;const m=meter(),lat=[];const end=()=>{WATCH=null;const l=lat.sort((a,b)=>a-b);say({row:Object.assign({name:'손으로 고르기',kind:'hand',miss,latMid:l.length?Math.round(l[l.length>>1]):null,latMax:l.length?Math.round(l[l.length-1]):null},m.end()),snaps:[]});res()};on=end;
   WATCH={pick(t,e){const k=cols().indexOf(t);m.mark();requestAnimationFrame(()=>requestAnimationFrame(x=>{lat.push(x-e.timeStamp);if(sel()!==k)miss++}));c++;say({msg:'두 캐릭터를 번갈아 눌러 주세요 '+c+'/'+n});if(c>=n)setTimeout(()=>on===end&&(on=null,end()),600)}};say({msg:'두 캐릭터를 번갈아 눌러 주세요 0/'+n,skip:'넘어가기'})});
@@ -56,10 +69,15 @@ addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.sk
   const gate=t=>new Promise(r=>{on=r;say({gate:t})});
   /* 화면은 바깥 페이지가 저절로 돌림. 못 돌리면 안내를 보고 손으로 돌림 */
   const face=async w=>{if(land()===w)return;say({msg:'폰을 '+(w?'가로':'세로')+'로 돌려 주세요',skip:'돌아가지 않아요',turn:w?'landscape':'portrait'});await turned(w);await wait(1000)};
+  if(q.get('full')){
   if(q.get('land')){await face(true);await auto(N,'가로 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return}
   await face(false);await auto(N,(land()?'가로':'세로')+' 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return;
   await rot(6);if(quit)return;await face(false);
   await gate('이제 직접 눌러 볼 차례예요. 두 캐릭터를 번갈아 여섯 번 눌러 주세요.');await hand(6);if(quit)return;
-  await to(0);await gate('마지막이에요. 연습용 캐릭터를 삭제해 보고 바로 취소합니다. 위에 뜨는 안내를 따라 눌러 주세요.');await del();if(quit)return;say({done:1,errs:window.QA_ERR.slice(0,20),fails:(window.QA_LOG?.실패요청||[]).slice(0,20)})})().catch(e=>say({err:'시험 오류: '+e.message}));
+  await to(0);await gate('마지막이에요. 연습용 캐릭터를 삭제해 보고 바로 취소합니다. 위에 뜨는 안내를 따라 눌러 주세요.');await del();if(quit)return;
+  }else for(const w of[false,true]){
+    await face(w);await shake(8);await auto(20,(land()?'가로':'세로')+' 저절로 고르기','저절로 고르는 중이에요. 만지지 말아 주세요');if(quit)return;
+    if(w){await face(false);await gate('이제 직접 봐 주세요. 두 캐릭터를 번갈아 열 번 누르면서 화면이 흔들리는지 봐 주세요.');await hand(10);if(quit)return}}
+  say({done:1,errs:window.QA_ERR.slice(0,20),fails:(window.QA_LOG?.실패요청||[]).slice(0,20)})})().catch(e=>say({err:'시험 오류: '+e.message}));
 addEventListener('error',e=>e.message&&say({jserr:e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno}));
 })();

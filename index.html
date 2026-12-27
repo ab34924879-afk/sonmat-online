@@ -13927,7 +13927,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
     if(kHold.size&&!blockUI()&&!P.voy&&!P.dead)skHoldTick(dt);
     P.mvK+=((P.moving?1:0)-P.mvK)*Math.min(1,dt*10);
-    if(procKind()&&enhK(INV.eq.w)>=6&&R()<dt*(2+enhK(INV.eq.w)-6)){const pk=procKind();parts.push({x:P.x+(R()-.5)*.35,y:P.y+(R()-.5)*.35,vx:(R()-.5)*.4,vy:(R()-.5)*.4,z:14+R()*26,vz:pk=='wind'?10:30,t:0,life:.45,col:pk=='wind'?(R()<.5?'#ffd870':'#a8e0ff'):pk=='fire'?(R()<.5?'#ffb050':'#ffe090'):R()<.5?'#bfefff':'#ffffff'})}
+    /* b676: the +6 moon bow no longer sheds round dots round the archer (owner: they look odd); its gust on a hit stays. ?galefx=0: the old look */if(procKind()&&!(window.GALEFX&&procKind()=='wind')&&enhK(INV.eq.w)>=6&&R()<dt*(2+enhK(INV.eq.w)-6)){const pk=procKind();parts.push({x:P.x+(R()-.5)*.35,y:P.y+(R()-.5)*.35,vx:(R()-.5)*.4,vy:(R()-.5)*.4,z:14+R()*26,vz:pk=='wind'?10:30,t:0,life:.45,col:pk=='wind'?(R()<.5?'#ffd870':'#a8e0ff'):pk=='fire'?(R()<.5?'#ffb050':'#ffe090'):R()<.5?'#bfefff':'#ffffff'})}
     P.last+=dt;P.saveT=(P.saveT||0)+dt;if(P.saveT>4){P.saveT=0;save()}
     regenTick(dt);if(window.DUEL)DUEL.tick(dt);
     SND.setZone(town(P.x,P.y)?'village':DLAY?'dark':ISL[id(P.x|0,P.y|0)]==1?'volcano':'field');const z=zoneOf(P.x,P.y);if(z!=lastZone){/* the big centre banner only the first time a zone is entered this session; the corner tag always shows where you are */if(lastZone&&started&&!zSeen.has(z))toast(z,true);zSeen.add(z);lastZone=z;$('zone').textContent=z;$('zTag').textContent=z}

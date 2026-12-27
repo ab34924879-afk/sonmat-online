@@ -1,0 +1,6 @@
+<script src="../../../world/stairs.js"></script><script src="painter.js"></script><script>
+for(const id of [31,32,'rail','left','right']){
+const webp=saveCryptPart(id).toDataURL('image/webp',.94).split(',')[1];for(let i=0;i<webp.length;i+=8000)console.error('sprite'+id+':'+webp.slice(i,i+8000))
+}
+console.error('FINISH')
+</script>

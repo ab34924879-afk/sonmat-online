@@ -1,7 +1,8 @@
 /* 공간 점유 엔진 단위 시험. 실행: node tools/space_test.js   (브라우저 없이 world/spacemeta.js, world/space.js 만 읽는다) */
 const fs=require('fs'),path=require('path'),vm=require('vm'),R=path.join(__dirname,'..');
 function boot(q){const w={CROWD:{on:false,width:()=>30,pick:()=>null}};w.window=w;const c=vm.createContext(Object.assign(w,{location:{search:q+(process.env.SPACE_FLAGS||'')},performance,Math,Map,console}));
-  for(const f of['world/spacemeta.js','world/space.js'])vm.runInContext(fs.readFileSync(path.join(R,f),'utf8'),c,{filename:f});
+  if(process.env.SPACE_ORCA)w.ORCA_DEFAULT=+process.env.SPACE_ORCA;/* R22: SPACE_ORCA=3 이면 ORCA 결합으로 같은 시험을 돌린다 */
+  for(const f of['world/spacemeta.js',...(process.env.SPACE_ORCA?['world/orca.js']:[]),'world/space.js'])vm.runInContext(fs.readFileSync(path.join(R,f),'utf8'),c,{filename:f});
   const P={x:100,y:100},wall=[],st={slow:1,layer:0,target:null};const S=c.SPACE;
   const free=(x,y)=>!wall.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]);
   const g={reachStable:true,hwalk:(dx,dy)=>{if(free(P.x+dx,P.y))P.x+=dx;if(free(P.x,P.y+dy))P.y+=dy},P,HW:32,HH:16,free,los:(a,b,x,y)=>{for(let i=1;i<20;i++)if(!free(a+(x-a)*i/20,b+(y-b)*i/20))return false;return true},move:(m,dx,dy)=>{if(free(m.x+dx,m.y))m.x+=dx;if(free(m.x,m.y+dy))m.y+=dy},iso:(x,y)=>[(x-y)*32,(x+y)*16],ZM:()=>1,layer:()=>st.layer,

@@ -1,0 +1,41 @@
+/* 비교용 이동 방식. 게임 엔진 대신 몬스터의 위치를 직접 옮긴다. 시험 장치에서만 쓰고 게임에는 들어가지 않는다.
+   orca       : RVO2 의 ORCA 만 쓴다 (자리 예약 없음, 발 고정 없음)
+   orcalock   : ORCA + 때리는 자리에 닿은 몬스터는 발을 고정하고 남이 모두 비킨다 (자리 예약은 없음)
+   detour     : Recast NavMesh + Detour Crowd (길찾기와 회피를 모두 맡긴다)
+   몸은 화면 공간에서 둥근 원(그림 폭, 긴 몸은 감싸는 원의 0.92)이고 세 방식이 똑같은 크기를 쓴다. 걸음 속도는 게임의 값. */
+window.DRIVE=(kind)=>{const HW=32,HH=16*1.15,hyp=Math.hypot,g=s=>window.__qa(s);let C,A=[],X={},nav=null,crowd=null,ms={준비:0,걸음:0,수:0};
+ const toS=(x,y)=>[(x-y)*HW,(x+y)*HH],toT=(X,Y)=>[(X/HW+Y/HH)/2,(Y/HH-X/HW)/2];const rad=m=>{const s=RIG.shp(m);return(s.r+s.c)*.92};
+ const free=(x,y)=>window.__fr(x,y)&&window.__so(x,y);
+ /* 게임의 걸음처럼 벽 앞에서는 한 축씩 미끄러진다 */const go=(m,u,v)=>{const n=Math.max(1,Math.ceil(hyp(u,v)/.08));for(let i=0;i<n;i++){const a=u/n,b=v/n;if(free(m.x+a,m.y+b)){m.x+=a;m.y+=b}else if(free(m.x+a,m.y))m.x+=a;else if(free(m.x,m.y+b))m.y+=b}};
+ const inR=m=>X.reach&&X.reach(m);
+ const D={ms,async start(L,ST,x){X=x;const t0=performance.now();for(const m of L.concat(ST)){m.__vX=m.__vY=0}
+  if(kind==='detour'){if(!window.__rn){await RN.init();window.__rn=1}/* 게임의 땅(걸을 수 있는 곳)을 화면 공간의 삼각형으로 */const S=.25,cx=x.B[0],cy=x.B[1],pos=[],idx=[];const H=22;for(let i=-H/S;i<H/S;i++)for(let j=-H/S;j<H/S;j++){const a=cx+i*S,b=cy+j*S;if(!free(a,b))continue;const q=pos.length/3;for(const[u,v]of[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]){const p=toS(a+u*S,b+v*S);pos.push(p[0]/32,0,p[1]/32)}idx.push(q,q+2,q+1,q,q+3,q+2)}
+   const t1=performance.now();const r=RN.generateSoloNavMesh(new Float32Array(pos),new Uint32Array(idx),{cs:.1,ch:.2,walkableSlopeAngle:45,walkableHeight:2,walkableClimb:1,walkableRadius:0,maxEdgeLen:40,maxSimplificationError:1,minRegionArea:4,mergeRegionArea:10,maxVertsPerPoly:6,detailSampleDist:0,detailSampleMaxError:1});if(!r.success)throw Error('navmesh '+r.error);nav=r.navMesh;ms.navmesh만들기=+(performance.now()-t1).toFixed(1);const q=new RN.NavMeshQuery(nav);X.q=q;
+   crowd=new RN.Crowd(nav,{maxAgents:L.length+ST.length+2,maxAgentRadius:2.5});for(const m of L.concat(ST)){const p=toS(m.x,m.y),s=ST.includes(m);m.__ag=crowd.addAgent({x:p[0]/32,y:0,z:p[1]/32},{radius:rad(m)/32,height:1,maxAcceleration:60,maxSpeed:s?0:m.t.spd,collisionQueryRange:rad(m)/32*8,pathOptimizationRange:rad(m)/32*20,separationWeight:1,obstacleAvoidanceType:3,updateFlags:31})}
+   const c=toS(x.B[0],x.B[1]);X.goal=q.findClosestPoint({x:c[0]/32,y:0,z:c[1]/32}).point;for(const m of L)m.__ag.requestMoveTarget(X.goal)}
+  ms.준비=+(performance.now()-t0).toFixed(1)},
+ step(L,ST,dt){const t0=performance.now();const all=L.concat(ST).filter(m=>!m.dead);
+  if(kind==='detour'){for(const m of L){if(m.dead){if(m.__ag){crowd.removeAgent(m.__ag);m.__ag=null}continue}const a=m.__ag;if(!a)continue;const v=a.velocity(),l=hyp(v.x,v.z);/* 화면 공간에서 방향마다 다른 걸음을 게임과 같은 칸 속도로 */const t=l>.01?toT(v.x*32,v.z*32):null,k=t?m.t.spd*l/hyp(t[0],t[1]):m.t.spd;const st=inR(m);if(st&&!m.__st){m.__st=1;a.resetMoveTarget()}else if(!st&&m.__st){m.__st=0;a.requestMoveTarget(X.goal)}a.maxSpeed=k}
+   crowd.update(dt);for(const m of L){if(m.dead||!m.__ag)continue;const p=m.__ag.position(),t=toT(p.x*32,p.z*32);m.x=t[0];m.y=t[1]}}
+  else{const V=[];for(const m of all){const p=toS(m.x,m.y);m.__X=p[0];m.__Y=p[1];m.__lk=ST.includes(m)||kind==='orcalock'&&!!inR(m)}
+   for(const m of all){if(m.__lk){V.push([0,0]);continue}const st=inR(m);let px=0,py=0,mx=m.t.spd*45;if(!st){const q=X.down(m.x,m.y,1.2),l=hyp(q[0]-m.x,q[1]-m.y);if(l>1e-6){const p=toS((q[0]-m.x)/l*m.t.spd,(q[1]-m.y)/l*m.t.spd);px=p[0];py=p[1];mx=hyp(px,py)}}
+    const N=[];for(const o of all)if(o!==m){const u=o.__X-m.__X,v=o.__Y-m.__Y,d=hyp(u,v);if(d<rad(m)+rad(o)+mx*2)N.push([d,o,u,v])}N.sort((a,b)=>a[0]-b[0]);ORCA.start();for(const[d,o,u,v]of N.slice(0,10))ORCA.body(u,v,m.__vX,m.__vY,o.__vX,o.__vY,rad(m)+rad(o),2,dt,o.__lk?1:.5);const s=ORCA.solve(px,py,mx);V.push([s.x,s.y])}
+   all.forEach((m,i)=>{const v=V[i];if(m.__lk){m.__vX=m.__vY=0;return}const x=m.x,y=m.y,t=toT(v[0]*dt,v[1]*dt);go(m,t[0],t[1]);const s=toS(m.x-x,m.y-y);m.__vX=s[0]/dt;m.__vY=s[1]/dt})}
+  ms.걸음+=performance.now()-t0;ms.수++},
+ end(){if(crowd){crowd.destroy();nav.destroy();crowd=nav=null}return{준비ms:ms.준비,navmesh만들기ms:ms.navmesh만들기,걸음당ms:+(ms.걸음/Math.max(1,ms.수)).toFixed(3)}}};return D};
+/* 다수 접근 시험: 몬스터 n마리가 한 캐릭터에게 다가와 때린다. 모든 방식에 같은 배치, 같은 시드, 같은 사거리(1.2칸), 같은 잣대.
+   30초부터 6초마다 때리고 있는 한 마리를 없애고 빈자리가 채워지는지 본다. */
+RIG.fight=async o=>{const g=s=>window.__qa(s),G=QA.G,p=g('P'),mobs=g('mobs'),hyp=Math.hypot;await RIG.run({type:'orc',n:1,x:o.x,y:o.y,fps:30,sec:.1});QA.clear();for(let i=mobs.length;i--;)if(!mobs[i].pk&&hyp(mobs[i].x-o.x,mobs[i].y-o.y)<70||mobs[i].qa)mobs.splice(i,1);p.x=o.x;p.y=o.y;G.A.on=false;
+ const R=104,W=R*2+1,D=new Float32Array(W*W).fill(1e9);{const Q=[[R,R]];D[R*W+R]=0;const F=new Int8Array(W*W),fr=(i,j)=>{const k=j*W+i;if(!F[k])F[k]=__fr(o.x+(i-R)*.25,o.y+(j-R)*.25)?1:2;return F[k]===1},B=[Q];for(let q=0;q<B.length;q++)for(const[i,j]of B[q]||[]){const d=D[j*W+i];if(Math.floor(d/.25+1e-6)!==q)continue;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const I=i+a,J=j+b;if(I<0||J<0||I>=W||J>=W||!fr(I,J)||a&&b&&(!fr(i,J)||!fr(I,j)))continue;const e=d+.25*hyp(a,b);if(e<D[J*W+I]-1e-6){D[J*W+I]=e;const z=Math.floor(e/.25+1e-6);(B[z]=B[z]||[]).push([I,J])}}}}
+ const down=(x,y,l)=>{if(hyp(x-o.x,y-o.y)<2.5&&__los(x,y,o.x,o.y))return[o.x,o.y];let i=Math.round((x-o.x)/.25)+R,j=Math.round((y-o.y)/.25)+R,s=0;while(s<l){let b=null,bd=i<0||j<0||i>=W||j>=W?1e9:D[j*W+i];for(let a=-1;a<2;a++)for(let c=-1;c<2;c++){const I=i+a,J=j+c;if(I<0||J<0||I>=W||J>=W)continue;if(D[J*W+I]<bd-1e-6){bd=D[J*W+I];b=[I,J,hyp(a,c)*.25]}}if(!b)break;i=b[0];j=b[1];s+=b[2]}return[o.x+(i-R)*.25,o.y+(j-R)*.25]};
+ const types=o.type.split('+'),L=[],CE=RIG.cells(o.x,o.y,17).filter(c=>c[3]>=5);for(let i=CE.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[CE[i],CE[j]]=[CE[j],CE[i]]}CE.sort((a,b)=>Math.floor(a[2]/3)-Math.floor(b[2]/3));for(const c of CE){if(L.length>=o.n)break;const ty=types[L.length%types.length],t={type:ty},s=RIG.shp(t),x=c[0],y=c[1];let ok=true;for(const m of L){const u=m.x-x,v=m.y-y,q=RIG.shp(m);if(Math.abs(u)+Math.abs(v)<7&&hyp((u-v)*32,(u+v)*18.4)<(s.r+s.c+q.r+q.c)*1.08){ok=false;break}}if(ok)L.push(G.mk(ty,x,y))}
+ const base=m=>g('MELEE_STOP')*__mf(m)+(window.MOBR?MOBR(m):0),reach=m=>{const d=hyp(m.x-o.x,m.y-o.y);return d<=Math.max(base(m),1.2)&&d>=.3&&__los(m.x,m.y,o.x,o.y)};
+ const M=METERX(),S=new Map(L.map(m=>[m,{x:m.x,y:m.y,sw:0,sl:0,cd:0,w:0,wx:m.x,wy:m.y}]));let T=0,step=0,n발=0,최대발=0,att=0,an=0,mx=0,kill=30,kn=0,fill=0,ref=null,ws=0,wt=0,bl=0,over=0;const dt=1/30;const dr=o.kind==='engine'?null:DRIVE(o.kind);if(dr)await dr.start(L,[],{down,reach,B:[o.x,o.y]});const c0=performance.now();let comp=0;
+ while(T<o.sec){window.__dt=dt;step++;p.hp=G.maxHp();p.x=o.x;p.y=o.y;const q0=performance.now();if(dr)dr.step(L,[],dt);else{for(const m of L)if(!m.dead){m.aggro=true;m.st='chase'}g('time+=window.__dt;update(window.__dt)')}comp+=performance.now()-q0;T+=dt;M(L,dt);let a=0;
+  for(const m of L){if(m.dead)continue;const e=S.get(m),d=hyp(m.x-e.x,m.y-e.y);e.x=m.x;e.y=m.y;let sw;if(dr){e.cd-=dt;if(e.sw>0)e.sw-=dt;if(e.cd<=0&&reach(m)){e.cd=m.t.cd;e.sw=.4;e.sl=0;bl++;e.hit=T}sw=e.sw>0&&e.sw<.4-dt/2}else{const k=m.ak||0;if(k>.94&&e.ak<k){e.sl=0;bl++;e.hit=T;sw=false}else sw=k>.05;e.ak=k;if(m.act||m.jz)sw=false}
+   if(sw){e.sl+=d;if(e.sl>최대발)최대발=e.sl;if(e.sl>.02&&e.sl-d<=.02)n발++}if(e.hit!=null&&T-e.hit<m.t.cd*1.15+.3)a++;
+   e.w+=d;if(!(step%60)){if(T>10){wt++;if(e.w>.4&&hyp(m.x-e.wx,m.y-e.wy)<e.w*.25)ws++}e.w=0;e.wx=m.x;e.wy=m.y}}
+  if(T>15){att+=a;an++;mx=Math.max(mx,a)}
+  if(ref){let c=0;for(const m of L)if(!m.dead&&!ref.old.has(m)&&S.get(m).hit!=null&&S.get(m).hit>ref.t)c=1;if(c&&T-ref.t<=5+1.5){fill++;ref=null}else if(T-ref.t>6.5)ref=null}
+  if(T>=kill&&T<o.sec-6.6){kill+=6.6;const F=L.filter(m=>!m.dead&&S.get(m).hit!=null&&T-S.get(m).hit<m.t.cd*1.15+.3);if(F.length){const m=F[Math.floor(Math.random()*F.length)];ref={t:T,old:new Set(F)};kn++;m.dead=true;m.qa=0;const k=mobs.indexOf(m);if(k>=0)mobs.splice(k,1)}}}
+ const r={마리:L.length,동시공격평균:+(att/Math.max(1,an)).toFixed(2),최대:mx,때림:bl,발밀림:n발,최대발밀림:+최대발.toFixed(3),제자리걸음비율:+(ws/Math.max(1,wt)).toFixed(4),죽임:kn,빈자리채움:fill,...M.Z,계산ms:+(comp/step).toFixed(3)};if(dr)Object.assign(r,dr.end());return r};

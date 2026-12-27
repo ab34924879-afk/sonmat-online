@@ -1,7 +1,12 @@
 /* 길막힘 측정 화면. 게임 함수를 바꾸거나 감싸지 않는다: 화면이 그려질 때마다 게임 시각이 얼마나 흘렀는지 보고 관찰기에 알릴 뿐이다.
    통신을 하지 않는다. 집계만 이 기기에 저장하고, 시험자가 직접 내보낸다. */
-(()=>{const KEY='jam-records',NOW='jam-now',q=new URLSearchParams(location.search),LS=localStorage;/* 검수판의 저장 칸: 정식 게임 기록과 섞이지 않는다 */
+(()=>{const q=new URLSearchParams(location.search),REC='jam-rec-6:',NOW='jam-now-6:',/* 구간마다 칸을 따로 쓴다: 여러 탭이 서로 덮어쓰지 않는다 */PERF=q.get('perf')==='1',LS=localStorage;/* 검수판의 저장 칸: 정식 게임 기록과 섞이지 않는다 */
 const read=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{LS.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const keys=p=>{const a=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(k&&k.startsWith(p))a.push(k)}return a.sort()},all=()=>keys(REC).map(k=>read(k,null)).filter(Boolean);
+/* 살아 있는 탭은 제 구간의 자물쇠를 쥐고 있다. 브라우저가 탭이 닫히면 풀어 준다. 자물쇠가 없는 브라우저에서는 마지막 저장이 10분 넘게 지났을 때만 닫힌 것으로 본다 (그 시각은 이 기기 안에서만 쓰고 내보내지 않는다) */
+const LK=navigator_().locks;function navigator_(){return typeof navigator==='undefined'?{}:navigator}
+const hold=id=>{if(LK)LK.request('jam-'+id,()=>new Promise(()=>0)).catch(()=>0)};
+const rescue=async()=>{for(const k of keys(NOW)){const id=k.slice(NOW.length),take=()=>{const v=read(k,null);if(!v||!v.기록||!v.기록.들판)return;/* 읽을 수 없으면 지우지 않고 둔다 */const r=v.기록;if(r.들판.관찰초+r.던전.관찰초>=60&&!LS.getItem(REC+id)&&!write(REC+id,r))return;/* 옮겨 적기에 성공했을 때만 백업을 지운다 */LS.removeItem(k)};const v=read(k,null);if(LK)await LK.request('jam-'+id,{ifAvailable:true},async l=>{if(l)take()});else if(!v||!(Date.now()-v.때<6e5))take()}};rescue();
 const css=document.createElement('style');css.textContent=`#jam{position:fixed;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99990;font:600 13px/1.2 system-ui,sans-serif;color:#fff;display:flex;gap:8px;align-items:center;background:rgba(20,24,30,.82);border-radius:18px;padding:4px 4px 4px 12px;white-space:nowrap}
 @media(max-width:600px){#jam{top:calc(92px + env(safe-area-inset-top))}}
 #jam button,#jamR button{font:600 14px system-ui,sans-serif;border:0;border-radius:15px;padding:8px 13px;min-height:36px;background:#e9eef5;color:#14181e;cursor:pointer}
@@ -12,25 +17,31 @@ document.head.appendChild(css);const el=document.createElement('div');el.id='jam
 for(const e of['pointerdown','mousedown','touchstart','click','keydown'])el.addEventListener(e,x=>x.stopPropagation());
 const id=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(x=>x.toString(16).padStart(2,'0')).join('');
 let J=null,clock,last=0,meta,act=0,px=0,py=0,saveT=0,over=false,P,idle=false,LV=null;
+/* 끝나지 않은 막힘까지 넣어 저장한다. 창을 닫거나 다른 앱으로 넘어갈 때도 저장한다 */let keepT=0;const keep=()=>{if(!over&&J&&!PERF)write(NOW+meta.구간,{때:Date.now(),기록:{...J.report(meta),끝남:false}})};addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});
+/* 성능 비교: 켬 끔 끔 켬 켬 끔 끔 켬, 20초씩. 화면이 다시 그려지는 간격만 잰다 */const ORD=[1,0,0,1,1,0,0,1],FT={1:[],0:[]};let blk=-1,blkT=0,perfOn=true,ft=0;const perf=()=>{const n=performance.now();if(blk<0||n-blkT>=20000){blk++;blkT=n;ft=0;if(blk>=8){over=true;el.remove();showPerf();return}perfOn=!!ORD[blk]}if(ft&&n-blkT>1000&&!document.hidden)FT[perfOn?1:0].push(n-ft);ft=n};
+const stat=a=>{const b=[...a].sort((x,y)=>x-y),p=z=>b.length?+b[Math.min(b.length-1,b.length*z|0)].toFixed(1):0,m=b.reduce((x,y)=>x+y,0)/Math.max(1,b.length);return{프레임수:b.length,평균ms:+m.toFixed(2),초당프레임:+(1000/m).toFixed(1),'상위5%ms':p(.95),'상위1%ms':p(.99),'50ms초과':b.filter(x=>x>50).length}};
+const showPerf=()=>{const a=stat(FT[1]),b=stat(FT[0]),d=document.createElement('div');d.id='jamR';const T={종류:'성능비교',엔진:'R22-54d0810',켬:a,끔:b},row=k=>`<tr><td>${k}</td><td>${b[k]}</td><td>${a[k]}</td></tr>`;d.innerHTML=`<div><h1>성능 비교를 마쳤어요</h1><table><tr><td></td><td>측정기 끔</td><td>측정기 켬</td></tr>${Object.keys(a).map(row).join('')}</table><div>아래 글을 복사해 보내 주세요. 기기 이름이나 개인정보는 없어요.</div><textarea readonly></textarea><div class="b"><button data-k="copy">복사</button></div><div class="m" role="status"></div></div>`;document.body.appendChild(d);wire(d,JSON.stringify(T),null,false)};
 const start=()=>{const g=window.__qa;P=g('P');const mobs=g('mobs');clock=g('(()=>time)');const inn=g('(()=>started&&!P.dead)'),atk=g('(()=>mobs.some(m=>!m.dead&&m.st==="chase"&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)<12))');
  if(!(window.SPACE&&SPACE.on&&window.ORCA)){tx.textContent='R22 엔진이 켜지지 않아 측정할 수 없어요';return}
- J=JAM({mobs,P,free:g('((x,y)=>free(x,y,.3,true))'),meta:SPACEMETA,passes:JAM_PASSES,layer:g('(()=>DLAY)'),here:g('(m=>(m.lay??DLAY)===DLAY&&!m.pk&&!m.folk)')/* 게임의 layOf 는 값을 적어 넣으므로 부르지 않는다 */,budget:.4});
- meta={엔진:'R22-54d0810',구간:id(),유형:q.get('kind')==='narrow'?'좁은길':'자유'};last=clock();px=P.x;py=P.y;act=last;bt.hidden=false;
- const frame=()=>{if(over)return;requestAnimationFrame(frame);const t=clock(),dt=t-last;last=t;if(!(dt>0)||dt>1||!inn())return;
-  if(Math.abs(P.x-px)+Math.abs(P.y-py)>.3){px=P.x;py=P.y;act=t}idle=t-act>60;/* 1분 넘게 가만히 있으면 시간을 세지 않는다 */if(!idle)J.step(dt);
-  if(t-saveT>1){if(atk())act=t;const s=J.live();tx.textContent=(idle?'잠시 멈춤 ':'측정 중 ')+String(s.초/60|0).padStart(2,'0')+':'+String(s.초%60|0).padStart(2,'0');if((s.초|0)%30===0&&s.초>1)write(NOW,J.report(meta));saveT=t}};requestAnimationFrame(frame)};
-const fit=r=>r.부담.평균ms<=.5&&r.부담.상위1퍼센트ms<=4&&r.부담.건너뛴비율<=.1&&r.부담.판정못한비율<=.1/* 이보다 많이 못 봤으면 막힘을 놓쳤을 수 있다 */;
-const stop=()=>{if(over||!J)return;over=true;J.end();const r=J.report(meta);r.기기적합=fit(r);const L=read(KEY,[]);if(r.플레이분>0)L.push(r);const ok=write(KEY,L);LS.removeItem(NOW);el.remove();show(r,L,ok)};
-const show=(r,L,ok)=>{const d=document.createElement('div');d.id='jamR';const n=L.reduce((a,x)=>a+x.플레이분,0),row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
- d.innerHTML=`<div><h1>측정을 끝냈어요</h1><div>이 기기에 모인 기록: ${L.length}개, 총 ${n}분</div>${r.플레이분<1?'<div class="w">1분이 안 돼서 저장하지 않았어요.</div>':''}${ok?'':'<div class="w">이 기기에 저장하지 못했어요. 아래 글을 복사해 두세요.</div>'}${r.기기적합?'':'<div class="w">이 기기에서는 측정기가 무거웠어요. 이 기록은 따로 표시됩니다.</div>'}
- <table>${row('플레이 시간',r.플레이분+'분')}${row('몬스터가 좁은 길을 지나려 한 횟수',r.시도+'회')}${row('양쪽에서 마주침',r.마주침+'회')}${row('실제 길막힘',r.교착.전체+'회')}${row('그중 10초 이상',r.교착['10초이상']+'회')}${row('가장 오래 막힌 시간',r.교착.최대초+'초')}</table>
+ J=JAM({mobs,P,free:g('((x,y)=>free(x,y,.3,true))'),meta:SPACEMETA,passes:JAM_PASSES,layer:g('(()=>DLAY)'),here:g('(m=>(m.lay??DLAY)===DLAY&&!m.pk&&!m.folk)')/* 게임의 layOf 는 값을 적어 넣으므로 부르지 않는다 */,people:g('(()=>NET.list().filter(r=>isFinite(r.dx)&&isFinite(r.dy)&&!(r.v&&r.v.h<=0)).map(r=>({x:r.dx,y:r.dy})))'),budget:.4});
+ /* 실제로 켜진 전투 설정. 주소가 아니라 엔진에게 묻는다. 길막힘 대응은 엔진이 알려 주지 않아 끄는 옵션이 없는지로 본다 */const SET={ORCA:SPACE.hybrid,길막힘대응:SPACE.hybrid>0&&!/[?&]r22jam=0\b/.test(location.search),길터주기:!/[?&]r22out=0\b/.test(location.search)};if(SET.ORCA!==3||!SET.길막힘대응||!SET.길터주기||[...q.keys()].some(k=>!['go','srv','space','cls','lv','enh','kind','perf','r'].includes(k))){tx.textContent='R22 기본 전투 설정이 아니라서 측정할 수 없어요';J=null;return}
+ const MODE={s:'S',e12:'E12'}[SPACE.mode],ASK=q.get('space');if(!MODE||ASK!==SPACE.mode){tx.textContent='사거리 설정이 맞지 않아 측정할 수 없어요';J=null;return}
+ meta={엔진:'R22-54d0810',측정기:JAM_VERSION.판+'-'+JAM_VERSION.지문,전투설정:SET,사거리:MODE,강화:+q.get('enh')||0,직업:q.get('cls'),레벨:+q.get('lv')||0,구간:id(),유형:q.get('kind')==='narrow'?'좁은길':'자유'};hold(meta.구간);last=clock();px=P.x;py=P.y;act=last;bt.hidden=false;
+ const frame=()=>{if(over)return;requestAnimationFrame(frame);const t=clock(),dt=t-last;last=t;if(PERF){perf(t);if(!perfOn){if(dt>0&&J)J.gap(dt);return}}if(!(dt>0)||!inn())return;if(dt>1){J.gap(dt);return}/* 게임 시각이 1초 넘게 뛴 것은 보지 못한 시간이다 */
+  if(Math.abs(P.x-px)+Math.abs(P.y-py)>.3){px=P.x;py=P.y;act=t}{const was=idle;idle=t-act>60;if(idle&&!was)J.pause()}/* 1분 넘게 가만히 있으면 시간을 세지 않는다 */if(!idle)J.step(dt);
+  if(t-saveT>1){if(atk())act=t;const s=J.live();tx.textContent=(idle?'잠시 멈춤 ':'측정 중 ')+String(s.초/60|0).padStart(2,'0')+':'+String(s.초%60|0).padStart(2,'0');if(PERF)tx.textContent=`성능 비교 ${Math.min(8,blk+1)}/8 · 측정기 ${perfOn?'켬':'끔'}`;else if(t-keepT>30){keepT=t;keep()}saveT=t}};requestAnimationFrame(frame)};
+const fit=r=>r.부담.평균ms<=.5&&r.부담.상위1퍼센트ms<=4&&r.부담.관측률>=.9&&r.부담.판정못한비율<=.1&&r.부담.오래못본몬스터===0/* 이보다 많이 못 봤으면 막힘을 놓쳤을 수 있다 */;
+/* 마지막 저장에 실패하면 중간 저장 칸에라도 끝난 기록을 남겨 본다. 그것도 안 되면 앞의 중간 저장이 그대로 남는다 */const keep2=r=>write(NOW+r.구간,{때:0,기록:r});
+const stop=()=>{if(over||!J)return;over=true;J.end();const r=J.report(meta);r.끝남=true;/* 이 구간의 마지막 기록이 중간 저장을 대신한다 */let ok=true;if(r.들판.관찰초+r.던전.관찰초>=60)ok=write(REC+r.구간,r);if(ok)LS.removeItem(NOW+r.구간);else keep2(r);const L=all();el.remove();show(r,L,ok)};
+const show=(r,L,ok)=>{const d=document.createElement('div');d.id='jamR';const sec=x=>x.들판.관찰초+x.던전.관찰초,min=x=>Math.floor(x/60)+'분 '+Math.floor(x%60)+'초',n=L.reduce((a,x)=>a+sec(x),0),row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,F=r.들판,D=r.던전,both=f=>f(F)+f(D);
+ d.innerHTML=`<div><h1>측정을 끝냈어요</h1><div>이 기기에 모인 기록: ${L.length}개, 총 ${min(n)}</div>${sec(r)<60?'<div class="w">1분이 안 돼서 저장하지 않았어요.</div>':''}${ok?'':'<div class="w">이 기기에 저장하지 못했어요. 아래 글을 복사해 두세요.</div>'}${fit(r)?'':'<div class="w">이 기기에서는 측정기가 무거웠거나 못 본 시간이 많았어요. 합칠 때 자동으로 빠집니다.</div>'}
+ <table>${row('근접 사거리',r.사거리)}${row('들판에서 잰 시간',min(F.관찰초))}${row('던전에서 잰 시간',min(D.관찰초))}${row('몬스터가 좁은 길을 지나려 한 횟수 (들판)',F.시도+'회')}${row('양쪽에서 마주침 (들판)',F.마주침+'회')}${row('서로 막힘',both(x=>x.교착.전체)+'회')}${row('그중 10초 이상',both(x=>x.교착['10초이상'])+'회')}${row('10초 넘게 줄 선 일',both(x=>x.긴대기['긴 줄']['10초이상'])+'회')}${row('큰 몬스터가 10초 넘게 막은 일',both(x=>x.긴대기['대형이 막음']['10초이상']+x.긴대기['대형이 싸우며 막음']['10초이상'])+'회')}</table>
  <div>저장되는 내용은 아래가 전부예요. 이름, 계정, 위치, 날짜, 기기 정보는 없고 자동으로 보내지 않아요.</div><textarea readonly></textarea><div class="b"><button data-k="copy">복사</button><button data-k="file">파일로 저장</button><button data-k="again">이어서 측정</button><button data-k="del">이 기기 기록 지우기</button></div><div class="m" role="status"></div></div>`;
- document.body.appendChild(d);const ta=d.querySelector('textarea'),msg=d.querySelector('.m');ta.value=JSON.stringify(L.length?L:[r]);let sure=false;for(const e of['pointerdown','mousedown','touchstart','touchmove','wheel','keydown','contextmenu','selectstart'])d.addEventListener(e,x=>x.stopPropagation());
+ document.body.appendChild(d);wire(d,JSON.stringify(ok||!L.length&&r.들판.관찰초+r.던전.관찰초<60?L:[...L,r]),r.구간,true)};
+const wire=(d,text,name)=>{const ta=d.querySelector('textarea'),msg=d.querySelector('.m');ta.value=text;let sure=false;for(const e of['pointerdown','mousedown','touchstart','touchmove','wheel','keydown','contextmenu','selectstart'])d.addEventListener(e,x=>x.stopPropagation());
  d.addEventListener('click',async e=>{e.stopPropagation();const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(k==='copy'){try{await navigator.clipboard.writeText(ta.value);msg.textContent='복사했어요.'}catch(x){ta.focus();ta.select();msg.textContent=document.execCommand('copy')?'복사했어요.':'글을 길게 눌러 직접 복사해 주세요.'}}
-  if(k==='file'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value],{type:'application/json'}));a.download='jam-'+r.구간+'.json';a.click();msg.textContent='파일로 저장했어요.'}
-  if(k==='again')location.reload();if(k==='del'){if(!sure){sure=true;e.target.textContent='정말 지울까요? 한 번 더 누르세요';return}LS.removeItem(KEY);LS.removeItem(NOW);ta.value='[]';msg.textContent='지웠어요.'}})};
+  if(k==='file'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value],{type:'application/json'}));a.download='jam-'+name+'.json';a.click();msg.textContent='파일로 저장했어요.'}
+  if(k==='again')location.reload();if(k==='del'){if(!sure){sure=true;e.target.textContent='정말 지울까요? 한 번 더 누르세요';return}for(const k of keys(REC))LS.removeItem(k);ta.value='[]';msg.textContent='지웠어요.'}})};
 bt.onclick=stop;
-/* 지난번에 끝내기를 누르지 못하고 닫힌 구간: 마지막 30초 전까지의 집계를 살린다 */
-const left=read(NOW,null);if(left){if(left.플레이분>0){left.기기적합=fit(left);left.중간에닫힘=true;const L=read(KEY,[]);if(!L.some(x=>x.구간===left.구간)){L.push(left);write(KEY,L)}}LS.removeItem(NOW)}
 const w=setInterval(()=>{try{if(window.__qa('started')&&window.JAM&&window.SPACEMETA){clearInterval(w);start()}}catch(e){}},300);
 window.JAM_UI={stop,get j(){return J}}})();

@@ -1,0 +1,2 @@
+const fs=require('fs'),path=require('path'),h=require('crypto').createHash('sha256');for(const f of['observer.js','ui.js','passes.js'])h.update(fs.readFileSync(path.join(__dirname,f)));const want=h.digest('hex').slice(0,8),V=path.join(__dirname,'version.js'),now=require(V).지문;
+if(process.argv.includes('--쓰기')){fs.writeFileSync(V,fs.readFileSync(V,'utf8').replace(/지문:'[0-9a-f]{8}'/,`지문:'${want}'`));console.log('지문',now,'->',want)}else if(now!==want){console.log('FAIL 코드가 바뀌었는데 판이 그대로다',now,want);process.exit(1)}else console.log('PASS 판과 코드가 맞다',require(V).판,want);

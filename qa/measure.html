@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- 브라우저가 이 주소 밖으로 나가는 모든 통신을 막는다 (게임 코드가 무엇을 하든) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self' data: blob:; form-action 'self'; frame-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>손맛 온라인 길막힘 측정</title>
@@ -15,6 +17,7 @@ fieldset{border:0;padding:0;margin:20px 0}legend{font-weight:700;margin-bottom:8
 .o input:checked+span{background:#e9eef5;color:#14181e;border-color:#e9eef5;font-weight:700}.o input:focus-visible+span{outline:3px solid #7fb4ff}
 button{width:100%;font:700 18px system-ui,sans-serif;padding:15px;border:0;border-radius:12px;background:#f2b84b;color:#241a05;cursor:pointer;margin-top:6px}
 .n{color:#aab6c4;font-size:15px;border-top:1px solid #333c48;margin-top:26px;padding-top:16px}.n li{margin-bottom:5px}.n ul{padding-left:20px;margin:0}
+button.s{background:none;color:#eef2f7;border:1px solid #465261;font-size:16px;font-weight:600}
 #e{color:#ffb4a8;font-weight:700}
 </style>
 </head>
@@ -25,8 +28,11 @@ button{width:100%;font:700 18px system-ui,sans-serif;padding:15px;border:0;borde
 <form id="f">
 <fieldset><legend>직업</legend><div class="o"><label><input type="radio" name="cls" value="knight" checked><span>기사</span></label><label><input type="radio" name="cls" value="elf"><span>요정</span></label><label><input type="radio" name="cls" value="mage"><span>법사</span></label></div></fieldset>
 <fieldset><legend>레벨</legend><div class="o"><label><input type="radio" name="lv" value="15"><span>15</span></label><label><input type="radio" name="lv" value="25"><span>25</span></label><label><input type="radio" name="lv" value="30" checked><span>30</span></label><label><input type="radio" name="lv" value="39"><span>39</span></label></div></fieldset>
+<fieldset><legend>무기와 방어구 강화</legend><div class="o"><label><input type="radio" name="enh" value="0" checked><span>강화 없음</span></label><label><input type="radio" name="enh" value="3"><span>모두 +3</span></label></div></fieldset>
+<fieldset><legend>근접 몬스터의 사거리</legend><div class="o"><label><input type="radio" name="space" value="s" checked><span>S (정식판과 같음)</span></label><label><input type="radio" name="space" value="e12"><span>E12 (R22 시험판 기본)</span></label></div></fieldset>
 <fieldset><legend>어디서 사냥할까요?</legend><div class="o"><label><input type="radio" name="kind" value="free" checked><span>가고 싶은 곳</span></label><label><input type="radio" name="kind" value="narrow"><span>좁은 길이 많은 곳</span></label></div></fieldset>
 <button>시작하기</button>
+<button name="perf" value="1" class="s">폰·PC 성능 비교만 하기 (3분)</button>
 </form>
 <p id="e" role="alert"></p>
 <div class="n"><ul><li>연습용 캐릭터로 바로 시작해요. 실제 계정으로 로그인하지 마세요. 진짜 서버에는 연결되지 않습니다.</li><li>저장하는 것은 플레이 시간, 길막힘 횟수, 기다린 시간 같은 합계뿐이에요. 이 기기에만 저장되고 자동으로 보내지 않습니다.</li><li>지금은 PC를 권해요. 느린 폰에서는 측정기가 무거울 수 있습니다.</li></ul></div>
@@ -35,14 +41,20 @@ button{width:100%;font:700 18px system-ui,sans-serif;padding:15px;border:0;borde
 /* 길막힘 측정 전용 페이지. R22 게임 파일은 고치지 않는다. 검수판(play.html)의 띄우는 방법을 그대로 쓰되, 검수 도구 대신 관찰기만 붙인다. */
 (async()=>{const q=new URLSearchParams(location.search),err=t=>{document.getElementById('e').textContent=t};
 const R22='196863cee9e1a22695c24d5fbaf5bf5bdbb3367c';/* R22 54d0810 의 index.html 지문 */
-if(q.get('go')!=='1'){document.getElementById('f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);location.search='?'+new URLSearchParams({go:1,srv:'local',space:'e12',cls:f.get('cls'),lv:f.get('lv'),enh:3,kind:f.get('kind'),r:Date.now()%1e6})};return}
+if(q.get('go')!=='1'){document.getElementById('f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);location.search='?'+new URLSearchParams({go:1,srv:'local',space:f.get('space'),cls:f.get('cls'),lv:f.get('lv'),enh:f.get('enh'),kind:f.get('kind'),...(e.submitter&&e.submitter.name==='perf'?{perf:1}:{}),r:Date.now()%1e6})};return}
 document.getElementById('m').innerHTML='<p>게임을 불러오는 중이에요. 처음에는 조금 걸려요.</p><p id="e" role="alert"></p>';
-if(q.get('srv')!=='local'||q.get('build')||q.get('login')||q.get('space')!=='e12')return err('주소가 달라요. 처음 화면에서 다시 시작해 주세요.');
+/* 정해 둔 옵션과 값만 받는다. ORCA 방식, 길막힘 대응처럼 전투를 바꾸는 옵션이 하나라도 붙으면 시작하지 않는다 */
+const OK={go:['1'],srv:['local'],space:['s','e12'],cls:['knight','elf','mage'],lv:['15','25','30','39'],enh:['0','3'],kind:['free','narrow'],perf:['1'],r:null};
+{const seen=new Set();for(const[k,v]of q){if(!(k in OK)||seen.has(k)||OK[k]&&!OK[k].includes(v)||k==='r'&&!/^\d{1,7}$/.test(v))return err('측정할 수 없는 주소예요 ('+k+'). 처음 화면에서 다시 시작해 주세요.');seen.add(k)}for(const k of['srv','space','cls','lv','enh','kind'])if(!seen.has(k))return err('주소에 빠진 것이 있어요 ('+k+'). 처음 화면에서 다시 시작해 주세요.')}
+/* 전투 엔진 파일도 R22 54d0810 과 한 글자까지 같은지 확인한다 */
+const ENG={"world/space.js": "6c35226ccd6ef26087cb653f1bb2d2fc006d6d75", "world/orca.js": "2eca2ca9d30f194ae79a980f31069240785bedc2", "world/spacemeta.js": "be2e8aa43dd434dc6a644596e82d616f368f99c2"};for(const f in ENG){try{const b=new Uint8Array(await(await fetch('../'+f,{cache:'no-store'})).arrayBuffer()),d=new TextEncoder().encode('blob '+b.length+'\0'),a=new Uint8Array(d.length+b.length);a.set(d);a.set(b,d.length);const s=[...new Uint8Array(await crypto.subtle.digest('SHA-1',a))].map(x=>x.toString(16).padStart(2,'0')).join('');if(s!==ENG[f])return err('R22 전투 엔진이 아니에요: '+f)}catch(x){return err('전투 엔진 파일을 확인하지 못했어요: '+f)}}
 let h;try{const r=await fetch('play.html',{cache:'no-store'});if(!r.ok)throw r.status;h=await r.text()}catch(x){return err('측정판을 불러오지 못했어요 ('+x+')')}
 const a=h.indexOf('<script>'),b=h.lastIndexOf('</'+'script>');let s=h.slice(a+8,b);
+const CSP='<meta http-equiv="Content-Security-Policy" content="'+document.querySelector('meta[http-equiv]').content.replace(/'/g,"\\'")+'">';
 const swap=(x,y)=>{if(s.split(x).length!==2)throw Error(x.slice(0,30));s=s.replace(x,()=>y)};
 try{const v="'+v+'",tag=f=>'<script src="qa/'+f+'?v='+v+'"><\\/script>';
- /* 검수 도구 셋을 빼고 관찰기 셋을 넣는다 */swap("'"+tag('meter.js')+tag('panel.js')+"'+'"+tag('extra.js')+"'","'"+tag('jam/passes.js')+tag('jam/observer.js')+tag('jam/ui.js')+"'");
+ /* 검수 도구 셋을 빼고 관찰기 셋을 넣는다 */swap("'"+tag('meter.js')+tag('panel.js')+"'+'"+tag('extra.js')+"'","'"+tag('jam/version.js')+tag('jam/passes.js')+tag('jam/observer.js')+tag('jam/ui.js')+"'");
+ /* 글꼴은 바깥(Google)에서 받지 않는다. 통신 차단도 게임 문서에 다시 적는다 */swap("h=h.replace('<head>',()=>'<head>","h=h.replace(/<link[^>]*(?:fonts\\.googleapis|fonts\\.gstatic)[^>]*>/g,'');h=h.replace('<head>',()=>'<head>"+CSP);
  swap("if(MAN){if(sha","if(sha!=='"+R22+"')return fail('R22 파일이 아니에요');if(MAN){if(sha")}catch(x){return err('검수판의 모양이 바뀌어 측정할 수 없어요: '+x.message)}
 document.getElementById('m').innerHTML='<div id="m">게임을 불러오는 중이에요.</div>';document.querySelector('main').removeAttribute('id');
 const z=document.createElement('script');z.textContent=s;document.body.appendChild(z)})();

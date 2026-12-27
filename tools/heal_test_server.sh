@@ -24,7 +24,15 @@ if [ "${1:-}" = undo ]; then
   say "되돌렸어요"; exit 0
 fi
 
-[ "$(gcloud billing projects describe "$P" --format='value(billingEnabled)' 2>/dev/null)" = True ] || stop "$P 가 Blaze(종량제) 요금제가 아니거나 확인할 권한이 없어요. 요금제를 직접 정하신 뒤 다시 실행하세요."
+say "   요금제 확인"
+B=$(gcloud billing projects describe "$P" --format='value(billingEnabled)' 2>&1 </dev/null) || true
+case "$B" in
+  True) echo "Blaze(종량제) 맞음";;
+  False|"") stop "$P 는 무료(Spark) 요금제예요. 아무것도 바꾸지 않았어요. 함수를 넣으려면 Blaze가 필요하니 요금제를 먼저 정해 주세요.";;
+  *SERVICE_DISABLED*|*"has not been used"*|*"not enabled"*|*"is disabled"*) echo "결제 확인 기능(Billing API)이 꺼져 있어 요금제를 알 수 없어요. 계속하고, Blaze가 아니면 아래에서 Firebase가 거절해요.";;
+  *PERMISSION_DENIED*|*"does not have permission"*) echo "이 계정에는 결제 정보를 볼 권한이 없어 요금제를 알 수 없어요. 계속하고, Blaze가 아니면 아래에서 Firebase가 거절해요.";;
+  *) printf '%s\n' "$B"; stop "요금제를 확인하지 못했어요. 바로 위 글을 Claude에게 보여 주세요. 아무것도 바꾸지 않았어요.";;
+esac
 LOC=$(gcloud firestore databases describe --database='(default)' --project "$P" --format='value(locationId)')
 [ "$LOC" = "$R" ] || stop "$P 의 Firestore 위치가 서울이 아니라 $LOC 이에요. 이 글을 Claude에게 알려 주세요."
 
@@ -39,7 +47,7 @@ echo '{"name":"heal-test","private":true,"main":"index.js","engines":{"node":"22
 echo "HEAL_DB_URL=$DB" > "$W/fn/.env"
 echo '{"database":{"rules":"rules.json"},"functions":[{"source":"fn","codebase":"healtest"}]}' > "$W/firebase.json"
 cd "$W"; (cd fn && npm install --no-audit --no-fund --silent)
-for i in 1 2 3; do fb deploy --only functions:healtest --force && break; [ $i = 3 ] && stop "함수를 넣지 못했어요. 위 오류를 Claude에게 알려 주세요."; say "처음 넣을 때는 권한이 준비되는 데 시간이 걸려요. 1분 뒤 다시 해요"; sleep 60; done
+for i in 1 2 3; do fb deploy --only functions:healtest --force 2>&1 | tee "$W/deploy.log" && break; grep -qi "blaze" "$W/deploy.log" && stop "$P 가 Blaze(종량제) 요금제가 아니에요. 함수와 규칙은 바뀌지 않았어요."; [ $i = 3 ] && stop "함수를 넣지 못했어요. 위 오류를 Claude에게 알려 주세요."; say "처음 넣을 때는 권한이 준비되는 데 시간이 걸려요. 1분 뒤 다시 해요"; sleep 60; done
 fb deploy --only database
 
 say "4. 기록 자동 삭제와 복구 간격"

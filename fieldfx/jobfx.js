@@ -92,10 +92,6 @@ function spr(cls){if(SPR[cls])return SPR[cls];const p=PAL[cls],S={};
     S.mini=mk(96,96,(g)=>{g.translate(48,48);g.lineCap='round';const L=(col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.arc(0,0,44,0,6.283);g.stroke();g.lineWidth=lw*.8;g.beginPath();g.arc(0,0,36,0,6.283);g.stroke();
       g.beginPath();for(let i=0;i<=5;i++){const a=i*4/5*3.1416-1.5708;g[i?'lineTo':'moveTo'](Math.cos(a)*34,Math.sin(a)*34)}g.stroke()};
       g.save();g.shadowColor=`rgba(${p.c},1)`;g.shadowBlur=3;L(`rgba(${p.c},.8)`,3);g.restore();L(`rgba(${p.l},1)`,1.4)})}
-  /* aurora curtain: one vertical strip per class; each column is a ray of its own strength, a bright sharp lower border, colour climbing to a second hue and fading out at the top */
-  {const A=AUC[cls];S.cur=mk(48,128,(g,w,h)=>{for(let x=0;x<w;x++){const r=.5+.5*Math.abs(Math.sin(x*.71+1.3)*Math.sin(x*.23+.4)),q=g.createLinearGradient(0,h,0,0);
-      q.addColorStop(0,`rgba(${A[0]},${.95*r+.05})`);q.addColorStop(.04,`rgba(${A[1]},${.9*r})`);q.addColorStop(.3,`rgba(${A[1]},${.5*r})`);q.addColorStop(.68,`rgba(${A[2]},${.24*r})`);q.addColorStop(1,`rgba(${A[2]},0)`);
-      g.fillStyle=q;g.fillRect(x,0,1,h)}})}
   return SPR[cls]=S}
 
 /* ---------- state ---------- */
@@ -140,7 +136,8 @@ function back(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0)
 /* front half: over the hero sprite */
 function front(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0);const t=clock()-st.t0,S=spr(st.cls),p=PAL[st.cls],F=fadeOf(st,t);
   ctx.save();ctx.globalCompositeOperation='lighter';
-  if(F>0){if(AUR)aur(st,t,S,1,F);motes(st,t,S,1,F);
+  if(F>0&&AUR)wisps(st,t,1,F);
+  if(F>0&&!AUR){motes(st,t,S,1,F);
     /* the change itself: a short flash on the body as the column peaks, kept small so the new look shows at once */
     {const u=(t-(T_SWAP-.06))/.3;if(u>0&&u<1){const z=26+10*u;img(S.pool,-z,-34-z,z*2,z*2,(1-u)*(1-u)*.75*F);img(S.dot,-6,-60-u*20,12,12,(1-u)*F)}}
     /* class glints at the raised weapon */
@@ -153,12 +150,9 @@ function front(c,lq,mob){const st=get(cur);if(!st)return;ctx=c;lite=!!(mob||lq>0
   }
 /* ---------- ?jobfx=2: lightning on the ground and aurora curtains ---------- */
 function backA(st,t,S,p,F){
-  /* a faint warm patch under the feet, no ring */
-  const pa=(t<.2?t/.2:1)*(1-sm(3.4,T_END,t))*F;ctx.save();ctx.scale(1,.5);img(S.pool,-46,-46,92,92,.22*pa*(1+.8*Math.max(0,1-Math.abs(t-T_DONE)/.35)));ctx.restore();
   arcs(st,t,p,F);
-  aur(st,t,S,-1,F);
-  if(t>=T_DONE)waveA(st,t-T_DONE,S,p,F);
-  motes(st,t,S,-1,F)}
+  wisps(st,t,-1,F);
+  if(t>=T_DONE)waveA(st,t-T_DONE,S,p,F)}
 /* thin jagged current crawling over the ground round the hero, struck again every 70 ms so it flickers like 벼락비 */
 function arcs(st,t,p,F){if(t>2.3)return;const a=F*(t<.08?t/.08:1)*(1-sm(1.6,2.3,t));if(a<=0)return;const R=16+30*eo(t/.7),fr=Math.floor(t/.07),n=lite?5:7,m=lite?11:18;
   for(let i=0;i<n;i++){if(hash(st.seed+i*31+fr*3)<.2)continue;const a0=i/n*6.283+hash(st.seed+i)*.8+t*.3,span=.9+hash(st.seed+i*3)*.6,pts=[];
@@ -167,33 +161,33 @@ function arcs(st,t,p,F){if(t>2.3)return;const a=F*(t<.08?t/.08:1)*(1-sm(1.6,2.3,
     for(let b=0;b<(lite?1:2);b++){const k=3+(fr+i+b*7)%(m-5),q=pts[k],ang=a0+span*k/m+(b?.4:-.4),L=6+hash(fr+i*5+b)*9,o=(hash(fr*3+i+b)-.5)*.9;jag([q,[q[0]+Math.cos(ang+o)*L*.5,q[1]+Math.sin(ang+o)*L*.25],[q[0]+Math.cos(ang)*L,q[1]+Math.sin(ang)*L*.5]],p,a*.75,1.1)}}}
 function jag(pts,p,a,w){ctx.globalAlpha=Math.min(1,a);ctx.lineJoin='miter';ctx.lineCap='round';ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
   ctx.strokeStyle=`rgba(${p.c},.85)`;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle=`rgba(${p.l},1)`;ctx.lineWidth=w*.45;ctx.stroke()}
-/* aurora curtains rising from the ground on a ring round the hero; they close in on the body for the change, open and rise away,
-   and flare up once more at the finish. side -1: the part behind the hero, 1: the part in front (dimmer so the body stays clear) */
-function aur(st,t,S,side,F){const e1=sm(.3,1.15,t)*(1-sm(2.05,2.85,t)),e2=sm(2.92,3.08,t)*(1-sm(3.25,3.95,t)),e=Math.max(e1,e2);if(e<=.01)return;
-  const conv=t<T_SWAP?sm(1.1,T_SWAP,t):1-sm(T_SWAP,2.05,t),two=e2>e1,u2=Math.max(0,t-2.92);
-  const n=lite?2:3,sl=lite?12:20,seed=st.seed,rx=two?30+u2*40:34-13*conv,ry=two?12+u2*14:13-4*conv;
-  /* a few broad curtains that slowly orbit the hero; folds come from a sideways ripple and a brighter crest on each fold */
-  for(let i=0;i<n;i++){const th0=-1.5708+i/n*6.283+hash(seed+i*9)*.5+t*.28,w=2.1+hash(seed+i)*.4,
-      H=two?(80+hash(seed+i*5)*26)*(1+u2*.9):(56+hash(seed+i*5)*28)*sm(.3,1.15,t)*(1+.3*conv)+(t>T_SWAP?(t-T_SWAP)*26:0);
-    for(let k=0;k<sl-1;k++){const a1=th0-w/2+w*k/(sl-1),a2=a1+w/(sl-1),am=(a1+a2)/2,sn=Math.sin(am);if((sn<0?-1:1)!=side)continue;
-      const rip=Math.sin(am*5+t*2.4+i*2)*2.2,x1=Math.cos(a1)*rx+rip,x2=Math.cos(a2)*rx+Math.sin(a2*5+t*2.4+i*2)*2.2,y=sn*ry,mid=Math.sin(Math.PI*(k+.5)/(sl-1)),
-        fold=.55+.45*Math.max(0,Math.cos(am*7+t*2+i)),
-        h=H*(.45+.55*mid)*(1+Math.sin(am*3+t*2.6+i)*.24+Math.sin(am*8-t*3.3+i*2)*.1),
-        al=F*e*Math.pow(mid,.7)*fold*(side>0?.5:1);if(al<=.01||h<2)continue;
-      /* sheared so each slice's foot runs straight to the next one: the lower border is one smooth line, not steps */
-      const y1=Math.sin(a1)*ry,y2=Math.sin(a2)*ry,dx=x2-x1||.01;ctx.globalAlpha=Math.min(1,al);ctx.save();ctx.transform(1,(y2-y1)/dx,0,1,x1,y1);
-      ctx.drawImage(S.cur,(i*11+k*2)%44,0,4,128,dx<0?dx-.6:-.6,-h,Math.abs(dx)+1.2,h);ctx.restore();
-      /* the bright crisp lower border */
-      ctx.globalAlpha=Math.min(1,al*1.1);ctx.strokeStyle=`rgba(${AUC[st.cls][0]},1)`;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}}}
+/* aurora rising like smoke: thin tapered ribbons climb from the ground round the hero, curling as the waves travel up them.
+   Each ribbon is one filled shape with a hard edge and a thin bright leading line, so it stays crisp (no blur, no round blobs).
+   They lean in on the body for the change, open and climb away, and rise once more at the finish.
+   side -1: the part behind the hero, 1: the part in front (dimmer so the body stays clear) */
+function wisps(st,t,side,F){const e1=sm(.25,.9,t)*(1-sm(2.1,2.9,t)),e2=sm(2.92,3.1,t)*(1-sm(3.3,4.0,t)),e=Math.max(e1,e2);if(e<=.01)return;
+  const A=AUC[st.cls],conv=t<T_SWAP?sm(1.0,T_SWAP,t):1-sm(T_SWAP,2.1,t),two=e2>e1,u2=Math.max(0,t-2.92);
+  const n=lite?9:14,m=lite?14:22,seed=st.seed,rx=two?24+u2*26:28-9*conv,ry=two?10+u2*9:11-4*conv;
+  for(let i=0;i<n;i++){const th=i/n*6.283+hash(seed+i*9)*.4+t*.3,sn=Math.sin(th);if((sn<0?-1:1)!=side)continue;
+    const d=.2+hash(seed+i*3)*.5,grow=two?eo((u2-hash(seed+i)*.1)/.5):eo((t-d)/.9);if(grow<=0)continue;
+    const L=(two?66+hash(seed+i*5)*36:56+hash(seed+i*5)*44)*grow*(1+.2*conv)+(!two&&t>T_SWAP?(t-T_SWAP)*18:0),
+      W=1.5+hash(seed+i*7)*1.6,ph=hash(seed+i*13)*6.283,sw=7+hash(seed+i*11)*9,dir=hash(seed+i*17)<.5?-1:1,fq=5+hash(seed+i*19)*3,
+      x0=Math.cos(th)*rx,y0=sn*ry,al=F*e*(side>0?.5:.85);if(al<=.01||L<4)continue;
+    /* centre line: drawn in toward the body while converging; a curl that grows with height and travels upward like smoke */
+    const C=[];for(let k=0;k<=m;k++){const s=k/m,cx=x0*(1-.5*s*(.4+conv))+dir*sw*Math.pow(s,1.1)*Math.sin(s*fq-t*4.2+ph)+sw*.35*s*Math.sin(t*.9+ph),cy=y0-s*L;C.push([cx,cy,s])}
+    const Lf=[],Rt=[];for(let k=0;k<=m;k++){const [cx,cy,s]=C[k],q=C[Math.min(m,k+1)],o=C[Math.max(0,k-1)],tx=q[0]-o[0],ty=q[1]-o[1],ln=Math.hypot(tx,ty)||1,
+        w=W*(s<.12?.3+.7*s/.12:1)*(1+1.1*s)*Math.pow(1-s,.7);Lf.push([cx-ty/ln*w,cy+tx/ln*w]);Rt.push([cx+ty/ln*w,cy-tx/ln*w])}
+    const g=ctx.createLinearGradient(0,y0,0,y0-L);g.addColorStop(0,`rgba(${A[0]},0)`);g.addColorStop(.1,`rgba(${A[0]},.8)`);g.addColorStop(.4,`rgba(${A[1]},.7)`);g.addColorStop(.78,`rgba(${A[2]},.35)`);g.addColorStop(1,`rgba(${A[2]},0)`);
+    ctx.globalAlpha=Math.min(1,al);ctx.fillStyle=g;ctx.beginPath();Lf.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));for(let k=m;k>=0;k--)ctx.lineTo(Rt[k][0],Rt[k][1]);ctx.closePath();ctx.fill();
+    /* a thin bright core keeps each strand crisp */
+    const h=ctx.createLinearGradient(0,y0,0,y0-L);h.addColorStop(0,`rgba(${A[0]},0)`);h.addColorStop(.1,`rgba(${A[0]},1)`);h.addColorStop(.6,`rgba(${A[0]},.55)`);h.addColorStop(1,`rgba(${A[1]},0)`);
+    ctx.strokeStyle=h;ctx.lineWidth=.8;ctx.lineJoin='round';ctx.beginPath();C.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}}
 /* ④ in ?jobfx=2: the current bursts outward over the ground in jagged lines (no rings), with each class's own pieces */
 function waveA(st,u,S,p,F){const v=u/.45;
   if(v<1){const n=lite?7:11,fr=Math.floor(u/.06);for(let i=0;i<n;i++){const a0=i/n*6.283+hash(st.seed+i*7)*.4,r1=14+eo(v)*(70+hash(st.seed+i)*45),pts=[],m=6;
       for(let k=0;k<=m;k++){const r=14+(r1-14)*k/m,aa=a0+(k&&k<m?(hash(st.seed+fr*5+i*11+k)-.5)*.35:0);pts.push([Math.cos(aa)*r,Math.sin(aa)*r*.5])}
       jag(pts,p,(1-v)*F,2.4)}}
-  if(st.cls=='elf'){const n=lite?8:14,w=u/1.0;if(w<1)for(let i=0;i<n;i++){const a=i/n*6.283+hash(st.seed+i)*.4,r=30+eo(w)*(70+hash(st.seed+i*3)*50);
-      ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(1-w)*F;ctx.translate(Math.cos(a)*r,Math.sin(a)*r*.5-eo(w)*30*hash(st.seed+i*5));ctx.rotate(a+w*8);ctx.drawImage(S.leaf[i%3],-7,-2.5,14,5);ctx.restore()}}
-  if(st.cls=='mage'){const n=lite?6:10,s=u/.6;if(s<1)for(let i=0;i<n;i++){const a=i/n*6.283+.3,r=36+eo(s)*85,z=6*(1-s)+2;img(S.star,Math.cos(a)*r-z,Math.sin(a)*r*.5-z-eo(s)*20,z*2,z*2,(1-s)*F)}}
-  if(st.cls=='knight'){const n=lite?5:9,s=u/.7;if(s<1)for(let i=0;i<n;i++){const a=hash(st.seed+i*17)*6.283,r=20+eo(s)*60,z=3;img(S.dot,Math.cos(a)*r-z,Math.sin(a)*r*.5-z-eo(s)*45*hash(st.seed+i),z*2,z*2,(1-s)*F)}}}
+}
 /* glint spots in hero-local game px (S row, raised-weapon frame) */
 const GL={knight:[-6,-60],elf:[2,-36],mage:[-11,-53]};
 

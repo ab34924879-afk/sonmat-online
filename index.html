@@ -1067,7 +1067,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
   var t=Z[k],touch=matchMedia('(pointer:coarse)').matches;
   ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
   var TIPS=['자동사냥은 없어요. 한 번의 클릭과 한 걸음의 거리가 그대로 실력이 됩니다.','밤이 오면 언데드 몬스터가 더 강해져요. 해가 뜨면 다시 약해집니다.',
-    '무기와 방어구는 지금 +3까지 강화할 수 있고, 강화는 반드시 성공해요. 강화 주문서는 약초상에서 팔아요.','레벨 10이 되면 여명기사, 숲그림자, 별술사 가운데 하나로 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
+    '무기와 방어구는 지금 +3까지 강화할 수 있고, 강화는 반드시 성공해요. 강화 주문서는 상점에서 팔지 않고 몬스터가 떨어뜨려요.','레벨 10이 되면 여명기사, 숲그림자, 별술사 가운데 하나로 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
     '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 3개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 누른 채 살짝 끌었다 놓으면, 움직이거나 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
@@ -9797,6 +9797,13 @@ const ISLEDROP={gold:0.6,
   drop(m,row){const put=(o,s)=>drops.push(Object.assign({x:m.x+(R()-.5)*s,y:m.y+(R()-.5)*s,n:1,t:0},o)),p=this.one(row[0]),it=this.one({...row[1],...row[2]});
     if(p)put({...this.item[p],n:m.t.boss?2:1},.8);
     if(it&&!CONS_HOLD.has(it))put({k:'item',it},1.2)}};
+/* 강화 주문서 드롭 (B-270, 운영자 2026-12-27: 상점에서 팔지 않고 몬스터가 떨어뜨림). 드롭률은 시험 후보이며 확정 전.
+   w 무기, a 방어구: 한 마리마다 %. 섬과 본토의 모든 일반 몬스터가 같고, 경비와 우두머리가 부른 부하는 뺌. 다른 드롭과 따로 한 번만 뽑으므로 예전 드롭 확률은 그대로.
+   low: 내 레벨이 lowLv 아래일 때의 배수 (사냥이 느린 견습 때 첫 +3을 돕는다. 몬스터가 아니라 내 레벨로 정하므로 높은 레벨이 초보 사냥터에서 모을 이득은 없음)
+   우두머리는 무기 1/3, 방어구 2/3로 한 장을 꼭 준다 */
+const SCROLLDROP={on:true,w:1,a:3,low:2,lowLv:10,
+  pick(m){if(!this.on||m.t.guard||m.tmp)return null;if(m.t.boss)return R()<1/3?'enh':'aenh';const f=P.lv<this.lowLv?this.low:1,r=R()*100;return r<this.w*f?'enh':r<(this.w+this.a)*f?'aenh':null},
+  drop(m){const k=this.pick(m);if(k)drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:k,n:1,t:0})}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
@@ -9813,6 +9820,7 @@ const RESPF=.5;function kill(m){
   if(isle);else if(m.t.boss)OPTDROP.boss(m.t);else{const ok=OPTDROP.rare(m.t);if(ok){drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:ok,n:1,t:0})}}
   if(m.t.loot){if(!isle){/* b657: nothing on CONS_HOLD (safe scrolls) drops, and nothing takes its place; every other chance is as before */let got=0;for(const[k,c]of m.t.loot)if(OPTDROP.ok(m.t,k)&&R()<c){got++;if(!CONS_HOLD.has(k))drops.push({x:m.x+(R()-.5)*1.4,y:m.y+(R()-.5)*1.4,k:'item',it:k,n:1,t:0})}if(!got&&!CONS_HOLD.has('wsafe'))drops.push({x:m.x+.4,y:m.y,k:'item',it:'wsafe',n:1,t:0})}
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
+  SCROLLDROP.drop(m);
   /* b687 (B-264): the boss's own mark, and now and then its own gear */if(window.BOSSMARK)BOSSMARK.kill(m);
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
@@ -11302,7 +11310,7 @@ const SKN={w:'enh',a:'aenh',j:'jenh'},BSKN={w:'benh',a:'baenh',j:'bjenh'},SFN={w
 let EN={ref:null,scroll:false,safe:false,want:'w',pick:null};
 /* scroll first, then the item: clicking an enhance scroll enters pick mode; the next weapon/armour clicked (bag or worn) is enhanced */
 function safePick(t){const n=CONS[SKN[t]].get(),nb=CONS[BSKN[t]].get();if(n+nb<=0){toast(`안전 주문서는 ${TNM[t]} 강화 주문서(일반 또는 축복)와 함께 써요. 강화 주문서가 없어요`);return}EN.pick=null;startPick(t,n<=0?1:0);EN.psafe=CONS[SFN[t]].get()>0;if(uiShown('invOv'))renderInv()}
-function startPick(t,bl){if(!started||P.dead)return;if(t=='j'&&!opChar()&&NOJ())return;bl=bl?1:0;const sk=bl?(BSKN[t]):(SKN[t]);if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요 (대장간·약초상에서 구입)');return}
+function startPick(t,bl){if(!started||P.dead)return;if(t=='j'&&!opChar()&&NOJ())return;bl=bl?1:0;const sk=bl?(BSKN[t]):(SKN[t]);if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요'+(t=='j'?'':' · 몬스터를 사냥하면 나와요'));return}
   if(EN.pick==t&&EN.bless==bl){EN.pick=null;toast('강화를 취소했어요');if(uiShown('invOv'))renderInv();return}
   EN.pick=t;EN.bless=bl;EN.psafe=CONS[SFN[t]].get()>0;if(uiOpen!='invOv')openInv();else renderInv();toast(`강화할 ${TNM[t]}를 고르세요 · 주문서를 다시 누르거나 ESC로 취소`)}
 function doPick(ref){const t=EN.pick,k=enRefKey(ref);if(!k)return;if(enhType(k)!=t){toast(`${TNM[t]} 강화 주문서는 ${TNM[t]}에만 쓸 수 있어요`);return}if(capped(k)&&!(t=='j'&&!opChar())){capSay();return}/* no attempt at all: the scroll stays in hand for another piece */
@@ -11319,7 +11327,7 @@ function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k)||EN.want/* b627: noth
     `<button class="es safe${EN.safe?' on':''}" data-es="sf" style="${EN.safe?'':'opacity:.7'}">${cicon(k?sf:'wsafe')}<i class="n">${k?hs:''}</i><b>안전 (선택)</b></button>`;
   let r='';if(!k)r='아래에서 강화할 무기나 방어구를 골라 주세요.';else if(capped(k))r=`<span class="ok">${capMsg()}</span>`;
   else{const pc=Math.round(ENH_RATE[e]*100);r=`<b>${nameH(k)}</b> → <b>${gnH('+'+(e+1))}</b> · 성공 확률 <b class="${pc<100?'bad':'ok'}">${pc}%</b><br>`+(risky?(EN.safe?'<span class="sf">안전 주문서 적용: 실패해도 증발하지 않아요</span>':'<span class="bad">실패하면 장비가 증발해요!</span>'):'<span class="ok">반드시 성공해요</span>');
-    if(hv<=0)r+=`<br><span class="bad">${CONS[sk].name}가 없어요 (약초상에서 구입)</span>`;else if(!EN.scroll)r+='<br>강화 주문서 칸을 눌러 넣어 주세요.'}
+    if(hv<=0)r+=`<br><span class="bad">${CONS[sk].name}가 없어요${t=='j'?'':' · 몬스터를 사냥하면 나와요'}</span>`;else if(!EN.scroll)r+='<br>강화 주문서 칸을 눌러 넣어 주세요.'}
   $('enRate').innerHTML=r;$('enGo').disabled=!(k&&!capped(k)&&EN.scroll);
   const list=[];for(const q of['w','a','sh','h','u','c','s','p','g','b','r1','r2','n','e'])if(INV.eq[q]&&enhType(INV.eq[q]))list.push({eq:q});INV.bag.forEach((b,i)=>{if(enhType(b))list.push({b:i})});
   $('enPick').innerHTML=list.map(x=>{const kk=enRefKey(x),on=EN.ref&&((x.eq&&x.eq==EN.ref.eq)||(x.b!=null&&x.b===EN.ref.b));return `<button class="cell${on?' on':''}${x.eq?' eqd':''}" data-er='${JSON.stringify(x)}' title="${nameK(kk)}">${icon(kk)}</button>`}).join('')||'<p class="hint">강화할 수 있는 장비가 없어요.</p>'}
@@ -11327,7 +11335,7 @@ $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data
   if(b.dataset.er){EN.ref=JSON.parse(b.dataset.er);EN.want=enhType(enRefKey(EN.ref));EN.scroll=true;EN.safe=false}
   else if(b.dataset.es=='it'){if(EN.ref){EN.ref=null;EN.scroll=false;EN.safe=false}}
   else if(b.dataset.es=='sc'){if(!enRefKey(EN.ref))toast('먼저 강화할 장비를 고르세요');else{EN.scroll=!EN.scroll;if(EN.scroll&&CONS[SKN[enhType(enRefKey(EN.ref))]].get()<=0)toast('강화 주문서가 없어요')}}
-  else if(b.dataset.es=='sf'){const k=enRefKey(EN.ref);if(!k)toast('먼저 강화할 장비를 고르세요');else{const sf=SFN[enhType(k)];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요 (약초상에서 구입)');else EN.safe=!EN.safe}}
+  else if(b.dataset.es=='sf'){const k=enRefKey(EN.ref);if(!k)toast('먼저 강화할 장비를 고르세요');else{const sf=SFN[enhType(k)];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요');else EN.safe=!EN.safe}}
   renderEnh()});
 $('enGo').onclick=()=>enhance();
 /* floating windows (equipment, bag, skills, enhance) can be dragged by their title bar; the offset is remembered */
@@ -11543,6 +11551,8 @@ let shopStarter=false;
    추후 개방은 아래 명시된 키만 검토해서 제거한다. */
 /* b655: safe scrolls are not sold while no enhancement can fail (cap +3), and b657: they do not drop either (운영자 결정 2026-12-27); owned ones stay */
 const CONS_HOLD=new Set(['wsafe','asafe']);
+/* B-270: 상점에서 팔지 않고 몬스터에게서만 얻는 강화 주문서. 축복받은 것도 같다 (우두머리 드롭은 그대로) */
+const CONS_DROP=new Set(['enh','aenh','benh','baenh']),consSold=k=>!CONS_HOLD.has(k)&&!CONS_DROP.has(k);
 const SHOP_HOLD=new Set([
   'w_shadow','w_great','w_claymore','w_tide','w_rune','w_dragon','bw_gale','bw_moon','st_aurora','st_astral','st_elder','st_constel','st_polar',
   's_silk','p_vigor','p_arcane','c_ember','c_dusk','a_valor','h_valor','g_valor','b_valor','a_dragon','h_dragon','g_dragon','b_dragon','a_gale','h_gale','g_gale','b_gale','a_moon','h_moon','g_moon','b_moon','a_aurora','h_aurora','g_aurora','b_aurora','a_astral','h_astral','g_astral','b_astral','of_orb2','of_book2','of_orb3','of_book3','u_k_atk','u_k_hp','u_k_mp','u_e_atk','u_e_hp','u_e_mp','u_m_atk','u_m_hp','u_m_mp',
@@ -11620,7 +11630,7 @@ function renderShop(kind){
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){let rows='';
-    if(cat=='cons'){for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0'&&!CONS_HOLD.has(k))rows+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k)}
+    if(cat=='cons'){rows='<p class="hint">무기와 방어구 강화 주문서는 팔지 않아요. 몬스터를 사냥하면 나와요.</p>';for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0'&&consSold(k))rows+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k);}
     else for(const[k,it]of Object.entries(ITEMS)){if(!shopCanBuy(k,kind)||!shopMatch(it,cat))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
       rows+=cmpRow(k,buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):''))}
     if(rows)h+=(few?'':`<h4>${label}</h4>`)+rows}
@@ -11669,7 +11679,7 @@ $('qtyBox').addEventListener('click',e=>{e.stopPropagation();const b=e.target.cl
   v.value=b.dataset.qd=='max'?Math.max(1,qInfo().max):Math.max(1,(Math.floor(+v.value)||1)+ +b.dataset.qd);qtyDraw()});
 $('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
-function buyN(t,k,n){const kind=$('shopOv').dataset.kind;if(t=='i'&&!shopCanBuy(k,kind)||t=='c'&&CONS_HOLD.has(k)){shopUnavailable();closeQty();return}const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n;
+function buyN(t,k,n){const kind=$('shopOv').dataset.kind;if(t=='i'&&!shopCanBuy(k,kind)||t=='c'&&!consSold(k)){shopUnavailable();closeQty();return}const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n;
   if(P.gold<cost){toast('금화가 부족합니다');return}
   if(t=='c'){P.gold-=cost;f.add(n);log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
   else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
@@ -11998,7 +12008,7 @@ function showTip(){if(uiOpen=='eqOv')return;if(uiOpen!='invOv'||!sel||!(sel.star
     const sb=it.set?`<br><span class="sx">${[2,3,4].filter(n=>SETS[it.set][n]).map(n=>`세트 ${n}개: ${Object.entries(SETS[it.set][n]).map(([a,v])=>BN[a](v)).join(', ')}`).join('<br>')}</span>`:'';
     const cl=clsOnly(it)?` · ${clsOnly(it)}`:'';
     h=`<div class="tt">${icon(k)}<div><b>${nameH(k)}</b><br><small style="margin:0">${it.kind=='orb'||it.kind=='book'?'보조구':SLOTS[it.slot=='r'?'r1':it.slot].replace(' (왼손)','')} 장비${cl}</small></div></div><div class="ln">${lines.join('<br>')}${sb}</div><small>${it.desc}</small><div class="pr">${it.craftOnly?'제작 시험 전용 · 판매 불가':`팔 때 ${sellPrice(k)} 금화${it.price?` · 상점가 ${it.price}`:''}`}</div><div class="acts">${W?'<button data-tip="off">벗기</button>':'<button data-tip="eq">착용</button>'}<button data-tip="x" class="poor">닫기</button></div>`}
-  else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
+  else{const k=sel.slice(2),c=CONS[k];h=`<div class="tt">${cicon(k)}<div><b>${c.name}</b><br><small style="margin:0">보유 ${c.get()}개${c.key?` · 단축키 ${c.key}`:''}</small></div></div><div class="ln">${c.desc}</div><div class="pr">${CONS_DROP.has(k)?'상점에서 팔지 않아요 · 몬스터를 사냥하면 나와요':c.price?`상점가 ${c.price} 금화`:'상점에서 팔지 않아요'}</div><div class="acts"><button data-tip="use" ${c.get()<=0?'disabled':''}>${CTY[k]||SFT[k]?'강화할 장비 고르기':'사용'}</button><button data-tip="x" class="poor">닫기</button></div>`}
   itTip.innerHTML=h;itTip.hidden=false;if(ui3On()){tipPut3(cell);return}itTip.style.maxHeight='';const r=cell.getBoundingClientRect(),tw=itTip.offsetWidth,th=itTip.offsetHeight;
   let x=r.left-tw-8;if(x<4)x=Math.min(innerWidth-tw-4,r.right+8);let y=Math.max(4,Math.min(innerHeight-th-4,r.top));itTip.style.left=x+'px';itTip.style.top=y+'px'}
 const BN={hp:v=>`체력 +${v}`,mp:v=>`MP +${v}`,atk:v=>`공격력 +${v}`,def:v=>`AC -${v}`,hpr:v=>`체력 회복 +${v}%`,mpr:v=>`MP 회복 +${v}%`,hpf:v=>`체력 회복 +${v}/초`,mpf:v=>`MP 회복 +${v}/초`};
@@ -13320,11 +13330,11 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(!shopCanBuy(k,kind)){shopUnavailable();return}if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
   else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(sellArm!=k){sellArm=k;renderShop(kind);return}
     const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
-  else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
+  else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(!consSold(k)){shopUnavailable();return}if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
   if(EN.pick&&b.dataset.pb!=null){const bl=+b.dataset.pb,sk=bl?(BSKN[EN.pick]):(SKN[EN.pick]);if(CONS[sk].get()<=0)toast(CONS[sk].name+'가 없어요');else EN.bless=bl;renderInv();return}
-  if(EN.pick){if(b.dataset.pe){doPick({eq:b.dataset.pe});return}if(b.dataset.b!=null){doPick({b:+b.dataset.b});return}if(b.dataset.ps!=null){const sf=SFN[EN.pick];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요 (약초상에서 구입)');else EN.psafe=!EN.psafe;renderInv();return}if(b.dataset.pc!=null){EN.pick=null;toast('강화를 취소했어요');renderInv();return}EN.pick=null}
+  if(EN.pick){if(b.dataset.pe){doPick({eq:b.dataset.pe});return}if(b.dataset.b!=null){doPick({b:+b.dataset.b});return}if(b.dataset.ps!=null){const sf=SFN[EN.pick];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요');else EN.psafe=!EN.psafe;renderInv();return}if(b.dataset.pc!=null){EN.pick=null;toast('강화를 취소했어요');renderInv();return}EN.pick=null}
   if(b.dataset.pe){const s='w:'+b.dataset.pe;sel=sel==s?null:s}
   else if(b.dataset.gold){toast(`금화 ${(P.gold||0).toLocaleString()}개 보유 · 나중에 다른 유저와 교환할 때 주고받을 수 있어요`)}
   else if(b.dataset.b!=null){const s='b:'+b.dataset.b;sel=sel==s?null:s}
@@ -14006,7 +14016,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
   }
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
+    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);renderHot();log(`${CONS[d.it].name}를 얻었습니다. (가진 것 ${CONS[d.it].get()}장)`,'#ffe9a8')}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
     if(d.t>60)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}

@@ -15,14 +15,15 @@ function scan(file,f,size=1<<20){const r={n:0,first:null,last:null,h:'',bytes:0,
 function read(file){const L=[],r=scan(file,o=>{L.push(o)});return{L,h:r.h,bytes:r.bytes,bad:r.bad}}
 class Tail{
   /* sync: 줄마다 디스크까지 내려간 것을 확인한다 (전기가 끊겨도 남는다) */
-  constructor(store,file,{sync=true}={}){this.s=store;this.sync=sync;this.err=0;this.n=0;this.d=store.id();const r=scan(file);if(r.n&&r.first.d!==this.d)throw new Error('다른 저장소에서 이어 적던 파일이에요. 새 파일 이름을 쓰세요');if(r.bad&&!/^쓰다/.test(r.bad))throw new Error('이어 적던 파일이 이상해요: '+r.bad);this.fd=fs.openSync(file,'a');if(r.bad)fs.ftruncateSync(this.fd,r.bytes);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */
+  constructor(store,file,{sync=true}={}){this.s=store;this.sync=sync;this.err=0;this.n=0;this.off=this.next=0;this.d=store.id();const r=scan(file);if(r.n&&r.first.d!==this.d)throw new Error('다른 저장소에서 이어 적던 파일이에요. 새 파일 이름을 쓰세요');if(r.bad&&!/^쓰다/.test(r.bad))throw new Error('이어 적던 파일이 이상해요: '+r.bad);this.fd=fs.openSync(file,'a');if(r.bad)fs.ftruncateSync(this.fd,r.bytes);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */
     this.h=r.h;this.at=r.n?r.last.b:-1;this.t=r.n?r.last.t:0;this.size=r.bytes;if(this.at>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');if(this.at!==store.seq())this.catch()}
   put(o){const s=JSON.stringify(Object.assign({d:this.d},o)),h=mark(this.h,s),b=Buffer.from(s+'\t'+h+'\n');try{let k=0;while(k<b.length)k+=fs.writeSync(this.fd,b,k);if(this.sync)fs.fdatasyncSync(this.fd)}catch(e){try{fs.ftruncateSync(this.fd,this.size)}catch(x){}throw e}this.h=h;this.size+=b.length;this.at=o.b;this.t=o.t;this.n++}
   /* 저장소에는 있는데 여기 없는 것을 한 줄로 */
-  catch(){const d=this.s.db,q=(s,...a)=>d.prepare(s).all(...a),from=this.at;this.put({a:from,b:this.s.seq(),t:Date.now(),c:q('SELECT uid,slot,data,t FROM chars WHERE n>?',from).map(r=>[r.uid,r.slot,JSON.parse(r.data),r.t]),l:q('SELECT * FROM ledger WHERE n>?',from).map(r=>[r.id,r.t,r.uid,r.slot,r.kind,r.v]),u:q('SELECT * FROM accounts WHERE n>?',from).map(r=>[r.uid,b64(r.salt),b64(r.hash),r.made])})}
+  catch(){const d=this.s.db,q=(s,...a)=>d.prepare(s).all(...a),from=this.at;let o;/* 읽는 동안 다른 프로그램이 적어도 한 순간의 모습으로 */d.exec('BEGIN');try{o={a:from,b:this.s.seq(),t:Date.now(),c:q('SELECT uid,slot,data,t FROM chars WHERE n>?',from).map(r=>[r.uid,r.slot,JSON.parse(r.data),r.t]),l:q('SELECT * FROM ledger WHERE n>?',from).map(r=>[r.id,r.t,r.uid,r.slot,r.kind,r.v]),u:q('SELECT * FROM accounts WHERE n>?',from).map(r=>[r.uid,b64(r.salt),b64(r.hash),r.made])}}finally{d.exec('COMMIT')}this.put(o)}
   /* 저장이 확정된 바로 뒤에 부른다. 여기 적지 못해도 게임의 저장은 이미 된 것이다: 다음 번에 밀린 것까지 적는다 */
-  add(b,t,c,l,u){try{if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u})}catch(e){if(!this.err++)console.error('이어 적기',e.message)}}
-  close(){fs.closeSync(this.fd)}
+  /* 적지 못하는 동안에는 0.1초에서 5초까지 점점 뜸하게 다시 해 본다: 저장할 때마다 밀린 것을 처음부터 모으면 고장이 길수록 게임이 느려진다 */
+  add(b,t,c,l,u){if(this.off&&Date.now()<this.next)return;try{if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u});this.off=0}catch(e){this.off=Math.min(5000,this.off*2||100);this.next=Date.now()+this.off;if(!this.err++)console.error('이어 적기',e.message)}}
+  close(){try{if(this.at!==this.s.seq())this.catch()}catch(e){console.error('이어 적기: 마지막 것을 적지 못함',e.message)}fs.closeSync(this.fd)}
 }
 /* 복원한 저장소에 얹기. 돌려주는 것: 얹은 줄 수, 어디까지인지, 멈춘 까닭 */
 function replay(store,file){const d=store.db,me=store.id();let at=store.seq(),n=0,why='',T=0;d.exec('BEGIN IMMEDIATE');try{const r=scan(file,o=>{if(o.d!==me){why='이 백업의 저장소에서 이어 적은 파일이 아니에요';return false}if(o.b<=at)return;if(o.a>at){why='백업과 이어 적은 파일 사이가 비어 있어요';return false}

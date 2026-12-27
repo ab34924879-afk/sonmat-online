@@ -1,6 +1,6 @@
 /* R21 전투 시험 장치 (게임 화면 안에서 돈다). 게임 코드는 바꾸지 않고, 게임의 계산 함수 update() 를 정해진 간격으로 부르며 밖에서 잰다.
    몸 크기는 world/spacemeta.js 의 그림 폭. 거리비 = 두 몸 사이 화면 거리 ÷ 두 몸이 맞닿는 거리. 0.85 아래면 몸통 겹침(R1~R20 과 같은 기준), 0.5 아래면 깊은 겹침.
-   흐름 (게임 시간): 0~50초 서서 싸움, 50~80초 걸어서 도망, 80~180초 서서 싸우며 3초마다 앞줄 한 마리를 죽임. 죽은 몬스터는 2초 뒤 먼 곳에서 다시 걸어온다. */
+   흐름 (게임 시간): 0~50초 서서 싸움, 50~80초 걸어서 도망, 80~180초 서서 싸우며 6초마다 앞줄 한 마리를 죽임. 죽은 몬스터는 2초 뒤 먼 곳에서 다시 걸어온다. */
 window.RIG=(()=>{const HW=32,HH=16,YK=1.15,g=s=>window.__qa(s),hyp=Math.hypot,META=window.SPACEMETA;
 const P=()=>g('P');let HB=null;/* 때림을 듣는 곳 */
 const hook=()=>{if(window.__hk)return;window.__hk=1;window.__blow=(m,k,mag,d)=>HB&&HB(m,k,mag,d);g('hurt=(o=>function(m,k=1,mag=0){const h=P.hp;P.hp=1e6;o(m,k,mag);const d=1e6-P.hp;P.hp=h;window.__blow(m,k,mag,d)})(hurt)')};
@@ -46,7 +46,7 @@ async function run(o){hook();const G=QA.G,p=P(),MT=G.MT,dt0=o.jit?null:Math.min(
  const sec=o.sec||180,A1=sec*50/180,A2=sec*80/180;let moved=9,hx=p.x,hy=p.y,ref=null,sum=0,cn=0,mx=0,smp=[],lump=[0,0],wait=0,gaps=[],dists=[];let kill=A2+3,walk=-1,seq=['KeyD','KeyS','KeyA','KeyW'],kn=0,comp=0;const w0=performance.now();
  while(T<sec){const dt=dt0||[1/60,1/60,1/30,1/60,.05,1/60,1/45,1/30][step%8];window.__dt=dt;step++;p.hp=G.maxHp();p.lv=lv;p.xp=0;p.dead=false;
   if(T>=A1&&T<A2){const w=Math.floor((T-A1)/((A2-A1)/8));if(w!==walk){if(walk>=0)key(seq[walk%4],0);walk=w;key(seq[walk%4],1)}}else if(walk>=0){key(seq[walk%4],0);walk=-1;G.stop()}
-  if(T>=kill&&T<sec-4){kill=T+3;const F=front();if(ref)REF.push(ref);ref=null;if(F.length){const m=F[Math.floor(Math.random()*F.length)];const W=L.filter(q=>q!==m&&!q.dead&&!F.includes(q));ref={t:T,x:m.x,y:m.y,n:F.length,w:W.length,near:W.length?Math.min(...W.map(q=>hyp(q.x-m.x,q.y-m.y))):null,old:new Set(F),claim:null,arr:null};window.__k=m;g('kill(window.__k)');m.resp=1e9;m.__back=T+2;kn++;g('drops.length=0')}}
+  if(T>=kill&&T<sec-4){kill=T+6;const F=front();if(ref)REF.push(ref);ref=null;if(F.length){const m=F[Math.floor(Math.random()*F.length)];const W=L.filter(q=>q!==m&&!q.dead&&!F.includes(q));ref={t:T,x:m.x,y:m.y,n:F.length,w:W.length,near:W.length?Math.min(...W.map(q=>hyp(q.x-m.x,q.y-m.y))):null,old:new Set(F),claim:null,arr:null};window.__k=m;g('kill(window.__k)');m.resp=1e9;m.__back=T+2;kn++;g('drops.length=0')}}
   for(const m of L)if(m.dead&&m.__back&&T>=m.__back){for(let q=0;q<40;q++){const c=far[Math.floor(Math.random()*far.length)];if(!c)break;const x=c[0],y=c[1];if(!free(x,y)||!fits(shp(m),x,y,L,1.15))continue;Object.assign(m,{dead:false,x,y,hx:x,hy:y,hp:m.t.hp,st:'chase',aggro:true,fl:0,wt:1,die:0,act:null,ak:0,jz:0});m.__back=0;if(on)SPACE.put(m,'spawn');if(!mobs.includes(m))mobs.push(m);last.delete(m);m.__p=null;break}}
   hx=p.x;hy=p.y;const c0=performance.now();g('time+=window.__dt;update(window.__dt)');comp+=performance.now()-c0;T+=dt;if(hyp(p.x-hx,p.y-hy)>.005)moved=0;else moved+=dt;
   for(const m of L)if(!m.dead&&m.st!=='chase'){m.st='chase';m.aggro=true}

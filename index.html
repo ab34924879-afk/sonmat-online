@@ -12992,7 +12992,7 @@ const has=k=>{const b=B();return!!(b&&b.sk.includes(k))};
 const FX=[];let SANC=null;
 function buff(k,kind,mp,nm,col,c2){if(!need(k))return;if(P.mp<mp)return;P.mp-=mp;addBuff(kind,1,300);SND.play('buffOn');float(P.x,P.y,nm,col,'sm');P.shotT=.4;P.cv='cD';
   skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:c2,fp:1,s:.9});skfx.push({k:'ring',x:P.x,y:P.y,R:1.2,t:0,life:.5,c:c2});
-  const n=lite()?10:18;for(let q=0;q<n;q++)parts.push({x:P.x,y:P.y,vx:Math.cos(q/n*6.28)*1.8,vy:Math.sin(q/n*6.28)*1.8,z:8,vz:45,t:0,life:.6,col:q%2?col:'#ffffff'})}
+  if(window.GALEFX)return;/* b677: no ring of round dots */const n=lite()?10:18;for(let q=0;q<n;q++)parts.push({x:P.x,y:P.y,vx:Math.cos(q/n*6.28)*1.8,vy:Math.sin(q/n*6.28)*1.8,z:8,vz:45,t:0,life:.6,col:q%2?col:'#ffffff'})}
 const stun=(q,s)=>{if(q.t.boss)return;q.hs=Math.max(q.hs||0,s);q.j2r=time+s};
 const mobsIn=(x,y,r)=>FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-x,q.y-y)<r);
 /* map-space facing unit vector */
@@ -13927,7 +13927,7 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();
     if(kHold.size&&!blockUI()&&!P.voy&&!P.dead)skHoldTick(dt);
     P.mvK+=((P.moving?1:0)-P.mvK)*Math.min(1,dt*10);
-    /* b676: the +6 moon bow no longer sheds round dots round the archer (owner: they look odd); its gust on a hit stays. ?galefx=0: the old look */if(procKind()&&!(window.GALEFX&&procKind()=='wind')&&enhK(INV.eq.w)>=6&&R()<dt*(2+enhK(INV.eq.w)-6)){const pk=procKind();parts.push({x:P.x+(R()-.5)*.35,y:P.y+(R()-.5)*.35,vx:(R()-.5)*.4,vy:(R()-.5)*.4,z:14+R()*26,vz:pk=='wind'?10:30,t:0,life:.45,col:pk=='wind'?(R()<.5?'#ffd870':'#a8e0ff'):pk=='fire'?(R()<.5?'#ffb050':'#ffe090'):R()<.5?'#bfefff':'#ffffff'})}
+    /* b676 the moon bow, b677 every such weapon: from +6 it no longer sheds round dots round the hero (owner: they look odd; a new look comes with the enhancement plan). The burst on a hit stays. ?galefx=0: the old look */if(!window.GALEFX&&procKind()&&enhK(INV.eq.w)>=6&&R()<dt*(2+enhK(INV.eq.w)-6)){const pk=procKind();parts.push({x:P.x+(R()-.5)*.35,y:P.y+(R()-.5)*.35,vx:(R()-.5)*.4,vy:(R()-.5)*.4,z:14+R()*26,vz:pk=='wind'?10:30,t:0,life:.45,col:pk=='wind'?(R()<.5?'#ffd870':'#a8e0ff'):pk=='fire'?(R()<.5?'#ffb050':'#ffe090'):R()<.5?'#bfefff':'#ffffff'})}
     P.last+=dt;P.saveT=(P.saveT||0)+dt;if(P.saveT>4){P.saveT=0;save()}
     regenTick(dt);if(window.DUEL)DUEL.tick(dt);
     SND.setZone(town(P.x,P.y)?'village':DLAY?'dark':ISL[id(P.x|0,P.y|0)]==1?'volcano':'field');const z=zoneOf(P.x,P.y);if(z!=lastZone){/* the big centre banner only the first time a zone is entered this session; the corner tag always shows where you are */if(lastZone&&started&&!zSeen.has(z))toast(z,true);zSeen.add(z);lastZone=z;$('zone').textContent=z;$('zTag').textContent=z}

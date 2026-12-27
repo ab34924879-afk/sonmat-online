@@ -21,7 +21,8 @@ let AUR=/[?&]jobfx=2\b/.test(location.search);
    자연스러운 반짝임으로 바꿈. 반짝임은 직업별로 한 번 구운 네 갈래 별빛 그림(가는 빛살, 글로우 없음)을 크기만 바꿔 찍음. */
 let GLT=/[?&]jobfx=3\b/.test(location.search);
 /* ?jobfx=3 바닥 시안 세 가지 (&jfg=a|b|c): a 직업 문양이 빛으로 새겨짐, b 바닥 틈으로 빛이 갈라져 나옴, c 별자리처럼 빛의 선이 이어짐. 없으면 바닥은 반짝임만 */
-let JFG=(/[?&]jfg=([abc])\b/.exec(location.search)||[0,''])[1];
+/* 운영자 선택(2026-12-27): 가(직업 문양). ?jobfx=3 이면 기본으로 가, &jfg=b|c 는 비교용으로 남김 */
+let JFG=(/[?&]jfg=([abc])\b/.exec(location.search)||[0,'a'])[1];
 const AUC={knight:['255,250,222','255,204,84','255,140,80'],elf:['232,255,240','64,228,150','70,200,255'],mage:['246,240,255','150,124,255','236,104,226']};
 const T_SWAP=1.55,T_DONE=3.0,T_END=4.2,T_POSE=3.45,T_IDLE=3.6;
 let clock=()=>performance.now()/1000;

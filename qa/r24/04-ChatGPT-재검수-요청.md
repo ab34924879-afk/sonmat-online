@@ -14,6 +14,7 @@ R23=<R23 폴더> node tools/r24/r23-probe.js
 R23=<R23 폴더> node tools/r24/run2.js 결과.jsonl r22,orc,20,0,240,1 gpt,orc,20,0,240,1 r24,orc,20,0,240,1
 R23=<R23 폴더> node tools/r24/life.js 결과.jsonl
 R23=<R23 폴더> node tools/r24/cpu.js 결과.jsonl 4
+node tools/r24/probe.js r24,orc,40,5,240,46 30 5   # 멈춘 판의 차례와 자리를 적는다
 node tools/r24/shot.js 출력폴더 0 25 orc 20
 ```
 작업 이름은 `방식,종류,마릿수,길목,최대 초,배치` 차례입니다. `playwright`가 필요하고, 시험은 이 컴퓨터 안의 서버만 쓰며 바깥 요청은 막습니다.

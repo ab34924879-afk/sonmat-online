@@ -933,7 +933,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/lanes.js?v=639"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="art/crypt659/crypt.js?v=65902"></script><script src="world/clarity.js?v=560"></script><script src="world/figclear.js?v=583"></script><script src="world/newtown.js?v=7"></script><script src="world/solbig.js?v=620"></script><script src="world/homes.js?v=620"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
@@ -13996,6 +13996,10 @@ function* buildGroundG(D){const BI0=D?D.i0:0,BI1=D?D.i1:N,BJ0=D?D.j0:0,BJ1=D?D.j
   /* CUT: a chunk painted ahead stops here and there, so no share holds a frame up. b549 B-090: SLC also lets the tile loop, the shore pictures
      and the class layers stop on the clock (yield 0), which used to be single shares of 40-50 ms, 0.1 s and more on a phone. Same strokes, same order */
   const CUT=!!(D&&GDRAIN),SLC=CUT&&!/[?&]gslice=0\b/.test(location.search)?10:0;let gtn=0;
+  if(D&&D.crypt&&window.Crypt659?.ready()){
+    yield* Crypt659.area({D,T,O,DUN,N,HW,HH,OX,CAVE,RUIN,start:176*WSC,GS}).pave(g);
+    return;
+  }
   const isW=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&T[id(i,j)]==WATER;if(SH2&&!DLAY)seaInit();
   const dep=new Uint8Array(N*N);for(let j=BJ0;j<BJ1;j++)for(let i=BI0;i<BI1;i++){rT(i,j,1);if(!isW(i,j))continue;let d=1;while(d<4){let near=false;for(let a=-d;a<=d&&!near;a++)for(let b=-d;b<=d;b++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<N&&y<N&&!isW(x,y)){near=true;break}}if(near)break;d++}dep[id(i,j)]=d}
   const dia=(X,Y,s=0)=>{g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+HW+s*2,Y+HH);g.lineTo(X,Y+2*HH+s);g.lineTo(X-HW-s*2,Y+HH);g.closePath()};
@@ -15355,13 +15359,15 @@ function groundInit(){if(GINIT)return;GINIT=1;
      own scale (capped at 2, the resolution the painted props and monsters are stored at) and keep fewer chunks, so the ground memory stays what it was. */
   if(!MOBILE&&GS>1){try{calcZoom()}catch(e){}GS=Math.max(1.4,Math.min(2,ZM*Math.min(2,DPR||1)))}
   const c0=DLAY;if(c0)swapTiles(c0);try{seaInit()}finally{if(c0)swapTiles(c0)}ground.width=ground.height=1}
-const gKey=(cx,cy)=>(DLAY*512+cx)*512+cy;
+// Ground cache only. Keep B2's view of a shared chunk distinct from B1's.
+const cryptView=y=>DLAY===1&&y>=176*WSC&&window.Crypt659?.enabled;
+const gKey=(cx,cy,y=P.y)=>((cryptView(y)?-1:DLAY)*512+cx)*512+cy;
 function gRange(cx,cy){const x0=cx*GCH-OX,x1=x0+GCH,y0=cy*GCH,y1=y0+GCH,d0=Math.floor(x0/HW)-3,d1=Math.ceil(x1/HW)+3,s0=Math.floor(y0/HH)-5,s1=Math.ceil(y1/HH)+3;
   return{i0:Math.max(0,Math.floor((s0+d0)/2)),i1:Math.min(N,Math.ceil((s1+d1)/2)+1),j0:Math.max(0,Math.floor((s0-d1)/2)),j1:Math.min(N,Math.ceil((s1-d0)/2)+1)}}
 /* b472: the painted field art (FIELDART) and the ground painter (FIELDFX + grass texture) can arrive a few seconds after the first chunks are baked.
    Those chunks used the old drawn ground and looked lighter than the rest, depending on load timing. They are now repainted in the background,
    one at a time (screen first), and swapped in when done, so there is no stall */
-const GART=()=>(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0);
+const GART=()=>(DLAY===1&&window.Crypt659?.ready()?16:0)+(window.FIELDART&&FIELDART.ready?1:0)+(window.FIELDFX&&GTX.grass?2:0)+(window.WATERFX&&WATERFX.ready?4:0)+(window.SEAFX&&SEAFX.ready?8:0);
 /* b472 사냥터 바닥 명도: the grass is background, so it should sit a step below the heroes and monsters. Tall grass clumps get a darker,
    calmer copy (made once per picture, no per-frame cost) and the baked tufts lie a little into the ground. ?fieldtone=0 brings back the old look */
 const FTONE=!/[?&]fieldtone=0/.test(location.search);
@@ -15375,8 +15381,8 @@ const GDRAIN=!/[?&]gdrain=0\b/.test(location.search);/* ?gdrain=0 = the way befo
 let CLP=null,DTA=1,CLQF=false;/* the look of the region the player is in; how much of the grit layer shows */
 const GLIM=()=>MOBILE?(GS>1?GSF>1.5&&CLP?7:(GDRAIN?9:8):15):Math.max(9,Math.round(28*(1.4/(CLP&&GSF||GS))*(1.4/(CLP&&GSF||GS)))),GTHR=/[?&]gthrash=1\b/.test(location.search);
 function gGet(cx,cy){const k=gKey(cx,cy),t=GCK.get(k);if(t){GCK.delete(k);GCK.set(k,t)}return t}
-function gStart(cx,cy){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
-  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY};return{k:gKey(cx,cy),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
+function gStart(cx,cy,y=P.y){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;const R=gRange(cx,cy);if(R.i1<=R.i0||R.j1<=R.j0)return null;
+  const c=document.createElement('canvas');const cl=gLook(cx,cy),s=cl&&GSF||GS;c.width=c.height=Math.ceil(GCH*s)+2;const D={c,cl,s0:GS,bx:cx*GCH,by:cy*GCH,i0:R.i0,i1:R.i1,j0:R.j0,j1:R.j1,field:!DLAY,crypt:cryptView(y)};return{k:gKey(cx,cy,y),cx,cy,lay:DLAY,art:GART(),c,D,s,it:buildGroundG(D)}}
 /* one share of a chunk's painting, at that chunk's own scale */
 function gPaint(J){const g=GS;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g}}
 function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
@@ -15408,14 +15414,14 @@ function gDest(){const w=P.warp;if(w)return w.moved?null:w;if(P.voy||P.raft)retu
 /* (W and H are the screen in world px here, as in draw) */
 function gAim(){const d=GAHEAD?gDest():null;if(!d){GPRE=null;return}const nm=[d.lay,d.x,d.y,W|0,H|0].join();if(GPRE&&GPRE.nm===nm)return;
   inLay(d.lay,()=>{const p=freeNear(d.x,d.y),x0=(p.x-p.y)*HW-W/2+OX,y0=(p.x+p.y)*HH-H/2-12+dockPx/ZM/2,L=[],keys=new Set();
-    for(let cy=Math.floor(Math.max(0,y0)/GCH);cy<=Math.floor((Math.min(GH,y0+H)-1)/GCH);cy++)for(let cx=Math.floor(Math.max(0,x0)/GCH);cx<=Math.floor((Math.min(GW,x0+W)-1)/GCH);cx++){L.push([cx,cy,gKey(cx,cy),Math.hypot((cx+.5)*GCH-x0-W/2,(cy+.5)*GCH-y0-H/2)]);keys.add(gKey(cx,cy))}
+    for(let cy=Math.floor(Math.max(0,y0)/GCH);cy<=Math.floor((Math.min(GH,y0+H)-1)/GCH);cy++)for(let cx=Math.floor(Math.max(0,x0)/GCH);cx<=Math.floor((Math.min(GW,x0+W)-1)/GCH);cx++){L.push([cx,cy,gKey(cx,cy,d.y),Math.hypot((cx+.5)*GCH-x0-W/2,(cy+.5)*GCH-y0-H/2)]);keys.add(gKey(cx,cy,d.y))}
     GPRE={nm,lay:d.lay,x:d.x,y:d.y,L:L.sort((a,b)=>a[3]-b[3]),keys,arr:p,warm:null}})}
 /* what stands at the far side is made ready too, one small thing a frame: the stairs, then the sheets of the monsters near the arrival spot */
 function gWarm(){const G=GPRE;if(!G.warm){G.warm=[];if(G.lay&&window.STAIRS&&STAIRS.warm)G.warm.push(()=>STAIRS.warm(32,G.lay),()=>STAIRS.warm(31,G.lay));
     if(window.MOBART){const ty=new Set();for(const m of mobs)if(!m.dead&&layOf(m)===G.lay){const x=m.pk?m.x-PKD:m.x;if(Math.hypot(x-G.arr.x,m.y-G.arr.y)<13)ty.add(m.type)}
       for(const t of ty){const f=()=>{const s=MOBART.sheets(t);if(!s)return f;for(const im of s)G.warm.push(()=>gDrain(im))};G.warm.push(f)}}return true}
   const f=G.warm.shift();if(!f)return false;const again=f();if(again){G.warm.push(again);return false}return true}
-function gNext(){const c=GPRE&&GPRE.L.find(c=>!GCK.has(c[2]));return c?inLay(GPRE.lay,()=>gStart(c[0],c[1])):null}
+function gNext(){const c=GPRE&&GPRE.L.find(c=>!GCK.has(c[2]));return c?inLay(GPRE.lay,()=>gStart(c[0],c[1],GPRE.y)):null}
 /* the light holds a moment longer when the arrival screen is not ready yet (at most 2.5 s) */
 function gHold(w,dt){if(!GINIT||!GPRE||GPRE.lay!==w.lay||GPRE.x!==w.x||GPRE.y!==w.y||!GPRE.L.some(c=>!GCK.has(c[2])))return false;w.hold=(w.hold||0)+dt;return w.hold<2.5}
 function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.height=1}GDC.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);GDC.width=1}

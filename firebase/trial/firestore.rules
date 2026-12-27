@@ -1,4 +1,4 @@
-// 시험 전용 사본: 정식 규칙(firebase/firestore.rules)에 mastery 한 칸만 더한 것. 승인 전에는 배포하지 않는다.
+// 시험 전용 사본: 정식 규칙(firebase/firestore.rules)에 mastery 와 masteryjobs 두 칸만 더한 것. 승인 전에는 배포하지 않는다.
 rules_version = '2';
 
 // 손맛 온라인 · Firestore 보안 규칙 (캐릭터 저장)
@@ -65,6 +65,12 @@ service cloud.firestore {
         allow read: if isGM();
         allow write: if false;
       }
+    }
+
+    // 숙련 기록의 처리 대기 표 (시험 규칙). 서버만 쓰고 운영자만 읽는다.
+    match /masteryjobs/{id} {
+      allow read: if isGM();
+      allow write: if false;
     }
 
     // 그 밖의 모든 경로는 막는다.

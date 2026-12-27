@@ -16,7 +16,8 @@ async function setup(uid, arc, base) {
 const look = async uid => { const d = (await db.doc('mastery/' + uid).get()).data(), a = (await db.collection(`mastery/${uid}/old`).get()).docs.map(x => x.data()); return { d, a, ids: [...Object.values(d.s), ...d.old, ...a].map(o => o.id) }; };
 const same = async (uid, f) => { const g = async () => { const { d, a } = await look(uid); return JSON.stringify([d, a.sort((x, y) => x.id < y.id ? -1 : 1)]); }, b = await g(); await f(); return b === await g(); };
 const full = r => r.ids.length === new Set(r.ids).size && r.d.ar === r.a.length && r.d.old.length <= M.KEEP;
-const wipe = (uid, at, D = db) => onSave(D, uid, raw('첫째', '둘째'), raw('첫째', null), at);
+// 실제처럼 저장에서 먼저 지우고, 그 소식을 서버가 받는다 (서버는 지금 저장도 함께 읽어 살아 있는 캐릭터의 기록은 옮기지 않는다)
+const wipe = async (uid, at, D = db) => { await db.doc('saves/' + uid).set({ data: raw('첫째', null), t: at }); return onSave(D, uid, raw('첫째', '둘째'), raw('첫째', null), at); };
 
 /* 실패하면 다시 한다(정식에서는 저장 감시 함수의 retry 설정이 할 일). 강제 종료된 서버가 쥔 잠금은 저장 서버가 스스로 풀 때까지 남는다 */
 const again = async f => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 60 || e.code !== 10 && !/Transaction is invalid or closed/.test(e.message)) throw e; /* 뒤엣것은 가상 서버가 오래 기다린 트랜잭션을 닫았을 때의 답 */ await new Promise(r => setTimeout(r, 1500)); } };

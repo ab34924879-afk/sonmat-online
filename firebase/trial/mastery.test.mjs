@@ -44,6 +44,10 @@ ok('캐릭터 저장 규칙은 전과 같음', await assertSucceeds(setDoc(doc(m
   ok('이상한 요청 모양은 거절', (await rq('u1', [1])).why === 'op' && (await rq('u1', { ...base, slot: '0' })).why === 'slot');
   const anon = env.unauthenticatedContext().firestore(); ok('로그인하지 않으면 못 읽음', await assertFails(getDoc(doc(anon, D))).then(() => true, () => false));
   ok('목록 훑기와 남의 기록 쓰기도 거절', await assertFails(getDocs(collection(other, 'mastery'))).then(() => true, () => false) && await assertFails(setDoc(doc(other, D), { v: 1 })).then(() => true, () => false)); }
+{ // 밀린 일의 표: 서버와 운영자만
+  const gm = env.authenticatedContext('gm', { email: 'peaceofage@sonmat-online.game' }).firestore(); await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'masteryjobs/e1'), { uid: 'u1', n: 6 }));
+  ok('밀린 일의 표는 본인도 읽거나 쓰거나 지울 수 없음', await assertFails(getDoc(doc(me, 'masteryjobs/e1'))).then(() => true, () => false) && await assertFails(getDocs(collection(me, 'masteryjobs'))).then(() => true, () => false) && await assertFails(setDoc(doc(me, 'masteryjobs/e2'), { uid: 'u1' })).then(() => true, () => false) && await assertFails(deleteDoc(doc(me, 'masteryjobs/e1'))).then(() => true, () => false));
+  ok('운영자는 밀린 일의 목록을 읽지만 고칠 수는 없음', (await getDocs(collection(gm, 'masteryjobs')).then(q => q.size, () => 0)) === 1 && await assertFails(setDoc(doc(gm, 'masteryjobs/e1'), { n: 0 })).then(() => true, () => false)); }
 { // 7일 안에 많이 지우기: 넘친 기록은 별도 보관 문서로, 복구하면 그대로
   const DAY = 864e5, t0 = Date.now(), hero = (nm, lv) => JSON.stringify({ v: 2, slots: [nm ? { nm, lv } : null, null, null] }), S = db.doc('saves/u5'), B = db.collection('mastery/u5/old'), M5 = db.doc('mastery/u5'); let last = null;
   const put = async (raw, at) => { const b = last; last = raw; await S.set({ data: raw, id: 'u5', t: 1 }); return onSave(db, 'u5', b, raw, at); }, go = (nm, lv, seq, n, at) => run0(db, 'u5', { op: 'add', slot: 0, nm, lv, id: '', sid: 'phoneeeee', seq, add: [0, n, 0, 0, 0] }, at);

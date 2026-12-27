@@ -3,6 +3,17 @@
 module.exports=function(P,INV,opChar){const window={};
 const hpSync=()=>{let t=0;for(const v of P.hpA||[])t+=v;return t};
 const ITEMS={
+  /* 견습 시작 무기 3종. nb: 강화·창고 불가, 상점에서는 0 금화로 버리기만 된다. MP 회복 옵션은 없다: 견습의 회복은 무엇을 들든 같다 */
+  /* 견습 패키지의 솔빛 전용 장비. 저장을 읽기 전에 있어야 다시 접속할 때 사라지지 않으므로 여기 두고, 파는 것만 ?sqpack=1 이 켠다. 그림은 HLOOK 의 기존 장비를 그대로 쓴다 */
+  sol_sword:{slot:'w',hands:1,kind:'sword',name:'솔빛 한손검',dmg:[2,6],price:120},
+  sol_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'솔빛 단검',dmg:[2,5],price:120},
+  sol_two:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'솔빛 양손검',dmg:[3,7],price:120},
+  sol_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],name:'솔빛 지팡이',dmg:[3,7],sp:1,price:120},
+  sol_shirt:{slot:'s',name:'솔빛 티셔츠',hp:5,price:40},
+  sol_cape:{slot:'c',name:'천 망토',def:1,price:70},
+  b_sword:{slot:'w',hands:1,kind:'sword',nb:1,name:'초보자 한손검',dmg:[2,4],price:0},
+  b_bow:{slot:'w',hands:2,kind:'bow',cls2:['squire','elf'],nb:1,name:'초보자 활',dmg:[1,1],price:0},
+  b_staff:{slot:'w',hands:1,kind:'staff',cls2:['squire','mage'],nb:1,sp:0,name:'초보자 지팡이',dmg:[2,6],price:0},
   w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0},
   w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80},
   w_knight:{slot:'w',hands:1,kind:'sword',name:'솔빛 장검',dmg:[1,10],price:300},
@@ -124,7 +135,7 @@ const ITEMS={
 const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mp:30,mpf:5}},guard:{name:'솔빛',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'철벽',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용비늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'푸른매',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'달그늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'서리빛',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'별그늘',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'숨결',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'전장',2:{atk:2},3:{atk:5}},spring:{name:'달샘',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
 const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITEMS[baseK(k)]:null,clsOk=it=>!it||(it.cls2?it.cls2.includes(P.cls):!it.cls||it.cls==P.cls),clsOnly=it=>it&&it.cls2?it.cls2.filter(c=>c!='squire').map(c=>CLS[c].t).join('·')+(it.cls2.includes('squire')?'·견습':'')+' 전용':it&&it.cls?CLS[it.cls].t+' 전용':'',nameK=k=>(enhK(k)?'+'+enhK(k)+' ':'')+IT(k).name,/* B-153: gear names in windows, one ivory for every piece (ui/gearname.css) */gnH=t=>`<bdi class="gn">${t}</bdi>`,nameH=k=>gnH(nameK(k));
 const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b','a']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
-const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
+const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t+(k=='hpf'&&typeof LEATHER4=='function'?LEATHER4():0)/* 서버의 결투 계산(functions/duelstat.js)에는 이 시험 값이 없다 */};
 const armAtk=e=>Math.max(0,e-8),accHi=e=>Math.max(0,e-6),earHp=(it,e)=>it&&(it.slot=='e'||it.slot=='n')?2*accHi(e):0,neckAtk=(it,e)=>it&&(it.slot=='n'||it.slot=='e'||it.slot=='r')?accHi(e):0,enhHi=e=>Math.max(0,Math.min(e,8)-4)+2*Math.max(0,e-8),isArmEnh=it=>it&&!it.dmg&&(it.def||it.slot=='s')&&!['r','n','e'].includes(it.slot),accV=(v,k,e)=>!v||!e?v||0:k=='atk'?v+Math.floor((e+1)/2):v+Math.max(e,Math.round(v*.15*e)),uBon=(it,e)=>it&&it.ub&&e>2?(e-2)*(it.ub=='atk'?1:20):0,sv=(it,k,e)=>['r','n','e'].includes(it.slot)?accV(it[k],k,e):(it[k]||0)+(it.ub==k?uBon(it,e):0)+(it.pb==k?10*Math.max(0,e):0);
 const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&it[k])t+=sv(it,k,enhK(INV.eq[s]));if(k=='atk'&&it&&it.dmg)t+=enhHi(enhK(INV.eq[s]));if(k=='hp'&&isArmEnh(it))t+=10*enhHi(enhK(INV.eq[s]));if(k=='def'&&isArmEnh(it))t+=enhK(INV.eq[s]);if(k=='atk'&&isArmEnh(it))t+=armAtk(enhK(INV.eq[s]));if(k=='atk')t+=neckAtk(it,enhK(INV.eq[s]));if(k=='hpr')t+=earHp(it,enhK(INV.eq[s]))}return t+setBonus(k)};
 const CLS={squire:{t:'견습 모험가',hp:0,mp:0,gh:12,gm:2,def:0,crit:.12,sk:'일격필살'},knight:{t:'여명기사',hp:0,mp:0,gh:12,gm:1,def:0,crit:.12,sk:'일격필살'},

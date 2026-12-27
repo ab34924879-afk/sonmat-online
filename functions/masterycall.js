@@ -31,18 +31,57 @@ async function run(db, uid, m, now = Date.now()) {
     const [s, r] = await t.getAll(db.doc(`saves/${uid}`), db.doc(`mastery/${uid}`));
     const cur = r.exists ? r.data() : null, hero = heroOf(s.exists && s.data().data, m.slot);
     const arc = hero && m.nm === hero.nm && M.lost(cur, m.slot, hero, now) ? await find(t, db, uid, hero, now) : null;
-    const { doc, out } = M.handle(cur, hero, m, now, newId, arc && arc.o);
+    const { doc, out } = M.handle(cur, hero, m, now, newId, arc && arc.o, [0, 1, 2].map(i => heroOf(s.exists && s.data().data, i)));
     if (doc) await write(t, db, uid, doc, now, arc && arc.ref);
     return out;
   });
 }
-/* 캐릭터 저장이 바뀔 때마다: 지워진 칸의 기록을 떼어 낸다. saves 는 고치지 않는다. at: 바뀐 저장의 시각(ms) */
-async function onSave(db, uid, beforeRaw, afterRaw, at) {
-  const B = [0, 1, 2].map(i => heroOf(beforeRaw, i)), A = [0, 1, 2].map(i => heroOf(afterRaw, i));
-  if (B.every((b, i) => !b || A[i] && A[i].nm === b.nm && A[i].lv >= b.lv)) return false;   // 거의 모든 저장은 여기서 끝난다
-  return db.runTransaction(async t => { const [c, r] = await t.getAll(db.doc(`saves/${uid}`), db.doc(`mastery/${uid}`)); if (!r.exists) return false;
-    /* 늦게 다시 온 옛 삭제 요청일 수 있으므로 지금 저장도 함께 본다 */ const now = [0, 1, 2].map(i => heroOf(c.exists && c.data().data, i));
-    const d = M.saved(r.data(), B, A, at, now); if (d) await write(t, db, uid, d, at); return !!d; });
+/* 캐릭터 저장이 바뀔 때마다: 지워진 칸의 기록을 떼어 내고, 되살아난 캐릭터의 기록은 돌려놓는다. saves 는 고치지 않는다. at: 바뀐 저장의 시각(ms)
+   job: 처리 대기 표(watch 참고). 있으면 기록과 같은 트랜잭션에서 지운다 */
+const HS = raw => [0, 1, 2].map(i => heroOf(raw, i)), same = (b, a) => a && a.nm === b.nm && a.lv >= b.lv;
+// 거의 모든 저장은 여기서 끝난다: 지워진 캐릭터도, 새로 나타난 캐릭터도 없음
+const quiet = (B, A) => B.every((b, i) => !b || same(b, A[i])) && A.every((a, i) => !a || B[i] && same(B[i], a));
+async function onSave(db, uid, beforeRaw, afterRaw, at) { const B = HS(beforeRaw), A = HS(afterRaw); return quiet(B, A) ? false : settle(db, uid, B, A, at); }
+async function settle(db, uid, B, A, at, job) {
+  return db.runTransaction(async t => { const [c, r] = await t.getAll(db.doc(`saves/${uid}`), db.doc(`mastery/${uid}`)); if (!r.exists) { if (job) t.delete(job); return false; }
+    /* 늦게 다시 온 옛 소식일 수 있으므로 지금 저장도 함께 본다 */ const cur = HS(c.exists && c.data().data);
+    let doc = r.data(), used = null;
+    /* 맞는 이전 기록이 별도 보관 문서에 있으면 꺼내 와 함께 정한다 */
+    if (doc.ar > 0) for (const b of [...B, ...A]) { if (!b || used || Object.values(doc.s || {}).some(o => o.nm === b.nm) || M.last(doc.old, b)) continue; const f = await find(t, db, uid, b, at); if (f) { used = f; doc = M.read(doc); doc.old.push(f.o); doc.ar = Math.max(0, doc.ar - 1); } }
+    const d = M.saved(doc, B, A, at, cur, newId); if (d) await write(t, db, uid, d, at, used && used.ref); if (job) t.delete(job); return !!d; });
+}
+/* 저장 소식을 받는 입구. Firebase의 재시도는 하루가 지나면 끝나고 흔적이 남지 않으므로, 해야 할 일을 먼저 적어 두고(masteryjobs) 끝난 트랜잭션에서 함께 지운다.
+   그래서 도중에 함수가 죽거나 하루 넘게 막혀도 일이 남아 있고, sweep 이 이어서 한다. 표에는 계정 번호, 세 칸의 이름과 레벨, 시각만 적는다(저장 내용은 적지 않는다)
+   ev.id: 소식마다 다른 번호. 같은 소식이 두 번 와도 표는 하나다 */
+const jobRef = (db, id) => db.doc('masteryjobs/' + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 200));
+async function watch(db, ev, now = Date.now()) {
+  const B = HS(ev.before), A = HS(ev.after); if (quiet(B, A)) return 'quiet';
+  const ref = jobRef(db, ev.id);
+  try { await ref.create({ uid: ev.uid, at: ev.at, b: B, a: A, n: 0, first: now, next: now + WAIT[0], stuck: false }); } catch (e) { if (e.code !== 6) throw e; }
+  try { await settle(db, ev.uid, B, A, ev.at, ref); return 'done'; } catch (e) { await missed(db, ref, e, now).catch(() => 0); throw e; }
+}
+/* 실패할 때마다 간격을 늘린다: 1분, 5분, 30분, 2시간, 6시간, 그 뒤로는 하루에 한 번. 스스로 그만두지 않는다. STUCK 번 넘게 실패하면 stuck 으로 표시하고 서버 오류 기록에 남겨 운영자가 알게 한다 */
+const WAIT = [6e4, 3e5, 18e5, 72e5, 216e5, 864e5], STUCK = 6;
+async function missed(db, ref, e, now) {
+  return db.runTransaction(async t => { const r = await t.get(ref); if (!r.exists) return; const n = (r.data().n || 0) + 1, stuck = n >= STUCK;
+    t.update(ref, { n, tried: now, next: now + WAIT[Math.min(n, WAIT.length - 1)], code: String(e && e.code || e && e.name || 'error').slice(0, 40), stuck });
+    if (stuck) console.error('mastery job stuck', ref.id, n); });
+}
+/* 정해진 시간마다 서버가 부를 일(시험에서만 부른다): 남은 일을 때가 된 것부터 다시 한다. 접속하지 않는 계정도 처리된다 */
+async function sweep(db, now = Date.now(), max = 100) {
+  const q = await db.collection('masteryjobs').where('next', '<=', now).orderBy('next').limit(max).get(); let done = 0, left = 0;
+  for (const x of q.docs) { const j = x.data(); try { await settle(db, j.uid, j.b, j.a, j.at, x.ref); done++; } catch (e) { left++; await missed(db, x.ref, e, now).catch(() => 0); } }
+  return { done, left };
+}
+/* 운영자가 볼 미처리 목록. 게임에서 부를 수 있는 입구는 없고, 규칙도 운영자 읽기만 연다 */
+async function pending(db, max = 100) { return (await db.collection('masteryjobs').orderBy('first').limit(max).get()).docs.map(x => ({ id: x.id, ...x.data() })); }
+/* 하루 한 번 부를 정리(시험에서만 부른다): 7일과 여유 한 시간이 지난 보관 기록을 계정마다 트랜잭션으로 치우고 개수를 맞춘다. 한 번에 max 개까지, 남으면 more */
+async function tidy(db, now = Date.now(), max = 200) {
+  const q = await db.collectionGroup('old').where('end', '<=', now - M.BACK - M.GRACE).orderBy('end').limit(max).get(), by = new Map(); let gone = 0;
+  for (const x of q.docs) { const p = x.ref.parent.parent; if (!p || p.parent.id !== 'mastery') continue; if (!by.has(p.path)) by.set(p.path, [p, []]); by.get(p.path)[1].push(x.ref); }
+  for (const [p, L] of by.values()) gone += await db.runTransaction(async t => { const [r, ...o] = await t.getAll(p, ...L), dead = o.filter(x => x.exists && x.data().end <= now - M.BACK - M.GRACE);
+    if (dead.length && r.exists) t.update(p, { ar: Math.max(0, (r.data().ar || 0) - dead.length) }); for (const x of dead) t.delete(x.ref); return dead.length; });
+  return { gone, more: q.size === max };
 }
 /* 운영자가 저장을 복구해 줄 때: 고유 ID로 기록을 되돌린다. 게임에서 부를 수 있는 입구는 없다 */
 async function restore(db, uid, slot, id, now = Date.now()) {
@@ -60,5 +99,9 @@ async function call(db, req, now) {
   const d = req.data; if (!d || typeof d != 'object' || Array.isArray(d)) return { ok: false, why: 'op' };
   return run(db, uid, { op: d.op, slot: d.slot, id: d.id, nm: d.nm, lv: d.lv, sid: d.sid, seq: d.seq, add: d.add, sel: d.sel }, now);
 }
-module.exports = { call, run, onSave, restore, heroOf };
-// 승인 뒤 켤 때: exports.mastery = onCall({ region, cors: true, maxInstances }, req => call(getFirestore(), req)) 와 firestore.rules 의 mastery 읽기 규칙이 함께 필요하다. 저장 검사(checkSave)가 도는 자리에서 onSave 도 부르되, 실패해도 저장 검사는 이어지게 따로 감싼다. onSave 는 여러 번 불러도 결과가 같으므로 retry 를 켜서 실패하면 다시 돌게 한다
+module.exports = { call, run, onSave, watch, sweep, pending, tidy, restore, heroOf, WAIT, STUCK };
+/* 승인 뒤 켤 때 필요한 것 (지금은 아무것도 켜지 않는다):
+     exports.mastery = onCall({ region, cors: true, maxInstances }, req => call(getFirestore(), req))
+     exports.masteryWatch = onDocumentWritten({ document: 'saves/{uid}', region, retry: true }, e => watch(getFirestore(), { id: e.id, uid: e.params.uid, before: 앞 저장, after: 뒤 저장, at: 뒤 저장의 updateTime(ms) }))   저장 검사(checkSave)와 따로 둔다
+     exports.masterySweep = onSchedule('every 10 minutes', () => sweep(getFirestore())), exports.masteryTidy = onSchedule('every day 05:00', ...tidy)
+     firestore.rules 의 mastery 와 masteryjobs 규칙, 색인 하나(컬렉션 그룹 old 의 end 오름차순) */

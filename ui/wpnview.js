@@ -38,12 +38,31 @@ function tab(kind,cur){if(!tb)return false;const on=E.P().cls=='squire'&&(kind==
 function draw(L){const ks=list(cls);if(!ks.includes(key))key=ks[0];const it=E.ITEMS[key];
   L.innerHTML=`<div id="wv"${OLD?'':' class="st"'}><div class="cl">${C3.map(c=>`<button type="button" data-vc="${c}" aria-pressed="${c==cls}">${E.CLS[c].t}</button>`).join('')}</div><div class="ls">${ks.map(k=>`<button type="button" data-vk="${k}" aria-pressed="${k==key}">${E.icon(k)}<span>${E.ITEMS[k].name}</span></button>`).join('')}</div><div class="dt"><canvas aria-label="${E.CLS[cls].t} ${kindOf(it)} 공격 모션"></canvas><p class="cp">무기 종류별 공격 모션</p><dl><dt>이름</dt><dd>${it.name}</dd><dt>기본 능력치</dt><dd>${power(it)}</dd><dt>가격</dt><dd>${E.HOLD&&E.HOLD.has(key)?'지금은 상점에서 팔지 않아요':E.won(it.price)+' 금화'}</dd><dt>공격 방식</dt><dd>${way(it)}</dd><dt>사용 직업</dt><dd>${C3.filter(c=>can(it,c)).map(c=>E.CLS[c].t).join(', ')}</dd></dl><p class="no">전직한 뒤에 사고 낄 수 있습니다.</p></div></div>`;
   cv=L.querySelector('canvas');t0=performance.now();if(!raf)raf=requestAnimationFrame(tick)}
-const ent={};
-function tick(){raf=0;if(!cv||!cv.isConnected||document.getElementById('shopOv').hidden){cv=null;return}raf=requestAnimationFrame(tick);
-  const K=window.KSPR,it=E.ITEMS[key],w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,3);if(!w||!it)return;if(cv.width!=Math.round(w*r)||cv.height!=Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
-  const g=cv.getContext('2d'),t=(performance.now()-t0)/1000,p=gap(it),bow=it.kind=='bow',dur=Math.min(bow?.5:it.kind=='staff'?.38:it.dagger?.3:it.hands==2?.46:.36,p*.85),u=(t%p)/dur;let k=Math.min(7,Math.floor(u*8)),an=bow?'shot':'sA';
+const ent={},BOX={},MARGIN=5;
+const isLow=()=>innerHeight<=480&&innerWidth>innerHeight,poses=it=>[it.kind=='bow'?'shot':'sA','idle'],frame=(it,an,k)=>an=='shot'?E.BOWMAP[k]:k;
+const pick=(it,an,k)=>{const K=window.KSPR;return K&&K.on&&K.pick({g:E.P().gender,cls,eq:{w:key}},1,an,0,k,ent)};
+/* 이 무기의 모든 동작 그림을 발끝을 기준으로 겹쳐 놓았을 때 차지하는 넓이 [왼쪽, 위, 오른쪽, 아래]. 그림마다가 아니라 무기마다 배율을 하나만 쓰려고 미리 잰다.
+   한 번 재면 기억한다. 아직 다 불러오지 못했으면 null */
+const IDS=new WeakMap();let idn=0;const idOf=f=>{let i=IDS.get(f.s);if(!i)IDS.set(f.s,i=++idn);return i+':'+f.sx};
+function reach(it){const id=E.P().gender+cls+key,P=[];for(const an of poses(it))for(let i=0;i<8;i++){const s=pick(it,an,frame(it,an,i));if(!s)return null;P.push(s)}
+  /* 무기를 든 그림이 오기 전에는 게임이 맨몸 그림을 먼저 내준다. 그림이 바뀌면 다시 잰다 */
+  const sig=P.map(s=>idOf(s.f)).join(),o=BOX[id];if(o&&o.sig==sig)return o.b;const b=[0,0,0,0],seen={};
+  for(const s of P){const f=s.f,n=idOf(f);if(seen[n])continue;seen[n]=1;const W=f.s.w,H=f.s.h,q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(f.s.c,f.sx,0,W,H,0,0,W,H);const d=x.getImageData(0,0,W,H).data;let L=W,T=H,R=-1,B=-1;
+    for(let y=0,p=3;y<H;y++)for(let X=0;X<W;X++,p+=4)if(d[p]>8){if(X<L)L=X;if(X>R)R=X;if(y<T)T=y;B=y}
+    if(R<0)continue;const c=s.sc,[fx,fy]=s.foot;b[0]=Math.min(b[0],(f.s.ox+L-fx)*c);b[1]=Math.min(b[1],(f.s.oy+T-fy)*c);b[2]=Math.max(b[2],(f.s.ox+R+1-fx)*c);b[3]=Math.max(b[3],(f.s.oy+B+1-fy)*c)}
+  BOX[id]={sig,b};return b}
+/* 칸 안쪽에 여백을 두고 모두 들어가는 배율과 발끝 자리 */
+function fit(it,w,h){const b=reach(it);if(!b)return null;const top=1.45*(innerWidth>=900&&!isLow()?ZOOM:1),low=Math.max(b[3],5),z=Math.min(top,(w-MARGIN*2)/(b[2]-b[0]),(h-MARGIN*2)/(low-b[1]));
+  return{z,x:Math.min(Math.max(w/2,MARGIN-b[0]*z),w-MARGIN-b[2]*z),y:h-MARGIN-low*z,b}}
+/* 한 장면을 그린다. 돌려주는 값: 이때의 칸 크기, 실제 캔버스 크기, 배율 (시험이 읽는다). 아직 못 불러왔으면 null */
+function paint(an,k){const it=E.ITEMS[key],w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,3);if(!w||!it)return null;if(cv.width!=Math.round(w*r)||cv.height!=Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  const g=cv.getContext('2d'),F=fit(it,w,h),s=F&&pick(it,an,k);g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  if(!s){g.fillStyle='#bdb39d';g.font='13px "Gowun Dodum",sans-serif';g.textAlign='center';g.fillText('그림을 불러오는 중',w/2,h/2);return null}
+  const f=s.f,c=s.sc*F.z,[fx,fy]=s.foot;g.imageSmoothingQuality='high';g.translate(F.x,F.y);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,0,14*F.z,4.8*F.z,0,0,6.283);g.fill();g.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx)*c,(f.s.oy-fy)*c,f.s.w*c,f.s.h*c);
+  return{w,h,cw:cv.width,ch:cv.height,r,z:F.z}}
+function tick(){raf=0;if(!cv||!cv.isConnected||document.getElementById('shopOv').hidden){cv=null;return}raf=requestAnimationFrame(tick);if(hold)return;
+  const it=E.ITEMS[key];if(!it)return;const t=(performance.now()-t0)/1000,p=gap(it),bow=it.kind=='bow',dur=Math.min(bow?.5:it.kind=='staff'?.38:it.dagger?.3:it.hands==2?.46:.36,p*.85),u=(t%p)/dur;let k=Math.min(7,Math.floor(u*8)),an=bow?'shot':'sA';
   if(u>=1){an='idle';k=Math.floor(t*4)}else if(bow)k=E.BOWMAP[k];
-  const s=K&&K.on&&K.pick({g:E.P().gender,cls,eq:{w:key}},1,an,0,k,ent);g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-  if(!s){g.fillStyle='#bdb39d';g.font='13px "Gowun Dodum",sans-serif';g.textAlign='center';g.fillText('그림을 불러오는 중',w/2,h/2);return}
-  /* 가로 폰은 칸이 낮아, 치켜든 칼끝과 내민 지팡이 끝이 잘리지 않게 줄인다 (세 직업 남녀의 모든 무기와 프레임을 재서 정함) */const low=innerHeight<=480&&innerWidth>innerHeight,z=1.45*(low?.82:innerWidth>=900?ZOOM:1),f=s.f,c=s.sc*z,[fx,fy]=s.foot;g.imageSmoothingQuality='high';g.translate(w/2,h-(low?8:14));g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,0,20,7,0,0,6.283);g.fill();g.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx)*c,(f.s.oy-fy)*c,f.s.w*c,f.s.h*c)}
-return{init,tab,draw,list}})();
+  paint(an,k)}
+let hold=false;
+return{init,tab,draw,list,/* 시험용: 움직임을 멈추고 한 장면씩 */paint,freeze:v=>{hold=v},poses:()=>poses(E.ITEMS[key]),frame:(an,i)=>frame(E.ITEMS[key],an,i)}})();

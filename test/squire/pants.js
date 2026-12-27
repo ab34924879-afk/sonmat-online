@@ -1,0 +1,17 @@
+// 바지 갈아입기 악용: HP·MP 가 공짜로 생기는 길이 있는지. 쓰기: [GAME=폴더] node pants.js   실패가 있으면 종료 코드 1
+(async()=>{const slot={lv:10,xp:100,cls:'squire',gender:'m',nm:'바지',gold:50000,pot0:9,inv:{bag:['p_vigor','p_arcane','p_vigor+3','p_arcane+3','p_cloth'],eq:{w:'sol_sword+3',a:'a_leather+3'}},wv:4,hpA:[8,9,7,8,9,8,8,8,9],pos:{x:108,y:122}};
+const X=await require('./phone.js')({tag:'pants',vw:915,vh:412,dsf:1,slot,q:'sqpack=1&snd=0&gfx=0'}),{p,G,w,ok}=X;let bad=0;const no=(t,c,x)=>{if(!c)bad++;ok(t,!!c,x)};await p.waitForFunction(()=>__ev('started&&P.lv>0'));await w(1500);
+await p.evaluate(()=>setInterval(()=>{try{__ev('for(const m of mobs)if(Math.hypot(m.x-P.x,m.y-P.y)<12)m.dead=true')}catch(e){}},50));
+const R=await G(()=>{const out={},wear=k=>equipFromBag(INV.bag.indexOf(k)),W={squire:'sol_sword+3',knight:'w_iron',elf:'bw_hunt',mage:'st_oak'};for(const c of Object.keys(W))for(const lv of[8,9,10,12]){P.cls=c;P.lv=lv;INV.eq.w=W[c];if(INV.eq.p)unequip('p');const b=[maxHp(),maxMp(),defP()],r={};
+  for(const k of['p_cloth','p_vigor','p_arcane','p_vigor+3','p_arcane+3']){wear(k);r[k]=[maxHp()-b[0],maxMp()-b[1],defP()-b[2]].join()}const n=INV.bag.slice().sort().join();
+  P.hp=50;P.mp=5;for(let i=0;i<1000;i++)wear(i%2?'p_vigor':'p_arcane');r.low=P.hp===50&&P.mp===5;/* 가득 채우고 갈아입으면 최대치까지만 남고, 다시 입어도 잘린 만큼은 돌아오지 않는다 */
+  wear('p_vigor');P.hp=maxHp();const H=P.hp;wear('p_arcane');r.cut=P.hp===H-20;wear('p_vigor');r.lost=P.hp===H-20;wear('p_arcane');P.mp=maxMp();const M=P.mp;wear('p_vigor');r.cutM=P.mp===M-20;wear('p_arcane');r.lostM=P.mp===M-20;unequip('p');r.back=[maxHp(),maxMp(),defP()].join()===b.join();r.bag=INV.bag.length;out[c+lv]=r}P.cls='squire';P.lv=10;INV.eq.w='sol_sword+3';return out});
+for(const[c,r]of Object.entries(R)){no(c+': 생기 HP +20, 마력 MP +20, 방어 같음',r.p_vigor==='20,0,1'&&r.p_arcane==='0,20,1'&&r.p_cloth==='0,0,1',r);no(c+': 1,000번 갈아입어도 회복 0',r.low);no(c+': 넘치는 HP와 MP는 최대치로 잘리고 다시 입어도 돌아오지 않음',r.cut&&r.lost&&r.cutM&&r.lostM,r);no(c+': 벗으면 원래대로, 가방 5개 그대로',r.back&&r.bag===5)}
+// 저절로 차는 시간: 가만히 쉴 때와 0.1초마다 갈아입을 때가 같은가
+const rest=async sw=>{await G(()=>{if(INV.eq.p!=='p_cloth')equipFromBag(INV.bag.indexOf('p_cloth'));P.hp=10;P.mp=1;P.last=time-99});const t0=await G(()=>time);let t=0,n=0;while(t<30){t=await G(sw=>{if(sw)equipFromBag(INV.bag.indexOf(INV.eq.p==='p_vigor'?'p_arcane':'p_vigor'));return time},sw)-t0;n++;await w(100)}return G(()=>[P.hp,P.mp]).then(v=>[...v.map(Math.round),n])};
+const a=await rest(0),b=await rest(1);no('30초 동안 쉬며 갈아입어도 가만히 쉰 것보다 더 차지 않음',b[0]<=a[0]+3&&b[1]<=a[1]+3,{쉼:a,갈아입음:b});
+// 저장 뒤 나갔다 다시 들어오기: 갈아입고 나가기를 되풀이
+const keep=await G(()=>{if(INV.eq.p!=='p_arcane')equipFromBag(INV.bag.indexOf('p_arcane'));P.hp=40;P.mp=9;save();return[P.hp,P.mp]});let last=keep;for(let i=0;i<4;i++){await G(()=>save());await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('started&&P.lv>0'),null,{timeout:60000});last=await G(i=>{const v=[P.hp,P.mp];equipFromBag(INV.bag.indexOf(i%2?'p_arcane':'p_vigor'));return v},i)}
+no('나갔다 들어오며 갈아입기 4번: 그 자리에서 가득 차지 않음 (들어올 때 저절로 찬 양만)',last[0]<=keep[0]+30&&last[1]<=keep[1]+15,{처음:keep,끝:last});
+const c=await G(()=>{const e=INV.eq.p,h=[P.hp,P.mp];pickCls('mage');return[e===INV.eq.p,P.cls,gearSum('mp'),gearSum('hp')]});no('전직해도 입은 바지가 그대로',c[0]&&c[1]==='mage'&&c[2]+c[3]>=20,c);
+if(X.bad.length)no('화면 오류 없음',false,X.bad[0]);console.log(bad?'실패 '+bad:'모두 통과');await X.b.close();process.exit(bad?1:0)})().catch(e=>{console.log('실패 끝나지 못함',e.message.slice(0,400));process.exit(1)});

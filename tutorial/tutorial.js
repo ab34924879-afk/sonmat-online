@@ -58,7 +58,7 @@ const css=`
 #tutCard.side .tIn{padding:7px 10px 8px}#tutCard.side .tTx{display:block}#tutCard.side h4{font-size:14.5px;letter-spacing:0}
 #tutCard.side p{word-break:keep-all}#tutCard.side .tB{flex-direction:row-reverse;justify-content:flex-start;gap:7px;margin-top:6px}#tutCard.side .tB button{position:relative;min-height:34px;padding:3px 11px}#tutCard.side .tB button.go{flex:1}
 #tutCard.side .tK{letter-spacing:.04em;white-space:nowrap}#tutCard.side .tDots{gap:3px;margin-right:54px}#tutCard.side .tDots i{width:5px;height:5px}
-#tutCard.side.end .tK{display:none}#tutCard.side.end h4{margin-top:0}
+#tutCard.free,#tutCard.free.on{transform:none!important}#tutCard.side.end .tK{display:none}#tutCard.side.end h4{margin-top:0}
 /* low screens: the buttons move beside the text */
 #tutCard.side.wide .tTx{padding-right:88px}#tutCard.side.wide .tB{position:absolute;right:9px;bottom:8px;width:80px;margin:0;flex-direction:column-reverse;gap:6px}#tutCard.side.wide .tB:empty{display:none}#tutCard.side.wide.end .tIn{box-sizing:border-box;min-height:94px}#tutCard.side.wide.end h4{white-space:nowrap;font-size:13px}#tutCard.side.wide .tB button{width:100%;min-height:36px;padding:3px 4px;letter-spacing:0;flex:none}
 @media (prefers-reduced-motion:reduce){#tutRing{animation:none}#tutCard{transition:none}}
@@ -96,7 +96,8 @@ function mk(){if(el)return;const st=document.createElement('style');st.id='tutCs
   ring=document.createElement('div');ring.id='tutRing';document.body.append(ring);
   arrow=document.createElement('div');arrow.id='tutArrow';arrow.innerHTML='<svg viewBox="0 0 34 34"><defs><linearGradient id="tutAg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8994a"/><stop offset=".6" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f6d98e"/></linearGradient></defs><path d="M5 10.5L20 10.5 20 4 31 17 20 30 20 23.5 5 23.5z" fill="url(#tutAg)" stroke="#3a2608" stroke-width="1.4" stroke-linejoin="round"/></svg><span></span>';document.body.append(arrow)}
 /* short phones (landscape) get the one-line versions so the card never reaches the buttons */
-const small=()=>T()&&innerHeight<520;
+const SQ=/[?&]sqpack=1\b/.test(location.search);/* 견습 패키지 시험판 */
+const small=()=>T()&&(innerHeight<520||SQ&&innerWidth<=360);
 function paint(){const s=S[step];if(!s)return;el.classList.remove('ok');el.classList.toggle('end',step==1||step==N);
   el.querySelector('.tIc').innerHTML=IC[s.ic];el.querySelector('.tN').textContent=step==1?'모험 안내':step==N?'안내 완료':`모험 안내 · ${step-1}/${N-2}`;
   el.querySelector('.tDots').innerHTML=step==1?'':Array.from({length:N-1},(_,i)=>`<i class="${i+2<step?'d':i+2==step?'c':''}"></i>`).join('');
@@ -129,6 +130,15 @@ function covered(u){if(!u||!el.classList.contains('side'))return false;const p=d
   return a.width>0&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2}
 /* the card sits in the free strip between the zone label and the minimap (phones have little height to spare) */
 function place(){if(!el)return;const sm=small();if(sm!=el.classList.contains('small')){el.classList.toggle('small',sm);if(on)paint()}
+  if(!SQ||!window.FREESPOT||!on)return usual();
+  /* 시험판: 전투 단추, 조이스틱, 단축칸, 체력, 지금 눌러야 할 단추, 열린 창의 닫기 단추를 가리면 빈자리를 찾아 옮긴다 */
+  const u=A.ui(),s=S[step],at=s&&s.at&&s.at(),H=['#tCtl button','#pad','#hot','#dkTabs','#dkTop',...(at?['#'+at]:[]),...(u?['#'+u+' .ph']:[])],key=step+'|'+u+'|'+at+'|'+innerWidth+'x'+innerHeight+'|'+el.offsetHeight;
+  if(key==freeK&&!FREESPOT.hit(el,H))return;
+  el.classList.remove('free');el.style.transition='none';usual();if(FREESPOT.hit(el,H)){el.classList.add('side','free');el.classList.remove('wide');
+    const left=FREESPOT.put(el,{hard:H,soft:[[FREESPOT.hero(),6],['#mapbox',3],['#dkLog',2],['#dkChat',2],['#dkMenu',1],['#zRow',1],['#jwBtn',2],...(u?[['#'+u+' .pnl',4]]:[])],widths:[340,312,280,250,220],near:[.5,0]});tight=left>0}else tight=false;
+  freeK=step+'|'+u+'|'+at+'|'+innerWidth+'x'+innerHeight+'|'+el.offsetHeight;void el.offsetHeight;el.style.transition=''}
+let freeK='',tight=false;
+function usual(){
   if(side())return;el.classList.remove('side','wide');const z=document.getElementById('zRow'),mw=document.getElementById('mapbox')||document.getElementById('mapwrap'),vw=innerWidth;
   const zr=z?z.getBoundingClientRect():null,mr=mw?mw.getBoundingClientRect():null;let L=12,R=vw-12;
   if(zr&&zr.width&&zr.top<90)L=Math.max(L,zr.right+10);if(mr&&mr.width&&mr.top<90&&mr.left>vw/2)R=Math.min(R,mr.left-10);
@@ -146,7 +156,7 @@ function frame(now){raf=requestAnimationFrame(frame);if(!on)return;const P=A.P()
   const u=A.ui(),hide=!A.started()||P.dead||(u&&u!='invOv'&&u!='eqOv'&&u!='skOv')||A.busy();
   if(hide!=hidden){hidden=hide;el.classList.toggle('hide',hide)}
   if(hide){ring.style.display='none';arrow.style.display='none';return}
-  if(now-flashT>1000||u!=lastU){flashT=now;lastU=u;place();el.classList.toggle('cov',covered(u))}
+  if(now-flashT>1000||u!=lastU){flashT=now;lastU=u;place();el.classList.toggle('cov',covered(u)||tight&&!!u)}
   const s=S[step];if(!s)return;
   /* progress the player made on their own */
   if(!busy){

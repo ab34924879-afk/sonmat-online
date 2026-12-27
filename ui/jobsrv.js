@@ -28,5 +28,10 @@ async function ask(c){if(busy||!NM[c]||E.P.cls!=='squire')return;const C=E.CLOUD
 /* two tabs of one browser share the device record: a tab still showing the apprentice must not write over a change made in the other */
 function stale(old){return!!(old&&E&&E.P.cls==='squire'&&NM[old.cls]&&old.nm===E.P.nm)}
 let gone=false;function moved(old){if(gone)return;gone=true;E.swap(`다른 창에서 이미 ${NM[old.cls]}로 전직했어요. 그 기록을 불러옵니다`)}
-window.JOBSRV={init(e){E=e;e.CLOUD.hooks.claimed=accept},ask,stale,moved,get busy(){return busy}};
+/* two devices with the same hero left open: when one changes class, the other must not go on as an apprentice for the 45 s until the next ordinary check.
+   Only while this hero is an apprentice who may change (level 10 on) the time stamp of the server copy is read every 2 s; a newer one loads that copy at once.
+   What the old screen did in those seconds is not mixed in: its save carries the old condition, so the server refuses it */
+let looking=false;function near(){if(looking||busy||!E||document.hidden||!E.on()||E.P.cls!=='squire'||E.P.lv<10)return;const C=E.CLOUD;if(!C.on||!C.S||!C.peek||!C.hooks.look)return;
+  looking=true;C.peek().then(n=>n&&C.hooks.look()).catch(()=>{}).then(()=>{looking=false})}
+window.JOBSRV={init(e){E=e;e.CLOUD.hooks.claimed=accept;setInterval(near,2000)},ask,stale,moved,get busy(){return busy}};
 })();

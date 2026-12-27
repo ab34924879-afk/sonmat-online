@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# 파티 회복 확인(B-238)을 시험 서버(sonmat-test)에만 넣거나 되돌린다. 정식 서버 이름은 받지 않는다.
+#   넣기:     bash tools/heal_test_server.sh
+#   되돌리기: bash tools/heal_test_server.sh undo
+# Google Cloud Shell(sonmat-test를 관리하는 계정)에서 실행한다.
+set -euo pipefail
+P=sonmat-test; R=asia-northeast3; DB=https://sonmat-test-default-rtdb.asia-southeast1.firebasedatabase.app
+HERE=$(cd "$(dirname "$0")/.." && pwd); W=$HOME/heal-test; KEEP=$W/rules-before.json; mkdir -p "$W/fn"
+fb() { npx -y firebase-tools@14 "$@" --project "$P"; }
+say() { printf '\n== %s\n' "$*"; }
+stop() { printf '\n멈춤: %s\n' "$*"; exit 1; }
+token() { gcloud auth print-access-token; }
+
+say "1. 계정 확인"
+gcloud projects describe "$P" --format='value(projectId)' >/dev/null 2>&1 || stop "이 계정으로는 $P 프로젝트를 볼 수 없어요. 시험 서버를 만든 계정으로 여세요."
+fb database:instances:list >/dev/null 2>&1 || fb login --no-localhost
+
+if [ "${1:-}" = undo ]; then
+  say "2. 이전 규칙으로 되돌리기"
+  [ -s "$KEEP" ] || cp "$HERE/firebase/database.rules.json" "$KEEP"
+  curl -fsS -X PUT -H "Authorization: Bearer $(token)" --data-binary @"$KEEP" "$DB/.settings/rules.json"
+  say "3. 함수 지우기"
+  fb functions:delete heal healRecover healSweep --region "$R" --force
+  say "되돌렸어요"; exit 0
+fi
+
+[ "$(gcloud billing projects describe "$P" --format='value(billingEnabled)' 2>/dev/null)" = True ] || stop "$P 가 Blaze(종량제) 요금제가 아니거나 확인할 권한이 없어요. 요금제를 직접 정하신 뒤 다시 실행하세요."
+LOC=$(gcloud firestore databases describe --database='(default)' --project "$P" --format='value(locationId)')
+[ "$LOC" = "$R" ] || stop "$P 의 Firestore 위치가 서울이 아니라 $LOC 이에요. 이 글을 Claude에게 알려 주세요."
+
+say "2. 지금 규칙 보관 ($KEEP)"
+[ -s "$KEEP" ] || curl -fsS -H "Authorization: Bearer $(token)" "$DB/.settings/rules.json" -o "$KEEP"
+
+say "3. 함수와 규칙 넣기 (몇 분 걸려요)"
+cp "$HERE"/functions/{heal,healcall,healfn,duel,duelstat}.js "$W/fn/"
+cp "$HERE/firebase/b238.database.rules.json" "$W/rules.json"
+echo "const { initializeApp } = require('firebase-admin/app'); initializeApp(); Object.assign(exports, require('./healfn'));" > "$W/fn/index.js"
+echo '{"name":"heal-test","private":true,"main":"index.js","engines":{"node":"22"},"dependencies":{"firebase-admin":"^13.0.0","firebase-functions":"^6.0.0"}}' > "$W/fn/package.json"
+echo "HEAL_DB_URL=$DB" > "$W/fn/.env"
+echo '{"database":{"rules":"rules.json"},"functions":[{"source":"fn","codebase":"healtest"}]}' > "$W/firebase.json"
+cd "$W"; (cd fn && npm install --no-audit --no-fund --silent)
+for i in 1 2 3; do fb deploy --only functions:healtest --force && break; [ $i = 3 ] && stop "함수를 넣지 못했어요. 위 오류를 Claude에게 알려 주세요."; say "처음 넣을 때는 권한이 준비되는 데 시간이 걸려요. 1분 뒤 다시 해요"; sleep 60; done
+fb deploy --only database
+
+say "4. 기록 자동 삭제와 복구 간격"
+for c in casts pinv parties; do gcloud firestore fields ttls update exp --collection-group=$c --enable-ttl --async --project "$P" --quiet || echo "($c 자동 삭제는 나중에 다시)"; done
+SUB=$(gcloud eventarc triggers list --location "$R" --project "$P" --filter='destination.cloudRun.service~recover' --format='value(transport.pubsub.subscription)' | head -1)
+if [ -n "$SUB" ]; then gcloud pubsub subscriptions update "$SUB" --min-retry-delay=1s --max-retry-delay=5s --project "$P" || echo "(복구 간격은 나중에 다시)"; else echo "(복구 구독을 찾지 못함)"; fi
+
+say "끝났어요. Claude에게 '끝났어'라고 알려 주세요"

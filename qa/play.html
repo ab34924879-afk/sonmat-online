@@ -37,6 +37,8 @@
   try{
     swap(LIVE_FB,NEW_FB,'로그인 설정');
     swap(LIVE_RTDB,NEW_RTDB,'실시간 접속 설정');
+    /* &heal=1: 파티 회복을 시험 서버의 함수가 확인 (B-238). 시험 서버에서만 */
+    if(TEST&&QS.get('heal')=='1')swap("const HEAL_FN=''","const HEAL_FN='https://asia-northeast3-sonmat-test.cloudfunctions.net/heal'",'회복 함수');
     swap('"serviceWorker" in navigator','false','설치 설정');
     swap('<title>손맛 온라인</title>','<title>손맛 온라인 검수판</title>','제목');
     swap(HOOK,'window.__qa=s=>eval(s);'+HOOK,'검수 도구 연결');

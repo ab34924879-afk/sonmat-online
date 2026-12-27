@@ -1,0 +1,22 @@
+// synthetic maps: known answers. node unit.js
+global.window=global;require('./jam-observer.js');const A=require('assert');let ok=0;const META={s:{ground:20},l:{ground:60}};
+const mk=(x,y,hx,hy,st,type='s')=>({x,y,hx,hy,st,type,ak:0,hs:0,jz:0});
+const world=(rooms)=>(x,y)=>rooms.some(r=>x>=r[0]&&y>=r[1]&&x<=r[2]&&y<=r[3]);
+const run=(o,sec,ev)=>{const J=JAM({budget:1e9,...o});let t=0;for(let i=0;i<sec*30;i++){ev&&ev(t,o);J.step(1/30);t+=1/30}const r=J.end();r.rep=J.report({});return r};
+const T=(n,f)=>{f();ok++;console.log('PASS',n)};
+const one=[[0,0,8,8],[8,3.8,14,4.2],[14,0,22,8]],P1={x:11,y:4,w:.4,A:[4,4],B:[18,4]};
+T('마주 선 둘은 교착 1건',()=>{const r=run({mobs:[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')],P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},12);A.equal(r.교착,1);A.equal(r.사건[0].끝,'관찰끝');A.ok(r.사건[0].초>10)});
+T('같은 쪽 줄서기는 교착 0건',()=>{const r=run({mobs:[mk(10.8,4,20,4,'return'),mk(11.3,4,20,4,'return')],P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},12);A.equal(r.교착,0)});
+T('공격 중인 상대는 교착 0건',()=>{const m=[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')];m[1].ak=1;const r=run({mobs:m,P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},12);A.equal(r.교착,0)});
+T('사망으로 풀림',()=>{const m=[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')];const r=run({mobs:m,P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},20,t=>{if(t>8)m[1].dead=true;if(t>8.2)m[0].x+=.05});A.equal(r.교착,1);A.equal(r.사건[0].끝,'사망')});
+T('순간이동으로 풀림',()=>{const m=[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')];const r=run({mobs:m,P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},20,t=>{if(t>8)m[1].x=2.1});A.equal(r.교착,1);A.equal(r.사건[0].끝,'순간이동')});
+T('스스로 물러나 풀림',()=>{const m=[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')];const r=run({mobs:m,P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},24,t=>{if(t>8&&!m.a){m[1].x+=.06;if(m[1].x>15.5){m[1].y+=.06;if(m[1].y>6.5)m.a=1}}if(m.a){if(m[0].x<20)m[0].x+=.06;else{if(m[1].y>4)m[1].y-=.06;else if(m[1].x>2)m[1].x-=.06}}});A.equal(r.교착,1);A.equal(r.사건[0].끝,'자연해소')});
+const two=[[0,0,8,8],[8,3.8,12,4.2],[12,2,16,6],[16,3.8,20,4.2],[20,0,28,8]],PA={x:10,y:4,w:.4,A:[4,4],B:[14,4]},PB={x:18,y:4,w:.4,A:[14,4],B:[24,4]};
+T('이어진 두 통로의 연쇄는 1건, 통로 2곳',()=>{const m=[];for(let x=9.8;x<18.5;x+=.42)m.push(mk(x,4,x<14?26:1,4,'return'));const r=run({mobs:m,P:{x:14,y:7.5},free:world([[0,0,8,8],[8,3.8,20,4.2],[20,0,28,8]]),meta:META,passes:[PA,PB]},12);A.equal(r.교착,1,JSON.stringify(r.사건))});
+T('떨어진 두 통로의 막힘은 2건',()=>{const m=[mk(9.8,4,14,4,'return'),mk(10.3,4,2,4,'return'),mk(17.8,4,26,4,'return'),mk(18.3,4,14,4,'return')];const r=run({mobs:m,P:{x:14,y:5},free:world(two),meta:META,passes:[PA,PB]},12);A.equal(r.교착,2)});
+T('떨어져 있다가 이어지면 합쳐서 1건',()=>{const free=world([[0,0,8,8],[8,3.8,20,4.2],[20,0,28,8]]);const m=[mk(9.8,4,26,4,'return'),mk(10.3,4,1,4,'return'),mk(17.8,4,26,4,'return'),mk(18.3,4,1,4,'return')];const r=run({mobs:m,P:{x:14,y:7.5},free,meta:META,passes:[PA,PB]},20,t=>{if(t>9&&m.length<5)for(let x=10.72;x<17.6;x+=.42)m.push(mk(x,4,x<14?26:1,4,'return'))});A.equal(r.교착,1,JSON.stringify(r.사건));A.equal(r.합침,1);A.equal(r.사건[0].통로.length,2)});
+T('3초 뒤 같은 둘이 다시 막히면 1건(재발)',()=>{const m=[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')];let b=0;const r=run({mobs:m,P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},26,t=>{if(t>8&&t<9.5)m[1].x+=.06;else if(t>=9.5&&m[1].x>11.3)m[1].x=Math.max(11.3,m[1].x-.06)});A.equal(r.교착,1,JSON.stringify(r.사건))});
+T('굽은 길에서 같은 플레이어를 쫓는 무리는 교착 0건',()=>{const r=run({mobs:[mk(8,3.6,0,0,'chase'),mk(8.45,4,0,0,'chase'),mk(8,4.42,0,0,'chase')],P:{x:18,y:4},free:world(one),meta:META,passes:[P1]},12);A.equal(r.교착,0)});
+T('대형과 소형이 섞이면 섞임으로 기록',()=>{const r=run({mobs:[mk(10.4,4,20,4,'return','l'),mk(11.3,4,2,4,'return','s')],P:{x:18,y:7},free:world(one),meta:META,passes:[P1]},12);A.equal(r.사건[0].크기,'대소')});
+T('내보내는 집계에 좌표·이름·날짜가 없다',()=>{const r=run({mobs:[mk(10.8,4,20,4,'return'),mk(11.3,4,2,4,'return')],P:{x:18,y:7,name:'비밀이름',id:'abc123'},free:world(one),meta:META,passes:[P1]},12);const t=JSON.stringify(r.rep);A.ok(!/비밀이름|abc123|"x"|"y"|202\d/.test(t));console.log(t)});
+console.log(ok+'/13');

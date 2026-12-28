@@ -14125,7 +14125,7 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){P
     if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56&&!(m.st=='return'&&CW===window.SPACE&&CW))continue;/* one on its way home walks on to its place (space.js), else it would sleep half way */
     m.cd-=dt;m.fl-=dt;if(m.hs>0){m.hs-=dt;if(m.st=='chase'&&!m.dead&&!(m.ak>0))continue}m.lunge=Math.max(0,m.lunge-dt*4);if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am==2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am==1&&pk>.4&&m.ak<=.4&&m.t.boss)shake=Math.max(shake||0,.18)}m.ph+=dt;
     if(m.lay==null)m.lay=DLAY;const dp=m.lay===PLAY?dist(m,P):999,dh=Math.hypot(m.x-m.hx,m.y-m.hy);
-    if(m.st=='return'&&window.SPACE&&SPACE.on){if(m.lay!==PLAY)continue;/* on another floor: the ground under it is not loaded. */ /* it finds its way round what stands between, on foot (space.js) */const f=SPACE.home(m,m.t.spd*1.4*dt);m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||f>1&&(dh<2.5||dh<4&&SPACE.taken(m))/* somebody stands on the very spot */){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}continue}
+    if(m.st=='return'&&window.SPACE&&SPACE.on){if(m.lay!==PLAY)continue;/* on another floor: the ground under it is not loaded. */ /* it finds its way round what stands between, on foot (space.js) */const f=HOME29&&m.ak>0?0:SPACE.home(m,m.t.spd*1.4*dt);/* the blow that felled the hero is swung to its end with the feet where they are, then it turns and walks. ?r29home=0: as before, it slid off in the pose of the blow */m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||f>1&&(dh<2.5||dh<4&&SPACE.taken(m))/* somebody stands on the very spot */){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}continue}
     if(m.st=='return'){const L=dh||1;mobMv(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,'home');m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
     if(started&&!P.dead&&m.aggro&&m.st!='chase')m.st='chase';
     if(m.st=='chase'){
@@ -16776,6 +16776,7 @@ function drawPlayer(px,py,o){
 }
 /* b481 몬스터가 바라보는 방향: m._fa/_afa는 땅(월드) 좌표의 각도인데, 구운 3D 방향(yaw)과 그림 몬스터 줄(S·SW·W…)은 화면 기준 8방향이라
    그대로 반올림하면 45° 돌아간 쪽을 봄(바로 아래에서 때리는 몬스터가 등을 돌림). 화면 기준 각도(가로 x-y, 세로 (x+y)/2)로 바꿔 고름. 주인공·NPC와 같은 계산 */
+const HOME29=!/[?&]r29home=0\b/.test(location.search);
 function mobSD(fa){const c=Math.cos(fa),s=Math.sin(fa);return(Math.round(Math.atan2((c+s)/2,c-s)/(Math.PI/4))+16)%8}
 let mob3dOn=true;const M3MUL={scorp:.6,kscorp:.62,salam:.55,boar:1,slime:1.05,bslime:1.05,lslime:.8,bscorp:.62,thornw:1,ashh:1,fhound:.75};
 function mob3dFrame(m){if(!mob3dOn||!window.MOB3D||!window.HERO3D||HERO3D.broken||!heroOn||!MOB3D.has(m.type))return null;

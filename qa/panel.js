@@ -114,7 +114,7 @@ function meterEnd(M){A.each=null;return M?M.end():'이 빌드에는 몸 크기 �
 /* 들판 몬스터가 제자리에서 걸어서 쫓아오게 함 (소환 없음) */
 function chaseField(id,r=14){clear();const z=G.hunt(HUNT.find(h=>h.id==id));if(!z)return 0;const L=G.mobs.filter(m=>!m.dead&&!m.pk&&!m.t.guard&&!m.t.boss&&Math.hypot(m.x-G.P.x,m.y-G.P.y)<r);for(const m of L){m.aggro=true;m.st='chase'}A.field=new Set(L);return L.length}
 async function crowdTest(n,type,sec=20){const c0=performance.now(),made=crowd(n,type,{god:true,auto:true,keep:true});if(!made)return{시험:'집단 전투 '+n,오류:'시험장을 찾지 못함'};let hit=null;firstHit(c0).then(v=>hit=v);await sleep(4000);const k0=A.kills,t0=A.taken,M=meter();pfStart();await sleep(sec*1000);const r=pfStop(`집단 전투 ${n}마리`);r.겹침=meterEnd(M);
-  const bad=G.mobs.filter(m=>m.qa&&!(isFinite(m.x)&&isFinite(m.y))).length;r.접속={...LOAD};r.배치뒤첫타격ms=hit;r.요청=n;r.처음놓은수=made;r.끝날때살아있는수=A.added.filter(m=>!m.dead).length;r.몬스터=G.MT[A.type].name;r.처치=A.kills-k0;r.받은피해=Math.round(A.taken-t0);r.자리깨진몬스터=bad;clear();return r}
+  const bad=G.mobs.filter(m=>m.qa&&!(isFinite(m.x)&&isFinite(m.y))).length;r.접속={...LOAD,배치ms:Math.round(c0)};r.배치뒤첫타격ms=hit;r.요청=n;r.처음놓은수=made;r.끝날때살아있는수=A.added.filter(m=>!m.dead).length;r.몬스터=G.MT[A.type].name;r.처치=A.kills-k0;r.받은피해=Math.round(A.taken-t0);r.자리깨진몬스터=bad;clear();return r}
 /* ---------- 진짜 키 입력 ---------- */
 const kev=(t,c)=>{const e=new KeyboardEvent(t,{code:c,key:c.replace(/^Key|^Digit/,''),bubbles:true,cancelable:true});(document.body||window).dispatchEvent(e)};
 const press=async(c,ms=80)=>{kev('keydown',c);await sleep(ms);kev('keyup',c)};

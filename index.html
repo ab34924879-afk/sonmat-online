@@ -9814,7 +9814,7 @@ const ISLEDROP={gold:0.6,
    한 마리에 두 종류를 합쳐 한 장까지. 다른 드롭의 확률은 그대로. mul: 시험용 배수 (1, 2, 3) */
 const SCROLLDROP={on:true,mul:1,T:{wraith:[.002,0],dknight2:[.005,0],mgolem:[.008,0],ghoul:[0,.005],scorp:[0,.01],igolem:[0,.02],
     kscorp:[.1,.3],dlord:[.3,.6],tgolem:[.5,1]},
-  pick(m){const t=this.on&&!m.tmp&&!ISLEDROP.row(m)&&this.T[m.type];if(!t)return null;const r=Math.random()*100,w=t[0]*this.mul;return r<w?'enh':r<w+t[1]*this.mul?'aenh':null},
+  pick(m){const t=this.on&&!m.tmp&&m.t===MT[m.type]/* 모습만 빌린 다른 몬스터는 0% */&&!ISLEDROP.row(m)&&this.T[m.type];if(!t)return null;const r=Math.random()*100,w=t[0]*this.mul;return r<w?'enh':r<w+t[1]*this.mul?'aenh':null},
   drop(m){const k=this.pick(m);if(k)drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:k,n:1,t:0})}};
 /* 축복받은 무기·방어구 주문서 (운영자 2026-12-27: 초반에는 드롭 없음, 한 장에 안 오름·+1·+2 가운데 하나, 안 올라도 장비는 그대로).
    hold: 우두머리 드롭 표에 있어도 떨어지지 않음(다른 드롭의 확률은 그대로). p: [안 오름, +1, +2] 확률. 시험 후보이며 확정 전. 장신구용은 바꾸지 않음 */

@@ -40,11 +40,19 @@ const revive = (h, now) => h.s.lv < 10 /* 10레벨 전에는 부활해도 MP가 
 const alike = (a, b) => a.lv === b.lv && a.cls === b.cls && a.br === b.br;
 /* 캐릭터로 들어올 때. 나갔다 들어오거나 다른 칸에 다녀와서 MP, 대기시간, 부활 간격을 되돌리지 못하게 앞의 상태를 이어받는다.
    칸마다 마지막 MP를 old에 남긴다 */
+/* MP 장부. 확정한 시전마다 [세션 순서, 순번, 캐릭터 칸, 쓴 MP]. 게임은 저장 기록에 "여기까지의 시전은 이 MP에 들어 있다"는 자리표(hc: [세션 순서, 순번])를 MP와 함께 적는다.
+   시전하고 저장이 서버에 가기 전에 꺼진 뒤 다른 기기로 들어오면, 자리표보다 뒤에 있는 시전의 MP를 그때 뺀다(게임이 open의 답을 보고). 서버에 있는 저장의 자리표까지는 장부에서 지운다 */
+const after = (e, c) => e[0] > c[0] || e[0] === c[0] && e[1] > c[1], mark = c => Array.isArray(c) && Number.isInteger(c[0]) && Number.isInteger(c[1]) ? [c[0], c[1]] : [0, 0];
+/* led는 Firestore가 배열 안의 배열을 받지 않아 '순서,순번,칸,MP' 글자로 둔다 */
+const rows = h => (h && h.led || []).map(x => x.split(',').map(Number)), prune = (h, slot, c) => rows(h).filter(e => e[2] !== slot || after(e, mark(c))).map(e => e.join(','));
+const owed = (h, slot, c) => rows(h).filter(e => e[2] === slot && after(e, mark(c))).map(e => ({ no: e[0], sn: e[1], mp: e[3] }));
 function open(prev, o, now) {
   const s = o.s, saved = Math.min(s.mm, Math.max(0, Math.min(s.mm, +o.mp || 0)) + s.tick), old = Object.assign({}, prev && prev.old);
   if (prev) old[prev.slot] = { mp: prev.mp, mt: prev.mt, s: { lv: prev.s.lv, cls: prev.s.cls, br: prev.s.br }, rv: prev.rv || 0 };
   const q = old[o.slot], same = q && alike(q.s, s); delete old[o.slot];
-  const h = { ses: o.ses, no: (prev && prev.no || 0) + 1, slot: o.slot, sn: 0, res: {}, s, sv: o.sv, mp: same ? Math.min(saved, mpNow({ mp: q.mp, mt: q.mt, s }, now)) : saved, mt: now, rv: q && q.rv || 0, cd: prev && prev.cd || {}, pid: prev && prev.pid || '', rt: prev && prev.rt || [0, 0], old };
+  const h = { ses: o.ses, no: (prev && prev.no || 0) + 1, slot: o.slot, sn: 0, res: {}, s, sv: o.sv, mp: same ? Math.min(saved, mpNow({ mp: q.mp, mt: q.mt, s }, now)) : saved, mt: now, rv: q && q.rv || 0, cd: prev && prev.cd || {}, pid: prev && prev.pid || '', rt: prev && prev.rt || [0, 0], old, led: prune(prev, o.slot, o.hc),
+    /* 같은 기기의 같은 캐릭터가 이어서 들어온 것이면 앞 세션부터 이어진 시각, 아니면 지금. 그보다 먼저 확정된 회복 가운데 아무도 받지 않은 것은 이 기기가 받지 않는다: 앞 기기가 버렸는지 알 수 없다 */
+    dv: o.dv || '', from: prev && o.dv && prev.dv === o.dv && prev.slot === o.slot ? prev.from || now : now };
   return o.dead ? revive(h, now) : h;
 }
 /* 능력치만 새로 읽음 (장비를 바꿨거나 레벨이 올랐을 때). 레벨 업과 전직은 게임에서 MP가 가득 찬다 */
@@ -85,11 +93,11 @@ function cast(h, party, uid, m, pos, now, rnd = Math.random) {
   }
   const id = `${h.ses}-${m.sn}`, r = answer({ id, to, v: party.v, l: m.l, zone });
   /* 대기시간은 앞 시전의 끝에 이어 붙인다: 조금 일찍 온 요청을 봐줘도 계속 빨라지지는 않는다 */
-  r.h = Object.assign({}, h, settle(h, m, Object.assign({}, r)), { mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
+  r.h = Object.assign({}, h, settle(h, m, Object.assign({}, r)), { led: m.ak ? [...prune(h, h.slot, m.ak), [h.no || 0, m.sn, h.slot, K.mp].join(',')].slice(-2000) /* 저장이 1시간 넘게 서버에 못 가도 남는 길이 */ : h.led || [] /* 자리표를 모르는 앞 판의 게임 */, mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
   return r;
 }
 /* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다.
    srv, l: 서버가 확정한 서버와 층. 받는 게임은 지금 그 층에 있을 때만 받는다 (좌표는 층마다 겹친다) */
 const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; return o; };
 
-module.exports = { SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };
+module.exports = { owed, pruned: prune, SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };

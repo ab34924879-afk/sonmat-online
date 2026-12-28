@@ -24,7 +24,8 @@
       "$srv": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
-          "m": { "$id": { ".write": "auth != null && ((auth.uid === $uid && data.exists() && !newData.exists()) || (auth.uid === 'heal-fn' && !data.exists() && root.child('cfg/healOff').val() !== true && !root.child('heald/' + $srv + '/' + $id).exists()))" } }
+          "m": { "$id": { ".write": "auth != null && ((auth.uid === $uid && data.exists() && !newData.exists()) || (auth.uid === 'heal-fn' && !data.exists() && root.child('cfg/healOff').val() !== true && !root.child('heald/' + $srv + '/' + $id).exists()))",
+            "c": { "$i": { ".write": "auth != null && auth.uid === $uid && $i.matches(/^[0-9]{1,2}$/) && !data.exists() && newData.child('i').val() === root.child('heal/' + $srv + '/' + $uid + '/s/i').val() && root.child('heal/' + $srv + '/' + $uid + '/m/' + $id + '/t').val() > now - 26000", ".validate": "newData.hasChildren(['i', 's']) && newData.child('i').isString() && newData.child('s').isNumber()" } } } }
         }
       }
     },

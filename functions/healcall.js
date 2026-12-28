@@ -28,7 +28,7 @@ function make({ fs, db, box = db, now = Date.now, rnd = Math.random, fault = {},
   const isOff = async () => (await db.ref('cfg/healOff').get()).val() === true; /* 기억해 두지 않는다: 위치와 함께 읽어 더 걸리는 시간이 없다 */
   const posOf = async (srv, l, u) => { const v = (await db.ref(`pres/${srv}/L${l}/${u}`).get()).val(); return v && Number.isFinite(v.x) && Number.isFinite(v.y) && now() - (v.t || 0) < 20000 ? { x: v.x, y: v.y } : null; };
   /* 저장 기록에서 캐릭터를 읽음 */
-  function hero(snap, uid, slot) { const d = snap.data(); if (!d) return null; let o; try { o = JSON.parse(d.data); } catch (e) { return null; } const c = Array.isArray(o.slots) ? o.slots[slot] : slot === 0 ? o : null; return c && c.lv ? { s: H.sheet(D.fighter(uid, c, '')), mp: +c.mp || 0, dead: +c.hp <= 0, sv: snap.updateTime.toMillis() } : null; }
+  function hero(snap, uid, slot) { const d = snap.data(); if (!d) return null; let o; try { o = JSON.parse(d.data); } catch (e) { return null; } const c = Array.isArray(o.slots) ? o.slots[slot] : slot === 0 ? o : null; return c && c.lv ? { s: H.sheet(D.fighter(uid, c, '')), mp: +c.mp || 0, hc: c.hc, dead: +c.hp <= 0, sv: snap.updateTime.toMillis() } : null; }
   /* 회복함의 파티 번호를 고침. 실패해도 시전할 때 맞는 번호를 돌려주므로 어긋난 채 남지 않는다 */
   const tell = async (srv, m) => { const up = {}; for (const u in m) up[`heal/${srv}/${u}/p`] = m[u] || null; try { if (fault.tell) await fault.tell(); await db.ref().update(up); } catch (e) { log('tell', String(e.message)); } };
 
@@ -71,10 +71,10 @@ function make({ fs, db, box = db, now = Date.now, rnd = Math.random, fault = {},
     async open(uid, m) {
       if (![0, 1, 2].includes(m.slot)) return no('bad'); const ses = rid(8);
       const r = await fs.runTransaction(async t => {
-        const [a, b] = await t.getAll(hs(uid), fs.doc('saves/' + uid)), rt = H.tally(a.exists ? a.data() : {}, now()); if (!rt) return no('rate'); const c = hero(b, uid, m.slot); if (!c) return no('save');
+        const [a, b] = await t.getAll(hs(uid), fs.doc('saves/' + uid)), rt = H.tally(a.exists ? a.data() : {}, now()); if (!rt) return no('rate'); const c = hero(b, uid, m.slot); if (!c) return no('save'); if (typeof m.dv == 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(m.dv)) c.dv = m.dv;
         const h = H.open(a.exists ? a.data() : null, Object.assign({ ses, slot: m.slot }, c), now()); h.rt = rt;
         if (h.pid) { const p = await t.get(pt(h.pid)); if (!p.exists || !p.data().m[uid]) h.pid = ''; }
-        t.set(hs(uid), h); return { ok: true, ses, no: h.no, pid: h.pid, mp: Math.floor(h.mp) };
+        t.set(hs(uid), h); return { ok: true, ses, no: h.no, pid: h.pid, mp: Math.floor(h.mp), from: h.from, owe: H.owed(h, m.slot) };
       });
       if (!r.ok) return r;
       /* 거의 동시에 들어온 두 기기의 쓰기가 뒤바뀌어도 나중 세션이 남는다 */
@@ -112,7 +112,7 @@ function make({ fs, db, box = db, now = Date.now, rnd = Math.random, fault = {},
     const a = await t.get(hs(uid)); if (!a.exists || a.data().ses !== m.ses) return no('session'); const rt = H.tally(a.data(), now()); if (!rt) return no('rate');
     const r = await f(t, Object.assign({}, a.data(), { rt })); if (!r.ok || r.same) t.update(hs(uid), { rt }); delete r.same; return r;
   });
-  const okCast = m => { const near = Array.isArray(m.near) ? m.near : []; return Number.isInteger(m.sn) && m.sn >= 1 && (m.to == null || okUid(m.to)) && near.length <= 8 && near.every(okUid) && Number.isInteger(m.l) && m.l >= 0 && m.l <= 98 && (!m.pid || /^[0-9a-f]{18}$/.test(m.pid)); };
+  const okCast = m => { const near = Array.isArray(m.near) ? m.near : []; return Number.isInteger(m.sn) && m.sn >= 1 && (m.to == null || okUid(m.to)) && near.length <= 8 && near.every(okUid) && (m.ak == null || Array.isArray(m.ak) && m.ak.length === 2 && m.ak.every(Number.isInteger)) && Number.isInteger(m.l) && m.l >= 0 && m.l <= 98 && (!m.pid || /^[0-9a-f]{18}$/.test(m.pid)); };
   /* 이미 정해진 답. 세션이 바뀌었거나 오래된 순번이면 원본에서 찾는다. 남의 시전은 주지 않는다 */
   const settled = async (t, h, uid, m) => { let c = null; if (!H.recent(h, m)) { c = (await t.get(fs.doc(`casts/${m.ses}-${m.sn}`))).data(); if (c && c.by !== uid) c = null; } return H.seen(h, m, c); };
   /* 거절로 닫는다 */
@@ -163,7 +163,7 @@ function make({ fs, db, box = db, now = Date.now, rnd = Math.random, fault = {},
     const n = { late: 0, miss: 0 }, q = await fs.collection('casts').where('st', '==', 'new').limit(300).get();
     for (const d of q.docs) if (now() - d.data().t > H.LIFE + 5000) { const c = d.data(), g = await shut(c, 'late'); await d.ref.update({ st: g }); if (g === 'late') n.late++; }
     for (const srv of SRVS) { const all = (await db.ref('heal/' + srv).get()).val() || {}, up = {}, miss = {};
-      for (const u in all) for (const id in all[u].m || {}) if (now() - all[u].m[id].t > 60000) { up[`${u}/m/${id}`] = null; (miss[id] = miss[id] || []).push(u); n.miss++; }
+      for (const u in all) for (const id in all[u].m || {}) if (now() - all[u].m[id].t > (all[u].m[id].c ? KEEP_CAST : 60000)) { /* c: 게임이 받겠다고 표시한 회복. 그 캐릭터의 저장이 서버에 간 뒤 게임이 지운다 */ up[`${u}/m/${id}`] = null; (miss[id] = miss[id] || []).push(u); n.miss++; }
       if (n.miss) await db.ref('heal/' + srv).update(up);
       const old = (await db.ref('heald/' + srv).get()).val() || {}, dn = {}; for (const id in old) if (now() - old[id].t > 3600000) dn[id] = null; if (Object.keys(dn).length) await db.ref('heald/' + srv).update(dn); /* 유효 시간이 훨씬 지난 ID는 판정 자리가 없어도 다시 보내지 않는다 */
       for (const id in miss) await fs.doc('casts/' + id).update({ miss: miss[id] }).catch(() => { }); }

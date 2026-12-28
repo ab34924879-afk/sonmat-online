@@ -1,0 +1,13 @@
+// 5차 시험의 공통 도구: 가짜 캐릭터, 결과 기록(JSON 한 줄씩). OUT=파일 이면 결과를 그 파일에 더한다
+const fs=require('fs'),path=require('path'),os=require('os'),SV=path.resolve(process.env.SERVER),Char=require(SV+'/char.js'),GT=require(SV+'/gen/char.js'),OLD=require('../prod/functions/check').xpNeed;
+let bad=0,n=0;const item=process.argv[1]?path.basename(process.argv[1],'.js'):'';
+// st: true 통과, false 실패, null 미확인
+const T=(name,st,detail='')=>{n++;if(st===false)bad++;const d=typeof detail==='string'?detail:JSON.stringify(detail);console.log(st===null?'미확인':st?'통과':'실패',name,d);if(process.env.OUT)fs.appendFileSync(process.env.OUT,JSON.stringify({시험:item,이름:name,결과:st===null?'미확인':st?'통과':'실패',내용:d.slice(0,1200)})+'\n')};
+const done=()=>{console.log(`${n-bad}/${n} (실패 ${bad})`);process.exit(bad?1:0)};
+// 씨앗이 있는 난수: 실패하면 같은 SEED로 그대로 다시 만든다
+let S=(+process.env.SEED||20261228)>>>0;const R=()=>{S=S+0x6D2B79F5|0;let t=Math.imul(S^S>>>15,1|S);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rnd=k=>Math.floor(R()*k),P=a=>a[rnd(a.length)];
+const IT=Object.keys(require('../../../functions/duelstat')({hpA:[]},{eq:{}},()=>false).ITEMS).filter(k=>Char.IT(k)),gear=()=>P(IT)+(rnd(3)?'':'+'+(1+rnd(3)));let id=0;
+const hero=(o={})=>{const lv=o.lv||1+rnd(39),cls=o.cls||(lv<10?'squire':P(['squire','knight','elf','mage']));const s={hot:[],tsk:[null,null,null,null],hotV2:1,learn:['m:sk40'],lv,xp:lv>9?R()*OLD(lv)*.999:rnd(OLD(lv)),hp:5,mp:3,gold:rnd(1e6),store:Array.from({length:rnd(8)},gear),lost:[],gender:P(['m','f']),nm:'가짜'+id++,cls,clsLv:cls==='squire'?0:10,hpA:Array.from({length:lv-1},()=>8+rnd(6)),hpF:lv,grad:1,buffs:[],inv:{eq:{},bag:Array.from({length:rnd(12)},gear)},wv:4,pos:{x:415,y:255,fx:1,fy:0},pot:rnd(200),enh:rnd(30)};
+  for(const z of['w','a','h'])if(rnd(2))s.inv.eq[z]=P(IT.filter(k=>Char.IT(k).slot===z));if(rnd(2))s.store.push('gold:'+(1+rnd(1e6)));if(rnd(2))s.store.push('cons:hp:'+(1+rnd(99)));return Object.assign(s,o)};
+const box=(...h)=>JSON.stringify({v:2,slots:[h[0]||null,h[1]||null,h[2]||null]}),noHp=h=>{delete h.hpA;delete h.hpF;return h},tmp=x=>fs.mkdtempSync(path.join(os.tmpdir(),x)),J=JSON.stringify,wait=ms=>new Promise(r=>setTimeout(r,ms));
+module.exports={T,done,R,rnd,P,IT,gear,hero,box,noHp,tmp,J,wait,SV,Char,GT,OLD};

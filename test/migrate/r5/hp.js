@@ -1,0 +1,30 @@
+// 1. HP 자동 보완 값 고정: 묶음의 다른 내용, 순서, 날짜, 중단이 같은 캐릭터의 HP를 바꾸는가
+// 쓰기: SERVER=... node hp.js   (가상 서버가 필요 없다. MIG=폴더 로 4차 도구를 가리키면 고치기 전의 결과를 볼 수 있다)
+const fs=require('fs'),path=require('path'),{spawn,spawnSync}=require('child_process'),K=require('./kit'),{T,J,hero,box,noHp,wait}=K,MIG=path.resolve(process.env.MIG||path.join(__dirname,'..')),OLDTOOL=!fs.existsSync(MIG+'/hpreg.js'),dir=K.tmp('r5hp-'),F=f=>path.join(dir,f);
+const {DatabaseSync}=require('node:sqlite'),copy=o=>JSON.parse(J(o)),reg=F('reg.json');if(!OLDTOOL)spawnSync(process.execPath,[MIG+'/hpreg.js','new',reg]);
+/* 뒤의 장면이 앞 장면의 등록부에 물들지 않게, 처음 옮긴 직후의 등록부를 베껴 쓴다 */const own=()=>{const r=F('own'+n+'.json');fs.copyFileSync(F('reg0.json'),r);return r};
+const acc=Array.from({length:120},(_,i)=>({uid:'u'+i,id:'user'+i,t:1,data:box(noHp(hero()),K.rnd(2)?hero():null,K.rnd(2)?noHp(hero()):null)})),base={v:1,saves:acc,growth:acc.filter((_,i)=>i%5===0).map(a=>({uid:a.uid,seed:'seed-'+a.uid})),mastery:[],masteryOld:[]};let n=0;
+// 장면마다 쓸 정해진 캐릭터
+for(const[u,h]of[['s1',hero({lv:20,cls:'knight'})],['s2',hero({lv:25,cls:'elf'})],['s3',hero({lv:18,cls:'knight'})]])base.saves.push({uid:u,id:u,t:1,data:box(noHp(h))});
+const run=(B,{r=reg,env={}}={})=>{const k=n++;fs.writeFileSync(F(k+'.json'),J(B));const p=spawnSync(process.execPath,[MIG+'/move.js',F(k+'.json'),F(k+'.db'),F(k+'.out'),...(OLDTOOL?[]:[r])],{env:{...process.env,...env},encoding:'utf8'});if(p.status)return{status:p.status,err:p.stderr};const d=new DatabaseSync(F(k+'.db')),m=new Map(d.prepare('SELECT uid,slot,data FROM chars').all().map(x=>{const v=JSON.parse(x.data);return[x.uid+'/'+x.slot,v]}));d.close();return{status:0,m,q:JSON.parse(fs.readFileSync(F(k+'.out')))}};
+const diff=(a,b,f=v=>J([v.hpA,v.hpF,v.seed]))=>[...b.m].filter(([k,v])=>a.m.has(k)&&f(a.m.get(k))!==f(v)).map(x=>x[0]);
+const first=run(base),same=(name,B,o)=>{const r=run(B,o),d=r.status?['멈춤 '+r.err]:diff(first,r);T(name,!d.length,`견준 캐릭터 ${r.m?[...r.m.keys()].filter(k=>first.m.has(k)).length:0}명, HP가 달라진 캐릭터 ${d.length}명${d.length?' (예: '+d.slice(0,2).join(', ')+')':''}`);return r};
+const filled=(OLDTOOL||fs.copyFileSync(reg,F('reg0.json')),first).q.fill.filter(f=>f.hpA).length;T('처음 옮김: HP를 채운 캐릭터',filled>100,filled+'명');
+{const B=copy(base);B.saves.push(...Array.from({length:30},(_,i)=>({uid:'new'+i,id:'new'+i,t:1,data:box(noHp(hero()))})));same('다른 계정 30개를 더한 뒤',B)}
+{const B=copy(base);for(const s of B.saves){const b=JSON.parse(s.data);for(const h of b.slots)if(h)h.gold+=777;s.data=J(b)}same('모든 캐릭터의 금화가 바뀐 뒤',B)}
+{const B=copy(base);for(let i=B.saves.length-1;i>0;i--){const j=K.rnd(i+1);[B.saves[i],B.saves[j]]=[B.saves[j],B.saves[i]]}same('저장본의 순서를 섞은 뒤',B)}
+{const B=copy(base);B.saves=B.saves.filter((_,i)=>i%3);same('계정의 3분의 1을 빼고 다시 옮긴 뒤',B);same('뺐던 계정을 다시 넣은 뒤',base)}
+{const B=copy(base);for(const s of B.saves){s.t+=864e5*9;s.ut='2027-01-06T00:00:00Z'}same('9일 뒤의 저장 시각으로 다시 옮긴 뒤',B)}
+if(!OLDTOOL)(async()=>{
+ /* 중단: 새 등록부로 처음 옮기다가 여러 순간에 강제 종료하고, 다른 내용으로 다시 옮긴다. 도중에 확정된 값이 있으면 그것과 같아야 한다 */
+ let cut=0,early=0,bad=0,N=24;for(let i=0;i<N;i++){const r=F('r'+i+'.json'),db=F('c'+i+'.db');spawnSync(process.execPath,[MIG+'/hpreg.js','new',r]);const c=spawn(process.execPath,[MIG+'/move.js',F('0.json'),db,F('c'+i+'.out'),r],{env:process.env,stdio:'ignore'}),end=new Promise(z=>c.on('exit',z));await wait(40+i*14);c.kill('SIGKILL');await end;const mid=JSON.parse(fs.readFileSync(r)).rows;if(!fs.existsSync(db)){cut++;if(mid.length)early++}
+  const B=copy(base);B.saves.reverse();for(const s of B.saves)s.t+=864e5;const a=run(B,{r}),b=run(base,{r});if(a.status||b.status||diff(a,b).length||mid.some(x=>{const v=a.m.get(x.uid+'/'+x.slot);return v&&J(v.hpA)!==J(x.hpA)}))bad++}
+ T('이전을 강제로 끊고 다른 날의 저장본으로 다시 옮긴 뒤',!bad&&cut>0,`${N}번 가운데 끝나기 전에 끊긴 것 ${cut}번, 그중 등록부만 확정된 채 끊긴 것 ${early}번, 어긋난 것 ${bad}번`);
+ /* 레벨이 오른 캐릭터: 확정한 앞부분은 그대로, 뒤만 더함 */{const B=copy(base);let k=0;for(const s of B.saves){const b=JSON.parse(s.data);for(const h of b.slots)if(h&&!h.hpA&&h.lv<38&&h.lv>10){h.lv+=1;h.xp=0;k++}s.data=J(b)}const r=run(B,{r:own()}),bad=[...r.m].filter(([q,v])=>first.m.has(q)&&J(v.hpA.slice(0,first.m.get(q).hpA.length))!==J(first.m.get(q).hpA));T('기록 없이 레벨만 오른 캐릭터: 확정한 HP는 그대로, 새 레벨만 더함',!bad.length&&k>20,`${k}명, 앞부분이 달라진 캐릭터 ${bad.length}명`)}
+ /* 기존 게임이 그사이 HP를 적음 */{const B=copy(base),S1=B.saves.find(s=>s.uid==='s1'),b=JSON.parse(S1.data),h=b.slots[0];h.hpA=Array(h.lv-1).fill(11);h.hpF=h.lv;S1.data=J(b);const r=run(B,{r:own()}),v=r.m.get('s1/0');T('확정한 뒤 기존 게임이 저장본에 HP를 적었으면 저장본의 값을 따르고 목록에 남김',J(v.hpA)===J(h.hpA)&&r.q.hpDiff.some(x=>x.uid==='s1'&&x.slot===0),r.q.hpDiff.map(x=>x.uid+'/'+x.slot))}
+ /* 성장 씨앗이 나중에 생김 */{const B=copy(base);B.growth=B.saves.map(s=>({uid:s.uid,seed:'late-'+s.uid}));const r=run(B,{r:own()}),d=[...r.m].filter(([k,v])=>first.m.has(k)&&first.q.fill.some(f=>f.hpA&&f.uid+'/'+f.slot===k)&&J(v.hpA)!==J(first.m.get(k).hpA));T('확정한 뒤 계정의 성장 씨앗이 생기거나 바뀌어도 확정한 HP를 씀',!d.length,`HP를 채운 ${filled}명 가운데 달라진 캐릭터 ${d.length}명`)}
+ /* 다른 칸으로 되살림 */{const B=copy(base),x=B.saves.find(s=>s.uid==='s2'),h=JSON.parse(x.data).slots[0];x.data=box(null,h);const r=run(B,{r:own()});T('같은 캐릭터를 다른 칸으로 되살려도 HP가 같음',J((r.m.get('s2/1')||{}).hpA)===J(first.m.get('s2/0').hpA))}
+ for(const[t,f]of[['직업이 다른 캐릭터',h=>{h.cls='mage'}],['레벨이 더 낮은 캐릭터',h=>{h.lv=15;h.xp=0}]]){const B=copy(base),x=B.saves.find(s=>s.uid==='s3'),b=JSON.parse(x.data);f(b.slots[0]);x.data=J(b);const r=run(B,{r:own()}),w=r.q.held.find(q=>q.uid==='s3');T('확정한 HP가 있는데 '+t+'로 바뀌었으면 새로 뽑지 않고 격리',!!w&&/확정한 HP/.test(w.why[0]),w&&w.why[0])}
+ /* 등록부가 없거나 깨짐 */{const a=run(base,{r:F('none.json')});const x=JSON.parse(fs.readFileSync(reg));x.rows[0].hpA[0]++;fs.writeFileSync(F('bad.json'),J(x));const b=run(base,{r:F('bad.json')});T('등록부가 없거나 바뀌었으면 새로 뽑지 않고 멈춤',a.status===4&&b.status===4,(a.err+b.err).trim().replace(/\n/g,' / ').replaceAll(dir+'/',''))}
+ {const p=spawnSync(process.execPath,[MIG+'/hpreg.js','new',reg]);T('있는 등록부는 새 등록부로 덮어쓸 수 없음',p.status!==0)}
+ fs.rmSync(dir,{recursive:true,force:true});K.done()})();else{fs.rmSync(dir,{recursive:true,force:true});K.done()}

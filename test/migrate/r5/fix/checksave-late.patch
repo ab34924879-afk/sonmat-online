@@ -1,0 +1,33 @@
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -58,19 +58,23 @@
+   if (revert) {
+     try {
+       // 그 사이에 또 저장됐으면 건드리지 않는다 (다음 저장 때 다시 검사됨)
+-      await db.doc(`saves/${uid}`).set(
+-        { data: b.data, id: b.id || a.id, t: Date.now(), rv: true },
+-        { lastUpdateTime: after.updateTime }
+-      );
+-      reverted = true;
++      // set()은 lastUpdateTime 조건을 받지 않고 조용히 무시한다. 그래서 트랜잭션 안에서 저장 시각을 직접 견준다
++      const ref = db.doc(`saves/${uid}`);
++      reverted = await db.runTransaction(async tx => {
++        const now = await tx.get(ref);
++        if (!now.exists || !now.updateTime.isEqual(after.updateTime)) return false;
++        tx.set(ref, { data: b.data, id: b.id || a.id, t: Date.now(), rv: true });
++        return true;
++      });
+     } catch (e) { console.warn('revert skipped', uid, e.message); }
+   }
+-  await db.collection('flags').add({
++  // 같은 소식이 두 번 와도 의심 기록은 한 건 (소식의 번호를 문서 이름으로 쓴다)
++  await db.collection('flags').doc(String(event.id).replace(/\//g, '_')).create({
+     uid, id: String(a.id || ''), t: Date.now(), mins: Math.round(mins * 10) / 10,
+     hits, mode: MODE.value(), reverted,
+     // 되돌린 기록은 GM이 '복구'로 다시 살릴 수 있게 보관 (문서 크기 한도 안일 때만)
+     raw: reverted && typeof a.data === 'string' && a.data.length < 700000 ? a.data : null
+-  });
++  }).catch(e => { if (e.code !== 6) throw e; });
+ });
+ 
+ /* 결투장 1대1 결투 심판 (B-062) */

@@ -44,18 +44,19 @@ function line(x,y,E){
   const X=x*4,Y=y*4,i=Math.floor(X),j=Math.floor(Y),a=X-i,b=Y-j;
   return(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b>0}
 
-/* where feet may go: the painted floor, and at the near edge down behind the low wall there. Its top hides SINK px of floor, as a wall in front does */
-const SINK=.55;
+/* where feet may go: the painted floor, and at the near edge down behind the low wall there. The wall is FACE px high on the screen, so the feet get FACE px behind its top, down to its foot
+   (one tile = 2*HH = 32 px straight down; the hero is stopped .13 tile early) */
+const FACE=17.5,SINK=FACE/32+.13;
 const open=(x,y,E)=>line(x,y,E)||line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E));
 /* that low wall once more, half clear, over whoever stands behind it. wx, wy = the feet in the painting, X, Y = on the screen; get(cx, cy) = a painted piece {c, s} */
 const KB=new Map();
 function veil(c,wx,wy,X,Y,get){const l=wx-26,r=wx+26,t=wy-30,b=wy+24;
   for(let cy=Math.floor(t/GCH);cy*GCH<b;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<r;cx++){const L=KB.get(cx+','+cy),im=L&&get(cx,cy);if(!im)continue;let any=false;
-    c.save();c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(x1<l-9||x0>r+9||Math.max(y0,y1)<t||Math.min(y0,y1)>b)continue;const k=x1-x0>.3?Math.max(0,Math.min(1,(wx-x0)/(x1-x0))):.5;if(y0+(y1-y0)*k+17.5<wy-1)continue;any=true;
-      /* its face, then its top; both wound the same way round, so that they add up */
-      c.moveTo(x0-.5-wx+X,y0-1-wy+Y);c.lineTo(x1+.5-wx+X,y1-1-wy+Y);c.lineTo(x1+.5-wx+X,y1+17.5-wy+Y);c.lineTo(x0-.5-wx+X,y0+17.5-wy+Y);c.closePath();
+    c.save();c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(x1<l-9||x0>r+9||Math.max(y0,y1)<t||Math.min(y0,y1)>b)continue;const k=x1-x0>.3?Math.max(0,Math.min(1,(wx-x0)/(x1-x0))):.5;if(y0+(y1-y0)*k+FACE+5<wy-1)continue;any=true;
+      /* its face (and 5 px under it, where the soles are), then its top; both wound the same way round, so that they add up */
+      c.moveTo(x0-.5-wx+X,y0-1-wy+Y);c.lineTo(x1+.5-wx+X,y1-1-wy+Y);c.lineTo(x1+.5-wx+X,y1+FACE+5-wy+Y);c.lineTo(x0-.5-wx+X,y0+FACE+5-wy+Y);c.closePath();
       const q=[[x0,y0],[x1,y1],[x1+nx*9,y1+ny*6],[x0+nx*9,y0+ny*6]];if((x1-x0)*ny*6-(y1-y0)*nx*9<0)q.reverse();q.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]-wx+X,p[1]-wy+Y));c.closePath()}
-    if(any){c.clip();const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(r,cx*GCH+GCH)-x,h=Math.min(b,cy*GCH+GCH)-y;c.globalAlpha*=.52;c.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,x-wx+X,y-wy+Y,w,h)}c.restore()}}
+    if(any){c.clip();const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(r,cx*GCH+GCH)-x,h=Math.min(b,cy*GCH+GCH)-y;c.globalAlpha*=.3;c.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,x-wx+X,y-wy+Y,w,h)}c.restore()}}
 
 /* E: D, T, O, DUN, N, HW, HH, OX, CAVE, STONE, end (first row of the floor below), GS, stairs [[x,y]..], fx.GTX (the field's ground pictures) */
 function* paint(g,E){

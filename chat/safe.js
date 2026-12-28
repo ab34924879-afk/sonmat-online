@@ -5,7 +5,7 @@
    게임 본체(index.html)의 함수는 SAFE.init(api)로 한 번 넘겨받습니다. */
 (function(){
 'use strict';
-var MAX=200,HEARD=200,LINES=10,TO='sonmat.online.help@gmail.com';
+var MAX=200,HEARD=200,LINES=10,TO='palmarion.help@gmail.com';
 var WHY=['욕설·비방·괴롭힘','도배·광고','혐오·차별 표현','부적절한 이름','운영자 사칭','현금·계정 거래','비인가 프로그램','기타'];
 var $=function(id){return document.getElementById(id)},A=null,NET,toast,log,ptyPop,ptyMenu,showUI,closeUI,gmEsc;
 function init(a){A=a;NET=a.NET;toast=a.toast;log=a.log;ptyPop=a.ptyPop;ptyMenu=a.ptyMenu;showUI=a.showUI;closeUI=a.closeUI;gmEsc=a.esc}

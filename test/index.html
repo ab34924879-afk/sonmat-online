@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>손맛 온라인 (테스트 서버)</title>
+<title>팔마리온 (테스트 서버)</title>
 <style>html,body{margin:0;background:#111;color:#eee;font:16px sans-serif}#m{padding:40px 20px;text-align:center}</style>
 </head>
 <body>
@@ -29,7 +29,7 @@
     swap(LIVE_FB,TEST_FB,'로그인 설정');
     swap(LIVE_RTDB,TEST_RTDB,'실시간 접속 설정');
     swap('"serviceWorker" in navigator','false','설치 설정');
-    swap('<title>손맛 온라인</title>','<title>손맛 온라인 (테스트 서버)</title>','제목');
+    const swapTitle=t=>{const a=['<title>팔마리온</title>','<title>손맛 온라인</title>'].filter(x=>h.split(x).length===2);if(a.length!==1)throw '제목';h=h.replace(a[0],()=>t)};swapTitle('<title>팔마리온 (테스트 서버)</title>');
     // 테스트 전용 기록: 화면이 다시 불러와질 때 그 직전 안내 문구와 이유를 남겨, 다음 화면 왼쪽 위에 보여 줌
     swap('cv.width=cv.height=0}catch(e){}location.reload()}','cv.width=cv.height=0}catch(e){}try{__rlog()}catch(e){}location.reload()}','다시 불러오기');
     swap('function toast(t,big){','function toast(t,big){try{window.__tlast=t}catch(_){}','안내 문구');

@@ -185,7 +185,7 @@ $('qaP').addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.a=='reload'){G.save();await G.CLOUD.push(false,true);location.reload()}
   else if(d.a=='bots'){for(let i=0;i<3;i++)QANET.addBot('qabot'+i,{n:'시험동료'+(i+1),c:['elf','mage','knight'][i],l:15,x:G.P.x+1.5+i*.8,y:G.P.y+1-i*.8,h:[100,60,25][i]});say('곁에 나타나요. 동료를 눌러 파티 신청을 해 보세요');fold()}
   else if(d.a=='copy'){const t=JSON.stringify(last,null,1);try{await navigator.clipboard.writeText(t);say('복사했어요')}catch(x){const r=document.createRange();r.selectNodeContents($('qaOut'));getSelection().removeAllRanges();getSelection().addRange(r);say('결과를 골라 두었어요. Ctrl+C로 복사해 주세요')}}
-  else if(d.a=='down'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,1)],{type:'application/json'}));a.download='sonmat-qa-b'+window.SONMAT_BUILD+'.json';a.click()}});
+  else if(d.a=='down'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,1)],{type:'application/json'}));a.download='palmarion-qa-b'+window.SONMAT_BUILD+'.json';a.click()}});
 window.QA={G,meter,meterEnd,chaseField,auto,crowd,crowdTest,clear,perf:{start:pfStart,stop:pfStop},hunt:i=>G.hunt(HUNT.find(h=>h.id==i)),HUNT,press,report:()=>last,show,env};
 /* 자동 시작: ?auto=all|func|crowd  ?sec=20 (집단 전투 한 번의 길이, 5~60)  ?mob=orcw */
 (async()=>{if(!await until(()=>G.started,60000)){if(qs.get('auto')){document.title='QA 실패 · 게임이 시작되지 않음'}return}

@@ -8,11 +8,13 @@
    No glow, no particles: shapes are separated by dark outlines and plain shadows. */
 html.e2{--e2-iron:#15171c;--e2-iron2:#1f232b;--e2-line:#3a3a3a;--e2-brass:#b8955a;--e2-brass2:#dcc08a;--e2-brassD:#6f5631;--e2-ivory:#efe6d2;--e2-ivory2:#c9bca0;--e2-crim:#8e2a24}
 @font-face{font-family:'SonmatBrand';src:url(../fonts/songmyung-brand.woff2?v=1) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'PalmarionBrand';src:url(fonts/palmarion-brand.woff2?v=697) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'PalmarionLatin';src:url(fonts/palmarion-latin.woff2?v=697) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
 
 /* ---------- 1. login ---------- */
 /* the new emblem: gauntlet gripping a sword on a crimson heater shield, a rising sun behind the fist */
 html.e2 #login .dkCrest img{filter:drop-shadow(0 3px 4px rgba(0,0,0,.85))!important}
-html.e2 #login .dkLogo{font-family:'SonmatBrand','SonmatTitle','Gowun Batang',serif;background:linear-gradient(180deg,#f6ecd2 0%,#ead6a6 48%,#c9a467 52%,#e2c78f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+html.e2 #login .dkLogo{font-family:'PalmarionBrand','SonmatBrand','SonmatTitle','Gowun Batang',serif;background:linear-gradient(180deg,#f6ecd2 0%,#ead6a6 48%,#c9a467 52%,#e2c78f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:0;filter:drop-shadow(0 1px 0 #3a2a16) drop-shadow(0 2px 0 #120c07) drop-shadow(0 5px 6px rgba(0,0,0,.7))!important;letter-spacing:.08em}
 html.e2 #login .dkMotto:not(.e2Brand){display:none!important}
 .e2Brand{display:none}
@@ -27,7 +29,7 @@ html.e2 #login.agr .e2Brand{display:none}
 .e2Sub{font-family:inherit;font-size:12.5px;line-height:1.5;color:var(--e2-ivory2);letter-spacing:.03em;margin:0;text-shadow:0 1px 2px #000}
 /* phones, portrait: a smaller emblem and title so the sign-in panel still sits in the first screen */
 html.e2 body.touch #login .dkCrest{width:76px;height:76px}
-html.e2 body.touch #login .dkLogo{font-size:clamp(34px,10vw,46px)}
+html.e2 body.touch #login .dkLogo{font-size:clamp(40px,11.5vw,54px)}
 html.e2 body.touch #login .e2Brand{margin:4px auto 10px}
 html.e2 body.touch .e2Main{font-size:15px;margin-bottom:8px}
 html.e2 body.touch .e2Pl{gap:5px;margin-bottom:8px}
@@ -44,7 +46,7 @@ html.e2 body.touch #login .box{padding-top:max(14px,3vh)}
   html.e2 body.touch #login .box.e2Two>.hqR{display:block;flex:0 1 340px;min-width:280px;max-height:calc(100svh - 12px);box-sizing:border-box;padding:8px 2px 4px;overflow-y:auto;scrollbar-width:none}
   html.e2 body.touch #login .box.e2Two>.hqR::-webkit-scrollbar{display:none}
   html.e2 body.touch #login .box.e2Two .dkCrest{width:64px;height:64px}
-  html.e2 body.touch #login .box.e2Two .dkLogo{font-size:40px}
+  html.e2 body.touch #login .box.e2Two .dkLogo{font-size:46px}
   html.e2 body.touch #login .box.e2Two .dkPanel{padding:12px 14px 10px}
   html.e2 body.touch #login .box.e2Two .dkPanel>.sub:first-child{display:none}
   html.e2 body.touch #login .box.e2Two .lgL{margin-bottom:6px}
@@ -60,7 +62,7 @@ html.e2 body.touch #login .box{padding-top:max(14px,3vh)}
 /* short portrait phones (iPhone SE class, 667px tall): the whole sign-in card, down to "forgot password", fits the first screen */
 @media (orientation:portrait) and (max-height:700px){
   html.e2 body.touch #login .dkCrest{width:58px;height:58px}
-  html.e2 body.touch #login .dkLogo{font-size:clamp(30px,9vw,38px)}
+  html.e2 body.touch #login .dkLogo{font-size:clamp(35px,10.5vw,44px)}
   html.e2 body.touch #login .e2En{margin-bottom:6px}
   html.e2 body.touch #login .e2Brand{margin:2px auto 8px}
   html.e2 body.touch #login .box{padding-top:10px}
@@ -80,7 +82,7 @@ html.e2 body:not(.touch) #login .box.hqWide .lgPol button{font-size:12.5px}
 /* PC: the left column carries the whole message, the right column only the sign-in card */
 html.e2 body:not(.touch) #login .box.hqWide>.hqL{width:500px}
 html.e2 body:not(.touch) #login .box.hqWide .dkCrest{width:150px;height:150px;margin:0 auto 2px}
-html.e2 body:not(.touch) #login .box.hqWide .dkLogo{font-size:66px}
+html.e2 body:not(.touch) #login .box.hqWide .dkLogo{font-size:76px}
 html.e2 body:not(.touch) #login .box.hqWide .e2Brand{margin-top:8px}
 html.e2 body:not(.touch) #login .box.hqWide .e2En{font-size:13px;margin-bottom:16px}
 html.e2 body:not(.touch) #login .box.hqWide .e2En::before,html.e2 body:not(.touch) #login .box.hqWide .e2En::after{flex-basis:70px}
@@ -93,7 +95,7 @@ html.e2 body:not(.touch) #login .box.hqWide .e2Sub{font-size:14px}
 .e2Foot{display:none}
 html.e2 body:not(.touch) #login.form.hqWideOn .e2Foot{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:2;justify-content:space-between;align-items:center;padding:9px 22px;font-size:11.5px;letter-spacing:.06em;color:rgba(226,214,186,.6);
   background:linear-gradient(180deg,rgba(8,8,10,0),rgba(8,8,10,.72) 55%);pointer-events:none}
-html.e2 .e2Foot b{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;color:var(--e2-brass2);letter-spacing:.14em;margin-right:10px}
+html.e2 .e2Foot b{font-family:'PalmarionBrand','SonmatBrand','SonmatTitle',serif;font-weight:400;color:var(--e2-brass2);letter-spacing:.14em;margin-right:10px}
 
 /* ---------- 2. character select ---------- */
 /* phones: the two heroes not chosen were pure black shapes; now their face, weapon and clothes show under a dim light */
@@ -134,7 +136,7 @@ html.e2 body.touch #slotOv .csInfo .e2Role b{display:inline;margin-right:6px;fon
 #ldOv .ldShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.6) 0,rgba(8,8,10,0) 20%,rgba(8,8,10,0) 46%,rgba(8,8,10,.84) 72%,rgba(8,8,10,.96))}
 #ldOv .ldTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 #ldOv .ldTop img{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
-#ldOv .ldTop b{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:20px;letter-spacing:.08em;color:#efe2c2;text-shadow:0 1px 0 #000,0 2px 4px rgba(0,0,0,.8)}
+#ldOv .ldTop b{font-family:'PalmarionBrand','SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:20px;letter-spacing:.08em;color:#efe2c2;text-shadow:0 1px 0 #000,0 2px 4px rgba(0,0,0,.8)}
 #ldOv .ldTop small{display:block;font-size:10.5px;letter-spacing:.3em;color:#dcc08a;margin-top:1px;text-shadow:0 1px 0 #000,0 1px 3px #000}
 #ldOv .ldBox{position:absolute;left:0;right:0;bottom:0;padding:0 max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));max-width:1100px;margin:0 auto}
 #ldOv .ldZone{font-family:'SonmatBrand','SonmatTitle',serif;font-weight:400;font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:.06em;color:#fbf1d6;text-shadow:0 2px 0 #000,0 0 1px #000,0 3px 8px rgba(0,0,0,.9);margin:0}
@@ -150,7 +152,7 @@ html.e2 body.touch #slotOv .csInfo .e2Role b{display:inline;margin-right:6px;fon
 html.e2 #login .box>.hqL,html.e2 #login .box>.hqR{display:contents}
 html.e2 #login .box.hqWide>.hqL,html.e2 #login .box.hqWide>.hqR{display:block}
 @font-face{font-family:'SonmatLatin';src:url(../fonts/cinzel-brand.woff2?v=1) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
-.e2En,#ldOv .ldTop small{font-family:'SonmatLatin','Times New Roman',Georgia,serif!important;font-weight:600}
+.e2En,#ldOv .ldTop small{font-family:'PalmarionLatin','SonmatLatin','Times New Roman',Georgia,serif!important;font-weight:600}
 /* the brand column reads over the painting: a soft dark pool behind it (a plain gradient, no blur) */
 html.e2 body:not(.touch) #login .box.hqWide>.hqL,html.e2 body.touch #login .box.e2Two>.hqL{background:radial-gradient(ellipse 62% 58% at 50% 56%,rgba(6,6,9,.62),rgba(6,6,9,.35) 55%,rgba(6,6,9,0) 78%);padding:18px 0}
 /* 2nd review: the sign-up consent text (age notice, data summary, footnote) — larger, brighter and no broken Korean words */

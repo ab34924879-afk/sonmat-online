@@ -9,14 +9,14 @@
   function login(){const ov=document.getElementById('login');if(!ov)return;const box=ov.querySelector(':scope>.box');if(!box||box.querySelector('.e2Brand'))return;
     const img=box.querySelector('.dkCrest img');if(img){img.src='portrait/bg/emblem.webp?v=1';img.width=img.height=320}
     const b=document.createElement('div');b.className='e2Brand';
-    b.innerHTML='<div class="e2En">SONMAT ONLINE</div><p class="e2Main">돈보다 노력, 자동보다 손맛.</p>'+
+    b.innerHTML='<div class="e2En">PALMARION</div><p class="e2Main">돈보다 노력, 자동보다 손맛.</p>'+
       '<ul class="e2Pl"><li>'+NO+'자동사냥 없음</li><li>'+NO+'전투력 캐시템 없음</li><li>'+NO+'강화 캐시템 없음</li></ul>'+
       '<p class="e2Sub">당신이 투자한 시간과 노력이 성장의 가치가 되는 세계.</p>';
     const mot=box.querySelector('.dkMotto');(mot||box.querySelector('.dkLogo')).after(b);
     /* brand on the left, everything else on the right (ui/hq.js makes the same split on PC and skips it once it is done) */
     if(!box.querySelector(':scope>.hqL')){const L=document.createElement('div'),R=document.createElement('div');L.className='hqL';R.className='hqR';
       for(const k of [...box.children])(k.matches('.dkCrest,.dkLogo,.dkMotto,.e2Brand')?L:R).appendChild(k);box.append(L,R)}
-    const f=document.createElement('div');f.className='e2Foot';f.innerHTML='<span><b>손맛 온라인</b>돈보다 노력, 자동보다 손맛.</span><span>쿼터뷰 2D 판타지 MMORPG · PC · 모바일</span>';ov.append(f);
+    const f=document.createElement('div');f.className='e2Foot';f.innerHTML='<span><b>팔마리온</b>돈보다 노력, 자동보다 손맛.</span><span>쿼터뷰 2D 판타지 MMORPG · PC · 모바일</span>';ov.append(f);
     /* phones held sideways get the two-column layout */
     const two=()=>{const t=document.body.classList.contains('touch')&&innerWidth>innerHeight&&innerHeight<=540;box.classList.toggle('e2Two',t)};
     two();addEventListener('resize',two);new MutationObserver(two).observe(document.body,{attributes:true,attributeFilter:['class']})}

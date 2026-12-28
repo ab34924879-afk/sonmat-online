@@ -50,7 +50,7 @@ window.QA_MORE=o=>{if(!olds.has(o))olds.set(o,o.기록&&o.기록.화면!=PAGE?o.
   o.기록={화면:PAGE,콘솔오류:[...p.콘솔오류,...QA_LOG.콘솔오류],실패요청:[...p.실패요청,...QA_LOG.실패요청]}};
 /* ---------- TXT ---------- */
 function txt(o){if(!o)return'';const L=[],one=v=>v&&typeof v=='object'?JSON.stringify(v):String(v);const walk=(k,v)=>{if(Array.isArray(v)){L.push('',`[${k}] ${v.length}개`);v.forEach((x,i)=>L.push(`${i+1}. `+(x&&typeof x=='object'?Object.entries(x).map(([a,b])=>a+': '+one(b)).join(' / '):x)))}else if(v&&typeof v=='object'){L.push('',`[${k}]`);for(const a in v)if(Array.isArray(v[a]))walk(k+' '+a,v[a]);else L.push(a+': '+one(v[a]))}else L.push(k+': '+v)};
-  L.push('손맛 온라인 검수 결과');if(o.요약)L.push('요약: '+o.요약);for(const k in o)if(k!='요약')walk(k,o[k]);return L.join('\n')}
+  L.push('팔마리온 검수 결과');if(o.요약)L.push('요약: '+o.요약);for(const k in o)if(k!='요약')walk(k,o[k]);return L.join('\n')}
 /* ---------- 창에 더하기 ---------- */
 const P0=$('qaP'),sel=$('qaType'),opt=([k,t])=>`<option value="${k}">${esc(t.name)} Lv ${t.lv}</option>`;
 sel.insertAdjacentHTML('beforeend',`<optgroup label="보스">${ALL.filter(x=>x[1].boss).map(opt).join('')}</optgroup><optgroup label="모든 몬스터 (레벨 순)">${ALL.filter(x=>!x[1].boss).map(opt).join('')}</optgroup>`);
@@ -66,7 +66,7 @@ const fill=()=>{if(!LOCAL)return;LS=gear();const have=[...new Set(LS.map(x=>x[1]
 if(LOCAL){$('qxSlot').onchange=items;const w=setInterval(()=>{if(G.started){clearInterval(w);fill()}},300)}
 const fold=()=>{if(innerHeight<600||innerWidth<900){P0.hidden=true;$('qaBtn').setAttribute('aria-expanded','false')}};
 P0.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;const x=b.dataset.x,v=b.dataset.v,o={god:$('qaGod').checked,auto:$('qaAuto').checked};
-  if(x=='txt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt(QA.report())],{type:'text/plain;charset=utf-8'}));a.download='sonmat-qa-b'+window.SONMAT_BUILD+'.txt';a.click();return}
+  if(x=='txt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt(QA.report())],{type:'text/plain;charset=utf-8'}));a.download='palmarion-qa-b'+window.SONMAT_BUILD+'.txt';a.click();return}
   if(!G.started||document.body.dataset.qa=='run')return;/* 안내 글은 panel.js 가 냄 */
   if(x=='add'){const n=addMob(+v,sel.value,o);say(n?`${n}마리를 더했어요. 지금 ${alive()}마리`:'더 부를 수 없어요 (최대 40마리)');fold()}
   else if(x=='mix'){const n=mix(MIX[v][1],o);say(`${MIX[v][0]}: ${n}마리`);fold()}

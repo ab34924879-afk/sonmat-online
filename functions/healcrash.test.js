@@ -1,6 +1,8 @@
 /* node healcrash.test.js : 파티 회복 시전의 MP가 어느 순간에 게임이 꺼져도 정확히 한 번만 움직이는지 (B-238 7차, 8차).
    index.html의 CLOUD, NET(HB), save, doHeal과 저장을 읽는 줄을 그대로 꺼내 돌린다. 기기 저장(setItem, removeItem)과 통신(보내는 순간, 서버가 처리한 순간, 답이 온 순간)마다
    번호를 붙이고, 그 번호 하나하나의 앞과 뒤에서 게임을 끈 다음 다시 열어 결과를 본다. 서버 쪽 함수는 답 규칙만 같은 흉내다(진짜 함수와 규칙은 firebase/heal.test.mjs가 시험). MP 장부는 진짜 heal.js의 셈을 쓴다 */
+/* 게임은 받음 표시를 POST에 x-http-method-override=PUT을 붙여 보낸다 (데이터베이스는 PUT으로 처리) */
+const asPut = (u, o) => { const m = /[?&]x-http-method-override=([A-Z]+)/.exec(u); return m && o.method === 'POST' ? Object.assign({}, o, { method: m[1] }) : o; };
 const fs = require('fs'), vm = require('vm'), path = require('path'), H = require('./heal.js');
 let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; if (!c || process.env.V) console.log(c ? 'ok  ' : 'FAIL', n, JSON.stringify(x)); return c; };
 const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '../index.html'), 'utf8');
@@ -19,12 +21,13 @@ function world(mode) {
   w.heal = m => { const id = m.ses + '-' + m.sn, end = r => (w.done[id] = r);
     if (m.a === 'open') { const c = w.raw && JSON.parse(w.raw).slots[m.slot] || {}, h = { led: w.led }; w.led = H.pruned(h, m.slot, c.hc); if (!(m.dv && m.dv === w.dv && m.slot === w.slot)) w.from = clock; w.dv = m.dv; w.slot = m.slot;
       w.ses = 's' + ++w.no; w.rt.s = { i: w.ses, o: w.no }; const s = w.rt.s; setImmediate(() => w.emit('/s', s)); return { ok: true, ses: w.ses, no: w.no, pid: 'good', mp: 100, from: w.from, owe: H.owed(h, m.slot, c.hc) }; } if (m.a === 'refresh') return { ok: true };
-    if (m.a === 'ask') { w.asks++; return w.done[id] || end({ ok: false, why: 'void' }); }
+    if (m.a === 'warm') return { ok: true }; if (m.a === 'ask') { w.asks++; return w.done[id] || end({ ok: false, why: 'void' }); }
     if (w.done[id]) return Object.assign({ again: 1 }, w.done[id]); if (m.ses !== w.ses) return end({ ok: false, why: 'session' });
     if (w.mode === 'refuse') return end({ ok: false, why: 'far' });
     if (w.at && w.now() - w.at < 1650) return end({ ok: false, why: 'wait' }); w.at = w.now(); w.recv++; w.led = [...H.pruned({ led: w.led }, w.slot, m.ak), [w.no, m.sn, w.slot, m.k === 'heal2' ? 42 : 14].join(',')]; const r = { ok: true, id, to: { b: 47 } }; if (m.pid !== 'good') r.pid = 'good'; return end(r); };
   w.fetch = (url, o = {}) => {
     if (url.includes('cloudfunctions')) return res(200, { result: w.heal(JSON.parse(o.body).data) });
+    o = asPut(url, o);
     if (url.startsWith('https://t-default')) { const q = decodeURIComponent(url.split('?')[0]), x = q.match(/\/heal\/yeomyeong\/me\/m\/([^/]+?)(?:\/c\/(\d+))?\.json$/); if (o.method === 'DELETE') w.deleted.push(q);
       if (x) { const [, id, i] = x, d = w.rt.m[id]; if (o.method === 'DELETE') { if (d) { delete w.rt.m[id]; setImmediate(() => w.emit('/m/' + id, null)); } return res(200, null); }
         if (o.method === 'PUT') { const v = JSON.parse(o.body); if (!d || d.c && d.c[i] || v.i !== w.ses || clock - d.t >= 26000) return res(401, { error: 'Permission denied' }); (d.c = d.c || {})[i] = v; w.claims = (w.claims || 0) + 1; setImmediate(() => w.emit(`/m/${id}/c/${i}`, v)); return res(200, v); }
@@ -47,7 +50,7 @@ function page(w, L, { stop = 1e9, slot = 0, duel = null, S0 } = {}) {
   const nof = () => { }, ctx = { window: {}, FB: { apiKey: 'x', projectId: 'x' }, SKEY0: 'save', SKEY: key, ACCT: 'qa', SLOT: slot, started: true, localStorage: LS, sessionStorage: { getItem: k => T.has(k) ? T.get(k) : null, setItem: (k, v) => T.set(k, String(v)), removeItem: k => T.delete(k) },
     RTDB: 'https://t-default-rtdb.asia-southeast1.firebasedatabase.app', HEAL_FN: 'https://asia-northeast3-t.cloudfunctions.net/heal', P, INV: { eq: {} }, DLAY: 0, DK: { x: 1, y: 1 }, PSEL: 'b', document: { addEventListener: nof, hidden: false }, addEventListener: nof, EventSource: ES, Date: FD, performance: { now: () => g.pt }, AbortSignal,
     setTimeout: (f, ms) => { g.timers.push([g.pt + (ms || 0), f]); return g.timers.length; }, clearTimeout: i => { if (g.timers[i - 1]) g.timers[i - 1][1] = null; }, setInterval: () => 1, clearInterval: nof,
-    fetch: async (u, o = {}) => { const h = u.includes('cloudfunctions'), what = h ? '회복 함수 ' + JSON.parse(o.body).data.a : u.includes('/saves/') ? '서버 저장 ' + (o.method || 'GET') : /\/c\/\d+\.json/.test(u) ? '받음 표시 ' + (o.method || 'GET') : o.method === 'DELETE' && u.includes('/m/') ? '회복함 지움' : ''; /* 위치 알림은 셈에서 뺌 */
+    fetch: async (u, o = {}) => { o = asPut(u, o); const h = u.includes('cloudfunctions'), what = h ? '회복 함수 ' + JSON.parse(o.body).data.a : u.includes('/saves/') ? '서버 저장 ' + (o.method || 'GET') : /\/c\/\d+\.json/.test(u) ? '받음 표시 ' + (o.method || 'GET') : o.method === 'DELETE' && u.includes('/m/') ? '회복함 지움' : ''; /* 위치 알림은 셈에서 뺌 */
       if (g.dead || g.net) return g.net === 'fail' && !g.dead ? Promise.reject(new TypeError('offline')) : never; if (h && g.cut) throw new TypeError('offline'); if (what && !op(what + ' 보냄')) return never; if (h && g.lag) { const ms = g.lag; g.lag = 0; await new Promise(f => g.timers.push([g.pt + ms, f])); } const r = w.fetch(u, o); await turn(); if (g.dead) return never; if (what && !op(what + ' 답')) return never; if (h && g.drop) throw new TypeError('answer lost'); return r; },
     srvOf: () => ({ id: 'yeomyeong' }), SERVERS: [{ id: 'yeomyeong' }], SAFE: { blocked: () => false, onChat() { } }, log: t => g.says.push(t), toast: t => g.says.push(t), maxHp: () => 300, maxMp: () => 200, healSelf: v => { P.hp += v; }, healFx: nof, WALK_REF: 1, BASE_SPEED: 1, time: 0, GROW: { save: (l, x) => x, load: (l, x) => x }, storeOut: () => [],
     knows: () => true, wKind: () => 'staff', float: nof, healAmt: () => [47, 47], SND: { play: nof }, skfx: [], faceTo: nof, ptyAsk: nof, lvBurst: nof, console };
@@ -120,7 +123,7 @@ const box = (g, path, data) => { const w = g.w, p = path.split('/').filter(Boole
   /* 두 기기가 함께 켜져 있으면 나중에 들어온 기기만 받는다 */
   { const { w, L, g } = await ready({}); const h = page(w, again(w, L, true)); await h.run(3000); g.see(); box(h, '/m/m1', mail(0)); await g.run(1000); await h.run(3000); ok('앞 기기가 아직 켜져 있어도 나중 기기만 한 번 받음', g.P.hp === 40 && h.P.hp === 87 && w.claims === 1, { old: g.P.hp, now: h.P.hp, claims: w.claims }); }
   /* 표시의 답을 잃어도, 연결이 잠깐 끊겨도 한 번 */
-  { const { w, g } = await ready({}); const f = w.fetch; let cutN = 2; w.fetch = (u, o = {}) => { const x = f(u, o); if (o.method === 'PUT' && /\/c\//.test(u) && cutN-- > 0) throw new TypeError('answer lost'); return x; }; w.emit = () => { }; w.rt.m.m1 = mail(0); g.box.on.put({ type: 'put', data: JSON.stringify({ path: '/m/m1', data: w.rt.m.m1 }) }); await g.run(4000); ok('받음 표시의 답을 잃어도 한 번 받음', g.P.hp === 87 && w.claims === 1, { hp: g.P.hp, claims: w.claims }); }
+  { const { w, g } = await ready({}); const f = w.fetch; let cutN = 2; w.fetch = (u, o = {}) => { const x = f(u, o); if (asPut(u, o).method === 'PUT' && /\/c\//.test(u) && cutN-- > 0) throw new TypeError('answer lost'); return x; }; w.emit = () => { }; w.rt.m.m1 = mail(0); g.box.on.put({ type: 'put', data: JSON.stringify({ path: '/m/m1', data: w.rt.m.m1 }) }); await g.run(4000); ok('받음 표시의 답을 잃어도 한 번 받음', g.P.hp === 87 && w.claims === 1, { hp: g.P.hp, claims: w.claims }); }
   { const { w, g } = await ready({}); box(g, '/m/m1', mail(0)); g.net = 'fail'; await g.run(5000); const off = g.P.hp; g.net = ''; await g.run(4000); ok('연결이 끊긴 동안은 올리지 않고, 15초 안에 돌아오면 한 번 받음', off === 40 && g.P.hp === 87, { off, hp: g.P.hp }); }
   { const { w, g } = await ready({}); box(g, '/m/m1', mail(0)); g.net = 'fail'; await g.run(17000); g.net = ''; await g.run(9000); ok('받지 못한 채 15초가 지나면 받지 않고 회복함에서 치움 (정한 유효 시간)', g.P.hp === 40 && !w.rt.m.m1 && !w.claims, { hp: g.P.hp, left: w.rt.m.m1 }); }
   /* 보호 구역: 1초마다 하나씩, 도중에 꺼지고 다른 기기로 와도 받은 만큼 정확히 */

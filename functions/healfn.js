@@ -26,9 +26,11 @@ let H = null; const heal = () => { if (H) return H; const url = dbUrl(), db = ge
   const box = getDatabaseWithUrl(url, initializeApp({ databaseAuthVariableOverride: { uid: 'heal-fn' } }, 'heal-box')); db.ref(); box.ref(); /* 두 연결을 함께 연다 */
   return H = make({ fs: getFirestore(), db, box, log: (k, v) => console.log(JSON.stringify({ heal: k, v })) }); };
 
-exports.heal = onCall(Object.assign({ concurrency: 80, timeoutSeconds: 20, cors: true }, BOX), req => {
+/* 브라우저는 다른 주소의 함수를 부르기 전에 "불러도 되나"를 먼저 묻는다(OPTIONS). 그 답을 2시간 기억하게 해 회복마다 한 번 더 다녀오지 않게 한다. 로그인 확인은 그대로 본 요청마다 한다 */
+const asked = f => Object.assign((q, r) => { if (q.method === 'OPTIONS') r.setHeader('Access-Control-Max-Age', '7200'); return f(q, r); }, f);
+exports.heal = asked(onCall(Object.assign({ concurrency: 80, timeoutSeconds: 20, cors: true }, BOX), req => {
   const uid = req.auth && req.auth.uid; if (!uid) throw new HttpsError('unauthenticated', 'login'); let h; try { h = heal(); } catch (e) { console.error(JSON.stringify({ heal: 'env', v: e.message })); throw new HttpsError('failed-precondition', 'heal-env'); } return h.call(uid, req.data);
-});
+}));
 exports.healRecover = onDocumentCreated(Object.assign({ document: 'casts/{id}', retry: true, concurrency: 80, timeoutSeconds: 30 }, BOX), e => heal().recover(e.params.id));
 exports.healSweep = onSchedule(Object.assign({}, BOX, { schedule: 'every 5 minutes', maxInstances: 1 }), async () => { const n = await heal().sweep(); if (n.late || n.miss) console.log(JSON.stringify({ heal: 'sweep', v: n })); });
 Object.defineProperty(exports, '_dbUrl', { value: dbUrl }); // 시험용. 열거되지 않아 배포 목록에 들어가지 않는다

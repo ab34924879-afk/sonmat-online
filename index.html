@@ -9411,7 +9411,7 @@ const NET=(()=>{
     if(typeof v!='number'||ms>6000)return;let k=Math.round(v-a-ms/2);if(Math.abs(k)<2000)k=0;/* a slow answer can be off by half its time: never take that for a wrong clock */if(Math.abs(k-skew)>=2000+ms/2){skew=k;if(room){lookSig='';open()}}}catch(e){}}
   let inflight=0,heard=0,quietMax=8000,lateN=1;/* heard: when the stream last said anything (our own beat comes back on it every 5 s) */
   async function send(method,body,ka){if(!ka&&inflight>=3){const q=queued[queued.length-1];if(!q||q[1].hl&&body.hl&&queued.length<12)queued.push([method,Object.assign({},body)]);else{if(method=='PUT')q[0]='PUT';Object.assign(q[1],body)}return}inflight++;
-    try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
+    try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0;if(method=='PUT')arrive()}
     catch(e){fails++;if(method=='PUT')again()}
     finally{inflight--;if(queued.length&&inflight<3){const q=queued.shift();send(q[0],q[1])}}}
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=-1e9;
@@ -9472,7 +9472,7 @@ const NET=(()=>{
       es.onerror=()=>{if(es&&es.readyState===2)retry()}}catch(e){retry()}}
   let back=1000;function retry(ms){if(es){try{es.close()}catch(e){}es=null}clearTimeout(retryT);const w=ms||back;back=Math.min(10000,back*2);retryT=setTimeout(()=>{if(room)open()},w)}
   function enter(){const r=roomOf();if(r===room)return;const prev=room;if(prev&&me())fetch(`${RTDB}/pres/${prev}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE'}).catch(()=>{});
-    room=r;lookSig='';hello=false;open()}
+    room=r;lookSig='';hello=false;hereT=0;open();if(gone){gone=false;url(`away/${SRV()}/${me()}`).then(u=>fetch(u,{method:'DELETE'})).catch(()=>{})}}
   /* one playing device per account: each entry into the game leaves a mark (si) with the server's time (st) in L99, a layer no map uses. The latest mark plays;
      a device that sees a later one saves and stops (TABLOCK.away). The mark is kept apart from pres/L0.. because the two devices may stand in different zones */
   const si=Math.random().toString(36).slice(2,12);let st=0,ss=null,ssT=-1e9,ssH=0;
@@ -9516,14 +9516,22 @@ const NET=(()=>{
       if(r.actT>0)r.actT-=dt}}
   const list=()=>{const t=performance.now(),a=[];for(const r of others.values())if(t-r.seen<15000)a.push(r);return a};
   const say=t=>{if(!ok()||down||!room)return;send('PATCH',{m:t.slice(0,120),mt:sNow(),t:sNow()})};
-  const leave=()=>{if(down)return;onBeat=-1e9;if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}close();unwatch();HB&&HB.shut();room=null};
+  /* leaving the screen takes our entry off the map at once. A heal pressed just before may still be on its way to the server, which checks where we stood: so together with that
+     (one write, all or nothing) the spot we cast from is left in away/ for it, in the server's own time. The server accepts it for 20 s, on the same layer, and only while we are not on the map */
+  let gone=false,here1=null,hereT=0;const arrive=()=>{hereT=performance.now();here1&&here1();here1=null};/* our entry is on the map */
+  const leave=()=>{if(down)return;onBeat=-1e9;const at=room&&me()&&CLOUD.S&&HB&&HB.flying?room:'';
+    if(at){const up={['online/'+SRV()+'/'+me()]:null,['pres/'+at+'/'+me()]:null,['away/'+SRV()+'/'+me()]:{l:+at.split('/L')[1]||0,x:+P.x.toFixed(2),y:+P.y.toFixed(2),t:{'.sv':'timestamp'}}};gone=true;
+      try{fetch(`${RTDB}/.json?x-http-method-override=PATCH&auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'POST',body:JSON.stringify(up),keepalive:true})}catch(e){}}
+    else{if(me()&&CLOUD.S){try{fetch(`${RTDB}/online/${SRV()}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}if(room&&me()&&CLOUD.S){try{fetch(`${RTDB}/pres/${room}/${me()}.json?auth=${encodeURIComponent(CLOUD.S.tok)}`,{method:'DELETE',keepalive:true})}catch(e){}}}hereT=0;close();unwatch();HB&&HB.rest();room=null};
   /* party heals decided by the server (B-238). Our game only says which skill it cast on whom; the server checks party, skill, MP and wait, decides the amount and puts it
      into the receiver's own box heal/{server}/{uid}: s = playing session, p = party id, m/{cast id} = one heal. A heal is taken out of the box only once a save holding
      both its HP and its id (hld) reached the server, so nothing is lost with a dropped connection and nothing is given twice */
-  const HB=HEAL_FN?(()=>{let ses='',no0=0,sn=0,box=null,boxT=-1e9,heardB=0,opT=-1e9,busy=null,sigS=null,sigT=-1e9;const done=new Map(),zones=new Map();
+  const HB=HEAL_FN?(()=>{let ses='',no0=0,sn=0,box=null,boxT=-1e9,heardB=0,opT=-1e9,busy=null,sigS=null,sigT=-1e9,flying=0,callT=-1e9;const done=new Map(),zones=new Map();
+    /* the test page follows one heal from press to save with these notes; nobody listens in the game itself */
+    const tr=(w,id,o)=>{const f=window.QA_TR;if(f)try{f(w,id,o||{})}catch(e){}};
     /* the function must belong to the same project as the database; if not, party heals stay off rather than reach another project */
     const prj=(RTDB.match(/^https:\/\/([a-z0-9-]+)-default-rtdb\./)||[])[1],mine=!prj||HEAL_FN.split('/')[2].endsWith('-'+prj+'.cloudfunctions.net');
-    const call=async(m,ms)=>{if(!mine)return{ok:false,why:'off'};const r=await fetch(HEAL_FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await CLOUD.tok()},body:JSON.stringify({data:Object.assign({srv:SRV(),ses},m)}),signal:AbortSignal.timeout?AbortSignal.timeout(ms||6000):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return(await r.json()).result};
+    const call=async(m,ms)=>{if(!mine)return{ok:false,why:'off'};callT=performance.now();if(m.a=='cast')tr('send',ses+'-'+m.sn);const r=await fetch(HEAL_FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await CLOUD.tok()},body:JSON.stringify({data:Object.assign({srv:SRV(),ses},m)}),signal:AbortSignal.timeout?AbortSignal.timeout(ms||6000):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return(await r.json()).result};
     /* ask again when no answer came. The request keeps its number, so the server never casts it twice */
     const ask=async m=>{const t0=performance.now();for(let i=0;;i++){try{const r=await call(m);if(r.why!='rate')return r;if(i>4)return{ok:false,why:'net'};await wait(1050)}catch(e){if(down||i>3||performance.now()-t0>11000)return{ok:false,why:'net'};await wait([200,600,1500,2500][i])}}};
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -9538,7 +9546,7 @@ const NET=(()=>{
     const msg=(e,a)=>{const m={a,srv:SRV(),ses:e.ses,sn:e.sn,k:e.k,l:e.l,near:e.near||[]};if(e.to)m.to=e.to;return m};
     const final=r=>!!r&&(r.ok||!!r.why&&r.why!='net'&&r.why!='rate');
     /* in a duel the save keeps the MP from before it (DUEL.keep), so that is the MP to give back to */
-    const close=(e,r)=>{if(!hq().includes(e))return false;P.hq=hq().filter(q=>q!==e);if(!r.ok){const b=window.DUEL&&DUEL.on&&DUEL.keep||P;b.mp=Math.min(maxMp(),b.mp+e.mp)}save();return!r.ok};
+    const close=(e,r)=>{if(!hq().includes(e))return false;P.hq=hq().filter(q=>q!==e);if(!r.ok){const b=window.DUEL&&DUEL.on&&DUEL.keep||P,m0=b.mp;b.mp=Math.min(maxMp(),b.mp+e.mp);tr('refund',e.ses+'-'+e.sn,{mp:e.mp,b:m0,a:b.mp})}save();tr('settle',e.ses+'-'+e.sn,{ok:r.ok,why:r.why});return!r.ok};
     async function settle(){if(asking)return;asking=true;askT=performance.now();let back=0;try{for(const e of[...hq()]){if(live.has(e))continue;
           /* the server keeps a cast for 7 days. After that nobody can tell, so nothing is given back */if(!(sNow()-e.t<5184e5)){P.hq=hq().filter(q=>q!==e);save();continue}
           const r=await call(msg(e,'ask'));if(!final(r)||down)break;if(close(e,r))back+=e.mp}askW=3000}catch(e){askW=Math.min(60000,askW*2)}finally{asking=false}
@@ -9559,32 +9567,32 @@ const NET=(()=>{
        part 0 is a single heal; a sanctuary has parts 1..10, one for each second. A heal leaves the box only once a save with its HP and its id reached the server */
     const items=new Map(),taking=new Set();let from=1/0,inbox=null,boxS='';
     const idOf=(id,i)=>+i?id+'#'+i:id,amt=(c,i)=>Math.max(0,Math.min(2000,(+i?c.z&&c.z.v:c.n)|0)),zoned=c=>!!(c.z&&okN(c.z.x)&&okN(c.z.y)&&okN(c.z.R)&&c.z.c>=1&&c.z.c<=60);
-    function newId(k,t){given();if(healed[k])return false;healed[k]=t;return true}
+    function newId(k,t){given();if(healed[k]){tr('dupe',k);return false}healed[k]=t;return true}
     /* coordinates repeat on every layer (dungeon floors), so a heal counts only on the server and layer it was confirmed for. One that arrives after we left that layer is not given later */
     const here=c=>c.srv===SRV()&&c.l===(DLAY||0);
     /* our mark is there: the heal is ours, now and exactly once */
-    function grant(id,c,i){if(!newId(idOf(id,i),c.t+i*1000))return;const n=amt(c,i);if(P.dead)return;
+    function grant(id,c,i){if(!newId(idOf(id,i),c.t+i*1000))return;const n=amt(c,i),h0=P.hp;if(P.dead){tr('drop',idOf(id,i),{why:'dead'});return}
       if(window.DUEL&&DUEL.on&&DUEL.keep){DUEL.keep.hp=Math.min(maxHp(),DUEL.keep.hp+n);return}
-      healSelf(n);if(!+i){healFx(P.x,P.y,n>80);const o=others.get(c.by);if(c.by!==me())log(`${o&&o.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${n})`,'#9ff0a0')}}
+      healSelf(n);tr('give',idOf(id,i),{n,b:h0,a:P.hp,by:c.by===me()?1:0});if(!+i){healFx(P.x,P.y,n>80);const o=others.get(c.by);if(c.by!==me())log(`${o&&o.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${n})`,'#9ff0a0')}}
     async function take(id,i){const k=idOf(id,i),c=items.get(id);if(!c||taking.has(k)||healed[k])return;taking.add(k);const mine={i:ses,s:SLOT},end=(+i?c.t+i*1000+3000:c.t+15000),p=`heal/${SRV()}/${me()}/m/${encodeURIComponent(id)}/c/${i}`;
       const at=ms=>AbortSignal.timeout?AbortSignal.timeout(ms):undefined;let won=null;
       /* no answer: the mark may be there or not, so we go on asking. In time we try to write it again; once the time is up we only look whether it is there */
-      for(let w=200;won===null&&!down&&mine.i===ses;w=Math.min(3000,w*2)){try{let r=null;if(sNow()<end){r=await fetch(await url(p),{method:'PUT',body:JSON.stringify(mine),headers:{'Content-Type':'application/json'},signal:at(4000)});if(r.ok)won=mine;else if(r.status!=401&&r.status!=403)throw 0}
+      for(let w=200;won===null&&!down&&mine.i===ses;w=Math.min(3000,w*2)){try{let r=null;if(sNow()<end){/* a PUT sent as a plain POST: a browser asks no extra question (one more trip to Singapore) before it */r=await fetch(await url(p)+'&x-http-method-override=PUT',{method:'POST',body:JSON.stringify(mine),signal:at(4000)});if(r.ok)won=mine;else if(r.status!=401&&r.status!=403)throw 0}
             if(!won){/* refused: there is a mark already (ours, if an answer got lost), or another session plays */const g=await fetch(await url(p),{cache:'no-store',signal:at(4000)});if(!g.ok)throw 0;won=await g.json()||false}}
           catch(e){won=null;await wait(w)}}
-      taking.delete(k);if(down)return;const d=items.get(id);if(!d)return;if(won)d.c=Object.assign({},d.c,{[i]:won});else if(+i)newId(k,c.t+i*1000);else if(sNow()-c.t<15000)return;/* refused although it is fresh (another session plays): looked at again with the next round */proc(id)}
+      taking.delete(k);tr('mark',k,{ok:!!won});if(down)return;const d=items.get(id);if(!d)return;if(won)d.c=Object.assign({},d.c,{[i]:won});else if(+i)newId(k,c.t+i*1000);else if(sNow()-c.t<15000)return;/* refused although it is fresh (another session plays): looked at again with the next round */proc(id)}
     /* what to do with one heal in the box, whenever it or we changed. Nothing is decided before the box says that we are the session that plays: marks of the device before us come before that */
     function proc(id){const c=items.get(id);if(!c||done.has(id)||!ses||boxS!==ses||taking.has(id)&&!(c.c&&c.c[0]))return;let ch=false,theirs=false;
       for(const i in c.c||{}){const m=c.c[i];if(!m||typeof m!='object')continue;if(m.s!==SLOT&&!healed[idOf(id,i)]){theirs=true;continue}if(!healed[idOf(id,i)]){grant(id,c,+i);ch=true}}
       const age=sNow()-c.t,old=!(Math.abs(age)<15000+(c.z?(c.z.c||10)*1000:0)),fits=c.t>=from;
       if(theirs)return;/* taken by another of our characters and not in its save yet: it waits there for that character */
       if(c.z){const z=zones.get(id);if(zoned(c)&&!old&&fits&&!z&&!healed[id])zones.set(id,{c,i:0});else if(!z||old&&z.i>=c.z.c){let busyZ=false;for(const k of taking)if(k.startsWith(id+'#'))busyZ=true;if(!busyZ&&(old||!fits||healed[id]||!zoned(c))){zones.delete(id);let some=healed[id];for(const q in healed)if(q.startsWith(id+'#'))some=1;if(some){newId(id,c.t);save();done.set(id,id)}else done.set(id,'')}}return}
-      if(healed[id]){if(ch)save();done.set(id,id);return}
-      /* nobody marked it, and nobody else can any more */if(old||!fits){done.set(id,'');return}
-      if(!here(c)||P.dead||window.DUEL&&DUEL.on){/* not given, but noted in the save, and taken out of the box only once that save reached the server */if(newId(id,c.t)&&save())CLOUD.push(false,true);done.set(id,id);return}
+      if(healed[id]){if(ch)save();else tr('dupe',id);done.set(id,id);return}
+      /* nobody marked it, and nobody else can any more */if(old||!fits){tr('drop',id,{why:old?'late':'other-device'});done.set(id,'');return}
+      if(!here(c)||P.dead||window.DUEL&&DUEL.on){/* not given, but noted in the save, and taken out of the box only once that save reached the server */tr('drop',id,{why:P.dead?'dead':here(c)?'duel':'layer'});if(newId(id,c.t)&&save())CLOUD.push(false,true);done.set(id,id);return}
       take(id,0)}
     const procAll=()=>{for(const id of[...items.keys()])proc(id)};
-    function item(id,c){if(c&&typeof c=='object'&&okN(c.t)){items.set(id,c);proc(id)}else{items.delete(id);zones.delete(id);if(done.get(id)===null)done.delete(id)}}
+    function item(id,c){if(c&&typeof c=='object'&&okN(c.t)){if(!items.has(id))tr('in',id,{age:sNow()-c.t,n:c.n|0});items.set(id,c);proc(id)}else{items.delete(id);zones.delete(id);if(done.get(id)===null)done.delete(id)}}
     /* the ids in the save are kept for as long as the heal may still be in the box: a heal taken from it a second time must be known */
     const keeps=k=>!inbox||items.has(k.split('#')[0]);
     const seeS=s=>{boxS=s&&s.i||'';other(s);if(ses&&boxS===ses)procAll()};
@@ -9592,7 +9600,9 @@ const NET=(()=>{
       else if(p[0]=='m'){if(p.length==1){items.clear();if(d)for(const id in d)item(id,d[id])}else if(p.length==2)item(p[1],d);else{const c=items.get(p[1]);if(c&&p[2]=='c'){c.c=p.length==3?d:Object.assign({},c.c,p.length==4?{[p[3]]:d}:{});proc(p[1])}}}};
     const onBox=e=>{heardB=performance.now();let j;try{j=JSON.parse(e.data)}catch(er){return}if(!j)return;const at=x=>x.split('/').filter(Boolean),p=at(j.path||'/');if(e.type=='put')put(p,j.data);else for(const k in j.data||{})put([...p,...at(k)],j.data[k])};
     async function openBox(){boxT=heardB=performance.now();shutB();try{const u=await url(`heal/${SRV()}/${me()}`);if(down||!room)return;const s=box=new EventSource(u);s.addEventListener('put',onBox);s.addEventListener('patch',onBox);s.addEventListener('keep-alive',()=>{heardB=performance.now()});s.addEventListener('auth_revoked',()=>{boxT=-1e9;s.close()})}catch(e){}}
-    function shutB(){if(box){try{box.close()}catch(e){}box=null}}
+    /* leaving the screen: a heal the server has already put in our box may still be on its way here. The box stays open for a moment longer, then closes */
+    let restT=0;const rest=()=>{clearTimeout(restT);restT=setTimeout(shutB,2500)};
+    function shutB(){clearTimeout(restT);if(box){try{box.close()}catch(e){}box=null}}
     addEventListener('online',()=>{boxT=-1e9;shutB();askT=-1e9;askW=3000});
     /* gear or level changed: the server reads our save again, once that save is there */
     const fresh=async()=>{const g=sheet();if(g===sigS||P.cls!='mage')return;save();if(CLOUD.pending&&!await CLOUD.push(false,true))return;const r=await ask({a:'refresh'});if(r.ok)sigS=g};
@@ -9600,30 +9610,34 @@ const NET=(()=>{
     /* when the server confirmed our last cast of each skill, at the latest. If that one took long on the way, the next would reach the server too soon after it and be refused although
        our own wait was over: hold it back for the missing moment. WAITS: the server's waits less what it forgives */
     let line=Promise.resolve();const okAt={},WAITS={heal:1750,heal2:8750,sanc:19750};
-    return{again(){boxT=-1e9;shutB()},shut:shutB,keeps,
-      tick(){const n=performance.now();if(!ses&&n-opT>8000)enterG();if((!box||box.readyState===2||n-heardB>45000||n-boxT>50*60e3)&&n-boxT>2000)openBox();
+    return{again(){boxT=-1e9;shutB()},shut:shutB,rest,keeps,
+      tick(){const n=performance.now();clearTimeout(restT);if(!ses&&n-opT>8000)enterG();if((!box||box.readyState===2||n-heardB>45000||n-boxT>50*60e3)&&n-boxT>2000)openBox();
         /* sanctuary: every second we must be alive, in that party, on that layer and inside the circle. Seconds that passed while we could not look (hidden page, no connection) are
            closed without a heal: where we stand now says nothing about where we stood then */
         for(const[id,z]of zones){const c=z.c,nw=Math.floor((sNow()-c.t)/1000),o=others.get(c.by);while(z.i<c.z.c&&z.i<nw){z.i++;const k=idOf(id,z.i);if(healed[k]||c.c&&c.c[z.i])continue;
             if(z.i==nw&&here(c)&&!P.dead&&!(window.DUEL&&DUEL.on)&&pa===c.pid&&!(o&&o.v.pa&&o.v.pa!==c.pid)&&Math.hypot(P.x-c.z.x,P.y-c.z.y)<c.z.R)take(id,z.i);else newId(k,c.t+z.i*1000)}
           if(z.i>=c.z.c&&![...taking].some(k=>k.startsWith(id+'#'))){zones.delete(id);newId(id,c.t);save();done.set(id,id)}}
         if(CLOUD.clean)safe=kept;
+        /* the server function sleeps between calls and needs a moment to wake. A healer about to heal (a party member picked, or hurt and near) wakes it, at most once in 25 s and
+           only when it was not used in that time. It changes nothing and is no heal */
+        if(n-callT>25000&&ses&&!busy&&pa&&P.cls=='mage'&&!document.hidden&&wKind()=='staff'){let u=typeof PSEL!='undefined'&&PSEL;if(!u)for(const o of others.values())if(inParty(o)&&o.v.h<75&&Math.hypot(o.dx-P.x,o.dy-P.y)<12){u=1;break}if(u)call({a:'warm'}).catch(()=>{})}
         if(hq().length&&n-askT>askW)settle();
-        if(n-sigT>2000){sigT=n;procAll();for(const[id,k]of done)if(k===''||CLOUD.holds(k)){done.set(id,null);url(`heal/${SRV()}/${me()}/m/${encodeURIComponent(id)}`).then(u=>fetch(u,{method:'DELETE'})).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(done.get(id)===null)done.set(id,k)})}else if(k===null&&done.size>60)done.delete(id);
+        if(n-sigT>2000){sigT=n;procAll();for(const[id,k]of done)if(k===''||CLOUD.holds(k)){if(k)tr('saved',id);done.set(id,null);url(`heal/${SRV()}/${me()}/m/${encodeURIComponent(id)}`).then(u=>fetch(u,{method:'DELETE'})).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(done.get(id)===null)done.set(id,k)})}else if(k===null&&done.size>60)done.delete(id);
           if(ses&&pa&&!CLOUD.pending&&sheet()!==sigS)line=line.then(fresh)}},
-      get ready(){return!!ses&&!busy},
+      get ready(){return!!ses&&!busy},get flying(){return flying>0},
       /* the MP is already taken from P.mp. mp: what to give back if the server refuses, 0 when the skill already worked on ourselves (own heal, sanctuary): that part is paid for,
          as when we play alone. The cast gets its number and is written down here and now, before anything is sent. Returns false when it could not be written down: then nothing happens */
       cast(k,to,near,mp){if(!ses||busy){toast('파티원에게는 전해지지 않았어요. 서버에 연결하고 있어요');return false}
         if(mp&&hq().length>=100){P.mp+=mp;P.cds['sk:'+k]=0;toast('확인하지 못한 회복이 많아요. 연결되면 다시 써 주세요');return false}/* nothing is dropped from the list: it stops growing instead */
         const e={ses,sn:++sn,k,l:DLAY||0,near,mp,t:sNow()};if(to)e.to=to;P.hc=[no0,sn];if(!mp)noted();
         if(mp){hq().push(e);if(!noted()){P.hq=hq().filter(q=>q!==e);P.mp+=mp;P.cds['sk:'+k]=0;toast('기기에 저장하지 못해 회복을 쓰지 않았어요');return false}live.add(e)}
-        const run=async()=>{if(busy)await busy;if(ses&&sheet()!==sigS)await fresh();const m=msg(e,'cast');m.pid=pa;m.ak=safe||[0,0];const gap=(okAt[k]||-1e9)+WAITS[k]-performance.now();if(gap>0)await wait(Math.min(3000,gap));const r=await ask(m);live.delete(e);if(r.ok)okAt[k]=performance.now()-(r.tm&&r.tm[2]||0);
+        tr('press',ses+'-'+sn,{k,b:P.mp+(mp||0),a:P.mp,to:!!to});flying++;
+        const run=async()=>{if(busy)await busy;/* just back on the screen: our own entry must be on the map before the server looks for it */if(!hereT&&room&&!document.hidden)await Promise.race([new Promise(r=>{const o=here1;here1=()=>{o&&o();r()}}),wait(1500)]);if(ses&&sheet()!==sigS)await fresh();const m=msg(e,'cast');m.pid=pa;m.ak=safe||[0,0];const gap=(okAt[k]||-1e9)+WAITS[k]-performance.now();if(gap>0)await wait(Math.min(3000,gap));const r=await ask(m);live.delete(e);tr('answer',e.ses+'-'+e.sn,{ok:r.ok,why:r.why,again:r.again,tm:r.tm,sv:r.sv});if(r.ok)okAt[k]=performance.now()-(r.tm&&r.tm[2]||0);
           if(r.pid)party(r.pid,1);if(mp){if(!final(r))askT=performance.now();else if(!down)close(e,r)}
           if(r.why=='session'){await wait(2000);if(!down)await enterG()}
           if(r.ok){if(k!='sanc')for(const u in r.to){const o=others.get(u);if(o){healFx(o.dx,o.dy,r.to[u]>80);float(o.dx,o.dy,'+'+r.to[u],'#9ff0a0')}}}
           else{if(mp&&final(r)&&r.why!='wait')P.cds['sk:'+k]=0/* nothing was cast */;toast((mp?'':'파티원에게는 전해지지 않았어요. ')+(SAY[r.why]||'회복하지 못했어요'))}return r};
-        const p=line.then(run,run);line=p.catch(()=>{});return true},
+        const p=line.then(run,run).finally(()=>{flying--});line=p.catch(()=>{});return true},
       async invite(r){const x=await ask({a:'invite',to:r.uid});if(!x.ok){toast(x.why=='full'?'파티가 가득 찼어요':'파티를 신청하지 못했어요. 잠시 뒤 다시 해 주세요');return}send('PATCH',{pi:r.uid,pit:sNow(),t:sNow()});toast(`${r.v.n||'모험가'}님에게 파티를 신청했어요`);log(`${r.v.n||'모험가'}님에게 파티를 신청했어요.`,'#9ff0b0')},
       async accept(r){const x=await ask({a:'accept',from:r.uid});if(x.ok){party(x.pid,1);log(`${r.v.n||'모험가'}님의 파티에 들어갔어요.`,'#9ff0b0')}else toast(x.why=='full'?'파티가 가득 찼어요':x.why=='in'?'이미 다른 파티에 있어요':'파티 신청이 지났어요')},
       async quit(){const x=await ask({a:'leave'});if(x.ok)party('');else toast('파티를 떠나지 못했어요. 잠시 뒤 다시 해 주세요')},

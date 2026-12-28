@@ -73,31 +73,43 @@ function seen(h, m, c) {
   return null;
 }
 /* 답을 기억한다. 거절도 남겨야 늦게 도착한 같은 요청이 나중에 확정되지 않는다 (게임은 거절을 받고 MP를 이미 돌려줬다) */
-function settle(h, m, r) { const sn = Math.max(h.sn, m.sn), res = Object.assign({}, h.res, { [m.sn]: { q: key(m), r } }); for (const k in res) if (+k <= sn - KEEP) delete res[k]; return { sn, res }; }
-const answer = c => { const r = { ok: true, id: c.id, to: c.to, v: c.v, l: c.l }; if (c.zone) r.zone = c.zone; return r; };
-/* 한 번의 시전. pos = {uid: {x,y}|null}. 거절이면 {ok:false, why}이고 상태는 그대로다 */
+function settle(h, m, r, pv) { const sn = Math.max(h.sn, m.sn), res = Object.assign({}, h.res, { [m.sn]: pv ? { q: key(m), r, pv } : { q: key(m), r } }); for (const k in res) if (+k <= sn - KEEP) delete res[k]; return { sn, res }; }
+/* 임시 시전 가운데 끝을 아직 모를 수 있는 것 (새 세션을 열기 전에 끝을 확인한다) */
+const pend = (h, now) => h ? Object.keys(h.res).filter(k => h.res[k].pv && h.res[k].r.ok && now - h.res[k].pv < 600000).map(k => h.res[k].r.id) : [];
+/* 임시 시전이 전달하는 순간에 거절됨: 쓴 MP, 대기시간, 장부를 시전 전으로 되돌리고 답을 거절로 바꾼다. c: casts 원본. 원본의 st가 new일 때 같은 트랜잭션에서 한 번만 부른다 */
+function undo(h, c, why, now) {
+  const o = { led: (h.led || []).filter(x => !x.startsWith(`${c.no},${c.sn},${c.sl},`)) }, r = c.ses === h.ses && h.res[c.sn];
+  if (r) o.res = Object.assign({}, h.res, { [c.sn]: { q: r.q, r: { ok: false, why } } });
+  if (h.slot === c.sl && h.mp === c.was[2] && h.mt === c.t) { o.mp = c.was[0]; o.mt = c.was[1]; } /* 그 뒤로 아무 일도 없었으면 시전 전과 글자까지 같게 */
+  else if (h.slot === c.sl) { o.mp = Math.min(h.s.mm, mpNow(h, now) + c.mp); o.mt = now; } else if (h.old && h.old[c.sl]) o.old = Object.assign({}, h.old, { [c.sl]: Object.assign({}, h.old[c.sl], { mp: h.old[c.sl].mp + c.mp }) });
+  if (h.cd[c.k] === c.cd[1]) o.cd = Object.assign({}, h.cd, { [c.k]: c.cd[0] });
+  return o;
+}
+const answer = c => { if (c.st === 'no') return { ok: false, why: c.why }; const r = { ok: true, id: c.id, to: c.to, v: c.v, l: c.l }; if (c.zone) r.zone = c.zone; return r; };
+/* 한 번의 시전. pos = {uid: {x,y}|null}. 거절이면 {ok:false, why}이고 상태는 그대로다.
+   pos가 null이면 위치를 여기서 보지 않는다: 회복함에 쓰는 바로 그 순간에 데이터베이스 규칙이 두 사람의 위치를 확인한다 (한 사람에게 쓰는 새벽빛 치유). 그때까지 이 시전은 임시(pv)다 */
 function cast(h, party, uid, m, pos, now, rnd = Math.random) {
   const no = why => ({ ok: false, why }), K = Object.prototype.hasOwnProperty.call(SKILLS, m.k) ? SKILLS[m.k] : null; if (!K) return no('skill');
   const s = h.s; if (s.cls !== 'mage' || !s.staff || !K.can(s)) return no('skill');
   if (!h.pid || !party || !party.m[uid]) return no('party');
-  const me = pos[uid]; if (!me) return no('place');
+  const me = pos && pos[uid]; if (pos && !me) return no('place');
   if (now < (h.cd[m.k] || 0) - SLACK) return no('wait');
   const mp = mpNow(h, now); if (mp + BURST < K.mp) return no('mp');
   const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = {}; let zone = null;
   if (K.zone) { zone = { x: me.x, y: me.y, R: K.zone.R, c: K.zone.n, v: Math.round(s.hp * .03) }; for (const u in party.m) if (u !== uid) to[u] = zone.v; }
   else {
     const n = amount(s, m.k, m.star, rnd); let c = me;
-    if (m.to && m.to !== uid) { if (!party.m[m.to]) return no('party'); c = pos[m.to]; if (!c) return no('place'); if (D(me, c) > REACH + MOVE) return no('far'); to[m.to] = n; }
+    if (m.to && m.to !== uid) { if (!party.m[m.to]) return no('party'); if (pos) { c = pos[m.to]; if (!c) return no('place'); if (D(me, c) > REACH + MOVE) return no('far'); } to[m.to] = n; }
     if (m.k === 'heal2') { for (const u of m.near || []) if (u !== uid && u !== m.to && party.m[u] && pos[u] && D(pos[u], c) < AREA + MOVE) to[u] = Math.round(n / 2); if (m.to && m.to !== uid && D(me, c) < AREA + MOVE) to[uid] = Math.round(n / 2); }
     if (!Object.keys(to).length) return no('place');
   }
   const id = `${h.ses}-${m.sn}`, r = answer({ id, to, v: party.v, l: m.l, zone });
   /* 대기시간은 앞 시전의 끝에 이어 붙인다: 조금 일찍 온 요청을 봐줘도 계속 빨라지지는 않는다 */
-  r.h = Object.assign({}, h, settle(h, m, Object.assign({}, r)), { led: m.ak ? [...prune(h, h.slot, m.ak), [h.no || 0, m.sn, h.slot, K.mp].join(',')].slice(-2000) /* 저장이 1시간 넘게 서버에 못 가도 남는 길이 */ : h.led || [] /* 자리표를 모르는 앞 판의 게임 */, mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
+  r.h = Object.assign({}, h, settle(h, m, Object.assign({}, r), pos ? 0 : now), { led: m.ak ? [...prune(h, h.slot, m.ak), [h.no || 0, m.sn, h.slot, K.mp].join(',')].slice(-2000) /* 저장이 1시간 넘게 서버에 못 가도 남는 길이 */ : h.led || [] /* 자리표를 모르는 앞 판의 게임 */, mp: mp - K.mp, mt: now, cd: Object.assign({}, h.cd, { [m.k]: Math.max(now, h.cd[m.k] || 0) + K.cd }) });
   return r;
 }
 /* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다.
    srv, l: 서버가 확정한 서버와 층. 받는 게임은 지금 그 층에 있을 때만 받는다 (좌표는 층마다 겹친다) */
-const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; return o; };
+const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; if (c.pv) o.f = 'L' + c.l; /* 규칙이 두 사람의 위치를 찾을 층 */ return o; };
 
-module.exports = { owed, pruned: prune, SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };
+module.exports = { REACH: REACH + MOVE, pend, undo, owed, pruned: prune, SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };

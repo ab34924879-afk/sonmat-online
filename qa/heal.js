@@ -1,29 +1,61 @@
-/* 검수 전용 (&srv=test&heal=1): 파티 회복 함수의 응답 시간과 회복 개수를 화면 위에 보여 줌 (B-238).
-   확정 = 이 기기가 쓴 회복을 서버가 받아 준 횟수, 받음 = 이 기기에 들어온 회복 횟수. 두 번 누르면 0으로.
-   '기록 복사'는 한 번 한 번의 값(시각, 시전 ID, 결과, 응답 ms, 받은 양과 HP, 쓴 사람의 MP)을 표로 복사함. 로그인 정보나 계정 이름은 담지 않음.
-   '들어옴'과 '8초뒤'는 게임에 들어온 순간과 자리를 잡은 뒤의 HP와 MP: 강제 종료나 기기 전환 앞뒤를 비교함 */
+/* 검수 전용 (&srv=test&heal=1): 파티 회복 하나하나를 누른 순간부터 저장될 때까지 따라가는 상자 (B-238).
+   게임이 알려 주는 표시(window.QA_TR)와 화면 글자만 읽고, 게임 값은 바꾸지 않는다. 시전 ID는 서버가 만든 무작위 번호와 순번이다. 로그인 정보, 계정 이름, 주소는 담지 않는다.
+   - 제목 줄을 끌면 옮겨지고, 한 번 누르면 접히거나 펴진다. 접어 두어도 기록은 계속된다. 작은 화면에서는 접힌 채로 시작한다.
+   - '기록 복사': 요약, 쓴 회복 표, 받은 회복 표, 일어난 순서. 두 사람의 표는 시전 ID로 이어진다. 다시 보낸 요청은 같은 ID 한 줄에 횟수로 적힌다.
+   - '초기화': 두 번 누르면 0으로. 숫자를 두 번 두드려도 된다. */
 (()=>{
-  const K='qa-heal-meter',zero=()=>({ms:[],ok:0,no:0,fail:0,got:0,log:[]}),load=()=>{try{return Object.assign(zero(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return zero()}};
-  let S=load();
-  const box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:99999;background:rgba(18,16,14,.86);color:#eee;border:1px solid #a07a3a;border-radius:8px;font:600 12px/1.4 sans-serif;padding:5px 9px;text-align:center;white-space:pre;user-select:none';
-  const tx=document.createElement('div');box.appendChild(tx);
-  const at=(a,f)=>a[Math.min(a.length-1,Math.ceil(a.length*f)-1)],sec=v=>(v/1000).toFixed(2)+'초';
-  const show=()=>{const a=[...S.ms].sort((x,y)=>x-y),n=a.length;tx.textContent=`회복 확정 ${S.ok} · 거절 ${S.no} · 무응답 ${S.fail} · 받음 ${S.got}`+(n?`\n응답 평균 ${sec(a.reduce((x,y)=>x+y)/n)} · 95% ${sec(at(a,.95))} · 최대 ${sec(a[n-1])}`:'\n아직 쓴 회복이 없어요')};
-  const cp=document.createElement('button');cp.textContent='기록 복사';cp.style.cssText='display:block;margin:4px auto 0;font:600 12px sans-serif;padding:4px 10px;background:#2c2620;color:#f0d79a;border:1px solid #a07a3a;border-radius:6px';
-  const csv=()=>'시각,종류,시전ID,결과,응답ms,받은양,받기전HP,받은뒤HP,누르기전MP,누른뒤MP,답받은뒤MP\n'+S.log.map(a=>a.join(',')).join('\n');
-  cp.onclick=async e=>{e.stopPropagation();let ok=0;try{await navigator.clipboard.writeText(csv());ok=1}catch(x){const t=document.createElement('textarea');t.value=csv();document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(y){}t.remove()}cp.textContent=ok?'복사했어요 ('+S.log.length+'줄)':'복사하지 못했어요';setTimeout(()=>cp.textContent='기록 복사',2500)};
-  const note=(...a)=>{S.log.push([new Date().toISOString(),...a]);if(S.log.length>400)S.log.shift()};
-  const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}show()};
-  box.addEventListener('dblclick',()=>{S=zero();save()});
-  const mps={},tap=[],late=(row,mp)=>setTimeout(()=>{row.push(...mp());save()},300);/* 거절이면 MP를 돌려준 뒤의 값을 적음 */
-  window.QA_TAP=(a,b)=>{if(b<a)tap.push([Math.round(a),Math.round(b)])};window.QA_IN=(w,h,m)=>{note(w,'','','','','',Math.round(h),'','',Math.round(m));save()};
-  const F=window.fetch;window.fetch=function(u,o){
-    let cast=false,k='';try{const d=JSON.parse(o.body).data;cast=/cloudfunctions\.net\/heal$/.test(String(u))&&d.a==='cast';k=d.ses+'-'+d.sn}catch(e){}
-    /* 다시 보낸 요청은 같은 번호라 같은 MP를 적음 */if(cast&&!(k in mps))mps[k]=tap.shift()||['',''];const mp=()=>{let m='';try{m=Math.round(__qa('P.mp'))}catch(e){}return[...mps[k],m]};
-    const p=F.apply(this,arguments);if(!cast)return p;const t=performance.now();
-    p.then(r=>r.clone().json()).then(j=>{const r=j.result;if(r&&r.ok){S.ok++;S.ms.push(Math.round(performance.now()-t));if(S.ms.length>300)S.ms.shift()}else if(r)S.no++;else S.fail++;note('시전',r&&r.id||'',r?r.ok?r.again?'확정(재확인)':'확정':'거절:'+r.why:'무응답',Math.round(performance.now()-t),'','','');late(S.log[S.log.length-1],mp);save()},()=>{S.fail++;note('시전','','무응답',Math.round(performance.now()-t),'','','');late(S.log[S.log.length-1],mp);save()});
-    return p};
-  window.QA_HEALGOT=(n,a,b)=>{S.got++;note('받음','','','',Math.round(n),Math.round(a),Math.round(b));save()};
-  const hook=()=>{try{__qa("(()=>{const o=healSelf;healSelf=function(n){const a=P.hp,r=o.apply(this,arguments);QA_HEALGOT(n,a,P.hp);return r};const d=doHeal;doHeal=function(){const a=P.mp,r=d.apply(this,arguments);if(PSEL)QA_TAP(a,P.mp);return r};const t=setInterval(()=>{if(started&&SLOT!=null){clearInterval(t);QA_IN('들어옴',P.hp,P.mp);setTimeout(()=>QA_IN('8초뒤',P.hp,P.mp),8000)}},200)})()")}catch(e){return setTimeout(hook,300)}};
-  hook();box.appendChild(cp);show();document.body.appendChild(box);
+  let K='';const VER=9,now=()=>performance.timeOrigin+performance.now(),r1=x=>x==null||x===''?'':Math.round(x*10)/10,iso=t=>t?new Date(t).toISOString():'';
+  const zero=()=>({v:VER,since:now(),tap:0,stop:0,cast:{},recv:{},log:[]});let S=zero(),dirty=0;
+  const game=s=>{try{return __qa(s)}catch(e){return''}},hpmp=()=>game('[P.hp,P.mp]')||['',''];
+  const cut=(o,n)=>{const k=Object.keys(o);for(let i=0;i<k.length-n;i++)delete o[k[i]]};
+  const save=()=>{dirty=1};setInterval(()=>{if(!dirty)return;dirty=0;flush();show()},400);
+  const flush=()=>{if(!K)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};addEventListener('pagehide',flush);
+  const note=(w,id,x)=>{S.log.push([iso(now()),w,id||'',x||'']);if(S.log.length>600)S.log.splice(0,S.log.length-600);save()};
+  /* 자연 회복과 몬스터에게 맞은 피해는 지난 회복과 섞이지 않게 따로 더해 둔다 */
+  let rgH=0,rgM=0,dmg=0;window.QA_RG=(h,m)=>{rgH+=h;rgM+=m;for(const id in S.cast){const c=S.cast[id];if(c.t0&&!c.end)c.rg=(c.rg||0)+m}};window.QA_DMG=d=>{dmg+=d};
+  const other=()=>{if(rgH||rgM)note('자연 회복','',`HP +${r1(rgH)} MP +${r1(rgM)}`);if(dmg)note('맞은 피해','',`HP -${r1(dmg)}`);rgH=rgM=dmg=0};
+  let shown=null;const C=id=>S.cast[id]||(cut(S.cast,300),S.cast[id]={}),R=id=>S.recv[id]||(cut(S.recv,300),S.recv[id]={});
+  window.QA_TAP=()=>{S.tap++;QA_TAP.t=now();save()};window.QA_STOP=()=>{S.stop++;note('누름','','기기에서 막힘(대기시간, MP, 거리 등)')};
+  window.QA_TR=(w,id,o)=>{const t=now();
+    if(w=='press'){other();const c=C(id);Object.assign(c,{t0:QA_TAP.t&&t-QA_TAP.t<1000?QA_TAP.t:t,tc:t,k:o.k,b:o.b,a:o.a,n:0,rg:0});note('시전',id,`MP ${r1(o.b)}→${r1(o.a)}`)}
+    else if(w=='send'){const c=C(id);c.n=(c.n||0)+1;if(c.n==1)c.ts=t;note(c.n>1?'다시 보냄':'보냄',id,c.n>1?`${c.n}번째`:'')}
+    else if(w=='answer'){const c=C(id),no=o.why=='net'||o.why=='rate';c.ta=t;c.r=no?'무응답':o.ok?'확정':'거절';c.why=o.why||'';c.ag=o.again?1:0;c.tm=o.tm||0;c.sv=o.sv||0;c.hid=document.hidden?1:0;if(o.ok)c.end=t;c.a2=hpmp()[1];note(c.r,id,(o.why||'')+(o.again?' (서버가 이미 아는 요청)':'')+` ${Math.round(t-c.ts)}ms`)}
+    else if(w=='refund'){const c=C(id);c.rf=(c.rf||0)+1;c.rm=o.mp;c.rb=o.b;c.ra=o.a;note('MP 환급',id,`${r1(o.b)}→${r1(o.a)}`)}
+    else if(w=='settle'){const c=C(id);c.end=t;c.st=o.ok?'확정':'거절:'+(o.why||'');c.a2=hpmp()[1];note('정산',id,c.st)}
+    else if(w=='in'){other();const c=R(id);if(!c.ti){c.ti=t;c.age=o.age;c.nom=o.n}note('도착',id,`확정 ${Math.round(o.age)}ms 뒤`)}
+    else if(w=='mark'){const c=R(id.split('#')[0]);c.tk=t;note(o.ok?'받음 표시됨':'받음 표시 안 됨',id)}
+    else if(w=='give'){const c=R(id.split('#')[0]);c.g=(c.g||0)+1;if(!c.th){c.th=t;c.b=o.b;c.a=o.a}else c.a=o.a;c.ac=(c.ac||0)+(o.a-o.b);shown=c;note('HP 오름',id,`${r1(o.b)}→${r1(o.a)} (회복 ${o.n})`)}
+    else if(w=='drop'){R(id).x=o.why;note('버림',id,o.why)}
+    else if(w=='dupe'){const c=R(id.split('#')[0]);c.d=(c.d||0)+1;note('중복 수신 막음',id)}
+    else if(w=='saved'){const c=R(id);if(!c.tv)c.tv=t;note('서버에 저장됨',id)}save()};
+  const sum=()=>{const c=Object.values(S.cast),r=Object.values(S.recv),n=f=>c.filter(f).length,add=(a,f)=>a.reduce((x,y)=>x+(f(y)||0),0);return[['누름',S.tap],['기기에서 막힘',S.stop],['시전',n(x=>x.t0)],['서버 요청',add(c,x=>x.n)],['재전송',add(c,x=>Math.max(0,(x.n||0)-1))],['확정',n(x=>x.r=='확정'||x.st=='확정')],['거절',n(x=>x.r=='거절'||x.st&&x.st!='확정')],['최종 무응답',n(x=>x.r=='무응답')],['미정산',+game('(P.hq||[]).length')||0],['MP 환급',add(c,x=>x.rf)],['받음',add(r,x=>x.g)],['버림',r.filter(x=>x.x).length],['중복 요청 막음',n(x=>x.ag)],['중복 수신 막음',add(r,x=>x.d)]]};
+  const st=a=>{a=a.filter(x=>x>=0).sort((x,y)=>x-y);const q=f=>Math.round(a[Math.min(a.length-1,Math.ceil(a.length*f)-1)]);return a.length?{n:a.length,avg:Math.round(a.reduce((x,y)=>x+y)/a.length),min:q(0.0001),p50:q(.5),p95:q(.95),max:q(1)}:null};
+  const csv=()=>{const row=a=>a.map(x=>x==null?'':x).join(','),L=['[요약]',row(sum().map(x=>x[0])),row(sum().map(x=>x[1]))],ans=st(Object.values(S.cast).filter(x=>x.r=='확정').map(x=>x.ta-x.t0));if(ans)L.push(`누름→답 ${ans.n}번: 평균 ${ans.avg} 최소 ${ans.min} p50 ${ans.p50} p95 ${ans.p95} 최대 ${ans.max} ms`);
+    L.push('','[쓴 회복]','시전ID,누른시각(UTC),스킬,누름→시전ms,누름→보냄ms,누름→답ms,보냄→답ms,서버_준비ms,서버_확정ms,서버_전달ms,서버가쉬던ms(-1:처음),요청횟수,결과,이유,답받을때숨김,누르기전MP,누른뒤MP,그사이자연회복MP,환급횟수,환급MP,환급전MP,환급뒤MP,정산까지ms,정산결과,마지막MP');
+    for(const id in S.cast){const c=S.cast[id],d=x=>x&&c.t0?r1(x-c.t0):'',m=c.tm||[];L.push(row([id,iso(c.t0),c.k,d(c.tc),d(c.ts),d(c.ta),c.ta&&c.ts?r1(c.ta-c.ts):'',m[0],m[1],m[2],c.sv?c.sv[1]:'',c.n,c.r||'답 없음',c.why,c.hid?'예':'',r1(c.b),r1(c.a),r1(c.rg),c.rf||0,c.rm,r1(c.rb),r1(c.ra),d(c.end),c.st||(c.r=='확정'?'확정':'미정산'),r1(c.a2)]))}
+    L.push('','[받은 회복]','시전ID,도착시각(UTC),서버확정→도착ms,도착→받음표시ms,도착→HP오름ms,도착→화면숫자바뀜ms,HP오른시각(UTC),화면숫자바뀐시각(UTC),도착→서버저장확인ms,정해진회복량,실제오른HP,받기전HP,받은뒤HP,받은횟수,중복막음,버린이유');
+    for(const id in S.recv){const c=S.recv[id],d=x=>x&&c.ti?r1(x-c.ti):'';L.push(row([id,iso(c.ti),r1(c.age),d(c.tk),d(c.th),d(c.tw),iso(c.th),iso(c.tw),d(c.tv),c.nom,r1(c.ac),r1(c.b),r1(c.a),c.g||0,c.d||0,c.x]))}
+    L.push('','[일어난 순서]','시각(UTC),일,시전ID,내용',...S.log.map(row));return L.join('\n')};
+  /* 상자 */
+  const P0='qa-heal-box',st0=()=>{try{return JSON.parse(localStorage.getItem(P0)||'{}')}catch(e){return{}}},W=Object.assign({open:Math.min(innerWidth,innerHeight)>=500},st0()),keepW=()=>{try{localStorage.setItem(P0,JSON.stringify(W))}catch(e){}};
+  const el=(t,css,p,x)=>{const e=document.createElement(t);e.style.cssText=css;if(x)e.textContent=x;p&&p.appendChild(e);return e},btn='font:600 11px sans-serif;padding:5px 9px;background:#2c2620;color:#f0d79a;border:1px solid #a07a3a;border-radius:6px;margin:5px 4px 0 0';
+  const box=el('div','position:fixed;z-index:99999;background:rgba(18,16,14,.78);color:#eee;border:1px solid rgba(160,122,58,.8);border-radius:7px;font:600 11px/1.45 sans-serif;user-select:none;-webkit-user-select:none;'),hd=el('div','padding:4px 9px;cursor:move;touch-action:none;white-space:nowrap',box),bd=el('div','padding:0 9px 7px;white-space:pre-wrap',box),tx=el('div','',bd),cp=el('button',btn,bd,'기록 복사'),zr=el('button',btn,bd,'초기화');
+  /* 어디에 두든 화면 밖으로 나가지 않게. 처음 자리는 '검수 도구' 단추의 바로 오른쪽: 파티 목록(왼쪽), 작은 지도(오른쪽), 단추(아래)를 가리지 않는다 */
+  const seat=()=>{box.style.maxWidth=innerWidth<1000?'184px':'270px';const w=box.offsetWidth||120,h=box.offsetHeight||26,x=W.x==null?innerWidth/2+50:W.x*innerWidth,y=W.y==null?4:W.y*innerHeight;box.style.left=Math.max(0,Math.min(innerWidth-w,x))+'px';box.style.top=Math.max(0,Math.min(innerHeight-h,y))+'px'};
+  const show=()=>{const s=Object.fromEntries(sum());hd.textContent=`${W.open?'▾':'▸'} 회복 ${s['확정']} · 거절 ${s['거절']} · 받음 ${s['받음']}`+(s['미정산']?` · 미정산 ${s['미정산']}`:'');bd.style.display=W.open?'':'none';if(W.open){const a=st(Object.values(S.cast).filter(x=>x.r=='확정').map(x=>x.ta-x.t0));tx.textContent=sum().filter(x=>!['확정','거절','받음'].includes(x[0])).map(x=>x[0]+' '+x[1]).join(' · ')+(a?`\n누름→답 평균 ${a.avg} · p95 ${a.p95} · 최대 ${a.max}ms`:'')}seat()};
+  let dr=null;for(const n of['pointerdown','pointerup','click','touchstart','mousedown'])box.addEventListener(n,e=>e.stopPropagation());
+  hd.addEventListener('pointerdown',e=>{const b=box.getBoundingClientRect();dr={x:e.clientX-b.left,y:e.clientY-b.top,sx:e.clientX,sy:e.clientY,mv:0};try{hd.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  hd.addEventListener('pointermove',e=>{if(!dr)return;if(Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy)>6)dr.mv=1;if(dr.mv){W.x=(e.clientX-dr.x)/innerWidth;W.y=(e.clientY-dr.y)/innerHeight;seat()}});
+  hd.addEventListener('pointerup',()=>{if(!dr)return;if(!dr.mv)W.open=!W.open;dr=null;keepW();show()});hd.addEventListener('pointercancel',()=>{dr=null});addEventListener('resize',seat);
+  cp.onclick=async()=>{const v=csv();let ok=0;try{await navigator.clipboard.writeText(v);ok=1}catch(x){const t=el('textarea','',document.body);t.value=v;t.select();try{ok=document.execCommand('copy')}catch(y){}t.remove()}cp.textContent=ok?'복사했어요':'복사하지 못했어요';setTimeout(()=>cp.textContent='기록 복사',2500)};
+  const wipe=()=>{S=zero();save();show()};let z1=0;zr.onclick=()=>{if(now()-z1<3000){z1=0;zr.textContent='초기화';wipe()}else{z1=now();zr.textContent='한 번 더 누르면 0으로';setTimeout(()=>zr.textContent='초기화',3000)}};tx.addEventListener('dblclick',wipe);
+  window.QA_HEALCSV=csv;
+  /* 게임이 열리면 이 계정·이 캐릭터 칸의 기록을 이어서 씀. 이름표는 계정을 되짚을 수 없는 짧은 숫자 */
+  const hook=()=>{if(!game('typeof healSelf=="function"&&typeof doHeal=="function"&&started&&SLOT!=null'))return setTimeout(hook,200);
+    let h=5381;for(const c of String(game('ACCT')))h=(h*33^c.charCodeAt(0))>>>0;K=`qa-heal-9:${(h%9973)}-${game('SLOT')}`;try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.v==VER){const mine=S;S=o;for(const k of['cast','recv'])Object.assign(S[k],mine[k]);S.log.push(...mine.log)}}catch(e){}
+    __qa("(()=>{const d=doHeal;doHeal=function(){const s=(P.hq||[]).length,hc=JSON.stringify(P.hc||0),to=typeof PSEL!='undefined'&&PSEL;if(to)QA_TAP();const r=d.apply(this,arguments);if(to&&JSON.stringify(P.hc||0)===hc)QA_STOP();return r};const g=regenTick;regenTick=function(){const h=P.hp,m=P.mp,r=g.apply(this,arguments);if(P.hp!==h||P.mp!==m)QA_RG(P.hp-h,P.mp-m);return r};const u=hurt;hurt=function(){const h=P.hp,r=u.apply(this,arguments);if(P.hp<h)QA_DMG(h-P.hp);return r}})()");
+    const m=hpmp();note('게임에 들어옴','',`HP ${r1(m[0])} MP ${r1(m[1])}`);setTimeout(()=>{const m=hpmp();note('8초 뒤','',`HP ${r1(m[0])} MP ${r1(m[1])}`)},8000);
+    const t=document.getElementById('hpt');if(t)new MutationObserver(()=>{if(shown&&!shown.tw){shown.tw=now();save()}shown=null}).observe(t,{childList:true,characterData:true,subtree:true});
+    document.addEventListener('visibilitychange',()=>{note(document.hidden?'화면 숨김':'화면 돌아옴');flush()});show()};
+  document.body.appendChild(box);show();hook();
 })();

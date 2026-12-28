@@ -23,9 +23,9 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.ur
   for(const k in T0){const q=rate.o[k];ok('확률 '+k,T0[k].every((v,i)=>Math.abs(q[i]-v)<=v*.12),JSON.stringify(q))}
   ok('표에 없는 몬스터와 우두머리는 0%',!rate.zero);ok('초보 지역은 모두 0% (망령·구울 포함)',!rate.isle&&rate.isleN>0&&rate.isleT>0,`${rate.isleN}마리, 그 가운데 표에 있는 종류 ${rate.isleT}마리`);ok('우두머리가 부른 부하는 0%',!rate.tmp);ok('모습만 빌린 다른 몬스터는 0%',!rate.like);
   /* 한 마리에 합쳐서 한 장까지 */
-  ok('한 마리에 한 장까지',await ev(`(()=>{SCROLLDROP.mul=60;const m=mobs.find(m=>m.type=='tgolem')||{type:'tgolem',t:MT.tgolem,x:-999,y:-999};let mx=0;for(let i=0;i<5000;i++){drops.length=0;SCROLLDROP.drop(m);mx=Math.max(mx,drops.length)}drops.length=0;SCROLLDROP.mul=1;return mx})()`)==1);
+  ok('한 마리에 한 장까지',await ev(`(()=>{const PUT=SCROLLDROP.book.put;SCROLLDROP.book.put=()=>Promise.resolve();SCROLLDROP.mul=60;const m=mobs.find(m=>m.type=='tgolem')||{type:'tgolem',t:MT.tgolem,x:-999,y:-999};let mx=0;for(let i=0;i<5000;i++){drops.length=0;SCROLLDROP.drop(m);mx=Math.max(mx,drops.length)}drops.length=0;P.sdrop=[];SCROLLDROP.book.put=PUT;SCROLLDROP.mul=1;return mx})()`)==1);
   /* 실제 처치 → 바닥 → 줍기 */
-  await ev("window.__R0=SCROLLDROP.pick;SCROLLDROP.pick=()=>'enh';P.enh=0;P.aenh=0;P.sdrop=[];drops.length=0;window.__m=mobs.find(m=>!m.dead&&m.type=='slime'&&!(m.lay>0));P.x=__m.x;P.y=__m.y+1.6;kill(__m)");await p.waitForTimeout(700);
+  await ev("window.__R0=SCROLLDROP.pick;SCROLLDROP.pick=()=>'enh';P.enh=0;P.aenh=0;P.sdrop=[];drops.length=0;SCROLLDROP.book.run(o=>o.clear());window.__m=mobs.find(m=>!m.dead&&m.type=='slime'&&!(m.lay>0));P.x=__m.x;P.y=__m.y+1.6;kill(__m)");await p.waitForTimeout(700);
   ok('처치하면 바닥에 나옴',await ev("drops.filter(d=>d.it=='enh').length")==1||await ev('P.enh')==1);await shot('drop');
   await ev("SCROLLDROP.pick=__R0;for(const d of drops)if(d.it=='enh'){P.x=d.x;P.y=d.y}");await p.waitForTimeout(900);
   ok('주우면 한 장',await ev('P.enh')==1,await ev('P.enh'));ok('대화창에 알림',(await p.evaluate(()=>document.querySelector('#log').textContent)).includes('무기 강화 주문서를 얻었습니다. (가진 것 1장)'));
@@ -44,6 +44,6 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.ur
   const bl=await ev(`(()=>{const c=[0,0,0,0],i=INV.bag.push('w_iron')-1,b0=P.benh;for(let n=0;n<400;n++){INV.bag[i]='w_iron';P.benh=5;EN.ref={b:i};EN.scroll=true;EN.safe=false;enhance(1);const k=INV.bag[i];c[k&&k.startsWith('w_iron')?+(k.split('+')[1]||0):3]++}INV.bag[i]='w_iron+2';for(let n=0;n<30;n++){if(INV.bag[i]=='w_iron+3')break;P.benh=5;EN.ref={b:i};EN.scroll=true;enhance(1)}const top=INV.bag[i];INV.bag.splice(i,1);EN.ref=null;P.benh=b0;return{c,top}})()`);
   ok('축복 한 장: 안 오름 30%, +1 50%, +2 20%',Math.abs(bl.c[0]-120)<40&&Math.abs(bl.c[1]-200)<42&&Math.abs(bl.c[2]-80)<35&&!bl.c[3],JSON.stringify(bl));ok('축복도 +3에서 멈춤',bl.top=='w_iron+3');
   /* 저장과 다시 접속 */
-  await ev('P.sdrop=[];save()');await go();ok('다시 접속해도 그대로',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])")=='[0,7,2,1]',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])"));
+  await ev('P.sdrop=[];SCROLLDROP.book.run(o=>o.clear()).then(()=>1);save()');await go();ok('다시 접속해도 그대로',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])")=='[0,7,2,1]',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])"));
   ok('화면 오류 없음',!errs.length,errs.join(' | '));
   await b.close();s.close();process.exit(bad?1:0)});

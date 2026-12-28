@@ -1,0 +1,17 @@
+/* node tools/r26/film.js 폴더 빌드폴더 이름 장면 [덧붙일주소] : R26 전후를 게임 실제 1배 화면으로 찍는다. 시계를 1/30초씩 돌리고 두 번에 한 번 그린다(1초 15장).
+   장면: back 오크 8 과 뒤의 오우거 3, 기사는 가만히 · gap 오크 7, 밖에 오크 2 와 오우거 2, 앞줄 하나가 죽음 · cut 기사가 사이의 오크를 잡고 오우거에게 다가감 · boss 오크 대장군과 오크 6
+   화면 가운데 480x384 만 남긴다. HP 는 채우고 몬스터 기술은 끔 */
+const L=require('../r21/lib'),fs=require('fs');const[,,out,dir,name,sc,extra='']=process.argv;
+(async()=>{const D=`${out}/${sc}-${name}`;fs.mkdirSync(D,{recursive:true});const S=await L.serve(dir),c=await L.open(S.port,'cls=knight&g=m&lv=30&enh=3&gfx=0&drsmin=1&space=e12'+extra,{seed:5,vp:{width:832,height:384}});await c.p.waitForTimeout(2500);let n=0;
+await c.p.exposeFunction('__shot',u=>fs.writeFileSync(`${D}/${String(n++).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64')));
+const r=await c.p.evaluate(async sc=>{const g=x=>window.__qa(x),G=QA.G,P=G.P,st=setTimeout;window.requestAnimationFrame=()=>0;await new Promise(r=>st(r,400));let clk=performance.now();performance.now=()=>clk;let a=77;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};DAYNIGHT.set(1800);
+ QA.crowd(1,'orc');QA.clear();g('mobs.length=0;eproj.length=0;TELE.length=0');G.place(344,334);window.__dt=1/30;window.__f=1/15;const M=[],put=(t,a,d)=>{const m=G.mk(t,P.x+Math.cos(a)*d,P.y+Math.sin(a)*d);m.st='chase';m.aggro=true;if(t==='orcl'){m.bossUp=true;m.lastHit=m.upAt=Date.now()}M.push(m);return m},ring=(t,n,d)=>{for(let k=0;k<n;k++)put(t,(k+.5)*2*Math.PI/n+Math.random()*.3,d+(k%2)*.8)};
+ const D=m=>Math.hypot(m.x-P.x,m.y-P.y),cv=document.createElement('canvas');cv.width=480;cv.height=384;const cx=cv.getContext('2d');let hit={},o=null;window.HH=m=>{hit[m.type]=(hit[m.type]||0)+1};g('('+(()=>{const h=hurt;hurt=function(m){if(window.HH&&m&&!m.act)window.HH(m);return h.apply(this,arguments)}}).toString()+')()');
+ const sec={back:16,gap:16,cut:20,boss:14}[sc];if(sc==='back')ring('orc',8,3.2);if(sc==='gap'||sc==='cut')ring('orc',7,3);if(sc==='boss'){put('orcl',Math.PI*1.25,3);ring('orc',6,3.6)}
+ for(let i=0;i<sec*30;i++){clk+=1000/30;P.hp=G.maxHp();P.mp=G.maxMp();P.dead=false;for(const m of M)if(!m.dead){m.skCd=99;if(sc!=='cut'||i<240||m.type!=='orc')m.hp=m.t.hp}
+  if(sc==='back'&&i===90)ring('ogre',3,4.8);if(sc==='gap'&&i===90){put('orc',2.2,5);put('orc',5,5);put('ogre',3.6,5);put('ogre',.4,5)}if(sc==='cut'&&i===90)o=put('ogre',2.4,5);
+  if(sc==='gap'&&i===240){const f=M.filter(m=>m.type==='orc'&&D(m)<1.35).sort((a,b)=>Math.abs(Math.atan2(a.y-P.y,a.x-P.x)-2.4)-Math.abs(Math.atan2(b.y-P.y,b.x-P.x)-2.4))[0];window.__m=f;g('kill(window.__m)')}
+  if(sc==='cut'&&i>=240&&!o.dead){window.__o=o;const u=o.x-P.x,v=o.y-P.y,l=Math.hypot(u,v)||1,A=M.filter(m=>!m.dead&&m!==o).map(m=>{const t=((m.x-P.x)*u+(m.y-P.y)*v)/l;return[t<.1||t>l?9:Math.abs((m.x-P.x)*v-(m.y-P.y)*u)/l,m]}).sort((a,b)=>a[0]-b[0])[0],T=g('dist(P,window.__o)<=rangeP(window.__o)')||!A||A[0]>=.75?o:A[1];if(G.target!==T||i%30===0){G.target=T;G.hold(T)}}else{G.target=null;G.hold(null)}
+  g('update(window.__dt)');for(const m of M)if(m.dead)m.resp=1e9;
+  if(i%2===0){g('frameDt=window.__f');g('drawZ()');if(i%10===0)await new Promise(r=>st(r,30));const k=G.cvs.width/832;cx.drawImage(G.cvs,176*k,0,480*k,384*k,0,0,480,384);await window.__shot(cv.toDataURL('image/jpeg',.92))}}return hit},sc);
+console.log(name,sc,n,JSON.stringify(r),c.err.slice(0,2).join());process.exit(0)})().catch(e=>{console.log('ERR',e.message);process.exit(1)});

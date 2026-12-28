@@ -1,0 +1,65 @@
+--- a/world/space.js	2026-12-28 19:26:34.430292543 +0000
++++ b/world/space.js	2026-12-28 19:26:34.434280759 +0000
+@@ -122,8 +122,19 @@
+ /* R27. Does a living body stand between this big one and the hero, in the lane its own width takes? s.bt only says that it has been held up at some time: with the front row dead it stayed a hair above nothing, and the boss struck from out there, where no blade reached it, and never came in. ?r27row=0: as before */
+ const ROW27=!/[?&]r27row=0\b/.test(location.search),QB27=[];S.barred=m=>{const P=G.P,d=cdist(m);if(d<.01)return null;const u=(P.x-m.x)/d,v=(P.y-m.y)/d;if(!ROW28){for(const o of near(m.x,m.y,d+.5,QB27))if(o!==m&&!o.dead&&!o.pk&&o._sp&&o._sp.in&&!o._sp.air&&hyp(o.x-P.x,o.y-P.y)<d&&inLane(o,m,u,v,d,K.wf))return o;return null}
+   /* R28. Only a monster counts, never another player (folk): their bodies stop the boss, but they are not its front row. And only the stretch it still has to walk until it can strike as usual (reachB, or body against body) is looked at: an orc beside the hero, past that point, is in nobody's way. ?r28row=0: as in R27 */
+-  const s=m._sp,L=near(m.x,m.y,d+.5,QB27),n=Math.ceil(d/.06);for(let k=1;k<=n;k++){const t=d*k/n,x=m.x+u*t,y=m.y+v*t;for(const o of L){if(o===m||o.dead||o.pk||o.folk||!o._sp||!o._sp.in||o._sp.air||hyp(o.x-P.x,o.y-P.y)>=d)continue;const q=o._sp,g=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*K.wf&&g<S.sep(m,o)+1e-6)return o}
+-    if(reachB(m,x,y)||hsep(m,x,y,s.px,s.py,P.x,P.y)<nh(m)*K.hf)return null}return null};const ROW28=!/[?&]r28row=0\b/.test(location.search);
++  const s=m._sp,L=near(m.x,m.y,d+.5,QB27),n=Math.ceil(d/.06);
++  const ready=t=>{const x=m.x+u*t,y=m.y+v*t;return reachB(m,x,y)||hsep(m,x,y,s.px,s.py,P.x,P.y)<nh(m)*K.hf};
++  if(ready(0))return null;
++  for(let k=1;k<=n;k++){
++    let t=d*k/n;
++    const stop=ready(t);
++    if(stop){
++      let lo=d*(k-1)/n,hi=t;
++      for(let j=0;j<20;j++){const mid=(lo+hi)/2;if(ready(mid))hi=mid;else lo=mid}
++      t=lo;
++    }
++    const x=m.x+u*t,y=m.y+v*t;for(const o of L){if(o===m||o.dead||o.pk||o.folk||!o._sp||!o._sp.in||o._sp.air||hyp(o.x-P.x,o.y-P.y)>=d)continue;const q=o._sp,g=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*K.wf&&g<S.sep(m,o)+1e-6)return o}
++    if(stop)return null}return null};const ROW28=!/[?&]r28row=0\b/.test(location.search);
+ const inFar=(m,x,y)=>!BOSS26||!m.t.boss||m.t.ranged||!(FAR[S.mode]>0)||(BOSS26===1?hyp(x-G.P.x,y-G.P.y)<=FAR[S.mode]-.01:reachB(m,x,y)||h1(m,G.P.x,G.P.y)<nh(m)*K.hf);
+ S.contact=m=>{const s=m._sp;return s&&s.in&&!s.air&&h1(m,G.P.x,G.P.y)<nh(m)*1.05+1?hyp(m.x-G.P.x,m.y-G.P.y)+.12:0};
+ /* ---------- turning ----------
+@@ -1072,14 +1083,17 @@
+ const NAR27=!/[?&]r27nar=0\b/.test(location.search);
+ const NAR28=!/[?&]r28nar=0\b/.test(location.search);
+ /* R28: how much ground is open across the line between them, both sides together, right at the hero and half a tile before him. Asked side by side (each wall within 1.2) a hero who stood off the middle of the same passage was not in a passage. ?r28nar=0: as in R27 */
+-const across28=(x,y,u,v)=>{let w=0;for(const k of ONE)for(let q=.05;q<=2.45;q+=.1){if(!G.free(x-v*k*q,y+u*k*q))break;w+=.1}return w};
++const across28=(x,y,u,v)=>{let count=0;for(const k of ONE)for(let i=0;i<25;i++){const q=(2*i+1)/20;if(!G.free(x-v*k*q,y+u*k*q))break;count++}return count/10};
+ const pinched=(m)=>{const P=G.P,d=cdist(m)||1,u=(m.x-P.x)/d,v=(m.y-P.y)/d;if(NAR28)return across28(P.x+u*.5,P.y+v*.5,u,v)<=2.4&&across28(P.x,P.y,u,v)<=2.4;for(const k of ONE){let w=false;for(let q=.3;q<=1.2&&!w;q+=.15)w=!G.free(P.x+u*.5-v*k*q,P.y+v*.5+u*k*q);if(!w)return false}return true};
+ const narrow27=(m,s,d)=>{if(s.nar){if(now>=(s.nat||0)){s.nat=now+.5;if(d>5||!pinched(m)||NAR28&&s.h!==1&&front26(m))s.nar=0}return}
+   if(s.h===1||m.ak>0||d>4.5){s.nas=now;return}if(!(now-(s.nas||(s.nas=now))>2)||now<(s.nat||0))return;s.nat=now+.5;if(!front26(m)&&pinched(m)){s.nar=1;free_(m);s.nl=[];s.no=0}};
+ /* R28. The places at the reach limit are found by looking, not by three fixed bearings a sector: round the hero at the limit, each sector by itself, where the bodies about leave the most room, and from there to the very best point near by. Only for a big one that has waited for two seconds, one of them a frame, and each again after a second and a half. ?r28edge=0: off */
+ const EDGE28=!/[?&]r28edge=0\b/.test(location.search),Q28=[];let e28f=-1;
+-function strips28(m){const P=G.P,A=.39269908,L=Q28;L.length=0;for(const o of near(P.x,P.y,most(m)+NR(m),NB)){if(o===m)continue;const q=o._sp;if(stands(o))L.push([o.x,o.y,q.px,q.py,need(m,o)]);else if(q.g&&!q.h)L.push([q.g[0],q.g[1],q.g[2],q.g[3],need(m,o)])}
+-  const lm=a=>lim(m,P.x+cos(a),P.y+sin(a),1)*.9995,f=(a,d)=>{const x=P.x+cos(a)*d,y=P.y+sin(a)*d;if(!clear(m,x,y,1))return 0;vec(m,P.x-x,P.y-y);const px=VX,py=VY;let r=9;for(const o of L){const g=sep(x,y,px,py,o[0],o[1],o[2],o[3])/o[4];if(g<r){r=g;if(r<.8)break}}return r},out=[];
++const RAYN=512,RAY=new Float32Array(RAYN);function strips28(m){const P=G.P,A=.39269908,L=Q28;L.length=0;for(const o of near(P.x,P.y,most(m)+NR(m),NB)){if(o===m)continue;const q=o._sp;if(stands(o))L.push([o.x,o.y,q.px,q.py,need(m,o)]);else if(q.g&&!q.h)L.push([q.g[0],q.g[1],q.g[2],q.g[3],need(m,o)])}
++  let wall=false;for(let i=0;i<32&&!wall;i++){const a=i*Math.PI/16,d=lim(m,P.x+cos(a),P.y+sin(a),1);wall=!G.free(P.x+cos(a)*d,P.y+sin(a)*d)}
++  /* a wall on the reach line: the search runs along the farthest open ground in sight on this side of it instead. One pass, nothing more to do where no wall is near, and each direction is looked along once (RAY) */
++  if(wall)RAY.fill(-1);
++  const ray=a=>{const u=cos(a),v=sin(a),e=lim(m,P.x+u,P.y+v,1)*.9995;if(!wall)return e;const k=Math.round(a*RAYN/6.283185307)&RAYN-1;let r=RAY[k];if(r<0){const x=cos(k*6.283185307/RAYN),y=sin(k*6.283185307/RAYN);r=0;for(let q=e;q>=.6;q-=.08)if(G.free(P.x+x*q,P.y+y*q)&&G.los(P.x+x*q,P.y+y*q,P.x,P.y)){r=q===e?99:q;break}RAY[k]=r}return Math.min(e,r)},lm=ray,f=(a,d)=>{if(!d)return 0;const x=P.x+cos(a)*d,y=P.y+sin(a)*d;if(!clear(m,x,y,1))return 0;vec(m,P.x-x,P.y-y);const px=VX,py=VY;let r=9;for(const o of L){const g=sep(x,y,px,py,o[0],o[1],o[2],o[3])/o[4];if(g<r){r=g;if(r<.8)break}}return r},out=[];
+   for(let i=0;i<16;i++){const lo=i*A+1e-4,hi=(i+1)*A-1e-4,n=9,V=[];for(let k=0;k<n;k++){const a=lo+(hi-lo)*k/(n-1);V.push(f(a,lm(a)))}
+     for(let k=0;k<n;k++){let r=V[k];if(r<.93||k&&V[k-1]>r||k<n-1&&V[k+1]>=r)continue;let a=lo+(hi-lo)*k/(n-1),d=lm(a),ha=A/n,hd=.04;
+       for(let z=0;z<14&&r<1.02;z++){let b=null;for(const[p,q]of[[ha,0],[-ha,0],[0,-hd],[0,hd]]){const a1=Math.max(lo,Math.min(hi,a+p)),d1=Math.min(d+q,lm(a1)),r1=f(a1,d1);if(r1>r){r=r1;b=[a1,d1]}}if(b){a=b[0];d=b[1]}else{ha/=2;hd/=2}}
+@@ -1314,14 +1328,15 @@
+ /* a blow is announced on the ground (told), or a boss draws breath: nobody is sent about behind the front until it is over */
+ const calm28=()=>{if(told()>0)return false;for(const m of ALL)if(m.t.boss&&!m.dead&&m.act&&m.act.t<(m.act.wind||0))return false;return true};
+ /* in a passage there is no beside: the order gained nothing there and sent them against the walls. There everybody waits as before */
+-const strait28=()=>{const P=G.P;for(let i=0;i<4;i++){const a=i*Math.PI/4;if(across28(P.x,P.y,cos(a),sin(a))<=3.2)return true}return false};
+-function p2order(){const P=G.P;if(HV[2]>0||!calm28()||strait28()||P.dead||now-hwant<.5||hyp(P.x-odX,P.y-odY)>.1){odX=P.x;odY=P.y;odT=now+.6;odJ=null;return}
++/* the narrowest way through where the hero stands: sixteen directions, 11.25 degrees apart (four, as before, read a way of 3.1 at 67.5 degrees as 3.4), the wall found to a hundredth. Asked only when an order is due, twice a second, not every frame */
++const strait28=()=>{const P=G.P;for(let i=0;i<16;i++){const a=i*Math.PI/16,u=cos(a),v=sin(a);let w=0;for(const k of ONE){let q=.1;while(q<3.3&&G.free(P.x-v*k*q,P.y+u*k*q))q+=.1;if(q<3.3){let lo=q-.1,hi=q;for(let z=0;z<4;z++){const c=(lo+hi)/2;if(G.free(P.x-v*k*c,P.y+u*k*c))lo=c;else hi=c}q=lo}w+=q;if(w>3.23)break}if(w<=3.23)return true}return false};
++function p2order(){const P=G.P;if(HV[2]>0||!calm28()||P.dead||now-hwant<.5||hyp(P.x-odX,P.y-odY)>.1){odX=P.x;odY=P.y;odT=now+.6;odJ=null;return}
+   if(odJ){const j=odJ,m=j.m,s=m._sp;if(!s||now>j.t||!p2free(m)||s.h===1||s.g&&s.k===1){odJ=null;return}if(s.h===2&&!j.go){if(open(m,j.x,j.y)&&way(m,[j.x,j.y])){go2(m,[j.x,j.y],2);j.go=1;if(s.g)S.stat.p2heir=(S.stat.p2heir||0)+1;else odJ=null}}else if(s.h===2)odJ=null;return}
+-  if(now<odT)return;odT=now+.5;let big=false;const F=[],W=[];for(const m of MV){if(m.dead||m.t.ranged||m.t.boss)continue;const s=m._sp,f=foot(m);if(f>=LARGE&&s.h===2)big=true;if(f<SMALL28){if(s.h===1)F.push(m);else if(s.h===2&&!s.g&&p2free(m))W.push(m)}}
++  if(now<odT)return;odT=now+.5;if(strait28())return;let big=false;const F=[],W=[];for(const m of MV){if(m.dead||m.t.ranged||m.t.boss)continue;const s=m._sp,f=foot(m);if(f>=LARGE&&s.h===2)big=true;if(f<SMALL28){if(s.h===1)F.push(m);else if(s.h===2&&!s.g&&p2free(m))W.push(m)}}
+   if(!big||!F.length||!W.length)return;const heir=new Set();const bare=[];for(const f of F){let b=null,bd=1.35;for(const w of W){const d=hyp(w.x-f.x,w.y-f.y);if(!heir.has(w)&&d<bd){bd=d;b=w}}if(b)heir.add(b);else bare.push(f)}
+   let best=null,bc=1e9;UN=0;for(const f of bare){const C=W.filter(w=>!heir.has(w)&&hyp(w.x-f.x,w.y-f.y)<4.5).sort((a,b)=>hyp(a.x-f.x,a.y-f.y)-hyp(b.x-f.x,b.y-f.y)).slice(0,3),a0=Math.atan2(f.y-P.y,f.x-P.x),r0=cdist(f);
+     for(const m of C)for(const e of[0,.3,-.3,.55,-.55])for(const t of[.55,.85,1.1]){const x=P.x+cos(a0+e)*(r0+t),y=P.y+sin(a0+e)*(r0+t);const d=hyp(x-f.x,y-f.y);if(d>1.25||hyp(x-m.x,y-m.y)<.3)continue;const D=hyp(x-m.x,y-m.y);if(D+d*.8>=bc)continue;if(UN>K.work*.4)break;const B=p2blockers(m,x,y,2);if(!B||B.length&&!room28(B,m,x,y))continue;const c=D+d*.8+B.length*.7;if(c<bc){bc=c;best=[m,x,y,B]}}}
+-  bud-=UN;S.stat.work=(S.stat.work||0)+UN;if(!best)return;const[m,x,y,B]=best;room28(B,m,x,y,1);odJ={m,x,y,t:now+2.2,go:0};odT=now+.8;S.stat.p2order=(S.stat.p2order||0)+1}
++  S.stat.work=(S.stat.work||0)+UN;/* a look round that finds nothing does not take the turn of the others: their places are theirs to look for as if there were no order */if(!best)return;bud-=UN;const[m,x,y,B]=best;room28(B,m,x,y,1);odJ={m,x,y,t:now+2.2,go:0};odT=now+.8;S.stat.p2order=(S.stat.p2order||0)+1}
+ S.set=mode=>{odJ=null;odT=0;odX=odY=1e9;nlOff=true;rvX=1e9;rvN=0;GJ=null;FM12.clear();for(const r of RS){r.body.clear();r.ver=-1;r.ready=false}yieldJob=null;QZ=null;LNT=-9;strT=0;hwant=-9;qzT=0;jt=jam=stk=lt=hks=-9;jw=hkt=hk1=0;/* the clock may start again */FULL.clear();FT2.clear();EDG.clear();fcur=-1;FO[0].lay=FO[1].lay=-1;FZ.clear();for(const f of FLD)f.ver=-1;const on=S.on;cold=!on&&!!mode;if(!on&&mode)was=C.on;S.on=!!mode;if(mode){S.mode=nm(mode);C.on=true}else if(on)C.on=was;/* one in the air flies on to its mark from where it is */for(const m of mobs0){const a=m.act;if(a&&a.lx!=null){const u=(a.t-a.wind)/a.air;if(u>0&&u<.98){a.sx=(m.x-a.tx*u)/(1-u);a.sy=(m.y-a.ty*u)/(1-u)}else{a.sx=m.x;a.sy=m.y;a.tx=u>=.98?m.x:a.tx;a.ty=u>=.98?m.y:a.ty}delete a.lx;delete a.ly}if(m._sp&&m._sp.fall)m.jz=0;delete m._sp}for(const m of ALL)delete m._sp;DEATH.length=LEFT.length=ALL.length=MV.length=RQ.length=FOLK.length=0;folkN=0;for(const k of USED)HS[k].length=0;USED.length=0;AIR.length=TURN.length=0;ver++;now=0;tok=bud=0;HV[2]=0;fcur=-1;fleft=0;FO[0].at=FO[1].at=-9;FO[0].lay=FO[1].lay=-1};
+ /* R20, only with ?r20warm=1 (a separate experiment, off by default). The first fight after loading is slow because the browser meets the busy loops for the first time; from the second fight on nothing is above 50 ms at a fourth of the speed. So, once, while the page still loads, a short fight is played out in memory: monsters and a hero made up for it, no picture, no sound, no chance, no save. Of the game it only asks about the ground (free, los, stop, bodyR ...), which changes nothing. A second engine of its own (R19) does not help: the browser learns for the functions that ran, and those are another set. Afterwards everything is put back as it was before the first frame. S.warm20: {steps, ms} */
+ if(S.on&&(window.SPACE_WARM?!/[?&]r20warm=0\b/.test(location.search):/[?&]r20warm=1\b/.test(location.search))){const init=S.init;S.init=g=>{init(g);S.init=init;const t0=performance.now(),T={steps:0,ms:0},was0=was,con=C.on,P={x:g.P.x,y:g.P.y},free=(x,y)=>g.free(x,y),KIND=['orc','gwolf','scorp','ogre','orca'],H=[48,40,34,76,50],move=(m,x,y)=>{if(free(m.x+x,m.y))m.x+=x;if(free(m.x,m.y+y))m.y+=y};

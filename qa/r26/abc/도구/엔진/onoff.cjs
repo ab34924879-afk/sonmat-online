@@ -1,0 +1,4 @@
+/* node onoff.cjs 처음 끝 단계 흔들기들(1,2,3) 끔켬(0,1) : noise.cjs 와 같은 시험을 고른 것만. cwd 는 짝 실험 폴더, WORLD=엔진 폴더/ */
+const fs=require('fs'),D=process.cwd()+'/out';let s=fs.readFileSync(D+'/fork.cjs','utf8').replace("W.__ORD=pre;","W.__ORD=pre;if(+process.env.EPS)L.forEach((m,i)=>{m.x+=(((i*7919+ +process.env.EPS*104729)%1000)/1000-.5)*2e-6});");
+const M={exports:{}};new Function('module','require','__dirname','process',s)(M,k=>k==='../src/lab.js'?require(D+'/../src/lab.js'):require(k),D,process);const run=M.exports,[,,a,b,hz,eps,on]=process.argv;
+for(let k=+a;k<=+b;k++)for(const e of eps.split(','))for(const o of on.split(',').map(Number)){process.env.EPS=e;const r=run(k,+hz,!!o,!!o);console.log(JSON.stringify({seed:k,eps:+e,on:!!o,vic:r.vic&&r.vic.slice(0,2),local:r.local,first:r.first,pre:r.preN,h:r.h,walk:r.walk,acts:r.acts,min:r.min}))}

@@ -1,0 +1,4 @@
+/* 같은 시드에서 첫 자리만 100만분의 1칸씩 흔들어 여러 번: 결과가 얼마나 우연히 뒤집히는가. node out/noise.cjs 처음 끝 단계 번수 */
+const fs=require('fs');let s=fs.readFileSync(__dirname+'/fork.cjs','utf8').replace("module.exports=run;","module.exports=run;").replace("W.__ORD=pre;","W.__ORD=pre;if(+process.env.EPS)L.forEach((m,i)=>{m.x+=(((i*7919+ +process.env.EPS*104729)%1000)/1000-.5)*2e-6});");
+const M={exports:{}};new Function('module','require','__dirname','process',s)(M,k=>k==='../src/lab.js'?require('../src/lab.js'):require(k),__dirname,process);const run=M.exports;
+for(let k=+process.argv[2];k<=+process.argv[3];k++)for(let e=1;e<=+process.argv[5];e++)for(const o of[false,true]){process.env.EPS=e;const r=run(k,+process.argv[4],o,o);console.log(JSON.stringify({seed:k,eps:e,on:o,vic:r.vic&&r.vic.slice(0,2),local:r.local,first:r.first,pre:r.preN,walk:r.walk,acts:r.acts,min:r.min}))}

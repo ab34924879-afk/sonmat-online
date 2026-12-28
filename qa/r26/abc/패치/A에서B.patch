@@ -1,0 +1,68 @@
+--- a/world/space.js	2026-12-28 19:26:34.410805001 +0000
++++ b/world/space.js	2026-12-28 19:26:34.414347092 +0000
+@@ -122,8 +122,19 @@
+ /* R27. Does a living body stand between this big one and the hero, in the lane its own width takes? s.bt only says that it has been held up at some time: with the front row dead it stayed a hair above nothing, and the boss struck from out there, where no blade reached it, and never came in. ?r27row=0: as before */
+ const ROW27=!/[?&]r27row=0\b/.test(location.search),QB27=[];S.barred=m=>{const P=G.P,d=cdist(m);if(d<.01)return null;const u=(P.x-m.x)/d,v=(P.y-m.y)/d;if(!ROW28){for(const o of near(m.x,m.y,d+.5,QB27))if(o!==m&&!o.dead&&!o.pk&&o._sp&&o._sp.in&&!o._sp.air&&hyp(o.x-P.x,o.y-P.y)<d&&inLane(o,m,u,v,d,K.wf))return o;return null}
+   /* R28. Only a monster counts, never another player (folk): their bodies stop the boss, but they are not its front row. And only the stretch it still has to walk until it can strike as usual (reachB, or body against body) is looked at: an orc beside the hero, past that point, is in nobody's way. ?r28row=0: as in R27 */
+-  const s=m._sp,L=near(m.x,m.y,d+.5,QB27),n=Math.ceil(d/.06);for(let k=1;k<=n;k++){const t=d*k/n,x=m.x+u*t,y=m.y+v*t;for(const o of L){if(o===m||o.dead||o.pk||o.folk||!o._sp||!o._sp.in||o._sp.air||hyp(o.x-P.x,o.y-P.y)>=d)continue;const q=o._sp,g=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*K.wf&&g<S.sep(m,o)+1e-6)return o}
+-    if(reachB(m,x,y)||hsep(m,x,y,s.px,s.py,P.x,P.y)<nh(m)*K.hf)return null}return null};const ROW28=!/[?&]r28row=0\b/.test(location.search);
++  const s=m._sp,L=near(m.x,m.y,d+.5,QB27),n=Math.ceil(d/.06);
++  const ready=t=>{const x=m.x+u*t,y=m.y+v*t;return reachB(m,x,y)||hsep(m,x,y,s.px,s.py,P.x,P.y)<nh(m)*K.hf};
++  if(ready(0))return null;
++  for(let k=1;k<=n;k++){
++    let t=d*k/n;
++    const stop=ready(t);
++    if(stop){
++      let lo=d*(k-1)/n,hi=t;
++      for(let j=0;j<20;j++){const mid=(lo+hi)/2;if(ready(mid))hi=mid;else lo=mid}
++      t=lo;
++    }
++    const x=m.x+u*t,y=m.y+v*t;for(const o of L){if(o===m||o.dead||o.pk||o.folk||!o._sp||!o._sp.in||o._sp.air||hyp(o.x-P.x,o.y-P.y)>=d)continue;const q=o._sp,g=sep(x,y,s.px,s.py,o.x,o.y,q.px,q.py);if(g<need(m,o)*K.wf&&g<S.sep(m,o)+1e-6)return o}
++    if(stop)return null}return null};const ROW28=!/[?&]r28row=0\b/.test(location.search);
+ const inFar=(m,x,y)=>!BOSS26||!m.t.boss||m.t.ranged||!(FAR[S.mode]>0)||(BOSS26===1?hyp(x-G.P.x,y-G.P.y)<=FAR[S.mode]-.01:reachB(m,x,y)||h1(m,G.P.x,G.P.y)<nh(m)*K.hf);
+ S.contact=m=>{const s=m._sp;return s&&s.in&&!s.air&&h1(m,G.P.x,G.P.y)<nh(m)*1.05+1?hyp(m.x-G.P.x,m.y-G.P.y)+.12:0};
+ /* ---------- turning ----------
+@@ -1072,21 +1083,40 @@
+ const NAR27=!/[?&]r27nar=0\b/.test(location.search);
+ const NAR28=!/[?&]r28nar=0\b/.test(location.search);
+ /* R28: how much ground is open across the line between them, both sides together, right at the hero and half a tile before him. Asked side by side (each wall within 1.2) a hero who stood off the middle of the same passage was not in a passage. ?r28nar=0: as in R27 */
+-const across28=(x,y,u,v)=>{let w=0;for(const k of ONE)for(let q=.05;q<=2.45;q+=.1){if(!G.free(x-v*k*q,y+u*k*q))break;w+=.1}return w};
++const across28=(x,y,u,v)=>{let count=0;for(const k of ONE)for(let i=0;i<25;i++){const q=(2*i+1)/20;if(!G.free(x-v*k*q,y+u*k*q))break;count++}return count/10};
+ const pinched=(m)=>{const P=G.P,d=cdist(m)||1,u=(m.x-P.x)/d,v=(m.y-P.y)/d;if(NAR28)return across28(P.x+u*.5,P.y+v*.5,u,v)<=2.4&&across28(P.x,P.y,u,v)<=2.4;for(const k of ONE){let w=false;for(let q=.3;q<=1.2&&!w;q+=.15)w=!G.free(P.x+u*.5-v*k*q,P.y+v*.5+u*k*q);if(!w)return false}return true};
+ const narrow27=(m,s,d)=>{if(s.nar){if(now>=(s.nat||0)){s.nat=now+.5;if(d>5||!pinched(m)||NAR28&&s.h!==1&&front26(m))s.nar=0}return}
+   if(s.h===1||m.ak>0||d>4.5){s.nas=now;return}if(!(now-(s.nas||(s.nas=now))>2)||now<(s.nat||0))return;s.nat=now+.5;if(!front26(m)&&pinched(m)){s.nar=1;free_(m);s.nl=[];s.no=0}};
+ /* R28. The places at the reach limit are found by looking, not by three fixed bearings a sector: round the hero at the limit, each sector by itself, where the bodies about leave the most room, and from there to the very best point near by. Only for a big one that has waited for two seconds, one of them a frame, and each again after a second and a half. ?r28edge=0: off */
+ const EDGE28=!/[?&]r28edge=0\b/.test(location.search),Q28=[];let e28f=-1;
+-function strips28(m){const P=G.P,A=.39269908,L=Q28;L.length=0;for(const o of near(P.x,P.y,most(m)+NR(m),NB)){if(o===m)continue;const q=o._sp;if(stands(o))L.push([o.x,o.y,q.px,q.py,need(m,o)]);else if(q.g&&!q.h)L.push([q.g[0],q.g[1],q.g[2],q.g[3],need(m,o)])}
++function strips28(m,inner=false){const P=G.P,A=.39269908,L=Q28;L.length=0;for(const o of near(P.x,P.y,most(m)+NR(m),NB)){if(o===m)continue;const q=o._sp;if(stands(o))L.push([o.x,o.y,q.px,q.py,need(m,o)]);else if(q.g&&!q.h)L.push([q.g[0],q.g[1],q.g[2],q.g[3],need(m,o)])}
+   const lm=a=>lim(m,P.x+cos(a),P.y+sin(a),1)*.9995,f=(a,d)=>{const x=P.x+cos(a)*d,y=P.y+sin(a)*d;if(!clear(m,x,y,1))return 0;vec(m,P.x-x,P.y-y);const px=VX,py=VY;let r=9;for(const o of L){const g=sep(x,y,px,py,o[0],o[1],o[2],o[3])/o[4];if(g<r){r=g;if(r<.8)break}}return r},out=[];
++  // Only after terrain rejected the first pass. Try sector centres and boundaries.
++  if(inner){
++    const start=Math.atan2(m.y-P.y,m.x-P.x);
++    for(let i=0;i<32;i++){
++      const a=start+i*Math.PI/16,u=cos(a),v=sin(a);
++      for(let j=0,d=lm(a);j<32&&d>0;j++,d-=.05){
++        const x=P.x+u*d,y=P.y+v*d;
++        if(!G.free(x,y)||f(a,d)<1.0003||!G.los(x,y,P.x,P.y))continue;
++        out.push([x,y]);break;
++      }
++    }
++    return out.sort((p,q)=>hyp(p[0]-m.x,p[1]-m.y)-hyp(q[0]-m.x,q[1]-m.y));
++  }
+   for(let i=0;i<16;i++){const lo=i*A+1e-4,hi=(i+1)*A-1e-4,n=9,V=[];for(let k=0;k<n;k++){const a=lo+(hi-lo)*k/(n-1);V.push(f(a,lm(a)))}
+     for(let k=0;k<n;k++){let r=V[k];if(r<.93||k&&V[k-1]>r||k<n-1&&V[k+1]>=r)continue;let a=lo+(hi-lo)*k/(n-1),d=lm(a),ha=A/n,hd=.04;
+       for(let z=0;z<14&&r<1.02;z++){let b=null;for(const[p,q]of[[ha,0],[-ha,0],[0,-hd],[0,hd]]){const a1=Math.max(lo,Math.min(hi,a+p)),d1=Math.min(d+q,lm(a1)),r1=f(a1,d1);if(r1>r){r=r1;b=[a1,d1]}}if(b){a=b[0];d=b[1]}else{ha/=2;hd/=2}}
+       if(r>=1.0003)out.push([P.x+cos(a)*d,P.y+sin(a)*d])}}
+   return out.sort((p,q)=>hyp(p[0]-m.x,p[1]-m.y)-hyp(q[0]-m.x,q[1]-m.y))}
+ function edge28(m,s){if(s.h!==2||m.ak>0||m.act||s.air||HV[2]>0||now-s.ht<2||now<(s.e28||0)||e28f===now)return false;e28f=now;s.e28=now+1.5+s.cr*.5;S.stat.e28try=(S.stat.e28try||0)+1;
+-  for(const g of strips28(m)){if(DEATH.some(q=>q[6]<LARGE&&hyp(q[0]-g[0],q[1]-g[1])<.9)||no(m,g[0],g[1])||!S.fits(m,g[0],g[1])||!open(m,g[0],g[1])||!way(m,g))continue;go2(m,g,1);if(s.g){S.stat.e28=(S.stat.e28||0)+1;return true}}return false}
++  let blocked=false;
++  for(let pass=0;pass<2;pass++){
++    if(pass&&!blocked)break;
++    for(const g of strips28(m,pass)){
++      if(!pass&&(!G.free(g[0],g[1])||!G.los(g[0],g[1],G.P.x,G.P.y))){blocked=true;continue}
++      if(DEATH.some(q=>q[6]<LARGE&&hyp(q[0]-g[0],q[1]-g[1])<.9)||no(m,g[0],g[1])||!S.fits(m,g[0],g[1])||!open(m,g[0],g[1])||!way(m,g))continue;go2(m,g,1);if(s.g){S.stat.e28=(S.stat.e28||0)+1;return true}}
++  }return false}
+ const go18=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s.on=1;s.since=now;MV.push(m)}s.mvd=0;s.fc=0;if(SIZE26&&big26(m)){if(NAR27)narrow27(m,s,d);if(s.h===2){s.big1=1;if(EDGE28)edge28(m,s)}else if(!s.h&&!s.g)s.big1=0}/* while it uses a skill it is not asked. That time is none in which it got no further: a scorpion that stung on its way in used to lose its place for it */{const z=now-s.gt;if(s.gt&&z>.1){s.prog+=z;s.exp+=z;s.an+=z;s.na+=z}s.gt=now}if(s.fall)return 2;const yy=yieldGo(m,dt);if(yy!==null)return yy;if(yieldJob&&yieldJob.done&&yieldJob.o===m&&yieldJob.m._sp.assist&&s.h===2&&now-hwant>=.3&&HV[2]===0&&hyp(P.x-yieldJob.hx,P.y-yieldJob.hy)<.25)return 2;
+   PACE=1;const run=HV[2]>.12&&!m.t.ranged,R=reachC(m,dx,dy,d);
+   /* a wall between, or nothing but a long way round: the shared map of ways leads (trail) */

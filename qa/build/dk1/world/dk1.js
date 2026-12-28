@@ -34,7 +34,7 @@ function edge({T,DUN,N,CAVE,end}){
   return{fl,F,LV:(u,v)=>.15+.07*vn(u*.3,v*.3,3)}}
 /* is this spot inside the painted line? The same quarter-tile samples as paint() (7 by 7 mean), worked out when first asked for and kept */
 let GQ=null,GE=null;
-function open(x,y,E){
+function line(x,y,E){
   if(!GQ){GE=edge(E);GQ=new Map()}
   /* one tile = 16 samples, taken from 10 by 10 values of F, summed along one side and then the other */
   const at=(a,b)=>{const I=a>>2,J=b>>2,k=I*4096+J;let t=GQ.get(k);if(!t){t=new Float32Array(16);const h=new Float32Array(40);
@@ -43,6 +43,48 @@ function open(x,y,E){
     return t[(b&3)*4+(a&3)]};
   const X=x*4,Y=y*4,i=Math.floor(X),j=Math.floor(Y),a=X-i,b=Y-j;
   return(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b>0}
+
+/* where feet may go: the painted floor, and at the near edge on behind the wall there. That wall counts as taller than a hero: the feet get DEEP px behind its top,
+   so that the whole body is behind it (one tile = 2*HH = 32 px straight down; the hero is stopped .13 tile early). Where the next way lies close below, its own wall
+   stands there: no further than the foot of the painted face, FACE px */
+const FACE=17.5,DEEP=95,SINK=FACE/32+.13,SINK2=DEEP/32+.13;
+const open=(x,y,E)=>line(x,y,E)||line(x-.06,y+.06,E)||line(x+.06,y-.06,E)/* no hairline left shut beside an edge that runs straight down the screen */||
+  line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E))
+  ||(line(x-SINK2,y-SINK2,E)||line(x-2.2,y-2.2,E)||line(x-1.3,y-1.3,E))&&!line(x+.5,y+.5,E)&&!line(x+1,y+1,E)&&!line(x+1.6,y+1.6,E);
+/* that wall once more, mostly clear, over everyone who stands behind it: the wall there turns see-through. All bodies in one go, so that it does not add up where they overlap.
+   at = [[wx, wy]..] the feet in the painting, ox, oy = from the painting to the screen; get(cx, cy) = a painted piece {c, s} */
+const PR=50,PU=62,PD=18;/* how far the clear spot reaches to the sides, up and down from the feet */
+const KB=new Map();
+/* one piece of it: its face (and the rocks under it, down to the soles), then its top; both wound the same way round, so that they add up */
+function strip(c,x0,y0,x1,y1,nx,ny){c.moveTo(x0-.5,y0-1);c.lineTo(x1+.5,y1-1);c.lineTo(x1+.5,y1+DEEP+PD);c.lineTo(x0-.5,y0+DEEP+PD);c.closePath();
+  const q=[[x0,y0],[x1,y1],[x1+nx*9,y1+ny*6],[x0+nx*9,y0+ny*6]];if((x1-x0)*ny*6-(y1-y0)*nx*9<0)q.reverse();q.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0],p[1]));c.closePath()}
+function veil(c,at,ox,oy,get){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const[x,y]of at){l=Math.min(l,x-PR);r=Math.max(r,x+PR);t=Math.min(t,y-DEEP-16);b=Math.max(b,y+PD)}
+  for(let cy=Math.floor(t/GCH);cy*GCH<b;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<r;cx++){const L=KB.get(cx+','+cy),im=L&&get(cx,cy);if(!im)continue;const X0=cx*GCH,Y0=cy*GCH,B=at.filter(p=>p[0]+PR>X0&&p[0]-PR<X0+GCH&&p[1]+PD>Y0&&p[1]-DEEP-16<Y0+GCH);if(!B.length)continue;
+    c.save();c.translate(ox,oy);c.beginPath();for(const[x,y]of B)c.rect(x-PR,y-DEEP-16,PR*2,DEEP+16+PD);c.clip();
+    let any=false;c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(!B.some(([x,y])=>x1>x-PR-9&&x0<x+PR+9&&Math.min(y0,y1)<y+PD&&Math.max(y0,y1)+DEEP+PD>y-DEEP-16))continue;any=true;
+      strip(c,x0,y0,x1,y1,nx,ny)}
+    if(any){c.clip();const x=Math.max(l,X0),y=Math.max(t,Y0),w=Math.min(r,X0+GCH)-x,h=Math.min(b,Y0+GCH)-y;c.globalAlpha*=.3;c.drawImage(im.c,(x-X0)*im.s,(y-Y0)*im.s,w*im.s,h*im.s,x,y,w,h)}c.restore()}}
+/* the floor that goes on behind the wall, seen through it: a soft round spot, taken from a whole piece of floor near by (straight further in if there is one).
+   fl(wx, wy) = floor there? who = the hero or another player: keeps its piece while that is whole, and the next one fades in.
+   A monster has none: its spot is made once per 24 x 12 px place and kept, so that a crowd at the wall stays cheap */
+const FROM=[[0,-122],[-70,-122],[70,-122],[0,-155],[-140,-122],[140,-122],[-70,-155],[70,-155],[0,-190],[-70,-190],[70,-190],[-200,-110],[200,-110]];
+const PK=new Map(),PW=new WeakMap(),spot=()=>{const c=document.createElement('canvas');c.width=PR*4;c.height=(PU+PD)*2;return c};let PM=null,PC=null;
+const holes=(wx,wy,f,fl)=>{let n=0;for(let y=-54;y<=12;y+=11)for(let x=-40;x<=40;x+=20)if((x/PR)**2+((y+22)/40)**2<.85&&!fl(wx+x+f[0],wy+y+f[1]))n++;return n};
+const pick=(wx,wy,fl)=>{let b=FROM[0],bn=99;for(const f of FROM){const n=holes(wx,wy,f,fl);if(!n)return f;if(n<bn){bn=n;b=f}}return b};
+function make(cv,wx,wy,f,get){const S=2,W=PR*2,H=PU+PD;
+  if(!PM){PM=spot();const m=PM.getContext('2d');m.scale(PR*S,H/2*S);m.translate(1,1);const q=m.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'#000');q.addColorStop(.6,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=q;m.fillRect(-1,-1,2,2)}
+  const g=cv.getContext('2d'),l=wx-PR+f[0],t=wy-PU+f[1];let whole=true;g.globalCompositeOperation='source-over';g.clearRect(0,0,W*S,H*S);
+  for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const im=get(cx,cy);if(!im){whole=false;continue}const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(l+W,cx*GCH+GCH)-x,h=Math.min(t+H,cy*GCH+GCH)-y;
+    g.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,(x-l)*S,(y-t)*S,w*S,h*S)}
+  /* floor only: where that place has a wall of its own, leave it out */
+  g.globalCompositeOperation='destination-out';for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const L=KB.get(cx+','+cy);if(!L)continue;g.save();g.scale(S,S);g.translate(-l,-t);g.beginPath();let n=0;
+    for(const e of L)if(e[2]>l-9&&e[0]<l+W+9&&Math.min(e[1],e[3])<t+H+6&&Math.max(e[1],e[3])>t-DEEP-PD){strip(g,...e);n++}if(n)g.fill();g.restore()}
+  g.globalCompositeOperation='destination-in';g.drawImage(PM,0,0);return whole}
+function patch(c,wx,wy,ox,oy,get,fl,who){const W=PR*2,H=PU+PD,put=(cv,x,y,a)=>{const o=c.globalAlpha;c.globalAlpha=o*a;c.drawImage(cv,x-PR+ox,y-PU+oy,W,H);c.globalAlpha=o};
+  if(who){PC=PC||spot();const now=performance.now();let k=PW.get(who);if(!k||now-k.at>400)PW.set(who,k={f:pick(wx,wy,fl),o:null,t:0});else if(!k.o&&holes(wx,wy,k.f,fl)>1){const f=pick(wx,wy,fl);if(f!==k.f){k.o=k.f;k.f=f;k.t=now}}
+    k.at=now;const a=k.o?Math.min(1,(now-k.t)/250):1;if(k.o){make(PC,wx,wy,k.o,get);put(PC,wx,wy,1-a)}make(PC,wx,wy,k.f,get);put(PC,wx,wy,a);if(a===1)k.o=null;return}
+  wx=Math.round(wx/24)*24;wy=Math.round(wy/12)*12;const key=wx+','+wy;let k=PK.get(key);
+  if(!k){if(PK.size>60)PK.delete(PK.keys().next().value);const cv=spot();if(make(cv,wx,wy,pick(wx,wy,fl),get))PK.set(key,k={cv});else return}put(k.cv,wx,wy,1)}
 
 /* E: D, T, O, DUN, N, HW, HH, OX, CAVE, STONE, end (first row of the floor below), GS, stairs [[x,y]..], fx.GTX (the field's ground pictures) */
 function* paint(g,E){
@@ -150,6 +192,7 @@ function* paint(g,E){
     nrm=e=>{let a=(e[3]-e[1])/q,b=e[0]-e[2];const l=Math.hypot(a,b)||1;a/=l;b/=l;/* away from the floor */if(a*e[9]*HW+b*e[8]*HH>0){a=-a;b=-b}return[a,b]},
     /* the joints between the blocks */
     joints=(list,up,w)=>{g.strokeStyle='rgba(12,12,15,.85)';g.lineWidth=1.1;g.beginPath();for(const e of list){const[A,B]=[e[6],e[7]],flat=e[2]-e[0]>Math.abs(e[3]-e[1])*1.2,k=p=>(flat?p[0]-p[1]:p[0]+p[1])/.86+.13,a=k(A),b=k(B),m=Math.floor(Math.max(a,b));if(Math.floor(Math.min(a,b))===m||a===b)continue;const t=(m-a)/(b-a),x=e[0]+(e[2]-e[0])*t,y=e[1]+(e[3]-e[1])*t-(up?hAt(...A):0),[nx,ny]=nrm(e);g.moveTo(x-nx*.6,y-ny*.6*q);g.lineTo(x+nx*w,y+ny*w*q)}g.stroke()};
+  KB.set(Math.round(bx/GCH)+','+Math.round(by/GCH),front.filter(e=>e[0]<bx+bw+30&&e[2]>bx-30&&Math.max(e[1],e[3])>by-60&&Math.min(e[1],e[3])<by+bh+30).map(e=>[e[0],e[1],e[2],e[3],...nrm(e)]));
   strip(kerbs,0,4,.8,'#0c0c10',12.5);yield 1;strip(kerbs,0,4,0,'#5b554b',10);yield 1;strip(kerbs,0,6.2,0,'#494439',4.5);strip(kerbs,0,.4,0,'#958c78',1.5);yield 1;joints(kerbs,0,9);yield 1;
   /* the walls, far ones first, each with its lit top */
   n=0;for(const e of back){const[x0,y0,x1,y1,,,a,b]=e,ha=hAt(...a),hb=hAt(...b);if(x1-x0<.05)continue;
@@ -225,7 +268,7 @@ const img=(c,k,X,Y)=>c.drawImage(IM[k],X-96,Y-159,192,212);
 /* the live flames of the wall fires. x0, y0: ground point at the screen's corner */
 function fires(c,x0,y0,W,H,t,lights){let n=0;for(const[a,b,k]of FL){const x=a-x0,y=b-y0;if(x<-20||y<-30||x>W+20||y>H+30)continue;const p=(a*7+b*3)%19;c.save();c.translate(x,y);const z=k?1.5:1.15;c.scale(z,z);flame(c,0,0,t,p);if(k){flame(c,-2.6,.6,t*.9+2,p+1);flame(c,2.8,.6,t*1.1+4,p+2)}c.restore();
   for(let q=0;q<2;q++){const u=(t*.7+q*.5+p*.13)%1;c.fillStyle=`rgba(255,176,84,${(1-u)*.8})`;c.fillRect(x+Math.sin(t*2+q*3+p)*(1+u*4),y-10-u*20,1.2,1.2)}if(++n<7)lights.push([x,y-4,46,'255,160,72',.2])}}
-window.DK1={on:ON,fires,ready:()=>ok,paint,open,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
+window.DK1={on:ON,fires,ready:()=>ok,paint,open,line,veil,patch,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
   up:()=>!!(ON&&IM.up.ok&&IM.uprail.ok),down:()=>!!(ON&&IM.down.ok&&IM.downl.ok&&IM.downr.ok),
   drawUp(c,X,Y,t,lights){img(c,'up',X,Y);LAMP.forEach(([a,b],k)=>{const f=flame(c,X+a,Y+b,t,k);lights.push([X+a,Y+b-5,58,'255,170,80',.26*f])});lights.push([X+20,Y-82,70,'236,232,206',.26]);return Y-136},
   rail(c,X,Y,t){img(c,'uprail',X,Y);flame(c,X+LAMP[1][0],Y+LAMP[1][1],t,1)},

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script async src="world/dk1.js?v=4"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
+<script async src="world/dk1.js?v=6"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
@@ -8444,9 +8444,9 @@ const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1
 var OBSTON=false;
 /* 지하던전 1층(새 그림): 바위 칸이라도 그려진 난간과 벽 안쪽이면 걸을 수 있는 바닥. 그림과 같은 곡선을 씀 (world/dk1.js). 그림을 못 받았거나 ?dk1=0이면 예전처럼 칸대로 */
 const dk1On=y=>DLAY===1&&y<176*WSC&&!!window.DK1&&DK1.ready();
-const dk1Open=(x,y)=>dk1On(y)&&DK1.open(x,y,{T,DUN,N,CAVE,end:176*WSC})&&!dk1Slit(x,y);
-/* 바위나 기둥과 벽 사이의 실틈은 막아 둠: 비집고 들어가 끼거나 맞지 않는 자리가 됨 */
-const dk1Slit=(x,y)=>{for(const[a,b]of[[-.15,0],[.15,0],[0,-.15],[0,.15]]){const q=id(Math.floor(x+a),Math.floor(y+b));if(SOL[O[q]]===1&&T[q]!==CAVE)return true}return false};
+const dk1Open=(x,y)=>dk1On(y)&&DK1.open(x,y,{T,DUN,N,CAVE,end:176*WSC});
+const dk1In=(x,y)=>DK1.line(x,y,{T,DUN,N,CAVE,end:176*WSC});
+const dk1Rock=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&T[id(Math.floor(x),Math.floor(y))]===CAVE;
 function solid(x,y){if(window.HOMES&&!DLAY){const s=HOMES.solid(x,y);if(s>=0)return s==1}{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&(NEWTOWN.cover.hit(x,y)||OBSTON&&NEWTOWN.propsHit?.(x,y)))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(OBSTON&&(O[q]==28||O[q]==40)&&Math.hypot(x-i-.5,y-j-.5)<.18)return true;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE&&!dk1Open(x,y)||SOL[O[q]]==1}
 const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-DV.x,y-DV.y)<DVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 /* b386 speed: town() is asked a few million times while monsters are placed at load (and four times per step for every walking monster).
@@ -8543,7 +8543,7 @@ function npcBodyHit(x,y,r,x0=x,y0=y){
   }
   return false
 }
-function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */const dk=dk1On(y);if(dk&&dk1Rock(x,y)&&!dk1Open(x,y))return false;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(dk&&dk1Rock(x+a,y+b)?!dk1Open(x+a/2,y+b/2)/* 난간과 벽에는 발이 닿을 만큼 바싹 */:solid(x+a,y+b)&&(!dk||solid(x+a/2,y+b/2)))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
 const dk1Edge=(x,y)=>dk1On(y)&&[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].some(([a,b])=>{const i=Math.floor(x+a),j=Math.floor(y+b);return i<0||j<0||i>=N||j>=N||T[id(i,j)]==CAVE});
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
@@ -8552,6 +8552,8 @@ function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(
   if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
   /* b506: the hero's square foot could wedge on a round post (lamp, sign) when walking straight at it, both axes blocked.
      Then try the step turned 35° or 63° either way, so the hero slips round the post; only next to a post, so walls and doorways behave as before */
+  /* 1층: 비스듬한 좁은 목에서는 가로나 세로로 따로 밀면 막히므로 가려던 방향 그대로. 벽이 뾰족하게 만나는 곳의 머리카락 같은 틈(.13칸, 4px 아래)은 넘어감. 길 사이의 벽은 .5칸이 넘어 해당 없음 */
+  if(e===P&&!mob&&(dx||dy)&&e.x===x0&&e.y===y0&&dk1On(y0)){const l=Math.hypot(dx,dy);for(const h of[l,.07,.13])if(h>=l&&free(x0+dx/l*h,y0+dy/l*h,r,mob,x0,y0)){e.x=x0+dx/l*h;e.y=y0+dy/l*h;return}}
   if(e===P&&!mob&&e.x===x0&&e.y===y0&&(dx||dy)&&(postNear(x0,y0)||dk1Edge(x0,y0)/* 1층의 굽은 난간과 벽: 비스듬히 밀면 걸리지 않고 따라 걸음 */))for(const t of[.6,-.6,1.1,-1.1]){const c=Math.cos(t),s=Math.sin(t),ax=(dx*c-dy*s)*.8,ay=(dx*s+dy*c)*.8;if(free(x0+ax,y0+ay,r,mob,x0,y0)){e.x=x0+ax;e.y=y0+ay;break}}}
 function zoneOf(x,y){if(NEWDAWN&&!DLAY){const z=NEWTOWN.zone(x,y);if(z)return z}if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-DV.x,y-DV.y)<DVR+.6)return'붉은모래 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(isle1(x,y)&&town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
@@ -13489,6 +13491,37 @@ DPORT.push({fl:0,x:TE.x+2.4,y:TE.y+2.4,tx:T1X.x+1.5,ty:T1X.y+1.5,nm:'용기의 �
 DPORT.push({fl:0,x:FCE.x+.5,y:FCE.y+.5,tx:FU1.x-.5,ty:FU1.y+2.6,nm:FCN[0],lay:4,col:'#8fe4ff'},{fl:4,x:FU1.x+.5,y:FU1.y+.5,tx:FCE.x+1.2,ty:FCE.y+2.8,nm:'지상 (얼어붙은 숲)',lay:0,col:'#8fe4ff'},
   {fl:4,x:FD1.x+.5,y:FD1.y+.5,tx:FU2.x-.5,ty:FU2.y-2.2,nm:FCN[1],lay:4,col:'#ff8ae0'},{fl:4,x:FU2.x+.5,y:FU2.y+.5,tx:FD1.x+2.2,ty:FD1.y-1,nm:FCN[0],lay:4,col:'#8fe4ff'},
   {fl:4,x:FD2.x+.5,y:FD2.y+.5,tx:FU3.x-.5,ty:FU3.y+2.6,nm:FCN[2],lay:4,col:'#ffd27a'},{fl:4,x:FU3.x+.5,y:FU3.y+.5,tx:FD2.x+1.2,ty:FD2.y+2.4,nm:FCN[1],lay:4,col:'#ff8ae0'});
+/* 1층 클릭 이동: 누른 곳까지 곧장 갈 수 없으면 난간 모서리, 바위, 기둥을 돌아서 감. 누른 곳이 난간 밖이거나 바위면 거기서 가장 가까운 바닥까지.
+   .4칸 간격으로 번져 나가며 찾고(누른 거리의 1.6배 + 4칸 안에서만), 꺾이는 점만 남김. 목표가 움직이거나(누르고 있기, 몬스터) 막히면 다시 찾음 */
+const DKWAY=(()=>{const R=.26;let W=null,gx=0,gy=0,at=-9,bad=0,t0=0,n0=0,wd=0,sx=0,sy=0,last=-9;const plan=(tx,ty)=>{const a=find(tx,ty);W=a.way;wd=a.d;sx=P.x;sy=P.y;at=time;bad=0};
+  const ok=(x,y,near)=>free(x,y,R,false)&&!USTAIR.ok(x,y)&&(near||Math.hypot(x-DDN1.x-.5,y-DDN1.y-.5)>1.1);
+  const line=(ax,ay,bx,by,near)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/.1);for(let k=1;k<=n;k++)if(!ok(ax+(bx-ax)*k/n,ay+(by-ay)*k/n,near))return false;return true};
+  /* 한 번 살핀 바닥은 기억해 둠 (1층은 바뀌지 않음): 누르고 있을 때 다시 찾기가 가볍게. S 간격 눈금의 (i,j) */
+  const SEEN={},ground=(S,i,j)=>{const w=Math.ceil(220/S),y0=Math.ceil(370/S),h=Math.ceil(165/S),J=j-y0;if(i<0||i>=w||J<0||J>=h)return ok(i*S,j*S,true);const a=SEEN[S]||(SEEN[S]=new Uint8Array(w*h)),q=J*w+i;return(a[q]||(a[q]=ok(i*S,j*S,true)?1:2))===1};
+  /* 좁은 틈에 서 있거나 틈 안을 눌렀으면 .4칸으로는 길을 놓치므로 가까운 둘레만 촘촘히 한 번 더 */
+  function find(tx,ty){const a=scan(tx,ty,.4,Math.hypot(tx-P.x,ty-P.y)*1.6+4);if(a.d<.05||a.n>150&&!free(tx,ty,R,false))return a;const b=scan(tx,ty,.15,Math.min(6,Math.hypot(tx-P.x,ty-P.y)*1.6+2));return b.d<a.d-.1?b:a}
+  function scan(tx,ty,S,max){const x0=P.x,y0=P.y,gi=Math.round(x0/S),gj=Math.round(y0/S),L=Math.hypot(tx-x0,ty-y0),H=Math.min(80,Math.ceil(max/S)),w=2*H+1,near=Math.hypot(tx-DDN1.x-.5,ty-DDN1.y-.5)<1.2||Math.hypot(x0-DDN1.x-.5,y0-DDN1.y-.5)<1.4,
+      cost=new Float32Array(w*w).fill(1e9),from=new Int32Array(w*w).fill(-1),X=k=>(gi+k%w-H)*S,Y=k=>(gj+(k/w|0)-H)*S,far=(x,y)=>near||Math.hypot(x-DDN1.x-.5,y-DDN1.y-.5)>1.1,o=k=>ground(S,gi+k%w-H,gj+(k/w|0)-H)&&far(X(k),Y(k)),M=S/2,mid=(k,e,f)=>ground(M,2*(gi+k%w-H)+e,2*(gj+(k/w|0)-H)+f);
+    /* buckets by cost, .1 tile each: the nearest spots first without a sorted list */
+    const B=[];let seen=0;const put=(k,c)=>{const b=c*10|0;(B[b]||(B[b]=[])).push(k)},s=H*w+H;cost[s]=0;put(s,0);let best=s,bd=L;
+    for(let b=0;b<B.length;b++){const q=B[b];if(!q)continue;for(let h=0;h<q.length;h++){const k=q[h],c=cost[k];if((c*10|0)<b)continue;seen++;const i=k%w,j=k/w|0,d=k===s?L:Math.hypot(X(k)-tx,Y(k)-ty);
+      if(d<bd-.02){bd=d;best=k}if(d<S*.75&&k!==s&&line(X(k),Y(k),tx,ty,near)){best=k;bd=0;b=1e9;break}
+      for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const I=i+e,J=j+f;if(I<0||J<0||I>=w||J>=w)continue;const n=J*w+I,z=c+(e&&f?S*1.414:S);if(z>=cost[n]-1e-3||z>max||!o(n)||(k===s?!line(x0,y0,X(n),Y(n),near):e&&f&&(!o(j*w+I)||!o(J*w+i))||S>.2&&!mid(k,e,f)))continue;cost[n]=z;from[n]=k;put(n,z)}}}
+    const pts=[];for(let k=best;k!==s;k=from[k])pts.push([X(k),Y(k)]);pts.reverse();
+    if(!bd)pts.push([tx,ty]);else{/* the last bit towards the pointer, up to the railing */let[x,y]=pts.length?pts[pts.length-1]:[x0,y0];const l=Math.hypot(tx-x,ty-y)||1,u=(tx-x)/l*.05,v=(ty-y)/l*.05;let n=0;for(;n<12;n++){if(ok(x+u,y+v,near)){x+=u;y+=v}else if(Math.abs(u)>.01&&ok(x+u,y,near))x+=u;else if(Math.abs(v)>.01&&ok(x,y+v,near))y+=v;else break}if(n)pts.push([x,y])}
+    /* keep only the turns */
+    const out=[];let a=[x0,y0];for(let i=0;i<pts.length;){let j=pts.length-1;while(j>i&&!line(a[0],a[1],pts[j][0],pts[j][1],near))j--;out.push(a=pts[j]);i=j+1}
+    return{way:out,d:bd,n:seen}}
+  return{stop(){W=null},find,
+    /* where to head now: null = straight on, false = already as near as one can get */
+    way(tx,ty){if(time-last>.2)W=null;/* walked elsewhere meanwhile */last=time;if(!dk1On(P.y)||USTAIR.ok(P.x,P.y)){W=null;return null}
+      const near=Math.hypot(tx-DDN1.x-.5,ty-DDN1.y-.5)<1.2||Math.hypot(P.x-DDN1.x-.5,P.y-DDN1.y-.5)<1.4;if(line(P.x,P.y,tx,ty,near)){W=null;return null}
+      const off=Math.hypot(tx-gx,ty-gy);if(!W||off>.05&&time-at>.15||bad>.25){plan(tx,ty);gx=tx;gy=ty}
+      while(W.length&&Math.hypot(W[0][0]-P.x,W[0][1]-P.y)<.1)W.shift();
+      while(W.length>1&&line(P.x,P.y,W[1][0],W[1][1],near))W.shift();
+      if(!W.length||W.length===1&&Math.hypot(W[0][0]-P.x,W[0][1]-P.y)<.12){/* there. Still short of the pointer: look once more from here, a gap may show only now */const d=wd;if(d>.3&&Math.hypot(P.x-sx,P.y-sy)>.3){plan(tx,ty);if(W.length&&wd<d-.2)return W[0];W=[];wd=d}return false}return W[0]},
+    /* the hero did not get on: look for the way again */
+    slow(dt){if(!W)return false;bad+=dt;if(time-t0>2){t0=time;n0=0}if((n0+=dt)>.9){n0=0;W=null;return false}return true}}})();
 function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&(DGATE.at(p.x,p.y,.1)?DGATE.in(P.x,P.y,p):USTAIR.at(p.x,p.y,.1)?USTAIR.in(P.x,P.y,p):Math.hypot(P.x-p.x,P.y-p.y)<.7));if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
   teleportTo(p.tx,p.ty,p.col||'#a070ff',p.lay);log(`${p.nm}(으)로 이동합니다.`,'#c8a8ff')}
 function tickWarp(dt){unstick(dt);const w=P.warp;if(!w)return;w.t+=dt*WSPD;P.vx=P.vy=0;P.mv=null;
@@ -13985,16 +14018,17 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const gw=DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+      if(P.mv){let gw=DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y);const dw=DLAY===1&&!gw?DKWAY.way(P.mv.x,P.mv.y):null;if(dw)gw=dw;const ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
         if(P.pend&&(gw?Math.hypot(P.mv.x-P.x,P.mv.y-P.y):L)<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
-        else if(L<(groundHold&&!(gw&&DLAY)?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
+        else if(dw===false){if(!P.pend&&!P.skQ)P.mv=null}/* 1층: 갈 수 있는 가장 가까운 곳에 닿음 */
+        else if(!dw&&L<(groundHold&&!(gw&&DLAY)?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */
     if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold){dx=dy=0;P.vx=P.vy=0}
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
-        if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
+        if(spd>1&&moved<.2&&P.mv&&!DKWAY.slow(dt)&&!P.pend)P.mv=null;
         /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp){const q=id(Math.floor(P.x),Math.floor(P.y));if(window.SYNSND)SYNSND.paved=T[q]==STONE&&!ISL[q]&&!PIERM[q]&&!PLKM[q]&&O[q]!=27&&O[q]!=9&&O[q]!=10;/* not planks, a shop floor or volcanic rock */SND.play('step',T[q]==STONE)}if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
@@ -17220,6 +17254,12 @@ function draw(){
   {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
   for(const r of NET.seen()){list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(r.dx,r.dy,heroD(r.dx,r.dy)):heroD(r.dx,r.dy),k:7,e:r});DGATE.rail(r.dx,r.dy,list);USTAIR.rail(r.dx,r.dy,list)};
   const playerDepth=P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:heroD(P.x,P.y);list.push({d:playerDepth,k:3});DGATE.rail(P.x,P.y,list);USTAIR.rail(P.x,P.y,list);
+  /* 1층: 아래쪽 벽 뒤로 들어간 몸은 벽이 가리되, 그 벽이 투명해져서 몸과 발밑 바닥이 보임 */
+  let heroVeil=null;if(dk1On(P.y)){const at=[],spots=[],get=(cx,cy)=>GCK.get(gKey(cx,cy)),[X0,Y0]=iso(0,0),ox=X0-OX,oy=Y0;let dm=-1e9;
+    const fl=(a,b)=>{const u=(a-OX)/HW,v=b/HH;return dk1In((u+v)/2,(v-u)/2)},v=(x,y,d,who)=>{if(dk1In(x+.16,y+.16))return;const p=[(x-y)*HW+OX,(x+y)*HH],X=p[0]+ox,Y=p[1]+oy;if(X<-60||X>W+60||Y<-30||Y>H+80)return;at.push(p);dm=Math.max(dm,d);
+      if(!dk1In(x-.3,y-.3)&&!spots.some(q=>Math.abs(q[0]-p[0])<34&&Math.abs(q[1]-p[1])<20)/* a crowd shares its clear spots */)spots.push(p),list.push({d:-1e9,k:11,f:c=>DK1.patch(c,p[0],p[1],ox,oy,get,fl,who)});return c=>DK1.veil(c,[p],ox,oy,get)};
+    if(!P.dead&&!P.warp)heroVeil=v(P.x,P.y,playerDepth,P);for(const r of NET.seen())v(r.dx,r.dy,heroD(r.dx,r.dy),r);for(const m of MVIS)if(!m.dead)v(m.x,m.y,m.x+m.y);
+    if(at.length)list.push({d:dm+.004,k:11,f:c=>DK1.veil(c,at,ox,oy,get)})}
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=isoP();OCCVEIL.begin(PX,PY,heroHeadH(),playerDepth,frameDt,DLAY,!P.dead);HREC=null;HCROWD=false;if(window.FIGS)FIGS.tick(MOBILE?2:3);if(window.SPSPR)SPSPR.tick(DPR*ZM,P.cls=='mage'&&knows('sk:brain'));
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
@@ -17229,7 +17269,7 @@ function draw(){
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>(DKDOWN?heroD(P.x,P.y):P.x+P.y)&&(DKDOWN?PX-X>-34&&PX-X<100:Math.abs(X-PX)<62)&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: the painted drake bones are wider than the old ones, so they fade over their whole width */if(FIREART&&it.o==44&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<60&&PY<Y+6&&PY>Y-80)a=.38;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;a=Math.min(a,OCCVEIL.tile(it.o,it.i,it.j,it.d,X,Y));if(it.o==25){const gt=gateAt[id(it.i,it.j)];if(gt){const A=iso(gt.a[0],gt.a[1]),B=iso(gt.b[0],gt.b[1]),h=GPH[gt.th];a=Math.min(a,OCCVEIL.alpha('beam:'+it.i+':'+it.j,it.d,Math.min(A[0],B[0])-18,Math.min(A[1],B[1])+HH-h-32,Math.abs(A[0]-B[0])+36,Math.abs(A[1]-B[1])+64))}}drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;if(NPCDEPTH650&&npcPaint650(n)){drawNPC(n);continue}graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==9)OCCVEIL.draw(ctx,it);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(window.ICEFX)ICEFX.under(ctx,m,X,Y,time);if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type]||NPCDEPTH650&&m.t.guard&&window.FIELDART?.n('guard'))drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}if(window.ICEFX)ICEFX.over(ctx,m,X,Y,time);
+    else if(it.k==9)OCCVEIL.draw(ctx,it);else if(it.k==11)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(window.ICEFX)ICEFX.under(ctx,m,X,Y,time);if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type]||NPCDEPTH650&&m.t.guard&&window.FIELDART?.n('guard'))drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}if(window.ICEFX)ICEFX.over(ctx,m,X,Y,time);
         if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=isoP();const f=warpF();drawWarpGround(X,Y);if(f<=0){if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     /* b383 test: ?sprite=knight&walk=c8 plays the knight's 5-frame fall from the sprite sheet; null keeps the 3D body below */
     else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=isoP(),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
@@ -17239,7 +17279,7 @@ function draw(){
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
   if(HEROTOP&&HCROWD&&HREC&&!P.dead){const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;if(!figClear(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)){ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)}ctx.restore()};
     /* PC with 선명한 화면 off draws the hero through graded() (colour grade + crisp outline in an offscreen sprite): the redraw goes through it again, sprite only (no shadow, no bars) */
-    if(r.g)graded(PX,PY,134,124,67,104,one,true);else one()}
+    if(r.g)graded(PX,PY,134,124,67,104,one,true);else one();if(heroVeil)heroVeil(ctx)}
   if(TRAILAT){const t=TRAILAT;TRAILAT=null;drawTrail(t[0],t[1])}
   // cloud shadows drifting over the land
   if(NK<.95)for(const c of clouds){const cx=((c.x+time*14)%(N*HW*2+600))-300-OX-camX,cy=c.y-camY+Math.sin(time*.05+c.r)*20;if(cx+c.r<0||cx-c.r>W||cy+c.r<0||cy-c.r>H)continue;ctx.fillStyle=rad(ctx,cx,cy,0,c.r,[`rgba(10,20,40,${.2*(1-NK)})`,'rgba(10,20,40,0)']);ctx.fillRect(cx-c.r,cy-c.r,c.r*2,c.r*2)}

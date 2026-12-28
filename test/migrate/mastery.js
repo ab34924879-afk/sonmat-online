@@ -16,4 +16,4 @@ const oldRows=db=>db.prepare("SELECT 1 FROM sqlite_master WHERE name='mastery_ol
 // 대조할 셈: 무기별 처치 수, 고른 칭호, 고유 ID, 지운 기록을 원본과 새 저장소에서 똑같이 센다
 const WN=['단검','한손검','양손검','활','지팡이'];
 function sums(list,box=[]){const o={},add=(k,n=1)=>o[k]=(o[k]||0)+(Number(n)||0);for(const{doc}of list){add('숙련 문서');for(const[g,L]of[['',Object.values(doc&&doc.s||{})],['지운 ',Array.isArray(doc&&doc.old)?doc.old:[]]])for(const r of L){if(!r)continue;add(g+'숙련 기록');WN.forEach((w,i)=>add(g+'처치 '+w,r.k&&r.k[i]));if(r.sel)add(g+'고른 칭호 '+r.sel);if(r.id)add('ID '+r.id);if(r.end)add('지운 시각의 합',r.end)}}for(const{doc:r}of box){add('별도 보관 기록');WN.forEach((w,i)=>add('별도 보관 처치 '+w,r&&r.k&&r.k[i]));if(r&&r.sel)add('별도 보관 칭호 '+r.sel);if(r&&r.id)add('ID '+r.id);if(r&&r.end)add('별도 보관 지운 시각의 합',r.end)}return o}
-module.exports={canon,J,link,make,rows,oldRows,sums,WN};
+module.exports={canon,J,same,link,make,rows,oldRows,sums,WN};

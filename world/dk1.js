@@ -47,12 +47,13 @@ function line(x,y,E){
 /* where feet may go: the painted floor, and at the near edge on behind the wall there. That wall counts as taller than a hero: the feet get DEEP px behind its top,
    so that the whole body is behind it (one tile = 2*HH = 32 px straight down; the hero is stopped .13 tile early). Where the next way lies close below, its own wall
    stands there: no further than the foot of the painted face, FACE px */
-const FACE=17.5,DEEP=62,SINK=FACE/32+.13,SINK2=DEEP/32+.13;
-const open=(x,y,E)=>line(x,y,E)||line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E))
-  ||(line(x-SINK2,y-SINK2,E)||line(x-1.3,y-1.3,E))&&!line(x+.5,y+.5,E)&&!line(x+1,y+1,E)&&!line(x+1.6,y+1.6,E);
+const FACE=17.5,DEEP=95,SINK=FACE/32+.13,SINK2=DEEP/32+.13;
+const open=(x,y,E)=>line(x,y,E)||line(x-.06,y+.06,E)||line(x+.06,y-.06,E)/* no hairline left shut beside an edge that runs straight down the screen */||
+  line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E))
+  ||(line(x-SINK2,y-SINK2,E)||line(x-2.2,y-2.2,E)||line(x-1.3,y-1.3,E))&&!line(x+.5,y+.5,E)&&!line(x+1,y+1,E)&&!line(x+1.6,y+1.6,E);
 /* that wall once more, mostly clear, over everyone who stands behind it: the wall there turns see-through. All bodies in one go, so that it does not add up where they overlap.
    at = [[wx, wy]..] the feet in the painting, ox, oy = from the painting to the screen; get(cx, cy) = a painted piece {c, s} */
-const PR=50,PU=62,PD=18,BACK=90;/* how far the clear spot reaches to the sides, up and down from the feet */
+const PR=50,PU=62,PD=18;/* how far the clear spot reaches to the sides, up and down from the feet */
 const KB=new Map();
 /* one piece of it: its face (and the rocks under it, down to the soles), then its top; both wound the same way round, so that they add up */
 function strip(c,x0,y0,x1,y1,nx,ny){c.moveTo(x0-.5,y0-1);c.lineTo(x1+.5,y1-1);c.lineTo(x1+.5,y1+DEEP+PD);c.lineTo(x0-.5,y0+DEEP+PD);c.closePath();
@@ -63,20 +64,27 @@ function veil(c,at,ox,oy,get){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const[x,y]of at)
     let any=false;c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(!B.some(([x,y])=>x1>x-PR-9&&x0<x+PR+9&&Math.min(y0,y1)<y+PD&&Math.max(y0,y1)+DEEP+PD>y-DEEP-16))continue;any=true;
       strip(c,x0,y0,x1,y1,nx,ny)}
     if(any){c.clip();const x=Math.max(l,X0),y=Math.max(t,Y0),w=Math.min(r,X0+GCH)-x,h=Math.min(b,Y0+GCH)-y;c.globalAlpha*=.3;c.drawImage(im.c,(x-X0)*im.s,(y-Y0)*im.s,w*im.s,h*im.s,x,y,w,h)}c.restore()}}
-/* the floor that goes on behind the wall, seen through it: a soft round spot, taken from the floor BACK px further in.
-   crowd: for a monster, made once per 24 x 12 px place and kept, so that a crowd at the wall stays cheap */
-let PC=null,PM=null;const PK=new Map(),spot=()=>{const c=document.createElement('canvas');c.width=PR*4;c.height=(PU+PD)*2;return c};
-function patch(c,wx,wy,ox,oy,get,crowd){const S=2,W=PR*2,H=PU+PD;let PC1=PC,key,im0;if(crowd){wx=Math.round(wx/24)*24;wy=Math.round(wy/12)*12;key=wx+','+wy;im0=get(Math.floor(wx/GCH),Math.floor((wy-BACK)/GCH));const k=PK.get(key);
-    if(k&&k.im0===im0&&k.im0c===(im0&&im0.c)){c.drawImage(k.c,wx-PR+ox,wy-PU+oy,W,H);return}if(PK.size>60)PK.delete(PK.keys().next().value);PC1=spot()}
-  if(!PM){PC=spot();PC1=PC1||PC;PM=spot();
-    const m=PM.getContext('2d');m.scale(PR*S,H/2*S);m.translate(1,1);const q=m.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'#000');q.addColorStop(.6,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=q;m.fillRect(-1,-1,2,2)}
-  const g=PC1.getContext('2d'),l=wx-PR,t=wy-PU-BACK;g.globalCompositeOperation='copy';
-  for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const im=get(cx,cy);if(!im)return;const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(l+W,cx*GCH+GCH)-x,h=Math.min(t+H,cy*GCH+GCH)-y;
-    g.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,(x-l)*S,(y-t)*S,w*S,h*S);g.globalCompositeOperation='source-over'}
+/* the floor that goes on behind the wall, seen through it: a soft round spot, taken from a whole piece of floor near by (straight further in if there is one).
+   fl(wx, wy) = floor there? who = the hero or another player: keeps its piece while that is whole, and the next one fades in.
+   A monster has none: its spot is made once per 24 x 12 px place and kept, so that a crowd at the wall stays cheap */
+const FROM=[[0,-122],[-70,-122],[70,-122],[0,-155],[-140,-122],[140,-122],[-70,-155],[70,-155],[0,-190],[-70,-190],[70,-190],[-200,-110],[200,-110]];
+const PK=new Map(),PW=new WeakMap(),spot=()=>{const c=document.createElement('canvas');c.width=PR*4;c.height=(PU+PD)*2;return c};let PM=null,PC=null;
+const holes=(wx,wy,f,fl)=>{let n=0;for(let y=-54;y<=12;y+=11)for(let x=-40;x<=40;x+=20)if((x/PR)**2+((y+22)/40)**2<.85&&!fl(wx+x+f[0],wy+y+f[1]))n++;return n};
+const pick=(wx,wy,fl)=>{let b=FROM[0],bn=99;for(const f of FROM){const n=holes(wx,wy,f,fl);if(!n)return f;if(n<bn){bn=n;b=f}}return b};
+function make(cv,wx,wy,f,get){const S=2,W=PR*2,H=PU+PD;
+  if(!PM){PM=spot();const m=PM.getContext('2d');m.scale(PR*S,H/2*S);m.translate(1,1);const q=m.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'#000');q.addColorStop(.6,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=q;m.fillRect(-1,-1,2,2)}
+  const g=cv.getContext('2d'),l=wx-PR+f[0],t=wy-PU+f[1];let whole=true;g.globalCompositeOperation='source-over';g.clearRect(0,0,W*S,H*S);
+  for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const im=get(cx,cy);if(!im){whole=false;continue}const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(l+W,cx*GCH+GCH)-x,h=Math.min(t+H,cy*GCH+GCH)-y;
+    g.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,(x-l)*S,(y-t)*S,w*S,h*S)}
   /* floor only: where that place has a wall of its own, leave it out */
   g.globalCompositeOperation='destination-out';for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const L=KB.get(cx+','+cy);if(!L)continue;g.save();g.scale(S,S);g.translate(-l,-t);g.beginPath();let n=0;
     for(const e of L)if(e[2]>l-9&&e[0]<l+W+9&&Math.min(e[1],e[3])<t+H+6&&Math.max(e[1],e[3])>t-DEEP-PD){strip(g,...e);n++}if(n)g.fill();g.restore()}
-  g.globalCompositeOperation='destination-in';g.drawImage(PM,0,0);if(crowd)PK.set(key,{c:PC1,im0,im0c:im0&&im0.c});c.drawImage(PC1,l+ox,wy-PU+oy,W,H)}
+  g.globalCompositeOperation='destination-in';g.drawImage(PM,0,0);return whole}
+function patch(c,wx,wy,ox,oy,get,fl,who){const W=PR*2,H=PU+PD,put=(cv,x,y,a)=>{const o=c.globalAlpha;c.globalAlpha=o*a;c.drawImage(cv,x-PR+ox,y-PU+oy,W,H);c.globalAlpha=o};
+  if(who){PC=PC||spot();const now=performance.now();let k=PW.get(who);if(!k||now-k.at>400)PW.set(who,k={f:pick(wx,wy,fl),o:null,t:0});else if(!k.o&&holes(wx,wy,k.f,fl)>1){const f=pick(wx,wy,fl);if(f!==k.f){k.o=k.f;k.f=f;k.t=now}}
+    k.at=now;const a=k.o?Math.min(1,(now-k.t)/250):1;if(k.o){make(PC,wx,wy,k.o,get);put(PC,wx,wy,1-a)}make(PC,wx,wy,k.f,get);put(PC,wx,wy,a);if(a===1)k.o=null;return}
+  wx=Math.round(wx/24)*24;wy=Math.round(wy/12)*12;const key=wx+','+wy;let k=PK.get(key);
+  if(!k){if(PK.size>60)PK.delete(PK.keys().next().value);const cv=spot();if(make(cv,wx,wy,pick(wx,wy,fl),get))PK.set(key,k={cv});else return}put(k.cv,wx,wy,1)}
 
 /* E: D, T, O, DUN, N, HW, HH, OX, CAVE, STONE, end (first row of the floor below), GS, stairs [[x,y]..], fx.GTX (the field's ground pictures) */
 function* paint(g,E){

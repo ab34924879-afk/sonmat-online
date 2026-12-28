@@ -1,0 +1,40 @@
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -54,22 +54,21 @@
+ 
+   const db = getFirestore();
+   const revert = MODE.value() === 'revert' && b && shouldRevert(hits);
+-  let reverted = false;
+-  if (revert) {
+-    try {
+-      // 그 사이에 또 저장됐으면 건드리지 않는다 (다음 저장 때 다시 검사됨)
+-      await db.doc(`saves/${uid}`).set(
+-        { data: b.data, id: b.id || a.id, t: Date.now(), rv: true },
+-        { lastUpdateTime: after.updateTime }
+-      );
+-      reverted = true;
+-    } catch (e) { console.warn('revert skipped', uid, e.message); }
+-  }
+-  await db.collection('flags').add({
+-    uid, id: String(a.id || ''), t: Date.now(), mins: Math.round(mins * 10) / 10,
+-    hits, mode: MODE.value(), reverted,
+-    // 되돌린 기록은 GM이 '복구'로 다시 살릴 수 있게 보관 (문서 크기 한도 안일 때만)
+-    raw: reverted && typeof a.data === 'string' && a.data.length < 700000 ? a.data : null
++  // 되돌리기와 의심 기록을 한 트랜잭션으로 묶는다: 둘 다 되거나 둘 다 안 된다. 따로 하면 되돌린 직후 함수가 꺼졌을 때, 되돌리기 전 기록이 어디에도 남지 않는다
++  // 의심 기록의 문서 이름은 소식의 번호다: 같은 소식이 두 번, 또는 동시에 와도 한 건이고 두 번째는 아무것도 하지 않는다
++  const flag = db.collection('flags').doc(String(event.id).replace(/\//g, '_')), save = db.doc(`saves/${uid}`);
++  await db.runTransaction(async tx => {
++    const [seen, now] = await tx.getAll(flag, save);
++    if (seen.exists) return;
++    // 그 사이에 또 저장됐으면 건드리지 않는다 (다음 저장 때 다시 검사됨). set()의 lastUpdateTime은 조용히 무시되므로 시각을 직접 견준다
++    const reverted = revert && now.exists && now.updateTime.isEqual(after.updateTime);
++    if (reverted) tx.set(save, { data: b.data, id: b.id || a.id, t: Date.now(), rv: true });
++    tx.create(flag, {
++      uid, id: String(a.id || ''), t: Date.now(), mins: Math.round(mins * 10) / 10,
++      hits, mode: MODE.value(), reverted,
++      // 되돌린 기록은 GM이 '복구'로 다시 살릴 수 있게 보관 (문서 크기 한도 안일 때만)
++      raw: reverted && typeof a.data === 'string' && a.data.length < 700000 ? a.data : null
++    });
+   });
+ });
+ 

@@ -27,6 +27,6 @@ if(!(q.get('keep')=='1'&&has)){
   L.setItem('ashen-frontier-accounts','{"qa":{"h":"x","rc":1}}');L.setItem('ashen-frontier-proto-v1:qa',raw);
   let d={};try{d=JSON.parse(L.getItem('qa-db')||'{}')}catch(e){}d.users=d.users||{};d.users['qa@sonmat-online.game']={uid:'qauser',pw:'sm#qa1234'};d.saves=d.saves||{};d.clk=(d.clk||0)+1;const ut=new Date(1.7e12+d.clk*1000).toISOString();d.saves.qauser={raw,id:'qa',ut};L.setItem('qa-db',JSON.stringify(d));
   L.setItem('af-cbase:qa',ut);L.removeItem('af-cdirty:qa');L.setItem('af-grow:qa','qa-seed')}
-let ag={};try{ag=JSON.parse(L.getItem(AG)||'{}')}catch(e){}ag.qa={v:'2026-12-20-r2',t:1};L.setItem(AG,JSON.stringify(ag));
+let ag={};try{ag=JSON.parse(L.getItem(AG)||'{}')}catch(e){}ag.qa={v:'2026-12-28-r3',t:1};L.setItem(AG,JSON.stringify(ag));
 S.setItem('af-acct','qa');S.setItem('af-slot',String(slot));S.setItem('af-srv','yeomyeong');S.setItem('af-cloud',JSON.stringify({id:'qa',uid:'qauser',tok:'qa.qauser',rt:'qa.qauser',exp:Date.now()+36e5}));
 })();

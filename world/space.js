@@ -1182,9 +1182,9 @@ const VL=new Float32Array(VN*VN),V8=[1,0,-1,0,0,1,0,-1,1,1,1,-1,-1,1,-1,-1];
 const GROUND=!/[?&]r25ground=0\b/.test(location.search);let gw0=0,gwt=-9;
 /* a tap is not given up in the moment somebody is in the way: only when it has got no further for a second */
 /* a tap is kept while bodies hold the hero up, for a second at most, and never longer than two and a half seconds without having come nearer. A wall straight ahead ends it at once, as in the game today. The limit is its own: the way out kept open (laneSet) does not lengthen it */
-/* R26: while the way out of an announced skill is being kept open the tap that asked for it is kept as well. ?r26tap=0 is off */
+/* R26: while a way out is being kept open (one of the ring has fallen, or a skill is announced) the tap that asked for it is kept as well: the way used to stay open for the better part of a second after the order had gone. Two and a half seconds at most, as before. ?r26tap=0 is off */
 const TAP26=!/[?&]r26tap=0\b/.test(location.search);
-S.tapHeld=dt=>{const P=G.P,q=P.mv;if(!GROUND||!q||!q.own)return false;order();const d=hyp(q.x-P.x,q.y-P.y);if(d<gwd-.3){gwd=d;gws=now}if(now-gwt>.3)gw0=0;gwt=now;gw0+=dt;if(TAP26&&LNT>now&&LND>now&&gw0<3&&HQ.length)return true;if(gw0>=1||now-gws>2.5||!HQ.length)return false;
+S.tapHeld=dt=>{const P=G.P,q=P.mv;if(!GROUND||!q||!q.own)return false;order();const d=hyp(q.x-P.x,q.y-P.y);if(d<gwd-.3){gwd=d;gws=now}if(now-gwt>.3)gw0=0;gwt=now;gw0+=dt;if(TAP26&&LNT>now&&HQ.length&&gw0<2.5&&now-gws<=2.5)return true;if(gw0>=1||now-gws>2.5||!HQ.length)return false;
   const hf=G.hfree||G.free,u=(q.x-P.x)/(d||1),v=(q.y-P.y)/(d||1);for(const a of[0,.5,-.5]){const c=cos(a),e=sin(a);if(hf(P.x+(u*c-v*e)*.3,P.y+(u*e+v*c)*.3,1))return true}return false};
 /* every order has its own notes: what the last one had found (a gap to slip through, how long it was held up) is not carried over to the next */
 let ordK=null,gwd=1e9,gws=0;function order(){const q=G.P.mv,k=q?G.P.pend?-1:q.own||-2:0;if(k!==ordK){ordK=k;vw=null;vb=0;vt=-9;gw0=0;gwt=-9;gwd=1e9;gws=now}return k}

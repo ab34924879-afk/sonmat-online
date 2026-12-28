@@ -46,7 +46,7 @@ function run(seed,input){
  const env={MVN:1,...w,window:w,P,mobs,started:true,NEWDAWN:false,DLAY:0,HW:32,HH:16,HDIR:0,ZM:1,iso:(x,y)=>[(x-y)*32,(x+y)*16],
   free:()=>true,solid:()=>false,los:()=>true,tileScope13(){},NET:{list:()=>[]},nightUD:()=>false,RG:[],id:()=>0,
   MVIS:mobs,DIR:0,target:null,mobSkill:()=>false,hurt:()=>blows++,time:0,
-  DGATE:{way:()=>null,ease:()=>0},postNear:()=>false,KN:{step(){},busy:()=>false},DASH:{busy:()=>false},WAYT:0,
+  DKWAY:{way:()=>null,slow:()=>false},dk1On:()=>false,dk1Edge:()=>false,dk1Rock:()=>false,dk1Open:()=>false,DGATE:{way:()=>null,ease:()=>0},postNear:()=>false,KN:{step(){},busy:()=>false},DASH:{busy:()=>false},WAYT:0,
   mobHold:null,blockUI:()=>false,holdPos:{x:0,y:0},camFX:null,camFY:null,gJump:0,camX:0,camY:0,CRISP:false,CLP:false,clT:()=>false,W:1024,H:600,dockPx:0,SND:{play(){}},
   Math:Object.assign(Object.create(Math),{random:()=>.25})};
  const {moveInput,monsters,meleeF,dist,follow,toWorld}=init(env);

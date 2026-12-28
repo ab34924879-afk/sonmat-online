@@ -19,7 +19,7 @@ const AMT=.55,LIM=16,HARD=[.62,20,.24,20,.55],HDM=[.5,15,.13,14,.35],BASE=.08;/*
 /* b583: the last finished row of each motion and direction, whatever its size. While the row for a new resolution or zoom is being made, the figure is drawn
    from this one (a few percent off in size) and not from the big sheet */
 const PREV=new Map();let ROWS=new Map(),bytes=0,Q=[],tick=0;const IDS=new WeakMap();let ids=0;
-const idOf=im=>{let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);return i};
+/* im.key: a monster's sheet that was let go and unpacked again is still the same picture (mobart/mobart.js) */const idOf=im=>{if(im.key)return im.key;let i=IDS.get(im);if(!i)IDS.set(im,i=++ids);return i};
 /* one row of n frames, w x h each in the sheet, at scale z: cells of W x H screen pixels with a clear pixel all round */
 function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   /* b583: one cell at a time through one small work canvas, the same arithmetic as build0. No step handles the whole row, so none is long enough to be felt on

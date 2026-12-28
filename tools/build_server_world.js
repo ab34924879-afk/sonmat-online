@@ -23,7 +23,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(ne
     /* 초급 속도 물약을 가지고 있을 수 있는 섬과 선착장 (spd0Leave) */const isleE=[];for(let j=0;j<N;j++){let s='';for(let i=0;i<N;i++)s+=S1E(i+.5,j+.5)<1.08?1:0;isleE.push(s)}
     return{N,lays:[0,...Object.keys(LAYS).map(Number)],mobs:L,MT:T,MSK,wind,br,MARTH,M3MUL,speed:BASE_SPEED,PROCW,isle,isleE,RG:[...RG],C,RESPF,start:[C+1.5,C+3.5],
       /* 층을 오가는 계단과 문, 배와 비행선이 닿는 곳 [이쪽들, 저쪽들] */doors:DPORT.map(p=>({l:p.fl,x:p.x,y:p.y,tl:p.lay,tx:p.tx,ty:p.ty})),docks:[[[[HPE.x,HPE.y]],[[IPE.x,IPE.y]]],[[[AP.x,AP.y]],[[IKP.x,IKP.y]]],[[[RFT1.x,RFT1.y],[RFT2.tx,RFT2.ty]],[[RFT2.x,RFT2.y],[RFT1.tx,RFT1.ty]]]],
-      /* 상인과 창고지기 */npcs:NPCS.filter(n=>['weapon','armor','smith','potion','acc','skill','store','ferry','airship'].includes(n.kind)).map(n=>[n.kind,+n.x.toFixed(2),+n.y.toFixed(2),n.starter?1:0,n.name])}});
+      /* 상인과 창고지기, 사냥 정보 게시판(증표 교환) */npcs:NPCS.filter(n=>['weapon','armor','smith','potion','acc','skill','store','ferry','airship','hunt'].includes(n.kind)).map(n=>[n.kind,+n.x.toFixed(2),+n.y.toFixed(2),n.starter?1:0,n.name])}});
   /* 1층의 굽은 난간은 그림을 받은 뒤에야 정해진다 */await G(()=>{setLayer(1);});await p.waitForFunction(()=>__ev('!!window.DK1&&DK1.ready()'),null,{timeout:60000,polling:300});
   const maps={};for(const l of head.lays){const t0=Date.now();
     maps[l]=await G(l=>{setLayer(l);const out={};const F={solid:(x,y)=>solid(x,y),sight:(x,y)=>sightBlock(x,y),hero:(x,y)=>!free(x,y,.26,false),mob:(x,y)=>!free(x,y,.3,true)};if(!l)F.town=(x,y)=>town(x,y);

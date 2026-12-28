@@ -10,7 +10,7 @@ const XP_SAVE=XPN.slice(),GROW={NEED:{10:820000,11:1500000,12:2900000,13:4300000
   loss:lv=>lv<10||lv>39?0:lv<20?.1:lv<30?.07:lv<39?.05:.1};
 const LVCAP=39;
 for(const L in GROW.NEED)XPN[L]=GROW.NEED[L];/* 몬스터 표의 xp를 예전 식으로 다 만든 뒤에 바꾼다 */
-const BOSSGEAR={"orcl":["r_power","w_claymore"],"wwalpha":["p_vigor","s_silk"],"kscorp":["p_arcane","c_ember"],"bogel":["r_life"]},BOSSGEAR_RATE=0.1;
+const BOSSGEAR={"orcl":["r_power","w_claymore"],"wwalpha":["p_vigor","s_silk"],"kscorp":["p_arcane","c_ember"],"bogel":["r_life"]},BOSSGEAR_RATE=0.1,MARK_NEED={"orcl":5,"wwalpha":5,"kscorp":5,"bogel":5};
 const BAG_MAX=30;
 const AUTO={
   knight:[[10,'sk:guard'],[10,'sk:dawn'],[15,'sk:bash']],
@@ -48,4 +48,4 @@ const BORN={"gold":30,"cons":{"hp0":30,"mp":2,"tp":2,"ret":2},"eq":{"w":"w_pract
 function cleanName(v){let o='',w=0;for(const c of (v||'').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'')){const cw=/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c)?2:1;if(w+cw>12)break;o+=c;w+=cw}return o}
 const BADW=['시발','씨발','씨바','시바','씨팔','시팔','씹','썅','쌍놈','쌍년','ㅅㅂ','ㅆㅂ','ㅄ','병신','븅신','빙신','ㅂㅅ','좆','존나','졸라','ㅈㄴ','개새','개색','개쌔','개세끼','새끼','쌔끼','색기','ㅅㄲ','미친놈','미친년','미친새','ㅁㅊ','지랄','ㅈㄹ','염병','엠창','니미','느금','니애미','니엄마','애미','애비','창녀','걸레','보지','자지','섹스','등신','또라이','호로','후레','닥쳐','꺼져','엿먹','fuck','fuk','fck','shit','bitch','asshole','dick','pussy','cunt','bastard','nigger','nigga','faggot','slut','whore','porn','sex','wtf','stfu','ssibal','sibal','shibal','tlqkf','qudtls','whssk','tkdtlsrl','rotoRl'.toLowerCase()];
 const badName=v=>{const n=(v||'').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),n2=n.replace(/[0-9]/g,'').replace(/1/g,'i');return BADW.some(b=>n.includes(b)||n2.includes(b))};
-module.exports={GROW,LVCAP,ENH_CAP,BOSSGEAR,BOSSGEAR_RATE,FARE,GRAD,BORN,cleanName,badName,MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};
+module.exports={GROW,LVCAP,ENH_CAP,BOSSGEAR,BOSSGEAR_RATE,MARK_NEED,FARE,GRAD,BORN,cleanName,badName,MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};

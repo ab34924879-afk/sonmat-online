@@ -49,6 +49,7 @@ function event(e,T){if(LATER.has(e.k)){Q.push([T*dtS,e]);return}now1(e,T)}
 function now1(e,T){const P=G.P;switch(e.k){
   case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(!X.own&&s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
   case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);m.hpT=T;die(m,e.u)}return}
+  case'mark':{const t=(G.MT[e.b]||{}).name||'우두머리',mine=e.u===me,s=mine?`${t}의 증표를 얻었습니다. (${e.n}개)`:`${t}의 증표는 ${e.nm}님의 차례였습니다.`;G.log(s,mine?'#ffd23f':'#c8b8a0');if(mine)G.toast(s,true);return}
   case'award':if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
   case'me':mine(e.v);return;
   /* 서버가 배에 태우지 않았다: 내려서 표와 금화를 서버의 것으로 */
@@ -90,7 +91,7 @@ function die(m,u){const P=G.P;m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk
 /* ---------- 상: 번호가 있어서 다시 받아도 한 번만 들어간다 ---------- */
 /* 서버가 가진 캐릭터: 받은 그대로 보여 준다. 기기에서 바꿔도 0.4초 안에 서버의 것으로 돌아온다 */
 let me0={};const FLD=['lv','xp','cls','clsLv','gold','gender','nm','grad'];
-function mine(v,first){Object.assign(me0,v);const P=G.P,l0=P.lv;for(const k of FLD)if(k in v)P[k]=v[k];for(const k of['hpA','learn'])if(v[k])P[k]=v[k].slice();if(v.bag)G.INV.bag=v.bag.slice();if(v.store)P.store=v.store.slice();if(v.sc)P.sc=Object.assign({},v.sc);if(v.bank!=null)P.bank=v.bank;for(const[a,b]of[['bid','bag'],['sid','store'],['eid','eq'],['lk','lock']])if(v[a])X.ids[b]=v[a];if(v.eq){for(const k in G.INV.eq)G.INV.eq[k]=null;Object.assign(G.INV.eq,v.eq)}if(v.cons)for(const k in G.CONS){const n=(v.cons[k]||0)-G.CONS[k].get();if(n)G.CONS[k].add(n)}
+function mine(v,first){Object.assign(me0,v);const P=G.P,l0=P.lv;for(const k of FLD)if(k in v)P[k]=v[k];for(const k of['hpA','learn'])if(v[k])P[k]=v[k].slice();if(v.bag)G.INV.bag=v.bag.slice();if(v.store)P.store=v.store.slice();if(v.sc)P.sc=Object.assign({},v.sc);if(v.bank!=null)P.bank=v.bank;if(v.bmk&&window.BOSSMARK)P.bmk=BOSSMARK.read(v.bmk);for(const[a,b]of[['bid','bag'],['sid','store'],['eid','eq'],['lk','lock']])if(v[a])X.ids[b]=v[a];if(v.eq){for(const k in G.INV.eq)G.INV.eq[k]=null;Object.assign(G.INV.eq,v.eq)}if(v.cons)for(const k in G.CONS){const n=(v.cons[k]||0)-G.CONS[k].get();if(n)G.CONS[k].add(n)}
   if(first)P.hpP=[];else if(P.lv>l0){G.SND.play('lvlUp');G.lvFx();G.log(`레벨 ${P.lv}! 최대 체력 ${G.maxHp()}`,'#ffd23f')}P.hp=Math.min(P.hp,G.maxHp());sel0=mineSig();G.refresh()}
 let sel0='';const mineSig=()=>JSON.stringify([FLD.map(k=>G.P[k]),G.P.hpA,G.P.learn,G.INV.bag,G.INV.eq,G.P.store,G.P.bank,G.P.sc]);
 function shown1(a){X.got=(X.got||0)+1;if(a.d){const d=a.d;G.SND.play(d.k==='item'?'pick':'coin');if(d.k==='gold')G.log(`금화 ${d.n}을(를) 주웠습니다.`,'#ffd23f');return}const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));for(const[k,n]of a.bk||[]){G.SND.play(n?'pick':'dropRare');G.log(n?`스킬북 조각을 얻었습니다. (${n}개)`:'스킬북을 얻었습니다! 스킬 창(K)에서 확인하세요.','#ffd23f')}}

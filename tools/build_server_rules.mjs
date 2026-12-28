@@ -43,7 +43,7 @@ ${line('const MAXLV=49')}
 ${cut('const XP_SAVE=XPN.slice(),GROW={',':.1};',true)}
 ${line('const LVCAP=39').match(/^const LVCAP=\d+/)[0]};
 ${line('for(const L in GROW.NEED)')}
-const BOSSGEAR=${JSON.stringify(Object.fromEntries(Object.entries(BM.T).map(([k,v])=>[k,v.own])))},BOSSGEAR_RATE=${BM.RATE};
+const BOSSGEAR=${JSON.stringify(Object.fromEntries(Object.entries(BM.T).map(([k,v])=>[k,v.own])))},BOSSGEAR_RATE=${BM.RATE},MARK_NEED=${JSON.stringify(Object.fromEntries(Object.entries(BM.T).map(([k,v])=>[k,v.need])))};
 ${line('const BAG_MAX=')}
 ${cut('const AUTO={',']]};',true)}
 ${cut('const BOOK={','}};',true)}
@@ -64,7 +64,7 @@ const BORN=${JSON.stringify(born)};
 ${line('function cleanName(v){')}
 ${line('const BADW=')}
 ${line('const badName=').replace("||!!(window.CHATF&&CHATF.has(v))",'')}
-module.exports={GROW,LVCAP,ENH_CAP,BOSSGEAR,BOSSGEAR_RATE,FARE,GRAD,BORN,cleanName,badName,MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};
+module.exports={GROW,LVCAP,ENH_CAP,BOSSGEAR,BOSSGEAR_RATE,MARK_NEED,FARE,GRAD,BORN,cleanName,badName,MAXLV,XPN,BAG_MAX,AUTO,BOOK,START_W,STARTER,ENH_RATE,SHOPCAT,CPRICE,NOSHOP,STORE_MAX,stocked};
 `;
 one("elf:{w:'bw_hunt',txt:");one("mage:{w:'st_oak',txt:");one("const xpNeed=L=>XPN[Math.min(MAXLV,L)]");
 one('B8=8*3600e3,BRND=B8/5,BIDLE=30*60e3;');one('const bNow=()=>Date.now()+9*3600e3,bWin=t=>Math.floor(t/B8)');

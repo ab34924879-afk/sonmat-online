@@ -13,7 +13,7 @@ const Char=module.exports=class Char{
   static born(q){const o=q&&typeof q==='object'?q:{},r=require('./names')(o.nm);return r.why||Char.fresh({nm:r.nm,gender:o.g==='f'?'f':'m',gold:T.BORN.gold,eq:T.BORN.eq,cons:T.BORN.cons})}
   /* 장비마다 번호 하나. 물건 이름의 목록(bag, store, eq)은 게임과 같은 모양 그대로 두고 번호는 같은 순서의 목록(bid, sid, eid)에 둔다.
      번호는 이 캐릭터 안에서 다시 쓰이지 않고, 끼고 벗고 맡기고 강화해도 따라다닌다. lk: 잠근 번호 */
-  name(){const d=this.d;d.idn=d.idn||0;d.store=d.store||[];d.bank=d.bank||0;d.sc=d.sc||{};d.lk=d.lk||{};d.tx=d.tx||[];d.ts=d.ts||0;d.grad=d.grad||0;for(const[a,b]of[['bag','bid'],['store','sid']]){if(!d[b])d[b]=[];while(d[b].length<d[a].length)d[b].push(++d.idn)}d.eid=d.eid||{};for(const s in d.eq)if(d.eq[s]&&!d.eid[s])d.eid[s]=++d.idn}
+  name(){const d=this.d;d.idn=d.idn||0;d.store=d.store||[];d.bank=d.bank||0;d.sc=d.sc||{};d.lk=d.lk||{};d.tx=d.tx||[];d.ts=d.ts||0;d.bmk=Char.marks(d.bmk);d.grad=d.grad||0;for(const[a,b]of[['bag','bid'],['store','sid']]){if(!d[b])d[b]=[];while(d[b].length<d[a].length)d[b].push(++d.idn)}d.eid=d.eid||{};for(const s in d.eq)if(d.eq[s]&&!d.eid[s])d.eid[s]=++d.idn}
   put(k,i,store){const d=this.d;(store?d.store:d.bag).push(k);i=i||++d.idn;(store?d.sid:d.bid).push(i);return i}
   take(i,store){const d=this.d;return[(store?d.store:d.bag).splice(i,1)[0],(store?d.sid:d.bid).splice(i,1)[0]]}
   wear(s,k,i){const d=this.d;d.eq[s]=k||null;if(k)d.eid[s]=i||++d.idn;else delete d.eid[s]}
@@ -21,6 +21,9 @@ const Char=module.exports=class Char{
   levelUp(){const d=this.d;d.lv++;d.hpA.push(GROWTH.roll(d.seed,this.slot,d.lv,d.cls,d.clsLv));this.grant()}
   grant(){for(const[lv,k]of T.AUTO[this.d.cls]||[])if(this.d.lv>=lv&&!this.d.learn.includes(k))this.d.learn.push(k)}
   gain(n,why){const d=this.d;if(!(n>0)||!Number.isInteger(n))return 0;const l0=d.lv;/* 지금 열린 최고 레벨(39)에서는 다음 레벨 바로 아래까지만 모이고, 그보다 높은 캐릭터는 그대로다 (게임의 xpGain) */const cap=T.LVCAP;if(l0>cap)return 0;if(l0===cap){const x=Math.max(d.xp,Math.min(T.XPN[cap]-1,d.xp+n));if(x===d.xp)return 0;n=x-d.xp}d.xp+=n;while(d.lv<cap&&d.xp>=T.XPN[d.lv]){d.xp-=T.XPN[d.lv];this.levelUp();if(d.lv===cap)d.xp=Math.min(d.xp,T.XPN[cap]-1)}this.touch('xp',Object.assign({n},why));if(d.lv>l0)this.log.push(['lv',d.lv]);return d.lv-l0}
+  /* 우두머리 증표. n: 가진 수, w: 마지막으로 받은 8시간 구간 (게임의 저장과 같은 모양), o: 함께 잡으며 쌓인 몫, g: 받은 수를 모두 더한 것 */
+  static marks(b){const r={n:{},w:{},o:{},g:{}},f=(a,k,mx)=>{const v=b&&b[a]&&b[a][k];return Number.isInteger(v)&&v>0?Math.min(v,mx):0};for(const k in T.MARK_NEED){r.n[k]=f('n',k,9999);r.w[k]=f('w',k,1e9);const o=b&&b.o&&b.o[k];r.o[k]=Number.isFinite(o)?Math.max(-9,Math.min(9,o)):0;r.g[k]=Math.max(f('g',k,1e9),r.n[k])}return r}
+  mark(k,w,why){const b=this.d.bmk;if(!own(T.MARK_NEED,k)||b.w[k]===w)return 0;b.w[k]=w;b.n[k]=Math.min(9999,b.n[k]+1);this.touch('mark',Object.assign({k,w},why));return b.n[k]}
   /* 물건 줍기. 자리가 없으면 false: 땅에 그대로 둔다 */
   room(o){return!(o.k==='item'&&!BAGLESS.has(o.it)&&this.d.bag.length>=T.BAG_MAX)}
   pick(o,why){const d=this.d,add=(k,n)=>{d.cons[k]=(d.cons[k]||0)+n};if(!this.room(o))return false;if(o.k==='gold')d.gold+=o.n;else if(o.k==='item'){if(BAGLESS.has(o.it))add(o.it,1);else o={k:o.k,n:o.n,it:o.it,g:o.g,q:this.put(o.it)}}else if(o.k==='anti')add('anti',o.n);else if(o.k==='mpot')add('mp',o.n);else if(o.k==='spot')add('spd',o.n);else if(o.k==='spot0')add('spd0',o.n);else{const g=o.g??1;add(g===1?'hp':g===0?'hp0':'hp'+g,o.n)}this.touch('pick',Object.assign({k:o.k,n:o.n,it:o.it,g:o.g,q:o.q},why));return true}
@@ -40,7 +43,7 @@ const Char=module.exports=class Char{
      s: 순번. 된 거래마다 하나씩 커지고(d.ts) 다음 순번의 요청만 한다: 아무리 늦게 온 옛 요청도, 답을 기억하는 100개보다 오래된 번호도 다시 되지 않는다.
      같은 번호에 내용이 다르면 거절한다 */
   trade(o,at,R=Math.random){const d=this.d,n=o.n;if(typeof n!=='string'||!/^[\w-]{6,40}$/.test(n))return{why:'잘못된 요청이에요'};const h=sig(o),old=d.tx.find(t=>t[0]===n);if(old)return old[2]&&old[2]!==h?{why:'같은 번호로 다른 요청이 왔어요',bad:1}:Object.assign({again:1},old[1]);
-    if(o.s!==d.ts+1)return{why:'지난 요청이에요. 가방을 확인하고 다시 해 주세요',old:1};const g0=d.gold,f=typeof o.op==='string'&&Object.prototype.hasOwnProperty.call(OPS,o.op)?OPS[o.op]:null,r=f?f(this,o,at,R):'잘못된 요청이에요';if(typeof r==='string')return{why:r};d.ts++;d.tx.push([n,r,h]);if(d.tx.length>100)d.tx.shift();this.touch(o.op,Object.assign({n,s:d.ts,g0,g1:d.gold},r));return r}
+    if(o.s!==d.ts+1)return{why:'지난 요청이에요. 가방을 확인하고 다시 해 주세요',old:1};const g0=d.gold,f=typeof o.op==='string'&&Object.prototype.hasOwnProperty.call(OPS,o.op)?OPS[o.op]:null,r=f?f(this,o,at,R):'잘못된 요청이에요';if(typeof r==='string')return{why:r};d.ts++;d.tx.push([n,r,h]);if(d.tx.length>100)d.tx.shift();this.touch(o.op==='mark'?'swap':o.op,Object.assign({n,s:d.ts,g0,g1:d.gold},r));return r}
   /* 답을 못 받은 거래가 됐는지 묻기: 묻기만 하고 하지는 않는다 */
   result(n){const t=this.d.tx.find(t=>t[0]===n);return t?Object.assign({done:1},t[1]):{done:0}}
   /* ---------- 배와 비행선 ----------
@@ -54,9 +57,9 @@ const Char=module.exports=class Char{
   leaveHome(){const d=this.d,n=d.cons.spd0;if(!(n>0))return false;d.cons.spd0=0;this.touch('spd0',{n});return true}
   find(id){const d=this.d;let i=d.bid.indexOf(id);if(i>=0)return{k:d.bag[i],i};for(const s in d.eid)if(d.eid[s]===id)return{k:d.eq[s],s};return null}
   /* 기기에 보여 줄 것 */
-  view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts,grad}=this.d;return{grad,nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts}}
+  view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts,grad,bmk}=this.d;return{bmk:{n:bmk.n,w:bmk.w},grad,nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts}}
   /* 장부의 첫 줄: 처음 가진 것. 감사(audit.js)가 여기서부터 다시 셈한다 */
-  static assets(d){const it={};d.bag.forEach((k,i)=>it[d.bid[i]]=k);d.store.forEach((k,i)=>it[d.sid[i]]=k);for(const s in d.eid)it[d.eid[s]]=d.eq[s];return{gold:d.gold,bank:d.bank,cons:Object.assign({},d.cons),sc:Object.assign({},d.sc),it}}
+  static assets(d){const it={};d.bag.forEach((k,i)=>it[d.bid[i]]=k);d.store.forEach((k,i)=>it[d.sid[i]]=k);for(const s in d.eid)it[d.eid[s]]=d.eq[s];return{gold:d.gold,bank:d.bank,cons:Object.assign({},d.cons),sc:Object.assign({},d.sc),mk:Object.fromEntries(Object.entries(d.bmk.n).filter(e=>e[1])),it}}
 };
 const sig=o=>require('node:crypto').createHash('sha256').update(JSON.stringify(Object.keys(o).filter(k=>!['t','n','s'].includes(k)).sort().map(k=>[k,o[k]]))).digest('base64').slice(0,16);
 const whole=(n,mx)=>Number.isSafeInteger(n)&&n>0&&n<=mx,enh=k=>+(k.split('+')[1]||0),base=k=>k.split('+')[0],own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -67,7 +70,7 @@ const OPS={
   buy(c,o,at){const d=c.d,{k,q}=o;if(typeof k!=='string'||!whole(q,999))return'수량이 잘못됐어요';const con=own(T.CPRICE,k);let p=0;if(con){if(k==='ticket'||k==='aticket'?!at.some(([s])=>s===(k==='ticket'?'ferry':'airship')):T.NOSHOP.includes(k)||!at.some(([s])=>(T.SHOPCAT[s]||[]).some(x=>x[0]==='cons')))return'여기서 팔지 않는 물건이에요';p=T.CPRICE[k]}else{const it=own(ITEMS,k)?ITEMS[k]:null;if(!it||!at.some(([s,few])=>(T.SHOPCAT[s]||[]).some(x=>x[0]!=='cons'&&T.stocked(k,it,x[0],few&&(s==='weapon'||s==='armor')))))return'여기서 팔지 않는 물건이에요';p=it.price;if(q>T.BAG_MAX-d.bag.length)return'가방에 빈칸이 모자라요'}
     const g=p*q;if(!(p>0)||g>d.gold)return'금화가 부족해요';if(con&&(d.cons[k]||0)+q>CONS_MAX)return'더 가질 수 없어요';d.gold-=g;const I=[];if(con)d.cons[k]=(d.cons[k]||0)+q;else for(let i=0;i<q;i++)I.push(c.put(k));return con?{k,q,g:-g}:{k,q,g:-g,I}},
   /* 팔기: L 가방 장비의 번호들, hot: 강화한 장비도 팔겠다고 확인함 */
-  sell(c,o,at){const d=c.d,L=o.L;if(!at.some(([s])=>s!=='store'&&s!=='skill'))return'상인이 멀리 있어요';if(!uniq(L,T.BAG_MAX)||!L.length)return'팔 장비를 고르세요';const I=L.map(i=>d.bid.indexOf(i));if(I.some(i=>i<0))return'가방에 없는 물건이에요';if(L.some(i=>d.lk[i]))return'잠근 장비는 팔 수 없어요';const K=I.map(i=>d.bag[i]);if(o.hot!==1&&K.some(k=>enh(k)>0))return'강화한 장비가 들어 있어요';
+  sell(c,o,at){const d=c.d,L=o.L;if(!at.some(([s])=>!['store','skill','hunt'].includes(s)))return'상인이 멀리 있어요';if(!uniq(L,T.BAG_MAX)||!L.length)return'팔 장비를 고르세요';const I=L.map(i=>d.bid.indexOf(i));if(I.some(i=>i<0))return'가방에 없는 물건이에요';if(L.some(i=>d.lk[i]))return'잠근 장비는 팔 수 없어요';const K=I.map(i=>d.bag[i]);if(o.hot!==1&&K.some(k=>enh(k)>0))return'강화한 장비가 들어 있어요';
     const g=K.reduce((a,k)=>a+sellPrice(k),0);if(d.gold+g>GOLD_MAX)return'금화를 더 가질 수 없어요';for(const i of L)c.take(d.bid.indexOf(i));d.gold+=g;return{L:L.map((i,j)=>[i,K[j]]),g}},
   /* 맡기기와 찾기: L 장비 번호들, c 물약과 주문서 {종류: 개수}, g 금화 */
   in:(c,o,at)=>move(c,o,at,false),out:(c,o,at)=>move(c,o,at,true),
@@ -75,6 +78,8 @@ const OPS={
   enh(c,o,at,R){const d=c.d,q=c.find(o.id);if(!q)return'없는 장비예요';if(d.lk[o.id])return'잠긴 장비예요. 강화하려면 먼저 잠금을 풀어 주세요';const t=KIND(IT(q.k)),S=SCROLL[t],bl=o.bl===1,safe=o.safe===1;if(t==='j')return'장신구는 당분간 강화할 수 없어요';if(!S)return'강화할 수 없는 장비예요';const e=enh(q.k),use=S[bl?1:0];const top=T.ENH_CAP[t];/* 넘는 장비는 수치를 그대로 두고 더 올리지만 않는다 */if(e>=top)return`지금은 +${top}까지 강화할 수 있어요. 장비의 수치는 그대로예요`;if(!(d.cons[use]>0))return'강화 주문서가 없어요';if(safe&&!(d.cons[S[2]]>0))return'안전 주문서가 없어요';
     d.cons[use]--;const n=bl?1+Math.floor(R()*3):1;let cur=e,r='up';for(let i=0;i<n&&cur<top;i++){if(R()<T.ENH_RATE[cur]){cur++;continue}if(safe){d.cons[S[2]]--;r='safe'}else r='boom';break}
     const k=cur?base(q.k)+'+'+cur:q.k;if(r==='boom'){if(q.s)c.wear(q.s);else c.take(q.i);delete d.lk[o.id]}else if(q.s)d.eq[q.s]=k;else d.bag[q.i]=k;return{id:o.id,r,from:q.k,k:r==='boom'?null:k,at:cur,u:r==='safe'?[use,S[2]]:[use]}},
+  /* 증표를 전용 장비로: b 우두머리, k 장비. 마을 게시판 곁에서 */
+  mark(c,o,at){const d=c.d,{b,k}=o;if(typeof b!=='string'||!own(T.MARK_NEED,b)||!T.BOSSGEAR[b].includes(k))return'없는 교환이에요';if(!at.some(([s])=>s==='hunt'))return'게시판이 멀리 있어요';const u=T.MARK_NEED[b];if(d.bmk.n[b]<u)return'증표가 모자라요';if(d.bag.length>=T.BAG_MAX)return'가방이 가득 찼어요';d.bmk.n[b]-=u;return{b,k,u,id:c.put(k)}},
   /* 1차 전직: c 직업. 해도 되는 때인지는 server.js가 jobgate.js로 먼저 본다. 무기와 직업은 pickCls가 함께 바꾸고 한 묶음으로 적힌다 */
   job(c,o){const w=c.pickCls(o.c);return w||{c:c.d.cls,w:T.START_W[c.d.cls]||null,id:T.START_W[c.d.cls]?c.d.eid.w:undefined}},
   /* 잠그기: 잠근 장비는 팔 수 없고, 잠금을 풀어야 강화할 수 있다 (사용자 결정 2026-12-25) */

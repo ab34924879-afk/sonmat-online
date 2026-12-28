@@ -1,0 +1,18 @@
+/* node tools/r26/table.js 출력.json : 근접 몬스터 전부의 크기 기준표. 게임 함수(SPACE.shape, reach, fits, sepAny, contact 와 rangeP 의 식)만 씀. 지금(e12)과 크기에 맞춘 거리(e12 + r26size=1)를 나란히.
+   몸폭 px · 닿는 중심 거리(몸이 맞닿는 곳, 16방향 최소~최대) · 때리는 거리 · 기사 칼이 닿는 거리 · 동시에 설 수 있는 수 · 기사가 제자리에서 반격할 수 없는 방향 수 · 양옆이 오크일 때 들어가는 데 필요한 틈 px */
+const L=require('../r21/lib'),fs=require('fs');
+(async()=>{const S=await L.serve(require('path').join(__dirname,'../..'));const out={};for(const ex of['','&r26size=1']){const O=await L.open(S.port,'cls=knight&g=m&lv=30&enh=3&gfx=0&drsmin=1&space=e12'+ex,{seed:1});
+ out[ex?'크기맞춤':'지금']=await O.p.evaluate(()=>{window.requestAnimationFrame=()=>0;window.ONLYBIG=/r26size/.test(location.search);const G=QA.G,P=G.P,q=x=>window.__qa(x);QA.crowd(1,'orc');q('update(1/30)');G.place(344,334);const R={};
+  const field={};{QA.clear();const M=G.mobs.filter(m=>!m.pk&&!m.t.guard);for(const m of M){const hx=m.hx??m.x,hy=m.hy??m.y;const c=M.filter(o=>o.type===m.type&&Math.hypot((o.hx??o.x)-hx,(o.hy??o.y)-hy)<8&&(o.lay??null)===(m.lay??null)).length;field[m.type]=Math.max(field[m.type]||0,c)}}q('mobs.length=0');
+  const ro=SPACE.shape({type:'orc',t:G.MT.orc}).r,wf=SPACE.K.wf;
+  for(const type of Object.keys(G.MT)){const t=G.MT[type];if(t.guard||t.ranged||!SPACEMETA[type])continue;if(window.ONLYBIG&&SPACE.shape({type,t}).r<22.5)continue;const mk=(x,y)=>({type,t,x,y,hp:1});const re=[],bl=[],co=[];
+   for(let a=0;a<16;a++){const A=a*Math.PI/8,c=Math.cos(A),s=Math.sin(A);const m=mk(P.x+c,P.y+s);m._sp={px:0,py:0,cr:.5};let d=.2;for(;d<3.5;d+=.01){m.x=P.x+c*d;m.y=P.y+s*d;if(SPACE.heroSep(m)>=SPACE.heroNeed(m)*SPACE.K.hf)break}
+    m.x=P.x+c;m.y=P.y+s;const r=SPACE.reach(m);re.push(t.boss?Math.max(r,d):r);window.__m=m;co.push(d);bl.push(q('BAL_RANGE.melee*meleeF(P,window.__m)+MOBR(window.__m)'))}
+   let best=0,N=0;if(!t.boss){const C=[];for(let i=-44;i<=44;i++)for(let j=-44;j<=44;j++){const x=P.x+i*.05,y=P.y+j*.05,m=mk(x,y);m._sp={px:0,py:0,cr:.5};let ok=false;try{ok=SPACE.fits(m,x,y)}catch(e){}if(ok){delete m._sp;C.push(m)}}
+    const n0=2*SPACE.shape(mk(0,0)).r-.05,ang=C.map(m=>Math.atan2(m.y-P.y,m.x-P.x)),ID=C.map((_,i)=>i).sort((a,b)=>ang[a]-ang[b]),free=(s,i)=>s.every(k=>SPACE.sepAny(C[k],C[i])>=n0);N=ID.length;
+    for(let st=0;st<N;st+=Math.max(1,Math.floor(N/120))){const s=[ID[st]];for(let k=1;k<N;k++){const i=ID[(st+k)%N];if(free(s,i))s.push(i)}best=Math.max(best,s.length)}
+    let z=7;const rnd=()=>(z=(z*48271)%2147483647)/2147483647;for(let e=0;e<1200&&N;e++){const s=[];for(let k=0;k<60;k++){const i=Math.floor(rnd()*N);if(free(s,i))s.push(i)}best=Math.max(best,s.length)}}
+   const w=2*SPACE.shape(mk(0,0)).r,f=A=>[+Math.min(...A).toFixed(2),+Math.max(...A).toFixed(2),+(A.reduce((x,y)=>x+y)/16).toFixed(2)];
+   R[type]={이름:t.name,레벨:t.lv,우두머리:!!t.boss,몸폭:+w.toFixed(0),필요한틈:Math.round(2*wf*(w/2+ro)-2*ro),닿는거리:f(co),때리는거리:f(re),기사칼:f(bl),반격못하는방향:re.filter((r,i)=>r>Math.max(bl[i],co[i]*1.05+.1)).length,설수있는수:t.boss?null:best,들판8칸안최대:field[type]||0}}
+  return R});await O.b.close()}S.close();fs.writeFileSync(process.argv[2],JSON.stringify(out,null,1));
+const A=out.지금,B=out.크기맞춤;for(const k of Object.keys(A).sort((x,y)=>A[x].몸폭-A[y].몸폭)){const a=A[k],b=B[k]||a;console.log([k,a.이름,'Lv'+a.레벨,a.우두머리?'우두머리':'',a.몸폭+'px','틈'+a.필요한틈,'닿음'+a.닿는거리.slice(0,2).join('~'),'때림'+a.때리는거리.slice(0,2).join('~')+(b.때리는거리[1]!==a.때리는거리[1]?' → '+b.때리는거리.slice(0,2).join('~'):''),'칼'+a.기사칼.slice(0,2).join('~'),'자리'+a.설수있는수+(b.설수있는수!==a.설수있는수?' → '+b.설수있는수:''),'못반격'+a.반격못하는방향+(b.반격못하는방향!==a.반격못하는방향?'→'+b.반격못하는방향:''),'들판'+a.들판8칸안최대].join(' | '))}})().catch(e=>{console.log(e);process.exit(1)});

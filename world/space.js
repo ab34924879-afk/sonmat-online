@@ -312,7 +312,7 @@ const VACP=[0,0];/* the place at the front that was given up last */
 /* where somebody last stood at the front: a gap that is just wide enough is found there at once, however the search happens to lie */
 const LEFT=[],DEATH=[];
 S.falls=0;/* how many of the ring have fallen: the way to a picked monster is looked at again (index.html, wayB) */
-const free_=m=>{const s=m._sp;s.assist=null;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){S.falls++;DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0;s.calm=0};
+const free_=m=>{const s=m._sp;s.assist=null;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){S.falls++;DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y,foot(m)]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0;s.calm=0};
 const wipe=m=>{const s=m._sp;free_(m);s.no=0;s.stop=0;s.bl=0;s.yu=0;s.cl=0;s.v=0};
 /* may m have the ground (px,py: its side there) at (x,y): on open ground, on nobody who stands, on no landing place. 0: yes, else what is wrong: 1 not a number, 2 wall, 3 a body, 4 a landing place */
 function wrong(m,x,y,px,py){if(!(isFinite(x)&&isFinite(y)&&isFinite(px)&&isFinite(py)))return 1;if(!G.free(x,y))return 2;const sk=SKIP;SKIP=null;const Q=near(x,y,NR(m),NB);SKIP=sk;for(const o of Q)if(o!==m&&stands(o)&&sep(x,y,px,py,o.x,o.y,o._sp.px,o._sp.py)<need(m,o)-.05)return 3;for(const o of AIR){const g=o._sp.g;if(o!==m&&g&&sep(x,y,px,py,g[0],g[1],g[2],g[3])<need(m,o)-.05)return 4}return 0}
@@ -449,6 +449,11 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
   for(const L of[ALL,FOLK])for(const o of L){if(o===m)continue;const q=o._sp;const g=q.air||q.on&&!q.h?q.g:null;if(q.air&&!g)continue;if(q.on&&!q.h&&!g)continue;const x=g?g[0]:o.x,y=g?g[1]:o.y,n=need(m,o),h=hyp(x-P.x,y-P.y);
     if(h<far+2.6){SP[sn]=g?g[2]:q.px;SQ[sn]=g?g[3]:q.py;if(SP[sn]||SQ[sn])allRound=false;SX[sn]=(x-y)*HW;SY[sn]=(x+y)*FY;SN[sn]=n;const nn=n*fn-.01;SNN[sn]=nn*nn;SAX[sn]=nn+abs(SP[sn]);SAY[sn]=nn+abs(SQ[sn]);SO[sn]=o;SF[sn]=full(o,Math.atan2(y-P.y,x-P.x));ST[sn]=tall(o);SS[sn]=stands(o);SH[sn]=k===2&&!rg&&SS[sn]?hyp(SX[sn]-HX,SY[sn]-HY):0;sn++}
     if((k===1&&!rg?h:hyp(x-m.x,y-m.y))<bf||k===2&&h<R+.6){BX[bn]=x;BY[bn]=y;BR[bn]=n*sl;BP[bn]=g?g[2]:q.px;BQ[bn]=g?g[3]:q.py;bn++}}
+  /* SIZE26: a big one that strikes over the heads does not stand in the way of a small one that is on its way in, nor where a small one has just fallen (DEATH, four seconds) as long as another waits: the gap is too narrow for the big one, the small one goes in */
+  let hole=null;if(SIZE26&&k===1&&s.big1&&big26(m)){const Q=[],R0=shp(m).r;let r=99;for(let i=0;i<sn;i++){const o=SO[i],q=o._sp;if(foot(o)<LARGE&&!o.t.ranged&&q.on&&!q.h&&!q.air&&q.k===1)Q.push([SX[i],SY[i],shp(o).r+R0])}
+    if(DEATH.length)for(const o of ALL)if(!o.dead&&!o.t.ranged&&foot(o)<LARGE&&!o._sp.air&&o._sp.h!==1&&hyp(o.x-P.x,o.y-P.y)<R+K.wait+2)r=Math.min(r,shp(o).r);
+    if(r<99)for(const q of DEATH){if(q[6]>=LARGE)continue;const X=(q[0]-q[1])*HW,Y=(q[0]+q[1])*FY;let ok=true;for(let i=0;i<sn&&ok;i++)ok=SO[i]._sp.on&&!SO[i]._sp.h||hyp(SX[i]-X,SY[i]-Y)>=(shp(SO[i]).r+r)*.9;if(ok)Q.push([X,Y,r+R0])}
+    if(Q.length)hole=(x,y)=>{const X=(x-y)*HW,Y=(x+y)*FY;for(const q of Q)if(hyp(X-q[0],Y-q[1])<q[2])return true;return false}}
   /* R10: only an identical geometry key can reuse the exact old initial heap.
      Every live collision/terrain check and the same UN budget still runs. */
   const ck=candidateKey(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn),cached=heapReuse(m,k,ck),reuse=!!(cached&&cached.n),geo=reuse?geometry16(cached,m,k,cm,mw,mf,mh,ff,hh):null,reach16=geo&&k===1&&G.placeReachStable===true&&G.reachStable===true;let hit16=0,miss16=0;
@@ -460,7 +465,7 @@ function place(m,k,fl){const P=G.P,s=m._sp,HW=G.HW,FY=G.HH*K.yk,dx=m.x-P.x,dy=m.
       if(no(m,x,y))continue;
       if(k===1){if(reach16){v=geo[i];if(v&12){hit16++;if(v&8)continue}else{miss16++;const bad=beyond13(m,x,y,w[3]);geo[i]=v|(bad?8:4);if(bad)continue}}else if(beyond13(m,x,y,w[3]))continue}
     }else if(!clearHere(x,y)||no(m,x,y)||k===1&&beyond13(m,x,y,w[3]))continue;
-    if(!room(x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y)||fl&&!wet(m,x,y))continue;
+    if(!room(x,y)||hole&&hole(x,y)||!G.free(x,y)||!G.los(x,y,P.x,P.y)||fl&&!wet(m,x,y))continue;
     const c=score18(w[0],m,k,rg,HW,FY,HX,HY,hm,sn,x,y,bc);
     if(c<bc){bc=c;b=[x,y]}}
   if(hit16||miss16){S.stat.r16GeoHit=(S.stat.r16GeoHit||0)+hit16;S.stat.r16GeoMiss=(S.stat.r16GeoMiss||0)+miss16}

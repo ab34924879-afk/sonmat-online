@@ -1,0 +1,12 @@
+/* node tools/r26/backrow.js 빌드폴더 무리(orc:8+ogre:1) 시드들 초 덧붙일주소 : 뒷줄 큰 몬스터가 어디서 무엇을 기다리는지 1초마다 적는다 (거리, 닿는 거리, 상태 h, 각도) */
+const L=require('../r21/lib');const[,,dir,mix,seeds,sec=30,extra='&r26size=1']=process.argv;
+(async()=>{const S=await L.serve(dir);const O=await L.open(S.port,`cls=knight&g=m&lv=30&enh=3&gfx=0&drsmin=1&space=e12${extra}`,{seed:1});
+await O.p.evaluate(()=>{window.requestAnimationFrame=()=>0;QA.crowd(1,'orc')});
+for(const seed of seeds.split(',')){const r=await O.p.evaluate(([mix,seed,sec])=>{let s=seed*7919;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const G=QA.G,P=G.P,q=x=>window.__qa(x);window.__dt=1/30;QA.clear();q('mobs.length=0;eproj.length=0;TELE.length=0');P.dead=false;P.dot=null;G.hold(null);G.target=null;G.place(344,334);q('update(window.__dt)');const L=[],spec=mix.split('+').map(x=>x.split(':'));
+ spec.forEach(([t,n],i)=>{for(let k=0;k<+n;k++){const a=(k+.5)*2*Math.PI/n+Math.random()*.3,d=3.5+i*1.5+(k%2)*.8,m=G.mk(t,P.x+Math.cos(a)*d,P.y+Math.sin(a)*d);m.st='chase';m.aggro=true;L.push(m)}});const big=spec[spec.length-1][0],o=[];
+ for(let f=0;f<sec*30;f++){P.hp=G.maxHp();P.dead=false;G.target=null;G.hold(null);for(const m of L){m.hp=m.t.hp;m.skCd=99}q('update(window.__dt)');if(f%30===29)o.push(L.filter(m=>m.type===big).map(m=>{const dx=m.x-P.x,dy=m.y-P.y,s=m._sp;return[Math.hypot(dx,dy).toFixed(2),SPACE.reach(m).toFixed(2),'h'+s.h+(s.g?'g':'')+(s.big1?'!':''),Math.round((Math.atan2(dy,dx)*180/Math.PI+360)%360),SPACE.can(m)?'닿음':'-'].join(' ')}).join(' | '))}
+ /* 끝난 자리에서, 닿는 거리 안에 몸이 들어갈 빈 곳이 있기는 한가: 5도씩, 닿는 거리에서 안쪽으로 .05칸씩 */
+ for(const m of L.filter(m=>m.type===big)){const x=m.x,y=m.y,s=m._sp,px=s.px,py=s.py,f=[];if(!SPACE.can(m))for(let a=0;a<360;a+=5){const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180);for(let d=3.2;d>.8;d-=.05){m.x=P.x+u*d;m.y=P.y+v*d;s.px=-u;s.py=-v;if(d>SPACE.reach(m))continue;let q=9;for(const o of L)if(o!==m)q=Math.min(q,SPACE.sep(m,o)/SPACE.need(m,o));const M=(window.SPACEMETA||{})[big]||{ground:64,tall:95},X=Math.abs(u-v)*d*32,Y=(u+v)*d*16;if(Y>0&&X<M.ground*.5+5&&Y<M.tall-18)q=0;/* 키 큰 몬스터는 기사의 상체를 가리는 앞자리에 서지 않는다 */if(q>=1&&SPACE.heroBody(m)>=1){f.push(a+'도 '+d.toFixed(2));break}}}m.x=x;m.y=y;s.px=px;s.py=py;o.push('못 때리는 큰 몬스터가 설 수 있는 빈 곳: '+(f.join(', ')||(SPACE.can(m)?'이미 닿음':'없음')))}
+ return o},[mix,+seed,+sec]);console.log('시드',seed);r.forEach((x,i)=>console.log(i+1,x))}
+await O.b.close();S.close()})()

@@ -1,5 +1,5 @@
 // 저장 검사 함수 checkSave(functions/index.js)를 가상 서버에서 실제로 돌려, 무엇을 찾고 되돌리는지와 저장을 잠그는 순간에 무엇을 하는지 본다
-// 저장소의 코드로 하는 시험이다. 운영에 배포된 코드가 같은지는 이 시험으로 알 수 없다
+// functions 폴더에 무엇을 넣느냐에 따라 저장소의 코드나 운영에 배포된 코드(prod/functions, 빌드 392)를 시험한다
 // 쓰기: functions 와 firestore 가상 서버를 함께 켜고 (functions/.env 에 SAVE_CHECK_MODE=flag 또는 revert) MODE=같은 값 ADMIN=firebase-admin이 깔린 node_modules node checksave.js
 process.env.FIRESTORE_EMULATOR_HOST='127.0.0.1:8080';const path=require('path'),R=require('./rules'),N=path.resolve(process.env.ADMIN)+'/firebase-admin/lib/';require(N+'app').initializeApp({projectId:R.PJ});const db=require(N+'firestore').getFirestore(),MODE=process.env.MODE,back=MODE==='revert',wait=ms=>new Promise(r=>setTimeout(r,ms)),here=f=>path.join(__dirname,f);
 let bad=0;const T=(n,ok,x='')=>{if(!ok)bad++;console.log(ok?'통과':'실패',n,x)},id=()=>'cs'+Math.random().toString(36).slice(2,10);

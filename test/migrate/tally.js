@@ -1,7 +1,7 @@
 // 대조: 저장본 뭉치 = 옮긴 것 + 떼어 둔 물건 + 그대로 둔 캐릭터 인지 센다. 옮기는 도구의 셈을 믿지 않고 원본 글자에서 따로 센다
 // 총합만 맞고 캐릭터끼리 뒤바뀐 것도 잡도록, 옮긴 캐릭터마다 원본과 하나씩 다시 견준다
 // 쓰기: SERVER=... node tally.js 묶음.json 새파일.db 결과.json
-const fs=require('fs'),{slotsOf,tok,box,SV,GX,CARRY}=require('./move'),xpu=require('./xpunit'),MS=require('./mastery'),audit=require(SV+'/audit.js'),Store=require(SV+'/store.js');
+const fs=require('fs'),{slotsOf,tok,box,SV,GX,CARRY,Char}=require('./move'),xpu=require('./xpunit'),MS=require('./mastery'),audit=require(SV+'/audit.js'),Store=require(SV+'/store.js');
 const CN={pot:'hp',pot0:'hp0',pot2:'hp2',pot3:'hp3',mpot:'mp',spot:'spd',spot0:'spd0',bpot:'boost'},CK=['pot','pot0','pot2','pot3','mpot','tp','ret','spot','spot0','bpot','anti','enh','aenh','wsafe','asafe','benh','baenh','jenh','bjenh','jsafe','ticket','aticket'];
 const add=(o,k,n)=>{o[k]=(o[k]||0)+n},num=v=>typeof v==='number'&&isFinite(v)?v:0;
 const zero=()=>({캐릭터:0,금화:0,'맡긴 금화':0,'가방과 낀 장비':0,'창고 장비':0,경험치:0,'레벨 합':0,직업:{},장비:{},강화:{},소모품:{},'맡긴 소모품':{}});
@@ -12,7 +12,7 @@ function srv(T,d){T.캐릭터++;T.금화+=d.gold;T['맡긴 금화']+=d.bank;T.�
 const flat=T=>{const o={};for(const k in T)if(typeof T[k]==='object')for(const q in T[k]){if(T[k][q])o[k+' '+q]=T[k][q]}else o[k]=T[k];return o};
 // 옮긴 캐릭터 하나: 원본에 적힌 것과 같은가. HP 기록은 원본에 있으면 글자까지 같아야 하고, 없으면 채운 목록에 있는 값이어야 한다
 const list=o=>JSON.stringify(Object.values(o).filter(Boolean).map(String).sort());
-function each(s,d,fill,apart){const bad=[],no=(k,a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))bad.push(`${k}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`)};for(const k of['nm','cls','lv','gold','learn'])no(k,s[k],d[k]);no('경험치',xpu(GX,s.lv,s.xp),d.xp);for(const k of CARRY)no('들고 온 칸 '+k,s[k],d.old&&d.old[k]);no('전직한 레벨',s.clsLv||0,d.clsLv);no('이미 오른 레벨',s.hpF>=1?s.hpF:s.lv,d.hpF);
+function each(s,d,fill,apart){const bad=[],no=(k,a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))bad.push(`${k}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`)};for(const k of['nm','cls','lv','gold','learn'])no(k,s[k],d[k]);no('경험치',xpu(GX,s.lv,s.xp),d.xp);for(const k of CARRY)no('들고 온 칸 '+k,s[k],d.old&&d.old[k]);if(Char.marks){const a=Char.marks(s.bmk),b=Char.marks(d.bmk);no('보스 증표',[a.n,a.w],[b.n,b.w])}no('전직한 레벨',s.clsLv||0,d.clsLv);no('이미 오른 레벨',s.hpF>=1?s.hpF:s.lv,d.hpF);
  const had=Array.isArray(s.hpA)&&s.hpA.length>0;if(had){no('HP 기록',s.hpA,d.hpA);if(fill)bad.push('HP 기록이 있는데 채운 목록에 있음')}else if(s.lv>1){if(!fill)bad.push('HP를 채웠는데 목록에 없음');else{no('채운 HP',fill.hpA,d.hpA);if(d.hpA.length!==s.lv-1||fill.base!==20+d.hpA.reduce((a,b)=>a+b,0))bad.push('채운 HP의 셈이 다름')}}
  const S=Array.isArray(s.store)?s.store:[],away=w=>apart.filter(x=>x.where.startsWith(w)).map(x=>x.k);no('가방',list(s.inv.bag),list([...d.bag,...away('가방')]));no('낀 장비',list(s.inv.eq||{}),list([...Object.values(d.eq),...away('낀 것')]));no('창고 장비',list(S.filter(x=>!tok(x))),list([...d.store,...away('창고').filter(x=>!tok(x))]));return bad}
 function tally(src,db,q){const{saves:docs,mastery,masteryOld}=box(src),A=zero(),B=zero();for(const d of docs){const S=slotsOf(d.data);for(const s of S||[])if(s)one(A,s)}const st=new Store(db),rows=st.db.prepare('SELECT uid,slot,data FROM chars').all();for(const r of rows)srv(B,JSON.parse(r.data));const moved=flat(B);

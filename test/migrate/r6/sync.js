@@ -27,4 +27,10 @@ const items=require(GAME+'/functions/duelstat')({hpA:[]},{eq:{}},()=>false).ITEM
  if(!hasDel)T('진짜 서버에서 캐릭터를 지우고 복귀 (게임 서버 작업의 연동 항목)',null,'이 서버에는 캐릭터 삭제가 아직 없음');else{T('진짜 서버에서 캐릭터를 지움: 멈추지 않고, 기존 저장본을 지우거나 고치지 않으며, 운영자가 정할 것으로 남김',!r.stop.length&&!to('del')&&r.gone.some(x=>x.uid==='del'&&x.open)&&v==='미완료',r.gone.map(x=>x.uid+': '+x.why));
  T('지우고 같은 칸에 새 캐릭터: 옛 캐릭터의 레벨, 직업, HP, 물건이 섞이지 않고 옛 원본은 보관',(()=>{const x=to('redo')[0],g=r.gone.find(x=>x.uid==='redo');return x.nm==='다시'&&x.lv===born.lv&&x.cls===born.cls&&J(x.hpA)===J(born.hpA)&&J(x.inv.bag)===J(born.bag)&&g&&JSON.parse(g.raw).nm==='이redo'})())}
  T('새 서버에서 쓰지 않은 캐릭터는 그대로',!to('stay')&&r.same>=1);fs.rmSync(dir,{recursive:true,force:true})}
+/* 보스 증표: 서버가 직접 세면, 옮길 때 그대로 넘어가고, 새 서버에서 얻거나 쓴 만큼 기존 저장본으로 돌아와야 한다 */
+if(!Char.marks)T('보스 증표를 옮기고 되돌림 (게임 서버 작업의 연동 항목)',null,'이 서버는 증표를 세지 않음. 원본의 값을 그대로 들고 감');else{
+ const M=Object.keys(GT.MARK_NEED),h=K.hero({lv:20,cls:'knight',store:[],inv:{eq:{},bag:['w_iron']},bmk:{n:{[M[0]]:4,[M[1]]:7},w:{[M[0]]:61000,[M[1]]:60999}}}),p=put(h),d=p.move[0].data,m=Char.marks(d.bmk);T('보스 증표: 옮긴 뒤 새 서버에서 개수와 마지막으로 받은 시간대가 같음',m.n[M[0]]===4&&m.n[M[1]]===7&&m.w[M[0]]===61000&&m.w[M[1]]===60999,m);
+ T('보스 증표: 바뀌지 않았으면 원본의 글자 그대로 돌아옴',J(BK.hero(d,h,[]).bmk)===J(h.bmk));const c=new Char('u',0,JSON.parse(J(d))),again=c.mark(M[0],61000),got=c.mark(M[0],61001),it=GT.BOSSGEAR[M[1]][0],tr=c.trade({n:'sync-mark-0001',s:c.d.ts+1,op:'mark',b:M[1],k:it},[['hunt',0]]),b=BK.hero(c.d,h,[]);
+ const src=fs.readFileSync(GAME+'/world/bossmark.js','utf8'),read=new Function('window',src.slice(0,src.indexOf('const D=()=>'))+'return{read,out}})();return window.BOSSMARK')({}),g=read.read(b.bmk);T('보스 증표: 새 서버에서 하나 얻고 다섯 개를 장비로 바꾼 것이 기존 게임에서 그대로 읽힘. 같은 시간대에는 두 번 받지 못함',!again&&got===5&&!tr.why&&g.n[M[0]]===5&&g.w[M[0]]===61001&&g.n[M[1]]===7-GT.MARK_NEED[M[1]]&&b.inv.bag.includes(it),{증표:g.n,시간대:g.w,까닭:tr.why});
+ T('보스 증표: 이상한 값은 기존 게임이 읽는 것과 같게 읽음',[{n:{[M[0]]:-3},w:'x'},{n:{[M[0]]:1.5}},{},null].every(x=>{const a=Char.marks(x),q=read.read(x);return J([a.n,a.w])===J([q.n,q.w])}))}
 K.done();

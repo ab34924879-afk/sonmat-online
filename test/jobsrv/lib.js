@@ -29,7 +29,8 @@ exports.account=async(h)=>{const id='j'+run+(n++),pw='test1234';const r=await J(
 const ARGS=['--use-gl=angle','--use-angle=swiftshader','--mute-audio','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'];
 // 강제 종료 시험용: 기기 저장이 디스크에 남는 브라우저. kill()은 브라우저를 kill -9 한다
 exports.device=async dir=>{const c=await chromium.launchPersistentContext(dir,{proxy:DEAD,viewport:{width:640,height:360},serviceWorkers:'block',args:ARGS});await wire(c);c.kill=()=>{require('child_process').execSync(`pkill -9 -f -- "[-]-user-data-dir=${dir}" || true`)};return c};
-exports.ctx=async(vp)=>{const c=await br.newContext({viewport:vp||{width:640,height:360},serviceWorkers:'block'});return wire(c)};
+/* 한 장면이 끝나면 그 장면이 연 화면을 닫는다: 열어 둔 게임이 쌓이면 컴퓨터가 느려져 뒤의 시험이 시간 초과로 실패한다 */const als=new(require('async_hooks').AsyncLocalStorage);exports.scope=async f=>{const o=[];try{return await als.run(o,f)}finally{for(const c of o)await c.close().catch(()=>0)}};
+exports.ctx=async(vp)=>{const c=await br.newContext({viewport:vp||{width:640,height:360},serviceWorkers:'block'});const o=als.getStore();if(o)o.push(c);return wire(c)};
 const wire=async c=>{c.net={off:false,err:0,cutAfter:false,holdAnswer:0,delay:0,dropAnswer:0,hang:0,log:[]};
   await c.route('**/*',async rt=>{const q=rt.request(),u=q.url().replace(/(googleapis\.com|firebasedatabase\.app)\.invalid/,'$1');if(u.startsWith(base)||/^(data|blob):/.test(u))return rt.continue();
     let t=null;if(u.startsWith('https://firestore.googleapis.com/'))t=u.replace('https://firestore.googleapis.com',`http://127.0.0.1:${PF}`).replace('/projects/sonmat-online/',`/projects/${PJ}/`);else if(/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(u))t=u.replace('https://',`http://127.0.0.1:${PA}/`);

@@ -18,5 +18,5 @@ async function scene({ ago, others = 0, keep = true }) {
 }
 (async () => { await L.up(); let n = 0;
   for (const [t, o] of [['지운 직후 되살리고 전직', { ago: 0.01 }], ['6일 23시간 뒤 되살리고 전직', { ago: 6.96 }], ['같은 이름으로 130번 더 만들고 지운 뒤, 6일째에 되살리고 전직', { ago: 6, others: 130 }], ['7일이 지난 기록은 되살아나지 않고 새로 시작', { ago: 7.01, keep: false }]]) {
-    let r; try { r = await scene(o); } catch (e) { r = { bad: [String(e.stack).slice(0, 300)] }; } if (r.bad.length) n++; console.log(r.bad.length ? '실패' : '통과', t, '|', r.cls, JSON.stringify(r.k), r.bad.join(' / ')); }
+    let r; try { r = await L.scope(() => scene(o)); } catch (e) { r = { bad: [String(e.stack).slice(0, 300)] }; } if (r.bad.length) n++; console.log(r.bad.length ? '실패' : '통과', t, '|', r.cls, JSON.stringify(r.k), r.bad.join(' / ')); }
   console.log('바깥 차단', [...L.blocked].join()); await L.down(); process.exit(n ? 1 : 0); })();

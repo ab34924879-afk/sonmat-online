@@ -113,11 +113,13 @@ const hs=m=>hsep(m,m.x,m.y,m._sp.px,m._sp.py,G.P.x,G.P.y);S.heroSep=m=>m._sp?hs(
 const h1=(m,x,y)=>{const u=x-m.x,v=y-m.y;const X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk,q=m._sp;return Math.sqrt(q.px||q.py?pt2(X,Y,q.px,q.py):X*X+Y*Y)};
 /* body against body is within arm's reach, whatever the size: the distance to it then, else 0 (index.html, rangeP) */
 /* R26. One rule for everybody: who can come no nearer because of the hero's body can strike. The engine keeps bodies apart, the game's own reach counts from middle to middle, and for four bosses the bodies met before that reach
-   began: they stood against the hero and never struck. A boss body to body with the hero strikes, from FAR (1.2 tiles) at most, never from further off than it has to stand; where its body is so wide that even that is further than FAR it presses up to there. Everywhere else the game's own reach counts, as before. ?r26boss=0: as before */
-const BOSS26=!/[?&]r26boss=0\b/.test(location.search);
-S.bossHit=m=>{const s=m._sp;return BOSS26&&!!(s&&s.in&&!s.air&&!s.fall)&&!m.t.ranged&&FAR[S.mode]>0&&cdist(m)<=FAR[S.mode]&&(hs(m)<nh(m)*K.hf*1.04+1)};
-/* and the other half of the same rule: bodies stop it only where it can strike. Until then it goes on, however wide or tall it is */
-const inFar=(m,x,y)=>!BOSS26||!m.t.boss||m.t.ranged||!(FAR[S.mode]>0)||hyp(x-G.P.x,y-G.P.y)<=FAR[S.mode]-.01;
+   began: they stood against the hero and never struck. The hero's blade already counts a body that really touches as within reach (S.contact, rangeP). A boss goes by that very same test, so neither can strike where the other cannot.
+   Two things stop a boss at the hero: the body itself, always and never further in than K.hf of it (h1), and the taller-front rule (hs), but that one only where the hero's blade reaches it already (reachB); until then it takes the last step.
+   Everywhere else the game's own reach counts, as before. ?r26boss=0: as before R26. ?r26boss=1: the first try, by the middle distance, up to 1.2 (bodies pressed into each other, and a blow from where the blade did not reach) */
+const BOSS26=+(/[?&]r26boss=([01])\b/.exec(location.search)||[0,2])[1];
+const reachB=(m,x,y)=>{const u=x-G.P.x,v=y-G.P.y;return G.arm&&hyp(u,v)-(G.bodyR?G.bodyR(m):0)<=G.arm(u,v)-.06};
+S.bossHit=m=>{const s=m._sp;if(!BOSS26||!(s&&s.in&&!s.air&&!s.fall)||m.t.ranged||!(FAR[S.mode]>0))return false;const t=hs(m)<nh(m)*K.hf*1.04+1;return BOSS26===1?cdist(m)<=FAR[S.mode]&&t:S.contact(m)>0||t&&reachB(m,m.x,m.y)};
+const inFar=(m,x,y)=>!BOSS26||!m.t.boss||m.t.ranged||!(FAR[S.mode]>0)||(BOSS26===1?hyp(x-G.P.x,y-G.P.y)<=FAR[S.mode]-.01:reachB(m,x,y)||h1(m,G.P.x,G.P.y)<nh(m)*K.hf);
 S.contact=m=>{const s=m._sp;return s&&s.in&&!s.air&&h1(m,G.P.x,G.P.y)<nh(m)*1.05+1?hyp(m.x-G.P.x,m.y-G.P.y)+.12:0};
 /* ---------- turning ----------
    The only place where a body on the ground changes its side. It turns little by little along the shorter way and stops at the last angle at which nobody is touched, so nothing is crossed half way either.

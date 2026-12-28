@@ -37,8 +37,8 @@ function where(){const l=lay();if(l)return DN[l][1];const P=E.P(),x=P.x,y=P.y;fo
   const o=regOf(cur);if(o&&R[o]){const s=SH[o].r,u=x-y,v=x+y;if(u>s[0]&&u<s[1]&&v>s[2]&&v<s[3])return o}
   let b='dawn',bd=1e9;for(const q in R){const d=Math.hypot(x-R[q].at[0],y-R[q].at[1]);if(d<bd){bd=d;b=q}}return b}
 /* ---- 그림 ---- 필요할 때 받고, 지금 지역과 마을 것만 계속 갖고 있음 */
-if(BIG)SH.t_sol=D.big.t_sol;const IM=new Map();function img(k,cb){if(isD(k))return dsheet(k);let o=IM.get(k);if(!o){const im=new Image();o={im,ok:false,cb:[]};IM.set(k,o);im.src='art/map/'+(F2[k]||k)+'.webp'+V;(im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})).then(()=>{o.ok=true;for(const f of o.cb.splice(0))f()},()=>{IM.delete(k)})}if(cb&&!o.ok)o.cb.push(cb);return o.ok?o.im:null}
-function trim(){if(!lay())DJ=null;const keep=new Set([cur,regOf(cur)]);if(!lay()&&DS.size){for(const c of DS.values())c.width=c.height=1;DS.clear()}for(const[k,o]of IM)if(o.ok&&!keep.has(k)){IM.delete(k);o.im.src=''}}
+if(BIG)SH.t_sol=D.big.t_sol;const IM=new Map();function img(k,cb){if(isD(k))return dsheet(k);let o=IM.get(k);if(!o){const im=new Image();o={im,ok:false,cb:[]};IM.set(k,o);const u='art/map/'+(F2[k]||k)+'.webp'+V,plain=()=>{im.src=u;return im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})};/* unpacked off the screen's thread: entering a region used to unpack its whole map inside one frame */(window.UNPACK?UNPACK(u).then(b=>{o.im=b},plain):plain()).then(()=>{o.ok=true;for(const f of o.cb.splice(0))f()},()=>{IM.delete(k)})}if(cb&&!o.ok)o.cb.push(cb);return o.ok?o.im:null}
+function trim(){if(!lay())DJ=null;const keep=new Set([cur,regOf(cur)]);if(!lay()&&DS.size){for(const c of DS.values())c.width=c.height=1;DS.clear()}for(const[k,o]of IM)if(o.ok&&!keep.has(k)){IM.delete(k);if(o.im.close)o.im.close();else o.im.src=''}}
 /* ---- 던전 층 지도 ---- 실제 바닥 칸을 층마다 한 번만 그려 둠. 지금 있는 층의 방과 통로만 나옴 */
 const DS=new Map(),DC={1:[150,138,170],2:[178,160,130],3:[142,152,124],4:[170,196,214]};let dk=null;
 function dkey(){const l=lay();if(!l)return dk=null;const P=E.P(),f=E.dng().f(P.x,P.y),o=dk&&dk[1]==l?dk[3]:1;return dk='d'+l+'_'+(f||o)}

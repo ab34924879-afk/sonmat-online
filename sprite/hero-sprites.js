@@ -103,21 +103,25 @@ function crop(c,S,r,cw,q,A){const R=CROP&&window.HEROBOX&&HEROBOX[S.src]&&HEROBO
   const ox=Math.max(0,Math.floor((R[0]*q-m)/8)*8),oy=Math.max(0,Math.floor((R[1]*q-u)/8)*8),w=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[2]*q+m))+ox)/8),h=cw-8*Math.floor((cw-Math.min(cw,Math.ceil(R[3]*q+u))+oy)/8);
   if(w*h>cw*cw*.92)return null;const d=document.createElement('canvas');d.width=w*S.n;d.height=h;const g=d.getContext('2d'),cx=Math.min(w,cw-ox),cy=Math.min(h,cw-oy);
   for(let k=0;k<S.n;k++)g.drawImage(c,k*cw+ox,oy,cx,cy,k*w,0,cx,cy);return{c:d,w,h,ox,oy}}
-function load(S){if(S.started)return;S.started=true;S.ready=false;const im=new Image();im.decoding='async';
-  im.onload=()=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
+function load(S){if(S.started)return;S.started=true;S.ready=false;const src='art/characters/'+S.src+'?v=465';/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
+  const cut=im=>{/* cut the sheet into one strip per direction, shrunk once to what the screen can show */
     /* b445 sharp sets (elf first, as the sample): the strip is cut at the size the figure really has on screen (field zoom included),
        not at the 1x field size, so a 1080p/1440p PC no longer stretches a ~70 px strip to ~150 px (the blur); phones keep at least the old size */
-    const q0=HQ*Math.min(dpr,2)*1.3/S.B,q=Math.min(1,S.hd?Math.max(q0,HQ*zoomNow()*Math.min(dpr,2)*1.05/S.B):q0),cw=Math.round(S.C*q);S.q=cw/S.C;S.strips=[];
-    for(let r=0;r<8;r++){const c=document.createElement('canvas');c.width=cw*S.n;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+    const q0=HQ*Math.min(dpr,2)*1.3/S.B,q=Math.min(1,S.hd?Math.max(q0,HQ*zoomNow()*Math.min(dpr,2)*1.05/S.B):q0),cw=Math.round(S.C*q);S.q=cw/S.C;const L=S.strips=[];
+    /* a few directions at a time (4 ms, then the next frame): a sheet first asked for by a blow used to be cut whole in the middle of the fight.
+       S.ready stays false until all eight are in, so the approved swing plays meanwhile, as it always did while a sheet was loading */
+    let r=0;const part=()=>{const t0=performance.now();for(;r<8;r++){if(S.strips!==L){if(im.close)im.close();return}/* the set was dropped meanwhile */if(r&&performance.now()-t0>4){setTimeout(part,12);return}const c=document.createElement('canvas');c.width=cw*S.n;c.height=cw;const g=c.getContext('2d');g.imageSmoothingQuality='high';
       /* b408: per-frame fixes measured ahead of time (sprite/walkcalm.js, tools/build_walkcalm.py), so nothing is measured on the phone */
       const A=S.calm&&window.WALKCALM&&WALKCALM[S.src]&&WALKCALM[S.src][r];
       if(A){const fy=(202+(S.C-222))*q;for(let k=0;k<S.n;k++){const a={s:A[k][0],dx:A[k][1]};g.save();g.beginPath();g.rect(k*cw,0,cw,cw);g.clip();
           g.drawImage(im,k*S.C,r*S.C,S.C,S.C,k*cw+a.dx*q,fy*(1-a.s),cw,cw*a.s);g.restore()}}
       else g.drawImage(im,0,r*S.C,S.C*S.n,S.C,0,0,cw*S.n,cw);
       const B=crop(c,S,r,cw,q,A),d=B?B.c:c,e=RIM?(SOFTRIM?rimSoft(d):rim(d,cw,S.hd&&!COARSE)):d;if(B)e.box={ox:B.ox,oy:B.oy,s:cw};if(e!==c)c.width=0;if(B&&e!==d)d.width=0;
-      S.strips.push(B?{c:e,w:B.w,h:B.h,ox:B.ox,oy:B.oy}:{c:e,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true};
+      L.push(B?{c:e,w:B.w,h:B.h,ox:B.ox,oy:B.oy}:{c:e,w:cw,h:cw,ox:0,oy:0})}S.rt=performance.now();S.ready=true;if(im.close)im.close()};part()};
+  const plain=()=>{const im=new Image();im.decoding='async';im.onload=()=>{im.decode?im.decode().then(()=>cut(im),()=>cut(im)):cut(im)};
   im.onerror=()=>{S.bad=true;console.warn('KSPR: sheet failed to load',S.src)};
-  im.src='art/characters/'+S.src+'?v=465'}/* b438 slimmer adult proportions, b450 knights and mages a little slimmer (tools/build_slim.py) */
+  im.src=src};
+  if(window.UNPACK&&UNPACK.on)UNPACK(src).then(cut).catch(plain);else plain()}
 const SETS={};
 /* stepK: walk phase x stepK / PI counts footfalls of the drawn walk (two per stride), so step sounds and dust land on the drawn steps */
 const K={on:true,mode,H:HQ,n:0,sets:SETS,calm:CALM,stepK:RATE*9};

@@ -13,6 +13,7 @@
 - 무기 보기 (`ui/wpnview.js` v4): 무기마다 모든 동작 그림을 합친 넓이로 배율 하나를 정하고 가장자리에서 5px 띄움.
 - 마지막 시험에서 새로 찾아 고친 것: 조이스틱을 누른 채 다른 손으로 안내의 단추를 누르면 듣지 않던 것(`ui/jobwin.js`), 화면을 돌리면 조작부가 늦게 자리를 잡아 안내가 잠깐 겹친 채 남던 것(`world/mastery.js` v8), 360x568에서 전직 창 단추가 잘리던 것.
 - 되돌리기 시험(`test/squire/mix.js`): 스위치만 끄면 모두 그대로. 새 장비를 모르는 정식 689로 저장하면 솔빛 장비와 초보자 무기가 사라짐(B-284).
+- 뒤에 더 고친 것(캐릭터 이전 시험에서 알려 줌, 0075d85 다음): 마지막 처치 묶음을 1레벨에 보낸 뒤 레벨이 올라 지워진 캐릭터를 복구하면 기록이 저절로 이어지지 않던 것. 떼어 낼 때 지우기 전 저장의 레벨을 적음(`functions/mastery.js` `saved`). 규칙 69, 무작위 20만 판 어긋남 0, 가상 서버 37 + 21 + 32 통과.
 - 시험 도구: `functions/mastery.fuzz.js`, `firebase/trial/watch.test.mjs`, `test/jobsrv/delay.js`, `test/jobsrv/device.js`, `test/squire/`(cover, frames, pants, same). 실행 방법은 각 파일 첫 줄.
 - 확인: 결과 숫자는 `/mnt/project-files/squire-skill-v1/패키지-검수/84점-반영/`의 대조표.
 - 남은 것: 실제 휴대폰, 엄지 조작, 사람의 비교 사냥은 미검수. 견습 상점 판매와 값, 정식 Firebase 규칙과 함수는 운영자 결정 뒤.

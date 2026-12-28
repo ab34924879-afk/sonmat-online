@@ -63,6 +63,9 @@ ok('얻은 칭호 고르기', pick(full([0, 300, 0, 0, 0]), 12).out.sel === 12);
   ok('운영자 되돌리기: 다른 이름이나 7일 뒤는 거절', M.revive(low, 0, { nm: '남', lv: 1 }, lid, T + DAY) === null && M.revive(low, 0, { nm: '초보', lv: 1 }, lid, T + 8 * DAY) === null);
   const O = (id, lv, k, end) => ({ id, born: 1, nm: '겹침', lv, k: [0, k, 0, 0, 0], sel: 0, at: 1, end }), two = add({ v: 1, s: {}, old: [O('a', 4, 50, T), O('b', 6, 70, T + 5)] }, [0, 1, 0, 0, 0], 1, S2, T + MIN, { nm: '겹침', lv: 6 });
   ok('같은 이름을 두 번 지웠으면 가장 최근 것이 돌아옴', two.id === 'b' && two.k[1] === 71 && two.d.old[0].id === 'a'); }
+// 마지막 묶음을 1레벨에 보낸 뒤 레벨이 올라 지워진 캐릭터 (캐릭터 이전 시험에서 찾음)
+{ const T = 1.8e12, up = { nm: '늦오름', lv: 5 }, d = M.saved(add(null, [0, 7, 0, 0, 0], 1, S1, T, { nm: '늦오름', lv: 1 }).d, [up, null, null], [null, null, null], T + MIN), id = d.old[0].id;
+  const b = add(d, [0, 1, 0, 0, 0], 1, S2, T + 2 * MIN, up); ok('1레벨에 마지막 묶음을 보내고 5레벨에 지웠어도 복구하면 이어짐', d.old[0].lv === 5 && b.id === id && b.k[1] === 8); }
 // 게임이 보낸 이름과 레벨은 기록하지 않는다
 { const x = add(null, [0, 1, 0, 0, 0], 1, S1, T, H, 0, { lv: 39 }); ok('부풀려 보낸 레벨은 저장되지 않음', x.d.s[0].lv === 5); ok('남의 이름을 보내면 더하지 않음', add(null, [0, 1, 0, 0, 0], 1, S1, T, H, 0, { nm: '남' }).why === 'wait'); }
 for (const [n, d] of [['빈 문서', {}], ['s가 글자', { s: 'x' }], ['숫자 대신 글자', { s: { 0: { nm: '리온', k: ['a', 3] } } }], ['모르는 칭호', full([0, 5, 0, 0, 0], { sel: 77 })]]) ok('망가진 기록이어도 접속됨: ' + n, get(d).ok && get(d).k.every(Number.isInteger) && get(d).sel === 0);

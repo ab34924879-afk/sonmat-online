@@ -77,7 +77,7 @@
     const mine = (r, h) => !!(r && h && same(r, h)), live = o => cur && cur.some(c => c && fits({ nm: o.nm, lv: o.lv, end: at }, c, at));
     for (const x of X) { const b = before[x]; if (!b || after[x] && same(b, after[x])) continue;
       const y = [x, ...X].find(y => d.s[y] && d.s[y].nm === b.nm && (y === x || !(cur && mine(d.s[y], cur[y])))), r = d.s[y];
-      if (r) { if (r.on >= at || r.at > at || live(r)) continue; shelve(d, y, at); ch = true; if (r.k.some(v => v)) continue; }
+      if (r) { if (r.on >= at || r.at > at || live(r)) continue; r.lv = Math.max(r.lv, b.lv); /* 마지막 묶음 뒤에 오른 레벨: 1로 남으면 복구한 캐릭터로 알아보지 못한다 */ shelve(d, y, at); ch = true; if (r.k.some(v => v)) continue; }
       const o = last(d.old, b); if (o && o.end < at) { o.end = at; ch = true; } }
     for (const x of X) { const a = after[x], c = cur && cur[x]; if (!a || before[x] && same(before[x], a) || !c || !same(a, c)) continue;
       const now = d.s[x], got = mine(now, c); if (got && (now.born <= at || c.lv < BACK_LV)) continue;

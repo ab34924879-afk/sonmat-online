@@ -9618,9 +9618,9 @@ const NET=(()=>{
             if(z.i==nw&&here(c)&&!P.dead&&!(window.DUEL&&DUEL.on)&&pa===c.pid&&!(o&&o.v.pa&&o.v.pa!==c.pid)&&Math.hypot(P.x-c.z.x,P.y-c.z.y)<c.z.R)take(id,z.i);else newId(k,c.t+z.i*1000)}
           if(z.i>=c.z.c&&![...taking].some(k=>k.startsWith(id+'#'))){zones.delete(id);newId(id,c.t);save();done.set(id,id)}}
         if(CLOUD.clean)safe=kept;
-        /* the server function sleeps between calls and needs a moment to wake. A healer about to heal (a party member picked, or hurt and near) wakes it, at most once in 25 s and
+        /* the server function sleeps between calls and needs a moment to wake. A healer about to heal (a party member picked, or hurt and near) wakes it, at most once in 20 s and
            only when it was not used in that time. It changes nothing and is no heal */
-        if(n-callT>25000&&ses&&!busy&&pa&&P.cls=='mage'&&!document.hidden&&wKind()=='staff'){let u=typeof PSEL!='undefined'&&PSEL;if(!u)for(const o of others.values())if(inParty(o)&&o.v.h<75&&Math.hypot(o.dx-P.x,o.dy-P.y)<12){u=1;break}if(u)call({a:'warm'}).catch(()=>{})}
+        if(n-callT>20000&&ses&&!busy&&pa&&P.cls=='mage'&&!document.hidden&&wKind()=='staff'){let u=typeof PSEL!='undefined'&&PSEL;if(!u)for(const o of others.values())if(inParty(o)&&o.v.h<75&&Math.hypot(o.dx-P.x,o.dy-P.y)<12){u=1;break}if(u)call({a:'warm'}).catch(()=>{})}
         if(hq().length&&n-askT>askW)settle();
         if(n-sigT>2000){sigT=n;procAll();for(const[id,k]of done)if(k===''||CLOUD.holds(k)){if(k)tr('saved',id);done.set(id,null);url(`heal/${SRV()}/${me()}/m/${encodeURIComponent(id)}`).then(u=>fetch(u,{method:'DELETE'})).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(done.get(id)===null)done.set(id,k)})}else if(k===null&&done.size>60)done.delete(id);
           if(ses&&pa&&!CLOUD.pending&&sheet()!==sigS)line=line.then(fresh)}},

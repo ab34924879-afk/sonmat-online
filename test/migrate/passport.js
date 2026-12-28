@@ -1,10 +1,11 @@
 // 이전 증명서: 새 저장 파일 안에 어느 원본 묶음, 어느 HP 등록부, 어느 빌드와 성장표로 만들었는지 적어 둔다
 // 복귀할 때 네 가지가 모두 맞는지 먼저 보고, 하나라도 다르면 어떤 계정에도 쓰지 않는다. 옮긴 직후의 모습도 함께 두어 무엇이 바뀌었는지 이 파일만으로 안다
 const fs=require('fs'),path=require('path'),C=require('crypto'),{sha}=require('./safe'),MS=require('./mastery'),J=JSON.stringify,/* 기준 게임: 이전할 때 유저들이 쓰는 빌드의 파일이 있는 폴더. 주지 않으면 이 저장소의 것 */GAME=()=>path.resolve(process.env.GAME||path.join(__dirname,'../..'));
-const box=B=>Array.isArray(B)?{saves:B,growth:[],mastery:[],masteryOld:[]}:{saves:B.saves,growth:B.growth||[],mastery:B.mastery||[],masteryOld:B.masteryOld||[]};
+/* 숙련 2판의 네 가지. 없던 때의 묶음은 빈 것으로 읽는다 */const v2=B=>({chars:B.chars||[],runs:B.runs||[],jobs:B.jobs||[],regs:B.regs||[]});
+const box=B=>Array.isArray(B)?{saves:B,growth:[],mastery:[],masteryOld:[],...v2({})}:{saves:B.saves,growth:B.growth||[],mastery:B.mastery||[],masteryOld:B.masteryOld||[],...v2(B)};
 const print=B=>sha(MS.J(box(B)));
-/* 저장본 한 건의 표시: 아이디, 글자, 저장 시각, 문서가 마지막으로 바뀐 시각, 되돌린 표시(rv), 운영자가 고친 표시(gm) */
-const mark=s=>[s.id??null,sha(String(s.data)),s.t??null,s.ut??null,s.rv?1:0,s.gm?1:0];
+/* 저장본 한 건의 표시: 아이디, 글자, 저장 시각, 문서가 마지막으로 바뀐 시각, 되돌린 표시(rv), 운영자가 고친 표시(gm), 저장 모양의 판 번호(b) */
+const mark=s=>[s.id??null,sha(String(s.data)),s.t??null,s.ut??null,s.rv?1:0,s.gm?1:0,s.b??null];
 const build=()=>String(process.env.BUILD||fs.readFileSync(GAME()+'/version.txt','utf8')).trim();
 /* 값의 뜻을 정하는 표들의 지문 */
 const tables=()=>{const SV=path.resolve(process.env.SERVER||path.join(__dirname,'../../server')),{xpNeed}=require('./prod/functions/check');return{빌드:build(),'서버 성장표':sha(require(SV+'/gen/char.js').XPN).slice(0,16),'기존 성장표':sha(Array.from({length:49},(_,i)=>xpNeed(i+1))).slice(0,16),'HP 성장':require('./hpfill').RULE,아이템:sha(MS.J(require(GAME()+'/functions/duelstat')({hpA:[]},{eq:{}},()=>false).ITEMS)).slice(0,16)}};

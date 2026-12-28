@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script async src="world/dk1.js?v=4"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
+<script async src="world/dk1.js?v=5"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
@@ -931,6 +931,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* 폰 세로 화면을 가로와 같은 디자인으로 (ui/port3.css). ?port3=0 이면 예전 금색 세로 화면 */if(!/[?&](uihq|port3)=0\b/.test(location.search)&&['hot10c','iron2'].every(k=>document.documentElement.classList.contains(k))){document.documentElement.classList.add('port3');document.write('<link rel="stylesheet" href="ui/port3.css?v=1">')}</script>
 <script>/* 가로 폰의 캐릭터 만들기 배치 (ui/crwide.css). ?crwide=0 이면 예전 배치 */if(!/[?&]crwide=0\b/.test(location.search)){document.documentElement.classList.add('crw');document.write('<link rel="stylesheet" href="ui/crwide.css?v=1">')}</script>
 <script>/* Character selection R3; ?entry3=0 keeps R2. */if(document.documentElement.classList.contains('e2')&&!/[?&]entry3=0\b/.test(location.search)){document.documentElement.classList.add('e3');document.write('<link rel="stylesheet" href="ui/entry3.css?v=1">')}</script>
+<script>/* 캐릭터 선택창 R3 (ui/entry4*.css, js). ?entry4=0 이면 이전 선택창, ?slots=3 이면 세 칸 */if(document.documentElement.classList.contains('e3')&&!/[?&]entry4=0\b/.test(location.search)){const C=document.documentElement.classList;C.add('e4');document.write('<link rel="stylesheet" href="ui/entry4.css?v=5"><script src="ui/entry4.js?v=8"><\/script>');if(!/[?&]slots=3\b/.test(location.search))C.add('slots2');C.add('r2');document.write('<link rel="stylesheet" href="ui/entry4-font.css?v=1"><link rel="stylesheet" href="ui/entry4-r2.css?v=2"><script src="ui/entry4-r2.js?v=2"><\/script>')}</script>
 <link rel="stylesheet" href="ui/shop.css?v=603"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=608"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <link rel="stylesheet" href="ui/shopcmp.css?v=659"><!-- b659 상점 비교 한 줄 -->
@@ -1069,7 +1070,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
   ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
   var TIPS=['자동사냥은 없어요. 한 번의 클릭과 한 걸음의 거리가 그대로 실력이 됩니다.','밤이 오면 언데드 몬스터가 더 강해져요. 해가 뜨면 다시 약해집니다.',
     '무기와 방어구는 지금 +3까지 강화할 수 있고, 강화는 반드시 성공해요. 강화 주문서는 약초상에서 팔아요.','레벨 10이 되면 여명기사, 숲그림자, 별술사 가운데 하나로 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
-    '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 3개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
+    '레벨 10부터는 쓰러지면 현재 경험치의 10%를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 2개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 누른 채 살짝 끌었다 놓으면, 움직이거나 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
   /* b654: pictures of the towns as they look now, one wide (1920x1080) and one tall for an upright phone (1080x2340, drawn 1:1); ?ld2=0 shows the b488 ones */
@@ -1266,7 +1267,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
   </form></div>
 <div class="ov" id="polOv" hidden role="dialog" aria-label="약관 및 정책"><div class="pnl polP"><div class="ph"><h3>약관 및 정책</h3><button class="x" id="polX" type="button" aria-label="닫기">닫기</button></div><div class="polT"><button type="button" data-p="terms">이용약관</button><button type="button" data-p="privacy">개인정보 처리방침</button><button type="button" data-p="rules">운영정책</button></div><div id="polB" tabindex="0"></div><p class="polF"><a id="polLink" href="policy/terms.html" target="_blank" rel="noopener">새 창에서 열기</a></p></div></div>
 <div class="ov dk" id="srvOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">서버 선택</h2><div class="dkOrn" id="srvWho"></div><div id="srvL"></div><p class="csHint">같은 서버에 있는 모험가끼리 서로 보이고 함께 다닐 수 있어요. 캐릭터는 모든 서버에서 함께 써요.</p></div></div>
-<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csIntro"><b>돈보다 노력, 자동보다 손맛.</b><br>견습 모험가로 시작해 <b>레벨 10에 전직</b>하며 내 손으로 강해져요.</p><p class="csHint">한 계정에 캐릭터를 3개까지 키울 수 있어요. 여명기사·숲그림자·별술사를 하나씩 키워 보세요.</p></div></div>
+<div class="ov dk" id="slotOv" hidden><div class="dkEmb"></div><div class="box"><h2 class="dkLogo">캐릭터 선택</h2><div class="dkOrn" id="slotWho"></div><div id="slotL"></div><p class="csIntro"><b>돈보다 노력, 자동보다 손맛.</b><br>견습 모험가로 시작해 <b>레벨 10에 전직</b>하며 내 손으로 강해져요.</p><p class="csHint">한 계정에 캐릭터를 2개까지 키울 수 있어요. 여명기사·숲그림자·별술사 가운데 골라 키워 보세요.</p></div></div>
 <div class="ov dk crt" id="start">
   <div class="dkEmb"></div>
   <div class="box">
@@ -1314,7 +1315,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="fieldfx/gearmark.js?v=623"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=694"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=684"></script><script src="fieldart/fieldart.js?v=675"></script>
@@ -8443,9 +8444,9 @@ const SOL=[0,1,1,1,1,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1
 var OBSTON=false;
 /* 지하던전 1층(새 그림): 바위 칸이라도 그려진 난간과 벽 안쪽이면 걸을 수 있는 바닥. 그림과 같은 곡선을 씀 (world/dk1.js). 그림을 못 받았거나 ?dk1=0이면 예전처럼 칸대로 */
 const dk1On=y=>DLAY===1&&y<176*WSC&&!!window.DK1&&DK1.ready();
-const dk1Open=(x,y)=>dk1On(y)&&DK1.open(x,y,{T,DUN,N,CAVE,end:176*WSC})&&!dk1Slit(x,y);
-/* 바위나 기둥과 벽 사이의 실틈은 막아 둠: 비집고 들어가 끼거나 맞지 않는 자리가 됨 */
-const dk1Slit=(x,y)=>{for(const[a,b]of[[-.15,0],[.15,0],[0,-.15],[0,.15]]){const q=id(Math.floor(x+a),Math.floor(y+b));if(SOL[O[q]]===1&&T[q]!==CAVE)return true}return false};
+const dk1Open=(x,y)=>dk1On(y)&&DK1.open(x,y,{T,DUN,N,CAVE,end:176*WSC});
+const dk1In=(x,y)=>DK1.line(x,y,{T,DUN,N,CAVE,end:176*WSC});
+const dk1Rock=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&T[id(Math.floor(x),Math.floor(y))]===CAVE;
 function solid(x,y){if(window.HOMES&&!DLAY){const s=HOMES.solid(x,y);if(s>=0)return s==1}{const s=window.SHOPW?SHOPW.solid(x,y):-1;if(s>=0)return s==1}if(window.SBRIDGE&&!DLAY){const s=SBRIDGE.solid(x,y);if(s>=0)return s==1}if(NEWDAWN&&!DLAY&&(NEWTOWN.cover.hit(x,y)||OBSTON&&NEWTOWN.propsHit?.(x,y)))return true;const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j);if(O[q]==1||O[q]==20||O[q]==23||O[q]==35)return Math.hypot(x-i-.5,y-j-.5)<.2;if(OBSTON&&(O[q]==28||O[q]==40)&&Math.hypot(x-i-.5,y-j-.5)<.18)return true;if(O[q]==34)return mWallAt(x,y);return T[q]==WATER&&O[q]!=27||T[q]==LAVA||T[q]==CAVE&&!dk1Open(x,y)||SOL[O[q]]==1}
 const town0=(x,y)=>DOCKZ.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(x-IKV.x,y-IKV.y)<IKVR||Math.hypot(x-C,y-C)<VR||Math.hypot(x-HV.x,y-HV.y)<HVR||Math.hypot(x-DW.x,y-DW.y)<DWR||Math.hypot(x-DV.x,y-DV.y)<DVR||Math.hypot(x-IPE.x,y-IPE.y+1.6)<3.1||Math.hypot(x-IVC.x,y-IVC.y)<IVR;
 /* b386 speed: town() is asked a few million times while monsters are placed at load (and four times per step for every walking monster).
@@ -8542,7 +8543,7 @@ function npcBodyHit(x,y,r,x0=x,y0=y){
   }
   return false
 }
-function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(solid(x+a,y+b))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */const dk=dk1On(y);if(dk&&dk1Rock(x,y)&&!dk1Open(x,y))return false;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(dk&&dk1Rock(x+a,y+b)?!dk1Open(x+a/2,y+b/2)/* 난간과 벽에는 발이 닿을 만큼 바싹 */:solid(x+a,y+b)&&(!dk||solid(x+a/2,y+b/2)))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
 const dk1Edge=(x,y)=>dk1On(y)&&[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].some(([a,b])=>{const i=Math.floor(x+a),j=Math.floor(y+b);return i<0||j<0||i>=N||j>=N||T[id(i,j)]==CAVE});
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
@@ -8551,6 +8552,8 @@ function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(
   if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
   /* b506: the hero's square foot could wedge on a round post (lamp, sign) when walking straight at it, both axes blocked.
      Then try the step turned 35° or 63° either way, so the hero slips round the post; only next to a post, so walls and doorways behave as before */
+  /* 1층: 비스듬한 좁은 목에서는 가로나 세로로 따로 밀면 막히므로 가려던 방향 그대로. 벽이 뾰족하게 만나는 곳의 머리카락 같은 틈(.13칸, 4px 아래)은 넘어감. 길 사이의 벽은 .5칸이 넘어 해당 없음 */
+  if(e===P&&!mob&&(dx||dy)&&e.x===x0&&e.y===y0&&dk1On(y0)){const l=Math.hypot(dx,dy);for(const h of[l,.07,.13])if(h>=l&&free(x0+dx/l*h,y0+dy/l*h,r,mob,x0,y0)){e.x=x0+dx/l*h;e.y=y0+dy/l*h;return}}
   if(e===P&&!mob&&e.x===x0&&e.y===y0&&(dx||dy)&&(postNear(x0,y0)||dk1Edge(x0,y0)/* 1층의 굽은 난간과 벽: 비스듬히 밀면 걸리지 않고 따라 걸음 */))for(const t of[.6,-.6,1.1,-1.1]){const c=Math.cos(t),s=Math.sin(t),ax=(dx*c-dy*s)*.8,ay=(dx*s+dy*c)*.8;if(free(x0+ax,y0+ay,r,mob,x0,y0)){e.x=x0+ax;e.y=y0+ay;break}}}
 function zoneOf(x,y){if(NEWDAWN&&!DLAY){const z=NEWTOWN.zone(x,y);if(z)return z}if(P.raft&&x===P.x&&y===P.y)return'솔빛 해협 · 여객선';if(P.voy&&P.voy.air&&x===P.x&&y===P.y)return'비행선 위';if(Math.hypot(x-AP.x,y-AP.y)<4.2)return'여명 비행장';if(Math.hypot(x-DW.x,y-DW.y)<DWR+.6)return'여명의 마을';if(Math.hypot(x-DV.x,y-DV.y)<DVR+.6)return'붉은모래 마을';if(Math.hypot(x-HV.x,y-HV.y)<HVR)return'바람항 (나루 마을)';{const f=dunF(x,y);if(f)return f==1?'어둠의 지하던전 1층':'어둠의 지하던전 2층'}{const f=sdnF(x,y);if(f)return f==1?'솔빛 던전 1층 · 버려진 갱도':'솔빛 던전 2층 · 지하 수맥'}{const f=fcvF(x,y);if(f)return FCN[f-1]}if(!DLAY&&Math.hypot(x-FCE.x-.5,y-FCE.y-.5)<5)return'서리 던전 입구';if(!DLAY&&Math.hypot(x-SE.x-.5,y-SE.y-.5)<3.5)return'솔빛 던전 입구';if(DLAY==2){const f=towF(x,y);if(f)return`용기의 탑 ${f}층 · ${TFL[f-1].n}`}else if(x>=0&&y>=0&&x<N&&y<N&&TWR[id(x|0,y|0)])return Math.hypot(x-TE.x-.5,y-TE.y-.5)<7?'용기의 탑 입구':'용기의 평원';if(x>=0&&y>=0&&x<N&&y<N){const q=id(Math.floor(x),Math.floor(y));if(ISL[q]==2)return Math.hypot(x-IKP.x,y-IKP.y)<3.4?'서리 왕국 비행선 승강장':Math.hypot(x-IKV.x,y-IKV.y)<IKVR?'서리성 마을':Math.hypot(x-IKT.x,y-IKT.y)<6.5?'서리 여왕의 왕좌':dIKL(x,y)<5.8?'빙결 호수':y<IKV.y-12*WSC||x>176*WSC?'얼어붙은 숲':'서리 설원';if(PIERM[q])return ISL[q]?'화염의 섬 선착장':'바람항 선착장';if(ISL[q])return Math.hypot(x-IVC.x,y-IVC.y)<IVR?'잿불 마을':Math.hypot(x-VC.x,y-VC.y)<6.5?'불타는 분화구':Math.hypot(x-FNEST.x,y-FNEST.y)<17?'화염의 섬 · 잿날개 둥지':'화염의 섬';if(SEA[q])return'잿빛 바다'}if(isle1(x,y)&&town(x,y))return'솔빛 마을 (초보자 마을)';if(x>=0&&y>=0&&x<N&&y<N&&isle1(x,y))return Math.hypot(x-S1C.x-22*WSC,y-S1C.y-2*WSC)<9*WSC?'오크 정찰 야영지':Math.hypot(x-C,y-C)<21*WSC?'이끼 들판':x<C-10*WSC?'솔빛 거미 숲':y<C-12*WSC?'솔빛 들녘':'가시덤불 숲';if(x>=0&&y>=0&&x<N&&y<N&&DUN[id(x|0,y|0)])return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거미 숲 (남쪽)';if(Math.hypot(x-WWD.x,y-WWD.y)<12*WSC)return Math.hypot(x-WWD.x,y-WWD.y)<6?'은빛 달의 제단':'달빛 늑대인간 언덕';{const X=x/WSC,Y=y/WSC;if(X<WS&&Y<62+WS)return X>=WS-20&&Y>=WS?'여명의 들녘 (서쪽)':'거미 숲';if(Y<WS&&X<62+WS)return Y>=WS-20&&X>=WS?'여명의 들녘 (북쪽)':'늑대 고원'}if(x>=(131+WS)*WSC)return Math.hypot(x-GF.x,y-GF.y)<6?'거신의 용광로':'골렘 공방';if(x>=(113+WS)*WSC&&y>=(31+WS)*WSC)return Math.hypot(x-GB.x,y-GB.y)<6.5?'거인의 안식처':'거인족 무덤';if(x>=(64+WS)*WSC&&y>=(64+WS)*WSC)return Math.hypot(x-DS.x,y-DS.y)<6?'모래바람 오아시스':Math.hypot(x-DT.x,y-DT.y)<8?'잊힌 사막 신전':'불모의 사막';if(x>=(64+WS)*WSC&&y<(62+WS)*WSC)return Math.hypot(x-OC.x,y-OC.y)<8.5?'오크 야영지':'오크 벌판';if(y>=(64+WS)*WSC&&x<(62+WS)*WSC)return Math.hypot(x-DK.x,y-DK.y)<6.5?'지하던전 입구':'거친 땅';if(Math.hypot(x-RU.x,y-RU.y)<RUR+.5)return'무너진 감시탑';return y>130*WSC?(x<133*WSC?'거친 땅':'먼 땅'):'여명의 들'}
 
@@ -9584,8 +9587,8 @@ function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
-function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.ms)MSHOT.hit(q,time,P.hp>=h0);if(q.k=='sting'&&window.FX2)FX2.splash((q.fx-q.fy)*HW,(q.fx+q.fy)*HH);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>(q.k=='sting'?.78:1.1)/* a sting flies 7 tiles, the rest 9.9 */||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
-  if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,1,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.ms)MSHOT.hit(q,time,P.hp>=h0)}eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
+function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(!q.past&&Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.ms)MSHOT.hit(q,time,P.hp>=h0);if(q.k=='sting'&&window.FX2)FX2.splash((q.fx-q.fy)*HW,(q.fx+q.fy)*HH);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>(q.k=='sting'?.78:1.1)/* a sting flies 7 tiles, the rest 9.9 */||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
+  if(L<=sp+.2&&!q.k.includes('bolt')&&!P.dead&&!town(P.x,P.y)&&!q.m.dead&&MOBMISS.roll(q.m)){/* 빗나간 화살은 옆으로 스쳐 지나감 */MOBMISS.show();const a=Math.atan2(ey,ex)+(R()<.5?-.16:.16);q.fx=Math.cos(a);q.fy=Math.sin(a);q.past=1;q.t=.8;continue}if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,1,q.k=='bolt'||q.k=='fbolt'?1:0,1)/* 빗나감은 위에서 이미 정함 */;if(q.ms)MSHOT.hit(q,time,P.hp>=h0)}eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
 function faceTo(m){const dx=m.x-P.x,dy=m.y-P.y;P.fx=dx-dy;P.fy=(dx+dy)/2}
 /* guards are only hit on purpose: auto-targeting, area attacks and chained procs skip them unless they are already fighting you */
 const calm=m=>m.t.guard&&!m.aggro;
@@ -10011,8 +10014,19 @@ const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrRes
 /* monster MR: bosses and spell casters carry it, brutes have none */
 function mobMR(t){if(t.mr!=null)return t.mr;const lv=t.lv||1,sk=(typeof MSK!='undefined'&&MSK[Object.keys(MT).find(k=>MT[k]===t)])||[],cast=t.bolt||t.fire||sk.includes('mark')||sk.includes('nova');
   return t.mr=t.boss?Math.round(12+lv*.7):cast?Math.round(6+lv*.45):0}
-function hurt(m,k=1,mag=0){if(P.voy)return;
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-mrCut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+/* 몬스터 기본 공격(근접, 화살)의 빗나감. AC가 낮을수록(방어 점수가 높을수록) 잘 빗나가고, 몬스터가 나보다 높으면 덜 빗나감.
+   예고하고 쓰는 큰 기술(k가 1이 아님), 마법, 독침, 경비병은 빗나가지 않음. 기본은 b(중간). 끄기 ?acmiss=0, 비교용 a(약하게), c(강하게) */
+const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};let q=new URLSearchParams(location.search).get('acmiss')||'b',said=-9;const mk=+new URLSearchParams(location.search).get('mrk')||40;const M={get on(){return!!T[q]},
+  /* 몬스터 마법이 MR로 줄어드는 비율. 기본 40이라 같은 MR로 결투(60)보다 많이 줄임. 예전 값은 ?mrk=60. 결투와 저주 저항은 mrCut, mrResist 그대로 */
+  mrk:mk>=20&&mk<=60?mk:0,mcut(v){return M.mrk?Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+M.mrk)):mrCut(v)},get id(){return q},set(v){q=v||''},
+  /* lv: 몬스터 레벨, boss: 우두머리는 절반만 빗나감 */
+  pct(lv,boss){const[b,k,cap]=T[q]||[0,0,0];if(!cap)return 0;const v=Math.min(cap,Math.max(.01,b+k*Math.max(0,defP())+.01*Math.max(-10,Math.min(10,P.lv-lv))));return boss?v/2:v},
+  n:[0,0],/* 기본 공격 횟수, 빗나간 횟수 (시험판 표시용) */
+  roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
+  /* 여러 마리에게 둘러싸여도 글자는 1초에 한 번 */
+  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;float(P.x,P.y,'빗나감','#dfe6ee','sm');SND.play('miss')}};return M})();
+function hurt(m,k=1,mag=0,sure=0){if(P.voy)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
   if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:'현재 경험치의 10%를 잃습니다.'}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
@@ -10678,7 +10692,7 @@ $('escQuit').onclick=e=>{try{save()}catch(er){}if(INAPP||PWA){e&&e.stopImmediate
 $('escOut').onclick=()=>{save();started=false;toast('로그아웃했어요');cloudFlush().then(()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();setTimeout(()=>hardReload(),200)})};
 /* b398 약관 및 정책: documents live in policy/*.html (also opened on their own); the game shows their <main> in #polOv.
    Agreement is kept per account on this device (version below); bump POLICY.v when the documents change in a way that needs a new agreement. */
-const POLICY=(()=>{const v='2026-12-20-r2',K='sonmat-policy-agree';
+const POLICY=(()=>{const v='2026-12-28-r3',K='sonmat-policy-agree';
   const all=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}};
   const agreed=id=>{const a=all()[id];return!!a&&a.v===v};
   const save=id=>{try{const a=all();a[id]={v,t:Date.now()};localStorage.setItem(K,JSON.stringify(a))}catch(e){}};
@@ -10879,7 +10893,7 @@ function showServers(){$('slotOv').hidden=true;$('start').hidden=true;$('srvOv')
 /* b684 (B-255): ok counts the pictures that really arrived, lack the times a painter wanted one that had not. A failed download is tried again (4, 15, 60 s) */
 const GTX={n:0,ok:0,lack:0};['grass','dirt','sand','dry','forest','snow','snow2','ice','ash','cobble','ruinst'].forEach(n=>{let k=0;const get=()=>{const i=new Image(),end=()=>{if(!k&&++GTX.n==11&&GTX.cb)GTX.cb()};i.onload=()=>{GTX[n]=i;GTX.ok++;end()};i.onerror=()=>{end();const w=[4,15,60][k++];if(w)setTimeout(get,w*1e3)};i.src='tex/gd_'+n+'.jpg?v=3'+(k?'&r='+k:'')};get()});
 const STX={};function stxLoad(){if(STX.p)return STX.p;return STX.p=Promise.all(['st_wall','st_lime'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{STX[n]=i;r()};i.onerror=()=>r();i.src='tex/'+n+'.jpg'})))}
-function csStone(stage,cols,sel){let cv=stage.querySelector('.csArch');if(!STX.done){stxLoad().then(()=>{if(STX.done)return;STX.done=1;const c=stage.querySelector('.csArch');if(c&&c.isConnected){c.__key=null;csStone(stage,cols,c.__sel)}})}if(!cv){cv=document.createElement('canvas');cv.className='csArch';stage.prepend(cv)}
+function csStone(stage,cols,sel){if(document.documentElement.classList.contains('e4'))return;/* 5차 선택창에는 돌벽이 없음: 보이지 않는 벽을 고를 때마다 그리지 않음 */let cv=stage.querySelector('.csArch');if(!STX.done){stxLoad().then(()=>{if(STX.done)return;STX.done=1;const c=stage.querySelector('.csArch');if(c&&c.isConnected){c.__key=null;csStone(stage,cols,c.__sel)}})}if(!cv){cv=document.createElement('canvas');cv.className='csArch';stage.prepend(cv)}
   const W=stage.clientWidth,H0=stage.clientHeight;if(!W||!H0||!cols.length)return;const dpr=Math.min(2,devicePixelRatio||1),TOP=H0*.06,H=H0+TOP;
   const sr=stage.getBoundingClientRect(),S=cols.map(c=>{const r=c.getBoundingClientRect();return{l:r.left-sr.left,r:r.right-sr.left}}),pe=cols[0].querySelector('.ped').getBoundingClientRect(),pl=cols[0].querySelector('.plate').getBoundingClientRect();
   const key=[W,H0,dpr,S.map(s=>s.l|0).join(),STX.done?1:0].join(':');cv.__sel=sel;
@@ -11009,7 +11023,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
   {const sv=srvOf();if(sv){const c=document.createElement('button');c.className='srvChip';c.textContent=`☀ ${sv.name} 서버 · 변경`;c.onclick=()=>{sessionStorage.removeItem('af-srv');showServers()};W2.append(c)}}
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
-  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
+  const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e4')?(innerWidth>innerHeight?'portrait/sel5/bg-wide.webp?v=2':'portrait/sel5/bg-tall.webp?v=2'):document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
   const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* blank slots open creation, not the world loader */if(!sv){sessionStorage.setItem('af-create',ACCT+':'+k);sessionStorage.removeItem('af-ldz')}else{sessionStorage.removeItem('af-create');try{const p=sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}}hardReload()};window.__e2Box=()=>bx.slots;
   let sel=-1;const cols=[],timers=[];
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
@@ -11024,11 +11038,13 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
     const d=document.createElement('button');d.className='csDel';bt.append(go,d);/* b429 PC-only extras (hidden on phones by CSS): a level·class line under the name, and the worn gear */
     const sub=document.createElement('div');sub.className='csSub';sub.textContent=`Lv ${sv.lv||1} · ${cl}`;
     const eqr=document.createElement('div');eqr.className='csEq';
-    setTimeout(()=>{try{if(typeof ITM_AT=='undefined'||typeof baseK!='function')return;const E=(sv.inv&&sv.inv.eq)||{};
+    const eqFill=()=>{try{if(typeof ITM_AT=='undefined'||typeof baseK!='function')return;const E=(sv.inv&&sv.inv.eq)||{};
       for(const sl of['w','sh','a','h','g','b','n','r1']){const k=E[sl];const n=k?ITM_AT[baseK(k)]:null;const ce=document.createElement('i');ce.className='csEqC'+(n==null?' none':'');
-        if(n!=null){const e=enhK(k);ce.innerHTML=`<svg viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<b>+${e}</b>`:'');const it=IT(k);if(it&&it.n)ce.title=it.n}
-        eqr.append(ce)}if(!eqr.querySelector('.csEqC:not(.none)'))eqr.remove()}catch(er){}},0);
+        if(n!=null){const e=enhK(k);ce.innerHTML=`<svg viewBox="${n%16*112} ${(n/16|0)*112} 112 112"><image href="ui/hq/items.webp?v=423" width="1792" height="784"/></svg>`+(e?`<b>+${e}</b>`:'');const it=IT(k);if(it&&it.n)ce.title=it.n;if(it)ce.dataset.n=it.name+(e?' +'+e:'')}
+        eqr.append(ce)}if(!eqr.querySelector('.csEqC:not(.none)'))eqr.remove()}catch(er){}};
     info.append(h,sub,dl,qb,eqr,bt);
+    /* 새 선택창 시안(e4)은 장비 칸을 바로 채움: 한 장면 늦게 채우면 창 높이가 달라져 배경과 캐릭터가 한 번 덜컥 움직임 */
+    if(document.documentElement.classList.contains('e4'))eqFill();if(!eqr.firstChild&&eqr.parentNode)setTimeout(eqFill,0);
     /* delete: a 60-second countdown that can be cancelled; the deadline is kept so it survives a reload */
     const DK2=SKEY+':delAt'+k,dla=+(localStorage.getItem(DK2)||0);
     if(dla){go.disabled=true;go.style.opacity=.45;const tick=()=>{const left=Math.ceil((dla-Date.now())/1000);
@@ -11037,7 +11053,7 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
       d.classList.add('arm');d.onclick=()=>{timers.forEach(clearInterval);localStorage.removeItem(DK2);SND.play?.('click');toast('삭제를 취소했어요');showSlots()}}
     else{d.textContent='삭제';d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{if(d.isConnected&&d.classList.contains('arm')){d.classList.remove('arm');d.textContent='삭제'}},3000);return}
       try{localStorage.setItem(DK2,String(Date.now()+60000))}catch(er){}toast('1분 뒤에 삭제돼요. 그 전에 취소할 수 있어요');showSlots()}}};
-  bx.slots.forEach((sv,k)=>{const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&localStorage.getItem(SKEY+':delAt'+k)?' pend':'');
+  bx.slots.forEach((sv,k)=>{if(k>1&&!sv&&document.documentElement.classList.contains('slots2'))return;/* 두 칸: 이미 있는 세 번째 캐릭터는 그대로 보임 */const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&localStorage.getItem(SKEY+':delAt'+k)?' pend':'');
     c.innerHTML=`<div class="mould"></div><div class="arch"><i></i><em></em></div><div class="beam"></div><canvas class="vol"></canvas><canvas class="pfx"></canvas><div class="num">${['Ⅰ','Ⅱ','Ⅲ'][k]||k+1}</div><div class="fig">${sv?'':'<div class="rune"><i>+</i></div>'}</div><div class="ped"></div><div class="plate"><b></b><small></small></div>`;
     c.querySelector('b').textContent=sv?(sv.nm||'이름 없음'):'빈 슬롯';c.querySelector('small').textContent=sv?`Lv ${sv.lv||1} · ${(CLS[sv.cls]||CLS.squire).t}`:'새 캐릭터 만들기';
     c.onclick=()=>{if(!sv){enter(k);return}if(sel===k)enter(k);else{SND.play?.('click');select(k)}};c.ondblclick=()=>{if(sv)enter(k)};
@@ -11108,8 +11124,8 @@ function showSlots(){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').h
 };
   /* b345: every hero is a painted full-body portrait, one per class and gender (portrait/img, cut out of its black background by portrait/cutout.py) */
   bx.slots.forEach((sv,k)=>{if(!sv)return;const fig=cols[k].querySelector('.fig'),im=new Image(),key=`${CLS[sv.cls]?sv.cls:'squire'}_${sv.gender=='f'?'f':'m'}`;im.decoding='async';
-    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(!document.documentElement.classList.contains('e3')&&im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
-    const e3=document.documentElement.classList.contains('e3');let retried=false;im.onerror=()=>{if(e3&&!retried){retried=true;im.src=`portrait/img2/${key}.webp?v=1`;return}try{run3D(k)}catch(e){}};im.src=e3?`portrait/img3/${key}.webp?v=1`:document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
+    im.onload=()=>{if(!fig.isConnected)return;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.className='pt2d';c.dataset.k=key;/* entry2: a portrait wider than the 624px frame (wide cape or bow) spills past the frame instead of shrinking the hero */if(!document.documentElement.classList.contains('e3')&&im.naturalWidth>624){const r=im.naturalWidth/624;c.style.setProperty('width',(r*100).toFixed(2)+'%','important');c.style.setProperty('margin-left',(-(r-1)*50).toFixed(2)+'%','important');c.style.setProperty('max-width','none','important')}fig.classList.add('pt');fig.append(c)};
+    const e3=document.documentElement.classList.contains('e3');let retried=false;im.onerror=()=>{if(e3&&!retried){retried=true;im.src=`portrait/img2/${key}.webp?v=1`;return}try{run3D(k)}catch(e){}};im.src=e3?`portrait/${document.documentElement.classList.contains('e4')?'sel5':'img3'}/${key}.webp?v=2`:document.documentElement.classList.contains('e2')?`portrait/img2/${key}.webp?v=1`:`portrait/img/${key}.webp?v=354`});
   setTimeout(()=>cols[Math.max(0,sel)]?.focus({preventScroll:true}),50)}
 
 /* b385 계정 관리: change the password, make a recovery code (server accounts only) */
@@ -12034,7 +12050,7 @@ function renderEq(){
   $('doll').querySelectorAll('.slot').forEach(e=>{const s=e.dataset.s,k=INV.eq[s];e.classList.toggle('on',sel=='e:'+s);const it=k&&IT(k),en=k?enhK(k):0;e.classList.toggle('emp',!k);e.classList.toggle('st2',!!(it&&(it.set||it.ub||it.pb)));
     e.title=k?`${nameK(k)} · ${stat(it,en)}`:`${SLOTS[s]} · 비어 있음`;e.innerHTML=k?`${icon(k)}<span>${SH[s]}</span>${en?`<u>+${en}</u>`:''}`:`<i class="ph">＋</i><span>${SH[s]}</span>`});
   {const c=setCount(),on=Object.keys(c).filter(k=>c[k]>=2);$('eqSet').innerHTML=on.map(k=>`✦${SETS[k].name}<br>${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('<br>')}
-  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt(true)} (기본 +${baseAtk()}) · ${acTxt(defP())} · MR ${mrP()} (마법 방어 · 피해 -${Math.round(mrCut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
+  $('eqStats').textContent=`${CL().t} · 공격력 ${atkTxt(true)} (기본 +${baseAtk()}) · ${acTxt(defP())}${MOBMISS.on?` (같은 레벨 몬스터의 기본 공격이 ${Math.round(MOBMISS.pct(P.lv)*100)}% 빗나감)`:''} · MR ${mrP()} (마법 방어 · 피해 -${Math.round(MOBMISS.mcut(mrP())*100)}%, 저주 저항 ${Math.round(mrResist(mrP())*100)}%) · 최대 체력 ${maxHp()} · 최대 MP ${maxMp()}${gearSum('mpf')?` (회복 +${gearSum('mpf')}/초)`:''}`+(()=>{const c=setCount();return Object.keys(c).filter(k=>c[k]>=2).map(k=>` · ✦${SETS[k].name} 세트 ${Math.min(SETS[k].max||3,c[k])}/${SETS[k].max||3}`).join('')})();
   let info='칸을 눌러 장비를 확인하거나 해제할 수 있어요. 장착 장비는 슬롯에 표시됩니다.';
   if(sel&&sel.startsWith('e:')){const s=sel.slice(2),k=INV.eq[s];
     if(k){const it=IT(k);info=`<b>${nameH(k)}</b> <em>${stat(it,enhK(k))}</em><br><small>${it.desc}</small><div class="acts"><button data-act="off">벗기</button></div>`}else info=`<b>${SLOTS[s]}</b> <small>비어 있음</small>`;
@@ -13475,6 +13491,37 @@ DPORT.push({fl:0,x:TE.x+2.4,y:TE.y+2.4,tx:T1X.x+1.5,ty:T1X.y+1.5,nm:'용기의 �
 DPORT.push({fl:0,x:FCE.x+.5,y:FCE.y+.5,tx:FU1.x-.5,ty:FU1.y+2.6,nm:FCN[0],lay:4,col:'#8fe4ff'},{fl:4,x:FU1.x+.5,y:FU1.y+.5,tx:FCE.x+1.2,ty:FCE.y+2.8,nm:'지상 (얼어붙은 숲)',lay:0,col:'#8fe4ff'},
   {fl:4,x:FD1.x+.5,y:FD1.y+.5,tx:FU2.x-.5,ty:FU2.y-2.2,nm:FCN[1],lay:4,col:'#ff8ae0'},{fl:4,x:FU2.x+.5,y:FU2.y+.5,tx:FD1.x+2.2,ty:FD1.y-1,nm:FCN[0],lay:4,col:'#8fe4ff'},
   {fl:4,x:FD2.x+.5,y:FD2.y+.5,tx:FU3.x-.5,ty:FU3.y+2.6,nm:FCN[2],lay:4,col:'#ffd27a'},{fl:4,x:FU3.x+.5,y:FU3.y+.5,tx:FD2.x+1.2,ty:FD2.y+2.4,nm:FCN[1],lay:4,col:'#ff8ae0'});
+/* 1층 클릭 이동: 누른 곳까지 곧장 갈 수 없으면 난간 모서리, 바위, 기둥을 돌아서 감. 누른 곳이 난간 밖이거나 바위면 거기서 가장 가까운 바닥까지.
+   .4칸 간격으로 번져 나가며 찾고(누른 거리의 1.6배 + 4칸 안에서만), 꺾이는 점만 남김. 목표가 움직이거나(누르고 있기, 몬스터) 막히면 다시 찾음 */
+const DKWAY=(()=>{const R=.26;let W=null,gx=0,gy=0,at=-9,bad=0,t0=0,n0=0,wd=0,sx=0,sy=0,last=-9;const plan=(tx,ty)=>{const a=find(tx,ty);W=a.way;wd=a.d;sx=P.x;sy=P.y;at=time;bad=0};
+  const ok=(x,y,near)=>free(x,y,R,false)&&!USTAIR.ok(x,y)&&(near||Math.hypot(x-DDN1.x-.5,y-DDN1.y-.5)>1.1);
+  const line=(ax,ay,bx,by,near)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/.1);for(let k=1;k<=n;k++)if(!ok(ax+(bx-ax)*k/n,ay+(by-ay)*k/n,near))return false;return true};
+  /* 한 번 살핀 바닥은 기억해 둠 (1층은 바뀌지 않음): 누르고 있을 때 다시 찾기가 가볍게. S 간격 눈금의 (i,j) */
+  const SEEN={},ground=(S,i,j)=>{const w=Math.ceil(220/S),y0=Math.ceil(370/S),h=Math.ceil(165/S),J=j-y0;if(i<0||i>=w||J<0||J>=h)return ok(i*S,j*S,true);const a=SEEN[S]||(SEEN[S]=new Uint8Array(w*h)),q=J*w+i;return(a[q]||(a[q]=ok(i*S,j*S,true)?1:2))===1};
+  /* 좁은 틈에 서 있거나 틈 안을 눌렀으면 .4칸으로는 길을 놓치므로 가까운 둘레만 촘촘히 한 번 더 */
+  function find(tx,ty){const a=scan(tx,ty,.4,Math.hypot(tx-P.x,ty-P.y)*1.6+4);if(a.d<.05||a.n>150&&!free(tx,ty,R,false))return a;const b=scan(tx,ty,.15,Math.min(6,Math.hypot(tx-P.x,ty-P.y)*1.6+2));return b.d<a.d-.1?b:a}
+  function scan(tx,ty,S,max){const x0=P.x,y0=P.y,gi=Math.round(x0/S),gj=Math.round(y0/S),L=Math.hypot(tx-x0,ty-y0),H=Math.min(80,Math.ceil(max/S)),w=2*H+1,near=Math.hypot(tx-DDN1.x-.5,ty-DDN1.y-.5)<1.2||Math.hypot(x0-DDN1.x-.5,y0-DDN1.y-.5)<1.4,
+      cost=new Float32Array(w*w).fill(1e9),from=new Int32Array(w*w).fill(-1),X=k=>(gi+k%w-H)*S,Y=k=>(gj+(k/w|0)-H)*S,far=(x,y)=>near||Math.hypot(x-DDN1.x-.5,y-DDN1.y-.5)>1.1,o=k=>ground(S,gi+k%w-H,gj+(k/w|0)-H)&&far(X(k),Y(k)),M=S/2,mid=(k,e,f)=>ground(M,2*(gi+k%w-H)+e,2*(gj+(k/w|0)-H)+f);
+    /* buckets by cost, .1 tile each: the nearest spots first without a sorted list */
+    const B=[];let seen=0;const put=(k,c)=>{const b=c*10|0;(B[b]||(B[b]=[])).push(k)},s=H*w+H;cost[s]=0;put(s,0);let best=s,bd=L;
+    for(let b=0;b<B.length;b++){const q=B[b];if(!q)continue;for(let h=0;h<q.length;h++){const k=q[h],c=cost[k];if((c*10|0)<b)continue;seen++;const i=k%w,j=k/w|0,d=k===s?L:Math.hypot(X(k)-tx,Y(k)-ty);
+      if(d<bd-.02){bd=d;best=k}if(d<S*.75&&k!==s&&line(X(k),Y(k),tx,ty,near)){best=k;bd=0;b=1e9;break}
+      for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const I=i+e,J=j+f;if(I<0||J<0||I>=w||J>=w)continue;const n=J*w+I,z=c+(e&&f?S*1.414:S);if(z>=cost[n]-1e-3||z>max||!o(n)||(k===s?!line(x0,y0,X(n),Y(n),near):e&&f&&(!o(j*w+I)||!o(J*w+i))||S>.2&&!mid(k,e,f)))continue;cost[n]=z;from[n]=k;put(n,z)}}}
+    const pts=[];for(let k=best;k!==s;k=from[k])pts.push([X(k),Y(k)]);pts.reverse();
+    if(!bd)pts.push([tx,ty]);else{/* the last bit towards the pointer, up to the railing */let[x,y]=pts.length?pts[pts.length-1]:[x0,y0];const l=Math.hypot(tx-x,ty-y)||1,u=(tx-x)/l*.05,v=(ty-y)/l*.05;let n=0;for(;n<12;n++){if(ok(x+u,y+v,near)){x+=u;y+=v}else if(Math.abs(u)>.01&&ok(x+u,y,near))x+=u;else if(Math.abs(v)>.01&&ok(x,y+v,near))y+=v;else break}if(n)pts.push([x,y])}
+    /* keep only the turns */
+    const out=[];let a=[x0,y0];for(let i=0;i<pts.length;){let j=pts.length-1;while(j>i&&!line(a[0],a[1],pts[j][0],pts[j][1],near))j--;out.push(a=pts[j]);i=j+1}
+    return{way:out,d:bd,n:seen}}
+  return{stop(){W=null},find,
+    /* where to head now: null = straight on, false = already as near as one can get */
+    way(tx,ty){if(time-last>.2)W=null;/* walked elsewhere meanwhile */last=time;if(!dk1On(P.y)||USTAIR.ok(P.x,P.y)){W=null;return null}
+      const near=Math.hypot(tx-DDN1.x-.5,ty-DDN1.y-.5)<1.2||Math.hypot(P.x-DDN1.x-.5,P.y-DDN1.y-.5)<1.4;if(line(P.x,P.y,tx,ty,near)){W=null;return null}
+      const off=Math.hypot(tx-gx,ty-gy);if(!W||off>.05&&time-at>.15||bad>.25){plan(tx,ty);gx=tx;gy=ty}
+      while(W.length&&Math.hypot(W[0][0]-P.x,W[0][1]-P.y)<.1)W.shift();
+      while(W.length>1&&line(P.x,P.y,W[1][0],W[1][1],near))W.shift();
+      if(!W.length||W.length===1&&Math.hypot(W[0][0]-P.x,W[0][1]-P.y)<.12){/* there. Still short of the pointer: look once more from here, a gap may show only now */const d=wd;if(d>.3&&Math.hypot(P.x-sx,P.y-sy)>.3){plan(tx,ty);if(W.length&&wd<d-.2)return W[0];W=[];wd=d}return false}return W[0]},
+    /* the hero did not get on: look for the way again */
+    slow(dt){if(!W)return false;bad+=dt;if(time-t0>2){t0=time;n0=0}if((n0+=dt)>.9){n0=0;W=null;return false}return true}}})();
 function dunStep(){if(P.warp||P.voy)return;const p=DPORT.find(p=>p.fl===DLAY&&(DGATE.at(p.x,p.y,.1)?DGATE.in(P.x,P.y,p):USTAIR.at(p.x,p.y,.1)?USTAIR.in(P.x,P.y,p):Math.hypot(P.x-p.x,P.y-p.y)<.7));if(!p){if(dHold&&!DPORT.some(p=>p.fl===DLAY&&Math.hypot(P.x-p.x,P.y-p.y)<1.4))dHold=0;return}if(dHold)return;dHold=1;
   teleportTo(p.tx,p.ty,p.col||'#a070ff',p.lay);log(`${p.nm}(으)로 이동합니다.`,'#c8a8ff')}
 function tickWarp(dt){unstick(dt);const w=P.warp;if(!w)return;w.t+=dt*WSPD;P.vx=P.vy=0;P.mv=null;
@@ -13971,16 +14018,17 @@ function update(dt){try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){const gw=DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y),ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+      if(P.mv){let gw=DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y);const dw=DLAY===1&&!gw?DKWAY.way(P.mv.x,P.mv.y):null;if(dw)gw=dw;const ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
         if(P.pend&&(gw?Math.hypot(P.mv.x-P.x,P.mv.y-P.y):L)<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
-        else if(L<(groundHold&&!(gw&&DLAY)?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
+        else if(dw===false){if(!P.pend&&!P.skQ)P.mv=null}/* 1층: 갈 수 있는 가장 가까운 곳에 닿음 */
+        else if(!dw&&L<(groundHold&&!(gw&&DLAY)?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */
     if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold){dx=dy=0;P.vx=P.vy=0}
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
-        if(spd>1&&moved<.2&&P.mv&&!P.pend)P.mv=null;
+        if(spd>1&&moved<.2&&P.mv&&!DKWAY.slow(dt)&&!P.pend)P.mv=null;
         /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp){const q=id(Math.floor(P.x),Math.floor(P.y));if(window.SYNSND)SYNSND.paved=T[q]==STONE&&!ISL[q]&&!PIERM[q]&&!PLKM[q]&&O[q]!=27&&O[q]!=9&&O[q]!=10;/* not planks, a shop floor or volcanic rock */SND.play('step',T[q]==STONE)}if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
@@ -16956,7 +17004,7 @@ function dropLabel(d){if(d.lab)return d.lab;const x=d.n>1?' ×'+d.n:'';let t,c,r
   else{t=['초급','일반','중급','고급'][d.g??1]+' 물약'+x;c='#ffb6aa'}
   return d.lab={t,c,r,w:0,f:0}}
 const DLR=[],plateEdge=L=>L.r==2?'rgba(232,222,197,.5)':L.r?'rgba(255,214,110,.85)':'rgba(214,176,98,.5)',
-  plateText=(g,L,x,y)=>{if(L.r==2){g.lineJoin='round';g.lineWidth=2;g.strokeStyle='#120c08';g.strokeText(L.t,x,y)}g.fillStyle=L.c;g.fillText(L.t,x,y)};
+  plateText=(g,L,x,y)=>{if(L.r==2){g.lineJoin='round';g.lineWidth=window.DROP3&&DROP3.on?1.4:2;g.strokeStyle='#120c08';g.strokeText(L.t,x,y)}g.fillStyle=L.c;g.fillText(L.t,x,y)};
 /* B-134 phones: coins, bottles and name plates are painted once (same code, same colours) and copied on whole screen pixels. A long area-spell hunt leaves
    a hundred and more on the ground, and each one was painted with four gradients, and its plate with a fresh text, on every frame */
 const DSP=new Map(),LSP=new Map();
@@ -16969,17 +17017,20 @@ function plateSpr(L,h,font,fz){const k=DPR*ZM,key=L.t+'|'+L.c+L.r+'|'+k.toFixed(
   g.fillStyle='rgba(14,10,6,.72)';g.beginPath();g.roundRect(-L.w/2,-h/2,L.w,h,3);g.fill();g.strokeStyle=plateEdge(L);g.lineWidth=1;g.stroke();plateText(g,L,0,.5);
   if(LSP.size>=220){const[a,o]=LSP.entries().next().value;o.c.width=0;LSP.delete(a)}S={c,n:++LSP.n,x:Math.round(w/2),y:Math.round(hh/2)};LSP.set(key,S);return S}
 LSP.n=0;
-function drawDropLabels(){if(!LOOTLB)return;const fz=Math.max(9,10/Math.sqrt(ZM)),font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+6,R0=[],U3=ui3On();
+function drawDropLabels(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=ui3On();
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
-  if(!R0.length)return;/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   let TP=null;for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz;L.f=fz}
-    let y=Y-26;const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
+    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK){const S=plateSpr(L,h,font,fz),T=TP||(TP=ctx.getTransform());ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(S.c,Math.round(X*T.a+T.e)-S.x,Math.round(y*T.d+T.f)-S.y);ctx.setTransform(T);continue}ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,X,y+.5)}
   ctx.restore()}
+const DROPW3={iso:(x,y)=>iso(x,y),ok:(x,y)=>free(x,y,.22),base:baseK,item:k=>ITEMS[k],at:k=>ITM_AT[k],svg:k=>{const s=CONS[k]?cicon(k):ITEMS[k]?icon(k):'',m=/<svg[\s\S]*<\/svg>/.exec(s);return m?m[0].replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"'):''}};
 let DROPW=null;function drawDrop(d){const[X,Y]=iso(d.x,d.y),bob=Math.sin(time*4+d.x*3)*2;
   if(d.k=='item')dropLabel(d);
   /* b459 (?drop2=0 turns off): painted drop sprites for the six items (fieldfx/drop2.js); everything else falls through to the old drawing */
+  /* DROP3: small ground pictures for everything that drops (fieldfx/drop3.js) */
+  if(window.DROP3&&DROP3.on&&DROP3.draw(ctx,d,X,Y,drops,DROPW3))return;
   if(window.DROP2&&DROP2.on&&DROP2.draw(ctx,d,X,Y,time,IT,drops,DROPW||(DROPW={iso,ok:(x,y)=>free(x,y,.22)})))return;
   if(d.k!='item'&&window.SPSPR&&SPSPR.drop)return dropSpr(d,X,Y,bob);
   dropBase(d,X,Y);if(d.k!='item')shadow(X,Y,d.k=='gold'?7:6,3);dropTop(d,X,Y,bob)}
@@ -17203,6 +17254,12 @@ function draw(){
   {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
   for(const r of NET.seen()){list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(r.dx,r.dy,heroD(r.dx,r.dy)):heroD(r.dx,r.dy),k:7,e:r});DGATE.rail(r.dx,r.dy,list);USTAIR.rail(r.dx,r.dy,list)};
   const playerDepth=P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:heroD(P.x,P.y);list.push({d:playerDepth,k:3});DGATE.rail(P.x,P.y,list);USTAIR.rail(P.x,P.y,list);
+  /* 1층: 아래쪽 벽 뒤로 들어간 몸은 벽이 가리되, 그 벽이 투명해져서 몸과 발밑 바닥이 보임 */
+  let heroVeil=null;if(dk1On(P.y)){const at=[],spots=[],get=(cx,cy)=>GCK.get(gKey(cx,cy)),[X0,Y0]=iso(0,0),ox=X0-OX,oy=Y0;let dm=-1e9;
+    const fl=(a,b)=>{const u=(a-OX)/HW,v=b/HH;return dk1In((u+v)/2,(v-u)/2)},v=(x,y,d,who)=>{if(dk1In(x+.16,y+.16))return;const p=[(x-y)*HW+OX,(x+y)*HH],X=p[0]+ox,Y=p[1]+oy;if(X<-60||X>W+60||Y<-30||Y>H+80)return;at.push(p);dm=Math.max(dm,d);
+      if(!dk1In(x-.3,y-.3)&&!spots.some(q=>Math.abs(q[0]-p[0])<34&&Math.abs(q[1]-p[1])<20)/* a crowd shares its clear spots */)spots.push(p),list.push({d:-1e9,k:11,f:c=>DK1.patch(c,p[0],p[1],ox,oy,get,fl,who)});return c=>DK1.veil(c,[p],ox,oy,get)};
+    if(!P.dead&&!P.warp)heroVeil=v(P.x,P.y,playerDepth,P);for(const r of NET.seen())v(r.dx,r.dy,heroD(r.dx,r.dy),r);for(const m of MVIS)if(!m.dead)v(m.x,m.y,m.x+m.y);
+    if(at.length)list.push({d:dm+.004,k:11,f:c=>DK1.veil(c,at,ox,oy,get)})}
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=isoP();OCCVEIL.begin(PX,PY,heroHeadH(),playerDepth,frameDt,DLAY,!P.dead);HREC=null;HCROWD=false;if(window.FIGS)FIGS.tick(MOBILE?2:3);if(window.SPSPR)SPSPR.tick(DPR*ZM,P.cls=='mage'&&knows('sk:brain'));
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */
@@ -17212,7 +17269,7 @@ function draw(){
       if((it.o==1||it.o==3||it.o==18||it.o==20||it.o==23||it.o==35||it.o==36||it.o==38||it.o==39||it.o==44||it.o==47)&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<42&&PY<Y+6&&PY>Y-125)a=.38;
       if((it.o==26||it.o==24||it.o==21)&&it.d>P.x+P.y-.2&&Math.abs(X-PX)<(it.o==24?60:44)&&PY<Y+8&&PY>Y-(it.o==21?50:it.o==24?110:70))a=.35;if(it.o==31&&DKGATE&&!DLAY&&it.i==DK.x&&it.j==DK.y&&it.d>(DKDOWN?heroD(P.x,P.y):P.x+P.y)&&(DKDOWN?PX-X>-34&&PX-X<100:Math.abs(X-PX)<62)&&PY<Y-2&&PY>Y-118)a=.45;/* b516: a player behind the painted dungeon arch is never lost behind it */if(it.o==31&&GATEART&&!DLAY&&it.i==SE.x&&it.j==SE.y&&window.FIELDART&&FIELDART.n('solgate')&&it.d>P.x+P.y&&Math.abs(X-PX)<64&&PY<Y-2&&PY>Y-96)a=.45;if(it.o==31&&GATEART&&!DLAY&&it.i==FCE.x&&it.j==FCE.y&&window.FIELDART&&FIELDART.n('icegate')&&it.d>P.x+P.y&&Math.abs(X-PX)<138&&PY<Y-2&&PY>Y-178)a=.45;if(it.o==29&&it.d>P.x+P.y&&(FIREART?Math.abs(X-PX)<88&&PY<Y+8&&PY>Y-128:Math.abs(X-PX)<200&&PY<Y+20&&PY>Y-240))a=.45;/* 화염의 섬: the painted drake bones are wider than the old ones, so they fade over their whole width */if(FIREART&&it.o==44&&it.d>P.x+P.y-.6&&Math.abs(X-PX)<60&&PY<Y+6&&PY>Y-80)a=.38;if(it.o==9&&it.d>P.x+P.y&&Math.abs(X-PX)<110&&PY<Y+8&&PY>Y-180)a=.45;a=Math.min(a,OCCVEIL.tile(it.o,it.i,it.j,it.d,X,Y));if(it.o==25){const gt=gateAt[id(it.i,it.j)];if(gt){const A=iso(gt.a[0],gt.a[1]),B=iso(gt.b[0],gt.b[1]),h=GPH[gt.th];a=Math.min(a,OCCVEIL.alpha('beam:'+it.i+':'+it.j,it.d,Math.min(A[0],B[0])-18,Math.min(A[1],B[1])+HH-h-32,Math.abs(A[0]-B[0])+36,Math.abs(A[1]-B[1])+64))}}drawObj(it.o,it.i,it.j,X,Y,a)}
     else if(it.k==4){const n=it.e,[X,Y]=iso(n.x,n.y),cx=camX,cy=camY;if(NPCDEPTH650&&npcPaint650(n)){drawNPC(n);continue}graded(X,Y,120,100,60,90,()=>{camX=cx+X;camY=cy+Y;try{drawNPC(n)}finally{camX=cx;camY=cy}})}
-    else if(it.k==9)OCCVEIL.draw(ctx,it);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(window.ICEFX)ICEFX.under(ctx,m,X,Y,time);if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type]||NPCDEPTH650&&m.t.guard&&window.FIELDART?.n('guard'))drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}if(window.ICEFX)ICEFX.over(ctx,m,X,Y,time);
+    else if(it.k==9)OCCVEIL.draw(ctx,it);else if(it.k==11)it.f(ctx);else if(it.k==10)drawRWall(it.e,PX,PY);else if(it.k==7)drawOther(it.e);else if(it.k==6)drawBoat(it.e);else if(it.k==8)drawAirship(it.e);else if(it.k==1)drawDrop(it.e);else if(it.k==2){const m=it.e,[X,Y]=iso(m.x,m.y);if(X>-90&&X<W+90&&Y>-40&&Y<H+120){if(window.ICEFX)ICEFX.under(ctx,m,X,Y,time);if(m.type=='slime'||m.type=='bslime'||SOFTMOB[m.type]||NPCDEPTH650&&m.t.guard&&window.FIELDART?.n('guard'))drawMob(m);else{const cx=camX,cy=camY;graded(X,Y,180,156,90,134,()=>{camX=cx+X;camY=cy+Y;try{drawMob(m)}finally{camX=cx;camY=cy}})}if(window.ICEFX)ICEFX.over(ctx,m,X,Y,time);
         if(HEROTOP&&HREC&&!HCROWD&&!m.dead&&!m.t.guard){const mh=mobHeadH(m);if(Math.abs(X-PX)<mh*.3+13&&Y-mh<PY-6&&Y>PY-heroHeadH()+8)HCROWD=true}}}else if(!P.dead){const[X,Y]=isoP();const f=warpF();drawWarpGround(X,Y);if(f<=0){if(window.KSPR&&heroOn&&KSPR.isHD&&KSPR.isHD(P.cls,P.gender)&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)){ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}}else graded(X,Y,134,124,67,104,(x,y)=>drawPlayer(x,y),LQ==0&&!MOBILE);if(window.HERO3D&&heroOn&&!HERO3D.broken){if(window.HITFEEL)TRAILAT=[X,Y];else drawTrail(X,Y)}}else drawWarpHero(X,Y,()=>{ctx.save();ctx.translate(X,Y);try{drawPlayer(0,0)}finally{ctx.restore()}});drawWarpFx(X,Y)}
     /* b383 test: ?sprite=knight&walk=c8 plays the knight's 5-frame fall from the sprite sheet; null keeps the 3D body below */
     else if(window.KSPR&&heroOn&&(it.ks=KSPR.pick({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8)%8,'die',0,4,P))){const[X,Y]=isoP(),ks=it.ks,f=ks.f,[fx0,fy0]=ks.foot,q=ks.sc;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
@@ -17222,7 +17279,7 @@ function draw(){
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
   if(HEROTOP&&HCROWD&&HREC&&!P.dead){const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;if(!figClear(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)){ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)}ctx.restore()};
     /* PC with 선명한 화면 off draws the hero through graded() (colour grade + crisp outline in an offscreen sprite): the redraw goes through it again, sprite only (no shadow, no bars) */
-    if(r.g)graded(PX,PY,134,124,67,104,one,true);else one()}
+    if(r.g)graded(PX,PY,134,124,67,104,one,true);else one();if(heroVeil)heroVeil(ctx)}
   if(TRAILAT){const t=TRAILAT;TRAILAT=null;drawTrail(t[0],t[1])}
   // cloud shadows drifting over the land
   if(NK<.95)for(const c of clouds){const cx=((c.x+time*14)%(N*HW*2+600))-300-OX-camX,cy=c.y-camY+Math.sin(time*.05+c.r)*20;if(cx+c.r<0||cx-c.r>W||cy+c.r<0||cy-c.r>H)continue;ctx.fillStyle=rad(ctx,cx,cy,0,c.r,[`rgba(10,20,40,${.2*(1-NK)})`,'rgba(10,20,40,0)']);ctx.fillRect(cx-c.r,cy-c.r,c.r*2,c.r*2)}

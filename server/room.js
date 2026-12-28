@@ -48,13 +48,13 @@ module.exports=class Room{
      먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
   /* 돌아가며 낫는 몬스터: 누가 얼마나 깎았는지는 나은 만큼씩만 잊고, HP가 가득 차면 다 잊는다. 바로 잊으면 높은 유저가 거의 잡아 놓고 떠난 몬스터를 낮은 유저가 한 대 치고 전부 받는다 */
   mend(m){const lack=m.t.hp-m.hp;if(lack<=0){m.dm=m.dmT=null;return}if(!m.calmT)m.calmT=this.time;if(this.time-m.calmT>2)m.dmT=this.time;/* 2초 넘게 쫓지 않으면 그 싸움은 끝난 것이다: 다음 싸움은 어떻게 시작해도 그때부터 센다. 쫓던 유저가 쓰러져 다른 유저에게 돌아서는 잠깐은 같은 싸움이다 */let sum=0;for(const d of m.dm.values())sum+=d;if(sum>lack)for(const[k,d]of m.dm)m.dm.set(k,d*lack/sum)}
-  aim(m,h,was){if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.dk)||0)>(m.dm.get(was.dk)||0)*1.3&&!m.act)m.tgt=h}
+  aim(m,h,was){if(m.fin&&m.ak>0)return;/* 쓰러뜨린 타격을 끝낸 다음에 고른다 */if(!was||m.st!=='chase'&&m.st!=='return'||!was.alive||was.P.lay!==m.lay){m.tgt=h;return}m.tgt=was;if(was!==h&&m.dm&&(m.dm.get(h.dk)||0)>(m.dm.get(was.dk)||0)*1.3&&!m.act)m.tgt=h}
   other(m){let b=null,bd=-1;for(const h of this.heroes.values())if(h.alive&&h.P.lay===m.lay&&hyp(h.P.x-m.x,h.P.y-m.y)<20&&m.dm&&m.dm.has(h.dk)&&!h.F.town(h.P.x,h.P.y)){const d=m.dm.get(h.dk);if(d>bd){bd=d;b=h}}return b}
   /* 둘레의 몬스터를 새로 찾는 것은 두 틱에 한 번. 그 사이에는 싸우는 몬스터와 맡은 유저가 없는 몬스터만 본다 */
   assign(){const H=[...this.heroes.values()],near=new Set(),all=this.tickN%2===1;if(!all){for(const m of this.live)if(!m.dead&&(m.st!=='idle'||!m.own))near.add(m)}else for(const h of H)this.each(h.P.lay,h.P.x,h.P.y,LIVE,m=>{if(!m.dead&&!near.has(m)&&(m.st!=='idle'||Math.max(Math.abs(m.x-h.P.x),Math.abs(m.y-h.P.y))<CALM))near.add(m)});
     if(all)for(const m of this.live)if(!near.has(m)){this.live.delete(m);if(m.own){this.take(m)}/* 아무도 없는 곳: 제자리로 돌아가 쉰다 */if(!m.dead){m.rest=1}}
     for(const m of near){if(m.st==='idle'&&m.own&&!m.rest&&(this.tickN+m.sid)%6&&m.own.P.lay===m.lay&&m.own.alive)continue;/* 쉬는 몬스터의 담당은 가끔만 다시 고른다 */this.live.add(m);if(m.rest){m.rest=0;if(m.st!=='idle'){Object.assign(m,{st:'idle',aggro:false,hp:m.t.hp,x:m.hx,y:m.hy,wt:1,act:null,jz:0,path:null,fresh:1});m.dm=m.dmT=null;m.tgt=null;this.put(m)}}
-      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m);if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null}}to=m.tgt}
+      let to=null;if(m.st==='chase'){if(!m.tgt||!m.tgt.alive||m.tgt.P.lay!==m.lay||!this.heroes.has(m.tgt.uid)){const o=this.other(m),q=m.tgt;/* 마지막 타격으로 유저를 쓰러뜨린 몬스터는 그 동작을 제자리에서 끝내고 나서 남은 파티원에게 간다 */m.fin=o&&m.ak>0&&!m.act&&q&&!q.alive&&m.own===q?1:0;if(m.fin);else if(o)m.tgt=o;else if(!m.own){m.tgt=null;/* 쫓던 유저가 떠났다 */m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.act=null}}else m.fin=0;to=m.tgt}else m.fin=0;
       if(!to){const d=h=>hyp(h.P.x-m.x,h.P.y-m.y),c=m.own;let b=null,bd=1e9;for(const h of H)if(h.P.lay===m.lay){const q=d(h)-(h===c?4:0);if(q<bd){bd=q;b=h}}to=b}
       if(m.own!==to){if(m.own)this.take(m);else if(m.wait!==this.tickN&&to){/* 상태를 미리 만들어 두어야 새로 나타난 것으로 여겨 자리를 옮기지 않는다 */m.own=to;if(!m.fresh)to.S.state(m).born=0;to.mobs.push(m)}}}}
   /* 한 엔진에서 빼내어 한 틱 쉬게 한다. 그 엔진은 다음 시작에서 이 몬스터가 맡았던 자리를 돌려준다 */
@@ -63,7 +63,7 @@ module.exports=class Room{
   erase(m){if(m.own){const i=m.own.mobs.indexOf(m);if(i>=0)m.own.mobs.splice(i,1)}const a=this.grid[m.lay].get(m.gk);a.splice(a.indexOf(m),1);this.byId.delete(m.sid);this.mobs.splice(this.mobs.indexOf(m),1);this.live.delete(m);this.deadL.delete(m)}
   byDk(k){const h=this.heroes.get(k.split('/')[0]);return h&&h.dk===k?h:null}
   /* ---------- 죽음과 보상: 한 마리에 한 번 ---------- */
-  killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;
+  killed(m,h,drops){const l=m.life;this.stat.kills++;this.log('die',{m:m.sid,l,type:m.type,u:h.uid});this.say(m,{k:'die',m:m.sid,l:l&255,u:h.hid,x:+m.x.toFixed(2),y:+m.y.toFixed(2)});this.deadL.add(m);m.tgt=null;m.push=null;m.fin=0;
     /* 보상 규칙은 reward.js. 자격: 가까이 있는 유저. 떠난 유저가 준 피해의 몫은 남은 유저에게 가되, 그 유저와의 레벨 차이만큼 깎인다: 높은 유저가 거의 잡아 주고 자리를 비워도 낮은 유저가 더 받지 않는다 */
     const U=RW.RULES,near=q=>q.P.lay===m.lay&&!q.gone&&!q.voy&&hyp(q.P.x-m.x,q.P.y-m.y)<=U.range,D=[...(m.dm||[])].map(([u,d])=>[this.byDk(u),d]).filter(([q])=>q&&near(q)),dm=[...(m.dm||[])];/* 모두 떠났으면 마무리한 유저만 혼자로, 자기가 준 피해로 친다 (곁의 파티원에게 넘어가지 않는다). 나머지는 떠난 유저의 피해로 남는다 */const lone=!D.length;if(lone)D.push([h,(dm.find(([u])=>u===h.dk)||[0,1])[1]]);const here=new Set(D.map(([q])=>q.dk)),left=dm.filter(([u])=>!here.has(u)).map(([u,d])=>[m.dm.lv&&m.dm.lv[u]||1,d]);
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
@@ -140,7 +140,7 @@ module.exports=class Room{
   ang(m){let a=null;if(m.own){try{const e=m.own.S.look(m);if(e!=null)a=e}catch(e){}}if(a==null){const dx=m.x-(m._lx??m.x),dy=m.y-(m._ly??m.y);if(hyp(dx,dy)>.004)a=Math.atan2(dy,dx);else a=m._ang??(m.face<0?Math.PI*.75:Math.PI*.25)}m._ang=a;m._lx=m.x;m._ly=m.y;return a}
   /* 보낼 값은 한 틱에 한 번만 셈해 두고 모든 유저에게 같이 쓴다 */
   face(m){if(m.dead||m.st==='idle'&&m._a8!=null&&m.x===m._lx&&m.y===m._ly)return m._a8||0;return m._a8=Math.round(((this.ang(m)/(Math.PI*2))%1+1)*256)&255}
-  wire(m){let w=m._w;if(!w)w=m._w={};w.t=this.tickN;w.fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0);w.x=Math.round(m.x*96);w.y=Math.round(m.y*96);w.a=this.face(m);w.hp=Math.max(0,Math.min(65535,Math.round(m.hp)))/* 칸이 두 바이트 */;w.z=Math.round(m.jz||0);return w}
+  wire(m){let w=m._w;if(!w)w=m._w={};w.t=this.tickN;w.fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0)|(m.ak>0?128:0);w.x=Math.round(m.x*96);w.y=Math.round(m.y*96);w.a=this.face(m);w.hp=Math.max(0,Math.min(65535,Math.round(m.hp)))/* 칸이 두 바이트 */;w.z=Math.round(m.jz||0);return w}
   snapshot(h){const P=h.P,add=[],gone=[],seen=h.seen,X=Math.round,out=[];
     this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const w=m._w&&m._w.t===this.tickN?m._w:this.wire(m),{fl,x,y,a,hp,z}=w;
       if(s&&s.l===m.life){s.u=this.tickN;if(s.x===x&&s.y===y&&s.a===a&&s.hp===hp&&s.fl===fl&&s.z===z)return;s.x=x;s.y=y;s.a=a;s.hp=hp;s.fl=fl;s.z=z;add.push([m,fl,x,y,a,hp,z])}

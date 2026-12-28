@@ -86,6 +86,12 @@ for(const[lay,x,y,n]of[[0,415,255,4],[1,449.4,393.6,4]]){const R=new Room({test:
     const L=R.nearMobs(lay,x,y,20).filter(m=>m._sp&&!(m.jz>4)),S=H[0].S;for(const m of L){const p=pv.get(m);if(p&&p[2]===t-1&&!m.act&&!m.push&&Math.hypot(m.x-p[0],m.y-p[1])>.45)tele++;pv.set(m,[m.x,m.y,t])}
     if(t%5===0)for(let i=0;i<L.length;i++){for(let j=0;j<i;j++)if(Math.abs(L[i].x-L[j].x)<3&&Math.abs(L[i].y-L[j].y)<3&&S.sep(L[i],L[j])<S.need(L[i],L[j])*.8)over++;for(const h of H)if(Math.hypot(h.P.x-L[i].x,h.P.y-L[i].y)<.35)hero++}}
   const D={};for(const e of R.logs)if(e.k==='die')D[e.m+'/'+e.l]=(D[e.m+'/'+e.l]||0)+1;T('층 '+lay+': 몬스터끼리 겹침',over===0,over);T('층 '+lay+': 유저 통과',hero===0,hero);T('층 '+lay+': 순간이동',tele===0,tele);T('층 '+lay+': 두 번 죽음',Object.values(D).every(v=>v===1))}
+/* ---------- 마지막 타격 뒤의 첫걸음 ---------- */
+for(const hit of[0,1]){const[R,H]=mk(2);party(R,H);const[V,O]=H,m=put(R,'orcw');V.P.x=X+1.2;V.P.y=Y;O.P.x=X+2.5;O.P.y=Y+1;m.st='chase';m.aggro=true;m.tgt=V;m.dm=new Map([[V.dk,100]]);if(hit)m.dm.set(O.dk,20);m.dmT=R.time;m.hx=X-5;
+  let fell=false;const h0=V.hurt;V.hurt=function(...a){h0.apply(this,a);if(!fell){fell=true;this.fall()}};for(let i=0;i<300&&!fell;i++)R.tick();const x=m.x,y=m.y,k0=m.ak;let slid=0,first=0,px=x,py=y;
+  for(let i=1;i<=60;i++){R.tick();const d=Math.hypot(m.x-px,m.y-py);if(d>.002){if(m.ak>0)slid+=d;if(!first)first=i/30}px=m.x;py=m.y}
+  const nm=hit?'남은 파티원에게 갈 때':'귀환할 때';T('유저를 쓰러뜨린 타격을 끝내고 걷는다: '+nm,fell&&k0>.8&&slid===0&&first>.4&&first<.75,[fell,k0,slid,first]);T(nm+' 목표',hit?m.st==='chase'&&m.tgt===O&&!m.fin:m.st==='return'||m.st==='idle',[m.st,m.fin]);
+  if(hit){slay(R,m,O,[[O,1]]);T('그 몬스터를 처치하면 표시가 남지 않음',m.dead&&!m.fin)}}
 /* ---------- 끊김 ---------- */
 {const[R,H]=mk(2);const m=put(R);R.drop(H[0]);run(R,1);T('끊긴 유저는 맞지 않음',!H[0].alive);slay(R,m,H[1],[[H[1],1]]);R.award(H[0],{x:7});run(R,6);T('5초 뒤 나감',!R.heroes.has('u0'));const b=R.join('u0',K);T('못 받은 보상이 남아 있음',b.awards.length===1&&b.awards[0].x===7);R.ack(b,b.awards[0].i);T('받았다고 하면 지움',!b.awards.length);T('공격 번호가 이어짐',b.hitSeq===H[0].hitSeq)}
 console.log(`${ok}/${ok+bad} 통과`);process.exit(bad?1:0);

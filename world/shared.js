@@ -36,7 +36,7 @@ function rm(id){const m=M.get(id);if(!m)return;M.delete(id);if(m.dead&&m.die>0){
 function snap(v){let p=3;if(v.getUint8(2)!==G.lay)return;/* 내가 방금 떠난 층의 것 */if(v.getUint8(1))clear();const T=v.getUint32(p,true);p+=6;const t=T*dtS;X.stat.snap++;prevT=tk*dtS;tk=T;clock(t);X.sx=v.getFloat32(p,true);X.sy=v.getFloat32(p+4,true);p+=8;const n=v.getUint16(p,true),g=v.getUint16(p+2,true);p+=4;
   for(let i=0;i<n;i++){const id=v.getUint16(p,true),f=v.getUint8(p+2),x=v.getUint16(p+3,true)/96,y=v.getUint16(p+5,true)/96,a=v.getUint8(p+7)/256*TAU,hp=v.getUint16(p+8,true);p+=10;let m=M.get(id);if(f&1){const ti=v.getUint8(p),lf=v.getUint8(p+1),hx=v.getUint16(p+2,true)/96,hy=v.getUint16(p+4,true)/96,mx=v.getUint16(p+6,true);p+=8;if(m&&m.life!==lf){rm(id);m=null}if(!m){m=mk(id,ti,lf,hx,hy,mx);m.x=x;m.y=y;m.na=a;M.set(id,m);G.mobs.push(m);mark('new',m,T,hp)}}const z=f&16?v.getUint8(p++):0;if(!m)continue;
     const b=m.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2],l[3],l[4]]);b.push([t,x,y,a,z]);if(b.length>40)b.shift();
-    if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;if(hp!==m.hp&&!m.dead)mark('hp',m,T,hp);m.hp=hp;m.hpT=T}m.f=f;if(f&8&&!m.dead)die(m,0)}
+    if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;if(hp!==m.hp&&!m.dead)mark('hp',m,T,hp);m.hp=hp;m.hpT=T}if(m.f&128&&!(f&128))m.akE=t;/* 공격 동작이 끝난 때. 그 때를 그릴 차례에 자세를 푼다 */m.f=f;if(f&8&&!m.dead)die(m,0)}
   for(let i=0;i<g;i++,p+=2)rm(v.getUint16(p,true));const N=v.byteLength,nh=v.getUint8(N-2),ng=v.getUint8(N-1);
   for(let i=0;i<nh;i++,p+=8){const id=v.getUint16(p,true),u=H.get(id)||(H.set(id,{id,uid:'',b:Object.assign([],{leap:2.2})}),H.get(id)),b=u.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2]]);b.push([t,v.getUint16(p+2,true)/96,v.getUint16(p+4,true)/96]);if(b.length>40)b.shift();u.d=v.getUint8(p+6)/256*TAU;u.fl=v.getUint8(p+7)}
   for(let i=0;i<ng;i++,p+=2){const id=v.getUint16(p,true),u=H.get(id);if(u){H.delete(id);if(u.uid)G.NET.gone(u.uid)}}}
@@ -90,7 +90,7 @@ function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
   case'pend':{const i=G.eproj.findIndex(q=>q.id===e.id);if(i>=0)G.eproj.splice(i,1);return}
   case'proj':if(m)G.eproj.push({id:e.id,m,k:e.s,x:e.x,y:e.y,t:0,u:e.u,fx:e.fx,fy:e.fy,vx:e.fx||0,vy:e.fy||0});return}
   if(!m||m.dead)return;switch(e.k){
-  case'atk':m.ak=1;m.am=e.a;m.lunge=e.a===0?1:e.a===1?.5:.2;if(e.r){m.shot=.4;G.SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)G.SND.play('mobA',{mob:m});if(m.t.boss&&hyp(P.x-m.x,P.y-m.y)<9)G.shake=.14}return;
+  case'atk':m.ak=1;if(m.akE<=shown)m.akE=null;m.am=e.a;m.lunge=e.a===0?1:e.a===1?.5:.2;if(e.r){m.shot=.4;G.SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)G.SND.play('mobA',{mob:m});if(m.t.boss&&hyp(P.x-m.x,P.y-m.y)<9)G.shake=.14}return;
   case'act':m.act={k:e.s,t:0,sx:e.x0,sy:e.y0,tx:e.x,ty:e.y,dx:e.dx,dy:e.dy,len:e.len,wind:e.wind,air:e.air||0,fly:e.s==='rock'?.55:0,r:e.r,lg:e.lg};m.ak=1;m.am=e.s==='slam'||e.s==='nova'||e.s==='leap'||e.s==='rock'?1:2;return;
   case'tele':G.TELE.push({m,k:e.s,x:e.x,y:e.y,x1:e.x1,y1:e.y1,r:e.r,w:e.w,t:0,dur:e.dur,follow:!!e.f,col:e.col});return;
   case'enr':G.float(m.x,m.y,'분노!','#ff5040',true);G.ring(m.x,m.y,2,'#ff6040',24);return}}
@@ -146,6 +146,7 @@ let stepT=0,run5=false;X.step=dt=>{const P=G.P,n=now();if(n-aliveT>50)stallT=n;a
   for(let i=G.mobs.length-1;i>=0;i--){const m=G.mobs[i];if(!m.net)continue;if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.gone&&m.die<=0)G.mobs.splice(i,1);continue}
     const f=m.f||0;m.st=f&2?'chase':f&4?'return':'idle';m.aggro=!!(f&2);m.enr=!!(f&32);m.fl-=dt;if(m.hs>0)m.hs-=dt;m.lunge=Math.max(0,m.lunge-dt*4);if(m.shot)m.shot=Math.max(0,m.shot-dt);
     if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am===2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am===1&&pk>.4&&m.ak<=.4&&m.t.boss)G.shake=.18}m.ph+=dt;
+    /* 서버가 공격 동작을 일찍 끝내고 걷기 시작했으면 화면도 자세를 푼다. 그러지 않으면 휘두르는 자세로 미끄러진다 */if(m.akE!=null&&t>=m.akE){m.akE=null;if(!m.act)m.ak=0}
     const p=at(m.b,t),x0=m.x,y0=m.y;let qx=p[0],qy=p[1];const near=S&&S.on&&!P.voy&&!(p[3]>4)&&Math.abs(qx-P.x)<3&&Math.abs(qy-P.y)<3&&S.state(m),nh=near?S.heroNeed(m)*.9:0;
     /* 몸이 긴 몬스터(늑대)는 이번 장면에 그릴 방향으로 견준다. 앞 장면의 방향으로 견주면 도는 동안 한두 장면 겹쳐 보인다 */
     if(near){const q=m._sp,c=q?hyp(q.px,q.py):0;if(c){const u=Math.cos(p[2]),v=Math.sin(p[2]),X=(u-v)*2,Y=(u+v)*S.K.yk,l=hyp(X,Y)||1;q.px=X/l*c;q.py=Y/l*c}}

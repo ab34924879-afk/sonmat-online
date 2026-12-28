@@ -12,8 +12,8 @@ class Auth{
     if(!a||!same(h,Buffer.from(a.hash))){if(this.fails.size>5000)this.fails.clear();for(const[k,q]of[[key,f],['*'+id,all]])this.fails.set(k,q&&now-q.t<60e3?{n:q.n+1,t:q.t}:{n:1,t:now});throw new Error('계정이나 비밀번호가 맞지 않아요')}this.fails.delete(key);return this.issue('t_'+id,now)}
   issue(uid,now=Date.now()){const n=this.store.newSession(uid);this.cur.set(uid,n);if(this.onIssue)this.onIssue(uid,n);const b=b64(JSON.stringify({u:uid,n,e:Math.floor(now/1000)+LIFE}));return b+'.'+b64(this.sign(b))}
   sign(b){return C.createHmac('sha256',this.key).update(b).digest()}
-  /* 맞으면 계정 번호, 아니면 null */
-  verify(tok,now=Date.now()){try{if(typeof tok!=='string'||tok.length>600)return null;const[b,s,x]=tok.split('.');if(x!==undefined||!s||!same(this.sign(b),Buffer.from(s,'base64url')))return null;const j=JSON.parse(Buffer.from(b,'base64url'));if(j.e*1000<now)return null;const a=this.store.account(j.u);if(!a)return null;this.cur.set(j.u,a.sess);return a.sess===j.n?j.u:null}catch(e){return null}}
+  /* 맞으면 계정 번호, 아니면 null. 저장소를 읽지 못하면 오류를 던진다: 다른 기기에서 로그인한 것과 다르다 */
+  verify(tok,now=Date.now()){let j;try{if(typeof tok!=='string'||tok.length>600)return null;const[b,s,x]=tok.split('.');if(x!==undefined||!s||!same(this.sign(b),Buffer.from(s,'base64url')))return null;j=JSON.parse(Buffer.from(b,'base64url'));if(j.e*1000<now)return null}catch(e){return null}const a=this.store.account(j.u);if(!a)return null;this.cur.set(j.u,a.sess);return a.sess===j.n?j.u:null}
   /* 이미 확인한 세션이 아직 맞는가. 요청마다 본다: 저장소를 읽지 않아 가볍다. pass: read(tok) */
   read(tok){return JSON.parse(Buffer.from(tok.split('.')[0],'base64url'))}
   live(p,now=Date.now()){return p.e*1000>=now&&this.cur.get(p.u)===p.n}

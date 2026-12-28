@@ -4,7 +4,7 @@
 const T=require('./gen/char'),GROWTH=require('../functions/growth'),ITEMS=require('../functions/duelstat')({hpA:[]},{eq:{}},()=>false).ITEMS;
 const SLOTS=['w','sh','h','a','b','g','u','c','p','s','e','n','r1','r2'],CLS_LV=10,BAGLESS=new Set(['hp0','hp','hp2','hp3','mp','tp','ret','anti','spd0','spd','boost','enh','aenh','wsafe','asafe','jenh','jsafe','benh','baenh','bjenh','aticket','ticket']);
 const GOLD_MAX=1e12,CONS_MAX=1e6;/* 넘치면 거래를 하지 않는다 (줄이지 않는다) */
-const IT=k=>typeof k==='string'?ITEMS[k.split('+')[0]]||null:null;
+const IT=k=>{if(typeof k!=='string')return null;k=k.split('+')[0];return Object.prototype.hasOwnProperty.call(ITEMS,k)?ITEMS[k]:null};/* constructor 같은 자바스크립트 속 이름은 물건이 아니다 */
 const Char=module.exports=class Char{
   constructor(uid,slot,d){this.uid=uid;this.slot=slot;this.d=d;this.log=[];this.dirty=false;this.name()}
   static fresh({nm='시험',gender='m',cls='squire',lv=1,seed,eq={},bag=[],gold=0,cons={}}={}){const d={v:1,nm:String(nm).slice(0,12),gender:gender==='f'?'f':'m',cls:'squire',clsLv:0,lv:1,xp:0,seed:seed||require('node:crypto').randomBytes(8).toString('hex'),hpA:[],learn:['m:sk40'],gold:Math.max(0,gold|0),bag:[],eq:{},cons:{hp0:30},store:[],bank:0,sc:{},pos:null};

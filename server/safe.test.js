@@ -38,6 +38,7 @@ if(!only||only==='session'){const f=path.join(dir,'s.db'),st=new Store(f),S=awai
 /* ---------- 2. 정해진 순간에 강제 종료: 반만 된 것이 있는가 ---------- */
 const child=(f,env={})=>new Promise((r,no)=>{const c=spawn(process.execPath,['-e',`
 const S=require('./store'),st=new S(process.argv[1]),kill=()=>process.kill(process.pid,'SIGKILL'),at=process.env.AT,op=process.env.OP;if(process.env.TAIL)st.tail=new(require('./tail').Tail)(st,process.env.TAIL);
+if(process.env.BADREAD){let bad=false;const ac=st.account.bind(st);st.account=u=>{if(bad)throw new Error('disk I/O error (시험)');return ac(u)};process.on('SIGUSR2',()=>bad=!bad)}
 if(at){const save=st.save.bind(st),run=st.q.put.run.bind(st.q.put),led=st.q.led.run.bind(st.q.led),db=st.db;let arm=false,left=0;st.q.put={run:(...a)=>{const r=run(...a);if(arm&&at==='mid')kill();return r}};st.q.led={run:(...a)=>{const r=led(...a);if(arm&&--left===0&&at==='led')kill();return r}};
  st.save=L=>{arm=L.some(c=>(c.log||[]).some(l=>l[0]===op));left=L.reduce((s,c)=>s+(c.log||[]).length,0);if(arm&&at==='pre')kill();const r=save(L);if(arm&&at==='done')kill();return r}}
 require('./server')({port:0,test:true,store:st}).then(s=>{s.room.shops=()=>${JSON.stringify(ALLSHOP)};const j=s.room.join.bind(s.room);s.room.join=(...a)=>{const h=j(...a);if(h&&h.V)h.V.born=-99;return h};console.log('PORT '+s.port)})`,f],{cwd:__dirname,env:Object.assign({},process.env,env),stdio:['ignore','pipe','ignore']});let b='';c.stdout.on('data',d=>{b+=d;const m=/PORT (\d+)/.exec(b);if(m)r({c,port:+m[1],dead:new Promise(z=>c.on('exit',z))})});c.on('error',no)});
@@ -49,6 +50,9 @@ if(!only||only==='crash'){const AT={pre:'적기 직전',mid:'캐릭터만 적힌
       T(`${KO[op]}, ${AT[at]} 강제 종료: 반만 된 것 없고, 다시 물으면 꼭 한 번`,!half&&none&&!a1.length&&!a2.length&&n2===1&&v.length>=1&&v.every(x=>!x.why),{half,none,n1,n2,a1,a2,v})}};
   const K=Object.keys(CRASH);for(let i=0;i<K.length;i+=3)await Promise.all(K.slice(i,i+3).map(lane))}
 /* ---------- 3. 뒤섞기: 거래, 끊김, 다른 기기, 다른 칸, 강제 종료, 도는 중의 백업, 복원 ---------- */
+/* 저장소를 읽지 못하는 동안: 꺼지지 않고, 물건이 바뀌는 요청은 되지 않고, 다시 읽히면 이어진다 */
+if(!only||only==='crash'){const f=path.join(dir,'rd.db');{const s=new Store(f);new Auth(s).create('rd1',pw);seed(s,'t_rd1',0,hero({nm:'읽기'}));s.close()}const p=await child(f,{BADREAD:'1'}),login=async()=>(await api(p.port,'login',{id:'rd1',pw}).catch(()=>({}))).tok,q=await open(p.port,await login()),buy=async n=>{q.send({t:'tr',n,s:q.me.ts+1,op:'buy',k:'hp',q:1});await wait(300);return q.ans(n).some(v=>!v.why)};
+  const a=await buy('badread-1');p.c.kill('SIGUSR2');await wait(2600);const live=p.c.exitCode===null&&p.c.signalCode===null,no=!await buy('badread-2');p.c.kill('SIGUSR2');await wait(1200);const b=live&&await buy('badread-3'),c=live&&!!await login();T('세션을 읽지 못하는 2.6초 동안 서버가 꺼지지 않고 거래만 안 되며, 다시 읽히면 이어짐',a&&live&&no&&b&&c,[a,live,no,b,c]);p.c.kill('SIGKILL');await p.dead}
 if(!only||only==='chaos'){const f=path.join(dir,'x.db'),N=10,U=[];{const s=new Store(f),A=new Auth(s);for(let i=0;i<N;i++){const id='mix'+i;A.create(id,pw);for(let k=0;k<3;k++)seed(s,'t_'+id,k,hero({nm:id+'_'+k,cons:{hp:200,enh:300,wsafe:20},gold:100000}));U.push(id)}s.close()}
   const said=new Map();let kills=0,sent=0,cuts=0,saves=[];const rnd=n=>Math.floor(Math.random()*n);
   const tl=path.join(dir,'tail.txt'),olds=[];for(let r=0;r<8;r++){const p=await child(f,{TAIL:tl});let on=true;const toks=[];for(const id of U)toks.push((await api(p.port,'login',{id,pw})).tok);olds.push(toks[0]);

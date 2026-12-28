@@ -1,4 +1,4 @@
-# 손맛 온라인 · 개선 사항 목록 (IMPROVEMENT_BACKLOG)
+# 팔마리온 · 개선 사항 목록 (IMPROVEMENT_BACKLOG)
 
 2026-12-21 작성, main 빌드 471 기준. 작업 중 발견한 문제와 추후 개선 사항을 여기에 먼저 기록하고, `ROADMAP.md`의 단계와 우선순위에 맞춰 차례로 처리합니다. 처리 결과는 `WORKLOG.md`에도 남깁니다.
 

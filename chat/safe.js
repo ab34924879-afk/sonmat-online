@@ -73,11 +73,11 @@ function click(e){if(e.target===$('safeOv')){closeUI();return}var b=e.target.clo
 
 /* 신고서 글. n줄만 담을 수도 있음 (메일 주소줄 길이 제한 때문에) */
 function text(n){var L=rep.lines.slice(n==null?0:rep.lines.length-n),st=function(t){return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})};
-  return ['[손맛 온라인 신고]','대상 캐릭터: '+rep.n,'대상 고유번호: '+rep.u,'사유: '+WHY[rep.why]].concat(rep.memo.trim()?['덧붙임: '+rep.memo.trim()]:[],
+  return ['[팔마리온 신고]','대상 캐릭터: '+rep.n,'대상 고유번호: '+rep.u,'사유: '+WHY[rep.why]].concat(rep.memo.trim()?['덧붙임: '+rep.memo.trim()]:[],
     ['서버: '+A.srv()+(rep.z?' / '+rep.z:''),'신고 시각: '+st(rep.at)+' (한국 시간)','신고한 캐릭터: '+A.me()],
     L.length?['','대화:'].concat(L.map(function(h){return st(h.t)+' '+h.n+': '+h.x})):[]).join('\n')}
 function mailUrl(){var cap=document.body.classList.contains('touch')?8000:2000,n=rep.lines.length,u;
-  do{u='mailto:'+TO+'?subject='+encodeURIComponent('[손맛 온라인] 신고')+'&body='+encodeURIComponent(text(n).replace(/\n/g,'\r\n'));if(u.length<=cap)break}while(n-->0);
+  do{u='mailto:'+TO+'?subject='+encodeURIComponent('[팔마리온] 신고')+'&body='+encodeURIComponent(text(n).replace(/\n/g,'\r\n'));if(u.length<=cap)break}while(n-->0);
   return{u:u,cut:n<rep.lines.length}}
 function mail(){var m=mailUrl(),a=document.createElement('a');
   copy(text()).then(function(ok){a.href=m.u;document.body.append(a);a.click();a.remove();

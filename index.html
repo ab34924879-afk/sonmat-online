@@ -1069,7 +1069,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
   var t=Z[k],touch=matchMedia('(pointer:coarse)').matches;
   ov.querySelector('.ldTop img').src='portrait/bg/emblem-s.webp?v=1';ov.querySelector('.ldZone').textContent=t[0];ov.querySelector('.ldDesc').textContent=t[1];
   var TIPS=['자동사냥은 없어요. 한 번의 클릭과 한 걸음의 거리가 그대로 실력이 됩니다.','밤이 오면 언데드 몬스터가 더 강해져요. 해가 뜨면 다시 약해집니다.',
-    '무기와 방어구는 지금 +3까지 강화할 수 있고, 강화는 반드시 성공해요. 강화 주문서는 상점에서 팔지 않고, 몇몇 강한 몬스터가 아주 드물게 떨어뜨려요.','레벨 10이 되면 여명기사, 숲그림자, 별술사 가운데 하나로 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
+    '무기와 방어구는 지금 +3까지 강화할 수 있고, 강화는 반드시 성공해요. '+(/[?&]scroll=1(&|$)/.test(location.search)?'강화 주문서는 상점에서 팔지 않고, 몇몇 강한 몬스터가 아주 드물게 떨어뜨려요.':'강화 주문서는 약초상에서 팔아요.'),'레벨 10이 되면 여명기사, 숲그림자, 별술사 가운데 하나로 전직해요. 한 번 고른 길은 바꿀 수 없어요.',
     '레벨 10부터는 쓰러지면 모은 경험치의 일부를 잃어요. 사냥 전에 물약을 넉넉히 챙기세요.','한 계정에 캐릭터를 2개까지 키울 수 있어요. 캐릭터는 모든 서버에서 함께 써요.'];
   TIPS.push(touch?'몬스터를 누르고 공격 버튼을 한 번 누르면, 조이스틱을 움직이기 전까지 계속 공격해요.':'몬스터를 누른 채 살짝 끌었다 놓으면, 움직이거나 다른 곳을 누를 때까지 계속 공격해요.');
   ov.querySelector('.ldTip span').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
@@ -9082,6 +9082,8 @@ const XP_SAVE=XPN.slice(),GROW={NEED:{10:820000,11:1500000,12:2900000,13:4300000
   rate:lv=>GROW.NEED[lv]?GROW.NEED[lv]/XP_SAVE[lv]:1,load:(lv,xp)=>Math.round((+xp||0)*GROW.rate(lv)),save:(lv,xp)=>xp/GROW.rate(lv),
   /* 쓰러졌을 때 이 레벨에서 모은 경험치 가운데 잃는 비율 */
   loss:lv=>lv<10||lv>39?0:lv<20?.1:lv<30?.07:lv<39?.05:.1};
+/* B-275 시험 스위치: 자기 컴퓨터(localhost)에서 주소에 ?scroll=1 을 붙였을 때만 켜진다. 정식 주소에서는 어떤 경우에도 꺼져 있고, 꺼지면 주문서 판매와 드롭이 예전 그대로다 */
+const SCROLLTEST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]scroll=1(&|$)/.test(location.search);
 const LVCAP=39,xpGain=xp=>P.lv<LVCAP?P.xp+xp:P.lv==LVCAP?Math.max(P.xp,Math.min(xpNeed(LVCAP)-1,P.xp+xp)):P.xp;
 for(const k in MT){const t=MT[k];if(t.spd)t.spd*=(1/.64)/(3.3*.85);if(t.lv>=8)t.xp=Math.round(xpNeed(t.lv)/(12+4*t.lv))}MT.orcl.xp*=10;MT.wwalpha.xp*=10;MT.dlord.xp*=10;MT.kscorp.xp*=10;MT.gking.xp*=10;MT.tgolem.xp*=10;MT.flord.xp*=10;MT.sboss.xp*=10;MT.bogel.xp*=10;
 for(const L in GROW.NEED)XPN[L]=GROW.NEED[L];/* 몬스터 표의 xp를 예전 식으로 다 만든 뒤에 바꾼다 */
@@ -9502,7 +9504,7 @@ function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.
   ctx.fillStyle='#120a02';ctx.textAlign='center';ctx.textBaseline='alphabetic';L.forEach((l,k)=>ctx.fillText(l,X,y0+pd*.6+fs+k*lh-fs*.12));ctx.restore()}
 /* skills taken out of the game: a save that still holds one drops it here, from the learned list and from every quick slot (b593 마력탄) */
 const GONE=['sk:mbolt'];
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=GROW.load(s.lv,s.xp);P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.hpF=s.hpF>=1?s.hpF|0:s.lv;P.hpP=Array.isArray(s.hpP)?s.hpP.filter(L=>L>1&&L<=s.lv&&L%1==0):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.potTip=s.potTip?1:0;P.gradP=s.gradP&&!P.grad?1:0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store)){P.store=s.store.filter(x=>typeof x=='string'&&!isTok(x));P.bank=bankIn(s.store);P.sc=consIn(s.store)}if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(window.BOSSMARK)P.bmk=BOSSMARK.read(s.bmk);if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'&&!GONE.includes(x)?x:null);if(Array.isArray(s.tsk))P.tsk=[0,1,2,3].map(i=>GONE.includes(s.tsk[i])?null:s.tsk[i]??null);if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */P.pos0={...s.pos};/* 집 안에서 저장한 자리는 집을 다 세운 뒤에 다시 봄 (HOMES.resume) */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string'&&!GONE.includes(k));
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv){P.lv=s.lv;P.tut=s.tut>0&&s.tut<=9?s.tut|0:0;P.xp=GROW.load(s.lv,s.xp);if(SCROLLTEST&&Array.isArray(s.sdrop))P.sdrop=s.sdrop.filter(q=>Array.isArray(q)&&typeof q[0]=='string'&&(q[1]=='enh'||q[1]=='aenh')).slice(0,50);P.hpA=Array.isArray(s.hpA)?s.hpA.map(Number).filter(v=>isFinite(v)&&v>0&&v<40):[];P.hpF=s.hpF>=1?s.hpF|0:s.lv;P.hpP=Array.isArray(s.hpP)?s.hpP.filter(L=>L>1&&L<=s.lv&&L%1==0):[];P.gold=s.gold;P.pot=s.pot;P.pot0=s.pot0||0;P.grad=s.grad||0;P.potTip=s.potTip?1:0;P.gradP=s.gradP&&!P.grad?1:0;P.pot2=s.pot2||0;P.pot3=s.pot3||0;if(s.mpot!=null)P.mpot=s.mpot;if(s.tp!=null)P.tp=s.tp;if(s.ret!=null)P.ret=s.ret;if(s.ticket!=null)P.ticket=s.ticket;if(s.aticket!=null)P.aticket=s.aticket;if(Array.isArray(s.store)){P.store=s.store.filter(x=>typeof x=='string'&&!isTok(x));P.bank=bankIn(s.store);P.sc=consIn(s.store)}if(s.spot!=null)P.spot=s.spot;P.spot0=s.spot0||0;P.bpot=s.bpot||0;if(s.anti!=null)P.anti=s.anti;if(s.aenh!=null)P.aenh=s.aenh;if(s.wsafe!=null)P.wsafe=s.wsafe;if(s.asafe!=null)P.asafe=s.asafe;if(s.benh!=null)P.benh=s.benh;if(s.jenh!=null)P.jenh=s.jenh;if(s.bjenh!=null)P.bjenh=s.bjenh;if(s.jsafe!=null)P.jsafe=s.jsafe;if(window.BOSSMARK)P.bmk=BOSSMARK.read(s.bmk);if(s.baenh!=null)P.baenh=s.baenh;if(Array.isArray(s.buffs))P.buffs=s.buffs.filter(b=>b&&b.t>0);if(s.gender)P.gender=s.gender;if(s.nm)P.nm=s.nm;if(s.hotV2)P.hotV2=1;if(Array.isArray(s.hot)&&s.hot.length>=6)P.hot=s.hot.map(x=>typeof x=='string'&&!GONE.includes(x)?x:null);if(Array.isArray(s.tsk))P.tsk=[0,1,2,3].map(i=>GONE.includes(s.tsk[i])?null:s.tsk[i]??null);if(s.pos&&!(s.wv>=3)&&isFinite(s.pos.x)){const sh=s.wv>=2?WS-34:WS;s.pos.x+=sh;s.pos.y+=sh;s.wv=3}if(s.pos&&!(s.wv>=4)){s.pos={x:C+1.5,y:C+3.5};s.wv=4}if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)&&s.pos.x>1&&s.pos.y>1&&s.pos.x<N-1&&s.pos.y<N-1){/* come back exactly where you logged out; if that spot is blocked, the nearest free spot beside it */P.pos0={...s.pos};/* 집 안에서 저장한 자리는 집을 다 세운 뒤에 다시 봄 (HOMES.resume) */const fp=freeNear(s.pos.x,s.pos.y);P.x=fp.x;P.y=fp.y;if(isFinite(s.pos.fx)){P.fx=s.pos.fx;P.fy=s.pos.fy}}if(CLS[s.cls])P.cls=s.cls;P.clsLv=P.cls=='squire'?0:(s.clsLv||5);if(Array.isArray(s.learn))P.learn=s.learn.filter(k=>typeof k=='string'&&!GONE.includes(k));
   const iv=s.inv||{};if(iv.bag){INV.bag=iv.bag.filter(k=>IT(k));for(const sl in INV.eq)INV.eq[sl]=IT(iv.eq?.[sl])?iv.eq[sl]:null;P.enh=s.enh||0}
   else if(iv.own){for(const sl of['w','a'])if(ITEMS[iv.eq?.[sl]])INV.eq[sl]=iv.eq[sl];INV.bag=iv.own.filter(k=>ITEMS[k]&&!Object.values(INV.eq).includes(k))}}else P.gold=30}catch(e){P.gold=30}
 try{const s=SLOT==null?null:readBox().slots[SLOT];P.lost=s&&Array.isArray(s.lost)?s.lost.slice(0,30):[]}catch(e){P.lost=[]}
@@ -9571,7 +9573,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1)*(window.KN5?KN5.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,sdrop:P.sdrop&&P.sdrop.length?P.sdrop:undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -9823,19 +9825,26 @@ const ISLEDROP={gold:0.6,
 /* 강화 주문서 드롭 (B-275, 시험판. 운영자 2026-12-27 "주문서 한 장이 복권 당첨처럼 기쁘게"). 확률은 1차 시험 후보이며 확정 전.
    상점에서 팔지 않고 아래 몬스터만 준다: [무기 %, 방어구 %]. 표에 없는 몬스터와 우두머리는 0%.
    초보 지역(솔빛 섬과 솔빛 던전)은 같은 이름의 몬스터가 있어도 언제나 0%. 우두머리가 부른 부하도 0%.
-   한 마리에 두 종류를 합쳐 한 장까지. 다른 드롭의 확률은 그대로. mul: 시험용 배수 (1, 2, 3) */
-const SCROLLDROP={on:true,mul:1,T:{wraith:[.002,0],dknight2:[.005,0],mgolem:[.008,0],ghoul:[0,.005],scorp:[0,.01],igolem:[0,.02],
+   한 마리에 두 종류를 합쳐 한 장까지. 다른 드롭의 확률은 그대로. mul: 시험용 배수 (1, 2, 3)
+   cand: 새 사냥터 후보 비교용 (0 없음, 1·2는 X의 두 확률). 새 사냥터에서는 협곡 투석꾼 한 종류만. 확정 전 */
+const SCROLLDROP={on:SCROLLTEST,cand:0,X:[0,[.006,.012],[.008,.015]],mul:1,T:{wraith:[.002,0],dknight2:[.005,0],mgolem:[.008,0],ghoul:[0,.005],scorp:[0,.01],igolem:[0,.02],
     kscorp:[.1,.3],dlord:[.3,.6],tgolem:[.5,1]},
-  pick(m){const t=this.on&&!m.tmp&&m.t===MT[m.type]/* 모습만 빌린 다른 몬스터는 0% */&&!ISLEDROP.row(m)&&this.T[m.type];if(!t)return null;const r=Math.random()*100,w=t[0]*this.mul;return r<w?'enh':r<w+t[1]*this.mul?'aenh':null},
-  drop(m){const k=this.pick(m);if(k)drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:k,n:1,t:0})}};
+  pick(m){const t=this.on&&!m.tmp&&!ISLEDROP.row(m)&&(m.t===MT[m.type]/* 모습만 빌린 다른 몬스터는 0% */?this.T[m.type]:this.cand&&m.t.wt3&&m.t.name=='협곡 투석꾼'&&this.X[this.cand]);if(!t)return null;const r=Math.random()*100,w=t[0]*this.mul;return r<w?'enh':r<w+t[1]*this.mul?'aenh':null},
+  drop(m){const k=this.pick(m);if(k)drops.push({x:m.x+(R()-.5)*1.2,y:m.y+(R()-.5)*1.2,k:'item',it:k,n:1,t:0,sid:this.hold(k),lay:DLAY})},
+  /* 떨어진 주문서는 줍기 전부터 저장에 적어 둔다(P.sdrop, [번호, 종류]). 멀어지거나 층을 옮기거나 다시 접속하면 가방으로 들어온다. 번호 하나에 한 번만 */
+  hold(k){const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());(P.sdrop=P.sdrop||[]).push([id,k]);return id},
+  take(id){const i=(P.sdrop||[]).findIndex(q=>q[0]==id);if(i<0)return false;P.sdrop.splice(i,1);return true},
+  back(id,k){if(this.take(id)){CONS[k].add(1);log(`줍지 못한 ${CONS[k].name}를 가방에 넣어 드렸어요.`,'#ffe9a8');save()}},
+  load(){for(const[id,k]of(P.sdrop||[]).slice())this.back(id,k)},
+  far(d){return d.sid&&(d.lay!==DLAY||Math.abs(d.x-P.x)+Math.abs(d.y-P.y)>45)}};
 /* 축복받은 무기·방어구 주문서 (운영자 2026-12-27: 초반에는 드롭 없음, 한 장에 안 오름·+1·+2 가운데 하나, 안 올라도 장비는 그대로).
    hold: 우두머리 드롭 표에 있어도 떨어지지 않음(다른 드롭의 확률은 그대로). p: [안 오름, +1, +2] 확률. 시험 후보이며 확정 전. 장신구용은 바꾸지 않음 */
-const BLESS={hold:new Set(['benh','baenh']),p:[.3,.5,.2],roll(){const r=R();return r<this.p[0]?0:r<this.p[0]+this.p[1]?1:2}};
+const BLESS={hold:new Set(SCROLLTEST?['benh','baenh']:[]),p:[.3,.5,.2],roll(){const r=R();return r<this.p[0]?0:r<this.p[0]+this.p[1]?1:2}};
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,(CONS[k]||IT(k)).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
-const RESPF=.5;function kill(m){
+const RESPF=.5;function kill(m){if(SCROLLTEST&&m.dead)return;/* 같은 처치를 두 번 처리하지 않음 */
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
   const gx=GROW.xp(m.t,P.lv),px0=P.xp;P.xp=xpGain(gx);const pxg=P.lv<LVCAP?gx:P.xp-px0;if(window.SK40)SK40.kill(m);const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
@@ -11189,7 +11198,7 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
 function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
-  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
+  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();SCROLLDROP.load();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
   /* b526: the village greeting is for a new hero; one who comes back is told where they are */
   log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.${P.frostOut?' 서리 왕국은 아직 열리지 않아 여명의 마을로 모셨어요.':''}`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a');
   /* b683: cut off during the first crossing (the save already stands on the mainland): the parting gift is still given, once */
@@ -11331,8 +11340,8 @@ const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 8~17 사이로 랜
   asafe:{name:'방어구 강화 안전 주문서',price:400,desc:'강화창에 함께 넣으면 방어구 강화가 실패해도 증발하지 않음 · 최대 +3인 지금은 실패가 없어 쓰지 않아도 됨',key:'',get:()=>P.asafe,add:n=>P.asafe+=n,use:()=>safePick('a')},
   jenh:{name:'장신구 강화 주문서',price:80,desc:'반지·목걸이·귀걸이 능력치 상승 · +4까지 100% 성공, +5부터 실패하면 증발 · 최대 +9',key:'',get:()=>P.jenh,add:n=>P.jenh+=n,use:()=>startPick('j')},
   jsafe:{name:'장신구 강화 안전 주문서',price:450,desc:'장신구 강화 주문서와 함께 쓰면 실패해도 장신구가 증발하지 않음',key:'',get:()=>P.jsafe,add:n=>P.jsafe+=n,use:()=>safePick('j')},
-  benh:{name:'축복받은 무기 강화 주문서',price:240,desc:'무기가 안 오르거나 +1 또는 +2 오름 · 안 올라도 무기는 그대로 · 지금은 최대 +3까지',key:'',get:()=>P.benh,add:n=>P.benh+=n,use:()=>startPick('w',1)},
-  baenh:{name:'축복받은 방어구 강화 주문서',price:240,desc:'방어구가 안 오르거나 +1 또는 +2 오름 · 안 올라도 방어구는 그대로 · 지금은 최대 +3까지',key:'',get:()=>P.baenh,add:n=>P.baenh+=n,use:()=>startPick('a',1)},
+  benh:{name:'축복받은 무기 강화 주문서',price:240,desc:(SCROLLTEST?'무기가 안 오르거나 +1 또는 +2 오름 · 안 올라도 무기는 그대로':'무기를 +1~+3 무작위로 강화')+' · 지금은 최대 +3까지',key:'',get:()=>P.benh,add:n=>P.benh+=n,use:()=>startPick('w',1)},
+  baenh:{name:'축복받은 방어구 강화 주문서',price:240,desc:(SCROLLTEST?'방어구가 안 오르거나 +1 또는 +2 오름 · 안 올라도 방어구는 그대로':'방어구를 +1~+3 무작위로 강화')+' · 지금은 최대 +3까지',key:'',get:()=>P.baenh,add:n=>P.baenh+=n,use:()=>startPick('a',1)},
   bjenh:{name:'축복받은 장신구 강화 주문서',price:320,desc:'장신구를 +1~+3 무작위로 강화 · +5부터는 단계마다 실패하면 증발',key:'',get:()=>P.bjenh,add:n=>P.bjenh+=n,use:()=>startPick('j',1)},
   aticket:{name:'비행선 탑승권',price:700,desc:'여명 비행장 ↔ 서리 왕국 편도 탑승권 · 비행선이 내려와 있을 때 승강장 가운데로 가면 자동으로 탑승',key:'',get:()=>P.aticket,add:n=>P.aticket+=n,use:()=>toast(frostOpen()?'비행선이 내려와 있을 때 승강장 가운데로 가면 자동으로 탑승해요':'서리 왕국이 열리면 쓸 수 있어요. 탑승권은 그대로 보관돼요')},
   ticket:{name:'배표',price:300,desc:'바람항 ↔ 화염의 섬 편도 배표 · 배가 정박해 있을 때 선착장 끝으로 가면 자동으로 탑승',key:'',get:()=>P.ticket,add:n=>P.ticket+=n,use:()=>toast('배가 정박해 있을 때 선착장 끝으로 가면 자동으로 탑승해요')}};
@@ -11359,7 +11368,7 @@ const SKN={w:'enh',a:'aenh',j:'jenh'},BSKN={w:'benh',a:'baenh',j:'bjenh'},SFN={w
 let EN={ref:null,scroll:false,safe:false,want:'w',pick:null};
 /* scroll first, then the item: clicking an enhance scroll enters pick mode; the next weapon/armour clicked (bag or worn) is enhanced */
 function safePick(t){const n=CONS[SKN[t]].get(),nb=CONS[BSKN[t]].get();if(n+nb<=0){toast(`안전 주문서는 ${TNM[t]} 강화 주문서(일반 또는 축복)와 함께 써요. 강화 주문서가 없어요`);return}EN.pick=null;startPick(t,n<=0?1:0);EN.psafe=CONS[SFN[t]].get()>0;if(uiShown('invOv'))renderInv()}
-function startPick(t,bl){if(!started||P.dead)return;if(t=='j'&&!opChar()&&NOJ())return;bl=bl?1:0;const sk=bl?(BSKN[t]):(SKN[t]);if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요'+(t=='j'?'':' · 아주 드물게 몬스터에게서 나와요'));return}
+function startPick(t,bl){if(!started||P.dead)return;if(t=='j'&&!opChar()&&NOJ())return;bl=bl?1:0;const sk=bl?(BSKN[t]):(SKN[t]);if(CONS[sk].get()<=0){toast(CONS[sk].name+'가 없어요'+(!SCROLLTEST?' (대장간·약초상에서 구입)':t=='j'?'':' · 아주 드물게 몬스터에게서 나와요'));return}
   if(EN.pick==t&&EN.bless==bl){EN.pick=null;toast('강화를 취소했어요');if(uiShown('invOv'))renderInv();return}
   EN.pick=t;EN.bless=bl;EN.psafe=CONS[SFN[t]].get()>0;if(uiOpen!='invOv')openInv();else renderInv();toast(`강화할 ${TNM[t]}를 고르세요 · 주문서를 다시 누르거나 ESC로 취소`)}
 function doPick(ref){const t=EN.pick,k=enRefKey(ref);if(!k)return;if(enhType(k)!=t){toast(`${TNM[t]} 강화 주문서는 ${TNM[t]}에만 쓸 수 있어요`);return}if(capped(k)&&!(t=='j'&&!opChar())){capSay();return}/* no attempt at all: the scroll stays in hand for another piece */
@@ -11376,7 +11385,7 @@ function renderEnh(){const k=enRefKey(EN.ref),t=enhType(k)||EN.want/* b627: noth
     `<button class="es safe${EN.safe?' on':''}" data-es="sf" style="${EN.safe?'':'opacity:.7'}">${cicon(k?sf:'wsafe')}<i class="n">${k?hs:''}</i><b>안전 (선택)</b></button>`;
   let r='';if(!k)r='아래에서 강화할 무기나 방어구를 골라 주세요.';else if(capped(k))r=`<span class="ok">${capMsg()}</span>`;
   else{const pc=Math.round(ENH_RATE[e]*100);r=`<b>${nameH(k)}</b> → <b>${gnH('+'+(e+1))}</b> · 성공 확률 <b class="${pc<100?'bad':'ok'}">${pc}%</b><br>`+(risky?(EN.safe?'<span class="sf">안전 주문서 적용: 실패해도 증발하지 않아요</span>':'<span class="bad">실패하면 장비가 증발해요!</span>'):'<span class="ok">반드시 성공해요</span>');
-    if(hv<=0)r+=`<br><span class="bad">${CONS[sk].name}가 없어요${t=='j'?'':' · 아주 드물게 몬스터에게서 나와요'}</span>`;else if(!EN.scroll)r+='<br>강화 주문서 칸을 눌러 넣어 주세요.'}
+    if(hv<=0)r+=`<br><span class="bad">${CONS[sk].name}가 없어요${!SCROLLTEST?' (약초상에서 구입)':t=='j'?'':' · 아주 드물게 몬스터에게서 나와요'}</span>`;else if(!EN.scroll)r+='<br>강화 주문서 칸을 눌러 넣어 주세요.'}
   $('enRate').innerHTML=r;$('enGo').disabled=!(k&&!capped(k)&&EN.scroll);
   const list=[];for(const q of['w','a','sh','h','u','c','s','p','g','b','r1','r2','n','e'])if(INV.eq[q]&&enhType(INV.eq[q]))list.push({eq:q});INV.bag.forEach((b,i)=>{if(enhType(b))list.push({b:i})});
   $('enPick').innerHTML=list.map(x=>{const kk=enRefKey(x),on=EN.ref&&((x.eq&&x.eq==EN.ref.eq)||(x.b!=null&&x.b===EN.ref.b));return `<button class="cell${on?' on':''}${x.eq?' eqd':''}" data-er='${JSON.stringify(x)}' title="${nameK(kk)}">${icon(kk)}</button>`}).join('')||'<p class="hint">강화할 수 있는 장비가 없어요.</p>'}
@@ -11384,7 +11393,7 @@ $('enOv').addEventListener('click',e=>{const b=e.target.closest('[data-es],[data
   if(b.dataset.er){EN.ref=JSON.parse(b.dataset.er);EN.want=enhType(enRefKey(EN.ref));EN.scroll=true;EN.safe=false}
   else if(b.dataset.es=='it'){if(EN.ref){EN.ref=null;EN.scroll=false;EN.safe=false}}
   else if(b.dataset.es=='sc'){if(!enRefKey(EN.ref))toast('먼저 강화할 장비를 고르세요');else{EN.scroll=!EN.scroll;if(EN.scroll&&CONS[SKN[enhType(enRefKey(EN.ref))]].get()<=0)toast('강화 주문서가 없어요')}}
-  else if(b.dataset.es=='sf'){const k=enRefKey(EN.ref);if(!k)toast('먼저 강화할 장비를 고르세요');else{const sf=SFN[enhType(k)];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요');else EN.safe=!EN.safe}}
+  else if(b.dataset.es=='sf'){const k=enRefKey(EN.ref);if(!k)toast('먼저 강화할 장비를 고르세요');else{const sf=SFN[enhType(k)];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요'+(SCROLLTEST?'':' (약초상에서 구입)'));else EN.safe=!EN.safe}}
   renderEnh()});
 $('enGo').onclick=()=>enhance();
 /* floating windows (equipment, bag, skills, enhance) can be dragged by their title bar; the offset is remembered */
@@ -11551,13 +11560,13 @@ function enhance(bl){if(!started||P.dead)return;const k=enRefKey(EN.ref);if(!k){
   if(t=='j'&&!opChar()&&NOJ())return;if(capped(k)){capSay();return}/* before any scroll or roll */if(!EN.scroll||CONS[sk].get()<=0){toast(CONS[sk].name+'를 넣어 주세요');return}
   CONS[sk].add(-1);const what=isAccIt(IT(k))?'능력치 강화':t=='a'?'AC':'데미지';
   /* normal scroll: one step; blessed: BLESS steps for weapons and armour (0, 1 or 2; 0 keeps the item as it is), 1~3 for jewellery as before. Each step from +4 upward rolls ENH_RATE and can destroy the item */
-  const steps=!bl?1:t=='j'?1+Math.floor(R()*3):BLESS.roll();let cur=e,safeUsed=false,boom=false,failed=false;
+  const steps=!bl?1:t=='j'||!SCROLLTEST?1+Math.floor(R()*3):BLESS.roll();let cur=e,safeUsed=false,boom=false,failed=false;
   for(let q=0;q<steps&&cur<maxE(k);q++){if(R()<ENH_RATE[cur]){cur++;continue}
-    if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}boom=true;break}
+    if(EN.safe&&CONS[sf].get()>0){CONS[sf].add(-1);safeUsed=true;failed=true;break}if(cur<3){failed=true;break}/* 시험판: +3까지는 실패해도 장비와 단계가 그대로 (지금은 100%라 실패가 없음) */boom=true;break}
   if(boom){SND.play('enhBreak');for(let q=0;q<20;q++)parts.push({x:P.x,y:P.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:20,vz:40,t:0,life:.7,col:q%2?'#8a8a9a':'#d0d0e0'});float(P.x,P.y,'증발!','#ff6a5a',true);lostAdd(k,'강화 증발');log(`강화 실패! ${cur?'+'+cur+' ':''}${IT(k).name}이(가) 증발해 사라졌습니다...`,'#ff7a6a');enSet(EN.ref,null);EN.ref=null;if(sel&&/^[bw]:/.test(sel))sel=null/* the open item card belonged to the old bag order */}
   else{if(cur>e){enSet(EN.ref,baseK(k)+'+'+cur);SND.play('enhOk');scrollFx(P.x,P.y,bl?'#fff1a0':'#ffd36a');float(P.x,P.y,`강화 성공! +${cur}${bl?` (+${cur-e})`:''}`,'#ffd23f',true);log(`${nameK(enRefKey(EN.ref))} 강화 성공! ${what} ${t=='a'&&!isAccIt(IT(k))?'-':'+'}${cur-e}${bl?' (축복)':''}`,'#ffd23f')}
     else if(!steps){SND.play('enhFail');float(P.x,P.y,'오르지 않음 (장비는 그대로)','#9fd0ff',true);log(`축복이 닿지 않아 ${nameK(k)}이(가) 오르지 않았습니다. 장비는 그대로입니다.`,'#9fd0ff')}
-    if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 안전 주문서 덕분에 ${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
+    if(failed){SND.play('enhFail');float(P.x,P.y,'강화 실패 (장비는 안전)','#9fd0ff',true);toast(`강화 실패 · ${safeUsed?'안전 주문서 덕분에 ':''}${nameK(enRefKey(EN.ref))}은(는) 무사해요`);log(`강화에 실패했지만 ${safeUsed?'안전 주문서 덕분에 ':''}${nameK(enRefKey(EN.ref))}이(가) 무사합니다. (단계 유지)`,'#9fd0ff')}}
   if(EN.scroll&&CONS[sk].get()<=0)EN.scroll=false;EN.safe=EN.safe&&CONS[sf].get()>0;
   save();renderEnh();if(uiShown('invOv'))renderInv();if(uiShown('eqOv'))renderEq()}
 /* windows that leave the field playable: the hero can walk while they are open (b661: the game menu too) */
@@ -11602,7 +11611,7 @@ let shopStarter=false;
 /* b655: safe scrolls are not sold while no enhancement can fail (cap +3), and b657: they do not drop either (운영자 결정 2026-12-27); owned ones stay */
 const CONS_HOLD=new Set(['wsafe','asafe']);
 /* B-275: 상점에서 팔지 않고 몬스터에게서만 얻는 강화 주문서. 축복받은 것도 팔지 않는다 (우두머리 드롭도 BLESS.hold로 멈춤) */
-const CONS_DROP=new Set(['enh','aenh','benh','baenh']),consSold=k=>!CONS_HOLD.has(k)&&!CONS_DROP.has(k);
+const CONS_DROP=new Set(SCROLLTEST?['enh','aenh','benh','baenh']:[]),CONS_JOFF=new Set(SCROLLTEST?['jenh','bjenh','jsafe']:[])/* 장신구 강화가 막혀 있는 동안 목록뿐 아니라 직접 구매도 막음 */,consSold=k=>!CONS_HOLD.has(k)&&!CONS_DROP.has(k)&&!CONS_JOFF.has(k);
 const SHOP_HOLD=new Set([
   'w_shadow','w_great','w_claymore','w_tide','w_rune','w_dragon','bw_gale','bw_moon','st_aurora','st_astral','st_elder','st_constel','st_polar',
   's_silk','p_vigor','p_arcane','c_ember','c_dusk','a_valor','h_valor','g_valor','b_valor','a_dragon','h_dragon','g_dragon','b_dragon','a_gale','h_gale','g_gale','b_gale','a_moon','h_moon','g_moon','b_moon','a_aurora','h_aurora','g_aurora','b_aurora','a_astral','h_astral','g_astral','b_astral','of_orb2','of_book2','of_orb3','of_book3','u_k_atk','u_k_hp','u_k_mp','u_e_atk','u_e_hp','u_e_mp','u_m_atk','u_m_hp','u_m_mp',
@@ -11680,7 +11689,7 @@ function renderShop(kind){
   $('tabBuy').classList.toggle('on',shopTab=='buy');$('tabSell').classList.toggle('on',shopTab=='sell');
   if(shopTab=='sell'){$('shopL').innerHTML=renderSell();$('shopOv').dataset.kind=kind;return}
   const few=shopStarter&&(kind=='armor'||kind=='weapon');let h='';for(const[cat,label]of SHOPCAT[kind]){let rows='';
-    if(cat=='cons'){rows='<p class="hint">무기와 방어구 강화 주문서는 팔지 않아요. 아주 드물게 몬스터에게서 나와요.</p>';for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0'&&consSold(k))rows+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k);}
+    if(cat=='cons'){rows=SCROLLTEST?'<p class="hint">무기와 방어구 강화 주문서는 팔지 않아요. 아주 드물게 몬스터에게서 나와요.</p>':'';for(const[k,c]of Object.entries(CONS))if(k!='ticket'&&k!='aticket'&&k!='jenh'&&k!='bjenh'&&k!='jsafe'&&k!='spd0'&&consSold(k))rows+=buyRow(cicon(k),c.name,`보유 ${c.get()}개`,`${c.desc}${c.key?` (단축키 ${c.key})`:''}`,c.price,'c:'+k);}
     else for(const[k,it]of Object.entries(ITEMS)){if(!shopCanBuy(k,kind)||!shopMatch(it,cat))continue;const n=INV.bag.filter(x=>baseK(x)==k).length+Object.values(INV.eq).filter(x=>baseK(x)==k).length;
       rows+=cmpRow(k,buyRow(icon(k),gnH(it.name),stat(it),it.desc+(n?` · 보유 ${n}`:''),it.price,'i:'+k,few?(it.dagger?'단검':it.kind?{sword:'검',bow:'활',staff:'지팡이',orb:'수정구',book:'마법서'}[it.kind]:SLOTS[it.slot]):''))}
     if(rows)h+=(few?'':`<h4>${label}</h4>`)+rows}
@@ -13384,7 +13393,7 @@ $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
   if(EN.pick&&b.dataset.pb!=null){const bl=+b.dataset.pb,sk=bl?(BSKN[EN.pick]):(SKN[EN.pick]);if(CONS[sk].get()<=0)toast(CONS[sk].name+'가 없어요');else EN.bless=bl;renderInv();return}
-  if(EN.pick){if(b.dataset.pe){doPick({eq:b.dataset.pe});return}if(b.dataset.b!=null){doPick({b:+b.dataset.b});return}if(b.dataset.ps!=null){const sf=SFN[EN.pick];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요');else EN.psafe=!EN.psafe;renderInv();return}if(b.dataset.pc!=null){EN.pick=null;toast('강화를 취소했어요');renderInv();return}EN.pick=null}
+  if(EN.pick){if(b.dataset.pe){doPick({eq:b.dataset.pe});return}if(b.dataset.b!=null){doPick({b:+b.dataset.b});return}if(b.dataset.ps!=null){const sf=SFN[EN.pick];if(CONS[sf].get()<=0)toast(CONS[sf].name+'가 없어요'+(SCROLLTEST?'':' (약초상에서 구입)'));else EN.psafe=!EN.psafe;renderInv();return}if(b.dataset.pc!=null){EN.pick=null;toast('강화를 취소했어요');renderInv();return}EN.pick=null}
   if(b.dataset.pe){const s='w:'+b.dataset.pe;sel=sel==s?null:s}
   else if(b.dataset.gold){toast(`금화 ${(P.gold||0).toLocaleString()}개 보유 · 나중에 다른 유저와 교환할 때 주고받을 수 있어요`)}
   else if(b.dataset.b!=null){const s='b:'+b.dataset.b;sel=sel==s?null:s}
@@ -14097,8 +14106,8 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){P
     }
   }
   // drops
-  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);renderHot();log(`${CONS[d.it].name}를 얻었습니다. (가진 것 ${CONS[d.it].get()}장)`,'#ffe9a8')}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;if(SCROLLDROP.far(d)){SCROLLDROP.back(d.sid,d.it);drops.splice(i,1);continue}
+    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){if(d.sid&&!SCROLLDROP.take(d.sid)){drops.splice(i,1);continue}CONS[d.it].add(1);renderHot();log(`${CONS[d.it].name}를 얻었습니다. (가진 것 ${CONS[d.it].get()}장)`,'#ffe9a8')}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
     if(d.t>60&&!CONS_DROP.has(d.it)/* B-275: 극히 드문 강화 주문서는 시간이 지나도 사라지지 않음 */)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}

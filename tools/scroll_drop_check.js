@@ -7,7 +7,7 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.ur
   const port=s.address().port,b=await chromium.launch(),kind=process.argv[2]||'port',c=await b.newContext({serviceWorkers:'block',...(kind=='pc'?{viewport:{width:1366,height:768}}:devices[kind=='land'?'Pixel 7 landscape':'Pixel 7'])}),p=await c.newPage();let bad=0;const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,200)));
   const ok=(t,v,x='')=>{if(!v)bad++;console.log(v?'ok':'NG',t,x)},ev=x=>p.evaluate(x=>__EV(x),x),shot=n=>process.env.SHOT?p.screenshot({path:`${process.env.SHOT}/${kind}-${n}.png`}):0;
   await p.addInitScript(()=>{for(const[a,v]of[['af-acct','testacct'],['af-offline','1'],['af-slot','1'],['af-srv','1']])sessionStorage.setItem(a,v);localStorage.setItem('ashen-frontier-accounts',JSON.stringify({testacct:{}}))});
-  await p.route(u=>!u.href.startsWith('http://localhost:'+port),r=>r.abort());const go=async()=>{await p.goto(`http://localhost:${port}/index.html`,{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction("typeof __EV!=='undefined'",null,{timeout:60000,polling:200})};
+  await p.route(u=>!u.href.startsWith('http://localhost:'+port),r=>r.abort());const go=async()=>{await p.goto(`http://localhost:${port}/index.html?scroll=1`,{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction("typeof __EV!=='undefined'",null,{timeout:60000,polling:200})};
   await go();await ev("$('nameIn').value='새싹';begin()");await p.waitForTimeout(3500);await p.evaluate(()=>document.querySelector('#tutCard .tX')?.click());await p.waitForTimeout(800);
   /* 드롭 확률: 표 전체를 모든 몬스터 종류와 대조. 확률이 아주 낮아서 배수를 키워(일반 2000배, 우두머리 40배) 한 종류마다 6만 번 뽑는다 */
   const T0={wraith:[.002,0],dknight2:[.005,0],mgolem:[.008,0],ghoul:[0,.005],scorp:[0,.01],igolem:[0,.02],kscorp:[.1,.3],dlord:[.3,.6],tgolem:[.5,1]};
@@ -25,7 +25,7 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.ur
   /* 한 마리에 합쳐서 한 장까지 */
   ok('한 마리에 한 장까지',await ev(`(()=>{SCROLLDROP.mul=60;const m=mobs.find(m=>m.type=='tgolem')||{type:'tgolem',t:MT.tgolem,x:-999,y:-999};let mx=0;for(let i=0;i<5000;i++){drops.length=0;SCROLLDROP.drop(m);mx=Math.max(mx,drops.length)}drops.length=0;SCROLLDROP.mul=1;return mx})()`)==1);
   /* 실제 처치 → 바닥 → 줍기 */
-  await ev("window.__R0=SCROLLDROP.pick;SCROLLDROP.pick=()=>'enh';P.enh=0;P.aenh=0;drops.length=0;window.__m=mobs.find(m=>!m.dead&&m.type=='slime'&&!(m.lay>0));P.x=__m.x;P.y=__m.y+1.6;kill(__m)");await p.waitForTimeout(700);
+  await ev("window.__R0=SCROLLDROP.pick;SCROLLDROP.pick=()=>'enh';P.enh=0;P.aenh=0;P.sdrop=[];drops.length=0;window.__m=mobs.find(m=>!m.dead&&m.type=='slime'&&!(m.lay>0));P.x=__m.x;P.y=__m.y+1.6;kill(__m)");await p.waitForTimeout(700);
   ok('처치하면 바닥에 나옴',await ev("drops.filter(d=>d.it=='enh').length")==1||await ev('P.enh')==1);await shot('drop');
   await ev("SCROLLDROP.pick=__R0;for(const d of drops)if(d.it=='enh'){P.x=d.x;P.y=d.y}");await p.waitForTimeout(900);
   ok('주우면 한 장',await ev('P.enh')==1,await ev('P.enh'));ok('대화창에 알림',(await p.evaluate(()=>document.querySelector('#log').textContent)).includes('무기 강화 주문서를 얻었습니다. (가진 것 1장)'));
@@ -44,6 +44,6 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.ur
   const bl=await ev(`(()=>{const c=[0,0,0,0],i=INV.bag.push('w_iron')-1,b0=P.benh;for(let n=0;n<400;n++){INV.bag[i]='w_iron';P.benh=5;EN.ref={b:i};EN.scroll=true;EN.safe=false;enhance(1);const k=INV.bag[i];c[k&&k.startsWith('w_iron')?+(k.split('+')[1]||0):3]++}INV.bag[i]='w_iron+2';for(let n=0;n<30;n++){if(INV.bag[i]=='w_iron+3')break;P.benh=5;EN.ref={b:i};EN.scroll=true;enhance(1)}const top=INV.bag[i];INV.bag.splice(i,1);EN.ref=null;P.benh=b0;return{c,top}})()`);
   ok('축복 한 장: 안 오름 30%, +1 50%, +2 20%',Math.abs(bl.c[0]-120)<40&&Math.abs(bl.c[1]-200)<42&&Math.abs(bl.c[2]-80)<35&&!bl.c[3],JSON.stringify(bl));ok('축복도 +3에서 멈춤',bl.top=='w_iron+3');
   /* 저장과 다시 접속 */
-  await ev('save()');await go();ok('다시 접속해도 그대로',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])")=='[0,7,2,1]',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])"));
+  await ev('P.sdrop=[];save()');await go();ok('다시 접속해도 그대로',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])")=='[0,7,2,1]',await ev("JSON.stringify([P.enh,P.aenh,P.benh,P.baenh])"));
   ok('화면 오류 없음',!errs.length,errs.join(' | '));
   await b.close();s.close();process.exit(bad?1:0)});

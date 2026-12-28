@@ -1,0 +1,30 @@
+'use strict';
+/* 강화 주문서 서버 처리안: 진짜 서버와 진짜 연결(WebSocket)에서 통신 끊김, 재접속, 중복 접속, 파티 탈퇴. 운영 서버와 Firebase는 쓰지 않음. node net.test.js [되풀이=60] */
+const fs=require('fs'),os=require('os'),path=require('path'),C=require('crypto'),WS=require('ws'),start=require('./server'),Store=require('./store'),X=require('./scroll_ground');
+const N=+process.argv[2]||60,wait=ms=>new Promise(r=>setTimeout(r,ms)),dir=fs.mkdtempSync(path.join(os.tmpdir(),'snet-'));let ok=0,bad=0;const T=(n,v,x)=>{v?ok++:bad++;console.log(v?'ok':'NG',n,x===undefined?'':JSON.stringify(x))};
+const open=(port,tok)=>new Promise(r=>{const w=new WS('ws://127.0.0.1:'+port),q={w,ev:[],code:0,hi:null,send:o=>w.readyState===1&&w.send(JSON.stringify(o))},beat=setInterval(()=>q.hi&&q.send({t:'ping',c:1}),500);w.on('error',()=>{});
+  w.on('open',()=>q.send({t:'hello',ver:1,slot:0,c:{},v:{},tok}));w.on('message',(d,bin)=>{if(bin)return;const j=JSON.parse(d);if(j.k==='hi'){q.hi=j;r(q)}else if(j.k==='e')q.ev.push(...j.e)});w.on('close',c=>{clearInterval(beat);q.code=c;r(q)})});
+(async()=>{const f=path.join(dir,'n.db'),s=X.store(new Store(f)),S=await start({store:s,test:true,port:0,host:'127.0.0.1',login:true,debug:1}),R=X.room(S.room),url='http://127.0.0.1:'+S.port,api=async(p,b)=>(await fetch(url+p,{method:'POST',body:JSON.stringify(b)})).json(),pw=C.randomBytes(9).toString('hex'),U=['neta','netb','netc'],tok={};
+  for(const u of U){await api('/account',{id:u,pw,char:{nm:u,lv:35,cls:'knight',eq:{w:'w_knight',a:'a_mail'},pos:{x:415,y:261,lay:0}}});const r=await api('/login',{id:u,pw});tok[u]=r.tok||r.token||r.pass||r}
+  R.place({x:415,y:261,n:0,clear:60});
+  const H=u=>R.heroes.get('t_'+u),bag=u=>(s.load('t_'+u,0).cons.enh||0),gr=()=>s.ground().length,slay=(h,dm)=>{const m=R.byId.get(R.place({x:415,y:255,n:1,type:'orc',clear:20,r0:.1}).ids[0]);m.dmT=R.time;m.dm=dm||new Map([[h.dk,100]]);m.dead=true;R.killed(m,h,[{k:'item',it:'enh',x:h.P.x+.3,y:h.P.y}]);return m},
+    drop=()=>[...R.drops.values()].find(d=>d.rare),near=(h,d)=>{h.P.lay=d.lay;h.P.x=d.x+.3;h.P.y=d.y}/* 유저를 옮긴다: 바닥 물건은 서버의 칸 찾기에 묶여 있다 */;
+  let a=await open(S.port,tok.neta);T('진짜 연결로 들어옴',!!a.hi,a.code);
+  /* 1. 줍기 요청을 보내고 답을 듣기 전후에 연결을 끊음 */
+  let made=0,lost=0,heard=0,moved=0;for(let i=0;i<N;i++){const h=H('neta');slay(h);made++;const d=drop();near(h,d);a.send({t:'pick',id:d.id});const w=Math.random()*90;if(i%3)await wait(w);else if(i%2)a.w._socket.resetAndDestroy();const got=a.ev.some(e=>e.k==='award');a.w.terminate();if(got)heard++;await wait(20+Math.random()*60);a=await open(S.port,tok.neta);if(!a.hi)lost++;await wait(60);if(bag('neta')+gr()!==made)moved++;
+    /* 바닥에 남은 것은 다시 들어와 직접 줍는다 */for(let k=0;k<9&&drop();k++){const q=drop();near(H('neta'),q);a.send({t:'pick',id:q.id});await wait(70)}}
+  T(`줍기 앞뒤로 통신을 ${N}번 끊고 재접속: 언제나 한 장씩`,!lost&&!moved&&bag('neta')===made&&!gr(),{나온_장수:made,가방:bag('neta'),바닥:gr(),끊기_전에_받았다고_들은_것:heard,재접속_실패:lost,도중에_합이_어긋난_것:moved});
+  /* 2. 떨어진 뒤 끊긴 채 10초 (서버가 캐릭터를 내보낸 뒤), 다시 들어와 줍기 */
+  {slay(H('neta'));made++;a.w.terminate();await wait(8000);const out=!H('neta'),left=gr();a=await open(S.port,tok.neta);await wait(1500);const d=drop(),h=H('neta'),c=d&&Math.hypot(d.x-h.P.x,d.y-h.P.y)<31;near(h,d);a.send({t:'pick',id:d.id});await wait(150);T('끊긴 채 캐릭터가 나간 뒤에도 바닥에 남고, 다시 들어와 직접 주움',out&&left===1&&c&&bag('neta')===made&&!gr(),{나감:out,바닥:left})}
+  /* 3. 같은 계정 두 기기가 같은 주문서를 동시에 */
+  let two=0,dup=0;for(let i=0;i<20;i++){slay(H('neta'));made++;const d=drop();near(H('neta'),d);const b=await open(S.port,tok.neta);for(let k=0;k<5;k++){a.send({t:'pick',id:d.id});b.send({t:'pick',id:d.id})}await wait(90);if(b.hi)two++;if(bag('neta')!==made||gr())dup++;a.w.terminate();a=b}
+  T('같은 계정 두 기기가 같은 주문서를 5번씩 동시에 20차례: 한 장',two===20&&!dup,{두번째_기기_접속:two,어긋남:dup});
+  /* 4. 저장이 실패하는 동안 연결이 끊김 */
+  {const sv=s.save;slay(H('neta'));made++;const d=drop();near(H('neta'),d);s.save=()=>{throw Error('시험')};const er=console.error;console.error=()=>{};a.send({t:'pick',id:d.id});await wait(150);const told=a.ev.some(e=>e.k==='award'&&e.a.id===d.id);a.w.terminate();await wait(300);s.save=sv;await wait(300);console.error=er;for(let k=0;k<20;k++){a=await open(S.port,tok.neta);if(a.hi)break;await wait(300)}await wait(1500);const left=gr();for(let k=0;k<5&&drop();k++){near(H('neta'),drop());a.send({t:'pick',id:drop().id});await wait(150)}T('서버 저장이 실패하는 동안 줍고 끊김: 받았다고 알리지 않고, 나중에 한 장',!told&&bag('neta')===made&&!gr(),{돌아왔을_때_바닥:left})}
+  /* 5. 파티: 뽑힌 뒤 탈퇴해도 그대로, 다른 파티와 마지막 타격 */
+  {const b=await open(S.port,tok.netb),c=await open(S.port,tok.netc);await wait(100);const A=H('neta'),B=H('netb'),D=H('netc');for(const h of[A,B,D]){h.P.x=415;h.P.y=261;h.P.lay=0}R.social(A,{pi:B.uid,pit:1});R.social(B,{pa:A.uid});for(let i=0;i<20;i++)await wait(10);const pty=!!A.pty&&A.pty===B.pty;for(const h of[A,B]){h.part=30;h.partT=h.act=R.time}
+    let who={},o0=gr();const ids=[];for(let i=0;i<60;i++){const m=slay(D/* 마지막 타격은 파티 밖 유저 */,new Map([[A.dk,60],[B.dk,38],[D.dk,2]]));ids.push([R.epoch,m.sid,m.life].join(':'));for(const h of[A,B]){h.part=30;h.partT=h.act=R.time}}
+    for(const g of s.ground())if(ids.includes(g.id))who[g.uid.slice(2)]=(who[g.uid.slice(2)]||0)+1;T('파티가 98%를 때리고 파티 밖 유저가 마지막에 2%: 60마리에 60장, 마지막 타격으로 가져가지 못함',pty&&gr()===o0+60&&!who.netc,who);
+    const before=s.ground().filter(g=>g.uid==='t_netb').length;b.send({t:'pr',v:{pa:''}});await wait(200);let e=0;for(let k=0;k<3000&&s.ground().some(g=>g.uid==='t_netb');k++){const d=[...R.drops.values()].find(d=>d.rare&&d.us[0]==='t_netb');if(!d){await wait(20);continue}const h=H('netb');near(h,d);if(!e){const h2=H('neta');near(h2,d);a.send({t:'pick',id:d.id});await wait(60);e=s.ground().some(g=>g.id===d.rare)?1:-1;near(h,d)}b.send({t:'pick',id:d.id});await wait(12)}
+    T('뽑힌 뒤 파티를 떠나도 자기 것은 모두 줍고, 옛 파티원은 못 주움',before>0&&bag('netb')===before&&e===1&&B.pty==='',{주운_장수:bag('netb')});b.w.terminate();c.w.terminate()}
+  a.w.terminate();await S.close();s.close();fs.rmSync(dir,{recursive:true,force:true});console.log(`${ok}가지 통과, ${bad}가지 실패`);process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(2)});

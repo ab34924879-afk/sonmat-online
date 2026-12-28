@@ -106,7 +106,7 @@ S.sepAny=(a,b)=>{if(a._sp&&b._sp)return S.sep(a,b);vec(a,G.P.x-a.x,G.P.y-a.y);co
 /* the hero's own ground: a circle K.hero wide. hs: how far the hero's middle is from m's middle line, nh: how far it has to be. Neither walks further into the other than K.hf of it */
 const nh=m=>shp(m).r+K.hero*.5;
 /* one who is nearer to the viewer hides the hero's legs with its head and shoulders: on that side it has to be further off, by as much as it is tall (FQ: how much shorter the depth counts there) */
-const FQ=new Map(),fq=m=>{let f=FQ.get(m.type);if(f==null)FQ.set(m.type,f=Math.max(K.fmin,Math.min(1,nh(m)/(front(m)*K.fh*K.yk))));return f};
+const FQ=new Map(),fq=m=>{if(m._sp&&m._sp.nar)return 1;let f=FQ.get(m.type);if(f==null)FQ.set(m.type,f=Math.max(K.fmin,Math.min(1,nh(m)/(front(m)*K.fh*K.yk))));return f};
 const hsep=(m,x,y,px,py,hx,hy)=>{const u=hx-x,v=hy-y;let Y=(u+v)*G.HH*K.yk;if(Y<0)Y*=fq(m);const X=(u-v)*G.HW;return Math.sqrt(px||py?pt2(X,Y,px,py):X*X+Y*Y)};
 const hs=m=>hsep(m,m.x,m.y,m._sp.px,m._sp.py,G.P.x,G.P.y);S.heroSep=m=>m._sp?hs(m):(vec(m,G.P.x-m.x,G.P.y-m.y),hsep(m,m.x,m.y,VX,VY,G.P.x,G.P.y));S.heroNeed=nh;S.heroBody=m=>h1(m,G.P.x,G.P.y)/(nh(m)*K.hf);
 /* how near the hero's body is to that body itself, the taller-front rule (fq) left out */
@@ -118,7 +118,9 @@ const h1=(m,x,y)=>{const u=x-m.x,v=y-m.y;const X=(u-v)*G.HW,Y=(u+v)*G.HH*K.yk,q=
    Everywhere else the game's own reach counts, as before. ?r26boss=0: as before R26. ?r26boss=1: the first try, by the middle distance, up to 1.2 (bodies pressed into each other, and a blow from where the blade did not reach) */
 const BOSS26=+(/[?&]r26boss=([01])\b/.exec(location.search)||[0,2])[1];
 const reachB=(m,x,y)=>{const u=x-G.P.x,v=y-G.P.y;return G.arm&&hyp(u,v)-(G.bodyR?G.bodyR(m):0)<=G.arm(u,v)-.06};
-S.bossHit=m=>{const s=m._sp;if(!BOSS26||!(s&&s.in&&!s.air&&!s.fall)||m.t.ranged||!(FAR[S.mode]>0))return false;const t=hs(m)<nh(m)*K.hf*1.04+1;return BOSS26===1?cdist(m)<=FAR[S.mode]&&t:S.contact(m)>0||t&&reachB(m,m.x,m.y)||SIZE26&&foot(m)>=LARGE&&s.bt>0&&h1(m,G.P.x,G.P.y)<tipE(m,m.x-G.P.x,m.y-G.P.y)/* held up by the front row: over their heads */};
+S.bossHit=m=>{const s=m._sp;if(!BOSS26||!(s&&s.in&&!s.air&&!s.fall)||m.t.ranged||!(FAR[S.mode]>0))return false;const t=hs(m)<nh(m)*K.hf*1.04+1;return BOSS26===1?cdist(m)<=FAR[S.mode]&&t:S.contact(m)>0||t&&reachB(m,m.x,m.y)||SIZE26&&foot(m)>=LARGE&&s.bt>0&&h1(m,G.P.x,G.P.y)<tipE(m,m.x-G.P.x,m.y-G.P.y)&&(!ROW27||!!S.barred(m))/* held up by the front row, which stands there still: over their heads */};
+/* R27. Does a living body stand between this big one and the hero, in the lane its own width takes? s.bt only says that it has been held up at some time: with the front row dead it stayed a hair above nothing, and the boss struck from out there, where no blade reached it, and never came in. ?r27row=0: as before */
+const ROW27=!/[?&]r27row=0\b/.test(location.search),QB27=[];S.barred=m=>{const P=G.P,d=cdist(m);if(d<.01)return null;const u=(P.x-m.x)/d,v=(P.y-m.y)/d;for(const o of near(m.x,m.y,d+.5,QB27))if(o!==m&&!o.dead&&!o.pk&&o._sp&&o._sp.in&&!o._sp.air&&inLane(o,m,u,v,d,K.wf))return o;return null};
 const inFar=(m,x,y)=>!BOSS26||!m.t.boss||m.t.ranged||!(FAR[S.mode]>0)||(BOSS26===1?hyp(x-G.P.x,y-G.P.y)<=FAR[S.mode]-.01:reachB(m,x,y)||h1(m,G.P.x,G.P.y)<nh(m)*K.hf);
 S.contact=m=>{const s=m._sp;return s&&s.in&&!s.air&&h1(m,G.P.x,G.P.y)<nh(m)*1.05+1?hyp(m.x-G.P.x,m.y-G.P.y)+.12:0};
 /* ---------- turning ----------
@@ -284,7 +286,7 @@ function respawnNow(m,s){
 S.put=(m,why)=>{nlOff=true;const s=m._sp||(why==='spawn'?st(m):null);if(!s)return;forced(m,why);if(why==='fix'){S.stat.fix++;s.fx=1}if(why==='spawn'||why==='layer'){s.life++;s.born=1;/* not drawn yet */m.act=null;m.jz=0;s.fall=null;s.bt=0/* whatever skill it fell in is not gone on with */}wipe(m);if(why==='spawn'){respawnNow(m,s);return}sync(m);if(why==='fix'&&(hs(m)<nh(m)||near(m.x,m.y,NR(m),NQ).some(o=>o!==m&&S.sep(m,o)<need(m,o)*K.wf))){const b=spot(m,m.x,m.y,2,m.x,m.y);if(b){m.x=b[0];m.y=b[1];vec(m,G.P.x-m.x,G.P.y-m.y);s.px=VX;s.py=VY;sync(m)}}};
 /* ---------- places ---------- */
 /* the hero's ground. In front it keeps so far off that the hero's trunk stays in sight */
-const front=m=>{const h=tall(m);return h>60?h-18:h*K.fy};/* px on screen: one much taller than the hero stays far enough down for the hero's upper body to be seen over its head */
+const front=m=>{if(m._sp&&m._sp.nar)return 0;const h=tall(m);return h>60?h-18:h*K.fy};/* px on screen: one much taller than the hero stays far enough down for the hero's upper body to be seen over its head */
 function clear(m,x,y,f){const P=G.P,w=foot(m);vec(m,P.x-x,P.y-y);if(hsep(m,x,y,VX,VY,P.x,P.y)<(w+K.hero)*.5*f)return false;const u=x-P.x,v=y-P.y,X=abs(u-v)*G.HW,Y=(u+v)*G.HH;return!(Y>0&&X<w*.5+5&&Y<front(m)*f)}
 /* nobody stands here and nobody has it reserved. In place() one that is much nearer (K.give) may take a reservation over: the other loses it in the same moment (reserve), so a place never has two owners */
 /* the way out. The hero has struck down somebody of the ring and walks at the hole: as long as he goes on pushing that way nobody takes ground in it, and those who only stand or walk there
@@ -331,6 +333,7 @@ const deny=(m,x,y,t,tried)=>{const s=m._sp;if(!(s.no>now))s.nl=[];else if(s.nl.l
 const CD=[];let cn=0;const cand=(w,x,y)=>{let r=CD[cn];if(!r)r=CD[cn]=[0,0,0,0];r[0]=w;r[1]=x;r[2]=y;r[3]=0;cn++};
 /* the rows as a heap: the cheapest comes first, and only as many are looked at closely as are needed */
 function down(i){const r=CD[i];for(;;){let c=i*2+1;if(c>=cn)break;if(c+1<cn&&CD[c+1][0]<CD[c][0])c++;if(CD[c][0]>=r[0])break;CD[i]=CD[c];i=c}CD[i]=r}
+const EDGE27=!/[?&]r27edge=0\b/.test(location.search),EDGES=[.03,.5,.97];
 const heap=()=>{for(let i=(cn>>1)-1;i>=0;i--)down(i)},cpop=()=>{const r=CD[0];cn--;CD[0]=CD[cn];CD[cn]=r;if(cn)down(0);return r};
 let UN=0;/* work done, in bodies compared */
 /* plain arrays: they grow with the crowd, there is no number beyond which somebody is forgotten */
@@ -409,6 +412,8 @@ function build18(m,k,fl,rg,HW,FY,cm,d,R,far,wt,bn,dx,dy,a0,cached){const P=G.P,s
   else for(let q=R+.25;q<d;q+=.45)add1(P.x+dx/d*q,P.y+dy/d*q);/* behind the others, but no further off than it must */
   add1(m.x,m.y);
   if(k===1&&!rg)for(const q of LEFT)if(q[2]>now){const n0=cn;add1(q[0],q[1]);if(cn>n0)CD[n0][3]=1/* somebody of its size may have stood a hair further out than one plans to */}
+  /* R27: a big one that strikes over the heads reaches further in one sector than in the next (tip). Where it can stand is then often a thin strip at the very edge of the better sector, which touches nobody, and no candidate above falls into it: with the place there, it stood and waited for a minute. ?r27edge=0: as before */
+  if(EDGE27&&k===1&&!rg&&s.big1&&big26(m))for(let i=0;i<16;i++)for(const f of EDGES){const a=(i+f)*.39269908,x=cos(a),y=sin(a),q=lim(m,P.x+x,P.y+y,1)*.999;add1(P.x+x*q,P.y+y*q)}
   const w1=(X,Y,i)=>add1(BX[i]+(X/HW+Y/FY)/2,BY[i]+(Y/FY-X/HW)/2);
   for(let i=0;i<bn;i++){const u=m.x-BX[i],v=m.y-BY[i],t=Math.atan2((u+v)*FY,(u-v)*HW),q=k===2?5:7;for(let e=0;e<q;e++){const a=t+(e&1?1:-1)*((e+1)>>1)*.5,ex=cos(a),ey=sin(a),r=rad(i,ex,ey);w1(ex*r,ey*r,i)}}
   if(!rg&&k===1)intersections18(bn,HW,FY,w1,rad);
@@ -1059,7 +1064,13 @@ const T=[0,0];
 // R18. Split pursuit into synchronous stages to reduce compilation bursts.
 // Pass the same snapshot through each stage, without yielding or resampling.
 S.go=(m,dt)=>{const L=passing(m);if(!L)return go18(m,dt);SKIP=L;SKM=m;try{return go18(m,dt)}finally{SKIP=null;SKM=null}};
-const go18=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s.on=1;s.since=now;MV.push(m)}s.mvd=0;s.fc=0;if(SIZE26&&big26(m)){if(s.h===2)s.big1=1;else if(!s.h&&!s.g)s.big1=0}/* while it uses a skill it is not asked. That time is none in which it got no further: a scorpion that stung on its way in used to lose its place for it */{const z=now-s.gt;if(s.gt&&z>.1){s.prog+=z;s.exp+=z;s.an+=z;s.na+=z}s.gt=now}if(s.fall)return 2;const yy=yieldGo(m,dt);if(yy!==null)return yy;if(yieldJob&&yieldJob.done&&yieldJob.o===m&&yieldJob.m._sp.assist&&s.h===2&&now-hwant>=.3&&HV[2]===0&&hyp(P.x-yieldJob.hx,P.y-yieldJob.hy)<.25)return 2;
+/* R27. In a passage one body wide that runs down the screen, a big one below the hero found no place at all: right before him it would hide his chest (clear, fq), and there is no beside him. It stood there for good and never struck. There, and only there (a wall on both
+   sides of the line between them within a tile and a bit, nobody in between, two seconds without a place), it may come right up to him. ?r27nar=0: as before */
+const NAR27=!/[?&]r27nar=0\b/.test(location.search);
+const pinched=(m)=>{const P=G.P,d=cdist(m)||1,u=(m.x-P.x)/d,v=(m.y-P.y)/d;for(const k of ONE){let w=false;for(let q=.3;q<=1.2&&!w;q+=.15)w=!G.free(P.x+u*.5-v*k*q,P.y+v*.5+u*k*q);if(!w)return false}return true};
+const narrow27=(m,s,d)=>{if(s.nar){if(now>=(s.nat||0)){s.nat=now+.5;if(d>5||!pinched(m))s.nar=0}return}
+  if(s.h===1||m.ak>0||d>4.5){s.nas=now;return}if(!(now-(s.nas||(s.nas=now))>2)||now<(s.nat||0))return;s.nat=now+.5;if(!front26(m)&&pinched(m)){s.nar=1;free_(m);s.nl=[];s.no=0}};
+const go18=(m,dt)=>{const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.y-P.y,d=hyp(dx,dy);if(!s.on){s.on=1;s.since=now;MV.push(m)}s.mvd=0;s.fc=0;if(SIZE26&&big26(m)){if(NAR27)narrow27(m,s,d);if(s.h===2)s.big1=1;else if(!s.h&&!s.g)s.big1=0}/* while it uses a skill it is not asked. That time is none in which it got no further: a scorpion that stung on its way in used to lose its place for it */{const z=now-s.gt;if(s.gt&&z>.1){s.prog+=z;s.exp+=z;s.an+=z;s.na+=z}s.gt=now}if(s.fall)return 2;const yy=yieldGo(m,dt);if(yy!==null)return yy;if(yieldJob&&yieldJob.done&&yieldJob.o===m&&yieldJob.m._sp.assist&&s.h===2&&now-hwant>=.3&&HV[2]===0&&hyp(P.x-yieldJob.hx,P.y-yieldJob.hy)<.25)return 2;
   PACE=1;const run=HV[2]>.12&&!m.t.ranged,R=reachC(m,dx,dy,d);
   /* a wall between, or nothing but a long way round: the shared map of ways leads (trail) */
   const wl=sees(m,d),wa=!wl&&!(m.t.ranged&&d<=R&&G.los(m.x,m.y,P.x,P.y)),wall=wa&&!(s.g&&s.k===1&&hyp(P.x-s.hx,P.y-s.hy)<K.shift)/* it has a way round to a place of its own: it does not change over to the map's way, which may lead round the other end */&&(s.fw>now||!G.los(m.x,m.y,P.x,P.y)||round1(m)>d+1.2),corked=s.up>now&&d>2;if(s.cm){if(d>=R+K.back||!wl||hyp(P.x-s.cx,P.y-s.cy)>=K.shift)s.cm=0}else if(s.h===2&&wl&&d<R+K.back&&now-s.ht>.6&&!ahead(m,P.x,P.y)){s.cm=1;s.cx=P.x;s.cy=P.y}

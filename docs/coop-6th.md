@@ -77,7 +77,7 @@
 - 공격 없이 회복만 한 법사의 몫은 지금 규칙에서 똑같이 나온다(`room.test.js`). 60초 휴식 보호는 상점 작업의 결과를 기다린다.
 
 ## 7. 다시 돌리기
-Node 22 이상. 게임 파일 없이 `server/`와 `functions/`만 있으면 된다.
+Node 22 이상. `server/`, `functions/`, `world/`만 있으면 된다. 자료 묶음에는 `world/` 가운데 서버가 읽는 파일만 넣었다.
 ```
 cd server && npm install
 node coop.test.js            # 공동 공격, 대상, 왕복 (약 1분 반)

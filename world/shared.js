@@ -8,7 +8,7 @@
 /* ?srvtok=세션: 로그인한 계정의, 서버가 가진 캐릭터로 들어간다 (server/auth.js). 주소창에는 남기지 않는다 */
 const t0=(/[?&]srvtok=([\w.-]+)/.exec(location.search)||[])[1];if(t0){try{sessionStorage.setItem('sonmat-srv-tok',t0);const u=new URL(location.href);u.searchParams.delete('srvtok');history.replaceState(null,'',u)}catch(e){}}const TOK=t0||sessionStorage.getItem('sonmat-srv-tok');
 const q0=(/[?&]srv=([^&#]+)/.exec(location.search)||[])[1],HOME=/^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
-const X=window.SHARED={on:!!(q0&&HOME),hold:false,uid:'',rtt:0,stat:{snap:0,bytes:0,held:0,fix:0,cut:0,dupAward:0}};if(!X.on)return;
+const X=window.SHARED={on:!!(q0&&HOME),hold:false,uid:'',rtt:0,stat:{snap:0,bytes:0,held:0,fix:0,cut:0,dupAward:0}};if(!X.on){/* 공유를 켜 달라고 했는데 켤 수 없는 주소다: 혼자 하는 화면을 공유로 알지 않게 알린다 */if(q0)addEventListener('load',()=>{const b=document.createElement('div');b.id='srvOff';b.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9999;padding:9px 16px;border-radius:8px;background:#7a1f14;color:#fff;font:700 15px sans-serif;text-align:center';b.textContent='몬스터 공유가 꺼져 있어요. 이 주소에서는 혼자 하는 화면입니다. 기록 화면에 나온 주소로 다시 열어 주세요';document.body.appendChild(b)});return}
 let url=decodeURIComponent(q0);if(!/^wss?:\/\//.test(url))url='ws://'+location.hostname+':8787';
 if(window.SPACE&&!SPACE.on){SPACE.on=true;SPACE.mode='e12'}
 const hyp=Math.hypot,TAU=Math.PI*2,now=()=>performance.now(),VER=1;
@@ -16,8 +16,8 @@ let G=null,ws=null,up=false,types=[],dtS=1000/30,me=0,ep='',seq=0,inSeq=0,fix=0,
 const M=new Map(),H=new Map(),DR=new Map(),Q=[],AW=[],HITQ=[];/* 번호로 찾는 몬스터, 유저, 물건, 때가 되면 보여 줄 일, 받을 상, 묶어서 보낼 공격 */
 /* ---------- 서버 시계 ----------
    서버의 틱마다 시각이 있다. 가장 빨리 온 꾸러미로 두 시계의 차이를 재고, 늦게 오는 만큼(흔들림) 더 뒤를 보여 준다 */
-let born=0,off=null,offT=0,jit=0,D=110,tk=0,prevT=0;const srvT=()=>now()-off-D;
-function clock(t){const n=now(),o=n-t;if(off==null||Math.abs(o-off)>3000){off=o;jit=0}else if(o<off)off=o;else off+=Math.min(o-off,(n-offT)*.002);offT=n;const late=o-off;jit=Math.max(late,jit*.994);const w=Math.max(95,Math.min(700,80+jit*1.05));D+=(w-D)*(w>D?.25:.02)}
+let born=0,off=null,offT=0,jit=0,D=110,tk=0,prevT=0;let aliveT=0,stallT=0,stale=0;/* aliveT: 마지막 장면의 때, stallT: 화면이 멈췄다 풀린 때 */const srvT=()=>now()-off-D;
+function clock(t){const n=now(),o=n-t;if(off==null||Math.abs(o-off)>3000){off=o;jit=0}else if(o<off)off=o;else off+=Math.min(o-off,(n-offT)*.002);offT=n;/* 내 화면이 멈춘 동안 와서 쌓여 있던 꾸러미의 늦음은 통신의 흔들림이 아니다: 그것으로 표시를 늦추면 멈춤이 풀린 뒤에도 십여 초 동안 다른 유저보다 옛 자리를 그린다 (시험 2) */if(n-aliveT>50)stallT=n;if(t+off<stallT){stale++;return}const late=o-off;jit=Math.max(late,jit*.994);const w=Math.max(95,Math.min(700,80+jit*1.05));D+=(w-D)*(w>D?.25:.02)}
 let hold=null;const send=o=>{if(hold){hold.push(o);return}if(up&&ws.readyState===1)ws.send(typeof o==='string'?o:JSON.stringify(o))};
 /* ---------- 연결 ---------- */
 function banner(t){let b=document.getElementById('srvBan');if(!t){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='srvBan';b.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:8px;background:rgba(20,14,8,.92);border:1px solid #a8823c;color:#ffe9b8;font:700 14px sans-serif;pointer-events:none';document.body.appendChild(b)}b.textContent=t;b.hidden=false}
@@ -34,23 +34,31 @@ function clear(){for(const m of M.values())m.gone=1;for(let i=G.mobs.length-1;i>
 function mk(id,ti,life,hx,hy,mx){const type=types[ti],t0=G.MT[type],t=t0.hp===mx?t0:Object.assign({},t0,{hp:mx});return{net:true,sid:id,life,type,t,x:0,y:0,hx,hy,hp:t.hp,st:'idle',wt:9,tx:0,ty:0,cd:9,fl:0,dead:false,die:0,resp:1e9,face:1,ph:Math.random()*6,aggro:false,lunge:0,lay:G.lay,b:[],na:0,hpT:0,bossUp:true}}
 function rm(id){const m=M.get(id);if(!m)return;M.delete(id);if(m.dead&&m.die>0){m.gone=1;return}const i=G.mobs.indexOf(m);if(i>=0)G.mobs.splice(i,1);if(G.target===m){G.target=null;G.stop()}}
 function snap(v){let p=3;if(v.getUint8(2)!==G.lay)return;/* 내가 방금 떠난 층의 것 */if(v.getUint8(1))clear();const T=v.getUint32(p,true);p+=6;const t=T*dtS;X.stat.snap++;prevT=tk*dtS;tk=T;clock(t);X.sx=v.getFloat32(p,true);X.sy=v.getFloat32(p+4,true);p+=8;const n=v.getUint16(p,true),g=v.getUint16(p+2,true);p+=4;
-  for(let i=0;i<n;i++){const id=v.getUint16(p,true),f=v.getUint8(p+2),x=v.getUint16(p+3,true)/96,y=v.getUint16(p+5,true)/96,a=v.getUint8(p+7)/256*TAU,hp=v.getUint16(p+8,true);p+=10;let m=M.get(id);if(f&1){const ti=v.getUint8(p),lf=v.getUint8(p+1),hx=v.getUint16(p+2,true)/96,hy=v.getUint16(p+4,true)/96,mx=v.getUint16(p+6,true);p+=8;if(m&&m.life!==lf){rm(id);m=null}if(!m){m=mk(id,ti,lf,hx,hy,mx);m.x=x;m.y=y;m.na=a;M.set(id,m);G.mobs.push(m)}}const z=f&16?v.getUint8(p++):0;if(!m)continue;
+  for(let i=0;i<n;i++){const id=v.getUint16(p,true),f=v.getUint8(p+2),x=v.getUint16(p+3,true)/96,y=v.getUint16(p+5,true)/96,a=v.getUint8(p+7)/256*TAU,hp=v.getUint16(p+8,true);p+=10;let m=M.get(id);if(f&1){const ti=v.getUint8(p),lf=v.getUint8(p+1),hx=v.getUint16(p+2,true)/96,hy=v.getUint16(p+4,true)/96,mx=v.getUint16(p+6,true);p+=8;if(m&&m.life!==lf){rm(id);m=null}if(!m){m=mk(id,ti,lf,hx,hy,mx);m.x=x;m.y=y;m.na=a;M.set(id,m);G.mobs.push(m);mark('new',m,T,hp)}}const z=f&16?v.getUint8(p++):0;if(!m)continue;
     const b=m.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2],l[3],l[4]]);b.push([t,x,y,a,z]);if(b.length>40)b.shift();
-    if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;m.hp=hp;m.hpT=T}m.f=f;if(f&8&&!m.dead)die(m,0)}
+    if(T>=m.hpT){if(hp<m.hp-.5&&!m.dead)m.fl=.12;if(hp!==m.hp&&!m.dead)mark('hp',m,T,hp);m.hp=hp;m.hpT=T}m.f=f;if(f&8&&!m.dead)die(m,0)}
   for(let i=0;i<g;i++,p+=2)rm(v.getUint16(p,true));const N=v.byteLength,nh=v.getUint8(N-2),ng=v.getUint8(N-1);
   for(let i=0;i<nh;i++,p+=8){const id=v.getUint16(p,true),u=H.get(id)||(H.set(id,{id,uid:'',b:Object.assign([],{leap:2.2})}),H.get(id)),b=u.b,l=b[b.length-1];if(l&&l[0]<prevT-1)b.push([prevT,l[1],l[2]]);b.push([t,v.getUint16(p+2,true)/96,v.getUint16(p+4,true)/96]);if(b.length>40)b.shift();u.d=v.getUint8(p+6)/256*TAU;u.fl=v.getUint8(p+7)}
   for(let i=0;i<ng;i++,p+=2){const id=v.getUint16(p,true),u=H.get(id);if(u){H.delete(id);if(u.uid)G.NET.gone(u.uid)}}}
 /* 두 상태 사이의 자리. 다음 상태가 늦으면 가던 쪽으로 잠깐만 더 간다 */
 function at(b,t){while(b.length>2&&b[1][0]<=t)b.shift();const A=b[0],B=b[1];if(!B||t<=A[0]||b.leap&&t<B[0]&&hyp(B[1]-A[1],B[2]-A[2])>b.leap/* 순간이동은 미끄러지지 않고 그 자리에 나타난다 */)return[A[1],A[2],A[3],A[4]];const u=Math.min(1,(t-A[0])/(B[0]-A[0]||1));let e=(B[3]||0)-(A[3]||0);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;/* 몸을 반대로 돌린 것: 사이의 옆모습을 지나가지 않는다. 몸이 길어서 자리도 함께 바뀌므로 자리도 앞 상태나 뒤 상태 그대로 */if(e>1.6||e<-1.6)return u<.5?[A[1],A[2],A[3],A[4]]:[B[1],B[2],B[3],B[4]];return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,(A[3]||0)+e*u,(A[4]||0)+((B[4]||0)-(A[4]||0))*u]}
 const byU=new Map();X.at=uid=>{const u=byU.get(uid);if(!u||!u.b.length||off==null)return null;return at(u.b,srvT())};
+/* 파티에 누가 들어오고 나갔나: 서버의 명단이 바뀐 때만 알린다. 새로고침해도 다시 알리지 않게 명단을 이 창에 적어 둔다 */
+const CK='sonmat-srv-crew';let quit=false;function crew(e){let o=null;try{o=JSON.parse(sessionStorage.getItem(CK))}catch(er){}const L=Object.fromEntries(e.m.filter(p=>p.u!==X.uid).map(p=>[p.u,p.n||'모험가'])),say=(n,w,c)=>G.log(`${n}님이 파티${w}`,c),same=o&&(o.pa===e.pa||!e.pa);
+  if(same){if(!quit)for(const u in o.L)if(!L[u])say(o.L[u],'를 떠났어요.','#c8c8c8');for(const u in L)if(!o.L[u])say(L[u],'에 들어왔어요.','#9ff0b0')}else if(e.pa&&e.ld===X.uid)for(const u in L)say(L[u],'에 들어왔어요.','#9ff0b0');quit=false;try{if(e.pa)sessionStorage.setItem(CK,JSON.stringify({pa:e.pa,L}));else sessionStorage.removeItem(CK)}catch(er){}}
+/* ---------- 시험용 기록: 서버의 몇 번째 틱의 일을 언제 받아서 언제 처음 그렸나 ----------
+   때는 모두 서버 시각의 ms (가장 빨리 온 꾸러미 기준)라서 기기의 시계가 달라도 견줄 수 있다. X.trace를 켠 때만 적는다 */
+const TRC=[],SEEN=[];function mark(k,m,T,hp){if(X.trace&&off!=null&&TRC.length<600){const e={k,m:m?m.sid:0,l:m?m.life:0,ty:m?m.type:'',T,hp,r:Math.round(now()-off),s:0,p:0};TRC.push(e);SEEN.push(e)}}
+/* s: 받은 것이 들어간 첫 장면, p: 그 몬스터의 그림이 준비된 첫 장면 */function marked(n){for(let i=SEEN.length-1;i>=0;i--){const e=SEEN[i];if(!e.s)e.s=Math.round(n-off);if(e.k!=='new'||!window.MOBART||!MOBART.known(e.ty)||MOBART.ready(e.ty)||n-off-e.r>20000){e.p=Math.round(n-off);SEEN.splice(i,1)}}}
+X.drain=()=>{const L=TRC.filter(e=>e.p);for(const e of L)TRC.splice(TRC.indexOf(e),1);return L.map(e=>[e.k,e.m,e.l,e.T,e.hp,e.r,e.s,e.p])};
 /* ---------- 받은 일 ---------- */
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dodge','dot','curse','enr']);
 function event(e,T){if(LATER.has(e.k)){Q.push([T*dtS,e]);return}now1(e,T)}
 function now1(e,T){const P=G.P;switch(e.k){
-  case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(!X.own&&s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
+  case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null){if(e.hp!==m.hp&&!m.dead)mark('hp',m,T,e.hp);m.hp=e.hp}if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(!X.own&&s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
   case'die':{const m=M.get(e.m);if(m&&m.life===e.l&&!m.dead){m.b.length=0;m.b.push([0,m.x,m.y,m.na,0]);m.hpT=T;die(m,e.u)}return}
   case'mark':{const t=(G.MT[e.b]||{}).name||'우두머리',mine=e.u===me,s=mine?`${t}의 증표를 얻었습니다. (${e.n}개)`:`${t}의 증표는 ${e.nm}님의 차례였습니다.`;G.log(s,mine?'#ffd23f':'#c8b8a0');if(mine)G.toast(s,true);return}
-  case'award':if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
+  case'award':if(!e.a.d)mark('award',{sid:e.a.m,life:e.a.l&255,type:e.a.nm},T,e.a.x);if(e.a.s)shown1(e.a);else{AW.push(e.a);awards()}return;
   case'me':mine(e.v);return;
   /* 서버가 배에 태우지 않았다: 내려서 표와 금화를 서버의 것으로 */
   case'novoy':P.voy=null;P.raft=null;mine({gold:me0.gold,cons:me0.cons});G.toast(e.s);return;
@@ -69,7 +77,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'who':{const u=H.get(e.h);if(!u)return;u.uid=e.u;byU.set(e.u,u);const b=u.b[u.b.length-1];G.NET.upd(e.u,Object.assign({},e.v,{x:b[1],y:b[2],fx:0,fy:1,t:Date.now(),mt:undefined,pit:undefined}));return}
   case'pr':G.NET.upd(e.u,e.v);return;
   /* 파티원의 HP는 파티원에게만 온다. X.party: 새 파티 창이 읽는 명단 {pa,ld,m,t} */
-  case'pm':X.party=e.m.length?{pa:e.pa,ld:e.ld,m:e.m,t:now()}:null;for(const p of e.m)if(byU.has(p.u))G.NET.upd(p.u,{h:p.h});if(X.onParty)X.onParty(X.party);return;
+  case'pm':X.party=e.m.length?{pa:e.pa,ld:e.ld,m:e.m,t:now()}:null;for(const p of e.m)if(byU.has(p.u))G.NET.upd(p.u,{h:p.h});crew(e);if(X.onParty)X.onParty(X.party);return;
   case'rej':if(X.onRej)X.onRej(e);else if(e.r)G.toast(e.s);return;
   case'pos':fix=e.i;X.stat.fix++;if(e.l!==G.lay||hyp(e.x-P.x,e.y-P.y)>1.5){G.warp(e.x,e.y,e.l);lay=G.lay;ease=null}else ease=[e.x-P.x,e.y-P.y,e.x,e.y];lx=P.x;ly=P.y;return;
   case'kn':kn=e.i&65535;G.raw(e.dx,e.dy);lx=P.x;ly=P.y;return;
@@ -86,7 +94,7 @@ function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
   case'act':m.act={k:e.s,t:0,sx:e.x0,sy:e.y0,tx:e.x,ty:e.y,dx:e.dx,dy:e.dy,len:e.len,wind:e.wind,air:e.air||0,fly:e.s==='rock'?.55:0,r:e.r,lg:e.lg};m.ak=1;m.am=e.s==='slam'||e.s==='nova'||e.s==='leap'||e.s==='rock'?1:2;return;
   case'tele':G.TELE.push({m,k:e.s,x:e.x,y:e.y,x1:e.x1,y1:e.y1,r:e.r,w:e.w,t:0,dur:e.dur,follow:!!e.f,col:e.col});return;
   case'enr':G.float(m.x,m.y,'분노!','#ff5040',true);G.ring(m.x,m.y,2,'#ff6040',24);return}}
-function die(m,u){const P=G.P;m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(G.mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,G.iso);for(let i=G.TELE.length-1;i>=0;i--)if(G.TELE[i].m===m)G.TELE.splice(i,1);
+function die(m,u){const P=G.P;mark('die',m,m.hpT||tk,0);m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(G.mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,G.iso);for(let i=G.TELE.length-1;i>=0;i--)if(G.TELE[i].m===m)G.TELE.splice(i,1);
   G.SND.play('die',{type:m.type,h:G.mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type==='slime'||m.type==='bslime',big:!!m.t.boss||m.t.h>60});if(G.target===m)G.target=null;if(u===me&&window.TUT)try{TUT.ev('kill',m)}catch(e){}if(m.t.boss)G.toast(m.t.name+'을(를) 쓰러뜨렸다!',true)}
 /* ---------- 상: 번호가 있어서 다시 받아도 한 번만 들어간다 ---------- */
 /* 서버가 가진 캐릭터: 받은 그대로 보여 준다. 기기에서 바꿔도 0.4초 안에 서버의 것으로 돌아온다 */
@@ -122,11 +130,11 @@ X.ask=(m,mult,sp,dk)=>{if(res)return res;if(!up||m.dead||m.gone)return null;cons
 X.pull=L=>{pos(true);send({t:'pull',m:L.map(m=>m.sid)})};
 let leapN=0;X.leap=k=>{pos(true);if(k==='blink'){leapN=2;/* 자리가 다 바뀐 뒤에 불린다 */}else send({t:'leap',s:k})};
 X.pick=d=>{const n=now();if(!up||d.ask>n)return;if(!d.mine&&n<d.until){if(!d.say){d.say=1;G.toast('다른 모험가가 먼저 주울 수 있는 물건이에요')}return}if(d.k==='item'&&!G.CONS[d.it]&&G.INV.bag.length>=G.BAG_MAX){if(!d.warn){d.warn=1;G.toast('가방이 가득 찼어요')}return}d.ask=n+1500;pos(true);send({t:'pick',id:d.id})};
-let look={};X.pres=b=>{if(!b)return;const v={};let n=0;for(const k in b)if(k!=='x'&&k!=='y'&&k!=='fx'&&k!=='fy'&&k!=='t'&&k!=='a'&&JSON.stringify(b[k])!==JSON.stringify(look[k])){v[k]=b[k];n++}if(!n)return;if(v.ak!=null)v.a=b.a;Object.assign(look,v);delete look.hl;delete look.m;delete look.mt;delete look.pi;delete look.pit;send({t:'pr',v})};
+let look={};X.pres=b=>{if(!b)return;const v={};let n=0;for(const k in b)if(k!=='x'&&k!=='y'&&k!=='fx'&&k!=='fy'&&k!=='t'&&k!=='a'&&JSON.stringify(b[k])!==JSON.stringify(look[k])){v[k]=b[k];n++}if(!n)return;if(v.pa==='')quit=true;else if(v.pa)quit=false;if(v.ak!=null)v.a=b.a;Object.assign(look,v);delete look.hl;delete look.m;delete look.mt;delete look.pi;delete look.pit;send({t:'pr',v})};
 let shown=0,sx=NaN,sy=0,sd=0,sf=0,sT=0,lx=0,ly=0,lay=0,ease=null,cT=0,pT=0;const pb=new DataView(new ArrayBuffer(16));
 function pos(force){if(!up)return;const P=G.P,n=now(),x=ease?ease[2]:P.x,y=ease?ease[3]:P.y,a=Math.round(((Math.atan2(P.fy,P.fx)/TAU)%1+1)*256)&255,f=(P.dead?1:0)|(P.voy||P.raft?2:0),mv=!(Math.abs(x-sx)<.004&&Math.abs(y-sy)<.004)||f!==sf;if(!(mv&&(force||n-sT>64||f!==sf)||a!==sd&&n-sT>120||n-sT>1000))return;sx=x;sy=y;sd=a;sf=f;sT=n;inSeq=inSeq+1&65535;pb.setUint8(0,2);pb.setUint16(1,inSeq,true);pb.setFloat32(3,x,true);pb.setFloat32(7,y,true);pb.setUint8(11,a);pb.setUint8(12,f);pb.setUint8(13,fix);pb.setUint16(14,kn,true);ws.send(pb.buffer.slice(0))}
 /* ---------- 매 장면 ---------- */
-let stepT=0,run5=false;X.step=dt=>{const P=G.P,n=now(),rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
+let stepT=0,run5=false;X.step=dt=>{const P=G.P,n=now();if(n-aliveT>50)stallT=n;aliveT=n;if(SEEN.length&&off!=null)marked(n);const rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
   /* 서버의 말이 1.2초 끊기면 그 자리에 선다: 혼자 걸어가 서버와 어긋나지 않게 */
   if(up){const h=n-heard>1200;if(h!==X.hold){X.hold=h;banner(h?'연결이 불안정해요':'')}}
   if(G.lay!==lay){lay=G.lay;clear();ease=null;if(up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}

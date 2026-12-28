@@ -26,7 +26,11 @@ const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(ne
       /* 상인과 창고지기, 사냥 정보 게시판(증표 교환) */npcs:NPCS.filter(n=>['weapon','armor','smith','potion','acc','skill','store','ferry','airship','hunt'].includes(n.kind)).map(n=>[n.kind,+n.x.toFixed(2),+n.y.toFixed(2),n.starter?1:0,n.name])}});
   /* 1층의 굽은 난간은 그림을 받은 뒤에야 정해진다 */await G(()=>{setLayer(1);});await p.waitForFunction(()=>__ev('!!window.DK1&&DK1.ready()'),null,{timeout:60000,polling:300});
   const maps={};for(const l of head.lays){const t0=Date.now();
-    maps[l]=await G(l=>{setLayer(l);const out={};const F={solid:(x,y)=>solid(x,y),sight:(x,y)=>sightBlock(x,y),hero:(x,y)=>!free(x,y,.26,false),mob:(x,y)=>!free(x,y,.3,true)};if(!l)F.town=(x,y)=>town(x,y);
+    maps[l]=await G(l=>{setLayer(l);const out={};const F={solid:(x,y)=>solid(x,y),sight:(x,y)=>sightBlock(x,y),hero:(x,y)=>!free(x,y,.26,false),mob:(x,y)=>!free(x,y,.3,true)};if(!l){F.town=(x,y)=>town(x,y);
+        /* 상점과 집: 문은 앞에 선 사람에게만 열리고, 집 안의 벽과 가구는 안에 있는 사람에게만 있다. 서버의 땅은 하나라서, 문이 열렸을 때나 닫혔을 때 가운데 한쪽에서라도 설 수 있는 자리면 유저가 설 수 있다.
+           적지 않으면 서버는 문을 벽으로 알고 유저를 문 앞으로 되돌린다 (시험 2) */
+        const S=window.SHOPW?SHOPW.shops:[],Q=window.HOMES?HOMES.list:[],near=new Set();for(const b of[...S.map(b=>b.F),...Q])for(let j=Math.floor(b.y0)-1;j<=b.y1+1;j++)for(let i=Math.floor(b.x0)-1;i<=b.x1+1;i++)near.add(j*N+i);
+        const door=v=>{for(const b of S)b.op=v;for(const h of Q){h.op=h.inn=v;h.dt=v?1:0}};door(false);const shut=F.hero;F.hero=(x,y)=>{if(!shut(x,y))return false;if(!near.has(Math.floor(y)*N+Math.floor(x)))return true;door(true);const r=shut(x,y);door(false);return r}}
       for(const k in F){const f=F[k],g=new Uint16Array(N*N),B=[],key=new Map();for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=f(i+.5,j+.5);let same=true;for(let a=0;a<8&&same;a++)for(let b=0;b<8;b++)if(f(i+(a+.5)/8,j+(b+.5)/8)!==c){same=false;break}
           if(same){g[j*N+i]=c?1:0;continue}let s='';for(let b=0;b<16;b++){let w=0;for(let a=0;a<16;a++)if(f(i+(a+.5)/16,j+(b+.5)/16))w|=1<<a;s+=w.toString(16).padStart(4,'0')}let n=key.get(s);if(n==null){n=B.length+2;key.set(s,n);B.push(s)}g[j*N+i]=n}
         /* 길이 줄임: [값, 몇 칸] */const r=[];let v=g[0],n=0;for(const x of g){if(x===v)n++;else{r.push(v,n);v=x;n=1}}r.push(v,n);out[k]={g:r,b:B}}

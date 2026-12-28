@@ -2,7 +2,7 @@
 """집 Wi-Fi 휴대폰 시험 묶음 (server/lan). python3 tools/build_phonekit.py 윈도우용-node.zip 나올파일.zip
 설치 없이 압축을 풀고 start-test.bat을 두 번 누르면 켜진다. 정식 게임과 Firebase에는 닿지 않는다."""
 import io,subprocess,sys,tarfile,zipfile,os
-node,out=sys.argv[1:3];T='sonmat-phone-test/';SKIP=('docs/','tools/','test/','android/','firebase/','.github/','.claude/')
+node,out=sys.argv[1:3];T='sonmat-phone-test/';SKIP=('docs/','qa/','tools/','test/','android/','firebase/','.github/','.claude/')
 BAT='''@echo off
 chcp 65001 >nul
 cd /d "%~dp0"

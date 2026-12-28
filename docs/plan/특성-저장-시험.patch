@@ -88,7 +88,7 @@ index 31d5742c..1a1e7a67 100644
 +module.exports.all=store=>{const L=[];for(const c of store.db.prepare('SELECT uid,slot,data FROM chars').all()){const R=store.db.prepare('SELECT id,kind,v,n FROM ledger WHERE uid=? AND slot=? ORDER BY id').all(c.uid,c.slot),d=new Char(c.uid,c.slot,JSON.parse(c.data)).d;L.push({uid:c.uid,slot:c.slot,bad:module.exports(R,d).concat(store.tr?store.tr.audit(c.uid,c.slot,d,R):[])})}return L};
  if(require.main===module){const f=process.argv[2];if(!f||!require('node:fs').existsSync(f)){console.error('쓰기: node server/audit.js 파일.db');process.exit(2)}const s=new(require('./store'))(f),L=module.exports.all(s),B=L.filter(x=>x.bad.length);console.log(`캐릭터 ${L.length}명, 어긋난 캐릭터 ${B.length}명`);for(const b of B)console.log(b.uid+'/'+b.slot,b.bad.join('\n  '));s.close();process.exit(B.length?1:0)}
 diff --git a/server/backup.js b/server/backup.js
-index 19a38019..7d86be26 100644
+index 19a38019..4a90925d 100644
 --- a/server/backup.js
 +++ b/server/backup.js
 @@ -4,16 +4,101 @@
@@ -155,7 +155,7 @@ index 19a38019..7d86be26 100644
 +function restore(from,goal,tail,dir,{only=false,expect=null}={}){none(goal);const to=goal+'.part';const set=fs.existsSync(from+'.set.json')?JSON.parse(fs.readFileSync(from+'.set.json','utf8')):null,arc=P.join(P.dirname(from),'arc'),lost=set?set.arc.filter(a=>!fs.existsSync(P.join(arc,a.f))||sha(P.join(arc,a.f))!==a.sha256).map(a=>a.f):[];if(set&&sha(from)!==set.db)throw new Error('백업 파일이 한 벌의 목록과 달라요. 풀지 않았습니다');const want=fs.existsSync(from+'.sha256')?fs.readFileSync(from+'.sha256','utf8').trim():null;if(want&&sha(from)!==want)throw new Error('백업 파일이 뜬 때와 달라요. 풀지 않았습니다');
 +  /* 끝까지 임시 이름(.part)에서 한다: 모두 얹고, 대조하고, 잠그고, 디스크까지 내린 다음에만 정식 이름을 준다. 도중에 꺼지면 정식 이름의 파일은 생기지 않고, 임시 파일도 켤 수 없다 */
 +  let was=null/* 백업한 파일이 이미 확인을 기다리던 것이면 그 까닭을 이어받는다 */,of='';for(const x of['','-wal','-shm'])fs.rmSync(to+x,{force:true});fs.copyFileSync(from,to);{const s=new Store(to);was=JSON.parse(s.meta('hold')||'null');of=was&&was.of||s.id()/* 기다리던 것은 아무것도 적지 않았으므로 원본이 그대로 이어진다 */;/* 기다림을 먼저 적은 다음에 옛 자물쇠를 푼다: 그 사이에 열린 때가 없다 */s.meta('hold',JSON.stringify({state:'실패',miss:['되살리다가 멈춤'],t:Date.now()}));loose(s);s.close()}
-+  const D=uniq([].concat(dir||[],was&&was.dirs||[],arc)),gone=!!was&&was.state==='물러남',bad0=was&&['부분','실패','물러남'].includes(was.state),miss=bad0?(was.miss||[]).slice():[],s=new Store(to);let r=null,seq,F=null;/* 끝 표시를 먼저 읽는다: 서버가 도는 중이면 파일이 그 뒤로 더 자랄 수 있다 */const E=tail?END(tail):null;/* 열쇠를 새로 만들게 한다: 백업 뒤에 한 로그인까지 모두 끝난다 (번호만 올리면 그 뒤의 로그인 번호와 다시 만날 수 있다) */s.db.exec("DELETE FROM meta WHERE k IN('key','tail','tailfile','claim')");
++  const D=uniq([].concat(dir||[],was&&was.dirs||[],arc)),gone=!!was&&was.state==='물러남',bad0=was&&['부분','실패','물러남'].includes(was.state),miss=bad0?(was.miss||[]).slice():[],s=new Store(to);let r=null,seq,F=null;/* 끝 표시를 먼저 읽는다: 서버가 도는 중이면 파일이 그 뒤로 더 자랄 수 있다 */const E=tail?END(tail):null;/* 열쇠를 새로 만들게 한다: 백업 뒤에 한 로그인까지 모두 끝난다 (번호만 올리면 그 뒤의 로그인 번호와 다시 만날 수 있다) */s.db.exec("DELETE FROM meta WHERE k IN('key','tail','tail0','tailfile','claim')");
 +  try{if(tail)r=replay(s,tail);seq=s.seq();
 +    /* 어디까지 되살아났는지. 끝 표시는 번호뿐 아니라 저장소의 표식, 지문, 적은 방식까지 맞아야 한다. clash: 마지막 번호를 따로 알고 있어도 넘어갈 수 없는 어긋남 */
 +    const m=tail&&fs.existsSync(tail)?ends(tail,E,r,s.id()):null;
@@ -555,7 +555,7 @@ index 785bcde2..e329a3cd 100644
      await call('place',{x:415,y:255,n:16,type:'slime',clear:20});for(const q of Q)await call('warp',{uid:'t_'+q.id,x:415,y:255});
 diff --git a/server/power.test.js b/server/power.test.js
 new file mode 100644
-index 00000000..efd32ce0
+index 00000000..ac29ffb9
 --- /dev/null
 +++ b/server/power.test.js
 @@ -0,0 +1,30 @@
@@ -569,7 +569,7 @@ index 00000000..efd32ce0
 +   유저가 받았다고 들은 것(거래마다, 정산마다의 번호)과 운영자가 됐다고 들은 복구가 하나라도 없거나 두 번이면 실패다. 디스크 자체의 거짓말(내렸다고 하고 내리지 않음)과 진짜 기계의 전원은 흉내 내지 못한다 */
 +process.env.TRAIT='1';
 +const fs=require('fs'),os=require('os'),path=require('path'),{spawn,execFileSync,spawnSync}=require('child_process'),WS=require('ws'),Store=require('./store'),Char=require('./char'),{Box,cidOf}=require('./trait'),{Auth}=require('./auth'),B=require('./backup'),{Tail}=require('./tail'),audit=require('./audit');
-+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sonmat-power-')),p=(...a)=>path.join(dir,...a),run=(c,...a)=>execFileSync(c,a,{stdio:['ignore','pipe','pipe']}),S=JSON.stringify,wait=ms=>new Promise(r=>setTimeout(r,ms)),TURN=+process.argv[2]||12,LOCK=path.join(os.tmpdir(),'sonmat-loop.lock');let ok=0,bad=0;const T=(n,v,x)=>{v?ok++:bad++;console.log(v?'통과':'실패',n,v?'':S(x).slice(0,900))};
++const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sonmat-power-')),p=(...a)=>path.join(dir,...a),run=(c,...a)=>execFileSync(c,a,{stdio:['ignore','pipe','pipe']}),S=JSON.stringify,wait=ms=>new Promise(r=>setTimeout(r,ms)),TURN=+process.argv[2]||12,LOCK=path.join(os.tmpdir(),'sonmat-loop.lock');let ok=0,bad=0;const TAIL=require('./tail'),SPLIT={}/* 어떻게 갈라져 있었나 */;const T=(n,v,x)=>{v?ok++:bad++;console.log(v?'통과':'실패',n,v?'':S(x).slice(0,900))};
 +const mk=n=>{fs.rmSync(p(n+'.img'),{force:true});fs.writeFileSync(p(n+'.img'),'');fs.truncateSync(p(n+'.img'),160<<20);run('mkfs.ext4','-q',p(n+'.img'))},on=n=>{fs.mkdirSync(p(n),{recursive:true});run('flock',LOCK,'mount','-o','loop',p(n+'.img'),p(n))/* 여러 벌을 함께 돌릴 때 같은 loop 장치를 잡지 않게 차례로 */},off=n=>spawnSync('flock',[LOCK,'umount',p(n)]).status||spawnSync('flock',[LOCK,'umount','-l',p(n)]).status,halt=n=>run('python3','-c','import fcntl,os,struct,sys;fcntl.ioctl(os.open(sys.argv[1],os.O_RDONLY),0x8004587D,struct.pack("I",2))',p(n));
 +/* 게임 서버와 함께 도는 다른 프로그램: 무기를 팔고 운영자가 되살리기를 되풀이한다. 됐다고 한 복구만 말한다 */
 +const RECK="const S=require('./store'),C=require('./char'),R=require('./recover'),K=require('./testkit'),s=new S(process.argv[1]),w=R.join(s);if(w)throw new Error(w);let k=0;const one=()=>{try{const r=s.both('t_rec',0),c=new C('t_rec',0,r.d);c.tb=r.tb;if(c.find(1)){c.trade({n:'rs-'+process.pid+'-'+(++k),s:c.d.ts+1,op:'sell',L:[1],hot:1,mark:1},[['weapon',0]]);s.save([{uid:'t_rec',slot:0,data:c.d,log:c.log,tb:c.tb,n:r.n}])}const q=K.ask(s,'t_rec',0,1,{req:'rec-'+process.pid+'-'+(++k)}),x=R(s,q,K.gm);if(x.ok)console.log('ACK '+q.req)}catch(e){}setTimeout(one,20)};one()",RECS=new Set();
@@ -583,12 +583,12 @@ index 00000000..efd32ce0
 +  const rk=process.env.LATER==='1'?{kill(){},on:(a,f)=>f(),stdout:{on(){}}}:spawn(process.execPath,['--no-warnings','-e',RECK,db()],{cwd:__dirname,env:Object.assign({},process.env,{TRAIT:'1'}),stdio:['ignore','pipe','inherit']}),rdead=new Promise(z=>rk.on('exit',z));{let b='';rk.stdout.on('data',d=>{b+=d;const L=b.split('\n');b=L.pop();for(const x of L)RECS.add(x.slice(4))})}
 +  await wait(900+Math.random()*900);let h0=0;if(how==='겹침'){const b4=U.reduce((a,x)=>a+x.ack.size+x.set.size,0);spawnSync('dd',['if=/dev/zero','of='+p('B','fill'),'bs=64k']);spawnSync('dd',['if=/dev/zero','of='+p('B','fill2'),'bs=512']);await wait(700);h0=U.reduce((a,x)=>a+x.ack.size+x.set.size,0)-b4}
 +  if(how==='전원'){halt('A');halt('B')}else{halt('A')}/* 고장 난 다음에 온 답도 지켜야 하는 답이다 */await wait(150);const self=gone;c.kill('SIGKILL');rk.kill('SIGKILL');await rdead;const code=await dead;if(self){quit++;console.log('   서버가 디스크 고장에 스스로 꺼짐:',code,E.trim().split('\n').filter(x=>!/ExperimentalWarning/.test(x)).join(' | ').slice(0,700))}for(const w of W)w.terminate();
-+  let R=null;if(how==='전원'){off('A');off('B');on('A');on('B');const st=new Store(db());st.tail=new Tail(st,tail());st.close();R={state:'완전'}}
++  let R=null;if(how==='전원'){off('A');off('B');on('A');on('B');const st=new Store(db());{const q=TAIL.scan(tail()),w=st.meta('tail'),w0=st.meta('tail0');if(w!==q.h){const k=w===q.h0?'파일에 한 줄이 더 있음':w0===q.h?'저장소에 한 줄이 더 있음':w0===(q.h0||'-')?'같은 번호의 다른 줄':'모름';SPLIT[k]=(SPLIT[k]||0)+1}}st.tail=new Tail(st,tail());st.close();R={state:'완전'}}
 +  else{off('A');mk('A');on('A');fs.rmSync(p('B','fill'),{force:true});fs.rmSync(p('B','fill2'),{force:true});R=B.restore(bk(),db(),tail());if(R.state==='완전'||process.env.LATER==='1'){const a=B.accept(db(),'t_lead','시험',{lost:true,part:process.env.LATER==='1'});if(!a.ok)T('되살린 저장소를 엶',false,a)};/* 되살린 것은 새 저장소다: 새 백업과 새 이어 적기 */}
 +  const o=look(db());done++;total=U.reduce((a,x)=>a+x.ack.size,0);settled=U.reduce((a,x)=>a+x.set.size,0);T(`${r+1}. ${how}: 지금까지 들은 ${o.n}건 가운데 사라진 것 ${o.miss}, 두 번 된 것 ${o.dup}${how==='겹침'?` (B를 채우기 시작한 뒤에 들은 답 ${h0}건)`:''}`,R.state==='완전'&&!o.miss&&!o.dup&&!o.bad&&o.reg,[R.state,R.miss,o]);
 +  if(how==='전원'){/* 두 디스크가 서로 같은지: B만으로 되살려 견준다 */const r2=B.restore(bk(),p('x.db'),tail()),pic=f=>{const s=new Store(f),x=S(['SELECT uid,slot,data FROM chars ORDER BY 1','SELECT id,uid,kind,v FROM ledger ORDER BY 1','SELECT id,cid,kind,v FROM tled ORDER BY 1','SELECT * FROM trait ORDER BY 1,2'].map(q=>s.db.prepare(q).all()));s.close();return x};T('   다른 디스크의 것만으로 되살린 것과 똑같음',r2.state==='완전'&&pic(p('x.db'))===pic(db()),r2.miss);for(const x of['','-wal','-shm'])fs.rmSync(p('x.db')+x,{force:true})}
 +  else{const st=new Store(db());for(const x of fs.readdirSync(p('B')))if(!['lost+found','lineage.db'].includes(x))fs.rmSync(p('B',x),{recursive:true});st.tail=new Tail(st,tail());B.save(st,bk());st.close();run('sync')}}
-+ console.log(`기록: 답을 받은 새기기 ${total}건, 다른 프로그램의 운영자 복구 ${RECS.size}건, 정산 ${settled}건, 다시 보낸 새기기 ${resent}건, 디스크가 고장 나자 서버가 스스로 꺼진 것 ${quit}번`);if(done!==TURN)T('정한 만큼 다 돌았음',false,done)})().catch(e=>{bad++;console.error(e)}).finally(async()=>{for(const n of['A','B'])off(n);await wait(300);if(!fs.readFileSync('/proc/mounts','utf8').includes(dir))fs.rmSync(dir,{recursive:true,force:true});console.log(`${ok}/${ok+bad} 통과`);process.exit(bad?1:0)});
++ console.log(`기록: 답을 받은 새기기 ${total}건, 다른 프로그램의 운영자 복구 ${RECS.size}건, 정산 ${settled}건, 다시 보낸 새기기 ${resent}건, 디스크가 고장 나자 서버가 스스로 꺼진 것 ${quit}번. 전원이 돌아왔을 때 두 곳의 끝이 달라 켜면서 맞춘 것 ${S(SPLIT)}`);if(done!==TURN)T('정한 만큼 다 돌았음',false,done)})().catch(e=>{bad++;console.error(e)}).finally(async()=>{for(const n of['A','B'])off(n);await wait(300);if(!fs.readFileSync('/proc/mounts','utf8').includes(dir))fs.rmSync(dir,{recursive:true,force:true});console.log(`${ok}/${ok+bad} 통과`);process.exit(bad?1:0)});
 diff --git a/server/recover.js b/server/recover.js
 new file mode 100644
 index 00000000..8cb064d7
@@ -815,10 +815,10 @@ index 7c48c240..4db63a35 100644
    close(){if(this.tail)this.tail.close();this.db.close()}
  };
 diff --git a/server/tail.js b/server/tail.js
-index 48747b85..14628497 100644
+index 48747b85..d5a7d3d3 100644
 --- a/server/tail.js
 +++ b/server/tail.js
-@@ -1,31 +1,89 @@
+@@ -1,31 +1,93 @@
  'use strict';
  /* 이어 적기: 백업과 백업 사이의 일을 잃지 않게, 저장할 때마다 같은 내용을 다른 파일에 한 줄씩 더 적는다 (다른 디스크를 가리키게 한다).
 +   함께 적기(need, 기본): 저장소가 확정하기 전에 여기에 먼저 적고 디스크까지 내린다. 적지 못하면 저장도 되지 않는다. 그래서 유저가 "됐다"고 들은 것은 언제나 두 곳에 모두 있다: 저장소를 통째로 잃어도 백업과 이 파일로 되살아난다.
@@ -875,10 +875,12 @@ index 48747b85..14628497 100644
 +  open(file,need){const store=this.s;let r=scan(file);if(r.first&&r.first.d!==this.d)throw new Error('다른 저장소에서 이어 적던 파일이에요. 새 파일 이름을 쓰세요');if(r.bad&&!/^쓰다/.test(r.bad))throw new Error('이어 적던 파일이 이상해요: '+r.bad);
 +    /* 저장소에 적힌 "함께 확정한 마지막 줄의 지문"과 견준다. 파일에 딱 한 줄이 더 있으면 확정하기 직전에 꺼진 것이다: 유저는 답을 듣지 못했다.
 +       그 번호가 비어 있으면 저장소에도 얹어 두 곳을 맞추고(같은 요청이 다시 와도 한 번만 된다), 그 사이에 다른 프로그램(장부 접기)이 그 번호를 썼으면 그 줄을 버린다 */
-+    const was=store.meta('tail');let cut=r.bytes;if(was&&r.n&&was!==r.h){if(was===r.h0&&r.last.b>store.seq()&&r.last.a<=store.seq())replay(store,file,true);else if(was===r.h0&&store.seq()>=r.last.b)cut=r.bytes0;else if(r.last.b>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요')}
++    /* 전원이 끊기는 순간에는 "확정하지 못했다"고 들은 저장이 저장소의 디스크에는 남아 있을 수 있다. 그 사이에 이 파일에서는 그 줄이 지워졌거나, 다른 프로그램이 같은 번호로 다른 줄을 적었을 수 있다.
++       번호만 견주면 둘이 같아 보인다. 그래서 확정한 줄의 바로 앞 지문(meta tail0)까지 견준다: 거기서 갈라졌으면 파일의 그 줄은 저장소가 확정한 적이 없는 것(아무도 답을 듣지 못함)이므로 버리고, 저장소의 것을 다시 적는다. 어디서 갈라졌는지 모르면 켜지 않는다 */
++    const was=store.meta('tail'),was0=store.meta('tail0');let cut=r.bytes;if(was&&r.n&&was!==r.h){if(was===r.h0&&r.last.b>store.seq()&&r.last.a<=store.seq())replay(store,file,true);else if(was===r.h0&&store.seq()>=r.last.b)cut=r.bytes0;else if(was0&&was0===(r.h0||'-'))cut=r.bytes0;else if(was0&&was0===r.h);else if(r.last.b>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');else throw new Error('이어 적던 파일에 저장소가 확정한 줄이 없어요. 새 파일 이름으로 이어 적고 백업을 새로 뜨세요')}
 +    const born=!fs.existsSync(file)||!fs.existsSync(file+'.end');this.fd=fs.openSync(file,'a');if(r.bad||cut!==r.bytes)fs.ftruncateSync(this.fd,cut);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */if(cut!==r.bytes)r=scan(file);
 +    this.ef=fs.openSync(file+'.end',fs.constants.O_RDWR|fs.constants.O_CREAT);if(born){/* 새 파일의 이름도 디스크까지: 전기가 끊겨도 파일이 통째로 없어지지 않게 */const h=fs.openSync(P.dirname(P.resolve(file)),'r');try{fs.fsyncSync(h)}catch(e){}finally{fs.closeSync(h)}}/* 같은 디스크면 디스크 하나의 고장으로 둘 다 잃는다 */const f=store.file();this.no=fs.fstatSync(this.fd).ino;this.near=f?shared(f,file):true;this.same=this.near===true;
-+    this.h=r.h;this.at=r.n?r.last.b:-1;this.t=r.n?r.last.t:0;this.size=r.bytes;if(this.at>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');if(this.at!==store.seq())this.gather();else this.sign();store.meta('tail',need?this.h:null);store.meta('tailfile',need?this.f:null)}
++    this.h=r.h;this.at=r.n?r.last.b:-1;this.t=r.n?r.last.t:0;this.size=r.bytes;if(this.at>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');if(this.at!==store.seq()){this.gather();r={h0:this.old.h}}else this.sign();store.meta('tail',need?this.h:null);store.meta('tail0',need?r.h0||'-':null);store.meta('tailfile',need?this.f:null)}
 +  /* 끝 표시를 고쳐 쓴다. 디스크까지 내리지는 않는다: 전기가 끊기면 실제보다 앞의 것을 가리킬 수 있고, 뒤를 가리키는 일은 없다 */
 +  sign(n){const b=Buffer.from(JSON.stringify({v:2,d:this.d,b:this.at,h:this.h,s:this.need?1:0,...(n?{n}:{})}).padEnd(223)+'\n');fs.writeSync(this.ef,b,0,b.length,0)}
 +  /* 한 묶음을 적는다. L: 줄들을 하나씩 (두 줄이 넘으면 p, P를 붙인다). 하나라도 적지 못하면 묶음의 처음으로 되돌린다 */
@@ -891,6 +893,8 @@ index 48747b85..14628497 100644
 +  /* 저장소의 쓰기 잠금 안에서, 적기 전에: 다른 프로그램이 그 사이에 함께 적은 줄을 따라가고, 확정하지 못한 채 남은 것을 지운다. 파일이 바뀌어 확정한 줄이 없으면 오류(저장하지 않음) */
 +  pull(){const o=this.torn;if(o){Object.assign(this,{h:o.h,size:o.size,at:o.at,t:o.t,torn:null});this.old=null}const m=this.s.meta('tail');try{if(m!==this.h){let hit=false;const r=scan(this.f,(q,h)=>!(hit=h===m&&!q.p),1<<20,{d:this.d,b:this.at,h:this.h,bytes:this.size});if(!hit)throw new Error('이어 적는 파일에 저장소가 확정한 줄이 없어요'+(r.bad?': '+r.bad:''));this.h=r.h;this.size=r.bytes;this.at=r.last.b;this.t=r.last.t;this.old=null}
 +      const w=fs.statSync(this.f),z=w.size;if(w.ino!==this.no)throw new Error('이어 적는 파일이 다른 파일로 바뀌었어요');if(z<this.size)throw new Error('이어 적는 파일이 짧아졌어요');if(z>this.size)fs.ftruncateSync(this.fd,this.size)}catch(e){if(o)this.torn={h:this.h,size:this.size,at:this.at,t:this.t};throw e}}
++  /* 확정하는 거래 안에 이 줄의 지문과 그 앞줄까지의 지문을 함께 적는다 */
++  keep(){this.s.meta('tail',this.h);this.s.meta('tail0',this.old.h||'-')}
 +  put({a,b,t,...o}){this.group([o],a,b,t)}
 +  /* 저장소에는 있는데 여기 없는 것을 한 묶음으로. 읽는 동안 다른 프로그램(장부 접기)이 적어도 한 순간의 모습만 담는다.
 +     그 사이에 만들고 지운 캐릭터는 어디에도 살아 있지 않으므로 번호 명부(x.r)로 나른다 */
@@ -905,15 +909,15 @@ index 48747b85..14628497 100644
 +    yield*part(d.prepare('SELECT uid,slot,data,t FROM chars WHERE n>?').iterate(from),r=>[[r.uid,r.slot,JSON.parse(r.data),r.t],r.data.length],c=>({c,l:[]}));
 +    yield*part(d.prepare('SELECT * FROM accounts WHERE n>?').iterate(from),r=>[[r.uid,b64(r.salt),b64(r.hash),r.made],200],u=>({c:[],l:[],u}))}
 +  /* 함께 적기: 저장소의 거래 안에서, 확정하기 바로 앞에 부른다. 실패하면 오류(tail:true)이고 저장소도 되돌린다 */
-+  first(b,t,c,l,u,x){try{if(Date.now()<this.wait)throw new Error(this.last||'기다리는 중');this.pull();if(this.at!==b-1)this.gather();/* 밀린 것과 이번 것을 한 묶음으로 (이번 것도 이미 이 거래 안에 적혀 있다) */else this.put({a:b-1,b,t,c,l,u,x});this.wait=this.off=0;this.last='';this.s.meta('tail',this.h)}
++  first(b,t,c,l,u,x){try{if(Date.now()<this.wait)throw new Error(this.last||'기다리는 중');this.pull();if(this.at!==b-1)this.gather();/* 밀린 것과 이번 것을 한 묶음으로 (이번 것도 이미 이 거래 안에 적혀 있다) */else this.put({a:b-1,b,t,c,l,u,x});this.wait=this.off=0;this.last='';this.keep()}
 +    catch(e){if(Date.now()>=this.wait){this.off=Math.min(1000,this.off*2||100);this.wait=Date.now()+this.off;this.last=this.last||e.message;if(!this.err++)console.error('이어 적기',e.message)}const q=new Error('이어 적지 못해 저장하지 않음: '+e.message);q.code=e.code;q.tail=true;if(this.old&&this.at>=b)this.undo();throw q}}
 +  /* 저장소가 확정하지 못했다: 방금 적은 것을 되돌린다 */
 +  undo(){if(!this.old)return;this.torn=this.old;this.old=null;/* 잠금을 이미 놓쳤으면 파일을 만지지 않는다: 다른 프로그램이 적는 중일 수 있다. 다음에 적을 때 잠금 안에서 지운다 */if(!this.s.db.isTransaction)return;try{this.mend();this.sign()}catch(e){this.err++;console.error('이어 적기',e.message)}}
 +  /* 나중에 적기: 저장이 확정된 바로 뒤에 부른다. 여기 적지 못해도 게임의 저장은 이미 된 것이다: 다음 번에 밀린 것까지 적는다.
 +     적지 못하면 0.1초에서 5초까지 점점 뜸하게 다시 해 본다: 밀린 것을 모으는 일이 저장할 때마다 되풀이되면 오래 고장 난 동안 게임이 느려진다 */
-+  add(b,t,c,l,u,x){try{if(this.at>=b)return;if(this.wait&&Date.now()<this.wait)return;/* 따라잡으면서 이미 적었다 */this.mend();if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u,x});this.wait=this.off=0;this.last='';if(this.need)this.s.meta('tail',this.h)}catch(e){this.last=this.last||e.message;this.off=Math.min(5000,this.off*2||100);this.wait=Date.now()+this.off;if(!this.err++)console.error('이어 적기',e.message)}}
++  add(b,t,c,l,u,x){try{if(this.at>=b)return;if(this.wait&&Date.now()<this.wait)return;/* 따라잡으면서 이미 적었다 */this.mend();if(this.at!==b-1)this.catch();else this.put({a:b-1,b,t,c,l,u,x});this.wait=this.off=0;this.last='';if(this.need)this.keep()}catch(e){this.last=this.last||e.message;this.off=Math.min(5000,this.off*2||100);this.wait=Date.now()+this.off;if(!this.err++)console.error('이어 적기',e.message)}}
 +  /* 끄기 전에 밀린 것이 있으면 한 번 더 */
-+  close(){try{if(this.need){const d=this.s.db;d.exec('BEGIN IMMEDIATE');try{this.pull();if(this.at<this.s.seq()){this.gather();this.s.meta('tail',this.h)}else this.sign();d.exec('COMMIT')}catch(e){try{d.exec('ROLLBACK')}catch(x){}throw e}}else{this.mend();if(this.at<this.s.seq())this.catch()}}catch(e){console.error('이어 적기',e.message)}fs.closeSync(this.fd);fs.closeSync(this.ef)}
++  close(){try{if(this.need){const d=this.s.db;d.exec('BEGIN IMMEDIATE');try{this.pull();if(this.at<this.s.seq()){this.gather();this.keep()}else this.sign();d.exec('COMMIT')}catch(e){try{d.exec('ROLLBACK')}catch(x){}throw e}}else{this.mend();if(this.at<this.s.seq())this.catch()}}catch(e){console.error('이어 적기',e.message)}fs.closeSync(this.fd);fs.closeSync(this.ef)}
  }
 -/* 복원한 저장소에 얹기. 돌려주는 것: 얹은 줄 수, 어디까지인지, 멈춘 까닭 */
 -function replay(store,file){const d=store.db,me=store.id();let at=store.seq(),n=0,why='',T=0;d.exec('BEGIN IMMEDIATE');try{const r=scan(file,o=>{if(o.d!==me){why='이 백업의 저장소에서 이어 적은 파일이 아니에요';return false}if(o.b<=at)return;if(o.a>at){why='백업과 이어 적은 파일 사이가 비어 있어요';return false}
@@ -931,7 +935,7 @@ index 48747b85..14628497 100644
 +module.exports={Tail,read,scan,replay,end,odd,disks,shared};
 diff --git a/server/testkit.js b/server/testkit.js
 new file mode 100644
-index 00000000..ca7d1f3c
+index 00000000..56c21a71
 --- /dev/null
 +++ b/server/testkit.js
 @@ -0,0 +1,13 @@
@@ -946,7 +950,7 @@ index 00000000..ca7d1f3c
 +/* 서버 오류로 잃은 것: 그 시각을 덮는 장애 기록을 만들고 두 사람이 승인한다 */
 +const bug=(st,uid,slot,id,o={})=>{const q=ask(st,uid,slot,id),x=recover.losses(st,uid,slot).find(x=>x.of===q.of&&x.id===id),f=O.fault(lead2,{from:x.t-1000,to:x.t+1000,note:'시험용 장애 기록',ev:'시험 기록 '+q.of,loss:[{cid:q.cid,id,of:q.of}]});return recover(st,Object.assign(q,{kind:'bug',proof:f.id},o),gm,lead)};
 +/* 도는 저장소를 뜬 사본을, 이 저장소와 상관없는 새 저장소로 만든다 (원본의 계보 책과 이어 적기에서 떼어 낸다) */
-+const fork=(st,to)=>{const B=require('./backup'),S=require('./store');B.save(st,to);const s=new S(to);for(const k of['book','line','tail','tailfile'])s.meta(k,null);s.close()};
++const fork=(st,to)=>{const B=require('./backup'),S=require('./store');B.save(st,to);const s=new S(to);for(const k of['book','line','tail','tail0','tailfile'])s.meta(k,null);s.close()};
 +module.exports={fork,wrongBoom,O,gm,gm2,lead,lead2,ask,bug,rec:(st,{uid,slot,id,why='시험'})=>recover(st,ask(st,uid,slot,id,{why}),gm)};
 diff --git a/server/trait.js b/server/trait.js
 new file mode 100644
@@ -1352,10 +1356,10 @@ index 00000000..677505c6
 +console.log(`${ok}/${ok+bad} 통과`);fs.rmSync(dir,{recursive:true,force:true});process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
 diff --git a/server/trait5.test.js b/server/trait5.test.js
 new file mode 100644
-index 00000000..cdec14e0
+index 00000000..25e0cd70
 --- /dev/null
 +++ b/server/trait5.test.js
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,94 @@
 +'use strict';
 +/* 11차 독립 검수의 일곱 가지와 그 둘레 (B-197): 운영자 복구를 두 곳에, 저장소는 하나만, 물러난 저장소, 끝 표시, 보관 파일, 정상 강화 실패, 같은 요청 번호. node trait5.test.js. 임시 폴더의 시험 저장소만 쓴다 */
 +process.env.TRAIT='1';
@@ -1436,6 +1440,15 @@ index 00000000..cdec14e0
 +/* ---------- 7. 같은 요청 번호 ---------- */
 +{const st=make('f');sell(st,1);const q=KIT.ask(st,'u',0,1,{why:'실수로 팔았음'}),a=recover(st,q,gm),p=pic(st),L=[];for(const[k,v]of[['why','다른 까닭'],['why','실수로 팔았음 '],['cid','0'.repeat(24)],['uid','v'],['slot',1],['id',2],['of',q.of+1],['kind','bug']])L.push([k,recover(st,{...q,[k]:v},gm,lead)]);L.push(['새 칸',recover(st,{...q,memo:'x'},gm)],['proof',recover(st,{...q,proof:'F1'},gm)],['청한 사람',recover(st,q,gm2)]);T(`같은 요청 번호에 까닭, 청한 사람을 비롯해 하나라도 다르면 거절 (${L.length}가지)`,a.ok&&L.every(([,r])=>r.why&&!r.ok)&&pic(st)===p,L);
 + sell(st,1);const b=KIT.rec(st,{uid:'u',slot:0,id:1}),c=recover(st,q,gm),{again,...rest}=c;T('그 뒤에 다른 복구가 더 있었어도 처음 결과를 글자 그대로 답함',b.ok&&again&&S(rest)===S(a),[a,c]);st.close()}
++/* ---------- 전원이 끊긴 순간에 두 곳이 갈라짐 (전원 시험에서 드물게 나온 것) ----------
++   저장소의 디스크가 먼저 멈추면, 실패라고 들은 저장이 디스크에는 남아 있을 수 있다. 그 사이에 이어 적는 파일에는 다른 프로그램이 같은 번호의 다른 줄을 적었거나(가), 그 줄이 지워졌을 수 있다(나) */
++{const st=make('p');sell(st,1);st.close();const all=['db','tail','tail.end'],cp=(a,b,X=all)=>{for(const x of X)fs.copyFileSync(F(a+'.'+x),F(b+'.'+x))}/* 같은 자리에 덮어써서 계보 책의 파일 번호가 그대로다 */,open=n=>{const s=new Store(F(n+'.db'));let e=null;try{s.tail=new Tail(s,F(n+'.tail'))}catch(x){e=x.message}return{s,e}},run=f=>{const{s,e}=open('p');if(e)throw new Error(e);f(s);const p=pic(s),q=s.seq();s.close();return[p,q]};
++ /* 같은 자리에서 한 번은 서버의 저장(A), 한 번은 운영자 복구(B)로 갈라 두 벌을 만든다. more: A에 더 하는 저장 */
++ const cut=(more=0)=>{run(s=>{buy(s);buy(s);if(s.load('u',0).bid.includes(1))sell(s,1)});cp('p','p0');const[pa,qa]=run(s=>{for(let i=0;i<=more;i++)buy(s)});cp('p','pA');cp('p0','p');const[pb,qb]=run(s=>{const r=recover(s,KIT.ask(s,'u',0,1),gm);if(!r.ok)throw new Error(S(r))});cp('p','pB');cp('pA','p',['db']);return{pa,qa,pb,qb}};
++ {const x=cut(),o=open('p'),q=o.e?null:back('p',o.s),keep=pic(o.s)===x.pa;let q2=null,r=null,q3=null;if(!o.e){sell(o.s,2);buy(o.s);q2=back('p',o.s);r=recover(o.s,KIT.ask(o.s,'u',0,1),gm);q3=back('p',o.s)}T('갈라짐 (가): 같은 번호에 저장소는 서버의 저장, 파일은 확정하지 못한 운영자 복구. 켜면 저장소의 것으로 맞추고, 그 뒤의 저장과 복구도 두 곳이 똑같음',x.qa===x.qb&&x.pa!==x.pb&&!o.e&&keep&&q.state==='완전'&&q.same&&q2.same&&r.ok&&q3.state==='완전'&&q3.same&&!wrong(o.s).length,[x.qa,x.qb,o.e,keep,q,q2,r,q3]);o.s.close();if(o.e||!q3.same){cp('p0','p')}}
++ {const x=cut();cp('p0','p',['tail','tail.end']);const o=open('p'),q=o.e?null:back('p',o.s);T('갈라짐 (나): 저장소에는 남고 파일에서는 지워진 줄. 켜면 다시 적어 두 곳이 똑같음',!o.e&&pic(o.s)===x.pa&&q.state==='완전'&&q.same,[o.e,q]);o.s.close()}
++ {cut(2);const f0=FOLD.print(F('p.tail')),o=open('p');T('어디서 갈라졌는지 알 수 없는 파일이면 켜지 않고 파일도 그대로 둠',/확정한 줄이 없/.test(o.e||'')&&FOLD.print(F('p.tail'))===f0,o.e);if(o.s.tail)o.s.tail.close();o.s.tail=new Tail(o.s,F('pn.tail'));B.save(o.s,F('pn.bk'));const q=back('pn',o.s);T('그때 새 파일과 새 백업으로 바꾸면 다시 두 곳이 똑같음',q.state==='완전'&&q.same,q);o.s.close()}
++ {/* 파일의 첫 묶음에서 갈라짐 */const s=new Store(F('p4.db'));born(s);s.close();cp('p4','p4A',['db']);cp('p4','p4B',['db']);for(const n of['p4A','p4B']){const s=new Store(F(n+'.db'));s.tail=new Tail(s,F(n+'.tail'),{});s.close();Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,5)}cp('p4A','p4',['db']);cp('p4B','p4',['tail','tail.end']);const o=open('p4');fs.rmSync(F('p4.bk'),{force:true});B.save(o.s,F('p4.bk'));const q=back('p4',o.s);T('파일의 첫 묶음부터 갈라졌으면 첫 묶음을 저장소의 것으로 다시 적음',!o.e&&q.state==='완전'&&q.same,[o.e,q]);o.s.close()}}
 +/* ---------- 8. 켜는 조건 ---------- */
 +{const st=make('s');st.close();const s=new Store(F('s.db')),w0=await on(s),w1=await on(s,{single:true}),w2=await on(s,{sure:true,single:true});s.tail=new Tail(s,F('s.tail'));const w3=await on(s),w4=await on(s,{sure:true});s.tail.near=null;const w5=await on(s,{sure:true});s.tail.near=false;const w6=await on(s,{sure:true}),sv=s.meta('saved');s.meta('saved',null);const w7=await on(s,{sure:true});s.meta('saved',sv);s.tail.need=false;const w8=await on(s,{sure:true});s.tail.need=true;s.close();
 + T('두 곳에 적던 저장소를 이어 적는 파일 없이 켜려 하면 거절 (알고 고르면 켜짐)',/한 곳에만/.test(w0)&&!w1&&!w3,[w0,w1,w3]);T('정식 조건(--strict): 이어 적기 없음, 같은 디스크, 디스크를 알 수 없음, 백업 없음, 나중에 적기는 모두 켜지지 않고 갖추면 켜짐',/정식 조건/.test(w2)&&/같은 디스크/.test(w4)&&/확인할 수 없/.test(w5)&&!w6&&/백업/.test(w7)&&/함께 적는/.test(w8),[w2,w4,w5,w6,w7,w8]);

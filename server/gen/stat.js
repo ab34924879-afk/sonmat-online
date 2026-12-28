@@ -7,14 +7,14 @@ const ITEMS={
   w_practice:{slot:'w',hands:1,kind:'sword',name:'수련용 검',dmg:[1,4],price:0},
   w_iron:{slot:'w',hands:1,kind:'sword',name:'철 장검',dmg:[1,8],price:80},
   w_knight:{slot:'w',hands:1,kind:'sword',name:'솔빛 장검',dmg:[1,10],price:300},
-  w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[1,4],price:60},
-  w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'검은송곳 단검',dmg:[2,10],price:850},
-  w_great:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'강철 대검',dmg:[1,17],price:160},
-  w_claymore:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'검은모루 대검',dmg:[1,20],price:450},
+  w_dagger:{slot:'w',hands:1,kind:'sword',dagger:1,name:'강철 단검',dmg:[1,4],dmgSmall:[1,5],dmgLarge:[1,3],price:60},
+  w_shadow:{slot:'w',hands:1,kind:'sword',dagger:1,name:'검은송곳 단검',dmg:[2,10],dmgSmall:[2,12],dmgLarge:[2,8],price:850},
+  w_great:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'강철 대검',dmg:[1,17],dmgSmall:[1,15],dmgLarge:[1,19],price:160},
+  w_claymore:{slot:'w',hands:2,kind:'sword',cls2:['squire','knight'],name:'검은모루 대검',dmg:[1,20],dmgSmall:[1,18],dmgLarge:[1,22],price:450},
   /* b369 여명기사·숲그림자 공용 한손검: an elf can close in with a blade and still raise a shield; knight-only blades stay stronger */
-  w_leaf:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],name:'달잎 세검',dmg:[2,9],price:420},
-  w_tide:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],name:'청월 곡검',dmg:[2,12],price:1250},
-  w_frost:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],top:1,name:'서리달 장검',dmg:[3,14]},
+  w_leaf:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],name:'달잎 세검',dmg:[2,9],dmgSmall:[2,10],dmgLarge:[2,8],price:420},
+  w_tide:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],name:'청월 곡검',dmg:[2,12],dmgSmall:[2,13],dmgLarge:[2,11],price:1250},
+  w_frost:{slot:'w',hands:1,kind:'sword',cls2:['knight','elf'],top:1,name:'서리달 장검',dmg:[3,14],dmgSmall:[3,13],dmgLarge:[3,15]},
   bw_hunt:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'사냥꾼 활',dmg:[1,6],price:60},
   bw_elven:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람결 장궁',dmg:[2,7],price:320},
   st_oak:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'참나무 지팡이',dmg:[1,4],sp:1,price:60},
@@ -44,9 +44,9 @@ const ITEMS={
   b_leather:{slot:'b',name:'가죽 장화',def:1,price:30},
   b_iron:{slot:'b',name:'철 장화',def:1,price:110},
   b_elf:{slot:'b',cls:'elf',set:'sylv',name:'바람숲 긴장화',def:1,price:120},
-  h_sylv:{slot:'h',cls:'elf',set:'sylv',name:'바람숲 머리띠',def:1,price:160},
+  h_sylv:{slot:'h',mr:1,cls:'elf',set:'sylv',name:'바람숲 머리띠',def:1,price:160},
   g_sylv:{slot:'g',cls:'elf',set:'sylv',name:'바람숲 장갑',def:1,atk:1,price:140},
-  h_star:{slot:'h',cls:'mage',mpf:1,set:'star',name:'별무리 고깔',def:1,price:160},
+  h_star:{slot:'h',mr:1,cls:'mage',mpf:1,set:'star',name:'별무리 고깔',def:1,price:160},
   g_star:{slot:'g',cls:'mage',mpf:1,set:'star',name:'별무리 장갑',def:1,atk:1,price:140},
   b_star:{slot:'b',cls:'mage',mpf:1,set:'star',name:'별무리 신발',def:1,price:130},
   h_guard:{slot:'h',cls:'knight',set:'guard',name:'솔빛 투구',def:2,price:180},
@@ -57,28 +57,28 @@ const ITEMS={
   h_valor:{slot:'h',cls:'knight',set:'valor',name:'철벽 투구',def:3,hpr:10,mpr:5,price:420},
   g_valor:{slot:'g',cls:'knight',set:'valor',name:'철벽 건틀릿',def:2,atk:2,hpr:10,mpr:5,price:380},
   b_valor:{slot:'b',cls:'knight',set:'valor',name:'철벽 장화',def:3,hpr:10,mpr:5,price:360},
-  a_dragon:{slot:'a',cls:'knight',set:'dragon',name:'용비늘 갑옷',def:9,hp:40,hpr:25,mpr:8,price:2600},
+  a_dragon:{slot:'a',mr:2,cls:'knight',set:'dragon',name:'용비늘 갑옷',def:9,hp:40,hpr:25,mpr:8,price:2600},
   h_dragon:{slot:'h',cls:'knight',set:'dragon',name:'용비늘 투구',def:4,hpr:15,mpr:8,price:900},
   g_dragon:{slot:'g',cls:'knight',set:'dragon',name:'용비늘 건틀릿',def:3,atk:3,hpr:15,mpr:8,price:820},
   b_dragon:{slot:'b',cls:'knight',set:'dragon',name:'용비늘 장화',def:4,hpr:15,mpr:8,price:780},
   a_gale:{slot:'a',mr:3,cls:'elf',set:'gale',name:'푸른매 갑옷',def:5,hp:15,hpr:12,mpr:12,price:1000},
-  h_gale:{slot:'h',cls:'elf',set:'gale',name:'푸른매 머리띠',def:2,hpr:8,mpr:8,price:400},
+  h_gale:{slot:'h',mr:1,cls:'elf',set:'gale',name:'푸른매 머리띠',def:2,hpr:8,mpr:8,price:400},
   g_gale:{slot:'g',cls:'elf',set:'gale',name:'푸른매 장갑',def:1,atk:2,hpr:8,mpr:8,price:380},
   b_gale:{slot:'b',cls:'elf',set:'gale',name:'푸른매 긴장화',def:2,hpr:8,mpr:8,price:340},
   a_moon:{slot:'a',mr:4,cls:'elf',set:'moon',name:'달그늘 갑옷',def:7,hp:30,hpr:20,mpr:20,price:2400},
-  h_moon:{slot:'h',cls:'elf',set:'moon',name:'달그늘 머리띠',def:3,hpr:12,mpr:12,price:850},
+  h_moon:{slot:'h',mr:2,cls:'elf',set:'moon',name:'달그늘 머리띠',def:3,hpr:12,mpr:12,price:850},
   g_moon:{slot:'g',cls:'elf',set:'moon',name:'달그늘 장갑',def:2,atk:3,hpr:12,mpr:12,price:800},
   b_moon:{slot:'b',cls:'elf',set:'moon',name:'달그늘 긴장화',def:3,hpr:12,mpr:12,price:720},
   a_aurora:{slot:'a',mr:6,cls:'mage',mpf:1,set:'aurora',name:'서리빛 갑옷',def:3,hp:40,mp:20,hpr:5,mpr:15,price:1050},
-  h_aurora:{slot:'h',cls:'mage',mpf:1,set:'aurora',name:'서리빛 고깔',def:1,mp:10,hpr:5,mpr:10,price:400},
+  h_aurora:{slot:'h',mr:2,cls:'mage',mpf:1,set:'aurora',name:'서리빛 고깔',def:1,mp:10,hpr:5,mpr:10,price:400},
   g_aurora:{slot:'g',cls:'mage',mpf:1,set:'aurora',name:'서리빛 장갑',def:1,atk:2,hpr:5,mpr:10,price:380},
   b_aurora:{slot:'b',cls:'mage',mpf:1,set:'aurora',name:'서리빛 신발',def:1,hpr:5,mpr:10,price:340},
   a_astral:{slot:'a',mr:10,cls:'mage',mpf:1,set:'astral',name:'별그늘 갑옷',def:4,hp:70,mp:40,hpr:8,mpr:25,price:2500},
-  h_astral:{slot:'h',cls:'mage',mpf:1,set:'astral',name:'별그늘 고깔',def:2,mp:20,hpr:8,mpr:15,price:850},
+  h_astral:{slot:'h',mr:3,cls:'mage',mpf:1,set:'astral',name:'별그늘 고깔',def:2,mp:20,hpr:8,mpr:15,price:850},
   g_astral:{slot:'g',cls:'mage',mpf:1,set:'astral',name:'별그늘 장갑',def:1,atk:3,hpr:8,mpr:15,price:800},
   b_astral:{slot:'b',cls:'mage',mpf:1,set:'astral',name:'별그늘 신발',def:2,hpr:8,mpr:15,price:720},
   w_rune:{slot:'w',hands:1,kind:'sword',cls:'knight',name:'새벽 기사검',dmg:[2,16],price:1100},
-  w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용비늘 대검',dmg:[2,26],price:2500},
+  w_dragon:{slot:'w',hands:2,kind:'sword',cls:'knight',name:'용비늘 대검',dmg:[2,26],dmgSmall:[2,23],dmgLarge:[2,29],price:2500},
   bw_gale:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'바람항 장궁',dmg:[2,10],price:1100},
   bw_moon:{slot:'w',hands:2,kind:'bow',cls:'elf',name:'달그늘 장궁',dmg:[3,13],price:2500},
   st_aurora:{slot:'w',hands:1,kind:'staff',cls:'mage',mpf:1,name:'서리빛 지팡이',dmg:[1,6],sp:3,price:1150},
@@ -90,13 +90,13 @@ const ITEMS={
   st_nebula:{slot:'w',hands:2,kind:'staff',cls:'mage',mpf:1,top:1,name:'별그늘 대지팡이',dmg:[3,14],sp:7},
   /* b363 별술사 off-hand (방패 칸): crystal orbs lean to MP and spell power, spell books to AC and HP */
   of_orb1:{slot:'sh',kind:'orb',cls:'mage',mpf:1,name:'맑은 수정구',def:1,mp:10,price:90},
-  of_book1:{slot:'sh',kind:'book',cls:'mage',mpf:1,name:'견습 마법서',def:1,hp:15,price:90},
+  of_book1:{slot:'sh',mr:1,kind:'book',cls:'mage',mpf:1,name:'견습 마법서',def:1,hp:15,price:90},
   of_orb2:{slot:'sh',kind:'orb',cls:'mage',mpf:1,name:'여명 수정구',def:1,mp:20,sp:1,mpr:5,price:520},
-  of_book2:{slot:'sh',kind:'book',cls:'mage',mpf:1,name:'별자리 마법서',def:2,hp:30,mpr:5,price:520},
+  of_book2:{slot:'sh',mr:2,kind:'book',cls:'mage',mpf:1,name:'별자리 마법서',def:2,hp:30,mpr:5,price:520},
   of_orb3:{slot:'sh',kind:'orb',cls:'mage',mpf:1,name:'서리빛 수정구',def:1,mp:35,sp:2,mpr:10,price:1400},
-  of_book3:{slot:'sh',kind:'book',cls:'mage',mpf:1,name:'서리빛 마법서',def:2,hp:50,sp:1,mpr:8,price:1400},
+  of_book3:{slot:'sh',mr:3,kind:'book',cls:'mage',mpf:1,name:'서리빛 마법서',def:2,hp:50,sp:1,mpr:8,price:1400},
   of_orb4:{slot:'sh',kind:'orb',cls:'mage',mpf:1,top:1,name:'별그늘 수정구',def:1,mp:50,sp:3,mpr:15},
-  of_book4:{slot:'sh',kind:'book',cls:'mage',mpf:1,top:1,name:'별그늘 마법서',def:3,hp:70,sp:2,mpr:12},
+  of_book4:{slot:'sh',mr:4,kind:'book',cls:'mage',mpf:1,top:1,name:'별그늘 마법서',def:3,hp:70,sp:2,mpr:12},
   /* pauldrons (견갑): one of three kinds per class; from +3 every enhancement step adds atk +1, hp +20 or mp +20 */
   u_k_atk:{slot:'u',cls:'knight',ub:'atk',name:'사자갈기 견갑',def:1,atk:1,price:900},
   u_k_hp:{slot:'u',cls:'knight',ub:'hp',name:'성벽 견갑',def:2,hp:20,price:900},
@@ -123,7 +123,7 @@ const ITEMS={
   e_spring:{slot:'e',set:'spring',name:'달샘의 귀걸이',mpr:40,price:380}
 };
 const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mp:30,mpf:5}},guard:{name:'솔빛',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'철벽',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용비늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'푸른매',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'달그늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'서리빛',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'별그늘',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'숨결',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'전장',2:{atk:2},3:{atk:5}},spring:{name:'달샘',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
-const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITEMS[baseK(k)]:null,clsOk=it=>!it||(it.cls2?it.cls2.includes(P.cls):!it.cls||it.cls==P.cls),clsOnly=it=>it&&it.cls2?it.cls2.filter(c=>c!='squire').map(c=>CLS[c].t).join('·')+(it.cls2.includes('squire')?'·견습':'')+' 전용':it&&it.cls?CLS[it.cls].t+' 전용':'',nameK=k=>(enhK(k)?'+'+enhK(k)+' ':'')+IT(k).name;
+const baseK=k=>k?k.split('+')[0]:k,enhK=k=>k?+(k.split('+')[1]||0):0,IT=k=>k?ITEMS[baseK(k)]:null,clsOk=it=>!it||(it.cls2?it.cls2.includes(P.cls):!it.cls||it.cls==P.cls),clsOnly=it=>it&&it.cls2?it.cls2.filter(c=>c!='squire').map(c=>CLS[c].t).join('·')+(it.cls2.includes('squire')?'·견습':'')+' 전용':it&&it.cls?CLS[it.cls].t+' 전용':'',nameK=k=>(enhK(k)?'+'+enhK(k)+' ':'')+IT(k).name,/* B-153: gear names in windows, one ivory for every piece (ui/gearname.css) */gnH=t=>`<bdi class="gn">${t}</bdi>`,nameH=k=>gnH(nameK(k));
 const setCount=()=>{const c={};const seen=new Set();for(const s of['r1','r2','n','e','h','g','b','a']){const it=IT(INV.eq[s]);if(it&&it.set&&(!it.cls||it.cls==P.cls)){const kk=it.set+':'+it.slot;if(seen.has(kk))continue;seen.add(kk);c[it.set]=(c[it.set]||0)+1}}return c};
 const setBonus=k=>{let t=0;const c=setCount();for(const st in c){const n=Math.min(SETS[st].max||3,c[st]);const b=SETS[st][n];if(b&&b[k])t+=b[k]}return t};
 const armAtk=e=>Math.max(0,e-8),accHi=e=>Math.max(0,e-6),earHp=(it,e)=>it&&(it.slot=='e'||it.slot=='n')?2*accHi(e):0,neckAtk=(it,e)=>it&&(it.slot=='n'||it.slot=='e'||it.slot=='r')?accHi(e):0,enhHi=e=>Math.max(0,Math.min(e,8)-4)+2*Math.max(0,e-8),isArmEnh=it=>it&&!it.dmg&&(it.def||it.slot=='s')&&!['r','n','e'].includes(it.slot),accV=(v,k,e)=>!v||!e?v||0:k=='atk'?v+Math.floor((e+1)/2):v+Math.max(e,Math.round(v*.15*e)),uBon=(it,e)=>it&&it.ub&&e>2?(e-2)*(it.ub=='atk'?1:20):0,sv=(it,k,e)=>['r','n','e'].includes(it.slot)?accV(it[k],k,e):(it[k]||0)+(it.ub==k?uBon(it,e):0)+(it.pb==k?10*Math.max(0,e):0);
@@ -131,13 +131,13 @@ const gearSum=k=>{let t=0;for(const s in INV.eq){const it=IT(INV.eq[s]);if(it&&i
 const CLS={squire:{t:'견습 모험가',hp:0,mp:0,gh:12,gm:2,def:0,crit:.12,sk:'일격필살'},knight:{t:'여명기사',hp:0,mp:0,gh:12,gm:1,def:0,crit:.12,sk:'일격필살'},
   elf:{t:'숲그림자',hp:0,mp:0,gh:10.5,gm:4.5,def:0,crit:.2,sk:'연속 사격'},mage:{t:'별술사',hp:0,mp:0,gh:7.5,gm:8,def:0,crit:.12,sk:'화염구'}};
 const CLS_LV=10,pivLv=()=>P.cls=='squire'?CLS_LV:(P.clsLv||5),preLv=()=>Math.min(P.lv,pivLv())-1,postLv=()=>Math.max(0,P.lv-pivLv());
-const AC_STEP={knight:10,elf:10,mage:10,squire:10},acStep=()=>AC_STEP[P.cls]||10,acTxt=v=>v>0?'AC -'+v:'AC 0';
+const AC_STEP={knight:10,elf:10,mage:10,squire:10},acStep=()=>AC_STEP[P.cls]||10;
 const OLD_GH={squire:14,knight:19,elf:11,mage:7.5};
 const SPDICE={bolt:[9,18],farrow:[12,30],thunder:[10,34],brain:[30,60]},spW=()=>{const w=wpn();return w&&w.sp?w.sp+Math.floor(enhK(INV.eq.w)/2):0},spellBonus=()=>Math.floor(P.lv/4)+spW()+((IT(INV.eq.sh)||{}).sp||0)+gearSum('atk')+(P.cls=='mage'&&P.buffs&&P.buffs.some(b=>b.kind=='star'&&b.t>0)?3:0)+(window.J2?J2.sp():0);
 const BAL_MR={cls:{knight:0,elf:4,mage:8,squire:0},perLv:.2,k:60,cap:.6,rk:40,rcap:.75};
 const mrP=()=>Math.round((BAL_MR.cls[P.cls]||0)+P.lv*BAL_MR.perLv+gearSum('mr'));
 const mrCut=v=>Math.min(BAL_MR.cap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.k)),mrResist=v=>Math.min(BAL_MR.rcap,Math.max(0,v)/(Math.max(0,v)+BAL_MR.rk));
-const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',wDice=()=>wpn()?.dmg||[1,1];
+const baseAtk=()=>Math.floor((({elf:.45,mage:.4})[P.cls]||.5)*P.lv),wpn=()=>IT(INV.eq.w),wKind=()=>wpn()?.kind||'sword',weaponDice=(it,size)=>size==='large'?(it?.dmgLarge||it?.dmg||[1,1]):size==='small'?(it?.dmgSmall||it?.dmg||[1,1]):(it?.dmg||[1,1]),wDice=m=>weaponDice(wpn(),m?.t?.combatSize);
 const atkBonus=()=>baseAtk()+enhK(INV.eq.w)+gearSum('atk')+(P.cls=='elf'&&P.buffs&&P.buffs.some(b=>b.kind=='edge'&&b.t>0)?5:0)+(P.cls=='knight'&&P.buffs&&P.buffs.some(b=>b.kind=='dawn'&&b.t>0)?3:0)+(window.J2?J2.atk():0);
 const aspdUp=e=>e>=9?e-7:0;
 const BAL_ASPD={dagger:.8,one:.9,two:1.05,bow:.62,staff:1.2};

@@ -129,7 +129,7 @@ module.exports=class Room{
     /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}
   /* 곧게 나는 화살과 독침은 길에 선 다른 유저도 맞힌다 */
-  projOthers(h,q,dt){for(const o of this.heroes.values())if(o!==h&&o.alive&&o.P.lay===h.P.lay&&hyp(o.P.x-q.x,o.P.y-q.y)<.45&&!o.F.town(o.P.x,o.P.y)&&!q.m.dead){o.hurt(q.m,q.k==='sting'?.9:.8,q.k==='bolt'||q.k==='fbolt'?1:0);if(q.k==='sting'&&o.V)o.V.poison(4,Math.max(2,Math.round(q.m.t.atk*.08)));if(q.k==='sting')o.send({k:'dot',t:4,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m.sid});h.eproj.splice(h.eproj.indexOf(q),1);return}}
+  projOthers(h,q,dt){if(q.past)return;/* 빗나가 스쳐 지나가는 화살 */for(const o of this.heroes.values())if(o!==h&&o.alive&&o.P.lay===h.P.lay&&hyp(o.P.x-q.x,o.P.y-q.y)<.45&&!o.F.town(o.P.x,o.P.y)&&!q.m.dead){o.hurt(q.m,q.k==='sting'?.9:.8,q.k==='bolt'||q.k==='fbolt'?1:0);if(q.k==='sting'&&o.V)o.V.poison(4,Math.max(2,Math.round(q.m.t.atk*.08)));if(q.k==='sting')o.send({k:'dot',t:4,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m.sid});h.eproj.splice(h.eproj.indexOf(q),1);return}}
   /* ---------- 지금 상태를 한 유저에게 보낼 꾸러미로 ----------
      처음 보이거나 달라진 것만 담는다. 모두 little endian
      [u8 1][u8 1이면 처음부터 다시][u8 층][u32 틱][u16 들은 위치 번호][f32 내 x][f32 내 y][u16 몬스터 수][u16 사라진 몬스터 수] 몬스터들, 사라진 번호들(u16), 유저들, 사라진 유저들(u16), 끝에 [u8 유저 수][u8 사라진 유저 수]

@@ -44,7 +44,7 @@ function snap(v){let p=3;if(v.getUint8(2)!==G.lay)return;/* 내가 방금 떠난
 function at(b,t){while(b.length>2&&b[1][0]<=t)b.shift();const A=b[0],B=b[1];if(!B||t<=A[0]||b.leap&&t<B[0]&&hyp(B[1]-A[1],B[2]-A[2])>b.leap/* 순간이동은 미끄러지지 않고 그 자리에 나타난다 */)return[A[1],A[2],A[3],A[4]];const u=Math.min(1,(t-A[0])/(B[0]-A[0]||1));let e=(B[3]||0)-(A[3]||0);while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;/* 몸을 반대로 돌린 것: 사이의 옆모습을 지나가지 않는다. 몸이 길어서 자리도 함께 바뀌므로 자리도 앞 상태나 뒤 상태 그대로 */if(e>1.6||e<-1.6)return u<.5?[A[1],A[2],A[3],A[4]]:[B[1],B[2],B[3],B[4]];return[A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u,(A[3]||0)+e*u,(A[4]||0)+((B[4]||0)-(A[4]||0))*u]}
 const byU=new Map();X.at=uid=>{const u=byU.get(uid);if(!u||!u.b.length||off==null)return null;return at(u.b,srvT())};
 /* ---------- 받은 일 ---------- */
-const LATER=new Set(['act','atk','tele','proj','pend','hurt','dot','curse','enr']);
+const LATER=new Set(['act','atk','tele','proj','pend','hurt','dodge','dot','curse','enr']);
 function event(e,T){if(LATER.has(e.k)){Q.push([T*dtS,e]);return}now1(e,T)}
 function now1(e,T){const P=G.P;switch(e.k){
   case'hr':{const m=M.get(e.m),s=SENT.get(e.s);SENT.delete(e.s);if(!m||m.life!==e.l&&e.w!==9)return;if(e.w===9||e.w===3)return;m.hpT=T;if(e.hp!=null)m.hp=e.hp;if(m.dead||P.dead)return;res={w:e.w?1:0,c:!!e.c};try{G.hit(m,s?s[1]:1,s?s[2]:undefined,s?s[3]:undefined)}finally{res=null}m.hp=e.hp;if(!X.own&&s&&s[1]===1.4&&!s[2]&&e.d>0)G.healSelf(Math.max(1,Math.round(e.d*.2)));return}
@@ -62,6 +62,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'bf':P.buffs=e.b.map(b=>({kind:b[0],mul:b[1],t:b[2]})).concat(P.buffs.filter(b=>b.kind==='curse'));return;
   case'heal':if(e.v>0)G.float(P.x,P.y,'+'+e.v,'#9ff0a0');return;
   case'drank':G.SND.play('potion');if(e.i==='anti')P.dot=null;return;case'say':G.toast(e.s);return;
+  /* 기사 보완의 글자 (서버가 셈했다) */case'kn5':G.float(e.x,e.y,e.w==='block'?'막기!':'강타!',e.w==='block'?'#bfe2ff':'#ffd98a');return;
   case'drop':{const d=e.d;if(d.l!==G.lay||DR.has(d.id))return;const o={net:true,id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,t:d.t,lay:G.lay,mine:d.u,until:now()+d.o*1000};if(d.g!=null)o.g=d.g;if(d.it)o.it=d.it;if(d.rr)o.rr=d.rr;DR.set(d.id,o);G.drops.push(o);if(d.u&&d.t<.5&&d.k==='item'&&d.rr)G.SND.play('dropRare');return}
   case'dgone':for(const i of e.d){const o=DR.get(i);if(o){DR.delete(i);const k=G.drops.indexOf(o);if(k>=0)G.drops.splice(k,1)}}return;
   case'who':{const u=H.get(e.h);if(!u)return;u.uid=e.u;byU.set(e.u,u);const b=u.b[u.b.length-1];G.NET.upd(e.u,Object.assign({},e.v,{x:b[1],y:b[2],fx:0,fy:1,t:Date.now(),mt:undefined,pit:undefined}));return}
@@ -75,6 +76,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'pong':X.rtt=now()-e.c;return}}
 function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
   case'hurt':if(X.own)P.hp=e.h+e.d;if(!P.dead&&!P.voy)G.hurt(m||{x:null,t:{lv:1,atk:1},type:''},1,0,e.d);return;
+  case'dodge':if(!P.dead&&!P.voy)G.dodge();return;
   case'dot':P.dot={t:e.t,acc:0,dps:e.dps,m:m||{}};return;case'curse':G.addBuff('curse',e.mul,e.t);G.float(P.x,P.y,'저주: 느려짐','#b89cff','sm');return;
   case'pend':{const i=G.eproj.findIndex(q=>q.id===e.id);if(i>=0)G.eproj.splice(i,1);return}
   case'proj':if(m)G.eproj.push({id:e.id,m,k:e.s,x:e.x,y:e.y,t:0,u:e.u,fx:e.fx,fy:e.fy,vx:e.fx||0,vy:e.fy||0});return}
@@ -108,7 +110,7 @@ X.own=false;X.cmd=o=>{if(up)send(o);else G.toast('서버와 연결된 뒤에 할
 let aid=0;const akey=()=>'sonmat-srv-aid:'+X.uid+':'+ep;
 function awards(){let any=false;while(AW.length){const a=AW[0];if(a.i<=aid){X.stat.dupAward++;AW.shift();send({t:'ack',i:aid});continue}
     if(a.d){const o=Object.assign({t:0},a.d);if(!G.gotDrop(o))break;/* 가방이 가득 찼다: 자리가 나면 다시 */}
-    else{const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.P.xp+=a.x;if(a.own&&window.SK40)try{SK40.kill(Object.assign({type:a.nm,t,x:G.P.x,y:G.P.y},M.get(a.m)||{}))}catch(e){}G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));G.lvCheck()}
+    else{const t=G.MT[a.nm]||{name:'몬스터',xp:0};G.P.xp=G.xpGain(a.x);if(a.own&&window.SK40)try{SK40.kill(Object.assign({type:a.nm,t,x:G.P.x,y:G.P.y},M.get(a.m)||{}))}catch(e){}G.log(`${t.name}을(를) 쓰러뜨렸습니다. 경험치 +${G.fmtN(a.x)}`+(a.x<t.xp?' (함께 싸운 몫)':''));G.lvCheck()}
     aid=a.i;X.got=(X.got||0)+1;any=true;AW.shift();try{localStorage.setItem(akey(),aid)}catch(e){}}
   if(any){G.save();send({t:'ack',i:aid})}}
 /* ---------- 보내기 ---------- */
@@ -123,11 +125,12 @@ let look={};X.pres=b=>{if(!b)return;const v={};let n=0;for(const k in b)if(k!=='
 let shown=0,sx=NaN,sy=0,sd=0,sf=0,sT=0,lx=0,ly=0,lay=0,ease=null,cT=0,pT=0;const pb=new DataView(new ArrayBuffer(16));
 function pos(force){if(!up)return;const P=G.P,n=now(),x=ease?ease[2]:P.x,y=ease?ease[3]:P.y,a=Math.round(((Math.atan2(P.fy,P.fx)/TAU)%1+1)*256)&255,f=(P.dead?1:0)|(P.voy||P.raft?2:0),mv=!(Math.abs(x-sx)<.004&&Math.abs(y-sy)<.004)||f!==sf;if(!(mv&&(force||n-sT>64||f!==sf)||a!==sd&&n-sT>120||n-sT>1000))return;sx=x;sy=y;sd=a;sf=f;sT=n;inSeq=inSeq+1&65535;pb.setUint8(0,2);pb.setUint16(1,inSeq,true);pb.setFloat32(3,x,true);pb.setFloat32(7,y,true);pb.setUint8(11,a);pb.setUint8(12,f);pb.setUint8(13,fix);pb.setUint16(14,kn,true);ws.send(pb.buffer.slice(0))}
 /* ---------- 매 장면 ---------- */
-let stepT=0;X.step=dt=>{const P=G.P,n=now(),rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
+let stepT=0,run5=false;X.step=dt=>{const P=G.P,n=now(),rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
   /* 서버의 말이 1.2초 끊기면 그 자리에 선다: 혼자 걸어가 서버와 어긋나지 않게 */
   if(up){const h=n-heard>1200;if(h!==X.hold){X.hold=h;banner(h?'연결이 불안정해요':'')}}
   if(G.lay!==lay){lay=G.lay;clear();ease=null;if(up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}
   else{const d=hyp(P.x-lx,P.y-ly);if(leapN>0&&--leapN>=0&&d>.3){leapN=0;send({t:'leap',s:'blink',x:P.x,y:P.y});sx=P.x;sy=P.y}else if(d>2.6&&!P.voy&&!P.raft&&up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}
+  /* 기사의 짧은 돌진을 시작했다: 서버가 그만큼 더 걷게 해 준다 */if(window.KN5){const r=KN5.mv()>1;if(r&&!run5&&up&&G.target&&G.target.net)send({t:'run',m:G.target.sid});run5=r}
   if(ease){const k=Math.min(1,dt*10),a=ease[2]-P.x,b=ease[3]-P.y;if(hyp(a,b)<.03||hyp(a,b)>2.5)ease=null;else{P.x+=a*k;P.y+=b*k;lx=P.x;ly=P.y}}
   const S=window.SPACE,t=off==null?0:srvT();shown=t;
   while(Q.length&&(Q[0][0]<=t||Q.length>400)){const e=Q.shift();try{show(e[1])}catch(er){console.error('srv',e[1].k,er)}}

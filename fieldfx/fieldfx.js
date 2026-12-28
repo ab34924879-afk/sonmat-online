@@ -49,7 +49,8 @@ const CL=[
  /* b493 A (검은 바닥, E.darkW 지역만): the same dark ground a little lighter, same hue and photo texture */
  /*21 dark lifted*/{ph:'forest',tl:2.6,a:.8, base:'hsl(266,10%,27%)',mul:'hsl(262,12%,62%)'}];
 const NC=CL.length;
-function texOf(k,GTX){const c=CL[k];if(c.cv)return c.cv;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
+/* b684 (B-255): a class painted before its photo had arrived kept its plain colour for the whole session; it is made again once the photo is in */
+function texOf(k,GTX){const c=CL[k],got=(GTX[c.ph]?1:0)+(c.ph2&&GTX[c.ph2]?1:0);if(got<(c.ph2?2:1))GTX.lack=(GTX.lack||0)+1;if(c.cv&&c.got===got)return c.cv;c.got=got;const im=GTX[c.ph],S=im&&im.width||256,cv=mk(S,S),x=cv.getContext('2d');
   x.fillStyle=c.base;x.fillRect(0,0,S,S);if(im){x.globalAlpha=c.a;x.drawImage(im,0,0,S,S);x.globalAlpha=1;
     if(c.ph2&&GTX[c.ph2]){x.globalAlpha=c.a2;x.drawImage(GTX[c.ph2],0,0,S,S);x.globalAlpha=1}
     x.globalCompositeOperation='multiply';x.fillStyle=c.mul;x.fillRect(0,0,S,S);x.globalCompositeOperation='source-over'}
@@ -110,16 +111,30 @@ function texDetail(x,S,k){let s=1000+k*77;const Z=S/512*2.6/CL[k].tl*2.4*1.25;/*
     for(let i=0;i<10;i++){const px=r()*S,py=r()*S,w=(18+r()*20)*Z;wrap(px,py,(a,b)=>{const q=x.createRadialGradient(a,b,0,a,b,w);q.addColorStop(0,'rgba(210,195,180,.1)');q.addColorStop(1,'rgba(210,195,180,0)');x.fillStyle=q;x.fillRect(a-w,b-w,w*2,w*2)})}}
 }
 
+/* chosen by the operator on 2026-12-27. Off: ?bladenew=0. The thin stroked blades of the fields are made from the painted short grass (art/field/new/tuft.webp) instead.
+   Same places, same number of clumps, same colours from dark root to calm tip (cols below are those of STAMPS), only the shape is painted */
+const BLN=!/[?&](bladenew|fieldnew|crisp)=0\b/.test(location.search);let BLS=null;
+function newBlades(){if(!BLN||BLS)return BLS;const T=window.FIELDART&&FIELDART.ready&&FIELDART.cells.tuft;if(!T)return null;const SQ=window.CLARITY&&CLARITY.hard?3:2;let s=57;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),tone=(t,cols)=>{const c=mk(t.c.width,t.c.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.c,0,0);const I=g.getImageData(0,0,c.width,c.height),d=I.data,L=[];
+    for(let k=0;k<d.length;k+=4)if(d[k+3]>200)L.push(d[k]*.3+d[k+1]*.59+d[k+2]*.11);L.sort((a,b)=>a-b);const lo=L[L.length*.04|0],hi=L[L.length*.97|0],C=cols.map(rgb);
+    for(let k=0;k<d.length;k+=4)if(d[k+3]){const u=Math.max(0,Math.min(.999,((d[k]*.3+d[k+1]*.59+d[k+2]*.11)-lo)/(hi-lo)))*(C.length-1),q=u|0,f=u-q;for(let m=0;m<3;m++)d[k+m]=C[q][m]+(C[q+1][m]-C[q][m])*f}
+    g.putImageData(I,0,0);return c};
+  const clump=(cols,n,h0,h1)=>{const c=mk(32*SQ,20*SQ),g=c.getContext('2d');c.q=SQ;g.scale(SQ,SQ);g.imageSmoothingQuality='high';
+    const q=g.createRadialGradient(16,16,0,16,16,13);q.addColorStop(0,'rgba(10,18,4,.32)');q.addColorStop(1,'rgba(10,18,4,0)');g.fillStyle=q;g.save();g.translate(16,16);g.scale(1,.4);g.translate(-16,-16);g.fillRect(0,0,32,32);g.restore();
+    const P=[];for(let k=0;k<n;k++)P.push([16+(n<2?0:(k/(n-1)-.5)*(n<3?9:13))+(r()-.5)*3,15.5+r()*2.5,h0+r()*(h1-h0),r()*T.length|0,r()<.5]);P.sort((a,b)=>a[1]-b[1]);
+    for(const[x,y,h,v,f]of P){const t=T[v],k=h/t.h;g.save();g.translate(x,y);if(f)g.scale(-1,1);g.drawImage(tone(t,cols),-t.fx*k,-t.fy*k,t.w*k,h);g.restore()}return c};
+  const G=[['#1f3d14','#2f5a1e','#4a7c2c','#5f8a3c','#7c9e50'],['#24401a','#36602a','#557f35','#6c8f45','#8ea660']],D=['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],B={blade:[],dblade:[]};
+  for(let v=0;v<6;v++)B.blade.push(clump(G[v<3?0:1],v%3==0?1:2,7,11));for(let v=0;v<20;v++)B.dblade.push(clump(D,v%4==0?3:2,6,10.5));return BLS=B}
 /* small hand-drawn stamps (2x), drawn once: pebbles, twigs, leaf litter, cracks, root tangles */
 let STAMPS=null;
-function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[],grit:[],blade:[],dblade:[]};let s=91;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-  for(let v=0;v<10;v++){const c=mk(36,22),g=c.getContext('2d');g.scale(2,2);const n=2+(r()*4|0),warm=v%3;
+function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[],grit:[],blade:[],dblade:[]};/* the crisp look (CLARITY.hard): drawn at 3 pixels a game pixel instead of 2, so the screen does not stretch them. q = pixels a game pixel */const SQ=window.CLARITY&&CLARITY.hard?3:2,mkq=(w,h)=>{const c=mk(w*SQ/2,h*SQ/2);c.q=SQ;return c};let s=91;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let v=0;v<10;v++){const c=mkq(36,22),g=c.getContext('2d');g.scale(SQ,SQ);const n=2+(r()*4|0),warm=v%3;
     for(let k=0;k<n;k++){const x=4+r()*10,y=4+r()*4,rx=1.2+r()*(k?2:3.2),ry=rx*(.55+r()*.2),L=40+r()*28;
       g.fillStyle='rgba(15,10,5,.42)';g.beginPath();g.ellipse(x+.9,y+.8,rx*1.05,ry*.95,0,0,6.283);g.fill();
       const q=g.createRadialGradient(x-rx*.35,y-ry*.5,0,x,y,rx*1.1);const h=warm==0?30:warm==1?40:210,S=warm==2?6:14;
       q.addColorStop(0,`hsl(${h},${S}%,${L+22}%)`);q.addColorStop(.55,`hsl(${h},${S}%,${L}%)`);q.addColorStop(1,`hsl(${h},${S}%,${L-22}%)`);g.fillStyle=q;g.beginPath();g.ellipse(x,y,rx,ry,r()*.6-.3,0,6.283);g.fill()}
     STAMPS.peb.push(c)}
-  for(let v=0;v<6;v++){const c=mk(40,20),g=c.getContext('2d');g.scale(2,2);g.lineCap='round';const n=1+(r()*2|0);
+  for(let v=0;v<6;v++){const c=mkq(40,20),g=c.getContext('2d');g.scale(SQ,SQ);g.lineCap='round';const n=1+(r()*2|0);
     for(let k=0;k<n;k++){let x=2+r()*4,y=3+r()*12;const a=-.25+r()*.5,L=8+r()*9,ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L*.5;
       g.strokeStyle='rgba(10,6,2,.45)';g.lineWidth=1.6;g.beginPath();g.moveTo(x+.6,y+.8);g.lineTo(ex+.6,ey+.8);g.stroke();
       g.strokeStyle=`hsl(${26+r()*10},${28+r()*12}%,${24+r()*12}%)`;g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();
@@ -127,13 +142,13 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
       const bx=x+(ex-x)*.55,by=y+(ey-y)*.55;g.strokeStyle='hsl(28,30%,28%)';g.lineWidth=.7;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+2+r()*2,by-1.5-r()*1.5);g.stroke()}
     STAMPS.twig.push(c)}
   const LC=[[28,62,38],[18,58,30],[44,52,34],[62,30,30],[36,40,22],[8,48,28]];
-  for(let v=0;v<6;v++){const c=mk(44,24),g=c.getContext('2d');g.scale(2,2);const n=5+(r()*6|0);
+  for(let v=0;v<6;v++){const c=mkq(44,24),g=c.getContext('2d');g.scale(SQ,SQ);const n=5+(r()*6|0);
     for(let k=0;k<n;k++){const x=3+r()*16,y=3+r()*6,a=r()*6.28,[h,S,L]=LC[(r()*LC.length)|0];
       g.save();g.translate(x,y);g.rotate(a);g.scale(1,.55);g.fillStyle='rgba(10,8,2,.35)';g.beginPath();g.ellipse(.6,.9,2.3,1.2,0,0,6.283);g.fill();
       g.fillStyle=`hsl(${h},${S}%,${L}%)`;g.beginPath();g.moveTo(-2.4,0);g.quadraticCurveTo(0,-1.6,2.4,0);g.quadraticCurveTo(0,1.6,-2.4,0);g.fill();
       g.strokeStyle=`hsla(${h},${S}%,${L-12}%,.8)`;g.lineWidth=.35;g.beginPath();g.moveTo(-2.2,0);g.lineTo(2.2,0);g.stroke();g.restore()}
     STAMPS.leaf.push(c)}
-  for(let v=0;v<6;v++){const c=mk(56,24),g=c.getContext('2d');g.scale(2,2);let x=3,y=5+r()*14;g.lineJoin='round';
+  for(let v=0;v<6;v++){const c=mkq(56,24),g=c.getContext('2d');g.scale(SQ,SQ);let x=3,y=5+r()*14;g.lineJoin='round';
     const pts=[[x,y]];while(x<24){x+=2+r()*4;y+=(r()-.5)*4;y=Math.max(2,Math.min(10,y));pts.push([x,y])}
     for(const [w,col,o] of [[1.6,'rgba(255,236,200,.16)',.5],[1,'rgba(20,12,6,.6)',0]]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]+o));g.stroke()}
     for(let k=0;k<2;k++){const p=pts[1+(r()*(pts.length-2)|0)];g.strokeStyle='rgba(20,12,6,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+2+r()*4,p[1]+(r()-.5)*5);g.stroke()}
@@ -141,7 +156,7 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
   for(let v=0;v<4;v++){const c=mk(64,32),g=c.getContext('2d');for(let k=0;k<70;k++){const x=r()*64,y=r()*32,d=Math.abs(x-32)/32+Math.abs(y-16)/16;if(d>1)continue;
       g.fillStyle=r()<.6?`rgba(18,12,6,${.25+r()*.3})`:`rgba(255,240,205,${.12+r()*.18})`;g.fillRect(x,y,r()<.8?1:2,1)}STAMPS.grit.push(c)}
   /* upright blade clumps (screen-upright, so they are stamps rather than texture): a soft shadow, dark blades behind, lit blades in front */
-  const clump=(cols,n,hmin,hmax,w)=>{const c=mk(64,40),g=c.getContext('2d');g.scale(2,2);g.lineCap='round';
+  const clump=(cols,n,hmin,hmax,w)=>{const c=mkq(64,40),g=c.getContext('2d');g.scale(SQ,SQ);g.lineCap='round';
     const q=g.createRadialGradient(16,16,0,16,16,13);q.addColorStop(0,'rgba(10,18,4,.32)');q.addColorStop(1,'rgba(10,18,4,0)');g.fillStyle=q;g.save();g.translate(16,16);g.scale(1,.4);g.translate(-16,-16);g.fillRect(0,0,32,32);g.restore();
     for(let k=0;k<n;k++){const u=k/n,x=6+r()*20,y=15+r()*3,h=hmin+r()*(hmax-hmin),lean=(r()-.5)*5+(x-16)*.18;g.strokeStyle=cols[Math.min(cols.length-1,(u*cols.length+r()*.8)|0)];g.lineWidth=w*(.7+r()*.6);
       g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}return c};
@@ -152,10 +167,10 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
   for(let v=0;v<4;v++)STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],12+(r()*8|0),4,9,.8));
   /* b493 D (오크 벌판만): more dry clumps of different heights and spread, plus mirrored copies (the blades lean the other way) */
   if(FRD){for(let v=0;v<6;v++){const sp=v%3;STAMPS.dblade.push(clump(['#5a4a22','#7a6530','#a08a48','#c8b46a','#e0d08c'],(sp==0?6:sp==1?10:16)+(r()*6|0),sp==2?3:5,sp==0?11:sp==1?8:6,.8))}
-    for(let v=0,n=STAMPS.dblade.length;v<n;v++){const a=STAMPS.dblade[v],c=mk(a.width,a.height),g=c.getContext('2d');g.translate(a.width,0);g.scale(-1,1);g.drawImage(a,0,0);STAMPS.dblade.push(c)}}
+    for(let v=0,n=STAMPS.dblade.length;v<n;v++){const a=STAMPS.dblade[v],c=mk(a.width,a.height),g=c.getContext('2d');c.q=a.q;g.translate(a.width,0);g.scale(-1,1);g.drawImage(a,0,0);STAMPS.dblade.push(c)}}
   /* snow stamps: straw-coloured grass and dark heather sticking out of a little snow mound; stones with a snow cap */
   STAMPS.stuft=[];STAMPS.speb=[];
-  for(let v=0;v<(FRC?10:6);v++){const c=mk(64,44),g=c.getContext('2d');g.scale(2,2);g.lineCap='round';const q=g.createRadialGradient(16,18,0,16,18,12);q.addColorStop(0,'rgba(90,115,160,.28)');q.addColorStop(1,'rgba(90,115,160,0)');
+  for(let v=0;v<(FRC?10:6);v++){const c=mkq(64,44),g=c.getContext('2d');g.scale(SQ,SQ);g.lineCap='round';const q=g.createRadialGradient(16,18,0,16,18,12);q.addColorStop(0,'rgba(90,115,160,.28)');q.addColorStop(1,'rgba(90,115,160,0)');
     g.save();g.translate(16,18);g.scale(1,.38);g.fillStyle=q;g.beginPath();g.arc(0,0,12,0,6.283);g.fill();g.restore();
     const cols=v<(FRC?7:4)?['#6a5a3a','#8a7448','#a8925c','#c8b27a','#ddd0a0']:['#3a3028','#4a3a2e','#5e4a3a','#6e5a48','#8a7a66'],n=9+(r()*8|0);
     for(let k=0;k<n;k++){const x=8+r()*16,y=17+r()*2,h=3+r()*(v<(FRC?7:4)?8:5),lean=(r()-.5)*4+(x-16)*.2;g.strokeStyle=cols[(r()*cols.length)|0];g.lineWidth=.55+r()*.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);g.stroke()}
@@ -166,7 +181,7 @@ function stamps(){if(STAMPS)return STAMPS;STAMPS={peb:[],twig:[],leaf:[],crack:[
       g.save();g.translate(ox,18.7);g.scale(rx,ry);g.fillStyle=q2;g.beginPath();g.arc(0,0,1,0,6.283);g.fill();g.restore();
       g.fillStyle=`hsla(214,26%,${L-22}%,.28)`;g.beginPath();g.ellipse(ox+1,19.4,rx*.7,ry*.45,0,0,6.283);g.fill()}
     STAMPS.stuft.push(c)}
-  for(let v=0;v<6;v++){const c=mk(44,30),g=c.getContext('2d');g.scale(2,2);const n=1+(r()*3|0);
+  for(let v=0;v<6;v++){const c=mkq(44,30),g=c.getContext('2d');g.scale(SQ,SQ);const n=1+(r()*3|0);
     for(let k=0;k<n;k++){const x=7+r()*8,y=8+r()*3,rx=2+r()*(k?2:3.5),ry=rx*(.55+r()*.15),L=34+r()*16;g.fillStyle='rgba(30,40,60,.35)';g.beginPath();g.ellipse(x+.8,y+.9,rx*1.1,ry,0,0,6.283);g.fill();
       const q=g.createLinearGradient(x-rx,y-ry,x+rx,y+ry);q.addColorStop(0,`hsl(214,8%,${L+14}%)`);q.addColorStop(1,`hsl(216,10%,${L-10}%)`);g.fillStyle=q;g.beginPath();g.ellipse(x,y,rx,ry,r()*.6-.3,0,6.283);g.fill();
       g.fillStyle='rgba(250,252,255,.95)';g.beginPath();g.ellipse(x-rx*.15,y-ry*.45,rx*.75,ry*.45,0,0,6.283);g.fill()}
@@ -199,9 +214,9 @@ function* groundGen(g,E){
   const pfAt=(u,v)=>{const x=u-.5,y=v-.5,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j;return pfT(i,j)*(1-fx)*(1-fy)+pfT(i+1,j)*fx*(1-fy)+pfT(i,j+1)*(1-fx)*fy+pfT(i+1,j+1)*fx*fy};
   const CW=g.canvas.width,CHh=g.canvas.height;
   const C=k=>(k>=0?k:-1);
-  const R=E.maskRes||(MOB?5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
+  const HARD=!!(window.CLARITY&&CLARITY.hard);/* the crisp look: where two grounds meet, the fade is about a third narrower */const R=E.maskRes||(MOB?HARD?6:5:8),CH=E.chunk||20,PAD=1;const M0=g.getTransform();
   const tex=[];for(let k=0;k<NC;k++)tex[k]=null;
-  const pat=(x,k)=>{const cv=E.cl?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,E.cl):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
+  const pat=(x,k)=>{const cv=E.cl||window.CLARITY&&CLARITY.hard?CLARITY.tex(texOf(k,GTX),CL[k].tl*HW*1.414*M0.a,E.cl):texOf(k,GTX),kk=CL[k].tl/cv.width,p=x.createPattern(cv,'repeat');p.setTransform(new DOMMatrix([HW*kk,HH*kk,-HW*kk,HH*kk,OX,0]));return p};
   const scratch=mk(8,8),sx=scratch.getContext('2d');
   const wv=new Float32Array(NC+1);
   /* classes this pixel touched, as bits (NC+1 must stay within 31: there are 22 classes now) */
@@ -228,7 +243,7 @@ function* groundGen(g,E){
          every other entry is zero, so the sums, the order and the stored values are exactly what the full loops gave */
       const dkw=DKW&&(wvM&128)?DKW(u,v):0;
       const soft=(dkw>0&&(wvM&~(128|1<<NC)))||(DES&&(wvM&16)&&(wvM&39)&&DES(u,v));
-      let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=soft?(DES&&(wvM&16)?w*Math.sqrt(w):w*w*Math.sqrt(w)):w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b474: a crisper edge on paths */wv[k]=w4;s+=w4}}
+      let s=0;for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b),w=wv[k];if(w>0){let w4=soft?(DES&&(wvM&16)?w*Math.sqrt(w):w*w*Math.sqrt(w)):HARD?w*w*w*w*w*w:w*w*w*w;if(pf>0)w4+=(w4*w4-w4)*pf;/* b474: a crisper edge on paths */wv[k]=w4;s+=w4}}
       for(let b=wvM;b;b&=b-1){const k=31-Math.clz32(b&-b);wv[k]/=s}
       if(wv[0]>0){/* grass splits into lush grass, darker forest floor and worn bare earth */
         const f=sst(.5,.64,fbm(u/8,v/8,31)),w=sst(.64,.72,fbm(u/5.5,v/5.5,47))*(1-f)*.95,g0=wv[0];wv[1]+=g0*f;wv[2]+=g0*w;wv[0]=g0*(1-f-w);wvM|=6}
@@ -264,10 +279,10 @@ function* groundGen(g,E){
     g.save();g.setTransform(M0.a,M0.b,M0.c,M0.d,M0.e,M0.f);clip(g);g.clip();g.setTransform(1,0,0,1,0,0);g.drawImage(lay,dx0,dy0);g.restore();lay.width=lay.height=0;Tc+=performance.now()-tc;yield 0;
   }
   /* scattered ground litter, placed by world hash so chunked rebuilds match */
-  const S=stamps(),O=E.O,ORP=E.orcPlain||null;g.save();let tl=performance.now();
+  const S=stamps(),BL=newBlades()||S,O=E.O,ORP=E.orcPlain||null;g.save();let tl=performance.now();
   for(let j=j0b;j<j1b;j++){if(SL&&performance.now()-tl>SL){yield 0;tl=performance.now()}for(let i=i0b;i<i1b;i++){const c=cls.get(j*N+i);if(c<0||c>=8&&!(E.snowLitter&&(c==8||c==9||c==14)))continue;if(O&&O[j*N+i]&&O[j*N+i]!=5&&O[j*N+i]!=6)continue;
     const X=(i-j)*HW+OX,Y=(i+j)*HH+HH,h=H32(i,j,5),h2=H32(i,j,6),h3=H32(i,j,7);
-    const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/2*sc,hh=s.height/2*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
+    const at=(s,k,sc)=>{const u=(H32(i,j,30+k)-.5)*1.3,v=(H32(i,j,40+k)-.5)*1.3,px=X+(u-v)*HW*.5,py=Y+(u+v)*HH*.5,w=s.width/(s.q||2)*sc,hh=s.height/(s.q||2)*sc;g.drawImage(s,px-w/2,py-hh/2,w,hh)};
     const f=c==0?fbm(i/8,j/8,31):0;
     if(c==6){if(h<.35)at(S.peb[(h2*10|0)],0,.9);if(h3<.4)at(S.crack[(h*6|0)],1,1)}
     else if(c==7){if(h<.3)at(S.peb[(h2*10|0)],0,.8);if(h3<.18)at(S.twig[(h*6|0)],1,1)}
@@ -278,10 +293,10 @@ function* groundGen(g,E){
         if(h3<.06)at(S.speb[(h*S.speb.length|0)],1,.8);if(f2>.62&&h3>.93)at(S.twig[(h*6|0)],2,.9)}continue}
     else if(c==3){if(h<.45)at(S.peb[(h2*10|0)],0,.8);if(h3<.15)at(S.twig[(h*6|0)],1,.9)}
     else if(c==0){if(f>.5){if(h<.55)at(S.leaf[(h2*6|0)],0,1);if(h3<.25)at(S.twig[(h*6|0)],1,1)}else{if(h<.07)at(S.peb[(h2*10|0)],0,.8);if(h3<.05)at(S.twig[(h*6|0)],1,.9)}}
-    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<(FTN&&b?.45:.75))at(S.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
-    else if(c==5){if(!(FRD&&ORP&&ORP(i,j))){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(S.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
+    if(c==0||c==1){const nb=c==1?1:2;for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<(FTN&&b?.45:.75))at(BL.blade[(H32(i,j,70+b)*6|0)],3+b,.75+hb*.4)}}
+    else if(c==5){if(!(FRD&&ORP&&ORP(i,j))){for(let b=0;b<2;b++){const hb=H32(i,j,60+b);if(hb<.7)at(BL.dblade[(H32(i,j,70+b)*4|0)],3+b,.75+hb*.4)}}
       else{/* b493 D: how many clumps a tile gets follows a slow noise (bare patches and thicker ones), each its own size */const dn=fbm(i/6,j/6,91),nb=dn<.38?0:dn<.5?1:dn<.62?2:3;
-        for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.8)at(S.dblade[(H32(i,j,70+b)*S.dblade.length|0)],3+b,.55+H32(i,j,80+b)*.75)}}}
+        for(let b=0;b<nb;b++){const hb=H32(i,j,60+b);if(hb<.8)at(BL.dblade[(H32(i,j,70+b)*BL.dblade.length|0)],3+b,.55+H32(i,j,80+b)*.75)}}}
     if(!MOB&&h2<.55)at(S.grit[(h3*4|0)],2,.6+h*.5)}}
   g.restore();FIELDFX.last={mask:Tm|0,comp:Tc|0,total:(performance.now()-T0)|0};
   return true}
@@ -438,5 +453,6 @@ function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return
 /* which tile types ground() repaints completely: buildGround can skip its own per-tile paint for these (saves most of the bake time) */
 function naturalTypes(TY){const o=new Uint8Array(32);for(const k of['GR','DIRT','SAND','DRY','ASH','LAVA','DARK','SNOW','FROST','ICE'])if(TY[k]!=null)o[TY[k]]=1;return o}
 
-window.FIELDFX={ground,groundGen,lava,detail,naturalTypes,version:1,lavaMs:()=>LV&&LV.ms,lavaPools:()=>LV&&LV.pools.length};
+/* tile: one repeating picture of a ground class and how many tiles it covers (used by world/dk1.js) */
+window.FIELDFX={ground,groundGen,tile:(k,GTX)=>[texOf(k,GTX),CL[k].tl],lava,detail,naturalTypes,version:1,lavaMs:()=>LV&&LV.ms,lavaPools:()=>LV&&LV.pools.length};
 })();

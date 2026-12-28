@@ -7,7 +7,7 @@ const N0=T.XPN.slice();let G=null;
 const X=module.exports={on:false,
   turn(v){if(v&&!G){const w={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../world/growth5.js'),'utf8'),{window:w});G=w.GROW5}X.on=!!v;for(let i=0;i<N0.length;i++)T.XPN[i]=N0[i];if(v)G.apply(T.XPN)},
   /* 레벨 lv인 유저가 혼자 잡았을 때의 경험치. 파티에서는 받는 사람 각자의 레벨로 이 값을 구하고 자기 몫만큼만 받는다: 합은 파티원 가운데 혼자 잡아 가장 많이 받을 유저보다 커지지 않는다 */
-  xp:(t,lv)=>X.on?G.xp(t,lv):t.xp,
-  loss:lv=>X.on?G.loss(lv):lv<10?0:.1,
+  xp:(t,lv)=>X.on?G.xp(t,lv):T.GROW.xp(t,lv),
+  loss:lv=>X.on?G.loss(lv):T.GROW.loss(lv),
   /* 화면에 알려 줄 표 */
   view:()=>X.on?{need:T.XPN,loss:T.XPN.map((_,l)=>G.loss(l))}:undefined};

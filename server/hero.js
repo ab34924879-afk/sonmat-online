@@ -1,7 +1,7 @@
 'use strict';
 /* 유저 한 명. 게임의 규칙(gen/game.js)과 공간 엔진(engine.js)을 하나씩 가지고, 자기를 쫓거나 자기에게 가까운 몬스터를 움직인다.
    다른 유저와, 다른 유저의 엔진이 움직이는 몬스터는 몸(folk)으로만 보인다: 모두 같은 한 마리이고 서로의 자리에 들어가지 못한다 */
-const W=require('./world'),rules=require('./gen/game'),duelstat=require('./gen/stat'),Vital=require('./vital'),engine=require('./engine'),RW=require('./reward');
+const W=require('./world'),rules=require('./gen/game'),duelstat=require('./gen/stat'),Vital=require('./vital'),engine=require('./engine'),RW=require('./reward'),T=require('./gen/char');
 const hyp=Math.hypot,num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const BUFF={speed:1.33,boost:1.2,gale:1.25};/* 게임에 있는 가장 센 값까지만 */
 const CLS=['squire','knight','elf','mage'];
@@ -39,13 +39,13 @@ const LEAP={dash:{len:7,cd:4.5,cls:'knight'},back:{len:2.8,cd:7,cls:'elf'},blink
 module.exports=class Hero{
   constructor(room,uid,hid){this.room=room;this.uid=uid;this.hid=hid;this.mobs=[];this.fw=new Map();this.conn=null;this.look={};this.hpP=100;this.ptyN=0;this.pmS='';this.events=[];this.queue=[];this.hitSeq=0;this.tk=new Map();this.lcd={};this.path=[];this.bud=0;this.ext=0;this.stuck=0;this.kn=0;this.knp=[];this.fix=0;this.fixAck=0;this.dir=0;this.seen=new Map();this.awards=[];this.dead=false;this.voy=false;this.gone=0;this.hits=[];this.pty='';this.inv=new Map();this.ptyT=0;this.act=-1e9;this.part=0;this.partT=0;this.gainT=-1e9;this.lost=0;this.owed=0;
     const P=this.P={x:0,y:0,lay:0,lv:1,cls:'squire',clsLv:0,learn:[],hpA:[],buffs:[],spdMul:1,mvMul:1,dead:false,voy:null,dot:null},INV=this.INV={eq:{},bag:[]};this.setLay(0);
-    const F=k=>(...a)=>this.F[k](...a),FL=Object.assign({},W.floors[0],{solid:(x,y)=>this.F.solid(x,y),town:(x,y)=>this.F.town(x,y),sightBlock:(x,y)=>this.F.sightBlock(x,y),free:(x,y,r,m)=>this.F.free(x,y,r,m),los:F('los'),tPass:(i,j)=>this.F.tPass(i,j)});
+    const F=k=>(...a)=>this.F[k](...a),FL=Object.assign({},W.floors[0],{solid:(x,y)=>this.F.solid(x,y),town:(x,y)=>this.F.town(x,y),sightBlock:(x,y)=>this.F.sightBlock(x,y),free:(x,y,r,m)=>this.F.free(x,y,r,m),los:F('los'),tPass:(i,j)=>this.F.tPass(i,j),dk1Edge:(x,y)=>this.F.dk1Edge(x,y)});
     this.stat=Object.assign(duelstat(P,INV,()=>false),{PROCW:W.PROCW});
     const h=this;this.tele=[];this.eproj=[];this.drops=[];this.kills=[];
     this.G=rules(FL,{P,INV,R:Math.random,stat:this.stat,Math,Date,tele:this.tele,eproj:this.eproj,gusts:[],fires:[],drops:this.drops,day:room.day,
       snd:{play(k,o){if(k==='hit'&&o)h.crit=!!o.crit}},
       hwalk(dx,dy){if(h.F.free(P.x+dx,P.y,.26,false))P.x+=dx;if(h.F.free(P.x,P.y+dy,.26,false))P.y+=dy},
-      hurt(m,k,mag){h.hurt(m,k,mag)},xp(m){h.kills.push([m,h.drops.length])},whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0);h.miss=Math.random()<Math.min(.85,df/(df+lv+6)*1.4)?1:2;m.aggro=true;if(m.st!=='return')m.st='chase'},
+      hurt(m,k,mag,sure){h.hurt(m,k,mag,sure)},missed(){h.send({k:'dodge'})},kn5:this.kn5=engine.knight5(),kn5E:()=>h.kn5E('third'),bossGear:(m,put)=>{const B=T.BOSSGEAR[m.type];if(!B||m.tmp||Math.random()>=T.BOSSGEAR_RATE)return;const L=B.filter(k=>{const it=h.stat.ITEMS[k];return it.cls2?it.cls2.includes(P.cls):!it.cls||it.cls===P.cls});if(L.length)put(L[Math.floor(Math.random()*L.length)])},xp(m){h.kills.push([m,h.drops.length])},whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0);h.miss=Math.random()<Math.min(.85,df/(df+lv+6)*1.4)?1:2;m.aggro=true;if(m.st!=='return')m.st='chase'},
       blocked(){h.miss=3},bossKilled(m){room.bossKilled(m)},addBuff(k,mul,t){P.buffs=P.buffs.filter(b=>b.kind!==k);P.buffs.push({kind:k,mul,t});h.send({k:'curse',mul,t})}});
     this.S=engine();this.G.use(this.S,{folk:()=>this.folk(),seen:m=>!m.fresh})}
   setLay(l){this.P.lay=l;this.F=W.floors[l]}
@@ -103,7 +103,11 @@ module.exports=class Hero{
   rushOthers(m,a){for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===this.P.lay&&!(a.hs&&a.hs.has(h))&&hyp(h.P.x-m.x,h.P.y-m.y)-W.floors[0].MOBR(m)<.95&&!h.F.town(h.P.x,h.P.y)){(a.hs=a.hs||new Set()).add(h);h.hurt(m,1.4,0);h.thrown(m,1.1)}}
   thrown(m,f){const P=this.P,x0=P.x,y0=P.y,dx=P.x-m.x,dy=P.y-m.y,L=hyp(dx,dy)||1;this.S.thrown=1;for(let k=0;k<6;k++)this.S.hero(dx/L*f/6,dy/L*f/6,.25,0);this.S.thrown=0;this.knocked(P.x-x0,P.y-y0)}
   /* 맞은 피해. 갑옷과 마법 저항까지 서버가 계산하고, 방패 올리기 같은 자기 보호 스킬은 기기가 뺀다 (시험판) */
-  hurt(m,k=1,mag=0){if(!this.alive)return;let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.mrCut(this.stat.mrP()))));if(this.V)d=this.V.hurt(d);this.lost=Math.min(5e3,this.lost+d);if(this.room.time-this.act<=RW.RULES.tank)this.joinIn(1);this.send({k:'hurt',m:m.sid,d,h:this.V?Math.ceil(this.V.hp):undefined});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
+  hurt(m,k=1,mag=0,sure=0){if(!this.alive)return;/* 기본 공격의 빗나감 (게임의 MOBMISS) */if(!sure&&k===1&&!mag&&this.G.MOBMISS.roll(m)){this.G.MOBMISS.show();return}let d=this.G.mobBlow(m,k,mag);if(mag)d=Math.max(1,Math.round(d*(1-this.G.MOBMISS.mcut(this.stat.mrP()))));if(this.V)d=this.V.hurt(d);this.lost=Math.min(5e3,this.lost+d);if(this.room.time-this.act<=RW.RULES.tank)this.joinIn(1);this.send({k:'hurt',m:m.sid,d,h:this.V?Math.ceil(this.V.hp):undefined});this.room.log('hurt',{m:m.sid,u:this.uid,d})}
+  /* 기사 보완 (world/knight5.js): 방패 막기와 세 번째 타격은 서버가 셈하고, 짧은 돌진은 서버가 허락한 만큼만 빨라진다 */
+  kn5E(w){const V=this.V,h=this;return{P:{cls:this.P.cls,dead:!this.alive,x:this.P.x,y:this.P.y,get hp(){return V?V.hp:0},set hp(v){if(V)V.hp=v}},R:Math.random,maxHp:this.stat.maxHp(),shield:!!this.INV.eq.sh,float(x,y,t){h.send({k:'kn5',w,x:+x.toFixed(2),y:+y.toFixed(2)})}}}
+  run(id){const R=this.room,t=R.time,m=R.byId.get(id),K=this.kn5;if(this.P.cls!=='knight'||!this.alive||t<(this.lcd.run||0)||!m||m.dead||m.lay!==this.P.lay||hyp(m.x-this.P.x,m.y-this.P.y)<K.FAR-.9/* 소식이 오는 동안 좁혀진 만큼 */||hyp(m.x-this.P.x,m.y-this.P.y)>20){R.reject(this,'run','쓸 수 없는 돌진');return}
+    this.lcd.run=t+K.WAIT*.92;this.ext=Math.min(9,this.ext+W.speed*this.P.spdMul*this.P.mvMul*(K.MUL-1)*(K.RUN+.05))}
   /* ---------- 걷기: 기기가 말한 자리까지 서버가 직접 걸어 본다 ---------- */
   /* 기기가 말한 상태: 쓰러짐, 배. 걸어도 되면 true
      한 번 쓰러지면 마을에서만 일어난다. 배는 선착장에서만 타고 그 배가 닿는 선착장에서만 내린다: 맞기 직전에만 켜서 피하거나 멀리 옮겨 갈 수 없다 */

@@ -60,7 +60,7 @@ module.exports=class Vital{
     C[k]--;h.ch.touch('use',{k});h.changed();h.send({k:'drank',i:k});return''}
   /* ---------- 맞기: 방어 스킬까지 셈한 피해 ---------- */
   hurt(d){const h=this.h,P=h.P,t=h.room.time;let m=1;if(h.stat.br()){if(this.on('j2wall'))m*=.8;if(this.on('j2mist'))m*=.85;const S=this.SA;if(S&&S.lay===P.lay&&hyp(P.x-S.x,P.y-S.y)<2.4)m*=.75;d=Math.max(1,Math.round(d*m));if(this.on('j2void')&&this.mp>0){const q=Math.min(Math.floor(d*.5),Math.floor(this.mp));if(q>0){this.mp-=q;d-=q}}d=Math.max(1,d)}
-    if(this.EV){this.EV=null;return 0}let k=1;if(this.SH&&!this.SH.hit){k*=.3;this.SH.hit=.001}if(this.pas('iron')&&this.hp<=this.max()[0]*.3)k*=.85;if(k<1)d=Math.max(1,Math.round(d*k));this.hp-=d;this.last=t;if(this.hp<=0){this.hp=0;h.fall();h.room.dirty.add(h)}return d}
+    if(this.EV){this.EV=null;return 0}let k=1;if(this.SH&&!this.SH.hit){k*=.3;this.SH.hit=.001}if(this.pas('iron')&&this.hp<=this.max()[0]*.3)k*=.85;if(k<1)d=Math.max(1,Math.round(d*k));if(!(d=h.kn5.block(d,h.kn5E('block'))))return 0;this.hp-=d;this.last=t;if(this.hp<=0){this.hp=0;h.fall();h.room.dirty.add(h)}return d}
   dealt(q,d){this.atk=this.h.room.time;if(q.x===1.4&&!q.k&&d>0)this.heal(Math.max(1,Math.round(d*.2)))}
   kill(){if(this.pas('flow'))this.mp=Math.min(this.max()[1],this.mp+4)}
   /* 부활: 경험치 10%(레벨 10부터. 시험값은 grow.js), HP와 MP는 셋에 하나 */

@@ -6,7 +6,7 @@
 (()=>{
 const on=!/[?&]gearmark=0(&|$)/.test(location.search),INK='#E8DEC5';
 /* the night tint is laid over the world later, so the line is lifted at night to keep its daytime strength */
-const DAY=[232,222,197],NIGHT=[255,250,232],RX=24.6,RY=12.3,C=new Map();
+const DAY=[232,222,197],NIGHT=[255,250,232],MZ=window.DROP3&&DROP3.on?.76:1,RX=24.6*MZ,RY=12.3*MZ,C=new Map();
 /* one small canvas per zoom and night step, then a single drawImage per drop */
 function spr(k,nk){const key=k.toFixed(3)+'|'+nk;let c=C.get(key);if(c)return c;
   const lw=Math.max(2,Math.round(1.5*k))*1.1,pad=Math.ceil(lw)+3,rx=Math.round(RX*k),ry=Math.round(RY*k);c=document.createElement('canvas');c.width=(rx+pad)*2;c.height=(ry+pad)*2;

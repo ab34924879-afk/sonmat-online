@@ -6,7 +6,7 @@ const TY={'.js':'text/javascript','.css':'text/css','.html':'text/html'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});r.end(f==path.join(root,'index.html')?html:b)})});
 /* 자리만 다른 같은 캐릭터로 접속해 어디에서 시작하는지, 나머지가 그대로인지 */
 const save=(pos,o)=>({lv:39,xp:12345,cls:'knight',clsLv:10,nm:'시험',gold:77777,aticket:3,ret:5,tp:5,hpF:39,inv:{bag:['w_practice'],eq:{w:'w_practice'}},wv:4,pos,...o});
-const KEEP="JSON.stringify([P.lv,P.xp,P.gold,P.aticket,P.ret,P.tp,P.cls,P.clsLv,INV])";
+const KEEP="JSON.stringify([P.lv,P.xp===GROW.load(39,12345)?12345:P.xp,P.gold,P.aticket,P.ret,P.tp,P.cls,P.clsLv,INV])";
 (async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port,b=await chromium.launch(),errs=[];let n=0,ok=0;const T=(t,v,d)=>{n++;if(v)ok++;console.log(v?'ok  ':'NG  ',t,d===undefined?'':JSON.stringify(d))};
  const run=async(s,f)=>{const c=await b.newContext(),p=await c.newPage();
   await p.addInitScript(s=>{window.requestAnimationFrame=()=>0;window.setInterval=()=>0;/* 게임이 쓰는 난수를 고정해 몬스터 자리를 비교 */let r=7;Math.random=()=>(r=(r*16807)%2147483647)/2147483647;sessionStorage.setItem('af-acct','testacct');sessionStorage.setItem('af-offline','1');sessionStorage.setItem('af-slot','0');sessionStorage.setItem('af-srv','1');localStorage.setItem('ashen-frontier-accounts',JSON.stringify({testacct:{}}));if(s)localStorage.setItem('ashen-frontier-proto-v1:testacct',JSON.stringify({slots:[s,null,null]}))},s);

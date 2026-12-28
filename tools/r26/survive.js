@@ -1,0 +1,16 @@
+/* node tools/r26/survive.js 출력.jsonl 빌드폴더 엔진 무리들 AC들 물약간격들(0=안씀) 시드들 [초=60] [덧붙일주소] [싸움=0|1]
+   기사(레벨 30)의 생존은 방어력과 물약이 정하는가. 몬스터는 그대로 두고 표시 AC 와 물약 간격만 바꾼다. 몬스터는 죽지 않게 HP 를 채우고(싸움=0) 기사는 가만히 있거나, 싸움=1 이면 앞의 몬스터부터 때려 죽인다.
+   물약은 게임의 마시기 함수 그대로(일반 물약, HP 가 30 이상 줄었을 때만). 다른 회복은 게임 그대로. 기술은 끔. AC 는 시험 화면의 방어 합계만 바꾼다 */
+const L=require('../r21/lib'),fs=require('fs');const[,,OUT,dir,eng,mixes,acs,pots,seeds,sec=60,extra='',fight=0]=process.argv;
+(async()=>{const S=await L.serve(dir);const O=await L.open(S.port,`cls=knight&g=m&lv=30&enh=3&gfx=0&drsmin=1${eng!='-'?'&space='+eng:''}${extra}`,{seed:1});
+const info=await O.p.evaluate(()=>{window.requestAnimationFrame=()=>0;const q=x=>window.__qa(x);QA.crowd(1,'orc');return[q('defP()'),q('maxHp()')]});console.log('기본 방어',info);
+for(const mix of mixes.split(','))for(const ac of acs.split(',').map(Number))for(const pot of pots.split(',').map(Number)){const A=[];for(const seed of seeds.split(',')){const r=await O.p.evaluate(([mix,ac,pot,seed,sec,fight])=>{let s=seed*7919;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const G=QA.G,P=G.P,q=x=>window.__qa(x);window.__dt=1/30;window.ACV=ac;q('CL().def+=10-window.ACV-defP()');QA.clear();q('mobs.length=0;eproj.length=0;TELE.length=0');P.dead=false;P.dot=null;P.buffs.length=0;P.mv=null;G.hold(null);G.target=null;G.place(344,334);P.hp=G.maxHp();q('update(window.__dt)');const L=[],spec=mix.split('+').map(x=>x.split(':'));
+ spec.forEach(([t,n],i)=>{for(let k=0;k<+n;k++){const a=(k+.5)*2*Math.PI/n+Math.random()*.3,d=3.5+i*1.5+(k%2)*.8,m=G.mk(t,P.x+Math.cos(a)*d,P.y+Math.sin(a)*d);m.st='chase';m.aggro=true;L.push(m)}});
+ let drunk=0,last=-1e9,f=0,loss=0,first=null,death=null,kills=0;for(f=0;f<(sec+6)*30;f++){P.pot=500;for(const m of L)if(!m.dead){m.skCd=99;if(!fight)m.hp=m.t.hp}
+  if(first==null&&f<180)P.hp=G.maxHp();if(first!=null&&pot&&f-last>=pot*30&&G.maxHp()-P.hp>=30){const h=P.hp;q('drink(1)');if(P.pot<500){drunk++;last=f}}
+  if(fight){const o=L.filter(m=>!m.dead).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];if(o&&(!G.target||G.target.dead)){G.target=o;G.hold(o)}if(!o)break}else{G.target=null;G.hold(null)}
+  const h=P.hp;q('update(window.__dt)');if(P.hp<h)loss+=h-P.hp;if(first==null&&P.hp<h)first=f;for(const m of L)if(m.dead&&!m.__c){m.__c=1;m.resp=1e9;kills++}if(P.dead||P.hp<=0){death=f;break}}
+return{생존초:death!=null?+((death-first)/30).toFixed(1):null,초:+((f-(first||0))/30).toFixed(1),물약:drunk,잃은HP:Math.round(loss),처치:kills,최대HP:G.maxHp()}},[mix,ac,pot,seed,+sec,+fight]);A.push(r);fs.appendFileSync(OUT,JSON.stringify({빌드:L.commit(dir),엔진:eng+extra,무리:mix,AC:ac,물약간격:pot,싸움:+fight,시드:+seed,...r})+'\n')}
+ const d=A.filter(r=>r.생존초!=null).map(r=>r.생존초).sort((a,b)=>a-b),av=k=>(A.reduce((x,r)=>x+r[k],0)/A.length).toFixed(1);console.log((eng+extra).padEnd(16),mix.padEnd(14),'AC',ac,'물약',pot||'없음','| 살아남음',A.length-d.length+'/'+A.length,'사망 중앙',d.length?d[d.length>>1]:'-','| 물약',av('물약'),'분당 잃은HP',(A.reduce((x,r)=>x+r.잃은HP/r.초*60,0)/A.length).toFixed(0),'처치',av('처치'))}
+console.log('오류',O.err.length,O.err[0]||'');await O.b.close();S.close()})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1)});

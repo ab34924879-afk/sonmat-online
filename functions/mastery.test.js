@@ -1,76 +1,43 @@
-/* node mastery.test.js : 무기 숙련 기록 규칙 시험 */
-const M = require('./mastery'), { heroOf } = require('./masterycall');
-let pass = 0, fail = 0; const ok = (n, c) => { c ? pass++ : fail++; console.log(c ? 'ok  ' : 'FAIL', n); };
-const H = { nm: '리온', lv: 5 }, T = 1.8e12, S1 = 'aaaaaaaa1', S2 = 'bbbbbbbb2', MIN = 60000;
-let idN = 0; const nid = () => 'hero' + (++idN), who = (d, h, slot) => ({ nm: h && h.nm, lv: h && h.lv, id: d && d.s && d.s[slot] && d.s[slot].nm === (h && h.nm) ? d.s[slot].id || '' : '' });
-const add = (d, a, seq, sid = S1, now = T, h = H, slot = 0, o = {}) => { const r = M.handle(d, h, { op: 'add', slot, sid, seq, add: a, ...who(d, h, slot), ...(h && h.lv === 1 ? { id: '' } : {}), ...o }, now, nid); return { d: r.doc || d, ...r.out }; };
-const get = (d, h = H, slot = 0) => M.handle(d, h, { op: 'get', slot, ...who(d, h, slot) }, T, nid).out;
-ok('기록이 없는 캐릭터는 0에서 시작', get(null).ok && get(null).k.join() === '0,0,0,0,0');
-let r = add(null, [0, 10, 0, 0, 0], 1); ok('처치 더하기', r.k[1] === 10 && r.got === 10);
-let q = add(r.d, [0, 10, 0, 0, 0], 1); ok('같은 묶음을 다시 보내도 한 번만', q.dup && q.k[1] === 10);
-q = add(r.d, [0, 10, 0, 0, 0], 1, S2); ok('다른 기기의 묶음은 따로 더함', q.k[1] === 20);
-q = add(q.d, [1, 0, 2, 3, 4], 2, S2); ok('다섯 무기 따로 셈', q.k.join() === '1,20,2,3,4');
-ok('뒤로 간 번호 무시', add(q.d, [5, 0, 0, 0, 0], 1, S2).dup === true);
-for (const [n, a] of [['음수', [0, -5, 0, 0, 0]], ['소수', [0, 1.5, 0, 0, 0]], ['글자', [0, '9', 0, 0, 0]], ['칸 수 다름', [1, 2]], ['너무 큰 묶음', [0, 999999, 0, 0, 0]], ['빈 묶음', [0, 0, 0, 0, 0]], ['NaN', [NaN, 1, 0, 0, 0]]]) ok('거절: ' + n, add(null, a, 1).why === 'add');
-ok('거절: 이상한 접속 ID', M.handle(null, H, { op: 'add', slot: 0, sid: '__proto__', seq: 1, add: [1, 0, 0, 0, 0], nm: '리온', lv: 5 }, T, nid).out.why === 'id');
-ok('거절: 이상한 칸', M.handle(null, H, { op: 'get', slot: 7 }, T).out.why === 'slot');
-ok('거절: 저장이 없는 캐릭터', add(null, [1, 0, 0, 0, 0], 1, S1, T, null).why === 'nosave');
-r = add(null, [0, 5000, 0, 0, 0], 1); ok('한꺼번에 부풀린 수는 허용량까지만', r.got === M.START && r.cut === 5000 - M.START);
-q = add(r.d, [0, 5000, 0, 0, 0], 2, S1, T + MIN); ok('1분 뒤에는 60마리만 더', q.got === 60);
-{ let d = null, k = 0; for (let i = 1; i <= 120; i++) { const x = add(d, [0, 0, 0, 25, 0], i, S1, T + i * 5 * MIN); d = x.d; k = x.k[3]; } ok('5분에 25마리씩 10시간은 하나도 잘리지 않음', k === 3000); }
-{ let d = add(null, [1, 0, 0, 0, 0], 1).d; const x = add(d, [0, 6000, 0, 0, 0], 2, S1, T + 200 * MIN); ok('인터넷이 끊겨 모아 보낸 6,000마리도 받음', x.got === 6000); }
-{ let d = null; for (let i = 0; i < 9; i++) d = add(d, [1, 0, 0, 0, 0], 1, 'session0' + i, T + i).d; ok('접속 번호는 6개까지만 보관', Object.keys(d.s[0].q).length === 6); }
-const full = (k, o = {}) => ({ v: 1, s: { 0: Object.assign({ nm: '리온', lv: 9, k, sel: 0, tk: 0, at: T, q: {} }, o) }, old: [] });
-ok('299마리는 칭호 없음', !M.titles([0, 299, 0, 0, 0]).length); ok('300마리 칭호', M.titles([0, 300, 0, 0, 0]).join() === '12');
-ok('3,000마리 칭호', M.titles([0, 0, 0, 3000, 0]).join() === '14,24'); ok('다섯 무기 300 칭호', M.titles([300, 300, 300, 300, 300]).includes(90)); ok('네 무기만이면 없음', !M.titles([300, 300, 300, 3000, 299]).includes(90));
-const pick = (d, sel) => M.handle(d, H, { op: 'title', slot: 0, sel, ...who(d, H, 0) }, T, nid);
-ok('얻은 칭호 고르기', pick(full([0, 300, 0, 0, 0]), 12).out.sel === 12); ok('못 얻은 칭호는 거절', pick(full([0, 300, 0, 0, 0]), 22).out.why === 'locked'); ok('없는 ID 거절', pick(full([0, 300, 0, 0, 0]), 999).out.why === 'locked'); ok('칭호 끄기', pick(full([0, 300, 0, 0, 0], { sel: 12 }), 0).out.sel === 0);
-{ const d = full([1, 2, 3, 4, 5]); ok('전직해도(직업이 바뀌어도) 그대로', get(d, { nm: '리온', lv: 10, cls: 'elf' }).k.join() === '1,2,3,4,5');
-  const n = add(d, [0, 1, 0, 0, 0], 1, S1, T + MIN, { nm: '새벽', lv: 1 }); ok('이름이 다른 새 캐릭터는 0에서, 이전 기록은 보존', n.k.join() === '0,1,0,0,0' && n.d.old[0].k.join() === '1,2,3,4,5');
-  const m = add(d, [0, 1, 0, 0, 0], 1, S1, T + MIN, { nm: '리온', lv: 1 }); ok('같은 이름으로 다시 만든 1레벨도 0에서', m.k[1] === 1 && m.d.old.length === 1);
-  ok('다른 칸은 서로 섞이지 않음', get(d, { nm: '둘째', lv: 3 }, 1).k.join() === '0,0,0,0,0'); }
-// 고유 캐릭터 ID와 칸 재사용
-{ const a = add(null, [0, 9, 0, 0, 0], 1).d, ida = a.s[0].id, gone = (d, b, h, at = T + MIN) => M.saved(d, [b, null, null], [h, null, null], at);
-  ok('첫 기록 때 서버가 고유 ID를 만듦', !!ida && add(a, [0, 1, 0, 0, 0], 2).d.s[0].id === ida);
-  ok('한 계정의 두 캐릭터는 ID도 기록도 따로', (d => d.s[1].id !== ida && d.s[1].k[1] === 1 && d.s[0].k[1] === 9)(add(a, [0, 1, 0, 0, 0], 1, S1, T, { nm: '둘째', lv: 2 }, 1).d));
-  const del = gone(a, H, null); ok('캐릭터를 지우면 기록을 떼어 보관', !del.s[0] && del.old[0].id === ida && del.old[0].k[1] === 9);
-  const n1 = { nm: '리온', lv: 1 }, b = add(del, [0, 1, 0, 0, 0], 1, S2, T + 2 * MIN, n1); ok('같은 이름으로 다시 만들면 새 ID로 0부터', b.d.s[0].id !== ida && b.k[1] === 1);
-  const late = add(b.d, [0, 50, 0, 0, 0], 9, S1, T + 3 * MIN, n1, 0, { id: ida }); ok('다른 기기에 남아 있던 지운 캐릭터의 묶음은 거절', late.why === 'other' && late.d.s[0].k[1] === 1);
-  ok('늦게 도착한 삭제 알림이 새 캐릭터의 기록을 떼지 않음', gone(b.d, H, null, T + MIN) === null);
-  const one = add(null, [0, 3, 0, 0, 0], 1, S1, T, n1).d; ok('1레벨에서 지우고 같은 이름 1레벨을 만들어도 이어지지 않음', add(gone(one, n1, null), [0, 1, 0, 0, 0], 1, S2, T + 2 * MIN, n1).k[1] === 1);
-  ok('칸을 비우지 않고 바로 바뀐 저장도 떼어 냄', !!gone(a, H, { nm: '새벽', lv: 1 }) && !!gone(a, H, n1)); ok('평소 저장과 레벨 상승은 그대로', gone(a, H, H) === null && gone(a, H, { nm: '리온', lv: 10 }) === null);
-  const back = add(del, [0, 1, 0, 0, 0], 2, S1, T + 5 * MIN, { nm: '리온', lv: 6 }); ok('저장 복구로 돌아온 캐릭터는 원래 ID와 기록을 되찾음', back.d.s[0].id === ida && back.k[1] === 10 && !back.d.old.length);
-  ok('클라우드 저장이 아직 이전 캐릭터면 기다림', add(a, [0, 1, 0, 0, 0], 3, S1, T, H, 0, { nm: '새벽', lv: 1, id: '' }).why === 'wait'); }
-{ let d = null; for (const x of [0, 1, 2]) for (let i = 0; i < 6; i++) d = add(d, [600, 600, 600, 600, 600].map(v => v / 6), i + 1, 'session' + x + i + 'abcdef012', T + i * MIN * 60, { nm: '열두글자이름의캐릭터' + x, lv: 9 }, x).d;
-  const n3 = M.size(d); for (let i = 0; i < 14; i++) d = M.saved(add(d, [1, 1, 1, 1, 1], 1, S2, T + 1e9 + i * MIN, { nm: '지운캐릭터이름' + i, lv: 9 }, 0).d, [{ nm: '지운캐릭터이름' + i, lv: 9 }, null, null], [null, null, null], T + 1e9 + i * MIN + 1);
-  console.log('     문서 크기: 캐릭터 셋 ' + n3 + ' B, 이전 기록 ' + d.old.length + '개까지 찬 문서 ' + M.size(d) + ' B'); ok('7일 안에 지운 기록은 10개를 넘어도 버리지 않음', d.old.length === 15 && M.size(d) < 8192); }
-// 7일 복구와 보관 한도
-{ const DAY = 864e5, rec = (nm, lv, k, t) => add(null, [0, k, 0, 0, 0], 1, S1, t, { nm, lv }).d, del = (d, nm, lv, t) => M.saved(d, [{ nm, lv }, null, null], [null, null, null], t);
-  const base = del(rec('보물', 9, 500, T), '보물', 9, T + 1000), id = base.old[0].id; let d = base;
-  for (let i = 0; i < 30; i++) { const nm = '임시' + i; d = del(add(d, [0, 1, 0, 0, 0], 1, S2, T + 2000 + i * MIN, { nm, lv: 1 }).d, nm, 1, T + 3000 + i * MIN); }
-  ok('캐릭터 30개를 더 만들고 지워도 7일 안의 기록은 남음', d.old.length === 31 && d.old.some(o => o.id === id));
-  const b6 = add(d, [0, 1, 0, 0, 0], 1, S2, T + 6.9 * DAY, { nm: '보물', lv: 9 }); ok('6.9일 뒤 복구하면 ID와 기록이 돌아옴', b6.d.s[0].id === id && b6.k[1] === 501);
-  const b8 = add(d, [0, 1, 0, 0, 0], 1, S2, T + 7.1 * DAY, { nm: '보물', lv: 9 }); ok('7일이 지나면 자동으로 돌아오지 않음', b8.k[1] === 1);
-  const n1 = { nm: '새것', lv: 3 }, e = del(add(d, [0, 1, 0, 0, 0], 1, S2, T + 9 * DAY, n1).d, '새것', 3, T + 9 * DAY + 1); ok('7일이 지난 것부터 줄여 10개', e.old.length === 10 && e.old.some(o => o.nm === '새것'));
-  { let h = base; const box = []; for (let i = 0; i < 1000; i++) { const nm = '도배' + i; h = del(add(h, [0, 1, 0, 0, 0], 1, S2, T + 5000 + i * 2, { nm, lv: 1 }).d, nm, 1, T + 5001 + i * 2); box.push(...M.spill(h, T + 5001 + i * 2)); }
-    ok('7일 안에 1,000번 지워도 하나도 잃지 않음(넘친 것은 별도 보관)', h.old.length === M.KEEP && box.length === 901 && h.ar === 901 && new Set([...h.old, ...box].map(o => o.id)).size === 1001 && box.some(o => o.id === id)); console.log('     1,000번 지운 뒤 본 문서 ' + M.size(h) + ' B');
-    const H9 = { nm: '보물', lv: 9 }; ok('본 문서에 없으면 별도 보관을 찾아야 한다고 알림', M.lost(h, 0, H9, T + DAY) && !M.lost(base, 0, H9, T + DAY) && !M.lost(h, 0, { nm: h.old[99].nm, lv: 1 }, T + DAY) === false);
-    const arc = box.find(o => o.id === id), r = M.handle(h, H9, { slot: 0, op: 'add', sid: S2, seq: 9, add: [0, 1, 0, 0, 0], ...H9 }, T + DAY, () => 'x', arc); ok('별도 보관에 있던 기록도 7일 안이면 그대로 돌아옴', r.out.id === id && r.out.k[1] === 501 && r.doc.ar === 900 && r.doc.old.length === M.KEEP);
-    ok('7일이 지난 별도 보관은 돌아오지 않음', M.handle(h, H9, { slot: 0, op: 'add', sid: S2, seq: 9, add: [0, 1, 0, 0, 0], ...H9 }, T + 9 * DAY, () => 'x', arc).out.id === 'x');
-    const st = M.handle(null, H9, { slot: 0, op: 'seat', ...H9 }, T, () => 'new'), st2 = M.handle(st.doc, H9, { slot: 0, op: 'seat', ...H9 }, T, () => 'zz'); ok('전직 직전 확인: ID가 없으면 만들고, 있으면 쓰지 않음', st.out.id === 'new' && st.doc.s[0].id === 'new' && st2.out.id === 'new' && !st2.doc); }
-  const low = del(rec('초보', 1, 40, T), '초보', 1, T + 1000), lid = low.old[0].id, now1 = add(low, [0, 2, 0, 0, 0], 1, S2, T + MIN, { nm: '초보', lv: 1 }).d;
-  const rv = M.revive(now1, 0, { nm: '초보', lv: 1 }, lid, T + DAY); ok('운영자 되돌리기: 1레벨 캐릭터도 고유 ID로 되찾고 지금 기록은 보관', rv.s[0].id === lid && rv.s[0].k[1] === 40 && rv.old.some(o => o.k[1] === 2));
-  ok('운영자 되돌리기: 다른 이름이나 7일 뒤는 거절', M.revive(low, 0, { nm: '남', lv: 1 }, lid, T + DAY) === null && M.revive(low, 0, { nm: '초보', lv: 1 }, lid, T + 8 * DAY) === null);
-  const O = (id, lv, k, end) => ({ id, born: 1, nm: '겹침', lv, k: [0, k, 0, 0, 0], sel: 0, at: 1, end }), two = add({ v: 1, s: {}, old: [O('a', 4, 50, T), O('b', 6, 70, T + 5)] }, [0, 1, 0, 0, 0], 1, S2, T + MIN, { nm: '겹침', lv: 6 });
-  ok('같은 이름을 두 번 지웠으면 가장 최근 것이 돌아옴', two.id === 'b' && two.k[1] === 71 && two.d.old[0].id === 'a'); }
-// 마지막 묶음을 1레벨에 보낸 뒤 레벨이 올라 지워진 캐릭터 (캐릭터 이전 시험에서 찾음)
-{ const T = 1.8e12, up = { nm: '늦오름', lv: 5 }, d = M.saved(add(null, [0, 7, 0, 0, 0], 1, S1, T, { nm: '늦오름', lv: 1 }).d, [up, null, null], [null, null, null], T + MIN), id = d.old[0].id;
-  const b = add(d, [0, 1, 0, 0, 0], 1, S2, T + 2 * MIN, up); ok('1레벨에 마지막 묶음을 보내고 5레벨에 지웠어도 복구하면 이어짐', d.old[0].lv === 5 && b.id === id && b.k[1] === 8); }
-// 게임이 보낸 이름과 레벨은 기록하지 않는다
-{ const x = add(null, [0, 1, 0, 0, 0], 1, S1, T, H, 0, { lv: 39 }); ok('부풀려 보낸 레벨은 저장되지 않음', x.d.s[0].lv === 5); ok('남의 이름을 보내면 더하지 않음', add(null, [0, 1, 0, 0, 0], 1, S1, T, H, 0, { nm: '남' }).why === 'wait'); }
-for (const [n, d] of [['빈 문서', {}], ['s가 글자', { s: 'x' }], ['숫자 대신 글자', { s: { 0: { nm: '리온', k: ['a', 3] } } }], ['모르는 칭호', full([0, 5, 0, 0, 0], { sel: 77 })]]) ok('망가진 기록이어도 접속됨: ' + n, get(d).ok && get(d).k.every(Number.isInteger) && get(d).sel === 0);
-{ const d = full([1, 1, 1, 1, 1]); d.codex = { m: { slime: 3 } }; ok('모르는 항목(도감)은 지우지 않음', add(d, [1, 0, 0, 0, 0], 1, S1, T + MIN).d.codex.m.slime === 3); }
-ok('칭호 이름 규칙', M.TITLES[11] === '단검을 든 모험가' && M.TITLES[15] === '지팡이를 든 모험가' && M.TITLES[24] === '활이 손에 익은 모험가' && M.TITLES[25] === '지팡이가 손에 익은 모험가');
-ok('칭호 이름은 모두 있음', [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 90].every(i => M.TITLES[i]));
-ok('저장에서 캐릭터 읽기', heroOf(JSON.stringify({ v: 2, slots: [null, { nm: '둘', lv: 3 }, null] }), 1).nm === '둘' && heroOf('깨짐', 0) === null && heroOf(JSON.stringify({ nm: '옛', lv: 7 }), 0).lv === 7);
+/* node mastery.test.js : 무기 숙련 기록 규칙 2판 시험. "P0" 으로 시작하는 것은 85점 재검수가 찾은 결함이다 (고치기 전 실패 기록: test/squire85/before.js) */
+const M = require('./mastery'); let pass = 0, fail = 0; const ok = (n, c, x) => { c ? pass++ : fail++; console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : JSON.stringify(x)); };
+const T = 1.8e12, MIN = 6e4, DAY = 864e5, id = c => c.repeat(32), S = i => 'session0' + String(i).padStart(3, '0');
+// 작은 가상 저장소: 저장, 기록, 접속 기록
+function world() { const w = { slots: [null, null, null], upd: T, rec: {}, runs: {}, last: null };
+  w.raw = () => JSON.stringify({ v: 2, slots: w.slots }); w.put = (i, h, at) => { const b = w.raw(); w.slots[i] = h; w.upd = at; return { b, a: w.raw(), at }; };
+  w.say = e => { const d = M.diff(e.b, e.a); for (const k of ['gone', 'back']) for (const c of d[k]) { const n = M.note(w.rec[c], k, e.at); if (n) w.rec[c] = n; } };
+  w.ask = (m, at) => { const k = m.cn + m.sid, x = M.handle(w.raw(), w.upd, w.rec[m.cn] || null, w.runs[k] || null, m, at); if (x.doc) w.rec[m.cn] = M.copy(x.doc); if (x.run) w.runs[k] = M.copy(x.run); w.last = x; return x.out; };
+  w.add = (cn, sid, c, at, o = {}) => w.ask({ op: 'add', slot: w.slots.findIndex(h => h && h.cn === cn), cn, sid, ep: 0, c, ...o }, at); w.get = (cn, at, slot = 0) => w.ask({ op: 'get', slot, cn }, at); return w; }
+const A = { cn: id('a'), nm: '리온', lv: 5 }, B = { cn: id('b'), nm: '리온', lv: 1 }, k1 = n => [0, n, 0, 0, 0];
+{ const w = world(); w.put(0, A, T); ok('기록이 없는 캐릭터는 0, 읽기만으로는 쓰지 않음', w.get(A.cn, T).k.join() === '0,0,0,0,0' && !w.last.doc);
+  let r = w.add(A.cn, S(1), k1(325), T); ok('처치 더하기', r.got === 325 && r.k[1] === 325 && r.ack[1] === 325, r);
+  r = w.add(A.cn, S(1), k1(325), T + 1); ok('같은 요청을 다시 보내도 그대로', r.got === 0 && r.k[1] === 325, r);
+  r = w.add(A.cn, S(1), k1(300), T + 2); ok('더 옛 요청이 늦게 와도 그대로', r.got === 0 && r.k[1] === 325, r);
+  r = w.add(A.cn, S(1), k1(330), T + 3); ok('늘어난 만큼만 더함', r.got === 5 && r.k[1] === 330, r); }
+{ const w = world(); w.put(0, A, T); w.add(A.cn, S(1), k1(325), T); w.say(w.put(0, null, T + 1000)); w.say(w.put(1, A, T + 2000)); const r = w.add(A.cn, S(1), k1(325), T + 6e5); ok('P0-1 답을 못 받은 요청을 삭제와 복구 뒤에 다시 보내도 325', r.k[1] === 325, r); }
+{ const w = world(); w.put(0, A, T); w.add(A.cn, 'device0001', k1(277), T); for (let i = 2; i <= 7; i++) w.add(A.cn, 'device000' + i, k1(9), T + i * 1000); let r = w.add(A.cn, 'device0001', k1(277), T + 6e5); ok('P0-2 접속 ID 일곱 개 뒤에 첫 번째 요청을 다시 보내도 331', r.k[1] === 331, r);
+  for (let i = 0; i < 500; i++) w.add(A.cn, S(i), k1(1), T + DAY + i * 1000); for (let i = 0; i < 500; i++) w.add(A.cn, S(i), k1(1), T + 2 * DAY + i); r = w.add(A.cn, 'device0001', k1(277), T + 3 * DAY); ok('접속 ID 507개를 모두 다시 보내도 831', r.k[1] === 831, r.k); }
+for (const lv of [1, 2, 9]) { const w = world(); w.put(0, { ...A, lv: 1 }, T); w.add(A.cn, S(1), k1(325), T); const late = w.put(0, null, T + 1000), mk = w.put(0, { ...B, lv }, T + 2000); let r = w.get(B.cn, T + 3000); ok(`P0-3 삭제 소식이 늦는 동안 같은 이름의 새 캐릭터가 ${lv}레벨이어도 0에서 시작`, r.k[1] === 0, r); w.add(B.cn, S(2), k1(7), T + 4000); w.say(mk); w.say(late); w.say(late); r = w.get(B.cn, T + 5000); ok('　늦은 소식이 와도 새 캐릭터 7, 옛 기록 325', r.k[1] === 7 && w.rec[A.cn].k[1] === 325, r); }
+{ const w = world(), a = { ...A, lv: 1 }; w.put(0, a, T); w.add(A.cn, S(1), k1(40), T); w.put(0, { ...a, lv: 2 }, T + 500); w.say(w.put(0, null, T + 1000)); w.say(w.put(0, { ...a, lv: 2 }, T + 2000)); ok('P0-5 1레벨 마지막 처치 뒤 성장, 삭제, 복구: 40 그대로', w.get(A.cn, T + 3000).k[1] === 40);
+  w.say(w.put(0, null, T + 4000)); w.say(w.put(2, a, T + 5000)); ok('　더 낮은 레벨의 백업을 다른 칸에 복구해도 40', w.get(A.cn, T + 6000, 2).k[1] === 40); }
+{ const E = w => [w.put(0, null, T + 1 * DAY), w.put(0, A, T + 2 * DAY), w.put(0, null, T + 3 * DAY), w.put(1, A, T + 4 * DAY)], P = [[0, 1, 2, 3], [3, 2, 1, 0], [2, 3, 0, 1], [1, 3, 0, 2], [3, 0, 0, 2, 1, 1]], out = P.map(p => { const w = world(); w.put(0, A, T); w.add(A.cn, S(1), k1(100), T); const e = E(w); for (const i of p) w.say(e[i]); const r = w.rec[A.cn]; return [r.k[1], r.gone, r.back, r.due].join(); }); ok('삭제와 복구 소식 네 개가 어떤 순서로, 몇 번 와도 결과가 같음', new Set(out).size === 1 && out[0] === `100,${T + 3 * DAY},${T + 4 * DAY},0`, out); }
+{ const f = gap => { const w = world(); w.put(0, A, T); w.add(A.cn, S(1), k1(325), T); w.say(w.put(0, null, T + 1000)); const e = w.put(0, A, T + 1000 + gap); return { w, e }; };
+  let { w } = f(7 * DAY - 1); ok('7일 1밀리초 전에 복구하면 9일째에 접속해도 이어짐', w.get(A.cn, T + 9 * DAY).k[1] === 325); ({ w } = f(7 * DAY)); ok('꼭 7일이면 0에서', w.get(A.cn, T + 8 * DAY).k[1] === 0); let r = w.add(A.cn, S(1), k1(325), T + 8 * DAY); ok('　그 뒤 옛 요청이 와도 0', r.k[1] === 0, r); r = w.add(A.cn, S(1), k1(330), T + 8 * DAY); ok('　새로 잡은 5는 더함', r.k[1] === 5, r);
+  const x = f(6 * DAY); x.w.put(1, { cn: id('c'), nm: '셋', lv: 1 }, T + 9 * DAY); r = x.w.add(A.cn, S(1), k1(326), T + 9 * DAY + 1); x.w.say(x.e); r = x.w.get(A.cn, T + 9 * DAY + 2); ok('복구 소식이 늦어 7일이 지난 것으로 보였어도, 소식이 오면 326으로 돌아옴', r.k[1] === 326, r); }
+{ const w = world(); w.put(0, A, T); w.add(A.cn, S(1), k1(325), T); w.say(w.put(0, null, T + 1000)); const at = T + 1000 + M.BACK + M.GRACE; ok('치울 때 전에는 치우지 않음', M.wipe(w.rec[A.cn], at - 1, false) === null); const n = M.wipe(w.rec[A.cn], at, false); ok('때가 되면 차수를 올린 빈 기록', n.ep === 2 && n.k[1] === 0 && n.clean); ok('저장에 살아 있으면 치우지 않음', (z => z.k[1] === 325 && z.due === 0)(M.wipe(w.rec[A.cn], at, true)));
+  w.rec[A.cn] = n; w.runs = {}; w.put(0, A, at + 1); let r = w.add(A.cn, S(1), k1(325), at + 2); ok('접속 기록까지 치운 뒤에 옛 요청이 와도 더하지 않음', r.why === 'ep' && r.ep === 2, r); r = w.add(A.cn, S(9), k1(3), at + 3, { ep: 2 }); ok('　새 차수로는 셈', r.k[1] === 3, r); }
+{ const w = world(); w.put(0, A, T); w.put(1, { ...A }, T); let r = w.ask({ op: 'add', slot: 0, cn: A.cn, sid: S(1), c: k1(5) }, T); const q = w.ask({ op: 'add', slot: 1, cn: A.cn, sid: S(2), c: k1(5) }, T); ok('같은 캐릭터가 두 칸이면 처음 센 칸만 받음', r.ok && q.why === 'dup', [r, q]);
+  w.put(1, { ...A, nm: '바꾼이름' }, T); w.put(0, null, T); ok('같은 번호에 다른 이름은 거절', w.ask({ op: 'get', slot: 1, cn: A.cn }, T).why === 'bad'); }
+{ const w = world(); w.put(0, A, T); const q = (o, at = T) => w.ask({ op: 'add', slot: 0, cn: A.cn, sid: S(1), c: k1(1), ...o }, at).why;
+  for (const [n, c] of [['음수', k1(-5)], ['소수', k1(1.5)], ['글자', k1('9')], ['칸 수 다름', [1, 2]], ['NaN', k1(NaN)], ['너무 큰 수', k1(2 ** 60)], ['없음', undefined]]) ok('거절: ' + n, q({ c }) === 'add');
+  ok('거절: 접속 ID', q({ sid: '__proto__' }) === 'id' && q({ sid: undefined }) === 'id'); ok('거절: 캐릭터 번호', q({ cn: 'x' }) === 'cn' && q({ cn: undefined }) === 'cn'); ok('거절: 칸', q({ slot: 7 }) === 'slot'); ok('빈 칸', q({ slot: 1 }) === 'nosave'); ok('서버 저장이 다른 캐릭터면 기다림', q({ cn: B.cn }) === 'wait'); ok('모르는 일', q({ op: 'x' }) === 'op');
+  w.put(1, { nm: '번호없음', lv: 3 }, T); ok('번호가 없는 저장은 기다림', q({ slot: 1 }) === 'wait'); }
+{ const w = world(); w.put(0, A, T); let r = w.add(A.cn, S(1), k1(5000), T); ok('한꺼번에 부풀린 수는 허용량까지만', r.got === M.START && r.left === 5000 - M.START, r); r = w.add(A.cn, S(1), k1(5000), T + MIN); ok('1분 뒤에는 60마리만 더', r.got === 60, r); r = w.add(A.cn, S(1), k1(5000), T + 100 * MIN); ok('남은 것은 버리지 않고 허용량이 차면 모두 받음', r.k[1] === 5000, r); }
+{ const w = world(); w.put(0, A, T); for (let i = 1; i <= 120; i++) w.add(A.cn, S(1), [0, 0, 0, 25 * i, 0], T + i * 5 * MIN); ok('5분에 25마리씩 10시간은 하나도 잘리지 않음', w.rec[A.cn].k[3] === 3000); }
+{ const w = world(); w.put(0, A, T); w.add(A.cn, S(1), [1, 0, 2, 3, 4], T); w.add(A.cn, S(2), [0, 7, 0, 0, 1], T + 1); ok('두 기기의 다섯 무기를 따로 셈', w.rec[A.cn].k.join() === '1,7,2,3,5'); w.put(0, { ...A, lv: 10, cls: 'elf' }, T + 2); ok('전직해도 그대로', w.get(A.cn, T + 3).k.join() === '1,7,2,3,5'); const c = { cn: id('d'), nm: '둘째', lv: 3 }; w.put(1, c, T + 4); ok('다른 칸과 섞이지 않음', w.get(c.cn, T + 5, 1).k.join() === '0,0,0,0,0');
+  ok('못 얻은 칭호는 거절', w.ask({ op: 'title', slot: 0, cn: A.cn, sel: 12 }, T + 6).why === 'locked'); w.add(A.cn, S(1), [1, 300, 2, 3, 4], T + 7 * MIN); ok('얻은 칭호는 고를 수 있음', w.ask({ op: 'title', slot: 0, cn: A.cn, sel: 12 }, T + 8 * MIN).sel === 12); ok('같은 칭호를 다시 고르면 쓰지 않음', w.ask({ op: 'title', slot: 0, cn: A.cn, sel: 12 }, T + 8 * MIN).ok && !w.last.doc); }
+{ const w = world(); w.put(0, A, T); for (const [n, d] of [['빈 문서', {}], ['글자', 'x'], ['숫자 대신 글자', { nm: '리온', k: ['a', 3] }], ['모르는 칭호', { nm: '리온', k: [0, 5, 0, 0, 0], sel: 77 }]]) { w.rec[A.cn] = d; const r = w.get(A.cn, T); ok('망가진 기록이어도 접속을 막지 않음: ' + n, r.ok, r); } }
+ok('299마리는 칭호 없음, 300과 3,000은 있음', !M.titles(k1(299)).length && M.titles(k1(300)).join() === '12' && M.titles([0, 0, 0, 3000, 0]).join() === '14,24'); ok('다섯 무기 300 칭호', M.titles([300, 300, 300, 300, 300]).includes(90) && !M.titles([300, 300, 300, 3000, 299]).includes(90));
+ok('칭호 이름', M.TITLES[11] === '단검을 든 모험가' && M.TITLES[24] === '활이 손에 익은 모험가' && [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 90].every(i => M.TITLES[i]));
+ok('저장에서 캐릭터 읽기', M.heroes(JSON.stringify({ v: 2, slots: [null, { nm: '둘', lv: 3 }, null] }))[1].nm === '둘' && M.heroes('깨짐').every(x => !x) && M.heroes(JSON.stringify({ nm: '옛', lv: 7 }))[0].lv === 7); ok('칸을 옮긴 것은 삭제도 복구도 아님', (d => !d.gone.length && !d.back.length)(M.diff({ slots: [A, null, null] }, { slots: [null, null, A] })));
+ok('새 번호는 32자리이고 겹치지 않음', new Set(Array.from({ length: 1000 }, M.mint)).size === 1000 && M.CN.test(M.mint()));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

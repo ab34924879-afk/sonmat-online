@@ -26,5 +26,5 @@ console.log('지금   ',say(l.data().data));console.log('백업   ',say(o.data()
 if(!has('apply')){console.log('미리 보기입니다. 아무것도 쓰지 않았습니다');process.exit(0)}
 const f=path.resolve(opt('out')||'.',`before-restore-${l.id}-${Date.now()}.json`);fs.writeFileSync(f,JSON.stringify(l.data()));
 /* rv: 서버 검사가 건너뛴다. 그 사이 게임이 저장했으면 여기서 실패하고 아무것도 바뀌지 않는다 */
-await live.doc('saves/'+l.id).set({data,id:l.data().id,t:Date.now(),rv:true},{lastUpdateTime:l.updateTime}).catch(e=>stop('그 사이 새 저장이 들어와 멈췄습니다. 이용자가 게임을 끈 뒤 다시 하세요: '+e.message));
+await live.doc('saves/'+l.id).set({data,id:l.data().id,t:Date.now(),rv:true,...(l.data().b?{b:l.data().b}:{})},{lastUpdateTime:l.updateTime}).catch(e=>stop('그 사이 새 저장이 들어와 멈췄습니다. 이용자가 게임을 끈 뒤 다시 하세요: '+e.message));
 console.log('적용했습니다. 바꾸기 전 기록:',f);process.exit(0);

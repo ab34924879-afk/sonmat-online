@@ -130,13 +130,17 @@ function covered(u){if(!u||!el.classList.contains('side'))return false;const p=d
   return a.width>0&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2}
 /* the card sits in the free strip between the zone label and the minimap (phones have little height to spare) */
 function place(){if(!el)return;const sm=small();if(sm!=el.classList.contains('small')){el.classList.toggle('small',sm);if(on)paint()}
-  if(!SQ||!window.FREESPOT||!on)return usual();
+  if(!SQ||!window.FREESPOT||!on)return usual();watch();
   /* 시험판: 전투 단추, 조이스틱, 단축칸, 체력, 지금 눌러야 할 단추, 열린 창의 닫기 단추를 가리면 빈자리를 찾아 옮긴다 */
-  const u=A.ui(),s=S[step],at=s&&s.at&&s.at(),H=['#tCtl button','#pad','#hot','#dkTabs','#dkTop',...(at?['#'+at]:[]),...(u?['#'+u+' .ph']:[])],key=step+'|'+u+'|'+at+'|'+innerWidth+'x'+innerHeight+'|'+el.offsetHeight;
+  const u=A.ui(),s=S[step],at=s&&s.at&&s.at(),H=hard(),key=step+'|'+u+'|'+at+'|'+innerWidth+'x'+innerHeight+'|'+el.offsetHeight;
   if(key==freeK&&!FREESPOT.hit(el,H))return;
   el.classList.remove('free');el.style.transition='none';usual();if(FREESPOT.hit(el,H)){el.classList.add('side','free');el.classList.remove('wide');
     const left=FREESPOT.put(el,{hard:H,soft:[[FREESPOT.hero(),6],['#mapbox',3],['#dkLog',2],['#dkChat',2],['#dkMenu',1],['#zRow',1],['#jwBtn',2],...(u?[['#'+u+' .pnl',4]]:[])],widths:[340,312,280,250,220],near:[.5,0]});tight=left>0}else tight=false;
   freeK=step+'|'+u+'|'+at+'|'+innerWidth+'x'+innerHeight+'|'+el.offsetHeight;void el.offsetHeight;el.style.transition=''}
+/* 지금 가리면 안 되는 것: 전투 단추, 조이스틱, 단축칸, 체력, 지금 눌러야 할 단추, 열린 창의 제목 줄 */
+function hard(){const u=A.ui(),s=S[step],at=s&&s.at&&s.at();return['#tCtl button','#pad','#hot','#dkTabs','#dkTop',...(at?['#'+at]:[]),...(u?['#'+u+' .ph']:[])]}
+/* 화면을 돌리는 순간에는 숨고, 조작부가 자리를 잡으면 다시 놓는다. 자리가 없으면 숨긴 채 둔다(누를 곳의 고리와 화살표는 그대로 보인다) */
+let gd=null;function watch(){if(gd||!SQ||!window.FREESPOT||!el)return;gd=FREESPOT.guard(el,{hard,place:()=>{freeK='';place();return FREESPOT.hit(el,hard())},skip:()=>!on||hidden||el.classList.contains('cov')})}
 let freeK='',tight=false;
 function usual(){
   if(side())return;el.classList.remove('side','wide');const z=document.getElementById('zRow'),mw=document.getElementById('mapbox')||document.getElementById('mapwrap'),vw=innerWidth;

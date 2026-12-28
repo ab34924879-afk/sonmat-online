@@ -29,9 +29,17 @@ async function ask(c){if(busy||!NM[c]||E.P.cls!=='squire')return;const C=E.CLOUD
 function stale(old){return!!(old&&E&&E.P.cls==='squire'&&NM[old.cls]&&old.nm===E.P.nm)}
 let gone=false;function moved(old){if(gone)return;gone=true;E.swap(`다른 창에서 이미 ${NM[old.cls]}로 전직했어요. 그 기록을 불러옵니다`)}
 /* two devices with the same hero left open: when one changes class, the other must not go on as an apprentice for the 45 s until the next ordinary check.
-   Only while this hero is an apprentice who may change (level 10 on) the time stamp of the server copy is read every 2 s; a newer one loads that copy at once.
-   What the old screen did in those seconds is not mixed in: its save carries the old condition, so the server refuses it */
-let looking=false;function near(){if(looking||busy||!E||document.hidden||!E.on()||E.P.cls!=='squire'||E.P.lv<10)return;const C=E.CLOUD;if(!C.on||!C.S||!C.peek||!C.hooks.look)return;
-  looking=true;C.peek().then(n=>n&&C.hooks.look()).catch(()=>{}).then(()=>{looking=false})}
-window.JOBSRV={init(e){E=e;e.CLOUD.hooks.claimed=accept;setInterval(near,2000)},ask,stale,moved,get busy(){return busy}};
+   While this hero is an apprentice the time stamp of the server copy is read now and then; a newer one loads that copy at once.
+   What the old screen did in those seconds is not mixed in: its save carries the old condition, so the server refuses it.
+   How often: level 10 on (may change class) every 2 s, below that every 10 s, and after 10 idle minutes every 30 s. A save of our own that the server took
+   says the same thing (it is only taken when nobody else wrote), so the clock starts again from it: a hero who is hunting saves often enough that almost no extra read is made.
+   Coming back to the front, or back online, asks at once. Nothing is read in the background */
+const EVERY={ten:2000,low:10000,idle:30000};let looking=false,seenAt=0,moveAt=0;
+const gap=()=>E.P.lv>=10?EVERY.ten:Date.now()-moveAt>600000?EVERY.idle:EVERY.low;
+function near(now){if(looking||busy||!E||document.hidden||!E.on()||E.P.cls!=='squire')return;const C=E.CLOUD;if(!C.on||!C.S||!C.peek||!C.hooks.look)return;
+  if(!now&&Date.now()-Math.max(seenAt,C.last||0)<gap()-50)return;looking=true;seenAt=Date.now();C.peek().then(n=>n&&C.hooks.look()).catch(()=>{}).then(()=>{looking=false})}
+/* what to say when the newer copy is loaded: the class change itself, when that is what happened */
+function told(c){const s=c&&slotOf(c.raw);return s&&E.P.cls==='squire'&&NM[s.cls]&&s.nm===E.P.nm?`다른 기기에서 이미 ${NM[s.cls]}로 전직했어요. 그 기록을 불러옵니다`:''}
+window.JOBSRV={init(e){E=e;e.CLOUD.hooks.claimed=accept;moveAt=Date.now();for(const k of['pointerdown','keydown'])addEventListener(k,()=>{moveAt=Date.now()},{capture:true,passive:true});
+  setInterval(()=>near(),500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)near(true)});addEventListener('online',()=>setTimeout(()=>near(true),300))},ask,stale,moved,told,get busy(){return busy}};
 })();

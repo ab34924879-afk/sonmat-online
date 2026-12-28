@@ -19,4 +19,18 @@ function put(o,{hard=[],soft=[],widths=[300],near=[.5,0],gap=2}){const H=rects(h
   if(!best)return 1e9;o.style.width=best.w+'px';o.style.left=Math.round(best.x)+'px';o.style.top=Math.round(best.y)+'px';return best.a}
 /* 지금 자리가 여전히 비어 있는가 (다시 찾아야 하는지 볼 때) */
 const hit=(o,hard)=>{const r=o.getBoundingClientRect();return over(rects(hard),r.left,r.top,r.width,r.height,0)};
-return{put,hit,hero}})();
+/* 떠 있는 동안 지켜본다: 화면을 돌리거나 조작부가 움직이면 그 화면이 그려지기 전에 먼저 숨기고, 조작부가 STILL ms 동안 가만히 있으면 새 자리를 찾아 다시 보인다.
+   빈자리가 없으면 숨긴 채 기다린다(fold(true)). 자리가 생기면 fold(false) 뒤에 보인다. 가리면서 보이는 때는 없다
+   hard(): 지금 가리면 안 되는 것, place(): 자리를 찾아 놓고 가린 넓이를 돌려줌, back(): 숨었다가 다시 보인 때 */
+const STILL=140;
+function guard(o,{hard,place,fold=()=>{},back=()=>{},skip=()=>false}){let off=false,at=performance.now(),last='',none=false,raf=0,dead=false;
+  const hide=()=>{if(!off){off=true;o.classList.add('fsOff');o.style.visibility='hidden'}},show=()=>{if(off){off=false;o.classList.remove('fsOff');o.style.visibility='';back()}};
+  const turn=()=>{if(skip())return;at=performance.now();last='';hide()};
+  const look=()=>{const H=rects(hard()),z=innerWidth+'x'+innerHeight+'|'+H.map(r=>r.slice(0,4).map(Math.round).join()).join(';'),n=performance.now(),b=o.getBoundingClientRect();if(z!==last){last=z;at=n;none=false}
+    if(!off&&(over(H,b.left,b.top,b.width,b.height,0)>.5||b.left<-1||b.top<-1||b.right>innerWidth+1||b.bottom>innerHeight+1))hide();
+    if(off&&!none&&n-at>=STILL){if(place()>0){none=true;fold(true)}else{fold(false);show()}}};
+  const tick=()=>{if(dead)return;raf=requestAnimationFrame(tick);if(!o.isConnected||skip())return;look()};
+  const ro=new ResizeObserver(()=>{if(!dead&&!skip()&&o.isConnected)look()});for(const i of['dock','mapbox','tCtl','pad','tgt']){const e=document.getElementById(i);if(e)ro.observe(e)}/* 그리기 직전에 바뀐 것도 놓치지 않는다 */
+  addEventListener('resize',turn);addEventListener('orientationchange',turn);tick();
+  return{stop(){dead=true;cancelAnimationFrame(raf);ro.disconnect();removeEventListener('resize',turn);removeEventListener('orientationchange',turn);if(off){o.classList.remove('fsOff');o.style.visibility=''}},get off(){return off}}}
+return{put,hit,hero,guard}})();

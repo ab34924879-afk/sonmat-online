@@ -1,6 +1,6 @@
 // 고친 게임이 규칙을 직접 두드렸을 때: 가상 Firebase + 저장소의 실제 규칙 파일. 화면은 쓰지 않는다
 const L=require('./lib'),fs=require('fs');const H=JSON.parse(fs.readFileSync(__dirname+'/hero.json'));
-const PJ='demo-sonmat',FS=`http://127.0.0.1:8080/v1/projects/${PJ}/databases/(default)/documents/`,AU='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:',TK='http://127.0.0.1:9099/securetoken.googleapis.com/v1/token?key=x';
+const PJ='demo-sonmat',FS=`http://127.0.0.1:${process.env.FSP||8080}/v1/projects/${PJ}/databases/(default)/documents/`,AU=`http://127.0.0.1:${process.env.AUP||9099}/identitytoolkit.googleapis.com/v1/accounts:`,TK=`http://127.0.0.1:${process.env.AUP||9099}/securetoken.googleapis.com/v1/token?key=x`;
 const J=async(u,o)=>{const r=await fetch(u,o);return{st:r.status,j:await r.json().catch(()=>null)}},post=(u,b)=>J(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
 const K=JSON.parse(JSON.stringify(H));K.cls='knight';K.clsLv=10;
 const box=h=>JSON.stringify({...h,v:2,slots:[h,null,null]}),mod=f=>{const h=JSON.parse(JSON.stringify(K));f(h);return h},cas=g=>'?currentDocument.updateTime='+encodeURIComponent(g.ut);

@@ -8543,7 +8543,7 @@ function npcBodyHit(x,y,r,x0=x,y0=y){
   }
   return false
 }
-function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */const dk=dk1On(y);for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(dk&&dk1Rock(x+a,y+b)?!dk1Open(x+a/2,y+b/2)/* 난간과 벽에는 발이 닿을 만큼 바싹 */:solid(x+a,y+b)&&(!dk||solid(x+a/2,y+b/2)))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
+function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */const dk=dk1On(y);if(dk&&dk1Rock(x,y)&&!dk1Open(x,y))return false;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(dk&&dk1Rock(x+a,y+b)?!dk1Open(x+a/2,y+b/2)/* 난간과 벽에는 발이 닿을 만큼 바싹 */:solid(x+a,y+b)&&(!dk||solid(x+a/2,y+b/2)))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
 const dk1Edge=(x,y)=>dk1On(y)&&[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].some(([a,b])=>{const i=Math.floor(x+a),j=Math.floor(y+b);return i<0||j<0||i>=N||j>=N||T[id(i,j)]==CAVE});
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
 function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
@@ -17252,9 +17252,12 @@ function draw(){
   {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
   for(const r of NET.seen()){list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(r.dx,r.dy,heroD(r.dx,r.dy)):heroD(r.dx,r.dy),k:7,e:r});DGATE.rail(r.dx,r.dy,list);USTAIR.rail(r.dx,r.dy,list)};
   const playerDepth=P.voy&&P.voy.air?1e9+1:P.raft&&SOLSHIP?Math.max(P.x+P.y,SOLSHIP.x+SOLSHIP.y-2.3):P.voy&&FERRY&&FERRY.x!=null?Math.max(P.x+P.y,FERRY.x+FERRY.y-2.3)/* b445: a rider at the far bow stays on the painted deck */:heroD(P.x,P.y);list.push({d:playerDepth,k:3});DGATE.rail(P.x,P.y,list);USTAIR.rail(P.x,P.y,list);
-  /* 1층: 아래쪽 벽 안쪽에 들어선 몸은 벽이 가리되 반투명하게 */
-  let heroVeil=null;if(dk1On(P.y)){const v=(x,y,d)=>{if(dk1In(x+.16,y+.16))return;const[X,Y]=iso(x,y);if(X<-30||X>W+30||Y<-30||Y>H+40)return;const f=c=>DK1.veil(c,(x-y)*HW+OX,(x+y)*HH,X,Y,(cx,cy)=>GCK.get(gKey(cx,cy)));list.push({d:d+.004,k:11,f});return f};
-    if(!P.dead&&!P.warp)heroVeil=v(P.x,P.y,playerDepth);for(const m of MVIS)if(!m.dead)v(m.x,m.y,m.x+m.y);for(const r of NET.seen())v(r.dx,r.dy,heroD(r.dx,r.dy))}
+  /* 1층: 아래쪽 벽 뒤로 들어간 몸은 벽이 가리되, 그 벽이 투명해져서 몸과 발밑 바닥이 보임 */
+  let heroVeil=null;if(dk1On(P.y)){const at=[],spots=[],get=(cx,cy)=>GCK.get(gKey(cx,cy)),[X0,Y0]=iso(0,0),ox=X0-OX,oy=Y0;let dm=-1e9;
+    const v=(x,y,d,mob)=>{if(dk1In(x+.16,y+.16))return;const p=[(x-y)*HW+OX,(x+y)*HH],X=p[0]+ox,Y=p[1]+oy;if(X<-60||X>W+60||Y<-30||Y>H+80)return;at.push(p);dm=Math.max(dm,d);
+      if(!dk1In(x-.3,y-.3)&&!spots.some(q=>Math.abs(q[0]-p[0])<34&&Math.abs(q[1]-p[1])<20)/* a crowd shares its clear spots */)spots.push(p),list.push({d:-1e9,k:11,f:c=>DK1.patch(c,p[0],p[1],ox,oy,get,mob)});return c=>DK1.veil(c,[p],ox,oy,get)};
+    if(!P.dead&&!P.warp)heroVeil=v(P.x,P.y,playerDepth);for(const r of NET.seen())v(r.dx,r.dy,heroD(r.dx,r.dy));for(const m of MVIS)if(!m.dead)v(m.x,m.y,m.x+m.y,true);
+    if(at.length)list.push({d:dm+.004,k:11,f:c=>DK1.veil(c,at,ox,oy,get)})}
   list.sort((a,b)=>a.d-b.d);
   const[PX,PY]=isoP();OCCVEIL.begin(PX,PY,heroHeadH(),playerDepth,frameDt,DLAY,!P.dead);HREC=null;HCROWD=false;if(window.FIGS)FIGS.tick(MOBILE?2:3);if(window.SPSPR)SPSPR.tick(DPR*ZM,P.cls=='mage'&&knows('sk:brain'));
   /* B-035: ground marks go down before everything that stands or lies on the ground, so they never cover an item picture */

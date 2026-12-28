@@ -44,19 +44,39 @@ function line(x,y,E){
   const X=x*4,Y=y*4,i=Math.floor(X),j=Math.floor(Y),a=X-i,b=Y-j;
   return(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b>0}
 
-/* where feet may go: the painted floor, and at the near edge down behind the low wall there. The wall is FACE px high on the screen, so the feet get FACE px behind its top, down to its foot
-   (one tile = 2*HH = 32 px straight down; the hero is stopped .13 tile early) */
-const FACE=17.5,SINK=FACE/32+.13;
-const open=(x,y,E)=>line(x,y,E)||line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E));
-/* that low wall once more, half clear, over whoever stands behind it. wx, wy = the feet in the painting, X, Y = on the screen; get(cx, cy) = a painted piece {c, s} */
+/* where feet may go: the painted floor, and at the near edge on behind the wall there. That wall counts as taller than a hero: the feet get DEEP px behind its top,
+   so that the whole body is behind it (one tile = 2*HH = 32 px straight down; the hero is stopped .13 tile early). Where the next way lies close below, its own wall
+   stands there: no further than the foot of the painted face, FACE px */
+const FACE=17.5,DEEP=62,SINK=FACE/32+.13,SINK2=DEEP/32+.13;
+const open=(x,y,E)=>line(x,y,E)||line(x-SINK,y-SINK,E)&&(!line(x+.5,y+.5,E)/* a thin wall between two ways stays shut, a notch in one railing does not */||line(x-.25,y+.25,E)||line(x+.25,y-.25,E))
+  ||(line(x-SINK2,y-SINK2,E)||line(x-1.3,y-1.3,E))&&!line(x+.5,y+.5,E)&&!line(x+1,y+1,E)&&!line(x+1.6,y+1.6,E);
+/* that wall once more, mostly clear, over everyone who stands behind it: the wall there turns see-through. All bodies in one go, so that it does not add up where they overlap.
+   at = [[wx, wy]..] the feet in the painting, ox, oy = from the painting to the screen; get(cx, cy) = a painted piece {c, s} */
+const PR=50,PU=62,PD=18,BACK=90;/* how far the clear spot reaches to the sides, up and down from the feet */
 const KB=new Map();
-function veil(c,wx,wy,X,Y,get){const l=wx-26,r=wx+26,t=wy-30,b=wy+24;
-  for(let cy=Math.floor(t/GCH);cy*GCH<b;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<r;cx++){const L=KB.get(cx+','+cy),im=L&&get(cx,cy);if(!im)continue;let any=false;
-    c.save();c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(x1<l-9||x0>r+9||Math.max(y0,y1)<t||Math.min(y0,y1)>b)continue;const k=x1-x0>.3?Math.max(0,Math.min(1,(wx-x0)/(x1-x0))):.5;if(y0+(y1-y0)*k+FACE+5<wy-1)continue;any=true;
-      /* its face (and 5 px under it, where the soles are), then its top; both wound the same way round, so that they add up */
-      c.moveTo(x0-.5-wx+X,y0-1-wy+Y);c.lineTo(x1+.5-wx+X,y1-1-wy+Y);c.lineTo(x1+.5-wx+X,y1+FACE+5-wy+Y);c.lineTo(x0-.5-wx+X,y0+FACE+5-wy+Y);c.closePath();
-      const q=[[x0,y0],[x1,y1],[x1+nx*9,y1+ny*6],[x0+nx*9,y0+ny*6]];if((x1-x0)*ny*6-(y1-y0)*nx*9<0)q.reverse();q.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]-wx+X,p[1]-wy+Y));c.closePath()}
-    if(any){c.clip();const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(r,cx*GCH+GCH)-x,h=Math.min(b,cy*GCH+GCH)-y;c.globalAlpha*=.3;c.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,x-wx+X,y-wy+Y,w,h)}c.restore()}}
+/* one piece of it: its face (and the rocks under it, down to the soles), then its top; both wound the same way round, so that they add up */
+function strip(c,x0,y0,x1,y1,nx,ny){c.moveTo(x0-.5,y0-1);c.lineTo(x1+.5,y1-1);c.lineTo(x1+.5,y1+DEEP+PD);c.lineTo(x0-.5,y0+DEEP+PD);c.closePath();
+  const q=[[x0,y0],[x1,y1],[x1+nx*9,y1+ny*6],[x0+nx*9,y0+ny*6]];if((x1-x0)*ny*6-(y1-y0)*nx*9<0)q.reverse();q.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0],p[1]));c.closePath()}
+function veil(c,at,ox,oy,get){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const[x,y]of at){l=Math.min(l,x-PR);r=Math.max(r,x+PR);t=Math.min(t,y-DEEP-16);b=Math.max(b,y+PD)}
+  for(let cy=Math.floor(t/GCH);cy*GCH<b;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<r;cx++){const L=KB.get(cx+','+cy),im=L&&get(cx,cy);if(!im)continue;const X0=cx*GCH,Y0=cy*GCH,B=at.filter(p=>p[0]+PR>X0&&p[0]-PR<X0+GCH&&p[1]+PD>Y0&&p[1]-DEEP-16<Y0+GCH);if(!B.length)continue;
+    c.save();c.translate(ox,oy);c.beginPath();for(const[x,y]of B)c.rect(x-PR,y-DEEP-16,PR*2,DEEP+16+PD);c.clip();
+    let any=false;c.beginPath();for(const[x0,y0,x1,y1,nx,ny]of L){if(!B.some(([x,y])=>x1>x-PR-9&&x0<x+PR+9&&Math.min(y0,y1)<y+PD&&Math.max(y0,y1)+DEEP+PD>y-DEEP-16))continue;any=true;
+      strip(c,x0,y0,x1,y1,nx,ny)}
+    if(any){c.clip();const x=Math.max(l,X0),y=Math.max(t,Y0),w=Math.min(r,X0+GCH)-x,h=Math.min(b,Y0+GCH)-y;c.globalAlpha*=.3;c.drawImage(im.c,(x-X0)*im.s,(y-Y0)*im.s,w*im.s,h*im.s,x,y,w,h)}c.restore()}}
+/* the floor that goes on behind the wall, seen through it: a soft round spot, taken from the floor BACK px further in.
+   crowd: for a monster, made once per 24 x 12 px place and kept, so that a crowd at the wall stays cheap */
+let PC=null,PM=null;const PK=new Map(),spot=()=>{const c=document.createElement('canvas');c.width=PR*4;c.height=(PU+PD)*2;return c};
+function patch(c,wx,wy,ox,oy,get,crowd){const S=2,W=PR*2,H=PU+PD;let PC1=PC,key,im0;if(crowd){wx=Math.round(wx/24)*24;wy=Math.round(wy/12)*12;key=wx+','+wy;im0=get(Math.floor(wx/GCH),Math.floor((wy-BACK)/GCH));const k=PK.get(key);
+    if(k&&k.im0===im0&&k.im0c===(im0&&im0.c)){c.drawImage(k.c,wx-PR+ox,wy-PU+oy,W,H);return}if(PK.size>60)PK.delete(PK.keys().next().value);PC1=spot()}
+  if(!PM){PC=spot();PC1=PC1||PC;PM=spot();
+    const m=PM.getContext('2d');m.scale(PR*S,H/2*S);m.translate(1,1);const q=m.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'#000');q.addColorStop(.6,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=q;m.fillRect(-1,-1,2,2)}
+  const g=PC1.getContext('2d'),l=wx-PR,t=wy-PU-BACK;g.globalCompositeOperation='copy';
+  for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const im=get(cx,cy);if(!im)return;const x=Math.max(l,cx*GCH),y=Math.max(t,cy*GCH),w=Math.min(l+W,cx*GCH+GCH)-x,h=Math.min(t+H,cy*GCH+GCH)-y;
+    g.drawImage(im.c,(x-cx*GCH)*im.s,(y-cy*GCH)*im.s,w*im.s,h*im.s,(x-l)*S,(y-t)*S,w*S,h*S);g.globalCompositeOperation='source-over'}
+  /* floor only: where that place has a wall of its own, leave it out */
+  g.globalCompositeOperation='destination-out';for(let cy=Math.floor(t/GCH);cy*GCH<t+H;cy++)for(let cx=Math.floor(l/GCH);cx*GCH<l+W;cx++){const L=KB.get(cx+','+cy);if(!L)continue;g.save();g.scale(S,S);g.translate(-l,-t);g.beginPath();let n=0;
+    for(const e of L)if(e[2]>l-9&&e[0]<l+W+9&&Math.min(e[1],e[3])<t+H+6&&Math.max(e[1],e[3])>t-DEEP-PD){strip(g,...e);n++}if(n)g.fill();g.restore()}
+  g.globalCompositeOperation='destination-in';g.drawImage(PM,0,0);if(crowd)PK.set(key,{c:PC1,im0,im0c:im0&&im0.c});c.drawImage(PC1,l+ox,wy-PU+oy,W,H)}
 
 /* E: D, T, O, DUN, N, HW, HH, OX, CAVE, STONE, end (first row of the floor below), GS, stairs [[x,y]..], fx.GTX (the field's ground pictures) */
 function* paint(g,E){
@@ -240,7 +260,7 @@ const img=(c,k,X,Y)=>c.drawImage(IM[k],X-96,Y-159,192,212);
 /* the live flames of the wall fires. x0, y0: ground point at the screen's corner */
 function fires(c,x0,y0,W,H,t,lights){let n=0;for(const[a,b,k]of FL){const x=a-x0,y=b-y0;if(x<-20||y<-30||x>W+20||y>H+30)continue;const p=(a*7+b*3)%19;c.save();c.translate(x,y);const z=k?1.5:1.15;c.scale(z,z);flame(c,0,0,t,p);if(k){flame(c,-2.6,.6,t*.9+2,p+1);flame(c,2.8,.6,t*1.1+4,p+2)}c.restore();
   for(let q=0;q<2;q++){const u=(t*.7+q*.5+p*.13)%1;c.fillStyle=`rgba(255,176,84,${(1-u)*.8})`;c.fillRect(x+Math.sin(t*2+q*3+p)*(1+u*4),y-10-u*20,1.2,1.2)}if(++n<7)lights.push([x,y-4,46,'255,160,72',.2])}}
-window.DK1={on:ON,fires,ready:()=>ok,paint,open,line,veil,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
+window.DK1={on:ON,fires,ready:()=>ok,paint,open,line,veil,patch,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
   up:()=>!!(ON&&IM.up.ok&&IM.uprail.ok),down:()=>!!(ON&&IM.down.ok&&IM.downl.ok&&IM.downr.ok),
   drawUp(c,X,Y,t,lights){img(c,'up',X,Y);LAMP.forEach(([a,b],k)=>{const f=flame(c,X+a,Y+b,t,k);lights.push([X+a,Y+b-5,58,'255,170,80',.26*f])});lights.push([X+20,Y-82,70,'236,232,206',.26]);return Y-136},
   rail(c,X,Y,t){img(c,'uprail',X,Y);flame(c,X+LAMP[1][0],Y+LAMP[1][1],t,1)},

@@ -1,4 +1,4 @@
-/* 강화 주문서: 상점에서 팔지 않고 몬스터가 떨어뜨리는지 확인 (B-273). 서버와 저장 데이터는 쓰지 않음.
+/* 강화 주문서: 상점에서 팔지 않고 몬스터가 떨어뜨리는지 확인 (B-275). 서버와 저장 데이터는 쓰지 않음.
    실행: NODE_PATH=$(npm root -g) node tools/scroll_drop_check.js [port|land|pc]   화면 저장: SHOT=폴더 */
 const{chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 const k="requestAnimationFrame(loop);\n$('nameIn').value",html=fs.readFileSync(root+'/index.html','utf8').replace(k,()=>"requestAnimationFrame(loop);window.__EV=c=>eval(c);\n$('nameIn').value");

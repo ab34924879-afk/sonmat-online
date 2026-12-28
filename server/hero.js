@@ -107,7 +107,9 @@ module.exports=class Hero{
   /* 기사 보완 (world/knight5.js): 방패 막기와 세 번째 타격은 서버가 셈하고, 짧은 돌진은 서버가 허락한 만큼만 빨라진다 */
   kn5E(w){const V=this.V,h=this;return{P:{cls:this.P.cls,dead:!this.alive,x:this.P.x,y:this.P.y,get hp(){return V?V.hp:0},set hp(v){if(V)V.hp=v}},R:Math.random,maxHp:this.stat.maxHp(),shield:!!this.INV.eq.sh,float(x,y,t){h.send({k:'kn5',w,x:+x.toFixed(2),y:+y.toFixed(2)})}}}
   run(id){const R=this.room,t=R.time,m=R.byId.get(id),K=this.kn5;if(this.P.cls!=='knight'||!this.alive||t<(this.lcd.run||0)||!m||m.dead||m.lay!==this.P.lay||hyp(m.x-this.P.x,m.y-this.P.y)<K.FAR-.9/* 소식이 오는 동안 좁혀진 만큼 */||hyp(m.x-this.P.x,m.y-this.P.y)>20){R.reject(this,'run','쓸 수 없는 돌진');return}
-    this.lcd.run=t+K.WAIT*.92;this.ext=Math.min(9,this.ext+W.speed*this.P.spdMul*this.P.mvMul*(K.MUL-1)*(K.RUN+.05))}
+    this.lcd.run=t+K.WAIT*.92;this.lend(W.speed*this.P.spdMul*this.P.mvMul*(K.MUL-1)*(K.RUN+.05))}
+  /* 걷기보다 더 갈 수 있는 거리를 빌려준다. 2초 안에 쓰지 않으면 없어진다: 모아 두었다가 한꺼번에 멀리 가지 못한다 */
+  lend(n){this.ext=Math.min(9,this.ext+n);this.extT=this.room.time+2}
   /* ---------- 걷기: 기기가 말한 자리까지 서버가 직접 걸어 본다 ---------- */
   /* 기기가 말한 상태: 쓰러짐, 배. 걸어도 되면 true
      한 번 쓰러지면 마을에서만 일어난다. 배는 선착장에서만 타고 그 배가 닿는 선착장에서만 내린다: 맞기 직전에만 켜서 피하거나 멀리 옮겨 갈 수 없다 */
@@ -127,13 +129,13 @@ module.exports=class Hero{
     if(hyp(x-P.x,y-P.y)>this.speed()*1.8+this.ext+1.2){this.room.reject(this,'move','너무 먼 이동',{x,y});this.correct();return}
     if(hyp(x-l[0],y-l[1])<.004)return;q.push([x,y]);if(q.length>60)q.splice(0,q.length-60)}
   correct(){this.path.length=0;this.stuck=0;this.fix=(this.fix+1)&255;this.send({k:'pos',x:+this.P.x.toFixed(3),y:+this.P.y.toFixed(3),l:this.P.lay,i:this.fix});this.room.stat.fix++}
-  walk(dt){const{P,S,path}=this,v=this.speed()/1.15*(this.P.learn.includes('wind')||this.P.cls==='elf'?1.06:1.03);/* 오래 걸으면 제 빠르기 (바람의 가호는 10초에 2초), 늦게 온 소식은 1초 남짓까지 몰아서 따라잡는다 */this.bud=Math.min(this.bud+v*dt,v*1.15);if(!path.length){this.stuck=0;return}let left=this.bud+this.ext,used=0,moved=0;
+  walk(dt){if(this.ext&&this.room.time>this.extT)this.ext=0;const{P,S,path}=this,v=this.speed()/1.15*(this.P.learn.includes('wind')||this.P.cls==='elf'?1.06:1.03);/* 오래 걸으면 제 빠르기 (바람의 가호는 10초에 2초), 늦게 온 소식은 1초 남짓까지 몰아서 따라잡는다 */this.bud=Math.min(this.bud+v*dt,v*1.15);if(!path.length){this.stuck=0;return}let left=this.bud+this.ext,used=0,moved=0;
     while(path.length&&left>1e-4){const q=path[0],dx=q[0]-P.x,dy=q[1]-P.y,L=hyp(dx,dy);if(L<.004){path.shift();continue}const s=Math.min(L,left),x=P.x,y=P.y;S.hero(dx/L*s,dy/L*s,.26,dt);const g=hyp(P.x-x,P.y-y);left-=s;used+=s;moved+=g;if(hyp(q[0]-P.x,q[1]-P.y)<.02){path.shift();continue}if(g<s*.6||s<L){if(path.length>1&&g<s*.6)path.shift();else break}}
     const b=Math.min(this.bud,used);this.bud-=b;this.ext=Math.max(0,this.ext-(used-b));const e=path.length?hyp(path[path.length-1][0]-P.x,path[path.length-1][1]-P.y):0;
     if(e>.1&&moved<this.speed()*dt*.3){this.stuck+=dt;if(e>.25&&this.stuck>.2||this.stuck>.7)this.correct()}else this.stuck=0}
   /* 돌격, 물러나기, 순간이동은 걷기보다 빠르다: 그 직업이 그 간격으로만 */
   leap(k,x,y){const L=LEAP[k],t=this.room.time;if(!L||this.P.cls!==L.cls||t<(this.lcd[k]||0)||this.V&&!(this.V.cd['sk:'+k]>t+1)){this.room.reject(this,'leap','쓸 수 없는 이동 스킬 '+k);return}this.lcd[k]=t+L.cd*.92;
-    if(k!=='blink'){this.ext=Math.min(9,this.ext+L.len);return}const P=this.P;if(!(isFinite(x)&&isFinite(y))||hyp(x-P.x,y-P.y)>L.len+.8||!this.F.free(x,y,.2,false)){this.room.reject(this,'leap','순간이동할 수 없는 곳');this.correct();return}this.path.length=0;P.x=x;P.y=y;if(!this.S.room(x,y)){this.setDown(x,y);this.correct()}}
+    if(k!=='blink'){this.lend(L.len);return}const P=this.P;if(!(isFinite(x)&&isFinite(y))||hyp(x-P.x,y-P.y)>L.len+.8||!this.F.free(x,y,.2,false)){this.room.reject(this,'leap','순간이동할 수 없는 곳');this.correct();return}this.path.length=0;P.x=x;P.y=y;if(!this.S.room(x,y)){this.setDown(x,y);this.correct()}}
   /* 몸이 겹치지 않는 가장 가까운 빈자리에 내려선다 */
   setDown(x,y){const P=this.P,near=[...this.room.heroes.values()].filter(h=>h!==this&&!h.gone&&!h.voy&&h.P.lay===P.lay&&hyp(h.P.x-x,h.P.y-y)<15),ok=(a,b)=>this.F.free(a,b,.26,false)&&!near.some(h=>hyp(h.P.x-a,h.P.y-b)<.8)/* 다른 유저와도 겹치지 않게 */&&!this.room.bodyAt(P.lay,a,b,this);for(let r=0;r<14;r+=.25)for(let i=0,n=r?Math.ceil(r*12):1;i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y)){P.x=X;P.y=Y;return true}}P.x=x;P.y=y;return false}
   /* 계단, 귀환, 부활, 배: 층이 바뀌거나 마을로 가는 것만 */

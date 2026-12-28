@@ -304,7 +304,8 @@ let rel=0;/* counts every place given back */const FULL=new Map();/* kind of mon
 const VACP=[0,0];/* the place at the front that was given up last */
 /* where somebody last stood at the front: a gap that is just wide enough is found there at once, however the search happens to lie */
 const LEFT=[],DEATH=[];
-const free_=m=>{const s=m._sp;s.assist=null;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0;s.calm=0};
+S.falls=0;/* how many of the ring have fallen: the way to a picked monster is looked at again (index.html, wayB) */
+const free_=m=>{const s=m._sp;s.assist=null;if(s.h||s.g)rel++;if(s.h===1){vac++;VACP[0]=m.x;VACP[1]=m.y;if(m.dead&&!m.t.ranged&&!s.air&&(m.lay==null||m.lay===layer)){S.falls++;DEATH.push([m.x,m.y,now+4,layer,G.P.x,G.P.y]);if(DEATH.length>6)DEATH.shift()}if(!m.t.ranged){if(LEFT.length>5)LEFT.shift();LEFT.push([m.x,m.y,now+15])}}if(s.h||s.g)ver++;s.h=0;s.g=null;s.way=null;s.out=0;s.tight=0;s.calm=0};
 const wipe=m=>{const s=m._sp;free_(m);s.no=0;s.stop=0;s.bl=0;s.yu=0;s.cl=0;s.v=0};
 /* may m have the ground (px,py: its side there) at (x,y): on open ground, on nobody who stands, on no landing place. 0: yes, else what is wrong: 1 not a number, 2 wall, 3 a body, 4 a landing place */
 function wrong(m,x,y,px,py){if(!(isFinite(x)&&isFinite(y)&&isFinite(px)&&isFinite(py)))return 1;if(!G.free(x,y))return 2;const sk=SKIP;SKIP=null;const Q=near(x,y,NR(m),NB);SKIP=sk;for(const o of Q)if(o!==m&&stands(o)&&sep(x,y,px,py,o.x,o.y,o._sp.px,o._sp.py)<need(m,o)-.05)return 3;for(const o of AIR){const g=o._sp.g;if(o!==m&&g&&sep(x,y,px,py,g[0],g[1],g[2],g[3])<need(m,o)-.05)return 4}return 0}

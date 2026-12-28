@@ -1,0 +1,7 @@
+/* node trace.js 종류 마릿수 출력 : 앞자리 한 마리를 처치한 뒤 0.2초마다 자리 예약과 거리 (기사, 캐릭터 가만히) */
+const L=require('/tmp/w24/tools/r21/lib'),fs=require('fs');const[,,type,n,OUT]=process.argv;
+(async()=>{const S=await L.serve('/tmp/w24');const O=await L.open(S.port,`cls=knight&g=m&lv=30&enh=3&gfx=0&drsmin=1&space=e12`,{seed:1});
+const r=await O.p.evaluate(([type,n])=>{window.requestAnimationFrame=()=>0;const G=QA.G,P=G.P,q=x=>window.__qa(x),dt=1/30;window.__dt=dt;QA.clear();q('mobs.length=0');QA.crowd(+n,type);const M=G.mobs.filter(m=>m.qa);const st=k=>{for(let i=0;i<k;i++){P.hp=G.maxHp();q('update(window.__dt)')}};st(600);const out=[];
+ for(let e=0;e<8;e++){const F=M.filter(m=>!m.dead&&m._sp.h===1);if(!F.length)break;const d=F[0];window.__m=d;const ev={죽은자리:[+(d.x-P.x).toFixed(2),+(d.y-P.y).toFixed(2)],줄:[]};q('kill(window.__m)');const F0=new Set(F);let ok=null;
+  for(let f=1;f<=240;f++){st(1);d.resp=1e9;const N=M.filter(m=>!m.dead&&!F0.has(m)&&(m._sp.h===1||m._sp.g&&m._sp.k===1));if(f%6===0)ev.줄.push([+(f*dt).toFixed(1),N.map(m=>[M.indexOf(m),m._sp.h,+Math.hypot(m.x-P.x,m.y-P.y).toFixed(2),m._sp.g?+Math.hypot(m.x-m._sp.g[0],m.y-m._sp.g[1]).toFixed(2):null])]);if(ok==null&&N.some(m=>m._sp.h===1)){ok=+(f*dt).toFixed(2);break}}ev.다시찬초=ok;out.push(ev);st(90)}return out},[type,n]);
+fs.writeFileSync(OUT,JSON.stringify(r));for(const e of r)console.log(e.다시찬초,JSON.stringify(e.죽은자리),JSON.stringify(e.줄).slice(0,900));await O.b.close();S.close()})().catch(e=>{console.log(e);process.exit(1)});

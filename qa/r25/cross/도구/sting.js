@@ -1,0 +1,10 @@
+/* node sting.js 출력 빌드폴더 엔진 : 실제 전갈 무리에게 60초 둘러싸였을 때 독침이 맞는 간격과 사라진 독 피해. 기사, 가만히, HP 채움 */
+const L=require('/tmp/w24/tools/r21/lib'),fs=require('fs');const[,,OUT,dir,eng]=process.argv;
+(async()=>{const S=await L.serve(dir);const O=await L.open(S.port,`cls=knight&g=m&lv=30&enh=3&gfx=0&drsmin=1${eng!='-'?'&space='+eng:''}`,{seed:1});
+for(const type of['scorp','bscorp'])for(const n of[1,5,10,20,40])for(const seed of[1,2,3]){const r=await O.p.evaluate(([type,n,seed])=>{window.requestAnimationFrame=()=>0;let s=seed;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const G=QA.G,P=G.P,q=x=>window.__qa(x),dt=1/30;window.__dt=dt;
+ if(!window.WQ){window.WQ=1;window.__qa('('+(()=>{const h=hurt;hurt=function(m,k,g){const b=P.hp,r=h.apply(this,arguments);window.HH&&window.HH(m,k,b-P.hp);return r}}).toString()+')()')}
+ QA.clear();q('mobs.length=0;eproj.length=0;TELE.length=0');P.dead=false;P.dot=null;P.hp=G.maxHp();const made=QA.crowd(n,type);let ticks=0,poi=0,dir=0,st=[],on=0,t=0,ref=null,ideal=0,acc=0,left=0,last=null;window.HH=(m,k,d)=>{dir+=d;if(k===.9)last=t};
+ for(let f=0;f<1800;f++){t=f*dt;P.hp=G.maxHp();const o=P.dot,d0=o?o.dps:0;P.psnF=0;last=null;q('update(window.__dt)');if(P.dot)on+=dt;if(P.psnF>.9){ticks++;poi+=d0}if(P.dot&&P.dot!==o)st.push(t);
+  /* 견줌: 남은 시간은 새로 4초가 되지만 1초 세기는 이어지는 경우 */if(P.dot&&P.dot!==o)left=4;if(left>0){acc+=dt;left-=dt;if(acc>=1-1e-9){acc-=1;ideal++}if(left<=1e-9){left=0;acc=0}}}window.HH=null;const g=[];for(let i=1;i<st.length;i++)g.push(+(st[i]-st[i-1]).toFixed(2));g.sort((a,b)=>a-b);
+ return{수:made,독이새로걸린수:st.length,'1초안에다시걸린비율':g.length?+(g.filter(x=>x<1).length/g.length).toFixed(2):null,간격중앙초:g[g.length>>1]??null,중독이었던초:+on.toFixed(1),실제독틱:ticks,세기가이어졌다면:ideal,독피해:poi,직접피해:Math.round(dir)}},[type,n,seed]);const o={빌드:L.commit(dir),엔진:eng,종류:type,시드:seed,...r};fs.appendFileSync(OUT,JSON.stringify(o)+'\n');if(seed===1)console.log(JSON.stringify(o))}
+await O.b.close();S.close()})().catch(e=>{console.log(e);process.exit(1)});

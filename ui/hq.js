@@ -27,7 +27,8 @@
      it now sizes itself from the window height in CSS (index.html, 'b426 PC'), which also keeps its canvases sharp. */
   /* b427: server select left out too; ui/pcentry.css sizes it from the window height over its own wide painting */
   const IDS=['login'];let q=0;
-  function fit(){q=0;const B=document.body,pc=!B.classList.contains('touch')&&innerWidth>=900&&innerHeight>=560;
+  /* this file runs in <head>: a resize before <body> has been read found no body and threw. Nothing can be sized yet then; go() below fits once the page is read */
+  function fit(){q=0;const B=document.body;if(!B)return;const pc=!B.classList.contains('touch')&&innerWidth>=900&&innerHeight>=560;
     for(const id of IDS){const ov=document.getElementById(id);if(!ov)continue;const box=ov.querySelector(':scope>.box');if(!box)continue;
       if(!pc||ov.hidden){if(box.style.zoom)box.style.zoom='';continue}
       /* wide monitors: the login form splits in two, crest and title on the left, the sign-in panel on the right */

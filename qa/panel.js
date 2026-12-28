@@ -60,17 +60,22 @@ const HUNT=[
 const TOWNS=[['솔빛 마을',139.5,141.5],['여명의 마을',300,306],['바람항',530.5,264],['솔빛 항구',227.5,152.5]];
 /* ---------- 성능 측정 ---------- */
 const PF={run:false};
-function pfStart(){Object.assign(PF,{run:true,fr:[],t0:performance.now(),last:0,js0:A.js,dr0:A.dr,n0:A.n,mem0:mem(),err0:QA_ERR.length,lat0:QANET.lat.length,hid:document.hidden,mb:[],q0:qual()});}
+function pfStart(){Object.assign(PF,{run:true,fr:[],lg:[],b0:BK.ms,bn:BK.n,t0:performance.now(),last:0,js0:A.js,dr0:A.dr,n0:A.n,mem0:mem(),err0:QA_ERR.length,lat0:QANET.lat.length,hid:document.hidden,mb:[],q0:qual()});}
 const qual=()=>['높음','보통','낮음'][G.lq]+' '+G.cvs.width+'x'+G.cvs.height;
 const mem=()=>performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null;
-let live=[];(function f(t){if(PF.run&&PF.last){const d=t-PF.last;if(document.hidden)PF.hid=true;else PF.fr.push(d)}PF.last=t;live.push(t);while(live.length&&t-live[0]>1000)live.shift();requestAnimationFrame(f)})(performance.now());
+/* 긴 프레임이 언제, 무엇을 하다 나왔는지 (빌드 696 끊김 조사). 3D 굽기 = HERO3D.pump 에 든 시간. 게임 동작은 그대로이고 시간만 잼.
+   Chrome Performance 의 Timings 줄에는 8ms 넘은 작업만 '검수:...' 이름으로 남음 */
+const BK={ms:0,n:0};{const H=window.HERO3D,p0=H&&H.pump;if(p0)H.pump=function(){const t=performance.now();try{return p0.apply(this,arguments)}finally{const d=performance.now()-t;if(d>.3){BK.ms+=d;BK.n++}if(d>8)mark('검수:3D 굽기',t)}}}
+function mark(n,t){try{performance.measure(n,{start:t,end:performance.now()})}catch(e){}}
+let w0=[0,0,0],w1=[0,0,0],c0=[0,0,0];
+let live=[];(function f(t){{const c=[A.js,A.dr,BK.ms],w=c.map((x,i)=>x-c0[i]);c0=c;w0=w1;w1=w}if(PF.run&&PF.last){const d=t-PF.last;if(document.hidden)PF.hid=true;else{PF.fr.push(d);if(d>=30&&PF.fr.length>2&&PF.lg.length<200)PF.lg.push([+((performance.now()-PF.t0)/1000).toFixed(2),+d.toFixed(1),...w0.map((x,i)=>+Math.max(x,w1[i]).toFixed(1))])}}PF.last=t;live.push(t);while(live.length&&t-live[0]>1000)live.shift();requestAnimationFrame(f)})(performance.now());
 setInterval(()=>{if(PF.run)PF.mb.push(G.near(12))},500);
 let gpu='';try{const c=document.createElement('canvas'),g=c.getContext('webgl'),x=g&&g.getExtension('WEBGL_debug_renderer_info');gpu=g?String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):'WebGL 없음';g&&g.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){gpu='확인 불가'}
 const ENG=()=>window.SPACE&&SPACE.on?'켜짐 ('+SPACE.mode+')':'꺼짐 (정식 게임과 같음)';
 const SOFT=/swiftshader|llvmpipe|software|basic render/i.test(gpu);
 function pfStop(name){PF.run=false;const a=PF.fr.slice(2).sort((x,y)=>x-y),s=a.reduce((x,y)=>x+y,0),k=p=>a.length?+a[Math.min(a.length-1,Math.floor(a.length*p))].toFixed(1):null,n1=Math.max(1,Math.ceil(a.length*.01)),lo=a.slice(-n1).reduce((x,y)=>x+y,0)/n1,n=Math.max(1,A.n-PF.n0);
   const r={시험:name||'직접 측정',초:+((performance.now()-PF.t0)/1000).toFixed(1),프레임수:a.length,평균FPS:a.length?+(1000*a.length/s).toFixed(1):null,하위1퍼센트FPS:a.length?+(1000/lo).toFixed(1):null,프레임중앙값ms:k(.5),프레임p95ms:k(.95),프레임p99ms:k(.99),최장프레임ms:a.length?+a[a.length-1].toFixed(1):null,끊김50ms이상:a.filter(x=>x>=50).length,끊김100ms이상:a.filter(x=>x>=100).length,
-    게임계산ms:+((A.js-PF.js0)/n).toFixed(2),그리기ms:+((A.dr-PF.dr0)/n).toFixed(2),메모리MB:mem(),메모리변화MB:mem()==null?null:+(mem()-PF.mem0).toFixed(1),주변몬스터평균:PF.mb.length?+(PF.mb.reduce((x,y)=>x+y,0)/PF.mb.length).toFixed(1):G.near(12),화질처음:PF.q0,화질끝:qual(),통신:QANET.stats(),새오류:QA_ERR.slice(PF.err0)};
+    게임계산ms:+((A.js-PF.js0)/n).toFixed(2),그리기ms:+((A.dr-PF.dr0)/n).toFixed(2),메모리MB:mem(),메모리변화MB:mem()==null?null:+(mem()-PF.mem0).toFixed(1),주변몬스터평균:PF.mb.length?+(PF.mb.reduce((x,y)=>x+y,0)/PF.mb.length).toFixed(1):G.near(12),화질처음:PF.q0,화질끝:qual(),통신:QANET.stats(),새오류:QA_ERR.slice(PF.err0),굽기3D:{횟수:BK.n-PF.bn,합계ms:+(BK.ms-PF.b0).toFixed(1)},긴프레임30ms이상_초_ms_계산_그리기_굽기:PF.lg};
   if(PF.q0!=qual())r.화질주의='재는 동안 게임이 화질을 스스로 바꿨어요. 마릿수끼리 비교하려면 주소에 gfx=0&drsmin=1 을 붙여 화질을 고정해 주세요.';
   const slow=r.평균FPS!=null&&r.평균FPS<20;r.성능판정=gpu=='WebGL 없음'||gpu=='확인 불가'||SOFT||slow||PF.hid?'성능 측정 불가 ('+[gpu=='WebGL 없음'?'WebGL 없음':SOFT?'소프트웨어 그리기':'',slow?'20 FPS 아래라 게임이 실제 시간의 '+Math.round((r.평균FPS||0)*5)+'%로 흐름':'',PF.hid?'화면 가려짐':''].filter(Boolean).join(', ')+')':'측정함';if(PF.hid)r.주의='측정 중 화면이 가려졌어요. 다시 재 주세요.';if(SOFT)r.참고='이 브라우저는 그래픽 장치 없이 소프트웨어로 그려요. FPS를 실제 PC나 휴대폰의 값으로 보면 안 돼요.';return r}
 /* ---------- 집단 전투 ---------- */
@@ -133,13 +138,15 @@ const KEY='qa-auto',load=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)|
 let last=null,busy=false;
 const env=()=>({빌드:String(window.SONMAT_BUILD),시각:new Date().toISOString(),방식:LOCAL?'가짜 서버':'시험 서버(sonmat-test)',직업:G.P.cls,레벨:G.P.lv,화면:innerWidth+'x'+innerHeight+' ×'+devicePixelRatio,그래픽:gpu,WebGL:gpu=='WebGL 없음'?'없음 (3D 대신 2D 그림으로 대체)':gpu=='확인 불가'?'확인 불가':'있음',소프트웨어그리기:SOFT||gpu=='WebGL 없음',몬스터공간엔진:ENG(),브라우저:navigator.userAgent});
 function show(o){if(window.QA_MORE)QA_MORE(o);last=o;$('qaOut').textContent=JSON.stringify(o,null,1);$('qaRes').hidden=false}
-function verdict(o){o.환경=env();const b=(o.기능||[]).filter(x=>x.결과=='실패').length,n=(o.기능||[]).length,c=(o.기능||[]).filter(x=>x.보정결과=='실패').length;o.요약=(n?`기능 ${n-b}/${n} 통과`+(c!=b?` (느린 화면을 감안하면 ${n-c}/${n})`:''):'')+(o.성능&&o.성능.length?`${n?', ':''}성능 ${o.성능.length}회 측정`:'')+`, 오류 ${o.오류.length}개, 정식 서버 접속 시도 ${o.정식서버차단.length}번`;document.title='QA 끝 · '+o.요약;document.body.dataset.qa='done';show(o);say(o.요약)}
+function verdict(o){o.환경=env();const b=(o.기능||[]).filter(x=>x.결과=='실패').length,n=(o.기능||[]).length,c=(o.기능||[]).filter(x=>x.보정결과=='실패').length;o.요약=(n?`기능 ${n-b}/${n} 통과`+(c!=b?` (느린 화면을 감안하면 ${n-c}/${n})`:''):'')+(o.성능&&o.성능.length?`${n?', ':''}성능 ${o.성능.length}회 측정`:'')+`, 오류 ${o.오류.length}개, 정식 서버 접속 시도 ${o.정식서버차단.length}번`;document.title='QA 끝 · '+o.요약;document.body.dataset.qa='done';sessionStorage.removeItem('qa-once:'+location.search);show(o);say(o.요약)}
+/* ?order=40,20,10,5 : 마릿수 순서를 바꿔 '첫 전투'와 '마릿수'의 영향을 나눠 봄. 없으면 예전과 같은 5,10,20,40 */
+const ORDER=(o=>o.length?o:[5,10,20,40])((qs.get('order')||'').split(',').map(Number).filter(n=>n>=1&&n<=40).slice(0,8));
 /* what: all | func | crowd. 재접속 시험은 화면을 정말로 새로 불러온 뒤 이어서 함 */
 async function auto(what='all',o={}){if(busy)return;busy=true;document.title='QA 진행 중';document.body.dataset.qa='run';const S=o.resume||{what,sec:o.sec||20,type:o.type||'',res:{환경:env(),기능:[],성능:[],오류:[],정식서버차단:[]},step:'func'};const R=S.res;
   try{if(S.step=='func'){if(what!='crowd')for(const[n,f,loc]of T){if(loc&&!LOCAL)continue;say('시험 중: '+n);const e0=QA_ERR.length,t=performance.now();LATE=[];TRACE=[];const g0=A.gt,n0=A.n;let r;try{r={시험:n,결과:'통과',내용:await f()}}catch(e){r={시험:n,결과:'실패',내용:String(e&&e.message||e)}}r.보정결과=r.결과;if(LATE.length){r.늦음=LATE;if(r.결과=='통과'){r.결과='실패';r.원인='기능은 끝까지 됨. 화면이 느려 정해진 실제 초를 넘김'}}if(TRACE.length)r.과정=TRACE;QANET.setFault('');clear();if(G.uiOpen)G.closeUI();if(QA_ERR.length>e0){r.오류=QA_ERR.slice(e0);r.결과=r.보정결과='실패'}r.게임초=+(A.gt-g0).toFixed(1);r.FPS=+((A.n-n0)*1000/(performance.now()-t)).toFixed(1);r.초=+((performance.now()-t)/1000).toFixed(1);R.기능.push(r);show(R)}
       if(what!='crowd'){town();G.save();await G.CLOUD.push(false,true);S.step='back';S.want=inv(slotRaw(myRaw()));R.오류.push(...QA_ERR);R.정식서버차단.push(...QANET.blocked);put(S);say('재접속 시험: 화면을 다시 불러와요');await sleep(300);location.reload();return}S.step='crowd'}
     if(S.step=='back'){await sleep(1500);const now=inv(slotRaw(myRaw())),mem=JSON.stringify([G.P.gold,G.P.lv]),w=JSON.parse(S.want),good=now==S.want&&mem==JSON.stringify([w[0],w[9]]);R.기능.push({시험:'재접속',결과:good?'통과':'실패',보정결과:good?'통과':'실패',내용:good?'화면을 새로 불러온 뒤 금화, 장비, 창고, 주문서, 레벨이 같음':'전 '+S.want+' / 뒤 '+now});S.step='crowd';put(null);show(R)}
-    if(S.what!='func')for(const n of[5,10,20,40]){say(`집단 전투 ${n}마리 (${S.sec}초)`);R.성능.push(await crowdTest(n,S.type||typeSel(),S.sec));show(R)}
+    if(S.what!='func')for(const n of ORDER){say(`집단 전투 ${n}마리 (${S.sec}초)`);R.성능.push(await crowdTest(n,S.type||typeSel(),S.sec));show(R)}
   }catch(e){R.오류.push('검수 도구 오류: '+(e&&e.stack||e))}
   R.오류.push(...QA_ERR);R.정식서버차단.push(...QANET.blocked);clear();if(G.started)G.place(139.5,141.5);busy=false;verdict(R)}
 /* ---------- 화면 ---------- */
@@ -190,5 +197,9 @@ window.QA={G,meter,meterEnd,chaseField,auto,crowd,crowdTest,clear,perf:{start:pf
 /* 자동 시작: ?auto=all|func|crowd  ?sec=20 (집단 전투 한 번의 길이, 5~60)  ?mob=orcw */
 (async()=>{if(!await until(()=>G.started,60000)){if(qs.get('auto')){document.title='QA 실패 · 게임이 시작되지 않음'}return}
   document.body.dataset.qa='ready';const S=load();if(S){$('qaP').hidden=false;auto(S.what,{resume:S});return}
-  const a=qs.get('auto'),once='qa-once:'+location.search;if(['all','func','crowd'].includes(a)&&!sessionStorage.getItem(once)){sessionStorage.setItem(once,'1');$('qaP').hidden=false;await sleep(3000);auto(a,{sec:Math.max(5,Math.min(60,+qs.get('sec')||20)),type:qs.get('mob')})}})();
+  /* 한 번 끝난 뒤 같은 주소를 같은 창에서 다시 열면 다시 시작함. 예전에는 표시가 남아, 두 번째부터 아무 말 없이 마을에 서 있기만 했음.
+     재는 도중에 화면이 새로 불러와졌으면 저절로 다시 돌지 않고 제목으로 알림 (한 번 더 새로고침하면 시작) */
+  const a=qs.get('auto'),once='qa-once:'+location.search;if(!['all','func','crowd'].includes(a))return;
+  if(sessionStorage.getItem(once)){sessionStorage.removeItem(once);document.title='QA 중단됨 · 재는 도중에 화면이 새로 열렸어요. 새로고침하면 처음부터 다시 재요';$('qaP').hidden=false;say('재는 도중에 화면이 새로 열렸어요. 새로고침하면 다시 시작해요');return}
+  {sessionStorage.setItem(once,'1');$('qaP').hidden=false;await sleep(3000);auto(a,{sec:Math.max(5,Math.min(60,+qs.get('sec')||20)),type:qs.get('mob')})}})();
 })();

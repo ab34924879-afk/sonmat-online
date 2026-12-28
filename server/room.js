@@ -16,7 +16,7 @@ const SEAT=600e3;/* 끊긴 유저의 자리와 파티를 남겨 두는 시간 */
 module.exports=class Room{
   constructor(o={}){this.o=o;this.test=!!o.test;this.time=0;this.tickN=0;this.dt=1/30;this.t0=Date.now();this.mobs=[];this.byId=new Map();this.heroes=new Map();this.projN=0;this.dropN=0;this.logN=0;this.logs=[];this.epoch=Date.now().toString(36);this.people=new Map();this.stat={fix:0,rej:{},hits:0,kills:0,tick:[],peak:0};this.day={get night(){const s=(Date.now()/1000)%7200;return s>=3600&&s<7200}};
     this.grid=W.floors.map(()=>new Map());this.drops=new Drops();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();this.hr=[];this.dirty=new Set();this.lead=new Map();/* 파티 번호: 파티장 */this.ptySeq=0;
-    W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));this.bossTick()}
+    W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));if(o.store&&o.store.boss)for(const m of this.mobs)if(m.t.boss){const kw=o.store.boss(m.type);if(kw!=null)this.BST[m.type]={kw}}this.bossTick()}
   add(o){const t=W.MT[o.type],m={sid:o.sid,type:o.type,ti:TI.get(o.type),t,lay:o.lay,x:o.x,y:o.y,hx:o.x,hy:o.y,hp:t.hp,st:'idle',wt:Math.random()*3,tx:o.x,ty:o.y,cd:0,fl:0,dead:!!(t.boss&&!o.tmp&&!o.up),die:0,resp:0,face:1,ph:Math.random()*6,aggro:false,lunge:0,life:0,own:null,tgt:null,fresh:1,gname:o.gname,dm:null};
     this.mobs.push(m);this.byId.set(m.sid,m);this.put(m);if(m.dead)this.deadL.add(m);return m}
   /* ---------- 어디에 누가 있나 ---------- */
@@ -107,8 +107,10 @@ module.exports=class Room{
   /* ---------- 다시 태어나기 ---------- */
   spawn(m){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,act:null,ak:0,jz:0,hs:0,cd:0,slowU:0,j2r:0,path:null,slide:null,push:null,enr:false,_enr:0,skCd:undefined,sw:0,stuck:0,dm:null,dmT:null,tgt:null,fresh:1,life:m.life+1});delete m._sp;m._side=null;this.put(m);this.deadL.delete(m);this.log('spawn',{m:m.sid,type:m.type,l:m.life,x:m.x,y:m.y})}
   clear(m,r){for(const h of this.heroes.values())if(h.P.lay===m.lay&&hyp(h.P.x-m.hx,h.P.y-m.hy)<=r)return false;return true}
-  bossKilled(m){this.BST[m.type]={kw:boss.bWin(boss.bNow())};m.bossUp=false}
-  bossTick(){const now=boss.bNow(),w=boss.bWin(now),real=Date.now();for(const m of this.bosses||(this.bosses=this.mobs.filter(m=>m.t.boss&&!m.tmp))){if(m.manual)continue;const at=boss.bLast(m.type,now);
+  bossKilled(m){this.BST[m.type]={kw:boss.bWin(boss.bNow()),new:1};m.bossUp=false;this.bossSave()}
+  /* 잡힌 차례를 저장소에도 적는다. 적지 못했으면 1초마다 다시 */
+  bossSave(){const s=this.o.store;if(s&&s.boss)for(const k in this.BST){const b=this.BST[k];if(b.new)try{s.boss(k,b.kw);b.new=0}catch(e){this.stat.saveErr=(this.stat.saveErr||0)+1}}}
+  bossTick(){this.bossSave();const now=boss.bNow(),w=boss.bWin(now),real=Date.now();for(const m of this.bosses||(this.bosses=this.mobs.filter(m=>m.t.boss&&!m.tmp))){if(m.manual)continue;const at=boss.bLast(m.type,now);
       if(!m.dead&&m.bossUp){if(real-(m.lastHit||real)>boss.BIDLE){m.dead=true;m.bossUp=false;m.bAt=at;this.deadL.add(m)}}
       else if(m.dead&&now-at<boss.BIDLE&&m.bAt!==at&&(this.BST[m.type]||{}).kw!==w&&!W.floors[m.lay].town(m.hx,m.hy)&&this.clear(m,4)){this.spawn(m);m.bossUp=true;m.lastHit=real-(now-at);m.bAt=at}}}
   /* ---------- 한 틱 ---------- */

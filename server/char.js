@@ -6,7 +6,7 @@ const SLOTS=['w','sh','h','a','b','g','u','c','p','s','e','n','r1','r2'],CLS_LV=
 const GOLD_MAX=1e12,CONS_MAX=1e6;/* 넘치면 거래를 하지 않는다 (줄이지 않는다) */
 const IT=k=>{if(typeof k!=='string')return null;k=k.split('+')[0];return Object.prototype.hasOwnProperty.call(ITEMS,k)?ITEMS[k]:null};/* constructor 같은 자바스크립트 속 이름은 물건이 아니다 */
 const Char=module.exports=class Char{
-  constructor(uid,slot,d){this.uid=uid;this.slot=slot;this.d=d;this.log=[];this.dirty=false;this.name()}
+  constructor(uid,slot,d){this.uid=uid;this.slot=slot;this.d=d;this.log=[];this.dirty=false;this.tb=null/* 무기 특성 (trait.js). 이 캐릭터의 저장(d)에는 적지 않는다. 끈 서버에서는 없다 */;this.name()}
   static fresh({nm='시험',gender='m',cls='squire',lv=1,seed,eq={},bag=[],gold=0,cons={}}={}){const d={v:1,nm:String(nm).slice(0,12),gender:gender==='f'?'f':'m',cls:'squire',clsLv:0,lv:1,xp:0,seed:seed||require('node:crypto').randomBytes(8).toString('hex'),hpA:[],learn:['m:sk40'],gold:Math.max(0,gold|0),bag:[],eq:{},cons:{hp0:30},store:[],bank:0,sc:{},pos:null};
     const c=new Char('',0,d);lv=Math.max(1,Math.min(T.MAXLV,lv|0));while(d.lv<lv){c.levelUp();if(d.lv===CLS_LV&&cls!=='squire')c.pickCls(cls)}for(const k of bag)if(IT(k)&&d.bag.length<T.BAG_MAX)d.bag.push(k);for(const s in eq)if(IT(eq[s])&&IT(eq[s]).slot===s.replace(/\d$/,''))d.eq[s]=eq[s];for(const k in cons)if(BAGLESS.has(k))d.cons[k]=cons[k]|0;c.name();return d}
   /* 새 캐릭터 만들기: 기기에게서는 이름과 성별만 듣는다. 나머지는 모두 게임의 처음 값. 안 되는 이름이면 까닭(글자) */
@@ -57,7 +57,10 @@ const Char=module.exports=class Char{
   leaveHome(){const d=this.d,n=d.cons.spd0;if(!(n>0))return false;d.cons.spd0=0;this.touch('spd0',{n});return true}
   find(id){const d=this.d;let i=d.bid.indexOf(id);if(i>=0)return{k:d.bag[i],i};for(const s in d.eid)if(d.eid[s]===id)return{k:d.eq[s],s};return null}
   /* 기기에 보여 줄 것 */
-  view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts,grad,bmk}=this.d;return{bmk:{n:bmk.n,w:bmk.w},grad,nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts}}
+  view(){const{nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts,grad,bmk}=this.d;return Object.assign({bmk:{n:bmk.n,w:bmk.w},grad,nm,gender,cls,clsLv,lv,xp,hpA,learn,gold,bag,eq,cons,store,bank,sc,bid,sid,eid,lk,ts},this.tb?{trait:this.tb.view()}:{})}
+  /* 특성 재료: 몬스터 한 마리에 한 번 굴리고, 자격이 있는 한 명만 받는다 (파티 추가 드롭 0%) */
+  material(m,R){const k=this.tb?this.tb.material(m,R):'';if(k)this.dirty=true;return k}
+  traitHit(dmg,t){return this.tb?this.tb.hit(this.d.eid.w,dmg,t):dmg}
   /* 장부의 첫 줄: 처음 가진 것. 감사(audit.js)가 여기서부터 다시 셈한다 */
   static assets(d){const it={};d.bag.forEach((k,i)=>it[d.bid[i]]=k);d.store.forEach((k,i)=>it[d.sid[i]]=k);for(const s in d.eid)it[d.eid[s]]=d.eq[s];return{gold:d.gold,bank:d.bank,cons:Object.assign({},d.cons),sc:Object.assign({},d.sc),mk:Object.fromEntries(Object.entries(d.bmk.n).filter(e=>e[1])),it}}
 };
@@ -69,15 +72,15 @@ const OPS={
   /* 사기: k 물건, q 개수 */
   buy(c,o,at){const d=c.d,{k,q}=o;if(typeof k!=='string'||!whole(q,999))return'수량이 잘못됐어요';const con=own(T.CPRICE,k);let p=0;if(con){if(k==='ticket'||k==='aticket'?!at.some(([s])=>s===(k==='ticket'?'ferry':'airship')):T.NOSHOP.includes(k)||!at.some(([s])=>(T.SHOPCAT[s]||[]).some(x=>x[0]==='cons')))return'여기서 팔지 않는 물건이에요';p=T.CPRICE[k]}else{const it=own(ITEMS,k)?ITEMS[k]:null;if(!it||!at.some(([s,few])=>(T.SHOPCAT[s]||[]).some(x=>x[0]!=='cons'&&T.stocked(k,it,x[0],few&&(s==='weapon'||s==='armor')))))return'여기서 팔지 않는 물건이에요';p=it.price;if(q>T.BAG_MAX-d.bag.length)return'가방에 빈칸이 모자라요'}
     const g=p*q;if(!(p>0)||g>d.gold)return'금화가 부족해요';if(con&&(d.cons[k]||0)+q>CONS_MAX)return'더 가질 수 없어요';d.gold-=g;const I=[];if(con)d.cons[k]=(d.cons[k]||0)+q;else for(let i=0;i<q;i++)I.push(c.put(k));return con?{k,q,g:-g}:{k,q,g:-g,I}},
-  /* 팔기: L 가방 장비의 번호들, hot: 강화한 장비도 팔겠다고 확인함 */
-  sell(c,o,at){const d=c.d,L=o.L;if(!at.some(([s])=>!['store','skill','hunt'].includes(s)))return'상인이 멀리 있어요';if(!uniq(L,T.BAG_MAX)||!L.length)return'팔 장비를 고르세요';const I=L.map(i=>d.bid.indexOf(i));if(I.some(i=>i<0))return'가방에 없는 물건이에요';if(L.some(i=>d.lk[i]))return'잠근 장비는 팔 수 없어요';const K=I.map(i=>d.bag[i]);if(o.hot!==1&&K.some(k=>enh(k)>0))return'강화한 장비가 들어 있어요';
-    const g=K.reduce((a,k)=>a+sellPrice(k),0);if(d.gold+g>GOLD_MAX)return'금화를 더 가질 수 없어요';for(const i of L)c.take(d.bid.indexOf(i));d.gold+=g;return{L:L.map((i,j)=>[i,K[j]]),g}},
+  /* 팔기: L 가방 장비의 번호들, hot: 강화한 장비도 팔겠다고 확인함, mark: 특성이 사라지는 것을 확인함 */
+  sell(c,o,at){const d=c.d,L=o.L;if(!at.some(([s])=>!['store','skill','hunt'].includes(s)))return'상인이 멀리 있어요';if(!uniq(L,T.BAG_MAX)||!L.length)return'팔 장비를 고르세요';const I=L.map(i=>d.bid.indexOf(i));if(I.some(i=>i<0))return'가방에 없는 물건이에요';if(L.some(i=>d.lk[i]))return'잠근 장비는 팔 수 없어요';const K=I.map(i=>d.bag[i]);if(o.hot!==1&&K.some(k=>enh(k)>0))return'강화한 장비가 들어 있어요';if(o.mark!==1&&c.tb&&L.some(i=>c.tb.has(i)))return'특성을 새긴 무기가 들어 있어요. 팔면 특성도 함께 사라져요';
+    const g=K.reduce((a,k)=>a+sellPrice(k),0);if(d.gold+g>GOLD_MAX)return'금화를 더 가질 수 없어요';for(const i of L){const[k]=c.take(d.bid.indexOf(i));if(c.tb)c.tb.gone(i,k,'sell',o.n)}d.gold+=g;return{L:L.map((i,j)=>[i,K[j],sellPrice(K[j])])/* 번호, 이름, 그때 받은 값 */,g}},
   /* 맡기기와 찾기: L 장비 번호들, c 물약과 주문서 {종류: 개수}, g 금화 */
   in:(c,o,at)=>move(c,o,at,false),out:(c,o,at)=>move(c,o,at,true),
   /* 강화: id 장비 번호, bl 축복 주문서, safe 안전 주문서. 확률과 순서는 게임의 enhance()와 같다 */
   enh(c,o,at,R){const d=c.d,q=c.find(o.id);if(!q)return'없는 장비예요';if(d.lk[o.id])return'잠긴 장비예요. 강화하려면 먼저 잠금을 풀어 주세요';const t=KIND(IT(q.k)),S=SCROLL[t],bl=o.bl===1,safe=o.safe===1;if(t==='j')return'장신구는 당분간 강화할 수 없어요';if(!S)return'강화할 수 없는 장비예요';const e=enh(q.k),use=S[bl?1:0];const top=T.ENH_CAP[t];/* 넘는 장비는 수치를 그대로 두고 더 올리지만 않는다 */if(e>=top)return`지금은 +${top}까지 강화할 수 있어요. 장비의 수치는 그대로예요`;if(!(d.cons[use]>0))return'강화 주문서가 없어요';if(safe&&!(d.cons[S[2]]>0))return'안전 주문서가 없어요';
-    d.cons[use]--;const n=bl?1+Math.floor(R()*3):1;let cur=e,r='up';for(let i=0;i<n&&cur<top;i++){if(R()<T.ENH_RATE[cur]){cur++;continue}if(safe){d.cons[S[2]]--;r='safe'}else r='boom';break}
-    const k=cur?base(q.k)+'+'+cur:q.k;if(r==='boom'){if(q.s)c.wear(q.s);else c.take(q.i);delete d.lk[o.id]}else if(q.s)d.eq[q.s]=k;else d.bag[q.i]=k;return{id:o.id,r,from:q.k,k:r==='boom'?null:k,at:cur,u:r==='safe'?[use,S[2]]:[use]}},
+    d.cons[use]--;const n=bl?1+Math.floor(R()*3):1;let cur=e,r='up',roll;for(let i=0;i<n&&cur<top;i++){const z=R();if(z<T.ENH_RATE[cur]){cur++;continue}if(safe){d.cons[S[2]]--;r='safe'}else{r='boom';roll=[z,T.ENH_RATE[cur]]/* 나온 수와 그때의 확률: 정상으로 실패한 것인지 뒤에 장부만으로 가릴 수 있게 */}break}
+    const k=cur?base(q.k)+'+'+cur:q.k;if(r==='boom'){if(q.s)c.wear(q.s);else c.take(q.i);delete d.lk[o.id];if(c.tb)c.tb.gone(o.id,q.k,'enh',o.n)}else if(q.s)d.eq[q.s]=k;else d.bag[q.i]=k;return{id:o.id,r,from:q.k,k:r==='boom'?null:k,at:cur,u:r==='safe'?[use,S[2]]:[use],...(roll?{x:roll}:{})}},
   /* 증표를 전용 장비로: b 우두머리, k 장비. 마을 게시판 곁에서 */
   mark(c,o,at){const d=c.d,{b,k}=o;if(typeof b!=='string'||!own(T.MARK_NEED,b)||!T.BOSSGEAR[b].includes(k))return'없는 교환이에요';if(!at.some(([s])=>s==='hunt'))return'게시판이 멀리 있어요';const u=T.MARK_NEED[b];if(d.bmk.n[b]<u)return'증표가 모자라요';if(d.bag.length>=T.BAG_MAX)return'가방이 가득 찼어요';d.bmk.n[b]-=u;return{b,k,u,id:c.put(k)}},
   /* 1차 전직: c 직업. 해도 되는 때인지는 server.js가 jobgate.js로 먼저 본다. 무기와 직업은 pickCls가 함께 바꾸고 한 묶음으로 적힌다 */
@@ -85,6 +88,8 @@ const OPS={
   /* 잠그기: 잠근 장비는 팔 수 없고, 잠금을 풀어야 강화할 수 있다 (사용자 결정 2026-12-25) */
   lock(c,o){const d=c.d;if(!c.find(o.id)&&!d.sid.includes(o.id))return'없는 장비예요';if(o.on===1)d.lk[o.id]=1;else delete d.lk[o.id];return{id:o.id,on:o.on===1?1:0}}
 };
+/* 특성 새기기, 바꾸기, 되돌리기: id 무기 번호, k 특성. 비용은 서버가 정하고, 금화(캐릭터)와 재료, 특성(trait.js)이 저장소의 한 묶음으로 함께 바뀐다. 무기 이름과 강화 수치는 건드리지 않는다 */
+OPS.trait=(c,o,at)=>{const d=c.d;if(!c.tb)return'잘못된 요청이에요';if(!at.some(([s])=>s==='weapon'||s==='smith'))return'대장장이가 멀리 있어요';const q=Number.isInteger(o.id)?c.find(o.id):null;if(!q||IT(q.k).slot!=='w')return'가방에 있거나 끼고 있는 무기를 고르세요';const r=c.tb.engrave(o.id,o.k,d.gold,o.n);if(r.why)return r.why;d.gold-=r.gold;return{id:o.id,k:o.k,from:r.from,how:r.how,m:r.mat,g:-r.gold}};
 function move(c,o,at,out){const d=c.d,L=o.L||[],C=o.c&&typeof o.c==='object'?Object.entries(o.c):[],g=o.g||0;if(!at.some(([s])=>s==='store'))return'창고지기가 멀리 있어요';if(!uniq(L,T.STORE_MAX)||C.length>30||g&&!whole(g,Number.MAX_SAFE_INTEGER)||!L.length&&!C.length&&!g)return'옮길 물건을 고르세요';
   const from=out?d.sid:d.bid,to=out?d.bag:d.store;if(L.some(i=>!from.includes(i)))return'그 자리에 없는 물건이에요';if(L.length>(out?T.BAG_MAX:T.STORE_MAX)-to.length)return out?'가방에 빈칸이 모자라요':'창고에 빈칸이 모자라요';const src=out?d.sc:d.cons,dst=out?d.cons:d.sc;if(C.some(([k,n])=>k==='spd0'||!BAGLESS.has(k)||!own(src,k)||!whole(n,src[k])))return'가진 것보다 많아요';if(g>(out?d.bank:d.gold))return'금화가 부족해요';if(g&&(out?d.gold:d.bank)+g>GOLD_MAX||C.some(([k,n])=>(dst[k]||0)+n>CONS_MAX))return'더 가질 수 없어요';
   for(const i of L){const[k]=c.take(from.indexOf(i),out);c.put(k,i,!out)}for(const[k,n]of C){src[k]-=n;if(!src[k]&&out)delete src[k];dst[k]=(dst[k]||0)+n}if(g){d.bank+=out?-g:g;d.gold+=out?g:-g}return{L,c:Object.fromEntries(C),g:out?g:-g}}

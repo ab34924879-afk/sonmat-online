@@ -13,7 +13,7 @@ let kill=cut('const RESPF=.5;function kill(m){','  lvCheck();save()')+'}';
 kill=swap(kill,'const gx=GROW.xp(m.t,P.lv),px0=P.xp;P.xp=xpGain(gx);const pxg=P.lv<LVCAP?gx:P.xp-px0;if(window.SK40)SK40.kill(m);','E.xp(m);const pxg=0;');
 let hit=cut('function hit(m,mult,sp,dk){','weaponProc(m,dmg);\n  if(m.hp<=0)kill(m)\n}',true);
 /* 게임이 서버의 결과를 받는 자리들(SV)은 서버에는 없다 */
-hit=swap(hit,"/* 몬스터 공유 서버 (world/shared.js): 결과는 서버가 정하고 SV로 돌아온다 */const SV=m.net?SHARED.ask(m,mult,sp,dk):null;if(m.net&&!SV)return;",'');hit=swap(hit,'if(SV?SV.w:!(sp','if(!(sp');hit=swap(hit,'if(window.KN5&&!sp&&!SV)','if(window.KN5&&!sp)');hit=swap(hit,'if(SV){dmg=0;crit=SV.c}','');hit=swap(hit,'if(SV)return;weaponProc','weaponProc');
+hit=swap(hit,"/* 몬스터 공유 서버 (world/shared.js): 결과는 서버가 정하고 SV로 돌아온다 */const SV=m.net?SHARED.ask(m,mult,sp,dk):null;if(m.net&&!SV)return;",'');hit=swap(hit,'if(SV?SV.w:!(sp','if(!(sp');hit=swap(hit,'if(window.KN5&&!sp&&!SV)','if(window.KN5&&!sp)');hit=swap(hit,'if(SV){dmg=0;crit=SV.c}','');hit=swap(hit,'if(SV)return;weaponProc','weaponProc');/* 무기 특성 (server/trait.js, 기본 꺼짐): 서버에만 있는 자리 */hit=swap(hit,'if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);','if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);if(P.traitHit)dmg=P.traitHit(dmg,m.t);');
 const loop=cut('  const PLAY=DLAY,CW=window.SPACE&&SPACE.on','  // drops\n');
 /* 화면 쪽 hurt()의 앞부분과 같은 식인지 확인만 한다 */
 one("let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));");one('&&!sure&&k===1&&!mag&&MOBMISS.roll(m)');one("get('acmiss')||'b'");one("get('mrk')||40");

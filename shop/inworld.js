@@ -123,7 +123,14 @@ function steer(dx,dy){if(!E||!(dx||dy))return[dx,dy];const P=E.P();if(P.dead)ret
 
 /* walk in: to the doorstep, then through the open door to the middle of the shop floor */
 function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopMv=P.mv;P._shopGo=bd}
-function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);
+/* b698 (B-308): a press on the ground outside, made from inside a shop, goes out through the door and on to that place (as in the homes).
+   to: another shop to walk into afterwards */
+let out=null;const outStep=()=>{const p=out.pts[0];E.P().mv=out.mv={x:p[0],y:p[1]}},way=(...a)=>window.HOMES&&HOMES.route?HOMES.route(...a):[[a[2],a[3]]];
+function leave(x,y,to){if(!E)return false;const bd=here();if(!bd||to===bd||inBox(bd,x,y))return false;const P=E.P(),F=bd.F,i=F.W(F.a1-.62,F.bc),o=F.W(F.a1+.75,F.bc);P.pend=null;P.talk=null;P._shopGo=null;
+  out={to:to&&to.F?to:null,pts:[...way(P.x,P.y,...i),o]};if(!out.to)out.pts.push(...way(...o,x,y));outStep();return true}
+function outTick(P){if(!out)return;if(P.dead||P.mv!==out.mv&&P.mv){out=null;return}if(P.mv&&Math.hypot(P.x-out.mv.x,P.y-out.mv.y)>=.1)return;
+  const p=out.pts[0];if(Math.hypot(P.x-p[0],P.y-p[1])>=.2){out=null;return}out.pts.shift();if(out.pts.length){outStep();return}const to=out.to;out=null;P.mv=null;if(to)enter(to)}
+function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);outTick(P);
   if(byTile.has(key(Math.floor(P.x),Math.floor(P.y)))&&!sfree(P.x,P.y)){let best=null;for(let r=.1;r<=1.6&&!best;r+=.1)for(let k=0;k<16;k++){const t=k/16*TAU,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;if(sfree(x,y)){best=[x,y];break}}if(best){P.x=best[0];P.y=best[1];P.mv=null}}
   for(const bd of SH){const F=bd.F,inside=inBox(bd,P.x,P.y),dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
     /* b505: the door opens only for someone right at it: within about 1.3 tiles of the wall straight out in front (door point sits .75 out from the wall) and about a door's width either side
@@ -454,7 +461,7 @@ function depth(x,y,d){for(const bd of SH){if(!bd.low||bd.dB==null)continue;const
     return x>=F.x1-.05||y>=F.y1-.05?Math.max(d,bd.dO+.02+(x+y)*1e-5):Math.min(d,bd.dB-.02)}return d}
 /* 지붕이 덮인 상점 안에 있는 다른 모험가는 보이지 않음 */
 function hides(x,y){if(!E)return false;for(const bd of SH)if(bd.cut<.5&&inBox(bd,x,y))return true;return false}
-window.SHOPW={init,depth,hides,solid,mayTile:(i,j)=>!!(window.LANES&&(!LANES.mayTile||LANES.mayTile(i,j)))||byTile.has(key(i,j))||!!(E&&DECO[E.O[E.id(i,j)]]!==undefined),push,tick,isIn,enter,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
+window.SHOPW={init,depth,hides,solid,mayTile:(i,j)=>!!(window.LANES&&(!LANES.mayTile||LANES.mayTile(i,j)))||byTile.has(key(i,j))||!!(E&&DECO[E.O[E.id(i,j)]]!==undefined),push,tick,isIn,enter,leave,steer,here,shows,near,nearShop,seen,doorHit,owns:(i,j)=>byTile.has(key(i,j)),get shops(){return SH}};
 })();
 
 /* ---------- shop signs: one hanging sign per trade, drawn into the building sprite ----------

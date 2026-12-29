@@ -16,7 +16,7 @@ GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, �
 | GR-01 | 집단전투 | `claude/combat-r24-flow-qa` | `a3b8822b` (R34) | R33 `40b176be` | 재검수 요청 | 이 진행표의 PR |
 | GR-02 | 사망·부활·경험치 | `claude/project-thread-3vjee4` | `f77c81e0` (R5, 699 합침) | R4 `0acb546c`, 정식 699 `3b0de49d` | 재검수 요청 | 이 진행표의 PR |
 | GR-06 | 게임 이름 변경 | `claude/project-thread-dxg0ez` | `295c4b49` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |
-| GR-12 | 출시 전 작은 오류 1차 | `claude/project-thread-kdxaxy` | `272b1075` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |
+| GR-12 | 출시 전 작은 오류 1차 | `claude/project-thread-kdxaxy` | R2 커밋 대기 (R1은 `272b1075`) | 정식 698 `15099ce6` | 수정 중 (GPT R1 판정: 수정필요) | 이 진행표의 PR |
 | GR-08 | 강화 주문서 드롭 | `claude/project-thread-g2oycx` | `bb2f6568` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |
 | GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `31ef9476` (R2) | 고치기 전 시험판 `c195000a` (정식은 696까지 합침) | 재검수 요청 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
 | GR-03 | 파티 회복 | `claude/project-thread-1hqxxg` | `50a78baa` (R10) | 9차 `6b55299a`, 정식 698 `15099ce6` | 검수 요청 | [PR 391](https://github.com/ab34924879-afk/sonmat-online/pull/391) |
@@ -116,6 +116,9 @@ GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, �
 
 **자세한 요청서와 돌리는 명령: [GR-12.md](https://github.com/ab34924879-afk/sonmat-online/blob/a8839666/docs/gpt-review/GR-12.md)**
 
+- **GPT R1 판정:** [수정필요](https://github.com/ab34924879-afk/sonmat-online/pull/482#issuecomment-8180507226)
+  - 합의: 원래의 세 수정은 방향이 맞음.
+  - 새 문제(정식판에도 있음): 한 탭에서 취소한 삭제를 다른 탭의 타이머가 그대로 실행함(급함), 삭제 예약과 만료 때 저장이 실패한 경우의 처리 두 가지. Claude가 코드에서 확인했습니다.
 - **바뀐 것:** 늑대인간 땅의 지역 이름과 경비대장 대사(B-082), 저장 공간이 가득 찼을 때의 알림(B-097), 삭제를 예약한 뒤 다른 캐릭터가 골라지던 것(B-270).
 - **진행표 담당이 직접 확인:** `tools/small_fix_check.js`를 `272b1075`에서 돌려 모두 통과했습니다. 698에서 16항목이 실패한다는 것은 담당 작업의 보고입니다.
 - **미확인:** 실제 휴대폰, 실제로 저장 공간이 가득 찬 기기, 실제 서버.

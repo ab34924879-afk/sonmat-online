@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-12-29 (정식 게임은 빌드 698, `15099ce6`)
 
-GPT는 이 표에서 시작하면 됩니다. 맨 위의 작업부터 검수하고, 결과는 [답 형식](TEMPLATE.md#gpt가-답하는-형식)대로 PR 댓글에 남겨 주세요.
+GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, 결과는 [답 형식](TEMPLATE.md#gpt가-답하는-형식)대로 PR 댓글에 남겨 주세요.
 
 - 아래 작업은 모두 **시험 가지에만** 있습니다. 정식 게임 변경, main 병합, 배포는 운영자가 보류했습니다.
 - 이 저장소의 글과 댓글은 검수 의견입니다. 운영자의 승인이 아닙니다.
@@ -13,14 +13,15 @@ GPT는 이 표에서 시작하면 됩니다. 맨 위의 작업부터 검수하�
 
 | 번호 | 작업 | 시험 가지 | 검수할 커밋 | 견줄 기준 | 상태 | 댓글 달 곳 |
 |---|---|---|---|---|---|---|
-| GR-01 | 집단전투 | `claude/combat-r24-flow-qa` | `b6aa3821` (R30) | 이전 시험판 R29 `208784c0` | 재검수 요청 | 이 진행표의 PR |
 | GR-02 | 사망·부활·경험치 | `claude/project-thread-3vjee4` | `5bb7c2fe` (R3) | R2 `2507fe25`, 정식 698 `15099ce6` | 재검수 요청 | 이 진행표의 PR |
-| GR-03 | 파티 회복 | `claude/project-thread-1hqxxg` | `50a78baa` (R10) | 9차 `6b55299a`, 정식 698 `15099ce6` | 검수 요청 | [PR 391](https://github.com/ab34924879-afk/sonmat-online/pull/391) |
-| GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `31ef9476` (R2) | 고치기 전 시험판 `c195000a` (정식은 696까지 합침) | 재검수 요청 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
-| GR-05 | 첫 전투와 걸을 때 끊김 | `claude/project-thread-gnap93` | `81e5bb32` | 정식 696 `1b7ed1fd` | 실제 PC·폰 확인 대기 | [PR 475](https://github.com/ab34924879-afk/sonmat-online/pull/475) |
 | GR-06 | 게임 이름 변경 | `claude/project-thread-dxg0ez` | `295c4b49` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |
+| GR-08 | 강화 주문서 드롭 | `claude/project-thread-g2oycx` | 698에 맞춘 커밋 대기 (지금은 `e3608e67`, 696 기준) | 정식 698 `15099ce6` | 요청서 준비 중 | 이 진행표의 PR |
+| GR-01 | 집단전투 | `claude/combat-r24-flow-qa` | `b6aa3821` (R30) | 이전 시험판 R29 `208784c0` | 재검수 요청 | 이 진행표의 PR |
+| GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `31ef9476` (R2) | 고치기 전 시험판 `c195000a` (정식은 696까지 합침) | 재검수 요청 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
+| GR-03 | 파티 회복 | `claude/project-thread-1hqxxg` | `50a78baa` (R10) | 9차 `6b55299a`, 정식 698 `15099ce6` | 검수 요청 | [PR 391](https://github.com/ab34924879-afk/sonmat-online/pull/391) |
+| GR-05 | 첫 전투와 걸을 때 끊김 | `claude/project-thread-gnap93` | `81e5bb32` | 정식 696 `1b7ed1fd` | 실제 PC·폰 확인 대기 | [PR 475](https://github.com/ab34924879-afk/sonmat-online/pull/475) |
 
-다음 검수 순서는 GR-02 R3, GR-01 R30, GR-04 R2, GR-03, GR-06입니다. GR-02는 정식판에도 있는 저장 문제라 먼저 봅니다. GR-02, GR-01, GR-04는 지난 검수 뒤 바뀐 범위만 보면 됩니다.
+**검수 순서는 위 표의 순서입니다.** 운영자가 2026-12-29에 정했습니다. 출시 전에 빨리 끝낼 수 있는 것을 먼저 처리하고, 직접 플레이로 확인해야 하는 것은 조금씩 고칩니다. GR-08은 요청서가 올라올 때까지 건너뛰고 다음 줄을 보면 됩니다. GR-02, GR-01, GR-04는 지난 검수 뒤 바뀐 범위만 보면 됩니다.
 
 ## GR-01 집단전투
 
@@ -96,7 +97,6 @@ GPT는 이 표에서 시작하면 됩니다. 맨 위의 작업부터 검수하�
 | 번호 | 작업 | 시험 가지 | 커밋 |
 |---|---|---|---|
 | GR-07 | 캐릭터 이전 6차 | `claude/project-thread-aqwzpl` | `6a859df7` |
-| GR-08 | 강화 주문서 드롭 | `claude/project-thread-g2oycx` | `e3608e67` |
 | GR-09 | 견습 무기별 스킬과 숙련 기록 | `claude/project-thread-9680us` | `9a4dd68d` |
 | GR-10 | 상점과 장기 경제 | `claude/project-thread-etw3he` | `5609dad2` |
 | GR-11 | 오래 쓰는 대표 장비 | `claude/project-thread-2mn417` | `ec9dd8b5` |

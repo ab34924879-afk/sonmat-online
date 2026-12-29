@@ -9510,7 +9510,7 @@ function lostAdd(k,why){if(!k)return;P.lost=P.lost||[];P.lost.unshift({k,why,t:D
 P.hp=maxHp();P.mp=maxMp();
 try{if(window.KSPR&&SLOT!=null&&P.cls)KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)}catch(e){}/* b449: your hero's drawn set (with its weapon) starts loading now */
 /* b343: a hero logs back in with the HP and MP they logged out with; one who logged out while fallen wakes in the village as from revive() (the MP saved while fallen is what was left at the fall) */
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='number'){if(s.hp<=0){P.hp=reviveHp();P.mp=reviveMp(s.mp)}else{P.hp=Math.min(maxHp(),Math.max(1,s.hp));P.mp=Math.min(maxMp(),Math.max(0,+s.mp||0))}}}catch(e){}
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='number'){if(s.hp<=0){/* B-315: the XP a fall costs is taken here too, once: reloading at the death window used to skip it */P.xp-=P.fellXp=deathLoss();P.fell=1;P.hp=reviveHp();P.mp=reviveMp(s.mp)}else{P.hp=Math.min(maxHp(),Math.max(1,s.hp));P.mp=Math.min(maxMp(),Math.max(0,+s.mp||0))}}}catch(e){}
 /* movement speed: base x multiplier. Buffs (e.g. a future speed potion: addBuff('speed',1.3,300)) change P.spdMul. */
 P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.spot||0;
 /* each speed potion adds 5 minutes, stacking up to 6 potions = 30 minutes; the bonus itself stays +15% */
@@ -9840,7 +9840,7 @@ const RESPF=.5;function kill(m){
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다.${pxg>0?` 경험치 +${fmtN(pxg)}`:''}`);
-  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
+  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');if(!P.dead){P.hp=maxHp();P.mp=maxMp()}/* a spell still falling can bring a level to a fallen hero, not life */lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
   save()
 }
@@ -10037,10 +10037,10 @@ const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};l
   roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
   /* 여러 마리에게 둘러싸여도 글자는 1초에 한 번 */
   show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;float(P.x,P.y,'빗나감','#dfe6ee','sm');SND.play('miss')}};return M})();
-function hurt(m,k=1,mag=0,sure=0){if(P.voy)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
+function hurt(m,k=1,mag=0,sure=0){if(P.voy||P.dead)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
   let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
-  if(P.hp<=0){P.hp=0;P.dead=true;endActs();SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
+  if(P.hp<=0){P.hp=0;P.dead=true;endActs();SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');save();/* B-316: the fall is on record at once, with the XP gained up to it, even if the browser is closed by force */setTimeout(()=>{if(!P.dead)return;const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
 /* where a fallen hero wakes: the nearest village on the same land (in a dungeon, the land its entrance is on).
    솔빛 섬 -> 솔빛 마을, 화염의 섬 -> 잿불 마을, 서리 왕국 -> 서리성 마을, the mainland -> 여명의 마을 or 바람항, whichever is closer */
@@ -10059,6 +10059,7 @@ let LIFE=0;
 const later=(f,ms)=>{const n=LIFE;setTimeout(()=>{if(n===LIFE)f()},ms)};
 function endActs(){DASH.stop();KN.stop();if(window.SK40)SK40.stop();BLOWQ=[];skBuf=null;atkNext=mOnce=mPress=null;P.skQ=null;P.talk=null;P.warp=null;P.vx=P.vy=0}
 function revive(){
+  if(!P.dead)return;/* one fall costs once */
   LIFE++;endActs();proj.length=0;for(let i=skfx.length-1;i>=0;i--)if(skfx[i].k=='farrow')skfx.splice(i,1);
   const lost=deathLoss();P.xp-=lost;P.dead=false;P.hp=reviveHp();P.mp=reviveMp(P.mp);const sp=reviveSpot();setLayer(0);{const f=freeNear(sp.x,sp.y);P.x=f.x;P.y=f.y}
   for(const m of mobs){m.aggro=false;if(m.st=='chase')m.st='return'}
@@ -11185,7 +11186,7 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
 function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
-  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
+  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();if(P.fell){P.fell=0;log(`쓰러진 채 게임을 나가서 마을에서 깨어났습니다.${P.fellXp?` 경험치 -${P.fellXp}`:''}`,'#ff8a7a')}try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
   /* b526: the village greeting is for a new hero; one who comes back is told where they are */
   log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.${P.frostOut?' 서리 왕국은 아직 열리지 않아 여명의 마을로 모셨어요.':''}`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a');
   /* b683: cut off during the first crossing (the save already stands on the mainland): the parting gift is still given, once */

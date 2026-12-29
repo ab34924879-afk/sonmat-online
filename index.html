@@ -9995,7 +9995,7 @@ function mobSkill(m,dp,dt){
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
     if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(a.tx,a.ty)){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time)))ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
   if(a.k=='sting'){if(a.t<a.wind){m.shot=.4;if(R()<.3)parts.push({x:m.x,y:m.y,vx:0,vy:0,z:30,vz:20,t:0,life:.35,col:'#9ae04a'});return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of(m.t.boss?[-.22,0,.22]:[0]))eproj.push({x:m.x,y:m.y,m,t:0,k:'sting',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play('bow',{mob:m});done();return true}
-  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(a.tx,a.ty)){hurt(m,1.5,1);if(!P.dead){if(R()<mrResist(mrP()))float(P.x,P.y,'저주 저항','#c8b8ff','sm');else{addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m});done();return true}
+  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(a.tx,a.ty)){hurt(m,1.5,1);if(!P.dead){if(R()>=mrResist(mrP())){addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m});done();return true}
   if(a.k=='volley'){if(a.t<a.wind){m.shot=.4;return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of[-.28,0,.28])eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play(m.t.bolt?'zap':'bow',{mob:m});done();return true}
   if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35&&openTo(m.x,m.y)){poison(m,hurt(m,1.1))}done();return true}
   if(a.k=='summon'){if(a.t<a.wind){/* the dice are thrown either way, so the minions land where they always did */const dot=R()<.5&&{x:m.x+(R()-.5)*2,y:m.y+(R()-.5)*2,vx:0,vy:0,z:2,vz:40,t:0,life:.6,col:'#ffd080'};if(!(window.MGRND&&MGRND.call(m,a.t/a.wind,time))&&dot)parts.push(dot);return true}
@@ -10085,7 +10085,7 @@ const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};l
   n:[0,0],/* 기본 공격 횟수, 빗나간 횟수 (시험판 표시용) */
   roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
   /* 여러 마리에게 둘러싸여도 글자는 1초에 한 번 */
-  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;float(P.x,P.y,'빗나감','#dfe6ee','sm');SND.play('miss')}};return M})();
+  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;SND.play('miss')}};return M})();
 function hurt(m,k=1,mag=0,sure=0){if(P.voy)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
   let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
@@ -12871,8 +12871,8 @@ function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-
 
 /* damage on its way to the hero; 0 means it never landed */
 function guard(d,m){if(duel())return d;
-  if(EV){EV=null;FX.push({k:'dodge',x:P.x,y:P.y,t:0,life:.45});float(P.x,P.y,'회피!','#b8ffe0');SND.play('miss');if(m&&m.t&&!m.dead&&wKind()=='bow'&&dist(P,m)<=rangeP()+.8&&los(P.x,P.y,m.x,m.y)){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1,{sk:1,fly:windArrow})}return 0}
-  let k=1;if(SH&&!SH.hit){k*=.3;SH.hit=.001;FX.push({k:'block',x:P.x,y:P.y,t:0,life:.35});float(P.x,P.y,'막음!','#ffe9a8');SND.play('clang')}
+  if(EV){EV=null;FX.push({k:'dodge',x:P.x,y:P.y,t:0,life:.45});SND.play('miss');if(m&&m.t&&!m.dead&&wKind()=='bow'&&dist(P,m)<=rangeP()+.8&&los(P.x,P.y,m.x,m.y)){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1,{sk:1,fly:windArrow})}return 0}
+  let k=1;if(SH&&!SH.hit){k*=.3;SH.hit=.001;FX.push({k:'block',x:P.x,y:P.y,t:0,life:.35});SND.play('clang')}
   if(pas('iron')&&P.hp<=maxHp()*.3){k*=.85;IRON=.5}
   if(windCd<=0&&pas('wind')){WIND=2;windCd=10}
   return k==1?d:Math.max(1,Math.round(d*k))}
@@ -13188,7 +13188,7 @@ function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
-  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});setTimeout(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder');if(ud)float(m.x,m.y,'정화!','#fff6c0','sm')},230)}
+  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});setTimeout(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder')},230)}
 /* 공허술사 */
 function md1(free){if(!need('sk:md1','staff'))return;if(!free&&P.cds['sk:md1']>0)return;if(P.mp<50)return;
   const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');

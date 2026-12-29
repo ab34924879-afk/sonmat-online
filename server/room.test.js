@@ -92,6 +92,9 @@ for(const hit of[0,1]){const[R,H]=mk(2);party(R,H);const[V,O]=H,m=put(R,'orcw');
   for(let i=1;i<=60;i++){R.tick();const d=Math.hypot(m.x-px,m.y-py);if(d>.002){if(m.ak>0)slid+=d;if(!first)first=i/30}px=m.x;py=m.y}
   const nm=hit?'남은 파티원에게 갈 때':'귀환할 때';T('유저를 쓰러뜨린 타격을 끝내고 걷는다: '+nm,fell&&k0>.8&&slid===0&&first>.4&&first<.75,[fell,k0,slid,first]);T(nm+' 목표',hit?m.st==='chase'&&m.tgt===O&&!m.fin:m.st==='return'||m.st==='idle',[m.st,m.fin]);
   if(hit){slay(R,m,O,[[O,1]]);T('그 몬스터를 처치하면 표시가 남지 않음',m.dead&&!m.fin)}}
+/* 자리에서 가까운 곳에서 쓰러뜨리면 귀환이 곧바로 끝나 배회로 넘어간다. 그때도 타격을 끝내고 걷는다 (GPT 검수 GR-04 R1) */
+for(const g of[.05,.36,.43,1.5]){let slid=0,first=9,k0=1,n=0;for(let s=0;s<6;s++){const[R,H]=mk(1),V=H[0],m=put(R,'orcw');V.P.x=X+1.2;V.P.y=Y;m.st='chase';m.aggro=true;m.tgt=V;m.dm=new Map([[V.dk,100]]);m.dmT=R.time;let fell=false;const h0=V.hurt;V.hurt=function(...a){h0.apply(this,a);if(!fell){fell=true;this.fall()}};for(let i=0;i<300&&!fell;i++)R.tick();if(!fell)continue;n++;const a=s*1.047;m.hx=m.x+Math.cos(a)*g;m.hy=m.y+Math.sin(a)*g;m.tx=m.x-3;m.ty=m.y;k0=Math.min(k0,m.ak);let px=m.x,py=m.y,f=9;for(let i=1;i<=300;i++){R.tick();const d=Math.hypot(m.x-px,m.y-py);if(d>.002){if(m.ak>0)slid+=d;if(f===9)f=i/30}px=m.x;py=m.y}first=Math.min(first,f)}
+  T('자리에서 '+g+'칸 떨어진 곳에서 쓰러뜨려도 타격을 끝내고 걷는다',n===6&&k0>.8&&slid===0&&first>.4,[n,k0,+slid.toFixed(3),first])}
 /* ---------- 끊김 ---------- */
 {const[R,H]=mk(2);const m=put(R);R.drop(H[0]);run(R,1);T('끊긴 유저는 맞지 않음',!H[0].alive);slay(R,m,H[1],[[H[1],1]]);R.award(H[0],{x:7});run(R,6);T('5초 뒤 나감',!R.heroes.has('u0'));const b=R.join('u0',K);T('못 받은 보상이 남아 있음',b.awards.length===1&&b.awards[0].x===7);R.ack(b,b.awards[0].i);T('받았다고 하면 지움',!b.awards.length);T('공격 번호가 이어짐',b.hitSeq===H[0].hitSeq)}
 console.log(`${ok}/${ok+bad} 통과`);process.exit(bad?1:0);

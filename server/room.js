@@ -103,7 +103,7 @@ module.exports=class Room{
   /* 파티원을 회복시킬 수 없는 까닭: party 파티원이 아님, off 끊김, dead 쓰러짐, zone 다른 곳, far 멀다. 되면 '' */
   noHeal(h,u,r){const q=this.heroes.get(u);if(!h.pty||u===h.uid)return'party';if(!q){const p=this.people.get(u);return p&&p.pty===h.pty&&Date.now()-p.t<SEAT?'off':'party'}if(q.pty!==h.pty)return'party';if(!q.conn&&q.gone)return'off';if(q.dead)return'dead';if(q.P.lay!==h.P.lay)return'zone';return this.gap(h,q)>r?'far':''}
   /* 서버가 가진 캐릭터(h.ch)는 그 자리에서 고친다. 기기에는 번호 없이 보여 줄 것만 간다: 다시 보내도 두 번 들어갈 것이 없다 */
-  award(h,a,m){if(h.ch){if(a.d)h.ch.pick(a.d,{id:a.id});else{a.lv=h.ch.gain(a.x,{m:a.m,l:a.l});if(a.lv){h.sync();h.V.full()}if(a.own&&m){const b=h.ch.books(m);if(b.length)a.bk=b;const mt=h.ch.material(m);if(mt)a.mt=mt}}h.changed();a.s=1;h.send({k:'award',a});return}
+  award(h,a,m){if(h.ch){if(a.d)h.ch.pick(a.d,{id:a.id});else{a.lv=h.ch.gain(a.x,{m:a.m,l:a.l});if(a.lv){h.sync();if(!h.dead)h.V.full()/* 쓰러져 있으면 채우지 않는다: 부활의 규칙이 정한다 */}if(a.own&&m){const b=h.ch.books(m);if(b.length)a.bk=b;const mt=h.ch.material(m);if(mt)a.mt=mt}}h.changed();a.s=1;h.send({k:'award',a});return}
     a.i=++h.awardN;h.awards.push(a);if(h.awards.length>500)h.awards.shift();h.send({k:'award',a})}
   ack(h,i){while(h.awards.length&&h.awards[0].i<=i)h.awards.shift()}
   pick(h,id){const d=this.drops.get(id),no=w=>{this.reject(h,'pick',w,{id});h.send({k:'nopick',id})};if(!d)return no('없는 물건');if(!h.alive||d.lay!==h.P.lay||hyp(d.x-h.P.x,d.y-h.P.y)>PICK+.6)return no('너무 먼 물건');if(!d.us.includes(h.uid)&&this.time-d.t<OWN)return no('다른 유저의 물건');

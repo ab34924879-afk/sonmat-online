@@ -77,6 +77,6 @@ module.exports=class Vital{
     this.tell()}
   poison(t,dps){this.dot={t,dps,a:0}}
   /* 화면의 숫자가 달라질 때만 알린다. n: 여기까지 들은 스킬 번호 (기기가 미리 뺀 MP를 거기까지 지운다) */
-  tell(){const h=this.h,a=Math.ceil(this.hp),b=Math.floor(this.mp),s=a+'/'+b+'/'+this.n;if(s===this.sent)return;this.sent=s;h.send({k:'vit',h:a,m:b,n:this.n});const p=Math.max(0,Math.min(100,Math.round(this.hp/this.max()[0]*100)));h.hpP=p}
+  tell(){const h=this.h,a=h.dead?0:Math.ceil(this.hp),b=Math.floor(this.mp),s=a+'/'+b+'/'+this.n;if(s===this.sent)return;this.sent=s;h.send({k:'vit',h:a,m:b,n:this.n});const p=Math.max(0,Math.min(100,Math.round(this.hp/this.max()[0]*100)));h.hpP=p}
 };
 module.exports.CAST=CAST;module.exports.OF=OF;

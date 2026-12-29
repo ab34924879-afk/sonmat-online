@@ -56,16 +56,39 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
   g.putImageData(I,0,0);yield;
   /* a plain canvas, so the browser can keep it on the graphics card */
   const o=mk(W*n,H);o.getContext('2d').drawImage(c,0,0);c.width=0;R.c=o}
+/* b697: the finishing of a row reads its pixels back, and any such reading makes the page stop until the graphics card is through with everything it was given
+   before. That was 8 to 16 stops for each new motion and direction, so walking off or turning gave a string of small hitches. A worker does it now, from the
+   same shrunk cells with the same functions: the page only shrinks the row, hands it over and draws the finished one. Without a worker (old browser, an error) the rows are
+   made as before. ?figwork=0 = the way before, for a comparison */
+let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
+function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel}=e.data;try{const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();
+  const A=g.getImageData(0,0,W*n,H),L=W*4,I=new ImageData(W,H),d=I.data;
+  for(let k=0;k<n;k++){for(let y=0;y<H;y++)d.set(A.data.subarray((y*n+k)*L,(y*n+k+1)*L),y*L);
+    crisp(d,W,H,lift,hd[0],hd[1]);if(hd.length>2)shape(d,W,H,hd[2],hd[3],hd[4]);if(rel)figure(d,W,H,fl);
+    for(let y=0;y<H;y++)A.data.set(d.subarray(y*L,(y+1)*L),(y*n+k)*L)}
+  createImageBitmap(A).then(r=>postMessage({id,r},[r]),x=>postMessage({id,bad:String(x)}))}catch(x){postMessage({id,bad:String(x)})}}
+function woff(){WON=false;if(WR){WR.terminate();WR=null}for(const R of SENT.values())if(ROWS.get(R.k)===R&&!R.c){R.it=build(...R.src);Q.push(R)}SENT.clear()}
+function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const u=URL.createObjectURL(new Blob(["'use strict';const BASE="+BASE+';let WB=null,FB=null;'+crisp+shape+(f?'const figure='+f+';':'')+'onmessage='+wrow],{type:'text/javascript'}));WR=new Worker(u);URL.revokeObjectURL(u)}catch(x){woff();return null}
+  WR.onerror=woff;WR.onmessage=e=>{const{id,r,bad}=e.data,R=SENT.get(id);if(bad){woff();return}SENT.delete(id);if(!R||ROWS.get(R.k)!==R){r.close();return}const o=mk(r.width,r.height);o.getContext('2d').drawImage(r,0,0);r.close();R.c=o;done(R)};return WR}
+/* hand one row over; false = it has to be made here */
+function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
+  /* shrunk here, as before (drawn, but not read back), so the pixels stay the same */
+  const c=mk(R.W*R.n,R.H),g=c.getContext('2d');g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)g.drawImage(im,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
+  createImageBitmap(c).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
+    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure)},[b])}).catch(()=>{/* asked for again if it is still drawn */
+    if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}
+function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
+  if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
 function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
 /* called once a frame */
 F.tick=ms=>{tick++;if(!Q.length)return;const t0=performance.now();while(Q.length){const R=Q[0];if(!R.it||tick-R.used>90){if(R.it)drop(R.k,R);Q.shift();continue}
-    if(R.it.next().done){R.it=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;Q.shift();
-      if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
+    if(WON){if(SENT.size>1)break;Q.shift();R.it=null;if(!send(R)){R.it=build(...R.src);Q.unshift(R)}continue}
+    if(R.it.next().done){Q.shift();done(R)}
     if(performance.now()-t0>ms)break}};
 /* a cropped hero strip (im.box, sprite/hero-sprites.js): its place in the whole cell. fx,fy = the part of a screen pixel left over, kept inside the row, so
    the pixels and their places on screen are those of the whole cell */
 function row(im,sy,w,h,z,lift,fl){/* fl: drawn mirrored. Its light is put in the other way round, so on the screen it always comes from the upper left */const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':'')+(fl?'M':''),k=pk+'|'+Z;let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
-  const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,fl,ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0};R.it=build(R,im,sy,w,h,Z);ROWS.set(k,R);Q.push(R);return R}
+  const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,fl,ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0};R.src=[R,im,sy,w,h,Z];R.it=build(...R.src);ROWS.set(k,R);Q.push(R);return R}
 /* draw frame (sx,sy,w,h) of im into dx,dy,dw,dh; k0 = screen pixels per world pixel, cx,cy = the camera in screen pixels, la = the lift against dark ground
    (index.html liftDraw), lift = this figure has one. true = drawn; false = not ready or not for this canvas, so the caller draws it the old way */
 F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas.id!=='cv')return false;const z=k0*dw/w;if(!(z>.05&&z<=1.6))return false;const T=ctx.getTransform();

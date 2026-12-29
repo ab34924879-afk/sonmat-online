@@ -31,8 +31,9 @@ function cut(I){if(I.src)return I.src;let[x,y,w,h]=I.r;const c=document.createEl
   if(x1<x0)return I.src=c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return I.src=o}
 /* lying things are seen at a slant, so they are a little flatter than in the bag */
 const dim=I=>{const c=cut(I),q=I.lie?.86:1,m=I.s*Z/Math.max(c.width,c.height*q);return[c.width*m,c.height*q*m]};
-const C=new Map();
-function spr(I,k,nk){const key=I.id+'|'+k.toFixed(3)+'|'+nk;let e=C.get(key);if(e)return e;let c=cut(I);const[dw,dh]=dim(I),w=Math.max(4,Math.round(dw*k)),h=Math.max(4,Math.round(dh*k));
+const C=new Map(),STW=/[?&]stalldrop=1\b/.test(location.search);
+const cacheKey=(I,k,nk)=>I.id+'|'+k.toFixed(3)+'|'+nk;
+function spr(I,k,nk){const key=cacheKey(I,k,nk);let e=C.get(key);if(e){if(STW){C.delete(key);C.set(key,e)}return e;}let c=cut(I);const[dw,dh]=dim(I),w=Math.max(4,Math.round(dw*k)),h=Math.max(4,Math.round(dh*k));
   let cw=c.width,ch=c.height;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.ceil(cw/2);n.height=Math.ceil(ch/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
   const P=2,o=document.createElement('canvas'),ow=o.width=w+P*2,oh=o.height=h+P*2,g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(c,P,P,w,h);
   /* sharpen, a little more colour, night lift, then one hard dark pixel around the shape (and a faint pale one outside it at night) */
@@ -50,7 +51,27 @@ function spr(I,k,nk){const key=I.id+'|'+k.toFixed(3)+'|'+nk;let e=C.get(key);if(
   /* the lying drop: shadow and picture together */
   const m=document.createElement('canvas');m.width=s.width;m.height=s.height;const mg=m.getContext('2d');mg.globalAlpha=1-.35*nk;mg.drawImage(s,0,0);mg.globalAlpha=1;mg.drawImage(o,0,0);
   e={o,s,m,ax:P+w/2,ay:P+(I.lie?h*.55:h*.96)};
-  if(C.size>=160)C.clear();C.set(key,e);return e}
+  if(C.size>=160){if(STW)C.delete(C.keys().next().value);else C.clear()}C.set(key,e);return e}
+/* GR-05 B-320: prepare only the common atlas drops, one exact sprite per idle callback.
+   No work is forced when busy; a cold miss still takes the original synchronous path.
+   Never queue gear/SVG loads or change drop placement, pickup or visibility. */
+const warmIds=['gold1','gold2','gold3','hp1','hp0','mp','hp2','hp3','anti','spd','spd0'];
+let warmState=null,warmPending=false,warmAt=-Infinity;
+function warm(k,allowed){
+  if(!STW||typeof requestIdleCallback!='function')return;
+  const now=performance.now(),nk=window.DAYNIGHT?Math.round((DAYNIGHT.k||0)*4)/4:0;
+  warmState={k,nk,allowed,now};
+  if(!allowed||document.hidden||own.ok!==1||!Number.isFinite(k)||k<=0||warmPending||now-warmAt<120||C.size>=144)return;
+  const id=warmIds.find(id=>A[id]&&!C.has(cacheKey({id},k,nk)));if(!id)return;
+  warmPending=true;requestIdleCallback(deadline=>{
+    warmPending=false;const q=warmState,t=performance.now();
+    if(!q||!q.allowed||document.hidden||t-q.now>100||q.k!==k||q.nk!==nk||
+       deadline.timeRemaining()<8||C.size>=144||own.ok!==1||
+       navigator.scheduling?.isInputPending?.())return;
+    let I=INF.get(id);if(!I){I={id,im:own,r:A[id],s:SIZE[id]||SIZE.scroll,lie:false};INF.set(id,I)}
+    if(!C.has(cacheKey(I,k,nk))){warmAt=t;spr(I,k,nk)}
+  })
+}
 /* picture box in world px around the ground point */
 function box(o,x,y,W){const X=(x-y)*32,Y=(x+y)*16,I=info(o,W);let w=13,h=13,l=0;if(I&&I.im.ok>0){[w,h]=dim(I);l=I.lie}else if(I){w=h=I.s*Z;l=I.lie}const t=l?.55:.96;return[X-w/2,Y-h*t,X+w/2,Y+h*(1-t)]}
 /* first sight: toss offset, and the nearest free spot so that pictures do not lie on each other. Same limits as drop2: at most 1.4 tiles, only where the hero can stand */
@@ -74,5 +95,5 @@ function draw(ctx,d,X,Y,drops,W){const I=info(d,W);if(!I||I.im.ok<0)return false
 let calm=true;const count=n=>{if(n>CROWD)calm=false;else if(n<=CALM)calm=true};
 /* name plate letters, in world px: 72% of the old size, but never under 7.2 px on a phone screen, where Hangul starts to clog */
 const font=(old,zm)=>Math.max(old*Z,7.2/zm);
-window.DROP3={on,Z,font,draw,count,rest:(d,hov)=>!calm&&d.k!='item'&&d!==hov,info};
+window.DROP3={on,Z,font,draw,count,warm:STW?warm:null,rest:(d,hov)=>!calm&&d.k!='item'&&d!==hov,info};
 })();

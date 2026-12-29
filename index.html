@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script async src="world/dk1.js?v=6"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
+<script src="world/harmony.js?v=700"></script><script async src="world/dk1.js?v=6"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
@@ -938,19 +938,19 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
 <script src="guard/guards.js?v=650"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
-<script src="world/knight5.js?v=696"></script><script src="world/lanes.js?v=639"></script>
-<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=699"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/knight5.js?v=701"></script><script src="world/lanes.js?v=639"></script>
+<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=700"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
+<script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=700"></script><script src="world/cover.js?v=700"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=542"></script><script src="world/bossmark.js?v=687"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
-<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
+<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=8"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
 <script>/* 버프 표시줄 새 그림 (빌드 680부터 기본). ?buffui=0 이면 예전 그림, ?buffui=a 는 시간이 옆 */if(!/[?&]buffui=0\b/.test(location.search))document.write('<script src="ui/bufficon.js?v=681"><\/script>')</script>
 <script>/* B-107 스킬 그림 16개 (빌드 575부터 기본). ?skart=0 이면 예전 그림 */if(!/[?&]skart=0\b/.test(location.search))document.documentElement.classList.add('skart2'),document.write('<script src="ui/skillart.js?v=575"><\/script>')</script>
-<script src="world/props.js?v=618"></script>
+<script src="world/props.js?v=700"></script>
 <script src="world/firenest.js?v=556"></script>
 <script src="world/stairs.js?v=541"></script>
-<script src="world/daynight.js?v=510"></script>
+<script src="world/daynight.js?v=700"></script>
 <script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
 <script src="tutorial/tutorial.js?v=698"></script>
 <style>
@@ -1325,7 +1325,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=694"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
-<script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=684"></script><script src="fieldart/fieldart.js?v=675"></script>
+<script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=700"></script><script src="fieldart/fieldart.js?v=675"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=675"></script>
 <script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=697"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script>
@@ -9521,7 +9521,7 @@ function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+15
     const dd=(d+HDIR)%8;if(!spr&&!H3.has(look,dd,an)){H3.rush(look,dd,an,true);if(!r.bkT||time-r.bkT>.05){r.bkT=time;H3.pump(MOBILE?2:4)}}
     /* drawn hero sheets (sprite/hero-sprites.js) for other players too; null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,r.walk||0,k,r),f=ks?ks.f:H3.frame(look,dd,an,k);
-    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';ctx.translate(X,Y);if(ks&&ks.hd){r._shx=r._shx==null||an!='walk'?ks.shx:r._shx+(ks.shx-r._shx)*.45;figCast(r,r.dx,r.dy,f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);softShadow(r._shx,0,14,5.5)}else shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);figDraw(f,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
+    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';ctx.translate(X,Y);if(ks&&ks.hd){r._shx=r._shx==null||an!='walk'?ks.shx:r._shx+(ks.shx-r._shx)*.45;figCast(r,r.dx,r.dy,f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);softShadow(r._shx,0,14,5.5)}else shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);figDraw(f,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);footCover(r.dx,r.dy,11);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
   {const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,-1,null,1);ctx.restore()}
   drawPlayer(X,Y,{fx:r.fx??0,fy:r.fy??1,g:look.g,cls:look.cls,eq:look.eq});if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,1,null,1);ctx.restore()}}}
 function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.save();ctx.globalAlpha=Math.min(1,S.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
@@ -9978,7 +9978,7 @@ function mobSkill(m,dp,dt){
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
     if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time)))ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
   if(a.k=='sting'){if(a.t<a.wind){m.shot=.4;if(R()<.3)parts.push({x:m.x,y:m.y,vx:0,vy:0,z:30,vz:20,t:0,life:.35,col:'#9ae04a'});return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of(m.t.boss?[-.22,0,.22]:[0]))eproj.push({x:m.x,y:m.y,m,t:0,k:'sting',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play('bow',{mob:m});done();return true}
-  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()<mrResist(mrP()))float(P.x,P.y,'저주 저항','#c8b8ff','sm');else{addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m});done();return true}
+  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()>=mrResist(mrP())){addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m});done();return true}
   if(a.k=='volley'){if(a.t<a.wind){m.shot=.4;return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of[-.28,0,.28])eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play(m.t.bolt?'zap':'bow',{mob:m});done();return true}
   if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35){hurt(m,1.1);P.dot={t:4,acc:0,dps:Math.max(2,Math.round(m.t.atk*.08)),m}}done();return true}
   if(a.k=='summon'){if(a.t<a.wind){/* the dice are thrown either way, so the minions land where they always did */const dot=R()<.5&&{x:m.x+(R()-.5)*2,y:m.y+(R()-.5)*2,vx:0,vy:0,z:2,vz:40,t:0,life:.6,col:'#ffd080'};if(!(window.MGRND&&MGRND.call(m,a.t/a.wind,time))&&dot)parts.push(dot);return true}
@@ -10065,8 +10065,8 @@ const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};l
   pct(lv,boss){const[b,k,cap]=T[q]||[0,0,0];if(!cap)return 0;const v=Math.min(cap,Math.max(.01,b+k*Math.max(0,defP())+.01*Math.max(-10,Math.min(10,P.lv-lv))));return boss?v/2:v},
   n:[0,0],/* 기본 공격 횟수, 빗나간 횟수 (시험판 표시용) */
   roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
-  /* 여러 마리에게 둘러싸여도 글자는 1초에 한 번 */
-  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;float(P.x,P.y,'빗나감','#dfe6ee','sm');SND.play('miss')}};return M})();
+  /* 글자 없이 소리만(빌드 701, 운영자 요청). 여러 마리에게 둘러싸여도 1초에 한 번 */
+  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;SND.play('miss')}};return M})();
 function hurt(m,k=1,mag=0,sure=0){if(P.voy||P.dead)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
   let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
@@ -12856,8 +12856,8 @@ function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-
 
 /* damage on its way to the hero; 0 means it never landed */
 function guard(d,m){if(duel())return d;
-  if(EV){EV=null;FX.push({k:'dodge',x:P.x,y:P.y,t:0,life:.45});float(P.x,P.y,'회피!','#b8ffe0');SND.play('miss');if(m&&m.t&&!m.dead&&wKind()=='bow'&&dist(P,m)<=rangeP()+.8&&los(P.x,P.y,m.x,m.y)){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1,{sk:1,fly:windArrow})}return 0}
-  let k=1;if(SH&&!SH.hit){k*=.3;SH.hit=.001;FX.push({k:'block',x:P.x,y:P.y,t:0,life:.35});float(P.x,P.y,'막음!','#ffe9a8');SND.play('clang')}
+  if(EV){EV=null;FX.push({k:'dodge',x:P.x,y:P.y,t:0,life:.45});SND.play('miss');if(m&&m.t&&!m.dead&&wKind()=='bow'&&dist(P,m)<=rangeP()+.8&&los(P.x,P.y,m.x,m.y)){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1,{sk:1,fly:windArrow})}return 0}
+  let k=1;if(SH&&!SH.hit){k*=.3;SH.hit=.001;FX.push({k:'block',x:P.x,y:P.y,t:0,life:.35});SND.play('clang')}
   if(pas('iron')&&P.hp<=maxHp()*.3){k*=.85;IRON=.5}
   if(windCd<=0&&pas('wind')){WIND=2;windCd=10}
   return k==1?d:Math.max(1,Math.round(d*k))}
@@ -13173,7 +13173,7 @@ function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
-  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});later(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder');if(ud)float(m.x,m.y,'정화!','#fff6c0','sm')},230)}
+  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});later(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder')},230)}
 /* 공허술사 */
 function md1(free){if(!need('sk:md1','staff'))return;if(!free&&P.cds['sk:md1']>0)return;if(P.mp<50)return;
   const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');
@@ -14189,8 +14189,8 @@ function shadow(x,y,rx,ry){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.el
 /* b445 soft ground shadow for the sharp heroes and painted monsters: a darker core right under the feet that fades out to nothing
    (one small cached gradient, drawn as an image, so no per-frame gradient cost); slightly wider than the old hard ellipse because its edge fades */
 let _ssh=null,_ssh2=null;function softShadow(x,y,rx,ry){if(!_ssh){_ssh=document.createElement('canvas');_ssh.width=_ssh.height=64;const g=_ssh.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.4,'rgba(0,0,0,.48)');gr.addColorStop(.75,'rgba(0,0,0,.17)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
-  const w=rx*1.35,h=ry*1.4;
+  if(window.HRM){gr.addColorStop(0,'rgba(13,17,9,.74)');gr.addColorStop(.35,'rgba(13,17,9,.52)');gr.addColorStop(.7,'rgba(17,22,12,.13)');gr.addColorStop(1,'rgba(20,26,14,0)')}else{gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.4,'rgba(0,0,0,.48)');gr.addColorStop(.75,'rgba(0,0,0,.17)');gr.addColorStop(1,'rgba(0,0,0,0)')};g.fillStyle=gr;g.fillRect(0,0,64,64)}
+  if(window.HRM)x+=rx*.12;const w=rx*(window.HRM?1.15:1.35),h=ry*(window.HRM?1.12:1.4);
   if(PERF2.sh&&ctx.globalAlpha==1){/* b583: both spots in one picture (128 px, so it is as smooth as before) */if(!_ssh2){_ssh2=document.createElement('canvas');_ssh2.width=_ssh2.height=128;const g=_ssh2.getContext('2d'),a=64*.62/1.35,b=64*.62/1.4;g.drawImage(_ssh,0,0,128,128);g.drawImage(_ssh,64-a,64-b,a*2,b*2)}ctx.drawImage(_ssh2,x-w,y-h,w*2,h*2);return}
   ctx.drawImage(_ssh,x-w,y-h,w*2,h*2);
   /* a small darker contact patch right where the feet touch, so the figure sits on the ground instead of floating over a grey disc */
@@ -14824,6 +14824,7 @@ function drawNPCPaint650(n,A){
   if(flip)ctx.scale(-1,1);ctx.imageSmoothingQuality='high';
   if(A.frames)npcCell652(B,0,B.c.width,1);
   else{const q=(Math.sin(time*1.3+n.x*.23+n.y*.37)+1)/2*(NPCSTEP652-1),k=Math.min(NPCSTEP652-2,q|0),f=q-k;npcCell652(B,k,B.cw,1);if(f>.02)npcCell652(B,k+1,B.cw,f)}
+  footCover(n.x,n.y,10);
   ctx.restore();
 }
 function drawNPC(n){
@@ -16369,7 +16370,7 @@ function drawThrone(X,Y){/* B-050 9번: painted ice throne (art/field/ithrone.we
    fencePost paints one tile with about 50 path strokes. b530: a town screen holds 40-65 of these tiles, so 2000-3000 of its 2400-3500 canvas calls
    per frame were this fence; drawFence now paints each tile once into a small picture at the exact screen scale and pixel phase, and only
    the moving banner and torch (fenceGate) are still drawn every frame. While the zoom or resolution is changing it paints directly, as before */
-function fencePost(i,j,X,Y){
+function fencePost0(i,j,X,Y){
   const isF=(a,b2)=>a>=0&&b2>=0&&a<N&&b2<N&&O[id(a,b2)]==8;let nb=0;const segs=[];
   for(const[di,dj]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!isF(i+di,j+dj))continue;if(Math.abs(di)+Math.abs(dj)==2&&(isF(i+di,j)||isF(i,j+dj)))continue;nb++;segs.push([(di-dj)*HW*.5,(di+dj)*HH*.5])}
   ctx.lineJoin='round';ctx.lineCap='round';
@@ -16394,6 +16395,35 @@ function fencePost(i,j,X,Y){
   ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(X-pw-1.4,Y-ph);ctx.lineTo(X,Y-ph-6);ctx.lineTo(X+pw+1.4,Y-ph);ctx.closePath();ctx.fill();
   ctx.fillStyle='#c09060';ctx.beginPath();ctx.moveTo(X-pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();ctx.fillStyle='#6a4426';ctx.beginPath();ctx.moveTo(X+pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();
   if(hash(i+11,j+7)<.35){ctx.fillStyle='#4e7a3a';ctx.beginPath();ctx.ellipse(X-4,Y-1,3,1.6,0,0,6.283);ctx.ellipse(X+3,Y,2.4,1.3,0,0,6.283);ctx.fill()}
+  return gate}
+function fencePost(i,j,X,Y){if(!window.HRM)return fencePost0(i,j,X,Y);
+  const isF=(a,b2)=>a>=0&&b2>=0&&a<N&&b2<N&&O[id(a,b2)]==8;let nb=0;const segs=[];
+  for(const[di,dj]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!isF(i+di,j+dj))continue;if(Math.abs(di)+Math.abs(dj)==2&&(isF(i+di,j)||isF(i,j+dj)))continue;nb++;segs.push([(di-dj)*HW*.5,(di+dj)*HH*.5])}
+  const gate=nb<=1&&![[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b2])=>BACKGATE.has(id(i+a,j+b2))),ph=gate?34:26+hash(i,j+3)*3,pw=gate?4.4:3.7,r=k=>hash(i*7+k,j*5+k*3);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  /* shade on the ground, away from the upper left like everything else */
+  ctx.fillStyle='rgba(14,18,16,.30)';for(const[ex,ey]of segs)for(const y of[9,18]){ctx.beginPath();ctx.moveTo(X+y*.46,Y+y*.11);ctx.lineTo(X+ex+y*.46,Y+ey+y*.11);ctx.lineTo(X+ex+(y+4)*.46,Y+ey+(y+4)*.11+1.4);ctx.lineTo(X+(y+4)*.46,Y+(y+4)*.11+1.4);ctx.closePath();ctx.fill()}
+  ctx.beginPath();ctx.moveTo(X-pw,Y-1);ctx.lineTo(X+pw,Y+1.5);ctx.lineTo(X+pw+ph*.46,Y+ph*.11+1.5);ctx.lineTo(X-pw+ph*.46,Y+ph*.11-1.5);ctx.closePath();ctx.fill();
+  /* trodden earth round the foot */
+  {const q=ctx.createRadialGradient(X,Y,0,X,Y,11);q.addColorStop(0,'rgba(34,28,18,.62)');q.addColorStop(.55,'rgba(50,42,26,.34)');q.addColorStop(1,'rgba(50,42,26,0)');ctx.save();ctx.translate(0,Y*.55);ctx.scale(1,.45);ctx.fillStyle=q;ctx.beginPath();ctx.arc(X,Y,11,0,6.283);ctx.fill();ctx.restore()}
+  const beam=(x0,y0,x1,y1,t,s)=>{const q=ctx.createLinearGradient(0,Math.min(y0,y1)-t,0,Math.max(y0,y1)+t);q.addColorStop(0,'#94775460'.slice(0,7));q.addColorStop(.45,'#6c5238');q.addColorStop(1,'#3b2c1e');
+    const P=(o)=>{ctx.beginPath();ctx.moveTo(x0,y0-t-o);ctx.lineTo((x0+x1)/2,(y0+y1)/2-t-o-.5+s);ctx.lineTo(x1,y1-t-o);ctx.lineTo(x1,y1+t+o);ctx.lineTo((x0+x1)/2,(y0+y1)/2+t+o+s*.6);ctx.lineTo(x0,y0+t+o);ctx.closePath()};
+    ctx.fillStyle='rgba(30,22,14,.72)';P(.55);ctx.fill();ctx.fillStyle='#6c5238';P(0);ctx.fill();
+    /* lit upper face, shaded under side, grain */
+    ctx.strokeStyle='rgba(168,140,102,.85)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x0,y0-t+.6);ctx.lineTo((x0+x1)/2,(y0+y1)/2-t+.2+s);ctx.lineTo(x1,y1-t+.6);ctx.stroke();
+    ctx.strokeStyle='rgba(40,28,18,.6)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x0,y0+t-.6);ctx.lineTo(x1,y1+t-.6);ctx.stroke();
+    ctx.lineWidth=.35;for(let k=0;k<4;k++){const u=r(k+20)*.6,v=u+.2+r(k+30)*.2,o=(r(k+40)-.5)*t*1.3;ctx.strokeStyle=k&1?'rgba(36,26,16,.65)':'rgba(170,144,108,.4)';ctx.beginPath();ctx.moveTo(x0+(x1-x0)*u,y0+(y1-y0)*u+o);ctx.lineTo(x0+(x1-x0)*v,y0+(y1-y0)*v+o);ctx.stroke()}};
+  const stake=(x,y,w,h,k)=>{const q=ctx.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,'#83694a');q.addColorStop(.38,'#7a5f42');q.addColorStop(.62,'#573f2a');q.addColorStop(1,'#35271a');const l=(r(k)-.5)*1.7,t=(r(k+1)-.5)*w*.8;
+    const P=o=>{ctx.beginPath();ctx.moveTo(x-w-o,y+.8);ctx.lineTo(x-w*.96-o+l,y-h);ctx.lineTo(x+l+t,y-h-w*.5-o);ctx.lineTo(x+w*.96+o+l,y-h+.4);ctx.lineTo(x+w+o,y+.8);ctx.quadraticCurveTo(x,y+w*.6,x-w-o,y+.8);ctx.closePath()};
+    ctx.fillStyle='rgba(28,20,13,.75)';P(.5);ctx.fill();ctx.fillStyle=q;P(0);ctx.fill();ctx.save();P(0);ctx.clip();
+    /* the cut top catches light */ctx.fillStyle='rgba(176,150,112,.75)';ctx.beginPath();ctx.moveTo(x-w+l,y-h+.2);ctx.lineTo(x+l+t,y-h-w*.5);ctx.lineTo(x+l+t*.6,y-h+.9);ctx.closePath();ctx.fill();
+    for(let q2=0;q2<(w>3?7:3);q2++){const gx=x-w+r(k+q2+50)*w*2,a=y-h*(.95-r(k+q2+60)*.5),b=a+h*(.2+r(k+q2+70)*.35);ctx.lineWidth=.35+r(k+q2)*.3;ctx.strokeStyle=q2%3?'rgba(34,24,15,.6)':'rgba(178,150,112,.4)';ctx.beginPath();ctx.moveTo(gx,a);ctx.quadraticCurveTo(gx+.6,(a+b)/2,gx+l*.3,b);ctx.stroke()}
+    /* damp and moss towards the ground */const d=ctx.createLinearGradient(0,y-h*.42,0,y+1);d.addColorStop(0,'rgba(34,38,20,0)');d.addColorStop(1,'rgba(34,38,20,.62)');ctx.fillStyle=d;ctx.fillRect(x-w-1,y-h,w*2+2,h+3);ctx.restore()};
+  let n=0;for(const[ex,ey]of segs){n++;for(const t of[.28,.62])stake(X+ex*t,Y+ey*t,1.5,19+r(n*3+t*10|0)*4,n*9+(t*10|0));for(const yy of[-8,-17])beam(X,Y+yy+(r(n+yy)-.5),X+ex,Y+ey+yy,1.75,(r(n*2+yy)-.5)*.9)}
+  stake(X,Y,pw*(.92+r(4)*.16),ph,3);
+  /* rope instead of a bright iron band */ctx.lineWidth=.9;for(const by of(gate?[-12,-26]:[-17]))for(let k=0;k<3;k++){ctx.strokeStyle=k==0?'#a08c68':'#6f5d42';ctx.beginPath();ctx.moveTo(X-pw,Y+by+k*1.05);ctx.quadraticCurveTo(X,Y+by+k*1.05+1.5,X+pw,Y+by+k*1.05);ctx.stroke()}
+  if(window.FIELDART&&FIELDART.ready&&(T[id(i,j)]==GR||r(9)<.55)){const m=T[id(i,j)]==GR?3:2;for(let k=0;k<m;k++)FIELDART.stamp(ctx,'tuft',(r(k+80)*8)|0,X+(k-(m-1)/2)*5+(r(k+90)-.5)*3,Y+2.6+(r(k+95)-.3)*1.6,4.6+r(k+85)*2.6);
+    for(const[ex,ey]of segs)if(T[id(i,j)]==GR||r(17)<.4)FIELDART.stamp(ctx,'tuft',(r(ex+50)*8)|0,X+ex*.5,Y+ey*.5+2,4+r(ey+60)*2)}
   return gate}
 function fenceGate(i,j,X,Y){const ph=34,pw=4.6;
   /* banner and torch on gate posts */const w=Math.sin(time*2.2+i)*1.4;
@@ -16541,7 +16571,7 @@ function drawPlayer(px,py,o){
     if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();if(window.MAGEFX){const l=ks&&KSPR.last;MAGEFX.pose(P,l&&MAGEFX.on(P,INV.eq),l&&l[0],l&&l[1],l&&l[2],fx0*sc2,fy0*sc2,lgx,lgy,time)}ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const cw=ks&&KSPR.calm,hop=an=='walk'?Math.abs(Math.sin(P.walk*(cw?KSPR.stepK:9)))*mk*(cw?.5:1):0;figCast(P,P.x,P.y,f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(ks&&ks.hd){/* b446 shadow under the drawn feet (sprite/shadowx.js), eased so it glides instead of jumping when the pose changes *//* b456 only the walk eases (its per-frame values swing between the two feet); attack, hit and idle frames put the shadow right under the drawn feet at once */P._shx=P._shx==null||an!='walk'?ks.shx:P._shx+(ks.shx-P._shx)*.45;softShadow(P._shx,0,14-hop*2,5.5-hop)}else shadow(2,0,14-hop*2,5.5-hop);ctx.rotate((P.lean||0)*(cw?.5:1));
       if(window.FX2&&FX2.v&&(P.dot||P.psnF>.02||FX2.h&&FX2.sk>0)){FX2.sickBack(ctx,time,P.psnF||0,!!P.dot);if(P.psnF>.02)heroRim(f.s.c,f.sx,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2,.6*P.psnF,'rgb(136,158,62)');}DASH.ghosts(f,sc2,fx0,fy0);KN.back();if(window.SK40)SK40.back();BOOSTFX.back();lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
-      {const dx=(f.s.ox-fx0)*sc2,dy=(f.s.oy-fy0)*sc2,dw=f.s.w*sc2,dh=f.s.h*sc2;if(!figClear(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)){ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)}HREC=ctx.canvas.id==='cv'||ctx.canvas===GOFF?{g:ctx.canvas===GOFF,M:ctx.getTransform(),a:ctx.globalAlpha,c:f.s.c,sx:f.sx,w:f.s.w,h:f.s.h,dx,dy,dw,dh}:null}psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();if(window.SK40)SK40.front();BOOSTFX.front();ctx.restore();return}}
+      {const dx=(f.s.ox-fx0)*sc2,dy=(f.s.oy-fy0)*sc2,dw=f.s.w*sc2,dh=f.s.h*sc2;if(!figClear(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)){rawDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)}HREC=ctx.canvas.id==='cv'||ctx.canvas===GOFF?{g:ctx.canvas===GOFF,M:ctx.getTransform(),a:ctx.globalAlpha,c:f.s.c,sx:f.sx,w:f.s.w,h:f.s.h,dx,dy,dw,dh}:null}if(hop<1.5)footCover(P.x,P.y,11);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();if(window.SK40)SK40.front();BOOSTFX.front();ctx.restore();return}}
   const OL='rgba(30,20,12,.62)';
   const L=lookOf(o),AR=L.ar,WL=L.wl,fem=L.f,longH=fem;
   /* tall build (about 7.5 heads): long legs, upper body raised by LX, small head; knight harness trim: blue (m) / gold (f) */
@@ -16833,7 +16863,7 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
    in 'screen' (it brightens the sprite's own darks and mids, keeps its colours and edges; no outline, glow or halo, the ground is untouched).
    A little by day (8%), more at night (45%, approved in review: day 8% from draft A, night 45% from draft B), following the dusk/dawn fade, where the moonlight multiply was darkening a mage's robe or a wolf's legs exactly as much as the grass.
    ?lift=0 turns it off (old look); ?liftd= / ?liftn= set the day / night amount in % for review */
-const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',.45);
+const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',window.HRM?.22:.45);
 let LIFTA=0;function liftTick(){const k=window.DAYNIGHT&&!DLAY?DAYNIGHT.k:0;/* dungeons have no moonlight: the day amount */LIFTA=LIFT0?0:LIFTD+(LIFTN-LIFTD)*Math.min(1,k)}
 /* b533 (B-070) people on phones: a figure's strip (up to 1736x217) was shrunk to about half size again on every draw, twice per person (picture and night lift),
    with the 'high' filter that rebuilds the reduced copies of the whole strip each time. figDraw keeps each frame once at the exact screen size, shrunk with
@@ -16853,6 +16883,7 @@ const FZN=new Uint8Array(N*N),FZK=['','sol','orc','spider','desert','snow','fire
 function figZone(x,y){const i=x|0,j=y|0;if(i<0||j<0||i>=N||j>=N)return'';const q=id(i,j);let c=FZN[q];if(!c){const l=S1E(i+.5,j+.5)<1.1?'sol':ISL[q]==1?'fire':ISL[q]==2?'snow':SEA[q]?'':CLZ[zoneOf(i+.5,j+.5)]||'';c=FZN[q]=FZK.indexOf(l)+1}return FZK[c-1]}
 /* o: whose shadow, standing on tile x,y */
 function figCast(o,x,y,im,sx,sy,w,h,dx,dy,dw,dh,flip=false,a=1){if(!window.FIGS||!FIGS.shade||DLAY)return;const[X,Y]=iso(x,y);FIGS.cast(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,NK,o,X+camX,Y+camY,figZone(x,y),frameDt)}
+const RAWF='brightness(.88) saturate(.82) sepia(.10)';const RAWC=new Map();let RAWN=0;function rawDraw(im,sx,sy,w,h,dx,dy,dw,dh){const q=DPR*ZM*dw/w;if(!window.HRM||ctx.canvas.id!='cv'||!(q>.05&&q<=1.6))return ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);let M=RAWC.get(im);if(!M){if(RAWC.size>24)RAWC.clear();RAWC.set(im,M=new Map())}const k=sy*65536+sx+'|'+q.toFixed(2);let c=M.get(k);if(!c){/* toned once at screen size, one a frame at most */if(RAWN===time)return ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);RAWN=time;c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*q));c.height=Math.max(1,Math.ceil(h*q));const g=c.getContext('2d');g.filter=RAWF;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,0,0,c.width,c.height);if(M.size>40)M.clear();M.set(k,c)}ctx.drawImage(c,0,0,c.width,c.height,dx,dy,dw,dh)}
 function liftDraw(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const la=LIFTA*f;if(la<.01)return;const pa=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='screen';ctx.globalAlpha=pa*la;ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);ctx.globalCompositeOperation=op;ctx.globalAlpha=pa}
 /* b487 움직임·타격감 보완 (최종 검수 93점 조건부 승인): 그리기만 바꾸고 전투 판정·공격 속도·데미지·이동·충돌은 그대로. 원본 시트 그대로.
    (1) 활: 화살은 예전처럼 누르는 순간 나가고, 그림만 '당긴 자세(4)'에서 시작해 놓기(5)·후속(6)·내리기(7)로 이어짐. ?bowseq=0 이면 예전 순서
@@ -16886,7 +16917,7 @@ const mnvK=H=>H<=26?1:H>=38?0:(38-H)/12;
    so they get half (moss blobs 50%, mushroom imps 45%), with their own colour kept (little desaturation, no whitening); the thorn wolf 90%.
    Small kinds not listed follow their painted brightness: a dark sheet keeps the full lift, a light one gets less (never under 40%).
    Test other values with ?mobnightk=slime:.6,mushr:.55 (a third number sets the colour loss: slime:1:.4 is the b475 look) */
-const MNVT={spider:[1,.4],vspider:[1,.4],gwolf:[1,.4],thornw:[.9,.4],slime:[.5,.15],bslime:[.5,.15],mushr:[.45,.15]};
+const MNVT=window.HRM?{spider:[1,.4],vspider:[1,.4],gwolf:[.3,.2],thornw:[.6,.4],slime:[.14,.15],bslime:[.08,.15],mushr:[.06,.15]}:{spider:[1,.4],vspider:[1,.4],gwolf:[1,.4],thornw:[.9,.4],slime:[.5,.15],bslime:[.5,.15],mushr:[.45,.15]};
 try{const q=new URLSearchParams(location.search).get('mobnightk');if(q)for(const e of q.split(',')){const[t,v,d]=e.split(':');if(t&&isFinite(+v))MNVT[t]=[+v,d!=null&&isFinite(+d)?+d:MNVT[t]?MNVT[t][1]:.15]}}catch(e){}
 const MNVL=new Map();
 function mnvType(m,A){const T=MNVT[m.type];if(T)return T;let L=MNVL.get(A.im);
@@ -16903,6 +16934,10 @@ function mnvLit(A,ds,lo=.22,up=0){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.s
     g.putImageData(d,0,0)}catch(e){c=null}
   M.set(key,c);return c}
 const FRG3=FRS.has('G3')?{orc:1,goblin:1,slime:1,bslime:1}:null,FRF=FRS.has('F'),FRFT={fhound:1,fimp:1,lslime:1,salam:1,fspirit:1},FHOLE=[];
+
+/* the grass over a figure's feet (world/cover.js). x,y on tiles; the origin of the canvas is the foot */
+const CVCH=(x0,y0,x1,y1)=>{const cx=Math.floor((x0+OX)/GCH),cy=Math.floor(y0/GCH);if(Math.floor((x1+OX)/GCH)!=cx||Math.floor(y1/GCH)!=cy)return null;const t=GCK.get(gKey(cx,cy));if(!t||!t.c.width)return null;const k=T[id(((x0/HW+y0/HH)/2+(x1/HW+y1/HH)/2)/2|0,((y0/HH-x0/HW)/2+(y1/HH-x1/HW)/2)/2|0)];for(const[a,b]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]])if(T[id((a/HW+b/HH)/2|0,(b/HH-a/HW)/2|0)]!=k)return null;return{c:t.c,s:t.s,x:(x0+OX-cx*GCH)*t.s,y:(y0-cy*GCH)*t.s}};
+function footCover(x,y,r,low){if(!window.COVER||DLAY||x<0||y<0||x>=N||y>=N)return;const[a,b]=iso(x,y);COVER(ctx,a+camX+OX,b+camY,r,T[id(x|0,y|0)],DPR*ZM,low,(p,q,u,v)=>CVCH(p-OX,q,u-OX,v))}
 function drawMobArt(m,A){if(m.st=='chase'){if(window.MSHOT)MSHOT.warm(m,MSK[m.type]);if(window.MGRND)MGRND.warm(m,mobNoSk(m)?null:MSK[m.type])}const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
   figCast(m,m.x,m.y,A.im,A.sx,A.sy,A.w,A.h,-A.fx*sc,-A.fy*sc,A.w*sc,A.h*sc,A.flip,m.dead?Math.max(0,Math.min(1,(m.die-.3)/.25)):1);
   if(m.dead)ctx.globalAlpha*=Math.min(1,m.die/.22);
@@ -16914,16 +16949,16 @@ function drawMobArt(m,A){if(m.st=='chase'){if(window.MSHOT)MSHOT.warm(m,MSK[m.ty
   if(FRG3&&!m.dead&&FRG3[m.type]&&(FRW.cp||(FRW.cp=frZoneW(z=>z=='오크 정찰 야영지')))(m.x,m.y)>.5){/* b493 G3: a slightly firmer contact shadow under these three kinds in the scout camp only */ctx.fillStyle='rgba(12,10,4,.3)';ctx.beginPath();ctx.ellipse(1,0,sw*.82,sw*.27,0,0,6.283);ctx.fill()}
   if(FRF&&NK>.05&&!m.dead&&ISL[id(m.x|0,m.y|0)]==1&&FRFT[m.type]){/* b493 F: fire-island small kinds carry a faint ember light: a small hole in the night map around them, no glow drawn */const[sX,sY]=iso(m.x,m.y);FHOLE.push([sX,sY-sw*.3,Math.max(34,sw*2.4),.7*NK])}
   let nv=MNV&&NK>.05&&!m.dead?NK*mnvK(nvH(m)):0,nT=null;if(nv){nT=mnvType(m,A);nv*=nT[0]}
-  if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
+  if(nv){if(window.HRM){ctx.fillStyle=`rgba(14,18,12,${(.10*nv*gK).toFixed(3)})`}else{ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`};ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
   const mfx=A.an=='atk'||m._ft!=null?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(window.FX2&&FX2.l&&m.act)FX2.aura(ctx,m,A,dx,dy,sc);
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
-  /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);
+  /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){rawDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);const _cv=()=>{if(m.dead||m.jz>1)return;footCover(m.x,m.y,Math.max(8,sw*.72),/slime|mushr/.test(m.type))};
   if(window.FX2&&FX2.v&&m.act)FX2.tail(ctx,m,A,dx,dy,sc);
   if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
-  ctx.restore();if(mfx)mfx()}
+  if(A.flip)ctx.scale(-1,1);_cv();ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
   /* b273: while its 3D look is still baking (right after login or entering a new area) a monster shows only its shadow, then fades in;
      the old flat 2D drawing is kept only as a fallback if the bake takes too long or 3D is off */

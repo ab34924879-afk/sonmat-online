@@ -76,7 +76,7 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
   if(!L.length)return;const R=5,w=(a1-a0+1)*R+3,h=(b1-b0+1)*R+3,F=new Float32Array(w*h).fill(1);
   let c=0;for(const[i,j]of L){for(let v=0;v<=R;v++)for(let u=0;u<=R;u++)F[((j-b0)*R+v+1)*w+(i-a0)*R+u+1]=field(E,i+u/R,j+v/R);if(++c%500==0)yield 1}
   /* a sample that was cut off at the edge of the listed tiles stays land there; the listed tiles reach past the chunk, so it never shows */
-  const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),edge=outline(F,w,h,.5,G),bank=pathOf(outline(F,w,h,.66,G));yield 1;const wet=pathOf(outline(F,w,h,.585,G)),wat=pathOf(edge);yield 1;
+  const G=(x,y)=>PX(a0+(x-1)/R,b0+(y-1)/R),SMO=L=>!window.HRM?L:L.map(o=>{for(let z=0;z<3;z++){const c=[];for(let k=0;k<o.length;k++){const p=o[k],q=o[(k+1)%o.length];if(Math.hypot(p[0]-q[0],p[1]-q[1])>40){c.push(p,q);continue}c.push([p[0]*.75+q[0]*.25,p[1]*.75+q[1]*.25],[p[0]*.25+q[0]*.75,p[1]*.25+q[1]*.75])}o=c}const xs=o.map(p=>p[0]),ys=o.map(p=>p[1]);if(Math.max(...xs)-Math.min(...xs)<170&&o.length>8){const n=o.length,cx=xs.reduce((a,b)=>a+b)/n,cy=ys.reduce((a,b)=>a+b)/n;let A=0,B=0,C=0;for(const p of o){const x=p[0]-cx,y=(p[1]-cy)*2;A+=x*x;B+=x*y;C+=y*y}const t=.5*Math.atan2(2*B,A-C),ct=Math.cos(t),st=Math.sin(t);let U=0,V=0;for(const p of o){const x=p[0]-cx,y=(p[1]-cy)*2,u=x*ct+y*st,v=-x*st+y*ct;U+=u*u;V+=v*v}U=Math.sqrt(2*U/n)*.94;V=Math.sqrt(2*V/n)*1.12;return o.map(p=>{const x=p[0]-cx,y=(p[1]-cy)*2,u=x*ct+y*st,v=-x*st+y*ct,h=Math.atan2(v/V,u/U),w=1+.07*Math.sin(h*3+cx)+.05*Math.sin(h*5+cy),X=U*w*Math.cos(h),Y=V*w*Math.sin(h);return[p[0]*.15+(cx+X*ct-Y*st)*.85,p[1]*.15+(cy+(X*st+Y*ct)/2)*.85]})}return o}),edge=SMO(outline(F,w,h,.5,G)),bank=pathOf(SMO(outline(F,w,h,.66,G)));yield 1;const wet=pathOf(SMO(outline(F,w,h,.585,G))),wat=pathOf(edge);yield 1;
   g.save();
   /* the lie of the banks, one small picture: earth or sand, in the colour of each */
   const tw=a1-a0+3,th=b1-b0+3;let sandy=0;const tone=(e,d)=>{const c=mk(tw,th),x=c.getContext('2d'),im=x.createImageData(tw,th),P=im.data;for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const X=Math.min(N-1,Math.max(0,a0-1+i)),Y=Math.min(N-1,Math.max(0,b0-1+j)),v=SW[Y*N+X],k=(j*tw+i)*4;for(let q=0;q<4;q++)P[k+q]=e[q]+(d[q]-e[q])*v}x.putImageData(im,0,0);return c};
@@ -87,7 +87,7 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
   const ease=q=>1-.13*DN[q]-.22*RG[q],soft=(e,d)=>tuned?tile(q=>{const v=SW[q];return[0,1,2,3].map(k=>(e[k]+(d[k]-e[k])*v)*(k==3?ease(q):1))}):tone(e,d);
   const lay=c=>{const p=g.createPattern(c,'no-repeat');p.setTransform(new DOMMatrix([HW,HH,-HW,HH,...PX(a0-1,b0-1)]));return p};
   /* 1 damp earth or sand, two clear steps instead of a haze */
-  g.fillStyle=lay(soft([36,30,18,87],[92,66,38,96]));g.fill(bank);yield 1;g.fillStyle=lay(soft([30,25,16,128],[78,55,32,120]));g.fill(wet);
+  g.fillStyle=lay((window.HRM?soft([58,50,30,70],[110,86,54,72]):soft([36,30,18,87],[92,66,38,96])));g.fill(bank);yield 1;g.fillStyle=lay((window.HRM?soft([48,42,26,96],[92,70,44,90]):soft([30,25,16,128],[78,55,32,120])));g.fill(wet);
   /* 2 what the layers need: how much of the painted surface shows (by depth) and how dark the deep is. The masks are small and smooth on purpose, only their shape matters */
   const D=4,mw=(a1-a0+3)*D,mh=(b1-b0+3)*D,m=mk(mw,mh),d2=mk(mw,mh);
   /* 여명의 들: the river 6-7% brighter. In a chunk that has any of it the pictures and tints are taken that much brighter (GN), and where the region

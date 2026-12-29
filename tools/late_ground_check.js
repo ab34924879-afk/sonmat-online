@@ -5,7 +5,7 @@ const k="requestAnimationFrame(loop);\n$('nameIn').value",raw=fs.readFileSync(ro
 if(html==raw)throw Error('시험용 연결 자리를 찾지 못함');
 const TY={'.js':'text/javascript','.css':'text/css','.html':'text/html'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});r.end(f==path.join(root,'index.html')?html:b)})});
-const LATE=/tex\/gd_(dirt|sand|dry|forest|snow|snow2|ice|ash|cobble|ruinst)\.jpg|art\/field\/rl_sand/;
+const LATE=/tex\/gd_(dirt|sand|dry|forest|snow|snow2|ice|ash|cobble|ruinst)\.jpg|art\/(look\/)?field\/rl_sand/;
 /* 화염의 섬의 바닥은 tex/gd_ 사진, 사막은 art/field/rl_ 그림으로 그려짐 */
 const AT=process.argv[2]=='desert'?'[DS.x+12,DS.y+4]':'[IVC.x+14,IVC.y-10]';
 (async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port,b=await chromium.launch(),errs=[];let n=0,ok=0;const T=(t,v,d)=>{n++;if(v)ok++;console.log(v?'ok  ':'NG  ',t,d===undefined?'':JSON.stringify(d))};

@@ -112,7 +112,7 @@ function draw(ctx,o,i,j,X,Y,a,time,lights){
   if(PA&&(o==11||o==7||o==4)){const p=PA[o==11?0:o==7?1:2];ctx.globalAlpha=a;
     if(o==4){lights.push([X,Y-14,170,'255,150,60',.46+.07*Math.sin(time*9)]);shadowE(ctx,X+2,Y+3,19,6,.22);ctx.drawImage(p.c,X-p.fx,Y-p.fy+6,p.w,p.h);flames(ctx,X,Y-1,time,i+j)}
     else if(o==7){const fl=.85+.15*Math.sin(time*6+i)*Math.sin(time*2.3+j);lights.push([X+9,Y-37,96,'255,200,120',.36*fl]);shadowE(ctx,X+3,Y+1,10,4,.28);ctx.drawImage(p.c,X-p.fx,Y-p.fy+2,p.w,p.h);
-      /* lit glass inside the painted lantern */const gw=glowS('lampW',18,'255,200,120',.3);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*fl*.85;ctx.fillStyle='rgba(255,196,110,.75)';ctx.fillRect(X+6.2,Y-42.6,5.4,6.6);ctx.drawImage(gw.c,X+9-18,Y-39-18,36,36);ctx.restore()}
+      /* lit glass inside the painted lantern */const gw=glowS('lampW',18,'255,200,120',.3);ctx.save();ctx.globalCompositeOperation='lighter';if(window.HRM){ctx.globalAlpha=a*fl*.8;ctx.fillStyle='rgba(255,160,70,.42)';ctx.fillRect(X+6.8,Y-42.2,4.2,5.8)}else{ctx.globalAlpha=a*fl*.85;ctx.fillStyle='rgba(255,196,110,.75)';ctx.fillRect(X+6.2,Y-42.6,5.4,6.6)};ctx.drawImage(gw.c,X+9-18,Y-39-18,36,36);ctx.restore()}
     else{shadowE(ctx,X+3,Y+2,19,7,.25);ctx.drawImage(p.c,X-p.fx,Y-p.fy+4,p.w,p.h)}
     ctx.globalAlpha=1;return true}
   if(o==11){const s=well();ctx.globalAlpha=a;ctx.drawImage(s.c,X-s.ax,Y-s.ay+2,s.w,s.h);

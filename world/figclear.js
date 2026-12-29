@@ -27,10 +27,32 @@ function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
   for(let k=0;k<n;k++){if(!WK||WK.width<W||WK.height<H){WK=mk(Math.max(W,WK?WK.width:0),Math.max(H,WK?WK.height:0));WG=WK.getContext('2d',{willReadFrequently:true})}
     /* the work canvas is shared: nothing in it is counted on after a yield */
-    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}
+    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}if(HRM){const h=HARM(I.data,W,H,srcOf(im));yield;yield*EDGE(I.data,W,H,h);yield}
     WG.putImageData(I,0,0);og.drawImage(WK,0,0,W,H,k*W,0,W,H);yield}
   R.c=o}
 let WK=null,WG=null;
+/* the common look (b700): one tint of light and shade for hero and monsters, a little of the ground's colour at the feet. ?harm=0 = as before */
+const HRM=!!window.HRM,srcOf=im=>im.src||(im.box&&'hero')||'';
+function HARM(d,W,H,src){const bs=/bslime/.test(src),sl=/slime/.test(src),mob=/mobs/.test(src);let y0=H,y1=0;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>60){if(y<y0)y0=y;y1=y}const h=Math.max(8,y1-y0);
+ for(let y=0,i=0;y<H;y++){const v=(y-y0)/h,b0=v>.55?(v-.55)/.45:0,gb=b0*b0*.24+.03;for(let x=0;x<W;x++,i+=4){if(!d[i+3])continue;let r=d[i],g=d[i+1],b=d[i+2];
+  if(bs&&b>r*1.1&&g>r){const t=Math.min(1,(b-r)/45);r+=(g*.80-r)*.7*t;b+=(g*.66-b)*.75*t}
+  let Y=r*.299+g*.587+b*.114,dr=r-Y,dg=g-Y,db=b-Y,s=Math.max(Math.abs(dr),Math.abs(dg),Math.abs(db))/(Y+40),f=(s>.42?(.42+(s-.42)*.35)/s:1)*.92;r=Y+dr*f;g=Y+dg*f;b=Y+db*f;
+  const t=Y/255,tr=24*(1-t)+246*t,tg=33*(1-t)+230*t,tb=34*(1-t)+192*t,ty=tr*.299+tg*.587+tb*.114,q=mob?.286:.36;r+=(tr-ty)*q;g+=(tg-ty)*q;b+=(tb-ty)*q;
+  let k=(mob?(sl?.86:.92):.95)*(1-Math.max(0,Math.min(1,(Y-128)/127))*(mob?.17:.25));r*=k;g*=k;b*=k;
+  d[i]=r+(62-r)*gb;d[i+1]=g+(64-g)*gb;d[i+2]=b+(36-b)*gb}}return h}
+/* the outline: the sheets carry a soft, almost black band round every figure. It becomes a thin line in a deep tone of the colour just inside it */
+let EF=null;function*EDGE(d,W,H,h){const n=W*H,w=(W+1)>>1,h2=(H+1)>>1,m=w*h2;if(!EF||EF.length<m*5+n*2)EF=new Float32Array(m*5+n*2);
+ /* the work arrays are shared: only plain numbers and the cell itself outlive a pause */
+ const box=(I,T,W,H,r)=>{for(let y=0;y<H;y++){let t=0;const o=y*W;for(let x=0;x<r&&x<W;x++)t+=I[o+x];for(let x=0;x<W;x++){if(x+r<W)t+=I[o+x+r];if(x>r)t-=I[o+x-r-1];T[o+x]=t}}
+  /* down the columns a row at a time, kinder to the memory */for(let x=0;x<W;x++){let t=0;for(let y=0;y<=r&&y<H;y++)t+=T[y*W+x];I[x]=t}for(let y=1;y<H;y++){const o=y*W,u=y+r<H,v=y>r,U=(y+r)*W,V=(y-r-1)*W;for(let x=0;x<W;x++)I[o+x]=I[o-W+x]+(u?T[U+x]:0)-(v?T[V+x]:0)}};
+ const r=Math.max(1,Math.round(h*.015)),e=h>95?2:1,q=1/((2*e+1)*(2*e+1)),A=new Float32Array(n);{const T=EF.subarray(0,n);for(let i=0,k=3;i<n;i++,k+=4)A[i]=d[k]>205?1:0;box(A,T,W,H,e)}yield;
+ /* the colour just inside the line, at half size (it is smooth anyway) */
+ const S=[0,1,2,3].map(()=>new Float32Array(m)),T=EF.subarray(0,m);for(let y=0;y<H;y++)for(let x=0,i=y*W,k=i*4,o=(y>>1)*w;x<W;x++,i++,k+=4){if(d[k+3]<=205)continue;const b=A[i]*q,Y=d[k]*.3+d[k+1]*.59+d[k+2]*.11,z=(b>.98?1:b*b*.04)*(.15+Y/255),j=o+(x>>1);S[0][j]+=d[k]*z;S[1][j]+=d[k+1]*z;S[2][j]+=d[k+2]*z;S[3][j]+=z}
+ for(let c=0;c<4;c++)box(S[c],T,w,h2,r);yield;
+ for(let y=0;y<H;y++)for(let x=0,i=y*W,k=i*4,o=(y>>1)*w;x<W;x++,i++,k+=4){const a=d[k+3];if(!a)continue;if(A[i]*q>.995)continue;
+  const na=a<=96?0:a>=212?255:(a-96)/116*255;d[k+3]=na;if(!na)continue;const j=o+(x>>1),z=S[3][j];if(z<1e-4)continue;
+  const R=S[0][j]/z,G=S[1][j]/z,B=S[2][j]/z,Yc=R*.3+G*.59+B*.11,Y=d[k]*.3+d[k+1]*.59+d[k+2]*.11;if(Y>=.52*Yc)continue;/* already lighter than the line should be: a blade, a petal, fur */
+  d[k]=R*.52;d[k+1]=G*.52;d[k+2]=B*.52}}
 function crisp(d,W,H,lift,AMT,LIM){const s=new Uint8ClampedArray(d),L=W*4;
   for(let y=1;y<H-1;y++)for(let x=1,i=y*L+4;x<W-1;x++,i+=4){if(s[i+3]<250||s[i-1]<250||s[i+7]<250||s[i-L+3]<250||s[i+L+3]<250)continue;
     const l=s[i]*.3+s[i+1]*.59+s[i+2]*.11,a=(s[i-4]+s[i+4]+s[i-L]+s[i+L])*.3+(s[i-3]+s[i+5]+s[i-L+1]+s[i+L+1])*.59+(s[i-2]+s[i+6]+s[i-L+2]+s[i+L+2])*.11;
@@ -61,21 +83,21 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
    same shrunk cells with the same functions: the page only shrinks the row, hands it over and draws the finished one. Without a worker (old browser, an error) the rows are
    made as before. ?figwork=0 = the way before, for a comparison */
 let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
-function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel}=e.data;try{const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();
+function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs}=e.data;try{const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();
   const A=g.getImageData(0,0,W*n,H),L=W*4,I=new ImageData(W,H),d=I.data;
   for(let k=0;k<n;k++){for(let y=0;y<H;y++)d.set(A.data.subarray((y*n+k)*L,(y*n+k+1)*L),y*L);
-    crisp(d,W,H,lift,hd[0],hd[1]);if(hd.length>2)shape(d,W,H,hd[2],hd[3],hd[4]);if(rel)figure(d,W,H,fl);
+    crisp(d,W,H,lift,hd[0],hd[1]);if(hd.length>2)shape(d,W,H,hd[2],hd[3],hd[4]);if(rel)figure(d,W,H,fl);if(hs!=null)for(const z of EDGE(d,W,H,HARM(d,W,H,hs)));
     for(let y=0;y<H;y++)A.data.set(d.subarray(y*L,(y+1)*L),(y*n+k)*L)}
   createImageBitmap(A).then(r=>postMessage({id,r},[r]),x=>postMessage({id,bad:String(x)}))}catch(x){postMessage({id,bad:String(x)})}}
 function woff(){WON=false;if(WR){WR.terminate();WR=null}for(const R of SENT.values())if(ROWS.get(R.k)===R&&!R.c){R.it=build(...R.src);Q.push(R)}SENT.clear()}
-function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const u=URL.createObjectURL(new Blob(["'use strict';const BASE="+BASE+';let WB=null,FB=null;'+crisp+shape+(f?'const figure='+f+';':'')+'onmessage='+wrow],{type:'text/javascript'}));WR=new Worker(u);URL.revokeObjectURL(u)}catch(x){woff();return null}
+function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const u=URL.createObjectURL(new Blob(["'use strict';const BASE="+BASE+';let WB=null,FB=null,EF=null;'+crisp+shape+HARM+EDGE+(f?'const figure='+f+';':'')+'onmessage='+wrow],{type:'text/javascript'}));WR=new Worker(u);URL.revokeObjectURL(u)}catch(x){woff();return null}
   WR.onerror=woff;WR.onmessage=e=>{const{id,r,bad}=e.data,R=SENT.get(id);if(bad){woff();return}SENT.delete(id);if(!R||ROWS.get(R.k)!==R){r.close();return}const o=mk(r.width,r.height);o.getContext('2d').drawImage(r,0,0);r.close();R.c=o;done(R)};return WR}
 /* hand one row over; false = it has to be made here */
 function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
   /* shrunk here, as before (drawn, but not read back), so the pixels stay the same */
   const c=mk(R.W*R.n,R.H),g=c.getContext('2d');g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)g.drawImage(im,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
   createImageBitmap(c).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
-    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure)},[b])}).catch(()=>{/* asked for again if it is still drawn */
+    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b])}).catch(()=>{/* asked for again if it is still drawn */
     if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}
 function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
   if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
@@ -104,7 +126,7 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas
 /* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height.
    zone: [colour, strength]. LOOK.fire: how much a fire turns the shadow by day and by night, and the most strength it gives at night */
 F.LOOK={day:.245,night:.0875,lie:[.52,.21],fire:[.25,1,.24],
-  zone:{'':['14,12,26',1],sol:['14,12,26',1],orc:['26,18,14',1],spider:['8,9,14',.35],desert:['78,50,28',1.55],snow:['58,80,116',1.55]/* lighter colours need more to look as strong */,fire:['8,3,3',0]/* lit from below by lava: no direction */},
+  zone:{'':window.HRM?['18,24,16',.92]:['14,12,26',1],sol:['14,12,26',1],orc:['26,18,14',1],spider:['8,9,14',.35],desert:['78,50,28',1.55],snow:['58,80,116',1.55]/* lighter colours need more to look as strong */,fire:['8,3,3',0]/* lit from below by lava: no direction */},
   glow:[.3,.7],sum:[.3,.42]};
 const SIL=new Map();let silB=0;
 function sil(im,sx,sy,w,h,rgb){const k=idOf(im)+'|'+sy+'|'+rgb;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/(im.box?im.box.s:h)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;

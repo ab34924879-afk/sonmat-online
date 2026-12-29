@@ -22,7 +22,7 @@ function make(dir,on){
  const ids=['gold1','gold2','gold3','hp0','hp1','hp2','hp3','mp','anti','spd','spd0'];
  function drop(x,id,k,nk){let d={...{gold1:{k:'gold',n:1},gold2:{k:'gold',n:50},gold3:{k:'gold',n:500},hp0:{k:'pot',g:0},hp1:{k:'pot',g:1},hp2:{k:'pot',g:2},hp3:{k:'pot',g:3},mp:{k:'mpot'},anti:{k:'anti'},spd:{k:'spot'},spd0:{k:'spot0'}}[id],x:0,y:0,t:1,p3:{sx:0,sy:0,ph:0,sp:1,done:true}};
   const s=x.canvas();s.width=s.height=160;let g=s.getContext('2d');g.setTransform(k,0,0,k,80,80);x.ctx.DAYNIGHT.k=nk;const before=x.reads(),t=performance.now();assert(x.ctx.DROP3.draw(g,d,0,0,[d],{iso:(x,y)=>[x,y],ok:()=>true}));const ms=performance.now()-t,r=x.reads()-before;return {hash:hash(g.getImageData(0,0,160,160).data),ms,r}}
- function flush(one,remain=20){let n=one.calls.length,pre=one.reads();while(one.calls.length)one.calls.shift()({timeRemaining:()=>remain});return {n,read:one.reads()-pre}}
+ function flush(one,remain=20){let n=one.calls.length,pre=one.reads(),t=performance.now();while(one.calls.length)one.calls.shift()({timeRemaining:()=>remain});return {n,read:one.reads()-pre,ms:+(performance.now()-t).toFixed(3)}}
  function warm(k,ok,remain=20){b.ctx.DROP3.warm(k,ok);let r=flush(b,remain);b.next();return r}
  assert(!off.ctx.DROP3.warm);
  const busy=warm(2,false),short=warm(2,true,2);assert.equal(busy.n,0);assert.equal(short.read,0);
@@ -37,5 +37,5 @@ function make(dir,on){
  assert.equal(coldReads,11);assert.equal(warmReads,0);
  for(const k of [1,1.7,2.8,3.2])for(const nk of [0,.25,.5,.75,1])for(const id of ids){let x=drop(a,id,k,nk),y=drop(b,id,k,nk),z=drop(off,id,k,nk);assert.equal(x.hash,y.hash,id+' '+k+' '+nk);assert.equal(x.hash,z.hash);count++}
  const hot=drop(b,'gold1',3.2,1);drop(b,'gold1',3.211,1);const after=drop(b,'gold1',3.2,1);assert.equal(after.r,0);assert.equal(hot.hash,after.hash);assert.deepEqual([...a.errors,...b.errors,...off.errors],[]);
- console.log(JSON.stringify({environment:'Node @napi-rs/canvas software; not Chromium or GPU',groundPixelExact:exact,groundOffExact:32,groundBaselineMs:summary(at),groundCandidateMs:summary(bt),dropPixelExact:count,dropOffExact:220,firstCommonDrops:{coldReads,warmReads,baselineMs:summary(ct),candidateMs:summary(wt)},idle:{busy,short,cancel,resize,hidden,input,jobs},cacheHotAfterInsertion:true,errors:[]},null,2))
+ console.log(JSON.stringify({environment:'Node @napi-rs/canvas software; not Chromium or GPU',groundPixelExact:exact,groundOffExact:32,groundBaselineMs:summary(at),groundCandidateMs:summary(bt),dropPixelExact:count,dropOffExact:220,firstCommonDrops:{coldReads,warmReads,baselineMs:summary(ct),candidateMs:summary(wt)},idle:{busy,short,cancel,resize,hidden,input,jobs,warmWorkMs:summary(jobs.map(j=>j.ms))},cacheHotAfterInsertion:true,errors:[]},null,2))
 })().catch(e=>{console.error(e);process.exit(1)});

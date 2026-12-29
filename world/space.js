@@ -1081,17 +1081,28 @@ const T=[0,0];
 let FLOW31=/[?&]r31flow=1\b/.test(location.search);const B31=[];S.flow31=v=>{if(v===FLOW31)return;FLOW31=v;S.flow=undefined;if(S.on)S.set(S.mode)}/* for the test page: over to the other way of walking while the game runs */;let n31=0,p31=0,f31=-1,run31t=-9;/* when the hero last walked: a stick that is caught for a moment is no halt */
 const LG31=+(/[?&]r31l=([\d.]+)/.exec(location.search)||[0,4])[1],LS31=+(/[?&]r31s=([\d.]+)/.exec(location.search)||[0,.5])[1];let slow31=1;
 function lean31(m,x,y,D){slow31=1;/* the course: straight on, bent off those he is in. Only the part across the course counts */const s=m._sp,l=hyp(x,y)||1;x/=l;y/=l;if(D>.45){let e=0;const L=near(m.x,m.y,NR(m)+.1,B31);for(const o of L){if(o===m||o.dead||!o._sp.in)continue;const n=need(m,o)*.95,g=S.sep(m,o);if(g>=n)continue;const u=m.x-o.x,v=m.y-o.y,h=hyp(u,v);let c=h>.02?(u*-y+v*x)/h:0;if(abs(c)<.15)c=(s.sd||(s.cr<.5?-1:1))*.35;e+=c*(1-g/n)*LG31*(stands(o)?1.4:1);if(LS31<1&&!stands(o)&&g<n*.75&&h>.02&&-(u*x+v*y)/h>.6)slow31=LS31/* he walks right before it: it lets him go ahead, still walking */}e=Math.max(-1.1,Math.min(1.1,e));s.l31=(s.l31||0)+(e-(s.l31||0))*Math.min(1,DT*7);s.sd=abs(s.l31)>.1?Math.sign(s.l31):0;const c=cos(s.l31),q=sin(s.l31);return Math.atan2(x*q+y*c,x*c-y*q)}s.l31=0;return Math.atan2(y,x)}
-function run31(m,x,y,D,want,dt){/* one step along (x,y), D: how far it still is */const s=m._sp,a=lean31(m,x,y,D);if(s.v<.05)s.hd=a;const e=turn(a,s.hd),w=11*dt;s.hd=abs(e)<=w||D<.12?a:s.hd+Math.sign(e)*w;want*=slow31;s.v=s.v<want?Math.min(want,s.v+dt/.14):Math.max(want,s.v-dt/.18);
+function run31(m,x,y,D,want,dt){/* one step along (x,y), D: how far it still is */const s=m._sp,a=lean31(m,x,y,D);// Keep heading across a short interruption. Do not swing around twice
+  // inside the same walking step when a firing spot changes.
+  const steer=followTrial && m.t.ranged && !m.t.boss && !(s.bk>now) && !(LNT>now);
+  const recent=steer && now-s.steerAt<.2 && Number.isFinite(s.hd);
+  if(s.v<.05 && !recent)s.hd=a;
+  const e=turn(a,s.hd),w=(steer?7.5:11)*dt;
+  s.hd=abs(e)<=w || D<.12?a:s.hd+Math.sign(e)*w;
+  if(steer)s.steerAt=now;want*=slow31;s.v=s.v<want?Math.min(want,s.v+dt/.14):Math.max(want,s.v-dt/.18);
   if(shp(m).c)swing(m,cos(s.hd),sin(s.hd),FOLK31);const l=Math.min(G.speed(m)*(1-.08*((s.cr*7.3)%1))*s.v*(abs(e)>1.6?.4:1)*dt,D),x0=m.x,y0=m.y;if(l<1e-5)return false;m.ak=0;/* on its way it is no longer in the pose of its last blow */const w0=WF;WF=.02;try{if(!walk(m,cos(s.hd)*l,sin(s.hd)*l)){/* the hero's body or a wall: along it */const k=s.sd||(s.cr<.5?-1:1);for(const q of[.6*k,-.6*k,1.2*k,-1.2*k])if(walk(m,cos(s.hd+q)*l,sin(s.hd+q)*l))break}}finally{WF=w0}
   const g=hyp(m.x-x0,m.y-y0);s.mvd=g>l*.2?1:0;return s.mvd===1}
 const FOLK31=o=>o.folk;
 /* a place: row 0 strikes from there, the rows behind wait. The nearest by the way round the hero. Never through a wall */
 const WT31=+(/[?&]r31wt=([\d.]+)/.exec(location.search)||[0,.98])[1];/* those who wait may stand a little into one another (the share they keep); whoever strikes has his ground whole */
 const claim31=(m,b)=>{if(b[2]===1)return reserve(m,b[0],b[1],1);const s=m._sp;vec(m,G.P.x-b[0],G.P.y-b[1]);s.g=[b[0],b[1],VX,VY];s.lg=s.g;s.k=2;s.lay=layer;s.hx=G.P.x;s.hy=G.P.y;s.vc=vac;s.at=s.prog=now;s.exp=now+K.life;s.sl=s.tw=s.sh=0;ver++;return true};
-function slot31(m,R,d){const P=G.P,s=m._sp,a0=Math.atan2(m.y-P.y,m.x-P.x),rg=m.t.ranged;if(f31!==now){f31=now;n31=p31=0}if(n31>900||!rg&&p31>=4&&s.h)return null;let b=null,bc=1e9;
+// R31 only. A ranged unit outside its reach has no reason to queue for
+// a melee opening when it can continue walking towards firing distance.
+const followTrial=/[?&]palmfollow=1\b/.test(location.search);
+const RG33=!/[?&]r33=0\b/.test(location.search);
+function slot31(m,R,d){const P=G.P,s=m._sp,a0=Math.atan2(m.y-P.y,m.x-P.x),rg=m.t.ranged;if(f31!==now){f31=now;n31=p31=0}if(n31>900||!rg&&p31>=4&&s.h)return null;let b=null,bc=1e9,own=null;
   /* the front: the engine's own search, which packs them shoulder to shoulder */if(!rg){p31++;const q=place(m,1);if(q){let e=abs(turn(Math.atan2(q[1]-P.y,q[0]-P.x),a0));const n=Math.ceil(e/.3),z=Math.sign(turn(Math.atan2(q[1]-P.y,q[0]-P.x),a0));let ok=true;for(let i=1;i<n&&ok;i++)ok=G.free(P.x+cos(a0+z*.3*i)*(R+.25),P.y+sin(a0+z*.3*i)*(R+.25));if(ok||way(m,q))return[q[0],q[1],1]}}
-  /* where it is now, if it may stand there: nobody walks about behind the front for the look of it */if(d>R&&d<R+2.6&&open(m,m.x,m.y,WT31)&&clear(m,m.x,m.y,.98)&&(rg||G.los(m.x,m.y,P.x,P.y))){b=[m.x,m.y,2];bc=.45+(d-R)*1.5}
-  for(let j=rg?0:1;j<8;j++){if(b&&bc<j*1.1)break;const wide=j===0?3.1:j<4?1.5:2.4;for(const e of[1,-1]){for(let k=e>0?0:1;k<27;k++){const o=k*.12*e;if(abs(o)>wide)break;const a=a0+o,c=cos(a),q=sin(a),r0=rg?Math.min(d,R*.94):reachC(m,c,q,1);
+  /* where it is now, if it may stand there: nobody walks about behind the front for the look of it */if(d>R&&d<R+2.6&&open(m,m.x,m.y,WT31)&&clear(m,m.x,m.y,.98)&&(rg||G.los(m.x,m.y,P.x,P.y)))own=[m.x,m.y,2];/* an archer first looks for a place to shoot from: a hair out of reach is no place to wait */if(own&&!(RG33&&rg)){b=own;bc=.45+(d-R)*1.5}
+  for(let j=rg?0:1;j<8;j++){if(j===1&&!b&&own){b=own;bc=.45+(d-R)*1.5}if(b&&bc<j*1.1)break;const wide=j===0?3.1:j<4?1.5:2.4;for(const e of[1,-1]){for(let k=e>0?0:1;k<27;k++){const o=k*.12*e;if(abs(o)>wide)break;const a=a0+o,c=cos(a),q=sin(a),r0=rg?Math.min(d,R*.94):reachC(m,c,q,1);
       const r=j===0?(rg?r0-.15*(s.cr*4%1):r0*.975):(rg?R:r0)+.15+j*.62+((s.id*7+j)%3)*.06,x=P.x+c*r,y=P.y+q*r,cost=abs(o)*Math.min(d,r+.4)*.9+abs(d-r)+j*1.1;if(cost>=bc)break;
       if(k%3===2&&!G.free(P.x+c*(r0+.3),P.y+q*(r0+.3)))break;/* a wall: no further round on this side */n31++;if(no(m,x,y)||!G.free(x,y)||trunk(x,y)||!clear(m,x,y,1)||!G.los(x,y,P.x,P.y)||!open(m,x,y,j?WT31:1))continue;b=[x,y,j?2:1];bc=cost;break}}}
   return b}
@@ -1115,6 +1126,23 @@ function go31(m,dt){const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.
   if(s.h===1){if(hit){s.out=0;if(!(m.ak>0)&&off(m)>K.side){s.tw+=dt;if(s.tw>.5){leave(m)}return 2}s.tw=0;return 0}s.out+=dt;if(s.out<(run?.02+.13*s.cr:.05+.2*s.cr))return 2;leave(m)}
   else if(s.h===3)s.h=0;
   const mv=hyp(P.x-s.hx,P.y-s.hy);
+  if(followTrial && rg && !m.t.boss && wl && !hit && d>R+.02 && d<R+3.4 &&
+     !m.act && !(m.ak>0) && !s.air && !s.fall && !(LNT>now) &&
+     (!s.g || s.k===2)){
+    const step=Math.min(.55,d-R+.14),ux=-dx/d,uy=-dy/d;
+    // Sight alone does not mean walkable. Require both terrain and body clearance.
+    // When the player stops, finish the approach if a clear firing spot
+    // lies directly ahead. Do not take another unit's firing position.
+    const fx=P.x-ux*(R-.10),fy=P.y-uy*(R-.10);
+    if((run || (!no(m,fx,fy) && S.fits(m,fx,fy) && open(m,fx,fy) && straight(m,fx,fy))) &&
+       straight(m,m.x+ux*step,m.y+uy*step)){
+      if(s.h===2)leave(m);
+      if(s.g)free_(m);
+      run31(m,ux,uy,d-R+.14,1,dt);
+      s.t31=0;
+      return 2;
+    }
+  }
   if(s.h===2){if(hit&&full1(m)&&toHero(m)&&!(run&&!rg)){settle(m,1);return 0}/* the hero goes: after him, each a moment after the other */
     if((mv>.3+.3*s.cr&&now-s.ht>.4)||mv>1||!wl){leave(m);s.t31=0}else{/* one at the front has fallen: it looks at once, the nearest first */if(s.v31!==vac){s.v31=vac;s.t31=Math.min(s.t31,Math.max(now,s.ht+.5)+.03+.12*s.cr+Math.min(.5,hyp(m.x-VACP[0],m.y-VACP[1])*.12))}if(now<s.t31||run&&!rg)return 2;s.t31=now+.5+.4*s.cr;const b=slot31(m,R,d);if(b&&(b[2]===1||now-s.ht>1.2&&hyp(b[0]-P.x,b[1]-P.y)<d-.6)&&hyp(b[0]-m.x,b[1]-m.y)>.15){leave(m);if(!claim31(m,b))return 2;s.sd=0}else return 2}}
   if(run&&!rg){if(s.g)free_(m);if(hit&&!(m.cd>0)&&open(m,m.x,m.y,.6)&&toHero(m)){s.h=3;s.v=0;ver++;return 0}
@@ -1130,12 +1158,17 @@ function go31(m,dt){const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.
   if(!g&&now>=s.t31){const b=slot31(m,R,d);if(b&&claim31(m,b))g=s.g;else if(n31<=900)s.t31=now+.12+.1*s.cr}
   if(!g){if(d>R+1.2)run31(m,-dx,-dy,d-R-1,1,dt);else if(open(m,m.x,m.y,.9)){settle(m,2);s.t31=now+.5+.4*s.cr;s.v31=vac}else run31(m,s.cr<.5?-dy:dy,s.cr<.5?dx:-dx,.6,.6,dt);return 2}
   let tx=g[0]-m.x,ty=g[1]-m.y;const gl=hyp(tx,ty);
-  if(gl<.012){if(s.k===1?!full1(m):!open(m,m.x,m.y,WT31-.05)){free_(m);s.t31=0;return 2}const c=hit&&toHero(m);if(!c&&s.tg===now)return 2;const k=c?1:s.k===1?0:2;if(!k){deny(m,g[0],g[1],1);free_(m);s.t31=0;return 2}if(k===1)late(m);settle(m,k);s.t31=now+.7+.5*s.cr;s.v31=vac;return k===1?0:2}
+  // Do not reverse a ranged walk to correct a few pixels at a waiting
+  // spot. An attack spot still needs the original exact checks.
+  const closeWait=followTrial && rg && !m.t.boss && s.k===2 && gl<.12 &&
+    !hit && s.v>.05 && abs(turn(Math.atan2(ty,tx),s.hd))>1.5 &&
+    open(m,m.x,m.y,WT31-.05);
+  if(gl<.012 || closeWait){if(s.k===1?!full1(m):!open(m,m.x,m.y,WT31-.05)){free_(m);s.t31=0;return 2}const c=hit&&toHero(m);if(!c&&s.tg===now)return 2;const k=c?1:s.k===1?0:2;if(!k){deny(m,g[0],g[1],1);free_(m);s.t31=0;return 2}if(k===1)late(m);settle(m,k);s.t31=now+.7+.5*s.cr;s.v31=vac;return k===1?0:2}
   /* round the hero, not through him */const a=Math.atan2(dy,dx),e=turn(Math.atan2(g[1]-P.y,g[0]-P.x),a);if(abs(e)>.45&&d<R+1.6&&gl>.5){const r=Math.max(R+.12,Math.min(d,R+.45)),q=a+Math.sign(e)*Math.min(.5,abs(e));tx=P.x+cos(q)*r-m.x;ty=P.y+sin(q)*r-m.y}
   if(s.k===1){/* in reach on its way, ready, and it can stand here: it strikes here */if(E31&&hit&&!(m.cd>0)&&full1(m)&&toHero(m)){free_(m);settle(m,1);s.t31=now+.7+.5*s.cr;s.v31=vac;return 0}if(!hit||now-(m._wa??-9)<.05)near31(m,s,gl)}const x0=m.x,y0=m.y;run31(m,tx,ty,gl,1,dt);if(hyp(m.x-x0,m.y-y0)<G.speed(m)*dt*.15&&gl>.02){if((s.bl+=dt)>.35){s.bl=0;deny(m,g[0],g[1],2);free_(m);s.t31=0}}else s.bl=Math.max(0,s.bl-dt);return 2}
 /* no blow without a sign: one that has just come within reach with its blow ready, and was not seen to raise its weapon, raises it first (W31 s) while the hero stands. The time between two blows stays as it is. ?r31wind=seconds, 0: off */
 const W31=+((/[?&]r31wind=([\d.]+)/.exec(location.search)||[])[1]??.1);
-function sign31(m,r){const s=m._sp;if(m.t.boss||m.t.ranged||m.act)return r;let up=m._wa===now||r===0&&m.cd>0&&m.cd<=.2;const was=now-(s.rl??-9)<.06;if(r===0&&!(m.cd>0)){if(was&&now-s.ra>=(HV[2]>.12?.06:W31-.01))return 0;if(HV[2]>.12&&!(SG32&&s.h===3&&ahead32(m,s,.08,S.reach(m))<-.03))return 0;m._wa=now;m._wl=1-Math.min(1,(was?now-s.ra:0)/W31);up=true;r=2}if(up){if(!was)s.ra=now;s.rl=now}return r}
+function sign31(m,r){const s=m._sp;if(m.t.boss||m.t.ranged||m.act)return r;let up=m._wa===now||r===0&&m.cd>0&&m.cd<=.2;const was=now-(s.rl??-9)<.06;if(r===0&&!(m.cd>0)){if(was&&now-s.ra>=(HV[2]>.12?.06:W31-.01))return 0;if(HV[2]>.12&&!(SG32&&s.h===3&&ahead32(m,s,.08,S.reach(m))<-.03))return 0;m._wa=now;s.w0=was?s.ra:now;s.wt=W31;/* one raise, one clock: raise32 carries this one on when the hero steps back out of reach */m._wl=1-Math.min(1,(now-s.w0)/W31);up=true;r=2}if(up){if(!was)s.ra=now;s.rl=now}return r}
 function goF(m,dt){const r=go31(m,dt);return W31>0?sign31(m,r):r}
 S.go=(m,dt)=>{const L=passing(m),go=FLOW31?goF:go18;if(!L)return go(m,dt);SKIP=L;SKM=m;try{return go(m,dt)}finally{SKIP=null;SKM=null}};
 /* R27. In a passage one body wide that runs down the screen, a big one below the hero found no place at all: right before him it would hide his chest (clear, fq), and there is no beside him. It stood there for good and never struck. There, and only there (a wall on both

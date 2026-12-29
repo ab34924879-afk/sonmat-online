@@ -1,4 +1,4 @@
-/* node tools/r26/fill30.js 출력.jsonl 빌드폴더 이름 주소|- 종류묶음들(orc;zombie+ogre) 씨앗들 [마릿수=40] [초=120]
+/* node tools/r26/fill30.js 출력.jsonl 빌드폴더 이름 주소|- 종류묶음들(orc;zombie+ogre) 씨앗들 [마릿수=40] [초=120. 16초부터 8초마다 하나라 8로 나누어떨어져야 마지막 것도 8초를 본다: 104]
    앞줄 하나가 죽은 뒤: 가장 빨리 걸어올 수 있던 시간(그때 앞줄이 아니던 근접 몬스터의 거리 나누기 빠르기)과 실제로 자리가 찬 시간.
    차이를 나눠 적는다: 생각(빈자리를 맡을 때까지) / 걷기 / 선 뒤 첫 공격. 캐릭터는 가만히, HP 채움, 8초마다 앞줄 하나 */
 const L=require('../r21/lib'),fs=require('fs');const[,,OUT,dir,name,extra,sets,seeds,n=40,sec=120]=process.argv;

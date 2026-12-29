@@ -1,0 +1,14 @@
+/* 시전 직후 진짜로 탭을 숨김 (다른 탭을 앞으로). document.hidden과 visibilitychange를 게임이 실제로 받는다 */
+await A.evaluate(()=>{window.__vis=[];document.addEventListener('visibilitychange',()=>__vis.push([document.hidden,Date.now()]),true)});const T2=await TP(A);await A.bringToFront();await sleep(1500);await mate();
+/* 이 컴퓨터는 서울·싱가포르가 모두 멀어 한국과 도착 순서가 다르다. LAG: 시전 요청이 함수에 닿기까지 더 걸리게 해, 위치 지우기가 먼저 닿는 한국의 순서를 만든다 */
+const minz=async(p,on)=>{const c=await p.context().newCDPSession(p),{windowId}=await c.send('Browser.getWindowForTarget');await c.send('Browser.setWindowBounds',{windowId,bounds:{windowState:on?'minimized':'normal'}})};
+const LAG=+(process.env.LAG||0);if(LAG)await A.evaluate(L=>{const F=fetch;window.fetch=function(u,o){if(/cloudfunctions\.net\/heal$|\/fn\/heal$/.test(String(u))&&/"a":"cast"/.test(o.body))return new Promise(r=>setTimeout(r,L)).then(()=>F.call(this,u,o));return F.apply(this,arguments)}},LAG);
+const D=(process.env.D||'0,5,30,40,45,120').split(',').map(Number),HOLD=+(process.env.HOLD||10500);let good=0;const rows=[];
+for(const d of D){await A.bringToFront();await mate();await sleep(3000);await q(B,'P.hp=20');await zero(B);const k=EV.length;await A.evaluate(()=>{__vis=[]});
+  const m0=await q(A,`(()=>{P.x=NET.list().find(r=>r.uid=='${ub}').dx+1;return P.mp=60})()`);await sleep(700);
+  const t0=await q(A,`(()=>{P.cds={};PSEL='${ub}';const t=Date.now();doHeal(0);${process.env.IN?'setTimeout(()=>{window.open("about:blank","_blank","noopener")},'+d+')':''};return t})()`);const m1=await q(A,'P.mp');if(!process.env.IN){if(d)await sleep(d);if(process.env.MIN)await minz(A,1);else await T2.bringToFront()}await sleep(HOLD);const hid=await A.evaluate(()=>[document.hidden,...__vis]);const midHeals=(await heals(B)).length;
+  if(process.env.MIN)await minz(A,0);if(process.env.IN)for(const x of A.context().pages())if(x!==A&&x!==T2)await x.close();await A.bringToFront();await sleep(6000);const L=await heals(B),c=EV.slice(k).filter(e=>/^함수 cast/.test(e.w)),r=c.at(-1)?.r||{},m2=await q(A,'P.mp'),pend=await q(A,'(P.hq||[]).length'),ex=EV.slice(k).filter(e=>e.who=='회복자'&&/DELETE (online|pres)|=PATCH/.test(e.w)).map(e=>e.w.split(' ')[0]+' '+(/pres/.test(e.w)?'위치':/online/.test(e.w)?'접속':'한번에')+' +'+Math.round(e.t-t0));
+  rows.push(hid[1]?hid[1][1]-t0:-1);const pass=r.ok&&L.length==1&&await q(B,'P.hp')==20+L[0].n&&m1==46&&m2==46&&!pend&&c.length==1&&hid[0]===true;good+=pass?1:0;
+  say(pass?'통과':'실패',`숨김 +${hid[1]?hid[1][1]-t0:'-'}ms`,`${HOLD}ms 유지`,r.ok?'확정':'거절:'+r.why,`함수 ${c.at(-1)?.ms}ms`,`tm ${JSON.stringify(r.tm)}`,`받음 ${L.length} (+${L[0]?L[0].at-t0:'-'}ms)`,`MP ${m0}→${m1}→${m2}`,`시전 요청 ${c.length}번`,'떠나기: '+ex.join(', '))}
+ok(`시전 직후 탭 숨김 ${D.length}번 (시전 요청을 ${LAG}ms 늦춤)`,good==D.length,`${good}/${D.length}, 숨은 시각 ${rows.join(' ')}`);
+await q(A,'NET.quit()').catch(()=>0);await sleep(1500);

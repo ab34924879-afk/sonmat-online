@@ -37,7 +37,7 @@ function make({ back: BACK = false /* 못 받은 회복의 MP를 돌려줌 */, f
   /* p, pt: 게임이 알려 준 "누른 순간의 자리와 시각"(시전자만). 서버에 와 있는 위치가 누르기 전 것이면 누른 순간의 자리로 본다. 누른 뒤에 움직인 것이 와 있으면 그것으로 본다 */
   const posOf = async (srv, l, u, me, p, pt) => { const [v, a] = await Promise.all([val(`pres/${srv}/L${l}/${u}`), me ? val(`away/${srv}/${u}`) : null]), e = v || (a && a.l === l ? a : null), s = spot(e, now()); return s && me && p && v && !(v.t > pt) ? { x: p[0], y: p[1] } : s; };
   /* 규칙이 막은 임시 시전의 이유. 규칙과 같은 것을 본다 */
-  const REF = Object.assign({ place: 'place', far: 'far', stop: 'off' }, BACK ? { late: 'late' } : {}), over = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) > H.REACH;
+  const REF = Object.assign({ place: 'place', far: 'far', stop: 'off' }, BACK ? { late: 'late', off: 'off' } : {}), ref1 = (c, g) => c.pv && REF[g] || '' /* 되돌리는 것은 한 사람에게 쓰는 치유뿐. 여러 명 회복과 보호 구역은 받은 사람이 있을 수 있어 전과 같다 */, over = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) > H.REACH;
   const where = async c => { const u = Object.keys(c.to)[0], hb = `heal/${c.srv}/${u}`, [a, b, k, o] = await Promise.all([posOf(c.srv, c.l, c.by, true, c.p, c.pt), posOf(c.srv, c.l, u), val(`${hb}/k/${c.id}`), val(`${hb}/o/${c.by}`)]), P = c.p && { x: c.p[0], y: c.p[1] };
     if (k && k.x) return k.x === 1 ? 'place' : 'far'; if (!a || !b || o && o.id === c.id && o.l !== c.l) return 'place'; return over(a, b) || P && over(P, b) || o && o.id === c.id && over(o, b) ? 'far' : ''; };
   /* 저장 기록에서 캐릭터를 읽음 */
@@ -49,9 +49,9 @@ function make({ back: BACK = false /* 못 받은 회복의 MP를 돌려줌 */, f
      전달은 회복함과 이 자리를 한 번에 쓴다. 규칙이 비상 중단과 이미 끝난 ID를 같은 순간에 확인하므로, 확인과 쓰기 사이에 스위치가 켜지거나 받는 사람이 지운 뒤 다시 써지는 틈이 없다.
      casts의 st는 언제나 이 자리를 옮겨 적은 것이라, 여러 함수가 동시에 마감해도 서로 다른 값으로 덮어쓰지 않는다 */
   const gate = c => `heald/${c.srv}/${c.id}`, ended = async c => { const v = (await db.ref(gate(c)).get()).val(); return v && v.s || ''; };
-  const mark = async (c, st) => { if (fault.done) await fault.done(); if (!REF[st]) return fs.doc('casts/' + c.id).update({ st, sa: now() });
+  const mark = async (c, st) => { if (fault.done) await fault.done(); if (!ref1(c, st)) return fs.doc('casts/' + c.id).update({ st, sa: now() });
     /* 거절로 끝난 임시 시전: 되돌리기는 원본이 new일 때 한 번만 */
-    await fs.runTransaction(async t => { const ref = fs.doc('casts/' + c.id), [d, h] = await t.getAll(ref, hs(c.by)); if (!d.exists || d.data().st !== 'new') return; t.update(ref, { st: 'no', why: REF[st], sa: now() }); if (h.exists) t.update(hs(c.by), H.undo(h.data(), d.data(), REF[st], now())); }); };
+    await fs.runTransaction(async t => { const ref = fs.doc('casts/' + c.id), [d, h] = await t.getAll(ref, hs(c.by)); if (!d.exists || d.data().st !== 'new') return; t.update(ref, { st: 'no', why: ref1(c, st), sa: now() }); if (h.exists) t.update(hs(c.by), H.undo(h.data(), d.data(), ref1(c, st), now())); }); };
   /* 전달하지 않고 끝낸다. 그사이 전달됐으면 그 결과가 이긴다 */
   async function shut(c, s) { try { await box.ref().update({ [gate(c)]: { s, t: now() } }); return s; } catch (e) { const g = await ended(c); if (g) return g; throw e; } }
   /* 확정한 회복을 회복함에 씀. 돌려주는 값: sent, off, late, ''(아직 모름: 복구 이벤트가 잇는다) */
@@ -67,13 +67,13 @@ function make({ back: BACK = false /* 못 받은 회복의 MP를 돌려줌 */, f
   async function deliver(c, waits, offAt) {
     let g = ''; try { g = await push(c, waits, offAt); } catch (e) { log('push', String(e.message)); }
     /* 이 표시가 실패하면 복구 이벤트가 판정 자리를 보고 다시 적는다 */
-    if (g) try { await mark(c, g); } catch (e) { log('mark', String(e.message)); if (REF[g]) return ''; /* 되돌리지 못했으면 아직 답하지 않는다 */ }
+    if (g) try { await mark(c, g); } catch (e) { log('mark', String(e.message)); if (ref1(c, g)) return ''; /* 되돌리지 못했으면 아직 답하지 않는다 */ }
     return g;
   }
   /* 확정이라고 적힌 시전의 진짜 끝. 임시 시전은 전달이 끝나야 답이 정해진다. look: 조회만 (전달하지 않음. 복구 이벤트가 끝낼 때까지 기다리게 한다) */
   async function end(r, look) {
     const c = (await fs.doc('casts/' + r.id).get()).data(); if (!c) return Object.assign(r, { sent: false }); if (c.st === 'no') return Object.assign(no(c.why), { again: true });
-    const g = c.st !== 'new' ? c.st : look && !(c.pv && now() - c.t > H.LIFE + 5000) ? '' : await deliver(c, wait); if (REF[g]) return Object.assign(no(REF[g]), { again: true });
+    const g = c.st !== 'new' ? c.st : look && !(c.pv && now() - c.t > H.LIFE + 5000) ? '' : await deliver(c, wait); if (ref1(c, g)) return Object.assign(no(ref1(c, g)), { again: true });
     if (c.pv && !g) return no('rate'); return Object.assign(r, { sent: g === 'sent' });
   }
   /* casts 문서가 생기면 불림 (Firestore 이벤트). 확정한 함수가 죽었거나 전달에 실패한 회복을 시전자의 재요청 없이 전달한다.
@@ -171,7 +171,7 @@ function make({ back: BACK = false /* 못 받은 회복의 MP를 돌려줌 */, f
     let fixed = '', r = await once();
     if (r.redo) { fixed = r.redo; if (!pv && !m.pid) await look(); m = Object.assign({}, m, { pid: fixed }); r = await once(); r.pid = fixed; }
     lap(); if (fault.after) await fault.after();
-    if (sent) { const g = await deliver(sent, wait, offAt); if (REF[g]) r = no(REF[g]); else if (pv && !g) r = no('rate'); else r.sent = g === 'sent'; if (fixed) r.pid = fixed; }
+    if (sent) { const g = await deliver(sent, wait, offAt); if (ref1(sent, g)) r = no(ref1(sent, g)); else if (pv && !g) r = no('rate'); else r.sent = g === 'sent'; if (fixed) r.pid = fixed; }
     else if (r.again && r.ok) r = await end(r);
     lap(); last = now(); return Object.assign({}, r, { tm: tm.slice(1).map((v, i) => v - tm[i]), sv });
   }

@@ -112,6 +112,6 @@ function cast(h, party, uid, m, pos, now, rnd = Math.random) {
 }
 /* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다.
    srv, l: 서버가 확정한 서버와 층. 받는 게임은 지금 그 층에 있을 때만 받는다 (좌표는 층마다 겹친다) */
-const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; if (c.pv) o.f = 'L' + c.l; /* 규칙이 두 사람의 위치를 찾을 층 */ if (c.pv && c.p) { o.x = c.p[0]; o.y = c.p[1]; o.pt = c.pt; } /* 누른 순간 시전자의 자리와 시각 */ return o; };
+const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; if (c.pv) o.f = 'L' + c.l; /* 규칙이 두 사람의 위치를 찾을 층 */ if (c.pv && c.p) { o.x = c.p[0]; o.y = c.p[1]; o.pt = c.pt; if (c.ps) o.ps = c.ps; } /* 누른 순간 시전자의 자리와 시각 */ return o; };
 
 module.exports = { REACH: REACH + MOVE, pend, undo, repay, owed, pruned: prune, SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };

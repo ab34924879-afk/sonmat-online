@@ -29,7 +29,7 @@ const denied={ok:false,status:412,json:async()=>({error:{status:'FAILED_PRECONDI
     cache.set('af-ctry:u'+(legacy?'':':0'),JSON.stringify([h+(legacy?'':'|v1')]));
     if(mode==='push')plan.push(denied);plan.push(doc('v2'));if(mode!=='check')plan.push({ok:false,status:503,json:async()=>({})});
     if(mode==='check')assert.equal(await C.check(),null);
-    if(mode==='sync')assert.equal(await C.sync('u'),'up');
+    if(mode==='sync')assert.equal(await C.sync('u'),'pending'); // the upload returned HTTP 503
     if(mode==='push')assert.equal(await C.push(false,true),false);
     const before=writes.length;assert.equal(before,{check:0,sync:1,push:2}[mode]);assert.equal(cache.get('af-cbase:u'),'v2');
     plan.push(doc('v3'));

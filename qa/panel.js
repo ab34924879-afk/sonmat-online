@@ -50,7 +50,7 @@ const HUNT=[
  {id:'dawn',n:'여명의 들',lv:'8~11',zone:'여명의 들',mob:['orc','orca','dwolf'],how:'솔빛 항구에서 여객선(30금화)을 타고 내려요.'},
  {id:'orcfield',n:'오크 벌판',lv:'8~14',zone:'오크 벌판',mob:['orc','orcw','orca'],how:'여명의 마을에서 화면 오른쪽 아래 큰길을 따라가요.'},
  {id:'wolf',n:'늑대 고원',lv:'7~11',zone:'늑대 고원',mob:['gwolf','dwolf'],how:'여명의 마을에서 화면 오른쪽 위로 멀리 걸어요.'},
- {id:'were',n:'거미 숲 (웨어울프)',lv:'9~15',zone:'거미 숲',mob:['wwolf'],how:'여명의 마을에서 화면 왼쪽 위로 멀리 걸어요.'},
+ {id:'were',n:'거미 숲 (웨어울프)',lv:'9~15',zone:'거미 숲 안쪽 늑대인간 땅',mob:['wwolf'],how:'여명의 마을에서 화면 왼쪽 위로 멀리 걸어요.'},
  {id:'dark',n:'어둠의 지하던전',lv:'13~23',lay:1,mob:['zombie','skel','wraith','skull'],how:'여명의 마을에서 화면 왼쪽으로 멀리 가면 나오는 지하던전 입구로 들어가요.'},
  {id:'rough',n:'거친 땅',lv:'19~26',zone:'거친 땅',mob:['bogm','tstag','fraid'],how:'여명의 마을에서 화면 왼쪽 아래로 멀리 걸어요.'},
  {id:'desert',n:'불모의 사막',lv:'21~25',zone:'불모의 사막',mob:['lizard','scorp','mummy'],how:'여명의 마을에서 화면 아래쪽으로 멀리, 붉은모래 마을 둘레예요.'},

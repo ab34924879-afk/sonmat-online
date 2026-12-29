@@ -1,0 +1,19 @@
+PASS both rule files use same delivery predicate {"same":true}
+PASS distance 0 / same ID cast and ask {"answer":"ok","retry":"ok","ask":"ok","mp":46,"messages":1,"ledger":["1,1,0,14"]}
+PASS distance 6 / same ID cast and ask {"answer":"ok","retry":"ok","ask":"ok","mp":46,"messages":1,"ledger":["1,1,0,14"]}
+PASS distance 9 / same ID cast and ask {"answer":"ok","retry":"ok","ask":"ok","mp":46,"messages":1,"ledger":["1,1,0,14"]}
+PASS distance 10.5 / same ID cast and ask {"answer":"ok","retry":"ok","ask":"ok","mp":46,"messages":1,"ledger":["1,1,0,14"]}
+PASS distance 10.51 / same ID cast and ask {"answer":"far","retry":"far","ask":"far","mp":60,"messages":0,"ledger":[]}
+PASS distance 11 / same ID cast and ask {"answer":"far","retry":"far","ask":"far","mp":60,"messages":0,"ledger":[]}
+PASS distance 15 / same ID cast and ask {"answer":"far","retry":"far","ask":"far","mp":60,"messages":0,"ledger":[]}
+PASS distance 20 / same ID cast and ask {"answer":"far","retry":"far","ask":"far","mp":60,"messages":0,"ledger":[]}
+PASS hide after provisional commit {"answer":"ok","mp":46,"messages":1}
+PASS wrong-floor after provisional commit {"answer":"place","mp":60,"messages":0}
+PASS no-position after provisional commit {"answer":"place","mp":60,"messages":0}
+PASS stale-away after provisional commit {"answer":"place","mp":60,"messages":0}
+PASS KNOWN LIMIT reproduced: 4.303s stale server position {"actualClientDistance":14,"serverDistance":1,"answer":"ok","mp":46,"messages":1,"verdict":"outside-distance heal accepted"}
+FAIL KNOWN LIMIT: rule accepts position 34.998s old at delayed delivery {"positionAgeAtCast":19999,"deliveryDelay":14999,"ageAtDelivery":34998,"answer":"place","mp":60}
+PASS KNOWN LIMIT: past 15s before delivery, accepted debit remains {"gate":"late","answer":"ok","sent":false,"mp":46,"messages":0}
+PASS crash before delivery then out of range: recovery/refund once {"first":46,"g":"far","g2":"done","answer":"far","mp":60,"ledger":[],"messages":0}
+PASS gate written, refund transaction not done: recovery refunds once {"answer":"rate","first":46,"recover":"far","final":"far","mp":60,"messages":0}
+17 model expectations reproduced, 1 unexpected; known limitations are reproductions, not product pass.

@@ -9622,7 +9622,7 @@ const NET=(()=>{
       if(!here(c)||P.dead||window.DUEL&&DUEL.on||k0&&k0.x){/* not given, but noted in the save, and taken out of the box only once that save reached the server */tr('drop',id,{why:P.dead?'dead':!here(c)?'layer':k0&&k0.x?'far':'duel'});if(newId(id,c.t)&&save())CLOUD.push(false,true);done.set(id,id);return}
       take(id,0)}
     const procAll=()=>{for(const id of[...items.keys()])proc(id)};
-    function item(id,c){if(c&&typeof c=='object'&&okN(c.t)){if(!items.has(id))tr('in',id,{age:sNow()-c.t,n:c.n|0});items.set(id,c);proc(id)}else{items.delete(id);zones.delete(id);if(done.get(id)===null)done.delete(id)}}
+    function item(id,c){if(c&&typeof c=='object'&&okN(c.t)){if(!items.has(id))tr('in',id,{age:sNow()-c.t,n:c.n|0,ps:c.ps,pa:okN(c.ps)&&sure()?performance.now()+clk-c.ps:undefined,by:c.by===me()?1:0});items.set(id,c);proc(id)}else{items.delete(id);zones.delete(id);if(done.get(id)===null)done.delete(id)}}
     /* the ids in the save are kept for as long as the heal may still be in the box: a heal taken from it a second time must be known */
     const keeps=k=>!inbox||(k.startsWith('r:')?bks.has(k.slice(2)):items.has(k.split('#')[0]));
     const seeS=s=>{boxS=s&&s.i||'';other(s);if(ses&&boxS===ses)procAll()};
@@ -9655,7 +9655,7 @@ const NET=(()=>{
         if(hq().length&&n-askT>askW)settle();
         if(n-sigT>2000){sigT=n;procAll();lost();for(const[id,k]of done)if(k===''||CLOUD.holds(k)){if(k)tr('saved',id);done.set(id,null);/* the heal and its early mark, in one write */post(room1(),'PATCH',{['m/'+id]:null,['k/'+id]:null},8000).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(done.get(id)===null)done.set(id,k)})}else if(k===null&&done.size>60)done.delete(id);
           if(ses&&pa&&!CLOUD.pending&&sheet()!==sigS)line=line.then(fresh)}},
-      get ready(){return!!ses&&!busy},get flying(){return flying>0},
+      get ready(){return!!ses&&!busy},get clkMs(){return clk==null?null:Math.round(clkMs)},get flying(){return flying>0},
       /* the MP is already taken from P.mp. mp: what to give back if the server refuses, 0 when the skill already worked on ourselves (own heal, sanctuary): that part is paid for,
          as when we play alone. The cast gets its number and is written down here and now, before anything is sent. Returns false when it could not be written down: then nothing happens */
       cast(k,to,near,mp){if(!ses||busy){toast('파티원에게는 전해지지 않았어요. 서버에 연결하고 있어요');return false}

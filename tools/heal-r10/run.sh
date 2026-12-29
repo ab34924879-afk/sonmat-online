@@ -12,6 +12,7 @@
 #          game tab MIN=1 LAG=250 D=0,3,6,10,15                    누른 직후 창 최소화
 #          game speed KR=1 N=30       누름에서 상대 HP 숫자까지 (한국 거리를 흉내 낸 어림값)
 #          game leave W=back,ret,close,recv
+#          game meter                 검수 상자의 속도 재기 단추
 set -euo pipefail
 R=$(cd "$(dirname "$0")/../.." && pwd); H=$R/tools/heal-r10; W=${R10_DIR:-/tmp/heal-r10}; O=${OUT:-$W/out}; mkdir -p "$W/fn" "$O"
 need() { [ -d "$W/node_modules/firebase-tools" ] || { echo "먼저: bash tools/heal-r10/run.sh setup"; exit 1; }; }
@@ -22,12 +23,12 @@ case "${1:-}" in
   unit) V=1 node "$R/functions/healcrash.test.js" | tee "$O/unit.txt" | grep -E "FAIL|passed";;
   rules) need; files; had=0; [ -e "$R/functions/node_modules" ] && had=1 || ln -s "$W/node_modules" "$R/functions/node_modules"; trap '[ $had = 1 ] || rm -f "$R/functions/node_modules"' EXIT
     cd "$W"; CSV="$O/distance.csv" npx firebase emulators:exec --config firebase.json --only firestore,database --project sonmat-heal "node $R/firebase/heal.test.mjs" 2>&1 | grep -v "WARNING\|^i " | tee "$O/rules.txt" | grep -E "^FAIL|passed";;
-  game) need; files; n=$2; shift 2; cat "$H/game/head.js" "$H/game/$n.js" "$H/game/tail.js" > "$W/$n.mjs"; cp "$H/game/server.mjs" "$W/"
+  game) need; files; n=$2; shift 2; cat "$H/game/head.js" "$H/game/$n.js" "$H/game/tail.js" > "$W/$n.mjs"; cp "$H/game/server.mjs" "$R/qa/heal.js" "$W/"
     cd "$W"; for kv in "$@"; do export "${kv?}"; done
     node_modules/.bin/firebase emulators:start --config firebase.json --project sonmat-heal > "$O/emulator.log" 2>&1 & E=$!; S=; trap 'kill $S 2>/dev/null; kill -INT $E 2>/dev/null; wait $E 2>/dev/null || true' EXIT
     for i in $(seq 90); do grep -q "All emulators ready" "$O/emulator.log" && break; sleep 1; done
     curl -fsS -X PUT -H "Authorization: Bearer owner" --data-binary @rules.json "http://127.0.0.1:9000/.settings/rules.json?ns=sonmat-heal-default-rtdb" > /dev/null
     node server.mjs "${GAME:-$R}" 8107 > "$O/server.log" 2>&1 & S=$!; sleep 1; kill -0 $S 2>/dev/null || { echo "8107번을 다른 프로그램이 쓰고 있어요"; exit 1; }
     xvfb-run -a -s "-screen 0 1700x1000x24" bash -c "command -v openbox > /dev/null && { openbox 2>/dev/null & sleep 1; }; node $n.mjs 8107 '$O/game-$n.txt'";;
-  *) sed -n 2,18p "$0";;
+  *) sed -n 2,19p "$0";;
 esac

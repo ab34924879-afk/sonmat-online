@@ -1,0 +1,7 @@
+/* 11차: 검수 상자의 '속도 재기' 단추 시험. 쉬는 시간을 줄여 단추로 5번 쓰고, 두 화면의 표가 진짜 시각과 맞는지 본다 */
+const path=process.env.QA||new URL('./heal.js',import.meta.url).pathname;await sleep(5000);await A.evaluate(()=>{window.QA_PLAN=[0,3000,3000,20000,3000]});for(const p of[A,B])await p.addScriptTag({path});await sleep(1500);await q(A,'P.mp=150');await q(B,'P.hp=20');await zero(B);
+const press=[];await A.exposeFunction('__p',t=>press.push(t));await A.evaluate(()=>{const f=window.QA_TAP;window.QA_TAP=()=>{f();window.__p(Date.now())}});await A.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('속도')).click());
+await until(async()=>(await heals(B)).length>=5,60000,'5번').catch(()=>0);await sleep(1500);const L=await heals(B),ca=await A.evaluate(()=>QA_HEALCSV()),cb=await B.evaluate(()=>QA_HEALCSV()),cut=(s,k)=>{const L=s.split('\n'),i=L.findIndex(x=>x.startsWith(k));return L.slice(i,L.indexOf('',i))},real=L.map((h,i)=>Math.round(h.at-press[i]));
+say(cut(cb,'[속도: 누름→받은').join(' / '));say(cut(ca,'[속도: 누름→확정').join(' / '));const mine=cut(cb,'[받은 회복]').slice(2).map(r=>+r.split(',').at(-1)),d=mine.map((v,i)=>Math.round(v-real[i]));
+ok('단추로 5번: 다섯 번 모두 재고, 상자의 값이 같은 컴퓨터의 시각으로 잰 값과 60ms 안에서 같음',L.length==5&&mine.length==5&&d.every(x=>x>=-15&&x<60),`상자 ${mine.map(Math.round)}, 진짜(그리기 전) ${real}, 차이 ${d}, 글자: ${await A.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/다 쟀|멈춤|속도/.test(b.textContent)).textContent)}`);
+await q(A,'NET.quit()').catch(()=>0);

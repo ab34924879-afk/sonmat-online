@@ -56,12 +56,13 @@ function spr(I,k,nk){const key=cacheKey(I,k,nk);let e=C.get(key);if(e){if(STW){C
    No work is forced when busy; a cold miss still takes the original synchronous path.
    Never queue gear/SVG loads or change drop placement, pickup or visibility. */
 const warmIds=['gold1','gold2','gold3','hp1','hp0','mp','hp2','hp3','anti','spd','spd0'];
-let warmState=null,warmPending=false,warmAt=-Infinity;
+const warmState={k:0,nk:0,allowed:false,now:0};let warmPending=false,warmAt=-Infinity;
 function warm(k,allowed){
   if(!STW||typeof requestIdleCallback!='function')return;
   const now=performance.now(),nk=window.DAYNIGHT?Math.round((DAYNIGHT.k||0)*4)/4:0;
-  warmState={k,nk,allowed,now};
+  warmState.k=k;warmState.nk=nk;warmState.allowed=allowed;warmState.now=now;
   if(!allowed||document.hidden||own.ok!==1||!Number.isFinite(k)||k<=0||warmPending||now-warmAt<120||C.size>=144)return;
+  warmAt=now;/* throttle attempts, even when no work or deadline is too short */
   const id=warmIds.find(id=>A[id]&&!C.has(cacheKey({id},k,nk)));if(!id)return;
   warmPending=true;requestIdleCallback(deadline=>{
     warmPending=false;const q=warmState,t=performance.now();
@@ -69,7 +70,7 @@ function warm(k,allowed){
        deadline.timeRemaining()<8||C.size>=144||own.ok!==1||
        navigator.scheduling?.isInputPending?.())return;
     let I=INF.get(id);if(!I){I={id,im:own,r:A[id],s:SIZE[id]||SIZE.scroll,lie:false};INF.set(id,I)}
-    if(!C.has(cacheKey(I,k,nk))){warmAt=t;spr(I,k,nk)}
+    if(!C.has(cacheKey(I,k,nk)))spr(I,k,nk)
   })
 }
 /* picture box in world px around the ground point */

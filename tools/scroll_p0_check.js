@@ -13,9 +13,10 @@ const s=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.ur
   const total="P.enh+drops.filter(d=>d.it=='enh').length",fell="SCROLLDROP.pick=()=>'enh';P.enh=0;P.aenh=0;P.sdrop=[];drops.length=0;SCROLLDROP.book.run(o=>o.clear());window.__m=mobs.find(m=>!m.dead&&m.type=='slime'&&!(m.lay>0));P.x=__m.x+3;P.y=__m.y+3;kill(__m);SCROLLDROP.pick=window.__PK",one=async()=>{await A.ev("window.__PK=window.__PK||SCROLLDROP.pick;"+fell)};
   /* 1. 유실 */
   await one();await A.ev('for(const d of drops)d.t=300');await A.p.waitForTimeout(500);ok('60초가 지나도 남음',await A.ev(total)==1);
+  /* 느린 기계에서는 게임 시간이 실제보다 늦게 가므로, 곁에 놓일 때까지 기다린 뒤 게임 시간으로 1초 더 지나도 그대로 바닥에 있는지 본다 */const near=async()=>{await A.p.waitForFunction(q=>__EV(q),NEAR,{timeout:15000,polling:50}).catch(()=>{});const t=await A.ev('time');await A.p.waitForFunction(t=>__EV('time')>t+1,t,{timeout:30000,polling:50}).catch(()=>{});return A.ev(NEAR)};
   const NEAR="(()=>{const d=drops.filter(d=>d.it=='enh');return d.length==1&&P.enh==0&&d[0].lay==DLAY&&Math.hypot(d[0].x-P.x,d[0].y-P.y)<4})()",WALK="(()=>{const d=drops.find(d=>d.it=='enh');if(d){P.x=d.x;P.y=d.y}})()",take=async()=>{await A.ev(WALK);await A.p.waitForTimeout(700);return await A.ev('P.enh')==1&&await A.ev(total)==1};
-  await one();await A.p.waitForTimeout(300);await A.ev('P.x+=60;P.y+=20');await A.p.waitForTimeout(1500);ok('멀리 가면 곁에 옮겨짐 (저절로 가방에 들어가지 않음)',await A.ev(NEAR));ok('곁에 온 것을 직접 주움',await take());
-  await one();await A.p.waitForTimeout(300);await A.ev('setLayer(1)');await A.p.waitForTimeout(1500);ok('다른 층으로 가면 그 층의 곁에 옮겨짐',await A.ev(NEAR));await A.ev('setLayer(0)');await A.p.waitForTimeout(700);ok('돌아와서 직접 주움',await take());
+  await one();await A.p.waitForTimeout(300);await A.ev('P.x+=60;P.y+=20');ok('멀리 가면 곁에 옮겨짐 (저절로 가방에 들어가지 않음)',await near());ok('곁에 온 것을 직접 주움',await take());
+  await one();await A.p.waitForTimeout(300);await A.ev('setLayer(1)');ok('다른 층으로 가면 그 층의 곁에 옮겨짐',await near());await A.ev('setLayer(0)');await A.p.waitForTimeout(700);ok('돌아와서 직접 주움',await take());
   await one();await A.p.waitForTimeout(300);await A.go();await A.ev('if(!started)begin()');await A.p.waitForTimeout(2500);ok('줍기 전에 새로고침하면 다시 바닥에 있음',await A.ev(NEAR),'합계 '+await A.ev(total));ok('다시 접속한 뒤 직접 주움',await take());
   await A.go();await A.ev('if(!started)begin()');await A.p.waitForTimeout(1500);ok('다시 새로고침해도 한 장',await A.ev(total)==1,'합계 '+await A.ev(total));
   /* 2. 같은 처치 */

@@ -80,7 +80,7 @@ function texHard(cv,px,L){const n=Math.min(cv.width,Math.max(64,Math.round(px*L.
   g.putImageData(I,0,0);return M[n]=s}
 
 function texPixelsFast(Y,d,n){
-  const A=new Float32Array(n*n),W=new Float32Array(n*n),R=3,m=7;
+  const A=new Float32Array(n*n),R=3,m=7;
   const add=new Int32Array(n),sub=new Int32Array(n);
   for(let x=0;x<n;x++){add[x]=(x+R+1)%n;sub[x]=(x-R+n)%n}
   for(let y=0;y<n;y++){const b=y*n;let t=0;for(let x=-R;x<=R;x++)t+=Y[b+(x+n)%n];
@@ -89,11 +89,13 @@ function texPixelsFast(Y,d,n){
      Each column still adds/subtracts in the original order. */
   const sums=new Float64Array(n);
   for(let y=-R;y<=R;y++){const b=((y+n)%n)*n;for(let x=0;x<n;x++)sums[x]+=A[b+x]}
-  for(let y=0;y<n;y++){const b=y*n,ba=add[y]*n,bs=sub[y]*n;for(let x=0;x<n;x++){const t=sums[x];W[b+x]=t/m;sums[x]=t+(A[ba+x]-A[bs+x])}}
-  const fine=TH.fine,wide=TH.wide,lim=TH.lim;
-  for(let y=0,k=0;y<n;y++){const b=y*n,by0=(y===0?n-1:y-1)*n,by1=(y===n-1?0:y+1)*n;
-    for(let x=0;x<n;x++,k+=4){const i=b+x,l=Y[i];
-      let e;if(fine===0)e=(l-W[i])*wide;else{const a=(Y[b+(x===n-1?0:x+1)]+Y[b+(x===0?n-1:x-1)]+Y[by1+x]+Y[by0+x])/4;e=(l-a)*fine+(l-W[i])*wide}
+  // Emit one row directly, retaining the Float32 rounding of the old W
+  // buffer. No second n*n array or separate write/read pass.
+  const fine=TH.fine,wide=TH.wide,lim=TH.lim,f32=Math.fround;
+  for(let y=0,k=0;y<n;y++){const b=y*n,ba=add[y]*n,bs=sub[y]*n,by0=(y===0?n-1:y-1)*n,by1=(y===n-1?0:y+1)*n;
+    for(let x=0;x<n;x++,k+=4){const i=b+x,l=Y[i],t=sums[x],blur=f32(t/m);
+      sums[x]=t+(A[ba+x]-A[bs+x]);
+      let e;if(fine===0)e=(l-blur)*wide;else{const a=(Y[b+(x===n-1?0:x+1)]+Y[b+(x===0?n-1:x-1)]+Y[by1+x]+Y[by0+x])/4;e=(l-a)*fine+(l-blur)*wide}
       e=e>lim?lim:e<-lim?-lim:e;d[k]+=e;d[k+1]+=e;d[k+2]+=e
     }
   }

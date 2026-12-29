@@ -11077,8 +11077,14 @@ function showSlots(keep){if(showSlots.stop)showSlots.stop();const bx=readBox(),L
       const tick=()=>{if($('slotOv').hidden)return;/* cancelled or set again elsewhere: this countdown is over */if(localStorage.getItem(DK2)!==R.raw){showSlots(k);return}
         if(Date.now()<R.at){paint();return}if(Date.now()<next)return;if(!delOf(k)){showSlots(k);return}
         /* the copy first, then the slot, the request last: if a write fails the hero stays, the request stays (and can be cancelled), and it is tried again */
-        const b2=readBox();try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(b2.slots[k]));b2.slots[k]=null;writeBox(b2)}catch(er){if(!next)toast('기기에 저장하지 못해 삭제를 마치지 못했어요');next=Date.now()+5000;d.textContent='삭제 취소';st.textContent='삭제하지 못했어요 · 다시 시도 중';return}
-        localStorage.removeItem(DK2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots()};
+        const snapshot=localStorage.getItem(SKEY),b2=readBox(snapshot),target=b2.slots[k];
+        // delOf may have read another version. Never back up or delete a replacement.
+        if(!target||delSig(target)!==R.raw.split('|')[1]||localStorage.getItem(DK2)!==R.raw){showSlots(k);return}
+        try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(target));
+          // A second tab may have cancelled, booked again, or saved another slot.
+          if(localStorage.getItem(SKEY)!==snapshot||localStorage.getItem(DK2)!==R.raw){showSlots(k);return}
+          b2.slots[k]=null;writeBox(b2)}catch(er){if(!next)toast('기기에 저장하지 못해 삭제를 마치지 못했어요');next=Date.now()+5000;d.textContent='삭제 취소';st.textContent='삭제하지 못했어요 · 다시 시도 중';return}
+        if(localStorage.getItem(DK2)===R.raw)localStorage.removeItem(DK2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots()};
       paint();timers.push(setInterval(tick,250));
       d.classList.add('arm');d.onclick=()=>{const gone=!readBox().slots[k];localStorage.removeItem(DK2);SND.play?.('click');toast(gone?'이미 삭제된 캐릭터예요':'삭제를 취소했어요');showSlots(k)}}
     else{d.textContent='삭제';d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{if(d.isConnected&&d.classList.contains('arm')){d.classList.remove('arm');d.textContent='삭제'}},3000);return}

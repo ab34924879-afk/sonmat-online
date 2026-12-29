@@ -85,8 +85,11 @@ function texPixelsFast(Y,d,n){
   for(let x=0;x<n;x++){add[x]=(x+R+1)%n;sub[x]=(x-R+n)%n}
   for(let y=0;y<n;y++){const b=y*n;let t=0;for(let x=-R;x<=R;x++)t+=Y[b+(x+n)%n];
     for(let x=0;x<n;x++){A[b+x]=t/m;t+=Y[b+add[x]]-Y[b+sub[x]]}}
-  for(let x=0;x<n;x++){let t=0;for(let y=-R;y<=R;y++)t+=A[((y+n)%n)*n+x];
-    for(let y=0;y<n;y++){W[y*n+x]=t/m;t+=A[add[y]*n+x]-A[sub[y]*n+x]}}
+  /* One double-precision running total per column, visited in row order for locality.
+     Each column still adds/subtracts in the original order. */
+  const sums=new Float64Array(n);
+  for(let y=-R;y<=R;y++){const b=((y+n)%n)*n;for(let x=0;x<n;x++)sums[x]+=A[b+x]}
+  for(let y=0;y<n;y++){const b=y*n,ba=add[y]*n,bs=sub[y]*n;for(let x=0;x<n;x++){const t=sums[x];W[b+x]=t/m;sums[x]=t+(A[ba+x]-A[bs+x])}}
   const fine=TH.fine,wide=TH.wide,lim=TH.lim;
   for(let y=0,k=0;y<n;y++){const b=y*n,by0=(y===0?n-1:y-1)*n,by1=(y===n-1?0:y+1)*n;
     for(let x=0;x<n;x++,k+=4){const i=b+x,l=Y[i];

@@ -17221,6 +17221,8 @@ let WASH=null;function wash(){const za=ZG[3]>.01?ZG[3]*(LQ==0?.25:.2)*.6:0,d=NK<
 function draw(){
   if(PERF2.ov){/* whole canvas, edge to edge: the browser then drops the last picture instead of loading it back */ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0b1611';ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
+  /* GR-05 B-320: opt-in, idle-only warmup uses the exact world draw scale. */
+  if(window.DROP3&&DROP3.warm)DROP3.warm(DPR*ZM,started&&!P.dead&&!P.vx&&!P.vy&&!target&&!P.warp&&!P.voy&&!P.raft&&!gJump&&!GJOB&&!GPARK&&time-(P.lastAtk||-9)>3&&frameDt<.025);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP||CRISP&&window.CLARITY){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
   /* the ground waits (at most 5 s after load) for its photo textures; a quick auto-login must not bake it without them */
   if(!GINIT&&started&&(GTX.n>=8||performance.now()>5000))groundInit();

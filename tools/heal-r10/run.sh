@@ -24,6 +24,8 @@ case "${1:-}" in
   rules) need; files; had=0; [ -e "$R/functions/node_modules" ] && had=1 || ln -s "$W/node_modules" "$R/functions/node_modules"; trap '[ $had = 1 ] || rm -f "$R/functions/node_modules"' EXIT
     cd "$W"; CSV="$O/distance.csv" npx firebase emulators:exec --config firebase.json --only firestore,database --project sonmat-heal "node $R/firebase/heal.test.mjs" 2>&1 | grep -v "WARNING\|^i " | tee "$O/rules.txt" | grep -E "^FAIL|passed";;
   game) need; files; n=$2; shift 2; cat "$H/game/head.js" "$H/game/$n.js" "$H/game/tail.js" > "$W/$n.mjs"; cp "$H/game/server.mjs" "$R/qa/heal.js" "$W/"
+    # 시험 도구(Playwright)는 모든 화면을 "보고 있는 것"으로 속인다. 진짜로 숨겨지게 끈다 (내려받은 사본에서만)
+    sed -i 's/"Emulation.setFocusEmulationEnabled", { enabled: true }/"Emulation.setFocusEmulationEnabled", { enabled: false }/' "$W/node_modules/playwright-core/lib/coreBundle.js"
     cd "$W"; for kv in "$@"; do export "${kv?}"; done
     node_modules/.bin/firebase emulators:start --config firebase.json --project sonmat-heal > "$O/emulator.log" 2>&1 & E=$!; S=; trap 'kill $S 2>/dev/null; kill -INT $E 2>/dev/null; wait $E 2>/dev/null || true' EXIT
     for i in $(seq 90); do grep -q "All emulators ready" "$O/emulator.log" && break; sleep 1; done

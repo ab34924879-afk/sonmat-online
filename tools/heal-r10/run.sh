@@ -8,8 +8,8 @@
 #      예) game main W=stale      위치가 늦게 닿을 때의 거리 10가지 × 2
 #          game main W=miss       상대가 받기 전에 꺼짐, 돌아오지 않음, 둘 다 꺼짐
 #          game kill DEV=0:0,1:20000,1:60000    강제 종료 12순간 (DEV = 다른 기기인지:몇 ms 뒤)
-#          game tab IN=1 LAG=250 D=8,12,15,18,20,22,25,28,30,33   누른 직후 탭 숨김
-#          game tab MIN=1 LAG=250 D=0,3,6,10,15                    누른 직후 창 최소화
+#          game tab LAG=250 D=5,15,25,35          누른 직후 탭 숨김 (30~50ms 안에 든 것을 따로 셈)
+#          game tab MIN=1 LAG=250 D=5,15,25,35    누른 직후 창 최소화
 #          game speed KR=1 N=30       누름에서 상대 HP 숫자까지 (한국 거리를 흉내 낸 어림값)
 #          game leave W=back,ret,close,recv
 #          game meter                 검수 상자의 속도 재기 단추

@@ -18,7 +18,7 @@ GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, �
 | GR-06 | 게임 이름 변경 | `claude/project-thread-dxg0ez` | `295c4b49` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |
 | GR-12 | 출시 전 작은 오류 1차 | `claude/project-thread-kdxaxy` | R2 커밋 대기 (R1은 `272b1075`) | 정식 698 `15099ce6` | 수정 중 (GPT R1 판정: 수정필요) | 이 진행표의 PR |
 | GR-08 | 강화 주문서 드롭 | `claude/project-thread-g2oycx` | `bb2f6568` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |
-| GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `31ef9476` (R2) | 고치기 전 시험판 `c195000a` (정식은 696까지 합침) | 재검수 요청 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
+| GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `d46867dc` (R3) | R2 `31ef9476`, 처음 시험판 `c195000a` (정식 699까지 합침) | 재검수 요청 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
 | GR-03 | 파티 회복 | `claude/project-thread-1hqxxg` | `50a78baa` (R10) | 9차 `6b55299a`, 정식 698 `15099ce6` | 검수 요청 | [PR 391](https://github.com/ab34924879-afk/sonmat-online/pull/391) |
 | GR-05 | 첫 전투와 걸을 때 끊김 | `claude/project-thread-gnap93` | `81e5bb32` | 정식 696 `1b7ed1fd` | 실제 PC·폰 확인 대기 | [PR 475](https://github.com/ab34924879-afk/sonmat-online/pull/475) |
 
@@ -72,11 +72,14 @@ GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, �
 
 ## GR-04 몬스터 공유 서버
 
-**자세한 요청서와 돌리는 명령: [GR-04.md](https://github.com/ab34924879-afk/sonmat-online/blob/098ab6bb/docs/gpt-review/GR-04.md)**
+**자세한 요청서와 돌리는 명령: [GR-04.md](https://github.com/ab34924879-afk/sonmat-online/blob/784abb53/docs/gpt-review/GR-04.md)**
 
 - **GPT R1 판정:** [수정필요](https://github.com/ab34924879-afk/sonmat-online/pull/373#issuecomment-8174505251). 공동 처치의 경험치 중복과 누락은 없었습니다.
 - **R2에서 고친 것:** 쓰러진 채 레벨이 오르면 HP와 MP가 찬 것으로 나가던 것, 자리 가까이에서 공격 중에 걷던 것. [Claude의 답](https://github.com/ab34924879-afk/sonmat-online/pull/373#issuecomment-8174763735)
-- **담당 작업의 보고:** 서버 시험 710개 통과. 진행표 담당이 다시 돌리지는 않았습니다.
+- **담당 작업의 보고(R2 때):** 서버 시험 710개 통과.
+- **R3에서 더한 것 (`31ef9476..d46867dc`, 정식 699를 합친 부분은 빼고 `server` 폴더):** 땅의 물건을 보상과 한 묶음으로 저장, 파티 후보 규칙 넷(처음에는 모두 꺼짐), 멀리 흩어진 유저의 처리 줄이기.
+- **R3에서 볼 것:** R2의 두 고침, 저장 중간에 꺼질 때 물건이 두 번 생기거나 사라지는 길, 후보 규칙을 껐을 때 R2와 달라지는 값.
+- **진행표 담당이 `d46867dc`에서 직접 돌린 것:** `ground.test.js` 20/20, `coop4.test.js` 26/26, `room.test.js` 136/136. 나머지 서버 시험은 다시 돌리지 않았습니다.
 - **R1에서 남은 것:** 두 화면의 좌표가 2,120쌍 중 2쌍에서 다른 원인은 미확인입니다.
 
 - **바뀐 것:** 막타 몬스터가 공격 자세로 미끄러지던 것, 남은 파티원에게 돌아설 때의 미끄러짐, 두 화면의 시점 차이, 상점 문 앞에서 못 들어가던 것. 저장 안전 고침(`601caf46`)도 들어 있습니다.

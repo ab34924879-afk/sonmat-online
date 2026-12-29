@@ -24,7 +24,7 @@ GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, �
 | 번호 | 작업 | 시험 가지 | 검수할 커밋 | 견줄 기준 | 상태 | 댓글 달 곳 |
 |---|---|---|---|---|---|---|
 | GR-01 | 집단전투 | `claude/combat-r24-flow-qa` | `9b5dbd10` (R37) | R35 `5261db48` | GPT가 `gpt/GR-01`에서 수정 중 (Claude는 고치지 않음) | 이 진행표의 PR |
-| GR-02 | 사망·부활·경험치 | `claude/project-thread-3vjee4` | `f77c81e0` (R5, 699 합침) | R4 `0acb546c`, 정식 699 `3b0de49d` | 재검수 요청 | 이 진행표의 PR |
+| GR-02 | 사망·부활·경험치 | `claude/project-thread-3vjee4` | `f77c81e0` (R5, 699 합침) | R4 `0acb546c`, 정식 699 `3b0de49d` | GPT가 `gpt/GR-02`에서 수정 중 (Claude는 고치지 않음) | 이 진행표의 PR |
 | GR-06 | 게임 이름 변경 | `claude/project-thread-dxg0ez` | `295c4b49` (R1) | 정식 698 `15099ce6` | 이름 변경 범위 합의, 정식 반영 직전에 재검수 (지금은 볼 것 없음) | 이 진행표의 PR |
 | GR-12 | 출시 전 작은 오류 1차 | `claude/project-thread-kdxaxy` | `994a2333` (R2) | R1 `272b1075`, 정식 699 `3b0de49d` | 재검수 요청 | 이 진행표의 PR |
 | GR-08 | 강화 주문서 드롭 | `claude/project-thread-g2oycx` | `bb2f6568` (R1) | 정식 698 `15099ce6` | 검수 요청 | 이 진행표의 PR |

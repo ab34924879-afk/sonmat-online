@@ -9142,8 +9142,11 @@ const CLOUD=(()=>{
   /* b565: the server may have taken a save although its answer never came back. The last few saves sent without an answer are remembered (short hashes),
      so finding that very save on the server is not mistaken for another device: no reload, nothing played since is lost */
   const hash=raw=>{let a=5381,b=52711;for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return raw.length.toString(36)+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
-  const tried=id=>{try{const a=JSON.parse(LS.getItem('af-ctry:'+id)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-  const setTried=(id,raw)=>{try{if(raw==null)LS.removeItem('af-ctry:'+id);else{const h=hash(raw);LS.setItem('af-ctry:'+id,JSON.stringify([...tried(id).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
+  /* B-319: one list per character slot, so two tabs with two characters never write over each other's list; what counts as ours is all of them together.
+     A save that got its answer stays in the list too: another tab may still find it on the server before it hears that base moved */
+  const TK=[null,0,1,2].map(k=>k==null?'':':'+k),list=k=>{try{const a=JSON.parse(LS.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const tried=id=>TK.flatMap(k=>list('af-ctry:'+id+k));
+  const setTried=(id,raw)=>{try{if(raw==null)for(const k of TK)LS.removeItem('af-ctry:'+id+k);else{const h=hash(raw),k='af-ctry:'+id+(SLOT==null?'':':'+SLOT);LS.setItem(k,JSON.stringify([...list(k).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
   const ours=(id,c)=>{const a=tried(id);return!!(c&&c.raw&&a.length&&a.includes(hash(c.raw)))};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
@@ -9185,7 +9188,7 @@ const CLOUD=(()=>{
         if(n>=7)throw e/* still unsent: the next save() asks again */}
       const j=await r.json(),b1=base(id);
       /* an answer that comes late, after another tab already built on this save, must not move base back or call newer progress sent */
-      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(key)===raw)LS.removeItem('af-cdirty:'+id)}
+      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);seen(raw);if(LS.getItem(key)===raw)LS.removeItem('af-cdirty:'+id)}
       last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */

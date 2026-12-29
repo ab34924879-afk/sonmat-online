@@ -9151,6 +9151,9 @@ const CLOUD=(()=>{
   const ours=(id,c)=>{if(!c||!c.raw)return false;const a=tried(id),x=hash(c.raw);return a.includes(x+'|'+(base(id)||''))||a.includes(x)/* kept without a base by build 699 or older */};
   /* the older kind goes at the first confirmed save, as those builds did */
   const dropOld=id=>{try{const k='af-ctry:'+id,a=list(k);if(a.some(x=>!String(x).includes('|')))LS.setItem(k,JSON.stringify(a.filter(x=>String(x).includes('|'))))}catch(e){}};
+  /* A read can confirm a lost write too. Legacy markers have no base, so
+     consume them before advancing it, even if a later retry never succeeds. */
+  const confirmRead=(id,ut)=>{dropOld(id);setBase(id,ut)};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
@@ -9187,7 +9190,7 @@ const CLOUD=(()=>{
         const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw,b);return p};
       for(let n=0;;n++){r=await send();if(r.ok)break;const e=await fail(r);if(!REF.test(e.st))throw e;if(quit)return false;
         /* base moved since the send: another tab's save got there first, so try again with what is stored now. Not moved: ask the server whose save it holds */
-        if(base(id)===b){const c=await pull();if(quit)return false;if(base(id)===b){if(ours(id,c))setBase(id,c.ut);else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
+        if(base(id)===b){const c=await pull();if(quit)return false;if(base(id)===b){if(ours(id,c))confirmRead(id,c.ut);else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
         if(n>=7)throw e/* still unsent: the next save() asks again */}
       const j=await r.json(),b1=base(id);
       /* an answer that comes late, after another tab already built on this save, must not move base back or call newer progress sent */
@@ -9202,13 +9205,13 @@ const CLOUD=(()=>{
     /* B-319: another tab saved while this was read: look again. Still so after six reads: leave everything as it is and ask to sign in again */
     if(base(id)!==b0||LS.getItem(key)!==local){if(n<5)return sync(id,n+1);throw new Error('SYNC_BUSY')}
     if(!c||!c.raw){setBase(id,c&&c.ut);if(local){LS.setItem('af-cdirty:'+id,'1');await push()}return local?'up':'new'}
-    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))setBase(id,c.ut);/* our own save, whose answer was lost */
+    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))confirmRead(id,c.ut);/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){await push();return'up'}/* played offline here and nobody touched the server since */
     if(local&&local!==c.raw)LS.setItem(key+':backup',local);
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
   /* when the game comes back to the front: if another device saved meanwhile, load that instead of overwriting it */
   const check=async()=>{if(!on||!S||busy||halted)return null;const id=S.id,b0=base(id);try{const c=await pull();/* a save of our own went out while this was read: look again next time */if(busy||halted||!S||S.id!==id||base(id)!==b0)return null;
-    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
+    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){confirmRead(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
   const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);setTried(S.id,null);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   /* b375: refresh the sign-in a few minutes early in the background: a save sent while the app is closing then goes out at once */
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);

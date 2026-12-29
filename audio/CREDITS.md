@@ -106,7 +106,7 @@
 
 ## 몬스터 공격음·캐릭터 피격 목소리·활 (audio/mob, audio/hero, 빌드 580)
 
-모두 CC0 실제 녹음을 자르고 겹쳐 만들었습니다. 전자 합성음은 쓰지 않았습니다. 묶음 c는 ChatGPT v2, d는 v3, e는 새 활, h는 여명기사 남자입니다.
+모두 CC0 실제 녹음을 자르고 겹쳐 만들었습니다. 전자 합성음은 쓰지 않았습니다. 묶음 c는 ChatGPT v2, d는 v3, e는 새 활, h는 여명기사 남자와 견습 남녀입니다.
 
 - RPG male adventurer voice clips · wolfwoot — https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg
 - Female RPG voice starter pack · cicifyre — https://opengameart.org/content/female-rpg-voice-starter-pack
@@ -139,6 +139,8 @@
 - Moving boulder · themightyglider — https://opengameart.org/content/moving-boulder
 - Breaking rock · themightyglider — https://opengameart.org/content/breaking-rock
 - Magic spell SFX · JaggedStone — https://opengameart.org/content/magic-spell-sfx
+
+견습 목소리(`hero/h/squire_*`, 빌드 697)는 기사와 같은 사람의 같은 녹음에서 만들었습니다. 견습 남자는 HaelDB의 yell3, 7, 13, 4, 6, 8을 1.06배, 견습 여자는 cicifyre Type 3의 damaged1~3, attack1~3을 1.10배 빠르기로 옮겼습니다. 두 원본의 CC0 표시는 2026-12-29에 원본 페이지에서 다시 확인했습니다.
 
 ## 무기 휘두르는 소리와 늑대 비명 (audio/wep, 빌드 585)
 

@@ -9551,15 +9551,16 @@ try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='numb
 /* movement speed: base x multiplier. Buffs (e.g. a future speed potion: addBuff('speed',1.3,300)) change P.spdMul. */
 P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.spot||0;
 /* each speed potion adds 5 minutes, stacking up to 6 potions = 30 minutes; the bonus itself stays +15% */
-const SPD_SEC=300,SPD_MAX=1800;
-function drinkSpd(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'&&b.mul>SPD0_MUL),left=cur?cur.t:0;if(left>SPD_MAX-1){log('속도 향상은 최대 30분(물약 6병)까지만 쌓여요.','#9c9');return}
-  P.spot--;const t=Math.min(SPD_MAX,left+SPD_SEC);addBuff('speed',1.33,t);SND.play('potion');void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
+const SPD_SEC=300,SPD_MAX=1800;function potionRoom(left,sec,max,name){const limit=max-sec;if(left<=limit)return true;toast(name+'은 남은 시간이 '+(limit/60)+'분 이하일 때 한 병 더 쓸 수 있어요.');return false}
+function potionTimeText(t){const s=Math.round(t);return Math.floor(s/60)+'분 '+String(s%60).padStart(2,'0')+'초'}
+function drinkSpd(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'&&b.mul>SPD0_MUL),left=cur?cur.t:0;if(!potionRoom(left,SPD_SEC,SPD_MAX,'속도 향상 물약'))return;
+  P.spot--;const t=left+SPD_SEC;addBuff('speed',1.33,t);SND.play('potion');void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${potionTimeText(t)} (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
 /* b521 초급 속도 물약: a beginner's potion dropped only by monsters in the open fields of 솔빛 섬. +15% for 3 minutes a bottle, up to 6 bottles.
    It shares the 'speed' buff with the full potion, so the two never add up: it is not drunk while the full one runs, and the full one replaces it. */
 const SPD0_MUL=1.15,SPD0_SEC=180,SPD0_MAX=1080;P.spot0=P.spot0||0;
 function drinkSpd0(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.spot0>0)){log('초급 속도 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'),left=cur?cur.t:0;
-  if(cur&&cur.mul>SPD0_MUL){toast('이미 더 빠른 속도 향상 물약을 마신 상태예요');return}if(left>SPD0_MAX-1){log('초급 속도 물약은 최대 18분(6병)까지만 쌓여요.','#9c9');return}
-  P.spot0--;const t=Math.min(SPD0_MAX,left+SPD0_SEC);addBuff('speed',SPD0_MUL,t);SND.play('potion');log(`초급 속도 물약을 마셨습니다. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초 (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
+  if(cur&&cur.mul>SPD0_MUL){toast('이미 더 빠른 속도 향상 물약을 마신 상태예요');return}if(!potionRoom(left,SPD0_SEC,SPD0_MAX,'초급 속도 물약'))return;
+  P.spot0--;const t=left+SPD0_SEC;addBuff('speed',SPD0_MUL,t);SND.play('potion');log(`초급 속도 물약을 마셨습니다. 남은 시간 ${potionTimeText(t)} (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
 /* once the hero stands anywhere off 솔빛 섬 (not on a ship, not in the island's own dungeon) the leftover bottles are gone, with their shortcut slots.
    Time already drunk runs out normally. The pier's tip reaches 1.02 on the island's own scale (S1E) and the mainland starts at 1.13, so the line is drawn between them.
    Checked every step, so ship, airship, a loaded save and any warp are all covered. */
@@ -9568,9 +9569,9 @@ function spd0Leave(){if(!(P.spot0>0)||P.raft||P.voy||P.warp||DLAY==3||!DLAY&&S1E
   log(`솔빛 섬을 벗어나 초급 속도 물약 ${n}개가 사라졌습니다.`,'#cfe0b0');toast('솔빛 섬을 떠나 초급 속도 물약이 사라졌어요');if(uiOpen=='invOv'){if(sel=='c:spd0')sel=null;renderInv()}renderHot();save()}
 /* 투지의 물약: a second speed tier on top of the speed potion (move and attack x1.2 each, so x1.6 with both). 5 minutes a bottle, up to 20 minutes */
 const BST_SEC=300,BST_MAX=1200;P.bpot=P.bpot||0;
-function drinkBoost(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.bpot>0)){log('투지의 물약이 없습니다.','#c99');return}const cur=P.buffs.find(b=>b.kind=='boost'),left=cur?cur.t:0;if(left>BST_MAX-1){log('투지는 최대 20분(물약 4병)까지만 쌓여요.','#c99');return}
-  P.bpot--;const t=Math.min(BST_MAX,left+BST_SEC);addBuff('boost',1.2,t);BOOSTFX.cast();SND.play('potion');setTimeout(()=>SND.play('zap'),180);float(P.x,P.y,'투지!','#ffb060','sm');
-  log(`투지의 물약을 마셨습니다. 몸이 뜨거워지며 움직임과 공격이 빨라져요. 남은 시간 ${Math.floor(t/60)}분 ${String(Math.round(t%60)).padStart(2,'0')}초`,'#ffb070');save()}
+function drinkBoost(){if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.bpot>0)){log('투지의 물약이 없습니다.','#c99');return}const cur=P.buffs.find(b=>b.kind=='boost'),left=cur?cur.t:0;if(!potionRoom(left,BST_SEC,BST_MAX,'투지의 물약'))return;
+  P.bpot--;const t=left+BST_SEC;addBuff('boost',1.2,t);BOOSTFX.cast();SND.play('potion');setTimeout(()=>SND.play('zap'),180);float(P.x,P.y,'투지!','#ffb060','sm');
+  log(`투지의 물약을 마셨습니다. 몸이 뜨거워지며 움직임과 공격이 빨라져요. 남은 시간 ${potionTimeText(t)}`,'#ffb070');save()}
 /* the look of 투지, drawn in hero-local space around the 3D hero (back half before the body, front half after it):
    drinking: a flash at the chest, a ground shock ring, and two ember spirals that wind up the body and burst over the head;
    while it lasts: a warm pulse at the feet, embers drifting up around the body, and wind streaks trailing behind while moving.
@@ -9656,13 +9657,29 @@ const calm=m=>m.t.guard&&!m.aggro;
 /* everything an attack can reach: the monsters, or only the opponent during a duel (B-062, world/duel.js) */
 const FOES=()=>window.DUEL&&DUEL.on?DUEL.foes:mobs;
 function nearest(r){let b=null,bd=r;for(const m of FOES()){if(m.dead||calm(m)||!los(P.x,P.y,m.x,m.y))continue;const d=dist(P,m);if(d<=bd){bd=d;b=m}}return b}
-function setTarget(m){target=m}
+function cancelSkillApproach(){const q=P.skQ;if(!q)return;if(P.mv===q.move)P.mv=null;P.skQ=null}
+function setTarget(m){if(P.skQ&&P.skQ.m!==m)cancelSkillApproach();target=m}
 /* a chosen live target is never swapped for another monster: out of range means no shot */
 /* ranged skills: the chosen target if it is in reach, otherwise the nearest monster in reach, so the skill also fires while you move */
 function pickSk(rg){const t=target&&!target.dead?target:null;if(t&&dist(P,t)<=rg&&los(P.x,P.y,t.x,t.y))return t;if(t&&skQueue(t,rg))return false;if(t){float(P.x,P.y,'사거리 밖','#ddd');return false}return null}
 /* the skill being cast right now (from a slot, key or the wheel): if its target is out of reach, walk in and cast it on arrival, ahead of auto attack */
-var CURSK=null;function skQueue(m,rg){if(!CURSK||!m||m.dead||dist(P,m)>14)return false;P.skQ={v:CURSK,m,t:4,rg};P.mv={x:m.x,y:m.y};P.pend=null;return true}
-function skQTick(dt){const q=P.skQ;if(!q)return;q.t-=dt;if(q.t<=0||q.m.dead||target!==q.m||P.dead){P.skQ=null;return}if(dist(P,q.m)<=Math.max(rangeP(q.m),(q.rg||0)-.1)&&los(P.x,P.y,q.m.x,q.m.y)){P.skQ=null;P.mv=null;CURSK=q.v;try{SKL[q.v]&&SKL[q.v]().use()}finally{CURSK=null}if(P.cls!='mage')keepAtk()}else P.mv={x:q.m.x,y:q.m.y}}
+var CURSK=null,skillAttempt=null;
+function attackCommitted(v){if(skillAttempt&&skillAttempt.v===v)skillAttempt.fired=true}
+function sameAttackLoadout(){const cls=P.cls,kind=wKind();return()=>P.cls===cls&&wKind()===kind}
+function discardAttempt(v){if(P.skQ&&P.skQ.v===v)cancelSkillApproach();if(skBuf&&skBuf.v===v)skBuf=null;return false}
+function tryAttackSkill(v,bound,arrived=false){
+ if(!started||P.dead||!SKL[v]||!bound()||(v!='sk:atk'&&!skReady(v)))return discardAttempt(v);
+ if(v!='sk:main'&&v!='sk:atk'&&!knows(v))return discardAttempt(v);
+ const loadout=sameAttackLoadout(),prior=P.skQ;
+ const prev=skillAttempt,old=CURSK,attempt={v,bound:()=>bound()&&loadout(),arrived,fired:false};
+ skillAttempt=attempt;CURSK=v;
+ try{SKL[v]().use()}finally{CURSK=old;skillAttempt=prev}
+ if(prior&&prior.v===v&&prior===P.skQ)cancelSkillApproach();
+ if(attempt.fired||v=='sk:atk')keepAtk();
+ return attempt.fired;
+}
+function skQueue(m,rg){if(!CURSK||!skillAttempt||skillAttempt.arrived||!m||m.dead||dist(P,m)>14)return false;const move={x:m.x,y:m.y};P.skQ={v:CURSK,m,t:4,rg,move,bound:skillAttempt.bound};P.mv=move;P.pend=null;return true}
+function skQTick(dt){const q=P.skQ;if(!q)return;q.t-=dt;if(q.t<=0||q.m.dead||target!==q.m||P.dead||!q.bound()||(P.mv&&P.mv!==q.move&&P.pend!==q.m)||(!blockUI()&&(MOVEK.some(c=>keys.has(c))||Math.abs(joy.x)+Math.abs(joy.y)>.05))){cancelSkillApproach();return}if(dist(P,q.m)<=Math.max(rangeP(q.m),(q.rg||0)-.1)&&los(P.x,P.y,q.m.x,q.m.y)){cancelSkillApproach();tryAttackSkill(q.v,q.bound,true)}else{q.move.x=q.m.x;q.move.y=q.m.y;P.mv=q.move}}
 function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los(P.x,P.y,target.x,target.y))return target;blockedMsg();return false}if(strict&&skQueue(target))return false;float(P.x,P.y,'사거리 밖','#ddd');return false}return null}
 /* B-113: ten blows at a time, 3 cuts, 3 backhands, 2 overheads, 2 thrusts, shuffled until no blow follows itself */
 let MIXB=[],MIXL=-1;function mixNext(){if(!MIXB.length){const b=[0,0,0,1,1,1,2,2,3,3];for(let t=0;t<400;t++){for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[9]!==MIXL&&b.every((v,i)=>!i||v!==b[i-1]))break}MIXB=b}return MIXL=MIXB.pop()}
@@ -9703,19 +9720,19 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead&&!P.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)later(loose,k*170);return}
+    attackCommitted('sk:main');P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead&&!P.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)later(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     if(mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
-    P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;P.cv='';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
+    attackCommitted('sk:main');P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;P.cv='';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
   /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
   if(P.mp<3){return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
   /* 일격필살 always waits its 3 s, held or not */if(P.skCd>0)return;
   const m=pickT(rangeP()+.6,true);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
+  attackCommitted('sk:main');P.mp-=3;P.skCd=3;faceTo(m);setTarget(m);chopStart();SND.play('spin');
   blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;if(!m.dead){faceTo(m);hit(m,1.25)}SND.play('boom',{ns:'strike'});shake=Math.max(shake||0,.06);
     /* a beginner's skill: one clean slash and a small spark, nothing flashy */
     skfx.push({k:'chop',x:m.x,y:m.y,t:0,life:.24,sm:1});skfx.push({k:'burst',x:m.x,y:m.y,t:0,life:.22,c:'255,210,150',n:MOBILE?4:5,s:.4});if(LQ<2)for(let k=0;k<3;k++)parts.push({x:m.x+(R()-.5)*.2,y:m.y+(R()-.5)*.2,vx:(R()-.5)*2,vy:(R()-.5)*2,z:4,vz:30+R()*25,t:0,life:.3,col:'#ffe0a0'})});
@@ -9736,9 +9753,9 @@ function drinkMp(){if(window.DUEL&&DUEL.busy())return;
   if(P.mpot<=0){log('마나 물약이 없습니다.','#9bf');return}
   /* 마나 물약 no longer pours MP in at once: for 5 minutes each natural MP tick gives more, by WIS as in the classic game
      (WIS 12 or less +1, above that +(WIS-11)): a knight barely feels it, an elf a little, a mage a lot */
-  /* bottles stack their time, 5 minutes each, up to 6 bottles (30 minutes); the strength never stacks */const cur=P.buffs.find(b=>b.kind=='mana'),left=cur?cur.t:0,MX=BAL_MPR.potSec*BAL_MPR.potMax;if(left>MX-1){log(`마나 물약은 최대 ${BAL_MPR.potMax}병(${MX/60}분)까지만 쌓여요.`,'#9bf');return}
-  P.mpot--;SND.play('potion');const tt=Math.min(MX,left+BAL_MPR.potSec);addBuff('mana',1,tt);const add=BAL_MPR.pot((RGST[P.cls]||RGST.squire)[1]);float(P.x,P.y,'마나 회복 증가','#9cc8ff','sm');
-  log(`마나 물약을 마셨습니다. MP가 회복될 때마다 ${add} 더 차요. 남은 시간 ${Math.floor(tt/60)}분 ${String(Math.round(tt%60)).padStart(2,'0')}초`,'#9cc8ff');save()
+  /* bottles stack their time, 5 minutes each, up to 6 bottles (30 minutes); the strength never stacks */const cur=P.buffs.find(b=>b.kind=='mana'),left=cur?cur.t:0,MX=BAL_MPR.potSec*BAL_MPR.potMax;if(!potionRoom(left,BAL_MPR.potSec,MX,'마나 물약'))return;
+  P.mpot--;SND.play('potion');const tt=left+BAL_MPR.potSec;addBuff('mana',1,tt);const add=BAL_MPR.pot((RGST[P.cls]||RGST.squire)[1]);float(P.x,P.y,'마나 회복 증가','#9cc8ff','sm');
+  log(`마나 물약을 마셨습니다. MP가 회복될 때마다 ${add} 더 차요. 남은 시간 ${potionTimeText(tt)}`,'#9cc8ff');save()
 }
 /* spells roll their own dice (classic values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
    plus spell power: a quarter of the level, the staff's SP and gear attack */
@@ -9874,7 +9891,7 @@ const ISLEDROP={gold:0.6,
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
 const RESPF=.5;function kill(m){
-  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)target=null;
+  if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)setTarget(null);
   const gx=GROW.xp(m.t,P.lv),px0=P.xp;P.xp=xpGain(gx);const pxg=P.lv<LVCAP?gx:P.xp-px0;if(window.SK40)SK40.kill(m);const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
   drops.push({x:m.x+(R()-.5)*.5,y:m.y+(R()-.5)*.5,k:'gold',n:g,t:0});
@@ -10106,7 +10123,7 @@ function reviveMp(cur){const v=Math.ceil(maxMp()/3);return P.lv<DLOSS_LV?Math.mi
    short used to stay as it was and run on from the village. LIFE counts revivals: a blow, arrow or spell timed before one never lands after it */
 let LIFE=0;
 const later=(f,ms)=>{const n=LIFE;setTimeout(()=>{if(n===LIFE)f()},ms)};
-function endActs(){DASH.stop();KN.stop();if(window.SK40)SK40.stop();BLOWQ=[];skBuf=null;atkNext=mOnce=mPress=null;P.skQ=null;P.talk=null;P.warp=null;P.vx=P.vy=0}
+function endActs(){DASH.stop();KN.stop();if(window.SK40)SK40.stop();BLOWQ=[];skBuf=null;atkNext=mOnce=mPress=null;cancelSkillApproach();P.talk=null;P.warp=null;P.vx=P.vy=0}
 function revive(){
   if(!P.dead)return;/* one fall costs once */
   LIFE++;endActs();proj.length=0;for(let i=skfx.length-1;i>=0;i--)if(skfx[i].k=='farrow')skfx.splice(i,1);
@@ -10161,10 +10178,10 @@ function cycleTarget(){if(!started||P.dead)return;
   /* monsters already fighting me come first (nearest first), then the rest by distance; a new attacker re-sorts the list */
   const foe=m=>m.st=='chase'&&!!m.aggro;
   if(time-tgT>3||!tgList.some(ok)||FOES().some(m=>ok(m)&&foe(m)&&!tgList.includes(m))){tgList=FOES().filter(ok).sort((a,b)=>(foe(b)-foe(a))||dist(P,a)-dist(P,b));tgI=-1}tgT=time;
-  if(!tgList.length){target=null;float(P.x,P.y,'주변에 몬스터가 없어요','#ddd');return}
+  if(!tgList.length){setTarget(null);float(P.x,P.y,'주변에 몬스터가 없어요','#ddd');return}
   for(let k=0;k<tgList.length;k++){tgI=(tgI+1)%tgList.length;if(ok(tgList[tgI]))break}
   const m=tgList[tgI];/* picking a target only selects it: any running chase or auto attack stops, melee starts only from the attack button */
-  if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');$('bTgt')&&$('bTgt').classList.add('on')
+  if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}cancelSkillApproach();target=m;faceTo(m);SND.play('click');$('bTgt')&&$('bTgt').classList.add('on')
 }
 
 /* ---------- sound: everything is synthesised live with Web Audio (original effects and music, no audio files) ---------- */
@@ -10609,13 +10626,13 @@ let ctlDn=false;addEventListener('blur',()=>ctlDn=false);
 addEventListener('beforeunload',e=>{if(ctlDn&&started){try{save()}catch(_){}keys.clear();ctlDn=false;e.preventDefault();e.returnValue=''}});
 /* hold a skill key (1-0, F1-F12, E, R, T, Q): the skill fires again by itself the moment its cooldown ends.
    Cooldown, MP cost and damage stay exactly as for a single press; only skills repeat (potions and gear never do) */
-const kHold=new Map();
+const kHold=new Map();const holdBuffs=new Set(['sk:gale','sk:sight','sk:edge','sk:star','sk:dawn','sk:kl1','sk:kd2','sk:el2','sk:ed2','sk:md2']);
 /* b615: Shift + the keys of page 1 = the same place on page 3 (PC only) */
 function shSlot(c){if(!pc4On())return null;if(/^Digit[0-9]$/.test(c))return 28+(+c.slice(5)+9)%10;const o={KeyE:38,KeyR:39,KeyT:40,KeyG:41}[c];return o??null}
 function keySlot(c,sh){if(sh){const h=shSlot(c);if(h!=null)return{h}}if(c=='KeyQ')return{t:0};if(/^Digit[0-9]$/.test(c))return{h:(+c.slice(5)+9)%10};const f=/^F([1-9]|1[0-2])$/.exec(c);if(f)return{h:9+ +f[1]};const o={KeyE:22,KeyR:23,KeyT:24,KeyG:25,KeyZ:26,KeyB:27}[c];return o!=null?{h:o}:null}
 function skReady(v){if(v=='sk:atk')return P.atkCd<=0;if(v=='sk:main')return P.skCd<=0;return!(P.cds&&P.cds[v]>0)}
 function skHoldTick(dt){for(const[c,h]of kHold){if(!keys.has(c)){kHold.delete(c);continue}if((h.w-=dt)>0)continue;
-  const v=h.t!=null?P.tsk[h.t]:P.hot[h.h];if(!v||!SKL[v]){h.w=.25;continue}if(!skReady(v)){h.w=0;continue}
+  const v=h.t!=null?P.tsk[h.t]:P.hot[h.h];if(holdBuffs.has(v)){kHold.delete(c);continue}if(!v||!SKL[v]){h.w=.25;continue}if(!skReady(v)){h.w=0;continue}
   const mp=P.mp,sc=P.skCd,ac=P.atkCd,cd=(P.cds&&P.cds[v])||0;if(h.t!=null)useTsk(h.t);else useHot(h.h);
   /* fired: wait for the next cooldown; not fired (no MP, no target...): try again a little later, so no message floods the screen */
   h.w=(P.mp<mp||P.skCd>sc||P.atkCd>ac||((P.cds&&P.cds[v])||0)>cd)?0:.7}}
@@ -10651,11 +10668,11 @@ let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefaul
   const L=[],ORD=[10,11,12,13,14,15,16,17,18,19,20,21,0,1,2,3,4,5,6,7,8,9,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41];for(const q of ORD){const v=P.hot[q];if(v&&wOK(v)&&!L.includes(v))L.push(v)}if(!L.length)return;let i=L.indexOf(wsk);i=i<0?0:(i+(e.deltaY>0?1:-1)+L.length)%L.length;
   wsk=L[i];try{localStorage.setItem('ashen-frontier-wsk',wsk)}catch(_){}SND.play('click');toast(`휠 버튼: ${wName(wsk)}`);renderHot()},{passive:false});
 /* hold the middle (wheel) button: repeats the chosen skill or potion with no cooldown; the browser's autoscroll is blocked */
-let midHeld=false,midT=0,tHold=null,tSup=0,tTapSup=0;const tRel=e=>{if(tHold&&(!e||e.pointerId==null||tHold.id==e.pointerId)){if(tHold.rep&&tHold.sup&&tHold.v!='sk:main')tSup=performance.now()+400;tHold=null}};addEventListener('pointerup',tRel,true);addEventListener('pointercancel',tRel,true);addEventListener('blur',()=>tRel());addEventListener('pointermove',e=>{if(tHold&&tHold.id==e.pointerId&&!tHold.rep&&Math.hypot(e.clientX-tHold.x,e.clientY-tHold.y)>12)tHold=null},true);
+let midHeld=false,midT=0,tHold=null,tSup=0;const tRel=e=>{if(tHold&&(!e||e.pointerId==null||tHold.id==e.pointerId)){if(tHold.rep&&tHold.sup&&tHold.v!='sk:main')tHold.sup._tapUntil=tSup=performance.now()+400;tHold=null}};addEventListener('pointerup',tRel,true);addEventListener('pointercancel',tRel,true);addEventListener('blur',()=>tRel());addEventListener('pointermove',e=>{if(tHold&&tHold.id==e.pointerId&&!tHold.rep&&Math.hypot(e.clientX-tHold.x,e.clientY-tHold.y)>12)tHold=null},true);
 /* wheel-press on a monster: make it the target first, so the armed wheel skill fires at it right away */
-function midPick(e){if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
-addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;if(!midHeld)midPick(e);midHeld=true;midT=0},true);
-addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;midPick(e);midHeld=true;midT=0},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
+function beginMiddle(e){if(midHeld)return;midPick(e);midHeld=true;midT=0;if(TIMED_POTS.includes(wsk)&&!document.body.classList.contains('touch')){midT=Infinity;castWheel()}}let firstWheelSkill=false;function midPick(e){firstWheelSkill=true;if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
+addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;beginMiddle(e)},true);
+const flushWheelSkill=e=>{if(e.button===1&&midHeld&&firstWheelSkill&&started&&!P.dead&&!document.body.classList.contains('touch')&&SKL[wsk]){firstWheelSkill=false;castWheel()}};for(const ev of ['pointerup','mouseup'])addEventListener(ev,flushWheelSkill,true);addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;beginMiddle(e)},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
 function mobAt(sx,sy){sx/=ZM;sy/=ZM;/* click area follows the body: centre at mid-height, radius grows with size (small ones keep a finger-sized minimum) */let b=null,bd=1;for(const m of FOES()){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,tapH(m)*.55);const d=Math.hypot(sx-X,sy-(Y-tapH(m)*.45))/r;if(d<bd){bd=d;b=m}}return b}
 let lastMC=null;
@@ -10672,7 +10689,7 @@ function rcNext(sx,sy){const ok=(m,k)=>!m.dead&&!calm(m)&&rcD(m,sx,sy)<k,now=per
   /* same spot within 4 s: keep the order, drop those that left, add newcomers at the end */
   const old=RCLK&&now-RCLK.t<4000&&Math.hypot(sx-RCLK.x,sy-RCLK.y)<=24?RCLK.l.filter(m=>ok(m,1.35)):[],l=old.concat(L.filter(m=>!old.includes(m)));
   if(!l.length)return;const m=l[(l.indexOf(target)+1)%l.length];RCLK={l,m,x:sx,y:sy,t:now};if(m===target)return;
-  if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}mOnce=null;mPress=null;P.skQ=null;setTarget(m);hover=m;faceTo(m);SND.play('click')}
+  if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}mOnce=null;mPress=null;cancelSkillApproach();setTarget(m);hover=m;faceTo(m);SND.play('click')}
 /* mousedown, not pointerdown: a right press while the left button is held sends no pointerdown */
 cv.addEventListener('mousedown',e=>{if(e.button!==2||!started||P.dead)return;rcNext(e.offsetX,e.offsetY)});
 /* no browser menu over the field (a long touch keeps its old behaviour) */
@@ -10690,14 +10707,14 @@ cv.addEventListener('pointerdown',e=>{
   if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
   OSEL=null;/* clicking a monster or the ground lets go of the selected adventurer */
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
-  if(m&&e.pointerType!='mouse'){/* touch: one tap selects, a double tap on the same monster attacks it (keeps attacking while the joystick moves). PC: one click attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<480;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}P.skQ=null;target=m;faceTo(m);SND.play('click');/* b447: on a phone too, touching a monster and dragging downward starts the attack order, as with the mouse */mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq,touch:1};return}}
+  if(m&&e.pointerType!='mouse'){/* touch: one tap selects, a double tap on the same monster attacks it (keeps attacking while the joystick moves). PC: one click attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<480;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}cancelSkillApproach();target=m;faceTo(m);SND.play('click');/* b447: on a phone too, touching a monster and dragging downward starts the attack order, as with the mouse */mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq,touch:1};return}}
   /* b438 attack order (PC): a plain click strikes while the button is down and stops after the blow; click and drag downward, then let go, and the
      order stays: the hero keeps striking that one monster at its own pace until it dies, another monster is clicked, the hero is moved, or Esc */
   if(m&&e.pointerType=='mouse'){mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq}}
-  if(m){mobHold=m;try{cv.setPointerCapture(e.pointerId)}catch(_){}target=m;if(dist(P,m)<=rangeP(m)){faceTo(m);doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}
+  if(m){cancelSkillApproach();mobHold=m;try{cv.setPointerCapture(e.pointerId)}catch(_){}target=m;if(dist(P,m)<=rangeP(m)){faceTo(m);doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}
   /* b456: during an attack order a click or tap on the ground only cancels it, like Esc (no walk); the next click moves */
   else if(mobHold&&mobHold.lockT&&!mobHold.dead){atkStop();P.mv=null}
-  else{mobHold=null;const w=toWorld(e.offsetX,e.offsetY);if(window.HOMES&&HOMES.leave(w.x,w.y)||window.SHOPW&&SHOPW.leave(w.x,w.y)){clickFx={x:w.x,y:w.y,t:0};return}P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};USTAIR.press(w.x,w.y,e.offsetX,e.offsetY);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  else{cancelSkillApproach();mobHold=null;const w=toWorld(e.offsetX,e.offsetY);if(window.HOMES&&HOMES.leave(w.x,w.y)||window.SHOPW&&SHOPW.leave(w.x,w.y)){clickFx={x:w.x,y:w.y,t:0};return}P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};USTAIR.press(w.x,w.y,e.offsetX,e.offsetY);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 });
 for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,()=>groundHold=false);
 function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;/* b456: no banner when the attack order starts (asked to drop it), only the click */if(nw&&!quiet){SND.play?.('click')}}
@@ -10751,7 +10768,7 @@ var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}c
   lb.onclick=e=>{e.stopPropagation();SKLOCK=!SKLOCK;try{localStorage.setItem('ashen-frontier-sklock',SKLOCK?'1':'0')}catch(_){}paint();SND.play?.('click');toast(SKLOCK?'스킬 버튼 잠금: 꾹 누르면 계속 써져요':'버튼 옮기기: 스킬·타겟·공격 버튼을 꾹 누른 채 다른 버튼 위에 놓으면 자리가 바뀌고, 스킬을 버튼 밖에 놓으면 빠져요')};
   const place=()=>{const m=$('manBtn');if(m&&m.parentNode&&m.nextSibling!==lb)m.after(lb)};place();setInterval(place,1500)}for(const b of document.querySelectorAll('.tsk'))b.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
-  if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (onto target or attack: the two buttons trade cells) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});/* b346: pressing the bag/skill/equip button again closes its window */bind('bInv',()=>toggleGearWindow('invOv'));bind('bSk',()=>uiOpen=='skOv'?closeUI():openSk());bind('bEq',()=>toggleGearWindow('eqOv'));
+  if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (onto target or attack: the two buttons trade cells) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v)&&!holdBuffs.has(v)&&!TIMED_POTS.includes(v))tHold={v,bound:()=>P.tsk[i]===v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});/* b346: pressing the bag/skill/equip button again closes its window */bind('bInv',()=>toggleGearWindow('invOv'));bind('bSk',()=>uiOpen=='skOv'?closeUI():openSk());bind('bEq',()=>toggleGearWindow('eqOv'));
 /* ESC game menu: resume / save / save and go back to the title screen */
 function openEsc(){if(P.warp)return;showUI('escOv');sharpUI();$('escInfo').textContent=`${P.nm} · Lv ${P.lv} · 빌드 ${window.SONMAT_BUILD||'-'}`;$('escResume').focus()}
 /* b483 선명한 화면 on/off: saved on this device, applies from the next time the game opens (no reload here, so nothing unsaved is lost) */
@@ -11399,7 +11416,7 @@ const CONS={hp0:{name:'초급 물약',price:8,desc:'체력을 8~17 사이로 랜
   hp:{name:'일반 물약',price:20,desc:'체력을 12~30 사이로 랜덤 회복',key:'1',get:()=>P.pot,add:n=>P.pot+=n,use:()=>drink()},
   hp2:{name:'중급 물약',price:60,desc:'체력을 35~55 사이로 랜덤 회복',key:'',get:()=>P.pot2||0,add:n=>P.pot2=(P.pot2||0)+n,use:()=>drink(2)},
   hp3:{name:'고급 물약',price:130,desc:'체력을 60~85 사이로 랜덤 회복',key:'',get:()=>P.pot3||0,add:n=>P.pot3=(P.pot3||0)+n,use:()=>drink(3)},
-  mp:{name:'마나 물약',price:25,desc:'5분 동안 MP 자연 회복량 증가, 최대 6병(30분)까지 시간이 쌓여요 (WIS가 높을수록 크게: 기사 +1, 숲그림자 +3, 별술사 +7)',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
+  mp:{name:'마나 물약',price:25,desc:'5분 동안 MP 자연 회복량 증가, 최대 6병(30분)까지 시간이 쌓여요 (WIS가 높을수록 크게: 기사 +2, 숲그림자 +3, 별술사 +7)',key:'2',get:()=>P.mpot,add:n=>P.mpot+=n,use:()=>drinkMp()},
   tp:{name:'랜덤이동주문서',price:30,desc:'지금 있는 땅(섬·대륙, 던전은 그 층) 안의 아무 곳으로 무작위 이동',key:'3',get:()=>P.tp,add:n=>P.tp+=n,use:()=>useTeleport()},
   ret:{name:'마을귀환주문서',price:25,desc:'솔빛 마을 모닥불 곁으로 돌아감',key:'4',get:()=>P.ret,add:n=>P.ret+=n,use:()=>useReturn()},
   anti:{name:'해독제',price:30,desc:'먹으면 독 중독이 바로 풀려요 · 스킬 칸에 올려 둘 수 있어요',key:'',get:()=>P.anti||0,add:n=>P.anti=(P.anti||0)+n,use:()=>drinkAnti()},
@@ -12207,9 +12224,9 @@ let hotSig='';const STORE_MAX=40;P.store=P.store||[];P.bank=P.bank||0;P.sc=P.sc|
 P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);let spinSvg=null;
 /* b571: a skill pressed in the last half second of its cooldown is not lost: that one press goes off the moment the cooldown ends.
    Cooldown, MP and damage are untouched, and one press is still one cast */
-let skBuf=null;function skEarly(v,go){skBuf=null;if(!started||P.dead||v=='sk:atk'||skReady(v))return false;if((v=='sk:main'?P.skCd:P.cds[v])>.5)return false;skBuf={v,go,t:.6,tg:target};return true}
-function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||blockUI()||target!==b.tg){skBuf=null;return}if(skReady(b.v)){skBuf=null;b.go()}}
-function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}if(window.TUT)try{TUT.ev('skill',v)}catch(e){}keepAtk()}else if(CONS[v])CONS[v].use()}
+let skBuf=null;function skEarly(v,go){skBuf=null;if(!started||P.dead||v=='sk:atk'||skReady(v))return false;if((v=='sk:main'?P.skCd:P.cds[v])>.5)return false;if(P.skQ&&P.skQ.v===v)cancelSkillApproach();skBuf={v,go,t:.6,tg:target,loadout:sameAttackLoadout()};return true}
+function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||blockUI()||target!==b.tg||b.tg&&b.tg.dead||!b.loadout()){skBuf=null;return}if(skReady(b.v)){skBuf=null;b.go()}}
+function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){discardAttempt(v);toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;tryAttackSkill(v,()=>P.tsk[i]===v);if(window.TUT)try{TUT.ev('skill',v)}catch(e){}}else if(CONS[v])CONS[v].use()}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
   ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
@@ -12217,7 +12234,7 @@ function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.que
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?pc4On()&&HOTPC[P.hot[k]]||h.name:'';b.classList.toggle('ln2',!!h&&!!h.gear&&h.name.length>5);skNL(b,P.hot[k],b.querySelector('.hl'));b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||(pc4On()&&SKL[P.hot[k]]?SKL[P.hot[k]]().name:h.name)):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${hkN(k)}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
-  if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;CURSK=v;try{SKL[v]().use()}finally{CURSK=null}keepAtk();return}
+  if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;tryAttackSkill(v,()=>P.hot[k]===v);return}
   if(CONS[v]){CONS[v].use();return}
   if(!started||P.dead)return;if(Object.values(INV.eq).includes(v)){toast(`${nameK(v)}은(는) 이미 착용 중이에요`);return}
   const i=INV.bag.indexOf(v);if(i<0){toast(`가방에 ${nameK(v)}이(가) 없어요`);return}equipFromBag(i);if(uiShown('invOv'))renderInv()}
@@ -12419,7 +12436,7 @@ const DASH=(()=>{
     const m=pickT(RG,false);if(m===false)return;
     let ux,uy,len;if(m){const dx=m.x-P.x,dy=m.y-P.y,l=Math.hypot(dx,dy)||1;ux=dx/l;uy=dy/l;len=Math.max(0,l-STOP);faceTo(m);setTarget(m)}
     else{const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=sx/2+sy,wy=sy-sx/2,wl=Math.hypot(wx,wy)||1;ux=wx/wl;uy=wy/wl;len=FWD}
-    P.mp-=MP;if(!free)P.cds['sk:dash']=CD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.45);
+    attackCommitted('sk:dash');P.mp-=MP;if(!free)P.cds['sk:dash']=CD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.45);
     D={m,ux,uy,len,go:0,t:0,x0:P.x,y0:P.y,hit:new Set(m?[m]:[]),end:false,struck:false,gT:-1,lean:((ux-uy)>=0?1:-1)};
     chopStart();SND.play('spin');kick(P.x,P.y,ux,uy,1)}
   /* dust thrown back from the feet; k scales it */
@@ -12511,7 +12528,7 @@ const KN=(()=>{
   const whirlInfo=()=>({ic:SKI.whirl,name:'여명 회전베기',short:'회전베기',desc:`제자리에서 한 바퀴 반을 돌며 두 번 휘둘러, 주변 ${wr()}칸 안의 모든 몬스터를 두 번 벱니다(공격력 x0.9, x0.7). 대상을 고르지 않아도 돼요. 여명기사 전용.`,cost:`MP ${WMP} · 재사용 ${WCD}초`,use:whirl});
   function whirl(free){if(!started||P.dead||P.voy||P.raft||W)return;if(P.cls!='knight'){toast('여명기사 전용 기술이에요');return}if(!knows('sk:whirl')){toast('스킬 상인에게서 배워야 해요');return}
     if(typeof DASH!='undefined'&&DASH.busy())return;if(!free&&P.cds['sk:whirl']>0)return;if(P.mp<WMP){return}
-    P.mp-=WMP;if(!free)P.cds['sk:whirl']=WCD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.6);
+    attackCommitted('sk:whirl');P.mp-=WMP;if(!free)P.cds['sk:whirl']=WCD;P.mv=null;P.pend=null;P.atkCd=Math.max(P.atkCd||0,.6);
     const a0=Math.atan2(P.fy,P.fx);W={t:0,a0,fx:P.fx,fy:P.fy,dir:Math.cos(a0)>=0?-1:1,cut:0};P.swingT=.28;P.cs=1,P.mix=0;SND.play('spin')}
   const spinA=t=>{const u=Math.min(1,t/.52);return W.a0+W.dir*3*Math.PI*(1-Math.pow(1-u,2.2))};
   function cut(){const R=wr(),mult=W.cut?.7:.9;let n=0;
@@ -12696,14 +12713,14 @@ function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
 function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='bow'){float(P.x,P.y,'활 필요','#ddd');return}
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
+  attackCommitted('sk:rain');P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
   for(let w=0;w<3;w++)later(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
     later(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
 function doFArrow(free){if(!started||P.dead||P.voy)return;if(!knows('sk:farrow')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=18;if(!free)P.cds['sk:farrow']=4;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,140,50',fp:1,s:.8});
+  attackCommitted('sk:farrow');P.mp-=18;if(!free)P.cds['sk:farrow']=4;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,140,50',fp:1,s:.8});
   for(let k=0;k<3;k++)skfx.push({k:'farrow',x:P.x,y:P.y,m,t:-k*.14,life:.4,side:k-1,mult:.6,tr:[],life:.5})}
 /* healing (b275): 새벽빛 치유 and 생명의 샘. The target is the party member picked in the party panel, otherwise yourself.
    Help spells ignore walls (only attacks need a clear line); another player's HP lives on their own screen, so the heal travels as an event */
@@ -12727,7 +12744,7 @@ function doHeal(big){const k=big?'sk:heal2':'sk:heal',mp=big?42:14;if(!started||
 function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:thunder']>0)return;if(P.mp<25){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-  P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
+  attackCommitted('sk:thunder');P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
   const n=m.duel?3:1,mult=m.duel?.7:3.6;
   for(let w=0;w<n;w++)later(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
       SND.play('spThunder',{ns:'thunder'});shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
@@ -12738,7 +12755,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
 function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:brain']>0)return;if(P.mp<45){return}
   const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
-  P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
+  attackCommitted('sk:brain');P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1,f2:2});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255',f2:2});
   const waves=10;for(let w=0;w<waves;w++)later(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
@@ -12871,7 +12888,7 @@ function ready(k,w){const n=NEW[k];if(!started||P.dead||P.voy||P.raft||AIM||MV||
   if(duel()){toast('결투장에서는 쓸 수 없는 스킬이에요');return false}
   if(w&&wKind()!=w){float(P.x,P.y,w=='bow'?'활 필요':'지팡이 필요','#ddd');return false}
   return!(P.cds[k]>0)&&P.mp>=n.mp}
-const pay=k=>{P.mp-=NEW[k].mp;P.cds[k]=NEW[k].cd};
+const pay=k=>{P.mp-=NEW[k].mp;P.cds[k]=NEW[k].cd;if(k=='sk:bash'||k=='sk:aim'||k=='sk:back'||k=='sk:frost')attackCommitted(k)};
 const needT=m=>{if(m===null)float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return m};
 const unit=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l,l]};
 /* slide a monster over the ground: walls stop it, and it does not act while it slides */
@@ -13194,25 +13211,25 @@ function face(){const f=Math.hypot(P.fx,P.fy)||1,sx=P.fx/f,sy=P.fy/f,wx=(sx+2*sy
 
 /* 새벽수호자 */
 function kl1(){buff('sk:kl1','j2wall',18,'해무리 방벽','#ffe2a0','255,214,130')}
-function kl2(free){if(!need('sk:kl2'))return;if(!free&&P.cds['sk:kl2']>0)return;if(P.mp<12)return;P.mp-=12;if(!free)P.cds['sk:kl2']=7;chopStart();SND.play('spin');
+function kl2(free){if(!need('sk:kl2'))return;if(!free&&P.cds['sk:kl2']>0)return;if(P.mp<12)return;attackCommitted('sk:kl2');P.mp-=12;if(!free)P.cds['sk:kl2']=7;chopStart();SND.play('spin');
   blowIn(CHOPHIT,()=>{if(P.dead)return;P.swingT=.12;P.cs=2,P.mix=0;SND.play('boom');shake=Math.max(shake||0,.14);const Rr=1.9;for(const q of mobsIn(P.x,P.y,Rr)){hit(q,1,null,'kl2');if(!q.dead)stun(q,1.6)}
     FX.push({k:'sun',x:P.x,y:P.y,t:0,life:.6,R:Rr})})}
 /* 칠흑기사 */
 function kd1(free){if(!need('sk:kd1'))return;if(!free&&P.cds['sk:kd1']>0)return;if(P.mp<14)return;
-  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<3?target:null;if(m)faceTo(m);P.mp-=14;if(!free)P.cds['sk:kd1']=5;swStart(.28);P.cs=1,P.mix=0;SND.play('spin');
+  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<3?target:null;if(m)faceTo(m);attackCommitted('sk:kd1');P.mp-=14;if(!free)P.cds['sk:kd1']=5;swStart(.28);P.cs=1,P.mix=0;SND.play('spin');
   const[fx,fy]=face(),Rr=2.6;blowIn(.14,()=>{if(P.dead)return;let got=0;for(const q of mobsIn(P.x,P.y,Rr)){const dx=q.x-P.x,dy=q.y-P.y,d=Math.hypot(dx,dy)||1;if((dx*fx+dy*fy)/d<.5&&d>.6)continue;const h0=q.hp;hit(q,1.4);got+=Math.max(0,h0-Math.max(0,q.hp))}
     if(got>0){const v=Math.max(1,Math.round(got*.2)),b=P.hp;P.hp=Math.min(maxHp(),P.hp+v);if(P.hp>b)float(P.x,P.y,'+'+Math.round(P.hp-b),'#ff9aa8')}
     SND.play('boom');shake=Math.max(shake||0,.08);FX.push({k:'cres',x:P.x,y:P.y,fx,fy,t:0,life:.42,R:Rr})})}
 function kd2(){buff('sk:kd2','j2pact',20,'어둠의 계약','#ff8a9a','200,40,70')}
 /* 은빛매 */
 function el1(free){if(!need('sk:el1','bow'))return;if(!free&&P.cds['sk:el1']>0)return;if(P.mp<22)return;
-  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<rangeP()+2.5?target:null;if(m)faceTo(m);P.mp-=22;if(!free)P.cds['sk:el1']=6;P.shotT=.4;P.cv='';SND.play('bow');
+  const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<rangeP()+2.5?target:null;if(m)faceTo(m);attackCommitted('sk:el1');P.mp-=22;if(!free)P.cds['sk:el1']=6;P.shotT=.4;P.cv='';SND.play('bow');
   const[fx,fy]=face(),L=rangeP()+2.5;let n=0;for(const q of FOES()){if(q.dead||calm(q))continue;const dx=q.x-P.x,dy=q.y-P.y,a=dx*fx+dy*fy,pr=Math.abs(dx*fy-dy*fx);if(a>0&&a<L&&pr<.8&&los(P.x,P.y,q.x,q.y)){later(()=>{if(!q.dead)hit(q,1.5)},a/L*220);n++}}
   FX.push({k:'beam',x:P.x,y:P.y,fx,fy,L,t:0,life:.45,bh:window.BOWFX&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?1:0})}
 function el2(){if(!has('sk:el2')){toast('2차 전직 기술이에요');return}buff('sk:el2','j2eye',20,'매의 눈','#fff2c0','255,236,170')}
 /* 밤가시 */
 function ed1(free){if(!need('sk:ed1'))return;if(!free&&P.cds['sk:ed1']>0)return;if(P.mp<24)return;
-  const m=pickT(rangeP()+.8,true);if(m===false)return;const A=m||aheadPt(3);P.mp-=24;if(!free)P.cds['sk:ed1']=9;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('spin',{air:1});
+  const m=pickT(rangeP()+.8,true);if(m===false)return;const A=m||aheadPt(3);attackCommitted('sk:ed1');P.mp-=24;if(!free)P.cds['sk:ed1']=9;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('spin',{air:1});
   const cx=A.x,cy=A.y,Rr=2.2;FX.push({k:'vine',x:cx,y:cy,R:Rr,t:0,life:2.6,sp:[...Array(lite()?9:15)].map(()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*Rr;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,rnd(.7,1.2),rnd(-.4,.4)]})});
   later(()=>{for(const q of mobsIn(cx,cy,Rr)){hit(q,.6,null,'ed1');if(!q.dead)stun(q,2.5)}},220);
   for(let w=1;w<=3;w++)later(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr+.3)){if(q.j2r&&q.j2r>time){hit(q,.3);if(!q.dead)q.hs=Math.max(q.hs||0,q.j2r-time)}}},220+w*800)}
@@ -13221,11 +13238,11 @@ function ed2(){buff('sk:ed2','j2mist',22,'밤안개','#d8b0ff','160,90,220')}
 function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0)return;if(P.mp<40)return;P.mp-=40;if(!free)P.cds['sk:ml1']=20;P.shotT=.45;P.cv='cD';SND.play('spHeal',{ns:'spring'});
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
-  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
+  const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}attackCommitted('sk:ml2');P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
   FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});later(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder')},230)}
 /* 공허술사 */
 function md1(free){if(!need('sk:md1','staff'))return;if(!free&&P.cds['sk:md1']>0)return;if(P.mp<50)return;
-  const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');
+  const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);attackCommitted('sk:md1');P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');
   const cx=A.x,cy=A.y,Rr=2.8;FX.push({k:'void',x:cx,y:cy,R:Rr,t:0,life:1.5});
   later(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr))hit(q,1,[34,68]);SND.play('boom');shake=Math.max(shake||0,.24);flashT=Math.max(flashT||0,.08)},800)}
 function md2(){buff('sk:md2','j2void',28,'공허 보호막','#c8a8ff','150,90,255')}
@@ -13335,14 +13352,14 @@ init();
 if(window.SK40)SK40.init();
 function openSk(){renderSk();showUI('skOv');fitSk()}
 function fitSk(){if(ui3On()){layWin('skOv');return}const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
-const WCONS=['hp0','hp','mp','anti','hp2','hp3'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:CONS[k]?CONS[k].name:'물약';
+const TIMED_POTS=['mp','spd0','spd','boost'],WCONS=['hp0','hp','anti','hp2','hp3',...TIMED_POTS],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:CONS[k]?CONS[k].name:'물약';
 var wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
-function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · 휠 버튼을 누르고 있으면 계속 나가요`)}
-function castWheel(){if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(wsk=='mp'){if(P.mp<maxMp()||P.mpot<=0)drinkMp();return}
+function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · ${TIMED_POTS.includes(k)?'한 번 누르면 한 병을 써요':'휠 버튼을 누르고 있으면 계속 나가요'}`)}
+function castWheel(held=null,first=true){if(held&&held.bound&&!held.bound())return .7;if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(TIMED_POTS.includes(wsk)){CONS[wsk].use();return Infinity}if(WCONS.includes(wsk)){CONS[wsk].use();return}
   /* b442: holding the wheel button or a phone skill button waits for the skill's cooldown, the same as holding its key (user: 재사용 대기를 기다리고 써지게) */
-  if(wsk!='sk:atk'&&!knows(wsk))wsk='sk:main';const v=wsk;if(!skReady(v))return .05;
+  const v=wsk,bound=held?.bound||(()=>wsk===v);if(v!='sk:atk'&&!knows(v)){discardAttempt(v);return .7}if(first&&skEarly(v,()=>{if(bound())tryAttackSkill(v,bound)}))return .05;if(!skReady(v)){if(first)discardAttempt(v);return .05}
   const mp=P.mp,sc=P.skCd,ac=P.atkCd,cd=(P.cds&&P.cds[v])||0;
-  if(v=='sk:atk')doAttack();else{CURSK=v;try{SKL[v]().use()}finally{CURSK=null}}
+  if(v=='sk:atk')doAttack();else tryAttackSkill(v,bound)
   /* not fired (no MP, no target...): try again a little later, so no message floods the screen */
   return(P.mp<mp||P.skCd>sc||P.atkCd>ac||((P.cds&&P.cds[v])||0)>cd)?.05:.7}
 function renderSk(){$('skL').innerHTML=Object.keys(SKL).filter(k=>(!/^sk:[kem][ld][12]$/.test(k)||knows(k))&&(!SKSHOP[k]||SKSHOP[k].cls==P.cls)&&(k!='sk:dash'||P.cls=='knight')&&(!window.SK40||SK40.vis(k))).map(k=>{const S=SKL[k]();if(!knows(k))return `<div class="it locked"><div class="ic">${icU(S.ic,"s")}</div><div class="tx"><b>${S.name}</b> <em>Lv ${SKSHOP[k].lv} · ${SKSHOP[k].price} 금화</em><small>스킬 상인 현자 오르웬에게서 배울 수 있어요. ${S.desc}</small></div></div>`;return `<div class="it skr${k==wsk?' wh':''}" data-sk="${k}"><div class="ic">${icU(S.ic,"s")}</div><div class="tx"><b>${S.name}</b>${k==wsk?'<i class="whb">휠 버튼</i>':''} <em>${S.cost}</em><small>${S.desc}</small></div></div>`}).join('')+(window.SK40?SK40.rows():'')+`<p class="hint">${document.body.classList.contains('touch')?'스킬을 끌어서 공격 버튼 둘레 동그란 칸 세 개에 놓으면 바로 쓸 수 있어요. 칸을 바깥으로 끌어내면 비워져요. '+CL().t+' 스킬이에요.</p>':`${CL().t} 스킬이에요. 클릭하면 휠 버튼에 등록돼요. 휠(가운데) 버튼을 누르고 있으면 재사용 대기가 끝날 때마다 계속 나가요. 단축키(숫자, F1~F12, E·R·T, Q)를 꾹 누르고 있으면 재사용 대기가 끝날 때마다 알아서 다시 나가요. 단축키 칸이나 가방에서 물약을 클릭하면 물약도 등록돼요. 끌어다 단축키 칸에 놓을 수도 있어요. 화면 확대·축소는 Ctrl + 휠이에요.</p>`}`}
@@ -13361,7 +13378,7 @@ function dragEnd(e){if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null
   if(t&&t.classList.contains('tsk')){const i=+t.dataset.ts;if(!wOK(d.val))toast('이 칸에는 배운 스킬이나 체력·마나 물약만 놓을 수 있어요');else if(d.pad){if(d.ts!=i){P.tsk[d.ts]=P.tsk[i];P.tsk[i]=d.val;SND.play('equip');save()}}else{if(d.ts!=null&&d.ts!=i)P.tsk[d.ts]=P.tsk[i];P.tsk[i]=d.val;SND.play('equip');toast(`${wName(d.val)}을(를) ${['왼쪽 아래','오른쪽 위','가운데 위','가운데 아래'][i]} 스킬 칸에 등록했어요`)}renderTs()}
   else if(!t&&d.ts!=null&&!d.pad){P.tsk[d.ts]=null;SND.play('click');toast('스킬 칸을 비웠어요');renderTs()}
   /* b702: a skill lifted with a long press on the field and dropped well away from the round buttons leaves its slot. Its waiting cast (queued walk-in or early press) goes too; a drop in the gap between buttons changes nothing */
-  else if(!t&&d.pad&&d.ts!=null){if(padFar(e.clientX,e.clientY)){P.tsk[d.ts]=null;if(P.skQ&&P.skQ.v==d.val){P.skQ=null;P.mv=null}if(skBuf&&skBuf.v==d.val)skBuf=null;SND.play('click');toast(`${wName(d.val)}을(를) 스킬 칸에서 뺐어요`);renderTs()}}
+  else if(!t&&d.pad&&d.ts!=null){if(padFar(e.clientX,e.clientY)){P.tsk[d.ts]=null;if(P.skQ&&P.skQ.v==d.val){cancelSkillApproach()}if(skBuf&&skBuf.v==d.val)skBuf=null;SND.play('click');toast(`${wName(d.val)}을(를) 스킬 칸에서 뺐어요`);renderTs()}}
   else if(t){const k=+t.dataset.hs;if(d.from!=null){const o=P.hot[k];P.hot[k]=P.hot[d.from];P.hot[d.from]=o}else{for(let q=0;q<P.hot.length;q++)if(P.hot[q]==d.val)P.hot[q]=null;P.hot[k]=d.val}SND.play('equip');toast(`단축키 ${hkN(k)}에 등록했어요`)}
   else if(d.from!=null){P.hot[d.from]=null;SND.play('click');toast(`단축키 ${hkN(d.from)}을(를) 비웠어요`)}
   hotSig='';renderHot();save()}
@@ -13453,13 +13470,13 @@ $('dkNm').onclick=()=>$('me').click();
 $('chatIn').addEventListener('focus',()=>keys.clear());
 $('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;if(window.DUEL&&DUEL.cmd(t))return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff','lc');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
-document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false,sup:1};b._now=false;
+document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v)&&!holdBuffs.has(v))tHold={v,bound:()=>P.hot[k]===v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false,sup:b};b._now=false;
   /* b571: a skill goes off as the finger lands, like the round buttons (it used to wait for the finger to lift). Potions, scrolls and gear still go on release, and so does everything while a window is open for dragging */
-  if(e.pointerType=='touch'&&v&&SKL[v]&&wOK(v)&&!uiOpen){b._now=true;b._tap=null;useHot(k);if(tHold)tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true};return}
-  if(e.pointerType=='touch')b._tap={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  if(e.pointerType=='touch'&&v&&SKL[v]&&wOK(v)&&!uiOpen){b._now=true;b._tap=null;useHot(k);if(tHold&&tHold.id===e.pointerId&&!holdBuffs.has(v))tHold={v,bound:()=>P.hot[k]===v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true};return}
+  if(e.pointerType=='touch')b._tap={id:e.pointerId,x:e.clientX,y:e.clientY,hold:tHold&&tHold.id===e.pointerId&&tHold.sup===b?tHold:null}});
   /* touch: use the slot on pointerup, because browsers send no click for a second finger while the joystick is held */
-  b.addEventListener('pointerup',e=>{const t=b._tap;b._tap=null;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;tTapSup=performance.now()+600;if(tSup>performance.now()||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
-  b.addEventListener('click',e=>{if(b._now){b._now=false;return}if(dragJust||tSup>performance.now()||tTapSup>performance.now())return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
+  b.addEventListener('pointerup',e=>{const t=b._tap;if(!t||t.id!=e.pointerId||e.pointerType!='touch')return;b._tap=null;b._tapUntil=performance.now()+600;if(t.hold?.rep||drag&&drag.on||Math.hypot(e.clientX-t.x,e.clientY-t.y)>14)return;useHot(+b.dataset.hs)});
+  b.addEventListener('click',e=>{if(b._now){b._now=false;return}if(dragJust||(e.pointerType!=='mouse'&&b._tapUntil>performance.now()))return;const v=P.hot[+b.dataset.hs];if(document.body.classList.contains('dock')&&!document.body.classList.contains('touch')&&v&&wOK(v)){setWheel(v,true);return}useHot(+b.dataset.hs)})});
 $('bSpin').addEventListener('click',()=>{if(P.tsk[0]&&wOK(P.tsk[0]))setWheel(P.tsk[0])});
 function fitEq(){if(window.fitEqPC&&fitEqPC())return;const pn=$('eqOv').querySelector('.pnl');if(ui3On())layWin('eqOv');else if(pn.dataset.u3)pn.style.maxHeight='';pn.dataset.u3=ui3On()?'1':''}
 addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
@@ -14113,7 +14130,7 @@ for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();
-function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){P.skQ=null}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
+function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){cancelSkillApproach()}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
   time+=dt;
   // player
   P.atkCd=Math.max(0,P.atkCd-dt);P.skCd=Math.max(0,P.skCd-dt);P.swingT=Math.max(0,P.swingT-dt);if(P.bnc>0)P.bnc=Math.max(0,P.bnc-dt);P.chopT=Math.max(0,(P.chopT||0)-dt);P.shotT=Math.max(0,P.shotT-dt);blowTick(dt);stepProj(dt);P.spinT=Math.max(0,P.spinT-dt);
@@ -14165,8 +14182,13 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){P
   // monsters
   const safe=town(P.x,P.y)||!!P.voy;
   if(P.psnF>0)P.psnF=Math.max(0,P.psnF-dt*2.2);if(P.dot&&!P.dead){P.psnB=(P.psnB||0)-dt;if(P.psnB<=0){P.psnB=.09+R()*.08;const a=R()*6.283,r=R()*.28;parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:0,vy:0,z:8+R()*34,vz:18+R()*16,fl:1,t:0,life:.7+R()*.5,col:R()<.7?'#8ef04a':'#c8ff8a'})}}
-  if(P.dot){if(P.dead||safe)P.dot=null;else{P.dot.t-=dt;P.dot.acc+=dt;if(P.dot.acc>=1){P.dot.acc-=1;P.hp-=P.dot.dps;P.psnF=1;P.last=0;void 0;if(P.hp<=0){P.hp=1}}if(P.dot.t<=0)P.dot=null}}
-  for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])target=null;mobs.splice(k,1)}
+  if(P.dot){if(P.dead||safe)P.dot=null;else{const dot=P.dot,elapsed=Math.min(dt,dot.t);
+    // Only count time before expiry. Round away accumulated floating-point noise at whole seconds.
+    dot.t-=elapsed;dot.acc+=elapsed;
+    const ticks=Math.floor(dot.acc+1e-9);
+    if(ticks>0){dot.acc-=ticks;P.hp=Math.max(1,P.hp-ticks*dot.dps);P.psnF=1;P.last=0}
+    if(dot.t<=1e-9)P.dot=null}}
+  for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])setTarget(null);mobs.splice(k,1)}
   const PLAY=DLAY;
   for(const m of mobs){if(m.pk)continue;
     if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
@@ -14198,7 +14220,7 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){P
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}
   if(clickFx){clickFx.t+=dt;if(clickFx.t>.5)clickFx=null}
-  if(target&&(target.dead||dist(P,target)>14))target=null;
+  if(target&&(target.dead||dist(P,target)>14))setTarget(null);
 }
 
 /* ---------- drawing ---------- */
@@ -17768,7 +17790,7 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
       if(DRS!=d0)resize()}
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=DRSMIN+.01))&&!(MOBILE&&LQ==0&&DRS>DRSMIN+.01)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}
   {const pc=LQ>=2?40:LQ||MOBILE?90:1e9;if(parts.length>pc)parts.splice(0,parts.length-pc)}
-  prev=Math.max(prev,now);frameDt=dt;if(uiShown('eqOv'))drawPreview();update(dt);if(tHold&&(!started||P.dead||drag&&drag.on))tHold=null;if(!(drag&&drag.on)&&document.body.classList.contains('dragging')){document.body.classList.remove('dragging');document.getElementById('dragGhost')?.remove()}if(tHold){tHold.t-=dt;if(tHold.t<=0){const o=wsk;wsk=tHold.v;let wd;try{wd=castWheel()}finally{wsk=o}tHold.rep=true;tHold.t=wd||.15}}if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const wd=castWheel();if(wd)midT=wd}}const _l1=performance.now();/* b386 speed: the login and character-list screens cover the whole page and lead only to a reload, so the world behind them is not drawn (phones stay cool and those screens answer taps at once) */if(started||ACCT&&SLOT!=null){liftTick();try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}}hud();if(FPSM.on){const e=performance.now();FPSM.js+=e-_l0;FPSM.dr+=e-_l1;FPSM.k++}requestAnimationFrame(loop)}
+  prev=Math.max(prev,now);frameDt=dt;if(uiShown('eqOv'))drawPreview();update(dt);if(tHold&&(!started||P.dead||drag&&drag.on))tHold=null;if(!(drag&&drag.on)&&document.body.classList.contains('dragging')){document.body.classList.remove('dragging');document.getElementById('dragGhost')?.remove()}if(tHold){tHold.t-=dt;if(tHold.t<=0){const o=wsk;wsk=tHold.v;let wd;try{wd=castWheel(tHold,false)}finally{wsk=o}tHold.rep=true;tHold.t=wd||.15}}if(midHeld&&started&&!P.dead&&!document.body.classList.contains('touch')){midT-=dt;if(midT<=0){midT=.15;const beforeMP=P.mp,wd=castWheel(null,firstWheelSkill);firstWheelSkill=false;if(holdBuffs.has(wsk)&&P.mp<beforeMP)midT=Infinity;else if(wd)midT=wd}}const _l1=performance.now();/* b386 speed: the login and character-list screens cover the whole page and lead only to a reload, so the world behind them is not drawn (phones stay cool and those screens answer taps at once) */if(started||ACCT&&SLOT!=null){liftTick();try{drawZ()}catch(e){showErr((e&&e.message)+' (draw)')}try{drawMini()}catch(e){showErr((e&&e.message)+' (map)')}}hud();if(FPSM.on){const e=performance.now();FPSM.js+=e-_l0;FPSM.dr+=e-_l1;FPSM.k++}requestAnimationFrame(loop)}
 
 addEventListener('pagehide',()=>{if(started)save();CLOUD.flushHidden()});document.addEventListener('visibilitychange',()=>{if(document.hidden){try{SND.pause()}catch(e){}if(started)save();CLOUD.flushHidden()}else{try{SND.wake()}catch(e){}}});addEventListener('pagehide',()=>{try{SND.pause()}catch(e){}});
 /* new character screen: a back button (and the phone's back gesture) returns to the character list */

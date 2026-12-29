@@ -69,11 +69,32 @@ const TEXL={tex:1.5},TH=C.TH={fine:0,wide:.28,lim:14};
 function texHard(cv,px,L){const n=Math.min(cv.width,Math.max(64,Math.round(px*L.tex/16)*16)),M=cv.hard||(cv.hard={});if(M[n])return M[n];
   let s=cv,w=cv.width;do{const q=Math.max(n,Math.ceil(w/2)),c=document.createElement('canvas');c.width=c.height=q;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(s,0,0,q,q);s=c;w=q}while(w>n);
   const g=s.getContext('2d'),I=g.getImageData(0,0,n,n),d=I.data,Y=new Float32Array(n*n);for(let i=0,k=0;i<Y.length;i++,k+=4)Y[i]=d[k]*.3+d[k+1]*.59+d[k+2]*.11;
+  /* GR-05 B-283: opt-in, exact same arithmetic order and wrap; remove per-pixel modulo and
+     avoid the unused fine-neighbour calculation at the approved fine=0. No backing-store change. */
+  if(/[?&]stallground=1\b/.test(location.search)){
+    texPixelsFast(Y,d,n);g.putImageData(I,0,0);return M[n]=s
+  }
   const A=new Float32Array(n*n),W=new Float32Array(n*n),R=3,m=2*R+1;for(let y=0;y<n;y++){let t=0;for(let x=-R;x<=R;x++)t+=Y[y*n+(x+n)%n];for(let x=0;x<n;x++){A[y*n+x]=t/m;t+=Y[y*n+(x+R+1)%n]-Y[y*n+(x-R+n)%n]}}
   for(let x=0;x<n;x++){let t=0;for(let y=-R;y<=R;y++)t+=A[((y+n)%n)*n+x];for(let y=0;y<n;y++){W[y*n+x]=t/m;t+=A[((y+R+1)%n)*n+x]-A[((y-R+n)%n)*n+x]}}
   for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++,k+=4){const i=y*n+x,l=Y[i],a=(Y[y*n+(x+1)%n]+Y[y*n+(x+n-1)%n]+Y[((y+1)%n)*n+x]+Y[((y+n-1)%n)*n+x])/4;let e=(l-a)*TH.fine+(l-W[i])*TH.wide;e=e>TH.lim?TH.lim:e<-TH.lim?-TH.lim:e;d[k]+=e;d[k+1]+=e;d[k+2]+=e}
   g.putImageData(I,0,0);return M[n]=s}
 
+function texPixelsFast(Y,d,n){
+  const A=new Float32Array(n*n),W=new Float32Array(n*n),R=3,m=7;
+  const add=new Int32Array(n),sub=new Int32Array(n);
+  for(let x=0;x<n;x++){add[x]=(x+R+1)%n;sub[x]=(x-R+n)%n}
+  for(let y=0;y<n;y++){const b=y*n;let t=0;for(let x=-R;x<=R;x++)t+=Y[b+(x+n)%n];
+    for(let x=0;x<n;x++){A[b+x]=t/m;t+=Y[b+add[x]]-Y[b+sub[x]]}}
+  for(let x=0;x<n;x++){let t=0;for(let y=-R;y<=R;y++)t+=A[((y+n)%n)*n+x];
+    for(let y=0;y<n;y++){W[y*n+x]=t/m;t+=A[add[y]*n+x]-A[sub[y]*n+x]}}
+  const fine=TH.fine,wide=TH.wide,lim=TH.lim;
+  for(let y=0,k=0;y<n;y++){const b=y*n,by0=(y===0?n-1:y-1)*n,by1=(y===n-1?0:y+1)*n;
+    for(let x=0;x<n;x++,k+=4){const i=b+x,l=Y[i];
+      let e;if(fine===0)e=(l-W[i])*wide;else{const a=(Y[b+(x===n-1?0:x+1)]+Y[b+(x===0?n-1:x-1)]+Y[by1+x]+Y[by0+x])/4;e=(l-a)*fine+(l-W[i])*wide}
+      e=e>lim?lim:e<-lim?-lim:e;d[k]+=e;d[k+1]+=e;d[k+2]+=e
+    }
+  }
+}
 /* clarity on a copy: each pixel moves away from the average of its four neighbours, limited to +-LIM so no bright or dark halo can form.
    Alpha is untouched, and see-through neighbours do not count, so the outline of the picture stays exactly where it was */
 function* crispG(src,AMT,LIM){const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);

@@ -1,5 +1,5 @@
 /* 전투 입력 시험 (B-334): 단축칸 물약, 버프 누르고 있기, 스킬 예약 이동, 독, 물약 한 번에 한 병, 스킬이 나갔을 때만 자동 공격.
-   쓰는 법: NODE_PATH=$(npm root -g) node tools/combat_input_check.js [게임 폴더] [walk|skill|potion|touch]
+   쓰는 법: NODE_PATH=$(npm root -g) node tools/combat_input_check.js [게임 폴더] [walk|skill|potion|gear|touch]
    로컬 파일만 쓰고 바깥 연결은 모두 막음. 몬스터 자리와 시간 일부는 시험용으로 정해 둠 */
 const{chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..')),only=process.argv[3],W=ms=>new Promise(r=>setTimeout(r,ms)),J=JSON.stringify;
@@ -44,6 +44,20 @@ const cast=async(ev,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(await ev(
   await ev(`showUI('invOv');renderInv();document.querySelector('#invOv [data-c="spd"]').click();1`);T('가방에서 속도 물약을 골라도 휠 스킬은 그대로',await ev('wsk')=='sk:main',await ev('wsk'));await ev('closeUI();1');
   const d=await ev(`(()=>{const o=[];for(const n of[60,144,240]){P.dead=false;P.hp=maxHp();P.dot={t:4,acc:0,dps:1};let c=0;for(let i=0;i<n*4+2;i++){P.last=0;const h=P.hp;update(1/n);if(P.hp<h)c++}o.push(c)}return o})()`).catch(e=>String(e).slice(0,120));T('독은 화면 속도와 관계없이 네 번',J(d)=='[4,4,4]',d);
   const t=await ev(`(()=>{const o=[],l=log;log=x=>o.push(x);try{P.buffs=[];P.spot=5;drinkSpd();P.buffs[0].t=59.75;drinkSpd()}finally{log=l}return o})()`);T('남은 시간이 60초로 나오지 않음',!/60초/.test(t.join())&&/6분 00초/.test(t.join()),t[1])})]);
+ await page(b,port,'gear',{},async(p,ev)=>{await spot(ev);
+  const bare=async(cls,d)=>{await place(ev,cls,d);await ev(`INV.bag=INV.bag.filter(k=>IT(k)?.slot!='w');INV.eq.w=null;P.noWpnT=null;window.__f=[];{const f0=window.__f0||(window.__f0=float);float=(x,y,t,...a)=>{__f.push(t);return f0(x,y,t,...a)}}1`)};
+  for(const cls of['squire','knight','elf'])for(const d of[1,4]){await bare(cls,d);await ev('useHot(1);1');const r=await ev(`({cd:P.skCd,mp:P.mp==maxMp(),q:!!P.skQ,hold:!!mobHold,say:__f.filter(t=>/무기를 들어야/.test(t)).length})`);T(cls+' 맨손, '+d+'칸: 일격필살이 나가지 않고 안내함',!r.cd&&r.mp&&!r.q&&!r.hold&&r.say==1,r)}
+  await place(ev,'knight',4);await ev(`INV.eq.w='w_practice';INV.bag=[];useHot(1);1`);const q0=await ev('!!P.skQ');await W(200);await ev(`unequip('w');window.__mp=P.mp;1`);const c0=await cast(ev,5000);T('다가가는 중에 무기를 벗으면 나가지 않음',q0&&!c0&&await ev('P.mp>=__mp&&!mobHold&&!P.skQ'),[q0,c0])
+  await bare('knight',1);await ev('doAttack();1');T('맨손 기본 공격은 그대로',await ev('P.atkCd>0'));
+  await place(ev,'knight',1);await ev(`INV.eq.w='w_practice';useHot(1);1`);T('무기를 들면 일격필살이 나감',await ev('P.skCd>0'));
+  await place(ev,'mage',3);await ev(`INV.eq.w=null;useHot(1);1`);T('별술사 화염구는 맨손에서도 전처럼 나감',await ev('P.skCd>0'));
+  const ring=(eq,bag)=>ev(`(()=>{Object.assign(INV.eq,${J(eq)});INV.bag=${J(bag)};P.hot[3]='r_power';useHot(3);return JSON.stringify([INV.eq.r1,INV.eq.r2,INV.bag])})()`);
+  let r=await ring({r1:'r_power',r2:null},['r_power']);T('똑같은 반지를 단축키로 빈 손에 하나 더 낌',r==J(['r_power','r_power',[]]),r);
+  r=await ring({r1:null,r2:'r_power'},['r_power']);T('첫째 칸이 비어 있어도 낌',r==J(['r_power','r_power',[]]),r);
+  r=await ring({r1:'r_power',r2:null},[]);T('반지가 하나뿐이면 그대로',r==J(['r_power',null,[]]),r);
+  r=await ring({r1:'r_power',r2:'r_life'},['r_power']);T('빈 손이 없으면 다른 반지를 빼지 않음',r==J(['r_power','r_life',['r_power']]),r);
+  r=await ring({r1:'r_power',r2:null},['r_power+3']);T('강화 수치가 다른 반지는 대신 끼지 않음',r==J(['r_power',null,['r_power+3']]),r);
+  r=await ev(`(()=>{INV.eq.w='w_practice';INV.bag=['w_practice'];P.hot[3]='w_practice';useHot(3);return JSON.stringify([INV.eq.w,INV.bag])})()`);T('반지가 아닌 장비는 전과 같음',r==J(['w_practice',['w_practice']]),r)});
  await page(b,port,'touch',devices['Pixel 7 landscape'],async(p,ev)=>{await ev(`P.hot.fill('hp');hotSig='';renderHot();P.pot=50;window.__I=setInterval(()=>{P.hp=1},20);1`);
   const q=await p.evaluate(()=>{for(const e of document.querySelectorAll('#hot .hs')){const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(r.width&&document.elementFromPoint(x,y)?.closest('.hs')==e)return{x,y}}});
   if(!q)return T('폰: 단축칸이 보임',false);await p.mouse.move(q.x,q.y);await p.mouse.down();await W(1500);await ev(`addEventListener('pointerup',()=>{window.__a=P.pot},true);1`);await p.mouse.up();const a=await ev('__a');await W(250);T('폰: 물약을 길게 누르다 놓을 때 한 병 더 쓰지 않음',a<50&&a==await ev('P.pot'),[a,await ev('P.pot')])});

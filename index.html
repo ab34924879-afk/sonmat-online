@@ -9730,6 +9730,8 @@ function doSpin(free){
     const m=pickSk(SPRG);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
     if(mobHold&&!keepLock(m)){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}
     attackCommitted('sk:main');P.mp-=EBMP;P.lastAtk=time;const cd=.96/(P.spdMul||1);P.skCd=cd;P.atkCd=cd;P.shotT=.4;P.cv='';faceTo(m);setTarget(m);SND.play('spFireCast');skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'255,150,60',fp:1,s:.55});shoot('fire',m,1,{spd:SPDICE.bolt,life:2.2});return}
+  /* 일격필살 needs a weapon in hand (owner 2026-12-30); bare hands keep the plain attack. Said at most every 2 s while the key is held */
+  if(!wpn()){if(!(time-(P.noWpnT??-9)<2)){P.noWpnT=time;float(P.x,P.y,'무기를 들어야 쓸 수 있어요','#ddd')}return}
   /* knights carry little MP in classic MMORPGs (about 1 a level), so the beginner strike costs only 3 */
   if(P.mp<3){return}
   /* 일격필살: one heavy strike on the chosen target only (same damage as the old spin) */
@@ -12239,7 +12241,8 @@ function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKi
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${hkN(k)}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
   if(SKL[v]){if(skEarly(v,()=>P.hot[k]===v&&useHot(k)))return;tryAttackSkill(v,()=>P.hot[k]===v);return}
   if(CONS[v]){CONS[v].use();return}
-  if(!started||P.dead)return;if(Object.values(INV.eq).includes(v)){toast(`${nameK(v)}은(는) 이미 착용 중이에요`);return}
+  /* a second ring of the same kind goes on the empty hand (owner 2026-12-30) */const more=IT(v)?.slot=='r'&&INV.bag.includes(v),twin=more&&(!INV.eq.r1||!INV.eq.r2);
+  if(!started||P.dead)return;if(!twin&&Object.values(INV.eq).includes(v)){toast(more?'양손에 이미 반지를 끼고 있어요. 바꾸려면 가방에서 골라 주세요':`${nameK(v)}은(는) 이미 착용 중이에요`);return}
   const i=INV.bag.indexOf(v);if(i<0){toast(`가방에 ${nameK(v)}이(가) 없어요`);return}equipFromBag(i);if(uiShown('invOv'))renderInv()}
 /* drag (mouse and touch) from the bag onto a hotbar slot; drag a slot off the bar to clear it, onto another slot to swap */
 let drag=null,dragJust=false;
@@ -12778,7 +12781,7 @@ function doGale(){if(!started||P.dead)return;if(!knows('sk:gale')){toast('스킬
 const SKL_KEYS=['sk:atk','sk:main','sk:rain','sk:gale','sk:sight','sk:edge','sk:thunder','sk:brain','sk:farrow','sk:heal','sk:heal2'];const SKL={'sk:atk':()=>{const k=wKind();return{ic:k=='bow'?SKI.bowatk:SKI.atk,name:k=='bow'?'활 쏘기':k=='staff'?'지팡이 치기':'베기 (3연속)',short:'공격',desc:k=='bow'?`사거리 ${rangeP()}칸 화살 · ${atkCdP().toFixed(2)}초마다`:k=='staff'?`지팡이로 근접 공격 · ${atkCdP().toFixed(2)}초마다`:'위에서 아래, 가운데에서 오른쪽, 대각선 3연속 베기',cost:'',use:doAttack}},
   'sk:main':()=>{const k=wKind();return k=='bow'&&P.cls!='mage'?{ic:SKI.multi,name:'연속 사격',short:'연속사격',desc:'지정한 대상에게 화살 3발을 빠르게 쏩니다.',cost:'MP 10 · 재사용 3초',use:doSpin}
     :P.cls=='mage'?{ic:SKI.fire||SKI.bolt,name:'화염구',short:'화염구',desc:'선택한 몬스터에게 화염구를 날립니다. 서 있거나 걸으면서 쏘고, 다가가 붙지 않아요. 피해 9~18 + 주문력(레벨/4 · 지팡이 SP).',cost:'MP 3 · 0.96초마다',use:doSpin}
-    :{ic:SKI.spin,name:'일격필살',short:'일격필살',desc:'선택한 몬스터 하나에게 강한 일격을 날립니다. 주변 몬스터는 건드리지 않아요.',cost:'MP 3 · 재사용 3초',use:doSpin}},
+    :{ic:SKI.spin,name:'일격필살',short:'일격필살',desc:'선택한 몬스터 하나에게 강한 일격을 날립니다. 주변 몬스터는 건드리지 않아요. 무기를 들어야 쓸 수 있어요.',cost:'MP 3 · 재사용 3초',use:doSpin}},
   'sk:rain':()=>({ic:SKI.rain,name:'화살비',short:'화살비',desc:'대상 주변 반경 2.3칸에 화살을 세 번 쏟아부어 범위 안 모든 적을 맞힙니다. 숲그림자 전용 · 활 필요.',cost:'MP 20 · 재사용 6초',use:doRain}),
   'sk:farrow':()=>({ic:SKI.farrow,name:'파이어 애로우',short:'불화살',desc:'불꽃 화살 세 발을 만들어 선택한 몬스터 하나에게만 날립니다. 주변 몬스터는 건드리지 않아요. 별술사 전용 · 지팡이 필요.',cost:'MP 18 · 재사용 4초',use:doFArrow}),
   'sk:brain':()=>({ic:SKI.brain,name:'벼락비',short:'벼락비',desc:'대상 주변 반경 3.4칸 위로 먹구름을 부르고, 약 2.4초 동안 가는 벼락을 비처럼 쏟아붓습니다. 벼락은 몬스터를 노려 떨어지고, 떨어진 자리 근처의 적을 모두 맞혀요. 몰려 있는 적일수록 여러 번 맞아요. 별술사 전용 · 지팡이 필요.',cost:'MP 45 · 재사용 12초',use:doBRain}),

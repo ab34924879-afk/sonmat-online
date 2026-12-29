@@ -1094,7 +1094,15 @@ function run31(m,x,y,D,want,dt){/* one step along (x,y), D: how far it still is 
 const FOLK31=o=>o.folk;
 /* a place: row 0 strikes from there, the rows behind wait. The nearest by the way round the hero. Never through a wall */
 const WT31=+(/[?&]r31wt=([\d.]+)/.exec(location.search)||[0,.98])[1];/* those who wait may stand a little into one another (the share they keep); whoever strikes has his ground whole */
-const claim31=(m,b)=>{if(b[2]===1)return reserve(m,b[0],b[1],1);const s=m._sp;vec(m,G.P.x-b[0],G.P.y-b[1]);s.g=[b[0],b[1],VX,VY];s.lg=s.g;s.k=2;s.lay=layer;s.hx=G.P.x;s.hy=G.P.y;s.vc=vac;s.at=s.prog=now;s.exp=now+K.life;s.sl=s.tw=s.sh=0;ver++;return true};
+const claim31=(m,b)=>{if(b[2]===1){
+  const ok=reserve(m,b[0],b[1],1);
+  if(ok&&b[3]===true){
+    const s=m._sp;
+    s.rim38=s.g;
+    s.bend38=b.length>4?[b[4],b[5]]:null;
+  }
+  return ok;
+}const s=m._sp;vec(m,G.P.x-b[0],G.P.y-b[1]);s.g=[b[0],b[1],VX,VY];s.lg=s.g;s.k=2;s.lay=layer;s.hx=G.P.x;s.hy=G.P.y;s.vc=vac;s.at=s.prog=now;s.exp=now+K.life;s.sl=s.tw=s.sh=0;ver++;return true};
 // R31 only. A ranged unit outside its reach has no reason to queue for
 // a melee opening when it can continue walking towards firing distance.
 const followTrial=/[?&]palmfollow=1\b/.test(location.search);
@@ -1148,7 +1156,46 @@ const RG37=!/[?&]r37=0\b/.test(location.search),RG37A=[.985,.965,.94,.9];
 const GAP34=!/[?&]r34gap=0\b/.test(location.search);
 const RD34=!/[?&]r34=0\b/.test(location.search),RD34A=[.4,-.4,.8,-.8,1.2,-1.2];
 const RG33=!/[?&]r33=0\b/.test(location.search);
+// R37 samples to .985 R. A stationary back row can still have space near
+// the edge of actual reach. Only recheck a waiting shooter. Share the frame
+// budget with slot31 and never displace an attacker or loosen collision.
+const RG38=RG37 && !/[?&]r38=0\b/.test(location.search);
+const DEPTH38=[.06,.005,.008,.021,.70,.90];
+const TURN38=[[-.22,0],[-.45,0],[.06,0],[-.6,0],[.45,0],[-.22,.04],[.06,.04],[-.22,-.04],[.06,-.04]];
+let last38=-1;
+function rim38(m,R,d,a0){
+  const s=m._sp,P=G.P;
+  if(s.h!==2 || now-s.ht<1 || d>R+2.6 || HV[2]>.12 || LNT>now ||
+     now<(s.next38||0) || last38===now || n31>740)return null;
+  last38=now;
+  s.next38=now+1.3+.4*s.cr;
+  const phase=s.phase38=((s.phase38||0)+1)%6;
+  const r=R-DEPTH38[phase];
+  if(r<1)return null;
+  let bends=0;
+  for(let k=0;k<111;k++){
+    const j=phase===5?110-k:k;
+    const a=a0+((j%2?1:-1)*Math.ceil(j/2)+(phase===2?.5:0))*.006;
+    const x=P.x+r*cos(a),y=P.y+r*sin(a);
+    n31++;
+    if(!G.free(x,y)||trunk(x,y)||no(m,x,y)||!clear(m,x,y,1)||
+       !open(m,x,y,1)||!G.los(x,y,P.x,P.y))continue;
+    if(straight(m,x,y))return [x,y,1,true];
+    // A direct diagonal may clip the front row. Try a short sidestep.
+    if(bends++>=3)continue;
+    const ox=m.x,oy=m.y;
+    for(const [dr,da] of TURN38){
+      const X=P.x+(d+dr)*cos(a+da),Y=P.y+(d+dr)*sin(a+da);
+      if(!G.free(X,Y)||trunk(X,Y)||!straight(m,X,Y))continue;
+      let ok=false;
+      try{m.x=X;m.y=Y;ok=straight(m,x,y)}finally{m.x=ox;m.y=oy}
+      if(ok)return [x,y,1,true,X,Y];
+    }
+  }
+  return null;
+}
 function slot31(m,R,d){const P=G.P,s=m._sp,a0=Math.atan2(m.y-P.y,m.x-P.x),rg=m.t.ranged;if(f31!==now){f31=now;n31=p31=0}if(n31>900||!rg&&p31>=4&&s.h)return null;let b=null,bc=1e9,own=null;
+  if(RG38&&rg&&!m.t.boss){const p=rim38(m,R,d,a0);if(p)return p}
   /* the front: the engine's own search, which packs them shoulder to shoulder */if(!rg){p31++;const q=place(m,1);if(q){let e=abs(turn(Math.atan2(q[1]-P.y,q[0]-P.x),a0));const n=Math.ceil(e/.3),z=Math.sign(turn(Math.atan2(q[1]-P.y,q[0]-P.x),a0));let ok=true;for(let i=1;i<n&&ok;i++)ok=G.free(P.x+cos(a0+z*.3*i)*(R+.25),P.y+sin(a0+z*.3*i)*(R+.25));if(ok||way(m,q))return[q[0],q[1],1]}}
   /* where it is now, if it may stand there: nobody walks about behind the front for the look of it */if(d>R&&d<R+2.6&&open(m,m.x,m.y,WT31)&&clear(m,m.x,m.y,.98)&&(rg||G.los(m.x,m.y,P.x,P.y)))own=[m.x,m.y,2];/* an archer first looks for a place to shoot from: a hair out of reach is no place to wait */if(own&&!(RG33&&rg)){b=own;bc=.45+(d-R)*1.5}
   for(let j=rg?0:1;j<8;j++){if(j===1&&rg&&RG34&&b)break;/* a place to shoot from is never given up for one to wait in (GPT, R33 review) */if(j===1&&!b&&own){b=own;bc=.45+(d-R)*1.5}if(b&&bc<j*1.1)break;const wide=j===0?3.1:j<4?1.5:2.4;for(const e of[1,-1]){for(let k=e>0?0:1;k<27;k++){const o=k*.12*e;if(abs(o)>wide)break;const a=a0+o,c=cos(a),q=sin(a),r0=rg?Math.min(d,R*.94):reachC(m,c,q,1);
@@ -1209,7 +1256,7 @@ function go31(m,dt){const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.
   const near1=wl&&d<R+(s.g?4.6:3.4);
   if(!near1){if(s.g)free_(m);if(wl){T[0]=-dx/d;T[1]=-dy/d}else if(trail(m)){T[0]=s.wx-m.x;T[1]=s.wy-m.y}else{/* no map of the way yet: the game's own way finding gives the course */const x=m.x,y=m.y;G.chase(m,dt);if(s.fx){s.fx=0;sync(m);return 2}const u=m.x-x,v=m.y-y,l=hyp(u,v);m.x=x;m.y=y;sync(m);T[0]=l>1e-5?u/l:-dx/d;T[1]=l>1e-5?v/l:-dy/d}run31(m,T[0],T[1],1,1,dt);return 2}
   /* near: it goes to its place */
-  let g=s.g;if(g&&(mv>.3||s.lay!==layer||s.k===1&&hyp(g[0]-P.x,g[1]-P.y)>lim(m,g[0],g[1])+.03)){free_(m);g=null;s.t31=0}
+  let g=s.g;if(g&&(mv>.3||s.lay!==layer||s.k===1&&hyp(g[0]-P.x,g[1]-P.y)>(rg&&s.rim38===g?R:lim(m,g[0],g[1])+.03))){free_(m);g=null;s.t31=0}
   if(g&&s.k===2&&now>=s.t31){/* on the way to a place behind: has one fallen free before it? */s.t31=now+.25+.15*s.cr;const h=slot31(m,R,d);if(h&&h[2]===1){free_(m);g=reserve(m,h[0],h[1],1)?s.g:null}}
   if(!g&&now>=s.t31){const b=slot31(m,R,d);if(b&&claim31(m,b))g=s.g;else if(n31<=900)s.t31=now+.12+.1*s.cr}
   if(!g){if(d>R+1.2)run31(m,-dx,-dy,d-R-1,1,dt);else if(open(m,m.x,m.y,.9)){settle(m,2);s.t31=now+.5+.4*s.cr;s.v31=vac}else run31(m,s.cr<.5?-dy:dy,s.cr<.5?dx:-dx,.6,.6,dt);return 2}
@@ -1229,6 +1276,22 @@ function go31(m,dt){const P=G.P,s=st(m);if(!s.in)enter(m);const dx=m.x-P.x,dy=m.
     !hit && s.v>.05 && abs(turn(Math.atan2(ty,tx),s.hd))>1.5 &&
     open(m,m.x,m.y,WT31-.05);
   if(gl<.012 || closeWait){if(s.k===1?!full1(m):!open(m,m.x,m.y,WT31-.05)){if(rg&&RG35&&s.k===1)deny(m,g[0],g[1],2,true);/* a hair too near another where it stands now: another place, not the same one again and again */free_(m);s.t31=0;return 2}const c=hit&&toHero(m);if(!c&&s.tg===now)return 2;const k=c?1:s.k===1?0:2;if(!k){deny(m,g[0],g[1],1);free_(m);s.t31=0;return 2}if(k===1)late(m);settle(m,k);s.t31=now+.7+.5*s.cr;s.v31=vac;return k===1?0:2}
+  // A wall slide can move the feet without reducing the remaining distance.
+  if(RG38 && rg && !m.t.boss && !run && s.k===1 && !hit && !s.air){
+    if(s.track38!==g || gl<s.best38-.055){
+      s.track38=g;s.best38=gl;s.until38=now+1.25;
+    }else if(now>s.until38 && gl>.12){
+      deny(m,g[0],g[1],2,true);free_(m);s.t31=0;return 2;
+    }
+  }
+  if(g===s.rim38 && s.bend38){
+    const [x,y]=s.bend38,dist=hyp(x-m.x,y-m.y);
+    if(dist<.045||hit)s.bend38=null;
+    else if(straight(m,x,y)&&now-s.at<1.3){
+      run31(m,x-m.x,y-m.y,Math.min(.42,dist),1,dt);
+      return 2;
+    }else{s.bend38=null;free_(m);return 2}
+  }
   /* round the hero, not through him */const a=Math.atan2(dy,dx),e=turn(Math.atan2(g[1]-P.y,g[0]-P.x),a);if(abs(e)>.45&&d<R+1.6&&gl>.5){const r=Math.max(R+.12,Math.min(d,R+.45)),q=a+Math.sign(e)*Math.min(.5,abs(e));tx=P.x+cos(q)*r-m.x;ty=P.y+sin(q)*r-m.y}
   if(s.k===1){/* in reach on its way, ready, and it can stand here: it strikes here */if(E31&&hit&&!(m.cd>0)&&full1(m)&&toHero(m)){free_(m);settle(m,1);s.t31=now+.7+.5*s.cr;s.v31=vac;return 0}if(!hit||now-(m._wa??-9)<.05)near31(m,s,gl)}const x0=m.x,y0=m.y;run31(m,tx,ty,gl,1,dt);if(hyp(m.x-x0,m.y-y0)<G.speed(m)*dt*.15&&gl>.02){if((s.bl+=dt)>.35){s.bl=0;deny(m,g[0],g[1],2);free_(m);s.t31=0}}else s.bl=Math.max(0,s.bl-dt);return 2}
 /* no blow without a sign: one that has just come within reach with its blow ready, and was not seen to raise its weapon, raises it first (W31 s) while the hero stands. The time between two blows stays as it is. ?r31wind=seconds, 0: off */

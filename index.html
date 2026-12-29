@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script async src="world/dk1.js?v=6"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
+<script src="world/harmony.js?v=700"></script><script async src="world/dk1.js?v=6"></script><!-- 지하던전 1층 바닥, 벽, 계단. 그림이 늦지 않게 맨 앞에서 받음. ?dk1=0 = 예전 모습 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>손맛 온라인</title>
@@ -938,19 +938,19 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
 <script src="guard/guards.js?v=650"></script>
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
-<script src="world/knight5.js?v=696"></script><script src="world/lanes.js?v=639"></script>
-<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=563"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=699"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
-<script src="world/huntboard.js?v=700"></script><script src="world/bossmark.js?v=687"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
+<script src="world/knight5.js?v=701"></script><script src="world/lanes.js?v=639"></script>
+<script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=700"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
+<script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=700"></script><script src="world/cover.js?v=700"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/huntboard.js?v=705"></script><script src="world/bossmark.js?v=687"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
-<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=7"><\/script>')</script>
+<script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=8"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
 <script>/* 버프 표시줄 새 그림 (빌드 680부터 기본). ?buffui=0 이면 예전 그림, ?buffui=a 는 시간이 옆 */if(!/[?&]buffui=0\b/.test(location.search))document.write('<script src="ui/bufficon.js?v=681"><\/script>')</script>
 <script>/* B-107 스킬 그림 16개 (빌드 575부터 기본). ?skart=0 이면 예전 그림 */if(!/[?&]skart=0\b/.test(location.search))document.documentElement.classList.add('skart2'),document.write('<script src="ui/skillart.js?v=575"><\/script>')</script>
-<script src="world/props.js?v=618"></script>
+<script src="world/props.js?v=700"></script>
 <script src="world/firenest.js?v=556"></script>
 <script src="world/stairs.js?v=541"></script>
-<script src="world/daynight.js?v=510"></script>
+<script src="world/daynight.js?v=700"></script>
 <script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
 <script src="tutorial/tutorial.js?v=698"></script>
 <style>
@@ -1216,7 +1216,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
       <dt>Ctrl + 휠 / + −</dt><dd>PC에서 화면 확대·축소</dd><dt>휠 버튼 누르고 있기</dt><dd>클릭해서 고른 스킬·물약 연속 사용</dd>
       <dt id="kM">M</dt><dd id="kMt">배경음악 켜기/끄기 (미니맵 아래 버튼으로도 조절)</dd>
     </dl>
-    <h4>터치 조작</h4><dl class="keys"><dt>왼쪽 원</dt><dd>끌어서 이동</dd><dt>공격 버튼</dt><dd>한 번 누르면 대상이 쓰러질 때까지 계속 공격</dd><dt>타겟 버튼</dt><dd>누를 때마다 가까운 몬스터부터 차례로 선택 (공격·스킬은 선택한 몬스터에게)</dd><dt>동그란 스킬 칸</dt><dd>스킬창을 연 채로 스킬을 끌어다 놓아 바꾸기</dd><dt>NPC 누르기</dt><dd>상점·창고 열기</dd><dt>마을 경비병</dt><dd>누르면 말을 걸어요. 일부러 공격하려면 Ctrl(또는 Shift)+클릭. 아주 강하고, 공격하면 근처 경비병까지 반격해요</dd><dt>창고지기 보담</dt><dd>장비를 40칸까지 맡기고 찾을 수 있어요</dd></dl>
+    <h4>터치 조작</h4><dl class="keys"><dt>왼쪽 원</dt><dd>끌어서 이동</dd><dt>공격 버튼</dt><dd>한 번 누르면 대상이 쓰러질 때까지 계속 공격</dd><dt>타겟 버튼</dt><dd>누를 때마다 가까운 몬스터부터 차례로 선택 (공격·스킬은 선택한 몬스터에게)</dd><dt>동그란 스킬 칸</dt><dd>스킬창을 연 채로 스킬을 끌어다 놓아 바꾸기. 빼려면 🔒 스킬 잠금을 눌러 🔓 버튼 옮기기로 바꾼 뒤, 스킬을 꾹 눌러 버튼 밖으로 끌어 놓기</dd><dt>NPC 누르기</dt><dd>상점·창고 열기</dd><dt>마을 경비병</dt><dd>누르면 말을 걸어요. 일부러 공격하려면 Ctrl(또는 Shift)+클릭. 아주 강하고, 공격하면 근처 경비병까지 반격해요</dd><dt>창고지기 보담</dt><dd>장비를 40칸까지 맡기고 찾을 수 있어요</dd></dl>
     <div style="display:flex;justify-content:center;margin:14px 0 4px"><button class="go" id="manTut" type="button">처음 안내 다시 보기</button></div>
   </div></div></div>
 <div id="fpsBox" hidden style="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:60;pointer-events:none;font:600 12px/1.2 ui-monospace,monospace;color:#d8ffd0;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:8px;white-space:nowrap"></div>
@@ -1301,6 +1301,13 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
     <button class="go" id="revBtn">마을에서 부활</button>
   </div>
 </div>
+<div class="ov" id="tabOv" hidden style="z-index:9999">
+  <div class="box">
+    <h2>다른 창에서 접속했습니다</h2>
+    <p class="sub">같은 캐릭터를 다른 창이나 탭에서 열어 이 창은 멈췄습니다.</p>
+    <button class="go" id="tabGo">이 창에서 이어 하기</button>
+  </div>
+</div>
 
 </div>
 <script>window.__errs=[];window.__INT={on:false,n:null};addEventListener('error',e=>{if(window.__errs.length<5)window.__errs.push(String(e.message||'').slice(0,90)+' @'+String(e.lineno||''))});/* three.js r149, MIT License, https://threejs.org */
@@ -1315,10 +1322,10 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=694"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=703"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=1"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
-<script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=684"></script><script src="fieldart/fieldart.js?v=675"></script>
+<script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=700"></script><script src="fieldart/fieldart.js?v=675"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=675"></script>
 <script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=697"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script>
@@ -9107,6 +9114,16 @@ const BANKK='gold:',isBank=x=>typeof x=='string'&&x.startsWith(BANKK),bankIn=a=>
 const CONK='cons:',isTok=x=>isBank(x)||typeof x=='string'&&x.startsWith(CONK),consIn=a=>{const o={};for(const x of Array.isArray(a)?a:[])if(typeof x=='string'&&x.startsWith(CONK)){const[,k,c]=x.split(':'),n=Math.floor(+c);if(k&&n>0&&Number.isSafeInteger(n))o[k]=(o[k]||0)+n}return o},
   storeOut=()=>(P.store||[]).concat(Object.keys(P.sc||{}).filter(k=>P.sc[k]>0).map(k=>CONK+k+':'+P.sc[k]),P.bank>0?[BANKK+P.bank]:[]);
 function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots});localStorage.setItem(SKEY,JSON.stringify(o))}
+/* B-319: one character, one tab. Every tab of a browser shares the stored box, but each keeps its own copy of the hero in memory, so a tab left open from before
+   used to write its old XP, gold and gear over what another tab had saved since. The tab that loads a character last owns it (af-tab); a tab writes only while it
+   is still the owner and what is stored is something it read or wrote itself (any of the last 500, kept as short hashes: two tabs with two characters rewrite the same box, and one can put back a slightly older copy of the other's). Once it is not, it never writes again */
+const TAB=(()=>{const K='af-tab:'+(ACCT||'')+':'+SLOT,me=Date.now().toString(36)+Math.random().toString(36).slice(2);const mine=new Set();let own=false,lost=false,cb=null;
+  const hs=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return s.length+'.'+a+'.'+b},cur=b=>JSON.stringify((b||readBox()).slots[SLOT]),
+    add=s=>{const k=hs(s);mine.delete(k);mine.add(k);if(mine.size>500)mine.delete(mine.values().next().value)};
+  const stale=b=>{if(SLOT==null||lost)return lost;let o=null,c;try{o=localStorage.getItem(K);c=cur(b)}catch(e){return false}
+    if(own&&o!=null&&o!==me||!mine.has(hs(c))&&!(c=='null'&&o==null)/* this browser's storage was cleared: save again as before */){lost=true;if(cb)cb()}return lost};
+  if(SLOT!=null){try{localStorage.setItem(K,me);own=true}catch(e){}add(cur());addEventListener('storage',()=>stale())}
+  return{stale,wrote(s){add(JSON.stringify(s))},get lost(){return lost},set onlost(f){cb=f;if(lost)f()}}})();
 /* cloud save: Firebase Auth (email/password) + Firestore over plain REST, so PC and phone share one account.
    Stays off until FB.apiKey and FB.projectId are filled in; then the game still keeps a local copy and works offline. */
 const CLOUD=(()=>{
@@ -9125,9 +9142,18 @@ const CLOUD=(()=>{
   /* b565: the server may have taken a save although its answer never came back. The last few saves sent without an answer are remembered (short hashes),
      so finding that very save on the server is not mistaken for another device: no reload, nothing played since is lost */
   const hash=raw=>{let a=5381,b=52711;for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return raw.length.toString(36)+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
-  const tried=id=>{try{const a=JSON.parse(LS.getItem('af-ctry:'+id)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-  const setTried=(id,raw)=>{try{if(raw==null)LS.removeItem('af-ctry:'+id);else{const h=hash(raw);LS.setItem('af-ctry:'+id,JSON.stringify([...tried(id).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
-  const ours=(id,c)=>{const a=tried(id);return!!(c&&c.raw&&a.length&&a.includes(hash(c.raw)))};
+  /* B-319: one list per character slot, so two tabs with two characters never write over each other's list; what counts as ours is all of them together.
+     Each is kept with the base it was sent on and counts only while base is still that one: once a save is confirmed base moves on, so the same content
+     turning up again later under a new version is another device's and goes the usual conflict way */
+  const TK=[null,0,1,2].map(k=>k==null?'':':'+k),list=k=>{try{const a=JSON.parse(LS.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const tried=id=>TK.flatMap(k=>list('af-ctry:'+id+k));
+  const setTried=(id,raw,b)=>{try{if(raw==null)for(const k of TK)LS.removeItem('af-ctry:'+id+k);else{const h=hash(raw)+'|'+(b||''),k='af-ctry:'+id+(SLOT==null?'':':'+SLOT);LS.setItem(k,JSON.stringify([...list(k).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
+  const ours=(id,c)=>{if(!c||!c.raw)return false;const a=tried(id),x=hash(c.raw);return a.includes(x+'|'+(base(id)||''))||a.includes(x)/* kept without a base by build 699 or older */};
+  /* the older kind goes at the first confirmed save, as those builds did */
+  const dropOld=id=>{try{const k='af-ctry:'+id,a=list(k);if(a.some(x=>!String(x).includes('|')))LS.setItem(k,JSON.stringify(a.filter(x=>String(x).includes('|'))))}catch(e){}};
+  /* A read can confirm a lost write too. Legacy markers have no base, so
+     consume them before advancing it, even if a later retry never succeeds. */
+  const confirmRead=(id,ut)=>{dropOld(id);setBase(id,ut)};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
@@ -9143,7 +9169,7 @@ const CLOUD=(()=>{
       let v='none';if(r.ok){const j=await r.json();v=j.fields&&j.fields.seed&&j.fields.seed.stringValue||'none'}else if(r.status!=404&&r.status!=403)return false;LS.setItem(k,v);return v!=had}catch(e){return false}};
   /* no seed yet: look again shortly after a save reached the server (that save makes the server create it), then every 10 minutes */
   let growN=0;const growSoon=()=>{if(!on||!S||growN>1&&Date.now()-growT<600000)return;const h=LS.getItem('af-grow:'+S.id);if(h&&h!='none')return;growN++;growT=Date.now();setTimeout(()=>grow().then(ok=>ok&&hooks.grown&&hooks.grown()),6000)};
-  let busy=false,timer=0,due=0,halted=false,last=0;const hooks={conflict:null,saved:null,expired:null};
+  let busy=false,timer=0,due=0,halted=false,quit=false,last=0;const hooks={conflict:null,saved:null,expired:null};
   /* what counts as progress: everything but buff timers and facing. b375: position counts too (rounded to the whole tile), so after a crash or a killed app
      the server still has where you were; a game left standing still on another screen sends nothing */
   const sp=o=>{if(o&&o.pos)o.pos={x:Math.round(o.pos.x),y:Math.round(o.pos.y)};if(o)delete o.buffs};
@@ -9154,40 +9180,47 @@ const CLOUD=(()=>{
   const seen=raw=>{sent=sig(raw);sentC=sigC(raw)};
   /* a save asked for while one is on the way waits for it, then goes out right after (logging out mid-send no longer drops the last bit) */
   let inflight=Promise.resolve(),done=()=>{};
-  /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
-  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
-    try{const send=async()=>{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
+  /* write only if the server copy is still the one this device last saw; otherwise another device played in between.
+     B-319: the box holds all characters of the account and two tabs may play two of them, so another tab of this browser can get its save in while this one is on
+     the way. Its box and its base are therefore always read together, right before each send: a refused box is never sent again as it was, the newest one goes instead */
+  const REF=/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/;
+  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,key=SKEY0+':'+id;if(!LS.getItem(key)||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
+    try{let raw,b,r;const send=async()=>{raw=LS.getItem(key);b=base(id);if(!raw)throw new Error('NO_BOX');const q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
-        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
-      let r=await send();
-      if(!r.ok){let e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){
-          const c=await pull();if(ours(id,c)){setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
-          if(!r.ok&&/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}}
-        if(!r.ok)throw e}
-      const j=await r.json();setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
+        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw,b);return p};
+      for(let n=0;;n++){r=await send();if(r.ok)break;const e=await fail(r);if(!REF.test(e.st))throw e;if(quit)return false;
+        /* base moved since the send: another tab's save got there first, so try again with what is stored now. Not moved: ask the server whose save it holds */
+        if(base(id)===b){const c=await pull();if(quit)return false;if(base(id)===b){if(ours(id,c))confirmRead(id,c.ut);else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
+        if(n>=7)throw e/* still unsent: the next save() asks again */}
+      const j=await r.json(),b1=base(id);
+      /* an answer that comes late, after another tab already built on this save, must not move base back or call newer progress sent */
+      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);dropOld(id);seen(raw);if(LS.getItem(key)===raw)LS.removeItem('af-cdirty:'+id)}
+      last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
     const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
   /* after login: decide which copy wins, then make both sides equal */
-  const sync=async id=>{const key=SKEY0+':'+id,local=LS.getItem(key),c=await pull();
+  const sync=async(id,n=0)=>{const key=SKEY0+':'+id,local=LS.getItem(key),b0=base(id),c=await pull();
+    /* B-319: another tab saved while this was read: look again. Still so after six reads: leave everything as it is and ask to sign in again */
+    if(base(id)!==b0||LS.getItem(key)!==local){if(n<5)return sync(id,n+1);throw new Error('SYNC_BUSY')}
     if(!c||!c.raw){setBase(id,c&&c.ut);if(local){LS.setItem('af-cdirty:'+id,'1');await push()}return local?'up':'new'}
-    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))setBase(id,c.ut);/* our own save, whose answer was lost */
+    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))confirmRead(id,c.ut);/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){await push();return'up'}/* played offline here and nobody touched the server since */
     if(local&&local!==c.raw)LS.setItem(key+':backup',local);
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
   /* when the game comes back to the front: if another device saved meanwhile, load that instead of overwriting it */
   const check=async()=>{if(!on||!S||busy||halted)return null;const id=S.id,b0=base(id);try{const c=await pull();/* a save of our own went out while this was read: look again next time */if(busy||halted||!S||S.id!==id||base(id)!==b0)return null;
-    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
+    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){confirmRead(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
   const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);setTried(S.id,null);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   /* b375: refresh the sign-in a few minutes early in the background: a save sent while the app is closing then goes out at once */
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);
   /* back online after a dropped connection: send what was kept on this device */
   addEventListener('online',()=>{if(on&&S&&dirty(S.id))setTimeout(()=>push(),1500)});
-  const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
+  const grab=async()=>{try{const b0=base(S.id),c=await pull();if(!quit&&base(S.id)!==b0)return true;/* B-319: another tab already loaded it */if(!quit&&c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,/* B-319: another tab took over: this one leaves the stored box and the server alone */stop(){halted=quit=true},out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
@@ -9234,7 +9267,7 @@ const RC=(()=>{
     try{await put(r,em,await seal(c,CLOUD.pwx(nw)))}catch(e){}return u};
   const msg=e=>{const m=String(e&&e.message||'');
     if(e instanceof TypeError&&!/decrypt/i.test(m))return'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요';
-    if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
+    if(m=='SYNC_BUSY')return'다른 창에서 이 계정으로 저장하고 있어요. 잠시 뒤 다시 로그인해 주세요. 기록은 그대로 있어요';if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
     if(m=='RC_STALE')return'이 복구 코드는 비밀번호를 바꾸기 전에 만든 코드라 쓸 수 없어요. 가장 최근에 받은 코드를 넣어 주세요';
     if(/^RC_SAVE/.test(m))return'복구 코드를 서버에 저장하지 못했어요 (관리자에게 알려 주세요)';
     if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';if(/WEAK_PASSWORD/.test(m))return'비밀번호가 너무 짧아요';
@@ -9491,7 +9524,7 @@ function drawOther(r){const[X,Y]=isoH(r.dx,r.dy);if(X<-90||X>W+90||Y<-40||Y>H+15
     const dd=(d+HDIR)%8;if(!spr&&!H3.has(look,dd,an)){H3.rush(look,dd,an,true);if(!r.bkT||time-r.bkT>.05){r.bkT=time;H3.pump(MOBILE?2:4)}}
     /* drawn hero sheets (sprite/hero-sprites.js) for other players too; null keeps the 3D frame */
     const ks=window.KSPR&&KSPR.pick(look,d,an,r.walk||0,k,r),f=ks?ks.f:H3.frame(look,dd,an,k);
-    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';ctx.translate(X,Y);if(ks&&ks.hd){r._shx=r._shx==null||an!='walk'?ks.shx:r._shx+(ks.shx-r._shx)*.45;figCast(r,r.dx,r.dy,f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);softShadow(r._shx,0,14,5.5)}else shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);figDraw(f,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
+    if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';ctx.translate(X,Y);if(ks&&ks.hd){r._shx=r._shx==null||an!='walk'?ks.shx:r._shx+(ks.shx-r._shx)*.45;figCast(r,r.dx,r.dy,f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);softShadow(r._shx,0,14,5.5)}else shadow(2,0,14,5.5);lvPillar(r.lvAt);/* b360 another player's 2nd-class look (빛·어둠 장식), from the branch they send */const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2)J2.aura(j2,-1,null,1);figDraw(f,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);footCover(r.dx,r.dy,11);if(j2)J2.aura(j2,1,null,1);LVFX.front(r.lvAt);ctx.restore();return}}
   {const j2=r.v&&r.v.j&&window.J2&&J2.BR[r.v.j]&&J2.BR[r.v.j].base==look.cls?r.v.j:null;if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,-1,null,1);ctx.restore()}
   drawPlayer(X,Y,{fx:r.fx??0,fy:r.fy??1,g:look.g,cls:look.cls,eq:look.eq});if(j2){ctx.save();ctx.translate(X,Y);J2.aura(j2,1,null,1);ctx.restore()}}}
 function sayBubble(S,X,top){const z=Math.sqrt(ZM),fs=12/z,lh=fs*1.25,pd=5/z;ctx.save();ctx.globalAlpha=Math.min(1,S.t*2);ctx.font=`bold ${fs}px "Gowun Dodum",sans-serif`;
@@ -9510,7 +9543,7 @@ function lostAdd(k,why){if(!k)return;P.lost=P.lost||[];P.lost.unshift({k,why,t:D
 P.hp=maxHp();P.mp=maxMp();
 try{if(window.KSPR&&SLOT!=null&&P.cls)KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)}catch(e){}/* b449: your hero's drawn set (with its weapon) starts loading now */
 /* b343: a hero logs back in with the HP and MP they logged out with; one who logged out while fallen wakes in the village as from revive() (the MP saved while fallen is what was left at the fall) */
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='number'){if(s.hp<=0){P.hp=reviveHp();P.mp=reviveMp(s.mp)}else{P.hp=Math.min(maxHp(),Math.max(1,s.hp));P.mp=Math.min(maxMp(),Math.max(0,+s.mp||0))}}}catch(e){}
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='number'){if(s.hp<=0){/* B-315: the XP a fall costs is taken here too, once: reloading at the death window used to skip it */P.xp-=P.fellXp=deathLoss();P.fell=1;P.hp=reviveHp();P.mp=reviveMp(s.mp)}else{P.hp=Math.min(maxHp(),Math.max(1,s.hp));P.mp=Math.min(maxMp(),Math.max(0,+s.mp||0))}}}catch(e){}
 /* movement speed: base x multiplier. Buffs (e.g. a future speed potion: addBuff('speed',1.3,300)) change P.spdMul. */
 P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.spot||0;
 /* each speed potion adds 5 minutes, stacking up to 6 potions = 30 minutes; the bonus itself stays +15% */
@@ -9571,7 +9604,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1)*(window.KN5?KN5.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();if(TAB.stale(bx))return;bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);TAB.wrote(bx.slots[SLOT]);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -9654,7 +9687,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead&&!P.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)later(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
@@ -9840,7 +9873,7 @@ const RESPF=.5;function kill(m){
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다.${pxg>0?` 경험치 +${fmtN(pxg)}`:''}`);
-  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
+  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');if(!P.dead){P.hp=maxHp();P.mp=maxMp()}/* a spell still falling can bring a level to a fallen hero, not life */lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
   save()
 }
@@ -9948,7 +9981,7 @@ function mobSkill(m,dp,dt){
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
     if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time)))ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
   if(a.k=='sting'){if(a.t<a.wind){m.shot=.4;if(R()<.3)parts.push({x:m.x,y:m.y,vx:0,vy:0,z:30,vz:20,t:0,life:.35,col:'#9ae04a'});return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of(m.t.boss?[-.22,0,.22]:[0]))eproj.push({x:m.x,y:m.y,m,t:0,k:'sting',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play('bow',{mob:m});done();return true}
-  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()<mrResist(mrP()))float(P.x,P.y,'저주 저항','#c8b8ff','sm');else{addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m});done();return true}
+  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()>=mrResist(mrP())){addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m});done();return true}
   if(a.k=='volley'){if(a.t<a.wind){m.shot=.4;return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of[-.28,0,.28])eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play(m.t.bolt?'zap':'bow',{mob:m});done();return true}
   if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35){hurt(m,1.1);P.dot={t:4,acc:0,dps:Math.max(2,Math.round(m.t.atk*.08)),m}}done();return true}
   if(a.k=='summon'){if(a.t<a.wind){/* the dice are thrown either way, so the minions land where they always did */const dot=R()<.5&&{x:m.x+(R()-.5)*2,y:m.y+(R()-.5)*2,vx:0,vy:0,z:2,vz:40,t:0,life:.6,col:'#ffd080'};if(!(window.MGRND&&MGRND.call(m,a.t/a.wind,time))&&dot)parts.push(dot);return true}
@@ -10035,12 +10068,12 @@ const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};l
   pct(lv,boss){const[b,k,cap]=T[q]||[0,0,0];if(!cap)return 0;const v=Math.min(cap,Math.max(.01,b+k*Math.max(0,defP())+.01*Math.max(-10,Math.min(10,P.lv-lv))));return boss?v/2:v},
   n:[0,0],/* 기본 공격 횟수, 빗나간 횟수 (시험판 표시용) */
   roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
-  /* 여러 마리에게 둘러싸여도 글자는 1초에 한 번 */
-  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;float(P.x,P.y,'빗나감','#dfe6ee','sm');SND.play('miss')}};return M})();
-function hurt(m,k=1,mag=0,sure=0){if(P.voy)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
+  /* 글자 없이 소리만(빌드 701, 운영자 요청). 여러 마리에게 둘러싸여도 1초에 한 번 */
+  show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;SND.play('miss')}};return M})();
+function hurt(m,k=1,mag=0,sure=0){if(P.voy||P.dead)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
   let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
-  if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
+  if(P.hp<=0){P.hp=0;P.dead=true;endActs();SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');save();/* B-316: the fall is on record at once, with the XP gained up to it, even if the browser is closed by force */setTimeout(()=>{if(!P.dead)return;const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
 /* where a fallen hero wakes: the nearest village on the same land (in a dungeon, the land its entrance is on).
    솔빛 섬 -> 솔빛 마을, 화염의 섬 -> 잿불 마을, 서리 왕국 -> 서리성 마을, the mainland -> 여명의 마을 or 바람항, whichever is closer */
@@ -10053,7 +10086,14 @@ function reviveHp(){return Math.max(1,Math.ceil(maxHp()/3))}
    than it was at the fall (cur). From level 10: 10% of the current XP is lost and MP is a third, as before */
 function deathLoss(){return P.lv<DLOSS_LV||P.lv>LVCAP?0:Math.floor(P.xp*GROW.loss(P.lv))}
 function reviveMp(cur){const v=Math.ceil(maxMp()/3);return P.lv<DLOSS_LV?Math.min(v,Math.max(0,+cur||0)):v}
+/* B-314: what the fallen hero had begun ends with the fall. update() does not run the moving skills while the hero is down, so a lunge cut
+   short used to stay as it was and run on from the village. LIFE counts revivals: a blow, arrow or spell timed before one never lands after it */
+let LIFE=0;
+const later=(f,ms)=>{const n=LIFE;setTimeout(()=>{if(n===LIFE)f()},ms)};
+function endActs(){DASH.stop();KN.stop();if(window.SK40)SK40.stop();BLOWQ=[];skBuf=null;atkNext=mOnce=mPress=null;P.skQ=null;P.talk=null;P.warp=null;P.vx=P.vy=0}
 function revive(){
+  if(!P.dead)return;/* one fall costs once */
+  LIFE++;endActs();proj.length=0;for(let i=skfx.length-1;i>=0;i--)if(skfx[i].k=='farrow')skfx.splice(i,1);
   const lost=deathLoss();P.xp-=lost;P.dead=false;P.hp=reviveHp();P.mp=reviveMp(P.mp);const sp=reviveSpot();setLayer(0);{const f=freeNear(sp.x,sp.y);P.x=f.x;P.y=f.y}
   for(const m of mobs){m.aggro=false;if(m.st=='chase')m.st='return'}
   $('deadOv').hidden=true;log(`${sp.n}에서 부활했습니다.${lost?` 경험치 -${lost}`:''}`);save()
@@ -10692,7 +10732,7 @@ $('bTgt').addEventListener('pointerdown',e=>padLift($('bTgt'),e));bA.addEventLis
 /* skill slot lock (on by default): locked, holding a slot keeps casting it; unlocked, a half-second hold lifts it to be moved onto another slot */
 var SKLOCK=true;try{SKLOCK=localStorage.getItem('ashen-frontier-sklock')!=='0'}catch(e){}
 {const lb=document.createElement('button');lb.id='lockBtn';lb.type='button';const paint=()=>{lb.innerHTML=SKLOCK?'<span>🔒 스킬 잠금</span>':'<span>🔓 버튼 옮기기</span>';lb.classList.toggle('off',!SKLOCK)};paint();
-  lb.onclick=e=>{e.stopPropagation();SKLOCK=!SKLOCK;try{localStorage.setItem('ashen-frontier-sklock',SKLOCK?'1':'0')}catch(_){}paint();SND.play?.('click');toast(SKLOCK?'스킬 버튼 잠금: 꾹 누르면 계속 써져요':'버튼 옮기기: 스킬·타겟·공격 버튼을 꾹 누른 채 다른 버튼 위로 끌어 놓으면 서로 자리가 바뀌어요')};
+  lb.onclick=e=>{e.stopPropagation();SKLOCK=!SKLOCK;try{localStorage.setItem('ashen-frontier-sklock',SKLOCK?'1':'0')}catch(_){}paint();SND.play?.('click');toast(SKLOCK?'스킬 버튼 잠금: 꾹 누르면 계속 써져요':'버튼 옮기기: 스킬·타겟·공격 버튼을 꾹 누른 채 다른 버튼 위에 놓으면 자리가 바뀌고, 스킬을 버튼 밖에 놓으면 빠져요')};
   const place=()=>{const m=$('manBtn');if(m&&m.parentNode&&m.nextSibling!==lb)m.after(lb)};place();setInterval(place,1500)}for(const b of document.querySelectorAll('.tsk'))b.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>btnHeld=false);for(const b of document.querySelectorAll('.tsk'))b.addEventListener('pointerdown',e=>{e.preventDefault();const i=+b.dataset.ts,v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬이나 물약을 이 칸에 끌어다 놓으세요');return}
   if(uiOpen=='skOv'){dragStart(e,v,null);if(drag)drag.ts=i}else{/* hold a skill slot for half a second, then slide onto another slot to swap them (onto target or attack: the two buttons trade cells) */const x0=e.clientX,y0=e.clientY,pid=e.pointerId;clearTimeout(b._lp);if(!SKLOCK)b._lp=setTimeout(()=>{if(b._up||drag)return;tHold=null;drag={val:v,from:null,x:x0,y:y0,on:false,id:pid,ts:i,pad:1};b.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},480);b._up=false}useTsk(i);if(document.body.classList.contains('touch')&&wOK(v))tHold={v,id:e.pointerId,x:e.clientX,y:e.clientY,t:v=='sk:main'&&wKind()=='bow'?.9:.35,rep:true}});/* b346: pressing the bag/skill/equip button again closes its window */bind('bInv',()=>toggleGearWindow('invOv'));bind('bSk',()=>uiOpen=='skOv'?closeUI():openSk());bind('bEq',()=>toggleGearWindow('eqOv'));
@@ -10742,7 +10782,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
   const claimLegacy=id=>{const old=localStorage.getItem(SKEY0);if(old&&!localStorage.getItem('ashen-frontier-legacy-claimed')&&!localStorage.getItem(SKEY0+':'+id)){localStorage.setItem(SKEY0+':'+id,old);localStorage.setItem('ashen-frontier-legacy-claimed',id)}};
   const errMsg=er=>{const m=String(er&&er.message||''),st=er&&er.st||'';
     if(/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(m))return'아이디 또는 비밀번호가 맞지 않아요. 처음이라면 회원가입을 눌러 주세요';
-    if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
+    if(m=='SYNC_BUSY')return'다른 창에서 이 계정으로 저장하고 있어요. 잠시 뒤 다시 로그인해 주세요. 기록은 그대로 있어요';if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
     if(/USER_DISABLED/.test(m))return'사용이 막힌 계정이에요';if(/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND|API key/i.test(m))return'서버 로그인 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';
     if(/PERMISSION_DENIED|NOT_FOUND/.test(st))return'서버 저장소 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';return'서버 오류: '+m};
   const btns=on=>['lgIn','lgNew','lgFind','rcGo','rcBack'].forEach(k=>$(k).disabled=on);
@@ -10809,6 +10849,11 @@ if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeo
   CLOUD.hooks.grown=hpSettle;CLOUD.grow().then(hpSettle);
   const look=()=>CLOUD.check().then(c=>{if(c){CLOUD.take(c);swap('다른 기기에서 진행한 기록을 불러옵니다')}});look();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(()=>{if(!document.hidden)look()},45000)}
+/* B-319: this tab stops and says so; it goes on only when asked, by loading the newest save */
+TAB.onlost=()=>{started=false;CLOUD.stop();keys.clear();try{SND.pause()}catch(e){}$('tabOv').hidden=false;const g=$('tabGo');g.onclick=()=>hardReload();g.focus();
+  /* the game's own shortcuts stay quiet behind the notice; Enter and Space still press the button */
+  addEventListener('keydown',e=>{e.stopImmediatePropagation();if(e.code=='Tab')e.preventDefault()},true)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)TAB.stale()});
 $('goBtn').onclick=begin;$('revBtn').onclick=revive;
 /* character select: shown after login until a slot is picked; picking reloads into that character */
 
@@ -11202,8 +11247,8 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   scr:(x,y)=>{const r=cv.getBoundingClientRect(),[X,Y]=iso(x,y);return[r.left+X*ZM,r.top+Y*ZM]},
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
-function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
-  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
+function begin(){if(started||!ACCT||TAB.stale())return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
+  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();if(P.fell){P.fell=0;log(`쓰러진 채 게임을 나가서 마을에서 깨어났습니다.${P.fellXp?` 경험치 -${P.fellXp}`:''}`,'#ff8a7a')}try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
   /* b526: the village greeting is for a new hero; one who comes back is told where they are */
   log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.${P.frostOut?' 서리 왕국은 아직 열리지 않아 여명의 마을로 모셨어요.':''}`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a');
   /* b683: cut off during the first crossing (the save already stands on the mainland): the parting gift is still given, once */
@@ -12406,7 +12451,9 @@ const DASH=(()=>{
         lights.push([X,Y-20,80*a,'255,210,140',.4*a])}
       else if(f.k=='w'){/* the run's wake: a fading line of air along the path */const a=1-u,[X0,Y0]=iso(f.x-f.ux*f.len,f.y-f.uy*f.len),g=ctx.createLinearGradient(X0,Y0,X,Y);g.addColorStop(0,'rgba(180,215,255,0)');g.addColorStop(1,`rgba(220,240,255,${.35*a})`);ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=4*a;ctx.beginPath();ctx.moveTo(X0,Y0-20);ctx.lineTo(X,Y-20);ctx.stroke()}}
     ctx.restore()}
-  return{go,busy,step,ghosts,draw,info}})();
+  /* ends a lunge where it is: no more way to go, no blow at the end (B-314) */
+  const stop=()=>{if(D){D=null;P.lean=0}};
+  return{go,busy,step,stop,ghosts,draw,info}})();
 /* 여명기사 기술 두 가지 + 별술사 버프 (KN)
    여명 회전베기 (sk:whirl): the knight plants its feet and spins one and a half turns with two sweeping cuts,
      hitting every monster within 2 tiles twice (x0.9 then x0.7). MP 6 · 7 s cooldown · learned from the skill merchant at Lv 10.
@@ -12523,7 +12570,8 @@ const KN=(()=>{
       else if(f.k=='c'){const a=1-u,L=15+u*9;ctx.save();ctx.translate(X,Y-22);ctx.rotate(f.a);ctx.globalAlpha=1;ctx.strokeStyle=`rgba(255,205,140,${.45*a})`;ctx.lineWidth=5*a+1;ctx.beginPath();ctx.moveTo(-L,0);ctx.lineTo(L,0);ctx.stroke();
         ctx.strokeStyle=`rgba(255,255,245,${.95*a})`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-L*.9,0);ctx.lineTo(L*.9,0);ctx.stroke();ctx.globalAlpha=.8*a;ctx.drawImage(s.glow,-9,-9,18,18);ctx.restore()}}
     ctx.restore()}
-  return{whirlInfo,dawnInfo,starInfo,busy,step,back,front,draw}})();
+  const stop=()=>{if(W){P.fx=W.fx;P.fy=W.fy;W=null}};
+  return{whirlInfo,dawnInfo,starInfo,busy,step,stop,back,front,draw}})();
 function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
   for(let i=skfx.length-1;i>=0;i--){const f=skfx[i];f.t+=dt;if(f.t<0)continue;if(f.k=='farrow'&&!f.done&&f.t>f.life)f.t=f.life-.001;if(f.t>f.life){if(f.k=='arrow'){skfx.push({k:'burst',x:f.x,y:f.y,t:0,life:.3,c:'160,235,255',n:LQ>=2?4:7});if(R()<.35)skfx.push({k:'ring',x:f.x,y:f.y,R:.45,t:0,life:.25,c:'190,255,240'})}skfx.splice(i,1);continue}
     const u=f.t/f.life;if(f.fp){f.x=P.x;f.y=P.y}const[X,Y]=iso(f.x,f.y);ctx.globalCompositeOperation='lighter';
@@ -12627,9 +12675,9 @@ function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){to
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
   P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
-  for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
+  for(let w=0;w<3;w++)later(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
-    setTimeout(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
+    later(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
 function doFArrow(free){if(!started||P.dead||P.voy)return;if(!knows('sk:farrow')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
@@ -12659,7 +12707,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
   const n=m.duel?3:1,mult=m.duel?.7:3.6;
-  for(let w=0;w<n;w++)setTimeout(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
+  for(let w=0;w<n;w++)later(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
       SND.play('spThunder',{ns:'thunder'});shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
       hit(m,mult,SPDICE.thunder);skfx.push({k:'zap',m,x:m.x,y:m.y,t:0,life:.4});
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
@@ -12670,12 +12718,12 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
   const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
   P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1,f2:2});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255',f2:2});
-  const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
+  const waves=10;for(let w=0;w<waves;w++)later(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}
       /* drawn landing point: pulled inside the circle when the aimed spot falls past its edge (the hit test below keeps bx, by) */const bd=Math.hypot(bx-cx,by-cy),bq=Math.min(1,RR*.9/(bd||1));
       skfx.push({k:'tbolt',x:cx+(bx-cx)*bq,y:cy+(by-cy)*bq,lim:{x:cx,y:cy,R:RR},t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
-      setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
+      later(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
     SND.play('spThunder',{ns:'thunder'});shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
@@ -12835,15 +12883,15 @@ function blink(){if(!ready('sk:blink','staff'))return;const f=aheadPt(1),ux=f.x-
 
 /* damage on its way to the hero; 0 means it never landed */
 function guard(d,m){if(duel())return d;
-  if(EV){EV=null;FX.push({k:'dodge',x:P.x,y:P.y,t:0,life:.45});float(P.x,P.y,'회피!','#b8ffe0');SND.play('miss');if(m&&m.t&&!m.dead&&wKind()=='bow'&&dist(P,m)<=rangeP()+.8&&los(P.x,P.y,m.x,m.y)){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1,{sk:1,fly:windArrow})}return 0}
-  let k=1;if(SH&&!SH.hit){k*=.3;SH.hit=.001;FX.push({k:'block',x:P.x,y:P.y,t:0,life:.35});float(P.x,P.y,'막음!','#ffe9a8');SND.play('clang')}
+  if(EV){EV=null;FX.push({k:'dodge',x:P.x,y:P.y,t:0,life:.45});SND.play('miss');if(m&&m.t&&!m.dead&&wKind()=='bow'&&dist(P,m)<=rangeP()+.8&&los(P.x,P.y,m.x,m.y)){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,1,{sk:1,fly:windArrow})}return 0}
+  let k=1;if(SH&&!SH.hit){k*=.3;SH.hit=.001;FX.push({k:'block',x:P.x,y:P.y,t:0,life:.35});SND.play('clang')}
   if(pas('iron')&&P.hp<=maxHp()*.3){k*=.85;IRON=.5}
   if(windCd<=0&&pas('wind')){WIND=2;windCd=10}
   return k==1?d:Math.max(1,Math.round(d*k))}
 const mv=()=>WIND>0&&!duel()?1.15:1,slow=m=>m.slowU>time?.7:1;
 
 /* ---------- per step ---------- */
-const busy=()=>!!(AIM||MV);
+const busy=()=>!!(AIM||MV),stop=()=>{SH=EV=AIM=MV=null};
 function step(dt){if(!started)return;
   if(on()&&(!seen||seen.lv!=P.lv||seen.cls!=P.cls)){grant();seen={lv:P.lv,cls:P.cls}}
   if(WIND>0)WIND-=dt;if(windCd>0)windCd-=dt;if(IRON>0)IRON-=dt;
@@ -12970,7 +13018,7 @@ function init(){icons();for(const k in INFO){const[name,short,desc,use]=INFO[k];
   const st=document.createElement('style');st.textContent='#skL .bkH{margin:10px 0 4px}#skL .bkB{flex:none;align-self:center}';document.head.appendChild(st);
   /* a hero just being made: its slot is still empty. Every hero saved before keeps the old way */
   if(SLOT!=null&&P.lv==1&&!P.learn.length&&!P.xp){const s=readBox().slots[SLOT];if(!s||!s.lv)P.learn.push('m:sk40')}}
-return{ADV,NEW,AUTO,BOOK,PASS,init,on,mine,own,r,vis,rows,shopNote,study,kill,guard,mv,slow,step,busy,back:backLocal,front:frontLocal,draw,count}})();
+return{ADV,NEW,AUTO,BOOK,PASS,init,on,mine,own,r,vis,rows,shopNote,study,kill,guard,mv,slow,step,busy,stop,back:backLocal,front:frontLocal,draw,count}})();
 
 /* 손맛 온라인 · 2차 전직 (빌드 359)
    레벨 40에(빌드 577까지는 30) 1차 직업마다 빛과 어둠 두 갈래 중 하나를 고릅니다. 1차 때 배운 스킬은 그대로 쓰고, 갈래 전용 스킬 2개가 더해져요.
@@ -13137,27 +13185,27 @@ function kd2(){buff('sk:kd2','j2pact',20,'어둠의 계약','#ff8a9a','200,40,70
 /* 은빛매 */
 function el1(free){if(!need('sk:el1','bow'))return;if(!free&&P.cds['sk:el1']>0)return;if(P.mp<22)return;
   const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<rangeP()+2.5?target:null;if(m)faceTo(m);P.mp-=22;if(!free)P.cds['sk:el1']=6;P.shotT=.4;P.cv='';SND.play('bow');
-  const[fx,fy]=face(),L=rangeP()+2.5;let n=0;for(const q of FOES()){if(q.dead||calm(q))continue;const dx=q.x-P.x,dy=q.y-P.y,a=dx*fx+dy*fy,pr=Math.abs(dx*fy-dy*fx);if(a>0&&a<L&&pr<.8&&los(P.x,P.y,q.x,q.y)){setTimeout(()=>{if(!q.dead)hit(q,1.5)},a/L*220);n++}}
+  const[fx,fy]=face(),L=rangeP()+2.5;let n=0;for(const q of FOES()){if(q.dead||calm(q))continue;const dx=q.x-P.x,dy=q.y-P.y,a=dx*fx+dy*fy,pr=Math.abs(dx*fy-dy*fx);if(a>0&&a<L&&pr<.8&&los(P.x,P.y,q.x,q.y)){later(()=>{if(!q.dead)hit(q,1.5)},a/L*220);n++}}
   FX.push({k:'beam',x:P.x,y:P.y,fx,fy,L,t:0,life:.45,bh:window.BOWFX&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?1:0})}
 function el2(){if(!has('sk:el2')){toast('2차 전직 기술이에요');return}buff('sk:el2','j2eye',20,'매의 눈','#fff2c0','255,236,170')}
 /* 밤가시 */
 function ed1(free){if(!need('sk:ed1'))return;if(!free&&P.cds['sk:ed1']>0)return;if(P.mp<24)return;
   const m=pickT(rangeP()+.8,true);if(m===false)return;const A=m||aheadPt(3);P.mp-=24;if(!free)P.cds['sk:ed1']=9;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('spin',{air:1});
   const cx=A.x,cy=A.y,Rr=2.2;FX.push({k:'vine',x:cx,y:cy,R:Rr,t:0,life:2.6,sp:[...Array(lite()?9:15)].map(()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*Rr;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,rnd(.7,1.2),rnd(-.4,.4)]})});
-  setTimeout(()=>{for(const q of mobsIn(cx,cy,Rr)){hit(q,.6,null,'ed1');if(!q.dead)stun(q,2.5)}},220);
-  for(let w=1;w<=3;w++)setTimeout(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr+.3)){if(q.j2r&&q.j2r>time){hit(q,.3);if(!q.dead)q.hs=Math.max(q.hs||0,q.j2r-time)}}},220+w*800)}
+  later(()=>{for(const q of mobsIn(cx,cy,Rr)){hit(q,.6,null,'ed1');if(!q.dead)stun(q,2.5)}},220);
+  for(let w=1;w<=3;w++)later(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr+.3)){if(q.j2r&&q.j2r>time){hit(q,.3);if(!q.dead)q.hs=Math.max(q.hs||0,q.j2r-time)}}},220+w*800)}
 function ed2(){buff('sk:ed2','j2mist',22,'밤안개','#d8b0ff','160,90,220')}
 /* 빛살현자 */
 function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0)return;if(P.mp<40)return;P.mp-=40;if(!free)P.cds['sk:ml1']=20;P.shotT=.45;P.cv='cD';SND.play('spHeal',{ns:'spring'});
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
-  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});setTimeout(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder');if(ud)float(m.x,m.y,'정화!','#fff6c0','sm')},230)}
+  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});later(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder')},230)}
 /* 공허술사 */
 function md1(free){if(!need('sk:md1','staff'))return;if(!free&&P.cds['sk:md1']>0)return;if(P.mp<50)return;
   const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');
   const cx=A.x,cy=A.y,Rr=2.8;FX.push({k:'void',x:cx,y:cy,R:Rr,t:0,life:1.5});
-  setTimeout(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr))hit(q,1,[34,68]);SND.play('boom');shake=Math.max(shake||0,.24);flashT=Math.max(flashT||0,.08)},800)}
+  later(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr))hit(q,1,[34,68]);SND.play('boom');shake=Math.max(shake||0,.24);flashT=Math.max(flashT||0,.08)},800)}
 function md2(){buff('sk:md2','j2void',28,'공허 보호막','#c8a8ff','150,90,255')}
 
 /* ---------- skill icons ---------- */
@@ -13283,12 +13331,15 @@ function dragStart(e,val,from){if(e.button>0)return;drag={val,from,x:e.clientX,y
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(e.pointerType=='touch'&&drag.sk&&Math.abs(e.clientY-drag.y)>Math.abs(e.clientX-drag.x)*1.2){drag=null;return}drag.on=true;const g=document.createElement('div');g.id='dragGhost';g.innerHTML=drag.btn?($(drag.btn).querySelector('svg')?.outerHTML||''):SKL[drag.val]?SKL[drag.val]().ic:CONS[drag.val]?cicon(drag.val):icon(drag.val);document.body.appendChild(g);drag.g=g;document.body.classList.add('dragging')}
   drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(drag.pad?'#tCtl>button':'.hs,.tsk');document.querySelectorAll('.hs.drop,#tCtl>button.drop').forEach(b=>b!=t&&b.classList.remove('drop'));if(t)t.classList.add('drop')},{passive:true});
+function padFar(x,y){for(const b of document.querySelectorAll('#tCtl>button')){const r=b.getBoundingClientRect();if(r.width&&Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))<24)return false}return true}
 function dragEnd(e){if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.on)return;d.g.remove();dragJust=true;setTimeout(()=>dragJust=false,50);
   document.querySelectorAll('.hs.drop,#tCtl>button.drop').forEach(b=>b.classList.remove('drop'));const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(d.pad?'#tCtl>button':'.hs,.tsk');document.body.classList.remove('dragging');
   /* b334 a lifted pad button, or a skill slot dropped on target/attack: the two trade cells; dropped on nothing, nothing moves */
   if(d.pad&&(d.btn||(t&&!t.classList.contains('tsk')))){const a=d.btn||document.querySelector(`#tCtl .tsk[data-ts="${d.ts}"]`)?.id;if(t&&a&&t.id!=a){padSwap(a,t.id);toast('버튼 자리를 바꿨어요')}return}
   if(t&&t.classList.contains('tsk')){const i=+t.dataset.ts;if(!wOK(d.val))toast('이 칸에는 배운 스킬이나 체력·마나 물약만 놓을 수 있어요');else if(d.pad){if(d.ts!=i){P.tsk[d.ts]=P.tsk[i];P.tsk[i]=d.val;SND.play('equip');save()}}else{if(d.ts!=null&&d.ts!=i)P.tsk[d.ts]=P.tsk[i];P.tsk[i]=d.val;SND.play('equip');toast(`${wName(d.val)}을(를) ${['왼쪽 아래','오른쪽 위','가운데 위','가운데 아래'][i]} 스킬 칸에 등록했어요`)}renderTs()}
   else if(!t&&d.ts!=null&&!d.pad){P.tsk[d.ts]=null;SND.play('click');toast('스킬 칸을 비웠어요');renderTs()}
+  /* b702: a skill lifted with a long press on the field and dropped well away from the round buttons leaves its slot. Its waiting cast (queued walk-in or early press) goes too; a drop in the gap between buttons changes nothing */
+  else if(!t&&d.pad&&d.ts!=null){if(padFar(e.clientX,e.clientY)){P.tsk[d.ts]=null;if(P.skQ&&P.skQ.v==d.val){P.skQ=null;P.mv=null}if(skBuf&&skBuf.v==d.val)skBuf=null;SND.play('click');toast(`${wName(d.val)}을(를) 스킬 칸에서 뺐어요`);renderTs()}}
   else if(t){const k=+t.dataset.hs;if(d.from!=null){const o=P.hot[k];P.hot[k]=P.hot[d.from];P.hot[d.from]=o}else{for(let q=0;q<P.hot.length;q++)if(P.hot[q]==d.val)P.hot[q]=null;P.hot[k]=d.val}SND.play('equip');toast(`단축키 ${hkN(k)}에 등록했어요`)}
   else if(d.from!=null){P.hot[d.from]=null;SND.play('click');toast(`단축키 ${hkN(d.from)}을(를) 비웠어요`)}
   hotSig='';renderHot();save()}
@@ -14168,8 +14219,8 @@ function shadow(x,y,rx,ry){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.el
 /* b445 soft ground shadow for the sharp heroes and painted monsters: a darker core right under the feet that fades out to nothing
    (one small cached gradient, drawn as an image, so no per-frame gradient cost); slightly wider than the old hard ellipse because its edge fades */
 let _ssh=null,_ssh2=null;function softShadow(x,y,rx,ry){if(!_ssh){_ssh=document.createElement('canvas');_ssh.width=_ssh.height=64;const g=_ssh.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.4,'rgba(0,0,0,.48)');gr.addColorStop(.75,'rgba(0,0,0,.17)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
-  const w=rx*1.35,h=ry*1.4;
+  if(window.HRM){gr.addColorStop(0,'rgba(13,17,9,.74)');gr.addColorStop(.35,'rgba(13,17,9,.52)');gr.addColorStop(.7,'rgba(17,22,12,.13)');gr.addColorStop(1,'rgba(20,26,14,0)')}else{gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.4,'rgba(0,0,0,.48)');gr.addColorStop(.75,'rgba(0,0,0,.17)');gr.addColorStop(1,'rgba(0,0,0,0)')};g.fillStyle=gr;g.fillRect(0,0,64,64)}
+  if(window.HRM)x+=rx*.12;const w=rx*(window.HRM?1.15:1.35),h=ry*(window.HRM?1.12:1.4);
   if(PERF2.sh&&ctx.globalAlpha==1){/* b583: both spots in one picture (128 px, so it is as smooth as before) */if(!_ssh2){_ssh2=document.createElement('canvas');_ssh2.width=_ssh2.height=128;const g=_ssh2.getContext('2d'),a=64*.62/1.35,b=64*.62/1.4;g.drawImage(_ssh,0,0,128,128);g.drawImage(_ssh,64-a,64-b,a*2,b*2)}ctx.drawImage(_ssh2,x-w,y-h,w*2,h*2);return}
   ctx.drawImage(_ssh,x-w,y-h,w*2,h*2);
   /* a small darker contact patch right where the feet touch, so the figure sits on the ground instead of floating over a grey disc */
@@ -14803,6 +14854,7 @@ function drawNPCPaint650(n,A){
   if(flip)ctx.scale(-1,1);ctx.imageSmoothingQuality='high';
   if(A.frames)npcCell652(B,0,B.c.width,1);
   else{const q=(Math.sin(time*1.3+n.x*.23+n.y*.37)+1)/2*(NPCSTEP652-1),k=Math.min(NPCSTEP652-2,q|0),f=q-k;npcCell652(B,k,B.cw,1);if(f>.02)npcCell652(B,k+1,B.cw,f)}
+  footCover(n.x,n.y,10);
   ctx.restore();
 }
 function drawNPC(n){
@@ -16348,7 +16400,7 @@ function drawThrone(X,Y){/* B-050 9번: painted ice throne (art/field/ithrone.we
    fencePost paints one tile with about 50 path strokes. b530: a town screen holds 40-65 of these tiles, so 2000-3000 of its 2400-3500 canvas calls
    per frame were this fence; drawFence now paints each tile once into a small picture at the exact screen scale and pixel phase, and only
    the moving banner and torch (fenceGate) are still drawn every frame. While the zoom or resolution is changing it paints directly, as before */
-function fencePost(i,j,X,Y){
+function fencePost0(i,j,X,Y){
   const isF=(a,b2)=>a>=0&&b2>=0&&a<N&&b2<N&&O[id(a,b2)]==8;let nb=0;const segs=[];
   for(const[di,dj]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!isF(i+di,j+dj))continue;if(Math.abs(di)+Math.abs(dj)==2&&(isF(i+di,j)||isF(i,j+dj)))continue;nb++;segs.push([(di-dj)*HW*.5,(di+dj)*HH*.5])}
   ctx.lineJoin='round';ctx.lineCap='round';
@@ -16373,6 +16425,35 @@ function fencePost(i,j,X,Y){
   ctx.fillStyle='#1e140c';ctx.beginPath();ctx.moveTo(X-pw-1.4,Y-ph);ctx.lineTo(X,Y-ph-6);ctx.lineTo(X+pw+1.4,Y-ph);ctx.closePath();ctx.fill();
   ctx.fillStyle='#c09060';ctx.beginPath();ctx.moveTo(X-pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();ctx.fillStyle='#6a4426';ctx.beginPath();ctx.moveTo(X+pw,Y-ph-.4);ctx.lineTo(X,Y-ph-4.6);ctx.lineTo(X,Y-ph-.4);ctx.closePath();ctx.fill();
   if(hash(i+11,j+7)<.35){ctx.fillStyle='#4e7a3a';ctx.beginPath();ctx.ellipse(X-4,Y-1,3,1.6,0,0,6.283);ctx.ellipse(X+3,Y,2.4,1.3,0,0,6.283);ctx.fill()}
+  return gate}
+function fencePost(i,j,X,Y){if(!window.HRM)return fencePost0(i,j,X,Y);
+  const isF=(a,b2)=>a>=0&&b2>=0&&a<N&&b2<N&&O[id(a,b2)]==8;let nb=0;const segs=[];
+  for(const[di,dj]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(!isF(i+di,j+dj))continue;if(Math.abs(di)+Math.abs(dj)==2&&(isF(i+di,j)||isF(i,j+dj)))continue;nb++;segs.push([(di-dj)*HW*.5,(di+dj)*HH*.5])}
+  const gate=nb<=1&&![[1,0],[0,1],[-1,0],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b2])=>BACKGATE.has(id(i+a,j+b2))),ph=gate?34:26+hash(i,j+3)*3,pw=gate?4.4:3.7,r=k=>hash(i*7+k,j*5+k*3);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  /* shade on the ground, away from the upper left like everything else */
+  ctx.fillStyle='rgba(14,18,16,.30)';for(const[ex,ey]of segs)for(const y of[9,18]){ctx.beginPath();ctx.moveTo(X+y*.46,Y+y*.11);ctx.lineTo(X+ex+y*.46,Y+ey+y*.11);ctx.lineTo(X+ex+(y+4)*.46,Y+ey+(y+4)*.11+1.4);ctx.lineTo(X+(y+4)*.46,Y+(y+4)*.11+1.4);ctx.closePath();ctx.fill()}
+  ctx.beginPath();ctx.moveTo(X-pw,Y-1);ctx.lineTo(X+pw,Y+1.5);ctx.lineTo(X+pw+ph*.46,Y+ph*.11+1.5);ctx.lineTo(X-pw+ph*.46,Y+ph*.11-1.5);ctx.closePath();ctx.fill();
+  /* trodden earth round the foot */
+  {const q=ctx.createRadialGradient(X,Y,0,X,Y,11);q.addColorStop(0,'rgba(34,28,18,.62)');q.addColorStop(.55,'rgba(50,42,26,.34)');q.addColorStop(1,'rgba(50,42,26,0)');ctx.save();ctx.translate(0,Y*.55);ctx.scale(1,.45);ctx.fillStyle=q;ctx.beginPath();ctx.arc(X,Y,11,0,6.283);ctx.fill();ctx.restore()}
+  const beam=(x0,y0,x1,y1,t,s)=>{const q=ctx.createLinearGradient(0,Math.min(y0,y1)-t,0,Math.max(y0,y1)+t);q.addColorStop(0,'#94775460'.slice(0,7));q.addColorStop(.45,'#6c5238');q.addColorStop(1,'#3b2c1e');
+    const P=(o)=>{ctx.beginPath();ctx.moveTo(x0,y0-t-o);ctx.lineTo((x0+x1)/2,(y0+y1)/2-t-o-.5+s);ctx.lineTo(x1,y1-t-o);ctx.lineTo(x1,y1+t+o);ctx.lineTo((x0+x1)/2,(y0+y1)/2+t+o+s*.6);ctx.lineTo(x0,y0+t+o);ctx.closePath()};
+    ctx.fillStyle='rgba(30,22,14,.72)';P(.55);ctx.fill();ctx.fillStyle='#6c5238';P(0);ctx.fill();
+    /* lit upper face, shaded under side, grain */
+    ctx.strokeStyle='rgba(168,140,102,.85)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x0,y0-t+.6);ctx.lineTo((x0+x1)/2,(y0+y1)/2-t+.2+s);ctx.lineTo(x1,y1-t+.6);ctx.stroke();
+    ctx.strokeStyle='rgba(40,28,18,.6)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x0,y0+t-.6);ctx.lineTo(x1,y1+t-.6);ctx.stroke();
+    ctx.lineWidth=.35;for(let k=0;k<4;k++){const u=r(k+20)*.6,v=u+.2+r(k+30)*.2,o=(r(k+40)-.5)*t*1.3;ctx.strokeStyle=k&1?'rgba(36,26,16,.65)':'rgba(170,144,108,.4)';ctx.beginPath();ctx.moveTo(x0+(x1-x0)*u,y0+(y1-y0)*u+o);ctx.lineTo(x0+(x1-x0)*v,y0+(y1-y0)*v+o);ctx.stroke()}};
+  const stake=(x,y,w,h,k)=>{const q=ctx.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,'#83694a');q.addColorStop(.38,'#7a5f42');q.addColorStop(.62,'#573f2a');q.addColorStop(1,'#35271a');const l=(r(k)-.5)*1.7,t=(r(k+1)-.5)*w*.8;
+    const P=o=>{ctx.beginPath();ctx.moveTo(x-w-o,y+.8);ctx.lineTo(x-w*.96-o+l,y-h);ctx.lineTo(x+l+t,y-h-w*.5-o);ctx.lineTo(x+w*.96+o+l,y-h+.4);ctx.lineTo(x+w+o,y+.8);ctx.quadraticCurveTo(x,y+w*.6,x-w-o,y+.8);ctx.closePath()};
+    ctx.fillStyle='rgba(28,20,13,.75)';P(.5);ctx.fill();ctx.fillStyle=q;P(0);ctx.fill();ctx.save();P(0);ctx.clip();
+    /* the cut top catches light */ctx.fillStyle='rgba(176,150,112,.75)';ctx.beginPath();ctx.moveTo(x-w+l,y-h+.2);ctx.lineTo(x+l+t,y-h-w*.5);ctx.lineTo(x+l+t*.6,y-h+.9);ctx.closePath();ctx.fill();
+    for(let q2=0;q2<(w>3?7:3);q2++){const gx=x-w+r(k+q2+50)*w*2,a=y-h*(.95-r(k+q2+60)*.5),b=a+h*(.2+r(k+q2+70)*.35);ctx.lineWidth=.35+r(k+q2)*.3;ctx.strokeStyle=q2%3?'rgba(34,24,15,.6)':'rgba(178,150,112,.4)';ctx.beginPath();ctx.moveTo(gx,a);ctx.quadraticCurveTo(gx+.6,(a+b)/2,gx+l*.3,b);ctx.stroke()}
+    /* damp and moss towards the ground */const d=ctx.createLinearGradient(0,y-h*.42,0,y+1);d.addColorStop(0,'rgba(34,38,20,0)');d.addColorStop(1,'rgba(34,38,20,.62)');ctx.fillStyle=d;ctx.fillRect(x-w-1,y-h,w*2+2,h+3);ctx.restore()};
+  let n=0;for(const[ex,ey]of segs){n++;for(const t of[.28,.62])stake(X+ex*t,Y+ey*t,1.5,19+r(n*3+t*10|0)*4,n*9+(t*10|0));for(const yy of[-8,-17])beam(X,Y+yy+(r(n+yy)-.5),X+ex,Y+ey+yy,1.75,(r(n*2+yy)-.5)*.9)}
+  stake(X,Y,pw*(.92+r(4)*.16),ph,3);
+  /* rope instead of a bright iron band */ctx.lineWidth=.9;for(const by of(gate?[-12,-26]:[-17]))for(let k=0;k<3;k++){ctx.strokeStyle=k==0?'#a08c68':'#6f5d42';ctx.beginPath();ctx.moveTo(X-pw,Y+by+k*1.05);ctx.quadraticCurveTo(X,Y+by+k*1.05+1.5,X+pw,Y+by+k*1.05);ctx.stroke()}
+  if(window.FIELDART&&FIELDART.ready&&(T[id(i,j)]==GR||r(9)<.55)){const m=T[id(i,j)]==GR?3:2;for(let k=0;k<m;k++)FIELDART.stamp(ctx,'tuft',(r(k+80)*8)|0,X+(k-(m-1)/2)*5+(r(k+90)-.5)*3,Y+2.6+(r(k+95)-.3)*1.6,4.6+r(k+85)*2.6);
+    for(const[ex,ey]of segs)if(T[id(i,j)]==GR||r(17)<.4)FIELDART.stamp(ctx,'tuft',(r(ex+50)*8)|0,X+ex*.5,Y+ey*.5+2,4+r(ey+60)*2)}
   return gate}
 function fenceGate(i,j,X,Y){const ph=34,pw=4.6;
   /* banner and torch on gate posts */const w=Math.sin(time*2.2+i)*1.4;
@@ -16520,7 +16601,7 @@ function drawPlayer(px,py,o){
     if(f){const sc2=ks?ks.sc:.265*208/H3.F,[fx0,fy0]=ks?ks.foot:H3.FOOT;ctx.save();if(ks&&ks.a<1)ctx.globalAlpha*=ks.a;ctx.imageSmoothingQuality='high';const[lgx,lgy]=heroLunge();if(window.MAGEFX){const l=ks&&KSPR.last;MAGEFX.pose(P,l&&MAGEFX.on(P,INV.eq),l&&l[0],l&&l[1],l&&l[2],fx0*sc2,fy0*sc2,lgx,lgy,time)}ctx.translate(px+lgx+(an=='hit'&&P.last<.07?(P.hjx||0):0)+(P.bnc>0?(P.bjx||0)*P.bnc/.16:0),py+lgy+(an=='hit'&&P.last<.07?1:0));const cw=ks&&KSPR.calm,hop=an=='walk'?Math.abs(Math.sin(P.walk*(cw?KSPR.stepK:9)))*mk*(cw?.5:1):0;figCast(P,P.x,P.y,f.s.c,f.sx,0,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2);if(ks&&ks.hd){/* b446 shadow under the drawn feet (sprite/shadowx.js), eased so it glides instead of jumping when the pose changes *//* b456 only the walk eases (its per-frame values swing between the two feet); attack, hit and idle frames put the shadow right under the drawn feet at once */P._shx=P._shx==null||an!='walk'?ks.shx:P._shx+(ks.shx-P._shx)*.45;softShadow(P._shx,0,14-hop*2,5.5-hop)}else shadow(2,0,14-hop*2,5.5-hop);ctx.rotate((P.lean||0)*(cw?.5:1));
       if(window.FX2&&FX2.v&&(P.dot||P.psnF>.02||FX2.h&&FX2.sk>0)){FX2.sickBack(ctx,time,P.psnF||0,!!P.dot);if(P.psnF>.02)heroRim(f.s.c,f.sx,f.s.w,f.s.h,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2,f.s.w*sc2,f.s.h*sc2,.6*P.psnF,'rgb(136,158,62)');}DASH.ghosts(f,sc2,fx0,fy0);KN.back();if(window.SK40)SK40.back();BOOSTFX.back();lvPillar(P.lvAt);
       if(P.spinT>0){ctx.strokeStyle=`rgba(170,230,255,${P.spinT*2})`;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,-10,50,25,0,0,6.283);ctx.stroke()}
-      {const dx=(f.s.ox-fx0)*sc2,dy=(f.s.oy-fy0)*sc2,dw=f.s.w*sc2,dh=f.s.h*sc2;if(!figClear(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)){ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)}HREC=ctx.canvas.id==='cv'||ctx.canvas===GOFF?{g:ctx.canvas===GOFF,M:ctx.getTransform(),a:ctx.globalAlpha,c:f.s.c,sx:f.sx,w:f.s.w,h:f.s.h,dx,dy,dw,dh}:null}psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();if(window.SK40)SK40.front();BOOSTFX.front();ctx.restore();return}}
+      {const dx=(f.s.ox-fx0)*sc2,dy=(f.s.oy-fy0)*sc2,dw=f.s.w*sc2,dh=f.s.h*sc2;if(!figClear(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)){rawDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh);liftDraw(f.s.c,f.sx,0,f.s.w,f.s.h,dx,dy,dw,dh)}HREC=ctx.canvas.id==='cv'||ctx.canvas===GOFF?{g:ctx.canvas===GOFF,M:ctx.getTransform(),a:ctx.globalAlpha,c:f.s.c,sx:f.sx,w:f.s.w,h:f.s.h,dx,dy,dw,dh}:null}if(hop<1.5)footCover(P.x,P.y,11);psnTint(f,sc2,fx0,fy0);LVFX.front(P.lvAt);KN.front();if(window.SK40)SK40.front();BOOSTFX.front();ctx.restore();return}}
   const OL='rgba(30,20,12,.62)';
   const L=lookOf(o),AR=L.ar,WL=L.wl,fem=L.f,longH=fem;
   /* tall build (about 7.5 heads): long legs, upper body raised by LX, small head; knight harness trim: blue (m) / gold (f) */
@@ -16812,7 +16893,7 @@ function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
    in 'screen' (it brightens the sprite's own darks and mids, keeps its colours and edges; no outline, glow or halo, the ground is untouched).
    A little by day (8%), more at night (45%, approved in review: day 8% from draft A, night 45% from draft B), following the dusk/dawn fade, where the moonlight multiply was darkening a mage's robe or a wolf's legs exactly as much as the grass.
    ?lift=0 turns it off (old look); ?liftd= / ?liftn= set the day / night amount in % for review */
-const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',.45);
+const LIFTQ=(n,d)=>{const m=new RegExp('[?&]'+n+'=(\\d+)').exec(location.search);return m?Math.min(80,+m[1])/100:d},LIFT0=/[?&]lift=0/.test(location.search),LIFTD=LIFTQ('liftd',.08),LIFTN=LIFTQ('liftn',window.HRM?.22:.45);
 let LIFTA=0;function liftTick(){const k=window.DAYNIGHT&&!DLAY?DAYNIGHT.k:0;/* dungeons have no moonlight: the day amount */LIFTA=LIFT0?0:LIFTD+(LIFTN-LIFTD)*Math.min(1,k)}
 /* b533 (B-070) people on phones: a figure's strip (up to 1736x217) was shrunk to about half size again on every draw, twice per person (picture and night lift),
    with the 'high' filter that rebuilds the reduced copies of the whole strip each time. figDraw keeps each frame once at the exact screen size, shrunk with
@@ -16832,6 +16913,7 @@ const FZN=new Uint8Array(N*N),FZK=['','sol','orc','spider','desert','snow','fire
 function figZone(x,y){const i=x|0,j=y|0;if(i<0||j<0||i>=N||j>=N)return'';const q=id(i,j);let c=FZN[q];if(!c){const l=S1E(i+.5,j+.5)<1.1?'sol':ISL[q]==1?'fire':ISL[q]==2?'snow':SEA[q]?'':CLZ[zoneOf(i+.5,j+.5)]||'';c=FZN[q]=FZK.indexOf(l)+1}return FZK[c-1]}
 /* o: whose shadow, standing on tile x,y */
 function figCast(o,x,y,im,sx,sy,w,h,dx,dy,dw,dh,flip=false,a=1){if(!window.FIGS||!FIGS.shade||DLAY)return;const[X,Y]=iso(x,y);FIGS.cast(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,NK,o,X+camX,Y+camY,figZone(x,y),frameDt)}
+const RAWF='brightness(.88) saturate(.82) sepia(.10)';const RAWC=new Map();let RAWN=0;function rawDraw(im,sx,sy,w,h,dx,dy,dw,dh){const q=DPR*ZM*dw/w;if(!window.HRM||ctx.canvas.id!='cv'||!(q>.05&&q<=1.6))return ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);let M=RAWC.get(im);if(!M){if(RAWC.size>24)RAWC.clear();RAWC.set(im,M=new Map())}const k=sy*65536+sx+'|'+q.toFixed(2);let c=M.get(k);if(!c){/* toned once at screen size, one a frame at most */if(RAWN===time)return ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);RAWN=time;c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*q));c.height=Math.max(1,Math.ceil(h*q));const g=c.getContext('2d');g.filter=RAWF;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,0,0,c.width,c.height);if(M.size>40)M.clear();M.set(k,c)}ctx.drawImage(c,0,0,c.width,c.height,dx,dy,dw,dh)}
 function liftDraw(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const la=LIFTA*f;if(la<.01)return;const pa=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='screen';ctx.globalAlpha=pa*la;ctx.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);ctx.globalCompositeOperation=op;ctx.globalAlpha=pa}
 /* b487 움직임·타격감 보완 (최종 검수 93점 조건부 승인): 그리기만 바꾸고 전투 판정·공격 속도·데미지·이동·충돌은 그대로. 원본 시트 그대로.
    (1) 활: 화살은 예전처럼 누르는 순간 나가고, 그림만 '당긴 자세(4)'에서 시작해 놓기(5)·후속(6)·내리기(7)로 이어짐. ?bowseq=0 이면 예전 순서
@@ -16865,7 +16947,7 @@ const mnvK=H=>H<=26?1:H>=38?0:(38-H)/12;
    so they get half (moss blobs 50%, mushroom imps 45%), with their own colour kept (little desaturation, no whitening); the thorn wolf 90%.
    Small kinds not listed follow their painted brightness: a dark sheet keeps the full lift, a light one gets less (never under 40%).
    Test other values with ?mobnightk=slime:.6,mushr:.55 (a third number sets the colour loss: slime:1:.4 is the b475 look) */
-const MNVT={spider:[1,.4],vspider:[1,.4],gwolf:[1,.4],thornw:[.9,.4],slime:[.5,.15],bslime:[.5,.15],mushr:[.45,.15]};
+const MNVT=window.HRM?{spider:[1,.4],vspider:[1,.4],gwolf:[.3,.2],thornw:[.6,.4],slime:[.14,.15],bslime:[.08,.15],mushr:[.06,.15]}:{spider:[1,.4],vspider:[1,.4],gwolf:[1,.4],thornw:[.9,.4],slime:[.5,.15],bslime:[.5,.15],mushr:[.45,.15]};
 try{const q=new URLSearchParams(location.search).get('mobnightk');if(q)for(const e of q.split(',')){const[t,v,d]=e.split(':');if(t&&isFinite(+v))MNVT[t]=[+v,d!=null&&isFinite(+d)?+d:MNVT[t]?MNVT[t][1]:.15]}}catch(e){}
 const MNVL=new Map();
 function mnvType(m,A){const T=MNVT[m.type];if(T)return T;let L=MNVL.get(A.im);
@@ -16882,6 +16964,10 @@ function mnvLit(A,ds,lo=.22,up=0){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.s
     g.putImageData(d,0,0)}catch(e){c=null}
   M.set(key,c);return c}
 const FRG3=FRS.has('G3')?{orc:1,goblin:1,slime:1,bslime:1}:null,FRF=FRS.has('F'),FRFT={fhound:1,fimp:1,lslime:1,salam:1,fspirit:1},FHOLE=[];
+
+/* the grass over a figure's feet (world/cover.js). x,y on tiles; the origin of the canvas is the foot */
+const CVCH=(x0,y0,x1,y1)=>{const cx=Math.floor((x0+OX)/GCH),cy=Math.floor(y0/GCH);if(Math.floor((x1+OX)/GCH)!=cx||Math.floor(y1/GCH)!=cy)return null;const t=GCK.get(gKey(cx,cy));if(!t||!t.c.width)return null;const k=T[id(((x0/HW+y0/HH)/2+(x1/HW+y1/HH)/2)/2|0,((y0/HH-x0/HW)/2+(y1/HH-x1/HW)/2)/2|0)];for(const[a,b]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]])if(T[id((a/HW+b/HH)/2|0,(b/HH-a/HW)/2|0)]!=k)return null;return{c:t.c,s:t.s,x:(x0+OX-cx*GCH)*t.s,y:(y0-cy*GCH)*t.s}};
+function footCover(x,y,r,low){if(!window.COVER||DLAY||x<0||y<0||x>=N||y>=N)return;const[a,b]=iso(x,y);COVER(ctx,a+camX+OX,b+camY,r,T[id(x|0,y|0)],DPR*ZM,low,(p,q,u,v)=>CVCH(p-OX,q,u-OX,v))}
 function drawMobArt(m,A){if(m.st=='chase'){if(window.MSHOT)MSHOT.warm(m,MSK[m.type]);if(window.MGRND)MGRND.warm(m,mobNoSk(m)?null:MSK[m.type])}const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
   figCast(m,m.x,m.y,A.im,A.sx,A.sy,A.w,A.h,-A.fx*sc,-A.fy*sc,A.w*sc,A.h*sc,A.flip,m.dead?Math.max(0,Math.min(1,(m.die-.3)/.25)):1);
   if(m.dead)ctx.globalAlpha*=Math.min(1,m.die/.22);
@@ -16893,16 +16979,16 @@ function drawMobArt(m,A){if(m.st=='chase'){if(window.MSHOT)MSHOT.warm(m,MSK[m.ty
   if(FRG3&&!m.dead&&FRG3[m.type]&&(FRW.cp||(FRW.cp=frZoneW(z=>z=='오크 정찰 야영지')))(m.x,m.y)>.5){/* b493 G3: a slightly firmer contact shadow under these three kinds in the scout camp only */ctx.fillStyle='rgba(12,10,4,.3)';ctx.beginPath();ctx.ellipse(1,0,sw*.82,sw*.27,0,0,6.283);ctx.fill()}
   if(FRF&&NK>.05&&!m.dead&&ISL[id(m.x|0,m.y|0)]==1&&FRFT[m.type]){/* b493 F: fire-island small kinds carry a faint ember light: a small hole in the night map around them, no glow drawn */const[sX,sY]=iso(m.x,m.y);FHOLE.push([sX,sY-sw*.3,Math.max(34,sw*2.4),.7*NK])}
   let nv=MNV&&NK>.05&&!m.dead?NK*mnvK(nvH(m)):0,nT=null;if(nv){nT=mnvType(m,A);nv*=nT[0]}
-  if(nv){ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`;ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
+  if(nv){if(window.HRM){ctx.fillStyle=`rgba(14,18,12,${(.10*nv*gK).toFixed(3)})`}else{ctx.fillStyle=`rgba(0,0,0,${(.34*nv*gK).toFixed(3)})`};ctx.beginPath();ctx.ellipse(1,0,sw*.7,sw*.2,0,0,6.283);ctx.fill()}
   const mfx=A.an=='atk'||m._ft!=null?null:mobMotion(m);
   if(A.flip)ctx.scale(-1,1);const dx=-A.fx*sc,dy=-A.fy*sc,dw=A.w*sc,dh=A.h*sc;
   if(window.FX2&&FX2.l&&m.act)FX2.aura(ctx,m,A,dx,dy,sc);
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
-  /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);
+  /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){rawDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);const _cv=()=>{if(m.dead||m.jz>1)return;footCover(m.x,m.y,Math.max(8,sw*.72),/slime|mushr/.test(m.type))};
   if(window.FX2&&FX2.v&&m.act)FX2.tail(ctx,m,A,dx,dy,sc);
   if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))ctx.drawImage(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
-  ctx.restore();if(mfx)mfx()}
+  if(A.flip)ctx.scale(-1,1);_cv();ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
   /* b273: while its 3D look is still baking (right after login or entering a new area) a monster shows only its shadow, then fades in;
      the old flat 2D drawing is kept only as a fallback if the bake takes too long or 3D is off */
@@ -17253,6 +17339,8 @@ let WASH=null;function wash(){const za=ZG[3]>.01?ZG[3]*(LQ==0?.25:.2)*.6:0,d=NK<
 function draw(){
   if(PERF2.ov){/* whole canvas, edge to edge: the browser then drops the last picture instead of loading it back */ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0b1611';ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
+  /* GR-05 B-320: opt-in, idle-only warmup uses the exact world draw scale. */
+  if(window.DROP3&&DROP3.warm)DROP3.warm(DPR*ZM,started&&!P.dead&&!P.vx&&!P.vy&&!target&&!P.warp&&!P.voy&&!P.raft&&!gJump&&!GJOB&&!GPARK&&time-(P.lastAtk||-9)>3&&frameDt<.025);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP||CRISP&&window.CLARITY){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
   /* the ground waits (at most 5 s after load) for its photo textures; a quick auto-login must not bake it without them */
   if(!GINIT&&started&&(GTX.n>=8||performance.now()>5000))groundInit();

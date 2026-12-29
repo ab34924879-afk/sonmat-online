@@ -43,7 +43,7 @@ module.exports=async function lan(o={}){const dir=o.dir||path.join(process.cwd()
     }catch(e){try{J(r,400,{error:String(e.message||e)})}catch(x){}}})});
   /* 게임 서버로 가는 연결은 그대로 잇는다: 주소와 방화벽 허용이 하나면 된다 */
   srv.on('upgrade',(q,s,head)=>{const t=net.connect(S.port,'127.0.0.1',()=>{t.write(`${q.method} / HTTP/1.1\r\n`+Object.entries(q.headers).filter(([k])=>k!=='x-forwarded-for').map(([k,v])=>`${k}: ${v}`).join('\r\n')+`\r\nx-forwarded-for: ${q.socket.remoteAddress}\r\n\r\n`);if(head.length)t.write(head);s.setNoDelay(true);t.setNoDelay(true);s.pipe(t).pipe(s)});const end=()=>{s.destroy();t.destroy()};for(const x of[s,t]){x.on('error',end);x.on('close',end)}});
-  await new Promise((ok,no)=>{srv.on('error',no);srv.listen(o.port??8080,'0.0.0.0',ok)});
+  await new Promise((ok,no)=>{srv.on('error',no);srv.listen(o.port??8080,o.host||'0.0.0.0',ok)});
   return{port:srv.address().port,pw,room,store:st,rec:R,urls:()=>addrs().map(a=>`http://${a}:${srv.address().port}`),async close(){R.close();await S.close();srv.closeAllConnections();srv.close();st.close()}}};
 /* 휴대폰이 들어올 주소: 공유기 주소를 먼저, 가상 랜은 뒤로 */
 /* 공유가 켜지는 집 안 주소만 알려 준다 (world/shared.js의 HOME과 같은 규칙). 다른 주소로 열면 게임은 열려도 몬스터 공유가 꺼진다 */const HOME=/^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+$/;

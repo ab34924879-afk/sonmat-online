@@ -1301,6 +1301,13 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
     <button class="go" id="revBtn">마을에서 부활</button>
   </div>
 </div>
+<div class="ov" id="tabOv" hidden style="z-index:9999">
+  <div class="box">
+    <h2>다른 창에서 접속했습니다</h2>
+    <p class="sub">같은 캐릭터를 다른 창이나 탭에서 열어 이 창은 멈췄습니다.</p>
+    <button class="go" id="tabGo">이 창에서 이어 하기</button>
+  </div>
+</div>
 
 </div>
 <script>window.__errs=[];window.__INT={on:false,n:null};addEventListener('error',e=>{if(window.__errs.length<5)window.__errs.push(String(e.message||'').slice(0,90)+' @'+String(e.lineno||''))});/* three.js r149, MIT License, https://threejs.org */
@@ -9107,6 +9114,16 @@ const BANKK='gold:',isBank=x=>typeof x=='string'&&x.startsWith(BANKK),bankIn=a=>
 const CONK='cons:',isTok=x=>isBank(x)||typeof x=='string'&&x.startsWith(CONK),consIn=a=>{const o={};for(const x of Array.isArray(a)?a:[])if(typeof x=='string'&&x.startsWith(CONK)){const[,k,c]=x.split(':'),n=Math.floor(+c);if(k&&n>0&&Number.isSafeInteger(n))o[k]=(o[k]||0)+n}return o},
   storeOut=()=>(P.store||[]).concat(Object.keys(P.sc||{}).filter(k=>P.sc[k]>0).map(k=>CONK+k+':'+P.sc[k]),P.bank>0?[BANKK+P.bank]:[]);
 function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots});localStorage.setItem(SKEY,JSON.stringify(o))}
+/* B-319: one character, one tab. Every tab of a browser shares the stored box, but each keeps its own copy of the hero in memory, so a tab left open from before
+   used to write its old XP, gold and gear over what another tab had saved since. The tab that loads a character last owns it (af-tab); a tab writes only while it
+   is still the owner and what is stored is something it read or wrote itself (any of the last 500, kept as short hashes: two tabs with two characters rewrite the same box, and one can put back a slightly older copy of the other's). Once it is not, it never writes again */
+const TAB=(()=>{const K='af-tab:'+(ACCT||'')+':'+SLOT,me=Date.now().toString(36)+Math.random().toString(36).slice(2);const mine=new Set();let own=false,lost=false,cb=null;
+  const hs=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return s.length+'.'+a+'.'+b},cur=b=>JSON.stringify((b||readBox()).slots[SLOT]),
+    add=s=>{const k=hs(s);mine.delete(k);mine.add(k);if(mine.size>500)mine.delete(mine.values().next().value)};
+  const stale=b=>{if(SLOT==null||lost)return lost;let o=null,c;try{o=localStorage.getItem(K);c=cur(b)}catch(e){return false}
+    if(own&&o!=null&&o!==me||!mine.has(hs(c))&&!(c=='null'&&o==null)/* this browser's storage was cleared: save again as before */){lost=true;if(cb)cb()}return lost};
+  if(SLOT!=null){try{localStorage.setItem(K,me);own=true}catch(e){}add(cur());addEventListener('storage',()=>stale())}
+  return{stale,wrote(s){add(JSON.stringify(s))},get lost(){return lost},set onlost(f){cb=f;if(lost)f()}}})();
 /* cloud save: Firebase Auth (email/password) + Firestore over plain REST, so PC and phone share one account.
    Stays off until FB.apiKey and FB.projectId are filled in; then the game still keeps a local copy and works offline. */
 const CLOUD=(()=>{
@@ -9125,9 +9142,18 @@ const CLOUD=(()=>{
   /* b565: the server may have taken a save although its answer never came back. The last few saves sent without an answer are remembered (short hashes),
      so finding that very save on the server is not mistaken for another device: no reload, nothing played since is lost */
   const hash=raw=>{let a=5381,b=52711;for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return raw.length.toString(36)+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
-  const tried=id=>{try{const a=JSON.parse(LS.getItem('af-ctry:'+id)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
-  const setTried=(id,raw)=>{try{if(raw==null)LS.removeItem('af-ctry:'+id);else{const h=hash(raw);LS.setItem('af-ctry:'+id,JSON.stringify([...tried(id).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
-  const ours=(id,c)=>{const a=tried(id);return!!(c&&c.raw&&a.length&&a.includes(hash(c.raw)))};
+  /* B-319: one list per character slot, so two tabs with two characters never write over each other's list; what counts as ours is all of them together.
+     Each is kept with the base it was sent on and counts only while base is still that one: once a save is confirmed base moves on, so the same content
+     turning up again later under a new version is another device's and goes the usual conflict way */
+  const TK=[null,0,1,2].map(k=>k==null?'':':'+k),list=k=>{try{const a=JSON.parse(LS.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const tried=id=>TK.flatMap(k=>list('af-ctry:'+id+k));
+  const setTried=(id,raw,b)=>{try{if(raw==null)for(const k of TK)LS.removeItem('af-ctry:'+id+k);else{const h=hash(raw)+'|'+(b||''),k='af-ctry:'+id+(SLOT==null?'':':'+SLOT);LS.setItem(k,JSON.stringify([...list(k).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
+  const ours=(id,c)=>{if(!c||!c.raw)return false;const a=tried(id),x=hash(c.raw);return a.includes(x+'|'+(base(id)||''))||a.includes(x)/* kept without a base by build 699 or older */};
+  /* the older kind goes at the first confirmed save, as those builds did */
+  const dropOld=id=>{try{const k='af-ctry:'+id,a=list(k);if(a.some(x=>!String(x).includes('|')))LS.setItem(k,JSON.stringify(a.filter(x=>String(x).includes('|'))))}catch(e){}};
+  /* A read can confirm a lost write too. Legacy markers have no base, so
+     consume them before advancing it, even if a later retry never succeeds. */
+  const confirmRead=(id,ut)=>{dropOld(id);setBase(id,ut)};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
@@ -9143,7 +9169,7 @@ const CLOUD=(()=>{
       let v='none';if(r.ok){const j=await r.json();v=j.fields&&j.fields.seed&&j.fields.seed.stringValue||'none'}else if(r.status!=404&&r.status!=403)return false;LS.setItem(k,v);return v!=had}catch(e){return false}};
   /* no seed yet: look again shortly after a save reached the server (that save makes the server create it), then every 10 minutes */
   let growN=0;const growSoon=()=>{if(!on||!S||growN>1&&Date.now()-growT<600000)return;const h=LS.getItem('af-grow:'+S.id);if(h&&h!='none')return;growN++;growT=Date.now();setTimeout(()=>grow().then(ok=>ok&&hooks.grown&&hooks.grown()),6000)};
-  let busy=false,timer=0,due=0,halted=false,last=0;const hooks={conflict:null,saved:null,expired:null};
+  let busy=false,timer=0,due=0,halted=false,quit=false,last=0;const hooks={conflict:null,saved:null,expired:null};
   /* what counts as progress: everything but buff timers and facing. b375: position counts too (rounded to the whole tile), so after a crash or a killed app
      the server still has where you were; a game left standing still on another screen sends nothing */
   const sp=o=>{if(o&&o.pos)o.pos={x:Math.round(o.pos.x),y:Math.round(o.pos.y)};if(o)delete o.buffs};
@@ -9154,40 +9180,47 @@ const CLOUD=(()=>{
   const seen=raw=>{sent=sig(raw);sentC=sigC(raw)};
   /* a save asked for while one is on the way waits for it, then goes out right after (logging out mid-send no longer drops the last bit) */
   let inflight=Promise.resolve(),done=()=>{};
-  /* write only if the server copy is still the one this device last saw; otherwise another device played in between */
-  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,raw=LS.getItem(SKEY0+':'+id);if(!raw||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
-    try{const send=async()=>{const b=base(id),q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
+  /* write only if the server copy is still the one this device last saw; otherwise another device played in between.
+     B-319: the box holds all characters of the account and two tabs may play two of them, so another tab of this browser can get its save in while this one is on
+     the way. Its box and its base are therefore always read together, right before each send: a refused box is never sent again as it was, the newest one goes instead */
+  const REF=/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/;
+  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,key=SKEY0+':'+id;if(!LS.getItem(key)||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
+    try{let raw,b,r;const send=async()=>{raw=LS.getItem(key);b=base(id);if(!raw)throw new Error('NO_BOX');const q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
-        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
-      let r=await send();
-      if(!r.ok){let e=await fail(r);if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){
-          const c=await pull();if(ours(id,c)){setBase(id,c.ut);r=await send();if(!r.ok)e=await fail(r)}
-          if(!r.ok&&/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(e.st)){halted=true;hooks.conflict&&hooks.conflict()}}
-        if(!r.ok)throw e}
-      const j=await r.json();setBase(id,j.updateTime);setTried(id,null);seen(raw);if(LS.getItem(SKEY0+':'+id)===raw)LS.removeItem('af-cdirty:'+id);last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
+        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw,b);return p};
+      for(let n=0;;n++){r=await send();if(r.ok)break;const e=await fail(r);if(!REF.test(e.st))throw e;if(quit)return false;
+        /* base moved since the send: another tab's save got there first, so try again with what is stored now. Not moved: ask the server whose save it holds */
+        if(base(id)===b){const c=await pull();if(quit)return false;if(base(id)===b){if(ours(id,c))confirmRead(id,c.ut);else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
+        if(n>=7)throw e/* still unsent: the next save() asks again */}
+      const j=await r.json(),b1=base(id);
+      /* an answer that comes late, after another tab already built on this save, must not move base back or call newer progress sent */
+      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);dropOld(id);seen(raw);if(LS.getItem(key)===raw)LS.removeItem('af-cdirty:'+id)}
+      last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
     const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
   /* after login: decide which copy wins, then make both sides equal */
-  const sync=async id=>{const key=SKEY0+':'+id,local=LS.getItem(key),c=await pull();
+  const sync=async(id,n=0)=>{const key=SKEY0+':'+id,local=LS.getItem(key),b0=base(id),c=await pull();
+    /* B-319: another tab saved while this was read: look again. Still so after six reads: leave everything as it is and ask to sign in again */
+    if(base(id)!==b0||LS.getItem(key)!==local){if(n<5)return sync(id,n+1);throw new Error('SYNC_BUSY')}
     if(!c||!c.raw){setBase(id,c&&c.ut);if(local){LS.setItem('af-cdirty:'+id,'1');await push()}return local?'up':'new'}
-    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))setBase(id,c.ut);/* our own save, whose answer was lost */
+    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))confirmRead(id,c.ut);/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){await push();return'up'}/* played offline here and nobody touched the server since */
     if(local&&local!==c.raw)LS.setItem(key+':backup',local);
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
   /* when the game comes back to the front: if another device saved meanwhile, load that instead of overwriting it */
   const check=async()=>{if(!on||!S||busy||halted)return null;const id=S.id,b0=base(id);try{const c=await pull();/* a save of our own went out while this was read: look again next time */if(busy||halted||!S||S.id!==id||base(id)!==b0)return null;
-    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){setBase(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
+    if(c&&c.raw&&c.ut!=b0){if(ours(id,c)){confirmRead(id,c.ut);return null}halted=true;return c}}catch(e){}return null};
   const take=c=>{const key=SKEY0+':'+S.id,local=LS.getItem(key);if(local&&local!==c.raw)LS.setItem(key+':backup',local);LS.setItem(key,c.raw);setBase(S.id,c.ut);setTried(S.id,null);seen(c.raw);LS.removeItem('af-cdirty:'+S.id)};
   /* b375: refresh the sign-in a few minutes early in the background: a save sent while the app is closing then goes out at once */
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);
   /* back online after a dropped connection: send what was kept on this device */
   addEventListener('online',()=>{if(on&&S&&dirty(S.id))setTimeout(()=>push(),1500)});
-  const grab=async()=>{try{const c=await pull();if(c&&c.raw){take(c);return true}}catch(e){}return false};
+  const grab=async()=>{try{const b0=base(S.id),c=await pull();if(!quit&&base(S.id)!==b0)return true;/* B-319: another tab already loaded it */if(!quit&&c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,grab,grow,adopt,mail,pwx,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,/* B-319: another tab took over: this one leaves the stored box and the server alone */stop(){halted=quit=true},out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.
@@ -9234,7 +9267,7 @@ const RC=(()=>{
     try{await put(r,em,await seal(c,CLOUD.pwx(nw)))}catch(e){}return u};
   const msg=e=>{const m=String(e&&e.message||'');
     if(e instanceof TypeError&&!/decrypt/i.test(m))return'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요';
-    if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
+    if(m=='SYNC_BUSY')return'다른 창에서 이 계정으로 저장하고 있어요. 잠시 뒤 다시 로그인해 주세요. 기록은 그대로 있어요';if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
     if(m=='RC_STALE')return'이 복구 코드는 비밀번호를 바꾸기 전에 만든 코드라 쓸 수 없어요. 가장 최근에 받은 코드를 넣어 주세요';
     if(/^RC_SAVE/.test(m))return'복구 코드를 서버에 저장하지 못했어요 (관리자에게 알려 주세요)';
     if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';if(/WEAK_PASSWORD/.test(m))return'비밀번호가 너무 짧아요';
@@ -9510,7 +9543,7 @@ function lostAdd(k,why){if(!k)return;P.lost=P.lost||[];P.lost.unshift({k,why,t:D
 P.hp=maxHp();P.mp=maxMp();
 try{if(window.KSPR&&SLOT!=null&&P.cls)KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq},1)}catch(e){}/* b449: your hero's drawn set (with its weapon) starts loading now */
 /* b343: a hero logs back in with the HP and MP they logged out with; one who logged out while fallen wakes in the village as from revive() (the MP saved while fallen is what was left at the fall) */
-try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='number'){if(s.hp<=0){P.hp=reviveHp();P.mp=reviveMp(s.mp)}else{P.hp=Math.min(maxHp(),Math.max(1,s.hp));P.mp=Math.min(maxMp(),Math.max(0,+s.mp||0))}}}catch(e){}
+try{const s=SLOT==null?null:readBox().slots[SLOT];if(s&&s.lv&&typeof s.hp=='number'){if(s.hp<=0){/* B-315: the XP a fall costs is taken here too, once: reloading at the death window used to skip it */P.xp-=P.fellXp=deathLoss();P.fell=1;P.hp=reviveHp();P.mp=reviveMp(s.mp)}else{P.hp=Math.min(maxHp(),Math.max(1,s.hp));P.mp=Math.min(maxMp(),Math.max(0,+s.mp||0))}}}catch(e){}
 /* movement speed: base x multiplier. Buffs (e.g. a future speed potion: addBuff('speed',1.3,300)) change P.spdMul. */
 P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.spot||0;
 /* each speed potion adds 5 minutes, stacking up to 6 potions = 30 minutes; the bonus itself stays +15% */
@@ -9571,7 +9604,7 @@ const BOOSTFX=(()=>{let S=null,C=null;
 const BASE_SPEED=1/.64,WALK_REF=3.3*.85,moveSpeed=()=>BASE_SPEED*P.spdMul*(P.mvMul||1)*(window.SK40?SK40.mv():1)*(window.KN5?KN5.mv():1);
 function addBuff(kind,mul,sec){if(window.DUEL)DUEL.cast('buff',kind);P.buffs=P.buffs.filter(b=>b.kind!=kind);P.buffs.push({kind,mul,t:sec})}
 function tickBuffs(dt){let m=1,mv=1;for(const b of P.buffs){b.t-=dt;if(b.t<=0)continue;if(b.kind=='speed'||b.kind=='boost')m*=b.mul;else if(b.kind=='gale'||b.kind=='curse')mv*=b.mul}P.buffs=P.buffs.filter(b=>b.t>0);P.spdMul=m;P.mvMul=mv;for(const k in P.cds)P.cds[k]=Math.max(0,P.cds[k]-dt)}
-function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
+function save(){if(SLOT==null)return;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{const bx=readBox();if(TAB.stale(bx))return;bx.slots[SLOT]=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});writeBox(bx);TAB.wrote(bx.slots[SLOT]);if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName()}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -9654,7 +9687,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)setTimeout(loose,k*170);return}
+    P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead&&!P.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)later(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
@@ -9840,7 +9873,7 @@ const RESPF=.5;function kill(m){
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다.${pxg>0?` 경험치 +${fmtN(pxg)}`:''}`);
-  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');P.hp=maxHp();P.mp=maxMp();lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
+  while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');if(!P.dead){P.hp=maxHp();P.mp=maxMp()}/* a spell still falling can bring a level to a fallen hero, not life */lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
     for(let k=0;k<24;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/24*6.28)*2.2,vy:Math.sin(k/24*6.28)*2.2,z:4,vz:60,t:0,life:.9,col:'#ffd23f'})}
   save()
 }
@@ -10037,10 +10070,10 @@ const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};l
   roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
   /* 글자 없이 소리만(빌드 701, 운영자 요청). 여러 마리에게 둘러싸여도 1초에 한 번 */
   show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;SND.play('miss')}};return M})();
-function hurt(m,k=1,mag=0,sure=0){if(P.voy)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
+function hurt(m,k=1,mag=0,sure=0){if(P.voy||P.dead)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
   let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
-  if(P.hp<=0){P.hp=0;P.dead=true;SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');setTimeout(()=>{const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
+  if(P.hp<=0){P.hp=0;P.dead=true;endActs();SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');save();/* B-316: the fall is on record at once, with the XP gained up to it, even if the browser is closed by force */setTimeout(()=>{if(!P.dead)return;const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
 }
 /* where a fallen hero wakes: the nearest village on the same land (in a dungeon, the land its entrance is on).
    솔빛 섬 -> 솔빛 마을, 화염의 섬 -> 잿불 마을, 서리 왕국 -> 서리성 마을, the mainland -> 여명의 마을 or 바람항, whichever is closer */
@@ -10053,7 +10086,14 @@ function reviveHp(){return Math.max(1,Math.ceil(maxHp()/3))}
    than it was at the fall (cur). From level 10: 10% of the current XP is lost and MP is a third, as before */
 function deathLoss(){return P.lv<DLOSS_LV||P.lv>LVCAP?0:Math.floor(P.xp*GROW.loss(P.lv))}
 function reviveMp(cur){const v=Math.ceil(maxMp()/3);return P.lv<DLOSS_LV?Math.min(v,Math.max(0,+cur||0)):v}
+/* B-314: what the fallen hero had begun ends with the fall. update() does not run the moving skills while the hero is down, so a lunge cut
+   short used to stay as it was and run on from the village. LIFE counts revivals: a blow, arrow or spell timed before one never lands after it */
+let LIFE=0;
+const later=(f,ms)=>{const n=LIFE;setTimeout(()=>{if(n===LIFE)f()},ms)};
+function endActs(){DASH.stop();KN.stop();if(window.SK40)SK40.stop();BLOWQ=[];skBuf=null;atkNext=mOnce=mPress=null;P.skQ=null;P.talk=null;P.warp=null;P.vx=P.vy=0}
 function revive(){
+  if(!P.dead)return;/* one fall costs once */
+  LIFE++;endActs();proj.length=0;for(let i=skfx.length-1;i>=0;i--)if(skfx[i].k=='farrow')skfx.splice(i,1);
   const lost=deathLoss();P.xp-=lost;P.dead=false;P.hp=reviveHp();P.mp=reviveMp(P.mp);const sp=reviveSpot();setLayer(0);{const f=freeNear(sp.x,sp.y);P.x=f.x;P.y=f.y}
   for(const m of mobs){m.aggro=false;if(m.st=='chase')m.st='return'}
   $('deadOv').hidden=true;log(`${sp.n}에서 부활했습니다.${lost?` 경험치 -${lost}`:''}`);save()
@@ -10738,7 +10778,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
   const claimLegacy=id=>{const old=localStorage.getItem(SKEY0);if(old&&!localStorage.getItem('ashen-frontier-legacy-claimed')&&!localStorage.getItem(SKEY0+':'+id)){localStorage.setItem(SKEY0+':'+id,old);localStorage.setItem('ashen-frontier-legacy-claimed',id)}};
   const errMsg=er=>{const m=String(er&&er.message||''),st=er&&er.st||'';
     if(/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(m))return'아이디 또는 비밀번호가 맞지 않아요. 처음이라면 회원가입을 눌러 주세요';
-    if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
+    if(m=='SYNC_BUSY')return'다른 창에서 이 계정으로 저장하고 있어요. 잠시 뒤 다시 로그인해 주세요. 기록은 그대로 있어요';if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
     if(/USER_DISABLED/.test(m))return'사용이 막힌 계정이에요';if(/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND|API key/i.test(m))return'서버 로그인 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';
     if(/PERMISSION_DENIED|NOT_FOUND/.test(st))return'서버 저장소 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';return'서버 오류: '+m};
   const btns=on=>['lgIn','lgNew','lgFind','rcGo','rcBack'].forEach(k=>$(k).disabled=on);
@@ -10805,6 +10845,11 @@ if(CLOUD.on&&ACCT&&CLOUD.S){const swap=msgT=>{started=false;toast(msgT);setTimeo
   CLOUD.hooks.grown=hpSettle;CLOUD.grow().then(hpSettle);
   const look=()=>CLOUD.check().then(c=>{if(c){CLOUD.take(c);swap('다른 기기에서 진행한 기록을 불러옵니다')}});look();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(()=>{if(!document.hidden)look()},45000)}
+/* B-319: this tab stops and says so; it goes on only when asked, by loading the newest save */
+TAB.onlost=()=>{started=false;CLOUD.stop();keys.clear();try{SND.pause()}catch(e){}$('tabOv').hidden=false;const g=$('tabGo');g.onclick=()=>hardReload();g.focus();
+  /* the game's own shortcuts stay quiet behind the notice; Enter and Space still press the button */
+  addEventListener('keydown',e=>{e.stopImmediatePropagation();if(e.code=='Tab')e.preventDefault()},true)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)TAB.stale()});
 $('goBtn').onclick=begin;$('revBtn').onclick=revive;
 /* character select: shown after login until a slot is picked; picking reloads into that character */
 
@@ -11178,8 +11223,8 @@ const TUTAPI={P:()=>P,target:()=>target,ui:()=>uiOpen,started:()=>started,mobs:(
   scr:(x,y)=>{const r=cv.getBoundingClientRect(),[X,Y]=iso(x,y);return[r.left+X*ZM,r.top+Y*ZM]},
   /* 솔빛 마을: centre, palisade radius and the gateways (road tiles through the palisade ring), so the guide arrow leads out by a road, not into the fence */
   town:{x:C,y:C,r:VR},gates:(()=>{let G=null;return()=>{if(G)return G;G=[];for(let j=Math.floor(C-VR-2);j<=C+VR+2;j++)for(let i=Math.floor(C-VR-2);i<=C+VR+2;i++){const d=Math.hypot(i+.5-C,j+.5-C);if(d>=VR&&d<VR+1&&T[id(i,j)]==DIRT)G.push({x:i+.5,y:j+.5})}return G}})()};
-function begin(){if(started||!ACCT)return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
-  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
+function begin(){if(started||!ACCT||TAB.stale())return;SND.init();if(document.body.classList.contains('touch')&&innerWidth>innerHeight&&!fsEl())goFull(true,true);const nv=cleanName($('nameIn').value);if(nv&&badName(nv)){toast('욕설이나 나쁜 말이 들어간 이름은 쓸 수 없어요');$('nameIn').focus();return}if(nv&&/[ㄱ-ㅎㅏ-ㅣ]/.test(nv)){toast('이름은 완성된 글자로만 지을 수 있어요 (예: 리온)');$('nameIn').focus();return}
+  P.nm=nv||P.nm||defName();if(nameW(P.nm)<2)P.nm=defName();let had=null;{try{had=SLOT==null?null:readBox().slots[SLOT]}catch(e){}if(!(had&&had.lv))P.tut=1}const fresh=!(had&&had.lv);sessionStorage.removeItem('af-create');started=true;setName();save();if(P.fell){P.fell=0;log(`쓰러진 채 게임을 나가서 마을에서 깨어났습니다.${P.fellXp?` 경험치 -${P.fellXp}`:''}`,'#ff8a7a')}try{window.TUT&&TUT.init(TUTAPI)}catch(e){}$('start').hidden=true;if(fresh&&window.startWorldLoading){window.startWorldLoading('솔빛 마을');waitWorldLoading()}setTimeout(()=>{warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY},60);cv.focus?.();
   /* b526: the village greeting is for a new hero; one who comes back is told where they are */
   log(had&&had.lv?`${zoneOf(P.x,P.y)}에서 모험을 이어 갑니다.${P.frostOut?' 서리 왕국은 아직 열리지 않아 여명의 마을로 모셨어요.':''}`:'초보자 마을 솔빛에 도착했습니다. 무기 상점·방어구 상점·약초상에서 장비와 물약을 살 수 있어요.','#f4d27a');
   /* b683: cut off during the first crossing (the save already stands on the mainland): the parting gift is still given, once */
@@ -12382,7 +12427,9 @@ const DASH=(()=>{
         lights.push([X,Y-20,80*a,'255,210,140',.4*a])}
       else if(f.k=='w'){/* the run's wake: a fading line of air along the path */const a=1-u,[X0,Y0]=iso(f.x-f.ux*f.len,f.y-f.uy*f.len),g=ctx.createLinearGradient(X0,Y0,X,Y);g.addColorStop(0,'rgba(180,215,255,0)');g.addColorStop(1,`rgba(220,240,255,${.35*a})`);ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=4*a;ctx.beginPath();ctx.moveTo(X0,Y0-20);ctx.lineTo(X,Y-20);ctx.stroke()}}
     ctx.restore()}
-  return{go,busy,step,ghosts,draw,info}})();
+  /* ends a lunge where it is: no more way to go, no blow at the end (B-314) */
+  const stop=()=>{if(D){D=null;P.lean=0}};
+  return{go,busy,step,stop,ghosts,draw,info}})();
 /* 여명기사 기술 두 가지 + 별술사 버프 (KN)
    여명 회전베기 (sk:whirl): the knight plants its feet and spins one and a half turns with two sweeping cuts,
      hitting every monster within 2 tiles twice (x0.9 then x0.7). MP 6 · 7 s cooldown · learned from the skill merchant at Lv 10.
@@ -12499,7 +12546,8 @@ const KN=(()=>{
       else if(f.k=='c'){const a=1-u,L=15+u*9;ctx.save();ctx.translate(X,Y-22);ctx.rotate(f.a);ctx.globalAlpha=1;ctx.strokeStyle=`rgba(255,205,140,${.45*a})`;ctx.lineWidth=5*a+1;ctx.beginPath();ctx.moveTo(-L,0);ctx.lineTo(L,0);ctx.stroke();
         ctx.strokeStyle=`rgba(255,255,245,${.95*a})`;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-L*.9,0);ctx.lineTo(L*.9,0);ctx.stroke();ctx.globalAlpha=.8*a;ctx.drawImage(s.glow,-9,-9,18,18);ctx.restore()}}
     ctx.restore()}
-  return{whirlInfo,dawnInfo,starInfo,busy,step,back,front,draw}})();
+  const stop=()=>{if(W){P.fx=W.fx;P.fy=W.fy;W=null}};
+  return{whirlInfo,dawnInfo,starInfo,busy,step,stop,back,front,draw}})();
 function drawSkFx(){if(!skfx.length)return;const dt=frameDt;ctx.save();
   for(let i=skfx.length-1;i>=0;i--){const f=skfx[i];f.t+=dt;if(f.t<0)continue;if(f.k=='farrow'&&!f.done&&f.t>f.life)f.t=f.life-.001;if(f.t>f.life){if(f.k=='arrow'){skfx.push({k:'burst',x:f.x,y:f.y,t:0,life:.3,c:'160,235,255',n:LQ>=2?4:7});if(R()<.35)skfx.push({k:'ring',x:f.x,y:f.y,R:.45,t:0,life:.25,c:'190,255,240'})}skfx.splice(i,1);continue}
     const u=f.t/f.life;if(f.fp){f.x=P.x;f.y=P.y}const[X,Y]=iso(f.x,f.y);ctx.globalCompositeOperation='lighter';
@@ -12603,9 +12651,9 @@ function doRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:rain')){to
   if(!free&&P.cds['sk:rain']>0)return;if(P.mp<20){return}
   const rg=rangeP()+.8,m=pickT(rg,true);if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
   P.mp-=20;if(!free)P.cds['sk:rain']=6;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('bow');const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('rain',2.3):2.3;
-  for(let w=0;w<3;w++)setTimeout(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
+  for(let w=0;w<3;w++)later(()=>{SND.play('bow');const nA=LQ>=2?7:MOBILE?10:14;for(let k=0;k<nA;k++){const a=R()*6.283,r=Math.sqrt(R())*RR;skfx.push({k:'arrow',x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:-R()*.12,life:.26+R()*.06,dx:-.35+R()*.1})}
     skfx.push({k:'ring',x:cx,y:cy,R:RR,t:-.28,life:.45,c:'140,225,255'});
-    setTimeout(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
+    later(()=>{for(const q of FOES())if(!q.dead&&Math.hypot(q.x-cx,q.y-cy)<RR)hit(q,.6)},300)},w*260)}
 function doFArrow(free){if(!started||P.dead||P.voy)return;if(!knows('sk:farrow')){toast('스킬 상인에게서 배워야 해요');return}if(wKind()!='staff'){float(P.x,P.y,'지팡이 필요','#ddd');return}
   if(!free&&P.cds['sk:farrow']>0)return;if(P.mp<18){return}
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
@@ -12635,7 +12683,7 @@ function doThunder(free){if(!started||P.dead||P.voy)return;if(!knows('sk:thunder
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
   P.mp-=25;if(!free)P.cds['sk:thunder']=6;P.shotT=.45;P.cv='cB';faceTo(m);setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'150,210,255',fp:1,s:.7});
   const n=m.duel?3:1,mult=m.duel?.7:3.6;
-  for(let w=0;w<n;w++)setTimeout(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
+  for(let w=0;w<n;w++)later(()=>{if(!started||m.dead)return;TBFX.spear(m.x,m.y);
       SND.play('spThunder',{ns:'thunder'});shake=Math.max(shake||0,.22);flashT=window.HITFEEL?.05:.12;
       hit(m,mult,SPDICE.thunder);skfx.push({k:'zap',m,x:m.x,y:m.y,t:0,life:.4});
       if(LQ<2)for(let k=0;k<(MOBILE?6:12);k++){const a=R()*6.283;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*(2+R()*3),vy:Math.sin(a)*(2+R()*3),z:4,vz:50+R()*70,t:0,life:.4,ln:true,col:k%2?'#bfe6ff':'#ffffff'})}},180+w*300)}
@@ -12646,12 +12694,12 @@ function doBRain(free){if(!started||P.dead||P.voy)return;if(!knows('sk:brain')){
   const m=spellPick();if(m===false)return;/* an area spell needs no target: with none it lands a little ahead, where you face */const A=m||aheadPt(3.2);
   P.mp-=45;if(!free)P.cds['sk:brain']=12;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge',{ns:'charge'});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.5,c:'170,200,255',fp:1,s:.9,f2:1});void 0;const cx=A.x,cy=A.y,RR=window.SK40?SK40.r('brain',3.4):3.4;
   skfx.push({k:'storm',x:cx,y:cy,R:RR,t:0,life:3});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'140,200,255',fp:1,f2:2});skfx.push({k:'ring',x:cx,y:cy,R:RR,t:0,life:.6,c:'130,200,255',f2:2});
-  const waves=10;for(let w=0;w<waves;w++)setTimeout(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
+  const waves=10;for(let w=0;w<waves;w++)later(()=>{if(!started)return;const nB=LQ>=2?1:(w%3==0?3:2);
     for(let k=0;k<nB;k++){/* aim most bolts at monsters in the area, the rest anywhere inside the ring */const near=FOES().filter(q=>!q.dead&&!calm(q)&&Math.hypot(q.x-cx,q.y-cy)<RR);let bx,by;
       if(near.length&&R()<.7){const q=near[Math.floor(R()*near.length)];bx=q.x+(R()-.5)*.5;by=q.y+(R()-.5)*.5}else{const a=R()*6.283,r=Math.sqrt(R())*RR;bx=cx+Math.cos(a)*r;by=cy+Math.sin(a)*r}
       /* drawn landing point: pulled inside the circle when the aimed spot falls past its edge (the hit test below keeps bx, by) */const bd=Math.hypot(bx-cx,by-cy),bq=Math.min(1,RR*.9/(bd||1));
       skfx.push({k:'tbolt',x:cx+(bx-cx)*bq,y:cy+(by-cy)*bq,lim:{x:cx,y:cy,R:RR},t:-k*.05,life:.45,big:k==0&&w%3==0?1:0});
-      setTimeout(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
+      later(()=>{for(const q of FOES())if(!q.dead&&!calm(q)&&Math.hypot(q.x-bx,q.y-by)<.95&&Math.hypot(q.x-cx,q.y-cy)<=RR/* only inside the drawn circle (B-117) */){hit(q,.42,SPDICE.brain);if(!skfx.some(z=>z.k=='zap'&&z.m===q&&z.t<.2))skfx.push({k:'zap',m:q,x:q.x,y:q.y,t:0,life:.4})}},k*50)}
     SND.play('spThunder',{ns:'thunder'});shake=Math.max(shake||0,.1);flashT=Math.max(flashT||0,.06)},250+w*240)}
 const buffOn=k=>P.buffs&&P.buffs.some(b=>b.kind==k&&b.t>0);
 function elfBuff(k,mp,nm,col,c2){if(!started||P.dead)return false;if(!knows(k)){toast('스킬 상인에게서 배워야 해요');return false}if(P.mp<mp){return false}
@@ -12819,7 +12867,7 @@ function guard(d,m){if(duel())return d;
 const mv=()=>WIND>0&&!duel()?1.15:1,slow=m=>m.slowU>time?.7:1;
 
 /* ---------- per step ---------- */
-const busy=()=>!!(AIM||MV);
+const busy=()=>!!(AIM||MV),stop=()=>{SH=EV=AIM=MV=null};
 function step(dt){if(!started)return;
   if(on()&&(!seen||seen.lv!=P.lv||seen.cls!=P.cls)){grant();seen={lv:P.lv,cls:P.cls}}
   if(WIND>0)WIND-=dt;if(windCd>0)windCd-=dt;if(IRON>0)IRON-=dt;
@@ -12946,7 +12994,7 @@ function init(){icons();for(const k in INFO){const[name,short,desc,use]=INFO[k];
   const st=document.createElement('style');st.textContent='#skL .bkH{margin:10px 0 4px}#skL .bkB{flex:none;align-self:center}';document.head.appendChild(st);
   /* a hero just being made: its slot is still empty. Every hero saved before keeps the old way */
   if(SLOT!=null&&P.lv==1&&!P.learn.length&&!P.xp){const s=readBox().slots[SLOT];if(!s||!s.lv)P.learn.push('m:sk40')}}
-return{ADV,NEW,AUTO,BOOK,PASS,init,on,mine,own,r,vis,rows,shopNote,study,kill,guard,mv,slow,step,busy,back:backLocal,front:frontLocal,draw,count}})();
+return{ADV,NEW,AUTO,BOOK,PASS,init,on,mine,own,r,vis,rows,shopNote,study,kill,guard,mv,slow,step,busy,stop,back:backLocal,front:frontLocal,draw,count}})();
 
 /* 손맛 온라인 · 2차 전직 (빌드 359)
    레벨 40에(빌드 577까지는 30) 1차 직업마다 빛과 어둠 두 갈래 중 하나를 고릅니다. 1차 때 배운 스킬은 그대로 쓰고, 갈래 전용 스킬 2개가 더해져요.
@@ -13113,27 +13161,27 @@ function kd2(){buff('sk:kd2','j2pact',20,'어둠의 계약','#ff8a9a','200,40,70
 /* 은빛매 */
 function el1(free){if(!need('sk:el1','bow'))return;if(!free&&P.cds['sk:el1']>0)return;if(P.mp<22)return;
   const m=target&&!target.dead&&Math.hypot(target.x-P.x,target.y-P.y)<rangeP()+2.5?target:null;if(m)faceTo(m);P.mp-=22;if(!free)P.cds['sk:el1']=6;P.shotT=.4;P.cv='';SND.play('bow');
-  const[fx,fy]=face(),L=rangeP()+2.5;let n=0;for(const q of FOES()){if(q.dead||calm(q))continue;const dx=q.x-P.x,dy=q.y-P.y,a=dx*fx+dy*fy,pr=Math.abs(dx*fy-dy*fx);if(a>0&&a<L&&pr<.8&&los(P.x,P.y,q.x,q.y)){setTimeout(()=>{if(!q.dead)hit(q,1.5)},a/L*220);n++}}
+  const[fx,fy]=face(),L=rangeP()+2.5;let n=0;for(const q of FOES()){if(q.dead||calm(q))continue;const dx=q.x-P.x,dy=q.y-P.y,a=dx*fx+dy*fy,pr=Math.abs(dx*fy-dy*fx);if(a>0&&a<L&&pr<.8&&los(P.x,P.y,q.x,q.y)){later(()=>{if(!q.dead)hit(q,1.5)},a/L*220);n++}}
   FX.push({k:'beam',x:P.x,y:P.y,fx,fy,L,t:0,life:.45,bh:window.BOWFX&&window.KSPR&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?1:0})}
 function el2(){if(!has('sk:el2')){toast('2차 전직 기술이에요');return}buff('sk:el2','j2eye',20,'매의 눈','#fff2c0','255,236,170')}
 /* 밤가시 */
 function ed1(free){if(!need('sk:ed1'))return;if(!free&&P.cds['sk:ed1']>0)return;if(P.mp<24)return;
   const m=pickT(rangeP()+.8,true);if(m===false)return;const A=m||aheadPt(3);P.mp-=24;if(!free)P.cds['sk:ed1']=9;P.shotT=.4;P.cv='';faceTo(A);if(m)setTarget(m);SND.play('spin',{air:1});
   const cx=A.x,cy=A.y,Rr=2.2;FX.push({k:'vine',x:cx,y:cy,R:Rr,t:0,life:2.6,sp:[...Array(lite()?9:15)].map(()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*Rr;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,rnd(.7,1.2),rnd(-.4,.4)]})});
-  setTimeout(()=>{for(const q of mobsIn(cx,cy,Rr)){hit(q,.6,null,'ed1');if(!q.dead)stun(q,2.5)}},220);
-  for(let w=1;w<=3;w++)setTimeout(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr+.3)){if(q.j2r&&q.j2r>time){hit(q,.3);if(!q.dead)q.hs=Math.max(q.hs||0,q.j2r-time)}}},220+w*800)}
+  later(()=>{for(const q of mobsIn(cx,cy,Rr)){hit(q,.6,null,'ed1');if(!q.dead)stun(q,2.5)}},220);
+  for(let w=1;w<=3;w++)later(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr+.3)){if(q.j2r&&q.j2r>time){hit(q,.3);if(!q.dead)q.hs=Math.max(q.hs||0,q.j2r-time)}}},220+w*800)}
 function ed2(){buff('sk:ed2','j2mist',22,'밤안개','#d8b0ff','160,90,220')}
 /* 빛살현자 */
 function ml1(free){if(!need('sk:ml1','staff'))return;if(!free&&P.cds['sk:ml1']>0)return;if(P.mp<40)return;P.mp-=40;if(!free)P.cds['sk:ml1']=20;P.shotT=.45;P.cv='cD';SND.play('spHeal',{ns:'spring'});
   if(window.DUEL)DUEL.cast('sanc');SANC={x:P.x,y:P.y,R:2.4,t:0,life:10,tick:0};skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.7,c:'255,246,210',fp:1,s:1})}
 function ml2(free){if(!need('sk:ml2','staff'))return;if(!free&&P.cds['sk:ml2']>0)return;if(P.mp<16)return;
   const m=spellPick();if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}P.mp-=16;if(!free)P.cds['sk:ml2']=2.5;P.shotT=.45;P.cv='cC';faceTo(m);setTarget(m);SND.play('spCharge');
-  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});setTimeout(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder')},230)}
+  FX.push({k:'lance',m,x:m.x,y:m.y,t:0,life:.55});later(()=>{if(m.dead)return;const ud=UNDEAD.has(m.type);hit(m,ud?2:1,[22,44]);SND.play('spThunder')},230)}
 /* 공허술사 */
 function md1(free){if(!need('sk:md1','staff'))return;if(!free&&P.cds['sk:md1']>0)return;if(P.mp<50)return;
   const m=spellPick();if(m===false)return;const A=m||aheadPt(3.2);P.mp-=50;if(!free)P.cds['sk:md1']=11;P.shotT=.45;P.cv='cB';faceTo(A);if(m)setTarget(m);SND.play('spCharge');
   const cx=A.x,cy=A.y,Rr=2.8;FX.push({k:'void',x:cx,y:cy,R:Rr,t:0,life:1.5});
-  setTimeout(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr))hit(q,1,[34,68]);SND.play('boom');shake=Math.max(shake||0,.24);flashT=Math.max(flashT||0,.08)},800)}
+  later(()=>{if(!started)return;for(const q of mobsIn(cx,cy,Rr))hit(q,1,[34,68]);SND.play('boom');shake=Math.max(shake||0,.24);flashT=Math.max(flashT||0,.08)},800)}
 function md2(){buff('sk:md2','j2void',28,'공허 보호막','#c8a8ff','150,90,255')}
 
 /* ---------- skill icons ---------- */

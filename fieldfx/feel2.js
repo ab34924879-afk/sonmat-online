@@ -33,6 +33,8 @@ F.frame=function(m,time,h,mv){const S=STRIKE[m.type]||4,a=m.act;
   if(m._rl!=null){const r=time-m._rl;if(r>=0&&r<REC&&!(mv&&r>HIT))return after(S,r);m._rl=null}
   if(m.ak>0){const p=(1-m.ak)*.5;if(p<REC&&!(mv&&p>HIT)){/* no raise was seen (it struck the moment it arrived): one short look at the raised pose first */
       if(p<.04&&!(time-m._ws<.2))return S-1;return after(S,p)}return-1}
+  /* R31 trial (?r31flow=1, world/space.js near31): a walker about to reach the hero with its blow ready lifts its weapon on the last steps */
+  if(m.st==='chase'&&m._wa!=null&&!(m.cd>.3)&&window.SPACE&&SPACE.now()-m._wa<.05){m._ws=time;return Math.max(1,Math.min(S-1,Math.floor((1-Math.min(1,m._wl))*1.35*S)))}
   if(m.st==='chase'&&time-m._wu<.14){const W=windT(h,m.t.cd*(m.enr?.7:1));if(m.cd<=W){m._ws=time;return Math.max(0,Math.min(S-1,Math.floor((1-m.cd/W)*1.35*S)))}}
   return-1};
 

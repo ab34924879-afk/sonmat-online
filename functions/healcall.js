@@ -11,7 +11,7 @@
      heald/{서버}/{시전 ID}  그 회복이 어떻게 끝났는지. 한 번만 쓴다. 회복함과 함께 써서 같은 ID가 두 번 전달되지 않는다
      away/{서버}/{uid}     회복을 쓰자마자 화면을 떠난 시전자의 마지막 위치 {l, x, y, t(서버 시각)}. 게임이 pres를 지우는 것과 한 번에 쓴다. 본인만 쓰고 아무도 읽지 못한다
      heal 아래의 o/{시전자}: {id, l, x, y, t}  "이 회복이 곧 간다"는 예고. 시전자가 함수를 부르는 것과 함께 직접 쓴다(서버가 정한 파티가 같을 때만, 규칙). 회복이 아니다
-              k/{시전 ID}: {i, s, by, t}  받는 게임의 받음 표시를 예고만 보고 미리 해 둔 것. x: 1(다른 층) 2(10.5칸 밖)는 "내 진짜 자리는 거기가 아니다". 규칙이 그 회복을 막는다
+              k/{시전 ID}: {i, s, by, t}  받는 게임의 받음 표시를 예고만 보고 미리 해 둔 것. 회복이 먼저 닿았으면 c/0과 똑같은 받음 표시다. x: 1(다른 층) 2(10.5칸 밖)는 "내 진짜 자리는 거기가 아니다". 규칙이 그 회복을 막는다
               b/{시전 ID}: 끝내 받지 않은 회복의 MP 환급 (시전자의 회복함)
      cfg/healOff          비상 중단
    한 사람에게 쓰는 새벽빛 치유(heal)의 순서: 권한·파티·MP·대기시간을 Firestore에서 확인해 임시로 적고(pv), 회복함에 쓰는 순간에 규칙이 두 사람의 위치·층·거리와 비상 중단을 확인한다.
@@ -94,7 +94,7 @@ function make({ back: BACK = false /* 못 받은 회복의 MP를 돌려줌 */, f
   async function back(id, by) {
     const ref = fs.doc('casts/' + id), c0 = (await ref.get()).data(); if (!c0 || !c0.pv || by && by !== c0.by && !(by in c0.to)) return no('bad'); const u = Object.keys(c0.to)[0], hb = `heal/${c0.srv}/${u}`;
     if (c0.st !== 'back') { if (c0.st !== 'sent') return { ok: true, st: c0.st };
-      const [m, k] = await Promise.all([val(`${hb}/m/${id}`), val(`${hb}/k/${id}`)]), x = m && m.c && m.c[0] && m.c[0].x; if (!m) return { ok: true, st: 'gone' }; if (!x && (m.c || k && !k.x)) return { ok: true, st: 'took' };
+      const [m, k] = await Promise.all([val(`${hb}/m/${id}`), val(`${hb}/k/${id}`)]), c = m && m.c && m.c[0], x = c && c.x || !c && k && k.x; if (!m) return { ok: true, st: 'gone' }; if (c && !c.x || k && !k.x) return { ok: true, st: 'took' };
       if (!x) { if (now() - c0.t < H.LIFE + 2000) return no('early'); if (!BACK) { await db.ref().update({ [`${hb}/m/${id}`]: null, [`${hb}/k/${id}`]: null }); return { ok: true, st: 'miss' }; } }
       const why = x ? x === 1 ? 'place' : 'far' : 'miss', won = await fs.runTransaction(async t => { const [d, h] = await t.getAll(ref, hs(c0.by)); if (d.data().st !== 'sent') return d.data().st === 'back'; t.update(ref, { st: 'back', why, sa: now(), bd: 0 }); const r = h.exists && H.repay(h.data(), c0, now()); if (r) t.update(hs(c0.by), r); return true; }); if (!won) return { ok: true, st: 'done' }; if (fault.back) await fault.back(); }
     /* 알림을 쓰기 전에 죽었으면 다음 번(조회나 5분 정리)이 잇는다. 이미 알린 것은 다시 쓰지 않는다. 같은 ID를 두 번 받아도 게임이 한 번만 더한다 */

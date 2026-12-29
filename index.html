@@ -9578,12 +9578,12 @@ const NET=(()=>{
     const here=c=>c.srv===SRV()&&c.l===(DLAY||0);
     /* made ready beforehand (10th round): with the press the caster also leaves a notice in our box, o/{caster}: {id, l, x, y, t}. It is no heal. On seeing it we write our mark for that id (k/{id}) while the
        server is still deciding, so when the heal comes it is ours at once: one trip to the database less to wait for, and nothing is lost if the game is closed in that moment. The rules take such
-       a mark only from the session that plays, only for the notice that is there, and never once the heal was settled. When we did not really stand there (our position on the server was old)
+       a mark only from the session that plays, only for the notice that is there, and once the heal was settled only while it lies in the box unmarked. When we did not really stand there (our position on the server was old)
        the mark says so (x) and the rules refuse the heal */
-    const ks=new Map(),rd=new Set(),bks=new Map(),miss=new Map(),given2=[];
+    const ks=new Map(),rd=new Map()/* id -> 0 on its way, 1 on its way for too long */,xs=new Map(),bks=new Map(),miss=new Map(),given2=[];
     const post=async(p,m,b,ms)=>fetch(await url(p)+'&x-http-method-override='+m,{method:'POST',body:JSON.stringify(b),signal:AbortSignal.timeout?AbortSignal.timeout(ms):undefined}),room1=()=>`heal/${SRV()}/${me()}`;
     async function ready(by,o){if(!o||!okN(o.t)||typeof o.id!='string'||!ses||boxS!==ses||busy||down)return;const id=o.id;if(rd.has(id)||ks.has(id)||items.has(id)||done.has(id)||healed[id]||P.dead||window.DUEL&&DUEL.on)return;if(clk!=null&&performance.now()+clk-o.t>14000)return;
-      const x=o.l===(DLAY||0)||clk!=null?wasAt(o,o.t):0,v={i:ses,s:SLOT,by,t:{'.sv':'timestamp'}};if(x)v.x=x;rd.add(id);let k=false;try{const r=await post(`${room1()}/k/${encodeURIComponent(id)}`,'PUT',v,2500);k=r.ok;if(k&&!ks.has(id)&&v.i===ses)ks.set(id,{i:v.i,s:v.s,by,t:sNow(),x:x||undefined})}catch(e){}rd.delete(id);tr('ready',id,{ok:k,x});if(items.has(id))proc(id)}
+      const x=o.l===(DLAY||0)||clk!=null?wasAt(o,o.t):0,v={i:ses,s:SLOT,by,t:{'.sv':'timestamp'}};if(x)v.x=x;xs.set(id,x);if(xs.size>60)xs.delete(xs.keys().next().value);rd.set(id,0);let k=false;try{const r=await post(`${room1()}/k/${encodeURIComponent(id)}`,'PUT',v,2500);k=r.ok;if(k&&!ks.has(id)&&v.i===ses)ks.set(id,{i:v.i,s:v.s,by,t:sNow(),x:x||undefined})}catch(e){}rd.delete(id);tr('ready',id,{ok:k,x});if(items.has(id))proc(id)}
     /* a heal nobody took in time: the server gives its MP back to the caster, once (it looks for itself whether that is so) */
     const giveUp=(id,at)=>{if(!miss.has(id))miss.set(id,{at,n:0})};
     function lost(){const n=performance.now();for(const[id,q]of miss){if(n<q.at||q.on)continue;if(q.n>3){miss.delete(id);continue}q.n++;q.at=n+4000*q.n;q.on=1;call({a:'back',id}).then(r=>{if(r&&r.ok)miss.delete(id)}).catch(()=>{}).finally(()=>{q.on=0})}
@@ -9596,7 +9596,7 @@ const NET=(()=>{
     function grant(id,c,i){if(!newId(idOf(id,i),c.t+i*1000))return;const n=amt(c,i),h0=P.hp;if(P.dead){tr('drop',idOf(id,i),{why:'dead'});return}
       if(window.DUEL&&DUEL.on&&DUEL.keep){DUEL.keep.hp=Math.min(maxHp(),DUEL.keep.hp+n);return}
       healSelf(n);tr('give',idOf(id,i),{n,b:h0,a:P.hp,by:c.by===me()?1:0});if(!+i){healFx(P.x,P.y,n>80);const o=others.get(c.by);if(c.by!==me())log(`${o&&o.v.n||'모험가'}님이 HP를 회복시켜 줬어요. (+${n})`,'#9ff0a0')}}
-    async function take(id,i){const k=idOf(id,i),c=items.get(id);if(!c||taking.has(k)||healed[k])return;taking.add(k);const far=!+i&&c.f?wasAt(c,c.t):0,mine=far?{i:ses,s:SLOT,x:far}:{i:ses,s:SLOT},end=(+i?c.t+i*1000+3000:c.t+15000),p=`heal/${SRV()}/${me()}/m/${encodeURIComponent(id)}/c/${i}`;
+    async function take(id,i){const k=idOf(id,i),c=items.get(id);if(!c||taking.has(k)||healed[k])return;taking.add(k);const far=!+i&&c.f?xs.has(id)?xs.get(id):wasAt(c,c.t):0,mine=far?{i:ses,s:SLOT,x:far}:{i:ses,s:SLOT},end=(+i?c.t+i*1000+3000:c.t+15000),p=`heal/${SRV()}/${me()}/m/${encodeURIComponent(id)}/c/${i}`;
       const at=ms=>AbortSignal.timeout?AbortSignal.timeout(ms):undefined;let won=null;
       /* no answer: the mark may be there or not, so we go on asking. In time we try to write it again; once the time is up we only look whether it is there */
       for(let w=200;won===null&&!down&&mine.i===ses;w=Math.min(3000,w*2)){try{let r=null;if(sNow()<end){/* a PUT sent as a plain POST: a browser asks no extra question (one more trip to Singapore) before it */r=await fetch(await url(p)+'&x-http-method-override=PUT',{method:'POST',body:JSON.stringify(mine),signal:at(4000)});if(r.ok)won=mine;else if(r.status!=401&&r.status!=403)throw 0}
@@ -9604,9 +9604,9 @@ const NET=(()=>{
           catch(e){won=null;await wait(w)}}
       taking.delete(k);tr('mark',k,{ok:!!won});if(down)return;const d=items.get(id);if(!d)return;if(won)d.c=Object.assign({},d.c,{[i]:won});else if(+i)newId(k,c.t+i*1000);else if(sNow()-c.t<15000)return;/* refused although it is fresh (another session plays): looked at again with the next round */proc(id)}
     /* what to do with one heal in the box, whenever it or we changed. Nothing is decided before the box says that we are the session that plays: marks of the device before us come before that */
-    function proc(id){const c=items.get(id);if(!c||done.has(id)||!ses||boxS!==ses||taking.has(id)&&!(c.c&&c.c[0]))return;let ch=false,theirs=false;const k0=ks.get(id),cc=k0&&!k0.x&&!c.z?Object.assign({0:k0},c.c):c.c||{};
-      if(!c.z&&!(c.c&&c.c[0])&&rd.has(id))return;/* our early mark is on its way: its answer decides */
-      if(c.c&&c.c[0]&&c.c[0].x&&!c.z){/* sent back: we were not there */if(!healed[id])tr('drop',id,{why:c.c[0].x===1?'layer':'far'});done.set(id,null);giveUp(id,0);return}
+    function proc(id){const c=items.get(id);if(!c||done.has(id)||!ses||boxS!==ses||taking.has(id)&&!(c.c&&c.c[0])&&!ks.has(id))return;let ch=false,theirs=false;const k0=ks.get(id),cc=k0&&!k0.x&&!c.z?Object.assign({0:k0},c.c):c.c||{};
+      if(!c.z&&!(c.c&&c.c[0])&&!k0&&rd.get(id)===0){/* our early mark is on its way: its answer decides, unless it takes too long */setTimeout(()=>{if(rd.has(id)){rd.set(id,1);proc(id)}},400);return}
+      const far=!c.z&&(c.c&&c.c[0]?c.c[0].x:c.f&&k0&&k0.x);if(far){/* sent back: we were not there */if(!healed[id])tr('drop',id,{why:far===1?'layer':'far'});done.set(id,null);giveUp(id,0);return}
       for(const i in cc){const m=cc[i];if(!m||typeof m!='object')continue;if(m.s!==SLOT&&!healed[idOf(id,i)]){theirs=true;continue}if(!healed[idOf(id,i)]){grant(id,c,+i);ch=true}}
       const age=sNow()-c.t,old=!(Math.abs(age)<15000+(c.z?(c.z.c||10)*1000:0)),fits=c.t>=from;
       if(theirs)return;/* taken by another of our characters and not in its save yet: it waits there for that character */

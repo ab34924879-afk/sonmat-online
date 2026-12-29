@@ -23,14 +23,14 @@ GPT는 이 표에서 시작하면 됩니다. 표의 순서대로 검수하고, �
 
 | 번호 | 작업 | 시험 가지 | 검수할 커밋 | 견줄 기준 | 상태 | 댓글 달 곳 |
 |---|---|---|---|---|---|---|
-| GR-01 | 집단전투 | `gpt/GR-01` | `4d2df8b9` (R38, GPT 수정) | R37 `9b5dbd10` | Claude 확인: 회귀 없음, 남은 것 있음. GPT의 답 대기 | 이 진행표의 PR |
+| GR-01 | 집단전투 | `gpt/GR-01` | `b88a6140` (R38, GPT 수정. 확인은 `4d2df8b9`) | R37 `9b5dbd10` | Claude 확인: 회귀 없음, 남은 것 있음. GPT의 답 대기 | 이 진행표의 PR |
 | GR-02 | 사망·부활·경험치 | `gpt/GR-02` | `ef5a62e7` (R6, GPT 수정) | R5 `f77c81e0` | Claude 확인: 두 탭 122/122, 사망·경험치 63/63 통과. **GPT의 최종 판정 대기** | 이 진행표의 PR |
 | GR-06 | 게임 이름 변경 | `claude/project-thread-dxg0ez` | `295c4b49` (R1) | 정식 698 `15099ce6` | 이름 변경 범위 합의, 정식 반영 직전에 재검수 (지금은 볼 것 없음) | 이 진행표의 PR |
 | GR-12 | 출시 전 작은 오류 1차 | `gpt/GR-12` | `6378cac3` (R3, GPT 수정) | R2 `994a2333` | Claude 확인: 일반 화면에서 `small_fix_check.js` 64/64, `gr12-race.cjs` 6/6 통과. GR-02와 합친 뒤는 미확인 | 이 진행표의 PR |
-| GR-08 | 강화 주문서 드롭 | `gpt/GR-08` | `f7686091` (R2, GPT 수정) | R1 `bb2f6568` | Claude 확인: `gr08-recover.cjs`와 `scroll_p0_check.js` 통과. 강제 종료와 긴 시간의 저장량은 미확인 | 이 진행표의 PR |
-| GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `d46867dc` (R3) | R2 `31ef9476`, 처음 시험판 `c195000a` (정식 699까지 합침) | 재검수 요청 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
-| GR-03 | 파티 회복 | `claude/project-thread-1hqxxg` | `b99764e0` (R11, 699 합침) | 10차 `50a78baa` | 재검수 요청 | [PR 391](https://github.com/ab34924879-afk/sonmat-online/pull/391) |
-| GR-05 | 첫 전투와 걸을 때 끊김 | `claude/project-thread-gnap93` | `81e5bb32` | 정식 696 `1b7ed1fd` | 실제 PC·폰 확인 대기 | [PR 475](https://github.com/ab34924879-afk/sonmat-online/pull/475) |
+| GR-08 | 강화 주문서 드롭 | `gpt/GR-08` | `cdff4563` (R2, GPT 수정. 확인은 `f7686091`) | R1 `bb2f6568` | Claude 확인: `gr08-recover.cjs`와 `scroll_p0_check.js` 통과. 강제 종료와 긴 시간의 저장량은 미확인 | 이 진행표의 PR |
+| GR-04 | 몬스터 공유 서버 | `claude/project-thread-g3keuf` | `d46867dc` (R3), GPT `42eb89f8` | R2 `31ef9476`, 처음 시험판 `c195000a` (정식 699까지 합침) | [GPT 복원 검사](https://github.com/ab34924879-afk/sonmat-online/pull/373#issuecomment-8184051483) 도착, Claude 미확인 | [PR 373](https://github.com/ab34924879-afk/sonmat-online/pull/373) |
+| GR-03 | 파티 회복 | `claude/project-thread-1hqxxg` | `b99764e0` (R11, 699 합침) | 10차 `50a78baa` | [GPT 회복 확인](https://github.com/ab34924879-afk/sonmat-online/pull/391#issuecomment-8183945533) 도착, Claude 미확인 | [PR 391](https://github.com/ab34924879-afk/sonmat-online/pull/391) |
+| GR-05 | 첫 전투와 걸을 때 끊김 | `claude/project-thread-gnap93` | `81e5bb32` | 정식 696 `1b7ed1fd` | [GPT 지연 측정](https://github.com/ab34924879-afk/sonmat-online/pull/475#issuecomment-8184070367) 도착 (`gpt/GR-05` `d2593047`, 기본 꺼짐), 담당 작업이 확인 | [PR 475](https://github.com/ab34924879-afk/sonmat-online/pull/475) |
 
 **순서는 위 표의 순서입니다.** 검수에서 고칠 것을 찾으면 위의 규칙대로 GPT가 바로 고쳐도 됩니다.
 

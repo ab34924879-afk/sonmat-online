@@ -4,16 +4,17 @@
    몬스터의 이동, 충돌, 자리 고르기는 건드리지 않는다. swap은 "누구를 볼까"를 정하는 서버의 셈(room.js aim)에서 피해 기억만 줄인다 */
 const NAMES=['rest','heal','swap','gold'],ON=Object.fromEntries(NAMES.map(k=>[k,String(process.env.COOP||'').split(',').map(s=>s.trim()).includes(k)]));
 const hyp=Math.hypot,O={
-  /* 쉬는 파티원 보호. max: 마지막 기여 뒤 이만큼(초)까지. HP(별술사는 MP도)가 low 아래면 시작하고 hpOk와 mpOk까지 차면 끝난다. still초 가만히, 20칸 안의 파티원이 mate초 안에 기여, gain초 안에 HP나 MP가 실제로 오름. 싸운 시간만큼 쌓이고 cap초까지 */
-  rest:{max:60,low:.6,hpOk:.85,mpOk:.6,still:.5,mate:15,gain:20,cap:60},
+  /* 쉬는 파티원 보호. max: 마지막 기여 뒤 이만큼(초)까지. HP(별술사는 MP도)가 low 아래면 시작하고 hpOk와 mpOk까지 차면 끝난다. still초 가만히, 20칸 안의 파티원이 mate초 안에 기여, gain초 안에 HP나 MP가 실제로 오름. 싸운 시간만큼 쌓이고 cap초까지.
+     win, busy: 최근 win초 가운데 싸운 시간(마지막 기여 뒤 3초까지)이 busy 이상이어야 한다. 파티로 셈을 시작한 지 win초가 안 되면 그때까지의 시간(적어도 first초)으로 나눈다. 짧게 치고 오래 쉬는 유저를 막는다 */
+  rest:{max:60,low:.6,hpOk:.85,mpOk:.6,still:.5,mate:15,gain:20,cap:60,win:120,busy:.35,first:30},
   /* 회복 기여: 몬스터에게 잃은 HP를 least 이상 채운 회복 한 번에 참여 gain초 */
   heal:{least:8,gain:20},
   /* 몸빵 교대: 몬스터에게서 away칸 넘게 awayT초 떨어져 있고 quiet초 안 때리면 그 유저가 준 피해를 잊어 간다 (tau초마다 약 37%로). 다시 때리면 줄어든 값에서 이어진다. 1.3배를 넘어야 돌아서는 것은 그대로다. 보상의 피해 셈(m.dm)은 바꾸지 않는다 */
   swap:{quiet:5,away:3.5,awayT:3,tau:6}};
-function rest(h,mates,t,dt,o=O.rest){const V=h.V,P=h.P;if(!V)return false;const g=h.rst||(h.rst={cr:0,need:false,x:P.x,y:P.y,still:0,hp:V.hp,mp:V.mp,up:t}),[X,Y]=V.max(),hp=V.hp/X,mp=P.cls==='mage'?V.mp/Y:1;
-  if(t-h.act<=3)g.cr=Math.min(o.cap,g.cr+dt);if(hp<o.low||mp<o.low)g.need=true;else if(hp>=o.hpOk&&mp>=o.mpOk)g.need=false;
+function rest(h,mates,t,dt,o=O.rest){const V=h.V,P=h.P;if(!V)return false;const g=h.rst||(h.rst={cr:0,need:false,x:P.x,y:P.y,still:0,hp:V.hp,mp:V.mp,up:t,t0:t,f:new Float32Array(o.win),s:Math.floor(t)}),[X,Y]=V.max(),hp=V.hp/X,mp=P.cls==='mage'?V.mp/Y:1;
+  for(const s=Math.floor(t);g.s<s;){if(s-g.s>o.win)g.s=s-o.win;g.f[++g.s%o.win]=0}if(t-h.act<=3){g.cr=Math.min(o.cap,g.cr+dt);g.f[g.s%o.win]+=dt}if(hp<o.low||mp<o.low)g.need=true;else if(hp>=o.hpOk&&mp>=o.mpOk)g.need=false;
   if(hyp(P.x-g.x,P.y-g.y)>.004){g.still=0;g.x=P.x;g.y=P.y}else g.still+=dt;if(V.hp>g.hp+1e-6||V.mp>g.mp+1e-6)g.up=t;g.hp=V.hp;g.mp=V.mp;
-  const ok=g.need&&g.cr>0&&g.still>=o.still&&t-h.act<=o.max&&t-h.act>.5&&!(t-V.castT<=.5)&&t-g.up<=o.gain&&h.alive&&h.joined()>0&&mates.some(q=>q!==h&&q.alive&&q.P.lay===P.lay&&t-q.act<=o.mate&&hyp(q.P.x-P.x,q.P.y-P.y)<=20);
+  const ok=g.need&&g.cr>0&&g.f.reduce((a,b)=>a+b,0)>=o.busy*Math.min(o.win,Math.max(o.first,t-g.t0))-1e-3&&g.still>=o.still&&t-h.act<=o.max&&t-h.act>.5&&!(t-V.castT<=.5)&&t-g.up<=o.gain&&h.alive&&h.joined()>0&&mates.some(q=>q!==h&&q.alive&&q.P.lay===P.lay&&t-q.act<=o.mate&&hyp(q.P.x-P.x,q.P.y-P.y)<=20);
   if(ok){h.partT+=dt;g.cr-=dt}return ok}
 /* 도움이 된 만큼 e를 받아 참여로 친다 */
 const heal=(h,e)=>{if(!ON.heal){if(e>=1)h.joinIn()}else if(e>=O.heal.least)h.joinIn(0,O.heal.gain)};

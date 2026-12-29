@@ -11036,14 +11036,21 @@ function csStoneBase(W,H,dpr,S,TOP,pedTop,pedH,plateTop){const cv=document.creat
   q=g.createLinearGradient(0,0,W,0);q.addColorStop(0,'rgb(110,100,92)');q.addColorStop(.2,'#fff');q.addColorStop(.8,'#fff');q.addColorStop(1,'rgb(110,100,92)');g.fillStyle=q;g.fillRect(0,0,W,H);g.restore();
   return{cv,bays}}
 
-function showSlots(keep){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').hidden=true;$('slotOv').hidden=false;
+/* a character waiting to be deleted: 'delAt'+slot holds "deadline.random|mark of the save as it was". It counts only while that slot still holds the very same save:
+   a hero played since (here or on another device), or a new one made in the slot, is never deleted by an older request, and the request is dropped */
+const delKey=k=>SKEY+':delAt'+k,delSig=sv=>{const t=JSON.stringify(sv);let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return t.length+'.'+(a>>>0)+'.'+(b>>>0)};
+const delOf=k=>{const raw=localStorage.getItem(delKey(k));if(!raw)return null;const[id,sig]=raw.split('|'),sv=readBox().slots[k],at=parseInt(id,10);if(sv&&at>0&&sig===delSig(sv))return{raw,at};
+  localStorage.removeItem(delKey(k));if(sv&&sig)toast('그사이 바뀐 기록이 있어 삭제를 취소했어요');return null};
+/* another tab set, cancelled or finished a deletion: show it here too */
+addEventListener('storage',e=>{if(e.key&&e.key.startsWith(SKEY+':delAt')&&showSlots.sel&&!$('slotOv').hidden)showSlots(showSlots.sel())});
+function showSlots(keep){if(showSlots.stop)showSlots.stop();const bx=readBox(),L=$('slotL');L.innerHTML='';$('start').hidden=true;$('slotOv').hidden=false;
   const W2=$('slotWho');W2.textContent='';const ws=document.createElement('span');ws.textContent=`접속 계정 ${ACCT}`+(CLOUD.on?(CLOUD.S?' · ☁ 서버 연동':' · 이 기기 저장'):'');W2.append(ws);
   {const sv=srvOf();if(sv){const c=document.createElement('button');c.className='srvChip';c.textContent=`☀ ${sv.name} 서버 · 변경`;c.onclick=()=>{sessionStorage.removeItem('af-srv');showServers()};W2.append(c)}}
   const lo=document.createElement('button');lo.textContent='로그아웃';lo.onclick=()=>{sessionStorage.removeItem('af-acct');sessionStorage.removeItem('af-offline');sessionStorage.removeItem('af-slot');sessionStorage.removeItem('af-srv');CLOUD.out();hardReload()};W2.append(lo);
   if(isGM()){const g=document.createElement('button');g.textContent='GM 도구';g.className='gmBtn';g.onclick=openGM;W2.append(g)}
   const stage=document.createElement('div');stage.className='csStage';{const bi=new Image();bi.onload=()=>stage.classList.add('pbg');bi.src=document.documentElement.classList.contains('e4')?(innerWidth>innerHeight?'portrait/sel5/bg-wide.webp?v=2':'portrait/sel5/bg-tall.webp?v=2'):document.documentElement.classList.contains('e3')?'portrait/bg/select3.webp?v=1':'portrait/bg/select.webp?v=347'}const info=document.createElement('div');info.className='csInfo dkPanel';L.append(stage,info);
-  const enter=k=>{const sv=bx.slots[k];if(sv&&localStorage.getItem(SKEY+':delAt'+k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* blank slots open creation, not the world loader */if(!sv){sessionStorage.setItem('af-create',ACCT+':'+k);sessionStorage.removeItem('af-ldz')}else{sessionStorage.removeItem('af-create');try{const p=sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}}hardReload()};window.__e2Box=()=>bx.slots;
-  let sel=-1;const cols=[],timers=[];
+  const enter=k=>{const sv=bx.slots[k];if(!sv)localStorage.removeItem(delKey(k));/* nothing old may wait for a new hero */if(sv&&delOf(k)){toast('삭제 대기 중인 캐릭터예요. 먼저 삭제를 취소해 주세요');return}sessionStorage.setItem('af-slot',String(k));/* blank slots open creation, not the world loader */if(!sv){sessionStorage.setItem('af-create',ACCT+':'+k);sessionStorage.removeItem('af-ldz')}else{sessionStorage.removeItem('af-create');try{const p=sv.pos;sessionStorage.setItem('af-ldz',p&&sv.wv>=4?zoneOf(p.x,p.y):'')}catch(e){}}hardReload()};window.__e2Box=()=>bx.slots;
+  let sel=-1;const cols=[],timers=[];showSlots.sel=()=>sel;showSlots.stop=()=>{timers.forEach(clearInterval);timers.length=0};
   const select=k=>{sel=k;cols.forEach((c,i)=>c.classList.toggle('on',i===k));try{csStone(stage,cols,k)}catch(e){console.warn('stone',e)}timers.forEach(clearInterval);timers.length=0;const sv=bx.slots[k];info.innerHTML='';
     if(!sv){info.innerHTML='<h3>빈 슬롯</h3><p class="csHint" style="margin:0">새 캐릭터를 만들 수 있어요. 견습 모험가로 시작해 레벨 10에 전직해요.</p><div class="csBtns"><button class="go">새 캐릭터 만들기</button></div>';info.querySelector('.go').onclick=()=>enter(k);return}
     const cl=(CLS[sv.cls]||CLS.squire).t;
@@ -11064,14 +11071,21 @@ function showSlots(keep){const bx=readBox(),L=$('slotL');L.innerHTML='';$('start
     /* 새 선택창 시안(e4)은 장비 칸을 바로 채움: 한 장면 늦게 채우면 창 높이가 달라져 배경과 캐릭터가 한 번 덜컥 움직임 */
     if(document.documentElement.classList.contains('e4'))eqFill();if(!eqr.firstChild&&eqr.parentNode)setTimeout(eqFill,0);
     /* delete: a 60-second countdown that can be cancelled; the deadline is kept so it survives a reload */
-    const DK2=SKEY+':delAt'+k,dla=+(localStorage.getItem(DK2)||0);
-    if(dla){go.disabled=true;go.style.opacity=.45;const tick=()=>{const left=Math.ceil((dla-Date.now())/1000);
-        if(left<=0){timers.forEach(clearInterval);localStorage.removeItem(DK2);const b2=readBox();try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(b2.slots[k]))}catch(er){}b2.slots[k]=null;writeBox(b2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots();return}
-        d.textContent=`삭제 취소 (${left}초)`;cols[k].querySelector('.plate small').textContent=`${left}초 뒤에 삭제돼요`};timers.push(setInterval(tick,250));tick();
-      d.classList.add('arm');d.onclick=()=>{timers.forEach(clearInterval);localStorage.removeItem(DK2);SND.play?.('click');toast('삭제를 취소했어요');showSlots(k)}}
+    const DK2=delKey(k),R=delOf(k);
+    if(R){go.disabled=true;go.style.opacity=.45;const st=cols[k].querySelector('.plate small');let next=0;
+      const paint=()=>{const left=Math.max(0,Math.ceil((R.at-Date.now())/1000));d.textContent=`삭제 취소 (${left}초)`;st.textContent=`${left}초 뒤에 삭제돼요`};
+      const tick=()=>{if($('slotOv').hidden)return;/* cancelled or set again elsewhere: this countdown is over */if(localStorage.getItem(DK2)!==R.raw){showSlots(k);return}
+        if(Date.now()<R.at){paint();return}if(Date.now()<next)return;if(!delOf(k)){showSlots(k);return}
+        /* the copy first, then the slot, the request last: if a write fails the hero stays, the request stays (and can be cancelled), and it is tried again */
+        const b2=readBox();try{localStorage.setItem(SKEY+':deleted'+k,JSON.stringify(b2.slots[k]));b2.slots[k]=null;writeBox(b2)}catch(er){if(!next)toast('기기에 저장하지 못해 삭제를 마치지 못했어요');next=Date.now()+5000;d.textContent='삭제 취소';st.textContent='삭제하지 못했어요 · 다시 시도 중';return}
+        localStorage.removeItem(DK2);if(ACCT)CLOUD.mark();toast('캐릭터를 삭제했어요');showSlots()};
+      paint();timers.push(setInterval(tick,250));
+      d.classList.add('arm');d.onclick=()=>{const gone=!readBox().slots[k];localStorage.removeItem(DK2);SND.play?.('click');toast(gone?'이미 삭제된 캐릭터예요':'삭제를 취소했어요');showSlots(k)}}
     else{d.textContent='삭제';d.onclick=()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='정말 삭제?';setTimeout(()=>{if(d.isConnected&&d.classList.contains('arm')){d.classList.remove('arm');d.textContent='삭제'}},3000);return}
-      try{localStorage.setItem(DK2,String(Date.now()+60000))}catch(er){}toast('1분 뒤에 삭제돼요. 그 전에 취소할 수 있어요');showSlots(k)}}};
-  bx.slots.forEach((sv,k)=>{if(k>1&&!sv&&document.documentElement.classList.contains('slots2'))return;/* 두 칸: 이미 있는 세 번째 캐릭터는 그대로 보임 */const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&localStorage.getItem(SKEY+':delAt'+k)?' pend':'');
+      /* only the hero shown here, as shown */const now=readBox().slots[k],sig=delSig(sv);if(!now||delSig(now)!==sig){toast('캐릭터 기록이 바뀌었어요. 다시 확인해 주세요');showSlots(k);return}
+      try{localStorage.setItem(DK2,`${Date.now()+60000}.${Math.random().toString(36).slice(2)}|${sig}`)}catch(er){d.classList.remove('arm');d.textContent='삭제';toast('기기에 저장하지 못해 삭제를 예약하지 못했어요');return}
+      toast('1분 뒤에 삭제돼요. 그 전에 취소할 수 있어요');showSlots(k)}}};
+  bx.slots.forEach((sv,k)=>{if(k>1&&!sv&&document.documentElement.classList.contains('slots2'))return;/* 두 칸: 이미 있는 세 번째 캐릭터는 그대로 보임 */const c=document.createElement('button');c.className='csSlot'+(sv?'':' empty')+(sv&&delOf(k)?' pend':'');
     c.innerHTML=`<div class="mould"></div><div class="arch"><i></i><em></em></div><div class="beam"></div><canvas class="vol"></canvas><canvas class="pfx"></canvas><div class="num">${['Ⅰ','Ⅱ','Ⅲ'][k]||k+1}</div><div class="fig">${sv?'':'<div class="rune"><i>+</i></div>'}</div><div class="ped"></div><div class="plate"><b></b><small></small></div>`;
     c.querySelector('b').textContent=sv?(sv.nm||'이름 없음'):'빈 슬롯';c.querySelector('small').textContent=sv?`Lv ${sv.lv||1} · ${(CLS[sv.cls]||CLS.squire).t}`:'새 캐릭터 만들기';
     c.onclick=()=>{if(!sv){enter(k);return}if(sel===k)enter(k);else{SND.play?.('click');select(k)}};c.ondblclick=()=>{if(sv)enter(k)};

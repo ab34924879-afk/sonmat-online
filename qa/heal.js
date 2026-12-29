@@ -4,7 +4,7 @@
    - '기록 복사': 요약, 쓴 회복 표, 받은 회복 표, 일어난 순서. 두 사람의 표는 시전 ID로 이어진다. 다시 보낸 요청은 같은 ID 한 줄에 횟수로 적힌다.
    - '초기화': 두 번 누르면 0으로. 숫자를 두 번 두드려도 된다. */
 (()=>{
-  let K='';const VER=9,now=()=>performance.timeOrigin+performance.now(),r1=x=>x==null||x===''?'':Math.round(x*10)/10,iso=t=>t?new Date(t).toISOString():'';
+  let K='';const VER=10,now=()=>performance.timeOrigin+performance.now(),r1=x=>x==null||x===''?'':Math.round(x*10)/10,iso=t=>t?new Date(t).toISOString():'';
   const zero=()=>({v:VER,since:now(),tap:0,stop:0,cast:{},recv:{},log:[]});let S=zero(),dirty=0;
   const game=s=>{try{return __qa(s)}catch(e){return''}},hpmp=()=>game('[P.hp,P.mp]')||['',''];
   const cut=(o,n)=>{const k=Object.keys(o);for(let i=0;i<k.length-n;i++)delete o[k[i]]};
@@ -20,9 +20,10 @@
     if(w=='press'){other();const c=C(id);Object.assign(c,{t0:QA_TAP.t&&t-QA_TAP.t<1000?QA_TAP.t:t,tc:t,k:o.k,b:o.b,a:o.a,n:0,rg:0});note('시전',id,`MP ${r1(o.b)}→${r1(o.a)}`)}
     else if(w=='send'){const c=C(id);c.n=(c.n||0)+1;if(c.n==1)c.ts=t;note(c.n>1?'다시 보냄':'보냄',id,c.n>1?`${c.n}번째`:'')}
     else if(w=='answer'){const c=C(id),no=o.why=='net'||o.why=='rate';c.ta=t;c.r=no?'무응답':o.ok?'확정':'거절';c.why=o.why||'';c.ag=o.again?1:0;c.tm=o.tm||0;c.sv=o.sv||0;c.hid=document.hidden?1:0;if(o.ok)c.end=t;c.a2=hpmp()[1];note(c.r,id,(o.why||'')+(o.again?' (서버가 이미 아는 요청)':'')+` ${Math.round(t-c.ts)}ms`)}
-    else if(w=='refund'){const c=C(id);c.rf=(c.rf||0)+1;c.rm=o.mp;c.rb=o.b;c.ra=o.a;note('MP 환급',id,`${r1(o.b)}→${r1(o.a)}`)}
+    else if(w=='refund'){const c=C(id);c.rf=(c.rf||0)+1;c.rm=o.mp;c.rb=o.b;c.ra=o.a;note(o.late?'MP 환급 (상대가 못 받음)':'MP 환급',id,`${r1(o.b)}→${r1(o.a)}`)}
     else if(w=='settle'){const c=C(id);c.end=t;c.st=o.ok?'확정':'거절:'+(o.why||'');c.a2=hpmp()[1];note('정산',id,c.st)}
     else if(w=='in'){other();const c=R(id);if(!c.ti){c.ti=t;c.age=o.age;c.nom=o.n}note('도착',id,`확정 ${Math.round(o.age)}ms 뒤`)}
+    else if(w=='ready'){const c=R(id);c.rd=o.ok?(o.x?'먼 자리':'됨'):'안 됨';note(o.ok?(o.x?'미리 표시: 그 자리에 없었음':'미리 받음 표시됨'):'미리 표시 안 됨',id)}
     else if(w=='mark'){const c=R(id.split('#')[0]);c.tk=t;note(o.ok?'받음 표시됨':'받음 표시 안 됨',id)}
     else if(w=='give'){const c=R(id.split('#')[0]);c.g=(c.g||0)+1;if(!c.th){c.th=t;c.b=o.b;c.a=o.a}else c.a=o.a;c.ac=(c.ac||0)+(o.a-o.b);shown=c;note('HP 오름',id,`${r1(o.b)}→${r1(o.a)} (회복 ${o.n})`)}
     else if(w=='drop'){R(id).x=o.why;note('버림',id,o.why)}
@@ -33,8 +34,8 @@
   const csv=()=>{const row=a=>a.map(x=>x==null?'':x).join(','),L=['[요약]',row(sum().map(x=>x[0])),row(sum().map(x=>x[1]))],ans=st(Object.values(S.cast).filter(x=>x.r=='확정').map(x=>x.ta-x.t0));if(ans)L.push(`누름→답 ${ans.n}번: 평균 ${ans.avg} 최소 ${ans.min} p50 ${ans.p50} p95 ${ans.p95} 최대 ${ans.max} ms`);
     L.push('','[쓴 회복]','시전ID,누른시각(UTC),스킬,누름→시전ms,누름→보냄ms,누름→답ms,보냄→답ms,서버_준비ms,서버_확정ms,서버_전달ms,서버가쉬던ms(-1:처음),요청횟수,결과,이유,답받을때숨김,누르기전MP,누른뒤MP,그사이자연회복MP,환급횟수,환급MP,환급전MP,환급뒤MP,정산까지ms,정산결과,마지막MP');
     for(const id in S.cast){const c=S.cast[id],d=x=>x&&c.t0?r1(x-c.t0):'',m=c.tm||[];L.push(row([id,iso(c.t0),c.k,d(c.tc),d(c.ts),d(c.ta),c.ta&&c.ts?r1(c.ta-c.ts):'',m[0],m[1],m[2],c.sv?c.sv[1]:'',c.n,c.r||'답 없음',c.why,c.hid?'예':'',r1(c.b),r1(c.a),r1(c.rg),c.rf||0,c.rm,r1(c.rb),r1(c.ra),d(c.end),c.st||(c.r=='확정'?'확정':'미정산'),r1(c.a2)]))}
-    L.push('','[받은 회복]','시전ID,도착시각(UTC),서버확정→도착ms,도착→받음표시ms,도착→HP오름ms,도착→화면숫자바뀜ms,HP오른시각(UTC),화면숫자바뀐시각(UTC),도착→서버저장확인ms,정해진회복량,실제오른HP,받기전HP,받은뒤HP,받은횟수,중복막음,버린이유');
-    for(const id in S.recv){const c=S.recv[id],d=x=>x&&c.ti?r1(x-c.ti):'';L.push(row([id,iso(c.ti),r1(c.age),d(c.tk),d(c.th),d(c.tw),iso(c.th),iso(c.tw),d(c.tv),c.nom,r1(c.ac),r1(c.b),r1(c.a),c.g||0,c.d||0,c.x]))}
+    L.push('','[받은 회복]','시전ID,도착시각(UTC),서버확정→도착ms,도착→받음표시ms,도착→HP오름ms,도착→화면숫자바뀜ms,HP오른시각(UTC),화면숫자바뀐시각(UTC),도착→서버저장확인ms,정해진회복량,실제오른HP,받기전HP,받은뒤HP,받은횟수,중복막음,버린이유,미리표시');
+    for(const id in S.recv){const c=S.recv[id],d=x=>x&&c.ti?r1(x-c.ti):'';L.push(row([id,iso(c.ti),r1(c.age),d(c.tk),d(c.th),d(c.tw),iso(c.th),iso(c.tw),d(c.tv),c.nom,r1(c.ac),r1(c.b),r1(c.a),c.g||0,c.d||0,c.x,c.rd]))}
     L.push('','[일어난 순서]','시각(UTC),일,시전ID,내용',...S.log.map(row));return L.join('\n')};
   /* 상자 */
   const P0='qa-heal-box',st0=()=>{try{return JSON.parse(localStorage.getItem(P0)||'{}')}catch(e){return{}}},W=Object.assign({open:Math.min(innerWidth,innerHeight)>=500},st0()),keepW=()=>{try{localStorage.setItem(P0,JSON.stringify(W))}catch(e){}};
@@ -52,7 +53,7 @@
   window.QA_HEALCSV=csv;
   /* 게임이 열리면 이 계정·이 캐릭터 칸의 기록을 이어서 씀. 이름표는 계정을 되짚을 수 없는 짧은 숫자 */
   const hook=()=>{if(!game('typeof healSelf=="function"&&typeof doHeal=="function"&&started&&SLOT!=null'))return setTimeout(hook,200);
-    let h=5381;for(const c of String(game('ACCT')))h=(h*33^c.charCodeAt(0))>>>0;K=`qa-heal-9:${(h%9973)}-${game('SLOT')}`;try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.v==VER){const mine=S;S=o;for(const k of['cast','recv'])Object.assign(S[k],mine[k]);S.log.push(...mine.log)}}catch(e){}
+    let h=5381;for(const c of String(game('ACCT')))h=(h*33^c.charCodeAt(0))>>>0;K=`qa-heal-10:${(h%9973)}-${game('SLOT')}`;try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.v==VER){const mine=S;S=o;for(const k of['cast','recv'])Object.assign(S[k],mine[k]);S.log.push(...mine.log)}}catch(e){}
     __qa("(()=>{const d=doHeal;doHeal=function(){const s=(P.hq||[]).length,hc=JSON.stringify(P.hc||0),to=typeof PSEL!='undefined'&&PSEL;if(to)QA_TAP();const r=d.apply(this,arguments);if(to&&JSON.stringify(P.hc||0)===hc)QA_STOP();return r};const g=regenTick;regenTick=function(){const h=P.hp,m=P.mp,r=g.apply(this,arguments);if(P.hp!==h||P.mp!==m)QA_RG(P.hp-h,P.mp-m);return r};const u=hurt;hurt=function(){const h=P.hp,r=u.apply(this,arguments);if(P.hp<h)QA_DMG(h-P.hp);return r}})()");
     const m=hpmp();note('게임에 들어옴','',`HP ${r1(m[0])} MP ${r1(m[1])}`);setTimeout(()=>{const m=hpmp();note('8초 뒤','',`HP ${r1(m[0])} MP ${r1(m[1])}`)},8000);
     const t=document.getElementById('hpt');if(t)new MutationObserver(()=>{if(shown&&!shown.tw){shown.tw=now();save()}shown=null}).observe(t,{childList:true,characterData:true,subtree:true});

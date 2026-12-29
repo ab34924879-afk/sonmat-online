@@ -85,6 +85,8 @@ function undo(h, c, why, now) {
   if (h.cd[c.k] === c.cd[1]) o.cd = Object.assign({}, h.cd, { [c.k]: c.cd[0] });
   return o;
 }
+/* 확정하고 전달까지 했지만 상대가 끝내 받지 않은 회복의 MP를 되돌린다. 시전은 확정으로 남는다(장부 led도 그대로): 게임에는 회복함의 b/{시전 ID}로 따로 돌려준다. casts의 st를 sent에서 back으로 바꾸는 트랜잭션에서 한 번만 부른다 */
+function repay(h, c, now) { return h.slot === c.sl ? { mp: Math.min(h.s.mm, mpNow(h, now) + c.mp), mt: now } : h.old && h.old[c.sl] ? { old: Object.assign({}, h.old, { [c.sl]: Object.assign({}, h.old[c.sl], { mp: h.old[c.sl].mp + c.mp }) }) } : null; }
 const answer = c => { if (c.st === 'no') return { ok: false, why: c.why }; const r = { ok: true, id: c.id, to: c.to, v: c.v, l: c.l }; if (c.zone) r.zone = c.zone; return r; };
 /* 한 번의 시전. pos = {uid: {x,y}|null}. 거절이면 {ok:false, why}이고 상태는 그대로다.
    pos가 null이면 위치를 여기서 보지 않는다: 회복함에 쓰는 바로 그 순간에 데이터베이스 규칙이 두 사람의 위치를 확인한다 (한 사람에게 쓰는 새벽빛 치유). 그때까지 이 시전은 임시(pv)다 */
@@ -110,6 +112,6 @@ function cast(h, party, uid, m, pos, now, rnd = Math.random) {
 }
 /* 회복함에 쓸 내용. 자리 이름이 시전 ID로 정해져 다시 써도 하나다. 보호 구역은 받는 게임이 "시전 ID#회차"를 회차마다의 고유 ID로 쓴다.
    srv, l: 서버가 확정한 서버와 층. 받는 게임은 지금 그 층에 있을 때만 받는다 (좌표는 층마다 겹친다) */
-const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; if (c.pv) o.f = 'L' + c.l; /* 규칙이 두 사람의 위치를 찾을 층 */ return o; };
+const mail = (c, u) => { const o = { n: c.to[u], t: c.t, by: c.by, pid: c.pid, k: c.k, srv: c.srv, l: c.l }; if (c.zone) o.z = c.zone; if (c.pv) o.f = 'L' + c.l; /* 규칙이 두 사람의 위치를 찾을 층 */ if (c.pv && c.p) { o.x = c.p[0]; o.y = c.p[1]; o.pt = c.pt; } /* 누른 순간 시전자의 자리와 시각 */ return o; };
 
-module.exports = { REACH: REACH + MOVE, pend, undo, owed, pruned: prune, SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };
+module.exports = { REACH: REACH + MOVE, pend, undo, repay, owed, pruned: prune, SKILLS, BURST, RATE, revive, tally, LIFE, KEEP, MAX_PARTY, INV_MS, sheet, amount, mpNow, open, refresh, key, recent, seen, settle, cast, mail };

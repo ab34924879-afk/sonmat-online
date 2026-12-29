@@ -47,7 +47,7 @@ cp "$HERE"/functions/{heal,healcall,healfn,duel,duelstat}.js "$W/fn/"
 cp "$HERE/firebase/b238.database.rules.json" "$W/rules.json"
 echo "const { initializeApp } = require('firebase-admin/app'); initializeApp(); Object.assign(exports, require('./healfn'));" > "$W/fn/index.js"
 echo '{"name":"heal-test","private":true,"main":"index.js","engines":{"node":"22"},"dependencies":{"firebase-admin":"^13.0.0","firebase-functions":"^6.0.0"}}' > "$W/fn/package.json"
-echo "HEAL_DB_URL=$DB" > "$W/fn/.env"
+printf 'HEAL_DB_URL=%s\nHEAL_BACK=1\n' "$DB" > "$W/fn/.env"
 echo '{"database":{"rules":"rules.json"},"functions":[{"source":"fn","codebase":"healtest"}]}' > "$W/firebase.json"
 cd "$W"; (cd fn && npm install --no-audit --no-fund --silent)
 for i in 1 2 3 4 5; do fb deploy --only functions:healtest --force 2>&1 | tee "$W/deploy.log" && break; grep -qi "blaze" "$W/deploy.log" && stop "$P 가 Blaze(종량제) 요금제가 아니에요. 함수와 규칙은 바뀌지 않았어요."; echo "--- 실패한 이유"; grep -iE "error|denied|permission|HTTP" "$W/deploy.log" | tail -6 | cut -c1-400; [ $i = 5 ] && stop "함수를 넣지 못했어요. 바로 위 글을 Claude에게 보여 주세요."; say "처음 넣을 때는 권한이 준비되는 데 시간이 걸려요. 2분 뒤 다시 해요"; sleep 120; done

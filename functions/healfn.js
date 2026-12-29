@@ -24,7 +24,7 @@ const BOX = { region: 'asia-northeast3', memory: '256MiB', cpu: 1, maxInstances:
 let H = null; const heal = () => { if (H) return H; const url = dbUrl(), db = getDatabaseWithUrl(url);
   /* 회복함은 규칙이 적용되는 이름으로 쓴다: 비상 중단과 "같은 ID는 한 번만"을 데이터베이스가 쓰는 순간에 확인한다 */
   const box = getDatabaseWithUrl(url, initializeApp({ databaseAuthVariableOverride: { uid: 'heal-fn' } }, 'heal-box')); db.ref(); box.ref(); /* 두 연결을 함께 연다 */
-  return H = make({ fs: getFirestore(), db, box, log: (k, v) => console.log(JSON.stringify({ heal: k, v })) }); };
+  return H = make({ back: process.env.HEAL_BACK === '1', fs: getFirestore(), db, box, log: (k, v) => console.log(JSON.stringify({ heal: k, v })) }); };
 
 /* 브라우저는 다른 주소의 함수를 부르기 전에 "불러도 되나"를 먼저 묻는다(OPTIONS). 그 답을 2시간 기억하게 해 회복마다 한 번 더 다녀오지 않게 한다. 로그인 확인은 그대로 본 요청마다 한다 */
 const asked = f => Object.assign((q, r) => { if (q.method === 'OPTIONS') r.setHeader('Access-Control-Max-Age', '7200'); return f(q, r); }, f);

@@ -1,0 +1,9 @@
+/* node grid37.js <게임 폴더> <조각> <조각 수>: 궁수 둘(셋)을 통로 안 아무 데나 세우고 40초(30Hz). 통로는 폭과 방향이 제각각. 설 곳이 있는데 한 번도 못 쏜 것만 센다 */
+const{boot,Q}=require('./boot37.js');const[,,,k0,kn]=process.argv;const C={};let id=0;
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+for(const deg of[0,15,30,45,70,90])for(const w of[1.3,1.5,1.7,1.9,2.2,2.6])for(const n of[2,3])for(let t=0;t<+(process.env.N||20);t++){if(id++%kn!=k0)continue;
+ const R=rnd(id*7919),h=deg*Math.PI/180,e=boot(Q),off=(R()-.5)*(w-.7);e.st.lane=[h,w/2,off*.0];const c=Math.cos(h),s=Math.sin(h),L=[],type=['wwarch','orca','bandit','garch'][t%4];
+ let x=4.7+R()*.75;for(let i=0;i<n;i++){const y=(R()*2-1)*(w/2-.1);const m=e.mob(type,x*c-y*s,x*s+y*c,{ranged:5.5,spd:2});m.cd=0;L.push(m);x+=.8+R()*.9}
+ e.run(L,20,{fps:30});const h20=L.map(m=>m.hits||0);let bad=L.reduce((a,m)=>a+(m.bad||0),0),z=[];L.forEach((m,i)=>{if(!h20[i]){let f=0,st=0;for(let X=.8;X<5.5;X+=.04)for(let y=-w/2;y<=w/2;y+=.04){if(Math.hypot(X,y)>5.45)continue;const gx=100+X*c-y*s,gy=100+X*s+y*c;if(e.S.__f(m,gx,gy)){f++;if(e.S.__s(m,gx,gy))st++}}const q=[[m.x,m.y]],G=.05,seen=new Set(['0,0']);let ok=0;const qi=[[0,0]];while(qi.length&&!ok){const[a,b]=qi.pop();for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const A=a+u,B=b+v,k=A+','+B;if(seen.has(k)||Math.abs(A)>140||Math.abs(B)>140)continue;seen.add(k);const X=m.x+A*G,Y=m.y+B*G;const ox=m.x,oy=m.y;m.x=ox+a*G;m.y=oy+b*G;const go=e.S.__s(m,X,Y);m.x=ox;m.y=oy;if(!go)continue;const D=Math.hypot(X-100,Y-100);if(D<5.45&&e.S.__f(m,X,Y)){ok=1;break}qi.push([A,B])}}z.push([i,f,ok,m._sp.h])}});
+ const key=n+'마리 폭'+w,o=C[key]=C[key]||{판:0,못쏨:0,길있음:0,몸에막힘:0,잘못:0};o.판++;o.잘못+=bad;for(const q of z){o.못쏨++;if(q[2]){o.길있음++;console.log('곧장',deg,w,n,type,t,JSON.stringify(q))}else if(q[1])o.몸에막힘++}}
+console.log(JSON.stringify(C));

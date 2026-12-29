@@ -1144,6 +1144,7 @@ function send5(){
 }
 const RG34=!/[?&]r34shot=0\b/.test(location.search);
 const RG35=!/[?&]r35=0\b/.test(location.search),RG35A=[0,.1,.3,.6];
+const RG37=!/[?&]r37=0\b/.test(location.search),RG37A=[.985,.965,.94,.9];
 const GAP34=!/[?&]r34gap=0\b/.test(location.search);
 const RD34=!/[?&]r34=0\b/.test(location.search),RD34A=[.4,-.4,.8,-.8,1.2,-1.2];
 const RG33=!/[?&]r33=0\b/.test(location.search);
@@ -1155,6 +1156,9 @@ function slot31(m,R,d){const P=G.P,s=m._sp,a0=Math.atan2(m.y-P.y,m.x-P.x),rg=m.t
       if(k%3===2&&!G.free(P.x+c*(r0+.3),P.y+q*(r0+.3)))break;/* a wall: no further round on this side */n31++;if(no(m,x,y)||!G.free(x,y)||trunk(x,y)||!clear(m,x,y,1)||!G.los(x,y,P.x,P.y)||!open(m,x,y,j?WT31:1)){
         /* an archer's own distance is taken there: a little nearer or further on the same bearing, still within its reach, before it thinks of waiting (GPT, R34 review) */if(j===0&&rg&&RG35&&!b)for(const f of RG35A){const r2=r0-f,X=P.x+c*r2,Y=P.y+q*r2;if(abs(r2-r)<.03||r2<1)continue;n31++;if(no(m,X,Y)||!G.free(X,Y)||trunk(X,Y)||!clear(m,X,Y,1)||!G.los(X,Y,P.x,P.y)||!open(m,X,Y,1))continue;b=[X,Y,1];bc=abs(o)*Math.min(d,r2+.4)*.9+abs(d-r2);break}
         if(b&&b[2]===1&&j===0&&rg)break;continue}b=[x,y,j?2:1];bc=cost;break}}}
+  /* the bearings above are .12 apart, seen from where it stands now: in a passage the gap between a wall and the one in front can lie between two of them. Before it
+     settles for waiting it looks closer, between those bearings and up to the full reach; one it can walk straight to comes first (GPT, R35 review) */
+  if(RG37&&rg&&!m.t.boss&&!(b&&b[2]===1)&&d<R+3.4&&now>=(s.t37||0)){s.t37=now+.4+.2*s.cr;let far=null;for(let k=0;k<19;k++)for(const e of k?[1,-1]:[1]){const a=a0+k*.02*e,c=cos(a),q=sin(a);for(const f of RG37A){const X=P.x+c*R*f,Y=P.y+q*R*f;n31++;if(!G.free(X,Y)||no(m,X,Y)||trunk(X,Y)||!clear(m,X,Y,1)||!open(m,X,Y,1)||!G.los(X,Y,P.x,P.y))continue;if(straight(m,X,Y))return[X,Y,1];if(!far)far=[X,Y,1]}}if(far)return far}
   return b}
 /* the last steps before a blow that is ready: the weapon goes up on the way in, so that nobody strikes out of a walk without a sign. Drawing only: m._wa (fieldfx/feel2.js) shows the raise the sheets have already, the blow itself falls when and where it did. ?r31up=seconds, 0: off */
 const UP31=(/[?&]r31up=([\d.]+)/.exec(location.search)||[])[1]??.14;

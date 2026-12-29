@@ -36,7 +36,8 @@ const UNDEAD=new Set(['zombie','ghoul','mummy','bogm','skel','gskel','skull','wr
 const dock=(x,y)=>{for(let i=0;i<W.docks.length;i++)for(const s of[0,1])for(const p of W.docks[i][s])if(hyp(p[0]-x,p[1]-y)<4)return[i,s];return null};
 const LEAP={dash:{len:7,cd:4.5,cls:'knight'},back:{len:2.8,cd:7,cls:'elf'},blink:{len:3.4,cd:9,cls:'mage'}};
 
-module.exports=class Hero{
+const MARK=new Uint32Array(32*32);let markT=0;
+const Hero=module.exports=class Hero{
   constructor(room,uid,hid){this.room=room;this.uid=uid;this.hid=hid;this.mobs=[];this.fw=new Map();this.conn=null;this.look={};this.hpP=100;this.ptyN=0;this.pmS='';this.events=[];this.queue=[];this.hitSeq=0;this.tk=new Map();this.lcd={};this.path=[];this.bud=0;this.ext=0;this.stuck=0;this.kn=0;this.knp=[];this.fix=0;this.fixAck=0;this.dir=0;this.seen=new Map();this.awards=[];this.dead=false;this.voy=false;this.gone=0;this.hits=[];this.pty='';this.inv=new Map();this.ptyT=0;this.act=-1e9;this.part=0;this.partT=0;this.gainT=-1e9;this.lost=0;this.owed=0;
     const P=this.P={x:0,y:0,lay:0,lv:1,cls:'squire',clsLv:0,learn:[],hpA:[],buffs:[],spdMul:1,mvMul:1,dead:false,voy:null,dot:null},INV=this.INV={eq:{},bag:[]};P.traitHit=(d,t)=>this.ch?this.ch.traitHit(d,t):d;this.setLay(0);
     const F=k=>(...a)=>this.F[k](...a),FL=Object.assign({},W.floors[0],{solid:(x,y)=>this.F.solid(x,y),town:(x,y)=>this.F.town(x,y),sightBlock:(x,y)=>this.F.sightBlock(x,y),free:(x,y,r,m)=>this.F.free(x,y,r,m),los:F('los'),tPass:(i,j)=>this.F.tPass(i,j),dk1Edge:(x,y)=>this.F.dk1Edge(x,y)});
@@ -69,8 +70,11 @@ module.exports=class Hero{
   get dk(){return this.ch?this.uid+'/'+this.ch.slot:this.uid}
   get alive(){return!this.dead&&!this.voy&&!(this.gone&&this.spared)}
   /* ---------- 몸으로만 보이는 이웃 ---------- */
-  folk(){const P=this.P,out=[];/* 엔진은 24칸(가로+세로)까지 본다. 맡은 몬스터가 모두 가까이 있으면 그 둘레만 준다 */let R=19;for(const m of this.mobs)if(m.st!=='idle'&&Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y))>13){R=24;break}
-    this.room.each(P.lay,P.x,P.y,R,m=>{const a=Math.abs(m.x-P.x),b=Math.abs(m.y-P.y);if(m.dead||m.own===this||(m.jz||0)>4||a>R||b>R||a+b>24)return;let w=this.fw.get(m.sid);const s=m._sp,px=s?s.px:m._side?m._side[0]:0,py=s?s.py:m._side?m._side[1]:0;if(!w||w.body.type!==m.type)this.fw.set(m.sid,w={dx:0,dy:0,v:{h:1},body:{type:m.type,px:0,py:0}});w.dx=m.x;w.dy=m.y;w.body.px=px;w.body.py=py;w.u=this.room.tickN;out.push(w)});
+  folk(){const P=this.P,out=[];/* 엔진은 24칸(가로+세로)까지 본다. 그 가운데 맡은 몬스터나 이 유저에게서 FAR칸 안의 몸만 준다: 그보다 먼 몸은 닿지 않아 움직임이 달라지지 않는다 (room.test.js가 다 줄 때와 하나하나 견준다).
+       4칸 격자에 몬스터마다 둘레를 칠하고, 칠한 칸의 몸만 고른다 */
+    const F=Hero.FAR,B=16,D=B*2,mk=MARK,ox=P.x-B*4,oy=P.y-B*4,T=++markT,all=F>24;const paint=(x,y)=>{const a=Math.max(0,Math.floor((x-F-ox)/4)),b=Math.min(D-1,Math.floor((x+F-ox)/4)),d=Math.min(D-1,Math.floor((y+F-oy)/4));for(let j=Math.max(0,Math.floor((y-F-oy)/4));j<=d;j++)for(let i=a;i<=b;i++)mk[j*D+i]=T};
+    let x0=P.x,x1=P.x,y0=P.y,y1=P.y;paint(P.x,P.y);for(const m of this.mobs){if(m.x<x0)x0=m.x;else if(m.x>x1)x1=m.x;if(m.y<y0)y0=m.y;else if(m.y>y1)y1=m.y;paint(m.x,m.y)}x0=Math.max(x0-F,P.x-24);x1=Math.min(x1+F,P.x+24);y0=Math.max(y0-F,P.y-24);y1=Math.min(y1+F,P.y+24);
+    this.room.box(P.lay,x0,y0,x1,y1,m=>{if(m.dead||m.own===this||(m.jz||0)>4||m.x<x0||m.x>x1||m.y<y0||m.y>y1||Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>24||!all&&mk[Math.floor((m.y-oy)/4)*D+Math.floor((m.x-ox)/4)]!==T)return;let w=this.fw.get(m.sid);const s=m._sp,px=s?s.px:m._side?m._side[0]:0,py=s?s.py:m._side?m._side[1]:0;if(!w||w.body.type!==m.type)this.fw.set(m.sid,w={dx:0,dy:0,v:{h:1},body:{type:m.type,px:0,py:0}});w.dx=m.x;w.dy=m.y;w.body.px=px;w.body.py=py;w.u=this.room.tickN;out.push(w)});
     for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===P.lay&&Math.abs(h.P.x-P.x)+Math.abs(h.P.y-P.y)<=24){let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
     if(this.fw.size>out.length+40)for(const[k,w]of this.fw)if(w.u!==this.room.tickN)this.fw.delete(k);return out}
   /* ---------- 한 틱 ---------- */
@@ -93,7 +97,7 @@ module.exports=class Hero{
   stride(dt,x0,y0){const P=this.P;this.knocked(P.x-x0,P.y-y0);if(this.alive)this.walk(dt)}
   /* 참여 시간 (reward.js): 지금 남은 것, 더하기 */
   joined(){return Math.max(0,this.part-(this.room.time-this.partT))}
-  joinIn(passive){const t=this.room.time,U=RW.RULES;if(!passive)this.act=t;if(t-this.gainT<1)return;this.gainT=t;this.part=Math.min(U.active,this.joined()+U.gain);this.partT=t}
+  joinIn(passive,gain=RW.RULES.gain){const t=this.room.time,U=RW.RULES;if(!passive)this.act=t;if(t-this.gainT<1)return;this.gainT=t;this.part=Math.min(U.active,this.joined()+gain);this.partT=t}
   knocked(dx,dy){if(hyp(dx,dy)<.005)return;const k=++this.kn;this.knp.push([k,dx,dy]);if(this.knp.length>40)this.knp.shift();for(const q of this.path){q[0]+=dx;q[1]+=dy}this.send({k:'kn',i:k,dx:+dx.toFixed(3),dy:+dy.toFixed(3)})}
   /* 밀쳐진 몬스터 (방패 강타, 사슬 당기기): 게임의 SK40과 같은 미끄러짐 */
   slide(m,dt){const q=m.push;if(m.dead){m.push=null;return}const e=u=>1-(1-u)*(1-u),u0=Math.max(0,q.t/q.dur);q.t+=dt;if(q.t<=0)return;const u1=Math.min(1,q.t/q.dur),d=q.len*(e(u1)-e(u0));m.hs=Math.max(m.hs||0,.06);this.G.mobMv(m,q.ux*d,q.uy*d,'knock');if(u1>=1)m.push=null}
@@ -163,3 +167,4 @@ module.exports=class Hero{
   /* 사슬 당기기: 가까운 순서로 네 마리까지 */
   pull(ids){const R=this.room,t=R.time;if(this.P.cls!=='knight'||t<(this.lcd.pull||0)||this.V&&!(this.V.cd['sk:pull']>t+9)||!Array.isArray(ids)||!this.alive)return R.reject(this,'pull','쓸 수 없는 스킬');this.lcd.pull=t+12*.9;this.joinIn();let n=0;for(const i of ids.slice(0,4)){const m=R.byId.get(i);if(!m||m.dead||m.t.boss||m.t.guard||m.lay!==this.P.lay||this.G.dist(this.P,m)>5.4||!this.F.los(this.P.x,this.P.y,m.x,m.y))continue;const dx=this.P.x-m.x,dy=this.P.y-m.y,l=hyp(dx,dy)||1,c=m.st==='chase'&&m.tgt;m.aggro=true;m.st='chase';m.sw=0;R.aim(m,this,c);if(l>1.25){m.act=null;m.path=null;m.push={ux:dx/l,uy:dy/l,len:l-1.15,dur:.32,t:-.17}}n++}return n}
 };
+/* 이보다 먼 몸은 몬스터의 움직임에 닿지 않는다 */Hero.FAR=8;

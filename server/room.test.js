@@ -1,6 +1,6 @@
 'use strict';
 /* 서버만 시험한다: 가짜 유저를 방에 넣고 틱을 돌린다. node room.test.js */
-const Room=require('./room'),RW=require('./reward'),W=require('./world');
+const Room=require('./room'),Hero=require('./hero'),RW=require('./reward'),W=require('./world');
 let ok=0,bad=0;const T=(n,v,x)=>{if(v)ok++;else{bad++;console.log('실패',n,x===undefined?'':JSON.stringify(x))}};
 const X=415,Y=255,K={lv:35,cls:'knight',clsLv:30,hpA:[],eq:{w:'w_knight',a:'a_mail'}};
 const mk=(n,lv=[])=>{const R=new Room({test:true}),H=[];for(let i=0;i<n;i++){const h=R.join('u'+i,Object.assign({},K,{lv:lv[i]||35,x:X+i*1.2,y:Y+6}));h.conn={};h.sq=0;H.push(h)}return[R,H]};
@@ -95,6 +95,10 @@ for(const hit of[0,1]){const[R,H]=mk(2);party(R,H);const[V,O]=H,m=put(R,'orcw');
 /* 자리에서 가까운 곳에서 쓰러뜨리면 귀환이 곧바로 끝나 배회로 넘어간다. 그때도 타격을 끝내고 걷는다 (GPT 검수 GR-04 R1) */
 for(const g of[.05,.36,.43,1.5]){let slid=0,first=9,k0=1,n=0;for(let s=0;s<6;s++){const[R,H]=mk(1),V=H[0],m=put(R,'orcw');V.P.x=X+1.2;V.P.y=Y;m.st='chase';m.aggro=true;m.tgt=V;m.dm=new Map([[V.dk,100]]);m.dmT=R.time;let fell=false;const h0=V.hurt;V.hurt=function(...a){h0.apply(this,a);if(!fell){fell=true;this.fall()}};for(let i=0;i<300&&!fell;i++)R.tick();if(!fell)continue;n++;const a=s*1.047;m.hx=m.x+Math.cos(a)*g;m.hy=m.y+Math.sin(a)*g;m.tx=m.x-3;m.ty=m.y;k0=Math.min(k0,m.ak);let px=m.x,py=m.y,f=9;for(let i=1;i<=300;i++){R.tick();const d=Math.hypot(m.x-px,m.y-py);if(d>.002){if(m.ak>0)slid+=d;if(f===9)f=i/30}px=m.x;py=m.y}first=Math.min(first,f)}
   T('자리에서 '+g+'칸 떨어진 곳에서 쓰러뜨려도 타격을 끝내고 걷는다',n===6&&k0>.8&&slid===0&&first>.4,[n,k0,+slid.toFixed(3),first])}
+/* 둘레의 몸을 덜 주어도 (hero.js folk, Hero.FAR) 다 줄 때와 몬스터의 자리, HP, 상태가 한 값도 다르지 않다 */
+{const run=far=>{const r0=Math.random,d0=Date.now,f0=Hero.FAR;let sd=77;Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;Date.now=()=>1.7e12;Hero.FAR=far;try{const R=new Room({test:true}),L=[],out=[];for(let i=0;i<8;i++){const h=R.join('f'+i,Object.assign({},K,{x:X+(i%4)*3+(i>3?14:0),y:Y+(i%3)*3,lay:0}));h.conn={};h.sq=0;h.hurt=()=>{};L.push(h)}R.place({x:X+4,y:Y+3,n:24,type:['orc','gwolf','orcw','ogre'],resp:8});
+    for(let i=0;i<360;i++){L.forEach((h,k)=>{h.events.length=0;const a=i/40+k;h.claim(h.P.x+Math.cos(a)*.05,h.P.y+Math.sin(a)*.05,h.kn,h.fix);if((i+k*7)%20===0){const m=h.mobs.find(m=>!m.dead&&Math.hypot(m.x-h.P.x,m.y-h.P.y)<2.2);if(m){h.tk.clear();h.hits.push({s:++h.sq,m:m.sid,l:m.life&255,x:1})}}});R.tick();for(const m of R.live)out.push(m.sid,m.x,m.y,m.hp,m.st)}return out}finally{Math.random=r0;Date.now=d0;Hero.FAR=f0}};
+  const a=run(99),b=run(Hero.FAR);T('가까운 몸만 주어도 몬스터의 움직임이 한 값도 다르지 않음',a.length>5e3&&a.length===b.length&&a.every((v,i)=>v===b[i]),[a.length,b.length])}
 /* ---------- 끊김 ---------- */
 {const[R,H]=mk(2);const m=put(R);R.drop(H[0]);run(R,1);T('끊긴 유저는 맞지 않음',!H[0].alive);slay(R,m,H[1],[[H[1],1]]);R.award(H[0],{x:7});run(R,6);T('5초 뒤 나감',!R.heroes.has('u0'));const b=R.join('u0',K);T('못 받은 보상이 남아 있음',b.awards.length===1&&b.awards[0].x===7);R.ack(b,b.awards[0].i);T('받았다고 하면 지움',!b.awards.length);T('공격 번호가 이어짐',b.hitSeq===H[0].hitSeq)}
 console.log(`${ok}/${ok+bad} 통과`);process.exit(bad?1:0);

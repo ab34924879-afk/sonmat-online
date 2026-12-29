@@ -1,7 +1,7 @@
 'use strict';
 /* 3단계: 서버가 가진 캐릭터의 HP, MP, 자연 회복, 물약, 스킬의 MP와 재사용 시간, 버프, 맞을 때의 방어 스킬.
    수치와 식은 게임의 것 그대로다 (index.html의 regenTick, drink*, SK40, J2). 기기는 "이 스킬을 쓴다", "이 물약을 마신다"고만 말한다 */
-const GROW=require('./grow');
+const GROW=require('./grow'),CO=require('./coop');
 const hyp=Math.hypot,R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),SPR=7.6,HEAL=9.15/* 게임은 9칸. 자리를 1/96칸으로 줄이고 내 자리가 한 걸음 늦게 오는 만큼만 더 */; /* 마법이 닿는 거리 (hero.js의 SP) */
 const RGST={squire:[14,10],knight:[18,9],elf:[13,14],mage:[12,18]},RGLV=[30,25,20,16,14,12,11,10,9,3,2];
 const wisMp=w=>w>=19?4:w>=17?3:w>=15?2:1,potMp=(c,w)=>c==='knight'?2:w<=12?1:w-11;
@@ -43,10 +43,10 @@ module.exports=class Vital{
     if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,HEAL);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
     this.castT=t;this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
     if(c.buff)this.buff(c.buff[0],c.buff[1],300);if(c.fx)c.fx(this,h);
-    if(c.heal!=null){const P=h.P,sp=h.stat.spellBonus(),n=c.heal?ri(60+P.lv*2+sp*2,90+P.lv*3+sp*3):ri(18+Math.floor(P.lv*.8)+sp,30+P.lv+sp*2),o=q||h,v=Math.round(o.V.heal(n));if(q){const e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();h.room.log('heal',{u:h.uid,to:q.uid,v,e})}o.send({k:'heal',v,big:c.heal,u:h.uid});if(c.heal)this.near(o,5,q,Math.round(n/2))}
+    if(c.heal!=null){const P=h.P,sp=h.stat.spellBonus(),n=c.heal?ri(60+P.lv*2+sp*2,90+P.lv*3+sp*3):ri(18+Math.floor(P.lv*.8)+sp,30+P.lv+sp*2),o=q||h,v=Math.round(o.V.heal(n));if(q){const e=Math.min(v,q.lost);q.lost-=e;CO.heal(h,e);h.room.log('heal',{u:h.uid,to:q.uid,v,e})}o.send({k:'heal',v,big:c.heal,u:h.uid});if(c.heal)this.near(o,5,q,Math.round(n/2))}
     return''}
   /* 가까운 파티원에게도 (큰 치유, 빛의 성역) */
-  near(o,r,not,n){const h=this.h;for(const q of h.room.mates(h))if(q!==h&&q!==not&&q.V&&q.alive&&q.P.lay===o.P.lay&&hyp(q.P.x-o.P.x,q.P.y-o.P.y)<r){const v=Math.round(q.V.heal(n)),e=Math.min(v,q.lost);q.lost-=e;if(e>=1)h.joinIn();if(v)q.send({k:'heal',v,big:0,u:h.uid})}}
+  near(o,r,not,n){const h=this.h;for(const q of h.room.mates(h))if(q!==h&&q!==not&&q.V&&q.alive&&q.P.lay===o.P.lay&&hyp(q.P.x-o.P.x,q.P.y-o.P.y)<r){const v=Math.round(q.V.heal(n)),e=Math.min(v,q.lost);q.lost-=e;CO.heal(h,e);if(v)q.send({k:'heal',v,big:0,u:h.uid})}}
   /* 스킬 공격: 쓴 만큼만 맞힐 수 있다 */
   ticket(name,sid,m){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}if(q.A&&(!m||m.lay!==q.lay||hyp(m.x-q.A[0],m.y-q.A[1])>q.A[2])||q.sum<1)continue;const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);q.sum--;return true}}return false}
   /* ---------- 물약 ---------- */

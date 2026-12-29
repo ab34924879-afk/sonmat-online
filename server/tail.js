@@ -4,7 +4,7 @@
    나중에 적기(need:false): 저장소에 먼저 확정하고 여기 적는 것은 실패해도 넘어간다. 게임은 멈추지 않지만, 고장 난 동안의 일은 저장소까지 잃으면 되찾을 수 없다. 그 줄로 되살린 저장소는 끝을 확인할 수 없다고 말한다.
    복원은 마지막 백업 위에 이 줄들을 차례로 얹는다. 줄마다 어디서 어디까지인지와 앞줄까지의 지문이 있어, 빠지거나 바뀐 줄부터는 얹지 않고 어디서 멈췄는지 말한다.
    줄마다 저장소의 표식(d)이 있어 다른 저장소의 파일이나 복원하기 전의 파일은 붙지도 얹히지도 않는다.
-   줄: {d:표식, a:이전 번호, b:이 줄의 번호, t, s:1 함께 적은 줄, c:[[uid,slot,캐릭터]...], l:[장부 줄...], u:[계정...], x:{d:[특성 문서...], l:[특성 장부...], r:[새로 명부에 올린 캐릭터 번호...], x:[지운 캐릭터...]}, h:지문}
+   줄: {d:표식, a:이전 번호, b:이 줄의 번호, t, s:1 함께 적은 줄, c:[[uid,slot,캐릭터]...], l:[장부 줄...], u:[계정...], x:{d:[특성 문서...], l:[특성 장부...], r:[새로 명부에 올린 캐릭터 번호...], x:[지운 캐릭터...], g:{a:[땅에 떨어진 물건...], d:[사라진 번호...], b:{우두머리:차례}, w:1 통째로, hi:가장 큰 번호}}, h:지문}
    밀린 것이 많으면 여러 줄로 나눠 적는다: p:1, p:2 ... 마지막 줄에 P:모두 몇 줄. 마지막 줄까지 있어야 한 묶음이고, 없으면 그 묶음은 없던 것이다.
    여러 프로그램이 한 파일에: 게임 서버가 켜져 있는 동안 운영자 복구(recover.js)도 이 파일에 함께 적는다(Tail.join). 저장소의 쓰기 잠금(BEGIN IMMEDIATE)을 잡은 쪽만 이 파일을 만지고,
    적기 전마다 저장소에 적힌 "함께 확정한 마지막 줄의 지문"(meta tail)까지 따라간다. 그 뒤에 남은 것은 확정하지 못하고 꺼진 프로그램의 것이라 지운다.
@@ -85,7 +85,8 @@ class Tail{
     if(low!=null)yield*part(d.prepare('SELECT * FROM ledger WHERE id>=? AND n>? ORDER BY id').iterate(low,from),r=>[[r.id,r.t,r.uid,r.slot,r.kind,r.v],r.v.length],l=>({c:[],l}));
     if(this.s.tr)for(const x of this.s.tr.late(from,PART))yield{c:[],l:[],x};
     yield*part(d.prepare('SELECT uid,slot,data,t FROM chars WHERE n>?').iterate(from),r=>[[r.uid,r.slot,JSON.parse(r.data),r.t],r.data.length],c=>({c,l:[]}));
-    yield*part(d.prepare('SELECT * FROM accounts WHERE n>?').iterate(from),r=>[[r.uid,b64(r.salt),b64(r.hash),r.made],200],u=>({c:[],l:[],u}))}
+    yield*part(d.prepare('SELECT * FROM accounts WHERE n>?').iterate(from),r=>[[r.uid,b64(r.salt),b64(r.hash),r.made],200],u=>({c:[],l:[],u}));
+    /* 땅의 물건은 언제나 통째로: 무엇이 사라졌는지는 저장소에 남아 있지 않다 */const g=this.s.ground();if(g.a.length||g.hi||Object.keys(g.b).length)yield{c:[],l:[],x:{d:[],l:[],g:Object.assign(g,{w:1})}}}
   /* 함께 적기: 저장소의 거래 안에서, 확정하기 바로 앞에 부른다. 실패하면 오류(tail:true)이고 저장소도 되돌린다 */
   first(b,t,c,l,u,x){try{if(Date.now()<this.wait)throw new Error(this.last||'기다리는 중');this.pull();if(this.at!==b-1)this.gather();/* 밀린 것과 이번 것을 한 묶음으로 (이번 것도 이미 이 거래 안에 적혀 있다) */else this.put({a:b-1,b,t,c,l,u,x});this.wait=this.off=0;this.last='';this.keep()}
     catch(e){if(Date.now()>=this.wait){this.off=Math.min(1000,this.off*2||100);this.wait=Date.now()+this.off;this.last=this.last||e.message;if(!this.err++)console.error('이어 적기',e.message)}const q=new Error('이어 적지 못해 저장하지 않음: '+e.message);q.code=e.code;q.tail=true;if(this.old&&this.at>=b)this.undo();throw q}}
@@ -102,7 +103,7 @@ class Tail{
 /* inside: 이미 거래 안이면 그 안에서 */
 function replay(store,file,{inside=false,from=null}={}){const d=store.db,me=store.id();let at=store.seq(),n=0,why='',T=0,s=from?from.s||0:0,h=from?from.h:'',b=from?from.b:null,open=false;d.exec(inside?'SAVEPOINT rep':'BEGIN IMMEDIATE');try{const r=scan(file,(o,k)=>{if(o.d!==me){why='이 백업의 저장소에서 이어 적은 파일이 아니에요';return false}if(o.b<=at){/* 백업이 확정한 줄의 다음 줄은 언제나 백업보다 뒤의 것이다 */if(from){why=FORK;return false}if(!o.p){s=o.s||0;h=k;b=o.b}return}if(o.a>at){why='백업과 이어 적은 파일 사이가 비어 있어요';return false}
       if((o.p||o.P)&&!open){d.exec('SAVEPOINT part');open=true}if(replay.stop&&replay.stop===n+1)process.kill(process.pid,'SIGKILL');/* 시험용: 얹는 도중에 꺼짐 */
-      for(const[uid,s,h,made]of o.u||[])d.prepare('INSERT OR IGNORE INTO accounts(uid,salt,hash,made,n) VALUES(?,?,?,?,?)').run(uid,Buffer.from(s||'','base64'),Buffer.from(h||'','base64'),made,o.b);for(const[u,s]of o.x&&o.x.x||[])for(const T of['chars','names'])d.prepare(`DELETE FROM ${T} WHERE uid=? AND slot=?`).run(u,s);for(const l of o.l)if(l[4]==='del')d.prepare('DELETE FROM names WHERE uid=? AND slot=?').run(l[2],l[3]);/* 지우고 같은 칸에 다시 만든 캐릭터: 옛 이름을 놓아 준다 */if(o.x&&(o.x.d.length||o.x.l.length||o.x.r&&o.x.r.length)){if(!store.tr)throw new Error('특성 기록이 든 파일이에요. TRAIT=1 로 켜고 되살리세요');store.tr.replay(o.x,o.b)}if(store.tr)for(const l of o.l)if(l[4]==='del')store.tr.dead({uid:l[2],slot:l[3],t:l[1],v:l[5],n:o.b});for(const[uid,slot,data,t]of o.c)store.put(uid,slot,data,t??o.t,o.b);for(const l of o.l)d.prepare('INSERT OR IGNORE INTO ledger(id,t,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)').run(...l,o.b);
+      for(const[uid,s,h,made]of o.u||[])d.prepare('INSERT OR IGNORE INTO accounts(uid,salt,hash,made,n) VALUES(?,?,?,?,?)').run(uid,Buffer.from(s||'','base64'),Buffer.from(h||'','base64'),made,o.b);for(const[u,s]of o.x&&o.x.x||[])for(const T of['chars','names'])d.prepare(`DELETE FROM ${T} WHERE uid=? AND slot=?`).run(u,s);for(const l of o.l)if(l[4]==='del')d.prepare('DELETE FROM names WHERE uid=? AND slot=?').run(l[2],l[3]);/* 지우고 같은 칸에 다시 만든 캐릭터: 옛 이름을 놓아 준다 */if(o.x&&(o.x.d.length||o.x.l.length||o.x.r&&o.x.r.length)){if(!store.tr)throw new Error('특성 기록이 든 파일이에요. TRAIT=1 로 켜고 되살리세요');store.tr.replay(o.x,o.b)}if(store.tr)for(const l of o.l)if(l[4]==='del')store.tr.dead({uid:l[2],slot:l[3],t:l[1],v:l[5],n:o.b});for(const[uid,slot,data,t]of o.c)store.put(uid,slot,data,t??o.t,o.b);if(o.x&&o.x.g)store.lay(o.x.g);for(const l of o.l)d.prepare('INSERT OR IGNORE INTO ledger(id,t,uid,slot,kind,v,n) VALUES(?,?,?,?,?,?,?)').run(...l,o.b);
       if(o.p)return;if(open){d.exec('RELEASE part');open=false}at=b=o.b;T=o.t;s=o.s||0;h=k;n++;from=null},1<<20,from);if(open)d.exec('ROLLBACK TO part;RELEASE part');why=why||r.bad;
     store.seq(at);d.exec(inside?'RELEASE rep':'COMMIT')}catch(e){d.exec(inside?'ROLLBACK TO rep;RELEASE rep':'ROLLBACK');throw e}return{n,at,t:T,why,s,h,b:b??at}}
 const FORK='이 백업과 다른 갈래의 파일이에요: 백업이 확정한 줄의 다음이 이어지지 않아요';

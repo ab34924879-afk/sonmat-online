@@ -9143,11 +9143,14 @@ const CLOUD=(()=>{
      so finding that very save on the server is not mistaken for another device: no reload, nothing played since is lost */
   const hash=raw=>{let a=5381,b=52711;for(let i=0;i<raw.length;i++){const c=raw.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return raw.length.toString(36)+'.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36)};
   /* B-319: one list per character slot, so two tabs with two characters never write over each other's list; what counts as ours is all of them together.
-     A save that got its answer stays in the list too: another tab may still find it on the server before it hears that base moved */
+     Each is kept with the base it was sent on and counts only while base is still that one: once a save is confirmed base moves on, so the same content
+     turning up again later under a new version is another device's and goes the usual conflict way */
   const TK=[null,0,1,2].map(k=>k==null?'':':'+k),list=k=>{try{const a=JSON.parse(LS.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
   const tried=id=>TK.flatMap(k=>list('af-ctry:'+id+k));
-  const setTried=(id,raw)=>{try{if(raw==null)for(const k of TK)LS.removeItem('af-ctry:'+id+k);else{const h=hash(raw),k='af-ctry:'+id+(SLOT==null?'':':'+SLOT);LS.setItem(k,JSON.stringify([...list(k).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
-  const ours=(id,c)=>{const a=tried(id);return!!(c&&c.raw&&a.length&&a.includes(hash(c.raw)))};
+  const setTried=(id,raw,b)=>{try{if(raw==null)for(const k of TK)LS.removeItem('af-ctry:'+id+k);else{const h=hash(raw)+'|'+(b||''),k='af-ctry:'+id+(SLOT==null?'':':'+SLOT);LS.setItem(k,JSON.stringify([...list(k).filter(x=>x!==h),h].slice(-6)))}}catch(e){}};
+  const ours=(id,c)=>{if(!c||!c.raw)return false;const a=tried(id),x=hash(c.raw);return a.includes(x+'|'+(base(id)||''))||a.includes(x)/* kept without a base by build 699 or older */};
+  /* the older kind goes at the first confirmed save, as those builds did */
+  const dropOld=id=>{try{const k='af-ctry:'+id,a=list(k);if(a.some(x=>!String(x).includes('|')))LS.setItem(k,JSON.stringify(a.filter(x=>String(x).includes('|'))))}catch(e){}};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
   const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
@@ -9181,14 +9184,14 @@ const CLOUD=(()=>{
   const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,key=SKEY0+':'+id;if(!LS.getItem(key)||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
     try{let raw,b,r;const send=async()=>{raw=LS.getItem(key);b=base(id);if(!raw)throw new Error('NO_BOX');const q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
-        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw);return p};
+        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw,b);return p};
       for(let n=0;;n++){r=await send();if(r.ok)break;const e=await fail(r);if(!REF.test(e.st))throw e;if(quit)return false;
         /* base moved since the send: another tab's save got there first, so try again with what is stored now. Not moved: ask the server whose save it holds */
         if(base(id)===b){const c=await pull();if(quit)return false;if(base(id)===b){if(ours(id,c))setBase(id,c.ut);else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
         if(n>=7)throw e/* still unsent: the next save() asks again */}
       const j=await r.json(),b1=base(id);
       /* an answer that comes late, after another tab already built on this save, must not move base back or call newer progress sent */
-      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);seen(raw);if(LS.getItem(key)===raw)LS.removeItem('af-cdirty:'+id)}
+      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);dropOld(id);seen(raw);if(LS.getItem(key)===raw)LS.removeItem('af-cdirty:'+id)}
       last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
@@ -9196,7 +9199,8 @@ const CLOUD=(()=>{
     const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
   /* after login: decide which copy wins, then make both sides equal */
   const sync=async(id,n=0)=>{const key=SKEY0+':'+id,local=LS.getItem(key),b0=base(id),c=await pull();
-    if((base(id)!==b0||LS.getItem(key)!==local)&&n<5)return sync(id,n+1);/* B-319: another tab saved while this was read: look again */
+    /* B-319: another tab saved while this was read: look again. Still so after six reads: leave everything as it is and ask to sign in again */
+    if(base(id)!==b0||LS.getItem(key)!==local){if(n<5)return sync(id,n+1);throw new Error('SYNC_BUSY')}
     if(!c||!c.raw){setBase(id,c&&c.ut);if(local){LS.setItem('af-cdirty:'+id,'1');await push()}return local?'up':'new'}
     if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))setBase(id,c.ut);/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){await push();return'up'}/* played offline here and nobody touched the server since */
@@ -9260,7 +9264,7 @@ const RC=(()=>{
     try{await put(r,em,await seal(c,CLOUD.pwx(nw)))}catch(e){}return u};
   const msg=e=>{const m=String(e&&e.message||'');
     if(e instanceof TypeError&&!/decrypt/i.test(m))return'서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요';
-    if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
+    if(m=='SYNC_BUSY')return'다른 창에서 이 계정으로 저장하고 있어요. 잠시 뒤 다시 로그인해 주세요. 기록은 그대로 있어요';if(m=='BAD_CUR')return'지금 비밀번호가 맞지 않아요';if(m=='RC_BAD')return'아이디나 복구 코드가 맞지 않아요';
     if(m=='RC_STALE')return'이 복구 코드는 비밀번호를 바꾸기 전에 만든 코드라 쓸 수 없어요. 가장 최근에 받은 코드를 넣어 주세요';
     if(/^RC_SAVE/.test(m))return'복구 코드를 서버에 저장하지 못했어요 (관리자에게 알려 주세요)';
     if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';if(/WEAK_PASSWORD/.test(m))return'비밀번호가 너무 짧아요';
@@ -10771,7 +10775,7 @@ $('escSafe').onclick=()=>SAFE.open();$('dkLog').addEventListener('click',e=>{con
   const claimLegacy=id=>{const old=localStorage.getItem(SKEY0);if(old&&!localStorage.getItem('ashen-frontier-legacy-claimed')&&!localStorage.getItem(SKEY0+':'+id)){localStorage.setItem(SKEY0+':'+id,old);localStorage.setItem('ashen-frontier-legacy-claimed',id)}};
   const errMsg=er=>{const m=String(er&&er.message||''),st=er&&er.st||'';
     if(/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(m))return'아이디 또는 비밀번호가 맞지 않아요. 처음이라면 회원가입을 눌러 주세요';
-    if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
+    if(m=='SYNC_BUSY')return'다른 창에서 이 계정으로 저장하고 있어요. 잠시 뒤 다시 로그인해 주세요. 기록은 그대로 있어요';if(/EMAIL_EXISTS/.test(m))return'이미 있는 아이디예요';if(/TOO_MANY_ATTEMPTS/.test(m))return'시도가 너무 많았어요. 잠시 후 다시 해 주세요';
     if(/USER_DISABLED/.test(m))return'사용이 막힌 계정이에요';if(/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND|API key/i.test(m))return'서버 로그인 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';
     if(/PERMISSION_DENIED|NOT_FOUND/.test(st))return'서버 저장소 설정이 아직 덜 됐어요 (관리자에게 알려 주세요)';return'서버 오류: '+m};
   const btns=on=>['lgIn','lgNew','lgFind','rcGo','rcBack'].forEach(k=>$(k).disabled=on);

@@ -122,7 +122,12 @@ function steer(dx,dy){if(!E||!(dx||dy))return[dx,dy];const P=E.P();if(P.dead)ret
   return[dx,dy]}
 
 /* walk in: to the doorstep, then through the open door to the middle of the shop floor */
-function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopMv=P.mv;P._shopGo=bd}
+function enter(bd){const P=E.P();const d=bd.door;P.pend=null;P.talk=null;bd.goIn=1;P.mv={x:d.x+d.ox*.1,y:d.y+d.oy*.1};P._shopMv=P.mv;P._shopGo=bd;goWay(bd,0)}
+/* 시험판(?srv=): 문까지 곧장 갈 수 없으면 집과 물건을 돌아서 간다. 멀리서 문을 한 번 눌러도 문 앞에서 멈추지 않게. 막히면 두 번까지 길을 다시 찾는다 */
+let gw=null;function goWay(bd,n){gw=null;if(!window.SHARED||!SHARED.on)return;const P=E.P(),F=bd.F,L=way(P.x,P.y,...F.W(F.a1+.75,F.bc));if(!L||!L.length)return;gw={bd,n,pts:L};goNext(P)}
+function goNext(P){const p=gw.pts[0];P.mv=P._shopMv=gw.mv={x:p[0],y:p[1]}}
+function goTick(P){if(!gw)return;const bd=gw.bd;if(P._shopGo!==bd||P.dead||P.mv&&P.mv!==gw.mv){gw=null;return}const p=gw.pts[0],d=Math.hypot(P.x-p[0],P.y-p[1]);if(P.mv&&d>=.12)return;
+  if(d>=.35){if(gw.n<2)goWay(bd,gw.n+1);else{gw=null;P._shopGo=null}return}gw.pts.shift();if(gw.pts.length){goNext(P);return}gw=null;const q=bd.door;P.mv=P._shopMv={x:q.x+q.ox*.1,y:q.y+q.oy*.1}}
 /* b698 (B-308): a press on the ground outside, made from inside a shop, goes out through the door and on to that place (as in the homes).
    to: another shop to walk into afterwards */
 let out=null;const outStep=()=>{const p=out.pts[0];E.P().mv=out.mv={x:p[0],y:p[1]}},way=(...a)=>window.HOMES&&HOMES.route?HOMES.route(...a):[[a[2],a[3]]];
@@ -145,7 +150,7 @@ function tick(dt){if(!E)return;const P=E.P();if(window.LANES)LANES.tick(dt);outT
         const behind=(cx<F.x0&&cx>F.x0-2.2&&cy>F.y0-2.2&&cy<F.y1+.6)||(cy<F.y0&&cy>F.y0-2.2&&cx>F.x0-2.2&&cx<F.x1+.6);if(!behind)continue;const q=E.id(i,j),v=E.O[q];if(!v||v==9||v==10)continue;bd.hid.push([q,v]);E.O[q]=0}}
     else if(bd.cut==0&&bd.hid){for(const[q,v]of bd.hid)if(!E.O[q])E.O[q]=v;bd.hid=null}}
   if(P._shopGo&&P.mv&&P.mv!==P._shopMv)P._shopGo=null;/* 들어가는 도중 다른 곳을 누르면 그쪽으로 감 */
-  const bd=P._shopGo;if(bd){const dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
+  goTick(P);const bd=P._shopGo;if(bd&&!gw){const dd=Math.hypot(P.x-bd.door.x,P.y-bd.door.y);
     if(isIn(bd)){if(!P.mv||Math.hypot(P.x-P.mv.x,P.y-P.mv.y)<.25)P._shopGo=null}
     else if(dd<.6&&bd.op){const F=bd.F,[pa,pb]=F.A(P.x,P.y);
       /* line up with the doorway first (a step onto the threshold), then walk in */

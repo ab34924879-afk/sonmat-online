@@ -28,7 +28,7 @@ function open(){if(ws||!G.started)return;clearTimeout(tryT);X.uid=G.uid()||sessi
   w.onmessage=e=>{if(w!==ws)return;heard=now();if(typeof e.data==='string'){X.stat.bytes+=e.data.length;let j;try{j=JSON.parse(e.data)}catch(er){return}if(j.k==='hi')hi(j);else if(j.k==='e'){for(const v of j.e)try{event(v,j.t)}catch(er){console.error('srv',v.k,er)}}}else{X.stat.bytes+=e.data.byteLength;snap(new DataView(e.data))}};
   w.onclose=e=>{if(w!==ws)return;lost();if(e.code===4005&&!born){/* 아직 캐릭터가 없다: 이름과 성별만 보내고 서버가 레벨 1로 만든다 */born=1;clearTimeout(tryT);tryT=setTimeout(open,50);return}if(e.code===4006){clearTimeout(tryT);tryT=-1;banner(e.reason||'이 이름은 쓸 수 없어요');return}if(e.code===4003||e.code===4005){clearTimeout(tryT);tryT=-1;banner(e.code===4003?'다른 기기에서 로그인했거나 로그인이 끝났어요. 다시 로그인해 주세요':'이 계정에 캐릭터가 없어요')}if(e.code===4009){/* 같은 계정이 다른 창에서 들어왔다: 서로 밀어내지 않게 이쪽은 멈춘다 */clearTimeout(tryT);tryT=-1;banner('다른 창에서 접속해서 이 창은 멈췄어요. 새로고침하면 이 창에서 이어 할 수 있어요')}};w.onerror=()=>{}}
 function lost(){if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}if(up)X.stat.cut++;up=false;X.hold=true;banner('서버와 다시 연결하는 중');clearTimeout(tryT);tryT=setTimeout(open,back);back=Math.min(5000,back*1.7)}
-function hi(j){X.own=!!j.own;if(j.grow){X.loss=j.grow.loss;j.grow.need.forEach((v,i)=>{G.XPN[i]=v})}/* 성장 시험값: 필요 경험치와 잃는 비율도 서버가 알려 준 것을 쓴다 */if(j.uid)X.uid=j.uid;if(j.me){me0={};pend=[];castN=0;V.h=0;V.m=0;mine(j.me,true)}types=j.types;dtS=j.dt*1000;me=j.id;for(const q of TR.values())setTimeout(()=>send(q.m),0);if(ep!==j.ep){ep=j.ep;aid=+localStorage.getItem(akey())||0}seq=Math.max(seq,j.s);fix=j.i;kn=j.kn;off=null;clear();up=true;back=500;X.hold=false;banner('');X.test=j.test;if(hyp(j.x-G.P.x,j.y-G.P.y)>.05||j.l!==G.lay)G.warp(j.x,j.y,j.l);lay=G.lay;lx=G.P.x;ly=G.P.y;sx=NaN}
+function hi(j){X.own=!!j.own;if(j.grow){X.loss=j.grow.loss;j.grow.need.forEach((v,i)=>{G.XPN[i]=v})}/* 성장 시험값: 필요 경험치와 잃는 비율도 서버가 알려 준 것을 쓴다 */if(j.uid)X.uid=j.uid;if(j.me){me0={};pend=[];castN=0;V.h=0;V.m=0;V.z=null;V.f=1;mine(j.me,true)}types=j.types;dtS=j.dt*1000;me=j.id;for(const q of TR.values())setTimeout(()=>send(q.m),0);if(ep!==j.ep){ep=j.ep;aid=+localStorage.getItem(akey())||0}seq=Math.max(seq,j.s);fix=j.i;kn=j.kn;off=null;clear();up=true;back=500;X.hold=false;banner('');X.test=j.test;if(hyp(j.x-G.P.x,j.y-G.P.y)>.05||j.l!==G.lay)G.warp(j.x,j.y,j.l);lay=G.lay;lx=G.P.x;ly=G.P.y;sx=NaN}
 function clear(){for(const m of M.values())m.gone=1;for(let i=G.mobs.length-1;i>=0;i--)if(G.mobs[i].net)G.mobs.splice(i,1);for(let i=G.drops.length-1;i>=0;i--)if(G.drops[i].net)G.drops.splice(i,1);M.clear();DR.clear();for(const u of H.values())G.NET.gone(u.uid);H.clear();Q.length=0;G.eproj.length=0;G.TELE.length=0;if(G.target&&G.target.net)G.target=null;G.stop()}
 /* ---------- 받은 상태 ---------- */
 function mk(id,ti,life,hx,hy,mx){const type=types[ti],t0=G.MT[type],t=t0.hp===mx?t0:Object.assign({},t0,{hp:mx});return{net:true,sid:id,life,type,t,x:0,y:0,hx,hy,hp:t.hp,st:'idle',wt:9,tx:0,ty:0,cd:9,fl:0,dead:false,die:0,resp:1e9,face:1,ph:Math.random()*6,aggro:false,lunge:0,lay:G.lay,b:[],na:0,hpT:0,bossUp:true}}
@@ -50,6 +50,7 @@ const CK='sonmat-srv-crew';let quit=false;function crew(e){let o=null;try{o=JSON
    때는 모두 서버 시각의 ms (가장 빨리 온 꾸러미 기준)라서 기기의 시계가 달라도 견줄 수 있다. X.trace를 켠 때만 적는다 */
 const TRC=[],SEEN=[];function mark(k,m,T,hp){if(X.trace&&off!=null&&TRC.length<600){const e={k,m:m?m.sid:0,l:m?m.life:0,ty:m?m.type:'',T,hp,r:Math.round(now()-off),s:0,p:0};TRC.push(e);SEEN.push(e)}}
 /* s: 받은 것이 들어간 첫 장면, p: 그 몬스터의 그림이 준비된 첫 장면 */function marked(n){for(let i=SEEN.length-1;i>=0;i--){const e=SEEN[i];if(!e.s)e.s=Math.round(n-off);if(e.k!=='new'||!window.MOBART||!MOBART.known(e.ty)||MOBART.ready(e.ty)||n-off-e.r>20000){e.p=Math.round(n-off);SEEN.splice(i,1)}}}
+/* 지금이 서버 시각으로 몇 ms인가 (기록용) */X.clk=()=>off==null?0:Math.round(now()-off);
 X.drain=()=>{const L=TRC.filter(e=>e.p);for(const e of L)TRC.splice(TRC.indexOf(e),1);return L.map(e=>[e.k,e.m,e.l,e.T,e.hp,e.r,e.s,e.p])};
 /* ---------- 받은 일 ---------- */
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dodge','dot','curse','enr']);
@@ -67,7 +68,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'slow':G.toast('서버가 저장하는 중이에요. 잠시만 기다려 주세요');return;
   case'tp':G.teleport(e.x,e.y,e.l);return;
   /* 3단계: HP, MP, 버프는 서버의 것 */
-  case'vit':V.h=e.h;V.m=e.m;while(pend.length&&pend[0][0]<=e.n)pend.shift();return;
+  case'vit':if(e.h>0)V.z=null;else if((V.h>0||V.f)&&!P.dead)V.z=T*dtS;V.f=0;V.h=e.h;V.m=e.m;while(pend.length&&pend[0][0]<=e.n)pend.shift();return;
   case'bf':P.buffs=e.b.map(b=>({kind:b[0],mul:b[1],t:b[2]})).concat(P.buffs.filter(b=>b.kind==='curse'));return;
   case'heal':if(e.v>0)G.float(P.x,P.y,'+'+e.v,'#9ff0a0');return;
   case'drank':G.SND.play('potion');if(e.i==='anti')P.dot=null;return;case'say':G.toast(e.s);return;
@@ -84,7 +85,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'pty':G.NET.setPty(e.pa);if(look.pa!=null)look.pa=e.pa;if(e.why)G.toast(e.why);return;
   case'pong':X.rtt=now()-e.c;return}}
 function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
-  case'hurt':if(X.own)P.hp=e.h+e.d;if(!P.dead&&!P.voy)G.hurt(m||{x:null,t:{lv:1,atk:1},type:''},1,0,e.d);return;
+  /* 넷째 자리는 '빗나가지 않음'이고 서버가 정한 피해는 다섯째다. 한 칸 밀리면 화면이 피해를 따로 셈해 HP와 쓰러짐이 서버와 달라진다 */case'hurt':if(P.dead||P.voy)return;if(X.own)P.hp=e.h+e.d;G.hurt(m||{x:null,t:{lv:1,atk:1},type:''},1,0,0,e.d);return;
   case'dodge':if(!P.dead&&!P.voy)G.dodge();return;
   case'dot':P.dot={t:e.t,acc:0,dps:e.dps,m:m||{}};return;case'curse':G.addBuff('curse',e.mul,e.t);G.float(P.x,P.y,'저주: 느려짐','#b89cff','sm');return;
   case'pend':{const i=G.eproj.findIndex(q=>q.id===e.id);if(i>=0)G.eproj.splice(i,1);return}
@@ -106,7 +107,8 @@ function shown1(a){X.got=(X.got||0)+1;if(a.d){const d=a.d;G.SND.play(d.k==='item
 let V={h:0,m:0},pend=[],castN=0;
 /* 스킬: MP를 쓴 스킬이면 먼저 "썼다"고 말하고, 그 사이에 나온 말(돌격, 당기기)은 그 뒤에 보낸다. MP는 서버의 답이 올 때까지 미리 빼 둔다 */
 X.cast=(k,f)=>{if(!X.own||hold)return f();const b=G.P.mp;hold=[];X.hu=X.aim=null;try{return f()}finally{const L=hold,used=b-G.P.mp;hold=null;if(used>0&&k!=='sk:atk'){pend.push([++castN,used]);send(Object.assign({t:'cast',k,i:castN,u:X.hu||undefined},X.aim?{x:+X.aim[0].toFixed(2),y:+X.aim[1].toFixed(2)}:null))}L.forEach(send)}};
-function vit(){const P=G.P;if(V.h>0&&!P.dead)P.hp=V.h;if(!P.dead)P.mp=Math.max(0,pend.reduce((a,p)=>a-p[1],V.m))}
+/* 서버는 쓰러졌다고 했는데 마지막 타격의 소식을 받지 못했으면 (끊겼다 이어진 사이) 그 때를 그리고 0.2초 뒤에 쓰러뜨린다 */
+function vit(){const P=G.P;if(V.z!=null){if(P.dead||P.voy)V.z=null;else if(shown>V.z+200&&!Q.some(q=>q[1].k==='hurt')){V.z=null;G.hurt({x:null,t:{lv:1,atk:1},type:''},1,0,0,Math.max(1,P.hp))}}if(V.h>0&&!P.dead)P.hp=V.h;if(!P.dead)P.mp=Math.max(0,pend.reduce((a,p)=>a-p[1],V.m))}
 /* 거래 (사기, 팔기, 창고, 강화, 잠금): 하고 싶은 일만 보내고 서버의 답을 기다린다. 답이 {why}면 안 된 것이고 아무것도 바뀌지 않았다.
    끊겨서 답을 못 받으면 다시 이어졌을 때 같은 번호로 또 묻는다: 서버는 같은 번호를 두 번 하지 않는다.
    5초마다 두 번 더 묻고, 15초가 지나면 {why, late:1, n}. 그때는 tradeResult(n)으로 됐는지({done:1, ...답}) 안 됐는지({done:0}) 물을 수 있다.

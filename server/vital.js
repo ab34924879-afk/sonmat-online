@@ -50,14 +50,17 @@ module.exports=class Vital{
   /* 스킬 공격: 쓴 만큼만 맞힐 수 있다 */
   ticket(name,sid,m){const k=OF[name];if(k===null)return true;const t=this.h.room.time;this.tk=this.tk.filter(q=>q.t>t&&(q.aoe||q.n>0));for(const q of this.tk)if(q.k===k){if(!q.aoe){q.n--;return true}if(q.A&&(!m||m.lay!==q.lay||hyp(m.x-q.A[0],m.y-q.A[1])>q.A[2])||q.sum<1)continue;const c=q.m.get(sid)||0;if(c<q.n){q.m.set(sid,c+1);q.sum--;return true}}return false}
   /* ---------- 물약 ---------- */
-  use(k){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
-    if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';/* HP 물약 재사용 시간 (시험값 0.5초, 운영자 승인 뒤 확정). 소식이 몰려온 만큼 0.1초는 봐주되 쌓이지 않는다 */const t=h.room.time,cd=h.room.o.potCd??.5;if(cd){const p=this.cd['pot:hp']||0;if(t<p-.1)return'물약을 삼키는 중이에요';this.cd['pot:hp']=Math.max(t,p)+cd/* 스킬처럼 끝나는 시각을 저장한다: 다시 들어와도, 서버가 꺼졌다 켜져도 이어진다 */}this.heal(ri(...POT[k]))}
+  /* 다음 병까지 남은 시간(초): 서버의 틱 시각과 실제 시각 가운데 긴 쪽 */
+  potLeft(){const R=this.h.room,cd=R.o.potCd??.5;return Math.max((this.cd['pot:hp']||0)-R.time,this.potMs==null?0:cd-(R.ms()-this.potMs)/1000)-1e-6}
+  /* 답: '' 마심, null 맡아 둠 (곧 마신다), 글 안 된 까닭 */
+  use(k,late){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
+    if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';/* HP 물약 재사용 시간 (시험값 0.5초, 운영자 승인 뒤 확정). */const t=h.room.time,cd=h.room.o.potCd??.5;if(cd){/* 두 병 사이는 실제 시각으로도 언제나 cd초 이상이다. 0.1초까지 일찍 온 것은 버리지 않고 맡아 두었다가 그 때가 되면 마신다 (한 번에 하나) */const left=this.potLeft();if(left>0){if(left>.1)return'물약을 삼키는 중이에요';if(this.pq&&!late)return'물약을 삼키는 중이에요';this.pq=k;return null}this.potMs=h.room.ms();this.cd['pot:hp']=t+cd/* 스킬처럼 끝나는 시각을 저장한다: 다시 들어와도, 서버가 꺼졌다 켜져도 이어진다 */}this.heal(ri(...POT[k]))}
     else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;if(left>mx-1)return'더 쌓을 수 없어요';this.buff(b,mul,Math.min(mx,left+sec))}
     else if(k==='anti'){if(!this.dot)return'중독 상태가 아니에요';this.dot=null}
     else if(k==='ret')this.ret=h.room.time+20;/* 화면이 갈 곳을 불러오는 동안까지 */
     else if(k==='tp'){const p=h.F.scroll(h.P.x,h.P.y);if(!p)return'여기서는 쓸 수 없어요';this.tp={x:p[0],y:p[1],l:h.P.lay,t:h.room.time+20};h.send({k:'tp',x:p[0],y:p[1],l:h.P.lay})}
     else return'시험판에서는 아직 쓸 수 없어요';
-    C[k]--;h.ch.touch('use',{k});h.changed();h.send({k:'drank',i:k});return''}
+    C[k]--;h.ch.touch('use',POT[k]?{k,at:Date.now()}:{k});h.changed();h.send({k:'drank',i:k});return''}
   /* ---------- 맞기: 방어 스킬까지 셈한 피해 ---------- */
   hurt(d){const h=this.h,P=h.P,t=h.room.time;let m=1;if(h.stat.br()){if(this.on('j2wall'))m*=.8;if(this.on('j2mist'))m*=.85;const S=this.SA;if(S&&S.lay===P.lay&&hyp(P.x-S.x,P.y-S.y)<2.4)m*=.75;d=Math.max(1,Math.round(d*m));if(this.on('j2void')&&this.mp>0){const q=Math.min(Math.floor(d*.5),Math.floor(this.mp));if(q>0){this.mp-=q;d-=q}}d=Math.max(1,d)}
     if(this.EV){this.EV=null;return 0}let k=1;if(this.SH&&!this.SH.hit){k*=.3;this.SH.hit=.001}if(this.pas('iron')&&this.hp<=this.max()[0]*.3)k*=.85;if(k<1)d=Math.max(1,Math.round(d*k));if(!(d=h.kn5.block(d,h.kn5E('block'))))return 0;this.hp-=d;this.last=t;if(this.hp<=0){this.hp=0;h.fall();h.room.dirty.add(h)}return d}
@@ -66,7 +69,7 @@ module.exports=class Vital{
   /* 부활: 경험치 10%(레벨 10부터. 시험값은 grow.js), HP와 MP는 셋에 하나 */
   rise(){const h=this.h,d=h.ch.d,[X,Y]=this.max(),lost=Math.floor(d.xp*GROW.loss(d.lv)),m=Math.ceil(Y/3);if(lost){d.xp-=lost;h.ch.touch('down',{n:lost})}this.hp=Math.max(1,Math.ceil(X/3));this.mp=d.lv<10?Math.min(m,this.mp):m;this.dot=this.SH=this.EV=this.SA=null;this.tk.length=0;h.changed()}
   /* ---------- 한 틱 ---------- */
-  step(dt){const h=this.h,P=h.P,t=h.room.time,[X,Y]=this.max();if(this.hp>X)this.hp=X;if(this.mp>Y)this.mp=Y;if(h.dead)return this.tell();const G=h.stat.gearSum,town=h.F.town(P.x,P.y);
+  step(dt){const h=this.h,P=h.P,t=h.room.time,[X,Y]=this.max();if(this.hp>X)this.hp=X;if(this.mp>Y)this.mp=Y;if(h.dead){this.pq=null;return this.tell()}if(this.pq&&this.potLeft()<=0){const k=this.pq;this.pq=null;this.use(k,1)}const G=h.stat.gearSum,town=h.F.town(P.x,P.y);
     /* 자연 회복 (regenTick) */const[con,wis]=RGST[P.cls]||RGST.squire,fight=t-this.atk<1.2||t-this.last<1.2,mv=hyp(P.x-(this.px??P.x),P.y-(this.py??P.y))>.004;this.px=P.x;this.py=P.y;const pt=(fight?1:mv?2:4)*dt;this.rgH+=pt;this.rgM+=pt;const hm=RGLV[P.lv>=30&&P.cls==='knight'?10:Math.min(10,P.lv)-1]*4;
     if(this.rgH>=hm){this.rgH-=hm;if(this.rgH>hm)this.rgH=0;const b=P.lv>11&&con>=14?Math.min(14,con-12):1;this.heal(Math.round((Math.floor(R()*b)+1+Math.max(1,con-10)+(town?5:0))*(1+G('hpr')/100)))}
     if(this.rgM>=64){this.rgM-=64;if(this.rgM>64)this.rgM=0;this.mp=Math.min(Y,this.mp+Math.round((wisMp(wis)+(town?1:0)+(this.on('mana')?potMp(P.cls,wis):0))*(1+G('mpr')/100)*(P.cls==='mage'&&this.on('star')?1.5:1)))}

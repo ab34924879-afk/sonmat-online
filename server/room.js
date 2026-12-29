@@ -125,6 +125,7 @@ module.exports=class Room{
   bossTick(){this.bossSave();const now=boss.bNow(),w=boss.bWin(now),real=Date.now();for(const m of this.bosses||(this.bosses=this.mobs.filter(m=>m.t.boss&&!m.tmp))){if(m.manual)continue;const at=boss.bLast(m.type,now);
       if(!m.dead&&m.bossUp){if(real-(m.lastHit||real)>boss.BIDLE){m.dead=true;m.bossUp=false;m.bAt=at;this.deadL.add(m)}}
       else if(m.dead&&now-at<boss.BIDLE&&m.bAt!==at&&(this.BST[m.type]||{}).kw!==w&&!W.floors[m.lay].town(m.hx,m.hy)&&this.clear(m,4)){this.spawn(m);m.bossUp=true;m.lastHit=real-(now-at);m.bAt=at}}}
+  /* 실제 시각(ms). 시험에서 틱만 돌릴 때는 틱의 시각 */ms(){return this.o.ms?this.o.ms():this.time*1000}
   /* ---------- 한 틱 ---------- */
   tick(){const a=process.hrtime.bigint(),dt=this.dt;this.time+=dt;this.tickN++;
     for(const h of[...this.heroes.values()])if(h.gone&&this.time-h.gone>5)this.leave(h);

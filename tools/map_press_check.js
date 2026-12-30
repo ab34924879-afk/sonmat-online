@@ -1,4 +1,4 @@
-/* 지도 손짓과 단추 눌림 표시 시험 (B-342): 가로 휠이 물약 단축키나 배율을 바꾸지 않는지, 큰 지도 위 Ctrl+휠이 게임 배율까지 바꾸지 않는지,
+/* 지도 손짓과 단추 눌림 표시 시험 (B-342, B-343): 가로 휠이 물약 단축키나 배율을 바꾸지 않는지, 큰 지도 위 Ctrl+휠이 게임 배율까지 바꾸지 않는지,
    누르다 창을 벗어나면 단추의 눌림 표시가 풀리는지, 지도를 누른 채 다른 지도로 바꿔도 엉뚱한 곳이 골라지지 않는지, 정상 휠과 두 손가락 확대는 그대로인지.
    쓰는 법: NODE_PATH=$(npm root -g) node tools/map_press_check.js [게임 폴더]
    로컬 파일만 쓰고 바깥 연결은 모두 막음 */
@@ -26,6 +26,11 @@ const html=fs.readFileSync(root+'/index.html','utf8').replace(K,()=>"requestAnim
   const pr=await p.evaluate(async()=>{const o={};for(const sel of['#tCtl>button','#hot .hs','#dkTabs button']){const e=[...document.querySelectorAll(sel)].find(x=>x.getBoundingClientRect().width);if(!e)continue;const stop=x=>x.stopPropagation();e.parentElement.addEventListener('pointerdown',stop,true);
     const fire=(t,id)=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch'}));fire('pointerdown',71);const on=e.classList.contains('pr');dispatchEvent(new Event('blur'));await new Promise(r=>setTimeout(r,200));const off=!e.classList.contains('pr');fire('pointerdown',72);const on2=e.classList.contains('pr');fire('pointercancel',72);await new Promise(r=>setTimeout(r,250));o[sel]=[on,off,on2,!e.classList.contains('pr')];e.classList.remove('pr');e.parentElement.removeEventListener('pointerdown',stop,true)}return o});
   T('폰 단추: 누르면 켜지고, 창을 벗어나면 꺼지고, 다시 눌러도 꺼짐',Object.keys(pr).length==3&&Object.values(pr).every(v=>v.every(Boolean)),pr);
+  /* 공격 단추 두 손 (B-343): 한 손만 끝나면(떼기, 취소, 놓침) 남은 손의 누름이 이어지고, 마지막 손이 끝나거나 창을 벗어나면 풀림 */
+  const F=(t,id)=>ev(`$('bAtk').dispatchEvent(new PointerEvent('${t}',{bubbles:true,cancelable:true,pointerId:${id},pointerType:'touch'}));btnHeld`),tw={};
+  for(const t of['pointerup','pointercancel','lostpointercapture'])for(const[x,y]of[[91,92],[92,91]])tw[t+x]=[await F('pointerdown',91),await F('pointerdown',92),await F(t,x),await F(t,y),await F('pointerdown',93),await F(t,93)];
+  T('공격 단추 두 손: 마지막 손까지 누름이 이어짐',Object.values(tw).every(v=>v.join()=='true,true,true,false,true,false'),tw);
+  await F('pointerdown',94);await F('pointerdown',95);const bl=[await ev(`dispatchEvent(new Event('blur'));btnHeld`),await F('pointerdown',96),await F('pointerup',96)];T('공격 단추: 창을 벗어나면 풀리고, 남은 손이 다음 누름을 붙잡지 않음',bl.join()=='false,true,false',bl);
   await ev(`MAP2.open('world');1`);await p.waitForTimeout(900);
   const g=await p.evaluate(async()=>{const cv=document.querySelector('#map2Ov canvas'),r=cv.getBoundingClientRect(),W=ms=>new Promise(q=>setTimeout(q,ms)),f=(t,id,x,y)=>cv.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',button:t=='pointermove'?-1:0,clientX:r.left+r.width*x,clientY:r.top+r.height*y})),S=()=>{const s=MAP2.state;return[s.view,s.pick||s.sel||null]},o={};
    /* 정상 탭 */f('pointerdown',81,.5,.5);f('pointerup',81,.5,.5);await W(60);o.tap=S();

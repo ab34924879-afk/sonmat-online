@@ -2,6 +2,7 @@
 /* 시험 서버의 저장소 (SQLite 파일 하나). 정식 저장 데이터와는 완전히 따로다.
    한 틱에 바뀐 캐릭터는 한 묶음으로 적고, 다 적은 다음에 유저에게 알린다: 서버가 갑자기 꺼져도, 전기가 끊겨도 (synchronous=FULL) 유저가 본 것은 남아 있고 반만 적히는 일은 없다 */
 const C=require('node:crypto'),TRAIT=require('./trait'),nameKey=require('./names').key,LINE=require('./lineage');
+/* 시험용: 저장의 어느 자리에서 강제로 꺼짐 */const cut=k=>{if(module.exports.stop===k)process.kill(process.pid,'SIGKILL')};
 module.exports=class Store{
   constructor(file=':memory:'){const warn=process.emitWarning;process.emitWarning=()=>{};let S;try{S=require('node:sqlite').DatabaseSync}finally{process.emitWarning=warn}const d=this.db=new S(file);
     d.exec(`PRAGMA busy_timeout=3000;PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v BLOB);CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY,salt BLOB,hash BLOB,sess INTEGER DEFAULT 0,made INTEGER);
@@ -20,7 +21,7 @@ module.exports=class Store{
   /* 저장소의 표식: 이어 적은 파일이 이 저장소의 것인지 가린다. 복원하면 새로 받는다 */id(v){if(v)this.db.prepare("UPDATE meta SET v=? WHERE k='id'").run(v);return String(this.db.prepare("SELECT v FROM meta WHERE k='id'").get().v)}
   put(uid,slot,data,t,n){this.q.put.run(uid,slot,JSON.stringify(data),t,n);if(this.tr)this.tr.reg.run(TRAIT.cidOf(uid,slot,data),uid,slot,t,n);this.db.prepare('INSERT OR IGNORE INTO names VALUES(?,?,?)').run(nameKey(data.nm),uid,slot)}
   /* 한 묶음을 끝낸다. 이어 적기가 '함께 적기'(need)면 확정하기 전에 다른 디스크에 먼저 적고 내린다: 두 곳에 모두 적히거나 어느 쪽에도 적히지 않는다. 적지 못하면 오류이고, 부른 쪽이 되돌린다 (유저에게 됐다고 말할 것이 없다) */
-  done(n,t,c,l,u,x){const T=this.tail,w=T&&T.need,free=LINE.hold(this)/* 지금도 맡은 저장소인지. 아니면 두 곳 어디에도 적지 않는다 */;try{if(w)T.first(n,t,c,l,u,x);try{this.db.exec('COMMIT')}catch(e){if(w)T.undo();throw e}}finally{free()}if(T&&!w)T.add(n,t,c,l,u,x)}
+  done(n,t,c,l,u,x){const T=this.tail,w=T&&T.need,free=LINE.hold(this)/* 지금도 맡은 저장소인지. 아니면 두 곳 어디에도 적지 않는다 */;try{if(w)T.first(n,t,c,l,u,x);cut('기록');let was;try{if(this.owe){/* 앞에서 되돌리지 못한 기준 */LINE.mark(this,this.owe.b,this.owe.h,{back:true});this.owe=null}was=LINE.mark(this,n,w?T.h:'',{save:true})/* 됐다고 할 마지막 번호를 계보 책 옆에도 (lineage.js) */;cut('기준');this.db.exec('COMMIT')}catch(e){/* 기준부터 되돌리고 이어 적은 줄을 지운다: 기준이 앞서 있으면 그 줄은 언제나 파일에 있다 */if(was)try{LINE.mark(this,was.b,was.h,{back:true})}catch(x){this.owe=was}if(w)T.undo();throw e}}finally{free()}cut('확정');if(T&&!w)T.add(n,t,c,l,u,x)}
   /* 다른 곳에 적지 않는 거래를 확정한다 (장부 접기, 로그인 번호) */commit(){const free=LINE.hold(this);try{this.db.exec('COMMIT')}finally{free()}}
   key(){const r=this.db.prepare("SELECT v FROM meta WHERE k='key'").get();if(r)return Buffer.from(r.v);const k=C.randomBytes(32);this.db.prepare("INSERT INTO meta VALUES('key',?)").run(k);return k}
   account(uid){return this.q.acc.get(uid)||null}

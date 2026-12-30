@@ -197,7 +197,7 @@
 
 | 파일 | 쓰이는 곳 | 재료와 원본 (CC0 확인) |
 | --- | --- | --- |
-| coin_R1_1~3 | 바닥의 금화 줍기 | 계산으로 만든 합성음, 외부 녹음 없음 |
+| coin_R1_1~3 | (지금은 안 씀, 빌드 710부터 예전 합성음) 바닥의 금화 줍기 | 계산으로 만든 합성음, 외부 녹음 없음 |
 | potion_c1~3 | 물약 마시기 | RealSquink — https://freesound.org/people/RealSquink/sounds/787832/ |
 | equip_c1 | 장비 착용 | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library , https://opengameart.org/content/thwack-sounds |
 | grass_c, sand_c, snow_c 1~3 | 풀, 모래, 눈 발소리 | https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds , https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library , https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes |

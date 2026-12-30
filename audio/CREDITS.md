@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/r10`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -361,3 +361,13 @@
 | r9/staffwood_1_r9.wav | 지팡이 타격 보조음 | 2d699aae887fc515e26a512a0919ba1b2580cce9e1f919f76294dd35ca394805 |
 | r9/staffwood_2_r9.wav | 지팡이 타격 보조음 | 45467bf7da18d6a8f89e20712bb8fd61409ad0e9c57de533b7de0c1b56cd223e |
 | r9/staffwood_3_r9.wav | 지팡이 타격 보조음 | e46a315497ae3e6a65534f42aabda6aa10a38f5f62eb8d847b543eae374f4e1a |
+
+## 캐릭터가 쓰러지는 소리 (audio/r10, fieldfx/r8snd.js, 빌드 719)
+
+프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/fall_r10.cjs`), Claude가 다시 실행해 똑같은 파일이 나오는 것을 확인했습니다(2026-12-31).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r10/fall_1_r10.wav | 옆으로 넘어짐 | 187128da2de90145bc0dbfbbf2c25226bdcd8bd32d3842565d3b130365e32dd7 |
+| r10/fall_2_r10.wav | 무릎과 몸통이 차례로 닿음 | f55747c095417f6a8ac1e2a1c5cb318a423d1bf6b7e83a716f704761ce6c72bf |
+| r10/fall_3_r10.wav | 주저앉아 미끄러짐 | f62cc35720abc30c4a18b5f08afcbfbe115cfbfa0184e369d6d242ec5aa90e2f |

@@ -2,6 +2,7 @@
 /* 부하와 오래 켜 두기 시험. 게임 서버와 가짜 유저를 다른 프로세스로 나눠서, 여기서 나오는 메모리와 CPU는 게임 서버만의 것이다.
    쓰기: node server/load.js --users 100 --party 4 --sec 60            네 명씩 흩어져 보통 사냥
          node server/load.js --users 50 --gather 1 --mobs 150 --sec 60  한곳에 모여 몰이
+         --crowd 1  사람 수에 맞춘 몬스터를 켜고,  --sparse 1  몬스터가 적은 사냥터에만 모아서
          --db 파일   저장소 파일 (없으면 임시 파일),  --every 60  중간 기록 간격(초),  --prof 폴더  CPU 기록,  --json 파일  결과를 한 줄씩
          --backup 600  백업하고 되살려 보는 간격(초),  --bkproc 1  그 일을 다른 프로그램에서,  --later 1  이어 적기를 예전 순서(나중에 적기)로,  --slow 60  이보다 오래 걸린 틱을 까닭과 함께 적는다(ms).
          --slow 를 켜면 서버가 10여 분에 걸쳐 1.5배쯤 느려진다: 멈춘 까닭을 찾을 때만 쓰고, 평소 반응 시간은 끄고 잰다 */
@@ -22,9 +23,9 @@ async function host(){const TRAIT=require('./trait'),FOLD=require('./fold'),BK=r
   const note=(kind,ms,a,b,why)=>{const g=()=>{const G=gcs.filter(x=>x[0]+x[1]>a&&x[0]<b).reduce((q,x)=>q+x[1],0),o={kind,ms:+ms.toFixed(1),gc:+G.toFixed(1),why};if(slow.length<300)slow.push(o);fs.appendFileSync(file+'.slow',JSON.stringify(Object.assign({t:new Date().toISOString()},o))+'\n')};setTimeout(g,50)};
   {const f=Room.prototype.tick;Room.prototype.tick=function(){const b=now();if(cur){turn.push(cur);if(SLOW&&cur>SLOW)note('틱',cur,at0,b,Object.fromEntries(Object.keys(C).map(k=>[k,+(C[k]-(C0[k]||0)).toFixed(1)]).filter(x=>x[1]>2)));cur=0}if(SLOW){if(gap&&b-gap>SLOW+34)note('틱 사이',b-gap,gap,b,busy);gap=b;busy='';at0=b;C0=Object.assign({},C)}return f.call(this)}}
   wrap(Room.prototype,'tick','틱의 나머지');wrap(Room.prototype,'assign','몬스터 맡기기');wrap(Hero.prototype,'step','몬스터 판단과 이동');wrap(Hero.prototype,'hit','공격 판정');wrap(Hero.prototype,'claim','유저 걷기');wrap(Room.prototype,'snapshot','보낼 꾸러미 만들기');wrap(Room.prototype,'persist','저장');wrap(Room.prototype,'partyTick','파티 소식');
-  const s=await start({port:0,host:'127.0.0.1',store:st}),R=s.room;
+  const s=await start({crowd:!!+arg('crowd',0),port:0,host:'127.0.0.1',store:st}),R=s.room;
   if(GATHER){spots.push([415,255]);if(MOBS){const L=['orcw','wolf','orc'].filter(t=>W.MT[t]);for(let k=0;k<MOBS;k+=100)R.place({x:415,y:255,n:Math.min(100,MOBS-k),type:L,clear:k?0:34,r0:2+k*.03,resp:4,aggro:1,hp:4})}}
-  else{const cand=R.mobs.filter(m=>!m.lay&&!m.t.boss&&!m.t.guard&&m.t.lv>8&&m.t.lv<33);for(let k=0,t=0;spots.length<Math.ceil(N/G)&&t<3e4;t++){const m=cand[(k+=977)%cand.length];if(R.nearMobs(0,m.x,m.y,10).length>=5&&!spots.some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<25))spots.push([m.x,m.y])}}
+  else{const cand=R.mobs.filter(m=>!m.lay&&!m.t.boss&&!m.t.guard&&m.t.lv>8&&m.t.lv<33);for(let k=0,t=0;spots.length<Math.ceil(N/G)&&t<3e4;t++){const m=cand[(k+=977)%cand.length];if(R.nearMobs(0,m.x,m.y,10).length>=(+arg('sparse',0)?3:5)&&(!+arg('sparse',0)||R.nearMobs(0,m.x,m.y,36).length<=50)&&!spots.some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<25))spots.push([m.x,m.y])}}
   const U=[];for(let i=0;i<N;i++){const id='load'+i,cls=CLS[i%3],[x,y]=spots[GATHER?0:Math.floor(i/G)%spots.length],d=Char.fresh({nm:'시험'+i,cls,lv:39,eq:{w:WEP[cls],a:'a_mail'},bag:TRAIT.on?[WEP[cls]+'+3','w_iron']:[],gold:TRAIT.on?1.5e9:0,cons:{hp3:1e5,mp:1000}});d.pos={x:x+(GATHER?i%8*1.2-4:i%G),y:y+(GATHER?Math.floor(i/8)*1.2-4:0),lay:0};st.addAccount('t_'+id,Buffer.alloc(16),Buffer.alloc(16));st.save([{uid:'t_'+id,slot:0,data:d,log:[['new',Char.assets(d)]],tb:TRAIT.on?(b=>{for(const k of'bugh'){b.s.mat[k]+=2000;b.add('mat',{k,n:2000})}return b})(new TRAIT.Box(TRAIT.cidOf('t_'+id,0,d))):undefined}]);U.push({tok:au.issue('t_'+id),cls,at:[d.pos.x,d.pos.y],i})}
   /* 쓰러지면 제자리에서 일으킨다: 부하가 줄지 않게 하려는 시험용 */
   setInterval(()=>{for(const h of R.heroes.values())if(h.dead){const u=U[+h.uid.slice(6)];h.wake();R.warp({uid:h.uid,x:u.at[0],y:u.at[1],lay:0})}},1000).unref();

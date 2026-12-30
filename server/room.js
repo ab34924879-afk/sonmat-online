@@ -2,7 +2,7 @@
 /* 모두가 함께 있는 세계 하나. 몬스터의 고유 번호, 생성과 재생성, 자리, 공격 대상, HP와 죽음, 드롭, 경험치를 여기서만 정한다.
    기기는 자기가 가려는 자리와 누구를 어떤 스킬로 쳤는지만 말하고, 결과는 여기서 받는다 */
 const W=require('./world'),Hero=require('./hero'),hyp=Math.hypot;
-const boss=require('./gen/boss')(W.MT),RW=require('./reward'),CO=require('./coop'),GROW=require('./grow'),T=require('./gen/char'),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const boss=require('./gen/boss')(W.MT),RW=require('./reward'),CO=require('./coop'),GROW=require('./grow'),CROWD=require('./crowd'),T=require('./gen/char'),own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const CELL=8,GW=Math.ceil(W.N/CELL),SEE=26,LOSE=30,LIVE=30,CALM=18;/* 보이기 시작, 안 보이기, 움직이기 시작하는 거리(칸). 싸우지 않는 몬스터는 CALM 안에서만 움직인다 (화면에 담기는 것은 약 16칸까지) */
 const TI=new Map(W.types.map((t,i)=>[t,i]));
 const PICK=.65,OWN=15,LAST=60,BACK=300;/* 줍는 거리(칸), 가장 많이 때린 유저만 줍는 시간(초), 땅에 남는 시간(초) */
@@ -16,7 +16,7 @@ const SEAT=600e3;/* 끊긴 유저의 자리와 파티를 남겨 두는 시간 */
 module.exports=class Room{
   constructor(o={}){this.o=o;this.test=!!o.test;this.time=0;this.tickN=0;this.dt=1/30;this.t0=Date.now();this.mobs=[];this.byId=new Map();this.heroes=new Map();this.projN=0;this.dropN=0;this.logN=0;this.logs=[];this.epoch=Date.now().toString(36);this.people=new Map();this.stat={fix:0,rej:{},hits:0,kills:0,tick:[],peak:0};this.day={get night(){const s=(Date.now()/1000)%7200;return s>=3600&&s<7200}};
     this.grid=W.floors.map(()=>new Map());this.drops=new Drops();this.BST={};this.hidN=0;this.tmpN=0;this.live=new Set();this.deadL=new Set();this.hr=[];this.dirty=new Set();this.lead=new Map();/* 파티 번호: 파티장 */this.ptySeq=0;
-    W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));if(o.store&&o.store.boss)for(const m of this.mobs)if(m.t.boss){const kw=o.store.boss(m.type);if(kw!=null)this.BST[m.type]={kw}}this.gadd=new Map();this.gdel=new Set();this.lift();this.bossTick()}
+    W.mobs.forEach(([type,x,y,lay,g],i)=>this.add({sid:i+1,type,x,y,lay,gname:g||undefined}));if(o.store&&o.store.boss)for(const m of this.mobs)if(m.t.boss){const kw=o.store.boss(m.type);if(kw!=null)this.BST[m.type]={kw}}this.gadd=new Map();this.gdel=new Set();this.lift();this.bossTick();this.crowd=o.crowd?CROWD.init(this):null/* 사람 수에 맞춘 몬스터 (crowd.js) */}
   /* 땅의 물건은 저장소에도 있다. 켤 때 그대로 다시 놓고, 유저가 돌아올 시간을 준다 (BACK초, 그동안 줍는 순서도 그대로). 한 시간보다 오래된 것은 놓지 않는다 */
   lift(){const s=this.o.store;if(!s||!s.ground)return;const g=s.ground();this.dropN=g.hi;for(const[id,t,v]of g.a)if(Date.now()-t>3600e3||!W.floors[v.lay])this.gdel.add(id);else this.drops.set(id,Object.assign(v,{id,t:BACK-LAST}))}
   /* 저장소에 아직 적지 않은 땅의 일. 없으면 null */
@@ -79,7 +79,7 @@ module.exports=class Room{
     /* 싸움이 시작된 뒤에 들어온 파티원은 이 몬스터에서는 혼자인 유저로 친다: 죽기 직전에 들어와 몫을 받을 수 없다 */
     const t0=m.dmT??this.time,key=q=>!lone&&q.pty&&q.ptyT<=t0?q.pty:q,did=new Map(D);
     const A=RW.groups(D,q=>{const L=this.mates(q).filter(o=>key(o)===q.pty&&near(o)&&(!o.dead||o.downT>=t0||did.has(o))/* 쓰러진 유저는 쓰러지기 전에 시작된 싸움이거나 제가 깎은 피해가 남아 있는 몬스터의 몫만 */),sum=L.reduce((s,o)=>s+(did.get(o)||0),0),ok=L.filter(o=>o.joined()>=U.enough||(did.get(o)||0)>=sum/L.length*U.dealt&&did.has(o));return ok.length?ok:[q]},key);RW.absent(A,left);const top=A[0],own=top.L[Math.floor(Math.random()*top.L.length)]/* 스킬북 판정은 한 마리에 한 번 */;
-    for(const{h:q,v}of RW.split(q=>GROW.xp(m.t,q.P.lv),A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v})}
+    for(const{h:q,v}of RW.split(q=>GROW.xp(m.t,q.P.lv),A))if(v>0||q===own){this.award(q,{x:v,m:m.sid,l,nm:m.type,own:q===own?1:0},m);this.log('xp',{m:m.sid,l,u:q.uid,v});if(this.crowd&&v>0)CROWD.got(q,this.time)}
     const us=top.L.map(q=>q.uid);for(const d of drops){/* 후보 규칙 gold: 파티의 금화는 바닥에 놓지 않고 경험치와 함께 똑같이 나눈다. 총량은 그대로 */if(CO.ON.gold&&d.k==='gold'&&us.length>1){for(const{h:q,n}of CO.gold(d.n||1,top.L)){this.award(q,{d:{k:'gold',n},id:'m'+m.sid+'.'+l});this.log('gold',{m:m.sid,l,u:q.uid,n,of:d.n||1})}continue}const o={id:++this.dropN,lay:m.lay,x:+d.x.toFixed(3),y:+d.y.toFixed(3),k:d.k,n:d.n||1,g:d.g,it:d.it,rr:d.rr,us,t:this.time};this.drops.set(o.id,o);if(this.o.store&&this.o.store.ground){const{id,t,...v}=o;this.gadd.set(id,[id,Date.now(),v])}this.log('drop',{id:o.id,m:m.sid,l,it:o.it||o.k,c:o.n,g:o.g,u:top.top.uid,us})}if(!m.tmp)this.mark(m,top.L,l);m.dm=m.dmT=m.lh=null}
   /* 우두머리 증표: 한 마리에 하나 (reward.js의 mark). 이번 8시간 구간에 이미 받은 캐릭터는 후보에서 빠진다 */
   mark(m,L,l){if(!own(T.MARK_NEED,m.type))return;const w=boss.bWin(boss.bNow()),C=L.filter(q=>q.ch&&q.ch.d.bmk.w[m.type]!==w),A=C.map(q=>({o:q.ch.d.bmk.o[m.type],g:q.ch.d.bmk.g[m.type]})),i=RW.pickMark(A);if(i<0)return;C.forEach((q,j)=>{const b=q.ch.d.bmk;b.o[m.type]=A[j].o;b.g[m.type]=A[j].g;q.ch.dirty=true;if(j===i)q.ch.mark(m.type,w,{m:m.sid,l});q.changed()});this.log('mark',{m:m.sid,l,u:C[i].uid,of:C.length});const e={k:'mark',b:m.type,u:C[i].uid,nm:C[i].look.n||C[i].ch.d.nm,n:C[i].ch.d.bmk.n[m.type]};for(const q of L)q.send(e)}
@@ -131,7 +131,7 @@ module.exports=class Room{
     for(const h of[...this.heroes.values()])if(h.gone&&this.time-h.gone>5)this.leave(h);
     if(this.tickN%150===0)for(const h of this.heroes.values())if(h.ch&&(!h.ch.d.pos||hyp(h.ch.d.pos.x-h.P.x,h.ch.d.pos.y-h.P.y)>1||Math.abs(h.V.hp-h.ch.d.hp)>1||Math.abs(h.V.mp-h.ch.d.mp)>1))this.dirty.add(h);
     if(this.lead.size&&this.tickN%2===0)this.trail();if(this.lead.size&&this.tickN%6===0)this.partyTick();
-    if(this.tickN%3===0)CO.tick(this,dt*3);if(this.tickN%30===0){this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.lose(d.id)}
+    if(this.tickN%3===0)CO.tick(this,dt*3);if(this.tickN%30===0){if(this.crowd)CROWD.tick(this);this.bossTick();for(const d of this.drops.values())if(this.time-d.t>LAST)this.lose(d.id)}
     for(const m of this.deadL){if(m.tmp){if((m.gT=(m.gT||0)+dt)>1.5)this.erase(m);continue}if(m.t.boss&&!m.manual)continue;m.resp-=dt;if(m.resp<=0&&!m.noresp&&!m.own/* 아직 유저의 엔진이 들고 있으면 그것이 내려놓은 다음에 */&&this.clear(m,4))this.spawn(m)}
     for(const m of this.live)if(m.dead){if(m.own){const o=m.own,i=o.mobs.indexOf(m);if(i>=0)o.mobs.splice(i,1);m.own=null}this.live.delete(m)}else if(m.tmp&&m.owner.dead){this.log('die',{m:m.sid,l:0,type:m.type,u:null});this.say(m,{k:'die',m:m.sid,l:0,u:0,x:m.x,y:m.y});this.erase(m)}else if(m.st==='chase')m.calmT=0;else if(m.dm)this.mend(m);
     /* 때린 것은 틱이 시작할 때 온 차례대로: 틱마다 모두에게 같은 상태가 하나뿐이다 */

@@ -136,7 +136,9 @@ let look={};X.pres=b=>{if(!b)return;const v={};let n=0;for(const k in b)if(k!=='
 let shown=0,sx=NaN,sy=0,sd=0,sf=0,sT=0,lx=0,ly=0,lay=0,ease=null,cT=0,pT=0;const pb=new DataView(new ArrayBuffer(16));
 function pos(force){if(!up)return;const P=G.P,n=now(),x=ease?ease[2]:P.x,y=ease?ease[3]:P.y,a=Math.round(((Math.atan2(P.fy,P.fx)/TAU)%1+1)*256)&255,f=(P.dead?1:0)|(P.voy||P.raft?2:0),mv=!(Math.abs(x-sx)<.004&&Math.abs(y-sy)<.004)||f!==sf;if(!(mv&&(force||n-sT>64||f!==sf)||a!==sd&&n-sT>120||n-sT>1000))return;sx=x;sy=y;sd=a;sf=f;sT=n;inSeq=inSeq+1&65535;pb.setUint8(0,2);pb.setUint16(1,inSeq,true);pb.setFloat32(3,x,true);pb.setFloat32(7,y,true);pb.setUint8(11,a);pb.setUint8(12,f);pb.setUint8(13,fix);pb.setUint16(14,kn,true);ws.send(pb.buffer.slice(0))}
 /* ---------- 매 장면 ---------- */
-let stepT=0,run5=false;X.step=dt=>{const P=G.P,n=now();if(n-aliveT>50)stallT=n;aliveT=n;if(SEEN.length&&off!=null)marked(n);const rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
+/* 파티에 들어가거나 첫 파티원이 생기면 한 번 알려 준다: 한 마리에 몰리는 것보다 나누어 잡는 것이 빠르다 */
+let ptyTip=0;const tip=()=>{const on=!!(look.pa&&G.NET.party().length);if(on&&!ptyTip){const t='가까이서 몬스터를 나누어 잡으면 더 빨리 성장해요';G.toast(t);G.log(t+'.','#9ff0b0')}if(on||!look.pa)ptyTip=on?1:0};
+let stepT=0,run5=false,tipT=0;X.step=dt=>{const P=G.P,n=now();if(n-tipT>1000){tipT=n;tip()}if(n-aliveT>50)stallT=n;aliveT=n;if(SEEN.length&&off!=null)marked(n);const rd=Math.min(1,(n-stepT)/1000);stepT=n;/* 화면이 잠깐 멈췄다 와도 몬스터는 그동안 흐른 시간만큼 따라간다 */if(!ws&&!tryT)open();if(ws&&n-heard>(up?4000:8000)){lost();return}
   /* 서버의 말이 1.2초 끊기면 그 자리에 선다: 혼자 걸어가 서버와 어긋나지 않게 */
   if(up){const h=n-heard>1200;if(h!==X.hold){X.hold=h;banner(h?'연결이 불안정해요':'')}}
   if(G.lay!==lay){lay=G.lay;clear();ease=null;if(up)send({t:'jump',x:P.x,y:P.y,l:lay});lx=P.x;ly=P.y}

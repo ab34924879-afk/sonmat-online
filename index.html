@@ -1328,7 +1328,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=700"></script><script src="fieldart/fieldart.js?v=675"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=675"></script>
-<script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=697"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script><script src="fieldfx/picksnd.js?v=709"></script>
+<script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=697"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script><script src="fieldfx/picksnd.js?v=710"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -14221,7 +14221,7 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){c
   }
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin',{ns:'gold'});}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
+    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();continue}
     if(d.t>60)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}

@@ -6,7 +6,8 @@
 const Y=window.SYNSND;if(!Y||/[?&]pick=0/.test(location.search))return;
 const D='pick/',T=f=>[1,2,3].map(i=>f+i);
 /* [takes, gain, spread of pitch], as chosen in the test version */
-const K={gold:[T('coin_R1_'),.46,.02],sip:[T('potion_c'),1.12,.02],worn:[['equip_c1'],1.36,.02],grass:[T('grass_c'),.135,.05],sand:[T('sand_c'),.126,.05],snow:[T('snow_c'),.132,.05],
+/* gold picked up went back to the game's own synthesised sound (2026-12-30, operator); audio/pick/coin_R1_1~3 are kept but not loaded */
+const K={sip:[T('potion_c'),1.12,.02],worn:[['equip_c1'],1.36,.02],grass:[T('grass_c'),.135,.05],sand:[T('sand_c'),.126,.05],snow:[T('snow_c'),.132,.05],
   bash:[T('shield_hit_r1_'),.6,.03],thud:[T('player_hit_r1_'),.85,.03],bow:[T('bow_attack_r3_'),.91,.03],staff:[T('staff_attack_r2_'),.42,.03],rapid:[T('skill_rapid_r2_'),.61,.03]};
 const last={};
 /* no take twice in a row */
@@ -19,7 +20,7 @@ Y.step=c=>step(c)||!!K[Y.ground]&&go(Y.ground,c);
 /* the thud of a blow on the hero, softened by a crowd (m) as the old one was; the cry is not touched */
 Y.thud=(m,c)=>go('thud',c,m);
 /* the call says what happened (ns); sales, slots, healing spells and what monsters shoot keep their own sounds */
-Y.wire=(FX,c)=>{wire(FX,c);const ns={coin:'gold',potion:'sip',equip:'worn',boom:'bash'};
+Y.wire=(FX,c)=>{wire(FX,c);const ns={potion:'sip',equip:'worn',boom:'bash'};
   for(const k in ns){const old=FX[k];FX[k]=o=>{if(!(o&&o.ns==ns[k]&&go(ns[k],c)))old(o)}}
   {const old=FX.bow;FX.bow=o=>{if(o&&o.mob||!go(o&&o.ns=='rapid'?'rapid':'bow',c))old(o)}}
   {const old=FX.swing;FX.swing=o=>{if(!(o&&o.w=='staff'&&!o.air&&go('staff',c)))old(o)}}};

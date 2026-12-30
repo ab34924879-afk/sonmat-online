@@ -145,7 +145,7 @@ function ui(){if(ov)return;const s=document.createElement('style');s.textContent
   $('manOv').after(ov);cv=ov.querySelector('canvas');info=ov.querySelector('.mI');ov.querySelector('.x').onclick=()=>E.closeUI();ov.querySelector('.bi').onclick=()=>{E.click();card_=!card_;sel=exit_=null;panel()};
   ov.querySelector('.mF').onclick=e=>{const k=e.target.dataset&&e.target.dataset.f;if(k){E.click();go(k)}};
   info.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.click();const d=b.dataset;if(d.go)go(d.go);else if(d.me)me.onclick();else if(d.m){const m=marks(view).filter(m=>m[0]!='talk')[+d.m];sel=sel&&sel[1]==m[1]?null:m;if(sel&&Zm>1.01)center(m[2],m[3]);panel()}});
-  ov.querySelector('.mT').onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v)return;E.click();const b=regOf(view=='world'?pick||where():view);go(v=='world'?'world':v=='reg'?b:(R[b].t||[])[0]||b)};
+  ov.querySelector('.mT').onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v)return;E.click();const b=tabRegion();go(v=='world'?'world':v=='reg'?b:(R[b].t||[])[0]||b)};
   const[me,p,m]=ov.querySelectorAll('.mZ button');me.onclick=()=>{E.click();const k=view=='world'?view:lay()?dkey():where();if(k!=view)go(k);if(Zm<1.5)Zm=view=='world'?2:1.6;const p=isD(view)?[E.P().x,E.P().y]:pos0();pick=null;center(...p);panel()};p.onclick=()=>zoom(1.5);m.onclick=()=>zoom(1/1.5);
   const tp=new Map();let mv=0,d0=0,z0=1;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   const rebasePinch=()=>{
@@ -181,16 +181,19 @@ function center(x,y){px_=wx(x,y);py_=wy(x,y);paint()}
 const go_=k=>go(k);function go(k){if(resetMapTouches)resetMapTouches();view=k;sel=exit_=null;shape();const t=isTall(),o=base0(),r=rect(),home=lay()?dkey():where();if(k!='world')pick=null;/* 폰 세로: 지도 칸을 빈틈없이 채우고 내 주위부터. 축소하면 전체 */Zm=!t?1:k=='world'?1:Math.min(2.6,Math.max(1,o.b/o.s));px_=(r[0]+r[2])/2;py_=(r[1]+r[3])/2;
   if(TW[k]){px_=wx(TW[k].x,TW[k].y);py_=wy(TW[k].x,TW[k].y)}if(t&&(k=='world'||k==home||k==regOf(home))){const p=isD(k)?[E.P().x,E.P().y]:pos0();px_=wx(...p);py_=wy(...p)}
   if(!isD(k))img(k=='world'?'world2':k,()=>{if(open_&&view==k)paint()});head();panel();paint()}
-function head(){const h=ov.querySelector('h3'),l=ov.querySelector('.mL'),rk=regOf(view),D_=lay();h.textContent=name(view);l.textContent=view=='world'?'지역을 누르면 정보가 나와요':isD(view)?(view==dkey()?'지금 있는 층':'다른 층'):TW[view]?/* 안전지역은 게임이 쓰는 판정 그대로, 내가 이 마을에 있을 때만 */where()!=view?'마을':E.safe()?'지금 안전지역 안':'지금 안전지역 밖':(shut(view)?'':'몬스터 ')+lvT(view);
+function tabRegion(){return regOf(view=='world'?pick||where():view)}
+function syncTownTab(){ov.querySelector('[data-v="town"]').hidden=!!lay()||!R[tabRegion()]?.t?.length}
+function head(){const h=ov.querySelector('h3'),l=ov.querySelector('.mL'),D_=lay();h.textContent=name(view);l.textContent=view=='world'?'지역을 누르면 정보가 나와요':isD(view)?(view==dkey()?'지금 있는 층':'다른 층'):TW[view]?/* 안전지역은 게임이 쓰는 판정 그대로, 내가 이 마을에 있을 때만 */where()!=view?'마을':E.safe()?'지금 안전지역 안':'지금 안전지역 밖':(shut(view)?'':'몬스터 ')+lvT(view);
   /* 던전에서는 층 단추 */let f='';if(D_)for(let i=1;i<=DN[D_][2];i++)f+=`<button type="button" data-f="d${D_}_${i}"${view=='d'+D_+'_'+i?' class="on"':''}>${i}층${dkey()=='d'+D_+'_'+i?' · 현재':''}</button>`;ov.querySelector('.mF').innerHTML=f;
-  for(const b of ov.querySelectorAll('[data-v]')){const v=b.dataset.v;b.classList.toggle('on',v=='world'?view=='world':v=='town'?!!TW[view]:!!R[view]);b.hidden=v=='town'&&(D_||!((R[rk]||R[regOf(cur)||'dawn']).t))}}
+  for(const b of ov.querySelectorAll('[data-v]')){const v=b.dataset.v;b.classList.toggle('on',v=='world'?view=='world':v=='town'?!!TW[view]:!!R[view])}}
 /* 겹치지 않는 자리에만 이름을 씀 */
 function placer(){const put=[];return(x,y,w,h,force)=>{const b=[x-w/2,y-h/2,x+w/2,y+h/2];if(!force&&put.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]))return false;put.push(b);return true}}
 function paint(){if(!open_||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(open_)draw()})}
 function poly(g,k,f){const p=WD.poly[k];g.beginPath();const n=p.length/2,q=i=>{i=(i%n)*2;return[(wx(p[i],p[i+1])-f.x)*f.s,(wy(p[i],p[i+1])-f.y)*f.s]};for(let i=0;i<n;i++){/* 짧은 톱니는 둥글게, 긴 직선 경계는 그대로 */const a=q(i),b=q(i+1),c=q(i+2),l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.hypot(c[0]-b[0],c[1]-b[1]),u=Math.min(.5,14/l),v=Math.min(.5,14/m);if(!i)g.moveTo(b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u);else g.lineTo(b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u);g.quadraticCurveTo(b[0],b[1],b[0]+(c[0]-b[0])*v,b[1]+(c[1]-b[1])*v)}g.closePath()}
 function route(g,f,L,col){g.beginPath();L.forEach(([x,y],i)=>{const X=(wx(x,y)-f.x)*f.s,Y=(wy(x,y)-f.y)*f.s;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.lineCap='round';g.setLineDash([]);g.lineWidth=4;g.strokeStyle='#120c07aa';g.stroke();g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle=col;g.stroke();g.setLineDash([])}
 /* 바탕+이름은 옆 캔버스(B)에 그려 두고, 내 화살표만 다시 그림 */
-function base(f,dpr){const g=B.getContext('2d'),W=Math.round(f.w*dpr),H=Math.round(f.h*dpr);if(B.width!=W||B.height!=H){B.width=W;B.height=H}g.setTransform(1,0,0,1,0,0);g.fillStyle=view=='world'?WD.bg:isD(view)?'#0d0b0c':'#14100c';g.fillRect(0,0,W,H);hits=[];
+let hitView=null;
+function base(f,dpr){const g=B.getContext('2d'),W=Math.round(f.w*dpr),H=Math.round(f.h*dpr);if(B.width!=W||B.height!=H){B.width=W;B.height=H}g.setTransform(1,0,0,1,0,0);g.fillStyle=view=='world'?WD.bg:isD(view)?'#0d0b0c':'#14100c';g.fillRect(0,0,W,H);hits=[];hitView=view;
   const im=img(view=='world'?'world2':view),sr=sheetR();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   if(im){const q=f.s*(sr[2]-sr[0])/(im.naturalWidth||im.width)*dpr;g.setTransform(q,0,0,q,(sr[0]-f.x)*f.s*dpr,(sr[1]-f.y)*f.s*dpr);g.drawImage(im,0,0)}g.setTransform(dpr,0,0,dpr,0,0);
   if(!im)text(g,'지도를 펼치는 중…',f.w/2,f.h/2,15,'#e6d6b4');
@@ -203,7 +206,7 @@ function base(f,dpr){const g=B.getContext('2d'),W=Math.round(f.w*dpr),H=Math.rou
     for(const L of[TW,DG])for(const k in L){const o=L[k],a=X(...(L==TW?[o.x,o.y]:[o[1],o[2]])),b=Y(...(L==TW?[o.x,o.y]:[o[1],o[2]]));if(tiny)put(a,b,ir*1.1,ir*1.1,true);else put(a,b+fz*.75,fz*1.2,fz*1.2,true)}
     for(const k in R){/* 자리가 없으면 레벨을 빼고 작게라도 이름은 꼭 씀 */for(const sm of tiny?[1]:[0,1]){const a=R[k].at,F=tiny?11.5:sm?12.5:fz+(big?5:3);g.font=FONT(F);const n=R[k].n,l=lvT(k),w=Math.max(g.measureText(n).width,sm?0:70)+(tiny?2:6),h=F*(sm?1.1:2.35),ox=X(...a);let ok=ox<-w*.3||ox>f.w+w*.3;if(!ok)for(const[dx,dy]of[[0,0],[0,-.6],[0,.6],[0,-1],[0,1],[.4,0],[-.4,0],[.4,.7],[-.4,.7],[.4,-.7],[-.4,-.7],[0,1.5],[0,-1.5],[.25,1],[-.25,1],[.25,-1],[-.25,-1]]){const x=Math.max(w/2+3,Math.min(f.w-w/2-3,ox+dx*w)),y=Y(...a)+dy*h;if(!put(x,y,w,h))continue;text(g,n,x,sm?y:y-F*.52,F,k==hk?'#ffdc7a':'#fff8e8');if(!sm)text(g,l,x,y+F*.62,F*.86,'#ffe2a6');ok=true;break}if(ok)break}}
     /* 마을과 던전: 그림 바로 아래에 작은 아이콘과 이름 */
-    const pin=(ic,n,x,y,c,fn)=>{hits.push([x,y-ir,24,fn]);const F=fz*.96,r=tiny?ir*.6:F*.64;icon(g,ic,x,y+(tiny?0:r*1.2),r);if(tiny)return;g.font=FONT(F);const w=g.measureText(n).width+4,y0=y+r*1.2;for(const[a,b]of[[x,y0+r+F*.62],[x+r+w/2+1,y0],[x-r-w/2-1,y0],[x,y0-r-F*.62]])if(a-w/2>2&&a+w/2<f.w-2&&put(a,b,w,F*1.1)){text(g,n,a,b,F,c);return}};
+    const pin=(ic,n,x,y,c,fn)=>{const F=fz*.96,r=tiny?ir*.6:F*.64;hits.push([x,y-ir,24,fn,24,y+(tiny?0:r*1.2),r]);icon(g,ic,x,y+(tiny?0:r*1.2),r);if(tiny)return;g.font=FONT(F);const w=g.measureText(n).width+4,y0=y+r*1.2;for(const[a,b]of[[x,y0+r+F*.62],[x+r+w/2+1,y0],[x-r-w/2-1,y0],[x,y0-r-F*.62]])if(a-w/2>2&&a+w/2<f.w-2&&put(a,b,w,F*1.1)){text(g,n,a,b,F,c);return}};
     for(const t in TW){const w=TW[t];pin('town',w.n,X(w.x,w.y),Y(w.x,w.y),'#ffe9b0',()=>card(w.k,t))}
     for(const d of DG)pin(d[0]=='용기의 탑'?'tower':'dun',d[0].replace('어둠의 ',''),X(d[1],d[2]),Y(d[1],d[2]),'#ecdcff',()=>card(d[3]));
     /* 범례 */
@@ -226,14 +229,24 @@ const desc=m=>m[0]=='ship'?view=='t_hv'?'화염의 섬으로 가는 배를 타�
 function regInfo(k,w){const l=levels()[k],me=E.P().lv,o=R[k].out,near=[...new Set(o.filter(e=>!e[3]).map(e=>R[e[0]].n))],tr=o.filter(e=>e[3]).map(e=>(e[3]=='ship'?'여객선':'비행선')+' → '+R[e[0]].n+(shut(e[0])?' (준비 중)':''));
   if(shut(k))return`<b>${R[k].n}</b>`+rows([['안내','아직 열리지 않은 지역이에요. 최고 레벨이 더 열릴 때 새 지역으로 만날 수 있어요.']]);
   return`<b>${R[k].n}</b>`+rows([['권장 레벨',l?`<em>Lv ${l.lo}~${l.hi}</em> · 내 레벨 ${me}`:''],['주요 몬스터',l?sp(l.m.map(m=>`${m[0]} Lv ${m[1]}`)):''],['마을',R[k].t?R[k].t.map(q=>TW[q].n).join(', '):''],['던전',DG.filter(d=>d[3]==k).map(d=>d[0]).join(', ')],['주변 지역',near.length?sp(near):''],['교통수단',tr.join('<br>')]])+(w?`<div class="mg"><button type="button" class="on" data-go="${w}">${TW[w]?'마을':'지역'} 지도 보기</button></div>`:'')}
-function panel(){const t=isTall(),was=info.scrollTop,vk=view+(pick||'');let h='',leg='';const back=t?'<div class="mg"><button type="button" data-me="1">내 위치로 돌아가기</button></div>':'';
-  if(view=='world'){const k=pick||(t||card_?regOf(where()):null);if(k)h=regInfo(k,pickT||k);if(t)leg='<p class="lg">'+[['town','마을'],['dun','던전'],['ship','여객선 길'],['air','비행선 길']].map(e=>`<span>${svg(e[0])}${e[1]}</span>`).join('')+'</p>'}
+function panel(){syncTownTab();const t=isTall(),was=info.scrollTop,vk=view+(pick||'');let h='',leg='';const back=t?'<div class="mg"><button type="button" data-me="1">내 위치로 돌아가기</button></div>':'';
+  if(view=='world'){const k=pick||(t||card_?regOf(where()):null);if(k)h=regInfo(k,(pick&&pickT)||k);if(t)leg='<p class="lg">'+[['town','마을'],['dun','던전'],['ship','여객선 길'],['air','비행선 길']].map(e=>`<span>${svg(e[0])}${e[1]}</span>`).join('')+'</p>'}
   else if(R[view]){if(exit_){const k=exit_.k;h=`<b>${exit_.ic=='ship'?'여객선 타는 곳':exit_.ic=='air'?'비행선 타는 곳':'나가는 길'} → ${R[k].n}</b>`+rows([['권장 레벨',shut(k)?lvT(k):levels()[k]?`<em>${lvT(k)}</em> · 내 레벨 ${E.P().lv}`:'']])+`<div class="mg"><button type="button" class="on" data-go="${k}">${R[k].n} 지도 보기</button></div>`+(t?'<hr>'+regInfo(view):'')}else if(t||card_)h=regInfo(view)}
   else if(TW[view]){const L=marks(view).filter(m=>m[0]!='talk');if(t||card_)h=`<b>${name(view)} 시설</b><div class="fa">`+L.map((m,i)=>`<button type="button" data-m="${i}"${sel&&sel[1]==m[1]?' class="on"':''}>${svg(m[0])}<span>${m[1]}<small>${desc(m)}</small></span></button>`).join('')+'</div>'+(L.some(m=>/weapon|armor|potion|skill|acc/.test(m[0]))?'':'<p class="no">이 마을에는 아직 상점이 없어요.</p>');else if(sel)h=`<b>${sel[1]}</b>${sel[6]&&!/ship|air|hunt/.test(sel[0])?`<em>${sel[6].name}</em> · `:''}${desc(sel)}`}
   else if((t||card_)&&lay()){const l=dunLv(view);h=`<b>${name(view)}</b>`+rows([['권장 레벨',l?`<em>Lv ${l.lo}~${l.hi}</em> · 내 레벨 ${E.P().lv}`:''],['주요 몬스터',l?sp(l.m.map(m=>`${m[0]} Lv ${m[1]}`)):''],['이어지는 곳',marks(view).map(m=>m[1]).join(', ')],['바깥 지역',R[DN[view[1]][1]].n],['전체 층',DN[view[1]][2]+'층']])}
   info.innerHTML=h?leg+h+back:'';info.hidden=!h;info.classList.toggle('rt',!t&&!!exit_&&(f=>(wx(exit_.x,exit_.y)-f.x)*f.s<f.w/2)(fit()));info.scrollTop=info._v==vk?was:0;info._v=vk;ov.querySelector('.bi').classList.toggle('on',card_);paint()}
 let pickT=null;function card(k,t){pick=k;pickT=t||null;panel()}
-function tap([x,y]){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(Math.abs(x-h[0])<=h[2]&&Math.abs(y-h[1])<=(h[4]||h[2])){E.click();h[3]();return}}
+function tap([x,y]){if(hitView!==view)return;
+  if(view=='world'){
+    let closest=null,best=Infinity;
+    for(let i=hits.length-1;i>=0;i--){
+      const h=hits[i];if(h[5]==null)continue;
+      const dx=Math.abs(x-h[0]),dy=Math.abs(y-h[5]),d=dx*dx+dy*dy;
+      if(d<best&&((dx<=h[2]&&Math.abs(y-h[1])<=h[4])||d<=h[6]*h[6])){closest=h;best=d}
+    }
+    if(closest){E.click();closest[3]();return}
+  }
+  for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(Math.abs(x-h[0])<=h[2]&&Math.abs(y-h[1])<=(h[4]||h[2])){E.click();h[3]();return}}
   if(view=='world'){const f=fit(),u=(f.x+x/f.s-OX)/32,v=(f.y+y/f.s)/16,k=regAt((u+v)/2,(v-u)/2,WD.poly);if(k){E.click();card(k)}else{pick=null;panel()}}else if(sel||exit_){sel=exit_=null;panel()}}
 function open(v){ui();if(open_)return E.closeUI();cur=where();pick=sel=null;card_=innerWidth>=1000&&innerHeight>=600;E.showUI('map2Ov');open_=true;go(v||(lay()?dkey():cur));
   /* 창이 어떻게 닫히든(닫기, Esc, 다른 창) 뒷정리 */const mo=new MutationObserver(()=>{if(ov.hidden){mo.disconnect();resetMapTouches();open_=false;B.width=B.height=cv.width=cv.height=1;BK='';trim()}});mo.observe(ov,{attributeFilter:['hidden']})}

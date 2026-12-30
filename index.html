@@ -942,7 +942,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=700"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
 <script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=700"></script><script src="world/cover.js?v=700"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=705"></script><script src="world/bossmark.js?v=687"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
-<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=715"><\/script>')</script>
+<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=720"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=8"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
 <script>/* 버프 표시줄 새 그림 (빌드 680부터 기본). ?buffui=0 이면 예전 그림, ?buffui=a 는 시간이 옆 */if(!/[?&]buffui=0\b/.test(location.search))document.write('<script src="ui/bufficon.js?v=681"><\/script>')</script>
@@ -10600,6 +10600,8 @@ const keys=new Set(),joy={x:0,y:0};
 const MOVEK=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   const c=e.code;
+  if((e.target?.id==='nameIn'||e.target?.id==='chatIn')&&(e.isComposing||e.keyCode===229))return;
+  if((c==='Enter'||c==='NumpadEnter'||c==='Space'||c==='Tab')&&e.target?.closest?.('#dkChat button'))return;
   if(window.__INT.on&&!uiOpen&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(c=='Escape'){e.preventDefault();exitShop();return}if(c=='KeyF'||c=='Enter'||c=='Space'){e.preventDefault();if(!(window.SHOPIN&&SHOPIN.lock))openShop0(window.__INT.n);return}}
   /* b678: Ctrl + 1/2/3 (4 where that tab shows) turns the hotbar page, on a PC or a keyboard paired with a phone. Ctrl down lets go of nothing:
      held move, attack and skill keys go on, and move keys and Space pressed while Ctrl is down still work */
@@ -10677,11 +10679,11 @@ addEventListener('wheel',e=>{if(e.ctrlKey||e.target===cv)return;let el=e.target 
 /* plain wheel over the field: step the wheel-button action left/right through the hotbar (skills and HP/MP potions) */
 let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(!started||document.body.classList.contains('touch'))return;if(!e.deltaY)return;const now=performance.now();if(now-wStepT<110)return;wStepT=now;
   const L=[],ORD=[10,11,12,13,14,15,16,17,18,19,20,21,0,1,2,3,4,5,6,7,8,9,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41];for(const q of ORD){const v=P.hot[q];if(v&&wOK(v)&&!L.includes(v))L.push(v)}if(!L.length)return;let i=L.indexOf(wsk);i=i<0?0:(i+(e.deltaY>0?1:-1)+L.length)%L.length;
-  wsk=L[i];try{localStorage.setItem('ashen-frontier-wsk',wsk)}catch(_){}SND.play('click');toast(`휠 버튼: ${wName(wsk)}`);renderHot()},{passive:false});
+  if(wsk!==L[i])midHeld=false;wsk=L[i];try{localStorage.setItem('ashen-frontier-wsk',wsk)}catch(_){}SND.play('click');toast(`휠 버튼: ${wName(wsk)}`);renderHot()},{passive:false});
 /* hold the middle (wheel) button: repeats the chosen skill or potion with no cooldown; the browser's autoscroll is blocked */
 let midHeld=false,midT=0,tHold=null,tSup=0;const tRel=e=>{if(tHold&&(!e||e.pointerId==null||tHold.id==e.pointerId)){if(tHold.rep&&tHold.sup&&tHold.v!='sk:main')tHold.sup._held=tHold.sup._tapUntil=tSup=performance.now()+400;tHold=null}};addEventListener('pointerup',tRel,true);addEventListener('pointercancel',tRel,true);addEventListener('blur',()=>tRel());addEventListener('pointermove',e=>{if(tHold&&tHold.id==e.pointerId&&!tHold.rep&&Math.hypot(e.clientX-tHold.x,e.clientY-tHold.y)>12)tHold=null},true);
 /* wheel-press on a monster: make it the target first, so the armed wheel skill fires at it right away */
-function beginMiddle(e){if(midHeld)return;midPick(e);midHeld=true;midT=0;if(TIMED_POTS.includes(wsk)&&!document.body.classList.contains('touch')){midT=Infinity;castWheel()}}let firstWheelSkill=false;function midPick(e){firstWheelSkill=true;if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
+function beginMiddle(e){if(midHeld||e.target?.closest?.('#dkChat'))return;midPick(e);midHeld=true;midT=0;if(TIMED_POTS.includes(wsk)&&!document.body.classList.contains('touch')){midT=Infinity;castWheel()}}let firstWheelSkill=false;function midPick(e){firstWheelSkill=true;if(e.target!==cv||P.dead)return;const m=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);if(m&&!m.dead&&!(m.t.guard&&!m.aggro)){if(typeof setTarget=='function')setTarget(m);else target=m;faceTo(m)}}
 addEventListener('mousedown',e=>{if(e.button!==1)return;e.preventDefault();if(!started||e.target.closest?.('.ov:not(.side)'))return;beginMiddle(e)},true);
 const flushWheelSkill=e=>{if(e.button===1&&midHeld&&firstWheelSkill&&started&&!P.dead&&!document.body.classList.contains('touch')&&SKL[wsk]){firstWheelSkill=false;castWheel()}};for(const ev of ['pointerup','mouseup'])addEventListener(ev,flushWheelSkill,true);addEventListener('mouseup',e=>{if(e.button===1)midHeld=false},true);addEventListener('pointerdown',e=>{if(e.button!==1||e.pointerType!='mouse')return;if(!started||e.target.closest?.('.ov:not(.side)'))return;beginMiddle(e)},true);addEventListener('pointerup',e=>{if(e.button===1)midHeld=false},true);addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()},true);addEventListener('blur',()=>midHeld=false);
 function toWorld(sx,sy){sx/=ZM;sy/=ZM;const wx=sx+camX,wy=sy+camY;return{x:(wx/HW+wy/HH)/2,y:(wy/HH-wx/HW)/2}}
@@ -13373,7 +13375,7 @@ function openSk(){renderSk();showUI('skOv');fitSk()}
 function fitSk(){if(ui3On()){layWin('skOv');return}const pn=$('skOv').querySelector('.pnl'),r=hudRect(),touch=document.body.classList.contains('touch');pn.style.maxHeight=(touch||r.right>innerWidth-400?Math.max(160,r.top-(ui3On()?8:16)):innerHeight-16)+'px';if(pn.style.height)pn.style.maxHeight='none'}
 const TIMED_POTS=['mp','spd0','spd','boost'],WCONS=['hp0','hp','mp','anti','hp2','hp3'],wOK=k=>WCONS.includes(k)||(SKL_KEYS.includes(k)&&knows(k)),wName=k=>SKL[k]?SKL[k]().short:CONS[k]?CONS[k].name:'물약';
 var wsk='sk:main';try{wsk=localStorage.getItem('ashen-frontier-wsk')||'sk:main'}catch(e){}if(!SKL_KEYS.includes(wsk)&&!WCONS.includes(wsk))wsk='sk:main';
-function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · ${TIMED_POTS.includes(k)?'한 번 누르면 한 병을 써요':'휠 버튼을 누르고 있으면 계속 나가요'}`)}
+function setWheel(k,again){if(!wOK(k)||(wsk==k&&!again))return;if(wsk!==k)midHeld=false;wsk=k;try{localStorage.setItem('ashen-frontier-wsk',k)}catch(e){}if(document.body.classList.contains('touch'))return;SND.play('equip');toast(`휠 버튼에 ${wName(k)} 등록 · ${TIMED_POTS.includes(k)?'한 번 누르면 한 병을 써요':'휠 버튼을 누르고 있으면 계속 나가요'}`)}
 function castWheel(held=null,first=true){if(held&&held.bound&&!held.bound())return .7;if(wsk=='hp'){if(P.hp<maxHp()||P.pot<=0)drink();return}if(TIMED_POTS.includes(wsk)){CONS[wsk].use();return Infinity}if(WCONS.includes(wsk)){CONS[wsk].use();return}
   /* b442: holding the wheel button or a phone skill button waits for the skill's cooldown, the same as holding its key (user: 재사용 대기를 기다리고 써지게) */
   /* the wheel's skill is remembered for the whole device: another hero who has not learnt it gets the basic one, as before */if(!held&&wsk!='sk:atk'&&!knows(wsk))wsk='sk:main';const v=wsk,bound=held?.bound||(()=>wsk===v);if(v!='sk:atk'&&!knows(v)){discardAttempt(v);return .7}if(first&&skEarly(v,()=>{if(bound())tryAttackSkill(v,bound)}))return .05;if(!skReady(v)){if(first)discardAttempt(v);return .05}
@@ -13416,10 +13418,14 @@ $('dkNm').onclick=()=>$('me').click();
   mmEl.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button!==0||!panOK())return;pan={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,on:false};try{mmEl.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation();e.preventDefault()});
   mmEl.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'&&pan&&pan.id==e.pointerId){panMove(e.clientX,e.clientY);e.stopPropagation()}});
   for(const ev of['pointerup','pointercancel'])mmEl.addEventListener(ev,e=>{if(e.pointerType=='mouse'&&pan&&pan.id==e.pointerId)panEnd()});
-  mmEl.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;if(!tp.size){pinched=false;dn={x:e.clientX,y:e.clientY,t:performance.now()};pan=panOK()?{x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,on:false}:null}tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size==2){pinched=true;panEnd();const[a,b]=[...tp.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=MMZ}e.stopPropagation()},true);
+  const rebaseMini=()=>{if(tp.size!==2)return;const [a,b]=tp.values();d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=MMZ};
+  mmEl.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;if(!tp.size){pinched=false;dn={x:e.clientX,y:e.clientY,t:performance.now()};pan=panOK()?{x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,on:false}:null}tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size==2){pinched=true;panEnd();rebaseMini()}e.stopPropagation()},true);
   mmEl.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size==2){const[a,b]=[...tp.values()];setZ(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0)}else if(tp.size==1&&!pinched&&pan&&pan.id==e.pointerId)panMove(e.clientX,e.clientY);e.stopPropagation();e.preventDefault()},true);
-  const end=e=>{tp.delete(e.pointerId);if(pan&&pan.id==e.pointerId)panEnd()};for(const ev of['pointerup','pointercancel','pointerleave'])mmEl.addEventListener(ev,end,true);
+  const end=e=>{if(tp.delete(e.pointerId))rebaseMini();if(pan&&pan.id==e.pointerId)panEnd()};for(const ev of['pointerup','pointercancel','pointerleave','lostpointercapture'])mmEl.addEventListener(ev,end,true);
   /* double tap toggles 1x / 2x, but only from two quick single-finger taps: lifting the fingers after a pinch is not a tap (that undid every pinch) */let lt=0;mmEl.addEventListener('pointerup',e=>{if(e.pointerType=='mouse'||window.MAP2/* one tap opens the map window */)return;const n=performance.now(),tap=!pinched&&!MMPAN.on&&tp.size==0&&dn&&n-dn.t<280&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<10;if(!tap){lt=0;return}if(n-lt<320){if(MMPAN.u||MMPAN.v){MMPAN.u=MMPAN.v=0}else setZ(MMZ>1.05?1:2);lt=0}else lt=n});
+  const clearMini=()=>{tp.clear();dn=null;pinched=false;lt=0;panEnd()};
+  for(const ev of ['blur','pagehide'])addEventListener(ev,clearMini);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMini()});
   mmEl.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(!e.deltaY)return;setZ(MMZ*(e.deltaY<0?1.15:1/1.15))},{passive:false});
   mmEl.title='두 손가락으로 벌리면 확대 (휠도 돼요) · 확대한 뒤 끌면 지도 이동 · 두 번 톡 치면 내 위치로/2배/원래대로'}
 {const row=document.createElement('div');row.id='mmBtns';$('sndRow').after(row);
@@ -13442,13 +13448,18 @@ $('dkNm').onclick=()=>$('me').click();
     const h30=wr.offsetHeight+4*(30-mh()),room=top-4-a.y0,m=room>=h30?30:Math.floor(30-(h30-room)/4);if(m>=27)return{x:a.x1,y:a.y0,m};return{x:Math.max(a.x0,Math.min(a.x1,left-6-wr.offsetWidth)),y:a.y0,m:30}};
   const mh=()=>parseFloat(wr.style.getPropertyValue('--mh'))||30;
   const place=()=>{on=big();if(!on||drag&&drag.on)return;for(let i=0;i<2;i++){const h=home();if(!P0){px('--mh',h.m);const q=home();px('--mx',q.x);px('--my',q.y)}else{px('--mh',30);const a=area();px('--mx',a.x0+(a.x1-a.x0)*P0.x);px('--my',a.y0+(a.y1-a.y0)*P0.y)}}};
-  window.mapPlace=place;new MutationObserver(()=>{if(big()!=on)place()}).observe(document.body,{attributeFilter:['class']});new ResizeObserver(()=>{if(on)place()}).observe(wr);addEventListener('resize',()=>setTimeout(place,60));
-  wr.addEventListener('pointerdown',e=>{if(!big())return;eat=0;if(drag){drag=null;wr.classList.remove('mv');return}if(!window.MAP2&&e.target.id=='mm'&&MMZ>1.01&&!layOf(P))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:wr.offsetLeft,t:wr.offsetTop,on:false}},true);
+  const cancelMapDrag=()=>{if(!drag)return;const moved=drag.on;drag=null;wr.classList.remove('mv');if(moved)place()};
+  const cancelOwner=e=>{if(drag&&drag.id===e.pointerId)cancelMapDrag()};
+  window.mapPlace=place;new MutationObserver(()=>{if(big()!=on){if(!big())cancelMapDrag();place()}}).observe(document.body,{attributeFilter:['class']});new ResizeObserver(()=>{if(on)place()}).observe(wr);addEventListener('resize',()=>setTimeout(place,60));
+  wr.addEventListener('pointerdown',e=>{if(!big())return;eat=0;if(drag){const other=drag.id!==e.pointerId;cancelMapDrag();if(other)return}if(!window.MAP2&&e.target.id=='mm'&&MMZ>1.01&&!layOf(P))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:wr.offsetLeft,t:wr.offsetTop,on:false}},true);
   addEventListener('pointermove',e=>{const d=drag;if(!d||d.id!=e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.on){if(Math.hypot(dx,dy)<9)return;d.on=true;wr.classList.add('mv')}
     const a=area();px('--mx',Math.max(a.x0,Math.min(a.x1,d.l+dx)));px('--my',Math.max(a.y0,Math.min(a.y1,d.t+dy)))},true);
   const up=e=>{const d=drag;if(!d||d.id!=e.pointerId)return;drag=null;wr.classList.remove('mv');if(!d.on)return;eat=performance.now();
     const a=area(),x=wr.offsetLeft,y=wr.offsetTop,h=home();P0=Math.hypot(x-h.x,y-h.y)<16?null:{x:a.x1>a.x0?(x-a.x0)/(a.x1-a.x0):0,y:a.y1>a.y0?(y-a.y0)/(a.y1-a.y0):0};try{P0?localStorage.setItem(K,JSON.stringify(P0)):localStorage.removeItem(K)}catch(_){}place()};
-  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+  addEventListener('pointerup',up,true);addEventListener('pointercancel',cancelOwner,true);
+  wr.addEventListener('lostpointercapture',cancelOwner,true);
+  for(const ev of ['blur','pagehide'])addEventListener(ev,cancelMapDrag);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMapDrag()});
   /* letting go over a button after a drag is not a press */
   wr.addEventListener('click',e=>{if(eat&&performance.now()-eat<400){e.stopPropagation();e.preventDefault()}eat=0},true)}
 /* b628, b661: everything on the screen also answers while another finger plays (stick, attack or skill button held, finger on the field). Browsers send no
@@ -13487,7 +13498,7 @@ $('dkNm').onclick=()=>$('me').click();
   let ori=innerWidth>innerHeight;const onRs=()=>{const o=innerWidth>innerHeight;if(o!=ori){ori=o;M.x=M.y=null}place()};addEventListener('resize',onRs);addEventListener('orientationchange',()=>setTimeout(onRs,250));place()}
 /* chat: local for now (no server yet); the line goes to the log and floats over the character */
 $('chatIn').addEventListener('focus',()=>keys.clear());
-$('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();cv.focus?.();if(!t)return;if(window.DUEL&&DUEL.cmd(t))return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff','lc');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
+$('dkChat').addEventListener('submit',e=>{e.preventDefault();let t=$('chatIn').value.replace(/\s+/g,' ').trim();$('chatIn').value='';$('chatIn').blur();e.submitter?.blur();cv.focus?.();if(!t)return;if(window.DUEL&&DUEL.cmd(t))return;const cf=window.CHATF?CHATF.clean(t):{text:t,hit:false};t=cf.text;log(`${P.nm||$('pname').textContent}: ${t}`,'#ffffff','lc');if(cf.hit)log('욕설은 *로 가려져요. 고운 말을 써 주세요.','#9aa4b2');P.say={txt:t,t:Math.min(9,4+t.length/15),L:null};NET.say(t)});addEventListener('pointercancel',e=>{if(drag&&e.pointerId==drag.id){drag.g?.remove();drag=null}});
 $('invOv').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.c)dragStart(e,c.dataset.c,null);else if(c.dataset.b!=null){const k=INV.bag[+c.dataset.b];if(k)dragStart(e,k,null)}});
 document.querySelectorAll('#hot .hs').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();const k=+b.dataset.hs;if(P.hot[k])dragStart(e,P.hot[k],k);const v=P.hot[k];if(v&&document.body.classList.contains('touch')&&wOK(v)&&!holdBuffs.has(v))tHold={v,bound:()=>P.hot[k]===v,id:e.pointerId,x:e.clientX,y:e.clientY,t:.3,rep:false,sup:b};b._now=false;
   /* b571: a skill goes off as the finger lands, like the round buttons (it used to wait for the finger to lift). Potions, scrolls and gear still go on release, and so does everything while a window is open for dragging */

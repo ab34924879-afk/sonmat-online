@@ -10755,14 +10755,21 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curS
 {const cl=()=>{if(curM)curUpd();requestAnimationFrame(cl)};requestAnimationFrame(cl)}
 const bind=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 $('bTgt').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget()});
-let btnHeld=false,atkNext=null;const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}btnHeld=true;{if(drag&&drag.btn)return;const dn=!(target&&!target.dead)&&!window.__INT.on&&NPCS.find(n=>n.inside&&dist(P,n)<2.4&&(!n.inside.F||SHOPW.isIn(n.inside)));if(dn){openShop(dn);return}}
+let btnHeld=false,atkNext=null;const attackPointers=new Set();
+const bA=$('bAtk');bA.addEventListener('pointerdown',e=>{e.preventDefault();try{bA.setPointerCapture(e.pointerId)}catch(_){}if(!btnHeld)attackPointers.clear();attackPointers.add(e.pointerId);btnHeld=true;{if(drag&&drag.btn)return;const dn=!(target&&!target.dead)&&!window.__INT.on&&NPCS.find(n=>n.inside&&dist(P,n)<2.4&&(!n.inside.F||SHOPW.isIn(n.inside)));if(dn){openShop(dn);return}}
   /* b571: nothing picked: this one press picks the nearest monster already in reach (one fighting the hero first) and strikes it. It never looks further, and when that
      monster falls the attack ends there: the next one needs another press */
   if(started&&!P.dead&&!P.voy&&!(target&&!target.dead)){let b=null,bs=1e9;for(const m of FOES()){if(m.dead||calm(m)||layOf(m)!=layOf(P))continue;const d=dist(P,m);if(d>Math.max(2.5,rangeP(m))||!los(P.x,P.y,m.x,m.y))continue;const sc=d-(m.st=='chase'&&m.aggro?100:0);if(sc<bs){bs=sc;b=m}}if(b)target=b}
   doAttack();
   /* one tap is enough: lock on to the target (picked or just hit) and keep attacking it until it dies, the same as tapping the monster itself */
   const tm=target||P.pend;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)){atkLock(tm);/* b571: pressed while the stick is held: the order waits for the stick to be let go */atkNext=joy.x||joy.y?{m:tm,t:1.5}:null}});
-for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,()=>btnHeld=false);
+for(const ev of['pointerup','pointercancel','lostpointercapture'])bA.addEventListener(ev,e=>{
+  if(attackPointers.delete(e.pointerId)&&!attackPointers.size)btnHeld=false;
+});
+function clearAttackPointers(){attackPointers.clear();btnHeld=false}
+addEventListener('blur',clearAttackPointers);
+addEventListener('pagehide',clearAttackPointers);
+addEventListener('visibilitychange',()=>{if(document.hidden)clearAttackPointers()},true);
 addEventListener('pointerup',()=>{for(const b of document.querySelectorAll('.tsk,#bTgt,#bAtk')){b._up=true;clearTimeout(b._lp);b.classList.remove('lift')}},true);
 /* b334 touch button cells: target, attack and the four skill slots each own one of six cells; they can swap cells but never leave the grid */
 var PADC={bAtk:0,bTs3:1,bSpin:2,bTs1:3,bTs2:4,bTgt:5};try{const o=JSON.parse(localStorage.getItem('ashen-frontier-padpos')||'null');if(o&&Object.keys(PADC).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<6)&&new Set(Object.values(o)).size==6)for(const k in PADC)PADC[k]=o[k]}catch(e){}

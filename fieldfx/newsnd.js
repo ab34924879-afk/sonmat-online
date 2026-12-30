@@ -12,10 +12,16 @@ const last={};
 /* no take twice in a row */
 const go=(k,{smp,rnd})=>{const[f,g,s]=K[k],n=f.length;let i=Math.floor(Math.random()*n);if(n>1&&i===last[k])i=(i+1+Math.floor(Math.random()*(n-1)))%n;last[k]=i;return smp(D+f[i],{rate:rnd(1-s,1+s),v:dB(g)})};
 const files=Y.files,wire=Y.wire,N={K};
-Y.files=()=>[...files(),...Object.values(K).flatMap(a=>a[0].map(f=>D+f))];
+Y.files=()=>[...files(),...Object.values(K).flatMap(a=>a[0].map(f=>D+f)),...(MC?CAST.flatMap(k=>[1,2,3].map(i=>cf(k,i))):[])];
+/* what a casting monster lets go sounds like the magic it is drawn as (fieldfx/mobshot.js): one sound per cast, a fan of three too, softer in a crowd that keeps casting.
+   ?mcast=0: the recordings it had before (mobatk.js). While a file is missing the plain gust stands in, then the old recording, and never the old electronic chirp */
+const MC=!/[?&]mcast=0/.test(location.search),CAST='soul void hex sand fire ember storm crystal ice curse neutral'.split(' '),MG=6,cf=(k,i)=>'mobcast/mob_'+k+'_'+i+'_r6';let cn=0,ct=-9;
+const cast=(o,c)=>{const t=c.now(),h=cn*Math.exp((ct-t)/1.5)+1,v=dB(MG)*Math.max(.45,1/(1+.18*Math.max(0,h-2)));let k='neutral';try{k=o.ns=='curse'?'curse':window.MSHOT&&MSHOT.kind(o.mob)||k}catch(e){}
+  let i=1+Math.floor(Math.random()*3);if(i===last[k])i=i%3+1;last[k]=i;const a={rate:c.rnd(.97,1.03),v};if(c.smp(cf(k,i),a)||c.smp(cf('neutral',i),a)){cn=h;ct=t;return true}return !!(window.MATK&&MATK.atk&&MATK.attack(o,c))};
 /* a call that names its own sound (ns), a spin that is no blade (air) and what monsters shoot keep theirs */
 Y.wire=(FX,c)=>{wire(FX,c);FX.bossIn=()=>{};
-  for(const k in K){const old=FX[k];FX[k]=o=>{if(o&&(o.ns||o.air||o.mob)||!go(k,c))old(o)}}};
+  for(const k in K){const old=FX[k];FX[k]=o=>{if(o&&(o.ns||o.air||o.mob)||!go(k,c))old(o)}}
+  if(MC){const old=FX.zap;FX.zap=o=>{if(o&&o.mob)cast(o,c);else old(o)}}};
 if(window.SND2){const cat=SND2.cat;SND2.cat=n=>n=='bossIn'?'fx':cat(n)}
 
 /* ---------- music ---------- */
@@ -31,7 +37,10 @@ N.track=(k,z)=>k=='town'?(TOWN.find(a=>a[0].test(z))||[])[1]:k=='desert'?'new_de
 
 /* ---------- ambience: one quiet loop for the place, decoded at 32 kHz and at most two kept, so a phone holds little ---------- */
 const AMB=.5;/* gain into the ambience slider */
-N.place=(z,lay,night,cave)=>cave||/던전 [123]층|탑 \d+층/.test(z)||lay?'cave':/비행선 위/.test(z)?'wind':/바람항|바다|해협|선착장/.test(z)?'sea':/잿불|화염의 섬|분화구/.test(z)?'lava':/서리|빙결|얼어붙은/.test(z)?'snow':
+/* places with a loop of their own (?place=0: only the wide ones below). Birds sing in 여명 and at the oasis, so by night they get the wide loop */
+const SPOT=/[?&]place=0/.test(location.search)?[]:[[/탑 \d+층/,'valor_tower'],[/솔빛 마을/,'solbit_day','solbit_night'],[/여명의 마을/,'dawn','field_night'],[/바람항/,'harbor'],[/여객선/,'ferry'],[/붉은모래/,'sand_town'],[/오아시스/,'oasis','desert'],[/서리성/,'frost_town'],[/잿불/,'ember']];
+N.place=(z,lay,night)=>{const s=SPOT.find(a=>a[0].test(z));return s?night&&s[2]||s[1]:wide(z,lay,night)};
+const wide=(z,lay,night)=>/던전 [123]층|탑 \d+층/.test(z)||lay?'cave':/비행선 위/.test(z)?'wind':/바람항|바다|해협|선착장/.test(z)?'sea':/잿불|화염의 섬|분화구/.test(z)?'lava':/서리|빙결|얼어붙은/.test(z)?'snow':
   /사막|오아시스|붉은모래|골렘|용광로|거인/.test(z)?'desert':/거미 숲|가시덤불|늑대|달의|오크|지하던전 입구/.test(z)?'forest':night?'field_night':'field_day';
 const buf=new Map();let cur=null,want=null,wt=0,at=-9,busy=false,fail={};
 const stop=(c,t,s)=>{c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+s);try{c.s.stop(t+s+.1)}catch(e){}c.s.onended=()=>{try{c.g.disconnect()}catch(e){}}};

@@ -1,6 +1,6 @@
-# 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`은 직접 합성)
+# 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 `audio/syn`(직접 합성, 맨 아래 항목)을 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/bgm/new_*`, 아래 항목)을 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -19,8 +19,8 @@
 | thicket.mp3 | (지금은 안 씀) | Happy Forest! (36초 루프를 4번 이어 붙임) | 1khaled_khalil1 | https://opengameart.org/content/happy-forest |
 | forest.mp3 | (지금은 안 씀) | Dark Forest Theme | cynicmusic | https://opengameart.org/content/dark-forest-theme |
 | wolf.mp3 | (지금은 안 씀) | War Horns | Eldritch Grim | https://opengameart.org/content/war-horns |
-| orc.mp3 | 거친 사냥터: 거미 숲, 지하던전 입구, 늑대 지역, 오크 지역 (얼음 지역 곡이 없을 때도) | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
-| desert.mp3 | 먼 땅: 사막, 오아시스, 신전, 골렘 공방, 용광로, 거인족 무덤 | Desert calmness and fighting (orchestral) – Negev Desert Loop | Dizzy Crow | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |
+| orc.mp3 | 거친 사냥터: 거미 숲, 지하던전 입구, 늑대 지역, 오크 지역  | Fantasy - Battlegrounds | Doge | https://opengameart.org/content/fantasy-battlegrounds |
+| desert.mp3 | (빌드 711부터 안 씀, `?ns=0`에서만) 먼 땅: 사막, 오아시스, 신전, 골렘 공방, 용광로, 거인족 무덤 | Desert calmness and fighting (orchestral) – Negev Desert Loop | Dizzy Crow | https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141 |
 | giant.mp3 | (지금은 안 씀) | Epic March Loop | Eldritch Grim | https://opengameart.org/content/epic-march-loop |
 | volcano.mp3 | 화염의 섬, 불타는 분화구 | The Fire Dragon (loop v2) | Umplix | https://opengameart.org/content/the-fire-dragon |
 | sea.mp3 | 잿빛 바다 (항해 중) | Pirate's Orchestra | Dizzy Crow | https://opengameart.org/content/pirates-orchestra-208 |
@@ -205,3 +205,54 @@
 | player_hit_r1_1~3 | 캐릭터가 맞는 충격음 | 위의 wet towel 녹음 |
 | bow_attack_r3_1~3, skill_rapid_r2_1~3 | 활 쏘기, 연속 사격 | https://opengameart.org/content/medieval-sound-effects-weapon-textures |
 | staff_attack_r2_1~3 | 지팡이 휘두르기 | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes |
+
+## 새로 합성한 화면·전투·전직·보스 소리, 환경음, 음악 (audio/new, audio/amb, audio/bgm/new_*, fieldfx/newsnd.js, 빌드 711)
+
+모두 프로그램으로 직접 작곡하고 합성했습니다. 외부 녹음, 외부 악기 샘플, 음악·음성 생성 모델을 쓰지 않았습니다. 악보와 합성 프로그램은 팔마리온 사운드 GPT가 만들었고(`tools/score_r2.py`), 전투 4가지와 음악 6곡은 Claude가 같은 악보에서 고쳤습니다(`tools/score_r3.py`). Claude가 프로그램을 다시 실행해 같은 소리가 나오는 것을 확인했습니다(2026-12-30). 환경음은 반복 자리를 위해 앞뒤로 0.25초씩 이어 붙여 MP3로 바꿨습니다.
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| new/armor_bounce_1.wav | 갑옷과 방패에 튕기기 | 9f1ddcec1d11016b7771089cd918eea707f71e2b40a7c28450c1fb90ac69ff9b |
+| new/armor_bounce_2.wav | 갑옷과 방패에 튕기기 | bd4ea103e3ea018d36fb8aa778c07a3f4418909f7f133119be063b05566a973c |
+| new/armor_bounce_3.wav | 갑옷과 방패에 튕기기 | 07eba00f79f34aee3b5b5dcf5f5a1676a75693e583b7826deb34951a567e2206 |
+| new/boss_appear.wav | 보스와 싸움이 시작될 때 | 6e62832a6d3d3aac129de53c4fe48d50c71df91378ae2386c377e9a2f7ce52bd |
+| new/door_1.wav | 문 | 9e0e26d084050876868aec730681a250d3d173b2a31a3bda614aa2865d1a6845 |
+| new/door_2.wav | 문 | dfcd268cd2f02520074bcbcf56699ff5b6bb5eff6903e7534b733759fd37a1ea |
+| new/job_change.wav | 전직으로 모습이 바뀔 때 | 905bfa40db5490e5f72a6ffac9a2105a8d60f3bc450f75334e7f766a87b3c2d6 |
+| new/job_open.wav | 전직 시작 | 2cee47e8b85184392a73591391a2debccaf259f41497742523c56389f1099bc5 |
+| new/mob_magic_1.wav | 벼락과 마법 충격 | 434eb6cd631f54ebdc4ee699bf04698afd00d04845a732e7aa4aab28c7b1303f |
+| new/mob_magic_2.wav | 벼락과 마법 충격 | d8bebc9d9ce05ee8f6c66fd781ff2c9034645c62b3928593da64bd1f90adffac |
+| new/mob_magic_3.wav | 벼락과 마법 충격 | 83d8f671f3cafa00043e901c300333f361fd3a00cc2b5bc7c45a585d626d4209 |
+| new/slam_1.wav | 땅 내려찍기 | a6b685ef70e5179f2659b76b40e5dbb9bd47d148a39230407969da5dfa45e321 |
+| new/slam_2.wav | 땅 내려찍기 | cfb8fd8ca490aafe006558348f2e29c854ffc596888df955a92a1a7b1e3813ce |
+| new/slam_3.wav | 땅 내려찍기 | 84062cca523f5e286ab25d2f07fba78e91aaa1b155a40dfe5008ca155c661533 |
+| new/spin_1.wav | 크게 휘두르기 | 7085d7c606c24b21b9f916917848306f37038ca64d0739da6bab4f48f4f5c964 |
+| new/spin_2.wav | 크게 휘두르기 | e66f7fdaf4af215b1e4ef01aa2c4e039d8715ca67251c0091d7aa16a21f7bf31 |
+| new/spin_3.wav | 크게 휘두르기 | 03b076ea171a9b53b4cde10448e1e24795430e0e6a306a16955e51f9cae9e0c9 |
+| new/tele_in.wav | 순간이동 도착 | 1c687529cc5ce6ad222a95a1077bf932cbcac0e3f3a6d015e98ae70e9d92c30f |
+| new/tele_out.wav | 순간이동 출발 | 1bdf3c40223f47d55e9661cda495f76c9377e61ecdbb639b806bd78e54753898 |
+| new/ui_buy_1.wav | 상점 | f0037394d22e0fb649915900fe0a3020b3cb59948158d826ef9a4c84d7d3b19a |
+| new/ui_buy_2.wav | 상점 | 364a73c7a19fe1e99656aa7a25bad5ac15925481d4dd12409a4eebdbee68b6e6 |
+| new/ui_buy_3.wav | 상점 | 9843444f1d2fcdbb85b174e27dae4f9c0e92311fcd389a5b69a19d9ba9bc1d09 |
+| new/ui_click_1.wav | 버튼 | 5bc5619a89d6ae4c2d70e45ea9c49e345c7f4235ccb88f3c2760e22b9145b273 |
+| new/ui_click_2.wav | 버튼 | 87391291929d005458c5baa51796a6a1a5b71ce1b9be1535927a185ea4c7e9af |
+| new/ui_click_3.wav | 버튼 | d79cdd5858e8695bfd16427c2f021db7fa655772498c2875b1dde11e69f8d6aa |
+| new/ui_open.wav | 창 열기 | 97f720fb1f8a098953b4f5a0139000680b30804ba35486e59617d5038a783ab9 |
+| new/ui_pick_1.wav | 장비 줍기 | c0de4cbb56814f1b6ab12d0dee230e2ff4eb68ca22ea8a4a27624caa6d5a29af |
+| new/ui_pick_2.wav | 장비 줍기 | fa433b9a84f4e14b1a44259921401da69a72c3d17cfe792c552b41bcd8faa374 |
+| new/ui_pick_3.wav | 장비 줍기 | d0ba89a841d94cb5822f27972aae080deb34e732717674af294f95463ec19d5e |
+| amb/cave.mp3 | 던전과 탑 안 | 815ca1bc5e860dbd3f53f476a3e38c259769b3c2a8b294bc76bb2fbc90d85f6d |
+| amb/desert.mp3 | 사막, 골렘 공방, 거인족 무덤, 붉은모래 마을 | 679d52d201e2922c5a9711474de9877f6c6739ec1cd23c8bb129b80263a0e3ca |
+| amb/field_day.mp3 | 마을과 초보 들판의 낮 | d85fef6836fdc771b782f190f1dbe92da7b5155964bef162c52062a5b38ec381 |
+| amb/field_night.mp3 | 마을과 초보 들판의 밤 | 7e34bcf28b6bb143ce97ccfbde04535ccc8f929a6ace72996e6334cf3b42a822 |
+| amb/forest.mp3 | 숲, 늑대와 오크 지역 | 10f087201b5cdc3b71059a99560ba6cb47f45e05a081fe864c5630ed065807ba |
+| amb/lava.mp3 | 화염의 섬, 잿불 마을 | 3a9870d367bfa5b2f5ebdeae717a9d9345ae2d9e66e2a6669aceb571b27ba6ae |
+| amb/sea.mp3 | 바람항, 바다, 선착장 | c6d7137bffc0bbd7d8208fbeec1a4ae9f2e710131a9de58857d21545bc1ea794 |
+| amb/snow.mp3 | 서리 왕국 | 8cd7f35b45e4fd92ffef698d8b3edf74186fa3bf7ff04cacb856b06c34e224cf |
+| amb/wind.mp3 | 오프닝, 비행선 위 | 935fa13886b81c2de2d5714ca958b37e2ec86031673a2e0881331cefc807a6e3 |
+| bgm/new_boss.mp3 | 모든 보스전 | 3387810ab1bc24dec829ed55395569d21556dbe3f6359c7610cea41acb6eac9f |
+| bgm/new_desert.mp3 | 사막, 골렘 공방, 용광로, 거인족 무덤 | 6f5917b232daf9d2295cf7b39307cba872bd52ced881e577fe9c4b9540bc25eb |
+| bgm/new_frost.mp3 | 서리 왕국 사냥터 | 55ff44140d60a8b170975ae64f9009b366085813828c0649c1a6d4ff65991850 |
+| bgm/new_town_dawn.mp3 | 여명의 마을 | ae430f24cb801547dfea667e9c2484246ed698941d9eefc5e10299ba83f0bb84 |
+| bgm/new_town_frost.mp3 | 서리성 마을 | d2b229ebd96fcad42639f4e92e6bcd0da15f19c5b1af81573f44cb6b2bc2271a |
+| bgm/new_town_sand.mp3 | 붉은모래 마을 | 586c5401c0eb35145eb4ef7ccadb745ef0d583cc4608c9ec68589aa4e04dd69f |

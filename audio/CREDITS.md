@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/bgm/new_*`, 아래 항목)을 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/r10`, `audio/r11`, `audio/r12`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -256,3 +256,146 @@
 | bgm/new_town_dawn.mp3 | 여명의 마을 | ae430f24cb801547dfea667e9c2484246ed698941d9eefc5e10299ba83f0bb84 |
 | bgm/new_town_frost.mp3 | 서리성 마을 | d2b229ebd96fcad42639f4e92e6bcd0da15f19c5b1af81573f44cb6b2bc2271a |
 | bgm/new_town_sand.mp3 | 붉은모래 마을 | 586c5401c0eb35145eb4ef7ccadb745ef0d583cc4608c9ec68589aa4e04dd69f |
+
+## 몬스터 마법과 장소별 환경음 (audio/mobcast, audio/amb, fieldfx/newsnd.js, 빌드 713)
+
+모두 프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, 음악·음성 생성 모델을 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/cast_r6.py`, `tools/places_r5.py`, 함께 쓰는 `tools/palmarion_r4.py`와 `tools/score_r3.py`), Claude가 프로그램을 다시 실행해 몬스터 마법 33개와 환경음이 원본과 똑같이 나오는 것을 확인했습니다(2026-12-30).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| amb/solbit_day.mp3 | 솔빛 마을의 낮 | 385f3b12b729ac8deac26cc1fbf11519d7c03e963965e778ab5a749150052cd1 |
+| amb/solbit_night.mp3 | 솔빛 마을의 밤 | 47b4378c260bc6d30ad38e71f990bb1c8577978fc7f3971fec0b1ff5e53d2499 |
+| amb/dawn.mp3 | 여명의 마을의 낮 | ce683c113506e2ad123ea4470061775caa0e2e9947556dec13edf113308c1730 |
+| amb/harbor.mp3 | 바람항과 선착장 | 65735757179cd3cb78d2759dbd2b2f009c120bf15d0d7ffdc77491b33548e9cd |
+| amb/ferry.mp3 | 여객선 | f917126134b1a8b9d474165cc9e23f74f57828c1032b400b3533fed89189f60e |
+| amb/sand_town.mp3 | 붉은모래 마을 | 6e0aa042be96358d7667829bfad697dac15eefd46e90eec957a5923a821339cd |
+| amb/oasis.mp3 | 모래바람 오아시스의 낮 | 0c8a50625b67cfd493f7432aa69d90645b0a633e14a948081ea52f58c11451ce |
+| amb/frost_town.mp3 | 서리성 마을 | 5da99afc8856ef8ec8f47ea56af0f93003a48fe1e80563de4ae77a4ef5a3365e |
+| amb/ember.mp3 | 잿불 마을 | ef67d771791f995d13e48d8a5a32d3212da15293c29b776083b1975f96664d38 |
+| amb/valor_tower.mp3 | 용기의 탑 층 안 | 1e39ff5212465c2435895d5d5d3cf0b945a8ff000df4edeec9d59d90ecb3d2cb |
+| mobcast/mob_crystal_1_r6.wav | 몬스터 마법: 수정 | 2f3720a969bb308a71327de51ea26d1baa7bf71ca8157ff9d815cee485d3ac5c |
+| mobcast/mob_crystal_2_r6.wav | 몬스터 마법: 수정 | 6eb02262a84aa9c49650c06e2b112d7c414f141fdcd9569beeda1e2013b3417a |
+| mobcast/mob_crystal_3_r6.wav | 몬스터 마법: 수정 | ebf3fa60f2ba7448f76fdd2e64ec52fae58a8dddba4287eb4987ca211374fff8 |
+| mobcast/mob_curse_1_r6.wav | 몬스터 마법: 저주 낙인 | 5cfa12875f277932317a593d002b445e51f70cb1a0b70dcc50e76a8be07f96ec |
+| mobcast/mob_curse_2_r6.wav | 몬스터 마법: 저주 낙인 | 5317a7390b27dbf9819a73e9ffc32060a6e5967df12f192e4738da6aca7b3ca9 |
+| mobcast/mob_curse_3_r6.wav | 몬스터 마법: 저주 낙인 | 704b3cca0cc24ef5e3185a9d6270d03795a7a7713ed8c57187e57366d420a22c |
+| mobcast/mob_ember_1_r6.wav | 몬스터 마법: 잿불 | 8c3518d05bf60b0b4688f7dbc3773a9ac9354149c5aea4b49e6fd6d99288687f |
+| mobcast/mob_ember_2_r6.wav | 몬스터 마법: 잿불 | 7414ec7384448f27269a3a5b15d76ba3bc35acaabc003378095906770c918fd5 |
+| mobcast/mob_ember_3_r6.wav | 몬스터 마법: 잿불 | ba5c1c74088b4a3d570d5874a691090297e498a0eb4aba977b1f9652d4bdab89 |
+| mobcast/mob_fire_1_r6.wav | 몬스터 마법: 화염 | 594c021d6a37c88f02fa6001bd218549c9841b66e091aadb321d4d07c6be9841 |
+| mobcast/mob_fire_2_r6.wav | 몬스터 마법: 화염 | a21e714a81adce547f69cda7128b351a13a7d83fadcd44fb08eb6d9219ff4cb4 |
+| mobcast/mob_fire_3_r6.wav | 몬스터 마법: 화염 | d46a1cd4bd96d17033c973bab8b614a516e8a15d2cf2118a112e2b255bd5388f |
+| mobcast/mob_hex_1_r6.wav | 몬스터 마법: 주술 | 9daee6fae50e588b77aed2acfd543a74ce018dc22edfcfdab2c746fe30ebf426 |
+| mobcast/mob_hex_2_r6.wav | 몬스터 마법: 주술 | c4a4c554a2faad50a52d43111a3485b5bfeaafc8636cf1513d84f0d2879bcac9 |
+| mobcast/mob_hex_3_r6.wav | 몬스터 마법: 주술 | e307c17a5c0447f0b1e2b844612ecbd940d12e850da0ddf1245d5897aebcd4a5 |
+| mobcast/mob_ice_1_r6.wav | 몬스터 마법: 얼음 | 5a08e8fbe84d6500b41cd4defe207aa72747aa5c9e73ccdfc921cdcf976e916b |
+| mobcast/mob_ice_2_r6.wav | 몬스터 마법: 얼음 | c3d9aabfe67a3fe68c5333627eca1612a1951a5a0e0d2adfa6703115cf31ff4f |
+| mobcast/mob_ice_3_r6.wav | 몬스터 마법: 얼음 | 53f9a5cd19ca9238dc536bd76616c5184f1aef68b6acbcb676cc1e755bf333fa |
+| mobcast/mob_neutral_1_r6.wav | 몬스터 마법: 그 밖의 마력탄, 파일이 빠졌을 때 | f134abdd362510effe9bd7e37853f5b3cc86a6f70ee69ccbe80bb3d2aedc1dce |
+| mobcast/mob_neutral_2_r6.wav | 몬스터 마법: 그 밖의 마력탄, 파일이 빠졌을 때 | 09a4b89b54a357c4c791d6b9d5653f22393117907e0678dc8477a71b31d7d42a |
+| mobcast/mob_neutral_3_r6.wav | 몬스터 마법: 그 밖의 마력탄, 파일이 빠졌을 때 | 733193da54b94c2154b81db5a0686844080e53e038a0ca4b51e81199914e0aa1 |
+| mobcast/mob_sand_1_r6.wav | 몬스터 마법: 모래 | acb823d5a6084838e3a4bc432475ae4ef7329bfef7e5065a5418a740c75a3e30 |
+| mobcast/mob_sand_2_r6.wav | 몬스터 마법: 모래 | ad89f178893cff7fe2a6174f1aa9e3fce66036fce579483ca98ae863e47fe7aa |
+| mobcast/mob_sand_3_r6.wav | 몬스터 마법: 모래 | d7fd0709816bcf680526ce8af45bd3c5ef414646acbc1aa43e170ef0d4f7e915 |
+| mobcast/mob_soul_1_r6.wav | 몬스터 마법: 영혼 | 08c67bfc6aa06eee4527b593bbaae102913aeb553d8c34c5f952eac9045fa72b |
+| mobcast/mob_soul_2_r6.wav | 몬스터 마법: 영혼 | 0a4de60c71e60e81bbf4f483e4a2b64998a03b7f6477db456e1ad9f094b50639 |
+| mobcast/mob_soul_3_r6.wav | 몬스터 마법: 영혼 | c9a8b723095fe7fbe67b931b4cc8154abfa3279c66ea4c3cd71a8623756bf433 |
+| mobcast/mob_storm_1_r6.wav | 몬스터 마법: 폭풍 | 16f9861e1ea9ab46bd9a3f4fe667ce926ef722845159f1f8bd1c48f103f01fd7 |
+| mobcast/mob_storm_2_r6.wav | 몬스터 마법: 폭풍 | b110be2f49576ae43d0a4cc462053cda543229ba9f7c529ea2a34808526a6d6d |
+| mobcast/mob_storm_3_r6.wav | 몬스터 마법: 폭풍 | 2a590e6606cca32dad7efbe35440858411a69a3433e370fe3c13a74913ba225b |
+| mobcast/mob_void_1_r6.wav | 몬스터 마법: 공허 | 9401d669157eab963718429b0112f920491be7d21eb06a297998b14a0c489326 |
+| mobcast/mob_void_2_r6.wav | 몬스터 마법: 공허 | 406aae759b1ea56af42de39bef53f75fb36e1ff3c69a3622caa0f3e48654ed2b |
+| mobcast/mob_void_3_r6.wav | 몬스터 마법: 공허 | bee130ec6451707c70467970a40312d4d109100eadff36f88d93bb7f63930de5 |
+
+## 견습 남녀와 남자 기사의 맞는 목소리 (audio/hero/i, 빌드 714) · AI로 합성한 음성
+
+**이 목소리는 사람이 녹음한 것이 아니라 AI가 만든 음성입니다.** CC0가 아닙니다. 운영자가 이 세 인물에 한해 허용했습니다(2026-12-30).
+
+- 만든 곳: ChatGPT의 소리 만들기 기능(Sound). 2026-12-30 21:23 무렵(한국 시각), 팔마리온 사운드 GPT가 인물마다 18초씩 만들었습니다.
+- 만든 방법: 글로 설명한 가상의 성인 인물 세 명. GPT의 기록에 따르면 실존 인물이나 배우를 흉내 내라는 요청과 참고 음성은 없었습니다. 입력한 글과 원본의 해시는 공유 폴더의 사운드 메모에 있습니다. 당시 화면 캡처는 남아 있지 않습니다.
+- 이용 조건(2026-12-30 확인): [이용약관](https://openai.com/policies/terms-of-use/)은 결과물을 이용자의 것으로 정하고, 사람이 만든 것처럼 알리지 못하게 합니다. [서비스 약관](https://openai.com/policies/service-terms/)이 비상업용으로 제한하는 것은 음성 대화 기능의 소리이며, 이 파일은 [소리 만들기 기능](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex)으로 만들어 해당하지 않는다고 판단했습니다.
+- 편집: 필요한 부분만 자르고 음량을 맞췄습니다. Claude가 원본에서 다시 편집해 같은 결과가 나오는 것을 확인한 뒤 앞뒤를 조금 더 잘랐습니다.
+
+| 파일 | sha256 |
+| --- | --- |
+| hero/i/knight_m_heavy1.wav | e22ae5be1905a346911e301f6f3a84293ee70412342f6f37ab5f56534512ade0 |
+| hero/i/knight_m_heavy2.wav | ff947fd4e63cd83061591c7ee99fce95974f8a8fc85d8def866eb6ed2e2735a9 |
+| hero/i/knight_m_light1.wav | 36690ecfacb84a293efe174a885ef5c62fa4598b545f1ebb1abe643ad4d27752 |
+| hero/i/knight_m_light2.wav | 5c907f6995d38089b54d28207e7ba8203ca6be4af5383d333280957b22c8a2e3 |
+| hero/i/knight_m_light3.wav | ce8a5b2a6fe407ca3347fdb8099075111187ebb198cc3a6a977ef70ec03a1bdf |
+| hero/i/knight_m_light4.wav | 9ea45af6de960e40a08af9a1a9c4460cd36ec04572cbc0c9c89cd3972fbe1251 |
+| hero/i/squire_f_heavy1.wav | 427090e4cdc84b8492126dd14ebca7ba0574b0651fdece8deca566fdb37c6212 |
+| hero/i/squire_f_heavy2.wav | 9fc5a67d0d25ed6fac1b324f68e65834bd5eb3b3194442505308279d13892897 |
+| hero/i/squire_f_light1.wav | b872489cb5f5f1b4233e00384347c427ec62bc68d8237949877f93c873395cee |
+| hero/i/squire_f_light2.wav | 1c2d5e6f406490dd264271afcbded50596963504b429177f0a9ad543627396b2 |
+| hero/i/squire_f_light3.wav | c4004551fa5c2860074fe4921d686e841d39a42ce0b16d86c4a535af76da4de6 |
+| hero/i/squire_f_light4.wav | 190ed429a270484161c518adf7b7f7b19000d24b33efcf1dd4154c111dab59a3 |
+| hero/i/squire_m_heavy1.wav | 53b183847f6e44bd73c774bbeac8bca0849cb6e99e3ef10e6486aae98a959d9e |
+| hero/i/squire_m_heavy2.wav | 90e38c517f13add0ccd2be5b60392884221bbc802d3d70bfdc9dcb8093e5d455 |
+| hero/i/squire_m_light1.wav | f44ba22c1b964666076a6f3e70e7106d466f1eb2c059d59b22b21ce2b13aeb3c |
+| hero/i/squire_m_light2.wav | fd49affabec72ce35a02638bd2496b8c8a894d4a3787d7e41fb98c0f6f309d5c |
+| hero/i/squire_m_light3.wav | 791feb9c5e15313872582a13dfc7999022a5a208d8d1cbd684d50bf6d051a32b |
+| hero/i/squire_m_light4.wav | 984c8b670ac5e53b2c3fdffe31ff9ca408cccd034368b3feb8e37c007eab87d9 |
+
+## 투지의 물약, 서리 화살, 지팡이와 유령 타격 (audio/r8, audio/r9, fieldfx/r8snd.js, 빌드 717)
+
+모두 프로그램으로 직접 합성했습니다. 외부 녹음과 AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/natural_r8.py`, `tools/natural_r9.py`), Claude가 다시 실행해 같은 소리가 나오는 것을 확인했습니다(2026-12-30).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r8/boost_1_r8.wav | 투지의 물약: 효과 | 31a29245926649372305477d6c2a7642e92e9c8332b004eeec2b61c2b3a86992 |
+| r8/boost_2_r8.wav | 투지의 물약: 효과 | 3dbd2cd67210db0f3477ceb0533c4800e1d91f587d876d0535f557f1202c6d1b |
+| r8/boost_3_r8.wav | 투지의 물약: 효과 | b20412294a0a8b260d43417279c674f29684040bd7ca4a049577703556043495 |
+| r8/frost_1_r8.wav | 서리 화살 명중 | aad9953cf417aef8c58ff837fac43afe5f65db206e1cdfca63e3d5513f288747 |
+| r8/frost_2_r8.wav | 서리 화살 명중 | 336509ff3fc63b5b0a522a3116102a040fa40f86ed9fcc36d8e5c8dec7401555 |
+| r8/frost_3_r8.wav | 서리 화살 명중 | e88dbd643d53f5f1fc19dc47a84977d939c0e29cb420d72a806cd7682d8f4497 |
+| r8/sip_1_r8.wav | 투지의 물약: 삼킴 | e9f8972383e9ac0f5d17b178818ba42195a221be231198c20faebc2a9ac88e42 |
+| r8/sip_2_r8.wav | 투지의 물약: 삼킴 | 5fca22ece30899d41b5fa3c50da993a9ce4dbfc4601e203964813265222bc4de |
+| r8/sip_3_r8.wav | 투지의 물약: 삼킴 | 9853bde04d0695aaf7647c5cd6d9095589dfbb9c7e446c8236a03dac2a28c2a4 |
+| r9/frostcast_1_r9.wav | 서리 화살 시전 | 05f7dec9d2be0820cec8a5f2bc6f2cbef6cbda49b422ad1b3e0dd2cebc353cf5 |
+| r9/frostcast_2_r9.wav | 서리 화살 시전 | 307f2ff2756b7fb8e50ee561f094837355242dc84366742631488a604aadf4b2 |
+| r9/frostcast_3_r9.wav | 서리 화살 시전 | 820096a2cba307278972c56769e2f33929b031fc9641309b77bca0d171f3bd22 |
+| r9/spiritair_1_r9.wav | 유령 피격 기류 | 590ce6aeea4e6091f1729c532a4e96f0430b661beb746afdff28b9495003e006 |
+| r9/spiritair_2_r9.wav | 유령 피격 기류 | 43ff25f9a2b29a79acac3da9fd9e65a28abb1a712e8dca53cd8416207f643e68 |
+| r9/spiritair_3_r9.wav | 유령 피격 기류 | 65e103a3094fb004c91b82601ddd20ba8f03ffa8dbe4231ec31b2b409131838b |
+| r9/staffwood_1_r9.wav | 지팡이 타격 보조음 | 2d699aae887fc515e26a512a0919ba1b2580cce9e1f919f76294dd35ca394805 |
+| r9/staffwood_2_r9.wav | 지팡이 타격 보조음 | 45467bf7da18d6a8f89e20712bb8fd61409ad0e9c57de533b7de0c1b56cd223e |
+| r9/staffwood_3_r9.wav | 지팡이 타격 보조음 | e46a315497ae3e6a65534f42aabda6aa10a38f5f62eb8d847b543eae374f4e1a |
+
+## 캐릭터가 쓰러지는 소리 (audio/r10, fieldfx/r8snd.js, 빌드 719)
+
+프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/fall_r10.cjs`), Claude가 다시 실행해 똑같은 파일이 나오는 것을 확인했습니다(2026-12-31).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r10/fall_1_r10.wav | 옆으로 넘어짐 | 187128da2de90145bc0dbfbbf2c25226bdcd8bd32d3842565d3b130365e32dd7 |
+| r10/fall_2_r10.wav | 무릎과 몸통이 차례로 닿음 | f55747c095417f6a8ac1e2a1c5cb318a423d1bf6b7e83a716f704761ce6c72bf |
+| r10/fall_3_r10.wav | 주저앉아 미끄러짐 | f62cc35720abc30c4a18b5f08afcbfbe115cfbfa0184e369d6d242ec5aa90e2f |
+
+## 치유, 버프, 단축칸, 슬라임, 유령 (audio/r11, audio/r12, fieldfx/r8snd.js, 빌드 721)
+
+모두 프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/render_r11.cjs`, `tools/render_r12.cjs`), Claude가 다시 실행해 똑같은 파일이 나오는 것을 확인했습니다(2026-12-31).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r11/bind_1_r11.wav | 단축칸 등록 | 5203c1ee868fe30c44d1b9d9ed06a9ba90feced1c48d86051005c0416816da27 |
+| r11/bind_2_r11.wav | 단축칸 등록 | 971bf42c83626b14a27ee84d0fd0b99965e6e941151dfdc22b7d18858c1f0881 |
+| r11/bind_3_r11.wav | 단축칸 등록 | e99ffc6a525b2ce3176b3998f582ac871a69885155e7d371f6f2bf70bbffdc9d |
+| r11/mantle_1_r11.wav | 일반 버프 | 6791c1725c28cdee8532b60d0385c8e3422abacaf1372315a680b1cd8a4cde78 |
+| r11/mantle_2_r11.wav | 일반 버프 | 184ed9e32d9094c5e08528acda2d39d90920ee78c333774509d2bbc590288120 |
+| r11/mantle_3_r11.wav | 일반 버프 | 1521047a05da30ea2d51213b6b72e1f16b09085e537fc1e9c33d546b6b9ba74c |
+| r11/oath_1_r11.wav | 끌어당기기 | d1bd5f04484d204d7ed4ef336ce27b961237bb81b943f1e7e715e03fbd361b84 |
+| r11/oath_2_r11.wav | 끌어당기기 | 6fe95dabd1005d1860943465388b0befd5959f4229c9acdca583ac33b882250e |
+| r11/oath_3_r11.wav | 끌어당기기 | 5c26b21c0aef1367bca40cc74cd742c5bd86533d09b93b8dd55c563548e470b8 |
+| r11/renew_1_r11.wav | 치유가 몸에 닿을 때 | 73606f6b98ff6aa281fa0e9908700f76cf10ac333a8ba300034ccaa52a6dc535 |
+| r11/renew_2_r11.wav | 치유가 몸에 닿을 때 | 3ce1b9e594d8fc353e0e8a016d03a256df954c05f0690163f829c43350a1699a |
+| r11/renew_3_r11.wav | 치유가 몸에 닿을 때 | 28c8d71b51056701e236663d24d628e1c31f4737d6974b8eea13f09b80a888de |
+| r12/cinder_1_r12.wav | 불정령 소멸 | ca103d1f58726205cc6090004a3f021a8aa7483ac557733e727fc1cd32e37a8e |
+| r12/cinder_2_r12.wav | 불정령 소멸 | ff2d86c15897dabf9a14251c5612df02f160fe6a71fe38b1e32928c441b4b510 |
+| r12/cinder_3_r12.wav | 불정령 소멸 | 6b522d4d472ee72a1fc79b4fa5fb7748d48299f1dcfcb83036d94de063fb5cdb |
+| r12/gel_1_r12.wav | 슬라임 피격 보조음 | c635d7d2d5b40d7caa7a707495b2f0dd0238e6152979d1ad16b8eed0eee5c356 |
+| r12/gel_2_r12.wav | 슬라임 피격 보조음 | 37a88d693ed5270b3480793c190b8be3e8990de9369c069e20926005bc41ab95 |
+| r12/gel_3_r12.wav | 슬라임 피격 보조음 | 34261f3a9bfc77874a11625b9498e7c1a241625bfbe85d07a73c6f3ffe381e71 |
+| r12/veil_1_r12.wav | 유령 소멸 | b4f0a23b6407a865697ff96928d9bfb294ab40256689f4637c19d955e3bbcb1d |
+| r12/veil_2_r12.wav | 유령 소멸 | 1307dd65016eefe7ea9d6eb7bdd610dd712c7bc1a16e51ede2deb9eb1cea330d |
+| r12/veil_3_r12.wav | 유령 소멸 | 9a9e0248a7ed6ffd1c35d9bc03acffc3eaf7e54151b24ea763c2558abf3ee077 |

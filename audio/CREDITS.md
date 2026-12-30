@@ -192,3 +192,16 @@
 | undead_d2.wav | 언데드 공격 2번 (예전 `mob/undead_d2.wav` 자리) | fffd4421da93b67a8e0a82de857104740d7ad18f54374a220b3289547c956b78 |
 
 `mob/undead_d2.wav`는 섞인 재료 하나(cough_02)의 출처를 확정하지 못해 빌드 682부터 게임이 부르지 않습니다. 원본 보존을 위해 파일만 남겨 두었습니다.
+
+## 시험판에서 채택한 소리 (audio/pick, fieldfx/picksnd.js)
+
+| 파일 | 쓰이는 곳 | 재료와 원본 (CC0 확인) |
+| --- | --- | --- |
+| coin_R1_1~3 | 바닥의 금화 줍기 | 계산으로 만든 합성음, 외부 녹음 없음 |
+| potion_c1~3 | 물약 마시기 | RealSquink — https://freesound.org/people/RealSquink/sounds/787832/ |
+| equip_c1 | 장비 착용 | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library , https://opengameart.org/content/thwack-sounds |
+| grass_c, sand_c, snow_c 1~3 | 풀, 모래, 눈 발소리 | https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds , https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library , https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes |
+| shield_hit_r1_1~3 | 방패치기가 맞는 순간 | 위의 wet towel 녹음과 fantasy weapons 녹음 |
+| player_hit_r1_1~3 | 캐릭터가 맞는 충격음 | 위의 wet towel 녹음 |
+| bow_attack_r3_1~3, skill_rapid_r2_1~3 | 활 쏘기, 연속 사격 | https://opengameart.org/content/medieval-sound-effects-weapon-textures |
+| staff_attack_r2_1~3 | 지팡이 휘두르기 | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes |

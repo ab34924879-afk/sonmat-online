@@ -152,21 +152,21 @@ module.exports=class Room{
   /* 보낼 값은 한 틱에 한 번만 셈해 두고 모든 유저에게 같이 쓴다 */
   face(m){if(m.dead||m.st==='idle'&&m._a8!=null&&m.x===m._lx&&m.y===m._ly)return m._a8||0;return m._a8=Math.round(((this.ang(m)/(Math.PI*2))%1+1)*256)&255}
   wire(m){let w=m._w;if(!w)w=m._w={};w.t=this.tickN;w.fl=(m.st==='chase'?2:0)|(m.st==='return'?4:0)|(m.dead?8:0)|((m.jz||0)>.5?16:0)|(m.enr?32:0)|(m.hs>.2?64:0)|(m.ak>0?128:0);w.x=Math.round(m.x*96);w.y=Math.round(m.y*96);w.a=this.face(m);w.hp=Math.max(0,Math.min(65535,Math.round(m.hp)))/* 칸이 두 바이트 */;w.z=Math.round(m.jz||0);return w}
-  snapshot(h){const P=h.P,add=[],gone=[],seen=h.seen,X=Math.round,out=[];
+  snapshot(h){const P=h.P,add=[],gone=[],seen=h.seen,X=Math.round;let n=21;
     this.each(P.lay,P.x,P.y,LOSE,m=>{const d=Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y)),s=seen.get(m.sid);if(d>(s?LOSE:SEE))return;if(m.dead&&!s)return;const w=m._w&&m._w.t===this.tickN?m._w:this.wire(m),{fl,x,y,a,hp,z}=w;
-      if(s&&s.l===m.life){s.u=this.tickN;if(s.x===x&&s.y===y&&s.a===a&&s.hp===hp&&s.fl===fl&&s.z===z)return;s.x=x;s.y=y;s.a=a;s.hp=hp;s.fl=fl;s.z=z;add.push([m,fl,x,y,a,hp,z])}
-      else{seen.set(m.sid,{x,y,a,hp,fl,z,l:m.life,u:this.tickN});add.push([m,fl|1,x,y,a,hp,z])}});
-    for(const[k,s]of seen)if(typeof k==='number'&&s.u!==this.tickN){seen.delete(k);gone.push(k)}
-    const H=[],hg=[],hs=h.hs||(h.hs=new Map());for(const o of this.heroes.values())if(o!==h&&!o.gone&&o.P.lay===P.lay&&Math.max(Math.abs(o.P.x-P.x),Math.abs(o.P.y-P.y))<LOSE){const x=X(o.P.x*96),y=X(o.P.y*96),f=(o.dead?1:0)|(o.voy?2:0);let s=hs.get(o.hid);if(!s){hs.set(o.hid,s={});h.events.push({k:'who',h:o.hid,u:o.uid,v:o.look})}s.u=this.tickN;if(s.x===x&&s.y===y&&s.d===o.dir&&s.f===f)continue;s.x=x;s.y=y;s.d=o.dir;s.f=f;H.push([o.hid,x,y,o.dir,f])}
+      if(s&&s.l===m.life){s.u=this.tickN;if(s.x===x&&s.y===y&&s.a===a&&s.hp===hp&&s.fl===fl&&s.z===z)return;s.x=x;s.y=y;s.a=a;s.hp=hp;s.fl=fl;s.z=z;add.push(m,fl,x,y,a,hp,z);n+=10+(fl&16?1:0)}
+      else{seen.set(m.sid,{x,y,a,hp,fl,z,l:m.life,u:this.tickN});add.push(m,fl|1,x,y,a,hp,z);n+=18+(fl&16?1:0)}});
+    seen.forEach((s,k)=>{if(typeof k==='number'&&s.u!==this.tickN){seen.delete(k);gone.push(k)}});
+    const H=[],hg=[],hs=h.hs||(h.hs=new Map());for(const o of this.heroes.values())if(o!==h&&!o.gone&&o.P.lay===P.lay&&Math.abs(o.P.x-P.x)<LOSE&&Math.abs(o.P.y-P.y)<LOSE){const x=X(o.P.x*96),y=X(o.P.y*96),f=(o.dead?1:0)|(o.voy?2:0);let s=hs.get(o.hid);if(!s){hs.set(o.hid,s={});h.events.push({k:'who',h:o.hid,u:o.uid,v:o.look})}s.u=this.tickN;if(s.x===x&&s.y===y&&s.d===o.dir&&s.f===f)continue;s.x=x;s.y=y;s.d=o.dir;s.f=f;H.push(o.hid,x,y,o.dir,f)}
     for(const[k,s]of hs)if(s.u!==this.tickN){hs.delete(k);hg.push(k)}
-    const D=[],dg=[],ds=h.ds||(h.ds=new Set()),on=new Set();if(this.drops.size)this.drops.near(P.lay,P.x,P.y,LOSE,d=>{on.add(d.id);if(!ds.has(d.id)){ds.add(d.id);h.events.push({k:'drop',d:{id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr,u:d.us.includes(h.uid)?1:0,l:d.lay,o:Math.max(0,+(OWN-(this.time-d.t)).toFixed(1)),t:Math.max(0,+(this.time-d.t).toFixed(1))}})}});
+    const dg=[],ds=h.ds||(h.ds=new Set()),on=new Set();if(this.drops.size)this.drops.near(P.lay,P.x,P.y,LOSE,d=>{on.add(d.id);if(!ds.has(d.id)){ds.add(d.id);h.events.push({k:'drop',d:{id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr,u:d.us.includes(h.uid)?1:0,l:d.lay,o:Math.max(0,+(OWN-(this.time-d.t)).toFixed(1)),t:Math.max(0,+(this.time-d.t).toFixed(1))}})}});
     for(const i of ds)if(!on.has(i)){ds.delete(i);dg.push(i)}if(dg.length)h.events.push({k:'dgone',d:dg});
-    let n=21;for(const a of add)n+=10+(a[1]&1?8:0)+(a[1]&16?1:0);n+=gone.length*2+H.length*8+hg.length*2;const b=Buffer.allocUnsafe(n);let p=0;
-    b[p++]=1;b[p++]=h.anew?1:0;b[p++]=P.lay;h.anew=false;b.writeUInt32LE(this.tickN,p);p+=4;b.writeUInt16LE(h.inSeq||0,p);p+=2;b.writeFloatLE(P.x,p);p+=4;b.writeFloatLE(P.y,p);p+=4;b.writeUInt16LE(add.length,p);p+=2;b.writeUInt16LE(gone.length,p);p+=2;
-    const q=Buffer.allocUnsafe(2);q[0]=H.length;q[1]=hg.length;
-    for(const[m,fl,x,y,a,hp,z]of add){b.writeUInt16LE(m.sid,p);b[p+2]=fl;b.writeUInt16LE(x,p+3);b.writeUInt16LE(y,p+5);b[p+7]=a;b.writeUInt16LE(hp,p+8);p+=10;if(fl&1){b[p]=m.ti;b[p+1]=m.life&255;b.writeUInt16LE(X(m.hx*96),p+2);b.writeUInt16LE(X(m.hy*96),p+4);b.writeUInt16LE(Math.min(65535,m.t.hp),p+6);p+=8}if(fl&16)b[p++]=Math.min(255,z)}
-    for(const k of gone){b.writeUInt16LE(k,p);p+=2}for(const[i,x,y,d,f]of H){b.writeUInt16LE(i,p);b.writeUInt16LE(x,p+2);b.writeUInt16LE(y,p+4);b[p+6]=d;b[p+7]=f;p+=8}for(const k of hg){b.writeUInt16LE(k,p);p+=2}
-    return Buffer.concat([b.subarray(0,p),q])}
+    n+=gone.length*2+H.length/5*8+hg.length*2;const b=Buffer.allocUnsafe(n+2);let p=0;
+    b[p++]=1;b[p++]=h.anew?1:0;b[p++]=P.lay;h.anew=false;b.writeUInt32LE(this.tickN,p);p+=4;b.writeUInt16LE(h.inSeq||0,p);p+=2;b.writeFloatLE(P.x,p);p+=4;b.writeFloatLE(P.y,p);p+=4;b.writeUInt16LE(add.length/7,p);p+=2;b.writeUInt16LE(gone.length,p);p+=2;
+    /* Append the two counts to this same frame, after its records. */
+    for(let j=0;j<add.length;j+=7){const m=add[j],fl=add[j+1],x=add[j+2],y=add[j+3],a=add[j+4],hp=add[j+5],z=add[j+6];b.writeUInt16LE(m.sid,p);b[p+2]=fl;b.writeUInt16LE(x,p+3);b.writeUInt16LE(y,p+5);b[p+7]=a;b.writeUInt16LE(hp,p+8);p+=10;if(fl&1){b[p]=m.ti;b[p+1]=m.life&255;b.writeUInt16LE(X(m.hx*96),p+2);b.writeUInt16LE(X(m.hy*96),p+4);b.writeUInt16LE(Math.min(65535,m.t.hp),p+6);p+=8}if(fl&16)b[p++]=Math.min(255,z)}
+    for(const k of gone){b.writeUInt16LE(k,p);p+=2}for(let j=0;j<H.length;j+=5){const i=H[j],x=H[j+1],y=H[j+2],d=H[j+3],f=H[j+4];b.writeUInt16LE(i,p);b.writeUInt16LE(x,p+2);b.writeUInt16LE(y,p+4);b[p+6]=d;b[p+7]=f;p+=8}for(const k of hg){b.writeUInt16LE(k,p);p+=2}
+    b[p++]=H.length/5;b[p++]=hg.length;return p===b.length?b:b.subarray(0,p)}
   /* ---------- 시험용 ---------- */
   state(l,x,y,r){const mobs=[];for(const m of this.mobs){if(l!=null&&m.lay!==l||x!=null&&hyp(m.x-x,m.y-y)>(r||30)||x==null&&!m.tgt&&!this.live.has(m)&&m.sid<59000)continue;const s=m._sp;mobs.push({id:m.sid,life:m.life,type:m.type,lay:m.lay,x:+m.x.toFixed(3),y:+m.y.toFixed(3),hp:Math.max(0,Math.round(m.hp)),max:m.t.hp,dead:m.dead,st:m.st,target:m.tgt?m.tgt.uid:null,air:(m.jz||0)>4,act:(m.act&&m.act.k||'')+(m.push?'P':''),side:s?[+s.px.toFixed(2),+s.py.toFixed(2)]:m._side||[0,0]})}
     return{tick:this.tickN,t:Math.round(this.time*1000),mobs,users:[...this.heroes.values()].map(h=>({uid:h.uid,id:h.hid,lay:h.P.lay,x:+h.P.x.toFixed(3),y:+h.P.y.toFixed(3),dead:h.dead,online:!!h.conn,seq:h.inSeq||0})),drops:[...this.drops.values()].map(d=>({id:d.id,x:d.x,y:d.y,it:d.it||d.k,n:d.n,owner:d.us}))}}

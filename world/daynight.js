@@ -77,7 +77,7 @@ function draw(ctx,o){update();
   {const hm=holeW('214,224,255'),r=Math.min(W,H)*.46/S;g.globalAlpha=.55;g.drawImage(hm,o.px/S-r,o.py/S-r*.8,r*2,r*1.6);const r2=r*.42;g.globalAlpha=.3;g.drawImage(hm,o.px/S-r2,o.py/S-r2*.9-30/S,r2*2,r2*1.8)}
   let n=0;const cap=o.MOBILE?40:90;
   for(const L of o.lights){const x=L[0],y=L[1],rr=L[2]*1.15,al=L[4];if(x+rr<0||x-rr>W||y+rr<0||y-rr>H)continue;if(++n>cap)break;
-    g.globalAlpha=Math.min(.95,al*1.9);const r=rr/S;/* lights hang above the ground: the pool they throw sits a little below the flame */g.drawImage(hs,x/S-r,(y+rr*.22)/S-r*.8,r*2,r*1.6)}
+    g.globalAlpha=(window.HRM?Math.min(.8,al*1.4):Math.min(.95,al*1.9));const r=rr/S;/* lights hang above the ground: the pool they throw sits a little below the flame */g.drawImage(hs,x/S-r,(y+rr*.22)/S-r*.8,r*2,r*1.6)}
   /* b493 F (B-046 승인 92점, 게임이 ?fr=0 이 아닐 때 넘김): small soft holes around fire-island creatures, same white hole as a lamp */
   if(o.holes)for(const L of o.holes){const r=L[2]/S;if(L[0]+L[2]<0||L[0]-L[2]>W||L[1]+L[2]<0||L[1]-L[2]>H)continue;g.globalAlpha=L[3];g.drawImage(hs,L[0]/S-r,L[1]/S-r*.7,r*2,r*1.4)}
   g.globalAlpha=1;

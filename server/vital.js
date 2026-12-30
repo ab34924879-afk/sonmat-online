@@ -25,11 +25,11 @@ const OF={'기본 공격':null,'태양 방패치기':'sk:kl2','일격필살':'sk
 const NOHEAL={party:'파티원이 아니에요',off:'접속이 끊긴 파티원이에요',dead:'쓰러진 파티원은 회복시킬 수 없어요',zone:'다른 곳에 있는 파티원이에요',far:'파티원이 너무 멀리 있어요'};
 const val=(v,h)=>typeof v==='function'?v(h):v;
 module.exports=class Vital{
-  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0)this.cd[k]=h.room.time+Math.min(k==='pot:hp'?h.room.o.potCd??.5:60,s)}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=this.castT=-9;this.born=h.room.time;/* 전직 제한 (jobgate.js) */this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
+  constructor(h){this.h=h;const d=h.ch.d,P=h.P;P.buffs=(d.buffs||[]).map(b=>({kind:b[0],mul:b[1],t:b[2]}));h.buffs(0);this.cd={};/* 나갔다 와도 재사용 시간은 이어진다 */for(const k in d.cds||{}){const s=(d.cds[k]-Date.now())/1000;if(s>0){if(k==='pot:hp'){const cd=h.room.o.potCd??.5,left=Math.min(cd,s);this.cd[k]=h.room.time+left;if(left>0)this.potMs=h.room.ms()-(cd-left)*1000}else this.cd[k]=h.room.time+Math.min(60,s)}}this.tk=[];this.SH=this.EV=this.SA=this.dot=null;this.rgH=this.rgM=0;this.last=this.atk=this.castT=-9;this.born=h.room.time;/* 전직 제한 (jobgate.js) */this.windCd=0;this.hs=0;this.n=0;this.sent='';this.ret=0;this.tp=null;
     const X=this.max();if(d.hp==null){this.hp=X[0];this.mp=X[1]}else if(d.hp<=0){/* 쓰러진 채 나갔다: 부활한 것과 같이 마을에서 시작 */this.hp=1;this.mp=d.mp||0;this.rise();h.reborn=true}else{this.hp=Math.min(X[0],d.hp);this.mp=Math.min(X[1],Math.max(0,d.mp||0))}this.store()}
   max(){return[this.h.stat.maxHp(),this.h.stat.maxMp()]}
   /* 저장할 것. 싸우는 동안의 HP는 5초마다와 나갈 때만 적는다 */
-  store(){const d=this.h.ch.d;d.hp=this.h.dead?0:+this.hp.toFixed(1);d.mp=+this.mp.toFixed(1);d.cds={};for(const k in this.cd){const s=this.cd[k]-this.h.room.time;if(s>(k==='pot:hp'?0:.5))d.cds[k]=Math.round(Date.now()+s*1000)}d.buffs=this.h.P.buffs.filter(b=>b.kind!=='curse'&&b.t>1).map(b=>[b.kind,b.mul,Math.round(b.t)])}
+  store(){const d=this.h.ch.d;d.hp=this.h.dead?0:+this.hp.toFixed(1);d.mp=+this.mp.toFixed(1);d.cds={};for(const k in this.cd){if(k==='pot:hp'){const left=this.potLeft();if(left>0)d.cds[k]=Date.now()+Math.ceil(left*1000);continue}const s=this.cd[k]-this.h.room.time;if(s>.5)d.cds[k]=Math.round(Date.now()+s*1000)}d.buffs=this.h.P.buffs.filter(b=>b.kind!=='curse'&&b.t>1).map(b=>[b.kind,b.mul,Math.round(b.t)])}
   on(k){return this.h.P.buffs.some(b=>b.kind===k&&b.t>0)}
   pas(id){const P=this.h.P;return P.lv>=20&&P.learn.includes('m:sk40')&&{knight:'iron',elf:'wind',mage:'flow'}[P.cls]===id}
   full(){[this.hp,this.mp]=this.max()}
@@ -38,7 +38,7 @@ module.exports=class Vital{
   tellBuffs(){this.h.send({k:'bf',b:this.h.P.buffs.filter(b=>b.kind!=='curse').map(b=>[b.kind,b.mul,+b.t.toFixed(1)])})}
   /* ---------- 스킬 ---------- */
   knows(k,c){const h=this.h,P=h.P;if(c.br)return h.stat.br()===c.br;if(c.cls&&P.cls!==c.cls)return false;return k==='sk:main'||c.free||P.learn.includes(k)}
-  cast(k,u,x,y){this.why='';const h=this.h,c=typeof k==='string'&&Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
+  cast(k,u,x,y){this.why='';const h=this.h,c=typeof k==='string'&&Object.prototype.hasOwnProperty.call(CAST,k)?CAST[k]:null,t=h.room.time;if(!c||!h.alive)return'쓸 수 없는 스킬';if(!this.knows(k,c))return'아직 배우지 않은 스킬이에요';/* 빌드 708: 일격필살은 무기를 들었을 때만 */if(k==='sk:main'&&!h.ch.d.eq.w)return'무기를 들어야 쓸 수 있어요';if(c.w&&h.stat.wKind()!==c.w)return c.w==='bow'?'활이 필요해요':'지팡이가 필요해요';
     const mp=val(c.mp,h);/* 소식이 늦거나 몰려온 만큼만 봐준다: 0.4초, 합쳐서는 늘지 않는다 */if((this.cd[k]||0)>t+.4)return'아직 쓸 수 없는 스킬';if(this.mp<mp-.5)return'마나가 모자라요';let q=null,A=null;/* 땅에 쓰는 스킬: 떨어질 자리를 먼저 말하고, 그 둥근 자리 안만 맞는다 */if(c.at){const[r,R]=c.at(h);if(typeof x!=='number'||typeof y!=='number'||!(hyp(x-h.P.x,y-h.P.y)<=r+.9))return'너무 먼 곳이에요';A=[x,y,R+1.1]}
     if(c.heal!=null&&u){this.why=h.room.noHeal(h,u,HEAL);q=h.room.heroes.get(u);if(this.why||!q||!q.V||!q.alive)return NOHEAL[this.why]||'회복시킬 수 없는 대상'}
     this.castT=t;this.mp=Math.max(0,this.mp-mp);if(c.cd)this.cd[k]=Math.max(t,this.cd[k]||0)+val(c.cd,h);if(c.hits)this.tk.push({k,n:val(c.hits,h),aoe:!!c.aoe,sum:c.sum||1e9,A,lay:h.P.lay,m:new Map(),t:t+9});if(this.tk.length>30)this.tk.shift();
@@ -55,7 +55,7 @@ module.exports=class Vital{
   /* 답: '' 마심, null 맡아 둠 (곧 마신다), 글 안 된 까닭 */
   use(k,late){const h=this.h,d=h.ch.d,C=d.cons;if(!h.alive)return'지금은 쓸 수 없어요';if(k==='hp'&&!(C.hp>0)&&C.hp0>0)k='hp0';if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(C,k)||!(C[k]>0))return'물약이 없어요';
     if(POT[k]){if(this.hp>=this.max()[0])return'체력이 가득해요';/* HP 물약 재사용 시간 (시험값 0.5초, 운영자 승인 뒤 확정). */const t=h.room.time,cd=h.room.o.potCd??.5;if(cd){/* 두 병 사이는 실제 시각으로도 언제나 cd초 이상이다. 0.1초까지 일찍 온 것은 버리지 않고 맡아 두었다가 그 때가 되면 마신다 (한 번에 하나) */const left=this.potLeft();if(left>0){if(left>.1)return'물약을 삼키는 중이에요';if(this.pq&&!late)return'물약을 삼키는 중이에요';this.pq=k;return null}this.potMs=h.room.ms();this.cd['pot:hp']=t+cd/* 스킬처럼 끝나는 시각을 저장한다: 다시 들어와도, 서버가 꺼졌다 켜져도 이어진다 */}this.heal(ri(...POT[k]))}
-    else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;if(left>mx-1)return'더 쌓을 수 없어요';this.buff(b,mul,Math.min(mx,left+sec))}
+    else if(STACK[k]){const[b,mul,sec,mx]=STACK[k],cur=h.P.buffs.find(q=>q.kind===b);if(k==='spd0'&&cur&&cur.mul>mul)return'이미 더 빠른 속도 향상 물약을 마신 상태예요';const left=cur&&!(k==='spd'&&cur.mul<mul)?cur.t:0;/* 빌드 708: 한 병이 통째로 들어갈 자리가 있을 때만 */if(left>mx-sec)return`남은 시간이 ${(mx-sec)/60}분 이하일 때 한 병 더 쓸 수 있어요`;this.buff(b,mul,left+sec)}
     else if(k==='anti'){if(!this.dot)return'중독 상태가 아니에요';this.dot=null}
     else if(k==='ret')this.ret=h.room.time+20;/* 화면이 갈 곳을 불러오는 동안까지 */
     else if(k==='tp'){const p=h.F.scroll(h.P.x,h.P.y);if(!p)return'여기서는 쓸 수 없어요';this.tp={x:p[0],y:p[1],l:h.P.lay,t:h.room.time+20};h.send({k:'tp',x:p[0],y:p[1],l:h.P.lay})}
@@ -76,7 +76,7 @@ module.exports=class Vital{
     this.hp=Math.min(X,this.hp+G('hpf')*dt);this.mp=Math.min(Y,this.mp+G('mpf')*dt);
     if(this.SH){this.SH.t+=dt;if(this.SH.hit)this.SH.hit+=dt;if(this.SH.t>1.5||this.SH.hit>.3)this.SH=null}if(this.EV&&(this.EV-=dt)<=0)this.EV=null;
     const S=this.SA;if(S){S.t-=dt;S.k+=dt;if(S.k>=1){S.k-=1;if(S.lay===P.lay&&hyp(P.x-S.x,P.y-S.y)<2.4)this.heal(Math.max(2,Math.round(X*.04)));this.near({P:S},2.4,null,Math.round(X*.03))}if(S.t<=0)this.SA=null}
-    const D=this.dot;if(D){if(town)this.dot=null;else{D.t-=dt;D.a+=dt;if(D.a>=1){D.a-=1;this.hp=Math.max(1,this.hp-D.dps);this.last=t}if(D.t<=0)this.dot=null}}
+    const D=this.dot;if(D){if(town)this.dot=null;else{const s=Math.min(dt,D.t);D.t-=s;D.a+=s;const n=Math.floor(D.a+1e-9);if(n>0){D.a-=n;this.hp=Math.max(1,this.hp-n*D.dps);this.last=t}if(D.t<=1e-9)this.dot=null}}
     this.tell()}
   poison(t,dps){this.dot={t,dps,a:0}}
   /* 화면의 숫자가 달라질 때만 알린다. n: 여기까지 들은 스킬 번호 (기기가 미리 뺀 MP를 거기까지 지운다) */

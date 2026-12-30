@@ -75,7 +75,7 @@ const Hero=module.exports=class Hero{
     const F=Hero.FAR,B=16,D=B*2,mk=MARK,ox=P.x-B*4,oy=P.y-B*4,T=++markT,all=F>24;const paint=(x,y)=>{const a=Math.max(0,Math.floor((x-F-ox)/4)),b=Math.min(D-1,Math.floor((x+F-ox)/4)),d=Math.min(D-1,Math.floor((y+F-oy)/4));for(let j=Math.max(0,Math.floor((y-F-oy)/4));j<=d;j++)for(let i=a;i<=b;i++)mk[j*D+i]=T};
     let x0=P.x,x1=P.x,y0=P.y,y1=P.y;paint(P.x,P.y);for(const m of this.mobs){if(m.x<x0)x0=m.x;else if(m.x>x1)x1=m.x;if(m.y<y0)y0=m.y;else if(m.y>y1)y1=m.y;paint(m.x,m.y)}x0=Math.max(x0-F,P.x-24);x1=Math.min(x1+F,P.x+24);y0=Math.max(y0-F,P.y-24);y1=Math.min(y1+F,P.y+24);
     this.room.box(P.lay,x0,y0,x1,y1,m=>{if(m.dead||m.own===this||(m.jz||0)>4||m.x<x0||m.x>x1||m.y<y0||m.y>y1||Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>24||!all&&mk[Math.floor((m.y-oy)/4)*D+Math.floor((m.x-ox)/4)]!==T)return;let w=this.fw.get(m.sid);const s=m._sp,px=s?s.px:m._side?m._side[0]:0,py=s?s.py:m._side?m._side[1]:0;if(!w||w.body.type!==m.type)this.fw.set(m.sid,w={dx:0,dy:0,v:{h:1},body:{type:m.type,px:0,py:0}});w.dx=m.x;w.dy=m.y;w.body.px=px;w.body.py=py;w.u=this.room.tickN;out.push(w)});
-    for(const h of this.room.heroes.values())if(h!==this&&h.alive&&h.P.lay===P.lay&&Math.abs(h.P.x-P.x)+Math.abs(h.P.y-P.y)<=24){let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
+    for(const h of this.room.heroes.values())if(h!==this&&h.P.lay===P.lay){const dx=Math.abs(h.P.x-P.x);if(dx>24||!(dx+Math.abs(h.P.y-P.y)<=24)||!h.alive)continue;let w=this.fw.get(h);if(!w)this.fw.set(h,w={v:{h:1}});w.dx=h.P.x;w.dy=h.P.y;w.u=this.room.tickN;out.push(w)}
     if(this.fw.size>out.length+40)for(const[k,w]of this.fw)if(w.u!==this.room.tickN)this.fw.delete(k);return out}
   /* ---------- 한 틱 ---------- */
   /* 맡은 몬스터가 모두 쉬거나 거닐 뿐이면 두 틱에 한 번, 두 틱만큼을 한 번에 셈한다. 어느 유저에게 보내는 꾸러미 사이에도 꼭 한 번씩 움직이므로 고르게 걷는다. 싸움이 있으면 언제나 매 틱이다 */
@@ -83,7 +83,7 @@ const Hero=module.exports=class Hero{
   step(dt){const{P,G,room}=this;P.dead=!this.alive;if(this.ch&&this.ch.d.cons.spd0>0&&!this.voy&&P.lay!==3&&(P.lay||!W.home(P.x,P.y))&&this.ch.leaveHome())this.changed();if(this.V)this.V.step(dt);const safe=this.F.town(P.x,P.y)||this.voy,x0=P.x,y0=P.y;this.buffs(dt);
     this.owe=(this.owe||0)+dt;if((room.tickN+this.hid)%2===0&&this.calm)return this.stride(dt,x0,y0);const run=dt;dt=this.owe;this.owe=0;
     const cm=this.mobs;for(const m of cm){m._a0=m.act;m._k0=m.ak}
-    G.set({lay:P.lay,time:room.time,mobs:cm,safe});G.loop(dt);const born=cm.filter(m=>!m.sid);if(born.length)room.summoned(this,born);
+    G.set({lay:P.lay,time:room.time,mobs:cm,safe});G.loop(dt);let born;for(const m of cm)if(!m.sid)(born||(born=[])).push(m);if(born)room.summoned(this,born);
     for(const m of cm){m.fresh=0;if(m.push)this.slide(m,dt);if(m._a0&&m.act!==m._a0)this.splash(m,m._a0);const a=m.act;if(a&&a.k==='charge'&&a.t>=a.wind)this.rushOthers(m,a);
       if(a&&a!==m._a0)room.say(m,{k:'act',m:m.sid,s:a.k,u:this.hid,x:a.tx,y:a.ty,x0:m.x,y0:m.y,dx:a.dx,dy:a.dy,len:a.len,wind:a.wind,air:a.air,r:a.r,lg:a.lg?1:0});
       else if(m.ak===1&&!a)room.say(m,{k:'atk',m:m.sid,a:m.am,u:this.hid,r:m.t.ranged?1:0});

@@ -48,10 +48,10 @@ const CK='sonmat-srv-crew';let quit=false;function crew(e){let o=null;try{o=JSON
   if(same){if(!quit)for(const u in o.L)if(!L[u])say(o.L[u],'를 떠났어요.','#c8c8c8');for(const u in L)if(!o.L[u])say(L[u],'에 들어왔어요.','#9ff0b0')}else if(e.pa&&e.ld===X.uid)for(const u in L)say(L[u],'에 들어왔어요.','#9ff0b0');quit=false;try{if(e.pa)sessionStorage.setItem(CK,JSON.stringify({pa:e.pa,L}));else sessionStorage.removeItem(CK)}catch(er){}}
 /* ---------- 시험용 기록: 서버의 몇 번째 틱의 일을 언제 받아서 언제 처음 그렸나 ----------
    때는 모두 서버 시각의 ms (가장 빨리 온 꾸러미 기준)라서 기기의 시계가 달라도 견줄 수 있다. X.trace를 켠 때만 적는다 */
-const TRC=[],SEEN=[];function mark(k,m,T,hp){if(X.trace&&off!=null&&TRC.length<600){const e={k,m:m?m.sid:0,l:m?m.life:0,ty:m?m.type:'',T,hp,r:Math.round(now()-off),s:0,p:0};TRC.push(e);SEEN.push(e)}}
+const TRC=[],SEEN=[];function mark(k,m,T,hp){if(X.trace&&off!=null&&TRC.length<600){const e={k,m:m?m.sid:0,l:m?m.life:0,ty:m?m.type:'',T,hp,r:Math.round(now()-off),s:0,p:0};TRC.push(e);SEEN.push(e);return e}}
 /* s: 받은 것이 들어간 첫 장면, p: 그 몬스터의 그림이 준비된 첫 장면 */function marked(n){for(let i=SEEN.length-1;i>=0;i--){const e=SEEN[i];if(!e.s)e.s=Math.round(n-off);if(e.k!=='new'||!window.MOBART||!MOBART.known(e.ty)||MOBART.ready(e.ty)||n-off-e.r>20000){e.p=Math.round(n-off);SEEN.splice(i,1)}}}
 /* 지금이 서버 시각으로 몇 ms인가 (기록용) */X.clk=()=>off==null?0:Math.round(now()-off);
-X.drain=()=>{const L=TRC.filter(e=>e.p);for(const e of L)TRC.splice(TRC.indexOf(e),1);return L.map(e=>[e.k,e.m,e.l,e.T,e.hp,e.r,e.s,e.p])};
+X.drain=()=>{const L=TRC.filter(e=>e.p);for(const e of L)TRC.splice(TRC.indexOf(e),1);return L.map(e=>{const row=[e.k,e.m,e.l,e.T,e.hp,e.r,e.s,e.p];if(e.observed)row.push(e.observed);return row})};
 /* ---------- 받은 일 ---------- */
 const LATER=new Set(['act','atk','tele','proj','pend','hurt','dodge','dot','curse','enr']);
 function event(e,T){if(LATER.has(e.k)){Q.push([T*dtS,e]);return}now1(e,T)}
@@ -95,8 +95,8 @@ function show(e){const P=G.P,m=M.get(e.m);switch(e.k){
   case'act':m.act={k:e.s,t:0,sx:e.x0,sy:e.y0,tx:e.x,ty:e.y,dx:e.dx,dy:e.dy,len:e.len,wind:e.wind,air:e.air||0,fly:e.s==='rock'?.55:0,r:e.r,lg:e.lg};m.ak=1;m.am=e.s==='slam'||e.s==='nova'||e.s==='leap'||e.s==='rock'?1:2;return;
   case'tele':G.TELE.push({m,k:e.s,x:e.x,y:e.y,x1:e.x1,y1:e.y1,r:e.r,w:e.w,t:0,dur:e.dur,follow:!!e.f,col:e.col});return;
   case'enr':G.float(m.x,m.y,'분노!','#ff5040',true);G.ring(m.x,m.y,2,'#ff6040',24);return}}
-function die(m,u){const P=G.P;mark('die',m,m.hpT||tk,0);m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(G.mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,G.iso);for(let i=G.TELE.length-1;i>=0;i--)if(G.TELE[i].m===m)G.TELE.splice(i,1);
-  G.SND.play('die',{type:m.type,h:G.mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type==='slime'||m.type==='bslime',big:!!m.t.boss||m.t.h>60});if(G.target===m)G.target=null;if(u===me&&window.TUT)try{TUT.ev('kill',m)}catch(e){}if(m.t.boss)G.toast(m.t.name+'을(를) 쓰러뜨렸다!',true)}
+function die(m,u){const P=G.P;const sample=mark('die',m,m.hpT||tk,0);m.dead=true;m.hp=0;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(G.mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,G.iso);for(let i=G.TELE.length-1;i>=0;i--)if(G.TELE[i].m===m)G.TELE.splice(i,1);
+  G.SND.play('die',{type:m.type,h:G.mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type==='slime'||m.type==='bslime',big:!!m.t.boss||m.t.h>60});const selected=sample&&G.target===m;if(G.target===m)G.target=null;if(sample)sample.observed=[+(m.hp===0),+(m.dead===true),+selected,+(G.target===null)];if(u===me&&window.TUT)try{TUT.ev('kill',m)}catch(e){}if(m.t.boss)G.toast(m.t.name+'을(를) 쓰러뜨렸다!',true)}
 /* ---------- 상: 번호가 있어서 다시 받아도 한 번만 들어간다 ---------- */
 /* 서버가 가진 캐릭터: 받은 그대로 보여 준다. 기기에서 바꿔도 0.4초 안에 서버의 것으로 돌아온다 */
 let me0={};const FLD=['lv','xp','cls','clsLv','gold','gender','nm','grad'];

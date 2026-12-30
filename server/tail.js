@@ -12,6 +12,20 @@
    얹기 전에 이 파일이 백업과 같은 갈래인지 본다(find): 백업에 적힌 확정한 줄의 지문이 파일에 그대로 있어야 한다. 번호와 표식이 같아도 지문이 없으면 다른 갈래다.
    끝 표시(파일이름.end): {v:2, d:저장소의 표식, b:번호, h:지문, s:함께 적기, n:[지금 적으려는 번호, 지문]}. 마지막 줄을 적기 바로 앞에 n을 먼저 적으므로, 줄을 적자마자 꺼져도 그 줄까지인 것을 안다. 마지막으로 다 적은 줄의 번호와 지문. 옮기다 끝이 잘린 파일은 줄이 모두 성해 보여도 이것과 달라 드러난다 */
 const fs=require('node:fs'),P=require('node:path'),C=require('node:crypto'),LINE=require('./lineage'),PART=2000,BIG=4e6;
+// Keep the append-only descriptor for all writes. Windows requires a separate
+// writable handle for truncation. Never create a missing file or extend it.
+function trimTail(t,size){
+  if(process.platform!=='win32')return fs.ftruncateSync(t.fd,size)
+  const f=fs.openSync(t.f,'r+')
+  try{
+    const before=fs.fstatSync(t.fd,{bigint:true}),opened=fs.fstatSync(f,{bigint:true})
+    if(!before.isFile()||!opened.isFile()||before.ino===0n||before.ino!==opened.ino||before.dev!==opened.dev)
+      throw new Error('이어 적는 파일이 다른 파일로 바뀌었어요')
+    if(!Number.isSafeInteger(size)||size<0||opened.size<BigInt(size))
+      throw new Error('이어 적는 파일이 짧아졌어요')
+    fs.ftruncateSync(f,size)
+  }finally{fs.closeSync(f)}
+}
 const mark=(h,s)=>C.createHash('sha256').update(h).update(s).digest('hex').slice(0,24),b64=x=>x&&Buffer.from(x).toString('base64');
 /* 성한 줄까지만 차례로 읽어 줄마다 f(o)를 부른다. 파일이 며칠치로 커져도 한 번에 조금씩만 읽는다. f가 false를 주면 멈춘다.
    n: 성한 묶음 수(보통 한 줄이 한 묶음), first와 last: 첫 줄과 마지막 묶음의 {d,a,b,t,s}, h: 거기까지의 지문, h0: 그 앞 묶음까지의 지문과 크기, bad: 멈춘 까닭 */
@@ -47,7 +61,7 @@ class Tail{
     /* 전원이 끊기는 순간에는 "확정하지 못했다"고 들은 저장이 저장소의 디스크에는 남아 있을 수 있다. 그 사이에 이 파일에서는 그 줄이 지워졌거나, 다른 프로그램이 같은 번호로 다른 줄을 적었을 수 있다.
        번호만 견주면 둘이 같아 보인다. 그래서 확정한 줄의 바로 앞 지문(meta tail0)까지 견준다: 거기서 갈라졌으면 파일의 그 줄은 저장소가 확정한 적이 없는 것(아무도 답을 듣지 못함)이므로 버리고, 저장소의 것을 다시 적는다. 어디서 갈라졌는지 모르면 켜지 않는다 */
     const was=store.meta('tail'),was0=store.meta('tail0');let cut=r.bytes;if(was&&r.n&&was!==r.h){if(was===r.h0&&r.last.b>store.seq()&&r.last.a<=store.seq())replay(store,file,{inside:true});else if(was===r.h0&&store.seq()>=r.last.b)cut=r.bytes0;else if(was0&&was0===(r.h0||'-'))cut=r.bytes0;else if(was0&&was0===r.h);else if(r.last.b>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');else throw new Error('이어 적던 파일에 저장소가 확정한 줄이 없어요. 새 파일 이름으로 이어 적고 백업을 새로 뜨세요')}
-    const born=!fs.existsSync(file)||!fs.existsSync(file+'.end');this.fd=fs.openSync(file,'a');if(r.bad||cut!==r.bytes)fs.ftruncateSync(this.fd,cut);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */if(cut!==r.bytes)r=scan(file);
+    const born=!fs.existsSync(file)||!fs.existsSync(file+'.end');this.fd=fs.openSync(file,'a');if(r.bad||cut!==r.bytes)trimTail(this,cut);/* 강제 종료로 반만 적힌 줄은 저장소에서 다시 가져온다 */if(cut!==r.bytes)r=scan(file);
     this.ef=fs.openSync(file+'.end',fs.constants.O_RDWR|fs.constants.O_CREAT);if(born){/* 새 파일의 이름도 디스크까지: 전기가 끊겨도 파일이 통째로 없어지지 않게 */const h=fs.openSync(P.dirname(P.resolve(file)),'r');try{fs.fsyncSync(h)}catch(e){}finally{fs.closeSync(h)}}/* 같은 디스크면 디스크 하나의 고장으로 둘 다 잃는다 */const f=store.file();{const q=fs.fstatSync(this.fd);this.no=q.ino;this.dev=q.dev}this.rd=fs.openSync(file,'r')/* 다시 읽어 확인하는 자리 */;this.near=f?shared(f,file):true;this.same=this.near===true;
     this.h=r.h;this.at=r.n?r.last.b:-1;this.t=r.n?r.last.t:0;this.size=r.bytes;if(this.at>store.seq())throw new Error('이어 적던 파일이 저장소보다 앞서 있어요. 다른 저장소의 파일이 아닌지 보세요');if(this.at!==store.seq()){this.gather();r={h0:this.old.h}}else this.sign();store.meta('tail',need?this.h:null);store.meta('tail0',need?r.h0||'-':null);store.meta('tailfile',need?this.f:null)}
   /* 끝 표시를 고쳐 쓴다. 디스크까지 내리지는 않는다: 전기가 끊기면 실제보다 앞의 것을 가리킬 수 있고, 뒤를 가리키는 일은 없다 */
@@ -58,7 +72,7 @@ class Tail{
     try{let q=null;for(const o of L){if(q)line(Object.assign({p:++k},q));q=o}line(Object.assign(k?{P:k+1}:{},q),true);if(this.sync)fs.fdatasyncSync(this.fd)}catch(e){this.torn=o0;try{this.mend()}catch(x){}throw e}
     this.old=o0;this.h=h;this.size=size;this.at=b;this.t=t;this.n++;this.seen={lo,ph};this.sign()}
   /* 적다가 실패한 자리를 되돌린다. 되돌리지 못했으면 되돌릴 수 있을 때까지 아무것도 더 적지 않는다 */
-  mend(){const o=this.torn;if(!o)return;fs.ftruncateSync(this.fd,o.size);Object.assign(this,{h:o.h,size:o.size,at:o.at,t:o.t,torn:null,seen:null})}
+  mend(){const o=this.torn;if(!o)return;trimTail(this,o.size);Object.assign(this,{h:o.h,size:o.size,at:o.at,t:o.t,torn:null,seen:null})}
   /* 확정한 마지막 줄을 파일에서 다시 읽는다. '' 성함. 크기와 이름이 그대로여도 내용이 바뀐 것을 찾는다.  */
   sound(){if(!this.size)return'';if(!this.seen){/* 바로 앞줄의 끝을 뒤에서부터 찾는다 */let lo=this.size-1,b=Buffer.alloc(65536);for(let e;lo>0;lo=e){e=Math.max(0,lo-b.length);const k=fs.readSync(this.rd,b,0,lo-e,e),q=b.subarray(0,k).lastIndexOf(10);if(q>=0){lo=e+q+1;break}}const q=Buffer.alloc(24);if(lo>25)fs.readSync(this.rd,q,0,24,lo-25);this.seen={lo,ph:lo?q.toString('latin1'):''}}
     const{lo,ph}=this.seen,b=Buffer.alloc(this.size-lo);let i=0,k;while(i<b.length&&(k=fs.readSync(this.rd,b,i,b.length-i,lo+i))>0)i+=k;if(i<b.length||b[i-1]!==10)return'확정한 마지막 줄의 끝이 달라요';const t=b.lastIndexOf(9);return t>=0&&b.toString('latin1',t+1,i-1)===this.h&&mark(ph,b.subarray(0,t))===this.h?'':'확정한 마지막 줄이 적은 때와 달라요'}
@@ -70,7 +84,7 @@ class Tail{
     while((e=c.indexOf(10,i))>=0){const l=Buffer.concat([...w.rest,c.subarray(i,e)]),t=l.lastIndexOf(9),h=t<0?'':mark(w.h,l.subarray(0,t));w.rest=[];i=e+1;if(!h||l.toString('latin1',t+1)!==h)return this.rot='앞에 적은 줄이 적은 때와 달라요';w.h=h}if(i<k)w.rest.push(Buffer.from(c.subarray(i)));if(w.pos>=w.end){if(w.h!==w.want||w.rest.length)return this.rot='확정한 끝과 맞지 않아요';this.swept=(this.swept||0)+1}return''}
   /* 저장소의 쓰기 잠금 안에서, 적기 전에: 다른 프로그램이 그 사이에 함께 적은 줄을 따라가고, 확정하지 못한 채 남은 것을 지운다. 파일이 바뀌어 확정한 줄이 없으면 오류(저장하지 않음) */
   pull(){if(this.rot)throw new Error('이어 적은 파일이 상했어요. 새 파일로 바꾸고 백업을 새로 떠야 해요: '+this.rot);const o=this.torn,mine=!!o;if(o){Object.assign(this,{h:o.h,size:o.size,at:o.at,t:o.t,torn:null,seen:null});this.old=null}const m=this.s.meta('tail');try{if(m!==this.h){let hit=false;const r=scan(this.f,(q,h)=>!(hit=h===m&&!q.p),1<<20,this.size?{d:this.d,b:this.at,h:this.h,bytes:this.size}:null);if(!hit)throw new Error('이어 적는 파일에 저장소가 확정한 줄이 없어요'+(r.bad?': '+r.bad:''));this.h=r.h;this.size=r.bytes;this.at=r.last.b;this.t=r.last.t;this.old=null;this.seen=null}
-      const w=fs.statSync(this.f),z=w.size;if(w.ino!==this.no||w.dev!==this.dev)throw new Error('이어 적는 파일이 다른 파일로 바뀌었어요');if(z<this.size)throw new Error('이어 적는 파일이 짧아졌어요');const bad=this.sound()||(mine?'':this.signed(z>this.size));if(bad)throw new Error('이어 적은 파일의 내용이 상했어요: '+bad);if(z>this.size){/* 확정하지 못하고 꺼진 것의 기준부터 되돌리고 지운다 */LINE.mark(this.s,this.at,this.h,{back:true});fs.ftruncateSync(this.fd,this.size)}}catch(e){if(o)this.torn={h:this.h,size:this.size,at:this.at,t:this.t};throw e}}
+      const w=fs.statSync(this.f),z=w.size;if(w.ino!==this.no||w.dev!==this.dev)throw new Error('이어 적는 파일이 다른 파일로 바뀌었어요');if(z<this.size)throw new Error('이어 적는 파일이 짧아졌어요');const bad=this.sound()||(mine?'':this.signed(z>this.size));if(bad)throw new Error('이어 적은 파일의 내용이 상했어요: '+bad);if(z>this.size){/* 확정하지 못하고 꺼진 것의 기준부터 되돌리고 지운다 */LINE.mark(this.s,this.at,this.h,{back:true});trimTail(this,this.size)}}catch(e){if(o)this.torn={h:this.h,size:this.size,at:this.at,t:this.t};throw e}}
   /* 확정하는 거래 안에 이 줄의 지문과 그 앞줄까지의 지문을 함께 적는다 */
   keep(){this.s.meta('tail',this.h);this.s.meta('tail0',this.old.h||'-')}
   put({a,b,t,...o}){this.group([o],a,b,t)}

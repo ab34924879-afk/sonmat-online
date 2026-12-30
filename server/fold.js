@@ -23,7 +23,7 @@ function*groups(db,before){const top=edge(db,before),next=db.prepare('SELECT min
     do{L=page.all(cid,at,top);for(const r of L){at=r.id;if(r.kind!=='mat'||r.t>=before){yield*out();continue}if(g&&(day(g[0].t)!==day(r.t)||g.length>=ONE))yield*out();(g=g||[]).push(r)}}while(L.length===PART);yield*out()}}
 /* before 보다 앞선 줄이 어디까지인지 어림한다: 번호는 시간 순서로 커진다. 최근 줄을 다 읽지 않으려는 것일 뿐이고, 접을지는 줄마다 시각을 보고 정한다 */
 function edge(db,before){const m=db.prepare('SELECT max(id) m FROM tled').get().m;if(m==null)return 0;const q=db.prepare('SELECT id,t FROM tled WHERE id>=? ORDER BY id LIMIT 1');let a=0,b=m+1;while(a<b){const c=Math.floor((a+b)/2),r=q.get(c);if(!r||r.t>=before)b=c;else a=r.id+1}return a}
-const flush=d=>{const h=fs.openSync(d,'r');try{fs.fsyncSync(h)}finally{fs.closeSync(h)}};
+const flush=require('./flush');
 const all=(h,b)=>{let k=0;while(k<b.length)k+=fs.writeSync(h,b,k)};
 /* 임시 이름으로 다 쓰고 디스크까지 내린 다음 이름을 바꾼다: 정식 이름의 파일은 늘 다 써진 것이다 */
 function put(f,b){const h=fs.openSync(f+'.tmp','w');try{all(h,b);fs.fsyncSync(h)}finally{fs.closeSync(h)}fs.renameSync(f+'.tmp',f);flush(P.dirname(f))}

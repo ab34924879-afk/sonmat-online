@@ -35,7 +35,7 @@ const none=f=>{for(const x of[f,f+'-wal',f+'-shm'])if(fs.existsSync(x))throw new
 /* store: 도는 서버의 Store 또는 파일 이름 */
 /* 백업에 든 접은 줄이 가리키는 보관 파일들. 보관 파일은 한 번 쓰면 바뀌지 않으므로 백업한 순간의 것이 뒤에도 그대로 있다 */
 const needs=s=>s.tr?s.db.prepare("SELECT DISTINCT json_extract(v,'$.f') f FROM tled WHERE kind='sum' ORDER BY 1").all().map(r=>r.f):[];
-const flush=f=>{const h=fs.openSync(f,'r');try{fs.fsyncSync(h)}finally{fs.closeSync(h)}};
+const flush=require('./flush');
 function bundle(to,dir,hash){const s=new Store(to),L=needs(s),arc=P.join(P.dirname(to),'arc'),A=[];s.close();fs.mkdirSync(arc,{recursive:true});
   for(const f of L){const why=FOLD.sound(dir,f);if(why)throw new Error(`보관 파일 ${f}: ${why}`);const h=sha(P.join(dir,f));if(!fs.existsSync(P.join(arc,f))||sha(P.join(arc,f))!==h)for(const x of[f,f+'.json'])if(fs.existsSync(P.join(dir,x))){fs.copyFileSync(P.join(dir,x),P.join(arc,x+'.tmp'));flush(P.join(arc,x+'.tmp'));fs.renameSync(P.join(arc,x+'.tmp'),P.join(arc,x))}if(sha(P.join(arc,f))!==h)throw new Error('옮긴 보관 파일이 달라요: '+f);A.push({f,sha256:h})}
   flush(arc);fs.writeFileSync(to+'.set.json',JSON.stringify({v:1,db:hash,arc:A}));flush(to+'.set.json');return A.length}

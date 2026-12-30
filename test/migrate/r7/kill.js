@@ -3,7 +3,7 @@
 // 끊은 다음은 두 길: 가) 원본을 다시 켬  나) 원본을 디스크째 잃고 백업과 이어 적은 파일로 되살림. 응답한 것은 있어야 하고, 다시 보낸 뒤에는 언제나 꼭 한 번이어야 한다
 process.env.TRAIT='1';const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),K=require('../r5/kit'),{T,J,hero,box,SV,Char}=K,Store=require(SV+'/store.js'),{Tail}=require(SV+'/tail.js'),B=require(SV+'/backup.js'),R=require(SV+'/recover.js'),TK=require(SV+'/testkit.js'),Audit=require(SV+'/audit.js'),FENCE=require('../fence.js');
 const shop=[['weapon',0],['armor',0]],ID='qa-kill-0001';
-const OPS={판매:{o:{op:'sell',L:[1],hot:1,mark:1},kind:'sell'},구입:{o:{op:'buy',k:'w_iron',q:1},kind:'buy'},강화:{o:{op:'enh',id:1},kind:'enh',bag:['w_knight+2']},'전직 보상':{o:{op:'job',c:'knight'},kind:'job',cls:'squire',bag:[]},'운영자 복구':{fix:true,kind:'fix'}};
+const OPS={판매:{o:{op:'sell',L:[1],hot:1,mark:1},kind:'sell'},구입:{o:{op:'buy',k:'w_iron',q:1},kind:'buy'},강화:{o:{op:'enh',id:1},kind:'enh',bag:['w_knight+2']},'전직 보상':{o:{op:'job',c:'elf'},kind:'job',cls:'squire',bag:[]},'운영자 복구':{fix:true,kind:'fix'}};
 const trade=(s,o,n=ID)=>{const a=s.both('u',0),c=new Char('u',0,a.d);c.n=a.n;c.tb=a.tb;const r=c.trade({n,s:c.d.ts+1,...o},shop,()=>.5);if(r.why)throw new Error(r.why);if(r.again)return r;if(s.save([{uid:'u',slot:0,data:c.d,log:c.log,tb:c.tb,n:c.n}]).stale.length)throw new Error('늦은 저장');return r};
 const doit=(s,nm)=>{const q=OPS[nm];if(!q.fix)return trade(s,q.o);const j=JSON.parse(fs.readFileSync(path.join(path.dirname(s.path),'req.json')));const w=R.join(s);if(w)throw new Error(w);const r=R(s,j,TK.gm);if(r.why)throw new Error(r.why);return r},pic=(s,nm)=>{const d=s.load('u',0),L=s.ledger('u');return J([d.gold,d.cls,d.eq,d.bag,d.cons,L.filter(l=>l.kind===OPS[nm].kind).length,L.length])};
 /* 죽는 쪽: 적는 일마다 번호를 매기고 STOP번째에서 끊는다 */

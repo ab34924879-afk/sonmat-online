@@ -1,0 +1,25 @@
+/* 손맛 온라인 · 서리 화살 명중, 투지의 물약 두 단계 (fieldfx/r8snd.js, B-095, 빌드 717)
+   음원: audio/r8, audio/r9 (외부 녹음과 AI 생성 없이 프로그램으로 합성, 팔마리온 사운드 GPT).
+   R9(audio/r9, ?r9=0 이면 예전 소리): 지팡이 타격의 나무 마찰, 유령 피격의 기류, 서리 화살 시전. 타격음 본체와 0.2초 제한은 그대로입니다.
+   소리만 고릅니다. 부르는 쪽이 r8 표시로 어떤 소리인지 말하고, 표시가 없는 벼락·화염·몬스터 마법·다른 물약은 그대로입니다.
+   파일을 못 받으면 같은 묶음의 다른 파일, 그다음 비슷한 녹음, 그다음 짧은 바람 소리이고 예전의 올라가는 전자음은 나지 않습니다. ?r8=0 이면 예전 소리. fieldfx/newsnd.js 뒤에 불러옵니다. */
+(function(){'use strict';
+const Y=window.SYNSND;if(!Y)return;const off=n=>new RegExp('[?&]r'+n+'=0').test(location.search),ON8=!off(8),ON9=!off(9);if(!ON8&&!ON9)return;
+const f=(k,i)=>K[k][7]?'r9/'+K[k][7]+'_'+i+'_r9':'r8/'+k+'_'+i+'_r8',dB=x=>Math.pow(10,x/20);
+/* measured in the game chain: the frost as loud as the sound it replaces
+   (the frost's cast sits between its old recording, 15 dB louder, and the frost that follows)
+   [gain in dB, spread of pitch, stand-in, its gain, last-resort gust: seconds, Hz, level] */
+const K={frost:[-2.7,.03,'syn/sp_frost_1',1.1,.12,1500,.14],sip:[0,.02,'pick/potion_c1',1.12,.1,500,.12],boost:[0,.02,'',0,.2,420,.1]};
+if(!ON8)for(const k in K)delete K[k];
+if(ON9)Object.assign(K,{wood:[0,.03,'',0,.05,900,.05,'staffwood'],air:[0,.03,'',0,.16,700,.05,'spiritair'],fcast:[9,.03,'sp_charge',.35,.18,900,.1,'frostcast']});
+const last={},files=Y.files,wire=Y.wire;
+const go=(k,c)=>{const[g,s,b,bv,d,hz,v]=K[k],n=[1,2,3].filter(i=>i!==last[k]);if(Math.random()<.5)n.reverse();if(last[k])n.push(last[k]);
+  for(const i of n)if(c.smp(f(k,i),{rate:c.rnd(1-s,1+s),v:dB(g)})){last[k]=i;return}
+  if(b&&c.smp(b,{v:bv}))return;if(c.noise)c.noise(d,{ft:'bandpass',f:hz,q:.8,v,a:.012})};
+Y.files=()=>[...files(),...Object.keys(K).flatMap(k=>[1,2,3].map(i=>f(k,i)))];
+Y.wire=(FX,c)=>{wire(FX,c);const zap=FX.zap,potion=FX.potion,cast=FX.spCharge;
+  FX.spCharge=o=>{if(o&&o.r8=='fcast'&&K.fcast)go('fcast',c);else cast(o)};
+  FX.zap=o=>{const k=o&&!o.mob&&o.r8;if(k&&K[k])go(k,c);else zap(o)};
+  FX.potion=o=>{if(o&&o.r8=='sip'&&K.sip)go('sip',c);else potion(o)}};
+window.R8SND={K,also:(k,c)=>{if(!K[k])return false;go(k,c);return true}};
+})();

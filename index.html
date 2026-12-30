@@ -942,7 +942,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=700"></script><script src="fieldfx/sea.js?v=5"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
 <script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=700"></script><script src="world/cover.js?v=700"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=705"></script><script src="world/bossmark.js?v=687"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
-<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=658"><\/script>')</script>
+<script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=715"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=8"><\/script>')</script>
 <script>/* 2차 전직 40, 새 스킬과 스킬북 (B-078). 끄기 ?sk40=0 */if(!/[?&]sk40=0\b/.test(location.search))document.write('<script src="ui/skillart40.js?v=579"><\/script>')</script>
 <script>/* 버프 표시줄 새 그림 (빌드 680부터 기본). ?buffui=0 이면 예전 그림, ?buffui=a 는 시간이 옆 */if(!/[?&]buffui=0\b/.test(location.search))document.write('<script src="ui/bufficon.js?v=681"><\/script>')</script>
@@ -10666,14 +10666,14 @@ function setUZ(v){UZ=Math.max(.8,Math.min(1.6,v));try{localStorage.setItem(ZKEY,
   const pu=e=>{if(!tp.delete(e.pointerId))return;if(pz&&tp.size<2){pz=null;groundHold=false;P.mv=null;toast('화면 확대 '+Math.round(MZ*100)+'%')}};
   for(const ev of['pointerup','pointercancel'])addEventListener(ev,pu)}
 /* Ctrl + wheel zooms the game (the browser's own page zoom is blocked); plain wheel over the field casts the wheel skill */
-addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(document.body.classList.contains('touch')||!started)return;setUZ(UZ*(e.deltaY>0?.93:1.075))},{passive:false});
+addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(document.body.classList.contains('touch')||!started)return;if(!e.deltaY)return;setUZ(UZ*(e.deltaY>0?.93:1.075))},{passive:false});
 /* plain wheel inside a window (shops, bag, skills...): scroll gently, under one row per notch, so no item gets skipped */
 addEventListener('wheel',e=>{if(e.ctrlKey||e.target===cv)return;let el=e.target instanceof Element?e.target:null;
   while(el&&el!==document.body){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)break;el=el.parentElement}
   if(!el||el===document.body)return;e.preventDefault();const d=e.deltaY*(e.deltaMode==1?16:e.deltaMode==2?el.clientHeight:1);
   el.scrollTop+=Math.sign(d)*Math.min(Math.abs(d)*.4,40)},{passive:false});
 /* plain wheel over the field: step the wheel-button action left/right through the hotbar (skills and HP/MP potions) */
-let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(!started||document.body.classList.contains('touch'))return;const now=performance.now();if(now-wStepT<110)return;wStepT=now;
+let wStepT=0;cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(!started||document.body.classList.contains('touch'))return;if(!e.deltaY)return;const now=performance.now();if(now-wStepT<110)return;wStepT=now;
   const L=[],ORD=[10,11,12,13,14,15,16,17,18,19,20,21,0,1,2,3,4,5,6,7,8,9,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41];for(const q of ORD){const v=P.hot[q];if(v&&wOK(v)&&!L.includes(v))L.push(v)}if(!L.length)return;let i=L.indexOf(wsk);i=i<0?0:(i+(e.deltaY>0?1:-1)+L.length)%L.length;
   wsk=L[i];try{localStorage.setItem('ashen-frontier-wsk',wsk)}catch(_){}SND.play('click');toast(`휠 버튼: ${wName(wsk)}`);renderHot()},{passive:false});
 /* hold the middle (wheel) button: repeats the chosen skill or potion with no cooldown; the browser's autoscroll is blocked */
@@ -13411,7 +13411,7 @@ $('dkNm').onclick=()=>$('me').click();
   mmEl.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size==2){const[a,b]=[...tp.values()];setZ(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0)}else if(tp.size==1&&!pinched&&pan&&pan.id==e.pointerId)panMove(e.clientX,e.clientY);e.stopPropagation();e.preventDefault()},true);
   const end=e=>{tp.delete(e.pointerId);if(pan&&pan.id==e.pointerId)panEnd()};for(const ev of['pointerup','pointercancel','pointerleave'])mmEl.addEventListener(ev,end,true);
   /* double tap toggles 1x / 2x, but only from two quick single-finger taps: lifting the fingers after a pinch is not a tap (that undid every pinch) */let lt=0;mmEl.addEventListener('pointerup',e=>{if(e.pointerType=='mouse'||window.MAP2/* one tap opens the map window */)return;const n=performance.now(),tap=!pinched&&!MMPAN.on&&tp.size==0&&dn&&n-dn.t<280&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<10;if(!tap){lt=0;return}if(n-lt<320){if(MMPAN.u||MMPAN.v){MMPAN.u=MMPAN.v=0}else setZ(MMZ>1.05?1:2);lt=0}else lt=n});
-  mmEl.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();setZ(MMZ*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+  mmEl.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(!e.deltaY)return;setZ(MMZ*(e.deltaY<0?1.15:1/1.15))},{passive:false});
   mmEl.title='두 손가락으로 벌리면 확대 (휠도 돼요) · 확대한 뒤 끌면 지도 이동 · 두 번 톡 치면 내 위치로/2배/원래대로'}
 {const row=document.createElement('div');row.id='mmBtns';$('sndRow').after(row);
   /* −/+ beside the zone name zoom the minimap content (same as pinching it) */
@@ -17694,8 +17694,29 @@ if(document.documentElement.classList.contains('hot10')){const T=$('dkTabs'),b=d
   const hot10=()=>{const c=document.documentElement.classList,tc=document.body.classList.contains('touch'),pg=$('hot').dataset.pg,need=tc||(!!window.PCHUD&&c.contains('pc3')&&(c.contains('pc4')||!!P.hot[24]));/* pc4 를 끈 PC(pc3)는 한 쪽이 12칸이라 T만 3쪽 */b.hidden=!need;
     y.hidden=!(tc&&(c.contains('port3')||!document.body.classList.contains('port'))&&P.hot.slice(HOTPP*3).some(v=>v));if((b.hidden&&pg=='x')||(y.hidden&&pg=='y'))setPg('n')};addEventListener('resize',hot10);window.hot10Up=hot10;hot10();if(window.PCHUD)addEventListener('pointerup',()=>{if($('hot').dataset.pg=='x')setTimeout(hot10)});/* 끌다가 3쪽에 놓지 않았으면 1쪽으로 */
   /* 누름 표시만 하는 감시자: 입력 처리는 건드리지 않음 */
-  const PR=new Map();addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#tCtl>button,#hot .hs,#dkTabs button');if(t){t.classList.add('pr');PR.set(e.pointerId,[t,performance.now()])}},{capture:true,passive:true});
-  const off=e=>{const q=PR.get(e.pointerId);if(!q)return;PR.delete(e.pointerId);setTimeout(()=>{for(const v of PR.values())if(v[0]==q[0])return;q[0].classList.remove('pr')},Math.max(0,120-(performance.now()-q[1])))};
+  const PR=new Map(),pressMarks=new Map();
+  function clearMark(t){
+    const mark=pressMarks.get(t);if(!mark)return;
+    clearTimeout(mark.timer);pressMarks.delete(t);t.classList.remove('pr')
+  }
+  function clearPresses(){PR.clear();for(const t of pressMarks.keys())clearMark(t)}
+  const off=e=>{
+    const t=PR.get(e.pointerId);if(!t)return;
+    PR.delete(e.pointerId);
+    for(const other of PR.values())if(other===t)return;
+    const mark=pressMarks.get(t);
+    mark.timer=setTimeout(()=>{if(pressMarks.get(t)===mark)clearMark(t)},Math.max(0,mark.until-performance.now()))
+  };
+  addEventListener('pointerdown',e=>{
+    off(e);
+    const t=e.target.closest&&e.target.closest('#tCtl>button,#hot .hs,#dkTabs button');if(!t)return;
+    const prev=pressMarks.get(t);if(prev)clearTimeout(prev.timer);
+    pressMarks.set(t,{until:performance.now()+120,timer:null});
+    PR.set(e.pointerId,t);t.classList.add('pr')
+  },{capture:true,passive:true});
+  addEventListener('blur',clearPresses);
+  addEventListener('pagehide',clearPresses);
+  addEventListener('visibilitychange',()=>{if(document.hidden)clearPresses()},true);
   for(const n of['pointerup','pointercancel'])addEventListener(n,off,{capture:true,passive:true})}
 /* 폰 가로 UI: 스킬 창과 상점은 목록만 스크롤되고, 더 있으면 오른쪽에 얇은 막대로 위치를 보여 줌 (폰 기본 스크롤 막대는 금방 사라짐) */
 if(window.UI3)for(const id of['skL','shopL']){const L=$(id),b=document.createElement('i');b.className='sc3';L.closest('.pnl').appendChild(b);

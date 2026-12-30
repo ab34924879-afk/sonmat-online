@@ -139,6 +139,7 @@ html.ui3.map2 body.touch.dock:not(.port).mmTight:not(.mmBig) #zRow2{width:42px;g
 html.ui3.map2 body.touch.dock:not(.port).mmTight:not(.mmBig) #mmBig,html.ui3.map2 body.touch.dock:not(.port).mmTight:not(.mmBig) #mmZB button{height:calc((var(--h) - 3px)/2)}
 html.ui3.map2 body.touch.dock:not(.port).mmTight:not(.mmBig) #mapwrap{right:var(--m2r,env(safe-area-inset-right,0px))}
 html.map2 #mm{cursor:pointer}`;
+let resetMapTouches;
 function ui(){if(ov)return;const s=document.createElement('style');s.textContent=css;document.head.append(s);document.documentElement.classList.add('map2');
   ov=document.createElement('div');ov.className='ov';ov.id='map2Ov';ov.hidden=true;ov.innerHTML='<div class="mW"><div class="mH"><h3></h3><span class="mL"></span><div class="mF"></div><div class="mT"><button type="button" data-v="town">마을</button><button type="button" data-v="reg">지역</button><button type="button" data-v="world">세계</button></div><button type="button" class="bi">정보</button><button type="button" class="x">닫기</button></div><div class="mB"><canvas></canvas><div class="mZ"><button type="button" class="me">내<br>위치</button><button type="button" aria-label="지도 확대">+</button><button type="button" aria-label="지도 축소">−</button></div></div><div class="mI" hidden></div></div>';
   $('manOv').after(ov);cv=ov.querySelector('canvas');info=ov.querySelector('.mI');ov.querySelector('.x').onclick=()=>E.closeUI();ov.querySelector('.bi').onclick=()=>{E.click();card_=!card_;sel=exit_=null;panel()};
@@ -147,10 +148,29 @@ function ui(){if(ov)return;const s=document.createElement('style');s.textContent
   ov.querySelector('.mT').onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(!v)return;E.click();const b=regOf(view=='world'?pick||where():view);go(v=='world'?'world':v=='reg'?b:(R[b].t||[])[0]||b)};
   const[me,p,m]=ov.querySelectorAll('.mZ button');me.onclick=()=>{E.click();const k=view=='world'?view:lay()?dkey():where();if(k!=view)go(k);if(Zm<1.5)Zm=view=='world'?2:1.6;const p=isD(view)?[E.P().x,E.P().y]:pos0();pick=null;center(...p);panel()};p.onclick=()=>zoom(1.5);m.onclick=()=>zoom(1/1.5);
   const tp=new Map();let mv=0,d0=0,z0=1;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  cv.addEventListener('pointerdown',e=>{if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}tp.set(e.pointerId,pos(e));if(tp.size==1)mv=0;else{const[a,b]=[...tp.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=Zm;mv=99}e.stopPropagation()});
+  const rebasePinch=()=>{
+    if(tp.size!==2)return;
+    const [a,b]=tp.values();
+    d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;
+    z0=Zm;mv=99;
+  };
+  resetMapTouches=()=>{tp.clear();mv=0;d0=0;z0=Zm};
+  addEventListener('blur',resetMapTouches);
+  addEventListener('visibilitychange',()=>{if(document.hidden)resetMapTouches()},true);
+  cv.addEventListener('pointerdown',e=>{if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}tp.set(e.pointerId,pos(e));if(tp.size===1)mv=0;else rebasePinch();e.stopPropagation()});
   cv.addEventListener('pointermove',e=>{const o=tp.get(e.pointerId);if(!o)return;const n=pos(e);tp.set(e.pointerId,n);if(tp.size==1){mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(mv>7){const f=fit();px_-=(n[0]-o[0])/f.s;py_-=(n[1]-o[1])/f.s;paint()}}else if(tp.size==2){const[a,b]=[...tp.values()];zoom(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0/Zm,[(a[0]+b[0])/2,(a[1]+b[1])/2])}});
-  for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{const o=tp.get(e.pointerId);tp.delete(e.pointerId);if(o&&ev=='pointerup'&&mv<=7&&!tp.size)tap(pos(e))});
-  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,pos(e))},{passive:false});addEventListener('resize',()=>{if(open_){shape();head();panel();paint()}})}
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,e=>{
+    const o=tp.get(e.pointerId);
+    if(!o)return;
+    tp.delete(e.pointerId);
+    rebasePinch();
+    if(ev==='pointerup'&&mv<=7&&!tp.size){
+      const n=pos(e);
+      // 마지막 move 뒤 손을 뗄 때까지의 거리도 같은 탭 한도에 포함한다.
+      if(mv+Math.hypot(n[0]-o[0],n[1]-o[1])<=7)tap(n)
+    }
+  });
+  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(!e.deltaY)return;zoom(e.deltaY<0?1.2:1/1.2,pos(e))},{passive:false});addEventListener('resize',()=>{if(open_){shape();head();panel();paint()}})}
 /* 화면 맞춤: 지도 전체가 들어가는 배율 x 확대 */
 const FR=[-3200,900,41400,21900],/* 세계 지도에서 땅이 있는 자리 */sheetR=()=>{if(view=='world')return WD.rect;const r=rOf(view);return[r[0]*32+OX,r[2]*16,r[1]*32+OX,r[3]*16]},rect=()=>view=='world'?FR:sheetR(),isTall=()=>ov.clientHeight>ov.clientWidth*1.1;
 function shape(){ov.classList.toggle('tall',isTall());ov.classList.toggle('wd',view=='world')}
@@ -158,7 +178,7 @@ function base0(){const w=cv.clientWidth||1,h=cv.clientHeight||1,r=rect(),a=Math.
 function fit(){const{w,h,r,s:s0}=base0(),s=s0*Zm,vw=w/s,vh=h/s,cl=(v,p,q,n)=>q-p<=n?(p+q)/2:Math.max(p+n/2,Math.min(q-n/2,v));const o=isD(view)&&Zm>1.01?vw*.25:0;/* 던전 끝 방에 있어도 내 화살표가 단추에 가리지 않게 */px_=cl(px_,r[0]-o,r[2]+o,vw);py_=cl(py_,r[1],r[3],vh);return{w,h,s,x:px_-vw/2,y:py_-vh/2,r}}
 function zoom(k,at){const f=fit(),z=Math.max(1,Math.min(view=='world'?5:4,Zm*k));at=at||[f.w/2,f.h/2];const X=f.x+at[0]/f.s,Y=f.y+at[1]/f.s;Zm=z;const w=f.w,h=f.h;px_=X;py_=Y;const g=fit();px_=X-(at[0]-w/2)/g.s;py_=Y-(at[1]-h/2)/g.s;paint()}
 function center(x,y){px_=wx(x,y);py_=wy(x,y);paint()}
-const go_=k=>go(k);function go(k){view=k;sel=exit_=null;shape();const t=isTall(),o=base0(),r=rect(),home=lay()?dkey():where();if(k!='world')pick=null;/* 폰 세로: 지도 칸을 빈틈없이 채우고 내 주위부터. 축소하면 전체 */Zm=!t?1:k=='world'?1:Math.min(2.6,Math.max(1,o.b/o.s));px_=(r[0]+r[2])/2;py_=(r[1]+r[3])/2;
+const go_=k=>go(k);function go(k){if(resetMapTouches)resetMapTouches();view=k;sel=exit_=null;shape();const t=isTall(),o=base0(),r=rect(),home=lay()?dkey():where();if(k!='world')pick=null;/* 폰 세로: 지도 칸을 빈틈없이 채우고 내 주위부터. 축소하면 전체 */Zm=!t?1:k=='world'?1:Math.min(2.6,Math.max(1,o.b/o.s));px_=(r[0]+r[2])/2;py_=(r[1]+r[3])/2;
   if(TW[k]){px_=wx(TW[k].x,TW[k].y);py_=wy(TW[k].x,TW[k].y)}if(t&&(k=='world'||k==home||k==regOf(home))){const p=isD(k)?[E.P().x,E.P().y]:pos0();px_=wx(...p);py_=wy(...p)}
   if(!isD(k))img(k=='world'?'world2':k,()=>{if(open_&&view==k)paint()});head();panel();paint()}
 function head(){const h=ov.querySelector('h3'),l=ov.querySelector('.mL'),rk=regOf(view),D_=lay();h.textContent=name(view);l.textContent=view=='world'?'지역을 누르면 정보가 나와요':isD(view)?(view==dkey()?'지금 있는 층':'다른 층'):TW[view]?/* 안전지역은 게임이 쓰는 판정 그대로, 내가 이 마을에 있을 때만 */where()!=view?'마을':E.safe()?'지금 안전지역 안':'지금 안전지역 밖':(shut(view)?'':'몬스터 ')+lvT(view);
@@ -216,7 +236,7 @@ let pickT=null;function card(k,t){pick=k;pickT=t||null;panel()}
 function tap([x,y]){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(Math.abs(x-h[0])<=h[2]&&Math.abs(y-h[1])<=(h[4]||h[2])){E.click();h[3]();return}}
   if(view=='world'){const f=fit(),u=(f.x+x/f.s-OX)/32,v=(f.y+y/f.s)/16,k=regAt((u+v)/2,(v-u)/2,WD.poly);if(k){E.click();card(k)}else{pick=null;panel()}}else if(sel||exit_){sel=exit_=null;panel()}}
 function open(v){ui();if(open_)return E.closeUI();cur=where();pick=sel=null;card_=innerWidth>=1000&&innerHeight>=600;E.showUI('map2Ov');open_=true;go(v||(lay()?dkey():cur));
-  /* 창이 어떻게 닫히든(닫기, Esc, 다른 창) 뒷정리 */const mo=new MutationObserver(()=>{if(ov.hidden){mo.disconnect();open_=false;B.width=B.height=cv.width=cv.height=1;BK='';trim()}});mo.observe(ov,{attributeFilter:['hidden']})}
+  /* 창이 어떻게 닫히든(닫기, Esc, 다른 창) 뒷정리 */const mo=new MutationObserver(()=>{if(ov.hidden){mo.disconnect();resetMapTouches();open_=false;B.width=B.height=cv.width=cv.height=1;BK='';trim()}});mo.observe(ov,{attributeFilter:['hidden']})}
 /* 접은 미니맵이 오른쪽 둥근 단추(타겟, 스킬 칸, 공격)와 겹치지 않는 크기와 자리. index.html 의 mmFit 이 0.5초마다, 화면 크기가 바뀌면 바로 부름 */
 let rmK='';function room(){const b=document.body.classList,tc=$('tCtl'),wr=$('mapwrap');let h=77,x='';if(b.contains('mmTight')&&!b.contains('mmBig')&&!b.contains('port')&&tc&&tc.offsetParent){const w=wr.getBoundingClientRect(),W=innerWidth;let top=1e9,left=1e9;for(const e of tc.querySelectorAll('button')){const r=e.getBoundingClientRect();if(r.height&&r.right>W*.5){top=Math.min(top,r.top);left=Math.min(left,r.left)}}
     if(top<1e9){h=Math.min(77,Math.floor(top-w.top-8-5));if(h<48){h=52;x=Math.ceil(W-left+6)+'px'}}}

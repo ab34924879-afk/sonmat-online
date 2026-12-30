@@ -50,4 +50,4 @@
   /* the thorns that shoot up round the rim when the curse closes; back to front, on the ground, under every body */
   X.ground=(c,time,iso)=>{for(let j=TH.length-1;j>=0;j--){const e=TH[j],u=(time-e.t)/.5;if(!(u>=0&&u<1)){TH.splice(j,1);continue}const i=IM.curse,[X0,Y0]=iso(e.x,e.y),rx=e.r*45.25,g=u<.18?out(u/.18):1-.35*cl(0,1,(u-.45)/.55),a=u<.45?1:1-(u-.45)/.55;c.save();
       for(const n of[6,5,7,4,0,3,1,2]){const an=n/8*6.283+.08,s=C['s'+(n*3&3)],w=s[2]*.24*(n&1?.85:1.05),h=w*s[3]/s[2]*g,px=X0+Math.cos(an)*rx*.8,py=Y0+Math.sin(an)*rx*.4;c.globalAlpha=a;c.save();c.translate(px,py+2);if(Math.cos(an)>0)c.scale(-1,1);c.drawImage(i,s[0],s[1],s[2],s[3],-w/2,-h,w,h);c.restore()}c.restore()}};
-  X.info=()=>({fx:FX.length,sheets:Object.keys(IM).filter(k=>IM[k].ok)})})();
+  X.kind=kind;X.info=()=>({fx:FX.length,sheets:Object.keys(IM).filter(k=>IM[k].ok)})})();

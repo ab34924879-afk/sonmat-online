@@ -256,3 +256,53 @@
 | bgm/new_town_dawn.mp3 | 여명의 마을 | ae430f24cb801547dfea667e9c2484246ed698941d9eefc5e10299ba83f0bb84 |
 | bgm/new_town_frost.mp3 | 서리성 마을 | d2b229ebd96fcad42639f4e92e6bcd0da15f19c5b1af81573f44cb6b2bc2271a |
 | bgm/new_town_sand.mp3 | 붉은모래 마을 | 586c5401c0eb35145eb4ef7ccadb745ef0d583cc4608c9ec68589aa4e04dd69f |
+
+## 몬스터 마법과 장소별 환경음 (audio/mobcast, audio/amb, fieldfx/newsnd.js, 빌드 713)
+
+모두 프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, 음악·음성 생성 모델을 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/cast_r6.py`, `tools/places_r5.py`, 함께 쓰는 `tools/palmarion_r4.py`와 `tools/score_r3.py`), Claude가 프로그램을 다시 실행해 몬스터 마법 33개와 환경음이 원본과 똑같이 나오는 것을 확인했습니다(2026-12-30).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| amb/solbit_day.mp3 | 솔빛 마을의 낮 | 385f3b12b729ac8deac26cc1fbf11519d7c03e963965e778ab5a749150052cd1 |
+| amb/solbit_night.mp3 | 솔빛 마을의 밤 | 47b4378c260bc6d30ad38e71f990bb1c8577978fc7f3971fec0b1ff5e53d2499 |
+| amb/dawn.mp3 | 여명의 마을의 낮 | ce683c113506e2ad123ea4470061775caa0e2e9947556dec13edf113308c1730 |
+| amb/harbor.mp3 | 바람항과 선착장 | 65735757179cd3cb78d2759dbd2b2f009c120bf15d0d7ffdc77491b33548e9cd |
+| amb/ferry.mp3 | 여객선 | f917126134b1a8b9d474165cc9e23f74f57828c1032b400b3533fed89189f60e |
+| amb/sand_town.mp3 | 붉은모래 마을 | 6e0aa042be96358d7667829bfad697dac15eefd46e90eec957a5923a821339cd |
+| amb/oasis.mp3 | 모래바람 오아시스의 낮 | 0c8a50625b67cfd493f7432aa69d90645b0a633e14a948081ea52f58c11451ce |
+| amb/frost_town.mp3 | 서리성 마을 | 5da99afc8856ef8ec8f47ea56af0f93003a48fe1e80563de4ae77a4ef5a3365e |
+| amb/ember.mp3 | 잿불 마을 | ef67d771791f995d13e48d8a5a32d3212da15293c29b776083b1975f96664d38 |
+| amb/valor_tower.mp3 | 용기의 탑 층 안 | 1e39ff5212465c2435895d5d5d3cf0b945a8ff000df4edeec9d59d90ecb3d2cb |
+| mobcast/mob_crystal_1_r6.wav | 몬스터 마법: 수정 | 2f3720a969bb308a71327de51ea26d1baa7bf71ca8157ff9d815cee485d3ac5c |
+| mobcast/mob_crystal_2_r6.wav | 몬스터 마법: 수정 | 6eb02262a84aa9c49650c06e2b112d7c414f141fdcd9569beeda1e2013b3417a |
+| mobcast/mob_crystal_3_r6.wav | 몬스터 마법: 수정 | ebf3fa60f2ba7448f76fdd2e64ec52fae58a8dddba4287eb4987ca211374fff8 |
+| mobcast/mob_curse_1_r6.wav | 몬스터 마법: 저주 낙인 | 5cfa12875f277932317a593d002b445e51f70cb1a0b70dcc50e76a8be07f96ec |
+| mobcast/mob_curse_2_r6.wav | 몬스터 마법: 저주 낙인 | 5317a7390b27dbf9819a73e9ffc32060a6e5967df12f192e4738da6aca7b3ca9 |
+| mobcast/mob_curse_3_r6.wav | 몬스터 마법: 저주 낙인 | 704b3cca0cc24ef5e3185a9d6270d03795a7a7713ed8c57187e57366d420a22c |
+| mobcast/mob_ember_1_r6.wav | 몬스터 마법: 잿불 | 8c3518d05bf60b0b4688f7dbc3773a9ac9354149c5aea4b49e6fd6d99288687f |
+| mobcast/mob_ember_2_r6.wav | 몬스터 마법: 잿불 | 7414ec7384448f27269a3a5b15d76ba3bc35acaabc003378095906770c918fd5 |
+| mobcast/mob_ember_3_r6.wav | 몬스터 마법: 잿불 | ba5c1c74088b4a3d570d5874a691090297e498a0eb4aba977b1f9652d4bdab89 |
+| mobcast/mob_fire_1_r6.wav | 몬스터 마법: 화염 | 594c021d6a37c88f02fa6001bd218549c9841b66e091aadb321d4d07c6be9841 |
+| mobcast/mob_fire_2_r6.wav | 몬스터 마법: 화염 | a21e714a81adce547f69cda7128b351a13a7d83fadcd44fb08eb6d9219ff4cb4 |
+| mobcast/mob_fire_3_r6.wav | 몬스터 마법: 화염 | d46a1cd4bd96d17033c973bab8b614a516e8a15d2cf2118a112e2b255bd5388f |
+| mobcast/mob_hex_1_r6.wav | 몬스터 마법: 주술 | 9daee6fae50e588b77aed2acfd543a74ce018dc22edfcfdab2c746fe30ebf426 |
+| mobcast/mob_hex_2_r6.wav | 몬스터 마법: 주술 | c4a4c554a2faad50a52d43111a3485b5bfeaafc8636cf1513d84f0d2879bcac9 |
+| mobcast/mob_hex_3_r6.wav | 몬스터 마법: 주술 | e307c17a5c0447f0b1e2b844612ecbd940d12e850da0ddf1245d5897aebcd4a5 |
+| mobcast/mob_ice_1_r6.wav | 몬스터 마법: 얼음 | 5a08e8fbe84d6500b41cd4defe207aa72747aa5c9e73ccdfc921cdcf976e916b |
+| mobcast/mob_ice_2_r6.wav | 몬스터 마법: 얼음 | c3d9aabfe67a3fe68c5333627eca1612a1951a5a0e0d2adfa6703115cf31ff4f |
+| mobcast/mob_ice_3_r6.wav | 몬스터 마법: 얼음 | 53f9a5cd19ca9238dc536bd76616c5184f1aef68b6acbcb676cc1e755bf333fa |
+| mobcast/mob_neutral_1_r6.wav | 몬스터 마법: 그 밖의 마력탄, 파일이 빠졌을 때 | f134abdd362510effe9bd7e37853f5b3cc86a6f70ee69ccbe80bb3d2aedc1dce |
+| mobcast/mob_neutral_2_r6.wav | 몬스터 마법: 그 밖의 마력탄, 파일이 빠졌을 때 | 09a4b89b54a357c4c791d6b9d5653f22393117907e0678dc8477a71b31d7d42a |
+| mobcast/mob_neutral_3_r6.wav | 몬스터 마법: 그 밖의 마력탄, 파일이 빠졌을 때 | 733193da54b94c2154b81db5a0686844080e53e038a0ca4b51e81199914e0aa1 |
+| mobcast/mob_sand_1_r6.wav | 몬스터 마법: 모래 | acb823d5a6084838e3a4bc432475ae4ef7329bfef7e5065a5418a740c75a3e30 |
+| mobcast/mob_sand_2_r6.wav | 몬스터 마법: 모래 | ad89f178893cff7fe2a6174f1aa9e3fce66036fce579483ca98ae863e47fe7aa |
+| mobcast/mob_sand_3_r6.wav | 몬스터 마법: 모래 | d7fd0709816bcf680526ce8af45bd3c5ef414646acbc1aa43e170ef0d4f7e915 |
+| mobcast/mob_soul_1_r6.wav | 몬스터 마법: 영혼 | 08c67bfc6aa06eee4527b593bbaae102913aeb553d8c34c5f952eac9045fa72b |
+| mobcast/mob_soul_2_r6.wav | 몬스터 마법: 영혼 | 0a4de60c71e60e81bbf4f483e4a2b64998a03b7f6477db456e1ad9f094b50639 |
+| mobcast/mob_soul_3_r6.wav | 몬스터 마법: 영혼 | c9a8b723095fe7fbe67b931b4cc8154abfa3279c66ea4c3cd71a8623756bf433 |
+| mobcast/mob_storm_1_r6.wav | 몬스터 마법: 폭풍 | 16f9861e1ea9ab46bd9a3f4fe667ce926ef722845159f1f8bd1c48f103f01fd7 |
+| mobcast/mob_storm_2_r6.wav | 몬스터 마법: 폭풍 | b110be2f49576ae43d0a4cc462053cda543229ba9f7c529ea2a34808526a6d6d |
+| mobcast/mob_storm_3_r6.wav | 몬스터 마법: 폭풍 | 2a590e6606cca32dad7efbe35440858411a69a3433e370fe3c13a74913ba225b |
+| mobcast/mob_void_1_r6.wav | 몬스터 마법: 공허 | 9401d669157eab963718429b0112f920491be7d21eb06a297998b14a0c489326 |
+| mobcast/mob_void_2_r6.wav | 몬스터 마법: 공허 | 406aae759b1ea56af42de39bef53f75fb36e1ff3c69a3622caa0f3e48654ed2b |
+| mobcast/mob_void_3_r6.wav | 몬스터 마법: 공허 | bee130ec6451707c70467970a40312d4d109100eadff36f88d93bb7f63930de5 |

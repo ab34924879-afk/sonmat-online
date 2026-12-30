@@ -1328,7 +1328,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=700"></script><script src="fieldart/fieldart.js?v=675"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=697"></script>
 <script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=697"></script>
-<script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=697"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script>
+<script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=697"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script><script src="fieldfx/picksnd.js?v=710"></script><script src="fieldfx/newsnd.js?v=711"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
    Base body: 임구 (sky-blue long hair, ivory skin, blue eyes, mother's bracelet), male and female.
@@ -9558,13 +9558,13 @@ P.spdMul=1;P.mvMul=1;P.learn=P.learn||[];P.cds={};P.buffs=P.buffs||[];P.spot=P.s
 const SPD_SEC=300,SPD_MAX=1800;function potionRoom(left,sec,max,name){const limit=max-sec;if(left<=limit)return true;toast(name+'은 남은 시간이 '+(limit/60)+'분 이하일 때 한 병 더 쓸 수 있어요.');return false}
 function potionTimeText(t){const s=Math.round(t);return Math.floor(s/60)+'분 '+String(s%60).padStart(2,'0')+'초'}
 function drinkSpd(){if(SHARED.own){SHARED.cmd({t:'use',k:'spd'});return}if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(P.spot<=0){log('속도 향상 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'&&b.mul>SPD0_MUL),left=cur?cur.t:0;if(!potionRoom(left,SPD_SEC,SPD_MAX,'속도 향상 물약'))return;
-  P.spot--;const t=left+SPD_SEC;addBuff('speed',1.33,t);SND.play('potion');void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${potionTimeText(t)} (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
+  P.spot--;const t=left+SPD_SEC;addBuff('speed',1.33,t);SND.play('potion',{ns:'sip'});void 0;log(`속도 향상 물약을 마셨습니다. 남은 시간 ${potionTimeText(t)} (최대 30분까지 쌓여요)`,'#9fe0b0');save()}
 /* b521 초급 속도 물약: a beginner's potion dropped only by monsters in the open fields of 솔빛 섬. +15% for 3 minutes a bottle, up to 6 bottles.
    It shares the 'speed' buff with the full potion, so the two never add up: it is not drunk while the full one runs, and the full one replaces it. */
 const SPD0_MUL=1.15,SPD0_SEC=180,SPD0_MAX=1080;P.spot0=P.spot0||0;
 function drinkSpd0(){if(SHARED.own){SHARED.cmd({t:'use',k:'spd0'});return}if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.spot0>0)){log('초급 속도 물약이 없습니다.','#9c9');return}const cur=P.buffs.find(b=>b.kind=='speed'),left=cur?cur.t:0;
   if(cur&&cur.mul>SPD0_MUL){toast('이미 더 빠른 속도 향상 물약을 마신 상태예요');return}if(!potionRoom(left,SPD0_SEC,SPD0_MAX,'초급 속도 물약'))return;
-  P.spot0--;const t=left+SPD0_SEC;addBuff('speed',SPD0_MUL,t);SND.play('potion');log(`초급 속도 물약을 마셨습니다. 남은 시간 ${potionTimeText(t)} (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
+  P.spot0--;const t=left+SPD0_SEC;addBuff('speed',SPD0_MUL,t);SND.play('potion',{ns:'sip'});log(`초급 속도 물약을 마셨습니다. 남은 시간 ${potionTimeText(t)} (최대 18분까지 쌓여요)`,'#9fe0b0');save()}
 /* once the hero stands anywhere off 솔빛 섬 (not on a ship, not in the island's own dungeon) the leftover bottles are gone, with their shortcut slots.
    Time already drunk runs out normally. The pier's tip reaches 1.02 on the island's own scale (S1E) and the mainland starts at 1.13, so the line is drawn between them.
    Checked every step, so ship, airship, a loaded save and any warp are all covered. */
@@ -9574,7 +9574,7 @@ function spd0Leave(){if(!(P.spot0>0)||P.raft||P.voy||P.warp||DLAY==3||!DLAY&&S1E
 /* 투지의 물약: a second speed tier on top of the speed potion (move and attack x1.2 each, so x1.6 with both). 5 minutes a bottle, up to 20 minutes */
 const BST_SEC=300,BST_MAX=1200;P.bpot=P.bpot||0;
 function drinkBoost(){if(SHARED.own){SHARED.cmd({t:'use',k:'boost'});return}if(window.DUEL&&DUEL.busy())return;if(!started||P.dead)return;if(!(P.bpot>0)){log('투지의 물약이 없습니다.','#c99');return}const cur=P.buffs.find(b=>b.kind=='boost'),left=cur?cur.t:0;if(!potionRoom(left,BST_SEC,BST_MAX,'투지의 물약'))return;
-  P.bpot--;const t=left+BST_SEC;addBuff('boost',1.2,t);BOOSTFX.cast();SND.play('potion');setTimeout(()=>SND.play('zap'),180);float(P.x,P.y,'투지!','#ffb060','sm');
+  P.bpot--;const t=left+BST_SEC;addBuff('boost',1.2,t);BOOSTFX.cast();SND.play('potion',{ns:'sip'});setTimeout(()=>SND.play('zap',{ns:'boost'}),180);float(P.x,P.y,'투지!','#ffb060','sm');
   log(`투지의 물약을 마셨습니다. 몸이 뜨거워지며 움직임과 공격이 빨라져요. 남은 시간 ${potionTimeText(t)}`,'#ffb070');save()}
 /* the look of 투지, drawn in hero-local space around the 3D hero (back half before the body, front half after it):
    drinking: a flash at the chest, a ground shock ring, and two ember spirals that wind up the body and burst over the head;
@@ -9742,7 +9742,7 @@ function doSpin(free){
   if(kind=='bow'){if(P.mp<10){return}
     /* all three arrows go to the chosen target only (nearest monster if none is chosen) */
     const rg=rangeP(),m=pickSk(rg);if(m===false)return;if(!m){float(P.x,P.y,'타겟을 먼저 선택하세요','#ddd');return}
-    attackCommitted('sk:main');P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead&&!P.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow');shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)later(loose,k*170);return}
+    attackCommitted('sk:main');P.mp-=10;P.skCd=free?cdS:3;P.shotT=.32;P.cv='';faceTo(m);setTarget(m);const loose=()=>{if(!m.dead&&!P.dead){faceTo(m);P.shotT=.32;P.cv='';SND.play('bow',{ns:'rapid'});shoot('arrow',m,.9,{sk:1});skfx.push({k:'sigil',x:P.x,y:P.y,t:0,life:.3,c:'110,230,255',fp:1,s:.45})}};/* b571: the first arrow leaves with the press, not a timer later */loose();for(let k=1;k<3;k++)later(loose,k*170);return}
   /* a mage never swings 일격필살: the skill key casts 화염구 at energy-bolt cost (MP 3, one cast per 0.96 s spell action, 9~18 + spell power).
      It goes off where the mage stands or while walking, and never pulls the mage in to melee: a chase toward the target is dropped */
   if(P.cls=='mage'){/* the spell key cuts in at once, even mid staff-swing: auto-attack keeps resetting its own cooldown, so waiting on it starved the spell */if(P.skCd>0)return;if(P.mp<EBMP){return}
@@ -9767,7 +9767,7 @@ function drink(g=1){if(SHARED.own){SHARED.cmd({t:'use',k:['hp0','hp','hp2','hp3'
   if(!started||P.dead)return;if(g==1&&!(P.pot>0)&&P.pot0>0)g=0;if(!POTG[g])g=1;const f=POTG[g][0],nm=POTG[g][3];
   if(!(P[f]>0)){log(`${nm} 물약이 없습니다.`,'#e9a');return}
   if(P.hp>=maxHp()){float(P.x,P.y,'체력 가득','#bdf');return}
-  P[f]--;SND.play('potion');const v=potHeal(g);P.hp=Math.min(maxHp(),P.hp+v);potLow();save()
+  P[f]--;SND.play('potion',{ns:'sip'});const v=potHeal(g);P.hp=Math.min(maxHp(),P.hp+v);potLow();save()
 }
 /* b686 (B-265): a new hero hears once, when the healing potions run low, where to buy more. Not while the first steps guide is up */
 const POT_LOW=8;function potLow(){if(P.potTip||P.lv>=10||window.TUT&&TUT.active())return;let n=0;for(const g in POTG)n+=P[POTG[g][0]]||0;if(n>POT_LOW)return;P.potTip=1;
@@ -9778,7 +9778,7 @@ function drinkMp(){if(SHARED.own){SHARED.cmd({t:'use',k:'mp'});return}if(window.
   /* 마나 물약 no longer pours MP in at once: for 5 minutes each natural MP tick gives more, by WIS as in the classic game
      (WIS 12 or less +1, above that +(WIS-11)): a knight barely feels it, an elf a little, a mage a lot */
   /* bottles stack their time, 5 minutes each, up to 6 bottles (30 minutes); the strength never stacks */const cur=P.buffs.find(b=>b.kind=='mana'),left=cur?cur.t:0,MX=BAL_MPR.potSec*BAL_MPR.potMax;if(!potionRoom(left,BAL_MPR.potSec,MX,'마나 물약'))return;
-  P.mpot--;SND.play('potion');const tt=left+BAL_MPR.potSec;addBuff('mana',1,tt);const add=BAL_MPR.pot((RGST[P.cls]||RGST.squire)[1]);float(P.x,P.y,'마나 회복 증가','#9cc8ff','sm');
+  P.mpot--;SND.play('potion',{ns:'sip'});const tt=left+BAL_MPR.potSec;addBuff('mana',1,tt);const add=BAL_MPR.pot((RGST[P.cls]||RGST.squire)[1]);float(P.x,P.y,'마나 회복 증가','#9cc8ff','sm');
   log(`마나 물약을 마셨습니다. MP가 회복될 때마다 ${add} 더 차요. 남은 시간 ${potionTimeText(tt)}`,'#9cc8ff');save()
 }
 /* spells roll their own dice (classic values: energy bolt 8+1d10, fire arrow 10+2d10, lightning 4d10, call lightning 40+5d8)
@@ -10198,7 +10198,7 @@ function setLayer(l){if(l===DLAY)return;const prev=DLAY;if(prev)swapTiles(prev);
   for(const L of[mobs,drops])for(const m of L){if(m.lay==null)m.lay=prev;const off=m.lay!==l;if(off&&!m.pk){m.pk=1;m.x+=PKD;if(m.hx!=null)m.hx+=PKD}else if(!off&&m.pk){m.pk=0;m.x-=PKD;if(m.hx!=null)m.hx-=PKD}}}
 /* after a skill on the picked target, basic attacks carry on by themselves until it dies */
 function keepAtk(){/* a skill on the picked target rolls straight into basic attacks (melee and bow); mages keep their distance, and a skill still walking to its target hands over when it lands */if(P.cls=='mage'||P.skQ)return;const tm=target;if(started&&!P.dead&&tm&&!tm.dead&&!(tm.t.guard&&!tm.aggro)&&!calm(tm))mobHold=tm}
-function drinkAnti(){if(SHARED.own){SHARED.cmd({t:'use',k:'anti'});return}if(P.dead)return;if(!(P.anti>0)){toast('해독제가 없어요');return}if(!P.dot){toast('중독 상태가 아니에요');return}P.anti--;P.dot=null;P.psnF=0;SND.play('potion');for(let k=0;k<14;k++){const a=R()*6.283;parts.push({x:P.x+Math.cos(a)*.3,y:P.y+Math.sin(a)*.3,vx:Math.cos(a)*.8,vy:Math.sin(a)*.8,z:10+R()*20,vz:40+R()*40,t:0,life:.6,col:k%2?'#e8ffc0':'#c8f0ff'})}renderHot();save()}
+function drinkAnti(){if(SHARED.own){SHARED.cmd({t:'use',k:'anti'});return}if(P.dead)return;if(!(P.anti>0)){toast('해독제가 없어요');return}if(!P.dot){toast('중독 상태가 아니에요');return}P.anti--;P.dot=null;P.psnF=0;SND.play('potion',{ns:'sip'});for(let k=0;k<14;k++){const a=R()*6.283;parts.push({x:P.x+Math.cos(a)*.3,y:P.y+Math.sin(a)*.3,vx:Math.cos(a)*.8,vy:Math.sin(a)*.8,z:10+R()*20,vz:40+R()*40,t:0,life:.6,col:k%2?'#e8ffc0':'#c8f0ff'})}renderHot();save()}
 /* poisoned: the hero's body takes a soft sickly-green glaze that pulses, and flashes brighter on every poison tick */
 const psC=document.createElement('canvas');function psnTint(f,sc2,fx0,fy0){if(!P.dot&&!(P.psnF>0))return;if(window.FX2&&FX2.v){/* B-136: the body keeps its own colours; a tick only lights its edge (drawn before the body, see sickBack) */return}const w=Math.max(1,Math.ceil(f.s.w*sc2)),h=Math.max(1,Math.ceil(f.s.h*sc2));if(psC.width!=w)psC.width=w;if(psC.height!=h)psC.height=h;const g=psC.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#5cff2a';g.fillRect(0,0,w,h);ctx.globalAlpha=Math.min(.85,(P.dot?.24+.1*Math.sin(time*5):0)+.45*(P.psnF||0));ctx.drawImage(psC,(f.s.ox-fx0)*sc2,(f.s.oy-fy0)*sc2);ctx.globalAlpha=1}
 function cycleTarget(){if(!started||P.dead)return;
@@ -10215,7 +10215,7 @@ function cycleTarget(){if(!started||P.dead)return;
 /* ---------- sound: everything is synthesised live with Web Audio (original effects and music, no audio files) ---------- */
 const SND=(()=>{
   const PREF='ashen-frontier-sound';let pref={bgm:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||'{}'))}catch(e){}
-  const MA=window.MATK||{},WS=window.WSND||{},SY=window.SYNSND||{};/* fieldfx/synsnd.js: ?syn=0 turns it off *//* fieldfx/wepsnd.js: ?wep=0 turns it off *//* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
+  const MA=window.MATK||{},WS=window.WSND||{},SY=window.SYNSND||{},NS=window.NEWSND;/* fieldfx/newsnd.js: ?ns=0 turns it off *//* fieldfx/synsnd.js: ?syn=0 turns it off *//* fieldfx/wepsnd.js: ?wep=0 turns it off *//* fieldfx/mobatk.js: ?atk=0 and ?vo=0 turn it off */const S2=window.SND2||{};/* fieldfx/snd2.js: ?snd=0 turns it off */let wetBus=null,CB=null,musWet=null,outBus=null,A=null,master,sfxBus,musBus,verb,noiseBuf,track=null,want='village',nextT=0,step=0,timer=null,lastStep=0;
   const vol=k=>S2.v&&pref.v&&pref.v[k]!=null?pref.v[k]:1;
   function init(){if(halted)return;if(A){if(A.state!='running')A.resume();if(MUS.el&&MUS.el.paused)musRun(true);return}
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;A=new AC();
@@ -10393,7 +10393,7 @@ const SND=(()=>{
     enhFail:()=>{tone(300,.35,{type:'square',to:140,v:.08,lp:900});noise(.2,{ft:'lowpass',f:500,v:.15})},
     miss:()=>{noise(.16,{ft:'bandpass',f:2600,to:900,q:1.6,v:.16,a:.02});noise(.1,{ft:'highpass',f:5000,v:.05,a:.01,t:now()+.03})},
     clang:(o={})=>{const t=now(),b=o.big?.8:1;tone(95*b,.09,{to:60,v:.32});[1180,2150,3240,4410].forEach((f,i)=>tone(f*b*rnd(.97,1.03),.32-i*.06,{type:i?'sine':'triangle',v:.13-i*.025,wet:.3,t:t+.003*i}));noise(.04,{ft:'highpass',f:3800,v:.3});noise(.12,{ft:'bandpass',f:6000,to:3000,q:3,v:.06,t:t+.02})},
-    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v});grunt(!!o.fem,!!o.heavy,gap,o.cls)},
+    hurt:(o={})=>{let v=1,gap;if(window.FEEL2&&FEEL2.s){/* several monsters landing blows together make one thud, not a pile; while a crowd keeps hitting, the thuds get softer (never below half) and the hero cries out less often. A blow or two sounds as before */const t=now();if(t-hurtT<.07)return;hurtN=hurtN*Math.exp((hurtT-t)/1.5)+1;hurtT=t;const h=Math.max(0,hurtN-2.5);v=Math.max(.5,1/(1+.15*h));gap=o.heavy?.28:Math.min(1.1,.28+.14*h)}if(!(SY.thud&&SY.thud(v,{smp,rnd}))){tone(150,.1,{type:'square',to:80,v:.08*v,lp:700});noise(.07,{ft:'lowpass',f:1100,v:.18*v})}grunt(!!o.fem,!!o.heavy,gap,o.cls)},
     step:(stone)=>{const t=now();if(t-lastStep<.12)return;lastStep=t;if(SY.step&&SY.step({smp,rnd}))return;stone?noise(.035,{f:rnd(1400,2000),q:2,v:.07}):noise(.06,{ft:'lowpass',f:rnd(350,550),v:.1})},
     click:()=>tone(680,.05,{type:'triangle',v:.12}),
     open:()=>{tone(440,.06,{type:'triangle',v:.1});tone(660,.08,{type:'triangle',v:.1,t:now()+.05})},
@@ -10440,8 +10440,10 @@ const SND=(()=>{
     /* hunting grounds share three tracks: gentle fields near town, rough wilds, far lands */
     if(/서리|빙결|얼어붙은/.test(n))return BGM.ice?'ice':'orc';if(/거미 숲|지하던전 입구|늑대|달의 제단|오크/.test(n))return'orc';
     if(/사막|오아시스|골렘|용광로|거인/.test(n))return'desert';return'plains'}
+  /* fieldfx/newsnd.js: villages, desert and frost have songs of their own, and a boss fight has one everywhere */
+  const trk=z=>{const k=areaTrack(z),o=BGM[k];if(!NS||k=='title')return o;let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}return S2.m&&NS.fight({mobs,P,lay:DLAY,now:A.currentTime,play})?NS.BOSS:NS.track(k,n)||o};
   /* a region change fades the old track out (0.7 s), swaps the file and fades the new one in */
-  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=BGM[areaTrack(z)];if(!t||t==MUS.name)return;MUS.name=t;
+  function bgmPick(z,first){if(!MUS.ok||!A)return;const t=trk(z);if(!t||t==MUS.name)return;MUS.name=t;
     const el=MUS.el,g=MUS.g.gain,ct=A.currentTime,swap=()=>{if(MUS.name!==t)return;el.src=t=='title'&&titleUrl?titleUrl:AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');/* thicket was replaced under the same name: the query skips any cached copy */g.cancelScheduledValues(A.currentTime);g.setValueAtTime(0,A.currentTime);g.linearRampToValueAtTime(1,A.currentTime+(first?.3:1.5));musRun(true)};
     clearTimeout(MUS.tm);if(t=='title'&&!titleUrl&&titleP){let done=false;const go=()=>{if(!done){done=true;swap()}};titleP.then(go);MUS.tm=setTimeout(go,3000);return}
     if(first||!el.getAttribute('src')){swap();return}
@@ -10450,12 +10452,12 @@ const SND=(()=>{
      and a border has to be crossed for 1.5 s before the music follows (a jump, such as a teleport, changes it at once) */
   let bPend=null,bAt=0,bx=0,by=0;
   function bgmPick2(z){if(!MUS.ok||!A)return;if(MUS.d2===undefined){MUS.d2=deck();bx=P.x;by=P.y}if(!MUS.name){bgmPick(z);return}
-    const t=BGM[areaTrack(z)],ct=A.currentTime,jump=Math.hypot(P.x-bx,P.y-by)>6;bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
+    const t=trk(z),ct=A.currentTime,BS=NS&&NS.BOSS,jump=Math.hypot(P.x-bx,P.y-by)>6||!!BS&&(t==BS||MUS.name==BS);/* a boss is near: have its song ready on the resting deck */if(BS&&NS.near&&t!=BS&&MUS.d2&&MUS.d2.el.paused&&MUS.d2.name!=BS&&MUS.name!=BS){MUS.d2.el.src=AUD+'bgm/'+BS+'.mp3';MUS.d2.name=BS;MUS.d2.g.gain.cancelScheduledValues(ct);MUS.d2.g.gain.setValueAtTime(0,ct)}bx=P.x;by=P.y;if(!t||t==MUS.name){bPend=null;return}
     if(bPend!=t){bPend=t;bAt=ct}if(!jump&&MUS.name!='title'&&ct-bAt<1.5)return;bPend=null;
     const o={el:MUS.el,g:MUS.g,name:MUS.name},n=MUS.d2;clearTimeout(MUS.tm);if(!n){bgmPick(z);return}
     const fade=(g,v,s)=>{g.cancelScheduledValues(ct);g.setValueAtTime(g.value,ct);g.linearRampToValueAtTime(v,ct+s)};
     if(n.name!=t){n.el.src=AUD+'bgm/'+t+'.mp3'+(t=='thicket'?'?v=2':'');n.name=t;n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(0,ct)}
-    fade(o.g.gain,0,1.2);fade(n.g.gain,1,1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},1300)}
+    if(BS&&t==BS&&n.el.currentTime>0)n.el.currentTime=0;fade(o.g.gain,0,1.2);fade(n.g.gain,1,BS&&t==BS?.4:1.5);MUS.el=n.el;MUS.g=n.g;MUS.name=t;MUS.d2=o;musRun(true);MUS.tm=setTimeout(()=>{if(MUS.d2===o)o.el.pause()},1300)}
   function deck(){try{const el=new Audio();el.loop=true;el.preload='auto';const g=A.createGain();g.gain.value=0;A.createMediaElementSource(el).connect(g);g.connect(musBus);
     el.addEventListener('error',()=>{if(MUS.el===el&&el.getAttribute('src')){MUS.ok=false;MUS.name=null;el.pause()}});return{el,g,name:null}}catch(e){return null}}
   function setVol(k,v){v=Math.max(0,Math.min(1,+v||0));pref.v={bgm:1,fx:1,amb:1,ui:1,...pref.v,[k]:v};save();if(!A||!S2.v)return;const t=A.currentTime;if(k=='bgm'){if(pref.bgm)musBus.gain.setTargetAtTime(.5*v,t,.05);musWet.gain.setTargetAtTime(v,t,.05)}else CB[k].gain.setTargetAtTime(v,t,.05)}
@@ -10528,7 +10530,9 @@ const SND=(()=>{
       tone(mtof(m),dur,{type:'sawtooth',v:.05,a:.04,t,bus:B,wet:.5,vib:4,lp:dk?1500:1900});tone(mtof(m-12),dur,{type:'triangle',v:.035,a:.04,t,bus:B,wet:.4});
       if(cyc%2==1){const ct=bar.slice(1).map(x=>x+12*Math.round((m-4-x)/12));const hm=ct.filter(x=>x<m).sort((a,b)=>b-a)[0];if(hm)tone(mtof(hm),dur,{type:'sawtooth',v:.03,a:.04,t,bus:B,wet:.5,lp:1500})}}}
   let mel=4,ls=0;
-  function sched(){if(!A||A.state!='running'||MUS.ok)return;if(nextT<A.currentTime-.5)nextT=A.currentTime+.05;
+  /* the quiet sound of the place (fieldfx/newsnd.js), on the ambience slider; the opening has its wind */
+  const ambNow=()=>{if(!pref.sfx||CB&&!vol('amb'))return{name:''};if(!started)return{name:document.getElementById('in3')?'wind':''};let n='';try{n=zoneOf(P.x,P.y)||''}catch(e){}return{name:NS.place(n,DLAY,!!(window.DAYNIGHT&&DAYNIGHT.update&&DAYNIGHT.update().night)),soft:!!(window.__INT&&__INT.on)}};
+  function sched(){if(NS&&A&&!halted)try{NS.amb(A,CB?CB.amb:sfxBus,ambNow,AUD)}catch(e){}if(!A||A.state!='running'||MUS.ok)return;if(nextT<A.currentTime-.5)nextT=A.currentTime+.05;
     while(nextT<A.currentTime+.25){
       if(step%8==0&&track!=want){track=want;ls=0}
       const T=TR[track||want],e=60/T.bpm/2;if(T.epic){if(pref.bgm)epicStep(T,nextT,e,ls);ls++;nextT+=e;step++;continue}ls++;{const bar=T.bars[Math.floor(step/8)%4],s8=step%8,t=nextT;
@@ -12082,7 +12086,7 @@ function equipFromBag(i,force){if(window.DUEL&&DUEL.busy())return;if(SHARED.own)
   if(slot=='sh'&&!it.kind&&P.cls=='mage'){toast('별술사는 방패 대신 수정구나 마법서를 들어요');return}
   INV.bag.splice(i,1);const prev=INV.eq[slot];INV.eq[slot]=k;if(prev)INV.bag.push(prev);
   if(slot=='w'&&it.hands==2&&INV.eq.sh){const o=IT(INV.eq.sh);INV.bag.push(INV.eq.sh);INV.eq.sh=null;log(o&&o.kind?'양손 지팡이를 들어 보조구를 가방에 넣었습니다.':'양손 무기를 들어 방패를 가방에 넣었습니다.','#e9c27a');bagOver()}
-  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip');save();refreshPairedGear()}
+  P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 착용했습니다.`,'#9fd48a');SND.play('equip',{ns:'worn'});save();refreshPairedGear()}
 function unequip(slot){if(window.DUEL&&DUEL.busy())return;if(SHARED.own){SHARED.cmd({t:'un',s:slot});return}const k=INV.eq[slot];if(!k)return;if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}INV.bag.push(k);INV.eq[slot]=null;P.hp=Math.min(P.hp,maxHp());log(`${nameK(k)}을(를) 벗었습니다.`);SND.play('click');save();refreshPairedGear()}
 /* b698 (B-305): the key an item really sits on now (the first one), not the one it started on */
 const consKey=k=>{const i=P.hot.indexOf(k),t=i<0?'':hkN(i);return t&&t!='칸'?`단축키 ${t}`:''},consHave=(k,c)=>`보유 ${c.get()}개${consKey(k)?` · ${consKey(k)}`:''}`,
@@ -12930,7 +12934,7 @@ const slide=(m,ux,uy,len,dur)=>{if(m.net)return;/* 서버가 민다 */m.path=nul
 function guardUp(){if(!ready('sk:guard'))return;pay('sk:guard');SH={t:0};SND.play('clang')}
 function bash(){if(!ready('sk:bash'))return;const m=needT(pickT(rangeP(target)+.6,true));if(!m)return;pay('sk:bash');faceTo(m);setTarget(m);P.mv=null;P.pend=null;swStart(.3);P.cs=1;P.bashQ=atkSeq+1;P.atkCd=Math.max(P.atkCd,.45);SND.play('spin');
   const[ux,uy]=unit(P.x,P.y,m.x,m.y);FX.push({k:'bash',x:P.x,y:P.y,ux,uy,t:0,life:.34});
-  blowIn(.15,()=>{if(P.dead||m.dead)return;hit(m,1.1);SND.play('boom');shake=Math.max(shake||0,.1);FX.push({k:'bhit',x:m.x,y:m.y,ux,uy,t:0,life:.4});
+  blowIn(.15,()=>{if(P.dead||m.dead)return;hit(m,1.1);SND.play('boom',{ns:'bash'});shake=Math.max(shake||0,.1);FX.push({k:'bhit',x:m.x,y:m.y,ux,uy,t:0,life:.4});
     if(!m.dead&&!m.t.boss){slide(m,ux,uy,1,.16);FX.push({k:'skid',x:m.x,y:m.y,ux,uy,t:0,life:.5})}})}
 function pull(){if(!ready('sk:pull'))return;const R=4.5,L=FOES().filter(m=>!m.dead&&!m.t.boss&&!calm(m)&&!m.pk&&dist(P,m)<=R&&los(P.x,P.y,m.x,m.y)).sort((a,b)=>dist(P,a)-dist(P,b)).slice(0,4);
   if(!L.length){float(P.x,P.y,'가까운 몬스터가 없어요','#ddd');return}
@@ -14203,7 +14207,7 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){c
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
       if(spd>.05){const ox=P.x,oy=P.y;if(window.SPACE)SPACE.own=dt;move(P,P.vx*dt,P.vy*dt,.26,false);if(window.SPACE)SPACE.own=0;const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;WAYT=P.pend&&spd>1&&moved<.4?WAYT+dt:Math.max(0,WAYT-dt*2);
         if(spd>1&&moved<.2&&P.mv&&!DKWAY.slow(dt)&&!P.pend)P.mv=null;
-        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp){const q=id(Math.floor(P.x),Math.floor(P.y));if(window.SYNSND)SYNSND.paved=T[q]==STONE&&!ISL[q]&&!PIERM[q]&&!PLKM[q]&&O[q]!=27&&O[q]!=9&&O[q]!=10;/* not planks, a shop floor or volcanic rock */SND.play('step',T[q]==STONE)}if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
+        /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp){const q=id(Math.floor(P.x),Math.floor(P.y));if(window.SYNSND)SYNSND.paved=T[q]==STONE&&!ISL[q]&&!PIERM[q]&&!PLKM[q]&&O[q]!=27&&O[q]!=9&&O[q]!=10;/* not planks, a shop floor or volcanic rock */if(window.SYNSND)SYNSND.ground=PIERM[q]||PLKM[q]||O[q]==27||O[q]==9||O[q]==10?'':T[q]==GR?'grass':T[q]==SAND?'sand':T[q]==SNOW||T[q]==FROST?'snow':'';SND.play('step',T[q]==STONE)}if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else{P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
     if(!blockUI()&&!P.voy&&(btnHeld||keys.has('Space')||keys.has('KeyJ'))&&P.atkCd<=0)doAttack();

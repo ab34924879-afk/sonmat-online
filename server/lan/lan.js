@@ -12,7 +12,7 @@ const ACC=[['시험기사','knight',30,{w:'w_knight',a:'a_mail',sh:'sh_wood'}],[
 const SPOT={마을:null,사냥터:[415,255,0]};
 module.exports=async function lan(o={}){const dir=o.dir||path.join(process.cwd(),'시험결과');fs.mkdirSync(dir,{recursive:true});const file=path.join(dir,'시험서버.db'),pwf=path.join(dir,'비밀번호.txt');let pw;try{pw=fs.readFileSync(pwf,'utf8').trim()}catch(e){pw=String(C.randomInt(1e7,1e8));fs.writeFileSync(pwf,pw)}
   const st=new Store(file);st.tail=new Tail(st,path.join(dir,'이어적기.txt'));{const A=new Auth(st);for(const a of ACC)if(!st.account('t_'+a.id)){const uid=A.create(a.id,pw),d=Char.fresh({nm:a.nm,lv:a.lv,cls:a.cls,eq:a.eq,bag:['w_dagger','h_leather'],...KIT,cons:Object.assign({},KIT.cons)});st.save([{uid,slot:0,data:d,log:[['new',Char.assets(d)]]}])}}
-  const S=await start({port:0,host:'127.0.0.1',login:true,proxy:true,store:st}),room=S.room,R=rec(room,dir),FB={};
+  const S=await start({crowd:process.env.CROWD!=='0'/* 사람 수에 맞춘 몬스터 (운영자 선택 2026-12-30). 끄고 견주려면 CROWD=0 */,port:0,host:'127.0.0.1',login:true,proxy:true,store:st}),room=S.room,R=rec(room,dir),FB={};
   /* 사냥터의 시험 몬스터 */room.place({x:415,y:255,lay:0,n:o.mobs??20,type:['orc','orcw','gwolf'],resp:8});
   /* 시작하는 곳: 들어온 다음에 옮기면 화면이 마을 땅을 다 그리고 나서 사냥터 땅을 또 그리느라 길게 멈춘다. 들어오는 순간에 서버가 세우고, 화면에도 그 자리를 미리 알려 준다 */
   const WANT=new Map(),join0=room.join.bind(room);room.join=(uid,...a)=>{const h=join0(uid,...a),w=WANT.get(uid);WANT.delete(uid);if(h&&w&&!h.dead&&!h.reborn)room.warp({uid,...w});return h};

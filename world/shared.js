@@ -71,7 +71,7 @@ function now1(e,T){const P=G.P;switch(e.k){
   case'vit':if(e.h>0)V.z=null;else if((V.h>0||V.f)&&!P.dead)V.z=T*dtS;V.f=0;V.h=e.h;V.m=e.m;while(pend.length&&pend[0][0]<=e.n)pend.shift();return;
   case'bf':P.buffs=e.b.map(b=>({kind:b[0],mul:b[1],t:b[2]})).concat(P.buffs.filter(b=>b.kind==='curse'));return;
   case'heal':if(e.v>0)G.float(P.x,P.y,'+'+e.v,'#9ff0a0');return;
-  case'drank':G.SND.play('potion');if(e.i==='anti')P.dot=null;return;case'say':G.toast(e.s);return;
+  case'drank':G.SND.play('potion',{ns:'sip'});if(e.i==='anti')P.dot=null;return;case'say':G.toast(e.s);return;
   /* 기사 보완의 글자 (서버가 셈했다) */case'kn5':G.float(e.x,e.y,e.w==='block'?'막기!':'강타!',e.w==='block'?'#bfe2ff':'#ffd98a');return;
   case'drop':{const d=e.d;if(d.l!==G.lay||DR.has(d.id))return;const o={net:true,id:d.id,x:d.x,y:d.y,k:d.k,n:d.n,t:d.t,lay:G.lay,mine:d.u,until:now()+d.o*1000};if(d.g!=null)o.g=d.g;if(d.it)o.it=d.it;if(d.rr)o.rr=d.rr;DR.set(d.id,o);G.drops.push(o);if(d.u&&d.t<.5&&d.k==='item'&&d.rr)G.SND.play('dropRare');return}
   case'dgone':for(const i of e.d){const o=DR.get(i);if(o){DR.delete(i);const k=G.drops.indexOf(o);if(k>=0)G.drops.splice(k,1)}}return;

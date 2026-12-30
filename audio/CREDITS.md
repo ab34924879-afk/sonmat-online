@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -336,3 +336,28 @@
 | hero/i/squire_m_light2.wav | fd49affabec72ce35a02638bd2496b8c8a894d4a3787d7e41fb98c0f6f309d5c |
 | hero/i/squire_m_light3.wav | 791feb9c5e15313872582a13dfc7999022a5a208d8d1cbd684d50bf6d051a32b |
 | hero/i/squire_m_light4.wav | 984c8b670ac5e53b2c3fdffe31ff9ca408cccd034368b3feb8e37c007eab87d9 |
+
+## 투지의 물약, 서리 화살, 지팡이와 유령 타격 (audio/r8, audio/r9, fieldfx/r8snd.js, 빌드 717)
+
+모두 프로그램으로 직접 합성했습니다. 외부 녹음과 AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/natural_r8.py`, `tools/natural_r9.py`), Claude가 다시 실행해 같은 소리가 나오는 것을 확인했습니다(2026-12-30).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r8/boost_1_r8.wav | 투지의 물약: 효과 | 31a29245926649372305477d6c2a7642e92e9c8332b004eeec2b61c2b3a86992 |
+| r8/boost_2_r8.wav | 투지의 물약: 효과 | 3dbd2cd67210db0f3477ceb0533c4800e1d91f587d876d0535f557f1202c6d1b |
+| r8/boost_3_r8.wav | 투지의 물약: 효과 | b20412294a0a8b260d43417279c674f29684040bd7ca4a049577703556043495 |
+| r8/frost_1_r8.wav | 서리 화살 명중 | aad9953cf417aef8c58ff837fac43afe5f65db206e1cdfca63e3d5513f288747 |
+| r8/frost_2_r8.wav | 서리 화살 명중 | 336509ff3fc63b5b0a522a3116102a040fa40f86ed9fcc36d8e5c8dec7401555 |
+| r8/frost_3_r8.wav | 서리 화살 명중 | e88dbd643d53f5f1fc19dc47a84977d939c0e29cb420d72a806cd7682d8f4497 |
+| r8/sip_1_r8.wav | 투지의 물약: 삼킴 | e9f8972383e9ac0f5d17b178818ba42195a221be231198c20faebc2a9ac88e42 |
+| r8/sip_2_r8.wav | 투지의 물약: 삼킴 | 5fca22ece30899d41b5fa3c50da993a9ce4dbfc4601e203964813265222bc4de |
+| r8/sip_3_r8.wav | 투지의 물약: 삼킴 | 9853bde04d0695aaf7647c5cd6d9095589dfbb9c7e446c8236a03dac2a28c2a4 |
+| r9/frostcast_1_r9.wav | 서리 화살 시전 | 05f7dec9d2be0820cec8a5f2bc6f2cbef6cbda49b422ad1b3e0dd2cebc353cf5 |
+| r9/frostcast_2_r9.wav | 서리 화살 시전 | 307f2ff2756b7fb8e50ee561f094837355242dc84366742631488a604aadf4b2 |
+| r9/frostcast_3_r9.wav | 서리 화살 시전 | 820096a2cba307278972c56769e2f33929b031fc9641309b77bca0d171f3bd22 |
+| r9/spiritair_1_r9.wav | 유령 피격 기류 | 590ce6aeea4e6091f1729c532a4e96f0430b661beb746afdff28b9495003e006 |
+| r9/spiritair_2_r9.wav | 유령 피격 기류 | 43ff25f9a2b29a79acac3da9fd9e65a28abb1a712e8dca53cd8416207f643e68 |
+| r9/spiritair_3_r9.wav | 유령 피격 기류 | 65e103a3094fb004c91b82601ddd20ba8f03ffa8dbe4231ec31b2b409131838b |
+| r9/staffwood_1_r9.wav | 지팡이 타격 보조음 | 2d699aae887fc515e26a512a0919ba1b2580cce9e1f919f76294dd35ca394805 |
+| r9/staffwood_2_r9.wav | 지팡이 타격 보조음 | 45467bf7da18d6a8f89e20712bb8fd61409ad0e9c57de533b7de0c1b56cd223e |
+| r9/staffwood_3_r9.wav | 지팡이 타격 보조음 | e46a315497ae3e6a65534f42aabda6aa10a38f5f62eb8d847b543eae374f4e1a |

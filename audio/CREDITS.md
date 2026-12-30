@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/r10`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/r10`, `audio/r11`, `audio/r12`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -371,3 +371,31 @@
 | r10/fall_1_r10.wav | 옆으로 넘어짐 | 187128da2de90145bc0dbfbbf2c25226bdcd8bd32d3842565d3b130365e32dd7 |
 | r10/fall_2_r10.wav | 무릎과 몸통이 차례로 닿음 | f55747c095417f6a8ac1e2a1c5cb318a423d1bf6b7e83a716f704761ce6c72bf |
 | r10/fall_3_r10.wav | 주저앉아 미끄러짐 | f62cc35720abc30c4a18b5f08afcbfbe115cfbfa0184e369d6d242ec5aa90e2f |
+
+## 치유, 버프, 단축칸, 슬라임, 유령 (audio/r11, audio/r12, fieldfx/r8snd.js, 빌드 721)
+
+모두 프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/render_r11.cjs`, `tools/render_r12.cjs`), Claude가 다시 실행해 똑같은 파일이 나오는 것을 확인했습니다(2026-12-31).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r11/bind_1_r11.wav | 단축칸 등록 | 5203c1ee868fe30c44d1b9d9ed06a9ba90feced1c48d86051005c0416816da27 |
+| r11/bind_2_r11.wav | 단축칸 등록 | 971bf42c83626b14a27ee84d0fd0b99965e6e941151dfdc22b7d18858c1f0881 |
+| r11/bind_3_r11.wav | 단축칸 등록 | e99ffc6a525b2ce3176b3998f582ac871a69885155e7d371f6f2bf70bbffdc9d |
+| r11/mantle_1_r11.wav | 일반 버프 | 6791c1725c28cdee8532b60d0385c8e3422abacaf1372315a680b1cd8a4cde78 |
+| r11/mantle_2_r11.wav | 일반 버프 | 184ed9e32d9094c5e08528acda2d39d90920ee78c333774509d2bbc590288120 |
+| r11/mantle_3_r11.wav | 일반 버프 | 1521047a05da30ea2d51213b6b72e1f16b09085e537fc1e9c33d546b6b9ba74c |
+| r11/oath_1_r11.wav | 끌어당기기 | d1bd5f04484d204d7ed4ef336ce27b961237bb81b943f1e7e715e03fbd361b84 |
+| r11/oath_2_r11.wav | 끌어당기기 | 6fe95dabd1005d1860943465388b0befd5959f4229c9acdca583ac33b882250e |
+| r11/oath_3_r11.wav | 끌어당기기 | 5c26b21c0aef1367bca40cc74cd742c5bd86533d09b93b8dd55c563548e470b8 |
+| r11/renew_1_r11.wav | 치유가 몸에 닿을 때 | 73606f6b98ff6aa281fa0e9908700f76cf10ac333a8ba300034ccaa52a6dc535 |
+| r11/renew_2_r11.wav | 치유가 몸에 닿을 때 | 3ce1b9e594d8fc353e0e8a016d03a256df954c05f0690163f829c43350a1699a |
+| r11/renew_3_r11.wav | 치유가 몸에 닿을 때 | 28c8d71b51056701e236663d24d628e1c31f4737d6974b8eea13f09b80a888de |
+| r12/cinder_1_r12.wav | 불정령 소멸 | ca103d1f58726205cc6090004a3f021a8aa7483ac557733e727fc1cd32e37a8e |
+| r12/cinder_2_r12.wav | 불정령 소멸 | ff2d86c15897dabf9a14251c5612df02f160fe6a71fe38b1e32928c441b4b510 |
+| r12/cinder_3_r12.wav | 불정령 소멸 | 6b522d4d472ee72a1fc79b4fa5fb7748d48299f1dcfcb83036d94de063fb5cdb |
+| r12/gel_1_r12.wav | 슬라임 피격 보조음 | c635d7d2d5b40d7caa7a707495b2f0dd0238e6152979d1ad16b8eed0eee5c356 |
+| r12/gel_2_r12.wav | 슬라임 피격 보조음 | 37a88d693ed5270b3480793c190b8be3e8990de9369c069e20926005bc41ab95 |
+| r12/gel_3_r12.wav | 슬라임 피격 보조음 | 34261f3a9bfc77874a11625b9498e7c1a241625bfbe85d07a73c6f3ffe381e71 |
+| r12/veil_1_r12.wav | 유령 소멸 | b4f0a23b6407a865697ff96928d9bfb294ab40256689f4637c19d955e3bbcb1d |
+| r12/veil_2_r12.wav | 유령 소멸 | 1307dd65016eefe7ea9d6eb7bdd610dd712c7bc1a16e51ede2deb9eb1cea330d |
+| r12/veil_3_r12.wav | 유령 소멸 | 9a9e0248a7ed6ffd1c35d9bc03acffc3eaf7e54151b24ea763c2558abf3ee077 |

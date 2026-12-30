@@ -4,7 +4,8 @@
 const fs=require('fs'),path=require('path'),C=require('crypto'),J=JSON.stringify,mine=new Set();
 const sha=o=>C.createHash('sha256').update(typeof o==='string'?o:J(o)).digest('hex');
 const real=f=>{const p=path.resolve(f);try{return fs.realpathSync(p)}catch(e){try{return path.join(fs.realpathSync(path.dirname(p)),path.basename(p))}catch(x){return p}}};
-const flush=f=>{const d=fs.openSync(f,'r');try{fs.fsyncSync(d)}finally{fs.closeSync(d)}};
+/* 윈도우는 읽기로만 연 파일과 폴더의 fsync를 거절한다: 파일은 쓰기로 열어 내리고, 폴더는 내릴 방법이 없어 건너뛴다 (게임 서버의 flush.js와 같다). 윈도우에서는 시험만 한다: 복구 절차는 리눅스 전용 */
+const flush=f=>{const win=process.platform==='win32';if(win&&fs.statSync(f).isDirectory())return;const d=fs.openSync(f,win?'r+':'r');try{fs.fsyncSync(d)}finally{fs.closeSync(d)}};
 function lock(file,fn,wait=30000){const f=real(file)+'.lock';if(mine.has(f))return fn();const d=new(require('node:sqlite').DatabaseSync)(f);try{d.exec(`PRAGMA busy_timeout=${wait}`);try{d.exec('BEGIN EXCLUSIVE')}catch(e){throw new Error('다른 작업이 쓰는 중: '+file)}mine.add(f);try{return fn()}finally{mine.delete(f);d.exec('ROLLBACK')}}finally{d.close()}}
 function get(file,what){const o=JSON.parse(fs.readFileSync(file,'utf8')),{sum,...r}=o;if(sum!==sha(r))throw new Error(what+'가 바뀌었거나 깨짐: 지문이 다름');return r}
 function put(file,r,what){const t=file+'.'+process.pid+'.tmp';try{const h=fs.openSync(t,'w');try{/* writeSync 한 번은 저장 공간이 모자라면 앞부분만 적고도 오류를 내지 않는다 */fs.writeFileSync(h,J({...r,sum:sha(r)}));fs.fsyncSync(h)}finally{fs.closeSync(h)}get(t,what);fs.renameSync(t,file)}catch(e){fs.rmSync(t,{force:true});throw e}flush(path.dirname(path.resolve(file)))}

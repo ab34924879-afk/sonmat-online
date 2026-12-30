@@ -1,6 +1,6 @@
 diff -ruN a/functions/mastery.fuzz.js b/functions/mastery.fuzz.js
 --- a/functions/mastery.fuzz.js	2026-12-30 21:33:25.161007298 +0000
-+++ b/functions/mastery.fuzz.js	2026-12-30 21:33:25.162777205 +0000
++++ b/functions/mastery.fuzz.js	2026-12-30 22:19:16.420418839 +0000
 @@ -8,7 +8,7 @@
    let doc = null, now = 1.8e12, slots = [null, null, null], ev = [], log = [], cn = 0; const C = [], hv = h => h && { nm: h.nm, lv: h.lv }, no = w => { bad[w] = (bad[w] || 0) + 1; ex[w] = ex[w] || { g, log }; };
    const save = f => { const b = slots.map(hv); f(); const a = slots.map(hv); if (b.some((x, i) => JSON.stringify(x) !== JSON.stringify(a[i]))) ev.push({ b, a, at: now, n: 1 + (R() < .35 ? 1 + I(2) : 0) }); };
@@ -21,7 +21,7 @@ diff -ruN a/functions/mastery.fuzz.js b/functions/mastery.fuzz.js
  console.log(JSON.stringify({ 판: N, 어긋남: bad })); for (const w in ex) console.log(w, JSON.stringify(ex[w]).slice(0, 900)); process.exit(Object.keys(bad).length ? 1 : 0);
 diff -ruN a/functions/mastery.js b/functions/mastery.js
 --- a/functions/mastery.js	2026-12-30 21:33:25.160402918 +0000
-+++ b/functions/mastery.js	2026-12-30 21:33:25.162483454 +0000
++++ b/functions/mastery.js	2026-12-30 22:19:16.420308643 +0000
 @@ -14,13 +14,14 @@
    /* 지운 캐릭터의 기록(old): 지운 지 7일이 안 된 것은 개수나 처치 수와 관계없이 버리지 않는다. 7일이 지난 것만 오래된 순서로 10개까지 줄인다.
       한 문서가 끝없이 커지지 않도록, KEEP 개를 넘으면 오래된 것부터 spill() 이 떼어 내 주고 서버가 별도 보관 문서(mastery/{uid}/old/{ID})로 옮긴다. ar: 그렇게 옮긴 수
@@ -41,7 +41,7 @@ diff -ruN a/functions/mastery.js b/functions/mastery.js
    }
    // 칭호 ID: 11~15 한 무기 300, 21~25 한 무기 3,000, 90 다섯 무기 모두 300. 이름은 여기서만 바꾸면 되고 저장은 숫자뿐이다
    const end = w => (w.charCodeAt(w.length - 1) - 0xAC00) % 28, has = w => end(w) ? '을' : '를', is = w => end(w) ? '이' : '가';
-@@ -30,42 +31,77 @@
+@@ -30,42 +31,81 @@
    const titles = k => { const o = []; for (let i = 0; i < N; i++) { if (k[i] >= STEP[0]) o.push(11 + i); if (k[i] >= STEP[1]) o.push(21 + i); } if (k.every(v => v >= STEP[0])) o.push(90); return o; };
  
    const int = v => Number.isSafeInteger(v) && v >= 0, copy = o => JSON.parse(JSON.stringify(o));
@@ -94,11 +94,15 @@ diff -ruN a/functions/mastery.js b/functions/mastery.js
 +       id: 이 캐릭터의 기록. 후보의 ID, 멈추기 전에 센 기록(mix)의 ID, 또는 'new'(모두 이 캐릭터의 것이 아님: 새 기록으로 시작)
 +       own: 이 캐릭터의 것이라고 운영자가 확인한 다른 기록들의 ID. 여기 적힌 것만 더하고, 더한 기록은 사라지므로 두 번 더해지지 않는다. 하나라도 찾을 수 없으면 아무것도 바꾸지 않는다
 +     고르지 않은 후보는 보관된 채로 남는다. 고르지도 확인하지도 않은 mix 는 자기 ID, 처치, 요청 이력 그대로 떼어 둔다(keep). 이름과 성장이 이어져 보인다는 것만으로 다른 기록에 더하지 않는다. 나중에 id 나 own 으로 고를 수 있다
++     heroes: 지금 저장의 세 칸(없으면 생략). 고른 기록이 아직 다른 칸에 있을 수 있다: 지운 소식이 늦어 저장에서는 사라진 캐릭터의 자리에 남아 있거나, 다른 멈춘 칸의 mix 이거나. 그런 것도 ID로 골라 데려온다. 그 칸에 지금 그 캐릭터가 살아 있으면 쓰는 중인 기록이므로 거절한다
 +     앉은 칸에도 쓸 수 있다: id 가 지금 앉은 기록이면 그대로 두고 own 만 더한다 */
-+  function revive(doc, slot, hero, id, now, newId, own = []) {
++  function revive(doc, slot, hero, id, now, newId, own = [], heroes = null) {
 +    const d = read(doc), h = d.hold && d.hold[slot], mine = !!(h && hero && same(h, hero)); if (!hero || !Array.isArray(own) || own.includes(id) || new Set(own).size !== own.length || id === 'new' && (!mine || !newId)) return null;
 +    if (h && !mine) drop(d, slot, now);   // 기다리던 캐릭터가 아닌 다른 캐릭터로 바뀌었다: 그동안 센 것은 보관
 +    else if (h) { delete d.hold[slot]; count(d); if (h.mix) { d.s[slot] = Object.assign(fresh(h, now, h.mix.id), h.mix); shelve(d, slot, now, true); } }
++    if (heroes) for (const x of ['0', '1', '2']) { if (x == slot) continue; const want = o => o && (o.id === id || own.includes(o.id)), g = d.hold && d.hold[x], live = o => heroes[x] && same(o, heroes[x]);
++      if (want(d.s[x]) && !live(d.s[x])) shelve(d, x, now, true);
++      if (g && want(g.mix)) { const m = g.mix, was = d.s[x]; if (live(g)) delete g.mix; else { delete d.hold[x]; count(d); } d.s[x] = Object.assign(fresh(g, now, m.id), m); shelve(d, x, now, true); if (was) d.s[x] = was; } }
 +    const sat = d.s[slot], stay = sat && sat.id === id && sat.nm === hero.nm, pick = x => { const i = d.old.findIndex(o => o.id === x && o.nm === hero.nm && (now - o.end < BACK || o.keep || mine && h.ids.includes(x))); return i < 0 ? null : d.old.splice(i, 1)[0]; };
 +    const o = stay || id === 'new' ? null : pick(id); if (!stay && id !== 'new' && !o) return null;
 +    const L = own.map(pick); if (L.some(x => !x)) return null;
@@ -138,7 +142,7 @@ diff -ruN a/functions/mastery.js b/functions/mastery.js
    }
    /* 캐릭터 저장이 바뀔 때 서버가 부른다. 지워진 캐릭터의 기록을 떼어 내고 되살아난 캐릭터의 기록은 돌려놓는다. 바뀐 것이 없으면 null
       소식은 늦게, 두 번, 거꾸로 올 수 있고 되살린 칸이 지운 칸과 다를 수도 있다. 그래서 온 순서나 칸 번호가 아니라 시각과 지금 저장으로 정한다:
-@@ -74,20 +110,23 @@
+@@ -74,20 +114,23 @@
       이미 옮겨진 기록에 더 늦은 삭제의 소식이 오면 지운 시각만 뒤로 고친다(7일은 마지막으로 지운 때부터). 앞으로 당기지는 않는다 */
    function saved(doc, before, after, at, cur, newId) {
      const d = read(doc), X = [0, 1, 2]; let ch = false;
@@ -171,7 +175,7 @@ diff -ruN a/functions/mastery.js b/functions/mastery.js
      return ch ? d : null;
    }
    // 저장 b 의 캐릭터로 보이는 이전 기록 가운데 가장 최근 것
-@@ -107,7 +146,8 @@
+@@ -107,7 +150,8 @@
      if (m.nm !== hero.nm || !int(m.lv) || m.lv < hero.lv) return no('wait');
      const d = read(doc), had = d.s[m.slot], hid = had && had.id, r = seat(d, m.slot, hero, now, newId, arc, heroes), isNew = r !== had;
      // 지운 캐릭터가 남긴 묶음(다른 기기에 있던 것)은 새 캐릭터에 더하지 않는다
@@ -181,7 +185,7 @@ diff -ruN a/functions/mastery.js b/functions/mastery.js
      if (m.op == 'get') return { doc: null, out: { ok: true, ...view(r), id: isNew ? '' : r.id } };
      if (m.op == 'seat') return { doc: isNew || !hid ? d : null, out: { ok: true, ...view(r) } };
      if (m.op == 'title') {
-@@ -130,5 +170,5 @@
+@@ -130,5 +174,5 @@
      return { doc: d, out: { ok: true, got, cut: sum - got, ...view(r) } };
    }
    const size = doc => new TextEncoder().encode(JSON.stringify(doc)).length;   // 문서 크기 어림(바이트)
@@ -190,7 +194,7 @@ diff -ruN a/functions/mastery.js b/functions/mastery.js
  });
 diff -ruN a/functions/mastery.same.js b/functions/mastery.same.js
 --- a/functions/mastery.same.js	1970-01-01 00:00:00.000000000 +0000
-+++ b/functions/mastery.same.js	2026-12-30 21:33:25.162881326 +0000
++++ b/functions/mastery.same.js	2026-12-30 22:19:16.420432575 +0000
 @@ -0,0 +1,23 @@
 +/* node mastery.same.js [판 수] [씨앗] : 이름이 모두 같은 캐릭터들을 만들고, 키우고, 지우고, 덮고, 복구할 때 남의 기록이 저절로 이어지지 않는지 본다. 소식은 하루까지 늦고, 두 번 오고, 순서가 바뀐다(LATE=0 이면 늦지 않음)
 +   멈춘 칸은 운영자가 본래 ID로 풀어 준다. 그 캐릭터의 것인 줄 아는 다른 기록이 있으면 own 으로 함께 적고, 찾을 수 없으면 new 로 대신하지 않고 '풀 수 없음'으로 센다
@@ -204,7 +208,7 @@ diff -ruN a/functions/mastery.same.js b/functions/mastery.same.js
 +  const recs = d => [...Object.values(d.s), ...d.old, ...Object.values(d.hold || {}).filter(h => h.mix).map(h => h.mix)], of = id => C.find(c => c.ids.has(id)), was = r => [].concat(r.was || []);
 +  /* 캐릭터마다의 수: 기록 하나하나가 한 캐릭터의 것이고, 합쳐진 ID(was)도 모두 그 캐릭터의 것이어야 한다 */const mixed = d => recs(M.read(d)).some(r => { const c = of(r.id); return was(r).some(x => (of(x) || c) !== c); });
 +  /* 운영자: 그 캐릭터의 본래 ID 로. 같은 캐릭터가 이미 두 기록으로 세어졌으면(소식보다 먼저 접속함) 나머지는 own 으로 확인해 준다. 센 적이 없을 때만 new */
-+  const fix = s => { const c = slots[s], here = recs(M.read(doc)).filter(r => c.ids.has(r.id)).map(r => r.id), id = here.includes(c.rec) ? c.rec : here[0] || (c.k ? '' : 'new'), own = here.filter(x => x !== id), go = () => id && M.revive(doc, s, hv(c), id, now, nid, own), d = go(); if (!d) { stuck++; return; } doc = cp(d); c.rec = doc.s[s].id; c.ids.add(c.rec); if (own.length) part++;
++  const fix = s => { const c = slots[s], here = recs(M.read(doc)).filter(r => c.ids.has(r.id)).map(r => r.id), id = here.includes(c.rec) ? c.rec : here[0] || (c.k ? '' : 'new'), own = here.filter(x => x !== id), go = () => id && M.revive(doc, s, hv(c), id, now, nid, own, slots.map(hv)), d = go(); if (!d) { stuck++; return; } doc = cp(d); c.rec = doc.s[s].id; c.ids.add(c.rec); if (own.length) part++;
 +    if (mixed(doc)) { moved++; ex = ex || { g, log, 옮겨감: 1, id, own, doc }; } /* 같은 명령을 한 번 더: 더해지는 것이 없어야 한다 */const z = recs(M.read(doc)).reduce((a, r) => a + r.k[1], 0), d2 = id !== 'new' && go(); if (d2 && recs(M.read(d2)).reduce((a, r) => a + r.k[1], 0) !== z) redo++; };
 +  const kill = (s, n) => { const c = slots[s]; const w0 = cp(doc); for (let z = 0; z < 2; z++) { const r = M.handle(doc, hv(c), { op: 'add', slot: s, nm: '같은이름', lv: c.lv, id: '', sid: 'samesame1', seq: ++cn, add: [0, n, 0, 0, 0] }, now, nid, null, slots.map(hv)); if (r.doc) doc = cp(r.doc); if (r.out.hold) { holds++; log.push('멈춤'); fix(s); continue; } if (!r.out.ok) return; if (C.some(o => o !== c && o.ids.has(r.out.id))) { /* 이름, 레벨, 직업, HP 기록이 모두 같거나, 삭제 소식이 아직 오지 않았고 옛 캐릭터가 자란 것과 모순되지 않는 경우: 1판이 가진 정보로는 알 수 없다. 따로 센다 */const w = w0.s[s]; if (w && w.id === r.out.id && M.kin && M.kin(w, hv(c)) && (c.lv === w.lv || ev.length && c.lv >= w.lv)) { one++; miss = true; return; } wrong++; ex = ex || { g, log, c, id: r.out.id, was: w0, slots: slots.map(hv), C: C.map(o => [o.rec, o.lv, o.del]), ev }; miss = true; } c.rec = r.out.id; c.ids.add(c.rec); c.k += r.out.got; return; } };
 +  for (let i = 0; i < 16 && !miss; i++) { now += 1 + I(DAY / 3); ev = ev.filter(e => e.at + DAY > now || (say(e), late++, false)); const s = I(3), c = slots[s], q = R();
@@ -217,7 +221,7 @@ diff -ruN a/functions/mastery.same.js b/functions/mastery.same.js
 +console.log(JSON.stringify({ 판: N, 끝까지: auto, 멈춤: holds, 늦은소식: late, '남의 기록이 이어짐': wrong, '모든 표시가 같아 알 수 없음': one, '처치 수의 합이 다름(사라지거나 두 번 셈)': sum, '캐릭터마다의 처치 수가 다름': off, '운영자가 풀 때 남의 기록과 섞임': moved, '같은 명령을 다시 하면 더해짐': redo, '운영자가 두 기록을 확인해 합침': part, '풀 수 없음': stuck })); if (ex) console.log(JSON.stringify(ex).slice(0, 3500)); process.exit(wrong || sum || off || stuck || moved || redo ? 1 : 0);
 diff -ruN a/functions/mastery.test.js b/functions/mastery.test.js
 --- a/functions/mastery.test.js	2026-12-30 21:33:25.160903572 +0000
-+++ b/functions/mastery.test.js	2026-12-30 21:33:25.162534105 +0000
++++ b/functions/mastery.test.js	2026-12-30 22:19:16.420402120 +0000
 @@ -20,7 +20,7 @@
  { let d = null, k = 0; for (let i = 1; i <= 120; i++) { const x = add(d, [0, 0, 0, 25, 0], i, S1, T + i * 5 * MIN); d = x.d; k = x.k[3]; } ok('5분에 25마리씩 10시간은 하나도 잘리지 않음', k === 3000); }
  { let d = add(null, [1, 0, 0, 0, 0], 1).d; const x = add(d, [0, 6000, 0, 0, 0], 2, S1, T + 200 * MIN); ok('인터넷이 끊겨 모아 보낸 6,000마리도 받음', x.got === 6000); }
@@ -243,7 +247,7 @@ diff -ruN a/functions/mastery.test.js b/functions/mastery.test.js
  // 마지막 묶음을 1레벨에 보낸 뒤 레벨이 올라 지워진 캐릭터 (캐릭터 이전 시험에서 찾음)
  { const T = 1.8e12, up = { nm: '늦오름', lv: 5 }, d = M.saved(add(null, [0, 7, 0, 0, 0], 1, S1, T, { nm: '늦오름', lv: 1 }).d, [up, null, null], [null, null, null], T + MIN), id = d.old[0].id;
    const b = add(d, [0, 1, 0, 0, 0], 1, S2, T + 2 * MIN, up); ok('1레벨에 마지막 묶음을 보내고 5레벨에 지웠어도 복구하면 이어짐', d.old[0].lv === 5 && b.id === id && b.k[1] === 8); }
-@@ -73,4 +80,26 @@
+@@ -73,4 +80,30 @@
  ok('칭호 이름 규칙', M.TITLES[11] === '단검을 든 모험가' && M.TITLES[15] === '지팡이를 든 모험가' && M.TITLES[24] === '활이 손에 익은 모험가' && M.TITLES[25] === '지팡이가 손에 익은 모험가');
  ok('칭호 이름은 모두 있음', [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 90].every(i => M.TITLES[i]));
  ok('저장에서 캐릭터 읽기', heroOf(JSON.stringify({ v: 2, slots: [null, { nm: '둘', lv: 3 }, null] }), 1).nm === '둘' && heroOf('깨짐', 0) === null && heroOf(JSON.stringify({ nm: '옛', lv: 7 }), 0).lv === 7);
@@ -265,6 +269,10 @@ diff -ruN a/functions/mastery.test.js b/functions/mastery.test.js
 +  ok('같은 확인을 다시 해도 더해지지 않고, 새 기록으로 대신하지도 않음', M.revive(c(m), 0, A, ia, T0 + 1, nope, [ib]) === null && M.revive(c(m), 0, A, ib, T0 + 1, nope) === null);
 +  ok('나중에 확인해도 됨: 석 달 뒤에도 떼어 둔 기록이 남아 있음', (x => x && x.s[0].k[1] === 26 && !x.old.some(o => o.id === ib))(M.revive(M.revive(c(D0), 0, A, ia, T0, nope), 0, A, ia, T0 + 90 * 864e5, nope, [ib])));
 +  ok('없는 ID, 다른 이름의 ID, 같은 ID 두 번은 거절하고 아무것도 바꾸지 않음', ['없음'].every(x => M.revive(c(D0), 0, A, x, T0, nope) === null) && M.revive(c(D0), 0, A, ia, T0, nope, ['없음']) === null && M.revive(c(D0), 0, A, ia, T0, nope, [ia]) === null && M.revive(c(D0), 0, A, ia, T0, nope, [ib, ib]) === null && M.revive(c(D0), 0, { ...A, nm: '남' }, ia, T0, nope) === null);
++  /* 고른 기록이 아직 다른 칸에 있음 */ const D2 = c(D0); D2.old = D2.old.filter(o => o.id !== ia); D2.s[2] = { ...D0.old.find(o => o.id === ia), on: 1, tk: 600, q: {} }; delete D2.s[2].end;
++  ok('지운 소식이 늦어 옛 칸에 남아 있는 기록도 고유 ID로 데려옴', (x => x && x.s[0].id === ia && x.s[0].k[1] === 15 && !x.s[2] && x.old.some(o => o.id === ib && o.k[1] === 11) && tot(x) === tot(D2))(M.revive(c(D2), 0, A, ia, T0, nope, [], [A, null, null])));
++  ok('그 칸에 지금 그 캐릭터가 살아 있으면 쓰는 중인 기록이라 거절', M.revive(c(D2), 0, A, ia, T0, nope, [], [A, null, A]) === null);
++  ok('다른 멈춘 칸에서 센 기록도 고유 ID로 데려오고, 그 칸은 멈춘 채로 남음', (x => x && x.s[2].id === ib && x.s[2].k[1] === 11 && x.hold[0] && !x.hold[0].mix && x.hc === 1 && tot(x) === all0)(M.revive(c(D0), 2, B, ib, T0, nope, [], [A, null, B])));
 +  /* 소식보다 먼저 접속해 새 ID로 센 뒤 복구 소식이 옴: 후보가 하나뿐이어도 저절로 더하지 않는다 */
 +  const g0 = { v: 1, s: { 0: { id: 'x', born: T0, on: T0, nm: A.nm, lv: 5, cl: 'squire', hp: A.hp, k: [0, 7, 0, 0, 0], sel: 0, tk: 600, at: T0, q: { samesame1: [3, T0] } } }, old: [{ id: 'a', born: 1, nm: A.nm, lv: 5, cl: 'squire', hp: A.hp, k: [0, 50, 0, 0, 0], sel: 0, at: 1, end: T0 - 9e6 }], ar: 0 }, g1 = M.saved(g0, [null, null, null], [A, null, null], T0 - 1, [A, null, null], nope);
 +  ok('이미 세고 있던 기록에 옛 기록을 저절로 더하지 않음', !g1 || !Object.values(g1.s).some(x => x.k[1] === 57) && tot(g1) === 57);
@@ -272,7 +280,7 @@ diff -ruN a/functions/mastery.test.js b/functions/mastery.test.js
  console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 diff -ruN a/functions/masterycall.js b/functions/masterycall.js
 --- a/functions/masterycall.js	2026-12-30 21:33:25.160817424 +0000
-+++ b/functions/masterycall.js	2026-12-30 21:33:25.162515986 +0000
++++ b/functions/masterycall.js	2026-12-30 22:19:16.420386512 +0000
 @@ -7,20 +7,20 @@
  function heroOf(raw, slot) {
    let o = null; try { o = JSON.parse(raw || 'null'); } catch (e) { return null; }
@@ -349,7 +357,7 @@ diff -ruN a/functions/masterycall.js b/functions/masterycall.js
 -    await write(t, db, uid, d, now, a.exists && a.ref); return true;
 +    const [s, r, ...A] = await t.getAll(db.doc(`saves/${uid}`), db.doc(`mastery/${uid}`), ...[...new Set([id, ...own])].map(x => box(db, uid).doc(x))); if (!r.exists) return false;
 +    const cur = M.read(r.data()), L = A.filter(a => a.exists); for (const a of L) { const { ne, ...o } = a.data(); cur.old.push(o); cur.ar = Math.max(0, cur.ar - 1); }
-+    const d = M.revive(cur, slot, heroOf(s.exists && s.data().data, slot), id, now, newId, own); if (!d) return false;
++    const d = M.revive(cur, slot, heroOf(s.exists && s.data().data, slot), id, now, newId, own, [0, 1, 2].map(i => heroOf(s.exists && s.data().data, i))); if (!d) return false;
 +    await write(t, db, uid, d, now, L.map(a => a.ref)); return true;
    });
  }

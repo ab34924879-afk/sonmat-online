@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/bgm/new_*`, 아래 항목)을 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -306,3 +306,33 @@
 | mobcast/mob_void_1_r6.wav | 몬스터 마법: 공허 | 9401d669157eab963718429b0112f920491be7d21eb06a297998b14a0c489326 |
 | mobcast/mob_void_2_r6.wav | 몬스터 마법: 공허 | 406aae759b1ea56af42de39bef53f75fb36e1ff3c69a3622caa0f3e48654ed2b |
 | mobcast/mob_void_3_r6.wav | 몬스터 마법: 공허 | bee130ec6451707c70467970a40312d4d109100eadff36f88d93bb7f63930de5 |
+
+## 견습 남녀와 남자 기사의 맞는 목소리 (audio/hero/i, 빌드 714) · AI로 합성한 음성
+
+**이 목소리는 사람이 녹음한 것이 아니라 AI가 만든 음성입니다.** CC0가 아닙니다. 운영자가 이 세 인물에 한해 허용했습니다(2026-12-30).
+
+- 만든 곳: ChatGPT의 소리 만들기 기능(Sound). 2026-12-30 21:23 무렵(한국 시각), 팔마리온 사운드 GPT가 인물마다 18초씩 만들었습니다.
+- 만든 방법: 글로 설명한 가상의 성인 인물 세 명. GPT의 기록에 따르면 실존 인물이나 배우를 흉내 내라는 요청과 참고 음성은 없었습니다. 입력한 글과 원본의 해시는 공유 폴더의 사운드 메모에 있습니다. 당시 화면 캡처는 남아 있지 않습니다.
+- 이용 조건(2026-12-30 확인): [이용약관](https://openai.com/policies/terms-of-use/)은 결과물을 이용자의 것으로 정하고, 사람이 만든 것처럼 알리지 못하게 합니다. [서비스 약관](https://openai.com/policies/service-terms/)이 비상업용으로 제한하는 것은 음성 대화 기능의 소리이며, 이 파일은 [소리 만들기 기능](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex)으로 만들어 해당하지 않는다고 판단했습니다.
+- 편집: 필요한 부분만 자르고 음량을 맞췄습니다. Claude가 원본에서 다시 편집해 같은 결과가 나오는 것을 확인한 뒤 앞뒤를 조금 더 잘랐습니다.
+
+| 파일 | sha256 |
+| --- | --- |
+| hero/i/knight_m_heavy1.wav | e22ae5be1905a346911e301f6f3a84293ee70412342f6f37ab5f56534512ade0 |
+| hero/i/knight_m_heavy2.wav | ff947fd4e63cd83061591c7ee99fce95974f8a8fc85d8def866eb6ed2e2735a9 |
+| hero/i/knight_m_light1.wav | 36690ecfacb84a293efe174a885ef5c62fa4598b545f1ebb1abe643ad4d27752 |
+| hero/i/knight_m_light2.wav | 5c907f6995d38089b54d28207e7ba8203ca6be4af5383d333280957b22c8a2e3 |
+| hero/i/knight_m_light3.wav | ce8a5b2a6fe407ca3347fdb8099075111187ebb198cc3a6a977ef70ec03a1bdf |
+| hero/i/knight_m_light4.wav | 9ea45af6de960e40a08af9a1a9c4460cd36ec04572cbc0c9c89cd3972fbe1251 |
+| hero/i/squire_f_heavy1.wav | 427090e4cdc84b8492126dd14ebca7ba0574b0651fdece8deca566fdb37c6212 |
+| hero/i/squire_f_heavy2.wav | 9fc5a67d0d25ed6fac1b324f68e65834bd5eb3b3194442505308279d13892897 |
+| hero/i/squire_f_light1.wav | b872489cb5f5f1b4233e00384347c427ec62bc68d8237949877f93c873395cee |
+| hero/i/squire_f_light2.wav | 1c2d5e6f406490dd264271afcbded50596963504b429177f0a9ad543627396b2 |
+| hero/i/squire_f_light3.wav | c4004551fa5c2860074fe4921d686e841d39a42ce0b16d86c4a535af76da4de6 |
+| hero/i/squire_f_light4.wav | 190ed429a270484161c518adf7b7f7b19000d24b33efcf1dd4154c111dab59a3 |
+| hero/i/squire_m_heavy1.wav | 53b183847f6e44bd73c774bbeac8bca0849cb6e99e3ef10e6486aae98a959d9e |
+| hero/i/squire_m_heavy2.wav | 90e38c517f13add0ccd2be5b60392884221bbc802d3d70bfdc9dcb8093e5d455 |
+| hero/i/squire_m_light1.wav | f44ba22c1b964666076a6f3e70e7106d466f1eb2c059d59b22b21ce2b13aeb3c |
+| hero/i/squire_m_light2.wav | fd49affabec72ce35a02638bd2496b8c8a894d4a3787d7e41fb98c0f6f309d5c |
+| hero/i/squire_m_light3.wav | 791feb9c5e15313872582a13dfc7999022a5a208d8d1cbd684d50bf6d051a32b |
+| hero/i/squire_m_light4.wav | 984c8b670ac5e53b2c3fdffe31ff9ca408cccd034368b3feb8e37c007eab87d9 |

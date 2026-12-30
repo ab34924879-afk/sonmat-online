@@ -10,7 +10,7 @@ const KIND={small:'goblin miner dwarf mushr fcraid',human:'dknight dknight2 dlor
   undead:'zombie zombie2 ghoul ghoul2 ighoul mummy bogm',bone:'skel skel2 skull skull2 gskel',stone:'gargo igargo sgolem rgolem mgolem tgolem ogolem iglem',metal:'igolem fcauto bscorp',
   insect:'spider vspider ispider scorp kscorp sworm',slime:'slime bslime lslime',spirit:'wraith wraith2 iwraith gwraith',bow:'',bolt:'',fire:''},OF={};
 for(const k in KIND)for(const t of KIND[k].split(' '))if(t)OF[t]=k;
-const HERO=['squire_m','squire_f','knight_m','knight_f','elf_m','elf_f','mage_m','mage_f'],TAKES=['light1','light2','light3','light4','heavy1','heavy2'];
+const /* set i (2026-12-30): synthetic voices of made-up characters, allowed by the operator for these three only; ?vo=h: the recorded ones before */HERO=['squire_m','squire_f','knight_m','knight_f','elf_m','elf_f','mage_m','mage_f'],TAKES=['light1','light2','light3','light4','heavy1','heavy2'];
 /* what each later set brings; anything else comes from the set before it */
 const NEW={d:{bear:'123',undead:'123',bow:'123',bone:'2',stone:'23',fire:'1',giant:'1',boar:'3',knight_m:1,knight_f:1,mage_f:1},e:{bow:'123'},h:{knight_m:1,squire_m:1,squire_f:1},i:{knight_m:1,squire_m:1,squire_f:1}},PREV={i:'h',h:'e',e:'d',d:'c'};
 /* 2026-12-28: the source of undead_d2 could not be confirmed, so a synthesised sound stands in its place */

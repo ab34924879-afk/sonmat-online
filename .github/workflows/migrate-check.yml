@@ -1,0 +1,64 @@
+# 캐릭터 이전 도구의 시험을 빈 Linux와 진짜 Windows에서 돌린다. 가짜 캐릭터와 가상 Firestore만 쓰고, 비밀값과 운영 Firebase는 쓰지 않는다. 시험 가지에서만 돌고 아무것도 배포하지 않는다
+name: 캐릭터 이전 시험
+on:
+  push:
+    branches: [claude/project-thread-aqwzpl]
+    paths: ['test/migrate/**', '.github/workflows/migrate-check.yml']
+permissions:
+  contents: read
+env:
+  GAME_SERVER: 5fdc4ba769b072f878bc67b01e7b1bbf9b1e13ff
+jobs:
+  base:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: { path: tool, persist-credentials: false, sparse-checkout: "test\nfunctions\nfirebase" }
+      - uses: actions/checkout@v4
+        with: { path: game, persist-credentials: false, ref: '${{ env.GAME_SERVER }}', sparse-checkout: "server\nfunctions\nworld\ndata" }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22.24.0' }
+      - run: cd game/server && npm install --ignore-scripts --no-audit --no-fund
+      - name: 숙련 2판
+        run: cd tool && git fetch -q --depth 1 origin 77014f2106a9376e8d4184c9a524ac964847669a && mkdir ../m2 && git archive FETCH_HEAD functions | tar x -C ../m2
+      - name: 시험
+        run: |
+          export SERVER="$PWD/game/server" FN2="$PWD/m2/functions" LOGS="$PWD/logs"
+          if [ "$RUNNER_OS" = Linux ]; then sudo -E env "PATH=$PATH" bash tool/test/migrate/r9/check.sh base
+          else export FAR="$RUNNER_TEMP"; bash tool/test/migrate/r9/check.sh base; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'logs-${{ matrix.os }}', path: logs }
+  fire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tool, persist-credentials: false, sparse-checkout: "test\nfunctions\nfirebase" }
+      - uses: actions/checkout@v4
+        with: { path: game, persist-credentials: false, ref: '${{ env.GAME_SERVER }}', sparse-checkout: "server\nfunctions\nworld\ndata" }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22.24.0' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: cd game/server && npm install --ignore-scripts --no-audit --no-fund
+      - run: mkdir emu && cd emu && npm init -y >/dev/null && npm install --no-audit --no-fund firebase-tools@14.27.0 firebase-admin@13.10.0
+      - name: 숙련 1판(고친 것)과 2판
+        run: |
+          cd tool && for x in 9713a563 77014f21; do git fetch -q --depth 1 origin $(cat test/migrate/r9/commits.txt | grep ^$x) && mkdir ../$x && git archive FETCH_HEAD functions | tar x -C ../$x; done
+          cd ../9713a563 && patch -p1 -s < ../tool/test/migrate/r8/fix/mastery1-hold.patch
+      - name: 시험
+        run: |
+          export SERVER="$PWD/game/server" ADMIN="$PWD/emu/node_modules" FN="$PWD/9713a563/functions" FN2="$PWD/77014f21/functions" LOGS="$PWD/logs" T="$PWD/tool/test/migrate/r9/check.sh"
+          cd emu && echo '{"firestore":{"rules":"r.rules"},"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"},"singleProjectMode":true,"ui":{"enabled":false}}}' > firebase.json
+          echo "rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if false;}}}" > r.rules
+          npx firebase emulators:exec --only firestore --project demo-sonmat "bash $T fire"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: logs-firestore, path: logs }

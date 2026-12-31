@@ -11,4 +11,7 @@ const hero=(o={})=>{const lv=o.lv||1+rnd(39),cls=o.cls||(lv<10?'squire':P(['squi
   for(const z of['w','a','h'])if(rnd(2))s.inv.eq[z]=P(IT.filter(k=>Char.IT(k).slot===z));if(rnd(2))s.store.push('gold:'+(1+rnd(1e6)));if(rnd(2))s.store.push('cons:hp:'+(1+rnd(99)));return Object.assign(s,o)};
 const box=(...h)=>JSON.stringify({v:2,slots:[h[0]||null,h[1]||null,h[2]||null]}),noHp=h=>{delete h.hpA;delete h.hpF;return h},tmp=x=>fs.mkdtempSync(path.join(os.tmpdir(),x)),J=JSON.stringify,wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* 시험용 복사본: 원본과 따로인 명부를 새로 만들어 그 복사본만 연다 */const opened=f=>{const d=new(require('node:sqlite').DatabaseSync)(f);d.exec("UPDATE meta SET v='restored' WHERE k='gate';DELETE FROM meta WHERE k IN('gate_file','gate_epoch')");d.close();fs.rmSync(f+'.book',{force:true});require('../fence').set(f,'open',f+'.book');return f};
-module.exports={opened,T,done,R,rnd,P,IT,gear,hero,box,noHp,tmp,J,wait,SV,Char,GT,OLD};
+/* 분실 기록은 저장소를 연 프로그램을 /proc 으로 확인할 수 있는 Linux에서만 된다. 다른 운영체제에서는 거절이 맞고(r9/platform.js 가 본다), 그 뒤의 단계는 통과도 실패도 아닌 미확인이다.
+   part: 한 토막을 해 보고, 바로 그 거절로 끊기면 미확인 하나로 적는다. Linux에서는 아무것도 감싸지 않는다: 같은 거절이 나와도 그대로 오류다 */
+const LX=process.platform==='linux'&&fs.existsSync('/proc/self/fd'),NOLX=/리눅스에서/,part=(name,fn)=>{if(LX)return fn();const no=e=>{if(!NOLX.test(e&&e.message))throw e;T(name+' (Linux에서만 확인함)',null,e.message.slice(0,120))};try{const r=fn();return r&&r.then?r.catch(no):r}catch(e){no(e)}};
+module.exports={LX,NOLX,part,opened,T,done,R,rnd,P,IT,gear,hero,box,noHp,tmp,J,wait,SV,Char,GT,OLD};

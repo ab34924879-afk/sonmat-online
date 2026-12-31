@@ -1,0 +1,4 @@
+'use strict';
+/* 시험용: Linux에서 Windows의 조건을 흉내 낸다. 게임 서버의 winfs.js(fsync와 ftruncate 규칙, platform=win32)에 /proc 이 없는 것을 더한다. 쓰기: NODE_OPTIONS="-r <절대 경로>/r9/nolinux.js" SERVER=... node ...
+   진짜 Windows를 대신하지 못한다. 실제 복구에 쓰지 않는다 */
+const fs=require('fs'),path=require('path');if(process.platform==='linux'){const real=fs.readFileSync;require(path.resolve(process.env.SERVER)+'/winfs.js');/* winfs.js 는 /proc/self/fdinfo 를 읽어야 하므로 그것만 남긴다 */const gone=p=>typeof p==='string'&&/^\/proc(\/|$)/.test(p)&&!p.startsWith('/proc/self/fdinfo/'),no=(p,k)=>{throw Object.assign(new Error(`ENOENT: no such file or directory, ${k} '${p}'`),{code:'ENOENT',errno:-4058,syscall:k})};const ex=fs.existsSync;fs.existsSync=p=>!gone(p)&&ex(p);for(const k of['readdirSync','statSync','readFileSync','readlinkSync']){const f=fs[k];fs[k]=(p,...a)=>gone(p)?no(p,k):f(p,...a)}}

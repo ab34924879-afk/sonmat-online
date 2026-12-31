@@ -30,7 +30,7 @@ jobs:
       - name: 시험
         run: |
           export SERVER="$PWD/game/server" FN2="$PWD/m2/functions" LOGS="$PWD/logs"
-          if [ "$RUNNER_OS" = Linux ]; then sudo env "PATH=$PATH" "SERVER=$SERVER" "FN2=$FN2" "LOGS=$LOGS" bash tool/test/migrate/r9/check.sh base
+          if [ "$RUNNER_OS" = Linux ]; then sudo env "PATH=$PATH" "SERVER=$SERVER" "FN2=$FN2" "LOGS=$LOGS" GITHUB_ACTIONS=true bash tool/test/migrate/r9/check.sh base
           else export FAR="$RUNNER_TEMP"; bash tool/test/migrate/r9/check.sh base; fi
       - if: always()
         uses: actions/upload-artifact@v4

@@ -16,6 +16,8 @@ def w2():k=os.open('lkposix',os.O_RDWR);fcntl.lockf(k,fcntl.LOCK_EX,20,0)
 child(w1);child(w2)
 b=mk('flock');fcntl.flock(b,fcntl.LOCK_EX);child(lambda:fcntl.flock(os.open('lkflock',os.O_RDWR),fcntl.LOCK_SH))
 c=mk('ofd');fcntl.fcntl(c,37,F(fcntl.F_WRLCK,0,5));fcntl.fcntl(c,37,F(fcntl.F_RDLCK,9,0))
+# 커널이 적는 숫자의 끝값: 한 바이트, 63비트 끝의 바로 앞, 63비트 끝에서 시작
+g=mk('edge');fcntl.lockf(g,fcntl.LOCK_EX,1,80);fcntl.lockf(g,fcntl.LOCK_EX,2,2**63-5);fcntl.lockf(g,fcntl.LOCK_SH,0,2**63-1)
 d=mk('lease');fcntl.fcntl(d,1024,fcntl.F_WRLCK)
 # 빌린 것을 돌려 달라고 하는 중
 signal.signal(signal.SIGIO,signal.SIG_IGN);e=mk('break');fcntl.fcntl(e,1024,fcntl.F_WRLCK);child(lambda:os.open('lkbreak',os.O_RDWR))

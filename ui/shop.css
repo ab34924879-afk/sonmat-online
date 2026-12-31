@@ -71,3 +71,9 @@ html body.touch.dock:not(#_) #shopL .it.sp .qs>*{min-width:40px;min-height:40px;
 #shopOv .pnl{display:flex;flex-direction:column;overflow:hidden}
 #shopOv .pnl>*{flex:none}
 #shopOv #shopL{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+@media(max-width:520px){
+ #shopOv:not([data-kind="store"]) .ph{flex-wrap:wrap;row-gap:4px}
+ #shopOv:not([data-kind="store"]) .ph #shopG{order:1;flex:0 0 100%;min-width:0;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:3px;white-space:normal;overflow-wrap:anywhere}
+ #shopOv:not([data-kind="store"]) .ph #shopX{flex:none;white-space:nowrap}
+}

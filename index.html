@@ -932,7 +932,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* 가로 폰의 캐릭터 만들기 배치 (ui/crwide.css). ?crwide=0 이면 예전 배치 */if(!/[?&]crwide=0\b/.test(location.search)){document.documentElement.classList.add('crw');document.write('<link rel="stylesheet" href="ui/crwide.css?v=1">')}</script>
 <script>/* Character selection R3; ?entry3=0 keeps R2. */if(document.documentElement.classList.contains('e2')&&!/[?&]entry3=0\b/.test(location.search)){document.documentElement.classList.add('e3');document.write('<link rel="stylesheet" href="ui/entry3.css?v=1">')}</script>
 <script>/* 캐릭터 선택창 R3 (ui/entry4*.css, js). ?entry4=0 이면 이전 선택창, ?slots=3 이면 세 칸 */if(document.documentElement.classList.contains('e3')&&!/[?&]entry4=0\b/.test(location.search)){const C=document.documentElement.classList;C.add('e4');document.write('<link rel="stylesheet" href="ui/entry4.css?v=5"><script src="ui/entry4.js?v=8"><\/script>');if(!/[?&]slots=3\b/.test(location.search))C.add('slots2');C.add('r2');document.write('<link rel="stylesheet" href="ui/entry4-font.css?v=1"><link rel="stylesheet" href="ui/entry4-r2.css?v=2"><script src="ui/entry4-r2.js?v=2"><\/script>')}</script>
-<link rel="stylesheet" href="ui/shop.css?v=698"><!-- b598 상점 가격 칸 -->
+<link rel="stylesheet" href="ui/shop.css?v=731"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=608"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <link rel="stylesheet" href="ui/shopcmp.css?v=659"><!-- b659 상점 비교 한 줄 -->
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
@@ -11910,22 +11910,27 @@ $('bankNo').onclick=()=>{SND.play('click');closeBank()};$('bankOk').onclick=bank
 const QB={t:null,k:null};
 const qInfo=()=>{if(QB.t=='c'){const c=CONS[QB.k];return{name:c.name,price:c.price,ic:cicon(QB.k),own:`보유 ${c.get()}${QB.k=='ticket'||QB.k=='aticket'?'장':'개'}`,max:Math.max(0,Math.min(999,Math.floor(P.gold/c.price)))}}
   const it=ITEMS[QB.k],room=Math.max(0,BAG_MAX-INV.bag.length);return{name:it.name,price:it.price,ic:icon(QB.k),own:`가방 빈칸 ${room}`,max:Math.max(0,Math.min(room,Math.floor(P.gold/it.price))),room}};
-function qtyDraw(){const f=qInfo(),v=$('qtyV');let n=Math.floor(+v.value)||1;n=Math.max(1,Math.min(999,n));v.value=n;
+function qtyDraw(){if(!QB.t)return;const f=qInfo(),v=$('qtyV'),n=Number(v.value);QB.shown=null;
+  if(!v.value||!Number.isInteger(n)||n<1||n>999){$('qtyT').textContent='';$('qtyT').className='';$('qtyOk').disabled=true;return}
+  QB.shown={t:QB.t,k:QB.k,n,price:f.price};
   $('qtyIc').innerHTML=f.ic;$('qtyN').textContent=f.name;$('qtyN').className=QB.t=='i'?'gn':'';$('qtyP').textContent=`개당 ${won(f.price)} 금화 · ${f.own} · 보유 금화 ${won(P.gold)}`;
   const tot=f.price*n,bad=P.gold<tot?'금화가 부족해요':(QB.t=='i'&&n>f.room)?'가방 칸이 부족해요':'';
   $('qtyT').innerHTML=`<span>${n}개 합계</span><b>${COIN}${won(tot)}</b>${bad?`<small>${bad}</small>`:''}`;$('qtyT').className=bad?'bad':'';$('qtyOk').disabled=!!bad}
 function openQty(t,k,n=1){if(t=='i'&&!shopCanBuy(k,$('shopOv').dataset.kind)){shopUnavailable();return}QB.t=t;QB.k=k;$('qtyV').value=n;$('qtyBox').hidden=false;SND.play('click');qtyDraw()}
 function closeQty(){$('qtyBox').hidden=true;QB.t=null}
 $('qtyBox').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-qd]');if(e.target==$('qtyBox')){closeQty();return}if(!b)return;SND.play('click');const v=$('qtyV');
-  v.value=b.dataset.qd=='max'?Math.max(1,qInfo().max):Math.max(1,(Math.floor(+v.value)||1)+ +b.dataset.qd);qtyDraw()});
-$('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
+  v.value=b.dataset.qd=='max'?Math.max(1,qInfo().max):Math.min(999,Math.max(1,(Math.floor(+v.value)||1)+ +b.dataset.qd));qtyDraw()});
+$('qtyV').addEventListener('input',qtyDraw);$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key=='Enter'){e.preventDefault();if(!e.repeat)$('qtyOk').click()};if(e.key=='Escape')closeQty()});
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
 function buyN(t,k,n){const kind=$('shopOv').dataset.kind;if(t=='i'&&!shopCanBuy(k,kind)||t=='c'&&CONS_HOLD.has(k)){shopUnavailable();closeQty();return}const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n;
   if(P.gold<cost){toast('금화가 부족합니다');return}
   if(t=='c'){P.gold-=cost;f.add(n);log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
   else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
   delete SN[t+':'+k];SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)}
-$('qtyOk').onclick=()=>buyN(QB.t,QB.k,Math.max(1,Math.floor(+$('qtyV').value)||1));
+$('qtyOk').onclick=()=>{if(!QB.t||$('qtyBox').hidden||uiOpen!='shopOv')return;
+  const q=QB.shown,n=Number($('qtyV').value);
+  if(!q||q.t!==QB.t||q.k!==QB.k||q.n!==n||q.price!==qInfo().price||$('qtyOk').disabled){qtyDraw();return}
+  buyN(q.t,q.k,n)};
 for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;PK={};sellArm='';SN={};SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
 
 /* ---------- shop interiors: walk to the door, it swings open, and you step inside to meet the keeper ---------- */

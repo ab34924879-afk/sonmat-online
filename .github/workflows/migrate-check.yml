@@ -30,7 +30,7 @@ jobs:
       - name: 시험
         run: |
           export SERVER="$PWD/game/server" FN2="$PWD/m2/functions" LOGS="$PWD/logs"
-          if [ "$RUNNER_OS" = Linux ]; then sudo -E env "PATH=$PATH" bash tool/test/migrate/r9/check.sh base
+          if [ "$RUNNER_OS" = Linux ]; then sudo env "PATH=$PATH" "SERVER=$SERVER" "FN2=$FN2" "LOGS=$LOGS" bash tool/test/migrate/r9/check.sh base
           else export FAR="$RUNNER_TEMP"; bash tool/test/migrate/r9/check.sh base; fi
       - if: always()
         uses: actions/upload-artifact@v4
@@ -56,9 +56,10 @@ jobs:
       - name: 시험
         run: |
           export SERVER="$PWD/game/server" ADMIN="$PWD/emu/node_modules" FN="$PWD/9713a563/functions" FN2="$PWD/77014f21/functions" LOGS="$PWD/logs" T="$PWD/tool/test/migrate/r9/check.sh"
-          cd emu && echo '{"firestore":{"rules":"r.rules"},"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"},"singleProjectMode":true,"ui":{"enabled":false}}}' > firebase.json
+          cd emu && echo '{"firestore":{"rules":"r.rules"},"database":{"rules":"d.json"},"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"},"database":{"port":9000,"host":"127.0.0.1"},"auth":{"port":9099,"host":"127.0.0.1"},"singleProjectMode":true,"ui":{"enabled":false}}}' > firebase.json
           echo "rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if false;}}}" > r.rules
-          npx firebase emulators:exec --only firestore --project demo-sonmat "bash $T fire"
+          echo '{"rules":{".read":false,".write":false}}' > d.json; bad=0
+          for x in twice:r8 revive:r5 hold:r8 mst:r8 apply:r6; do npx firebase emulators:exec --only firestore,auth,database --project demo-sonmat "bash $T fire ${x%:*} ${x#*:}/${x%:*}.js" || bad=1; done; exit $bad
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: logs-firestore, path: logs }

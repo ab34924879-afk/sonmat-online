@@ -11854,7 +11854,7 @@ function renderShop(kind){
 const COINIC='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="29" rx="13" ry="6" fill="#8a5a12"/><ellipse cx="20" cy="26" rx="13" ry="6" fill="#e0a52e" stroke="#6b430b"/><ellipse cx="20" cy="21" rx="13" ry="6" fill="#c98a1e" stroke="#6b430b"/><ellipse cx="20" cy="16" rx="13" ry="6" fill="#ffd45e" stroke="#6b430b"/><ellipse cx="20" cy="16" rx="8" ry="3.4" fill="none" stroke="#b77a16" stroke-width="1.4"/></svg>';
 // Keep keyboard navigation inside the visible quantity picker.
 window.addEventListener('keydown',e=>{
-  if(uiOpen!=='shopOv'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  if(uiOpen!=='shopOv'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.keyCode===229)return;
   const box=!$('bankBox').hidden?$('bankBox'):!$('qtyBox').hidden?$('qtyBox'):null;
   if(!box)return;
   if(e.key!=='Tab'){
@@ -11902,7 +11902,7 @@ $('bankV').addEventListener('input',e=>{
   while(i>0&&tail>0)if(v.value[--i]!==',')tail--;
   if(i>0&&v.value[i-1]===','&&e.inputType==='deleteContentBackward')i--;
   v.setSelectionRange(i,i);
-});$('bankV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')bankPick();if(e.key=='Escape')closeBank()});
+});$('bankV').addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key=='Enter')bankPick();if(e.key=='Escape')closeBank()});
 $('bankNo').onclick=()=>{SND.play('click');closeBank()};$('bankOk').onclick=bankPick;
 /* quantity picker: shop buttons open this box; nothing is bought until 구매 is pressed */
 const QB={t:null,k:null};
@@ -11916,7 +11916,7 @@ function openQty(t,k,n=1){if(t=='i'&&!shopCanBuy(k,$('shopOv').dataset.kind)){sh
 function closeQty(){$('qtyBox').hidden=true;QB.t=null}
 $('qtyBox').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-qd]');if(e.target==$('qtyBox')){closeQty();return}if(!b)return;SND.play('click');const v=$('qtyV');
   v.value=b.dataset.qd=='max'?Math.max(1,qInfo().max):Math.max(1,(Math.floor(+v.value)||1)+ +b.dataset.qd);qtyDraw()});
-$('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
+$('qtyV').addEventListener('input',()=>{const v=$('qtyV');if(v.value==='')return;qtyDraw()});$('qtyV').addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key=='Enter')$('qtyOk').click();if(e.key=='Escape')closeQty()});
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
 function buyN(t,k,n){const kind=$('shopOv').dataset.kind;if(t=='i'&&!shopCanBuy(k,kind)||t=='c'&&CONS_HOLD.has(k)){shopUnavailable();closeQty();return}const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n;
   if(P.gold<cost){toast('금화가 부족합니다');return}

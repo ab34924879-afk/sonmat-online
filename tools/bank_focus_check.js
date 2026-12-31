@@ -1,4 +1,4 @@
-/* 수량 창 초점 시험 (B-351): 창고와 구매 수량 창이 떠 있을 때 Tab과 Shift+Tab이 뒤쪽 화면으로 새지 않고, Enter가 뒤쪽 단추를 눌러 다른 금액을 옮기지 않는지.
+/* 수량 창 초점 시험 (B-351, B-352): 창고와 구매 수량 창이 떠 있을 때 Tab과 Shift+Tab이 뒤쪽 화면으로 새지 않고, Enter가 뒤쪽 단추를 눌러 다른 금액을 옮기지 않는지.
    쓰는 법: NODE_PATH=$(npm root -g) node tools/bank_focus_check.js [게임 폴더]. 로컬 파일만 쓰고 바깥 연결은 막음 */
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));let ng=0;const T=(n,ok,v)=>{if(!ok)ng++;console.log((ok?'통과 ':'실패 ')+n+' '+JSON.stringify(v))};
 const TY={'.js':'text/javascript','.css':'text/css','.html':'text/html'},K="requestAnimationFrame(loop);\n$('nameIn').value";
@@ -22,4 +22,9 @@ const html=fs.readFileSync(root+'/index.html','utf8').replace(K,()=>"requestAnim
   await go([]);await p.evaluate(()=>{const e=[...document.querySelectorAll('#shopOv button')].find(e=>!e.closest('#bankBox')&&!e.closest('#qtyBox')&&e.getClientRects().length);e&&e.focus()});const out=!await inside('bankBox');await p.keyboard.press('Enter');await p.waitForTimeout(200);
   T(nm+' 뒤쪽에 초점이 있을 때 Enter는 돈을 옮기지 않고 칸으로 돌아옴',out&&await inside('bankBox')&&(await gold()).join()=='30000,30000',await gold());
   await go([]);await p.keyboard.press('Enter');await p.waitForTimeout(200);await p.locator('#bankGo').click();await p.waitForTimeout(300);const g=await gold();T(nm+' 200을 고르고 옮기면 정확히 200만',g[0]==30000+sg*200&&g[1]==30000-sg*200,g);await ev(`closeBank();1`)}
+ /* 한글 조합 중의 Enter와 Esc는 글자를 끝내는 키라 거래나 닫기로 이어지면 안 됨 (B-352) */
+ const comp=(id,key)=>p.evaluate(([id,key])=>{const e=document.getElementById(id);e.focus();e.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,isComposing:true}))},[id,key]),shown=id=>p.evaluate(id=>!document.getElementById(id).hidden,id);
+ await ev(`P.gold=P.bank=30000;openBank('in');1`);await p.locator('#bankV').fill('2');await comp('bankV','Enter');await comp('bankV','Escape');T('창고 창: 조합 중 Enter, Esc로 고르거나 닫히지 않음',await shown('bankBox'),await gold());await ev('closeBank();1');
+ await ev(`closeUI();openShop0(NPCS.find(n=>n.kind=='potion'));openQty('c',Object.keys(CONS).find(k=>CONS[k].price>0&&!CONS_HOLD.has(k)),2);1`);const q0=await shown('qtyBox'),g0=await ev('P.gold');await comp('qtyV','Enter');await comp('qtyV','Escape');T('구매 창: 조합 중 Enter, Esc로 사거나 닫히지 않음',q0&&await shown('qtyBox')&&g0==await ev('P.gold'),[g0,await ev('P.gold')]);
+ await p.locator('#qtyV').focus();await p.keyboard.press('Enter');await p.waitForTimeout(200);T('구매 창: 보통 Enter는 그대로 삼',await ev('P.gold')<g0,[g0,await ev('P.gold')]);
  T('페이지 오류 없음',!errs.length,errs.slice(0,3));console.log(ng?ng+'가지 실패':'모두 통과');await b.close();s.close();process.exit(ng?1:0)})();

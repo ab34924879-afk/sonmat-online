@@ -53,7 +53,7 @@ module.exports=class Room{
   leave(h,lost){if(h.ch&&!lost){this.dirty.add(h);this.persist()}this.release(h,true);this.heroes.delete(h.uid);for(const o of this.heroes.values())o.fw.delete(h);for(const m of this.live)if(m.tgt===h)m.tgt=null;this.people.set(h.uid,Object.assign(h.spot(),{t:Date.now(),pty:h.pty,ptyT:h.ptyT,ptyN:h.ptyN,hpP:h.hpP,n:h.look.n||'',c:h.P.cls,l:h.P.lv,owed:h.owed,awards:h.awards,awardN:h.awardN,hitSeq:h.hitSeq}));this.log('leave',{u:h.uid})}
   /* 이 유저의 엔진이 움직이던 몬스터를 내려놓는다 */
   release(h,gone){if(gone){for(const m of h.mobs.concat(h.out||[]))if(!m.own||m.own===h)this.unown(m);h.out=null}else for(const m of h.mobs){m.act=null;m.jz=0;m.own=null;m.wait=this.tickN;(h.out=h.out||[]).push(m)}h.mobs=[];h.eproj.length=0;for(const m of this.live)if(m.tgt===h)m.tgt=null}
-  unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
+  unown(m){const s=m._sp;if(s){m._side=[s.px,s.py];m._sp=undefined/* delete로 지우면 그 몬스터가 메모리를 몇 배로 쓰는 꼴로 남는다 */}m.own=null;if((m.jz||0)>0)m.jz=0;if(m.act)m.act=null}
   /* ---------- 누가 누구를 쫓나 ----------
      먼저 때린 유저를 쫓는다. 다른 유저가 준 피해가 1.3배를 넘으면 그쪽으로 돌아선다 */
   /* 돌아가며 낫는 몬스터: 누가 얼마나 깎았는지는 나은 만큼씩만 잊고, HP가 가득 차면 다 잊는다. 바로 잊으면 높은 유저가 거의 잡아 놓고 떠난 몬스터를 낮은 유저가 한 대 치고 전부 받는다 */
@@ -117,7 +117,7 @@ module.exports=class Room{
   pick(h,id){const d=this.drops.get(id),no=w=>{this.reject(h,'pick',w,{id});h.send({k:'nopick',id})};if(!d)return no('없는 물건');if(!h.alive||d.lay!==h.P.lay||hyp(d.x-h.P.x,d.y-h.P.y)>PICK+.6)return no('너무 먼 물건');if(!d.us.includes(h.uid)&&this.time-d.t<OWN)return no('다른 유저의 물건');
     if(h.ch&&!h.ch.room(d))return no('가방이 가득 찼어요');this.lose(id,h.ch?h:null);this.log('pick',{id,u:h.uid,it:d.it||d.k,c:d.n});this.award(h,{d:{k:d.k,n:d.n,g:d.g,it:d.it,rr:d.rr},id})}
   /* ---------- 다시 태어나기 ---------- */
-  spawn(m){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,act:null,ak:0,jz:0,hs:0,cd:0,slowU:0,j2r:0,path:null,slide:null,push:null,enr:false,_enr:0,skCd:undefined,sw:0,stuck:0,dm:null,dmT:null,tgt:null,fresh:1,life:m.life+1});delete m._sp;m._side=null;this.put(m);this.deadL.delete(m);this.log('spawn',{m:m.sid,type:m.type,l:m.life,x:m.x,y:m.y})}
+  spawn(m){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1,act:null,ak:0,jz:0,hs:0,cd:0,slowU:0,j2r:0,path:null,slide:null,push:null,enr:false,_enr:0,skCd:undefined,sw:0,stuck:0,dm:null,dmT:null,tgt:null,fresh:1,life:m.life+1});m._sp=undefined;m._side=null;this.put(m);this.deadL.delete(m);this.log('spawn',{m:m.sid,type:m.type,l:m.life,x:m.x,y:m.y})}
   clear(m,r){for(const h of this.heroes.values())if(h.P.lay===m.lay&&hyp(h.P.x-m.hx,h.P.y-m.hy)<=r)return false;return true}
   bossKilled(m){this.BST[m.type]={kw:boss.bWin(boss.bNow()),new:1};m.bossUp=false;this.bossSave()}
   /* 잡힌 차례를 저장소에도 적는다. 적지 못했으면 1초마다 다시 */
@@ -137,7 +137,7 @@ module.exports=class Room{
     /* 때린 것은 틱이 시작할 때 온 차례대로: 틱마다 모두에게 같은 상태가 하나뿐이다 */
     for(const h of this.heroes.values())if(h.hits.length){for(const q of h.hits.splice(0))try{h.hit(q)}catch(e){/* 삼키지 않고 센다: 죽는 순간의 오류는 보상이 통째로 사라졌다는 뜻이다 */this.oops('hit',e)}h.quick=true}
     if(this.heroes.size)this.assign();
-    for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.oops('step',e)}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];delete m._sp}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
+    for(const h of this.heroes.values()){try{h.step(dt)}catch(e){/* 한 유저 쪽의 오류가 다른 유저의 틱을 멈추지 않게 */this.oops('step',e)}if(h.out){for(const m of h.out)if(!m.own){const s=m._sp;if(s){m._side=[s.px,s.py];m._sp=undefined}if((m.jz||0)>0&&!m.act)m.jz=0}h.out=null}
       for(const m of h.mobs){this.put(m);if(m.st!=='chase'&&m._st==='chase')m.tgt=null;else if(m.st==='chase'&&!m.tgt)m.tgt=h;m._st=m.st}}
     /* 답에 적는 HP는 이 틱이 끝났을 때의 것: 같은 틱에 다른 유저가 또 때렸을 수 있다 */for(const[r,m,l]of this.hr)if(m.life===l)r.hp=Math.max(0,Math.round(m.hp));this.hr.length=0;
     const ms=Number(process.hrtime.bigint()-a)/1e6;this.stat.tick.push(ms);if(this.stat.tick.length>9000)this.stat.tick.splice(0,3000);return ms}

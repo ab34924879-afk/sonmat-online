@@ -11828,7 +11828,16 @@ function bankGo(){const out=shopTab=='sell',S=PK,from=out?P.store:INV.bag,to=out
   if(got.length){save();SND.play(S.gold?'coin':'equip');log(`창고에${out?'서 꺼냈습니다':' 맡겼습니다'}: ${got.join(', ')}`,'#cfe8ff')}renderShop('store')}
 $('bankGo').onclick=bankGo;
 $('bankBox').addEventListener('click',e=>{e.stopPropagation();if(e.target==$('bankBox')){closeBank();return}const b=e.target.closest('[data-bq]');if(!b)return;SND.play('click');bankSet(b.dataset.bq=='0'?0:b.dataset.bq=='all'?bankMax():Math.min(bankMax(),bankN()+ +b.dataset.bq))});
-$('bankV').addEventListener('input',()=>bankSet(bankN()));$('bankV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')bankPick();if(e.key=='Escape')closeBank()});
+$('bankV').addEventListener('input',e=>{
+  const v=e.currentTarget,raw=v.value,pos=v.selectionStart;
+  bankSet(bankN());
+  if(pos==null||raw===v.value||raw.replace(/\D/g,'')!==v.value.replace(/\D/g,''))return;
+  // Preserve the number of digits to the right of the caret when grouping changes.
+  let tail=raw.slice(pos).replace(/\D/g,'').length,i=v.value.length;
+  while(i>0&&tail>0)if(v.value[--i]!==',')tail--;
+  if(i>0&&v.value[i-1]===','&&e.inputType==='deleteContentBackward')i--;
+  v.setSelectionRange(i,i);
+});$('bankV').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')bankPick();if(e.key=='Escape')closeBank()});
 $('bankNo').onclick=()=>{SND.play('click');closeBank()};$('bankOk').onclick=bankPick;
 /* quantity picker: shop buttons open this box; nothing is bought until 구매 is pressed */
 const QB={t:null,k:null};

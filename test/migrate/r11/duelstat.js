@@ -1,7 +1,7 @@
 // duelstat.js 가 두 벌이다. 게임 서버가 들고 있는 것과, 이전 도구가 읽는 것(이 저장소). 두 벌의 해시와 물건 목록(ITEMS)의 차이를 그대로 내고, 그 차이가 옮긴 결과를 바꾸는지 본다
-// 쓰기: SERVER=... node r11/duelstat.js
+// 쓰기: SERVER=... [MINE=도구쪽 duelstat.js] node r11/duelstat.js
 const fs=require('fs'),path=require('path'),C=require('crypto'),{spawnSync}=require('child_process'),K=require('../r5/kit'),{T,J,done}=K,SV=path.resolve(process.env.SERVER),sha=x=>C.createHash('sha256').update(x).digest('hex');
-const mine=path.join(__dirname,'../../../functions/duelstat.js'),f={서버쪽:path.join(SV,'../functions/duelstat.js'),도구쪽:mine,'서버 전투':path.join(SV,'gen/stat.js')},I={};
+const mine=process.env.MINE?path.resolve(process.env.MINE):path.join(__dirname,'../../../functions/duelstat.js'),f={서버쪽:path.join(SV,'../functions/duelstat.js'),도구쪽:mine,'서버 전투':path.join(SV,'gen/stat.js')},I={};
 for(const[k,n]of[['서버쪽','코드/functions/duelstat.js'],['도구쪽','도구쪽 functions/duelstat.js'],['서버 전투','코드/server/gen/stat.js']]){I[k]=require(f[k])({hpA:[]},{eq:{}},()=>false).ITEMS;console.log(`${sha(fs.readFileSync(f[k]))}  ${k}: ${n}  물건 ${Object.keys(I[k]).length}가지, 이름 목록의 해시 ${sha(J(Object.keys(I[k]).sort())).slice(0,16)}`)}
 const cmp=(X,Y)=>{const a=Object.keys(X),b=Object.keys(Y),D={};for(const k of a)if(Y[k])for(const z of new Set([...Object.keys(X[k]),...Object.keys(Y[k])]))if(J(X[k][z])!==J(Y[k][z]))(D[z]??={})[k]=[X[k][z]??null,Y[k][z]??null];return{앞에만:a.filter(k=>!Y[k]),뒤에만:b.filter(k=>!X[k]),값:D}};
 const d=cmp(I.서버쪽,I.도구쪽),z=Object.keys(d.값),USE=['slot','cls','cls2','hands','name'];console.log('서버쪽과 도구쪽의 값 차이 (서버쪽, 도구쪽)');for(const k of z)console.log(`  ${k}: ${J(d.값[k])}`);

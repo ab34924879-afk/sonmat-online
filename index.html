@@ -210,7 +210,7 @@ h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
 .go{font:inherit;font-size:18px;padding:12px 36px;border-radius:999px;border:0;background:var(--gold);color:#2a1d05;cursor:pointer;min-height:48px}
 .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #toast{position:absolute;left:0;right:0;top:20%;text-align:center;font:700 32px 'Gowun Batang',serif;color:var(--gold);opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 2px 12px #000;z-index:3}
-#toast.on{opacity:1}
+#toast.on{opacity:1}#toast.dropNotice{left:var(--pickupX,50%);right:auto;top:calc(3px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:var(--pickupW,40vw);box-sizing:border-box;font:700 12px/1.2 "Gowun Dodum",sans-serif;color:var(--gold);background:#151108ee;border:1px solid #99753b;border-radius:6px;padding:3px 6px;text-shadow:0 1px 2px #000;overflow-wrap:anywhere;pointer-events:none}
 #gradBan{position:absolute;left:0;right:0;top:26%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:4;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .9s ease,transform 1.2s ease}
 #gradBan.on{opacity:1;transform:none}#gradBan b{font:700 clamp(30px,6vw,54px) 'Gowun Batang',serif;color:#ffe08a;letter-spacing:.12em;text-shadow:0 2px 0 #3a2408,0 0 18px rgba(255,190,90,.55),0 4px 22px #000}
 #gradBan span{font:500 clamp(13px,2.2vw,17px) 'Gowun Dodum',sans-serif;color:#f3ead7;text-shadow:0 1px 6px #000}#gradBan i{display:block;width:min(46vw,360px);height:2px;background:linear-gradient(90deg,transparent,#ffd36a,transparent)}
@@ -9687,7 +9687,18 @@ const LOGQ=[];let logT=0,logAt=-1e9;function logOut(){logT=0;logAt=performance.n
   if(D){for(const d of Q)D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
 /* b468: on touch screens, messages drop the PC key hints (Tab, K, C, ESC, V, mouse wheel) that phone players cannot press */
 const tchT=t=>typeof t!='string'||!document.body.classList.contains('touch')?t:t.replace(/ ?\((?:Tab|K|C|I|ESC|Esc)\)/g,'').replace('의 전직 버튼이나 V 키를 누르세요','의 전직 버튼을 누르세요').replace(' · 주문서를 다시 누르거나 ESC로 취소',' · 주문서를 다시 누르면 취소').replace('단축키나 마우스 휠에 등록하세요','공격 버튼 둘레 동그란 칸에 등록하세요');
-let toastT=0;function toast(t,big){t=tchT(t);const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+const LOOT14=new URLSearchParams(location.search).get("loot14")!=="0";
+function toast730(t,big){t=tchT(t);const e=$('toast');e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+let toastT=0;function toast(t,big,drop=false){if(!LOOT14)return toast730(t,big);t=tchT(t);const e=$('toast');
+ const compact=drop&&ui3On();
+ clearTimeout(toast.dropEnd);lootHudRects.until=0;e.classList.toggle('dropNotice',compact);
+ if(compact){
+  const m=$('mapbox')?.getBoundingClientRect(),right=m&&m.width&&m.left>innerWidth*.42?m.left-5:innerWidth*.72;
+  const left=Math.min(245,innerWidth*.28,right*.48);
+  e.style.setProperty('--pickupX',(left+right)/2+'px');
+  e.style.setProperty('--pickupW',Math.max(90,right-left)+'px');
+ }
+ e.textContent=t;e.classList.toggle('sm',!big);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{e.classList.remove('on');if(compact)toast.dropEnd=setTimeout(()=>{e.classList.remove('dropNotice');lootHudRects.until=0},650)},1800)}
 function float(x,y,txt,col,big){/* notices (사거리 밖, 몬스터를 먼저 선택 ...) stay small */if(big==null&&typeof txt=='string'&&!/^[+-]?\d/.test(txt))big='sm';if(typeof txt=='string'&&!/^[+-]?\d/.test(txt)&&floats.some(f=>f.txt===txt&&f.t<.5))return;const nb=floats.filter(f=>f.t<.35&&Math.abs(f.x-x)<.6&&Math.abs(f.y-y)<.6).length;floats.push({x,y,txt,col,big,t:0,ox:(R()-.5)*14+(nb?(nb%2?1:-1)*Math.min(3,Math.ceil(nb/2))*16:0),oy:nb?-Math.min(4,nb)*9:0})}
 
 /* ---------- combat ---------- */
@@ -9943,7 +9954,7 @@ const ISLEDROP={gold:0.6,
 /* b365: ordinary monsters come back in half the time (bosses keep their own clock) */
 /* gear that falls within a moment (a boss, an area spell on a crowd) is told once: one notice, one log line, one sound */
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
-  toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
+  toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true,true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
 const RESPF=.5;function kill(m){
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)setTarget(null);
   const gx=GROW.xp(m.t,P.lv),px0=P.xp;P.xp=xpGain(gx);const pxg=P.lv<LVCAP?gx:P.xp-px0;if(window.SK40)SK40.kill(m);const dn0=drops.length;
@@ -12328,10 +12339,26 @@ P.tsk=P.tsk||['sk:main',null,null,null];while(P.tsk.length<4)P.tsk.push(null);le
 let skBuf=null;function skEarly(v,go){skBuf=null;if(!started||P.dead||v=='sk:atk'||skReady(v))return false;if((v=='sk:main'?P.skCd:P.cds[v])>.5)return false;if(P.skQ&&P.skQ.v===v)cancelSkillApproach();skBuf={v,go,t:.6,tg:target,loadout:sameAttackLoadout()};return true}
 function skBufTick(dt){const b=skBuf;if(!b)return;if((b.t-=dt)<=0||P.dead||blockUI()||target!==b.tg||b.tg&&b.tg.dead||!b.loadout()){skBuf=null;return}if(skReady(b.v)){skBuf=null;b.go()}}
 function useTsk(i){const v=P.tsk[i];if(!v){toast('스킬창(K)에서 스킬을 끌어다 놓으세요');return}if(SKL[v]){if(v!='sk:main'&&v!='sk:atk'&&!knows(v)){discardAttempt(v);toast('아직 배우지 않은 스킬이에요');return}if(skEarly(v,()=>P.tsk[i]===v&&useTsk(i)))return;tryAttackSkill(v,()=>P.tsk[i]===v);if(window.TUT)try{TUT.ev('skill',v)}catch(e){}}else if(CONS[v])CONS[v].use()}
+// Rebuilding the same skill SVG on every save invalidates the layout tree.
+const lootIcons=new WeakMap();
+function updateLootIcon(node,markup){
+  if(!LOOT14){node.innerHTML=markup;return}
+  const old=lootIcons.get(node);
+  if(old&&old.markup===markup&&old.first===node.firstChild&&node.childNodes.length===old.count&&
+    (old.svg?node.contains(old.svg):node.textContent==='+')){
+    // skScan reconstructs the state from MP and cooldown starting at zero.
+    const overlay=node.querySelector('.sks');
+    if(overlay&&overlay.parentNode.className!=='skw')overlay.parentNode.className='skw';
+    return;
+  }
+  node.innerHTML=markup;
+  lootIcons.set(node,{markup,first:node.firstChild,count:node.childNodes.length,svg:node.querySelector('svg')});
+}
+function setLootText(el,t){if(!LOOT14||el.textContent!==String(t))el.textContent=t}
 function renderTs(){const b0=$('bSpin');if(!b0)return;if(!spinSvg)spinSvg=b0.querySelector('svg')?.outerHTML||'';
   const v0=P.tsk[0],h0=hotItem(v0);let ic=b0.querySelector('.ti');if(!ic){const old=b0.querySelector('svg');ic=document.createElement('span');ic.className='ti';old?old.replaceWith(ic):b0.prepend(ic)}
-  ic.innerHTML=h0?skWrap(v0,icU(h0.ic,'t0')):'+';$('skN').textContent=v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸';$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
-  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);b1.querySelector('.ti').innerHTML=h1?skWrap(v1,icU(h1.ic,'t'+i)):'+';b1.querySelector('.tn').textContent=h1?h1.name:'스킬 칸';skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';tc.textContent=cn;tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
+  updateLootIcon(ic,h0?skWrap(v0,icU(h0.ic,'t0')):'+');setLootText($('skN'),v0=='sk:main'?(P.cls=='mage'?'화염구':wKind()=='bow'?'연속사격':'일격필살'):h0?h0.name:'빈 칸');$('spinCd').style.display=v0=='sk:main'&&!SKST?'':'none';b0.classList.toggle('empty',!h0);skNL(b0,v0,$('skN'));
+  for(const i of[1,2,3]){const b1=$('bTs'+i),v1=P.tsk[i],h1=hotItem(v1);updateLootIcon(b1.querySelector('.ti'),h1?skWrap(v1,icU(h1.ic,'t'+i)):'+');setLootText(b1.querySelector('.tn'),h1?h1.name:'스킬 칸');skNL(b1,v1,b1.querySelector('.tn'));{let tc=b1.querySelector('.tc');if(!tc){tc=document.createElement('span');tc.className='tc';b1.appendChild(tc)}const cn=h1&&h1.n!==''&&h1.n!=null?String(h1.n):'';setLootText(tc,cn);if(!LOOT14||tc.hidden!==!cn)tc.hidden=!cn;tc.classList.toggle('zero',cn==='0')}b1.classList.toggle('empty',!h1)}skScan()}
 function renderHot(){const sig=JSON.stringify([typeof wsk=='undefined'?0:wsk,wKind(),P.cls,P.hot,P.tsk,P.pot,P.pot0,P.pot2,P.pot3,P.mpot,P.tp,P.ret,P.enh,P.aenh,P.wsafe,P.asafe,P.benh,P.baenh,P.jenh,P.bjenh,P.jsafe,P.spot,P.spot0,P.bpot,INV.bag.length,INV.eq]);if(sig==hotSig)return;hotSig=sig;renderTs();
   document.querySelectorAll('#hot .hs').forEach(b=>{const k=+b.dataset.hs,h=hotItem(P.hot[k]);b.classList.toggle('empty',!h);b.querySelector('.hi').innerHTML=h?skWrap(P.hot[k],icU(h.ic,'h'+k)):'';b.querySelector('.hl').textContent=h?pc4On()&&HOTPC[P.hot[k]]||h.name:'';b.classList.toggle('ln2',!!h&&!!h.gear&&h.name.length>5);skNL(b,P.hot[k],b.querySelector('.hl'));b.querySelector('.n').textContent=h?h.n:'';b.title=h?(h.full||(pc4On()&&SKL[P.hot[k]]?SKL[P.hot[k]]().name:h.name)):'빈 단축키';b.classList.toggle('wsel',!!h&&P.hot[k]==wsk)});skScan();if(window.hot10Up)hot10Up()}
 function useHot(k){const v=P.hot[k];if(!v){toast(`단축키 ${hkN(k)}이(가) 비어 있어요. 가방(Tab)이나 스킬창(K)에서 끌어다 놓으세요`);return}
@@ -14215,7 +14242,7 @@ const nameW=v=>[...v].reduce((a,c)=>a+(/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c)?2:1),0)
 function cleanName(v){let o='',w=0;for(const c of (v||'').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'')){const cw=/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c)?2:1;if(w+cw>12)break;o+=c;w+=cw}return o}
 const BADW=['시발','씨발','씨바','시바','씨팔','시팔','씹','썅','쌍놈','쌍년','ㅅㅂ','ㅆㅂ','ㅄ','병신','븅신','빙신','ㅂㅅ','좆','존나','졸라','ㅈㄴ','개새','개색','개쌔','개세끼','새끼','쌔끼','색기','ㅅㄲ','미친놈','미친년','미친새','ㅁㅊ','지랄','ㅈㄹ','염병','엠창','니미','느금','니애미','니엄마','애미','애비','창녀','걸레','보지','자지','섹스','등신','또라이','호로','후레','닥쳐','꺼져','엿먹','fuck','fuk','fck','shit','bitch','asshole','dick','pussy','cunt','bastard','nigger','nigga','faggot','slut','whore','porn','sex','wtf','stfu','ssibal','sibal','shibal','tlqkf','qudtls','whssk','tkdtlsrl','rotoRl'.toLowerCase()];
 const badName=v=>{const n=(v||'').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),n2=n.replace(/[0-9]/g,'').replace(/1/g,'i');return BADW.some(b=>n.includes(b)||n2.includes(b))||!!(window.CHATF&&CHATF.has(v))};
-function setName(){$('pname').textContent=`${CL().t} ${P.nm||defName()}`;$('nameIn').placeholder=defName();$('clsBtn').hidden=!(P.lv>=CLS_LV&&P.cls=='squire');
+function setName(){setLootText($('pname'),`${CL().t} ${P.nm||defName()}`);$('nameIn').placeholder=defName();const hide=!(P.lv>=CLS_LV&&P.cls=='squire');if(!LOOT14||$('clsBtn').hidden!==hide)$('clsBtn').hidden=hide;
   renderTs()}
 $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});$('nameIn').addEventListener('compositionend',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 10 (CLS_LV): knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
@@ -15113,7 +15140,7 @@ function drawNPCLabel(n){
   /* b599: PC text smaller (tnFz), no "창고" over the storage keepers (the name says it), and a line that would cover the hero's own HP bar moves up above it */
   const fz=n.look=='guard'?npFz():tnFz(),[HX,HY]=isoP(),hT=pHpTop(HY),bar=!P.dead&&!(window.DUEL&&DUEL.on);let ly=top;
   const line=(t,c,b)=>{ctx.font=`${b?'bold ':''}${fz.toFixed(2)}px "Gowun Dodum",sans-serif`;if(near&&bar){const w=ctx.measureText(t).width/2+2;if(X-w<HX+19&&X+w>HX-19&&ly+fz*.3>hT&&ly-fz*.95<hT+6)ly=hT-fz*.3}
-    ctx.strokeText(t,X,ly);ctx.fillStyle=c;ctx.fillText(t,X,ly);ly-=fz*1.2};
+    ctx.strokeText(t,X,ly);ctx.fillStyle=c;ctx.fillText(t,X,ly);if(LOOT14&&lootGroups.recording())lootGroups.reserve(X,ly,fz,ctx.measureText(t).width/2+ctx.lineWidth);ly-=fz*1.2};
   line(n.name,'#f3ead7');if(n.kind!='store')line(n.title,'#f0c35a',1);
   if(near&&!uiOpen&&!window.__INT.on&&!(n.inside&&n.inside.F&&!SHOPW.isIn(n.inside))){const t=n.inside?(document.body.classList.contains('touch')?'눌러서 거래하기':'F 또는 클릭: 거래하기'):(document.body.classList.contains('touch')?'눌러서 ':'F 또는 클릭: ')+(n.kind=='store'?'창고 열기':n.kind=='skill'?'스킬 배우기':n.kind=='ferry'?'배표 사기':n.kind=='raft'?'여객선 타기 (30 금화)':n.kind=='airship'?(frostOpen()?'탑승권 사기':'대화하기'):n.kind=='talk'?'대화하기':n.kind=='hunt'?'게시판 읽기':'상점 열기');ly-=fz*.1;line(t,'#bfe6a8')}
 }
@@ -17307,12 +17334,377 @@ function plateSpr(L,h,font,fz){const k=DPR*ZM,key=L.t+'|'+L.c+L.r+'|'+k.toFixed(
   g.fillStyle='rgba(14,10,6,.72)';g.beginPath();g.roundRect(-L.w/2,-h/2,L.w,h,3);g.fill();g.strokeStyle=plateEdge(L);g.lineWidth=1;g.stroke();plateText(g,L,0,.5);
   if(LSP.size>=220){const[a,o]=LSP.entries().next().value;o.c.width=0;LSP.delete(a)}S={c,n:++LSP.n,x:Math.round(w/2),y:Math.round(hh/2)};LSP.set(key,S);return S}
 LSP.n=0;
-function drawDropLabels(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=ui3On();
+// R10: retain the established group during overflow, never hide an extra label.
+// Keep the layout viewport separate from canvas/world units and visual zoom.
+const lootViewport={w:0,h:0};
+function syncLootViewport(){
+  lootViewport.w=innerWidth;lootViewport.h=innerHeight;lootHudRects.until=0;
+}
+if(LOOT14){
+  syncLootViewport();
+  window.addEventListener('resize',syncLootViewport);
+  window.addEventListener('pageshow',syncLootViewport);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',syncLootViewport);
+}
+function lootWide(){
+  return UI3&&!!document.body&&document.body.classList.contains('touch')&&lootViewport.h<=520&&lootViewport.w>lootViewport.h*1.05;
+}
+function lootHudRects(zoom,boxes){
+ if(typeof document==='undefined'||!document.getElementById)return boxes;
+ const mem=lootHudRects,now=performance.now();
+ if(mem.until>now&&zoom===mem.zoom&&mem.w===lootViewport.w&&mem.h===lootViewport.h)
+  return boxes.length?boxes.concat(mem.rects):mem.rects;
+ const cv=document.getElementById('cv'),map=document.getElementById('mapbox'),note=document.getElementById('toast');
+ if(!cv||!map)return boxes;
+ if(!mem.watch&&typeof MutationObserver!=='undefined'){
+  const reset=()=>{mem.until=0};
+  mem.watch=new MutationObserver(reset);
+  for(const node of [map,map.parentElement,note,document.body])if(node)mem.watch.observe(node,{attributes:true,attributeFilter:['class','style']});
+  if(typeof ResizeObserver!=='undefined'){
+   mem.resize=new ResizeObserver(reset);
+   for(const node of [cv,map,note])if(node)mem.resize.observe(node);
+  }
+ }
+ const origin=cv.getBoundingClientRect(),out=[];
+ for(const e of [map,document.getElementById('mmZB'),note]){
+  if(!e||e===note&&!note.classList.contains('dropNotice'))continue;
+  const r=e.getBoundingClientRect();
+  if(!r.width||!r.height)continue;
+  const rect=[(r.left-origin.left-2)/zoom,(r.top-origin.top-2)/zoom,(r.right-origin.left+2)/zoom,(r.bottom-origin.top+2)/zoom];
+  if(out.some(b=>b[0]<=rect[0]&&b[1]<=rect[1]&&b[2]>=rect[2]&&b[3]>=rect[3]))continue;
+  rect.lootHud=true;out.push(rect);
+ }
+ mem.zoom=zoom;mem.rects=out;mem.w=lootViewport.w;mem.h=lootViewport.h;mem.until=now+100;
+ return boxes.length?boxes.concat(out):out;
+}
+function createLootGroups(mode){
+  const stable=mode==='history'||mode==='joint', route=mode==='cross'||mode==='joint';
+  function cuts(ax,ay,bx,by,cx,cy,dx,dy){
+    const u=(x,y)=>(bx-ax)*(y-ay)-(by-ay)*(x-ax);
+    const v=(x,y)=>(dx-cx)*(y-cy)-(dy-cy)*(x-cx);
+    return u(cx,cy)*u(dx,dy)<-1e-8&&v(ax,ay)*v(bx,by)<-1e-8;
+  }
+  const memory=new WeakMap();
+  let seq=0,past=[],pending=[],active=false;
+  function begin(){
+    seq++;active=false;
+    const tmp=past;past=pending;pending=tmp;pending.length=0;
+  }
+  function reserve(x,y,h,w){
+    if(active&&pending.length<48)pending.push([x-w-2,y-h-2,x+w+2,y+h*.35+2]);
+  }
+
+  function blockedBy(rects,x,y,w,h){
+    for(let j=0;j<rects.length;j++){
+      const b=rects[j];
+      if(x+w>b[0]&&x-w<b[2]&&y+h>b[1]&&y-h<b[3])return true;
+    }
+    return false;
+  }
+  // New, non-overlapping compact groups already placed by drawDropLabels.
+  // If any condition fails, use the complete solver without committing partial state.
+  function compact(items,rows,boxes,line,W,H,dock,zoom,layer,style){
+    if(!rows.length||rows.length>3||items.length!==rows.length)return false;
+    const half=line/2,bottom=H-dock/zoom-half,overlays=lootHudRects(zoom,[]);
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i],[d,x,y]=items[i],w=r.w/2;
+      const old=memory.get(d);if(old&&(old.seq!==seq-1||old.size!==items.length||old.index!==i||old.width!==r.w||old.zoom!==zoom||old.line!==line||old.W!==W||old.H!==H||old.dock!==dock||old.layer!==layer||old.style!==style||old.wx!==d.x||old.wy!==d.y||old.dx!==0||Math.abs(old.dy-r.y+y)>1e-6||old.unstable||Math.abs(old.x-x)>=line*2||Math.abs(old.y-y)>=line*2||blockedBy(past,x,r.y,w,half)))return false;
+      if(x!==r.x||x<w+2||x>W-w-2||y<0||y>H||r.y<half||r.y>bottom||
+         Math.abs(r.y-y)>150||blockedBy(boxes,x,r.y,w,half)||blockedBy(overlays,x,r.y,w,half))return false;
+      for(let j=0;j<i;j++){
+        const p=rows[j];
+        if(Math.abs(p.x-x)<p.w/2+w+2&&Math.abs(p.y-r.y)<line)return false;
+      }
+    }
+    active=true;
+    for(let i=0;i<rows.length;i++){
+      const [d,x,y]=items[i],r=rows[i];
+      const old=memory.get(d);if(old){old.seq=seq;old.x=x;old.y=y;continue}
+      memory.set(d,{seq,index:i,size:items.length,unstable:false,x,y,width:r.w,zoom,line,W,H,dock,layer,style,wx:d.x,wy:d.y,dx:0,dy:r.y-y});
+    }
+    return true;
+  }
+  function arrange(items,rows,boxes,line,W,H,dock,zoom,layer,style,retry=false){
+    const half=line/2,bottom=H-dock/zoom-half;
+    if(!rows.length||items.length!==rows.length||bottom<half)return;
+    if(rows.length>64){
+      const ids=[];
+      for(let i=0;i<items.length&&ids.length<64;i++)
+        if(memory.get(items[i][0])?.seq===seq-1)ids.push(i);
+      if(ids.length)arrange(ids.map(i=>items[i]),ids.map(i=>rows[i]),boxes,line,W,H,dock,zoom,layer,style);
+      return;
+    }
+    active=true;
+
+    const overlays=retry?null:lootHudRects(zoom,[]);
+    
+    // The last layout can move as one group only if the same objects, dimensions,
+    // order and relative positions survive and every prior centre remains valid.
+    if(!retry&&items.length>1){
+      let fits=true,tx,ty;
+      for(let i=0;i<items.length;i++){
+        const [d,x,y]=items[i],old=memory.get(d);
+        if(!old||old.seq!==seq-1||old.index!==i||old.size!==items.length||
+           old.width!==rows[i].w||old.zoom!==zoom||old.line!==line||old.W!==W||old.H!==H||
+           old.dock!==dock||old.layer!==layer||old.style!==style||old.wx!==d.x||old.wy!==d.y||
+           old.unstable){fits=false;break}
+        if(!i){tx=x-old.x;ty=y-old.y}
+        if(Math.abs(tx)>=line*2||Math.abs(ty)>=line*2||
+           Math.abs(x-old.x-tx)>1e-7||Math.abs(y-old.y-ty)>1e-7){fits=false;break}
+        const X=x+old.dx,Y=y+old.dy,w=old.width/2;
+        if(x<0||y<0||x>W||y>H||X<w+2||X>W-w-2||Y<half||Y>bottom||
+           blockedBy(overlays,X,Y,w,half)||blockedBy(boxes,X,Y,w,half)||blockedBy(past,X,Y,w,half)){
+           fits=false;break
+        }
+      }
+      if(fits){
+        for(let i=0;i<rows.length;i++){
+          const [d,x,y]=items[i],old=memory.get(d);
+          rows[i].x=x+old.dx;rows[i].y=y+old.dy;old.x=x;old.y=y;old.seq=seq;
+        }
+        return;
+      }
+    }
+    const nodes=rows.map((r,i)=>{
+      const [d,x,y]=items[i],old=memory.get(d);
+      const keep=old&&old.seq===seq-1&&old.width===r.w&&old.zoom===zoom&&old.line===line&&
+        old.W===W&&old.H===H&&old.dock===dock&&old.layer===layer&&old.style===style&&
+        old.wx===d.x&&old.wy===d.y&&Math.abs(old.y-y)<line*2&&Math.abs(old.x-x)<line*2;
+      return {r,i,d,x,y,keep,initialX:r.x,initialY:r.y,prior:old,dx:keep?old.dx:0,w:r.w/2,goal:keep?y+old.dy:r.y,lo:Math.max(half,y-150),hi:Math.min(bottom,y+150)};
+    });
+    const hasHistory=nodes.some(n=>n.keep);
+    const hard=hasHistory&&past.length?boxes.concat(past):boxes;
+    // Preserve order within the established group. Newly visible labels use the remaining space.
+    nodes.sort((a,b)=>Number(!!b.keep)-Number(!!a.keep)||a.i-b.i);
+    const placed=[];
+    for(const a of nodes){
+      const {y,r,w,d,keep}=a,anchor=a.x;
+      let {x,goal,lo,hi}=a;
+      if(lo>hi||x<0||x>W||y<0||y>H||w*2+4>W){placed.push(a);continue}
+      const pad=w+2,originalReach=Math.min(92,6.5*line),reach=150>line*11&&(y>bottom||(keep&&Math.abs(a.dx)>originalReach))?originalReach+line*2:originalReach;
+      const clamp=v=>Math.max(pad,Math.min(W-pad,v));
+      if(keep)x=clamp(anchor+a.dx);
+      else if(!placed.length)x=clamp(anchor);
+      else if(placed.length&&nodes.filter(b=>Math.abs(items[b.i][1]-anchor)<w+b.w&&Math.abs(b.y-y)<line).length>=4){
+        // Try a secondary column only on first appearance. The cost includes distance back to the loot.
+        const target=y-line;
+        let best=Infinity;
+        const stride=Math.min(originalReach,Math.max(line*3.5,w*2+line));
+        const middle=items.reduce((sum,b)=>sum+b[1],0)/items.length;
+        const sign=anchor<=middle?-1:1;
+        for(let pass=0;pass<2;pass++){
+        const offsets=[0,sign*stride,-sign*stride,sign*originalReach,-sign*originalReach];
+        for(let k=0;k<offsets.length;k++){
+          if(k===4&&reach>originalReach)offsets.push(null);
+          if(offsets[k]===null){
+            if(Number.isFinite(best))break;
+            const options=new Set([sign*reach,-sign*reach]);
+            for(const delta of [.5,1,1.5]){
+              const dx=sign*(originalReach+line*delta);
+              options.add(dx);options.add(-dx);
+            }
+              for(const b of placed){
+                const dist=w+b.w+2.01;
+                for(const side of [-1,1]){
+                  const dx=b.r.x+side*dist-anchor;
+                  if(Math.abs(dx)>originalReach&&Math.abs(dx)<reach)options.add(dx);
+                }
+              }
+            offsets.push(...[...options].sort((a,b)=>Math.abs(a)-Math.abs(b)));
+            continue;
+          }
+          const dx=offsets[k];
+          if(k>5&&Math.abs(dx)*1.8>=best)break;
+          const cx=clamp(anchor+dx),offset=cx-anchor;
+          if(Math.abs(offset)>reach+.001)continue;
+          const buffer=pass?line*0.9:hasHistory&&y>bottom&&150>line*11?line*.5:y>bottom-line*2?Math.min(line,Math.max(0,150-line*11))*1.4:0;
+          const span=Math.sqrt((150-buffer)**2-offset*offset);
+          const spare=1.25*(Math.min(bottom,y+span)-Math.max(half,y-span))>nodes.length*line; const room=stable&&spare?line:0;
+          const low=Math.max(half+room,y-span),high=Math.min(bottom-Math.max(room,buffer),y+span);
+          if(low>high)continue;
+          const avoid=[];
+          const margin=line*1.5;
+          for(const b of hard)if(cx+w>b[0]&&cx-w<b[2])avoid.push([b[1]-(b.lootHud?half:margin),b[3]+(b.lootHud?half:margin)]);
+          for(const b of placed)if(Math.abs(b.x-cx)<w+b.w+2)avoid.push([b.r.y-line,b.r.y+line]);
+          avoid.sort((p,q)=>p[0]-q[0]);
+          let cursor=low;
+          function slot(l,h){
+            if(l>h)return;
+            const v=Math.max(l,Math.min(h,target));
+            let cost=Math.abs(v-target)+Math.abs(offset)*1.8
+              +(offset*sign<0&&Math.abs(anchor-middle)>line/2?line*3:0);
+            if(route&&spare&&Math.abs(offset)>2&&cost<best)for(const b of placed){
+              const ox=items[b.i][1],delta=b.r.x-ox;
+              if(Math.abs(delta)>2&&cuts(anchor,y-4,cx-Math.sign(offset)*r.w*.44,v,
+                ox,b.y-4,b.r.x-Math.sign(delta)*b.r.w*.44,b.r.y))cost+=line*2;
+            }
+            if(cost<best){best=cost;x=cx;goal=v}
+          }
+          for(const [l,h] of avoid){
+            slot(cursor,Math.min(high,l-.01));cursor=Math.max(cursor,h+.01);
+            if(cursor>high)break;
+          }
+          slot(cursor,high);
+          if(best<line)break;
+        }
+        if(Number.isFinite(best)||reach===originalReach||hasHistory)break;
+        }
+      }
+      if(Math.abs(x-anchor)>reach+.01)x=anchor;
+      const radius=Math.sqrt(150*150-(x-anchor)**2);
+      lo=Math.max(half,y-radius);hi=Math.min(bottom,y+radius);
+      if(lo>hi){placed.push(a);continue}
+      a.x=x;
+      const spans=[];
+      for(const b of hard)if(x+w>b[0]&&x-w<b[2]&&b[3]+half>lo&&b[1]-half<hi)
+        spans.push([b[1]-half,b[3]+half]);
+      const hardCount=spans.length;
+      for(const b of placed)if(Math.abs(b.x-x)<b.w+w+2)spans.push([b.r.y-line,b.r.y+line]);
+      const ref=Math.max(lo,Math.min(hi,goal));
+      let winner=ref;
+      if(spans.some(s=>s[0]<ref&&s[1]>ref)){
+        // Find the closest point outside the union, keeping both endpoints available.
+        const sorted=spans.slice().sort((a,b)=>a[0]-b[0]);
+        let cursor=lo,cost=Infinity;
+        function gap(from,to){
+          if(to<from)return;
+          const p=Math.max(from,Math.min(to,ref)),dist=Math.abs(p-ref);
+          if(dist<cost){winner=p;cost=dist}
+        }
+        for(const [left,right] of sorted){
+          gap(cursor,Math.min(hi,left-.001));cursor=Math.max(cursor,right+.001);
+          if(cursor>hi)break;
+        }
+        gap(cursor,hi);
+        if(cost===Infinity){
+          // No full row remains. Pick the smallest covered depth without hiding anything.
+          let best=Infinity;
+          function score(p){
+            if(p<lo||p>hi)return;
+            let total=Math.abs(p-ref)*(keep ? .25 : .01);
+            for(let i=0;i<spans.length;i++){
+              const s=spans[i];
+              if(s[0]<p&&p<s[1]){
+                const depth=Math.min(p-s[0],s[1]-p);
+                total+=i<hardCount?10000:depth+Math.max(0,depth-line*.72)*5;
+              }
+            }
+            if(total<best){best=total;winner=p}
+          }
+          score(ref);score(lo);score(hi);
+          for(const [l,h] of spans){score(l);score(h)}
+          let prior;
+          for(const [l,h] of sorted)if(Math.abs(h-l-line*2)<.0001){
+            const center=(l+h)/2;
+            if(prior!==undefined&&center-prior>line*.5)score((center+prior)/2);
+            prior=center;
+          }
+          if(best>=10000)winner=r.y;
+        }
+        if(keep&&Math.abs(winner-ref)>line*.5){
+          const step=ref+Math.sign(winner-ref)*line*.5;
+          if(step>=lo&&step<=hi&&!spans.some(([l,h],i)=>i<hardCount?step>l&&step<h:Math.abs(step-l-line)<line*.15))winner=step;
+          else {
+            // Reserve minimum centre separation even if a full row cannot fit.
+            const separation=line*.15;
+            function stay(p){
+              if(p<lo||p>hi||Math.abs(p-ref)>=Math.abs(winner-ref))return;
+              for(let j=0;j<hardCount;j++)if(p>spans[j][0]&&p<spans[j][1])return;
+              for(let j=hardCount;j<spans.length;j++)if(Math.abs(p-spans[j][0]-line)<separation)return;
+              winner=p;
+            }
+            stay(ref);
+            for(let j=0;j<hardCount;j++){stay(spans[j][0]-.001);stay(spans[j][1]+.001)}
+            for(let j=hardCount;j<spans.length;j++){
+              const c=spans[j][0]+line;
+              stay(c-separation-.001);stay(c+separation+.001);
+            }
+          }
+        }
+      }
+
+      if(!retry&&blockedBy(overlays,x,winner,w,half)){
+        // The provisional pass has no painter side effects. Roll back each
+        // touched row and object before running the protected solver once.
+        for(const n of placed){
+          n.r.x=n.initialX;n.r.y=n.initialY;
+          if(n.prior)memory.set(n.d,n.prior);else memory.delete(n.d);
+        }
+        return arrange(items,rows,boxes.concat(overlays),line,W,H,dock,zoom,layer,style,true);
+      }
+      r.x=x;r.y=winner;
+      memory.set(d,{seq,index:a.i,size:items.length,unstable:spans.some((s,i)=>i>=hardCount&&winner>s[0]+1e-6&&winner<s[1]-1e-6),x:anchor,y,width:r.w,zoom,line,W,H,dock,layer,style,wx:d.x,wy:d.y,dx:x-anchor,dy:winner-y});
+      placed.push(a);
+    }
+  }
+  function connect(ctx,items,rows,zoom){
+    if(!active||!rows.some((r,i)=>Math.abs(r.x-items[i][1])>2))return;
+    ctx.save();ctx.beginPath();
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i],[,x,y]=items[i];
+      if(Math.abs(r.x-x)<=2)continue;
+      ctx.moveTo(x,y-4);
+      ctx.lineTo(r.x+Math.sign(x-r.x)*r.w*.44,r.y);
+    }
+    ctx.lineWidth=1/zoom;ctx.strokeStyle='rgba(230,205,149,.42)';ctx.stroke();ctx.restore();
+  }
+  return {begin,compact,arrange,reserve,connect,recording:()=>active};
+}
+
+
+
+
+const lootGroups=createLootGroups("history");
+function drawDropLabels730(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=ui3On();
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
   if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   let TP=null;for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz;L.f=fz}
     let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK){const S=plateSpr(L,h,font,fz),T=TP||(TP=ctx.getTransform());ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(S.c,Math.round(X*T.a+T.e)-S.x,Math.round(y*T.d+T.f)-S.y);ctx.setTransform(T);continue}ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
+    ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,X,y+.5)}
+  ctx.restore()}
+const lootWidths=new Map();
+if(LOOT14&&document.fonts&&document.fonts.addEventListener){
+  const resetWidths=()=>lootWidths.clear();
+  document.fonts.addEventListener('loadingdone',resetWidths);
+  document.fonts.addEventListener('loadingerror',resetWidths);
+}
+function drawDropLabels(){if(!LOOT14)return drawDropLabels730();lootGroups.begin();if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=lootWide();
+  const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
+  if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();
+  let ready=false;
+  const applyFont=()=>{ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ready=true};
+  const reuse=keep&&LFOK;
+  if(!reuse||R0.length<=3)applyFont();
+  let TP=null;for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){const key=reuse?font+'|'+fz+'|'+L.t:null;
+      let size=reuse?lootWidths.get(key):undefined;
+      if(size===undefined){
+        if(!ready)applyFont();
+        size=ctx.measureText(L.t).width+fz;
+        if(reuse){if(lootWidths.size>=220)lootWidths.clear();lootWidths.set(key,size)}
+      }
+      L.w=size;L.f=fz}
+    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}R0[DLR.length][3]=L;DLR.push({x:X,y,w:L.w});}
+    if(U3&&!lootGroups.compact(R0,DLR,LBR,lh,W,H,dockPx,ZM,LP,D3))lootGroups.arrange(R0,DLR,LBR,lh,W,H,dockPx,ZM,LP,D3);
+    if(U3)lootGroups.connect(ctx,R0,DLR,ZM);
+    if(keep&&LFOK&&R0.length>3){
+      const T=ctx.getTransform();
+      ctx.setTransform(1,0,0,1,0,0);
+      for(let i=0;i<R0.length;i++){
+        const S=plateSpr(R0[i][3],lh-2,font,fz),r=DLR[i];
+        ctx.drawImage(S.c,Math.round(r.x*T.a+T.e)-S.x,Math.round(r.y*T.d+T.f)-S.y);
+      }
+      ctx.restore();return
+    }
+    for(let idx=0;idx<R0.length;idx++){
+      const L=R0[idx][3],X=DLR[idx].x,y=DLR[idx].y;
+    const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK&&R0.length<=3){
+      // In a small group, draw in the same rounded device-pixel coordinates as plateSpr.
+      const T=TP||(TP=ctx.getTransform()),k=DPR*ZM;
+      ctx.setTransform(k,0,0,k,Math.round(X*T.a+T.e),Math.round(y*T.d+T.f));
+      ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(-L.w/2,-h/2,L.w,h,3);ctx.fill();
+      ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,0,.5);ctx.setTransform(T);continue
+    }ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,X,y+.5)}
   ctx.restore()}
 const DROPW3={iso:(x,y)=>iso(x,y),ok:(x,y)=>free(x,y,.22),base:baseK,item:k=>ITEMS[k],at:k=>ITM_AT[k],svg:k=>{const s=CONS[k]?cicon(k):ITEMS[k]?icon(k):'',m=/<svg[\s\S]*<\/svg>/.exec(s);return m?m[0].replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"'):''}};

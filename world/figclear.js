@@ -146,7 +146,7 @@ F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a
     /* the light that reaches the figure best */let g=0,ux=0,uy=0;for(const f of FIRES){const X=x-f[0],Y=(y-f[1])*2,d=Math.hypot(X,Y),q=(1-d/(f[2]*1.5))*Math.min(1,d/18);if(q>g){g=q;ux=X/d;uy=Y/d}}
     g=Math.min(1,g*1.6);const W=g*(L.fire[0]+(L.fire[1]-L.fire[0])*nk),len=Math.hypot(L.lie[0],L.lie[1]*2);let lx=L.lie[0]*(1-W)+ux*len*W,ly=L.lie[1]*(1-W)+uy*len*.5*W;/* the same length whichever way it falls */const q=len/Math.max(.05,Math.hypot(lx,ly*2));lx*=q;ly*=q;if(Math.abs(ly)<.07)ly=ly<0?-.07:.07;
     const base=L.day+(L.night-L.day)*nk,al=base+Math.max(0,L.fire[2]-base)*W*nk;if(first){s.x=lx;s.y=ly;s.a=al}else{s.x+=(lx-s.x)*e;s.y+=(ly-s.y)*e;s.a+=(al-s.a)*e}s.t=tick}
-  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);ctx.save();ctx.globalAlpha*=A;
+  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);if(preparedWalk?.delete(S))walkQ.stats.used++;if(early116.delete(S))native116.stats.hit++;ctx.save();ctx.globalAlpha*=A;
   ctx.transform(flip?-1:1,0,-s.x,-s.y,0,0);ctx.imageSmoothingQuality='low';ctx.drawImage(S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
 /* L: [x,y,radius,'r,g,b',strength]; the first n of them belong to things standing in the world */
 const OWN={'140,200,225':1,'110,255,70':1};/* the grave-light of the dead, poison */
@@ -154,5 +154,51 @@ F.dim=(L,n,nk)=>{nk=Math.min(1,Math.max(0,nk));const G=F.LOOK.glow,S=F.LOOK.sum,
   for(let i=0;i<n;i++)if(!OWN[L[i][3]])L[i][4]*=g;
   for(let i=0;i<n;i++){const a=L[i];if(OWN[a[3]])continue;let s=a[4];for(let j=0;j<n;j++)if(j!=i){const b=L[j],d=Math.hypot(a[0]-b[0],(a[1]-b[1]))/b[2];if(d<1&&!OWN[b[3]])s+=b[4]*(1-d)*(1-d)}a[5]=s>cap?cap/s:1}
   for(let i=0;i<n;i++)if(L[i][5]<1)L[i][4]*=L[i][5]};
-F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1)});
+const native116=(function frameQueue(env){
+ const seen=new Set(),q=new Map(),stats={made:0,hit:0,dropped:0,max:0,bytes:0,reasons:{},events:[]};
+ let pending=false;
+ function run(){
+  pending=false;
+  for(const [type,item] of q){
+   q.delete(type);
+   const wait=env.now()-item.start,why=!item.ok()?'stale':wait>135?'expired':item.bytes+env.bytes()>8e6||item.bytes+stats.bytes>1048576?'memory':'';
+   if(why){stats.dropped++;stats.reasons[why]=(stats.reasons[why]||0)+1;stats.events.push([type,wait,why]);continue}
+   const t=env.now();item.make();const elapsed=env.now()-t;
+   stats.made++;stats.bytes+=item.bytes;stats.events.push([type,wait,elapsed]);stats.max=Math.max(stats.max,elapsed);
+   if(stats.max>6){stats.dropped+=q.size;stats.reasons.slow=q.size;q.clear()}
+   break
+  }
+  if(q.size){pending=true;env.frame(run)}
+ }
+ return {stats,seen,offer(type,item){
+   if(stats.max>6||seen.has(type)||seen.size>=3)return;
+   seen.add(type);q.set(type,{...item,start:env.now()});
+   if(!pending){pending=true;env.after(run)}
+ }}
+})({now:()=>performance.now(),after:f=>setTimeout(f,0),frame:f=>requestAnimationFrame(()=>setTimeout(f,0)),bytes:()=>silB});const early116=new WeakSet();F.sight48=native116.stats;F.sightOffer=(m,A,zone)=>{if(!F.P2||!F.shade||!window.setTimeout||native116.seen.has(m.type)||m.dead||!m.act)return;const src=window.MOBART?.sightSource?.(m.type);if(!src)return;const {im,cell:[n,w,h]}=src,row=A.sy/A.h;if(!Number.isInteger(row)||row<0||row>4||im.naturalWidth!==n*w||im.naturalHeight!==5*h)return;const tag=im.src,sy=h*row,rgb=(F.LOOK.zone[zone(m.x,m.y)]||F.LOOK.zone[''])[0],k=idOf(im)+'|'+sy+'|'+rgb,r=Math.min(1,64/h);if(SIL.has(k))return;native116.offer(m.type,{bytes:Math.ceil(w*r)*n*Math.ceil(h*r)*4,ok:()=>!m.dead&&m.act&&F.shade&&F.P2&&F.sightVisible(m)&&!SIL.has(k)&&im.src===tag&&window.MOBART?.sightSource?.(m.type)?.im===im,make:()=>early116.add(sil(im,0,sy,w,h,rgb))})};let walkQ,preparedWalk;F.walkAfterDeath=()=>{if(walkQ)return;preparedWalk=new WeakSet();walkQ=(function pending(env){
+ const rows=new Map(),stats={made:0,used:0,skipped:0,bytes:0};
+ let mark=null,scheduled=false;
+ function schedule(){
+  if(!scheduled&&rows.size){
+   scheduled=true;env.frame(()=>env.post(next))
+  }
+ }
+ function next(){
+  scheduled=false;
+  for(const [key,r] of rows){
+   rows.delete(key);
+   if(env.now()-mark>520||!r.valid()||env.bytes()+r.bytes>8e6||stats.bytes+r.bytes>524288){stats.skipped++;continue}
+   const t=env.now();r.make();stats.made++;stats.bytes+=r.bytes;
+   if(env.now()-t>4){stats.skipped+=rows.size;rows.clear()}
+   break
+  }
+  schedule()
+ }
+ const seen=new Set();
+ return {stats,start(){if(mark===null)mark=env.now()},needed:key=>mark!==null&&seen.size<3&&!seen.has(key)&&env.now()-mark<=520,offer(key,r){
+  if(mark===null||env.now()-mark>520||seen.has(key)||seen.size>=3)return;
+  seen.add(key);rows.set(key,r);
+  if(!scheduled){scheduled=true;env.frame(()=>env.frame(()=>{scheduled=false;schedule()}))}
+ }}
+})({now:()=>performance.now(),bytes:()=>silB,frame:f=>requestAnimationFrame(f),post:f=>setTimeout(f,0)});F.walkStats=walkQ.stats;walkQ.start()};F.walkTry=(m,A,zone,valid)=>{if(!walkQ||!F.P2||!F.shade||m.dead||A.an==='walk'||!m.aggro||!walkQ.needed(m.type))return;const a=window.MOBART?.walkSource?.(m.type);if(!a)return;const {im,cell:[n,w,h]}=a,r=A.sy/A.h;if(im.naturalWidth!==n*w||im.naturalHeight!==5*h||!Number.isInteger(r)||r<0||r>=5)return;const rgb=(F.LOOK.zone[zone(m.x,m.y)]||F.LOOK.zone[''])[0],sy=r*h,k=idOf(im)+'|'+sy+'|'+rgb,q=Math.min(1,64/h);if(SIL.has(k))return;walkQ.offer(m.type,{bytes:Math.ceil(w*q)*n*Math.ceil(h*q)*4,valid:()=>F.shade&&F.P2&&!m.dead&&m.aggro&&valid(m)&&!SIL.has(k)&&window.MOBART?.walkSource?.(m.type)?.im===im,make:()=>preparedWalk.add(sil(im,0,sy,w,h,rgb))})};F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1)});
 })();

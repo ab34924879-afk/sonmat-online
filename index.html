@@ -9113,7 +9113,7 @@ const BANKK='gold:',isBank=x=>typeof x=='string'&&x.startsWith(BANKK),bankIn=a=>
 /* b608 창고에 맡긴 물약·주문서: 금화와 같은 방식으로 'cons:종류:개수' 한 줄씩. 모르는 종류도 버리지 않고 그대로 다시 저장한다 */
 const CONK='cons:',isTok=x=>isBank(x)||typeof x=='string'&&x.startsWith(CONK),consIn=a=>{const o={};for(const x of Array.isArray(a)?a:[])if(typeof x=='string'&&x.startsWith(CONK)){const[,k,c]=x.split(':'),n=Math.floor(+c);if(k&&n>0&&Number.isSafeInteger(n))o[k]=(o[k]||0)+n}return o},
   storeOut=()=>(P.store||[]).concat(Object.keys(P.sc||{}).filter(k=>P.sc[k]>0).map(k=>CONK+k+':'+P.sc[k]),P.bank>0?[BANKK+P.bank]:[]);
-function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots});const raw=JSON.stringify(o);if(b.canWrite&&!b.canWrite())return false;localStorage.setItem(SKEY,raw)}
+function writeBox(b){const o=Object.assign({},b.slots[0]||{},{v:2,slots:b.slots});const raw=JSON.stringify(o);return CLOUD.storeBox(raw,b.canWrite)}
 /* B-319: one character, one tab. Every tab of a browser shares the stored box, but each keeps its own copy of the hero in memory, so a tab left open from before
    used to write its old XP, gold and gear over what another tab had saved since. The tab that loads a character last owns it (af-tab); a tab writes only while it
    is still the owner and what is stored is something it read or wrote itself (any of the last 500, kept as short hashes: two tabs with two characters rewrite the same box, and one can put back a slightly older copy of the other's). Once it is not, it never writes again */
@@ -9156,9 +9156,9 @@ const CLOUD=(()=>{
   const confirmRead=(id,ut)=>{dropOld(id);setBase(id,ut)};
   const auth=async(op,id,pw)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:mail(id),password:pwx(pw),returnSecureToken:true}),signal:lim(20000)}).catch(late);
     if(!r.ok)throw await fail(r);const j=await r.json();S={id,uid:j.localId,tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;
+  const token=async()=>{if(!S)throw new Error('NO_SESSION');if(Date.now()<S.exp)return S.tok;const owner=S;
     const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.rt),signal:lim(15000)}).catch(late);
-    if(!r.ok){const e=await fail(r);if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(e.message)&&hooks.expired)hooks.expired();throw e}const j=await r.json();S.tok=j.id_token;S.rt=j.refresh_token;S.exp=Date.now()+(+j.expires_in-120)*1000;keep();return S.tok};
+    if(!r.ok){const e=await fail(r);if(S===owner&&/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(e.message)&&hooks.expired)hooks.expired();throw e}const j=await r.json();if(S!==owner)throw Error('SESSION_CHANGED');S.tok=j.id_token;S.rt=j.refresh_token;S.exp=Date.now()+(+j.expires_in-120)*1000;keep();return S.tok};
   const doc=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${S.uid}`;
   /* -> {raw,ut} or null when this account has nothing on the server yet */
   const pull=async()=>{const r=await fetch(doc(),{headers:{Authorization:'Bearer '+await token()},cache:'no-store',signal:lim(15000)}).catch(late);if(r.status==404)return null;if(!r.ok)throw await fail(r);
@@ -9184,32 +9184,81 @@ const CLOUD=(()=>{
      B-319: the box holds all characters of the account and two tabs may play two of them, so another tab of this browser can get its save in while this one is on
      the way. Its box and its base are therefore always read together, right before each send: a refused box is never sent again as it was, the newest one goes instead */
   const REF=/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/;
-  const push=async(ka,force)=>{if(!on||!S||halted)return false;if(busy)return inflight.then(()=>push(ka,force));const id=S.id,key=SKEY0+':'+id;if(!LS.getItem(key)||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
-    try{let raw,b,r;const send=async()=>{raw=LS.getItem(key);b=base(id);if(!raw)throw new Error('NO_BOX');const q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
+  const push=async(ka,force)=>{if(!on||!S||halted)return false;const owner=S;if(busy)return inflight.then(()=>S===owner&&push(ka,force));const id=S.id,key=SKEY0+':'+id;if(!LS.getItem(key)||!force&&!dirty(id))return false;busy=true;inflight=new Promise(r=>done=r);clearTimeout(timer);timer=0;
+    try{let raw,b,r;const send=async()=>{if(S!==owner||halted)throw Error('SESSION_CHANGED');raw=LS.getItem(key);b=base(id);if(!raw)throw new Error('NO_BOX');const q=b?'currentDocument.updateTime='+encodeURIComponent(b):'currentDocument.exists=false';
         const body=JSON.stringify({fields:{data:{stringValue:raw},id:{stringValue:id},t:{integerValue:String(Date.now())}}}),h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
-        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});setTried(id,raw,b);return p};
-      for(let n=0;;n++){r=await send();if(r.ok)break;const e=await fail(r);if(!REF.test(e.st))throw e;if(quit)return false;
+        if(S!==owner||halted)throw Error('SESSION_CHANGED');setTried(id,raw,b);
+        if(dirty(id)&&!tried(id).includes(hash(raw)+'|'+(b||'')))throw Error('NO_RETRY_RECORD');
+        const p=fetch(doc()+'?'+q,{method:'PATCH',headers:h,body,keepalive:!!ka&&body.length<60000,signal:lim(20000)});return p};
+      for(let n=0;;n++){r=await send();if(r.ok)break;const e=await fail(r);if(!REF.test(e.st))throw e;if(quit||S!==owner)return false;
         /* base moved since the send: another tab's save got there first, so try again with what is stored now. Not moved: ask the server whose save it holds */
-        if(base(id)===b){const c=await pull();if(quit)return false;if(base(id)===b){if(ours(id,c))confirmRead(id,c.ut);else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
+        if(base(id)===b){const c=await pull();if(quit||S!==owner)return false;if(base(id)===b){if(ours(id,c)){
+          confirmRead(id,c.ut);
+          if(c.raw===raw&&LS.getItem(key)===raw&&base(id)===c.ut){
+            seen(raw);LS.removeItem('af-cdirty:'+id);markedHere=false;
+            last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true
+          }
+        }else{halted=true;hooks.conflict&&hooks.conflict();return false}}}
         if(n>=7)throw e/* still unsent: the next save() asks again */}
       const j=await r.json(),b1=base(id);
       /* an answer that comes late, after another tab already built on this save, must not move base back or call newer progress sent */
-      if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);dropOld(id);seen(raw);if(LS.getItem(key)===raw){LS.removeItem('af-cdirty:'+id);markedHere=false}}
+      if(S!==owner||halted)return false;if(b1===b||b1===j.updateTime){setBase(id,j.updateTime);dropOld(id);seen(raw);if(LS.getItem(key)===raw){LS.removeItem('af-cdirty:'+id);markedHere=false}}
       last=Date.now();hooks.saved&&hooks.saved(last);growSoon();return true}
     catch(e){return false}finally{busy=false;done()}};
   /* called from save(): remember there is unsent progress and send it within a few seconds */
   // The dirty flag belongs to the account, but an idle sign-in / selector
   // page must not submit another tab's pending save while it unloads.
+  // Reserve the existing retry flag before replacing the only local box.
+  // Candidate A. Only repair a regression from our exact last write to its immediate parent.
+  let recent=null;
+  const remember=(before,raw)=>{
+    if(SLOT==null||!before||before===raw||!ACCT||halted)return;
+    const old=readBox(before).slots[SLOT],hero=readBox(raw).slots[SLOT];
+    if(!old||!hero||!dirty(ACCT))return;
+    const parent=JSON.stringify(old),now=JSON.stringify(hero);
+    if(now!==parent)recent={parent,now,ut:base(ACCT)}
+  };
+  addEventListener('storage',e=>{
+    if(!recent||e.key!==SKEY||!e.oldValue||!e.newValue||halted||TAB.lost)return;
+    const r=recent;
+    try{
+      if(!dirty(ACCT)||base(ACCT)!==r.ut||
+         JSON.stringify(readBox(e.oldValue).slots[SLOT])!==r.now||
+         JSON.stringify(readBox(e.newValue).slots[SLOT])!==r.parent)return;
+      const live=LS.getItem(SKEY),box=readBox(live);
+      if(live!==e.newValue||JSON.stringify(box.slots[SLOT])!==r.parent||TAB.stale(box))return;
+      if(writeHero(JSON.parse(r.now)))mark()
+    }catch(e){/* Preserve the last complete local box on quota failure. */}
+  });
+  const storeBox=(raw,canWrite)=>{
+    if(canWrite&&!canWrite())return false;
+    if(!on||!ACCT||(!S&&!sessionStorage.getItem('af-offline'))){LS.setItem(SKEY,raw);return true}
+    const before=LS.getItem(SKEY),flag='af-cdirty:'+ACCT;
+    const reserve=!dirty(ACCT)&&raw!==before&&sig(raw)!==sig(before);
+    if(reserve)LS.setItem(flag,'1');
+    try{
+      if(canWrite&&!canWrite())return false;
+      LS.setItem(SKEY,raw);try{remember(before,raw)}catch(e){}return true
+    }catch(e){
+      if(reserve&&LS.getItem(SKEY)===before)LS.removeItem(flag);
+      throw e
+    }
+  };
   let markedHere=false;
   const flushHidden=()=>{if(SLOT!=null||markedHere)return push(true)};
-  const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent)return;markedHere=true;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
+  const mark=()=>{if(!on||!S||halted)return;const raw=LS.getItem(SKEY0+':'+S.id);if(raw&&sig(raw)===sent&&!dirty(S.id))return;markedHere=true;try{LS.setItem('af-cdirty:'+S.id,'1')}catch(e){}
     const at=Date.now()+(raw&&sigC(raw)===sentC?20000:8000);if(timer&&at<due-500){clearTimeout(timer);timer=0}if(!timer){due=at;timer=setTimeout(()=>{timer=0;push()},at-Date.now())}};
   /* after login: decide which copy wins, then make both sides equal */
-  const sync=async(id,n=0)=>{const key=SKEY0+':'+id,local=LS.getItem(key),b0=base(id),c=await pull();
+  const sync=async(id,n=0)=>{const owner=S;if(!owner||owner.id!==id)throw Error('SESSION_CHANGED');const key=SKEY0+':'+id,local=LS.getItem(key),b0=base(id),c=await pull();
     /* B-319: another tab saved while this was read: look again. Still so after six reads: leave everything as it is and ask to sign in again */
-    if(base(id)!==b0||LS.getItem(key)!==local){if(n<5)return sync(id,n+1);throw new Error('SYNC_BUSY')}
+    if(S!==owner)throw Error('SESSION_CHANGED');if(base(id)!==b0||LS.getItem(key)!==local){if(n<5)return sync(id,n+1);throw new Error('SYNC_BUSY')}
     if(!c||!c.raw){setBase(id,c&&c.ut);if(!local)return'new';LS.setItem('af-cdirty:'+id,'1');return await push()&&!dirty(id)?'up':'pending'}
-    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c))confirmRead(id,c.ut);/* our own save, whose answer was lost */
+    if(local&&dirty(id)&&base(id)!=c.ut&&ours(id,c)){
+      confirmRead(id,c.ut);
+      if(local===c.raw&&LS.getItem(key)===local&&base(id)===c.ut){
+        seen(local);LS.removeItem('af-cdirty:'+id);markedHere=false;return 'up'
+      }
+    }/* our own save, whose answer was lost */
     if(local&&dirty(id)&&base(id)==c.ut){return await push()&&!dirty(id)?'up':'pending'}/* played offline here and nobody touched the server since */
     if(local&&local!==c.raw)LS.setItem(key+':backup',local);
     LS.setItem(key,c.raw);setBase(id,c.ut);setTried(id,null);seen(c.raw);LS.removeItem('af-cdirty:'+id);return'down'};
@@ -9221,10 +9270,10 @@ const CLOUD=(()=>{
   setInterval(()=>{if(on&&S&&!document.hidden&&Date.now()>S.exp-300000)token().catch(()=>{})},60000);
   /* back online after a dropped connection: send what was kept on this device */
   addEventListener('online',()=>{if(on&&S&&dirty(S.id))setTimeout(()=>push(),1500)});
-  const grab=async()=>{try{const b0=base(S.id),c=await pull();if(!quit&&base(S.id)!==b0)return true;/* B-319: another tab already loaded it */if(!quit&&c&&c.raw){take(c);return true}}catch(e){}return false};
+  const grab=async()=>{try{const owner=S,b0=base(S.id),c=await pull();if(S!==owner)return false;if(!quit&&base(S.id)!==b0)return true;/* B-319: another tab already loaded it */if(!quit&&c&&c.raw){take(c);return true}}catch(e){}return false};
   /* b385: a password change hands back fresh tokens (the old ones stop working) */
   const adopt=(id,j)=>{S={id,uid:j.localId||(S&&S.uid),tok:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn-120)*1000};keep();return S};
-  return{on,grab,grow,adopt,mail,pwx,flushHidden,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,/* B-319: another tab took over: this one leaves the stored box and the server alone */stop(){halted=quit=true},out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
+  return{on,storeBox,grab,grow,adopt,mail,pwx,flushHidden,tok:token,get S(){return S},get pending(){return!!(on&&S&&dirty(S.id))},get last(){return last},hooks,auth,sync,push,mark,check,take,/* B-319: another tab took over: this one leaves the stored box and the server alone */stop(){halted=quit=true},out(){S=null;keep()},has:id=>!!(S&&S.id==id)}})();
 if(CLOUD.S&&CLOUD.S.id!==ACCT)CLOUD.out();
 /* ---------- b385 account: password change and recovery codes ----------
    Accounts sign in with a made-up mail (id@sonmat-online.game), so the server has no address to send a reset mail to.

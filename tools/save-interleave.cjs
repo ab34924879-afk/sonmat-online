@@ -28,7 +28,7 @@ for(let slot=0;slot<3;slot++)for(const op of ['delete','replace','other','takeov
     d.set(key,JSON.stringify(c));
   }
   const fixture={lv:1,nm:'first',gold:200,hot:{toJSON(){race();return []}}};
-  const {save,TAB}=vm.runInNewContext(code,{ACCT:'qa',SKEY:key,SLOT:slot,window:{},fixture,localStorage,addEventListener(){},CLOUD:{mark(){marks++}},toast(){},log(){}});
+  const {save,TAB}=vm.runInNewContext(code,{ACCT:'qa',SKEY:key,SLOT:slot,window:{},fixture,localStorage,addEventListener(){},CLOUD:{mark(){marks++},storeBox(raw,can){if(can&&!can())return false;localStorage.setItem(key,raw);return true}},toast(){},log(){}});
   const saved=save(),now=JSON.parse(d.get(key)).slots,ok=['normal','other'].includes(op);
   const fine=once&&!!saved===ok&&marks===+ok&&now[slot]?.gold===(ok?200:op==='replace'?777:op==='delete'?undefined:100)&&
     (op!=='other'||now[other]?.gold===1)&&(op!=='busy'||now[other]?.gold>0)&&TAB.lost===['delete','replace','takeover'].includes(op);

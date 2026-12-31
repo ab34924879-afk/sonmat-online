@@ -3,10 +3,11 @@
    R9(audio/r9, ?r9=0 이면 예전 소리): 지팡이 타격의 나무 마찰, 유령 피격의 기류, 서리 화살 시전. 타격음 본체와 0.2초 제한은 그대로입니다.
    R10(audio/r10, ?r10=0 이면 예전 소리): 캐릭터가 쓰러질 때.
    R11(audio/r11, ?r11=0): 치유가 닿을 때, 일반 버프, 끌어당기기, 단축칸 등록. R12(audio/r12, ?r12=0): 슬라임이 맞을 때 보조음, 유령과 불정령이 사라질 때.
+   R16(audio/r16, ?r16=0): 레벨업 소리 파일을 못 받았을 때만 나는 소리.
    소리만 고릅니다. 부르는 쪽이 r8 표시로 어떤 소리인지 말하고, 표시가 없는 벼락·화염·몬스터 마법·다른 물약은 그대로입니다.
    파일을 못 받으면 같은 묶음의 다른 파일, 그다음 비슷한 녹음, 그다음 짧은 바람 소리이고 예전의 올라가는 전자음은 나지 않습니다. ?r8=0 이면 예전 소리. fieldfx/newsnd.js 뒤에 불러옵니다. */
 (function(){'use strict';
-const Y=window.SYNSND;if(!Y)return;const off=n=>new RegExp('[?&]r'+n+'=0').test(location.search),ON8=!off(8),ON9=!off(9),ON10=!off(10),ON11=!off(11),ON12=!off(12);if(!(ON8||ON9||ON10||ON11||ON12))return;
+const Y=window.SYNSND;if(!Y)return;const off=n=>new RegExp('[?&]r'+n+'=0').test(location.search),ON8=!off(8),ON9=!off(9),ON10=!off(10),ON11=!off(11),ON12=!off(12),ON16=!off(16);if(!(ON8||ON9||ON10||ON11||ON12||ON16))return;
 const f=(k,i)=>K[k][8]?K[k][8]+'/'+k+'_'+i+'_'+K[k][8]:k=='fall'?'r10/fall_'+i+'_r10':K[k][7]?'r9/'+K[k][7]+'_'+i+'_r9':'r8/'+k+'_'+i+'_r8',dB=x=>Math.pow(10,x/20);
 /* measured in the game chain: the frost as loud as the sound it replaces
    (the frost's cast sits between its old recording, 15 dB louder, and the frost that follows)
@@ -23,10 +24,13 @@ let rt=-9;const last={},files=Y.files,wire=Y.wire;
 const go=(k,c)=>{const[g,s,b,bv,d,hz,v]=K[k],n=[1,2,3].filter(i=>i!==last[k]);if(Math.random()<.5)n.reverse();if(last[k])n.push(last[k]);
   for(const i of n)if(c.smp(f(k,i),{rate:c.rnd(1-s,1+s),v:dB(g)})){last[k]=i;return}
   if(b&&c.smp(b,{v:bv}))return;if(c.noise)c.noise(d,{ft:'bandpass',f:hz,q:.8,v,a:.012})};
-Y.files=()=>[...files(),...Object.keys(K).flatMap(k=>[1,2,3].map(i=>f(k,i)))];
+const RISE='r16/rise_1_r16';
+Y.files=()=>[...files(),...(ON16?[RISE]:[]),...Object.keys(K).flatMap(k=>[1,2,3].map(i=>f(k,i)))];
 Y.wire=(FX,c)=>{wire(FX,c);const zap=FX.zap,potion=FX.potion,cast=FX.spCharge;
   /* a healing wave reaches several bodies at once: one sound for the cast */
   const mark=(n,k,g)=>{if(!K[k])return;const old=FX[n];FX[n]=o=>{if(!(o&&o.r8==k))return old(o);if(g){const t=c.now();if(t>=rt&&t-rt<g)return;rt=t}go(k,c)}};
+  /* a level gained while its approved sound (audio/ach) could not be had: this one, or a short gust, never the old electronic notes. A file that comes late does not sound again */
+  if(ON16&&window.SND2&&SND2.a)FX.lvlUp=()=>{if(c.smp(SND2.NEW.lvlUp)||c.smp(RISE,{v:dB(2)}))return;if(c.noise)c.noise(.5,{ft:'bandpass',f:640,to:1520,q:.68,v:.72,a:.1})};
   if(K.fall)FX.dead=()=>go('fall',c);
   FX.spCharge=o=>{if(o&&o.r8=='fcast'&&K.fcast)go('fcast',c);else cast(o)};
   FX.zap=o=>{const k=o&&!o.mob&&o.r8;if(k&&K[k])go(k,c);else zap(o)};

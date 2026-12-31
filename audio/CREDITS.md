@@ -1,6 +1,6 @@
 # 손맛 온라인 소리 출처 (CC0 1.0 퍼블릭 도메인, `audio/syn`·`audio/new`·`audio/amb`·`audio/bgm/new_*`는 직접 합성)
 
-이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/r10`, `audio/r11`, `audio/r12`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
+이 폴더의 음원은 직접 합성한 것(`audio/syn`, `audio/new`, `audio/amb`, `audio/mobcast`, `audio/r8`, `audio/r9`, `audio/r10`, `audio/r11`, `audio/r12`, `audio/r16`, `audio/bgm/new_*`, 아래 항목)과 AI로 합성한 목소리(`audio/hero/i`, 맨 아래 항목)를 빼고 CC0(퍼블릭 도메인)로 공개된 원본을 가져와 길이 다듬기·음량 맞춤·믹싱만 한 것입니다.
 상업적 이용과 수정이 자유롭고 표기 의무도 없지만, 고마움의 뜻으로 출처를 남깁니다.
 원본은 OpenGameArt 항목이며, 이번 작업에서는 GitHub 미러(zuujis-cc0/opengameart-music-*, Robj1925/free-sfx-library)에서 받았습니다.
 
@@ -399,3 +399,11 @@
 | r12/veil_1_r12.wav | 유령 소멸 | b4f0a23b6407a865697ff96928d9bfb294ab40256689f4637c19d955e3bbcb1d |
 | r12/veil_2_r12.wav | 유령 소멸 | 1307dd65016eefe7ea9d6eb7bdd610dd712c7bc1a16e51ede2deb9eb1cea330d |
 | r12/veil_3_r12.wav | 유령 소멸 | 9a9e0248a7ed6ffd1c35d9bc03acffc3eaf7e54151b24ea763c2558abf3ee077 |
+
+## 레벨업 소리를 못 받았을 때의 대체음 (audio/r16, fieldfx/r8snd.js, 빌드 724)
+
+프로그램으로 직접 합성했습니다. 외부 녹음, 사람 목소리, AI 생성 소리를 쓰지 않았습니다. 팔마리온 사운드 GPT가 만들었고(`tools/render_r16.cjs`), Claude가 다시 실행해 똑같은 파일이 나오는 것을 확인했습니다(2026-12-31).
+
+| 파일 | 쓰이는 곳 | sha256 |
+| --- | --- | --- |
+| r16/rise_1_r16.wav | 레벨업 소리(`audio/ach/level_up.mp3`)가 없을 때 | 1979b58dc5cbb740ba5ea01eb6279523683061740d7ad12b4a34578447f12be4 |

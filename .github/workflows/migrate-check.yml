@@ -59,7 +59,7 @@ jobs:
           cd emu && echo '{"firestore":{"rules":"r.rules"},"database":{"rules":"d.json"},"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"},"database":{"port":9000,"host":"127.0.0.1"},"auth":{"port":9099,"host":"127.0.0.1"},"singleProjectMode":true,"ui":{"enabled":false}}}' > firebase.json
           echo "rules_version='2';service cloud.firestore{match /databases/{d}/documents{match /{x=**}{allow read,write:if false;}}}" > r.rules
           echo '{"rules":{".read":false,".write":false}}' > d.json; bad=0
-          for x in twice:r8 revive:r5 hold:r8 mst:r8 apply:r6; do npx firebase emulators:exec --only firestore,auth,database --project demo-sonmat "bash $T fire ${x%:*} ${x#*:}/${x%:*}.js" || bad=1; done; exit $bad
+          for x in hash:r10 twice:r8 revive:r5 hold:r8 mst:r8 apply:r6; do npx firebase emulators:exec --only firestore,auth,database --project demo-sonmat "bash $T fire ${x%:*} ${x#*:}/${x%:*}.js" || bad=1; done; exit $bad
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: logs-firestore, path: logs }

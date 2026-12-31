@@ -1,4 +1,4 @@
-/* 수량 창 초점 시험 (B-351, B-352): 창고와 구매 수량 창이 떠 있을 때 Tab과 Shift+Tab이 뒤쪽 화면으로 새지 않고, Enter가 뒤쪽 단추를 눌러 다른 금액을 옮기지 않는지.
+/* 수량 창 초점 시험 (B-351, B-352, B-354): 창고와 구매 수량 창이 떠 있을 때 Tab과 Shift+Tab이 뒤쪽 화면으로 새지 않고, Enter가 뒤쪽 단추를 눌러 다른 금액을 옮기지 않는지.
    쓰는 법: NODE_PATH=$(npm root -g) node tools/bank_focus_check.js [게임 폴더]. 로컬 파일만 쓰고 바깥 연결은 막음 */
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));let ng=0;const T=(n,ok,v)=>{if(!ok)ng++;console.log((ok?'통과 ':'실패 ')+n+' '+JSON.stringify(v))};
 const TY={'.js':'text/javascript','.css':'text/css','.html':'text/html'},K="requestAnimationFrame(loop);\n$('nameIn').value";
@@ -27,4 +27,6 @@ const html=fs.readFileSync(root+'/index.html','utf8').replace(K,()=>"requestAnim
  await ev(`P.gold=P.bank=30000;openBank('in');1`);await p.locator('#bankV').fill('2');await comp('bankV','Enter');await comp('bankV','Escape');T('창고 창: 조합 중 Enter, Esc로 고르거나 닫히지 않음',await shown('bankBox'),await gold());await ev('closeBank();1');
  await ev(`closeUI();openShop0(NPCS.find(n=>n.kind=='potion'));openQty('c',Object.keys(CONS).find(k=>CONS[k].price>0&&!CONS_HOLD.has(k)),2);1`);const q0=await shown('qtyBox'),g0=await ev('P.gold');await comp('qtyV','Enter');await comp('qtyV','Escape');T('구매 창: 조합 중 Enter, Esc로 사거나 닫히지 않음',q0&&await shown('qtyBox')&&g0==await ev('P.gold'),[g0,await ev('P.gold')]);
  await p.locator('#qtyV').focus();await p.keyboard.press('Enter');await p.waitForTimeout(200);T('구매 창: 보통 Enter는 그대로 삼',await ev('P.gold')<g0,[g0,await ev('P.gold')]);
+ /* 빈칸과 잘못된 수량은 사지지 않음 (B-354) */
+ for(const[v,want]of[['',0],['0',0],['1.5',0],['1000',0],['3',24]]){await ev(`P.gold=30000;openQty('c','hp0',3);1`);await p.locator('#qtyV').fill(v);await p.keyboard.press('Enter');await p.waitForTimeout(100);await ev(`$('qtyBox').hidden||$('qtyOk').click();1`);await p.waitForTimeout(100);const d=30000-await ev('P.gold');T('구매 창: "'+v+'"를 적으면 '+want+'금화',d==want,d);await ev('closeQty();1')}
  T('페이지 오류 없음',!errs.length,errs.slice(0,3));console.log(ng?ng+'가지 실패':'모두 통과');await b.close();s.close();process.exit(ng?1:0)})();

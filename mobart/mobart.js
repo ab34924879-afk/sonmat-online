@@ -20,7 +20,7 @@ function load(type,plain){const hd=!plain&&HK.has(type)&&!!(window.MOBHD&&MOBHD(
     im.src=hd?'art/mobs/hd/'+type+'_'+an+'.webp?v=2':'art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
   return S}
 const A={known:t=>!!META[t]};
-A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
+A.sightSource=t=>{const s=SETS[t];return s?.ready&&s.img.die&&s.M.die?{im:s.img.die,cell:s.M.die}:null};A.walkSource=t=>{const s=SETS[t];return s?.ready&&s.img.walk&&s.M.walk?{im:s.img.walk,cell:s.M.walk}:null};A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
 /* before a monster is on screen: ask for its sheets, and once they are in, list them (null = still on the way) */
 A.sheets=t=>{if(!META[t])return[];const S=SETS[t]||load(t);return S.ready?Object.values(S.img):null};
 /* the frame to draw for monster m: {im,sx,sy,w,h,fx,fy,flip,sc}, or null while its art is not in (or it has none) */

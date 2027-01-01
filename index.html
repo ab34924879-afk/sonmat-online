@@ -203,7 +203,7 @@ body.touch #tag{display:none}
 @media (max-height:820px){#start .box>.sub:first-of-type{display:none}#start h1{font-size:40px}}
 h1{font:700 clamp(38px,8vw,56px)/1.05 'Gowun Batang',serif;color:var(--gold);margin:0 0 10px;text-shadow:0 3px 16px #000}
 h2{font:700 32px/1.1 'Gowun Batang',serif;color:#e86a5d;margin:0 0 10px}
-.sub{font-size:16px;margin:0 0 18px;color:#e9dfc8}
+.sub{font-size:16px;margin:0 0 18px;color:#e9dfc8}#deadBy{font-size:16px;line-height:1.5;margin:0 auto 8px;color:#f0d9c0;max-width:34em;word-break:keep-all;text-wrap:balance}#deadOv .sub{word-break:keep-all;text-wrap:balance}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;margin:0 auto 20px;max-width:400px;font-size:15px}
 .keys dt{color:var(--gold)}.keys dd{margin:0}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--gold);margin-bottom:16px}
@@ -261,7 +261,7 @@ body.touch.dock:not(.port) #escOv{justify-content:flex-end;padding-right:calc(20
 .it button.poor{background:#5a5446;color:#cfc4ad}.it button:disabled{background:#2f4a3a;color:#bfe6a8;cursor:default}
 #eqSlots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:10px;background:#0006;border:1px solid #f0c35a40}
 .slot span{font-size:12px;color:#b9ae98}.slot svg{width:40px;height:40px}.slot em{font-style:normal;color:#9fd48a;font-size:13px}
-@media (max-height:540px){.sub{display:none}.pill{margin-bottom:8px}.keys{font-size:13px;gap:2px 10px;margin-bottom:10px}h1{font-size:32px}.eq{display:none}}
+@media (max-height:540px){.sub{display:none}#deadOv .sub{display:block;margin-bottom:12px}#deadBy,#deadOv .sub{font-size:15px;line-height:1.4}.pill{margin-bottom:8px}.keys{font-size:13px;gap:2px 10px;margin-bottom:10px}h1{font-size:32px}.eq{display:none}}
 @media (max-height:450px){body.touch #log{bottom:auto;top:108px;width:min(300px,40%)}}
 #top{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top))}#mapwrap{right:env(safe-area-inset-right,0px);top:env(safe-area-inset-top,0px)}
 body.touch #hot{right:calc(10px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}body.touch #pad{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -1297,6 +1297,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <div class="ov" id="deadOv" hidden>
   <div class="box">
     <h2>쓰러졌습니다</h2>
+    <p id="deadBy" hidden></p>
     <p class="sub">솔빛 마을의 모닥불 곁에서 다시 깨어납니다.</p>
     <button class="go" id="revBtn">마을에서 부활</button>
   </div>
@@ -10179,10 +10180,15 @@ const MOBMISS=(()=>{const T={a:[.02,.003,.25],b:[.03,.005,.4],c:[.03,.008,.5]};l
   roll(m){if(!M.on||!m||!m.t||m.t.guard)return false;const v=R()<M.pct(Math.max(1,m.t.lv|0),m.t.boss);M.n[0]++;if(v)M.n[1]++;return v},
   /* 글자 없이 소리만(빌드 701, 운영자 요청). 여러 마리에게 둘러싸여도 1초에 한 번 */
   show(){P.last=Math.min(P.last,.3);if(time-said>=0&&time-said<1)return;said=time;SND.play('miss')}};return M})();
+/* B-311: who brought the hero down. The blows of the last ten seconds, told in the revive window: the one that struck last, how many there were and the damage in all */
+const FALL=(()=>{let L=[];const SPAN=10;
+  return{hit(m,d,psn){if(!(d>0))return;L.push({m:m||null,n:m&&m.t&&m.t.name||'',d,psn,t:time});while(L.length&&(time-L[0].t>SPAN||L.length>400))L.shift()},
+    tell(){const A=L.filter(h=>time-h.t<=SPAN),z=A[A.length-1];L=[];if(!z||!z.n)return'';const who=new Set(A.map(h=>h.m)).size,sum=A.reduce((a,h)=>a+h.d,0),psn=A.reduce((a,h)=>a+(h.psn?h.d:0),0);
+      return`${z.n}에게 쓰러졌습니다. 마지막 ${SPAN}초 동안 ${who>1?`몬스터 ${who}마리에게 `:''}${fmtN(Math.round(sum))}의 피해를 입었습니다.${psn>0?` (독 ${fmtN(Math.round(psn))})`:''}`},clear(){L=[]}}})();
 function hurt(m,k=1,mag=0,sure=0){if(P.voy||P.dead)return;if(!sure&&k===1&&!mag&&MOBMISS.roll(m)){MOBMISS.show();return}
-  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
+  let dmg=mobBlow(m,k,mag);if(mag)dmg=Math.max(1,Math.round(dmg*(1-MOBMISS.mcut(mrP()))));if(window.J2)dmg=J2.guard(dmg);if(window.SK40&&!(dmg=SK40.guard(dmg,m)))return;if(window.KN5&&!(dmg=KN5.block(dmg,kn5E())))return;/* 0: 회피 사격 let the blow pass */P.hp-=dmg;P.last=0;FALL.hit(m,dmg);if(window.FX2&&m&&m.x!=null)FX2.hurt((m.x-m.y-P.x+P.y)*HW,(m.x+m.y-P.x-P.y)*HH,dmg>=maxHp()*.12);P.hjx=m&&m.x!=null?(m.x-m.y<P.x-P.y?1.6:-1.6):0;SND.play('hurt',{fem:P.gender=='f',heavy:dmg>=maxHp()*.12,cls:P.cls});
   void 0;
-  if(P.hp<=0){P.hp=0;P.dead=true;endActs();SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');save();/* B-316: the fall is on record at once, with the XP gained up to it, even if the browser is closed by force */setTimeout(()=>{if(!P.dead)return;const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;$('revBtn').focus()},700)}
+  if(P.hp<=0){P.hp=0;P.dead=true;{const by=FALL.tell(),e=$('deadBy');e.textContent=by;e.hidden=!by}endActs();SND.play('dead');mobHold=null;P.mv=null;P.pend=null;target=null;log('쓰러졌습니다.','#ff8a7a');save();/* B-316: the fall is on record at once, with the XP gained up to it, even if the browser is closed by force */setTimeout(()=>{if(!P.dead)return;const sp=reviveSpot();$('deadOv').querySelector('.sub').textContent=`가장 가까운 마을인 ${sp.n}에서 다시 깨어납니다. ${P.lv<DLOSS_LV?`레벨 ${DLOSS_LV} 전에는 경험치를 잃지 않습니다.`:`현재 경험치의 ${Math.round(GROW.loss(P.lv)*100)}%를 잃습니다.`}`;$('deadOv').hidden=false;/* a line being typed keeps the keyboard */if(!(document.activeElement&&document.activeElement.id=='chatIn'))$('revBtn').focus()},700)}
 }
 /* where a fallen hero wakes: the nearest village on the same land (in a dungeon, the land its entrance is on).
    솔빛 섬 -> 솔빛 마을, 화염의 섬 -> 잿불 마을, 서리 왕국 -> 서리성 마을, the mainland -> 여명의 마을 or 바람항, whichever is closer */
@@ -10695,6 +10701,8 @@ addEventListener('keydown',e=>{
   if(e.target&&(e.target.tagName=='INPUT'||e.target.tagName=='TEXTAREA')){if(e.target.tagName=='TEXTAREA')return;if(c=='Enter'&&!started){e.preventDefault();begin()}return}
   if(!started){if(c=='Enter'||c=='Space'){e.preventDefault();begin()}return}
   /* b661: Enter and Space press the menu button in focus */
+  /* B-318: with the revive window up, Enter and Space press its button (Enter used to open the chat) */
+  if(P.dead&&!uiOpen&&!$('deadOv').hidden&&(c=='Enter'||c=='NumpadEnter'||c=='Space')){e.preventDefault();if(!e.repeat)revive();return}
   if(uiOpen=='escOv'&&(c=='Enter'||c=='NumpadEnter'||c=='Space')&&$('escOv').contains(document.activeElement))return;
   if(gearPairCap()&&(!uiOpen||isFloatUI())&&(c=='Tab'||c=='KeyI'||c=='KeyC')){e.preventDefault();if(!e.repeat)toggleGearWindow(c=='KeyC'?'eqOv':'invOv');return}
   if(gearPairCap()&&gearWin(uiOpen)&&c=='Escape'){e.preventDefault();closeGearWindow(uiOpen);return}
@@ -14365,7 +14373,7 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){c
     // Only count time before expiry. Round away accumulated floating-point noise at whole seconds.
     dot.t-=elapsed;dot.acc+=elapsed;
     const ticks=Math.floor(dot.acc+1e-9);
-    if(ticks>0){dot.acc-=ticks;P.hp=Math.max(1,P.hp-ticks*dot.dps);P.psnF=1;P.last=0}
+    if(ticks>0){dot.acc-=ticks;{const h=P.hp;P.hp=Math.max(1,P.hp-ticks*dot.dps);FALL.hit(dot.m,h-P.hp,1)}P.psnF=1;P.last=0}
     if(dot.t<=1e-9)P.dot=null}}
   for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])setTarget(null);mobs.splice(k,1)}
   const PLAY=DLAY;

@@ -1,6 +1,6 @@
 /* 자동 입력 기록 시험 (B-359). 계산만: node tools/pace_check.js. 화면까지: NODE_PATH=$(npm root -g) node tools/pace_check.js page
    사람 흉내는 논문의 가장 고른 값(2.8%)과 같은 무작위 흔들림으로 만든 것이고 실제 사람이 아님 */
-const path=require('path'),root=path.join(__dirname,'..'),{make,line}=require('../guard/pace.js');let ng=0;const T=(n,ok,v)=>{if(!ok)ng++;console.log((ok?'통과 ':'실패 ')+n+' '+JSON.stringify(v))};
+const path=require('path'),root=path.join(__dirname,'..'),{make,line}=require('../guard/pace.js');LIVE=/const LIVE=true/.test(require('fs').readFileSync(root+'/guard/pace.js','utf8'));let ng=0;const T=(n,ok,v)=>{if(!ok)ng++;console.log((ok?'통과 ':'실패 ')+n+' '+JSON.stringify(v))};
 let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,G=()=>Math.sqrt(-2*Math.log(R()))*Math.cos(6.283*R());
 const run=(n,ms,cv,jit=0)=>{const p=make(()=>'2027-01-01');let t=0;for(let i=0;i<n;i++){t+=Math.max(1,ms*(1+cv*G())+jit*G());p.press('kA',t)}return(p.out()||[{iv:0}])[0].iv};
 T('1초 매크로(기계 흔들림 5ms)는 걸림',run(400,1000,0,5)>0,run(400,1000,0,5));T('10초 매크로도 걸림',run(400,10000,0,15)>0,1);
@@ -20,4 +20,4 @@ else(async()=>{const{chromium}=require('playwright'),http=require('http'),fs=req
   if(want){T('켜면: 걸리기 전에는 저장에 아무것도 없음',d0=='null',d0);T('켜면: 스크립트 입력 100번을 기록',/"sc":1/.test(d),d);await go();T('다시 접속해도 남음',await disk()==d,1);
    await p.evaluate(()=>__EV(`openShop?1:1;showUI('escOv');1`));await p.evaluate(()=>{for(let i=0;i<120;i++)document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyX',key:'x',bubbles:true}))});T('창을 연 동안은 세지 않음',await disk()==d,1);
    /* 운영자 화면: 가짜 응답으로 목록만 봄 */const gm=await p.evaluate(async d=>{__EV(`isGMx=1`);const f=window.fetch;window.fetch=async()=>new Response(JSON.stringify({documents:[{name:'a/documents/saves/u',updateTime:'1',fields:{id:{stringValue:'aa'},data:{stringValue:JSON.stringify({v:2,slots:[{lv:9,nm:'가<b>',pace:JSON.parse(d)}]})}}}]}));CLOUDT=__EV('CLOUD');CLOUDT.tok=async()=>'T';const o=document.createElement('div');o.innerHTML='<p id="gmMsg"></p><div id="gmBody"></div>';document.body.append(o);await __EV('gmPace()');window.fetch=f;const r=[document.getElementById('gmMsg').textContent,document.getElementById('gmBody').textContent,document.querySelectorAll('#gmBody b').length];o.remove();return r},d);T('운영자 목록에 나옴',/1명/.test(gm[0])&&/만든 입력 1번/.test(gm[1])&&gm[2]==0,gm)}
-  else T('꺼 두면(기본) 아무것도 남지 않음',d=='null',d);await c.close()}));T('페이지 오류 없음',!errs.length,errs.slice(0,3));await b.close();s.close();end()})();
+  else if(LIVE)T('정식으로 켜 둠: 주소에 아무것도 안 붙여도 기록',/"sc":1/.test(d),d);else T('꺼 두면(기본) 아무것도 남지 않음',d=='null',d);await c.close()}));T('페이지 오류 없음',!errs.length,errs.slice(0,3));await b.close();s.close();end()})();

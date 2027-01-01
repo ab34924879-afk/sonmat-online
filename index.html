@@ -15905,7 +15905,9 @@ function gStart(cx,cy,y=P.y){if(cx<0||cy<0||cx*GCH>=GW||cy*GCH>=GH)return null;c
 function gPaint(J){const g=GS,lk=GTX.lack;GS=J.s;try{const r=J.it.next();/* a chunk with a river has its night picture made too, in shares of its own */if(r.done&&J.D.wm&&!J.nt){J.nt=1;J.it=(function*(){J.wl=yield*WATERFX.mid(J.D,J.s)})();return{value:1,done:false}}return r}finally{GS=g;if(GTX.lack!=lk)J.lack=1}}
 function gDone(J){const t={wl:J.wl||null,c:J.c,s:J.s,cl:J.D.cl,x:Math.round(J.cx*GCH*J.s),y:Math.round(J.cy*GCH*J.s),art:J.art,ok:J.lack?J.ok:null};{const o=GCK.get(J.k);if(o){GCK.delete(J.k);o.c.width=o.c.height=0}}GCK.set(J.k,t);
   /* the chunks waiting at the other end of a stairway are kept, with room for a few more while they wait */
-  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){k0=k;break}if(k0==null)break;const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
+  /* b753: six pieces on screen and four of a landing spot filled a phone's ten places, so each piece finished ahead threw out one on screen, which was then painted whole in the same frame,
+     over and over (28 times in a walk on a Flip 4). A piece on screen is not given up now: up to two more are held until one has scrolled off */
+  for(const lim=GLIM()+(GPRE?3:0);GCK.size>lim;){let k0=null,on=null;for(const k of GCK.keys())if(!GPRE||!GPRE.keys.has(k)){if(GLEAD&&GVIEW&&(k===J.k||gSeen(k))){if(on==null)on=k;continue}k0=k;break}if(k0==null){if(on==null||GCK.size<=lim+2)break;k0=on}const t0=GCK.get(k0);GCK.delete(k0);t0.c.width=t0.c.height=0}return t}
 /* b620: walking off soon after arriving, the chunk being painted ahead was often another one than the one about to come on screen, and that one was then painted
    whole in one frame (0.3 s and up). Now the job under way is set aside (GPARK, one at most) for the chunk that comes into view first, and taken up again
    after it. ?gpark=0 = the way before, for a comparison */
@@ -15923,6 +15925,8 @@ function gRoom(w){if(GCK.size<GLIM()+(GPRE?3:0))return true;let vk=null,vw=w+1.5
   if(vk==null)return false;const t=GCK.get(vk);GCK.delete(vk);t.c.width=t.c.height=0;return true}
 /* how many missing pieces show within t seconds */
 const gDue=t=>{const[sx,sy,ex,ey]=GVIEW;let n=0;for(let cy=Math.floor(sy/GCH)-1;cy<=Math.floor((ey-1)/GCH)+1;cy++)for(let cx=Math.floor(sx/GCH)-1;cx<=Math.floor((ex-1)/GCH)+1;cx++)if(cx>=0&&cy>=0&&cx*GCH<GW&&cy*GCH<GH&&!GCK.has(gKey(cx,cy))&&gEta(cx,cy)<t)n++;return n};
+/* is this piece on screen? (layer of the last frame drawn) */
+const gSeen=k=>{const q=k<0?k+524288:k;return Math.floor(q/262144)===GVIEW[4]&&!gWalk(Math.floor(q/512)%512,q%512)};
 let GPARK=null;const GPON=!/[?&]gpark=0\b/.test(location.search);
 function gUnpark(){if(GPARK){GPARK.c.width=GPARK.c.height=0;GPARK=null}}
 function gFirst(sx,sy,ex,ey){if(GPARK&&(GPARK.lay!==DLAY||!GPARK.re&&GCK.has(GPARK.k)))gUnpark();
@@ -18023,7 +18027,7 @@ function draw(){
   if(ex>sx&&ey>sy){ctx.imageSmoothingQuality=LQ||MOBILE?'low':'high';
     const blit=t=>{const s=t.s,S=Math.ceil(GCH*s),a0=sx*s,b0=sy*s,a1=ex*s,b1=ey*s,x0=Math.max(a0,t.x),y0=Math.max(b0,t.y),x1=Math.min(a1,t.x+t.c.width,t.x+S+1),y1=Math.min(b1,t.y+t.c.height,t.y+S+1);if(x1<=x0||y1<=y0)return;
       ctx.drawImage(t.c,x0-t.x,y0-t.y,x1-x0,y1-y0,x0/s-OX-camX,y0/s-camY,(x1-x0)/s,(y1-y0)/s)};
-    if(GINIT){gScroll();GVIEW=[sx,sy,ex,ey];const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
+    if(GINIT){gScroll();GVIEW=[sx,sy,ex,ey,(k=>Math.floor((k<0?k+524288:k)/262144))(gKey(0,0))];const cx0=Math.floor(sx/GCH),cx1=Math.floor((ex-1)/GCH),cy0=Math.floor(sy/GCH),cy1=Math.floor((ey-1)/GCH);let made=0;
       for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gIdle()&&!(GLEAD&&gClose(3))&&gWarm())made++;
       /* b752: with a piece about to show, these wait: taking turns gave the ground only every other frame */const URG=GLEAD&&GJOB&&!GCK.has(GJOB.k)&&(gEta(GJOB.cx,GJOB.cy)<12||gWalk(GJOB.cx,GJOB.cy)<3&&!P.vx&&!P.vy);

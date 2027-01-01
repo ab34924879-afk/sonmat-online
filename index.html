@@ -9527,6 +9527,7 @@ const NET=(()=>{
     if(es&&performance.now()-openT>50*60e3)open();
     /* b565: after a dropped connection the stream can stay "open" and silent for good, and everyone else disappeared until the hourly reconnect */
     if(es&&performance.now()-heard>30000){heard=performance.now();lookSig='';open()}
+    if(PFAR&&pa&&performance.now()-farT>20000){farT=performance.now();far()}
     if(performance.now()-onBeat>30000){onBeat=performance.now();url(`online/${SRV()}/${me()}`).then(u=>fetch(u,{method:'PUT',body:JSON.stringify(Date.now())})).catch(()=>{})}/* the login token lasts an hour: reconnect with a fresh one */
     const now=performance.now(),an=myAnim();if(an&&an!==lastAn){lastAn=an;ak++}if(typeof settled=='undefined')settled=true;else if(!an)lastAn='';
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);
@@ -9560,8 +9561,19 @@ const NET=(()=>{
   /* party roster: members stay listed (with their last known level and HP) while they are in another zone, where we cannot see them */
   const roster=new Map();
   const party=()=>{const t=Date.now(),here=new Set();const out=[];if(!pa){roster.clear();return out}
-    for(const r of list())if(inParty(r)){here.add(r.uid);const e={uid:r.uid,n:r.v.n||'모험가',l:r.v.l|0,h:r.v.h??100,c:r.v.c,here:true,t};roster.set(r.uid,e);out.push(e)}
+    for(const r of list())if(inParty(r)){here.add(r.uid);const e={uid:r.uid,n:r.v.n||'모험가',l:r.v.l|0,h:r.v.h??100,c:r.v.c,here:true,t,vt:r.v.t||0};roster.set(r.uid,e);out.push(e)}
     for(const[u,e]of roster){if(here.has(u))continue;const o=others.get(u);if(o&&o.v.pa!==pa){roster.delete(u);continue}if(t-e.t>40*60e3){roster.delete(u);continue}out.push(Object.assign({},e,{here:false}))}return out};
+  /* B-086: a member in another zone is out of our stream, so leaving the party there went unnoticed for up to 40 minutes. Every 20 s ask for that one member's
+     own entry (a few hundred bytes; the zone they were last found in first, all of them only when they are not there). It also keeps their level and HP current.
+     vt: the member's own clock on the newest entry we know; an older one (left behind by a dropped connection) says nothing */
+  const PFAR=new URLSearchParams(location.search).get('ptyfar')!=='0';let farT=0,farOn=false;
+  async function far(){if(farOn||!pa||!room)return;farOn=true;const my=pa,rm=room,srv=SRV(),here=+rm.split('/L')[1];
+    const ask=async(l,u)=>{try{const r=await fetch(await url(`pres/${srv}/L${l}/${u}`),{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});const v=r.ok?await r.json():null;return v&&typeof v=='object'?Object.assign(cleanPres(v),{ly:l}):null}catch(e){return null}};
+    try{for(const[u,e]of[...roster]){if(others.has(u))continue;const ok=v=>v&&v.t>(e.vt||0);let v=e.ly!=null&&e.ly!==here?await ask(e.ly,u):null;
+        if(!ok(v)){const L=await Promise.all([0,1,2,3,4].filter(l=>l!==here&&l!==e.ly).map(l=>ask(l,u)));v=L.filter(ok).sort((a,b)=>b.t-a.t)[0]}
+        if(pa!==my||room!==rm)return;if(!ok(v)||others.has(u)||roster.get(u)!==e)continue;
+        if(v.pa!==my){roster.delete(u);log(`${e.n}님이 파티를 떠났어요.`,'#c8c8c8');continue}
+        e.vt=v.t;e.ly=v.ly;e.t=Date.now();if(v.l!=null)e.l=v.l|0;if(v.h!=null)e.h=v.h;if(v.c)e.c=v.c}}finally{farOn=false}}
   const invite=r=>{if(!room||down){toast('온라인 연결 중이 아니에요');return}if(inParty(r)){toast('이미 같은 파티예요');return}send('PATCH',{pi:r.uid,pit:Date.now(),t:Date.now()});toast(`${r.v.n||'모험가'}님에게 파티를 신청했어요`);log(`${r.v.n||'모험가'}님에게 파티를 신청했어요.`,'#9ff0b0')};
   const accept=r=>{setPa(r.v.pa||r.uid);send('PATCH',{pa,t:Date.now()});log(`${r.v.n||'모험가'}님의 파티에 들어갔어요.`,'#9ff0b0')};
   const heal=(uid,n)=>{if(!room||down)return;send('PATCH',{hl:{u:uid,n:n|0,t:Date.now()},t:Date.now()})};
@@ -10813,8 +10825,8 @@ cv.addEventListener('pointerdown',e=>{
   if(npc&&window.SHOPW&&SHOPW.leave(npc.x,npc.y,npc.inside)){mobHold=null;P.talk=npc.inside?null:npc;return}
   if(npc){mobHold=null;P.pend=null;if(npc.inside&&window.SHOPW&&npc.inside.F){if(SHOPW.isIn(npc.inside))openShop(npc);else SHOPW.enter(npc.inside);return}if(npcNear(npc))openShop(npc);else{const dr=npc.inside?bldDoor(npc.inside):null;P.mv=dr?{x:dr.x+dr.ox*.6,y:dr.y+dr.oy*.6}:{x:npc.x,y:npc.y};P.talk=npc}return}
   P.talk=null;
-  const m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);
-  if(!m){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
+  let m=e.pointerType=='mouse'&&rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);const pl=plateAt(e.offsetX,e.offsetY);if(m&&pl&&plateWins(m,e.ctrlKey||e.shiftKey))m=null;
+  if(!m&&!pl){const o=NET.at(e.offsetX,e.offsetY);if(o){ptyMenu(o,e.clientX,e.clientY);return}}
   OSEL=null;/* clicking a monster or the ground lets go of the selected adventurer */
   if(m&&m.t.guard&&!m.aggro&&!(e.ctrlKey||e.shiftKey)){mobHold=null;P.pend=null;faceTo(m);toast(['경비병: 마을의 평화는 우리가 지킨다.','경비병: 수상한 자는 들이지 않는다.','경비병: 밖은 위험하니 조심하게, 모험가.'][Math.floor(Math.random()*3)]);return}
   if(m&&e.pointerType!='mouse'){/* touch: one tap selects, a double tap on the same monster attacks it (keeps attacking while the joystick moves). PC: one click attacks */const nw=performance.now(),dbl=lastMC&&lastMC.m===m&&nw-lastMC.t<480;lastMC=dbl?null:{m,t:nw};if(!dbl){if(mobHold||P.pend){mobHold=null;if(P.pend){P.mv=null;P.pend=null}}cancelSkillApproach();target=m;faceTo(m);SND.play('click');/* b447: on a phone too, touching a monster and dragging downward starts the attack order, as with the mouse */mOnce=null;mPress={m,id:e.pointerId,x:e.clientX,y:e.clientY,lock:false,n:atkSeq,touch:1};return}}
@@ -10824,7 +10836,7 @@ cv.addEventListener('pointerdown',e=>{
   if(m){cancelSkillApproach();mobHold=m;try{cv.setPointerCapture(e.pointerId)}catch(_){}target=m;if(dist(P,m)<=rangeP(m)){faceTo(m);doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}
   /* b456: during an attack order a click or tap on the ground only cancels it, like Esc (no walk); the next click moves */
   else if(mobHold&&mobHold.lockT&&!mobHold.dead){atkStop();P.mv=null}
-  else{cancelSkillApproach();mobHold=null;const w=toWorld(e.offsetX,e.offsetY);if(window.HOMES&&HOMES.leave(w.x,w.y)||window.SHOPW&&SHOPW.leave(w.x,w.y)){clickFx={x:w.x,y:w.y,t:0};return}P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};USTAIR.press(w.x,w.y,e.offsetX,e.offsetY);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  else{cancelSkillApproach();mobHold=null;const w=pl?{x:pl.x,y:pl.y}:toWorld(e.offsetX,e.offsetY);holdAt=pl?performance.now()+250:0;/* a tap on a name walks to the item; holding on follows the pointer as before */if(window.HOMES&&HOMES.leave(w.x,w.y)||window.SHOPW&&SHOPW.leave(w.x,w.y)){clickFx={x:w.x,y:w.y,t:0};return}P.mv=w;P.pend=null;clickFx={x:w.x,y:w.y,t:0};groundHold=true;holdPos={x:e.offsetX,y:e.offsetY};USTAIR.press(w.x,w.y,e.offsetX,e.offsetY);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 });
 for(const ev of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,()=>groundHold=false);
 function atkLock(m,quiet){const nw=!m.lockT||mobHold!==m;mobHold=m;target=m;m.lockT=time;/* b456: no banner when the attack order starts (asked to drop it), only the click */if(nw&&!quiet){SND.play?.('click')}}
@@ -10847,9 +10859,14 @@ function curSet(k){if(cv._ck===k)return;cv._ck=k;for(const c of CURK)cv.classLis
    in the world (~7,900, ~0.4ms a call), so it is cheap enough to run each frame. Clicks and targeting still use mobAt, unchanged. */
 function curMob(sx,sy){sx/=ZM;sy/=ZM;let b=null,bd=1;for(const m of MVIS){if(m.dead)continue;const[X,Y]=iso(m.x,m.y),r=Math.max(24,tapH(m)*.55);const d=Math.hypot(sx-X,sy-(Y-tapH(m)*.45))/r;if(d<bd){bd=d;b=m}}return b}
 function dropAt(sx,sy){sx/=ZM;sy/=ZM;const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(Math.hypot(sx-X,sy-(Y-4))<18)return d}return null}
+/* B-309: the floor item whose name plate is right under the pointer. A plate wins over a monster only when nothing in sight is fighting us and that monster
+   is neither angry nor already picked, so pulling a pack is never interrupted; with Ctrl or Shift the monster always wins */
+const LOOTNM=new URLSearchParams(location.search).get('lootname')!=='0';let holdAt=0;
+function plateAt(sx,sy){if(!LOOTNM||!LOOTLB)return null;sx/=ZM;sy/=ZM;const h=(DLR.lh||14)/2;for(let i=DLR.length-1;i>=0;i--){const r=DLR[i];if(r.d&&Math.abs(sx-r.x)<=r.w/2&&Math.abs(sy-r.y)<=h)return drops.includes(r.d)&&layOf(r.d)==layOf(P)?r.d:null}return null}
+const plateWins=(m,mod)=>!mod&&!mobHold&&m!==target&&!m.aggro&&!(window.DUEL&&DUEL.on)&&!MVIS.some(o=>o.aggro&&!o.dead);
 function curUpd(){const q=curM;if(!q||!started||document.body.classList.contains('touch')){curSet(null);return}
-  if(npcAt(q.x,q.y)||shopDoorAt(q.x,q.y)||window.HOMES&&HOMES.doorAt(q.x/ZM,q.y/ZM,0,ZM)){curSet('hov');return}const m=curMob(q.x,q.y);if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
-  if(dropAt(q.x,q.y)){curSet('itm');return}curSet(NET.at(q.x,q.y)?'hov':null)}
+  if(npcAt(q.x,q.y)||shopDoorAt(q.x,q.y)||window.HOMES&&HOMES.doorAt(q.x/ZM,q.y/ZM,0,ZM)){curSet('hov');return}let m=curMob(q.x,q.y);const pl=plateAt(q.x,q.y);if(m&&pl&&plateWins(m,q.mod))m=null;if(m){curSet(m.t.guard&&!m.aggro&&!q.mod?'dis':'atk');return}
+  if(pl||dropAt(q.x,q.y)){curSet('itm');return}curSet(NET.at(q.x,q.y)?'hov':null)}
 cv.addEventListener('pointermove',e=>{if(groundHold)holdPos={x:e.offsetX,y:e.offsetY};if(e.pointerType=='mouse'){hover=rcAt(e.offsetX,e.offsetY)||mobAt(e.offsetX,e.offsetY);curM={x:e.offsetX,y:e.offsetY,mod:e.ctrlKey||e.shiftKey};curUpd()}else{curM=null;curSet(null)}});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'){curM=null;curSet(null)}});
 /* a monster can walk under a still mouse: re-check once a frame while a real mouse is over the game (nothing runs for touch or when the mouse is away) */
@@ -14349,7 +14366,7 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){c
     if(mOnce&&(mobHold!==mOnce.m||atkSeq>mOnce.n)){if(mobHold===mOnce.m&&!(mPress&&mPress.m===mobHold))mobHold=null;mOnce=null}
     if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}
-    if(groundHold&&!mobHold&&!blockUI()){P.mv=toWorld(holdPos.x,holdPos.y);P.pend=null}
+    if(groundHold&&performance.now()>holdAt&&!mobHold&&!blockUI()){P.mv=toWorld(holdPos.x,holdPos.y);P.pend=null}
     if(window.SHOPW)SHOPW.tick(dt);if(window.HOMES)HOMES.tick(dt);if(P.talk&&dist(P,P.talk)<(P.talk.inside?2.5:P.talk.kind=='hunt'?2.1:1.6)){const n=P.talk;P.talk=null;P.mv=null;openShop(n)}
     if(Math.abs(sx)+Math.abs(sy)>.05){P.mv=null;P.pend=null;P.talk=null;
       // screen dir -> tile dir (screen y is half-scale in iso)
@@ -17726,11 +17743,11 @@ function createLootGroups(mode){
 
 
 const lootGroups=createLootGroups("history");
-function drawDropLabels730(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=ui3On();
+function drawDropLabels730(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=ui3On();DLR.lh=lh;
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
   if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   let TP=null;for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz;L.f=fz}
-    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w});
+    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w,d});
     const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK){const S=plateSpr(L,h,font,fz),T=TP||(TP=ctx.getTransform());ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(S.c,Math.round(X*T.a+T.e)-S.x,Math.round(y*T.d+T.f)-S.y);ctx.setTransform(T);continue}ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,X,y+.5)}
   ctx.restore()}
@@ -17740,7 +17757,7 @@ if(LOOT14&&document.fonts&&document.fonts.addEventListener){
   document.fonts.addEventListener('loadingdone',resetWidths);
   document.fonts.addEventListener('loadingerror',resetWidths);
 }
-function drawDropLabels(){if(!LOOT14)return drawDropLabels730();lootGroups.begin();if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=lootWide();
+function drawDropLabels(){if(!LOOT14)return drawDropLabels730();lootGroups.begin();if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,fz0=Math.max(9,10/Math.sqrt(ZM)),fz=D3?DROP3.font(fz0,ZM):fz0,font=`bold ${fz.toFixed(1)}px "Gowun Dodum",sans-serif`,lh=fz+(D3?4.5:6),R0=[],U3=lootWide();DLR.lh=lh;
   const LP=layOf(P);for(const d of drops){if(layOf(d)!=LP)continue;const[X,Y]=iso(d.x,d.y);if(X<-80||X>W+80||Y<-40||Y>H+60)continue;R0.push([d,X,Y])}
   if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();
   let ready=false;
@@ -17755,7 +17772,7 @@ function drawDropLabels(){if(!LOOT14)return drawDropLabels730();lootGroups.begin
         if(reuse){if(lootWidths.size>=220)lootWidths.clear();lootWidths.set(key,size)}
       }
       L.w=size;L.f=fz}
-    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}R0[DLR.length][3]=L;DLR.push({x:X,y,w:L.w});}
+    let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}R0[DLR.length][3]=L;DLR.push({x:X,y,w:L.w,d});}
     if(U3&&!lootGroups.compact(R0,DLR,LBR,lh,W,H,dockPx,ZM,LP,D3))lootGroups.arrange(R0,DLR,LBR,lh,W,H,dockPx,ZM,LP,D3);
     if(U3)lootGroups.connect(ctx,R0,DLR,ZM);
     if(keep&&LFOK&&R0.length>3){

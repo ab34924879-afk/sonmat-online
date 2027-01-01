@@ -9455,6 +9455,12 @@ const NET=(()=>{
     try{const r=await fetch(await url(`pres/${room}/${me()}`),{method,body:body==null?undefined:JSON.stringify(body),keepalive:!!ka,signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined,headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);fails=0}
     catch(e){fails++}
     finally{inflight--;if(queued&&inflight<3){const q=queued;queued=null;send(q[0],q[1])}}}
+  /* B-105: is anyone close enough to have us on their screen soon? The room is the whole field, so every position we send goes to everybody in it.
+     While nobody is near (well past the widest screen, in screen pixels of the iso field) moving is told about once a second instead of eleven times.
+     Chat, party, heal and gear messages are not held back. When unsure (stream just opened or silent, on a ship) we send at the full rate */
+  const CROWD=new URLSearchParams(location.search).get('netnear')!=='0',NEARX=1400,NEARY=1100;let nearT=-1e9,nearV=true;
+  function near(now){if(!CROWD||!es||!hello||now-openT<5000||now-heard>12000||P.voy||P.raft)return true;if(now-nearT<250)return nearV;nearT=now;nearV=false;
+    for(const r of others.values()){if(now-r.seen>15000||!(r.v.x!=null))continue;const a=r.v.x-P.x,b=r.v.y-P.y;if(Math.abs(a-b)*HW<NEARX&&Math.abs(a+b)*HH<NEARY){nearV=true;break}}return nearV}
   const SRV=()=>(srvOf()||SERVERS[0]).id,roomOf=()=>SRV()+'/L'+(DLAY||0);let onBeat=0;
   const myAnim=()=>P.chopT>0?'sD':P.swingT>0?['sA','sB','sC','sE'][P.cs||0]:P.shotT>0?(P.cv&&wKind()=='staff'?P.cv:'shot'):'';
   let pa=sessionStorage.getItem('af-party')||'',lastH=-1,settled=true;const setPa=v=>{pa=v||'';try{sessionStorage.setItem('af-party',pa)}catch(e){}};
@@ -9508,7 +9514,7 @@ const NET=(()=>{
     const ls=JSON.stringify([P.nm,P.cls,P.gender,P.lv,INV.eq,window.J2&&J2.br()]);
     if(ls!==lookSig){lookSig=ls;lastSig='';lastSend=now;lastBeat=now;send('PUT',full())}
     else{const h=hpPct(),sig=[P.x.toFixed(2),P.y.toFixed(2),P.fx.toFixed(1),P.fy.toFixed(1),ak,h].join();
-      if(sig!==lastSig&&now-lastSend>90||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,h,t:Date.now()})}}
+      if(sig!==lastSig&&now-lastSend>90&&(now-lastSend>1000||near(now))||now-lastBeat>5000||(lastSig===sig&&!settled&&now-lastSend>350)){settled=sig===lastSig;lastSig=sig;lastSend=now;lastBeat=now;send('PATCH',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(2),fy:+P.fy.toFixed(2),a:lastAn,ak,h,t:Date.now()})}}
     /* others are drawn 160 ms in the past and moved smoothly between the positions they sent, so late or bunched packets never make them jump */
     for(const r of others.values()){const v=r.v,b=r.buf;let tx=v.x,ty=v.y;
       /* drawn a little in the past: about one and a half update gaps (120 to 450 ms), so there is nearly always a next position to glide toward;

@@ -3,6 +3,9 @@
    정상 플레이로는 절대 걸리지 않고, 한 번에 레벨·금화를 크게 올린 기록만 걸리게. */
 const GROWTH = require('./growth');
 const MAXLV = 49, XPTOP = 50;
+/* 지금 게임의 한도 (index.html LVCAP, ENH_CAP). 상한을 풀 때 함께 고친다. 넘으면 표시만 하고 되돌리지 않는다:
+   한도를 낮추기 전에 키운 캐릭터와 장비는 그대로 인정하고, 그런 장비가 거래로 옮겨 갈 수도 있기 때문 */
+const NOW = { lv: 39, enh: 3 };
 const XPN = [0];
 for (let L = 1; L <= XPTOP; L++) XPN[L] = L < 5 ? 20 * L * L + 20 * L : XPN[L - 1] * (L <= 10 ? 2 : L <= 15 ? 3 : 1.5);
 XPN[5] = 800;
@@ -46,10 +49,10 @@ const COUNTS = ['pot', 'pot0', 'pot2', 'pot3', 'mpot', 'tp', 'ret', 'ticket', 'a
 // 강화 주문서를 가진 개수 (장비의 강화 수치가 아니다)
 COUNTS.push('enh', 'aenh', 'benh', 'baenh', 'jenh', 'bjenh', 'wsafe', 'asafe', 'jsafe');
 // 가진 장비(가방, 입은 것, 창고) 가운데 강화 수치가 한도를 넘은 것
-const overEnh = s => {
+const overEnh = (s, max = LIMIT.enhMax) => {
   const inv = (s && s.inv) || {}, eq = inv.eq && typeof inv.eq === 'object' ? Object.values(inv.eq) : [];
   return [inv.bag, eq, s && s.store].flatMap(l => (Array.isArray(l) ? l : []))
-    .filter(k => typeof k === 'string' && !k.includes(':') && Number(k.split('+')[1] || 0) > LIMIT.enhMax);
+    .filter(k => typeof k === 'string' && !k.includes(':') && Number(k.split('+')[1] || 0) > max);
 };
 
 const HP_GRACE = 10;       // 성장 씨앗이 만들어진 직후 이만큼(분)은 게임이 아직 못 받았을 수 있어 비교하지 않음
@@ -87,10 +90,12 @@ function checkSave(beforeRaw, afterRaw, mins, grow) {
     // 말이 안 되는 값
     if (!(lv >= 1) || lv !== Math.floor(lv)) r.push('lv-bad');
     else if (lv > MAXLV + 1 && !(b && num(b.lv) >= lv)) r.push('lv-cap');
+    else if (lv > NOW.lv && b && b.nm === a.nm && num(b.lv) < lv) r.push('lv-over');
     if ((a.gold != null && !(num(a.gold) >= 0)) || !(bank >= 0)) r.push('gold-bad');
     else if (gold > LIMIT.goldMax && !(b && was >= gold)) r.push('gold-cap');
     const had = overEnh(b);
     if (overEnh(a).some(k => !had.includes(k))) r.push('enh-cap');
+    else if (b && b.nm === a.nm) { const had3 = overEnh(b, NOW.enh); if (overEnh(a, NOW.enh).some(k => !had3.includes(k))) r.push('enh-over'); }
     for (const f of COUNTS) if (a[f] != null && num(a[f]) > LIMIT.countMax && !(b && num(b[f]) >= num(a[f]))) { r.push('count-cap'); break; }
     // 창고에 맡긴 물약·주문서 (빌드 608): 'cons:종류:개수'
     const sc = s => (s && Array.isArray(s.store) ? s.store : []).filter(k => typeof k === 'string' && k.startsWith('cons:'));
@@ -113,7 +118,7 @@ function checkSave(beforeRaw, afterRaw, mins, grow) {
   }
   return out;
 }
-// 되돌릴지: 저장 코드 가져오기와 구별이 안 되는 new-high와 HP 성장(hp-*)만 있으면 표시만 한다
-const shouldRevert = hits => hits.some(h => h.reasons.some(x => x !== 'new-high' && !x.startsWith('hp-')));
+// 되돌릴지: 저장 코드 가져오기와 구별이 안 되는 new-high, 지금 한도만 넘은 것(*-over), HP 성장(hp-*)만 있으면 표시만 한다
+const shouldRevert = hits => hits.some(h => h.reasons.some(x => x !== 'new-high' && !x.endsWith('-over') && !x.startsWith('hp-')));
 
-module.exports = { checkSave, shouldRevert, parseBox, progress, xpNeed, LIMIT, MAXLV };
+module.exports = { checkSave, shouldRevert, parseBox, progress, xpNeed, LIMIT, MAXLV, NOW };

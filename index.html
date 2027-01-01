@@ -9382,7 +9382,7 @@ async function gmFind(){const q=$('gmId').value.trim(),id=q.toLowerCase();if(!q)
   catch(e){gmMsg(gmPerm(e),1)}}
 /* b387 server check: the save checker (functions/) leaves a note in 'flags' when a save jumps in level or gold faster than play allows.
    GM reads them here; a save the checker rolled back can be put back after a look (open it, then save) */
-const GM_WHY={'lv-fast':'레벨이 너무 빨리 오름','gold-fast':'금화가 너무 빨리 늘어남','lv-cap':'최고 레벨 초과','gold-cap':'금화가 너무 많음','gold-bad':'금화 값 이상','lv-bad':'레벨 값 이상','enh-cap':'강화 수치 이상','count-cap':'물약·주문서 개수 이상','new-high':'높은 레벨 캐릭터가 새로 생김 (저장 코드일 수 있음)',broken:'저장 형식이 깨짐','hp-bad':'레벨당 HP 값이 범위를 벗어남','hp-roll':'HP 성장이 서버가 정한 값과 다름','hp-keep':'HP 성장 기준 레벨을 고침'};
+const GM_WHY={'lv-fast':'레벨이 너무 빨리 오름','gold-fast':'금화가 너무 빨리 늘어남','lv-cap':'최고 레벨 초과','lv-over':'지금 최고 레벨(39)을 넘음','enh-over':'지금 강화 한도(+3)를 넘는 장비가 새로 생김','gold-cap':'금화가 너무 많음','gold-bad':'금화 값 이상','lv-bad':'레벨 값 이상','enh-cap':'강화 수치 이상','count-cap':'물약·주문서 개수 이상','new-high':'높은 레벨 캐릭터가 새로 생김 (저장 코드일 수 있음)',broken:'저장 형식이 깨짐','hp-bad':'레벨당 HP 값이 범위를 벗어남','hp-roll':'HP 성장이 서버가 정한 값과 다름','hp-keep':'HP 성장 기준 레벨을 고침'};
 function gmVal(v){if(!v||typeof v!='object')return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return+v.integerValue;if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;
   if(v.arrayValue)return(v.arrayValue.values||[]).map(gmVal);if(v.mapValue){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=gmVal(f[k]);return o}return null}
 async function gmFlags(){gmMsg('의심 기록 불러오는 중...');$('gmBody').innerHTML='';GM.doc=null;GM.box=null;

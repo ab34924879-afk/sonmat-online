@@ -1328,7 +1328,7 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=700"></script><script src="fieldart/fieldart.js?v=748"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
-<script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=752"></script>
+<script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=755"></script>
 <script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=714"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script><script src="fieldfx/picksnd.js?v=710"></script><script src="fieldfx/newsnd.js?v=713"></script><script src="fieldfx/r8snd.js?v=727"></script><script src="fieldfx/spare.js?v=729"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -17248,18 +17248,31 @@ const MNVT=window.HRM?{spider:[1,.4],vspider:[1,.4],gwolf:[.3,.2],thornw:[.6,.4]
 try{const q=new URLSearchParams(location.search).get('mobnightk');if(q)for(const e of q.split(',')){const[t,v,d]=e.split(':');if(t&&isFinite(+v))MNVT[t]=[+v,d!=null&&isFinite(+d)?+d:MNVT[t]?MNVT[t][1]:.15]}}catch(e){}
 const MNVL=new Map();
 function mnvType(m,A){const T=MNVT[m.type];if(T)return T;let L=MNVL.get(A.im);
-  if(L==null){L=.32;try{const c=document.createElement('canvas'),w=Math.min(256,A.im.width),h=Math.min(256,A.im.height);c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(A.im,0,0,w,h);const a=g.getImageData(0,0,w,h).data;let s=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){s+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;n++}if(n)L=s/n/255}catch(e){}MNVL.set(A.im,L)}
+  if(L==null){L=.32;try{const c=document.createElement('canvas'),w=Math.min(256,A.im.width),h=Math.min(256,A.im.height);c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:NWARM}),bo=NWARM&&A.im.bm;g.drawImage(bo&&(bo.s||bo.b)||A.im,0,0,w,h);const a=g.getImageData(0,0,w,h).data;let s=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){s+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;n++}if(n)L=s/n/255}catch(e){}MNVL.set(A.im,L)}
   return[Math.max(.4,Math.min(1,1-(L-.32)*2.2)),L<.4?.4:.15]}
 /* lo: the darkest brightness that still gets some light. .22 everywhere; a region can lower it for one dark kind (world/clarity.js LOOK night) */
-function mnvLit(A,ds,lo=.22,up=0){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=(A.sx*65536+A.sy)*1e4+Math.round(lo*100)*100+Math.round(up*100);let c=M.get(key);if(c!==undefined)return c;
-  c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');mobImg(g,A.im,1,A.sx,A.sy,A.w,A.h,0,0,A.w,A.h);
+/* b755: this picture was read back from the graphics card the moment a monster first showed each new frame at night, and a phone stood still 0.14 to 0.18 s each time. Now it is worked out
+   on one small canvas kept in ordinary memory (the same numbers), and the other frames of that motion are made ahead, one a frame, while the unpacked sheet (im.bm) is at hand; a monster that
+   starts to chase has its blow made ready too. At most NCAP bytes are kept. ?nightwarm=0 = the way before */
+const NWARM=!/[?&]nightwarm=0\b/.test(location.search),NCAP=MOBILE?20e6:48e6,NQ=new Map();let NWK=null,NWG=null,NBYTES=0;
+const mnvKey=(sx,sy,lo,up)=>(sx*65536+sy)*1e4+Math.round(lo*100)*100+Math.round(up*100);
+function mnvLit(A,ds,lo=.22,up=0){let M=MNVC.get(A.im);if(!M){M=new Map();MNVC.set(A.im,M)}const key=mnvKey(A.sx,A.sy,lo,up);let c=M.get(key);if(NWARM&&M.at!==time){M.at=time;MNVC.delete(A.im);MNVC.set(A.im,M)}if(c!==undefined)return c;
+  let src=A.src;if(NWARM&&!A.ahead){const q=mnvRow(A.im,A.sy,A.w,A.h,ds,lo,up);src=q&&q.bmp;/* the sheet is not at hand whole: its row comes in a moment, unpacked beside the game */if(q&&!src&&!q.bad&&!(A.im.bm&&A.im.bm.b)&&time-q.t<1&&time>=q.t)return null}
+  c=document.createElement('canvas');c.width=A.w;c.height=A.h;let g=c.getContext('2d');const own=g;if(NWARM){if(!NWK||NWK.width<A.w||NWK.height<A.h){const o=NWK;NWK=document.createElement('canvas');NWK.width=Math.max(A.w,o?o.width:0);NWK.height=Math.max(A.h,o?o.height:0);NWG=NWK.getContext('2d',{willReadFrequently:true})}g=NWG;g.clearRect(0,0,NWK.width,NWK.height)}if(src)g.drawImage(src,A.sx,0,A.w,A.h,0,0,A.w,A.h);else mobImg(g,A.im,1,A.sx,A.sy,A.w,A.h,0,0,A.w,A.h);
   try{const d=g.getImageData(0,0,A.w,A.h),a=d.data;
     for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],gg=a[i+1],b=a[i+2],L=(r*.3+gg*.59+b*.11)/255;
       /* only the light parts: nothing below 22% brightness (lo), all of it above 62% */
       let w=(L-lo)/.4;w=(w<0?0:w>1?1:w*w*(3-2*w))+up;/* up: the whole picture this much brighter, for one kind in one region */const y=L*255;
       a[i]=(r+(y-r)*ds)*w;a[i+1]=(gg+(y-gg)*ds)*w;a[i+2]=(b+(y-b)*ds)*w}
-    g.putImageData(d,0,0)}catch(e){c=null}
-  M.set(key,c);return c}
+    g.putImageData(d,0,0);if(g!==own)own.drawImage(NWK,0,0,A.w,A.h,0,0,A.w,A.h)}catch(e){c=null}
+  M.set(key,c);if(NWARM&&c){NBYTES+=A.w*A.h*4;for(const[im,o]of MNVC){if(NBYTES<=NCAP)break;if(o===M||Math.abs(time-o.at)<3)continue;for(const k of o.values())if(k){NBYTES-=k.width*k.height*4;k.width=k.height=0}MNVC.delete(im)}}return c}
+/* the rest of a row (one motion, one direction), to be made ahead; mnvStep makes one a frame */
+function mnvRow(im,sy,w,h,ds,lo,up){const k=(im._ni||(im._ni=++mnvRow.n))+'|'+sy+'|'+lo+'|'+up;let q=NQ.get(k),M=MNVC.get(im);if(!M){M=new Map();MNVC.set(im,M)}M.at=time;if(M.rows&&M.rows.has(k))return null;if(!q&&NQ.size<24&&w>0)NQ.set(k,q={im,sy,w,h,ds,lo,up,x:0,t:time});return q}mnvRow.n=0;let NBUSY=0;
+const mnvEnd=(k,q)=>{NQ.delete(k);q.gone=1;q.bmp&&q.bmp.close();q.bmp=null};
+function mnvStep(){for(const[k,q]of NQ){if(time<q.t||time-q.t>6){mnvEnd(k,q);continue}
+    if(!q.bmp&&!q.bad&&!(q.im.bm&&q.im.bm.b)){if(!q.ask&&NBUSY<2){q.ask=1;NBUSY++;fetch(q.im.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,0,q.sy,q.im.naturalWidth,q.h)).then(b=>{NBUSY--;q.gone?b.close():q.bmp=b},()=>{NBUSY--;q.bad=1})}continue}
+    if(q.bad&&!(q.im.bm&&q.im.bm.b))continue;
+    const M=MNVC.get(q.im);while((q.x+1)*q.w<=q.im.naturalWidth){const sx=q.x++*q.w;if(M&&M.has(mnvKey(sx,q.sy,q.lo,q.up)))continue;mnvLit({im:q.im,sx,sy:q.sy,w:q.w,h:q.h,ahead:1,src:q.bmp},q.ds,q.lo,q.up);return}if(M){(M.rows||(M.rows=new Set())).add(k);/* then the other directions, so a monster that turns is lit at once */if(NBYTES<NCAP*.5)for(let y=0;y+q.h<=q.im.naturalHeight&&NQ.size<24;y+=q.h)if(y!==q.sy)mnvRow(q.im,y,q.w,q.h,q.ds,q.lo,q.up)}mnvEnd(k,q)}}
 const FRG3=FRS.has('G3')?{orc:1,goblin:1,slime:1,bslime:1}:null,FRF=FRS.has('F'),FRFT={fhound:1,fimp:1,lslime:1,salam:1,fspirit:1},FHOLE=[];
 
 /* the grass over a figure's feet (world/cover.js). x,y on tiles; the origin of the canvas is the foot */
@@ -17283,7 +17296,7 @@ function drawMobArt(m,A){if(!DLAY&&MVIS.length>=12&&window.FIGS?.walkAfterDeath)
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])mobImg(ctx,A.im,DPR*ZM*dw/A.w,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){rawDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);const _cv=()=>{if(m.dead||m.jz>1)return;footCover(m.x,m.y,Math.max(8,sw*.72),/slime|mushr/.test(m.type))};
   if(window.FX2&&FX2.v&&m.act)FX2.tail(ctx,m,A,dx,dy,sc);
-  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
+  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(NWARM&&m.st=='chase'&&A.an!='atk'){const B=window.MOBART&&MOBART.blow&&MOBART.blow(m.type,A.sy/A.h);if(B)mnvRow(B.im,B.sy,B.w,B.h,mnvType(m,B)[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0)}if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))mobImg(ctx,A.im,DPR*ZM*dw/A.w,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   if(A.flip)ctx.scale(-1,1);_cv();ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
@@ -18031,7 +18044,7 @@ function draw(){
       for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){let t=gGet(cx,cy);if(!t&&(gJump||!made)){t=gMake(cx,cy);made++}if(t)blit(t)}if(gJump&&GAHEAD)made++;/* the frame of a jump has enough to do */gJump=0;gAim();const WGO=P.warp&&!P.warp.moved&&GPRE;if(WGO&&!made){if(GJOB&&!GPRE.keys.has(GJOB.k)){GJOB.c.width=GJOB.c.height=0;GJOB=null}if(!GJOB)GJOB=gNext()}
       if(GPRE&&!made&&gIdle()&&!(GLEAD&&gClose(3))&&gWarm())made++;
       /* b752: with a piece about to show, these wait: taking turns gave the ground only every other frame */const URG=GLEAD&&GJOB&&!GCK.has(GJOB.k)&&(gEta(GJOB.cx,GJOB.cy)<12||gWalk(GJOB.cx,GJOB.cy)<3&&!P.vx&&!P.vy);
-      if(CLP&&!made&&!WGO&&!URG&&(!GJOB||(CLQF=!CLQF))&&CLARITY.step(2))made++;/* takes turns with the ground being painted ahead */
+      if(NWARM&&NQ.size&&!made)mnvStep();if(CLP&&!made&&!WGO&&!URG&&(!GJOB||(CLQF=!CLQF))&&CLARITY.step(2))made++;/* takes turns with the ground being painted ahead */
       if(CLP&&!made&&!WGO&&!URG&&CLARITY.artOn&&(!GJOB||TBW&&(TBW.f=!TBW.f))&&townWarm())made++;
       /* walk-ahead: one missing neighbour chunk at a time, never in the same frame as another chunk */
       /* b378: on the airship the deck moves the player directly, so paint ahead along the ship's heading, and look further ahead */const AIRV=P.voy&&P.voy.air&&AIR&&AIR.st=='fly'?AIR:null;

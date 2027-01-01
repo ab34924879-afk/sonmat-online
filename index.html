@@ -1323,12 +1323,12 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=703"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=713"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=742"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=713"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=621"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=700"></script><script src="fieldart/fieldart.js?v=675"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
-<script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=730"></script>
+<script src="art/mobs/meta.js?v=458"></script><script src="art/mobs/hd.js?v=2"></script><script src="mobart/headtop.js?v=433"></script><script src="mobart/mobart.js?v=742"></script>
 <script src="fieldfx/jobfx.js?v=674"></script><script src="fieldfx/galefx.js?v=673"></script><script src="fieldfx/snd2.js?v=580"></script><script src="fieldfx/mobatk.js?v=714"></script><script src="fieldfx/wepsnd.js?v=585"></script><script src="fieldfx/synsnd.js?v=682"></script><script src="fieldfx/picksnd.js?v=710"></script><script src="fieldfx/newsnd.js?v=713"></script><script src="fieldfx/r8snd.js?v=727"></script><script src="fieldfx/spare.js?v=729"></script>
 <script>
 /* 손맛 온라인 · 3D hero baked into 2.5D sprites.
@@ -3207,6 +3207,9 @@ function bakeStep(){const J=JOB,{E,d,anim}=J,n=(E.AN||ANIMS)[anim];
 function bakeStrip(E,d,anim){const keep=JOB;JOB={E,d,anim};let r=null;while(!(r=bakeStep()));JOB=keep;return r}
 const FOOT=(()=>{cam.updateMatrixWorld(true);cam.updateProjectionMatrix();const v=new TH.Vector3(0,0,0).project(cam);return[(v.x+1)/2*F,(1-v.y)/2*F]})();window.MOB3D.FOOT=FOOT;
 const Q=[];let qset=new Set();
+/* b742: a kind that has drawn sheets is not built as a 3D model while those sheets are on their way: the model would be thrown away a moment later, and its first
+   build and shader link stops the page for 0.3 to 0.8 s. Missing or very late (2.5 s) sheets still get the model. ?artwait=0 = the way before, for a comparison */
+const ARTWAIT=!/[?&]artwait=0\b/.test(location.search),artWait=E=>ARTWAIT&&!E.H&&!!window.MOBART&&!!E.k&&E.k.startsWith('mob:')&&MOBART.pending(E.k.slice(4));
 const drawnMob=E=>!!(window.MOBART&&E.k&&E.k.startsWith('mob:')&&MOBART.ready(E.k.slice(4)));
 let PRI=null;function want(E,d,anim,first){const k=d+':'+anim;if(E.s[k]||qset.has(E.k+'#'+k))return;qset.add(E.k+'#'+k);if(first)Q.unshift([E,d,anim]);else Q.push([E,d,anim])}
 /* least-recently-used cache of looks; the look being baked right now is never the one evicted (evicting it restarted the bake forever and left every sprite 2D) */
@@ -3241,7 +3244,7 @@ window.HERO3D={F,ANIMS,TOON,
       const i=Q.findIndex(q=>q[0]===E&&q[1]===d&&q[2]===a);if(i>=0)Q.splice(i,1);qset.delete(E.k+'#'+d+':'+a);JOB={E,d,anim:a}}}
     if(!JOB){if(!Q.length)return;
       /* a monster's first render (building its model, first draw on the GPU) is the one costly step: while the player walks or fights, it waits for a pause, at most one every 6 s */
-      let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]||drawnMob(E)){qset.delete(E.k+'#'+d+':'+anim);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
+      let it=null;{const si=Q.findIndex(q=>q[2]=='still'&&!q[0].gone&&!(q[0].s[q[1]+':still'])&&(q[0].H||!act||t0-lastNew>=(MOBILE3?1200:700)));if(si>0)Q.unshift(Q.splice(si,1)[0])}for(let tries=Q.length;tries>0&&Q.length;tries--){const q=Q.shift(),[E,d,anim]=q;if(E.gone||E.s[d+':'+anim]||drawnMob(E)){qset.delete(E.k+'#'+d+':'+anim);continue}if(artWait(E)){Q.push(q);continue}if(!E.H&&act&&t0-lastNew<(MOBILE3?1200:700)){Q.push(q);continue}it=q;break}
       if(!it)return;const[E,d,anim]=it;qset.delete(E.k+'#'+d+':'+anim);if(!E.H)lastNew=t0;JOB={E,d,anim}}
     try{const r=bakeStep();if(r){const E=JOB.E;E.s[JOB.d+':'+JOB.anim]=r;JOB=null;if(looks.get(E.k)===E){E.mb=(E.mb||0)+r.c.width*r.c.height*4/1048576;trimLooks()}}}catch(err){console.warn(err);Q.length=0;qset.clear();JOB=null;PRI=null;
       /* a failed render (lost context, canvas memory full) frees every cached model and strip and tries again shortly; only repeated failures fall back to 2D */
@@ -17088,6 +17091,8 @@ function warmVeil(cx,cy){if(!warmOK()||warmRun)return;const L=typesNear(cx,cy,34
 /* arriving far away (teleport, return scroll, ship, airship, dungeon stairs): prepare the new neighbourhood */
 let warmLX=null,warmLY=null,warmLL=null;function warmWatch(){if(!started||P.voy)return;if(warmLX!=null&&(Math.hypot(P.x-warmLX,P.y-warmLY)>14||warmLL!==DLAY))warmVeil(P.x,P.y);warmLX=P.x;warmLY=P.y;warmLL=DLAY}
 /* while standing still, bake the nearby monsters' moves ahead of time so walking and fighting never wait on it */
+/* b742: the sheets of the kinds that stand a few steps beyond the screen are asked for ahead, the nearest first, one kind at a time (they would be loaded a moment later anyway) */
+const ARTAH=!/[?&]artwait=0\b/.test(location.search);let artAT=-9;function artAhead(){if(!ARTAH||!window.MOBART||!started||time-artAT<.4&&time>=artAT)return;artAT=time;let b=null,bd=26;for(const m of mobs){if(m.dead||!MOBART.fresh(m.type)||layOf(m)!==DLAY)continue;const d=Math.hypot((m.pk?m.x-PKD:m.x)-P.x,m.y-P.y);if(d<bd){bd=d;b=m.type}}if(b)MOBART.sheets(b)}
 function mobWarm(){if(!mob3dOn||!window.MOB3D||!MOB3D.prewarm)return;const vd=P.voy?(P.voy.air?(P.voy.dir?AP:IKP):(P.voy.dir?HB:IB)):P,cx=vd.x,cy=vd.y;const seen=new Set(),near=mobs.filter(m=>!m.dead&&Math.abs(m.x-cx)+Math.abs(m.y-cy)<=(P.voy?40:32)).sort((a,b)=>Math.abs(a.x-P.x)+Math.abs(a.y-P.y)-Math.abs(b.x-P.x)-Math.abs(b.y-P.y));for(const m of near){if(m.dead||seen.size>=(P.voy?8:4)||seen.has(m.type)||!MOB3D.has(m.type)||window.MOBART&&MOBART.known(m.type))continue;seen.add(m.type);MOB3D.prewarm(m.type,m.t.h*.8*1.12*(M3MUL[m.type]||1),['idle','walk'])}}
 /* once a monster has been shown in 3D it never drops back to its 2D drawing: while a new direction or move is still being prepared, its last 3D frame stays on screen */
 /* frost-island kin drawn with their mainland body (only until or unless the 3D look is ready) get a pale ice-blue grade */
@@ -17953,7 +17958,7 @@ function draw(){
   if(PERF2.ov){/* whole canvas, edge to edge: the browser then drops the last picture instead of loading it back */ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0b1611';ctx.fillRect(0,0,cv.width,cv.height)}
   ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
   /* GR-05 B-320: opt-in, idle-only warmup uses the exact world draw scale. */
-  if(window.DROP3&&DROP3.warm)DROP3.warm(DPR*ZM,started&&!P.dead&&!P.vx&&!P.vy&&!target&&!P.warp&&!P.voy&&!P.raft&&!gJump&&!GJOB&&!GPARK&&time-(P.lastAtk||-9)>3&&frameDt<.025);
+  artAhead();if(window.DROP3&&DROP3.warm)DROP3.warm(DPR*ZM,started&&!P.dead&&!P.vx&&!P.vy&&!target&&!P.warp&&!P.voy&&!P.raft&&!gJump&&!GJOB&&!GPARK&&time-(P.lastAtk||-9)>3&&frameDt<.025);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP||CRISP&&window.CLARITY){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
   /* the ground waits (at most 5 s after load) for its photo textures; a quick auto-login must not bake it without them */
   if(!GINIT&&started&&(GTX.n>=8||performance.now()>5000))groundInit();

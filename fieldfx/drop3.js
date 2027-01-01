@@ -28,13 +28,16 @@ function info(d,W){const id=d.k=='gold'?(d.n>=500?'gold3':d.n>=50?'gold2':'gold1
 /* a picture cut to its painted edge, full size */
 function cut(I){if(I.src)return I.src;let[x,y,w,h]=I.r;const c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(I.im,x,y,w,h,0,0,w,h);
   if(!I.trim)return I.src=c;const a=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(a[(j*w+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
-  if(x1<x0)return I.src=c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return I.src=o}
+  if(x1<x0)return I.src=c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d',{willReadFrequently:true}).drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return I.src=o}
 /* lying things are seen at a slant, so they are a little flatter than in the bag */
 const dim=I=>{const c=cut(I),q=I.lie?.86:1,m=I.s*Z/Math.max(c.width,c.height*q);return[c.width*m,c.height*q*m]};
+/* b742: the picture comes from a canvas kept in memory and is read back at the end, so the halving steps stay in memory too. A step on the graphics card made the
+   page wait for the card (about 60 ms for the first coin). ?dropcpu=0 = the way before */
+const CPU=/[?&]dropcpu=0\b/.test(location.search)?undefined:{willReadFrequently:true};
 const C=new Map(),STW=!/[?&]stalldrop=0\b/.test(location.search);
 const cacheKey=(I,k,nk)=>I.id+'|'+k.toFixed(3)+'|'+nk;
 function spr(I,k,nk){const key=cacheKey(I,k,nk);let e=C.get(key);if(e){if(STW){C.delete(key);C.set(key,e)}return e;}let c=cut(I);const[dw,dh]=dim(I),w=Math.max(4,Math.round(dw*k)),h=Math.max(4,Math.round(dh*k));
-  let cw=c.width,ch=c.height;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.ceil(cw/2);n.height=Math.ceil(ch/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
+  let cw=c.width,ch=c.height;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.ceil(cw/2);n.height=Math.ceil(ch/2);const g=n.getContext('2d',CPU);g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
   const P=2,o=document.createElement('canvas'),ow=o.width=w+P*2,oh=o.height=h+P*2,g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(c,P,P,w,h);
   /* sharpen, a little more colour, night lift, then one hard dark pixel around the shape (and a faint pale one outside it at night) */
   const D=g.getImageData(0,0,ow,oh),a=D.data,b=new Uint8ClampedArray(a),L=1.1+.55*nk,M=new Uint8Array(ow*oh);

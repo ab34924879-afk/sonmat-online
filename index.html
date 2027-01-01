@@ -16757,19 +16757,38 @@ function fenceGate(i,j,X,Y){const ph=34,pw=4.6;
     ctx.fillStyle=rad(ctx,fx,fy-3,0,10,['rgba(255,190,80,.45)','rgba(255,140,40,0)']);ctx.fillRect(fx-10,fy-13,20,20);
     ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.moveTo(fx-2.2,fy);ctx.quadraticCurveTo(fx-2,fy-5*fl,fx,fy-8*fl);ctx.quadraticCurveTo(fx+2,fy-5*fl,fx+2.2,fy);ctx.closePath();ctx.fill();
     ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.moveTo(fx-1,fy);ctx.quadraticCurveTo(fx,fy-4*fl,fx+1,fy);ctx.closePath();ctx.fill()}
-const FNC=new Map();let FNK=0,FNT=0;
-function drawFence(i,j,X,Y){const m=ctx.getTransform(),k=m.a;
-  if(k!==FNK){FNK=k;FNT=time;for(const s of FNC.values())s.c.width=0;FNC.clear()}
-  if(ctx.globalAlpha<1||m.b||m.c||m.d!==k||Math.abs(time-FNT)<.3){if(fencePost(i,j,X,Y))fenceGate(i,j,X,Y);return}
+/* b761: when the picture size changed (a phone finding its resolution), every fence on screen was drawn part by part in every frame for 0.3 s, then all of them were made again in one frame:
+   15 to 50 ms a frame on a phone. Now the pictures of the size before are shown, fitted, until each has its new one, one a frame. Fences about to come into view are made beforehand.
+   ?fencekeep=0 = the way before */
+const FNKEEP=!/[?&]fencekeep=0\b/.test(location.search);
+let FNC=new Map(),FNO=null,FNK=0,FNT=0,FNM=0,FNQ=[],FNQK='';
+const fnFree=M=>{if(M){for(const s of M.values())s.c.width=0;M.clear()}};
+function fenceMake(i,j,X,Y,k,key){if(FNC.size>=260){let n=80;for(const[q,o]of FNC){o.c.width=0;FNC.delete(q);if(!--n)break}}
   /* U,V: the tile's fixed place in screen pixels of the whole map; the camera is rounded once for all tiles, so neighbours never shift against each other */
-  const U=Math.round((X+camX)*k*1000)/1000,V=Math.round((Y+camY)*k*1000)/1000,u=Math.floor(U),v=Math.floor(V),key=(DLAY||0)*N*N+id(i,j);let s=FNC.get(key);
-  if(!s){if(FNC.size>=260){let n=80;for(const[q,o]of FNC){o.c.width=0;FNC.delete(q);if(!--n)break}}
-    const ax=Math.ceil(40*k),ay=Math.ceil(48*k),c=document.createElement('canvas');c.width=ax*2;c.height=ay+Math.ceil(24*k);
-    const g=c.getContext('2d'),o=ctx;g.setTransform(k,0,0,k,ax+U-u,ay+V-v);let gate;ctx=g;try{gate=fencePost(i,j,0,0)}finally{ctx=o}
-    s={c,ax,ay,gate};FNC.set(key,s)}
+  const U=Math.round((X+camX)*k*1000)/1000,V=Math.round((Y+camY)*k*1000)/1000,u=Math.floor(U),v=Math.floor(V);
+  const ax=Math.ceil(40*k),ay=Math.ceil(48*k),c=document.createElement('canvas');c.width=ax*2;c.height=ay+Math.ceil(24*k);
+  const g=c.getContext('2d'),o=ctx;g.setTransform(k,0,0,k,ax+U-u,ay+V-v);let gate;ctx=g;try{gate=fencePost(i,j,0,0)}finally{ctx=o}
+  const s={c,ax,ay,gate,U,V,k,fx:ax+U-u,fy:ay+V-v};FNC.set(key,s);if(FNO){const q=FNO.get(key);if(q){q.c.width=0;FNO.delete(key)}}return s}
+function drawFence(i,j,X,Y){const m=ctx.getTransform(),k=m.a;
+  if(k!==FNK){if(FNKEEP&&FNC.size>(FNO?FNO.size>>1:0)){fnFree(FNO);FNO=FNC;FNC=new Map()}else fnFree(FNC);FNK=k;FNT=time}
+  const flat=!(ctx.globalAlpha<1||m.b||m.c||m.d!==k),key=(DLAY||0)*N*N+id(i,j);let s=flat&&FNC.get(key);
+  if(flat&&!s){const o=FNO&&FNO.get(key),soon=Math.abs(time-FNT)<.3;
+    if(o&&(soon||FNM)){const r=k/o.k,x=(X+camX)*k,y=(Y+camY)*k,cx=Math.round(camX*k-m.e)+m.e,cy=Math.round(camY*k-m.f)+m.f;
+      ctx.drawImage(o.c,(x-cx-o.fx*r)/k,(y-cy-o.fy*r)/k,o.c.width*r/k,o.c.height*r/k);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=.9;if(o.gate)fenceGate(i,j,X,Y);return}
+    if(!soon||FNKEEP){s=fenceMake(i,j,X,Y,k,key);FNM=1}}
+  if(!s){if(fencePost(i,j,X,Y))fenceGate(i,j,X,Y);return}
+  const u=Math.floor(s.U),v=Math.floor(s.V);
   ctx.drawImage(s.c,(u-Math.round(camX*k-m.e)-s.ax-m.e)/k,(v-Math.round(camY*k-m.f)-s.ay-m.f)/k,s.c.width/k,s.c.height/k);
   ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=.9;/* what fencePost leaves set; later drawings were tuned with it */
   if(s.gate)fenceGate(i,j,X,Y)}
+/* once a frame, after the world is drawn: at most one fence piece a little outside the screen */
+function fenceAhead(){const made=FNM;FNM=0;if(!FNKEEP||!FNK||Math.abs(time-FNT)<.3)return;const m=ctx.getTransform();if(m.a!==FNK||m.b||m.c||m.d!==FNK||!(window.FIELDART&&FIELDART.ready))return;
+  const at=[P.x|0,P.y|0,DLAY||0,FNK].join();
+  if(at!=FNQK){FNQK=at;FNQ=[];if(FNO&&time-FNT>3){fnFree(FNO);FNO=null}const a=P.x-P.y|0,b=P.x+P.y|0,ra=Math.ceil((W/2+260)/HW),rb=Math.ceil((H/2+200)/HH);
+    for(let d=a-ra;d<=a+ra;d++)for(let e=b-rb+(b-rb+d&1);e<=b+rb;e+=2){const i=(e+d)/2,j=(e-d)/2;if(i>=0&&j>=0&&i<N&&j<N&&O[id(i,j)]==8&&!FNC.has((DLAY||0)*N*N+id(i,j)))FNQ.push([i,j,Math.hypot((d-a)*HW,(e-b)*HH)])}
+    FNQ.sort((p,q)=>q[2]-p[2])}
+  if(made||frameDt>.05||FNC.size>=250)return;
+  while(FNQ.length){const[i,j]=FNQ.pop(),key=(DLAY||0)*N*N+id(i,j);if(FNC.has(key)||O[id(i,j)]!=8)continue;const[X,Y]=iso(i,j);fenceMake(i,j,X,Y+HH,FNK,key);return}}
 function drawObj(o,i,j,X,Y,a){
   ctx.globalAlpha=a;const h=hash(i+2,j+9),CL=clT(i,j),CK=CL?s=>CLARITY.of(s,CL):s=>s,CI=CL?c=>CLARITY.img(c,CL):c=>c;if(window.CLARITY)CLARITY.now=CL;
   if(window.PROPS&&!(o==11&&DVB.well==id(i,j)&&window.FIELDART&&FIELDART.want('dwell'))&&PROPS.draw(ctx,o,i,j,X,Y,a,time,lights)){ctx.globalAlpha=1;return}
@@ -18104,6 +18123,7 @@ function draw(){
     else if(window.HERO3D&&heroOn&&HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4)){const[X,Y]=isoP(),f=HERO3D.frame({g:P.gender,cls:P.cls,eq:INV.eq},(Math.round(Math.atan2(P.fy,P.fx)/(Math.PI/4))+8+HDIR)%8,'die',4),[fx0,fy0]=HERO3D.FOOT,q=.265*208/HERO3D.F;ctx.drawImage(f.s.c,f.sx,0,f.s.w,f.s.h,X+(f.s.ox-fx0)*q,Y+(f.s.oy-fy0)*q,f.s.w*q,f.s.h*q)}
     else{const[X,Y]=isoP();ctx.save();ctx.translate(X,Y);ctx.rotate(1.3);ctx.globalAlpha=.7;ctx.fillStyle='#b89a6a';ctx.fillRect(-20,-8,22,14);circ(6,-1,7,'#e7b88d');ctx.restore()}
   }
+  fenceAhead();
   /* b455: the sword trail is drawn after every figure, so a monster standing in front of the hero (facing down, down-left, left) no longer hides the cut */
   const heroAgain=()=>{const r=HREC,one=()=>{ctx.save();ctx.setTransform(r.M);ctx.globalAlpha=r.a;if(!figClear(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)){ctx.drawImage(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh);liftDraw(r.c,r.sx,0,r.w,r.h,r.dx,r.dy,r.dw,r.dh)}ctx.restore()};
     /* PC with 선명한 화면 off draws the hero through graded() (colour grade + crisp outline in an offscreen sprite): the redraw goes through it again, sprite only (no shadow, no bars) */

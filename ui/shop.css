@@ -86,3 +86,13 @@ html body.touch.dock:not(#_) #shopL .it.sp .qs>*{min-width:40px;min-height:40px;
  #bankBox #bankV{width:100%}
  #qtyBox #qtyT.bad small{flex-basis:auto}
 }
+/* b746: one row on the strip above the on-screen keyboard (index.html kbRow) */
+#shopOv .kb .qb{position:fixed;z-index:9;margin:0;padding:0 8px;max-width:none;max-height:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:0;overflow:hidden}
+#shopOv .kb .qh,#shopOv .kb .qr button,#shopOv .kb .bq,#shopOv .kb #bankH{display:none}
+#shopOv .kb #bankT{flex:none;font-size:14px;white-space:nowrap}
+#shopOv .kb input,#shopOv #bankBox.kb #bankV{flex:none;width:96px;font-size:17px;height:calc(100% - 4px);min-height:0;margin:0;padding:0 4px;box-sizing:border-box}
+#shopOv .kb .qr{flex:none;height:100%}
+#shopOv #bankBox.kb #bankV{width:150px}
+#shopOv .kb #qtyT{flex:1;min-width:0;margin:0;font-size:14px;white-space:nowrap;overflow:hidden}
+#shopOv .kb .qa{flex:none;margin:0 0 0 auto;height:calc(100% - 4px)}
+html #shopOv .kb .qa button{flex:none;font-size:15px;width:84px;height:100%;min-height:0!important;padding:0}

@@ -7,7 +7,7 @@
 const OFF=/[?&]sea=0\b/.test(location.search),LB=window.WATERFX&&WATERFX.lib,IM={};let K=null,N=0,CO=null,AS=null,n=0;
 if(OFF||!LB){window.SEAFX={ready:false,on:()=>false,init(){},*paint(){},flow(){},onReady(){}};return}
 const{mk,H,sst,outline,pathOf,field,depth,stone,pieces,lip}=LB,cbs=[],NAMES=['wsea','wseabed'];
-for(const k of NAMES){const g=new Image();g.decoding='async';g.onload=()=>{IM[k]=g;if(++n==NAMES.length){W.ready=true;for(const f of cbs)f()}};g.src='art/field/'+k+'.webp?v=1'}
+for(const k of NAMES){const g=new Image();g.decoding='async';g.onload=()=>{IM[k]=LB.onCard(g.src,g);if(++n==NAMES.length){W.ready=true;for(const f of cbs)f()}};g.src='art/field/'+k+'.webp?v=1'}
 /* K: 1 = open sea (and the sea under the piers), 2 = land right beside it */
 function init(E){if(K)return;N=E.N;const k=new Uint8Array(N*N),{T,WATER}=E;for(let q=0;q<N*N;q++)if(E.WET(q)){const i=q%N,j=(q/N)|0;
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=i+a,y=j+b;if(x<0||y<0||x>=N||y>=N)continue;const p=y*N+x;if(!a&&!b)k[p]=1;else if(!k[p]&&T[p]!=WATER)k[p]=2}}K=k}

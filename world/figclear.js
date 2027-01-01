@@ -101,10 +101,15 @@ function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const
 function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
   /* shrunk here, as before. b758: on a canvas in ordinary memory (as build() does). On the graphics card the copy for the worker had to be read back from it, and a phone stood still
      0.08 to 0.1 s for each new motion and direction the first time a monster came into view. ?figcpu=0 = the way before */
-  const c=mk(R.W*R.n,R.H),g=c.getContext('2d',FCPU?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
-  (FCPU?Promise.resolve(g.getImageData(0,0,c.width,c.height)):createImageBitmap(c)).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close&&b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
+  const cpu=FCPU&&!(im instanceof HTMLCanvasElement)/* a hero's strip lives on the card already */,o=cpu&&im instanceof HTMLImageElement?im.bm:1;
+  if(o!==1&&!(z>=.25&&o&&(z>=.5?o.b:o.s))){/* b760: its sheet is not unpacked: unpacking it here took 0.1 s on a phone. Only this row is unpacked, beside the game */
+    fetch(im.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,0,sy,w*R.n,h)).then(b=>{hand(R,id,k,b,1);b.close()},()=>hand(R,id,k,null,1));return true}
+  hand(R,id,k,null,cpu);return true}
+function hand(R,id,k,row,cpu){if(!SENT.has(id)||WR!==k)return;const[,im,sy,w,h,z]=R.src;
+  const c=mk(R.W*R.n,R.H),g=c.getContext('2d',cpu?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)if(row)g.drawImage(row,i*w,0,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);else PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
+  (cpu?Promise.resolve(g.getImageData(0,0,c.width,c.height)):createImageBitmap(c)).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close&&b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
     k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b.data?b.data.buffer:b])}).catch(()=>{/* asked for again if it is still drawn */
-    if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}
+    if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()})}
 function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
   if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
 function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}

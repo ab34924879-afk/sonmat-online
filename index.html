@@ -9670,7 +9670,7 @@ function writeHero(hero){
   }
   return false
 }
-function save(){if(SLOT==null)return false;let saved=false;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{if(TAB.lost)return false;const hero=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});if(!writeHero(hero))return false;TAB.wrote(hero);saved=true;if(ACCT)CLOUD.mark()}catch(e){}if(typeof setName=='function')setName();return saved}
+function save(){if(SLOT==null)return false;let saved=false;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{if(TAB.lost)return false;const hero=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});if(!writeHero(hero))return false;saved=true;TAB.wrote(hero);if(ACCT)CLOUD.mark()}catch(e){}try{if(typeof setName=='function')setName()}catch(e){}return saved}
 
 let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
@@ -11896,14 +11896,38 @@ function pickRow(id){const out=shopTab=='sell';if(id=='gold'||id.startsWith('c:'
   else if(PK[id])delete PK[id];else{const k=(out?P.store:INV.bag)[+id.slice(2)];if(k)PK[id]=k}
   SND.play('click');bankDraw()}
 /* 고른 것을 한 번에 옮기고 한 번만 저장. 그 사이 줄어든 개수는 있는 만큼만, 자리가 모자라면 아무것도 옮기지 않는다 */
+function trade733(change){
+  // A synchronous shop edit is provisional until the slot write succeeds.
+  const keys=["gold","bank","pot0","pot","pot2","pot3","mpot","tp","ret","anti","spot0","spot","bpot","enh","aenh","wsafe","asafe","jenh","jsafe","benh","baenh","bjenh","aticket","ticket"], undo=[];
+  for(const k of keys){
+    const had=Object.prototype.hasOwnProperty.call(P,k),v=P[k];
+    undo.push(()=>{if(had)P[k]=v;else delete P[k]});
+  }
+  for(const [obj,key] of [[INV,'bag'],[P,'store'],[P,'sc'],[P,'lost'],[P,'learn'],[P,'hot']]){
+    const had=Object.prototype.hasOwnProperty.call(obj,key),v=obj[key];
+    const copy=v&&typeof v==='object'?Object.assign({},v):null,len=Array.isArray(v)?v.length:null;
+    undo.push(()=>{
+      if(copy){for(const name of Object.keys(v))if(!Object.prototype.hasOwnProperty.call(copy,name))delete v[name];Object.assign(v,copy);if(len!==null)v.length=len}
+      if(had)obj[key]=v;else delete obj[key];
+    });
+  }
+  let ok=false;
+  try{if(change()===false)return false;ok=save()}finally{
+    if(!ok){for(const revert of undo)revert()}
+  }
+  if(!ok)toast('저장하지 못해 거래를 취소했습니다. 저장 상태를 확인해 주세요.');
+  return ok
+}
 function bankGo(){const out=shopTab=='sell',S=PK,from=out?P.store:INV.bag,to=out?INV.bag:P.store,got=[];
   const gi=Object.keys(S).filter(q=>q.startsWith('g:')&&from[+q.slice(2)]===S[q]).map(q=>+q.slice(2)).sort((a,b)=>b-a);
   const free=(out?BAG_MAX:STORE_MAX)-to.length;if(gi.length>free){toast(`${out?'가방':'창고'}에 장비 칸이 ${Math.max(0,free)}칸 남았어요`);return}
   PK={};
+  const stored=trade733(()=>{
   if(S.gold){const n=Math.min(S.gold,Math.max(0,Math.floor((out?P.bank:P.gold)||0)));if(n>0){P.bank+=out?-n:n;P.gold+=out?n:-n;got.push('금화 '+won(n))}}
   for(const q of Object.keys(S)){if(!q.startsWith('c:'))continue;const k=q.slice(2),n=Math.min(S[q],Math.max(0,(out?P.sc[k]:CONS[k].get())||0));if(!(n>0))continue;P.sc[k]=(P.sc[k]||0)+(out?-n:n);if(!(P.sc[k]>0))delete P.sc[k];CONS[k].add(out?n:-n);got.push(`${CONS[k].name} ${won(n)}개`)}
   const mv=[];for(const i of gi)mv.unshift(from.splice(i,1)[0]);for(const k of mv){to.push(k);got.push(nameK(k))}
-  if(got.length){save();SND.play(S.gold?'coin':'equip');log(`창고에${out?'서 꺼냈습니다':' 맡겼습니다'}: ${got.join(', ')}`,'#cfe8ff')}renderShop('store')}
+  return got.length>0});
+  if(stored){SND.play(S.gold?'coin':'equip');log(`창고에${out?'서 꺼냈습니다':' 맡겼습니다'}: ${got.join(', ')}`,'#cfe8ff')}renderShop('store')}
 $('bankGo').onclick=bankGo;
 $('bankBox').addEventListener('click',e=>{e.stopPropagation();if(e.target==$('bankBox')){closeBank();return}const b=e.target.closest('[data-bq]');if(!b)return;SND.play('click');bankSet(b.dataset.bq=='0'?0:b.dataset.bq=='all'?bankMax():Math.min(bankMax(),bankN()+ +b.dataset.bq))});
 $('bankV').addEventListener('input',e=>{
@@ -11935,9 +11959,11 @@ $('qtyV').addEventListener('input',qtyDraw);$('qtyV').addEventListener('keydown'
 $('qtyNo').onclick=()=>{SND.play('click');closeQty()};
 function buyN(t,k,n){const kind=$('shopOv').dataset.kind;if(t=='i'&&!shopCanBuy(k,kind)||t=='c'&&CONS_HOLD.has(k)){shopUnavailable();closeQty();return}const f=t=='c'?CONS[k]:ITEMS[k],cost=f.price*n;
   if(P.gold<cost){toast('금화가 부족합니다');return}
-  if(t=='c'){P.gold-=cost;f.add(n);log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
-  else{if(n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}P.gold-=cost;for(let q=0;q<n;q++)INV.bag.push(k);log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
-  delete SN[t+':'+k];SND.play('buy');toast(`${f.name} ${n}개 구매`);save();closeQty();renderShop(kind)}
+  if(t!='c'&&n>BAG_MAX-INV.bag.length){toast('가방이 가득 찼어요');return}
+  if(!trade733(()=>{P.gold-=cost;if(t=='c')f.add(n);else for(let q=0;q<n;q++)INV.bag.push(k)}))return;
+  if(t=='c'){log(`${f.name} ${n}개를 샀습니다. (-${won(cost)} 금화)`,'#f0c35a')}
+  else{log(`${f.name} ${n}개를 샀습니다. 가방에 넣었어요. (-${won(cost)} 금화)`,'#f0c35a')}
+  delete SN[t+':'+k];SND.play('buy');toast(`${f.name} ${n}개 구매`);closeQty();renderShop(kind)}
 $('qtyOk').onclick=()=>{if(!QB.t||$('qtyBox').hidden||uiOpen!='shopOv')return;
   const q=QB.shown,n=Number($('qtyV').value);
   if(!q||q.t!==QB.t||q.k!==QB.k||q.n!==n||q.price!==qInfo().price||$('qtyOk').disabled){qtyDraw();return}
@@ -13621,16 +13647,16 @@ addEventListener('resize',()=>{if(uiOpen=='eqOv')fitEq()});
 function openEq(){sel=null;showUI('eqOv');renderEq();if(gearPaired())renderInv();fitEq()}
 $('shopL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const kind=$('shopOv').dataset.kind;
   if(b.dataset.skb&&!(window.SK40&&SK40.on())){const k=b.dataset.skb,Q=SKSHOP[k],S=SKL[k]();if(P.cls!=Q.cls){toast(`${S.name}은(는) ${Q.cls=='elf'?'숲그림자':Q.cls=='knight'?'여명기사':'별술사'} 전용이에요`);return}if(P.lv<Q.lv){toast(`레벨 ${Q.lv}부터 배울 수 있어요`);return}if(P.gold<Q.price){toast('금화가 부족해요');return}
-    P.gold-=Q.price;P.learn.push(k);SND.play('lvl',{r8:'crest'});log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}save();renderShop('skill');return}
+    if(!trade733(()=>{P.gold-=Q.price;P.learn.push(k);for(let q=12;q<22;q++)if(!P.hot[q]){P.hot[q]=k;hotSig='';break}}))return;SND.play('lvl',{r8:'crest'});log(`${S.name}을(를) 배웠습니다! 스킬창(K)에서 단축키나 마우스 휠에 등록하세요.`,'#bff5cf');toast(`${S.name} 습득!`);renderShop('skill');return}
   if(b.dataset.pk){pickRow(b.dataset.pk);return}
   if(b.dataset.cmp){cmpOpen=cmpOpen==b.dataset.cmp?'':b.dataset.cmp;SND.play('click');const L=$('shopL'),y=L.scrollTop;renderShop(kind);L.scrollTop=y;const d=L.querySelector('.cml');if(d)d.scrollIntoView({block:'nearest'});return}
   if(b.dataset.sn){const q=b.dataset.sn,d=b.dataset.sd;SN[q]=Math.max(1,Math.min(snMax(q),d=='all'?999:d=='10'&&snOf(q)==1?10:snOf(q)+ +d));sellArm='';SND.play('click');renderShop(kind);return}
   if(b.dataset.sbox){const q=b.dataset.sbox;openQty(q[0],q.slice(2),snOf(q));return}
   if(b.dataset.buyn){const q=b.dataset.buyn;buyN(q[0],q.slice(2),snOf(q));return}
-  if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(!shopCanBuy(k,kind)){shopUnavailable();return}if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}P.gold-=it.price;INV.bag.push(k);SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a');save()}
+  if(b.dataset.buy){const k=b.dataset.buy,it=ITEMS[k];if(!shopCanBuy(k,kind)){shopUnavailable();return}if(P.gold<it.price){toast('금화가 부족합니다');return}if(INV.bag.length>=BAG_MAX){toast('가방이 가득 찼어요');return}if(!trade733(()=>{P.gold-=it.price;INV.bag.push(k)}))return;SND.play('buy');log(`${it.name}을(를) 샀습니다. 가방에 넣었어요. (-${it.price} 금화)`,'#f0c35a')}
   else if(b.dataset.sell!=null){const k=b.dataset.sell,q='s:'+k;if(!INV.bag.includes(k))return;if(sellArm!=k){sellArm=k;renderShop(kind);return}
-    const n=snOf(q),v=sellPrice(k)*n;for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a');save()}
-  else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}P.gold-=cost;c.add(n);SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a');save()}
+    const n=snOf(q),v=sellPrice(k)*n;if(n<1||n>INV.bag.filter(x=>x===k).length)return;if(!trade733(()=>{for(let c=0;c<n;c++){lostAdd(k,'상점 판매');INV.bag.splice(INV.bag.indexOf(k),1)}P.gold+=v}))return;sellArm='';delete SN[q];SND.play('coin');log(`${nameK(k)}${n>1?` ${n}개`:''}을(를) 팔았습니다. (+${won(v)} 금화)`,'#f0c35a')}
+  else if(b.dataset.cons){const k=b.dataset.cons,n=+b.dataset.n,c=CONS[k],cost=c.price*n;if(P.gold<cost){toast('금화가 부족합니다');return}if(!trade733(()=>{P.gold-=cost;c.add(n)}))return;SND.play('buy');log(`${c.name} ${n}개를 샀습니다. (-${cost} 금화)`,'#f0c35a')}
   renderShop(kind)});
 $('invOv').addEventListener('click',e=>{if(dragJust)return;const b=e.target.closest('button');if(!b)return;
   if(EN.pick&&b.dataset.pb!=null){const bl=+b.dataset.pb,sk=bl?(BSKN[EN.pick]):(SKN[EN.pick]);if(CONS[sk].get()<=0)toast(CONS[sk].name+'가 없어요');else EN.bless=bl;renderInv();return}

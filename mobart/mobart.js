@@ -35,7 +35,11 @@ A.packed=(t,hot)=>UNP&&!busy&&!!next(t,hot);
 /* k: how much its sheets are shrunk on the screen now (A.scale). Only the size that will be drawn is made: the half-sized one costs a quarter */
 A.scale=(t,H)=>H/(SETS[t]||{M:META[t]}).M.h;
 A.unpack=(t,hot,k=.5)=>{const im=UNP&&!busy&&next(t,hot);if(!im)return false;const w=im.naturalWidth,h=im.naturalHeight,W=k>=.47,Z=k<=.53,n=w*h*(W?4:0)+w*h*(Z?1:0);
-  if(held+n>CAP&&hot)for(const o of OPEN){if(!o.use)shut(o);if(held+n<=CAP)break}if(held+n>CAP){if(hot&&im===SETS[t].img.die)im.dieRetryAt=performance.now()+400;return false}
+  if(held+n>CAP&&hot){
+    let need=held+n-CAP;
+    for(const o of OPEN){if(!o.use)need-=o.n;if(need<=0)break}
+    if(need<=0)for(const o of OPEN){if(!o.use)shut(o);if(held+n<=CAP)break}
+  }if(held+n>CAP){if(hot&&im===SETS[t].img.die)im.dieRetryAt=performance.now()+400;return false}
   busy=im.bo=true;im.bn=(im.bn||0)+1;held+=n;const no=()=>{busy=im.bo=false;im.bt=performance.now();held-=n};
   fetch(im.src).then(r=>r.ok?r.blob():Promise.reject()).then(B=>Promise.all([W&&createImageBitmap(B),Z&&createImageBitmap(B,{resizeWidth:w+1>>1,resizeHeight:h+1>>1,resizeQuality:w&1||h&1?'low':'medium'})])).then(([b,s])=>{if(b&&(b.width!==w||b.height!==h)){b.close();s&&s.close();return no()}busy=false;
     const o={im,b,s,n,at:performance.now(),use:0};OPEN.add(o);Object.defineProperty(im,'bm',{get(){if(!o.use)im.bn=0;o.use=performance.now();return o},configurable:true});if(!swT)swT=setTimeout(sweep,1500)},no);return true};

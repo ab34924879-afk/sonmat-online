@@ -21,11 +21,16 @@ await setDoc(ref,{data:box(ch({xp:4000,gold:50500})),id,t:Date.now()});
 let f=await flagsFor(u.uid);ok(MODE+': normal saves not flagged',f.length===0);
 const {signInWithEmailAndPassword}=await import('firebase/auth');await signInWithEmailAndPassword(auth,id+'@sonmat-online.game','sm#pass1');
 await setDoc(ref,{data:box(ch({lv:49,gold:99999999})),id,t:Date.now()});
-f=await flagsFor(u.uid);ok(MODE+': cheat flagged',f.length===1&&f[0].hits[0].reasons.join()=='lv-fast,gold-fast');
+f=await flagsFor(u.uid);ok(MODE+': cheat flagged',f.length===1&&f[0].hits[0].reasons.join()=='lv-over,lv-fast,gold-fast');
 console.log(JSON.stringify(f[0]&&{hits:f[0].hits,reverted:f[0].reverted,mode:f[0].mode,raw:!!f[0].raw}));
 const cur=JSON.parse((await getDoc(doc(db,'saves/'+u.uid))).data().data);
 if(MODE=='revert'){ok('revert: save rolled back to lv30',cur.lv===30);ok('revert: raw kept for restore',!!f[0].raw);}
 else ok('flag: save left as is',cur.lv===49);
+// 지금 한도(39)만 넘은 레벨은 어느 모드에서도 되돌리지 않는다. 성장 씨앗은 꺼 두면 만들지 않는다
+const u2=(await createUserWithEmailAndPassword(auth,`bob${MODE}@sonmat-online.game`,'sm#pass1')).user,ref2=doc(db,'saves/'+u2.uid);
+await setDoc(ref2,{data:box(ch({lv:39})),id:'bob'+MODE,t:Date.now()});await sleep(1500);await setDoc(ref2,{data:box(ch({lv:40,xp:0})),id:'bob'+MODE,t:Date.now()});
+f=await flagsFor(u2.uid);ok(MODE+': lv 40 only noted',f.length===1&&f[0].hits[0].reasons.join()=='lv-over'&&!f[0].reverted);
+ok('no growth seed while off',!(await getDoc(doc(db,'growth/'+u2.uid))).exists());
 // GM edit is not checked
 await setDoc(doc(db,'saves/'+u.uid),{data:box(ch({lv:45,gold:1e8})),id,t:Date.now(),gm:true});
 const n0=(await flagsFor(u.uid)).length;ok(MODE+': GM edit not flagged',n0===1);

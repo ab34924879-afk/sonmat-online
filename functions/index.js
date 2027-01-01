@@ -15,6 +15,9 @@ const MODE = defineString('SAVE_CHECK_MODE', { default: 'flag' });
 // Firestore 데이터베이스와 같은 지역이어야 한다 (Firebase 콘솔 > Firestore > 데이터베이스 위치)
 const REGION = process.env.SAVE_CHECK_REGION || 'asia-northeast3';
 
+/* HP 성장 씨앗(B-064)은 꺼 둔다. 켜려면 firestore.rules의 growth 읽기 규칙을 함께 올려야 한다. 규칙 없이 씨앗만 만들면 게임이 읽지 못해
+   예전처럼 무작위로 오른 정상 HP가 모두 의심 기록(hp-roll)에 남는다. 켜기: functions/.env.sonmat-online에 GROWTH_SEED=on (운영자 승인 뒤) */
+const SEED_ON = process.env.GROWTH_SEED === 'on';
 /* 계정의 HP 성장 씨앗. 처음 저장할 때 딱 한 번 만들고 다시는 바꾸지 않는다 (create는 이미 있으면 실패한다).
    플레이어는 자기 것을 읽기만 할 수 있다 (firestore.rules growth). 한 번 읽은 값은 이 서버 인스턴스가 기억해 읽기를 아낀다. */
 const SEEDS = new Map();
@@ -39,7 +42,7 @@ exports.checkSave = onDocumentWrittenWithAuthContext({ document: 'saves/{uid}', 
   const uid = event.params.uid;
   // 비밀번호 복구용 숨은 계정(rc.)에는 캐릭터가 없다. 씨앗을 못 만들어도 나머지 검사는 계속한다
   let grow = null;
-  if (!String(a.id || '').startsWith('rc.')) {
+  if (SEED_ON && !String(a.id || '').startsWith('rc.')) {
     try { const g = await growthOf(uid); grow = { seed: g.seed, age: (after.updateTime.toMillis() - g.t) / 60000 }; } catch (e) { console.warn('growth', uid, e.message); }
   }
   // 이 함수가 되돌린 기록(rv)과 GM 도구가 고친 기록(gm)은 검사하지 않는다.

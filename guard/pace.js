@@ -7,11 +7,13 @@
      (1~5초 간격, 건강한 성인 18명, PMC3818774. 0.2~2초는 3~6%, 같은 글이 옮긴 Madison 2001)
    - 같은 자리: 손가락 터치 100번이 소수점까지 똑같은 자리
    - 만든 입력: 사람이 아니라 스크립트가 만든 입력 100번 (isTrusted가 false)
-   남기는 것: 걸린 날짜와 세 가지의 횟수뿐. 최근 14일. 걸린 적이 없으면 아무것도 남기지 않는다. 어떤 키를 눌렀는지, 어디를 눌렀는지는 남기지 않는다.
+   남기는 것: 걸린 날짜와 세 가지의 횟수뿐. 걸린 날부터 14일이 지나면 다음 저장 때 지운다. 걸린 적이 없으면 아무것도 남기지 않는다. 어떤 키를 눌렀는지, 어디를 눌렀는지는 남기지 않는다.
    한계: 간격을 일부러 흔드는 프로그램은 못 잡는다. 저장본을 고치면 지울 수 있다. 손이 불편해 보조 프로그램을 쓰는 사람도 걸릴 수 있으므로 이 기록만으로 제재하지 않는다 */
 (function(root){'use strict';
 const LIVE=false,N=100,CV=.02,RUN=3,KEEP=14,MIN=120,MAX=30000;
 function make(today){let keys=new Map(),spot=null,same=0,fake=0,days=[];
+  /* older than KEEP days (today counts as one): gone at the next save */
+  const old=()=>{const e=Date.parse(today())-(KEEP-1)*864e5;days=days.filter(r=>!(Date.parse(r.d)<e))};
   const mark=f=>{const d=today();let r=days[days.length-1];if(!r||r.d!==d){r={d,iv:0,sp:0,sc:0};days.push(r);if(days.length>KEEP)days.shift()}r[f]++};
   return{
     /* k: which key or button, t: the event's own time in ms */
@@ -22,7 +24,7 @@ function make(today){let keys=new Map(),spot=null,same=0,fake=0,days=[];
     touch(x,y){if(spot&&spot[0]===x&&spot[1]===y){if(++same>=N-1){same=0;spot=null;mark('sp')}}else{spot=[x,y];same=0}},
     made(){if(++fake>=N){fake=0;mark('sc')}},
     read(a){days=(Array.isArray(a)?a:[]).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.d)).slice(-KEEP).map(r=>({d:r.d,iv:r.iv|0,sp:r.sp|0,sc:r.sc|0}))},
-    out(){return days.length?days.map(r=>({...r})):undefined}}}
+    out(){old();return days.length?days.map(r=>({...r})):undefined}}}
 /* one line for the GM window */
 const line=a=>(Array.isArray(a)?a:[]).filter(r=>r&&r.d).map(r=>`${String(r.d).slice(0,10)}: `+[['같은 간격',r.iv],['같은 자리 터치',r.sp],['만든 입력',r.sc]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1]|0}번`).join(', ')).join(' / ');
 if(typeof module!=='undefined'&&module.exports){module.exports={make,line};return}

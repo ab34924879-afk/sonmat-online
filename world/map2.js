@@ -38,9 +38,9 @@ function where(){const l=lay();if(l)return DN[l][1];const P=E.P(),x=P.x,y=P.y;fo
   let b='dawn',bd=1e9;for(const q in R){const d=Math.hypot(x-R[q].at[0],y-R[q].at[1]);if(d<bd){bd=d;b=q}}return b}
 /* ---- 그림 ---- 필요할 때 받고, 지금 지역과 마을 것만 계속 갖고 있음 */
 if(BIG)SH.t_sol=D.big.t_sol;const IM=new Map();function img(k,cb){if(isD(k))return dsheet(k);let o=IM.get(k);if(!o){const im=new Image();o={im,ok:false,cb:[]};IM.set(k,o);im.src='art/map/'+(F2[k]||k)+'.webp'+V;(im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})).then(()=>{o.ok=true;for(const f of o.cb.splice(0))f()},()=>{IM.delete(k)})}if(cb&&!o.ok)o.cb.push(cb);return o.ok?o.im:null}
-/* b756: crossing into the next region, the minimap drew that region's whole picture for the first time, and even a PC stood still 0.15 s while the graphics card took it in. Now a copy at the
+/* b756: crossing into the next region, the minimap drew that region's whole picture, shrunk, in the middle of a walk. Now a copy at the
    minimap's own size is made beside the game as soon as the region is near (from the file, so nothing waits), and that small copy is what the minimap draws. ?mapsmall=0 = the way before */
-const SML=!/[?&]mapsmall=0\b/.test(location.search)&&!!window.createImageBitmap&&!!window.fetch,SM=new Map();let VW=0;
+const SML=!/[?&]mapsmall=0\b/.test(location.search)&&!!window.createImageBitmap&&!!window.fetch,SM=new Map();let VW=0,CP=null;
 const scaleOf=(k,im)=>{const r=rOf(k);return VW/((TW[k]?1750:3300)/E.zoom())*(r[1]-r[0])*32/(im.naturalWidth||im.width)};
 function small(k){if(!SML||isD(k)||!VW)return null;const o=IM.get(k);if(!o||!o.ok)return null;const sc=scaleOf(k,o.im);let c=SM.get(k);if(c&&Math.abs(c.sc/sc-1)<1e-6)return c.b;if(sc>=1)return null;if(c&&c.b)c.b.close();c={sc,b:null};SM.set(k,c);const w=Math.max(1,Math.round(o.im.naturalWidth*sc)),h=Math.max(1,Math.round(o.im.naturalHeight*sc));
   fetch(o.im.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'})).then(b=>{SM.get(k)===c?c.b=b:b.close()},()=>{});return null}
@@ -105,9 +105,10 @@ function mini(mx,mm){const now=performance.now();if(now>chk||!cur||!K0||!!lay()!
   const px=wx(P.x,P.y),py=wy(P.x,P.y),cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v)),X=cl(px,x0+vw/2,x1-vw/2)-vw/2,Y=cl(py,y0+vh/2,y1-vh/2)-vh/2;
   mx.setTransform(1,0,0,1,0,0);
   if(!im){mx.fillStyle='#17110b';mx.fillRect(0,0,W,H)}else{const cw=Math.ceil(W*1.6),ch=Math.ceil(H*1.6),key=[k,W,H,Z,dpr].join();
-    if(key!=CK||X<cx0||Y<cy0||X+vw>cx0+cw/s||Y+vh>cy0+ch/s){CK=key;cx0=X-(cw/s-vw)/2;cy0=Y-(ch/s-vh)/2;if(C.width!=cw||C.height!=ch){C.width=cw;C.height=ch}const g=C.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#14100c';g.fillRect(0,0,cw,ch);
+    if(key!=CK||X<cx0||Y<cy0||X+vw>cx0+cw/s||Y+vh>cy0+ch/s){CK=key;cx0=X-(cw/s-vw)/2;cy0=Y-(ch/s-vh)/2;if(C.width!=cw||C.height!=ch){C.width=cw;C.height=ch}/* b757: the 0.15 s was the graphics card building a new drawing program for this repaint. The background is put together in ordinary memory and
+       handed over as one plain picture, which needs none */const Q=SML?CP||(CP=document.createElement('canvas')):C;if(Q!==C&&(Q.width!=cw||Q.height!=ch)){Q.width=cw;Q.height=ch}const g=Q.getContext('2d',SML?{willReadFrequently:true}:undefined);g.setTransform(1,0,0,1,0,0);g.fillStyle='#14100c';g.fillRect(0,0,cw,ch);
       const q=iw/(x1-x0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.setTransform(s/q,0,0,s/q,(x0-cx0)*s,(y0-cy0)*s);{const b=small(k);if(b){g.setTransform(1,0,0,1,0,0);g.drawImage(b,Math.round((x0-cx0)*s),Math.round((y0-cy0)*s))}else g.drawImage(im,0,0)}g.setTransform(1,0,0,1,0,0);
-      const r=(TW[k]?5.8:6.4)*dpr;for(const m of marks(k)){if(m[0]=='talk')continue;icon(g,m[0],(wx(m[2],m[3])-cx0)*s,(wy(m[2],m[3])-cy0)*s-(TW[k]?r*.6:0),r)}for(const e of EX)if(e.ic&&!isD(k))icon(g,e.ic,(wx(e.x,e.y)-cx0)*s,(wy(e.x,e.y)-cy0)*s,r)}
+      const r=(TW[k]?5.8:6.4)*dpr;for(const m of marks(k)){if(m[0]=='talk')continue;icon(g,m[0],(wx(m[2],m[3])-cx0)*s,(wy(m[2],m[3])-cy0)*s-(TW[k]?r*.6:0),r)}for(const e of EX)if(e.ic&&!isD(k))icon(g,e.ic,(wx(e.x,e.y)-cx0)*s,(wy(e.x,e.y)-cy0)*s,r);if(Q!==C)C.getContext('2d').drawImage(Q,0,0)/* all of it is opaque */}
     mx.imageSmoothingEnabled=false;mx.drawImage(C,-Math.round((X-cx0)*s),-Math.round((Y-cy0)*s))}
   /* 나가는 길 표시: 화면 안이면 그 자리에, 밖이면 그쪽 가장자리에. 가까운 곳은 지역 이름도 씀 */
   if(EX.length){const ax=(px-X)*s,ay=(py-Y)*s,m=7*dpr,big=mm.clientWidth>200,L=[];for(const e of EX){const a=(wx(e.x,e.y)-X)*s,b=(wy(e.x,e.y)-Y)*s,dx=a-ax,dy=b-ay;L.push([dx*dx+dy*dy,e,a,b,dx,dy])}L.sort((a,b)=>a[0]-b[0]);const put=[];let nm=0;CH=[];

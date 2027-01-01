@@ -87,7 +87,7 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
    before. That was 8 to 16 stops for each new motion and direction, so walking off or turning gave a string of small hitches. A worker does it now, from the
    same shrunk cells with the same functions: the page only shrinks the row, hands it over and draws the finished one. Without a worker (old browser, an error) the rows are
    made as before. ?figwork=0 = the way before, for a comparison */
-let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
+const FCPU=!/[?&]figcpu=0\b/.test(location.search);let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
 function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs}=e.data;try{const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();
   const A=g.getImageData(0,0,W*n,H),L=W*4,I=new ImageData(W,H),d=I.data;
   for(let k=0;k<n;k++){for(let y=0;y<H;y++)d.set(A.data.subarray((y*n+k)*L,(y*n+k+1)*L),y*L);
@@ -99,8 +99,9 @@ function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const
   WR.onerror=woff;WR.onmessage=e=>{const{id,r,bad}=e.data,R=SENT.get(id);if(bad){woff();return}SENT.delete(id);if(!R||ROWS.get(R.k)!==R){r.close();return}const o=mk(r.width,r.height);o.getContext('2d').drawImage(r,0,0);r.close();R.c=o;done(R)};return WR}
 /* hand one row over; false = it has to be made here */
 function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
-  /* shrunk here, as before (drawn, but not read back), so the pixels stay the same */
-  const c=mk(R.W*R.n,R.H),g=c.getContext('2d');g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
+  /* shrunk here, as before. b758: on a canvas in ordinary memory (as build() does). On the graphics card the copy for the worker had to be read back from it, and a phone stood still
+     0.08 to 0.1 s for each new motion and direction the first time a monster came into view. ?figcpu=0 = the way before */
+  const c=mk(R.W*R.n,R.H),g=c.getContext('2d',FCPU?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
   createImageBitmap(c).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
     k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b])}).catch(()=>{/* asked for again if it is still drawn */
     if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}

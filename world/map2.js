@@ -38,7 +38,13 @@ function where(){const l=lay();if(l)return DN[l][1];const P=E.P(),x=P.x,y=P.y;fo
   let b='dawn',bd=1e9;for(const q in R){const d=Math.hypot(x-R[q].at[0],y-R[q].at[1]);if(d<bd){bd=d;b=q}}return b}
 /* ---- 그림 ---- 필요할 때 받고, 지금 지역과 마을 것만 계속 갖고 있음 */
 if(BIG)SH.t_sol=D.big.t_sol;const IM=new Map();function img(k,cb){if(isD(k))return dsheet(k);let o=IM.get(k);if(!o){const im=new Image();o={im,ok:false,cb:[]};IM.set(k,o);im.src='art/map/'+(F2[k]||k)+'.webp'+V;(im.decode?im.decode():new Promise((a,b)=>{im.onload=a;im.onerror=b})).then(()=>{o.ok=true;for(const f of o.cb.splice(0))f()},()=>{IM.delete(k)})}if(cb&&!o.ok)o.cb.push(cb);return o.ok?o.im:null}
-function trim(){if(!lay())DJ=null;const keep=new Set([cur,regOf(cur)]);if(!lay()&&DS.size){for(const c of DS.values())c.width=c.height=1;DS.clear()}for(const[k,o]of IM)if(o.ok&&!keep.has(k)){IM.delete(k);o.im.src=''}}
+/* b756: crossing into the next region, the minimap drew that region's whole picture for the first time, and even a PC stood still 0.15 s while the graphics card took it in. Now a copy at the
+   minimap's own size is made beside the game as soon as the region is near (from the file, so nothing waits), and that small copy is what the minimap draws. ?mapsmall=0 = the way before */
+const SML=!/[?&]mapsmall=0\b/.test(location.search)&&!!window.createImageBitmap&&!!window.fetch,SM=new Map();let VW=0;
+const scaleOf=(k,im)=>{const r=rOf(k);return VW/((TW[k]?1750:3300)/E.zoom())*(r[1]-r[0])*32/(im.naturalWidth||im.width)};
+function small(k){if(!SML||isD(k)||!VW)return null;const o=IM.get(k);if(!o||!o.ok)return null;const sc=scaleOf(k,o.im);let c=SM.get(k);if(c&&Math.abs(c.sc/sc-1)<1e-6)return c.b;if(sc>=1)return null;if(c&&c.b)c.b.close();c={sc,b:null};SM.set(k,c);const w=Math.max(1,Math.round(o.im.naturalWidth*sc)),h=Math.max(1,Math.round(o.im.naturalHeight*sc));
+  fetch(o.im.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'})).then(b=>{SM.get(k)===c?c.b=b:b.close()},()=>{});return null}
+function trim(){if(!lay())DJ=null;const keep=new Set([cur,regOf(cur)]);if(!lay()&&DS.size){for(const c of DS.values())c.width=c.height=1;DS.clear()}for(const[k,o]of IM)if(o.ok&&!keep.has(k)){IM.delete(k);o.im.src=''}for(const[k,c]of SM)if(!keep.has(k)){SM.delete(k);c.b&&c.b.close();c.b=null}}
 /* ---- 던전 층 지도 ---- 실제 바닥 칸을 층마다 한 번만 그려 둠. 지금 있는 층의 방과 통로만 나옴 */
 const DS=new Map(),DC={1:[150,138,170],2:[178,160,130],3:[142,152,124],4:[170,196,214]};let dk=null;
 function dkey(){const l=lay();if(!l)return dk=null;const P=E.P(),f=E.dng().f(P.x,P.y),o=dk&&dk[1]==l?dk[3]:1;return dk='d'+l+'_'+(f||o)}
@@ -91,8 +97,8 @@ const exits=k=>isD(k)?marks(k).map(m=>({n:m[1],x:m[2],y:m[3],ic:m[0]})):R[k]?R[k
 const TC=new Map();function tag(s,px){const k=s+px;let c=TC.get(k);if(!c){if(TC.size>40)TC.clear();c=document.createElement('canvas');let g=c.getContext('2d');g.font=FONT(px);c.width=Math.ceil(g.measureText(s).width+px*.5);c.height=Math.ceil(px*1.5);g=c.getContext('2d');text(g,s,c.width/2,c.height/2,px,'#ffe9b8');TC.set(k,c)}return c}
 function chev(g,x,y,an,c){g.save();g.translate(x,y);g.rotate(an);g.beginPath();g.moveTo(-c*.6,-c);g.lineTo(c*.7,0);g.lineTo(-c*.6,c);g.lineCap=g.lineJoin='round';g.lineWidth=c*1.15;g.strokeStyle='#120c07';g.stroke();g.lineWidth=c*.55;g.strokeStyle='#ffc95e';g.stroke();g.restore()}
 let K0=null,EX=[],CH=[]/* 지금 보이는 꺾쇠: [x, y, 나가는 곳] */;
-function mini(mx,mm){const now=performance.now();if(now>chk||!cur||!K0||!!lay()!=isD(K0)){chk=now+250;const L=lay(),n=L?DN[L][1]:where();if(n!=cur){cur=n;if(!open_)trim();if(!L)img(regOf(cur))}K0=L?dkey():cur;EX=exits(K0);if(!EX.length)CH=[];/* 다음 지역 지도는 나가는 길에 가까워지면 미리 받음 */if(R[K0]){const q=E.P();for(const o of R[K0].out)if(Math.hypot(o[1]-q.x,o[2]-q.y)<34)img(o[0])}if(!L&&DS.size&&!open_)trim()}
-  const k=K0,W=mm.width,H=mm.height,im=img(k),SR=rOf(k),P=E.P(),Z=E.zoom(),dpr=W/Math.max(60,mm.clientWidth||98),iw=im?im.naturalWidth||im.width:1;
+function mini(mx,mm){const now=performance.now();if(now>chk||!cur||!K0||!!lay()!=isD(K0)){chk=now+250;const L=lay(),n=L?DN[L][1]:where();if(n!=cur){cur=n;if(!open_)trim();if(!L)img(regOf(cur))}K0=L?dkey():cur;EX=exits(K0);if(!EX.length)CH=[];/* 다음 지역 지도는 나가는 길에 가까워지면 미리 받음 */if(R[K0]){const q=E.P();for(const o of R[K0].out)if(Math.hypot(o[1]-q.x,o[2]-q.y)<34&&img(o[0]))small(o[0])}if(!L&&K0!=regOf(cur))small(regOf(cur));if(SML&&R[K0]){const q=E.P();for(const t of R[K0].t||[])if(Math.hypot(TW[t].x-q.x,TW[t].y-q.y)<TW[t].r+20&&img(t))small(t)}if(!L&&DS.size&&!open_)trim()}
+  VW=mm.width;const k=K0,W=mm.width,H=mm.height,im=img(k),SR=rOf(k),P=E.P(),Z=E.zoom(),dpr=W/Math.max(60,mm.clientWidth||98),iw=im?im.naturalWidth||im.width:1;
   /* 마을에서는 건물이 보이게 가까이, 사냥터에서는 길이 보이게 넓게, 던전에서는 방과 통로가 보이게 */
   if(isD(k)&&!im){mx.setTransform(1,0,0,1,0,0);mx.fillStyle='#0d0b0c';mx.fillRect(0,0,W,H);return true}
   const view=(TW[k]?1750:isD(k)?3000:3300)/Z,s=W/view,x0=SR[0]*32+OX,y0=SR[2]*16,x1=SR[1]*32+OX,y1=SR[3]*16,vw=view,vh=H/s;
@@ -100,7 +106,7 @@ function mini(mx,mm){const now=performance.now();if(now>chk||!cur||!K0||!!lay()!
   mx.setTransform(1,0,0,1,0,0);
   if(!im){mx.fillStyle='#17110b';mx.fillRect(0,0,W,H)}else{const cw=Math.ceil(W*1.6),ch=Math.ceil(H*1.6),key=[k,W,H,Z,dpr].join();
     if(key!=CK||X<cx0||Y<cy0||X+vw>cx0+cw/s||Y+vh>cy0+ch/s){CK=key;cx0=X-(cw/s-vw)/2;cy0=Y-(ch/s-vh)/2;if(C.width!=cw||C.height!=ch){C.width=cw;C.height=ch}const g=C.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#14100c';g.fillRect(0,0,cw,ch);
-      const q=iw/(x1-x0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.setTransform(s/q,0,0,s/q,(x0-cx0)*s,(y0-cy0)*s);g.drawImage(im,0,0);g.setTransform(1,0,0,1,0,0);
+      const q=iw/(x1-x0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.setTransform(s/q,0,0,s/q,(x0-cx0)*s,(y0-cy0)*s);{const b=small(k);if(b){g.setTransform(1,0,0,1,0,0);g.drawImage(b,Math.round((x0-cx0)*s),Math.round((y0-cy0)*s))}else g.drawImage(im,0,0)}g.setTransform(1,0,0,1,0,0);
       const r=(TW[k]?5.8:6.4)*dpr;for(const m of marks(k)){if(m[0]=='talk')continue;icon(g,m[0],(wx(m[2],m[3])-cx0)*s,(wy(m[2],m[3])-cy0)*s-(TW[k]?r*.6:0),r)}for(const e of EX)if(e.ic&&!isD(k))icon(g,e.ic,(wx(e.x,e.y)-cx0)*s,(wy(e.x,e.y)-cy0)*s,r)}
     mx.imageSmoothingEnabled=false;mx.drawImage(C,-Math.round((X-cx0)*s),-Math.round((Y-cy0)*s))}
   /* 나가는 길 표시: 화면 안이면 그 자리에, 밖이면 그쪽 가장자리에. 가까운 곳은 지역 이름도 씀 */

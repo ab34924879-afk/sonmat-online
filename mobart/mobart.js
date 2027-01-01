@@ -30,12 +30,12 @@ A.pending=t=>{const S=SETS[t];return!!S&&!S.ready&&!S.bad&&performance.now()-S.t
 const UNP=!/[?&]unpack=0\b/.test(location.search)&&!!window.createImageBitmap&&!!window.fetch,CAP=COARSE?32e6:64e6,SETN=[['idle','walk'],['atk','die']],OPEN=new Set();let held=0,busy=false,swT=0;
 const shut=o=>{if(!OPEN.delete(o))return;Object.defineProperty(o.im,'bm',{value:null,configurable:true});o.im.bo=false;o.im.bt=performance.now();o.b&&o.b.close();o.s&&o.s.close();held-=o.n};
 const sweep=()=>{swT=0;const t=performance.now();for(const o of OPEN)if(t-(o.use||o.at+7000)>8000)shut(o);if(OPEN.size)swT=setTimeout(sweep,1500)};
-const next=(t,hot)=>{const S=SETS[t];if(!S||!S.ready)return null;const now=performance.now();for(const an of SETN[hot]){const im=S.img[an];if(im&&!im.bo&&(im.bn||0)<4&&now-(im.bt??-1e9)>3000)return im}return null};
+const next=(t,hot)=>{const S=SETS[t];if(!S||!S.ready)return null;const now=performance.now();for(const an of SETN[hot]){const im=S.img[an];if(im&&!im.bo&&!(now<im.dieRetryAt)&&(im.bn||0)<4&&now-(im.bt??-1e9)>3000)return im}return null};
 A.packed=(t,hot)=>UNP&&!busy&&!!next(t,hot);
 /* k: how much its sheets are shrunk on the screen now (A.scale). Only the size that will be drawn is made: the half-sized one costs a quarter */
 A.scale=(t,H)=>H/(SETS[t]||{M:META[t]}).M.h;
 A.unpack=(t,hot,k=.5)=>{const im=UNP&&!busy&&next(t,hot);if(!im)return false;const w=im.naturalWidth,h=im.naturalHeight,W=k>=.47,Z=k<=.53,n=w*h*(W?4:0)+w*h*(Z?1:0);
-  if(held+n>CAP&&hot)for(const o of OPEN){if(!o.use)shut(o);if(held+n<=CAP)break}if(held+n>CAP)return false;
+  if(held+n>CAP&&hot)for(const o of OPEN){if(!o.use)shut(o);if(held+n<=CAP)break}if(held+n>CAP){if(hot&&im===SETS[t].img.die)im.dieRetryAt=performance.now()+400;return false}
   busy=im.bo=true;im.bn=(im.bn||0)+1;held+=n;const no=()=>{busy=im.bo=false;im.bt=performance.now();held-=n};
   fetch(im.src).then(r=>r.ok?r.blob():Promise.reject()).then(B=>Promise.all([W&&createImageBitmap(B),Z&&createImageBitmap(B,{resizeWidth:w+1>>1,resizeHeight:h+1>>1,resizeQuality:w&1||h&1?'low':'medium'})])).then(([b,s])=>{if(b&&(b.width!==w||b.height!==h)){b.close();s&&s.close();return no()}busy=false;
     const o={im,b,s,n,at:performance.now(),use:0};OPEN.add(o);Object.defineProperty(im,'bm',{get(){if(!o.use)im.bn=0;o.use=performance.now();return o},configurable:true});if(!swT)swT=setTimeout(sweep,1500)},no);return true};

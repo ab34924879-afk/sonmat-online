@@ -952,7 +952,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="world/stairs.js?v=541"></script>
 <script src="world/daynight.js?v=700"></script>
 <script src="guard/pace.js?v=740"></script><script src="chat/filter.js"></script><script src="chat/safe.js?v=523"></script>
-<script src="tutorial/tutorial.js?v=698"></script>
+<script src="tutorial/tutorial.js?v=741"></script>
 <style>
 /* R4: show the total AC and MR side by side in the existing character HUD. */
 body.dock .dkSt .dkRow:first-child{grid-column:1/-1}
@@ -9217,17 +9217,18 @@ const CLOUD=(()=>{
     const old=readBox(before).slots[SLOT],hero=readBox(raw).slots[SLOT];
     if(!old||!hero||!dirty(ACCT))return;
     const parent=JSON.stringify(old),now=JSON.stringify(hero);
-    if(now!==parent)recent={parent,now,ut:base(ACCT)}
+    if(now!==parent)recent={parent,now}
   };
   addEventListener('storage',e=>{
     if(!recent||e.key!==SKEY||!e.oldValue||!e.newValue||halted||TAB.lost)return;
     const r=recent;
     try{
-      if(!dirty(ACCT)||base(ACCT)!==r.ut||
-         JSON.stringify(readBox(e.oldValue).slots[SLOT])!==r.now||
+      if(JSON.stringify(readBox(e.oldValue).slots[SLOT])!==r.now||
          JSON.stringify(readBox(e.newValue).slots[SLOT])!==r.parent)return;
-      const live=LS.getItem(SKEY),box=readBox(live);
-      if(live!==e.newValue||JSON.stringify(box.slots[SLOT])!==r.parent||TAB.stale(box))return;
+      /* B-350: the other tab may already have sent that older copy (base moved, nothing left unsent) or saved once more. This tab still owns the
+         character and its slot is exactly what this tab's last save replaced, so putting that save back is right in those cases too */
+      const box=readBox(LS.getItem(SKEY));
+      if(JSON.stringify(box.slots[SLOT])!==r.parent||TAB.stale(box))return;
       if(writeHero(JSON.parse(r.now)))mark()
     }catch(e){/* Preserve the last complete local box on quota failure. */}
   });

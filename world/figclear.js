@@ -88,8 +88,8 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
    same shrunk cells with the same functions: the page only shrinks the row, hands it over and draws the finished one. Without a worker (old browser, an error) the rows are
    made as before. ?figwork=0 = the way before, for a comparison */
 const FCPU=!/[?&]figcpu=0\b/.test(location.search);let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
-function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs}=e.data;try{const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();
-  const A=g.getImageData(0,0,W*n,H),L=W*4,I=new ImageData(W,H),d=I.data;
+function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs}=e.data;try{let A=b;/* b758: pixels, or from a graphics card the picture itself */if(!b.data){const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();A=g.getImageData(0,0,W*n,H)}
+  const L=W*4,I=new ImageData(W,H),d=I.data;
   for(let k=0;k<n;k++){for(let y=0;y<H;y++)d.set(A.data.subarray((y*n+k)*L,(y*n+k+1)*L),y*L);
     crisp(d,W,H,lift,hd[0],hd[1]);if(hd.length>2)shape(d,W,H,hd[2],hd[3],hd[4]);if(rel)figure(d,W,H,fl);if(hs!=null)for(const z of EDGE(d,W,H,HARM(d,W,H,hs)));
     for(let y=0;y<H;y++)A.data.set(d.subarray(y*L,(y+1)*L),(y*n+k)*L)}
@@ -102,8 +102,8 @@ function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const i
   /* shrunk here, as before. b758: on a canvas in ordinary memory (as build() does). On the graphics card the copy for the worker had to be read back from it, and a phone stood still
      0.08 to 0.1 s for each new motion and direction the first time a monster came into view. ?figcpu=0 = the way before */
   const c=mk(R.W*R.n,R.H),g=c.getContext('2d',FCPU?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
-  createImageBitmap(c).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
-    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b])}).catch(()=>{/* asked for again if it is still drawn */
+  (FCPU?Promise.resolve(g.getImageData(0,0,c.width,c.height)):createImageBitmap(c)).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close&&b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
+    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b.data?b.data.buffer:b])}).catch(()=>{/* asked for again if it is still drawn */
     if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}
 function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
   if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}

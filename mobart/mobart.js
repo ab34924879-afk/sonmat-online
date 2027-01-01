@@ -14,13 +14,15 @@ const SETS={},ROW=[2,1,0,1,2,3,4,3],FLIP=[1,1,0,0,0,0,0,1];/* game direction d: 
    numbers grow with them. Asked for when window.MOBHD() says so (index.html: 화질 높음); if one file is missing, the kind goes back to its usual sheets */
 const HD=window.MOBART_HD,HK=new Set(HD?HD.t:[]),HM={};
 function hdMeta(type){if(HM[type])return HM[type];const M=META[type],s=HD.k&&HD.k[type]||HD.s,o=HM[type]={...M,h:M.h*s};for(const an of['idle','walk','atk','die'])if(M[an]){const[n,w,h,x,y]=M[an];o[an]=[n,Math.ceil(w*s),Math.ceil(h*s),x*s,y*s]}return o}
-function load(type,plain){const hd=!plain&&HK.has(type)&&!!(window.MOBHD&&MOBHD()),M=hd?hdMeta(type):META[type],S={ready:false,n:0,img:{},M};SETS[type]=S;let left=0;
+function load(type,plain){const hd=!plain&&HK.has(type)&&!!(window.MOBHD&&MOBHD()),M=hd?hdMeta(type):META[type],S={ready:false,t0:performance.now(),n:0,img:{},M};SETS[type]=S;let left=0;
   for(const an of['idle','walk','atk','die']){if(!M[an])continue;left++;const im=new Image();im.decoding='async';if(hd)im.hd=1;
     im.onload=()=>{S.img[an]=im;if(!--left)S.ready=true};im.onerror=()=>{if(hd){if(SETS[type]===S)load(type,true);return}console.warn('MOBART: missing',type,an);S.bad=true;if(!--left)S.ready=!!S.img.idle};
     im.src=hd?'art/mobs/hd/'+type+'_'+an+'.webp?v=2':'art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
   return S}
 const A={known:t=>!!META[t]};
 A.sightSource=t=>{const s=SETS[t];return s?.ready&&s.img.die&&s.M.die?{im:s.img.die,cell:s.M.die}:null};A.walkSource=t=>{const s=SETS[t];return s?.ready&&s.img.walk&&s.M.walk?{im:s.img.walk,cell:s.M.walk}:null};A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
+/* b742: pending: its sheets are on the way (not failed, not later than 2.5 s). fresh: has sheets, never asked for */
+A.pending=t=>{const S=SETS[t];return!!S&&!S.ready&&!S.bad&&performance.now()-S.t0<2500};A.fresh=t=>!!META[t]&&!SETS[t];
 /* before a monster is on screen: ask for its sheets, and once they are in, list them (null = still on the way) */
 A.sheets=t=>{if(!META[t])return[];const S=SETS[t]||load(t);return S.ready?Object.values(S.img):null};
 /* the frame to draw for monster m: {im,sx,sy,w,h,fx,fy,flip,sc}, or null while its art is not in (or it has none) */

@@ -15,6 +15,7 @@ const css=`
   transition:opacity .35s ease,transform .35s ease;pointer-events:none;color:#efe4cc;font:500 14px/1.5 'Gowun Batang',serif;
   border:1px solid transparent;border-radius:12px;background:linear-gradient(180deg,rgba(38,27,15,.94),rgba(14,10,6,.95)) padding-box,linear-gradient(#f8e3a0,#c8994a 28%,#6e4a18 50%,#d9ae5c 68%,#4e320c) border-box;
   box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,170,.12)}
+#itTip:not([hidden]) ~ #tutCard.side{visibility:hidden;pointer-events:none}
 #tutCard.on{opacity:1;transform:translate(-50%,0)}
 #tutCard.hide,#tutCard.cov{opacity:0!important}
 /* b495: once the card is gone (안내 끄기, finished, or hidden behind a window) its buttons stop catching taps meant for the field */
@@ -125,7 +126,7 @@ function side(){if(!small()||document.body.classList.contains('port'))return fal
   for(const w of[236,320]){el.classList.toggle('wide',w>236);el.style.width=Math.min(w,max)+'px';if(y+5+el.offsetHeight<=pad.top-4)return true}
   return false}
 /* an open window that lies over the card: the card steps aside until it closes */
-function covered(u){if(!u||!el.classList.contains('side'))return false;const p=document.querySelector('#'+u+' .pnl');if(!p)return false;const a=p.getBoundingClientRect(),b=el.getBoundingClientRect();
+function covered(u){if(!u||(!el.classList.contains('side')&&!(small()&&innerWidth>innerHeight)))return false;const p=document.querySelector('#'+u+' .pnl');if(!p)return false;const a=p.getBoundingClientRect(),b=el.getBoundingClientRect();
   return a.width>0&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2}
 /* the card sits in the free strip between the zone label and the minimap (phones have little height to spare) */
 function place(){if(!el)return;const sm=small();if(sm!=el.classList.contains('small')){el.classList.toggle('small',sm);if(on)paint()}

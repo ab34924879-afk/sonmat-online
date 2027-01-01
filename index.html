@@ -932,7 +932,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* 가로 폰의 캐릭터 만들기 배치 (ui/crwide.css). ?crwide=0 이면 예전 배치 */if(!/[?&]crwide=0\b/.test(location.search)){document.documentElement.classList.add('crw');document.write('<link rel="stylesheet" href="ui/crwide.css?v=1">')}</script>
 <script>/* Character selection R3; ?entry3=0 keeps R2. */if(document.documentElement.classList.contains('e2')&&!/[?&]entry3=0\b/.test(location.search)){document.documentElement.classList.add('e3');document.write('<link rel="stylesheet" href="ui/entry3.css?v=1">')}</script>
 <script>/* 캐릭터 선택창 R3 (ui/entry4*.css, js). ?entry4=0 이면 이전 선택창, ?slots=3 이면 세 칸 */if(document.documentElement.classList.contains('e3')&&!/[?&]entry4=0\b/.test(location.search)){const C=document.documentElement.classList;C.add('e4');document.write('<link rel="stylesheet" href="ui/entry4.css?v=5"><script src="ui/entry4.js?v=8"><\/script>');if(!/[?&]slots=3\b/.test(location.search))C.add('slots2');C.add('r2');document.write('<link rel="stylesheet" href="ui/entry4-font.css?v=1"><link rel="stylesheet" href="ui/entry4-r2.css?v=2"><script src="ui/entry4-r2.js?v=2"><\/script>')}</script>
-<link rel="stylesheet" href="ui/shop.css?v=735"><!-- b598 상점 가격 칸 -->
+<link rel="stylesheet" href="ui/shop.css?v=745"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=608"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <link rel="stylesheet" href="ui/shopcmp.css?v=659"><!-- b659 상점 비교 한 줄 -->
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
@@ -12021,6 +12021,11 @@ $('qtyOk').onclick=()=>{if(!QB.t||$('qtyBox').hidden||uiOpen!='shopOv')return;
   if(!q||q.t!==QB.t||q.k!==QB.k||q.n!==n||q.price!==qInfo().price||$('qtyOk').disabled){qtyDraw();return}
   buyN(q.t,q.k,n)};
 for(const[id,t]of[['tabBuy','buy'],['tabSell','sell']])$(id).onclick=()=>{shopTab=t;PK={};sellArm='';SN={};SND.play('click');renderShop($('shopOv').dataset.kind);$('shopL').scrollTop=0};
+
+/* b745: with the on-screen keyboard up, a phone lying on its side shows only a strip of 30 to 150 px. The number, the sum and the two buttons go into one row on that strip
+   and follow it. Pressing a button keeps the number in focus, so the keyboard does not close and move everything from under the finger */
+const KBV=window.visualViewport;function kbRow(){if(!KBV)return;for(const[b,v]of[['qtyBox','qtyV'],['bankBox','bankV']]){const B=$(b),q=B.firstElementChild,up=!B.hidden&&document.activeElement===$(v)&&KBV.height<150;if(B.classList.toggle('kb',up)){q.style.top='0px';q.style.left='0px';q.style.width=KBV.width+'px';q.style.height=Math.min(48,KBV.height)+'px';const r=q.getBoundingClientRect();q.style.top=KBV.offsetTop-r.top+'px';q.style.left=KBV.offsetLeft-r.left+'px'}else if(q.style.top)q.style.top=q.style.left=q.style.width=q.style.height=''}}
+if(KBV){for(const e of['resize','scroll'])KBV.addEventListener(e,kbRow);for(const b of['qtyBox','bankBox']){for(const e of['focusin','focusout'])$(b).addEventListener(e,()=>setTimeout(kbRow,0));$(b).addEventListener('mousedown',e=>{if($(b).classList.contains('kb')&&e.target.closest('button'))e.preventDefault()})}}
 
 /* ---------- shop interiors: walk to the door, it swings open, and you step inside to meet the keeper ---------- */
 const INTK={smith:{wall:['#3a2a20','#24170f'],floor:['#5a4030','#3a281c'],glow:'255,140,60',say:'어서 오시오. 좋은 쇠는 좋은 손을 기다리지.'},

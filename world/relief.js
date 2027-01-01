@@ -58,11 +58,11 @@ function*plaza(q,E,{X0,Y0,RP,KH,J,pave,tint,sh,side,joint,stone,hi,lo,kw}){const
   q.strokeStyle='rgba('+lo+',.30)';q.lineWidth=2.4;el(ri-.02,-KH);q.stroke();yield q.canvas}
 /* a side canvas over the chunk, and its way onto the chunk in three pieces */
 /* a sheet is as large as a chunk (24 MB on a phone), and a field asks for two or three of them: the last two are kept for the next chunk, and let go when no chunk
-   has asked for ten seconds */
-const POOL=[];let PT=0;const back=c=>{if(POOL.length<2){POOL.push(c);clearTimeout(PT);PT=setTimeout(()=>{for(const p of POOL.splice(0))p.width=p.height=0},10000)}else c.width=c.height=0};
-const sheet=(D,GS)=>{const w=D.c.width,h=D.c.height;let c=null;for(let k=POOL.length;k--;)if(POOL[k].width==w&&POOL[k].height==h){c=POOL.splice(k,1)[0];break}if(!c){c=document.createElement('canvas');c.width=w;c.height=h}const q=c.getContext('2d');q.reset?q.reset():c.width=w;q.scale(GS,GS);q.translate(-D.bx,-D.by);return q};
+   has asked for thirty seconds (b759: it was ten, and a walk asks every 5 to 15) */
+const POOL=[];let PT=0;const back=c=>{if(POOL.length<2){POOL.push(c);clearTimeout(PT);PT=setTimeout(()=>{for(const p of POOL.splice(0))p.width=p.height=0},30000)}else c.width=c.height=0};
+const sheet=(D,GS)=>{const w=D.c.width,h=D.c.height;let c=null;for(let k=POOL.length;k--;)if(POOL[k].width==w&&POOL[k].height==h){c=POOL.splice(k,1)[0];break}if(!c){c=document.createElement('canvas');c.width=w;c.height=h;sheet.fresh=1}const q=c.getContext('2d');q.reset?q.reset():c.width=w;q.scale(GS,GS);q.translate(-D.bx,-D.by);return q};
 function*lay(g,c){for(let k=0;k<3;k++){const h=c.height,a=Math.round(h*k/3),z=Math.round(h*(k+1)/3);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,a,c.width,z-a,0,a,c.width,z-a);g.restore();yield 1}back(c)}
-const strips=function*(q,D,GS){const c=q.canvas,h=c.height,bw=c.width/GS;for(let k=0;k<6;k++){const a=Math.round(h*k/6),z=Math.round(h*(k+1)/6);q.fillRect(D.bx,D.by+a/GS,bw,(z-a)/GS);yield c}};/* on whole pixels, so strips meet without a line */
+const strips=function*(q,D,GS){const c=q.canvas,h=c.height,bw=c.width/GS;/* b759: a phone took 80 to 100 ms for the first strip (its memory is set up then), so that comes by itself, and the strips are thinner */if(sheet.fresh){sheet.fresh=0;q.clearRect(D.bx,D.by,1,1);yield c}for(let k=0;k<16;k++){const a=Math.round(h*k/16),z=Math.round(h*(k+1)/16);q.fillRect(D.bx,D.by+a/GS,bw,(z-a)/GS);yield c}};/* on whole pixels, so strips meet without a line */
 const isoPat=(q,E,k)=>{const{im,tl}=TEX[k],s=(tl||384)/im.width,p=q.createPattern(im,'repeat');if(!tl){/* plants stand upright on the screen: 384 world px to a picture */p.setTransform(new DOMMatrix([s,0,0,s,0,0]));return p}p.setTransform(new DOMMatrix([E.HW*s,E.HH*s,-E.HW*s,E.HH*s,E.OX,0]));return p};
 /* boxes swept along the light, as one path */
 const swept=(px,boxes,k,out)=>{const p=new Path2D();for(const[x0,y0,x1,y1,h]of boxes){const P=[],L=h*k;for(const[u,w]of[[x0-out,y0-out],[x1+out,y0-out],[x1+out,y1+out],[x0-out,y1+out]]){const[x,y]=px(u,w);P.push([x,y],[x+L*SX,y+L*SY])}hull(P).forEach(([x,y],z)=>z?p.lineTo(x,y):p.moveTo(x,y));p.closePath()}return p};

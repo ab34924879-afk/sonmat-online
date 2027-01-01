@@ -59,16 +59,18 @@ function lip(g,E,edge,rgb,nx,ny,v0,a0,ak,am,wk){const B=new Map();for(const o of
    browser work that long curved edge out again for every layer and every share, which showed on phones as slower walking along a bank.
    L: tiles with water near them. Pieces cover only their part of the chunk, at most a third of it a side: a phone draws these layers slowly, and a piece has to fit in a frame. draw(s,b,at): s = the piece, b = a second canvas of its size,
    at(c) sets world coordinates on either, bank = a waterline runs through this piece. A piece with none is all land (left out) or all water (nothing to cut) */
+/* b759: the two work canvases are kept for the next river piece (let go after 30 s), and the full-size fills go band by band: on a phone one of them took up to 0.13 s */
+const WP=[];let WPT=0;const take=(w,h)=>{const k=WP.findIndex(c=>c.width==w&&c.height==h);return k<0?mk(w,h):WP.splice(k,1)[0]},give=(...L)=>{for(const c of L)if(WP.length<2)WP.push(c);else c.width=c.height=1;clearTimeout(WPT);WPT=setTimeout(()=>{for(const c of WP.splice(0))c.width=c.height=1},30000)},NB=4;
 function*pieces(g,E,L,wat,edge,draw){const{bx,by,bw,bh,HW,HH,OX,GS}=E,CW=Math.ceil(bw*GS),CH=Math.ceil(bh*GS);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(const[i,j]of L){const X=(i-j)*HW+OX,Y=(i+j)*HH;if(X-HW<x0)x0=X-HW;if(X+HW>x1)x1=X+HW;if(Y<y0)y0=Y;if(Y+2*HH>y1)y1=Y+2*HH}
   x0=Math.max(0,Math.floor((x0-bx)*GS));y0=Math.max(0,Math.floor((y0-by)*GS));x1=Math.min(CW,Math.ceil((x1-bx)*GS));y1=Math.min(CH,Math.ceil((y1-by)*GS));if(x1<=x0||y1<=y0)return;
   const out=new Path2D();out.rect(bx-400,by-400,bw+800,bh+800);out.addPath(wat);/* everything but the water */
-  const nx=Math.min(3,Math.ceil((x1-x0)/(CW/3))),ny=Math.min(3,Math.ceil((y1-y0)/(CH/3))),w=Math.ceil((x1-x0)/nx),h=Math.ceil((y1-y0)/ny),A=mk(w,h),B=mk(w,h)/* their own: another chunk may be painted whole while this one waits */,s=A.getContext('2d'),b=B.getContext('2d');
+  const nx=Math.min(3,Math.ceil((x1-x0)/(CW/3))),ny=Math.min(3,Math.ceil((y1-y0)/(CH/3))),w=Math.ceil((x1-x0)/nx),h=Math.ceil((y1-y0)/ny),pw=Math.ceil(CW/3)+1,ph=Math.ceil(CH/3)+1,A=take(pw,ph),B=take(pw,ph)/* their own: another chunk may be painted whole while this one waits */,s=A.getContext('2d'),b=B.getContext('2d');
   for(let n=0;n<nx*ny;n++){const ox=x0+(n%nx)*w,oy=y0+((n/nx)|0)*h,at=c=>c.setTransform(GS,0,0,GS,-bx*GS-ox,-by*GS-oy);s.setTransform(1,0,0,1,0,0);at(s);
     const wx=bx+ox/GS,wy=by+oy/GS,ww=w/GS,wh=h/GS;let bank=false;for(const o of edge){for(const[X,Y]of o)if(X>wx-24&&X<wx+ww+24&&Y>wy-24&&Y<wy+wh+24){bank=true;break}if(bank)break}
     if(!bank&&!s.isPointInPath(wat,w/2,h/2))continue;s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,w,h);at(s);
-    yield*draw(s,b,at,A,bank);yield 1;if(bank){at(s);s.globalCompositeOperation='destination-out';s.fillStyle='#000';s.fill(out,'evenodd');s.globalCompositeOperation='source-over'}g.drawImage(A,bx+ox/GS,by+oy/GS,w/GS,h/GS);yield 1}
-  A.width=A.height=B.width=B.height=1}
+    yield*draw(s,b,at,A,bank,function*(c,f){c.fillStyle=f;for(let k=0;k<NB;k++){const a=Math.round(h*k/NB),z=Math.round(h*(k+1)/NB);c.fillRect(wx,wy+a/GS,ww,(z-a)/GS);yield c.canvas}});yield 1;if(bank){at(s);s.globalCompositeOperation='destination-out';s.fillStyle='#000';s.fill(out,'evenodd');s.globalCompositeOperation='source-over'}g.drawImage(A,0,0,w,h,bx+ox/GS,by+oy/GS,w/GS,h/GS);yield 1}
+  for(const c of[s,b]){c.globalCompositeOperation='source-over';c.globalAlpha=1}give(A,B)}
 /* E: g, bx,by,bw,bh (chunk in world px), i0,i1,j0,j1 (its tiles), GS, OX,HW,HH, wm,dd, noise */
 function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(x,y)=>[(x-y)*HW+OX,(x+y)*HH];
   /* tiles of the river that really touch this chunk */
@@ -108,8 +110,8 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
   /* the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
   const sh=[[7,.2],[3.5,.34]].map(([o,a])=>{const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));return[p,even?`rgba(14,20,14,${a*ease(L[0][1]*N+L[0][0])})`:lay(tile(q=>[14,20,14,255*a*ease(q)]))]});
   /* 3 bed, sand, painted surface let through by depth, deep water; 4 region tones and the shade of the bank */
-  yield*pieces(g,E,L,wat,edge,function*(s,b,at,A,bank){const all=f=>{s.fillStyle=f;s.fillRect(bx,by,bw+2,bh+2)};all(bed);if(s1)all(s1);yield A;yield 1;
-    b.globalCompositeOperation='copy';at(b);b.fillStyle=deep;b.fillRect(bx,by,bw+2,bh+2);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);yield b.canvas;yield 1;
+  yield*pieces(g,E,L,wat,edge,function*(s,b,at,A,bank,all){yield*all(s,bed);if(s1)yield*all(s,s1);yield 1;
+    b.globalCompositeOperation='source-over';b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,b.canvas.width,b.canvas.height);at(b);yield*all(b,deep);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);yield b.canvas;yield 1;
     s.setTransform(1,0,0,1,0,0);s.drawImage(b.canvas,0,0);at(s);s.save();iso(s);s.drawImage(d2,0,0);s.restore();yield A;yield 1;
     if(bank)for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
   /* 5 waterline: a thin pale lip, broken up and uneven, never an outline all the way round */

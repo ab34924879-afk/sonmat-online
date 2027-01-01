@@ -80,6 +80,15 @@ await test('foreign tab owns hero',async s=>{const g=s.open();s.open();g.click()
 await test('conflict on replay',async s=>{const g=s.open();g.save();s.change();let conflict=false;g.c.hooks.conflict=()=>conflict=true;await g.c.push();check(conflict&&g.c.pending&&!s.count(),'conflict');await g.c.grab();check(gold(s.db.get(key+':backup'))===101&&gold(s.db.get(key))===999,'backup')})
 await test('lost ack online retry',async s=>{const g=s.open();g.save();s.mode='lost';await g.c.push();s.mode='';g.ev.online();await g.tick(1500);s.restored(101);check(s.count()===1,'duplicate commit')})
 await test('read changed six times',async s=>{const g=s.open();g.save();s.mode='slowRead';const p=s.login().catch(e=>e.message);await drain();for(let i=0;i<6;i++){g.env.P.gold++;g.save();s.resume();await drain()}check(await p==='SYNC_BUSY'&&s.db.has(flag),'busy');s.mode='';await s.login();s.restored(107)})
+/* B-232: 되돌릴 수 없는 일(강화, 장비 줍기, 전직, 레벨)은 1초 안에 보냄 */
+await test('urgent save goes out within a second',async s=>{const g=s.open();g.save();g.c.soon();await g.tick(3100);s.restored(101);check(s.count()===1,'count')})
+await test('plain save still waits',async s=>{const g=s.open();g.save();await g.tick(7900);check(!s.count(),'early');await g.tick(200);s.restored(101)})
+await test('run of urgent saves shares writes',async s=>{const g=s.open();for(let i=0;i<10;i++){g.env.P.gold=101+i;g.save();g.c.soon();await g.tick(100)}await g.tick(9000);s.restored(110);check(s.count()<=2,'writes '+s.count())})
+await test('urgent save refused is asked again',async s=>{const g=s.open();s.mode='503';g.save();g.c.soon();await g.tick(3100);check(g.c.pending&&!s.count(),'sent');s.mode='';await g.tick(6000);s.restored(101);check(s.count()===1,'duplicate')})
+await test('urgent save offline stops asking',async s=>{const g=s.open();s.mode='offline';g.save();g.c.soon();await g.tick(60000);check(g.c.pending,'lost');s.mode='';g.ev.online();await g.tick(1500);s.restored(101)})
+await test('urgent with nothing new sends nothing',async s=>{const g=s.open();g.c.soon();await g.tick(9000);check(!s.count(),'sent')})
+await test('urgent answer lost then asked again',async s=>{const g=s.open();g.save();s.mode='lost';g.c.soon();await g.tick(3100);s.mode='';await g.tick(6000);s.restored(101);check(s.count()===1,'duplicate commit')})
+await test('sign-out during the retry wait',async s=>{const g=s.open();s.mode='503';g.save();g.c.soon();await g.tick(3100);g.c.out();s.mode='';await g.tick(20000);check(!s.count(),'sent after sign-out');await s.login();s.restored(101)})
 return results}
 const fs=require('fs'),path=require('path'),page=fs.readFileSync(process.argv[2]||path.join(__dirname,'../index.html'),'utf8');
 /* 화면 없이 저장 부분만 떼어 돌림 */

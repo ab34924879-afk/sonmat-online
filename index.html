@@ -932,7 +932,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script>/* 가로 폰의 캐릭터 만들기 배치 (ui/crwide.css). ?crwide=0 이면 예전 배치 */if(!/[?&]crwide=0\b/.test(location.search)){document.documentElement.classList.add('crw');document.write('<link rel="stylesheet" href="ui/crwide.css?v=1">')}</script>
 <script>/* Character selection R3; ?entry3=0 keeps R2. */if(document.documentElement.classList.contains('e2')&&!/[?&]entry3=0\b/.test(location.search)){document.documentElement.classList.add('e3');document.write('<link rel="stylesheet" href="ui/entry3.css?v=1">')}</script>
 <script>/* 캐릭터 선택창 R3 (ui/entry4*.css, js). ?entry4=0 이면 이전 선택창, ?slots=3 이면 세 칸 */if(document.documentElement.classList.contains('e3')&&!/[?&]entry4=0\b/.test(location.search)){const C=document.documentElement.classList;C.add('e4');document.write('<link rel="stylesheet" href="ui/entry4.css?v=5"><script src="ui/entry4.js?v=8"><\/script>');if(!/[?&]slots=3\b/.test(location.search))C.add('slots2');C.add('r2');document.write('<link rel="stylesheet" href="ui/entry4-font.css?v=1"><link rel="stylesheet" href="ui/entry4-r2.css?v=2"><script src="ui/entry4-r2.js?v=2"><\/script>')}</script>
-<link rel="stylesheet" href="ui/shop.css?v=731"><!-- b598 상점 가격 칸 -->
+<link rel="stylesheet" href="ui/shop.css?v=735"><!-- b598 상점 가격 칸 -->
 <link rel="stylesheet" href="ui/store.css?v=608"><!-- b602 창고 창: 큰 글씨, 맡기기/꺼내기, 금화 보관 -->
 <link rel="stylesheet" href="ui/shopcmp.css?v=659"><!-- b659 상점 비교 한 줄 -->
 <link rel="stylesheet" href="ui/gearname.css?v=623"><!-- b622 장비 이름과 강화 수치는 상아색 하나 (등급 색 없음) -->
@@ -10611,7 +10611,11 @@ $('gfxBtn').onclick=e=>{e.stopPropagation();LQ=(LQ+1)%3;gfxLock=true;localStorag
 /* b397: floor item name plates on/off (kept on this device) */
 let LOOTLB=localStorage.getItem('af-lootlb')!=='0';const lootUI=()=>{const b=$('lootBtn');b.classList.toggle('off',!LOOTLB);b.setAttribute('aria-pressed',LOOTLB)};lootUI();
 $('lootBtn').onclick=e=>{e.stopPropagation();LOOTLB=!LOOTLB;localStorage.setItem('af-lootlb',LOOTLB?'1':'0');lootUI();toast(LOOTLB?'바닥 아이템 이름표를 켰어요':'바닥 아이템 이름표를 껐어요 · 아이템만 보여요')};
-$('sfxBtn').onclick=e=>{e.stopPropagation();SND.init();SND.setSfx(!SND.pref.sfx);sndUI();SND.play('click')};
+let sfxTap=0;$('sfxBtn').onclick=e=>{e.stopPropagation();SND.init();SND.setSfx(!SND.pref.sfx);sndUI();
+  /* b735: right after coming back the audio clock needs about 50 ms to restart, and the "turned on" click was lost. Play that one click when it runs, or never if it is late, off again or pressed again */
+  const A=SND.ctx,n=++sfxTap,t0=performance.now();if(!A||!SND.pref.sfx||A.state=='running'){SND.play('click');return}
+  const off=()=>A.removeEventListener('statechange',ok),ok=()=>{if(A.state!='running')return;off();if(n==sfxTap&&SND.pref.sfx&&performance.now()-t0<120)SND.play('click')};
+  A.addEventListener('statechange',ok);setTimeout(off,120)};
 addEventListener('pointerdown',()=>SND.init(),{passive:true});addEventListener('keydown',()=>SND.init(),{passive:true});
 /* b355: start the sound once the page script has run. The app (and browsers that allow autoplay) play the title music at once;
    elsewhere it stays ready and the first tap resumes it with the track already in memory */

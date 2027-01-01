@@ -40,7 +40,7 @@
   const AUR=new Map(),AZ=1,AP=9,BN=12,HAZE='#d8604e';
   function aura(A,sc){const key=A.im.src+A.sx+','+A.sy+','+(sc*100|0);let o=AUR.get(key);if(o){AUR.delete(key);AUR.set(key,o);return o}
     const w=Math.ceil(A.w*sc*AZ),h=Math.ceil(A.h*sc*AZ),P=Math.ceil(AP*AZ),mk=(W,H)=>{const e=document.createElement('canvas');e.width=W;e.height=H;return e},s=mk(w,h),g=s.getContext('2d');
-    g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=HAZE;g.fillRect(0,0,w,h);
+    (window.mobImg?mobImg(g,A.im,w/A.w,A.sx,A.sy,A.w,A.h,0,0,w,h):g.drawImage(A.im,A.sx,A.sy,A.w,A.h,0,0,w,h));g.globalCompositeOperation='source-in';g.fillStyle=HAZE;g.fillRect(0,0,w,h);
     const e=mk(w+P*2,h+P*2),G=e.getContext('2d');for(const[R,n,al]of[[7.5,16,.035],[5,14,.05],[2.6,10,.07]]){G.globalAlpha=al;for(let i=0;i<n;i++){const q=i/n*6.2832;G.drawImage(s,P+Math.cos(q)*R*AZ,P+(Math.sin(q)*R-1.5)*AZ)}}
     const t=mk(BN*2,BN),T=t.getContext('2d',{willReadFrequently:true});T.drawImage(s,0,0,BN*2,BN);const d=T.getImageData(0,0,BN*2,BN).data,E=[];for(let y=0;y<BN;y++){let l=-1,r=-1;for(let x=0;x<BN*2;x++)if(d[(y*BN*2+x)*4+3]>70){if(l<0)l=x;r=x+1}if(l>=0)E.push([l/BN/2*w/AZ,r/BN/2*w/AZ,(y+.5)/BN*h/AZ])}
     o={e,P,E};AUR.set(key,o);if(AUR.size>90)AUR.delete(AUR.keys().next().value);return o}

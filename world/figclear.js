@@ -14,6 +14,11 @@
 const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
 const F=window.FIGS={};F.P2=!/[?&]perf2=0\b/.test(location.search);F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* b747: draw a part of a monster's sheet from the copy that was unpacked ahead (mobart/mobart.js im.bm), if there is one; k = how much it is shrunk. The browser draws a picture
+   with plain smoothing from the whole of it down to half size, and from a half-sized one below that, so the same is done here and the pixels are the same. g keeps its smoothing.
+   soft: a shadow shape, 64 px high and faint; it may come from the half-sized one at any size */
+const PIC=window.mobImg=(g,im,k,sx,sy,w,h,dx,dy,dw,dh,soft)=>{const o=(k>=.25||soft)&&im.bm,b=o&&(soft?o.s||o.b:k>=.5?o.b:o.s);if(!b)return g.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);const q=g.imageSmoothingQuality;g.imageSmoothingQuality=k<.25?'high':'low';
+  if(b===o.b)g.drawImage(b,sx,sy,w,h,dx,dy,dw,dh);else{const a=b.width/im.naturalWidth,c=b.height/im.naturalHeight;g.drawImage(b,sx*a,sy*c,w*a,h*c,dx,dy,dw,dh)}g.imageSmoothingQuality=q};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
 const AMT=.55,LIM=16,HARD=[.62,20,.24,20,.55],HDM=[.5,15,.13,14,.35],BASE=.08;/* F.hard (index.html, the crisp look): [AMT, LIM, then shape()'s strength, limit, rim]. HARD: figures shrunk to the screen (heroes, large monsters). HDM: the rest, and the already sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
 /* b583: the last finished row of each motion and direction, whatever its size. While the row for a new resolution or zoom is being made, the figure is drawn
@@ -27,7 +32,7 @@ function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
   for(let k=0;k<n;k++){if(!WK||WK.width<W||WK.height<H){WK=mk(Math.max(W,WK?WK.width:0),Math.max(H,WK?WK.height:0));WG=WK.getContext('2d',{willReadFrequently:true})}
     /* the work canvas is shared: nothing in it is counted on after a yield */
-    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}if(HRM){const h=HARM(I.data,W,H,srcOf(im));yield;yield*EDGE(I.data,W,H,h);yield}
+    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';PIC(WG,im,z,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}if(HRM){const h=HARM(I.data,W,H,srcOf(im));yield;yield*EDGE(I.data,W,H,h);yield}
     WG.putImageData(I,0,0);og.drawImage(WK,0,0,W,H,k*W,0,W,H);yield}
   R.c=o}
 let WK=null,WG=null;
@@ -69,7 +74,7 @@ function shape(d,W,H,amt,lim,rim){const n=W*H,R=3;if(!WB||WB.length<n*3)WB=new F
   for(let i=0,k=0;i<n;i++,k+=4){const a=d[k+3];if(!a)continue;if(a<235){const q=1-rim*(1-a/255);d[k]*=q;d[k+1]*=q;d[k+2]*=q;continue}
     const l=d[k]*.3+d[k+1]*.59+d[k+2]*.11;let e=(l-Y[i]/A[i])*amt;e=e>lim?lim:e<-lim?-lim:e;const q=l>8?(l+e)/l:1;d[k]*=q;d[k+1]*=q;d[k+2]*=q}}
 function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
-  for(let k=0;k<n;k++){g.drawImage(im,k*w,sy,w,h,k*W+1+R.fx,1+R.fy,w*z,h*z);if(k%4==3)yield}
+  for(let k=0;k<n;k++){PIC(g,im,z,k*w,sy,w,h,k*W+1+R.fx,1+R.fy,w*z,h*z);if(k%4==3)yield}
   const I=g.getImageData(0,0,W*n,H),d=I.data,s=new Uint8ClampedArray(d),L=W*n*4;yield;
   for(let y=1;y<H-1;y++){if(!(y&15))yield;for(let x=1,i=y*L+4;x<W*n-1;x++,i+=4){if(s[i+3]<250||s[i-1]<250||s[i+7]<250||s[i-L+3]<250||s[i+L+3]<250)continue;
     const l=s[i]*.3+s[i+1]*.59+s[i+2]*.11,a=(s[i-4]+s[i+4]+s[i-L]+s[i+L])*.3+(s[i-3]+s[i+5]+s[i-L+1]+s[i+L+1])*.59+(s[i-2]+s[i+6]+s[i-L+2]+s[i+L+2])*.11;
@@ -95,7 +100,7 @@ function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const
 /* hand one row over; false = it has to be made here */
 function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
   /* shrunk here, as before (drawn, but not read back), so the pixels stay the same */
-  const c=mk(R.W*R.n,R.H),g=c.getContext('2d');g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)g.drawImage(im,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
+  const c=mk(R.W*R.n,R.H),g=c.getContext('2d');g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
   createImageBitmap(c).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
     k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b])}).catch(()=>{/* asked for again if it is still drawn */
     if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}
@@ -132,8 +137,8 @@ const SIL=new Map();let silB=0;
 function sil(im,sx,sy,w,h,rgb){const k=idOf(im)+'|'+sy+'|'+rgb;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/(im.box?im.box.s:h)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;
     if(silB>8e6)for(const[a,o]of SIL){if(silB<=6e6)break;if(tick-o.used>120&&o!==S){silB-=o.c.width*o.c.height*4;o.c.width=0;SIL.delete(a)}}}
   S.used=tick;const c=Math.round(sx/w);if(F.P2&&!S.all){/* b583: all frames of the row at once. One at a time meant leaving the half-drawn screen for each new frame of each monster of a crowd */S.all=1;const n=Math.round(S.c.width/S.W),g=S.c.getContext('2d');g.imageSmoothingQuality='high';
-    for(let q=0;q<n;q++){S.ok[q]=1;g.save();g.beginPath();g.rect(q*S.W,0,S.W,S.H);g.clip();g.drawImage(im,q*w,sy,w,h,q*S.W,0,S.W,S.H);g.restore()}g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(0,0,S.c.width,S.H)}
-  if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
+    for(let q=0;q<n;q++){S.ok[q]=1;g.save();g.beginPath();g.rect(q*S.W,0,S.W,S.H);g.clip();PIC(g,im,S.H/h,q*w,sy,w,h,q*S.W,0,S.W,S.H,1);g.restore()}g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(0,0,S.c.width,S.H)}
+  if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';PIC(g,im,S.H/h,sx,sy,w,h,c*S.W,0,S.W,S.H,1);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
 /* the campfires and lamps on the last frame, in world pixels at the foot of each: [x,y,reach] */
 let FIRES=[];const fires=(L,n,cx,cy)=>{FIRES.length=0;for(let i=0;i<n;i++){const l=L[i];if(l[2]>=80&&l[3].startsWith('255,'))FIRES.push([l[0]+cx,l[1]+cy+(l[2]>=150?14:36),l[2]*1.15])}};
 F.fires=(L,n,cx,cy)=>{if(F.shade)fires(L,n,cx,cy)};

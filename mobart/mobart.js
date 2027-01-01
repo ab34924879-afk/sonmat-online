@@ -44,6 +44,8 @@ A.unpack=(t,hot,k=.5)=>{const im=UNP&&!busy&&next(t,hot);if(!im)return false;con
   fetch(im.src).then(r=>r.ok?r.blob():Promise.reject()).then(B=>Promise.all([W&&createImageBitmap(B),Z&&createImageBitmap(B,{resizeWidth:w+1>>1,resizeHeight:h+1>>1,resizeQuality:w&1||h&1?'low':'medium'})])).then(([b,s])=>{if(b&&(b.width!==w||b.height!==h)){b.close();s&&s.close();return no()}busy=false;
     const o={im,b,s,n,at:performance.now(),use:0};OPEN.add(o);Object.defineProperty(im,'bm',{get(){if(!o.use)im.bn=0;o.use=performance.now();return o},configurable:true});if(!swT)swT=setTimeout(sweep,1500)},no);return true};
 A.unpacked=()=>({held,busy,open:OPEN.size});
+/* b755: its blow in the direction of this row (index.html mnvRow) */
+A.blow=(t,row)=>{const S=SETS[t],im=S&&S.ready&&S.img.atk,c=im&&S.M.atk;return c?{im,sx:0,sy:Math.round(row)*c[2],w:c[1],h:c[2]}:null};
 /* before a monster is on screen: ask for its sheets, and once they are in, list them (null = still on the way) */
 A.sheets=t=>{if(!META[t])return[];const S=SETS[t]||load(t);return S.ready?Object.values(S.img):null};
 /* the frame to draw for monster m: {im,sx,sy,w,h,fx,fy,flip,sc}, or null while its art is not in (or it has none) */

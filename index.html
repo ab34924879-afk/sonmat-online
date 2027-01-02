@@ -15976,7 +15976,15 @@ function gNext(){const c=GPRE&&GPRE.L.find(c=>!GCK.has(c[2]));return c?inLay(GPR
 function gHold(w,dt){if(!GINIT||!GPRE||GPRE.lay!==w.lay||GPRE.x!==w.x||GPRE.y!==w.y||!GPRE.L.some(c=>!GCK.has(c[2])))return false;w.hold=(w.hold||0)+dt;return w.hold<4}
 function gDrain(c){if(!GDC){GDC=document.createElement('canvas');GDC.width=GDC.height=1}GDC.getContext('2d').drawImage(c,0,0,1,1,0,0,1,1);GDC.width=1}
 /* the chunk being painted ahead gets a few milliseconds a frame */
-function gStep(ms,cuts=1){const J=GJOB;if(!J)return;if(J.lay!==DLAY){if(!GPRE||!GPRE.keys.has(J.k)){GJOB=null;J.c.width=J.c.height=0;return}inLay(J.lay,()=>gRun(J,ms,cuts));return}gRun(J,ms,cuts)}
+function gStep(ms,cuts=1,pace=0){const J=GJOB;if(!J)return;const run=pace?()=>gPaced(J,ms):()=>gRun(J,ms,cuts);if(J.lay!==DLAY){if(!GPRE||!GPRE.keys.has(J.k)){GJOB=null;J.c.width=J.c.height=0;return}inLay(J.lay,run);return}run()}
+/* b763: while the light of a teleport waits for the ground of the far side, a frame's share was 28 ms of noting strokes down, and then they were all really painted at its end, which no clock saw:
+   57 ms on a Flip 4, the last frame before the hero came home. Now they are painted every few milliseconds, that time counts too, and the share ends before a step that would not fit.
+   Same strokes, same order. ?holdpace=0 = the way before */
+const HPACE=!/[?&]holdpace=0\b/.test(location.search)&&GDRAIN;
+function gPaced(J,ms){const t0=performance.now();let a=t0,note=0,n=0;for(;;){const s=gPaint(J),v=s.value,side=v&&v.getContext;if(!s.done){if(side)gDrain(v);else if(v)J.n=(J.n||0)+1}
+    let t=performance.now();note+=t-a;n++;const end=s.done||t-t0+(t-t0)/n>ms;if(end||note>8){gDrain(J.c);note=0;t=performance.now()}a=t;
+    if(s.done){GJOB=null;gDone(J)}else if(!end&&t-t0+(t-t0)/n<=ms)continue;
+    if(note)gDrain(J.c);J.ms=(J.ms||0)+performance.now()-t0;if(s.done){GEST.ms+=(J.ms-GEST.ms)*.4;GEST.n+=((J.n||0)-GEST.n)*.4}return}}
 function gRun(J,ms,cuts){const t0=performance.now(),end=()=>{J.ms=(J.ms||0)+performance.now()-t0};
   for(;;){const s=gPaint(J);if(s.done){if(GDRAIN)gDrain(J.c);GJOB=null;gDone(J);end();GEST.ms+=(J.ms-GEST.ms)*.4;GEST.n+=((J.n||0)-GEST.n)*.4;return}
     /* a share may hand over the side canvas it works on, to have that painted now too */const v=s.value,side=v&&v.getContext;if(side&&GDRAIN)gDrain(v);if(v&&!side)J.n=(J.n||0)+1;
@@ -18094,7 +18102,7 @@ function draw(){
         }if(best)GJOB=gStart(best[0],best[1])}
       /* b528: the airship needs a new chunk every few seconds, so it takes four shares a frame. b532: so does a chunk about to come on screen
          (just arrived and walking off at once), or it would have to be painted whole, on the spot, when it does (0.3 s) */
-      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);/* b665: two shares a frame were 55 frames a chunk however fast the phone; the hero stands in the light, so time alone is the limit now, and more of it once only the ground is awaited */if(WGO)gStep(P.warp.hold?28:MOBILE?12:14,P.warp.hold?30:8);else if(J.tp&&GPRE&&GPRE.tp&&GPRE.keys.has(J.k)&&(gIdle()||!P.vx&&!P.vy)){if(gIdle())gStep(MOBILE?7:9,3)/* in a fight it waits */}else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
+      if(!made&&GJOB){const J=GJOB,x=J.cx*GCH,y=J.cy*GCH,soon=GDRAIN&&x<ex+200&&x+GCH>sx-200&&y<ey+160&&y+GCH>sy-160&&(P.vx||P.vy);const pc=WGO||AIRV||J.lay!==DLAY?null:gPace(J,sx,sy,ex,ey);/* b665: two shares a frame were 55 frames a chunk however fast the phone; the hero stands in the light, so time alone is the limit now, and more of it once only the ground is awaited */if(WGO)HPACE?gStep(P.warp.hold?24:MOBILE?14:16,1,1):gStep(P.warp.hold?28:MOBILE?12:14,P.warp.hold?30:8);else if(J.tp&&GPRE&&GPRE.tp&&GPRE.keys.has(J.k)&&(gIdle()||!P.vx&&!P.vy)){if(gIdle())gStep(MOBILE?7:9,3)/* in a fight it waits */}else if(pc)gStep(pc[0],pc[1]);else{const now=AIRV||soon&&J.lay===DLAY;/* b549: shares are small now, so a chunk about to be seen may take a few more of them */gStep(now?(MOBILE?10:12):MOBILE?5:7,now?4:1)}}}}
   {const w=(CLP||CRISP&&window.CLARITY)&&CLARITY.ground&&GSF*1.2>=DPR*ZM?0:1;DTA=GJ0?w:w>DTA?Math.min(w,DTA+frameDt*1.6):Math.max(w,DTA-frameDt*1.6)}/* fades over a region border instead of blinking */
   if(!DLAY&&window.FIELDFX&&DTA>0)/* the grit layer was there to hide a soft ground; a 1:1 ground does not need it, and it was a full-screen fill every frame */FIELDFX.detail(ctx,{alpha:DTA,camX,camY,W,H,T,N,HW,HH,PIERM,LQ,DPR:DPR*ZM,TY:{WATER,CAVE,LAVA,ICE,SNOW,FROST}});
   const LAYP=layOf(P);drawLayerMask(LAYP);

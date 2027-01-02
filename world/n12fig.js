@@ -71,8 +71,22 @@ R.profiles=profiles;
 R.named=name=>names.has(name);
 const palette=(c,a)=>'rgba('+c.join(',')+','+a+')';
 // Single cached contact, naturally coloured by each material. Keep the centre under the sole.
-const spots=new Map();
-R.touch=(g,p,x,w,h,z)=>{
+const spots=new Map(),laidSpots=new Map(),BAKE=!/[?&]figbake=0\b/.test(location.search);
+/* figbake (world/figclear.js): the three layers of one contact as one picture, per region and height (two of the steps between them are in plain pixels) */
+function laidSpot(p,w,h){
+ const k=p.id+'|'+(h<4?Math.round(h*4)/4:h<12?Math.round(h):Math.round(h/3)*3);let c=laidSpots.get(k);if(c)return c;
+ if(laidSpots.size>160)laidSpots.clear();
+ const q=+k.split('|')[1]||.25;c=document.createElement('canvas');c.width=158;c.height=88;const g=c.getContext('2d');
+ // 1 unit = half the width or height of the widest layer. x from -1 to 1.46, y from -1.5 to 1.25
+ g.scale(64,32);g.translate(1.02,1.5);g.scale(1/w,1/q);R.touch(g,p,0,w/1.38,q/1.38,0,true);
+ laidSpots.set(k,c);return c
+}
+R.touch=(g,p,x,w,h,z,raw)=>{
+ if(BAKE&&!raw&&z<1){
+  const W=w*1.38,H=h*1.38,c=laidSpot(p,W,H),a=g.globalAlpha;
+  if(z>0)g.globalAlpha=a/(1+.067*z);
+  g.drawImage(c,x-1.02*W,z-1.5*H,W*158/64,H*88/32);g.globalAlpha=a;return
+ }
  let c=spots.get(p.id);
  if(!c){
   c=document.createElement('canvas');c.width=128;c.height=64;const t=c.getContext('2d');t.scale(2,1);
@@ -144,11 +158,14 @@ R.stride=(g,actor,x,y,t,soil,layer,ok)=>{
  const c=soil===0?4:6;
  g.save();g.translate(s.px-x,s.py-y);
  g.globalAlpha*=Math.min(1,1.17-f)*.92;
+ const paths=[];/* figbake: one fill for each colour instead of one for each grain */
  for(let j=0;j<c;j++){
    const a=s.a+Math.PI+Math.sin(j*2+s.seed)*1.55;
    const r=(1+f*10)*(.55+.086*j),X=Math.cos(a)*r,Y=Math.sin(a)*r*.55-(8+3*(j%4))*f*(1-f);
+   if(BAKE){const e=soil===0?1.75:1.14,b=a+f*3,q=paths[(j+1)%3]||(paths[(j+1)%3]=new Path2D());q.moveTo(X+Math.cos(b)*e,Y+Math.sin(b)*e);q.ellipse(X,Y,e,.63,b,0,6.284);continue}
    g.fillStyle=colors[(j+1)%3];g.beginPath();g.ellipse(X,Y,soil===0?1.75:1.14,.63,a+f*3,0,6.284);g.fill()
  }
+ if(BAKE)paths.forEach((q,i)=>{g.fillStyle=colors[i];g.fill(q)});
  g.restore();return c
 };
 R.surface=(place,x,y,soil,noise)=>{
@@ -179,10 +196,10 @@ function fleck(k,seed){
  }
  fringe.set(key,c);return c
 }
-R.soles=(g,row,col,x,y,w,h,ground,p)=>{
+R.soles=(g,row,col,x,y,w,h,ground,p,part=0)=>{/* part: 1 the dust alone, 2 the blades alone at full strength, 3 both (figbake) */
  const pads=row.pads?.[col];if(!pads?.length||!ground)return;
  const k=ground.soil;
- if(ELEVEN&&p.dust&&k!==3&&k!==2&&k!==8&&k!==13){
+ if(part!==2&&ELEVEN&&p.dust&&k!==3&&k!==2&&k!==8&&k!==13){
   g.save();g.fillStyle=palette(p.dust,.43);
   for(const [u,v,r]of pads){
    const rx=Math.max(1.8,Math.min(5.2,(r+1)*w/row.W));
@@ -190,10 +207,10 @@ R.soles=(g,row,col,x,y,w,h,ground,p)=>{
   }
   g.restore()
  }
- if(k===3||k===13||k===2||k===8||k===10||k===5)return;
+ if(part===1||k===3||k===13||k===2||k===8||k===10||k===5)return;
  const mode=k===11||k===12?'snow':k===4||k===6?'sand':k===9?'ash':k===0?'grass':'dirt';
  const alpha=g.globalAlpha;
- g.globalAlpha*=mode==='snow'?.88:mode==='grass'?.52+.23*ground.light:.68;
+ g.globalAlpha*=part===2?1:mode==='snow'?.88:mode==='grass'?.52+.23*ground.light:.68;
  let j=0;
  for(const [u,v,r]of pads){
    const W=Math.max(6,Math.min(16,(r+3)*w/row.W*1.5)),z=Math.min(1.16,.57+W*.041);
@@ -207,11 +224,20 @@ R.soles=(g,row,col,x,y,w,h,ground,p)=>{
 const lavaLight=[115,255,88,19],lamps = {
   4:[124,255,137,49],7:[82,252,180,82],19:[57,239,111,52],36:[102,97,207,255]
 };
+/* figbake: a tile with no lamp within reach is asked about once in two seconds, not by every figure on every frame */
+const DARK=new Map();let darkAt=0;
+function dark(ix,iy,N,T,O,hot,time,level){
+ if(time-darkAt>2||time<darkAt){DARK.clear();darkAt=time}
+ const key=(level*2+(hot?1:0))*N*N+iy*N+ix;let v=DARK.get(key);
+ if(v===undefined){v=true;for(let j=Math.max(0,iy-3);v&&j<=Math.min(N-1,iy+3);j++)for(let i=Math.max(0,ix-3);i<=Math.min(N-1,ix+3);i++){const q=j*N+i;if(hot&&T[q]===8||lamps[O[q]]){v=false;break}}DARK.set(key,v)}
+ return v
+}
 R.lighting=(p,x,y,N,T,O,noise,night,time,level)=>{
  if(!SEVEN||!p)return p;
  const ix=x|0,iy=y|0;
  let power=0,side=0,rgb=null,fire=false;
  const hot=p.key==='cinder'||p.key==='ember'||p.key==='forge';
+ if(BAKE&&dark(ix,iy,N,T,O,hot,time,level))return p;
  for(let j=Math.max(0,iy-3);j<=Math.min(N-1,iy+3);j++){
   for(let i=Math.max(0,ix-3);i<=Math.min(N-1,ix+3);i++){
    const q=j*N+i,o=O[q],lava=hot&&T[q]===8;

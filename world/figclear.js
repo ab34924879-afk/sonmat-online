@@ -135,6 +135,32 @@ function soleMarks(g,R,col,x,y,w,h,p){
  g.globalAlpha=a
 }
 
+/* b762 figbake: in a crowd of 40 the marks above and the soil at each foot (N12.soles) were about fifteen pictures laid over each other for every figure on
+   every frame, twice the drawing of the whole scene without them. They never change for one frame of a row, so each row gets its own finished strip: the same
+   marks drawn once with the same functions, then one copy per figure. Strips are made in F.tick, before the picture is begun, a few rows a frame; until then
+   the marks are drawn as before. ?figbake=0 = always drawn as before */
+const BAKE=!!N12&&!/[?&]figbake=0\b/.test(location.search),WANT=[];
+function strip(R,key,w,h,draw){const T=R.strips||(R.strips=new Map());let S=T.get(key);
+ if(S&&Math.abs(S.w-w)<w*.01)return S.c?S:null;
+ const no=S?S.no+1:0;if(no>3)return null;/* drawn in changing sizes: no strip */
+ if(S?.c){bytes-=S.b;R.b-=S.b;S.c.width=0}
+ S={w,h,no,c:null,draw};T.set(key,S);WANT.push([R,S,key]);return null}
+/* kept small: only the band the marks reach, and no finer than their own pictures are (the soft contacts are as smooth at half the pixels) */
+function makeStrip(R,S,key){const qx=R.W/S.w,qy=R.H/S.h,under=key==='u';let l=1e9,r=-1e9,t=1e9,b=-1e9;const add=(x0,x1,y0,y1)=>{l=Math.min(l,x0);r=Math.max(r,x1);t=Math.min(t,y0);b=Math.max(b,y1)};
+ for(const P of R.pads)for(const[u,v,w]of P||[]){const x=u/qx,y=v/qy;
+  if(under){const rx=Math.min(12,Math.max(2.5,(w+1.2)*.78/qx)),ry=Math.min(2.8,.96+rx*.16);add(x-1.42*rx,x+2.01*rx,y-1.27*ry-.5,y+1.5*ry+.2);if(R.place.grain)add(x-2.2*rx,x+4.13*rx,y-1.92*ry,y+2.26*ry+.8)}
+  else{const W=Math.max(6,Math.min(16,(w+3)/qx*1.5)),z=Math.min(1.16,.57+W*.041);add(x-Math.max(5.3,W/2),x+Math.max(5.7,W/2),y-4.9*z,y+2.6*z)}}
+ if(b<t){S.empty=true;S.c=mk(1,1);S.b=0;S.draw=null;return}
+ const k=under?.5:Math.min(1,3/qx),X=k*qx,Y=k*qy;S.x=l-1/X;S.y=t-1/Y;S.W=Math.ceil((r-l)*X)+2;S.H=Math.ceil((b-t)*Y)+2;S.dw=S.W/X;S.dh=S.H/Y;
+ const c=mk(S.W*R.n,S.H),g=c.getContext('2d');
+ for(let k=0;k<R.n;k++){if(!R.pads[k]?.length)continue;g.save();g.beginPath();g.rect(k*S.W,0,S.W,S.H);g.clip();g.translate(k*S.W,0);g.scale(X,Y);g.translate(-S.x,-S.y);S.draw(g,k);g.restore()}
+ S.c=c;S.b=c.width*c.height*4;S.draw=null;R.b+=S.b;bytes+=S.b}
+function putStrip(g,S,col,x,y){if(!S.empty)g.drawImage(S.c,col*S.W,0,S.W,S.H,x+S.x,y+S.y,S.dw,S.dh)}
+function bakeTick(){for(let n=0;n<2&&WANT.length;){const[R,S,key]=WANT.shift();if(!S.draw||S.c||ROWS.get(R.k)!==R)continue;makeStrip(R,S,key);n++}
+ for(let n=0;n<2&&LAID.length;){const S=LAID.shift();if(S.gone||S.c)continue;S.make();n++}}
+const LAID=[],LKEPT=new Set();let laidB=0;/* bytes of the laid shadows, apart from silB: 8 MB, the longest unused go first */
+const unlay=C=>{C.gone=true;if(C.c){laidB-=C.b;C.c.width=0;C.c=null;LKEPT.delete(C)}};
+
 function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   /* b583: one cell at a time through one small work canvas, the same arithmetic as build0. No step handles the whole row, so none is long enough to be felt on
      a weaker phone, and a row no longer leaves a big canvas behind to be cleared away */
@@ -234,9 +260,9 @@ function hand(R,id,k,row,cpu){if(!SENT.has(id)||WR!==k)return;const[,im,sy,w,h,z
     if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()})}
 function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
   if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
-function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
+function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}if(R.strips){for(const S of R.strips.values())if(S.c)S.c.width=0;R.strips=null}R.it=null}
 /* called once a frame */
-F.tick=ms=>{tick++;if(!Q.length)return;const t0=performance.now();while(Q.length){const R=Q[0];if(!R.it||tick-R.used>90){if(R.it)drop(R.k,R);Q.shift();continue}
+F.tick=ms=>{tick++;if(BAKE)bakeTick();if(!Q.length)return;const t0=performance.now();while(Q.length){const R=Q[0];if(!R.it||tick-R.used>90){if(R.it)drop(R.k,R);Q.shift();continue}
     if(WON){if(SENT.size>1)break;Q.shift();R.it=null;if(!send(R)){R.it=build(...R.src);Q.unshift(R)}continue}
     if(R.it.next().done){Q.shift();done(R)}
     if(performance.now()-t0>ms)break}};
@@ -250,7 +276,7 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift,place=null,contact=false)=
   const ground=place?.base?place:null;if(ground)place=ground.base;
   const lit=place?.profile?place:null;if(lit)place=lit.profile;
   const fl=!!(window.RELIEF&&RELIEF.figure)&&T.a<0;let R=row(im,sy,w,h,z,lift,fl,place),old=false;if(!R.c){R=F.P2&&PREV.get(R.pk);if(!R||!R.c||Math.abs(R.Z/z-1)>.3)return false;R.used=tick;old=true}if(lift)la-=BASE;const col=Math.round(sx/w),pw=w*R.Z,ph=h*R.Z,sm=ctx.imageSmoothingEnabled;ctx.save();
-  if(place&&contact&&!old)soleMarks(ctx,R,col,dx,dy,dw,dh,place);
+  if(place&&contact&&!old){const S=BAKE&&R.pads[col]?.length?strip(R,'u',dw,dh,(g,k)=>soleMarks(g,R,k,0,0,dw,dh,place)):null;if(S)putStrip(ctx,S,col,dx,dy);else soleMarks(ctx,R,col,dx,dy,dw,dh,place)}
   const aligned=sharper&&Math.abs(T.b*dw)<.24&&Math.abs(T.c*dh)<.24&&Math.abs((Math.abs(T.a)-k0)*dw)<.43&&Math.abs((T.d-k0)*dh)<.55;
   if(!old&&(aligned||Math.abs(T.b)<1e-4&&Math.abs(T.c)<1e-4&&Math.abs(Math.abs(T.a)-k0)<k0*.004&&Math.abs(T.d-k0)<k0*.012)){/* standing straight: whole pixels, no smoothing. The camera is rounded once for all */
     const B=im.box,q=dw/w,f=T.a<0?-1:1,DX=B?dx-B.ox*q:dx,DW=B?B.s*q:dw,DY=B?dy-B.oy*dh/h:dy,x0=f<0?T.e-(DX+DW)*k0:T.e+DX*k0,y0=T.f+(DY+dh)*k0-dh*k0,x=Math.round(x0+cx)-Math.round(cx),y=Math.round(y0+cy)-Math.round(cy);
@@ -259,7 +285,23 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift,place=null,contact=false)=
   else{/* leaning, hopping or squashed: the same cell through the pose, still about 1:1 */
     const px=dw/pw,py=dh/ph,x=dx-px*(1+R.fx),y=dy-py*(1+R.fy);ctx.imageSmoothingQuality='low';
     ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(lit)N12.glint(ctx,R,col,lit,fl,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
-  ctx.imageSmoothingEnabled=sm;ctx.restore();if(ground&&contact&&!old)N12.soles(ctx,R,col,dx,dy,dw,dh,ground,place);return true};
+  ctx.imageSmoothingEnabled=sm;ctx.restore();if(ground&&contact&&!old&&R.pads[col]?.length){const soil=ground.soil,grass=soil===0;
+    /* on grass the blades follow the light of the place, so they are a strip of their own */
+    const A=BAKE?strip(R,'o'+soil,dw,dh,(g,k)=>N12.soles(g,R,k,0,0,dw,dh,ground,place,grass?1:3)):null,B=BAKE&&grass?strip(R,'g',dw,dh,(g,k)=>N12.soles(g,R,k,0,0,dw,dh,ground,place,2)):null;
+    if(A&&(B||!grass)){putStrip(ctx,A,col,dx,dy);if(B){const a=ctx.globalAlpha;ctx.globalAlpha=a*(.52+.23*ground.light);putStrip(ctx,B,col,dx,dy);ctx.globalAlpha=a}}
+    else N12.soles(ctx,R,col,dx,dy,dw,dh,ground,place)}
+  return true};
+/* figbake: the three laid shadows of a figure as one picture, for the common case that no fire turns them (then their slant is always the same). The three
+   differ only in slant and length, so they are drawn once into the space of the longest one */
+const LY=.095,LR=[.26,.53,.26];
+function laid(S,flip,fx,fy,sx,sy){const key=flip?'m':'p';let C=S[key];if(C?.gone){if(tick-C.used<30)return null;C=null}if(C)C.used=tick;if(C&&Math.abs(C.fx-fx)<.004&&Math.abs(C.fy-fy)<.004)return C.c?C:null;
+ const no=C?C.no+1:0;if(no>3)return null;
+ if(C){unlay(C)}
+ C=S[key]={fx,fy,no,c:null,used:tick};C.make=()=>{const f=flip?-1:1,n=Math.round(S.c.width/S.W),W=S.W,H=S.H,ox=-fx*W,oy=-fy*H,rw=S.rw/* world width of a cell pixel over its height */;
+   const K=[-LY,0,LY].map(q=>{const r=(sy+q)/(sy+LY);return[r,f*(-sx+.23*q+sx*r)*rw]});let l=0,R=0;for(const[,k]of K)for(const Y of[-oy,H-oy]){l=Math.min(l,k*Y);R=Math.max(R,k*Y)}
+   C.l=Math.ceil(-l)+1;C.W=W+C.l+Math.ceil(R)+1;const c=mk(C.W*n,H),g=c.getContext('2d');g.globalCompositeOperation='lighter';g.imageSmoothingQuality='low';
+   for(let i=0;i<n;i++)K.forEach(([r,k],j)=>{g.save();g.beginPath();g.rect(i*C.W,0,C.W,H);g.clip();g.globalAlpha=LR[j]/1.05;g.transform(1,0,k,r,i*C.W+C.l+ox,oy);g.drawImage(S.c,i*W,0,W,H,-ox,-oy,W,H);g.restore()});
+   C.c=c;C.b=c.width*c.height*4;laidB+=C.b;LKEPT.add(C);if(laidB>8e6)for(const o of[...LKEPT].sort((a,b)=>a.used-b.used)){if(laidB<=6e6||tick-o.used<60)break;unlay(o)}};LAID.push(C);return null}
 /* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height.
    zone: [colour, strength]. LOOK.fire: how much a fire turns the shadow by day and by night, and the most strength it gives at night */
 F.LOOK={day:.245,night:.0875,lie:[.52,.21],fire:[.25,1,.24],
@@ -274,7 +316,7 @@ function shadowInk(g,rgb,h){
 }
 const SIL=new Map();let silB=0;
 function sil(im,sx,sy,w,h,rgb){const k=idOf(im)+'|'+sy+'|'+rgb;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/(im.box?im.box.s:h)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;
-    if(silB>8e6)for(const[a,o]of SIL){if(silB<=6e6)break;if(tick-o.used>120&&o!==S){silB-=o.c.width*o.c.height*4;o.c.width=0;SIL.delete(a)}}}
+    if(silB>8e6)for(const[a,o]of SIL){if(silB<=6e6)break;if(tick-o.used>120&&o!==S){silB-=o.c.width*o.c.height*4;o.c.width=0;for(const q of[o.p,o.m])if(q)unlay(q);SIL.delete(a)}}}
   S.used=tick;const c=Math.round(sx/w);if(F.P2&&!S.all){/* b583: all frames of the row at once. One at a time meant leaving the half-drawn screen for each new frame of each monster of a crowd */S.all=1;const n=Math.round(S.c.width/S.W),g=S.c.getContext('2d');g.imageSmoothingQuality='high';
     for(let q=0;q<n;q++){S.ok[q]=1;g.save();g.beginPath();g.rect(q*S.W,0,S.W,S.H);g.clip();PIC(g,im,S.H/h,q*w,sy,w,h,q*S.W,0,S.W,S.H,1);g.restore()}g.globalCompositeOperation='source-in';g.fillStyle=shadowInk(g,rgb,S.H);g.fillRect(0,0,S.c.width,S.H)}
   if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';PIC(g,im,S.H/h,sx,sy,w,h,c*S.W,0,S.W,S.H,1);g.globalCompositeOperation='source-in';g.fillStyle=shadowInk(g,rgb,S.H);g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
@@ -295,6 +337,8 @@ F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt,sun=.5)=>{if(!F.sha
   if(six){
     ctx.imageSmoothingQuality='low';
     const weight=ctx.globalAlpha;
+    if(BAKE&&S.all&&Math.abs(s.x-L.lie[0])<.004&&Math.abs(s.y-L.lie[1])<.004){S.rw=(dh/S.H)/(dw/S.W);const C=laid(S,flip,dx/dw,dy/dh,L.lie[0],L.lie[1]);
+      if(C){const q=dw/S.W;ctx.globalAlpha=Math.min(1,1.03*(1-(1-.26*weight)**2*(1-.53*weight)));ctx.transform(flip?-1:1,0,-s.x*length,-(s.y+LY)*length,0,0);ctx.drawImage(C.c,S.i*C.W,0,C.W,S.H,dx-C.l*q,dy,C.W*q,dh);ctx.restore();return}}
     for(const scatter of [-.095,0,.095]){
       ctx.save();ctx.globalAlpha=weight*(scatter?.26:.53);
       ctx.transform(flip?-1:1,0,-s.x*length+scatter*.23,-(s.y+scatter)*length,0,0);
@@ -355,5 +399,5 @@ const native116=(function frameQueue(env){
   seen.add(key);rows.set(key,r);
   if(!scheduled){scheduled=true;env.frame(()=>env.frame(()=>{scheduled=false;schedule()}))}
  }}
-})({now:()=>performance.now(),bytes:()=>silB,frame:f=>requestAnimationFrame(f),post:f=>setTimeout(f,0)});F.walkStats=walkQ.stats;walkQ.start()};F.walkTry=(m,A,zone,valid)=>{if(!walkQ||!F.P2||!F.shade||m.dead||A.an==='walk'||!m.aggro||!walkQ.needed(m.type))return;const a=window.MOBART?.walkSource?.(m.type);if(!a)return;const {im,cell:[n,w,h]}=a,r=A.sy/A.h;if(im.naturalWidth!==n*w||im.naturalHeight!==5*h||!Number.isInteger(r)||r<0||r>=5)return;const rgb=(F.LOOK.zone[zone(m.x,m.y)]||F.LOOK.zone[''])[0],sy=r*h,k=idOf(im)+'|'+sy+'|'+rgb,q=Math.min(1,64/h);if(SIL.has(k))return;walkQ.offer(m.type,{bytes:Math.ceil(w*q)*n*Math.ceil(h*q)*4,valid:()=>F.shade&&F.P2&&!m.dead&&m.aggro&&valid(m)&&!SIL.has(k)&&window.MOBART?.walkSource?.(m.type)?.im===im,make:()=>preparedWalk.add(sil(im,0,sy,w,h,rgb))})};F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1)});
+})({now:()=>performance.now(),bytes:()=>silB,frame:f=>requestAnimationFrame(f),post:f=>setTimeout(f,0)});F.walkStats=walkQ.stats;walkQ.start()};F.walkTry=(m,A,zone,valid)=>{if(!walkQ||!F.P2||!F.shade||m.dead||A.an==='walk'||!m.aggro||!walkQ.needed(m.type))return;const a=window.MOBART?.walkSource?.(m.type);if(!a)return;const {im,cell:[n,w,h]}=a,r=A.sy/A.h;if(im.naturalWidth!==n*w||im.naturalHeight!==5*h||!Number.isInteger(r)||r<0||r>=5)return;const rgb=(F.LOOK.zone[zone(m.x,m.y)]||F.LOOK.zone[''])[0],sy=r*h,k=idOf(im)+'|'+sy+'|'+rgb,q=Math.min(1,64/h);if(SIL.has(k))return;walkQ.offer(m.type,{bytes:Math.ceil(w*q)*n*Math.ceil(h*q)*4,valid:()=>F.shade&&F.P2&&!m.dead&&m.aggro&&valid(m)&&!SIL.has(k)&&window.MOBART?.walkSource?.(m.type)?.im===im,make:()=>preparedWalk.add(sil(im,0,sy,w,h,rgb))})};F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1),laid:+(laidB/1e6).toFixed(1)});
 })();

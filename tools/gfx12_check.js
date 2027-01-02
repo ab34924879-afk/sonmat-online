@@ -10,6 +10,6 @@ const RUN=async(dir,x)=>{const S=await L.serve(dir),O=await L.open(S.port,'cls=k
    let t0=performance.now();for(let i=0;i<30;i++)dr();cv.getContext('2d').getImageData(0,0,1,1);const ms=(performance.now()-t0)/30;
    return{url:cv.toDataURL('image/png'),ms,zone:q('zoneOf')(x,y),nk:q('NK'),zm:q('ZM+"x"+DPR'),n:M.length}},[k,PL[k]]);out[k]=r}
  out.err=O.err;await O.b.close();S.close();return out};
-(async()=>{const here=path.join(__dirname,'..'),R=await Promise.all([RUN(B,''),RUN(here,''),RUN(here,'&gfx12='+(process.env.LV||1))]);fs.mkdirSync(OUT,{recursive:true});let bad=0;
+(async()=>{const here=path.join(__dirname,'..'),LV='&gfx12='+(process.env.LV||1),R=await Promise.all(process.env.BAKE?[RUN(here,LV+'&figbake=0'),RUN(here,LV+'&figbake=0'),RUN(here,LV)]:[RUN(B,''),RUN(here,''),RUN(here,LV)]);/* BAKE=1: 미리 구운 발밑 그림과 그때그때 그린 것을 견줌(정식, 끔 자리에 figbake=0) */fs.mkdirSync(OUT,{recursive:true});let bad=0;
  for(const k in R[0]){if(k=='err')continue;const same=R[0][k].url===R[1][k].url;if(!same)bad++;console.log(TOD,k,R[0][k].zone,'밤 정도',R.map(r=>r[k].nk).join('/'),same?'통과 끄면 정식과 화소가 같음':'실패 끈 화면이 정식과 다름','배율',R.map(r=>r[k].zm).join('/'),'그리기 ms',R.map(r=>r[k].ms.toFixed(1)).join(' / '));['base','off','on'].forEach((n,i)=>fs.writeFileSync(`${OUT}/${k}-${TOD}-${n}.png`,Buffer.from(R[i][k].url.split(',')[1],'base64')))}
  console.log('오류',R.map(r=>r.err.length).join('/'),[...new Set(R.flatMap(r=>r.err))].slice(0,3));process.exit(bad||R.some(r=>r.err.length)?1:0)})();

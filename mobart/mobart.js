@@ -14,26 +14,42 @@ const SETS={},ROW=[2,1,0,1,2,3,4,3],FLIP=[1,1,0,0,0,0,0,1];/* game direction d: 
    numbers grow with them. Asked for when window.MOBHD() says so (index.html: 화질 높음); if one file is missing, the kind goes back to its usual sheets */
 const HD=window.MOBART_HD,HK=new Set(HD?HD.t:[]),HM={};
 function hdMeta(type){if(HM[type])return HM[type];const M=META[type],s=HD.k&&HD.k[type]||HD.s,o=HM[type]={...M,h:M.h*s};for(const an of['idle','walk','atk','die'])if(M[an]){const[n,w,h,x,y]=M[an];o[an]=[n,Math.ceil(w*s),Math.ceil(h*s),x*s,y*s]}return o}
-function load(type,plain){const hd=!plain&&HK.has(type)&&!!(window.MOBHD&&MOBHD()),M=hd?hdMeta(type):META[type],S={ready:false,n:0,img:{},M,t0:performance.now()};SETS[type]=S;let left=0;
-  for(const an of['idle','walk','atk','die']){if(!M[an])continue;left++;const src=hd?'art/mobs/hd/'+type+'_'+an+'.webp?v=2':'art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3);/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
-    /* unpacked before it is first drawn: a sheet unpacked by drawImage holds the whole frame (sprite/unpack.js) */const got=im=>{if(hd)im.hd=1;im.key=src;S.img[an]=im;if(!--left)S.ready=true};
-    const plainImg=()=>{const im=new Image();im.decoding='async';im.onload=()=>{im.decode?im.decode().then(()=>got(im),()=>got(im)):got(im)};im.onerror=()=>{if(hd){if(SETS[type]===S)load(type,true);return}console.warn('MOBART: missing',type,an);S.bad=true;if(!--left)S.ready=!!S.img.idle};im.src=src};
-    if(window.UNPACK&&UNPACK.on)UNPACK(src).then(b=>{S.big=1;got(b)}).catch(plainImg);else plainImg()}
+function load(type,plain){const hd=!plain&&HK.has(type)&&!!(window.MOBHD&&MOBHD()),M=hd?hdMeta(type):META[type],S={ready:false,t0:performance.now(),n:0,img:{},M};SETS[type]=S;let left=0;
+  for(const an of['idle','walk','atk','die']){if(!M[an])continue;left++;const im=new Image();im.decoding='async';if(hd)im.hd=1;
+    im.onload=()=>{S.img[an]=im;if(!--left)S.ready=true};im.onerror=()=>{if(hd){if(SETS[type]===S)load(type,true);return}console.warn('MOBART: missing',type,an);S.bad=true;if(!--left)S.ready=!!S.img.idle};
+    im.src=hd?'art/mobs/hd/'+type+'_'+an+'.webp?v=2':'art/mobs/'+(M.rim==='soft'&&(window.SOFTRIM!==false||window.SHARPON&&!COARSE)?'soft/':'')+type+'_'+an+'.webp?v='+(M.v||3)}/* b446: thinner edge copies in art/mobs/soft; b485: default on PC and phone (?outline=hard keeps b483: PC soft, phone original) */
   return S}
-/* an unpacked sheet stays in memory until it is let go (2-4 MB each), so a type nobody has drawn for a minute gives its sheets back; they come again, from the
-   browser's own store, the next time one is met. Counted every 5 s, and only past KEEP types */
-const KEEP=COARSE?6:12;let freeT=0;
-function free(){const t=performance.now();if(t-freeT<5000)return;freeT=t;const L=Object.keys(SETS).filter(k=>SETS[k].big&&SETS[k].ready);if(L.length<=KEEP)return;L.sort((a,b)=>(SETS[a].used||0)-(SETS[b].used||0));
-  for(const k of L.slice(0,L.length-KEEP)){const S=SETS[k];if(t-(S.used||S.t0)<60000)break;delete SETS[k];for(const an in S.img)if(S.img[an].close)S.img[an].close()}}
 const A={known:t=>!!META[t]};
-A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
-/* true while a type's sheets are on their way, 15 s at most: the game then shows the monster's shadow (3 s), then its simple drawing, and does not start a
-   3D model that the sheets would replace a moment later. A type whose sheets failed or are later still gets its 3D look as before */
-A.wait=t=>{const S=SETS[t];return!!(S&&!S.ready&&!S.bad&&performance.now()-S.t0<15000)};
+A.sightSource=t=>{const s=SETS[t];return s?.ready&&s.img.die&&s.M.die?{im:s.img.die,cell:s.M.die}:null};A.walkSource=t=>{const s=SETS[t];return s?.ready&&s.img.walk&&s.M.walk?{im:s.img.walk,cell:s.M.walk}:null};A.ready=t=>{const S=SETS[t];return!!(S&&S.ready)};
+/* b742: pending: its sheets are on the way (not failed, not later than 2.5 s). fresh: has sheets, never asked for */
+A.pending=t=>{const S=SETS[t];return!!S&&!S.ready&&!S.bad&&performance.now()-S.t0<2500};A.fresh=t=>!!META[t]&&!SETS[t];
+/* b747: the first drawing of a sheet unpacks the whole picture on the spot (10 to 45 ms), and that fell on the first blow of a fight. Now the browser unpacks it beside the
+   game: idle and walk when the monster is about to be seen, the blow and the fall when it starts to chase. The unpacked copies (im.bm: whole and half) are drawn in place of the picture and let
+   go 8 s after its last use (the small rows are made from it by then), or after 15 s without any. The pixels are the same. At most CAP bytes at a time, one sheet at a time; a fight
+   may push out the copies of monsters nobody has seen yet. ?unpack=0 = the way before */
+const UNP=!/[?&]unpack=0\b/.test(location.search)&&!!window.createImageBitmap&&!!window.fetch,CAP=COARSE?32e6:64e6,SETN=[['idle','walk'],['atk','die']],OPEN=new Set();let held=0,busy=false,swT=0;
+const shut=o=>{if(!OPEN.delete(o))return;Object.defineProperty(o.im,'bm',{value:null,configurable:true});o.im.bo=false;o.im.bt=performance.now();o.b&&o.b.close();o.s&&o.s.close();held-=o.n};
+const sweep=()=>{swT=0;const t=performance.now();for(const o of OPEN)if(t-(o.use||o.at+7000)>8000)shut(o);if(OPEN.size)swT=setTimeout(sweep,1500)};
+const next=(t,hot)=>{const S=SETS[t];if(!S||!S.ready)return null;const now=performance.now();for(const an of SETN[hot]){const im=S.img[an];if(im&&!im.bo&&!(now<im.dieRetryAt)&&(im.bn||0)<4&&now-(im.bt??-1e9)>3000)return im}return null};
+A.packed=(t,hot)=>UNP&&!busy&&!!next(t,hot);
+/* k: how much its sheets are shrunk on the screen now (A.scale). Only the size that will be drawn is made: the half-sized one costs a quarter */
+A.scale=(t,H)=>H/(SETS[t]||{M:META[t]}).M.h;
+A.unpack=(t,hot,k=.5)=>{const im=UNP&&!busy&&next(t,hot);if(!im)return false;const w=im.naturalWidth,h=im.naturalHeight,W=k>=.47,Z=k<=.53,n=w*h*(W?4:0)+w*h*(Z?1:0);
+  if(held+n>CAP&&hot){
+    let need=held+n-CAP;
+    for(const o of OPEN){if(!o.use)need-=o.n;if(need<=0)break}
+    if(need<=0)for(const o of OPEN){if(!o.use)shut(o);if(held+n<=CAP)break}
+  }if(held+n>CAP){if(hot&&im===SETS[t].img.die)im.dieRetryAt=performance.now()+400;return false}
+  busy=im.bo=true;im.bn=(im.bn||0)+1;held+=n;const no=()=>{busy=im.bo=false;im.bt=performance.now();held-=n};
+  fetch(im.src).then(r=>r.ok?r.blob():Promise.reject()).then(B=>Promise.all([W&&createImageBitmap(B),Z&&createImageBitmap(B,{resizeWidth:w+1>>1,resizeHeight:h+1>>1,resizeQuality:w&1||h&1?'low':'medium'})])).then(([b,s])=>{if(b&&(b.width!==w||b.height!==h)){b.close();s&&s.close();return no()}busy=false;
+    const o={im,b,s,n,at:performance.now(),use:0};OPEN.add(o);Object.defineProperty(im,'bm',{get(){if(!o.use)im.bn=0;o.use=performance.now();return o},configurable:true});if(!swT)swT=setTimeout(sweep,1500)},no);return true};
+A.unpacked=()=>({held,busy,open:OPEN.size});
+/* b755: its blow in the direction of this row (index.html mnvRow) */
+A.blow=(t,row)=>{const S=SETS[t],im=S&&S.ready&&S.img.atk,c=im&&S.M.atk;return c?{im,sx:0,sy:Math.round(row)*c[2],w:c[1],h:c[2]}:null};
 /* before a monster is on screen: ask for its sheets, and once they are in, list them (null = still on the way) */
 A.sheets=t=>{if(!META[t])return[];const S=SETS[t]||load(t);return S.ready?Object.values(S.img):null};
 /* the frame to draw for monster m: {im,sx,sy,w,h,fx,fy,flip,sc}, or null while its art is not in (or it has none) */
-A.pick=function(m,time,d,H){if(!META[m.type])return null;const S=SETS[m.type]||load(m.type);if(!S.ready)return null;S.used=performance.now();free();const M=S.M;
+A.pick=function(m,time,d,H){if(!META[m.type])return null;const S=SETS[m.type]||load(m.type);if(!S.ready)return null;const M=S.M;
   let an='idle',k=0;const n=a=>M[a]?M[a][0]:1;
   if(m.dead&&S.img.die){an='die';k=Math.min(n('die')-1,Math.floor((1-m.die/.6)*n('die')*1.5))}
   else if(m.dead){an='idle'}

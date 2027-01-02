@@ -70,6 +70,8 @@ CLI: `npx firebase deploy --only firestore:rules,database --project sonmat-onlin
 2. `functions/index.js`의 `REGION`을 Firestore 데이터베이스 위치와 같게 맞춥니다 (콘솔 > Firestore > 데이터베이스 위치).
 3. `cd functions && npm ci`, 그다음 `npx firebase deploy --only functions --project sonmat-online`.
    처음 배포 때 `SAVE_CHECK_MODE`를 물으면 `flag`.
+   서버 검사만 새로 올릴 때는 `--only functions:checkSave`. 결투 함수는 함께 올리지 않습니다.
+   HP 성장 씨앗은 꺼져 있습니다. `firestore.rules`의 `growth` 읽기 규칙을 올린 뒤에만 `functions/.env.sonmat-online`에 `GROWTH_SEED=on`을 적습니다.
 4. 보안 규칙(`flags` 읽기, `gm` 표시 허용)도 이번 파일로 다시 적용해야 GM 도구의 의심 기록·저장이 됩니다.
 
 ## HP 성장 씨앗 (`growth/{uid}`, B-064)

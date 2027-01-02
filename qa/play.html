@@ -46,6 +46,8 @@
   }catch(w){return fail(w+' 위치를 못 찾았어요')}
   if(/projects\/sonmat-online|sonmat-online-default-rtdb|projectId:'sonmat-online'/.test(h)||h.includes(LIVE_KEY))return fail('정식 서버 주소가 남아 있어요');
   const BOOT=PRE=>{
+    /* 다른 탭이 저장했다는 알림의 이름에도 이름표가 붙어 와서 게임이 못 알아보던 것. 이름표를 떼고, 남의 이름표는 전하지 않음 */
+    addEventListener('storage',e=>{if(e.key==null)return;if(!e.key.startsWith(PRE)){e.stopImmediatePropagation();return}Object.defineProperty(e,'key',{value:e.key.slice(PRE.length)})});
     const wrap=S=>{const k=x=>PRE+x,own=()=>{const a=[];for(let i=0;i<S.length;i++){const x=S.key(i);if(x&&x.startsWith(PRE))a.push(x.slice(PRE.length))}return a};
       return{getItem:x=>S.getItem(k(x)),setItem:(x,v)=>S.setItem(k(x),v),removeItem:x=>S.removeItem(k(x)),
         clear:()=>own().forEach(x=>S.removeItem(k(x))),key:i=>own()[i]??null,get length(){return own().length}}};

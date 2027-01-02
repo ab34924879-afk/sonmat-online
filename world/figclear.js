@@ -14,6 +14,11 @@
 const DEF='cdl',m=/[?&]fig=([a-z0]*)/.exec(location.search);let v=m?m[1]:DEF;
 const F=window.FIGS={};F.P2=!/[?&]perf2=0\b/.test(location.search);F.set=s=>{v=s;F.clear=v.includes('c');F.shade=v.includes('d');F.glow=v.includes('l')};F.set(v);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* b747: draw a part of a monster's sheet from the copy that was unpacked ahead (mobart/mobart.js im.bm), if there is one; k = how much it is shrunk. The browser draws a picture
+   with plain smoothing from the whole of it down to half size, and from a half-sized one below that, so the same is done here and the pixels are the same. g keeps its smoothing.
+   soft: a shadow shape, 64 px high and faint; it may come from the half-sized one at any size */
+const PIC=window.mobImg=(g,im,k,sx,sy,w,h,dx,dy,dw,dh,soft)=>{const o=(k>=.25||soft)&&im.bm,b=o&&(soft?o.s||o.b:k>=.5?o.b:o.s);if(!b)return g.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);const q=g.imageSmoothingQuality;g.imageSmoothingQuality=k<.25?'high':'low';
+  if(b===o.b)g.drawImage(b,sx,sy,w,h,dx,dy,dw,dh);else{const a=b.width/im.naturalWidth,c=b.height/im.naturalHeight;g.drawImage(b,sx*a,sy*c,w*a,h*c,dx,dy,dw,dh)}g.imageSmoothingQuality=q};
 const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
 const AMT=.55,LIM=16,HARD=[.62,20,.24,20,.55],HDM=[.5,15,.13,14,.35],BASE=.08;/* F.hard (index.html, the crisp look): [AMT, LIM, then shape()'s strength, limit, rim]. HARD: figures shrunk to the screen (heroes, large monsters). HDM: the rest, and the already sharpened sheets of art/mobs/hd (im.hd) *//* BASE: the day part of the lift (index.html LIFTA) is put into the cell itself, so by day a figure is one copy instead of two */
 /* b583: the last finished row of each motion and direction, whatever its size. While the row for a new resolution or zoom is being made, the figure is drawn
@@ -27,7 +32,7 @@ function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   const n=R.n,W=R.W,H=R.H,o=mk(W*n,H),og=o.getContext('2d');
   for(let k=0;k<n;k++){if(!WK||WK.width<W||WK.height<H){WK=mk(Math.max(W,WK?WK.width:0),Math.max(H,WK?WK.height:0));WG=WK.getContext('2d',{willReadFrequently:true})}
     /* the work canvas is shared: nothing in it is counted on after a yield */
-    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';WG.drawImage(im,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}if(HRM){const h=HARM(I.data,W,H,srcOf(im));yield;yield*EDGE(I.data,W,H,h);yield}
+    WG.clearRect(0,0,W,H);WG.imageSmoothingQuality='high';PIC(WG,im,z,k*w,sy,w,h,1+R.fx,1+R.fy,w*z,h*z);const I=WG.getImageData(0,0,W,H);yield;if(F.hard){const q=!im.hd&&z<.95?HARD:HDM;crisp(I.data,W,H,R.lift,q[0],q[1]);yield;shape(I.data,W,H,q[2],q[3],q[4])}else crisp(I.data,W,H,R.lift,AMT,LIM);yield;if(window.RELIEF&&RELIEF.figure){RELIEF.figure(I.data,W,H,R.fl);yield}if(HRM){const h=HARM(I.data,W,H,srcOf(im));yield;yield*EDGE(I.data,W,H,h);yield}
     WG.putImageData(I,0,0);og.drawImage(WK,0,0,W,H,k*W,0,W,H);yield}
   R.c=o}
 let WK=null,WG=null;
@@ -69,7 +74,7 @@ function shape(d,W,H,amt,lim,rim){const n=W*H,R=3;if(!WB||WB.length<n*3)WB=new F
   for(let i=0,k=0;i<n;i++,k+=4){const a=d[k+3];if(!a)continue;if(a<235){const q=1-rim*(1-a/255);d[k]*=q;d[k+1]*=q;d[k+2]*=q;continue}
     const l=d[k]*.3+d[k+1]*.59+d[k+2]*.11;let e=(l-Y[i]/A[i])*amt;e=e>lim?lim:e<-lim?-lim:e;const q=l>8?(l+e)/l:1;d[k]*=q;d[k+1]*=q;d[k+2]*=q}}
 function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
-  for(let k=0;k<n;k++){g.drawImage(im,k*w,sy,w,h,k*W+1+R.fx,1+R.fy,w*z,h*z);if(k%4==3)yield}
+  for(let k=0;k<n;k++){PIC(g,im,z,k*w,sy,w,h,k*W+1+R.fx,1+R.fy,w*z,h*z);if(k%4==3)yield}
   const I=g.getImageData(0,0,W*n,H),d=I.data,s=new Uint8ClampedArray(d),L=W*n*4;yield;
   for(let y=1;y<H-1;y++){if(!(y&15))yield;for(let x=1,i=y*L+4;x<W*n-1;x++,i+=4){if(s[i+3]<250||s[i-1]<250||s[i+7]<250||s[i-L+3]<250||s[i+L+3]<250)continue;
     const l=s[i]*.3+s[i+1]*.59+s[i+2]*.11,a=(s[i-4]+s[i+4]+s[i-L]+s[i+L])*.3+(s[i-3]+s[i+5]+s[i-L+1]+s[i+L+1])*.59+(s[i-2]+s[i+6]+s[i-L+2]+s[i+L+2])*.11;
@@ -82,9 +87,9 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
    before. That was 8 to 16 stops for each new motion and direction, so walking off or turning gave a string of small hitches. A worker does it now, from the
    same shrunk cells with the same functions: the page only shrinks the row, hands it over and draws the finished one. Without a worker (old browser, an error) the rows are
    made as before. ?figwork=0 = the way before, for a comparison */
-let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
-function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs}=e.data;try{const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();
-  const A=g.getImageData(0,0,W*n,H),L=W*4,I=new ImageData(W,H),d=I.data;
+const FCPU=!/[?&]figcpu=0\b/.test(location.search);let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
+function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs}=e.data;try{let A=b;/* b758: pixels, or from a graphics card the picture itself */if(!b.data){const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();A=g.getImageData(0,0,W*n,H)}
+  const L=W*4,I=new ImageData(W,H),d=I.data;
   for(let k=0;k<n;k++){for(let y=0;y<H;y++)d.set(A.data.subarray((y*n+k)*L,(y*n+k+1)*L),y*L);
     crisp(d,W,H,lift,hd[0],hd[1]);if(hd.length>2)shape(d,W,H,hd[2],hd[3],hd[4]);if(rel)figure(d,W,H,fl);if(hs!=null)for(const z of EDGE(d,W,H,HARM(d,W,H,hs)));
     for(let y=0;y<H;y++)A.data.set(d.subarray(y*L,(y+1)*L),(y*n+k)*L)}
@@ -94,11 +99,17 @@ function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const
   WR.onerror=woff;WR.onmessage=e=>{const{id,r,bad}=e.data,R=SENT.get(id);if(bad){woff();return}SENT.delete(id);if(!R||ROWS.get(R.k)!==R){r.close();return}const o=mk(r.width,r.height);o.getContext('2d').drawImage(r,0,0);r.close();R.c=o;done(R)};return WR}
 /* hand one row over; false = it has to be made here */
 function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
-  /* shrunk here, as before (drawn, but not read back), so the pixels stay the same */
-  const c=mk(R.W*R.n,R.H),g=c.getContext('2d');g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)g.drawImage(im,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
-  createImageBitmap(c).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
-    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b])}).catch(()=>{/* asked for again if it is still drawn */
-    if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()});return true}
+  /* shrunk here, as before. b758: on a canvas in ordinary memory (as build() does). On the graphics card the copy for the worker had to be read back from it, and a phone stood still
+     0.08 to 0.1 s for each new motion and direction the first time a monster came into view. ?figcpu=0 = the way before */
+  const cpu=FCPU&&!(im instanceof HTMLCanvasElement)/* a hero's strip lives on the card already */,o=cpu&&im instanceof HTMLImageElement?im.bm:1;
+  if(o!==1&&!(z>=.25&&o&&(z>=.5?o.b:o.s))){/* b760: its sheet is not unpacked: unpacking it here took 0.1 s on a phone. Only this row is unpacked, beside the game */
+    fetch(im.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>createImageBitmap(b,0,sy,w*R.n,h)).then(b=>{hand(R,id,k,b,1);b.close()},()=>hand(R,id,k,null,1));return true}
+  hand(R,id,k,null,cpu);return true}
+function hand(R,id,k,row,cpu){if(!SENT.has(id)||WR!==k)return;const[,im,sy,w,h,z]=R.src;
+  const c=mk(R.W*R.n,R.H),g=c.getContext('2d',cpu?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)if(row)g.drawImage(row,i*w,0,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);else PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
+  (cpu?Promise.resolve(g.getImageData(0,0,c.width,c.height)):createImageBitmap(c)).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close&&b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
+    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),hs:HRM?srcOf(im):null},[b.data?b.data.buffer:b])}).catch(()=>{/* asked for again if it is still drawn */
+    if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()})}
 function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
   if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
 function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}R.it=null}
@@ -132,8 +143,8 @@ const SIL=new Map();let silB=0;
 function sil(im,sx,sy,w,h,rgb){const k=idOf(im)+'|'+sy+'|'+rgb;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/(im.box?im.box.s:h)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;
     if(silB>8e6)for(const[a,o]of SIL){if(silB<=6e6)break;if(tick-o.used>120&&o!==S){silB-=o.c.width*o.c.height*4;o.c.width=0;SIL.delete(a)}}}
   S.used=tick;const c=Math.round(sx/w);if(F.P2&&!S.all){/* b583: all frames of the row at once. One at a time meant leaving the half-drawn screen for each new frame of each monster of a crowd */S.all=1;const n=Math.round(S.c.width/S.W),g=S.c.getContext('2d');g.imageSmoothingQuality='high';
-    for(let q=0;q<n;q++){S.ok[q]=1;g.save();g.beginPath();g.rect(q*S.W,0,S.W,S.H);g.clip();g.drawImage(im,q*w,sy,w,h,q*S.W,0,S.W,S.H);g.restore()}g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(0,0,S.c.width,S.H)}
-  if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,c*S.W,0,S.W,S.H);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
+    for(let q=0;q<n;q++){S.ok[q]=1;g.save();g.beginPath();g.rect(q*S.W,0,S.W,S.H);g.clip();PIC(g,im,S.H/h,q*w,sy,w,h,q*S.W,0,S.W,S.H,1);g.restore()}g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(0,0,S.c.width,S.H)}
+  if(!S.ok[c]){S.ok[c]=1;const g=S.c.getContext('2d');g.save();g.beginPath();g.rect(c*S.W,0,S.W,S.H);g.clip();g.imageSmoothingQuality='high';PIC(g,im,S.H/h,sx,sy,w,h,c*S.W,0,S.W,S.H,1);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${rgb})`;g.fillRect(c*S.W,0,S.W,S.H);g.restore()}S.i=c;return S}
 /* the campfires and lamps on the last frame, in world pixels at the foot of each: [x,y,reach] */
 let FIRES=[];const fires=(L,n,cx,cy)=>{FIRES.length=0;for(let i=0;i<n;i++){const l=L[i];if(l[2]>=80&&l[3].startsWith('255,'))FIRES.push([l[0]+cx,l[1]+cy+(l[2]>=150?14:36),l[2]*1.15])}};
 F.fires=(L,n,cx,cy)=>{if(F.shade)fires(L,n,cx,cy)};
@@ -146,7 +157,7 @@ F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a
     /* the light that reaches the figure best */let g=0,ux=0,uy=0;for(const f of FIRES){const X=x-f[0],Y=(y-f[1])*2,d=Math.hypot(X,Y),q=(1-d/(f[2]*1.5))*Math.min(1,d/18);if(q>g){g=q;ux=X/d;uy=Y/d}}
     g=Math.min(1,g*1.6);const W=g*(L.fire[0]+(L.fire[1]-L.fire[0])*nk),len=Math.hypot(L.lie[0],L.lie[1]*2);let lx=L.lie[0]*(1-W)+ux*len*W,ly=L.lie[1]*(1-W)+uy*len*.5*W;/* the same length whichever way it falls */const q=len/Math.max(.05,Math.hypot(lx,ly*2));lx*=q;ly*=q;if(Math.abs(ly)<.07)ly=ly<0?-.07:.07;
     const base=L.day+(L.night-L.day)*nk,al=base+Math.max(0,L.fire[2]-base)*W*nk;if(first){s.x=lx;s.y=ly;s.a=al}else{s.x+=(lx-s.x)*e;s.y+=(ly-s.y)*e;s.a+=(al-s.a)*e}s.t=tick}
-  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);ctx.save();ctx.globalAlpha*=A;
+  const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);if(preparedWalk?.delete(S))walkQ.stats.used++;if(early116.delete(S))native116.stats.hit++;ctx.save();ctx.globalAlpha*=A;
   ctx.transform(flip?-1:1,0,-s.x,-s.y,0,0);ctx.imageSmoothingQuality='low';ctx.drawImage(S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
 /* L: [x,y,radius,'r,g,b',strength]; the first n of them belong to things standing in the world */
 const OWN={'140,200,225':1,'110,255,70':1};/* the grave-light of the dead, poison */
@@ -154,5 +165,51 @@ F.dim=(L,n,nk)=>{nk=Math.min(1,Math.max(0,nk));const G=F.LOOK.glow,S=F.LOOK.sum,
   for(let i=0;i<n;i++)if(!OWN[L[i][3]])L[i][4]*=g;
   for(let i=0;i<n;i++){const a=L[i];if(OWN[a[3]])continue;let s=a[4];for(let j=0;j<n;j++)if(j!=i){const b=L[j],d=Math.hypot(a[0]-b[0],(a[1]-b[1]))/b[2];if(d<1&&!OWN[b[3]])s+=b[4]*(1-d)*(1-d)}a[5]=s>cap?cap/s:1}
   for(let i=0;i<n;i++)if(L[i][5]<1)L[i][4]*=L[i][5]};
-F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1)});
+const native116=(function frameQueue(env){
+ const seen=new Set(),q=new Map(),stats={made:0,hit:0,dropped:0,max:0,bytes:0,reasons:{},events:[]};
+ let pending=false;
+ function run(){
+  pending=false;
+  for(const [type,item] of q){
+   q.delete(type);
+   const wait=env.now()-item.start,why=!item.ok()?'stale':wait>135?'expired':item.bytes+env.bytes()>8e6||item.bytes+stats.bytes>1048576?'memory':'';
+   if(why){stats.dropped++;stats.reasons[why]=(stats.reasons[why]||0)+1;stats.events.push([type,wait,why]);continue}
+   const t=env.now();item.make();const elapsed=env.now()-t;
+   stats.made++;stats.bytes+=item.bytes;stats.events.push([type,wait,elapsed]);stats.max=Math.max(stats.max,elapsed);
+   if(stats.max>6){stats.dropped+=q.size;stats.reasons.slow=q.size;q.clear()}
+   break
+  }
+  if(q.size){pending=true;env.frame(run)}
+ }
+ return {stats,seen,offer(type,item){
+   if(stats.max>6||seen.has(type)||seen.size>=3)return;
+   seen.add(type);q.set(type,{...item,start:env.now()});
+   if(!pending){pending=true;env.after(run)}
+ }}
+})({now:()=>performance.now(),after:f=>setTimeout(f,0),frame:f=>requestAnimationFrame(()=>setTimeout(f,0)),bytes:()=>silB});const early116=new WeakSet();F.sight48=native116.stats;F.sightOffer=(m,A,zone)=>{if(!F.P2||!F.shade||!window.setTimeout||native116.seen.has(m.type)||m.dead||!m.act)return;const src=window.MOBART?.sightSource?.(m.type);if(!src)return;const {im,cell:[n,w,h]}=src,row=A.sy/A.h;if(!Number.isInteger(row)||row<0||row>4||im.naturalWidth!==n*w||im.naturalHeight!==5*h)return;const tag=im.src,sy=h*row,rgb=(F.LOOK.zone[zone(m.x,m.y)]||F.LOOK.zone[''])[0],k=idOf(im)+'|'+sy+'|'+rgb,r=Math.min(1,64/h);if(SIL.has(k))return;native116.offer(m.type,{bytes:Math.ceil(w*r)*n*Math.ceil(h*r)*4,ok:()=>!m.dead&&m.act&&F.shade&&F.P2&&F.sightVisible(m)&&!SIL.has(k)&&im.src===tag&&window.MOBART?.sightSource?.(m.type)?.im===im,make:()=>early116.add(sil(im,0,sy,w,h,rgb))})};let walkQ,preparedWalk;F.walkAfterDeath=()=>{if(walkQ)return;preparedWalk=new WeakSet();walkQ=(function pending(env){
+ const rows=new Map(),stats={made:0,used:0,skipped:0,bytes:0};
+ let mark=null,scheduled=false;
+ function schedule(){
+  if(!scheduled&&rows.size){
+   scheduled=true;env.frame(()=>env.post(next))
+  }
+ }
+ function next(){
+  scheduled=false;
+  for(const [key,r] of rows){
+   rows.delete(key);
+   if(env.now()-mark>520||!r.valid()||env.bytes()+r.bytes>8e6||stats.bytes+r.bytes>524288){stats.skipped++;continue}
+   const t=env.now();r.make();stats.made++;stats.bytes+=r.bytes;
+   if(env.now()-t>4){stats.skipped+=rows.size;rows.clear()}
+   break
+  }
+  schedule()
+ }
+ const seen=new Set();
+ return {stats,start(){if(mark===null)mark=env.now()},needed:key=>mark!==null&&seen.size<3&&!seen.has(key)&&env.now()-mark<=520,offer(key,r){
+  if(mark===null||env.now()-mark>520||seen.has(key)||seen.size>=3)return;
+  seen.add(key);rows.set(key,r);
+  if(!scheduled){scheduled=true;env.frame(()=>env.frame(()=>{scheduled=false;schedule()}))}
+ }}
+})({now:()=>performance.now(),bytes:()=>silB,frame:f=>requestAnimationFrame(f),post:f=>setTimeout(f,0)});F.walkStats=walkQ.stats;walkQ.start()};F.walkTry=(m,A,zone,valid)=>{if(!walkQ||!F.P2||!F.shade||m.dead||A.an==='walk'||!m.aggro||!walkQ.needed(m.type))return;const a=window.MOBART?.walkSource?.(m.type);if(!a)return;const {im,cell:[n,w,h]}=a,r=A.sy/A.h;if(im.naturalWidth!==n*w||im.naturalHeight!==5*h||!Number.isInteger(r)||r<0||r>=5)return;const rgb=(F.LOOK.zone[zone(m.x,m.y)]||F.LOOK.zone[''])[0],sy=r*h,k=idOf(im)+'|'+sy+'|'+rgb,q=Math.min(1,64/h);if(SIL.has(k))return;walkQ.offer(m.type,{bytes:Math.ceil(w*q)*n*Math.ceil(h*q)*4,valid:()=>F.shade&&F.P2&&!m.dead&&m.aggro&&valid(m)&&!SIL.has(k)&&window.MOBART?.walkSource?.(m.type)?.im===im,make:()=>preparedWalk.add(sil(im,0,sy,w,h,rgb))})};F.info=()=>({rows:ROWS.size,wait:Q.length,mb:+(bytes/1e6).toFixed(1),sil:+(silB/1e6).toFixed(1)});
 })();

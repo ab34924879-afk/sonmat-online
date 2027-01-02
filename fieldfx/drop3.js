@@ -28,13 +28,19 @@ function info(d,W){const id=d.k=='gold'?(d.n>=500?'gold3':d.n>=50?'gold2':'gold1
 /* a picture cut to its painted edge, full size */
 function cut(I){if(I.src)return I.src;let[x,y,w,h]=I.r;const c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(I.im,x,y,w,h,0,0,w,h);
   if(!I.trim)return I.src=c;const a=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(a[(j*w+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
-  if(x1<x0)return I.src=c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return I.src=o}
+  if(x1<x0)return I.src=c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d',{willReadFrequently:true}).drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return I.src=o}
 /* lying things are seen at a slant, so they are a little flatter than in the bag */
 const dim=I=>{const c=cut(I),q=I.lie?.86:1,m=I.s*Z/Math.max(c.width,c.height*q);return[c.width*m,c.height*q*m]};
+/* the picture halved n times. The steps are drawn on the graphics card (a card shrinks 5 to 12 % crisper than memory does), and taking the result back makes the page wait for
+   the card (15 to 60 ms at the first coin). b750: so each step is taken back once and kept in memory: a new zoom or night step starts from it, and for the common drops it is done
+   before play (early). The pixels are the same. ?dropkeep=0 = taken back each time, as before */
+const KEEP=!/[?&]dropkeep=0\b/.test(location.search);
+function half(I,n){const L=I.lv=I.lv&&KEEP?I.lv:[cut(I)],k=L.length;for(let i=k;i<=n;i++){const c=L[i-1],o=document.createElement('canvas');o.width=Math.ceil(c.width/2);o.height=Math.ceil(c.height/2);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);L.push(o)}
+  if(KEEP)for(let i=k;i<=n;i++){const o=L[i],m=document.createElement('canvas');m.width=o.width;m.height=o.height;m.getContext('2d',{willReadFrequently:true}).drawImage(o,0,0);L[i]=m;o.width=0}return L[n]}
 const C=new Map(),STW=!/[?&]stalldrop=0\b/.test(location.search);
 const cacheKey=(I,k,nk)=>I.id+'|'+k.toFixed(3)+'|'+nk;
 function spr(I,k,nk){const key=cacheKey(I,k,nk);let e=C.get(key);if(e){if(STW){C.delete(key);C.set(key,e)}return e;}let c=cut(I);const[dw,dh]=dim(I),w=Math.max(4,Math.round(dw*k)),h=Math.max(4,Math.round(dh*k));
-  let cw=c.width,ch=c.height;while(cw/2>=w&&ch/2>=h){const n=document.createElement('canvas');n.width=Math.ceil(cw/2);n.height=Math.ceil(ch/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);c=n;cw=n.width;ch=n.height}
+  let cw=c.width,ch=c.height,hn=0;while(cw/2>=w&&ch/2>=h){hn++;cw=Math.ceil(cw/2);ch=Math.ceil(ch/2)}c=half(I,hn);
   const P=2,o=document.createElement('canvas'),ow=o.width=w+P*2,oh=o.height=h+P*2,g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(c,P,P,w,h);
   /* sharpen, a little more colour, night lift, then one hard dark pixel around the shape (and a faint pale one outside it at night) */
   const D=g.getImageData(0,0,ow,oh),a=D.data,b=new Uint8ClampedArray(a),L=1.1+.55*nk,M=new Uint8Array(ow*oh);
@@ -57,6 +63,9 @@ function spr(I,k,nk){const key=cacheKey(I,k,nk);let e=C.get(key);if(e){if(STW){C
    a cold miss still takes the original synchronous path.
    Never queue gear/SVG loads or change drop placement, pickup or visibility. */
 const warmIds=['gold1','gold2','gold3','hp1','hp0','mp','hp2','hp3','anti','spd','spd0'];
+/* b750: the halved pictures of the common drops, one each time the page is idle, from a second after the sheet came in (the title screen) */
+const info0=id=>{let I=INF.get(id);if(!I){I={id,im:own,r:A[id],s:SIZE[id]||SIZE.scroll,lie:false};INF.set(id,I)}return I};
+if(KEEP&&typeof requestIdleCallback=='function'){let n=0;const early=()=>{if(own.ok<0)return;if(own.ok)try{const id=warmIds[n++];if(id&&A[id]){const[,,w,h]=A[id];half(info0(id),Math.floor(Math.log2(Math.max(w,h)/5)))}}catch(e){}if(n<warmIds.length)setTimeout(()=>requestIdleCallback(early,{timeout:1000}),own.ok?60:500)};setTimeout(early,1000)}
 const warmState={k:0,nk:0,allowed:false,now:0};let warmPending=false,warmAt=-Infinity;
 function warm(k,allowed){
   if(!STW||typeof requestIdleCallback!='function')return;
@@ -70,8 +79,7 @@ function warm(k,allowed){
     if(!q||!q.allowed||document.hidden||t-q.now>100||q.k!==k||q.nk!==nk||
        !deadline.didTimeout&&deadline.timeRemaining()<3||C.size>=144||own.ok!==1||
        navigator.scheduling?.isInputPending?.())return;
-    let I=INF.get(id);if(!I){I={id,im:own,r:A[id],s:SIZE[id]||SIZE.scroll,lie:false};INF.set(id,I)}
-    if(!C.has(cacheKey(I,k,nk)))spr(I,k,nk)
+    const I=info0(id);if(!C.has(cacheKey(I,k,nk)))spr(I,k,nk)
   },{timeout:250})
 }
 /* picture box in world px around the ground point */

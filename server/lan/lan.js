@@ -4,7 +4,7 @@
    - 정식 Firebase에는 아무것도 가지 않는다: 게임이 부르는 Firebase 주소를 이 컴퓨터의 빈 답으로 바꾸고, 다른 곳으로 나가는 길은 화면의 규칙(CSP)으로 막는다.
    - 시험 계정과 캐릭터는 결과 폴더의 파일에만 있다. 컴퓨터 화면(localhost)에서만 시험 명령을 듣는다. */
 const http=require('http'),net=require('net'),fs=require('fs'),path=require('path'),os=require('os'),C=require('crypto');
-const start=require('../server'),Store=require('../store'),Char=require('../char'),{Auth}=require('../auth'),{Tail}=require('../tail'),audit=require('../audit'),rec=require('./record'),W=require('../world');
+/* 파티의 금화는 똑같이 나눈다 (운영자 선택 2027-01-02). 먼저 줍기와 견주려면 COOP=off */if(process.env.COOP==null)process.env.COOP='gold';const start=require('../server'),Store=require('../store'),Char=require('../char'),{Auth}=require('../auth'),{Tail}=require('../tail'),audit=require('../audit'),rec=require('./record'),W=require('../world');
 const ROOT=path.join(__dirname,'../../'),MT={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',png:'image/png',jpg:'image/jpeg',json:'application/json',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',woff2:'font/woff2',svg:'image/svg+xml',webmanifest:'application/manifest+json'};
 /* 게임 화면이 쓰는 것만 내준다 */const OPEN=/^\/(index\.html|sw\.js|mob\w+\.js|version\.txt|manifest[\w.-]*|icon[\w.-]*|favicon[\w.-]*|(3d|art|audio|chat|fieldart|fieldfx|fonts|functions|guard|guide|icons|mobart|models|npc|policy|portrait|shop|sprite|tex|tutorial|ui|world)\/[\w가-힣./ -]+)$/;
 const KIT={cons:{hp0:50,hp:500,hp2:200,hp3:200,mp:50,enh:20,aenh:20,wsafe:5,ret:20,tp:20,spd:10,anti:20},gold:200000};

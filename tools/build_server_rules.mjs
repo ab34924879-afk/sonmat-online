@@ -9,7 +9,7 @@ const cut=(a,b,inc)=>{const i=one(a),j=t.indexOf(b,i+a.length);if(j<0)throw new 
 const line=a=>cut('\n'+a,'\n').slice(1).trimEnd();
 const swap=(s,a,b)=>{if(s.split(a).length!==2)throw new Error('바꿀 곳이 하나가 아님: '+a);return s.replace(a,()=>b)};
 /* 처치: 보상 판정까지만 쓴다. 레벨 올리기와 저장은 유저의 기기가 상을 받을 때 한다 */
-let kill=cut('const RESPF=.5;function kill(m){','  lvCheck();save()')+'}';
+let kill=cut('const RESPF=.5;function kill(m){','  const lvB=P.lv;lvCheck();')+'}';
 kill=swap(kill,'const gx=GROW.xp(m.t,P.lv),px0=P.xp;P.xp=xpGain(gx);const pxg=P.lv<LVCAP?gx:P.xp-px0;if(window.SK40)SK40.kill(m);','E.xp(m);const pxg=0;');
 let hit=cut('function hit(m,mult,sp,dk){','weaponProc(m,dmg);\n  if(m.hp<=0)kill(m)\n}',true);
 /* 게임이 서버의 결과를 받는 자리들(SV)은 서버에는 없다 */

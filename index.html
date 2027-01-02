@@ -8717,10 +8717,11 @@ const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별�
 /* 장비 경제 시험 (기본 꺼짐). 운영자가 2027-01-02에 "1안 오래 모으기 117,000"을 고름. 정식 적용은 시험 결과 승인 뒤.
    ?econ1=1   전직 장비 다섯 부위 117,000, 섬 밖 몬스터 금화 0.4배. 되파는 값은 예전 가격(price0) 그대로
    ?setstep=1 전직 장비 세트 효과를 1, 2, 3부위부터 나눠 줌 (4부위 효과는 그대로)   [승인 전 후보]
-   ?gearval=1 비슷한 공용 장비의 값도 맞춤. econ1과 함께일 때만                     [승인 전 후보] */
+   ?gearval=1 솔빛 장검과 성능이 비슷한 달잎 세검도 20,000. econ1과 함께일 때만   [승인 전 후보]
+   철 투구, 철 건틀릿, 철 장화, 사슬 갑옷은 그대로 둠: 12레벨에서 다 입어도 전용 세트 처치의 30~55% */
 const ECON=(()=>{const q=k=>new RegExp('[?&]'+k+'=1(&|$)').test(location.search),on=q('econ1');return{on,step:q('setstep'),val:on&&q('gearval'),gold:.4,
   price:{w_knight:20000,bw_elven:20000,st_star:20000,a_plate:40000,a_sylph:40000,a_robe:40000,h_guard:23000,h_sylv:23000,h_star:23000,g_guard:17000,g_sylv:17000,g_star:17000,b_guard:17000,b_elf:17000,b_star:17000},
-  near:{g_iron:6000,h_iron:8000,a_mail:12000,w_leaf:14000,sh_kite:6000}}})();
+  near:{w_leaf:20000}}})();
 {const put=T=>{for(const k in T){const it=ITEMS[k];it.price0=it.price;it.price=T[k]}};if(ECON.on)put(ECON.price);if(ECON.val)put(ECON.near);
   if(ECON.step)for(const k of['guard','sylv','star']){const F=SETS[k][4];[[1,.1,0],[1,.25,10],[2,.5,20]].forEach(([atk,f,mp],i)=>{const o=SETS[k][i+1]={atk};for(const q in F)if(q!='atk'&&(q!='mp'||mp))o[q]=q=='mp'?mp:Math.floor(F[q]*f*10)/10})}}
 /* b625: BAG_MAX only limits taking new gear in (pick up, buy, withdraw, take off). Gear the hero already owns is never cut to fit:

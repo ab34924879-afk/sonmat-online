@@ -3,9 +3,15 @@
    both ways. A fight draws grass, shadow, body, grass over the feet, next monster ...: about 350 changes of canvas a frame, so the S21+ ran at 25 to 38 fps at any resolution.
    Finished pictures that never change again are copied once into a big canvas and drawn from there. New ones are copied at the start of a frame, all together, because a canvas
    that is changed after it was drawn from has to be duplicated by the browser. Until a picture is in, and whenever there is no room, it is drawn from its own canvas as before.
-   Only for pictures that are finished: a caller must not paint on one afterwards. Phones only. ?atlas=0 = the way before, ?atlas=1 = on a PC too */
+   Only for pictures that are finished: a caller must not paint on one afterwards. On only where it was measured to help: a phone whose
+   graphics chip is a Mali-G78. On an A16 (Mali-G57) 40 monsters for 3 min stopped over 0.1 s 8 to 21 times with it and 5 to 6 without. ?atlas=0 = the way before, ?atlas=1 = on everywhere */
 (function(){'use strict';
-const q=(/[?&]atlas=([01])\b/.exec(location.search)||[])[1],PHONE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent),ON=q?q!=='0':PHONE;
+const q=(/[?&]atlas=([01])\b/.exec(location.search)||[])[1],PHONE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+/* the chip's name, asked once for each browser version because making a WebGL context takes a moment */
+function chip(){const K='sonmat_gpu',U=navigator.userAgent;try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.u===U)return o.g}catch(e){}
+  let g='';try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('webgl'),e=x&&x.getExtension('WEBGL_debug_renderer_info');g=String(e?x.getParameter(e.UNMASKED_RENDERER_WEBGL):x?x.getParameter(x.RENDERER):'');const l=x&&x.getExtension('WEBGL_lose_context');if(l)l.loseContext()}catch(e){}
+  if(g)try{localStorage.setItem(K,JSON.stringify({u:U,g}))}catch(e){}return g}
+const ON=q?q!=='0':PHONE&&/Mali-G78\b/.test(chip());
 const S=2048,PAGES=2,MAXW=1600,MAXH=420,PER=40,AREA=16e5,GAP=150,OLD=2500,SMALL=4e4;
 let at=new WeakMap(),want=new Map(),pages=[],now=0,last=0,full=-1e9,wiped=-1e9,batch=-1e9;const st={hit:0,miss:0,put:0,wipe:0,shelf:0,batch:0,ms:0};
 function page(){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;pages.push({c,g,sh:[],y:0,L:[]})}

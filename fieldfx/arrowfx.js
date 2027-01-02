@@ -59,16 +59,16 @@
     /* X,Y: screen spot of the arrow's middle; an: screen angle; Y0g: the ground under it (for the shadow);
        o.k 'elf' or 'mob', o.sk skill arrow (wind wrapped), o.t seconds since loosed, o.lq quality (0 high .. 2 low), o.time clock */
     fly(ctx,X,Y,an,Yg,o){const c=get(),t=o.t||0,lq=o.lq||0,sk=o.sk;
-      if(lq<2&&Yg!=null){const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.34;ctx.save();ctx.translate(X,Yg);ctx.rotate(Math.atan2(Math.sin(an)*.5,Math.cos(an)));ctx.drawImage(c.sh,-13,-2.2,26,4.4);/* b420 a lighter, slimmer shadow so it never reads as a separate floating blob */ctx.restore();ctx.globalAlpha=pa}
+      if(lq<2&&Yg!=null){const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.34;ctx.save();ctx.translate(X,Yg);ctx.rotate(Math.atan2(Math.sin(an)*.5,Math.cos(an)));atlAll(ctx,c.sh,-13,-2.2,26,4.4);/* b420 a lighter, slimmer shadow so it never reads as a separate floating blob */ctx.restore();ctx.globalAlpha=pa}
       ctx.save();ctx.translate(X,Y);ctx.rotate(an);
       /* the streak grows over the first few frames, so it never shows ahead of the bow */
       const tl=Math.min(1,t/.09)*(sk?34:24);
-      if(tl>1){if(sk){ctx.globalCompositeOperation='lighter';ctx.drawImage(c.wind,-18-tl,-3.2,tl+6,6.4);
+      if(tl>1){if(sk){ctx.globalCompositeOperation='lighter';atlAll(ctx,c.wind,-18-tl,-3.2,tl+6,6.4);
           if(lq<2){const ph=(o.time||0)*26;ctx.strokeStyle='rgba(150,238,255,.55)';ctx.lineWidth=.9;for(let j=0;j<2;j++){ctx.beginPath();for(let u=0;u<=6;u++){const xx=-14-u*3.2,yy=Math.sin(ph+j*3.14+u*.9)*(.7+u*.28);u?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}}
           ctx.globalCompositeOperation='source-over'}
-        else ctx.drawImage(c.air,-17-tl,-1.6,tl+4,3.2)}
-      ctx.drawImage(o.k=='mob'?c.mob:c.elf,X0,Y0,W,H);
-      if(sk){ctx.globalCompositeOperation='lighter';const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.8;ctx.drawImage(c.wind,2,-2.4,14,4.8);ctx.globalAlpha=pa;ctx.globalCompositeOperation='source-over'}
+        else atlAll(ctx,c.air,-17-tl,-1.6,tl+4,3.2)}
+      atlAll(ctx,o.k=='mob'?c.mob:c.elf,X0,Y0,W,H);
+      if(sk){ctx.globalCompositeOperation='lighter';const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.8;atlAll(ctx,c.wind,2,-2.4,14,4.8);ctx.globalAlpha=pa;ctx.globalCompositeOperation='source-over'}
       ctx.restore()},
     /* arrow rain: the same arrow falling, tip at hx,hy, pointing along an */
     fall(ctx,hx,hy,an,sc){const c=get();ctx.save();ctx.translate(hx,hy);ctx.rotate(an);ctx.scale(sc,sc);ctx.translate(-13.4,0);ctx.drawImage(c.elf,X0,Y0,W,H);ctx.restore()},

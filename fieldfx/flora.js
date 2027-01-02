@@ -107,7 +107,7 @@ function trees(spr){return{TREES:[broadleaf(spr,11,false),broadleaf(spr,23,false
 
 /* wind: the crown bends (skew about the foot), with a slow gust envelope on top of the sway */
 function drawTree(ctx,s,X,Y,t,seed,amp){const gust=.6+.4*Math.sin(t*.37+X*.004),k=(Math.sin(t*1.25+seed)*.75+Math.sin(t*2.9+seed*1.7)*.25)*amp*gust/s.ay;
-  ctx.save();ctx.transform(1,0,-k,1,k*Y,0);ctx.drawImage(s.c,X-s.ax,Y-s.ay,s.w,s.h);ctx.restore()}
+  ctx.save();ctx.transform(1,0,-k,1,k*Y,0);atlAll(ctx,s.c,X-s.ax,Y-s.ay,s.w,s.h);ctx.restore()}
 
 /* ---------------- river bridges ----------------
    Each connected run of bridge tiles is fitted with a straight oriented deck (principal axis of the tiles), so a bridge over a

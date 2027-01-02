@@ -21,6 +21,8 @@
 | 4 | `node mob5.cjs --root=<시험판 폴더> --phone=<폰> "--q=space=e12&r26size=1&r31flow=1&palmfollow=1&palmfill=1&r40=1&r41=1&r42=1"` : 집단 전투 시험판. 따옴표까지 그대로 | 폰마다 12분 |
 | 5 | 한꺼번에 처치: 761과 시험판에서 각각 위 명령에 `--n=40 --min=2 --burst`를 붙임 | 폰마다 6분 |
 
+던전 이동 후보(Z플립4): `phone.cjs`와 `warp4.cjs`를 받고, 후보는 `https://codeload.github.com/ab34924879-afk/sonmat-online/zip/81c3288b6525b162ba1c00477e4a700472ac072d`을 새 폴더에 풉니다. `node warp4.cjs --a=<761 폴더> --b=<후보 폴더> --phone=Flip4`를 한 번 하면 지금 게임, 후보, 후보, 지금 게임 순서로 네 판(5분쯤)을 재고 표를 보여 줍니다.
+
 2번과 3번은 한 컴퓨터에서 속도를 재는 것이라 차례로 합니다. 먼저 폰 없이 `--pc --min=0.3`을 붙여 한 번 돌려 보면 준비가 됐는지 알 수 있습니다.
 
 ## 결과

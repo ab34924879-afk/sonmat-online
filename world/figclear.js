@@ -19,7 +19,7 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
    soft: a shadow shape, 64 px high and faint; it may come from the half-sized one at any size */
 const PIC=window.mobImg=(g,im,k,sx,sy,w,h,dx,dy,dw,dh,soft)=>{const o=(k>=.25||soft)&&im.bm,b=o&&(soft?o.s||o.b:k>=.5?o.b:o.s);if(!b)return g.drawImage(im,sx,sy,w,h,dx,dy,dw,dh);const q=g.imageSmoothingQuality;g.imageSmoothingQuality=k<.25?'high':'low';
   if(b===o.b)g.drawImage(b,sx,sy,w,h,dx,dy,dw,dh);else{const a=b.width/im.naturalWidth,c=b.height/im.naturalHeight;g.drawImage(b,sx*a,sy*c,w*a,h*c,dx,dy,dw,dh)}g.imageSmoothingQuality=q};
-const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?28e6:56e6;/* bytes of finished rows kept */
+const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),CAP=COARSE?window.N12?38e6:28e6:56e6;/* bytes of finished rows kept */
 // The unsharp pass already excludes the outermost pixels. Bound the added detail
 // on steel and fur. Send the same constants to the worker and its fallback.
 const N12=window.N12||null;/* ?gfx12=1 (world/n12fig.js): the twelfth look for heroes and monsters. Off = the constants and steps of build 761 */
@@ -128,9 +128,9 @@ function soleMarks(g,R,col,x,y,w,h,p){
    const rx=Math.min(12,Math.max(2.5,(r+1.2)*.78*w/R.W)),ry=Math.min(2.8,.96+rx*.16);
    if(p.grain){
     g.save();g.translate(x+u*w/R.W+.42*rx,y+v*h/R.H+.7);
-    g.globalAlpha*=.57;N12.touch(g,p,0,rx*1.85,ry*1.52,0);g.restore()
+    g.globalAlpha*=.57;N12.touch(g,p,0,rx*1.85,ry*1.52,0,true);g.restore()
    }
-   g.save();g.translate(x+u*w/R.W,y+v*h/R.H+.14);N12.touch(g,p,0,rx,ry,0);g.restore()
+   g.save();g.translate(x+u*w/R.W,y+v*h/R.H+.14);N12.touch(g,p,0,rx,ry,0,true);g.restore()
  }
  g.globalAlpha=a
 }
@@ -160,6 +160,21 @@ function bakeTick(){for(let n=0;n<2&&WANT.length;){const[R,S,key]=WANT.shift();i
  for(let n=0;n<2&&LAID.length;){const S=LAID.shift();if(S.gone||S.c)continue;S.make();n++}}
 const LAID=[],LKEPT=new Set();let laidB=0;/* bytes of the laid shadows, apart from silB: 8 MB, the longest unused go first */
 const unlay=C=>{C.gone=true;if(C.c){laidB-=C.b;C.c.width=0;C.c=null;LKEPT.delete(C)}};
+
+/* figbake 2: a phone that is slow to change from one source picture to another (S21+) felt even the strips. So a monster's row is finished WITH its marks: under, figure and soil in one
+   cell, and the page copies one picture per figure, as in build 761. MARK: the soils that leave the same marks share a row (-1 = none). Runs in the row worker. The blades
+   of grass get the middle of the light they had (N12.soles: .52 to .75) */
+const MARK=[0,1,3,3,4,10,4,1,3,9,10,11,11,3];
+function marked(mkc,S,n,W,H,pads,place,soil,qx,qy){let l=0,r=W,t=0,b=H;
+ for(const P of pads)for(const[u,v,w]of P||[]){const rx=Math.min(12,Math.max(2.5,(w+1.2)*.78/qx)),ry=Math.min(2.8,.96+rx*.16),F=Math.max(6,Math.min(16,(w+3)/qx*1.5)),z=Math.min(1.16,.57+F*.041);
+  l=Math.min(l,u-Math.max(2.2*rx,F/2,5.3)*qx);r=Math.max(r,u+Math.max(4.13*rx,F/2,5.7)*qx);t=Math.min(t,v-Math.max(1.92*ry,4.9*z)*qy);b=Math.max(b,v+Math.max(2.26*ry+.8,2.6*z)*qy)}
+ const ox=Math.ceil(-l),oy=Math.ceil(-t),CW=ox+Math.ceil(r),CH=oy+Math.ceil(b),c=mkc(CW*n,CH),g=c.getContext('2d'),Q={pads,W,H},G={soil,light:.5};
+ for(let k=0;k<n;k++){g.save();g.beginPath();g.rect(k*CW,0,CW,CH);g.clip();g.translate(k*CW+ox,oy);
+  if(pads[k]?.length){g.save();g.scale(qx,qy);soleMarks(g,Q,k,0,0,W/qx,H/qy,place);g.restore()}
+  g.drawImage(S,k*W,0,W,H,0,0,W,H);
+  if(pads[k]?.length){g.scale(qx,qy);N12.soles(g,Q,k,0,0,W/qx,H/qy,G,place)}
+  g.restore()}
+ return{c,box:[CW,CH,ox,oy]}}
 
 function* build(R,im,sy,w,h,z){if(!F.P2){yield*build0(R,im,sy,w,h,z);return}
   /* b583: one cell at a time through one small work canvas, the same arithmetic as build0. No step handles the whole row, so none is long enough to be felt on
@@ -236,15 +251,16 @@ function* build0(R,im,sy,w,h,z){const n=R.n,W=R.W,H=R.H,c=mk(W*n,H),g=c.getConte
    same shrunk cells with the same functions: the page only shrinks the row, hands it over and draws the finished one. Without a worker (old browser, an error) the rows are
    made as before. ?figwork=0 = the way before, for a comparison */
 const FCPU=!/[?&]figcpu=0\b/.test(location.search);let WR=null,WON=F.P2&&!/[?&]figwork=0\b/.test(location.search)&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.createImageBitmap,SENT=new Map(),wid=0,fails=0;
-function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs,place}=e.data,pads=[];try{let A=b;/* b758: pixels, or from a graphics card the picture itself */if(!b.data){const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();A=g.getImageData(0,0,W*n,H)}
+function wrow(e){const{id,b,n,W,H,lift,fl,hd,rel,hs,place,mark}=e.data,pads=[];try{let A=b;/* b758: pixels, or from a graphics card the picture itself */if(!b.data){const g=new OffscreenCanvas(W*n,H).getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();A=g.getImageData(0,0,W*n,H)}
   const L=W*4,I=new ImageData(W,H),d=I.data;
   for(let k=0;k<n;k++){for(let y=0;y<H;y++)d.set(A.data.subarray((y*n+k)*L,(y*n+k+1)*L),y*L);
     crisp(d,W,H,lift,hd[0],hd[1]);if(hd.length>2)shape(d,W,H,hd[2],hd[3],hd[4]);if(rel)figure(d,W,H,fl);if(hs!=null)for(const z of EDGE(d,W,H,HARM(d,W,H,hs)));if(place)pads[k]=reflectFrame(d,W,H,fl,place);
     for(let y=0;y<H;y++)A.data.set(d.subarray(y*L,(y+1)*L),(y*n+k)*L)}
+  if(mark){const S=new OffscreenCanvas(W*n,H);S.getContext('2d').putImageData(A,0,0);const M=marked((w,h)=>new OffscreenCanvas(w,h),S,n,W,H,pads,place,mark[0],mark[1],mark[2]),r=M.c.transferToImageBitmap();postMessage({id,r,pads,box:M.box},[r]);return}
   createImageBitmap(A).then(r=>postMessage({id,r,pads},[r]),x=>postMessage({id,bad:String(x)}))}catch(x){postMessage({id,bad:String(x)})}}
 function woff(){WON=false;if(WR){WR.terminate();WR=null}for(const R of SENT.values())if(ROWS.get(R.k)===R&&!R.c){R.it=build(...R.src);Q.push(R)}SENT.clear()}
-function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const u=URL.createObjectURL(new Blob(["'use strict';const SECOND="+SECOND+',NATURAL='+NATURAL+',BASE='+BASE+';let WB=null,FB=null,EF=null;'+crisp+shape+HARM+EDGE+reflectFrame+(f?'const figure='+f+';':'')+'onmessage='+wrow],{type:'text/javascript'}));WR=new Worker(u);URL.revokeObjectURL(u)}catch(x){woff();return null}
-  WR.onerror=woff;WR.onmessage=e=>{const{id,r,bad}=e.data,R=SENT.get(id);if(R&&e.data.pads)R.pads=e.data.pads;if(bad){woff();return}SENT.delete(id);if(!R||ROWS.get(R.k)!==R){r.close();return}const o=mk(r.width,r.height);o.getContext('2d').drawImage(r,0,0);r.close();R.c=o;done(R)};return WR}
+function worker(){if(WR)return WR;const f=window.RELIEF&&RELIEF.figure;try{const u=URL.createObjectURL(new Blob([(BAKE?'self.window=self;self.G12=1;self.HRM=1;self.document={createElement:()=>new OffscreenCanvas(1,1)};importScripts('+JSON.stringify(document.querySelector('script[src*="n12fig.js"]').src)+');const N12=self.N12;'+soleMarks+marked:''),"'use strict';const SECOND="+SECOND+',NATURAL='+NATURAL+',BASE='+BASE+';let WB=null,FB=null,EF=null;'+crisp+shape+HARM+EDGE+reflectFrame+(f?'const figure='+f+';':'')+'onmessage='+wrow],{type:'text/javascript'}));WR=new Worker(u);URL.revokeObjectURL(u)}catch(x){woff();return null}
+  WR.onerror=woff;WR.onmessage=e=>{const{id,r,bad}=e.data,R=SENT.get(id);if(R&&e.data.pads)R.pads=e.data.pads;if(R&&e.data.box)R.box=e.data.box;if(bad){woff();return}SENT.delete(id);if(!R||ROWS.get(R.k)!==R){r.close();return}const o=mk(r.width,r.height);o.getContext('2d').drawImage(r,0,0);r.close();R.c=o;done(R)};return WR}
 /* hand one row over; false = it has to be made here */
 function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const id=++wid;SENT.set(id,R);
   /* shrunk here, as before. b758: on a canvas in ordinary memory (as build() does). On the graphics card the copy for the worker had to be read back from it, and a phone stood still
@@ -256,9 +272,9 @@ function send(R){const[,im,sy,w,h,z]=R.src,k=worker();if(!k)return false;const i
 function hand(R,id,k,row,cpu){if(!SENT.has(id)||WR!==k)return;const[,im,sy,w,h,z]=R.src;
   const c=mk(R.W*R.n,R.H),g=c.getContext('2d',cpu?{willReadFrequently:true}:undefined);g.imageSmoothingQuality='high';for(let i=0;i<R.n;i++)if(row)g.drawImage(row,i*w,0,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);else PIC(g,im,z,i*w,sy,w,h,i*R.W+1+R.fx,1+R.fy,w*z,h*z);
   (cpu?Promise.resolve(g.getImageData(0,0,c.width,c.height)):createImageBitmap(c)).then(b=>{c.width=0;if(!SENT.has(id)||WR!==k){b.close&&b.close();return}const p=!im.hd&&z<.95?HARD:HDM;
-    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),place:R.place,hs:HRM?srcOf(im):null},[b.data?b.data.buffer:b])}).catch(()=>{/* asked for again if it is still drawn */
+    k.postMessage({id,b,n:R.n,W:R.W,H:R.H,lift:R.lift,fl:R.fl,hd:F.hard?p:[AMT,LIM],rel:!!(window.RELIEF&&RELIEF.figure),place:R.place,mark:R.mark,hs:HRM?srcOf(im):null},[b.data?b.data.buffer:b])}).catch(()=>{/* asked for again if it is still drawn */
     if(!SENT.delete(id))return;if(ROWS.get(R.k)===R)drop(R.k,R);if(++fails>5)woff()})}
-function done(R){R.it=R.src=null;PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
+function done(R){R.it=R.src=null;if(R.mark&&!R.box){/* made here, without the worker */const M=marked(mk,R.c,R.n,R.W,R.H,R.pads,R.place,...R.mark);R.c.width=0;R.c=M.c;R.box=M.box}[R.CW,R.CH,R.ox,R.oy]=R.box||[R.W,R.H,0,0];PREV.set(R.pk,R);R.b=R.c.width*R.c.height*4;bytes+=R.b;
   if(bytes>CAP)for(const[k,o]of ROWS){if(bytes<=CAP*.8)break;if(o.c&&tick-o.used>120)drop(k,o)}}
 function drop(k,R){ROWS.delete(k);if(PREV.get(R.pk)===R)PREV.delete(R.pk);if(R.c){bytes-=R.b;R.c.width=0;R.c=null}if(R.sil){R.sil.width=0;R.sil=null}if(R.strips){for(const S of R.strips.values())if(S.c)S.c.width=0;R.strips=null}R.it=null}
 /* called once a frame */
@@ -268,24 +284,24 @@ F.tick=ms=>{tick++;if(BAKE)bakeTick();if(!Q.length)return;const t0=performance.n
     if(performance.now()-t0>ms)break}};
 /* a cropped hero strip (im.box, sprite/hero-sprites.js): its place in the whole cell. fx,fy = the part of a screen pixel left over, kept inside the row, so
    the pixels and their places on screen are those of the whole cell */
-function row(im,sy,w,h,z,lift,fl,place){/* fl: drawn mirrored. Its light is put in the other way round, so on the screen it always comes from the upper left */const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':'')+(fl?'M':''),k=pk+'|'+Z+(place?'@'+place.id:'');let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
-  const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,fl,place,pads:[],ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0};R.src=[R,im,sy,w,h,Z];R.it=build(...R.src);ROWS.set(k,R);Q.push(R);return R}
+function row(im,sy,w,h,z,lift,fl,place,soil=-1,dw=1,dh=1){/* fl: drawn mirrored. Its light is put in the other way round, so on the screen it always comes from the upper left */const Z=Math.round(z*1000)/1000,pk=idOf(im)+'|'+sy+(lift?'L':'')+(fl?'M':''),k=pk+'|'+Z+(place?'@'+place.id:'')+(soil<0?'':'#'+soil);let R=ROWS.get(k);if(R){R.used=tick;if(tick-R.lru>60){R.lru=tick;ROWS.delete(k);ROWS.set(k,R)}return R}
+  const iw=im.naturalWidth||im.width,n=Math.max(1,Math.round(iw/w)),B=im.box,bx=B?B.ox*Z:0,by=B?B.oy*Z:0,ix=Math.floor(bx),iy=Math.floor(by),fx=bx-ix,fy=by-iy;R={k,pk,n,Z,lift,fl,place,pads:[],ix,iy,fx,fy,W:Math.ceil(w*Z+fx)+2,H:Math.ceil(h*Z+fy)+2,c:null,used:tick,lru:tick,b:0,mark:null,box:null};if(soil>=0)R.mark=[soil,R.W/dw,R.H/dh];R.src=[R,im,sy,w,h,Z];R.it=build(...R.src);ROWS.set(k,R);Q.push(R);return R}
 /* draw frame (sx,sy,w,h) of im into dx,dy,dw,dh; k0 = screen pixels per world pixel, cx,cy = the camera in screen pixels, la = the lift against dark ground
    (index.html liftDraw), lift = this figure has one. true = drawn; false = not ready or not for this canvas, so the caller draws it the old way */
 F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift,place=null,contact=false)=>{if(!F.clear||ctx.canvas.id!=='cv')return false;const z=k0*dw/w;if(!(z>.05&&z<=1.6))return false;const T=ctx.getTransform();
   const ground=place?.base?place:null;if(ground)place=ground.base;
   const lit=place?.profile?place:null;if(lit)place=lit.profile;
-  const fl=!!(window.RELIEF&&RELIEF.figure)&&T.a<0;let R=row(im,sy,w,h,z,lift,fl,place),old=false;if(!R.c){R=F.P2&&PREV.get(R.pk);if(!R||!R.c||Math.abs(R.Z/z-1)>.3)return false;R.used=tick;old=true}if(lift)la-=BASE;const col=Math.round(sx/w),pw=w*R.Z,ph=h*R.Z,sm=ctx.imageSmoothingEnabled;ctx.save();
-  if(place&&contact&&!old){const S=BAKE&&R.pads[col]?.length?strip(R,'u',dw,dh,(g,k)=>soleMarks(g,R,k,0,0,dw,dh,place)):null;if(S)putStrip(ctx,S,col,dx,dy);else soleMarks(ctx,R,col,dx,dy,dw,dh,place)}
+  const fl=!!(window.RELIEF&&RELIEF.figure)&&T.a<0;const soil=BAKE&&contact===2&&place&&ground?MARK[ground.soil]??1:-1;let R=row(im,sy,w,h,z,lift,fl,place,soil,dw,dh),old=false;if(!R.c){R=F.P2&&PREV.get(R.pk);if(!R||!R.c||Math.abs(R.Z/z-1)>.3)return false;R.used=tick;old=true}if(lift)la-=BASE;const col=Math.round(sx/w),pw=w*R.Z,ph=h*R.Z,sm=ctx.imageSmoothingEnabled;ctx.save();
+  if(place&&contact&&!old&&!R.mark){const S=BAKE&&R.pads[col]?.length?strip(R,'u',dw,dh,(g,k)=>soleMarks(g,R,k,0,0,dw,dh,place)):null;if(S)putStrip(ctx,S,col,dx,dy);else soleMarks(ctx,R,col,dx,dy,dw,dh,place)}
   const aligned=sharper&&Math.abs(T.b*dw)<.24&&Math.abs(T.c*dh)<.24&&Math.abs((Math.abs(T.a)-k0)*dw)<.43&&Math.abs((T.d-k0)*dh)<.55;
   if(!old&&(aligned||Math.abs(T.b)<1e-4&&Math.abs(T.c)<1e-4&&Math.abs(Math.abs(T.a)-k0)<k0*.004&&Math.abs(T.d-k0)<k0*.012)){/* standing straight: whole pixels, no smoothing. The camera is rounded once for all */
     const B=im.box,q=dw/w,f=T.a<0?-1:1,DX=B?dx-B.ox*q:dx,DW=B?B.s*q:dw,DY=B?dy-B.oy*dh/h:dy,x0=f<0?T.e-(DX+DW)*k0:T.e+DX*k0,y0=T.f+(DY+dh)*k0-dh*k0,x=Math.round(x0+cx)-Math.round(cx),y=Math.round(y0+cy)-Math.round(cy);
     ctx.setTransform(f,0,0,1,f<0?x+Math.round(B?B.s*R.Z:pw)+1-R.ix:x-1+R.ix,y-1+R.iy);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(lit)N12.glint(ctx,R,col,lit,fl,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
+    ctx.drawImage(R.c,col*R.CW,0,R.CW,R.CH,-R.ox,-R.oy,R.CW,R.CH);if(lit)N12.glint(ctx,R,col,lit,fl,-R.ox,-R.oy,R.CW,R.CH);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.CW,0,R.CW,R.CH,-R.ox,-R.oy,R.CW,R.CH)}}
   else{/* leaning, hopping or squashed: the same cell through the pose, still about 1:1 */
     const px=dw/pw,py=dh/ph,x=dx-px*(1+R.fx),y=dy-py*(1+R.fy);ctx.imageSmoothingQuality='low';
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(lit)N12.glint(ctx,R,col,lit,fl,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
-  ctx.imageSmoothingEnabled=sm;ctx.restore();if(ground&&contact&&!old&&R.pads[col]?.length){const soil=ground.soil,grass=soil===0;
+    ctx.drawImage(R.c,col*R.CW,0,R.CW,R.CH,x-R.ox*px,y-R.oy*py,R.CW*px,R.CH*py);if(lit)N12.glint(ctx,R,col,lit,fl,x-R.ox*px,y-R.oy*py,R.CW*px,R.CH*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.CW,0,R.CW,R.CH,x-R.ox*px,y-R.oy*py,R.CW*px,R.CH*py)}}
+  ctx.imageSmoothingEnabled=sm;ctx.restore();if(ground&&contact&&!old&&!R.mark&&R.pads[col]?.length){const soil=ground.soil,grass=soil===0;
     /* on grass the blades follow the light of the place, so they are a strip of their own */
     const A=BAKE?strip(R,'o'+soil,dw,dh,(g,k)=>N12.soles(g,R,k,0,0,dw,dh,ground,place,grass?1:3)):null,B=BAKE&&grass?strip(R,'g',dw,dh,(g,k)=>N12.soles(g,R,k,0,0,dw,dh,ground,place,2)):null;
     if(A&&(B||!grass)){putStrip(ctx,A,col,dx,dy);if(B){const a=ctx.globalAlpha;ctx.globalAlpha=a*(.52+.23*ground.light);putStrip(ctx,B,col,dx,dy);ctx.globalAlpha=a}}

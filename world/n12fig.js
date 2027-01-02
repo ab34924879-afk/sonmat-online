@@ -72,18 +72,17 @@ R.named=name=>names.has(name);
 const palette=(c,a)=>'rgba('+c.join(',')+','+a+')';
 // Single cached contact, naturally coloured by each material. Keep the centre under the sole.
 const spots=new Map(),laidSpots=new Map(),BAKE=!/[?&]figbake=0\b/.test(location.search);
-/* figbake (world/figclear.js): the three layers of one contact as one picture, per region and height (two of the steps between them are in plain pixels) */
-function laidSpot(p,w,h){
- const k=p.id+'|'+(h<4?Math.round(h*4)/4:h<12?Math.round(h):Math.round(h/3)*3);let c=laidSpots.get(k);if(c)return c;
- if(laidSpots.size>160)laidSpots.clear();
- const q=+k.split('|')[1]||.25;c=document.createElement('canvas');c.width=158;c.height=88;const g=c.getContext('2d');
+/* figbake (world/figclear.js): the three layers of one contact as one picture for each region, so that a crowd shares it */
+function laidSpot(p){
+ let c=laidSpots.get(p.id);if(c)return c;
+ const q=7;c=document.createElement('canvas');c.width=158;c.height=88;const g=c.getContext('2d');
  // 1 unit = half the width or height of the widest layer. x from -1 to 1.46, y from -1.5 to 1.25
- g.scale(64,32);g.translate(1.02,1.5);g.scale(1/w,1/q);R.touch(g,p,0,w/1.38,q/1.38,0,true);
- laidSpots.set(k,c);return c
+ g.scale(64,32);g.translate(1.02,1.5);g.scale(1/40,1/q);R.touch(g,p,0,40/1.38,q/1.38,0,true);
+ laidSpots.set(p.id,c);return c
 }
 R.touch=(g,p,x,w,h,z,raw)=>{
  if(BAKE&&!raw&&z<1){
-  const W=w*1.38,H=h*1.38,c=laidSpot(p,W,H),a=g.globalAlpha;
+  const W=w*1.38,H=h*1.38,c=laidSpot(p),a=g.globalAlpha;
   if(z>0)g.globalAlpha=a/(1+.067*z);
   g.drawImage(c,x-1.02*W,z-1.5*H,W*158/64,H*88/32);g.globalAlpha=a;return
  }
@@ -257,14 +256,14 @@ R.lighting=(p,x,y,N,T,O,noise,night,time,level)=>{
 // One reusable surface for all nearby sprites. No per-frame pixel readback.
 let shine;
 R.glint=(g,R0,col,lit,mirror,x,y,w,h)=>{
- const W=R0.W,H=R0.H;if(W>384||H>384)return;
+ const W=R0.CW||R0.W,H=R0.CH||R0.H,ox=R0.ox||0,oy=R0.oy||0,w0=R0.W,h0=R0.H;if(W>384||H>384)return;
  if(!shine){shine=document.createElement('canvas');shine.width=shine.height=128}
  if(W>shine.width)shine.width=W;if(H>shine.height)shine.height=H;
  const s=shine.getContext('2d');
  s.globalCompositeOperation='source-over';s.clearRect(0,0,W,H);
  s.drawImage(R0.c,col*W,0,W,H,0,0,W,H);
  const side=lit.side*(mirror?-1:1);
- const f=s.createLinearGradient(W*(.5+.35*side),H*(lit.low?.81:.3),W*(.5-.21*side),H*(lit.low?.32:.86));
+ const f=s.createLinearGradient(ox+w0*(.5+.35*side),oy+h0*(lit.low?.81:.3),ox+w0*(.5-.21*side),oy+h0*(lit.low?.32:.86));
  const c='rgba('+lit.red+','+lit.green+','+lit.blue+',';
  f.addColorStop(0,c+'.22)');f.addColorStop(.38,c+'.095)');f.addColorStop(1,c+'0)');
  s.globalCompositeOperation='source-in';s.fillStyle=f;s.fillRect(0,0,W,H);

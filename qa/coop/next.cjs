@@ -23,7 +23,7 @@ async function main(){const host=arg('host','노트북'),memo=arg('memo','');let
   const logs=d.logs.slice();if(memo)logs.push({at:'',text:fs.readFileSync(memo,'utf8').replace(/^\uFEFF/,'')});const rows=table(d.body),st=play(rows,logs);if(!rows.length)throw Error('561의 표를 읽지 못했습니다');
   console.log('\n[지금]');for(const r of rows){const s=st.S.get(r.id);if(!s)continue;const old=s.state==='진행'&&s.at&&Date.now()-Date.parse(s.at)>72e5;console.log(' '+r.id+'  '+s.state+(old?' (2시간 넘게 소식 없음. 폰이 비었는지 보고 이어받아도 됨)':'')+'  '+r.what.slice(0,46)+(s.rest?'  | '+s.rest:''))}
   for(const w of st.warn)console.log(' 겹침! '+w);const L=pick(rows,st,host),ok=L.filter(r=>!r.wait.length);
-  console.log('\n['+host+'가 바로 할 것]');for(const r of ok.slice(0,3))console.log(' '+r.id+'  '+r.what+'  ('+r.room+(r.phones.length?', 폰 '+r.phones.join(' '):', 폰 없음')+', 바탕 '+r.base+')');if(!ok.length)console.log(' 없음. 아래 것을 미리 준비하세요');
+  console.log('\n[바로 할 것 · '+host+']');for(const r of ok.slice(0,3))console.log(' '+r.id+'  '+r.what+'  ('+r.room+(r.phones.length?', 폰 '+r.phones.join(' '):', 폰 없음')+', 바탕 '+r.base+')');if(!ok.length)console.log(' 없음. 아래 것을 미리 준비하세요');
   console.log('\n[미리 준비할 것]');for(const r of L.filter(r=>r.wait.length).slice(0,3))console.log(' '+r.id+'  '+r.what+'  ('+r.wait.join(', ')+')')}
 module.exports={table,play,pick};
 if(require.main===module)main().catch(e=>{console.error('멈춤: '+e.message);process.exitCode=1});

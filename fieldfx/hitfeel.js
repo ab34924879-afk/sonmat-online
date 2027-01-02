@@ -61,7 +61,14 @@ const LOOK={
   storm:{core:'240,230,255',glow:'160,120,255',spark:['220,205,255','150,170,255'],n:4,kb:2.5,g:300,arcs:2}};
 
 let VH=m=>((m.t&&m.t.h)||40)*.9;
-function pushSp(x,y,vx,vy,life,col,w,g){if(SP.length>=MAXSP)SP.shift();SP.push({x,y,vx,vy,t:0,life,col,w,g})}
+// Keep the most recent selected contact visible through its first flash.
+// The oldest ordinary effect still leaves first. Do not raise the cap.
+function room47(){
+  if(FX.length<MAXFX)return;
+  const i=FX.findIndex(f=>!f.focus47||f.t>=.1);
+  if(i>0)FX.splice(i,1);else FX.shift();
+}
+function pushSp(x,y,vx,vy,life,col,w,g,fresh41=false){if(SP.length>=MAXSP)SP.shift();SP.push({x,y,vx,vy,t:0,life,col,w,g,fresh41})}
 
 /* ---------- api ---------- */
 const H={};
@@ -77,7 +84,7 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
   /* B-113: a drawn blow lands where its blade is: the point of the drawn blade (its outer 18 px) nearest to the middle of the body */
   if(o.mv){const v=o.mv,tx=AX+v.tx,ty=AY+v.ty,q=cl(0,18,(tx-X)*v.bx+(ty-Y+h*.5)*v.by),px=tx-v.bx*q,py=ty-v.by*q;
     /* a body too small and low for the blade to reach on screen keeps the usual place */if(Math.hypot(px-X,py-Y+h*.5)<h*.5+16){cx=px;cy=py;if(v.thrust){dx=v.bx;dy=v.by}}}
-  if(FX.length>=MAXFX)FX.shift();FX.push({k:o.kind,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,thin:!!o.thin,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
+  room47();FX.push({k:o.kind,focus47:!!o.focus47,fresh41:o.fresh41,L,x:cx,y:cy,X,Y,dx,dy,t:0,life:L.burst?.26:.18,sc,crit:!!o.crit,boss,thin:!!o.thin,cs:o.cs|0,way:o.mv&&o.mv.x!=null?o.mv:null,h,seed:rnd()*1e3});
   /* a spot chosen by H.seen: the look is drawn behind the hero (H.back, index.html) */const B=o.spot,kx=dx,ky=dy;if(B){cx=B.x;cy=B.y;const F=FX[FX.length-1];F.x=cx;F.y=cy;F.bk=1;if(B.way)F.way=B.way;if(B.k){/* a short cut that stays on the trunk, its sparks thrown on along it */F.sc*=B.k;F.len=B.k;dx=B.way.x;dy=B.way.y}}
   const four=FOUR&&o.mv&&!o.mv.plain&&o.kind==='slash'?FOURS[o.cs&3]:null;if(four){const F=FX[FX.length-1],v=o.mv;F.four=four;F.at=o.at;F.life=four.life;F.v=v;const ln=o.ln||[0,0];/* the body leans into the blow (heroLunge), and the drawn blade with it */F.bl=[AX+v.tx+ln[0],AY+v.ty+ln[1]];
     /* which way each cut runs: the diagonal falls from the raised side in across the blade, the level one goes the way its blade does */
@@ -89,11 +96,11 @@ H.hit=function(m,o){bake();if(!FOUR&&o.mv&&o.mv.base)o.mv=null;const iso=o.iso,[
     /* sparks: a few along the cut, up and out for the heavy one, a tight cone ahead of the point for the thrust */
     const k=Math.round(four.n*(o.crit?1.6:1)*(boss?1.3:1)*(MOB?.75:1)*(lq>=2?.6:1));
     for(let i=0;i<k;i++){const a=four.id==0?Math.atan2(1,F.sg)+(rnd()-.5)*.7:four.id==1?(F.sg<0?Math.PI-.35:.35)+(rnd()-.5)*.5:four.id==2?-Math.PI/2+(i&1?1:-1)*(.75+rnd()*.5):Math.atan2(v.by,v.bx)+(rnd()-.5)*.6,q=four.sv*(.7+rnd()*.6);
-      pushSp(cx+(four.id==2?(i&1?4:-4):four.id==1?F.sg*12*sc:0),cy+(four.id==2?6:four.id==1?5:0),Math.cos(a)*q,Math.sin(a)*q,.14+rnd()*.12,four.sp[i&1],1+rnd()*.7,four.id==2?620:260)}}
+      pushSp(cx+(four.id==2?(i&1?4:-4):four.id==1?F.sg*12*sc:0),cy+(four.id==2?6:four.id==1?5:0),Math.cos(a)*q,Math.sin(a)*q,.14+rnd()*.12,four.sp[i&1],1+rnd()*.7,four.id==2?620:260,o.fresh41)}}
   /* sparks thrown out along the blow, in a cone */
   let n=Math.round(L.n*(o.crit?1.6:1)*(boss?1.3:1)*(MOB?.75:1)*(lq>=2?.6:1));
   if(!four)for(let i=0;i<n;i++){const a=Math.atan2(dy,dx)+(rnd()-.5)*(L.burst?6.28:L.stab?.8:1.9),v=(L.burst?70:120)+rnd()*(L.burst?110:170);
-    pushSp(cx,cy,Math.cos(a)*v,Math.sin(a)*v-(L.g<0?30:25),.16+rnd()*.16,L.spark[i&1],1.1+rnd()*.9,L.g);if(B)SP[SP.length-1].bk=1}
+    pushSp(cx,cy,Math.cos(a)*v,Math.sin(a)*v-(L.g<0?30:25),.16+rnd()*.16,L.spark[i&1],1.1+rnd()*.9,L.g,o.fresh41);if(B)SP[SP.length-1].bk=1}
   /* push: small monsters fly a bit more, big ones less; a boss only shudders */
   const sz=h<34?1.35:h>84?.6:1,A=boss?0:L.kb*sz*(o.crit?1.5:1)*(MOB?1.3:1);/* b455: a phone shows the field smaller, so the push travels a little further there */KB.set(m,{t0:clk,dx:kx,dy:ky,A,sh:boss?1.6:1.2,dead:false,hold:L.hold||0,ph:L.ph?L.ph*(MOB?1.3:1):PH});
   return o.crit?(boss?.07:.05):0};
@@ -102,11 +109,11 @@ H.die=function(m,iso){bake();const k=KB.get(m),[X,Y]=iso(m.x,m.y),h=cl(16,120,VH
   const A=(m.t&&m.t.boss)?4:cl(12,24,h*.34);const dk=m.dk||1;KB.set(m,{t0:clk,dx,dy,A,sh:0,dead:true,dk});/* b450: far enough that the falling body clears the hero's legs and blade */
   /* b455: the body first holds the blow for 60 ms (the kill reads as a hit, then a knock-back), slides, and leaves two short drag marks on the ground
      along the slide, so the direction of the last blow and how far it threw the body read even on a phone at 1x with no outline. The dust lands where the body stops. */
-  if(FX.length>=MAXFX)FX.shift();FX.push({k:'scrape',x:X,y:Y,dx,dy,A,t:0,life:.75,w:cl(4,12,h*.12)});
-  if(FX.length>=MAXFX)FX.shift();FX.push({k:'dust',x:X+dx*A,y:Y+dy*A*.75,t:dk>1?-.3*dk:-.2,life:dk>1?.6:.5,r:cl(14,dk>1?72:60,h*(dk>1?.5:.42))});
+  room47();FX.push({k:'scrape',x:X,y:Y,dx,dy,A,t:0,life:.75,w:cl(4,12,h*.12)});
+  room47();FX.push({k:'dust',x:X+dx*A,y:Y+dy*A*.75,t:dk>1?-.3*dk:-.2,life:dk>1?.6:.5,r:cl(14,dk>1?72:60,h*(dk>1?.5:.42))});
   const n=MOB?4:6;for(let i=0;i<n;i++){const a=rnd()*6.283,v=40+rnd()*60;pushSp(X+Math.cos(a)*6,Y-4,Math.cos(a)*v+dx*40,Math.sin(a)*v*.4-70-rnd()*50,.35+rnd()*.2,i&1?'200,180,150':'150,130,110',1.6,380)}};
 /* boss slam / leap landing / nova: a ground shockwave */
-H.quake=function(x,y,r,iso,big){const[X,Y]=iso(x,y);if(FX.length>=MAXFX)FX.shift();FX.push({k:'quake',x:X,y:Y,t:0,life:big?.6:.45,r:r*(big?40:34),big:!!big,seed:rnd()*1e3})};
+H.quake=function(x,y,r,iso,big){const[X,Y]=iso(x,y);room47();FX.push({k:'quake',x:X,y:Y,t:0,life:big?.6:.45,r:r*(big?40:34),big:!!big,seed:rnd()*1e3})};
 /* render offset for a monster (screen px): the push and the shudder; null when at rest */
 H.off=function(m){const k=KB.get(m);if(!k)return null;const t=clk-k.t0;
   if(k.dead){const u=Math.min(1,Math.max(0,t-HOLD)/(.28*(k.dk||1))),e=1-(1-u)*(1-u)*(1-u),j=t<HOLD?Math.sin(t*120)*1.1:0;return[k.dx*k.A*e+j,k.dy*k.A*e*.75]}
@@ -163,9 +170,33 @@ function drawFour(ctx,f){const T=f.four,s=f.sc*(f.boss?1.1:1),t=f.t,L=T.len*s,W=
 
 H.back=()=>FX.some(f=>f.bk)||SP.some(p=>p.bk);
 /* bk: only what lies behind the hero (true) or only the rest */
-H.draw=function(ctx,dt,lq,bk){bk=!!bk;if(!bk)clk+=dt;if(!FX.length&&!SP.length)return;bake();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+// A new impact was born during this update. The time spent waiting for the
+// frame before the hit must not consume its bright first pose or move its
+// sparks ahead of the blade. Advance normally after the first paint.
+function step41(item,dt){
+  if(!item.fresh41)return dt;
+  item.fresh41=false;
+  return Math.min(dt,1/120);
+}
+// Prepare the two existing blade reflections on quiet frames. FX2.cut
+// populates its own tint cache. No readbacks, new downloads or combat events.
+let prepared47=0,pending47=false,next47=0;
+function warm47(){
+  if(prepared47>=2||pending47||clk<next47||!window.FX2?.b||!window.requestIdleCallback)return;
+  pending47=true;next47=clk+.25;
+  window.requestIdleCallback(deadline=>{
+    pending47=false;
+    if(document.hidden||FX.length||SP.length||!window.FX2?.b||deadline.timeRemaining()<2)return;
+    try{
+      const c=mk(72,36),g=c.getContext('2d');
+      FX2.cut(g,12,16,60,16,1,0,1,1,prepared47===1,1);
+      prepared47++;
+    }catch{prepared47=2}
+  });
+}
+H.draw=function(ctx,dt,lq,bk){bk=!!bk;if(!bk)clk+=dt;if(!FX.length&&!SP.length){if(!bk&&prepared47<2&&window.SPACE?.on)warm47();return}bake();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   if(FOUR)for(let i=FX.length-1;i>=0;i--){const f=FX[i],b=f.four&&f.at&&f.at();if(b){/* while the contact picture is up, the flash of the thrust sits exactly on its drawn point */if(f.four.id==3&&b.k==4){f.x=b.x+b.bx*2;f.y=b.y+b.by*2}bare(ctx,b,f.four.id);break}}
-  for(let i=FX.length-1;i>=0;i--){const f=FX[i];if(!!f.bk!==bk)continue;f.t+=dt;if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i];if(!!f.bk!==bk)continue;f.t+=step41(f,dt);if(f.t>=f.life){FX.splice(i,1);continue}if(f.t<0)continue;const u=f.t/f.life;
     if(f.k=='dust'){ctx.globalCompositeOperation='source-over';const e=1-(1-u)*(1-u),R=f.r*(.5+.7*e);ctx.strokeStyle=`rgba(120,104,84,${.45*(1-u)})`;ctx.lineWidth=5*(1-u)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.38,0,0,6.283);ctx.stroke();
       ctx.fillStyle=`rgba(90,78,64,${.18*(1-u)})`;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.8,R*.3,0,0,6.283);ctx.fill();continue}
     if(f.k=='scrape'){ctx.globalCompositeOperation='source-over';const v=Math.min(1,Math.max(0,f.t-HOLD)/.28),e=1-(1-v)*(1-v)*(1-v),L=f.A*e,al=.55*(u<.6?1:1-(u-.6)/.4);if(L<1)continue;
@@ -206,7 +237,7 @@ H.draw=function(ctx,dt,lq,bk){bk=!!bk;if(!bk)clk+=dt;if(!FX.length&&!SP.length)r
     if(f.boss&&u<.9){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;const R=(18+26*u)*s;ctx.strokeStyle=`rgba(110,96,80,${.35*(1-u/.9)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.X,f.Y,R,R*.36,0,0,6.283);ctx.stroke()}}
   /* sparks: short streaks along their flight, with gravity (embers float up) */
   ctx.globalCompositeOperation='lighter';
-  for(let i=SP.length-1;i>=0;i--){const p=SP[i];if(!!p.bk!==bk)continue;p.t+=dt;if(p.t>=p.life){SP.splice(i,1);continue}p.vy+=p.g*dt;p.vx*=1-3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.t/p.life;
+  for(let i=SP.length-1;i>=0;i--){const p=SP[i];if(!!p.bk!==bk)continue;const ds=step41(p,dt);p.t+=ds;if(p.t>=p.life){SP.splice(i,1);continue}p.vy+=p.g*ds;p.vx*=1-3*ds;p.x+=p.vx*ds;p.y+=p.vy*ds;const a=1-p.t/p.life;
     ctx.globalAlpha=a;ctx.strokeStyle=`rgb(${p.col})`;ctx.lineWidth=p.w;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.024,p.y-p.vy*.024);ctx.stroke()}
   ctx.restore()};
 

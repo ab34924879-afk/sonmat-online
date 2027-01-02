@@ -1321,10 +1321,10 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
-<script src="mobmove.js"></script><script src="mobsize.js"></script>
+<script src="mobmove.js"></script><script src="mobsize.js"></script><script src="world/crowd.js?v=761g"></script><script src="world/spacemeta.js?v=761g"></script><script>window.ORCA_DEFAULT=3</script><script src="world/orca.js?v=761g"></script><script src="world/flow24.js?v=761g"></script><script src="world/space.js?v=761g"></script>
 <script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=750"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=713"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
-<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=747"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
+<script src="fieldfx/fieldfx.js?v=690"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=750"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=761g"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=747"></script><script src="fieldfx/hitfeel.js?v=761g"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=760"></script><script src="fieldart/fieldart.js?v=748"></script>
 <script src="sprite/walkcalm.js?v=465"></script><script src="sprite/shadowx.js?v=458"></script><script src="sprite/herobox.js?v=2"></script><script src="sprite/staff2.js?v=594"></script><script src="sprite/squireatk.js?v=601"></script><script src="sprite/hero-sprites.js?v=601"></script>
@@ -8557,7 +8557,7 @@ function npcBodyHit(x,y,r,x0=x,y0=y){
 function free(x,y,r,mob,x0=x,y0=y){if(!mob&&npcBodyHit(x,y,r,x0,y0))return false;if(!mob&&(DGATE.hit(x,y,r)||USTAIR.hit(x,y,r)))return false;if(!mob&&USTAIR.ok(x,y))return true;if(mob&&r===.3&&dk1On(y))r=.26;/* 1층: 주인공이 들어가는 틈은 몬스터도 들어감 (맞지 않는 숨을 자리가 없게) */const dk=dk1On(y);if(dk&&dk1Rock(x,y)&&!dk1Open(x,y))return false;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){if(dk&&dk1Rock(x+a,y+b)?!dk1Open(x+a/2,y+b/2)/* 난간과 벽에는 발이 닿을 만큼 바싹 */:solid(x+a,y+b)&&(!dk||solid(x+a/2,y+b/2)))return false;if(mob&&town(x+a,y+b))return false}if(!OBSTON)return true;if(NEWDAWN&&!DLAY&&NEWTOWN.propsHit?.(x,y,r))return false;return !roundObjectHit(x,y,r)}
 const dk1Edge=(x,y)=>dk1On(y)&&[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].some(([a,b])=>{const i=Math.floor(x+a),j=Math.floor(y+b);return i<0||j<0||i>=N||j>=N||T[id(i,j)]==CAVE});
 const POSTS=new Set([7,12,16,17]),postNear=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(POSTS.has(O[id((x|0)+a,(y|0)+b)]))return true;return false};
-function move(e,dx,dy,r,mob){if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
+function move(e,dx,dy,r,mob){if(e===P&&!mob&&window.SPACE&&SPACE.on&&!SPACE.raw){SPACE.hero(dx,dy,r,SPACE.own||0);return}if(e===P&&!mob&&NEWDAWN&&!DLAY&&NEWTOWN.cover.move(e,dx,dy,r,(x,y,r,mob)=>free(x,y,r,mob,e.x,e.y),!!P.mv))return;if(e===P&&!mob&&window.SHOPW&&SHOPW.steer)[dx,dy]=SHOPW.steer(dx,dy);if(e===P&&!mob&&window.HOMES)[dx,dy]=HOMES.steer(dx,dy);const x0=e.x,y0=e.y;if(free(e.x+dx,e.y,r,mob,e.x,e.y))e.x+=dx;if(free(e.x,e.y+dy,r,mob,e.x,e.y))e.y+=dy;
   if(e===P&&!mob&&dy<0&&e.y===y0&&!DLAY){const sx=DGATE.ease(x0,y0,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
   /* 돌다리: heading across but caught on the end of a parapet, the hero sidesteps onto the path */
   if(e===P&&!mob&&dy&&e.y===y0&&!DLAY&&window.SBRIDGE){const sx=SBRIDGE.steer(x0,y0,dx,dy);if(sx&&free(x0+sx,y0,r,mob,x0,y0)){e.x=x0+sx;return}}
@@ -9070,7 +9070,7 @@ const BAL_MPR={wis:w=>w>=19?4:w>=17?3:w>=15?2:1,town:1,pot:w=>P.cls=='knight'?2:
    each other, so there the gap grows (meleeF, up to x1.9: about the old gap). */
 const MELEE_STOP=.5;
 const BAL_RANGE={bow:6.4,spell:7.6,sight:1.2,melee:.78,meleeAny:1.35};const MELEE_FMAX=1.9;
-const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (melee depends on the screen direction); with no m the old all-round reach */const rangeP=m=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):m?BAL_RANGE.melee*meleeF(P,m):BAL_RANGE.meleeAny},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
+const rangeUp=e=>e>=7?Math.min(1.6,(e-6)*.2):0;/* rangeP(m): reach towards m (melee depends on the screen direction); with no m the old all-round reach */const rangeP=m=>{const k=wKind(),b={bow:BAL_RANGE.bow}[k];return b?b+rangeUp(enhK(INV.eq.w))+(k=='bow'&&P.cls=='elf'&&P.buffs&&P.buffs.some(x=>x.kind=='sight'&&x.t>0)?BAL_RANGE.sight:0):m?Math.max(BAL_RANGE.melee*meleeF(P,m),window.SPACE&&SPACE.on?SPACE.contact(m):0):BAL_RANGE.meleeAny},/* attack intervals from the classic action tables (frames x 40 ms): dagger 0.84 s, one-hand sword 0.88 s, two-hand 1.0 s, bow 0.96 s, directed spell 0.96 s */
   atkCdP=()=>{const k=wKind(),it=IT(INV.eq.w),A=BAL_ASPD;return(k=='bow'?A.bow:k=='staff'?A.staff:it&&it.dagger?A.dagger:it&&it.hands==2?A.two:A.one)/(P.spdMul||1)/(1+aspdUp(enhK(INV.eq.w))/100)};
 /* exp: quadratic up to level 4, then doubles every level from level 5 */
 /* exp curve, max level 50: up to Lv4 quadratic, then the next level needs x2 per level up to Lv10, x3 per level Lv11-15, x1.5 per level Lv16-50.
@@ -9706,9 +9706,10 @@ function writeHero(hero){
   }
   return false
 }
+let inCombat47=false,falls47=null;
 function save(){if(SLOT==null)return false;let saved=false;const DU=window.DUEL&&DUEL.keep/* in a duel the save keeps the HP, MP and buffs from before it. Not named DK: that is the dungeon entrance the save position below needs */;try{if(TAB.lost)return false;const hero=({hot:P.hot,tsk:P.tsk,hotV2:1,learn:P.learn,lv:P.lv,xp:GROW.save(P.lv,P.xp),hp:P.dead?0:Math.max(1,Math.round((DU||P).hp)),mp:Math.max(0,Math.round((DU||P).mp)),gold:P.gold,pot:P.pot,pot0:P.pot0||0,pot2:P.pot2||0,pot3:P.pot3||0,mpot:P.mpot,tp:P.tp,ret:P.ret,store:storeOut(),lost:P.lost||[],ticket:(P.ticket||0)+(P.voy&&!P.voy.air&&!P.voy.sail?1:0),aticket:(P.aticket||0)+(P.voy&&P.voy.air&&!P.voy.sail?1:0),gender:P.gender,nm:P.nm,cls:P.cls,tut:P.tut>0?P.tut:undefined,clsLv:P.clsLv||0,hpA:P.hpA||[],hpF:P.hpF,hpP:P.hpP.length?P.hpP:undefined,enh:P.enh,aenh:P.aenh,wsafe:P.wsafe,asafe:P.asafe,benh:P.benh,baenh:P.baenh,jenh:P.jenh,bjenh:P.bjenh,jsafe:P.jsafe,spot:P.spot,spot0:P.spot0||0,bpot:P.bpot||0,anti:P.anti||0,grad:P.grad||0,potTip:P.potTip||undefined,gradP:P.gradP||P.raft&&P.raft.first?1:undefined,bmk:window.BOSSMARK?BOSSMARK.out(P.bmk):undefined,pace:window.PACE?PACE.out():undefined,buffs:(DU||P).buffs,inv:INV,wv:4,pos:P.raft?{x:P.raft.x1,y:P.raft.y1}:P.dead?(s=>({x:s.x,y:s.y}))(reviveSpot()):P.voy?voyPos():DLAY==2?{x:TE.x+3.4,y:TE.y+3.4}:DLAY==4?{x:FCE.x+1.2,y:FCE.y+2.8}:DLAY==3?{x:SE.x+2.6,y:SE.y+2.4}:DLAY?{x:DK.x+2.6,y:DK.y+.6}:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),fx:+P.fx.toFixed(3),fy:+P.fy.toFixed(3),hm:window.HOMES&&HOMES.inside()?HOMES.inside().k:undefined/* 집 안에서 저장했으면 그 집 (world/homes.js) */}});if(!writeHero(hero))return false;saved=true;TAB.wrote(hero);if(ACCT)CLOUD.mark()}catch(e){}try{if(typeof setName=='function')setName()}catch(e){}return saved}
 
-let atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
+let MVN=0,atkSeq=0,mPress=null,mOnce=null,groundHold=false,holdPos={x:0,y:0},frameDt=.016,camFX=null,camFY=0,mobHold=null,target=null,hover=null,started=false,time=0,camX=0,camY=0,zone='',clickFx=null;
 const floats=[],drops=[],parts=[];
 /* distance to a monster is measured to the edge of its body, so big monsters can be reached (and reach) from a little farther */
 /* melee gap factor by screen direction: 1 side by side, 1.25 along a tile axis, 1.9 straight above or below */
@@ -9717,7 +9718,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)-(window.MOBR&&a&&b?(b.t&&b.type&&!
 
 /* ---------- log & toast ---------- */
 /* u: the uid behind another player's chat line, so the line can be tapped (b523) */
-function log(msg,col,cl,u){msg=tchT(msg);const d=document.createElement('div');d.textContent=msg;if(u)d.dataset.u=u;if(col)d.style.color=col;if(cl)d.className=cl;LOGQ.push(d);if(!(window.SPSPR&&SPSPR.log))logOut();else if(!logT){const w=150-(performance.now()-logAt);if(w<=0)logOut();else logT=setTimeout(logOut,w)}}
+function log(msg,col,cl,u){msg=tchT(msg);const d=document.createElement('div');d.textContent=msg;if(u)d.dataset.u=u;if(col)d.style.color=col;if(cl)d.className=cl;LOGQ.push(d);if(!(window.SPSPR&&SPSPR.log)){if(falls47)falls47.log=true;else logOut()}else if(!logT){const w=150-(performance.now()-logAt);if(w<=0)logOut();else logT=setTimeout(logOut,w)}}
 /* lines go up at most every 0.15 s on phones (B-134): an area spell writes many at once, and each one had the page laid out and the box painted again */
 const LOGQ=[];let logT=0,logAt=-1e9;function logOut(){logT=0;logAt=performance.now();const Q=LOGQ.splice(0),L=$('log'),D=$('dkLog'),near=D&&D.scrollHeight-D.scrollTop-D.clientHeight<40;for(const d of Q)L.appendChild(d);while(L.children.length>(document.body.classList.contains('touch')?7:5))L.firstChild.remove();
   if(D){for(const d of Q)D.appendChild(d.cloneNode(true));while(D.children.length>120)D.firstChild.remove();if(near)D.scrollTop=D.scrollHeight}}
@@ -9743,9 +9744,10 @@ const proj=[],eproj=[],hitFx=[];var shake=0;var flashT=0;
 /* line of sight: hunting-ground walls, gate posts and buildings stop attacks and shots */
 function sightBlock(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=N||j>=N)return true;const q=id(i,j),o=O[q];/* b274: the fire island's ring walls (and cave rock) also block attacks; help spells on allies ignore this */if(o==34)return mWallAt(x,y);if(NEWDAWN&&!DLAY&&NEWTOWN.cover.hit(x,y,1))return true;return o==24||o==26||o==9||o==10||T[q]==CAVE&&!dk1Open(x,y)}
 function los(ax,ay,bx,by){const L=Math.hypot(bx-ax,by-ay),n=Math.ceil(L/.18);for(let k=1;k<n;k++){const u=k/n;if(sightBlock(ax+(bx-ax)*u,ay+(by-ay)*u))return false}return true}
+const openTo=(x,y)=>!(window.SPACE&&SPACE.on)||los(x,y,P.x,P.y),shotStop=(x,y)=>!(window.SPACE&&SPACE.on)&&solid(x,y)||sightBlock(x,y);
 function blockedMsg(){if(time-(P._blk||-9)>1.5){P._blk=time;float(P.x,P.y,'벽에 막혀 있어요','#ddd')}}
 function wallPuff(x,y){for(let k=0;k<6;k++)parts.push({x,y,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,z:18,vz:20,t:0,life:.3,col:'#d8c8a0'})}
-function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(!q.past&&Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.ms)MSHOT.hit(q,time,P.hp>=h0);if(q.k=='sting'&&window.FX2)FX2.splash((q.fx-q.fy)*HW,(q.fx+q.fy)*HH);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>(q.k=='sting'?.78:1.1)/* a sting flies 7 tiles, the rest 9.9 */||solid(q.x,q.y)||sightBlock(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
+function stepEProj(dt){for(let i=eproj.length-1;i>=0;i--){const q=eproj[i];q.t+=dt;if(q.m.dead&&window.FEEL2&&FEEL2.e){/* its owner is dead and it can no longer hurt: fade out */if((q.gone=(q.gone||0)+dt)>.12){eproj.splice(i,1);continue}}if(q.fx!=null){const sp=9*dt;q.x+=q.fx*sp;q.y+=q.fy*sp;q.vx=q.fx;q.vy=q.fy;if(!q.past&&Math.hypot(P.x-q.x,P.y-q.y)<.45&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,q.k=='sting'?.9:.8,q.k=='bolt'||q.k=='fbolt'?1:0);if(q.ms)MSHOT.hit(q,time,P.hp>=h0);if(q.k=='sting'&&window.FX2)FX2.splash((q.fx-q.fy)*HW,(q.fx+q.fy)*HH);if(q.k=='sting'&&!P.dead){P.dot={t:4,acc:0,dps:Math.max(2,Math.round(q.m.t.atk*.08)),m:q.m}}eproj.splice(i,1)}else if(q.t>(q.k=='sting'?.78:1.1)/* a sting flies 7 tiles, the rest 9.9 */||shotStop(q.x,q.y))eproj.splice(i,1);continue}const ex=P.x-q.x,ey=P.y-q.y,L=Math.hypot(ex,ey);q.vx=ex/(L||1);q.vy=ey/(L||1);const sp=10*dt;
   if(L<=sp+.2&&!q.k.includes('bolt')&&!P.dead&&!town(P.x,P.y)&&!q.m.dead&&MOBMISS.roll(q.m)){/* 빗나간 화살은 옆으로 스쳐 지나감 */MOBMISS.show();const a=Math.atan2(ey,ex)+(R()<.5?-.16:.16);q.fx=Math.cos(a);q.fy=Math.sin(a);q.past=1;q.t=.8;continue}if(L<=sp+.2||q.t>2||P.dead||town(P.x,P.y)){if(L<=sp+.2&&!P.dead&&!town(P.x,P.y)&&!q.m.dead){const h0=P.hp;hurt(q.m,1,q.k=='bolt'||q.k=='fbolt'?1:0,1)/* 빗나감은 위에서 이미 정함 */;if(q.ms)MSHOT.hit(q,time,P.hp>=h0)}eproj.splice(i,1);continue}q.x+=q.vx*sp;q.y+=q.vy*sp;if(sightBlock(q.x,q.y)){wallPuff(q.x,q.y);eproj.splice(i,1)}}}
 function faceTo(m){const dx=m.x-P.x,dy=m.y-P.y;P.fx=dx-dy;P.fy=(dx+dy)/2}
 /* guards are only hit on purpose: auto-targeting, area attacks and chained procs skip them unless they are already fighting you */
@@ -9782,9 +9784,34 @@ function skQTick(dt){const q=P.skQ;if(!q)return;q.t-=dt;if(q.t<=0||q.m.dead||tar
 function pickT(rg,strict){if(target&&!target.dead){if(dist(P,target)<=rg){if(los(P.x,P.y,target.x,target.y))return target;blockedMsg();return false}if(strict&&skQueue(target))return false;float(P.x,P.y,'사거리 밖','#ddd');return false}return null}
 /* B-113: ten blows at a time, 3 cuts, 3 backhands, 2 overheads, 2 thrusts, shuffled until no blow follows itself */
 let MIXB=[],MIXL=-1;function mixNext(){if(!MIXB.length){const b=[0,0,0,1,1,1,2,2,3,3];for(let t=0;t<400;t++){for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[9]!==MIXL&&b.every((v,i)=>!i||v!==b[i-1]))break}MIXB=b}return MIXL=MIXB.pop()}
+/* ?space=: the way to the picked monster is shut by others: the one in the way is struck first, until it falls; the pick stays */
+/* ?space=: something stands between the hero and the picked monster (owner's review, 2026-12-25). First a way round the bodies is looked for (SPACE.heroWay). Only when there is none at all, and only while the order to attack the picked one holds, the monster that shuts the way and is itself after the hero is struck. The picked one stays picked: as soon as a way opens the hero takes it. Melee only */
+/* Its order once more (owner's review of 2026-12-25, the sixth): a way once chosen is kept, and looked for anew only when somebody has settled on it. Each time that happens the gap is remembered and costs more for a while.
+   The rule stays: while there is a way, nobody else is struck. One narrow exception can be tried (SPACE.K.detour:5; 0, off, is the default: over 88 rounds it saved half a second, within the error, and cost one more blow at others): the way round is more than five tiles longer than the straight one, or it has been shut twice already and is still more than a tile and a half longer. Then the one in the way is struck, if it is after the hero and in reach */
+let WAYO=null;const wayO=m=>{if(!WAYO||WAYO.m!==m||time-WAYO.t>12||time<WAYO.t){WAYO={m,t:time,n:0};SPACE.unshut()}return WAYO},wayCut=(m,x,y)=>{const o=wayO(m);o.n++;o.t=time;SPACE.shut(x,y,8)},wayFar=(m,L)=>{const K=SPACE.K;if(!K.detour||!L||!L.length)return false;const x=SPACE.wayLen(L)-Math.max(0,dist(P,m)-rangeP(m));return x>K.detour||wayO(m).n>1&&x>K.again};
+let WAYB=null,WAYG=null,WAYN=0,WAYS=0,WAYE=0;const wayShut=t=>{if(WAYN>time&&WAYN-time<9)return;WAYN=time+6;float(P.x,P.y,t||'길이 막혀 앞의 몬스터를 공격해요','#ddd')};
+/* R26: somebody of the ring has fallen while the hero walks round the others: the shorter way that has come free is taken, not the long one walked to its end. heroWay plans with walls, bodies and the last step in sight, so a wall behind a free first step is no way.
+   Half a tile and a fifth shorter at least, twice for one way at most: no going to and fro. ?r26way=0: as before */
+const WAY26=!/[?&]r26way=0\b/.test(location.search);let WAYFN=-1,WAYFT=-9;function wayNew(m){const w=WAYG;if(!WAY26||!w||!(time-WAYFT<1.2&&time>=WAYFT)||(w.sw|0)>1||w.nx>time&&w.nx-time<1)return false;w.nx=time+(w.fine?.4:.2);
+  const rr=rangeP(m)-.15;let L=SPACE.heroWay(m,rr),fine=0;if(w.fine&&(!L||!L.length)){L=SPACE.heroWay(m,rr+.1,3);fine=1}if(!L||!L.length)return false;const a=SPACE.wayLen(w.L),b=SPACE.wayLen(L);if(b>a-.5||b>a*.8)return false;SPACE.stat.wayNew=(SPACE.stat.wayNew||0)+1;WAYG={m,L,fine,t0:time,d:dist(P,m),max:4+b,nx:w.nx,sw:(w.sw|0)+1};return true}
+function wayB(m){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'||!m||m.dead){WAYG=null;return WAYB=null}if(SPACE.falls!==WAYFN){WAYFN=SPACE.falls;WAYFT=time}const ok=b=>!b.dead&&!b.pk&&b.st=='chase'&&!calm(b)&&layOf(b)==layOf(P)&&dist(P,b)<=rangeP(b)-.05&&los(P.x,P.y,b.x,b.y);
+  let cut=null;/* on its way round. Held up again without having come nearer: that way is no good, it is not tried again for a while */
+  if(WAYG){if(WAYG.m!==m||time<WAYG.t0||time-WAYG.t0>(WAYG.max||6))WAYG=null;else if(!(WAYG.ck>time)&&(WAYG.ck=time+.2,cut=SPACE.wayCut(WAYG.L,m))){wayCut(m,cut[0],cut[1]);WAYG=null}else if(wayNew(m)||!SPACE.held()||time-WAYG.t0<.8)return null;else{const near=WAYG.d-dist(P,m)<.4;let F=null;/* a corner of somebody it cannot get round on that way: once more by the hand's breadth, from where it stands now */if(near&&!WAYG.fine)F=SPACE.heroWay(m,rangeP(m)-.05,3);if(F&&F.length){WAYB=null;WAYG={m,L:F,fine:1,t0:time,d:dist(P,m),max:4+F.length*.2};return null}if(near){WAYS=time+1;const q=WAYG.L[0];if(q)wayCut(m,q[0],q[1])}WAYG=null}}
+  if(WAYS>time+3)WAYS=0;let again=WAYB&&WAYB.m===m&&ok(WAYB.b);const rr=rangeP(m)-.15;if(again&&!(WAYB.v>time&&WAYB.v-time<2)){/* is it still the one that shuts the way */WAYB.v=time+.3;again=SPACE.blockers(m,rr).includes(WAYB.b)}const by=(L,fine)=>{WAYB=null;WAYG={m,L,fine,t0:time,d:dist(P,m),max:fine?4+L.length*.2:4+SPACE.wayLen(L)};return null};let far=false;if(!again){WAYB=null;if(!SPACE.held()){/* somebody stands on the straight line: it sets out round him at once, not only when it has run into him and the others have closed in behind it */if(WAYE>time+1)WAYE=0;if((cut||time>=WAYE)&&dist(P,m)<8&&SPACE.inway(m,rr)){WAYE=time+.5;const L=SPACE.heroWay(m,rr);if(L&&L.length>1){far=wayFar(m,L);if(!far||!FOES().some(o=>o!==m&&Math.abs(o.x-P.x)<3&&Math.abs(o.y-P.y)<3&&ok(o)&&(o.x-P.x)*(m.x-P.x)+(o.y-P.y)*(m.y-P.y)>.3*dist(P,o)*dist(P,m)))return by(L)}}if(!far)return null}}
+  if(!far&&time>=WAYS&&(!again||time>=WAYB.t||time<WAYB.t-2)){const L=SPACE.heroWay(m,rr);if(L&&!(far=wayFar(m,L)))return by(L);if(far){if(again)WAYB.t=time+.6}else{/* before a blow at anybody else: also by the hand's breadth */const F=SPACE.heroWay(m,rr+.1,3);if(F&&F.length&&!(far=wayFar(m,F)))return by(F,1);if(again)WAYB.t=time+.6}}
+  if(again){if(far)WAYB.ex=true;return WAYB.b}
+  let b=SPACE.blockers(m,rr)[0]||null;/* only the one that really stands in the way ahead. One that waits there and is not after the hero is not struck unasked, and nobody behind the hero is struck in its place */if(b&&!ok(b))b=null;if(b){WAYB={m,b,t:time+.6,ex:far,v:time+.3};wayShut(far?'돌아가는 길이 너무 멀어 앞의 몬스터를 공격해요':'')}else if(far){const L=SPACE.heroWay(m,rr);if(L)return by(L)}else if(time>=WAYS&&FOES().some(o=>o!==m&&!o.dead&&SPACE.touches(o)))wayShut('길이 막혔어요. 앞의 몬스터를 골라 주세요');/* what shuts the way is not after the hero: it is never struck unasked */return b}
+/* ?space=: caught on the corner of a wall on the way to the picked monster (B-155): it takes the tiles round the corner for a moment. WAYT: how long it has been held up */
+let WAYP=null,WAYW=null,WAYT=0,WAYD=-9,WAYQ=null,WAYQT=-9,WAYF=0,WAYFM=null,WAYR=null,WAYRN=0,WAYRT=-9;function wayP(m,dt){if(!(window.SPACE&&SPACE.on)||wKind()=='bow'&&los(P.x,P.y,m.x,m.y)&&dist(P,m)<=rangeP(m)){WAYP=null;return null}
+  if(WAYW){if(WAYW.m===m&&time<WAYW.t&&WAYW.t-time<2)return[P.x,P.y];WAYW=null}
+  if(WAYG&&WAYG.m===m&&WAYT>.6&&!WAYG.fine){/* it follows its way and yet stands at a wall: a corner between two points. Once more by the hand's breadth */WAYG=null;WAYT=0;const F=SPACE.heroWay(m,rangeP(m)-.15,3)||SPACE.heroWay(m,rangeP(m)-.15);if(F&&F.length)WAYG={m,L:F,fine:1,t0:time,d:dist(P,m),max:4+F.length*.2}}if(WAYG&&WAYG.m===m){const G=WAYG.L;while(G.length&&Math.hypot(G[0][0]-P.x,G[0][1]-P.y)<(WAYG.fine?.081:.16))G.shift();/* the last step is straight at it: the reach is not the same from every side */if(G.length>1||G.length&&(WAYG.fine||time-WAYD<2.5&&time>=WAYD||!los(P.x,P.y,m.x,m.y)||dist(P,m)>rangeP(m)+.4))return G[0];WAYG=null;if(G.length)WAYD=time/* if a corner holds it there, it goes to the very spot the next time */}
+  if(WAYP&&(WAYP.m!==m||(WAYP.t-=dt)<=0))WAYP=null;if(!WAYP){if(WAYT<.5||wayB(m))return null;/* it walks against a wall and gets nowhere: the fine map first (bodies and walls, quarter tiles), then the wide one, for a long wall; then the game's own */WAYT=0;let L=null;if(wKind()!='bow'){const r=rangeP(m)-.15,near=FOES().some(o=>o!==m&&!o.dead&&o.st=='chase'&&dist(P,o)<3.5)/* bodies may be what shuts the way: no long way round, up to them, and wayB does the rest */,go=(W,fine)=>{if(!W||!W.length)return null;WAYF=0;WAYG={m,L:W,fine,t0:time,d:dist(P,m),max:4+W.length*.2};return W[0]};/* by the hand's breadth, twice at most: then it is wedged where no blade gets to it */const fineW=()=>{if(WAYR!==m||time-WAYRT>15||time<WAYRT)WAYRN=0;WAYR=m;WAYRT=time;return++WAYRN>2?(SPACE.unwedge(m),null):SPACE.heroWay(m,r,3)};const w=go(SPACE.heroWay(m,r)||SPACE.heroWay(m,r,1))||!near&&dist(P,m)<4&&go(fineW(),1);if(w)return w;if(!near&&window.LANES&&LANES.unpin&&LANES.unpin(P)){P.mv={x:P.x,y:P.y};return null}/* wedged between rocks, no way out on foot */L=gridPath(P.x,P.y,m.x,m.y,14);if(L&&L.length<2)L=null;if(!L||!near&&WAYQ===m&&time-WAYQT<12&&time>=WAYQT){const w=go(SPACE.heroWay(m,r,2));if(w)return w;/* twice nothing within sixteen tiles: it cannot be walked to. The order to walk ends, the pick stays */if(!near&&(!los(P.x,P.y,m.x,m.y)||dist(P,m)>rangeP(m)+.1&&!FOES().some(o=>o!==m&&!o.dead&&dist(P,o)<1.6))/* one may see over the edge of a rock and yet not get there: it walked on the spot for good */){if(WAYFM!==m||time-WAYQT>12||time<WAYQT)WAYF=0;WAYFM=m;if(WAYF>0&&SPACE.comes(m)){if(SPACE.comes(m)>12)wayShut('벽 너머라 갈 수 없어요. 돌아오는 몬스터를 기다려요');/* it is on its way round to the hero: the hero waits for it with the order in hand, it does not march against the wall */WAYW={m,t:time+1.2};return[P.x,P.y]}if(++WAYF>1){WAYF=0;WAYN=0;wayShut('벽 너머라 걸어서 갈 수 없어요');atkStop();P.pend=null;P.mv={x:P.x,y:P.y}/* the walk of this very moment still reads it */;WAYP=WAYQ=null;return null}}}WAYQ=m;WAYQT=time;if(!L&&dist(P,m)<15){if(!los(P.x,P.y,m.x,m.y))wayShut('벽에 막혔어요. 돌아서 다가가 주세요');return null}}else L=gridPath(P.x,P.y,m.x,m.y,14);if(!L||L.length<2)return null;WAYP={m,L,t:2.5}}
+  while(WAYP.L.length&&Math.hypot(WAYP.L[0][0]-P.x,WAYP.L[0][1]-P.y)<.3)WAYP.L.shift();if(!WAYP.L.length){WAYP=null;return null}return WAYP.L[0]}
+/* ?space=: the very moment before a blow at somebody other than the picked one, everybody's place is looked at once more. Is there a way by now, however narrow, it is taken instead of the blow. Only after three ways that led nowhere within six seconds does it strike all the same */
+let WAYX=null;function wayLast(m){if(!(window.SPACE&&SPACE.on))return false;if(!WAYX||WAYX.m!==m||time-WAYX.t>6||time<WAYX.t)WAYX={m,t:time,n:0};if(WAYX.n>2)return false;const rr=rangeP(m)-.15;let L=SPACE.heroWay(m,rr)||SPACE.heroWay(m,rr+.1),fine=0;if(!L){L=SPACE.heroWay(m,rr+.1,3);fine=1}if(!L||!L.length||wayFar(m,L))return false;WAYX.n++;WAYB=null;WAYS=0;WAYG={m,L,fine,t0:time,d:dist(P,m),max:fine?4+L.length*.2:4+SPACE.wayLen(L)};return true}
 function doAttack(){
   if(!started||P.dead||P.atkCd>0||P.voy)return;
-  if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
+  if(target&&!target.dead&&dist(P,target)>rangeP(target)&&dist(P,target)<14){const b=wayB(target);if(b&&!wayLast(target)){const t=target;P.mv=null;P.pend=null;target=b;try{doAttack()}finally{target=t}return}if(P.pend!==target){P.mv={x:target.x,y:target.y};P.pend=target}return}
   /* b446: melee reach depends on the screen direction (rangeP(target)); the check above already uses it, so the hit check must too, or a target in reach but past the old all-round 1.35 got '사거리 밖' */
   const rg=rangeP(target&&!target.dead?target:null),kind=wKind();P.atkCd=atkCdP();atkSeq++;
   const m0=pickT(rg,false);if(m0===false&&kind=='bow'){P.atkCd=0;return}const m=m0||null;
@@ -9868,11 +9895,15 @@ function whiff(m){const df=m.t.def||0,lv=Math.max(1,m.t.lv|0),gl=R()<Math.min(.8
   else{/* clean miss: the blade cuts only air */SND.play('miss');for(let i=0;i<3;i++)parts.push({x:m.x+(R()-.5)*.3,y:m.y+(R()-.5)*.3,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:14+R()*10,t:0,life:.25,col:'rgba(230,240,255,.7)'})}}
 function hit(m,mult,sp,dk){if(P.voy)return;if(m.duel){if(los(P.x,P.y,m.x,m.y))DUEL.hit(m,mult,sp,dk);else blockedMsg();return}if(!los(P.x,P.y,m.x,m.y)){blockedMsg();return}if(window.KN5&&!sp)mult=KN5.third(mult,m,kn5E());if(!(sp&&P.cls=='mage')&&R()>hitChance(m)){whiff(m);return}
   const[da,db]=sp||wDice(m);let dmg=Math.round((da+Math.floor(R()*(db-da+1))+(sp?spellBonus():atkBonus()))*mult*(sp?1-mrCut(mobMR(m.t)):1))-(sp?0:Math.round(m.t.def/5))/* armour trims a little off each blow (classic damage reduction), it no longer swallows whole hits */;const crit=R()<CL().crit;if(crit)dmg=Math.round(dmg*1.5);if(nightUD(m))dmg=Math.round(dmg*UDN.def);dmg=Math.max(1,dmg);
-  m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
+  /* R40: mark only HP actually lost, after the accuracy and sight checks. */
+  if(m===target&&window.SPACE?.group40?.()&&dmg>0){
+    m._before40=m.hp;m._impact40=time;
+  }
+  m.hp-=dmg;if(window.TUT)try{TUT.ev('hit',m)}catch(e){}m.fl=.12;if(!m.t.boss)m.hs=.12;m.lastHit=Date.now();m.aggro=true;if(m.t.guard)for(const g of mobs)if(g.t.guard&&!g.dead&&Math.hypot(g.x-m.x,g.y-m.y)<9)g.aggro=true;SND.play('hit',{focus42:m===target&&dmg>0&&window.SPACE?.combat42?.(),crit,type:m.type,w:wKind(),h:mobH(m),wp:!sp&&window.FEEL2?FEEL2.wp(IT(INV.eq.w)):'',dx:m.x-P.x,dy:m.y-P.y,big:!!m.t.boss,slime:m.type=='slime'||m.type=='bslime'});m.st='chase';m.sw=0;
   
   /* no damage numbers on monsters: the HP bar tells it; a critical still flashes a short word */
   /* b446 타격감: the struck side gets a short cut, flare and sparks shaped by the weapon or spell, and the body is pushed back a few pixels (fieldfx/hitfeel.js; drawing only) */
-  let bkS=null;const np=parts.length;if(window.HITFEEL){const hk=sp?sp.hk||(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'||knBash()?'blunt':'slash';const sh=HITFEEL.hit(m,{ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,mv:hk=='slash'&&P.mix&&window.KSPR&&KSPR.mixBlow?KSPR.mixBlow({g:P.gender,cls:P.cls,eq:INV.eq},['sA','sB','sC','sE'][P.cs],(((P.hd??0)%8)+14)%8):null,ln:P.mix?heroLunge(.42):null,at:P.mix?heroBlade(atkSeq):null,lq:LQ,iso,spot:bkS=sp?null:backSpot(m,...iso(m.x,m.y)),thin:hk=='pierce'&&window.BOWFX?BOWFX.thin:0,wp:hk=='blunt'&&window.BASHFX&&BASHFX.ready()&&knBash()?'bash':hk=='blunt'&&window.MAGEFX&&MAGEFX.on(P,INV.eq)?MAGEFX.land(m):hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):hk=='frost'&&window.ICEFX&&ICEFX.ready()?'ice':''});if(sh)shake=Math.max(shake||0,sh)}
+  let bkS=null;const np=parts.length;if(window.HITFEEL){const hk=sp?sp.hk||(sp===SPDICE.bolt?'fire':sp===SPDICE.farrow?'flame':sp===SPDICE.thunder?'bolt':sp===SPDICE.brain?'storm':'fire'):wKind()=='bow'?'pierce':wKind()=='staff'||knBash()?'blunt':'slash';const sh=HITFEEL.hit(m,{focus47:m===target&&dmg>0&&window.SPACE?.combat42?.(),fresh41:m._impact40===time&&window.SPACE?.combat41?.(),ax:P.x,ay:P.y,kind:hk,crit,boss:!!m.t.boss,cs:P.cs,mv:hk=='slash'&&P.mix&&window.KSPR&&KSPR.mixBlow?KSPR.mixBlow({g:P.gender,cls:P.cls,eq:INV.eq},['sA','sB','sC','sE'][P.cs],(((P.hd??0)%8)+14)%8):null,ln:P.mix?heroLunge(.42):null,at:P.mix?heroBlade(atkSeq):null,lq:LQ,iso,spot:bkS=sp?null:backSpot(m,...iso(m.x,m.y)),thin:hk=='pierce'&&window.BOWFX?BOWFX.thin:0,wp:hk=='blunt'&&window.BASHFX&&BASHFX.ready()&&knBash()?'bash':hk=='blunt'&&window.MAGEFX&&MAGEFX.on(P,INV.eq)?MAGEFX.land(m):hk=='slash'&&window.FEEL2&&FEEL2.w?FEEL2.wp(IT(INV.eq.w)):hk=='frost'&&window.ICEFX&&ICEFX.ready()?'ice':''});if(sh)shake=Math.max(shake||0,sh)}
   else{for(let i=0;i<(crit?9:5);i++){const a=R()*6.283,v=2+R()*3;parts.push({x:m.x,y:m.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:18+R()*12,vz:40+R()*40,t:0,life:.25,ln:true,col:crit?'#ffe27a':'#fff6e0'})}hitFx.push({x:m.x,y:m.y,t:0,crit})}
   for(let i=0;i<(window.HITFEEL?3:5);i++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*3,vy:(R()-.5)*3,z:16+R()*10,t:0,life:.35,hb:1,col:({slime:'#9fe06a',bslime:'#ff9ad0',ashk:'#c8c4bc',ashm:'#b8a8ff',boar:'#d9a066',goblin:'#8ab84a',miner:'#e0b070',orc:'#a0c060',orcw:'#a0c060',lizard:'#b0c060',scorp:'#e06040',kscorp:'#ffd040',mummy:'#e8dcb0',bandit:'#d8b080',orca:'#a0c060',orcl:'#c8e070',dwarf:'#e0a070',zombie:'#8aa070',skull:'#90ffb0',skel:'#f0e8d0',wraith:'#b0c8ff',dknight:'#c090ff',gskel:'#e8dcb8',gsham:'#80f0d0',ggrd:'#a8b0a0',gwraith:'#a8e8ff',gking:'#ffd870',sgolem:'#b0aca0',rgolem:'#80d8ff',cgolem:'#c8a0ff',mgolem:'#ff8040',tgolem:'#ffd080',lslime:'#ff7030',salam:'#ff9040',fspirit:'#ffc060',ogolem:'#8a60b0',flord:'#ff5020'})[m.type]||'#c6f6ff'});
   if(bkS)for(let i=np;i<parts.length;i++)parts[i].bk=1;
@@ -9992,6 +10023,7 @@ const ISLEDROP={gold:0.6,
 const GFELL=[];function gearFell(who,k){if(GFELL.push([who,IT(k).name])==1)setTimeout(()=>{const L=GFELL.splice(0),n=L.length,w=L.every(q=>q[0]==L[0][0])?L[0][0]+'에게서 ':'',ga=s=>s+((s.charCodeAt(s.length-1)-0xAC00)%28?'이':'가');
   toast(w+(n>1?`${L[0][1]} 외 ${n-1}개가`:ga(L[0][1]))+' 나왔어요!',true,true);log(w+(n>4?L.slice(0,3).map(q=>q[1]).join(', ')+` 외 ${n-3}개가`:ga(L.map(q=>q[1]).join(', ')))+' 떨어졌습니다!','#E8DEC5');SND.play('dropRare')},250)}
 const RESPF=.5;function kill(m){
+  if(inCombat47)(falls47||(falls47=[])).push(m);
   if(window.TUT)try{TUT.ev('kill',m)}catch(e){}m.dead=true;m.act=null;m.jz=0;m.die=.6;m.dk=window.FEEL2&&FEEL2.d?FEEL2.fall(mobH(m),m.t.boss):1;if(window.HITFEEL)HITFEEL.die(m,iso);m.resp=m.t.boss?m.t.resp:m.t.resp*RESPF;if(m.t.boss)bossKilled(m);SND.play('die',{type:m.type,h:mobH(m),dx:m.x-P.x,dy:m.y-P.y,slime:m.type=='slime'||m.type=='bslime',big:m.type=='ashk'||m.type=='kscorp'||m.type=='mummy'||m.type=='orcl'||m.type=='warden'||m.type=='orcw'||m.type=='dknight'||m.type=='zombie'||m.type[0]=='g'&&m.type!='goblin'});if(target==m)setTarget(null);
   const gx=GROW.xp(m.t,P.lv),px0=P.xp;P.xp=xpGain(gx);const pxg=P.lv<LVCAP?gx:P.xp-px0;if(window.SK40)SK40.kill(m);const dn0=drops.length;
   let g=m.t.gold[0]+Math.floor(R()*(m.t.gold[1]-m.t.gold[0]+1));const isle=ISLEDROP.row(m);if(isle&&g>0)g=Math.max(1,Math.floor(g*ISLEDROP.gold+R()));
@@ -10005,6 +10037,7 @@ const RESPF=.5;function kill(m){
     toast(m.t.name+'을(를) 쓰러뜨렸다!',true);for(let k=0;k<40;k++)parts.push({x:m.x,y:m.y,vx:Math.cos(k/40*6.28)*3.5,vy:Math.sin(k/40*6.28)*3.5,z:6,vz:70,t:0,life:1,col:k%2?'#ffd23f':'#fff3c0'})}
   /* b687 (B-264): the boss's own mark, and now and then its own gear */if(window.BOSSMARK)BOSSMARK.kill(m);
   /* B-153: every piece of gear on the ground gives the same notice and sound (no grades). Drops live on the player's own device */
+  if(window.SPACE&&SPACE.on)SPACE.fell(m,drops,dn0);/* felled at arm's length: its gold is within arm's length too */
   for(let i=dn0;i<drops.length;i++)if(drops[i].k=='item'&&!CONS[drops[i].it])gearFell(m.t.name,drops[i].it);
   log(`${m.t.name}을(를) 쓰러뜨렸습니다.${pxg>0?` 경험치 +${fmtN(pxg)}`:''}`);
   const lvB=P.lv;while(P.lv<LVCAP&&P.xp>=xpNext()){P.xp-=xpNext();P.lv++;if(P.lv==LVCAP)P.xp=Math.min(P.xp,xpNeed(LVCAP)-1);SND.play('lvlUp');if(!P.dead){P.hp=maxHp();P.mp=maxMp()}/* a spell still falling can bring a level to a fallen hero, not life */lvFx();log(`레벨 ${P.lv}! 공격력 ${atkTxt()}, 최대 체력 ${maxHp()}`,'#ffd23f');if(P.lv==LVCAP)log(`지금 열린 최고 레벨 ${LVCAP}에 도달했어요!`,'#9fe0ff');if(P.lv>=CLS_LV&&P.cls=='squire'){log(`레벨 ${CLS_LV} 달성! 이제 전직할 수 있어요. 이름 패널의 전직 버튼이나 V 키를 누르세요.`,'#9fe0ff');setTimeout(openCls,900)}
@@ -10028,7 +10061,7 @@ MSK.sboss=['charge','slam','nova','summon'];
 const MSK_LV=20,mobNoSk=m=>!m.t.boss&&(m.t.lv||1)<=MSK_LV;const MINION={iqueen:'fcguard',bogel:'bogm',sboss:'skull',dlord:'skel2',wwalpha:'wwolf',orcl:'orc',kscorp:'scorp',gking:'gskel',tgolem:'sgolem',flord:'fspirit'};
 const TELE=[];
 function skRange(k,dp){return k=='charge'?dp>2&&dp<6.5:k=='leap'?dp>1.8&&dp<6.5:k=='slam'?dp<1.7:k=='poison'?dp<1.25:k=='mark'||k=='volley'?dp<7.5:k=='rock'?dp>1.2&&dp<7:k=='sting'?dp>.7&&dp<5.5:k=='nova'?dp<3:k=='summon'}
-function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false)}
+function knock(m,f){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;if(window.SPACE)SPACE.thrown=1;for(let k=0;k<6;k++)move(P,dx/L*f/6,dy/L*f/6,.25,false);if(window.SPACE)SPACE.thrown=0}
 /* 레벨업 이펙트 (LVFX): a clean golden rise around the hero, about 1.8 s.
    ground: a soft pool of light and two thin waves rolling out over the ground
    column: a slim beam shoots up from the feet and thins away
@@ -10093,7 +10126,7 @@ function mobSkill(m,dp,dt){
   const a=m.act;
   if(!a){m.skCd=(m.skCd??(2+R()*3))-dt;if(m.skCd>0||!MSK[m.type]||mobNoSk(m))return false;
     const ok=MSK[m.type].filter(k=>skRange(k,dp)&&(k!='summon'||mobs.filter(x=>x.tmp&&x.owner==m&&!x.dead).length<3));if(!ok.length)return false;
-    const k=ok[Math.floor(R()*ok.length)];m.skCd=(m.t.boss?3.2:5.5)*(m.enr?.65:1)+R()*3;
+    const k=ok[Math.floor(R()*ok.length)];if((k=='leap'||k=='rock')&&window.SPACE&&SPACE.on&&!SPACE.turn(m,k,mobs,o=>MSK[o.type]&&MSK[o.type].includes(k))){/* enough of them are at it: it waits for its turn */m.skCd=.4+R()*.6;return false}m.skCd=(m.t.boss?3.2:5.5)*(m.enr?.65:1)+R()*3;
     const A={k,t:0,sx:m.x,sy:m.y,tx:P.x,ty:P.y,hit:false};m.act=A;
     if(k=='charge'){const dx=P.x-m.x,dy=P.y-m.y,L=Math.hypot(dx,dy)||1;A.dx=dx/L;A.dy=dy/L;A.len=Math.min(7,L+1.2);A.tx=m.x+A.dx*A.len;A.ty=m.y+A.dy*A.len;/* B-136: told by an aura on the body for 1 s instead of a mark on the ground */if(!(A.lg=A.wind=window.FX2&&FX2.wind(k,m.type))){A.wind=.6;TELE.push({m,k:'line',x:m.x,y:m.y,x1:A.tx,y1:A.ty,w:.55,t:0,dur:.6})}}
     else if(k=='leap'){A.wind=.35;A.air=.55;A.r=m.t.boss?2:1.5;TELE.push({m,k:'circ',x:P.x,y:P.y,r:A.r,t:0,dur:.9})}
@@ -10107,15 +10140,16 @@ function mobSkill(m,dp,dt){
   a.t+=dt;const ex=P.x-m.x,ey=P.y-m.y;if(a.k!='charge')m.face=(ex-ey)>=0?1:-1;
   const done=()=>{m.act=null;for(let i=TELE.length-1;i>=0;i--)if(TELE[i].m==m)TELE.splice(i,1)};
   if(a.k=='charge'){if(a.t<a.wind){m.lunge=.3;/* a long windup keeps its aim on the hero and locks it .6 s before the dash, as long as the short one gave to step aside */if(a.lg&&a.t<a.wind-.6){const L=dp||1;a.dx=ex/L;a.dy=ey/L;a.len=Math.min(7,L+1.2);a.tx=m.x+a.dx*a.len;a.ty=m.y+a.dy*a.len}return true}const sp=10*dt,L=Math.hypot(a.tx-m.x,a.ty-m.y);
-    if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;move(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),.3,true);m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
-    if(!a.hit&&dist(m,P)<.95){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
-  if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const u=Math.min(1,(a.t-a.wind)/a.air);m.x=a.sx+(a.tx-a.sx)*u;m.y=a.sy+(a.ty-a.sy)*u;m.jz=Math.sin(u*Math.PI)*(m.t.boss?60:42);
-    if(u>=1){m.jz=0;if(solid(m.x,m.y)||town(m.x,m.y)){m.x=a.sx;m.y=a.sy}if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5);knock(m,.8)}shake=Math.max(shake||0,m.t.boss?.22:.13);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time))){if(window.HITFEEL)HITFEEL.quake(a.tx,a.ty,a.r,iso,!!m.t.boss);ring(a.tx,a.ty,a.r,'#c8b090',14)}SND.play('die',{big:true,mob:m});done()}return true}
-  if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r){hurt(m,a.k=='nova'?1.8:1.3,a.k=='nova'?1:0);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);if(!(window.MGRND&&MGRND.burst(m,m.x,m.y,a.r,time))){if(window.HITFEEL)HITFEEL.quake(m.x,m.y,a.r,iso,!!m.t.boss||a.k=='nova');ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13)}m.lunge=1;done();return true}
+    if(L<.2||a.t>a.wind+.9){done();return true}const ox=m.x,oy=m.y;mobMv(m,a.dx*Math.min(sp,L),a.dy*Math.min(sp,L),'charge');m.lunge=1;if(R()<.6)parts.push({x:m.x,y:m.y,vx:(R()-.5),vy:(R()-.5),z:2,vz:8,t:0,life:.4,col:'#b8a888'});
+    if(!a.hit&&(dist(m,P)<.95||window.SPACE&&SPACE.on&&SPACE.touches(m))){a.hit=true;hurt(m,1.4);knock(m,1.1);shake=Math.max(shake||0,.1)}if(m.x==ox&&m.y==oy)done();return true}
+  if(a.k=='leap'){if(a.t<a.wind){m.jz=0;return true}const l_=window.SPACE&&SPACE.on?SPACE.land(m,a):null/* may keep it up a little longer (a.air), when somebody stands where it was to come down */,u=Math.min(1,(a.t-a.wind)/a.air),lx=l_?l_.lx:a.tx,ly=l_?l_.ly:a.ty;m.x=a.sx+(lx-a.sx)*u;m.y=a.sy+(ly-a.sy)*u;m.jz=(l_&&SPACE.high(a))??Math.sin(u*Math.PI)*(m.t.boss?60:42);
+    if(u>=1){m.jz=0;if(!(l_&&m._sp&&m._sp.in)&&(solid(m.x,m.y)||town(m.x,m.y))){m.x=a.sx;m.y=a.sy}}
+    /* the blow falls when the mark said so, also when the body comes down a moment later */if(!a.hit&&a.t>=a.wind+(a.air0||a.air)){a.hit=true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(m.x,m.y)){hurt(m,1.5);knock(m,.8)}shake=Math.max(shake||0,m.t.boss?.22:.13);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time))){if(window.HITFEEL)HITFEEL.quake(a.tx,a.ty,a.r,iso,!!m.t.boss);ring(a.tx,a.ty,a.r,'#c8b090',14)}SND.play('die',{big:true,mob:m})}if(u>=1)done();return true}
+  if(a.k=='slam'||a.k=='nova'){if(a.t<a.wind)return true;if(dp<a.r&&openTo(m.x,m.y)){hurt(m,a.k=='nova'?1.8:1.3,a.k=='nova'?1:0);knock(m,a.k=='nova'?1.4:.6)}shake=Math.max(shake||0,a.k=='nova'?.24:.12);if(!(window.MGRND&&MGRND.burst(m,m.x,m.y,a.r,time))){if(window.HITFEEL)HITFEEL.quake(m.x,m.y,a.r,iso,!!m.t.boss||a.k=='nova');ring(m.x,m.y,a.r,a.k=='nova'?'#f0b878':'#c8b090',a.k=='nova'?22:13)}m.lunge=1;done();return true}
   if(a.k=='rock'){if(a.t<a.wind+a.fly){if(a.t<a.wind&&R()<.25)parts.push({x:m.x+(R()-.5)*.8,y:m.y+(R()-.5)*.8,vx:0,vy:0,z:4,vz:30,t:0,life:.45,col:'#a89878'});return true}
-    if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time)))ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
+    if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&openTo(a.tx,a.ty)){hurt(m,1.4);knock(m,.5)}shake=Math.max(shake||0,m.t.boss?.2:.12);if(!(window.MGRND&&MGRND.burst(m,a.tx,a.ty,a.r,time)))ring(a.tx,a.ty,a.r,'#b8aa90',14);for(let k=0;k<7;k++)parts.push({x:a.tx+(R()-.5)*.8,y:a.ty+(R()-.5)*.8,vx:(R()-.5)*2,vy:(R()-.5)*2,z:6,vz:40+R()*50,t:0,life:.55,col:R()<.5?'#8a7a64':'#5e5448'});SND.play('die',{big:true,mob:m});done();return true}
   if(a.k=='sting'){if(a.t<a.wind){m.shot=.4;if(R()<.3)parts.push({x:m.x,y:m.y,vx:0,vy:0,z:30,vz:20,t:0,life:.35,col:'#9ae04a'});return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of(m.t.boss?[-.22,0,.22]:[0]))eproj.push({x:m.x,y:m.y,m,t:0,k:'sting',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play('bow',{mob:m});done();return true}
-  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r){hurt(m,1.5,1);if(!P.dead){if(R()>=mrResist(mrP())){addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m,ns:'curse'});done();return true}
+  if(a.k=='mark'){if(a.t<a.wind)return true;if(Math.hypot(P.x-a.tx,P.y-a.ty)<a.r&&(!(window.SPACE&&SPACE.on)||openTo(a.tx,a.ty))){hurt(m,1.5,1);if(!P.dead){if(R()>=mrResist(mrP())){addBuff('curse',.7,3);float(P.x,P.y,'저주: 느려짐','#b89cff','sm')}}}if(!(window.MSHOT&&MSHOT.thorns(a.tx,a.ty,a.r,time))){ring(a.tx,a.ty,a.r,'#c4b4f0',13);for(let k=0;k<8;k++)parts.push({x:a.tx+(R()-.5)*.6,y:a.ty+(R()-.5)*.6,vx:0,vy:0,z:4,vz:70+R()*60,t:0,life:.6,col:'#d8c8ff'})}SND.play('zap',{mob:m,ns:'curse'});done();return true}
   if(a.k=='volley'){if(a.t<a.wind){m.shot=.4;return true}const L=Math.hypot(ex,ey)||1,b=Math.atan2(ey/L,ex/L);for(const da of[-.28,0,.28])eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow',fx:Math.cos(b+da),fy:Math.sin(b+da),vx:0,vy:0});SND.play(m.t.bolt?'zap':'bow',{mob:m});done();return true}
   if(a.k=='poison'){if(a.t<a.wind){m.lunge=.4;return true}m.lunge=1;if(dp<1.35){hurt(m,1.1);P.dot={t:4,acc:0,dps:Math.max(2,Math.round(m.t.atk*.08)),m}}done();return true}
   if(a.k=='summon'){if(a.t<a.wind){/* the dice are thrown either way, so the minions land where they always did */const dot=R()<.5&&{x:m.x+(R()-.5)*2,y:m.y+(R()-.5)*2,vx:0,vy:0,z:2,vz:40,t:0,life:.6,col:'#ffd080'};if(!(window.MGRND&&MGRND.call(m,a.t/a.wind,time))&&dot)parts.push(dot);return true}
@@ -10123,11 +10157,18 @@ function mobSkill(m,dp,dt){
       mobs.push({type:tp,t:T2,x,y,hx:x,hy:y,hp:T2.hp,st:'chase',wt:0,tx:x,ty:y,cd:1,fl:0,dead:false,die:0,resp:0,face:1,ph:R()*6,aggro:true,lunge:0,tmp:true,owner:m});if(!(window.MGRND&&MGRND.burst(m,x,y,.8,time,1)))ring(x,y,.8,'#ffd080',12)}
     float(m.x,m.y,'부하 소환!','#ffd080',true);done();return true}
   done();return false}
-function drawTele(){for(let i=TELE.length-1;i>=0;i--){const q=TELE[i];q.t+=frameDt;if(q.t>q.dur+.05||q.m.dead||q.m.st!='chase'){TELE.splice(i,1);continue}
+function drawTele(){let mark42=null;for(let i=TELE.length-1;i>=0;i--){const q=TELE[i];q.t+=frameDt;if(q.t>q.dur+.05||q.m.dead||q.m.st!='chase'){TELE.splice(i,1);continue}
   if(q.follow){q.x=q.m.x;q.y=q.m.y}const u=Math.min(1,q.t/q.dur),col=q.col||'235,100,72',pulse=.75+.25*Math.sin(time*18);
   /* warning marks (original look): the ground under the strike darkens and is scorched in, a bright front charges from the centre to the rim,
      a thin glowing rim with a slowly turning rune band, hairline cracks that open up, and a flash on the rim just before impact */
   if(q.sd==null)q.sd=Math.random()*1000;const late=u>.82?(u-.82)/.18:0;
+  // Coincident curses share one rim. Distinct centres, radii or timings
+  // still warn separately. Advance every timer and seed before comparing.
+  if(q.mark&&window.SPACE?.combat42?.()){
+    const p=mark42;
+    if(p&&p.x===q.x&&p.y===q.y&&p.r===q.r&&p.dur===q.dur&&p.t===q.t)continue;
+    mark42=q;
+  }
   if(q.k=='circ'){const[X,Y]=iso(q.x,q.y),rx=q.r*HW*1.414,ry=q.r*HH*1.414;if(q.mark&&window.MSHOT&&MSHOT.curse(ctx,q,X,Y,rx,u,q.t,time))continue;if(!q.mark&&window.MGRND&&MGRND.zone(ctx,q,X,Y,rx,u,q.t,time))continue;ctx.save();ctx.translate(X,Y);ctx.scale(1,ry/rx);
     let g=ctx.createRadialGradient(0,0,0,0,0,rx);const fa=Math.min(1,q.t/.18);ctx.globalAlpha=fa;g.addColorStop(0,`rgba(${col},.03)`);g.addColorStop(.72,`rgba(${col},.08)`);g.addColorStop(.95,`rgba(${col},.17)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,6.283);ctx.fill();
     const fr=rx*u;g=ctx.createRadialGradient(0,0,0,0,0,Math.max(1,fr));g.addColorStop(0,`rgba(${col},.03)`);g.addColorStop(.8,`rgba(${col},.11)`);g.addColorStop(.96,`rgba(255,210,180,${.2+.16*late})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,Math.max(1,fr),0,6.283);ctx.fill();
@@ -10156,9 +10197,11 @@ function gridPath(sx,sy,tx,ty,lim){const si=Math.floor(sx),sj=Math.floor(sy),ti=
   for(let h=0;h<qx.length;h++){const i=qx[h],j=qy[h];if(i==ti&&j==tj){const pts=[];let k=(j-oy)*W2+(i-ox);while(prev[k]!=-2){pts.push([k%W2+ox+.5,((k/W2)|0)+oy+.5]);k=prev[k]}return pts.reverse()}
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+a,nj=j+b,li=ni-ox,lj=nj-oy;if(li<0||lj<0||li>=W2||lj>=W2)continue;const k=lj*W2+li;if(prev[k]!=-1)continue;
       if(!(ni==ti&&nj==tj)&&!tPass(ni,nj))continue;if(a&&b&&(!tPass(i+a,j)||!tPass(i,j+b)))continue;prev[k]=(j-oy)*W2+(i-ox);qx.push(ni);qy.push(nj)}}return null}
+/* a monster moved by something other than its chase. With ?space= the place table is kept true, and roaming or going home does not lead through others; without it exactly the plain move */
+const mobMv=(m,dx,dy,why)=>{if(window.SPACE&&SPACE.on)SPACE.move(m,dx,dy,why);else move(m,dx,dy,.3,true)};
 function unstick(m){let best=null,bd=1e9;const ci=Math.floor(m.x),cj=Math.floor(m.y);
   for(let r=1;r<=3&&!best;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!=r)continue;const x=ci+a+.5,y=cj+b+.5;if(!free(x,y,.3,true)||RG[id(ci+a,cj+b)]!=RG[id(ci,cj)])continue;const d=Math.hypot(x-P.x,y-P.y)+Math.hypot(a,b)*.6;if(d<bd){bd=d;best={x,y}}}
-  if(best){for(let k=0;k<8;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:2,vz:30,t:0,life:.45,col:'#b8a888'});m.x=best.x;m.y=best.y}m.stuck=0;m.path=null;m.slide=null}
+  if(best){for(let k=0;k<8;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*1.5,vy:(R()-.5)*1.5,z:2,vz:30,t:0,life:.45,col:'#b8a888'});m.x=best.x;m.y=best.y;if(window.SPACE&&SPACE.on)SPACE.put(m,'fix')}m.stuck=0;m.path=null;m.slide=null}
 /* 1층의 굽은 난간과 기둥 사이로 들어간 주인공에게 가는 길. 칸 단위 길찾기는 이런 틈을 못 보므로, 몸이 지나는지 .3칸(못 찾으면 .15칸) 간격으로 직접 살핌.
    가까이에서 막혔을 때만, .15초에 한 마리만, 못 찾으면 2.5초 뒤에 다시. m.path에 넣고 true */
 let dk1PathT=-1;function dk1Path(m,spd){const dx=P.x-m.x,dy=P.y-m.y;if(DLAY!==1||Math.abs(dx)>4.5||Math.abs(dy)>4.5||m.dkT>time&&m.dkT<time+3||time>=dk1PathT&&time-dk1PathT<.15||!dk1Edge(P.x,P.y)&&!dk1Edge(m.x,m.y))return false;dk1PathT=time;
@@ -14326,7 +14369,7 @@ const nameW=v=>[...v].reduce((a,c)=>a+(/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c)?2:1),0)
 function cleanName(v){let o='',w=0;for(const c of (v||'').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,'')){const cw=/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c)?2:1;if(w+cw>12)break;o+=c;w+=cw}return o}
 const BADW=['시발','씨발','씨바','시바','씨팔','시팔','씹','썅','쌍놈','쌍년','ㅅㅂ','ㅆㅂ','ㅄ','병신','븅신','빙신','ㅂㅅ','좆','존나','졸라','ㅈㄴ','개새','개색','개쌔','개세끼','새끼','쌔끼','색기','ㅅㄲ','미친놈','미친년','미친새','ㅁㅊ','지랄','ㅈㄹ','염병','엠창','니미','느금','니애미','니엄마','애미','애비','창녀','걸레','보지','자지','섹스','등신','또라이','호로','후레','닥쳐','꺼져','엿먹','fuck','fuk','fck','shit','bitch','asshole','dick','pussy','cunt','bastard','nigger','nigga','faggot','slut','whore','porn','sex','wtf','stfu','ssibal','sibal','shibal','tlqkf','qudtls','whssk','tkdtlsrl','rotoRl'.toLowerCase()];
 const badName=v=>{const n=(v||'').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),n2=n.replace(/[0-9]/g,'').replace(/1/g,'i');return BADW.some(b=>n.includes(b)||n2.includes(b))||!!(window.CHATF&&CHATF.has(v))};
-function setName(){setLootText($('pname'),`${CL().t} ${P.nm||defName()}`);$('nameIn').placeholder=defName();const hide=!(P.lv>=CLS_LV&&P.cls=='squire');if(!LOOT14||$('clsBtn').hidden!==hide)$('clsBtn').hidden=hide;
+function setName(){if(falls47){falls47.name=true;return}setLootText($('pname'),`${CL().t} ${P.nm||defName()}`);$('nameIn').placeholder=defName();const hide=!(P.lv>=CLS_LV&&P.cls=='squire');if(!LOOT14||$('clsBtn').hidden!==hide)$('clsBtn').hidden=hide;
   renderTs()}
 $('nameIn').addEventListener('input',e=>{if(e.isComposing)return;const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});$('nameIn').addEventListener('compositionend',e=>{const v=cleanName(e.target.value);if(v!=e.target.value)e.target.value=v});
 /* class change at level 10 (CLS_LV): knight (swords), elf (bow, mid range), mage (short-range spells); ranged classes attack slower */
@@ -14352,7 +14395,22 @@ for(const c of['knight','elf','mage'])$('cp'+c).onclick=()=>pickCls(c);
 
 /* ---------- update ---------- */
 let lastZone='';const zSeen=new Set();
-function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){cancelSkillApproach()}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
+// Preserve every call to save(), XP, loot and the complete log, in order.
+// Collapse only repeated presentation work inside a single combat update.
+function update(dt){
+  if(!window.SPACE?.combat41?.()||inCombat47)return updateCore47(dt);
+  inCombat47=true;
+  try{return updateCore47(dt)}
+  finally{
+    const list=falls47;falls47=null;inCombat47=false;
+    if(list){
+      if(list.name)setName();
+      if(list.log)logOut();
+      if(list.length>1&&window.HITFEEL)window.MOBART?.fallGroup47?.(list,time);
+    }
+  }
+}
+function updateCore47(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){cancelSkillApproach()}try{skBufTick(dt)}catch(e){skBuf=null}try{bossTick(dt)}catch(e){}
   time+=dt;
   // player
   P.atkCd=Math.max(0,P.atkCd-dt);P.skCd=Math.max(0,P.skCd-dt);P.swingT=Math.max(0,P.swingT-dt);if(P.bnc>0)P.bnc=Math.max(0,P.bnc-dt);P.chopT=Math.max(0,(P.chopT||0)-dt);P.shotT=Math.max(0,P.shotT-dt);blowTick(dt);stepProj(dt);P.spinT=Math.max(0,P.spinT-dt);
@@ -14370,26 +14428,26 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){c
     /* b571: attack pressed with the stick held: once the stick is let go (within 1.5 s) the hero stands and keeps striking that monster, if it is still picked and in reach */
     if(atkNext){const q=atkNext;if((q.t-=dt)<=0||q.m.dead||target!==q.m)atkNext=null;else if(!manual){atkNext=null;if(!mobHold&&dist(P,q.m)<=rangeP(q.m)+.3&&los(P.x,P.y,q.m.x,q.m.y))atkLock(q.m,true)}}
     if(mOnce&&(mobHold!==mOnce.m||atkSeq>mOnce.n)){if(mobHold===mOnce.m&&!(mPress&&mPress.m===mobHold))mobHold=null;mOnce=null}
-    if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){P.mv={x:m.x,y:m.y};P.pend=m}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
+    if(mobHold){const m=mobHold;if(m.dead||dist(P,m)>14){mobHold=null;P.mv=null;P.pend=null}else{target=m;const inR=dist(P,m)<=rangeP(m)-.05&&los(P.x,P.y,m.x,m.y);if(manual){if(inR&&P.atkCd<=0){const f0=P.fx,f1=P.fy;doAttack();if(wKind()!='sword'){P.fx=f0;P.fy=f1}}}else if(!inR){const b=wayB(m);if(b){P.mv=null;P.pend=null;faceTo(b);if(P.atkCd<=0)doAttack()}else{P.mv={x:m.x,y:m.y};P.pend=m}}else{P.mv=null;P.pend=null;faceTo(m);if(P.atkCd<=0)doAttack()}}}
     if(blockUI()){sx=0;sy=0}
-    if(groundHold&&performance.now()>holdAt&&!mobHold&&!blockUI()){P.mv=toWorld(holdPos.x,holdPos.y);P.pend=null}
+    if(groundHold&&performance.now()>holdAt&&!mobHold&&!blockUI()){P.mv=toWorld(holdPos.x,holdPos.y);P.mv.own=MVN;P.pend=null}
     if(window.SHOPW)SHOPW.tick(dt);if(window.HOMES)HOMES.tick(dt);if(P.talk&&dist(P,P.talk)<(P.talk.inside?2.5:P.talk.kind=='hunt'?2.1:1.6)){const n=P.talk;P.talk=null;P.mv=null;openShop(n)}
     if(Math.abs(sx)+Math.abs(sy)>.05){P.mv=null;P.pend=null;P.talk=null;
       // screen dir -> tile dir (screen y is half-scale in iso)
       dx=sx+sy*2;dy=sy*2-sx;const L=Math.hypot(dx,dy);const s=Math.min(1,Math.hypot(sx,sy));dx=dx/L*s;dy=dy/L*s}
     else if(P.mv){
       if(P.pend){if(P.pend.dead){P.pend=null;P.mv=null}else{P.mv.x=P.pend.x;P.mv.y=P.pend.y}}
-      if(P.mv){let gw=DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y);const dw=DLAY===1&&!gw?DKWAY.way(P.mv.x,P.mv.y):null;if(dw)gw=dw;const ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
-        if(P.pend&&(gw?Math.hypot(P.mv.x-P.x,P.mv.y-P.y):L)<=rangeP(P.pend)-.1){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
+      if(P.mv){let gw=P.pend&&wayP(P.pend,dt)||(DLAY?USTAIR.way(P.x,P.y,P.mv.x,P.mv.y,!!(P.pend||P.skQ)):P.pend?null:DGATE.way(P.x,P.y,P.mv.x,P.mv.y));const dw=DLAY===1&&!gw?DKWAY.way(P.mv.x,P.mv.y):null;if(dw)gw=dw;const ex=(gw?gw[0]:P.mv.x)-P.x,ey=(gw?gw[1]:P.mv.y)-P.y,L=Math.hypot(ex,ey)||1;
+        if(P.pend&&(gw?Math.hypot(P.mv.x-P.x,P.mv.y-P.y):L)<=rangeP(P.pend)-(window.SPACE&&SPACE.on&&WAYT>.12?.01/* held up at a wall a hand's breadth short of where it likes to stand, and yet in reach: it strikes */:.1)){faceTo(P.pend);const m=P.pend;P.pend=null;P.mv=null;target=m;doAttack()}
         else if(dw===false){if(!P.pend&&!P.skQ)P.mv=null}/* 1층: 갈 수 있는 가장 가까운 곳에 닿음 */
-        else if(!dw&&L<(groundHold&&!(gw&&DLAY)?.35:.08))P.mv=null;else{dx=ex/L;dy=ey/L}}
+        else if(!dw&&L<(groundHold&&!(gw&&DLAY)?.35:.08)&&!(gw&&P.pend&&window.SPACE&&SPACE.on)/* a point on its way round, not the end of it */)P.mv=null;else{dx=ex/L;dy=ey/L}}
     }
     /* every class roots in place while swinging, loosing an arrow or casting a skill: no step, no slide, the move order resumes after.
        Moving skills (돌진) keep their own motion: DASH/KN take over below */
     if(P.shotT>0||P.swingT>0||window.DUEL&&DUEL.hold){dx=dy=0;P.vx=P.vy=0}
     KN.step(dt);if(window.SK40)SK40.step(dt);if(DASH.busy()||KN.busy()||window.SK40&&SK40.busy()){DASH.step(dt);P.vx=P.vy=0}else{const sp=moveSpeed(),kk=1-Math.exp(-dt*((dx||dy)?8:11));P.vx+=(dx*sp-P.vx)*kk;P.vy+=(dy*sp-P.vy)*kk;const spd=Math.hypot(P.vx,P.vy);
-      if(spd>.05){const ox=P.x,oy=P.y;move(P,P.vx*dt,P.vy*dt,.26,false);const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;
-        if(spd>1&&moved<.2&&P.mv&&!DKWAY.slow(dt)&&!P.pend)P.mv=null;
+      if(spd>.05){const ox=P.x,oy=P.y;if(window.SPACE)SPACE.own=dt;move(P,P.vx*dt,P.vy*dt,.26,false);if(window.SPACE)SPACE.own=0;const moved=Math.hypot(P.x-ox,P.y-oy)/dt;P.moving=moved>.35;WAYT=P.pend&&spd>1&&moved<.4?WAYT+dt:Math.max(0,WAYT-dt*2);
+        if(spd>1&&moved<.2&&P.mv&&!DKWAY.slow(dt)&&!P.pend&&!(window.SPACE&&SPACE.on&&SPACE.tapHeld(dt)))P.mv=null;
         /* b408: with drawn heroes the footstep sound and dust follow the drawn footfalls */const sk=window.KSPR&&KSPR.calm&&KSPR.has({g:P.gender,cls:P.cls,eq:INV.eq})?KSPR.stepK:11,st0=Math.floor(P.walk*sk/Math.PI);P.walk+=dt*moved/WALK_REF;const stp=P.moving&&Math.floor(P.walk*sk/Math.PI)!=st0;if(stp){const q=id(Math.floor(P.x),Math.floor(P.y));if(window.SYNSND)SYNSND.paved=T[q]==STONE&&!ISL[q]&&!PIERM[q]&&!PLKM[q]&&O[q]!=27&&O[q]!=9&&O[q]!=10;/* not planks, a shop floor or volcanic rock */if(window.SYNSND)SYNSND.ground=PIERM[q]||PLKM[q]||O[q]==27||O[q]==9||O[q]==10?'':T[q]==GR?'grass':T[q]==SAND?'sand':T[q]==SNOW||T[q]==FROST?'snow':'';SND.play('step',T[q]==STONE)}if(stp)for(let k=0;k<3;k++)parts.push({x:P.x+(R()-.5)*.15,y:P.y+(R()-.5)*.15,vx:(R()-.5)*.5,vy:(R()-.5)*.5,z:1,vz:14,t:0,life:.4,col:'#6a5a44'})}else if(!dx&&!dy){/* b712: only when nothing is pushed. A gentle push builds up speed over several frames; at 120 Hz one frame is too short to pass .05, so the hero did not start until the stick was pushed half way */P.vx=P.vy=0}
       if(dx||dy){const ta=Math.atan2((dx+dy)/2,dx-dy);let cur=Math.atan2(P.fy,P.fx);const df=((ta-cur+Math.PI*3)%(Math.PI*2))-Math.PI;cur+=df*Math.min(1,dt*12);P.fx=Math.cos(cur);P.fy=Math.sin(cur)}
       const lt=P.moving?Math.max(-1,Math.min(1,(P.vx-P.vy)/Math.max(1,sp)))*.07:0;P.lean+=(lt-P.lean)*Math.min(1,dt*10)}
@@ -14411,33 +14469,36 @@ function update(dt){if(window.KN5)KN5.tick(dt,kn5E());try{skQTick(dt)}catch(e){c
     if(ticks>0){dot.acc-=ticks;{const h=P.hp;P.hp=Math.max(1,P.hp-ticks*dot.dps);FALL.hit(dot.m,h-P.hp,1)}P.psnF=1;P.last=0}
     if(dot.t<=1e-9)P.dot=null}}
   for(let k=mobs.length-1;k>=0;k--)if(mobs[k].tmp&&(mobs[k].dead&&mobs[k].die<=0||mobs[k].owner.dead)){if(target==mobs[k])setTarget(null);mobs.splice(k,1)}
-  const PLAY=DLAY;
+  const PLAY=DLAY,CW=window.SPACE&&SPACE.on?SPACE:window.CROWD&&CROWD.on?CROWD:null;/* ?space=s|e (world/space.js), ?crowd=1 (world/crowd.js) */if(CW)CW.begin(mobs,dt);
   for(const m of mobs){if(m.pk)continue;
-    if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
+    if(m.dead){m.die=Math.max(0,m.die-dt/(m.dk||1));if(m.tmp)continue;m.resp-=dt;if(m.resp<=0&&!m.t.boss&&Math.hypot(P.x-m.hx,P.y-m.hy)>4){Object.assign(m,{dead:false,x:m.hx,y:m.hy,hp:m.t.hp,st:'idle',aggro:false,fl:0,wt:1});if(window.SPACE&&SPACE.on)SPACE.put(m,'spawn');if(window.HITFEEL)HITFEEL.reset(m);for(let k=0;k<10;k++)parts.push({x:m.x,y:m.y,vx:(R()-.5)*2,vy:(R()-.5)*2,z:2,vz:40,t:0,life:.6,col:'#cfe8ff'})}continue}
     if(m.t.guard){guardAI(m,dt);continue}
     /* monsters far from the player sleep until someone comes near: the wide field holds thousands */
-    if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56)continue;
+    if(m.st!='chase'&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>56&&!(m.st=='return'&&CW===window.SPACE&&CW))continue;/* one on its way home walks on to its place (space.js), else it would sleep half way */
     m.cd-=dt;m.fl-=dt;if(m.hs>0){m.hs-=dt;if(m.st=='chase'&&!m.dead&&!(m.ak>0))continue}m.lunge=Math.max(0,m.lunge-dt*4);if(m.ak>0){const pk=m.ak;m.ak=Math.max(0,m.ak-dt/.5);if(m.am==2&&pk>.62&&m.ak<=.62)m.lunge=1;if(m.am==1&&pk>.4&&m.ak<=.4&&m.t.boss)shake=Math.max(shake||0,.18)}m.ph+=dt;
     if(m.lay==null)m.lay=DLAY;const dp=m.lay===PLAY?dist(m,P):999,dh=Math.hypot(m.x-m.hx,m.y-m.hy);
-    if(m.st=='return'){const L=dh||1;move(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,.3,true);m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
+    if(m.st=='return'&&window.SPACE&&SPACE.on){if(m.lay!==PLAY)continue;/* on another floor: the ground under it is not loaded. */ /* it finds its way round what stands between, on foot (space.js) */m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(HOME29&&m.ak>0)continue;/* the blow that felled the hero is swung to its end with the feet where they are, then it turns and walks. That goes for one that is as good as home as well: it is not idle before the blow is done. ?r29home=0: as before, it slid off in the pose of the blow */const f=SPACE.home(m,m.t.spd*1.4*dt);if(dh<.4||f>1&&(dh<2.5||dh<4&&SPACE.taken(m))/* somebody stands on the very spot */){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null;if(HOME29){m.tx=m.x;m.ty=m.y}/* and it rests there: it does not walk off to where it was strolling before the fight */}continue}
+    if(m.st=='return'){const L=dh||1;mobMv(m,(m.hx-m.x)/L*m.t.spd*1.4*dt,(m.hy-m.y)/L*m.t.spd*1.4*dt,'home');m.hp=Math.min(m.t.hp,m.hp+m.t.hp*.5*dt);if(dh<.4||m.wt<-25){m.st='idle';m.wt=1.5;m.stuck=m.nr=0;m.path=null}m.wt-=dt;continue}
     if(started&&!P.dead&&m.aggro&&m.st!='chase')m.st='chase';
     if(m.st=='chase'){
       const hr=RG[id(Math.floor(m.hx),Math.floor(m.hy))];if(safe||hr&&RG[id(Math.floor(P.x),Math.floor(P.y))]!=hr){m.sw=(m.sw||0)+dt;if(m.sw>5){m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}}else m.sw=0;
       if(P.dead||dp>45){m.act=null;m.jz=0;m.st='return';m.aggro=false;m.wt=0;m.sw=0;continue}
       if(!safe&&(m.act||los(m.x,m.y,P.x,P.y))&&mobSkill(m,dp,dt)){if(m.shot)m.shot=Math.max(0,m.shot-dt);continue}
       const ex=P.x-m.x,ey=P.y-m.y;m.face=(ex-ey)>=0?1:-1;
-      const rr=m.t.ranged||MELEE_STOP*meleeF(m,P);if(dp>rr||!los(m.x,m.y,P.x,P.y)){if(mobChase(m,dt,dp)){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
-      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
+      const rr=window.R15FX&&CW&&!m.t.boss?0:m.t.ranged||MELEE_STOP*meleeF(m,P);const cw=CW&&!m.t.boss?CW.go(m,dt,dp):dp>rr&&!(m.t.boss&&window.SPACE&&SPACE.on&&SPACE.bossHit(m))/* body to body with the hero (space.js) */||!los(m.x,m.y,P.x,P.y)?1:0;if(cw===3){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}if(cw){const bx=m.x,by=m.y;/* where a boss stood: with ?space= it does not walk through the others */if(cw===1&&(mobChase(m,dt,dp)||m.t.boss&&window.SPACE&&SPACE.on&&SPACE.heavy(m,bx,by,dt))){m.act=null;m.st='return';m.aggro=false;m.wt=0;m.sw=0;m.path=null;continue}}
+      else if((m.stuck=0)||m.cd<=0&&!safe){m.cd=m.t.cd*(m.enr?.7:1)*(window.SPACE&&SPACE.on?SPACE.pace(m):1);m.am=m.am==null?Math.floor(Math.random()*3):(m.am+1+Math.floor(Math.random()*2))%3;m.ak=1;m.lunge=m.am==0?1:m.am==1?.5:.2;if(m.t.ranged){m.shot=.4;eproj.push({x:m.x,y:m.y,m,t:0,k:m.t.fire?'fbolt':m.t.bolt?'bolt':'arrow'});SND.play(m.t.bolt?'zap':'bow',{mob:m})}else{if(window.MATK&&MATK.atk)SND.play('mobA',{mob:m});hurt(m);if(m.t.boss){shake=Math.max(shake||0,.14);for(let k=0;k<8;k++)parts.push({x:P.x,y:P.y,vx:Math.cos(k/8*6.28)*2,vy:Math.sin(k/8*6.28)*2,z:2,vz:26,t:0,life:.4,col:'#c8ac80'})}}}
       else if(!safe)m._wu=time;/* in reach, waiting for its next blow: drawing only (fieldfx/feel2.js) */
       if(m.shot)m.shot=Math.max(0,m.shot-dt);
     }else{
+      if(dh>6&&m.wt<=dt&&!m.aggro&&window.SPACE&&SPACE.on){m.st='return';m.path=null;continue}
       m.wt-=dt;if(m.wt<=0){m.wt=2+R()*3;if(R()<.65){const a=R()*6.28,r=R()*2.5;m.tx=m.hx+Math.cos(a)*r;m.ty=m.hy+Math.sin(a)*r}}
-      const ex=m.tx-m.x,ey=m.ty-m.y,L=Math.hypot(ex,ey);if(L>.1){const s=m.t.spd*.45*dt/L,ox=m.x;move(m,ex*s,ey*s,.3,true);m.face=(ex-ey)>=0?1:-1;if(m.x==ox&&Math.abs(ey*s)>0&&m.y==m.y){}}
+      const ex=m.tx-m.x,ey=m.ty-m.y,L=Math.hypot(ex,ey);if(L>.1){const s=m.t.spd*.45*dt/L,ox=m.x;mobMv(m,ex*s,ey*s,'roam');m.face=(ex-ey)>=0?1:-1;if(m.x==ox&&Math.abs(ey*s)>0&&m.y==m.y){}}
     }
   }
+  if(CW)CW.end(dt);
   // drops
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;
-    if(!P.dead&&dist(P,d)<.65){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();if(d.k=='item'&&!CONS[d.it])CLOUD.soon();continue}
+    if(!P.dead&&dist(P,d)<(d.rch||.65)){if(d.k=='gold'){P.gold+=d.n;SND.play('coin');}else if(d.k=='item'){if(CONS[d.it]){CONS[d.it].add(1);}else{if(INV.bag.length>=BAG_MAX){if(!d.warn){d.warn=1;toast('가방이 가득 찼어요')}continue}INV.bag.push(d.it);}SND.play('pick');if(uiShown('invOv'))renderInv()}else if(d.k=='anti'){CONS.anti.add(d.n);SND.play('coin');renderHot()}else if(d.k=='mpot'||d.k=='spot'||d.k=='spot0'){const C=d.k=='mpot'?CONS.mp:d.k=='spot0'?CONS.spd0:CONS.spd;C.add(d.n);SND.play('coin');renderHot()}else{const g=d.g??1,Cn=CONS[g==1?'hp':g==0?'hp0':'hp'+g];Cn.add(d.n);SND.play('coin');renderHot()}drops.splice(i,1);save();if(d.k=='item'&&!CONS[d.it])CLOUD.soon();continue}
     if(d.t>60)drops.splice(i,1)}
   for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz){p.z+=p.vz*dt;if(!p.fl)p.vz-=120*dt}if(p.t>p.life)parts.splice(i,1)}
@@ -17131,9 +17192,13 @@ function drawPlayer(px,py,o){
 }
 /* b481 몬스터가 바라보는 방향: m._fa/_afa는 땅(월드) 좌표의 각도인데, 구운 3D 방향(yaw)과 그림 몬스터 줄(S·SW·W…)은 화면 기준 8방향이라
    그대로 반올림하면 45° 돌아간 쪽을 봄(바로 아래에서 때리는 몬스터가 등을 돌림). 화면 기준 각도(가로 x-y, 세로 (x+y)/2)로 바꿔 고름. 주인공·NPC와 같은 계산 */
+const HOME29=!/[?&]r29home=0\b/.test(location.search);
 function mobSD(fa){const c=Math.cos(fa),s=Math.sin(fa);return(Math.round(Math.atan2((c+s)/2,c-s)/(Math.PI/4))+16)%8}
 let mob3dOn=true;const M3MUL={scorp:.6,kscorp:.62,salam:.55,boar:1,slime:1.05,bslime:1.05,lslime:.8,bscorp:.62,thornw:1,ashh:1,fhound:.75};
-function mob3dFrame(m){if(!mob3dOn||!window.MOB3D||!window.HERO3D||HERO3D.broken||!heroOn||!MOB3D.has(m.type))return null;
+// Don't compile a throwaway model while a crowd's painted sheets arrive.
+// If loading is slow, use the existing 2D fallback after a short grace.
+function waitingArt41(m){return !m._f3&&window.SPACE?.combat41?.()&&window.MOBART?.known(m.type)&&!MOBART.ready(m.type)}
+function mob3dFrame(m){if(!mob3dOn||!window.MOB3D||!window.HERO3D||HERO3D.broken||!heroOn||!MOB3D.has(m.type)||waitingArt41(m))return null;
   const dx=m.x-(m._lx??m.x),dy=m.y-(m._ly??m.y),mv=Math.hypot(dx,dy);if(m._lt!==time){m._lt=time;m._lx=m.x;m._ly=m.y;if(mv>.002&&mv<1){m._fa=Math.atan2(dy,dx);m._mt=.15;m._wk=(m._wk||0)+mv*(m._fpt||(MOB3D.stride&&(m._fpt=MOB3D.stride(m.type,typeof HW!="undefined"?HW:32)))||6.5)}else m._mt=Math.max(0,(m._mt||0)-.016)}
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._fa=Math.atan2(P.y-m.y,P.x-m.x);
   const d=(mobSD(m._fa??Math.PI/2)+HDIR)%8;let an='idle',k=Math.floor(time*4+m.ph*3)%(MOB3D.MAN?MOB3D.MAN.idle:4);
@@ -17199,8 +17264,12 @@ if(window.HITFEEL)HITFEEL.vh(m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1))
 const mobH=m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1);
 function mobArt(m){if(!window.MOBART||!MOBART.known(m.type))return null;
   const dx=m.x-(m._alx??m.x),dy=m.y-(m._aly??m.y),mv=Math.hypot(dx,dy);
-  if(m._alt!==time){m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-.016)}
+  if(m._alt!==time){
+    // The walk-to-idle grace period is real game time, independent of display rate.
+    const elapsed=window.SPACE?.group40?.()&&m.st==='chase'&&m._alt!=null&&time>m._alt?time-m._alt:.016;
+    m._alt=time;m._alx=m.x;m._aly=m.y;if(mv>.002&&mv<1){m._afa=Math.atan2(dy,dx);m._amt=.15;m._awk=(m._awk||0)+mv*7}else m._amt=Math.max(0,(m._amt||0)-elapsed)}
   if(!m.dead&&(m.ak>0||m.st=='chase'&&mv<.002)&&!P.dead)m._afa=Math.atan2(P.y-m.y,P.x-m.x);
+  if(!m.dead&&window.SPACE&&SPACE.on){const a=SPACE.look(m);if(a!=null)m._afa=a}
   const fa=m._afa??(m.face<0?Math.PI*.75:Math.PI*.25),d=(mobSD(fa)+HDIR)%8;
   const H=mobH(m);m._ft=window.FEEL2&&FEEL2.t&&!m.dead?FEEL2.frame(m,time,H,mv>.002&&mv<1):null;/* ?feel=t: the attack frame follows the real blow */
   if(window.FX2&&FX2.v){const k=FX2.rear(m);if(k!=null)m._ft=k;else FX2.warm(m.type)}/* B-136: the tail rears before a sting (drawing only) */
@@ -17297,7 +17366,7 @@ const FRG3=FRS.has('G3')?{orc:1,goblin:1,slime:1,bslime:1}:null,FRF=FRS.has('F')
 /* the grass over a figure's feet (world/cover.js). x,y on tiles; the origin of the canvas is the foot */
 const CVCH=(x0,y0,x1,y1)=>{const cx=Math.floor((x0+OX)/GCH),cy=Math.floor(y0/GCH);if(Math.floor((x1+OX)/GCH)!=cx||Math.floor(y1/GCH)!=cy)return null;const t=GCK.get(gKey(cx,cy));if(!t||!t.c.width)return null;const k=T[id(((x0/HW+y0/HH)/2+(x1/HW+y1/HH)/2)/2|0,((y0/HH-x0/HW)/2+(y1/HH-x1/HW)/2)/2|0)];for(const[a,b]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]])if(T[id((a/HW+b/HH)/2|0,(b/HH-a/HW)/2|0)]!=k)return null;return{c:t.c,s:t.s,x:(x0+OX-cx*GCH)*t.s,y:(y0-cy*GCH)*t.s}};
 function footCover(x,y,r,low){if(!window.COVER||DLAY||x<0||y<0||x>=N||y>=N)return;const[a,b]=iso(x,y);COVER(ctx,a+camX+OX,b+camY,r,T[id(x|0,y|0)],DPR*ZM,low,(p,q,u,v)=>CVCH(p-OX,q,u-OX,v))}
-function drawMobArt(m,A){if(!DLAY&&MVIS.length>=12&&window.FIGS?.walkAfterDeath){if(m.dead)FIGS.walkAfterDeath();else if(!FIGS.walkStats||FIGS.walkStats.made+FIGS.walkStats.skipped<3){if(FIGS.walkStats)FIGS.walkTry(m,A,figZone,v=>!document.hidden&&!DLAY&&MVIS.includes(v))}}if(!DLAY&&MVIS.length>=12&&m.act&&!m.dead&&window.FIGS?.sightOffer&&((m.x-P.x)**2+(m.y-P.y)**2)<=12.25){FIGS.sightVisible??=v=>!document.hidden&&!DLAY&&MVIS.length>=12&&MVIS.includes(v);FIGS.sightOffer(m,A,figZone)}if(m.st=='chase'){if(window.MSHOT)MSHOT.warm(m,MSK[m.type]);if(window.MGRND)MGRND.warm(m,mobNoSk(m)?null:MSK[m.type])}const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
+function drawMobArt(m,A){if(window.CROWD&&CROWD.on)m._art=A;if(!DLAY&&MVIS.length>=12&&window.FIGS?.walkAfterDeath){if(m.dead)FIGS.walkAfterDeath();else if(!FIGS.walkStats||FIGS.walkStats.made+FIGS.walkStats.skipped<3){if(FIGS.walkStats)FIGS.walkTry(m,A,figZone,v=>!document.hidden&&!DLAY&&MVIS.includes(v))}}if(!DLAY&&MVIS.length>=12&&m.act&&!m.dead&&window.FIGS?.sightOffer&&((m.x-P.x)**2+(m.y-P.y)**2)<=12.25){FIGS.sightVisible??=v=>!document.hidden&&!DLAY&&MVIS.length>=12&&MVIS.includes(v);FIGS.sightOffer(m,A,figZone)}if(m.st=='chase'){if(window.MSHOT)MSHOT.warm(m,MSK[m.type]);if(window.MGRND)MGRND.warm(m,mobNoSk(m)?null:MSK[m.type])}const[X,Y]=iso(m.x,m.y),fl=m.fl>0,sc=A.sc;ctx.save();ctx.translate(X,Y);{const ko=window.HITFEEL&&HITFEEL.off(m);if(ko)ctx.translate(ko[0],ko[1])}
   figCast(m,m.x,m.y,A.im,A.sx,A.sy,A.w,A.h,-A.fx*sc,-A.fy*sc,A.w*sc,A.h*sc,A.flip,m.dead?Math.max(0,Math.min(1,(m.die-.3)/.25)):1);
   if(m.dead)ctx.globalAlpha*=Math.min(1,m.die/.22);
   else if(fl){const k=m.fl/.12;ctx.rotate(-(m.face||1)*.08*k);ctx.scale(1+.04*k,1-.05*k)}
@@ -17316,12 +17385,12 @@ function drawMobArt(m,A){if(!DLAY&&MVIS.length>=12&&window.FIGS?.walkAfterDeath)
   /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){rawDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);const _cv=()=>{if(m.dead||m.jz>1)return;footCover(m.x,m.y,Math.max(8,sw*.72),/slime|mushr/.test(m.type))};
   if(window.FX2&&FX2.v&&m.act)FX2.tail(ctx,m,A,dx,dy,sc);
   if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(NWARM&&m.st=='chase'&&A.an!='atk'){const B=window.MOBART&&MOBART.blow&&MOBART.blow(m.type,A.sy/A.h);if(B)mnvRow(B.im,B.sy,B.w,B.h,mnvType(m,B)[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0)}if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
-  if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))mobImg(ctx,A.im,DPR*ZM*dw/A.w,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
+  if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=m._impact40===time&&window.SPACE?.combat41?.()?1:window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))mobImg(ctx,A.im,DPR*ZM*dw/A.w,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   if(A.flip)ctx.scale(-1,1);_cv();ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
   /* b273: while its 3D look is still baking (right after login or entering a new area) a monster shows only its shadow, then fades in;
      the old flat 2D drawing is kept only as a fallback if the bake takes too long or 3D is off */
-  if(!f){const w3=mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken;if(w3&&!m.dead){if(m._w3==null)m._w3=time;if(time-m._w3<7){m._hid=1;const[X,Y]=iso(m.x,m.y),sw=Math.min(48,m.t.h*.3);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Y,sw,sw*.36,0,0,6.283);ctx.fill();return}}
+  if(!f){const w3=mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken;if(w3&&!m.dead){if(m._w3==null)m._w3=time;if(time-m._w3<(waitingArt41(m)?.18:7)){m._hid=1;const[X,Y]=iso(m.x,m.y),sw=Math.min(48,m.t.h*.3);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Y,sw,sw*.36,0,0,6.283);ctx.fill();return}}
     m._hid=0;m._2d=time;return drawMob2D(m)}
   if(m._hid){if(!m._fi)m._fi=time;const u=(time-m._fi)/.35;if(u<1){const pa=ctx.globalAlpha;ctx.save();ctx.globalAlpha=pa*u;drawMob0(m,f);ctx.restore();return}m._hid=0;m._fi=0}
   if(m._2d!=null){if(!m._xf&&time-m._2d<.25)m._xf=time;const u=m._xf?(time-m._xf)/.45:1;if(u<1){const pa=ctx.globalAlpha;ctx.save();ctx.globalAlpha=pa*(1-u);drawMob2D(m);ctx.restore();ctx.save();ctx.globalAlpha=pa*u;drawMob0(m,f);ctx.restore();return}m._2d=null;m._xf=0}
@@ -17338,7 +17407,7 @@ function drawMob0(m,F3){
   const mfx=mobMotion(m);
   if(F3){const s=F3.s,sc=F3.sc/.8,[fx0,fy0]=MOB3D.FOOT,ds=s.ds||1,sw=Math.min(60,m.t.h*.34*(M3MUL[m.type]?1.5:1));if(!m.dead||m.die>.3)shadow(2,0,sw,sw*.36);
     const dx0=(s.ox-fx0)*sc,dy0=(s.oy-fy0)*sc,dw=s.w/ds*sc,dh=s.h/ds*sc;if(F3.fb=='walk'&&!m.dead){const w=(m._wk||0)*1.6;ctx.translate(0,-Math.abs(Math.sin(w))*4*sc);ctx.rotate(Math.sin(w)*.08)}ctx.drawImage(s.c,F3.sx,0,s.w,s.h,dx0,dy0,dw,dh);
-    if(fl){const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;ctx.drawImage(s.c,F3.sx,0,s.w,s.h,dx0,dy0,dw,dh);ctx.globalCompositeOperation='source-over'}}
+    if(fl){const fk=m._impact40===time&&window.SPACE?.combat41?.()?1:window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;ctx.drawImage(s.c,F3.sx,0,s.w,s.h,dx0,dy0,dw,dh);ctx.globalCompositeOperation='source-over'}}
     ctx.restore();if(mfx)mfx();return}
   if(m.type=='slime'||m.type=='bslime'){const BS=m.type=='bslime';/* slimes are small next to a hero */ctx.scale(.7,.7);if(BS)ctx.scale(1.3,1.3);
     shadow(2,0,16,5.5);const s=Math.sin(m.ph*4)*.08+Math.min(1,m.lunge)*.15,w=15*(1+s),h=14*(1-s);
@@ -17427,14 +17496,23 @@ function mobMotion(m){if(!(m.ak>0)||m.dead)return null;const p=1-m.ak,f=m.face||
   const k=Math.sin(Math.PI*Math.min(1,p/.5));ctx.translate(f*k*9,0);ctx.rotate(f*k*.17);
   if(p<.45){const q=p/.45;return()=>{ctx.save();ctx.translate(...iso(m.x,m.y));ctx.scale(.8*f,.8);ctx.globalAlpha=.55*(1-q);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(const yy of[-30,-22,-14])ctx.moveTo(14+q*8,yy*big),ctx.lineTo(28+q*14,yy*big-2);ctx.stroke();ctx.restore()}}
   return null}
+/* the name under the mouse; with ?crowd=1 / ?space= a finger leaves none behind, so only the chosen one is named */
+const hovN=m=>m==hover&&!(window.CROWD&&CROWD.on&&!curM);
 function drawLabel(m,oy=0,nn=0){if(m.t.guard)return;
-  if(m.dead)return;const[X,Y]=iso(m.x,m.y),hy0=Y-mobHeadH(m)+oy,show=m==target||m==hover,hb=m.hp<m.t.hp||show;
+  if(m.dead)return;let[X,Y]=iso(m.x,m.y);const hy0=Y-mobHeadH(m)+oy,show=m==target||hovN(m),hb=m.hp<m.t.hp||show;
   /* b480 (user: "몬스터 공격시 HP바가 점점 위로 올라가"): the plate always stays over its own monster's head. The b458/b460 lift that moved a
      nearby target's plate up above the hero's head is gone; the bar no longer rises while fighting. */
   if(!hb&&!show)return;
   const plate=(hy,al)=>{if(al<=.01)return;ctx.save();ctx.globalAlpha*=al;const top=npBarTop(hy,5);
-    if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3)}
-    if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${(10.5/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=2.4/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
+    const tk=m==target&&window.CROWD&&CROWD.on;/* the chosen one is told by its name alone (user, 2026-12-24): no gold on the body, the bar or the ground, only a slightly larger name */if(hb){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(X-19,top,38,5);ctx.fillStyle=lin(ctx,0,top,0,top+5,['#ff8a7a','#c0362b']);ctx.fillRect(X-18,top+1,36*Math.max(0,m.hp/m.t.hp),3);
+      // A short receding segment stays inside the existing bar. No new labels.
+      if(tk&&m._before40>m.hp&&time>=m._impact40&&time-m._impact40<.25){
+        const a=1-Math.max(0,time-m._impact40-.07)/.18;
+        ctx.fillStyle='rgba(255,224,219,.9)';
+        ctx.fillRect(X-18+36*m.hp/m.t.hp,top+1,36*(m._before40-m.hp)/m.t.hp*a,3);
+      }
+    }
+    if(show&&!nn){const d=m.t.lv-P.lv;ctx.font=`${tk?'bold ':''}${((tk?11.5:10.5)/Math.sqrt(ZM)).toFixed(2)}px "Gowun Dodum",sans-serif`;ctx.textAlign='center';const s=m.t.name;ctx.lineWidth=(tk?3:2.4)/Math.sqrt(ZM);ctx.strokeStyle='rgba(0,0,0,.75)';const fz=10.5/Math.sqrt(ZM),ny=npNameY(hy,5,fz);ctx.strokeText(s,X,ny);ctx.fillStyle=d>=3?'#ff7a6b':d>=1?'#ffd27a':'#f3ead7';ctx.fillText(s,X,ny)}
     ctx.restore()};
   plate(hy0,1);
 }
@@ -17449,7 +17527,7 @@ function heroD(x,y){return DLAY?USTAIR.d(x,y):DGATE.d(x,y)}
 const LBR=[];/* label boxes of this frame (hero bar, hero body, monster names): drop plates keep clear of them on phones */
 function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(PY),hNw=P._nk?Math.max(22,pnFz()*(P.nm||'').length*.5+3):22,HB=[PX-hNw,hT-2,PX+hNw,hT+8+(P._nk||0)*pnLift()],BD=[PX-14,PY-heroHeadH(),PX+14,PY-4];
   const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||m==hover,hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
+  for(const m of MVIS){if(m.t.guard||m.dead)continue;const show=m==target||hovN(m),hb=m.hp<m.t.hp||show;if(!hb&&!show){m._lpy=0;continue}
     const[X,Y]=iso(m.x,m.y),hy=Y-mobHeadH(m),top=npBarTop(hy,5),y0=show?npNameY(hy,5,fz)-fz*.85:top,hw=show?Math.max(19,fz*m.t.name.length*.5+3):19;
     L.push({m,r:[X-hw,y0,X+hw,top+5],pr:m==target?2:m==hover?1:0,d:Math.hypot(m.x-P.x,m.y-P.y)})}
   L.sort((a,b)=>b.pr-a.pr||a.d-b.d);const placed=PNB.slice(),U3=ui3On();LBR.length=0;if(U3&&!P.dead)LBR.push(HB,BD);
@@ -17457,8 +17535,8 @@ function drawLabels(){const L=[],fz=10.5/Math.sqrt(ZM),[PX,PY]=isoP(),hT=pHpTop(
     if(l.pr<2&&!P.dead&&(ov(r,HB)||ov(r,BD))){m._lpy=0;continue}
     if(l.pr<2){const hgt=r[3]-r[1]+2;ok=false;for(let k=0;k<3;k++){const q=[r[0],r[1]+dy,r[2],r[3]+dy];if(!placed.some(p=>ov(q,p))&&!(k&&!P.dead&&ov(q,HB))){ok=true;break}dy-=hgt}}
     if(!ok){m._lpy=0;continue}
-    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if(U3&&l.pr==2&&!P.dead){/* ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
-    const nn=l.pr==2&&!P.dead&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);placed.push([r[0],r[1]+dy,r[2],r[3]+dy]);drawLabel(m,m._lpy,nn)}}
+    m._lpy=m._lpy==null||Math.abs(dy-m._lpy)>40?dy:m._lpy+(dy-m._lpy)*Math.min(1,frameDt*14);if((U3||window.CROWD&&CROWD.on)&&l.pr==2&&!P.dead){/* never sideways: it belongs over its own monster's head (user, 2026-12-25). ui3: the target's name and bar step just above or below the hero's own bar instead of losing the name */const q=[r[0],r[1],r[2],r[3]];if(ov(q,HB)){const up=HB[1]-r[3]-1,dn=HB[3]-r[1]+1;dy=m._lpy=-up<=dn?up:dn}}
+    const nn=l.pr==2&&!P.dead&&!(window.CROWD&&CROWD.on)/* there it has stepped above or below the hero's bar, and the name must not be missing */&&ov([r[0],r[1]+(U3?dy:0),r[2],r[3]+(U3?dy:0)-6],HB);if(U3)LBR.push([r[0],r[1]+dy,r[2],r[3]+dy]);const b=[r[0],r[1]+dy,r[2],r[3]+dy];placed.push(b);drawLabel(m,m._lpy,nn)}}
 /* b397: what a drop holds (gold amount, potion kind and count, item name) is shown on a small name plate above it while it lies
    on the ground, instead of popping up when it is picked up. Plates are drawn after the world so trees and guards never hide them;
    plates that would overlap step upward so a pile of drops stays readable. Text width is measured once per drop. */
@@ -18095,7 +18173,7 @@ function draw(){
     if(o==9){const bd=bldAt[id(i,j)];if(window.SHOPW&&bd.F)SHOPW.push(list,bd);else list.push({d:bd.i+bd.j+2.9,k:0,o,i,j})}else if(o==25){const gt=gateAt[id(i,j)];list.push({d:Math.max(gt.a[0]+gt.a[1],gt.b[0]+gt.b[1])+1.05,k:0,o,i,j})}else list.push({d:i+j+1,k:0,o,i,j})}
   }if(window.LANES)LANES.push(list,visR(360,window.SOLBIG?560:480,220));if(NEWDAWN&&!DLAY)NEWTOWN.push(list,{W,H,NK,lights,people:NET.list().map(r=>({x:r.dx,y:r.dy})).concat(P)});if(window.SOLBIG&&!DLAY)SOLBIG.push(list,{W,H,NK,lights,look:(m,i,j)=>{const L=clT(i,j);return L?CLARITY.img(m,L):m}});if(window.HOMES)HOMES.push(list);if(window.HUNTBOARD&&!DLAY)HUNTBOARD.push(list,{W,H,NK,lights,shadow});for(const n of NPCS)if(!n.inside&&n.kind!='hunt'&&!npcOff(n))list.push({d:n.x+n.y,k:4,e:n});if(FERRY&&FERRY.x!=null)list.push({d:FERRY.x+FERRY.y-2.4,k:6,e:FERRY});if(SOLSHIP&&!DLAY)list.push({d:SOLSHIP.x+SOLSHIP.y-2.4,k:6,e:SOLSHIP});if(VOYFX.length&&!DLAY){for(let k=VOYFX.length-1;k>=0;k--)if(time>VOYFX[k].t0+VOYFX[k].dur)VOYFX.splice(k,1);for(const f of VOYFX)list.push({d:f.x+f.y,k:9,f:()=>drawVoyFx(f)})}if(AIR&&!DLAY)list.push({d:1e9,k:8,e:AIR});
   if(clickFx){const[X,Y]=iso(clickFx.x,clickFx.y),r=6+clickFx.t*24;ctx.strokeStyle=`rgba(240,195,90,${1-clickFx.t*2})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,r,r/2,0,0,6.283);ctx.stroke()}
-  if(target&&!target.duel/* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
+  if(target&&!target.duel&&!(window.CROWD&&CROWD.on)/* ?crowd=1, ?space=: the name alone tells who is chosen. */ /* a duel opponent's ring is drawn in drawOther: the arena floor is painted after this line and would cover it */){const[X,Y]=iso(target.x,target.y);drawTgtMark(X,Y,target)}
   for(const d of drops)if(layOf(d)==LAYP)list.push({d:!DLAY&&window.SHOPW?SHOPW.depth(d.x,d.y,d.x+d.y-.1):d.x+d.y-.1,k:1,e:d});
   /* only monsters near the screen go into the draw list: the field holds thousands */
   {const[i0,i1,j0,j1]=visR(360,window.SOLBIG?560:480,220);MVIS.length=0;for(const m of mobs)if(m.x>=i0-3&&m.x<=i1+3&&m.y>=j0-3&&m.y<=j1+3&&layOf(m)==LAYP){MVIS.push(m);/* b333 the dead give off a cold grave-light at night */if(NK>.3&&!m.dead&&UNDEAD.has(m.type)){const[X,Y]=iso(m.x,m.y);lights.push([X,Y-(m.t.h||40)*.55,44,'140,200,225',.13*NK])}if(!m.dead||m.die>0)list.push({d:m.x+m.y,k:2,e:m})}}
@@ -18136,12 +18214,13 @@ function draw(){
   if(NK<.95)for(const c of clouds){const cx=((c.x+time*14)%(N*HW*2+600))-300-OX-camX,cy=c.y-camY+Math.sin(time*.05+c.r)*20;if(cx+c.r<0||cx-c.r>W||cy+c.r<0||cy-c.r>H)continue;ctx.fillStyle=rad(ctx,cx,cy,0,c.r,[`rgba(10,20,40,${.2*(1-NK)})`,'rgba(10,20,40,0)']);ctx.fillRect(cx-c.r,cy-c.r,c.r*2,c.r*2)}
   voyOver();
   FIGLN=lights.length;/* lights after this belong to shots and skills */
+  const dense42=eproj.length>12&&window.SPACE?.combat42?.()?Math.min(1,(eproj.length-12)/24):0;
   for(const q of eproj){const[X,Y0]=iso(q.x,q.y),Y=Y0-24,an=Math.atan2((q.vx+q.vy)*HH,(q.vx-q.vy)*HW);ctx.globalAlpha=q.gone?Math.max(0,1-q.gone/.12):1;
     if(q.k=='sting'){const Y2=Y0-30;if(window.FX2&&FX2.v){FX2.sting(ctx,X,Y2,an,q);if(R()<.7)parts.push({x:q.x,y:q.y,vx:0,vy:0,z:28,vz:-10,t:0,life:.35,col:R()<.5?'#9ae04a':'#c8ff80'});continue}lights.push([X,Y2,40,'140,230,60',.35]);ctx.save();ctx.translate(X,Y2);ctx.rotate(an);ctx.fillStyle=rad(ctx,0,0,0,10,['rgba(190,255,120,.45)','rgba(120,220,60,0)']);ctx.fillRect(-12,-10,24,20);
       ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-2.6);ctx.lineTo(-9,0);ctx.lineTo(-7,2.6);ctx.closePath();ctx.fill();ctx.fillStyle='#8ad040';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(2,-1.2);ctx.lineTo(2,1.2);ctx.fill();ctx.restore();
       if(R()<.7)parts.push({x:q.x,y:q.y,vx:0,vy:0,z:28,vz:-10,t:0,life:.35,col:R()<.5?'#9ae04a':'#c8ff80'});continue}
     /* B-136 painted magic of the casting monsters (fieldfx/mobshot.js); the old light stays as the fallback */
-    if((q.k=='bolt'||q.k=='fbolt')&&window.MSHOT&&MSHOT.fly(ctx,q,X,Y0,((q.vx-q.vy)||0)*HW*10,((q.vx+q.vy)||0)*HH*10,{z:26,h:MARTH[q.m.type]||q.m.t.h*.8*1.12*(M3MUL[q.m.type]||1),time,lq:LQ,lights,a:ctx.globalAlpha,cx:camX,cy:camY}))continue;
+    if((q.k=='bolt'||q.k=='fbolt')&&window.MSHOT&&MSHOT.fly(ctx,q,X,Y0,((q.vx-q.vy)||0)*HW*10,((q.vx+q.vy)||0)*HH*10,{z:26,h:MARTH[q.m.type]||q.m.t.h*.8*1.12*(M3MUL[q.m.type]||1),time,lq:LQ,lights,a:ctx.globalAlpha,cx:camX,cy:camY,dense42,px:PX,py:PY}))continue;
     if(q.k=='bolt'||q.k=='fbolt'){const fb=q.k=='fbolt';lights.push([X,Y,60,fb?'255,140,50':'170,150,255',.45]);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=rad(ctx,X,Y,0,12,fb?['rgba(255,236,180,.7)','rgba(255,140,60,.3)','rgba(255,90,30,0)']:['rgba(225,215,255,.7)','rgba(160,135,255,.28)','rgba(120,90,255,0)']);ctx.fillRect(X-13,Y-13,26,26);ctx.restore();circ(X,Y,fb?3.4:2.8,fb?'#fff6d0':'#f4f0ff');if(R()<.6)parts.push({x:q.x,y:q.y,vx:0,vy:0,z:24,t:0,life:.3,col:fb?'#ffa040':'#a898ff'});continue}
     /* b419 painted monster arrow (fieldfx/arrowfx.js); the old line drawing stays as the fallback */
     if(window.ARROWFX){ARROWFX.fly(ctx,X,Y,an,Y0,{k:'mob',t:q.t,lq:LQ});continue}
@@ -18492,6 +18571,8 @@ addEventListener('pagehide',()=>{if(started)save();CLOUD.flushHidden()});documen
 {const back=()=>{if(started)return;sessionStorage.removeItem('af-create');sessionStorage.removeItem('af-slot');hardReload()};const sb=$('startBack');if(ACCT&&SLOT!=null&&!started){sb.hidden=false;sb.onclick=back;try{history.pushState({st:1},'');addEventListener('popstate',()=>{if(!started&&!$('start').hidden)back()})}catch(e){}}}
 $('intTrade').onclick=()=>{const I=window.__INT;if(I.on&&I.n){SND.play('click');openShop0(I.n)}};$('intOut').onclick=()=>exitShop();$('intCv').onclick=()=>{const I=window.__INT;if(I.on&&I.n&&!uiOpen)openShop0(I.n)};
 if(window.MOBSIZE)MOBSIZE(MT);
+if(window.SPACE)SPACE.init({terrainStable:true,placeReachStable:true,reachStable:!/[?&]r9reach=0\b/.test(location.search),solid,folk:()=>NET.list()/* other players near, monsters go round them */,arm:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return BAL_RANGE.melee*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}])/* how far a blade reaches that way */,hwalk:(dx,dy,r)=>{SPACE.raw=1;try{move(P,dx,dy,r,false)}finally{SPACE.raw=0}},seen:m=>MVIS.includes(m)/* drawn in the last picture */,P,chase:mobChase,target:()=>target,HW,HH,free:(x,y)=>free(x,y,.3,true),hfree:(x,y,s)=>free(x,y,s?.262:.31,false),los,move:(m,dx,dy)=>move(m,dx,dy,.3,true),iso,ZM:()=>ZM,layer:()=>DLAY,dir:a=>(mobSD(a)+HDIR)%8,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1)*(window.SK40?SK40.slow(m):1),stop:(o=>(x,y)=>{o[1].x=x;o[1].y=y;return MELEE_STOP*meleeF(o[0],o[1])})([{x:0,y:0},{x:0,y:0}]),bodyR:m=>window.MOBR?MOBR(m):0,height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
+if(window.CROWD)CROWD.init({P,chase:mobChase,target:()=>target,HW,HH,free,los,move,iso,ZM:()=>ZM,vis:()=>MVIS,speed:m=>m.t.spd*(m.enr?1.3:1)*(nightUD(m)?UDN.spd:1),stop:(x,y)=>MELEE_STOP*meleeF({x:0,y:0},{x,y}),bodyR:m=>window.MOBR?MOBR(m):0,swing:m=>rangeP(m),height:m=>MARTH[m.type]||m.t.h*.8*1.12*(M3MUL[m.type]||1)});
 requestAnimationFrame(loop);
 $('nameIn').value=P.nm||'';setName();drawPick();document.fonts?.ready.then(()=>{drawPick();if(uiOpen=='clsOv')drawClsPicks()});
 if(ACCT)$('goBtn').focus();

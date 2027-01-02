@@ -26,26 +26,53 @@
   const turn=(c,i,t,x,y,w,a,an,ax,ay)=>put(c,i,t,x,y,w,a,an,ax,ay,Math.cos(an)<0);
   const add=o=>{if(FX.length>=MAX)FX.shift();FX.push(o)};
   /* one shot in flight; o: time, lq, lights, a = opacity, cx,cy = the camera. X0,Y0 = the ground under it, z = height of its path, sx,sy = its speed on screen (px/s), h = how tall the caster stands. false: not ready, draw the old one */
-  X.fly=(c,q,X0,Y0,sx,sy,o)=>{if(!X.on)return false;const k=kind(q.m),i=get(k);if(!i)return false;const S=T[k],L=Math.hypot(sx,sy);if(!L)return true;const big=q.m.t.boss?1.45:cl(.92,1.25,o.h/54),f=K*big*(q.fx!=null?.88:1);
+  X.fly=(c,q,X0,Y0,sx,sy,o)=>{if(!X.on)return false;const k=kind(q.m),i=get(k);if(!i)return false;const S=T[k],L=Math.hypot(sx,sy);if(!L)return true;const big=q.m.t.boss?1.45:cl(.92,1.25,o.h/54);
+    // Keep every bolt visible along its path. Give the weapon and contact
+    // flash more space as a volley converges around the hero.
+    const dense=q.m.t.boss?0:o.dense42||0;
+    const near=dense?cl(0,1,(108-Math.hypot(X0-o.px,Y0-o.py))/76):0;
+    const f=K*big*(q.fx!=null?.88:1)*(1-dense*(.16+.21*near));
     if(!q.ms){q.ms={ux:sx/L,uy:sy/L,h:cl(18,64,o.h*.58),t:o.time,n:0,s:(q.m.ph*7|0)%3};const s=q.ms;s.r=cl(8,30,o.h*.34);add({k,p:'g',t:o.time,l:.18,x:X0+s.ux*s.r+o.cx,y:Y0-s.h+o.cy,f,a:s.ux<0})}
     const s=q.ms,u=cl(0,1,q.t/.2),e=1-out(u),de=-(2*(1-u))/.2*(u<1?1:0),x=X0+s.ux*s.r*e,y=Y0-o.z-(s.h-o.z)*e,an=Math.atan2(sy-(s.h-o.z)*de,sx+s.ux*s.r*de),fr=S['f'+(((q.t*15|0)+s.s)%3)],w=fr[2]*f*(.55+.45*cl(0,1,q.t/.1));
     s.an=an;s.f=f;
-    if(o.lq<2&&o.time-s.t>.05){s.t=o.time;s.n++;add({k,p:'t'+(s.n&1),t:o.time,l:.26,x:x-Math.cos(an)*w*.55+o.cx,y:y-Math.sin(an)*w*.55+(s.n%3-1)*3+o.cy,f,an})}
-    if(o.lights)o.lights.push([x,y,30,LIT[k],.16]);turn(c,i,fr,x,y,w,o.a,an,.62,.5);return true};
+    s.dense=dense;
+    if(o.lq<2&&near*dense<.6&&o.time-s.t>.05+.055*dense){s.t=o.time;s.n++;add({k,p:'t'+(s.n&1),t:o.time,l:.26-.12*dense,x:x-Math.cos(an)*w*.55+o.cx,y:y-Math.sin(an)*w*.55+(s.n%3-1)*3+o.cy,f,an})}
+    if(o.lights)o.lights.push([x,y,30,LIT[k],.16]);turn(c,i,fr,x,y,w,o.a*(1-dense*(.14+.52*near)),an,.62,.5);return true};
   /* it struck the hero (P) or, soft, something let the blow pass */
-  X.hit=(q,time,soft)=>{const s=q.ms;if(!X.on||!s)return;add({k:kind(q.m),p:'h',t:time,l:.3,hero:1,an:s.an,f:s.f*(soft?.6:1)})};
+  X.hit=(q,time,soft)=>{const s=q.ms;if(!X.on||!s)return;const k=kind(q.m);
+    // Coalesce only the matching bursts already being drawn at the hero.
+    if(s.dense>.5)for(let j=FX.length-1;j>=0;j--){
+      const e=FX[j];if(time-e.t>=.06)break;
+      if(e.hero&&e.k===k&&time>=e.t){e.f=Math.max(e.f,s.f*(soft?.6:1));return}
+    }
+    add({k,p:'h',t:time,l:.3,hero:1,an:s.an,f:s.f*(soft?.6:1)})};
   /* what is left in the air: gathers, scraps, bursts. hx,hy = the hero's middle on screen, ox,oy = the camera, so a scrap stays where it was left */
   X.after=(c,time,hx,hy,ox,oy)=>{if(!FX.length)return;c.save();for(let j=FX.length-1;j>=0;j--){const e=FX[j],u=(time-e.t)/e.l;if(!(u>=0&&u<1)){FX.splice(j,1);continue}const i=IM[e.k],S=T[e.k];if(!i||!i.ok)continue;
       if(e.p=='h'){const n=u<.24?0:u<.6?1:2,t=S['h'+n],up=UP[e.k],g=e.f*(up?.8:1)*(n?.72+.26*u:.62+u),a=n==0?1:n<2?.92:.85*(1-(u-.6)/.4);if(up)put(c,i,t,hx,hy+16,t[2]*g*(Math.cos(e.an)<0?1:1),a,0,.5,.92);else turn(c,i,t,hx,hy,t[2]*g,a,e.an,n?.44:.5,.5)}
       else if(e.p=='g'){const t=S.g;put(c,i,t,e.x-ox,e.y-oy,t[2]*e.f*(.45+.6*out(u)),u<.5?1:2-2*u,(e.a?-1:1)*u*.9,.5,.5)}
       else{const t=S[e.p];turn(c,i,t,e.x-ox,e.y-oy+u*4,t[2]*e.f*(.62-.2*u),.75*(1-u),e.an,.5,.5)}}c.restore()};
   /* the cursed ground: x,y its middle on screen, rx = the real half width of the circle (its height is half of that), u 0..1 until it strikes */
-  X.curse=(c,q,x,y,rx,u,t,time)=>{if(!X.on)return false;const i=get('curse');if(!i)return false;const[cx,cy,cr]=C.c,r=C.ring,k=rx/cr,fa=cl(0,1,t/.16),late=cl(0,1,(u-.8)/.2);
+  X.curse=(c,q,x,y,rx,u,t,time)=>{if(!X.on)return false;const i=get('curse');
+    if(!i){
+      if(!window.SPACE?.combat42?.())return false;
+      // Show the real danger boundary immediately, even on a cache miss.
+      // Use the same closing radius as the painted ring while it decodes.
+      c.save();c.translate(x,y);c.scale(1,.5);
+      c.globalAlpha=Math.min(1,.28+t/.16);
+      c.fillStyle='rgba(70,28,110,.26)';c.strokeStyle='rgba(211,164,255,.8)';c.lineWidth=2;
+      c.beginPath();c.arc(0,0,rx,0,Math.PI*2);c.fill();c.stroke();
+      c.globalAlpha*=.5;c.beginPath();c.arc(0,0,rx*(1-.72*u*u),0,Math.PI*2);c.stroke();
+      c.restore();return true;
+    }
+    const[cx,cy,cr]=C.c,r=C.ring,k=rx/cr,fa=cl(0,1,t/.16),late=cl(0,1,(u-.8)/.2);
     const ring=(z,a,an)=>{c.save();c.translate(x,y);c.scale(z*k,z*k*.5);c.rotate(an);c.globalAlpha=a;c.drawImage(i,r[0],r[1],r[2],r[3],-cx,-cy,r[2],r[3]);c.restore()};
     c.save();/* the ground inside darkens */c.fillStyle='rgb(22,12,34)';c.globalAlpha=fa*(.16+.2*u);c.beginPath();c.ellipse(x,y,rx*.95,rx*.475,0,0,6.283);c.fill();
     /* the shadow is drawn inwards, faster and faster: how far it has come tells how much time is left */ring(1-.72*u*u,fa*(.3+.25*u),-time*1.5-q.sd);
     ring(1,fa*(.82+.18*late),time*.7+q.sd);if(late){c.globalCompositeOperation='lighter';ring(1,.5*late,time*.7+q.sd)}c.restore();return true};
-  X.thorns=(x,y,r,time)=>{if(!X.on||!IM.curse||!IM.curse.ok)return false;TH.push({x,y,r,t:time});return true};
+  X.thorns=(x,y,r,time)=>{if(!X.on||!IM.curse||!IM.curse.ok)return false;
+    const last=TH[TH.length-1];
+    if(last&&last.t===time&&last.x===x&&last.y===y&&last.r===r&&window.SPACE?.combat42?.())return true;
+    TH.push({x,y,r,t:time});return true};
   const TH=[];
   /* the thorns that shoot up round the rim when the curse closes; back to front, on the ground, under every body */
   X.ground=(c,time,iso)=>{for(let j=TH.length-1;j>=0;j--){const e=TH[j],u=(time-e.t)/.5;if(!(u>=0&&u<1)){TH.splice(j,1);continue}const i=IM.curse,[X0,Y0]=iso(e.x,e.y),rx=e.r*45.25,g=u<.18?out(u/.18):1-.35*cl(0,1,(u-.45)/.55),a=u<.45?1:1-(u-.45)/.55;c.save();

@@ -9,11 +9,11 @@ const phonesIn=t=>PHONES.filter(p=>t.replace(/Z?플립\s?4/g,'Flip4').includes(p
 function table(body){const R=[];for(const l of body.split(/\r?\n/)){const c=l.split('|').slice(1,-1).map(x=>x.trim());if(c.length<7||!/^\d+(-\d+)?$/.test(c[0]))continue;R.push({id:c[0],what:c[1],host:c[2],room:c[3],phones:phonesIn(c[4]),after:c[5].match(/\d+(-\d+)?/g)||[],base:c[6]})}return R}
 /* 줄 단위로 읽는다. 한 댓글에 여러 줄이 있어도 된다 */
 function play(rows,logs){const S=new Map(),busy=new Map(),warn=[];for(const{at,text}of logs)for(const l of text.split(/\r?\n/)){const m=/^\s*(시작|이어받음|끝|막힘)\s+(\d+(?:-\d+)?)번?(?=\s|·|$)(.*)/.exec(l),b=/^\s*반납\s+(.*)/.exec(l);
-    if(b){for(const p of phonesIn(b[1]))busy.delete(p);continue}if(!m)continue;const[,v,id,rest]=m,old=S.get(id);
-    if(v==='시작'||v==='이어받음'){if(v==='시작'&&old&&old.state==='진행'){warn.push(id+'번을 두 방이 시작했습니다. 먼저 쓴 쪽이 임자입니다: '+old.rest);continue}
-      const ph=phonesIn(rest.replace(/[^·]*제외[^·]*/g,''));for(const p of ph){const w=busy.get(p);if(w&&w!==id)warn.push(p+'를 '+w+'번과 '+id+'번이 함께 잡았습니다');else busy.set(p,id)}S.set(id,{state:'진행',at,rest:rest.replace(/^[\s·]+/,'').slice(0,90)})}
+    if(b){for(const p of phonesIn(b[1]))busy.delete(p);continue}if(!m)continue;const v=m[1],id=m[2],old=S.get(id),h=/^\s*((?:(?:A165|S21\+|Flip4)[\s,·]*)+)(?=\s*[^\s])/.exec(m[3]),rest=h?m[3].slice(h[0].length)+' · '+h[1]:m[3];/* '시작 7-3 Flip4 · 방'처럼 폰을 먼저 적은 것 */
+    if(v==='시작'||v==='이어받음'){const room=rest.replace(/^[\s·]+/,'').split('·')[0].trim(),same=old&&(old.room===room||/대리/.test(room+old.room));if(v==='시작'&&old&&old.state==='진행'&&!same){warn.push({id,t:id+'번을 두 방이 시작했습니다. 먼저 쓴 쪽이 임자입니다: '+old.rest});continue}
+      const ph=phonesIn(/* 방 이름의 'Claude S21+'나 '폰 없음', '미점유'는 폰을 쓰는 것이 아니다 */rest.replace(/^[\s·]+/,'').split('·').slice(1).filter(x=>!/제외|없음|미점유|사용 전|미인식/.test(x)).join('·'));for(const p of ph){const w=busy.get(p);if(w&&w!==id)warn.push({id,w,p,t:p+'를 '+w+'번과 '+id+'번이 함께 잡았습니다'});else busy.set(p,id)}S.set(id,{state:'진행',room,at,rest:rest.replace(/^[\s·]+/,'').slice(0,90)})}
     else{for(const[p,w]of[...busy])if(w===id)busy.delete(p);S.set(id,{state:v==='막힘'?'막힘':(/불합격/.test(rest)?'불합격':/보류/.test(rest)?'보류':'끝'),at,rest:''})}}
-  return{S,busy,warn}}
+  /* 지나간 겹침은 빼고 지금도 둘 다 하는 중인 것만 알린다 */const on=i=>S.get(i)&&S.get(i).state==='진행';return{S,busy,warn:warn.filter(w=>on(w.id)&&(!w.w||on(w.w)&&busy.get(w.p)===w.w)).map(w=>w.t)}}
 function pick(rows,st,host){const other=p=>rows.some(r=>r.host!==host&&r.host!=='둘 다'&&r.phones.includes(p)&&!rows.some(q=>q.host===host&&q.phones.includes(p)));
   return rows.filter(r=>(r.host===host||r.host==='둘 다')&&!st.S.has(r.id)).map(r=>({...r,wait:[...r.after.filter(a=>!st.S.has(a)||st.S.get(a).state==='진행').map(a=>a+'번이 끝나야 함'),...r.phones.filter(p=>st.busy.has(p)).map(p=>p+'를 '+st.busy.get(p)+'번이 쓰는 중')]}))}
 async function main(){const host=arg('host','노트북'),memo=arg('memo','');let d;

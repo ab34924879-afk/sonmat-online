@@ -1,6 +1,6 @@
 # 그래픽 12차 첫 묶음(캐릭터와 몬스터) 실기 방법
 
-- 코드: 커밋 574372b5bef935140cb260cf2302178651ac28b1 (가지 claude/project-thread-hijnr1). 로컬로만 엽니다.
+- 코드: 커밋 8e1fc919492825c275966e4690736f5b7b36dc30 (가지 claude/project-thread-hijnr1). 로컬로만 엽니다.
 - 켬: /qa/play.html?cls=knight&g=m&lv=30&enh=3&gfx=0&tod=day&gfx12=1
 - 끔: 위에서 &gfx12=1 만 뺀 주소. 화소까지 761과 같아 이미 잰 761 기준값을 그대로 써도 됩니다. 해상도 자동 조절(drsmin)은 기준값과 같게 둡니다.
 - 집단 전투 스위치는 켜지 않습니다(한 번에 하나씩).

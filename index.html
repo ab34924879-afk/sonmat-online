@@ -8714,12 +8714,11 @@ const ITEMS={
 const SLOTS={w:'무기',sh:'방패',h:'투구',u:'견갑',c:'망토',a:'갑옷',s:'티셔츠',p:'바지',g:'장갑',b:'신발',r1:'반지 (왼손)',r2:'반지 (오른손)',n:'목걸이',e:'귀걸이'};
 /* accessory sets: ring + necklace + earring of the same family; 2 pieces give a small bonus, all 3 the full one */
 const SETS={sylv:{name:'바람숲',max:4,4:{atk:3,hpf:3,mpf:3}},star:{name:'별무리',max:4,4:{atk:3,hpf:3,mp:30,mpf:5}},guard:{name:'솔빛',max:4,4:{atk:3,hpf:3,mpf:3}},valor:{name:'철벽',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},dragon:{name:'용비늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},gale:{name:'푸른매',max:4,4:{atk:5,hp:40,hpf:5,mpf:5}},moon:{name:'달그늘',max:4,4:{atk:8,hp:80,hpf:8,mpf:8}},aurora:{name:'서리빛',max:4,4:{atk:5,hp:40,hpf:5,mp:30,mpf:7}},astral:{name:'별그늘',max:4,4:{atk:8,hp:80,hpf:8,mp:30,mpf:10}},pulse:{name:'숨결',2:{hp:25,hpr:20},3:{hp:60,hpr:60}},fury:{name:'전장',2:{atk:2},3:{atk:5}},spring:{name:'달샘',2:{mp:15,mpr:20},3:{mp:30,mpr:60}}};
-/* 장비 경제 시험 (기본 꺼짐). 운영자가 2027-01-02에 "1안 오래 모으기 117,000"을 고름. 정식 적용은 시험 결과 승인 뒤.
-   ?econ1=1   전직 장비 다섯 부위 117,000, 섬 밖 몬스터 금화 0.4배. 되파는 값은 예전 가격(price0) 그대로
-   ?setstep=1 전직 장비 세트 효과를 1, 2, 3부위부터 나눠 줌 (4부위 효과는 그대로)   [승인 전 후보]
-   ?gearval=1 솔빛 장검과 성능이 비슷한 달잎 세검도 20,000. econ1과 함께일 때만   [승인 전 후보]
-   철 투구, 철 건틀릿, 철 장화, 사슬 갑옷은 그대로 둠: 12레벨에서 다 입어도 전용 세트 처치의 30~55% */
-const ECON=(()=>{const q=k=>new RegExp('[?&]'+k+'=1(&|$)').test(location.search),on=q('econ1');return{on,step:q('setstep'),val:on&&q('gearval'),gold:.4,
+/* b763 장비 경제 (운영자 결정 2027-01-02, "1안 오래 모으기 117,000"과 "세트 나누기와 함께"). 끄기 ?econ1=0 이면 762의 가격, 금화, 세트
+   econ1: 전직 장비 다섯 부위 117,000, 섬 밖 몬스터 금화 0.4배. 되파는 값은 예전 가격(price0) 그대로
+   setstep: 세트 효과를 1, 2, 3부위부터 나눠 줌 (4부위 효과는 그대로), 따로 끄기 ?setstep=0
+   gearval: 솔빛 장검과 성능이 비슷한 달잎 세검도 20,000, 따로 끄기 ?gearval=0. 철 장비는 그대로 (12레벨 처치가 전용 세트의 34~54%) */
+const ECON=(()=>{const q=k=>!new RegExp('[?&]'+k+'=0(&|$)').test(location.search),on=q('econ1');return{on,step:on&&q('setstep'),val:on&&q('gearval'),gold:.4,
   price:{w_knight:20000,bw_elven:20000,st_star:20000,a_plate:40000,a_sylph:40000,a_robe:40000,h_guard:23000,h_sylv:23000,h_star:23000,g_guard:17000,g_sylv:17000,g_star:17000,b_guard:17000,b_elf:17000,b_star:17000},
   near:{w_leaf:20000}}})();
 {const put=T=>{for(const k in T){const it=ITEMS[k];it.price0=it.price;it.price=T[k]}};if(ECON.on)put(ECON.price);if(ECON.val)put(ECON.near);

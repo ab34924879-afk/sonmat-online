@@ -92,13 +92,13 @@ function place(d,drops,W){d.p3={sx:(Math.random()-.5)*14,sy:-4-Math.random()*6,p
   let bx=x0,by=y0,bs=score(x0,y0);if(!bs)return;
   for(let r=.1;r<=1.401&&bs;r+=.1){const n=Math.max(8,Math.round(r*28)),a0=Math.random()*6.283;for(let k=0;k<n;k++){const a=a0+k/n*6.283,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(ok&&!ok(x,y))continue;const s=score(x,y);if(s<bs){bs=s;bx=x;by=y;if(!s)break}}}
   d.x=bx;d.y=by}
-const T1=.42,T2=.18;
+const T1=.42,T2=.18,one=(x,c,a,b)=>atlDraw(x,c,0,0,c.width,c.height,a,b,c.width,c.height,1);
 function draw(ctx,d,X,Y,drops,W){const I=info(d,W);if(!I||I.im.ok<0)return false;
   if(!d.p3){place(d,drops,W);[X,Y]=W.iso(d.x,d.y)}if(I.im.ok<1)return true;
   const T=ctx.getTransform(),k=T.a||1,nk=window.DAYNIGHT?Math.round((DAYNIGHT.k||0)*4)/4:0,e=spr(I,k,nk),q=d.p3,t=d.t*q.sp;
   let z=0,ox=0,oy=0,dust=0;if(!q.done){if(t<T1){const u=t/T1;z=Math.sin(u*Math.PI)*14*(1-u*.25);ox=q.sx*(1-u);oy=q.sy*(1-u)}else if(t<T1+T2){z=Math.sin((t-T1)/T2*Math.PI)*2.5;dust=t-T1}else if(t<T1+.3)dust=t-T1;else q.done=true}
   const gx=Math.round(T.e+(X+ox)*k-e.ax),gy=Math.round(T.f+(Y+oy)*k-e.ay);ctx.save();ctx.setTransform(1,0,0,1,0,0);
-  if(z>.05){ctx.globalAlpha*=.7;ctx.drawImage(e.s,gx,gy);ctx.globalAlpha=1;ctx.drawImage(e.o,gx,Math.round(gy-z*k))}else ctx.drawImage(e.m,gx,gy);ctx.restore();
+  if(z>.05){ctx.globalAlpha*=.7;one(ctx,e.s,gx,gy);ctx.globalAlpha=1;one(ctx,e.o,gx,Math.round(gy-z*k))}else one(ctx,e.m,gx,gy);ctx.restore();
   if(dust){const u=dust/.3;if(u<1){ctx.save();ctx.globalAlpha=.28*(1-u);ctx.fillStyle='#d8c6a0';ctx.beginPath();for(let i=0;i<4;i++){const a=i/4*6.283+q.ph,r=3+u*6,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r*.45-u*2;ctx.moveTo(x+1.1,y);ctx.ellipse(x,y,1.1,.8,0,0,6.283)}ctx.fill();ctx.restore()}}
   return true}
 /* name plates: true when this drop's plate should rest. n: coins and potions on screen */

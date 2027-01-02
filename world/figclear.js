@@ -129,17 +129,17 @@ F.draw=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,k0,cx,cy,la,lift)=>{if(!F.clear||ctx.canvas
   if(!old&&Math.abs(T.b)<1e-4&&Math.abs(T.c)<1e-4&&Math.abs(Math.abs(T.a)-k0)<k0*.004&&Math.abs(T.d-k0)<k0*.012){/* standing straight: whole pixels, no smoothing. The camera is rounded once for all */
     const B=im.box,q=dw/w,f=T.a<0?-1:1,DX=B?dx-B.ox*q:dx,DW=B?B.s*q:dw,DY=B?dy-B.oy*dh/h:dy,x0=f<0?T.e-(DX+DW)*k0:T.e+DX*k0,y0=T.f+(DY+dh)*k0-dh*k0,x=Math.round(x0+cx)-Math.round(cx),y=Math.round(y0+cy)-Math.round(cy);
     ctx.setTransform(f,0,0,1,f<0?x+Math.round(B?B.s*R.Z:pw)+1-R.ix:x-1+R.ix,y-1+R.iy);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
+    atlDraw(ctx,R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;atlDraw(ctx,R.c,col*R.W,0,R.W,R.H,0,0,R.W,R.H)}}
   else{/* leaning, hopping or squashed: the same cell through the pose, still about 1:1 */
     const px=dw/pw,py=dh/ph,x=dx-px*(1+R.fx),y=dy-py*(1+R.fy);ctx.imageSmoothingQuality='low';
-    ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;ctx.drawImage(R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
+    atlDraw(ctx,R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py);if(la>.01){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=la;atlDraw(ctx,R.c,col*R.W,0,R.W,R.H,x,y,R.W*px,R.H*py)}}
   ctx.imageSmoothingEnabled=sm;ctx.restore();return true};
 /* the shadow: the frame's outline in one dark colour, kept small. LOOK.lie: how far it falls to the right and down for one unit of height.
    zone: [colour, strength]. LOOK.fire: how much a fire turns the shadow by day and by night, and the most strength it gives at night */
 F.LOOK={day:.245,night:.0875,lie:[.52,.21],fire:[.25,1,.24],
   zone:{'':window.HRM?['18,24,16',.92]:['14,12,26',1],sol:['14,12,26',1],orc:['26,18,14',1],spider:['8,9,14',.35],desert:['78,50,28',1.55],snow:['58,80,116',1.55]/* lighter colours need more to look as strong */,fire:['8,3,3',0]/* lit from below by lava: no direction */},
   glow:[.3,.7],sum:[.3,.42]};
-const SIL=new Map();let silB=0;
+const plain=(x,...a)=>x.drawImage(...a),SIL=new Map();let silB=0;
 function sil(im,sx,sy,w,h,rgb){const k=idOf(im)+'|'+sy+'|'+rgb;let S=SIL.get(k);if(!S){const n=Math.max(1,Math.round((im.naturalWidth||im.width)/w)),q=Math.min(1,64/(im.box?im.box.s:h)),W=Math.ceil(w*q),H=Math.ceil(h*q);S={c:mk(W*n,H),W,H,ok:[],used:0};SIL.set(k,S);silB+=W*n*H*4;
     if(silB>8e6)for(const[a,o]of SIL){if(silB<=6e6)break;if(tick-o.used>120&&o!==S){silB-=o.c.width*o.c.height*4;o.c.width=0;SIL.delete(a)}}}
   S.used=tick;const c=Math.round(sx/w);if(F.P2&&!S.all){/* b583: all frames of the row at once. One at a time meant leaving the half-drawn screen for each new frame of each monster of a crowd */S.all=1;const n=Math.round(S.c.width/S.W),g=S.c.getContext('2d');g.imageSmoothingQuality='high';
@@ -158,7 +158,7 @@ F.cast=(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,nk,o,x,y,zone,dt)=>{if(!F.shade||!(a
     g=Math.min(1,g*1.6);const W=g*(L.fire[0]+(L.fire[1]-L.fire[0])*nk),len=Math.hypot(L.lie[0],L.lie[1]*2);let lx=L.lie[0]*(1-W)+ux*len*W,ly=L.lie[1]*(1-W)+uy*len*.5*W;/* the same length whichever way it falls */const q=len/Math.max(.05,Math.hypot(lx,ly*2));lx*=q;ly*=q;if(Math.abs(ly)<.07)ly=ly<0?-.07:.07;
     const base=L.day+(L.night-L.day)*nk,al=base+Math.max(0,L.fire[2]-base)*W*nk;if(first){s.x=lx;s.y=ly;s.a=al}else{s.x+=(lx-s.x)*e;s.y+=(ly-s.y)*e;s.a+=(al-s.a)*e}s.t=tick}
   const Z=L.zone[s.z]||L.zone[''],A=a*s.a*Z[1]*s.k;if(A<.008)return;const S=sil(im,sx,sy,w,h,Z[0]);if(preparedWalk?.delete(S))walkQ.stats.used++;if(early116.delete(S))native116.stats.hit++;ctx.save();ctx.globalAlpha*=A;
-  ctx.transform(flip?-1:1,0,-s.x,-s.y,0,0);ctx.imageSmoothingQuality='low';ctx.drawImage(S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
+  ctx.transform(flip?-1:1,0,-s.x,-s.y,0,0);ctx.imageSmoothingQuality='low';(S.all?atlDraw:plain)(ctx,S.c,S.i*S.W,0,S.W,S.H,dx,dy,dw,dh);ctx.restore()};
 /* L: [x,y,radius,'r,g,b',strength]; the first n of them belong to things standing in the world */
 const OWN={'140,200,225':1,'110,255,70':1};/* the grave-light of the dead, poison */
 F.dim=(L,n,nk)=>{nk=Math.min(1,Math.max(0,nk));const G=F.LOOK.glow,S=F.LOOK.sum,g=G[0]+(G[1]-G[0])*nk,cap=S[0]+(S[1]-S[0])*nk;n=Math.min(n,L.length);

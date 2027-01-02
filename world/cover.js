@@ -17,6 +17,6 @@ window.COVER=(ctx,wx,wy,r,kind,k0,low,chunk)=>{if(!NAME[kind]||ctx.canvas.id!='c
   const rx=Math.min(r,34),st=rx>20?2:1,gx=GX*st,y0=low?.6:-2.6,y1=low?3.6:2.4,z=low?.72:1,a0=ctx.globalAlpha;
   for(let j=Math.floor((wy+y0)/GY);j<=(wy+y1)/GY;j++)for(let i=Math.floor((wx-rx)/gx);i<=(wx+rx)/gx;i++){const q=H(i,j);if(q<.24)continue;const x=(i+.15+.7*H(i+91,j))*gx-wx,y=(j+.2+.6*H(i,j+57))*GY-wy;
     /* tufts come and go softly at the edge of the feet */const e=Math.min(1,(1-Math.abs(x)/rx)*3.2,(y-y0+.4)*1.6,(y1+.4-y)*1.6);if(e<=.05)continue;
-    ctx.globalAlpha=a0*e;const v=(q*997|0)%NV;ctx.drawImage(S.c,v*S.w,0,S.w,S.h,x-CW/2*z,y-CH*z+.3,CW*z,CH*z)}
+    ctx.globalAlpha=a0*e;const v=(q*997|0)%NV;atlDraw(ctx,S.c,v*S.w,0,S.w,S.h,x-CW/2*z,y-CH*z+.3,CW*z,CH*z)}
   ctx.globalAlpha=a0};
 })();

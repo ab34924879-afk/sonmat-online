@@ -940,7 +940,7 @@ body.touch.dock:not(.port) .dkSt .dkRow:first-child{display:none}body.touch.dock
 <script src="art/npc/meta.js?v=443"></script><script src="art/npc/meta2.js?v=545"></script><script src="npc/npcart.js?v=545"></script><script src="art/veh/meta.js?v=445"></script><script src="art/veh/meta2.js?v=545"></script><script src="world/vehart.js?v=545"></script>
 <script src="world/knight5.js?v=701"></script><script src="world/lanes.js?v=639"></script>
 <script src="art/field/water.js?v=1"></script><script src="fieldfx/water.js?v=760"></script><script src="fieldfx/sea.js?v=760"></script><script src="art/field/sbridge.js?v=1"></script><script src="world/sbridge.js?v=2"></script>
-<script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=760"></script><script src="world/cover.js?v=700"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
+<script src="world/atlas.js?v=766"></script><script src="world/clarity.js?v=675"></script><script src="world/figclear.js?v=766"></script><script src="world/cover.js?v=766"></script><script src="world/newtown.js?v=8"></script><script src="world/solbig.js?v=621"></script><script src="world/homes.js?v=698"></script><!-- 넓힌 솔빛 마을과 1.5배 상점. ?soltown=0 이면 예전 마을 --><!-- b534 (B-061): 새 여명의 마을. ?newtown=0 이면 예전 마을 -->
 <script src="world/huntboard.js?v=745"></script><script src="world/bossmark.js?v=687"></script><!-- B-080: 마을 사냥 정보 게시판. 끄기 ?huntboard=0 -->
 <script>/* B-098 새 미니맵·지역 지도·세계 지도 (빌드 567부터 기본). ?map2=0 이면 예전 미니맵 */if(!/[?&]map2=0\b/.test(location.search))document.write('<script src="art/map/meta.js?v=607"><\/script><script src="world/map2.js?v=765"><\/script>')</script>
 <script>/* B-062 결투장 1대1 결투: ?duel=1 일 때만 읽음 (기본 꺼짐). 서버 심판 함수를 배포한 뒤에 켠다 */if(/[?&]duel=1\b/.test(location.search)&&window.NEWTOWN&&!/[?&]newtown=0\b/.test(location.search))document.write('<script src="world/duel.js?v=8"><\/script>')</script>
@@ -1322,8 +1322,8 @@ html.pc4 body.gearPair646:not(.touch) :is(#eqOv,#invOv) .gearSwap648{display:inl
 </script>
 <script>BOOT.at(30)</script><script src="mobfx.js?v=383"></script>
 <script src="mobmove.js"></script><script src="mobsize.js"></script>
-<script src="fieldfx/flora.js"></script>
-<script src="fieldfx/fieldfx.js?v=764"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=750"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=422"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=713"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
+<script src="fieldfx/flora.js?v=766"></script>
+<script src="fieldfx/fieldfx.js?v=764"></script><script src="art/drops/meta.js?v=459"></script><script src="fieldfx/drop2.js?v=623"></script><script src="art/drops/meta3.js?v=694"></script><script src="fieldfx/drop3.js?v=766"></script><script src="fieldfx/gearmark.js?v=694"></script><script src="fieldfx/arrowfx.js?v=766"></script><script src="fieldfx/bowfx.js?v=590"></script><script src="fieldfx/magefx.js?v=595"></script><script src="fieldfx/frostfx.js?v=594"></script><script src="fieldfx/bashfx.js?v=594"></script><script src="fieldfx/mobshot.js?v=713"></script><script src="fieldfx/mobground.js?v=1"></script><script src="sprite/bladetip.js?v=465"></script>
 <script src="sprite/atkmix.js?v=4"></script><script src="fieldfx/spellspr.js?v=592"></script><script src="fieldfx/fx2.js?v=762"></script><script src="fieldfx/hitfeel.js?v=603"></script><script src="fieldfx/feel2.js?v=566"></script>
 <script>/* B-050 11·14·15·17번 화염의 섬 손그림 세트. 끄기 ?fireart=0 (또는 ?gateart=0) */window.FIREART=!/[?&](fireart|gateart)=0\b/.test(location.search);window.FIRECRK={1:'fcrack',2:'fcrack2'}[(location.search.match(/[?&]crack=([12])\b/)||[])[1]]||'fcrack3'/* 바닥 균열 최종본. 1차·2차는 ?crack=1, ?crack=2 */</script>
 <script src="art/field/meta.js?v=31"></script><script src="art/field/hd.js?v=2"></script><script src="art/field/new.js?v=2"></script><script src="world/relief.js?v=764"></script><script src="fieldart/fieldart.js?v=748"></script>
@@ -14496,10 +14496,10 @@ function shadow(x,y,rx,ry){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.el
 let _ssh=null,_ssh2=null;function softShadow(x,y,rx,ry){if(!_ssh){_ssh=document.createElement('canvas');_ssh.width=_ssh.height=64;const g=_ssh.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
   if(window.HRM){gr.addColorStop(0,'rgba(13,17,9,.74)');gr.addColorStop(.35,'rgba(13,17,9,.52)');gr.addColorStop(.7,'rgba(17,22,12,.13)');gr.addColorStop(1,'rgba(20,26,14,0)')}else{gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.4,'rgba(0,0,0,.48)');gr.addColorStop(.75,'rgba(0,0,0,.17)');gr.addColorStop(1,'rgba(0,0,0,0)')};g.fillStyle=gr;g.fillRect(0,0,64,64)}
   if(window.HRM)x+=rx*.12;const w=rx*(window.HRM?1.15:1.35),h=ry*(window.HRM?1.12:1.4);
-  if(PERF2.sh&&ctx.globalAlpha==1){/* b583: both spots in one picture (128 px, so it is as smooth as before) */if(!_ssh2){_ssh2=document.createElement('canvas');_ssh2.width=_ssh2.height=128;const g=_ssh2.getContext('2d'),a=64*.62/1.35,b=64*.62/1.4;g.drawImage(_ssh,0,0,128,128);g.drawImage(_ssh,64-a,64-b,a*2,b*2)}ctx.drawImage(_ssh2,x-w,y-h,w*2,h*2);return}
-  ctx.drawImage(_ssh,x-w,y-h,w*2,h*2);
+  if(PERF2.sh&&ctx.globalAlpha==1){/* b583: both spots in one picture (128 px, so it is as smooth as before) */if(!_ssh2){_ssh2=document.createElement('canvas');_ssh2.width=_ssh2.height=128;const g=_ssh2.getContext('2d'),a=64*.62/1.35,b=64*.62/1.4;g.drawImage(_ssh,0,0,128,128);g.drawImage(_ssh,64-a,64-b,a*2,b*2)}atlAll(ctx,_ssh2,x-w,y-h,w*2,h*2);return}
+  atlAll(ctx,_ssh,x-w,y-h,w*2,h*2);
   /* a small darker contact patch right where the feet touch, so the figure sits on the ground instead of floating over a grey disc */
-  const cw=rx*.62,ch=ry*.62;ctx.drawImage(_ssh,x-cw,y-ch,cw*2,ch*2)}
+  const cw=rx*.62,ch=ry*.62;atlAll(ctx,_ssh,x-cw,y-ch,cw*2,ch*2)}
 /* b445 painted art that already carries its own light skips graded() (made for the 3D figures: a dark ink outline, a beige rim light,
    a darkening sweep and a grain pattern, which on painted sprites read as a thick outline and a blurry film) */
 /* b458: every painted monster type (art/mobs/meta.js), not only the first four samples */
@@ -16791,7 +16791,7 @@ function drawFence(i,j,X,Y){const m=ctx.getTransform(),k=m.a;
     if(!soon||FNKEEP){s=fenceMake(i,j,X,Y,k,key);FNM=1}}
   if(!s){if(fencePost(i,j,X,Y))fenceGate(i,j,X,Y);return}
   const u=Math.floor(s.U),v=Math.floor(s.V);
-  ctx.drawImage(s.c,(u-Math.round(camX*k-m.e)-s.ax-m.e)/k,(v-Math.round(camY*k-m.f)-s.ay-m.f)/k,s.c.width/k,s.c.height/k);
+  atlAll(ctx,s.c,(u-Math.round(camX*k-m.e)-s.ax-m.e)/k,(v-Math.round(camY*k-m.f)-s.ay-m.f)/k,s.c.width/k,s.c.height/k);
   ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=.9;/* what fencePost leaves set; later drawings were tuned with it */
   if(s.gate)fenceGate(i,j,X,Y)}
 /* once a frame, after the world is drawn: at most one fence piece a little outside the screen */
@@ -16848,12 +16848,12 @@ function drawObj(o,i,j,X,Y,a){
   else if(o==15)ctx.drawImage(CK(LOG).c,X-LOG.ax,Y-LOG.ay+4,LOG.w,LOG.h);
   else if(o==13&&window.FIELDART&&FIELDART.n('tall')){const near=Math.hypot(P.x-(i+.5),P.y-(j+.5))<.8?1:0,L=FIELDART.cells.tall;
     for(let k=0;k<3;k++){const p=FTONE&&TDIM>0?tallDim(L[(hash(i+k,j*3)*L.length)|0]):L[(hash(i+k,j*3)*L.length)|0],bx=X+(k-1)*11+(hash(i+k,j)-.5)*6,by=Y+(hash(i*5,j+k)-.5)*8+(k==1?3:0),hh=(18+hash(i+k*3,j+k)*8),sc=hh/p.h,sw=(Math.sin(time*2+i*.7+k)*.06+near*(k%2?.22:-.22));
-      ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-sw,1,0,0);ctx.drawImage(p.c,-p.fx*sc,-p.fy*sc,p.w*sc,p.h*sc);ctx.restore()}}
+      ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-sw,1,0,0);atlAll(ctx,p.c,-p.fx*sc,-p.fy*sc,p.w*sc,p.h*sc);ctx.restore()}}
   else if(o==13){const near=Math.hypot(P.x-(i+.5),P.y-(j+.5))<.8?1:0;ctx.lineCap='round';
     for(let k=0;k<11;k++){const bx=X+(hash(i+k,j*3)-.5)*30,by=Y+(hash(i*5,j+k)-.5)*12,hgt=9+hash(i+k*3,j+k)*10,sw=Math.sin(time*2+i*.7+k)*2.5+near*(k%2?6:-6);
       ctx.strokeStyle=['#5f9a45','#3d6e2f','#79b356','#8cc061'][k&3];ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+sw*.3,by-hgt*.6,bx+sw,by-hgt);ctx.stroke()}ctx.lineCap='butt'}
   else if(o==14&&window.FIELDART&&FIELDART.n('reed')){const L=FIELDART.cells.reed;for(let k=0;k<2;k++){const p=L[(hash(i+k,j+2)*L.length)|0],bx=X+(k?8:-8)+(hash(i+k,j+2)-.5)*8,by=Y+(hash(i+2,j+k)-.5)*8,hh=24+hash(i*2+k,j)*10,sc=hh/p.h,sw=Math.sin(time*1.6+i+k)*.05;
-    ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-sw,1,0,0);ctx.drawImage(p.c,-p.fx*sc,-p.fy*sc,p.w*sc,p.h*sc);ctx.restore()}}
+    ctx.save();ctx.translate(bx,by);ctx.transform(1,0,-sw,1,0,0);atlAll(ctx,p.c,-p.fx*sc,-p.fy*sc,p.w*sc,p.h*sc);ctx.restore()}}
   else if(o==14){ctx.lineCap='round';for(let k=0;k<6;k++){const bx=X+(hash(i+k,j+2)-.5)*26,by=Y+(hash(i+2,j+k)-.5)*10,hgt=16+hash(i*2+k,j)*12,sw=Math.sin(time*1.6+i+k)*2;
       ctx.strokeStyle=k%2?'#6f8f3c':'#88a84a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx,by-hgt*.6,bx+sw,by-hgt);ctx.stroke();
       if(k%2==0){ctx.strokeStyle='#5a3a22';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+sw*.8,by-hgt+2);ctx.lineTo(bx+sw*.9,by-hgt+7);ctx.stroke()}}ctx.lineCap='butt'}
@@ -17249,7 +17249,7 @@ const FZN=new Uint8Array(N*N),FZK=['','sol','orc','spider','desert','snow','fire
 function figZone(x,y){const i=x|0,j=y|0;if(i<0||j<0||i>=N||j>=N)return'';const q=id(i,j);let c=FZN[q];if(!c){const l=S1E(i+.5,j+.5)<1.1?'sol':ISL[q]==1?'fire':ISL[q]==2?'snow':SEA[q]?'':CLZ[zoneOf(i+.5,j+.5)]||'';c=FZN[q]=FZK.indexOf(l)+1}return FZK[c-1]}
 /* o: whose shadow, standing on tile x,y */
 function figCast(o,x,y,im,sx,sy,w,h,dx,dy,dw,dh,flip=false,a=1){if(!window.FIGS||!FIGS.shade||DLAY)return;const[X,Y]=iso(x,y);FIGS.cast(ctx,im,sx,sy,w,h,dx,dy,dw,dh,flip,a,NK,o,X+camX,Y+camY,figZone(x,y),frameDt)}
-/* b747: world/figclear.js */const mobImg=(...a)=>window.mobImg?window.mobImg(...a):a[0].drawImage(a[1],...a.slice(3));const RAWF='brightness(.88) saturate(.82) sepia(.10)';const RAWC=new Map();let RAWN=0;function rawDraw(im,sx,sy,w,h,dx,dy,dw,dh){const q=DPR*ZM*dw/w;if(!window.HRM||ctx.canvas.id!='cv'||!(q>.05&&q<=1.6))return mobImg(ctx,im,q,sx,sy,w,h,dx,dy,dw,dh);let M=RAWC.get(im);if(!M){if(RAWC.size>24)RAWC.clear();RAWC.set(im,M=new Map())}const k=sy*65536+sx+'|'+q.toFixed(2);let c=M.get(k);if(!c){/* toned once at screen size, one a frame at most */if(RAWN===time)return mobImg(ctx,im,q,sx,sy,w,h,dx,dy,dw,dh);RAWN=time;c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*q));c.height=Math.max(1,Math.ceil(h*q));const g=c.getContext('2d');g.filter=RAWF;g.imageSmoothingQuality='high';mobImg(g,im,q,sx,sy,w,h,0,0,c.width,c.height);if(M.size>40)M.clear();M.set(k,c)}ctx.drawImage(c,0,0,c.width,c.height,dx,dy,dw,dh)}
+/* b747: world/figclear.js */const mobImg=(...a)=>window.mobImg?window.mobImg(...a):a[0].drawImage(a[1],...a.slice(3));const RAWF='brightness(.88) saturate(.82) sepia(.10)';const RAWC=new Map();let RAWN=0;function rawDraw(im,sx,sy,w,h,dx,dy,dw,dh){const q=DPR*ZM*dw/w;if(!window.HRM||ctx.canvas.id!='cv'||!(q>.05&&q<=1.6))return mobImg(ctx,im,q,sx,sy,w,h,dx,dy,dw,dh);let M=RAWC.get(im);if(!M){if(RAWC.size>24)RAWC.clear();RAWC.set(im,M=new Map())}const k=sy*65536+sx+'|'+q.toFixed(2);let c=M.get(k);if(!c){/* toned once at screen size, one a frame at most */if(RAWN===time)return mobImg(ctx,im,q,sx,sy,w,h,dx,dy,dw,dh);RAWN=time;c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*q));c.height=Math.max(1,Math.ceil(h*q));const g=c.getContext('2d');g.filter=RAWF;g.imageSmoothingQuality='high';mobImg(g,im,q,sx,sy,w,h,0,0,c.width,c.height);if(M.size>40)M.clear();M.set(k,c)}atlDraw(ctx,c,0,0,c.width,c.height,dx,dy,dw,dh,1)}
 function liftDraw(im,sx,sy,w,h,dx,dy,dw,dh,f=1){const la=LIFTA*f;if(la<.01)return;const pa=ctx.globalAlpha,op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='screen';ctx.globalAlpha=pa*la;mobImg(ctx,im,DPR*ZM*dw/w,sx,sy,w,h,dx,dy,dw,dh);ctx.globalCompositeOperation=op;ctx.globalAlpha=pa}
 /* b487 움직임·타격감 보완 (최종 검수 93점 조건부 승인): 그리기만 바꾸고 전투 판정·공격 속도·데미지·이동·충돌은 그대로. 원본 시트 그대로.
    (1) 활: 화살은 예전처럼 누르는 순간 나가고, 그림만 '당긴 자세(4)'에서 시작해 놓기(5)·후속(6)·내리기(7)로 이어짐. ?bowseq=0 이면 예전 순서
@@ -17335,7 +17335,7 @@ function drawMobArt(m,A){if(!DLAY&&MVIS.length>=12&&window.FIGS?.walkAfterDeath)
   if(m.dead&&window.HITFEEL&&!MOBILE&&LQ<2&&m.die>.15){/* b450: a falling body gets a thin dark edge so its outline reads against the hero and the ground (PC only, a few frames per kill) */const pa=ctx.globalAlpha;ctx.filter='brightness(0)';ctx.globalAlpha=pa*.55;for(const[a,b]of[[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]])mobImg(ctx,A.im,DPR*ZM*dw/A.w,A.sx,A.sy,A.w,A.h,dx+a,dy+b,dw,dh);ctx.filter='none';ctx.globalAlpha=pa}
   /* b478 rule ④ with b477: the night small-monster lift already brightens the small ones, so the outline lift steps back by the same share (0 for 26 px and smaller at full night, full again by 38 px) */{const lf=MNV&&!m.dead?1-Math.min(1,NK*mnvK(nvH(m))):1;if(!figClear(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,Math.max(lf,.001))){rawDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);liftDraw(A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,lf)}}m._arow=Math.round(A.sy/A.h);const _cv=()=>{if(m.dead||m.jz>1)return;footCover(m.x,m.y,Math.max(8,sw*.72),/slime|mushr/.test(m.type))};
   if(window.FX2&&FX2.v&&m.act)FX2.tail(ctx,m,A,dx,dy,sc);
-  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(NWARM&&m.st=='chase'&&A.an!='atk'){const B=window.MOBART&&MOBART.blow&&MOBART.blow(m.type,A.sy/A.h);if(B)mnvRow(B.im,B.sy,B.w,B.h,mnvType(m,B)[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0)}if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;ctx.drawImage(Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
+  if(nv&&!fl){const Lc=mnvLit(A,nT[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0);if(NWARM&&m.st=='chase'&&A.an!='atk'){const B=window.MOBART&&MOBART.blow&&MOBART.blow(m.type,A.sy/A.h);if(B)mnvRow(B.im,B.sy,B.w,B.h,mnvType(m,B)[1],onS?CLARITY.night(onS,m.type):.22,onS?CLARITY.nightUp(onS,m.type):0)}if(Lc){const pa=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=pa*.95*nv;atlAll(ctx,Lc,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=pa}}
   if(fl){/* b446: the white pop peaks at the impact and is gone in about 60 ms, so the body is never hidden */const fk=window.HITFEEL?(MOBILE?Math.min(1,Math.max(0,(m.fl-.03)/.05)):Math.max(0,(m.fl-.06)/.06)):1;if(fk>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(window.HITFEEL?.38:.5)*fk;/* B-134 phones: the pop is laid on from the figure's finished cell, not from the big sheet again */if(!(window.SPSPR&&SPSPR.flash&&window.FIGS&&FIGS.clear&&FIGS.draw(ctx,A.im,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh,DPR*ZM,camX*DPR*ZM,camY*DPR*ZM,0,!LIFT0)))mobImg(ctx,A.im,DPR*ZM*dw/A.w,A.sx,A.sy,A.w,A.h,dx,dy,dw,dh);ctx.globalCompositeOperation='source-over'}}
   if(A.flip)ctx.scale(-1,1);_cv();ctx.restore();if(mfx)mfx()}
 function drawMob(m){if(m.t&&m.t.guard)return drawGuardMob(m);{const A=mobArt(m);if(A){m._hid=0;m._2d=null;m._f3=null;drawMobArt(m,A);return}}if(m.t.abyss&&!m.dead){const[X,Y]=iso(m.x,m.y),p=.75+.25*Math.sin(time*3+m.ph),r=(m.t.boss?34:22)*p;const pa=ctx.globalAlpha;ctx.globalAlpha=pa*.85;ctx.drawImage(lightSpr('150,80,255'),X-r,Y-r*.45,r*2,r*.9);ctx.globalAlpha=pa}let f=mob3dFrame(m);if(f)m._f3=f;else if(m._f3&&mob3dOn&&heroOn&&window.HERO3D&&!HERO3D.broken)f=m._f3;
@@ -17835,7 +17835,7 @@ function drawDropLabels730(){if(!LOOTLB)return;const D3=window.DROP3&&DROP3.on,f
   if(!R0.length)return;if(D3){let n=0;for(const q of R0)if(q[0].k!='item')n++;DROP3.count(n);const hv=curM?dropAt(curM.x,curM.y):null;let j=0;for(const q of R0)if(!DROP3.rest(q[0],hv))R0[j++]=q;R0.length=j;if(!j)return}/* gear first, so its plate keeps the spot right above it */for(const q of R0)dropLabel(q[0]);R0.sort((a,b)=>(b[0].gr||0)-(a[0].gr||0)||b[2]-a[2]);DLR.length=0;const near=[],keep=window.SPSPR&&SPSPR.drop&&(LFONT==font&&LFOK||(LFONT=font,LFOK=!document.fonts||document.fonts.check(font,'금화')));if(window.SPSPR&&SPSPR.drop&&!LFOK)for(const q of R0)q[0].lab.f=0;ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
   let TP=null;for(const[d,X,Y]of R0){const L=dropLabel(d);if(L.f!==fz){L.w=ctx.measureText(L.t).width+fz;L.f=fz}
     let y=Y-(D3?d.k!='item'?15:L.r==2?19:14:26);const hit=y=>{for(let i=0;i<near.length;i++){const e=near[i]-y;if(e<lh&&e>-lh)return true}if(U3)for(const b of LBR)if(X-L.w/2<b[2]&&X+L.w/2>b[0]&&y-lh/2<b[3]&&y+lh/2>b[1])return true;return false};near.length=0;for(const q of DLR)if(Math.abs(q.x-X)<(q.w+L.w)/2+2)near.push(q.y);if(U3&&hit(y)&&!hit(Y+lh*.7))y=Y+lh*.7;else for(let k=0;k<(U3?14:8);k++){if(!hit(y))break;y-=U3?lh/2:lh}DLR.push({x:X,y,w:L.w,d});
-    const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK){const S=plateSpr(L,h,font,fz),T=TP||(TP=ctx.getTransform());ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(S.c,Math.round(X*T.a+T.e)-S.x,Math.round(y*T.d+T.f)-S.y);ctx.setTransform(T);continue}ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
+    const x0=X-L.w/2,y0=y-lh/2+1,h=lh-2;if(keep&&LFOK){const S=plateSpr(L,h,font,fz),T=TP||(TP=ctx.getTransform());ctx.setTransform(1,0,0,1,0,0);atlAll(ctx,S.c,Math.round(X*T.a+T.e)-S.x,Math.round(y*T.d+T.f)-S.y,S.c.width,S.c.height);ctx.setTransform(T);continue}ctx.fillStyle='rgba(14,10,6,.72)';ctx.beginPath();ctx.roundRect(x0,y0,L.w,h,3);ctx.fill();
     ctx.strokeStyle=plateEdge(L);ctx.lineWidth=1;ctx.stroke();plateText(ctx,L,X,y+.5)}
   ctx.restore()}
 const lootWidths=new Map();
@@ -17867,7 +17867,7 @@ function drawDropLabels(){if(!LOOT14)return drawDropLabels730();lootGroups.begin
       ctx.setTransform(1,0,0,1,0,0);
       for(let i=0;i<R0.length;i++){
         const S=plateSpr(R0[i][3],lh-2,font,fz),r=DLR[i];
-        ctx.drawImage(S.c,Math.round(r.x*T.a+T.e)-S.x,Math.round(r.y*T.d+T.f)-S.y);
+        atlAll(ctx,S.c,Math.round(r.x*T.a+T.e)-S.x,Math.round(r.y*T.d+T.f)-S.y,S.c.width,S.c.height);
       }
       ctx.restore();return
     }
@@ -18066,7 +18066,7 @@ function gKeep(b,sx,sy,ex,ey){if(!MOBILE||DLAY||P.voy||P.raft||P.warp||P.vx||P.v
   return isle1(P.x,P.y)&&town(P.x,P.y)&&(b[0]*GCH>ex+128||(b[0]+1)*GCH<sx-128||b[1]*GCH>ey+128||(b[1]+1)*GCH<sy-128)}
 function draw(){
   if(PERF2.ov){/* whole canvas, edge to edge: the browser then drops the last picture instead of loading it back */ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0b1611';ctx.fillRect(0,0,cv.width,cv.height)}
-  ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
+  ATLAS.tick();ctx.setTransform(DPR*ZM,0,0,DPR*ZM,0,0);
   /* GR-05 B-320: opt-in, idle-only warmup uses the exact world draw scale. */
   artAhead();if(window.DROP3&&DROP3.warm)DROP3.warm(DPR*ZM,started&&!P.dead&&!P.vx&&!P.vy&&!target&&!P.warp&&!P.voy&&!P.raft&&!gJump&&!GJOB&&!GPARK&&time-(P.lastAtk||-9)>3&&frameDt<.025);
   const[pX,pY]=[(P.x-P.y)*HW,(P.x+P.y)*HH];{const tx=pX-W/2,ty=pY-H/2-12+dockPx/ZM/2;if(camFX==null||Math.hypot(tx-camFX,ty-camFY)>300){camFX=tx;camFY=ty;gJump=1}else{const k=1-Math.exp(-frameDt*7);camFX+=(tx-camFX)*k;camFY+=(ty-camFY)*k}camX=camFX;camY=camFY;CLP=clT(P.x|0,P.y|0);if(CLP||CRISP&&window.CLARITY){const k=DPR*ZM;camX=CLARITY.cam(camX,k,OX);camY=CLARITY.cam(camY,k,0)}}
@@ -18455,6 +18455,15 @@ $('escFps').onclick=()=>setFps(!FPSM.on);$('escGM').hidden=!isGM();$('escGM').on
 function fpsTick(now){if(!FPSM.on)return;const ft=now-(FPSM.last||now);FPSM.last=now;if(ft>0&&ft<1000){FPSM.n++;FPSM.t+=ft;if(ft>FPSM.mx)FPSM.mx=ft}
   if(FPSM.t>=500){const k=Math.max(1,FPSM.k);$('fpsBox').textContent=`FPS ${Math.round(FPSM.n*1000/FPSM.t)} · 최대 ${Math.round(FPSM.mx)}ms · 화질 ${['높음','보통','낮음'][LQ]||LQ} · JS ${(FPSM.js/k).toFixed(1)}(그림 ${(FPSM.dr/k).toFixed(1)})ms · ${cv.width}x${cv.height} · 크기변경 ${RSZN}`;FPSM.n=FPSM.t=FPSM.mx=FPSM.js=FPSM.dr=FPSM.k=0}}
 const FPSW={t:0,n:0,bad:0};
+/* Less resolution only helps a phone that is slow because of the number of pixels. Every step also makes every figure's picture again, which is slow itself: on the Galaxy S21+ a fight began with slow frames,
+   so it stepped down, made everything again, was slow again and stepped down again, for 30 to 40 s, and ended soft and no faster (39.3 fps at full and 37.8 at the lowest resolution).
+   Now (1) a slow window does not count while the pictures for the last resolution are still being made (at most 20 s), and (2) when a step down has not made it faster by at least 0.3 of what the pixels saved would give, the step is taken
+   back and none is tried for 2 min. Only where ATLAS is on (the phone it was measured on). ?drsfix=0 = the way before, 1 = everywhere. Returns 0 = do not count this window, otherwise undefined */
+window.DRSFIX=/[?&]drsfix=0\b/.test(location.search)||!window.ATLAS?.on&&!/[?&]drsfix=1\b/.test(location.search)?null:(()=>{let at=performance.now(),from=0,was=0,hold=0,n=0,sum=0,seen=0;const L=[];
+  const f=(now,fps)=>{if(now-at>6e5)at=now-6e5;if(!seen){seen=1;at=now}const q=window.FIGS&&FIGS.info?FIGS.info().wait:0;if(q>4&&now-at<20000)return 0;
+    if(from){n++;if(n<2)return 0;/* the first window after the pictures are ready still holds their last frames */sum=fps;const ok=fps>=was*(1+.3*((from/DRS)**2-1));L.push([Math.round(now),ok?'kept':'back',+was.toFixed(1),+sum.toFixed(1)]);if(!ok){DRS=from;hold=now+12e4;at=now}from=0;n=0;return 0}
+    return now<hold?0:undefined};
+  f.step=(now,fps,d)=>{from=d;was=fps;n=0;at=now;L.push([Math.round(now),'down',+fps.toFixed(1),+d.toFixed(3)])};f.log=L;return f})();
 /* before reloading (login, logout, exit), hand the big canvases back so the new page does not start while the old one still holds GPU memory */
 function hardReload(){try{for(const t of GCK.values())t.c.width=t.c.height=0;GCK.clear();ground.width=ground.height=0;cv.width=cv.height=0}catch(e){}location.reload()}
 const ERRS=[];let DIAG=false;try{DIAG=localStorage.getItem('ashen-frontier-diag')=='1'}catch(e){}
@@ -18498,9 +18507,9 @@ function loopBody(now){verDiag(now);if(now>(window.__h3t||(window.__h3t=now+9000
          change re-allocates the whole screen canvas: a visible hitch and a jump in sharpness while moving. Now it steps down only after two
          slow windows in a row, and after a step down it waits 30 s and four good windows in a row before it tries one step up again.
          ?drsold=1 brings back the old see-saw for a comparison */
-      const OLD=/[?&]drsold=1\b/.test(location.search),top=CRISP&&MDPR*DRS>2.41/* b665 */,bad=fps<(top?55:DRSFPS)||sp>=4,good=fps>58&&sp<1;FPSW.dn=bad?(FPSW.dn||0)+1:0;FPSW.up=good?(FPSW.up||0)+1:0;
+      const OLD=/[?&]drsold=1\b/.test(location.search),top=CRISP&&MDPR*DRS>2.41/* b665 */,FRES=window.DRSFIX&&DRSFIX(now,fps),bad=FRES!==0&&(fps<(top?55:DRSFPS)||sp>=4),good=fps>58&&sp<1;FPSW.dn=bad?(FPSW.dn||0)+1:0;FPSW.up=good?(FPSW.up||0)+1:0;
       if(OLD){if(bad)DRS=Math.max(DRSMIN,DRS-.08);else if(good&&DRS<1)DRS=Math.min(1,DRS+.05)}
-      else if(FPSW.dn>=2){/* b583: every change of resolution makes all figures' pictures again, so a try upward that failed within a minute doubles the wait */if(PERF2.drs)FPSW.bk=FPSW.ut&&now-FPSW.ut<60000?Math.min(16,(FPSW.bk||1)*2):FPSW.bk||1;FPSW.ut=0;DRS=top?2.4/MDPR:Math.max(DRSMIN,DRS-.08);FPSW.dn=0;FPSW.up=0;DRSUP=now+30000*(PERF2.drs?FPSW.bk:1)}
+      else if(FPSW.dn>=2){if(window.DRSFIX)DRSFIX.step(now,fps,DRS);/* b583: every change of resolution makes all figures' pictures again, so a try upward that failed within a minute doubles the wait */if(PERF2.drs)FPSW.bk=FPSW.ut&&now-FPSW.ut<60000?Math.min(16,(FPSW.bk||1)*2):FPSW.bk||1;FPSW.ut=0;DRS=top?2.4/MDPR:Math.max(DRSMIN,DRS-.08);FPSW.dn=0;FPSW.up=0;DRSUP=now+30000*(PERF2.drs?FPSW.bk:1)}
       else if(FPSW.up>=4&&now>DRSUP&&DRS<1){DRS=Math.min(1,DRS+.05);FPSW.up=0;FPSW.ut=now}
       if(DRS!=d0)resize()}
     if((fps<(LQ==0?40:42)||sp>=6)&&LQ<2&&(!gfxLock||(MOBILE&&LQ==0&&DRS<=DRSMIN+.01))&&!(MOBILE&&LQ==0&&DRS>DRSMIN+.01)){if(++FPSW.bad>=2){LQ++;FPSW.bad=0;resize();gfxUI();toast(LQ>=2?'화면 품질을 낮춰 더 부드럽게 했어요':'가벼운 화면 모드로 바꿨어요')}}else FPSW.bad=0}}

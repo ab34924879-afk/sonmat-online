@@ -447,7 +447,7 @@ function detail(ctx,E){const{camX,camY,W,H,T,N,HW,HH,TY}=E;if((E.LQ|0)>=2)return
   const skip=t=>t==TY.WATER||t==TY.CAVE||t==TY.LAVA||t==TY.ICE||t==TY.SNOW||t==TY.FROST;let wet=false;
   for(let j=j0;j<=j1&&!wet;j++)for(let i=i0;i<=i1;i++)if(skip(T[j*N+i])){wet=true;break}
   ctx.save();if(wet){ctx.beginPath();for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(skip(T[j*N+i])||E.PIERM&&E.PIERM[j*N+i])continue;const X=(i-j)*HW-camX,Y=(i+j)*HH-camY;if(X+HW<0||X-HW>W||Y+2*HH<0||Y>H)continue;
-      ctx.moveTo(X,Y-.5);ctx.lineTo(X+HW+1,Y+HH);ctx.lineTo(X,Y+2*HH+.5);ctx.lineTo(X-HW-1,Y+HH);ctx.closePath()}ctx.clip()}
+      ctx.moveTo(X,Y-.5);ctx.lineTo(X+HW+1,Y+HH);ctx.lineTo(X,Y+2*HH+.5);ctx.lineTo(X-HW-1,Y+HH)/* no closePath: clip() closes each tile by itself, and closePath measures the whole path so far every time, so a screen of some hundred tiles by a river took about half of the drawing time of a fight */}ctx.clip()}
   ctx.globalAlpha=E.alpha==null?1:E.alpha;ctx.fillStyle=DT.p;ctx.fillRect(0,0,W,H);ctx.restore();return true}
 
 /* which tile types ground() repaints completely: buildGround can skip its own per-tile paint for these (saves most of the bake time) */

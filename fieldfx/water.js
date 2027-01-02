@@ -7,6 +7,7 @@
                 at night, so only those tones rise a few per cent; dark water, bright marks and the bank stay as they are.
    on(q)      : this tile belongs to the new water, so the old painter leaves it alone. */
 (function(){'use strict';
+const NATURAL=!!window.HRM&&window.G12>1,SECOND=NATURAL;/* ?gfx12=2 */
 const OFF=/[?&]water=0\b/.test(location.search),M=window.WATER_META,IM={},RS=2;let n=0,MT=null,K=null,N=0,AN=null,WV=null;
 if(OFF||!M){window.WATERFX={ready:false,on:()=>false,init(){},*paint(){},flow(){},onReady(){}};return}
 /* b760: a painted texture kept as a canvas, so it is handed to the graphics card once, while the game loads. As a picture it was handed over again whenever a piece of ground asked for it, and a
@@ -70,6 +71,8 @@ function*pieces(g,E,L,wat,edge,draw){const{bx,by,bw,bh,HW,HH,OX,GS}=E,CW=Math.ce
   const out=new Path2D();out.rect(bx-400,by-400,bw+800,bh+800);out.addPath(wat);/* everything but the water */
   const nx=Math.min(3,Math.ceil((x1-x0)/(CW/3))),ny=Math.min(3,Math.ceil((y1-y0)/(CH/3))),w=Math.ceil((x1-x0)/nx),h=Math.ceil((y1-y0)/ny),pw=Math.ceil(CW/3)+1,ph=Math.ceil(CH/3)+1,A=take(pw,ph),B=take(pw,ph)/* their own: another chunk may be painted whole while this one waits */,s=A.getContext('2d'),b=B.getContext('2d');
   for(let n=0;n<nx*ny;n++){const ox=x0+(n%nx)*w,oy=y0+((n/nx)|0)*h,at=c=>c.setTransform(GS,0,0,GS,-bx*GS-ox,-by*GS-oy);s.setTransform(1,0,0,1,0,0);at(s);
+    const v=E.view;
+    if(v&&(ox+w<v.l-32||oy+h<v.t-32||ox>v.r+32||oy>v.b+32))continue;
     const wx=bx+ox/GS,wy=by+oy/GS,ww=w/GS,wh=h/GS;let bank=false;for(const o of edge){for(const[X,Y]of o)if(X>wx-24&&X<wx+ww+24&&Y>wy-24&&Y<wy+wh+24){bank=true;break}if(bank)break}
     if(!bank&&!s.isPointInPath(wat,w/2,h/2))continue;s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,w,h);at(s);
     yield*draw(s,b,at,A,bank,function*(c,f){c.fillStyle=f;for(let k=0;k<NB;k++){const a=Math.round(h*k/NB),z=Math.round(h*(k+1)/NB);c.fillRect(wx,wy+a/GS,ww,(z-a)/GS);yield c.canvas}});yield 1;if(bank){at(s);s.globalCompositeOperation='destination-out';s.fillStyle='#000';s.fill(out,'evenodd');s.globalCompositeOperation='source-over'}g.drawImage(A,0,0,w,h,bx+ox/GS,by+oy/GS,w/GS,h/GS);yield 1}
@@ -92,7 +95,7 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
   const ease=q=>1-.13*DN[q]-.22*RG[q],soft=(e,d)=>tuned?tile(q=>{const v=SW[q];return[0,1,2,3].map(k=>(e[k]+(d[k]-e[k])*v)*(k==3?ease(q):1))}):tone(e,d);
   const lay=c=>{const p=g.createPattern(c,'no-repeat');p.setTransform(new DOMMatrix([HW,HH,-HW,HH,...PX(a0-1,b0-1)]));return p};
   /* 1 damp earth or sand, two clear steps instead of a haze */
-  g.fillStyle=lay((window.HRM?soft([58,50,30,70],[110,86,54,72]):soft([36,30,18,87],[92,66,38,96])));g.fill(bank);yield 1;g.fillStyle=lay((window.HRM?soft([48,42,26,96],[92,70,44,90]):soft([30,25,16,128],[78,55,32,120])));g.fill(wet);
+  g.fillStyle=lay((window.HRM?soft([58,50,30,70],[110,86,54,72]):soft([36,30,18,87],[92,66,38,96])));g.fill(bank);yield 1;g.fillStyle=lay((window.RELIEF?.lightscape?soft([90,83,55,83],[143,105,67,80]):window.HRM?soft([48,42,26,96],[92,70,44,90]):soft([30,25,16,128],[78,55,32,120])));g.fill(wet);
   /* 2 what the layers need: how much of the painted surface shows (by depth) and how dark the deep is. The masks are small and smooth on purpose, only their shape matters */
   const D=4,mw=(a1-a0+3)*D,mh=(b1-b0+3)*D,m=mk(mw,mh),d2=mk(mw,mh);
   /* 여명의 들: the river 6-7% brighter. In a chunk that has any of it the pictures and tints are taken that much brighter (GN), and where the region
@@ -111,14 +114,38 @@ function*paint(g,E){if(!W.ready||!K)return;if(!DN){regions(E.zone);yield 1}const
   /* a sandy bed is paler and warmer: the same pebbles, washed over with the colour of the beach. (Over sand the water is also a little clearer and bluer-green, still muted: that is in d2, with the dark of the deep) */
   const s1=sandy>.02?lay(tone(...[0,104].map(a=>[168*GN,134*GN,84*GN,a]))):null;
   /* the bank throws a narrow shade on the water below it (only where land lies up-screen: the path is moved down and its outside is filled) */
-  const sh=[[7,.2],[3.5,.34]].map(([o,a])=>{const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));return[p,even?`rgba(14,20,14,${a*ease(L[0][1]*N+L[0][0])})`:lay(tile(q=>[14,20,14,255*a*ease(q)]))]});
+  const sh=(window.RELIEF?.lightscape?[[5,.11],[2.5,.18]]:[[7,.2],[3.5,.34]]).map(([o,a])=>{const p=new Path2D();p.rect(bx-400,by-400,bw+800,bh+800);p.addPath(wat,new DOMMatrix([1,0,0,1,0,o]));return[p,even?`rgba(14,20,14,${a*ease(L[0][1]*N+L[0][0])})`:lay(tile(q=>[14,20,14,255*a*ease(q)]))]});
   /* 3 bed, sand, painted surface let through by depth, deep water; 4 region tones and the shade of the bank */
   yield*pieces(g,E,L,wat,edge,function*(s,b,at,A,bank,all){yield*all(s,bed);if(s1)yield*all(s,s1);yield 1;
     b.globalCompositeOperation='source-over';b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,b.canvas.width,b.canvas.height);at(b);yield*all(b,deep);b.globalCompositeOperation='destination-in';iso(b);b.drawImage(m,0,0);yield b.canvas;yield 1;
     s.setTransform(1,0,0,1,0,0);s.drawImage(b.canvas,0,0);at(s);s.save();iso(s);s.drawImage(d2,0,0);s.restore();yield A;yield 1;
-    if(bank)for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
+    if(NATURAL){s.save();s.globalCompositeOperation='source-atop';all(SECOND?'rgba(22,83,124,.42)':'rgba(27,77,97,.24)');s.restore()}if(bank)for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
   /* 5 waterline: a thin pale lip, broken up and uneven, never an outline all the way round */
-  lip(g,E,edge,[178,194,166],26,15,.48,.46,2,.55,1.6);yield 1;
+  lip(g,E,edge,[178,194,166],26,15,.48,.46,2,.55,1.6);if(window.RELIEF?.lightscape)lip(g,E,edge,[167,207,189],13,11,.52,.54,3,.83,1.3);yield 1;
+  if(window.RELIEF?.living)yield*RELIEF.strand(g,E,L,field,stone,H,N);
+  // Small reed colonies, seeded on the damp land side of inland water, between rock groups.
+  if(NATURAL){
+    g.save();g.lineCap='round';
+    for(const [i,j] of L){
+      if(SW[j*N+i]>.45||E.O[j*N+i]||H(i,j,217)>(SECOND?.68:.46)||E.noise(i/3,j/3,838)<(SECOND?.33:.38))continue;
+      for(let n=0;n<5;n++){
+        const x=i+H(i,j,n+331),y=j+H(i,j,n+431),f=field(E,x,y);
+        if(f<.51||f>.74)continue;
+        const [X,Y]=PX(x,y),height=SECOND?8+H(i,j,60+n)*17:7+H(i,j,60+n)*11;
+        g.fillStyle='rgba(32,32,12,.3)';g.beginPath();g.ellipse(X+2,Y+1,7,2.2,0,0,Math.PI*2);g.fill();
+        for(let k=0;k<14;k++){
+          const s=k*23+n,t=H(i,j,s+541),b=X+(t-.5)*10,l=(t-.5)*8+H(i,j,s+637)*4-2,h=height*(.35+H(i,j,s+701)*.74);
+          if(SECOND&&k===0){
+            g.fillStyle='rgba(119,163,169,.46)';g.fillRect(X-7,Y+.7,11,.7);
+            g.fillStyle='rgba(43,48,29,.33)';g.fillRect(X-5,Y+2,12,1)
+          }
+          g.lineWidth=k<7?1.5:.84;g.strokeStyle=['#333f1e','#53632b','#7d893b','#a5a45b'][k<7?k%2:1+k%3];
+          g.beginPath();g.moveTo(b,Y);g.quadraticCurveTo(b+.16*l,Y-h*.67,b+l,Y-h);g.stroke()
+        }
+      }
+    }
+    g.restore();yield 1
+  }
   /* 6 stones: on the water side of the line only, so they never look like something to walk round. Seeded by tile, so chunks agree */
   const st=[];for(const[i,j]of L){const h0=H(i,j,5)/(.25+1.5*sst(.38,.72,E.noise(i/4.3,j/4.3,45)));if(K[j*N+i]!=1||h0>.36)continue;const x=i+.25+H(i,j,6)*.5,y=j+.25+H(i,j,7)*.5,f=field(E,x,y);if(f>.47||E.O[j*N+i])continue;const z=depth(E,x,y);if(z>1.5)continue;const[X,Y]=PX(x,y),h1=H(i,j,8);
     const kind=h0<.03&&f<.4?4+(h1*4|0):h0<.12?(h1*4|0):8+(h1*4|0);st.push([Y,X,kind,(kind>7?.36:.2)+H(i,j,9)*(kind>7?.2:.26),h1*7%1<.5,RG[j*N+i]>.5])}
@@ -135,14 +162,14 @@ function midTone(){const z=DEEP.width,c=mk(z,z),g=c.getContext('2d',{willReadFre
   const pc=f=>{let a=0;for(let v=0;v<256;v++)if((a+=h[v])>=z*z*f)return v},a=pc(.08),b=pc(.3),d=pc(.8),e=pc(.97);for(let k=0;k<P.length;k+=4){const v=L(k);P[k+3]=255*sst(a,b,v)*(1-sst(d,e,v))}g.putImageData(im,0,0);return c}
 const NR=1.8;
 /* generator, run once a ground chunk is finished: J.wm says where its river is. Returns the picture */
-function*mid(J,GS){const m=J.wm;if(!m)return null;if(!MT)MT=midTone();const w=J.c.width>>1,c=mk(w,w),g=c.getContext('2d'),s=GS*w/J.c.width;g.drawImage(J.c,0,0,w,w);yield c;yield 1;g.globalCompositeOperation='destination-in';
-  g.setTransform(s,0,0,s,-J.bx*s,-J.by*s);g.fillStyle=g.createPattern(MT,'repeat');g.fillRect(J.bx,J.by,w/s,w/s);g.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);g.drawImage(m.c,0,0);yield c;yield 1;m.c.width=m.c.height=0;
-  if(m.c2){/* added on top at NR times the strength of the middle tones; stones are left out, they have their own */const e=mk(w,w),x=e.getContext('2d');x.drawImage(J.c,0,0,w,w);yield e;yield 1;x.globalCompositeOperation='destination-in';x.setTransform(s,0,0,s,-J.bx*s,-J.by*s);x.save();x.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);x.drawImage(m.c2,0,0);x.restore();yield e;yield 1;
+function*mid(J,GS){const m=J.wm;if(!m)return null;if(!MT)MT=midTone();const w=J.c.width>>1,h=J.c.height>>1,c=mk(w,h),g=c.getContext('2d'),s=GS*w/J.c.width,sy=GS*h/J.c.height;g.drawImage(J.c,0,0,w,h);yield c;yield 1;g.globalCompositeOperation='destination-in';
+  g.setTransform(s,0,0,sy,-J.bx*s,-J.by*sy);g.fillStyle=g.createPattern(MT,'repeat');g.fillRect(J.bx,J.by,w/s,h/sy);g.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);g.drawImage(m.c,0,0);yield c;yield 1;m.c.width=m.c.height=0;
+  if(m.c2){/* added on top at NR times the strength of the middle tones; stones are left out, they have their own */const e=mk(w,h),x=e.getContext('2d');x.drawImage(J.c,0,0,w,h);yield e;yield 1;x.globalCompositeOperation='destination-in';x.setTransform(s,0,0,sy,-J.bx*s,-J.by*sy);x.save();x.transform(m.HW/m.D,m.HH/m.D,-m.HW/m.D,m.HH/m.D,m.o[0],m.o[1]);x.drawImage(m.c2,0,0);x.restore();yield e;yield 1;
     x.globalCompositeOperation='destination-out';for(const[Y,X,k,z]of m.st||[]){const b=M.rock[k];x.beginPath();x.ellipse(X,Y-b[3]*z*.3,b[2]*z*.5,b[3]*z*.5,0,0,6.283);x.fill()}
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighter';g.drawImage(e,0,0);g.globalAlpha=NR-1;g.drawImage(e,0,0);g.globalAlpha=1;e.width=e.height=m.c2.width=m.c2.height=0}
   J.wm=null;return c}
 /* L: [picture, screen x, y, size] per chunk on screen, k: how far into the night (0..1) */
-function night(c,L,k){if(!W.lift||k<.02||!L.length)return;const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.globalAlpha=.062*W.lift*k;for(const[p,x,y,z]of L)c.drawImage(p,x,y,z,z);c.globalAlpha=1;c.globalCompositeOperation=o}
+function night(c,L,k){if(!W.lift||k<.02||!L.length)return;const o=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.globalAlpha=.062*W.lift*k;for(const[p,x,y,z,h=z]of L)c.drawImage(p,x,y,z,h);c.globalAlpha=1;c.globalCompositeOperation=o}
 /* ripple pictures: eight loose groups of tapered, slightly bent strokes, no two alike, in two tints (pale crests, dark hollows).
    CW x CH picture px, drawn once at start */
 const CW=300,CH=72,NW=8;

@@ -268,7 +268,7 @@ const img=(c,k,X,Y)=>c.drawImage(IM[k],X-96,Y-159,192,212);
 /* the live flames of the wall fires. x0, y0: ground point at the screen's corner */
 function fires(c,x0,y0,W,H,t,lights){let n=0;for(const[a,b,k]of FL){const x=a-x0,y=b-y0;if(x<-20||y<-30||x>W+20||y>H+30)continue;const p=(a*7+b*3)%19;c.save();c.translate(x,y);const z=k?1.5:1.15;c.scale(z,z);flame(c,0,0,t,p);if(k){flame(c,-2.6,.6,t*.9+2,p+1);flame(c,2.8,.6,t*1.1+4,p+2)}c.restore();
   for(let q=0;q<2;q++){const u=(t*.7+q*.5+p*.13)%1;c.fillStyle=`rgba(255,176,84,${(1-u)*.8})`;c.fillRect(x+Math.sin(t*2+q*3+p)*(1+u*4),y-10-u*20,1.2,1.2)}if(++n<7)lights.push([x,y-4,46,'255,160,72',.2])}}
-window.DK1={on:ON,fires,ready:()=>ok,paint,open,line,veil,patch,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
+window.DK1={on:ON,quarry:()=>({SL,under,SEAM,JOINT}),fires,ready:()=>ok,paint,open,line,veil,patch,H:window.STAIRS&&STAIRS.UP.H||49.6,/* the picture keeps the shape of the old stair, so feet, sides and railing fit as before */
   up:()=>!!(ON&&IM.up.ok&&IM.uprail.ok),down:()=>!!(ON&&IM.down.ok&&IM.downl.ok&&IM.downr.ok),
   drawUp(c,X,Y,t,lights){img(c,'up',X,Y);LAMP.forEach(([a,b],k)=>{const f=flame(c,X+a,Y+b,t,k);lights.push([X+a,Y+b-5,58,'255,170,80',.26*f])});lights.push([X+20,Y-82,70,'236,232,206',.26]);return Y-136},
   rail(c,X,Y,t){img(c,'uprail',X,Y);flame(c,X+LAMP[1][0],Y+LAMP[1][1],t,1)},

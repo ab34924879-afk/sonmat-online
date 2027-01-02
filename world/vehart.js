@@ -29,6 +29,7 @@ function viewOf(id,hx,hy,now){const a=Math.atan2(hy,hx),s=ST[id]||(ST[id]={k:nul
   if(s.k!=null&&k!==s.k){if(Math.abs(wrap(s.a-s.k*Q))<Q/2+.1)k=s.k}
   if(k!==s.k){s.pk=s.k;s.k=k;s.t=now}return s}
 function blit(ctx,L,kind,k,X,Y,al){const[nm,fl]=MAP[kind][k],v=L[nm];if(!v)return;ctx.save();ctx.globalAlpha*=al;ctx.translate(X,Y);if(fl)ctx.scale(-1,1);
+  if(kind==='ship'&&window.RELIEF?.harbor)RELIEF.wake(ctx,v,performance.now()*.001);
   ctx.drawImage(v.c,-v.ax,-v.ay,v.w,v.h);ctx.restore()}
 const mark=(L,kind,k)=>{const[nm,fl]=MAP[kind][k],v=L[nm];return[fl?-v.mx:v.mx,v.my]};
 /* while turning, a view slides toward its neighbour's mast top / balloon centre, so those do not jump at the swap. On a steady heading the shift is 0 */

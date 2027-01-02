@@ -373,7 +373,7 @@ function blit(ctx,L,bd,alpha){const F=bd.F,z=bd.z||1,[X,Y]=E.iso(F.x1,F.y1);ctx.
 /* the house seen from outside, grown with the building: the original sprite scaled about the front corner */
 function drawOutside(ctx,bd,alpha){const s=E.spr(bd),F=bd.F,k=F.k,[X,Y]=E.iso(F.x1,F.y1),P=E.P(),[PX,PY]=E.iso(P.x,P.y);
   let a=alpha;if(P.x+P.y<F.x1+F.y1&&Math.abs(X-PX)<110*k&&PY<Y-HH*2.5*k+8&&PY>Y-HH*2.5*k-180*k)a*=.45;
-  ctx.save();ctx.globalAlpha=a;ctx.translate(X,Y);ctx.scale(k,k);ctx.drawImage(s.c,-s.ax,-s.ay-40,s.w,s.h);ctx.restore();
+  ctx.save();ctx.globalAlpha=a;ctx.translate(X,Y);ctx.scale(k,k);if(window.RELIEF?.binding)RELIEF.sill(ctx,s.c,-s.ax,-s.ay-40,s.w,s.h,E.place(bd.i,bd.j));ctx.drawImage(s.c,-s.ax,-s.ay-40,s.w,s.h);if(window.RELIEF?.lightscape)RELIEF.facade(ctx,s.c,-s.ax,-s.ay-40,s.w,s.h,E.night?E.night():0);ctx.restore();
   /* b333 at night the windows are lit from inside */
   const nk=E.night?E.night():0;if(nk>.02&&s.win&&E.light){const t=E.time();for(const[wx,wy]of s.win)E.light([X+k*wx,Y+k*(wy-40),36*k,'255,186,104',.36*nk*alpha*(.92+.08*Math.sin(t*2.1+wx))])}}
 
@@ -414,7 +414,7 @@ const LS=3,LOY=952/4,LOWI={},LOWC=new Map();
 function lowImg(kind){let o=LOWI[kind];if(!o){o=LOWI[kind]={};for(const[n,t]of[['c',''],['o','-o'],['b','-b']]){const m=o[n]=new Image();m.decoding='async';m.src=(window.RELIEF?RELIEF.src('art/shop/low/'+kind+t):'art/shop/low/'+kind+t)+'.webp?v=617'}}return o}
 const ok=m=>m.complete&&m.naturalWidth>0;
 const lox=bd=>192-(bd.F.R?1:-1)*(bd.low.w-bd.low.d)*16;
-function lowDraw(ctx,bd,m,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(m,X-lox(bd),Y-LOY,384,256);ctx.restore()}
+function lowDraw(ctx,bd,m,alpha){const F=bd.F,[X,Y]=E.iso(F.x1,F.y1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(m,X-lox(bd),Y-LOY,384,256);if(window.RELIEF?.lightscape)RELIEF.facade(ctx,m,X-lox(bd),Y-LOY,384,256,E.night?E.night():0);ctx.restore()}
 function lowSharp(bd,n){const o=lowImg(bd.kind),m=o[n];if(!ok(m))return n=='o'?lowSharp(bd,'c'):null;const k=bd.kind+n;let c=LOWC.get(k);if(!c){c=E.look?E.look(m,bd):m;LOWC.set(k,c)}return c}
 function lowPush(list,bd){const F=bd.F,c=bd.cut,P=E.P(),ps=P.x+P.y,S=F.x1+F.y1,base=F.x0+F.y0-.5,im=lowImg(bd.kind),nk=E.night?E.night():0;
   /* 네모반듯하지 않은 건물이라 내 캐릭터가 앞에 있으면 캐릭터보다 먼저, 뒤에 있으면 나중에 그림 */
@@ -423,7 +423,7 @@ function lowPush(list,bd){const F=bd.F,c=bd.cut,P=E.P(),ps=P.x+P.y,S=F.x1+F.y1,b
   if(c<1)list.push({d,k:9,f:ctx=>{const m=lowSharp(bd,bd.op||bd.ot?'o':'c');if(!m)return;const[X,Y]=E.iso(F.x1,F.y1),[PX,PY]=E.iso(P.x,P.y),R=F.R?1:-1,dx=(PX-X)*R;
     /* 지붕이나 벽에 가려지면 옅게 */
     const t=dx>0?dx/32:-dx/32,far=dx>0?bd.low.w:bd.low.d,hid=!inBox(bd,P.x,P.y)&&P.x<F.x1&&P.y<F.y1&&t<far+.3&&PY<Y-t*16&&PY>Y-t*16-32*Math.max(0,dx>0?Math.min(bd.low.w-t,bd.low.d):Math.min(bd.low.d-t,bd.low.w))-70;
-    lowDraw(ctx,bd,m,(1-c)*(hid?.45:1));if(nk>.02&&E.light){const W=(a,b,z)=>{const[x,y]=E.iso(...F.W(F.a1+a,F.b1+b));return[x,y-z]},T=E.time();
+    if(window.RELIEF?.binding){ctx.save();ctx.globalAlpha*=1-c;RELIEF.sill(ctx,m,X-lox(bd),Y-LOY,384,256,E.place(bd.i,bd.j));ctx.restore()}lowDraw(ctx,bd,m,(1-c)*(hid?.45:1));if(nk>.02&&E.light){const W=(a,b,z)=>{const[x,y]=E.iso(...F.W(F.a1+a,F.b1+b));return[x,y-z]},T=E.time();
       for(const[x,y]of[W(-bd.low.d/2,0,32),W(0,bd.low.w>4?-1.1:-bd.low.w+.65,32),W(.1,F.bc-F.b1+.86,42)])E.light([x,y,36,'255,186,104',.36*nk*(1-c)*(.92+.08*Math.sin(T*2.1+x))])}}});
   if(c>0&&ok(im.b)){list.push({d:base,k:9,f:ctx=>lowDraw(ctx,bd,im.b,c)});list.push({d:base+.05,k:4,e:bd.npc});
     /* 계산대만 오려 상인 앞에 한 번 더 */

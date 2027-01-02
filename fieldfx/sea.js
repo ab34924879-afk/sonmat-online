@@ -54,6 +54,7 @@ function*paint(g,E){if(!W.ready||!K)return;const{bx,by,bw,bh,HW,HH,OX,GS}=E,PX=(
     if(k2)all(k2);if(bank)for(const[p,f]of sh){s.fillStyle=f;s.fill(p,'evenodd')}});
   /* 5 waterline: the same thin broken lip as the rivers have; the moving wash does the rest */
   lip(g,E,edge,[190,204,196],30,17,.5,.48,1.8,.45,1.4);yield 1;
+  if(window.RELIEF?.living)yield*RELIEF.strand(g,E,L,field,stone,H,N);
   /* 6 pebbles in the shallows of earth and ash coasts; sand and snow shores stay clean. Water side only */
   const st=[];for(const[i,j]of L){const q=j*N+i;if(K[q]!=1||E.dd[q]>2||E.O[q])continue;const k=kd(q);if(k==1||k==2||CO[q]>.4)continue;const h0=H(i,j,5)/(.2+1.5*sst(.42,.74,E.noise(i/4.3,j/4.3,45)));if(h0>.3)continue;const x=i+.25+H(i,j,6)*.5,y=j+.25+H(i,j,7)*.5;if(field(E,x,y)>.46||depth(E,x,y)>1.5)continue;const[X,Y]=PX(x,y),h1=H(i,j,8);st.push([Y,X,h0<.1?(h1*4|0):8+(h1*4|0),h0<.1?.2+H(i,j,9)*.24:.36+H(i,j,9)*.2,h1*7%1<.5])}
   st.sort((a,b)=>a[0]-b[0]);for(const[Y,X,k,s,fl]of st){g.globalAlpha=k>7?.75:1;stone(g,k,X,Y,s,fl)}

@@ -1,6 +1,6 @@
 /* 그래픽 12차 첫 묶음: 캐릭터와 몬스터 (?gfx12=1, 기본 꺼짐). GPT의 Natural12-Finish-709 가운데 world/relief.js에서 인물에 쓰이는 부분만 떼어 냄.
    지역마다 빛과 바닥색, 발밑 닿는 그림자, 발자국, 얼음과 물에 비친 모습. 땅과 나무, 건물은 여기에 없음(다음 묶음) */
-(function(){'use strict';if(!/[?&]gfx12=1\b/.test(location.search)||!window.HRM){window.N12=null;return}
+(function(){'use strict';if(!window.G12||!window.HRM){window.N12=null;return}
 const FIFTH=true,SEVEN=true,EIGHT=true,NINE=true,TEN=true,ELEVEN=true;
 const R=window.N12={};
 function stain(g,x,y,w,h,rgb,a){

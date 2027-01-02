@@ -12,11 +12,21 @@ function sheet(m,k){const c=mk(Math.ceil(CW*k)*NV,Math.ceil(CH*k)),g=c.getContex
     bl(x,h,b,l,col(back?.72:.9));if(!back)bl(x-.2,h*.94,b*.55,l,col(1.1+.1*r(i+80)))}}
   return{c,w,h:c.height}}
 /* wx,wy: the foot in world pixels, r: half its width, kind: the tile's ground, k0: screen px to a world px, low: a body without legs, chunk(..): the baked ground there */
-window.COVER=(ctx,wx,wy,r,kind,k0,low,chunk)=>{if(!NAME[kind]||ctx.canvas.id!='cv')return;let S=K[kind];
+window.COVER=(ctx,wx,wy,r,kind,k0,low,chunk,wood=0,u,v,noise,region)=>{if(!NAME[kind]||ctx.canvas.id!='cv')return;// Local lighting follows the same noise field as the ground. Fixed palette sheets
+  // avoid sampling whichever village or distant field happened to load first.
+  let S=K[kind];
+  if(region){
+    const level=window.RELIEF.light(noise,u,v,region),band=Math.min(4,Math.floor(level*5)),key='land'+region.id+'_'+band;
+    S=K[key]||(K[key]=sheet(region.leaf.map((a,i)=>a*(.64+.092*band)+region.shade[i]*.12),2.5));
+    wood=region.key==='thorn'?.94:kind===6?.91:.82
+  }else if(wood>0){
+    const t=window.RELIEF.sunbreak(noise,u,v),band=Math.min(4,Math.floor(5*t)),key='wood'+band;
+    S=K[key]||(K[key]=sheet([41+band*15,68+band*12,49+band*4],2.5))
+  }
   if(!S){const t=chunk&&chunk(wx-48,wy-24,wx+48,wy+24);if(!t)return;const n=mk(24,12),g=n.getContext('2d',{willReadFrequently:true});g.drawImage(t.c,t.x,t.y,96*t.s,48*t.s,0,0,24,12);const d=g.getImageData(0,0,24,12).data,m=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)m[j]+=d[i+j]/288;S=K[kind]=sheet(m,Math.min(4,Math.max(1,k0)))}
-  const rx=Math.min(r,34),st=rx>20?2:1,gx=GX*st,y0=low?.6:-2.6,y1=low?3.6:2.4,z=low?.72:1,a0=ctx.globalAlpha;
+  const rx=Math.min(r,34),st=rx>20?2:1,gx=GX*st,y0=low?.6:-2.6,y1=low?3.6:2.4,z=(low?.72:1)*(1-.46*wood),a0=ctx.globalAlpha;
   for(let j=Math.floor((wy+y0)/GY);j<=(wy+y1)/GY;j++)for(let i=Math.floor((wx-rx)/gx);i<=(wx+rx)/gx;i++){const q=H(i,j);if(q<.24)continue;const x=(i+.15+.7*H(i+91,j))*gx-wx,y=(j+.2+.6*H(i,j+57))*GY-wy;
     /* tufts come and go softly at the edge of the feet */const e=Math.min(1,(1-Math.abs(x)/rx)*3.2,(y-y0+.4)*1.6,(y1+.4-y)*1.6);if(e<=.05)continue;
-    ctx.globalAlpha=a0*e;const v=(q*997|0)%NV;ctx.drawImage(S.c,v*S.w,0,S.w,S.h,x-CW/2*z,y-CH*z+.3,CW*z,CH*z)}
+    ctx.globalAlpha=a0*e*(1-.27*wood);const v=(q*997|0)%NV;ctx.drawImage(S.c,v*S.w,0,S.w,S.h,x-CW/2*z,y-CH*z+.3+.35*wood,CW*z,CH*z)}
   ctx.globalAlpha=a0};
 })();
